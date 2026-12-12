@@ -1,5 +1,5 @@
 /**
- * Drinks on Naraka's high ledges (report #965): the feature that puts them there. Spots, footage and
+ * Drinks on Naraka's high ledges (report #965), and Ancestral Spirits and a Cauldron (#1214): the feature that puts them there. Spots, footage and
  * the respawn rule are js/naraka-drinks.js (ours from footage, inventions naraka-ledge-drinks).
  *
  * Each spot shows one drink in its put-down art (js/world-art.js) on its ledge while it is there on
@@ -13,6 +13,8 @@
  * QA (stand under a drink; &helldemo=dead to be dead there):
  *   /play/?autostart=1&questoffer=off&streetdemo=GA5RPAFK9OE28GN&streetx=1005&streety=600   Spicy Grog
  *   /play/?autostart=1&questoffer=off&streetdemo=GA524M0OMOE2OGT&streetx=1260&streety=672   Earthshaker
+ *   /play/?autostart=1&questoffer=off&streetdemo=GA5S44RM9OE2416&streetx=1928&streety=820   Ancestral Spirits (#1214)
+ *   /play/?autostart=1&questoffer=off&streetdemo=GA5RPAFK9OE28GN&streetx=1700&streety=604   Cauldron (#1214)
  * Canvas data: narakaDrinks (id:here|gone per spot on this street), narakaDrinkTrip,
  * narakaDrinkLast (got:id | far:id | gone:id).
  */
@@ -37,8 +39,8 @@ export const NARAKA_DRINKS_FEATURE_ID = 'naraka-drinks';
 export const NARAKA_DRINK_CLASS = 'naraka_ledge_drink';
 
 /** The labels if the catalog has not got them yet (spicy_grog.js / earthshaker.js `label`). */
-const LABELS = Object.freeze({ spicy_grog: 'Spicy Grog', earthshaker: 'Earthshaker' });
-/** verbs.pickup tooltip (spicy_grog.js 41, earthshaker.js). */
+const LABELS = Object.freeze({ spicy_grog: 'Spicy Grog', earthshaker: 'Earthshaker', potion_ancestral_spirits: 'Ancestral Spirits', cauldron: 'Cauldron' });
+/** verbs.pickup tooltip (spicy_grog.js 41, earthshaker.js, potion_ancestral_spirits.js 61, cauldron.js 57). */
 const PICKUP_TIP = 'Put it in your pack';
 
 let state = normalizeNarakaDrinks();

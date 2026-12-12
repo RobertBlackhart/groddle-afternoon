@@ -1,5 +1,6 @@
 /**
- * Drinks on Naraka's high ledges (report #965, Austin 2026-12-04). Pure data and rules (no DOM/Pixi).
+ * Drinks on Naraka's high ledges (report #965, Austin 2026-12-04), and Ancestral Spirits and a
+ * Cauldron (#1214, Austin 2026-12-12). Pure data and rules (no DOM/Pixi).
  *
  * What the footage shows (reference only, never shipped):
  * - a Spicy Grog on Panka Surazu's high rock mound, the ledge west of the Hell Bar door, in two
@@ -33,8 +34,15 @@
 export const NARAKA_DRINK_REACH = 800;
 
 /**
- * One row a spot. `x` is the street's source x; the drink stands on `platform` at that x.
- * `footage` names the recordings (YouTube id @ seconds) the spot was read from.
+ * One row a spot. `x` is the street's source x; the drink stands on `platform` at that x, or at
+ * source `y` where no ledge is. `footage` names the recordings (YouTube id @ seconds) the spot was
+ * read from; `report` the player report that told of a spot no recording shows.
+ *
+ * #1214 (Austin 2026-12-12) adds two spawns the same way (inventions naraka-ledge-drinks): Ancestral
+ * Spirits on Valuka Himsa's spire and a Cauldron over the Hell Bar door. Both are takeables with
+ * verbs.pickup proximity_override 800 in GSJS (potion_ancestral_spirits.js 63, cauldron.js 59), as
+ * the drinks are, and Naraka's spawners for them are as lost as the drinks' (items/spawner.js), so
+ * they follow the same rules: one at a time, back on the player's next trip.
  */
 export const NARAKA_DRINKS = Object.freeze([
   Object.freeze({
@@ -52,6 +60,30 @@ export const NARAKA_DRINKS = Object.freeze([
     x: -1240,
     platform: 'plat_1330398275537',
     footage: Object.freeze(['KFjgqf9hTIM@384']),
+  }),
+  // #1214 (Austin 2026-12-12): Ancestral Spirits on the spire in the middle of Valuka Himsa's round
+  // spiky room, the street's highest platform (plat_1330395190073, x -120..-24, y -836, 656 px over
+  // the floor), where IeNVxro7HvY 185-187 s shows the bottle and its "Pick up" tag.
+  Object.freeze({
+    id: 'valuka-himsa-ancestral-spirits',
+    street: 'GA5S44RM9OE2416',
+    classTsid: 'potion_ancestral_spirits',
+    x: -72,
+    platform: 'plat_1330395190073',
+    footage: Object.freeze(['IeNVxro7HvY@186']),
+  }),
+  // #1214: a Cauldron over the Hell Bar door (the door at x -157, door_1330398275523), on the bone
+  // dome under the HELL BAR beam. No ledge is there, so it stands at `y`. The player who reported
+  // it collected it there; the same recording passes the door at 209-216 s and 265-272 s with no
+  // Cauldron in view (it was not there then), so the spot is read from the door's art, not a frame.
+  Object.freeze({
+    id: 'panka-surazu-cauldron',
+    street: 'GA5RPAFK9OE28GN',
+    classTsid: 'cauldron',
+    x: -167,
+    y: -384,
+    footage: Object.freeze([]),
+    report: 1214,
   }),
 ]);
 
@@ -123,9 +155,15 @@ function platformY(p, x) {
 
 /**
  * Where a spot's drink stands on a loaded street, in screen space (source less bounds.l / bounds.t,
- * like the grapes): { x, y, sourceX, sourceY }, or null when its ledge is not on the street.
+ * like the grapes): { x, y, sourceX, sourceY }, or null when its ledge is not on the street. A spot
+ * with no ledge (#1214, the Cauldron on the Hell Bar door's dome) stands at its own `y`, inside the street.
  */
 export function narakaDrinkPoint(row, street) {
+  if (!row?.platform && Number.isFinite(row?.y)) {
+    const b = street?.bounds;
+    if (!b || row.x < num(b.l) || row.x > num(b.r) || row.y < num(b.t) || row.y > num(b.b)) return null;
+    return { x: row.x - num(b.l), y: row.y - num(b.t), sourceX: row.x, sourceY: row.y };
+  }
   const p = (street?.platforms || []).find((q) => q && q.id === row?.platform);
   if (!p || row.x < Math.min(p.x1, p.x2) || row.x > Math.max(p.x1, p.x2)) return null;
   const b = street.bounds || { l: 0, t: 0 };
