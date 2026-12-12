@@ -20,7 +20,7 @@ import {
   createRetireQueue,
 } from '../public/js/avatar-pack.js?v=c95b0b6d';
 import { ANIMS, CORE_SHEETS, FALL_LOOP, SHEET_FRAMES, animForState, frameRef } from '../public/js/avatar-anims.js?v=aee748e3';
-import { SHEET_ORDER, bakeLook, bakeSheet } from '../public/js/avatar-compositor.js?v=6a2a9cac';
+import { SHEET_ORDER, bakeLook, bakeSheet } from '../public/js/avatar-compositor.js?v=20df6f24';
 import { expandRig, lookMatrices, slotAssignments } from '../public/js/avatar-rig.js?v=4bcbfc6e';
 import { expandCatalog, resolveLook } from '../public/js/avatar-looks.js?v=211a3e0f';
 
@@ -375,7 +375,7 @@ describe('game wiring (G614)', () => {
     const body = fnBody(game, 'vectorAnimPack');
     // Pixi's texture GC may drop an idle sheet's GPU copy (autoGarbageCollect, 5b6b1393a83): the canvas stays
     // the source's resource and uploads again when drawn; only the bake destroys the source.
-    assert.match(body, /const adopt = [\s\S]*?new PIXI\.CanvasSource\(\{ resource: canvas, resolution: scale, scaleMode: 'linear'(, autoGarbageCollect: true)? \}\);\s*bake\.bases\.push\(base\);/);
+    assert.match(body, /const adopt = [\s\S]*?new PIXI\.CanvasSource\(\{ resource: canvas, resolution: scale, scaleMode: 'linear'(, autoGarbageCollect: true)? \}\);\s*(watchLookSheet\(bake, base, name\);\s*)?bake\.bases\.push\(base\);/);
     assert.match(body, /const sheet = adopt\(name, canvas, def, at, stats\);/);
     const trim = fnBody(game, 'trimVectorBakes');
     // G655: every base goes, through the retire queue (destroyed once no batch binds it).

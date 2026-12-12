@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=179e4750';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=87faaee5';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=f58dc425';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=2b3305fa';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1002,7 +1002,7 @@ import { climbBobY, ladderAnimState, ladderSwap } from './js/ladder-anim.js?v=57
 import { VECTOR_AVATAR } from './js/avatar-vector-sheets.js?v=79e10294';
 import { PLACEHOLDER_SHEETS, isPlaceholderPack, ownPackFor, washPlaceholderPixels, whenOwnLookReady } from './js/avatar-placeholder.js?v=ae5c39e4';
 import { createNpcGlitchKit } from './js/npc-glitch.js?v=9fdf93a2';
-import { bakeIdleSheet, bakeLook, bakeSheet, loadCatalog as loadAvatarCatalog, paintPreview as paintVectorPreview, prepareIdle, prepareLook } from './js/avatar-compositor.js?v=6a2a9cac';
+import { bakeIdleSheet, bakeLook, bakeSheet, loadCatalog as loadAvatarCatalog, paintPreview as paintVectorPreview, prepareIdle, prepareLook, repaintSheet } from './js/avatar-compositor.js?v=20df6f24';
 import { LATE_SHEETS, anchorSheetFrames, createRetireQueue, ensureAnimSheets, ensureLateSheet, fillPackAnims, packComplete, redrawFrame, showsStandIn } from './js/avatar-pack.js?v=c95b0b6d';
 import { catalogItem, colourwaySwatches, lookKey, randomVectorFields, resolveLook, swatchBackground } from './js/avatar-looks.js?v=211a3e0f';
 import { ownPatchHoodie, patchHoodieLook } from './js/patch-hoodie.js?v=e7d132ae';
@@ -1014,9 +1014,9 @@ import {
   APPEARANCE_PRESETS,
   PRESET_GROUPS,
   appearanceCacheKey,
-} from './js/character-builder.js?v=40cdc717';
+} from './js/character-builder.js?v=9e248e9d';
 import { clearPresetActive, leavingDialogOpen, renderEmoteTests, renderFaceDims, renderPresetGroups, renderStarterPicker, showLeavingDialog } from './js/avatar-builder-ui.js?v=05945d37';
-import { NONE_TYPES, createTileArt, focusIn, pickPart, refocus, renderPartSwitch, renderPartTiles, tileJob } from './js/avatar-tiles.js?v=dc46a2d6';
+import { NONE_TYPES, createTileArt, focusIn, pickPart, refocus, renderPartSwitch, renderPartTiles, tileJob } from './js/avatar-tiles.js?v=d2250093';
 import {
   loadAmbientMusicConfig,
   resolveAmbientTheme,
@@ -1317,7 +1317,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=b2e75a74';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=3d7714cf';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -14916,6 +14916,7 @@ function vectorAnimPack(key, app, { full = false, hood = false } = {}) {
     /** A painted canvas as a sheet of frames; the bake owns its texture (freed with it). */
     const adopt = (name, canvas, def, at, stats = null) => {
       const base = new PIXI.CanvasSource({ resource: canvas, resolution: scale, scaleMode: 'linear', autoGarbageCollect: true });
+      watchLookSheet(bake, base, name);
       bake.bases.push(base);
       vectorBakeLog.push({ look: lk, sheet: name, at: Math.round(at), ms: Math.round(performance.now() - at), bytes: canvas.width * canvas.height * 4, ...(stats || {}) });
       if (vectorBakeLog.length > 200) vectorBakeLog.shift();
@@ -14950,6 +14951,7 @@ function vectorAnimPack(key, app, { full = false, hood = false } = {}) {
           const { canvas, def, stats } = await bakeIdleSheet(bake.prep, name, scale);
           if (!vectorBakes.has(lk)) return null;
           const base = new PIXI.CanvasSource({ resource: canvas, resolution: scale, scaleMode: 'linear', autoGarbageCollect: true });
+          watchLookSheet(bake, base, name);
           bake.bases.push(base);
           const release = () => {
             bake.bases = bake.bases.filter((b) => b !== base);
@@ -14978,6 +14980,49 @@ function vectorAnimPack(key, app, { full = false, hood = false } = {}) {
   }
   bake.askedAt = performance.now();
   return vectorPlaceholderPack(`${key}#pending`);
+}
+
+/**
+ * #1216 (Nougatine, Intel UHD D3D11, "buzzing noise then i disappeared", back after a refresh): a GPU
+ * reset (CTX_LOST) clears every accelerated 2D canvas, and a custom look's sheets are painted into
+ * 2D canvases (avatar-compositor bakeSheet). The WebGL context came back and re-uploaded them blank:
+ * your own Glitch and every other player's drew as nothing until a reload. A baked sheet remembers
+ * its name; repaintLookSheet paints it again into the same canvas and re-uploads its texture.
+ * Asked for by the WebGL restore (repaintVectorBakes) and by the canvas's own `contextrestored`
+ * (Chrome fires it on a 2D canvas whose pixels were dropped). Frames, sprites and packs stay as they
+ * are: only the pixels come back.
+ */
+let lookSheetsRepainted = 0;
+function watchLookSheet(bake, base, name) {
+  base.lookSheet = name;
+  base.resource?.addEventListener?.('contextrestored', () => { repaintLookSheet(bake, base); });
+}
+function repaintLookSheet(bake, base) {
+  if (!bake.prep || !base.lookSheet || base.destroyed) return Promise.resolve(false);
+  if (base.repainting) return base.repainting;
+  const job = repaintSheet(bake.prep, base.lookSheet, bake.scale, base.resource, { budgetMs: VECTOR_BAKE_BUDGET_MS })
+    .then(() => {
+      if (base.destroyed) return false;
+      base.update();
+      lookSheetsRepainted += 1;
+      if (app?.canvas) app.canvas.dataset.lookSheetsRepainted = String(lookSheetsRepainted);
+      return true;
+    })
+    .catch((err) => {
+      console.warn('avatar sheet repaint failed', base.lookSheet, err);
+      return false;
+    })
+    .finally(() => { base.repainting = null; });
+  base.repainting = job;
+  return job;
+}
+/** #1216: after a WebGL restore, every baked look's every sheet (yours and other players'), one at a time. */
+async function repaintVectorBakes() {
+  let n = 0;
+  for (const bake of [...vectorBakes.values()]) {
+    for (const base of [...bake.bases]) if (await repaintLookSheet(bake, base)) n += 1;
+  }
+  return n;
 }
 
 /**
@@ -39155,6 +39200,8 @@ async function main() {
         // #1000: the street map's snapshot was taken from a lost context (black): it takes a new one once the
         // bakes are in again (features/street-minimap-feature.js waits for art still loading).
         features.query('resnapMiniMap', 'context-restored', engine);
+        // #1216: the Glitches' baked looks lost their pixels with the GPU: painted again.
+        repaintVectorBakes();
         runRenderProbe();
       });
     },

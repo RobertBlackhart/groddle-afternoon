@@ -32,7 +32,7 @@ import { join } from 'node:path';
 
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { homeStreetMpFeature, VISIT_DOOR_CLASS } from '../public/js/features/home-street-mp-feature.js?v=7aebd560';
+import { homeStreetMpFeature, VISIT_DOOR_CLASS } from '../public/js/features/home-street-mp-feature.js?v=2c2b1a4a';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=42353b11';
 import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=e8780e82';
 import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=734aa788';

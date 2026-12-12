@@ -44,7 +44,7 @@ const { HIDDEN_OWNER, ownerNameShown } = await import('../public/js/quarter-lot-
 const { NEIGHBOURS_TEXT, hiddenRefusalText, doorVerbs, normalizeHomeView } = await import('../public/js/neighbours-mp.js?v=734aa788');
 const { normalizeLots } = await import('../public/js/quarter.js?v=750492fb');
 const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=e8780e82');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=fc388fdf');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=89b7fde8');
 
 after(() => {
   for (const [k, v] of Object.entries(saved)) {

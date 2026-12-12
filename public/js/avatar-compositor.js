@@ -502,6 +502,19 @@ export async function bakeIdleSheet(prep, name, scale, { budgetMs = 4 } = {}) {
   return bakeSheet(prep, name, scale, { budgetMs });
 }
 
+/**
+ * #1216 (Nougatine, Intel UHD, "then i disappeared"): paint a baked sheet again into its own canvas,
+ * in slices. A GPU reset drops an accelerated 2D canvas's pixels (the canvas comes back cleared, the
+ * HTML "reset the rendering context" rule), so a look baked into one drew as nothing once the
+ * WebGL context was back. Same layout, same size, same pixels as its first bake (bakeSheet,
+ * bakeIdleSheet); the caller re-uploads the canvas's texture. Resolves the canvas.
+ */
+export async function repaintSheet(prep, name, scale, canvas, { budgetMs = 4 } = {}) {
+  if (!SHEET_ORDER.includes(name) && !prep.idleReady) await prepareIdle(prep);
+  const layout = sheetLayout(prep, name);
+  return paintSheetSpread(prep, layout, scale, { budgetMs, canvas });
+}
+
 /** VECTOR_AVATAR-style sheet def for a layout (anchored on the standing feet). */
 export function sheetDef(layout, file) {
   return { file, cells: layout.cells, fw: layout.fw, fh: layout.fh, cols: layout.cols, rows: layout.rows, feetY: layout.feetY, midX: layout.midX };
