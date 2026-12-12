@@ -9,10 +9,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createFeatureHost } from '../public/js/feature-host.js?v=87faaee5';
+import { createFeatureHost } from '../public/js/feature-host.js?v=2830cf35';
 import { createInventory } from '../public/js/inventory.js?v=a765eb41';
 import { createToolConditionState } from '../public/js/tools.js?v=a4443966';
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=2e019a18';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=5b712078';
 
 
 const feature = readFileSync(new URL('../public/js/features/meditation-feature.js', import.meta.url), 'utf8');

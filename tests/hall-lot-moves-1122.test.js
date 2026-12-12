@@ -17,8 +17,8 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=5aa14987';
-import { LOT_PLACEMENT, setHallFeatures } from '../public/js/group-hall-lot.js?v=25fd8b34';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=a19ef16e';
+import { LOT_PLACEMENT, setHallFeatures } from '../public/js/group-hall-lot.js?v=bd49a06a';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

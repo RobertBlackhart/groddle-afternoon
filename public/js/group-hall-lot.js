@@ -27,6 +27,8 @@
  *   run as wide as the rope.
  */
 
+import { featureHooksChanged } from './feature-host.js?v=2830cf35';
+
 /** The item class (its band, verbs and target classId). */
 export const LOT_CLASS = 'group_hall_lot_marker';
 
@@ -659,8 +661,11 @@ export let OPEN_HALL_STREETS = hallFeaturesOn ? OPEN_WITH_HALL_FEATURES : OPEN_B
 
 /** Tests and QA: turn the hall work on or off (returns whether it is on). */
 export function setHallFeatures(on) {
+  const was = hallFeaturesOn;
   hallFeaturesOn = on === true;
   OPEN_HALL_STREETS = hallFeaturesOn ? OPEN_WITH_HALL_FEATURES : OPEN_BEFORE;
+  // #1228: the gated features' hooks came or went (hallGatedFeature): the feature hosts index them again.
+  if (was !== hallFeaturesOn) featureHooksChanged();
   return hallFeaturesOn;
 }
 

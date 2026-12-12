@@ -77,21 +77,21 @@
  */
 
 import { BUTLER_STRINGS } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=8e2ff605';
-import { hellFeature } from './hell-feature.js?v=e289fbd0';
+import { butlerApi } from './butler-feature.js?v=9cfa6132';
+import { hellFeature } from './hell-feature.js?v=534bd376';
 import { locationEventsApi } from './location-events-feature.js?v=f2727916';
-import { towerApi } from './home-tower-feature.js?v=d5424915';
+import { towerApi } from './home-tower-feature.js?v=8a4e8fa7';
 import { platformYAt, platformsScreen } from '../street-model.js?v=b305b14d';
-import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=bca53db5';
+import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=f03b969a';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
-import { codeAllowed } from '../code-mode.js?v=a9626340';
+import { codeAllowed } from '../code-mode.js?v=d3c56280';
 import { minnUrls } from '../minn-account.js?v=428d554c';
-import { readVisitScene } from '../neighbours-mp.js?v=ab56f58a';
+import { readVisitScene } from '../neighbours-mp.js?v=3fd15758';
 import { saveStore } from '../save-store.js?v=ca8ff928';
 import { STREET_INDEX } from '../street-loader.js?v=7ce163c8';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { STUCK_PICTURE, STUCK_REPORT, prepareStuckNote, trailPush } from '../stuck-report.js?v=787e08ca';
-import { capturePicture, reportContext } from './bug-report-feature.js?v=5b40b310';
+import { capturePicture, reportContext } from './bug-report-feature.js?v=dc55d235';
 import { createReportsApi } from '../reports.js?v=4d1bce20';
 
 export const SLASH_COMMANDS_FEATURE_ID = 'slash-commands';

@@ -28,18 +28,18 @@ import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { copyForVerb, copyTags, setCopyTag, takeToolCopy, canUseTool, useToolCondition } from '../tools.js?v=a4443966';
 import { NOTE_CLASS, noteContent, PAPER_CLASS, PENMANSHIP_SKILL, QUILL_CLASS } from '../street-furniture.js?v=24211293';
-import { carriedNoteList, takeCarriedNote, giveCarriedNote } from './street-furniture-feature.js?v=96804cec';
+import { carriedNoteList, takeCarriedNote, giveCarriedNote } from './street-furniture-feature.js?v=d83f1dd6';
 import { BOOK_ART, BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, bindBook, bookFromSite, bookReportable, cleanBookWords, noteHasWords, readerLeaves, shelvePayload, BOOK_COVER_LABELS, bookCover, bookIcon, copyBook, copyBookVerb, notesFromBook, unbindBookVerb } from '../books.js?v=c97fb999';
-import { BOOKCASE_ART, BOOKCASE_CLASS, CHARTER_ART, CHARTER_CLASS, charterPlateStyle, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, SHELF_BOOK_W, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../group-hall-books.js?v=8af351e2';
-import { closeBookView, openBindView, openBookPicker, openBookReader, openBookReport, openBookcaseView, openCharterView, openCoverView } from '../book-view.js?v=8096d18a';
+import { BOOKCASE_ART, BOOKCASE_CLASS, CHARTER_ART, CHARTER_CLASS, charterPlateStyle, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, SHELF_BOOK_W, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../group-hall-books.js?v=90ace6be';
+import { closeBookView, openBindView, openBookPicker, openBookReader, openBookReport, openBookcaseView, openCharterView, openCoverView } from '../book-view.js?v=d77e8959';
 import { createMinnAccount } from '../minn-account.js?v=428d554c';
-import { textureFromUrl } from '../textures.js?v=f4e1649e';
-import { floorYAt } from '../group-hall-lot.js?v=25fd8b34';
+import { textureFromUrl } from '../textures.js?v=f3b923e7';
+import { floorYAt } from '../group-hall-lot.js?v=bd49a06a';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoLevel } from '../hall-demo.js?v=2f870a23';
-import { hallOwnerOf } from '../group-hall-street.js?v=f386afed';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoLevel } from '../hall-demo.js?v=d40deac1';
+import { hallOwnerOf } from '../group-hall-street.js?v=76a76dfb';
 
 export const HALL_BOOKS_FEATURE_ID = 'hall-books';
 

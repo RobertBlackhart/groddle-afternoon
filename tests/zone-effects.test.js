@@ -23,14 +23,14 @@ import { GAME_DIR, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import {
   EFFECT_KINDS, EFFECT_DEFAULTS, EFFECT_LIMITS, RUMBLE_SOUND, normaliseEmitter, calmEmitter, emitterPool, effectsCost,
   createRumbleClock, rumbleShare, rumbleEnvelope, createStreetEffects, seededRandom,
-} from '../public/js/street-effects.js?v=a2fb434d';
-import { zoneEffectsFeature } from '../public/js/features/zone-effects-feature.js?v=ef2d2e1f';
-import { useDraftArt } from '../public/js/builder/draft-play.js?v=f8ed1c54';
+} from '../public/js/street-effects.js?v=fa99fcd8';
+import { zoneEffectsFeature } from '../public/js/features/zone-effects-feature.js?v=a11ea595';
+import { useDraftArt } from '../public/js/builder/draft-play.js?v=2932a890';
 import { run, effectOps, rumbleOps, effectsReport, placeOps, ladderTiling, LADDER_TILINGS } from '../tools/builder/cli.mjs';
-import * as textures from '../public/js/textures.js?v=f4e1649e';
+import * as textures from '../public/js/textures.js?v=f3b923e7';
 import { installNewArt } from '../public/js/builder/new-art.js?v=e13c0169';
 import { newStreet } from '../public/js/builder/templates.js?v=d2eb62aa';
-import { kindChange, costWords } from '../public/js/builder/editor-effects.js?v=03969e7b';
+import { kindChange, costWords } from '../public/js/builder/editor-effects.js?v=6907f5c4';
 import { HAS_PHP, PHP } from './php.js';
 
 const json = (p) => JSON.parse(readFileSync(join(GAME_DIR, p), 'utf8'));

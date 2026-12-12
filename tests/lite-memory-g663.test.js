@@ -70,8 +70,8 @@ before(async () => {
   globalThis.PIXI = { ImageSource, Texture, Rectangle };
   globalThis.Image = FakeImage;
   globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ({ drawImage() {} }) }) };
-  T = await import('../public/js/textures.js?v=f4e1649e');
-  SS = await import('../public/js/sprite-sheets.js?v=9f5a6427');
+  T = await import('../public/js/textures.js?v=f3b923e7');
+  SS = await import('../public/js/sprite-sheets.js?v=fa9e57df');
 });
 after(() => {
   for (const [k, v] of Object.entries(saved)) globalThis[k] = v;

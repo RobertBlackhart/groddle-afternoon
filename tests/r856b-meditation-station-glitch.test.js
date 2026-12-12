@@ -17,10 +17,10 @@ import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=221fcd94';
 import { createQuestState } from '../public/js/quests.js?v=87ab0f3e';
 import { acceptOffer, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=3aa89f30';
-import { createFeatureHost } from '../public/js/feature-host.js?v=87faaee5';
+import { createFeatureHost } from '../public/js/feature-host.js?v=2830cf35';
 import { createInventory } from '../public/js/inventory.js?v=a765eb41';
 import { createToolConditionState } from '../public/js/tools.js?v=a4443966';
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=2e019a18';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=5b712078';
 import * as station from '../public/js/meditation-station.js?v=0fa61e10';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

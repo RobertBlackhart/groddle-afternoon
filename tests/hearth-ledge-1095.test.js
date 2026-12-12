@@ -13,7 +13,7 @@ import { describe, it } from 'node:test';
 import { HEARTH_LEDGES } from '../public/js/hearth-ledges-data.js?v=eee087db';
 import {
   INTERIOR, createHomeDecorState, hearthLedgeLines, placeFurniture, restLines, snapPlacement, stackSurfaceAt,
-} from '../public/js/home-decor.js?v=bdea1dae';
+} from '../public/js/home-decor.js?v=caee6c2a';
 import { LEDGE_STYLES } from '../tools/hearth-ledges/build.mjs';
 import { hasMagick } from '../tools/furniture-upgrades/tops.mjs';
 

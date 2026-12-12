@@ -51,8 +51,8 @@ import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
 import { getToolCondition } from '../tools.js?v=a4443966';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
-import { OVERLAY_USES, playOverlay } from '../overlays.js?v=0492be1b';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=9f5a6427';
+import { OVERLAY_USES, playOverlay } from '../overlays.js?v=b48dee85';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=fa9e57df';
 import { followFloorY, nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { loadWildlifeCatalog, wildlifeCatalog, wildlifeFor } from '../wildlife.js?v=193f90c3';
 import {

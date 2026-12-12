@@ -19,8 +19,8 @@ import {
   pourConditions,
   pourConfirmText,
 } from '../public/js/wine-pour.js?v=6daa23a7';
-import { homeTowerFeature, towerApi } from '../public/js/features/home-tower-feature.js?v=d5424915';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=68520f12';
+import { homeTowerFeature, towerApi } from '../public/js/features/home-tower-feature.js?v=8a4e8fa7';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=cf178c34';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(root, '..', 'glitch-GameServerJS');

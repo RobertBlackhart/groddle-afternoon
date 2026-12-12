@@ -23,9 +23,9 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=52c81dfa';
-import { createErrorOnce, createFeatureHost, reportPageError } from '../public/js/feature-host.js?v=87faaee5';
-import { pageErrorLine, rememberError } from '../public/js/features/bug-report-feature.js?v=5b40b310';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=b6064f01';
+import { createErrorOnce, createFeatureHost, reportPageError } from '../public/js/feature-host.js?v=2830cf35';
+import { pageErrorLine, rememberError } from '../public/js/features/bug-report-feature.js?v=dc55d235';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');
@@ -224,9 +224,10 @@ describe('one throw no longer stops the game loop (report 116)', () => {
     const frame = game.slice(game.indexOf('const gameFrame = (ticker) => {'), game.indexOf("frameFailed('game loop', err);"));
     assert.ok(frame.includes("run('features', () => features.tick(ms, Date.now(), engine));"));
     // #1043: while a street arrives, features that own street content wait (tests/street-arrival-doubles-1043.test.js).
-    // 23b83a5: the onTick lists are indexed once; each feature still ticks in its own guard.
+    // 23b83a5: the onTick lists are indexed once (#1228: again when a feature's hooks change, fresh());
+    // each feature still ticks in its own guard.
     const host = read('public/js/feature-host.js');
-    assert.match(host, /const onTickNonStreet = onTickAll\.filter\(\(feature\) => typeof feature\.onStreetEnter !== 'function'\);/);
-    assert.match(host, /tick\(dtMs, now, engine\) \{\n\s*const targets = arriving \? onTickNonStreet : onTickAll;[\s\S]{0,200}try \{\n\s*feature\.onTick\(dtMs, now, engine\);\n\s*\} catch \(err\) \{\n\s*failed\(/);
+    assert.match(host, /onTickNonStreet = onTickAll\.filter\(\(feature\) => typeof feature\.onStreetEnter !== 'function'\);/);
+    assert.match(host, /tick\(dtMs, now, engine\) \{\n\s*fresh\(\);\n\s*const targets = arriving \? onTickNonStreet : onTickAll;[\s\S]{0,200}try \{\n\s*feature\.onTick\(dtMs, now, engine\);\n\s*\} catch \(err\) \{\n\s*failed\(/);
   });
 });

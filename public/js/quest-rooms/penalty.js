@@ -34,10 +34,10 @@
 import { createPlot, performPlotVerb, plotArtPath, plotVerbs, soilResponse } from '../patches.js?v=9a219d5b';
 import { getQuestCatalog } from '../content-catalogs.js?v=221fcd94';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { onLoaded, textureFromUrl } from '../textures.js?v=f4e1649e';
+import { onLoaded, textureFromUrl } from '../textures.js?v=f3b923e7';
 import { ensureItem } from '../inventory.js?v=a765eb41';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
-import { standOnFeet } from '../sprite-feet.js?v=4f45bbd5';
+import { standOnFeet } from '../sprite-feet.js?v=17650521';
 
 export const PART_1 = 'smuggle_the_smuggler_part1';
 export const PART_2 = 'smuggle_the_smuggler_part2';

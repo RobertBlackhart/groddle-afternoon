@@ -22,7 +22,7 @@
  * keys (inventions entry nudgery-2-fine-touch).
  */
 
-import { INTERIOR, furnitureDef, furnitureSize, moveFurniture, placedItem, placementRoom } from './home-decor.js?v=bdea1dae';
+import { INTERIOR, furnitureDef, furnitureSize, moveFurniture, placedItem, placementRoom } from './home-decor.js?v=caee6c2a';
 import { cultivationDef, footprint, placementCheck } from './home-cultivation.js?v=aa3bed13';
 import { isYardPiece } from './home-campfire.js?v=e44c6973';
 import { NUDGERY_1, NUDGERY_2, hasFineTouch } from './nudgery.js?v=721329e6';

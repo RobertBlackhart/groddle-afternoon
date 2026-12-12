@@ -125,6 +125,21 @@ export function createFrameStages({ report = reportPageError, limit = 40, onFirs
   return stage;
 }
 
+/**
+ * #1228/#1229 (v0.105.0): the host indexes each hook's features once (23b83a5d23b), so a feature whose
+ * hooks change after boot has to say so. The hall gate (js/group-hall-lot.js hallGatedFeature) hides a
+ * hall feature's hooks until the realtime server's hello opens it, after the boot: the index built
+ * before then left the halls' boxes, shrine, board and Library undrawn for good. Whatever changes a
+ * feature's hooks calls featureHooksChanged(); every host re-indexes before its next call.
+ */
+let hookEpoch = 0;
+
+/** A feature's hooks appeared or went after boot: every host re-indexes on its next call (one number compared per call). */
+export function featureHooksChanged() {
+  hookEpoch += 1;
+  return hookEpoch;
+}
+
 /** #1045: the physics factors a feature may set, listed once (physics() runs every movement step; walked by index, no iterator). */
 const PHYSICS_FACTORS = ['speed', 'jump', 'gravity', 'accel', 'airAccel', 'friction', 'frictionThresh', 'tripleJump'];
 const NO_PHYSICS = Object.freeze({});
@@ -147,8 +162,10 @@ export function createFeatureHost(features = [], { onError } = {}) {
     list.push(feature);
   }
 
-  const byHook = new Map();
-  const hookList = (hook) => {
+  /** Hook name -> the features that have it, as they were when indexed (#1228: rebuilt by rehook). */
+  let byHook = new Map();
+  let indexedAt = -1;
+  const listOf = (hook) => {
     let cached = byHook.get(hook);
     if (!cached) {
       cached = [];
@@ -159,14 +176,36 @@ export function createFeatureHost(features = [], { onError } = {}) {
     }
     return cached;
   };
-  const onTickAll = hookList('onTick');
-  const onTickNonStreet = onTickAll.filter((feature) => typeof feature.onStreetEnter !== 'function');
-  const physicsList = hookList('physics');
-  const extraVerbsList = hookList('extraVerbs');
-  const decorateVerbsList = hookList('decorateVerbs');
-  const travelGateList = hookList('travelGate');
-  const metabolicGateList = hookList('metabolicGate');
-  const packVerbsList = hookList('packVerbs');
+  // The hot hooks' lists, indexed up front; every other hook on its first use.
+  let onTickAll;
+  let onTickNonStreet;
+  let physicsList;
+  let extraVerbsList;
+  let decorateVerbsList;
+  let travelGateList;
+  let metabolicGateList;
+  let packVerbsList;
+  const rehook = () => {
+    byHook = new Map();
+    indexedAt = hookEpoch;
+    onTickAll = listOf('onTick');
+    onTickNonStreet = onTickAll.filter((feature) => typeof feature.onStreetEnter !== 'function');
+    physicsList = listOf('physics');
+    extraVerbsList = listOf('extraVerbs');
+    decorateVerbsList = listOf('decorateVerbs');
+    travelGateList = listOf('travelGate');
+    metabolicGateList = listOf('metabolicGate');
+    packVerbsList = listOf('packVerbs');
+  };
+  rehook();
+  /** #1228: re-index when a feature's hooks changed since (featureHooksChanged). */
+  const fresh = () => {
+    if (indexedAt !== hookEpoch) rehook();
+  };
+  const hookList = (hook) => {
+    fresh();
+    return listOf(hook);
+  };
 
   const each = (hook, ...args) => {
     const targets = hookList(hook);
@@ -225,6 +264,7 @@ export function createFeatureHost(features = [], { onError } = {}) {
      * street has arrived: its tick drew the street's animals then, and onStreetEnter drew them again.
      */
     tick(dtMs, now, engine) {
+      fresh();
       const targets = arriving ? onTickNonStreet : onTickAll;
       for (let i = 0; i < targets.length; i += 1) {
         const feature = targets[i];
@@ -234,6 +274,13 @@ export function createFeatureHost(features = [], { onError } = {}) {
           failed(`${feature.id}.onTick`, err);
         }
       }
+    },
+    /**
+     * #1228: index every hook again now. featureHooksChanged() does this for every host on its next
+     * call; this is for a caller that changed one host's features itself.
+     */
+    rehook() {
+      rehook();
     },
     /** QA: true between a street's clear and its features' onStreetEnter (#1043). */
     arriving() {
@@ -260,6 +307,7 @@ export function createFeatureHost(features = [], { onError } = {}) {
       if (!feature || typeof feature.verbsFor !== 'function') return null;
       const own = feature.verbsFor(target, engine) || [];
       let out = own;
+      fresh();
       for (let i = 0; i < extraVerbsList.length; i += 1) {
         const other = extraVerbsList[i];
         if (other === feature) continue;
@@ -274,6 +322,7 @@ export function createFeatureHost(features = [], { onError } = {}) {
      * to leave it alone (tree poison adds and hides tree verbs).
      */
     decorateVerbs(target, verbs, engine) {
+      fresh();
       let out = verbs;
       for (let i = 0; i < decorateVerbsList.length; i += 1) {
         const next = decorateVerbsList[i].decorateVerbs(target, out, engine);
@@ -287,6 +336,7 @@ export function createFeatureHost(features = [], { onError } = {}) {
       return feature.runVerb(target, verbId, engine) === true;
     },
     travelGate(tsid, engine, meta = {}) {
+      fresh();
       for (let i = 0; i < travelGateList.length; i += 1) {
         const gate = travelGateList[i].travelGate(tsid, engine, meta);
         if (gate && gate.ok === false) return gate;
@@ -325,6 +375,7 @@ export function createFeatureHost(features = [], { onError } = {}) {
       return false;
     },
     metabolicGate(stat, direction, engine) {
+      fresh();
       for (let i = 0; i < metabolicGateList.length; i += 1) {
         const gate = metabolicGateList[i].metabolicGate(stat, direction, engine);
         if (gate && gate.ok === false) return gate;
@@ -332,6 +383,7 @@ export function createFeatureHost(features = [], { onError } = {}) {
       return { ok: true };
     },
     physics(engine) {
+      fresh();
       const out = { speed: 1, jump: 1, gravity: 1 };
       // Street-physics extras (location-events) appear only when a feature sets them.
       for (let fi = 0; fi < physicsList.length; fi += 1) {
@@ -350,6 +402,7 @@ export function createFeatureHost(features = [], { onError } = {}) {
     },
     /** Pack popover verbs every feature offers for one item class. */
     packVerbs(classTsid, engine, opts = {}) {
+      fresh();
       const out = [];
       for (let i = 0; i < packVerbsList.length; i += 1) {
         const feature = packVerbsList[i];
