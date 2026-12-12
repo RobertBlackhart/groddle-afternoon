@@ -311,7 +311,7 @@ import { drawArrangeGrid, drawArrangeGuides, nudgePad, isTouchUi } from '../home
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
 import { SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, fitLayout, frameFit, framedSnapId, refreshFramedHolder, snapFrameGeometry } from '../snap-frame.js?v=74b8dfd1';
-import { KEEPSAKE_CLASS, KEEPSAKE_ITEM, STRING_CLASS, STRING_ITEM } from '../glitchmas-keepsake.js?v=a141706a';
+import { KEEPSAKE_CLASS, KEEPSAKE_ICON, KEEPSAKE_ITEM, KEEPSAKE_TEXT, STRING_CLASS, STRING_ITEM } from '../glitchmas-keepsake.js?v=b17c73fe';
 import { HALL_FURNITURE_CLASSES, LIBRARY_FURNITURE_CLASSES, hallFurnitureItem } from '../group-hall-furniture.js?v=79a83af8';
 import { hallEndDoorAt, hallEndWalls, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEXT, houseRadioBuyCheck, houseRadioCount, houseRadioPlaceRefusal, houseRadioPlaced, normalizeHouseRadio, SAME_AS_STREET as HOUSE_RADIO_SAME } from '../house-radio.js?v=d9cb3c50';
@@ -5986,7 +5986,8 @@ function furnitureTray(engine) {
       const where = `${row.stored ? `${row.stored} in storage` : ''}${row.stored && row.packed ? ', ' : ''}${row.packed ? `${row.packed} in pack` : ''}`;
       return {
         // G358: an upgraded piece in storage shows its own art.
-        img: row.upgradeId ? pieceArt(row.classTsid, row.upgradeId).path : `assets/sprites/icons/${row.classTsid}.webp`,
+        // lights1212: the Glitchmas Tree keepsake's icon is its own (made/glitchmas), not in icons/.
+        img: row.upgradeId ? pieceArt(row.classTsid, row.upgradeId).path : row.classTsid === KEEPSAKE_CLASS ? KEEPSAKE_ICON : `assets/sprites/icons/${row.classTsid}.webp`,
         label: row.label,
         count: row.total,
         on,
@@ -14933,15 +14934,18 @@ export const homesFeature = {
       const home = engine.homeContext?.() || {};
       return [pourButton(pourConditions({ canCultivate: home.inHome && home.owned, target: pourTargetHere(engine) }))];
     }
-    // #960: a made Trophy Case is furniture from the pack too (js/trophy-case-styles.js).
-    if (!FURNITURE_CATALOG[classTsid] && classTsid !== MADE_CASE) return [];
+    // #960: a made Trophy Case is furniture from the pack too (js/trophy-case-styles.js); lights1212:
+    // so is the Glitchmas Tree keepsake, its words saying it goes in with Decorate.
+    const keepsake = classTsid === KEEPSAKE_CLASS;
+    if (!FURNITURE_CATALOG[classTsid] && classTsid !== MADE_CASE && !keepsake) return [];
+    if (keepsake && countItem(engine.inv, KEEPSAKE_CLASS) < 1) return [];
     const inside = scene?.room === 'interior' && !scene.construction;
     return [{
       id: 'place_furniture',
       label: 'Place in house',
       enabled: inside,
-      reason: inside ? '' : 'Go inside your house to place furniture.',
-      tooltip: 'Choose a spot in your house for it',
+      reason: inside ? '' : keepsake ? KEEPSAKE_TEXT.placeAway : 'Go inside your house to place furniture.',
+      tooltip: keepsake ? KEEPSAKE_TEXT.placeTip : 'Choose a spot in your house for it',
       primary: true,
     }];
   },
@@ -14953,7 +14957,7 @@ export const homesFeature = {
       else confirmPour(engine, row);
       return true;
     }
-    if (verbId !== 'place_furniture' || !(FURNITURE_CATALOG[classTsid] || classTsid === MADE_CASE) || scene?.room !== 'interior' || scene.construction) return false;
+    if (verbId !== 'place_furniture' || !(FURNITURE_CATALOG[classTsid] || classTsid === MADE_CASE || classTsid === KEEPSAKE_CLASS) || scene?.room !== 'interior' || scene.construction) return false;
     if (mode !== 'decorate') setMode(engine, 'decorate');
     beginPlacing(engine, classTsid, 'pack');
     return true;

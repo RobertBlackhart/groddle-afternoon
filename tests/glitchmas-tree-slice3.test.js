@@ -24,9 +24,11 @@ import {
   normalizeHung,
   treeArt,
 } from '../public/js/glitchmas-tree.js?v=f4fd0050';
-import { KEEPSAKE_ART, KEEPSAKE_CLASS, KEEPSAKE_ITEM, STRING_BULB_ART, STRING_CLASS, STRING_COLOURS, STRING_ITEM, STRING_SPOTS, keepsakeStrung } from '../public/js/glitchmas-keepsake.js?v=a141706a';
-import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=caee6c2a';
-import { ITEM_CATALOG, ensureItem } from '../public/js/inventory.js?v=a765eb41';
+import { KEEPSAKE_ART, KEEPSAKE_CLASS, KEEPSAKE_ICON, KEEPSAKE_ITEM, KEEPSAKE_TEXT, STRING_BULB_ART, STRING_CLASS, STRING_COLOURS, STRING_ITEM, STRING_SPOTS, STRING_TEXT, keepsakeStrung } from '../public/js/glitchmas-keepsake.js?v=b17c73fe';
+import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=4ba44a9a';
+import { ITEM_CATALOG, countItem, ensureItem } from '../public/js/inventory.js?v=a765eb41';
+import { VERB_PACK_STRING, glitchmasKeepsakeFeature } from '../public/js/features/glitchmas-keepsake-feature.js?v=743d9af7';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=a48040fb';
 import { tradeRefusal } from '../public/js/tradeable.js?v=c37f3923';
 
 const root = join(import.meta.dirname, '..');
@@ -128,5 +130,119 @@ describe('garland', () => {
     const src = readFileSync(pub('js/features/glitchmas-tree-feature.js'), 'utf8');
     assert.match(src, /view\.trim\.visible = st\.stage >= 2;/);
     assert.match(src, /trim\.addChild\(tinsel, \.\.\.ornaments, \.\.\.tops\)/);
+  });
+});
+
+/**
+ * lights1212: a player looked for the lights in the pack and in Decorate ("I can't seem to place the
+ * lights in either decorate or regular mode"); they went on only from the placed tree's own menu. The
+ * String of Lights' pack card now has String round your tree, and the keepsake's card Place in house.
+ */
+describe('the String of Lights from the pack (lights1212)', () => {
+  /** Your own room on show (homes-feature _state), its keepsakes at world x `xs` (`strung` ids strung), the avatar at `px`. */
+  function room({ xs = [], strung = [], mode = null, inHome = true, px = 0, strings = 1 } = {}) {
+    const placed = xs.map((x, i) => ({ id: i + 1, classTsid: KEEPSAKE_CLASS, slot: 'floor', x, y: 620, ...(strung.includes(i + 1) ? { strung: true } : {}) }));
+    const views = new Map(placed.map((r) => [r.id, { x: r.x, y: r.y, parent: { x: 0 } }]));
+    const log = [];
+    ensureItem(STRING_CLASS, { ...STRING_ITEM, tags: [...STRING_ITEM.tags] });
+    const engine = {
+      inv: strings ? { [STRING_CLASS]: strings } : {},
+      player: { x: px, y: 620 },
+      homeContext: () => ({ inHome }),
+      save: () => log.push('save'),
+      pushActivity: (t) => log.push(t),
+      playSound: () => {},
+      updateHud: () => {},
+      toast: (t) => log.push(`toast:${t}`),
+      setData: () => {},
+    };
+    const real = homesFeature._state;
+    homesFeature._state = () => ({ scene: { room: 'interior', construction: false, furnitureViews: views }, decor: { placed }, mode });
+    return { engine, placed, log, done: () => { homesFeature._state = real; } };
+  }
+  const verb = (engine) => glitchmasKeepsakeFeature.packVerbs(STRING_CLASS, engine)?.[0];
+
+  it('says what to do in plain words: no em dashes, the tree\'s own verb named', () => {
+    const words = [STRING_TEXT.packVerb, STRING_TEXT.packTip, STRING_TEXT.packNoTree(false), STRING_TEXT.packNoTree(true), STRING_TEXT.packDecorating, STRING_TEXT.packAllStrung, KEEPSAKE_TEXT.placeTip, KEEPSAKE_TEXT.placeAway];
+    for (const w of words) assert.doesNotMatch(w, /[—–]/, w);
+    assert.equal(STRING_TEXT.packVerb, 'String round your tree');
+    assert.equal(STRING_TEXT.packNoTree(false), `Set up your Glitchmas Tree at home, then click it and choose ${KEEPSAKE_TEXT.stringOn}.`);
+    assert.match(STRING_TEXT.packNoTree(true), /then tap it/, 'a phone taps');
+    assert.match(KEEPSAKE_TEXT.placeAway, /Decorate/);
+  });
+
+  it('only on the String of Lights\' card, and only while you carry one', () => {
+    const r = room({ xs: [300] });
+    try {
+      assert.equal(glitchmasKeepsakeFeature.packVerbs(KEEPSAKE_CLASS, r.engine), null);
+      assert.equal(glitchmasKeepsakeFeature.packVerbs('apple', r.engine), null);
+      r.engine.inv = {};
+      assert.equal(verb(r.engine), undefined);
+    } finally { r.done(); }
+  });
+
+  it('away from home, or no tree in the room: shown, locked, saying what to do', () => {
+    for (const r of [room({ xs: [300], inHome: false }), room({ xs: [] })]) {
+      try {
+        const v = verb(r.engine);
+        assert.equal(v.id, VERB_PACK_STRING);
+        assert.equal(v.label, STRING_TEXT.packVerb);
+        assert.equal(v.enabled, false);
+        assert.equal(v.reason, STRING_TEXT.packNoTree(false));
+        assert.equal(v.tooltip, v.reason);
+        assert.equal(v.first, true, 'the card\'s first row');
+        assert.equal(glitchmasKeepsakeFeature.runPackVerb(STRING_CLASS, VERB_PACK_STRING, r.engine), true);
+        assert.equal(countItem(r.engine.inv, STRING_CLASS), 1, 'nothing taken');
+        assert.deepEqual(r.log, [`toast:${STRING_TEXT.packNoTree(false)}`]);
+      } finally { r.done(); }
+    }
+  });
+
+  it('in Decorate with a tree placed: close Decorate first', () => {
+    const r = room({ xs: [300], mode: 'decorate' });
+    try {
+      assert.equal(verb(r.engine).enabled, false);
+      assert.equal(verb(r.engine).reason, STRING_TEXT.packDecorating);
+    } finally { r.done(); }
+  });
+
+  it('at home: winds it round the nearest tree with no string yet, as String the lights does (same save, same line)', () => {
+    const r = room({ xs: [200, 700, 1400], strung: [2], px: 760, strings: 2 });
+    try {
+      const v = verb(r.engine);
+      assert.equal(v.enabled, true);
+      assert.equal(v.reason, '');
+      assert.equal(v.tooltip, STRING_TEXT.packTip);
+      assert.equal(glitchmasKeepsakeFeature.runPackVerb(STRING_CLASS, VERB_PACK_STRING, r.engine), true);
+      assert.equal(keepsakeStrung(r.placed[0]), true, 'tree 1 (540 away) before tree 3 (640 away); tree 2 had one');
+      assert.equal(keepsakeStrung(r.placed[2]), false);
+      assert.equal(countItem(r.engine.inv, STRING_CLASS), 1, 'one String out of the pack');
+      assert.deepEqual(r.log, ['save', KEEPSAKE_TEXT.strungLine]);
+      glitchmasKeepsakeFeature.runPackVerb(STRING_CLASS, VERB_PACK_STRING, r.engine);
+      assert.equal(keepsakeStrung(r.placed[2]), true);
+      assert.equal(countItem(r.engine.inv, STRING_CLASS), 0);
+      r.engine.inv[STRING_CLASS] = 1;
+      assert.equal(verb(r.engine).enabled, false);
+      assert.equal(verb(r.engine).reason, STRING_TEXT.packAllStrung, 'every tree here has one');
+      assert.equal(glitchmasKeepsakeFeature.runPackVerb('apple', VERB_PACK_STRING, r.engine), false);
+      assert.equal(glitchmasKeepsakeFeature.runPackVerb(STRING_CLASS, 'other', r.engine), false);
+    } finally { r.done(); }
+  });
+
+  it('the keepsake\'s own card: Place in house, which says it goes in with Decorate; its Decorate tile shows its icon', () => {
+    ensureItem(KEEPSAKE_CLASS, { ...KEEPSAKE_ITEM, tags: [...KEEPSAKE_ITEM.tags] });
+    const engine = { inv: { [KEEPSAKE_CLASS]: 1 } };
+    const [place] = homesFeature.packVerbs(KEEPSAKE_CLASS, engine);
+    assert.equal(place.id, 'place_furniture');
+    assert.equal(place.label, 'Place in house');
+    assert.equal(place.enabled, false, 'outside the house');
+    assert.equal(place.reason, KEEPSAKE_TEXT.placeAway);
+    assert.equal(place.tooltip, KEEPSAKE_TEXT.placeTip);
+    assert.deepEqual(homesFeature.packVerbs(KEEPSAKE_CLASS, { inv: {} }), [], 'none without one');
+    const src = readFileSync(pub('js/features/homes-feature.js'), 'utf8');
+    assert.match(src, /FURNITURE_CATALOG\[classTsid\] \|\| classTsid === MADE_CASE \|\| classTsid === KEEPSAKE_CLASS\) \|\| scene\?\.room !== 'interior'/, 'runPackVerb takes it');
+    assert.match(src, /row\.classTsid === KEEPSAKE_CLASS \? KEEPSAKE_ICON : `assets\/sprites\/icons\//, 'no icons/glitchmas_tree.webp: its own icon');
+    assert.equal(existsSync(pub('assets/sprites/icons/glitchmas_tree.webp')), false);
+    assert.ok(existsSync(pub(KEEPSAKE_ICON)));
   });
 });

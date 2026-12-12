@@ -14,7 +14,11 @@
  *   garlands: glowing on the fx layer and twinkling when the tree is lit, their glass shown in the
  *   room (under the darkening) when it is not. Taken down, the String goes back in the pack.
  *
- * QA: window.groddleKeepsake: state(), toggle(uid), lit(uid, on), string(uid, on), giveString(), place(x, lit) (one set straight into the room
+ * - lights1212: the String of Lights' pack card has String round your tree (packVerbs), the same as
+ *   the placed tree's own String the lights on the nearest tree here with no string yet; with no tree
+ *   in your room (or away from home, or in Decorate) it is shown locked, its reason saying what to do.
+ *
+ * QA: window.groddleKeepsake: state(), packVerb() (the pack card's row), toggle(uid), lit(uid, on), string(uid, on), giveString(), place(x, lit) (one set straight into the room
  * on show, for shots); canvas data keepsakes (uid:lit, ';'),
  * keepsakesVisit (count lit in a visited house).
  */
@@ -25,7 +29,8 @@ import { textureFromUrl } from '../textures.js?v=f3b923e7';
 import { homesFeature } from './homes-feature.js?v=b0f2d589';
 import { INTERIOR } from '../home-decor.js?v=caee6c2a';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
-import { KEEPSAKE_ART, KEEPSAKE_CLASS, KEEPSAKE_LIGHTS, KEEPSAKE_STAR, KEEPSAKE_TEXT as T, STRING_BULB, STRING_BULB_ART, STRING_CLASS, STRING_COLOURS, STRING_ITEM, STRING_SPOTS, keepsakeLit, keepsakeStrung, keepsakeTwinkle } from '../glitchmas-keepsake.js?v=a141706a';
+import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
+import { KEEPSAKE_ART, KEEPSAKE_CLASS, KEEPSAKE_LIGHTS, KEEPSAKE_STAR, KEEPSAKE_TEXT as T, STRING_BULB, STRING_BULB_ART, STRING_CLASS, STRING_COLOURS, STRING_ITEM, STRING_SPOTS, STRING_TEXT, keepsakeLit, keepsakeStrung, keepsakeTwinkle } from '../glitchmas-keepsake.js?v=b17c73fe';
 
 export const GLITCHMAS_KEEPSAKE_ID = 'glitchmas-keepsake';
 export const CLASS_KEEPSAKE_TARGET = 'glitchmas_keepsake';
@@ -33,6 +38,8 @@ const VERB_ON = 'keepsake_light_up';
 const VERB_OFF = 'keepsake_lights_out';
 const VERB_STRING = 'keepsake_string_on';
 const VERB_UNSTRING = 'keepsake_string_off';
+/** lights1212: the String of Lights' own pack verb. */
+export const VERB_PACK_STRING = 'keepsake_string_pack';
 
 let engineRef = null;
 /** Drawn now: key -> { target?, box, lights: Container, row }. */
@@ -237,6 +244,34 @@ function setLit(engine, uid, on) {
   return true;
 }
 
+/**
+ * lights1212: where the String of Lights' pack verb would wind it. `tree`: the tree here with no
+ * string yet nearest the avatar (in your own room on show); else `why` it can't: 'decorating' (your
+ * room in Decorate or Cultivate, a tree placed), 'strung' (every tree here has one), 'notree' (no
+ * tree in the room, or away from home).
+ */
+function packStringPlan(engine) {
+  if (ownRoom(engine)) {
+    const trees = treesHere(engine);
+    if (!trees.length) return { why: 'notree' };
+    const free = trees.filter(({ row }) => !keepsakeStrung(row));
+    if (!free.length) return { why: 'strung' };
+    const px = Number(engine.player?.x) || 0;
+    return { tree: free.reduce((a, b) => (Math.abs(b.x - px) < Math.abs(a.x - px) ? b : a)) };
+  }
+  const st = homesFeature._state?.();
+  const placed = st?.decor?.placed || [];
+  if (engine?.homeContext?.()?.inHome && st?.scene?.room === 'interior' && st.mode && placed.some((p) => p.classTsid === KEEPSAKE_CLASS)) return { why: 'decorating' };
+  return { why: 'notree' };
+}
+
+/** The pack card's row for the String of Lights: always shown, locked with what to do when it can't. */
+function packStringVerb(engine) {
+  const plan = packStringPlan(engine);
+  const reason = plan.tree ? '' : plan.why === 'decorating' ? STRING_TEXT.packDecorating : plan.why === 'strung' ? STRING_TEXT.packAllStrung : STRING_TEXT.packNoTree(isPhoneDevice());
+  return { id: VERB_PACK_STRING, label: STRING_TEXT.packVerb, tooltip: plan.tree ? STRING_TEXT.packTip : reason, enabled: Boolean(plan.tree), reason, primary: true, first: true };
+}
+
 function publish(engine) {
   if (!engine?.setData) return;
   engine.setData('keepsakes', treesHere(engine).map(({ row }) => `${row.id}:${keepsakeLit(row) ? 1 : 0}${keepsakeStrung(row) ? 's' : ''}`).join(';'));
@@ -249,6 +284,7 @@ export const glitchmasKeepsakeFeature = {
   init(engine) {
     engineRef = engine;
     exposeQA('groddleKeepsake', {
+      packVerb: () => packStringVerb(engine),
       state: () => ({ here: treesHere(engine).map(({ row, x, y }) => ({ uid: row.id, lit: keepsakeLit(row), strung: keepsakeStrung(row), x, y })), visit: visitTreesHere(engine).length, drawn: drawn.size }),
       toggle: (uid) => setLit(engine, uid, !keepsakeLit(ownRow(engine, uid))),
       lit: (uid, on = true) => setLit(engine, uid, on),
@@ -304,6 +340,21 @@ export const glitchmasKeepsakeFeature = {
     if (keepsakeStrung(row)) verbs.push({ id: VERB_UNSTRING, label: T.stringOff, tooltip: T.stringOffTip, enabled: true, durationMs: 0 });
     else if (countItem(engine.inv, STRING_CLASS) > 0) verbs.push({ id: VERB_STRING, label: T.stringOn, tooltip: T.stringOnTip, enabled: true, durationMs: 0 });
     return verbs;
+  },
+
+  /** lights1212: String round your tree on the String of Lights' pack card. */
+  packVerbs(classTsid, engine) {
+    if (classTsid !== STRING_CLASS || countItem(engine.inv, STRING_CLASS) < 1) return null;
+    return [packStringVerb(engine)];
+  },
+
+  /** Winds it round the nearest tree here with no string yet, the same as the tree's own verb (setStrung). */
+  runPackVerb(classTsid, verbId, engine) {
+    if (classTsid !== STRING_CLASS || verbId !== VERB_PACK_STRING) return false;
+    const plan = packStringPlan(engine);
+    if (plan.tree) setStrung(engine, plan.tree.row.id, true);
+    else engine.toast?.(packStringVerb(engine).reason, 3200);
+    return true;
   },
 
   runVerb(target, verbId, engine) {

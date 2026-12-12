@@ -44,6 +44,9 @@ export const KEEPSAKE_TEXT = Object.freeze({
   strungLine: 'You wind the String of Lights round the little Glitchmas Tree.',
   unstrungLine: 'You take the String of Lights down and pack it away.',
   subtitleStrung: 'Lit, with its String of Lights',
+  // lights1212: its pack card says how it goes in (homes-feature packVerbs, Place in house).
+  placeTip: 'Choose a spot for it in your house. This opens Decorate.',
+  placeAway: 'Go inside your house to set it up with Decorate.',
 });
 
 /** The pack's item (inventory ensureItem): never sold, traded, auctioned, mailed or given (its own no_trade tag). */
@@ -87,6 +90,12 @@ export const STRING_TEXT = Object.freeze({
   name: 'String of Lights',
   namePlural: 'Strings of Lights',
   desc: 'A string of little coloured bulbs, a thank you for helping light the town Glitchmas Tree. Wind it round your felt Glitchmas Tree at home.',
+  // lights1212: its pack card's verb, the same as the placed tree's own String the lights.
+  packVerb: 'String round your tree',
+  packTip: 'Wind it round your Glitchmas Tree here.',
+  packNoTree: (touch = false) => `Set up your Glitchmas Tree at home, then ${touch ? 'tap' : 'click'} it and choose String the lights.`,
+  packDecorating: 'Close Decorate first, then choose String round your tree again.',
+  packAllStrung: 'Every Glitchmas Tree here has a String of Lights already.',
 });
 export const STRING_ITEM = Object.freeze({
   label: STRING_TEXT.name,
