@@ -31,7 +31,7 @@ import { rubeFeature } from './rube-feature.js?v=86285d17';
 import { unlearningFeature } from './unlearning-feature.js?v=76d964a1';
 import { dropsFeature } from './drops-feature.js?v=1cea706f';
 import { masterGardenFeature } from './master-garden-feature.js?v=5e60892f';
-import { animalHusbandryFeature } from './animal-husbandry-feature.js?v=85f45a92';
+import { animalHusbandryFeature } from './animal-husbandry-feature.js?v=1aee005e';
 import { questInstancesFeature } from './quest-instances-feature.js?v=e727c1ac';
 import { partySpacesFeature } from './party-spaces-feature.js?v=48432a4c';
 import { seasonsFeature } from './seasons-feature.js?v=9acd0427';
@@ -89,7 +89,7 @@ import { enchantedForestFeature } from './enchanted-forest-feature.js?v=ed67ffcb
 import { jujuBanditsFeature } from './juju-bandits-feature.js?v=7d6a2a5d'; FEATURES.push(jujuBanditsFeature);
 import { craftybotFeature } from './craftybot-feature.js?v=a3539f70'; FEATURES.push(craftybotFeature);
 import { moodDecayFeature } from './mood-decay-feature.js?v=be94e772'; FEATURES.push(moodDecayFeature);
-import { animalMoodFeature } from './animal-mood-feature.js?v=49e93d40'; FEATURES.push(animalMoodFeature);
+import { animalMoodFeature } from './animal-mood-feature.js?v=cb6febdd'; FEATURES.push(animalMoodFeature);
 import { butlerFeature } from './butler-feature.js?v=5aef5056'; FEATURES.push(butlerFeature);
 import { mailCourierFeature } from './mail-courier-feature.js?v=ef42e193'; FEATURES.push(mailCourierFeature);
 import { pouchFeature } from './elemental-pouch-feature.js?v=d70e496b'; FEATURES.push(pouchFeature);
@@ -186,7 +186,7 @@ import { snapsFeature } from './snaps-feature.js?v=9ac891c0'; FEATURES.push(snap
 import { homeStreetMpFeature } from './home-street-mp-feature.js?v=79fef408'; FEATURES.push(homeStreetMpFeature);
 import { swoonerfliesFeature } from './swoonerflies-feature.js?v=6b3c5c32'; FEATURES.push(swoonerfliesFeature);
 import { homePoolMpFeature } from './home-pool-mp-feature.js?v=eda3419c'; FEATURES.push(homePoolMpFeature);
-import { yardVerbsMpFeature } from './yard-verbs-mp-feature.js?v=357e7af1'; FEATURES.push(yardVerbsMpFeature);
+import { yardVerbsMpFeature } from './yard-verbs-mp-feature.js?v=59afbf09'; FEATURES.push(yardVerbsMpFeature);
 import { homeMachinesFeature } from './home-machines-feature.js?v=ea98409e'; FEATURES.push(homeMachinesFeature);
 import { homeStorageFeature } from './home-storage-feature.js?v=c6cf7b45'; FEATURES.push(homeStorageFeature);
 // Ours (ideas I353, I241): sit, lie down and nap on home furniture.
@@ -267,7 +267,7 @@ import { itemDiscoveryFeature } from './item-discovery-feature.js?v=291c51ee'; F
 import { quarterPetsMpFeature } from './quarter-pets-mp-feature.js?v=087367b5'; FEATURES.push(quarterPetsMpFeature);
 // The screen rooks of a Rook attack: rooks scratch and peck the screen, the damage heals (RookManager.as; asks rook-attack for rookScreenState).
 import { rookScratchFeature } from './rook-scratch-feature.js?v=11392624'; FEATURES.push(rookScratchFeature);
-import { chickenScareFeature } from './chicken-scare-feature.js?v=aa2593b9'; FEATURES.push(chickenScareFeature);
+import { chickenScareFeature } from './chicken-scare-feature.js?v=21b479da'; FEATURES.push(chickenScareFeature);
 import { gameTeleporterFeature } from './game-teleporter-feature.js?v=62798a06'; FEATURES.push(gameTeleporterFeature);
 import { levelUpMpFeature } from './level-up-mp-feature.js?v=22659e6d'; FEATURES.push(levelUpMpFeature);
 // G982 Pot Luck Day, part A: the chicken costumes (after seasons-feature, whose seasonOn it asks).

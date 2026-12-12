@@ -270,8 +270,16 @@ export function describeAnimalPlace(engine) {
   };
 }
 
-/** isSad() location test for the street you stand on (also the pack's babies). */
+/**
+ * isSad() location test for the street you stand on (also the pack's babies).
+ * A place you own (ownsPlace: your home street, house, yards, treehouse, apartment) is never
+ * gloomy. Glitch ran locationIsDepressing on the animal's real location (animal_sadness.js 1-62),
+ * and a home was never one of its gloomy places; here the test reads the engine, whose instance
+ * flag a feature's leftover hold could turn on at home (2026-12-12: a Party Space's hold carried
+ * home sent every home Chicken away for good).
+ */
 export function animalPlaceIsDepressing(engine) {
+  if (ownsPlace(engine)) return false;
   const tsid = String(engine?.streetTsid || '');
   if (placeCache.tsid !== tsid) placeCache = { tsid, depressing: locationIsDepressing(describeAnimalPlace(engine)) };
   return placeCache.depressing;
