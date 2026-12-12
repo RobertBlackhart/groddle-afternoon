@@ -69,6 +69,25 @@ describe('G363: instances show no hub line', () => {
   });
 });
 
+describe('G363: the tower challenge rooms (instances of one, G945) show no hub line', () => {
+  it('Rooms 4, 8 and 16: "Entering Room 8", bar "Room 8" (footage OT-ogX7zIEo 1:42, 7:42); Room 15 and the Ventilation Room keep theirs', async () => {
+    const { towerRoomsFeature } = await import('../public/js/features/tower-rooms-feature.js?v=f1fd60f5');
+    const rooms = { GIF1Q6PMN7123NQ: 'Room 4', GIF1FHA10312KLV: 'Room 8', GTJ11V9DK812UNL: 'Room 16' };
+    for (const [tsid, label] of Object.entries(rooms)) {
+      assert.deepEqual(towerRoomsFeature.labelFor(tsid), { street: label, hub: '', hubId: '77' }, label);
+      const street = { tsid, hubName: 'Jethimadh Tower: Base' };
+      towerRoomsFeature.prepareStreet(street);
+      assert.equal(street.hubName, '', `${label}: no hub in the bar`);
+    }
+    for (const tsid of ['GIF1G7Q75312T8B', 'GIF102JCHL027DO', 'GTJ110817812KO4']) {
+      assert.equal(towerRoomsFeature.labelFor(tsid), null, `${tsid} keeps its hub`);
+      const street = { tsid, hubName: 'Jethimadh Tower: Base' };
+      towerRoomsFeature.prepareStreet(street);
+      assert.equal(street.hubName, 'Jethimadh Tower: Base');
+    }
+  });
+});
+
 describe('G352: the two snap captions (Austin 2026-10-28: one-off approval)', () => {
   it('Being Watched places its caption as the snap shows it', async () => {
     const src = read('js/quest-rooms/being-watched.js');

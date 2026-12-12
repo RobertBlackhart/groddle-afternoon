@@ -32,7 +32,7 @@ import {
   midTowerRoomStreet,
 } from '../public/js/tower-mid-rooms.js?v=a79baf7a';
 import { greet, greeterAction, midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=7c5214ed';
-import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=2782881b';
+import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=f1fd60f5';
 import { populationForStreet } from '../public/js/street-ecology.js?v=9436242c';
 import { reachStreet } from '../public/js/builder/reach-graph.js?v=93898b5e';
 

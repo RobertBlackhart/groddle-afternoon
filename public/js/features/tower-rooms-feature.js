@@ -42,7 +42,7 @@ import { addItem, countItem } from '../inventory.js?v=a765eb41';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { DOOR_TEXT, doorKeyClass, insideBottomRect } from '../doors.js?v=051fa645';
 import { textureFromUrl } from '../textures.js?v=f4e1649e';
-import { ROOM_15_TSID } from '../tower-rooms.js?v=4f1f6af7';
+import { ROOM_15_TSID, TOWER_ROOM_HUB } from '../tower-rooms.js?v=4f1f6af7';
 import { anyTowerRoomByTsid as baseRoomByTsid } from '../tower-challenge-rooms.js?v=01f1c620';
 import { midTowerRoomByTsid } from '../tower-mid-rooms.js?v=a79baf7a';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=4f45bbd5';
@@ -314,6 +314,21 @@ export const towerRoomsFeature = {
     const room = anyTowerRoomByTsid(street?.tsid);
     if (!room) return null;
     return { label: room.label, sourceTsid: room.sourceTsid, counts: {}, interior: true, quoins: 0 };
+  },
+
+  /**
+   * G363: the challenge rooms (4, 8 and 16) are instances of one (CHALLENGE_ROOM_INSTANCE, G945),
+   * and getLoadingInfo sends an instance no hub_name (location.js 3311): the loading card says
+   * "Entering Room 8" and the location bar "Room 8", no "Jethimadh Tower: Base" (a player's 2012
+   * footage, OT-ogX7zIEo 1:42 and 7:42, as Room 23 at 20:08). The hub id stays for the map and music.
+   */
+  labelFor(tsid) {
+    const room = anyTowerRoomByTsid(tsid);
+    return room?.instance ? { street: room.label, hub: '', hubId: TOWER_ROOM_HUB.hubId } : null;
+  },
+
+  prepareStreet(street) {
+    if (anyTowerRoomByTsid(street?.tsid)?.instance) street.hubName = '';
   },
 
   /** #570: a tower room prints its plaques' words itself (drawSigns), so the street view leaves them. */
