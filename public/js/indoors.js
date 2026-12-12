@@ -24,7 +24,7 @@
  * - caves by name (cave, cavern, grotto, tunnel, hollow), as animal-husbandry.js isBatterflyHabitat reads them.
  *
  * Pure: no Pixi, no DOM. game.js engine.indoorReason() asks with the street on screen, its ecology row and
- * where the avatar stands in a split home scene; js/weather.js weatherPlace asks with the same.
+ * where the avatar stands in a split home scene; the weather preview's weatherPlace asks with the same.
  */
 
 import { HOME_PLACES, NO_SKY_HUBS } from './sky-clock.js?v=98daf61b';

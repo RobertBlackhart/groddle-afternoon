@@ -19,7 +19,7 @@
 
 import { GAME_EPOCH_MS, GAME_HOUR_MS } from './game-day.js?v=1d62b128';
 import { ownSkyReason } from './sky-clock.js?v=98daf61b';
-import { indoorReason } from './indoors.js?v=80a5ddc1';
+import { indoorReason } from './indoors.js?v=b1645f19';
 
 /**
  * Each preset: particle layers (`rain`, `snow`, `ember`), a fog overlay, tints and flashes.
