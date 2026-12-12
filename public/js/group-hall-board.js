@@ -9,13 +9,13 @@
  *
  * PURE: no engine, no DOM. Places are world px (the street's own coordinates, bounds l -3000).
  */
-import { HALL_STREET_JOBS, hallUpgradePins } from './group-hall-street.js?v=7f9817fe';
-import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES } from './group-hall-books.js?v=fe4c66b0';
-import { LIBRARY_ANNEX, libraryAnnexX } from './group-hall-library.js?v=a46d4475';
-import { GOAL_PLACES_BY_HAND, SEED_KIND_IDS, SEED_PLOT_ART, SEED_READY, boardArt, goalPlacesFrom, seedArt } from './hall-goals.js?v=25c73803';
+import { HALL_STREET_JOBS, hallUpgradePins } from './group-hall-street.js?v=3240d738';
+import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES } from './group-hall-books.js?v=1bb84da7';
+import { LIBRARY_ANNEX, libraryAnnexX } from './group-hall-library.js?v=97c64eb7';
+import { GOAL_PLACES_BY_HAND, SEED_KIND_IDS, SEED_PLOT_ART, SEED_READY, boardArt, goalPlacesFrom, seedArt } from './hall-goals.js?v=c963c84a';
 import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_SPOTS } from './group-hall-shrine.js?v=0a4f839c';
 import { HALL_GROUND, walkY } from './group-hall-template.js?v=cc185c66';
-import { HALL_UPGRADES } from './group-hall-upgrades.js?v=8d885528';
+import { HALL_UPGRADES } from './group-hall-upgrades.js?v=88940771';
 import { ROCK_SHAPE_WIDTHS } from './street-ecology.js?v=32965792';
 
 /**

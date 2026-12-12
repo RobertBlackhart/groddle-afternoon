@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { SEASONED_BEANS, canPlantBean, plantingHub } from '../public/js/patches.js?v=9a219d5b';
-import { soilCountsForStreet } from '../public/js/features/patches-feature.js?v=2a2726bc';
+import { soilCountsForStreet } from '../public/js/features/patches-feature.js?v=44b8a3ab';
 import { GAME_DIR, HAS_SERVER, serverPath } from '../tools/repos.mjs';
 
 const INDEX = JSON.parse(readFileSync(join(GAME_DIR, 'public/assets/streets/index.json'), 'utf8')).streets;

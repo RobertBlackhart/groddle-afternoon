@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   INTERIOR, PLACED_NORMALLY, PLACED_NORMALLY_ON_WALL_SHELVES, createHomeDecorState, placeFurniture, restLines, snapPlacement,
-} from '../public/js/home-decor.js?v=81c78bc2';
+} from '../public/js/home-decor.js?v=28139b87';
 
 const FLOOR = INTERIOR.floorY;
 

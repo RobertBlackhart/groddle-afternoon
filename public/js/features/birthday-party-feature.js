@@ -33,8 +33,8 @@
 
 import { addItem, countItem, ensureItem, ITEM_CATALOG, itemIcon } from '../inventory.js?v=a765eb41';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
-import { textureFromUrl } from '../textures.js?v=3fef8d66';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c8690a95';
+import { textureFromUrl } from '../textures.js?v=3876d3b4';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { formatPartyClock } from '../party-spaces.js?v=3d12825f';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
@@ -1129,6 +1129,17 @@ export const birthdayPartyFeature = {
       if (engine.instanceHold === HOLD) engine.instanceHold = null;
       if (ev) ev.inside = false;
     }
+    publish(engine, true);
+  },
+
+  /**
+   * Lane homehold (2026-12-12): a scene took the street's place (Teleport home, the house, a hall
+   * room): out of the room, as on any other street, though no onStreetEnter runs there. Its hold
+   * came home before, and home read as an instance (a gloomy place for the home's animals).
+   */
+  onSceneEnter(engine) {
+    if (engine.instanceHold === HOLD) engine.instanceHold = null;
+    if (ev) ev.inside = false;
     publish(engine, true);
   },
 

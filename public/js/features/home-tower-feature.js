@@ -48,7 +48,7 @@
  *   towerWork, towerAutoplay, towerSecrets, towerRock, towerVisited, towerTopY (street).
  */
 
-import { playOverlay } from '../overlays.js?v=48a413be';
+import { playOverlay } from '../overlays.js?v=65ffca81';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon } from '../inventory.js?v=a765eb41';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=a4443966';
 import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=3aa89f30';
@@ -121,14 +121,14 @@ import {
   workCheck,
 } from '../home-tower.js?v=a9ba723c';
 import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=884a9621';
-import { textureFromUrl } from '../textures.js?v=3fef8d66';
+import { textureFromUrl } from '../textures.js?v=3876d3b4';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { pieceUrl } from '../home-wallpaper.js?v=b7f30312';
 import { wantsHiresDecos } from '../deco-hires.js?v=44d29109';
 import { WOTD_TEXT } from '../wine-pour.js?v=6daa23a7';
 import { bindCountField, countFromField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, syncCountStep } from '../ui/count-chooser.js?v=de434291';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c8690a95';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { CHASSIS_ICONS } from '../chassis-icons.js?v=1a19ac08';
 import { sitePageWhere } from '../site-pages.js?v=9b3049cf';

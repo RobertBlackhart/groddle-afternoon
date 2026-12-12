@@ -32,7 +32,7 @@ import {
 } from '../public/js/skillquest-ak.js?v=397a9d19';
 import { listAnimalFeedOptions } from '../public/js/animals.js?v=dea34683';
 import { populationForStreet } from '../public/js/street-ecology.js?v=32965792';
-import { newxpFeature } from '../public/js/features/newxp-feature.js?v=b2c3a91e';
+import { newxpFeature } from '../public/js/features/newxp-feature.js?v=f2a25744';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

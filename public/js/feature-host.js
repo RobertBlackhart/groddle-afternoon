@@ -12,6 +12,11 @@
  *   prepareStreet(street, engine),        // mutate labels/hub before the street is built
  *   onStreetEnter(street, engine, opts),  // spawn world entities
  *   onStreetClear(engine),                // drop references before entities are destroyed
+ *   onSceneEnter(engine),                 // a scene takes the street's place (a home, the house, treehouse,
+ *                                         //    apartment, a hall room, a race, a quest room): no onStreetEnter
+ *                                         //    follows, so let go of what only your street carries (a place
+ *                                         //    hold). Runs after onStreetClear, before the scene is drawn:
+ *                                         //    engine.streetTsid is still the street you left.
  *   onTick(dtMs, now, engine),            // every frame (#1043: a feature with onStreetEnter is not
  *                                         //    ticked while a street is arriving, see streetClear)
  *   onNewDay(now, engine),
@@ -284,12 +289,24 @@ export function createFeatureHost(features = [], { onError } = {}) {
     /**
      * The street's entities go. `arriving`: a street is on its way in (game.js enterStreet), and its
      * features' onStreetEnter comes once it is built; any other clear (a home, a quest room) is a
-     * scene with no onStreetEnter, whose features tick as before.
+     * scene with no onStreetEnter, whose features tick as before, and onSceneEnter runs for it.
+     * Lane homehold (2026-12-12): every scene comes through here (game.js clearWorldEntities), so a
+     * feature always hears that its street was left; a Party Space's hold carried home (no
+     * onStreetEnter there) sent the home's Chickens away for good.
      */
     streetClear(engine, { arriving: next = false } = {}) {
       arriving = next === true;
       entered = null;
       each('onStreetClear', engine);
+      if (arriving) return;
+      const targets = hookList('onSceneEnter');
+      for (let i = 0; i < targets.length; i += 1) {
+        try {
+          targets[i].onSceneEnter(engine);
+        } catch (err) {
+          failed(`${targets[i].id}.onSceneEnter`, err);
+        }
+      }
     },
     /**
      * #1043: frames run while a street loads (enterStreet awaits its files after the old street is

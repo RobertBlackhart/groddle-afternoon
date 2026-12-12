@@ -10,9 +10,9 @@ import {
   YOUR_LOOKS_KEEP_MS, YOUR_LOOKS_MAX, YOUR_LOOKS_TEXT, cleanLook, createYourLooks, findLook, lookId,
   normalizeYourLooks, noteWear, pastLooks, recordLook, removeLook, totalLine, wearLook,
 } from '../public/js/your-looks.js?v=0d354a05';
-import { createFeatureHost } from '../public/js/feature-host.js?v=04b76c01';
+import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
 import { yourLooksFeature, YOUR_LOOKS_FEATURE_ID } from '../public/js/features/your-looks-feature.js?v=3d1796e8';
-import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=4a1f641e';
+import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=bc44fa16';
 import { APPEARANCE_PRESETS } from '../public/js/character-builder.js?v=e2eaacb3';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -86,13 +86,13 @@ import {
   startParty,
   teleporterPhase,
 } from '../party-spaces.js?v=3d12825f';
-import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=3fef8d66';
-import { readVisitScene } from '../neighbours-mp.js?v=f439ffcc';
+import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=3876d3b4';
+import { readVisitScene } from '../neighbours-mp.js?v=15f67046';
 import { STREET_INDEX } from '../street-loader.js?v=7ce163c8';
 import { isNeighbourSceneTsid } from '../neighbours.js?v=13f35acd';
 import { energyMax as tankEnergyMax, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { MP_PARTY_TEXT, MP_SPACE_STREET_RE, kickVerb, mpActivationBlock, normalizeSpace, partyFromSpace } from '../party-spaces-mp.js?v=93978103';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c8690a95';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, resetEnterHighlight, setEnterCancel } from '../ui/enter-primary.js?v=8dad47f7';
@@ -1525,6 +1525,20 @@ export const partySpacesFeature = {
       if (p?.teleporter) spawnTeleporter(engine);
       if (!demo && demoDue(engine) && !isMp(engine)) startDemo(engine);
     }
+    publish(engine, true);
+  },
+
+  /**
+   * Lane homehold (2026-12-12): a scene took the street's place (Teleport home, the house, the
+   * treehouse, your apartment, a hall room, a race): you left the space as by a teleport to a street
+   * (the else branch above), though no onStreetEnter runs there. Its hold came home before: home
+   * read as an instance, so a gloomy place, and the home Chickens left for good. The way back stays
+   * (an expired party's still leads on from its street: a race run from the party ends there).
+   */
+  onSceneEnter(engine) {
+    const p = party();
+    if (p?.inside) p.inside = false;
+    if (engine.instanceHold === HOLD) engine.instanceHold = null;
     publish(engine, true);
   },
 

@@ -17,6 +17,21 @@
  */
 export const PLACE_HOLDS = Object.freeze(['party', 'birthday']);
 
+/**
+ * Lane homehold (2026-12-12): a place hold is its own street's. A trip from there into a scene
+ * (Teleport home and every way into your home street, house, treehouse or apartment; a hall room,
+ * a race, a quest room) runs no onStreetEnter, so the place's feature never saw you go and its hold
+ * came along: at home engine.transientInstance() was true, home counted as a gloomy place, and the
+ * home Chickens left for good. The features let go of their own holds in onSceneEnter
+ * (feature-host); game.js clearWorldEntities then calls this for any place hold still left, so a
+ * new one added to PLACE_HOLDS can't leak the same way. Returns whether it cleared one.
+ */
+export function leavePlaceHold(engine) {
+  if (!engine || !PLACE_HOLDS.includes(engine.instanceHold)) return false;
+  engine.instanceHold = null;
+  return true;
+}
+
 /** Whether a hold makes the player busy; { leaving: true } for an action that leaves the place. */
 export function holdKeepsBusy(hold, { leaving = false } = {}) {
   if (!hold) return false;

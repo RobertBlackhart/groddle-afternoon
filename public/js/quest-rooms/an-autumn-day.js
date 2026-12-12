@@ -50,8 +50,8 @@
 
 import { AN_AUTUMN_DAY_FILES } from '../an-autumn-day-art.js?v=d6b2601b';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { textureFromUrl } from '../textures.js?v=3fef8d66';
-import { sceneAnim } from '../deco-anim.js?v=a212d3ce';
+import { textureFromUrl } from '../textures.js?v=3876d3b4';
+import { sceneAnim } from '../deco-anim.js?v=fc107d1a';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 
 export const ROOM_ID = 'an_autumn_day';

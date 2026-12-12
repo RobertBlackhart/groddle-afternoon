@@ -12,16 +12,19 @@
  * The guard: a place you own is never gloomy (animal-mood-feature animalPlaceIsDepressing, ownsPlace).
  * Glitch ran locationIsDepressing on the animal's real location (items/include/animal_sadness.js
  * 1-62), and a home was never one of its gloomy places.
+ * The leak: a scene clear (feature-host streetClear with no street arriving) runs the features'
+ * onSceneEnter, where the party lets go of its hold; tests/place-holds-scene.test.js has every
+ * PLACE_HOLD and game.js's side.
  *
  * Run: node --test tests/home-animals-party-hold.test.js
  */
 import { describe, it, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { createFeatureHost } from '../public/js/feature-host.js?v=04b76c01';
+import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
 import { startParty, PARTY_SPACES } from '../public/js/party-spaces.js?v=3d12825f';
-import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=48432a4c';
-import { animalMoodFeature, animalPlaceIsDepressing } from '../public/js/features/animal-mood-feature.js?v=cb6febdd';
+import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=c3878461';
+import { animalMoodFeature, animalPlaceIsDepressing } from '../public/js/features/animal-mood-feature.js?v=d96739eb';
 import { createAnimalState } from '../public/js/animals.js?v=dea34683';
 
 const MOON = PARTY_SPACES.moon.streetTsid;
@@ -143,6 +146,15 @@ describe('home animals after a Party Space', () => {
   it('the saved home Chickens stay (a47-a49 in the slot), the Piggies too', () => {
     const { rows } = run({ hold: 'leaked' });
     assert.deepEqual(rows.map((r) => r.id), ALL_ROWS, 'rows deleted from the husbandry slot');
+  });
+
+  it('the trip home leaves the party: no hold, not inside, home is no instance', () => {
+    const { engine, rows } = run();
+    assert.equal(engine.instanceHold, null, 'the party hold came home');
+    assert.equal(engine.transientInstance(), false, 'home counts as an instance');
+    assert.equal(engine.data.partyInside, '0', 'still inside the party');
+    assert.equal(engine.data.animalMoodDepressing, '0');
+    assert.deepEqual(rows.map((r) => r.id), ALL_ROWS);
   });
 });
 

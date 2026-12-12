@@ -17,7 +17,7 @@ import {
 } from '../public/js/travel.js?v=7fd6e363';
 import { STREET_INDEX, availableStreetTsids } from '../public/js/street-loader.js?v=7ce163c8';
 import { pickConnection as modelPick, signpostNear, worldToScreen } from '../public/js/street-model.js?v=b305b14d';
-import { setSignpostHover, signpostBoardAt } from '../public/js/street-render.js?v=b85fa6e2';
+import { setSignpostHover, signpostBoardAt } from '../public/js/street-render.js?v=746e4e9d';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const streetsDir = join(__dirname, '../public/assets/streets');

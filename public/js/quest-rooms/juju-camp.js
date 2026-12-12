@@ -41,10 +41,10 @@
  * clue streets are the archived streets with their `juju_dig` boxes.
  */
 
-import { onLoaded, textureFromUrl } from '../textures.js?v=3fef8d66';
+import { onLoaded, textureFromUrl } from '../textures.js?v=3876d3b4';
 import { loseMood } from '../metabolics.js?v=48f784bf';
 import { JUJU_CAMP_FILES } from '../juju-camp-art.js?v=4aa81c05';
-import { standOnFeet } from '../sprite-feet.js?v=c8690a95';
+import { standOnFeet } from '../sprite-feet.js?v=7127706f';
 import { roomMemoryKey } from '../quest-instance.js?v=e483cf26';
 
 const Q1 = 'help_juju_bandits';

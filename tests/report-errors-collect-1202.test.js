@@ -13,7 +13,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import * as report from '../public/js/features/bug-report-feature.js?v=21e42bad';
+import * as report from '../public/js/features/bug-report-feature.js?v=d34bd9d5';
 
 const { rememberError, pageErrorLine } = report;
 const root = join(import.meta.dirname, '..');

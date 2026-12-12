@@ -18,14 +18,14 @@
  * multiplayer: state(), verbs(), run(verb), name(value), reload().
  */
 import { createMinnAccount } from '../minn-account.js?v=428d554c';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=3308950e';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=f9679421';
 import { followPath, kittyWalkAt, walkerSpan } from '../street-creatures.js?v=6d734a4a';
 import { nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { KITTY_ID, KITTY_MOTION, KITTY_PET, createKitty, petKitty, rollScare, sanitizeKittyName } from '../heli-kitties.js?v=e4af4096';
-import { KITTY_SHEETS, openKittyNameCard, sharedKittyFloorY } from './heli-kitties-feature.js?v=40aab92b';
+import { KITTY_SHEETS, openKittyNameCard, sharedKittyFloorY } from './heli-kitties-feature.js?v=9a02ba93';
 import {
   PET_CAT_FEATURE_ID,
   PET_CAT_NAME_WORD,

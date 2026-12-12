@@ -23,13 +23,13 @@ import {
   misplacedCommand,
   slashPlan,
   strayLetterCommand,
-} from '../public/js/slash-commands.js?v=fa965c51';
-import { chatCommandsSection, createHotkeysSheet } from '../public/js/client-hotkeys.js?v=2fa9b11a';
-import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=f242dd3f';
-import { FEATURES } from '../public/js/features/index.js?v=fe5e89fe';
-import { createFeatureHost } from '../public/js/feature-host.js?v=04b76c01';
-import { CHANNEL_WELCOME, tabCommand } from '../public/js/groups.js?v=13593fbb';
-import { setHallFeatures } from '../public/js/group-hall-lot.js?v=7318da87';
+} from '../public/js/slash-commands.js?v=ee78e67a';
+import { chatCommandsSection, createHotkeysSheet } from '../public/js/client-hotkeys.js?v=acff4815';
+import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=64253605';
+import { FEATURES } from '../public/js/features/index.js?v=a49e2205';
+import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
+import { CHANNEL_WELCOME, tabCommand } from '../public/js/groups.js?v=e1665269';
+import { setHallFeatures } from '../public/js/group-hall-lot.js?v=6aaf64ca';
 
 // The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.
 setHallFeatures(true);

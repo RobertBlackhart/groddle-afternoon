@@ -29,7 +29,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { createFeatureHost } from '../public/js/feature-host.js?v=04b76c01';
+import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=floormerge';
 import { isTakeOp, normalizeMine } from '../public/js/drops-mp.js?v=7255bd94';
 import { packToSharedFloor } from '../public/js/home-floor-share.js?v=22431b9e';

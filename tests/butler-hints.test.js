@@ -14,11 +14,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BUTLER_HINTS, createButlerState, pickHint } from '../public/js/butler.js?v=d131952b';
-import { ownerHintCtx } from '../public/js/features/butler-feature.js?v=5aef5056';
-import { countHouseVisit, homesFeature } from '../public/js/features/homes-feature.js?v=3380e8af';
-import { homeTowerFeature, towerApi } from '../public/js/features/home-tower-feature.js?v=64cc710f';
-import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=f242dd3f';
-import { createFeatureHost } from '../public/js/feature-host.js?v=04b76c01';
+import { ownerHintCtx } from '../public/js/features/butler-feature.js?v=28331aed';
+import { countHouseVisit, homesFeature } from '../public/js/features/homes-feature.js?v=180fa3a4';
+import { homeTowerFeature, towerApi } from '../public/js/features/home-tower-feature.js?v=7ef0dffc';
+import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=64253605';
+import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(root, '..', 'glitch-GameServerJS');
