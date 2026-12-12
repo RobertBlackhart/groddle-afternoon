@@ -20,8 +20,8 @@ import {
 } from '../public/js/street-ecology.js?v=9436242c';
 import { applyIndexHub, loadStreetDataFromFs } from '../public/js/street-loader.js?v=7ce163c8';
 import { TOWER_ROOMS, VENT } from '../public/js/tower-rooms.js?v=4f1f6af7';
-import { ALL_TOWER_ROOMS } from '../public/js/tower-challenge-rooms.js?v=01f1c620';
-import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=f1fd60f5';
+import { ALL_TOWER_ROOMS } from '../public/js/tower-challenge-rooms.js?v=30ee1eee';
+import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=f1fa01ca';
 import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=e2b6bb47';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');

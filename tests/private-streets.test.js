@@ -14,8 +14,8 @@ import { PRIVATE_STREETS, isPrivateStreet } from '../public/js/private-streets.j
 import { publicStreet } from '../public/js/shared-street.js?v=489cf03c';
 import { sharedStreet } from '../public/js/features/realtime-feature.js?v=18734b59';
 import { sharedQuoinsFeature } from '../public/js/features/shared-quoins-feature.js?v=9f52666e';
-import { ROOM_4_TSID, ROOM_8_TSID, ROOM_16_TSID } from '../public/js/tower-challenge-rooms.js?v=01f1c620';
-import { ROOM_23_TSID } from '../public/js/gwendolyn-room-23.js?v=918c0f6b';
+import { ROOM_4_TSID, ROOM_8_TSID, ROOM_16_TSID } from '../public/js/tower-challenge-rooms.js?v=30ee1eee';
+import { ROOM_23_TSID } from '../public/js/gwendolyn-room-23.js?v=a39b02dc';
 import { ROOM_15_TSID } from '../public/js/tower-rooms.js?v=4f1f6af7';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');

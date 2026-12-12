@@ -24,7 +24,7 @@ import {
   turned,
 } from '../public/js/tower-rooms.js?v=4f1f6af7';
 import { inTowerSpot, towerSpotsFor } from '../public/js/home-tower.js?v=a9ba723c';
-import { restockGarden, towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=f1fd60f5';
+import { restockGarden, towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=f1fa01ca';
 import {
   ALL_TOWER_ROOMS,
   CHALLENGE_ROOMS,
@@ -39,7 +39,7 @@ import {
   anyTowerRoomByTsid,
   anyTowerRoomStreet,
   flats,
-} from '../public/js/tower-challenge-rooms.js?v=01f1c620';
+} from '../public/js/tower-challenge-rooms.js?v=30ee1eee';
 import { ladderTopDeck } from '../public/js/street-model.js?v=b305b14d';
 import { GRAVITY, JUMP_SPEED, TERMINAL_VY, WALK_MAX, jumpApex } from '../public/js/avatar-step.js?v=85ce767e';
 
@@ -669,7 +669,7 @@ describe('rebuilt tower rooms: Rooms 4, 8 and 16', () => {
     assert.equal(ladderTopDeck(room8.platforms, l.x, l.y - l.h, l.y), -630);
     const s = street(ROOM_8_TSID);
     assert.deepEqual(s.ladders.map((x) => x.id), ['ladder_r8_vine']);
-    // Key 4 lies on the deck, the way out is the trunk's hollow at its far end, the rope-hung plank over it.
+    // Key 4 lies on the deck, the way out is the trunk's door at its far end, the rope-hung plank over it.
     const key = s.boxes.find((b) => b.key);
     assert.equal(key.key, 4);
     const deck = piece(room8, 'r8_deck');
@@ -677,7 +677,11 @@ describe('rebuilt tower rooms: Rooms 4, 8 and 16', () => {
     const ky = floorAt(deck, kx, key.y + s.bounds.t - 30);
     assert.ok(ky != null && key.y + s.bounds.t - ky === 30);
     const door = room8.doors[0];
-    assert.equal(door.sprite, 'ground_cutaway_hollow3');
+    // Footage OT-ogX7zIEo 2:06-2:52: an arched plank door with a handle in the trunk, not a hollow.
+    assert.equal(door.sprite, 'door_asset_bottletree');
+    assert.ok(Math.abs(door.w / door.h - 112 / 126) < 0.02, 'the door\'s own shape');
+    assert.ok(door.h >= 150 && door.h <= 190, 'about the footage\'s size');
+    assert.equal(s.doors[0].sprite, 'door_asset_bottletree');
     assert.ok(Math.abs(floorAt(deck, door.x, door.y) - door.y) <= 1 && door.x > kx);
     const mg = s.layers.find((x) => x.id === 'middleground').decos;
     const plank = mg.find((d) => d.sprite === 'firebog_sign_blank_plank');

@@ -50,8 +50,8 @@
  */
 
 import { towerRoomIndexEntry } from './tower-rooms.js?v=4f1f6af7';
-import { DOOR, anyTowerRoomStreet, barriersFor, collector, flat, ladder, plaque, shell } from './tower-challenge-rooms.js?v=01f1c620';
-import { HALL, HALL_TSID, buildHall } from './hall-rejected-concepts.js?v=621b1b76';
+import { DOOR, anyTowerRoomStreet, barriersFor, collector, flat, ladder, plaque, shell } from './tower-challenge-rooms.js?v=30ee1eee';
+import { HALL, HALL_TSID, buildHall } from './hall-rejected-concepts.js?v=c62e37be';
 
 export const STAIRS_TSID = 'GIFFUV4ATQ72I6D';
 export const MEZZANINE_TSID = 'GIFGJ2246R72LJL';

@@ -43,8 +43,8 @@ import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { DOOR_TEXT, doorKeyClass, insideBottomRect } from '../doors.js?v=051fa645';
 import { textureFromUrl } from '../textures.js?v=f4e1649e';
 import { ROOM_15_TSID, TOWER_ROOM_HUB } from '../tower-rooms.js?v=4f1f6af7';
-import { anyTowerRoomByTsid as baseRoomByTsid } from '../tower-challenge-rooms.js?v=01f1c620';
-import { midTowerRoomByTsid } from '../tower-mid-rooms.js?v=a79baf7a';
+import { anyTowerRoomByTsid as baseRoomByTsid } from '../tower-challenge-rooms.js?v=30ee1eee';
+import { midTowerRoomByTsid } from '../tower-mid-rooms.js?v=d2fbb42f';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=4f45bbd5';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 

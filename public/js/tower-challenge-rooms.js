@@ -396,10 +396,11 @@ function buildRoom4() {
  * a dark void crossed left to right. You arrive on a ring-step ledge with roots and beads hanging
  * under it; a rope-and-plank bridge hung from thorny vines, bead tassels under its planks, drops
  * across the void; on the right a curved plank deck rings a tree trunk, with branches growing on it,
- * a lantern, the key on the planks and a "Way Out" plank hung on ropes. The trunk's dark hollow is
- * the way out (the Snap's arched opening, at its right edge). Every piece is a firebog.swf street
+ * a lantern, the key on the planks and a "Way Out" plank hung on ropes. An arched wooden door in
+ * the trunk is the way out (the Snap's arched opening, at its right edge; footage OT-ogX7zIEo 2:06
+ * shows it plainly: door_asset_bottletree). Every piece is a firebog.swf street
  * deco: jethimadh_int_steps_1, bridge, vine_rope, hanging_eggs_decor, hanging_braches1,
- * walkway_1, bottletree_body2, sprout, ground_cutaway_hollow3, firebog_sign_blank_plank,
+ * walkway_1, bottletree_body2, sprout, door_asset_bottletree, firebog_sign_blank_plank,
  * jethimadh_int_lantern_1, legs_moss_*, the vine ladder tiles. Snap scale ~3.2 world px a Snap px
  * (its avatar ~45 px tall): about the whole 2000-wide room. The gaps are closed to plain jumps
  * (the Snap's ~250 px hop to the deck is past the remake's ~150 px running jump); the bridge does
@@ -469,7 +470,7 @@ function buildRoom8() {
   const keyX = 690;
   const keyFloor = deckY(keyX);
 
-  // The way out: the trunk's hollow at the deck's far end.
+  // The way out: the arched door in the trunk at the deck's far end.
   const doorWhy = 'T: Room 8\'s door is one way, into Corridor Four\'s east half (left of the C6E door). Snap PUVTECCNR7S22RU: the "Way Out" plank hangs over the deck on the right, by an arched hollow in the trunk; you cross the bridge to leave.';
   const doorX = 915;
   const doorY = deckY(doorX);
@@ -481,7 +482,7 @@ function buildRoom8() {
     // Ringed trunks hold up the ledge and the deck (the Snap's pipes under both).
     mg('legs_moss_noBase', -830, 150, 370, 690, 2, { flip: true }),
     mg('legs_moss_2', 600, 170, 480, 560, 2),
-    // The tree trunk on the right, rising out of the void past the deck; its hollow is the door.
+    // The tree trunk on the right, rising out of the void past the deck; its door is the way out.
     mg('bottletree_body2', 1050, 260, 600, 1340, 3),
     // Roots and beads hanging under the arrival ledge.
     mg('hanging_braches1', -610, -560 + 330, 390, 330, 5),
@@ -529,9 +530,12 @@ function buildRoom8() {
         x: doorX,
         y: doorY,
         ...DOOR,
-        w: 140,
-        h: 196,
-        sprite: 'ground_cutaway_hollow3',
+        // A player's 2012 footage (OT-ogX7zIEo 2:06-2:52, frame 0130s): an arched plank door with a
+        // twig handle in the trunk, under the "Way Out" plank: firebog.swf's door_asset_bottletree,
+        // about 98 x 115 footage px at the avatar's ~75 (so ~150 x 168 here, its own 112:126 shape).
+        w: 150,
+        h: 168,
+        sprite: 'door_asset_bottletree',
         connect: { tsid: 'LTJ10K7P3812R8F', label: 'Corridor Four', x: 290, y: -565, hub_id: '77' },
         why: `${doorWhy} Remake arrival on C4E's first floor plank (183..393), left of the C6E door (world 492).`,
       },
