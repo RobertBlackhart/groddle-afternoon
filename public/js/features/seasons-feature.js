@@ -81,6 +81,7 @@ import { isStandable } from '../street-model.js?v=b305b14d';
 import { isBatterflyHabitat } from '../animal-husbandry.js?v=18295a01';
 import { emblemCostFor } from '../shrines.js?v=5f64416e';
 import { isEnchantedForest } from '../enchanted-forests.js?v=f280df86';
+import { indoorReason } from '../indoors.js?v=80a5ddc1';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=e6c257ae';
 import { payDrop } from './drops-feature.js?v=1cea706f';
@@ -166,6 +167,8 @@ let last = '';
 let spawnedFor = null;
 let decor = []; // { kind, sprite, target?, glow?, t, ... }
 let snow = null;
+/** When syncSnow last looked (onTick, every half second). */
+let snowCheckAt = 0;
 let chip = null;
 let carving = null; // { until, step, face?, toolSprite }
 let cracker = null; // { waitingSince, art, helper, popAt }
@@ -289,18 +292,26 @@ function emptyJar(engine) {
 }
 
 /**
- * Where Glitchmas snow falls: not in a home's rooms, an instance, a jetpack street or a cave. The Enchanted
- * Forest hollows are the inside of a giant trunk (js/enchanted-forests.js), so no snow either: they are kept off
- * the cave list only for the Batterflies (animal-husbandry.js isBatterflyHabitat), and snow fell in them on
- * 2026-12-12 (tests/edge-column.test.js saw the flakes past Grimssea Hollow's end).
+ * Where Glitchmas snow falls: wherever there is open sky over the avatar (js/indoors.js, game.js
+ * engine.indoorReason), the one answer the weather asks too. Lane mainred (2026-12-12): this was a deny list of
+ * its own (the home's rooms, instances, jetpack streets, the Batterflies' caves), and snow fell in every room it
+ * did not name: Your Treehouse, the apartment, the Enchanted Forest hollows. Out of doors: the world's streets,
+ * your home street, the house's back yard, the apartment's balcony, the treehouse's ledge and yard.
  */
-export function outdoors(engine) {
-  const street = engine.street || {};
-  if (HOME_TSIDS.has(engine.streetTsid) && engine.streetTsid !== 'RH_HOME_EXT') return false;
-  if (engine.transientInstance?.() && engine.streetTsid !== 'RH_HOME_EXT') return false;
-  if (street.physics?.setting?.jetpack || street.physics?.jetpack) return false;
-  if (isEnchantedForest(engine.streetTsid || street.tsid)) return false;
-  return !isBatterflyHabitat(street);
+export function snowFalls(engine) {
+  const why = typeof engine?.indoorReason === 'function'
+    ? engine.indoorReason()
+    : indoorReason({ street: engine?.street || null, interior: engine?.population?.interior === true });
+  return Boolean(engine?.street) && why === null;
+}
+
+/** Snow on or off as the place asks (a split home scene changes as the avatar walks through its edge). */
+function syncSnow(engine) {
+  const want = isOn('glitchmas') && snowFalls(engine);
+  if (want === Boolean(snow)) return;
+  if (want) startSnow(engine);
+  else clearSnow();
+  publish(engine);
 }
 
 function nearestLover(engine, range = GIVE_RANGE) {
@@ -660,12 +671,9 @@ function spawnAll(engine) {
       const pts = points.length ? points.slice(0, n) : fallbackPoints(engine, n);
       pts.forEach((pt, i) => spawnLantern(engine, pt, i));
     }
-    if (isOn('glitchmas')) {
-      spawnCandyCanes(engine);
-      if (outdoors(engine)) startSnow(engine);
-    }
+    if (isOn('glitchmas')) spawnCandyCanes(engine);
   }
-  if (inHome && isOn('glitchmas') && engine.streetTsid === 'RH_HOME_EXT') startSnow(engine);
+  if (isOn('glitchmas') && snowFalls(engine)) startSnow(engine);
   for (const row of state.placed) if (row.tsid === engine.streetTsid) spawnPlaced(engine, row);
   previewAt(engine);
   publish(engine);
@@ -1437,6 +1445,10 @@ export const seasonsFeature = {
     tickCracker(engine, now);
     tickBoosts(engine, now);
     tickDecor(engine, dtMs, now);
+    if (now - snowCheckAt >= 500) {
+      snowCheckAt = now;
+      syncSnow(engine);
+    }
     tickSnow(dtMs);
     if (isOn('glitchmas') && engine.started) {
       const key = yetiMailDue(state, nowForCalendar(engine));

@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=9d05eb98';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2830cf35';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=ce8fec09';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=d642351e';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -972,6 +972,7 @@ import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './j
 import { createHomeNightFlag, createHomeNightView, enableHomeNight, homeNightScope } from './js/home-night.js?v=9036eb40';
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=98daf61b';
 import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=d6957e94';
+import { indoorReason } from './js/indoors.js?v=80a5ddc1';
 import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=d1f70b26';
 import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=b39767e7';
 import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=ef7f209c';
@@ -17777,6 +17778,16 @@ const engine = {
     return w?.user ? { kind: w.kind, id: w.id, x: w.x, y: w.y } : null;
   },
   transientInstance: () => anyTransientInstance() || instanceTripHeld() || engine.inScene() || Boolean(engine.instanceHold),
+  /**
+   * Lane mainred: why there is no open sky over the avatar here (js/indoors.js indoorReason), or null out of
+   * doors: the street or scene on screen, its ecology row, and in a split home scene (the back yard, the
+   * balcony, the treehouse's ledge) which side of its edge the avatar stands. The seasons' snow asks this.
+   */
+  indoorReason: () => indoorReason({
+    street: currentStreet,
+    interior: currentStreet ? streetEcologyEntry(currentStreet)?.interior === true : false,
+    place: homePlaceAt(currentStreet?.homePlace, { houseX: bgLayer?.houseX, outsideX: bgLayer?.outsideX, x: player?.x }),
+  }),
   /** #1160: a feature's trip out of its instance, the instance held until it lands (quest-instances-feature leaveInstance). */
   holdInstanceUntilHome: (trip) => holdInstanceUntilHome(trip),
   /** #827: why the trip home can't start here ({ reason, msg }), or null: Teleport home's own checks (homeTripBlock). */
@@ -42419,7 +42430,7 @@ async function main() {
   function loadWeatherView(request) {
     if (weatherPreview) return Promise.resolve(weatherPreview);
     if (weatherLoading) return weatherLoading;
-    weatherLoading = import('./js/weather-view.js?v=50ccadeb').then((m) => {
+    weatherLoading = import('./js/weather-view.js?v=c23ccecd').then((m) => {
       const origin = new PIXI.Point(0, 0);
       weatherPreview = m.startWeather({
         PIXI,

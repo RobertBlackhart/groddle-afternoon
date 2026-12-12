@@ -19,6 +19,7 @@
 
 import { GAME_EPOCH_MS, GAME_HOUR_MS } from './game-day.js?v=1d62b128';
 import { ownSkyReason } from './sky-clock.js?v=98daf61b';
+import { indoorReason } from './indoors.js?v=80a5ddc1';
 
 /**
  * Each preset: particle layers (`rain`, `snow`, `ember`), a fog overlay, tints and flashes.
@@ -226,20 +227,24 @@ export const CAVE_WORDS = /\b(cave|caves|cavern|caverns|grotto|tunnel|tunnels|ho
  *    weather, unless the street's name reads as a cave (CAVE_WORDS);
  *  - Naraka has no sky but takes the fire presets (FIRE_PRESETS) only.
  * NIGHT TINT does not matter here. `place` is the home scene's place (homePlaceAt): 'room' is indoors.
+ * Lane mainred: inside anywhere js/indoors.js says (the house, apartments and Tower floors, the treehouse's
+ * room, lobbies, the hollows, the subway, caves by name) has no weather either, as the seasons' snow.
  */
 export function weatherPlace(street, { interior = false, place = null, preset = '' } = {}) {
   if (!street) return { ok: false, reason: 'no street' };
   if (place === 'room') return { ok: false, reason: 'indoors' };
+  if (String(street.hubId ?? '') === '40' && !street.ownLight && !interior) {
+    return FIRE_PRESETS.includes(preset)
+      ? { ok: true, reason: 'Naraka' }
+      : { ok: false, reason: 'Naraka has no sky (fire only)' };
+  }
+  const inside = indoorReason({ street, interior, place });
+  if (inside !== null) return { ok: false, reason: inside };
   const reason = ownSkyReason(street, { interior });
   if (reason === null) return { ok: true, reason: 'open sky' };
   if (reason === 'a dark sky of its own') {
     if (CAVE_WORDS.test(String(street.label || ''))) return { ok: false, reason: 'a cave' };
     return { ok: true, reason: 'a dark sky of its own' };
-  }
-  if (String(street.hubId ?? '') === '40' && !street.ownLight && !interior) {
-    return FIRE_PRESETS.includes(preset)
-      ? { ok: true, reason: 'Naraka' }
-      : { ok: false, reason: 'Naraka has no sky (fire only)' };
   }
   return { ok: false, reason };
 }
