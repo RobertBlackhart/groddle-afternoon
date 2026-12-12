@@ -2818,9 +2818,19 @@
   "deployed": "2026-12-12"
  },
  "git": {
-  "commits": 6685,
+  "commits": 6688,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "Home animals never leave because of a party you came home from"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "Your own home is never a gloomy place, so home animals stay"
+   },
    {
     "date": "2026-12-12",
     "kind": "fix",
@@ -2930,16 +2940,6 @@
     "date": "2026-12-12",
     "kind": "improve",
     "text": "Room 8's way out is the arched wooden door in the trunk again"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "new",
-    "text": "\"Moving to Corridor Five...\" over the street when a move is slow"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "improve",
-    "text": "Rooms 4, 8 and 16 show just the room's name, no hub line"
    }
   ]
  },

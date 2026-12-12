@@ -3,6 +3,13 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.106.1",
+      "date": "2026-12-12",
+      "lines": [
+        "Chickens and butterflies at home no longer run off after you come home from a party."
+      ]
+    },
+    {
       "version": "v0.106.0",
       "date": "2026-12-12",
       "lines": [

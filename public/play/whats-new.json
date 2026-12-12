@@ -3,6 +3,13 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.106.1",
+      "date": "2026-12-12",
+      "lines": [
+        "Chickens and butterflies at home no longer run off after you come home from a party."
+      ]
+    },
+    {
       "version": "v0.106.0",
       "date": "2026-12-12",
       "lines": [
@@ -206,14 +213,6 @@
         "The Home window shows your house and apartment as pictures you tap to go there; /apartment takes you to it.",
         "Quoins hang where they used to on over a hundred streets, Kelba Vallu's skill shot among them.",
         "Every trophy you earn goes to Private Trophy Storage. Click a trophy case and choose Open to show them."
-      ]
-    },
-    {
-      "version": "v0.88.1",
-      "date": "2026-12-01",
-      "lines": [
-        "Selling an apartment keeps everything in it: bags come back in the Moving Box with their contents and names.",
-        "A sale that couldn't pack everything safely is stopped, and nothing moves."
       ]
     }
   ]

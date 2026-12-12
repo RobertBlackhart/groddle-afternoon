@@ -11345,6 +11345,16 @@
       "show": "fixing",
       "text": "A Storage Display Case went missing during an upgrade.",
       "report": 1236
+    },
+    {
+      "id": "F634",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Chickens and butterflies at home could run off after you came home from a party.",
+      "commits": [
+        "game:a1174e60ba2",
+        "game:2d7647317c7"
+      ]
     }
   ]
 }

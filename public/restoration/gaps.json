@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.106.0",
+  "release": "v0.106.1",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -42,7 +42,7 @@
     "fixing": 11,
     "known": 30,
     "unreleased": 0,
-    "fixed": 1118,
+    "fixed": 1119,
     "lost": 6,
     "purpose": 18,
     "idea": 10
@@ -3024,6 +3024,12 @@
           "text": "In an apartment tower's lobby the tower project board stood at the far right edge, half off the screen. It stands by the front door and beside the lobby's notice board.",
           "state": "fixed",
           "version": "v0.106.0"
+        },
+        {
+          "id": "F634",
+          "text": "Chickens and butterflies at home could run off after you came home from a party.",
+          "state": "fixed",
+          "version": "v0.106.1"
         },
         {
           "id": "G48",
