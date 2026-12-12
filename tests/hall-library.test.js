@@ -64,7 +64,7 @@ import { listTextures, setHomeTexture } from '../public/js/home-decor.js?v=a4df4
 import { hallPieceUrl, hallSwatchUrl, isHallPiece } from '../public/js/group-hall-style.js?v=d0fdbcb9';
 import { demoAccount, giveBook, hallBooksFeature, packBooks } from '../public/js/features/hall-books-feature.js?v=47ffc731';
 import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=e26d8ab7';
-import { groupHallSocialFeature as S } from '../public/js/features/group-hall-social-feature.js?v=3ba680fa';
+import { groupHallSocialFeature as S } from '../public/js/features/group-hall-social-feature.js?v=ab634d4b';
 
 setHallFeatures(true);
 // The drawing code makes its textures through the page's Pixi (js/textures.js).

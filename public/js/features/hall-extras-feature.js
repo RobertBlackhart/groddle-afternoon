@@ -335,10 +335,33 @@ export function openGroupWindow(engine, gid, tab = 'bank') {
   win?.node?.remove();
   win = { gid: Number(gid), tab, say: '', tone: '', draft: null, busy: false, node: el('div', { class: 'hx-win', role: 'dialog', 'aria-label': T.bank, 'data-hall-extras': String(gid) }) };
   document.body.append(win.node);
+  win.engine = engine;
+  if (!escBound) {
+    globalThis.addEventListener?.('keydown', escWin, true);
+    escBound = true;
+  }
   engine.setData?.('hallExtras', `open:${tab}`);
   drawWin(engine);
   reload(engine);
   return true;
+}
+
+/**
+ * Austin 2026-12-12: Esc closes the group's window, as it closes the hall's project panel
+ * (street-jobs-feature ensurePanel) and a cabinet (js/ui/storage-windows.js frame): from a field in it
+ * too (Currants, What for?). A field elsewhere (the chat) keeps its Esc (game.js: it leaves the field),
+ * and a window opened over this one (a note, a cabinet, a modal card) takes it first.
+ */
+let escBound = false;
+function escWin(e) {
+  if (e.key !== 'Escape' || !win?.node?.isConnected) return;
+  const t = e.target;
+  if (t?.matches?.('input, textarea, select, [contenteditable="true"]') && !win.node.contains(t)) return;
+  const over = [...document.querySelectorAll('.glitch-modal, .hst-win, [role="dialog"][aria-modal="true"]')];
+  if (over.some((d) => !win.node.contains(d) && d.getClientRects().length > 0)) return;
+  e.preventDefault();
+  e.stopPropagation();
+  closeWin(win.engine);
 }
 
 function closeWin(engine) {

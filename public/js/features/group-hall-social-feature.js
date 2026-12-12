@@ -1386,6 +1386,18 @@ function arrangeTargetName(t) {
 function bindArrangeKeys(engine) {
   if (typeof window === 'undefined' || arrangeKeys) return;
   arrangeKeys = (e) => {
+    // Austin 2026-12-12: Esc closes the Decorate window, from its wall and floor lists too; a field elsewhere
+    // (the chat) keeps its Esc, and a drag's own Esc (bindHallDrag onKey) puts the piece back first.
+    if (decorWin && e.key === 'Escape' && !hallDrag && !hallPress && !e.ctrlKey && !e.metaKey && !e.altKey
+      && !(e.target?.matches?.('input, textarea, [contenteditable="true"]') && !decorWin.contains(e.target))) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (confirming) {
+        confirming = '';
+        renderDecorate(engine);
+      } else closeDecorate();
+      return;
+    }
     if (!decorWin || e.target?.matches?.('input, textarea, select, [contenteditable="true"]')) return;
     const k = String(e.key || '');
     const arr = arrangeFor(engine);
