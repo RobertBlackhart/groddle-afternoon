@@ -105,8 +105,11 @@ export const INTATE_TREATS_TSID = 'GHFR6PV2Q2D24KJ';
  * -769) is 77 px over the walkway's end, and past it a shaft drops 530 px to a floor under the
  * walkway (plat_1304666165708, y -164, out to the wall at x 757) that no door or plain jump leaves
  * (STREET_TRAPS lists its four lines). The census called it "every floor reaches a door"; the
- * #1099 exit check found it does not. Ours, as Level 3 West's pit (js/cave-pit.js, G527): the
- * shaft's floor puts you back on the walkway's left end, on the same street.
+ * #1099 exit check found it does not. A player's 2012 footage (OT-ogX7zIEo 12:04-12:34, audit
+ * research/video/audit-OT-ogX7zIEo) shows the way it went: drop down the shaft, walk right along
+ * the dark floor under the walkway (its energy quoins), and at the floor's right end, against the
+ * wall at x 757, you are put back up on the walkway beside the C6W door, just left of the pillar
+ * there (world x about 1100). The box and the landing are measured from that footage.
  */
 export const CORRIDOR_FIVE_TSID = 'GTJ10M515812V0C';
 
@@ -205,8 +208,9 @@ export const WIRED_TELEPORTERS = Object.freeze([
     arrive: Object.freeze({ x: 1360, y: 1383 }),
     why: 'The pit under the painted EXIT (world 1636, -402) out of the sealed cavern to Intate Treats, outside its cave-in (teleportation_rescue_pig.js 20-29).',
   }),
-  // Corridor Five screen space is world + (2250, 1500): the shaft is x 431..619 (world -1819..-1631),
-  // its floor y 1336 (world -164); the walkway's left end is world (-1560, -690).
+  // Corridor Five screen space is world + (2250, 1500): the under-walkway floor's right end is
+  // world x 638..757 (plat_1304666165716, y -96..-92, against wall_1304666165717); the landing is
+  // the walkway (plat_1304650562171, y -450..-449) at world x 1100, left of the pillar before C6W.
   Object.freeze({
     id: 'corridor_five_shaft_back_up',
     objref: null,
@@ -214,9 +218,9 @@ export const WIRED_TELEPORTERS = Object.freeze([
     to: CORRIDOR_FIVE_TSID,
     same: true,
     label: 'Corridor Five',
-    box: Object.freeze({ x: 525, y: 1340, w: 176, h: 120 }),
-    arrive: Object.freeze({ x: 690, y: 810 }),
-    why: 'Ours: the shaft past the left wall, whose floor no door or plain jump leaves, back up to the walkway (#1099 census check).',
+    box: Object.freeze({ x: 2958, y: 1412, w: 140, h: 120 }),
+    arrive: Object.freeze({ x: 3350, y: 1049 }),
+    why: 'The dark floor under the walkway, at its right end, back up onto the walkway beside the C6W door (footage OT-ogX7zIEo 12:31-12:34).',
   }),
 ]);
 
@@ -268,7 +272,7 @@ export const TELEPORTER_CENSUS = Object.freeze([
   row(AINT_THAT_DRY_TSID, "Ain't That Dry", 1, 'here', 'WIRED_TELEPORTERS: the left end beam to Chiti Tiga (footage u93BSqMeF9E 3119-3143 s)'),
   row(CHITI_TIGA_TSID, 'Chiti Tiga', 1, 'here', 'WIRED_TELEPORTERS: the ledge top beam to Ain\'t That Dry (the Glitchen wiki\'s Folivoria page)'),
   row(AXIS_DENYDE_TSID, 'Axis Denyde', 1, 'here', 'WIRED_TELEPORTERS: the pit under the painted EXIT to Intate Treats outside the cave-in (#1099); before, nothing ran it and the pit trapped'),
-  row(CORRIDOR_FIVE_TSID, 'Corridor Five', 1, 'here', 'WIRED_TELEPORTERS: our stand-in, the shaft past the left wall back up to the walkway (#1099 census check); was "wired" to js/gwendolyn-room-23.js, but the floor under the walkway trapped'),
+  row(CORRIDOR_FIVE_TSID, 'Corridor Five', 1, 'here', 'WIRED_TELEPORTERS: the floor under the walkway, at its right end, back up beside the C6W door (footage OT-ogX7zIEo 12:31); was "wired" to js/gwendolyn-room-23.js, but that floor trapped (#1099 census check)'),
   row(KOULATO_CLUSTER_TSID, 'Koulato Cluster', 1, 'here', 'WIRED_TELEPORTERS: the hidden ladder\'s top, jump right, to Ruta Asuncion (glitch forum 2012, Quick Tip #16); the landing is ours'),
   // Inert: target lost, nothing traps.
   row('GA54AT4AK613NBL', 'Facta Verba', 1, 'inert', 'no walls, every arrival reaches all three posts; target lost'),

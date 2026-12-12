@@ -23,7 +23,8 @@
  *   census of every street's Collision-triggered Teleporters), and the Vortex of Random's back
  *   doors there: Ain't That Dry and Chiti Tiga to each other, Harrisa Hara to Snowed In and back
  *   (reports #707, #708), Koulato Cluster's hidden-ladder wormhole to Ruta Asuncion (#710), Axis
- *   Denyde's EXIT pit to Intate Treats (#1099) and Corridor Five's shaft back up (our stand-in).
+ *   Denyde's EXIT pit to Intate Treats (#1099) and Corridor Five's under-walkway floor back up
+ *   beside the C6W door (footage OT-ogX7zIEo 12:31).
  * - The painted "EXIT" on both floors: the forgotten floor's archived
  *   sign_txt and, on the lost floor, the word read off the footage.
  * - Goorsh Gam's canopy and Ilmenskie's cave mouth: there the avatar walks
@@ -75,7 +76,7 @@ import { narakaTeleportersOn } from '../hell.js?v=542c0e6f';
 import { wintryPortalTeleportersOn } from '../wintry-portal.js?v=1437deda';
 import { cavePitTeleportersOn } from '../cave-pit.js?v=85aad63f';
 import { seamTeleportersOn } from '../seam-teleporters.js?v=09d11340';
-import { WIRED_TELEPORTERS, collisionTeleportersOn } from '../collision-teleporters.js?v=819f4e46';
+import { WIRED_TELEPORTERS, collisionTeleportersOn } from '../collision-teleporters.js?v=50e123f7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { teleportWithinStreet } from '../within-street.js?v=5ce33cdf';
 

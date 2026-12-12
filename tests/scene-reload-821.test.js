@@ -23,7 +23,7 @@ import { join, relative } from 'node:path';
 
 import { sceneLocationRecord, sceneWayBack } from '../public/js/scene-reload.js?v=0ee7081b';
 import { visitReloadPlan, visitSceneTsid } from '../public/js/neighbours-mp.js?v=734aa788';
-import { FEATURES } from '../public/js/features/index.js?v=b2f10c6d';
+import { FEATURES } from '../public/js/features/index.js?v=915ee368';
 import { createFeatureHost } from '../public/js/feature-host.js?v=87faaee5';
 import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=6a97b551';
 import { purpleJourneyFeature, VOYAGE_SCENE } from '../public/js/features/purple-journey-feature.js?v=2aa3312e';

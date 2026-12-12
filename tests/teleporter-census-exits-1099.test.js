@@ -17,15 +17,16 @@
  * - 'puzzle': the puzzles feature runs the street (puzzle-triggers.json).
  * - 'room': nothing walks in (no post or door leads there) and its module names the street.
  * The run found two false rows: Axis Denyde (fixed, above) and Corridor Five (a shaft past the left
- * wall onto a floor under the walkway that nothing leaves; fixed with a stand-in back up).
+ * wall onto a floor under the walkway that nothing left; its right end now puts you back on the
+ * walkway beside C6W, as a player's 2012 footage shows, OT-ogX7zIEo 12:31).
  * Run: node --test tests/teleporter-census-exits-1099.test.js
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { TELEPORTER_CENSUS, WIRED_TELEPORTERS, AXIS_DENYDE_TSID, INTATE_TREATS_TSID, CORRIDOR_FIVE_TSID, collisionTeleportersOn } from '../public/js/collision-teleporters.js?v=819f4e46';
-import { walkInTeleportersOn, mapShowsTeleporter } from '../public/js/features/hidden-floors-feature.js?v=74b47153';
+import { TELEPORTER_CENSUS, WIRED_TELEPORTERS, AXIS_DENYDE_TSID, INTATE_TREATS_TSID, CORRIDOR_FIVE_TSID, collisionTeleportersOn } from '../public/js/collision-teleporters.js?v=50e123f7';
+import { walkInTeleportersOn, mapShowsTeleporter } from '../public/js/features/hidden-floors-feature.js?v=1bb94b95';
 import { TELEPORTERS, inTeleporter, PLAIN_JUMP_APEX } from '../public/js/hidden-floors.js?v=346d686d';
 import { HELL_LOCATION } from '../public/js/hell.js?v=542c0e6f';
 import { AXIS_DENYDE_ARRIVAL, AXIS_DENYDE_STREET_ID, CAVE_IN_STREET_ID } from '../public/js/ilmenskie-quest.js?v=e7220e60';
@@ -205,16 +206,24 @@ describe('#1099: Axis Denyde\'s EXIT pit teleports out to Intate Treats', () => 
   });
 });
 
-describe('#1099 census check: Corridor Five\'s shaft goes back up', () => {
+describe('#1099 census check, footage OT-ogX7zIEo 12:04-12:34: Corridor Five\'s floor under the walkway goes back up beside C6W', () => {
   const c5 = street(CORRIDOR_FIVE_TSID);
   const row = collisionTeleportersOn(CORRIDOR_FIVE_TSID).find((r) => r.id === 'corridor_five_shaft_back_up');
-  it('the box is the shaft\'s floor past the left wall; the landing is the walkway\'s left end', () => {
+  const sx = (x) => x - c5.bounds.l;
+  const sy = (y) => y - c5.bounds.t;
+  const c6w = c5.doors.find((d) => d.connect?.label === 'Corridor Six' && d.x - 2250 > 1000);
+  it('the box is the under-walkway floor\'s right end, not the shaft; you walk the dark floor to it', () => {
     assert.ok(row?.same);
-    const sx = (x) => x - c5.bounds.l;
-    const sy = (y) => y - c5.bounds.t;
-    for (const x of [-1810, -1727, -1645]) assert.ok(inTeleporter(row, sx(x), sy(-164)), `shaft floor at ${x}`);
-    assert.ok(!inTeleporter(row, sx(-1560), sy(-690)), 'not the walkway');
+    for (const x of [660, 700, 740]) assert.ok(inTeleporter(row, sx(x), sy(-94)), `right end at ${x}`);
+    for (const x of [-1810, -1727, -1645, -500, 300]) assert.ok(!inTeleporter(row, sx(x), sy(-164)), `the floor at ${x} is walked, not left`);
     assert.ok(!inTeleporter(row, row.arrive.x, row.arrive.y), 'lands clear of it');
+  });
+  it('the landing is the walkway beside the C6W door, left of its pillar; every door is reached from it', () => {
+    assert.ok(c6w, 'C6W door');
+    const wx = row.arrive.x - 2250;
+    assert.ok(wx > 1000 && wx < 1180 && c6w.x - 2250 - wx < 500, `beside C6W (world x ${wx})`);
+    const floor = c5.platforms.find((p) => p.x1 <= wx && p.x2 >= wx && p.y1 < -400 && p.y1 > -460);
+    assert.ok(floor && Math.abs(row.arrive.y - sy(floor.y1)) <= 4, 'on the walkway');
     const r = reachStreet(c5, [{ x: row.arrive.x, y: row.arrive.y, from: row.id }]);
     assert.ok(r.arrivals[0].stands);
     for (const t of r.targets) assert.ok(t.reached, `${t.label} reached from the landing`);
