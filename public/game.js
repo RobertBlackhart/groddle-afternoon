@@ -17,6 +17,7 @@ import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, ent
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=4a16bf56';
 import { createVogOverlay } from './js/vog-overlay.js?v=6c2f0811';
+import { createMovingOverlay } from './js/moving-overlay.js?v=dedb0cc5';
 import { createPromptStack } from './js/prompt-stack.js?v=41ce7904';
 import { createWindowStack } from './js/window-stack.js?v=f9167166';
 import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, installEnterPrimary, questCardEnter, resetEnterHighlight, setEnterCancel } from './js/ui/enter-primary.js?v=8dad47f7';
@@ -5366,7 +5367,35 @@ function stopHeldTrip(tsid) {
 
 async function enterStreetWithTransition(tsid, opts = {}) {
   // G1129: never alongside another trip; one asked for mid-move waits for it to end.
+  // "Moving to Corridor Five..." when the card is not up a second after the ask (js/moving-overlay.js).
+  if (opts.useTransition !== false) beginMovingOverlay(tsid);
   return streetMove.queue(() => streetTripTo(tsid, opts));
+}
+
+let movingOverlay = null;
+function movingOverlayUi() {
+  movingOverlay ||= createMovingOverlay({
+    document,
+    mount: () => document.getElementById('game-root'),
+    rect: () => locationViewRect(),
+    setData: (key, value) => { if (app?.canvas) app.canvas.dataset[key] = value; },
+  });
+  return movingOverlay;
+}
+
+/** QA: &movingslow=<ms> holds every trip that long before its card, so the Moving line shows. */
+const MOVING_SLOW_MS = Math.max(0, Math.min(10_000, Number(new URLSearchParams(location.search).get('movingslow')) || 0));
+
+/**
+ * Glitch's slow-move line (NetController.as showMovingOverlay 456-477, cancelled as loading starts,
+ * 1354): named as the trip's card names the street, shown while the trip still waits for its card.
+ */
+function beginMovingOverlay(tsid) {
+  movingOverlayUi().begin(() => {
+    const row = STREET_INDEX.streets?.[tsid] || STREET_INDEX.streets?.[String(tsid).replace(/^G/, 'L')] || STREET_INDEX.streets?.[String(tsid).replace(/^L/, 'G')] || {};
+    return features.query('labelFor', tsid, engine)?.street || winterLocationLabel(tsid)?.street || LAST_FEAT_STREET_LABELS[tsid] ||
+      (tsid === AXIS_DENYDE_STREET_ID ? 'Axis Denyde' : row.label || '');
+  }, { waiting: () => streetMove.moving() && !streetCardUp() });
 }
 
 /**
@@ -5492,9 +5521,12 @@ async function streetTripTo(tsid, opts = {}) {
   const colors = await resolveHubColors(hubId);
   const strip = resolveLoadingStrip(tsid);
   const loadingImg = strip?.local || null;
+  if (MOVING_SLOW_MS && useFx) await new Promise((done) => setTimeout(done, MOVING_SLOW_MS));
 
   // R46: the load (and its one retry) under the trip's failure contract.
   const load = (extra = {}) => enterStreetOrStay(tsid, { ...opts, ...extra }, { label: toLabel });
+  // The loading starts: the Moving line goes (NetController.as 1354).
+  movingOverlayUi().cancel();
   if (!useFx || !el) {
     const arrived = await load();
     opts.arrive?.(arrived);
