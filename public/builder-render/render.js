@@ -19,11 +19,11 @@
  * with every emitter puffing (2.2 s in); the `effects` overlay marks each emitter (its id, kind and
  * plume height) and names the rumble. The output is at most 4096 px a side (the scale shrinks to fit).
  */
-import { buildStreetView, loadDecoManifest, loadSignpostTextures } from '../js/street-render.js?v=7eb16663';
+import { buildStreetView, loadDecoManifest, loadSignpostTextures } from '../js/street-render.js?v=96e8d4b7';
 import { navigableSignposts, streetWidth, streetHeight, worldToScreen } from '../js/street-model.js?v=b305b14d';
 import * as textureUrls from '../js/textures.js?v=f3b923e7';
 import { installPixiFixes } from '../js/pixi-fixes.js?v=9e4a2959';
-import { installHiresDecos } from '../js/deco-hires.js?v=3cb3cb7e';
+import { installHiresDecos } from '../js/deco-hires.js?v=44d29109';
 import { installNewArt, withNewArt } from '../js/builder/new-art.js?v=e13c0169';
 import { spotGroup } from '../js/builder/editor-zone.js?v=bf00ef05';
 import { drawGeometryOverlay, drawReachOverlay, drawArrivals, OVERLAY_COLOURS } from '../js/builder/overlays.js?v=27cc2a16';

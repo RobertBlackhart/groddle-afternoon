@@ -11,12 +11,12 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SHARP_DECOS } from '../public/js/deco-sharp-list.js?v=43cb7c4d';
+import { SHARP_DECOS } from '../public/js/deco-sharp-list.js?v=a68c2f7b';
 import { HIRES_DECOS } from '../public/js/deco-hires-list.js?v=b3256e9c';
 import { NEW_DECOS_HIRES } from '../public/js/deco-new-list.js?v=1647d194';
-import { FAR_SHARP_BUDGET_BYTES, FAR_SLACKS, SHARP_SLACK, SVG_MAX_PIXELS, SVG_MAX_SIDE, admitSharp, isSharpDeco, sharpDeco } from '../public/js/deco-hires.js?v=3cb3cb7e';
+import { FAR_SHARP_BUDGET_BYTES, FAR_SLACKS, SHARP_SLACK, SVG_MAX_PIXELS, SVG_MAX_SIDE, admitSharp, isSharpDeco, sharpDeco } from '../public/js/deco-hires.js?v=44d29109';
 import { resolutionOfUrl } from '../public/js/textures.js?v=f3b923e7';
-import { landscapeArt } from '../public/js/features/homes-feature.js?v=cf178c34';
+import { landscapeArt } from '../public/js/features/homes-feature.js?v=b0f2d589';
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=aff8ab1c';
 import { layoutArtPath } from '../public/js/home-layout.js?v=8600d3e9';
 
@@ -234,7 +234,7 @@ describe('street-render draws sharp copies on the sharp layers', () => {
       }
     };
     globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ({ drawImage() {} }) }) };
-    const { buildStreetView } = await import('../public/js/street-render.js?v=7eb16663');
+    const { buildStreetView } = await import('../public/js/street-render.js?v=96e8d4b7');
     const handlers = {};
     const renderer = {
       resolution: 1,
@@ -280,7 +280,7 @@ describe('street-render draws sharp copies on the sharp layers', () => {
   });
 
   it('far layers: sharp copies within the street budget, the rest on their 2x files', async () => {
-    const { buildStreetView } = await import('../public/js/street-render.js?v=7eb16663');
+    const { buildStreetView } = await import('../public/js/street-render.js?v=96e8d4b7');
     const manifest = new Set(JSON.parse(readFileSync(join(root, 'public/assets/decos/manifest.json'), 'utf8')));
     const renderer = { resolution: 3.9, gl: { MAX_TEXTURE_SIZE: 1, getParameter: () => 8192 }, generateTexture: () => null, on() {}, off() {} };
     for (const tsid of ['GA95U14319524O9', 'GHFC3I4EKMI20JD', 'GA9117J18492SRS']) {

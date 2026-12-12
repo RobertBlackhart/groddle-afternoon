@@ -13,10 +13,10 @@ import {
 } from './street-model.js?v=b305b14d';
 import { availableStreetTsids } from './street-loader.js?v=7ce163c8';
 import { frameTexture, isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=f3b923e7';
-import { admitSharp, decoUrl, FAR_SLACKS, isSharpDeco, maxTextureSizeOf, sharpDeco, NEW_DECOS } from './deco-hires.js?v=3cb3cb7e';
+import { admitSharp, decoUrl, FAR_SLACKS, isSharpDeco, maxTextureSizeOf, sharpDeco, NEW_DECOS } from './deco-hires.js?v=44d29109';
 import { LADDER_TILE_Z, ladderTilePieces } from './ladder-tiling.js?v=4f9e07fa';
-import { attachAnim, isAnimatedDeco, setAnimSource, setDecoTexture, syncAnim } from './deco-anim.js?v=2f9efec6';
-import { createVectorClips, vectorRenderer, wantsVector } from './deco-vector.js?v=2a56616d';
+import { attachAnim, isAnimatedDeco, setAnimSource, setDecoTexture, syncAnim } from './deco-anim.js?v=8ce455f8';
+import { createVectorClips, vectorRenderer, wantsVector } from './deco-vector.js?v=79f39360';
 import { drawnLayerOffset, layerScreenDir } from './camera-feel.js?v=c2df956e';
 import { ensureDepthStencil, readbackPixels } from './render-probe.js?v=b8bc631d';
 import { QUAD_SPAN, quadSpans, wideRect } from './wide-quads.js?v=f34556e6';

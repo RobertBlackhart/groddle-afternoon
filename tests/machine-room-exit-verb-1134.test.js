@@ -17,8 +17,8 @@ import { after as afterAll, before as beforeAll, describe, it } from 'node:test'
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { doorsFeature } from '../public/js/features/doors-feature.js?v=1e213f72';
-import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=59e229a8';
+import { doorsFeature } from '../public/js/features/doors-feature.js?v=32667e96';
+import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=8e2e14bb';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=76a76dfb';
 import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=af579dc2';
 import { OPEN_HALL_STREETS } from '../public/js/group-hall-lot.js?v=bd49a06a';

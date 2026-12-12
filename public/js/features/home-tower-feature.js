@@ -124,7 +124,7 @@ import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, towerHatchX, towerRoofEntry
 import { textureFromUrl } from '../textures.js?v=f3b923e7';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { pieceUrl } from '../home-wallpaper.js?v=b7f30312';
-import { wantsHiresDecos } from '../deco-hires.js?v=3cb3cb7e';
+import { wantsHiresDecos } from '../deco-hires.js?v=44d29109';
 import { WOTD_TEXT } from '../wine-pour.js?v=6daa23a7';
 import { bindCountField, countFromField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, syncCountStep } from '../ui/count-chooser.js?v=de434291';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';

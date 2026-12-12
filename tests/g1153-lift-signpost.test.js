@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { convertLocationXml } from '../public/js/location-xml.js?v=32377f99';
-import { buildSignDecoView, DECO_TWINS, signDecoDrawn, signpostBoardAt } from '../public/js/street-render.js?v=7eb16663';
+import { buildSignDecoView, DECO_TWINS, signDecoDrawn, signpostBoardAt } from '../public/js/street-render.js?v=96e8d4b7';
 import { TOWER_LIFT_PLATE, TOWERS } from '../public/js/tower-floors.js?v=70187e3a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

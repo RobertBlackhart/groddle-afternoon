@@ -22,8 +22,8 @@
  */
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { VECTOR_DECOS } from './deco-vector-list.js?v=925dc5ab';
-import { clockFrame } from './deco-anim.js?v=2f9efec6';
-import { wantsHiresDecos } from './deco-hires.js?v=3cb3cb7e';
+import { clockFrame } from './deco-anim.js?v=8ce455f8';
+import { wantsHiresDecos } from './deco-hires.js?v=44d29109';
 
 export const VECTOR_BASE = 'assets/decos/vector/';
 /** Largest side of a clip's texture in device px (every WebGL 2 GPU takes 4096). */
