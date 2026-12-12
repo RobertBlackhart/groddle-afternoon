@@ -16,15 +16,15 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 
 import { Display, chain, fakePixi } from './fake-scene.js';
-import { hallRoomTsid } from '../public/js/group-hall-social.js?v=2dfd2c82';
+import { hallRoomTsid } from '../public/js/group-hall-social.js?v=b33cbc17';
 import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=25fd8b34';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=f386afed';
 import { HALL_FURNITURE_DECOR } from '../public/js/group-hall-furniture.js?v=79a83af8';
-import { setHallDemo } from '../public/js/hall-demo.js?v=819d32ac';
+import { setHallDemo } from '../public/js/hall-demo.js?v=33ea05be';
 import { SEAT_CLASSES, hasSeat, seatCommand, seatFor, seatTaken, seatVerbs } from '../public/js/sit-lie.js?v=8edae234';
-import { groupHallSocialFeature as F, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=8009e820';
-import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=d7cfeb4d';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=7a70bf3b';
+import { groupHallSocialFeature as F, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=318508fb';
+import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=9894143d';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=9f665503';
 
 const wait = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 const JOB = '692';

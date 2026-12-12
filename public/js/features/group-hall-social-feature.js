@@ -97,19 +97,20 @@ import {
   shopRefuses,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=2dfd2c82';
+} from '../group-hall-social.js?v=b33cbc17';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=055802d9';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=819d32ac';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=b1c0e64e';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=33ea05be';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=0463085a';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=d44ae95e';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=d7cfeb4d';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=9894143d';
 import { loadStreetData } from '../street-loader.js?v=7ce163c8';
 import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=9f43cbf7';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=8af351e2';
-import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=a7f38c74';
+import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=55ba80f6';
 import { ARRANGE_TEXT, arrangeStorage, loadArrangePrefs } from '../home-arrange.js?v=90d68da2';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=721329e6';
+import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=38411ca4';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
@@ -402,6 +403,8 @@ function renderBar(engine) {
   if (left) nodes.push(el('span', { class: 'hall-open', 'data-hall-open': String(left) }, HALL_TEXT.openNow(left)));
   const inRoom = Boolean(hallRoomJob(engine.streetTsid));
   if (inRoom && a?.decorate) nodes.push(button(HALL_TEXT.decorate, { 'data-hall-decorate': '' }, () => openDecorate(engine)));
+  // Nudgery III, Steward (ours): a member who may not decorate, but has learned it, arranges the room.
+  else if (inRoom && a?.member && a?.arrange) nodes.push(button(HALL_TEXT.arrange, { 'data-hall-decorate': 'arrange', title: HALL_TEXT.arrangeTip }, () => openDecorate(engine)));
   else if (inRoom && a?.member) nodes.push(el('span', { class: 'hall-open', 'data-hall-decorate-not': '', title: HALL_TEXT.decorateNot }, HALL_TEXT.decorateNotShort));
   if (a?.member && mayLead(a.role)) {
     nodes.push(left
@@ -626,7 +629,7 @@ async function enterRoom(engine, job, { x = null, from = 'lot' } = {}) {
     publish(engine);
     return false;
   }
-  room = { job, group: owner.id, name: String(a?.group?.name || owner.name), decor: hallRoomDecor(a?.decor), rev: Number(a?.rev) || 0, member: a?.member === true, decorate: a?.decorate === true && a?.member === true, role: a?.role || null, cabinet: Array.isArray(a?.cabinet) ? a.cabinet : null, from: ['machine', 'street'].includes(from) ? from : 'lot', front };
+  room = { job, group: owner.id, name: String(a?.group?.name || owner.name), decor: hallRoomDecor(a?.decor), raw: rawDecor(a?.decor), rev: Number(a?.rev) || 0, member: a?.member === true, decorate: a?.decorate === true && a?.member === true, arrange: a?.member === true && (a?.arrange === true || a?.decorate === true), role: a?.role || null, cabinet: Array.isArray(a?.cabinet) ? a.cabinet : null, from: ['machine', 'street'].includes(from) ? from : 'lot', front };
   engine.playSound?.('DOOR_OPEN');
   showRoom(engine, { x, quiet: false });
   last = `room:${job}:${room.from}`;
@@ -673,7 +676,7 @@ async function enterLibrary(engine, job) {
     publish(engine);
     return false;
   }
-  room = { job, group: owner.id, name: String(a?.group?.name || owner.name), decor: libraryRoomDecor(a.library.decor), rev: Number(a.library.rev) || 0, member: true, decorate: a?.decorate === true, role: a?.role || null, cabinet: null, from: 'annex', lib: true, front: null };
+  room = { job, group: owner.id, name: String(a?.group?.name || owner.name), decor: libraryRoomDecor(a.library.decor), raw: rawDecor(a.library.decor), rev: Number(a.library.rev) || 0, member: true, decorate: a?.decorate === true, arrange: a?.arrange === true || a?.decorate === true, role: a?.role || null, cabinet: null, from: 'annex', lib: true, front: null };
   engine.playSound?.('DOOR_OPEN');
   showRoom(engine, { x: null, quiet: false });
   last = `library:${job}:in`;
@@ -1037,7 +1040,7 @@ function hallGrabAt(engine, point) {
 }
 
 function canHallDrag(engine) {
-  return Boolean(decorWin && room?.decorate && !decorBusy && hallRoomJob(engine?.streetTsid) === room.job && engine?.entityLayer);
+  return Boolean(decorWin && (room?.decorate || room?.arrange) && !decorBusy && hallRoomJob(engine?.streetTsid) === room.job && engine?.entityLayer);
 }
 
 function hallHit(engine, point) {
@@ -1433,7 +1436,10 @@ function arrangeRow(engine) {
   redo.disabled = !arr.canRedo();
   const name = arr.target != null ? arrangeTargetName(arr.target) : '';
   const line = !skill ? FINE_TOUCH_TEACHES : name ? HALL_ARRANGE_TEXT.nudgeHint(name) : HALL_ARRANGE_TEXT.pickFirst;
-  return el('div', { class: 'hall-arrange', 'data-hall-arrange-row': skill ? 'skill' : 'no-skill' }, undo, redo, el('small', { class: skill ? 'hall-note' : 'hall-note is-greyed' }, line));
+  // (el sets text only: the buttons are appended, or the row read "[object HTMLButtonElement]".)
+  const row = el('div', { class: 'hall-arrange', 'data-hall-arrange-row': skill ? 'skill' : 'no-skill' });
+  row.append(undo, redo, el('small', { class: skill ? 'hall-note' : 'hall-note is-greyed' }, line));
+  return row;
 }
 
 /** The furniture in your pack (one line a class). */
@@ -1442,7 +1448,7 @@ function packFurniture(engine) {
 }
 
 function openDecorate(engine) {
-  if (!room?.decorate) {
+  if (!room?.decorate && !room?.arrange) {
     say(engine, HALL_TEXT.decorateNot);
     return false;
   }
@@ -1492,10 +1498,19 @@ function renderDecorate(engine) {
   nodes.push(x);
   // Lane nudgery2: undo, redo and the nudge line.
   nodes.push(arrangeRow(engine));
+  // Nudgery III: a Steward who may not decorate moves and flips what is here, and nothing else.
+  const only = !room.decorate;
+  if (only) {
+    nodes[0].textContent = HALL_TEXT.arrangeTitle;
+    nodes.splice(2, 0, el('p', { class: 'hall-hint', 'data-hall-arrange-only': '' }, HALL_TEXT.arrangeOnlyHint));
+    decorWin.setAttribute('aria-label', HALL_TEXT.arrangeTitle);
+  }
   // Furniture in your pack: placed where you stand.
-  nodes.push(el('h3', {}, HALL_TEXT.decoratePack));
-  const pack = packFurniture(engine);
-  if (!pack.length) nodes.push(el('p', { class: 'hall-note' }, HALL_TEXT.decorateNone));
+  if (!only) nodes.push(el('h3', {}, HALL_TEXT.decoratePack));
+  const pack = only ? [] : packFurniture(engine);
+  if (only) {
+    // (a Steward places nothing)
+  } else if (!pack.length) nodes.push(el('p', { class: 'hall-note' }, HALL_TEXT.decorateNone));
   else {
     const ul = el('ul');
     for (const { cls, n } of pack) {
@@ -1516,9 +1531,11 @@ function renderDecorate(engine) {
     nodes.push(ul);
   }
   // The hall's own pieces, put away (its store): placed again where you stand, nothing leaves a pack.
-  nodes.push(el('h3', {}, HALL_TEXT.decorateStore));
-  const store = hallStore(room.decor);
-  if (!store.length) nodes.push(el('p', { class: 'hall-note' }, HALL_TEXT.decorateStoreNone));
+  if (!only) nodes.push(el('h3', {}, HALL_TEXT.decorateStore));
+  const store = only ? [] : hallStore(room.decor);
+  if (only) {
+    // (nor puts back what is put away)
+  } else if (!store.length) nodes.push(el('p', { class: 'hall-note' }, HALL_TEXT.decorateStoreNone));
   else {
     const ul = el('ul');
     for (const { cls, n } of store) {
@@ -1540,10 +1557,14 @@ function renderDecorate(engine) {
       li.append(Object.assign(el('img', { alt: '' }), { src: iconOf(row.classTsid) }), el('span', {}, labelOf(row.classTsid)),
         button(HALL_TEXT.moveHere, { 'data-hall-move': String(row.id) }, () => arrangeFor(engine).tracked((s) => moveFurniture(s, row.id, { x: Number(engine.player?.x) || row.x, y: row.y, plat: row.plat }), [row.id])),
         button(HALL_TEXT.flip, { 'data-hall-flip': String(row.id) }, () => arrangeFor(engine).tracked((s) => flipFurniture(s, row.id), [row.id])),
-        button(HALL_TEXT.pickUp, { 'data-hall-pickup': String(row.id) }, () => decorEdit(engine, (s) => pickUpFurniture(s, row.id), { lifted: row.classTsid })));
+        ...(only ? [] : [button(HALL_TEXT.pickUp, { 'data-hall-pickup': String(row.id) }, () => decorEdit(engine, (s) => pickUpFurniture(s, row.id), { lifted: row.classTsid }))]));
       ul.append(li);
     }
     nodes.push(ul);
+  }
+  if (only) {
+    decorWin.replaceChildren(...nodes);
+    return;
   }
   // Walls, floor and ceiling: the homes' swatches.
   nodes.push(el('h3', {}, HALL_TEXT.decorateWalls));
@@ -1581,8 +1602,13 @@ function decorPlaceStored(engine, cls, at = null) {
  * site settles it: furniture placed from your pack leaves it once (ledgerReceipt); put away, it goes
  * into the hall's store (the decor's storage), never back to a pack.
  */
+/** The room's decor as the site sent it (a Steward's arranging is sent onto it: home-steward.js arrangeOnto). */
+function rawDecor(d) {
+  return d && typeof d === 'object' && !Array.isArray(d) ? JSON.parse(JSON.stringify(d)) : null;
+}
+
 async function decorEdit(engine, fn, { placed = '', lifted = '' } = {}) {
-  if (!room?.decorate) {
+  if (!room?.decorate && !room?.arrange) {
     say(engine, HALL_TEXT.decorateNot);
     return false;
   }
@@ -1603,15 +1629,29 @@ async function decorEdit(engine, fn, { placed = '', lifted = '' } = {}) {
   const lib = room.lib === true;
   if (lib) libraryClearOfDoor(copy);
   else hallClearOfDoors(copy);
+  // Nudgery III: a Steward who may not decorate only arranges (the site checks the same and decides),
+  // and sends the room as the site last had it with only where each piece stands changed.
+  let send = decorForSite(copy);
+  if (!room.decorate) {
+    const was = normalizeHomeDecorState(JSON.parse(JSON.stringify(room.decor)));
+    if (!room.lib && room.decor?.fixtures) was.fixtures = { ...room.decor.fixtures };
+    const onto = arrangeOnlyChange(decorForSite(was), send) ? arrangeOnto(room.raw, send) : { ok: false };
+    if (!onto.ok) {
+      say(engine, room.raw?.placed && !room.raw?.fresh ? HALL_TEXT.arrangeOnly : HALL_TEXT.arrangeUnset);
+      return false;
+    }
+    send = onto.decor;
+  }
   const roomDecor = lib ? libraryRoomDecor : hallRoomDecor;
   const op = newOpId('hd');
   decorBusy = true;
   const job = room.job;
   try {
-    const a = await siteApi().decor(room.group, { op, rev: room.rev, decor: decorForSite(copy), ...(lib ? { room: 'library' } : {}) });
+    const a = await siteApi().decor(room.group, { op, rev: room.rev, decor: send, ...(lib ? { room: 'library' } : {}) });
     applyReceipt(engine, op, a?.gave, a?.got);
     if (!room || room.job !== job || Boolean(room.lib) !== lib) return true;
-    room.decor = roomDecor(a?.decor || copy);
+    room.decor = roomDecor(a?.decor || send);
+    room.raw = rawDecor(a?.decor || send);
     room.rev = Number(a?.rev) || room.rev + 1;
     last = `decor:${room.rev}`;
     if (placed) say(engine, HALL_TEXT.placed(labelOf(placed)), 2400);
@@ -1621,6 +1661,7 @@ async function decorEdit(engine, fn, { placed = '', lifted = '' } = {}) {
     last = `decor:refused:${err?.code || err?.status || ''}`;
     if (err?.status === 409 && err?.data?.decor && room?.job === job && Boolean(room.lib) === lib) {
       room.decor = roomDecor(err.data.decor);
+      room.raw = rawDecor(err.data.decor);
       room.rev = Number(err.data.rev) || room.rev;
       showRoom(engine, { x: Number(engine.player?.x), quiet: true });
       say(engine, HALL_TEXT.stale);
@@ -1644,6 +1685,7 @@ async function decorChanged(engine, msg) {
     if (room.lib) {
       if (!a?.library) return;
       room.decor = libraryRoomDecor(a.library.decor);
+      room.raw = rawDecor(a.library.decor);
       room.rev = Number(a.library.rev) || room.rev;
       showRoom(engine, { x: Number(engine.player?.x), quiet: true });
       renderDecorate(engine);
@@ -1651,6 +1693,7 @@ async function decorChanged(engine, msg) {
       return;
     }
     room.decor = hallRoomDecor(a?.decor);
+    room.raw = rawDecor(a?.decor);
     room.rev = Number(a?.rev) || room.rev;
     room.cabinet = Array.isArray(a?.cabinet) ? a.cabinet : room.cabinet;
     showRoom(engine, { x: Number(engine.player?.x), quiet: true });
@@ -2040,7 +2083,7 @@ function bind(engine) {
 }
 
 /* ------------------------------------------------------------------ */
-/* QA (solo screenshots): &hallsocialdemo=street|lot|room|decorate      */
+/* QA (solo screenshots): &hallsocialdemo=street|lot|room|decorate|arrange */
 /* ------------------------------------------------------------------ */
 
 /** The demo asked for on a solo QA page ('' online or with none). */
@@ -2086,11 +2129,14 @@ function runDemo(engine) {
     const boxes = new Map([[1, normalizeBox({ uid: 1, class: 'cherry', stock: 40, price: 4 })], [2, normalizeBox({ uid: 2, class: 'plank', stock: 12, price: 25 })], [3, normalizeBox({ uid: 3, class: 'pick', stock: 0, price: 0 })], [4, normalizeBox({ uid: 4 })]]);
     shop = { job: lotStreetJob(engine.streetTsid), group: 1, name: owner.name, decorate: true, boxes, views: [], spot };
     drawShop(engine);
-  } else if ((want === 'room' || want === 'decorate') && engine.player) {
-    room = { job, group: 1, name: owner.name, decor: hallRoomDecor({ ...DEMO_DECOR, wall: 'creamy_stripes', floor: 'woodpanel' }), rev: 1, member: true, decorate: true, role: 'admin', cabinet: [{ classTsid: 'cherry', count: 12 }] };
-    answers.set(1, { member: true, role: 'admin', decorate: true });
+  } else if ((want === 'room' || want === 'decorate' || want === 'arrange') && engine.player) {
+    // arrange (Nudgery III): a member the group does not let decorate, who has learned Steward.
+    const may = want === 'arrange' ? { member: true, role: 'member', decorate: false, arrange: true } : { member: true, role: 'admin', decorate: true, arrange: true };
+    room = { job, group: 1, name: owner.name, decor: hallRoomDecor({ ...DEMO_DECOR, wall: 'creamy_stripes', floor: 'woodpanel' }), raw: rawDecor({ ...DEMO_DECOR, wall: 'creamy_stripes', floor: 'woodpanel' }), rev: 1, ...may, cabinet: [{ classTsid: 'cherry', count: 12 }] };
+    answers.set(1, { ...may });
     showRoom(engine, { x: 600 });
     demoDone = `${want}:${engine.streetTsid}`;
+    if (want === 'arrange') openDecorate(engine);
     if (want === 'decorate') {
       engine.inv.furniture_chair = Math.max(1, Number(engine.inv.furniture_chair) || 0);
       openDecorate(engine);

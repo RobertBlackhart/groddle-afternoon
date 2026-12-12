@@ -54,6 +54,8 @@ const BEA = 931;   // a member
 const CY = 932;    // a member Ada names an officer
 const DI = 933;    // not in it: a shopper
 const ED = 934;    // made the Quiet Ones (private)
+const FAY = 935;   // a member who has learned Nudgery III, Steward (not let decorate)
+const GUS = 936;   // a member who has not
 
 function connect(string $host, string $user, string $pass, ?string $db = null): mysqli
 {
@@ -89,13 +91,15 @@ try {
         CY => [['plum' => 4], 0],
         DI => [[], 1000],
         ED => [[], 0],
+        FAY => [[], 0],
+        GUS => [[], 0],
     ];
-    foreach ([ADA => 'Zz Ada', BEA => 'Zz Bea', CY => 'Zz Cy', DI => 'Zz Di', ED => 'Zz Ed'] as $id => $character) {
+    foreach ([ADA => 'Zz Ada', BEA => 'Zz Bea', CY => 'Zz Cy', DI => 'Zz Di', ED => 'Zz Ed', FAY => 'Zz Fay', GUS => 'Zz Gus'] as $id => $character) {
         $db->execute('INSERT INTO ' . $db->table('users') . ' (ID, user_login, user_pass, user_email, user_registered, display_name) VALUES (?, ?, ?, ?, ?, ?)', [$id, "player-{$id}", '$P$none', "p{$id}@groddle.test", $at($now - 86400), "player-{$id}"]);
         $db->execute('INSERT INTO ' . $db->table('usermeta') . ' (user_id, meta_key, meta_value) VALUES (?, ?, ?)', [$id, PREFIX . 'capabilities', serialize(['subscriber' => true])]);
         $db->execute('INSERT INTO ' . $db->table(Characters::TABLE) . ' (user_id, name, name_key, created_at) VALUES (?, ?, ?, ?)', [$id, $character, strtolower($character), $at($now - 86400)]);
         [$inv, $currants] = $packs[$id];
-        $state = ['inventory' => (object) $inv, 'player' => ['currants' => $currants], 'systems' => ['features' => []]];
+        $state = ['inventory' => (object) $inv, 'player' => ['currants' => $currants], 'systems' => ['features' => []] + ($id === FAY ? ['skills' => ['learned' => ['nudgery_1', 'nudgery_2', 'nudgery_3']]] : [])];
         $save = json_encode(['kind' => 'groddle-multiplayer', 'format' => 1, 'entries' => ['playerState' => json_encode($state)]]);
         $db->execute('INSERT INTO ' . $db->table('groddle_mp_saves') . ' (user_id, data, version, updated_at) VALUES (?, ?, 1, ?)', [$id, $save, $at($now)]);
     }
@@ -248,6 +252,46 @@ try {
     $out['fixturesCy'] = $view(CY, $sun)['body'];
     $out['fixturesCalls'] = array_values(array_filter($calls(), static fn (array $c): bool => ($c['body']['kind'] ?? '') === 'decor' && ($c['body']['room'] ?? '') !== 'library'));
     $out['afterFixtures'] = $peek();
+
+    // == Nudgery III, Steward (ours): a member who has learned it arranges what is in the hall, nothing more ==
+    foreach ([FAY, GUS] as $who) {
+        $db->execute("INSERT INTO {$members} (group_id, user_id, role, joined_at) VALUES (?, ?, 'member', ?)", [$sun, $who, $at($now - 1000)]);
+    }
+    $out['stewardView'] = ['fay' => $view(FAY, $sun)['body'], 'gus' => $view(GUS, $sun)['body'], 'ada' => $view(ADA, $sun)['body']];
+    $cur = $out['stewardView']['fay']['decor'];
+    $rev = $out['stewardView']['fay']['rev'];
+    $moved = $cur;
+    $moved['placed'][0]['x'] += 40;
+    $moved['placed'][0]['facingRight'] = false;
+    $moved['placed'][0]['tilt'] = 4;
+    $moved['fixtures']['vault'] = 800;
+    $out['stewardGus'] = $decor(GUS, ['op' => $op('hd'), 'rev' => $rev, 'decor' => $moved]);
+    $out['stewardWall'] = $decor(FAY, ['op' => $op('hd'), 'rev' => $rev, 'decor' => ['wall' => 'woodpanel'] + $cur]);
+    $out['stewardWall2'] = $decor(FAY, ['op' => $op('hd'), 'rev' => $rev, 'decor' => array_merge($cur, ['wall' => 'woodpanel'])]);
+    $lifted = $cur;
+    array_pop($lifted['placed']);
+    $lifted['storage'] = ['furniture_painting' => 1, 'bag_trophycase_base' => 1];
+    $out['stewardPickUp'] = $decor(FAY, ['op' => $op('hd'), 'rev' => $rev, 'decor' => $lifted]);
+    $added = $cur;
+    $added['placed'][] = $chair(9, 640);
+    $out['stewardAdd'] = $decor(FAY, ['op' => $op('hd'), 'rev' => $rev, 'decor' => $added]);
+    $swapped = $cur;
+    $swapped['placed'][0]['classTsid'] = 'furniture_painting';
+    $out['stewardClass'] = $decor(FAY, ['op' => $op('hd'), 'rev' => $rev, 'decor' => $swapped]);
+    $twice = $cur;
+    $twice['placed'][1]['id'] = $twice['placed'][0]['id'];
+    $out['stewardTwice'] = $decor(FAY, ['op' => $op('hd'), 'rev' => $rev, 'decor' => $twice]);
+    $badX = $cur;
+    $badX['placed'][0]['x'] = 'left';
+    $out['stewardBadX'] = $decor(FAY, ['op' => $op('hd'), 'rev' => $rev, 'decor' => $badX]);
+    $badTilt = $cur;
+    $badTilt['placed'][0]['tilt'] = 45;
+    $out['stewardBadTilt'] = $decor(FAY, ['op' => $op('hd'), 'rev' => $rev, 'decor' => $badTilt]);
+    $out['stewardMove'] = $decor(FAY, ['op' => $op('hd'), 'rev' => $rev, 'decor' => $moved]);
+    $out['stewardAfter'] = $view(ADA, $sun)['body'];
+    $out['stewardLedger'] = $peek();
+    // And back as it was (an arrangement too), so the open house below sees the room as set before.
+    $out['stewardBack'] = $decor(FAY, ['op' => $op('hd'), 'rev' => $rev + 1, 'decor' => $cur]);
 
     // == Open house ==
     $open = static fn (int $as, int $gid) => $hall($as, Method::Post, "/groddle/v1/halls/{$gid}/open", 'openRoute', [(string) $gid]);

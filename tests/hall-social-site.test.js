@@ -188,6 +188,26 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     assert.deepEqual(r.viewAfterStorage.storage, { furniture_painting: 1 });
   });
 
+  it('Nudgery III, Steward (ours): a member who has learned it may arrange the hall, and only arrange it', () => {
+    const v = r.stewardView;
+    assert.deepEqual([v.fay.decorate, v.fay.arrange], [false, true], 'Fay: a Steward');
+    assert.deepEqual([v.gus.decorate, v.gus.arrange], [false, false], 'Gus: neither');
+    assert.deepEqual([v.ada.decorate, v.ada.arrange], [true, true], 'a decorator arranges too');
+    assert.equal(r.stewardGus.code, 'groddle_hall_decorate', 'no Steward: no arranging');
+    for (const k of ['stewardWall', 'stewardWall2', 'stewardPickUp', 'stewardAdd', 'stewardClass', 'stewardTwice', 'stewardBadX', 'stewardBadTilt']) {
+      assert.deepEqual([r[k].status, r[k].code], [403, 'groddle_hall_arrange'], k);
+    }
+    assert.match(r.stewardWall.message, /Arranging only moves what is already in the hall/);
+    assert.deepEqual([r.stewardMove.status, r.stewardMove.body.status], [200, 'settled']);
+    const before = v.fay.decor.placed[0];
+    const after = r.stewardAfter.decor.placed[0];
+    assert.deepEqual([after.x, after.facingRight, after.tilt], [before.x + 40, false, 4]);
+    assert.equal(r.stewardAfter.decor.fixtures.vault, 800);
+    assert.equal(r.stewardAfter.rev, v.fay.rev + 1);
+    assert.deepEqual(r.stewardLedger, r.afterFixtures, 'nothing moves through a ledger');
+    assert.equal(r.stewardBack.body.status, 'settled', 'and back again');
+  });
+
   it('lane hallfixtures: the vault\'s and the cabinet\'s spots are kept with the decor, set by a decorator, seen by every member', () => {
     assert.equal(r.fixturesDi.status, 403, 'Di may not decorate');
     for (const k of ['fixturesBadX', 'fixturesBadId', 'fixturesFar']) assert.deepEqual([r[k].status, r[k].code], [400, 'groddle_hall_decor'], k);

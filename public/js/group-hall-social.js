@@ -778,6 +778,13 @@ export const HALL_TEXT = Object.freeze({
   cabinetVisitor: 'The group cabinet is for the group\'s members.',
   // Decorating (ours).
   decorate: 'Decorate',
+  // Nudgery III, Steward (ours, js/nudgery.js): a member who may not decorate arranges what is here.
+  arrange: 'Arrange',
+  arrangeTip: 'Nudgery III: move and flip what is in the hall (placing, picking up and the walls are for its decorators)',
+  arrangeTitle: 'Arrange the hall',
+  arrangeOnlyHint: 'As a Steward you may move and flip what is here. Placing, picking up and the walls are for the members the group lets decorate.',
+  arrangeUnset: 'Nobody has set this room out yet. Its decorators place the first pieces.',
+  arrangeOnly: 'Arranging only moves what is already in the hall. Placing, picking up and the walls are for the members the group lets decorate.',
   decorateTitle: 'Decorate the hall',
   decorateDragHint: 'Drag furniture in the room to move it, to the back, middle or front.',
   // Lane hallfixtures (Austin 2026-12-11: "How's decorate mode work? Can we do drag and drop to move these around?").

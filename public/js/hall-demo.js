@@ -31,8 +31,9 @@
  */
 
 import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
-import { HALL_MOMENT_LIVE } from './group-hall-social.js?v=2dfd2c82';
+import { HALL_MOMENT_LIVE } from './group-hall-social.js?v=b33cbc17';
 import { LIBRARY_KIT } from './group-hall-furniture.js?v=79a83af8';
+import { arrangeOnlyChange } from './home-steward.js?v=38411ca4';
 
 export const HALL_DEMO_JOB = '692';
 export const HALL_DEMO_GROUP = Object.freeze({ id: 1, name: 'Zebra Club' });
@@ -71,11 +72,12 @@ export function hallDemoFrom(search = globalThis.location?.search || '', mode = 
   const extras = Object.hasOwn(HALL_DEMO_EXTRAS, String(q.get('halldemo') || '')) ? String(q.get('halldemo')) : q.get('hallextras') === '1' ? 'on' : '';
   const stage = one(q.get('halldemo'), HALL_DEMO_STAGES, 'built');
   const start = stage === 'build' ? 'lot' : one(q.get('hallstart'), HALL_DEMO_STARTS, HALL_DEMO_EXTRAS[extras] || 'lot');
-  const asked = one(q.get('hallrole'), ['admin', 'officer', 'member', 'outsider', 'visitor'], 'admin');
+  // steward (Nudgery III): a member the group does not let decorate, who has learned Steward and may arrange.
+  const asked = one(q.get('hallrole'), ['admin', 'officer', 'member', 'steward', 'outsider', 'visitor'], 'admin');
   const visitor = asked === 'visitor' || asked === 'outsider';
   // &hallopening=1: the grand opening (street-jobs-feature grandOpening): the hall finished before the moment went live.
   const library = stage === 'build' ? 'none' : one(q.get('halllib'), HALL_DEMO_LIBRARY, 'none');
-  return Object.freeze({ stage, start, extras, library, role: visitor ? 'member' : asked, visitor, open: asked === 'visitor' || q.get('hallopen') === '1', opening: q.get('hallopening') === '1', at: HALL_DEMO_SPOTS[start] });
+  return Object.freeze({ stage, start, extras, library, role: visitor || asked === 'steward' ? 'member' : asked, steward: asked === 'steward', visitor, open: asked === 'visitor' || q.get('hallopen') === '1', opening: q.get('hallopening') === '1', at: HALL_DEMO_SPOTS[start] });
 }
 
 let config = hallDemoFrom();
@@ -188,6 +190,7 @@ function hallAnswer() {
     member: !config?.visitor,
     role: config?.visitor ? null : me.role,
     decorate: !config?.visitor && decorates(),
+    arrange: !config?.visitor && (decorates() || config?.steward === true),
     lead: !config?.visitor && lead(),
     rev: w.rev,
     decor: clone(w.decor),
@@ -229,7 +232,12 @@ export function hallDemoSite() {
     },
     async decor(_gid, { rev, decor, room }) {
       const w = W();
-      if (!decorates()) throw refuse('Only members the group lets decorate can change the hall.');
+      // Nudgery III (the site's HallSocial::arrangeOnly): a Steward who may not decorate only arranges.
+      const steward = !decorates() && config?.steward === true && !config?.visitor;
+      if (!decorates() && !steward) throw refuse('Only members the group lets decorate can change the hall.');
+      if (steward && !arrangeOnlyChange(room === 'library' ? w.library.decor || { placed: [], storage: { ...LIBRARY_KIT } } : w.decor, decor)) {
+        throw refuse('Arranging only moves what is already in the hall. Placing, picking up and the walls are for the members the group lets decorate.');
+      }
       if (room === 'library') {
         const was = w.library.decor || { placed: [], storage: { ...LIBRARY_KIT } };
         if (Number(rev) !== w.library.rev) throw refuse('Someone else changed the hall. Have another look.', 409, { decor: clone(was), rev: w.library.rev });
