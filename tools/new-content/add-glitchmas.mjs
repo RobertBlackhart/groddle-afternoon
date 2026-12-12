@@ -29,7 +29,7 @@ import { readFileSync } from 'node:fs';
 import { block, Minn } from '../changelog/to-minn.mjs';
 import { p, h, group } from '../restoration/to-minn.mjs';
 import { ADMIRE_MOOD, BULBS, LIGHTERS, PHASE_DELAY_S, REFERENCE_PLAYERS, SWAG_BULBS, TREE_BADGE, TREE_BADGES, TREE_CLASSES } from '../../public/js/glitchmas-tree.js?v=f4fd0050';
-import { STRING_SPOTS } from '../../public/js/glitchmas-keepsake.js?v=a141706a';
+import { STRING_SPOTS } from '../../public/js/glitchmas-keepsake.js?v=b17c73fe';
 
 const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, '').split('=')).map(([k, v]) => [k, v ?? true]));
 const SITE = String(args.site || 'https://groddle.localhost').replace(/\/$/, '');

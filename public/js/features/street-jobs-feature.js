@@ -65,7 +65,7 @@ import { getSkillCatalog } from '../content-catalogs.js?v=221fcd94';
 import { listRecipesProducing } from '../making.js?v=d7cf18be';
 import { GIANTS } from '../shrines.js?v=5f64416e';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=41fc965a';
+import { teleportationFeature } from './teleportation-feature.js?v=14c65bde';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -170,10 +170,10 @@ import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=f3b923e7';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=2d118ef4';
 import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=bd49a06a';
 import { HALL_ART_BUILDINGS, HALL_LIBRARY, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun, hallUpgradeId } from '../group-hall-upgrades.js?v=e8ecd232';
-import { hallDemo, hallDemoRows } from '../hall-demo.js?v=d40deac1';
+import { hallDemo, hallDemoRows } from '../hall-demo.js?v=101e24e2';
 import { HALL_STREET_TEXT, hallStreetOf, hallStreetJob, memberHallGroup } from '../group-hall-street.js?v=76a76dfb';
-import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=28b4a5a1';
-import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=d4152021';
+import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=5f163a69';
+import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=57edae72';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=44d29109';
 import { signWords } from '../deco-sign.js?v=e98e50f9';
 import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=7a599c9f';

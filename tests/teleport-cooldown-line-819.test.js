@@ -11,8 +11,8 @@ import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=1aaeb01a';
-import { teleportationFeature as tp } from '../public/js/features/teleportation-feature.js?v=41fc965a';
+import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=f7086950';
+import { teleportationFeature as tp } from '../public/js/features/teleportation-feature.js?v=14c65bde';
 import { TELEPORT_MOVE_DELAY_MS } from '../public/js/teleportation.js?v=52c4ddfa';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=221fcd94';
 import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=b5d1c086';
