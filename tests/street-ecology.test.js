@@ -13,7 +13,7 @@ import {
   planStreetPlacements,
   nearestPlacementGap,
   STREET_ECOLOGY_URL,
-} from '../public/js/street-ecology.js?v=b4d3e3b2';
+} from '../public/js/street-ecology.js?v=ee500704';
 import {
   platformsScreen,
   platformYAt,

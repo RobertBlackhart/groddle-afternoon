@@ -41,9 +41,9 @@
 
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=9f5a6427';
-import { followPath } from '../street-creatures.js?v=d97d16e7';
+import { followPath } from '../street-creatures.js?v=2ef8e467';
 import { followFloorY, landingY, nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=fa5ff992';
-import { loadWildlifeCatalog, wildlifeCatalog, wildlifeFor } from '../wildlife.js?v=d134715f';
+import { loadWildlifeCatalog, wildlifeCatalog, wildlifeFor } from '../wildlife.js?v=2a5f0ea1';
 import {
   KITTY_ID,
   KITTY_MOTION,

@@ -15,10 +15,10 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ART_FIT_W, TREE_AT, TREE_STREET } from '../public/js/glitchmas-tree.js?v=f4fd0050';
-import { LOT_TREE_WIDTHS } from '../public/js/group-hall-lot-blocks.js?v=d26d9cec';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=b4d3e3b2';
+import { LOT_TREE_WIDTHS } from '../public/js/group-hall-lot-blocks.js?v=7d35ab92';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=ee500704';
 import { isStandable, platformsScreen } from '../public/js/street-model.js?v=b305b14d';
-import { HALL_LOT_TREE_SPOTS } from '../public/js/wood-tree-spots.js?v=5abf025e';
+import { HALL_LOT_TREE_SPOTS } from '../public/js/wood-tree-spots.js?v=0c66fba4';
 import { streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 

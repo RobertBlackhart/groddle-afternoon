@@ -41,4 +41,12 @@ export const HALL_LOT_TREE_SPOTS = Object.freeze({
   // canopy over the snow patch and lumber pile. 136 px left on the same walk line (x 1220 = street
   // x -1780), its canopy clear of the site and of the Gas Tree's (tree 7, x 959.9).
   GLI3272LOTD1B1F: Object.freeze([Object.freeze([3, 1220, 1115, 'trant_bean'])]),
+  // Louise Pasture (Austin 2026-12-12: "Should we move this bean tree? It's over a sign."): the Bean
+  // Tree (tree 3, planned at x 4255.5, y 859 = street x 1255.5) stood in front of Louise Pasture
+  // Villa's apartment sign (louise-pasture-villa.js LOUISE_PASTURE_SIGN_ID, sign_apartment_groddle
+  // between its two stone pillars at street x 1260, its 279 px frame 1120.5 to 1399.5), right of the
+  // villa's door, and hid it. 264.5 px right on the same walk line (x 4520 = street x 1520), its
+  // canopy (154 px drawn, 1443 to 1597) 43.5 px clear of the sign's frame and clear of the house
+  // (565 to 1243) and of the Fruit Tree's (tree 2, street x 2419.3).
+  GLIFIG7BP8G1MU9: Object.freeze([Object.freeze([3, 4520, 871, 'trant_bean'])]),
 });

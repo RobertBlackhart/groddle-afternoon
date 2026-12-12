@@ -49,10 +49,10 @@ import {
   writePaperNote,
 } from '../public/js/street-furniture.js?v=24211293';
 import { REMAKE_NOTE_BYLINE, REMAKE_NOTE_MARKER, isRemakeNote, normalizeNote as normalizeNoteRow } from '../public/js/street-furniture.js?v=24211293';
-import { streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=c576a41b';
-import { FEATURES } from '../public/js/features/index.js?v=9a6c7f11';
+import { streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=3ad1c210';
+import { FEATURES } from '../public/js/features/index.js?v=fc6ec7e8';
 import { createFeatureHost } from '../public/js/feature-host.js?v=87faaee5';
-import { setWildlifeCatalog } from '../public/js/wildlife.js?v=d134715f';
+import { setWildlifeCatalog } from '../public/js/wildlife.js?v=2a5f0ea1';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const catalog = JSON.parse(readFileSync(join(root, 'assets/content/street-ecology.json'), 'utf8'));
