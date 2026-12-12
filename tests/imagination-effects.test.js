@@ -22,7 +22,7 @@ import { REMAKE_STATUS_RULES, isOfferedInRemake, remakeStatus } from '../public/
 import { applyRewards } from '../public/js/quests.js?v=06f0634d';
 import { createInventory, countItem, ensureItem } from '../public/js/inventory.js?v=a765eb41';
 import { createMineRock, miningProfile, mineRock, smeltMetalRocks } from '../public/js/mining.js?v=8a842bb6';
-import { craftRecipe, makingSkillAdjustments } from '../public/js/making.js?v=b0a63faa';
+import { craftRecipe, makingSkillAdjustments } from '../public/js/making.js?v=d7cf18be';
 import { createToolConditionState, getToolCondition, repairToolCondition, setToolRemaining } from '../public/js/tools.js?v=a4443966';
 import { quoteWoodTreeHarvest } from '../public/js/woodcutting.js?v=7042598f';
 import { resolveAnimalKinshipPackage } from '../public/js/animal-kinship.js?v=ee59534a';

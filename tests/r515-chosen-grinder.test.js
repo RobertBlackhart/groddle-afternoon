@@ -5,6 +5,8 @@
  * opened Make from: a worn Grinder refused a batch the Grand Ol' Grinder could do, and took the wear.
  * Glitch's crush was a verb on the clicked tool (ore_grinder.js, grand_ol_grinder.js 530), so the
  * tool whose Make is open (game.js craftOpts useTool) now makes and wears.
+ * #1230: a broken one gives way to a working Grinder when it was chosen by a tile (the Make window's
+ * one Grinder tile); only its own pack card (useToolPinned) holds to it and refuses.
  * Run: node --test tests/r515-chosen-grinder.test.js
  */
 import assert from 'node:assert/strict';
@@ -20,7 +22,7 @@ import {
   recipeToolChosen,
   setRecipeCatalog,
   verbBatchWornLine,
-} from '../public/js/making.js?v=b0a63faa';
+} from '../public/js/making.js?v=d7cf18be';
 import { createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=a4443966';
 
 const root = join(import.meta.dirname, '..');
@@ -65,18 +67,27 @@ describe('#515 the Grinder you clicked does the crushing', () => {
     assert.equal(getToolCondition(toolState, 'grand_ol_grinder').remaining, 480, 'its wear: 2 a use over a third of the chunks');
   });
 
-  it('a broken Grinder clicked refuses, though the Grand Ol\' Grinder works', () => {
+  it('a broken Grinder\'s own pack card refuses, though the Grand Ol\' Grinder works', () => {
     const { inv, toolState, opts } = setup();
     setToolRemaining(toolState, 'ore_grinder', 0);
-    const check = canCraft(inv, CRUSH, { ...opts, useTool: 'ore_grinder' });
+    const check = canCraft(inv, CRUSH, { ...opts, useTool: 'ore_grinder', useToolPinned: true });
     assert.equal(check.ok, false);
     assert.equal(check.tool, 'ore_grinder');
     assert.equal(canCraft(inv, CRUSH, opts).ok, true, 'from no tool screen the working one still makes it');
   });
 
+  it('#1230: a broken Grinder chosen by its tile gives way to the Grand Ol\' Grinder', () => {
+    const { inv, toolState, opts } = setup();
+    setToolRemaining(toolState, 'ore_grinder', 0);
+    const tile = { ...opts, useTool: 'ore_grinder' };
+    assert.equal(canCraft(inv, CRUSH, tile).ok, true);
+    assert.equal(recipeToolChosen(inv, CRUSH, tile, 1), 'grand_ol_grinder');
+    assert.equal(recipeToolChosen(inv, CRUSH, { ...tile, useToolPinned: true }, 1), 'ore_grinder', 'its own card holds to it');
+  });
+
   it('game.js passes the open tool screen\'s tool into craftOpts', () => {
     const src = readFileSync(join(root, 'public/game.js'), 'utf8');
-    assert.match(src, /\.\.\.\(!station && makeView === 'tool' && makeToolFilter && makeToolFilter !== 'all' \? \{ useTool: makeToolFilter \} : \{\}\)/);
+    assert.match(src, /\.\.\.\(!station && makeView === 'tool' && makeToolFilter && makeToolFilter !== 'all'\s*\? \{ useTool: makeToolFilter, /);
     assert.match(src, /const toolInUse = recipeToolChosen\(inv, recipe,/);
   });
 });

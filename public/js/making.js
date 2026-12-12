@@ -1116,16 +1116,25 @@ export function recipeToolInUse(inv, toolId, toolState = null, wear = 1) {
  * player opened (opts.useTool, game.js craftOpts: the Grand Ol' Grinder clicked) when it makes this
  * recipe and the pack holds it, as Glitch's crush was a verb on the clicked tool (ore_grinder.js,
  * grand_ol_grinder.js 530); else the first owned stand-in that can take `wear` (recipeToolInUse).
+ * #1230: only an item's own menu holds to its tool when it is broken (opts.useToolPinned, the pack
+ * card's Make: grand_ol_grinder.js 320 refused a broken one's own Crush). A tile's tool (the Make
+ * window's one "Grinder" tile, a recipe opened from outside, the tool reopened last) is a choice of
+ * family, so a broken or worn-out one gives way to the first working one, as dullite.js 108 and
+ * 124-133 (is_working_grinder, findFirst) used any working grinder of either class.
  * @param {import('./inventory.js').Inventory} inv
  * @param {Recipe} recipe
- * @param {{ stationTool?: string, useTool?: string|null, toolState?: object|null }} [opts]
+ * @param {{ stationTool?: string, useTool?: string|null, useToolPinned?: boolean, toolState?: object|null }} [opts]
  * @param {number} [wear]
  */
 export function recipeToolChosen(inv, recipe, opts = {}, wear = 1) {
   const toolId = recipe?.tool;
   if (!toolId || opts.stationTool === toolId) return toolId;
   const asked = opts.useTool;
-  if (asked && toolOptions(toolId).includes(asked) && countItem(inv, asked) >= 1) return asked;
+  if (asked && toolOptions(toolId).includes(asked) && countItem(inv, asked) >= 1) {
+    if (opts.useToolPinned || !opts.toolState || canUseTool(opts.toolState, asked, wear).ok) return asked;
+    // None of the family works: the asked one stays, so the refusal names the tool the player chose.
+    return firstWorkingTool(opts.toolState, inv, toolOptions(toolId), wear).tool || asked;
+  }
   return recipeToolInUse(inv, toolId, opts.toolState, wear);
 }
 

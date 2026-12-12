@@ -20,14 +20,14 @@ import vm from 'node:vm';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-const making = await import('../public/js/making.js?v=b0a63faa');
+const making = await import('../public/js/making.js?v=d7cf18be');
 const { SEED_CATALOG } = await import('../public/js/garden.js?v=1e5887ed');
 const { loadContentCatalogsFromDir } = await import('../public/js/content-catalogs.js?v=e197a179');
 const inventory = await import('../public/js/inventory.js?v=a765eb41');
 const buffs = await import('../public/js/buffs.js?v=3f532872');
 const { stockUseVerb } = await import('../public/js/stock-use.js?v=e7a86919');
 const { createFeatureHost } = await import('../public/js/feature-host.js?v=87faaee5');
-const { FEATURES } = await import('../public/js/features/index.js?v=f32b7b92');
+const { FEATURES } = await import('../public/js/features/index.js?v=b2f10c6d');
 const { snoConesFeature } = await import('../public/js/features/sno-cones-feature.js?v=db7fca9e');
 const { cropClasses, dishClasses, layableKind, STUFFING, STUFFING_ITEM } = await import('../public/js/pot-luck-feast.js?v=971888be');
 const { FEAST_DAY_LINES } = await import('../public/js/feast-day.js?v=d1fcfad4');

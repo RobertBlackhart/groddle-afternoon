@@ -19,7 +19,7 @@ import {
   makeOpeningTool,
   gridStep,
 } from '../public/js/make-tools.js?v=86877c3e';
-import { TOOL_CATALOG, MAKING_TOOL_SKILLS, listMakingTools, loadRecipeCatalogFromFile } from '../public/js/making.js?v=b0a63faa';
+import { TOOL_CATALOG, MAKING_TOOL_SKILLS, listMakingTools, loadRecipeCatalogFromFile } from '../public/js/making.js?v=d7cf18be';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -182,7 +182,7 @@ describe('the window: tools first, a tool\'s screen with a way back, two searche
     assert.match(open, /makeSearchQuery = '';/);
     assert.match(game, /if \(isPlainKey\(e, 'n'\)\) openMakePanel\(\);/);
     assert.match(game, /openMakeStation: \(station\) => openMakePanel\(station\),/);
-    assert.match(game, /openMakePanel\(null, \{ tool: slot\.isTool \? classTsid : recipeTarget\.tool \}\);/);
+    assert.match(game, /openMakePanel\(null, \{ tool: slot\.isTool \? classTsid : recipeTarget\.tool, pinned: Boolean\(slot\.isTool\) \}\);/, '#1230: a tool\'s own card pins it');
   });
 
   it('the first screen draws the tools and no recipes; a search or a tool draws recipes', () => {

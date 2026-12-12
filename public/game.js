@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=e5e165bd';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=87faaee5';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=f32b7b92';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=b2f10c6d';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -741,15 +741,15 @@ import {
   toolRunsLeft,
   recipeToolChosen,
   pluralizeItem,
-} from './js/making.js?v=b0a63faa';
+} from './js/making.js?v=d7cf18be';
 import { loadMakeCanMakeOnly, loadMakeShowUnknown, saveMakeCanMakeOnly, saveMakeShowUnknown } from './js/make-filter-pref.js?v=ee5a0290';
 import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=abb10313';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=e7dd5d0d';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=4a20e1e5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
-import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=09ac5eba';
-import { COMPOUND_RECIPE_IDS, EXPERIMENT_TOOL, experimentTooltip } from './js/test-tube.js?v=f89a0d05';
+import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=b9a7f4e8';
+import { COMPOUND_RECIPE_IDS, EXPERIMENT_TOOL, experimentTooltip } from './js/test-tube.js?v=20845346';
 import { groupMakingTools, makeToolCounts, makeToolCountLine, makeToolSpokenLine, makeOpeningTool, gridStep, stationForRecipe, MAKING_BUSY } from './js/make-tools.js?v=86877c3e';
 import { LOW_FUEL_LINE, craftSessionElapsedMs, isLowFuel, isMachineArt, machineArtHtml, packMakeState, playMachineHandOver, setMachineArtFrame } from './js/machine-art.js?v=671e5d23';
 import {
@@ -1283,7 +1283,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=2136db14';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=4e8e6b87';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=1cf1abfc';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1317,7 +1317,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=6f587a33';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=3bfadc2f';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -3847,6 +3847,8 @@ let makeView = 'tools';
 let makeToolsScroll = 0;
 /** The tool opened last this session (never saved): N and the Make button reopen on it while it can be used. */
 let makeLastTool = null;
+/** #1230: the tool whose own pack card opened Make (its screen holds to it, broken or not); null from a tile. */
+let makeToolPinned = null;
 let makeSearchQuery = '';
 /**
  * VERBS: Make's "Can make now" filter: only the recipes you can make now. #1156 (Austin 2026-12-10,
@@ -7274,7 +7276,7 @@ function renderPackPopover(classTsid, anchor = null) {
   pop.querySelector('[data-pack-make]')?.addEventListener('click', () => {
     playerActed('make', { classTsid });
     closePackPopover();
-    openMakePanel(null, { tool: slot.isTool ? classTsid : recipeTarget.tool });
+    openMakePanel(null, { tool: slot.isTool ? classTsid : recipeTarget.tool, pinned: Boolean(slot.isTool) });
     if (!slot.isTool && recipeTarget) {
       resetMakeStack();
       makeSelected = recipeTarget.key;
@@ -35224,7 +35226,10 @@ function craftOpts(recipe = null) {
     toolState: station?.toolState || toolState,
     ...(station ? { stationTool: station.tool, station } : {}),
     // #515: the tool whose Make is open makes and wears (the Grand Ol' Grinder clicked, not the first Grinder in the pack).
-    ...(!station && makeView === 'tool' && makeToolFilter && makeToolFilter !== 'all' ? { useTool: makeToolFilter } : {}),
+    // #1230: from a tile a broken one gives way to a working one of its family; only its own pack card holds to it.
+    ...(!station && makeView === 'tool' && makeToolFilter && makeToolFilter !== 'all'
+      ? { useTool: makeToolFilter, ...(makeToolPinned === makeToolFilter ? { useToolPinned: true } : {}) }
+      : {}),
     upgrades: pc.imaginationUpgrades || [],
   };
 }
@@ -35912,6 +35917,7 @@ function openMakeTool(toolId, event = null) {
   makeLastTool = toolId;
   makeSearchQuery = '';
   makeKnownOnly = false;
+  makeToolPinned = null;
   makeSelected = null;
   resetMakeStack();
   makeQty = 1;
@@ -36648,14 +36654,14 @@ function renderMakePanel() {
  * The N key and the Make button open the tool used last this session while it is still in the pack,
  * and the tools screen otherwise (js/make-tools.js makeOpeningTool); "Tools" is one click away.
  * @param {{ tool: string, toolState?: object }|null} [station]
- * @param {{ tool?: string|null }} [opts]
+ * @param {{ tool?: string|null, pinned?: boolean }} [opts]  `pinned`: a tool's own pack card (#1230)
  */
 /** #247: a hand tool's job (or a Test Tube try) is running; a machine's own job never counts (making_is_making 1736-1756). */
 function makingNow() {
   return Boolean(activeCraftSession) || testTubePanel.busy();
 }
 
-function openMakePanel(station = null, { tool = null } = {}) {
+function openMakePanel(station = null, { tool = null, pinned = false } = {}) {
   // #247: a machine's Make while a hand tool makes: the source's refusal (making_make_known 325-327), the job keeps its panel.
   if (typeof station?.tool === 'string' && makingNow()) {
     toast(MAKING_BUSY.make);
@@ -36688,6 +36694,7 @@ function openMakePanel(station = null, { tool = null } = {}) {
     makeToolFilter = openTool;
     makeLastTool = openTool;
   }
+  makeToolPinned = pinned && !makeStation && openTool && openTool === tool ? openTool : null;
   makeSearchQuery = '';
   makeToolsScroll = 0;
   closeOtherPanelsForMake();
