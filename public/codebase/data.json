@@ -6,25 +6,25 @@
    "id": "game",
    "name": "groddle-afternoon",
    "url": "https://github.com/TinyBitAdventures/groddle-afternoon",
-   "ref": "v0.106.0",
-   "commit": "6d2bce06",
+   "ref": "v0.106.1",
+   "commit": "34ee4e36",
    "licence": "MIT",
    "history": {
-    "commits": 6685,
+    "commits": 6689,
     "first": "2026-10-19",
     "latest": "2026-12-12"
    },
    "code": {
-    "files": 6936,
-    "lines": 1471617,
-    "bytes": 96189288
+    "files": 6938,
+    "lines": 1472045,
+    "bytes": 96210282
    },
    "languages": [
     {
      "id": "javascript",
      "label": "JavaScript",
-     "files": 3879,
-     "lines": 1065647
+     "files": 3881,
+     "lines": 1066075
     },
     {
      "id": "html",
@@ -62,8 +62,8 @@
      "id": "tests",
      "label": "Tests",
      "path": "tests/",
-     "files": 2466,
-     "lines": 466398
+     "files": 2468,
+     "lines": 466758
     },
     {
      "id": "pages",
@@ -77,14 +77,14 @@
      "label": "Game core",
      "path": "public/game.js, public/content.js, public/js/",
      "files": 811,
-     "lines": 317027
+     "lines": 317062
     },
     {
      "id": "features",
      "label": "Feature modules",
      "path": "public/js/features/",
      "files": 215,
-     "lines": 178726
+     "lines": 178759
     },
     {
      "id": "tools",
@@ -104,7 +104,7 @@
    "largest": [
     {
      "path": "public/game.js",
-     "lines": 43022
+     "lines": 43025
     },
     {
      "path": "public/style.css",
@@ -134,7 +134,7 @@
      "id": "data",
      "label": "Data (JSON)",
      "files": 4721,
-     "bytes": 230569141
+     "bytes": 230571967
     },
     {
      "id": "generated",
@@ -163,10 +163,10 @@
      "bytes": 8288803
     }
    ],
-   "totalFiles": 45548,
+   "totalFiles": 45550,
    "tests": {
-    "files": 2345,
-    "cases": 22810,
+    "files": 2347,
+    "cases": 22829,
     "runner": "node --test"
    }
   },
