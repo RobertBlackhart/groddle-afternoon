@@ -407,7 +407,7 @@ describe('saved room layouts (js/home-steward.js, pure)', async () => {
 describe('arranging a group hall as a Steward (the client’s side of the site’s check)', async () => {
   const d = await import('../public/js/home-decor.js?v=bdea1dae');
   const st = await import('../public/js/home-steward.js?v=38411ca4');
-  const gh = await import('../public/js/group-hall-social.js?v=b33cbc17');
+  const gh = await import('../public/js/group-hall-social.js?v=c1a7c9cb');
 
   const hall = () => gh.hallRoomDecor({ placed: [{ id: 1, classTsid: 'furniture_rug', x: 700, y: 620 }, { id: 2, classTsid: 'furniture_chair', x: 640, y: 620 }, { id: 3, classTsid: 'furniture_painting', x: 900, y: 400 }], nextId: 4, wall: 'creamy_stripes' });
   const edit = (decor, fn) => {

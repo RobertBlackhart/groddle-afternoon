@@ -15,6 +15,8 @@ import { readFileSync } from 'node:fs';
 import {
   HALL_DEMO_GROUP,
   HALL_DEMO_JOB,
+  HALL_DEMO_SPOTS,
+  hallDemoSpots,
   decorChange,
   hallDemoClient,
   hallDemoFrom,
@@ -25,10 +27,11 @@ import {
   hallDemoSite,
   hallLive,
   setHallDemo,
-} from '../public/js/hall-demo.js?v=33ea05be';
-import { mergeHalls, rowFromServer } from '../public/js/street-jobs-mp.js?v=f86abad4';
-import { hallUpgradeBegun } from '../public/js/group-hall-upgrades.js?v=d44ae95e';
+} from '../public/js/hall-demo.js?v=2f870a23';
+import { mergeHalls, rowFromServer } from '../public/js/street-jobs-mp.js?v=bfd48930';
+import { hallUpgradeBegun } from '../public/js/group-hall-upgrades.js?v=480367c7';
 import { oneClickChoice } from '../public/js/world-context-menu.js?v=347092d0';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=f386afed';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=25fd8b34';
 
 // The hall demo turns the held-back hall work on in its page (js/group-hall-lot.js HALL_QA_PARAMS); so do these tests.
@@ -55,6 +58,25 @@ describe('the link (js/hall-demo.js hallDemoFrom)', () => {
     assert.deepEqual([o.visitor, o.open], [true, false], 'outside the group, no open house');
     assert.equal(hallDemoFrom('?halldemo=build&hallstart=room', 'solo').start, 'lot');
     assert.deepEqual(['built', 'build', 'garden', 'clubhouse', 'mining', 'mansion'].map((s) => hallDemoLevel(s)), [0, 0, 0, 1, 1, 2]);
+  });
+
+  it('&halljob= runs it on another built hall (lane libfind): its lot, its street, by its Bookcase; 692 otherwise', () => {
+    const d = hallDemoFrom('?halldemo=mansion&halljob=689&hallstart=library', 'solo');
+    assert.equal(d.job, '689');
+    // Between its charter wall (world -1500) and its Bookcase (-1300), on its street (screen px).
+    assert.deepEqual(d.at, { tsid: 'GIF3E4IKDPB2SCK', x: 1600, y: 891 });
+    assert.equal(hallDemoFrom('?halldemo=mansion&halljob=689&hallstart=room', 'solo').at.tsid, HALL_STREET_JOBS['689'].lot, 'the room: in from its own lot');
+    assert.equal(hallDemoFrom('?halldemo=mansion&halljob=1234', 'solo').job, '692', 'not a hall: the demo\'s own');
+    assert.equal(hallDemoFrom('?halldemo=mansion', 'solo').job, '692');
+    assert.equal(hallDemoSpots('692'), HALL_DEMO_SPOTS);
+    try {
+      setHallDemo('?halldemo=mansion&halljob=689');
+      assert.equal(HALL_DEMO_JOB, '689');
+      assert.ok(Object.keys(hallDemoRows(catalog())).every((id) => id === '689' || id.startsWith('hall689-')), Object.keys(hallDemoRows(catalog())).join(' '));
+    } finally {
+      setHallDemo(null);
+    }
+    assert.equal(HALL_DEMO_JOB, '692');
   });
 
   it('never runs online, and the online page strips its query string before any module loads', () => {

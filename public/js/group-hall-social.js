@@ -847,7 +847,11 @@ export const HALL_TEXT = Object.freeze({
     "Decorate the Hall Room: press Decorate in the hall's bar.",
     'Open house: let everyone in for an hour.',
     "Plant a Community Garden: start it from the hall street's project board.",
+    "Build a Library: start it from the Hall project button in the hall's bar, or the project board by the Bookcase.",
   ]),
+  // Lane libfind: the bar's button for the hall's project (features/street-jobs-feature.js hallNextProject).
+  project: (title) => `Hall project: ${String(title || '').trim() || 'next'}`,
+  projectTip: 'Start it, or see how it stands and what it needs.',
   // Go to my hall (ours; inc_transit.js:561's ferry was never written).
   goHall: 'Go to my hall',
   goHallTip: (name) => `Teleport to ${String(name || '').trim() || 'your group'}'s hall`,

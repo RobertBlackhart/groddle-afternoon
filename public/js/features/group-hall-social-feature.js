@@ -97,17 +97,17 @@ import {
   shopRefuses,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=b33cbc17';
+} from '../group-hall-social.js?v=c1a7c9cb';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=055802d9';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=33ea05be';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=0463085a';
-import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=d44ae95e';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=9894143d';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=2f870a23';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=68520f12';
+import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=480367c7';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=f6015022';
 import { loadStreetData } from '../street-loader.js?v=7ce163c8';
-import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=9f43cbf7';
+import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=600a5ba9';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=8af351e2';
-import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=55ba80f6';
+import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=aefbaf42';
 import { ARRANGE_TEXT, arrangeStorage, loadArrangePrefs } from '../home-arrange.js?v=90d68da2';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=721329e6';
 import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=38411ca4';
@@ -406,6 +406,18 @@ function renderBar(engine) {
   // Nudgery III, Steward (ours): a member who may not decorate, but has learned it, arranges the room.
   else if (inRoom && a?.member && a?.arrange) nodes.push(button(HALL_TEXT.arrange, { 'data-hall-decorate': 'arrange', title: HALL_TEXT.arrangeTip }, () => openDecorate(engine)));
   else if (inRoom && a?.member) nodes.push(el('span', { class: 'hall-open', 'data-hall-decorate-not': '', title: HALL_TEXT.decorateNot }, HALL_TEXT.decorateNotShort));
+  // Lane libfind (Austin 2026-12-12): the hall's next project, one button away. A project not started is
+  // the founder's or an officer's to start, so only they see it; once started, every member can put
+  // things in, so every member sees it. Gone when nothing is left to build.
+  const project = hallProjectFor(engine, job, a);
+  if (project) {
+    nodes.push(button(HALL_TEXT.project(project.title), { 'data-hall-project': project.id, 'data-hall-project-begun': project.begun ? '1' : '0', title: HALL_TEXT.projectTip }, () => {
+      last = `project:${project.id}`;
+      engine.query?.('openHallProject', project.id, engine);
+      publish(engine);
+    }));
+  }
+  barProject = project ? `${project.id}:${project.begun}` : '';
   if (a?.member && mayLead(a.role)) {
     nodes.push(left
       ? button(HALL_TEXT.closeHouse, { 'data-hall-close': '' }, () => closeHouse(engine))
@@ -413,6 +425,15 @@ function renderBar(engine) {
   }
   bar.replaceChildren(...nodes);
   bar.hidden = false;
+}
+
+/** What the bar's Hall project button shows on hall `job` for answer `a` (the site's: member, role), or null. */
+let barProject = '';
+function hallProjectFor(engine, job, a) {
+  if (!a?.member) return null;
+  const p = engine.query?.('groupHallProject', job);
+  if (!p?.id) return null;
+  return p.begun || mayLead(a.role) ? p : null;
 }
 
 function button(label, attrs, fn, { primary = false } = {}) {
@@ -2265,6 +2286,14 @@ export const groupHallSocialFeature = {
         shop.spot = spot;
         drawShop(engine);
       }
+    }
+    // Lane libfind: the bar's Hall project button follows the hall's projects (started, built, the next one).
+    if (bar && !bar.hidden && now - (groupHallSocialFeature._projectAt || 0) > 1000) {
+      groupHallSocialFeature._projectAt = now;
+      const job = hereJob(engine.streetTsid);
+      const owner = job ? ownerOf(engine, job) : null;
+      const p = job ? hallProjectFor(engine, job, owner ? answers.get(owner.id) : null) : null;
+      if ((p ? `${p.id}:${p.begun}` : '') !== barProject) renderBar(engine);
     }
     // The bar's minutes left.
     if (bar && !bar.hidden && now - (groupHallSocialFeature._barAt || 0) > 15000) {

@@ -20,7 +20,7 @@ import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=f386afed';
 import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=8af351e2';
 import { HALL_SHRINE_SPOTS } from '../public/js/group-hall-shrine.js?v=0a4f839c';
 import { GOAL_PLACES_BY_HAND, boardArt, goalPlacesFrom } from '../public/js/hall-goals.js?v=c684154a';
-import { HALL_BUILDINGS } from '../public/js/group-hall-upgrades.js?v=d44ae95e';
+import { HALL_BUILDINGS } from '../public/js/group-hall-upgrades.js?v=480367c7';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));

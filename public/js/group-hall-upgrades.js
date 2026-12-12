@@ -82,6 +82,8 @@ export const HALL_UPGRADE_TEXT = Object.freeze({
   start: 'Start this project',
   starting: 'Starting...',
   started: 'Started! Every member can put things in now.',
+  // Lane libfind: a hall project opened away from its street (the Hall Room's bar) shows how it stands.
+  atBoard: "Things go in at the hall's project board, by the Bookcase on the hall street.",
 });
 
 /** Has a hall upgrade's row been started (begun false only before the founder or an officer starts it)? */

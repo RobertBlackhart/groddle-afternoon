@@ -31,11 +31,15 @@
  */
 
 import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
-import { HALL_MOMENT_LIVE } from './group-hall-social.js?v=b33cbc17';
+import { HALL_MOMENT_LIVE } from './group-hall-social.js?v=c1a7c9cb';
 import { LIBRARY_KIT } from './group-hall-furniture.js?v=79a83af8';
 import { arrangeOnlyChange } from './home-steward.js?v=38411ca4';
+import { HALL_STREET_JOBS } from './group-hall-street.js?v=f386afed';
+import { HALL_SHRINE_SPOTS } from './group-hall-shrine.js?v=0a4f839c';
 
-export const HALL_DEMO_JOB = '692';
+/** The demo's hall: Archimedes Acres's (692) unless &halljob= names another built hall (lane libfind). Live: setHallDemo changes it. */
+export const HALL_DEMO_DEFAULT_JOB = '692';
+export let HALL_DEMO_JOB = HALL_DEMO_DEFAULT_JOB;
 export const HALL_DEMO_GROUP = Object.freeze({ id: 1, name: 'Zebra Club' });
 export const HALL_DEMO_STAGES = Object.freeze(['built', 'build', 'garden', 'clubhouse', 'mining', 'mansion']);
 export const HALL_DEMO_STARTS = Object.freeze(['lot', 'street', 'machine', 'room', 'library', 'shrine']);
@@ -55,6 +59,30 @@ export const HALL_DEMO_SPOTS = Object.freeze({
   // Beside the group's shrine (js/group-hall-shrine.js HALL_SHRINE_SPOTS 692, world x 1300; lane hallshrine).
   shrine: { tsid: 'GA51318ODPB2UF7', x: 4130, y: 950 },
 });
+
+/**
+ * Lane libfind: the starts on another hall's streets (&halljob=), screen px as HALL_DEMO_SPOTS: its lot street
+ * where the way out lands, its street where you arrive, its Hall Room's machine room, between its charter wall and
+ * its Bookcase, and beside its shrine.
+ */
+export function hallDemoSpots(job) {
+  const j = String(job || HALL_DEMO_DEFAULT_JOB);
+  const hall = HALL_STREET_JOBS[j];
+  if (j === HALL_DEMO_DEFAULT_JOB || !hall?.layout || !hall.inside || !hall.lotOut) return HALL_DEMO_SPOTS;
+  const B = { l: -3000, t: -1000 };
+  const L = hall.layout;
+  const lot = { tsid: hall.lot, x: hall.lotOut.x, y: hall.lotOut.y };
+  const at = (x, y) => ({ tsid: hall.tsid, x: Math.round(x - B.l), y: Math.round(y - B.t) });
+  const shrine = HALL_SHRINE_SPOTS[j];
+  return Object.freeze({
+    lot,
+    street: { tsid: hall.tsid, x: hall.inside.x, y: hall.inside.y },
+    machine: { tsid: `GHALLROOM${j.padStart(5, '0')}`, x: 1222, y: 550 },
+    room: lot,
+    library: L.charter && L.bookcase ? at((L.charter.x + L.bookcase.x) / 2, Math.min(L.charter.y, L.bookcase.y) - 20) : { tsid: hall.tsid, x: hall.inside.x, y: hall.inside.y },
+    shrine: shrine ? at(shrine.x + 120, shrine.nearY - 20) : { tsid: hall.tsid, x: hall.inside.x, y: hall.inside.y },
+  });
+}
 
 const one = (v, list, dflt) => (list.includes(String(v || '')) ? String(v) : dflt);
 
@@ -77,10 +105,13 @@ export function hallDemoFrom(search = globalThis.location?.search || '', mode = 
   const visitor = asked === 'visitor' || asked === 'outsider';
   // &hallopening=1: the grand opening (street-jobs-feature grandOpening): the hall finished before the moment went live.
   const library = stage === 'build' ? 'none' : one(q.get('halllib'), HALL_DEMO_LIBRARY, 'none');
-  return Object.freeze({ stage, start, extras, library, role: visitor || asked === 'steward' ? 'member' : asked, steward: asked === 'steward', visitor, open: asked === 'visitor' || q.get('hallopen') === '1', opening: q.get('hallopening') === '1', at: HALL_DEMO_SPOTS[start] });
+  // Lane libfind: &halljob=<job> runs the demo on another built hall (its lot, its street, its Bookcase).
+  const job = HALL_STREET_JOBS[String(q.get('halljob') || '')]?.layout ? String(q.get('halljob')) : HALL_DEMO_DEFAULT_JOB;
+  return Object.freeze({ job, stage, start, extras, library, role: visitor || asked === 'steward' ? 'member' : asked, steward: asked === 'steward', visitor, open: asked === 'visitor' || q.get('hallopen') === '1', opening: q.get('hallopening') === '1', at: hallDemoSpots(job)[start] });
 }
 
 let config = hallDemoFrom();
+HALL_DEMO_JOB = config?.job || HALL_DEMO_DEFAULT_JOB;
 
 /** The demo running on this page, or null. */
 export const hallDemo = () => config;
@@ -88,6 +119,7 @@ export const hallDemo = () => config;
 /** Tests: run the demo as asked by `search` (null: none). */
 export function setHallDemo(search) {
   config = search == null ? null : hallDemoFrom(search, 'solo');
+  HALL_DEMO_JOB = config?.job || HALL_DEMO_DEFAULT_JOB;
   world = null;
   return config;
 }

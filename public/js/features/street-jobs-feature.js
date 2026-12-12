@@ -162,17 +162,18 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=f86abad4';
+} from '../street-jobs-mp.js?v=bfd48930';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=428d554c';
 import { normalizeGroups } from '../groups.js?v=2fe3f913';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=f4e1649e';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=c7db10c2';
 import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=25fd8b34';
-import { HALL_ART_BUILDINGS, HALL_LIBRARY, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun, hallUpgradeId } from '../group-hall-upgrades.js?v=d44ae95e';
-import { hallDemo, hallDemoRows } from '../hall-demo.js?v=33ea05be';
-import { HALL_STREET_TEXT, hallStreetOf, memberHallGroup } from '../group-hall-street.js?v=f386afed';
-import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=9894143d';
+import { HALL_ART_BUILDINGS, HALL_LIBRARY, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun, hallUpgradeId } from '../group-hall-upgrades.js?v=480367c7';
+import { hallDemo, hallDemoRows } from '../hall-demo.js?v=2f870a23';
+import { HALL_STREET_TEXT, hallStreetOf, hallStreetJob, memberHallGroup } from '../group-hall-street.js?v=f386afed';
+import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=f8cd89da';
+import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=f6015022';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=3cb3cb7e';
 import { signWords } from '../deco-sign.js?v=e98e50f9';
 import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=fb12f664';
@@ -2393,8 +2394,11 @@ function renderPanel(engine) {
   const hall = job.kind === 'hall' ? row.hall || null : null;
   // Stage 1 (Austin 2026-12-07): a hall upgrade takes nothing until the founder or an officer starts it.
   const unbegun = job.kind === 'hallup' && !hallUpgradeBegun(row) && status.status !== 'done' && status.status !== 'built';
-  const unclaimed = (job.kind === 'hall' && !hall?.claimed && status.status !== 'done') || unbegun;
-  const lockedText = unbegun ? HALL_UPGRADE_TEXT.locked : HALL_TEXT.locked;
+  // Lane libfind: a started hall project opened away from its street (the Hall Room's bar) shows how it
+  // stands; things go in at its board there (the realtime server takes them only on its street).
+  const away = job.kind === 'hallup' && !unbegun && status.status !== 'done' && status.status !== 'built' && !awayOk(engine, job);
+  const unclaimed = (job.kind === 'hall' && !hall?.claimed && status.status !== 'done') || unbegun || away;
+  const lockedText = unbegun ? HALL_UPGRADE_TEXT.locked : away ? HALL_UPGRADE_TEXT.atBoard : HALL_TEXT.locked;
   hallBox.hidden = job.kind !== 'hall' && !unbegun;
   if (job.kind === 'hall') renderHall(engine, hallBox, jobId, job, hall, status);
   else if (unbegun) renderUpgradeStart(engine, hallBox, jobId, job);
@@ -2551,6 +2555,7 @@ function renderPanel(engine) {
   }
   if (job.kind === 'hall' && status.status === 'done') statusLine.textContent = `${HALL_TEXT.owned(hallGroupFor(hall?.group, engine)?.name || 'A group')} ${hallStreetOpen(jobId) ? HALL_TEXT.openStreet : HALL_TEXT.noStreet}`;
   else if (unbegun) statusLine.textContent = HALL_UPGRADE_TEXT.locked;
+  else if (away) statusLine.textContent = HALL_UPGRADE_TEXT.atBoard;
   else if (unclaimed) statusLine.textContent = job.kind === 'hall' ? '' : MP_TEXT.note;
   // hallux: a hall's status line is not the street projects' developer note on amounts.
   if (job.kind === 'hall' && statusLine.textContent.startsWith(MP_TEXT.note)) statusLine.textContent = statusLine.textContent.slice(MP_TEXT.note.length).trim();
@@ -2628,6 +2633,7 @@ function renderUpgradeStart(engine, box, jobId, job) {
     if (ok && state.jobs[jobId]) state.jobs[jobId].begun = true;
     else if (ok) state.jobs[jobId] = { ...rowFromServer({}), begun: true };
     if (ok) engine.toast?.(HALL_UPGRADE_TEXT.started, 3600);
+    placeHallBoard(engine);
     renderPanel(engine);
     publish(engine);
   });
@@ -2884,7 +2890,9 @@ function arrive(engine, mine) {
     const x = p.x + 110;
     spawnBoard(engine, { x, y: floorYAt(engine.platforms, x, p.y) });
   } else if (!demo && !board && boardNeeded(tsid, Boolean(spiritHere))) {
-    const point = engine.placement('street-job-board')[0] || { x: engine.player.x + 220, y: engine.player.y };
+    // Lane libfind: a hall street's board stands by its Bookcase (hallBoardPoint), never where the
+    // planner or your arrival put it (hall 689's stood 3,500 px off, or 220 px from where you came in).
+    const point = hallBoardPoint(engine) || engine.placement('street-job-board')[0] || { x: engine.player.x + 220, y: engine.player.y };
     spawnBoard(engine, point);
   }
   lotGen = mine;
@@ -2892,6 +2900,63 @@ function arrive(engine, mine) {
   if (lotStreet) syncLot(engine);
   drawBarricades(engine);
   drawFlora(engine);
+}
+
+/**
+ * Lane libfind (Austin 2026-12-12): on a hall street, where its project board stands (street px, on
+ * the floor): by the Bookcase, where the Library's build stage and Annex stand, clear of what the
+ * hall has built (js/group-hall-board.js hallBoardSpot). null elsewhere, or with no street drawn.
+ */
+function hallBoardPoint(engine) {
+  const job = hallStreetJob(engine.streetTsid);
+  const street = engine.street;
+  if (!job || !street?.bounds || !Array.isArray(street.platforms)) return null;
+  const planned = hallBoardPlanned({ gardens: engine.placement('gardens'), rocks: engine.placement('rocks') });
+  const spot = hallBoardSpot(job, { street, level: hallLevelOf(engine, job), library: hallLibraryState(job), planned });
+  if (!spot) return null;
+  const x = spot.x - street.bounds.l;
+  return { x, y: floorYAt(engine.platforms, x, spot.y - street.bounds.t), by: spot.by };
+}
+
+/** Is a hall project's window open on its hall's street (where things go in)? Unknown halls count as here. */
+function awayOk(engine, job) {
+  const street = hallStreetOf(job?.hall)?.tsid;
+  return !street || String(engine.streetTsid || '') === street;
+}
+
+/**
+ * Lane libfind (Austin 2026-12-12): hall `jobId`'s project for its bar's Hall project button
+ * ({ id, title, begun }): one under way first (things to put in), else the next to start, in the
+ * board's order; null when nothing is left to build (or the hall's projects are not known here).
+ */
+function hallNextProject(jobId) {
+  const street = hallStreetOf(String(jobId || ''))?.tsid;
+  if (!catalog || !street) return null;
+  const rows = streetJobs(state, catalog, street, Date.now(), opts()).filter((r) => {
+    const job = jobDef(catalog, r.jobId);
+    return job?.kind === 'hallup' && String(job.hall) === String(jobId) && r.status !== 'done' && r.status !== 'built';
+  });
+  const pick = rows.find((r) => state.jobs[r.jobId] && hallUpgradeBegun(state.jobs[r.jobId])) || rows[0];
+  if (!pick) return null;
+  return { id: pick.jobId, title: jobDef(catalog, pick.jobId).title, begun: hallUpgradeBegun(state.jobs[pick.jobId]) };
+}
+
+/** The hall board to its spot again: the Library started moves it out of the build stage's way. */
+function placeHallBoard(engine) {
+  if (demo || !board?.sprite || board.sprite.destroyed) return;
+  const p = hallBoardPoint(engine);
+  if (!p || (Math.round(board.sprite.x) === Math.round(p.x) && Math.round(board.sprite.y) === Math.round(p.y + 2))) return;
+  board.sprite.x = p.x;
+  board.sprite.y = p.y + 2;
+  tickIndicators(engine);
+}
+
+/** Hall `job`'s Library from its project row: 'built', 'build' (started) or null (not started). */
+function hallLibraryState(job) {
+  const row = state.jobs?.[hallUpgradeId(String(job || ''), HALL_LIBRARY.key)];
+  if (!row) return null;
+  if (row.doneAt) return 'built';
+  return hallUpgradeBegun(row) ? 'build' : null;
 }
 
 /** The Job Board sign off the street (onStreetClear, or the server says nothing here wants it). */
@@ -2936,6 +3001,7 @@ function createMp(engine, client) {
     syncGiver(engine);
     // #520: a Job Board put up for a project the server says is built comes down.
     if (board && !demo && !boardNeeded(engine.streetTsid, Boolean(streetSpirit(engine)))) clearBoard(engine);
+    placeHallBoard(engine);
     drawPlate(engine);
     renderPanel(engine);
     publish(engine);
@@ -4331,7 +4397,9 @@ export const streetJobsFeature = {
     if (!catalog || !street?.tsid) return [];
     const out = [];
     const tsid = street.tsid;
-    if (!engineRef?.param('jobdemo') && boardNeeded(tsid, Boolean(population?.vendor))) {
+    // Lane libfind: a hall street's board has its own spot by the Bookcase (hallBoardPoint), so it is
+    // not planned there: once the hall's rows came after the plan, the board stood by your arrival.
+    if (!engineRef?.param('jobdemo') && !hallStreetJob(tsid) && boardNeeded(tsid, Boolean(population?.vendor))) {
       // Lane aptboard (Austin 2026-12-12): a tower's board stands at its own spot, beside the front door on the
       // street and beside the notice board in the lobby (js/apartment-tower-restore.js towerBoardSpot). Seated
       // `late`, at its own turn: nothing planned before it moves (the shared plan), the groups after keep clear.
@@ -4625,10 +4693,19 @@ export const streetJobsFeature = {
    * the timber build stage stands), or null (not started, js/group-hall-upgrades.js HALL_LIBRARY).
    */
   groupHallLibrary(jobId) {
-    const row = state.jobs?.[hallUpgradeId(String(jobId || ''), HALL_LIBRARY.key)];
-    if (!row) return null;
-    if (row.doneAt) return 'built';
-    return hallUpgradeBegun(row) ? 'build' : null;
+    return hallLibraryState(jobId);
+  },
+
+  /** Lane libfind: hall `jobId`'s project for its bar ({ id, title, begun }), or null (hallNextProject). */
+  groupHallProject(jobId) {
+    return hallNextProject(jobId);
+  },
+
+  /** Lane libfind: the hall bar's Hall project button opens project `id`'s window (start it, or see how it stands). */
+  openHallProject(id, engine) {
+    if (!catalog || jobDef(catalog, String(id || ''))?.kind !== 'hallup') return false;
+    openPanel(engine, String(id));
+    return true;
   },
 
   /** G1312: where the lot of hall `jobId` stands on this street ({ x, y } world px, in front of its sign), or null. */
