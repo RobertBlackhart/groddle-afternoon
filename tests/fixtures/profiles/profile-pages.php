@@ -28,8 +28,9 @@ $ids = array_keys($catalog);
 foreach (range(1, 5) as $rank) {
     $ids[] = "betterlearning_{$rank}";
 }
-// Nudgery II is the game's own too (js/nudgery.js withNudgery), not in skills.json.
+// Nudgery II and III are the game's own too (js/nudgery.js withNudgery), not in skills.json.
 $ids[] = 'nudgery_2';
+$ids[] = 'nudgery_3';
 $ids[] = 'not_a_skill_1';
 $skills = [];
 foreach (PlayerPages::skillRows($ids, $catalog, $game) as [$id, $title, $art]) {

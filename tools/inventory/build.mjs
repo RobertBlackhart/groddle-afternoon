@@ -586,6 +586,13 @@ export async function collect({ spike = SPIKE, log = () => {} } = {}) {
     retired: [...retiredMap].map(([id, files]) => ({ id, files: [...files] })),
     gateGaps,
   });
+  // Groddle's own skill ranks (js/nudgery.js: Nudgery III, Steward): nothing in GSJS names them, so they
+  // get their row here and their status from overrides.json.
+  const { NUDGERY_3_SKILL } = await import(join(pub, 'js/nudgery.js'));
+  for (const s of [NUDGERY_3_SKILL]) {
+    if (skillRows.some((r) => r.id === s.classTsid)) continue;
+    skillRows.push({ kind: 'skill', id: s.classTsid, name: `${s.name} ${s.level}`, source_ref: 'js/nudgery.js', status: 'unknown', basis: 'auto', detector: 'groddle-own', evidence: 'a rank of our own: no GSJS row' });
+  }
 
   // Buffs.
   const buffContent = json('assets/content/buffs.json');

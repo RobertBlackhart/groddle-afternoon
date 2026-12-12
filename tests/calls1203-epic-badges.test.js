@@ -16,8 +16,8 @@ import {
   achievementPartsNote,
   browseAchievementLog,
   createAchievementState,
-} from '../public/js/achievements.js?v=b0361b07';
-import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=e197a179';
+} from '../public/js/achievements.js?v=53abf5bc';
+import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=221fcd94';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

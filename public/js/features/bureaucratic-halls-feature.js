@@ -63,20 +63,22 @@
  *   LDOCV86VHCD245F, LIF2E3LVGK82J7Q) walks you in from wherever you start.
  *   &hallautoplay=flow then answers every conversation with its first choice,
  *   steps into the waiting area and skips the walks and the wait, through to
- *   the purchase. Canvas: hallScene, hallLast, hallFlow (arrived, greeting,
+ *   the purchase (&hallpick=<words>: the choice that says them, e.g. steward). Canvas: hallScene, hallLast, hallFlow (arrived, greeting,
  *   go_wait, waiting, refused, helped, called, talking, handoff, question,
  *   confirm, done, left), hallStep, hallHelper, hallBuff, hallRefusals, hallClerks.
  */
 
-import { LEGALIZE_CLERKS } from '../legalize-it.js?v=4ff784d8';
+import { LEGALIZE_CLERKS } from '../legalize-it.js?v=a9688e95';
+import { qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
+import { CARD_BADGE, STEWARD_FEE } from '../stewards-qualification.js?v=30d5487d';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
-import { acceptOffer, ensureQuestOfferState, markOffered, questMoveNote, questStatus } from '../quest-offers.js?v=c005c117';
-import { getQuestCatalog } from '../content-catalogs.js?v=e197a179';
-import { parseQuestConversation } from '../quests.js?v=06f0634d';
+import { acceptOffer, ensureQuestOfferState, markOffered, questMoveNote, questStatus } from '../quest-offers.js?v=3aa89f30';
+import { getQuestCatalog } from '../content-catalogs.js?v=221fcd94';
+import { parseQuestConversation } from '../quests.js?v=87ab0f3e';
 import { CUP_CLASS, CUP_OF_WATER, WATER_COOLER, WATER_COOLER_CLASS, drinkCup, getWater, getWaterState } from '../water-cooler.js?v=1cf1b040';
-import { BUREAUCRAT_CLASS, HALL, HALL_EXIT_DOOR_Y, HALL_LAYOUT, HALL_TEXT, PLEASE_WAIT_BUFF, TALK_VERB, createHallFlow } from '../bureaucratic-hall.js?v=e012138a';
-import { closeQuestRoomConverse, questRoomConverse } from './quest-instances-feature.js?v=639a5ce3';
+import { BUREAUCRAT_CLASS, HALL, HALL_EXIT_DOOR_Y, HALL_LAYOUT, HALL_TEXT, PLEASE_WAIT_BUFF, TALK_VERB, createHallFlow } from '../bureaucratic-hall.js?v=db20729e';
+import { closeQuestRoomConverse, questRoomConverse } from './quest-instances-feature.js?v=fd7456a6';
 import { HALL_MP_TEXT, HALL_POSE_MS, clerkAt, clerkRow, poseChanged } from '../halls-mp.js?v=044b5c5a';
 import { standOnFeet } from '../sprite-feet.js?v=4f45bbd5';
 import { pcLabel } from '../pc-label.js?v=d54da634';
@@ -134,6 +136,7 @@ let flowTargets = [];
 let autoAt = 0;
 let demoDone = false;
 let demoAt = 0;
+let stewardDemoDone = false;
 /** The visit's conversation still up (its promise), closed when you leave the hall (G718). */
 let openTalk = null;
 /** Multiplayer: the realtime client and the hall's bureaucrats as the server sent them. */
@@ -421,7 +424,10 @@ export function startFlow(engine, targets, { label, script = null, buy = null, s
 /** QA: one step of the visit (conversations take their first choice; walks and the wait are skipped). */
 export function hallAutoStep(engine) {
   if (!flow) return '';
-  const button = typeof document !== 'undefined' ? document.querySelector('#qi-dialogue:not([hidden]) [data-qi-choices] button') : null;
+  const buttons = typeof document !== 'undefined' ? [...document.querySelectorAll('#qi-dialogue:not([hidden]) [data-qi-choices] button')] : [];
+  // QA: &hallpick=<words> answers with the choice that says them when there is one (a document from the list).
+  const pick = String(engine.param?.('hallpick') || '').toLowerCase();
+  const button = (pick && buttons.find((b) => b.textContent.toLowerCase().includes(pick))) || buttons[0];
   if (button) {
     button.click();
     return 'answer';
@@ -652,8 +658,17 @@ export const bureaucraticHallsFeature = {
       if (engine.streetTsid === pendingReload.def.street) pendingReload.at = Date.now() + 600;
       else pendingReload = null;
     }
+    // QA (a developer's machine only, never online off one): &stewarddemo=1 makes you someone the Steward's
+    // form is offered to (the Card-Carrying Qualification badge, Nudgery I and II, the fee in currants).
+    if (!stewardDemoDone && engine.param?.('stewarddemo') === '1' && qaHandlesAllowed()) {
+      stewardDemoDone = true;
+      for (const id of ['nudgery_1', 'nudgery_2']) if (!engine.learnedSkills?.includes(id)) engine.grantSkill?.(id);
+      engine.grantAchievement?.(CARD_BADGE);
+      if (engine.pc && engine.pc.currants < STEWARD_FEE) engine.pc.currants = STEWARD_FEE + 50;
+      engine.updateHud?.();
+    }
     if (!demoDone && engine.param?.('halldemo')) demoAt = Date.now() + 1800;
-    else if (!demoDone && engine.param?.('hallautoplay') === '1') demoAt = Date.now() + 1800;
+    else if (!demoDone && ['1', 'flow'].includes(engine.param?.('hallautoplay'))) demoAt = Date.now() + 1800;
     publish(engine);
   },
 
@@ -784,5 +799,6 @@ export const bureaucraticHallsFeature = {
     last = '';
     demoDone = false;
     demoAt = 0;
+    stewardDemoDone = false;
   },
 };

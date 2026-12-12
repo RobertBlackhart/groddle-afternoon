@@ -27,7 +27,7 @@ import {
   ballPlanFromLeg,
   planBallHit,
 } from '../public/js/small-items.js?v=55744f88';
-import { BALL_KICK, hitBall, smallItemsFeature } from '../public/js/features/small-items-feature.js?v=ae61e308';
+import { BALL_KICK, hitBall, smallItemsFeature } from '../public/js/features/small-items-feature.js?v=7b270bd9';
 import { EDGE_MARGIN } from '../public/js/avatar-step.js?v=85ce767e';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 import { ballsData } from '../tools/build-realtime-balls.mjs';

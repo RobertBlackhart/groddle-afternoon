@@ -52,7 +52,7 @@
  */
 
 import { priceText } from '../price.js?v=35cd2331';
-import { ITEM_CATALOG, addItem, countItem, ensureItem } from '../inventory.js?v=a765eb41';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag } from '../tools.js?v=a4443966';
 import {
   MACHINE_ASSEMBLIES,
@@ -99,6 +99,7 @@ import {
   completePapers,
   completePapersCheck,
 } from '../bureaucracy.js?v=97c8d422';
+import { STEWARD_DOC, STEWARD_DOC_DESC, STEWARD_DOC_LABEL, STEWARD_FEE, STEWARD_TEXT, signCheck } from '../stewards-qualification.js?v=30d5487d';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=f4e1649e';
 import { setMetalMakingMusic } from '../sound-moments.js?v=3c397ba9';
 import { itemZ } from '../item-bands.js?v=66a98f62';
@@ -819,6 +820,9 @@ export const supplyFeature = {
       ensureItem(id, { label: meta.label, desc: meta.desc, baseCost: meta.baseCost, isTool: meta.isTool === true, stackMax: id === 'still' ? 1 : undefined });
     }
     for (const [id, meta] of Object.entries(BUREAUCRACY_ITEMS)) ensureItem(id, { label: meta.label, desc: meta.desc, baseCost: meta.cost });
+    // Ours (js/stewards-qualification.js): the Steward's Qualification, bought in a hall, signed from the
+    // pack. It wears Your Papers' picture (Tiny Speck's, CC0): a form is a form.
+    ensureItem(STEWARD_DOC, { label: STEWARD_DOC_LABEL, desc: STEWARD_DOC_DESC, baseCost: STEWARD_FEE, stackMax: 1, sellable: false, donatable: false, icon: 'assets/sprites/icons/your_papers.webp' });
     for (const [id, meta] of Object.entries(EXTRA_ITEMS)) {
       if (!ITEM_CATALOG[id] || /^Item /.test(ITEM_CATALOG[id].desc || '')) ensureItem(id, meta);
     }
@@ -856,6 +860,10 @@ export const supplyFeature = {
         pickedStill = null;
       }
     }
+    if (classTsid === STEWARD_DOC) {
+      const check = signCheck(countItem(engine.inv, STEWARD_DOC), achievements(engine));
+      return [{ id: 'sign', label: STEWARD_TEXT.sign, enabled: check.ok, reason: check.msg || '', tooltip: STEWARD_TEXT.signTip, primary: check.ok }];
+    }
     if (classTsid === PAPERS) {
       const check = completePapersCheck(engine.inv, achievements(engine));
       return [{ id: 'complete', label: 'Complete', enabled: check.ok, reason: check.msg || '', tooltip: 'Fill these out and your papers will be "in order"', primary: check.ok }];
@@ -871,6 +879,19 @@ export const supplyFeature = {
       } finally {
         pickedStill = null;
       }
+    }
+    if (classTsid === STEWARD_DOC && verbId === 'sign') {
+      const check = signCheck(countItem(engine.inv, STEWARD_DOC), achievements(engine));
+      if (check.ok) {
+        removeItem(engine.inv, STEWARD_DOC, 1);
+        engine.grantAchievement?.(check.badge);
+        engine.refreshPack?.();
+        engine.save?.();
+      }
+      say(engine, check.ok ? STEWARD_TEXT.signed : check.msg, check.ok);
+      // QA: canvas data stewardSign (signed, or why not).
+      engine.setData?.('stewardSign', check.ok ? 'signed' : check.reason);
+      return true;
     }
     if (classTsid === PAPERS && verbId === 'complete') {
       const res = completePapers(engine.inv, achievements(engine));

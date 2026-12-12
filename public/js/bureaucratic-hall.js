@@ -61,6 +61,7 @@
  * footage shows them (#734, HALL_DECOS).
  */
 import { sentenceLabel } from './pc-label.js?v=d54da634';
+import { STEWARD_FORM, STEWARD_STORE_ROW, STEWARD_TEXT, stewardFormOffered } from './stewards-qualification.js?v=30d5487d';
 
 export const BUREAUCRAT_CLASS = 'npc_bureaucrat';
 export const PLEASE_WAIT_BUFF = 'please_wait';
@@ -331,11 +332,15 @@ export const HALL_STORE = Object.freeze([
  * clerkOffers), for street projects that ask for Card-Carrying Qualifications.
  */
 export function hallItems(learned = [], achievements = []) {
-  return HALL_STORE.filter((it) => {
+  const out = HALL_STORE.filter((it) => {
     if (it.classTsid !== 'card_carrying_qualification' && !learned.includes('bureaucraticarts_1')) return false;
     if (it.classTsid === 'general_building_permit' && !learned.includes('bureaucraticarts_2')) return false;
     return true;
   });
+  // Ours (js/stewards-qualification.js): the Steward's Qualification, after the store's own, for a card
+  // holder with Nudgery II and no Steward's badge yet; it asks its short form in place of the question.
+  if (stewardFormOffered(learned, achievements)) out.push(STEWARD_STORE_ROW);
+  return out;
 }
 
 /** Fill a response's tokens. step1/step2 say "a <b>X</b>" unless the label starts "Your"; confirm says "<b>X</b>". */
@@ -415,6 +420,8 @@ export function createHallFlow(host, { script = null, start = null, shared = nul
     waitText: '', // #734: which way that prompt points
     step: 0, // pc['!bureaucracy_step']
     item: null, // pc['!bureaucracy_item']
+    form: null, // ours: the Steward's form's answers (js/stewards-qualification.js)
+    formDone: false,
     helperIndex: -1, // pc['!bureaucracy_helper']
     greeter: -1,
     helping: -1, // the bureaucrat in its helping state for you
@@ -625,7 +632,8 @@ export function createHallFlow(host, { script = null, start = null, shared = nul
       if (answer === 'yes') return question(c);
       return cancel(c);
     }
-    if (host.achievements().includes('card_carrying_qualification') && !host.learned().includes('bureaucraticarts_1')) {
+    // Ours: a card holder the Steward's form is offered to is helped, not sent away (js/stewards-qualification.js).
+    if (host.achievements().includes('card_carrying_qualification') && !host.learned().includes('bureaucraticarts_1') && !stewardFormOffered(host.learned(), host.achievements())) {
       const answer = await ask(c, HALL_TEXT.goAway(pcLabel()), [{ label: 'OK', value: 'nevermind' }]);
       if (answer === undefined) return;
       return cancel(c);
@@ -636,15 +644,39 @@ export function createHallFlow(host, { script = null, start = null, shared = nul
     setPhase('called', `ready:${c.i}`);
   }
 
+  /** Ours (js/stewards-qualification.js): the Steward's short form, once, before the purchase goes on. */
+  async function stewardForm(c) {
+    setPhase('form', 'form:0');
+    const intro = await ask(c, STEWARD_TEXT.formIntro, [{ label: 'OK', value: 'ok' }]);
+    if (intro === undefined) return false;
+    if (intro !== 'ok') return cancel(c), false;
+    for (let k = 0; k < STEWARD_FORM.length; k++) {
+      const sec = STEWARD_FORM[k];
+      setPhase('form', `form:${k + 1}`);
+      const answer = await ask(c, sec.txt, sec.options.map((o, n) => ({ label: o, value: `form-${n}` })));
+      if (answer === undefined) return false;
+      if (!answer || !String(answer).startsWith('form-')) return cancel(c), false;
+      v.form.push(Number(String(answer).slice(5)));
+    }
+    v.formDone = true;
+    return true;
+  }
+
   async function question(c) {
-    const list = HALL_QUESTIONS;
-    const idx = script?.question ? script.question() : Math.floor(rng() * list.length);
-    const qn = list[Math.max(0, Math.min(list.length - 1, idx))];
-    setPhase('question', `question:${idx}`);
-    const answer = await ask(c, qn.txt, qn.options.map((o, k) => ({ label: o, value: `random-${k}` })));
-    if (answer === undefined) return;
-    if (!answer || !String(answer).startsWith('random-')) return cancel(c);
-    script?.onAnswer?.(Number(String(answer).slice(7)));
+    if (v.item?.form && !v.formDone) {
+      // The Steward's form stands in for this bureaucrat's question; a later one asks the usual.
+      if (!v.form) v.form = [];
+      if (!(await stewardForm(c))) return;
+    } else {
+      const list = HALL_QUESTIONS;
+      const idx = script?.question ? script.question() : Math.floor(rng() * list.length);
+      const qn = list[Math.max(0, Math.min(list.length - 1, idx))];
+      setPhase('question', `question:${idx}`);
+      const answer = await ask(c, qn.txt, qn.options.map((o, k) => ({ label: o, value: `random-${k}` })));
+      if (answer === undefined) return;
+      if (!answer || !String(answer).startsWith('random-')) return cancel(c);
+      script?.onAnswer?.(Number(String(answer).slice(7)));
+    }
     const handoff = script?.handoff ? script.handoff() : rng() < HANDOFF_CHANCE;
     if (handoff) {
       const next = await claim('will');
@@ -878,7 +910,8 @@ export function createHallFlow(host, { script = null, start = null, shared = nul
         v.waiting = false;
         if (v.waitPrompt) host.removePrompt?.(v.waitPrompt);
         v.waitPrompt = '';
-        if (host.achievements().includes('card_carrying_qualification') && !host.learned().includes('bureaucraticarts_1')) {
+        // Ours: a card holder the Steward's form is offered to waits as anyone does (js/stewards-qualification.js).
+        if (host.achievements().includes('card_carrying_qualification') && !host.learned().includes('bureaucraticarts_1') && !stewardFormOffered(host.learned(), host.achievements())) {
           host.prompt({ text: HALL_TEXT.cardNoSkill, choices: [{ label: 'OK', value: 'ok' }], timeout: 10 });
           if (shared) helpNext();
           else {

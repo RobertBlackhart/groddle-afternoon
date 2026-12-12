@@ -130,6 +130,14 @@
    "rim": "wood",
    "number": "",
    "deco": "stars"
+  },
+  "stewards_qualification": {
+   "subject": "icon: Your Papers (Tiny Speck's, CC0), the Steward's Qualification wears it (ours, nudgery-3-steward)",
+   "icon": "your_papers",
+   "disc": "slate",
+   "rim": "wood",
+   "number": "",
+   "deco": "laurel"
   }
  }
 }

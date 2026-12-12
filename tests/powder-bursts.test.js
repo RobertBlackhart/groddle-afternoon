@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { closestTarget } from '../public/js/powders.js?v=965f2078';
 import { OVERLAY_USES } from '../public/js/overlays.js?v=0492be1b';
 import { powdersFeature } from '../public/js/features/powders-feature.js?v=8cd1dc9a';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=e197a179';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=221fcd94';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(root, '../glitch-GameServerJS');

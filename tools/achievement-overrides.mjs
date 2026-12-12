@@ -16,7 +16,7 @@
  *
  * ACHIEVEMENT_TEXT_OVERRIDES reword a badge's own words alone (no condition), the same way.
  *
- * DESIGNED_ACHIEVEMENTS are badges with no GSJS file at all (G982: Pot Luck Day's five; G1195: Happy New Ur's one; G1375: the Glitchmas Tree's Tree Lighter; ours): the
+ * DESIGNED_ACHIEVEMENTS are badges with no GSJS file at all (G982: Pot Luck Day's five; G1195: Happy New Ur's one; G1375: the Glitchmas Tree's Tree Lighter; the Steward's Qualification, Nudgery III's; ours): the
  * whole row is added to the catalog, so a content rebuild keeps them.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -25,6 +25,7 @@ import { fileURLToPath } from 'node:url';
 import { FEAST_BADGES } from '../public/js/pot-luck-feast.js?v=971888be';
 import { NEW_UR_BADGES } from '../public/js/new-ur-party.js?v=05952cd9';
 import { TREE_BADGES } from '../public/js/glitchmas-tree.js?v=f4fd0050';
+import { STEWARD_BADGES } from '../public/js/stewards-qualification.js?v=30d5487d';
 
 /**
  * #441 (G914, Austin 2026-11-17: every hub Completist needs every street of its hub,
@@ -123,7 +124,7 @@ export function tinySpeckText(id, field, text) {
 }
 
 /** Badges the remake designed (no GSJS file), whole achievements.json rows. */
-export const DESIGNED_ACHIEVEMENTS = Object.freeze({ ...FEAST_BADGES, ...NEW_UR_BADGES, ...TREE_BADGES });
+export const DESIGNED_ACHIEVEMENTS = Object.freeze({ ...FEAST_BADGES, ...NEW_UR_BADGES, ...TREE_BADGES, ...STEWARD_BADGES });
 
 /** Whether a row applies over a badge's own conditions: none, or exactly the ones it replaces. */
 function overrideApplies(row, conditions = []) {

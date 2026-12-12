@@ -1513,6 +1513,7 @@
     "skill:betterlearning_4",
     "skill:betterlearning_5",
     "skill:nudgery_2",
+    "skill:nudgery_3",
     "imagination:furnituremaking_bonus_upgrade_1",
     "imagination:furnituremaking_bonus_upgrade_2",
     "imagination:furnituremaking_bonus_upgrade_3",
@@ -14992,6 +14993,61 @@
    "ruling": "Austin 2026-12-12: simplified Nudgery plan (published plan page, Nudgery II Fine Touch built first; undo, redo and the position readout free for everyone)",
    "rows": [],
    "noCompare": "A skill and editing tools, no picture: nothing of Tiny Speck's to show beside it."
+  },
+  {
+   "id": "nudgery-3-steward",
+   "title": "Nudgery III, Steward: arrange places that aren't yours with permission (a group hall's rooms as a member; a friend's home is not built yet); several pieces at once, align and space evenly, tilt small decorations, three saved layouts of a room",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/nudgery.js",
+     "symbol": "NUDGERY_3_SKILL, hasSteward, withNudgery"
+    },
+    {
+     "file": "public/js/home-steward.js",
+     "symbol": "moveGroup, fitGroupDelta, boxSelect, lineUp, spaceEvenly, canTilt, tiltFurniture, saveLayout, useLayout, arrangeOnlyChange"
+    },
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "cleanTilt, normalizeLayouts (a piece's tilt and a room's layouts kept with the room)"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "STEWARD section: togglePicked, endPickBox, moveGroupDrag, arrangeGroup, tiltSelected, groupPop, toggleLayouts, runLayout, layoutsPop; furnitureView's tilt"
+    },
+    {
+     "file": "public/js/features/group-hall-social-feature.js",
+     "symbol": "Arrange (a Steward member's Decorate window: move and flip only; decorEdit's arrangeOnlyChange; the site's groddle-afternoon-site src/HallSocial.php steward, arrangeOnly and arrangedWell decide)"
+    }
+   ],
+   "why": "Tiny Speck's locations/inc_cultivation.js 108-109 checks pc.skills_has('nudgery_2') as can_nudge_others (arranging others' cultivations) for a rank it never defined or shipped. That is what Steward does here, numbered III because Fine Touch holds the id nudgery_2. Learned like any skill (180,000 points, about 5 h; level 20; after Nudgery II and the Steward's Qualification badge; Growing; Mab); its other tools (several pieces at once, align and space evenly, tilt, saved layouts) and its words are ours. Every result keeps to today's placement rules; online the site or server that keeps each place's decor decides. Arranging a group hall: a member the founder and officers do not let decorate, who has learned Steward, gets Arrange (move and flip what is in the room, and the vault and cabinet); the site accepts such a change only when every piece is the same but where it stands (HallSocial::arrangeOnly) and refuses anything else, so a Steward never places, picks up or re-papers a hall. A friend's home with a \"may arrange\" tick is not built yet: the home's decor lives in the owner's save, and the site would have to edit another player's save.",
+   "ruling": "Austin 2026-12-12: simplified Nudgery plan (published plan page, Nudgery III Steward built after II; \"Was Nudgery III added? If not let's plan to do that for this release.\")",
+   "rows": [],
+   "noCompare": "A skill and editing tools, no picture: nothing of Tiny Speck's to show beside it."
+  },
+  {
+   "id": "stewards-qualification",
+   "title": "The Steward's Qualification: a Bureaucratic Hall form (three sections, any answers) for a Card-Carrying Qualification holder with Nudgery II, 250 currants, signed from the pack for the badge Nudgery III asks for",
+   "kind": "content",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/stewards-qualification.js",
+     "symbol": "STEWARD_FORM, STEWARD_FEE, stewardFormOffered, signCheck, STEWARD_BADGES"
+    },
+    {
+     "file": "public/js/bureaucratic-hall.js",
+     "symbol": "hallItems, stewardForm (in place of the bureaucrat's one random question)"
+    },
+    {
+     "file": "public/js/features/supply-feature.js",
+     "symbol": "Sign (packVerbs, runPackVerb)"
+    }
+   ],
+   "why": "The plan (Dr Flavius's idea) earns Steward with a Bureaucroc qualification in place of Bureaucratic Arts II. Built in the hall's own style: Glitch's Card-Carrying Qualification is a document bought from the Bureaucrocs and used from the pack for a badge of the same name (items/card_carrying_qualification.js), and Bureaucratic Arts II asks for a badge (you_have_papers) the same way. Ours asks its short form at the counter where Glitch asked one random question; a card holder it is offered to is not sent away for lacking Bureaucratic Arts I. The street clerk does not sell it: the form is filled in inside a hall. The document wears Your Papers' picture; its badge is a generated medallion with that icon. The fee (250) and the form's questions are calls for Austin.",
+   "rows": [],
+   "noCompare": "A document and a badge drawn from Tiny Speck's own Your Papers icon; nothing new to show beside an original."
   },
   {
    "id": "patch-hoodie",

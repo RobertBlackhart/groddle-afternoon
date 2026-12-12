@@ -97,8 +97,8 @@ import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textur
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=aa3bed13';
 import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=fbc1c3f6';
 import { savedThrough, saveStore } from '../save-store.js?v=ca8ff928';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=8de03dd4';
-import { holdYardAnimal } from './animal-husbandry-feature.js?v=114771a7';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=36e52113';
+import { holdYardAnimal } from './animal-husbandry-feature.js?v=b8fb7b72';
 import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=fd064444';
 import {
   BACK_YARD_PREFIX,
@@ -135,7 +135,7 @@ import { rockReady, treeReady } from '../street-objects.js?v=0179bd17';
 import { quoteTrantCare } from '../trant-care.js?v=b8a2f6fb';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=ee59534a';
 import { piggyNibbleRefusal } from '../animal-mood.js?v=c8cc8797';
-import { resourceNodesFeature } from './resource-nodes-feature.js?v=e9dfb8c8';
+import { resourceNodesFeature } from './resource-nodes-feature.js?v=0d506ccf';
 import {
   ROCK_RESPAWN_MS,
   STOCK_NODE_VERBS,

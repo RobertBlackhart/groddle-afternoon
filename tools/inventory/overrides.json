@@ -1845,6 +1845,11 @@
     "reason": "Nudgery II, Fine Touch, is Groddle's own (public/js/nudgery.js, inventions nudgery-2-fine-touch; Austin 2026-12-12, simplified Nudgery plan). Tiny Speck never defined it: locations/inc_cultivation.js 108-109 only checks pc.skills_has('nudgery_2') as can_nudge_others. Here it is the family's second rank (72,000 points, level 12, after Nudgery I): a placement grid, alignment guides, nudging and swapping in Decorate and Cultivate; its words are new",
     "register": "nudgery-2-fine-touch"
   },
+  "skill:nudgery_3": {
+    "status": "reimagined",
+    "reason": "Nudgery III, Steward, is Groddle's own (public/js/nudgery.js, inventions nudgery-3-steward; Austin 2026-12-12, simplified Nudgery plan). What it does is Tiny Speck's unreleased rank: locations/inc_cultivation.js 108-109 checks pc.skills_has('nudgery_2') as can_nudge_others, arranging others' places; ours numbers it III (Fine Touch holds nudgery_2). 180,000 points, level 20, after Nudgery II and the Steward's Qualification badge (a Bureaucratic Hall form, ours); its tools (several pieces, align and space, tilt, saved layouts) and its words are new",
+    "register": "nudgery-3-steward"
+  },
   "skill:betterlearning_1": {
     "status": "reimagined",
     "reason": "Better Learning I is back (public/js/better-learning.js, G62): the 2011 rank (Ziggyny 2011-10-05: 10 min, 2% off every later skill), learnable first, offering Spreading the Love (inc_data_skills.js:3938, inc_quests.js:974-980). Reimagined: the 2011 skill limit it raised is not back (Austin 2026-10-27), Brain Capacity cards do that part; its words are new",

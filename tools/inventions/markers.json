@@ -349,10 +349,15 @@
     "ours: * fell inside Glitch's waiting area; ours (#734) points at the area itself from either": "bureaucratic-hall-wait-prompt-follows-you",
     "ours: * once you held its badge; ours sells it to badge holders too (G1180, as": "bureaucracy-card-for-badge-holders",
     "ours: * waiting_area (ours): the floor in front of the chairs, from the": "ours-bureaucratic-hall",
+    "ours: /** Ours (js/stewards-qualification.js): the Steward's": "stewards-qualification",
     "ours: /** The counter's left end (ours, just right of the helpers' limit).": "ours-bureaucratic-hall",
     "ours: /** bureaucratic_hall_entered (ours): the desk room, left of the partition at x 625.": "ours-bureaucratic-hall",
     "ours: // #734 (ours): walk past the area while told to go there and": "bureaucratic-hall-wait-prompt-follows-you",
+    "ours: // Ours (js/stewards-qualification.js): the Steward's": "stewards-qualification",
+    "ours: // Ours: a card holder the Steward's form is offered to": "stewards-qualification",
+    "ours: // Ours: a card holder the Steward's form is offered to #2": "stewards-qualification",
     "ours: The glass doors on the desk room's side wall (ours).": "ours-bureaucratic-hall",
+    "ours: form: null, // ours: the Steward's form's answers": "stewards-qualification",
     "ours: promised next and never reached is let go (ours).": "ours-bureaucratic-hall",
     "ours: the back line; out on the floor, at the floor (ours).": "ours-bureaucratic-hall",
     "ours: the bureaucrats stand a little further back (ours).": "ours-bureaucratic-hall",
@@ -712,6 +717,7 @@
   "public/js/features/group-hall-social-feature.js": {
     "invented: * js/group-hall-social.js, the inventions entry group-hall-social). Multiplayer only, as": "group-hall-social",
     "ours: * The grand opening (ours, Austin 2026-12-09): street-jobs-feature asks on": "group-hall-grand-opening",
+    "ours: // Nudgery III, Steward (ours): a member who may not decorate, but has learned": "nudgery-3-steward",
     "ours: The grand opening (ours): the halls whose finish moment this player has": "group-hall-grand-opening",
     "stand-in: ?halldemo=) runs all of this against its stand-ins for": "group-hall-solo-demo",
     "stand-in: or the solo hall demo (js/hall-demo.js): its stand-ins answer for the site and the": "group-hall-solo-demo"
@@ -848,6 +854,7 @@
     "ours: // G1245: so can the Vine Radio (ours); it keeps its music for when it is put out": "ours-vine-radio",
     "ours: // G1375: the Glitchmas Tree keepsake (ours, CC0 tree_xmas): a thank you for the town tree,": "glitchmas-tree-keepsake",
     "ours: // Homes at night (ours, js/home-night.js, behind its flag): a piece": "homes-at-night",
+    "ours: // Nudgery III (ours, js/home-steward.js): a small decoration leans a": "nudgery-3-steward",
     "ours: // Ours (#743, Austin's ruling 2026-11-26): a toggle,": "furniture-store-tray-toggle",
     "ours: // Report 153: the Mail Dispatcher (our own addition to the street) can be put": "ours-homes",
     "ours: // Slice 3: its String of Lights (ours, pack 1's D icon), never traded": "glitchmas-tree-string-of-lights",
@@ -857,6 +864,8 @@
     "ours: ARRANGE (ours, Austin 2026-12-12: the simplified Nudgery plan;": "nudgery-2-fine-touch",
     "ours: Cultivation Mode's words on the balcony (ours: Glitch's apartments had no Cultivate).": "apartment-balcony",
     "ours: Ours (Austin 2026-12-12, simplified Nudgery plan):": "nudgery-2-fine-touch",
+    "ours: Ours (Austin 2026-12-12, simplified Nudgery plan): #2": "nudgery-3-steward",
+    "ours: STEWARD (ours, Austin 2026-12-12: the simplified Nudgery plan;": "nudgery-3-steward",
     "ours: The remove prompt's own words (ours).": "patch-remove-tree-warning",
     "ours: all on it; Glitch's prompt said nothing of it, ours says": "patch-remove-tree-warning",
     "ours: floor now ('' when it can, or outside a Tower). Ours: Glitch's button had no off state.": "classic-add-floor-off-look",
@@ -1181,6 +1190,7 @@
     "ours: A small ticket (ours, #839) for the ticket buttons.": "subway-ticket-buttons"
   },
   "public/js/features/supply-feature.js": {
+    "ours: // Ours (js/stewards-qualification.js): the Steward's": "stewards-qualification",
     "ours: // Ours (the bag verbs, Austin 2026-11-29: kept):": "machine-bag-verbs"
   },
   "public/js/features/swf-feature.js": {
@@ -1354,6 +1364,7 @@
     "ours: * The grand opening (ours, Austin 2026-12-09): the halls finished before": "group-hall-grand-opening",
     "ours: // Decorating (ours).": "group-hall-social",
     "ours: // Go to my hall (ours; inc_transit.js:561's ferry was never": "group-hall-social",
+    "ours: // Nudgery III, Steward (ours, js/nudgery.js): a member who may not decorate": "nudgery-3-steward",
     "ours: // Roles (group.js:46-50; Officer ours).": "group-hall-social",
     "ours: // The open house (ours).": "group-hall-social",
     "ours: // The room (ours).": "group-hall-social",
@@ -1491,6 +1502,7 @@
     "invented: twig through takeable_drop_conditions (#868, inventions": "ours-sdb-display-only",
     "ours: * (inventions ours-sdb-display-only).": "ours-sdb-display-only",
     "ours: * G1334, ours (Austin 2026-11-27: \"refund only what the player": "unexpand-refund-what-was-spent",
+    "ours: * Nudgery III, Steward (ours, js/home-steward.js): a small decoration's tilt": "nudgery-3-steward",
     "ours: * Ours (#1095, Austin 2026-12-08, \"Yes, on all five\"):": "hearth-ledge-surface",
     "ours: * Ours (#1185, #1155, idea I348; Austin 2026-12-11):": "shelf-lines",
     "ours: * Ours (live chat 2026-12-02, a player; Austin": "firebox-opening-drop",
@@ -1502,6 +1514,8 @@
     "ours: // #1189 (ours, js/home-campfire.js): a Camp Fire Pit out in": "campfire-yard",
     "ours: // #1189 (ours, js/home-campfire.js): a piece that may stand": "campfire-yard",
     "ours: // LedgerBoxes::buy refuses the class). Ours: Glitch's drop_ok_code (bag_furniture_sdb.js": "ours-sdb-display-only",
+    "ours: // Nudgery III (ours, js/home-steward.js): a small decoration's": "nudgery-3-steward",
+    "ours: // Nudgery III (ours, js/home-steward.js): the room's saved": "nudgery-3-steward",
     "ours: elements go in too, as before v0.98.0 (ours: Glitch's element_base canDrop refused": "sdb-elements",
     "ours: fortune_cookie.js, hogtied_piggy.js), so this is ours until they": "sdb-copy-words",
     "ours: takeable_drop_conditions (#868, inventions ours-sdb-display-only).": "ours-sdb-display-only"
@@ -1569,6 +1583,10 @@
     "invented: and which are freebies\"). The remake's own UI (inventions": "home-stack-marks",
     "ours: * #730 (G1333, Austin 2026-11-26): ours. While a machine is dragged in Decoration Mode a": "machine-stand-spot",
     "remake-own: set as decoration and which are freebies\"). The remake's own UI (inventions": "home-stack-marks"
+  },
+  "public/js/home-steward.js": {
+    "invented: * inventions entry nudgery-3-steward). PURE: no Pixi, no DOM;": "nudgery-3-steward",
+    "ours: * Nudgery III, Steward's arranging tools (ours: Austin 2026-12-12, the simplified Nudgery": "nudgery-3-steward"
   },
   "public/js/home-storage.js": {
     "ours: ${total === 1 ? 'currant' : 'currants'}.`, // ours; #1055 the copies'": "sdb-copy-words",
@@ -1881,10 +1899,13 @@
   "public/js/nudgery.js": {
     "invented: * inventions entry nudgery-2-fine-touch). It is not Tiny": "nudgery-2-fine-touch",
     "invented: Ruling recorded with the skill (tools/inventions/inventions.json).": "nudgery-2-fine-touch",
+    "invented: too (Austin 2026-12-12: simplified Nudgery plan; inventions": "nudgery-3-steward",
     "not-source: * inventions entry nudgery-2-fine-touch). It is not Tiny Speck's: Glitch shipped one": "nudgery-2-fine-touch",
     "ours: * about other players' cultivations; ours takes the id because it is the second rank of": "nudgery-2-fine-touch",
     "ours: * primary like Nudgery I. Its words are ours.": "nudgery-2-fine-touch",
-    "ours: Nudgery II, Fine Touch: ours.": "nudgery-2-fine-touch"
+    "ours: Nudgery II, Fine Touch: ours.": "nudgery-2-fine-touch",
+    "ours: Nudgery III, Steward: ours.": "nudgery-3-steward",
+    "ours: yours, with permission. Its other tools are ours: moving several pieces": "nudgery-3-steward"
   },
   "public/js/old-house-storage.js": {
     "invented: 'items/bag_sdb.js (art: the Storage Display Box, inventions": "old-house-furnishings",
@@ -2366,7 +2387,8 @@
     "ours: in the Home Screen app every link to our own site opens in the in-game page": "home-screen-page-viewer"
   },
   "public/js/skill-tree.js": {
-    "ours: // Ours (js/nudgery.js, Austin 2026-12-12): Groddle's": "nudgery-2-fine-touch"
+    "ours: // Ours (js/nudgery.js, Austin 2026-12-12): Groddle's": "nudgery-2-fine-touch",
+    "ours: // Ours (js/nudgery.js, Austin 2026-12-12): Steward,": "nudgery-3-steward"
   },
   "public/js/skills-panel.js": {
     "ours: longer than its points say, in one plain line. Ours": "ours-study-time-hint"
@@ -2486,6 +2508,15 @@
   },
   "public/js/stat-icons.js": {
     "ours: * The icons are ours (Austin 2026-11-25, #699, G1308: he kept them": "stat-icons"
+  },
+  "public/js/stewards-qualification.js": {
+    "invented: * inventions entry stewards-qualification). Nudgery III,": "stewards-qualification",
+    "ours: * - Who may ask (ours): a holder of the Card-Carrying Qualification": "stewards-qualification",
+    "ours: * The Steward's Qualification (ours: Austin 2026-12-12, simplified Nudgery plan, Dr": "stewards-qualification",
+    "ours: * The fee (STEWARD_FEE) and the form's words are ours.": "stewards-qualification",
+    "ours: The fee at the counter (ours; Your Papers is 100, a General Building Permit": "stewards-qualification",
+    "ours: The form (ours): three sections, any answer does.": "stewards-qualification",
+    "ours: js/bureaucratic-hall.js), with one difference of ours: in place of": "stewards-qualification"
   },
   "public/js/store-icons.js": {
     "remake-own: * The remake's own: Glitch gave a store no picture of its own (the": "store-icons"
@@ -2944,7 +2975,7 @@
     "remake-own: subway entrance, the hub map's subway icon (the remake's own: Glitch's minimap showed only signposts).": "minimap-subway-stations"
   },
   "tools/achievement-overrides.mjs": {
-    "ours: one; G1375: the Glitchmas Tree's Tree Lighter; ours):": "glitchmas-tree-badge",
+    "ours: the Steward's Qualification, Nudgery III's; ours):": "stewards-qualification",
     "remake-adds: * Badge conditions the remake adds where Tiny Speck's own file has none,": "ours-tools-achievement-overrides"
   },
   "tools/avatar-compositor/build.mjs": {

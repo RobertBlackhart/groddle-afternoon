@@ -43,5 +43,10 @@
   "path": "assets/badges/gx_tree_lighter.webp",
   "generated": true,
   "subject": "picture: the Glitchmas Tree's top, its star lit and three bulbs (made art, G1375)"
+ },
+ "stewards_qualification": {
+  "path": "assets/badges/stewards_qualification.webp",
+  "generated": true,
+  "subject": "icon: Your Papers (Tiny Speck's, CC0), the Steward's Qualification wears it (ours, nudgery-3-steward)"
  }
 }

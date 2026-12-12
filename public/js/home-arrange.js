@@ -25,7 +25,7 @@
 import { INTERIOR, furnitureDef, furnitureSize, moveFurniture, placedItem, placementRoom } from './home-decor.js?v=a4df433b';
 import { cultivationDef, footprint, placementCheck } from './home-cultivation.js?v=aa3bed13';
 import { isYardPiece } from './home-campfire.js?v=e44c6973';
-import { NUDGERY_1, NUDGERY_2, hasFineTouch } from './nudgery.js?v=b7bb9b40';
+import { NUDGERY_1, NUDGERY_2, hasFineTouch } from './nudgery.js?v=721329e6';
 
 /** How many moves undo remembers. */
 export const ARRANGE_HISTORY_LIMIT = 20;

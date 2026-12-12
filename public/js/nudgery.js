@@ -10,7 +10,9 @@
  * (no skills_get_nudgery_2; the coverage inventory lists it as retired). That unreleased rank was
  * about other players' cultivations; ours takes the id because it is the second rank of the same
  * family (its card art, its title "Nudgery II" and its place after Nudgery I all follow the id), and
- * arranging places that aren't yours comes with Nudgery III, Steward (a later lane, nudgery_3).
+ * arranging places that aren't yours comes with Nudgery III, Steward (nudgery_3, below): that is
+ * Tiny Speck's unreleased rank in what it does (can_nudge_others), numbered III here because Fine
+ * Touch already holds the id nudgery_2.
  *
  * The rank's numbers are the plan's: about 2 h at the late game's 10 points a second (72,000
  * points, two and a half times Nudgery I), level 12, after Nudgery I, Growing like Nudgery I, Mab
@@ -59,18 +61,20 @@ export const NUDGERY_2_SKILL = Object.freeze({
 });
 
 /**
- * Add Nudgery II to a mined skill catalog (after the GSJS rows); Nudgery I lists it after it.
+ * Add Nudgery II and III to a mined skill catalog (after the GSJS rows); each rank lists the next after it.
  * A row already present is kept.
  * @param {Record<string, object>} catalog
  */
 export function withNudgery(catalog) {
   if (!catalog || typeof catalog !== 'object') return catalog;
-  if (!catalog[NUDGERY_2]) {
-    const def = NUDGERY_2_SKILL;
-    catalog[NUDGERY_2] = { ...def, reqSkills: [...def.reqSkills], reqAchievements: [], reqQuests: [], reqUpgrades: [], postSkills: [], giants: { mab: { primary: 1 } }, icons: {} };
+  for (const def of [NUDGERY_2_SKILL, NUDGERY_3_SKILL]) {
+    if (catalog[def.classTsid]) continue;
+    catalog[def.classTsid] = { ...def, reqSkills: [...def.reqSkills], reqAchievements: [...def.reqAchievements], reqQuests: [], reqUpgrades: [], postSkills: [], giants: { mab: { primary: 1 } }, icons: {} };
   }
-  const one = catalog[NUDGERY_1];
-  if (one && Array.isArray(one.postSkills) && !one.postSkills.includes(NUDGERY_2)) one.postSkills = [...one.postSkills, NUDGERY_2];
+  for (const [from, to] of [[NUDGERY_1, NUDGERY_2], [NUDGERY_2, NUDGERY_3]]) {
+    const row = catalog[from];
+    if (row && Array.isArray(row.postSkills) && !row.postSkills.includes(to)) row.postSkills = [...row.postSkills, to];
+  }
   return catalog;
 }
 
@@ -82,3 +86,59 @@ export function hasFineTouch(learned) {
 
 /** The short line the greyed tools say without the skill. */
 export const FINE_TOUCH_TEACHES = 'Nudgery II teaches the grid, guides, nudging and swapping.';
+
+/*
+ * Nudgery III, "Steward": Groddle's own too (Austin 2026-12-12: simplified Nudgery plan; inventions
+ * entry nudgery-3-steward). What it does is the rank Tiny Speck's code checked and never shipped
+ * (locations/inc_cultivation.js 108-109 can_nudge_others: pc.skills_has('nudgery_2')): arranging
+ * places that aren't yours, with permission. Its other tools are ours: moving several pieces at
+ * once, aligning and spacing them evenly, tilting small decorations and saved room layouts
+ * (js/home-arrange.js, features/homes-feature.js).
+ *
+ * The rank's numbers are the plan's: about 5 h at 10 points a second (180,000 points), level 20,
+ * after Nudgery II and the Steward's Qualification, a badge the Bureaucrocs issue in a Bureaucratic
+ * Hall (js/stewards-qualification.js; Dr Flavius's idea). Growing, Mab primary, as the family.
+ */
+
+/** Nudgery III, Steward: ours. */
+export const NUDGERY_3 = 'nudgery_3';
+export const STEWARD_NAME = 'Steward';
+export const STEWARD_POINTS = 180000;
+export const STEWARD_LEVEL = 20;
+/** The badge the Steward's Qualification gives (js/stewards-qualification.js): the skill asks for it. */
+export const STEWARD_BADGE = 'stewards_qualification';
+export const STEWARD_LEARNED = 'Your friends trust you with their sofas. Do not let them down.';
+export const STEWARD_DESCRIPTION = 'Steward. When other people trust you with their rooms, learn Nudgery III. You may arrange your group hall\'s rooms as a member, even when the group does not let you decorate. In Decorate you can pick several pieces at once (Shift-click, or drag a box on empty floor) and move them together, line them up or space them evenly with one click, tilt small decorations a few degrees, and keep up to three layouts of a room to switch between. Where things may go stays the same.';
+export const STEWARD_RULING = 'Austin 2026-12-12: simplified Nudgery plan';
+
+export const NUDGERY_3_SKILL = Object.freeze({
+  classTsid: NUDGERY_3,
+  id: null,
+  name: 'Nudgery',
+  level: 3,
+  description: STEWARD_DESCRIPTION,
+  learned: STEWARD_LEARNED,
+  pointCost: STEWARD_POINTS,
+  categoryId: 17,
+  requiresLevel: STEWARD_LEVEL,
+  questId: null,
+  reqSkills: Object.freeze([NUDGERY_2]),
+  reqAchievements: Object.freeze([STEWARD_BADGE]),
+  reqQuests: Object.freeze([]),
+  reqUpgrades: Object.freeze([]),
+  postSkills: Object.freeze([]),
+  giants: Object.freeze({ mab: Object.freeze({ primary: 1 }) }),
+  icons: Object.freeze({}),
+  groddle: true,
+  subtitle: STEWARD_NAME,
+  remake: 'nudgery-3-steward',
+});
+
+/** Whether the learned list holds Nudgery III (several pieces, align and space, tilt, layouts, others' places). */
+export function hasSteward(learned) {
+  if (learned instanceof Set) return learned.has(NUDGERY_3);
+  return Array.isArray(learned) && learned.includes(NUDGERY_3);
+}
+
+/** The short line the greyed Steward tools say without the skill. */
+export const STEWARD_TEACHES = 'Nudgery III teaches moving several pieces, lining up, spacing, tilting and saved layouts.';
