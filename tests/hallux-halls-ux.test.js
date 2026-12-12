@@ -90,7 +90,9 @@ describe('#7 finishing, and the build\'s words', async () => {
     assert.equal(SOCIAL.builtKicker, 'Your hall is built!');
     assert.equal(SOCIAL.goIn, 'Go in now');
     assert.equal(SOCIAL.builtLine('Walk Club', 'Addingfoot Trip'), "Walk Club's Group Hall on Addingfoot Trip is finished. Every member can go in from its lot.");
-    assert.equal(SOCIAL.next.length, 3);
+    // Lane libfind: a fourth line names the Library and where to start it.
+    assert.equal(SOCIAL.next.length, 4);
+    assert.match(SOCIAL.next[3], /^Build a Library: start it from the Hall project button/);
     const feature = src('js/features/group-hall-social-feature.js');
     assert.match(feature, /if \(mayLead\(mine\.role\)\) \{\n\s+const ul = el\('ul', \{ 'data-hall-next': '' \}\);/);
     assert.match(feature, /hallBuilt\(row, engine\) \{/);
