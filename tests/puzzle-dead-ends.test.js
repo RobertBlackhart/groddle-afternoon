@@ -14,9 +14,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STRAY_FALLBACK_TSID, strayWayOut, streetsReachingUr } from '../public/js/quest-instance.js?v=e483cf26';
 import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS, PUZZLE_LEAVE_TEXT } from '../public/js/puzzle-triggers.js?v=cbd88d94';
-import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=893422a2';
-import { puzzlesFeature as pz } from '../public/js/features/puzzles-feature.js?v=5a437f79';
-import { STUCK_TEXT, slashPlan } from '../public/js/slash-commands.js?v=f03b969a';
+import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=e727c1ac';
+import { puzzlesFeature as pz } from '../public/js/features/puzzles-feature.js?v=df3da252';
+import { STUCK_TEXT, slashPlan } from '../public/js/slash-commands.js?v=fa965c51';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

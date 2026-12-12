@@ -23,12 +23,12 @@
  * teach(value). Canvas: gnomes (id@x:state:dir:phrases per gnome here, ';'), gnomePlace, gnomeLast.
  */
 import { addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
-import { readVisitScene } from '../neighbours-mp.js?v=212a1188';
-import { frameTexture, sourceFromUrl } from '../textures.js?v=f3b923e7';
+import { readVisitScene } from '../neighbours-mp.js?v=f439ffcc';
+import { frameTexture, sourceFromUrl } from '../textures.js?v=3fef8d66';
 import { GNOME_ART, GNOME_ART_DIR } from '../garden-gnome-art.js?v=994b7c76';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=9671dca2';
-import { homesFeature } from './homes-feature.js?v=d86ce24e';
+import { homesFeature } from './homes-feature.js?v=3380e8af';
 import {
   GNOME_CLASS,
   GNOME_PHRASE_MAX,
@@ -51,7 +51,7 @@ import {
   shiftGnomes,
   teachMenu,
   tickGnome,
-} from '../garden-gnome.js?v=4da2b4d3';
+} from '../garden-gnome.js?v=5b35d2c6';
 
 export const GARDEN_GNOME_ID = 'garden-gnome';
 /** #1074: how far over your feet Place lets a gnome down in a room (the Giant Icons' PLACE_HAND_UP). */

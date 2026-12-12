@@ -12,9 +12,9 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { LINES } from '../public/js/newxp.js?v=f25543e2';
-import { createFeatureHost } from '../public/js/feature-host.js?v=2830cf35';
-import { FEATURES } from '../public/js/features/index.js?v=a83ec279';
-import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=b18d771f';
+import { createFeatureHost } from '../public/js/feature-host.js?v=04b76c01';
+import { FEATURES } from '../public/js/features/index.js?v=58ced7b5';
+import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=3673d472';
 import {
   BADGE,
   GREETER_TEXT,
@@ -29,7 +29,7 @@ import {
   twigVerbs,
 } from '../public/js/greeters.js?v=b9cb8379';
 import { BAG_DEFS, bagAccepts } from '../public/js/pack-slots.js?v=be7cf866';
-import { CHANNELS, mayOpen, normalizeGroups } from '../public/js/groups.js?v=bce0fd68';
+import { CHANNELS, mayOpen, normalizeGroups } from '../public/js/groups.js?v=13593fbb';
 import { greeterSummonVerb } from '../public/js/summon-mp.js?v=7f607935';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=a765eb41';
 

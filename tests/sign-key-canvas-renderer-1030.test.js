@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { signKeyTexture } from '../public/js/street-render.js?v=96e8d4b7';
+import { signKeyTexture } from '../public/js/street-render.js?v=b85fa6e2';
 
 const root = join(import.meta.dirname, '..');
 let chromium = null;

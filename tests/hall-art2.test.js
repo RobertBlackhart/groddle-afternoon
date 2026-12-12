@@ -15,11 +15,11 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { FOREST_HALL_BUILDINGS, HALL_BUILDINGS, HALL_ENTRY_DX, hallBuildingFor, hallDoorSigns, isForestHall, HALL_ART_BUILDINGS, MEADOW_HALL_BUILDINGS, hallArt, hallOwnBuildings, isMeadowHall } from '../public/js/group-hall-upgrades.js?v=e8ecd232';
-import { HALL_ICONS, HALL_ICON_DEFAULT, HALL_ICON_SIZE, HALL_MASCOT, LOT_STAGES, hallIconChoice, hallMascotChoice, hallMascotPose, lotBuilding, lotStage, lotStageUrls } from '../public/js/group-hall-lot.js?v=bd49a06a';
+import { FOREST_HALL_BUILDINGS, HALL_BUILDINGS, HALL_ENTRY_DX, hallBuildingFor, hallDoorSigns, isForestHall, HALL_ART_BUILDINGS, MEADOW_HALL_BUILDINGS, hallArt, hallOwnBuildings, isMeadowHall } from '../public/js/group-hall-upgrades.js?v=8d885528';
+import { HALL_ICONS, HALL_ICON_DEFAULT, HALL_ICON_SIZE, HALL_MASCOT, LOT_STAGES, hallIconChoice, hallMascotChoice, hallMascotPose, lotBuilding, lotStage, lotStageUrls } from '../public/js/group-hall-lot.js?v=7318da87';
 import { HALL_SHRINE_DAIS_ART, daisPlacement } from '../public/js/group-hall-shrine.js?v=0a4f839c';
-import { CREST_BOX, CREST_SHAPES, CREST_SHAPE_ART, CREST_SYMBOLS, crestSymbolUrl } from '../public/js/hall-extras.js?v=93fba1d3';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=76a76dfb';
+import { CREST_BOX, CREST_SHAPES, CREST_SHAPE_ART, CREST_SYMBOLS, crestSymbolUrl } from '../public/js/hall-extras.js?v=6c50346e';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7f9817fe';
 
 const root = join(import.meta.dirname, '..');
 const pub = (url) => join(root, 'public', url);

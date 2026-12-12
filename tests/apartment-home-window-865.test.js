@@ -31,7 +31,7 @@ import {
   homePlaceOf,
   normalizeHomeState,
 } from '../public/js/homes.js?v=9671dca2';
-import { SLASH_TEXT, slashPlan } from '../public/js/slash-commands.js?v=f03b969a';
+import { SLASH_TEXT, slashPlan } from '../public/js/slash-commands.js?v=fa965c51';
 import { towerLook } from '../public/js/apartment-tower-look.js?v=85760879';
 
 const root = join(import.meta.dirname, '..');

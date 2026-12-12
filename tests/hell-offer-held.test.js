@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=d60e5772';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=534bd376';
+import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=8a92d465';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=5b7891a1';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=221fcd94';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');

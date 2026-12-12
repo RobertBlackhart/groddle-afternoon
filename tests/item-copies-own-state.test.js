@@ -34,7 +34,7 @@ import {
   useToolCondition,
 } from '../public/js/tools.js?v=a4443966';
 import { ITEM_CATALOG, addItem, createInventory, ensureItem, isToolItem, removeItem } from '../public/js/inventory.js?v=a765eb41';
-import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=d5bd2236';
+import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=4a1f641e';
 import { layoutPack, unitPlaces } from '../public/js/pack-slots.js?v=be7cf866';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=09d789f3';
 import { VENDOR_PROFILES, vendorBuy, vendorSell } from '../public/js/vendor.js?v=431a0540';
@@ -44,7 +44,7 @@ import {
   fireflyJarInUse,
   resourceNodesFeature,
   setFireflyJar,
-} from '../public/js/features/resource-nodes-feature.js?v=fe0c95bd';
+} from '../public/js/features/resource-nodes-feature.js?v=42680e90';
 import { toolBreakEvents } from '../public/js/quest-offers.js?v=3aa89f30';
 
 const root = join(import.meta.dirname, '..');

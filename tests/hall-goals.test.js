@@ -47,14 +47,14 @@ import {
   seedShare,
   setHallGoals,
   stageTended,
-} from '../public/js/hall-goals.js?v=523d0e1d';
+} from '../public/js/hall-goals.js?v=25c73803';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=1d62b128';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=76a76dfb';
-import { setHallFeatures } from '../public/js/group-hall-lot.js?v=bd49a06a';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7f9817fe';
+import { setHallFeatures } from '../public/js/group-hall-lot.js?v=7318da87';
 import { ITEM_CATALOG, addItem, countItem } from '../public/js/inventory.js?v=a765eb41';
-import { goalPlaces, hallGoalsFeature as feature, demoGoalsClient } from '../public/js/features/hall-goals-feature.js?v=fb5ad30c';
-import { setHallDemo } from '../public/js/hall-demo.js?v=101e24e2';
-import { FEATURES } from '../public/js/features/index.js?v=a83ec279';
+import { goalPlaces, hallGoalsFeature as feature, demoGoalsClient } from '../public/js/features/hall-goals-feature.js?v=5cefa8d1';
+import { setHallDemo } from '../public/js/hall-demo.js?v=77dce7d4';
+import { FEATURES } from '../public/js/features/index.js?v=58ced7b5';
 import { fakePixi } from './fake-scene.js';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { hallGoalsJson } from '../tools/build-realtime-hall-goals.mjs';

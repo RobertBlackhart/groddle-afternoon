@@ -16,7 +16,7 @@
  * many are drawn), swoonerflyAt (x,y of the first).
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=fa9e57df';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=3308950e';
 import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=193f90c3';
 import {
   SWOONERFLY_CLASS,
@@ -28,7 +28,7 @@ import {
 } from '../swoonerflies.js?v=326c8103';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { hideNameTip, wireNameTip } from '../world-name-tip.js?v=78a0ca81';
-import { standOnFeet } from '../sprite-feet.js?v=17650521';
+import { standOnFeet } from '../sprite-feet.js?v=c8690a95';
 
 export const SWOONERFLIES_FEATURE_ID = 'swoonerflies';
 

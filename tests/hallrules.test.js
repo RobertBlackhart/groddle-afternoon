@@ -20,9 +20,9 @@ import { join } from 'node:path';
 
 import { GAME_DIR, HAS_SERVER, HAS_SITE, SERVER_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { OWNED_TEXT, lotOwner, orphanDays, ownerLabel, setHallFeatures } from '../public/js/group-hall-lot.js?v=bd49a06a';
-import { HALL_CLAIM_TEXT, hallFromServer, mergeHalls } from '../public/js/street-jobs-mp.js?v=a6c5d60c';
-import { GROUP_TEXT } from '../public/js/groups.js?v=bce0fd68';
+import { OWNED_TEXT, lotOwner, orphanDays, ownerLabel, setHallFeatures } from '../public/js/group-hall-lot.js?v=7318da87';
+import { HALL_CLAIM_TEXT, hallFromServer, mergeHalls } from '../public/js/street-jobs-mp.js?v=ded966c1';
+import { GROUP_TEXT } from '../public/js/groups.js?v=13593fbb';
 
 setHallFeatures(true);
 

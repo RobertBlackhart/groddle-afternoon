@@ -14,10 +14,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
-import { LOT_PLACEMENT, setHallFeatures } from '../public/js/group-hall-lot.js?v=bd49a06a';
-import { HALL_MOMENT_LIVE, HALL_TEXT, cleanOpenings, grandOpeningDue } from '../public/js/group-hall-social.js?v=922665ce';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=7405f330';
-import { groupHallSocialFeature as social, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=56addfdb';
+import { LOT_PLACEMENT, setHallFeatures } from '../public/js/group-hall-lot.js?v=7318da87';
+import { HALL_MOMENT_LIVE, HALL_TEXT, cleanOpenings, grandOpeningDue } from '../public/js/group-hall-social.js?v=992f87a9';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=75572b11';
+import { groupHallSocialFeature as social, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=ad93d4bc';
 
 setHallFeatures(true);
 

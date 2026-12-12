@@ -18,8 +18,8 @@ import { pathToFileURL } from 'node:url';
 import { PICTURE_WAIT_TEXT as W, mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=931b674d';
 import { PICTURE_TEXT as P } from '../public/js/report-pictures.js?v=21d7ada4';
 import { REPORT_TEXT as T, createReportsApi, isPictureKey, pictureSrc } from '../public/js/reports.js?v=4d1bce20';
-import { REPORT_LEAVE_OUT } from '../public/js/features/bug-report-feature.js?v=dc55d235';
-import { hotkeySections } from '../public/js/client-hotkeys.js?v=db992119';
+import { REPORT_LEAVE_OUT } from '../public/js/features/bug-report-feature.js?v=21e42bad';
+import { hotkeySections } from '../public/js/client-hotkeys.js?v=2fa9b11a';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 

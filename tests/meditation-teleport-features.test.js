@@ -6,12 +6,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { createFeatureHost } from '../public/js/feature-host.js?v=2830cf35';
+import { createFeatureHost } from '../public/js/feature-host.js?v=04b76c01';
 import { createInventory, countItem } from '../public/js/inventory.js?v=a765eb41';
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=a4443966';
-import { levitateHint, meditationFeature } from '../public/js/features/meditation-feature.js?v=c949a16a';
+import { levitateHint, meditationFeature } from '../public/js/features/meditation-feature.js?v=6b504e15';
 import { TOUCH_JUMP_EVENT } from '../public/js/touch-controls.js?v=0bbc6974';
-import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=14c65bde';
+import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=36be802d';
 
 function fakeEngine(overrides = {}) {
   const toasts = [];

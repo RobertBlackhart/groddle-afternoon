@@ -14,8 +14,8 @@ import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { createFeatureHost, featureHooksChanged } from '../public/js/feature-host.js?v=2830cf35';
-import { hallFeatures, hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=bd49a06a';
+import { createFeatureHost, featureHooksChanged } from '../public/js/feature-host.js?v=04b76c01';
+import { hallFeatures, hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=7318da87';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const startedOn = hallFeatures();

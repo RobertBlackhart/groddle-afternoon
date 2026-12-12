@@ -23,7 +23,7 @@
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { ANIM_DECOS } from './deco-anim-list.js?v=e5f4d34a';
 import { wantsHiresDecos } from './deco-hires.js?v=44d29109';
-import { isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=f3b923e7';
+import { isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=3fef8d66';
 
 export const ANIM_BASE = 'assets/decos/animated/';
 /** TSEngineConstants.TARGET_FRAMERATE: Flash played deco timelines at the stage's rate. */

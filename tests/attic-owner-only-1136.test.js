@@ -17,7 +17,7 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createFeatureHost } from '../public/js/feature-host.js?v=2830cf35';
+import { createFeatureHost } from '../public/js/feature-host.js?v=04b76c01';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=attic1136';
 import * as dropsMp from '../public/js/drops-mp.js?v=7255bd94';
 import { homeStackMark } from '../public/js/home-stack-marks.js?v=67b44287';

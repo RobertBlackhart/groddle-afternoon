@@ -8,8 +8,8 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=b012c16b';
-import * as mod from '../public/js/quest-rooms/juju-camp.js?v=e00a5924';
+import * as kit from '../public/js/quest-rooms/kit.js?v=e35e6b28';
+import * as mod from '../public/js/quest-rooms/juju-camp.js?v=017fe256';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const street = (tsid) => JSON.parse(readFileSync(join(ROOT, 'assets', 'streets', `${tsid}.json`), 'utf8'));
