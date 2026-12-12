@@ -30,7 +30,7 @@
  *     date, &seasonautoplay=1 runs the event's loop (=hold stops before the
  *     end), &seasondemo=1 stocks the pack for it, &eggdemo=1,2,3,4 puts those
  *     chocolate eggs in the pack. Canvas: seasonActive,
- *     seasonVia, seasonDecor, seasonLast, seasonAutoplay, seasonCandy,
+ *     seasonVia, seasonDecor, seasonSnow (on|off), seasonLast, seasonAutoplay, seasonCandy,
  *     seasonGiftees, seasonFaces, seasonCrackers, seasonEggs (egg kinds in the
  *     pack), seasonTrophy, seasonPlaced.
  */
@@ -80,6 +80,7 @@ import { landingY, nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { isStandable } from '../street-model.js?v=b305b14d';
 import { isBatterflyHabitat } from '../animal-husbandry.js?v=18295a01';
 import { emblemCostFor } from '../shrines.js?v=5f64416e';
+import { isEnchantedForest } from '../enchanted-forests.js?v=f280df86';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=e6c257ae';
 import { payDrop } from './drops-feature.js?v=1cea706f';
@@ -194,6 +195,7 @@ function publish(engine) {
   engine.setData('seasonActive', season.ids.join(',') || 'none');
   engine.setData('seasonVia', season.via);
   engine.setData('seasonDecor', decor.map((d) => d.kind).join(',') || 'none');
+  engine.setData('seasonSnow', snow ? 'on' : 'off');
   engine.setData('seasonLast', last || 'none');
   engine.setData('seasonCandy', String(state.daily?.candy || 0));
   engine.setData('seasonGiftees', String(state.giftees.length));
@@ -286,11 +288,18 @@ function emptyJar(engine) {
   if (at >= 0) setFireflyJar(engine, at, 0);
 }
 
-function outdoors(engine) {
+/**
+ * Where Glitchmas snow falls: not in a home's rooms, an instance, a jetpack street or a cave. The Enchanted
+ * Forest hollows are the inside of a giant trunk (js/enchanted-forests.js), so no snow either: they are kept off
+ * the cave list only for the Batterflies (animal-husbandry.js isBatterflyHabitat), and snow fell in them on
+ * 2026-12-12 (tests/edge-column.test.js saw the flakes past Grimssea Hollow's end).
+ */
+export function outdoors(engine) {
   const street = engine.street || {};
   if (HOME_TSIDS.has(engine.streetTsid) && engine.streetTsid !== 'RH_HOME_EXT') return false;
   if (engine.transientInstance?.() && engine.streetTsid !== 'RH_HOME_EXT') return false;
   if (street.physics?.setting?.jetpack || street.physics?.jetpack) return false;
+  if (isEnchantedForest(engine.streetTsid || street.tsid)) return false;
   return !isBatterflyHabitat(street);
 }
 
