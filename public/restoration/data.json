@@ -2326,14 +2326,14 @@
   ]
  },
  "badges": {
-  "total": 670,
+  "total": 671,
   "officialArt": 661,
-  "reimaginedArt": 9
+  "reimaginedArt": 10
  },
  "skills": {
-  "total": 111,
+  "total": 112,
   "counts": {
-   "live": 105,
+   "live": 106,
    "later": 1,
    "partial": 2,
    "multiplayer": 3
@@ -2818,86 +2818,131 @@
   "deployed": "2026-12-12"
  },
  "git": {
-  "commits": 6634,
+  "commits": 6667,
   "since": "2026-10-19",
   "recent": [
    {
     "date": "2026-12-12",
     "kind": "fix",
-    "text": "Groddle Forest Junction's Bean Tree stands clear of the Glitchmas Tree site"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "The Glitchmas Tree's season card holds for &questoffer=off, as the Pot Luck feast's does"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "stuck-hint test drops the bareCommand import again (the Vivara lane brought it back)"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "A Salmon hidden behind Vivara's front rock in its vent is left out, not hidden"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "The Small Snap Frame draws sharp on the Encyclopedia's furniture pages"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "The Patch Hoodie's print names its input on Made for Groddle"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "Decorate's grid and guides keep their device setting through one place, home-arrange.js"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "Decoration Mode's bar keeps off the open Furniture Store again"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "The /stuck hint test drops the retired bare-word import again (the snaprims merge brought it back)"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "Snaps and home pictures leave out the hover rim, the reach glows and other highlight lines"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "A tower's rebuild in place tries again when the trip fails, and the /stuck hint test drops the retired bare-word import"
+    "text": "Snow's feature drops the Batterfly and Enchanted Forest imports again"
    },
    {
     "date": "2026-12-12",
     "kind": "improve",
-    "text": "The Chicken's menu lists Butter Up first, as in Glitch"
+    "text": "indoors.js names the weather preview without its path, so the weather stays behind its gate"
    },
    {
     "date": "2026-12-12",
     "kind": "fix",
-    "text": "Standing on Amberlyza's pulsing red dot lights the charm"
+    "text": "Glitchmas snow stops falling indoors: Your Treehouse, the apartment and every other room"
    },
    {
     "date": "2026-12-12",
     "kind": "fix",
-    "text": "A short avatar floating on Purplysa no longer sticks under the overhang"
+    "text": "Glitchmas snow no longer falls inside the Enchanted Forest hollows"
    },
    {
-    "date": "2026-12-11",
+    "date": "2026-12-12",
     "kind": "fix",
-    "text": "Signpost wood drops after the street's other bakes on a lost context; bake checks count it"
+    "text": "Group halls draw their display boxes, shrine, board and Library online again"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "improve",
+    "text": "Room 16's loading card shows the cave of the big pod"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "Hall demo goes into the asked hall's Hall Room and Library (&halljob=)"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "improve",
+    "text": "Hall projects easy to find: the board by the Bookcase, a Hall project button in the hall bar"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "new",
+    "text": "A group member who has learned Nudgery III arranges the hall's rooms: Arrange moves and flips what is there, nothing more"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "new",
+    "text": "Nudgery III in Decorate: pick several pieces and move them together, line up, space evenly, tilt, and three saved layouts of a room"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "new",
+    "text": "Nudgery III, Steward, a third Nudgery rank of our own, and the Steward's Qualification from the Bureaucrocs"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "improve",
+    "text": "Room 16 is the cave of the big pod: arrive on the floor, the key in the pod's hollow, out at the far left"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "improve",
+    "text": "Corridors Five and Six keep their quoins on the dark floor under the walkway"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "improve",
+    "text": "Room 8's way out is the arched wooden door in the trunk again"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "new",
+    "text": "\"Moving to Corridor Five...\" over the street when a move is slow"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "improve",
+    "text": "Rooms 4, 8 and 16 show just the room's name, no hub line"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "improve",
+    "text": "Street music plays each hub's set in a shuffled order, once a session, as Glitch did"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "improve",
+    "text": "Corridor Five's dark under-floor brings you back up beside the C6W door"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "A broken Grinder no longer blocks crushing with a working Grand Ol' Grinder"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "improve",
+    "text": "The tower project board stands by the front door and beside the lobby's notice board"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "The street planner keeps clear of Amberlyza's whole red dot cap"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "Amberlyza's pulsing red dot goes out and lights the rope charm when you land on it"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "Your Glitch draws again after the graphics come back from a GPU reset"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "No sky-coloured line along the bottom of a street past its end"
    }
   ]
  },
- "tests": 2328,
+ "tests": 2343,
  "generatedAt": "2026-12-12"
 }
