@@ -168,7 +168,7 @@ import { createMinnAccount } from '../minn-account.js?v=428d554c';
 import { normalizeGroups } from '../groups.js?v=e1665269';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=3876d3b4';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=3fee0d3e';
-import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=6aaf64ca';
+import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_OWNER_PLATE, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=6aaf64ca';
 import { HALL_ART_BUILDINGS, HALL_LIBRARY, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun, hallUpgradeId } from '../group-hall-upgrades.js?v=88940771';
 import { hallDemo, hallDemoRows } from '../hall-demo.js?v=9d86d7d3';
 import { HALL_STREET_TEXT, hallStreetOf, hallStreetJob, memberHallGroup } from '../group-hall-street.js?v=3240d738';
@@ -177,7 +177,7 @@ import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.j
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=44d29109';
 import { signWords } from '../deco-sign.js?v=e98e50f9';
 import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=436ee8d0';
-import { itemZ } from '../item-bands.js?v=66a98f62';
+import { WORLD_LABEL_Z, itemZ } from '../item-bands.js?v=66a98f62';
 import { SIGN_ARMS } from '../map-routes.js?v=1935d37f';
 import { TELEPORTERS } from '../hidden-floors.js?v=346d686d';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
@@ -1061,7 +1061,9 @@ function spawnLot(engine, at, head, owner = null) {
   // The sign clear of the shrine, trees and the rest (lotFit): slid along its floor, or facing the other way.
   const planned = lotPlanned(engine);
   // A spirit's walk is kept clear for the members' shop, which is the held-back hall work's.
-  const fit = hallFeatures() ? lotFit(at, planned, lotWalks(engine, planned)) : lotFit(at, planned, [], lotLayout(), { shop: false });
+  // #1223: an owned lot's name plate over its sign is kept clear with it.
+  const layout = lotLayout(null, { plate: Boolean(owner) });
+  const fit = hallFeatures() ? lotFit(at, planned, lotWalks(engine, planned), layout) : lotFit(at, planned, [], layout, { shop: false });
   const side = fit.side;
   const point = { x: fit.x, y: fit.x === at.x ? at.y : floorYAt(engine.platforms, fit.x, at.y) };
   // The plot: in_background (group_hall_lot_marker.js 134), behind everyone in the line along the rope.
@@ -1105,13 +1107,14 @@ function spawnLot(engine, at, head, owner = null) {
   // Glitch renamed the hall's own location after the group, quest.js 1846-1852, which is not here).
   let plate = null;
   if (owner) {
-    plate = new PIXI.Text({ text: ownerLabel(owner), style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0xfff6dc, stroke: { color: 0x3a2a18, width: 3 }, padding: 2 } });
+    // #1223: wrapped to the width the fit keeps clear (LOT_OWNER_PLATE), over trees and animals.
+    plate = new PIXI.Text({ text: ownerLabel(owner), style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0xfff6dc, stroke: { color: 0x3a2a18, width: 3 }, padding: 2, align: 'center', wordWrap: true, breakWords: true, wordWrapWidth: LOT_OWNER_PLATE.wrap, lineHeight: LOT_OWNER_PLATE.lineH } });
     plate.resolution = 3;
     anchorBottomCentre(plate, 'text');
     plate.label = 'group-hall-lot-owner';
     plate.x = sign.x;
-    plate.y = sign.y - LOT_ART.sign.h - 4;
-    plate.zIndex = itemZ(LOT_CLASS, 0.02);
+    plate.y = sign.y - LOT_ART.sign.h - LOT_OWNER_PLATE.gap;
+    plate.zIndex = WORLD_LABEL_Z;
     engine.entityLayer.addChild(plate);
     // Stage 3 (features/hall-extras-feature.js): the group's crest by its name.
     engine.query?.('hallSignShown', { group: owner.group, job: head.jobId, x: plate.x, y: plate.y, w: plate.width, z: plate.zIndex }, engine);

@@ -696,16 +696,19 @@ export function normalizeBox(b) {
 
 /**
  * The verbs a shop box offers: Buy to anyone while it sells. A member who may stock (the decorators
- * the founder and officers choose) stocks an empty box; a box once stocked is its stocker's, who adds
+ * the founder and officers choose) stocks an empty box, and to any other member its Stock is locked
+ * with who can (#1223); a box once stocked is its stocker's, who adds
  * more, prices, takes back and collects the currants of its sales (stage 1, Austin 2026-12-07).
  */
-export function shopBoxVerbs(box, { decorate = false, online = true } = {}) {
+export function shopBoxVerbs(box, { decorate = false, member = false, online = true } = {}) {
   const b = normalizeBox(box);
   const verbs = [];
   const off = (v) => ({ ...v, enabled: online, reason: online ? '' : HALL_TEXT.offline });
   if (b.selling) verbs.push({ ...off({ id: 'hall_buy', label: HALL_TEXT.buy }), tooltip: HALL_TEXT.buyTip(b.price) });
   const free = !b.stocker && !b.cls;
   if (decorate && (free || b.mine)) verbs.push({ ...off({ id: 'hall_stock', label: HALL_TEXT.stock }), tooltip: b.cls ? HALL_TEXT.stockMoreTip : HALL_TEXT.stockTip });
+  // #1223: a member who may not decorate sees Stock locked on an empty box, and who can stock it.
+  else if (member && free) verbs.push({ id: 'hall_stock', label: HALL_TEXT.stock, enabled: false, reason: HALL_TEXT.shopStockNot, tooltip: HALL_TEXT.shopStockNot, showReason: true });
   if (b.mine) {
     if (b.cls) verbs.push({ ...off({ id: 'hall_price', label: b.price ? HALL_TEXT.repriceVerb : HALL_TEXT.priceVerb }), tooltip: '' });
     if (b.cls && b.stock) verbs.push({ ...off({ id: 'hall_take', label: HALL_TEXT.takeOut }), tooltip: '' });
@@ -873,7 +876,10 @@ export const HALL_TEXT = Object.freeze({
   shopNothing: 'Nothing in your pack can go in this box. Tools, furniture, trophies and things that can\'t be sold stay out.',
   // hallux: the sign by the shop boxes, tying them to the hall.
   shopSign: (group) => `${String(group || '').trim() || 'The group'}'s shop`,
-  shopSignSub: 'Members stock these boxes; anyone may buy.',
+  // #1223 (Austin 2026-12-12): who stocks them is who decorates.
+  shopSignSub: 'Members chosen to decorate stock these boxes; anyone may buy.',
+  // #1223: an empty box, to a member who may not decorate (the site's Groups::memberOf decorate).
+  shopStockNot: "The group's founder or an officer can stock this box, or choose you to decorate so you can.",
   buy: 'Buy',
   buyTip: (price) => `${Number(price).toLocaleString()} currants each`,
   stock: 'Stock',

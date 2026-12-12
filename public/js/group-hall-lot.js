@@ -230,9 +230,13 @@ export const LOT_BUILT_SHOP_GAP = 40;
  * the boxes along the rope from the sign), or `building` (lotBuilding): the name sign at its left
  * end, the boxes past its right end.
  */
-export function lotLayout(building = null) {
+export function lotLayout(building = null, { plate = false } = {}) {
   if (!building) {
-    return { sign: { x: LOT_SIGN_X, w: LOT_ART.sign.w, h: LOT_ART.sign.h }, shop: { l: LOT_SIGN_X + LOT_SHOP_SPAN.from, r: LOT_SIGN_X + LOT_SHOP_SPAN.to }, building: null };
+    // #1223: an owned lot's name plate over its sign counts as part of the sign.
+    const sign = plate
+      ? { x: LOT_SIGN_X, w: Math.max(LOT_ART.sign.w, LOT_OWNER_PLATE.wrap), h: LOT_ART.sign.h + LOT_OWNER_PLATE.gap + LOT_OWNER_PLATE.lines * LOT_OWNER_PLATE.lineH }
+      : { x: LOT_SIGN_X, w: LOT_ART.sign.w, h: LOT_ART.sign.h };
+    return { sign, shop: { l: LOT_SIGN_X + LOT_SHOP_SPAN.from, r: LOT_SIGN_X + LOT_SHOP_SPAN.to }, building: null };
   }
   const half = building.pw / 2;
   const shopL = half + LOT_BUILT_SHOP_GAP;
@@ -271,6 +275,31 @@ function signClear(x, y, side, planned, layout = lotLayout()) {
  * centre, and how tall a box stands.
  */
 export const LOT_SHOP_SPAN = Object.freeze({ from: 100, to: 400, h: 80 });
+
+/**
+ * #1223: the shop's sign over its boxes ("<group>'s shop" and who stocks them), which drew past the
+ * shop's 80 px strip, so the fit never kept trees and animals off it. It stands over the middle of the
+ * four boxes, wrapped to `wrap` px (inside the shop's 300 px stretch), its foot `lift` px over the
+ * floor (the box art's 70 px and 10 px of air), at most `lines` lines of `lineH` px: the group's name
+ * (32 letters at most, groups.php) takes two at worst, the members' line two. LOT_SHOP_H is the shop's
+ * height in the fit, sign and all.
+ */
+export const LOT_SHOP_SIGN = Object.freeze({ wrap: 280, lift: 80, lineH: 18, lines: 4 });
+export const LOT_SHOP_H = LOT_SHOP_SIGN.lift + LOT_SHOP_SIGN.lines * LOT_SHOP_SIGN.lineH;
+
+/**
+ * #1223: the group's name plate over a project-look lot's sign (G1301, "<group>'s Group Hall"),
+ * wrapped to `wrap` px, at most `lines` lines of `lineH` px, `gap` px over the sign's top. The fit
+ * counts the sign as the plate's width and the two together's height (lotLayout `plate`).
+ */
+export const LOT_OWNER_PLATE = Object.freeze({ wrap: 180, lineH: 18, lines: 3, gap: 4 });
+
+/** PURE (#1223): the x a hall shop's sign stands at, over the middle of its boxes' row. */
+export function shopSignX(xs) {
+  const v = (xs || []).filter(Number.isFinite);
+  return v.length ? Math.round((Math.min(...v) + Math.max(...v)) / 2) : 0;
+}
+
 /** Room left between a walk and a box or the sign (a spirit's leaves reach past its body's 106 px). */
 export const LOT_WALK_GAP = 30;
 
@@ -289,7 +318,7 @@ function shopClear(x, y, side, walks, planned = null, layout = lotLayout()) {
   const g = LOT_WALK_GAP;
   const pieces = [
     { ...span(x, side, layout.sign.x - layout.sign.w / 2, layout.sign.x + layout.sign.w / 2), h: layout.sign.h },
-    { ...lotShopSpan(x, side, layout), h: LOT_SHOP_SPAN.h },
+    { ...lotShopSpan(x, side, layout), h: LOT_SHOP_H },
   ];
   if (pieces.some((p) => walks.some((w) => w.l - g < p.r && w.r + g > p.l && w.t < y && w.b > y - p.h))) return false;
   if (!planned) return true;
@@ -305,13 +334,13 @@ export const LOT_FIT_REACH = 2400;
 
 /**
  * PURE (hallfit): a lot's pieces as boxes in street px when it stands at x (its floor at y) facing
- * `side`: the sign, the shop's stretch (its boxes' height) and a finished hall's building (its
+ * `side`: the sign, the shop's stretch (its boxes and their sign, LOT_SHOP_H) and a finished hall's building (its
  * height as placed). `shop` false leaves the shop out (the hall work off).
  */
 export function lotPieces(x, y, side, layout = lotLayout(), { shop = true } = {}) {
   const box = (piece, l, r, h) => ({ piece, ...span(x, side, l, r), t: y - h, b: y });
   const out = [box('sign', layout.sign.x - layout.sign.w / 2, layout.sign.x + layout.sign.w / 2, layout.sign.h)];
-  if (shop) out.push(box('shop', layout.shop.l, layout.shop.r, LOT_SHOP_SPAN.h));
+  if (shop) out.push(box('shop', layout.shop.l, layout.shop.r, LOT_SHOP_H));
   if (layout.building) out.push(box('building', layout.building.l, layout.building.r, layout.building.h));
   return out;
 }
@@ -540,9 +569,9 @@ function splitFit(point, layout, blocks, shop, run) {
           let boxes = null;
           if (signFirst) {
             sign = nearest('sign', signPref, signW, layout.sign.h, [house]);
-            if (sign && shop) boxes = nearest('shop', shopPref, shopW, LOT_SHOP_SPAN.h, [house, sign.p]);
+            if (sign && shop) boxes = nearest('shop', shopPref, shopW, LOT_SHOP_H, [house, sign.p]);
           } else {
-            boxes = nearest('shop', shopPref, shopW, LOT_SHOP_SPAN.h, [house]);
+            boxes = nearest('shop', shopPref, shopW, LOT_SHOP_H, [house]);
             if (boxes) sign = nearest('sign', signPref, signW, layout.sign.h, [house, boxes.p]);
           }
           if (!sign || (shop && !boxes)) continue;

@@ -51,8 +51,8 @@ import { TOOL_CONDITION_CATALOG } from '../tools.js?v=a4443966';
 import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-storage.js?v=22de6cb0';
 import { stackMaxOf } from '../pack-slots.js?v=be7cf866';
 import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=1b35167e';
-import { BAND_Z } from '../item-bands.js?v=66a98f62';
-import { HALL_MASCOT, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS } from '../group-hall-lot.js?v=6aaf64ca';
+import { BAND_Z, WORLD_LABEL_Z } from '../item-bands.js?v=66a98f62';
+import { HALL_MASCOT, LOT_SHOP_SIGN, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS, shopSignX } from '../group-hall-lot.js?v=6aaf64ca';
 import { daylightState } from '../game-day.js?v=1d62b128';
 import { HALL_STREET_JOBS, groupOwningHall, hallLabel, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=3240d738';
 import {
@@ -1842,7 +1842,7 @@ async function loadShop(engine, job) {
     if (b.uid >= 1 && b.uid <= SHOP_BOXES) boxes.set(b.uid, b);
   }
   for (let uid = 1; uid <= SHOP_BOXES; uid++) if (!boxes.has(uid)) boxes.set(uid, normalizeBox({ uid }));
-  shop = { job, group: owner.id, name: String(a?.group?.name || owner.name), decorate: a?.decorate === true && a?.member === true, boxes, views: [], spot };
+  shop = { job, group: owner.id, name: String(a?.group?.name || owner.name), decorate: a?.decorate === true && a?.member === true, member: a?.member === true, boxes, views: [], spot };
   drawShop(engine);
   last = `shop:${job}`;
   publish(engine);
@@ -1851,13 +1851,16 @@ async function loadShop(engine, job) {
 
 function clearShop() {
   for (const v of shop?.views || []) if (v.box && !v.box.destroyed) v.box.destroy({ children: true });
+  if (shop?.sign && !shop.sign.destroyed) shop.sign.destroy();
   shop = null;
 }
 
 function drawShop(engine) {
   if (!shop || !engine.PIXI) return;
   for (const v of shop.views) if (v.box && !v.box.destroyed) v.box.destroy({ children: true });
+  if (shop.sign && !shop.sign.destroyed) shop.sign.destroy();
   shop.views = [];
+  shop.sign = null;
   // A finished hall's lot says where its boxes go (past its building, group-hall-lot.js lotShopXs).
   const xs = Array.isArray(shop.spot.boxes) && shop.spot.boxes.length === SHOP_BOXES ? shop.spot.boxes : shopBoxXs(shop.spot, shop.spot.side || 1);
   const art = pieceArt(SHOP_BOX_CLASS);
@@ -1879,14 +1882,6 @@ function drawShop(engine) {
       spr.height = art.h;
     } else spr.scale.set(0.5);
     box.addChild(spr);
-    // hallux: the first box carries the shop's sign, so the row reads as the hall's shop from afar.
-    if (uid === 1) {
-      const sign = new engine.PIXI.Text({ text: `${HALL_TEXT.shopSign(shop.name)}\n${HALL_TEXT.shopSignSub}`, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0xfff6e0, align: 'center', stroke: { color: 0x3a2410, width: 4 } } });
-      anchorBottomCentre(sign, 'text');
-      sign.y = -(art.h || 90) - 10;
-      sign.label = 'group-hall-shop-sign';
-      box.addChild(sign);
-    }
     if (b.cls) {
       // Inside the glass, as a house's box shows what it holds (homes-feature SDB_ITEM_DY and SDB_BASE_FOOT, 34 px).
       const icon = new engine.PIXI.Sprite(textureFromUrl(iconOf(b.cls)));
@@ -1906,6 +1901,18 @@ function drawShop(engine) {
     const target = engine.register?.({ classId: CLASS_BOX, featureId: GROUP_HALL_SOCIAL_FEATURE_ID, label: HALL_TEXT.shopBox, subtitle: `${HALL_TEXT.shopBoxSub(shop.name)} · ${subtitle}`, sprite: box, state: { uid, job: shop.job } });
     shop.views.push({ uid, box, target });
   }
+  // hallux: the shop's sign over its row, so the row reads as the hall's shop from afar. #1223: over
+  // the middle of the four boxes, wrapped inside the stretch the lot fit keeps clear (LOT_SHOP_SIGN),
+  // and in front of the trees and animals (WORLD_LABEL_Z), which hid it while it hung on the first box.
+  const signX = shopSignX(xs);
+  const sign = new engine.PIXI.Text({ text: `${HALL_TEXT.shopSign(shop.name)}\n${HALL_TEXT.shopSignSub}`, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0xfff6e0, align: 'center', stroke: { color: 0x3a2410, width: 4 }, wordWrap: true, breakWords: true, wordWrapWidth: LOT_SHOP_SIGN.wrap, lineHeight: LOT_SHOP_SIGN.lineH } });
+  anchorBottomCentre(sign, 'text');
+  sign.x = signX;
+  sign.y = Math.min(...shop.views.map((v) => v.box.y)) - LOT_SHOP_SIGN.lift;
+  sign.zIndex = WORLD_LABEL_Z;
+  sign.label = 'group-hall-shop-sign';
+  engine.entityLayer.addChild(sign);
+  shop.sign = sign;
 }
 
 function shopBox(uid) {
@@ -2319,7 +2326,7 @@ export const groupHallSocialFeature = {
     }
     if (target.classId === CLASS_BOX) {
       const b = shopBox(target.state?.uid);
-      const verbs = shopBoxVerbs(b, { decorate: shop?.decorate === true, online: on }).map((v) => ({ ...v, durationMs: 0 }));
+      const verbs = shopBoxVerbs(b, { decorate: shop?.decorate === true, member: shop?.member === true, online: on }).map((v) => ({ ...v, durationMs: 0 }));
       // hallux: an empty box offers no Buy, only its (disabled) "Nothing for sale yet".
       return verbs.length ? verbs : [{ id: 'hall_none', label: HALL_TEXT.shopEmptyVerb, enabled: false, reason: HALL_TEXT.shopEmpty, tooltip: HALL_TEXT.shopEmpty, durationMs: 0 }];
     }

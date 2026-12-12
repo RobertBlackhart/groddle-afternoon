@@ -33,6 +33,13 @@ const BAND_TOP = Object.freeze({ background: 20, normal: 35, foreground: 49, for
 export const SUMMONED_Z = BAND_TOP.foreground - 0.005;
 
 /**
+ * #1223: words that name a thing on the street (a hall shop's sign, a hall's name plate over its lot
+ * sign) draw over every street item, tree and animal (a Piggy at 37 and the trees at 16 hid the shop's
+ * sign), just under summoned things, other players (49.x) and your avatar (50).
+ */
+export const WORLD_LABEL_Z = BAND_TOP.foreground - 0.01;
+
+/**
  * Remake ids that are not GameServerJS classes, mapped to the class they stand in for.
  * The project board is drawn from Tiny Speck's sign_stake art (items/sign_stake.js: neither flag).
  */
