@@ -61,6 +61,12 @@ export const TOWER_RESTORES = Object.freeze({
     /** The street's door into the lobby (x the middle, y the foot, world px) and the lobby's door out. */
     door: Object.freeze({ id: 'door_1336671188731', x: 1630, y: -110 }),
     lobbyDoor: 'door_1336430503186',
+    /**
+     * The project board (towerBoardSpot, world px: x the middle, y the foot on the walk line). The street's left of
+     * the Hoe posters beside the door (right of it the name sign); the lobby's between the lift and the notice board.
+     */
+    boardSpot: Object.freeze({ x: 1300, y: -50 }),
+    lobbyBoardSpot: Object.freeze({ x: 262, y: -96 }),
     /** The ruin's base and extension z (the clean base and floors take them). */
     z: Object.freeze({ base: 128, top: 145 }),
     /** The lobby hall's x against Gregarious Towers' (its apartment_lobby at layer x 782). */
@@ -78,6 +84,10 @@ export const TOWER_RESTORES = Object.freeze({
     lobby: 'GIFI4FP9GRU2CC8',
     door: Object.freeze({ id: 'door_1336670721578', x: 1148, y: -174 }),
     lobbyDoor: 'door_1336431981945',
+    // The street's left of the posters beside the door (right of it a Hoe poster, then the name sign); the lobby's
+    // between the notice board and the steps.
+    boardSpot: Object.freeze({ x: 825, y: -144 }),
+    lobbyBoardSpot: Object.freeze({ x: 510, y: -90 }),
     z: Object.freeze({ base: 465, top: 472 }),
     // Its apartment_lobby stands at world x -1 (layer 749).
     lobbyShift: -33,
@@ -111,6 +121,19 @@ export const restoreForStreet = (tsid) => Object.values(TOWER_RESTORES).find((r)
 export const restoreForLobby = (tsid) => Object.values(TOWER_RESTORES).find((r) => sameTsid(r.lobby, tsid)) || null;
 /** The restoration of a project id, or null. */
 export const restoreForJob = (jobId) => Object.values(TOWER_RESTORES).find((r) => r.jobId === String(jobId || '')) || null;
+
+/**
+ * Where the tower's project board stands (lane aptboard, Austin 2026-12-12: "the project placement could be
+ * better. Maybe put it outside in front? Or maybe it inside further?"): on the tower street beside the front
+ * door (`boardSpot`), in the lobby beside the notice board (`lobbyBoardSpot`). World px, x the middle, y the
+ * foot on the walk line; null on any other street (the planner places its board as ever).
+ * features/street-jobs-feature.js placementGroups seats it there as a fixed point.
+ */
+export function towerBoardSpot(tsid) {
+  const street = restoreForStreet(tsid);
+  if (street) return street.boardSpot || null;
+  return restoreForLobby(tsid)?.lobbyBoardSpot || null;
+}
 
 /**
  * The restored tower's pieces on its street, world px (x the middle, y the foot), back to front: the base, then

@@ -193,7 +193,7 @@ import { applySoloScale, hopsFromStart, soloAmountsLine } from '../street-jobs-s
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=4f45bbd5';
 import { sitePageWhere } from '../site-pages.js?v=9b3049cf';
 import { streetUpgradePayload, upgradeChangedHere } from '../street-upgrade-screen.js?v=d7cf39a2';
-import { mergeTowerRestores, onTowerProjects } from '../apartment-tower-restore.js?v=ea622e55';
+import { mergeTowerRestores, onTowerProjects, restoreForJob, towerBoardSpot } from '../apartment-tower-restore.js?v=0bea9f4e';
 
 export const STREET_JOBS_FEATURE_ID = 'street-jobs';
 const BOARD_CLASS = 'street_job_board';
@@ -622,6 +622,9 @@ let giver = null; // { target, indicator }: the street's spirit, when it gives a
 let boardIndicator = null;
 
 const spiritOffers = (jobId) => {
+  // Lane aptboard (Austin 2026-12-12, "Maybe put it outside in front?"): a tower's restoration (ours) is given by
+  // its board, beside the tower's front door on the street (towerBoardSpot), not by the street's spirit.
+  if (restoreForJob(jobId)) return false;
   const kind = jobDef(catalog, jobId)?.kind;
   return kind === 'street' || kind === 'upgrade';
 };
@@ -4329,7 +4332,12 @@ export const streetJobsFeature = {
     const out = [];
     const tsid = street.tsid;
     if (!engineRef?.param('jobdemo') && boardNeeded(tsid, Boolean(population?.vendor))) {
-      out.push({ key: 'street-job-board', count: 1, clearance: 110 });
+      // Lane aptboard (Austin 2026-12-12): a tower's board stands at its own spot, beside the front door on the
+      // street and beside the notice board in the lobby (js/apartment-tower-restore.js towerBoardSpot). Seated
+      // `late`, at its own turn: nothing planned before it moves (the shared plan), the groups after keep clear.
+      const spot = street.bounds ? towerBoardSpot(tsid) : null;
+      const fixed = spot ? { fixed: [worldToScreen(street, spot.x, spot.y)], late: true } : {};
+      out.push({ key: 'street-job-board', count: 1, clearance: 110, ...fixed });
     }
     // Gap 1: the hall's lot wants a floor run as wide as its rope (the archive kept no x/y).
     // G1301: a hall a group owns keeps its lot. #1122 (R2): asked for on every hall street online,
