@@ -649,6 +649,57 @@ export function defaultTexture(kind, place = '') {
   }[kind];
 }
 
+/*
+ * Nudgery III, Steward (ours, js/home-steward.js): a small decoration's tilt and a room's saved
+ * layouts, kept with the room so visitors see the same.
+ */
+/** Tilt: degrees a step and the most either way. */
+export const TILT_STEP = 2;
+export const TILT_MAX = 8;
+/** Saved layouts a room keeps, and a layout's name's length. */
+export const LAYOUT_SLOTS = 3;
+export const LAYOUT_NAME_MAX = 24;
+
+/** A tilt as kept: a whole even number of degrees within TILT_MAX, 0 for none. */
+export function cleanTilt(v) {
+  const n = Math.round(Number(v) / TILT_STEP) * TILT_STEP;
+  if (!Number.isFinite(n)) return 0;
+  return Math.max(-TILT_MAX, Math.min(TILT_MAX, n)) || 0;
+}
+
+/** A layout's name, cleaned ('' when it has none). */
+export function cleanLayoutName(name) {
+  return String(name ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, LAYOUT_NAME_MAX);
+}
+
+/** A room's saved layouts as kept: LAYOUT_SLOTS slots, each null or { name, rows: { id: fields } }; [] for none. */
+export function normalizeLayouts(raw) {
+  const list = Array.isArray(raw) ? raw : [];
+  const out = [];
+  for (let i = 0; i < LAYOUT_SLOTS; i++) {
+    const slot = list[i];
+    if (!slot || typeof slot !== 'object' || !slot.rows || typeof slot.rows !== 'object') {
+      out.push(null);
+      continue;
+    }
+    const rows = {};
+    for (const [id, v] of Object.entries(slot.rows).slice(0, 400)) {
+      if (!/^\d{1,9}$/.test(id) || !v || typeof v !== 'object') continue;
+      const x = Math.round(Number(v.x));
+      const y = Math.round(Number(v.y));
+      if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+      const row = { x, y, facingRight: v.facingRight !== false, z: Math.round(Number(v.z)) || 0 };
+      if (Number.isFinite(Number(v.on)) && Number(v.on) > 0) row.on = Math.floor(Number(v.on));
+      if (typeof v.plat === 'string' && v.plat && v.plat.length <= 64) row.plat = v.plat;
+      const tilt = cleanTilt(v.tilt);
+      if (tilt) row.tilt = tilt;
+      rows[id] = row;
+    }
+    out.push({ name: cleanLayoutName(slot.name) || `Layout ${i + 1}`, rows });
+  }
+  return out.some(Boolean) ? out : [];
+}
+
 function normalizePlaced(row) {
   const classTsid = cleanKey(row?.classTsid);
   const def = furnitureDef(classTsid);
@@ -665,6 +716,9 @@ function normalizePlaced(row) {
   };
   // G1136: the plat a floor piece stands on (fitPlacements puts it there, or on the nearest plat).
   if (out.slot === 'floor' && !out.on && standingSets(classTsid).includes(row?.plat)) out.plat = row.plat;
+  // Nudgery III (ours, js/home-steward.js): a small decoration's lean.
+  const tilt = cleanTilt(row?.tilt);
+  if (tilt) out.tilt = tilt;
   if (out.plat && frontSink(row, out.plat)) out.sink = frontSink(row, out.plat);
   copyStyle(row, out);
   if (isSdbClass(classTsid) && row?.display?.classTsid) {
@@ -800,6 +854,9 @@ export function normalizeHomeDecorState(seed = {}) {
   if (Object.keys(paid).length) out.paid = paid;
   const styles = normalizeStyles(seed?.styles, storage);
   if (Object.keys(styles).length) out.styles = styles;
+  // Nudgery III (ours, js/home-steward.js): the room's saved layouts.
+  const layouts = normalizeLayouts(seed?.layouts);
+  if (layouts.length) out.layouts = layouts;
   // Your apartment (js/apartment-style.js): its style is its own. An apartment saved before styles
   // (no `look`) carries the house's starter keys its old seed wrote, never shown: it reads as Apt Suite.
   // A Group Hall's room (js/group-hall-style.js): its own look first, a swatch among the homes' after.

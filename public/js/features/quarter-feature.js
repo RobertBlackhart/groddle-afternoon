@@ -58,7 +58,7 @@ import { createMinnAccount } from '../minn-account.js?v=428d554c';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=9f988fca';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=2cf3365b';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=36e52113';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=b1c0e64e';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=ea424745';
 import { homeStreetLayout } from '../home-cultivation.js?v=aa3bed13';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
@@ -121,7 +121,7 @@ import {
 } from '../quarter.js?v=750492fb';
 import { isTreehouseBlock } from '../treehouse.js?v=0bbcd199';
 import { homeSaleDialog } from '../home-sale.js?v=c88ad5cb';
-import { buybackLine } from '../home-buyback.js?v=d02b39e0';
+import { buybackLine } from '../home-buyback.js?v=f4bf4f39';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';

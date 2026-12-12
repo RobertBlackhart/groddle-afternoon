@@ -109,7 +109,7 @@ import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround 
 import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=fa5ff992';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=a4443966';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=d17d6e5d';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=d3f0e631';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=6ffdfe97';
 import { createCountChooser } from '../ui/count-chooser.js?v=de434291';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
@@ -172,7 +172,7 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=a4df433b';
+} from '../home-decor.js?v=bdea1dae';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=956b9429';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=0ad9180e';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
@@ -284,9 +284,29 @@ import {
   swapFurniture,
   swapTargetAt,
   toggleGrid,
-} from '../home-arrange.js?v=ab3f2bd0';
+} from '../home-arrange.js?v=90d68da2';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
-import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=721329e6';
+import { FINE_TOUCH_TEACHES, STEWARD_TEACHES, hasFineTouch, hasSteward } from '../nudgery.js?v=721329e6';
+// Ours (Austin 2026-12-12, simplified Nudgery plan): Nudgery III, Steward's tools in Decorate (js/home-steward.js).
+import {
+  LAYOUT_SLOTS,
+  STEWARD_TOOLS_TEXT,
+  TILT_MAX,
+  boxSelect,
+  canTilt,
+  fitGroupDelta,
+  groupLeaders,
+  groupMovesUpDown,
+  lineUp,
+  moveGroup,
+  normalizeLayouts,
+  pickable,
+  saveLayout,
+  spaceEvenly,
+  tiltFurniture,
+  togglePick,
+  useLayout,
+} from '../home-steward.js?v=38411ca4';
 import { drawArrangeGrid, drawArrangeGuides, nudgePad, isTouchUi } from '../home-arrange-ui.js?v=e6491a8d';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
@@ -299,7 +319,7 @@ import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=00ab1133';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=9f5a6427';
 import { fadeInNewNear } from '../poof-fade.js?v=3af86661';
-import { projectApi } from './street-jobs-feature.js?v=5e7bbddc';
+import { projectApi } from './street-jobs-feature.js?v=d4696501';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=a9ba723c';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=884a9621';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=d5424915';
@@ -401,7 +421,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=1f00b252';
+} from '../home-floors.js?v=0e2d18e8';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=4f45bbd5';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -411,7 +431,7 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=35f3e4cd';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=49d87b54';
 import { YARD_WALL_DX } from '../yard-wander.js?v=fce46e9c';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=2948020c';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=59de8eef';
 import { clockSkyView, multiplyColour } from '../sky-clock-view.js?v=18c00193';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
@@ -419,7 +439,7 @@ import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, ap
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=36b460a3';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=0bbcd199';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
-import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=d02b39e0';
+import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=f4bf4f39';
 import { copyIcon } from '../books.js?v=c97fb999';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -4235,6 +4255,15 @@ function furnitureView(PIXI, item) {
   if (item.classTsid === SNAP_FRAME_CLASS) addFramedSnap(PIXI, box, item, upgradeId);
   box.x = item.x;
   box.y = item.y;
+  // Nudgery III (ours, js/home-steward.js): a small decoration leans a few degrees about its middle.
+  const tilt = Number(item.tilt) || 0;
+  if (tilt) {
+    const { h } = furnitureSize(item.classTsid, upgradeId);
+    const mid = item.slot === 'ceiling' ? h / 2 : -h / 2;
+    box.pivot.set(0, mid);
+    box.y = item.y + mid;
+    box.rotation = (tilt * Math.PI) / 180;
+  }
   box.furnitureId = item.id;
   return box;
 }
@@ -4367,6 +4396,16 @@ function renderFurniture(engine) {
       scene.furnSel = selectionOutline(PIXI, furnitureBounds(item));
       furnitureHolder(layers, item).addChild(scene.furnSel);
     } else selected = null;
+  }
+  // Nudgery III: every picked piece has its outline (kept with the selection's, for snapHighlights).
+  scene.furnPicked = [];
+  for (const id of pickedNow()) {
+    const item = id === selected?.id ? null : placedItem(decor, id);
+    if (!item) continue;
+    const g = selectionOutline(PIXI, furnitureBounds(item));
+    g.alpha = 0.75;
+    furnitureHolder(layers, item).addChild(g);
+    scene.furnPicked.push(g);
   }
   engine.setData('homeFurnitureFront', layers.front ? layers.front.children.length : 0);
   scene.background?.redraw?.();
@@ -6029,18 +6068,22 @@ function furniturePop(engine) {
   if (selected?.kind !== 'furniture' || placing) return null;
   const item = placedItem(decor, selected.id);
   if (!item) return null;
+  // Nudgery III: several pieces picked share one set of actions.
+  const group = pickedNow();
+  if (group.length) return groupPop(engine, group);
   const def = furnitureDef(item.classTsid);
   const actions = [
     { label: 'Move', attrs: { 'data-home-action': 'move' }, onClick: () => { beginMove(engine, item.id); carryWithKeys(engine, item); } },
     ...upgradeButtons(engine, item),
     ...lightButtons(engine, item),
     { label: 'Flip', disabled: !def.canFlip, attrs: { 'data-home-action': 'flip' }, onClick: () => runFurnitureAction(engine, 'flip') },
+    ...tiltButtons(engine, item),
     { label: 'Forward', title: 'Bring it in front', attrs: { 'data-home-action': 'forward' }, onClick: () => runFurnitureAction(engine, 'forward') },
     { label: 'Back', title: 'Send it behind', attrs: { 'data-home-action': 'back' }, onClick: () => runFurnitureAction(engine, 'back') },
     { label: 'Pick up', attrs: { 'data-home-action': 'pickup' }, onClick: () => runFurnitureAction(engine, 'pickup') },
   ];
   const extra = [];
-  let key = `f:${item.id}:${item.upgradeId || ''}:${item.facingRight}:${pieceLightLevel(item)}:${hasUnderLight(item) ? 1 : 0}:${fireplaceLit(item) ? 1 : 0}`;
+  let key = `f:${item.id}:${item.upgradeId || ''}:${item.facingRight}:${pieceLightLevel(item)}:${hasUnderLight(item) ? 1 : 0}:${fireplaceLit(item) ? 1 : 0}:${steward(engine) ? Number(item.tilt) || 0 : ''}`;
   if (item.classTsid === 'bag_furniture_sdb') {
     if (item.display) {
       actions.push({ label: `Take out ${item.display.count}`, attrs: { 'data-home-action': 'withdraw' }, onClick: () => runFurnitureAction(engine, 'withdraw') });
@@ -6573,6 +6616,11 @@ export function cultivationIcon(protoClass) {
 
 function setMode(engine, next) {
   if (next && !scene) return;
+  // Nudgery III: a group mid-drag goes back; the picked pieces are let go.
+  if (groupDrag) endGroupDrag(engine, true);
+  clearPicked();
+  pickBox = null;
+  layoutsOpen = false;
   const endsCultivation = mode === 'cultivate' && next !== 'cultivate';
   // G1284: leaving Decoration or Cultivation Mode, as saveHomeImg after HandOfDecorator.as 952 / CultManager.as 201.
   const endsEditing = (mode === 'decorate' || mode === 'cultivate') && next !== mode ? mode : '';
@@ -8392,7 +8440,19 @@ function nudgeSelected(engine, dir, fast = false) {
   }
   const dist = nudgeDistance(fast, arrangePrefs);
   let res = { ok: false, reason: 'none' };
-  if (mode === 'decorate' && selected?.kind === 'furniture') {
+  const group = pickedNow();
+  if (group.length) {
+    // Nudgery III: the picked pieces nudge together (up and down only when all hang on the wall).
+    const start = captureArrange(engine, 'furniture');
+    res = moveGroup(decor, group, dir[0] * dist, dir[1] * dist, { doorClass: DOOR_CLASS });
+    if (res.ok && !res.moves.length) res = { ok: false, reason: 'edge' };
+    if (res.ok) {
+      for (const m of res.moves) carryRiders(engine, m.id, m.dx, m.dy);
+      commitArrange(engine, start, { key: `nudge:g:${group.join('.')}` });
+      renderFurniture(engine);
+      saveAfterNudge(engine);
+    }
+  } else if (mode === 'decorate' && selected?.kind === 'furniture') {
     const row = placedItem(decor, selected.id);
     if (!row || row.classTsid === DOOR_CLASS) res = { ok: false, reason: 'door' };
     else {
@@ -8431,6 +8491,307 @@ function nudgeSelected(engine, dir, fast = false) {
   return res;
 }
 
+// ---------------------------------------------------------------------------
+// STEWARD (ours, Austin 2026-12-12: the simplified Nudgery plan; js/home-steward.js, js/nudgery.js).
+// With Nudgery III in Decorate: Shift-click pieces, or drag a box on empty floor, to pick several;
+// drag one of them (or nudge) to move them together; Line up and Space evenly in their actions; Tilt
+// left and right on a small decoration. Every move keeps to today's placement rules, is one undo
+// entry and saves as any move does.
+// ---------------------------------------------------------------------------
+
+/** The picked pieces (room ids, the first picked first), and the room they were picked in. */
+let picked = [];
+let pickedScope = null;
+/** A box being dragged on the floor ({ from, to } in room px), or a group being moved. */
+let pickBox = null;
+let groupDrag = null;
+let stewardLast = '';
+
+function steward(engine) {
+  return hasSteward(engine?.learnedSkills);
+}
+
+/** The picked group as it stands now: two or more pieces still here, with the selected one among them; else []. */
+function pickedNow() {
+  if (mode !== 'decorate' || selected?.kind !== 'furniture' || pickedScope !== decor || !decor) return [];
+  const ids = picked.filter((id) => pickable(placedItem(decor, id), { doorClass: DOOR_CLASS }));
+  return ids.length >= 2 && ids.includes(selected.id) ? ids : [];
+}
+
+function setPicked(engine, ids, focus = null) {
+  picked = [...new Set(ids)];
+  pickedScope = decor;
+  const at = focus != null && picked.includes(focus) ? focus : picked[picked.length - 1];
+  selected = at != null ? { kind: 'furniture', id: at } : null;
+  stewardLast = `picked:${picked.length}`;
+  drawStackSelection(engine);
+  renderFurniture(engine);
+  renderBar(engine);
+  syncFloating(engine, true);
+  publish(engine);
+}
+
+function clearPicked() {
+  picked = [];
+  pickedScope = null;
+}
+
+/** Shift-click: a piece joins the picked group, or leaves it (Nudgery III). */
+function togglePicked(engine, item) {
+  const now = pickedNow();
+  const base = now.length ? now : selected?.kind === 'furniture' && placedItem(decor, selected.id) ? [selected.id] : [];
+  const next = togglePick(base.filter((id) => pickable(placedItem(decor, id), { doorClass: DOOR_CLASS })), item.id);
+  setPicked(engine, next, next.includes(item.id) ? item.id : null);
+}
+
+/** The box on the floor (room px), drawn in the room as it is dragged. */
+function drawPickBox(engine) {
+  if (scene?.pickBoxView && !scene.pickBoxView.destroyed) scene.pickBoxView.destroy();
+  if (scene) scene.pickBoxView = null;
+  if (!pickBox || !scene?.furnitureLayer) return;
+  const { PIXI } = engine;
+  const g = new PIXI.Graphics();
+  const l = Math.min(pickBox.from.x, pickBox.to.x);
+  const t = Math.min(pickBox.from.y, pickBox.to.y);
+  const w = Math.abs(pickBox.to.x - pickBox.from.x);
+  const h = Math.abs(pickBox.to.y - pickBox.from.y);
+  g.rect(l, t, w, h).fill({ color: 0xffd76a, alpha: 0.1 });
+  g.rect(l, t, w, h).stroke({ width: 1.5, color: 0xffd76a, alpha: 0.9 });
+  g.zIndex = 10000;
+  (scene.furnitureFrontLayer || scene.furnitureLayer).addChild(g);
+  scene.pickBoxView = g;
+}
+
+/** A box let go: what it touches is picked (one piece: just selected). */
+function endPickBox(engine) {
+  const box = pickBox;
+  pickBox = null;
+  drawPickBox(engine);
+  if (!box) return;
+  const ids = boxSelect(decor, box.from, box.to, { doorClass: DOOR_CLASS });
+  if (ids.length >= 2) setPicked(engine, ids, ids[0]);
+  else {
+    clearPicked();
+    selected = ids.length ? { kind: 'furniture', id: ids[0] } : null;
+    stewardLast = `picked:${ids.length}`;
+    renderFurniture(engine);
+    renderBar(engine);
+    syncFloating(engine, true);
+    publish(engine);
+  }
+}
+
+/** A drag of a picked piece: the whole group follows by the pointer's way (room px), stopping at a wall. */
+function moveGroupDrag(engine, to) {
+  const g = groupDrag;
+  if (!g) return;
+  applySnapshot(decor.placed, g.base, FURNITURE_FIELDS);
+  let dx = to.x - g.from.x;
+  let dy = g.upDown ? to.y - g.from.y : 0;
+  const step = fineTouch(engine) && !freeHand ? gridStep(arrangePrefs) : 0;
+  if (step) {
+    dx = Math.round(dx / step) * step;
+    dy = Math.round(dy / step) * step;
+  }
+  const res = fitGroupDelta(decor, g.ids, dx, dy, { doorClass: DOOR_CLASS });
+  g.dx = res.ok ? res.dx : 0;
+  g.dy = res.ok ? res.dy : 0;
+  renderFurniture(engine);
+}
+
+/** The group let go: what rests on each piece follows, one undo entry, saved. */
+function endGroupDrag(engine, cancelled = false) {
+  const g = groupDrag;
+  groupDrag = null;
+  if (!g) return;
+  if (cancelled || (!g.dx && !g.dy)) {
+    applySnapshot(decor.placed, g.base, FURNITURE_FIELDS);
+    stewardLast = 'group:none';
+  } else {
+    for (const row of groupLeaders(decor, g.ids, { doorClass: DOOR_CLASS })) {
+      const was = g.base[row.id];
+      if (was) carryRiders(engine, row.id, row.x - was.x, row.y - was.y);
+    }
+    commitArrange(engine, g.start);
+    engine.save();
+    resnapMiniMap(engine, 'group');
+    stewardLast = `group:${g.dx},${g.dy}`;
+  }
+  renderFurniture(engine);
+  renderBar(engine);
+  syncFloating(engine, true);
+  publish(engine);
+}
+
+/** Line up or Space evenly on the picked group: one undo entry, saved. */
+function arrangeGroup(engine, how) {
+  const group = pickedNow();
+  if (!steward(engine) || group.length < 2) return { ok: false, reason: 'none' };
+  const start = captureArrange(engine, 'furniture');
+  const res = how === 'line' ? lineUp(decor, group, group[0], { doorClass: DOOR_CLASS }) : spaceEvenly(decor, group, { doorClass: DOOR_CLASS });
+  if (res.ok) {
+    for (const m of res.moves) carryRiders(engine, m.id, m.dx, m.dy);
+    commitArrange(engine, start);
+    engine.save();
+    engine.playSound?.('UI_TOGGLE', { volume: 0.4 });
+    engine.toast?.(how === 'line' ? STEWARD_TOOLS_TEXT.lined : STEWARD_TOOLS_TEXT.spaced, 1600);
+  } else {
+    engine.playSound?.('CLICK_FAILURE', { volume: 0.4 });
+    if (res.msg) engine.toast?.(res.msg, 2200);
+  }
+  stewardLast = `${how}:${res.ok ? 'ok' : res.reason}`;
+  renderFurniture(engine);
+  syncFloating(engine, true);
+  publish(engine);
+  return res;
+}
+
+/** Tilt the selected decoration a step (dir -1 or 1; 0 straightens): one undo entry, saved. */
+function tiltSelected(engine, dir) {
+  if (!steward(engine)) {
+    engine.toast?.(STEWARD_TEACHES, 2600);
+    return { ok: false, reason: 'skill' };
+  }
+  if (mode !== 'decorate' || selected?.kind !== 'furniture') return { ok: false, reason: 'none' };
+  const start = captureArrange(engine, 'furniture');
+  const res = tiltFurniture(decor, selected.id, dir, { doorClass: DOOR_CLASS });
+  if (res.ok) {
+    commitArrange(engine, start, { key: `tilt:${selected.id}` });
+    saveAfterNudge(engine);
+  } else {
+    engine.playSound?.('CLICK_FAILURE', { volume: 0.3 });
+    if (res.msg) engine.toast?.(res.msg, 1800);
+  }
+  stewardLast = `tilt:${res.ok ? res.tilt : res.reason}`;
+  renderFurniture(engine);
+  syncFloating(engine, true);
+  publish(engine);
+  return res;
+}
+
+/** The picked group's floating actions: Line up and Space evenly (and the nudge pad on touch). */
+function groupPop(engine, group) {
+  const actions = [
+    { label: STEWARD_TOOLS_TEXT.lineUp, title: STEWARD_TOOLS_TEXT.lineUpTip, attrs: { 'data-home-steward': 'line' }, onClick: () => arrangeGroup(engine, 'line') },
+    { label: STEWARD_TOOLS_TEXT.spaceEvenly, title: STEWARD_TOOLS_TEXT.spaceTip, disabled: group.length < 3, attrs: { 'data-home-steward': 'space' }, onClick: () => arrangeGroup(engine, 'space') },
+  ];
+  const extra = [];
+  if (isTouchUi(document)) {
+    extra.push(nudgePad(document, {
+      vertical: groupMovesUpDown(decor, group, { doorClass: DOOR_CLASS }),
+      labels: { pad: ARRANGE_TEXT.nudgePad, left: ARRANGE_TEXT.nudgeLeft, right: ARRANGE_TEXT.nudgeRight, up: ARRANGE_TEXT.nudgeUp, down: ARRANGE_TEXT.nudgeDown },
+      onNudge: (dir, fast) => nudgeSelected(engine, dir, fast).ok,
+    }));
+  }
+  return { key: `g:${group.join('.')}`, title: STEWARD_TOOLS_TEXT.picked(group.length), sub: '', actions, extra };
+}
+
+/** Tilt left, Tilt right (and Straighten once tilted) for a small decoration, with Nudgery III. */
+function tiltButtons(engine, item) {
+  if (!steward(engine) || !canTilt(item, { doorClass: DOOR_CLASS })) return [];
+  const t = Number(item.tilt) || 0;
+  return [
+    { label: STEWARD_TOOLS_TEXT.tiltLeft, title: STEWARD_TOOLS_TEXT.tiltTip, disabled: t <= -TILT_MAX, attrs: { 'data-home-action': 'tilt-left' }, onClick: () => tiltSelected(engine, -1) },
+    { label: STEWARD_TOOLS_TEXT.tiltRight, title: STEWARD_TOOLS_TEXT.tiltTip, disabled: t >= TILT_MAX, attrs: { 'data-home-action': 'tilt-right' }, onClick: () => tiltSelected(engine, 1) },
+    ...(t ? [{ label: STEWARD_TOOLS_TEXT.straighten, attrs: { 'data-home-action': 'tilt-straight' }, onClick: () => tiltSelected(engine, 0) }] : []),
+  ];
+}
+
+/** Whether the room's saved layouts are open (their actions float under the Layouts button). */
+let layoutsOpen = false;
+
+/** The Layouts button: open or close the room's saved layouts (Nudgery III; greyed without it). */
+function toggleLayouts(engine) {
+  if (!steward(engine)) {
+    engine.playSound?.('CLICK_FAILURE', { volume: 0.4 });
+    engine.toast?.(STEWARD_TEACHES, 2600);
+    return false;
+  }
+  if (mode !== 'decorate' || !decor) return false;
+  layoutsOpen = !layoutsOpen;
+  if (layoutsOpen) {
+    if (placing || drag) cancelCarry(engine);
+    clearPicked();
+    selected = null;
+    drawStackSelection(engine);
+    renderFurniture(engine);
+  }
+  engine.playSound?.('UI_TOGGLE', { volume: 0.4 });
+  renderBar(engine);
+  syncFloating(engine, true);
+  publish(engine);
+  return layoutsOpen;
+}
+
+/** Keep the room as it stands in slot `i`, or arrange it as slot `i` keeps it (one undo entry, saved). */
+function runLayout(engine, how, i) {
+  if (!steward(engine) || mode !== 'decorate' || !decor) return { ok: false, reason: 'mode' };
+  let res;
+  if (how === 'save') {
+    res = saveLayout(decor, i, '', { doorClass: DOOR_CLASS });
+    if (res.ok) {
+      engine.save();
+      engine.toast?.(STEWARD_TOOLS_TEXT.layoutSaved(res.name), 1800);
+    }
+  } else {
+    const start = captureArrange(engine, 'furniture');
+    res = useLayout(decor, i, { doorClass: DOOR_CLASS });
+    if (res.ok) {
+      for (const m of res.moved) carryRiders(engine, m.id, m.dx, m.dy);
+      commitArrange(engine, start);
+      engine.save();
+      resnapMiniMap(engine, 'layout');
+      engine.toast?.(res.missed ? STEWARD_TOOLS_TEXT.layoutPart(res.name, res.missed) : STEWARD_TOOLS_TEXT.layoutUsed(res.name), 2400);
+    } else if (res.msg) engine.toast?.(res.msg, 2200);
+  }
+  engine.playSound?.(res.ok ? 'UI_TOGGLE' : 'CLICK_FAILURE', { volume: 0.4 });
+  stewardLast = `layout:${how}:${i}:${res.ok ? (res.missed ?? 'ok') : res.reason}`;
+  renderFurniture(engine);
+  renderBar(engine);
+  syncFloating(engine, true);
+  publish(engine);
+  return res;
+}
+
+/** The layouts' floating actions: for each of the three, Use it (when kept) and Save here. */
+function layoutsPop(engine) {
+  const list = normalizeLayouts(decor?.layouts);
+  const actions = [];
+  for (let i = 0; i < LAYOUT_SLOTS; i++) {
+    const slot = list[i];
+    const name = slot?.name || `Layout ${i + 1}`;
+    actions.push({ label: `${STEWARD_TOOLS_TEXT.layoutUse} ${name}`, disabled: !slot, title: slot ? STEWARD_TOOLS_TEXT.layoutUsed(name) : STEWARD_TOOLS_TEXT.layoutEmpty, attrs: { 'data-home-layout': `use:${i}` }, onClick: () => runLayout(engine, 'use', i) });
+    actions.push({ label: `${STEWARD_TOOLS_TEXT.layoutSave}: ${name}`, title: `Keep the room as it is now as ${name}`, attrs: { 'data-home-layout': `save:${i}` }, onClick: () => runLayout(engine, 'save', i) });
+  }
+  actions.push({ label: 'Close', attrs: { 'data-home-layout': 'close' }, onClick: () => toggleLayouts(engine) });
+  return { key: `layouts:${list.map((x) => x?.name || '').join('|')}`, title: STEWARD_TOOLS_TEXT.layouts, sub: STEWARD_TOOLS_TEXT.layoutsTip, actions, extra: [] };
+}
+
+/** Under the Layouts button on the bar. */
+function layoutsAnchor() {
+  const b = typeof document !== 'undefined' ? document.querySelector('[data-home-arrange="layouts"]') : null;
+  const r = b?.getBoundingClientRect?.();
+  return r ? { x: r.left + r.width / 2, y: r.top, bottom: r.bottom } : null;
+}
+
+/** QA: a placed piece's middle in page px (a real click's target), or null. */
+function piecePage(engine, row) {
+  if (mode !== 'decorate' || !row) return null;
+  const b = furnitureBounds(row);
+  const at = clientPoint(engine, b.x + b.w / 2 + roomX0(), b.y + b.h / 2);
+  return at ? { x: Math.round(at.x), y: Math.round(at.y) } : null;
+}
+
+/** QA: the picked group, its last action, and the selected piece's tilt. */
+function publishSteward(engine) {
+  const group = pickedNow();
+  engine.setData('homeStewardPicked', group.join(','));
+  engine.setData('homeStewardLast', stewardLast);
+  const row = mode === 'decorate' && selected?.kind === 'furniture' ? placedItem(decor, selected.id) : null;
+  engine.setData('homeTilt', row ? String(Number(row.tilt) || 0) : '');
+  engine.setData('homeLayouts', mode === 'decorate' && decor ? normalizeLayouts(decor.layouts).map((x) => (x ? x.name : '')).join('|') : '');
+}
+
 /** The keys: Ctrl+Z, Ctrl+Shift+Z (or Ctrl+Y), Shift+G, and the arrows on a selected piece (Nudgery II). */
 function arrangeKey(engine, e) {
   const k = String(e.key || '');
@@ -8456,6 +8817,7 @@ function arrangeKey(engine, e) {
   const on = (mode === 'decorate' && selected?.kind === 'furniture') || (mode === 'cultivate' && selected?.kind === 'cultivation');
   if (!on) return false;
   stop();
+  // Nudgery III: with several pieces picked, Shift is still the fast nudge (a Shift-click picks).
   nudgeSelected(engine, arrow, e.shiftKey);
   return true;
 }
@@ -8473,6 +8835,8 @@ function arrangeBannerActions(engine) {
     { label: ARRANGE_TEXT.grid, icon: '▦', className: 'hb-arrange', pressed: gridOn, disabled: !skill, title: skill ? ARRANGE_TEXT.gridTip : FINE_TOUCH_TEACHES, attrs: { 'data-home-arrange': 'grid', 'aria-keyshortcuts': 'Shift+G' }, onClick: () => toggleArrangeGrid(engine) },
     ...(gridOn ? [{ label: GRID_LABELS[arrangePrefs.grid], className: 'hb-arrange hb-arrange-size', title: `${ARRANGE_TEXT.gridSize}: ${GRID_LABELS[arrangePrefs.grid]} (${gridStep(arrangePrefs)} px). Click for the next size.`, attrs: { 'data-home-arrange': 'grid-size' }, onClick: () => setArrangePrefs(engine, nextGridSize(arrangePrefs)) }] : []),
     { label: ARRANGE_TEXT.guides, icon: '⫼', className: 'hb-arrange', pressed: skill && arrangePrefs.guides, disabled: !skill, title: skill ? ARRANGE_TEXT.guidesTip : FINE_TOUCH_TEACHES, attrs: { 'data-home-arrange': 'guides' }, onClick: () => setArrangePrefs(engine, { ...arrangePrefs, guides: !arrangePrefs.guides }) },
+    // Nudgery III: the room's saved layouts (Decorate only; greyed without it, once Nudgery II's tools are yours).
+    ...(mode === 'decorate' && skill ? [{ label: STEWARD_TOOLS_TEXT.layouts, icon: '▤', className: 'hb-arrange', pressed: layoutsOpen, disabled: !steward(engine), title: steward(engine) ? STEWARD_TOOLS_TEXT.layoutsTip : STEWARD_TEACHES, attrs: { 'data-home-arrange': 'layouts' }, onClick: () => toggleLayouts(engine) }] : []),
   ];
 }
 
@@ -8525,6 +8889,7 @@ function publishArrange(engine) {
   engine.setData('homeArrange', `${arrangeHistory.canUndo(scope) ? arrangeHistory.size : 0},${arrangeHistory.canRedo(scope) ? arrangeHistory.redoSize : 0},${arrangePrefs.grid},${arrangePrefs.guides ? 1 : 0},${fineTouch(engine) ? 1 : 0}`);
   engine.setData('homeArrangeLast', arrangeLast);
   engine.setData('homeReadout', readoutText());
+  publishSteward(engine);
 }
 
 /** Arrows while carrying with the keys: move the ghost (Shift: further), the camera keeps it in view. */
@@ -9883,9 +10248,10 @@ function syncFloating(engine, force = false) {
     return;
   }
   if (selected?.kind !== 'stack' || selected.id !== stackCount?.id) closeStackCount(engine);
-  if (force) popModel = mode === 'decorate' ? (selected?.kind === 'stack' ? stackPop(engine) : furniturePop(engine)) : selected?.kind === 'fixture' ? fixturePop(engine) : cultivationPop(engine);
+  if (layoutsOpen && (mode !== 'decorate' || selected || placing)) layoutsOpen = false;
+  if (force) popModel = layoutsOpen ? layoutsPop(engine) : mode === 'decorate' ? (selected?.kind === 'stack' ? stackPop(engine) : furniturePop(engine)) : selected?.kind === 'fixture' ? fixturePop(engine) : cultivationPop(engine);
   // Ticket 52: the style column stands in for the piece's actions while it is open.
-  if (popModel && !drag && !placing && !stackCarry && !upgradePickerOpen()) b.setPop(popModel, popAnchor(engine));
+  if (popModel && !drag && !groupDrag && !placing && !stackCarry && !upgradePickerOpen()) b.setPop(popModel, layoutsOpen ? layoutsAnchor() : popAnchor(engine));
   else b.setPop(null);
   // ARRANGE: the readout's words follow the piece (the actions are not rebuilt for a nudge).
   syncReadout();
@@ -9976,6 +10342,24 @@ function bindPointer(engine) {
   }, { capture: true, passive: false });
   const onPressMove = (e) => {
     if (!press || e.pointerId !== press.pointerId) return;
+    if (press.kind === 'box' || press.kind === 'group') {
+      // Nudgery III: a box being dragged on the floor, or the picked group following the pointer.
+      if (!press.dragging && Math.hypot(e.clientX - press.x, e.clientY - press.y) < DRAG_DIST) return;
+      e.preventDefault();
+      const at = toRoom(worldPoint(engine, e));
+      if (!press.dragging) {
+        press.dragging = true;
+        if (press.kind === 'group') {
+          groupDrag = { ids: press.ids, from: press.from, start: captureArrange(engine, 'furniture'), base: snapshotRows(decor.placed, FURNITURE_FIELDS), upDown: groupMovesUpDown(decor, press.ids, { doorClass: DOOR_CLASS }), dx: 0, dy: 0 };
+          syncFloating(engine, true);
+        }
+      }
+      if (press.kind === 'box') {
+        pickBox = { from: press.from, to: at };
+        drawPickBox(engine);
+      } else moveGroupDrag(engine, at);
+      return;
+    }
     if (press.kind === 'pan') {
       // Report #277: a finger on the room's bare wall or floor moves the decorate camera.
       if (!press.panning && Math.hypot(e.clientX - press.x, e.clientY - press.y) < (press.slop ?? DRAG_DIST)) return;
@@ -10052,6 +10436,20 @@ function bindPointer(engine) {
     window.removeEventListener('pointercancel', onPressUp, true);
     const was = press;
     press = null;
+    if (was.kind === 'box') {
+      // A still click on bare floor only deselects (done on the press).
+      if (was.dragging) endPickBox(engine);
+      else publish(engine);
+      return;
+    }
+    if (was.kind === 'group') {
+      if (was.dragging) endGroupDrag(engine, e.type === 'pointercancel');
+      else {
+        syncFloating(engine, true);
+        publish(engine);
+      }
+      return;
+    }
     if (was.kind === 'pan' && was.stamp) {
       // #869: a still tap with a swatch picked previews, then applies (tapStamp); a drag only panned.
       if (!was.panning && e.type !== 'pointercancel' && stamping) tapStamp(engine, was.stamp);
@@ -10190,6 +10588,40 @@ function bindPointer(engine) {
       }
     } else if (mode === 'decorate') {
       const item = furnitureAt(toRoom(p));
+      const stewardOn = steward(engine) && e.button === 0 && !(e.pointerType === 'mouse' && e.ctrlKey);
+      // Nudgery III: Shift-click picks several pieces (adds one, or takes it away again).
+      if (stewardOn && e.shiftKey && item && pickable(item, { doorClass: DOOR_CLASS })) {
+        setHover(engine, null);
+        togglePicked(engine, item);
+        return;
+      }
+      // Nudgery III: a press on a picked piece moves the whole group once it is dragged.
+      const group = stewardOn && item ? pickedNow() : [];
+      if (group.includes(item?.id)) {
+        selected = { kind: 'furniture', id: item.id };
+        setHover(engine, null);
+        renderFurniture(engine);
+        press = { kind: 'group', id: item.id, ids: group, from: toRoom(p), x: e.clientX, y: e.clientY, pointerId: e.pointerId, dragging: false };
+        window.addEventListener('pointermove', onPressMove, true);
+        window.addEventListener('pointerup', onPressUp, true);
+        window.addEventListener('pointercancel', onPressUp, true);
+        publish(engine);
+        return;
+      }
+      clearPicked();
+      // Nudgery III: a mouse pressed on empty floor drags a box that picks what it touches.
+      if (stewardOn && !item && e.pointerType === 'mouse' && !press) {
+        selected = null;
+        drawStackSelection(engine);
+        renderFurniture(engine);
+        renderBar(engine);
+        press = { kind: 'box', from: toRoom(p), x: e.clientX, y: e.clientY, pointerId: e.pointerId, dragging: false };
+        window.addEventListener('pointermove', onPressMove, true);
+        window.addEventListener('pointerup', onPressUp, true);
+        window.addEventListener('pointercancel', onPressUp, true);
+        publish(engine);
+        return;
+      }
       selected = item ? { kind: 'furniture', id: item.id } : null;
       drawStackSelection(engine);
       setHover(engine, null);
@@ -10266,7 +10698,9 @@ function bindPointer(engine) {
         publish(engine);
         return;
       }
-      if (drag?.source === 'stack') {
+      if (groupDrag) {
+        endGroupDrag(engine, true);
+      } else if (drag?.source === 'stack') {
         endStackDrag(engine, e, true);
       } else if (drag || ui?.builder?.dragging) {
         ui?.builder?.cancelDrag();
@@ -10928,8 +11362,9 @@ function demoSetup(engine) {
   // QA (ARRANGE): &nudgery=2 learns Nudgery I and II (the grid, guides, nudging, swapping); &nudgery=1 Nudgery I only.
   // Never online off a developer's machine (qaHandlesAllowed): a grant there would be a free skill.
   const nudgeryQa = qaHandlesAllowed() ? engine.param('nudgery') : null;
-  if ((nudgeryQa === '1' || nudgeryQa === '2') && engine.grantSkill) {
-    for (const id of nudgeryQa === '2' ? ['nudgery_1', 'nudgery_2'] : ['nudgery_1']) if (!engine.learnedSkills.includes(id)) engine.grantSkill(id);
+  // &nudgery=3 learns Nudgery III, Steward too (several pieces, line up, space evenly, tilt, layouts).
+  if (['1', '2', '3'].includes(nudgeryQa) && engine.grantSkill) {
+    for (const id of ['nudgery_1', 'nudgery_2', 'nudgery_3'].slice(0, Number(nudgeryQa))) if (!engine.learnedSkills.includes(id)) engine.grantSkill(id);
   }
   // QA (ARRANGE): homesFeature.homeArrange's actions ('undo', 'redo', 'nudge', 'grid', 'select', 'state'), with &nudgery= or &homedemo=.
   // QA: &homegrid=fine|medium|coarse|off and &homeguides=0|1 set the remembered grid and guides.
@@ -14958,12 +15393,33 @@ export const homesFeature = {
     if (action === 'redo') return undoArrange(engine, true);
     if (action === 'nudge') return nudgeSelected(engine, args[0], Boolean(args[1]));
     if (action === 'swap') return swapForQa(engine, args[0], Number(args[1]), Number(args[2]));
-    // QA only, never off a developer's machine online: learn Nudgery I and II as &nudgery=2 does.
+    // QA only, never off a developer's machine online: learn Nudgery I and II as &nudgery=2 does ('learn', 3: and III).
     if (action === 'learn' && qaHandlesAllowed() && engine.grantSkill) {
-      for (const id of ['nudgery_1', 'nudgery_2']) if (!engine.learnedSkills.includes(id)) engine.grantSkill(id);
+      for (const id of ['nudgery_1', 'nudgery_2', 'nudgery_3'].slice(0, Number(args[0]) === 3 ? 3 : 2)) if (!engine.learnedSkills.includes(id)) engine.grantSkill(id);
       renderBar(engine);
       return engine.learnedSkills.filter((id) => id.startsWith('nudgery'));
     }
+    // Nudgery III: 'pick' (ids, the first is the anchor), 'line', 'space', 'tilt' (dir), as the clicks and buttons do.
+    if (action === 'pick') {
+      const ids = (Array.isArray(args[0]) ? args[0] : []).map(Number);
+      if (!steward(engine) || mode !== 'decorate') return [];
+      setPicked(engine, ids, ids[0]);
+      return pickedNow();
+    }
+    // QA only (a developer's machine): set a piece of `cls` down at room (x, y) in Decorate, from nowhere.
+    if (action === 'place' && qaHandlesAllowed() && mode === 'decorate' && decor && furnitureDef(args[0])) {
+      decor.storage[args[0]] = (decor.storage[args[0]] || 0) + 1;
+      const res = placeFurniture(decor, engine.inv, args[0], { x: Number(args[1]) || 400, ...(args[2] != null ? { y: Number(args[2]) } : {}) }, { from: 'storage' });
+      renderFurniture(engine);
+      engine.save();
+      publish(engine);
+      return res.ok ? { id: res.item.id, x: res.item.x, y: res.item.y } : null;
+    }
+    if (action === 'layouts') return toggleLayouts(engine);
+    if (action === 'layout') return runLayout(engine, args[0] === 'save' ? 'save' : 'use', Number(args[1]) || 0);
+    if (action === 'line') return arrangeGroup(engine, 'line');
+    if (action === 'space') return arrangeGroup(engine, 'space');
+    if (action === 'tilt') return tiltSelected(engine, Number(args[0]) || 0);
     if (action === 'grid') return toggleArrangeGrid(engine);
     if (action === 'size') return setArrangePrefs(engine, nextGridSize(arrangePrefs));
     if (action === 'guides') return setArrangePrefs(engine, { ...arrangePrefs, guides: !arrangePrefs.guides });
@@ -14976,7 +15432,7 @@ export const homesFeature = {
       publish(engine);
       return selected;
     }
-    return { prefs: { ...arrangePrefs }, undo: arrangeHistory.size, redo: arrangeHistory.redoSize, readout: readoutText(), last: arrangeLast, live: arrangeLive, pieces: (decor?.placed || []).map((r) => ({ id: r.id, classTsid: r.classTsid, x: r.x, y: r.y, plat: r.plat || '', facingRight: Boolean(r.facingRight) })), cultivations: (activeCult()?.items || []).map((r) => ({ id: r.id, protoClass: r.protoClass, rx: r.rx })) };
+    return { prefs: { ...arrangePrefs }, undo: arrangeHistory.size, redo: arrangeHistory.redoSize, readout: readoutText(), last: arrangeLast, live: arrangeLive, pieces: (decor?.placed || []).map((r) => ({ id: r.id, classTsid: r.classTsid, x: r.x, y: r.y, plat: r.plat || '', facingRight: Boolean(r.facingRight), tilt: Number(r.tilt) || 0, on: r.on ?? null, page: piecePage(engine, r) })), picked: pickedNow(), cultivations: (activeCult()?.items || []).map((r) => ({ id: r.id, protoClass: r.protoClass, rx: r.rx })) };
   },
 
   /** QA / tests. */
@@ -15036,7 +15492,7 @@ export const homesFeature = {
    */
   snapHighlights() {
     if (!scene) return null;
-    return [scene.furnSel, scene.stackSel, scene.hoverGlow, scene.sdbMarker, scene.caseMarker, scene.markers, scene.background?.marks]
+    return [scene.furnSel, ...(scene.furnPicked || []), scene.pickBoxView, scene.stackSel, scene.hoverGlow, scene.sdbMarker, scene.caseMarker, scene.markers, scene.background?.marks]
       .filter((node) => node && !node.destroyed);
   },
 

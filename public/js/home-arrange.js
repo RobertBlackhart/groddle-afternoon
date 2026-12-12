@@ -22,7 +22,7 @@
  * keys (inventions entry nudgery-2-fine-touch).
  */
 
-import { INTERIOR, furnitureDef, furnitureSize, moveFurniture, placedItem, placementRoom } from './home-decor.js?v=a4df433b';
+import { INTERIOR, furnitureDef, furnitureSize, moveFurniture, placedItem, placementRoom } from './home-decor.js?v=bdea1dae';
 import { cultivationDef, footprint, placementCheck } from './home-cultivation.js?v=aa3bed13';
 import { isYardPiece } from './home-campfire.js?v=e44c6973';
 import { NUDGERY_1, NUDGERY_2, hasFineTouch } from './nudgery.js?v=721329e6';
@@ -41,8 +41,8 @@ export const NUDGE_FAST = 10;
 export const GUIDE_SNAP = 6;
 /** The preferences' localStorage key (this device only, like groddle.zoom). */
 export const ARRANGE_PREFS_KEY = 'groddle.arrange';
-/** Fields of a placed piece a move, flip or layer change may touch. */
-export const FURNITURE_FIELDS = Object.freeze(['x', 'y', 'on', 'plat', 'yard', 'facingRight', 'z', 'sink']);
+/** Fields of a placed piece a move, flip, layer change or (Nudgery III) tilt may touch. */
+export const FURNITURE_FIELDS = Object.freeze(['x', 'y', 'on', 'plat', 'yard', 'facingRight', 'z', 'sink', 'tilt']);
 /** Fields of a cultivation a nudge or swap touches. */
 export const CULTIVATION_FIELDS = Object.freeze(['rx']);
 /** Fields of a stack resting in a room that a moved piece carries. */
