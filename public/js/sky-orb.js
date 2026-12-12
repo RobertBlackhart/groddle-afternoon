@@ -14,7 +14,18 @@
  * with its own light, a dark painted sky, a cave hub or a quest room), only with open sky over the avatar
  * (indoors.js indoorReason null, the answer the Glitchmas snow and the weather ask), and never on a street that
  * paints its own sun or moon (streetOwnOrb). Drawn in the street's sky view, over the gradient and its stars,
- * behind every layer, so hills and trees cover it; its parallax is a fiftieth of the camera's.
+ * behind every layer, so hills and trees cover it.
+ *
+ * In the world, not on the screen (Austin 2026-12-12: "effects follow the players but that doesn't make logical
+ * sense. I shouldn't be able to move the weather or the sun/moon"; at a fiftieth of the camera's travel it read
+ * as pinned to the glass). It sits on the street's farthest painted layer, the one its sky gradient is painted
+ * on (street-render.js skyLc, Glitch's first LayerRenderer), and scrolls exactly as that layer does: walking
+ * along the street moves it across the view like the distant scenery, and the camera going up or down moves it
+ * too (orbInSky). Its clock path is kept in that layer's coordinates: over its time in the sky it crosses the
+ * layer from the east end (left, where it rises) to the west end (right, where it sets), so where it stands
+ * depends on the hour and on where on the street you are; on a long street it is out of view from some parts
+ * of it for part of the day, as a far hill is. Its height is measured up from the layer's bottom in view
+ * heights, so with the camera on the ground (the bottom of most streets) the arc stands where it always did.
  *
  * Flags (all read only when `skyorb` is on): `skyorbstyle=soft|classic|minimal`, `skyorbsize=s|m|l`,
  * `skyorbtime=<0-24>` (pins the game hour the sky shows: game.js dametimeDisplayNow), `skyorbmoon=full|half|crescent`
@@ -39,16 +50,13 @@ export const SUN_HOURS = Object.freeze({ rise: 5.25, set: 20.75 });
 export const MOON_HOURS = Object.freeze({ rise: 19.75, set: 6.25 });
 
 /**
- * Where the arc runs in the view, in fractions of the location viewport (0,0 its top-left): from the left edge's
- * horizon (east, where it rises) over the top to the right edge's (west). `horizon` sits a little under the middle,
- * where most streets' far hills already stand, so a body low in the sky slips behind them.
+ * Where the arc runs: `left` and `right` are fractions of the sky layer's width (east, where it rises, to west),
+ * `horizon` and `peak` fractions of the location viewport's height measured as if the layer's bottom were the
+ * view's (orbInSky). `horizon` sits a little under the middle, where most streets' far hills already stand, so a
+ * body low in the sky slips behind them.
  */
 export const ORB_ARC = Object.freeze({ left: 0.1, right: 0.9, horizon: 0.6, peak: 0.22 });
 
-/** How much of the camera's travel the orb follows: a fiftieth (the stars hold still; the far hills move more). */
-export const ORB_PARALLAX = 0.02;
-/** The most the parallax moves it, in view px, on a very long street. */
-export const ORB_PARALLAX_MAX = 90;
 
 /**
  * Each style's pictures and sizes (view px across at size m, alpha at the top of the arc; a moon's `lift` is the
@@ -137,8 +145,8 @@ const smooth = (a, b, x) => {
 };
 
 /**
- * PURE: the bodies in the sky at game hour `hour`: [{ body: 'sun'|'moon', p, x, y, alpha, warm }]. x and y are
- * fractions of the location viewport (ORB_ARC); `alpha` fades it out near the horizon (0 there, 1 from a third
+ * PURE: the bodies in the sky at game hour `hour`: [{ body: 'sun'|'moon', p, x, y, alpha, warm }]. x is a
+ * fraction of the sky layer's width, y of the location viewport's height (ORB_ARC, orbInSky); `alpha` fades it out near the horizon (0 there, 1 from a third
  * of the way up); `warm` (the sun) is how much of the low sun's orange it takes. Empty never: at any hour one
  * of the two is up, and in the twilight overlap both.
  */
@@ -161,17 +169,18 @@ export function skyOrbsAt(hour) {
 }
 
 /**
- * PURE: the orb's parallax offset in view px for a camera at camX, camY on a street w x h seen through a
- * vpW x vpH view: a fiftieth of the camera's travel from the street's middle, the other way, at most
- * ORB_PARALLAX_MAX each way.
+ * PURE: where a body at arc place `at` ({ x, y } from skyOrbsAt) stands in the view, in view px: on the street's
+ * farthest painted layer, whose top-left is at layerX, layerY in the view this frame and which is layerW x layerH
+ * (street-render.js puts these on the sky orb layer each frame). Across the layer's width by `at.x`; up from the
+ * layer's bottom by (1 - at.y) view heights. So the body moves on screen exactly as that layer does: the layer's
+ * own parallax, both ways. No layer (0 x 0): the view itself, as a fallback.
  */
-export function orbParallax(camX, camY, { w = 0, h = 0, vpW = 0, vpH = 0 } = {}) {
-  const off = (cam, size, vp) => {
-    const mid = Math.max(0, (Number(size) || 0) - (Number(vp) || 0)) / 2;
-    const d = -((Number(cam) || 0) - mid) * ORB_PARALLAX;
-    return Math.max(-ORB_PARALLAX_MAX, Math.min(ORB_PARALLAX_MAX, d)) || 0;
-  };
-  return { dx: off(camX, w, vpW), dy: off(camY, h, vpH) };
+export function orbInSky(at, { layerX = 0, layerY = 0, layerW = 0, layerH = 0, vpW = 0, vpH = 0 } = {}) {
+  const w = layerW > 0 ? layerW : vpW;
+  const h = layerH > 0 ? layerH : vpH;
+  const x0 = layerW > 0 ? layerX : 0;
+  const y0 = layerH > 0 ? layerY : 0;
+  return { x: x0 + (Number(at?.x) || 0) * w, y: y0 + h - (1 - (Number(at?.y) || 0)) * vpH };
 }
 
 /** PURE: the sun or moon deco a street paints in its own art (OWN_ORB_DECOS), or null. */

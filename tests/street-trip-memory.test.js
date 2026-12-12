@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { recolourBakeResolution, recolourStats } from '../public/js/street-render.js?v=dcae6e0c';
+import { recolourBakeResolution, recolourStats } from '../public/js/street-render.js?v=f385ae21';
 import { PHONE_RENDER_RESOLUTION, MAX_RENDER_RESOLUTION, resolutionCap } from '../public/js/render-density.js?v=397356cb';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

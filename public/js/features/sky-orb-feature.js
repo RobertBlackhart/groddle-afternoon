@@ -5,12 +5,14 @@
  *
  * Drawn into the street view's sky orb layer (street-render.js skyOrbLayer: over the gradient and the stars,
  * behind every layer), at the arc's place for the hour the sky shows (game.js engine.skyOrbSky, which a pinned
- * `skyorbtime` moves too), with a fiftieth of the camera's parallax. Nothing pulses or twinkles: the only
- * movement is the clock's, about a pixel every few seconds, so prefers-reduced-motion needs nothing taken away.
+ * `skyorbtime` moves too), on the street's farthest painted layer and scrolling as it does (sky-orb.js orbInSky).
+ * Nothing pulses or twinkles: besides the scenery's own scroll the only movement is the clock's, about a pixel
+ * every few seconds, so prefers-reduced-motion needs nothing taken away.
  *
  * QA: /play/?autostart=1&questoffer=off&skyorb=1[&skyorbstyle=soft|classic|minimal][&skyorbsize=s|m|l]
  * [&skyorbtime=<0-24>][&skyorbmoon=full|half|crescent][&skyorbpanel=1][&streetdemo=<tsid>]. Canvas: skyOrb
- * (on, or why not), skyOrbStyle, skyOrbBodies ("sun@x,y,alpha;moon@..." in view fractions), skyOrbHour.
+ * (on, or why not), skyOrbStyle, skyOrbBodies ("sun@x,y,alpha;moon@...": x a fraction of the sky layer's width, y
+ * of the view's height), skyOrbPx ("sun@x,y;..." where it is drawn, in view px), skyOrbHour.
  * window.groddleSkyOrb.state().
  */
 
@@ -23,12 +25,12 @@ import {
   SKY_ORB_STYLES,
   moonPhaseForDay,
   orbArtFor,
-  orbParallax,
+  orbInSky,
   skyOrbOptions,
   skyOrbReason,
   skyOrbsAt,
   streetOwnOrb,
-} from '../sky-orb.js?v=abaadcb9';
+} from '../sky-orb.js?v=9372733e';
 
 export const SKY_ORB_FEATURE_ID = 'sky-orb';
 
@@ -222,12 +224,14 @@ function hide() {
 
 function publish(engine, options) {
   const bodies = run.shown.map((b) => `${b.body}@${b.x.toFixed(3)},${b.y.toFixed(3)},${b.alpha.toFixed(2)}`).join(';');
-  const sig = `${run.reason}|${bodies}|${options?.style || ''}|${options ? phaseOf(options) : ''}`;
+  const px = run.shown.map((b) => `${b.body}@${b.px},${b.py}`).join(';');
+  const sig = `${run.reason}|${bodies}|${px}|${options?.style || ''}|${options ? phaseOf(options) : ''}`;
   if (sig === run.last || !engine?.setData) return;
   run.last = sig;
   engine.setData('skyOrb', run.reason || 'on');
   engine.setData('skyOrbStyle', options ? `${options.style}/${options.size}/${phaseOf(options)}` : '');
   engine.setData('skyOrbBodies', bodies);
+  engine.setData('skyOrbPx', px);
   engine.setData('skyOrbHour', run.sky ? run.sky.hour.toFixed(2) : '');
 }
 
@@ -235,7 +239,7 @@ function draw(layer, options, hour) {
   const w = layer.viewW || 0;
   const h = layer.viewH || 0;
   if (!(w > 0 && h > 0)) return hide();
-  const { dx, dy } = orbParallax(layer.camX, layer.camY, { w: layer.streetW, h: layer.streetH, vpW: w, vpH: h });
+  const sky = { layerX: layer.layerX, layerY: layer.layerY, layerW: layer.layerW, layerH: layer.layerH, vpW: w, vpH: h };
   const up = skyOrbsAt(hour);
   run.shown = [];
   for (const name of ['sun', 'moon']) {
@@ -243,12 +247,13 @@ function draw(layer, options, hour) {
     const at = up.find((b) => b.body === name);
     c.visible = Boolean(at && at.alpha > 0);
     if (!c.visible) continue;
-    c.x = Math.round(at.x * w + dx);
-    c.y = Math.round(at.y * h + dy);
+    const px = orbInSky(at, sky);
+    c.x = Math.round(px.x);
+    c.y = Math.round(px.y);
     c.alpha = at.alpha * c.spec.alpha;
     for (const child of c.children) if (child.fitPx) fitArt(child, child.fitPx);
     if (name === 'sun') c.face.tint = mix(0xffffff, sunWarm, at.warm * 0.85);
-    run.shown.push(at);
+    run.shown.push({ ...at, px: c.x, py: c.y });
   }
 }
 

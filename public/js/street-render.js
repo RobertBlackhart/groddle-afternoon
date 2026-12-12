@@ -4942,9 +4942,10 @@ export function buildStreetView(street, PIXI, opts = {}) {
     }
     return skyMeteors;
   };
-  // SKY ORB (preview, js/sky-orb.js, features/sky-orb-feature.js): a layer pinned to the view as the stars
-  // are, for the sun and moon of `?skyorb=1`. Over the gradient and its stars, behind every street layer, so
-  // hills and trees cover it. Made only when the preview asks for it: without the flag nothing is added.
+  // SKY ORB (preview, js/sky-orb.js, features/sky-orb-feature.js): a layer on the view as the stars are, for
+  // the sun and moon of `?skyorb=1`, told each frame where the farthest painted layer (skyLc) stands in the view
+  // so the bodies ride on it (orbInSky). Over the gradient and its stars, behind every street layer, so hills and
+  // trees cover it. Made only when the preview asks for it: without the flag nothing is added.
   let skyOrbs = null;
   /** The sky orb's layer (made on first ask), its 0,0 the view's top-left; null with no sky. */
   root.skyOrbLayer = () => {
@@ -4952,7 +4953,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
     if (!skyOrbs) {
       skyOrbs = new PIXI.Container();
       skyOrbs.label = 'sky-orbs';
-      Object.assign(skyOrbs, { viewW: 0, viewH: 0, camX: 0, camY: 0, streetW: W, streetH: sourceH });
+      Object.assign(skyOrbs, { viewW: 0, viewH: 0, camX: 0, camY: 0, layerX: 0, layerY: 0, layerW: 0, layerH: 0 });
       skyView.addChildAt(skyOrbs, skyView.children.indexOf(skyStars || skyParts.gradient) + 1);
     }
     return skyOrbs;
@@ -4986,7 +4987,21 @@ export function buildStreetView(street, PIXI, opts = {}) {
     }
     if (skyOrbs) {
       // viewH: the location viewport's own height (the arc's), set by updateParallax; skyH until then.
-      Object.assign(skyOrbs, { x: camX, y: camY, viewW: vpW, viewH: skyOrbs.locH || skyH, camX, camY });
+      // The farthest painted layer's place in the view (as updateParallax left it this frame); no such layer:
+      // the street's own plane.
+      const far = skyLc ? { x: skyLc.x, y: skyLc.y, w: skyLc.parallaxLayer.w, h: skyLc.parallaxLayer.h } : { x: 0, y: 0, w: W, h: sourceH };
+      Object.assign(skyOrbs, {
+        x: camX,
+        y: camY,
+        viewW: vpW,
+        viewH: skyOrbs.locH || skyH,
+        camX,
+        camY,
+        layerX: far.x - camX,
+        layerY: far.y - camY,
+        layerW: far.w,
+        layerH: far.h,
+      });
     }
     if (skyMeteors) {
       skyMeteors.x = camX;

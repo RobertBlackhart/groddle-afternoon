@@ -16,7 +16,7 @@ import {
   SUN_HOURS,
   moonPhaseForDay,
   orbArtFor,
-  orbParallax,
+  orbInSky,
   orbProgress,
   pinnedClock,
   skyOrbHour,
@@ -24,10 +24,10 @@ import {
   skyOrbReason,
   skyOrbsAt,
   streetOwnOrb,
-} from '../public/js/sky-orb.js?v=abaadcb9';
+} from '../public/js/sky-orb.js?v=9372733e';
 import { indoorReason } from '../public/js/indoors.js?v=b1645f19';
 import { skyFollowsClock } from '../public/js/sky-clock.js?v=98daf61b';
-import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=8019d3a4';
+import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=7912ad82';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));
@@ -173,10 +173,36 @@ describe('sky orb: its place follows the clock', () => {
     assert.match(game, /const orb = skyOrbOptions\(\(k\) => searchParams\(\)\.get\(k\)\);\n\s+if \(orb && orb\.hour !== null\)/);
   });
 
-  it('a fiftieth of the camera\'s parallax, capped', () => {
-    assert.deepEqual(orbParallax(2500, 300, { w: 6000, h: 1000, vpW: 1000, vpH: 400 }), { dx: 0, dy: 0 });
-    assert.equal(orbParallax(5000, 0, { w: 6000, vpW: 1000 }).dx, -50);
-    assert.equal(orbParallax(40000, 0, { w: 6000, vpW: 1000 }).dx, -90);
+  it('rides the farthest painted layer: it scrolls as that layer does, both ways (Austin 2026-12-12)', () => {
+    // Yokel Yarn 4: a 6000 x 1000 street, its sky layer 5160 x 1000, seen through a 1000 x 600 view.
+    const layer = { w: 5160, h: 1000 };
+    const street = { w: 6000, h: 1000 };
+    const vp = { w: 1000, h: 600 };
+    // The layer's slide (street-render.js parallaxLayerOffset): its left edge in view px for a camera at camX, camY.
+    const layerAt = (camX, camY) => ({
+      layerX: -(camX / (street.w - vp.w)) * (layer.w - vp.w),
+      layerY: (camY / (street.h - vp.h)) * (vp.h - layer.h) - 0,
+    });
+    const noon = sun((SUN_HOURS.rise + SUN_HOURS.set) / 2);
+    const place = (camX, camY) => orbInSky(noon, { ...layerAt(camX, camY), layerW: layer.w, layerH: layer.h, vpW: vp.w, vpH: vp.h });
+    // Walking 500 px right moves it left by the layer's own parallax, (5160 - 1000) / (6000 - 1000) of the walk.
+    const k = (layer.w - vp.w) / (street.w - vp.w);
+    const a = place(2000, 400);
+    const b = place(2500, 400);
+    assert.ok(Math.abs(b.x - a.x + 500 * k) < 1e-9, `${a.x} -> ${b.x}`);
+    assert.ok(k > 0.5, 'far more than the old fiftieth');
+    // The camera going up 100 px moves it down with the layer.
+    const c = place(2000, 300);
+    assert.ok(Math.abs(c.y - a.y - 100 * ((layer.h - vp.h) / (street.h - vp.h))) < 1e-9);
+    // With the camera on the ground (the street's bottom) the arc stands where the view's arc did.
+    assert.ok(Math.abs(place(2000, street.h - vp.h).y - noon.y * vp.h) < 1e-9);
+    // Over its day it crosses the layer from the east end to the west end, so it is off view from parts of a long street.
+    const morning = orbInSky(sun(7), { ...layerAt(0, 400), layerW: layer.w, layerH: layer.h, vpW: vp.w, vpH: vp.h });
+    const evening = orbInSky(sun(19.5), { ...layerAt(0, 400), layerW: layer.w, layerH: layer.h, vpW: vp.w, vpH: vp.h });
+    assert.ok(morning.x > 0 && morning.x < vp.w, 'the morning sun over the street\'s east (left) end');
+    assert.ok(evening.x > vp.w, 'the evening sun out of view from the east end');
+    // No layer: the view itself.
+    assert.deepEqual(orbInSky({ x: 0.5, y: 0.25 }, { vpW: 800, vpH: 400 }), { x: 400, y: 100 });
   });
 
   it('the moon\'s phase, and each style\'s art (Tiny Speck decos where a look has one)', () => {
