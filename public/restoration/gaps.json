@@ -39,9 +39,9 @@
     }
   },
   "counts": {
-    "fixing": 11,
+    "fixing": 10,
     "known": 30,
-    "unreleased": 0,
+    "unreleased": 1,
     "fixed": 1119,
     "lost": 6,
     "purpose": 18,
@@ -5036,7 +5036,7 @@
           "id": "F603",
           "text": "In Naraka, the Cauldron that now and then appeared over the Hell Bar door to be picked up, and the Ancestral Spirits that appeared on a high pillar in Valuka Himsa, do not appear yet. Both came back slowly, so you never knew if they would be there.",
           "report": 1214,
-          "state": "fixing"
+          "state": "unreleased"
         },
         {
           "id": "F57",
