@@ -58,6 +58,11 @@ export const ROOM_ID = 'an_autumn_day';
 export const QUEST_ID = 'an_autumn_day';
 export const REPEAT_QUEST_ID = 'an_autumn_day_part2';
 /**
+ * #1221 (Austin 2026-12-12): the hint stays on screen (the pill's caption, held) while the sentence is
+ * wrong, and goes once it reads "This feeling of ...".
+ */
+export const AUTUMN_SENTENCE_HINT = 'Jump into the words to put the feeling back together.';
+/**
  * source: quests/an_autumn_day.js onStarted 95 (and _part2 104): questInstanceLocation(..., 5*60, ...). That exit delay is the "Are you stuck?" prompt
  * (players/inc_instances.js 317-357), not a clock: the room stays open until you leave.
  */
@@ -1123,7 +1128,7 @@ export const room = {
     if (d.sentenceShown) {
       return sentenceReady(d.sentence)
         ? { text: `${d.sentence.join(' ')} Go to the bird, or jump to change the last word.`, stats: [['words', words]] }
-        : { text: 'Jump into the words to put the feeling back together.', stats: [['words', words]] };
+        : { text: AUTUMN_SENTENCE_HINT, stats: [['words', words]], hold: true };
     }
     if (!d.birdLeft) return { text: CAPTION, stats: [['words', words]] };
     return { text: 'Follow the bird and climb the drifting words.', stats: [['words', words]] };

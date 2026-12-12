@@ -65,7 +65,7 @@
  *     street(ctx, stage) -> { tsid, x, y }      (an imported street instead)
  *     enter(ctx, stage), tick(ctx, dtMs, now), clear(ctx),
  *     verbs(ctx, target) -> verbs, runVerb(ctx, target, verbId) -> true,
- *     objective(ctx) -> { text, stats: [[label, value]] },
+ *     objective(ctx) -> { text, stats: [[label, value]], hold? } (hold: the pill's caption keeps it while it is the step, #1221),
  *     physics(ctx), onLeave(ctx, outcome) -> { keepQuest }, onExpire(ctx),
  *     noAutoReturn (the GSJS instance was made with {no_auto_return: true}: once solved, the bar
  *       shows no Go back and the room's own way out is the way home; doneTravelText then says so),
@@ -1706,6 +1706,9 @@ function renderHud(engine, force = false) {
   hud.leave.hidden = leave.hidden;
   const obj = room.objective?.(ctx) || {};
   hud.objective.textContent = obj.text || '';
+  // #1221: a held objective stays as the pill's caption while it is the step (quest-plate.js CAPTION_HOLD_ATTR).
+  if (obj.hold) hud.objective.setAttribute('data-caption-hold', '1');
+  else hud.objective.removeAttribute('data-caption-hold');
   const stats = (obj.stats || []).map(([lab, value]) => `<span><b>${value}</b> ${lab}</span>`).join('');
   if (hud.stats.innerHTML !== stats) hud.stats.innerHTML = stats;
 }

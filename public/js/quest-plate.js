@@ -15,7 +15,8 @@
  *   line: icon, title, act or step, countdown, compact progress, Leave. Same place
  *   and height as the nameplate (features/quest-plate-feature.js).
  * - Step and narration text shows once as a caption under the pill and fades
- *   (longer for longer text); new text replaces it, one caption at a time.
+ *   (longer for longer text); new text replaces it, one caption at a time. A step
+ *   the room marks held stays until it changes (#1221, CAPTION_HOLD_ATTR).
  * - The pill opens the full card (the room's own card, under the pill); Escape or
  *   a click elsewhere closes it.
  * - Menus, tooltips and windows sit over the pill, caption and open card.
@@ -49,6 +50,18 @@ export const QUEST_PLATE_CARDS = Object.freeze([
 
 /** Classes that mark a progress dot as done. */
 export const DOT_DONE = Object.freeze(['is-done', 'is-read', 'is-on', 'is-visited']);
+
+/**
+ * #1221 (Austin 2026-12-12): a step its room marks held (CAPTION_HOLD_ATTR on the card's step, a room's
+ * objective `hold`) stays on screen as the caption while it is the step, not for captionMs: An Autumn
+ * Day's "Jump into the words..." while the sentence is wrong. New text replaces it as before.
+ */
+export const CAPTION_HOLD_ATTR = 'data-caption-hold';
+
+/** PURE (#1221): when a caption shown at `now` goes, Infinity for a held one. */
+export function captionUntil(now, text, hold = false) {
+  return hold ? Infinity : now + captionMs(text);
+}
 
 /** How long a caption stays (ms): a short line about 3.5 s, a long one up to 10 s. */
 export function captionMs(text) {

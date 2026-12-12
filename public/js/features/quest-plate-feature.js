@@ -13,7 +13,7 @@
  *
  * Canvas data: questPlate (the adopted card's id), questPlateOpen, questCaption.
  */
-import { DOT_DONE, QUEST_PLATE_CARDS, captionMs, compactCount, dotCount, nextCaption, tidy } from '../quest-plate.js?v=34cfdeea';
+import { CAPTION_HOLD_ATTR, DOT_DONE, QUEST_PLATE_CARDS, captionUntil, compactCount, dotCount, nextCaption, tidy } from '../quest-plate.js?v=34cfdeea';
 
 export const QUEST_PLATE_FEATURE_ID = 'quest-plate';
 const SYNC_MS = 150;
@@ -24,7 +24,7 @@ let engineRef = null;
 let ui = null; // { plate, open, icon, title, stage, timer, progress, leave, caption }
 let adopted = null; // { cfg, card }
 let seen = { step: '', line: '' };
-let caption = { text: '', until: 0, shown: false };
+let caption = { text: '', until: 0, shown: false, hold: false };
 let isOpen = false;
 let lastSync = 0;
 let zoneKey = '';
@@ -264,13 +264,15 @@ function fillPlate() {
   ui.plateHost.classList.add('is-quest');
 }
 
-function showCaption(text) {
-  caption = { text, until: 0, shown: false };
+function showCaption(text, hold = false) {
+  caption = { text, until: 0, shown: false, hold };
   setData('questCaption', text);
+  setData('questCaptionHold', hold ? '1' : '');
 }
 
 function hideCaption() {
-  caption = { text: '', until: 0, shown: false };
+  caption = { text: '', until: 0, shown: false, hold: false };
+  setData('questCaptionHold', '');
   if (ui?.caption) {
     ui.caption.classList.remove('is-on');
     ui.caption.hidden = true;
@@ -291,7 +293,7 @@ function phoneSpot(el) {
   return Number.isFinite(t) && Number.isFinite(l) ? { left: Math.round(l), top: Math.round(t) } : null;
 }
 
-/** The caption under the pill: waits while a conversation is up, then shows for captionMs. */
+/** The caption under the pill: waits while a conversation is up, then shows for captionMs (a held one while it is the step, #1221). */
 function tickCaption(now) {
   const el = ui.caption;
   if (!caption.text) return;
@@ -302,7 +304,7 @@ function tickCaption(now) {
   }
   if (!caption.shown) {
     caption.shown = true;
-    caption.until = now + captionMs(caption.text);
+    caption.until = captionUntil(now, caption.text, caption.hold);
     if (el.textContent !== caption.text) el.textContent = caption.text;
     el.hidden = false;
   }
@@ -350,13 +352,17 @@ function sync(now = Date.now()) {
   found.card.classList.add('qp-card');
   found.card.classList.toggle('qp-open', isOpen);
   fillPlate();
+  const stepEl = read(found.card, found.cfg.step);
   const read2 = {
-    step: tidy(read(found.card, found.cfg.step)?.textContent),
+    step: tidy(stepEl?.textContent),
     line: tidy(read(found.card, found.cfg.line)?.textContent),
   };
+  // #1221: a step the room holds stays as the caption while it is the step.
+  const hold = Boolean(read2.step) && stepEl?.getAttribute?.(CAPTION_HOLD_ATTR) === '1';
   const text = nextCaption(seen, read2, { first });
   seen = read2;
-  if (text) showCaption(text);
+  if (text) showCaption(text, hold && text === read2.step);
+  else if (caption.hold && (!hold || read2.step !== caption.text)) hideCaption();
   tickCaption(now);
   if (isOpen) placeCard();
 }
