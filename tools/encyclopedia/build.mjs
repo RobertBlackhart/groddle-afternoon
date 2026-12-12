@@ -122,6 +122,7 @@ const remakeWords = (e) => ((e.section === 'people' || e.section === 'animals') 
 const SKILL_REMAKE_EXTRA = {
   penmanship_1: 'New in the remake: with Penpersonship, a working Quill and a sheet of Paper you can copy a note you find, on a street, on the ground, on a Notice Board or in your pack. The copy keeps its first writer, and the note stays where it was for others to find.',
   nudgery_2: 'New in the remake: in Decorate and Cultivate, a placement grid (Shift+G, in three sizes), guides that show when a piece lines up with another and snap it there (hold Alt to place freely), the arrow keys or a nudge pad to move the piece you picked a pixel at a time, and swapping two pieces of the same kind by dropping one on the other, even in a full yard. Where things may go never changes. Undo, redo and the position readout are for everyone.',
+  nudgery_3: 'New in the remake: after the Steward’s Qualification, filled in and signed at a Bureaucratic Hall, you may arrange your group hall’s rooms as a member even when the group does not let you decorate: move, flip and tilt what is there, never place or pick up. In Decorate, Shift-click pieces or drag a box on empty floor to pick several, then move them together, line them up or space them evenly with one click; tilt small decorations a few degrees; and keep up to three layouts of a room to switch between. Where things may go never changes.',
 };
 
 /** The remake's reasons a quest is not solo (quests.json soloReason), in our words. */

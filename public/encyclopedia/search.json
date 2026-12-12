@@ -1415,6 +1415,7 @@
 {"s":"skills","id":"betterlearning_3","n":"Better Learning III","g":"Intellectual","st":"reimagined","ic":"assets/imagination/cards/art_brain.svg","cr":1,"h":"encyclopedia/skills/betterlearning_3/"},
 {"s":"skills","id":"betterlearning_4","n":"Better Learning IV","g":"Intellectual","st":"reimagined","ic":"assets/imagination/cards/art_brain.svg","cr":1,"h":"encyclopedia/skills/betterlearning_4/"},
 {"s":"skills","id":"betterlearning_5","n":"Better Learning V","g":"Intellectual","st":"reimagined","ic":"assets/imagination/cards/art_brain.svg","cr":1,"h":"encyclopedia/skills/betterlearning_5/"},
+{"s":"skills","id":"nudgery_3","n":"Nudgery III","g":"Growing","st":"reimagined","ic":"assets/imagination/cards/art_skill_nudgery.svg","cr":0,"h":"encyclopedia/skills/nudgery_3/"},
 {"s":"achievements","id":"1star_cuisinartist","n":"1-Star Cuisinartist","g":"Cooking","st":"source","ic":"assets/badges/1star_cuisinartist.webp","h":"encyclopedia/achievements/1star_cuisinartist/"},
 {"s":"achievements","id":"2nd_rate_piggy_piggy_hash_slinger","n":"2nd Rate Piggy Hash Slinger","g":"Animals","st":"source","ic":"assets/badges/2nd_rate_piggy_piggy_hash_slinger.webp","h":"encyclopedia/achievements/2nd_rate_piggy_piggy_hash_slinger/"},
 {"s":"achievements","id":"2star_cuisinartist","n":"2-Star Cuisinartist","g":"Cooking","st":"source","ic":"assets/badges/2star_cuisinartist.webp","h":"encyclopedia/achievements/2star_cuisinartist/"},
