@@ -33,9 +33,9 @@ import { dropsFeature } from './drops-feature.js?v=1cea706f';
 import { masterGardenFeature } from './master-garden-feature.js?v=72554f82';
 import { animalHusbandryFeature } from './animal-husbandry-feature.js?v=1a91a7ce';
 import { questInstancesFeature } from './quest-instances-feature.js?v=67dddb98';
-import { partySpacesFeature } from './party-spaces-feature.js?v=c3878461';
+import { partySpacesFeature } from './party-spaces-feature.js?v=195ad702';
 import { seasonsFeature } from './seasons-feature.js?v=9b1983a7';
-import { cameraModeFeature } from './camera-mode-feature.js?v=e2874ab9';
+import { cameraModeFeature } from './camera-mode-feature.js?v=4cebf1d5';
 import { newxpFeature } from './newxp-feature.js?v=f2a25744';
 import { streetMinimapFeature } from './street-minimap-feature.js?v=cde3678a';
 

@@ -74,6 +74,7 @@ import { SPEECH_BUBBLE_Z } from '../fx-z.js?v=913488da';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
 import { HOME_SHOT_COPY } from '../home-shot.js?v=8198618a';
+import { holdAllowsCamera } from '../instance-holds.js?v=7ef78aff';
 
 export const CAMERA_FEATURE_ID = 'camera-mode';
 /** getCameraAbilities: range without Eyeballery, px from the avatar. */
@@ -267,7 +268,7 @@ export const CAMERA_SNAP_COPY = Object.freeze({ label: 'Snap', aria: 'Take a sna
  * sets it false. An instance's arrival or exit still holds it, like any input.
  */
 function blocked(engine) {
-  // The birthday party's room holds the player there for the party, yet snaps are welcome
+  // A Party Space (#1242) and the birthday party's room hold the player there, yet snaps are welcome
   // (features/birthday-party-feature.js cameraHoldAllowed; Austin 2026-12-07), and so are a quest
   // room's streets during the run (quest-instances-feature cameraHoldAllowed, #1121): the hold that
   // feature answers for keeps neither Camera Mode nor busy() out.
@@ -276,9 +277,12 @@ function blocked(engine) {
   return busyHere(engine, allowed) || engine.acting() || held || Boolean(engine.street?.noCameraMode);
 }
 
-/** Whether the feature holding this street lets Camera Mode in (cameraHoldAllowed). */
+/**
+ * Whether the hold on this street lets Camera Mode in: its feature's cameraHoldAllowed answer, else a
+ * place hold (a Party Space, #1242) allows it and a game's hold does not (instance-holds holdAllowsCamera).
+ */
 function holdAllowed(engine) {
-  return Boolean(engine.instanceHold) && engine.query?.('cameraHoldAllowed', engine) === true;
+  return Boolean(engine.instanceHold) && holdAllowsCamera(engine.instanceHold, engine.query?.('cameraHoldAllowed', engine));
 }
 
 /** busy() as Camera Mode reads it: a home, an instance, or a hold that allows it is not busy (#1121). */

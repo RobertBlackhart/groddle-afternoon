@@ -32,6 +32,19 @@ export function leavePlaceHold(engine) {
   return true;
 }
 
+/**
+ * #1242: whether Camera Mode opens under a hold, given its feature's cameraHoldAllowed answer. Glitch
+ * refused it only with no location or a no_camera_mode one (TSFrontController.as 2064-2078), so a
+ * place hold (a Party Space, the birthday room) lets it in unless its feature answers false; a game's
+ * hold (Game of Crowns, Math Mayhem, Hog Haul, a quest room) keeps it out unless its feature answers
+ * true (a quest room does during its run). A new place hold can't refuse the camera by staying quiet.
+ */
+export function holdAllowsCamera(hold, answer) {
+  if (!hold) return false;
+  if (answer === true || answer === false) return answer;
+  return PLACE_HOLDS.includes(hold);
+}
+
 /** Whether a hold makes the player busy; { leaving: true } for an action that leaves the place. */
 export function holdKeepsBusy(hold, { leaving = false } = {}) {
   if (!hold) return false;

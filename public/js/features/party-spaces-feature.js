@@ -1703,6 +1703,14 @@ export const partySpacesFeature = {
   },
 
   /**
+   * #1242: camera-mode-feature: the party's hold does not keep Camera Mode out (Glitch refused it only
+   * on no_camera_mode streets, TSFrontController.as 2064-2078; the birthday room answers the same).
+   */
+  cameraHoldAllowed(engine) {
+    return engine.instanceHold === HOLD && onPartyStreet(engine) && !engine.inScene?.() ? true : null;
+  },
+
+  /**
    * G904: the teleporter's contract with the instance you stand in ('plan', 'depart', 'resume' are
    * answered by the instance's owner). Here only 'inside': in a live party's space now (a reload
    * keeps you there, quest-instances-feature reloadLocation).

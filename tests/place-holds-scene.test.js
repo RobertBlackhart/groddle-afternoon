@@ -17,11 +17,11 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { PLACE_HOLDS, leavePlaceHold } from '../public/js/instance-holds.js?v=f6de5fef';
-import { FEATURES } from '../public/js/features/index.js?v=a49e2205';
+import { PLACE_HOLDS, leavePlaceHold } from '../public/js/instance-holds.js?v=7ef78aff';
+import { FEATURES } from '../public/js/features/index.js?v=f5cd537a';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
 import { startParty } from '../public/js/party-spaces.js?v=3d12825f';
-import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=c3878461';
+import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=195ad702';
 import { birthdayPartyFeature } from '../public/js/features/birthday-party-feature.js?v=ba9ea541';
 import { CROWNS_ID } from '../public/js/game-of-crowns.js?v=44ed32e6';
 import { MAYHEM_ID } from '../public/js/math-mayhem.js?v=9c703611';
