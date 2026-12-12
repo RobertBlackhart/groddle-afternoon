@@ -17,8 +17,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { shownHouse, HOUSE_STYLE_IDS } from '../public/js/home-house.js?v=2cf3365b';
-import { createHomeState, setHomeHouse, setHomeLotHouse } from '../public/js/homes.js?v=1db978ad';
-import { lotHouseOf } from '../public/js/quarter.js?v=7400b3be';
+import { createHomeState, setHomeHouse, setHomeLotHouse } from '../public/js/homes.js?v=2a11aa79';
+import { lotHouseOf } from '../public/js/quarter.js?v=750492fb';
 import { STYLE_TEXT } from '../public/js/home-styles.js?v=aff8ab1c';
 import { Display, fakePixi } from './fake-scene.js';
 import { FakeEl } from './social-fake-dom.js';
@@ -69,9 +69,9 @@ const doc = {
 globalThis.PIXI = testPixi;
 globalThis.Image ??= class { set src(_) {} };
 globalThis.document = doc;
-const { drawnHouse, quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=6a19ed57');
+const { drawnHouse, quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=843831a3');
 const { closeHousePicker, housePickerOpen } = await import('../public/js/ui/house-picker.js?v=49d87b54');
-const { homesFeature, openHouseCustomize } = await import('../public/js/features/homes-feature.js?v=698ca6f6');
+const { homesFeature, openHouseCustomize } = await import('../public/js/features/homes-feature.js?v=f1ea64e0');
 globalThis.window = { addEventListener() {}, removeEventListener() {}, matchMedia: () => ({ matches: false }) };
 after(() => {
   closeHousePicker();
@@ -84,7 +84,7 @@ const read = (p) => readFileSync(join(root, p), 'utf8');
 const street = (tsid) => JSON.parse(read(`public/assets/streets/${tsid}.json`));
 // Isalan Interval's 1100 block: Alakol houses (the report's quarter).
 const II = 'GQRII1100BLOCK1';
-const APT = 'GNV6EBBIS2V2JB8';
+const APT = 'GNV6ECKIS2V26JU'; // Sabudana Drama Towers, floor 2 (floor 1 is kept for a coffee shop and sells nothing, Austin 2026-12-12)
 const ME = 608;
 const settle = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 

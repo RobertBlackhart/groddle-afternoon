@@ -20,8 +20,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { HOME_SALE_ARM_MS, HOME_SALE_KINDS, HOME_SALE_NO, homeSaleDialog, homeSaleLines, homeSaleText, homeSaleYes } from '../public/js/home-sale.js?v=c88ad5cb';
-import { QUARTER_TSID } from '../public/js/quarter.js?v=7400b3be';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=6a19ed57';
+import { QUARTER_TSID } from '../public/js/quarter.js?v=750492fb';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=843831a3';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

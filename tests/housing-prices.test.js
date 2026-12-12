@@ -35,8 +35,8 @@ import {
   quarterTextFor,
   refusalText,
   sellBack,
-} from '../public/js/quarter.js?v=7400b3be';
-import { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=6a19ed57';
+} from '../public/js/quarter.js?v=750492fb';
+import { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=843831a3';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -45,7 +45,9 @@ const root = join(import.meta.dirname, '..');
 const gsjs = join(root, '..', 'glitch-GameServerJS');
 const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));
 const BLOCK = 'GQRMM1100BLOCK1';
-const FLOOR = 'GNV6EBBIS2V2JB8'; // Sabudana Drama Towers, floor 1
+// Floor 2 (Austin 2026-12-12: floor 1 is kept for a coffee shop and sells nothing; SOON is that floor).
+const FLOOR = 'GNV6ECKIS2V26JU'; // Sabudana Drama Towers, floor 2
+const SOON = 'GNV6EBBIS2V2JB8'; // Sabudana Drama Towers, floor 1, Coming soon
 
 /** inc_data_pols_prod.js pol_types by uid (the file read, not copied). */
 function polTypes() {
@@ -156,8 +158,8 @@ describe('the claim rules with a purse (judgeClaim, refusalText)', () => {
     assert.deepEqual(normalizeQuarterSlice({ lot: 1175 }), { lot: { street: BLOCK, lot: 1175, paid: 0 }, apartment: none });
     assert.deepEqual(normalizeQuarterSlice({ street: BLOCK, lot: 1175, paid: 4000 }), { lot: { street: BLOCK, lot: 1175, paid: 4000 }, apartment: none });
     // One of each (Austin 2026-11-30): the apartment under `apartment`; an old save's apartment at the top goes there.
-    assert.deepEqual(normalizeQuarterSlice({ street: BLOCK, lot: 1175, apartment: { street: FLOOR, lot: 110, paid: 1500 } }), { lot: { street: BLOCK, lot: 1175, paid: 0 }, apartment: { street: FLOOR, lot: 110, paid: 1500 } });
-    assert.deepEqual(normalizeQuarterSlice({ street: FLOOR, lot: 120 }), { lot: none, apartment: { street: FLOOR, lot: 120, paid: 0 } });
+    assert.deepEqual(normalizeQuarterSlice({ street: BLOCK, lot: 1175, apartment: { street: FLOOR, lot: 210, paid: 1500 } }), { lot: { street: BLOCK, lot: 1175, paid: 0 }, apartment: { street: FLOOR, lot: 210, paid: 1500 } });
+    assert.deepEqual(normalizeQuarterSlice({ street: FLOOR, lot: 220 }), { lot: none, apartment: { street: FLOOR, lot: 220, paid: 0 } });
   });
 });
 
@@ -267,13 +269,13 @@ describe('solo: the save\'s purse pays and is paid (features/quarter-feature.js)
     const engine = fakeEngine({ currants: 1500, at: FLOOR });
     quarterFeature.restore(undefined, engine);
     quarterFeature.onStreetEnter(engine.street, engine);
-    const [verb] = quarterFeature.verbsFor(lotTarget(engine, 110), engine);
+    const [verb] = quarterFeature.verbsFor(lotTarget(engine, 210), engine);
     assert.equal(verb.label, 'Buy this apartment');
     assert.equal(verb.enabled, true);
-    quarterFeature.runVerb(lotTarget(engine, 110), 'quarter_claim', engine);
+    quarterFeature.runVerb(lotTarget(engine, 210), 'quarter_claim', engine);
     assert.equal(engine.pc.currants, 0);
     assert.equal(_quarterState().slice.apartment.paid, 1500);
-    assert.equal(quarterFeature.verbsFor(lotTarget(engine, 110), engine).find((v) => v.id === 'quarter_release').label, 'Sell this apartment');
+    assert.equal(quarterFeature.verbsFor(lotTarget(engine, 210), engine).find((v) => v.id === 'quarter_release').label, 'Sell this apartment');
   });
 
   it('a lot held from when lots were free stays free: giving it up brings nothing back', () => {
@@ -303,27 +305,27 @@ describe('one of each: a Quarter lot and an apartment (Austin 2026-11-30)', () =
     engine.street = street(FLOOR);
     engine.streetTsid = FLOOR;
     quarterFeature.onStreetEnter(engine.street, engine);
-    const [buy] = quarterFeature.verbsFor(lotTarget(engine, 110), engine);
+    const [buy] = quarterFeature.verbsFor(lotTarget(engine, 210), engine);
     assert.equal(buy.enabled, true, 'a lot held is no bar to an apartment');
-    quarterFeature.runVerb(lotTarget(engine, 110), 'quarter_claim', engine);
+    quarterFeature.runVerb(lotTarget(engine, 210), 'quarter_claim', engine);
     assert.equal(engine.pc.currants, 10000 - 4000 - 1500);
-    const other = quarterFeature.verbsFor(lotTarget(engine, 120), engine)[0];
+    const other = quarterFeature.verbsFor(lotTarget(engine, 220), engine)[0];
     assert.equal(other.enabled, false);
     assert.equal(other.reason, APARTMENT_TEXT.hasOther);
-    assert.deepEqual(quarterFeature.save(), { street: BLOCK, lot: 1105, paid: 4000, apartment: { street: FLOOR, lot: 110, paid: 1500 } });
+    assert.deepEqual(quarterFeature.save(), { street: BLOCK, lot: 1105, paid: 4000, apartment: { street: FLOOR, lot: 210, paid: 1500 } });
     // Selling the apartment keeps the lot.
-    quarterFeature.runVerb(lotTarget(engine, 110), 'quarter_release', engine);
+    quarterFeature.runVerb(lotTarget(engine, 210), 'quarter_release', engine);
     assert.equal(engine.pc.currants, 4500 + 1200);
     assert.deepEqual(quarterFeature.save(), { street: BLOCK, lot: 1105, paid: 4000 });
     // Back on the block: the lot is still yours, and selling it leaves nothing.
-    quarterFeature.runVerb(lotTarget(engine, 120), 'quarter_claim', engine);
+    quarterFeature.runVerb(lotTarget(engine, 220), 'quarter_claim', engine);
     quarterFeature.onStreetClear(engine);
     engine.street = street(BLOCK);
     engine.streetTsid = BLOCK;
     quarterFeature.onStreetEnter(engine.street, engine);
     assert.match(lotTarget(engine, 1105).subtitle, /^Owned by Ur/);
     quarterFeature.runVerb(lotTarget(engine, 1105), 'quarter_release', engine);
-    assert.deepEqual(quarterFeature.save(), { apartment: { street: FLOOR, lot: 120, paid: 1500 } }, 'selling the lot keeps the apartment');
+    assert.deepEqual(quarterFeature.save(), { apartment: { street: FLOOR, lot: 220, paid: 1500 } }, 'selling the lot keeps the apartment');
   });
 
   it('online: the site\'s two holdings; each block judges its own kind', async () => {
@@ -339,10 +341,10 @@ describe('one of each: a Quarter lot and an apartment (Austin 2026-11-30)', () =
       await new Promise((r) => setTimeout(r, 20));
       // homeHouse null: this answer names none (a site that does says whether the owner's house style is the lot's house).
       assert.deepEqual(_quarterState().held, { lot: { street: BLOCK, lot: 1105, paid: 4000, homeHouse: null }, apartment: { street: '', lot: 0, paid: 0 } });
-      const [buy] = quarterFeature.verbsFor(lotTarget(engine, 110), engine);
+      const [buy] = quarterFeature.verbsFor(lotTarget(engine, 210), engine);
       assert.equal(buy.enabled, true, 'a Quarter lot held: an apartment may be bought');
-      quarterFeature.runVerb(lotTarget(engine, 110), 'quarter_claim', engine);
-      assert.deepEqual(client.sent.at(-1), { t: 'quarter_claim', lot: 110 });
+      quarterFeature.runVerb(lotTarget(engine, 210), 'quarter_claim', engine);
+      assert.deepEqual(client.sent.at(-1), { t: 'quarter_claim', lot: 210 });
     } finally {
       globalThis.document = saved.document;
       globalThis.fetch = saved.fetch;
@@ -404,7 +406,7 @@ describe('the site\'s rules (src/Quarter.php, php -r)', { skip: !HAS_SITE ? 'no 
   const php = (body) => JSON.parse(execFileSync(PHP, ['-r', `foreach (["Neighbours", "Quarter"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\Quarter; ${body}`]).toString());
 
   it('reads the price from the game\'s street JSON as the game does, and sells back at 80%', () => {
-    for (const [tsid, lot] of [[BLOCK, 1105], [FLOOR, 110], ['GQRME1100BLOCK1', 1195]]) {
+    for (const [tsid, lot] of [[BLOCK, 1105], [FLOOR, 210], ['GQRME1100BLOCK1', 1195]]) {
       const json = JSON.stringify(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));
       assert.equal(php(`echo json_encode(Quarter::priceOf(json_decode(${json}, true), ${lot}));`), lotPrice(street(tsid), lot), tsid);
     }
@@ -420,6 +422,17 @@ describe('the site\'s rules (src/Quarter.php, php -r)', { skip: !HAS_SITE ? 'no 
     assert.equal(php('echo json_encode(Quarter::text("currants"));'), QUARTER_TEXT.notEnough);
     assert.equal(php('echo json_encode(Quarter::text("have"));'), QUARTER_TEXT.hasOther);
     assert.equal(php('echo json_encode(Quarter::text("have", "apartment"));'), APARTMENT_TEXT.hasOther);
+  });
+
+  it('Austin 2026-12-12: a block kept for something new (quarter.soon) refuses every claim closed, in the game\'s words', () => {
+    const soonJson = JSON.stringify(readFileSync(join(root, `public/assets/streets/${SOON}.json`), 'utf8'));
+    const floorJson = JSON.stringify(readFileSync(join(root, `public/assets/streets/${FLOOR}.json`), 'utf8'));
+    assert.equal(php(`echo json_encode([Quarter::soonOf(json_decode(${soonJson}, true)), Quarter::soonOf(json_decode(${floorJson}, true))]);`).join(), 'true,false');
+    assert.equal(php('echo json_encode(Quarter::judgeClaim([110], 110, 0, 7, 0, true, false, 10000, 1500, true));'), 'closed');
+    assert.equal(php('echo json_encode(Quarter::judgeClaim([110], 120, 0, 7, 0, true, false, 10000, 1500, true));'), 'lot', 'a door not on the floor is still not one');
+    assert.equal(php('echo json_encode(Quarter::judgeClaim([110], 110, 0, 7, 0, true, false, 10000, 1500));'), null);
+    assert.equal(php('echo json_encode(Quarter::text("closed", "apartment"));'), refusalText('closed', SOON));
+    assert.equal(php('echo json_encode(Quarter::text("closed", "apartment"));'), 'This floor is not for sale. Something new is coming soon.');
   });
 
   it('keeps what was paid on the row and every op, additively (minn.json)', () => {
@@ -495,8 +508,13 @@ describe('the site charges and refunds through the ledger (Quarter.php, a throwa
     assert.equal(r.boSellNone.why, 'none');
   });
 
+  it('Austin 2026-12-12: floor 1 is kept for something new: a claim there is refused closed in its words, nothing written', () => {
+    assert.deepEqual(r.adaSoon, { http: 409, status: 'refused', why: 'closed', text: 'This floor is not for sale. Something new is coming soon.' });
+    assert.deepEqual(r.adaSoonAfter, { row: null, purse: 3999, ops: 0, trades: 0, floor: 0 });
+  });
+
   it('an apartment costs 1,500', () => {
-    assert.deepEqual(r.boApartment, { http: 200, status: 'settled', lot: 110, currants: 1500 });
+    assert.deepEqual(r.boApartment, { http: 200, status: 'settled', lot: 210, currants: 1500 });
     assert.equal(r.boApartmentPurse, 7700);
   });
 

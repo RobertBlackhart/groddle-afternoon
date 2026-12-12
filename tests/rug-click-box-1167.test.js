@@ -10,11 +10,11 @@ import { before, describe, it } from 'node:test';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=e197a179';
-import { potionsFeature } from '../public/js/features/potions-feature.js?v=3ab35769';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=698ca6f6';
-import { APARTMENT } from '../public/js/apartment.js?v=a1c76e8c';
+import { potionsFeature } from '../public/js/features/potions-feature.js?v=fdcc8583';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=f1ea64e0';
+import { APARTMENT } from '../public/js/apartment.js?v=008574bb';
 import { furnitureSize } from '../public/js/home-decor.js?v=a4df433b';
-import { TREEHOUSE } from '../public/js/treehouse.js?v=524d63b9';
+import { TREEHOUSE } from '../public/js/treehouse.js?v=c3f18059';
 import { pickTarget } from '../public/js/pick.js?v=cef1ef65';
 
 const publicRoot = join(dirname(fileURLToPath(import.meta.url)), '../public');

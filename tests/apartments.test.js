@@ -26,18 +26,21 @@ import {
   blockLots,
   homeArm,
   homeKind,
+  isSoonFloor,
   judgeClaim,
+  liftFloorNote,
+  SOON_TEXT,
   lotArrival,
   lotName,
   quarterTextFor,
   refusalText,
-} from '../public/js/quarter.js?v=7400b3be';
-import { TOWERS, towerFloorDoorSpots } from '../public/js/tower-floors.js?v=df91afd0';
+} from '../public/js/quarter.js?v=750492fb';
+import { TOWERS, towerFloorDoorSpots } from '../public/js/tower-floors.js?v=70187e3a';
 import { doorPlateDigits, DOOR_PLATES } from '../public/js/door-plate-art.js?v=5bedd30a';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=3731d873';
 import { polCardTitle } from '../public/js/screen-fx.js?v=4a527aa2';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=6a19ed57';
-import { towerLoadingMusic } from '../public/js/features/tower-floors-feature.js?v=a8a70d50';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=843831a3';
+import { towerLoadingMusic } from '../public/js/features/tower-floors-feature.js?v=502d37c3';
 import { Display, fakePixi } from './fake-scene.js';
 import { signpostArmRows } from '../public/js/world-context-menu.js?v=347092d0';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
@@ -45,7 +48,8 @@ import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));
 const GT2 = 'GDOBRNDMU2V2Q34'; // Gregarious Towers, floor 2
-const SD1 = 'GNV6EBBIS2V2JB8'; // Sabudana Drama Towers, floor 1
+const SD1 = 'GNV6EBBIS2V2JB8'; // Sabudana Drama Towers, floor 1: kept for a coffee shop, Coming soon (Austin 2026-12-12)
+const SD2 = 'GNV6ECKIS2V26JU'; // Sabudana Drama Towers, floor 2
 const GT_LOBBY = 'GA5134UPLRU29OH';
 const OPEN = ['sabudana', 'gregarious'];
 const CLOSED = ['hauki', 'egret', 'hakusan'];
@@ -96,7 +100,9 @@ describe('apartment quarters (data)', () => {
           const door = decos.find((d) => d.id === `apt_door_${at.lot}`);
           const sale = decos.find((d) => d.id === `apt_sale_${at.lot}`);
           assert.equal(door?.sprite, 'door_asset_apartment_pol');
-          assert.equal(sale?.src, doorSaleArt('door_asset_apartment_pol'));
+          // A floor kept for something new (Austin 2026-12-12) has no For Sale plaque: its describe below.
+          if (b.soon) assert.equal(sale, undefined, `${s.label} ${at.lot}: no plaque`);
+          else assert.equal(sale?.src, doorSaleArt('door_asset_apartment_pol'));
           assert.equal(decos.filter((d) => String(d.id || '').startsWith(`apt_digit_${at.lot}_`)).length, 3, 'three digits on the plate');
           // The door's front is clear: no crate, barrel, post or plank stands in front of it.
           const blocking = decos.filter((d) => ['crate_1', 'crate_2', 'barrel_1', 'wood_cover_middleplus', 'beam_wood_vertical_1', 'cubicle_cabinet_stack', 'nailed_board_single'].includes(d.sprite)
@@ -197,7 +203,7 @@ describe('one of each: a Quarter lot and an apartment (judgeClaim, pols_canBuy h
   const none = new Map();
   it('a lot, then an apartment: allowed; a second apartment: refused', () => {
     assert.equal(judgeClaim({ lots: none, me: 7, lot: 240, mine: { street: QUARTER_TSID, lot: 1105 }, street: GT2, all: blockLots(QUARTERS[3].blocks[1]) }), null);
-    assert.equal(judgeClaim({ lots: none, me: 7, lot: 240, mine: { street: SD1, lot: 170 }, street: GT2, all: blockLots(QUARTERS[3].blocks[1]) }), 'have');
+    assert.equal(judgeClaim({ lots: none, me: 7, lot: 240, mine: { street: SD2, lot: 270 }, street: GT2, all: blockLots(QUARTERS[3].blocks[1]) }), 'have');
     assert.equal(homeKind(GT2), 'apartment');
     assert.equal(homeKind(QUARTER_TSID), 'lot');
   });
@@ -319,10 +325,10 @@ describe('claiming an apartment (solo)', () => {
   });
 
   it('the save keeps an apartment, and the home street\'s quarter arm never names it (#854)', () => {
-    const engine = fakeEngine(SD1);
-    quarterFeature.restore({ street: SD1, lot: 170 }, engine);
+    const engine = fakeEngine(SD2);
+    quarterFeature.restore({ street: SD2, lot: 270 }, engine);
     // A save from before held one home at its top; an apartment there is kept as the apartment.
-    assert.deepEqual(quarterFeature.save(), { apartment: { street: SD1, lot: 170 } });
+    assert.deepEqual(quarterFeature.save(), { apartment: { street: SD2, lot: 270 } });
     assert.equal(homeArm(quarterFeature.save().apartment), null, 'a Quarter lot sign names Quarter lots only (Austin 2026-12-01)');
   });
 });
@@ -370,7 +376,7 @@ describe('the lift', () => {
     assert.equal(towerLoadingMusic(GT2, GT_LOBBY), 'assets/audio/ambient/elevator_music_1344997334.mp3');
     assert.equal(towerLoadingMusic('GA9H1V6OGRU2FSB', 'GDOBRJIEU2V2Q2G'), null, 'Hauki Seeks Manor stays abandoned');
     assert.equal(towerLoadingMusic(GT_LOBBY, 'GLI32G3NUTD100I'), null, 'out of the tower');
-    assert.equal(towerLoadingMusic(GT2, SD1), null, 'another tower');
+    assert.equal(towerLoadingMusic(GT2, SD2), null, 'another tower');
   });
 
   it('notes how many doors a floor has for sale (solo: all but your own)', () => {
@@ -402,11 +408,118 @@ describe('the realtime server checks claims on the floors', () => {
     for (const q of QUARTERS.filter((x) => x.style === 'apartment')) {
       // `kind: 'apartment'`: homes.go knows a knock in its hall is at an apartment door too (quarter.heldOn).
       // And its parent street (js/home-quarter-road.js, 2026-12-09: a home quarter closes with its parent street's project).
-      for (const b of q.blocks) assert.deepEqual(data[b.tsid], { label: street(b.tsid).label, kind: 'apartment', lots: blockLots(b), parent: q.parent, parentLabel: q.parentLabel, quarterLabel: q.name });
+      // And `soon` on a floor kept for something new (Austin 2026-12-12): quarter.go closedBlock refuses every claim there.
+      for (const b of q.blocks) assert.deepEqual(data[b.tsid], { label: street(b.tsid).label, kind: 'apartment', lots: blockLots(b), parent: q.parent, parentLabel: q.parentLabel, quarterLabel: q.name, ...(b.soon ? { soon: true } : {}) });
     }
     for (const q of QUARTERS.filter((x) => x.style !== 'apartment')) {
       for (const b of q.blocks) assert.equal(data[b.tsid]?.kind, 'lot', `${b.tsid} is a lot block`);
     }
     execFileSync(process.execPath, ['tools/build-realtime-quarters.mjs', '--check'], { cwd: root, stdio: 'pipe' });
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* Coming soon: a floor kept for something new (Austin 2026-12-12)     */
+/* ------------------------------------------------------------------ */
+
+describe('Sabudana Drama Towers\' floor 1 is kept for a coffee shop: Coming soon (Austin 2026-12-12)', () => {
+  const SOON_WORDS = 'This floor is not for sale. Something new is coming soon.';
+
+  it('one flag, on floor 1 alone: its block and its street JSON\'s quarter carry soon; its eight doors and numbers stay', () => {
+    const blocks = QUARTERS.filter((q) => q.style === 'apartment').flatMap((q) => q.blocks);
+    assert.deepEqual(blocks.filter((b) => b.soon).map((b) => b.tsid), [SD1]);
+    assert.equal(isSoonFloor(SD1), true);
+    assert.equal(isSoonFloor('L' + SD1.slice(1)), true, 'either tsid prefix (the lift names floors by L)');
+    assert.equal(isSoonFloor(SD2), false);
+    const s = street(SD1);
+    assert.equal(s.quarter.soon, true);
+    assert.equal(street(SD2).quarter.soon, undefined, 'floor 2 sells as before');
+    assert.deepEqual(s.quarter.lots.map((l) => l.lot), [110, 120, 130, 140, 160, 170, 180, 190]);
+    assert.equal(s.why.soon.includes('Coming Soon'), true);
+    // Still 7 floors and 56 doors (the data test above): the floor is not gated, nobody's save loses a door.
+    assert.equal(blocks.flatMap(blockLots).length, 56);
+  });
+
+  it('every door wears Tiny Speck\'s taped Coming Soon note where the For Sale plaque hung, clear of its number plate', () => {
+    const s = street(SD1);
+    const decos = s.layers.flatMap((l) => l.decos);
+    assert.equal(decos.filter((d) => String(d.id || '').startsWith('apt_sale_')).length, 0, 'no For Sale plaque');
+    for (const at of s.quarter.lots) {
+      const note = decos.find((d) => d.id === `apt_soon_${at.lot}`);
+      assert.equal(note?.sprite, 'jethimadh_tower_sign_comingsoon', `${at.lot}`);
+      assert.ok(existsSync(join(root, 'public/assets/decos/groddle/jethimadh_tower_sign_comingsoon.webp')));
+      assert.ok(Math.abs(note.x - at.x) <= 2, 'on the door');
+      assert.ok(note.w < at.w && note.y < at.y && note.y - note.h > at.y - at.h, 'inside the door');
+      assert.ok(Math.abs(note.w / note.h - 412 / 258) < 0.02, 'the note\'s own shape (412 x 258)');
+      const digits = decos.filter((d) => String(d.id || '').startsWith(`apt_digit_${at.lot}_`));
+      assert.equal(digits.length, 3, 'its number stays');
+      for (const g of digits) assert.ok(note.y - note.h >= g.y, `${at.lot}: the note hangs under the number`);
+    }
+  });
+
+  it('the rules: a claim there is refused closed, in its own words; the lift notes coming soon', () => {
+    const none = new Map();
+    const all = blockLots(QUARTERS.find((q) => q.tower === 'sabudana').blocks[0]);
+    assert.equal(judgeClaim({ lots: none, me: 7, lot: 110, street: SD1, all, closed: isSoonFloor(SD1) }), 'closed');
+    assert.equal(refusalText('closed', SD1), SOON_WORDS);
+    assert.equal(SOON_TEXT.refusal, SOON_WORDS);
+    assert.notEqual(refusalText('closed', SD2), SOON_WORDS, 'a closed Quarter keeps its road words');
+    assert.equal(liftFloorNote(8, { soon: true }), 'coming soon');
+    assert.equal(liftFloorNote(8), '8 for sale');
+    for (const w of Object.values(SOON_TEXT)) assert.doesNotMatch(w, /—|\bI\b|\bwe\b/i, 'plain words, no em dash');
+  });
+
+  it('solo: each door reads Coming soon with one greyed Coming soon, no Buy; the floor is still walkable', () => {
+    const engine = fakeEngine(SD1);
+    quarterFeature.restore(undefined, engine);
+    quarterFeature.onStreetEnter(engine.street, engine);
+    assert.equal(engine.targets.size, 8, 'every door is still there');
+    assert.equal(engine.log.data.quarterDoors, '110:soon,120:soon,130:soon,140:soon,160:soon,170:soon,180:soon,190:soon');
+    const t = target(engine, 140);
+    assert.equal(t.label, '140 Sabudana Drama Towers');
+    assert.equal(t.subtitle, 'Coming soon');
+    assert.deepEqual(quarterFeature.verbsFor(t, engine).map((v) => [v.id, v.label, v.enabled, v.reason, v.tooltip]), [['quarter_soon', 'Coming soon', false, SOON_WORDS, SOON_WORDS]]);
+    // Even forced, nothing is bought.
+    quarterFeature.runVerb(t, 'quarter_claim', engine);
+    assert.deepEqual(_quarterState().slice.apartment, { street: '', lot: 0, paid: 0 });
+    assert.equal(engine.pc.currants, 100000);
+    // No gate: the lift still goes there (closedQuarterGate is for a Quarter closed with its road).
+    assert.equal(quarterFeature.travelGate(SD1, engine, {}) ?? null, null);
+    // The lift: floor 1 coming soon, floor 2 its eight for sale.
+    assert.equal(quarterFeature.liftArmNote(SD1, engine), 'coming soon');
+    assert.equal(quarterFeature.liftArmNote('L' + SD1.slice(1), engine), 'coming soon');
+    assert.equal(quarterFeature.liftArmNote(SD2, engine), '8 for sale');
+  });
+
+  it('a save that already holds a door there keeps it, and its door still opens for its owner', () => {
+    const engine = fakeEngine(SD1);
+    quarterFeature.restore({ apartment: { street: SD1, lot: 170, paid: 1500 } }, engine);
+    quarterFeature.onStreetEnter(engine.street, engine);
+    const mine = target(engine, 170);
+    assert.equal(mine.subtitle, 'Owned by Ur');
+    assert.equal(quarterFeature.verbsFor(mine, engine)[0].id, 'quarter_apt_enter');
+    assert.equal(target(engine, 160).subtitle, 'Coming soon');
+    assert.equal(engine.log.data.quarterDoors.split(',')[5], '170:owned');
+  });
+
+  it('online: the lift says coming soon without asking the site for that floor', async () => {
+    const engine = fakeEngine(SD2, { mode: 'multiplayer' });
+    globalThis.GRODDLE_MP_BOOT = { player: { id: 9 }, nonce: '' };
+    globalThis.document = globalThis.document || { baseURI: 'https://groddle.localhost/play/online/' };
+    const client = { me: { id: 9 }, on: () => () => {}, send: () => true };
+    engine.query = (hook) => (hook === 'realtimeClient' ? client : null);
+    const asked = [];
+    const fetchSaved = globalThis.fetch;
+    globalThis.fetch = async (url) => { asked.push(String(url)); return new Response(JSON.stringify({ street: SD2, lots: [], mine: null }), { status: 200, headers: { 'content-type': 'application/json' } }); };
+    try {
+      quarterFeature.restore(undefined, engine);
+      quarterFeature.onStreetEnter(engine.street, engine);
+      await new Promise((r) => setTimeout(r, 30));
+      assert.equal(quarterFeature.liftArmNote(SD1, engine), 'coming soon');
+      assert.ok(!asked.some((u) => u.includes(SD1)), `floor 1 not asked: ${asked.join(' ')}`);
+    } finally {
+      globalThis.fetch = fetchSaved;
+      delete globalThis.GRODDLE_MP_BOOT;
+    }
   });
 });

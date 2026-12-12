@@ -56,16 +56,16 @@ import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=f4e1649e';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=428d554c';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=950e1f4a';
+import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=dcd41883';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=2cf3365b';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=698ca6f6';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=f1ea64e0';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=94dacecf';
-import { homeStreetLayout } from '../home-cultivation.js?v=cbb07cc1';
+import { homeStreetLayout } from '../home-cultivation.js?v=f362d6ae';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=7ce163c8';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=0ad9180e';
-import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=a1c76e8c';
+import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=008574bb';
 import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=a496048c';
 import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=35f3e4cd';
 import { refreshHousePicker } from '../ui/house-picker.js?v=49d87b54';
@@ -98,6 +98,8 @@ import {
   apartmentQuarterAt,
   isApartmentStreet,
   liftFloorNote,
+  isSoonFloor,
+  SOON_TEXT,
   isQuarterTsid,
   quarterOfStreet,
   QUARTERS,
@@ -116,8 +118,8 @@ import {
   refusalText,
   lotPrice,
   sellBack,
-} from '../quarter.js?v=7400b3be';
-import { isTreehouseBlock } from '../treehouse.js?v=524d63b9';
+} from '../quarter.js?v=750492fb';
+import { isTreehouseBlock } from '../treehouse.js?v=c3f18059';
 import { homeSaleDialog } from '../home-sale.js?v=c88ad5cb';
 import { buybackLine } from '../home-buyback.js?v=d02b39e0';
 
@@ -314,9 +316,9 @@ function ownBlock(engine, tsid) {
   return Boolean(here) && ['lot', 'apartment'].some((kind) => blockOf(holding(engine, kind).street)?.tsid === here);
 }
 
-/** A refusal's words: a closed block's road (closedRoadText), else quarter.js refusalText. */
+/** A refusal's words: a closed block's road (closedRoadText), else quarter.js refusalText (a floor kept for something new: its own words). */
 function refusal(why, street, opts) {
-  return why === 'closed' ? closedRoadText(closedHomeQuarterOf(street, () => true)) : refusalText(why, street, opts);
+  return why === 'closed' && !isSoonFloor(street) ? closedRoadText(closedHomeQuarterOf(street, () => true)) : refusalText(why, street, opts);
 }
 
 /** Solo: the table is your own home of this block's kind, if it is on this block, with your own house. */
@@ -514,7 +516,8 @@ function apartmentView(engine, at) {
     classId: 'quarter_lot',
     featureId: QUARTER_FEATURE_ID,
     label: lotName(at.lot, engine.street?.tsid),
-    subtitle: row ? ownedLine(engine, row, T) : unknown ? CHECKING_TEXT : closedHere(engine) ? '' : T.forSale,
+    // A floor kept for something new (Austin 2026-12-12): Coming soon, never For Sale.
+    subtitle: row ? ownedLine(engine, row, T) : isSoonFloor(engine.street?.tsid) ? SOON_TEXT.subtitle : unknown ? CHECKING_TEXT : closedHere(engine) ? '' : T.forSale,
     sprite: hit,
     quarterLot: at.lot,
   });
@@ -564,10 +567,11 @@ function namePlate(PIXI, words, box) {
   return plate;
 }
 
-/** QA: the apartment doors as drawn, "<lot>:sale|owned" (canvas data quarterDoors). */
+/** QA: the apartment doors as drawn, "<lot>:sale|owned|soon" (canvas data quarterDoors; soon: a floor kept for something new, no plaque). */
 function doorsKey(engine) {
   const deco = engine.decoViews;
-  return (engine.street?.quarter?.lots || []).map((at) => `${at.lot}:${deco?.get?.(`apt_sale_${at.lot}`)?.visible === false ? 'owned' : 'sale'}`).join(',');
+  const soon = isSoonFloor(engine.street?.tsid);
+  return (engine.street?.quarter?.lots || []).map((at) => `${at.lot}:${soon ? (lots.get(at.lot) ? 'owned' : 'soon') : deco?.get?.(`apt_sale_${at.lot}`)?.visible === false ? 'owned' : 'sale'}`).join(',');
 }
 
 /**
@@ -807,6 +811,8 @@ function refreshTowerFloors(engine) {
   if (!q || !online) return;
   const now = Date.now();
   for (const b of q.blocks) {
+    // A floor kept for something new sells nothing: the lift says so without asking.
+    if (b.soon) continue;
     const had = floorFree.get(b.tsid);
     if (had && now - had.at < FLOOR_FREE_GAP_MS) continue;
     floorFree.set(b.tsid, { free: had?.free ?? null, at: now });
@@ -817,10 +823,10 @@ function refreshTowerFloors(engine) {
   }
 }
 
-/** Apartments for sale on a floor, or null when not known (solo: all but your own). */
+/** Apartments for sale on a floor, or null when not known (solo: all but your own) or none ever are (a floor kept for something new). */
 function freeOnFloor(engine, tsid) {
   const block = blockOf(tsid);
-  if (!block || !apartmentQuarterAt(tsid)) return null;
+  if (!block || !apartmentQuarterAt(tsid) || block.soon) return null;
   const all = blockLots(block).length;
   if (!multiplayer(engine)) return all - (blockOf(slice.apartment.street) === block && slice.apartment.lot ? 1 : 0);
   // The floor you stand on reads the table drawn now.
@@ -848,7 +854,8 @@ function claimWhy(engine, lot) {
   // The home of this block's kind you hold anywhere (one of each), with its street: 1105 on one quarter is not 1105 on another.
   const h = holding(engine, kindHere(engine));
   const mine = { street: h.street, lot: h.lot };
-  return judgeClaim({ lots, me: myId(engine), lot, mine, street: engine.street?.tsid, hasHome: home.owned === true, all: blockLotNumbers(engine.street), currants: purse(engine), price: lotPrice(engine.street, lot), closed: Boolean(closedHere(engine)) });
+  // A floor kept for something new (Austin 2026-12-12) sells nothing, as a closed block: the same refusal path.
+  return judgeClaim({ lots, me: myId(engine), lot, mine, street: engine.street?.tsid, hasHome: home.owned === true, all: blockLotNumbers(engine.street), currants: purse(engine), price: lotPrice(engine.street, lot), closed: Boolean(closedHere(engine)) || isSoonFloor(engine.street?.tsid) });
 }
 
 /** What your home of this block's kind cost: the slice's solo, the site's online. */
@@ -1513,7 +1520,7 @@ export const quarterFeature = {
   },
 
   liftArmNote(tsid, engine) {
-    const note = liftFloorNote(freeOnFloor(engine, tsid));
+    const note = liftFloorNote(freeOnFloor(engine, tsid), { soon: isSoonFloor(tsid) && apartmentQuarterAt(tsid) != null });
     return note || null;
   },
 
@@ -1683,6 +1690,10 @@ export const quarterFeature = {
     }
     const lot = target?.quarterLot;
     if (!lot) return [];
+    // A floor kept for something new (Austin 2026-12-12): one greyed Coming soon for a door nobody holds, no Buy.
+    if (isSoonFloor(engine.street?.tsid) && !lots.get(lot)) {
+      return [{ id: 'quarter_soon', label: SOON_TEXT.verb, tooltip: SOON_TEXT.refusal, enabled: false, reason: SOON_TEXT.refusal, durationMs: 0 }];
+    }
     // #1031: nothing to buy or sell until the site says who owns the block's lots.
     if (ownersPending(engine)) return [{ id: 'quarter_checking', label: 'Checking who owns it', tooltip: CHECKING_TEXT, enabled: false, reason: CHECKING_TEXT, durationMs: 0 }];
     const row = lots.get(lot);

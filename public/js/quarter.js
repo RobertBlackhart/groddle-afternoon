@@ -68,7 +68,7 @@
  * - Solo: your own lot and the For Sale houses, no made-up neighbours.
  */
 
-import { TOWERS, towerFloorDoorSpots } from './tower-floors.js?v=df91afd0';
+import { TOWERS, towerFloorDoorSpots } from './tower-floors.js?v=70187e3a';
 import { doorPlateDigits } from './door-plate-art.js?v=5bedd30a';
 import { doorSaleArt } from './door-sign-art.js?v=3731d873';
 import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, lotHouseName } from './lot-houses.js?v=e9af4677';
@@ -107,6 +107,12 @@ import { QUARTER_LOT_HOUSES } from './quarter-lot-houses.js?v=61c9a363';
 export const APARTMENT_DOOR = Object.freeze({ sprite: 'door_asset_apartment_pol', w: 137, h: 190 });
 /** Its SWF stage (tools/deco-pipeline/recovered.json), the space door-plates' digits are laid out in. */
 const APARTMENT_DOOR_STAGE = Object.freeze({ w: 140.2, h: 195 });
+/**
+ * The Coming Soon note on a door of a floor kept for something new: Tiny Speck's jethimadh_tower_sign_comingsoon
+ * (412 x 258, CC0; Jethimadh's tower streets draw it 206 x 129), a little narrower than the door, its middle on
+ * the For Sale plaque's, under the number plate (door stage x 70.2 + dx, its foot `bottom` stage px down from the door's top).
+ */
+const SOON_NOTE = Object.freeze({ sprite: 'jethimadh_tower_sign_comingsoon', w: 104, h: 65, dx: 1, bottom: 170 });
 
 /**
  * What a home costs (Austin 2026-11-30: Glitch's own prices), each quarter's closest pol type in
@@ -152,8 +158,13 @@ export const APARTMENT_SLOTS = Object.freeze([10, 20, 30, 40, 60, 70, 80, 90]);
 /**
  * An apartment quarter: a tower of js/tower-floors.js TOWERS reopened, every floor a block (x 1, y the
  * floor) whose homes are its eight doors, left to right (`nums`, the ## of y##: APARTMENT_SLOTS).
+ * `soon`: floors kept for something new (Austin 2026-12-12: Sabudana Drama Towers' floor 1, a coffee shop
+ * to come). Such a floor's block carries `soon: true` and keeps its eight doors and numbers, but none is
+ * for sale: its street JSON's `quarter.soon` (apartmentQuarterField), the server's data/quarters.json and
+ * the site's claim all read that one flag, and the game sells it through judgeClaim's `closed`. Players
+ * still ride the lift up and walk it.
  */
-function apartmentQuarter({ id, tower }) {
+function apartmentQuarter({ id, tower, soon = [] }) {
   const t = TOWERS.find((x) => x.id === tower);
   if (!t) throw new Error(`no tower ${tower}`);
   return Object.freeze({
@@ -174,6 +185,7 @@ function apartmentQuarter({ id, tower }) {
       y: f.n,
       floor: f.source,
       nums: APARTMENT_SLOTS.slice(0, towerFloorDoorSpots({ ...f, tower: t }, { open: true }).length),
+      ...(soon.includes(f.n) ? { soon: true } : {}),
     }))),
   });
 }
@@ -391,7 +403,8 @@ export const QUARTERS = Object.freeze([
   // Apartments (Austin 2026-11-29): Sabudana Drama Towers (Aranna, four floors) and Gregarious Towers
   // (Groddle Meadow, three floors, entered from Gregarious Grange and Louise Pasture Villa). Hauki Seeks Manor, Egret Taun
   // Towers and Hakusan Heaps Towers stay abandoned.
-  apartmentQuarter({ id: 'SD', tower: 'sabudana' }),
+  // Austin 2026-12-12: Sabudana's floor 1 is kept for a coffee shop, so it shows Coming soon (nobody ever bought there).
+  apartmentQuarter({ id: 'SD', tower: 'sabudana', soon: [1] }),
   apartmentQuarter({ id: 'GT', tower: 'gregarious' }),
 ]);
 
@@ -527,8 +540,25 @@ export function apartmentQuarterAt(tsid) {
   return QUARTERS.find((q) => q.style === 'apartment' && (q.parent.slice(1) === s || q.blocks.some((b) => b.tsid.slice(1) === s))) || null;
 }
 
-/** The lift's note on a floor (ours): "3 for sale", "none for sale", or '' when not known. */
-export function liftFloorNote(free) {
+/**
+ * A floor kept for something new (apartmentQuarter's `soon`; Austin 2026-12-12): its words (ours). The
+ * door's tip and every refusal there, the door's subtitle and its one greyed verb, and the lift's note.
+ */
+export const SOON_TEXT = Object.freeze({
+  refusal: 'This floor is not for sale. Something new is coming soon.', // ours
+  subtitle: 'Coming soon', // ours
+  verb: 'Coming soon', // ours
+  lift: 'coming soon', // ours
+});
+
+/** True on a floor kept for something new (either tsid prefix): its block's `soon`. */
+export function isSoonFloor(tsid) {
+  return blockOf(tsid)?.soon === true;
+}
+
+/** The lift's note on a floor (ours): "3 for sale", "none for sale", "coming soon" on a floor kept for something new, or '' when not known. */
+export function liftFloorNote(free, { soon = false } = {}) {
+  if (soon) return SOON_TEXT.lift;
   if (!Number.isInteger(free) || free < 0) return '';
   return free ? `${free} for sale` : 'none for sale';
 }
@@ -685,6 +715,8 @@ export function judgeClaim({ lots, me, lot, mine = 0, street = null, hasHome = t
  */
 export function refusalText(why, street = null, { price = 0 } = {}) {
   const T = quarterTextFor(street);
+  // A floor kept for something new refuses with its own words (the server and site say 'closed' there too).
+  if ((why === 'closed' || why === 'soon') && isSoonFloor(street)) return SOON_TEXT.refusal;
   return {
     taken: T.taken,
     have: T.hasOther,
@@ -878,7 +910,7 @@ export function apartmentLots(block) {
  * door-plates' files laid out as showNumber did). z: the doors 50.., the For Sale doors 62.., the
  * digits 74.. (the props in front of the wall start at 90).
  */
-export function apartmentDoorDecos(at, k) {
+export function apartmentDoorDecos(at, k, { soon = false } = {}) {
   const sx = at.w / APARTMENT_DOOR_STAGE.w;
   const sy = at.h / APARTMENT_DOOR_STAGE.h;
   const left = at.x - at.w / 2;
@@ -888,7 +920,11 @@ export function apartmentDoorDecos(at, k) {
   if (!sale) throw new Error(`${at.sprite} has no For Sale art (tools/deco-pipeline/door-signs.py)`);
   const out = [
     { sprite: at.sprite, x: at.x, y: at.y, w: at.w, h: at.h, z: 50 + k, r: 0, id: `apt_door_${at.lot}` },
-    { sprite: `${at.sprite}__forsale`, src: sale, x: at.x, y: at.y, w: at.w, h: at.h, z: 62 + k, r: 0, id: `apt_sale_${at.lot}` },
+    // A floor kept for something new (Austin 2026-12-12): no For Sale plaque; Tiny Speck's taped Coming Soon note
+    // (jethimadh_tower_sign_comingsoon, CC0, as Jethimadh's tower streets tape it up) where the plaque hangs.
+    soon
+      ? { sprite: SOON_NOTE.sprite, x: r(at.x + SOON_NOTE.dx * sx), y: r(top + SOON_NOTE.bottom * sy), w: SOON_NOTE.w, h: SOON_NOTE.h, z: 62 + k, r: 0, id: `apt_soon_${at.lot}` }
+      : { sprite: `${at.sprite}__forsale`, src: sale, x: at.x, y: at.y, w: at.w, h: at.h, z: 62 + k, r: 0, id: `apt_sale_${at.lot}` },
   ];
   for (const [i, g] of doorPlateDigits(at.sprite, at.lot).entries()) {
     out.push({ sprite: `${at.sprite}__digit${g.digit}`, src: g.file, x: r(left + (g.x + g.w / 2) * sx), y: r(top + (g.y + g.h) * sy), w: r(g.w * sx), h: r(g.h * sy), z: 74 + k, r: 0, id: `apt_digit_${at.lot}_${i}` });
@@ -896,12 +932,15 @@ export function apartmentDoorDecos(at, k) {
   return out;
 }
 
-/** The `quarter` field of an apartment floor's street JSON (towerFloorStreet's `quarter`), or null for a floor no open tower has. */
+/**
+ * The `quarter` field of an apartment floor's street JSON (towerFloorStreet's `quarter`), or null for a floor no
+ * open tower has. A floor kept for something new carries `soon: true` (its lots stay, so doors and numbers resolve).
+ */
 export function apartmentQuarterField(floorTsid) {
   const block = blockOf(floorTsid);
   const q = quarterOfBlock(block);
   if (!block || q?.style !== 'apartment') return null;
-  return { ...quarterInfo(q), block: { x: block.x, y: block.y }, parent: q.parent, ...quarterPriceField(q), lots: apartmentLots(block) };
+  return { ...quarterInfo(q), block: { x: block.x, y: block.y }, parent: q.parent, ...quarterPriceField(q), ...(block.soon ? { soon: true } : {}), lots: apartmentLots(block) };
 }
 
 /** A block's price as its street JSON carries it: { price, pol } (the pol type cited, QUARTER_POL / APARTMENT_POL). */

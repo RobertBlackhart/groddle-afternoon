@@ -32,11 +32,11 @@ import { join } from 'node:path';
 
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { homeStreetMpFeature, VISIT_DOOR_CLASS } from '../public/js/features/home-street-mp-feature.js?v=6b55de7f';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=698ca6f6';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=6a19ed57';
-import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=e589b21f';
-import { APARTMENT_TEXT, friendApartment, homeArm, lotArrival } from '../public/js/quarter.js?v=7400b3be';
+import { homeStreetMpFeature, VISIT_DOOR_CLASS } from '../public/js/features/home-street-mp-feature.js?v=cedc546f';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=f1ea64e0';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=843831a3';
+import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=734aa788';
+import { APARTMENT_TEXT, friendApartment, homeArm, lotArrival } from '../public/js/quarter.js?v=750492fb';
 import { towerMarkSize } from '../public/js/apartment-tower-look.js?v=16266e48';
 import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=7ce163c8';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
@@ -48,7 +48,7 @@ const street = (tsid) => JSON.parse(read(`assets/streets/${tsid}.json`));
 const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 
 const GT2 = 'GDOBRNDMU2V2Q34'; // Gregarious Towers, floor 2
-const SD1 = 'GNV6EBBIS2V2JB8'; // Sabudana Drama Towers, floor 1
+const SD2 = 'GNV6ECKIS2V26JU'; // Sabudana Drama Towers, floor 2 (floor 1 is kept for a coffee shop and sells nothing, Austin 2026-12-12)
 const ME = { id: 1, name: 'Bo' };
 const NUB = { id: 7, name: 'Bess' };
 const NUB_VIEW = { owner: NUB, home: { owned: true, style: 'meadow' }, homes: { decor: { placed: [] }, cult: { items: [] } }, key: false, pass: '', random: false, butler: null };
@@ -61,7 +61,7 @@ describe('the sign stays houses only; the door names the apartment (js/quarter.j
 
   it('friendApartment: an apartment\'s words, floor, door and tower; nothing for a Quarter lot', () => {
     assert.deepEqual(friendApartment({ street: GT2, lot: 260 }), { label: '260 Gregarious Towers', tsid: GT2, lot: 260, tower: 'gregarious' });
-    assert.equal(friendApartment({ street: SD1, lot: 170 }).label, '170 Sabudana Drama Towers');
+    assert.equal(friendApartment({ street: SD2, lot: 270 }).label, '270 Sabudana Drama Towers');
     assert.equal(friendApartment({ street: 'GQRMM1100BLOCK1', lot: 1105 }), null, 'a Quarter lot is the sign\'s, not the door\'s');
     assert.equal(friendApartment(null), null);
     assert.equal(friendApartment({ street: GT2, lot: 1105 }), null, 'a door the floor does not have');

@@ -6,7 +6,7 @@
  * throwaway MariaDB database, the price read from the game's own street JSON (groddle_static_root
  * the game's public/), and prints what happened as JSON (tests/housing-prices.test.js): a claim with
  * too few currants refused and nothing written, a claim paid out of the ledger with its row in one
- * transaction, the same op asked twice answered once, a sale paying 80% back, a lot held from when
+ * transaction, a claim on a floor kept for something new (quarter.soon) refused, the same op asked twice answered once, a sale paying 80% back, a lot held from when
  * lots were free selling for nothing, and a claim whose last write fails leaving nothing behind. The
  * database (test_groddle_quarterprice_<hex>) is made here and dropped at the end. The players are
  * made-up fixtures.
@@ -51,7 +51,8 @@ const BO = 942;    // buys one and sells it back
 const CY = 943;    // holds a lot from when lots were free
 const DI = 944;    // a claim whose last write fails
 const BLOCK = 'GQRMM1100BLOCK1';
-const FLOOR = 'GNV6EBBIS2V2JB8';
+const FLOOR = 'GNV6ECKIS2V26JU'; // Sabudana Drama Towers, floor 2 (floor 1 is kept for a coffee shop, Austin 2026-12-12: SOON)
+const SOON = 'GNV6EBBIS2V2JB8';
 
 function connect(string $host, string $user, string $pass, ?string $db = null): mysqli
 {
@@ -135,6 +136,11 @@ try {
     $out['adaShort'] = $claim('quarter-00000000000000a1', ADA, 1105);
     $out['adaAfter'] = ['row' => $row(ADA), 'purse' => $purse(ADA), 'ops' => $count($ops, 'user_id = ?', [ADA]), 'trades' => $count($trades, 'a_id = ?', [ADA])];
 
+    // —— Ada on floor 1, kept for something new (its street JSON's quarter.soon, Austin 2026-12-12): her 3,999 would
+    // buy a 1,500 apartment anywhere else; here the site refuses it whatever the server asking, and writes nothing ——
+    $out['adaSoon'] = $claim('quarter-00000000000000a2', ADA, 110, SOON);
+    $out['adaSoonAfter'] = ['row' => $row(ADA), 'purse' => $purse(ADA), 'ops' => $count($ops, 'user_id = ?', [ADA]), 'trades' => $count($trades, 'a_id = ?', [ADA]), 'floor' => $count($lots, 'street = ?', [SOON])];
+
     // —— Bo: buys 1115 (asking a price of 1 in the request changes nothing), asked again with the same op ——
     $out['boBuy'] = $claim('quarter-00000000000000b1', BO, 1115, BLOCK, ['price' => 1, 'currants' => 1]);
     $out['boBuyAgain'] = $claim('quarter-00000000000000b1', BO, 1115);
@@ -153,7 +159,7 @@ try {
     // A new op with no lot: refused.
     $out['boSellNone'] = $release('quarter-00000000000000b4', BO);
     // An apartment costs Apartment 1's 1,500.
-    $out['boApartment'] = $claim('quarter-00000000000000b5', BO, 110, FLOOR);
+    $out['boApartment'] = $claim('quarter-00000000000000b5', BO, 210, FLOOR);
     $out['boApartmentPurse'] = $purse(BO);
 
     // —— Cy: a lot held from when lots were free sells for nothing, and no trade is written ——

@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=6a19ed57';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=843831a3';
 import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=7ce163c8';
 
 const root = join(import.meta.dirname, '..');
@@ -28,7 +28,7 @@ const part = (src, from, to) => src.slice(src.indexOf(from), src.indexOf(to, src
 const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 
 const GT2 = 'GDOBRNDMU2V2Q34'; // Gregarious Towers, floor 2
-const SD1 = 'GNV6EBBIS2V2JB8'; // Sabudana Drama Towers, floor 1
+const SD2 = 'GNV6ECKIS2V26JU'; // Sabudana Drama Towers, floor 2 (floor 1 is kept for a coffee shop and sells nothing, Austin 2026-12-12)
 const LOT_BLOCK = 'GQRMM1100BLOCK1';
 const BLOCKED = { reason: 'quest', msg: 'Finish or leave this instance before teleporting home.' };
 
@@ -83,8 +83,8 @@ describe('who sees it', () => {
     const s = quarterFeature.apartmentShortcut(engine);
     assert.equal(s.label, '240 Gregarious Towers');
     assert.doesNotMatch(`${s.label} ${s.tip}`, /—/);
-    quarterFeature.restore({ apartment: { street: SD1, lot: 170 } }, engine);
-    assert.equal(quarterFeature.apartmentShortcut(engine).label, '170 Sabudana Drama Towers');
+    quarterFeature.restore({ apartment: { street: SD2, lot: 270 } }, engine);
+    assert.equal(quarterFeature.apartmentShortcut(engine).label, '270 Sabudana Drama Towers');
     // No home street (a claim needs one, so only an odd save): Teleport home is not offered, nor this.
     const homeless = fakeEngine({ home: { owned: false, inHome: false } });
     quarterFeature.restore({ apartment: { street: GT2, lot: 240 } }, homeless);
@@ -101,7 +101,7 @@ describe('who sees it', () => {
     const asked = [];
     globalThis.fetch = async (url) => {
       asked.push(String(url));
-      return new Response(JSON.stringify({ street: SD1, lots: [], mine: null, held: { lot: null, apartment: { street: GT2, lot: 240, paid: 1500 } } }), { status: 200, headers: { 'content-type': 'application/json' } });
+      return new Response(JSON.stringify({ street: SD2, lots: [], mine: null, held: { lot: null, apartment: { street: GT2, lot: 240, paid: 1500 } } }), { status: 200, headers: { 'content-type': 'application/json' } });
     };
     try {
       quarterFeature.restore(undefined, engine);

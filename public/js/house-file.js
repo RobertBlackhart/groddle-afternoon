@@ -76,7 +76,7 @@
 
 import { HOME_LIMITS } from './homes-catalog.js?v=021ff424';
 import { HOUSE_RADIO_CLASS } from './house-radio.js?v=d9cb3c50';
-import { cultivationDef, listCultivationClasses } from './home-cultivation.js?v=cbb07cc1';
+import { cultivationDef, listCultivationClasses } from './home-cultivation.js?v=f362d6ae';
 import {
   INTERIOR,
   furnitureDef,

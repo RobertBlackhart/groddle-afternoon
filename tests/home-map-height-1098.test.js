@@ -13,8 +13,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { mapGeometry, mapPictureHeight, snapshotStreetView, toMap } from '../public/js/ui/street-minimap.js?v=ef7f209c';
-import { APARTMENT } from '../public/js/apartment.js?v=a1c76e8c';
-import { TREEHOUSE } from '../public/js/treehouse.js?v=524d63b9';
+import { APARTMENT } from '../public/js/apartment.js?v=008574bb';
+import { TREEHOUSE } from '../public/js/treehouse.js?v=c3f18059';
 import { INTERIOR } from '../public/js/home-decor.js?v=a4df433b';
 
 const root = join(import.meta.dirname, '..');

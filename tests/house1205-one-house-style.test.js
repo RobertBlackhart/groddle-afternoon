@@ -22,11 +22,11 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 import { shownHouse } from '../public/js/home-house.js?v=2cf3365b';
-import { createHomeState, setHomeLotHouse } from '../public/js/homes.js?v=1db978ad';
-import { lotHouseOf, normalizeLots } from '../public/js/quarter.js?v=7400b3be';
+import { createHomeState, setHomeLotHouse } from '../public/js/homes.js?v=2a11aa79';
+import { lotHouseOf, normalizeLots } from '../public/js/quarter.js?v=750492fb';
 import { withLooks } from '../public/js/quarter-lot-look.js?v=86265397';
 import { housePickerModel } from '../public/js/ui/house-picker.js?v=49d87b54';
-import { drawnHouse, quarterFeature, quarterHouseCard, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=6a19ed57';
+import { drawnHouse, quarterFeature, quarterHouseCard, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=843831a3';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -36,7 +36,7 @@ const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/stree
 const II = 'GQRII1100BLOCK1';
 const MM = 'GQRMM1100BLOCK1';
 const ME = 'GQRME1100BLOCK1';
-const APT = 'GNV6EBBIS2V2JB8';
+const APT = 'GNV6ECKIS2V26JU'; // Sabudana Drama Towers, floor 2 (floor 1 is kept for a coffee shop and sells nothing, Austin 2026-12-12)
 
 class FakeSource { constructor() { this.destroyed = false; } emit() {} resize() { return true; } update() {} on() {} once() {} off() {} }
 class FakeTexture { constructor(o = {}) { this.source = o.source || new FakeSource(); this.label = o.label || ''; this.destroyed = false; } }
@@ -158,7 +158,7 @@ describe('house1205: one house style, on the home street and the Quarter lot ali
     assert.deepEqual(quarterHouseCard(engine), { sprite: 'door_asset_alakol_5', name: 'Alakol House', label: '1164 Isalan Interval Quarter', on: false });
     // An apartment alone (doors, no house): no card.
     _resetQuarter();
-    quarterFeature.restore({ apartment: { street: APT, lot: 110 } }, engine);
+    quarterFeature.restore({ apartment: { street: APT, lot: 210 } }, engine);
     assert.equal(quarterHouseCard(engine), null);
   });
 

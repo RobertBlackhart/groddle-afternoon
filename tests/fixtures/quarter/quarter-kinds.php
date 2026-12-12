@@ -50,7 +50,7 @@ const LIVE_LOTS = ['street varchar(20) NOT NULL', 'lot int(11) NOT NULL', 'user_
 /** Eight rows like live's: four Quarter lots, four apartments, one per player. */
 const ROWS = [
     [951, 'GQRMM1100BLOCK1', 1105, 'plain', 'The Burrow'], [952, 'GQRMM1100BLOCK1', 1135, '', ''], [953, 'GQRMM1200BLOCK1', 1205, '', ''], [954, 'GQRME1100BLOCK1', 1115, '', ''],
-    [955, 'GDOBRLULU2V24DS', 110, '', ''], [956, 'GDOBRNDMU2V2Q34', 240, '', ''], [957, 'GNV6EBBIS2V2JB8', 120, '', ''], [958, 'GNV6EEAJS2V26B2', 410, '', ''],
+    [955, 'GDOBRLULU2V24DS', 110, '', ''], [956, 'GDOBRNDMU2V2Q34', 240, '', ''], [957, 'GNV6ECKIS2V26JU', 220, '', ''], [958, 'GNV6EEAJS2V26B2', 410, '', ''],
 ];
 
 function connect(string $host, string $user, string $pass, ?string $db = null): mysqli

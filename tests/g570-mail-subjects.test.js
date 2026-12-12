@@ -94,7 +94,7 @@ describe('G570: subjects on the game\'s own letters', () => {
 
   it('subjects are plain and short (no em-dash, no trademark)', () => {
     const all = [...Object.values(MAIL_SUBJECTS), ...['purchased', 'cancelled', 'expired'].map(mailSubject), PLAYER_MAIL_TEXT.returnedSubject,
-      'A special delivery', 'A gift from the Yeti', 'Mail on every street', 'Thank you', 'Your note', 'I stopped by', 'Your garden crops', 'Your Patch tree is shared', 'Your Patch Seedling is shared', 'Your Patch beans', 'Your things from the hall shop'];
+      'A special delivery', 'A gift from the Yeti', 'Mail on every street', 'Thank you', 'Your note', 'I stopped by', 'Your garden crops', 'Your Patch tree is shared', 'Your Patch Seedling is shared', 'Your Patch beans', 'Your things from the hall shop', 'Your apartment has moved'];
     for (const s of all) {
       assert.doesNotMatch(s, /—|Glitch/, s);
       assert.ok(s.length <= 30, s);
@@ -103,7 +103,7 @@ describe('G570: subjects on the game\'s own letters', () => {
 });
 
 describe('G570: the site titles its letters from nobody (src/LedgerMail.php subject)', { skip: !HAS_SITE ? 'no groddle-afternoon-site checkout' : !hasPhp ? 'no php' : false }, () => {
-  const php = (body) => JSON.parse(execFileSync(PHP, ['-r', `foreach (['Economy', 'LedgerMath', 'WordFilter', 'LedgerGift', 'LedgerMail', 'GardenPayout', 'PatchPayout', 'LedgerRefund', 'LedgerHall'] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\LedgerMail as M; use Groddle\\Minn\\GardenPayout as P; use Groddle\\Minn\\PatchPayout as Q; ${body}`]).toString());
+  const php = (body) => JSON.parse(execFileSync(PHP, ['-r', `foreach (['Economy', 'LedgerMath', 'WordFilter', 'LedgerGift', 'LedgerMail', 'GardenPayout', 'PatchPayout', 'LedgerRefund', 'LedgerHall', 'SoonMove'] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\LedgerMail as M; use Groddle\\Minn\\GardenPayout as P; use Groddle\\Minn\\PatchPayout as Q; ${body}`]).toString());
 
   it('the gardens payout\'s crops are "Your garden crops"; a player\'s letter has no subject', () => {
     const out = php(`echo json_encode([
@@ -127,6 +127,8 @@ describe('G570: the site titles its letters from nobody (src/LedgerMail.php subj
     assert.deepEqual(patches, { refund: 'Your Patch beans', win: 'Your Patch tree is shared', seedling: 'Your Patch Seedling is shared', player: null, gone: 'Your letter came back: there is nobody at that address any more. Here are your things.' });
     // Hall stage 1: a member who leaves a group gets their part of the hall's shop back by mail.
     assert.equal(php(`echo json_encode(M::subject(['from_id' => 0, 'text' => M::HALL_LEFT_TEXT]));`), 'Your things from the hall shop');
+    // Austin 2026-12-12: an apartment moved up from a floor kept for something new (SoonMove) says so.
+    assert.equal(php(`echo json_encode(M::subject(['from_id' => 0, 'text' => Groddle\\Minn\\SoonMove::text('Floor 1', 'Sabudana Drama Towers', 210)]));`), 'Your apartment has moved');
     const src = readFileSync(join(SITE_DIR, 'src/LedgerMail.php'), 'utf8');
     assert.match(src, /if \(\(\$subject = self::subject\(\$r\)\) !== null\) \{\n\s+\$letter\['subject'\] = \$subject;/);
   });

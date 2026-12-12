@@ -35,14 +35,14 @@ const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));
 const read = (p) => readFileSync(join(root, 'public', p), 'utf8');
 
-const { APARTMENT, apartmentCameraLeft, apartmentFloorLines, apartmentLedgeLines, apartmentLedgeY, apartmentOutside } = await import('../public/js/apartment.js?v=a1c76e8c');
-const { TOWERS } = await import('../public/js/tower-floors.js?v=df91afd0');
-const { QUARTERS } = await import('../public/js/quarter.js?v=7400b3be');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=698ca6f6');
+const { APARTMENT, apartmentCameraLeft, apartmentFloorLines, apartmentLedgeLines, apartmentLedgeY, apartmentOutside } = await import('../public/js/apartment.js?v=008574bb');
+const { TOWERS } = await import('../public/js/tower-floors.js?v=70187e3a');
+const { QUARTERS } = await import('../public/js/quarter.js?v=750492fb');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=f1ea64e0');
 const { applyStreetIndex } = await import('../public/js/street-loader.js?v=7ce163c8');
 const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=85ce767e');
-const jump = await import('../public/js/balcony-jump.js?v=45628384');
-const { balconyJumpFeature, _balconyJumpState, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=fc1d83b0');
+const jump = await import('../public/js/balcony-jump.js?v=0f1fb815');
+const { balconyJumpFeature, _balconyJumpState, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=b6046250');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;
@@ -50,7 +50,7 @@ after(() => {
 });
 
 const GT2 = 'GDOBRNDMU2V2Q34'; // Gregarious Towers, floor 2
-const SD1 = 'GNV6EBBIS2V2JB8'; // Sabudana Drama Towers, floor 1
+const SD2 = 'GNV6ECKIS2V26JU'; // Sabudana Drama Towers, floor 2 (floor 1 is kept for a coffee shop and sells nothing, Austin 2026-12-12)
 const OPEN = QUARTERS.filter((q) => q.style === 'apartment').map((q) => TOWERS.find((t) => t.id === q.tower));
 const A = APARTMENT;
 /** High Jumper I (x0.907, 116 px): the jump most players have from the tutorial; High Jumper II is x1. */
@@ -303,7 +303,7 @@ describe('#854 the fall hands over to the street', () => {
     // The second time, no line.
     _resetBalconyJump();
     balconyJumpFeature.restore({ found: true });
-    const again = fallEngine({ hall: SD1 });
+    const again = fallEngine({ hall: SD2 });
     Object.assign(again.player, { x: -30, y: A.air.handoffY + 4, vy: 8, onGround: false });
     tick(again);
     await waitFor(() => again.log.enters.length);

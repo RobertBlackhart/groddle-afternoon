@@ -18,15 +18,15 @@ import { join } from 'node:path';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { Display, fakePixi } from './fake-scene.js';
-import { APARTMENT_DOOR, QUARTERS, QUARTER_TEXT, blockLots } from '../public/js/quarter.js?v=7400b3be';
+import { APARTMENT_DOOR, QUARTERS, QUARTER_TEXT, blockLots } from '../public/js/quarter.js?v=750492fb';
 import { DOOR_PLATES } from '../public/js/door-plate-art.js?v=5bedd30a';
 import { LOT_MAILBOX, mailboxLine } from '../public/js/quarter-lot-look.js?v=86265397';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=6a19ed57';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=843831a3';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));
 const GT2 = 'GDOBRNDMU2V2Q34'; // Gregarious Towers, floor 2
-const SD1 = 'GNV6EBBIS2V2JB8'; // Sabudana Drama Towers, floor 1
+const SD2 = 'GNV6ECKIS2V26JU'; // Sabudana Drama Towers, floor 2 (floor 1 is kept for a coffee shop and sells nothing, Austin 2026-12-12)
 
 class FakeSource { constructor() { this.destroyed = false; } emit() {} resize() { return true; } update() {} on() {} once() {} off() {} }
 class FakeTexture { constructor(o = {}) { this.source = o.source || new FakeSource(); this.label = o.label || ''; this.destroyed = false; } }
@@ -101,7 +101,7 @@ describe('#854 an owned apartment door carries its owner\'s name (solo)', () => 
   });
 
   it('the plaque fits the door: under its number plate, on its planks, clear of the handle, on both towers', () => {
-    for (const tsid of [GT2, SD1]) {
+    for (const tsid of [GT2, SD2]) {
       _resetQuarter();
       const engine = fakeEngine(tsid, { name: 'Bartholomew Quince' });
       const lot = blockLots(QUARTERS.flatMap((q) => q.blocks).find((b) => b.tsid === tsid))[0];

@@ -27,8 +27,8 @@ import {
   towerFloorLayout,
   towerFloorStreet,
   towerLiftDeco,
-} from '../public/js/tower-floors.js?v=df91afd0';
-import { apartmentDoorDecos, apartmentQuarterField } from '../public/js/quarter.js?v=7400b3be';
+} from '../public/js/tower-floors.js?v=70187e3a';
+import { apartmentDoorDecos, apartmentQuarterField } from '../public/js/quarter.js?v=750492fb';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');
@@ -70,7 +70,8 @@ for (const tower of TOWERS) {
     if (!towerFloorLayout(floor)) continue;
     // A floor of a reopened tower (js/quarter.js apartment quarters) carries its apartments.
     const quarter = apartmentQuarterField(floor.tsid);
-    const doorDecos = quarter ? quarter.lots.flatMap((at, k) => apartmentDoorDecos(at, k)) : [];
+    // A floor kept for something new (quarter.soon, Austin 2026-12-12): its doors wear a Coming Soon note, no For Sale plaque.
+    const doorDecos = quarter ? quarter.lots.flatMap((at, k) => apartmentDoorDecos(at, k, { soon: quarter.soon === true })) : [];
     const street = towerFloorStreet({ ...floor, tower }, lobby, { quarter, doorDecos });
     const at = arrivalInTarget(street, floor.arrive.x, floor.arrive.y);
     if (!at?.snapped) throw new Error(`no floor line at ${floor.arrive.x},${floor.arrive.y} in ${floor.label}`);

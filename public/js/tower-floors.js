@@ -1241,6 +1241,7 @@ export function towerFloorStreet(floor, lobby, { quarter = null, doorDecos = [] 
       hallDoors: quarter
         ? `${doors} apartment doors (the live hall's apartment_8units, as Louise Pasture Villa's 2011 picture shows; the panorama shows ${towerFloorLayout(floor).bays.filter(([, , kind]) => kind === 'door').length}).`
         : `${doors} (${layout.status === 'panorama' ? 'as the picture shows' : 'apartment_8units'}).`,
+      ...(quarter?.soon ? { soon: 'Kept for something new (Austin 2026-12-12: a coffee shop to come): its doors stay, none for sale, each with a taped Coming Soon note (jethimadh_tower_sign_comingsoon) where the For Sale plaque hung.' } : {}),
       notBuilt: quarter
         ? `Reopened (Austin 2026-11-29): each hall door is an apartment, "${quarter.lots[0]?.lot} ${quarter.label}" and on (groups/quarter.js generate_pol_label 'apartment': y##), claimed free, one each, leading to its owner's home street; no apartment interior survives.`
         : 'The hall doors lead nowhere (no apartment behind them survives).',

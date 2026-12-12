@@ -9,8 +9,8 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { TOWERS, towerFloorLayout } from '../public/js/tower-floors.js?v=df91afd0';
-import { apartmentQuarterField } from '../public/js/quarter.js?v=7400b3be';
+import { TOWERS, towerFloorLayout } from '../public/js/tower-floors.js?v=70187e3a';
+import { apartmentQuarterField } from '../public/js/quarter.js?v=750492fb';
 import { END_SHADE, endShadeAlpha } from '../public/js/street-render.js?v=94dacecf';
 
 const root = join(import.meta.dirname, '..');

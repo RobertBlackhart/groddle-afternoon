@@ -6724,6 +6724,40 @@
    ]
   },
   {
+   "id": "apartment-floor-coming-soon",
+   "title": "A tower floor kept for something new: Sabudana Drama Towers' floor 1 shows Coming soon, sells none of its eight apartments and still opens to walk; on /homes/ it reads Coming soon",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/quarter.js",
+     "symbol": "apartmentQuarter (soon), SOON_TEXT, isSoonFloor, liftFloorNote (soon), refusalText, apartmentDoorDecos (soon, SOON_NOTE), apartmentQuarterField (soon)"
+    },
+    {
+     "file": "public/js/features/quarter-feature.js",
+     "symbol": "refusal, apartmentView, freeOnFloor, claimWhy, liftArmNote, verbsFor (quarter_soon)"
+    },
+    {
+     "file": "public/js/tower-floors.js",
+     "symbol": "towerFloorStreet (why.soon)"
+    },
+    {
+     "file": "tools/build-tower-floors.mjs",
+     "symbol": "apartmentDoorDecos (soon)"
+    },
+    {
+     "file": "tools/build-realtime-quarters.mjs",
+     "symbol": "soon (groddle-afternoon-server data/quarters.json, quarter.go closedBlock)"
+    }
+   ],
+   "why": "Glitch never closed a floor of a tower it had opened, and had no Coming soon for a home. Austin 2026-12-12 keeps Sabudana Drama Towers' floor 1 for a coffee shop to come. Ours: one flag on the floor (apartmentQuarter's soon), carried by its street JSON's quarter, the realtime server's data/quarters.json and read by the site's claim, so all three refuse a claim there in the same words; its eight doors and numbers stay and the lift still stops there. Each door wears Tiny Speck's taped Coming Soon note (jethimadh_tower_sign_comingsoon, CC0, the note Jethimadh's tower streets tape up) where the For Sale plaque hung, its menu one greyed Coming soon, the lift says coming soon for it. The site's /homes/ page draws the floor greyed with Coming soon and leaves it out of the counts (groddle-afternoon-site HomesMap, HomesPages). Anyone who bought there before the update moves to the same door one floor up with a letter (groddle-afternoon-site SoonMove).",
+   "ruling": "Austin 2026-12-12: floor 1 of Sabudana Drama Towers is kept for a future coffee shop; its apartments stop being for sale and show Coming soon, on /homes/ too (lane aptsoon); no hotfix, it closes with the next update, and anyone who bought there before then is moved up",
+   "rows": [
+    "G144"
+   ],
+   "noCompare": "Tiny Speck's own Coming Soon note and apartment door decos; nothing new was drawn."
+  },
+  {
    "id": "housing-prices",
    "title": "Quarter lots and apartments cost currants (4,000 a lot, 1,500 an apartment) and sell back at 80%, one of each kind per player, with what differs from Glitch's house buying",
    "kind": "behaviour",

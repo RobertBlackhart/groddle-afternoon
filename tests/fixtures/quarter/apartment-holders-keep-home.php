@@ -51,7 +51,7 @@ const PREFIX = 'wp_';
 /** The table as live has it before this release (site v0.62, land-v062 ec2efe7 minn.json). */
 const LIVE_LOTS = ['street varchar(20) NOT NULL', 'lot int(11) NOT NULL', 'user_id bigint(20) unsigned NOT NULL', 'claimed_at datetime NOT NULL', "look varchar(8) NOT NULL DEFAULT ''", 'show_name tinyint(1) NOT NULL DEFAULT 1', "lot_name varchar(32) NOT NULL DEFAULT ''", 'PRIMARY KEY  (street,lot)', 'UNIQUE KEY user_id (user_id)'];
 /** Four apartments claimed before prices, as live holds them (one per player, nothing paid). */
-const ROWS = [[955, 'GDOBRLULU2V24DS', 110], [956, 'GDOBRNDMU2V2Q34', 240], [957, 'GNV6EBBIS2V2JB8', 120], [958, 'GNV6EEAJS2V26B2', 410]];
+const ROWS = [[955, 'GDOBRLULU2V24DS', 110], [956, 'GDOBRNDMU2V2Q34', 240], [957, 'GNV6ECKIS2V26JU', 220], [958, 'GNV6EEAJS2V26B2', 410]];
 
 function connect(string $host, string $user, string $pass, ?string $db = null): mysqli
 {
