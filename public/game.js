@@ -42172,7 +42172,7 @@ async function main() {
     },
     streetDeco(id) {
       const spr = bgLayer?.decoViews?.get(String(id));
-      return spr ? { x: spr.x, y: spr.y, w: Math.round(Math.abs(spr.width)), h: Math.round(Math.abs(spr.height)), angle: spr.angle, flipped: spr.scale.x < 0, visible: spr.visible, street: currentStreetTsid } : null;
+      return spr ? { x: spr.x, y: spr.y, w: Math.round(Math.abs(spr.width)), h: Math.round(Math.abs(spr.height)), angle: spr.angle, flipped: spr.scale.x < 0, visible: spr.visible, alpha: spr.alpha, street: currentStreetTsid } : null;
     },
     animDecos(detail = false) {
       return bgLayer?.animStats?.(detail) || null;

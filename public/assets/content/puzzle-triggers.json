@@ -231,101 +231,17 @@
     "source": "quests/puzzle_level_color_blockage.js (Color Unblocking), the shipped quest built from these colour levels"
    },
    "completion": "Islands crossed, rocks tipped, pillars ridden. Very amber of you.",
-   "events": {
-    "unhide_secret1_a": [
-     {
-      "type": "flag_has_exit",
-      "flag": "secret1_a"
-     },
-     {
-      "type": "flag_set",
-      "flag": "secret1_a"
-     },
-     {
-      "type": "deco_show",
-      "deco": "bling_charms_4_1340664170610",
-      "fade": 800
-     },
-     {
-      "type": "play_sound",
-      "name": "HIT_TRIGGER_SUMMER",
-      "loops": 1,
-      "all": false
-     },
-     {
-      "type": "deco_hide",
-      "deco": "pulseDot_1341884449719",
-      "fade": 0
-     }
-    ],
-    "unhide_secret1_b": [
-     {
-      "type": "flag_not_exit",
-      "flag": "secret1_a"
-     },
-     {
-      "type": "flag_has_exit",
-      "flag": "secret1_b"
-     },
-     {
-      "type": "flag_set",
-      "flag": "secret1_b"
-     },
-     {
-      "type": "deco_show",
-      "deco": "bling_charms_4_1340407775205",
-      "fade": 800
-     },
-     {
-      "type": "play_sound",
-      "name": "HIT_TRIGGER_SUMMER",
-      "loops": 1,
-      "all": false
-     }
-    ],
-    "unhide_secret1_c": [
-     {
-      "type": "flag_not_exit",
-      "flag": "secret1_b"
-     },
-     {
-      "type": "flag_has_exit",
-      "flag": "secret1_c"
-     },
-     {
-      "type": "flag_set",
-      "flag": "secret1_c"
-     },
-     {
-      "type": "plat",
-      "plat": "plat_1340664170623",
-      "pc_perm": -1
-     },
-     {
-      "type": "deco_show",
-      "deco": "bling_charms_4_1340407775201",
-      "fade": 800
-     },
-     {
-      "type": "play_sound",
-      "name": "HIT_TRIGGER_SUMMER",
-      "loops": 1,
-      "all": false
-     }
-    ]
-   },
-   "eventsWhy": "The source unhide_secret1_a/b/c scripts can never run: each clears its own flag and then exits unless that flag is set (flag_clear then flag_not_exit), and nothing sets secret1_*. Repaired to the evident intent: the pulse dot lights the low rope's charm, standing on each rope stone lights the next, and the third reveals the top stone (plat 0623, pc_perm 0 in the source).",
    "triggers": [
     {
      "id": "secret_dot",
-     "x": 1334,
+     "x": 1358,
      "y": 424,
-     "w": 36,
+     "w": 66,
      "h": 60,
      "onEnter": [
       "unhide_secret1_a"
      ],
-     "why": "pulseDot_1341884449719 (layer T_1341884449718, x=1334 y=402), the glowing dot unhide_secret1_a hides: it sits on the low cap (plat 8231, y≈421) beside bling_charms_3. #1218: the box reaches down to the cap (feet standing on it at y 420-421 fire it; it ended 12 px above, so only a jump did) and up to 364 (a jump through the dot still fires it); Glitch's touch box for it was never archived."
+     "why": "pulseDot_1341884449719 (layer T_1341884449718, x=1334 y=402, 17 px wide), the glowing dot unhide_secret1_a hides, on the low cap plat_1340390468231 (x 1330-1386, y 420-422) beside bling_charms_3. The box covers the dot and the whole cap (x 1325-1391), from the cap (feet standing at y 420-421) up to 364 (a jump through the dot), so landing anywhere on the cap fires it (#1218: it was x 1316-1352, and 2 of 3 drops onto the cap landed past it); Glitch's touch box for it was never archived. It runs the street's own scripts (LHVDKQ2O6S23LVJ.xml), which work as archived: first_player_enter sets secret1_a, secret1_b and secret1_c, hides the three rope charms (bling_charms_4_1340664170610, _1340407775205, _1340407775201), shows the dot and switches the rope stones off (plats 0624, 0622, 0623 pc_perm 0); unhide_secret1_a (here) runs once while secret1_a is set: clears it, hides the dot, puts rope stone a (plat 0624) back, fades in the charm over it and plays HIT_TRIGGER_SUMMER; standing on stone a (secret_rope_a) runs unhide_secret1_b, which waits for secret1_a to be gone, then stone b and its charm; stone b (secret_rope_b) runs unhide_secret1_c: the top stone (plat 0623) and the top charm. #1218: a repaired copy of these scripts (from before, reading them as never runnable) exited at once on the flags first_player_enter sets, so the dot fired and nothing changed."
     },
     {
      "id": "secret_rope_a",
