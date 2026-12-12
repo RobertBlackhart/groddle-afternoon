@@ -24,7 +24,7 @@ import { join } from 'node:path';
 import { streetWorld } from '../public/js/builder/reach-graph.js?v=93898b5e';
 import { JUMP_SPEED, stepAvatar } from '../public/js/avatar-step.js?v=85ce767e';
 import { createEventRuntime, runLocationEvent } from '../public/js/location-events.js?v=38d93b15';
-import { normalizePuzzleData, stepTriggers, triggerHit } from '../public/js/puzzle-triggers.js?v=cbd88d94';
+import { normalizePuzzleData, stepTriggers, triggerHit } from '../public/js/puzzle-triggers.js?v=d15870cd';
 
 const PUB = join(import.meta.dirname, '..', 'public');
 const TSID = 'GHVDKQ2O6S23LVJ';

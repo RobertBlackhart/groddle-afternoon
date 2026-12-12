@@ -15127,6 +15127,25 @@
   "why": "Glitch's client (NetController.as showMovingOverlay 456-477, startMove 400-440) asked for the line as a door or signpost move started and cancelled it when the move's loading began, so it showed only on a move that had not begun loading after a second. Ours starts the same one-second clock on any trip with a loading card (doors, signposts, teleports), and the card going up or the trip ending cancels it. nuxp_big's size is not in the client source; from a player's 2012 footage (OT-ogX7zIEo) the line spans about 70 % of the view, so ours is 5vw, capped at --fs-hero.",
   "ruling": "Austin 2026-12-12 (lane jethtower): asked for slow door and teleport moves generally",
   "rows": []
+ },
+  {
+  "id": "puzzle-finish-lines",
+  "title": "The colour levels' finish lines on the first-finish card (Griinolyza, Amberlyza, Purplysa, Blooian, Fernucopia, Piryan, Orangian), each celebrating the way out",
+  "kind": "content",
+  "status": "kept",
+  "where": [
+   {
+    "file": "public/assets/content/puzzle-triggers.json",
+    "symbol": "completion"
+   },
+   {
+    "file": "public/js/puzzle-triggers.js",
+    "symbol": "finishCardBody, exitOnlyFinish"
+   }
+  ],
+  "why": "Glitch's colour levels had no finish card: Color Unblocking's one goal was \"Find the Exit\" (quests/puzzle_level_color_blockage.js 28-33). The lines are ours. The exit door alone ends a level, so a line claims only the way out, never that every board, switch or light was done (tests/puzzle-finish-lines.test.js).",
+  "ruling": "Austin 2026-12-12 (#1251): fix the words; the exit stays the goal, as in Glitch; keep the first-finish reward",
+  "rows": []
  }
  ]
 }

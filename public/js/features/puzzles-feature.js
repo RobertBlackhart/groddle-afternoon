@@ -93,10 +93,11 @@ import {
   respawnPoint,
   rewardBits,
   exitDestinations,
+  finishCardBody,
   showExitDoor,
   stepTriggers,
   triggerDistance,
-} from '../puzzle-triggers.js?v=cbd88d94';
+} from '../puzzle-triggers.js?v=d15870cd';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=3876d3b4';
 import { partySpaceForStreet } from '../party-spaces.js?v=3d12825f';
@@ -810,7 +811,7 @@ function complete(engine, { door = null } = {}) {
   engine.award({
     kind: 'quest',
     title: `${name} solved!`,
-    body: reward ? run.def.completion || 'Well done. The way out is open.' : `Another clean run: ${quoins}.`,
+    body: finishCardBody(run.def, reward, quoins),
     subtitle: bits.join(' · ') || quoins,
     primaryLabel: 'OK',
   });

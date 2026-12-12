@@ -154,7 +154,7 @@ import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, resetEnterHighlight, setEnte
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=fe52a97e';
 import { sourceFromUrl } from '../textures.js?v=3876d3b4';
 import { FIRST_SKILLS } from '../newxp.js?v=f25543e2';
-import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS } from '../puzzle-triggers.js?v=cbd88d94';
+import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS } from '../puzzle-triggers.js?v=d15870cd';
 import { REMAKE_ROOM_PHYSICS } from '../avatar-step.js?v=85ce767e';
 import { playRoomAutoplay } from '../autoplay-log.js?v=55bb4823';
 

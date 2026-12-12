@@ -13,9 +13,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { normalizeHeldPuzzle, normalizePuzzleSave } from '../public/js/puzzle-triggers.js?v=cbd88d94';
+import { normalizeHeldPuzzle, normalizePuzzleSave } from '../public/js/puzzle-triggers.js?v=d15870cd';
 import { normalizeHeldScene, normalizeSceneSave } from '../public/js/puzzle-scenes.js?v=5bb118a5';
-import { puzzlesFeature } from '../public/js/features/puzzles-feature.js?v=35c975aa';
+import { puzzlesFeature } from '../public/js/features/puzzles-feature.js?v=286dd6e5';
 import { puzzleScenesFeature } from '../public/js/features/puzzle-scenes-feature.js?v=49742a2e';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

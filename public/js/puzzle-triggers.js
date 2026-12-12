@@ -229,6 +229,22 @@ export function completionReward(def, save, tsid) {
   return def.reward;
 }
 
+/**
+ * #1251: does reaching the exit finish this level on its own? The colour levels end at their exit
+ * door (Glitch's Color Unblocking goal was just "Find the Exit", quests/puzzle_level_color_blockage.js
+ * 28-33) and an exit zone ends a level the same way; only a script flag (Piano Party's moon_done)
+ * means something was done first. A finish line for an exit-only level must not claim more.
+ */
+export function exitOnlyFinish(def) {
+  const exit = def?.exit;
+  return !!exit && !exit.flag;
+}
+
+/** The finish card's words: the level's own line on the first finish, a quoin count after. */
+export function finishCardBody(def, reward, quoins) {
+  return reward ? def?.completion || 'Well done. The way out is open.' : `Another clean run: ${quoins}.`;
+}
+
 /** Reward line for the award screen and activity feed. */
 export function rewardBits(r) {
   if (!r) return [];

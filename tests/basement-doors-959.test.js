@@ -14,7 +14,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DOOR_TEXT, TELEPORT_MARKERS, doorDestination, doorTooltip, normalizeDoorState } from '../public/js/doors.js?v=051fa645';
-import { COLOUR_LEVEL_STREETS, exitDestinations } from '../public/js/puzzle-triggers.js?v=cbd88d94';
+import { COLOUR_LEVEL_STREETS, exitDestinations } from '../public/js/puzzle-triggers.js?v=d15870cd';
 import { platformYBelow } from '../public/js/location-navigation.js?v=e9221d85';
 import { doorsFeature } from '../public/js/features/doors-feature.js?v=cfc4cf33';
 

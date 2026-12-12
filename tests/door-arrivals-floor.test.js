@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { platformYBelow } from '../public/js/location-navigation.js?v=e9221d85';
 import { doorDestination } from '../public/js/doors.js?v=051fa645';
-import { exitDestinations } from '../public/js/puzzle-triggers.js?v=cbd88d94';
+import { exitDestinations } from '../public/js/puzzle-triggers.js?v=d15870cd';
 
 const puzzles = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'assets', 'content', 'puzzle-triggers.json'), 'utf8')).streets;
 

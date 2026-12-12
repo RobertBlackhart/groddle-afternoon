@@ -50,7 +50,7 @@
     ],
     "source": "quests/puzzle_level_color_blockage.js (Color Unblocking), the shipped quest built from these colour levels"
    },
-   "completion": "Every board crossed. A little colour suits you.",
+   "completion": "You found the way out. A little colour suits you.",
    "triggers": [
     {
      "id": "bridge1",
@@ -230,7 +230,7 @@
     ],
     "source": "quests/puzzle_level_color_blockage.js (Color Unblocking), the shipped quest built from these colour levels"
    },
-   "completion": "Islands crossed, rocks tipped, pillars ridden. Very amber of you.",
+   "completion": "Up the ledges and out the door. Very amber of you.",
    "triggers": [
     {
      "id": "secret_dot",
@@ -1204,7 +1204,7 @@
     ],
     "source": "quests/puzzle_level_color_blockage.js (Color Unblocking), the shipped quest built from these colour levels"
    },
-   "completion": "Three discs turned, every switch pressed. The way out is open.",
+   "completion": "You found the door. Blue looks good on you.",
    "triggers": [
     {
      "id": "switch1",
@@ -1540,7 +1540,7 @@
     ],
     "source": "quests/puzzle_level_color_blockage.js (Color Unblocking), the shipped quest built from these colour levels"
    },
-   "completion": "Every light out and every gate open. Nice flying.",
+   "completion": "You found your way through. Nice flying.",
    "platformPerms": [
     {
      "id": "plat_1336677223326",
@@ -1855,7 +1855,7 @@
     ],
     "source": "quests/puzzle_level_color_blockage.js (Color Unblocking), the shipped quest built from these colour levels"
    },
-   "completion": "Not a single board left standing. Light on your feet!",
+   "completion": "You made it to the door. Light on your feet!",
    "triggers": [
     {
      "id": "board1",

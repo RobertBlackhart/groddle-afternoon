@@ -17,10 +17,10 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=593e7d6b';
-import { FEATURES } from '../public/js/features/index.js?v=f5cd537a';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=75d303bd';
+import { FEATURES } from '../public/js/features/index.js?v=fd09d8af';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
-import { hallFeatures, setHallFeatures } from '../public/js/group-hall-lot.js?v=6aaf64ca';
+import { hallFeatures, setHallFeatures } from '../public/js/group-hall-lot.js?v=ace1c13a';
 import { createMineRock } from '../public/js/mining.js?v=8a842bb6';
 import { createResourceNode } from '../public/js/resource-nodes.js?v=7dfa5d46';
 

@@ -37,14 +37,14 @@ import {
   restAt,
   sharedCreatureLabel,
   walkerAt,
-} from '../public/js/street-creatures.js?v=6d734a4a';
-import { actMessage, createStreetCopy, guanoPiles, idKind, reconcile, takeObjs } from '../public/js/street-objects.js?v=0179bd17';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=593e7d6b';
-import { FEATURES } from '../public/js/features/index.js?v=f5cd537a';
+} from '../public/js/street-creatures.js?v=0b4bc9ab';
+import { actMessage, createStreetCopy, guanoPiles, idKind, reconcile, takeObjs } from '../public/js/street-objects.js?v=8ad8e2d4';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=75d303bd';
+import { FEATURES } from '../public/js/features/index.js?v=fd09d8af';
 import { GAME_EPOCH_MS } from '../public/js/game-day.js?v=1d62b128';
 import { creatureRequests, setCreatureEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=7ce163c8';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=32965792';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=a5aab274';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

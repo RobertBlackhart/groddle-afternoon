@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { normalizePuzzleData, stepTriggers } from '../public/js/puzzle-triggers.js?v=cbd88d94';
+import { normalizePuzzleData, stepTriggers } from '../public/js/puzzle-triggers.js?v=d15870cd';
 import { createEventRuntime, runLocationEvent } from '../public/js/location-events.js?v=38d93b15';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
