@@ -12,8 +12,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { PUZZLE_TRIGGER_BOXES } from '../public/js/puzzle-trigger-boxes-data.js?v=26544c31';
-import { streetReservedSpots, triggerBoxCovers } from '../public/js/street-ecology.js?v=ee500704';
+import { PUZZLE_TRIGGER_BOXES } from '../public/js/puzzle-trigger-boxes-data.js?v=d4aee29a';
+import { streetReservedSpots, triggerBoxCovers } from '../public/js/street-ecology.js?v=9436242c';
 import { OUT, render, triggerBoxes } from '../tools/build-puzzle-trigger-boxes.mjs';
 import { GAME_DIR, HAS_SERVER, serverPath } from '../tools/repos.mjs';
 
