@@ -9,7 +9,9 @@
  * The quest's sound warning (turn_up_sound_overlay) also gains a "Turn sound on" button while sound
  * is off (Glitch showed only the words; tools/inventions/inventions.json esquibeth-sound-button).
  *
- * Browser part (1536 x 702, solo, ?questdemo=last_pilgrimage_of_esquibeth&questfx=0): the intro's
+ * Browser part (1536 x 702, solo, ?questdemo=last_pilgrimage_of_esquibeth&questfx=0&questoffer=off: the demo
+ * enters the room on load, before the Glitchmas Tree's season card, which a player meets and closes first, so
+ * &questoffer=off holds it, as tests/glitchmas-notice-qa.test.js has it): the intro's
  * two lines clicked through, then the top bar and Leave must take clicks; muted, the button sits
  * above the narration and turns sound on. Holds the browser lock.
  * Run: node --test tests/esquibeth-vog-1075.test.js
@@ -77,7 +79,7 @@ describe('#1075 in the browser (1536 x 702, solo)', { skip: !chromium && 'no Pla
     const { startServer } = await import('../tools/qa/serve.mjs');
     h.server = await startServer({ root: join(root, 'public') });
     h.chrome = await openBrowser({ label: 'esquibeth-vog-1075', waitMs: 30 * 60_000 });
-    h.url = `http://127.0.0.1:${h.server.address().port}/play/?autostart=1&fresh=1&resetgame=1&questfx=0&questdemo=last_pilgrimage_of_esquibeth`;
+    h.url = `http://127.0.0.1:${h.server.address().port}/play/?autostart=1&fresh=1&resetgame=1&questfx=0&questoffer=off&questdemo=last_pilgrimage_of_esquibeth`;
   });
   after(async () => {
     await h.chrome?.close();

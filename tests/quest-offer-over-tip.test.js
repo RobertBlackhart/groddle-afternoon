@@ -5,7 +5,8 @@
  * back when it closes.
  *
  * Browser part on an iPhone 15 Pro sized page in Chrome (`hstip=1` shows the tip in any browser), the
- * Magic Rock's offer at once (`questoffer=now`). Holds the browser lock.
+ * Magic Rock's offer at once (`questoffer=now`), with every season off (`season=none`: from December 12 the
+ * Glitchmas Tree's card came up first and held the rock's offer behind it). Holds the browser lock.
  * Run: node --test tests/quest-offer-over-tip.test.js
  */
 import assert from 'node:assert/strict';
@@ -44,7 +45,7 @@ describe('review 906b: the offer covers the Play full screen tip', () => {
         await ctx.addInitScript(() => { try { localStorage.setItem('groddle-play-device', 'qa-game'); } catch { /* none */ } });
         const page = await ctx.newPage();
         page.setDefaultTimeout(15000);
-        await page.goto(`http://127.0.0.1:${h.server.address().port}/play/?autostart=1&fresh=1&resetgame=1&hstip=1&questoffer=now`);
+        await page.goto(`http://127.0.0.1:${h.server.address().port}/play/?autostart=1&fresh=1&resetgame=1&hstip=1&questoffer=now&season=none`);
         await page.waitForFunction(() => document.getElementById('overlay')?.classList.contains('hidden'), null, { timeout: 60_000 });
         await page.waitForFunction(() => { const d = document.getElementById('quest-dialogue'); return d && !d.hidden && d.getClientRects().length; }, null, { timeout: 60_000 });
         await page.waitForTimeout(1000);
