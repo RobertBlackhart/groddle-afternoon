@@ -6465,10 +6465,10 @@
       "landing/phone-menu.webp": "acea3b23",
       "landing/phone-side.webp": "156a32b2",
       "landing/phone-street.webp": "6291b652",
-      "play/whats-new-all.json": "614e183a",
-      "play/whats-new.json": "197697c6",
+      "play/whats-new-all.json": "57f0b9ba",
+      "play/whats-new.json": "0b35a97d",
       "restoration/animations/data.json": "dbd19afb",
-      "restoration/gaps.json": "e897ebfc",
+      "restoration/gaps.json": "14872a68",
       "restoration/made.json": "a43f5dd1",
     },
   };

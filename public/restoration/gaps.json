@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.105.0",
+  "release": "v0.106.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -39,10 +39,10 @@
     }
   },
   "counts": {
-    "fixing": 8,
+    "fixing": 11,
     "known": 30,
     "unreleased": 0,
-    "fixed": 1101,
+    "fixed": 1118,
     "lost": 6,
     "purpose": 18,
     "idea": 10
@@ -216,6 +216,24 @@
           "report": 1100,
           "state": "fixed",
           "version": "v0.100.0"
+        },
+        {
+          "id": "G38",
+          "text": "Jethimadh Tower's Room 16 was laid out the wrong way round. It is the cave of the big pod again, as a player's 2012 recording shows: you arrive on the cave floor, jump up into the pod's hollow for the key and leave at the far left.",
+          "state": "fixed",
+          "version": "v0.106.0"
+        },
+        {
+          "id": "G110",
+          "text": "The way out of Jethimadh Tower's Room 8 was a hollow in the trunk instead of the arched wooden door.",
+          "state": "fixed",
+          "version": "v0.106.0"
+        },
+        {
+          "id": "G42",
+          "text": "In Jethimadh Tower, Corridors Five and Six had their quoins up on the walkway instead of on the dark floor under it, and the dark floor under Corridor Five let you out at the foot of the shaft instead of beside the door to Corridor Six.",
+          "state": "fixed",
+          "version": "v0.106.0"
         }
       ]
     },
@@ -533,12 +551,6 @@
     {
       "name": "Streets",
       "items": [
-        {
-          "id": "F616",
-          "text": "Along the bottom of Scribe's Weald and about 220 other streets, a thin line of the sky's colour shows under the art.",
-          "report": 1215,
-          "state": "fixing"
-        },
         {
           "id": "F618",
           "text": "Not every street end flagged by the latest sweep is reviewed yet, so some may still show a flat or bare strip past the end while the Social panel is folded to its rail. Organish Chute shows a black gap and a block past its end, and Abbasid Walkway shows its plain edge until it is swept again.",
@@ -1240,6 +1252,26 @@
           "version": "v0.105.0"
         },
         {
+          "id": "F616",
+          "text": "Along the bottom of Scribe's Weald and about 220 other streets, a thin line of the sky's colour showed under the art.",
+          "report": 1215,
+          "state": "fixed",
+          "version": "v0.106.0"
+        },
+        {
+          "id": "F622",
+          "text": "On Amberlyza, landing on the pulsing red dot did nothing. It now goes out and lights the first rope charm, as the street's own puzzle did.",
+          "report": 1218,
+          "state": "fixed",
+          "version": "v0.106.0"
+        },
+        {
+          "id": "F626",
+          "text": "On Louise Pasture, a Bean Tree stood in front of the villa's apartment sign.",
+          "state": "fixed",
+          "version": "v0.106.0"
+        },
+        {
           "id": "F525",
           "text": "At the far ends of a few streets, such as Bokkeum Habitat, Arkose Gabbro and Doora Dooms, a straight edge of the art still shows past the end while the Social panel is folded to its rail. Glitch drew nothing there to fill it.",
           "state": "lost"
@@ -1936,6 +1968,23 @@
     {
       "name": "Homes",
       "items": [
+        {
+          "id": "F629",
+          "text": "Nudgery III lets a group member arrange a hall's rooms, but you cannot yet let a friend arrange your home.",
+          "state": "fixing"
+        },
+        {
+          "id": "F632",
+          "text": "Some house decorations near the door can go out of sight.",
+          "report": 1232,
+          "state": "fixing"
+        },
+        {
+          "id": "F633",
+          "text": "A Storage Display Case went missing during an upgrade.",
+          "report": 1236,
+          "state": "fixing"
+        },
         {
           "id": "G223",
           "text": "Some house styles are still to come, including more interior and back yard styles.",
@@ -2971,6 +3020,12 @@
           "version": "v0.105.0"
         },
         {
+          "id": "F627",
+          "text": "In an apartment tower's lobby the tower project board stood at the far right edge, half off the screen. It stands by the front door and beside the lobby's notice board.",
+          "state": "fixed",
+          "version": "v0.106.0"
+        },
+        {
           "id": "G48",
           "text": "The name sign on a player tower and the lettering of its floor numbers have no free source, so they look different from Glitch.",
           "state": "lost"
@@ -3587,6 +3642,13 @@
           "text": "Back yards, houses, Towers and other homes held fewer animals than Glitch allowed with the Happy Animals cards.",
           "state": "fixed",
           "version": "v0.104.0"
+        },
+        {
+          "id": "F623",
+          "text": "Squeeze was no longer first in a Chicken's menu, so Butter Up, which has no limit, came before it.",
+          "report": 1217,
+          "state": "fixed",
+          "version": "v0.106.0"
         }
       ]
     },
@@ -5905,6 +5967,13 @@
           "report": 899,
           "state": "fixed",
           "version": "v0.90.0"
+        },
+        {
+          "id": "F624",
+          "text": "On a player's page with four homes, the button to view their Tower showed under the Treehouse instead of in the Tower card.",
+          "report": 1226,
+          "state": "fixed",
+          "version": "v0.106.0"
         }
       ]
     },
@@ -6295,6 +6364,13 @@
           "text": "A Crafty Bot that ran out of fuel did not carry on with its job after being refuelled, and a job too big for a full tank stopped.",
           "state": "fixed",
           "version": "v0.103.0"
+        },
+        {
+          "id": "F621",
+          "text": "With a broken Grinder in the pack, the Make window's Grinder tile refused to crush even with a working Grand Ol' Grinder.",
+          "report": 1230,
+          "state": "fixed",
+          "version": "v0.106.0"
         }
       ]
     },
@@ -6964,6 +7040,12 @@
           "report": 1198,
           "state": "fixed",
           "version": "v0.105.0"
+        },
+        {
+          "id": "G1382",
+          "text": "A slow move to another street showed no Moving to line, as Glitch did after a second.",
+          "state": "fixed",
+          "version": "v0.106.0"
         }
       ]
     },
@@ -7073,6 +7155,11 @@
       "name": "Seasons",
       "items": [
         {
+          "id": "F630",
+          "text": "A String of Lights can only be wound round the little Glitchmas Tree from the tree's own menu, not from the Lights in your pack.",
+          "state": "fixing"
+        },
+        {
           "id": "G1130",
           "text": "Pumpkin Seeds would not plant on Pot Luck Day, and out of season the Plant menu left them out without saying why. Online they also would not go in a shared herb bed.",
           "state": "fixed",
@@ -7119,6 +7206,12 @@
           "text": "Fancy Feathers could stay in the pack after Pot Luck Day instead of turning into loam.",
           "state": "fixed",
           "version": "v0.86.0"
+        },
+        {
+          "id": "F620",
+          "text": "Glitchmas snow fell indoors, in Your Treehouse, the apartment and other rooms, and inside the Enchanted Forest hollows.",
+          "state": "fixed",
+          "version": "v0.106.0"
         }
       ]
     },
@@ -7195,12 +7288,6 @@
       "name": "Graphics",
       "items": [
         {
-          "id": "F617",
-          "text": "When the browser resets the game's graphics, your avatar can vanish until you reload.",
-          "report": 1216,
-          "state": "fixing"
-        },
-        {
           "id": "G1166",
           "text": "After a device briefly lost its graphics, some rocks or a Glitch's skin could look wrong until a reload. Partly fixed; still looking.",
           "state": "fixed",
@@ -7246,6 +7333,13 @@
           "report": 1111,
           "state": "fixed",
           "version": "v0.101.0"
+        },
+        {
+          "id": "F617",
+          "text": "When the browser reset the game's graphics, your avatar could vanish until you reloaded.",
+          "report": 1216,
+          "state": "fixed",
+          "version": "v0.106.0"
         }
       ]
     },
@@ -7492,6 +7586,12 @@
           "report": 1011,
           "state": "fixed",
           "version": "v0.95.0"
+        },
+        {
+          "id": "G1381",
+          "text": "Street music played each region's tracks in the same order every time. Glitch shuffled them once a session.",
+          "state": "fixed",
+          "version": "v0.106.0"
         }
       ]
     },
@@ -7509,6 +7609,12 @@
     {
       "name": "Groups",
       "items": [
+        {
+          "id": "F631",
+          "text": "A group hall's Decorate and Open house options can show when you are away from the hall.",
+          "report": 1233,
+          "state": "fixing"
+        },
         {
           "id": "G1300",
           "text": "A group's name and description could not be changed after it was made.",
@@ -7568,6 +7674,25 @@
           "text": "The Group Hall's vault stood a little above the floor, Decorate could not move the vault or the cabinet, and Decorate's window could cover them.",
           "state": "fixed",
           "version": "v0.105.0"
+        },
+        {
+          "id": "F619",
+          "text": "In v0.105.0, group halls online lost their display boxes, shrine, seed tree, project board and Library.",
+          "report": 1228,
+          "state": "fixed",
+          "version": "v0.106.0"
+        },
+        {
+          "id": "F625",
+          "text": "Esc did not close the group window, and in the Hall Room it did not close Decorate.",
+          "state": "fixed",
+          "version": "v0.106.0"
+        },
+        {
+          "id": "F628",
+          "text": "A group hall's project board could stand far along the street from the hall, and nothing in the hall pointed to it. It stands by the Bookcase, and the hall bar has a Hall project button.",
+          "state": "fixed",
+          "version": "v0.106.0"
         }
       ]
     },

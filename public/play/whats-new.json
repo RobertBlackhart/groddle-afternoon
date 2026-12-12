@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.106.0",
+      "date": "2026-12-12",
+      "lines": [
+        "Group halls show their display boxes, shrine, seed tree, board and Library again.",
+        "Nudgery III, Steward: pick several pieces in Decorate, line them up, tilt them and keep three saved layouts.",
+        "Hall projects are easy to find: the board stands by the Bookcase, with a Hall project button in the hall bar.",
+        "Jethimadh Tower's Room 16 is the cave of the big pod, and Corridors Five and Six have their quoins again.",
+        "Snow stays outdoors, Squeeze leads the Chicken's menu, and a broken Grinder no longer blocks a working one."
+      ]
+    },
+    {
       "version": "v0.105.0",
       "date": "2026-12-12",
       "lines": [
@@ -203,17 +214,6 @@
       "lines": [
         "Selling an apartment keeps everything in it: bags come back in the Moving Box with their contents and names.",
         "A sale that couldn't pack everything safely is stopped, and nothing moves."
-      ]
-    },
-    {
-      "version": "v0.88.0",
-      "date": "2026-12-01",
-      "lines": [
-        "On an upright phone the street fills the screen, and windows open full height.",
-        "Apartments get name plates on their doors, plus walls, floors and ceilings to change.",
-        "Making keeps going while you look at other windows, and Make more goes back to the recipe.",
-        "Badges for mining, repairs, project phases, currants and time played now count up.",
-        "Enter presses Continue on story cards, and holding a key no longer flickers a window."
       ]
     }
   ]

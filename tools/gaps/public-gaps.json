@@ -11146,21 +11146,205 @@
       "id": "F616",
       "area": "Streets",
       "show": "fixing",
-      "text": "Along the bottom of Scribe's Weald and about 220 other streets, a thin line of the sky's colour shows under the art.",
-      "report": 1215
+      "text": "Along the bottom of Scribe's Weald and about 220 other streets, a thin line of the sky's colour showed under the art.",
+      "report": 1215,
+      "commits": [
+        "game:bcae8529508"
+      ]
     },
     {
       "id": "F617",
       "area": "Graphics",
       "show": "fixing",
-      "text": "When the browser resets the game's graphics, your avatar can vanish until you reload.",
-      "report": 1216
+      "text": "When the browser reset the game's graphics, your avatar could vanish until you reloaded.",
+      "report": 1216,
+      "commits": [
+        "game:78b8f0735cf"
+      ]
     },
     {
       "id": "F618",
       "area": "Streets",
       "show": "fixing",
       "text": "Not every street end flagged by the latest sweep is reviewed yet, so some may still show a flat or bare strip past the end while the Social panel is folded to its rail. Organish Chute shows a black gap and a block past its end, and Abbasid Walkway shows its plain edge until it is swept again."
+    },
+    {
+      "id": "G38",
+      "area": "Quest rooms",
+      "text": "Jethimadh Tower's Room 16 was laid out the wrong way round. It is the cave of the big pod again, as a player's 2012 recording shows: you arrive on the cave floor, jump up into the pod's hollow for the key and leave at the far left.",
+      "commits": [
+        "game:f459516e321",
+        "game:751aa0191c0",
+        "game:dda1371e19c",
+        "server:c10617e"
+      ]
+    },
+    {
+      "id": "G110",
+      "area": "Quest rooms",
+      "text": "The way out of Jethimadh Tower's Room 8 was a hollow in the trunk instead of the arched wooden door.",
+      "commits": [
+        "game:d9908cab59e"
+      ]
+    },
+    {
+      "id": "G42",
+      "area": "Quest rooms",
+      "text": "In Jethimadh Tower, Corridors Five and Six had their quoins up on the walkway instead of on the dark floor under it, and the dark floor under Corridor Five let you out at the foot of the shaft instead of beside the door to Corridor Six.",
+      "commits": [
+        "game:bd287e5349e",
+        "game:80c1b509789",
+        "server:2e0b5b8"
+      ]
+    },
+    {
+      "id": "G1381",
+      "area": "Music",
+      "text": "Street music played each region's tracks in the same order every time. Glitch shuffled them once a session.",
+      "commits": [
+        "game:79fd3055819"
+      ]
+    },
+    {
+      "id": "G1382",
+      "area": "Interface",
+      "text": "A slow move to another street showed no Moving to line, as Glitch did after a second.",
+      "commits": [
+        "game:a81670e4c10"
+      ]
+    },
+    {
+      "id": "F619",
+      "area": "Groups",
+      "show": "fixing",
+      "text": "In v0.105.0, group halls online lost their display boxes, shrine, seed tree, project board and Library.",
+      "report": 1228,
+      "commits": [
+        "game:c4ea51b2b6f"
+      ]
+    },
+    {
+      "id": "F620",
+      "area": "Seasons",
+      "show": "fixing",
+      "text": "Glitchmas snow fell indoors, in Your Treehouse, the apartment and other rooms, and inside the Enchanted Forest hollows.",
+      "commits": [
+        "game:e79e30cda84",
+        "game:67225853ac9",
+        "game:2b7fd31bdfc"
+      ]
+    },
+    {
+      "id": "F621",
+      "area": "Making",
+      "show": "fixing",
+      "text": "With a broken Grinder in the pack, the Make window's Grinder tile refused to crush even with a working Grand Ol' Grinder.",
+      "report": 1230,
+      "commits": [
+        "game:0a114c89e52"
+      ]
+    },
+    {
+      "id": "F622",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "On Amberlyza, landing on the pulsing red dot did nothing. It now goes out and lights the first rope charm, as the street's own puzzle did.",
+      "report": 1218,
+      "commits": [
+        "game:51496b19cb4",
+        "game:bdc85223bc9"
+      ]
+    },
+    {
+      "id": "F623",
+      "area": "Animals",
+      "show": "fixing",
+      "text": "Squeeze was no longer first in a Chicken's menu, so Butter Up, which has no limit, came before it.",
+      "report": 1217,
+      "commits": [
+        "game:d1dd21f87df"
+      ]
+    },
+    {
+      "id": "F624",
+      "area": "Site",
+      "show": "fixing",
+      "text": "On a player's page with four homes, the button to view their Tower showed under the Treehouse instead of in the Tower card.",
+      "report": 1226,
+      "commits": [
+        "site:b377774",
+        "game:d4123197bd7"
+      ]
+    },
+    {
+      "id": "F625",
+      "area": "Groups",
+      "show": "fixing",
+      "text": "Esc did not close the group window, and in the Hall Room it did not close Decorate.",
+      "commits": [
+        "game:1a075333a2c"
+      ]
+    },
+    {
+      "id": "F626",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "On Louise Pasture, a Bean Tree stood in front of the villa's apartment sign.",
+      "commits": [
+        "game:a4117e7f7eb",
+        "server:df0ff3e"
+      ]
+    },
+    {
+      "id": "F627",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "In an apartment tower's lobby the tower project board stood at the far right edge, half off the screen. It stands by the front door and beside the lobby's notice board.",
+      "commits": [
+        "game:36c8811e130"
+      ]
+    },
+    {
+      "id": "F628",
+      "area": "Groups",
+      "show": "fixing",
+      "text": "A group hall's project board could stand far along the street from the hall, and nothing in the hall pointed to it. It stands by the Bookcase, and the hall bar has a Hall project button.",
+      "commits": [
+        "game:680b8da7375"
+      ]
+    },
+    {
+      "id": "F629",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Nudgery III lets a group member arrange a hall's rooms, but you cannot yet let a friend arrange your home."
+    },
+    {
+      "id": "F630",
+      "area": "Seasons",
+      "show": "fixing",
+      "text": "A String of Lights can only be wound round the little Glitchmas Tree from the tree's own menu, not from the Lights in your pack."
+    },
+    {
+      "id": "F631",
+      "area": "Groups",
+      "show": "fixing",
+      "text": "A group hall's Decorate and Open house options can show when you are away from the hall.",
+      "report": 1233
+    },
+    {
+      "id": "F632",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Some house decorations near the door can go out of sight.",
+      "report": 1232
+    },
+    {
+      "id": "F633",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "A Storage Display Case went missing during an upgrade.",
+      "report": 1236
     }
   ]
 }

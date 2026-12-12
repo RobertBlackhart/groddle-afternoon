@@ -2818,9 +2818,34 @@
   "deployed": "2026-12-12"
  },
  "git": {
-  "commits": 6667,
+  "commits": 6677,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "The home page says 106 skills to learn, counting Nudgery III"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "The Steward's Qualification badge gets its small thumbnails on the Encyclopedia's achievements list"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "Room 16's arrival and the builder's deco catalog follow jethtower's rooms"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "The Steward's Qualification is named among the things never sold"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "The level builder's editor copy of the zone schema knows a floor that is coming soon"
+   },
    {
     "date": "2026-12-12",
     "kind": "fix",
@@ -2915,31 +2940,6 @@
     "date": "2026-12-12",
     "kind": "fix",
     "text": "A broken Grinder no longer blocks crushing with a working Grand Ol' Grinder"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "improve",
-    "text": "The tower project board stands by the front door and beside the lobby's notice board"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "The street planner keeps clear of Amberlyza's whole red dot cap"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "Amberlyza's pulsing red dot goes out and lights the rope charm when you land on it"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "Your Glitch draws again after the graphics come back from a GPU reset"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "No sky-coloured line along the bottom of a street past its end"
    }
   ]
  },

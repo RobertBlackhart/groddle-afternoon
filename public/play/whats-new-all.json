@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.106.0",
+      "date": "2026-12-12",
+      "lines": [
+        "Group halls show their display boxes, shrine, seed tree, board and Library again.",
+        "Nudgery III, Steward: pick several pieces in Decorate, line them up, tilt them and keep three saved layouts.",
+        "Hall projects are easy to find: the board stands by the Bookcase, with a Hall project button in the hall bar.",
+        "Jethimadh Tower's Room 16 is the cave of the big pod, and Corridors Five and Six have their quoins again.",
+        "Snow stays outdoors, Squeeze leads the Chicken's menu, and a broken Grinder no longer blocks a working one."
+      ]
+    },
+    {
       "version": "v0.105.0",
       "date": "2026-12-12",
       "lines": [
