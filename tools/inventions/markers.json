@@ -1109,6 +1109,9 @@
   "public/js/features/skill-bubbles-feature.js": {
     "ours: 'overlay' event); other overlay words are not ours.": "not-an-invention"
   },
+  "public/js/features/sky-orb-feature.js": {
+    "ours: A disc of ours, radius r, with a faint ring of light round it": "sky-orb"
+  },
   "public/js/features/slash-commands-feature.js": {
     "ours: * #722 (ours, Austin 2026-11-26): the Map's home card": "map-home-shortcuts",
     "ours: * - #722 (ours): the Map's home card has Home, House and Tower": "map-home-shortcuts",
@@ -2414,6 +2417,13 @@
     "glitch-had-none: * Glitch never changed a street's sky with the time: every": "day-night-skies",
     "ours: (js/game-day.js daylightState, NIGHT TINT). Ours,": "day-night-skies",
     "ours: * DAY/NIGHT SKIES (#749, ours): an outdoor street's own sky follows Ur's": "day-night-skies"
+  },
+  "public/js/sky-orb.js": {
+    "glitch-had-none: * Glitch had no sun or moon that moved: a street's sky was its": "sky-orb",
+    "ours: (CC0); null is a disc drawn in code (ours).": "sky-orb",
+    "ours: * - minimal: a small pale disc of ours for each, no rays, no": "sky-orb",
+    "ours: * where a look has one, and simple discs of ours where it does not": "sky-orb",
+    "ours: sky); full and half moons are a pale disc of ours with the crescent's": "sky-orb"
   },
   "public/js/slash-commands.js": {
     "glitch-had-none: * /sit\"; Glitch had no sit or lie pose at all). Dead or busy they say": "sit-lie-nap-on-furniture",

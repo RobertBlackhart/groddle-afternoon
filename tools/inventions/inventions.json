@@ -8410,6 +8410,39 @@
    "rows": []
   },
   {
+   "id": "sky-orb",
+   "title": "A sun by day and a moon by night crossing an outdoor street's sky with Ur's clock, as a solo preview behind ?skyorb=1 (three looks, three sizes, moon phases, a pinned hour and a small panel), off for players",
+   "kind": "visual",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/sky-orb.js",
+     "symbol": "skyOrbsAt"
+    },
+    {
+     "file": "public/js/sky-orb.js",
+     "symbol": "skyOrbReason"
+    },
+    {
+     "file": "public/js/sky-orb.js",
+     "symbol": "SKY_ORB_ART"
+    },
+    {
+     "file": "public/js/features/sky-orb-feature.js",
+     "symbol": "skyOrbFeature"
+    },
+    {
+     "file": "public/js/street-render.js",
+     "symbol": "skyOrbLayer"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "dametimeDisplayNow (skyorbtime), engine.skyOrbSky"
+    }
+   ],
+   "why": "Austin 2026-12-12: \"I've seen players comment, it would be nice to see a sun or moon in the sky. I'm not sure if that would be a distraction or not. Can you mock up a design? If easier feel free to code it under a feature flag so I can preview effects over a Tailscale link.\" Glitch had no sun or moon that moved: every street drew its one sky gradient at any hour, and its suns and moons were decos painted in place (the `moon` deco in the sky layers of Drifa's, Nottis's, Firozi's and Uralia's night streets, `sun_01a_newxp` in two Skill Quest rooms, the smiling and plain moons of Starlit Night, Radial Heights and The Greedy Street Spirit). Ours: those Tiny Speck pictures (CC0) moved along an arc by the game hour (soft: sun_01a_newxp and the `moon` crescent; classic: sun_asset_plain and moon_asset_plain), plus plain discs of ours for the minimal look and the soft look's full and half moons, in the street view's sky over the gradient and its stars and behind every layer, a fiftieth of the camera's parallax, faded at the horizon, nothing pulsing. Only where the day/night sky follows the clock (sky-clock.js ownSkyReason) with open sky over the avatar (indoors.js indoorReason, as the snow), never on a street that paints its own sun or moon. Off without the flag; no ruling yet."
+  },
+  {
    "id": "buddy-notice-threshold",
    "title": "A buddy going on and off quickly is announced at most once each way per five minutes",
    "kind": "behaviour",

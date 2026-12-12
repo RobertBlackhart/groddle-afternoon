@@ -1,0 +1,396 @@
+/**
+ * SKY ORB (preview, lane skyorb, Austin 2026-12-12; the rules are js/sky-orb.js): a sun by day and a moon by night
+ * crossing an outdoor street's sky with Ur's clock. Off unless the page asks with `?skyorb=1`: without it this
+ * feature reads one query parameter a frame and draws nothing, and the street view never makes the layer.
+ *
+ * Drawn into the street view's sky orb layer (street-render.js skyOrbLayer: over the gradient and the stars,
+ * behind every layer), at the arc's place for the hour the sky shows (game.js engine.skyOrbSky, which a pinned
+ * `skyorbtime` moves too), with a fiftieth of the camera's parallax. Nothing pulses or twinkles: the only
+ * movement is the clock's, about a pixel every few seconds, so prefers-reduced-motion needs nothing taken away.
+ *
+ * QA: /play/?autostart=1&questoffer=off&skyorb=1[&skyorbstyle=soft|classic|minimal][&skyorbsize=s|m|l]
+ * [&skyorbtime=<0-24>][&skyorbmoon=full|half|crescent][&skyorbpanel=1][&streetdemo=<tsid>]. Canvas: skyOrb
+ * (on, or why not), skyOrbStyle, skyOrbBodies ("sun@x,y,alpha;moon@..." in view fractions), skyOrbHour.
+ * window.groddleSkyOrb.state().
+ */
+
+import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
+import { textureFromUrl } from '../textures.js?v=3876d3b4';
+import { dametimeParts } from '../game-day.js?v=1d62b128';
+import {
+  SKY_ORB_PHASES,
+  SKY_ORB_SIZES,
+  SKY_ORB_STYLES,
+  moonPhaseForDay,
+  orbArtFor,
+  orbParallax,
+  skyOrbOptions,
+  skyOrbReason,
+  skyOrbsAt,
+  streetOwnOrb,
+} from '../sky-orb.js?v=abaadcb9';
+
+export const SKY_ORB_FEATURE_ID = 'sky-orb';
+
+const ART = (name) => `assets/decos/groddle/${name}.webp`;
+/** How often the place (indoors, the sky) and the hour are asked again (ms). */
+const ASK_MS = 250;
+
+const run = {
+  layer: null, // the street view's sky orb layer drawn into
+  built: '', // the style|size|phase the bodies were built for
+  bodies: null, // { sun, moon } containers
+  ownOrb: { street: null, deco: null },
+  askedAt: -Infinity,
+  sky: null, // { hour, followsClock, indoor }
+  reason: 'off',
+  last: '',
+  panel: null,
+  shown: [],
+};
+
+const sunWarm = 0xffb27a;
+
+function mix(a, b, k) {
+  let out = 0;
+  for (const s of [16, 8, 0]) {
+    const ca = (a >> s) & 255;
+    const cb = (b >> s) & 255;
+    out |= Math.round(ca + (cb - ca) * k) << s;
+  }
+  return out;
+}
+
+/** A Tiny Speck deco as a centred sprite, sized each frame once its picture has come (fitArt). */
+function artSprite(PIXI, name) {
+  const s = new PIXI.Sprite(textureFromUrl(ART(name)));
+  s.anchor.set(0.5);
+  s.label = `sky-orb-${name}`;
+  return s;
+}
+
+function fitArt(sprite, px) {
+  const t = sprite?.texture;
+  const side = Math.max(t?.width || 0, t?.height || 0);
+  if (side > 2) sprite.scale.set(px / side);
+}
+
+/** A disc of ours, radius r, with a faint ring of light round it (`glow` its alpha; 0 for none). */
+function disc(PIXI, r, colour, glow = 0) {
+  const g = new PIXI.Graphics();
+  if (glow > 0) {
+    for (let i = 5; i >= 1; i--) g.circle(0, 0, r * (1 + i * 0.28)).fill({ color: colour, alpha: glow / 5 });
+  }
+  g.circle(0, 0, r).fill({ color: colour, alpha: 1 });
+  return g;
+}
+
+/**
+ * The crescent's outline for a moon of radius r: the outer circle's right-hand arc, then back up the arc of the
+ * circle that shades it (centre (-0.62r, -0.08r), radius 1.02r). A polygon, as a Graphics mask with a cut hole
+ * still masks the whole disc.
+ */
+export function crescentPoints(r, steps = 96) {
+  const cx = -r * 0.62;
+  const cy = -r * 0.08;
+  const r2 = r * 1.02;
+  const outer = [];
+  const inner = [];
+  for (let i = 0; i <= steps; i++) {
+    const a = -Math.PI + (2 * Math.PI * i) / steps;
+    const ox = Math.cos(a) * r;
+    const oy = Math.sin(a) * r;
+    if (Math.hypot(ox - cx, oy - cy) >= r2) outer.push(ox, oy);
+    const ix = cx + Math.cos(a) * r2;
+    const iy = cy + Math.sin(a) * r2;
+    if (Math.hypot(ix, iy) < r) inner.push([ix, iy]);
+  }
+  for (const [x, y] of inner.reverse()) outer.push(x, y);
+  return outer;
+}
+
+/** The lit part of a moon of radius r in a phase: the right half, or a crescent on the right. */
+function phaseMask(PIXI, r, phase) {
+  const m = new PIXI.Graphics();
+  if (phase === 'half') m.rect(0, -r - 2, r + 2, 2 * r + 4).fill(0xffffff);
+  else m.poly(crescentPoints(r + 0.5)).fill(0xffffff);
+  return m;
+}
+
+/** One body's picture in a style: a container whose children are its glow, its ghost (the dark part) and its face. */
+function buildBody(PIXI, style, body, phase, size) {
+  const spec = orbArtFor(style, body, { phase, size });
+  const c = new PIXI.Container();
+  c.label = `sky-orb-${body}`;
+  c.spec = spec;
+  const r = spec.px / 2;
+  if (body === 'moon' && spec.glow) {
+    // The moon's soft light: Tiny Speck's glowing sun picture, cooled and faint.
+    const glow = artSprite(PIXI, 'sun_01a_newxp');
+    glow.tint = 0xbfd2ff;
+    glow.alpha = spec.glow;
+    glow.fitPx = spec.px * 3.2;
+    c.addChild(glow);
+  }
+  const face = () => (spec.art ? artSprite(PIXI, spec.art) : disc(PIXI, r, spec.colour, style === 'minimal' ? 0.18 : 0));
+  if (spec.masked) {
+    // The dark side shows faintly (earthshine), the lit side whole.
+    const ghost = face();
+    ghost.alpha = style === 'minimal' ? 0.08 : 0.14;
+    if (spec.art) ghost.fitPx = spec.px;
+    c.addChild(ghost);
+  }
+  const lit = face();
+  if (spec.art) lit.fitPx = spec.px;
+  c.addChild(lit);
+  // The night's world tint (game.js setAtmosphere, about a third navy) greys the moon like everything else: a
+  // copy added on top gives back the light it takes, so the moon still reads as the brightest thing in the sky.
+  let lift = null;
+  if (body === 'moon' && spec.lift) {
+    // A round moon takes a plain warm-white disc (its craters keep their contrast and the cheese moon does
+    // not turn lime under the navy); the crescent picture, not round, a copy of itself.
+    const round = !spec.art || spec.art === 'moon_asset_plain';
+    lift = round ? disc(PIXI, r * 0.97, 0xfff6e6) : face();
+    lift.blendMode = 'add';
+    lift.alpha = spec.lift;
+    if (!round) lift.fitPx = spec.px;
+    c.addChild(lift);
+  }
+  if (spec.masked) {
+    const mask = phaseMask(PIXI, r, phase);
+    c.addChild(mask);
+    lit.mask = mask;
+    if (lift) {
+      const liftMask = phaseMask(PIXI, r, phase);
+      c.addChild(liftMask);
+      lift.mask = liftMask;
+    }
+  }
+  c.face = lit;
+  return c;
+}
+
+function clearBodies() {
+  if (run.bodies) {
+    for (const b of Object.values(run.bodies)) {
+      if (!b.destroyed) b.destroy({ children: true });
+    }
+  }
+  run.bodies = null;
+  run.built = '';
+}
+
+function phaseOf(options) {
+  return options.phase || moonPhaseForDay(dametimeParts(Date.now()).dayOfYear);
+}
+
+function ensureBodies(engine, layer, options) {
+  const PIXI = engine.PIXI || globalThis.PIXI;
+  const phase = phaseOf(options);
+  const key = `${options.style}|${options.size}|${phase}`;
+  if (run.bodies && run.built === key && run.layer === layer && !run.bodies.sun.destroyed) return;
+  clearBodies();
+  run.layer = layer;
+  run.bodies = {
+    sun: buildBody(PIXI, options.style, 'sun', phase, options.size),
+    moon: buildBody(PIXI, options.style, 'moon', phase, options.size),
+  };
+  layer.addChild(run.bodies.sun, run.bodies.moon);
+  run.built = key;
+}
+
+/** Where the place stands now, asked at most every ASK_MS. */
+function askSky(engine, now) {
+  if (run.sky && now - run.askedAt < ASK_MS) return run.sky;
+  run.askedAt = now;
+  const s = engine.skyOrbSky?.() || {};
+  let indoor = null;
+  try { indoor = typeof engine.indoorReason === 'function' ? engine.indoorReason() : null; } catch { indoor = null; }
+  const street = engine.street || null;
+  if (run.ownOrb.street !== street) run.ownOrb = { street, deco: streetOwnOrb(street) };
+  run.sky = { hour: Number(s.hour) || 0, followsClock: s.followsClock === true, layer: s.layer || null, indoor };
+  return run.sky;
+}
+
+function hide() {
+  if (run.bodies) {
+    run.bodies.sun.visible = false;
+    run.bodies.moon.visible = false;
+  }
+  run.shown = [];
+}
+
+function publish(engine, options) {
+  const bodies = run.shown.map((b) => `${b.body}@${b.x.toFixed(3)},${b.y.toFixed(3)},${b.alpha.toFixed(2)}`).join(';');
+  const sig = `${run.reason}|${bodies}|${options?.style || ''}|${options ? phaseOf(options) : ''}`;
+  if (sig === run.last || !engine?.setData) return;
+  run.last = sig;
+  engine.setData('skyOrb', run.reason || 'on');
+  engine.setData('skyOrbStyle', options ? `${options.style}/${options.size}/${phaseOf(options)}` : '');
+  engine.setData('skyOrbBodies', bodies);
+  engine.setData('skyOrbHour', run.sky ? run.sky.hour.toFixed(2) : '');
+}
+
+function draw(layer, options, hour) {
+  const w = layer.viewW || 0;
+  const h = layer.viewH || 0;
+  if (!(w > 0 && h > 0)) return hide();
+  const { dx, dy } = orbParallax(layer.camX, layer.camY, { w: layer.streetW, h: layer.streetH, vpW: w, vpH: h });
+  const up = skyOrbsAt(hour);
+  run.shown = [];
+  for (const name of ['sun', 'moon']) {
+    const c = run.bodies[name];
+    const at = up.find((b) => b.body === name);
+    c.visible = Boolean(at && at.alpha > 0);
+    if (!c.visible) continue;
+    c.x = Math.round(at.x * w + dx);
+    c.y = Math.round(at.y * h + dy);
+    c.alpha = at.alpha * c.spec.alpha;
+    for (const child of c.children) if (child.fitPx) fitArt(child, child.fitPx);
+    if (name === 'sun') c.face.tint = mix(0xffffff, sunWarm, at.warm * 0.85);
+    run.shown.push(at);
+  }
+}
+
+/* ------------------------------------------------------------ the panel (?skyorbpanel=1) */
+
+const PANEL_CSS = `
+#sky-orb-panel { position: fixed; left: var(--sp-4); bottom: calc(var(--sp-4) * 12); z-index: var(--z-panel);
+  background: var(--surface-card); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2); font: var(--fs-sm) var(--font-ui); padding: var(--sp-3) var(--sp-4); display: grid;
+  grid-template-columns: auto 1fr; gap: var(--sp-2) var(--sp-3); align-items: center; max-width: 18rem; }
+#sky-orb-panel b { grid-column: 1 / -1; }
+#sky-orb-panel label { white-space: nowrap; }
+#sky-orb-panel input[type="checkbox"] { justify-self: start; }
+#sky-orb-panel input[type="range"] { width: 100%; }
+`;
+
+function setParams(changes) {
+  const url = new URL(globalThis.location.href);
+  for (const [k, v] of Object.entries(changes)) {
+    if (v === null || v === '') url.searchParams.delete(k);
+    else url.searchParams.set(k, String(v));
+  }
+  globalThis.history?.replaceState?.(globalThis.history.state, '', url.toString());
+}
+
+function mountPanel(engine, options) {
+  const doc = globalThis.document;
+  if (run.panel || !doc?.body) return;
+  const style = doc.createElement('style');
+  style.textContent = PANEL_CSS;
+  doc.head.appendChild(style);
+  const box = doc.createElement('div');
+  box.id = 'sky-orb-panel';
+  const row = (label, el) => {
+    const l = doc.createElement('label');
+    l.textContent = label;
+    box.append(l, el);
+    return el;
+  };
+  const select = (values, now) => {
+    const s = doc.createElement('select');
+    for (const v of values) s.append(new Option(v, v, false, v === now));
+    return s;
+  };
+  const title = doc.createElement('b');
+  title.textContent = 'Sun and moon (preview)';
+  box.append(title);
+  const styleSel = row('Style', select(SKY_ORB_STYLES, options.style));
+  const sizeSel = row('Size', select(Object.keys(SKY_ORB_SIZES), options.size));
+  const moonSel = row('Moon', select(['by day', ...SKY_ORB_PHASES], options.phase || 'by day'));
+  const live = row('Live clock', doc.createElement('input'));
+  live.type = 'checkbox';
+  live.checked = options.hour === null;
+  const hour = row('Hour', doc.createElement('input'));
+  Object.assign(hour, { type: 'range', min: '0', max: '24', step: '0.25' });
+  hour.value = String(options.hour ?? (run.sky?.hour || 12));
+  const readout = doc.createElement('span');
+  readout.style.gridColumn = '1 / -1';
+  box.append(readout);
+  const show = () => {
+    const h = Number(hour.value);
+    readout.textContent = live.checked ? 'Following the game clock' : `Pinned at ${Math.floor(h)}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
+    hour.disabled = live.checked;
+  };
+  const apply = () => {
+    setParams({
+      skyorbstyle: styleSel.value,
+      skyorbsize: sizeSel.value,
+      skyorbmoon: moonSel.value === 'by day' ? null : moonSel.value,
+      skyorbtime: live.checked ? null : hour.value,
+    });
+    show();
+    run.askedAt = -Infinity;
+    engine.refreshDametime?.();
+  };
+  for (const el of [styleSel, sizeSel, moonSel, live]) el.addEventListener('change', apply);
+  hour.addEventListener('input', apply);
+  // Keys typed into the panel stay in the panel (the game walks on arrows).
+  box.addEventListener('keydown', (e) => e.stopPropagation());
+  show();
+  doc.body.appendChild(box);
+  run.panel = box;
+}
+
+/* ------------------------------------------------------------ the feature */
+
+export const skyOrbFeature = {
+  id: SKY_ORB_FEATURE_ID,
+
+  init() {
+    exposeQA('groddleSkyOrb', {
+      state: () => ({ reason: run.reason, sky: run.sky && { hour: run.sky.hour, followsClock: run.sky.followsClock, indoor: run.sky.indoor }, shown: run.shown, built: run.built, ownOrb: run.ownOrb.deco }),
+    });
+  },
+
+  onStreetClear() {
+    // The view and its layer go with the street; the next street's is asked for afresh.
+    clearBodies();
+    run.layer = null;
+    run.sky = null;
+    run.askedAt = -Infinity;
+  },
+
+  onTick(_dtMs, _now, engine) {
+    // Off by default: one query parameter read a frame, nothing drawn, no layer made.
+    if (!engine?.started || !engine.param?.('skyorb')) {
+      if (run.bodies || run.reason !== 'off') {
+        clearBodies();
+        run.reason = 'off';
+        run.shown = [];
+        publish(engine, null);
+      }
+      return;
+    }
+    const options = skyOrbOptions((k) => engine.param(k));
+    if (!options) {
+      if (run.bodies) clearBodies();
+      run.reason = 'off';
+      run.shown = [];
+      publish(engine, null);
+      return;
+    }
+    if (options.panel) mountPanel(engine, options);
+    const now = globalThis.performance?.now?.() ?? Date.now();
+    const sky = askSky(engine, now);
+    run.reason = skyOrbReason({ options, followsClock: sky.followsClock, indoor: sky.indoor, ownOrb: run.ownOrb.deco, layer: Boolean(sky.layer) }) || '';
+    if (run.reason) {
+      hide();
+      publish(engine, options);
+      return;
+    }
+    ensureBodies(engine, sky.layer, options);
+    draw(sky.layer, options, sky.hour);
+    publish(engine, options);
+  },
+};
+
+/** Tests: the run state back to a fresh page. */
+export function resetSkyOrbRun() {
+  clearBodies();
+  Object.assign(run, { layer: null, ownOrb: { street: null, deco: null }, askedAt: -Infinity, sky: null, reason: 'off', last: '', panel: null, shown: [] });
+}
+
+/** Tests: the run state. */
+export const skyOrbRun = () => run;

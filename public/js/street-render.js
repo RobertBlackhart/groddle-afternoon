@@ -4942,6 +4942,21 @@ export function buildStreetView(street, PIXI, opts = {}) {
     }
     return skyMeteors;
   };
+  // SKY ORB (preview, js/sky-orb.js, features/sky-orb-feature.js): a layer pinned to the view as the stars
+  // are, for the sun and moon of `?skyorb=1`. Over the gradient and its stars, behind every street layer, so
+  // hills and trees cover it. Made only when the preview asks for it: without the flag nothing is added.
+  let skyOrbs = null;
+  /** The sky orb's layer (made on first ask), its 0,0 the view's top-left; null with no sky. */
+  root.skyOrbLayer = () => {
+    if (!skyParts) return null;
+    if (!skyOrbs) {
+      skyOrbs = new PIXI.Container();
+      skyOrbs.label = 'sky-orbs';
+      Object.assign(skyOrbs, { viewW: 0, viewH: 0, camX: 0, camY: 0, streetW: W, streetH: sourceH });
+      skyView.addChildAt(skyOrbs, skyView.children.indexOf(skyStars || skyParts.gradient) + 1);
+    }
+    return skyOrbs;
+  };
   /**
    * G1167: put the sky for a view whose top-left is camX, camY, vpW x skyH (the canvas, the pack's
    * band included): the gradient on the backmost layer where updateParallax left it this frame.
@@ -4968,6 +4983,10 @@ export function buildStreetView(street, PIXI, opts = {}) {
       if (vpW > skyStars.fieldW) drawStars(vpW);
       skyStars.x = camX;
       skyStars.y = at.gradient.y - STAR_CAP_PX;
+    }
+    if (skyOrbs) {
+      // viewH: the location viewport's own height (the arc's), set by updateParallax; skyH until then.
+      Object.assign(skyOrbs, { x: camX, y: camY, viewW: vpW, viewH: skyOrbs.locH || skyH, camX, camY });
     }
     if (skyMeteors) {
       skyMeteors.x = camX;
@@ -5204,6 +5223,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
       lc.screenX = x - camX;
       lc.screenY = y - camY;
     }
+    if (skyOrbs) skyOrbs.locH = vpH;
     root.placeSky(camX, camY, vpW, skyH);
     extEndClipFrame(layerContainers, camX, vpW);
     root.edgeMirrorFrame?.(camX, vpW);

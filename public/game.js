@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=fc43b8a1';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=0f3aaf0e';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=5431bc3a';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=a6220545';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -816,7 +816,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=7ce163c8';
 import { loadStreetExt } from './js/street-ext.js?v=1da62dd4';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=dc916110';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=b1e2836e';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
 import { bootHouseFile } from './js/house-file-loader.js?v=9f1707df';
@@ -858,7 +858,7 @@ import {
   signpostGlowFilters,
   signpostGlowParts,
   sceneEdgeObjects,
-} from './js/street-render.js?v=bfd61794';
+} from './js/street-render.js?v=d3669efd';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -973,6 +973,7 @@ import { createHomeNightFlag, createHomeNightView, enableHomeNight, homeNightSco
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=98daf61b';
 import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=d6957e94';
 import { indoorReason } from './js/indoors.js?v=b1645f19';
+import { pinnedClock, skyOrbOptions } from './js/sky-orb.js?v=abaadcb9';
 import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=d1f70b26';
 import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=b39767e7';
 import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=ef7f209c';
@@ -1286,7 +1287,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=7b901fd2';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=879344c8';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=8cf25cdf';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=b5d7575d';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1321,7 +1322,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=9fa9cfe6';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=9052ea58';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -4363,6 +4364,12 @@ function searchParams() {
 function dametimeDisplayNow() {
   const viewMinute = mapViewMinute(communityMap());
   if (viewMinute !== null) return timestampForGameHour(Date.now(), Math.floor(viewMinute / 60), viewMinute % 60);
+  // SKY ORB preview (js/sky-orb.js): `?skyorb=1&skyorbtime=<0-24>` pins the hour the sky shows, to scrub it.
+  const orb = skyOrbOptions((k) => searchParams().get(k));
+  if (orb && orb.hour !== null) {
+    const pin = pinnedClock(orb.hour);
+    return timestampForGameHour(Date.now(), pin.hour, pin.minute);
+  }
   const demo = searchParams().get('timedemo');
   const hour = DAMETIME_DEMO_HOURS[String(demo || '').toLowerCase()];
   return Number.isFinite(hour)
@@ -16798,6 +16805,17 @@ const engine = {
    * off or standing in the house's room), and the view's meteor Graphics (null where it has no sky).
    */
   meteorSky: () => ({ look: skyClock.view === bgLayer && skyClock.on ? skyClock.look : null, layer: bgLayer?.meteorLayer?.() || null }),
+  /**
+   * SKY ORB preview (features/sky-orb-feature.js): the hour the sky shows, whether this view's sky follows the
+   * clock now (applySkyClock's `on`, never from the house's room), and the view's sky orb layer (made on ask).
+   */
+  skyOrbSky: () => ({
+    hour: daylightState(dametimeDisplayNow()).hour,
+    followsClock: skyClock.view === bgLayer && skyClock.on === true && skyClock.place !== 'room',
+    layer: bgLayer?.skyOrbLayer?.() || null,
+  }),
+  /** SKY ORB preview: draw the clock (and the sky's look) again now, after the panel changed the pinned hour. */
+  refreshDametime: () => updateDametimeChrome(),
   get entityLayer() {
     return entityLayer;
   },
@@ -42566,7 +42584,7 @@ async function main() {
   // EDGE REVIEW (js/edge-review-qa.js, lane edgeview): ?edgereview=1, a solo practice copy that walks
   // every street's ends with the Social drawer open (js/practice-mode.js fills in the rest of the link).
   if (isSolo() && new URLSearchParams(location.search).has('edgereview')) {
-    import('./js/edge-review-qa.js?v=4da35676').then((m) => m.runEdgeReview({
+    import('./js/edge-review-qa.js?v=6e531d17').then((m) => m.runEdgeReview({
       engine,
       travel: (tsid, opts) => enterStreetWithTransition(tsid, opts),
       streetData: (tsid) => loadStreetData(tsid),

@@ -13,7 +13,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { sceneEdgeObjects } from '../public/js/street-render.js?v=746e4e9d';
+import { sceneEdgeObjects } from '../public/js/street-render.js?v=dcae6e0c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
