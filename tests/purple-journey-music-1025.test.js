@@ -14,8 +14,8 @@ import { join } from 'node:path';
 import { homedir } from 'node:os';
 import { fakePixi, FakeEl } from './fake-scene.js';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=e197a179';
-import * as feature from '../public/js/features/purple-journey-feature.js?v=2aa3312e';
-import * as ambient from '../public/js/ambient-music.js?v=54c9b180';
+import * as feature from '../public/js/features/purple-journey-feature.js?v=05cb2678';
+import * as ambient from '../public/js/ambient-music.js?v=7b78d503';
 
 const SPIKE = join(import.meta.dirname, '..');
 // The research checkout beside the game (a lane worktree elsewhere finds it under ~/Documents).

@@ -172,11 +172,43 @@ function themeEntry(themeId) {
 }
 
 /**
+ * Glitch shuffled each track set once per session: SoundMaster.as `set ambient_library` (509-515)
+ * runs SortTools.shuffleArray over every set as the library arrives, and nothing shuffles it
+ * again. shuffleArray takes a random track out of the set until none is left; this is that.
+ * @template T
+ * @param {T[]} list
+ * @param {() => number} rng
+ * @returns {T[]}
+ */
+export function shuffleTracks(list, rng = Math.random) {
+  const left = list.slice();
+  const out = [];
+  while (left.length) out.push(left.splice(Math.min(left.length - 1, Math.floor(rng() * left.length)), 1)[0]);
+  return out;
+}
+
+/** This session's order of each library set (theme id: shuffled tracks), made on first play. */
+const sessionOrder = new Map();
+let shuffleRng = Math.random;
+
+/**
+ * Sets the random source for the session's shuffles and forgets the orders made so far (tests,
+ * and `&musicshuffle=off` in the game, which passes () => 0: every set in its library order).
+ * @param {(() => number) | null} [rng] null or nothing: Math.random again
+ */
+export function setAmbientShuffle(rng) {
+  shuffleRng = typeof rng === 'function' ? rng : Math.random;
+  sessionOrder.clear();
+}
+
+/**
  * What the street music plays for a theme: an original library (order 'library')
- * is a playlist from its first track, each once, then the next (SoundMaster.as
- * changeAmbientSet 491 resets ambient_track_index to 0; onSoundComplete 627-639
- * plays the next and wraps). A street's music_file and every stand-in theme loop
- * one track (announce_music loop_count 999; the stand-ins pick theirs by hub).
+ * is a playlist from the first track of this session's shuffled order, each once, then the
+ * next (SoundMaster.as: the sets are shuffled once a session, 509-515; changeAmbientSet 491
+ * resets ambient_track_index to 0; onSoundComplete 627-639 plays the next and wraps). A
+ * player's 2012 footage (OT-ogX7zIEo) hears Firebog's set as 1, 6, 3, 2, 4, 5, 7, then 1
+ * again. A street's music_file and every stand-in theme loop one track (announce_music
+ * loop_count 999; the stand-ins pick theirs by hub).
  * @param {string} themeId
  * @param {{ hubId?: string|number }} [opts]
  * @returns {{ tracks: string[], start: number, loop: boolean }}
@@ -185,7 +217,11 @@ export function ambientPlaylist(themeId, opts = {}) {
   const tracks = tracksForTheme(themeId);
   if (!tracks.length) return { tracks: [], start: 0, loop: true };
   const library = !String(themeId).startsWith('street:') && themeEntry(themeId)?.order === 'library';
-  if (library && tracks.length > 1) return { tracks, start: 0, loop: false };
+  if (library && tracks.length > 1) {
+    const key = `${themeId}\n${tracks.join('\n')}`;
+    if (!sessionOrder.has(key)) sessionOrder.set(key, shuffleTracks(tracks, shuffleRng));
+    return { tracks: sessionOrder.get(key).slice(), start: 0, loop: false };
+  }
   const pick = pickAmbientTrack(themeId, { hubId: opts.hubId });
   return { tracks: [pick], start: 0, loop: true };
 }

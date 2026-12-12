@@ -15,8 +15,10 @@ import {
   themeLabel,
   allAmbientTrackUrls,
   ambientPlaylist,
+  setAmbientShuffle,
+  shuffleTracks,
   SILENT_THEME,
-} from '../public/js/ambient-music.js?v=54c9b180';
+} from '../public/js/ambient-music.js?v=7b78d503';
 
 import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=ba985f6d';
 
@@ -235,13 +237,38 @@ describe('the original libraries (Sounds.zip, 2026-11-02)', () => {
   });
 
   it('a library plays as a playlist from its first track; stand-ins loop one (SoundMaster.as 491, 627-639)', () => {
+    setAmbientShuffle(() => 0);
     assert.deepEqual(ambientPlaylist('default', { hubId: 56 }), { tracks: tracksForTheme('default'), start: 0, loop: false });
+    setAmbientShuffle();
     assert.equal(ambientPlaylist('ix').tracks.length, 18);
     // One-track sets loop (Hell, Kloro and Haoma).
     assert.deepEqual(ambientPlaylist('hell'), { tracks: ['assets/audio/ambient/Dirge-of-the-Damned_1291886020.mp3'], start: 0, loop: true });
     const subway = ambientPlaylist('subway', { hubId: 89 });
     assert.equal(subway.loop, true);
     assert.deepEqual(subway.tracks, [pickAmbientTrack('subway', { hubId: 89 })]);
+  });
+
+  it('each library is shuffled once a session, as Glitch did (SoundMaster.as 509-515; footage OT-ogX7zIEo: Firebog 1, 6, 3, 2, 4, 5, 7)', () => {
+    let n = 0;
+    const seq = [0.99, 0.5, 0.2, 0.7, 0.1, 0.9, 0.3, 0.6, 0.4, 0.8];
+    setAmbientShuffle(() => seq[n++ % seq.length]);
+    const library = tracksForTheme('firebog');
+    assert.ok(library.length > 2, 'Firebog has a set');
+    const first = ambientPlaylist('firebog');
+    assert.deepEqual([...first.tracks].sort(), [...library].sort(), 'every track once');
+    assert.notDeepEqual(first.tracks, library, 'not in number order');
+    assert.equal(first.start, 0);
+    assert.equal(first.loop, false);
+    const calls = n;
+    assert.deepEqual(ambientPlaylist('firebog').tracks, first.tracks, 'the same order all session');
+    assert.equal(n, calls, 'shuffled once, not again');
+    assert.deepEqual(shuffleTracks(['a', 'b', 'c'], () => 0), ['a', 'b', 'c']);
+    assert.deepEqual(shuffleTracks(['a', 'b', 'c'], () => 0.99), ['c', 'b', 'a']);
+    setAmbientShuffle();
+    // Plain Math.random: across sets, some set leaves number order.
+    const sets = ['firebog', 'ix', 'default', 'uralia'].filter((t) => tracksForTheme(t).length > 3);
+    assert.ok(sets.some((t) => ambientPlaylist(t).tracks.join() !== tracksForTheme(t).join()));
+    assert.match(readFileSync(new URL('../public/game.js', import.meta.url), 'utf8'), /get\('musicshuffle'\) === 'off'\) setAmbientShuffle\(\(\) => 0\)/);
   });
 
   it('stand-ins stay only where the originals are still missing', () => {

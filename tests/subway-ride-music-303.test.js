@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SILENT_THEME, resolveAmbientTheme, setAmbientMusicConfig } from '../public/js/ambient-music.js?v=54c9b180';
+import { SILENT_THEME, resolveAmbientTheme, setAmbientMusicConfig } from '../public/js/ambient-music.js?v=7b78d503';
 import { CAR_MUSIC, STATION_MUSIC, STATIONS, carStreet, stationStreet } from '../public/js/subway.js?v=132d381e';
 import { streetState } from '../tools/sound/sound-model.mjs';
 

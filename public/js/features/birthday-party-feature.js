@@ -37,7 +37,7 @@ import { textureFromUrl } from '../textures.js?v=f4e1649e';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=4f45bbd5';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { formatPartyClock } from '../party-spaces.js?v=3d12825f';
-import { getAmbientMusicConfig } from '../ambient-music.js?v=54c9b180';
+import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
 import {
   BDAY_ARRIVE_SCREEN,
