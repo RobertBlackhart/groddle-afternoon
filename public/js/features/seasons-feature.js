@@ -30,7 +30,7 @@
  *     date, &seasonautoplay=1 runs the event's loop (=hold stops before the
  *     end), &seasondemo=1 stocks the pack for it, &eggdemo=1,2,3,4 puts those
  *     chocolate eggs in the pack. Canvas: seasonActive,
- *     seasonVia, seasonDecor, seasonSnow (on|off), seasonLast, seasonAutoplay, seasonCandy,
+ *     seasonVia, seasonDecor, seasonSnow (on|off), seasonSnowBands (name:count@parallax per band), seasonLast, seasonAutoplay, seasonCandy,
  *     seasonGiftees, seasonFaces, seasonCrackers, seasonEggs (egg kinds in the
  *     pack), seasonTrophy, seasonPlaced.
  */
@@ -79,6 +79,8 @@ function takePumpkin(engine, cls, copy) {
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { isStandable } from '../street-model.js?v=b305b14d';
 import { indoorReason } from '../indoors.js?v=b1645f19';
+import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBandCounts, wrapParticle } from '../world-particles.js?v=fe800e0e';
+import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { emblemCostFor } from '../shrines.js?v=5f64416e';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=e6c257ae';
@@ -521,7 +523,9 @@ function clearDecor(engine, pred = () => true) {
 }
 
 function clearSnow() {
-  if (snow?.root && !snow.root.destroyed) snow.root.destroy({ children: true });
+  for (const b of snow?.bands || []) {
+    if (!b.root.destroyed) b.root.destroy({ children: true });
+  }
   snow = null;
 }
 
@@ -587,43 +591,155 @@ function spawnCandyCanes(engine) {
   });
 }
 
+/*
+ * SNOW IN THE WORLD (lane worldfx, Austin 2026-12-12: "effects follow the players but that doesn't make logical
+ * sense. I shouldn't be able to move the weather"; "the falling of the snow should look different when character
+ * is moving"). The flakes were drawn on the screen and never read the camera, so walking, jumping or the camera
+ * catching up carried the snow with the player. Now they keep js/world-particles.js's model, the one the weather
+ * preview keeps: three depth bands (SNOW_BANDS), each shifted against every camera move by its parallax, so the
+ * player walks through falling snow, near flakes stream past faster than far ones, and a jump or a fall moves
+ * each band up or down by its own share. Each band draws in its slot in the world: far flakes behind the
+ * avatars, the middle band over them and under the street's front layers, near flakes over everything in the
+ * street; all under the day/night tint, as the street is. A new street, a teleport or a change of view size
+ * sows the flakes again. Counts by the view's area (46 at 960 x 408), fewer on a phone and fewer and slower
+ * under prefers-reduced-motion (snowBandCounts).
+ */
+const reducedMotionNow = () => {
+  try { return Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches); } catch { return false; }
+};
+const phoneNow = () => Boolean(globalThis.document?.documentElement?.classList?.contains('touch-phone'));
+
+/** The child of `world` each band draws just under: far under the avatars, middle under the front layers, near under the tint. */
+function snowSlotAnchor(world, entityLayer, slot) {
+  const kids = world.children;
+  if (slot === 'back') return entityLayer;
+  if (slot === 'middle') return kids.find((c) => c.label === 'street-front-host') || null;
+  return kids.find((c) => c.label === 'dametime-atmosphere') || null;
+}
+
+/** Each band's container in its slot (cheap when already there: two index lookups). */
+function placeSnowBands(engine) {
+  const entityLayer = engine.entityLayer;
+  const world = entityLayer?.parent;
+  for (const b of snow.bands) {
+    if (!world) {
+      if (b.root.parent !== engine.stage) engine.stage?.addChild(b.root);
+      continue;
+    }
+    const before = snowSlotAnchor(world, entityLayer, b.band.slot);
+    if (!before || before.parent !== world) {
+      if (b.root.parent !== world) world.addChild(b.root);
+      continue;
+    }
+    if (b.root.parent === world && world.getChildIndex(b.root) === world.getChildIndex(before) - 1) continue;
+    if (b.root.parent) b.root.parent.removeChild(b.root);
+    world.addChildAt(b.root, world.getChildIndex(before));
+  }
+}
+
+const snowHeight = (cam) => Math.max(Number(cam?.h) || 0, Number(cam?.viewH) || 0) || 408;
+
+function sowFlake(f, w, h) {
+  f.g.x = -8 + Math.random() * (w + 16);
+  f.g.y = -8 + Math.random() * (h + 16);
+}
+
 function startSnow(engine) {
   clearSnow();
   const { PIXI } = engine;
-  const root = new PIXI.Container();
-  root.eventMode = 'none';
-  const cam = engine.camera || { w: 960, h: 408 };
-  const flakes = [];
-  for (let i = 0; i < 46; i += 1) {
-    const g = new PIXI.Graphics();
-    const r = 1.2 + Math.random() * 2.2;
-    g.setFillStyle({ color: 0xffffff, alpha: 0.55 + Math.random() * 0.35 });
-    g.circle(0, 0, r).fill();
-    g.x = Math.random() * cam.w;
-    g.y = Math.random() * cam.h;
-    root.addChild(g);
-    flakes.push({ g, vy: 18 + r * 9, sway: Math.random() * 6.28, amp: 6 + Math.random() * 10 });
-  }
   const stage = engine.stage;
-  if (!stage) return;
-  stage.addChild(root);
-  snow = { root, flakes, w: cam.w, h: cam.h };
+  if (!PIXI || (!stage && !engine.entityLayer?.parent)) return;
+  const cam = engine.camera || { x: 0, y: 0, w: 960, h: 408 };
+  // The whole canvas (the band under the location view too, where the Modern pack floats over the street).
+  const h = snowHeight(cam);
+  const reduced = reducedMotionNow();
+  const counts = snowBandCounts({ w: cam.w, h, phone: phoneNow(), reduced });
+  const calm = reduced ? SNOW_REDUCED_SPEED : 1;
+  const between = (lo, hi) => lo + Math.random() * (hi - lo);
+  const bands = SNOW_BANDS.map((band, i) => {
+    const root = new PIXI.Container();
+    root.label = `glitchmas-snow-${band.name}`;
+    root.eventMode = 'none';
+    const flakes = [];
+    for (let n = 0; n < counts[i]; n += 1) {
+      const g = new PIXI.Graphics();
+      const r = between(band.r[0], band.r[1]);
+      g.setFillStyle({ color: 0xffffff, alpha: between(band.alpha[0], band.alpha[1]) });
+      g.circle(0, 0, r).fill();
+      root.addChild(g);
+      const f = { g, vy: between(band.vy[0], band.vy[1]) * calm, phase: Math.random() * 6.28, amp: between(band.sway[0], band.sway[1]) * calm };
+      sowFlake(f, cam.w, h);
+      flakes.push(f);
+    }
+    root.position.set(cam.x || 0, cam.y || 0);
+    return { band, root, flakes };
+  });
+  snow = { bands, w: cam.w, h, cam: { x: cam.x || 0, y: cam.y || 0 }, counts, reduced, sown: 1 };
+  placeSnowBands(engine);
+  engine.setData?.('seasonSnowBands', SNOW_BANDS.map((b, i) => `${b.name}:${counts[i]}@${b.parallax}`).join(','));
 }
 
-function tickSnow(dtMs) {
+function tickSnow(dtMs, engine) {
   if (!snow) return;
-  const dt = Math.min(0.1, dtMs / 1000);
-  for (const f of snow.flakes) {
-    f.sway += dt * 1.3;
-    f.g.y += f.vy * dt;
-    f.g.x += Math.sin(f.sway) * f.amp * dt;
-    if (f.g.y > snow.h + 6) {
-      f.g.y = -6;
-      f.g.x = Math.random() * snow.w;
-    }
-    if (f.g.x < -6) f.g.x = snow.w + 4;
-    if (f.g.x > snow.w + 6) f.g.x = -4;
+  const cam = engine?.camera;
+  if (!cam) return;
+  // A new view size (a zoom, a resize, a rotated phone): sown again for its area.
+  if (Math.abs(cam.w - snow.w) > 2 || Math.abs(snowHeight(cam) - snow.h) > 2) {
+    startSnow(engine);
+    return;
   }
+  placeSnowBands(engine);
+  const step = cameraStep(snow.cam, cam);
+  snow.cam = { x: cam.x, y: cam.y };
+  const dt = Math.min(0.1, Math.max(0, dtMs) / 1000);
+  const { w, h } = snow;
+  for (const b of snow.bands) {
+    b.root.position.set(cam.x, cam.y);
+    const p = b.band.parallax;
+    for (const f of b.flakes) {
+      if (step.jumped) {
+        sowFlake(f, w, h);
+        continue;
+      }
+      f.phase += dt * 1.3;
+      const moved = shiftAgainstCamera(f.g.x + Math.sin(f.phase) * f.amp * dt, f.g.y + f.vy * dt, step.dx, step.dy, p);
+      const at = wrapParticle(moved.x, moved.y, w, h, 8);
+      f.g.x = at.x;
+      f.g.y = at.y;
+    }
+  }
+  if (step.jumped) snow.sown += 1;
+}
+
+/** Tests (tests/world-particles.test.js): the snow's own start, tick and clear, on a stub engine. */
+export const snowForTests = Object.freeze({ start: (engine) => startSnow(engine), tick: (dtMs, engine) => tickSnow(dtMs, engine), clear: () => clearSnow() });
+
+function snowUnder(root) {
+  const next = root.parent ? root.parent.children[root.parent.getChildIndex(root) + 1] : null;
+  if (!next) return '';
+  return next === engineRef?.entityLayer ? 'entities' : next.label || '?';
+}
+
+/** QA (window.groddleSnow.state()): the bands, the camera the flakes last moved against and a few flakes' view px. */
+export function snowState() {
+  if (!snow) return { on: false };
+  return {
+    on: true,
+    w: snow.w,
+    h: snow.h,
+    cam: { ...snow.cam },
+    sown: snow.sown,
+    reduced: snow.reduced,
+    bands: snow.bands.map((b) => ({
+      name: b.band.name,
+      parallax: b.band.parallax,
+      slot: b.band.slot,
+      count: b.flakes.length,
+      // What the band draws just under (its slot): entities, street-front-host, dametime-atmosphere.
+      under: snowUnder(b.root),
+      flakes: b.flakes.slice(0, 6).map((f) => [Math.round(f.g.x * 10) / 10, Math.round(f.g.y * 10) / 10, Math.round(f.vy * 10) / 10]),
+    })),
+  };
 }
 
 function spawnPlaced(engine, row) {
@@ -1316,6 +1432,7 @@ export const seasonsFeature = {
 
   init(engine) {
     engineRef = engine;
+    exposeQA('groddleSnow', { state: snowState });
     for (const [id, meta] of Object.entries(SEASON_DATA.items)) {
       if (ITEM_CATALOG[id] && !PUMPKIN_CLASSES.includes(id)) continue;
       ensureItem(id, {
@@ -1447,7 +1564,7 @@ export const seasonsFeature = {
       snowCheckAt = now;
       syncSnow(engine);
     }
-    tickSnow(dtMs);
+    tickSnow(dtMs, engine);
     if (isOn('glitchmas') && engine.started) {
       const key = yetiMailDue(state, nowForCalendar(engine));
       if (key && SEASON_DATA.yetiMail) {

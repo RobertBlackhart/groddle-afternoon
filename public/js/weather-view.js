@@ -17,7 +17,10 @@
  * more canvas. No art files. Counts follow weather.js particleBudget (screen area, phones far
  * fewer, prefers-reduced-motion fewer again and slower, with no flashes drawn). Nothing moves while the
  * tab is hidden. The layer follows the camera, and particles shift against camera moves by their
- * depth, so the rain stays in the street rather than on the glass.
+ * depth, so the rain stays in the street rather than on the glass: js/world-particles.js, the model the
+ * Glitchmas snow keeps too (lane worldfx, 2026-12-12). Depths run from half the street's parallax (far) to
+ * WEATHER_DEPTH's top (nearer the eye than the street, streaming past faster), so running and jumping
+ * change the perspective of the rain and snow as they do the street's.
  *
  * Sound (js/weather-beds.js): Tiny Speck's Fireplace_1.1 (Sounds.zip, AMBIENT_FIREPLACE) still
  * crackles quietly under the fire presets. No Tiny Speck rain, wind or thunder recording survives:
@@ -47,6 +50,7 @@ import {
   WEATHER_REGIONS,
 } from './weather.js?v=455a025b';
 import { createWeatherSound, WEATHER_CRACKLE } from './weather-beds.js?v=299379fb';
+import { cameraStep, shiftAgainstCamera, wrapSpan, WEATHER_DEPTH } from './world-particles.js?v=fe800e0e';
 
 /** The fire presets crackle with Tiny Speck's Fireplace recording (quietly); the beds are js/weather-beds.js. */
 export const WEATHER_SOUNDS = Object.freeze(Object.fromEntries(Object.entries(WEATHER_CRACKLE).map(([k, v]) => [k, v.key])));
@@ -183,8 +187,7 @@ export function startWeather(host) {
     budget: 0,
     drawn: 0,
     lastT: 0,
-    camX: NaN,
-    camY: NaN,
+    cam: null, // the camera the particles last moved against
     t: 0,
     flashAt: Infinity,
     flashStart: -Infinity,
@@ -240,9 +243,9 @@ export function startWeather(host) {
       const items = [];
       const calm = reduced ? 0.6 : 1;
       for (let i = 0; i < n; i++) {
-        const depth = 0.55 + Math.random() * 0.45;
+        const depth = lerp(WEATHER_DEPTH[0], WEATHER_DEPTH[1], Math.random());
         const scale = lerp(cfg.scale[0], cfg.scale[1], Math.random()) * (0.75 + depth * 0.35);
-        const alpha = lerp(cfg.alpha[0], cfg.alpha[1], Math.random()) * (0.6 + depth * 0.4);
+        const alpha = Math.min(1, lerp(cfg.alpha[0], cfg.alpha[1], Math.random()) * (0.6 + depth * 0.4));
         const vy = lerp(cfg.speed[0], cfg.speed[1], Math.random()) * calm * (0.7 + depth * 0.3);
         const vx = (cfg.wind || 0) * calm * (0.6 + depth * 0.4);
         const props = {
@@ -387,11 +390,9 @@ export function startWeather(host) {
     if (`${Math.round(v.w)}x${Math.round(v.h)}` !== run.size) build();
     root.visible = run.shown;
     const cam = host.camera();
-    let dx = Number.isFinite(run.camX) ? cam.x - run.camX : 0;
-    let dy = Number.isFinite(run.camY) ? cam.y - run.camY : 0;
-    if (Math.abs(dx) > 300 || Math.abs(dy) > 300) dx = dy = 0; // a new street or a teleport
-    run.camX = cam.x;
-    run.camY = cam.y;
+    // A new street or a teleport moves nothing (cameraStep's jump).
+    const { dx, dy } = cameraStep(run.cam, cam);
+    run.cam = { x: cam.x, y: cam.y };
     root.position.set(cam.x, cam.y);
     flash.position.set(cam.x, cam.y);
     if (!run.shown || !run.preset) {
@@ -420,7 +421,7 @@ export function startWeather(host) {
       glow.position.set(-4, v.h * 0.4 + 4);
     } else glow.visible = false;
     for (const s of run.puffs) {
-      s.x += s.drift * dt - dx * s.depth;
+      s.x = shiftAgainstCamera(s.x + s.drift * dt, 0, dx, 0, s.depth).x;
       const half = s.width / 2;
       if (s.x - half > v.w + 50) s.x -= v.w + s.width + 100;
       else if (s.x + half < -50) s.x += v.w + s.width + 100;
@@ -432,8 +433,7 @@ export function startWeather(host) {
       const kind = L.cfg.kind;
       for (const it of L.items) {
         const p = it.p;
-        let x = p.x + it.vx * dt - dx * it.depth;
-        let y = p.y + it.vy * dt - dy * it.depth;
+        let { x, y } = shiftAgainstCamera(p.x + it.vx * dt, p.y + it.vy * dt, dx, dy, it.depth);
         if (it.sway) x += Math.sin(run.t * (0.8 + it.depth) + it.phase) * it.sway * dt;
         if (kind === 'ember') {
           if (y < -20) { y = H + Math.random() * 30; x = Math.random() * W; }
@@ -445,8 +445,7 @@ export function startWeather(host) {
           y = -Math.random() * 60;
           x = Math.random() * (W + 200) - 100;
         } else if (y < -80) y = H + 20;
-        if (x > W + 60) x -= W + 120;
-        else if (x < -60) x += W + 120;
+        if (x >= W + 60 || x < -60) x = wrapSpan(x, -60, W + 60);
         p.x = x;
         p.y = y;
         drawn++;

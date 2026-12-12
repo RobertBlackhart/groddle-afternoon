@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=fc43b8a1';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=0f3aaf0e';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=3d9586b8';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=5431bc3a';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -17344,9 +17344,12 @@ const engine = {
     const height = r.height * (LOCATION_VIEW_H / VIEW_H);
     return { left: r.left, top: r.top, right: r.right, bottom: r.top + height, width: r.width, height };
   },
-  /** Camera origin and location viewport, in world pixels. */
+  /**
+   * Camera origin and location viewport, in world pixels. `viewH`: the whole canvas's height (the location view and
+   * the band under it the Modern pack floats over, where the street still shows), for what falls over all of it.
+   */
   get camera() {
-    return { x: -(world?.x || 0), y: -(world?.y || 0), w: VIEW_W, h: LOCATION_VIEW_H };
+    return { x: -(world?.x || 0), y: -(world?.y || 0), w: VIEW_W, h: LOCATION_VIEW_H, viewH: VIEW_H };
   },
   /** The Pixi stage, for screen-space layers above the world. */
   get stage() {
@@ -42478,7 +42481,7 @@ async function main() {
   function loadWeatherView(request) {
     if (weatherPreview) return Promise.resolve(weatherPreview);
     if (weatherLoading) return weatherLoading;
-    weatherLoading = import('./js/weather-view.js?v=d7e2b25a').then((m) => {
+    weatherLoading = import('./js/weather-view.js?v=7713b7e7').then((m) => {
       const origin = new PIXI.Point(0, 0);
       weatherPreview = m.startWeather({
         PIXI,
