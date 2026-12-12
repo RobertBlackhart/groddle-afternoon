@@ -6,13 +6,19 @@
  * only its lights.
  *
  * - The lights (three groups of garland stitches and the star's glow, each on the tree's own canvas)
- *   go on the fx layer, above the house's Dametime darkening, so a lit tree glows at night. They
- *   breathe in three groups (keepsakeTwinkle); steady under reduced motion.
+ *   draw in the tree's own furniture view, just over its art (homelights, Austin 2026-12-12: "Home tree
+ *   lights: draw them with the tree"): in its furniture layer, so the avatar stands in front of a tree
+ *   on the back strips and behind one on the front strip, and they go wherever the tree goes (moved,
+ *   flipped, tilted, nudged, to the other layer) and hide with it under the furniture cull (#1232). They
+ *   were on the fx layer, over every avatar (a tree behind the player had its lights across the player).
+ *   At night a lit tree is a light in the room (home-night markHomeLight, as a lamp: KEEPSAKE_GLOW), so
+ *   the room's night map stays light round it and its lights keep their brightness under the darkening.
+ *   They breathe in three groups (keepsakeTwinkle); steady under reduced motion.
  * - The switch is the placed row's `lit` (home-decor normalizePlaced), saved with the house; a tree
  *   picked up goes back dark.
  * - Slice 3: a String of Lights wound round it (the row's `strung`) hangs 21 little bulbs on its
- *   garlands: glowing on the fx layer and twinkling when the tree is lit, their glass shown in the
- *   room (under the darkening) when it is not. Taken down, the String goes back in the pack.
+ *   garlands, over the tree's lights in its view: glowing and twinkling when the tree is lit, their
+ *   glass shown when it is not. Taken down, the String goes back in the pack.
  *
  * - lights1212: the String of Lights' pack card has String round your tree (packVerbs), the same as
  *   the placed tree's own String the lights on the nearest tree here with no string yet; with no tree
@@ -20,6 +26,7 @@
  *
  * QA: window.groddleKeepsake: state(), packVerb() (the pack card's row), toggle(uid), lit(uid, on), string(uid, on), giveString(), place(x, lit) (one set straight into the room
  * on show, for shots); canvas data keepsakes (uid:lit, ';'),
+ * tests/keepsake-house-lights-browser.test.js (draw order, the cull and the night, in Chrome);
  * keepsakesVisit (count lit in a visited house).
  */
 
@@ -28,9 +35,10 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
 import { textureFromUrl } from '../textures.js?v=3876d3b4';
 import { homesFeature } from './homes-feature.js?v=180fa3a4';
 import { INTERIOR } from '../home-decor.js?v=28139b87';
+import { markHomeLight } from '../home-night.js?v=6eef8ae9';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
-import { KEEPSAKE_ART, KEEPSAKE_CLASS, KEEPSAKE_LIGHTS, KEEPSAKE_STAR, KEEPSAKE_TEXT as T, STRING_BULB, STRING_BULB_ART, STRING_CLASS, STRING_COLOURS, STRING_ITEM, STRING_SPOTS, STRING_TEXT, keepsakeLit, keepsakeStrung, keepsakeTwinkle } from '../glitchmas-keepsake.js?v=b17c73fe';
+import { KEEPSAKE_ART, KEEPSAKE_CLASS, KEEPSAKE_GLOW, KEEPSAKE_LIGHTS, KEEPSAKE_STAR, KEEPSAKE_TEXT as T, STRING_BULB, STRING_BULB_ART, STRING_CLASS, STRING_COLOURS, STRING_ITEM, STRING_SPOTS, STRING_TEXT, keepsakeLit, keepsakeStrung, keepsakeTwinkle } from '../glitchmas-keepsake.js?v=d540a171';
 
 export const GLITCHMAS_KEEPSAKE_ID = 'glitchmas-keepsake';
 export const CLASS_KEEPSAKE_TARGET = 'glitchmas_keepsake';
@@ -42,7 +50,7 @@ const VERB_UNSTRING = 'keepsake_string_off';
 export const VERB_PACK_STRING = 'keepsake_string_pack';
 
 let engineRef = null;
-/** Drawn now: key -> { target?, box, lights: Container, row }. */
+/** Drawn now: key -> { target?, box, lights: Container (in the tree's view), string, view, row }. */
 let drawn = new Map();
 let drawnKey = '';
 /** The house you visit now (from neighbours-mp-feature's query snapFrameVisit): { tsid, owner, name, pieces, seq } or null. */
@@ -62,7 +70,11 @@ function ownRow(engine, uid) {
   return ownRoom(engine)?.decor?.placed?.find((p) => p.id === Number(uid) && p.classTsid === KEEPSAKE_CLASS) || null;
 }
 
-/** Your keepsakes on show here, each with the world point its furniture view stands on. */
+/** Each furniture view's own number: a room drawn again (renderFurniture) makes new views, so the lights go on again. */
+let viewSeq = 0;
+const viewKey = (view) => (view ? (view.keepsakeView ||= ++viewSeq) : 0);
+
+/** Your keepsakes on show here, each with its furniture view and the world point it stands on. */
 function treesHere(engine) {
   const st = ownRoom(engine);
   if (!st) return [];
@@ -72,7 +84,7 @@ function treesHere(engine) {
     .map((row) => {
       const view = views?.get(row.id);
       if (!view || view.destroyed) return null;
-      return { row, x: (view.parent?.x || 0) + view.x, y: view.y };
+      return { row, view, x: (view.parent?.x || 0) + view.x, y: view.y };
     })
     .filter(Boolean);
 }
@@ -82,13 +94,15 @@ function visitTreesHere(engine) {
   if (!visit || visit.tsid !== engine?.streetTsid) return [];
   return (visit.pieces || [])
     .filter((p) => (keepsakeLit(p?.item) || keepsakeStrung(p?.item)) && p.box && !p.box.destroyed)
-    .map(({ item, box }) => ({ row: item, x: (box.parent?.x || 0) + box.x, y: box.y }));
+    .map(({ item, box }) => ({ row: item, view: box, x: (box.parent?.x || 0) + box.x, y: box.y }));
 }
 
 function clearDrawn(engine) {
   for (const e of drawn.values()) {
     if (e.target) engine?.unregister?.(e.target);
     for (const c of [e.box, e.lights, e.string]) if (c && !c.destroyed) c.destroy({ children: true });
+    // Its light in the room's night map goes out with its lights (drawn again while lit).
+    if (e.view && !e.view.destroyed && e.view.homeLight?.keepsake) delete e.view.homeLight;
   }
   drawn = new Map();
 }
@@ -99,18 +113,21 @@ function sceneKey(engine) {
   if (!here.length && !away.length) return '';
   const st = homesFeature._state?.();
   if (st?.scene && !st.scene.__keepsakeId) st.scene.__keepsakeId = Math.random().toString(36).slice(2);
-  const own = here.map(({ row, x, y }) => `${row.id}:${Math.round(x)}:${Math.round(y)}:${row.facingRight !== false}:${keepsakeLit(row)}:${keepsakeStrung(row)}`).join(',');
-  const theirs = away.map(({ row, x, y }) => `v${row.id}:${Math.round(x)}:${Math.round(y)}:${row.facingRight !== false}:${keepsakeLit(row)}:${keepsakeStrung(row)}`).join(',');
+  const own = here.map(({ row, view, x, y }) => `${row.id}@${viewKey(view)}:${Math.round(x)}:${Math.round(y)}:${row.facingRight !== false}:${keepsakeLit(row)}:${keepsakeStrung(row)}`).join(',');
+  const theirs = away.map(({ row, view, x, y }) => `v${row.id}@${viewKey(view)}:${Math.round(x)}:${Math.round(y)}:${row.facingRight !== false}:${keepsakeLit(row)}:${keepsakeStrung(row)}`).join(',');
   return `${engine.streetTsid}:${st?.scene?.__keepsakeId || ''}:${visit?.seq || 0}|${own}|${theirs}`;
 }
 
-/** The lights over one tree: its three groups and the star, mirrored with the tree. */
-function lightsFor(engine, { row, x, y }) {
+/**
+ * The lights over one tree: its three groups and the star, mirrored with the tree, in the tree's own
+ * view just over its art (its feet are the view's origin, as the art's). Lit at night, the tree is a
+ * light in the room (KEEPSAKE_GLOW), so the darkening stays light over it as over a lamp.
+ */
+function lightsFor(engine, { row, view }) {
   const { PIXI } = engine;
   const c = new PIXI.Container();
-  c.x = Math.round(x);
-  c.y = Math.round(y);
   c.label = 'keepsake-lights';
+  c.eventMode = 'none';
   for (const url of [...KEEPSAKE_LIGHTS, KEEPSAKE_STAR]) {
     const s = new PIXI.Sprite(textureFromUrl(url));
     anchorBottomCentre(s, 'held');
@@ -119,21 +136,21 @@ function lightsFor(engine, { row, x, y }) {
     if (row.facingRight === false) s.scale.x *= -1;
     c.addChild(s);
   }
-  (engine.fxLayer || engine.entityLayer).addChild(c);
+  view.addChild(c);
+  const light = markHomeLight(PIXI, view, view.art, KEEPSAKE_CLASS, '', { light: KEEPSAKE_GLOW });
+  if (light) light.keepsake = true;
   return c;
 }
 
 /**
- * The String of Lights' bulbs over one tree, mirrored with it: lit, their glowing art on the fx layer
- * (above the darkening, twinkling); dark, their glass in the room just in front of the tree.
+ * The String of Lights' bulbs over one tree, mirrored with it, in the tree's view over its lights: lit,
+ * their glowing art (twinkling); dark, their glass.
  */
-function stringFor(engine, { row, x, y }, lit) {
+function stringFor(engine, { row, view }, lit) {
   const { PIXI } = engine;
   const c = new PIXI.Container();
-  c.x = Math.round(x);
-  c.y = Math.round(y);
   c.label = 'keepsake-string';
-  c.zIndex = 14;
+  c.eventMode = 'none';
   const flip = row.facingRight === false ? -1 : 1;
   STRING_SPOTS.forEach((p, i) => {
     const s = new PIXI.Sprite(textureFromUrl(STRING_BULB_ART(STRING_COLOURS[i % STRING_COLOURS.length], lit)));
@@ -145,7 +162,7 @@ function stringFor(engine, { row, x, y }, lit) {
     s.rotation = ((i * 5) % 7 - 3) / 14; // each hangs a little its own way
     c.addChild(s);
   });
-  (lit ? engine.fxLayer || engine.entityLayer : engine.entityLayer).addChild(c);
+  view.addChild(c);
   return c;
 }
 
@@ -180,11 +197,11 @@ function draw(engine) {
       state: { uid: t.row.id, itemClass: KEEPSAKE_CLASS },
     });
     const lit = keepsakeLit(t.row);
-    drawn.set(t.row.id, { target, box, lights: lit ? lightsFor(engine, t) : null, string: keepsakeStrung(t.row) ? stringFor(engine, t, lit) : null, row: t.row });
+    drawn.set(t.row.id, { target, box, lights: lit ? lightsFor(engine, t) : null, string: keepsakeStrung(t.row) ? stringFor(engine, t, lit) : null, view: t.view, row: t.row });
   }
   for (const t of visitTreesHere(engine)) {
     const lit = keepsakeLit(t.row);
-    drawn.set(`v${t.row.id}`, { lights: lit ? lightsFor(engine, t) : null, string: keepsakeStrung(t.row) ? stringFor(engine, t, lit) : null, row: t.row });
+    drawn.set(`v${t.row.id}`, { lights: lit ? lightsFor(engine, t) : null, string: keepsakeStrung(t.row) ? stringFor(engine, t, lit) : null, view: t.view, row: t.row });
   }
 }
 
@@ -340,6 +357,17 @@ export const glitchmasKeepsakeFeature = {
     if (keepsakeStrung(row)) verbs.push({ id: VERB_UNSTRING, label: T.stringOff, tooltip: T.stringOffTip, enabled: true, durationMs: 0 });
     else if (countItem(engine.inv, STRING_CLASS) > 0) verbs.push({ id: VERB_STRING, label: T.stringOn, tooltip: T.stringOnTip, enabled: true, durationMs: 0 });
     return verbs;
+  },
+
+  /** homelights: the felt tree's Drop is refused with where it goes instead (Place in house on its card). */
+  packDropBlockReason(classTsid) {
+    return classTsid === KEEPSAKE_CLASS ? T.noDrop : null;
+  },
+
+  /** homes-feature renderFurniture drew the room's pieces again (new views): the lights go back on their trees at once. Answers null. */
+  homeFurnitureDrawn(engine) {
+    redraw(engine);
+    return null;
   },
 
   /** lights1212: String round your tree on the String of Lights' pack card. */

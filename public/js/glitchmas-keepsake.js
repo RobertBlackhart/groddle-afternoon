@@ -21,6 +21,12 @@ export const KEEPSAKE_ICON = `${DIR}/glitchmas_tree_icon@3x.webp`;
 /** The lit layers, each on the tree's own canvas: three groups of garland lights and the star's glow. */
 export const KEEPSAKE_LIGHTS = Object.freeze([1, 2, 3].map((k) => `${DIR}/glitchmas_tree_lights_${k}@3x.webp`));
 export const KEEPSAKE_STAR = `${DIR}/glitchmas_tree_star@3x.webp`;
+/**
+ * homelights: a lit tree's light in a room at night (js/home-night.js markHomeLight, as a lamp's lightFor
+ * row: a 'glow' from the middle of the tree, wide enough to keep its star and lowest garland light). Its
+ * lights draw in the room with the tree, under the night's darkening, and this keeps it light round them.
+ */
+export const KEEPSAKE_GLOW = Object.freeze({ kind: 'glow', frame: 'art', fx: 0.5, fy: 0.5, color: 0xfff1dc, radius: 260, strength: 1, halo: 0.2, flicker: false, turns: false, drop: 0 });
 
 /** Every word it shows (plain, short, no em dashes). */
 export const KEEPSAKE_TEXT = Object.freeze({
@@ -47,6 +53,8 @@ export const KEEPSAKE_TEXT = Object.freeze({
   // lights1212: its pack card says how it goes in (homes-feature packVerbs, Place in house).
   placeTip: 'Choose a spot for it in your house. This opens Decorate.',
   placeAway: 'Go inside your house to set it up with Decorate.',
+  // homelights: its Drop says how it goes in instead (game.js packDropBlockReason, through the feature's answer).
+  noDrop: "This item can't be dropped. Choose Place in house on its card to set it up at home.",
 });
 
 /** The pack's item (inventory ensureItem): never sold, traded, auctioned, mailed or given (its own no_trade tag). */

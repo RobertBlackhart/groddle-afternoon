@@ -272,11 +272,12 @@ export function enableHomeNight(on) {
  * homes-feature furnitureView: a placed piece that gives light says so (box.homeLight). Nothing at all
  * while the flag is off: no mark, no registry, no picture loaded. A window's night glass is made by the
  * view the first time the room darkens. #1152: `level` is the piece's dimmer (js/home-lights.js; 0, Off,
- * marks nothing), `under` its under-shelf light (a strip in place of a light of its own).
+ * marks nothing), `under` its under-shelf light (a strip in place of a light of its own). homelights: `light`
+ * a light of the piece's own, as lightFor's (the Glitchmas Tree keepsake's while lit, made art with no row here).
  */
-export function markHomeLight(PIXI, box, spr, classTsid, upgradeId = '', { level = 1, under = false, outdoor = false } = {}) {
+export function markHomeLight(PIXI, box, spr, classTsid, upgradeId = '', { level = 1, under = false, outdoor = false, light: own = null } = {}) {
   if (!enabled || !box || !spr) return null;
-  const light = dimmedLight(under ? stripLight() : lightFor(classTsid, upgradeId), level);
+  const light = dimmedLight(own || (under ? stripLight() : lightFor(classTsid, upgradeId)), level);
   if (!light) return null;
   box.homeLight = { ...light, sprite: spr, glassPath: glassFor(classTsid), ...(outdoor ? { outdoor: true } : {}) };
   if (lights.size > 256) liveLights();

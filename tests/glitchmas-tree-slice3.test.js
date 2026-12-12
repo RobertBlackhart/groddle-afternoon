@@ -245,4 +245,15 @@ describe('the String of Lights from the pack (lights1212)', () => {
     assert.equal(existsSync(pub('assets/sprites/icons/glitchmas_tree.webp')), false);
     assert.ok(existsSync(pub(KEEPSAKE_ICON)));
   });
+
+  it('homelights: its Drop says to choose Place in house on its card, in plain words; nothing else\'s', () => {
+    ensureItem(KEEPSAKE_CLASS, { ...KEEPSAKE_ITEM, tags: [...KEEPSAKE_ITEM.tags] });
+    const [place] = homesFeature.packVerbs(KEEPSAKE_CLASS, { inv: { [KEEPSAKE_CLASS]: 1 } });
+    const why = glitchmasKeepsakeFeature.packDropBlockReason(KEEPSAKE_CLASS);
+    assert.equal(why, KEEPSAKE_TEXT.noDrop);
+    assert.ok(why.includes(`Choose ${place.label} on its card`), why);
+    assert.doesNotMatch(why, /[—–]/);
+    assert.equal(glitchmasKeepsakeFeature.packDropBlockReason(STRING_CLASS), null, 'the String keeps the general line');
+    assert.equal(glitchmasKeepsakeFeature.packDropBlockReason('paper'), null);
+  });
 });

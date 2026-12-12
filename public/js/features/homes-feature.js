@@ -311,7 +311,7 @@ import { drawArrangeGrid, drawArrangeGuides, nudgePad, isTouchUi } from '../home
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
 import { SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, fitLayout, frameFit, framedSnapId, refreshFramedHolder, snapFrameGeometry } from '../snap-frame.js?v=74b8dfd1';
-import { KEEPSAKE_CLASS, KEEPSAKE_ICON, KEEPSAKE_ITEM, KEEPSAKE_TEXT, STRING_CLASS, STRING_ITEM } from '../glitchmas-keepsake.js?v=b17c73fe';
+import { KEEPSAKE_CLASS, KEEPSAKE_ICON, KEEPSAKE_ITEM, KEEPSAKE_TEXT, STRING_CLASS, STRING_ITEM } from '../glitchmas-keepsake.js?v=d540a171';
 import { HALL_FURNITURE_CLASSES, LIBRARY_FURNITURE_CLASSES, hallFurnitureItem } from '../group-hall-furniture.js?v=79a83af8';
 import { hallEndDoorAt, hallEndWalls, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEXT, houseRadioBuyCheck, houseRadioCount, houseRadioPlaceRefusal, houseRadioPlaced, normalizeHouseRadio, SAME_AS_STREET as HOUSE_RADIO_SAME } from '../house-radio.js?v=d9cb3c50';
@@ -4387,6 +4387,8 @@ function renderFurniture(engine) {
     furnitureHolder(layers, item).addChild(view);
   });
   scene.furnitureViews = views;
+  // homelights: a lit Glitchmas Tree's lights draw in its view (glitchmas-keepsake-feature), so they go on the new one now.
+  engine.query?.('homeFurnitureDrawn', engine);
   refreshDoorTargets(engine);
   scene.hoverGlow = null;
   if (hoverId != null) drawHover(engine);
