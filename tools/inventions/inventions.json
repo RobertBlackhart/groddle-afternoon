@@ -15112,6 +15112,21 @@
    "ruling": "Austin 2026-12-12: a unique look for the administrator",
    "rows": [],
    "compare": "made"
-  }
+  },
+ {
+  "id": "moving-overlay-any-trip",
+  "title": "\"Moving to ...\" shows over the street on any slow trip with a loading card: doors, signposts and teleports",
+  "kind": "behaviour",
+  "status": "kept",
+  "where": [
+   {
+    "file": "public/js/moving-overlay.js",
+    "symbol": "MOVING_DELAY_MS, MOVING_UID, MOVING_BUBBLE"
+   }
+  ],
+  "why": "Glitch's client (NetController.as showMovingOverlay 456-477, startMove 400-440) asked for the line as a door or signpost move started and cancelled it when the move's loading began, so it showed only on a move that had not begun loading after a second. Ours starts the same one-second clock on any trip with a loading card (doors, signposts, teleports), and the card going up or the trip ending cancels it. nuxp_big's size is not in the client source; from a player's 2012 footage (OT-ogX7zIEo) the line spans about 70 % of the view, so ours is 5vw, capped at --fs-hero.",
+  "ruling": "Austin 2026-12-12 (lane jethtower): asked for slow door and teleport moves generally",
+  "rows": []
+ }
  ]
 }

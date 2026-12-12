@@ -135,10 +135,10 @@
     "ours: * Idea I311 (a player's, Austin's OK 2026-12-02; ours: Glitch's client had no badge browser): a": "badge-not-started"
   },
   "public/js/ambient-music.js": {
-    "stand-in: * one track (announce_music loop_count 999; the stand-ins pick theirs by": "ours-ambient-music",
+    "stand-in: * again. A street's music_file and every stand-in theme loop one track": "ours-ambient-music",
+    "stand-in: * loop_count 999; the stand-ins pick theirs by": "ours-ambient-music",
     "stand-in: // its own notes); a key with recovered stand-ins uses them; any other": "synth-stand-in-sounds",
-    "stand-in: keys map to a theme of recovered stand-ins": "synth-stand-in-sounds",
-    "stand-in: next and wraps). A street's music_file and every stand-in theme": "ours-ambient-music"
+    "stand-in: keys map to a theme of recovered stand-ins": "synth-stand-in-sounds"
   },
   "public/js/animal-crowding.js": {
     "no-source: * Respawn (G82, Austin's call 2026-10-23, no source equivalent): the": "animal-respawn",
@@ -444,13 +444,11 @@
   },
   "public/js/collision-teleporters.js": {
     "ours: (world 360, -117), clear of the caveIn box. Ours: the box": "teleporter-stand-ins",
-    "ours: * #1099 exit check found it does not. Ours, as Level 3 West's pit (js/cave-pit.js, G527):": "teleporter-stand-ins",
     "ours: * Ours: the Snowed In to Harrisa Hara leg (the pair's": "vortex-back-door-teleporters",
     "ours: * Ours: the box and the landing. The box covers the": "koulato-wormhole-landing",
     "stand-in: 'The Great Hole to Ix', 1, 'stand-in', 'the hole between its one-way walls (x -2752,": "teleporter-stand-ins",
     "stand-in: * - 'stand-in': a signpost the source left beside it carries": "teleporter-stand-ins",
     "stand-in: 3 West', 1, 'wired', 'js/cave-pit.js: our own stand-in, each end of the pit back up (G527)',": "teleporter-stand-ins",
-    "stand-in: Five', 1, 'here', 'WIRED_TELEPORTERS: our stand-in, the shaft past the left wall back up to the": "teleporter-stand-ins",
     "stand-in: row('GM4115NJ46G8M', 'Groddle Ladder', 2, 'stand-in', 'js/ladder-top-signposts.js: the spine": "teleporter-stand-ins",
     "stand-in: row('GUV174V0QUB3JT4', 'Ambu Jal', 1, 'stand-in', 'the buried Indri Slope post (y 75,": "teleporter-stand-ins"
   },
@@ -777,7 +775,6 @@
   },
   "public/js/features/hidden-floors-feature.js": {
     "ours: * West's pit (js/cave-pit.js, G527): our own stand-in for its lost": "teleporter-stand-ins",
-    "stand-in: (#1099) and Corridor Five's shaft back up (our stand-in).": "teleporter-stand-ins",
     "stand-in: * West's pit (js/cave-pit.js, G527): our own stand-in for its lost": "teleporter-stand-ins"
   },
   "public/js/features/home-storage-feature.js": {
@@ -1163,6 +1160,7 @@
     "ours: A cancelled Tower floor's refund line (ours, project_refund).": "tower-floor-cancel",
     "ours: A hall upgrade's completion line (ours).": "group-hall-upgrades",
     "ours: `resting`: the spirit's rest countdown (ours).": "street-spirit-rest-countdown",
+    "ours: it outside in front?\"): a tower's restoration (ours) is given": "apt-tower-restore",
     "ours: street's (game.js clears it); only its bubble is ours.": "ours-street-jobs",
     "ours: the sign, in the world's nameplate lettering (ours:": "group-hall-owned",
     "remake-own: gems are found, under a gem ask still open (the remake's own line; no": "gem-hints",
@@ -1815,6 +1813,10 @@
   },
   "public/js/movement.js": {
     "glitch-had-none: allowance are local control-feel comforts. Glitch had no": "jump-buffer-coyote"
+  },
+  "public/js/moving-overlay.js": {
+    "ours: * Ours: any trip with a loading card (doors, signposts,": "moving-overlay-any-trip",
+    "ours: there the line spans about 70 % of the view, so ours is 5vw (capped at": "moving-overlay-any-trip"
   },
   "public/js/musicblocks.js": {
     "glitch-had-none: * Desk FUNPICKLE (ours: Glitch had no such gift): before the Funpickle was in the": "musicblock-gng-gift",
