@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, it } from 'node:test';
 import { setHallFeatures, hallGatedFeature, HALL_STREETS, HALL_GATE_KEEPS } from '../public/js/group-hall-lot.js?v=25fd8b34';
 import { groupHallStreetFeature, enterHall } from '../public/js/features/group-hall-street-feature.js?v=f6015022';
-import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=319833cf';
+import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=017e1643';
 import { hallBooksFeature } from '../public/js/features/hall-books-feature.js?v=b059e1a7';
 import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=a927f4c7';
 import { hallGoalsFeature } from '../public/js/features/hall-goals-feature.js?v=51da9fa3';

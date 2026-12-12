@@ -2175,12 +2175,14 @@ let hallDemoDone = false;
 function runHallDemo(engine) {
   if (hallDemoDone || !engine.player) return;
   const d = hallDemo();
+  // Lane libfind: the demo's own hall (&halljob=, else 692).
+  const job = d?.job || '692';
   // Lane library408: &hallstart=library&halllib=built goes into the Library from the hall street, once its
   // project row says it is built.
   if (d?.start === 'library' && d.library === 'built') {
-    if (!hallStreetJob(engine.streetTsid) || libraryState(engine, '692') !== 'built') return;
+    if (!hallStreetJob(engine.streetTsid) || libraryState(engine, job) !== 'built') return;
     hallDemoDone = true;
-    enterLibrary(engine, '692');
+    enterLibrary(engine, job);
     return;
   }
   if (d?.start !== 'room') {
@@ -2189,7 +2191,7 @@ function runHallDemo(engine) {
   }
   if (!lotStreetJob(engine.streetTsid)) return;
   hallDemoDone = true;
-  enterRoom(engine, hallDemo() ? '692' : '', { from: 'lot' });
+  enterRoom(engine, d ? job : '', { from: 'lot' });
 }
 
 /** The bar as a member would see it on the street (demo only: solo has no group list). */
