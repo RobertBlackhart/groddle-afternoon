@@ -80,6 +80,8 @@ export const NOT_SELLABLE = Object.freeze({
   'js/gazette.js': ['groddle_gazette'],
   // hallart: the group hall's own furniture (ours), the hall's and never sold (js/group-hall-furniture.js hallFurnitureItem).
   'js/group-hall-furniture.js': (m) => [...m.hallFurniture.HALL_FURNITURE_CLASSES],
+  // nudgery3: the Steward's Qualification (ours, from the Bureaucrocs), never sold (js/features/supply-feature.js STEWARD_DOC).
+  'js/features/supply-feature.js': ['stewards_qualification'],
 });
 /** How many `sellable: false` flags each file in NOT_SELLABLE carries (one entry may cover a loop). */
 export const NOT_SELLABLE_FLAGS = Object.freeze({ 'js/quest-rooms/catalog.js': 6, 'js/animal-husbandry.js': 2, 'js/features/small-items-feature.js': 2, 'js/features/imagination-feature.js': 2, 'js/features/swf-feature.js': 2, 'js/quest-rooms/juju-camp.js': 3, 'js/glitchmas-keepsake.js': 2 });
