@@ -43,7 +43,7 @@ import {
   winterWalkProgress,
   winterWalkRun,
 } from '../public/js/winter-walk.js?v=2d2b2bac';
-import { collectQuoin, createQuoinState } from '../public/js/quoins.js?v=d7c4e3ec';
+import { collectQuoin, createQuoinState } from '../public/js/quoins.js?v=fe52a97e';
 
 const root = join(import.meta.dirname, '..');
 const T = 1_800_000_000_000;

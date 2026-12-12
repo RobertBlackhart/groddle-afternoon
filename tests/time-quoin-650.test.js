@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { collectQuoin, createQuoinState } from '../public/js/quoins.js?v=d7c4e3ec';
+import { collectQuoin, createQuoinState } from '../public/js/quoins.js?v=fe52a97e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

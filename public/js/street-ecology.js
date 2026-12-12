@@ -9,6 +9,7 @@ import { behindFloor } from './reach.js?v=4a16bf56';
 import { MAILBOX_SHEETS, signpostSpan, streetMailboxes, streetStones } from './street-furniture.js?v=24211293';
 import { QUOIN_SPOTS } from './quoin-spots-data.js?v=7c343cbc';
 import { PICTURE_QUOIN_SPOTS } from './quoin-picture-spots-data.js?v=e7a976fa';
+import { footageQuoinRow } from './quoin-footage-spots.js?v=9a678742';
 import { nudgedBarnacleSpots } from './barnacle-nudges.js?v=159f11bf';
 import { BARNACLE_SPOTS } from './barnacle-spots-data.js?v=cea3daec';
 import { BARNACLE_LEFTOVER_SPOTS, BARNACLE_WALL_SPOTS } from './barnacle-wall-spots-data.js?v=757cdaef';
@@ -2346,7 +2347,7 @@ function isQuoinGroup(key) {
 function nearMeasuredQuoin(tsid) {
   const id = String(tsid || '');
   // #885: a street measured on players' pictures (quoin-picture-spots-data.js) is topped up the same way.
-  const rows = snapMeasuredRows(id) || PICTURE_QUOIN_SPOTS[id] || PICTURE_QUOIN_SPOTS[`G${id.slice(1)}`];
+  const rows = snapMeasuredRows(id) || PICTURE_QUOIN_SPOTS[id] || PICTURE_QUOIN_SPOTS[`G${id.slice(1)}`] || footageQuoinRow(id)?.spots;
   if (!rows?.length) return null;
   return (spot) => rows.some((m) => m[2] !== 'qurazy' && Math.abs(m[0] - spot.x) < 80 && Math.abs(m[1] - (spot.y - 92)) < 160);
 }

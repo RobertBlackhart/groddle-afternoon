@@ -28,7 +28,7 @@
 
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { quoinDailyLimitFor } from '../quoins.js?v=d7c4e3ec';
+import { quoinDailyLimitFor } from '../quoins.js?v=fe52a97e';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
 import {
   CARD_ART_LAYERS,

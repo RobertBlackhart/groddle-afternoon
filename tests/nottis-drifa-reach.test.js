@@ -30,11 +30,11 @@ import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=b30
 import { avatarHitBox, behindFloor, boxesTouch } from '../public/js/reach.js?v=4a16bf56';
 import { verbRange } from '../public/js/walk-over.js?v=2e13eecb';
 import { jumpArc, reachStreet, streetBuff, streetWorld } from '../public/js/builder/reach-graph.js?v=93898b5e';
-import { QUOIN_REACH_MOVES, quoinTouches } from '../public/js/quoins.js?v=d7c4e3ec';
+import { QUOIN_REACH_MOVES, quoinTouches } from '../public/js/quoins.js?v=fe52a97e';
 import { rockShapeSheet } from '../public/js/mining.js?v=8a842bb6';
 import { getResourceNodeDef } from '../public/js/resource-nodes.js?v=7dfa5d46';
-import { ecologyForStreet, planStreetPlacements, populationForStreet, rockSpawnPlan, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=9436242c';
-import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=b21af089';
+import { ecologyForStreet, planStreetPlacements, populationForStreet, rockSpawnPlan, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=32965792';
+import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=e9dfb8c8';
 import { streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { placementRequests, streetEcology, streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';
 import { shippedArrivals } from '../tools/builder/calibrate.mjs';

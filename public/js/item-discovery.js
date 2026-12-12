@@ -27,7 +27,7 @@
  * places the site's ledger counts (groddle-afternoon-site src/LedgerMath.php holdings), so nobody
  * gets a burst of cards. A new character holds nothing and starts empty.
  */
-import { qrazyRewardForLevel } from './quoins.js?v=d7c4e3ec';
+import { qrazyRewardForLevel } from './quoins.js?v=fe52a97e';
 
 /** GetInfoDialog.as 279: the new item's line. */
 export const DISCOVERY_TEXT = Object.freeze({

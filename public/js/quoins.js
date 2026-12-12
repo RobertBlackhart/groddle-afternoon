@@ -4,6 +4,7 @@ import { energyMax, gainMetabolic, metabolicGain, moodMax } from './metabolics.j
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
 import { QUOIN_COIN_COUNTS, QUOIN_SPOTS } from './quoin-spots-data.js?v=7c343cbc';
 import { PICTURE_QUOIN_COINS, PICTURE_QUOIN_SPOTS } from './quoin-picture-spots-data.js?v=e7a976fa';
+import { footageQuoinRow } from './quoin-footage-spots.js?v=9a678742';
 
 export const DEFAULT_DAILY_QUOIN_LIMIT = 100;
 export const QUOIN_SHEET = Object.freeze({
@@ -165,8 +166,9 @@ export function planStreetQuoins(streetTsid, count = 8) {
 export function measuredStreetQuoins(streetTsid) {
   const tsid = String(streetTsid || '');
   const g = tsid.startsWith('L') ? `G${tsid.slice(1)}` : tsid;
-  // The Eleven snaps first; then players' other pictures of the street (#885, tools/quoin-spots/measure.py).
-  const rows = QUOIN_SPOTS[tsid] || QUOIN_SPOTS[g] || PICTURE_QUOIN_SPOTS[g];
+  // The Eleven snaps first; then players' other pictures of the street (#885, tools/quoin-spots/measure.py);
+  // then a player's footage (G42, js/quoin-footage-spots.js: the tower corridors' dark under-floors).
+  const rows = QUOIN_SPOTS[tsid] || QUOIN_SPOTS[g] || PICTURE_QUOIN_SPOTS[g] || footageQuoinRow(g)?.spots;
   if (!rows?.length) return null;
   // A kind of '' is a quoin the snaps show only as a shape (Umbra's silhouettes): its kind is hashed as elsewhere.
   return rows
@@ -217,8 +219,12 @@ export const MEASURED_QUOIN_CLEARANCE = 80;
  * and so does one whose population has no quoins (`count` 0: a feature's
  * private instance or an emptied street).
  */
-export function streetQuoinPoints(streetTsid, planned = [], { count = null, coins = QUOIN_COIN_COUNTS[streetTsid] ?? PICTURE_QUOIN_COINS[streetTsid] } = {}) {
-  const plan = quoinsIntoReach(streetTsid, Array.isArray(planned) ? planned : []);
+export function streetQuoinPoints(streetTsid, planned = [], { count = null, coins = QUOIN_COIN_COUNTS[streetTsid] ?? PICTURE_QUOIN_COINS[streetTsid] ?? footageQuoinRow(streetTsid)?.coins } = {}) {
+  // G42: a street measured on footage tops its count up only on the floor the footage walked (its `floor` box).
+  const floor = footageQuoinRow(streetTsid)?.floor;
+  const onFloor = (p) => !p || (p.x >= floor.x1 && p.x <= floor.x2 && p.y >= floor.y1 && p.y <= floor.y2);
+  const reach = quoinsIntoReach(streetTsid, Array.isArray(planned) ? planned : []);
+  const plan = floor ? reach.filter(onFloor) : reach;
   const measured = count === 0 ? null : measuredStreetQuoins(streetTsid);
   if (!measured) return plan;
   const target = Number.isInteger(coins) && coins > measured.length ? coins : measured.length;

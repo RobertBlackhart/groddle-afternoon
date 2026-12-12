@@ -37,10 +37,10 @@ import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/
 import {
   isPreserveRow,
   preserveEcologyEntry,
-} from '../public/js/features/foxes-feature.js?v=da67ca30';
-import { wildlifeFor } from '../public/js/wildlife.js?v=e327d2d0';
+} from '../public/js/features/foxes-feature.js?v=fe290691';
+import { wildlifeFor } from '../public/js/wildlife.js?v=193f90c3';
 import { createFeatureHost } from '../public/js/feature-host.js?v=87faaee5';
-import { foxesFeature } from '../public/js/features/foxes-feature.js?v=da67ca30';
+import { foxesFeature } from '../public/js/features/foxes-feature.js?v=fe290691';
 import { bubbleMs, readMs } from '../public/js/read-time.js?v=3151fb1a';
 
 const ecology = JSON.parse(readFileSync(new URL('../public/assets/content/street-ecology.json', import.meta.url)));
