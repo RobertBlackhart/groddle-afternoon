@@ -198,9 +198,36 @@ export function createFeatureHost(features = [], { onError } = {}) {
     packVerbsList = listOf('packVerbs');
   };
   rehook();
+  /**
+   * #1231: the street entered last (its street, engine and opts) and the features whose onStreetEnter
+   * ran for it; null between a clear and the next street's onStreetEnter, and in a scene (a home).
+   */
+  let entered = null;
+  /**
+   * #1231: online the hall gate opens with the server's hello, after the first street was entered, so
+   * a hall feature's onStreetEnter for that street never ran (no Library, Bookcase or shrine until
+   * the player walked off and back). Once re-indexed, a feature that has onStreetEnter now and did not
+   * run it for the street you stand on runs it once, late; the features that already entered it don't.
+   */
+  const enterLate = () => {
+    if (!entered || arriving) return;
+    const targets = listOf('onStreetEnter');
+    for (let i = 0; i < targets.length; i += 1) {
+      const feature = targets[i];
+      if (entered.ran.has(feature)) continue;
+      entered.ran.add(feature);
+      try {
+        feature.onStreetEnter(entered.street, entered.engine, { ...entered.opts, late: true });
+      } catch (err) {
+        failed(`${feature.id}.onStreetEnter`, err);
+      }
+    }
+  };
   /** #1228: re-index when a feature's hooks changed since (featureHooksChanged). */
   const fresh = () => {
-    if (indexedAt !== hookEpoch) rehook();
+    if (indexedAt === hookEpoch) return;
+    rehook();
+    enterLate();
   };
   const hookList = (hook) => {
     fresh();
@@ -247,7 +274,12 @@ export function createFeatureHost(features = [], { onError } = {}) {
     },
     streetEnter(street, engine, opts = {}) {
       arriving = false;
-      each('onStreetEnter', street, engine, opts);
+      const targets = hookList('onStreetEnter');
+      // #1231: who entered this street (a feature whose hook comes later enters it then: enterLate).
+      entered = { street, engine, opts, ran: new Set(targets) };
+      for (let i = 0; i < targets.length; i += 1) {
+        targets[i].onStreetEnter(street, engine, opts);
+      }
     },
     /**
      * The street's entities go. `arriving`: a street is on its way in (game.js enterStreet), and its
@@ -256,6 +288,7 @@ export function createFeatureHost(features = [], { onError } = {}) {
      */
     streetClear(engine, { arriving: next = false } = {}) {
       arriving = next === true;
+      entered = null;
       each('onStreetClear', engine);
     },
     /**
@@ -281,6 +314,7 @@ export function createFeatureHost(features = [], { onError } = {}) {
      */
     rehook() {
       rehook();
+      enterLate();
     },
     /** QA: true between a street's clear and its features' onStreetEnter (#1043). */
     arriving() {

@@ -34,7 +34,8 @@ describe('a hall-gated feature and the hook index (#1228)', () => {
     setHallFeatures(true); // the hello: halls true
     host.tick(16, 0, {});
     host.streetEnter({ tsid: 'LNEXT' }, {});
-    assert.deepEqual(calls, ['tick', 'enter'], 'gated hooks after the gate opened');
+    // #1231: the street it stood on when the gate opened is entered late, once, before the first tick.
+    assert.deepEqual(calls, ['enter', 'tick', 'enter'], 'gated hooks after the gate opened');
     assert.equal(host.query('probeQuery'), 'answer');
   });
 
