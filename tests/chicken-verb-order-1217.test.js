@@ -2,7 +2,8 @@
  * #1217 (live v0.104.0): the Chicken's menu put Squeeze first (sort 10) and Butter Up after it (60).
  * Glitch's npc_chicken.js lists butter_up sort_on 50, set_free 52, talk_to 53, incubate 56, name 57,
  * rename 58, squeeze 59, and the 2012 client sorted the menu ascending
- * (InteractionMenuController.as). Now the Chicken's verbs carry those numbers. Chicken only: the
+ * (InteractionMenuController.as). Now the Chicken's verbs carry those numbers, except Squeeze, which stays
+ * first (Austin 2026-12-12: the work verb leads, as on the piggy and butterfly). Chicken only: the
  * piggy, butterfly and tree menus stay as they are (Austin's call; #375 keeps Massage before Milk).
  * And the Chicken's dead feeding fields (`fed`, `hunger`, `feedCount`, from before G280 took Feed
  * away) are gone; an old save's are dropped at the next game day.
@@ -14,7 +15,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { animalStatusLabel, createAnimalState, resetAnimalDay } from '../public/js/animals.js?v=b32707cc';
-import { getVerbsFor } from '../public/content.js?v=4c21c141';
+import { getVerbsFor } from '../public/content.js?v=466d3ed1';
 
 const ROOT = join(import.meta.dirname, '..');
 const GSJS = [join(ROOT, '..', 'glitch-GameServerJS', 'items'), join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS/items')].find((p) => existsSync(p));
@@ -37,7 +38,9 @@ function gsjsSortOn(file) {
 
 const pc = { energy: 100, mood: 50, xp: 0, imagination: 0 };
 const menu = (state, ctx = {}) => getVerbsFor({ classId: 'npc_chicken', state: createAnimalState('npc_chicken', state) }, { pc, inv: {}, ...ctx }).map((v) => v.id);
-const glitchOrder = (ids) => [...ids].sort((a, b) => SORT_ON[a] - SORT_ON[b] || a.localeCompare(b));
+/** Ours: Squeeze first (sort 10), the rest by Glitch's sort_on. */
+const OURS = Object.freeze({ ...SORT_ON, squeeze: 10 });
+const glitchOrder = (ids) => [...ids].sort((a, b) => OURS[a] - OURS[b] || a.localeCompare(b));
 
 describe('#1217 the Chicken menu in Glitch\'s order', () => {
   it('npc_chicken.js sort_on as the table says', { skip: !GSJS && 'no glitch-GameServerJS' }, () => {
@@ -45,11 +48,11 @@ describe('#1217 the Chicken menu in Glitch\'s order', () => {
     for (const [id, n] of Object.entries(SORT_ON)) assert.equal(so[id], n, id);
   });
 
-  it('on a street: Butter Up, Talk To, Squeeze', () => {
-    assert.deepEqual(menu({}), ['butter_up', 'talk_to', 'squeeze']);
+  it('on a street: Squeeze, Butter Up, Talk To', () => {
+    assert.deepEqual(menu({}), ['squeeze', 'butter_up', 'talk_to']);
   });
 
-  it('in your own yard with every skill, unnamed and named: sorted by sort_on', () => {
+  it('in your own yard with every skill, unnamed and named: Squeeze, then by sort_on', () => {
     const ctx = { streetTsid: 'RH_HOME_EXT', learned: ['animalhusbandry_1', 'animalkinship_5', 'herdkeeping_1'] };
     for (const state of [{}, { userName: 'Clucky' }]) {
       const ids = menu(state, ctx);

@@ -599,10 +599,11 @@ export function getVerbsFor(target, ctx) {
       inv,
       learned: ctx.skills?.learned || ctx.learned || [],
     });
-    // #1217: the menu in Glitch's order, npc_chicken.js sort_on (the client sorted ascending):
-    // butter up 50, set free 52, talk to 53, incubate 56, name 57, rename 58, squeeze 59.
+    // #1217: the rest in Glitch's order, npc_chicken.js sort_on (the client sorted ascending):
+    // butter up 50, set free 52, talk to 53, incubate 56, name 57, rename 58. Squeeze stays first
+    // (Austin 2026-12-12: the work verb leads, as the piggy's and butterfly's do; Glitch had it at 59).
     add('squeeze', 'squeeze', {
-      sort: 59,
+      sort: 10,
       energy: squeeze.profile?.energyCost || 1,
       durationMs: squeeze.profile?.durationMs,
       tooltip: squeeze.ok

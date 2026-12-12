@@ -24,7 +24,7 @@ import {
   woodTreeSide,
 } from '../public/js/pack-tree-verbs.js?v=bfcb87be';
 import { packTreeVerbsFeature, runPackTreeVerb } from '../public/js/features/pack-tree-verbs-feature.js?v=d3cd13ae';
-import { getVerbsFor } from '../public/content.js?v=4c21c141';
+import { getVerbsFor } from '../public/content.js?v=466d3ed1';
 import { plotVerbs } from '../public/js/patches.js?v=9a219d5b';
 import { createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=a4443966';
 import { FEATURES } from '../public/js/features/index.js?v=c570256c';
