@@ -23,6 +23,7 @@ spl_autoload_register(static function (string $class) use ($extension): void {
 
 use Groddle\Minn\HomeLayout;
 use Groddle\Minn\PlayerHomes;
+use Groddle\Minn\PlayerPages;
 
 $root = sys_get_temp_dir() . '/groddle-player-homes-' . getmypid();
 @mkdir("{$root}/assets/decos/groddle", 0777, true);
@@ -49,15 +50,19 @@ $rows = [
 $out = [];
 $out['visitor'] = PlayerHomes::found($places, $rows, false);
 $out['owner'] = PlayerHomes::found($places, $rows, true);
-$section = static fn (array $homes, bool $own, ?string $tower): string => PlayerHomes::section([
+$section = static fn (array $homes, bool $own, ?string $tower, string $links = ''): string => PlayerHomes::section([
     'name' => 'Zz <b>Owner</b>', 'own' => $own,
     'house' => '<figure class="profile-home">HOUSE</figure>', 'houseName' => 'Meadow House',
     'tower' => $tower, 'towerName' => 'Spire · Tower · 4 floors',
-    'homes' => $homes, 'links' => '', 'root' => $root,
+    'homes' => $homes, 'links' => $links, 'root' => $root,
 ]);
 $out['visitorHtml'] = $section($out['visitor'], false, '<figure class="profile-home">TOWER</figure>');
 $out['ownerHtml'] = $section($out['owner'], true, null);
 $out['bareHtml'] = $section([], false, null);
+// #1226: the way to the Tower's page (a renamed Tower, as Glitch allowed) with the house, the Tower and two more homes.
+$links = PlayerPages::visitLinks(['name' => 'Zz Owner', 'base' => '/players/zz-owner/', 'profile' => ['tower_at' => '123', 'tower_name' => 'Chez Zz']]);
+$out['towerLinkHtml'] = $section($out['owner'], true, '<figure class="profile-home">TOWER</figure>', $links);
+$out['noTowerLinkHtml'] = $section($out['visitor'], false, null, $links);
 
 // The Tower card's view: a 3000 px street with the camera at 0; the Tower at 2000..2300.
 $street = ['v' => 2, 'w' => 1680, 'h' => 720, 'sw' => 3000, 'cx' => 0, 'art' => [], 'layers' => [], 'spots' => [

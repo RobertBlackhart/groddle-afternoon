@@ -105,6 +105,17 @@ describe('the homes section: a card per home, outsides only, hidden ones left ou
     assert.doesNotMatch(out.bareHtml, /data-home="(?!house)/, 'only the house when nothing else is held');
   });
 
+  it('the View <Tower> button sits in the Tower card, not under whichever card wraps below it (#1226, php)', { skip: noEngine }, () => {
+    if (!out) return;
+    const html = out.towerLinkHtml;
+    const card = /<article class="ph-card[^"]*" data-home="tower"[\s\S]*?<\/article>/.exec(html)?.[0] ?? '';
+    assert.match(card, /<figure class="profile-home">TOWER<\/figure>\n\s*<p class="profile-visit-home"><a class="button-tiny" href="\/players\/zz-owner\/tower\/">View Chez Zz<\/a><\/p>\n\s*<\/article>/, 'under the Tower\'s picture, in its card');
+    assert.equal(html.split('View Chez Zz').length, 2, 'drawn once');
+    assert.ok(html.indexOf('View Chez Zz') < html.indexOf('data-home="treehouse"'), 'before the cards after the Tower');
+    assert.doesNotMatch(html.slice(html.lastIndexOf('</article>')), /profile-visit-home/, 'nothing after the grid');
+    assert.match(out.noTowerLinkHtml, /<\/div>\n {6}<p class="profile-visit-home">[^\n]*View Chez Zz[^\n]*<\/p>\n {4}<\/section>/, 'below the grid when no Tower card is drawn');
+  });
+
   it('the Tower card is the home street seen through a narrower view centred on the Tower (php)', { skip: noEngine }, () => {
     if (!out) return;
     assert.equal(out.spotOf, 1);
