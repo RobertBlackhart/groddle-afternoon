@@ -24,11 +24,12 @@ import {
   turned,
 } from '../public/js/tower-rooms.js?v=4f1f6af7';
 import { inTowerSpot, towerSpotsFor } from '../public/js/home-tower.js?v=a9ba723c';
-import { restockGarden, towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=f1fa01ca';
+import { restockGarden, towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=a4077e61';
 import {
   ALL_TOWER_ROOMS,
   CHALLENGE_ROOMS,
   CHALLENGE_ROOM_DOOR_LINKS,
+  ROOM_16_QUOINS,
   ROOM_16_TSID,
   ROOM_4_DRINKS,
   ROOM_4_SHELVES,
@@ -39,9 +40,9 @@ import {
   anyTowerRoomByTsid,
   anyTowerRoomStreet,
   flats,
-} from '../public/js/tower-challenge-rooms.js?v=30ee1eee';
+} from '../public/js/tower-challenge-rooms.js?v=e415c8ca';
 import { ladderTopDeck } from '../public/js/street-model.js?v=b305b14d';
-import { GRAVITY, JUMP_SPEED, TERMINAL_VY, WALK_MAX, jumpApex } from '../public/js/avatar-step.js?v=85ce767e';
+import { GRAVITY, JUMP_SPEED, NORMAL_BUFF, TERMINAL_VY, WALK_MAX, jumpApex } from '../public/js/avatar-step.js?v=85ce767e';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streets = join(spike, 'public/assets/streets');
@@ -520,9 +521,17 @@ describe('rebuilt tower rooms: Rooms 4, 8 and 16', () => {
       else assert.match(a.name, /^ladder_/);
     }
     assert.equal(room4.art.filter((a) => a.signText).map((a) => [a.name, a.signText]).join(), 'wardrobia_arrow_1,EXIT');
+    // Room 16's arrows and pod hollow: firebog.swf renders (tools/room-art tower_room_16).
+    const plan16 = JSON.parse(readFileSync(join(spike, 'tools/room-art/tower_room_16.json'), 'utf8')).pieces;
+    for (const a of room16.art) {
+      assert.ok(a.z < 0, `${a.name} stays behind the avatar`);
+      assert.equal(a.src, `${TOWER_ROOM_16_ART_ROOT}${plan16[a.name].file}`);
+      assert.ok(existsSync(join(spike, 'public', a.src)), a.src);
+      assert.match(plan16[a.name].swf, new RegExp(`^bundle:firebog\\.swf#${a.name}$`));
+    }
   });
 
-  it('G72 dressing follows the unchanged platforms: felt ground on every Room 4 floor run, planks on every Room 16 run', () => {
+  it('G72 dressing follows the unchanged platforms: felt ground on every Room 4 floor run, dark earth along Room 16\'s floor', () => {
     // Each felt band's grass top (bottom-centre anchor turned by r) runs within 12 px of 28 px over every floor run.
     const grounds = room4.art.filter((a) => a.name === 'platform_with_xsection_1').map((g) => {
       const t = (g.r * Math.PI) / 180;
@@ -536,21 +545,25 @@ describe('rebuilt tower rooms: Rooms 4, 8 and 16', () => {
     }
     const island = room4.art.find((a) => a.name === 'platform_with_skirt_1');
     assert.ok(island.x - island.w / 2 <= room4.wayOut.left && room4.wayOut.right <= island.x + island.w / 2);
-    const planks = street(ROOM_16_TSID).layers[0].decos.filter((d) => d.sprite === 'platform_bottletree_flat');
-    for (const f of flats(room16.platforms)) {
-      assert.ok(planks.some((d) => d.x - d.w / 2 <= f.x1 && f.x2 <= d.x + d.w / 2 && d.y === f.y + 22), `${f.id} has planks`);
-    }
-    // Room 16's way out is the pod's mouth: the pod stands round the archived arrival.
-    const pod = street(ROOM_16_TSID).layers[0].decos.find((d) => d.sprite === 'bottletree_body2');
+    // Room 16 (footage OT-ogX7zIEo 7:58-9:48): dark earth wall to wall along the floor, the pod high over it.
+    const decos16 = street(ROOM_16_TSID).layers[0].decos;
+    const earth = decos16.filter((d) => d.sprite === 'front_ground_top');
+    const floor16 = piece(room16, 'r16_floor')[0];
+    for (let x = floor16.x1; x <= floor16.x2; x += 50) assert.ok(earth.some((d) => Math.abs(d.x - x) <= d.w / 2), `earth under x ${x}`);
+    const pod = decos16.find((d) => d.sprite === 'bottletree_body2');
+    const hollow = piece(room16, 'r16_hollow')[0];
+    assert.ok(pod.x - pod.w / 2 < hollow.x1 && hollow.x2 < pod.x + pod.w / 2 && pod.y - pod.h < hollow.y1 && hollow.y1 < pod.y, 'the hollow is in the pod');
+    assert.ok(floor16.y1 - pod.y > 400, 'the pod hangs well over the floor');
+    // G97: the hollows (the pod's mouth, the way out) are drawn from tools/room-art's render at their own size (2x), not the stretched deco.
     const door = room16.doors[0];
     assert.equal(door.sprite, 'ground_cutaway_hollow1');
-    assert.ok(Math.abs(pod.x - door.x) <= 2 && pod.y > door.y && pod.y - pod.h < door.y - door.h);
-    // G97: the mouth is drawn from tools/room-art's render at the door's own size (2x), not the stretched deco.
     const plan = JSON.parse(readFileSync(join(spike, 'tools/room-art/tower_room_16.json'), 'utf8')).pieces.ground_cutaway_hollow1;
     assert.equal(door.src, `${TOWER_ROOM_16_ART_ROOT}${plan.file}`);
     assert.equal(street(ROOM_16_TSID).doors[0].src, door.src);
     assert.ok(existsSync(join(spike, 'public', door.src)), door.src);
     assert.match(plan.swf, /^bundle:firebog\.swf#ground_cutaway_hollow1$/);
+    const mouth = room16.art.find((a) => a.name === 'ground_cutaway_hollow1');
+    assert.deepEqual([mouth.x, mouth.y, mouth.src], [(hollow.x1 + hollow.x2) / 2, hollow.y1, door.src]);
     assert.deepEqual(plan.out_px, [door.w * plan.density, door.h * plan.density]);
   });
 
@@ -569,9 +582,11 @@ describe('rebuilt tower rooms: Rooms 4, 8 and 16', () => {
       const floor = floorAt(target.platforms, w.x, w.y);
       assert.ok(Math.abs(floor - w.y) <= 6, `${link.door} floor ${floor}`);
       assert.deepEqual(door.connect.arrive, { x: w.x - target.bounds.l, y: Math.round(floor - target.bounds.t) });
-      // Rooms 4 and 16: the way out stands where you arrive. Room 8 (G110): you cross the bridge to it.
+      // Room 4: the way out stands where you arrive. Room 8 (G110): you cross the bridge to it.
+      // Room 16 (footage OT-ogX7zIEo 0584s): at the far left end of the floor you arrive on.
       const out = anyTowerRoomByTsid(w.room).doors[0];
       if (w.room === ROOM_8_TSID) assert.ok(out.x - w.x > 1400, 'Room 8\'s way out is across the void');
+      else if (w.room === ROOM_16_TSID) assert.ok(out.y === w.y && out.x - target.bounds.l < 150, 'Room 16\'s way out is the floor\'s far left end');
       else assert.deepEqual([out.x, out.y], [w.x, w.y]);
     }
   });
@@ -694,22 +709,49 @@ describe('rebuilt tower rooms: Rooms 4, 8 and 16', () => {
     assert.ok(bg.decos.some((d) => d.sprite === 'jethimadh_int_bg_center'));
   });
 
-  it('room 16: Spinach on the floor and a Red-Green Triangle Key only a spinach jump reaches', () => {
-    walkChain(room16, ['r16_floor_r', 'r16_climb_00', 'r16_climb_01', 'r16_climb_02', 'r16_wayout']);
-    walkChain(room16, ['r16_floor_l', 'r16_left_00', 'r16_left_01', 'r16_left_02', 'r16_left_03']);
+  it('room 16 (footage OT-ogX7zIEo 7:58-9:48): arrive on the floor by the Spinach, the key in the pod\'s hollow, currant quoins round it, out at the far left', () => {
     const s = street(ROOM_16_TSID);
+    const floor = piece(room16, 'r16_floor')[0];
+    const hollow = piece(room16, 'r16_hollow')[0];
+    // You arrive on the floor (archived arrival -7,-407), under the pale up arrow, the Spinach lying there.
+    assert.equal(floor.y1, -407);
+    assert.ok(floor.x1 <= room16.bounds.l + 40 && floor.x2 >= room16.bounds.r - 40, 'one floor wall to wall');
+    const up = room16.art.find((a) => a.name === 'firebog_arrow_2');
+    assert.equal(up.r, -90);
+    const upX = up.x - up.h / 2; // turned -90 about its bottom-centre anchor: the anchor is half its thickness right of its centre
+    assert.ok(Math.abs(upX - (-7)) <= 120 && floor.y1 - up.y > 100 && floor.y1 - up.y < 260, 'the up arrow over the arrival');
+    assert.deepEqual(room16.items.map((i) => [i.cls, i.count]), [['spinach', 3]]);
+    assert.ok(Math.abs(room16.items[0].x - upX) <= 20 && room16.items[0].y === floor.y1, 'the Spinach under the arrow');
+    // The key: on the hollow's floor in the pod, straight over the arrow, a one-way ledge a spinach jump reaches and a plain one does not.
     const key = s.boxes.find((b) => b.key);
     assert.equal(key.key, 5);
-    const shelf = [...piece(room16, 'r16_key_shelf'), ...piece(room16, 'r16_key_shelf_lip')];
-    assert.ok(canReach(piece(room16, 'r16_left_03'), shelf, SPINACH), 'spinach jump from the last left ledge');
-    for (const id of new Set(room16.platforms.map((p) => p.id.replace(/_\d+$/, '')))) {
-      if (id === 'plat_r16_key_shelf' || id === 'plat_r16_key_shelf_lip' || id === 'plat_r16_ceiling') continue;
-      assert.equal(canReach(room16.platforms.filter((p) => p.id.replace(/_\d+$/, '') === id), shelf), false, `${id} reaches the key without spinach`);
-    }
     const kx = key.x + s.bounds.l;
-    const shelfY = floorAt(room16.platforms, kx, key.y + s.bounds.t - 30);
-    assert.ok(key.y + s.bounds.t - shelfY >= 0 && key.y + s.bounds.t - shelfY <= key.h);
-    assert.deepEqual(room16.items.map((i) => [i.cls, i.count]), [['spinach', 3]]);
-    assert.equal(room16.items[0].y, Math.round(floorAt(room16.platforms, room16.items[0].x, -100)));
+    assert.ok(kx >= hollow.x1 && kx <= hollow.x2 && key.y + s.bounds.t - hollow.y1 === 30);
+    assert.equal(hollow.pc_perm, -1);
+    assert.ok(Math.abs(kx - upX) <= 20, 'straight up from the arrow');
+    const rise = floor.y1 - hollow.y1;
+    assert.ok(rise > jumpApex(1) * 2, `a plain jump (${jumpApex(1)}) is nowhere near the hollow (${rise})`);
+    // buffs.js high_jumper: jump x4.5, gravity x0.35, speed x1.7 (game's own apex, ~720 px).
+    const spinachApex = jumpApex(1, { ...NORMAL_BUFF, jump: 4.5, gravity: 0.35, speed: 1.7 });
+    assert.ok(rise + 100 <= spinachApex, `a spinach jump (${spinachApex}) clears the hollow (${rise})`);
+    assert.deepEqual(room16.platforms.map((p) => p.id).sort(), ['plat_r16_ceiling', 'plat_r16_floor', 'plat_r16_hollow']);
+    // A ring of currant quoins round the pod, "+100 currants" each: all within a spinach jump of the floor or the hollow.
+    const pod = s.layers[0].decos.find((d) => d.sprite === 'bottletree_body2');
+    assert.ok(ROOM_16_QUOINS.length >= 8);
+    for (const q of ROOM_16_QUOINS) {
+      assert.deepEqual([q.type, q.quoinClass], ['currants', 'slow medium-large currants']);
+      assert.ok(q.y > room16.bounds.t + 100 && Math.min(floor.y1, hollow.y1) - q.y < spinachApex + 60, `quoin ${q.x},${q.y} in reach`);
+    }
+    assert.ok(ROOM_16_QUOINS.some((q) => q.x < pod.x - pod.w / 2) && ROOM_16_QUOINS.some((q) => q.x > pod.x + pod.w / 2), 'on both sides of the pod');
+    const spots = towerRoomsFeature.quoinSpots(s);
+    assert.deepEqual(spots.map((q) => [q.x + s.bounds.l, q.y + s.bounds.t, q.type, q.quoinClass, q.exactY]), ROOM_16_QUOINS.map((q) => [q.x, q.y, 'currants', 'slow medium-large currants', true]));
+    assert.equal(towerRoomsFeature.quoinSpots(street(ROOM_8_TSID)), null);
+    // The way out: the floor's far left end under the left-pointing EXIT arrow, back to C6W's Room 16 door.
+    const out = s.doors[0];
+    const exit = room16.art.find((a) => a.signText === 'EXIT');
+    assert.equal(exit.name, 'sign_arrow_1');
+    assert.equal(exit.flip, true);
+    assert.ok(out.x + s.bounds.l < exit.x && exit.x - (out.x + s.bounds.l) < 400 && exit.y < floor.y1, 'the EXIT arrow over the way out, pointing at it');
+    assert.equal(out.connect.street, 'GTJ110817812KO4');
   });
 });

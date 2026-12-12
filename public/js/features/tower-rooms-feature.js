@@ -8,7 +8,9 @@
  * platforms, walls, ladders and the TowerSpot boxes
  * (features/home-tower-feature.js) need nothing here. This file adds what a
  * street JSON cannot carry:
- * - an interior ecology (nothing archived: no animals, fruit, Musicblocks or quoins);
+ * - an interior ecology (nothing archived: no animals, fruit, Musicblocks or
+ *   planned quoins); a room whose footage shows its quoins hands them in
+ *   (quoinSpots: Room 16's ring of currant quoins round the pod);
  * - the door plaques' painted text ("Way Out", "Tower St South"), drawn from
  *   the decos' signText the way the source's firebog_sign_blank sign_txt was;
  * - each room's key (Room 15 Purple-Orange Circle, Room 8 Teal-Red Hexagon,
@@ -43,8 +45,8 @@ import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { DOOR_TEXT, doorKeyClass, insideBottomRect } from '../doors.js?v=051fa645';
 import { textureFromUrl } from '../textures.js?v=f4e1649e';
 import { ROOM_15_TSID, TOWER_ROOM_HUB } from '../tower-rooms.js?v=4f1f6af7';
-import { anyTowerRoomByTsid as baseRoomByTsid } from '../tower-challenge-rooms.js?v=30ee1eee';
-import { midTowerRoomByTsid } from '../tower-mid-rooms.js?v=d2fbb42f';
+import { anyTowerRoomByTsid as baseRoomByTsid } from '../tower-challenge-rooms.js?v=e415c8ca';
+import { midTowerRoomByTsid } from '../tower-mid-rooms.js?v=a550d8ac';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=4f45bbd5';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 
@@ -134,7 +136,8 @@ function signLabel(engine, text, x, y, z, fill = 0xf3e2b8, stroke = 0x2b1a0e) {
 /**
  * A room's `art` rows (world space, bottom-centre anchors, negative z so they
  * stay behind doors, items and the avatar): a sprite from `src`, or a `fill`
- * rectangle. Returns the number drawn.
+ * rectangle; a sign's words in `signFill` / `signStroke` (Room 4's stitched
+ * white on blue by default). Returns the number drawn.
  */
 function drawArt(engine, room, street) {
   const { PIXI } = engine;
@@ -164,7 +167,7 @@ function drawArt(engine, room, street) {
     engine.entityLayer.addChild(s);
     views.push(s);
     n += 1;
-    if (a.signText) signLabel(engine, a.signText, s.x - (a.flip ? -1 : 1) * a.w * 0.08, s.y - a.h / 2, a.z + 0.5, 0xffffff, 0x3b5fa8);
+    if (a.signText) signLabel(engine, a.signText, s.x - (a.flip ? -1 : 1) * a.w * 0.08, s.y - a.h / 2, a.z + 0.5, a.signFill ?? 0xffffff, a.signStroke ?? 0x3b5fa8);
   }
   return n;
 }
@@ -325,6 +328,13 @@ export const towerRoomsFeature = {
   labelFor(tsid) {
     const room = anyTowerRoomByTsid(tsid);
     return room?.instance ? { street: room.label, hub: '', hubId: TOWER_ROOM_HUB.hubId } : null;
+  },
+
+  /** game.js enterStreet: a room's own quoins (Room 16's ring round the pod), screen space; null elsewhere. */
+  quoinSpots(street) {
+    const room = baseRoomByTsid(street?.tsid);
+    if (!room?.quoins?.length) return null;
+    return room.quoins.map((q) => ({ x: q.x - room.bounds.l, y: q.y - room.bounds.t, type: q.type, quoinClass: q.quoinClass, exactY: true }));
   },
 
   prepareStreet(street) {

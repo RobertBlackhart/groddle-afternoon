@@ -230,7 +230,7 @@ export function onTrapFloor(lines, player, jump = 1) {
  */
 let trapData = null;
 function loadTraps() {
-  trapData ||= import('../street-traps-data.js?v=0478d88d').then((m) => m.STREET_TRAPS).catch(() => null);
+  trapData ||= import('../street-traps-data.js?v=837015a2').then((m) => m.STREET_TRAPS).catch(() => null);
   return trapData;
 }
 

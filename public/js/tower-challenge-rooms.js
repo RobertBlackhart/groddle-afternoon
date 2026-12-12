@@ -35,9 +35,12 @@
  * from firebog.swf's bottletree pieces already among the street decos. No
  * deco lists survive for either, so the layouts are read off the Snaps; the
  * platforms, ladder, doors, keys and items are unchanged, except (G97) Room
- * 4's two shelves, one-way ledges the Snaps' drinks stand on, and Room 16's
- * mouth, drawn from a render at the door's size (tools/room-art set
- * tower_room_16). No pixels from screenshots or video.
+ * 4's two shelves, one-way ledges the Snaps' drinks stand on. Room 16 is laid
+ * out from a player's footage (OT-ogX7zIEo 7:58-9:48): the floor where you
+ * arrive, the pod high above with the key in its hollow and currant quoins
+ * round it, the way out at the floor's far left; its arrows and hollows are
+ * drawn from renders at their own size (tools/room-art set tower_room_16).
+ * No pixels from screenshots or video.
  *
  * tools/build-tower-rooms.mjs writes all five rooms' street JSON. The shell,
  * ladder, plaque, lantern and wall helpers are exported for js/tower-mid-rooms.js.
@@ -45,7 +48,7 @@
 
 import { BRIDGE_LINE, WALKWAY_LINE, decoPoint, hangingSign, stepsPiece, TOWER_ROOMS, towerRoomIndexEntry, towerRoomStreet, vineTiles } from './tower-rooms.js?v=4f1f6af7';
 import { TOWER_ROOM_4_FILES } from './tower-room-4-art.js?v=6a934af6';
-import { TOWER_ROOM_16_FILES } from './tower-room-16-art.js?v=eaafb5f7';
+import { TOWER_ROOM_16_FILES } from './tower-room-16-art.js?v=aabf9ec1';
 
 /**
  * G945 (audit M22): each challenge room was a place of your own, an instance of one (as the
@@ -154,14 +157,6 @@ function wayOut(c, id, bounds, doorX, y, w, h, why) {
   const piece = c.add(stepsPiece(`${id}_wayout`, cx, y, w, h, { why, z: 7 }));
   c.platforms.push(flat(`${id}_wayout_lip`, bounds.l + 20, piece.left + 15, y, why));
   return piece;
-}
-
-/**
- * Alternating sliced-tree ledges (the Ventilation Room's climb): unflipped on
- * the left, flipped on the right, so their low ends face each other.
- */
-function climb(c, id, steps, why) {
-  return steps.map(([cx, top, w, flip], i) => c.add(stepsPiece(`${id}_${String(i).padStart(2, '0')}`, cx, top, w, 44, { flip, why })));
 }
 
 /** A ladder (x centre, y bottom, h up) and the corridors' ladder art up it. */
@@ -557,82 +552,105 @@ function buildRoom8() {
 /* ------------------------------------------------------------------ */
 
 /**
- * Room 16's dressing (G72), all firebog.swf street decos, laid out from the
- * Snap round the archived arrival -7,-407: the pod's mouth is the way out.
- * The corridor steps art is dropped; every flat run of the unchanged
- * platforms gets bottletree planks whose top sits on it.
+ * Room 16 as a player's footage shows it (OT-ogX7zIEo 7:58-9:48, reference only): a black cave
+ * floor where you arrive, a pale up arrow over it and Spinach lying under the arrow; high above,
+ * the big wooden pod on its ringed branch arms, the Red-Green Triangle Key on the root tuft in its
+ * central hollow and a ring of currant quoins round it; the way out at the far left of the floor
+ * under a left-pointing "EXIT" arrow, with no door drawn.
  */
-function room16Decos(c, outPiece) {
+const R16 = Object.freeze({
+  floor: -407, // the archived arrival (Corridor Six door_1304678594665 -> -7,-407) is on the floor
+  podX: 75, // the arrow, the spinach and the pod stand a step right of the arrival (0480s)
+  hollow: -407 - 560, // the hollow's floor: out of a plain jump (142 px), in a spinach jump's (720 px)
+  exitX: -900,
+});
+const R16_POD_BOTTOM = R16.hollow + 67; // the mouth's foot sits 67 px over the pod's bottom (bottletree_body2 659 px tall)
+const R16_EYE_Y = R16_POD_BOTTOM - 485; // the centres of its two round eye holes
+
+/**
+ * The ring of currant quoins round the pod (0502s, 0506s, 0572s: one in each eye hole, one on the
+ * pod's brow, pairs out at its sides and two low by the mouth; "+100 currants" each). World
+ * centres; the 25-currant class (items/quoin.js 406), +100 at the footage's 4x bonus.
+ */
+export const ROOM_16_QUOINS = Object.freeze([
+  [0, R16_EYE_Y - 97], [-70, R16_EYE_Y], [70, R16_EYE_Y],
+  [-365, R16_EYE_Y + 10], [365, R16_EYE_Y + 10], [-365, R16_EYE_Y + 130], [365, R16_EYE_Y + 130],
+  [-260, R16_EYE_Y + 300], [260, R16_EYE_Y + 300],
+].map(([dx, y]) => Object.freeze({ x: R16.podX + dx, y, type: 'currants', quoinClass: 'slow medium-large currants' })));
+
+/** Room 16's street decos (G72), all firebog.swf: the cave floor, the pod and its arms, vines, pipes, fireflies. */
+function room16Decos(c, bounds) {
   const mg = (sprite, x, y, w, h, z, extra = {}) => ({ sprite, x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h), z, r: 0, ...extra, layer: 'mg' });
-  const podX = -7;
+  const { podX } = R16;
+  const pb = R16_POD_BOTTOM;
   const decos = [
     // A dark haze under the cave roof.
-    mg('crosssection_underground_fill_1', 0, -640, 2400, 520, 0),
-    // Golden curling vines in from both walls.
-    mg('treetop_noflowers_1', -990, -640, 760, 380, 1, { r: 90 }),
-    mg('treetop_noflowers_2', -990, -230, 620, 300, 1, { r: 90, flip: true }),
-    mg('treetop_noflowers_3', 990, -660, 760, 340, 1, { r: -90 }),
-    mg('treetop_noflowers_1', 990, -250, 620, 310, 1, { r: -90, flip: true }),
+    mg('crosssection_underground_fill_1', 0, bounds.t + 620, 2400, 520, 0),
+    // Big ringed pipes arching behind the floor at both ends (0480s: dark red arches either side).
+    mg('legs_moss_back_1', -800, R16.floor + 40, 330, 446, 1),
+    mg('legs_moss_2', 820, R16.floor + 40, 380, 442, 1, { flip: true }),
+    // Golden curling vines in from both walls, low by the exit and up by the pod's arms (0584s).
+    mg('treetop_noflowers_1', -990, R16.floor - 150, 760, 380, 1, { r: 90 }),
+    mg('treetop_noflowers_2', -990, pb - 300, 620, 300, 1, { r: 90, flip: true }),
+    mg('treetop_noflowers_3', 990, R16.floor - 200, 760, 340, 1, { r: -90 }),
+    mg('treetop_noflowers_1', 990, pb - 320, 620, 310, 1, { r: -90, flip: true }),
     // Ringed branch arms out of the pod's sides, mossy tips up.
-    mg('legs_moss_noBase', podX + 250, -770, 170, 316, 2),
-    mg('legs_moss_noBase', podX - 250, -770, 170, 316, 2, { flip: true }),
-    mg('legs_moss_2', podX + 260, -560, 200, 233, 2, { r: 40 }),
-    mg('legs_moss_2', podX - 260, -560, 200, 233, 2, { r: -40, flip: true }),
-    // The pod, its eye holes, and the roots hanging under its mouth.
-    mg('bottletree_body2', podX, -340, 560, 659, 3),
-    mg('ground_cutaway_hollow1', podX - 70, -790, 58, 70, 4),
-    mg('ground_cutaway_hollow1', podX + 70, -790, 58, 70, 4),
-    mg('hanging_braches1', podX, outPiece.top + 240, 300, 254, 4),
-    // Big ringed pipes in the lower corners.
-    mg('legs_moss_back_1', -860, 300, 330, 446, 9),
-    mg('legs_moss_2', 870, 300, 380, 442, 9, { flip: true }),
+    mg('legs_moss_noBase', podX + 250, pb - 430, 170, 316, 2),
+    mg('legs_moss_noBase', podX - 250, pb - 430, 170, 316, 2, { flip: true }),
+    mg('legs_moss_2', podX + 260, pb - 220, 200, 233, 2, { r: 40 }),
+    mg('legs_moss_2', podX - 260, pb - 220, 200, 233, 2, { r: -40, flip: true }),
+    // The pod, its eye holes, and the root tuft hanging from its mouth.
+    mg('bottletree_body2', podX, pb, 560, 659, 3),
+    mg('ground_cutaway_hollow1', podX - 70, R16_EYE_Y + 35, 58, 70, 4),
+    mg('ground_cutaway_hollow1', podX + 70, R16_EYE_Y + 35, 58, 70, 4),
+    mg('hanging_braches1', podX, R16.hollow + 240, 300, 254, 4),
   ];
-  for (const [x, y] of [[-330, -700], [300, -860], [-150, -930], [360, -560], [-420, -470], [170, -300], [-660, -820], [660, -720], [-560, -560], [560, -420]]) {
+  for (const [x, y] of [[-330, -1500], [380, -1640], [-150, -1700], [520, -1180], [-560, -1250], [170, -700], [-660, -820], [660, -760], [-420, -560], [480, -560]]) {
     decos.push(mg('fireflies', x, y, 302, 97, 5));
   }
-  for (const f of flats(c.platforms)) decos.push(mg('platform_bottletree_flat', (f.x1 + f.x2) / 2, f.y + 22, f.x2 - f.x1 + 24, 30, 7));
+  // The cave floor (0480s: a band of spotted earth, black under it): front_ground_top's band top
+  // (~70 px under the art's top) on the walking line, the pieces overlapping past their round ends.
+  for (let x = bounds.l + 240; x < bounds.r + 200; x += 520) decos.push(mg('front_ground_top', x, R16.floor + 188, 680, 270, 6));
   return decos;
+}
+
+/** Room 16's art rows (tools/room-art tower_room_16 renders, drawn by features/tower-rooms-feature.js): the two arrows and the pod's mouth. */
+function room16Art() {
+  const piece = (name, s = 1) => {
+    const [file, w, h] = TOWER_ROOM_16_FILES[name];
+    return { name, src: `${TOWER_ROOM_16_ART_ROOT}${file}`, w: Math.round(w * s), h: Math.round(h * s) };
+  };
+  // The pale up arrow over the arrival (0480s): firebog_arrow_2 turned to point up (bottom-centre anchor turned -90:
+  // its tail at the bottom, the anchor half its thickness right of the centre), its centre 170 px over the floor.
+  const up = piece('firebog_arrow_2', 0.6);
+  const exit = piece('sign_arrow_1', 0.8);
+  const mouth = piece('ground_cutaway_hollow1');
+  return [
+    { ...up, x: R16.podX + Math.round(up.h / 2), y: R16.floor - 170, z: -20, r: -90 },
+    // The way out's "EXIT" arrow pointing left at the floor's far end (0584s).
+    { ...exit, x: R16.exitX + 250, y: R16.floor - 88, z: -20, flip: true, signText: 'EXIT', signFill: 0xf0c8b0, signStroke: 0x3a1c10 },
+    // The pod's central hollow, drawn sharp from its own render (G97) round the key's root tuft.
+    { ...mouth, x: R16.podX, y: R16.hollow, z: -30 },
+  ];
 }
 
 function buildRoom16() {
   const c = collector();
-  const bounds = { l: -1000, r: 1000, t: -1000, b: BELOW_FLOOR };
-  floor(c, 'r16', bounds, { top: -160, w: 900, h: 140 });
+  const bounds = { l: -1000, r: 1000, t: -1850, b: 50 };
 
-  // Way out: the arrival is the middle of the room, so the door ledge floats there.
-  const doorWhy = 'Arrival -7,-407 from Corridor Six door_1304678594665 (archived, key 6); the way out stands where you arrive, in the middle of the room.';
-  const outPiece = c.add(stepsPiece('r16_wayout', 125, -407, 440, 70, { why: doorWhy, z: 7 }));
-  c.platforms.push(flat('r16_wayout_lip', outPiece.left - 110, outPiece.left + 15, -407, doorWhy));
+  const floorWhy = 'Footage OT-ogX7zIEo 0480s: you arrive on the cave floor; the archived arrival -7,-407 (Corridor Six door_1304678594665) is its walking line, wall to wall.';
+  c.platforms.push(flat('r16_floor', bounds.l + 20, bounds.r - 20, R16.floor, floorWhy));
 
-  const climbWhy = 'Remake route: ledges from the floor up to the way-out ledge\'s low end, 75 px apart (one plain jump each).';
-  const route = climb(c, 'r16_climb', [
-    [380, -190, 200, false],
-    [600, -265, 200, true],
-    [380, -340, 200, false],
-  ], climbWhy);
-  route.push(outPiece);
+  // The key: on the root tuft in the pod's central hollow, a spinach jump straight up from the floor.
+  const keyWhy = 'W rooms table: Room 16 "Contains Spinach, which is used to get a Red-Green Triangle Key" (door_key_5, opens Room 23 in C5); W Key spawn table "Challenge Room 16, once per instance". Footage OT-ogX7zIEo 0498s-0502s: High Jumper carries you straight up into the pod, the key lies in its central hollow. Remake: the hollow 560 px over the floor (plain jump apex 142 px, spinach 720), one way from below.';
+  c.platforms.push(flat('r16_hollow', R16.podX - 70, R16.podX + 70, R16.hollow, keyWhy));
 
-  // Spinach, and the key it reaches: "Contains Spinach, which is used to get a Red-Green Triangle Key" (W).
-  const keyWhy = 'W rooms table: Room 16 "Contains Spinach, which is used to get a Red-Green Triangle Key" (door_key_5, opens Room 23 in C5); W Key spawn table "Challenge Room 16, once per instance". Remake: one a game day on a high shelf 245 px over the top of the last left ledge (plain jump apex 142 px, spinach 720).';
-  const left = climb(c, 'r16_left', [
-    [-640, -190, 200, false],
-    [-420, -265, 200, true],
-    [-640, -340, 200, false],
-    [-420, -415, 200, true],
-  ], climbWhy);
-  const launch = left[left.length - 1];
-  const shelf = c.add(stepsPiece('r16_key_shelf', -760, -660, 260, 50, { why: keyWhy, z: 7 }));
-  // A spinach jump carries you fast: the shelf runs on to the end wall so an overshoot still lands.
-  c.platforms.push(flat('r16_key_shelf_lip', bounds.l + 20, shelf.left + 15, shelf.top + Math.round(0.06 * 50), keyWhy));
-  const shelfX = Math.round(shelf.left + 0.2 * (shelf.right - shelf.left));
-
-  const spinachWhy = 'W rooms table: Room 16 "Contains Spinach" (count not recorded). Remake: three on the floor, back once a game day, so a missed jump can be tried again.';
-  const items = [{ id: 'r16_spinach', cls: 'spinach', label: 'Spinach', count: 3, x: -260, y: floorY(c.platforms, -260), why: spinachWhy }];
+  const spinachWhy = 'W rooms table: Room 16 "Contains Spinach"; footage OT-ogX7zIEo 0480s-0494s: it lies on the floor under the up arrow, "Pick Up how many Spinach?" then +3. Back once a game day, so a missed jump can be tried again.';
+  const items = [{ id: 'r16_spinach', cls: 'spinach', label: 'Spinach', count: 3, x: R16.podX, y: R16.floor, why: spinachWhy }];
 
   c.platforms.push(flat('r16_ceiling', bounds.l + 40, bounds.r - 40, bounds.t + 35, 'Chamber roof (solid from below).', 1));
 
-  const decos = room16Decos(c, outPiece);
-
+  const quoinWhy = 'Footage OT-ogX7zIEo 0502s-0572s: a ring of currant quoins round the pod, "+100 currants" each.';
   return {
     tsid: ROOM_16_TSID,
     instance: CHALLENGE_ROOM_INSTANCE,
@@ -641,33 +659,32 @@ function buildRoom16() {
     bounds,
     platforms: c.platforms,
     barriers: barriersFor(bounds, 'r16'),
-    decos,
+    decos: room16Decos(c, bounds),
+    art: room16Art(),
     ladders: [],
     doors: [
       {
         id: 'door_r16_wayout',
-        x: -7,
-        y: -407,
+        x: R16.exitX,
+        y: R16.floor,
         ...DOOR,
-        // G72: the Snap shows the way out as the pod's mouth, a dark hollow (firebog ground_cutaway_hollow1).
-        // G97: drawn from tools/room-art's render at the door's own size (`src`), so it is sharp; `sprite`
-        // stays the street deco (the doors feature's fallback and the deco checks).
+        // Footage OT-ogX7zIEo 0584s-0588s: the way out is the floor's far left end, under the EXIT arrow,
+        // with no door drawn. The room's own dark hollow (firebog ground_cutaway_hollow1, tools/room-art's
+        // render, G97) stands there, all but black on the black cave.
         sprite: 'ground_cutaway_hollow1',
         src: `${TOWER_ROOM_16_ART_ROOT}${TOWER_ROOM_16_FILES.ground_cutaway_hollow1[0]}`,
         connect: { tsid: 'LTJ110817812KO4', label: 'Corridor Six', x: 984, y: -467, hub_id: '77' },
-        why: 'Back through C6W\'s Room 16 door (world 984,-467), the way you came in.',
+        why: 'Back through C6W\'s Room 16 door (world 984,-467), the way you came in (footage 0596s: "Entering Corridor Six").',
       },
     ],
     spots: [],
     items,
-    keyDrop: { id: 'r16_key', key: 5, x: shelfX, y: shelf.top + 30, w: 120, h: 120, why: keyWhy },
-    route: route.map((p) => ({ left: p.left, right: p.right, top: p.top, low: p.low })),
-    keyRoute: [...left, shelf].map((p) => ({ left: p.left, right: p.right, top: p.top, low: p.low })),
-    launch: { left: launch.left, right: launch.right, top: launch.top, low: launch.low },
+    quoins: ROOM_16_QUOINS.map((q) => ({ ...q, why: quoinWhy })),
+    keyDrop: { id: 'r16_key', key: 5, x: R16.podX, y: R16.hollow + 30, w: 120, h: 120, why: keyWhy },
     why: {
       room: 'W: "Room 16 || Purple-Orange Circle Key || Located in C6W. Contains Spinach, which is used to get a Red-Green Triangle Key."',
-      size: 'Remake: a 2000 wide chamber like Room 15, 1000 above y 0; the arrival -7,-407 is its middle.',
-      decor: 'G72: Corridor Six\'s archived door into Room 16 carries swf_file_versioned .../locations/firebog/1331248191.swf (streets GTJ110817812KO4.xml), and a player Snap (2012-11-20, "in the mouth of weirdness", jtower_room_16/, reference only) shows a black cave round a huge wooden bottletree pod: two round eye holes, the avatar standing in its arched mouth on hanging roots, ringed branch arms with mossy tips, golden curling vines from the edges, fireflies, big ringed pipes in the lower corners. All firebog.swf street decos (bottletree_body2, ground_cutaway_hollow1, legs_moss_*, treetop_noflowers_*, hanging_braches1, fireflies, platform_bottletree_flat). No deco list survives: laid out from the Snap round the archived arrival (the mouth is the way out); every ledge keeps its platforms, dressed in bottletree planks along its flat runs.',
+      size: 'Remake: a 2000 wide chamber like Room 15; the floor at the archived arrival\'s -407, the pod a screen and more above it (footage OT-ogX7zIEo 7:58-9:48).',
+      decor: 'G72: Corridor Six\'s archived door into Room 16 carries swf_file_versioned .../locations/firebog/1331248191.swf (streets GTJ110817812KO4.xml); a player Snap (2012-11-20, "in the mouth of weirdness", jtower_room_16/) and a player\'s footage (OT-ogX7zIEo 7:58-9:48, both reference only) show a black cave: a dark earth floor with ringed pipes arching behind it, a huge wooden bottletree pod high above on ringed branch arms, two round eye holes and a central hollow with hanging roots, golden curling vines from the edges, fireflies, a pale up arrow over the arrival and a wooden "EXIT" arrow at the far left. All firebog.swf (bottletree_body2, ground_cutaway_hollow1, legs_moss_*, treetop_noflowers_*, hanging_braches1, fireflies, front_ground_top, firebog_arrow_2, sign_arrow_1). No deco list survives: laid out from the footage round the archived arrival.',
     },
   };
 }
@@ -697,7 +714,7 @@ export function anyTowerRoomStreet(room) {
     street.ladders = room.ladders.map(strip);
     street.stats.ladderCount = street.ladders.length;
   }
-  // A door drawn from its own render (Room 16's mouth, G97) carries the file as `src`.
+  // A door drawn from its own render (Room 16's way out, G97) carries the file as `src`.
   room.doors.forEach((d, i) => {
     if (d.src) street.doors[i].src = d.src;
   });

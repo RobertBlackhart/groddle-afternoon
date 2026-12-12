@@ -169,6 +169,8 @@ SETS = {
         'export': 'TOWER_ROOM_16_FILES',
         'pieces': {
             'ground_cutaway_hollow1': (0, 2, 0, 'firebog.swf', {'size': [196, 214]}),
+            'firebog_arrow_2': (1, 2, 0, 'firebog.swf'),
+            'sign_arrow_1': (1, 2, 0, 'firebog.swf'),
         },
     },
     # Juju Hideout (G70): Grandma's tall wooden rocking chair, the hideout's own deco beside the tent,
