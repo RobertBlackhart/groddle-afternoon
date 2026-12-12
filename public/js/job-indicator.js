@@ -27,6 +27,7 @@
  */
 import { WORLD_FONT_FAMILY } from './world-text.js?v=6b49f88c';
 import { FEATURED_TEXT, featuredWaitMins } from './featured-project.js?v=26603573';
+import { repaintOnRestore } from './canvas-restore.js?v=00000000';
 
 export const JOB_INDICATOR_TEXT = Object.freeze({
   available: 'Project available',
@@ -234,25 +235,31 @@ export function jobBangTexture(PIXI, doc = globalThis.document) {
   const canvas = doc.createElement('canvas');
   canvas.width = L.iconW * k;
   canvas.height = L.iconH * k;
-  const ctx = canvas.getContext?.('2d');
-  if (!ctx) return null;
-  ctx.scale(k, k);
-  ctx.beginPath();
-  // drawJobBang's calls in canvas words: a Pixi ellipse is centre and radii, a fill ends the shape.
-  drawJobBang({
-    moveTo: (x, y) => ctx.moveTo(x, y),
-    lineTo: (x, y) => ctx.lineTo(x, y),
-    arc: (x, y, r, a0, a1) => ctx.arc(x, y, r, a0, a1),
-    quadraticCurveTo: (cx, cy, x, y) => ctx.quadraticCurveTo(cx, cy, x, y),
-    closePath: () => ctx.closePath(),
-    ellipse: (x, y, rx, ry) => ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2),
-    fill: ({ color }) => {
-      ctx.fillStyle = `#${color.toString(16).padStart(6, '0')}`;
-      ctx.fill();
-      ctx.beginPath();
-    },
-  });
+  if (!canvas.getContext?.('2d')) return null;
+  const draw = (c) => {
+    // A restored canvas is blank and its context fresh (no scale yet), as a new one.
+    const ctx = c.getContext('2d');
+    ctx.scale(k, k);
+    ctx.beginPath();
+    // drawJobBang's calls in canvas words: a Pixi ellipse is centre and radii, a fill ends the shape.
+    drawJobBang({
+      moveTo: (x, y) => ctx.moveTo(x, y),
+      lineTo: (x, y) => ctx.lineTo(x, y),
+      arc: (x, y, r, a0, a1) => ctx.arc(x, y, r, a0, a1),
+      quadraticCurveTo: (cx, cy, x, y) => ctx.quadraticCurveTo(cx, cy, x, y),
+      closePath: () => ctx.closePath(),
+      ellipse: (x, y, rx, ry) => ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2),
+      fill: ({ color }) => {
+        ctx.fillStyle = `#${color.toString(16).padStart(6, '0')}`;
+        ctx.fill();
+        ctx.beginPath();
+      },
+    });
+  };
+  draw(canvas);
   const tex = new PIXI.Texture({ source: new PIXI.CanvasSource({ resource: canvas, resolution: k, scaleMode: 'linear', autoGarbageCollect: true }) });
+  // #1216: a GPU reset blanks the canvas; painted again and uploaded when it comes back.
+  repaintOnRestore(canvas, draw, tex.source);
   tex.label = 'job-bang';
   bangTextures.set(PIXI, tex);
   return tex;

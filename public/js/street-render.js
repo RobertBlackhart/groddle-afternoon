@@ -29,6 +29,7 @@ import { visibleDoors } from './doors.js?v=051fa645';
 import { farLayerTint, gradientColourAt, starField } from './sky-clock.js?v=98daf61b';
 import { extCutsLayer, extDecosFor, extFadeSpan, STREET_EXT_W } from './street-ext.js?v=1da62dd4';
 import { edgeReachCap } from './edge-reach-caps.js?v=8088107e';
+import { repaintOnRestore } from './canvas-restore.js?v=00000000';
 
 const DECO_BASE = 'assets/decos/groddle/';
 /** STREET EXTENSIONS: how far (px) the clip at a layer's end runs on, up and down. */
@@ -741,31 +742,37 @@ export function signKeyTexture(PIXI, n, doc = globalThis.document) {
   const canvas = doc.createElement('canvas');
   canvas.width = size * k;
   canvas.height = size * k;
-  const ctx = canvas.getContext?.('2d');
-  if (!ctx) return null;
-  ctx.scale(k, k);
-  ctx.translate(size / 2, size / 2);
-  const h = SIGN_KEY_W / 2;
-  const r = L.radius;
-  ctx.beginPath();
-  ctx.moveTo(-h + r, -h);
-  ctx.arcTo(h, -h, h, h, r);
-  ctx.arcTo(h, h, -h, h, r);
-  ctx.arcTo(-h, h, -h, -h, r);
-  ctx.arcTo(-h, -h, h, -h, r);
-  ctx.closePath();
-  ctx.fillStyle = canvasColour(L.fill, L.fillAlpha);
-  ctx.fill();
-  ctx.lineWidth = L.lineW;
-  ctx.strokeStyle = canvasColour(L.line, L.lineAlpha);
-  ctx.stroke();
+  if (!canvas.getContext?.('2d')) return null;
   const font = `700 ${L.fontSize}px ${SIGN_FONT_FAMILY}`;
-  ctx.font = font;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = canvasColour(L.text);
-  ctx.fillText(key, 0, 0.5);
+  const draw = (c) => {
+    // A restored canvas is blank and its context fresh (no scale yet), as a new one.
+    const ctx = c.getContext('2d');
+    ctx.scale(k, k);
+    ctx.translate(size / 2, size / 2);
+    const h = SIGN_KEY_W / 2;
+    const r = L.radius;
+    ctx.beginPath();
+    ctx.moveTo(-h + r, -h);
+    ctx.arcTo(h, -h, h, h, r);
+    ctx.arcTo(h, h, -h, h, r);
+    ctx.arcTo(-h, h, -h, -h, r);
+    ctx.arcTo(-h, -h, h, -h, r);
+    ctx.closePath();
+    ctx.fillStyle = canvasColour(L.fill, L.fillAlpha);
+    ctx.fill();
+    ctx.lineWidth = L.lineW;
+    ctx.strokeStyle = canvasColour(L.line, L.lineAlpha);
+    ctx.stroke();
+    ctx.font = font;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = canvasColour(L.text);
+    ctx.fillText(key, 0, 0.5);
+  };
+  draw(canvas);
   const tex = new PIXI.Texture({ source: new PIXI.CanvasSource({ resource: canvas, resolution: k, scaleMode: 'linear', autoGarbageCollect: true }) });
+  // #1216: a GPU reset blanks the canvas; painted again and uploaded when it comes back.
+  repaintOnRestore(canvas, draw, tex.source);
   tex.label = `sign-key-${key}`;
   if (doc.fonts?.check?.(font) !== false) made.set(key, tex);
   return tex;
@@ -2290,6 +2297,8 @@ export function skyColourAt(top, bottom, layerTop, layerH, y) {
  * #749: the same canvas is painted again when the sky follows the clock (setSkyLook).
  */
 function paintGradient(canvas, stops) {
+  // #1216: kept on the canvas, so a GPU reset paints the sky it was showing (repaintOnRestore).
+  canvas.skyStops = stops;
   const ctx = canvas.getContext('2d');
   const grad = ctx.createLinearGradient(0, 0, 0, 256);
   for (const [at, colour] of stops) grad.addColorStop(at, colour);
@@ -2305,6 +2314,7 @@ function gradientTexture(PIXI, top, bottom) {
   paintGradient(canvas, [[0, `#${top}`], [1, `#${bottom}`]]);
   const texture = PIXI.Texture.from(canvas);
   texture.skyCanvas = canvas;
+  repaintOnRestore(canvas, (c) => paintGradient(c, c.skyStops), () => texture.source);
   return texture;
 }
 
@@ -2803,13 +2813,18 @@ function rampTexture(PIXI, colour, stops) {
   const canvas = document.createElement('canvas');
   canvas.width = 1;
   canvas.height = 64;
-  const ctx = canvas.getContext('2d');
   const [r, g, b] = channels(colour);
-  const grad = ctx.createLinearGradient(0, 0, 0, 64);
-  for (const s of stops) grad.addColorStop(s.at, `rgba(${r},${g},${b},${s.alpha})`);
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 1, 64);
-  return PIXI.Texture.from(canvas);
+  const draw = (c) => {
+    const ctx = c.getContext('2d');
+    const grad = ctx.createLinearGradient(0, 0, 0, 64);
+    for (const s of stops) grad.addColorStop(s.at, `rgba(${r},${g},${b},${s.alpha})`);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1, 64);
+  };
+  draw(canvas);
+  const texture = PIXI.Texture.from(canvas);
+  repaintOnRestore(canvas, draw, () => texture.source); // #1216
+  return texture;
 }
 
 /** Rows above the edge the middleground's solid copy starts at (see buildGroundSkirt). */
@@ -4252,25 +4267,30 @@ function attachExtFade(PIXI, front, street, ext, W, sourceH, groundColour) {
     const canvas = document.createElement('canvas');
     canvas.width = w;
     canvas.height = 1024;
-    const g = canvas.getContext('2d');
-    const v = g.createLinearGradient(0, 0, 0, canvas.height);
-    v.addColorStop(0, cssHex(skyTop));
-    v.addColorStop(at(0), cssHex(skyTop));
-    v.addColorStop(at(Math.max(1, groundTop - 1)), cssHex(skyBottom));
-    v.addColorStop(at(groundTop + 48), cssHex(ground));
-    v.addColorStop(1, cssHex(ground));
-    g.fillStyle = v;
-    g.fillRect(0, 0, w, canvas.height);
-    if (ramp) {
-      g.globalCompositeOperation = 'destination-in';
-      const hr = g.createLinearGradient(0, 0, w, 0);
-      hr.addColorStop(0, 'rgba(0,0,0,0)');
-      hr.addColorStop(0.5, 'rgba(0,0,0,0.55)');
-      hr.addColorStop(1, 'rgba(0,0,0,1)');
-      g.fillStyle = hr;
-      g.fillRect(0, 0, w, canvas.height);
-    }
-    return PIXI.Texture.from(canvas);
+    const draw = (c) => {
+      const g = c.getContext('2d');
+      const v = g.createLinearGradient(0, 0, 0, c.height);
+      v.addColorStop(0, cssHex(skyTop));
+      v.addColorStop(at(0), cssHex(skyTop));
+      v.addColorStop(at(Math.max(1, groundTop - 1)), cssHex(skyBottom));
+      v.addColorStop(at(groundTop + 48), cssHex(ground));
+      v.addColorStop(1, cssHex(ground));
+      g.fillStyle = v;
+      g.fillRect(0, 0, w, c.height);
+      if (ramp) {
+        g.globalCompositeOperation = 'destination-in';
+        const hr = g.createLinearGradient(0, 0, w, 0);
+        hr.addColorStop(0, 'rgba(0,0,0,0)');
+        hr.addColorStop(0.5, 'rgba(0,0,0,0.55)');
+        hr.addColorStop(1, 'rgba(0,0,0,1)');
+        g.fillStyle = hr;
+        g.fillRect(0, 0, w, c.height);
+      }
+    };
+    draw(canvas);
+    const texture = PIXI.Texture.from(canvas);
+    repaintOnRestore(canvas, draw, () => texture.source); // #1216
+    return texture;
   };
   const view = new PIXI.Container();
   view.label = 'street-ext-fade';
@@ -4326,13 +4346,18 @@ function attachExtBackstop(PIXI, root, street, ext, W, sourceH) {
     const canvas = document.createElement('canvas');
     canvas.width = 1;
     canvas.height = 64;
-    const c2 = canvas.getContext('2d');
-    const ramp = c2.createLinearGradient(0, 0, 0, 64);
-    ramp.addColorStop(0, 'rgba(255,255,255,0)');
-    ramp.addColorStop(1, 'rgba(255,255,255,1)');
-    c2.fillStyle = ramp;
-    c2.fillRect(0, 0, 1, 64);
+    const draw = (c) => {
+      const c2 = c.getContext('2d');
+      const ramp = c2.createLinearGradient(0, 0, 0, 64);
+      ramp.addColorStop(0, 'rgba(255,255,255,0)');
+      ramp.addColorStop(1, 'rgba(255,255,255,1)');
+      c2.fillStyle = ramp;
+      c2.fillRect(0, 0, 1, 64);
+    };
+    draw(canvas);
     edgeTexture = PIXI.Texture.from(canvas);
+    const edge = edgeTexture;
+    repaintOnRestore(canvas, draw, () => edge.source); // #1216
     for (let i = 0; i < line.length; i++) {
       const spr = new PIXI.Sprite(edgeTexture);
       spr.x = W + i * step - (i ? 0 : 2);
