@@ -503,7 +503,7 @@ export async function bakeIdleSheet(prep, name, scale, { budgetMs = 4 } = {}) {
 }
 
 /**
- * #1216 (Nougatine, Intel UHD, "then i disappeared"): paint a baked sheet again into its own canvas,
+ * #1216 (Intel UHD, the avatar vanished): paint a baked sheet again into its own canvas,
  * in slices. A GPU reset drops an accelerated 2D canvas's pixels (the canvas comes back cleared, the
  * HTML "reset the rendering context" rule), so a look baked into one drew as nothing once the
  * WebGL context was back. Same layout, same size, same pixels as its first bake (bakeSheet,

@@ -5,7 +5,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadArticles } from '../public/js/avatar-compositor.js?v=20df6f24';
+import { loadArticles } from '../public/js/avatar-compositor.js?v=1b2e5301';
 
 describe('avatar part images', () => {
   it('are requested with crossOrigin anonymous', async () => {
