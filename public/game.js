@@ -16699,7 +16699,8 @@ function avatarOnRoot() {
 
 /**
  * Skip drawing entities far outside the view (39215a8): trees, houses, animals, NPCs and the other
- * players on entityLayer. Every frame, each by its own position: an animal, an NPC or another
+ * players on entityLayer. A child is culled by its own x and y, so one that holds things drawn far
+ * from its own origin sets `cullPieces` and its pieces are culled one by one instead (#1232). Every frame, each by its own position: an animal, an NPC or another
  * player walks into view while the camera stands still (a gate on the camera alone left them
  * undrawn until it moved 64 px). The pass is a few compares per entity; the win is in what it
  * skips (their render and entityLayer.filters bounds walks).
@@ -16720,6 +16721,26 @@ function cullEntities(camX, camY, vpW, vpH, _force = false) {
     // Never cull world-space group containers at (0,0) whose children live at world coords.
     if (!(child instanceof PIXI.Sprite) && child.x === 0 && child.y === 0) {
       if (child.culled) child.culled = false;
+      continue;
+    }
+    // #1232: a holder of pieces (a home's furniture holders, at the room's x0) is never culled by its
+    // own x, which is the room's left wall: its pieces are, each by where it stands in the world.
+    if (child.cullPieces === true) {
+      if (child.culled) child.culled = false;
+      const pieces = child.children;
+      for (let j = 0; j < pieces.length; j += 1) {
+        const piece = pieces[j];
+        if (!piece || piece.destroyed || !piece.visible) continue;
+        // A part drawn in the holder's own coords (an outline, a guide) stays with it.
+        if (!(piece instanceof PIXI.Sprite) && piece.x === 0 && piece.y === 0) {
+          if (piece.culled) piece.culled = false;
+          continue;
+        }
+        const px = child.x + piece.x;
+        const py = child.y + piece.y;
+        const off = px < x0 || px > x1 || py < y0 || py > y1;
+        if (piece.culled !== off) piece.culled = off;
+      }
       continue;
     }
     const out = child.x < x0 || child.x > x1 || child.y < y0 || child.y > y1;

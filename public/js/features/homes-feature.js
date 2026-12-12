@@ -4352,6 +4352,8 @@ function addFurnitureLayers(engine, x = 0) {
     layer.zIndex = zIndex;
     layer.label = label;
     layer.x = x;
+    // #1232 (game.js cullEntities): every piece is drawn in here, across the room; cull them each, never the holder by its x.
+    layer.cullPieces = true;
     engine.entityLayer.addChild(layer);
     return layer;
   };
@@ -14550,7 +14552,7 @@ export const homesFeature = {
     }
     // QA (BUILDER; DECOITEMS: always, read-only, so the online two-player checks can find a shelf):
     // window.groddleHomePiece(id | classTsid) is a placed piece's client rect ({ id, left, top, right,
-    // bottom }), with where a pack item rests on it.
+    // bottom }), with where a pack item rests on it, and whether it is drawn (#1232).
     if (typeof window !== 'undefined') {
       window.groddleHomePiece = (key) => {
         const item = decor.placed.find((row) => row.id === Number(key)) || decor.placed.find((row) => row.classTsid === key);
@@ -14559,7 +14561,13 @@ export const homesFeature = {
         const a = clientPoint(engine, b.x + roomX0(), b.y);
         const z = clientPoint(engine, b.x + b.w + roomX0(), b.y + b.h);
         const top = surfaceHeight(item.classTsid, item.upgradeId) ? clientPoint(engine, item.x + roomX0(), item.y - surfaceHeight(item.classTsid, item.upgradeId)) : null;
-        return a && z ? { id: item.id, left: a.x, top: a.y, right: z.x, bottom: z.y, surfaceY: top?.y ?? null, x0: roomX0(), x: item.x, y: item.y, surface: surfaceHeight(item.classTsid, item.upgradeId) } : null;
+        // #1232: drawn = its view and every holder above it are shown and not culled (game.js cullEntities).
+        let drawn = false;
+        for (let node = scene.furnitureViews?.get(item.id) || null; node; node = node.parent) {
+          if (node.destroyed || node.visible === false || node.culled) break;
+          if (!node.parent) drawn = true;
+        }
+        return a && z ? { id: item.id, left: a.x, top: a.y, right: z.x, bottom: z.y, surfaceY: top?.y ?? null, x0: roomX0(), x: item.x, y: item.y, surface: surfaceHeight(item.classTsid, item.upgradeId), drawn } : null;
       };
     }
     // QA (G1285, home demos and house files): window.groddleHomeFloor(n, x) walks through to house floor n
