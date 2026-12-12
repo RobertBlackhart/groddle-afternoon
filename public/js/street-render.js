@@ -2247,13 +2247,24 @@ export function skyGradientPlacement(layerTop, layerH, viewTop, viewH, capMin = 
 }
 
 /**
+ * #1215 (Scribe's Weald at 1912x914, DPR 1.7): the ground fill starts this many street px above
+ * the street's bottom. It started exactly on the bottom edge, where the art's last row and the
+ * ground skirt's first row meet on a fractional device pixel: both are soft there, and the sky's
+ * bottom colour (Scribe's Weald: yellow FEF40B) showed through as a thin line along the seam. The
+ * fill is behind every layer, so over the bottom few px it only shows where the art is see-through.
+ */
+export const GROUND_BELOW_LIFT = 4;
+
+/**
  * PURE (Austin's iPhone 2026-11-24): the part of a view (top `viewTop`, `viewH` tall) below the
  * street's bottom `streetH`, `{ y, h }`, or null when the view does not reach it. Painted in the
  * street's ground colour behind every layer, so a camera past the bottom never shows the sky's.
+ * `lift` (#1215) starts it that many px above the bottom, under the seam (GROUND_BELOW_LIFT).
  */
-export function groundBelowSpan(streetH, viewTop, viewH) {
-  const top = Math.max(Number(viewTop) || 0, Number(streetH) || 0);
-  const h = (Number(viewTop) || 0) + Math.max(0, Number(viewH) || 0) - top;
+export function groundBelowSpan(streetH, viewTop, viewH, lift = 0) {
+  const vTop = Number(viewTop) || 0;
+  const top = Math.max(vTop, (Number(streetH) || 0) - Math.max(0, Number(lift) || 0));
+  const h = vTop + Math.max(0, Number(viewH) || 0) - top;
   return h > 0 ? { y: top, h } : null;
 }
 
@@ -4943,7 +4954,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
     if (at.cap) put(skyParts.cap, at.cap);
     // Below the street's bottom: ground, never the sky's bottom colour (groundBelow, above).
     if (skyParts.ground) {
-      const span = groundBelowSpan(sourceH, camY, skyH);
+      const span = groundBelowSpan(sourceH, camY, skyH, GROUND_BELOW_LIFT);
       skyParts.ground.visible = Boolean(span);
       if (span) {
         if (Number.isFinite(root.groundSkirt?.colour)) skyParts.ground.tint = root.groundSkirt.colour;

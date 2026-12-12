@@ -20,7 +20,7 @@
  */
 import { validateZone } from './validate.js?v=cffb29b3';
 import { compileSchema } from './schema-check.js?v=cc9d1af4';
-import { DECO_TWINS } from '../street-render.js?v=94dacecf';
+import { DECO_TWINS } from '../street-render.js?v=ea424745';
 import { ANIM_DECOS } from '../deco-anim-list.js?v=e5f4d34a';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=43cb7c4d';
 import { setStreetEcologyCatalog } from '../street-ecology.js?v=ee500704';

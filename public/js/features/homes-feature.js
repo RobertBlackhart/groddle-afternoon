@@ -299,7 +299,7 @@ import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=00ab1133';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=9f5a6427';
 import { fadeInNewNear } from '../poof-fade.js?v=3af86661';
-import { projectApi } from './street-jobs-feature.js?v=bf68c5a4';
+import { projectApi } from './street-jobs-feature.js?v=4ac5a6da';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=a9ba723c';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=884a9621';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=0a47d886';
@@ -342,7 +342,7 @@ import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurni
 import { attachHouseFlames, houseFlamesState, tickHouseFlames } from '../house-flames.js?v=c0cbb411';
 import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=bdb23c9e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=950c8816';
-import { oneArmSignpost } from '../street-render.js?v=94dacecf';
+import { oneArmSignpost } from '../street-render.js?v=ea424745';
 import { ROCK_CATALOG } from '../mining.js?v=8a842bb6';
 import { itemBaseCost } from '../vendor.js?v=431a0540';
 import {

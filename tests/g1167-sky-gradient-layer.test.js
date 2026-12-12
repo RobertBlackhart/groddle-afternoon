@@ -22,8 +22,9 @@ import {
   skyGradientLayerIndex,
   skyGradientPlacement,
   groundBelowSpan,
+  GROUND_BELOW_LIFT,
   skirtFadeColour,
-} from '../public/js/street-render.js?v=94dacecf';
+} from '../public/js/street-render.js?v=ea424745';
 import { PHONE_HOME_MIN_VIEW_W, PHONE_PORTRAIT_MIN_VIEW_W, SHORT_SCENE_BAND, STAGE_EDGE_GAP_MS, STAGE_EDGE_MOVE, STAGE_EDGE_SETTLE_MS, STAGE_SKY_FADE, phoneStage, shortSceneBand, stageBandColour, stageEdgeColour, stageEdgeSampler, stageFor } from '../public/js/location-view.js?v=6ffdfe97';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -300,7 +301,8 @@ describe('below the street the view is ground, never the sky (Austin 2026-11-24)
     const ground = root.skyView.children.find((c) => c.label === 'ground-below');
     assert.ok(ground, 'a ground part in the sky view (behind every layer)');
     assert.equal(ground.visible, true);
-    assert.deepEqual([ground.y, ground.height, ground.width], [H, camY + vpH + 80 - H, vpW]);
+    // #1215: from GROUND_BELOW_LIFT px above the bottom, under the seam (tests/ground-seam-1215.test.js).
+    assert.deepEqual([ground.y, ground.height, ground.width], [H - GROUND_BELOW_LIFT, camY + vpH + 80 - (H - GROUND_BELOW_LIFT), vpW]);
     assert.notEqual(ground.tint, 0xffc252, 'not the sky bottom colour');
     assert.equal(ground.tint, skirtFadeColour(Number.NaN, 0xffc252, 0x6b8f3c), 'the sky bottom darkened till the skirt says its colour');
     root.groundSkirt = { colour: 0x2b2116 };
