@@ -23,6 +23,8 @@ import { createPackedLoader } from '../public/js/packed-sheets.js?v=d7671cf4';
 import { resourceNodeStill } from '../public/js/features/resource-nodes-feature.js?v=e7347961';
 import { getResourceNodeDef, createResourceNode, resourceNodeFrame } from '../public/js/resource-nodes.js?v=cc81ba02';
 import { hiresSpriteUrl } from '../public/js/sprite-hires.js?v=b57bb609';
+import { patchesFeature, plotStill } from '../public/js/features/patches-feature.js?v=d0e792d2';
+import { createPlot, soilSpritePaths } from '../public/js/patches.js?v=4c3e97f6';
 
 const root = join(import.meta.dirname, '..');
 const flush = async (n = 12) => {
@@ -193,13 +195,89 @@ describe('#1111 (R77): a kept sheet whose first load failed', () => {
   });
 
   it('no cache of that kind keeps a failed load as final', () => {
-    for (const file of ['public/js/features/resource-nodes-feature.js', 'public/js/sprite-sheets.js', 'public/js/packed-sheets.js']) {
+    for (const file of ['public/js/features/resource-nodes-feature.js', 'public/js/sprite-sheets.js', 'public/js/packed-sheets.js', 'public/js/features/patches-feature.js']) {
       const src = readFileSync(join(root, file), 'utf8');
       assert.doesNotMatch(src, /loadTexture\([^)]*\{ raw: true \}\)\s*\.then\([\s\S]{0,200}?\.catch\(\(\) => null\)/, file);
       assert.match(src, /loadKeptTexture\(/, file);
     }
+    // #1284: the Patch art, Wood Tree sheet and tool animations (patches-feature loadBase).
+    const patches = readFileSync(join(root, 'public/js/features/patches-feature.js'), 'utf8');
+    assert.doesNotMatch(patches, /onFailed\([^)]*\(\) => resolve\(null\)\)/, 'loadBase keeps no failed null');
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
     assert.match(game, /loadKeptTexture\(trantUrl\(key\)/, 'the tree stills');
     assert.equal(typeof getResourceNodeDef('peat_1'), 'object');
+  });
+});
+
+describe('#1284 (R77): a Patch whose art failed its first load', () => {
+  /** A street engine with just what patches-feature draws and registers with. */
+  function patchEngine() {
+    const targets = new Set();
+    const slots = {};
+    return {
+      mode: 'solo',
+      PIXI: globalThis.PIXI,
+      entityLayer: new Container(),
+      fxLayer: new Container(),
+      streetTsid: 'R1284',
+      street: {},
+      param: () => null,
+      setData() {},
+      placement: (key) => (key === 'soil:patch' ? [{ x: 400, y: 600 }] : []),
+      streetSlot: (id) => (slots[id] ||= {}),
+      register: (t) => (targets.add(t), t),
+      unregister: (t) => targets.delete(t),
+      targets,
+    };
+  }
+  const soilFiles = () => soilSpritePaths().map((path) => T.routeUrl(path));
+
+  it('the yard Patch, drawn on nothing with its menu live, is drawn again when its art lands', async () => {
+    mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 7_000_000 });
+    try {
+      for (const file of soilFiles()) failFirst.add(file);
+      const engine = patchEngine();
+      patchesFeature.onStreetEnter({ tsid: 'R1284', soilCounts: { patch: 1 } }, engine);
+      await flush(30);
+      const [first] = engine.targets;
+      assert.ok(first, 'the Patch is tendable');
+      assert.equal(first.sprite.texture, Texture.EMPTY, 'its art failed: drawn on nothing');
+      await passWait();
+      await flush(30);
+      const [target] = engine.targets;
+      assert.equal(engine.targets.size, 1, 'one Patch, its old target gone');
+      assert.notEqual(target.sprite.texture, Texture.EMPTY, 'the art landed and the Patch is drawn');
+      assert.equal(T.isLoaded(target.sprite.texture), true);
+      // The next street visit draws it at once (the failure was not kept).
+      patchesFeature.onStreetClear();
+      const again = patchEngine();
+      patchesFeature.onStreetEnter({ tsid: 'R1284', soilCounts: { patch: 1 } }, again);
+      await flush(30);
+      assert.notEqual([...again.targets][0].sprite.texture, Texture.EMPTY);
+    } finally {
+      patchesFeature.onStreetClear();
+      mock.timers.reset();
+    }
+  });
+
+  it('a Wood Tree on a Patch (its own sheet) is drawn when the sheet lands', async () => {
+    mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 8_000_000 });
+    try {
+      const wood = 'assets/sprites/wood_tree_maturity_6_variant_2_x6_1_png_1354833445.webp';
+      failFirst.add(T.routeUrl(wood));
+      const plot = createPlot('patch', { now: Date.now() });
+      plot.stage = 'tree';
+      plot.tree = { classId: 'wood_tree', state: { maturity: 3 } };
+      const engine = patchEngine();
+      const still = plotStill(engine, { x: 100, y: 200, plot });
+      await flush();
+      assert.equal(still.texture, Texture.EMPTY, 'its sheet failed: drawn on nothing');
+      await passWait();
+      await flush();
+      assert.notEqual(still.texture, Texture.EMPTY, 'the sheet landed and the tree is drawn');
+      assert.equal(still.texture.source, T.textureFromUrl(wood).source);
+    } finally {
+      mock.timers.reset();
+    }
   });
 });

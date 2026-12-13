@@ -75,10 +75,10 @@ import {
   soilSpawnClasses,
   soilSpritePaths,
   tickPlot,
-} from '../patches.js?v=e21a5e15';
-import { frameTexture, isLoaded, onFailed, onLoaded, textureFromUrl } from '../textures.js?v=3876d3b4';
-import { HOE_TOOLS, firstWorkingTool } from '../tools.js?v=2c6214be';
-import { effectTokens } from '../notify.js?v=a77b2188';
+} from '../patches.js?v=4c3e97f6';
+import { frameTexture, keepRetrying, loadKeptTexture, onArrives, textureFromUrl } from '../textures.js?v=3876d3b4';
+import { HOE_TOOLS, firstWorkingTool } from '../tools.js?v=281b0431';
+import { effectTokens } from '../notify.js?v=c9d79ec5';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { plotSignature, replayRng } from '../shared-patches.js?v=a75c9529';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
@@ -298,20 +298,39 @@ const effects = [];
 const baseTextures = new Map();
 const frameTextures = new Map();
 
+/**
+ * The soil, Seedling and dead-trant stills, the Wood Tree sheet and the tool animations, once each.
+ * R77 (#1284): a failed load is not kept for the session (a Patch drawn on nothing all day, its menu
+ * still working): it answers null this time, the source asks again by itself (loadKeptTexture), and the
+ * next ask asks again. A plot drawn without its art is drawn again when the art lands (drawWhenArtLands).
+ */
 function loadBase(PIXI, url) {
   if (baseTextures.has(url)) return baseTextures.get(url);
-  const promise = new Promise((resolve) => {
-    const tex = textureFromUrl(url);
-    const base = tex.source;
-    if (isLoaded(base)) {
-      resolve(tex);
-      return;
-    }
-    onLoaded(base, () => resolve(tex));
-    onFailed(base, () => resolve(null));
+  const promise = loadKeptTexture(url).then((tex) => {
+    if (!tex && baseTextures.get(url) === promise) baseTextures.delete(url);
+    return tex;
   });
   baseTextures.set(url, promise);
   return promise;
+}
+
+/** The file a plot's art comes from (null for a trant look drawn from its pieces). */
+function plotArtUrl(plot) {
+  if (plot.stage === 'tree') return plot.tree.classId === 'wood_tree' ? WOOD_SHEET.url : treeLook(plot.tree).url || null;
+  return plotArtPath(plot);
+}
+
+/**
+ * R77 (#1284): `redraw` runs once the art of a plot drawn without it lands (the source's own retry, or
+ * any other ask that filled it in place). A trant still loaded by js/trant-looks.js keeps retrying too.
+ * Always after the caller has finished drawing (art that landed meanwhile would run it at once).
+ */
+function drawWhenArtLands(plot, redraw) {
+  const url = plotArtUrl(plot);
+  if (!url) return;
+  const tex = textureFromUrl(url);
+  keepRetrying(tex);
+  onArrives(tex, () => Promise.resolve().then(redraw));
 }
 
 function sheetFrame(PIXI, base, sheet, index) {
@@ -466,14 +485,20 @@ function plotSprite(engine, plot, { x, y, direction = 1, depth = null }, tex) {
 export function plotStill(engine, { x, y, plot = null, classTsid = 'patch', direction = 1, depth = null } = {}) {
   const shown = plot || createPlot(classTsid, { now: Date.now() });
   const { sprite } = plotSprite(engine, shown, { x, y, direction, depth }, null);
-  texturesForPlot(engine, shown).then((tex) => {
-    if (!tex || sprite.destroyed) return;
+  const fill = (late) => texturesForPlot(engine, shown).then((tex) => {
+    if (sprite.destroyed) return;
+    // R77 (#1284): art that failed fills the still when it lands.
+    if (!tex) {
+      if (!late) drawWhenArtLands(shown, () => fill(true));
+      return;
+    }
     sprite.texture = tex;
     if (shown.stage === 'tree') {
       const s = treeScale(tex, shown.tree.classId === 'wood_tree');
       sprite.scale.set(direction * s, s);
     }
   }, () => {});
+  fill(false);
   return sprite;
 }
 
@@ -484,6 +509,14 @@ async function buildView(engine, entity, myGeneration, { grow = false } = {}) {
   dropView(engine, entity);
   const plot = entity.plot;
   const { sprite, s } = plotSprite(engine, plot, { x: entity.x, y: entity.y, direction: entity.direction, depth: entity.depth }, tex);
+  // R77 (#1284): drawn without its art (its hit box still live): drawn again when the art lands,
+  // unless the plot has been drawn again since.
+  if (!tex) {
+    drawWhenArtLands(plot, () => {
+      if (myGeneration !== generation || !entities.includes(entity) || entity.sprite !== sprite) return;
+      buildView(engine, entity, myGeneration);
+    });
+  }
   if (plot.stage === 'tree') {
     const isWood = plot.tree.classId === 'wood_tree';
     entity.sprite = sprite;
@@ -528,8 +561,17 @@ function refreshTreeView(engine, entity) {
   entity.shownMaturity = tree.state.maturity;
   entity.shownFruit = art;
   const myGeneration = generation;
+  const sprite = entity.sprite;
   texturesForPlot(engine, plot).then((tex) => {
-    if (!tex || myGeneration !== generation || !entity.sprite || entity.sprite.destroyed) return;
+    if (!tex) {
+      // R77 (#1284): the new look failed: the tree is drawn again when it lands.
+      drawWhenArtLands(plot, () => {
+        if (myGeneration !== generation || !entities.includes(entity) || entity.sprite !== sprite) return;
+        if (entity.plot.stage === 'tree') buildView(engine, entity, myGeneration);
+      });
+      return;
+    }
+    if (myGeneration !== generation || !entity.sprite || entity.sprite.destroyed) return;
     entity.sprite.texture = tex;
     const s = treeScale(tex, tree.classId === 'wood_tree');
     entity.sprite.scale.set(entity.direction * s, s);
