@@ -49,6 +49,10 @@ export const PLAY_ROUTES = Object.freeze({
   feats: `${BASE}&companiondemo=feat`,
   seasons: `${BASE}&season=zilloween&seasondemo=1`,
   mail: `${BASE}&homedemo=mail`,
+  // Isalan Interval Quarter's 1100 block: Tiny Speck's Alakol houses, a lot For Sale.
+  'more-homes': `${BASE}&streetdemo=GQRII1100BLOCK1&streetx=-1320`,
+  // The solo hall demo (js/hall-demo.js): a built hall's street, its shrine and the way into its rooms.
+  'group-halls': `${BASE}&halldemo=built&hallstart=street`,
   // A furnished room with Decorate open: drag, flip and restyle the pieces.
   furniture: `${BASE}&homedemo=decorate`,
   // A Note on the ground and a Notice Board beside you.

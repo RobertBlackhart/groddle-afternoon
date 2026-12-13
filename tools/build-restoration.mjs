@@ -233,13 +233,18 @@ function jobStats() {
   return { sourceJobs: counts.sourceJobs, playableJobs: counts.playableJobs, offeringStreets: counts.offeringStreets };
 }
 
+/** The git log of the commits "Recently restored" may list: those that change public/ (the game and the built site). */
+export const RECENT_LOG_ARGS = Object.freeze(['log', '-60', '--format=%cs\t%s', '--', 'public']);
+
 function gitStats() {
   const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
   try {
     const commits = Number(git('rev-list', '--count', 'HEAD'));
     const first = git('log', '--reverse', '--format=%cs', '--max-parents=0', 'HEAD').split('\n')[0];
-    // Player-visible additions and fixes, newest first.
-    const recent = git('log', '-60', '--format=%cs\t%s')
+    // Player-visible additions and fixes, newest first: commits that change the game or the built site
+    // (public/). A fix to a tool, a schema or a test alone is not news to a player (lane sitecopy
+    // 2026-12-13: the list led with "The zone schema takes a room's own end shade").
+    const recent = git(...RECENT_LOG_ARGS)
       .split('\n')
       .map((line) => line.split('\t'))
       .filter(([, s]) => /^(📦 NEW|👌 IMPROVE|🐛 FIX):/u.test(s || '') && !heldBack(s))
