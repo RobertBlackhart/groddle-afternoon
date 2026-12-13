@@ -34,7 +34,7 @@ import { isOfferedInRemake, isOfferedOnline } from '../public/js/imagination-rem
 import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=db7c2647';
 import { NORMAL_BUFF, jumpApex } from '../public/js/avatar-step.js?v=85ce767e';
 import { reachStreet } from '../public/js/builder/reach-graph.js?v=93898b5e';
-import { WINTER_WALK_START, WINTER_WALK_TSID } from '../public/js/winter-walk-streets.js?v=86d97f14';
+import { WINTER_WALK_START, WINTER_WALK_TSID } from '../public/js/winter-walk-streets.js?v=bd12ea10';
 import { SKIP_TUTORIAL_CARDS } from '../public/js/newxp.js?v=f25543e2';
 
 const read = (rel) => readFileSync(join(import.meta.dirname, '..', 'public', rel), 'utf8');

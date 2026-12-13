@@ -12,7 +12,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GENTLE_ISLAND_TSIDS, ISLAND_STEPS, tutorialHold } from '../public/js/newxp.js?v=f25543e2';
-import { DOONBOGGLE_KEY, DOONBOGGLE_TSID, ETHEREAL_TSID } from '../public/js/rebuilt-rooms.js?v=5d3662fc';
+import { DOONBOGGLE_KEY, DOONBOGGLE_TSID, ETHEREAL_TSID } from '../public/js/rebuilt-rooms.js?v=b4dafbff';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const gsjsPath = join(here, '../../glitch-GameServerJS/inc_data_maps_prod.js');

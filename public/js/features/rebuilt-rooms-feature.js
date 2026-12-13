@@ -36,7 +36,7 @@
  *   soilappreciation_1); the tutorial's pick: &newxp=skill&newxpskill=ezcooking_1.
  */
 
-import { isRebuiltRoomTsid, rebuiltRoomEcology } from '../rebuilt-rooms.js?v=5d3662fc';
+import { isRebuiltRoomTsid, rebuiltRoomEcology } from '../rebuilt-rooms.js?v=b4dafbff';
 import { isLouiseVillaTsid, louiseVillaEcology } from '../louise-pasture-villa.js?v=1d123f74';
 import { aptTreeEcology, isAptTreeTsid } from '../apt-tree.js?v=0f176329';
 import { isPracticeStreetTsid, practiceExitSign, practiceStreetEcology } from '../practice-streets.js?v=557238c1';
@@ -55,7 +55,7 @@ import {
   icicleSummary,
   stepIcicles,
 } from '../winter-icicles.js?v=5d9616ef';
-import { WINTER_WALK_FLOOR_Y, WINTER_WALK_ICICLES, WINTER_WALK_BOUNDS, WINTER_WALK_CAPTION, WINTER_WALK_TSID, winterStreetEcology } from '../winter-walk-streets.js?v=86d97f14';
+import { WINTER_WALK_FLOOR_Y, WINTER_WALK_ICICLES, WINTER_WALK_BOUNDS, WINTER_WALK_CAPTION, WINTER_WALK_TSID, winterStreetEcology } from '../winter-walk-streets.js?v=bd12ea10';
 import { anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 

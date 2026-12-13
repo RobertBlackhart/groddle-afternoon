@@ -427,7 +427,7 @@ function walkMiddleDecos() {
   }
   // The camp: the Juju camp's teepee and campfire.
   out.push(deco('juju_grandma_tent_01a_al1', WINTER_WALK_CAMP.tent, WF + 8, 638 * 0.62, 506 * 0.62, z++, { id: 'teepee' }));
-  out.push(deco('juju_grandma_campfire_01a_al1', WINTER_WALK_CAMP.fire, WF + 16, 140, 140, z++, { id: 'campfire' }));
+  out.push(deco('juju_grandma_campfire_01a_al1', WINTER_WALK_CAMP.fire, WF + 16, 140, 140, z++, { id: 'campfire', animated: true }));
   out.push(deco('pampas_2', -2975, WF + 4, 214 * 0.32, 326 * 0.32, z++));
   // Snow-covered bushes and dry grass (the pictures: low white-topped scrub, sprigs).
   // G912: the bush once at -1560 sat inside the arch, under the caption (82043, 81189: open snow there); it grows at -1100.

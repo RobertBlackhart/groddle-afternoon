@@ -386,7 +386,7 @@ function snowedInFrontDecos() {
     deco('whitesnow_patch_1c_g1', 450, -64, 500, 40, z++, { flip: true }),
     deco('whitesnow_splotch_1a_g1', -60, -60, 260, 26, z++),
     deco('deco_stool_wooden_ghtest', 942, -74, 52, 38, z++),
-    deco('juju_grandma_campfire_01a_al1', 1074, -60, 96, 96, z++, { id: 'campfire' }),
+    deco('juju_grandma_campfire_01a_al1', 1074, -60, 96, 96, z++, { id: 'campfire', animated: true }),
     deco('juju_grandma_papers_01b_al1', 1290, -46, 44, 26, z++),
   ].map(s);
 }

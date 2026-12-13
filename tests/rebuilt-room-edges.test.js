@@ -25,7 +25,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { barriersScreen, blockBarrierCrossing, platformYAt, worldToScreen } from '../public/js/street-model.js?v=b305b14d';
-import * as rooms from '../public/js/rebuilt-rooms.js?v=5d3662fc';
+import * as rooms from '../public/js/rebuilt-rooms.js?v=b4dafbff';
 import * as render from '../public/js/street-render.js?v=2f8ff97f';
 
 const { ETHEREAL_EXIT_DOOR, ETHEREAL_TSID, GROWING_STUFF_TSID, REBUILT_ROOMS, SNOWED_IN_TSID } = rooms;

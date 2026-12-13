@@ -46,8 +46,8 @@ import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=77427d57';
 import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=281b0431';
 import { placementRequests } from './build-realtime-objects.mjs';
 import { streetIsRookable } from '../public/js/rook-attack.js?v=edeac86a';
-import { rebuiltRoomEcology } from '../public/js/rebuilt-rooms.js?v=5d3662fc';
-import { winterStreetEcology } from '../public/js/winter-walk-streets.js?v=86d97f14';
+import { rebuiltRoomEcology } from '../public/js/rebuilt-rooms.js?v=b4dafbff';
+import { winterStreetEcology } from '../public/js/winter-walk-streets.js?v=bd12ea10';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=69601e19';
 

@@ -46,6 +46,7 @@ import { loseMood } from '../metabolics.js?v=48f784bf';
 import { JUJU_CAMP_FILES } from '../juju-camp-art.js?v=4aa81c05';
 import { standOnFeet } from '../sprite-feet.js?v=7127706f';
 import { roomMemoryKey } from '../quest-instance.js?v=e483cf26';
+import { sceneAnim } from '../deco-anim.js?v=fc107d1a';
 
 const Q1 = 'help_juju_bandits';
 const Q2 = 'help_juju_bandits_2';
@@ -643,6 +644,8 @@ export const CAMP_PIECES = Object.freeze([
   ['juju_grandma_campfire_01a_al1', -2215, 37, 0.62, false],
   ['juju_grandma_papers_01c_al1', -1180, 2, 0.6, true],
 ]);
+/** Camp pieces drawn as their animated loop (js/deco-anim.js): the campfire flickers. */
+export const ANIMATED_CAMP_PIECES = new Set(['juju_grandma_campfire_01a_al1']);
 /** The dirt mound in front of the fire, with stones round its foot. */
 /** In front of the walkway, low in the frame as in the Snaps. */
 export const CAMP_MOUND = Object.freeze({ x: -2060, dy: 112, scale: 0.62 });
@@ -694,9 +697,11 @@ function buildBackground(ctx) {
     world.addChild(kit.deco(PIXI, i % 3 ? 'lens_grass_1' : 'pampas_1', x, floor + 8, { scale: i % 3 ? 0.22 : 0.3, flip: i % 2 === 0, tint: P.grass }));
   }
   // The hideout's own decos: two teepees, the papers, the campfire and Grandma's chair.
+  // The campfire plays its loop, as Glitch's own placements of it do (Fernucopia, GHVQMS17V813FN7).
   for (const [name, x, dy, scale, flip] of CAMP_PIECES) {
     const tint = name.includes('tent') ? P.tent : name.includes('papers') ? 0xe0d8cc : undefined;
-    world.addChild(kit.deco(PIXI, name, sx(x), floor + dy, { scale, flip, tint }));
+    if (ANIMATED_CAMP_PIECES.has(name)) world.addChild(sceneAnim(PIXI, name, sx(x), floor + dy, { scale, flip, resolution: ctx.engine?.resolution }));
+    else world.addChild(kit.deco(PIXI, name, sx(x), floor + dy, { scale, flip, tint }));
   }
   const [chairFile] = JUJU_CAMP_FILES.juju_grandma_chair_01a_al1;
   const chair = new PIXI.Sprite(textureFromUrl(`${ART}${chairFile}`));

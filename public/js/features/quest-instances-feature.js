@@ -221,7 +221,7 @@ const ROOM_MODULES = {
   kids_room: () => import('../quest-rooms/kids-room.js?v=c3b80165'),
   rube_yard: () => import('../quest-rooms/rube-yard.js?v=21eb941a'),
   le_miserable: () => import('../quest-rooms/le-miserable.js?v=d18ebeb1'),
-  juju_camp: () => import('../quest-rooms/juju-camp.js?v=7b9713bc'),
+  juju_camp: () => import('../quest-rooms/juju-camp.js?v=2fc1ef9f'),
   picto_pattern: () => import('../quest-rooms/picto-pattern.js?v=92a1c284'),
   radiant_glare: () => import('../quest-rooms/radiant-glare.js?v=56175794'),
   an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=55924f36'),

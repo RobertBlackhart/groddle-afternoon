@@ -61,7 +61,8 @@ describe('animated flags from the location XML (G435)', () => {
   it('carries every animated placement into the street JSON (908 on 100 streets)', () => {
     const placed = animatedPlacements();
     const total = [...placed.values()].reduce((a, b) => a + b, 0);
-    assert.equal(total, 908);
+    // The XML's 908, and the Juju campfire in two rooms we build (Snowed In, Winter Walk: snowedge).
+    assert.equal(total, 908 + 2);
     assert.equal(placed.get('Glints_3'), 50);
     assert.equal(placed.get('bubble_test'), 6);
     assert.equal(placed.get('stars_fade'), 8);
