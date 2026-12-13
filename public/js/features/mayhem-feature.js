@@ -52,7 +52,7 @@ import { textureFromUrl } from '../textures.js?v=3876d3b4';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { standOnFeet } from '../sprite-feet.js?v=7127706f';
-import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
+import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 
 /** G738: whether this page may carry the Mayhem QA levers. */
 const QA_ALLOWED = qaHandlesAllowed();

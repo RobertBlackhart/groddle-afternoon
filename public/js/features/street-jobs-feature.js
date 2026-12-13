@@ -59,8 +59,8 @@ import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../stree
 import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=80b90cff';
 import { floorRun } from '../street-spirits.js?v=ba45c170';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
-import { signArmWidth } from '../street-render.js?v=4bbbe1d0';
-import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
+import { signArmWidth } from '../street-render.js?v=2f997423';
+import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { getSkillCatalog } from '../content-catalogs.js?v=221fcd94';
 import { listRecipesProducing } from '../making.js?v=c3b0f1a7';
 import { GIANTS } from '../shrines.js?v=5f64416e';
@@ -175,7 +175,7 @@ import { HALL_STREET_TEXT, hallStreetOf, hallStreetJob, memberHallGroup } from '
 import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=b0e95624';
 import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=96b03bd0';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=44d29109';
-import { signWords } from '../deco-sign.js?v=e98e50f9';
+import { signWords } from '../deco-sign.js?v=9fc97969';
 import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=436ee8d0';
 import { WORLD_LABEL_Z, itemZ } from '../item-bands.js?v=ef8603a4';
 import { SIGN_ARMS } from '../map-routes.js?v=1935d37f';
@@ -1107,8 +1107,9 @@ function spawnLot(engine, at, head, owner = null) {
   // Glitch renamed the hall's own location after the group, quest.js 1846-1852, which is not here).
   let plate = null;
   if (owner) {
+    // #1255: a name over the sign, not on it: a world label, left out of a Snap.
     // #1223: wrapped to the width the fit keeps clear (LOT_OWNER_PLATE), over trees and animals.
-    plate = new PIXI.Text({ text: ownerLabel(owner), style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0xfff6dc, stroke: { color: 0x3a2a18, width: 3 }, padding: 2, align: 'center', wordWrap: true, breakWords: true, wordWrapWidth: LOT_OWNER_PLATE.wrap, lineHeight: LOT_OWNER_PLATE.lineH } });
+    plate = makeWorldLabel(PIXI, { text: ownerLabel(owner), style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0xfff6dc, stroke: { color: 0x3a2a18, width: 3 }, padding: 2, align: 'center', wordWrap: true, breakWords: true, wordWrapWidth: LOT_OWNER_PLATE.wrap, lineHeight: LOT_OWNER_PLATE.lineH } });
     plate.resolution = 3;
     anchorBottomCentre(plate, 'text');
     plate.label = 'group-hall-lot-owner';
@@ -1352,7 +1353,8 @@ function drawBarricades(engine) {
       art.y = (-SIGN_POST_H + i * 28 + 32) * SIGN_SCALE;
       wrap.addChild(art);
     });
-    const tag = new PIXI.Text({ text: closed.length === 1 ? `${closed[0].label}: under construction` : `${closed.length} roads under construction`, style: {
+    // #1255: words beside the post, not on its planks: a world label, left out of a Snap.
+    const tag = makeWorldLabel(PIXI, { text: closed.length === 1 ? `${closed[0].label}: under construction` : `${closed.length} roads under construction`, style: {
       // G903: the signposts' own Nunito, as the arms (R17: the world font, js/world-text.js).
       fontFamily: WORLD_FONT_FAMILY,
       fontSize: 11,

@@ -141,7 +141,7 @@ import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=d59c
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';
 import { createPackedLoader } from '../packed-sheets.js?v=d7671cf4';
-import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
+import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { ownGroundPlaces, ownGroundRows, pruneOwnGround, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
 
 export const HUSBANDRY_FEATURE_ID = 'animal-husbandry';

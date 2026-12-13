@@ -21,7 +21,7 @@ import { ARBOR_TRUNK_WIDTH, arborBranchArt, stepParadiseBody, usesParadiseBody }
 import { SKY_PLUNGE_FILES } from './sky-plunge-art.js?v=47e01e53';
 import { isLoaded, onLoaded, textureFromUrl } from './textures.js?v=3876d3b4';
 import { anchorBottomCentre } from './sprite-feet.js?v=7127706f';
-import { WORLD_FONT_FAMILY } from './world-text.js?v=6b49f88c';
+import { WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
 
 const DECO_ROOT = 'assets/decos/groddle';
 const decoUrl = (name) => `${DECO_ROOT}/${name}.png`;

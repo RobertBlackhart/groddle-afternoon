@@ -119,7 +119,7 @@ import {
 } from '../home-street-mp.js?v=350bd03f';
 import { standOnFeet } from '../sprite-feet.js?v=7127706f';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=74b8dfd1';
-import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
+import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { askHome } from '../home-route.js?v=c847a705';
 
 export { HOME_STREET_MP_ID };

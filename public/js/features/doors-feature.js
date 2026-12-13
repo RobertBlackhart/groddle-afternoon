@@ -54,7 +54,7 @@ import {
 import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=ddfd3f0d';
 import { anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
-import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
+import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 
 export const DOORS_FEATURE_ID = 'doors';
 const NO_EXIT = 'This place has its own way out. The door will have to wait.';

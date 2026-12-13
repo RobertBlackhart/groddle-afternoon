@@ -73,6 +73,75 @@ export function worldLabelStyle(fontSize) {
 }
 
 /**
+ * #1255 (a player's Snaps carried "Glitchmas Tree" and "Hardware Vendor" like a date stamp on a
+ * photo): words the remake draws over the street that are not part of it. An object's, NPC's or
+ * deco's name (the vendors, garden beds, the Glitchmas Tree's board), a name shown on hover, a tip,
+ * a key to press. Glitch named things in a hover tip drawn above the street view (TSMainView.as
+ * 303), never in it, so its Snaps never held one; they kept the players' names (AbstractAvatarView.as
+ * 105-113), the speech bubbles, the words painted on signs and the action indicators
+ * (LocationItemstackView.as adjustForSnapping with show_indicators_and_chat_bubbles, CameraMan.as
+ * 501-508). Those stay plain text here.
+ *
+ * Such words are made with makeWorldLabel (or flagged with markWorldLabel, for a container), and
+ * every picture made for the player leaves each flagged one out (withoutWorldLabels: game.js
+ * withoutHighlights, so Camera Mode's Snap, the home picture and the whole-place Snap). A report's
+ * picture keeps them: it shows what the player saw. tests/snap-world-labels-1255.test.js fails on a
+ * new text in the world that is neither.
+ */
+export const WORLD_LABEL_FLAG = 'worldLabel';
+
+/** Flags `node` (a Text or a container of words) as a world label; returns it. */
+export function markWorldLabel(node) {
+  if (node && typeof node === 'object') node[WORLD_LABEL_FLAG] = true;
+  return node;
+}
+
+/**
+ * A Pixi Text that is a world label (markWorldLabel): `options` as new PIXI.Text takes them.
+ * @param {typeof import('pixi.js')} PIXI
+ * @param {Record<string, unknown>} options
+ */
+export function makeWorldLabel(PIXI, options) {
+  return markWorldLabel(new PIXI.Text({ ...options }));
+}
+
+/**
+ * The world labels under `roots` (one container or several) that would draw now: flagged, visible,
+ * and under no hidden parent (a hidden branch is not walked).
+ */
+export function shownWorldLabels(roots) {
+  const out = [];
+  const stack = (Array.isArray(roots) ? roots : [roots]).filter(Boolean);
+  while (stack.length) {
+    const node = stack.pop();
+    if (!node || node.destroyed || node.visible === false) continue;
+    if (node[WORLD_LABEL_FLAG] === true) {
+      out.push(node);
+      continue;
+    }
+    const kids = node.children;
+    if (kids && kids.length) for (let i = kids.length - 1; i >= 0; i -= 1) stack.push(kids[i]);
+  }
+  return out;
+}
+
+/**
+ * `fn()` with every world label under `roots` hidden (shownWorldLabels), then each put back,
+ * whatever `fn` does; synchronous, so the screen never shows them gone. `onHidden(labels)` hears
+ * which were hidden (game.js counts them on the canvas for QA).
+ */
+export function withoutWorldLabels(roots, fn, onHidden = null) {
+  const hidden = shownWorldLabels(roots);
+  for (const node of hidden) node.visible = false;
+  if (typeof onHidden === 'function') onHidden(hidden);
+  try {
+    return fn();
+  } finally {
+    for (const node of hidden) if (!node.destroyed) node.visible = true;
+  }
+}
+
+/**
  * Pixi's own default family (Arial) becomes the world font, for a text made with no family at all.
  * Install once, before the first text is made.
  * @param {typeof import('pixi.js')} PIXI

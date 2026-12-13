@@ -121,7 +121,7 @@ import {
 import { sdbHoverLabel } from '../enter-chooser.js?v=d5cd5856';
 import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js?v=933fec04';
 import { anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
-import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
+import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { askHome } from '../home-route.js?v=c847a705';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { GIFT_WRAPPED } from '../gifts.js?v=013b08bf';

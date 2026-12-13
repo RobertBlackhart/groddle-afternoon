@@ -425,10 +425,10 @@ import {
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=7127706f';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
-import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
+import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { farLayerTint, gradientColourAt, starField } from '../sky-clock.js?v=98daf61b';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLayoutStyle, houseLot, isLotHouse, lotHouse, normalizeHouse, houseLines, shownHouse } from '../home-house.js?v=2cf3365b';
-import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=35f3e4cd';
+import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=cb681d10';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=49d87b54';
 import { YARD_WALL_DX } from '../yard-wander.js?v=0afef84b';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=1e36640c';
@@ -9042,7 +9042,8 @@ function drawDisplayTarget(engine, hit) {
   const ring = new PIXI.Graphics();
   ring.roundRect(b.x - 5, b.y - 5, b.w + 10, b.h + 10, 8).stroke({ width: 3, color, alpha: 1 });
   ring.roundRect(b.x - 5, b.y - 5, b.w + 10, b.h + 10, 8).fill({ color, alpha: 0.14 });
-  const tip = new PIXI.Text({ text: ok ? DISPLAY_TEXT.dropTip : hit.refusal.msg, style: {
+  // #1255: a tip, a world label: left out of a Snap.
+  const tip = makeWorldLabel(PIXI, { text: ok ? DISPLAY_TEXT.dropTip : hit.refusal.msg, style: {
     fontFamily: WORLD_FONT_FAMILY, fontSize: 12, fontWeight: '700', fill: 0xffffff,
     stroke: { color: 0x3b2a1f, width: 3 }, align: 'center', wordWrap: true, wordWrapWidth: 180,
   } });
@@ -9138,7 +9139,8 @@ function drawCaseTarget(engine, row, plan, cls = '') {
   const ring = new PIXI.Graphics();
   ring.roundRect(b.x - 5, b.y - 5, b.w + 10, b.h + 10, 8).stroke({ width: 3, color, alpha: 1 });
   ring.roundRect(b.x - 5, b.y - 5, b.w + 10, b.h + 10, 8).fill({ color, alpha: 0.12 });
-  const tip = new PIXI.Text({ text: plan.ok ? CASE_DROP_TEXT.dropTip : plan.msg, style: {
+  // #1255: a tip, a world label: left out of a Snap.
+  const tip = makeWorldLabel(PIXI, { text: plan.ok ? CASE_DROP_TEXT.dropTip : plan.msg, style: {
     fontFamily: WORLD_FONT_FAMILY, fontSize: 12, fontWeight: '700', fill: 0xffffff,
     stroke: { color: 0x3b2a1f, width: 3 }, align: 'center', wordWrap: true, wordWrapWidth: 220,
   } });

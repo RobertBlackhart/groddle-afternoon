@@ -32,6 +32,7 @@ import { isLoaded, whenLoaded } from './textures.js?v=3876d3b4';
 import { homeShotBands, homeShotRows, homeShotScale, homeShotSize } from './home-shot.js?v=05e1d7f1';
 import { homeFrameFor } from './home-layout-scene.js?v=32c52356';
 import { withPublicView } from './public-picture.js?v=1a0b03fa';
+import { withoutWorldLabels } from './world-text.js?v=965e337a';
 
 /** How long a texture still loading is waited for before the picture is drawn anyway (ms). */
 export const HOME_SHOT_WAIT_MS = 4000;
@@ -149,7 +150,8 @@ export async function renderHomeShot(engine, source, opts = {}) {
       const container = floor.build();
       try {
         await settle(pendingTextures(container), timeoutMs);
-        piece = io.read(container, { width: frame.w, height: frame.h, resolution: scale, x: frame.x, y: frame.y });
+        // #1255: a floor drawn from what the home keeps leaves the world labels out too (a live one: withoutHighlights).
+        piece = withoutWorldLabels(container, () => io.read(container, { width: frame.w, height: frame.h, resolution: scale, x: frame.x, y: frame.y }));
       } finally {
         container?.destroy?.({ children: true });
       }

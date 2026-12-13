@@ -31,7 +31,7 @@ import { strayWayOut } from '../quest-instance.js?v=e483cf26';
 import { loadStreetGraph, worldRoads } from '../street-graph.js?v=3ef25a3e';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=3876d3b4';
 import { anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
-import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
+import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 
 export const DEAD_ENDS_FEATURE_ID = 'dead-ends';
 export const DEAD_END_EXIT_CLASS = 'dead_end_exit';

@@ -171,7 +171,7 @@ import {
 } from '../newxp-replay.js?v=50806a16';
 import { getQuestCatalog } from '../content-catalogs.js?v=221fcd94';
 import { locationEventsApi } from './location-events-feature.js?v=f2727916';
-import * as kit from '../quest-rooms/kit.js?v=9599cfa4';
+import * as kit from '../quest-rooms/kit.js?v=e5c3ae55';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=3876d3b4';
 import { upgradeSource } from '../sprite-hires.js?v=b57bb609';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
@@ -198,7 +198,7 @@ import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { isPhoneDevice, phoneScreenFrame, safeAreaInsets, touchWords } from '../touch-controls.js?v=0bbc6974';
 import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
-import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
+import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 
 export const NEWXP_FEATURE_ID = 'newxp';
 /** newxp_training1.js 705-706 slothRemove: deleteWithPoof, then hideTree 0.5 s later. */

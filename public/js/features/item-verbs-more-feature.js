@@ -53,7 +53,7 @@ import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husba
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=f9679421';
 import { sourceFromUrl, frameTexture } from '../textures.js?v=3876d3b4';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=fa5ff992';
-import { overlayOrStandIn } from '../overlay-stand-in.js?v=e152ced3';
+import { overlayOrStandIn } from '../overlay-stand-in.js?v=592dff82';
 import {
   BUNDLE_OF_JOY,
   BUTTERFLY_NET,

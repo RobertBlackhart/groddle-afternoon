@@ -66,7 +66,7 @@ import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { partySpaceForStreet } from '../party-spaces.js?v=8cae3d19';
 import { anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
 import { teleportWithinStreet } from '../within-street.js?v=5ce33cdf';
-import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
+import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 
 export const PUZZLE_SCENES_FEATURE_ID = 'puzzle-scenes';
 const TICKET = 'paradise_ticket_beam_me_down';

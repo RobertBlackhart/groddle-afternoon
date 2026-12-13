@@ -113,7 +113,7 @@ async function onlineBlock(answer, me) {
   return { mp, handlers, emotes, looks, overlay: async (e) => { handlers.overlay?.({ e, id: 99 }); for (let i = 0; i < 4; i++) await settle(); } };
 }
 
-const { TREEHOUSE_PLANK, plankBanner } = await import('../public/js/treehouse-name-plank.js?v=0378f9f5');
+const { TREEHOUSE_PLANK, plankBanner } = await import('../public/js/treehouse-name-plank.js?v=18effa47');
 
 const WORDS = 'Happy Birthday, flask!';
 const block = (banner, extra = {}) => ({

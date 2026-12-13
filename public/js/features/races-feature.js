@@ -83,14 +83,14 @@ import {
   drawFinishGate,
   raceLoadingColors,
   renderRaceCourse,
-} from '../race-render.js?v=a5ad6f20';
+} from '../race-render.js?v=97abd915';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { runStreetTransition } from '../screen-fx.js?v=4a527aa2';
 import { CROWNS_STREET, CROWNS_TICKET, CROWNS_TITLE } from '../game-of-crowns.js?v=44ed32e6';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { GROUND_RULE_TEXT } from '../ground-rules.js?v=1dd329f9';
 import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=30df6b7b';
-import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=748e329b';
+import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=7d2bcb32';
 import { startHogHaulMp } from './hog-haul-mp-feature.js?v=f9ecf609';
 import { textureFromUrl } from '../textures.js?v=3876d3b4';
 import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=fe52a97e';
@@ -109,7 +109,7 @@ import {
   splitScores,
 } from '../races-mp.js?v=4531b30c';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
-import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
+import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { challengeGot, withJoinedCount } from '../challenge-count.js?v=63d6cd37';
 
 const RACE_ICON_DIR = 'assets/sprites/races/';

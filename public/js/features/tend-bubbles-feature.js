@@ -34,7 +34,7 @@
  * tendBubbleOpen, tendBubbleHidden (why none: off, speaking, focus, rooked, drawn, hover, none).
  */
 
-import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
+import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { onLoaded, textureFromUrl } from '../textures.js?v=3876d3b4';
 import { itemIcon } from '../inventory.js?v=a765eb41';
 import { displayTopOf } from '../overlay-art.js?v=03f6e4ae';

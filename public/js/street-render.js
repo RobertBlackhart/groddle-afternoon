@@ -22,8 +22,8 @@ import { ensureDepthStencil, readbackPixels } from './render-probe.js?v=b8bc631d
 import { QUAD_SPAN, quadSpans, wideRect } from './wide-quads.js?v=f34556e6';
 import { anchorBottomCentre } from './sprite-feet.js?v=7127706f';
 import { blurFix, blurredDecoCanvas } from './deco-blur.js?v=4f5d88ea';
-import { signWords } from './deco-sign.js?v=e98e50f9';
-import { loadWorldFont, WORLD_FONT_FAMILY } from './world-text.js?v=6b49f88c';
+import { signWords } from './deco-sign.js?v=9fc97969';
+import { loadWorldFont, makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
 import { buildDoorSprite } from './door-view.js?v=ddfd3f0d';
 import { visibleDoors } from './doors.js?v=051fa645';
 import { farLayerTint, gradientColourAt, starField } from './sky-clock.js?v=98daf61b';
@@ -780,7 +780,8 @@ export function signKeyTexture(PIXI, n, doc = globalThis.document) {
 
 /** The small key past an arm's tip: a sprite of its shared picture (signKeyTexture). */
 function signKeyCap(PIXI, n) {
-  const cap = new PIXI.Container();
+  // #1255: a key to press, not the post's: a world label, left out of a Snap.
+  const cap = markWorldLabel(new PIXI.Container());
   cap.label = 'sign-key';
   const tex = signKeyTexture(PIXI, n);
   if (tex) {
@@ -795,7 +796,7 @@ function signKeyCap(PIXI, n) {
   box.roundRect(-SIGN_KEY_W / 2, -SIGN_KEY_W / 2, SIGN_KEY_W, SIGN_KEY_W, L.radius)
     .fill({ color: L.fill, alpha: L.fillAlpha })
     .stroke({ width: L.lineW, color: L.line, alpha: L.lineAlpha });
-  const text = new PIXI.Text({ text: String(n), style: { fontFamily: SIGN_FONT_FAMILY, fontSize: L.fontSize, fontWeight: '700', fill: L.text } });
+  const text = makeWorldLabel(PIXI, { text: String(n), style: { fontFamily: SIGN_FONT_FAMILY, fontSize: L.fontSize, fontWeight: '700', fill: L.text } });
   text.resolution = SIGN_TEXT_RESOLUTION;
   text.anchor.set(0.5, 0.5);
   text.y = 0.5;

@@ -45,7 +45,7 @@ import { landingY, nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { yCamOffsetAnchor } from '../movement.js?v=e06f4800';
 import { anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
 import { textureFromUrl } from '../textures.js?v=3876d3b4';
-import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
+import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { projectApi } from './street-jobs-feature.js?v=cebebd2e';
 import { fireworksUnder, viewport } from './spirit-loneliness-feature.js?v=0a4f237c';
@@ -367,7 +367,8 @@ function showTag(engine, sp, ms = 0) {
   if (!who || !view || !engine?.PIXI) return;
   const fx = engine.fxLayer || engine.entityLayer;
   if (!tag || tag.text.destroyed) {
-    const text = new engine.PIXI.Text({ text: '', style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0xfff6e0, align: 'center', stroke: { color: 0x3a2410, width: 4 } } });
+    // #1255: a name shown on hover is a world label: never in a Snap.
+    const text = makeWorldLabel(engine.PIXI, { text: '', style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0xfff6e0, align: 'center', stroke: { color: 0x3a2410, width: 4 } } });
     anchorBottomCentre(text, 'text');
     text.label = 'xmas-ornament-name';
     tag = { text, sp: null, until: 0 };
@@ -562,7 +563,8 @@ function spawnTree(engine) {
   const sign = new PIXI.Sprite(textureFromUrl(BOARD_ART));
   anchorBottomCentre(sign, 'deco');
   // Two short lines, so the label stays clear of the hub signpost's (they end about 140 px to its left).
-  const label = new PIXI.Text({ text: '', style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 12, fontWeight: '700', fill: 0xfff6e0, align: 'center', lineHeight: 14, stroke: { color: 0x2c4a2c, width: 3 } } });
+  // #1255: the board's name is a world label (makeWorldLabel): a Snap leaves it out, as Glitch's hover tips.
+  const label = makeWorldLabel(PIXI, { text: '', style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 12, fontWeight: '700', fill: 0xfff6e0, align: 'center', lineHeight: 14, stroke: { color: 0x2c4a2c, width: 3 } } });
   anchorBottomCentre(label, 'text');
   label.y = -112;
   boardSprite.addChild(sign);

@@ -11,7 +11,7 @@
  * sign and the house number. So the plank is ours, and the hint names the owner as Glitch's labels did
  * ("<Name>'s House", inc_houses.js 831-843): "<Name>'s treehouse".
  */
-import { WORLD_FONT_FAMILY } from './world-text.js?v=6b49f88c';
+import { WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
 import { textureFromUrl, isLoaded, onLoaded } from './textures.js?v=3876d3b4';
 
 export const TREEHOUSE_PLANK = Object.freeze({

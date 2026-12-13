@@ -15,7 +15,7 @@
  * build-street-layers.mjs carries `signText` and `signClass` into the street JSON;
  * js/street-render.js draws them (signWords).
  */
-import { WORLD_FONT_FAMILY } from './world-text.js?v=6b49f88c';
+import { WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
 
 /** The default class (Deco.as 20). */
 export const DEFAULT_SIGN_CLASS = 'default_deco_sign';

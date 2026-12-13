@@ -97,13 +97,13 @@ import {
   shopRefuses,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=9db0bf6d';
-import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=4866f07a';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=f8c4f10e';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=1d432dfc';
-import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=ce1eb5ae';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=96b03bd0';
+} from '../group-hall-social.js?v=b1e2a1a8';
+import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
+import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=4ea919f4';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=9d86d7d3';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=d18fbfaf';
+import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=88940771';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=4f1cb584';
 import { loadStreetData } from '../street-loader.js?v=7ce163c8';
 import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=5e12bcc0';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=86810c5e';
@@ -1905,7 +1905,8 @@ function drawShop(engine) {
   // the middle of the four boxes, wrapped inside the stretch the lot fit keeps clear (LOT_SHOP_SIGN),
   // and in front of the trees and animals (WORLD_LABEL_Z), which hid it while it hung on the first box.
   const signX = shopSignX(xs);
-  const sign = new engine.PIXI.Text({ text: `${HALL_TEXT.shopSign(shop.name)}\n${HALL_TEXT.shopSignSub}`, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0xfff6e0, align: 'center', stroke: { color: 0x3a2410, width: 4 }, wordWrap: true, breakWords: true, wordWrapWidth: LOT_SHOP_SIGN.wrap, lineHeight: LOT_SHOP_SIGN.lineH } });
+  // #1255: the shop's name floats over the box, a world label: left out of a Snap.
+  const sign = makeWorldLabel(engine.PIXI, { text: `${HALL_TEXT.shopSign(shop.name)}\n${HALL_TEXT.shopSignSub}`, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0xfff6e0, align: 'center', stroke: { color: 0x3a2410, width: 4 }, wordWrap: true, breakWords: true, wordWrapWidth: LOT_SHOP_SIGN.wrap, lineHeight: LOT_SHOP_SIGN.lineH } });
   anchorBottomCentre(sign, 'text');
   sign.x = signX;
   sign.y = Math.min(...shop.views.map((v) => v.box.y)) - LOT_SHOP_SIGN.lift;

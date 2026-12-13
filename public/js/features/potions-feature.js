@@ -91,7 +91,7 @@ import { playPotionBottle } from '../potion-bottle-fx.js?v=48d860b1';
 import { textureFromUrl, sourceFromUrl, frameTexture } from '../textures.js?v=3876d3b4';
 import { POTION_ART } from '../potion-art.js?v=9d731b38';
 import { levelInfoForXp, XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
-import { overlayOrStandIn } from '../overlay-stand-in.js?v=e152ced3';
+import { overlayOrStandIn } from '../overlay-stand-in.js?v=592dff82';
 import { playPoofIn, playSheetOverlay } from '../overlay-art.js?v=03f6e4ae';
 import {
   ANIMAL_BABIES,

@@ -16,6 +16,7 @@
  * Nowhere else (solo, a visit, a public street, offline) are stacks marked: there is no difference
  * to tell. The pip's colours are the tooltip tokens (--surface-tip, --text-tip) read from the page.
  */
+import { makeWorldLabel, markWorldLabel } from './world-text.js?v=965e337a';
 
 export const HOME_MARK_TEXT = Object.freeze({
   decor: 'Set by you · only you can pick this up',
@@ -93,10 +94,11 @@ export function pipWordsStyle(ui = 'modern', token = tokenColour) {
  */
 export function drawPipWords(PIXI, ui = 'modern', token = tokenColour) {
   const st = pipWordsStyle(ui, token);
-  const box = new PIXI.Container();
+  // #1255: a tip on hover, a world label: left out of a Snap.
+  const box = markWorldLabel(new PIXI.Container());
   box.label = 'home-lock-words';
   box.eventMode = 'none';
-  const text = new PIXI.Text({ text: HOME_PIP_WORDS, style: { fontFamily: st.font, fontSize: 11, fontWeight: st.weight, fill: st.ink } });
+  const text = makeWorldLabel(PIXI, { text: HOME_PIP_WORDS, style: { fontFamily: st.font, fontSize: 11, fontWeight: st.weight, fill: st.ink } });
   const padX = 6;
   const h = 18;
   const w = Math.ceil((text.width || 0) + padX * 2);

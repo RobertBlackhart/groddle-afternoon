@@ -137,7 +137,7 @@ import { ROOK_STARS, stepStunStars, stunStarsState } from '../rook-stun-stars.js
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=3876d3b4';
 import { publicStreet } from '../shared-street.js?v=489cf03c';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
-import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
+import { makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 
 export const ROOK_FEATURE_ID = 'rook-attack';
@@ -2188,8 +2188,9 @@ function shrinePrompt(engine, shrine, key, onPress) {
   hit.cursor = 'pointer';
   hit.zIndex = 100001;
   hit.label = `rook:${key}`;
-  const tip = new PIXI.Container();
-  const words = new PIXI.Text({ text: use.txt, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 12, fontWeight: '700', fill: 0x2a2a2a } });
+  // #1255: a hover tip, a world label: left out of a Snap.
+  const tip = markWorldLabel(new PIXI.Container());
+  const words = makeWorldLabel(PIXI, { text: use.txt, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 12, fontWeight: '700', fill: 0x2a2a2a } });
   anchorBottomCentre(words, 'text');
   const pad = 6;
   const box = new PIXI.Graphics().roundRect(-words.width / 2 - pad, -words.height - pad * 2, words.width + pad * 2, words.height + pad * 2, 5).fill({ color: 0xfffbe8, alpha: 0.96 }).stroke({ width: 1, color: 0x8c7b4f, alpha: 0.9 });

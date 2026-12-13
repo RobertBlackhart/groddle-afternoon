@@ -127,7 +127,7 @@ import {
 } from '../quest-instance.js?v=e483cf26';
 import { loadStreetGraph, worldRoads } from '../street-graph.js?v=3ef25a3e';
 import { FAMILIAR_GATES, HELD_ITEM_ROOMS, QUEST_ROOMS, REMINISCE_ITEMS, ROOM_ITEMS, isBuiltRoom, questGiver, roomForStreet, roomHub, roomModulePath } from '../quest-rooms/catalog.js?v=c1d5dc9c';
-import * as kit from '../quest-rooms/kit.js?v=9599cfa4';
+import * as kit from '../quest-rooms/kit.js?v=e5c3ae55';
 import { locationEventsApi } from './location-events-feature.js?v=f2727916';
 import {
   acceptOffer,
@@ -214,9 +214,9 @@ let urLoading = null;
  * BUILT_ROOMS: a new room gets a line here.
  */
 const ROOM_MODULES = {
-  rainbow_run: () => import('../quest-rooms/rainbow-run.js?v=72655a8c'),
+  rainbow_run: () => import('../quest-rooms/rainbow-run.js?v=3d312287'),
   top_of_tree: () => import('../quest-rooms/top-of-tree.js?v=a9458e4e'),
-  color_unblocking: () => import('../quest-rooms/color-unblocking.js?v=fa5e0bc5'),
+  color_unblocking: () => import('../quest-rooms/color-unblocking.js?v=62ce632c'),
   vision_quest: () => import('../quest-rooms/vision-quest.js?v=8412dfbb'),
   kids_room: () => import('../quest-rooms/kids-room.js?v=c3b80165'),
   rube_yard: () => import('../quest-rooms/rube-yard.js?v=21eb941a'),

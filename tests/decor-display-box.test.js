@@ -79,7 +79,7 @@ describe('a Storage Display Box takes things, as the original did', () => {
     // #515: the dragged stack's own count, and that stack gives it (js/drag-stack.js).
     assert.match(drop, /if \(hit\) \{[\s\S]{0,80}const res = depositInBox\(engine, hit\.box, was\.classTsid, count, was\.ds\);/);
     assert.ok(drop.indexOf('depositInBox') < drop.indexOf('dropPackStackAt'), 'the box before the floor under it');
-    assert.match(homes, /const tip = new PIXI\.Text\(\{ text: ok \? DISPLAY_TEXT\.dropTip : hit\.refusal\.msg/);
+    assert.match(homes, /const tip = makeWorldLabel\(PIXI, \{ text: ok \? DISPLAY_TEXT\.dropTip : hit\.refusal\.msg/);
   });
 
   it('#470: outside Decorate a pack stack dropped on a box in your own house goes in it (bag_furniture_sdb.js 611-640)', () => {

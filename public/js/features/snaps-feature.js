@@ -74,7 +74,7 @@
 
 import { createMinnAccount } from '../minn-account.js?v=be3229b1';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { worldCanvasFont } from '../world-text.js?v=6b49f88c';
+import { worldCanvasFont } from '../world-text.js?v=965e337a';
 import { ITEM_CATALOG, countItem, ensureItem, itemIcon } from '../inventory.js?v=a765eb41';
 import { STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=7ce163c8';
 import {

@@ -50,7 +50,7 @@ import { MUSICBLOCK_CATALOG } from '../musicblocks.js?v=4f108ab2';
 import { musicblocksInPack } from '../crabs.js?v=c455b355';
 import { standOnFeet } from '../sprite-feet.js?v=7127706f';
 import { textureFromUrl } from '../textures.js?v=3876d3b4';
-import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
+import { makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=f97ccdcb';
 import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=b4692d32';
 import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=1d432dfc';
@@ -353,8 +353,9 @@ function spawn(engine, here) {
   const fx = new PIXI.Container();
   fx.zIndex = 45;
   engine.entityLayer.addChild(fx);
-  const label = new PIXI.Container();
-  const text = new PIXI.Text({ text: '', style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0x3a2a12, padding: 2 } });
+  // #1255: what it plays, in a pill over it: a world label, left out of a Snap.
+  const label = markWorldLabel(new PIXI.Container());
+  const text = makeWorldLabel(PIXI, { text: '', style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0x3a2a12, padding: 2 } });
   text.resolution = 3;
   text.anchor.set(0.5);
   const bg = new PIXI.Graphics();

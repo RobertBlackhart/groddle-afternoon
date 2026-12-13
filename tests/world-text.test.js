@@ -15,7 +15,7 @@ import {
   worldCanvasFont,
   worldLabelStyle,
   worldTextStyle,
-} from '../public/js/world-text.js?v=6b49f88c';
+} from '../public/js/world-text.js?v=965e337a';
 
 const root = join(import.meta.dirname, '..');
 const pub = join(root, 'public');

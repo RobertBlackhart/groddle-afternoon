@@ -20,7 +20,7 @@ import {
 } from '../public/js/quest-rooms/falling-room-scene.js?v=695f0686';
 import { FALLING_ROOM_FILES } from '../public/js/quest-rooms/falling-room-art.js?v=6d588773';
 import { room as fireflyRoom } from '../public/js/quest-rooms/firefly-whistle.js?v=dec17c1e';
-import * as kit from '../public/js/quest-rooms/kit.js?v=9599cfa4';
+import * as kit from '../public/js/quest-rooms/kit.js?v=e5c3ae55';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const publicDir = join(root, 'public');

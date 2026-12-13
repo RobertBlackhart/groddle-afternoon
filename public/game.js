@@ -165,7 +165,7 @@ import {
 } from './js/legalize-it.js?v=a9688e95';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=db20729e';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=132d381e';
-import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=d4765bd2';
+import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=801212ee';
 import { WINTER_WALK_BOUNDS, WINTER_WALK_PASSAGE } from './js/winter-walk-streets.js?v=86d97f14';
 import {
   WINTER_HAVEN_STREET_ID,
@@ -452,8 +452,8 @@ import {
   buildParadiseCourseArt,
   paradiseCoursePreloadUrls,
   paradiseCourseRuntime,
-} from './js/paradise-course-runtime.js?v=608353cb';
-import { installWorldText, loadWorldFont, NAMEPLATE_STYLE, WORLD_FONT_FAMILY, worldCanvasFont, worldLabelStyle } from './js/world-text.js?v=6b49f88c';
+} from './js/paradise-course-runtime.js?v=4e402977';
+import { installWorldText, loadWorldFont, makeWorldLabel, NAMEPLATE_STYLE, shownWorldLabels, WORLD_FONT_FAMILY, withoutWorldLabels, worldCanvasFont, worldLabelStyle } from './js/world-text.js?v=965e337a';
 import {
   createAchievementState,
   applyAchievementProgress as applyAchievementProgressRaw,
@@ -1306,7 +1306,7 @@ import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows }
 import * as textureUrls from './js/textures.js?v=3876d3b4';
 import { forgetTexture, frameTexture, isFailed, isLoaded, loadKeptTexture, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=3876d3b4';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=950c8816';
-import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
+import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=34aa6132';
 import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=fc107d1a';
 import { revealStartCard, whenSceneDrawn } from './js/start-backdrop.js?v=8510d51e';
 import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution } from './js/overlay-art.js?v=03f6e4ae';
@@ -10611,7 +10611,7 @@ function shownHighlights() {
  * home picture; js/home-shot-render.js: the whole-house Snap). A report's picture (snapshotCanvas)
  * keeps them: it shows what the player saw. Glitch did the same: getSnapshot, a user's Snap too,
  * began with mgr.unglowAllInteractionSprites() (LocationRenderer.as 608, MiddleGroundRenderer.as
- * 1133), and the next step glowed them again.
+ * 1133), and the next step glowed them again. #1255: the world labels too (withoutWorldLabels).
  */
 function withoutHighlights(fn) {
   const hidden = shownHighlights();
@@ -10620,7 +10620,14 @@ function withoutHighlights(fn) {
   if (lit) setSignpostHover(lit.view, false);
   if (app?.canvas) app.canvas.dataset.snapHighlightsHidden = String(hidden.length + (lit ? 1 : 0));
   try {
-    return fn();
+    // #1255: nor the names and other words drawn over the street (js/world-text.js markWorldLabel:
+    // the vendors', the garden beds', the Glitchmas Tree's board), as Glitch's names were hover tips
+    // above the view. Canvas data snapLabelsHidden counts them, snapLabels names them (QA).
+    return withoutWorldLabels(app?.stage || world, fn, (labels) => {
+      if (!app?.canvas) return;
+      app.canvas.dataset.snapLabelsHidden = String(labels.length);
+      app.canvas.dataset.snapLabels = labels.map((n) => String(n.text ?? n.label ?? '').replace(/\s+/g, ' ').trim()).join('|');
+    });
   } finally {
     for (const node of hidden) if (!node.destroyed) node.visible = true;
     if (lit && hoveredSignBoard === lit && !lit.view.destroyed) setSignpostHover(lit.view, true, lit.index);
@@ -14031,7 +14038,7 @@ function makeBackground() {
   }
 
   const locLabel = worldSession?.location?.label || 'Street';
-  const label = new PIXI.Text({ text: locLabel, style: {
+  const label = makeWorldLabel(PIXI, { text: locLabel, style: {
     fontFamily: WORLD_FONT_FAMILY,
     fontSize: 13,
     fill: theme === 'house' ? 0x3a2a18 : 0x2b3a20,
@@ -17397,7 +17404,7 @@ const engine = {
    * (features/profiles-feature.js, G338). Null before the renderer starts.
    * HOMESHOT: with `frame` ({ x, y, w, h } in world px, viewAt), that frame instead of the view.
    * Camera Mode's Snap too (features/snaps-feature.js drawSnap). snaprims: without the highlights
-   * (withoutHighlights), as without the prompt.
+   * (withoutHighlights), as without the prompt; #1255: nor the world labels (the names over things).
    */
   snapshotView({ resolution = 1, frame = null } = {}) {
     if (!app?.renderer || !app.stage) return null;
@@ -28294,7 +28301,8 @@ function paradiseExitArch(course, root) {
 }
 
 function announceParadiseFlight(course) {
-  const promptText = new PIXI.Text(
+  // #1255: a word to the player, not the course's: left out of a Snap.
+  const promptText = makeWorldLabel(PIXI,
     { text: course.prompt || (course.movement === 'slide' ? 'BUILD SPEED · SPACEBAR JUMPS!' : 'PRESS SPACEBAR TO FLY!'), style: {
     fontFamily: WORLD_FONT_FAMILY,
     fontSize: 26,
@@ -38350,7 +38358,8 @@ function spawnVendorNpc(placement = null) {
   // #757: named, as a Street Spirit's dress() finds them by name (a rim can sit before them).
   body.label = VENDOR_STAND_IN_LABEL;
   g.addChild(body);
-  const label = new PIXI.Text({ text: activeVendor.label, style: worldLabelStyle(12) });
+  // #1255: a world label, left out of every Snap (js/world-text.js makeWorldLabel).
+  const label = makeWorldLabel(PIXI, { text: activeVendor.label, style: worldLabelStyle(12) });
   anchorBottomCentre(label, 'text');
   label.label = VENDOR_NAME_LABEL;
   label.y = -124;
@@ -38477,9 +38486,7 @@ function spawnGarden(opts = {}) {
   root.gardenStyle = style;
   root.gardenLayout = layout;
 
-  const tag = new PIXI.Text(
-    { text: opts.label || (gardenType === 'herb' ? 'Herbs' : 'Garden'), style: worldLabelStyle(11) }
-  );
+  const tag = makeWorldLabel(PIXI, { text: opts.label || (gardenType === 'herb' ? 'Herbs' : 'Garden'), style: worldLabelStyle(11) });
   anchorBottomCentre(tag, 'text');
   // Above the back row's grown plants (the tallest crop reaches 66 px over its plot).
   tag.x = Math.round((layout.box.x0 + layout.box.x1) / 2);
@@ -42410,6 +42417,8 @@ async function main() {
         })() : null,
       };
     },
+    /** #1255 QA: the world labels (js/world-text.js markWorldLabel) that draw now, by their words. */
+    worldLabels: () => shownWorldLabels(app?.stage || world).map((n) => String(n.text ?? n.label ?? '').replace(/\s+/g, ' ').trim()),
     /** #380b QA: the report's read-back of the canvas (snapshotCanvas), as a small summary and a data URL. */
     reportSnapshot(width = 640) {
       const c = engine.snapshotCanvas({ width });
