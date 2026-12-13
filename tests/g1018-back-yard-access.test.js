@@ -15,7 +15,7 @@ import { describe, it } from 'node:test';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-import { BACK_YARD_PREFIX, bareBackYardAnswer, normalizeYardActs } from '../public/js/yard-verbs-mp.js?v=36f6b7c9';
+import { BACK_YARD_PREFIX, bareBackYardAnswer, normalizeYardActs } from '../public/js/yard-verbs-mp.js?v=43ad93b4';
 import { applyStockAct, normalizeStockView } from '../public/js/yard-stock-mp.js?v=71940507';
 import { forgetInside, insideProof, insideQuery, normalizeHomeView, rememberInside, visitSceneTsid } from '../public/js/neighbours-mp.js?v=c4273c86';
 import { getResourceNodeDef } from '../public/js/resource-nodes.js?v=2086dcd8';
@@ -105,7 +105,7 @@ describe('the site sends the house and back yard only to those who may enter (Ne
     assert.match(src, /return self::forVisitor\(\[/);
     assert.match(readFileSync(sitePath('src/HomeMachines.php'), 'utf8'), /mayEnter\(\$request, \$owner, \$me\)/);
     assert.match(readFileSync(sitePath('src/HomeStreet.php'), 'utf8'), /mayEnter\(\$request, \$owner, \$me\)/);
-    assert.match(readFileSync(sitePath('src/HomeYard.php'), 'utf8'), /\$place === 'yard' && !\(new Neighbours\(\$this->minn\)\)->mayEnter/);
+    assert.match(readFileSync(sitePath('src/HomeYard.php'), 'utf8'), /\$place === 'yard' && !\$neighbours->mayEnter\(\$request, \$owner, \$me\)/);
   });
 });
 
@@ -117,9 +117,10 @@ describe('the back yard\'s verbs at the site (HomeYard.php)', { skip: skipSite }
     echo json_encode(Y::judgeStock(Y::rules(), Y::placeState($s, 'yard'), Y::placeRows($w, 'yard'), Y::placeKeyed($u, 'yard'), [], 'node', Y::bare('b:node:dirt_pile:0'), ${JSON.stringify(verb)}, ${t}, fn ($a, $b) => $a));`);
   const act = (n, at) => ({ id: `yd-000000000000000${n}`, kind: 'node', target: 'b:node:dirt_pile:0', verb: 'dig', took: 1, at_ms: at });
 
-  it('names: the back yard\'s rocks, nodes and Patches with "b:", never an animal', () => {
+  // #1258 (Austin 2026-12-13): the back yard's animals too (the house's ground floor herd).
+  it('names: the back yard\'s rocks, nodes, Patches and animals with "b:"', () => {
     const ok = run(`echo json_encode([Y::validId('node', 'b:node:dirt_pile:0'), Y::validId('rock', 'b:rock:0'), Y::validId('plot', 'b:patch:1'), Y::validId('animal', 'b:a1'), Y::validId('node', 'b:b:node:dirt_pile:0'), Y::validId('node', 'b:node:mortar_barnacle:999'), Y::placeOf('b:rock:0'), Y::placeOf('rock:0')]);`);
-    assert.deepEqual(ok, [true, true, true, false, false, false, 'yard', 'street']);
+    assert.deepEqual(ok, [true, true, true, true, false, false, 'yard', 'street']);
   });
 
   it('the back yard as it stands: the Dirt Pile\'s real digs left, to those inside', () => {
@@ -159,7 +160,9 @@ describe('the owner\'s game and the visitor\'s copy (js)', () => {
     const [act] = normalizeYardActs([{ id: 'yd-0000000000000001', kind: 'node', target: 'b:node:dirt_pile:0', verb: 'dig', took: 1, left: 1, at: Date.now() - 1000, from: { id: 9, name: 'Bo' } }]);
     assert.equal(act.back, true);
     assert.equal(act.target, 'node:dirt_pile:0');
-    assert.deepEqual(normalizeYardActs([{ id: 'yd-0000000000000002', kind: 'animal', target: 'b:a1', verb: 'pet' }]), [], 'the back yard keeps no animals');
+    // #1258: the back yard's animals are the house's herd's.
+    const [pet] = normalizeYardActs([{ id: 'yd-0000000000000002', kind: 'animal', target: 'b:a1', verb: 'pet' }]);
+    assert.deepEqual([pet.target, pet.back, pet.place], ['a1', true, 'yard']);
     assert.equal(normalizeYardActs([{ id: 'yd-0000000000000003', kind: 'node', target: 'node:dirt_pile:0', verb: 'dig' }])[0].back, undefined);
     // The owner's back-yard slots (RH_HOME_INT): 2 digs in it before, 1 after, below what a dig needs.
     const nodes = { 'dirt_pile:0': { classTsid: 'dirt_pile', units: 2, regrowAt: 0, totalHarvests: 0 } };
@@ -315,7 +318,7 @@ describe('the server keeps the back yard to those in the house (home_yard.go, ho
   it('back-yard ids from HOUSE_ only; a let-in proof for the site', () => {
     const yard = readFileSync(serverPath('home_yard.go'), 'utf8');
     assert.match(yard, /yardBackPrefix = "b:"/);
-    assert.match(yard, /houseStreetPrefix\+strconv\.FormatInt\(owner, 10\)/);
+    assert.match(yard, /return houseStreetPrefix \+ strconv\.FormatInt\(owner, 10\), yardTextAwayHouse/);
     assert.doesNotMatch(yard, /\|pour\|/, 'Wine of the Dead is no visitor verb');
     assert.match(readFileSync(serverPath('homes.go'), 'utf8'), /"k": "house_in"/);
   });

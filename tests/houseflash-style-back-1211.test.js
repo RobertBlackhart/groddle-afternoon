@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { after, beforeEach, describe, it } from 'node:test';
 
 import { defaultHouseConfig } from '../public/js/home-house.js?v=2cf3365b';
-import { homeLivePrints } from '../public/js/home-live.js?v=ea5b9cc6';
+import { homeLivePrints } from '../public/js/home-live.js?v=60fcdfc3';
 import { createHomeState, setHomeHouse, setHomeLotHouse } from '../public/js/homes.js?v=9671dca2';
 import { Display, fakePixi } from './fake-scene.js';
 import { FakeEl } from './social-fake-dom.js';

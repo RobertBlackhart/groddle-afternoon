@@ -130,7 +130,7 @@ import { APARTMENT_ROOM_TEXT, APARTMENT_TSID } from '../apartment.js?v=5619ddf8'
 import { TREEHOUSE_TEXT, TREEHOUSE_TSID } from '../treehouse.js?v=4f63a065';
 import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=86265397';
 import { streetStyleFor } from '../home-styles.js?v=aff8ab1c';
-import { visitGardenPlots, visitSceneKey } from '../home-live.js?v=ea5b9cc6';
+import { visitGardenPlots, visitSceneKey } from '../home-live.js?v=60fcdfc3';
 import {
   BUTLER_MESSAGE_MAX,
   KEY_VERB,
@@ -2895,7 +2895,8 @@ export const neighboursMpFeature = {
     if (!v || engine?.mode !== 'multiplayer') return null;
     const scene = readVisitScene(engine.streetTsid);
     if (!scene || scene.owner !== v.owner) return null;
-    return { owner: v.owner, room: scene.room, floor: scene.floor, through: String(v.through || ''), via: String(v.via || ''), wayBack: cleanSpot(v.returnTo) };
+    // roomX (#1258): the house's left end as drawn here, where the back yard's wall stands (yard-verbs-mp-feature).
+    return { owner: v.owner, room: scene.room, floor: scene.floor, through: String(v.through || ''), via: String(v.via || ''), wayBack: cleanSpot(v.returnTo), roomX: Number(v.roomX) || 0 };
   },
 
   /**

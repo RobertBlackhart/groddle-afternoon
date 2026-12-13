@@ -34,7 +34,7 @@ import { requireServer, serverPath } from './repos.mjs';
 import { streetsData } from './build-realtime-streets.mjs';
 import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=9671dca2';
 import { HOUSE_FLOOR_KEYS } from '../public/js/house-file.js?v=5fa3e8a3';
-import { HOME_LIVE_STACK_PLACES } from '../public/js/home-live.js?v=ea5b9cc6';
+import { HOME_LIVE_STACK_PLACES } from '../public/js/home-live.js?v=60fcdfc3';
 import { TOWER_HERD } from '../public/js/animal-husbandry.js?v=5b1e433a';
 import { homeStreetFor } from '../public/js/neighbours-mp.js?v=c4273c86';
 import { hallRoomTsid } from '../public/js/group-hall-social.js?v=c28bbdbf';

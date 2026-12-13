@@ -465,9 +465,9 @@ export function lostInside(shown, read) {
   return ['inside', 'insideApartment', 'insideTreehouse'].some((k) => shown?.[k] === true && read?.[k] !== true);
 }
 
-/** `in=<proof>` for a site query, joined with `sep` ('?' or '&'), or ''. */
-export function insideQuery(owner, sep = '?', now = Date.now()) {
-  const token = insideProof(owner, now);
+/** `in=<proof>` for a site query, joined with `sep` ('?' or '&'), or ''; `place` the proof's place (#1258: the treehouse's, the apartment's). */
+export function insideQuery(owner, sep = '?', now = Date.now(), place = INSIDE_HOUSE) {
+  const token = insideProof(owner, now, place);
   return token ? `${sep}in=${encodeURIComponent(token)}` : '';
 }
 

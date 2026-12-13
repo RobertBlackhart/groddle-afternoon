@@ -64,6 +64,24 @@ export const YARD_STREET = 'RH_HOME_EXT';
 export const BACK_YARD_PREFIX = 'b:';
 /** js/features/homes-feature.js HOME_INTERIOR_TSID: where an owner's save keeps the house and its back yard. */
 export const BACK_YARD_STREET = 'RH_HOME_INT';
+/**
+ * #1258 (Austin 2026-12-13: visitors see a player's animals wherever the owner keeps them): the
+ * owner's animals in the back yard (the house's ground floor herd, which keeps to the yard), in the
+ * treehouse and its yard, and in the apartment with its balcony, take the visitor's animal verbs the
+ * home street's take. Each place's prefix on the wire and at the site ("b:a3", "t:a3", "p:a3"; the
+ * treehouse's and the apartment's name animals only), and where the owner's save keeps its herd.
+ */
+export const PLACE_PREFIX = Object.freeze({ yard: BACK_YARD_PREFIX, treehouse: 't:', apartment: 'p:' });
+export const PLACE_STREET = Object.freeze({ street: YARD_STREET, yard: BACK_YARD_STREET, treehouse: 'RH_HOME_TREE', apartment: 'RH_HOME_APT' });
+
+/** A wire id's place and its bare id ({ place: 'street', id } without a prefix). */
+export function placeOfId(id) {
+  const s = String(id ?? '');
+  for (const [place, prefix] of Object.entries(PLACE_PREFIX)) {
+    if (s.startsWith(prefix)) return { place, id: s.slice(prefix.length) };
+  }
+  return { place: 'street', id: s };
+}
 export const YARD_APPLIED_KEEP = 200;
 
 /** cultivation_add_img_rewards amounts, by the handler that passes them. */
@@ -194,6 +212,9 @@ export function yardStreetWidth(cult) {
  * so this second line allows the Super Happy Animals ceiling; the site caps
  * first with the owner's own.
  */
+/** #1258: the site's HomeYard::PLACE_WIDTH, the width a herd away from the home street is capped at. */
+export const PLACE_HERD_WIDTH = 1e7;
+
 export function visitorHerdCap(cult) {
   const width = yardStreetWidth(cult);
   return (classId) => yardClassCap(classId, { width, ceiling: true });
@@ -205,8 +226,17 @@ export function visitorHerdCap(cult) {
  * normalizeYardView and normalizeStockView; null for an answer that is not the back yard's.
  */
 export function bareBackYardAnswer(answer) {
-  if (!answer || typeof answer !== 'object' || answer.place !== 'yard') return null;
-  const bare = (id) => (typeof id === 'string' && id.startsWith(BACK_YARD_PREFIX) ? id.slice(BACK_YARD_PREFIX.length) : null);
+  return answer?.place === 'yard' ? barePlaceAnswer(answer) : null;
+}
+
+/**
+ * #1258: the site's answer for a place away from the home street (the back yard, the treehouse, the
+ * apartment: HomeYard::backYardView, placeAnimalsView) with its ids bare; null for any other answer.
+ */
+export function barePlaceAnswer(answer) {
+  const prefix = answer && typeof answer === 'object' ? PLACE_PREFIX[answer.place] : null;
+  if (!prefix || !Object.hasOwn(PLACE_PREFIX, answer.place)) return null;
+  const bare = (id) => (typeof id === 'string' && id.startsWith(prefix) ? id.slice(prefix.length) : null);
   const rows = (list, field) => (Array.isArray(list) ? list : []).map((r) => ({ ...r, [field]: bare(r?.[field]) })).filter((r) => r[field]);
   const mine = {};
   for (const [k, n] of Object.entries(plain(answer.mine) || {})) {
@@ -215,9 +245,9 @@ export function bareBackYardAnswer(answer) {
     if (id) mine[`${k.slice(0, at)}:${id}`] = n;
   }
   // The owner's sticks and Remote Herdkeeping machines in the house and its back yard (Austin 2026-11-28: they
-  // work there, as Glitch), to look at as on the home street; their rows carry no "b:" id. No animals here.
+  // work there, as Glitch), to look at as on the home street; their rows carry no "b:" id. #1258: the place's animals.
   const list = (v) => (Array.isArray(v) ? v : []);
-  return { ...answer, rocks: rows(answer.rocks, 'id'), nodes: rows(answer.nodes, 'id'), patches: rows(answer.patches, 'key'), animals: [], sticks: list(answer.sticks), machines: list(answer.machines), mine };
+  return { ...answer, rocks: rows(answer.rocks, 'id'), nodes: rows(answer.nodes, 'id'), patches: rows(answer.patches, 'key'), animals: rows(answer.animals, 'id'), sticks: list(answer.sticks), machines: list(answer.machines), mine };
 }
 
 export function normalizeYardView(answer) {
@@ -227,7 +257,9 @@ export function normalizeYardView(answer) {
     .filter((p) => isPlotKey(p?.key) && plain(p.plot) && Number.isFinite(Number(p.rx)))
     .map((p) => ({ key: p.key, rx: Number(p.rx), plot: p.plot }));
   // HERDCAP: no more of a class than the owner's street holds, the oldest first (a save edited by hand could hold thousands).
-  const animals = capYardAnimals(answer.animals, visitorHerdCap(plain(answer.cult)))
+  // #1258: away from the street (HomeYard PLACE_WIDTH) no street width caps a class: the most it can hold.
+  const away = Object.hasOwn(PLACE_PREFIX, answer.place);
+  const animals = capYardAnimals(answer.animals, away ? (classId) => yardClassCap(classId, { width: PLACE_HERD_WIDTH, ceiling: true }) : visitorHerdCap(plain(answer.cult)))
     .filter((a) => isAnimalId(a?.id) && ANIMAL_VERBS[a.classId] && Number.isFinite(Number(a.x)))
     .map((a) => ({ id: a.id, classId: a.classId, x: Number(a.x), homeX: Number.isFinite(Number(a.homeX)) && a.homeX !== null ? Number(a.homeX) : Number(a.x), state: plain(a.state) || {} }));
   // Ticket 99: the owner's placed Magic Sticks, so a visitor draws the animals' walks where the owner does.
@@ -356,10 +388,12 @@ export function normalizeYardActs(list) {
   for (const raw of Array.isArray(list) ? list : []) {
     if (!/^yd-[0-9a-f]{16}$/.test(String(raw?.id || ''))) continue;
     if (!['animal', 'plot', 'tree', 'rock', 'node'].includes(raw.kind)) continue;
-    // G1018: an act in the back yard ("b:…") is kept bare, with `back` (it has no animals).
-    const back = typeof raw.target === 'string' && raw.target.startsWith(BACK_YARD_PREFIX);
-    if (back && raw.kind === 'animal') continue;
-    const a = back ? { ...raw, target: raw.target.slice(BACK_YARD_PREFIX.length) } : raw;
+    // G1018: an act in the back yard ("b:…") is kept bare, with `back`; #1258: one on an animal in the
+    // treehouse ("t:…") or the apartment ("p:…") too, with its `place` (only animals are named there).
+    const at = placeOfId(raw.target);
+    if (typeof raw.target !== 'string' || ((at.place === 'treehouse' || at.place === 'apartment') && raw.kind !== 'animal')) continue;
+    const back = at.place === 'yard';
+    const a = at.place !== 'street' ? { ...raw, target: at.id } : raw;
     const okTarget = { animal: isAnimalId, rock: isRockId, node: isNodeId }[a.kind] || isPlotKey;
     if (!okTarget(a.target)) continue;
     if (!/^[a-z]{2,8}$/.test(String(a.verb || ''))) continue;
@@ -370,6 +404,7 @@ export function normalizeYardActs(list) {
     if (Number.isInteger(a.left) && a.left >= 0) row.left = a.left;
     if (a.verb === 'plant') row.what = String(a.what);
     if (back) row.back = true;
+    if (at.place !== 'street') row.place = at.place;
     out.push(row);
   }
   return out;

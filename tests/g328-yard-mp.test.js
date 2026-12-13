@@ -25,7 +25,7 @@ import {
   treeSnapshot,
   visitorAnimalState,
   visitorTreeState,
-} from '../public/js/yard-verbs-mp.js?v=36f6b7c9';
+} from '../public/js/yard-verbs-mp.js?v=43ad93b4';
 import { FIREFLY_JAR_FULL, STOCK_NODE_VERBS, applyStockAct, homeNodes } from '../public/js/yard-stock-mp.js?v=71940507';
 import { yardVerbsMpFeature } from '../public/js/features/yard-verbs-mp-feature.js?v=41c3cfea';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
@@ -322,7 +322,8 @@ describe('the server checks the street (home_yard.go)', { skip: !HAS_SERVER && '
     let go = '';
     try { go = readFileSync(serverPath('home_yard.go'), 'utf8'); } catch { return; }
     assert.match(go, /ledgerRouteHomeYard = "\/groddle\/v1\/homes\/yard"/);
-    assert.match(go, /cl\.Street\(\) != homeStreetPrefix/);
+    assert.match(go, /return homeStreetPrefix \+ strconv\.FormatInt\(owner, 10\), yardTextAway$/m);
+    assert.match(go, /if cl\.Street\(\) != place \{/);
   });
 });
 

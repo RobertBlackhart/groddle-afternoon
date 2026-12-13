@@ -163,7 +163,7 @@ describe('a visitor walks the owner\'s floors (homes-feature visitorHomeScene)',
   });
 
   it('upstairs keeps the ground floor\'s own things to the ground floor: back yard, boxes, poles and sales', () => {
-    assert.match(read('public/js/features/yard-verbs-mp-feature.js'), /scene\.floor > 0 \|\| loading === tsid\) return;/);
+    assert.match(read('public/js/features/yard-verbs-mp-feature.js'), /if \(scene\.room === 'interior'\) return scene\.floor > 0 \? '' : 'yard';/);
     // A Tower floor's boxes are for everyone (Find Sellers, Austin 2026-11-29); the house's upper floors reach none.
     assert.match(read('public/js/features/home-storage-feature.js'), /if \(info\?\.room === 'interior'\) return !\(Number\(info\.floor\) > 0\);/);
     assert.match(read('public/js/features/home-street-mp-feature.js'), /if \(!visit\?\.data \|\| where\(\) !== 'visit' \|\| visit\.floor > 0\) return;/);

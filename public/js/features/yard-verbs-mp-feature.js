@@ -75,6 +75,18 @@
  *   acts to its back yard (RH_HOME_INT and the homes feature's backCult), so
  *   one pile's digs are one count for everyone.
  *
+ * - #1258 (Austin 2026-12-13: visitors see a player's animals wherever the
+ *   owner keeps them): in the back yard (the house's ground floor herd, kept
+ *   to the yard by the house's wall, G1225), in the treehouse and its yard
+ *   (MPH_<owner>_TREE) and in the apartment with its balcony
+ *   (MPH_<owner>_APT), whoever stands there sees the owner's animals from the
+ *   site's view of that place (GET homes/<owner>/yard?place=yard|treehouse|
+ *   apartment, with the let-in proof), each on the walk the owner's page
+ *   draws (js/yard-wander.js: its id, spot, stick and wall, on the place's
+ *   floors as the owner's page finds them), and has the home street's
+ *   visitor verbs on them, named "b:a3", "t:a3" or "p:a3" on the wire. The
+ *   owner's game applies them to that place's herd.
+ *
  * Multiplayer only (engine.mode and the realtime client): solo never runs any
  * of it.
  *
@@ -95,14 +107,15 @@ import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=2
 import { animalStatusLabel } from '../animals.js?v=f9050da4';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=3876d3b4';
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=7c62adfe';
-import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=c4273c86';
+import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=f5512c51';
 import { savedThrough, saveStore } from '../save-store.js?v=ca8ff928';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=1fc0813c';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=20e3f249';
 import { holdYardAnimal } from './animal-husbandry-feature.js?v=49604a1d';
 import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=d0e792d2';
 import {
-  BACK_YARD_PREFIX,
   BACK_YARD_STREET,
+  PLACE_PREFIX,
+  PLACE_STREET,
   YARD_STREET,
   YARD_TEXT as T,
   YARD_VERBS_MP_ID,
@@ -110,7 +123,7 @@ import {
   animalActs,
   animalUses,
   applyYardAct,
-  bareBackYardAnswer,
+  barePlaceAnswer,
   keepApplied,
   normalizeYardActs,
   gameDayStart,
@@ -121,10 +134,10 @@ import {
   turnVisitorTreeDay,
   visitorAnimalState,
   visitorTreeState,
-} from '../yard-verbs-mp.js?v=36f6b7c9';
+} from '../yard-verbs-mp.js?v=43ad93b4';
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { followYardPath, holdYardWalk, stickForClass } from '../yard-wander.js?v=7262bb16';
+import { YARD_WALL_DX, followYardPath, holdYardWalk, stickForClass } from '../yard-wander.js?v=7262bb16';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=d59c5cdb';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { countItem, removeItem } from '../inventory.js?v=a765eb41';
@@ -199,13 +212,26 @@ function createSite() {
   }
   return {
     // G1018: place 'yard' is the back yard, shown to those let in with the realtime server's proof (?in=).
-    yard: (owner, place = 'street') => askHome(owner, (id) => call(`homes/${id}/yard${place === 'yard' ? `?place=yard${insideQuery(id, '&')}` : ''}`)),
+    // #1258: 'treehouse' and 'apartment' are those places' animals, with the same proof.
+    yard: (owner, place = 'street') => askHome(owner, (id) => call(`homes/${id}/yard${place !== 'street' ? `?place=${place}${insideQuery(id, '&', Date.now(), place === 'yard' ? INSIDE_HOUSE : place)}` : ''}`)),
     waiting: () => call('homes/yard'),
   };
 }
 
 let session = null;
 let savedApplied = [];
+
+/**
+ * The place a visit scene shows of the owner's (readVisitScene), or '' for none this feature draws: the
+ * home street, the house's ground floor (its back yard: an upper floor has none, homes_get_floor_config),
+ * and #1258 the treehouse and the apartment.
+ */
+export function visitPlace(scene) {
+  if (!scene) return '';
+  if (scene.room === 'street') return 'street';
+  if (scene.room === 'interior') return scene.floor > 0 ? '' : 'yard';
+  return scene.room === 'treehouse' || scene.room === 'apartment' ? scene.room : '';
+}
 
 function createSession(engine, client) {
   const site = createSite();
@@ -229,6 +255,11 @@ function createSession(engine, client) {
 
   /** Where this visit's yard stands: the home street's ground, or the back yard's. */
   const groundY = () => visit?.groundY ?? STREET_GROUND_Y;
+  /**
+   * #1258: away from the home street an animal stands on the place's floors as the owner's page finds
+   * them (animal-husbandry-feature surfaceAt: the nearest floor under it, from where it stands or you do).
+   */
+  const surfaceAt = (x, refY) => nearestSurfaceY(engine.platforms, x, refY ?? engine.player?.y ?? groundY()) ?? engine.player?.y ?? groundY();
   /** An id as the server and site name it ("b:…" in the back yard). */
   const wireId = (id) => `${visit?.prefix || ''}${id}`;
 
@@ -448,7 +479,8 @@ function createSession(engine, client) {
     const state = visitorAnimalState(row, visit.view.mine);
     const sprite = animalSprite(row.classId);
     sprite.x = row.x;
-    sprite.y = row.classId === 'npc_butterfly' ? groundY() - 90 : groundY();
+    const ground = visit.place === 'street' ? groundY() : surfaceAt(row.x);
+    sprite.y = row.classId === 'npc_butterfly' ? ground - 90 : ground;
     engine.entityLayer.addChild(sprite);
     const label = { npc_piggy: 'Piggy', npc_chicken: 'Chicken', npc_butterfly: 'Butterfly' }[row.classId];
     const target = engine.register({
@@ -461,14 +493,17 @@ function createSession(engine, client) {
       yardVisit: { kind: 'animal', id: row.id },
     });
     // Ticket 99: its own walk, the one the owner's game draws (js/yard-wander.js: its id, spot and stick).
-    const walk = { id: row.id, classId: row.classId, homeX: row.homeX ?? row.x, stick: stickForClass(visit.view.sticks, row.classId), worldW: engine.worldW };
+    const walk = { id: row.id, classId: row.classId, homeX: row.homeX ?? row.x, stick: stickForClass(visit.view.sticks, row.classId), worldW: engine.worldW, wall: visit.wall };
     visit.animals.set(row.id, { id: row.id, classId: row.classId, state, sprite, target, walk, drive: { holdUntil: 0 }, snap: animalUses(row.classId, state) });
   }
 
   function draw(view, tsid, name) {
     clearVisit();
-    const back = view.place === 'yard';
-    visit = { owner: view.owner, name, tsid, view, place: back ? 'yard' : 'street', prefix: back ? BACK_YARD_PREFIX : '', groundY: back ? BACK_YARD_GROUND_Y : STREET_GROUND_Y, idsKey: yardIdsKey(view), plots: new Map(), trees: new Map(), animals: new Map(), rocks: new Map(), nodes: new Map(), fixtures: [], fixturesKey: '' };
+    const place = Object.hasOwn(PLACE_PREFIX, view.place) ? view.place : 'street';
+    const back = place === 'yard';
+    // G1225: in the house the back yard's animals keep to the yard, behind the wall at the house's left end.
+    const roomX = back ? Number(engine.query?.('homeVisitHere', engine)?.roomX) || 0 : 0;
+    visit = { owner: view.owner, name, tsid, view, place, prefix: PLACE_PREFIX[place] || '', groundY: back ? BACK_YARD_GROUND_Y : STREET_GROUND_Y, wall: roomX > 0 ? roomX + YARD_WALL_DX : null, idsKey: yardIdsKey(view), plots: new Map(), trees: new Map(), animals: new Map(), rocks: new Map(), nodes: new Map(), fixtures: [], fixturesKey: '' };
     const hx = houseX(view);
     // #883: each row where the owner's game stands it (a stored rx its yard rules settle elsewhere).
     const shifts = yardRowShifts(view.cult?.items, yardState(view));
@@ -658,9 +693,9 @@ function createSession(engine, client) {
     setLeft(ask.kind, ask.id, act.left, Number(act.at) || Date.now());
   }
 
-  /** The site's answer for a yard, normalized: the street's, or (place 'yard') the back yard's with bare ids. */
+  /** The site's answer for a yard, normalized: the street's, or another place's (the back yard's, #1258 the treehouse's or the apartment's) with bare ids. */
   function yardView(answer, place) {
-    const bare = place === 'yard' ? bareBackYardAnswer(answer) : answer;
+    const bare = place !== 'street' ? barePlaceAnswer(answer) : answer;
     const view = bare ? normalizeYardView(bare) : null;
     if (!view) return null;
     view.stock = normalizeStockView(bare);
@@ -672,17 +707,16 @@ function createSession(engine, client) {
 
   async function loadVisit(tsid) {
     const scene = readVisitScene(tsid);
-    // Only the ground floor opens onto the back yard (homes_get_floor_config); an upper floor has none.
-    if (!scene || (scene.room !== 'street' && scene.room !== 'interior') || scene.floor > 0 || loading === tsid) return;
+    const place = visitPlace(scene);
+    if (!place || loading === tsid) return;
     if ((refusedUntil.get(tsid) || 0) > Date.now()) return;
-    const place = scene.room === 'interior' ? 'yard' : 'street';
     loading = tsid;
     try {
       const view = yardView(await site.yard(scene.owner, place), place);
       if (view && engine.streetTsid === tsid) draw(view, tsid, view.name || 'someone');
     } catch (err) {
       // G1018: not let in (or no back yard to show): asked again in a while, not every tick.
-      if (place === 'yard') refusedUntil.set(tsid, Date.now() + OWN_FETCH_MS);
+      if (place !== 'street') refusedUntil.set(tsid, Date.now() + OWN_FETCH_MS);
       console.warn('[yard]', err?.message || err);
     } finally {
       loading = '';
@@ -1132,7 +1166,7 @@ function createSession(engine, client) {
       return;
     }
     // Someone else's act on the yard I am visiting: my copy follows (G1018: the back yard's on the back yard's).
-    if (!visit || Number(msg.owner) !== visit.owner || Boolean(act.back) !== Boolean(visit.prefix)) return;
+    if (!visit || Number(msg.owner) !== visit.owner || (act.place || 'street') !== visit.place) return;
     if (act.kind === 'rock' || act.kind === 'node') {
       if (Number(msg.from?.id) !== me()) setLeft(act.kind, act.target, act.left, act.at);
       publish();
@@ -1173,12 +1207,15 @@ function createSession(engine, client) {
 
   // —— My own home: what visitors did ——
 
-  /** My home's slots the acts land on: the home street's, or (back) the back yard's, which keeps no animals. */
-  function ownSlots(back = false) {
-    const patches = engine.streetSlot?.('patches', back ? BACK_YARD_STREET : YARD_STREET) || {};
+  /**
+   * My home's slots the acts land on: the home street's, or (G1018) the back yard's (RH_HOME_INT: its
+   * Patches, and #1258 the house's herd), or (#1258) the treehouse's or the apartment's herd (no Patches).
+   */
+  function ownSlots(place = 'street') {
+    const tsid = PLACE_STREET[place] || YARD_STREET;
+    const patches = place === 'street' || place === 'yard' ? engine.streetSlot?.('patches', tsid) || {} : { plots: {} };
     if (!patches.plots || typeof patches.plots !== 'object') patches.plots = {};
-    if (back) return { plots: patches.plots, animals: [] };
-    const husbandry = engine.streetSlot?.('animal-husbandry', YARD_STREET) || {};
+    const husbandry = engine.streetSlot?.('animal-husbandry', tsid) || {};
     return { plots: patches.plots, animals: Array.isArray(husbandry.animals) ? husbandry.animals : [] };
   }
 
@@ -1188,10 +1225,10 @@ function createSession(engine, client) {
     return null;
   }
 
-  /** I am at home on my street (back: in my house, with its back yard). */
-  function onMyStreet(back = false) {
+  /** I am at home on my street (place 'yard': in my house, with its back yard; #1258 'treehouse', 'apartment': there). */
+  function onMyStreet(place = 'street') {
     const home = engine.homeContext?.() || {};
-    return Boolean(home.inHome) && engine.streetTsid === (back ? BACK_YARD_STREET : YARD_STREET);
+    return Boolean(home.inHome) && engine.streetTsid === (PLACE_STREET[place] || YARD_STREET);
   }
 
   /** Applies acts to my home once each, tells me, and saves the ids the site drops. */
@@ -1200,13 +1237,14 @@ function createSession(engine, client) {
     if (!fresh.length) return 0;
     for (const act of fresh) {
       // G1018: an act in my back yard lands on its own slots (RH_HOME_INT) and cultivations.
-      const back = act.back === true;
-      const here = onMyStreet(back);
+      // #1258: one on an animal in my treehouse or apartment on that place's herd.
+      const place = act.place || 'street';
+      const here = onMyStreet(place);
       if (act.kind === 'rock' || act.kind === 'node') {
         applyOwnStock(act, here);
         continue;
       }
-      const changed = applyYardAct(ownSlots(back), act);
+      const changed = applyYardAct(ownSlots(place), act);
       appliedCount += 1;
       last = `applied:${act.kind}:${act.target}:${act.verb}`;
       if (!changed) continue;
@@ -1351,7 +1389,8 @@ function createSession(engine, client) {
         nowMs,
         dtMs,
         held,
-        groundAt: () => groundY(),
+        // #1258: away from the street, the place's floors as the owner's page finds them.
+        groundAt: visit.place === 'street' ? () => groundY() : (x, y) => surfaceAt(x, a.classId === 'npc_butterfly' ? undefined : y),
       });
       if (chicken) {
         // The owner's page draws the same walk, so both see the same idle state at the same frame.
@@ -1391,7 +1430,7 @@ function createSession(engine, client) {
       const tsid = engine.streetTsid;
       const scene = readVisitScene(tsid);
       if (visit && visit.tsid !== tsid) clearVisit();
-      if (!visit && (scene?.room === 'street' || (scene?.room === 'interior' && !scene.floor))) loadVisit(tsid);
+      if (!visit && visitPlace(scene)) loadVisit(tsid);
       stepAnimals(dtMs);
       if (now - scanAt >= SCAN_MS) {
         scanAt = now;
@@ -1399,7 +1438,7 @@ function createSession(engine, client) {
         bindNodes();
         tickStock();
       }
-      const home = onMyStreet() || onMyStreet(true);
+      const home = onMyStreet() || onMyStreet('yard');
       if ((home && !wasHome) || (!ownAt && engine.started)) loadOwn();
       else if (home && now - ownAt > OWN_FETCH_MS * 4) loadOwn();
       wasHome = home;
@@ -1437,7 +1476,7 @@ function createSession(engine, client) {
     loadOwn: () => loadOwn(),
     state() {
       return {
-        visit: visit ? { owner: visit.owner, plots: [...visit.plots.keys()], trees: [...visit.trees.keys()], animals: [...visit.animals.keys()] } : null,
+        visit: visit ? { owner: visit.owner, place: visit.place, wall: visit.wall, plots: [...visit.plots.keys()], trees: [...visit.trees.keys()], animals: [...visit.animals.keys()] } : null,
         trees: visit ? Object.fromEntries([...visit.trees].map(([k, t]) => [k, treeSnapshot(t.state)])) : {},
         plots: visit ? Object.fromEntries([...visit.plots].map(([k, e]) => [k, e.plot.stage])) : {},
         animals: visit ? Object.fromEntries([...visit.animals].map(([k, a]) => [k, animalUses(a.classId, a.state)])) : {},

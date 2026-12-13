@@ -19,7 +19,9 @@
  * - yard: the home street's world slot as HomeYard reads it (rocks, resource
  *   nodes, Patches and their trees, animals, sticks, yard machines). An
  *   animal's x is left out: it walks every frame, the same seeded walk on
- *   every page (js/yard-wander.js).
+ *   every page (js/yard-wander.js). #1258: the animals the owner keeps in the
+ *   back yard (the house's ground floor), the treehouse and the apartment
+ *   too, which HomeYard shows whoever stands there.
  * - home: the house and street look as Neighbours reads it (systems.home
  *   style and house, G796, the homes feature's decor, cultivations, back yard and styles, the
  *   Tower's look and floors; upper house floors are the owner's own, G153).
@@ -42,6 +44,8 @@
 
 export const HOME_LIVE_STREET = 'RH_HOME_EXT';
 export const HOME_LIVE_KINDS = Object.freeze(['yard', 'home', 'boxes']);
+/** #1258: the other places whose animals visitors see (HomeYard PLACE_TSID): the house (its ground floor's), the treehouse, the apartment. */
+export const HOME_LIVE_HERD_PLACES = Object.freeze(['RH_HOME_INT', 'RH_HOME_TREE', 'RH_HOME_APT']);
 /** Coalesce: a run of acts goes out as one refresh (the server allows 6, then one per 2 s: homes_street.go). */
 export const HOME_LIVE_WAIT_MS = 2500;
 
@@ -116,18 +120,28 @@ export function homeLiveParts(save, stacks = null) {
   const herd = obj(sf['animal-husbandry']) || {};
   const tower = obj(features['home-tower']) || {};
   const towerDecor = Array.isArray(homes.towerDecor) ? homes.towerDecor : [];
+  /** A herd's animals as visitors read them: without where each stands now (it walks). */
+  const herdLook = (rows) => (Array.isArray(rows) ? rows : []).map((row) => {
+    if (!obj(row)) return row;
+    const { x, y, ...rest } = row;
+    return rest;
+  });
+  const places = {};
+  for (const tsid of HOME_LIVE_HERD_PLACES) {
+    let rows = obj(obj(obj(save?.world?.streets?.[tsid])?.features)?.['animal-husbandry'])?.animals;
+    // The house's upper floors are the owner's own (G153): its ground floor's herd only.
+    if (tsid === 'RH_HOME_INT' && Array.isArray(rows)) rows = rows.filter((r) => !(Number(r?.floor) > 0));
+    if (Array.isArray(rows) && rows.length) places[tsid] = herdLook(rows);
+  }
   return {
     yard: {
       rocks: street.rocks || [],
       nodes: obj(sf['resource-nodes'])?.nodes || {},
       plots: obj(sf.patches)?.plots || {},
-      animals: (Array.isArray(herd.animals) ? herd.animals : []).map((row) => {
-        if (!obj(row)) return row;
-        const { x, y, ...rest } = row;
-        return rest;
-      }),
+      animals: herdLook(herd.animals),
       sticks: herd.sticks || [],
       machines: herd.machines || [],
+      ...(Object.keys(places).length ? { places } : {}),
     },
     home: {
       style: systems.home.style || '',
