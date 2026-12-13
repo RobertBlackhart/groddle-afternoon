@@ -65,6 +65,12 @@ export const MOON_HOURS = Object.freeze({ rise: 19.75, set: 6.25 });
  */
 export const ORB_ARC = Object.freeze({ left: 0.1, right: 0.9, horizon: 0.6, peak: 0.22 });
 
+/**
+ * The highest a body's centre goes, as a share of the view's height from its top (orbInSky): on an upright phone
+ * the far layer can carry the arc up under the top bar and the street name (WebKit iPhone check, lane skyship).
+ */
+export const ORB_TOP = 0.17;
+
 
 /**
  * Each style's pictures and sizes (view px across at size m, alpha at the top of the arc; a moon's `lift` is the
@@ -230,7 +236,8 @@ export function orbInSky(at, { layerX = 0, layerY = 0, layerW = 0, layerH = 0, v
   const y0 = layerH > 0 ? layerY : 0;
   const y = y0 + h - (1 - (Number(at?.y) || 0)) * vpH;
   const o = out || {};
-  o.y = y;
+  // Never up under the top bar: on a tall upright phone view the arc's top would reach it.
+  o.y = Math.max(y, ORB_TOP * vpH);
   if (depth === 'layer') {
     o.x = x0 + (Number(at?.x) || 0) * w;
     return o;

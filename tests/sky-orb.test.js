@@ -30,12 +30,12 @@ import {
   skyOrbReason,
   skyOrbsAt,
   streetOwnOrb,
-} from '../public/js/sky-orb.js?v=d5c61409';
+} from '../public/js/sky-orb.js?v=ae9230b8';
 import { indoorReason } from '../public/js/indoors.js?v=b1645f19';
 import { skyFollowsClock } from '../public/js/sky-clock.js?v=98daf61b';
 import { SKY_ORB_LABEL, createSkyOrbSetting, parseSkyOrb } from '../public/js/sky-orb-setting.js?v=8869fc68';
 import { clockSkyView } from '../public/js/sky-clock-view.js?v=a227e6d3';
-import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=f24c76a9';
+import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=b12c47cd';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));
@@ -342,6 +342,8 @@ describe('sky orb: its place follows the clock', () => {
     assert.ok(evening.x > vp.w, 'the evening sun out of view from the east end');
     // No layer: the view itself.
     assert.deepEqual(orbInSky({ x: 0.5, y: 0.25 }, { vpW: 800, vpH: 400 }), { x: 400, y: 100 });
+    // Never up under the top bar: a body high on a tall view stops at ORB_TOP of it.
+    assert.equal(orbInSky({ x: 0.5, y: 0.22 }, { layerY: -900, layerH: 1000, layerW: 1000, vpW: 400, vpH: 900, depth: 'layer' }).y, 0.17 * 900);
   });
 
   it('by default sits at its own slow depth: in view mid-street, drifting a fifth of a walk the other way (Austin 2026-12-12)', () => {
