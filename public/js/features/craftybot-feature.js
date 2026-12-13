@@ -103,7 +103,8 @@ import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from 
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=03f6e4ae';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { countFromField, typedCount } from '../ui/count-chooser.js?v=b8570511';
+import { PACK_COPY, roomFor } from '../pack-slots.js?v=be7cf866';
+import { countFromField, typedCount } from '../ui/count-chooser.js?v=de434291';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
 import { ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
@@ -1157,8 +1158,24 @@ function finishOpen(engine) {
   publish(engine);
 }
 
+/**
+ * #1280: the bot is no_bag (npc_crafty_bot.js 3522-3526), so only a top-level pack slot takes it.
+ * With none free Glitch refused the pick up, "Your inventory is full!" (takeable.js 47, 74-77);
+ * here it went to the magic rock. The bags feature answers packRoom; '' when it fits.
+ */
+function pickUpRefusal(engine) {
+  const asked = engine?.query?.('packRoom', BOT, 1, engine);
+  const room = typeof asked === 'number' ? asked : roomFor(engine?.inv || {}, null, BOT, 1);
+  return room > 0 ? '' : PACK_COPY.pickupDisabled;
+}
+
 function pickUp(engine) {
   if (bot.where === 'pack') return;
+  const full = pickUpRefusal(engine);
+  if (full) {
+    engine.toast?.(full);
+    return;
+  }
   act(engine, (world) => {
     bot.where = 'pack';
     addItem(engine.inv, BOT, 1);
@@ -1264,7 +1281,8 @@ function botVerbs(engine, inPack) {
     const why = dropRefusal(engine);
     verbs.push({ id: 'drop_bot', label: 'drop', enabled: !why, reason: why, tooltip: CRAFTYBOT_COPY.tooltips.drop, durationMs: 0 });
   } else {
-    verbs.push({ id: 'pickup', label: 'pick up', enabled: true, tooltip: CRAFTYBOT_COPY.tooltips.pickup, durationMs: 0 });
+    const full = pickUpRefusal(engine);
+    verbs.push({ id: 'pickup', label: 'pick up', enabled: !full, reason: full, tooltip: CRAFTYBOT_COPY.tooltips.pickup, durationMs: 0 });
   }
   return verbs;
 }
