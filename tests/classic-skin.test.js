@@ -186,12 +186,16 @@ describe('Classic skin: modules and copy', () => {
     assert.match(css, /#award-screen\[data-kind="quest"\] \.award-card \{[^}]*width: min\(calc\(462 \* var\(--cu\)\)/);
     assert.match(css, /background: color-mix\(in srgb, var\(--c-classic-dark\) 90%, transparent\);/);
     assert.match(css, /#award-screen\[data-kind="quest"\] \{ background: none; \}/, 'no full screen');
-    assert.match(css, /\.count-pop :is\(\.count-pop-num, \.feed-picker-qty-input, \[data-vq-val\]\):focus \{ outline: none; box-shadow: 0 0 0 2px var\(--c-classic-qty-ring\); \}/);
+    // COUNTUI: the focus ring is the whole field's (QuantityPickerSpecial.as 118-131), its lighter pixel inside.
+    assert.match(css, /\.count-pop :is\(\.count-pop-step, \.feed-picker-qty-row\):focus-within \{[^}]*0 0 0 1px var\(--c-classic-qty-ring-hi\), 0 0 0 2px var\(--c-classic-qty-ring\);/);
     const style = read('public/style.css');
     assert.match(style, /--c-classic-quest-title: #[0-9a-f]{6}; +\/\* FROM FRAME/);
     // How many is MPANELS' shared chooser (js/ui/count-chooser.js): one Classic rule set for Feed, Eat more, Drop, Buy and Sell.
-    assert.match(css, /\.count-pop :is\(\.count-pop-num, \.feed-picker-qty-input, \[data-vq-val\]\) \{[^}]*height: calc\(30 \* var\(--cu\)\);/);
-    assert.match(css, /\.count-pop :is\(\.count-pop-dec, \.count-pop-inc, \.count-pop-max, \[data-pack-eat-choice\]/);
+    // COUNTUI: the step row is the client's QuantityPicker: one 30 px field, the red minus and green plus inside it.
+    assert.match(css, /\.count-pop :is\(\.count-pop-step, \.feed-picker-qty-row\) \{[^}]*height: calc\(30 \* var\(--cu\)\);[^}]*border: 1px solid var\(--c-classic-qty-edge\);/);
+    assert.match(css, /\.count-pop :is\(\.count-pop-dec, #feed-picker-qty-minus\) \{ color: var\(--c-classic-qty-minus\); \}/);
+    assert.match(css, /\.count-pop :is\(\.count-pop-inc, #feed-picker-qty-plus\) \{ color: var\(--c-classic-qty-plus\); \}/);
+    assert.match(css, /\.count-pop :is\(\.count-pop-max, \[data-pack-eat-choice\]/);
     // The familiar's and the voice of rock's looks stay theirs.
     assert.match(css, /\.quest-dialogue:not\(\[data-look="familiar"\], \[data-look="vog"\]\)/);
   });

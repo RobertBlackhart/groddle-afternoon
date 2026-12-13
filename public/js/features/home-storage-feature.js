@@ -118,7 +118,7 @@ import {
   openPriceDialog,
   openStoreDialog,
   storageWindowKind,
-} from '../ui/storage-windows.js?v=1b35167e';
+} from '../ui/storage-windows.js?v=a0cdad4c';
 import { sdbHoverLabel } from '../enter-chooser.js?v=d5cd5856';
 import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js?v=933fec04';
 import { anchorBottomCentre } from '../sprite-feet.js?v=7127706f';

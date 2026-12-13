@@ -2652,11 +2652,19 @@
 :root[data-ui="classic"] .item-picker-none { color: var(--c-classic-offline); }
 :root[data-ui="classic"] .item-picker-chosen { border: 0; border-top: 1px solid var(--c-classic-row-rule); border-radius: 0; background: none; padding: calc(8 * var(--cu)) 0 0; }
 :root[data-ui="classic"] .item-picker-chosen-name { color: var(--c-classic-title); font-family: var(--font-classic-title); }
-/* How many (js/ui/count-chooser.js, .count-pop: Feed, Eat more, Drop, Shake more and the other pack verbs, Buy and Sell, a Rook offering): the client's
-   QuantityPickerSpecial row (InteractionMenu.as 612-713). The title keeps the client's own words,
-   "Feed how many Cherries?" (InteractionMenuController.as 989). The number in Nunito 13 #495e5e in a
-   30 px field that takes the 2 px #e1c38d ring, the steps, Max and the choices as minor buttons, OK as
-   a big minor button like Make's. Keyed on the chooser's own classes and the sites' data hooks. */
+/* How many (js/ui/count-chooser.js, .count-pop: Feed, Eat more, Drop, Shake more and the other pack verbs,
+   Pick up, Refuel, a storage box's Deposit, Remove and Take out, a Rook offering, a Tower's Add): the
+   client's count menu (InteractionMenu.as 612-713). The title keeps the client's own words, "Feed how
+   many Cherries?" (InteractionMenuController.as 989).
+   COUNTUI (2026-12-13): the step row is the client's QuantityPicker, one field and not four buttons
+   (QuantityPicker.as 56-125 and _draw 214-247; QuantityPickerSpecial.as 110-160): 30 px tall, a 1 px
+   #d7cec0 edge round 7.5 on white with a soft inner shadow (2 px down, 3 px blur, .15), the red minus
+   (minus_red.png) inside at its left and the green plus (plus_green.png) inside at its right, Max a minor
+   button inside at the far right, the number between them in VAG Rounded #495e5e. While the field has
+   the focus it takes the 2 px #e1c38d ring with its lighter #f1dcb6 inner pixel (InteractionMenu.as
+   657-658); a step at its end is drawn at 60% (QuantityPickerSpecial.as 79-81). The buttons under it
+   are the menu's count buttons, 36 px apart by a #cbe3e9 hairline (InteractionMenu.as 620-700), with
+   OK last, where the picker's own go button sat (QuantityPickerSpecial.as 149-154). */
 :root[data-ui="classic"] [data-pack-eat-panel],
 :root[data-ui="classic"] [data-pack-drop-panel],
 :root[data-ui="classic"] [data-pack-count-panel],
@@ -2671,8 +2679,62 @@
 :root[data-ui="classic"] .count-pop { color: var(--c-classic-text); font: calc(var(--fs-classic-row) * var(--cu-n, 1))/var(--lh-normal) var(--font-classic-body); }
 :root[data-ui="classic"] .count-pop :is(.count-pop-title, .pack-eat-title, .feed-picker-qty-label) { margin: 0 0 calc(6 * var(--cu)); color: var(--c-classic-title); font: 800 calc(var(--fs-classic-row-title) * var(--cu-n, 1))/var(--lh-snug) var(--font-classic-title); }
 :root[data-ui="classic"] .count-pop :is(.count-pop-note, .count-pop-of, .pack-eat-note) { color: var(--c-classic-offline); font-size: calc(var(--fs-classic-body) * var(--cu-n, 1)); }
-:root[data-ui="classic"] .count-pop :is(.count-pop-step, .feed-picker-qty-row, .qty-row) { display: flex; align-items: center; gap: calc(5 * var(--cu)); flex-wrap: nowrap; }
-:root[data-ui="classic"] .count-pop :is(.count-pop-dec, .count-pop-inc, .count-pop-max, [data-pack-eat-choice], .feed-picker-qty-step, .feed-picker-qty-max, .feed-picker-qty-back, [data-vq], [data-pack-drop-confirm], [data-pack-eat-confirm], [data-pack-count-confirm], .feed-picker-qty-go, [data-v-go], [data-rook-count-give], .count-pop-go, .count-pop-back) {
+:root[data-ui="classic"] .count-pop:has(> .count-pop-step[data-count-single]) > .count-pop-of { display: none; }
+:root[data-ui="classic"] .count-pop :is(.count-pop-step, .feed-picker-qty-row) {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(2 * var(--cu));
+  flex-wrap: nowrap;
+  max-width: 100%;
+  height: calc(30 * var(--cu));
+  padding: 0 calc(3 * var(--cu));
+  border: 1px solid var(--c-classic-qty-edge);
+  border-radius: calc(7.5 * var(--cu));
+  background: var(--c-classic-panel);
+  box-shadow: inset 0 calc(2 * var(--cu)) calc(3 * var(--cu)) color-mix(in srgb, var(--c-classic-ink) 15%, transparent);
+}
+:root[data-ui="classic"] .count-pop :is(.count-pop-step, .feed-picker-qty-row)[hidden] { display: none; }
+:root[data-ui="classic"] .count-pop :is(.count-pop-step, .feed-picker-qty-row):focus-within {
+  box-shadow: inset 0 calc(2 * var(--cu)) calc(3 * var(--cu)) color-mix(in srgb, var(--c-classic-ink) 15%, transparent), 0 0 0 1px var(--c-classic-qty-ring-hi), 0 0 0 2px var(--c-classic-qty-ring);
+}
+/* The minus and the plus: 20 px, no face of their own, the client's red bar and green cross. */
+:root[data-ui="classic"] .count-pop :is(.count-pop-dec, .count-pop-inc, .feed-picker-qty-step) {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: calc(20 * var(--cu));
+  height: calc(20 * var(--cu));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  box-shadow: none;
+  font: 900 calc(var(--fs-classic-row-title) * var(--cu-n, 1))/1 var(--font-classic-title);
+  cursor: pointer;
+}
+:root[data-ui="classic"] .count-pop :is(.count-pop-dec, #feed-picker-qty-minus) { color: var(--c-classic-qty-minus); }
+:root[data-ui="classic"] .count-pop :is(.count-pop-inc, #feed-picker-qty-plus) { color: var(--c-classic-qty-plus); }
+:root[data-ui="classic"] .count-pop :is(.count-pop-dec, .count-pop-inc, .feed-picker-qty-step):disabled { opacity: 0.6; cursor: default; }
+:root[data-ui="classic"] .count-pop :is(.count-pop-num, .feed-picker-qty-input) {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  width: calc(44 * var(--cu));
+  min-width: calc(28 * var(--cu));
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-classic-qty-text);
+  font: 800 calc(var(--fs-classic-button) * var(--cu-n, 1))/1 var(--font-classic-title);
+  text-align: center;
+  appearance: textfield;
+}
+:root[data-ui="classic"] .count-pop :is(.count-pop-num, .feed-picker-qty-input)::-webkit-inner-spin-button,
+:root[data-ui="classic"] .count-pop :is(.count-pop-num, .feed-picker-qty-input)::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+:root[data-ui="classic"] .count-pop :is(.count-pop-num, .feed-picker-qty-input):focus { outline: none; box-shadow: none; }
+/* Max, the count buttons, Back and OK: the client's minor buttons (Max a small one inside the field). */
+:root[data-ui="classic"] .count-pop :is(.count-pop-max, [data-pack-eat-choice], .feed-picker-qty-max, .feed-picker-qty-back, .feed-picker-qty-go, .count-pop-go, .count-pop-back, .count-pop-alt) {
   min-height: calc(29 * var(--cu));
   min-width: calc(29 * var(--cu));
   padding: 0 calc(8 * var(--cu));
@@ -2682,10 +2744,11 @@
   box-shadow: 0 1px 0 color-mix(in srgb, var(--c-classic-ink) 15%, transparent);
   color: var(--c-classic-btn-minor-label);
   font: 800 calc(var(--fs-classic-button) * var(--cu-n, 1))/1 var(--font-classic-title);
+  white-space: nowrap;
 }
-:root[data-ui="classic"] .count-pop :is([data-pack-drop-confirm], [data-pack-eat-confirm], [data-pack-count-confirm], .feed-picker-qty-go, [data-v-go], [data-rook-count-give]) { min-height: calc(34 * var(--cu)); min-width: calc(84 * var(--cu)); font-size: calc(var(--fs-classic-row) * var(--cu-n, 1)); }
+:root[data-ui="classic"] .count-pop :is(.count-pop-max, .feed-picker-qty-max) { flex: none; min-height: calc(22 * var(--cu)); height: calc(22 * var(--cu)); padding: 0 calc(6 * var(--cu)); font-size: calc(var(--fs-classic-body) * var(--cu-n, 1)); }
 :root[data-ui="classic"] .count-pop .count-pop-one {
-  min-height: calc(34 * var(--cu));
+  min-height: calc(36 * var(--cu));
   min-width: calc(40 * var(--cu));
   padding: calc(2 * var(--cu)) calc(8 * var(--cu));
   border: 1px solid var(--c-classic-btn-minor-border);
@@ -2695,32 +2758,26 @@
   color: var(--c-classic-btn-minor-label);
 }
 /* #832: Just One as the client drew it beside All (InteractionMenu.as 686): a count button with "Just"
-   small over "One" large (context_count_small / context_count_large), after the All button (OK). */
-:root[data-ui="classic"] .count-pop-one { order: 1; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; line-height: var(--lh-none); font-family: var(--font-classic-title); font-weight: 800; }
+   small over "One" large (context_count_small / context_count_large); OK stays last (COUNTUI). */
+:root[data-ui="classic"] .count-pop-one { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; line-height: var(--lh-none); font-family: var(--font-classic-title); font-weight: 800; }
 :root[data-ui="classic"] .count-pop-one .count-pop-one-small { font-size: calc(var(--fs-classic-body) * var(--cu-n, 1)); }
 :root[data-ui="classic"] .count-pop-one .count-pop-one-large { font-size: calc(var(--fs-classic-row) * var(--cu-n, 1)); }
-:root[data-ui="classic"] .count-pop .count-pop-go { min-height: calc(34 * var(--cu)); min-width: calc(84 * var(--cu)); font-size: calc(var(--fs-classic-row) * var(--cu-n, 1)); }
+:root[data-ui="classic"] .count-pop :is(.count-pop-go, .feed-picker-qty-go) { min-height: calc(36 * var(--cu)); min-width: calc(84 * var(--cu)); max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: calc(var(--fs-classic-row) * var(--cu-n, 1)); }
 :root[data-ui="classic"] .count-pop :is([data-pack-eat-choice].is-selected, .count-pop-max[aria-pressed="true"], .feed-picker-qty-max[aria-pressed="true"]) { border-color: var(--c-classic-qty-ring); box-shadow: 0 0 0 1px var(--c-classic-qty-ring); color: var(--c-classic-qty-text); }
-:root[data-ui="classic"] .count-pop button:disabled { opacity: 0.45; cursor: default; }
+:root[data-ui="classic"] .count-pop button:disabled { opacity: 0.6; cursor: default; }
 :root[data-ui="classic"] .count-pop .count-pop-note.is-blocked { color: var(--c-classic-disabled); }
 :root[data-ui="classic"] .count-pop button:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--c-classic-focus); }
-:root[data-ui="classic"] .count-pop :is(.count-pop-num, .feed-picker-qty-input, [data-vq-val]) {
-  box-sizing: border-box;
-  width: calc(52 * var(--cu));
-  height: calc(30 * var(--cu));
-  padding: 0 calc(4 * var(--cu));
-  border: 1px solid var(--c-classic-input-border);
-  border-radius: 3.5px;
-  background: var(--c-classic-panel);
-  color: var(--c-classic-qty-text);
-  font: 800 calc(var(--fs-classic-button) * var(--cu-n, 1))/1 var(--font-classic-title);
-  text-align: center;
-  appearance: textfield;
+:root[data-ui="classic"] .count-pop :is(.count-pop-actions, .feed-picker-qty-actions) { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: calc(9 * var(--cu)); margin-top: calc(10 * var(--cu)); }
+:root[data-ui="classic"] .count-pop :is(.count-pop-actions, .feed-picker-qty-actions) > :is(.count-pop-back, .feed-picker-qty-back, .count-pop-one) { position: relative; }
+:root[data-ui="classic"] .count-pop :is(.count-pop-back, .feed-picker-qty-back):has(+ .count-pop-one:not([hidden]))::after,
+:root[data-ui="classic"] .count-pop .count-pop-one:has(+ :is(.count-pop-go, .feed-picker-qty-go))::after {
+  content: "";
+  position: absolute;
+  top: calc(-1 * var(--cu));
+  bottom: calc(-1 * var(--cu));
+  right: calc(-5.5 * var(--cu));
+  border-left: 1px solid var(--c-classic-count-rule);
 }
-:root[data-ui="classic"] .count-pop :is(.count-pop-num, .feed-picker-qty-input, [data-vq-val])::-webkit-inner-spin-button,
-:root[data-ui="classic"] .count-pop :is(.count-pop-num, .feed-picker-qty-input, [data-vq-val])::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-:root[data-ui="classic"] .count-pop :is(.count-pop-num, .feed-picker-qty-input, [data-vq-val]):focus { outline: none; box-shadow: 0 0 0 2px var(--c-classic-qty-ring); }
-:root[data-ui="classic"] .count-pop .count-pop-actions { display: flex; align-items: center; justify-content: flex-end; gap: calc(8 * var(--cu)); margin-top: calc(10 * var(--cu)); }
 
 /* === Classic skills (lane) === */
 /* Skills inside the imagination menu, one level at a time (js/classic/classic-skills.js). The study

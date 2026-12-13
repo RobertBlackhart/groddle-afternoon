@@ -275,7 +275,8 @@ describe('#832: every How many offers Just One', () => {
     const css = read('public/style.css');
     assert.match(css, /\[data-ui="modern"\] \.count-pop-one \{/);
     const classic = read('public/css/classic.css');
-    assert.match(classic, /:root\[data-ui="classic"\] \.count-pop-one \{ order: 1; display: inline-flex; flex-direction: column;/);
+    // COUNTUI: OK stays last, where the client's picker had its go button (QuantityPickerSpecial.as 149-154).
+    assert.match(classic, /:root\[data-ui="classic"\] \.count-pop-one \{ display: inline-flex; flex-direction: column;/);
     assert.match(classic, /:root\[data-ui="classic"\] \.count-pop-one \.count-pop-one-large \{/);
   });
 });

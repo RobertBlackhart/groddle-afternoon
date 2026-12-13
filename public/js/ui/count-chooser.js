@@ -148,7 +148,8 @@ function coarsePointer() {
  * field is pressed. Returns what took the focus.
  */
 export function openCountField(input, ok = null) {
-  const target = coarsePointer() || !input ? ok : input;
+  // COUNTUI: a count of one shows no step row (countStepMarkup), so OK takes the focus (Enter does it).
+  const target = coarsePointer() || !input || input.closest?.('[hidden], [data-count-single]') ? ok : input;
   if (!target?.focus) return null;
   target.focus({ preventScroll: true });
   if (target === input) input.select?.();
@@ -215,10 +216,14 @@ function esc(s) {
 /**
  * The step row's markup: − [number] + Max. `attrs` names each control's data attribute (the site's own
  * hooks, which its click handlers find): { dec, inc, num, max }.
+ *
+ * COUNTUI (Austin 2026-12-13): with nothing to choose (a most of one) the row is drawn hidden
+ * (data-count-single), so its hooks stay for the site's handlers and the chooser shows only its OK.
  */
 export function countStepMarkup({ value, max, min = 1, verb = 'Choose', attrs }) {
   const n = Math.max(min, Math.min(max, Math.floor(Number(value)) || min));
-  return `<div class="count-pop-step">
+  const single = !(Math.floor(Number(max)) > min);
+  return `<div class="count-pop-step"${single ? ' data-count-single hidden' : ''}>
           <button type="button" class="count-pop-dec" ${attrs.dec} aria-label="${esc(verb)} one fewer" ${n <= min ? 'disabled' : ''}>−</button>
           <input type="text" class="count-pop-num" ${attrs.num} value="${n}" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="How many" />
           <button type="button" class="count-pop-inc" ${attrs.inc} aria-label="${esc(verb)} one more" ${n >= max ? 'disabled' : ''}>+</button>

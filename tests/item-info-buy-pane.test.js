@@ -21,7 +21,7 @@ try { await import('../tools/qa/playwright-env.mjs'); playwright = await import(
 describe('Get Info: where the Info buttons sit', () => {
   it('the Buy pane\'s Info is inside the words\' column, not a grid child of its own', () => {
     const a = game.indexOf('<div class="vendor-detail-icon"><img src="${itemIconUrl(vendorSelected)}"');
-    const b = game.indexOf('<div class="qty-row">', a);
+    const b = game.indexOf('<div class="qty-row"', a);
     const pane = game.slice(a, b);
     const body = pane.indexOf('<div class="vendor-detail-body">');
     const info = pane.indexOf("itemInfoButtonHtml(vendorSelected, 'vendor-detail-info')");

@@ -125,8 +125,10 @@ describe('ticket 70: how many of an offering', () => {
     assert.match(feature, /import \{ bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, openCountField \} from '\.\.\/ui\/count-chooser\.js/);
     assert.match(feature, /countStepMarkup\(\{ value: n, max: o\.count, verb: 'Give', attrs: OFFER_COUNT_ATTRS \}\)/);
     assert.match(feature, /const n = countStart\('rookOffer', o\.count\);/);
-    assert.match(src('style.css'), /\.count-pop :is\(\.feed-picker-qty-go, \.qty-row \.btn-glitch-primary, \[data-v-go\], \[data-rook-count-give\]\) \{/);
-    assert.match(src('css/classic.css'), /\.count-pop :is\(\[data-pack-drop-confirm\], \[data-pack-eat-confirm\], \[data-pack-count-confirm\], \.feed-picker-qty-go, \[data-v-go\], \[data-rook-count-give\]\) \{/);
+    // COUNTUI: Give is the chooser's own OK (count-pop-go), styled by the one rule in each skin.
+    assert.match(feature, /<button type="button" class="rook-offer-give count-pop-go" data-rook-count-give><\/button>/);
+    assert.match(src('style.css'), /\[data-ui="modern"\] \.count-pop :is\(\.feed-picker-qty-go, \[data-rook-count-give\]\) \{/);
+    assert.match(src('css/classic.css'), /\.count-pop :is\(\.count-pop-go, \.feed-picker-qty-go\) \{/);
   });
 
   it('solo: 1, All and How many each strike with their count, and the chooser shows the damage', async () => {

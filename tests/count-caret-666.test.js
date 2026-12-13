@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bindCountField, countStepMarkup, focusedCountField, openCountField, restoreCountCaret, saveCountCaret } from '../public/js/ui/count-chooser.js?v=de434291';
+import { bindCountField, countStepMarkup, focusedCountField, openCountField, restoreCountCaret, saveCountCaret } from '../public/js/ui/count-chooser.js?v=b8570511';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -99,7 +99,7 @@ describe('#666: the count field helpers (count-chooser.js)', () => {
   it('a text field with a number keypad, so its caret can be read and kept (a number field has none)', () => {
     const row = countStepMarkup({ value: 3, max: 9, verb: 'Drop', attrs: { dec: 'data-a-dec', inc: 'data-a-inc', num: 'data-a-num', max: 'data-a-max' } });
     assert.match(row, /<input type="text" class="count-pop-num" data-a-num value="3" inputmode="numeric" pattern="\[0-9\]\*"/);
-    assert.match(game, /<input type="text" value="\$\{vendorQty\}" data-vq-val inputmode="numeric"/);
+    assert.match(game, /<input type="text" class="count-pop-num" value="\$\{vendorQty\}" data-vq-val inputmode="numeric"/);
     assert.match(read('public/play/index.html'), /id="feed-picker-qty-input" class="feed-picker-qty-input" type="text"[^>]*inputmode="numeric"/);
   });
 

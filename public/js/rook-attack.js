@@ -58,7 +58,7 @@
  *   check nor move the clock. Saves from before the rule count the day from
  *   their first load (applyDailyRule).
  */
-import { countStart } from './ui/count-chooser.js?v=de434291';
+import { countStart } from './ui/count-chooser.js?v=b8570511';
 
 export const ROOK_SOURCE = Object.freeze({
   maxStun: 1000,

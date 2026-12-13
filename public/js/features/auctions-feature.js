@@ -55,8 +55,8 @@ import { scriptFromTag, scriptLabel } from '../teleportation.js?v=9f2e1eec';
 import { TOOL_CONDITION_CATALOG, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=ee0007de';
 import { createMinnAccount } from '../minn-account.js?v=6b3646e5';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
-import { createItemPicker } from '../ui/item-picker.js?v=f2c2dbc4';
-import { countStart } from '../ui/count-chooser.js?v=de434291';
+import { createItemPicker } from '../ui/item-picker.js?v=3f3721f5';
+import { countStart } from '../ui/count-chooser.js?v=b8570511';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=8c7f69c3';
 import {

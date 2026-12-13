@@ -1278,7 +1278,7 @@ import { createQuestSheet, failedQuestPin, questLogNeedsSwap, questStep, visible
 import { resolveQuestPins } from './js/features/quest-pins-feature.js?v=0e07d9a1';
 import { createQuestTracker } from './js/ui/quest-tracker.js?v=e09f9521';
 import { bindContextTrigger, createContextMenu, isContextMenuKey as isMenuKey, MORE_KEYS_LABEL } from './js/ui/context-menu.js?v=02ebacea';
-import { bindCountField, countKeyValue, countStart, countStepMarkup, createCountChooser, focusedCountField, heldPress, isJustOneKey, justOneMarkup, keepCountCaret, openCountField, restoreCountCaret, saveCountCaret, typedCount } from './js/ui/count-chooser.js?v=de434291';
+import { bindCountField, countKeyValue, countStart, countStepMarkup, createCountChooser, focusedCountField, heldPress, isJustOneKey, justOneMarkup, keepCountCaret, openCountField, restoreCountCaret, saveCountCaret, typedCount } from './js/ui/count-chooser.js?v=b8570511';
 import { createScrollKeep } from './js/ui/scroll-keep.js?v=106bd42d';
 import { actVerbMenu, bindVerbMenu, centerVerbMenu, chooseVerbRow, dropVerbMenuActs, fitPickGrid, fitVerbMenuRows, focusVerbRow, lockedReasonLine, lockVerbMenuSize, makePickTile, makeVerbRow, pickGridCols, placeVerbMenu, plainWords, refuseVerbRow, setPhraseText, setVerbMenuIcon, setVerbMenuNoDetail, settleVerbMenu, stepVerbRow, syncVerbDetail, verbMenuKey, verbMenuLocked, verbMenuWaiting, verbRowAttrs, verbRowInner, verbRowKeys } from './js/ui/verb-menu.js?v=c4efbb3b';
 import { sortPackRows } from './js/pack-verb-order.js?v=aea7450a';
@@ -6899,7 +6899,7 @@ function renderPackPopover(classTsid, anchor = null) {
         <div class="pack-drop-confirm-row count-pop-actions">
           <span class="count-pop-esc mp-modern-only"><span class="kcap">Esc</span> back</span>
           ${justOneMarkup({ max: stackCount, attr: 'data-pack-drop-one', key: true })}
-          <button type="button" class="pack-pop-primary" data-pack-drop-confirm>Drop ${packDropQty}</button>
+          <button type="button" class="pack-pop-primary count-pop-go" data-pack-drop-confirm>Drop ${packDropQty}</button>
         </div>
       </div>`
     : '';
@@ -6928,7 +6928,7 @@ function renderPackPopover(classTsid, anchor = null) {
         <div class="pack-drop-confirm-row count-pop-actions">
           <span class="count-pop-esc mp-modern-only"><span class="kcap">Esc</span> back</span>
           ${justOneMarkup({ max: eatMany.max, attr: 'data-pack-eat-one', key: true })}
-          <button type="button" class="pack-pop-primary" data-pack-eat-confirm>${escapeHtml(eatMany.verb)} ${qty}</button>
+          <button type="button" class="pack-pop-primary count-pop-go" data-pack-eat-confirm>${escapeHtml(eatMany.verb)} ${qty}</button>
         </div>
       </div>`;
       })()
@@ -7057,7 +7057,7 @@ function renderPackPopover(classTsid, anchor = null) {
         <div class="pack-drop-confirm-row count-pop-actions">
           <span class="count-pop-esc mp-modern-only"><span class="kcap">Esc</span> back</span>
           ${justOneMarkup({ max: countMax, attr: 'data-pack-count-one', key: true })}
-          <button type="button" class="pack-pop-primary" data-pack-count-confirm${quote.ok ? '' : ' disabled'}>${escapeHtml(verbWord)} ${packCountQty}</button>
+          <button type="button" class="pack-pop-primary count-pop-go" data-pack-count-confirm${quote.ok ? '' : ' disabled'}>${escapeHtml(verbWord)} ${packCountQty}</button>
         </div>
       </div>`;
       })()
@@ -12131,6 +12131,9 @@ function showFeedPickerQty(food) {
   }
   const one = document.getElementById('feed-picker-qty-one');
   if (one) one.hidden = max <= 1;
+  // COUNTUI: nothing to choose (one in the pack) shows no step row, only Back and OK.
+  const row = qty.querySelector?.('.feed-picker-qty-row');
+  if (row) row.hidden = max <= 1;
   setFeedPickerQty(start);
   // MPANELS (js/ui/count-chooser.js): Enter in the field feeds what was typed; Esc cancels.
   bindCountField(input, {
@@ -36617,12 +36620,14 @@ function renderMakePanel() {
           ${fuelOne ? `<p class="make-fuel${fuelAt(makeQty).short ? ' is-short' : ''}" data-make-fuel>${escapeHtml(fuelAt(makeQty).text)}</p>` : ''}
           ${makingSkillAdjustments(recipe, skillState.learned).note ? `<p class="make-skill-note">${makingSkillAdjustments(recipe, skillState.learned).note}</p>` : ''}
           <div class="make-ingredients" data-make-ingredients>${inputsHtml}</div>
-          <div class="qty-row">
-            <button type="button" data-mq="-">−</button>
-            <input type="number" min="1" max="${countCap}" value="${makeQty}" data-mq-val />
-            <button type="button" data-mq="+">+</button>
-            <button type="button" class="btn-max" data-mq="max">Max</button>
-            <button type="button" class="btn-glitch-primary" data-make-go ${go0.fits ? '' : go0.why ? `aria-disabled="true" data-why-off="${escapeHtml(go0.why)}" title="${escapeHtml(go0.why)}"` : 'disabled'}>${recipe.tool === 'fruit_changing_machine' ? 'Transmogrify' : 'Make'}</button>
+          <div class="qty-row count-pop">
+            <div class="count-pop-step">
+              <button type="button" class="count-pop-dec" data-mq="-" aria-label="Make one fewer">−</button>
+              <input type="number" class="count-pop-num" min="1" max="${countCap}" value="${makeQty}" data-mq-val aria-label="How many" />
+              <button type="button" class="count-pop-inc" data-mq="+" aria-label="Make one more">+</button>
+              <button type="button" class="btn-max count-pop-max" data-mq="max">Max</button>
+            </div>
+            <button type="button" class="btn-glitch-primary count-pop-go" data-make-go ${go0.fits ? '' : go0.why ? `aria-disabled="true" data-why-off="${escapeHtml(go0.why)}" title="${escapeHtml(go0.why)}"` : 'disabled'}>${recipe.tool === 'fruit_changing_machine' ? 'Transmogrify' : 'Make'}</button>
           </div>
           <p class="make-skill-note" data-make-limit${limitLineShown() ? '' : ' hidden'}>${escapeHtml(makeAtATimeLine(taskLimit))}</p>
         </div>`;
@@ -37229,12 +37234,14 @@ function renderShrinePanel() {
       </div>
       ${capNotes.map((note) => `<p class="shrine-cap-note">${escapeHtml(note)}</p>`).join('')}
       ${quote.tool ? '<p class="shrine-cap-note" data-shrine-one>Tools go one at a time.</p>' : ''}
-      <div class="qty-row">
-        <button type="button" data-shrine-dec aria-label="Donate one fewer"${oneOnly}>−</button>
-        <input type="number" data-shrine-qty min="1" max="${quote.maxQty}" value="${quote.qty}" aria-label="Donation quantity"${oneOnly} />
-        <button type="button" data-shrine-inc aria-label="Donate one more"${oneOnly}>+</button>
-        <button type="button" class="btn-max" data-shrine-max${oneOnly}>Max</button>
-        <button type="button" class="btn-glitch-primary" data-shrine-donate>Donate ${quote.qty}</button>
+      <div class="qty-row count-pop">
+        <div class="count-pop-step"${quote.maxQty <= 1 ? ' data-count-single hidden' : ''}>
+          <button type="button" class="count-pop-dec" data-shrine-dec aria-label="Donate one fewer"${oneOnly}>−</button>
+          <input type="number" class="count-pop-num" data-shrine-qty min="1" max="${quote.maxQty}" value="${quote.qty}" aria-label="Donation quantity"${oneOnly} />
+          <button type="button" class="count-pop-inc" data-shrine-inc aria-label="Donate one more"${oneOnly}>+</button>
+          <button type="button" class="btn-max count-pop-max" data-shrine-max${oneOnly}>Max</button>
+        </div>
+        <button type="button" class="btn-glitch-primary count-pop-go" data-shrine-donate>Donate ${quote.qty}</button>
       </div>
     </div>`;
   const setQty = (value) => {
@@ -37851,14 +37858,14 @@ function renderVendorList() {
             : vendorSellLine(quote)
         }</p>${slotFit ? `
         <p class="vendor-slot-fit">${slotFit}</p>` : ''}
-        <div class="qty-row">
-          <button type="button" data-vq="-">−</button>
-          <input type="text" value="${vendorQty}" data-vq-val inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="How many" />
-          <button type="button" data-vq="+">+</button>
-          <button type="button" class="btn-max" data-vq="max">Max</button>${maxQ > 1 ? `
-          <span class="qty-break" aria-hidden="true"></span>
+        <div class="qty-row"${maxQ > 1 ? '' : ' data-count-single'}>
+          <button type="button" class="count-pop-dec" data-vq="-">−</button>
+          <input type="text" class="count-pop-num" value="${vendorQty}" data-vq-val inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="How many" />
+          <button type="button" class="count-pop-inc" data-vq="+">+</button>
+          <button type="button" class="btn-max count-pop-max" data-vq="max">Max</button>
+          <span class="qty-break" aria-hidden="true"></span>${maxQ > 1 ? `
           ${justOneMarkup({ max: maxQ, attr: 'data-v-one' })}` : ''}
-          <button type="button" class="btn-glitch-primary" data-v-go>
+          <button type="button" class="btn-glitch-primary count-pop-go" data-v-go>
             ${vendorGoLabel(isBuy, vendorQty, unit, buySlots(vendorQty))}
           </button>
         </div>${vendorRefusal ? `

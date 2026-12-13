@@ -105,7 +105,7 @@ import {
   strikeBeamFor,
   strikeDamageFor,
   useBalmPoint,
-} from '../rook-attack.js?v=edeac86a';
+} from '../rook-attack.js?v=7cc71548';
 import { shrinePrimeBonus } from '../imagination-effects.js?v=0731ad34';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { forceMetabolic, gainMetabolic, loseEnergy, loseMood, topUpMetabolic } from '../metabolics.js?v=48f784bf';
@@ -128,7 +128,7 @@ import {
   strikeDamage as mpStrikeDamage,
   syncKeys,
   syncObjs,
-} from '../rook-mp.js?v=57f58ecc';
+} from '../rook-mp.js?v=a03f220d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=9679541b';
 import { migrateClassValue } from '../tools.js?v=ee0007de';
@@ -1997,7 +1997,7 @@ function openOfferPanel(engine, target, { item = '' } = {}) {
       <div class="count-pop-actions">
         <span class="count-pop-esc mp-modern-only"><span class="kcap">Esc</span> back</span>
         ${justOneMarkup({ max: o.count, attr: 'data-rook-count-one', key: true })}
-        <button type="button" class="rook-offer-give" data-rook-count-give></button>
+        <button type="button" class="rook-offer-give count-pop-go" data-rook-count-give></button>
       </div>`;
     pop.querySelector('.count-pop-title').textContent = `Strike with how many ${plural}?`;
     row.after(pop);

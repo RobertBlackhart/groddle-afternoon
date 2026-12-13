@@ -48,8 +48,8 @@ import { scriptFromTag, scriptLabel } from '../teleportation.js?v=9f2e1eec';
 import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=8c7f69c3';
 import { unitRankAt } from '../pack-slots.js?v=be7cf866';
 import { createMinnAccount } from '../minn-account.js?v=6b3646e5';
-import { createItemPicker } from '../ui/item-picker.js?v=f2c2dbc4';
-import { countStart } from '../ui/count-chooser.js?v=de434291';
+import { createItemPicker } from '../ui/item-picker.js?v=3f3721f5';
+import { countStart } from '../ui/count-chooser.js?v=b8570511';
 // The same key as features/index.js: one module instance holds the carried notes.
 import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=c357c19b';
 import { noteDropWire } from '../ground-notes.js?v=8419f4f3';

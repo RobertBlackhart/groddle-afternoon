@@ -83,6 +83,8 @@
   --hud-h: 44px;
   --hud-inset: 8px;
   --hit: 36px;
+  --control-h: 34px; /* COUNTUI: one height for a dialog's controls (the How many chooser: the steps, the count, Max, Cancel, Just One, OK) */
+  --control-h-touch: 40px; /* the same on a phone, a finger's target */
   --slot: 44px;
   --drawer-w: 18.75rem; /* 300 px at the default 16 px font; it grows with a larger browser font, as its rem-sized contents do (#596) */
   --rail-w: 44px;
@@ -983,6 +985,11 @@
   --c-classic-dialog-text: #c4d1d1;       /* FROM FRAME, same frame: the box's body text */
   --c-classic-qty-text: #495e5e;          /* the quantity picker's number (code default): QuantityPickerSpecial.as:344 */
   --c-classic-qty-ring: #e1c38d;          /* its 2 px focus ring (code default): InteractionMenu.as 612-713 */
+  --c-classic-qty-ring-hi: #f1dcb6;       /* the ring's lighter inner pixel (outside_border_c2): InteractionMenu.as 658 */
+  --c-classic-qty-edge: #d7cec0;          /* the count field's 1 px edge (input_border_color): InteractionMenu.as 659 */
+  --c-classic-qty-minus: #cc5644;         /* the field's minus (minus_red.png): QuantityPicker.as 90-99 */
+  --c-classic-qty-plus: #8cb14b;          /* the field's plus (plus_green.png): QuantityPicker.as 102-111 */
+  --c-classic-count-rule: #cbe3e9;        /* the hairline between a count menu's buttons: InteractionMenu.as 621 */
   --c-classic-skill-frame: #cfd0d0;  /* the study bar: ImaginationSkillsUI.as 120-125, 200-211 */
   --c-classic-skill-frame-edge: #b6b7b7;  /* the study bar: ImaginationSkillsUI.as 120-125, 200-211 */
   --c-classic-skill-learn-top: #afca2f;  /* the study bar: ImaginationSkillsUI.as 120-125, 200-211 */
@@ -13754,21 +13761,6 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 }
 [data-ui="modern"] #pack-popover .pack-drop-quantity p { margin: 0 0 var(--sp-3); color: var(--text-muted); font-size: var(--fs-s); }
 [data-ui="modern"] #pack-popover .pack-drop-quantity .pack-eat-title { color: var(--text); font-weight: var(--fw-heavy); font-size: var(--fs-m); }
-[data-ui="modern"] #pack-popover .pack-drop-confirm-row { display: flex; justify-content: flex-end; margin-top: var(--sp-3); }
-[data-ui="modern"] #pack-popover .pack-drop-confirm-row .pack-pop-primary {
-  height: 30px;
-  padding: 0 var(--sp-6);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--accent);
-  color: var(--accent-text);
-  font: inherit;
-  font-size: var(--fs-m);
-  font-weight: var(--fw-heavy);
-  cursor: pointer;
-}
-[data-ui="modern"] #pack-popover .pack-drop-confirm-row .pack-pop-primary:hover { background: var(--accent-hover); }
-[data-ui="modern"] #pack-popover .pack-drop-confirm-row .pack-pop-primary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   [data-ui="modern"] #verb-menu .verb-menu-card,
   [data-ui="modern"] #pack-popover { animation: none; }
@@ -15604,96 +15596,123 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 /* Header words that keep together (js/ui/verb-menu.js phraseMarkup): a number with its word, a · with its phrase. */
 .vm-keep { white-space: nowrap; }
 /* Modern: the verb menu's paper, compact. */
+/* COUNTUI (Austin's review of v0.107.0, 2026-12-13: a storage box's "Deposit how many Planks?" had an
+   oversized count, a + that read as gone, and "Deposit 65" a taller pill crowded at the left beside Just
+   One): every How many is one layout, at every site (the chooser's own classes and the sites' hooks).
+   - One height (--control-h) for every control: the steps, the count, Max, Cancel, Just One and OK.
+   - The step row: − and + the same square, the count as wide as five digits, Max beside it.
+   - The footer under a rule, right-aligned: Back or Cancel (quiet), Just One (outlined), then the one
+     primary, the accent with the verb and the count ("Deposit 65"), always last; the key hint a line
+     of its own under them (CHOOSER1201). A label too long for the row takes its own line, and past
+     the card's width it ends in an ellipsis; on a phone the buttons share the width.
+   - The count's focus is its border and a soft ring in the accent, its selection a tint of the same,
+     so the two never stack as two blues. A step at its end is off: dashed and muted, still legible. */
 [data-ui="modern"] .count-pop { color: var(--text); font-family: var(--font-ui); }
+:root.touch-phone[data-ui="modern"] .count-pop { --control-h: var(--control-h-touch); }
 [data-ui="modern"] .count-pop .count-pop-title,
 [data-ui="modern"] #pack-popover .count-pop .pack-eat-title { margin: 0 0 var(--space-2); color: var(--text); font-size: var(--fs-m); font-weight: var(--fw-heavy); }
 [data-ui="modern"] .count-pop .count-pop-note { margin: 0 0 var(--space-2); color: var(--text-muted); font-size: var(--fs-s); line-height: var(--lh-body); }
 /* A count the player cannot afford (Shake more: not enough energy for that many) says why, and OK is off. */
 [data-ui="modern"] .count-pop .count-pop-note.is-blocked { color: var(--danger); }
-[data-ui="modern"] .count-pop :is(.count-pop-step, .feed-picker-qty-row, .qty-row) { display: flex; align-items: center; justify-content: flex-start; gap: 6px; margin: 0; flex-wrap: nowrap; }
-[data-ui="modern"] .count-pop :is(.count-pop-dec, .count-pop-inc, .feed-picker-qty-step, .qty-row [data-vq="-"], .qty-row [data-vq="+"]) {
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--surface-raised);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--fs-l);
-  font-weight: var(--fw-heavy);
-  line-height: var(--lh-none);
-  cursor: pointer;
-}
-[data-ui="modern"] .count-pop :is(.count-pop-num, .feed-picker-qty-input, [data-vq-val]) {
+[data-ui="modern"] .count-pop :is(.count-pop-step, .feed-picker-qty-row) { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-1); margin: 0; flex-wrap: nowrap; }
+[data-ui="modern"] .count-pop :is(.count-pop-step, .feed-picker-qty-row)[hidden] { display: none; }
+/* Nothing to choose (a most of one): no "1 of 1" either. */
+[data-ui="modern"] .count-pop:has(> .count-pop-step[data-count-single]) > .count-pop-of { display: none; }
+[data-ui="modern"] .count-pop :is(.count-pop-dec, .count-pop-inc, .feed-picker-qty-step, .count-pop-max, .feed-picker-qty-max, .count-pop-num, .feed-picker-qty-input, .count-pop-go, .feed-picker-qty-go, [data-rook-count-give], .count-pop-one, .count-pop-alt, .count-pop-back, .feed-picker-qty-back) {
   box-sizing: border-box;
-  flex: 1 1 auto;
-  min-width: 0;
-  width: 64px;
-  height: 32px;
-  padding: 0 var(--space-1);
+  flex: none;
+  width: auto;
+  height: var(--control-h);
+  min-height: 0;
+  margin: 0;
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-m);
-  background: var(--surface);
+  background: var(--surface-raised);
   color: var(--text);
   font: inherit;
   font-size: var(--fs-m);
   font-weight: var(--fw-heavy);
+  line-height: var(--lh-none);
+  white-space: nowrap;
+  cursor: pointer;
+}
+[data-ui="modern"] .count-pop :is(.count-pop-dec, .count-pop-inc, .feed-picker-qty-step) {
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-h);
+  padding: 0;
+  border-radius: var(--radius-m);
+  font-size: var(--fs-l);
+}
+[data-ui="modern"] .count-pop :is(.count-pop-num, .feed-picker-qty-input) {
+  flex: 0 1 auto;
+  width: calc(var(--control-h) * 2);
+  min-width: calc(var(--control-h) * 1.25);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  font-size: var(--fs-l);
   font-variant-numeric: tabular-nums;
   text-align: center;
+  cursor: text;
+  appearance: textfield;
+  -moz-appearance: textfield;
 }
-[data-ui="modern"] .count-pop :is(.count-pop-max, .feed-picker-qty-max, .qty-row .btn-max) {
-  flex: none;
-  width: auto;
-  height: 32px;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--surface-raised);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--fs-s);
-  font-weight: var(--fw-heavy);
-  cursor: pointer;
+[data-ui="modern"] .count-pop :is(.count-pop-num, .feed-picker-qty-input)::-webkit-inner-spin-button,
+[data-ui="modern"] .count-pop :is(.count-pop-num, .feed-picker-qty-input)::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+[data-ui="modern"] .count-pop :is(.count-pop-num, .feed-picker-qty-input):focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+[data-ui="modern"] .count-pop :is(.count-pop-num, .feed-picker-qty-input)::selection { background: color-mix(in srgb, var(--accent) 24%, transparent); color: var(--text); }
+[data-ui="modern"] .count-pop :is(.count-pop-max, .feed-picker-qty-max) { margin-left: var(--space-1); padding: 0 var(--space-3); border-radius: var(--radius-pill); font-size: var(--fs-s); }
+[data-ui="modern"] .count-pop :is(.count-pop-max, .feed-picker-qty-max)[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+[data-ui="modern"] .count-pop .count-pop-of { margin: var(--space-1) 0 0; color: var(--text-muted); text-align: left; font-size: var(--fs-s); }
+[data-ui="modern"] .count-pop :is(.count-pop-actions, .feed-picker-qty-actions) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
 }
-[data-ui="modern"] .count-pop :is(.count-pop-max, .feed-picker-qty-max)[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
-[data-ui="modern"] .count-pop button:hover:not(:disabled) { background: var(--surface-hover); }
-[data-ui="modern"] .count-pop button:disabled { opacity: 0.45; cursor: default; }
-[data-ui="modern"] .count-pop :is(button, input):focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-[data-ui="modern"] .count-pop :is(.count-pop-num, .feed-picker-qty-input, [data-vq-val]) { appearance: textfield; -moz-appearance: textfield; }
-[data-ui="modern"] .count-pop :is(.count-pop-num, .feed-picker-qty-input, [data-vq-val])::-webkit-inner-spin-button,
-[data-ui="modern"] .count-pop :is(.count-pop-num, .feed-picker-qty-input, [data-vq-val])::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-[data-ui="modern"] .count-pop .count-pop-of { margin: var(--space-1) 0 0; text-align: left; font-size: var(--fs-s); }
-[data-ui="modern"] .count-pop .count-pop-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-1) var(--space-2); margin-top: var(--space-3); }
 /* CHOOSER1201 (Austin's review 2026-12-01: the Fuelmaker's "Esc back" poked past the card's left edge,
    crowded against Just One): in every How many the key hint is a line of its own under the buttons,
-   right-aligned with them, so the buttons keep their row and nothing runs out of the card (the pack's
-   and Feed's own #832 patches, folded into this one rule). */
+   right-aligned with them, so the buttons keep their row and nothing runs out of the card. */
 [data-ui="modern"] .count-pop .count-pop-actions > .count-pop-esc { order: 3; flex: 1 0 100%; justify-content: flex-end; margin: 0; white-space: nowrap; }
-[data-ui="modern"] .count-pop .count-pop-go { height: 30px; padding: 0 var(--sp-6); border: 0; border-radius: var(--radius-pill); background: var(--accent); color: var(--accent-text); font: inherit; font-size: var(--fs-m); font-weight: var(--fw-heavy); cursor: pointer; }
-[data-ui="modern"] .count-pop .count-pop-go:hover:not(:disabled) { background: var(--accent-hover); }
-/* #832: Just One beside OK, an outlined pill as Back is, with its key cap (J) where the chooser shows keys. */
-[data-ui="modern"] .count-pop-one {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 32px;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--border-strong);
+[data-ui="modern"] .count-pop :is(.count-pop-back, .feed-picker-qty-back) { order: 0; padding: 0 var(--space-3); border-color: transparent; border-radius: var(--radius-pill); background: none; color: var(--text-muted); }
+/* #832: Just One beside OK, outlined, with its key cap (J) where the chooser shows keys. */
+[data-ui="modern"] .count-pop-one { order: 1; display: inline-flex; align-items: center; gap: 4px; padding: 0 var(--space-3); border-radius: var(--radius-pill); }
+/* Another way out that is not the count's (a bag's Look inside): outlined, as Just One. */
+[data-ui="modern"] .count-pop .count-pop-alt { order: 1; padding: 0 var(--space-3); border-radius: var(--radius-pill); }
+[data-ui="modern"] .count-pop .count-pop-go,
+[data-ui="modern"] .count-pop :is(.feed-picker-qty-go, [data-rook-count-give]) {
+  order: 2;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 var(--space-4);
+  border-color: var(--accent);
   border-radius: var(--radius-pill);
-  background: var(--surface-raised);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--fs-s);
-  font-weight: var(--fw-heavy);
-  cursor: pointer;
+  background: var(--accent);
+  color: var(--accent-text);
+  box-shadow: var(--shadow-1);
 }
-[data-ui="modern"] .count-pop-one:hover:not(:disabled) { background: var(--surface-hover); }
-[data-ui="modern"] .count-pop .count-pop-back { height: 30px; padding: 0 var(--sp-5); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--text); font: inherit; font-size: var(--fs-s); font-weight: var(--fw-bold); cursor: pointer; }
+[data-ui="modern"] .count-pop button:hover:not(:disabled) { background: var(--surface-hover); }
+[data-ui="modern"] .count-pop :is(.count-pop-go, .feed-picker-qty-go, [data-rook-count-give]):hover:not(:disabled) { border-color: var(--accent-hover); background: var(--accent-hover); }
+[data-ui="modern"] .count-pop :is(.count-pop-back, .feed-picker-qty-back):hover { color: var(--text); }
+[data-ui="modern"] .count-pop button:disabled { opacity: 1; border-style: dashed; border-color: var(--border); background: var(--surface-sunken); color: var(--text-subtle); box-shadow: none; cursor: default; }
+[data-ui="modern"] .count-pop button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* A phone (or a window as narrow as one): the buttons share the row's width, OK the most of it. */
+@media (max-width: 480px) {
+  [data-ui="modern"] .count-pop :is(.count-pop-actions, .feed-picker-qty-actions) > :is(button, .count-pop-one) { flex: 1 1 auto; justify-content: center; }
+  [data-ui="modern"] .count-pop :is(.count-pop-actions, .feed-picker-qty-actions) > :is(.count-pop-go, .feed-picker-qty-go, [data-rook-count-give]) { flex: 2 1 auto; }
+}
+:root.touch-phone[data-ui="modern"] .count-pop :is(.count-pop-actions, .feed-picker-qty-actions) > :is(button, .count-pop-one) { flex: 1 1 auto; justify-content: center; }
+:root.touch-phone[data-ui="modern"] .count-pop :is(.count-pop-actions, .feed-picker-qty-actions) > :is(.count-pop-go, .feed-picker-qty-go, [data-rook-count-give]) { flex: 2 1 auto; }
+/* Make and a shrine's Donate (game.js): the step row and the verb on one line, the verb at the right. */
+[data-ui="modern"] .qty-row.count-pop { align-items: center; gap: var(--space-2); }
+[data-ui="modern"] .qty-row.count-pop > .count-pop-go { margin-left: auto; }
 [data-ui="modern"] #verb-menu .vm-count-li { padding: var(--sp-3) var(--sp-4) var(--sp-2); }
 [data-ui="modern"] .count-pop .count-pop-esc { display: inline-flex; align-items: center; gap: 4px; margin: 0 auto 0 0; color: var(--text-muted); font-size: var(--fs-s); }
 [data-ui="modern"] .count-pop .kcap {
@@ -15710,29 +15729,10 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-xs);
 }
-[data-ui="modern"] .count-pop :is(.feed-picker-qty-go, .qty-row .btn-glitch-primary, [data-v-go], [data-rook-count-give]) {
-  flex: none;
-  width: auto;
-  height: 32px;
-  margin: 0;
-  padding: 0 var(--space-4);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-pill);
-  background: var(--accent);
-  color: var(--accent-text);
-  font: inherit;
-  font-size: var(--fs-m);
-  font-weight: var(--fw-heavy);
-  white-space: nowrap;
-  cursor: pointer;
-}
-[data-ui="modern"] .count-pop :is(.feed-picker-qty-go, [data-v-go], [data-rook-count-give]):hover:not(:disabled) { background: var(--accent-hover); }
-[data-ui="modern"] .count-pop .feed-picker-qty-back { height: 32px; padding: 0 var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--text); font: inherit; font-size: var(--fs-s); font-weight: var(--fw-heavy); }
-/* The pack's Eat more and Drop: in the stack's own card, by its slot. */
+/* The pack's Eat more: its quick picks above the step row. */
 [data-ui="modern"] #pack-popover .count-pop .pack-eat-choices { gap: 4px; margin-bottom: var(--space-2); }
 [data-ui="modern"] #pack-popover .count-pop .pack-eat-choice { min-height: 28px; padding: 0 var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font-size: var(--fs-s); font-weight: var(--fw-heavy); }
 [data-ui="modern"] #pack-popover .count-pop .pack-eat-choice.is-selected { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
-[data-ui="modern"] #pack-popover .count-pop .count-pop-actions { margin-top: var(--space-3); }
 /* Feed (Incubate, Deposit): the picker by the thing, as its verb menu was (placeMenuAtTarget). */
 [data-ui="modern"] #game-root #feed-picker {
   --vm-w: 300px;
@@ -15770,7 +15770,6 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 [data-ui="modern"] #feed-picker .feed-picker-qty { grid-template-columns: 44px minmax(0, 1fr); gap: var(--space-2) var(--space-3); padding: 0; }
 [data-ui="modern"] #feed-picker .feed-picker-qty-icon { width: 44px; height: 44px; padding: 4px; border: 1px solid var(--border); border-radius: var(--radius-m); background: var(--surface); }
 [data-ui="modern"] #feed-picker .feed-picker-qty-label { margin: 0 0 var(--space-2); color: var(--text-muted); font-size: var(--fs-s); font-weight: var(--fw-bold); }
-[data-ui="modern"] #feed-picker .feed-picker-qty-actions { margin-top: var(--space-1); }
 [data-ui="modern"] #feed-picker:has(.feed-picker-qty:not([hidden])) :is(.verb-menu-sub, .verb-menu-hint) { display: none; }
 [data-ui="modern"] #feed-picker .vm-ptr { display: none; }
 /* Buy and Sell: a popover under its tile on the shelf, its tail pointing at the tile. */
@@ -15807,12 +15806,14 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 [data-ui="modern"] #vendor-panel .vendor-detail.count-pop .vendor-detail-icon { width: 44px; height: 44px; }
 [data-ui="modern"] #vendor-panel .vendor-detail.count-pop .vendor-detail-icon img { max-width: 34px; max-height: 34px; }
 [data-ui="modern"] #vendor-panel .vendor-detail.count-pop .vendor-detail-body h3 { font-size: var(--fs-m); }
-[data-ui="modern"] #vendor-panel .vendor-detail.count-pop .qty-row { flex-wrap: wrap; margin-top: var(--space-2); }
-[data-ui="modern"] #vendor-panel .vendor-detail.count-pop .qty-row .btn-glitch-primary { flex: 1 0 100%; margin-top: var(--space-1); }
-/* #832: Just One and Buy share the second line. */
-[data-ui="modern"] #vendor-panel .vendor-detail.count-pop .qty-row .qty-break { display: block; flex: 0 0 100%; height: 0; }
-[data-ui="modern"] #vendor-panel .vendor-detail.count-pop .qty-row .count-pop-one { margin-top: var(--space-1); }
-[data-ui="modern"] #vendor-panel .vendor-detail.count-pop .qty-row .count-pop-one + .btn-glitch-primary { flex: 1 1 0; }
+/* COUNTUI: the step row, then a rule (the row's .qty-break), then Just One and Buy or Sell on the right,
+   as every How many's footer. A count of one shows only the footer. */
+[data-ui="modern"] #vendor-panel .vendor-detail.count-pop .qty-row { flex-wrap: wrap; gap: var(--space-1); margin: var(--space-2) 0 0; }
+[data-ui="modern"] #vendor-panel .vendor-detail.count-pop .qty-row .qty-break { display: block; flex: 0 0 100%; height: 0; margin: var(--space-2) 0 var(--space-1); border-top: 1px solid var(--border); }
+[data-ui="modern"] #vendor-panel .vendor-detail.count-pop .qty-row .qty-break + * { margin-left: auto; }
+[data-ui="modern"] #vendor-panel .vendor-detail.count-pop .qty-row .count-pop-one + .count-pop-go { margin-left: var(--space-1); }
+[data-ui="modern"] #vendor-panel .vendor-detail.count-pop .qty-row[data-count-single] > :is(.count-pop-dec, .count-pop-num, .count-pop-inc, .count-pop-max) { display: none; }
+[data-ui="modern"] #vendor-panel .vendor-detail.count-pop .qty-row[data-count-single] .qty-break { margin-top: 0; }
 [data-ui="modern"] #vendor-panel .vendor-detail.count-pop .count-pop-esc { margin: var(--space-2) 0 0; }
 /* G861 (#419): Esc is the way back to the shelf, and a phone has neither the key nor its hint, so the
    pop's Back (data-v-back, the Classic panel's button) shows there as a close in its corner. */

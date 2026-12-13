@@ -130,9 +130,9 @@ describe('the street', () => {
   });
 
   it('both skins draw it', () => {
-    assert.match(read('public/style.css'), /\[data-ui="modern"\] \.count-pop \.count-pop-go \{/);
-    assert.match(read('public/css/classic.css'), /\.count-pop-go, \.count-pop-back\) \{/);
-    assert.match(read('public/css/classic.css'), /\.count-pop \.count-pop-go \{/);
+    assert.match(read('public/style.css'), /\[data-ui="modern"\] \.count-pop \.count-pop-go,\n/);
+    assert.match(read('public/css/classic.css'), /\.count-pop-go, \.count-pop-back, \.count-pop-alt\) \{/);
+    assert.match(read('public/css/classic.css'), /\.count-pop :is\(\.count-pop-go, \.feed-picker-qty-go\) \{/);
     assert.match(read('public/css/classic.css'), /\[data-stack-count-panel\]/);
   });
 });

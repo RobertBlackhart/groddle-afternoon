@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ROOK_HIDDEN_HUBS, streetIsRookable } from '../public/js/rook-attack.js?v=edeac86a';
+import { ROOK_HIDDEN_HUBS, streetIsRookable } from '../public/js/rook-attack.js?v=7cc71548';
 import { GENTLE_ISLAND_TSIDS } from '../public/js/newxp.js?v=f25543e2';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 

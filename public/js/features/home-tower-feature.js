@@ -127,7 +127,7 @@ import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { pieceUrl } from '../home-wallpaper.js?v=b7f30312';
 import { wantsHiresDecos } from '../deco-hires.js?v=44d29109';
 import { WOTD_TEXT } from '../wine-pour.js?v=6daa23a7';
-import { bindCountField, countFromField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, syncCountStep } from '../ui/count-chooser.js?v=de434291';
+import { bindCountField, countFromField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, syncCountStep } from '../ui/count-chooser.js?v=b8570511';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
@@ -1034,8 +1034,6 @@ const CSS = `
 .ht-note{margin:.45rem 0 0;font-size:var(--fs-sm);color:var(--c-sand-51b)}
 .ht-foot{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);flex-wrap:wrap}
 .ht-give{display:flex;align-items:center;justify-content:flex-end;gap:var(--sp-3);flex-wrap:wrap}
-.ht-give .count-pop-step{gap:var(--sp-2)}
-.ht-card .ht-give .count-pop-step button{padding:.3rem var(--sp-3)}
 @media (max-width:480px){.ht-styles{grid-template-columns:repeat(2,1fr)}.ht-row{grid-template-columns:28px 1fr}.ht-row>div:last-child{grid-column:1/-1}}
 `;
 
@@ -1242,8 +1240,9 @@ function getItLink(engine, subject) {
  */
 function givePicker(engine, r, max, why = '') {
   const top = Math.max(0, Math.floor(Number(max) || 0));
-  const box = el('div', { class: 'ht-give', dataset: { htGive: r.id } });
-  const go = el('button', { type: 'button', class: 'primary', dataset: { htAct: 'give' } }, 'Add');
+  // COUNTUI: the shared How many look (js/ui/count-chooser.js): the step row, Just One, then Add (appended last).
+  const box = el('div', { class: 'ht-give count-pop', dataset: { htGive: r.id } });
+  const go = el('button', { type: 'button', class: 'primary count-pop-go', dataset: { htAct: 'give' } }, 'Add');
   if (!top) {
     if (why) markOff(go, why);
     else go.disabled = true;
