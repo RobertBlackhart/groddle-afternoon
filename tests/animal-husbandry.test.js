@@ -52,11 +52,11 @@ import {
   stepHogtie,
   stickPlaceState,
   takePlop,
-} from '../public/js/animal-husbandry.js?v=5b1e433a';
-import { animalStatusLabel, piggyFeedTip, pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount, listAnimalFeedOptions, createAnimalState } from '../public/js/animals.js?v=f9050da4';
-import { getVerbsFor, runVerb } from '../public/content.js?v=e4d8df80';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=03c8dce0';
-import { animalHusbandryFeature, batterflyPlacementGroups, normalizeHusbandrySlot } from '../public/js/features/animal-husbandry-feature.js?v=49604a1d';
+} from '../public/js/animal-husbandry.js?v=1b5b710f';
+import { animalStatusLabel, piggyFeedTip, pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount, listAnimalFeedOptions, createAnimalState } from '../public/js/animals.js?v=ffe34192';
+import { getVerbsFor, runVerb } from '../public/content.js?v=c290c2e7';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=cd117abb';
+import { animalHusbandryFeature, batterflyPlacementGroups, normalizeHusbandrySlot } from '../public/js/features/animal-husbandry-feature.js?v=34906b22';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicDir = join(here, '../public');

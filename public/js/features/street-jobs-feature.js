@@ -172,7 +172,7 @@ import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_ST
 import { HALL_ART_BUILDINGS, HALL_LIBRARY, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun, hallUpgradeId } from '../group-hall-upgrades.js?v=6c6d4ed3';
 import { hallDemo, hallDemoRows } from '../hall-demo.js?v=13625e0e';
 import { HALL_STREET_TEXT, hallStreetOf, hallStreetJob, memberHallGroup } from '../group-hall-street.js?v=7ac4a39d';
-import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=17ceb6ed';
+import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=4aad2efc';
 import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=22efaeb3';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=44d29109';
 import { signWords } from '../deco-sign.js?v=9fc97969';

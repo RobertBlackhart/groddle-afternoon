@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SEASONAL_STOCK } from '../public/js/seasons.js?v=ca90f140';
-import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=eaa71fda';
+import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=80ece90e';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=77427d57';
 import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=b6993ffd';
 import { createInventory, countItem } from '../public/js/inventory.js?v=a765eb41';

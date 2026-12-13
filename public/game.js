@@ -9,9 +9,9 @@ import './js/qa-roofs.js?v=aa6d02e6';
 // Treehouse QA (solo): ?qa=treehouse and its kin fill in a home and no quest offer (js/qa-treehouse.js).
 import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=e4d8df80';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=c290c2e7';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=0f3aaf0e';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=b93aba33';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=059c75e5';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1280,6 +1280,7 @@ import { bindContextTrigger, createContextMenu, isContextMenuKey as isMenuKey, M
 import { bindCountField, countKeyValue, countStart, countStepMarkup, createCountChooser, focusedCountField, heldPress, isJustOneKey, justOneMarkup, keepCountCaret, openCountField, restoreCountCaret, saveCountCaret, typedCount } from './js/ui/count-chooser.js?v=de434291';
 import { createScrollKeep } from './js/ui/scroll-keep.js?v=106bd42d';
 import { actVerbMenu, bindVerbMenu, centerVerbMenu, chooseVerbRow, dropVerbMenuActs, fitPickGrid, fitVerbMenuRows, focusVerbRow, lockedReasonLine, lockVerbMenuSize, makePickTile, makeVerbRow, pickGridCols, placeVerbMenu, plainWords, refuseVerbRow, setPhraseText, setVerbMenuIcon, setVerbMenuNoDetail, settleVerbMenu, stepVerbRow, syncVerbDetail, verbMenuKey, verbMenuLocked, verbMenuWaiting, verbRowAttrs, verbRowInner, verbRowKeys } from './js/ui/verb-menu.js?v=c4efbb3b';
+import { sortPackRows } from './js/pack-verb-order.js?v=aea7450a';
 import { createPromptSettler, promptId, promptSideStep } from './js/prompt-settle.js?v=cb790f3a';
 import { createWorldTip } from './js/world-tip.js?v=3c97c58b';
 import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=66f39eaf';
@@ -1289,7 +1290,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=7b901fd2';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=879344c8';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=1097be5e';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=47286536';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1324,7 +1325,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=c80da7d4';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=80b12cf0';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -6730,7 +6731,7 @@ function renderPackPopover(classTsid, anchor = null) {
   // VERBS: the stack's menu is the verb menu (js/ui/verb-menu.js): one line per thing to do, its key
   // cap and its energy cost or what it gives; what a row does (or why it can't) is the footer line.
   /** @type {{ attrs: string, cls?: string, label: string, cost?: number, gain?: string, next?: boolean, disabled?: boolean, tip?: string, reason?: string }[]} */
-  const rows = [];
+  let rows = [];
   const bearState = isEmotionalBear
     ? `${bearUpgradeLabels.length ? `Upgraded with ${bearUpgradeLabels.join(' + ')}` : 'Plain Emotional Bear'} · ${emotionalBearState.totalEmotes} social ${emotionalBearState.totalEmotes === 1 ? 'emote' : 'emotes'} · daily cheer ${emotionalBearState.anthropomorphizedDay === getGameDayKey(Date.now()) ? 'used' : 'ready'}`
     : '';
@@ -6763,6 +6764,8 @@ function renderPackPopover(classTsid, anchor = null) {
           attrs: `data-bear-upgrade="${upgrade}"`,
           cls: 'pack-bear-upgrade',
           label,
+          // #1263: emotional_bear.js upgrade_lips (61) and upgrade_moon (60).
+          sortVerb: upgrade === 'kiss' ? 'upgrade with some lips' : 'upgrade with a moon',
           disabled: !quote.ok,
           tip: `Consume ${upgrade === 'kiss' ? 'Lips' : 'one Moon'} from your pack`,
           reason: `Buy ${upgrade === 'kiss' ? 'Lips' : 'a Moon'} from a Toy Vendor`,
@@ -6931,7 +6934,7 @@ function renderPackPopover(classTsid, anchor = null) {
   // emblem_base `spend` (sort_on 54, before Caress): unlock its skill or speed up study.
   const emblemSpend = emblemSpendVerb(classTsid);
 
-  // The rows, in the card's old order.
+  // The rows, sorted once below by their source verb's sort_on (#1263, js/pack-verb-order.js).
   const useEffects = effectWords(useInfo.effects);
   const useGain = useInfo.effects?.energy > 0 ? `+${useInfo.effects.energy}` : useEffects[0] || '';
   const useTip = [
@@ -6942,17 +6945,17 @@ function renderPackPopover(classTsid, anchor = null) {
     useInfo.usable && !slot.isTool ? `Shift-click the stack to ${String(useInfo.verb).toLowerCase()} one straight away` : '',
   ].filter(Boolean).join(' · ');
   if (musicblockDef) {
-    rows.push({ attrs: 'data-pack-play data-musicblock-collection', cls: 'pack-pop-primary', label: 'Play tune', cost: 2, tip: [`+2 mood, fresh tune +${musicblockDef.freshXp} iMG`, collectionNote].filter(Boolean).join(' · ') });
+    rows.push({ attrs: 'data-pack-play data-musicblock-collection', cls: 'pack-pop-primary', label: 'Play tune', sortVerb: 'play', cost: 2, tip: [`+2 mood, fresh tune +${musicblockDef.freshXp} iMG`, collectionNote].filter(Boolean).join(' · ') });
   }
   if (useInfo.usable) {
     const gateOk = !(useInfo.food && !useInfo.food.gate.ok);
-    rows.push({ attrs: 'data-pack-use', cls: 'pack-pop-primary', label: `${useInfo.verb}${useInfo.singleAction || slot.count <= 1 ? '' : ' one'}`, gain: useInfo.effects?.energy < 0 ? '' : useGain, cost: useInfo.effects?.energy < 0 ? -useInfo.effects.energy : 0, disabled: !gateOk, reason: useInfo.food?.gate?.reason || '', tip: useTip });
+    rows.push({ attrs: 'data-pack-use', cls: 'pack-pop-primary', label: `${useInfo.verb}${useInfo.singleAction || slot.count <= 1 ? '' : ' one'}`, sortVerb: useInfo.verb, gain: useInfo.effects?.energy < 0 ? '' : useGain, cost: useInfo.effects?.energy < 0 ? -useInfo.effects.energy : 0, disabled: !gateOk, reason: useInfo.food?.gate?.reason || '', tip: useTip });
   }
   if ((useInfo.paradise || useInfo.buff || useInfo.showDisabled) && !useInfo.usable) {
-    rows.push({ attrs: 'data-pack-use data-pack-use-block', cls: 'pack-pop-primary', label: useInfo.verb, disabled: true, reason: useInfo.reason, tip: buffWords });
+    rows.push({ attrs: 'data-pack-use data-pack-use-block', cls: 'pack-pop-primary', label: useInfo.verb, sortVerb: useInfo.verb, disabled: true, reason: useInfo.reason, tip: buffWords });
   }
   if (useInfo.paradise) rows.push({ attrs: 'data-pack-eat-ticket', cls: 'pack-bear-action', label: 'Eat one', tip: PARADISE_TICKET_EAT.tooltip });
-  if (eatMany) rows.push({ attrs: 'data-pack-eat-many', cls: 'pack-eat-more', label: `${eatMany.verb} more`, next: true, tip: `Choose how many to ${eatVerbLower}` });
+  if (eatMany) rows.push({ attrs: 'data-pack-eat-many', cls: 'pack-eat-more', label: `${eatMany.verb} more`, sortAfter: true, next: true, tip: `Choose how many to ${eatVerbLower}` });
   rows.push(...bearActionRows);
   if (bearReminisceRow) rows.push(bearReminisceRow);
   rows.push(...bearUpgradeRows);
@@ -6962,6 +6965,7 @@ function renderPackPopover(classTsid, anchor = null) {
       attrs: 'data-pack-repair',
       cls: 'pack-pop-repair',
       label: repairQuote?.ok ? 'Repair' : 'Repair (unavailable)',
+      sortVerb: 'repair',
       cost: repairPlan?.ok ? repairPlan.energy : repairQuote?.ok ? repairQuote.energy : 0,
       disabled: !canRepair,
       tip: repairTip,
@@ -6984,6 +6988,13 @@ function renderPackPopover(classTsid, anchor = null) {
     ...(typeof verb.current === 'boolean' ? { current: verb.current } : {}),
     // G1246: a choice's picture (a bag's sorts: each sort's icon, '' keeps the room for one).
     ...(typeof verb.icon === 'string' ? { icon: verb.icon } : {}),
+    ...sortHints(verb),
+  });
+  // #1263: a feature verb's place in the sort (its GSJS name when the label is not it, its own number, or first).
+  const sortHints = (verb) => ({
+    ...(verb.sortVerb ? { sortVerb: verb.sortVerb } : {}),
+    ...(Number.isFinite(verb.sortOn) ? { sortOn: verb.sortOn } : {}),
+    ...(verb.first === true ? { first: true } : {}),
   });
   let subVerb = null;
   let countVerb = null;
@@ -7000,6 +7011,7 @@ function renderPackPopover(classTsid, anchor = null) {
         attrs: `data-feature-pack-count="${escapeHtml(verb.id)}" data-feature-id="${escapeHtml(verb.featureId)}"`,
         cls: 'pack-bear-action pack-feature-verb pack-feature-count',
         label: verb.label,
+        ...sortHints(verb),
         next: true,
         disabled: verb.enabled === false,
         reason: verb.reason || '',
@@ -7013,6 +7025,7 @@ function renderPackPopover(classTsid, anchor = null) {
         attrs: `data-feature-pack-sub="${escapeHtml(verb.id)}"`,
         cls: 'pack-bear-action pack-feature-verb',
         label: verb.label,
+        ...sortHints(verb),
         next: true,
         disabled: verb.enabled === false,
         reason: verb.reason || '',
@@ -7047,8 +7060,9 @@ function renderPackPopover(classTsid, anchor = null) {
       })()
     : '';
   // test_tube.js 274-283: Experiment is the Test Tube's verb, before any compound is known.
-  if (slot.isTool && classTsid === EXPERIMENT_TOOL) rows.push({ attrs: 'data-pack-make', label: makeLabel, tip: experimentTooltip(knownCompoundIds().length) });
-  else if (recipeTarget) rows.push({ attrs: 'data-pack-make', label: makeLabel, tip: recipeNote ? `${recipeNote} · opens Make` : 'Opens Make' });
+  // Make, Drop and Sell close the card in that order (sortTail: js/pack-verb-order.js).
+  if (slot.isTool && classTsid === EXPERIMENT_TOOL) rows.push({ attrs: 'data-pack-make', label: makeLabel, sortTail: true, tip: experimentTooltip(knownCompoundIds().length) });
+  else if (recipeTarget) rows.push({ attrs: 'data-pack-make', label: makeLabel, sortTail: true, tip: recipeNote ? `${recipeNote} · opens Make` : 'Opens Make' });
   const dropBlock = packDropBlockReason(classTsid);
   // takeable_drop_conditions {state: null}: an element's menu has no Drop row at all (element_red.js 143-145).
   // A class whose feature has a drop verb of its own (the Crafty Bot's, npc_crafty_bot.js 323-342) shows that one.
@@ -7056,6 +7070,7 @@ function renderPackPopover(classTsid, anchor = null) {
   if (!isElementClass(classTsid) && !DROP_HIDDEN.has(classTsid) && !features.query('packOwnDrop', classTsid, engine)) rows.push({
     attrs: 'data-pack-drop',
     label: 'Drop',
+    sortTail: true,
     next: stackCount > 1,
     disabled: Boolean(dropBlock),
     reason: dropBlock || '',
@@ -7063,11 +7078,13 @@ function renderPackPopover(classTsid, anchor = null) {
   });
   // Report #79 (Austin 2026-11-11, "Refuse: empty it first"): this bag's Sell is greyed while it holds anything.
   const sellBlock = canSellHere && isBagClass(classTsid) && features.query('packSaleBags', classTsid, engine, packSelectedBag || '') === 0 ? VENDOR_BAG_HOLDS : '';
-  if (canSellHere) rows.push({ attrs: 'data-pack-sell', cls: 'pack-pop-sell', label: 'Sell', gain: priceText(sellPrice), tip: `Sell one to this vendor for ${sellPrice} currants`, disabled: Boolean(sellBlock), reason: sellBlock });
+  if (canSellHere) rows.push({ attrs: 'data-pack-sell', cls: 'pack-pop-sell', label: 'Sell', sortTail: true, gain: priceText(sellPrice), tip: `Sell one to this vendor for ${sellPrice} currants`, disabled: Boolean(sellBlock), reason: sellBlock });
 
   // Eat more and Drop (more than one) are second levels: a back row (0 or Backspace) and the count.
   // A feature verb's level (a bag's Sort) is a back row and its verbs, picked as any row is (1-9).
   const level = eatPrompt ? 'eat' : dropPrompt ? 'drop' : subVerb ? 'sub' : countPrompt ? 'count' : '';
+  // #1263: one order for every item, the 2012 client's (sort_on, then label); the numbers follow it.
+  rows = sortPackRows(classTsid, rows);
   const keys = verbRowKeys(rows);
   const rowMarkup = (row, key) => `<button type="button" class="vm-row${row.cls ? ` ${row.cls}` : ''}" ${row.attrs} ${verbRowAttrs(row)}>${verbRowInner({ ...row, key })}</button>`;
   const subRows = level === 'sub'

@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { runVerb } from '../public/content.js?v=e4d8df80';
+import { runVerb } from '../public/content.js?v=c290c2e7';
 import { createInventory, countItem } from '../public/js/inventory.js?v=a765eb41';
 import { createMineRock, setMiningBuffs } from '../public/js/mining.js?v=2990c86b';
 import { createToolConditionState } from '../public/js/tools.js?v=281b0431';

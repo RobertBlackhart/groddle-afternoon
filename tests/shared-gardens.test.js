@@ -13,7 +13,7 @@ import { describe, it } from 'node:test';
 import { SEED_CATALOG, createGarden, harvestPlot, plantPlot, tickGarden, waterAllPlots, waterPlot } from '../public/js/garden.js?v=ce1472e7';
 import { GARDEN_LOCK_MS, HALL_GARDEN_STREETS, LOCK_LINE, SHARED_GARDEN_STREETS, applyPlot, isSharedGardenStreet, localPlot, lockedFor, parsePlotId, plotId, rollPasses } from '../public/js/shared-gardens.js?v=c5d0c2c5';
 import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=efb305a7';
-import { FEATURES } from '../public/js/features/index.js?v=b93aba33';
+import { FEATURES } from '../public/js/features/index.js?v=059c75e5';
 import { mgDetails, potionPlotCount, potionTooTired } from '../public/js/master-garden.js?v=4c0d6c9f';
 // A fresh pick's save waits for the server's receipt (GRANT_SAVE_DELAY_MS): the tests wait it out.
 const settle = () => new Promise((res) => setTimeout(res, 2700));
@@ -233,7 +233,7 @@ describe('the feature', () => {
   });
 
   it('Austin 2026-11-25: the shared bed\'s Water all row costs the plots it will send, not one plot\'s 2', async (t) => {
-    const { getVerbsFor } = await import('../public/content.js?v=e4d8df80');
+    const { getVerbsFor } = await import('../public/content.js?v=c290c2e7');
     const { gardenActionProfile } = await import('../public/js/garden.js?v=ce1472e7');
     const cost = gardenActionProfile('default', 'water', []).energy;
     t.mock.method(Math, 'random', () => 0);
