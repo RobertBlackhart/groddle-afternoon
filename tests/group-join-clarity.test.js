@@ -3,6 +3,9 @@
  * then did not know which group it was: its name was not what it was called in chat, "You joined X." showed
  * for 3 seconds, and when its chat started talking he took it for an older group of his.
  * - Joining says which group, where its chat went and how to leave, and stays up for JOINED_MS.
+ * - The invitation card and the Invitations list say what the group is: public or private, and its
+ *   description (the site's invites carry both, Groups::card; the server's group_invited the name only,
+ *   so the card waits for the list).
  * The site's side (who sent the invitation, kept on the membership) is tests/group-join-site.test.js.
  * Run: node --test tests/group-join-clarity.test.js
  */
@@ -11,7 +14,7 @@ import assert from 'node:assert/strict';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
 import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=55e6e9a9';
 import { createNotifier } from '../public/js/notify.js?v=c9d79ec5';
-import { GROUP_TEXT, JOINED_MS } from '../public/js/groups.js?v=4baf2bb2';
+import { GROUP_TEXT, INVITE_CARD_DESCRIPTION_MAX, JOINED_MS, inviteCardParts } from '../public/js/groups.js?v=df508ff4';
 
 const GROUP = (id, name, more = {}) => ({ id, name, description: '', mode: 'public', members: 3, role: 'member', ...more });
 const site = {
@@ -54,6 +57,8 @@ describe('joining a group says which one, and how to leave it (groupjoin)', () =
   let events;
   let prompts;
   let doc;
+  let theClient;
+  const client = () => theClient;
 
   before(async () => {
     for (const k of ['document', 'fetch', 'addEventListener', 'groddleGroups', 'groddleSocial', 'GRODDLE_MP_BOOT', 'CSS', 'requestAnimationFrame']) saved[k] = globalThis[k];
@@ -90,7 +95,8 @@ describe('joining a group says which one, and how to leave it (groupjoin)', () =
     let drawer = null;
     const notifier = createNotifier({ onChange: () => drawer?.update() });
     drawer = mountSocialDrawer({ root: t.game, dock: t.dock, notifier, mode: 'online', storage: store, width: () => 402, streetName: () => 'Your Home Street' });
-    const client = fakeClient();
+    theClient = fakeClient();
+    const client = theClient;
     events = [];
     prompts = [];
     const engine = {
@@ -128,5 +134,60 @@ describe('joining a group says which one, and how to leave it (groupjoin)', () =
     const said = GROUP_TEXT.joined('Doon-Doon-Doon');
     assert.deepEqual(events.filter((e) => e.toast), [{ toast: said, ms: JOINED_MS }]);
     assert.ok(g.chats.has('group:9'), 'its chat opened, as the line says');
+  });
+
+  it('the invitation card names the group in bold and says what it is, from the list', async () => {
+    site.invites = [GROUP(15, 'Doon-Doon-Doon', { mode: 'private', description: 'Quoin runs on Sundays.', invitedBy: { id: 2, name: 'Bo' } })];
+    prompts.length = 0;
+    events.length = 0;
+    client().msg({ t: 'group_invited', group: 15, name: 'Doon-Doon-Doon', by: 'Bo' });
+    assert.deepEqual(events, [{ activity: GROUP_TEXT.invitedYouJoin('Bo', 'Doon-Doon-Doon') }], 'the Activity line at once');
+    await wait();
+    assert.equal(prompts.length, 1);
+    assert.equal(prompts[0].text, 'Bo invited you to join Doon-Doon-Doon, a private group: "Quoin runs on Sundays."');
+    assert.deepEqual(prompts[0].parts, ['Bo invited you to join ', { b: 'Doon-Doon-Doon' }, ', a private group: "Quoin runs on Sundays."']);
+    assert.deepEqual(prompts[0].choices.map((c) => c.label), [GROUP_TEXT.inviteLater, GROUP_TEXT.seeInvite]);
+  });
+
+  it('the card says public with no description, cuts a long one, and names the group alone without the list', () => {
+    assert.equal(GROUP_TEXT.invitedCard('Bo', 'Zebra Club', { mode: 'public', description: '' }), 'Bo invited you to join Zebra Club, a public group.');
+    assert.equal(GROUP_TEXT.invitedCard('Bo', 'Zebra Club', null), 'Bo invited you to join Zebra Club.');
+    const long = GROUP_TEXT.invitedCard('Bo', 'Zebra Club', { mode: 'public', description: 'stripes '.repeat(40) });
+    const quoted = long.match(/"(.*)"$/)[1];
+    assert.ok(quoted.length <= INVITE_CARD_DESCRIPTION_MAX && quoted.endsWith('\u2026'), quoted);
+  });
+
+  it('an invitation joined in another window meanwhile asks nothing', async () => {
+    site.invites = [];
+    site.groups.push(GROUP(16, 'Elsewhere'));
+    prompts.length = 0;
+    client().msg({ t: 'group_invited', group: 16, name: 'Elsewhere', by: 'Bo' });
+    await wait();
+    assert.equal(prompts.length, 0);
+  });
+
+  it('the Invitations list shows each group\'s description whole, above who sent it, with Public or Private', async () => {
+    site.invites = [
+      GROUP(15, 'Doon-Doon-Doon', { mode: 'private', description: 'Quoin runs on Sundays, then tea at the hall.', invitedBy: { id: 2, name: 'Bo' } }),
+      GROUP(17, 'Plain', { mode: 'public', description: '', invitedBy: { id: 2, name: 'Bo' } }),
+    ];
+    await g.refresh();
+    g.openPanel();
+    await wait();
+    const rows = doc.body.querySelector('[data-groups-invites]');
+    assert.ok(rows, 'the Invitations section');
+    const row = rows.querySelector('[data-group="15"]');
+    const desc = row.querySelector('[data-group-desc="15"]');
+    assert.equal(desc?.textContent, 'Quoin runs on Sundays, then tea at the hall.');
+    assert.equal(row.querySelector('.sw-l2').textContent, 'Quoin runs on Sundays, then tea at the hall.Invited by Bo · 3 members');
+    assert.ok(row.classList.contains('is-full'), 'the whole description, wrapped, not cut to one line');
+    assert.equal(row.getAttribute('title'), null, 'no tooltip-only text');
+    assert.match(row.querySelector('.sw-l1').textContent, /Private/);
+    const plain = rows.querySelector('[data-group="17"]');
+    assert.equal(plain.querySelector('[data-group-desc]'), null, 'no description: no empty line');
+    assert.equal(plain.querySelector('.sw-l2').textContent, 'Invited by Bo · 3 members');
+    assert.match(plain.querySelector('.sw-l1').textContent, /Public/);
+    assert.ok(row.querySelector('[data-group-accept="15"]'), 'Join is on the row');
+    g.closePanel();
   });
 });

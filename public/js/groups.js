@@ -108,8 +108,9 @@ export const GROUP_TEXT = Object.freeze({
   invitedYou: (who, group) => `${who} invited you to ${group}.`,
   // Austin 2026-12-02: the toast and Activity line when an invitation comes (the server's group_invited).
   invitedYouJoin: (who, group) => `${who} invited you to ${group}. Join it from Menu, Groups.`,
-  // hallux: the invitation asks, with a way straight to it.
-  invitedCard: (who, group) => `${who} invited you to join ${group}.`,
+  // hallux: the invitation asks, with a way straight to it. groupjoin (Austin 2026-12-12): and says what the
+  // group is (public or private, its description) when the list has it (inviteCardParts).
+  invitedCard: (who, group, info = null) => inviteCardParts(who, group, info).map((p) => (typeof p === 'string' ? p : p.b)).join(''),
   seeInvite: 'See invitation',
   inviteLater: 'Later',
   invitesWaiting: (n) => `${n} group ${n === 1 ? 'invitation' : 'invitations'} waiting`,
@@ -180,6 +181,25 @@ export const GROUP_TEXT = Object.freeze({
   /** where: sitePageWhere (js/site-pages.js): over the game or in a new tab. */
   manageWebSub: (where) => `Members and roles, ${where}`,
 });
+
+/** groupjoin: the longest description the invitation card quotes whole (the Invitations row shows all of it). */
+export const INVITE_CARD_DESCRIPTION_MAX = 140;
+
+/**
+ * groupjoin (Austin 2026-12-12): the invitation card's words as prompt parts (js/prompt-stack.js promptParts),
+ * the group's name in bold, then what it is from the invitations list (Groups::card: mode, description):
+ * "Bo invited you to join Doon-Doon-Doon, a private group: "Quoin runs on Sundays."". With no info (the list
+ * did not come), the name alone, as before.
+ */
+export function inviteCardParts(who, group, info = null) {
+  const parts = [`${who} invited you to join `, { b: group }];
+  if (!info) return [...parts, '.'];
+  const kind = `, a ${info.mode === 'private' ? 'private' : 'public'} group`;
+  let desc = String(info.description ?? '').replace(/\s+/g, ' ').trim();
+  if (!desc) return [...parts, `${kind}.`];
+  if (desc.length > INVITE_CARD_DESCRIPTION_MAX) desc = `${desc.slice(0, INVITE_CARD_DESCRIPTION_MAX - 1).trimEnd()}\u2026`;
+  return [...parts, `${kind}: "${desc}"`];
+}
 
 /** groupadmin: a group's Manage page on the website (groddle-afternoon-site src/GroupPages.php), on the site the game is served from. */
 export const groupManageHref = (id) => `/chat/groups/${Math.max(0, Math.floor(Number(id) || 0))}/`;

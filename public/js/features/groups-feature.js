@@ -80,6 +80,7 @@ import {
   DESCRIPTION_MAX,
   GROUP_TEXT,
   JOINED_MS,
+  inviteCardParts,
   CHATS_SYNC_MS,
   WATCH_MARGIN_MS,
   WATCH_REFRESH_MS,
@@ -137,6 +138,9 @@ import { SW_ICON, peopleWindow, swBtn, swChip, swEmpty, swIcon, swRow, swSearch,
 
 export const GROUPS_FEATURE_ID = 'groups';
 
+/** groupjoin: how long an invitation's card waits for the list (to say what the group is) before it shows anyway. */
+const INVITE_CARD_WAIT_MS = 4000;
+
 const STYLE = `
 .grp-tabs { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 0.3rem; pointer-events: auto; font: 600 var(--fs-xs)/var(--lh-snug) var(--font-system); }
 .grp-tabs[hidden] { display: none; }
@@ -160,6 +164,8 @@ const STYLE = `
 .grp-panel .grp-picks { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-3); }
 .grp-panel .grp-picks-head + .grp-picks { margin-top: 0; }
 .grp-panel .grp-none { margin: 0; font-style: italic; }
+.grp-panel .grp-desc { display: block; margin-bottom: 1px; }
+:root:not([data-ui="classic"]) .grp-panel .grp-desc { color: var(--text); }
 .grp-officer-line { margin: 0 0 var(--sp-2); color: var(--text-muted); font-size: var(--fs-xs); line-height: var(--lh-snug); }
 `;
 
@@ -1178,14 +1184,17 @@ function createSession(engine, client) {
     return `${g.members} ${g.members === 1 ? 'member' : 'members'}`;
   }
 
-  function groupRow(g, actions, { extra = null, chips = [], meta = null } = {}) {
+  function groupRow(g, actions, { extra = null, chips = [], meta = null, describe = false } = {}) {
     const bits = [sizeOf(g)];
     if (g.role === 'admin' && list?.groups.some((m) => m.id === g.id)) bits.push(GROUP_TEXT.admin);
     if (g.invitedBy) bits.unshift(GROUP_TEXT.invitedBy(g.invitedBy.name));
     // G1301 (#696): the hall the group owns, by its street.
     if (g.hall) bits.push(OWNED_TEXT.row(g.hall.street));
-    const line = meta ?? [g.invitedBy ? '' : g.description, bits.join(' · ')].filter(Boolean).join(' · ');
-    const li = swRow({ pic: tile(g), name: g.name, chips, meta: line, actions, attrs: { 'data-group': String(g.id), title: g.description || false } });
+    const line = meta ?? [g.invitedBy || describe ? '' : g.description, bits.join(' · ')].filter(Boolean).join(' · ');
+    // groupjoin (Austin 2026-12-12): an invitation's row shows the group's description whole, on its own line
+    // above who sent it, so the player sees what they are joining (before, it said only who invited them).
+    const shown = describe && g.description ? [el('span', { class: 'grp-desc', 'data-group-desc': String(g.id) }, g.description), line] : line;
+    const li = swRow({ pic: tile(g), name: g.name, chips, meta: shown, actions, cls: describe ? 'is-full' : '', attrs: { 'data-group': String(g.id), title: describe ? false : g.description || false } });
     for (const more of [extra].flat()) if (more) li.append(more);
     return li;
   }
@@ -1378,7 +1387,7 @@ function createSession(engine, client) {
       nodes.push(...sectionOf('invites', GROUP_TEXT.invitations, list.invites.length, list.invites.map((g) => groupRow(g, [
         button('Join', { 'data-group-accept': String(g.id) }, () => join(g.id), { primary: true }),
         button('Decline', { 'data-group-decline': String(g.id) }, () => decline(g)),
-      ], { chips: [swChip(g.mode === 'private' ? GROUP_TEXT.private : GROUP_TEXT.public)] })), { 'data-groups-invites': '' }));
+      ], { chips: [swChip(g.mode === 'private' ? GROUP_TEXT.private : GROUP_TEXT.public)], describe: true })), { 'data-groups-invites': '' }));
     }
     // Find Groups: what the search box at the top found (public groups by name).
     if (search.busy && !search.groups) nodes.push(swEmpty('search', 'Looking…', ''));
@@ -1596,19 +1605,29 @@ function createSession(engine, client) {
     const text = GROUP_TEXT.invitedYouJoin(by, name);
     if (!engine.prompt) engine.toast?.(text, 5000);
     engine.pushActivity?.(text);
+    engine.setData?.('groupsInvited', `${id}:${name}`);
+    // A list on its way may have been read before the invitation was stored: ask once more after it.
+    const listed = Promise.resolve(loading).then(() => refresh());
+    if (!engine.prompt) return;
     // hallux: a card that waits for an answer (a toast was missed), with See invitation opening Groups.
-    if (engine.prompt) {
+    // groupjoin (Austin 2026-12-12): it waits for the list (INVITE_CARD_WAIT_MS at most), so it can say what
+    // the group is (public or private, its description); the server's group_invited carries the name only.
+    let timer = 0;
+    Promise.race([listed, new Promise((r) => { timer = setTimeout(r, INVITE_CARD_WAIT_MS); })]).then(() => {
+      clearTimeout(timer);
+      // Joined meanwhile (another window): nothing to ask.
+      if (list?.groups.some((g) => g.id === id)) return;
+      const info = list?.invites.find((g) => g.id === id) || null;
+      engine.setData?.('groupsInviteCard', `${id}:${info ? info.mode : 'unknown'}`);
       engine.prompt({
-        text: GROUP_TEXT.invitedCard(by, name),
+        text: GROUP_TEXT.invitedCard(by, name, info),
+        parts: inviteCardParts(by, name, info),
         choices: [{ label: GROUP_TEXT.inviteLater, value: false }, { label: GROUP_TEXT.seeInvite, value: true }],
         timeout: 30,
         timeoutValue: false,
         onChoice: (v) => { if (v === true) openPanel(); },
       });
-    }
-    engine.setData?.('groupsInvited', `${id}:${name}`);
-    // A list on its way may have been read before the invitation was stored: ask once more after it.
-    Promise.resolve(loading).then(() => refresh());
+    });
   });
   client.on('msg:party', (msg) => {
     inParty = Boolean(msg.party);
