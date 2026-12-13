@@ -62,9 +62,10 @@ export const HALL_DEMO_SPOTS = Object.freeze({
 
 /**
  * Lane libfind: the starts on another hall's streets (&halljob=), screen px as HALL_DEMO_SPOTS: its lot street
- * where the way out lands, its street where you arrive, its Hall Room's machine room, between its charter wall and
- * its Bookcase, and beside its shrine.
+ * where the way out lands, its street where you arrive, its Hall Room's machine room, by its Bookcase (toward its
+ * charter wall), and beside its shrine.
  */
+const LIBRARY_START_REACH = 250;
 export function hallDemoSpots(job) {
   const j = String(job || HALL_DEMO_DEFAULT_JOB);
   const hall = HALL_STREET_JOBS[j];
@@ -79,7 +80,8 @@ export function hallDemoSpots(job) {
     street: { tsid: hall.tsid, x: hall.inside.x, y: hall.inside.y },
     machine: { tsid: `GHALLROOM${j.padStart(5, '0')}`, x: 1222, y: 550 },
     room: lot,
-    library: L.charter && L.bookcase ? at((L.charter.x + L.bookcase.x) / 2, Math.min(L.charter.y, L.bookcase.y) - 20) : { tsid: hall.tsid, x: hall.inside.x, y: hall.inside.y },
+    // Toward the charter from the Bookcase, at most LIBRARY_START_REACH px (meadow-1's charter stands on the hall's other side).
+    library: L.charter && L.bookcase ? at(L.bookcase.x + Math.max(-LIBRARY_START_REACH, Math.min(LIBRARY_START_REACH, (L.charter.x - L.bookcase.x) / 2)), Math.min(L.charter.y, L.bookcase.y) - 20) : { tsid: hall.tsid, x: hall.inside.x, y: hall.inside.y },
     shrine: shrine ? at(shrine.x + 120, shrine.nearY - 20) : { tsid: hall.tsid, x: hall.inside.x, y: hall.inside.y },
   });
 }

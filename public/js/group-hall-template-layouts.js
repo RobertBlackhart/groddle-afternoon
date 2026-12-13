@@ -23,8 +23,8 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "y": -58
    },
    "charter": {
-    "x": -1500,
-    "y": -58
+    "x": -2490,
+    "y": -61
    },
    "bookcase": {
     "x": -1300,
@@ -41,6 +41,10 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
    "shrine": {
     "x": 900,
     "y": -65
+   },
+   "board": {
+    "x": 480,
+    "y": -82
    },
    "rocks": [
     {
@@ -209,8 +213,8 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "y": -58
    },
    "charter": {
-    "x": 1500,
-    "y": -58
+    "x": 2490,
+    "y": -61
    },
    "bookcase": {
     "x": 1300,
@@ -227,6 +231,10 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
    "shrine": {
     "x": -900,
     "y": -65
+   },
+   "board": {
+    "x": -480,
+    "y": -82
    },
    "rocks": [
     {

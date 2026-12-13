@@ -124,7 +124,8 @@ const TEMPLATE_HALL_STREETS = Object.freeze({
  * A template hall's layout (world px) from its places on the composed street
  * (js/group-hall-template.js templatePlaces, as written to js/group-hall-template-layouts.js): the
  * hut on its flat run, its roof and ladder as on every hall, the ground it stands in front of, and
- * the places of the charter wall, the Bookcase, the Community Garden's bed and the Mining Area's rocks.
+ * the places of the charter wall, the Bookcase, the Community Garden's bed and the Mining Area's rocks,
+ * and the Giant's Request board's where the template names it.
  */
 export function templateLayout(job, places) {
   const t = hallTemplateOf(job);
@@ -141,6 +142,7 @@ export function templateLayout(job, places) {
     garden: Object.freeze({ ...HALL_GARDEN_BED, x: places.garden.x, y: places.garden.y }),
     mine: Object.freeze({ x: places.mine.x, y: places.mine.y }),
     rocks: Object.freeze(places.rocks.map((r) => Object.freeze({ x: r.x, y: r.y, shape: r.shape }))),
+    ...(places.board ? { board: Object.freeze({ x: places.board.x, y: places.board.y }) } : {}),
   });
 }
 

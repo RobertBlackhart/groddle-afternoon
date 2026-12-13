@@ -114,8 +114,9 @@ describe('#1144: the Group Board stands next to the hall building on every hall'
   it('meadow-1 (689 and 693) keeps the hut and its door in place while moving the board next to it', () => {
     assert.equal(HALL_STREET_JOBS[689].layout.hut.x, -2000);
     assert.equal(HALL_STREET_JOBS[693].layout.hut.x, 2000);
-    assert.equal(Math.abs(HALL_BOOK_PLACES[689].charter.x - HALL_STREET_JOBS[689].layout.hut.x), 500);
-    assert.equal(Math.abs(HALL_BOOK_PLACES[693].charter.x - HALL_STREET_JOBS[693].layout.hut.x), 500);
+    // 490 px from the hut, on its arrival side (live v0.106.1: on its other side it stood over the Library Annex).
+    assert.equal(Math.abs(HALL_BOOK_PLACES[689].charter.x - HALL_STREET_JOBS[689].layout.hut.x), 490);
+    assert.equal(Math.abs(HALL_BOOK_PLACES[693].charter.x - HALL_STREET_JOBS[693].layout.hut.x), 490);
     assert.equal(TEMPLATE_JOBS.length, 8);
   });
 });

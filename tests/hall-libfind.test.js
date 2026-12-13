@@ -59,8 +59,6 @@ function planned(job, level) {
 // Hall streets where the board cannot stand right beside the Library's footprint in some state, and why
 // (it stands at the nearest clear spot instead; the bar's Hall project button is the way in from anywhere).
 const CROWDED = Object.freeze({
-  689: 'level 2, the Library started: the Mining Area\'s rocks stand against the stage\'s right side, the charter and the mansion its left',
-  693: 'level 2, the Library started: as 689, mirrored',
   694: 'a bare tree on the stage\'s left, the hall on its right',
   695: 'as 694, mirrored',
   697: 'laid by hand: the hall, a tree stack, the seed and the shrine fill both sides of the Bookcase',
@@ -137,12 +135,14 @@ describe('(a) the hall board by the Bookcase, on every hall street (pure)', () =
     const c = cases.find((x) => x.job === '689' && x.level === 2 && x.library === null);
     const sx = c.spot.x - c.street.bounds.l;
     assert.equal(HALL_BOOK_PLACES['689'].bookcase.x - c.street.bounds.l, 1700);
-    assert.ok(Math.abs(sx - 1700) <= 200, `x ${sx}`);
+    // Beside the Library's footprint, left of it (between the mansion and the Annex since the charter moved, lane charterfix).
+    assert.ok(Math.abs(sx - 1700) <= 260, `x ${sx}`);
+    assert.equal(c.spot.by, 'library');
     // Its earlier spot (the planner's) was x 5142.
     assert.ok(sx < 2500);
-    // Started, the stage goes up there and the board steps out of its way to the nearest clear spot.
+    // Started, the stage goes up there and the board stays where it stood.
     const b = cases.find((x) => x.job === '689' && x.level === 2 && x.library === 'build');
-    assert.ok(Math.abs(b.spot.x - c.spot.x) > 0 && b.spot.x - b.street.bounds.l < 2700, `x ${b.spot.x - b.street.bounds.l}`);
+    assert.equal(b.spot.x, c.spot.x);
   });
 });
 
@@ -258,7 +258,7 @@ describe('(a) the board when the hall\'s rows come after the street, and (b) the
     emit({ t: 'project_street', now: Date.now(), jobs: { [JOB]: owned, [hallUpgradeId(JOB, 'garden')]: built, [hallUpgradeId(JOB, 'mining')]: built, [hallUpgradeId(JOB, HALL_LIBRARY.key)]: { phase: 0, got: {}, mine: {}, begun: false } } });
     assert.equal(streetJobsFeature.groupHallLevel(JOB), 2);
     assert.equal(boardSprite().x, spotX(2, null));
-    assert.ok(Math.abs(boardSprite().x - 1700) <= 200, `x ${boardSprite().x}`);
+    assert.ok(Math.abs(boardSprite().x - 1700) <= 260, `x ${boardSprite().x}`);
     assert.equal(data.streetJobBoardX, String(Math.round(boardSprite().x)));
   });
 
@@ -342,7 +342,8 @@ describe('in Chrome: hall 689\'s street and the hall bar (the hall demo)', { ski
     const { ctx, tab, errors } = await open('halldemo=mansion&hallstart=library&hallrole=officer');
     const d = await canvas(tab);
     assert.equal(d.streetJobBoard, 'hall689-library');
-    assert.ok(Math.abs(Number(d.streetJobBoardX) - 1700) <= 200, `board x ${d.streetJobBoardX}`);
+    // Beside the Library's footprint (the Bookcase at screen 1700; at level 2 the board stands left of the Annex, about 240 px off).
+    assert.ok(Math.abs(Number(d.streetJobBoardX) - 1700) <= 260, `board x ${d.streetJobBoardX}`);
     assert.deepEqual(await projectButton(tab), { text: 'Hall project: Build a Library', id: 'hall689-library', begun: '0' });
     await tab.click('[data-hall-bar] [data-hall-project]');
     await tab.waitForSelector('[data-sj-act="hall-upgrade-start"]', { state: 'visible', timeout: 10_000 });
@@ -354,7 +355,7 @@ describe('in Chrome: hall 689\'s street and the hall bar (the hall demo)', { ski
   it('a member: no button for a project not started (only the founder or an officer can start it)', { timeout: 120_000 }, async () => {
     const { ctx, tab, errors } = await open('halldemo=mansion&hallstart=library&hallrole=member');
     assert.equal(await projectButton(tab), null);
-    assert.ok(Math.abs(Number((await canvas(tab)).streetJobBoardX) - 1700) <= 200);
+    assert.ok(Math.abs(Number((await canvas(tab)).streetJobBoardX) - 1700) <= 260);
     assert.deepEqual(errors, []);
     await ctx.close();
   });

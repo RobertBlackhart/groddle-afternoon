@@ -48,10 +48,16 @@ export const HALL_TEMPLATES = Object.freeze({
     /** Each place: x and the walk line's y there, near enough to pick the floor (the composer finds it). */
     arrive: Object.freeze({ x: -2640, y: -64 }),
     hut: Object.freeze({ x: -2000, y: -59 }),
-    // #1144: charter (the Group Board) beside the hall (500 px from hut, matching the other three
-    // templates, down from 2,350 px at x 350); bookcase right beside it, clear of the rocks.
-    charter: Object.freeze({ x: -1500, y: -58 }),
+    // #1144: charter (the Group Board) beside the hall, 490 px from the hut as on the other three
+    // templates (it stood 2,350 px off at x 350). Live v0.106.1: it stood 200 px from the Bookcase, on the
+    // hut's right, over the Library Annex's left half once that went up there (387 px wide, on the
+    // Bookcase's spot); the mansion and the Mining Area's rocks leave no room for both on that side, so
+    // the charter stands on the hut's other side, between the signpost you arrive by and the hall.
+    charter: Object.freeze({ x: -2490, y: -61 }),
     bookcase: Object.freeze({ x: -1300, y: -89 }),
+    // The Giant's Request board (js/hall-goals.js goalPlacesFrom), which stood there before: between the
+    // Community Garden and the shrine, the one run on this street with room for it.
+    board: Object.freeze({ x: 480, y: -82 }),
     garden: Object.freeze({ x: -150, y: -114 }),
     mine: Object.freeze({ x: -790, y: -133 }),
     shrine: Object.freeze({ x: 900, y: -65 }),
@@ -206,7 +212,8 @@ function standsUp(d, floor, ground) {
 
 /**
  * PURE: a template hall's places on its street (world px), mirrored as the hall is, each on the
- * walk line: { arrive, hut, charter, bookcase, garden, mine, rocks }. `platforms` are the
+ * walk line: { arrive, hut, charter, bookcase, garden, mine, shrine, rocks, and board where the
+ * template names the Giant's Request board's spot }. `platforms` are the
  * composed street's (mirrored already).
  */
 export function templatePlaces(t, platforms, bounds) {
@@ -225,6 +232,7 @@ export function templatePlaces(t, platforms, bounds) {
     garden: at(t.garden),
     mine,
     shrine: t.shrine ? at(t.shrine) : null,
+    ...(t.board ? { board: at(t.board) } : {}),
     rocks: HALL_MINE_ROCKS.map((r) => ({ ...on(mine.x + r.dx, mine.y), shape: r.shape })),
   };
 }
@@ -254,10 +262,11 @@ export function composeTemplateStreet(base, backdrop, hall) {
   // all of them (including shrine, Giant's Request board and mystery seed, and shorter bushes/grass).
   const frontRooms = [...rooms];
   if (places.shrine) frontRooms.push(roomOf('shrine', places.shrine, HALL_PLACE_ROOM.shrine));
+  // The Giant's Request board where js/hall-goals.js goalPlacesFrom stands it: the template's own spot, else by the charter.
   const goalSide = places.charter.x > places.hut.x ? 1 : -1;
-  let goalBoardX = places.charter.x + goalSide * 220;
-  let goalBoardY = places.charter.y;
-  if (Math.abs(goalBoardX - places.bookcase.x) < 200 || Math.abs(goalBoardX - places.mine.x) < 410) {
+  let goalBoardX = places.board ? places.board.x : places.charter.x + goalSide * 220;
+  let goalBoardY = places.board ? places.board.y : places.charter.y;
+  if (!places.board && (Math.abs(goalBoardX - places.bookcase.x) < 200 || Math.abs(goalBoardX - places.mine.x) < 410)) {
     goalBoardX = places.hut.x - goalSide * 490;
     goalBoardY = places.hut.y;
   }

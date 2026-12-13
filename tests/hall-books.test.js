@@ -340,7 +340,9 @@ describe('the Bookcase and the charter wall on a hall\'s street (js/group-hall-b
         assert.ok(Math.abs(l - y) < 20 && Math.abs(r - y) < 20, `${job} ${name}: its width stands on ground, nearly level`);
         assert.ok(at.x + w / 2 < hut.l || at.x - w / 2 > hut.r, `${job} ${name}: clear of the hut`);
         assert.ok(Math.abs(at.x - ladder) > w / 2 + 30, `${job} ${name}: clear of the ladder`);
-        for (const sign of s.signposts) assert.ok(Math.abs(at.x - sign.x) > 300, `${job} ${name}: clear of the signpost`);
+        // Room between it and the signpost for a player arriving by it (meadow-1's charter stands 113 px off it, where the request board stood).
+        for (const sign of s.signposts) assert.ok(Math.abs(at.x - sign.x) - w / 2 - (Number(sign.w) || 150) / 2 > 100, `${job} ${name}: clear of the signpost`);
+        assert.ok(Math.abs(at.x - L.arrive.x) > w / 2, `${job} ${name}: clear of where you arrive`);
       }
     }
   });
