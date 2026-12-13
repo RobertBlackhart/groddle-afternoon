@@ -76,12 +76,12 @@ import { pieceLabel } from '../furniture-upgrades.js?v=a54721fb';
 import { possessive, readVisitScene } from '../neighbours-mp.js?v=b4692d32';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, poseFor, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, sittingPose } from '../sit-lie.js?v=cbdb2133';
+import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, poseFor, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, sittingPose } from '../sit-lie.js?v=56bc1aec';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=aee748e3';
 import { homesFeature } from './homes-feature.js?v=1d432dfc';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
 import { CAR_BOUNDS, CAR_FLOOR, SUBWAY_LINE, carBenches, isCarTsid } from '../subway.js?v=132d381e';
-import { DECO_SEATS, streetDecoSeats } from '../deco-seats.js?v=fe910e18';
+import { DECO_SEATS, streetDecoSeats } from '../deco-seats.js?v=8f51e94f';
 
 export const SEATS_ID = 'seats';
 const CLASS_SEAT = 'home_seat';
@@ -764,11 +764,15 @@ function qa(engine) {
     run: (key, verb) => (drawn.get(key) ? runVerb(drawn.get(key).target, verb, engine) : false),
     seat: () => engine.playerSeat?.() || null,
     command: (verb) => runSeatCommand(verb, engine),
-    /** Stand `dx` px left of the first piece of a class (as a player walking up would), for the commands. */
-    standBy: (classTsid, dx = 40) => {
-      const e = [...drawn.values()].find((d) => d.row.classTsid === classTsid);
+    /**
+     * Stand `dx` px left of the first piece of a class, or the piece with that key (as a player walking up
+     * would), for the commands; `y`: drop in from there (a street seat on another floor than yours).
+     */
+    standBy: (classTsid, dx = 40, y = null) => {
+      const e = drawn.get(classTsid) || [...drawn.values()].find((d) => d.row.classTsid === classTsid);
       if (!e || !engine.player) return false;
       engine.player.x = e.x0 + Number(e.row.x) - dx;
+      if (y != null && Number.isFinite(Number(y))) engine.player.y = Number(y);
       return true;
     },
     nap: () => ({ ...nap }),

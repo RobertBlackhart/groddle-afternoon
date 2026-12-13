@@ -3,15 +3,19 @@
  * this chair and stool sittable?"). PURE: the street decos you can sit on, and where. A deco named
  * here, wherever it stands on a street (the middleground, or a layer that moves with the ground), is
  * a seat piece as home furniture is: Sit (Face the other way, Get up) through js/sit-lie.js
- * (SEAT_CLASSES takes these classes) and features/seats-feature.js, one sitter at a time.
+ * (SEAT_CLASSES takes these classes) and features/seats-feature.js: kind 'stool' holds one sitter in
+ * its middle, kind 'bench' several side by side where they come up to it.
  *
  * The seat comes from the deco's own art: `seat` is the middle of the seat as drawn, in shares of the
  * deco's drawn size (x: from the deco's x, toward its unflipped right; y: up from its foot), and the
  * seat line is `w` of its width across there. A sitter's hips go on that line, so a chair behind the
  * walk line seats you on its seat as drawn, and a stool in front of it on its top.
  *
- * Only these classes for now (Austin's call, 2026-12-13); the lane's survey of the other seat-like
- * street decos is in its report.
+ * Austin's picks (2026-12-13): the wooden chair and stool, then "Bamboo stools, the bench and the
+ * stumps". Left out: the giant k04 furniture (the Eesti rooms' climbable set), the platform_bench_*
+ * mounds (grassy earth, no seat), tree_floor_stump_01a_et1 (a slanting root mound with no flat top) and
+ * corey3_treeStump2 (all five stand in far parallax layers: nothing to reach). A deco turned (r) is
+ * no seat (Mazza'la Gala's toppled stool).
  */
 import { worldToScreen } from './street-model.js?v=b305b14d';
 
@@ -22,6 +26,31 @@ export const DECO_SEATS = Object.freeze({
   // The three-legged stool: Snowed In's, in front of the walk line by the fire (Austin 2026-12-13), and
   // Growing Stuff's by its round table (LA9S2N3F15F3JD3). The top's middle is 86% up the art.
   deco_stool_wooden_ghtest: Object.freeze({ label: 'Stool', kind: 'stool', seat: Object.freeze({ x: -0.049, y: 0.858, w: 0.5 }) }),
+  // The bamboo stool (class `chair`, drawn as a round-topped three-legged stool): Mazza'la Gala's seven
+  // upright ones, Badvi Bist, Seela Latta, Diversionary Path (Austin 2026-12-13). Top's middle 86% up.
+  chair: Object.freeze({ label: 'Stool', kind: 'stool', seat: Object.freeze({ x: 0, y: 0.857, w: 0.5 }) }),
+  // The long bamboo bench (Mazza'la Gala, 265 px; Austin 2026-12-13): several sit side by side, as on a
+  // house Bench. Its board's middle is 83% up; the line keeps to the board (85% of the art).
+  bench: Object.freeze({ label: 'Bench', kind: 'bench', seat: Object.freeze({ x: 0, y: 0.833, w: 0.85 }) }),
+  // Tree stumps (Austin 2026-12-13), sat on their cut tops, one at a time. corey3_treeStump: the ring's
+  // middle 88% up (Georgian Narrows; its others are far parallax art).
+  corey3_treeStump: Object.freeze({ label: 'Stump', kind: 'stool', seat: Object.freeze({ x: 0, y: 0.88, w: 0.5 }) }),
+  // treeStump3, the tall stump: its top's middle 96% up, a little left of the art's middle (Georgian Narrows).
+  treeStump3: Object.freeze({ label: 'Stump', kind: 'stool', seat: Object.freeze({ x: -0.047, y: 0.961, w: 0.4 }) }),
+  // tree_int_stump_1, the broad mushroom stump: its top's middle 86% up (Ilmenskie, A Summer's Day,
+  // Kristel Kaos, Progress Way; most have a walkable line on the top already).
+  tree_int_stump_1: Object.freeze({ label: 'Stump', kind: 'stool', seat: Object.freeze({ x: 0.006, y: 0.857, w: 0.5 }) }),
+});
+
+/**
+ * Placements left out, by street and key: drawn too far in front of the walk line for a click's reach
+ * (checked in Chrome, lane decoseats 2026-12-13), so a Sit there could never be done.
+ */
+export const DECO_SEATS_OUT = Object.freeze({
+  // Hauki Seeks Manor, floor 1: the wooden stool in its front layer, 72 px in front of the floor.
+  GDOBRJIEU2V2Q2G: Object.freeze(['d:3037_606']),
+  // Mazza'la Gala: the bamboo stool in its front layer, 54 px in front of the walk line by the door.
+  GDOE67MFL6E2FBR: Object.freeze(['d:886_670']),
 });
 
 /** The seat message's f for a street seat starts so (seats.go takes 1..48 of [A-Za-z0-9:_-]). */
@@ -80,26 +109,27 @@ function movesWithGround(layer, street) {
 /**
  * The street's seat decos: [{ key, row (decoSeatRow), deco, layerId, front }]. front: drawn in a
  * layer over the avatars (js/street-render.js layerDrawsInFront), whose sitter must be drawn over it.
- * Hidden decos and layers, and layers that slide against the ground (parallax), seat no one.
+ * Hidden or turned decos, hidden layers, and layers that slide against the ground (parallax), seat no one.
  */
 export function streetDecoSeats(street) {
   const layers = Array.isArray(street?.layers) ? street.layers : [];
   const mid = layers.findIndex((l) => l?.id === 'middleground');
   const midZ = mid < 0 ? null : (layers[mid].z ?? mid);
-  const out = [];
+  const found = [];
   const seen = new Set();
+  const out = new Set(DECO_SEATS_OUT[street?.tsid] || []);
   layers.forEach((layer, li) => {
     if (!layer || (layer.id !== 'middleground' && layer.hidden === true)) return;
     if (!movesWithGround(layer, street)) return;
     const local = layer.id !== 'middleground';
     for (const deco of layer.decos || []) {
-      if (!deco || deco.hidden || !isDecoSeat(deco.sprite)) continue;
+      if (!deco || deco.hidden || Number(deco.r) || !isDecoSeat(deco.sprite)) continue;
       const pos = local ? { x: Number(deco.x) || 0, y: Number(deco.y) || 0 } : worldToScreen(street, Number(deco.x) || 0, Number(deco.y) || 0);
       const row = decoSeatRow(deco, pos);
-      if (!row || seen.has(row.id)) continue;
+      if (!row || seen.has(row.id) || out.has(row.id)) continue;
       seen.add(row.id);
-      out.push({ key: row.id, row, deco, layerId: String(layer.id || ''), front: midZ !== null && layer.id !== 'middleground' && (layer.z ?? li) > midZ });
+      found.push({ key: row.id, row, deco, layerId: String(layer.id || ''), front: midZ !== null && layer.id !== 'middleground' && (layer.z ?? li) > midZ });
     }
   });
-  return out;
+  return found;
 }
