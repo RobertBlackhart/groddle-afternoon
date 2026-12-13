@@ -15,14 +15,14 @@ import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js';
-import { platformsScreen, streetWidth } from '../public/js/street-model.js';
-import * as E from '../public/js/street-ecology.js';
-import { SHRINE_SPOTS } from '../public/js/shrine-spots-data.js';
-import { slothGeometry } from '../public/js/sloth-geometry.js';
-import { slothGeometry as drawnGeometry } from '../public/js/features/resource-nodes-feature.js';
+import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=7ce163c8';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=b305b14d';
+import * as E from '../public/js/street-ecology.js?v=a726210b';
+import { SHRINE_SPOTS } from '../public/js/shrine-spots-data.js?v=95895eac';
+import { slothGeometry } from '../public/js/sloth-geometry.js?v=c1b4e6f3';
+import { slothGeometry as drawnGeometry } from '../public/js/features/resource-nodes-feature.js?v=3ab910c3';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
-import { isZoneTsid } from '../public/js/zone-streets.js';
+import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dir = join(root, 'public/assets/streets');

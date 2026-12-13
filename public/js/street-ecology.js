@@ -24,14 +24,14 @@ import {
   TREE_SPOTS,
 } from './node-spots-data.js?v=97d4281c';
 import { DIRT_PILE_PICTURE_SPOTS, PEAT_PICTURE_SPOTS, TREE_PICTURE_SPOTS } from './node-picture-spots-data.js?v=36608622';
-import { SHRINE_SPOTS } from './shrine-spots-data.js?v=c45dc2c2';
+import { SHRINE_SPOTS } from './shrine-spots-data.js?v=95895eac';
 import { HALL_LOT_TREE_SPOTS, WOOD_TREE_SPOTS } from './wood-tree-spots.js?v=0c66fba4';
 import { gardenBedWidth, measuredGardenBeds, pictureGardenBeds } from './garden-beds.js?v=04d74264';
 import { JELLISAC_HOLE_SPOTS } from './jellisac-hole-spots-data.js?v=256c00e9';
 import { STONE_FRONT_MASKS } from './stone-front-masks-data.js?v=31b2b54a';
 import { decoCovers } from './barnacle-walls.js?v=7e40b1de';
 import { SLOTH_SPOTS } from './sloth-spots-data.js?v=0fb481e0';
-import { slothGeometry } from './sloth-geometry.js';
+import { slothGeometry } from './sloth-geometry.js?v=c1b4e6f3';
 import { SLOTH_KNOCKER_ART } from './sloth-art.js?v=01556b75';
 import { ICE_NUBBIN_SPOTS } from './ice-nubbin-spots-data.js?v=0a86af3c';
 import { slothSpotFromRow } from './sloth-trees.js?v=775bef07';
