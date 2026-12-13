@@ -196,6 +196,8 @@ const NOT_A_REQUEST = Object.freeze([
   'public/game.js VECTOR_BAKE_ASKED_MS',
   // #1045 (arrive1206): how long a street's arrival waits for its own art to settle before it shows; a local load bound, no request.
   'public/game.js ARRIVE_ART_WAIT_MS',
+  // skyship: how often the sun and moon re-read the place's hour and sky layer; a local recompute, no request.
+  'public/js/features/sky-orb-feature.js ASK_MS',
   'public/js/avatar-anims.js AFK_TIMEOUT_MS',
   'public/js/avatar-anims.js RANDOM_IDLE_WAIT_MS',
   'public/js/avatar-placeholder.js OWN_LOOK_WAIT_MS',

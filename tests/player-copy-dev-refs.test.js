@@ -48,6 +48,8 @@ const NOT_SHOWN = [
   // ?qa=glitchmas only (the Glitchmas Tree's QA panel, G1375).
   ['js/features/glitchmas-tree-feature.js', "'aria-label': 'Glitchmas Tree QA'"],
   ['js/features/glitchmas-tree-feature.js', "text: 'Glitchmas Tree QA'"],
+  // ?skyorbpanel=1 only, solo (the sun and moon preview's QA panel, skyship).
+  ['js/features/sky-orb-feature.js', "title.textContent = 'Sun and moon (QA)'"],
   // UNWIRED_FEATS' reasons are provenance for the restoration report; the Feats panel never shows them.
   ['js/solo-feats.js', 'reason: \'Counted plays of the Conch'],
   ['js/solo-feats.js', 'reason: "Celebrate / Mourn'],

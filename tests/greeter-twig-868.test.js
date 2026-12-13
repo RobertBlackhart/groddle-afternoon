@@ -43,7 +43,9 @@ describe('#868 (a) one "can be traded" rule for Find Sellers and the display box
 
   it('no item that can never be traded, or sold, offers Find Sellers', () => {
     const offered = Object.entries(ITEM_CATALOG)
-      .filter(([cls, m]) => (m.sellable === false || !canBeTraded(cls)) && findSellersFeature.packVerbs(cls, mp))
+      // A Book (books, Austin 2026-12-12) is tradeable but no vendor buys one (sellable false): it sells in
+      // Display Boxes and at auction, so Find Sellers on it is right.
+      .filter(([cls, m]) => cls !== 'book' && (m.sellable === false || !canBeTraded(cls)) && findSellersFeature.packVerbs(cls, mp))
       .map(([cls]) => cls);
     assert.deepEqual(offered, []);
   });

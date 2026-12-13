@@ -107,7 +107,7 @@ describe('game.js', () => {
   const game = read('game.js');
 
   it('builds the cap from the gate and ?density=', () => {
-    assert.match(game, /const RENDER_CAP = resolutionCap\(\{ device: window\.GRODDLE_DEVICE, density: new URLSearchParams\(location\.search\)\.get\('density'\), safe: SAFE_GRAPHICS \}\);/);
+    assert.match(game, /const RENDER_CAP = resolutionCap\(\{ device: window\.GRODDLE_DEVICE, density: new URLSearchParams\(location\.search\)\.get\('density'\), safe: SAFE_GRAPHICS \|\| CANVAS_CHOSEN \}\);/);
   });
 
   it('passes it to every renderResolution call', () => {

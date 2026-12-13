@@ -62,6 +62,7 @@ const GAME_SELECTS = {
   'public/js/features/homes-feature.js': 1, // the Storage Display Box's Display
   'public/js/features/imagination-feature.js': 2, // Your upgrades' Kind and Sort (#1172)
   'public/js/sound-test.js': 2, // Category, What plays
+  'public/js/features/sky-orb-feature.js': 1, // the sun and moon preview's QA panel (?skyorbpanel=1, solo): one maker for Style and Size
 };
 /** The level builder's selects (its own page, /console/builder/, js/builder/editor.js). */
 const BUILDER_SELECTS = {
