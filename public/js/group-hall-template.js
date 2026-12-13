@@ -62,6 +62,9 @@ export const HALL_TEMPLATES = Object.freeze({
     // Community Garden and the shrine, the one run on this street with room for it.
     board: Object.freeze({ x: 480, y: -82 }),
     garden: Object.freeze({ x: -150, y: -114 }),
+    // The Giant's Request's mystery seed (js/hall-goals.js goalPlacesFrom): grown into a trant (318 px at its widest)
+    // its crown stands 24 px clear of the Community Garden's bed and crops (280 px), the rocks and the board.
+    seed: Object.freeze({ x: 175, y: -104 }),
     mine: Object.freeze({ x: -790, y: -133 }),
     shrine: Object.freeze({ x: 900, y: -65 }),
   }),
@@ -75,8 +78,13 @@ export const HALL_TEMPLATES = Object.freeze({
     arrive: Object.freeze({ x: -2740, y: -48 }),
     hut: Object.freeze({ x: -460, y: -62 }),
     charter: Object.freeze({ x: -980, y: -50 }),
-    bookcase: Object.freeze({ x: 40, y: -50 }),
+    // The Bookcase, where the Library's stage and Annex (up to 429 px, art job 31) go up: 24 px clear of the
+    // mansion's side (it stood at 40, the Annex 77 px over it; 691's mirrored mansion is 7 px wider on that side),
+    // and room for the project board (js/group-hall-board.js) between it and the shrine.
+    bookcase: Object.freeze({ x: 129, y: -38 }),
     garden: Object.freeze({ x: 1500, y: -49 }),
+    // The seed on the garden's other side from the rocks (they leave no room past the bed).
+    seed: Object.freeze({ x: 1170, y: -47 }),
     mine: Object.freeze({ x: 2190, y: -32 }),
     shrine: Object.freeze({ x: 600, y: -45 }),
   }),
@@ -89,9 +97,14 @@ export const HALL_TEMPLATES = Object.freeze({
     sign: 'signpost_2',
     arrive: Object.freeze({ x: 2700, y: -42 }),
     hut: Object.freeze({ x: 1560, y: -42 }),
-    charter: Object.freeze({ x: 2060, y: -44 }),
-    bookcase: Object.freeze({ x: 1060, y: -53 }),
+    // 10 px further from the hut than it stood (2060): 24 px clear of the mansion's side.
+    charter: Object.freeze({ x: 2070, y: -46 }),
+    // The Bookcase (the Library's stage and Annex, up to 429 px): clear of the mansion and of the rocks (it stood at
+    // 1060, the Annex 82 px over the mansion).
+    bookcase: Object.freeze({ x: 850, y: -76 }),
     garden: Object.freeze({ x: -1280, y: -31 }),
+    // The seed past the garden's far end (the shrine leaves no room for its crown on the near side).
+    seed: Object.freeze({ x: -1610, y: -32 }),
     mine: Object.freeze({ x: 250, y: -40 }),
     shrine: Object.freeze({ x: -600, y: -41 }),
   }),
@@ -105,8 +118,13 @@ export const HALL_TEMPLATES = Object.freeze({
     arrive: Object.freeze({ x: 2640, y: -335 }),
     hut: Object.freeze({ x: 1720, y: -377 }),
     charter: Object.freeze({ x: 2230, y: -378 }),
-    bookcase: Object.freeze({ x: 1210, y: -370 }),
+    // The Bookcase (where the Library's stage and Annex, up to 429 px since art job 31, go up) at the slope's foot
+    // below the hall: on the upper flat beside the mansion (it stood at 1210) the Annex reached 115 px over the
+    // mansion's side, and moving the hall would move its door's arrival point (the server's entries.json).
+    bookcase: Object.freeze({ x: 135, y: -168 }),
     garden: Object.freeze({ x: -600, y: -109 }),
+    // The seed past the garden's near end, toward the hall (the shrine and the rocks stand past its other end).
+    seed: Object.freeze({ x: -270, y: -125 }),
     mine: Object.freeze({ x: -1650, y: -94 }),
     shrine: Object.freeze({ x: -1100, y: -107 }),
   }),
@@ -129,6 +147,12 @@ export const HALL_TEMPLATE_HALLS = Object.freeze({
   696: Object.freeze({ template: 'forest-2', mirror: false }),
   698: Object.freeze({ template: 'forest-2', mirror: true }),
 });
+
+/**
+ * How far the Giant's Request board stands from the charter where the template names no spot for it (js/hall-goals.js
+ * goalPlacesFrom keeps the same): 232 px, the charter's 193 and the board's 212 px 24 px apart (it was 220, 17 px).
+ */
+export const HALL_REQUEST_FROM_CHARTER = 232;
 
 /** The room each place keeps clear (half-width, and how high over the floor nothing may stand). */
 export const HALL_PLACE_ROOM = Object.freeze({
@@ -215,8 +239,8 @@ function standsUp(d, floor, ground) {
 
 /**
  * PURE: a template hall's places on its street (world px), mirrored as the hall is, each on the
- * walk line: { arrive, hut, charter, bookcase, garden, mine, shrine, rocks, and board where the
- * template names the Giant's Request board's spot }. `platforms` are the
+ * walk line: { arrive, hut, charter, bookcase, garden, mine, shrine, rocks, and board and seed where the
+ * template names the Giant's Request board's and its mystery seed's spots }. `platforms` are the
  * composed street's (mirrored already).
  */
 export function templatePlaces(t, platforms, bounds) {
@@ -236,6 +260,7 @@ export function templatePlaces(t, platforms, bounds) {
     mine,
     shrine: t.shrine ? at(t.shrine) : null,
     ...(t.board ? { board: at(t.board) } : {}),
+    ...(t.seed ? { seed: at(t.seed) } : {}),
     rocks: HALL_MINE_ROCKS.map((r) => ({ ...on(mine.x + r.dx, mine.y), shape: r.shape })),
   };
 }
@@ -267,14 +292,14 @@ export function composeTemplateStreet(base, backdrop, hall) {
   if (places.shrine) frontRooms.push(roomOf('shrine', places.shrine, HALL_PLACE_ROOM.shrine));
   // The Giant's Request board where js/hall-goals.js goalPlacesFrom stands it: the template's own spot, else by the charter.
   const goalSide = places.charter.x > places.hut.x ? 1 : -1;
-  let goalBoardX = places.board ? places.board.x : places.charter.x + goalSide * 220;
+  let goalBoardX = places.board ? places.board.x : places.charter.x + goalSide * HALL_REQUEST_FROM_CHARTER;
   let goalBoardY = places.board ? places.board.y : places.charter.y;
   if (!places.board && (Math.abs(goalBoardX - places.bookcase.x) < 200 || Math.abs(goalBoardX - places.mine.x) < 410)) {
     goalBoardX = places.hut.x - goalSide * 490;
     goalBoardY = places.hut.y;
   }
   frontRooms.push(roomOf('goalBoard', { x: goalBoardX, y: goalBoardY }, { half: 110, up: 220 }));
-  frontRooms.push(roomOf('goalSeed', { x: places.garden.x + (HALL_GARDEN_BED.cols * 50) / 2 + 110, y: places.garden.y }, { half: 100, up: 260 }));
+  frontRooms.push(roomOf('goalSeed', places.seed || { x: places.garden.x + (HALL_GARDEN_BED.cols * 50) / 2 + 110, y: places.garden.y }, { half: 100, up: 260 }));
   const inRoom = (x0, x1, top, bottom) => rooms.find((r) => x1 > r.x0 && x0 < r.x1 && top < r.floor - 30 && bottom > r.top);
   const inFrontRoom = (x0, x1, top, bottom) => frontRooms.find((r) => x1 > r.x0 && x0 < r.x1 && top < r.floor && bottom > r.top);
   const kept = [];

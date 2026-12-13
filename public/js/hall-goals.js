@@ -288,20 +288,25 @@ export function boardArt(total, target, done = false) {
  * streets; for the eight laid from a template, from their layout's charter and garden.
  */
 export const GOAL_PLACES_BY_HAND = Object.freeze({
-  692: Object.freeze({ board: Object.freeze({ x: -1130, y: -258 }), seed: Object.freeze({ x: 1850, y: -60 }) }),
-  697: Object.freeze({ board: Object.freeze({ x: -120, y: -82 }), seed: Object.freeze({ x: 1560, y: -46 }) }),
+  // 692's seed 50 px further out (it stood at 1850, its crown over the street's planned garden bed at 1554).
+  692: Object.freeze({ board: Object.freeze({ x: -1130, y: -258 }), seed: Object.freeze({ x: 1900, y: -55 }) }),
+  // 697's seed between the street's planned Mining rock past the shrine and its planned garden (it stood at 1560,
+  // between the Library and the shrine: its crown over both); its board 30 px toward the charter (it stood at -120,
+  // 8 px from the planned rock at -308).
+  697: Object.freeze({ board: Object.freeze({ x: -90, y: -96 }), seed: Object.freeze({ x: 2450, y: -30 }) }),
 });
 
 /**
  * A template hall's places from its layout ({ charter, garden }): the board where its template names it
- * (layout.board: meadow-1, whose charter stands where the board stood), else 220 px from the charter (or
- * beside the hut if crowded); the seed past the bed.
+ * (layout.board: meadow-1, whose charter stands where the board stood), else 232 px from the charter (or
+ * beside the hut if crowded); the seed where its template names it (layout.seed), else past the bed.
  */
 export function goalPlacesFrom(layout) {
   if (!layout?.charter || !layout?.garden) return null;
   const side = layout.charter.x > (layout.hut?.x ?? 0) ? 1 : -1;
   const bedW = (Number(layout.garden.cols) || 4) * 50;
-  let boardX = layout.board ? layout.board.x : layout.charter.x + side * 220;
+  // 232: group-hall-template.js HALL_REQUEST_FROM_CHARTER (the charter and the board 24 px apart; it was 220).
+  let boardX = layout.board ? layout.board.x : layout.charter.x + side * 232;
   let boardY = layout.board ? layout.board.y : layout.charter.y;
   // #1144: a board crowding the bookcase or the mining rocks stands on the hut's other side.
   if (!layout.board && layout.hut && ((layout.bookcase && Math.abs(boardX - layout.bookcase.x) < 200) || (layout.mine && Math.abs(boardX - layout.mine.x) < 410))) {
@@ -310,7 +315,8 @@ export function goalPlacesFrom(layout) {
   }
   return {
     board: { x: boardX, y: boardY },
-    seed: { x: layout.garden.x + bedW / 2 + 110, y: layout.garden.y },
+    // The template's own spot for the seed (its crown 24 px clear of the bed, the rocks and the board), else past the bed.
+    seed: layout.seed ? { x: layout.seed.x, y: layout.seed.y } : { x: layout.garden.x + bedW / 2 + 110, y: layout.garden.y },
   };
 }
 

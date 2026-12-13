@@ -46,6 +46,10 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "x": 480,
     "y": -82
    },
+   "seed": {
+    "x": 175,
+    "y": -104
+   },
    "rocks": [
     {
      "x": -1000,
@@ -93,8 +97,8 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "y": -52
    },
    "bookcase": {
-    "x": 40,
-    "y": -49
+    "x": 129,
+    "y": -38
    },
    "garden": {
     "x": 1500,
@@ -107,6 +111,10 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
    "shrine": {
     "x": 600,
     "y": -45
+   },
+   "seed": {
+    "x": 1170,
+    "y": -47
    },
    "rocks": [
     {
@@ -155,8 +163,8 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "y": -52
    },
    "bookcase": {
-    "x": -40,
-    "y": -49
+    "x": -129,
+    "y": -38
    },
    "garden": {
     "x": -1500,
@@ -169,6 +177,10 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
    "shrine": {
     "x": -600,
     "y": -45
+   },
+   "seed": {
+    "x": -1170,
+    "y": -47
    },
    "rocks": [
     {
@@ -236,6 +248,10 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "x": -480,
     "y": -82
    },
+   "seed": {
+    "x": -175,
+    "y": -104
+   },
    "rocks": [
     {
      "x": 580,
@@ -279,12 +295,12 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "y": -42
    },
    "charter": {
-    "x": 2060,
-    "y": -45
+    "x": 2070,
+    "y": -46
    },
    "bookcase": {
-    "x": 1060,
-    "y": -52
+    "x": 850,
+    "y": -76
    },
    "garden": {
     "x": -1280,
@@ -297,6 +313,10 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
    "shrine": {
     "x": -600,
     "y": -41
+   },
+   "seed": {
+    "x": -1610,
+    "y": -32
    },
    "rocks": [
     {
@@ -341,12 +361,12 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "y": -42
    },
    "charter": {
-    "x": -2060,
-    "y": -45
+    "x": -2070,
+    "y": -46
    },
    "bookcase": {
-    "x": -1060,
-    "y": -52
+    "x": -850,
+    "y": -76
    },
    "garden": {
     "x": 1280,
@@ -359,6 +379,10 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
    "shrine": {
     "x": 600,
     "y": -41
+   },
+   "seed": {
+    "x": 1610,
+    "y": -32
    },
    "rocks": [
     {
@@ -407,8 +431,8 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "y": -379
    },
    "bookcase": {
-    "x": 1210,
-    "y": -373
+    "x": 135,
+    "y": -168
    },
    "garden": {
     "x": -600,
@@ -421,6 +445,10 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
    "shrine": {
     "x": -1100,
     "y": -107
+   },
+   "seed": {
+    "x": -270,
+    "y": -126
    },
    "rocks": [
     {
@@ -469,8 +497,8 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "y": -379
    },
    "bookcase": {
-    "x": -1210,
-    "y": -373
+    "x": -135,
+    "y": -168
    },
    "garden": {
     "x": 600,
@@ -483,6 +511,10 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
    "shrine": {
     "x": 1100,
     "y": -107
+   },
+   "seed": {
+    "x": 270,
+    "y": -126
    },
    "rocks": [
     {

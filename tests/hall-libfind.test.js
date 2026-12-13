@@ -65,7 +65,7 @@ function planned(job, level) {
 const CROWDED = Object.freeze({
   694: 'a bare tree on the stage\'s left, the hall on its right',
   695: 'as 694, mirrored',
-  697: 'laid by hand: the hall, a tree stack, the seed and the shrine fill both sides of the Bookcase',
+  697: 'laid by hand: the hall, tree stacks, the shrine and (level 2) a planned rock fill both sides of the Bookcase',
 });
 
 describe('(a) the hall board by the Bookcase, on every hall street (pure)', () => {
@@ -128,7 +128,9 @@ describe('(a) the hall board by the Bookcase, on every hall street (pure)', () =
       const dx = Math.abs(c.spot.x - HALL_BOOK_PLACES[c.job].bookcase.x);
       if (c.spot.by === 'far') {
         assert.ok(CROWDED[c.job], `${at}: ${dx} px from the Bookcase on a street not listed as crowded`);
-        assert.ok(dx <= 1700, `${at}: ${dx} px`);
+        // 1900: 697's board at level 2 stands left of its request board (-480), 1860 px from the Bookcase since the
+        // Library moved clear of the mansion (art job 31; it was 1680 from 1200).
+        assert.ok(dx <= 1900, `${at}: ${dx} px`);
       } else assert.ok(dx <= HALL_BOARD.reach, `${at}: ${dx} px`);
     }
     // Every hall not crowded has its board right beside the Library's footprint whatever the Library's state.

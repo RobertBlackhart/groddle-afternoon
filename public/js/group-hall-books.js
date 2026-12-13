@@ -70,8 +70,13 @@ export const CHARTER_TITLE_MAX = 24;
  * -215) on the middle tier; Doon Way's spans 452..1008, with tree trunks rooted at 300 and 1018.
  */
 export const HALL_BOOK_PLACES = Object.freeze({
-  692: Object.freeze({ charter: Object.freeze({ x: -900, y: -258 }), bookcase: Object.freeze({ x: 80, y: -243 }) }),
-  697: Object.freeze({ charter: Object.freeze({ x: 120, y: -82 }), bookcase: Object.freeze({ x: 1200, y: -46 }) }),
+  // The Bookcases (where the Library's stage and Annex, up to 429 px since art job 31, go up) 24 px clear of the
+  // mansion: Archimedes Acres's on the middle tier (it stood at 80, the Annex 97 px over the mansion; at 440 the
+  // project board beside it stays off the street's music blocks); Doon Way's between the mansion and the shrine (it
+  // stood at 1200, 155 px over).
+  692: Object.freeze({ charter: Object.freeze({ x: -900, y: -258 }), bookcase: Object.freeze({ x: 440, y: -193 }) }),
+  // Doon Way's charter 20 px toward the hall (it stood at 120), 24 px clear of the request board.
+  697: Object.freeze({ charter: Object.freeze({ x: 140, y: -81 }), bookcase: Object.freeze({ x: 1380, y: -37 }) }),
   // The halls laid from a template (js/group-hall-template.js): the places their template keeps clear either side of the building.
   ...Object.fromEntries(Object.entries(HALL_STREET_JOBS)
     .filter(([, row]) => row.layout?.charter && row.layout?.bookcase)
