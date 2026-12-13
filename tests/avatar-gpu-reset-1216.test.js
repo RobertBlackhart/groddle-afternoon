@@ -40,7 +40,8 @@ let chromium = null;
 try { await import('../tools/qa/playwright-env.mjs'); chromium = (await import('playwright')).chromium; } catch { /* no Playwright */ }
 
 // Vaala Vina, the report's street.
-const QUERY = 'autostart=1&fresh=1&resetgame=1&questoffer=off&hstip=0&prompt=off&timedemo=day&streetdemo=GHV27JP91G321HQ';
+// snow=off: skyship's snow spells fall through the avatar's crop and would read as a change.
+const QUERY = 'autostart=1&fresh=1&resetgame=1&questoffer=off&hstip=0&prompt=off&timedemo=day&streetdemo=GHV27JP91G321HQ&snow=off';
 
 /** Records every 2D canvas the page makes, so the look's sheets can be read back. */
 function hooks() {
