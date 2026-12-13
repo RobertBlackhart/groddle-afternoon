@@ -2814,135 +2814,135 @@
   ]
  },
  "release": {
-  "game": "0.106.1",
-  "deployed": "2026-12-12"
+  "game": "0.107.0",
+  "deployed": "2026-12-13"
  },
  "git": {
-  "commits": 6689,
+  "commits": 6759,
   "since": "2026-10-19",
   "recent": [
    {
-    "date": "2026-12-12",
+    "date": "2026-12-13",
     "kind": "fix",
-    "text": "Home animals never leave because of a party you came home from"
+    "text": "The edge sweep's sky-only shot stays sky alone, and its shots leave out snow and the sun and moon"
    },
    {
-    "date": "2026-12-12",
+    "date": "2026-12-13",
     "kind": "fix",
-    "text": "Your own home is never a gloomy place, so home animals stay"
+    "text": "The end shade's two forms use anyOf, which the builder's schema check reads"
    },
    {
-    "date": "2026-12-12",
+    "date": "2026-12-13",
     "kind": "fix",
-    "text": "A hall street you reload on draws its Library, Bookcase and charter once the hall work turns on"
+    "text": "The zone schema takes a room's own end shade"
    },
    {
-    "date": "2026-12-12",
+    "date": "2026-12-13",
     "kind": "fix",
-    "text": "House decorations near the door stay in sight"
+    "text": "The chosen door button's white text comes from a design token"
    },
    {
     "date": "2026-12-12",
     "kind": "improve",
-    "text": "The String of Lights goes on from the pack, and the felt Glitchmas Tree says how it goes in"
+    "text": "Snowed In's campfire flickers"
    },
    {
     "date": "2026-12-12",
     "kind": "fix",
-    "text": "The home page says 106 skills to learn, counting Nudgery III"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "The Steward's Qualification badge gets its small thumbnails on the Encyclopedia's achievements list"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "Room 16's arrival and the builder's deco catalog follow jethtower's rooms"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "The Steward's Qualification is named among the things never sold"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "The level builder's editor copy of the zone schema knows a floor that is coming soon"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "Snow's feature drops the Batterfly and Enchanted Forest imports again"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "improve",
-    "text": "indoors.js names the weather preview without its path, so the weather stays behind its gate"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "Glitchmas snow stops falling indoors: Your Treehouse, the apartment and every other room"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "Glitchmas snow no longer falls inside the Enchanted Forest hollows"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "Group halls draw their display boxes, shrine, board and Library online again"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "improve",
-    "text": "Room 16's loading card shows the cave of the big pod"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "Hall demo goes into the asked hall's Hall Room and Library (&halljob=)"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "improve",
-    "text": "Hall projects easy to find: the board by the Bookcase, a Hall project button in the hall bar"
+    "text": "Snowed In and Growing Stuff end at their side walls"
    },
    {
     "date": "2026-12-12",
     "kind": "new",
-    "text": "A group member who has learned Nudgery III arranges the hall's rooms: Arrange moves and flips what is there, nothing more"
+    "text": "Each of your places has its own door: Open, Knock or Locked"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "improve",
+    "text": "Grass and daisies at the Meadow Library's foot"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "Hall pieces stand clear of each other on every hall"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "improve",
+    "text": "The Group Hall Library Annex is drawn at the hall's angle"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "The Charter no longer stands in front of the Library on two Groddle Meadow halls"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "Yard furniture keeps clear of the Magic Rock and a Craftybot's box"
    },
    {
     "date": "2026-12-12",
     "kind": "new",
-    "text": "Nudgery III in Decorate: pick several pieces and move them together, line up, space evenly, tilt, and three saved layouts of a room"
+    "text": "Benches, lamps, plants and more can stand in your back yard: drop them there in Decoration Mode"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "improve",
+    "text": "The bamboo bench is no seat after all"
    },
    {
     "date": "2026-12-12",
     "kind": "new",
-    "text": "Nudgery III, Steward, a third Nudgery rank of our own, and the Steward's Qualification from the Bureaucrocs"
+    "text": "Sit on bamboo stools, the bamboo bench and tree stumps"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "A street seat's glow keeps the seat's own art under it"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "new",
+    "text": "Sit on the chair and stool in Snowed In"
    },
    {
     "date": "2026-12-12",
     "kind": "improve",
-    "text": "Room 16 is the cave of the big pod: arrive on the floor, the key in the pod's hollow, out at the far left"
+    "text": "Click a garden's name to open its menu (Water all)"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "Water all on treehouse yard, hall and street beds with no rim"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "Snaps leave out the names over things, as Glitch's did"
    },
    {
     "date": "2026-12-12",
     "kind": "improve",
-    "text": "Corridors Five and Six keep their quoins on the dark floor under the walkway"
+    "text": "Group invitations say what the group is: public or private, and its description"
    },
    {
     "date": "2026-12-12",
     "kind": "improve",
-    "text": "Room 8's way out is the arched wooden door in the trunk again"
+    "text": "Joining a group names it, says its chat is in your Chats, and how to leave"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "The sun and moon stop moving bodies the sky already destroyed"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "The snow's spells no longer load the weather preview's module"
    }
   ]
  },
  "tests": 2371,
- "generatedAt": "2026-12-12"
+ "generatedAt": "2026-12-13"
 }
