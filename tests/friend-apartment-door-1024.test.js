@@ -32,9 +32,9 @@ import { join } from 'node:path';
 
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { homeStreetMpFeature, VISIT_DOOR_CLASS } from '../public/js/features/home-street-mp-feature.js?v=34729b52';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=8f961688';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=a9cb38e1';
+import { homeStreetMpFeature, VISIT_DOOR_CLASS } from '../public/js/features/home-street-mp-feature.js?v=5ec0b42d';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=1d1427c3';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=090843df';
 import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=c4273c86';
 import { APARTMENT_TEXT, friendApartment, homeArm, lotArrival } from '../public/js/quarter.js?v=750492fb';
 import { towerMarkSize } from '../public/js/apartment-tower-look.js?v=85760879';

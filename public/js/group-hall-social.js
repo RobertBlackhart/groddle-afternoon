@@ -700,7 +700,10 @@ export function normalizeBox(b) {
  * with who can (#1223); a box once stocked is its stocker's, who adds
  * more, prices, takes back and collects the currants of its sales (stage 1, Austin 2026-12-07).
  */
-export function shopBoxVerbs(box, { decorate = false, member = false, online = true } = {}) {
+/** A box stocker's name for the hall's words, or "its stocker". */
+const whoName = (name) => String(name || '').trim() || 'its stocker';
+
+export function shopBoxVerbs(box, { decorate = false, member = false, online = true, lead = false } = {}) {
   const b = normalizeBox(box);
   const verbs = [];
   const off = (v) => ({ ...v, enabled: online, reason: online ? '' : HALL_TEXT.offline });
@@ -720,6 +723,9 @@ export function shopBoxVerbs(box, { decorate = false, member = false, online = t
     if (b.cls && b.stock) verbs.push({ ...off({ id: 'hall_take', label: HALL_TEXT.takeOut }), tooltip: '' });
     if (b.income) verbs.push({ ...off({ id: 'hall_collect', label: HALL_TEXT.collect }), tooltip: HALL_TEXT.collectTip(b.income) });
   }
+  // #1256 (Austin 2026-12-13): the group's administrator and officers may release another member's box
+  // (site HallSocial::boxRelease): its things and takings go back to them by mail. Asked first.
+  if (lead && b.stocker && !b.mine) verbs.push({ ...off({ id: 'hall_release', label: HALL_TEXT.releaseVerb }), tooltip: HALL_TEXT.releaseTip(b.stocker.name) });
   return verbs;
 }
 
@@ -915,6 +921,12 @@ export const HALL_TEXT = Object.freeze({
   stockedBy: (name) => `stocked by ${name}`,
   // #1256: an emptied box whose takings wait is still its stocker's.
   shopTakingsWait: (name) => `${String(name || '').trim() || 'A member'}'s box: takings waiting to be collected`,
+  releaseVerb: 'Release box',
+  releaseTip: (name) => `Send ${whoName(name)}'s things and takings back to them by mail, and free the box`,
+  releaseConfirm: (name) => `Release ${whoName(name)}'s box? What is in it and the currants it took go back to them by mail, and the box is free for anyone who decorates.`,
+  releaseYes: 'Release it',
+  releaseNo: 'Keep it',
+  released: (name) => `${whoName(name)}'s box is free. What was in it went back to them by mail.`,
   shopTakingsLocked: (name) => `This box stays ${String(name || '').trim() || 'its stocker'}'s until they collect its takings.`,
   shopTakingsMine: (n) => `${Number(n).toLocaleString()} ${Number(n) === 1 ? 'currant' : 'currants'} waiting`,
   shopNotPriced: 'not priced yet',

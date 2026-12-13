@@ -321,6 +321,27 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     ]);
   });
 
+  it('#1256 boxrelease (Austin 2026-12-13): the administrator or an officer releases a member\'s box; its things go back by mail', () => {
+    assert.equal(r.relMember.status, 403, 'a plain member may not');
+    assert.equal(r.relMember.code, 'groddle_hall_release_role');
+    assert.equal(r.relOutsider.status, 403);
+    assert.equal(r.relBad.status, 400);
+    assert.equal(r.relMine.body.why, 'mine', 'not your own box: take out or collect');
+    assert.equal(r.relFree.body.why, 'free');
+    assert.deepEqual([r.relOfficer.status, r.relOfficer.body.status, r.relOfficer.body.items, r.relOfficer.body.currants, r.relOfficer.body.letters], [200, 'released', { apple: 3 }, 15, 2]);
+    assert.equal(r.relAgain.body.again, true);
+    assert.deepEqual([r.relAdmin.body.status, r.relAdmin.body.items, r.relAdmin.body.currants], ['released', { plum: 2 }, 0], 'the founder too');
+    for (const uid of [1, 2]) assert.deepEqual(r.relBoxes[uid - 1], { uid, class: '', stock: 0, price: 0, selling: false, stocker: null, mine: false, pays: 'stocker' }, `box ${uid} free`);
+    const mail = r.relMail.map((m) => [Number(m.to_id), m.class_tsid, Number(m.count), Number(m.currants), Number(m.from_id), m.status]);
+    assert.deepEqual(mail, [[BEA, '', 0, 15, 0, 'sent'], [BEA, 'apple', 3, 0, 0, 'sent'], [CY, 'plum', 2, 0, 0, 'sent']], 'letters from the Post, as when a member leaves');
+    assert.equal(r.relSubject, 'Your things from the hall shop');
+    assert.deepEqual(r.relOps.map((o) => [Number(o.actor_id), o.class_tsid, Number(o.n), Number(o.total)]), [[CY, 'apple', 3, 15], [ADA, 'plum', 2, 0]]);
+    assert.deepEqual(r.relNotes.map((n) => [n.kind, n.text]), [
+      ['shop', "Zz Cy released Zz Bea's box in the hall's shop, and what was in it went back to them by mail."],
+      ['shop', "Zz Ada released Zz Cy's box in the hall's shop, and what was in it went back to them by mail."],
+    ], 'a line in the hall\'s activity, once');
+  });
+
   it('the administrator or an officer starts an upgrade; the realtime server decides whether it may start', () => {
     assert.equal(r.upgradeMember.code, 'groddle_hall_upgrade_role');
     assert.equal(r.upgradeBad.code, 'groddle_hall_upgrade');

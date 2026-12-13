@@ -174,7 +174,7 @@ export const GROUP_TEXT = Object.freeze({
   makeAdmin: 'Make administrator',
   handOverAsk: (name, officers = true) => `Make ${name} the group's administrator? You'll become ${officers ? 'an officer.' : 'a member.'}`,
   handedOver: (name) => `${name} is the group's administrator now.`,
-  officerLine: "Officers can take currants out of the group bank, change the crest, choose where the hopper's batches go, open the hall, start its upgrades, open a vote for its Giant, name the Library's bays, and choose who decorates. Only the administrator renames the group and names officers.",
+  officerLine: "Officers can take currants out of the group bank, change the crest, choose where the hopper's batches go, open the hall, start its upgrades, open a vote for its Giant, name the Library's bays, release a member's shop box, and choose who decorates. Only the administrator renames the group and names officers.",
   manage: 'Manage',
   manageTip: 'Members, roles and settings in Menu, Groups',
   manageWeb: 'Manage on the website',

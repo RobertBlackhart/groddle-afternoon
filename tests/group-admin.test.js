@@ -47,7 +47,7 @@ const skipDb = (!HAS_SITE && 'no site repo')
 const ADA = 960;
 const BEA = 961;
 const DI = 963;
-const OFFICER_LINE = "Officers can take currants out of the group bank, change the crest, choose where the hopper's batches go, open the hall, start its upgrades, open a vote for its Giant, name the Library's bays, and choose who decorates. Only the administrator renames the group and names officers.";
+const OFFICER_LINE = "Officers can take currants out of the group bank, change the crest, choose where the hopper's batches go, open the hall, start its upgrades, open a vote for its Giant, name the Library's bays, release a member's shop box, and choose who decorates. Only the administrator renames the group and names officers.";
 
 describe('groupadmin: the administrator is stored, handed over, and managed from the website (throwaway database)', { skip: skipDb }, () => {
   let r;
@@ -202,7 +202,7 @@ describe('groupadmin: the site\'s words and scripts (no database)', { skip: !HAS
   const site = (p) => readFileSync(join(SITE_DIR, p), 'utf8');
 
   it('the officer line and the hand-over question are the game\'s words', async () => {
-    const { GROUP_TEXT } = await import('../public/js/groups.js?v=3811f19b');
+    const { GROUP_TEXT } = await import('../public/js/groups.js?v=251f342e');
     assert.equal(GROUP_TEXT.officerLine, OFFICER_LINE);
     assert.ok(site('src/Groups.php').includes(`public const OFFICER_LINE = "${OFFICER_LINE}";`));
     assert.equal(GROUP_TEXT.handOverAsk('Zz Bea'), "Make Zz Bea the group's administrator? You'll become an officer.");
@@ -211,7 +211,7 @@ describe('groupadmin: the site\'s words and scripts (no database)', { skip: !HAS
 
   it('the officer line says only what officers may truly do: each check that lets an officer by', () => {
     // Every "Only the group's administrator and officers can ..." refusal is named in the line.
-    const words = { 'take currants out of the bank': 'take currants out of the group bank', 'change the crest': 'change the crest', "choose where the hopper's batches go": "choose where the hopper's batches go", 'open the hall': 'open the hall', 'start an upgrade': 'start its upgrades', 'open a vote for its Giant': 'open a vote for its Giant', 'choose who decorates': 'choose who decorates' };
+    const words = { 'take currants out of the bank': 'take currants out of the group bank', 'change the crest': 'change the crest', "choose where the hopper's batches go": "choose where the hopper's batches go", 'open the hall': 'open the hall', 'start an upgrade': 'start its upgrades', 'open a vote for its Giant': 'open a vote for its Giant', 'choose who decorates': 'choose who decorates', "release a member's box": "release a member's shop box" };
     const all = ['src/HallExtras.php', 'src/HallSocial.php', 'src/HallShrine.php', 'src/Groups.php'].map(site).join('\n');
     const found = [...all.matchAll(/Only the group's administrator and officers can ([^."]+)\./g)].map((m) => m[1]);
     assert.ok(found.length >= 7, found.join(' / '));

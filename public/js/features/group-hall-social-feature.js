@@ -98,17 +98,17 @@ import {
   shopRefuses,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=f56ed58a';
+} from '../group-hall-social.js?v=c28bbdbf';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=0a429e10';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=76ac66d6';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=8f961688';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=b0b29c84';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=1d1427c3';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=6c6d4ed3';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=eae3afe6';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=403d1e23';
 import { loadStreetData } from '../street-loader.js?v=7ce163c8';
 import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=a7784a11';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=7bf12279';
-import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=4c8eac17';
+import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=be8e6a8d';
 import { ARRANGE_TEXT, arrangeStorage, loadArrangePrefs } from '../home-arrange.js?v=ad93ab25';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=721329e6';
 import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=d3cd37bb';
@@ -244,6 +244,7 @@ function createSite() {
     stock: (gid, uid, body) => call(`${g(gid)}/boxes/${Number(uid)}/stock`, { method: 'POST', body }),
     take: (gid, uid, body) => call(`${g(gid)}/boxes/${Number(uid)}/take`, { method: 'POST', body }),
     collect: (gid, uid, body) => call(`${g(gid)}/boxes/${Number(uid)}/collect`, { method: 'POST', body }),
+    release: (gid, uid, body) => call(`${g(gid)}/boxes/${Number(uid)}/release`, { method: 'POST', body }),
     role: (gid, uid, body) => call(`groups/${Number(gid)}/members/${Number(uid)}`, { method: 'PUT', body }),
     upgrade: (gid, key) => call(`${g(gid)}/upgrade`, { method: 'POST', body: { key } }),
   };
@@ -1843,7 +1844,7 @@ async function loadShop(engine, job) {
     if (b.uid >= 1 && b.uid <= SHOP_BOXES) boxes.set(b.uid, b);
   }
   for (let uid = 1; uid <= SHOP_BOXES; uid++) if (!boxes.has(uid)) boxes.set(uid, normalizeBox({ uid }));
-  shop = { job, group: owner.id, name: String(a?.group?.name || owner.name), decorate: a?.decorate === true && a?.member === true, member: a?.member === true, boxes, views: [], spot };
+  shop = { job, group: owner.id, name: String(a?.group?.name || owner.name), decorate: a?.decorate === true && a?.member === true, member: a?.member === true, lead: a?.lead === true && a?.member === true, boxes, views: [], spot };
   drawShop(engine);
   last = `shop:${job}`;
   publish(engine);
@@ -1978,6 +1979,36 @@ function sdbBought(engine, msg) {
   if (resolve) resolve('');
 }
 
+/**
+ * #1256 (Austin 2026-12-13): the administrator or an officer releases another member's box, after a
+ * yes: the site mails what is in it and its takings back to its stocker and frees it.
+ */
+function confirmRelease(engine, b, gid, after) {
+  const name = b.stocker?.name || '';
+  const go = async () => {
+    try {
+      await siteApi().release(gid, b.uid, { op: newOpId('hbr') });
+      say(engine, HALL_TEXT.released(name), 4200);
+      last = `release:${b.uid}`;
+    } catch (err) {
+      last = `release:${b.uid}:refused`;
+      say(engine, err?.message || HALL_TEXT.offline);
+    }
+    await after();
+    publish(engine);
+  };
+  if (!engine.prompt) return false;
+  engine.prompt({
+    modal: true,
+    text: HALL_TEXT.releaseConfirm(name),
+    choices: [{ label: HALL_TEXT.releaseYes, value: true }, { label: HALL_TEXT.releaseNo, value: false }],
+    onChoice: (v) => { if (v === true) go(); },
+  });
+  last = `release:${b.uid}:asked`;
+  publish(engine);
+  return true;
+}
+
 async function shopAct(engine, uid, verb) {
   const b = shopBox(uid);
   if (!b || !shop) return false;
@@ -2056,6 +2087,7 @@ async function shopAct(engine, uid, verb) {
     });
     return true;
   }
+  if (verb === 'hall_release') return confirmRelease(engine, b, gid, after);
   if (verb === 'hall_collect') {
     const op = newOpId('hbc');
     try {
@@ -2331,7 +2363,7 @@ export const groupHallSocialFeature = {
     }
     if (target.classId === CLASS_BOX) {
       const b = shopBox(target.state?.uid);
-      const verbs = shopBoxVerbs(b, { decorate: shop?.decorate === true, member: shop?.member === true, online: on }).map((v) => ({ ...v, durationMs: 0 }));
+      const verbs = shopBoxVerbs(b, { decorate: shop?.decorate === true, member: shop?.member === true, lead: shop?.lead === true, online: on }).map((v) => ({ ...v, durationMs: 0 }));
       // hallux: an empty box offers no Buy, only its (disabled) "Nothing for sale yet". #1256: and why
       // (whose takings wait, or not priced yet).
       const idle = shopBoxIdle(b);

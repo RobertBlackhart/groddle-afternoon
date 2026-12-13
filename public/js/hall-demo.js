@@ -31,7 +31,7 @@
  */
 
 import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
-import { HALL_MOMENT_LIVE } from './group-hall-social.js?v=f56ed58a';
+import { HALL_MOMENT_LIVE } from './group-hall-social.js?v=c28bbdbf';
 import { LIBRARY_KIT } from './group-hall-furniture.js?v=79a83af8';
 import { arrangeOnlyChange } from './home-steward.js?v=d3cd37bb';
 import { HALL_STREET_JOBS } from './group-hall-street.js?v=7ac4a39d';
@@ -323,6 +323,16 @@ export function hallDemoSite() {
       const currants = b.stock ? 0 : b.income;
       if (!b.stock) Object.assign(b, { class: '', price: 0, stocker: null, income: 0 });
       return { n: k, box: boxJson(b), ...(currants ? { currants } : {}) };
+    },
+    // #1256: as the site's HallSocial::boxRelease (the administrator or an officer, another member's box).
+    async release(_gid, uid) {
+      const b = W().boxes.find((x) => x.uid === Number(uid));
+      if (!lead()) throw refuse("Only the group's administrator and officers can release a member's box.", 403);
+      if (!b || !b.stocker) throw refuse('That box is free already.');
+      if (b.stocker.id === ME.id) throw refuse('That box is yours: take its things out or collect its takings.');
+      const out = { status: 'released', uid: b.uid, stocker: b.stocker.id, items: b.class && b.stock ? { [b.class]: b.stock } : {}, currants: b.income || 0 };
+      Object.assign(b, { class: '', stock: 0, price: 0, income: 0, stocker: null, pays: 'stocker' });
+      return { ...out, boxes: W().boxes.map(boxJson) };
     },
     async collect(_gid, uid) {
       const b = W().boxes.find((x) => x.uid === Number(uid));

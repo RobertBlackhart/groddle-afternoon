@@ -408,6 +408,26 @@ try {
     $out['payAfterStuck'] = $peek()[BEA];
     $out['payNotes'] = array_values(array_map(static fn (array $c): string => (string) ($c['body']['text'] ?? ''), array_filter(array_slice($calls(), $sentPay), static fn (array $c): bool => $c['call'] === 'hall_note' && ($c['body']['kind'] ?? '') === 'shop')));
 
+    // == #1256 boxrelease (Austin 2026-12-13): the administrator or an officer releases a member's box ==
+    $sentRel = count($calls());
+    $db->execute("UPDATE {$boxes} SET class_tsid = 'apple', stock = 3, price = 9, income = 15, stocked_by = ? WHERE group_id = ? AND uid = 2", [BEA, $sun]);
+    $db->execute("UPDATE {$boxes} SET class_tsid = 'plum', stock = 2, price = 0, income = 0, stocked_by = ? WHERE group_id = ? AND uid = 1", [CY, $sun]);
+    $release = static fn (int $as, int $uid, string $o) => $hall($as, Method::Post, $boxPath($uid, 'release'), 'releaseRoute', [(string) $sun, (string) $uid], ['op' => $o]);
+    $out['relMember'] = $release(BEA, 3, $op('hbr'));
+    $out['relOutsider'] = $release(DI, 2, $op('hbr'));
+    $out['relBad'] = $release(CY, 2, 'nope');
+    $out['relMine'] = $release(ADA, 3, $op('hbr'));
+    $out['relFree'] = $release(CY, 4, $op('hbr'));
+    $relOp = $op('hbr');
+    $out['relOfficer'] = $release(CY, 2, $relOp);
+    $out['relAgain'] = $release(CY, 2, $relOp);
+    $out['relAdmin'] = $release(ADA, 1, $op('hbr'));
+    $out['relBoxes'] = $view(BEA, $sun)['body']['boxes'];
+    $out['relMail'] = $db->rows('SELECT from_id, to_id, class_tsid, count, currants, status, text FROM ' . $db->table(LedgerMail::TABLE) . ' WHERE text = ? ORDER BY to_id, class_tsid', [LedgerMail::HALL_BOX_RELEASED_TEXT]);
+    $out['relSubject'] = LedgerMail::subject(['from_id' => 0, 'text' => LedgerMail::HALL_BOX_RELEASED_TEXT]);
+    $out['relOps'] = $db->rows('SELECT actor_id, kind, class_tsid, n, total FROM ' . $db->table(HallSocial::OPS) . " WHERE kind = 'release' ORDER BY class_tsid");
+    $out['relNotes'] = array_values(array_map(static fn (array $c): array => $c['body'], array_filter(array_slice($calls(), $sentRel), static fn (array $c): bool => $c['call'] === 'hall_note')));
+
     // == Upgrades: the administrator or an officer starts one; the realtime server decides ==
     $upgrade = static fn (int $as, mixed $key) => $hall($as, Method::Post, "/groddle/v1/halls/{$sun}/upgrade", 'upgradeRoute', [(string) $sun], ['key' => $key]);
     $out['upgradeMember'] = $upgrade(BEA, 'garden');
@@ -454,7 +474,7 @@ try {
     $sentBefore = count($calls());
     $leave = static fn (int $as) => $groupsAs($as, Method::Delete, "/groddle/v1/groups/{$sun}/members", 'leave', [(string) $sun]);
     $out['leaveBea'] = $leave(BEA);
-    $out['leaveMail'] = $db->rows('SELECT from_id, to_id, class_tsid, count, currants, status, text FROM ' . $db->table(LedgerMail::TABLE) . ' WHERE to_id = ? AND from_id = 0 ORDER BY class_tsid', [BEA]);
+    $out['leaveMail'] = $db->rows('SELECT from_id, to_id, class_tsid, count, currants, status, text FROM ' . $db->table(LedgerMail::TABLE) . ' WHERE to_id = ? AND from_id = 0 AND text = ? ORDER BY class_tsid', [BEA, LedgerMail::HALL_LEFT_TEXT]);
     $out['leaveBox'] = $view(ADA, $sun)['body']['boxes'][1];
     $out['leaveNotes'] = array_values(array_map(static fn (array $c): array => $c['body'], array_filter(array_slice($calls(), $sentBefore), static fn (array $c): bool => $c['call'] === 'hall_note')));
     $out['leaveOps'] = $db->rows('SELECT actor_id, kind, n, total FROM ' . $db->table(HallSocial::OPS) . " WHERE kind = 'left'");

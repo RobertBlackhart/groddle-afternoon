@@ -14,8 +14,8 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 
-import { APT_MARK_CLASS, homeStreetMpFeature, VISIT_DOOR_CLASS } from '../public/js/features/home-street-mp-feature.js?v=34729b52';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=8f961688';
+import { APT_MARK_CLASS, homeStreetMpFeature, VISIT_DOOR_CLASS } from '../public/js/features/home-street-mp-feature.js?v=5ec0b42d';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=1d1427c3';
 import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=c4273c86';
 import { spriteWorldHitBox, pointInHitBox } from '../public/js/pick.js?v=2f4a198d';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';

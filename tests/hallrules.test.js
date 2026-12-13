@@ -22,7 +22,7 @@ import { GAME_DIR, HAS_SERVER, HAS_SITE, SERVER_DIR, SITE_DIR } from '../tools/r
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { OWNED_TEXT, lotOwner, orphanDays, ownerLabel, setHallFeatures } from '../public/js/group-hall-lot.js?v=ace1c13a';
 import { HALL_CLAIM_TEXT, hallFromServer, mergeHalls } from '../public/js/street-jobs-mp.js?v=c54c90f8';
-import { GROUP_TEXT } from '../public/js/groups.js?v=3811f19b';
+import { GROUP_TEXT } from '../public/js/groups.js?v=251f342e';
 
 setHallFeatures(true);
 
