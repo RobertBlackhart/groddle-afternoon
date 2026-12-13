@@ -15493,6 +15493,29 @@
    "rows": [
     "G332"
    ]
+  },
+  {
+   "id": "rock-build-a-tower-offer",
+   "title": "The home street's Magic Rock offers Build a Tower to every player, on a click with no iMG waiting",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "talkToRock, magicRockVerbs"
+    },
+    {
+     "file": "public/js/features/home-tower-feature.js",
+     "symbol": "rockOffers, rockTalk, talkToRock"
+    }
+   ],
+   "why": "In Glitch the rock's quest branch (magic_rock.js talk_to 418-422, its bubble 988) ran only for gods (pc.is_god); players got the day's iMG (427-446). The remake hands out Build a Tower through the rock (G231/G232). #1264: the offer came ahead of the iMG and closing it recorded nothing, so every click re-offered it and the iMG never came; now the iMG is handed over first and the offer comes on a click with none waiting.",
+   "ruling": "#1264 lane brief 2026-12-13: keep the offer, after the day's iMG as Glitch gave players",
+   "noCompare": "A quest offer through the rock's talk to, not a picture; nothing to set beside Tiny Speck's art.",
+   "rows": [
+    "G231",
+    "G232"
+   ]
   }
  ]
 }

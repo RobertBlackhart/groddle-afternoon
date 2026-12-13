@@ -358,13 +358,15 @@ describe('the rock’s daily iMG and the house sign (G232)', async () => {
     assert.equal(pc.imagination, 615);
   });
 
-  it('the Tower offer still comes before the iMG on the street rock', () => {
+  it('#1264: the iMG comes before the Tower offer on the street rock (magic_rock.js 418-427: the quest branch was gods-only)', () => {
     const feature = readFileSync(join(spike, 'public/js/features/homes-feature.js'), 'utf8');
     const body = feature.slice(feature.indexOf('function talkToRock('), feature.indexOf('function handOverImg('));
-    assert.ok(body.indexOf('towerApi.rockOffer') < body.indexOf('rockImgToCollect'));
-    assert.ok(body.indexOf('rockImgToCollect') < body.indexOf('openHouseSign'));
-    const tower = readFileSync(join(spike, 'public/js/features/home-tower-feature.js'), 'utf8');
-    assert.match(tower, /rockOffer: \(engine\) => rockOffers\(engine\)\.length > 0,/);
+    assert.ok(body.indexOf('rockImgToCollect') < body.indexOf('towerApi.talkToRock'));
+    assert.ok(body.indexOf('towerApi.talkToRock') < body.indexOf('openHouseSign'));
+    assert.ok(!feature.includes('towerApi.rockOffer'), 'no Tower-offer branch ahead of the iMG');
+    if (!existsSync(ROCK_JS)) return;
+    const rock = readFileSync(ROCK_JS, 'utf8');
+    assert.match(rock, /if \(pc\.is_god && \(num_keys\(quests\.offered\)/);
   });
 
   it('the house sign has the client’s title, buttons and Expand rule', () => {

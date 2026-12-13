@@ -2147,9 +2147,12 @@ function magicRockVerbs(target, engine) {
 
 /**
  * G232: talk to's handler (magic_rock.js 387-461). Decorate ends first
- * (decoration_mode_end, 389). The Tower offer comes first, as the
- * handler's quest branch does (418-422); then the day's iMG, handed over
- * once a game day (427-446); then the running Tower quest's line (G231).
+ * (decoration_mode_end, 389). The day's iMG comes first, handed over once a
+ * game day (427-446). #1264: the quest branch before it (418-422) only ran
+ * for gods (pc.is_god, as its bubble, 988): players got the iMG. Build a
+ * Tower through the rock is ours (G231, inventions rock-build-a-tower-offer):
+ * it is offered on a click with no iMG waiting, then the running Tower
+ * quest's line (G231).
  * With nothing to say the rock sends houses_upgrade_start (448-458): the
  * client opens HouseSignDialog. In the source that branch never runs for a
  * player: talk to is only enabled with iMG to hand over (380-385) and the
@@ -2161,10 +2164,6 @@ function magicRockVerbs(target, engine) {
 function talkToRock(target, engine) {
   if (mode === 'decorate') setMode(engine, null);
   const room = rockRoom(target);
-  if (room === 'street' && towerApi.rockOffer?.(engine)) {
-    engine.setData?.('homeRockLast', 'talk_tower');
-    return towerApi.talkToRock(engine) || true;
-  }
   const img = rockImgToCollect(engine);
   if (img > 0) {
     // G201: in multiplayer the site hands it over (and marks the game day cashed) first.

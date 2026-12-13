@@ -1645,8 +1645,6 @@ export const towerApi = {
     return rockHasTalk(engine) ? 'Has an idea for you' : null;
   },
   talkToRock: (engine) => talkToRock(engine),
-  /** G232: Build a Tower is on offer now (homes-feature puts the offer before the rock's iMG). */
-  rockOffer: (engine) => rockOffers(engine).length > 0,
   projectStarted,
   cancelProject: (engine) => cancelProject(engine),
   /** Ours (Austin 2026-12-05): the owner's Cancel on a floor under construction (a confirm first). */
