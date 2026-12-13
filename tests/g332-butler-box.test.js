@@ -16,9 +16,9 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { mergeParcels, normalizeParcels } from '../public/js/neighbours-mp.js?v=f4f725ac';
+import { mergeParcels, normalizeParcels } from '../public/js/neighbours-mp.js?v=f65ab420';
 import { nextHandover, normalizeButlerState, normalizeParcelBox } from '../public/js/butler.js?v=6ea45df4';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=9275cc93';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=ad015cf8';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

@@ -25,10 +25,10 @@ import {
   treeArt,
 } from '../public/js/glitchmas-tree.js?v=12ece713';
 import { KEEPSAKE_ART, KEEPSAKE_CLASS, KEEPSAKE_ICON, KEEPSAKE_ITEM, KEEPSAKE_TEXT, STRING_BULB_ART, STRING_CLASS, STRING_COLOURS, STRING_ITEM, STRING_SPOTS, STRING_TEXT, keepsakeStrung } from '../public/js/glitchmas-keepsake.js?v=d540a171';
-import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=e50c6729';
+import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=c4046031';
 import { ITEM_CATALOG, countItem, ensureItem } from '../public/js/inventory.js?v=222eac99';
-import { VERB_PACK_STRING, glitchmasKeepsakeFeature } from '../public/js/features/glitchmas-keepsake-feature.js?v=24d38793';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=7156f8c7';
+import { VERB_PACK_STRING, glitchmasKeepsakeFeature } from '../public/js/features/glitchmas-keepsake-feature.js?v=82201675';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=fdd422f9';
 import { tradeRefusal } from '../public/js/tradeable.js?v=8c7f307d';
 
 const root = join(import.meta.dirname, '..');

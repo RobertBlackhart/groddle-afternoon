@@ -120,10 +120,10 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=fe8b8
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=c5e454e8';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=71ab9415';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=6ea45df4';
-import { butlerApi } from './butler-feature.js?v=5d3be616';
+import { butlerApi } from './butler-feature.js?v=919d68e2';
 import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=d52f0770';
 import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=f8767cf0';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=7156f8c7';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=fdd422f9';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d9cb3c50';
 import { homeMusicFile } from '../homes.js?v=f0f3a158';
@@ -202,11 +202,11 @@ import {
   rememberInside,
   normalizePlaceAccess,
   placeLockedText,
-} from '../neighbours-mp.js?v=f4f725ac';
+} from '../neighbours-mp.js?v=f65ab420';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=3fbf4b37';
-import { takeDragged } from '../drag-stack.js?v=2096f9d2';
-import { worldPoint } from './world-drop-feature.js?v=e6818096';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=f6dd5308';
+import { takeDragged } from '../drag-stack.js?v=a32a461c';
+import { worldPoint } from './world-drop-feature.js?v=e7aa3ade';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=cc617725';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { characterOf } from '../character-guard.js?v=510034a7';

@@ -108,11 +108,11 @@ import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=a
 import { animalStatusLabel } from '../animals.js?v=023c81be';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=3876d3b4';
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=fe8b819c';
-import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=f4f725ac';
+import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=f65ab420';
 import { savedThrough, saveStore } from '../save-store.js?v=ca8ff928';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=7156f8c7';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=fdd422f9';
 import { holdYardAnimal } from './animal-husbandry-feature.js?v=45d4bb4f';
-import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=e353ef12';
+import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=101215cb';
 import {
   BACK_YARD_STREET,
   PLACE_PREFIX,

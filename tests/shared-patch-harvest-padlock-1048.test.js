@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { getVerbsFor } from '../public/content.js?v=ba7ee275';
+import { getVerbsFor } from '../public/content.js?v=a1d48d2f';
 import { localPatchPlot, sharedTreeReady } from '../public/js/shared-patches.js?v=a75c9529';
 
 const now = Date.now();
