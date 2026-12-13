@@ -33,16 +33,16 @@ export const BUTTER_UP = Object.freeze({
   mood: 10, // 198 metabolics_add_mood(10)
   xp: 4, // 199 stats_add_xp(4)
   bubble: "That's the nicest thing I've ever heard! Thank you!", // 230
-  // #1222, ours (Austin 2026-12-12: "Use all six, alongside Glitch's one"): six more lines, picked at
+  // #1222, ours (Austin 2026-12-12: "Use all six, alongside Glitch's one"): six more lines in the chicken's own voice (Austin 2026-12-12, option 2: its pleased replies to being flattered), picked at
   // random with Glitch's in the pool (BUTTER_UP_LINES). The bubble is the buttering player's own, as
   // Glitch's sendBubble(..., pc) was, so no other player sees it and nothing is sent.
   ourBubbles: Object.freeze([
-    "Who's the fluffiest hen on the street? You are.",
-    'Those feathers! Did you get them done somewhere?',
-    'Best clucker in all of Ur, no contest.',
-    'Your egg game is unmatched.',
-    'Look at that strut. Magnificent.',
-    'Has anyone told you your beak looks lovely today?',
+    'Oh, stop it. No, keep going.',
+    'Finally, someone who appreciates fine plumage!',
+    "I'll have you know I've been working on this strut.",
+    'Flattery will get you everywhere. Possibly an egg.',
+    "Bawk! You're making me blush under all these feathers.",
+    'Tell the other hens. Tell all of them.',
   ]),
   bubbleMs: 2 * 1000, // 230
   sound: 'HAPPY_CHICKEN', // 195

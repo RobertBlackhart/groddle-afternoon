@@ -18,9 +18,9 @@ import {
   singReward,
   singLifeFor,
   wisdomPool,
-} from '../public/js/animal-flattery.js?v=517e8a6c';
+} from '../public/js/animal-flattery.js?v=fbaa1018';
 import { setMetabolicGainGate } from '../public/js/metabolics.js?v=48f784bf';
-import { getVerbsFor, runVerb } from '../public/content.js?v=c30d7269';
+import { getVerbsFor, runVerb } from '../public/content.js?v=46ad1cf2';
 import { getGameDayKey } from '../public/js/game-day.js?v=1d62b128';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -65,12 +65,12 @@ describe('butter up', () => {
   it('#1222: Glitch\'s line and our six, each of the seven can come up', () => {
     assert.deepEqual([...BUTTER_UP_LINES], [
       "That's the nicest thing I've ever heard! Thank you!",
-      "Who's the fluffiest hen on the street? You are.",
-      'Those feathers! Did you get them done somewhere?',
-      'Best clucker in all of Ur, no contest.',
-      'Your egg game is unmatched.',
-      'Look at that strut. Magnificent.',
-      'Has anyone told you your beak looks lovely today?',
+      'Oh, stop it. No, keep going.',
+      'Finally, someone who appreciates fine plumage!',
+      "I'll have you know I've been working on this strut.",
+      'Flattery will get you everywhere. Possibly an egg.',
+      "Bawk! You're making me blush under all these feathers.",
+      'Tell the other hens. Tell all of them.',
     ]);
     const seen = new Set();
     for (let i = 0; i < 7; i += 1) seen.add(butterUpLine(() => (i + 0.5) / 7));

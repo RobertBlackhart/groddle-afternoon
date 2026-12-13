@@ -27,7 +27,7 @@ import { performEmotionalBearAction, normalizeEmotionalBearState } from '../publ
 import { createInventory, useItem } from '../public/js/inventory.js?v=a765eb41';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=221fcd94';
 import { applySetFree } from '../public/js/animal-set-free.js?v=6fcd8355';
-import { butterUpChicken } from '../public/js/animal-flattery.js?v=517e8a6c';
+import { butterUpChicken } from '../public/js/animal-flattery.js?v=fbaa1018';
 import { creditQuoinStat } from '../public/js/quoins.js?v=fe52a97e';
 import { ITEM_VERBS, runItemVerb } from '../public/js/item-verbs.js?v=ecade42e';
 import { reconcilePlayerProgression } from '../public/js/progression.js?v=05ff0260';

@@ -21,7 +21,7 @@ import {
 import { applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=b5d1c086';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=221fcd94';
 import { HELL_TEXT, metabolicGate, normalizeHellState } from '../public/js/hell.js?v=542c0e6f';
-import { BUTTER_UP, butterUpChicken } from '../public/js/animal-flattery.js?v=517e8a6c';
+import { BUTTER_UP, butterUpChicken } from '../public/js/animal-flattery.js?v=fbaa1018';
 import { SET_FREE, applySetFree } from '../public/js/animal-set-free.js?v=6fcd8355';
 import { applyVerbReward, getVerbReward } from '../public/js/verb-rewards.js?v=42171963';
 import { createInventory, countItem } from '../public/js/inventory.js?v=a765eb41';

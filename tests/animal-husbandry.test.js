@@ -54,7 +54,7 @@ import {
   takePlop,
 } from '../public/js/animal-husbandry.js?v=18295a01';
 import { animalStatusLabel, piggyFeedTip, pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount, listAnimalFeedOptions, createAnimalState } from '../public/js/animals.js?v=dea34683';
-import { getVerbsFor, runVerb } from '../public/content.js?v=c30d7269';
+import { getVerbsFor, runVerb } from '../public/content.js?v=46ad1cf2';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=32965792';
 import { animalHusbandryFeature, batterflyPlacementGroups, normalizeHusbandrySlot } from '../public/js/features/animal-husbandry-feature.js?v=1a91a7ce';
 
