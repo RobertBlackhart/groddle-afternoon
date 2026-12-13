@@ -44,9 +44,9 @@ import {
 } from '../public/js/group-hall-social.js?v=9db0bf6d';
 import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=ace1c13a';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=ca63477f';
-import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=7d359073';
+import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=3499e466';
 import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=96b03bd0';
-import { normalizeGroup } from '../public/js/groups.js?v=e9f4571f';
+import { normalizeGroup } from '../public/js/groups.js?v=ed736c6b';
 import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=49796a47';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 

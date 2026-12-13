@@ -79,6 +79,7 @@ import {
   CHANNEL_WELCOME,
   DESCRIPTION_MAX,
   GROUP_TEXT,
+  JOINED_MS,
   CHATS_SYNC_MS,
   WATCH_MARGIN_MS,
   WATCH_REFRESH_MS,
@@ -110,7 +111,7 @@ import {
   shownName,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=e9f4571f';
+} from '../groups.js?v=ed736c6b';
 import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=ace1c13a';
 import { appendLinkedText } from '../chat-links.js?v=edeb8d65';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';
@@ -943,7 +944,7 @@ function createSession(engine, client) {
     const name = nameOf(id);
     return act(() => account.joinGroup(id), () => {
       say0(GROUP_TEXT.joined(name));
-      engine.toast?.(GROUP_TEXT.joined(name), 3000);
+      engine.toast?.(GROUP_TEXT.joined(name), JOINED_MS);
       if (search.groups) search.groups = search.groups.map((g) => (g.id === id ? { ...g, member: true, members: g.members + 1 } : g));
     });
   }

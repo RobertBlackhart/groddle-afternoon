@@ -80,6 +80,9 @@ export const CHANNEL_WELCOME = Object.freeze({
   help: 'Ask and answer questions about the game here. Type / in chat for commands.',
 });
 
+/** groupjoin: how long the "You joined" notice stays (a usual one is 3 s; the notifier caps any at 12 s). */
+export const JOINED_MS = 8000;
+
 /** Copy from the source where it has some (file:line), else short plain words. */
 export const GROUP_TEXT = Object.freeze({
   title: 'Groups',
@@ -94,7 +97,9 @@ export const GROUP_TEXT = Object.freeze({
   notIn: 'You\'re not in that group', // group.js:1058
   needsTrade: 'The Trade Channel needs the Trade Channelling upgrade.', // player.js:3404 canJoinTradeChat
   limit: (n) => `You are in ${n} groups, the most you can be in. Leave one to join another.`,
-  joined: (name) => `You joined ${name}.`,
+  // groupjoin (Austin 2026-12-12): a player joined from an invitation and took the group's chat for another
+  // group's; the line names the group, where its chat went, and how to leave, and stays up longer (JOINED_MS).
+  joined: (name) => `You joined ${name}. Its group chat is in your Chats now, and you can leave the group any time from Menu, Groups.`,
   left: (name) => `You left ${name}.`,
   created: (name) => `You made ${name}.`,
   edited: (name) => `You changed the description of ${name}.`,

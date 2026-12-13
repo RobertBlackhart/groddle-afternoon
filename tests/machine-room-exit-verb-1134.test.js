@@ -18,7 +18,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { doorsFeature } from '../public/js/features/doors-feature.js?v=383dc332';
-import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=7d359073';
+import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=3499e466';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=ca63477f';
 import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=4866f07a';
 import { OPEN_HALL_STREETS } from '../public/js/group-hall-lot.js?v=ace1c13a';
