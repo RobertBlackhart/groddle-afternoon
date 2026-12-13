@@ -7,18 +7,20 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   BUTTER_UP,
+  BUTTER_UP_LINES,
   SING_TO,
   BUTTERFLY_WISDOM,
   butterUpVerbState,
   butterUpChicken,
+  butterUpLine,
   singToVerbState,
   singToButterfly,
   singReward,
   singLifeFor,
   wisdomPool,
-} from '../public/js/animal-flattery.js?v=3374cf3a';
+} from '../public/js/animal-flattery.js?v=517e8a6c';
 import { setMetabolicGainGate } from '../public/js/metabolics.js?v=48f784bf';
-import { getVerbsFor, runVerb } from '../public/content.js?v=9d05eb98';
+import { getVerbsFor, runVerb } from '../public/content.js?v=c30d7269';
 import { getGameDayKey } from '../public/js/game-day.js?v=1d62b128';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -60,13 +62,45 @@ describe('the copy is verbatim from GSJS', () => {
 });
 
 describe('butter up', () => {
+  it('#1222: Glitch\'s line and our six, each of the seven can come up', () => {
+    assert.deepEqual([...BUTTER_UP_LINES], [
+      "That's the nicest thing I've ever heard! Thank you!",
+      "Who's the fluffiest hen on the street? You are.",
+      'Those feathers! Did you get them done somewhere?',
+      'Best clucker in all of Ur, no contest.',
+      'Your egg game is unmatched.',
+      'Look at that strut. Magnificent.',
+      'Has anyone told you your beak looks lovely today?',
+    ]);
+    const seen = new Set();
+    for (let i = 0; i < 7; i += 1) seen.add(butterUpLine(() => (i + 0.5) / 7));
+    assert.equal(seen.size, 7);
+    assert.equal(butterUpLine(() => 0.9999999), BUTTER_UP_LINES[6]);
+    assert.equal(butterUpLine(() => NaN), BUTTER_UP_LINES[0]);
+    // Through the verb: a seeded run meets all seven, and each pick is the one the bubble shows.
+    const target = { classId: 'npc_chicken', state: {} };
+    const pc = { energy: 1000, mood: 60, xp: 0, imagination: 0 };
+    const shown = new Set();
+    for (let i = 0; i < 7; i += 1) shown.add(runVerb(target, 'butter_up', { pc, inv: {}, talkRng: () => (i + 0.5) / 7 }).speech.text);
+    assert.deepEqual([...shown].sort(), [...BUTTER_UP_LINES].sort());
+    for (const line of BUTTER_UP_LINES) assert.doesNotMatch(line, /\u2014/);
+  });
+
+  it('#1222: the line is the buttering player\'s own bubble (sendBubble(..., pc)): nothing goes online to re-roll', () => {
+    const game = readFileSync(join(here, '../public/game.js'), 'utf8');
+    const at = game.indexOf('const spoke = Boolean((result.ok || result.speech?.failed) && result.speech?.text);');
+    assert.ok(at > 0);
+    assert.match(game.slice(at, at + 200), /showSpeechBubble\(target, result\.speech\)/);
+    assert.match(chickenSrc, /this\.sendBubble\("That's the nicest thing I've ever heard! Thank you!", 2\*1000, pc, slugs\);/);
+  });
+
   it('costs 4 energy, gives 10 mood and 4 iMG (with the mood bonus), and has no daily limit', () => {
     const s = {};
     const pc = { energy: 50, mood: 60, xp: 0, imagination: 0 };
     const xps = [];
     for (let i = 0; i < 3; i += 1) {
       assert.deepEqual(butterUpVerbState(s), { enabled: true, reason: '' });
-      const r = butterUpChicken(s, pc);
+      const r = butterUpChicken(s, pc, () => 0);
       assert.equal(r.ok, true);
       assert.equal(r.bubble, "That's the nicest thing I've ever heard! Thank you!");
       assert.equal(r.bubbleMs, 2000);
@@ -118,7 +152,7 @@ describe('butter up', () => {
     assert.equal(verb.enabled, true);
     assert.equal(verb.tooltip, 'Tell this chicken how wonderful it is');
     for (let i = 0; i < 2; i += 1) {
-      const r = runVerb(target, 'butter_up', { pc, inv: {} });
+      const r = runVerb(target, 'butter_up', { pc, inv: {}, talkRng: () => 0 });
       assert.equal(r.ok, true);
       assert.equal(r.speech.text, "That's the nicest thing I've ever heard! Thank you!");
       assert.equal(r.speech.durationMs, 2000);

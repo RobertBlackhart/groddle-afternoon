@@ -145,6 +145,10 @@
     "ours: Ours: the most rows of an owner's saved animals read": "animal-respawn",
     "ours: and caterpillar; anything else): YARD_CAP_OURS, ours.": "animal-respawn"
   },
+  "public/js/animal-flattery.js": {
+    "ours: * says thank you for 2 s (230), or, ours (#1222), one of six more": "chicken-butter-up-lines",
+    "ours: // #1222, ours (Austin 2026-12-12: \"Use all six, alongside": "chicken-butter-up-lines"
+  },
   "public/js/animal-husbandry.js": {
     "guess: * guess; they now come from the live street pages": "guessed-street-animals",
     "invented: * G1207 (Austin 2026-11-23, an invention: Glitch kept only a-z, 0-9 and spaces,": "animal-names-apostrophe-hyphen-period",

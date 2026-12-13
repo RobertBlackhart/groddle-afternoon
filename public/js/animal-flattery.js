@@ -7,7 +7,7 @@
  * incubating (178-180) or sad (181-183, animal-crowding.js), and otherwise
  * always on: no daily limit and no energy check. It loses 4 energy, adds 10
  * mood and 4 iMG (197-199, stats_add_xp takes the mood bonus) and the chicken
- * says thank you for 2 s (230).
+ * says thank you for 2 s (230), or, ours (#1222), one of six more lines.
  *
  * Butterfly "sing to" (items/npc_butterfly.js 543-693): only offered with the
  * Butterfly Whisperer badge (567), off while sad (569-571), once per
@@ -33,10 +33,31 @@ export const BUTTER_UP = Object.freeze({
   mood: 10, // 198 metabolics_add_mood(10)
   xp: 4, // 199 stats_add_xp(4)
   bubble: "That's the nicest thing I've ever heard! Thank you!", // 230
+  // #1222, ours (Austin 2026-12-12: "Use all six, alongside Glitch's one"): six more lines, picked at
+  // random with Glitch's in the pool (BUTTER_UP_LINES). The bubble is the buttering player's own, as
+  // Glitch's sendBubble(..., pc) was, so no other player sees it and nothing is sent.
+  ourBubbles: Object.freeze([
+    "Who's the fluffiest hen on the street? You are.",
+    'Those feathers! Did you get them done somewhere?',
+    'Best clucker in all of Ur, no contest.',
+    'Your egg game is unmatched.',
+    'Look at that strut. Magnificent.',
+    'Has anyone told you your beak looks lovely today?',
+  ]),
   bubbleMs: 2 * 1000, // 230
   sound: 'HAPPY_CHICKEN', // 195
   activity: 'You buttered up a Chicken.', // 232, items/item.js 26-77 buildVerbMessage(..., 'butter up', 'buttered up')
 });
+
+/** #1222: every line a buttered-up chicken may say: Glitch's (npc_chicken.js 230) and our six. */
+export const BUTTER_UP_LINES = Object.freeze([BUTTER_UP.bubble, ...BUTTER_UP.ourBubbles]);
+
+/** One butter-up line, picked at random from BUTTER_UP_LINES (rng in [0, 1)). */
+export function butterUpLine(rng = Math.random) {
+  const r = Number(rng());
+  const i = Math.floor((Number.isFinite(r) ? Math.min(Math.max(r, 0), 0.999999) : 0) * BUTTER_UP_LINES.length);
+  return BUTTER_UP_LINES[i];
+}
 
 export const SING_TO = Object.freeze({
   verb: 'sing_to',
@@ -93,9 +114,9 @@ export function butterUpVerbState(state = {}) {
 
 /**
  * Run butter up on a chicken: -4 energy, +10 mood (the metabolic gate),
- * +4 iMG with the mood bonus. Mutates pc.
+ * +4 iMG with the mood bonus, and one of BUTTER_UP_LINES to say. Mutates pc.
  */
-export function butterUpChicken(state = {}, pc = {}) {
+export function butterUpChicken(state = {}, pc = {}, rng = Math.random) {
   const gate = butterUpVerbState(state);
   if (!gate || !gate.enabled) return { ok: false, msg: gate?.reason || '', effects: { energy: 0, mood: 0, xp: 0 } };
   const energyBefore = num(pc.energy);
@@ -108,7 +129,7 @@ export function butterUpChicken(state = {}, pc = {}) {
   return {
     ok: true,
     msg: BUTTER_UP.activity,
-    bubble: BUTTER_UP.bubble,
+    bubble: butterUpLine(rng),
     bubbleMs: BUTTER_UP.bubbleMs,
     effects: { energy: pc.energy - energyBefore, mood: moodLanded, xp },
   };

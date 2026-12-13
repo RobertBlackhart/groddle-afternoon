@@ -89,7 +89,7 @@ import {
 } from './js/animal-husbandry.js?v=18295a01';
 import { loseEnergy, metabolicGain, moodMax } from './js/metabolics.js?v=48f784bf';
 import { SET_FREE, setFreeVerbState } from './js/animal-set-free.js?v=6fcd8355';
-import { BUTTER_UP, SING_TO, butterUpVerbState, butterUpChicken, singToVerbState, singToButterfly } from './js/animal-flattery.js?v=3374cf3a';
+import { BUTTER_UP, SING_TO, butterUpVerbState, butterUpChicken, singToVerbState, singToButterfly } from './js/animal-flattery.js?v=517e8a6c';
 import { levelInfoForXp } from './js/progression.js?v=05ff0260';
 import { getGameDayKey } from './js/game-day.js?v=1d62b128';
 import { PACK_COPY, isElementClass } from './js/pack-slots.js?v=be7cf866';
@@ -1284,7 +1284,7 @@ export function runVerb(target, verbId, ctx) {
   if (classId === 'npc_chicken' && verbId === 'butter_up') {
     ensureAnimalState(classId, s);
     // G279: npc_chicken.js 197-232 (js/animal-flattery.js); the mood takes the metabolic gate.
-    const butter = butterUpChicken(s, pc);
+    const butter = butterUpChicken(s, pc, ctx.talkRng || Math.random);
     if (!butter.ok) return { ok: false, msgs: [butter.msg], effects };
     effects.energy += butter.effects.energy;
     effects.mood += butter.effects.mood;

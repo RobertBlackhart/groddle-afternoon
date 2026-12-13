@@ -32,7 +32,7 @@ import {
 import { createAnimalState, animalStatusLabel, resetAnimalDay } from '../public/js/animals.js?v=dea34683';
 import { performAnimalKinship } from '../public/js/animal-kinship.js?v=ee59534a';
 import { advanceYard, capturePiggy, captureVerbState, feedPiggyStack, normalizeHusbandryPack } from '../public/js/animal-husbandry.js?v=18295a01';
-import { getVerbsFor, runVerb } from '../public/content.js?v=9d05eb98';
+import { getVerbsFor, runVerb } from '../public/content.js?v=c30d7269';
 import { animalMoodFeature, describeAnimalPlace } from '../public/js/features/animal-mood-feature.js?v=d96739eb';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
 import { animalHusbandryFeature, deathRollFor, normalizeHusbandrySlot } from '../public/js/features/animal-husbandry-feature.js?v=1a91a7ce';

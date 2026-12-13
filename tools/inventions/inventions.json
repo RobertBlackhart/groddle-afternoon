@@ -15169,6 +15169,21 @@
   "why": "Glitch's tip (QuestElementUI.as setTryButton 230, 253-258) said only that starting quests was not allowed, and a player in a Party Space could not tell why (#1241). The second line is ours and only a Party Space gives it; races, games and the birthday party keep Glitch's line alone.",
   "ruling": "Austin 2026-12-12 (#1241): Glitch's line plus ours under it",
   "rows": []
+ },
+  {
+  "id": "chicken-butter-up-lines",
+  "title": "Six more lines a buttered-up Chicken may say, picked at random with Glitch's \"That's the nicest thing I've ever heard! Thank you!\"",
+  "kind": "content",
+  "status": "kept",
+  "where": [
+   {
+    "file": "public/js/animal-flattery.js",
+    "symbol": "BUTTER_UP.ourBubbles, BUTTER_UP_LINES, butterUpLine"
+   }
+  ],
+  "why": "Glitch's chicken had one butter-up line (items/npc_chicken.js 230); a player sent more (#1222). The six are ours. The bubble is the buttering player's own, as Glitch's sendBubble(..., pc) was, so nothing is sent to other players.",
+  "ruling": "Austin 2026-12-12 (#1222): use all six, alongside Glitch's one",
+  "rows": []
  }
  ]
 }
