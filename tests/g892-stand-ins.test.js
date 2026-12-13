@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { TRAINING2_TABLE_ART, TRAINING2_TABLE_SCALE, training2Layout, training2TableTop } from '../public/js/newxp.js?v=f25543e2';
-import { PARADISE_COURSES, PARADISE_EXIT_ART, STARLIT_NIGHT_CLOUDS, STARLIT_NIGHT_CLOUD_SPRITE, PARADISE_STAR_SIDE, paradisePickupTouches, paradiseSourcePoints, paradiseStarArt } from '../public/js/paradise-flight.js?v=e4878944';
+import { PARADISE_COURSES, PARADISE_EXIT_ART, STARLIT_NIGHT_CLOUDS, STARLIT_NIGHT_CLOUD_SPRITE, PARADISE_STAR_SIDE, paradisePickupTouches, paradiseSourcePoints, paradiseStarArt } from '../public/js/paradise-flight.js?v=524e1be4';
 import { POTION_ART } from '../public/js/potion-art.js?v=9d731b38';
 import { ROOK_WOODS_BIRDS } from '../public/js/rook-woods.js?v=784ec535';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
@@ -101,8 +101,9 @@ describe('Radial Heights stars and way out (A6, A7)', () => {
     const src = game();
     const spawn = fnBody(src, 'spawnParadiseExit');
     assert.match(spawn, /oneArmSignpost\(PIXI, art\.arm/);
-    assert.match(spawn, /const arrow = art \? null : paradiseExitArch\(course, root\)/);
-    assert.match(src, /if \(paradiseExit\.arrow\) paradiseExit\.arrow\.visible = true;/);
+    // Austin 2026-12-13: the arch is drawn only where nothing survives, and with no down arrow.
+    assert.match(spawn, /if \(!art\) paradiseExitArch\(course, root\);/);
+    assert.doesNotMatch(src, /paradiseExit\.arrow/);
     assert.match(fnBody(src, 'buildRadialBackground'), /PARADISE_EXIT_ART\.radial_heights\.sign/);
     assert.doesNotMatch(src, /EXIT'S DOWN HERE!/);
   });

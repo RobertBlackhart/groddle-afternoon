@@ -197,6 +197,29 @@ export function paradiseStarArt(point = {}) {
 }
 
 /**
+ * Slip 'N Slide's way out (Austin 2026-12-13: "the down arrow implies you can just fall to exit").
+ * The template (LHFQVU11DR53IKB, config_prod.js 1322) was not archived, but every full-street snap
+ * (research/eleven-snaps/Upgrade Cards: zoi, cleops, mackenzie) and the 2012 run 2_VoDg2icFw end on
+ * an igloo at the street's right edge, its tunnel shut by a dark wooden door; the run walks up to the
+ * door, the door glows (the client's DoorView glow, DoorView.as 118-147, StaticFilters tsSprite_GlowA
+ * 0x53e5ff), and the next moment is "Entering Polenta Qado". No WAY HOME sign and no arrow: Glitch
+ * drew none over a door. It is Tiny Speck's k03_igloo_01 (802 x 882, CC0), about 290 wide as the
+ * snaps show it (the tunnel's left edge near 3497, the body cut off by the street's edge); the tunnel
+ * is the door, its middle 19% across the picture. The wooden door in it has no CC0 picture.
+ * `foot` is the part of the picture's bottom edge that stands on the snow (slipLandmarkGroundY), and
+ * `door` the box the Enter key and a click answer to, as a door's was (the tunnel mouth).
+ */
+export const SLIP_N_SLIDE_IGLOO = Object.freeze({
+  kind: 'igloo',
+  sprite: 'k03_igloo_01',
+  w: 290,
+  h: 319,
+  tunnelX: 0.19,
+  foot: Object.freeze([0.066, 0.95]),
+  door: Object.freeze({ w: 100, h: 140 }),
+});
+
+/**
  * G892 (stand-ins audit A7): each recovered course's way out as its source street has it, in place of
  * the drawn arch, dimmed until the goal is met (report 131; G978: the planks over it are gone).
  * - Radial Heights: the street's signpost (signpost_1339609697365 at -499, -371, so 501, 1629 here;
@@ -221,6 +244,7 @@ export const PARADISE_EXIT_ART = Object.freeze({
     w: 50,
     h: 138,
   }),
+  slip_n_slide: SLIP_N_SLIDE_IGLOO,
 });
 
 /**
@@ -297,15 +321,41 @@ export const SLIP_N_SLIDE_TERRAIN = Object.freeze([
  * from the original transparent CC0 PNGs, never the recording.
  */
 export const SLIP_N_SLIDE_LANDMARKS = Object.freeze([
-  Object.freeze({ id: 'welcome-snowman', sprite: 'k03_snowman_01', x: 325, width: 118, z: -7 }),
-  Object.freeze({ id: 'first-cabin', sprite: 'k03_logcabin_01', x: 790, width: 142, z: -7 }),
+  Object.freeze({ id: 'welcome-snowman', sprite: 'k03_snowman_01', x: 325, width: 118, z: -7, foot: Object.freeze([0.026, 0.996]) }),
+  Object.freeze({ id: 'first-cabin', sprite: 'k03_logcabin_01', x: 790, width: 142, z: -7, foot: Object.freeze([0.067, 0.83]) }),
   Object.freeze({ id: 'first-ice-spire', sprite: 'k03_icehill_01', x: 1040, width: 275, z: -42, groundOffset: 66, alpha: 0.88 }),
   Object.freeze({ id: 'first-pine-copse', sprite: 'k03_treegroup_01', x: 1420, width: 168, z: -22, groundOffset: 8 }),
-  Object.freeze({ id: 'second-cabin', sprite: 'k03_logcabin_01', x: 1930, width: 136, z: -7 }),
+  Object.freeze({ id: 'second-cabin', sprite: 'k03_logcabin_01', x: 1930, width: 136, z: -7, foot: Object.freeze([0.067, 0.83]) }),
   Object.freeze({ id: 'second-ice-spire', sprite: 'k03_icehill_02', x: 2240, width: 250, z: -42, groundOffset: 62, alpha: 0.84 }),
   Object.freeze({ id: 'second-pine-copse', sprite: 'k03_treegroup_01', x: 2660, width: 178, z: -22, groundOffset: 8 }),
-  Object.freeze({ id: 'way-home-castle', sprite: 'k03_snowcastle_01', x: 3260, width: 345, z: -7, groundOffset: 18 }),
+  Object.freeze({ id: 'way-home-castle', sprite: 'k03_snowcastle_01', x: 3260, width: 345, z: -7, groundOffset: 18, foot: Object.freeze([0.576, 0.926]) }),
 ]);
+
+/** How far a seated landmark's foot sinks into the hill's edge line (5 px wide), so it meets the snow. */
+export const SLIP_SEAT_SINK = 3;
+
+/**
+ * Austin 2026-12-13 ("the little houses look like they're floating on the hills"): where a hill
+ * landmark's bottom edge goes. Each stood with its bottom centre on the hill line, but the cabins and
+ * the snowman are flat-bottomed pictures drawn in front of the hill (z -7 over the hill's -10), so on
+ * a slope the downhill end of the foot hung over the snow: the first cabin by 46 px, the second by 33,
+ * the snowman by 25. A landmark with a `foot` (the span of the picture's bottom edge within 4% of its
+ * lowest row, measured from the CC0 art) now stands on the lowest snow under that span, sunk
+ * SLIP_SEAT_SINK into the edge line, and is never raised above where it stood before (the castle's
+ * skirt stays buried as drawn). The rest of the foot stands in front of the rising hill.
+ */
+export function slipLandmarkGroundY(spec, points = SLIP_N_SLIDE_TERRAIN) {
+  const x = Number(spec?.x) || 0;
+  const centred = slipTerrainY(x, points) + (Number(spec?.groundOffset) || 0);
+  const foot = spec?.foot;
+  const width = Number(spec?.width ?? spec?.w) || 0;
+  if (!Array.isArray(foot) || !width) return centred;
+  const left = x - width / 2 + width * foot[0];
+  const right = x - width / 2 + width * foot[1];
+  let lowest = slipTerrainY(right, points);
+  for (let at = left; at < right; at += 4) lowest = Math.max(lowest, slipTerrainY(at, points));
+  return Math.max(centred, lowest + SLIP_SEAT_SINK);
+}
 
 /**
  * G1160 (Austin 2026-11-23): Slip 'N Slide's crescent moon, Tiny Speck's moon deco (CC0) tinted the
@@ -425,7 +475,8 @@ export const PARADISE_COURSES = Object.freeze({
     width: 3600,
     height: 900,
     spawn: Object.freeze({ x: 260, y: 654 }),
-    exit: Object.freeze({ x: 3480, y: 682 }),
+    // The igloo's tunnel door (SLIP_N_SLIDE_IGLOO), where the snaps have it.
+    exit: Object.freeze({ x: 3552, y: 680 }),
     pickupCount: 18,
     ringCount: 0,
     objective: 'Jump and slide through all 18 snowy stars',

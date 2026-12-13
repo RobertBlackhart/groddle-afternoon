@@ -432,11 +432,12 @@ import {
   PARADISE_TICKET_EAT,
   paradiseTicketPlace,
   quoteParadiseTicket,
+  slipLandmarkGroundY,
   slipTerrainSlope,
   slipTerrainY,
   starlitMoonPlainAlpha,
   starlitRevealAlpha,
-} from './js/paradise-flight.js?v=e4878944';
+} from './js/paradise-flight.js?v=524e1be4';
 import {
   RADIAL_ARRIVAL_EVENTS,
   RADIAL_FLITTERBUG_EVENTS,
@@ -27977,10 +27978,9 @@ function addSlipRecoveredDeco(root, spec) {
   const texture = textureFromUrl(`assets/decos/groddle/${spec.sprite}.png`);
   const sprite = new PIXI.Sprite(texture);
   anchorBottomCentre(sprite, 'deco');
-  sprite.position.set(
-    spec.x,
-    slipTerrainY(spec.x) + (Number(spec.groundOffset) || 0)
-  );
+  // Austin 2026-12-13: a flat-bottomed landmark stands on the lowest snow under its foot, not
+  // over a slope by its middle (js/paradise-flight.js slipLandmarkGroundY).
+  sprite.position.set(spec.x, slipLandmarkGroundY(spec));
   sprite.alpha = Number.isFinite(spec.alpha) ? spec.alpha : 1;
   sprite.zIndex = Number(spec.z) || -20;
   sprite._slipLandmarkId = spec.id || '';
@@ -28121,6 +28121,7 @@ async function loadParadiseVisualAssets(course) {
     ...SLIP_N_SLIDE_LANDMARKS.map((entry) => entry.sprite),
     ...SLIP_N_SLIDE_TREE_SPRITES,
     SLIP_N_SLIDE_MOON.sprite,
+    PARADISE_EXIT_ART.slip_n_slide.sprite,
   ]);
   await Promise.all(
     [...sprites].map((sprite) =>
@@ -28271,7 +28272,7 @@ function spawnParadiseExit(course) {
   root.zIndex = 44;
   // G892: a recovered course's own way out (js/paradise-flight.js PARADISE_EXIT_ART), else the drawn arch.
   const art = PARADISE_EXIT_ART[course.id];
-  const arrow = art ? null : paradiseExitArch(course, root);
+  if (!art) paradiseExitArch(course, root);
   if (art?.kind === 'signpost') {
     const post = oneArmSignpost(PIXI, art.arm, { left: true });
     post.label = 'paradise-exit-signpost';
@@ -28283,6 +28284,21 @@ function spawnParadiseExit(course) {
     door.height = art.h;
     door.label = 'paradise-exit-door';
     root.addChild(door);
+  } else if (art?.kind === 'igloo') {
+    // Slip 'N Slide (Austin 2026-12-13): the igloo at the street's edge, its tunnel the door
+    // (js/paradise-flight.js SLIP_N_SLIDE_IGLOO). The root stands at the tunnel; the igloo stands on
+    // the snow under its foot, and the door's box is the tunnel mouth, so the reach glow (Glitch's
+    // DoorView glow) lights it when you stand in the tunnel and Enter or a click takes it.
+    const igloo = new PIXI.Sprite(textureFromUrl(`assets/decos/groddle/${art.sprite}.png`));
+    anchorBottomCentre(igloo, 'deco');
+    igloo.width = art.w;
+    igloo.height = art.h;
+    const iglooX = course.exit.x + (0.5 - art.tunnelX) * art.w;
+    igloo.position.set(iglooX - root.x, slipLandmarkGroundY({ ...art, x: iglooX }) - root.y);
+    igloo.label = 'paradise-exit-igloo';
+    root.addChild(igloo);
+    root._worldHitW = art.door.w;
+    root._worldHitH = art.door.h;
   }
   entityLayer.addChild(root);
   // #987: a click (or Enter) takes it, never walking into it. Glitch's Paradise way out was the
@@ -28295,14 +28311,19 @@ function spawnParadiseExit(course) {
     subtitle: 'Back to where you came from',
     sprite: root,
   });
-  paradiseExit = { sprite: root, active: false, arrow, target };
+  paradiseExit = { sprite: root, active: false, target };
   // #131 (Austin 2026-12-06, "do what Glitch did"): the way home is open from the start on every
   // course, as Glitch's instance_exit signpost or door was (finishParadiseRun).
   showParadiseExitOpen();
   return paradiseExit;
 }
 
-/** The drawn arch, its arrow (shown once open) and its words, for the courses with no way out of their own. */
+/**
+ * The drawn arch and its words, for the courses with no way out of their own. Austin 2026-12-13: no
+ * down arrow in it any more. Glitch drew no arrow over a door or signpost (DoorView.as 118-157 glows
+ * the door in reach; the ENTER key or a click takes it, TSFrontController.as 3600-3607), and a down
+ * arrow read as "fall in"; here, as there, nothing is taken by touch (#987).
+ */
 function paradiseExitArch(course, root) {
   const glow = new PIXI.Graphics();
   // Reconstructed courses paint their own exit door; keep only a soft glow.
@@ -28312,16 +28333,6 @@ function paradiseExitArch(course, root) {
   glow.roundRect(-42, -120, 84, 112, 39).fill().stroke({ width: 5, color: 0xf9ffff, alpha: 0.94 });
   glow.roundRect(-33, -110, 66, 101, 31).fill().stroke({ width: 2, color: 0x7dadd1, alpha: 0.88 });
   root.addChild(glow);
-  const arrow = new PIXI.Text({ text: '↓', style: {
-    fontFamily: WORLD_FONT_FAMILY,
-    fontSize: 27,
-    fontWeight: '900',
-    fill: 0xffffff,
-    stroke: { color: 0x34506f, width: 3 },
-  } });
-  arrow.anchor.set(0.5);
-  arrow.position.set(0, -68);
-  root.addChild(arrow);
   const label = new PIXI.Text(
     { text: course.exitLabel ?? 'WAY HOME', style: {
       fontFamily: WORLD_FONT_FAMILY,
@@ -28334,8 +28345,6 @@ function paradiseExitArch(course, root) {
   label.anchor.set(0.5);
   label.position.set(0, -140);
   root.addChild(label);
-  arrow.visible = false;
-  return arrow;
 }
 
 function announceParadiseFlight(course) {
@@ -28503,6 +28512,10 @@ function setupParadiseCourse(course, sourcePoints, geometry = null) {
     const previewFinish =
       course.id === 'slip_n_slide' &&
       new URLSearchParams(location.search).get('paradisepreview') === 'finish';
+    // QA (slipslide): &paradisepreview=cabin stands left of the second log cabin (SLIP_N_SLIDE_LANDMARKS),
+    // =door in the igloo's tunnel door (SLIP_N_SLIDE_IGLOO).
+    const slipPreview = course.id === 'slip_n_slide' ? new URLSearchParams(location.search).get('paradisepreview') : '';
+    const previewCabin = slipPreview === 'cabin' || slipPreview === 'door';
     player.x = previewRing
       ? previewRing.sprite.x - 330
       : previewMoon
@@ -28511,6 +28524,8 @@ function setupParadiseCourse(course, sourcePoints, geometry = null) {
           ? 1100
         : previewFinish
           ? 3160
+          : previewCabin
+            ? slipPreview === 'door' ? course.exit.x : 1760
           : course.spawn.x;
     player.y = previewRing
       ? previewRing.sprite.y - 80
@@ -28518,12 +28533,12 @@ function setupParadiseCourse(course, sourcePoints, geometry = null) {
         ? 1120
         : previewStarlitMoon
           ? 350
-          : previewFinish
+          : previewFinish || previewCabin
             ? slipTerrainY(player.x)
             : course.movement === 'slide'
               ? slipTerrainY(course.spawn.x)
               : spawnFeet.y;
-    player.vx = previewFinish ? 0 : course.movement === 'slide' ? 2.4 : 0;
+    player.vx = previewFinish || previewCabin ? 0 : course.movement === 'slide' ? 2.4 : 0;
     player.vy = 0;
     player.onGround = course.movement === 'slide' || (!previewRing && !previewMoon && !previewStarlitMoon && spawnFeet.y !== course.spawn.y);
     player.rotation = 0;
@@ -28544,6 +28559,7 @@ function setupParadiseCourse(course, sourcePoints, geometry = null) {
       }
     }
     if (previewFinish && app?.canvas) app.canvas.dataset.paradisePreview = 'slip-finish';
+    if (previewCabin && app?.canvas) app.canvas.dataset.paradisePreview = `slip-${slipPreview}`;
     if (course.art) {
       paradiseCourseRuntime.enter(paradiseCourseHost(), course);
       const preview = new URLSearchParams(location.search).get('paradisepreview');
@@ -28805,7 +28821,6 @@ function passParadiseRingEntry(entry) {
 function showParadiseExitOpen() {
   if (!paradiseExit || paradiseExit.active) return;
   paradiseExit.active = true;
-  if (paradiseExit.arrow) paradiseExit.arrow.visible = true;
   paradiseExit.sprite.alpha = 1;
   paradiseExit.sprite.scale.set(1.05);
 }
@@ -28997,10 +29012,10 @@ function handleParadiseFlightInput() {
 function paradiseSlidePhysics(dt) {
   if (!paradiseIsInstanced() || paradiseCourse()?.movement !== 'slide' || !player) return;
   const course = paradiseCourse();
-  const previewFinish =
-    new URLSearchParams(location.search).get('paradisepreview') === 'finish';
-  if (previewFinish) {
-    player.x = 3160;
+  // QA: the finish and cabin previews hold the avatar where they stood it.
+  const previewHoldX = { finish: 3160, cabin: 1760, door: course.exit.x }[new URLSearchParams(location.search).get('paradisepreview')];
+  if (previewHoldX) {
+    player.x = previewHoldX;
     player.y = slipTerrainY(player.x);
     player.vx = 0;
     player.vy = 0;
