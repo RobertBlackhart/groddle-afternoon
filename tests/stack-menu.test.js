@@ -188,7 +188,8 @@ describe('game.js: the menu stays on the slot it was opened from', () => {
     const drop = game.slice(game.indexOf('function dropPackItem('), game.indexOf('function dropPackBag('));
     assert.match(drop, /Math\.min\(inv\[classTsid\] \|\| 0, fromStack\)/);
     assert.match(drop, /takeFromMenuStack\(classTsid, count, 60000\)/);
-    assert.match(pop, /takeFromMenuStack\(classTsid, n\);\s*closePackPopover\(\);/);
+    // Eat (and every other verb in the menu) is marked by the menu's capture listener (tests/verb-stack-1213.test.js).
+    assert.match(game, /markVerbStack\(packSelected, packSelectedPlace\);\s*\}, true\);/);
     assert.match(gifts, /packTakeFrom', p\.c, frame\.item\.n, engine, \{ place: give\.from/);
   });
 

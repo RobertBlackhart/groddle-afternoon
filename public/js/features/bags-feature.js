@@ -26,6 +26,9 @@
  *    stack, now or when the server answers (main.js doVerb 2926-3250 acts on the
  *    itemstack the client named, its count capped at that stack's; player report
  *    2026-11-01: the menu jumped to the first stack and a drop took from it).
+ *  - query('packVerbOn', place, engine): a verb was run on this stack (any row of its menu, a
+ *    Shift-click): the next fall of its class comes off it first, whenever that fall lands
+ *    (the Gameshow Ticket leaves when its wheel pays, minutes later; Austin 2026-12-13).
  *
  * First load of a save from before bags: a solo game is packed into bags (a
  * Red Toolbox when tools spill, then Bigger Bags) so everything it held still
@@ -189,6 +192,12 @@ let takes = [];
 const TAKE_WAIT_MS = 60000;
 /** A take done here and now (eat, a solo drop) lands at once; one that didn't soon lapses. */
 const TAKE_SOON_MS = 1500;
+/**
+ * A verb's stack (packVerbOn) waits for its class's next fall however late it lands: a Gameshow
+ * Ticket leaves when its wheel pays or goes unspun (5 minutes, js/spinning-wheel.js), a timed verb
+ * when it finishes, online when the server answers. Past this it lapses.
+ */
+const VERB_TAKE_MS = 10 * 60000;
 /**
  * R76 (#1086): bags chosen to leave whose count has not come down yet ({ key, cls, until, drop }): a
  * drop waiting for the server's answer, a sale, gift, letter or store. When the class's count falls,
@@ -633,7 +642,10 @@ function reconcileNow(engine) {
     if (prefsBefore) {
       const fewer = new Map();
       for (const t of takes) if (!fewer.has(t.cls)) fewer.set(t.cls, Math.max(0, savedCount(prefsBefore, t.cls) - savedCount(layout.prefs, t.cls)));
+      // A verb's stack (once) is done with the first fall of its class, however many that took.
+      const fell = new Set([...fewer].filter(([, k]) => k > 0).map(([c]) => c));
       takes = takes.filter((t) => {
+        if (t.once && fell.has(t.cls)) return false;
         const off = Math.min(t.n, fewer.get(t.cls) || 0);
         fewer.set(t.cls, (fewer.get(t.cls) || 0) - off);
         t.n -= off;
@@ -1117,6 +1129,28 @@ export const bagsFeature = {
     if (!at || at.cls !== String(cls || '') || !(k > 0)) return false;
     const ms = Math.max(0, Math.min(TAKE_WAIT_MS, Number(wait) || TAKE_SOON_MS));
     takes.push({ cls: at.cls, container: String(at.container), index: Math.floor(Number(at.index)), n: k, until: Date.now() + ms });
+    return true;
+  },
+
+  /**
+   * A verb was run on this stack (game.js: any row of its menu, Shift-click): the next fall of its
+   * class comes off it first, up to all it holds, then the rest in slot order, whenever that fall
+   * lands. Glitch's verbs ran on the itemstack clicked (main.js doVerb 2985-2991 finds it by
+   * msg.itemstack_tsid; 3229-3242 caps the count at that stack's and splits it off), so of two
+   * Gameshow Ticket stacks, Use one on the second used the second (Austin 2026-12-13: the first was
+   * used, because the 1.5 s take had lapsed before the wheel paid). A newer verb on the class takes
+   * the place of an older one. A class whose copies differ (js/tools.js: wear, words) is left to
+   * its copy (packTakeUnit, the copy picks), so the slot and the copy that leave stay one.
+   */
+  packVerbOn(place, engine) {
+    const cls = String(place?.cls || '');
+    const container = String(place?.container ?? '');
+    const index = Math.floor(Number(place?.index));
+    if (!cls || !container || !Number.isFinite(index) || !engine?.inv || hasCopies(cls)) return false;
+    const s = slotAt(reconcile(engine), { container, index });
+    if (s?.cls !== cls || !(s.count > 0)) return false;
+    takes = takes.filter((t) => !(t.once && t.cls === cls));
+    takes.push({ cls, container, index, n: s.count, once: true, until: Date.now() + VERB_TAKE_MS });
     return true;
   },
 

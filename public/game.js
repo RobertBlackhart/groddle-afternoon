@@ -5837,6 +5837,20 @@ function takeFromMenuStack(classTsid, n, wait = undefined) {
 }
 
 /**
+ * The one rule for which stack a pack verb uses (Austin 2026-12-13: of two Gameshow Ticket stacks in
+ * a bag, Use one on the 8 used one of the 10). Glitch's verbs ran on the itemstack clicked (main.js
+ * doVerb 2985-2991 finds it by msg.itemstack_tsid; 3229-3242 caps the count at that stack's and
+ * splits it off). Here the pack is one count per class, so the stack a verb is run on is marked and
+ * the next fall of its class comes off it, whenever it lands (features/bags-feature.js packVerbOn).
+ * Called for every press in a stack's menu (the capture listener on #pack-popover, so every verb
+ * row, the number keys, both skins) and for a Shift-click on a stack. Returns whether it was marked.
+ */
+function markVerbStack(classTsid, place) {
+  if (!classTsid || !place || place.container == null || !Number.isFinite(Number(place.index))) return false;
+  return Boolean(features.query('packVerbOn', { cls: classTsid, container: place.container, index: Number(place.index) }, engine));
+}
+
+/**
  * A verb on one chosen item takes it, not just one of its class (Austin 2026-11-04: of two
  * Tinkertools the one in a bag was sold, not the one picked). Glitch's verbs named the itemstack
  * (main.js doVerb sends its tsid; inc_stores.js storeSell sells the stack it was given). A tool or
@@ -7300,13 +7314,12 @@ function renderPackPopover(classTsid, anchor = null) {
     const at = row ? [...pop.querySelectorAll('.vm-row')].indexOf(row) : -1;
     if (at >= 0) focusVerbRow(pop, at);
   });
+  // Which stack a verb uses is marked for every press in this menu (markVerbStack, #pack-popover's capture listener).
   pop.querySelector('[data-pack-use]')?.addEventListener('click', () => {
-    takeFromMenuStack(classTsid, 1);
     closePackPopover();
     usePackItem(classTsid);
   });
   pop.querySelector('[data-pack-eat-ticket]')?.addEventListener('click', () => {
-    takeFromMenuStack(classTsid, 1);
     closePackPopover();
     eatPackedParadiseTicket(classTsid);
   });
@@ -7502,7 +7515,6 @@ function renderPackPopover(classTsid, anchor = null) {
     });
     pop.querySelector('[data-pack-eat-confirm]')?.addEventListener('click', () => {
       const n = clampConsumeCount(packEatQty, eatMany.max);
-      takeFromMenuStack(classTsid, n);
       closePackPopover();
       if (eatMany.ticket) eatPackedParadiseTicket(classTsid, n);
       else usePackItem(classTsid, n);
@@ -7750,6 +7762,8 @@ function renderPackRow(box, slots, opts = {}) {
       }
       if (event.shiftKey && !(s.isTool || opts.toolRow) && getPackUseInfo(s.classTsid).usable) {
         closePackPopover();
+        // The stack Shift-clicked is the one used (markVerbStack).
+        markVerbStack(s.classTsid, packPlaceOf(slot));
         usePackItem(s.classTsid);
         return;
       }
@@ -40772,6 +40786,15 @@ async function main() {
   document.getElementById('rook-museum-exhibit-close')?.addEventListener('click', closeRookMuseumExhibit);
   document.getElementById('de-embiggenify-leave-btn')?.addEventListener('click', confirmLeaveDeEmbiggenify);
   document.getElementById('paradise-flight-leave-btn')?.addEventListener('click', confirmLeaveParadise);
+  // Every press in a stack's menu (a verb row by click, tap or number key, a chooser's button, either
+  // skin) marks that stack as the one its verb uses, before the row's own handler closes the menu
+  // (markVerbStack; Austin 2026-12-13). A bag's menu is about the bag (R76), not a stack.
+  document.getElementById('pack-popover')?.addEventListener('click', (e) => {
+    const press = e.target?.closest?.('button, .vm-row');
+    if (!press || !packSelected || !packSelectedStack || !packSelectedPlace) return;
+    if (press.disabled || press.getAttribute('aria-disabled') === 'true' || press.hasAttribute('data-pack-close')) return;
+    markVerbStack(packSelected, packSelectedPlace);
+  }, true);
   // RIGHTCLICK R9: a menu a right-click or the menu keys opened left the running verb running; a row
   // picked in it then stops that verb first, as the left click that opens the menu does (renderPackRow).
   document.getElementById('pack-popover')?.addEventListener('click', (e) => {
