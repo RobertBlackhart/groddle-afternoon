@@ -235,7 +235,7 @@ describe('every built room: the prompt, its own prompt, or a source timer', () =
 
   it('juju_camp cancels the prompt where offerCampExit did, and closes on no clock', () => {
     const src = readFileSync(join(root, 'public/js/quest-rooms/juju-camp.js'), 'utf8');
-    assert.match(src, /await openHint\(ctx, h\);\s*offerCampExit\(ctx\);/);
+    assert.match(src, /await openHint\(ctx, heldHintWords\(ctx\) \|\| hintWords\(h\)\);\s*offerCampExit\(ctx\);/);
     assert.match(src, /export function offerCampExit\(ctx\) \{\s*ctx\.cancelStuckPrompt\?\.\(\);/);
   });
 

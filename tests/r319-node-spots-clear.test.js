@@ -60,6 +60,13 @@ function layout(data) {
 describe('report #319: measured nodes keep their ground', () => {
   it("each box is the node's art as drawn, each clearance its planned node's", () => {
     for (const [classTsid, rule] of Object.entries(MEASURED_NODE_COVERS)) {
+      // #1272: a Sloth is no resource node: its boxes (what it hangs in, its Knocker) come from its geometry.
+      if (rule.boxes) {
+        assert.equal(classTsid, 'npc_sloth');
+        assert.equal(rule.clearance, 0, 'a Sloth keeps no spacing, only its boxes');
+        assert.equal(rule.blockOnly, true);
+        continue;
+      }
       const sheets = getResourceNodeDef(classTsid).sprite.sheets;
       assert.equal(rule.clearance, RESOURCE_PLACEMENT_CLEARANCE[classTsid], classTsid);
       if (classTsid === 'paper_tree') {
@@ -100,9 +107,13 @@ describe('report #319: measured nodes keep their ground', () => {
       if (!measuredNodeCovers(tsid).length) continue;
       const data = await loadStreetDataFromFs(tsid, streetsDir);
       const { pop, placement } = layout(data);
-      const nodes = measuredNodeCovers(data.tsid);
+      const all = measuredNodeCovers(data.tsid);
+      // #1272: a Sloth's boxes keep shrines, trees, rocks, vendors and gardens off (blockOnly); animals walk
+      // under it and quoins float by it as before, and it is drawn by its own feature, not resourceSpawnPlan.
+      const sloth = (n) => n.key.startsWith('node:npc_sloth:');
+      const nodes = all.filter((n) => !sloth(n));
       // Every measured spot is drawn (resourceSpawnPlan), so every keep-clear box holds a node.
-      const drawn = resourceSpawnPlan(pop, placement).filter((n) => n.wall && MEASURED_NODE_COVERS[n.classTsid]);
+      const drawn = resourceSpawnPlan(pop, placement).filter((n) => n.wall && MEASURED_NODE_COVERS[n.classTsid] && n.classTsid !== 'npc_sloth');
       assert.equal(drawn.length, nodes.length, `${data.label}: every measured node is drawn`);
       streets += 1;
       measured += nodes.length;
@@ -114,8 +125,11 @@ describe('report #319: measured nodes keep their ground', () => {
       }
       for (const key of ['vendor', 'gardens']) for (const p of placement(key)) things.push({ kind: key, b: box(p.x, p.y, PLACEMENT_FOOTPRINTS[key], PLACEMENT_HEIGHTS[key]) });
       for (const key of ['piggies', 'chickens', 'butterflies', 'quoins']) for (const [i, p] of placement(key).entries()) things.push({ kind: `${key}:${i}`, p });
-      for (const n of nodes) {
-        for (const t of things) if (t.b ? overlaps(t.b, n.block) : inside(t.p, n.block)) hits.push(`${data.label} ${t.kind} on ${n.key}`);
+      for (const n of all) {
+        for (const t of things) {
+          if (sloth(n) && !t.b) continue;
+          if (t.b ? overlaps(t.b, n.block) : inside(t.p, n.block)) hits.push(`${data.label} ${t.kind} on ${n.key}`);
+        }
       }
     }
     assert.ok(streets >= 80 && measured >= 500, `${streets} streets, ${measured} measured nodes`);
