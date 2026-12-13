@@ -579,7 +579,7 @@ import { stockUseVerb } from './js/stock-use.js?v=369edef4';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=f41256c5';
 import { COLLECTION_TROPHIES, HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
 import { BAG_NOT_FOUND, noteBagAction } from './js/bag-trail.js?v=fe9c0e14';
-import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, slotFitHtml, unitRankAt } from './js/pack-slots.js?v=be7cf866';
+import { PACK_COPY, bagLineLabel, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, slotFitHtml, unitRankAt } from './js/pack-slots.js?v=be7cf866';
 import { fillNewDayRecap } from './js/new-day-recap-view.js?v=540e959d';
 import { beginDrag, currentDrag, endDrag, endTouchLifts, installDropRegistry, packStackOf, registerDropTarget, touchLift } from './js/drop-targets.js?v=1d3855c2';
 import { FLOAT_TEXT_Z, SPEECH_BUBBLE_Z } from './js/fx-z.js?v=913488da';
@@ -19771,8 +19771,10 @@ function dropPackBag(classTsid, key) {
   const result = placeDroppedBag(droppedItemState, droppedStacksTsid(), classTsid, res.contents, { x, y }, { now: Date.now(), name: res.name || '', sort: res.sort, sortNamed: res.sortNamed, ...(ownOn != null ? { on: ownOn, decor: true } : {}) });
   saveDroppedItems();
   refreshDroppedWorldItems();
-  const label = ownBagLabel(classTsid, res, itemName(classTsid));
-  const line = `You dropped 1× ${label}.`;
+  const classLabel = itemName(classTsid);
+  const label = ownBagLabel(classTsid, res, classLabel);
+  // #1285: a renamed bag is named with its type, so it is plain which bag went down.
+  const line = `You dropped ${bagLineLabel(classTsid, res, classLabel)}.`;
   toast(line);
   pushActivity(line);
   floatText(result.stack.x, result.stack.y - 55, `−1 ${label}`, 0xf2c879);
@@ -19838,8 +19840,7 @@ function dropPackBagAt(classTsid, key, { x, y, floor = false, on = null, into = 
   const result = placeDroppedBag(droppedItemState, droppedStacksTsid(), classTsid, res.contents, { x, y }, { now: Date.now(), name: res.name || '', sort: res.sort, sortNamed: res.sortNamed, ...(on != null && !floor ? { on, decor: true } : floor ? {} : { decor: true }) });
   saveDroppedItems();
   refreshDroppedWorldItems();
-  const label = ownBagLabel(classTsid, res, itemName(classTsid));
-  pushActivity(`You set down 1× ${label}.`);
+  pushActivity(`You set down ${bagLineLabel(classTsid, res, itemName(classTsid))}.`);
   playSound('ITEM_DROP', { volume: 0.6 });
   updateHud();
   return result;
@@ -19876,8 +19877,9 @@ function pickupDroppedBag(target) {
     return false;
   }
   saveDroppedItems();
-  const label = ownBagLabel(record.classTsid, record, itemName(record.classTsid));
-  const line = `You picked up 1× ${label}.`;
+  const classLabel = itemName(record.classTsid);
+  const label = ownBagLabel(record.classTsid, record, classLabel);
+  const line = `You picked up ${bagLineLabel(record.classTsid, record, classLabel)}.`;
   toast(line);
   pushActivity(line);
   floatText(x, y - 55, `+1 ${label}`, 0x7dcea0);

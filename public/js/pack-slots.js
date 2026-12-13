@@ -324,6 +324,19 @@ export function ownBagLabel(cls, rec = {}, classLabel = '') {
   return keep.sortNamed ? sortName(keep.sort) : String(classLabel || '');
 }
 
+/**
+ * #1285: a bag as a message names it when it leaves your pack or comes back (dropped, set down, picked
+ * up). One the player renamed is named with its type too, "Tools (Silver Toolbox)": its own name
+ * alone hid which bag went down. Any other: "1× " and its label (ownBagLabel), as before.
+ */
+export function bagLineLabel(cls, rec = {}, classLabel = '') {
+  const label = ownBagLabel(cls, rec, classLabel);
+  const type = String(classLabel || '');
+  const named = canRenameBag(cls) && cleanBagName(rec?.name) !== '';
+  if (!named || !type || label.toLowerCase() === type.toLowerCase()) return `1× ${label}`;
+  return `${label} (${type})`;
+}
+
 /** The player-facing words, from the source where it has them. */
 export const PACK_COPY = Object.freeze({
   /** takeable.js:48, the pick up verb when the stack can't fit. */
