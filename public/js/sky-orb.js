@@ -116,12 +116,28 @@ export function skyOrbOptions(get) {
  */
 export const ORB_DEPTH = 0.2;
 
-/** PURE: the depth flag's text: 'layer' (ride the farthest painted layer), a number 0 to 1, or the default. */
+/**
+ * The most the depth carries it across a whole street, as a share of the view's width: on a long street seen through
+ * a narrow view (Northwest Passage, 6000 px, a phone's 560 px view) a fixed 0.2 moved it 540 px from the middle to an
+ * end, off the screen. So a long street's depth is the smaller one that spends only this share across its length.
+ */
+export const ORB_SPAN = 0.4;
+
+/** PURE: the depth used on a street `streetW` wide seen through a view `vpW` wide, for a depth flag value. */
+export function orbDepthFor(depth, streetW, vpW) {
+  if (depth === 'layer') return 'layer';
+  if (typeof depth === 'number') return depth;
+  const run = Number(streetW) - Number(vpW);
+  if (!(run > 0) || !(vpW > 0)) return ORB_DEPTH;
+  return Math.min(ORB_DEPTH, (ORB_SPAN * vpW) / run);
+}
+
+/** PURE: the depth flag's text: 'layer' (ride the farthest painted layer), a number 0 to 1, or 'auto' (orbDepthFor). */
 export function skyOrbDepth(text) {
   const s = String(text ?? '').trim().toLowerCase();
   if (s === 'layer') return 'layer';
   if (/^(0(\.\d+)?|1(\.0+)?|\.\d+)$/.test(s)) return Number(s);
-  return ORB_DEPTH;
+  return 'auto';
 }
 
 /** PURE: a pinned game hour (0 to 24, fractions allowed: 6.5 is 6:30) from the flag's text, or null. */
@@ -191,7 +207,8 @@ export function skyOrbsAt(hour) {
  * layer's bottom by (1 - at.y) view heights. So the body moves on screen exactly as that layer does: the layer's
  * own parallax, both ways. No layer (0 x 0): the view itself, as a fallback.
  */
-export function orbInSky(at, { layerX = 0, layerY = 0, layerW = 0, layerH = 0, vpW = 0, vpH = 0, camX = 0, streetW = 0, depth = ORB_DEPTH } = {}) {
+export function orbInSky(at, { layerX = 0, layerY = 0, layerW = 0, layerH = 0, vpW = 0, vpH = 0, camX = 0, streetW = 0, depth = 'auto' } = {}) {
+  depth = orbDepthFor(depth, streetW, vpW);
   const w = layerW > 0 ? layerW : vpW;
   const h = layerH > 0 ? layerH : vpH;
   const x0 = layerW > 0 ? layerX : 0;

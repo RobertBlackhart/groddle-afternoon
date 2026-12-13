@@ -18,6 +18,8 @@ import {
   orbArtFor,
   orbInSky,
   ORB_DEPTH,
+  ORB_SPAN,
+  orbDepthFor,
   skyOrbDepth,
   orbProgress,
   pinnedClock,
@@ -26,10 +28,10 @@ import {
   skyOrbReason,
   skyOrbsAt,
   streetOwnOrb,
-} from '../public/js/sky-orb.js?v=c5ccbdec';
+} from '../public/js/sky-orb.js?v=39cb2255';
 import { indoorReason } from '../public/js/indoors.js?v=b1645f19';
 import { skyFollowsClock } from '../public/js/sky-clock.js?v=98daf61b';
-import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=71480a0c';
+import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=29d91462';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));
@@ -61,12 +63,12 @@ describe('sky orb: off by default', () => {
   });
 
   it('the flag on gives the defaults, and each variant reads', () => {
-    assert.deepEqual(skyOrbOptions(params('skyorb=1')), { style: 'classic', size: 'm', phase: null, hour: null, panel: false, depth: 0.2 });
+    assert.deepEqual(skyOrbOptions(params('skyorb=1')), { style: 'classic', size: 'm', phase: null, hour: null, panel: false, depth: 'auto' });
     assert.deepEqual(
       skyOrbOptions(params('skyorb=1&skyorbstyle=classic&skyorbsize=l&skyorbmoon=crescent&skyorbtime=19.5&skyorbpanel=1')),
-      { style: 'classic', size: 'l', phase: 'crescent', hour: 19.5, panel: true, depth: 0.2 },
+      { style: 'classic', size: 'l', phase: 'crescent', hour: 19.5, panel: true, depth: 'auto' },
     );
-    assert.deepEqual(skyOrbOptions(params('skyorb=1&skyorbstyle=neon&skyorbsize=xl&skyorbmoon=gibbous&skyorbtime=noon')), { style: 'classic', size: 'm', phase: null, hour: null, panel: false, depth: 0.2 });
+    assert.deepEqual(skyOrbOptions(params('skyorb=1&skyorbstyle=neon&skyorbsize=xl&skyorbmoon=gibbous&skyorbtime=noon')), { style: 'classic', size: 'm', phase: null, hour: null, panel: false, depth: 'auto' });
   });
 
   it('without the flag the feature asks for no sky, makes no layer and draws nothing', () => {
@@ -210,7 +212,7 @@ describe('sky orb: its place follows the clock', () => {
   it('by default sits at its own slow depth: in view mid-street, drifting a fifth of a walk the other way (Austin 2026-12-12)', () => {
     const street = { w: 6000 };
     const vp = { w: 400, h: 700 };
-    const opts = (camX) => ({ vpW: vp.w, vpH: vp.h, camX, streetW: street.w });
+    const opts = (camX) => ({ vpW: vp.w, vpH: vp.h, camX, streetW: street.w, depth: ORB_DEPTH });
     const at = { x: 0.3, y: 0.4 };
     const mid = (street.w - vp.w) / 2;
     assert.equal(orbInSky(at, opts(mid)).x, 0.3 * vp.w);
@@ -219,7 +221,22 @@ describe('sky orb: its place follows the clock', () => {
     assert.equal(ORB_DEPTH, 0.2);
     assert.equal(skyOrbDepth('layer'), 'layer');
     assert.equal(skyOrbDepth('0.35'), 0.35);
-    assert.equal(skyOrbDepth('far'), ORB_DEPTH);
+    assert.equal(skyOrbDepth('far'), 'auto');
+  });
+
+  it('on a long street through a narrow view the depth shrinks so it stays near the screen (Northwest Passage on a phone)', () => {
+    const vpW = 560;
+    const streetW = 6000;
+    const k = orbDepthFor('auto', streetW, vpW);
+    assert.ok(k < ORB_DEPTH && k > 0.04, `depth ${k}`);
+    const at = { x: 0.242, y: 0.4 };
+    const ends = [0, streetW - vpW].map((camX) => orbInSky(at, { vpW, vpH: 1079, camX, streetW }).x);
+    assert.ok(Math.abs(ends[0] - ends[1]) <= ORB_SPAN * vpW + 1e-9, `drift ${ends}`);
+    for (const x of ends) assert.ok(x > 0 && x < vpW, `in view at both ends: ${ends}`);
+    // A desktop view on the same street keeps close to the full depth; a short street keeps it all.
+    assert.ok(orbDepthFor('auto', streetW, 1440) > 0.12);
+    assert.equal(orbDepthFor('auto', 2000, 1440), ORB_DEPTH);
+    assert.equal(orbDepthFor(0.35, streetW, vpW), 0.35);
   });
 
   it('the moon\'s phase, and each style\'s art (Tiny Speck decos where a look has one)', () => {
