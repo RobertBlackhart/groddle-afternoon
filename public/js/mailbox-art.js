@@ -25,7 +25,11 @@ export function mailboxLoader(PIXI) {
   if (!shared || sharedPixi !== PIXI) {
     shared = createSheetLoader(PIXI);
     sharedPixi = PIXI;
-    shared.loadAll(Object.values(MAILBOX_SHEETS));
+    try {
+      Promise.resolve(shared.loadAll(Object.values(MAILBOX_SHEETS))).catch(() => null);
+    } catch {
+      // Nothing loads here (a test without textures): the clip shown holds.
+    }
   }
   return shared;
 }
@@ -36,7 +40,12 @@ export function mailboxLoader(PIXI) {
  */
 export function showMailboxClip(sprite, clip, loader = shared) {
   if (!sprite || sprite.destroyed || sprite._mailboxClip === clip || !loader) return false;
-  const frames = loader.clip(MAILBOX_SHEETS[clip] || MAILBOX_SHEETS.idle);
+  let frames = [];
+  try {
+    frames = loader.clip(MAILBOX_SHEETS[clip] || MAILBOX_SHEETS.idle);
+  } catch {
+    frames = [];
+  }
   if (!frames.length) return false;
   sprite._mailboxClip = clip;
   sprite.textures = frames;

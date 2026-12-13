@@ -61,7 +61,7 @@ describe('#1278 the last walking key in the key line', () => {
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
     const first = game.indexOf("window.addEventListener('keydown', (e) => keyTrail.note(e), { capture: true });");
     assert.ok(first > 0 && first < game.indexOf('installEnterPrimary(window);'), 'before enter-primary\'s card keys');
-    assert.match(game, /window\.addEventListener\('keydown', \(e\) => \{\n {4}keyTrail\.reached\(e\);/);
+    assert.match(game, /window\.addEventListener\('keydown', \(e\) => \{\n {4}if \(e\.target\?\.matches\?\.\('input, textarea, select, \[contenteditable="true"\]'\)\) \{[^]*?\n {6}return;\n {4}\}\n {4}\/\/ #1278[^\n]*\n {4}keyTrail\.reached\(e\);/);
     assert.match(game, /keys\.add\(e\.key\);\n {4}keyTrail\.reached\(e, 'held'\);/);
   });
 });

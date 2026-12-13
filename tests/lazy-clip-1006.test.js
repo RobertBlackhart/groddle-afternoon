@@ -130,7 +130,9 @@ describe('#1006: every clip switch goes through clip(); spawn gates do not wait 
     'public/js/features/foxes-feature.js': /function setClip\([^)]*\) \{\s*const frames = loader\.clip\(def\)/,
     'public/js/features/crabs-feature.js': /const frames = def \? loader\.clip\(def\) : \[\]/,
     'public/js/features/heli-kitties-feature.js': /const frames = loader\.clip\(KITTY_SHEETS\[clip\]/,
-    'public/js/features/street-furniture-feature.js': /const frames = loader\.clip\(MAILBOX_SHEETS\[clip\]/,
+    // #1276: the street's and the home's Mailboxes switch through js/mailbox-art.js showMailboxClip.
+    'public/js/mailbox-art.js': /frames = loader\.clip\(MAILBOX_SHEETS\[clip\]/,
+    'public/js/features/street-furniture-feature.js': /showMailboxClip\(entity\.sprite, clip, loader\)/,
     'public/js/features/vendor-npcs-feature.js': /npc\.clip \? loader\.clip\(def\) : loader\.frames\(def\)/,
     'public/js/features/street-spirits-feature.js': /s\.clip \? loader\.clip\(def\) : loader\.frames\(def\)/,
     'public/js/features/animal-mood-feature.js': /return loader \? loader\.clip\(def\) : \[\]/,

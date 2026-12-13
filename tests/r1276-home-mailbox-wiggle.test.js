@@ -70,7 +70,7 @@ describe('#1276 HAS_MAIL repeats while mail waits at your home Mailbox', () => {
     const game = read('public/game.js');
     assert.match(game, /ownHomeStreet: homeState\.owned === true && currentStreetTsid === HOME_STREET_TSID,/);
     assert.match(game, /if \(want && !homeMailSound\) homeMailSound = playSoundLoop\(HOME_MAIL_SOUND\.key, HOME_MAIL_SOUND\);/);
-    assert.match(game, /tickNotices\(\);\n {2}tickHomeMailSound\(\);/);
+    assert.match(game, /\n {2}tickHomeMailSound\(\);\n {2}\/\/ GrowlQueue\.as/);
     assert.match(game.match(/function updateHomeChrome\(\) \{[\s\S]*?\n\}/)[0], /syncHomeMailSound\(unread\);/);
   });
 });

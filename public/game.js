@@ -1788,16 +1788,16 @@ const keys = new Set();
 // #1278: and the last walking key, whether it reached the movement handler and the card open then. Heard
 // before any other key listener (enter-primary's card keys stop the ones after them).
 const keyTrail = createKeyTrail({ cardNow: () => enterCardSummary(document) });
-if (typeof window !== 'undefined') {
-  window.addEventListener('keydown', (e) => keyTrail.note(e), { capture: true });
-  window.addEventListener('keyup', (e) => keyTrail.note(e), { capture: true });
-}
 const heldKeys = installHeldKeyGuard(keys, {
   onRelease: (why) => {
     keyTrail.released(why);
     setCanvasData('keysReleased', why);
   },
 });
+if (typeof window !== 'undefined') {
+  window.addEventListener('keydown', (e) => keyTrail.note(e), { capture: true });
+  window.addEventListener('keyup', (e) => keyTrail.note(e), { capture: true });
+}
 let app, world, bgLayer, entityLayer, fxLayer, player, prompt, promptLayer, camTarget, camY, portalSprites;
 /** #946: the street the vertical hold was taken on, and the feet height it frames (cameraHoldFeetY). */
 let cameraHoldOf = null;
@@ -21694,11 +21694,12 @@ function physics(dt) {
     setCanvasData('groundClearance', (LOCATION_VIEW_H - (player.y - camY)).toFixed(2));
   }
 
+  // #1276: HAS_MAIL at your home Mailbox starts and stops (js/mailbox-art.js).
+  tickHomeMailSound();
   // GrowlQueue.as moveMoveStarted 243-247 / moveMoveEnded 249-253: a notice's clock stops while
   // a street loading card is up (G198); a panel opened after a notice was raised (the shrine again,
   // right after a donation) sends it early, its line still in the Activity log (tickNotices).
   tickNotices();
-  tickHomeMailSound();
   followMapYou();
   followMapRoads();
 }
@@ -40889,7 +40890,6 @@ async function main() {
   window.addEventListener('blur', () => streetMove.releaseKeys());
   // #1209: every key the page hears, before anything takes it (js/key-trail.js keeps only the last of each).
   window.addEventListener('keydown', (e) => {
-    keyTrail.reached(e);
     if (e.target?.matches?.('input, textarea, select, [contenteditable="true"]')) {
       if (e.key === 'Escape') {
         e.target.blur();
@@ -40897,6 +40897,8 @@ async function main() {
       }
       return;
     }
+    // #1278 key line
+    keyTrail.reached(e);
     // escapeOpenFeatureDialog's own Escape, bubbling back up from a dialog that did not take it.
     if (relayingEscape) return;
     // A focused button in an open dialog (the subway's red button refusal and other
