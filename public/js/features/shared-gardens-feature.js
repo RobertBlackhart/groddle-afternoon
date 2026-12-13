@@ -758,8 +758,8 @@ export const sharedGardensFeature = {
           const t = bedTargets(engine).find((b) => gardenBedKey(b.state.garden) === bed);
           const rect = document.querySelector('#game-root > canvas')?.getBoundingClientRect();
           if (!t || !rect || !engine.entityLayer) return null;
-          // Just below the front plots, whose hit boxes win over the bed's foot strip (game.js spawnGarden bedFoot).
-          const g = engine.entityLayer.toGlobal(new engine.PIXI.Point(t.sprite.x, t.sprite.y + 6));
+          // Just below the front plots, whose hit boxes win over the bed's foot strip (js/garden-view.js gardenHitBoxes).
+          const g = engine.entityLayer.toGlobal(new engine.PIXI.Point(t.sprite.x, t.sprite.y + (Number(t.sprite._worldHitBelow) || 0) + 4));
           const k = rect.width / (engine.camera?.w || 960);
           return { x: rect.left + g.x * k, y: rect.top + g.y * k };
         },

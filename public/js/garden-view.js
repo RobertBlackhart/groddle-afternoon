@@ -137,6 +137,50 @@ export function gardenLayout({ cols = 4, rows = 2, style = 'none', scale = GARDE
   return { style, cols, rows, ...gardenMetrics(scale), beds, plots, box: { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 } };
 }
 
+/** How far a back-row plot's hit box reaches up over its plant (the plant is part of the plot). */
+export const GARDEN_BACK_ROW_REACH = 24;
+/** The water-all strip's height, and the least of it every bed leaves clear under its front plots' hit boxes. */
+export const GARDEN_FOOT_H = 12;
+export const GARDEN_FOOT_BAND = 12;
+
+/**
+ * Water all (the bed's own verb, content.js garden_new) is reached through the bed's foot: a thin strip
+ * along the bed's front, under the plots (js/pick.js: a plot wins wherever both are hit). A bed whose
+ * rim shows below its front row (polcrop, polherb, shimla) keeps the strip on that rim. A bed with no rim
+ * (style "none": the treehouse yard's 4 x 3, the Community Garden's, the street beds the snaps and the
+ * street pictures measured, the Herb Gardens planter boxes) had its strip under the front plots' hit
+ * boxes but for a corner past the slanted front row, so the bed, and Water all with it, could not be
+ * clicked (Austin 2026-12-13, the treehouse yard); a thin rim (strip_1) left a sliver. `below` drops the
+ * strip's hit box so at least GARDEN_FOOT_BAND px of it stand clear under the front row, whatever the bed.
+ * The garden's pick targets at origin (originX, originY) as game.js spawnGarden registers them: the
+ * bed's foot (x, y its bottom centre, `width` x `height`, `_worldHitBelow`) and each plot's cell
+ * (x, y the bottom centre of its base, `_gardenHitW` x `_gardenHitH`, `_gardenBaseH`). PURE.
+ * @param {ReturnType<typeof gardenLayout>} layout
+ */
+export function gardenHitBoxes(layout, originX = 0, originY = 0) {
+  const left = Math.round(originX - (layout.box.x0 + layout.box.x1) / 2);
+  const top = Math.round(originY - layout.box.y1);
+  const plots = layout.plots.map((p) => ({
+    key: p.key,
+    r: p.r,
+    x: left + p.x + layout.plotW / 2,
+    y: top + p.y + layout.plotH,
+    _gardenHitW: layout.plotW,
+    _gardenBaseH: layout.plotH,
+    _gardenHitH: layout.plotH + (p.r === 1 ? GARDEN_BACK_ROW_REACH : 0),
+  }));
+  const frontBottom = plots.length ? Math.max(...plots.map((c) => c.y)) : originY;
+  const rim = originY - frontBottom;
+  const foot = {
+    x: originX,
+    y: originY,
+    width: Math.round(layout.box.w),
+    height: GARDEN_FOOT_H,
+    _worldHitBelow: Math.max(0, Math.ceil(GARDEN_FOOT_BAND - rim)),
+  };
+  return { left, top, foot, plots };
+}
+
 /**
  * Report #204: which plot a pointer means when several plot cells take it. A
  * cell's point is the bottom centre of its base (`x`, `y`); `_gardenHitW` x

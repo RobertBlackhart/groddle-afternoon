@@ -156,10 +156,13 @@ describe('the game draws gardens from the original pieces', () => {
   const game = readFileSync(join(pub, 'game.js'), 'utf8');
 
   it('spawnGarden lays out the bed and plots from js/garden-view.js, home gardens with their home style', () => {
-    assert.match(game, /import \{ GARDEN_SCALE, PLOT_H as GARDEN_PLOT_H, PLOT_W as GARDEN_PLOT_W, gardenFrame, gardenLayout, gardenPartZ, gardenStyle, plotPieces \} from '\.\/js\/garden-view\.js\?v=[0-9a-f]{8}';/);
+    assert.match(game, /import \{ GARDEN_SCALE, PLOT_H as GARDEN_PLOT_H, PLOT_W as GARDEN_PLOT_W, gardenFrame, gardenHitBoxes, gardenLayout, gardenPartZ, gardenStyle, plotPieces \} from '\.\/js\/garden-view\.js\?v=[0-9a-f]{8}';/);
     // Pieces at the garden scale about their origin (GardenPlotView base.width *= scale).
     assert.match(game, /spr\.scale\.set\(scale\);\n\s+spr\.position\.set\(f\.ox \* scale, f\.oy \* scale\);/);
     assert.match(game, /gardenStyle\(\{ gardenType, rows: garden\.rows \|\| rows, home: Boolean\(opts\.detached\), style: opts\.style \}\)/);
+    // The bed's foot and the plots' cells as the pick sees them (tests/garden-bed-water-all-reach.test.js).
+    assert.match(game, /const hits = gardenHitBoxes\(layout, originX, originY\);/);
+    assert.match(game, /bedFoot\._worldHitBelow = hits\.foot\._worldHitBelow;/);
     assert.match(game, /const pieces = plotPieces\(plot, \{ gardenType: garden\.gardenType, cropId: seed\?\.cropId, depleted: Boolean\(garden\.depleted\) \}\);/);
     assert.ok(!/assets\/sprites\/garden\/(plot_|bed_frame)/.test(game));
   });

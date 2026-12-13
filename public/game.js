@@ -785,10 +785,10 @@ import {
   hasHoe,
   plantSeedChoices,
   PLANT_PICK_TITLE,
-} from './js/garden.js?v=0bba4744';
-import { TAP_MS as PLOT_CARD_TAP_MS, PLOT_CARD_MOUSE_IDLE_MS, createPlotCard, plotCardInfo, plotCardPlace } from './js/garden-plot-card.js?v=14c2413c';
-import { GARDEN_SCALE, PLOT_H as GARDEN_PLOT_H, PLOT_W as GARDEN_PLOT_W, gardenFrame, gardenLayout, gardenPartZ, gardenStyle, plotPieces } from './js/garden-view.js?v=71dc276c';
-import { nearestPlotIndex } from './js/garden-view.js?v=71dc276c';
+} from './js/garden.js?v=27cbbb7e';
+import { TAP_MS as PLOT_CARD_TAP_MS, PLOT_CARD_MOUSE_IDLE_MS, createPlotCard, plotCardInfo, plotCardPlace } from './js/garden-plot-card.js?v=9bea7c1e';
+import { GARDEN_SCALE, PLOT_H as GARDEN_PLOT_H, PLOT_W as GARDEN_PLOT_W, gardenFrame, gardenHitBoxes, gardenLayout, gardenPartZ, gardenStyle, plotPieces } from './js/garden-view.js?v=86143d45';
+import { nearestPlotIndex } from './js/garden-view.js?v=86143d45';
 import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats, drawPath, drawOrderCompare, deadArtSpots } from './js/pick.js?v=cef1ef65';
 import {
   ROCK_CATALOG,
@@ -38400,8 +38400,6 @@ function gardenPiece(name, scale = GARDEN_SCALE) {
   spr.eventMode = 'none';
   return spr;
 }
-/** How far a back-row plot's hit box reaches up over its plant (the plant is part of the plot). */
-const GARDEN_BACK_ROW_REACH = 24;
 
 /**
  * G940 (#469): the current street's saved beds it no longer draws (garden.js harvestLostBeds), their
@@ -38463,10 +38461,10 @@ function spawnGarden(opts = {}) {
   // Home gardens wear polcrop/polherb beds (garden_new.js onCultivated); street ones strip/shimla.
   const style = gardenStyle({ gardenType, rows: garden.rows || rows, home: Boolean(opts.detached), style: opts.style });
   const layout = gardenLayout({ cols: garden.cols || cols, rows: garden.rows || rows, style });
-  // GardenView.place: centred on its x, standing on its y (plants left out of the box).
-  const left = Math.round(originX - (layout.box.x0 + layout.box.x1) / 2);
-  const top = Math.round(originY - layout.box.y1);
-  const bedW = Math.round(layout.box.w);
+  // GardenView.place: centred on its x, standing on its y (plants left out of the box); the bed's foot
+  // and the plots' cells as the pick sees them (js/garden-view.js gardenHitBoxes).
+  const hits = gardenHitBoxes(layout, originX, originY);
+  const { left, top } = hits;
 
   const root = new PIXI.Container();
   root.x = left;
@@ -38497,13 +38495,15 @@ function spawnGarden(opts = {}) {
   root.plotViews = {};
   entityLayer.addChild(root);
 
-  // Small foot hit for water-all only (thin strip at bed front)
+  // Small foot hit for water-all only (thin strip at bed front), dropped clear of the front plots on a
+  // bed with little or no rim (gardenHitBoxes: the treehouse yard's, the street and hall beds of style none).
   const bedFoot = new PIXI.Container();
-  bedFoot.x = originX;
-  bedFoot.y = originY;
+  bedFoot.x = hits.foot.x;
+  bedFoot.y = hits.foot.y;
+  bedFoot._worldHitBelow = hits.foot._worldHitBelow;
   bedFoot.zIndex = gardenPartZ('foot', { depth });
   const footGfx = new PIXI.Graphics();
-  footGfx.rect(-bedW / 2, -10, bedW, 12).fill({ color: 0xffffff, alpha: 0.001 });
+  footGfx.rect(-hits.foot.width / 2, 2 - hits.foot.height + hits.foot._worldHitBelow, hits.foot.width, hits.foot.height).fill({ color: 0xffffff, alpha: 0.001 });
   bedFoot.addChild(footGfx);
   entityLayer.addChild(bedFoot);
 
@@ -38520,18 +38520,18 @@ function spawnGarden(opts = {}) {
   gardens.push(gardenEntity);
 
   // Individual plots in **world** space so spriteWorldHitBox works
-  for (const plotPos of layout.plots) {
+  for (const plotPos of hits.plots) {
     const key = plotPos.key;
     if (!getPlot(garden, key)) continue;
     const cell = new PIXI.Container();
     // The cell's point is the bottom centre of the plot's base; the pieces hang off it.
-    cell.x = left + plotPos.x + layout.plotW / 2;
-    cell.y = top + plotPos.y + layout.plotH;
+    cell.x = plotPos.x;
+    cell.y = plotPos.y;
     cell.zIndex = gardenPartZ('plot', { r: plotPos.r, depth });
-    cell._gardenHitW = layout.plotW;
+    cell._gardenHitW = plotPos._gardenHitW;
     // The base alone (nearestPlotIndex picks among overlapping plots by it); the hit box adds the back row's reach.
-    cell._gardenBaseH = layout.plotH;
-    cell._gardenHitH = layout.plotH + (plotPos.r === 1 ? GARDEN_BACK_ROW_REACH : 0);
+    cell._gardenBaseH = plotPos._gardenBaseH;
+    cell._gardenHitH = plotPos._gardenHitH;
     cell.hitArea = new PIXI.Rectangle(-cell._gardenHitW / 2, -cell._gardenHitH, cell._gardenHitW, cell._gardenHitH);
     entityLayer.addChild(cell);
     root.plotViews[key] = cell;
