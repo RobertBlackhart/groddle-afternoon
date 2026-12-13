@@ -43,13 +43,33 @@ export const GRAVE_TEXT = Object.freeze({
   subtitle: 'Someone died here.',
 });
 
-const sameTsid = (a, b) => Boolean(a) && Boolean(b) && String(a).slice(1) === String(b).slice(1);
+// A street id under either prefix (G/L); a shared place's key (HOME_<id>, PARTY_<id> ...) only as itself.
+const sameTsid = (a, b) => {
+  if (!a || !b) return false;
+  const x = String(a);
+  const y = String(b);
+  return x.includes('_') || y.includes('_') ? x === y : x.slice(1) === y.slice(1);
+};
+// A home scene key is the page's own (RH_HOME_EXT ...), never a place anyone else is in.
+const HOME_SCENE_RE = /^RH_HOME_/;
+
+/**
+ * R3 (2026-12-13): where a croak's grave is shared, or '': the place others are in with you as the
+ * realtime server knows it (js/shared-street.js sharedStreet: a public street, or a shared place's
+ * key, HOME_<id>, HOUSE_<id>_<floor>, TOWER_<id>_<n>, APT_<id>, TREE_<id>, PARTY_<id>, a hall's
+ * room ...), as croak() 1305 puts the marker on whatever location you are on. A place of your own
+ * alone ('' from sharedStreet, a home scene key) keeps it yours.
+ */
+export function graveShareStreet(street) {
+  const s = String(street || '');
+  return s && s.length <= 64 && !HOME_SCENE_RE.test(s) ? s : '';
+}
 const cleanName = (s, fallback = '') => {
   const t = String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, 80);
   return t || fallback;
 };
 
-/** A message is about this street (either TSID prefix). */
+/** A message is about this street (either TSID prefix) or this shared place (its key). */
 export function graveMessageFor(msg, tsid) {
   return Boolean(msg && typeof msg === 'object' && sameTsid(msg.street, tsid));
 }
@@ -168,9 +188,10 @@ export function normalizeGraveMourned(msg) {
  * What the owner's game sends for its grave (hellState from js/hell.js, `street` the shared street
  * it croaked on, '' when that was a private place: then nothing is shared). Null: nothing to send.
  */
-export function graveSetMessage(hellState, street, now = Date.now()) {
+export function graveSetMessage(hellState, street, now = Date.now(), scene = street) {
   const g = hellState?.graveMarker;
-  if (!hellState?.isDead || !g || !street || !sameTsid(street, g.tsid)) return null;
+  // `scene`: the page's street the croak was on (a shared place's key names the place, not the scene).
+  if (!hellState?.isDead || !g || !street || !sameTsid(scene, g.tsid)) return null;
   return {
     croak: hellState.visitId,
     street: String(street),

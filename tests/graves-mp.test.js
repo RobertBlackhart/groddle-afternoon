@@ -46,10 +46,11 @@ const {
   graveDoneText,
   graveInspectText,
   graveSetMessage,
+  graveShareStreet,
   graveVerbs,
   normalizeGraveDone,
   normalizeGraveMourned,
-} = await import('../public/js/graves-mp.js?v=c529ba0e');
+} = await import('../public/js/graves-mp.js?v=c03b3f01');
 const { createHellState, croak, resurrect } = await import('../public/js/hell.js?v=542c0e6f');
 const { normalizeHellTicketsState, remoteGraveVisit } = await import('../public/js/hell-tickets.js?v=15fc1017');
 const { createQuestState } = await import('../public/js/quests.js?v=87ab0f3e');
@@ -61,9 +62,25 @@ const { FEATURES } = await import('../public/js/features/index.js?v=059c75e5');
 const STREET = 'GLI2V0UN7RD1T2J';
 const HELL_ONE = 'GA5PPFP86NF2FOS';
 
-function deadState(now = Date.now()) {
-  return croak(createHellState(), { streetTsid: STREET, x: 100, y: 200, giant: 'alph', now }).state;
+function deadState(now = Date.now(), streetTsid = STREET) {
+  return croak(createHellState(), { streetTsid, x: 100, y: 200, giant: 'alph', now }).state;
 }
+
+/*
+ * R3 (2026-12-13): every place others can be in with you, as the realtime server joins it (its key)
+ * and as the page draws it (its scene): croak() 1305 puts the marker on whatever location you are on.
+ */
+const PLACES = [
+  ['your home street', 'HOME_7', 'RH_HOME_EXT'],
+  ['someone else\'s home street', 'HOME_12', 'MPH_12_STREET'],
+  ['the house and its back yard', 'HOUSE_7', 'RH_HOME_INT'],
+  ['an upper house floor', 'HOUSE_7_1', 'RH_HOME_FLOOR_1'],
+  ['a Tower floor', 'TOWER_7_2', 'RH_HOME_TOWER_2'],
+  ['an apartment', 'APT_7', 'RH_HOME_APT'],
+  ['a treehouse', 'TREE_7', 'RH_HOME_TREE'],
+  ['a Party Space', 'PARTY_AB12', 'LIF12PMQ5121D68'],
+  ['a group hall\'s room', 'HALLCLUB_5', 'LHVQ8RJ4P0T2CNI'],
+];
 
 function fakeClient({ id = 7, name = 'Ada' } = {}) {
   const listeners = new Map();
@@ -171,6 +188,26 @@ describe('graves-mp: the messages and the grave\'s verbs (graveside_marker.js)',
     assert.equal(graveSetMessage(hs, ''), null, 'a private place keeps it your own');
     assert.equal(graveSetMessage({ ...hs, isDead: false }, STREET), null);
   });
+
+  it('R3: a shared place\'s grave goes under the place\'s key, drawn from the croak\'s scene', () => {
+    for (const [what, key, scene] of PLACES) {
+      const hs = deadState(1000, scene);
+      assert.equal(graveSetMessage(hs, key, 4000, scene)?.street, key, what);
+      assert.equal(graveSetMessage(hs, key, 4000), null, `${what}: the key is not the scene`);
+      assert.equal(graveShareStreet(key), key, what);
+    }
+    for (const scene of ['RH_HOME_EXT', 'RH_HOME_TOWER_1', '']) assert.equal(graveShareStreet(scene), '', `${scene || 'nowhere'}: nobody else's`);
+  });
+
+  it('R3: a place\'s graves are that place\'s only, by its exact key', () => {
+    const grave7 = { ...grave, owner: 7 };
+    let map = applyGraveMessage(new Map(), { t: 'graves', street: 'HOME_7', graves: [grave7] }, { street: 'HOME_7' });
+    assert.equal(map.size, 1);
+    assert.equal(applyGraveMessage(new Map(), { t: 'graves', street: 'HOME_7', graves: [grave7] }, { street: 'XOME_7' }).size, 0, 'no prefix swap for a place');
+    assert.equal(applyGraveMessage(new Map(), { t: 'graves', street: 'HOUSE_7', graves: [grave7] }, { street: 'HOME_7' }).size, 0);
+    map = applyGraveMessage(map, { t: 'grave_gone', street: 'HOME_7', owner: 7 }, { street: 'HOME_7' });
+    assert.equal(map.size, 0);
+  });
 });
 
 describe('hell-tickets: a real player\'s recognition is a remote visit', () => {
@@ -247,15 +284,66 @@ describe('graves-mp-feature (fake engine and socket)', () => {
     assert.equal(gravesMpFeature._state().mine.croak, 0);
   });
 
-  it('a croak in a private place is never shared', () => {
-    const client = fakeClient();
-    const engine = fakeEngine(client);
-    engine.homeContext = () => ({ inHome: true });
-    gravesMpFeature.init(engine);
-    hellFeature.restore(deadState());
-    gravesMpFeature.onEvent('player:deaths', 1, engine);
-    assert.equal(client.sent.length, 0);
+  it('R3: a croak in a place no one else can be in is never shared', () => {
+    // A one-player instance (engine.transientInstance), and a home no feature names a key for.
+    for (const setup of [(e) => { e.transientInstance = () => true; }, (e) => { e.homeContext = () => ({ inHome: true }); e.streetTsid = 'RH_HOME_EXT'; }]) {
+      gravesMpFeature._reset();
+      const client = fakeClient();
+      const engine = fakeEngine(client);
+      setup(engine);
+      gravesMpFeature.init(engine);
+      hellFeature.restore(deadState(Date.now(), engine.streetTsid));
+      gravesMpFeature.onEvent('player:deaths', 1, engine);
+      assert.equal(client.sent.length, 0);
+      assert.equal(gravesMpFeature._state().mine.croak, 0);
+    }
   });
+
+  for (const [what, key, scene] of PLACES) {
+    it(`R3: a croak in ${what} (${key}) leaves a grave every player there sees and may mourn`, () => {
+      // The dead player: the grave goes out under the place's key, and comes back after a reload.
+      const ada = fakeClient({ id: 7, name: 'Ada' });
+      const home = fakeEngine(ada, { streetTsid: scene });
+      home.homeContext = () => ({ inHome: /^RH_HOME_/.test(scene) });
+      home.query = (name) => (name === 'realtimeClient' ? ada : name === 'realtimeStreet' ? key : null);
+      gravesMpFeature.init(home);
+      hellFeature.restore(deadState(Date.now(), scene));
+      gravesMpFeature.onEvent('player:deaths', 1, home);
+      const set = ada.sent.find((m) => m.t === 'grave_set');
+      assert.equal(set?.street, key);
+      const saved = gravesMpFeature.save();
+      assert.deepEqual(saved, { croak: hellFeature._state().visitId, street: key, scene });
+      gravesMpFeature._reset();
+      gravesMpFeature.restore(saved);
+      gravesMpFeature.init(home);
+      home.streetTsid = HELL_ONE;
+      home.query = (name) => (name === 'realtimeClient' ? ada : null);
+      gravesMpFeature.onTick(16, Date.now(), home);
+      assert.equal(ada.sent.filter((m) => m.t === 'grave_set').at(-1)?.street, key, 'sent again from Naraka');
+
+      // A visitor there: drawn by the place's key, whatever the page's scene is called.
+      gravesMpFeature._reset();
+      const bo = fakeClient({ id: 9, name: 'Bo' });
+      const visit = fakeEngine(bo, { streetTsid: 'MPH_7_VISIT' });
+      let here = key;
+      visit.query = (name) => (name === 'realtimeClient' ? bo : name === 'realtimeStreet' ? here : null);
+      gravesMpFeature.init(visit);
+      bo.emit('roster', { street: key, players: [] });
+      bo.emit('msg:graves', { t: 'graves', street: key, graves: [{ owner: 7, name: 'Ada', x: 100, y: 171, giant: 'alph', state: 'none', by: '', age: 0 }] });
+      gravesMpFeature.onTick(16, Date.now(), visit);
+      const target = visit.interactables.find((t) => t.featureId === 'graves-mp');
+      assert.equal(target?.label, 'Here Lies Ada');
+      gravesMpFeature.runVerb(target, 'mourn', visit);
+      assert.deepEqual(bo.sent.at(-1), { t: GRAVE_ACT, owner: 7, verb: 'mourn' });
+
+      // Another place (the scene changed before the server's roster did): not drawn there.
+      here = 'HOME_99';
+      gravesMpFeature.onStreetClear();
+      visit.interactables.length = 0;
+      gravesMpFeature.onTick(16, Date.now(), visit);
+      assert.equal(visit.interactables.filter((t) => t.featureId === 'graves-mp').length, 0);
+    });
+  }
 
   it('another player\'s grave is drawn on your street; mourning asks the server, and its answer brings the favor', () => {
     const client = fakeClient({ id: 9, name: 'Bo' });

@@ -8,9 +8,13 @@
  *
  * - Your croak on a street others share puts your grave there for them (grave_set at the croak's
  *   player:deaths event, while you still stand on it; again after each reconnect while you are dead).
- *   A croak in a private place (a home, an instance) stays your own. A companion mourning first is
- *   reported, so nobody else can. Resurrected: grave_clear.
- * - Other players' graves on your street are drawn with their state (none, mourned, celebrated),
+ *   R3 (2026-12-13, croak() 1305: the marker goes on whatever location you are on): a shared place
+ *   counts as a street, named by its realtime key (sharedStreet: your home street or someone's,
+ *   a house floor and its back yard, a Tower floor, an apartment, a treehouse, a Party Space, a
+ *   hall's room). Only a place no one else can be in (a one-player instance) keeps it your own. A
+ *   companion mourning first is reported, so nobody else can. Resurrected: grave_clear.
+ * - Other players' graves where you are (your realtime street or place key, not the page's scene:
+ *   a home's scene is RH_HOME_EXT for every owner) are drawn with their state (none, mourned, celebrated),
  *   labelled "Here Lies <name>", with celebrate, mourn and inspect (graveside_marker.js verbs).
  *   Celebrate or mourn asks the server; the first wins. Yours: the source's activity line and 5
  *   favor with the grave's Giant (none for the generic one), added here. Inspect reads the sign.
@@ -36,12 +40,13 @@ import {
   graveLabel,
   graveMessageFor,
   graveSetMessage,
+  graveShareStreet,
   graveVerbs,
   normalizeGraveDone,
   normalizeGraveMourned,
-} from '../graves-mp.js?v=c529ba0e';
+} from '../graves-mp.js?v=c03b3f01';
 import { HELL_SPRITES } from '../hell.js?v=542c0e6f';
-import { publicStreet } from '../shared-street.js?v=489cf03c';
+import { sharedStreet } from '../shared-street.js?v=489cf03c';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=3876d3b4';
 import { standOnFeet } from '../sprite-feet.js?v=7127706f';
 import { hellFeature } from './hell-feature.js?v=d8115301';
@@ -51,8 +56,11 @@ export const GRAVES_MP_FEATURE_ID = 'graves-mp';
 const CLASS_ID = 'graveside_marker';
 const INSPECT_MS = 5000; // graveside_marker.js 173 sendBubble(rsp, 5000)
 
-/** Your own grave as shared: { croak, street } (saved, so a reload while dead puts it back). */
-let mine = { croak: 0, street: '' };
+/**
+ * Your own grave as shared: { croak, street, scene } (saved, so a reload while dead puts it back).
+ * street: the realtime street or place key; scene: the page's street the croak was on (the grave's tsid).
+ */
+let mine = { croak: 0, street: '', scene: '' };
 let sentState = '';
 let client = null;
 let offs = [];
@@ -85,7 +93,7 @@ function note(engine, text) {
 /* —— Your own grave —— */
 
 function sendSet(engine, c) {
-  const msg = graveSetMessage(hellFeature._state(), mine.street);
+  const msg = graveSetMessage(hellFeature._state(), mine.street, Date.now(), mine.scene || mine.street);
   if (!msg || msg.croak !== mine.croak || !c?.send(GRAVE_SET, msg)) return false;
   sentState = msg.state;
   return true;
@@ -96,12 +104,12 @@ function croaked(engine) {
   const c = liveClient(engine);
   if (!c) return;
   const hs = hellFeature._state();
-  const street = publicStreet(engine);
+  const street = graveShareStreet(sharedStreet(engine));
   if (!hs.isDead || !hs.graveMarker || !street) {
-    mine = { croak: 0, street: '' };
+    mine = { croak: 0, street: '', scene: '' };
     return;
   }
-  mine = { croak: hs.visitId, street };
+  mine = { croak: hs.visitId, street, scene: String(engine.streetTsid || '') };
   sentState = '';
   if (c.state === 'online') sendSet(engine, c);
   engine.save?.();
@@ -114,7 +122,7 @@ function ownTick(engine, c, online) {
   if (!hs.isDead || !hs.graveMarker || hs.visitId !== mine.croak) {
     // Resurrected (resurrect 1338 removes the marker): the street's grave goes too.
     if (online) c.send(GRAVE_CLEAR, {});
-    mine = { croak: 0, street: '' };
+    mine = { croak: 0, street: '', scene: '' };
     sentState = '';
     engine.save?.();
     note(engine, 'cleared');
@@ -157,10 +165,11 @@ function drawGrave(engine, g) {
   return { target, grave: g };
 }
 
-/** Bring the drawn graves to what the server last said, on this street only. */
+/** Bring the drawn graves to what the server last said, on this street or place only. */
 function sync(engine) {
   const c = client;
-  const here = c && c.state === 'online' && graveMessageFor({ street: knownStreet }, engine.streetTsid);
+  // R3: where you are as the server knows it (a home's HOME_<owner>, not its RH_HOME_EXT scene).
+  const here = c && c.state === 'online' && graveMessageFor({ street: knownStreet }, sharedStreet(engine));
   const want = here ? known : new Map();
   for (const [owner, d] of drawn) {
     const g = want.get(owner);
@@ -255,7 +264,9 @@ export const gravesMpFeature = {
   restore(slice) {
     const s = slice && typeof slice === 'object' ? slice : {};
     const croak = Math.max(0, Math.floor(Number(s.croak) || 0));
-    mine = croak && typeof s.street === 'string' && s.street ? { croak, street: s.street.slice(0, 64) } : { croak: 0, street: '' };
+    const street = croak && typeof s.street === 'string' ? graveShareStreet(s.street) : '';
+    const scene = typeof s.scene === 'string' ? s.scene.slice(0, 64) : '';
+    mine = street ? { croak, street, scene: scene || street } : { croak: 0, street: '', scene: '' };
     sentState = '';
   },
 
@@ -320,7 +331,7 @@ export const gravesMpFeature = {
     for (const off of offs) off?.();
     offs = [];
     client = null;
-    mine = { croak: 0, street: '' };
+    mine = { croak: 0, street: '', scene: '' };
     sentState = '';
     wasOnline = false;
     known = new Map();
