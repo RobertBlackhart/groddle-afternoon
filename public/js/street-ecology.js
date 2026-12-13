@@ -31,6 +31,8 @@ import { JELLISAC_HOLE_SPOTS } from './jellisac-hole-spots-data.js?v=256c00e9';
 import { STONE_FRONT_MASKS } from './stone-front-masks-data.js?v=31b2b54a';
 import { decoCovers } from './barnacle-walls.js?v=7e40b1de';
 import { SLOTH_SPOTS } from './sloth-spots-data.js?v=0fb481e0';
+import { slothGeometry } from './sloth-geometry.js';
+import { SLOTH_KNOCKER_ART } from './sloth-art.js?v=01556b75';
 import { ICE_NUBBIN_SPOTS } from './ice-nubbin-spots-data.js?v=0a86af3c';
 import { slothSpotFromRow } from './sloth-trees.js?v=775bef07';
 import { GRODDLE_PACE, floorRun, paceRange, spiritVariantForHub } from './street-spirits.js?v=ba45c170';
@@ -543,7 +545,8 @@ export function measuredTreeSlots(population) {
  * obey_physics false) and the planner put Groddle Meadow's far from where its street's 2011-2012
  * picture shows them (30 of 36 more than 300 px off), and the same in the 16 other regions no
  * player's snap covers. tools/snap-placements/shrine-pictures.mjs seats the spots read off those
- * pictures on the floor under them (shrine-spots-data.js SHRINE_SPOTS).
+ * pictures on the floor under them (shrine-spots-data.js SHRINE_SPOTS), and Moti Peral's off its 2012
+ * snap (#1272: the planned one stood on a Sloth's Knocker).
  *
  * PURE: a street's shrine spot, { x, y } (the shrine's foot, street px), or null where it is planned.
  */
@@ -1773,7 +1776,7 @@ export function triggerBoxCovers(street) {
 }
 
 /**
- * Report #319: the measured Peat Bogs, Jellisacs, Mortar Barnacles, Ice Nubbins (G1323), Paper Trees and Dirt Piles (measuredNodeSpots,
+ * Report #319: the measured Peat Bogs, Jellisacs, Mortar Barnacles, Ice Nubbins (G1323), Paper Trees, Dirt Piles and Sloths (#1272) (measuredNodeSpots,
  * drawn where the snaps show them, resource-nodes-feature resourceSpawnPlan) as keep-clear spots, so
  * a planned shrine, tree, rock, vendor, garden or animal never stands on one and a quoin keeps its
  * distance, as of a measured rock or tree (Viscid Pud's shrine was planned 32 px from its peat).
@@ -1794,6 +1797,21 @@ export const MEASURED_NODE_COVERS = Object.freeze({
   ice_knob: Object.freeze({ clearance: 46, cells: Object.freeze({ knob1: [45, 69], knob2: [54, 68], knob3: [46, 71], knob4: [72, 52] }) }),
   // One art for every Paper Tree (its sheet follows its care): 232 x 216.
   paper_tree: Object.freeze({ clearance: 135, cells: Object.freeze({ '': [232, 216] }) }),
+  // #1272: a Sloth (G891, in its street's tree) keeps two boxes clear, not a cell on its spot (the spot
+  // is its hands on the branch): what it hangs in, from the leaves down to the floor under it
+  // (sloth-geometry.js slothGeometry box: where it drops and talks, and what players click), and its
+  // Knocker on the trunk (sloth-art.js SLOTH_KNOCKER_ART, 34 x 51 from its foot). Moti Peral's planned
+  // shrine stood on its third Sloth's Knocker; Glitch set both by hand (npc_sloth.js, npc_shrine_*.js
+  // obey_physics false). Only a thing that would stand in a box moves: no spacing (blockOnly), and
+  // walking animals walk under a Sloth as before (not scenery).
+  npc_sloth: Object.freeze({ clearance: 0, scenery: false, blockOnly: true, boxes: (spot) => {
+    const g = slothGeometry(spot);
+    const k = SLOTH_KNOCKER_ART.origin;
+    return [
+      { suffix: '', x: (g.box.left + g.box.right) / 2, y: g.box.bottom, block: { l: g.box.left, r: g.box.right, t: g.box.top, b: g.box.bottom } },
+      { suffix: ':knocker', x: g.knocker.x, y: g.knocker.y, block: { l: g.knocker.x - k.x, r: g.knocker.x + k.x, t: g.knocker.y - k.y, b: g.knocker.y } },
+    ];
+  } }),
 });
 
 /** PURE: a street's measured node keep-clear spots (MEASURED_NODE_COVERS), in screen space. */
@@ -1802,6 +1820,12 @@ export function measuredNodeCovers(tsid) {
   const spots = tsid ? measuredNodeSpots(tsid) : null;
   for (const [classTsid, rule] of Object.entries(MEASURED_NODE_COVERS)) {
     (spots?.[classTsid] || []).forEach((spot, index) => {
+      if (rule.boxes) {
+        for (const part of rule.boxes(spot)) {
+          out.push({ x: part.x, y: part.y, key: `node:${classTsid}:${index}${part.suffix}`, clearance: rule.clearance, block: part.block, scenery: rule.scenery !== false, ...(rule.blockOnly ? { blockOnly: true } : {}) });
+        }
+        return;
+      }
       const cells = Object.values(rule.cells);
       // An unknown variant takes the class's widest cell.
       const [w, h] = rule.cells[spot.variant || ''] || cells.reduce((a, b) => (b[0] > a[0] ? b : a));
@@ -2597,8 +2621,11 @@ export function planStreetPlacements(
   const onBranch = new Set(branches.length ? candidates.filter((c) => onBranchArt(c, branches)).map((c) => c.id) : []);
   // Pen and fence art (penArtCovers, #575) keeps nothing clear either: PEN_FREE_GROUPS take a spot in one last.
   const pens = (reserved || []).filter((p) => p?.pen && p.block);
-  const occupied = (reserved || []).filter((p) => !p?.front && !p?.branch && !p?.pen && Number.isFinite(p?.x) && Number.isFinite(p?.y))
+  const occupied = (reserved || []).filter((p) => !p?.front && !p?.branch && !p?.pen && !p?.blockOnly && Number.isFinite(p?.x) && Number.isFinite(p?.y))
     .map((point, index) => ({ ...point, key: point.key || `reserved:${index}`, clearance: whole(point.clearance, 120, 600) }));
+  // #1272: a `blockOnly` cover (a Sloth's boxes, MEASURED_NODE_COVERS npc_sloth) keeps things off its box
+  // and crowds no spacing: only the plans that stood on one change.
+  const blockOnly = (reserved || []).filter((p) => p?.blockOnly && p.block && !p.front && !p.branch && !p.pen);
   // A request's `fixed` points (measured rocks, rockPlacementRequest) are seated before anything is
   // planned: every other group keeps clear of them, and big scenery never covers one (`w` x `h`).
   const fixedOf = new Map();
@@ -2627,7 +2654,7 @@ export function planStreetPlacements(
   // G1236: a `late` request's fixed points keep every earlier group off them too (big things and
   // click fixtures never cover one), though they only crowd the planner's spacing at their own turn:
   // Hechey Track's planned shrine stood on a starter rock once a fresh game's arrival moved it.
-  const fixtures = [...occupied, ...latePlaced].filter((point) => point.block);
+  const fixtures = [...occupied, ...latePlaced, ...blockOnly].filter((point) => point.block);
   // Planned trees' canopies (report #256): only the UNDER_CANOPY_HEIGHTS groups keep out of them.
   const canopies = [];
   const used = new Set();

@@ -89,6 +89,7 @@ import { rollSlothBonusSnails } from '../imagination-effects.js?v=0731ad34';
 import { SLOTH_ART_DIR, SLOTH_KNOCKER_ART, SLOTH_LOOPERS, SLOTH_SHEETS } from '../sloth-art.js?v=01556b75';
 import { SLOTH_FULL_PEEK_GAP_MS, SLOTH_PEEK_GAP_MS, chooseSlothLine, slothCellAt, slothIdleTick, slothTimeline } from '../sloth-encounter.js?v=d5b2b548';
 import { slothTrees } from '../sloth-trees.js?v=775bef07';
+import { DEMO_SLOTH, SLOTH_GRIP, SLOTH_REACH, slothGeometry } from '../sloth-geometry.js';
 import { avatarHitBox, boxesTouch } from '../reach.js?v=4a16bf56';
 import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { JAR_RULES, escapeTarget, jarAdd, jarEnd, jarOpenConditions, jarRelease, jarTick, openJar, thinReleased } from '../firefly-jar.js?v=4d7aea01';
@@ -413,59 +414,9 @@ export function rulesVerbId(menuId) {
 // Sloth art: Tiny Speck's npc_sloth.swf (js/sloth-art.js) in its street's own tree
 // ---------------------------------------------------------------------------
 
-/**
- * G891: a Sloth hangs in its own street's tree (js/sloth-trees.js): its hands on its branch at the
- * spot (the crown's lower edge, on the side the crown spreads: `dir`, npc_sloth.js instance prop
- * 33, 54, onPropsChanged 620; left mirrors every layer about the origin, as the client's
- * view_holder.scaleX = -1 did, LocationItemstackView.as 1111-1126), so the HIDE ME box above sits
- * in the leaves the street already draws in front of the items, and the hanging sloth under them.
- * The 7 Sloths in the 2012 snaps were measured by their hands on the branch, within 24 px of the
- * spots: so the spot is the grip, and the SWF's origin sits SLOTH_GRIP up and back from it (the
- * hands in hangIdle1: 17-42 px right of the origin, the branch under them 22 px down). The
- * Knocker hangs on the trunk at its own point. Offsets from the origin, dir right (mirrored left):
- * - box: what you point at or reach for, the hanging art across (the hangIdle cells: origin x 61
- *   of 179) from the top of the HIDE ME box (SLOTH_CANOPY y -96) down to the floor under it, so
- *   from the path below it is right there;
- * - mouth: where it spits from in the hanging pose (the mouth in hangIdle1);
- * - speech: its bubbles (talk 852-881: offset 85 px to its right, higher while it hides), over its
- *   head when it hangs, over the leaves it hides in when it is up there.
- */
-export const SLOTH_GRIP = Object.freeze({ x: 30, y: 22 });
-export const SLOTH_REACH = Object.freeze({
-  box: Object.freeze({ back: 61, front: 118, top: 96 }),
-  mouth: Object.freeze({ x: 80, y: 62 }),
-  speech: Object.freeze({ x: 80, hanging: 35, hiding: -30 }),
-});
-/** A QA Sloth by the player stands on no tree: its origin this far over the floor, its Knocker beside it. */
-const DEMO_SLOTH = Object.freeze({ lift: 200, knockerX: 110, knockerLift: 75 });
-
-/**
- * PURE: where a Sloth's parts are, from its spot ({ x, y, sloth: { dir, floor, knocker } }, screen
- * px): { dir, origin, grip, floor, knocker, box, mouth, speech }.
- */
-export function slothGeometry(spot) {
-  const dir = spot?.sloth?.dir < 0 ? -1 : 1;
-  const gx = Number(spot?.x) || 0;
-  const gy = Number(spot?.y) || 0;
-  const floor = Number.isFinite(spot?.sloth?.floor) ? spot.sloth.floor : gy + DEMO_SLOTH.lift;
-  const knocker = Number.isFinite(spot?.sloth?.knocker?.x) && Number.isFinite(spot?.sloth?.knocker?.y)
-    ? { x: spot.sloth.knocker.x, y: spot.sloth.knocker.y }
-    : { x: gx - dir * DEMO_SLOTH.knockerX, y: floor - DEMO_SLOTH.knockerLift };
-  // The SWF's origin, from the hands at the spot.
-  const x = gx - dir * SLOTH_GRIP.x;
-  const y = gy - SLOTH_GRIP.y;
-  const { box: b, mouth, speech } = SLOTH_REACH;
-  return {
-    dir,
-    origin: { x, y },
-    grip: { x: gx, y: gy },
-    floor,
-    knocker,
-    box: { left: dir > 0 ? x - b.back : x - b.front, right: dir > 0 ? x + b.front : x + b.back, top: y - b.top, bottom: floor },
-    mouth: { x: x + dir * mouth.x, y: y + mouth.y },
-    speech: { x: x + dir * speech.x, hanging: y + speech.hanging, hiding: y + speech.hiding },
-  };
-}
+export { SLOTH_GRIP, SLOTH_REACH, slothGeometry };
+// The Sloth's geometry (SLOTH_GRIP, SLOTH_REACH, slothGeometry) lives in js/sloth-geometry.js, pure, so
+// street-ecology.js keeps planned things off a Sloth and its Knocker (#1272).
 
 /** The cells of one sheet (js/sloth-art.js), sliced once. */
 const slothFrameCache = new Map();

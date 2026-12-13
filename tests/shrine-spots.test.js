@@ -37,7 +37,9 @@ const street = (tsid) => JSON.parse(read(`public/assets/streets/${tsid}.json`));
 setStreetEcologyCatalog(JSON.parse(read('public/assets/content/street-ecology.json')));
 const index = JSON.parse(read('public/assets/streets/index.json')).streets;
 const pictures = JSON.parse(read('tools/snap-placements/shrine-pictures.json'));
-const source = pictures.streets;
+// #1272: `snaps` (a snap region's street whose planned shrine stood wrong) are seated the same way.
+const snaps = pictures.snaps || {};
+const source = { ...pictures.streets, ...snaps };
 const byLabel = Object.fromEntries(Object.entries(source).map(([tsid, row]) => [row.label, tsid]));
 
 describe('shrine spots from the 2012 street pictures', () => {
@@ -47,11 +49,11 @@ describe('shrine spots from the 2012 street pictures', () => {
   });
 
   it("every shrine street of a pinned region has its picture's spot or says why not; none without a shrine", () => {
-    const hubs = new Set([...Object.keys(source), ...Object.keys(pictures.unread)].map((tsid) => String(index[tsid]?.hubId)));
+    const hubs = new Set([...Object.keys(pictures.streets), ...Object.keys(pictures.unread)].map((tsid) => String(index[tsid]?.hubId)));
     // Groddle Meadow and the 17 other hubs research/eleven-snaps has no snap of (Old Groddle Forest's one shrine street has no picture).
     assert.deepEqual([...hubs].sort(), ['102', '105', '106', '110', '116', '120', '137', '141', '27', '28', '50', '58', '71', '78', '85', '88', '97', '99']);
     for (const [tsid, row] of Object.entries(index)) {
-      if (!hubs.has(String(row.hubId))) continue;
+      if (!hubs.has(String(row.hubId)) || snaps[tsid]) continue;
       const pop = populationForStreet(tsid, ecologyForStreet(tsid));
       if (!pop.shrine) {
         assert.equal(SHRINE_SPOTS[tsid], undefined, row.label);
@@ -62,7 +64,10 @@ describe('shrine spots from the 2012 street pictures', () => {
       if (pictures.unread[tsid]) assert.match(pictures.unread[tsid].why, /^(no 2012 picture survives|its picture shows no shrine)$/, row.label);
       else assert.match(source[tsid].picture, /^[a-z-]+\/L[A-Z0-9]+_main_\d+\.jpg$/, row.label);
     }
-    assert.equal(Object.keys(SHRINE_SPOTS).length, 296);
+    assert.equal(Object.keys(SHRINE_SPOTS).length, 297);
+    // #1272: Moti Peral (Folivoria, a snap region) from its 2012 snap, for its planned shrine stood on a Sloth's Knocker.
+    assert.deepEqual(Object.keys(snaps), ['GDOGVQ4M32R2COS']);
+    for (const row of Object.values(snaps)) assert.match(row.snap, /^[A-Za-z ]+\/cleops\/[A-Za-z0-9 ]+_cleops\.png$/, row.label);
     assert.equal(Object.keys(pictures.unread).length, 48);
   });
 
