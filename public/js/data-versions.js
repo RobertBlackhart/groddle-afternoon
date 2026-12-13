@@ -29,7 +29,7 @@
       "assets/content/street-ecology.json": "3608c59f",
       "assets/content/style-profiles.json": "ec739b11",
       "assets/content/trade-items.json": "176d8619",
-      "assets/content/zone.schema.json": "7fe7a143",
+      "assets/content/zone.schema.json": "fcc562d0",
       "assets/decos/animated/bureaucratic_hall_tv_1_animated.webp": "540a25bf",
       "assets/decos/animated/bureaucratic_hall_tv_1_animated@1.5x.webp": "1b18f64d",
       "assets/decos/animated/falling_leaves_01_anatumunsday.webp": "b9ba2f54",

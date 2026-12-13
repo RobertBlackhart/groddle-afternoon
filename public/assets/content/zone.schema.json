@@ -552,7 +552,7 @@
         "hiddenDecos": { "type": "array", "items": { "type": "string" }, "description": "Deco ids (layer XML id) the location keeps hidden until an event shows them (L*.xml dynamic.hidden_decos, #927); written by build-street-events.mjs." },
 
         "reconstructed": { "type": "boolean", "description": "Feature-owned: a street the remake rebuilt by hand." },
-        "endShade": { "type": "boolean", "description": "Feature-owned (#914, interim): past its ends the street fades to black instead of its edge mirror (street-render END SHADE)." },
+        "endShade": { "anyOf": [{ "type": "boolean" }, { "type": "object", "properties": { "inside": { "type": "number", "minimum": 0 }, "ramp": { "type": "number", "minimum": 0 } }, "additionalProperties": false }], "description": "Feature-owned (#914, interim): past its ends the street fades to black instead of its edge mirror (street-render END SHADE); an object gives a room its own inside and ramp px (snowedge: Snowed In and Growing Stuff, ramp 0, endShadeFor)." },
         "why": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Feature-owned: sources for a rebuilt street." },
         "template": { "type": "string", "description": "Feature-owned." },
         "ownLight": { "type": "boolean", "description": "Feature-owned." },
