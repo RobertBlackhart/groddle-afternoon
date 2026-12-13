@@ -12138,6 +12138,17 @@ function drawVisitorDoors(engine, floorDecorNow, stairs, floor, x0 = 0) {
 }
 
 /**
+ * #1281: a visitor's arrival x from show()'s opts.doorX, or null when none was given. Number(null)
+ * and Number('') are 0, which put walk-in visitors at the house's yard end instead of by the Front
+ * Door (Glitch's street door led to the inside door for everyone, inc_houses.js 868-869).
+ */
+export function arrivalX(value) {
+  if (value === null || value === undefined || value === '') return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
  * R5 (G1313, Austin 2026-11-25: "as Glitch: key holders and let-in visitors go upstairs"): an upper
  * floor of a real player's house for a visitor, as the owner's houseFloorScene draws it: its own
  * room closed at both ends, its furniture and its Doors down (and up). Glitch's floors were one
@@ -12151,7 +12162,8 @@ function visitorUpperFloor(shim, v, floorNo, opts = {}) {
   const furniture = renderOrder(floorDecorNow).map((item) => ({ ...item }));
   const stairs = visitorDoors(v, floorNo);
   const down = v.floors.links.find((l) => l.floor + 1 === floorNo);
-  const arrive = Number.isFinite(Number(opts.doorX)) ? Math.round(Number(opts.doorX)) : down ? down.downX : Math.round(width / 2);
+  const asked = arrivalX(opts.doorX);
+  const arrive = asked != null ? Math.round(asked) : down ? down.downX : Math.round(width / 2);
   return {
     width,
     height: background.worldH,
@@ -12409,6 +12421,7 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
       const furniture = renderOrder(v.decor).map((item) => ({ ...item }));
       const stairs = visitorDoors(v, 0);
       const yard = v.backCult;
+      const askedX = arrivalX(opts.doorX);
       return {
         width,
         height: background.worldH,
@@ -12416,7 +12429,7 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
         background,
         platforms: background.platformsScreen,
         // Down a Door from upstairs: beside the Door it leads to (doorDestination's x, room x).
-        spawnX: Number.isFinite(Number(opts.doorX)) ? Math.max(40, Math.min(width - 40, x0 + Math.round(Number(opts.doorX)))) : doorX - 80,
+        spawnX: askedX != null ? Math.max(40, Math.min(width - 40, x0 + Math.round(askedX))) : doorX - 80,
         doorX,
         floor: 0,
         populate(eng) {
