@@ -23,7 +23,7 @@ import {
   maxSummons,
   paySummon,
   rollTeleportDay,
-} from '../public/js/teleportation.js?v=9f2e1eec';
+} from '../public/js/teleportation.js?v=0c7de22a';
 import { SUMMON_TEXT, SUMMON_VERB, askedText, summonRefusal, summonVerb } from '../public/js/summon-mp.js?v=7f607935';
 import { readHomeStreet, summonHomePlace } from '../public/js/neighbours-mp.js?v=f49d5484';
 import { BLOCKED_PLAYER_VERBS, FROM_LIST_VERBS, playerMenuRows } from '../public/js/ui/player-menu.js?v=f3cdeca1';

@@ -41,7 +41,7 @@ import {
   shopBoxLine,
   shopBoxVerbs,
   shopBoxXs,
-} from '../public/js/group-hall-social.js?v=c28bbdbf';
+} from '../public/js/group-hall-social.js?v=d97b33da';
 import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=ace1c13a';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7ac4a39d';
 import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=ac708d93';

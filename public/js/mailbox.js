@@ -13,7 +13,7 @@
 
 import { filterText } from './word-filter.js?v=9a7a7ebb';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
-import { keptLine } from './kept-with-you.js?v=746961f2';
+import { keptLine } from './kept-with-you.js?v=62cbfd95';
 
 export const MAIL_BASE_COST = 2;
 export const MAIL_TEXT_LIMIT = 500;

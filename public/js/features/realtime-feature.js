@@ -59,8 +59,8 @@
  */
 
 import { chatBubbleText, putSlash } from '../ui/chat-input.js?v=5c0cf06e';
-import { createMinnAccount } from '../minn-account.js?v=6b3646e5';
-import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=b5c17006';
+import { createMinnAccount } from '../minn-account.js?v=d01c4d58';
+import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=02116dcf';
 import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=aee748e3';
 import { redrawFrame } from '../avatar-pack.js?v=c95b0b6d';
 import { movedLine } from '../admin-teleport.js?v=c4d28509';

@@ -26,7 +26,7 @@ import { HALL_LIBRARY, HALL_UPGRADE_TEXT, hallStreetAt, hallUpgradeCounts, hallU
 import { HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=7bf12279';
 import { LIBRARY_ANNEX } from '../public/js/group-hall-library.js?v=3986f4bf';
 import { walkY } from '../public/js/group-hall-template.js?v=fca00d48';
-import { HALL_TEXT } from '../public/js/group-hall-social.js?v=c28bbdbf';
+import { HALL_TEXT } from '../public/js/group-hall-social.js?v=d97b33da';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=ace1c13a';
 import { PLACEMENT_FOOTPRINTS, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=cd117abb';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=b305b14d';

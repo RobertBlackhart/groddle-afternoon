@@ -58,7 +58,7 @@ import {
   toppedUpText,
   twigVerbs,
 } from '../greeters.js?v=b9cb8379';
-import { createMinnAccount } from '../minn-account.js?v=6b3646e5';
+import { createMinnAccount } from '../minn-account.js?v=d01c4d58';
 import { STREET_INDEX } from '../street-loader.js?v=7ce163c8';
 import { readHomeStreet } from '../neighbours-mp.js?v=f49d5484';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';

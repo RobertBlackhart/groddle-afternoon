@@ -115,7 +115,7 @@ import { createMinnAccount } from '../minn-account.js?v=6b3646e5';
 import { runStreetTransition } from '../screen-fx.js?v=4a527aa2';
 import { STREET_INDEX } from '../street-loader.js?v=7ce163c8';
 import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from '../inventory.js?v=a765eb41';
-import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '../copy-picks.js?v=1547553d';
+import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '../copy-picks.js?v=e4ba5913';
 import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=7c62adfe';
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=ce1472e7';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=71ab9415';
@@ -210,7 +210,7 @@ import { worldPoint } from './world-drop-feature.js?v=11c4d6af';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=a9ba723c';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { characterOf } from '../character-guard.js?v=510034a7';
-import { keptLine } from '../kept-with-you.js?v=746961f2';
+import { keptLine } from '../kept-with-you.js?v=62cbfd95';
 
 export const NEIGHBOURS_MP_FEATURE_ID = 'neighbours-mp';
 const OWN_VERBS = new Set([VISIT_VERB.id, KEY_VERB.id, 'neighbour_noop']);

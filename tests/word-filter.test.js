@@ -42,6 +42,7 @@ import { sauceLabel, sauceStreetLine } from '../public/js/potions.js?v=4f4c996d'
 import { groupNameProblem } from '../public/js/groups.js?v=251f342e';
 import { characterNameProblem } from '../public/js/account-forms.js?v=683e1475';
 import { HAS_PHP, PHP } from './php.js';
+import { signTag } from '../public/js/glitchmas-cards.js?v=da519401';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
@@ -280,7 +281,8 @@ describe('the game filters what players name and write', () => {
     const phrases = [];
     teachPhrase(phrases, 'boo, bitch');
     assert.deepEqual(phrases, ['boo, #!@$%']);
-    assert.match(read('public/js/features/seasons-feature.js'), /card\.message = filterText\(/);
+    // R63: a Glitchmas Card's words as its signer writes them (js/glitchmas-cards.js signTag, the site's GlitchmasCards::words).
+    assert.equal(signTag({ poem: 0 }, { title: 'Dear dickhead', body: 'Shit.' }).body, '#!@$.');
     assert.equal(cleanCaption('what a  shit  view'), 'what a #!@$ view');
     assert.equal(sauceLabel('cunt'), 'Alphabet Sauce spelling #!@$');
     assert.equal(sauceStreetLine('Ada', 'fuck'), 'Ada poured an Alphabet Sauce to try and spell: #!@$');

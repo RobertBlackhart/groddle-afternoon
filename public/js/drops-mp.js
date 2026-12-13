@@ -64,7 +64,7 @@ import { itemName as nameOfItem } from './item-names.js?v=ffd6ee66';
 import { cleanCopyTag } from './tools.js?v=ee0007de';
 import { pileMaxOf } from './world-items.js?v=cc744531';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
-import { keptLine } from './kept-with-you.js?v=746961f2';
+import { keptLine } from './kept-with-you.js?v=62cbfd95';
 import { GIANT_ICON_DATA } from './giant-icons-data.js?v=5026b09c';
 import { NOTE_CLASS, cleanGroundNote, noteCopyWords } from './ground-notes.js?v=8419f4f3';
 

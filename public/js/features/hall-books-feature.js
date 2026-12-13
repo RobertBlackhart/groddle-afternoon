@@ -43,9 +43,9 @@ import { floorYAt } from '../group-hall-lot.js?v=ace1c13a';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
-import { BOOK_TRAVEL_RETRY_MS, bookAwaitsWords, bookNeedsKey, bookOp, findCopy, nextBookTask, publishBody, wordsFromRecord } from '../book-travel.js?v=4434b16c';
-import { BOOK_WAIT, setBookWait } from '../kept-with-you.js?v=746961f2';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoLevel } from '../hall-demo.js?v=13625e0e';
+import { BOOK_TRAVEL_RETRY_MS, bookAwaitsWords, bookNeedsKey, bookOp, findCopy, nextBookTask, publishBody, wordsFromRecord } from '../book-travel.js?v=27bbb878';
+import { BOOK_WAIT, setBookWait } from '../kept-with-you.js?v=62cbfd95';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoLevel } from '../hall-demo.js?v=d8184672';
 import { hallOwnerOf } from '../group-hall-street.js?v=7ac4a39d';
 
 export const HALL_BOOKS_FEATURE_ID = 'hall-books';

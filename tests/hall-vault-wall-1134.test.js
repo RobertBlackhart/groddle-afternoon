@@ -25,7 +25,7 @@ import {
   hallRoomDoors,
   hallVaultX,
   hallVaultY,
-} from '../public/js/group-hall-social.js?v=c28bbdbf';
+} from '../public/js/group-hall-social.js?v=d97b33da';
 import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=ace1c13a';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7ac4a39d';
 import { furnitureSize, restY } from '../public/js/home-decor.js?v=93c9cf94';

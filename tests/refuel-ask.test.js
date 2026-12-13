@@ -18,8 +18,8 @@ import { REFUEL_COUNT_TITLE, machineTank, refuelCount, roomMachineVerbs } from '
 import { normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=000545fd';
 import { refuelMachine } from '../public/js/machines.js?v=7b1ad16e';
 import { createInventory, countItem } from '../public/js/inventory.js?v=a765eb41';
-import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=281b0431';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=ac100501';
+import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=cace5013';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=12fd88e5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, 'public', rel), 'utf8');

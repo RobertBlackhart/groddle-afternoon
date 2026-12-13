@@ -45,7 +45,6 @@ import {
   seasonalConversions,
   seasonalSources,
   smashOutcome,
-  syncCards,
   teachPhrase,
   yetiMailDue,
   yetiQuote,
@@ -238,13 +237,8 @@ describe('Glitchmas', () => {
     assert.equal(crackerNote(seq(0.7, 0)).body, SEASON_DATA.crackerFactoids[0]);
   });
 
-  it('keeps one poem card per Glitchmas Card and nogs once a day', () => {
+  it('nogs once a day (Glitchmas Cards keep their words on each copy: glitchmas-cards.test.js)', () => {
     const state = createSeasonState();
-    syncCards(state, 2, () => 0.5);
-    assert.equal(state.cards.length, 2);
-    assert.equal(state.cards[0].poem, 2);
-    syncCards(state, 1);
-    assert.equal(state.cards.length, 1);
     assert.equal(nogCheck(state, 'd').ok, true);
     state.daily.nog = 1;
     assert.equal(nogCheck(state, 'd').msg, "You've already nogged an Egg today.");

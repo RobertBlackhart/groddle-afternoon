@@ -9,7 +9,7 @@ import { itemName as nameOfItem } from './item-names.js?v=ffd6ee66';
 import { GAME_MODE } from './game-mode.js?v=1ecf2899';
 import { repairGivesMood } from './imagination-effects.js?v=0731ad34';
 import { energyMax, gainMetabolic, loseEnergy } from './metabolics.js?v=48f784bf';
-import { COPY_TAG_CLASSES, COPY_TAG_JSON_MAX, arrivedCopyTagOf, cleanCopyTagOf } from './copy-tags.js?v=2ec9ee5a';
+import { COPY_TAG_CLASSES, COPY_TAG_JSON_MAX, arrivedCopyTagOf, cleanCopyTagOf } from './copy-tags.js?v=855a15c5';
 
 export const TOOL_CONDITION_CATALOG = Object.freeze({
   butterfly_lotion: {
@@ -169,6 +169,14 @@ function taggedClasses() {
     // Glitch kept it in the box itself (bag_gift_box_wrapped.js hiddenItems; bag_furniture_cabinet.js canContain
     // 437-444 took it whole). No tradeable class: it never travels as a copy's words.
     ['bag_gift_box_wrapped', tagged('Gift Box', 'bag_gift_box_wrapped.js hiddenItems; ours: the box id', 'gift')],
+    // R63 (2026-12-13): glitchmas_card.js 15-19 stackmax 1, has_instance_props: which_poem, and once signed its
+    // title, contents and last_editor, on the card itself (onCreate 272-285, onInputBoxResponse 287-306), so a
+    // card goes anywhere with its own words and signer (js/copy-tags.js `card`, js/glitchmas-cards.js).
+    ['glitchmas_card', tagged('Glitchmas Card', 'glitchmas_card.js which_poem, contents, title, last_editor', 'card')],
+    // R63 (#1260): glitchmas_cracker_joke.js and _factoid.js 15-19 stackmax 1: each its own joke or fact, picked
+    // once (onCreate 212-226), kept as its place in the list (js/copy-tags.js `line`).
+    ['glitchmas_cracker_joke', tagged('Glitchmas Cracker Joke', 'glitchmas_cracker_joke.js contents, title (onCreate choose_one)', 'line')],
+    ['glitchmas_cracker_factoid', tagged('Glitchmas Cracker Fun Fact', 'glitchmas_cracker_factoid.js contents, title (onCreate choose_one)', 'line')],
     // emotional_bear.js 620-641: this.upgrades per bear. Bit 1 Lips (kiss), bit 2 Moon.
     ['emotional_bear', { label: 'Emotional Bear', capacity: 3, baseCost: 0, repairable: false, contents: true, empty: 0, bits: ['kiss', 'moon'], noMeter: true, source: 'emotional_bear.js upgrades' }],
   ]);

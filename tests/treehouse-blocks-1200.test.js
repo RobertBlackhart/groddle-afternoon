@@ -50,7 +50,7 @@ const { loadStreetData } = await import('../public/js/street-loader.js?v=7ce163c
 const { gazetteFeature } = await import('../public/js/features/gazette-feature.js?v=587c6634');
 const { GAZETTE_CLASS } = await import('../public/js/gazette.js?v=b78ea9a0');
 const { addItem, countItem } = await import('../public/js/inventory.js?v=a765eb41');
-const { bindToolInventory, copyTags, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=281b0431');
+const { bindToolInventory, copyTags, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=cace5013');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=b305b14d');
 
 after(() => {

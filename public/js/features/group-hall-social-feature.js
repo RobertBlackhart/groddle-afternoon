@@ -99,13 +99,13 @@ import {
   shopRefuses,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=c28bbdbf';
+} from '../group-hall-social.js?v=d97b33da';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=0a429e10';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=13625e0e';
 import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=acb48e98';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=6c6d4ed3';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=22efaeb3';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=2bc56153';
 import { loadStreetData } from '../street-loader.js?v=7ce163c8';
 import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=3986f4bf';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=7bf12279';

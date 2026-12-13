@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { POSE_FRAMES, isPoseFrame, solvePose, posedDrawList } from '../public/js/avatar-poses.js?v=0d1f7bf8';
 import { ANIMS, DEMAND_SHEETS, POSE_SHEETS, POSE_STATES, SHEET_FRAMES, animForState, idleSheetFor, poseSheetFor } from '../public/js/avatar-anims.js?v=aee748e3';
 import { VECTOR_AVATAR } from '../public/js/avatar-vector-sheets.js?v=79e10294';
-import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=b5c17006';
+import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=02116dcf';
 import { expandRig, mergeIdleRig, mergeIdleArticle, slotAssignments, lookMatrices } from '../public/js/avatar-rig.js?v=4bcbfc6e';
 import { CORE_FRAMES, IDLE_FRAMES } from '../public/js/avatar-anims.js?v=aee748e3';
 import { expandCatalog, resolveLook } from '../public/js/avatar-looks.js?v=211a3e0f';

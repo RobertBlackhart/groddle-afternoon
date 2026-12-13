@@ -22,7 +22,7 @@ import { pathToFileURL } from 'node:url';
 import { OPEN_HALL_STREETS, hallFeatures, hallFeaturesFromPage, hallHeldStreet, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=ace1c13a';
 import { FEATURES } from '../public/js/features/index.js?v=059c75e5';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
-import { groupHallStreetFeature, hallLevelOf, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=22efaeb3';
+import { groupHallStreetFeature, hallLevelOf, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=2bc56153';
 import { COMMAND_HELP, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=49796a47';
 import { mergeHalls } from '../public/js/street-jobs-mp.js?v=d3d43d7f';
 import { forNotes } from '../tools/release/notes.mjs';

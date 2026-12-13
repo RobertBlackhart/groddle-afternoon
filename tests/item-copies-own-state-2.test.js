@@ -34,7 +34,7 @@ import {
   takeToolCopy,
   toolCopies,
   useCharge,
-} from '../public/js/tools.js?v=281b0431';
+} from '../public/js/tools.js?v=cace5013';
 import { addItem, countItem, createInventory, removeItem } from '../public/js/inventory.js?v=a765eb41';
 import { copyFromLedger, spendCopyCharge } from '../public/js/copy-charges.js?v=c8466fdc';
 import { createDroppedItemState, dropInventoryStack, pickupDroppedStack } from '../public/js/world-items.js?v=d896e0bc';

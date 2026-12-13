@@ -591,6 +591,20 @@ export function createMinnAccount(opts = {}) {
       return buddyCall('Opening that book', `books/${encodeURIComponent(String(key))}`);
     },
 
+    /**
+     * A signed Glitchmas Card's words while it goes between players (R63, 2026-12-13; groddle-afternoon-site
+     * src/GlitchmasCards.php): publishGlitchmasCard({ op, card: { poem, title, body } }) keeps them under a
+     * key with you its signer, { status: published, card }; glitchmasCard(key) reads them back
+     * ({ key, poem, title, body, signer: { id, name }, at }).
+     */
+    async publishGlitchmasCard({ op, card }) {
+      return buddyCall('Signing that card', 'glitchmas-cards', { method: 'POST', body: { op, card } });
+    },
+
+    async glitchmasCard(key) {
+      return buddyCall('Opening that card', `glitchmas-cards/${encodeURIComponent(String(key))}`);
+    },
+
     async setHallTitle(job, user, title = '') {
       return buddyCall('Giving that title', `hall-charter/${encodeURIComponent(String(job))}/titles/${Number(user)}`, { method: 'PUT', body: { title } });
     },

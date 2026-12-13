@@ -660,7 +660,7 @@ import {
   seedMailbox,
   sendMail,
   unreadMailCount,
-} from './js/mailbox.js?v=3e86b06d';
+} from './js/mailbox.js?v=27d31a3a';
 import {
   TOOL_CONDITION_CATALOG,
   createToolConditionState,
@@ -844,7 +844,7 @@ import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
 import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=503cc197';
 import { tripStartSpot } from './js/trip-save.js?v=cba82d19';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=ace1c13a';
-import { hallDemo } from './js/hall-demo.js?v=13625e0e';
+import { hallDemo } from './js/hall-demo.js?v=d8184672';
 import {
   buildStreetView,
   glitchLayerMatrix,

@@ -38,12 +38,15 @@ Math.random = seeded;
 const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=80ece90e');
 const { createInventory, addItem, countItem } = await import('../public/js/inventory.js?v=a765eb41');
 const { SEASON_DATA } = await import('../public/js/seasons-data.js?v=b5174bc9');
+const { bindToolInventory, copyTags, createToolConditionState } = await import('../public/js/tools.js?v=cace5013');
 
 function makeEngine() {
   const inv = createInventory();
   const params = { season: 'glitchmas', seasonautoplay: '1' };
+  // R63: each joke's words are on its copy (the game's tool state, bound to the pack).
+  const toolState = bindToolInventory(createToolConditionState(), inv);
   return {
-    inv, started: true, param: (k) => params[k] ?? null,
+    inv, toolState, started: true, param: (k) => params[k] ?? null,
     player: { x: 100, y: 100 },
     interactables: [{ classId: 'npc_piggy', label: 'Piggy', sprite: { x: 120, y: 100, visible: true } }],
     activity: [], pushActivity(l) { this.activity.push(l); }, say() {}, save() {}, setData() {}, achievement() {}, playSound() {},
@@ -64,8 +67,8 @@ describe('#1260 Glitchmas cracker notes', () => {
     // Pull crackers (seeded) until three jokes are in the pack, as a player would over a few days.
     for (let k = 0; k < 40 && countItem(engine.inv, 'glitchmas_cracker_joke') < 3; k++) pull(engine);
     assert.equal(countItem(engine.inv, 'glitchmas_cracker_joke'), 3, 'three jokes in the pack');
-    const kept = seasonsFeature.save().notes.filter((n) => n.cls === 'glitchmas_cracker_joke').map((n) => n.title);
-    assert.equal(new Set(kept).size, 3, `three different jokes were drawn and saved: ${kept.join(' | ')}`);
+    const kept = copyTags(engine.toolState, 'glitchmas_cracker_joke').map((t) => t?.i);
+    assert.equal(new Set(kept).size, 3, `three different jokes were drawn and kept on their copies: ${kept.join(' | ')}`);
     // Read each of the three (the pack passes the copy picked; Glitch read `this`).
     shown.length = 0;
     for (let copy = 0; copy < 3; copy++) seasonsFeature.runPackVerb('glitchmas_cracker_joke', 'read', engine, { copy });
@@ -97,14 +100,14 @@ describe('#1260 Glitchmas cracker notes', () => {
     addItem(engine.inv, 'glitchmas_cracker_joke', 2);
     shown.length = 0;
     seasonsFeature.runPackVerb('glitchmas_cracker_joke', 'read', engine, {});
-    const before = seasonsFeature.save().notes.filter((n) => n.cls === 'glitchmas_cracker_joke');
-    assert.equal(shown.at(-1), before[0].title, 'the first copy read');
+    const before = copyTags(engine.toolState, 'glitchmas_cracker_joke');
+    assert.equal(shown.at(-1), SEASON_DATA.crackerJokes[before[0].i].question, 'the first copy read');
     assert.equal(countItem(engine.inv, 'glitchmas_cracker_joke'), 2, 'reading alone keeps it while its note is open');
     closeNoteView();
     assert.equal(countItem(engine.inv, 'glitchmas_cracker_joke'), 1, 'closing the note used it up');
     assert.equal(engine.pc.xp, 10);
     assert.equal(engine.activity.at(-1), 'The Joke was so funny, so hilarious, so gut-bustingly droll that it fell apart in your hand. Oh well. At least you enjoyed it. You received 10 XP.');
-    const left = seasonsFeature.save().notes.filter((n) => n.cls === 'glitchmas_cracker_joke');
+    const left = copyTags(engine.toolState, 'glitchmas_cracker_joke');
     assert.equal(left.length, 1);
     assert.deepEqual(left, [before[1]], 'the one read is the one gone');
     assert.equal(CRACKER_READ.glitchmas_cracker_factoid, 'That Fun Fact was so astonishingly mind-blowing that it disintegrated in your hand. Oh, well.  At least you learned something.');

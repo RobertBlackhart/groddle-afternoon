@@ -72,7 +72,7 @@
  * snapCropShape, snapDarkroom ('closed', 'open:<id>:<mode>', 'saving', 'saved').
  */
 
-import { createMinnAccount } from '../minn-account.js?v=6b3646e5';
+import { createMinnAccount } from '../minn-account.js?v=d01c4d58';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { worldCanvasFont } from '../world-text.js?v=965e337a';
 import { ITEM_CATALOG, countItem, ensureItem, itemIcon } from '../inventory.js?v=222eac99';

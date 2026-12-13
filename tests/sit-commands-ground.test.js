@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { GROUND_POSE, GROUND_SEAT_ID, SIT_LIE_TEXT, groundSeat, groundSitBlock, seatCommand, seatTaken } from '../public/js/sit-lie.js?v=6a8ed707';
 import { POSE_FRAMES, GROUND_SINK, groundRest, solvePose } from '../public/js/avatar-poses.js?v=0d1f7bf8';
 import { ANIMS, POSE_STATES, SHEET_FRAMES, poseSheetFor } from '../public/js/avatar-anims.js?v=aee748e3';
-import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=b5c17006';
+import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=02116dcf';
 import { expandRig, mergeIdleRig } from '../public/js/avatar-rig.js?v=4bcbfc6e';
 import { SLASH_TEXT, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=49796a47';
 import { commandsGuide, guideCommands } from '../tools/encyclopedia/commands.mjs';

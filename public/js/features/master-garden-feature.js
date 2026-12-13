@@ -27,7 +27,7 @@
  *     mgPlots, mgAutoplay, mgDrop.
  */
 
-import { TOOL_CONDITION_CATALOG, migrateClassValue } from '../tools.js?v=281b0431';
+import { TOOL_CONDITION_CATALOG, migrateClassValue } from '../tools.js?v=cace5013';
 import { ITEM_CATALOG, countItem, ensureItem } from '../inventory.js?v=a765eb41';
 import { SEED_CATALOG, listPlantableSeeds } from '../garden.js?v=ce1472e7';
 import {

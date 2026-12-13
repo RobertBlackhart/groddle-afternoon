@@ -31,7 +31,7 @@ const { gazetteFeature, resetGazetteForTests } = await import('../public/js/feat
 const { LISTING_SEEDS } = await import('../public/js/treehouse-listing.js?v=6997693a');
 const { TREEHOUSE_BLOCKS, TREEHOUSE_QUARTERS } = await import('../public/js/treehouse.js?v=379beea3');
 const { addItem } = await import('../public/js/inventory.js?v=a765eb41');
-const { bindToolInventory, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=281b0431');
+const { bindToolInventory, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=cace5013');
 const fx = await import('../public/js/screen-fx.js?v=4a527aa2');
 const { createIndex, addFacts, search } = await import('../public/encyclopedia/search-core.js?v=b6639d60');
 

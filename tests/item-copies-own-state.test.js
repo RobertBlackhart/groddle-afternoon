@@ -32,7 +32,7 @@ import {
   toolCopies,
   toolWornBaseCost,
   useToolCondition,
-} from '../public/js/tools.js?v=281b0431';
+} from '../public/js/tools.js?v=cace5013';
 import { ITEM_CATALOG, addItem, createInventory, ensureItem, isToolItem, removeItem } from '../public/js/inventory.js?v=a765eb41';
 import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=e8f12db3';
 import { layoutPack, unitPlaces } from '../public/js/pack-slots.js?v=be7cf866';

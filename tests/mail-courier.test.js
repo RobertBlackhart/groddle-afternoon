@@ -39,14 +39,14 @@ import {
   sendAuctionsToMailbox,
   sendCarriedToMailbox,
   sendDueToMailbox,
-} from '../public/js/mail-courier.js?v=e8d9c2e2';
+} from '../public/js/mail-courier.js?v=3fbfd1ae';
 import {
   createMailboxState,
   deliverMail,
   normalizeMailboxState,
   receiveMailAttachments,
   seedMailbox,
-} from '../public/js/mailbox.js?v=3e86b06d';
+} from '../public/js/mailbox.js?v=27d31a3a';
 import { DISPATCHER_ART, FROG_ART, MAIL_NPC_ART_DIR } from '../public/js/mail-npc-art.js?v=74ca5bd3';
 
 const here = dirname(fileURLToPath(import.meta.url));

@@ -56,7 +56,7 @@ import {
   hallRoomDoors,
   hallRoomSpawnX,
   hallRoomTsid,
-} from '../public/js/group-hall-social.js?v=c28bbdbf';
+} from '../public/js/group-hall-social.js?v=d97b33da';
 import { HALL_TEXT as LOT_WORDS } from '../public/js/street-jobs-mp.js?v=c54c90f8';
 import { HALL_ROOM_DOOR_ID, hallRoomTsid as machineRoomTsid } from '../public/js/group-hall-room.js?v=0a429e10';
 import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=ace1c13a';

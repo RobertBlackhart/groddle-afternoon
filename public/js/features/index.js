@@ -81,7 +81,7 @@ import { smugglingFeature } from './smuggling-feature.js?v=e0041463'; FEATURES.p
 import { homeTowerFeature } from './home-tower-feature.js?v=d5d0995f'; FEATURES.push(homeTowerFeature);
 import { secretSpotsFeature } from './secret-spots-feature.js?v=570f5660'; FEATURES.push(secretSpotsFeature);
 import { musicblocksFeature } from './musicblocks-feature.js?v=8a45d0f1'; FEATURES.push(musicblocksFeature);
-import { shrineHintFeature } from './shrine-hint-feature.js?v=649d7977'; FEATURES.push(shrineHintFeature);
+import { shrineHintFeature } from './shrine-hint-feature.js?v=058fa923'; FEATURES.push(shrineHintFeature);
 import { towerRoomsFeature } from './tower-rooms-feature.js?v=e0661e2d'; FEATURES.push(towerRoomsFeature);
 import { midTowerFeature } from './mid-tower-feature.js?v=c9836be4'; FEATURES.push(midTowerFeature);
 import { treeDeathFeature } from './tree-death-feature.js?v=9826564a'; FEATURES.push(treeDeathFeature);
@@ -103,7 +103,7 @@ import { hiddenFloorsFeature } from './hidden-floors-feature.js?v=079f7e03'; FEA
 import { randomHolesFeature } from './random-holes-feature.js?v=ded0d3cd'; FEATURES.push(randomHolesFeature);
 import { physicsChangersFeature } from './physics-changers-feature.js?v=4faf03e4'; FEATURES.push(physicsChangersFeature);
 import { vicarsPeakFeature } from './vicars-peak-feature.js?v=cb444319'; FEATURES.push(vicarsPeakFeature);
-import { thornfadLettersFeature } from './thornfad-letters-feature.js?v=7d41a4ab'; FEATURES.push(thornfadLettersFeature);
+import { thornfadLettersFeature } from './thornfad-letters-feature.js?v=53e0d266'; FEATURES.push(thornfadLettersFeature);
 import { streetToysFeature } from './street-toys-feature.js?v=0e37b728'; FEATURES.push(streetToysFeature);
 import { koulatoJarsFeature } from './koulato-jars-feature.js?v=8fa101c9'; FEATURES.push(koulatoJarsFeature);
 // #927: a street script's trade with the player (Unnu Slight's dragon eats 80 Broccoli for a Ruby).
@@ -112,7 +112,7 @@ import { rebuiltRoomsFeature } from './rebuilt-rooms-feature.js?v=930158d7'; FEA
 import { quarterFeature } from './quarter-feature.js?v=0f622203'; FEATURES.push(quarterFeature);
 import { treehouseFeature } from './treehouse-feature.js?v=34eec103'; FEATURES.push(treehouseFeature);
 // Lane treehome1206: the Groddle Gazette, today's copy on one street, needed to buy a treehouse.
-import { gazetteFeature } from './gazette-feature.js?v=3af6ac96'; FEATURES.push(gazetteFeature);
+import { gazetteFeature } from './gazette-feature.js?v=3b572d9c'; FEATURES.push(gazetteFeature);
 import { deadEndsFeature } from './dead-ends-feature.js?v=8ba3c7dd'; FEATURES.push(deadEndsFeature);
 import { interrogationRoomFeature } from './interrogation-room-feature.js?v=23ccbd33'; FEATURES.push(interrogationRoomFeature);
 import { birthdayPartyFeature } from './birthday-party-feature.js?v=abb071b4'; FEATURES.push(birthdayPartyFeature);
@@ -148,8 +148,8 @@ import { packToolVerbsFeature } from './pack-tool-verbs-feature.js?v=d81192a9'; 
 import { streetSpiritsFeature } from './street-spirits-feature.js?v=8075ecdd'; FEATURES.push(streetSpiritsFeature);
 import { mapRoutesFeature } from './map-routes-feature.js?v=8d2124d6'; FEATURES.push(mapRoutesFeature);
 import { swfFeature } from './swf-feature.js?v=5a51ad5e'; FEATURES.push(swfFeature);
-import { machineArtFeature } from './machine-art-feature.js?v=d6fa7107'; FEATURES.push(machineArtFeature);
-import { conversationsFeature } from './conversations-feature.js?v=5187ef4b'; FEATURES.push(conversationsFeature);
+import { machineArtFeature } from './machine-art-feature.js?v=28e1bb01'; FEATURES.push(machineArtFeature);
+import { conversationsFeature } from './conversations-feature.js?v=2a1a0664'; FEATURES.push(conversationsFeature);
 import { quoinShardsFeature } from './quoin-shards-feature.js?v=ff87b23f'; FEATURES.push(quoinShardsFeature);
 import { helpMineFeature } from './help-mine-feature.js?v=c822ef44'; FEATURES.push(helpMineFeature);
 import { familiarDialogFeature } from './familiar-dialog-feature.js?v=de030fa9'; FEATURES.push(familiarDialogFeature);
@@ -159,7 +159,7 @@ import { qurazyFeature } from './qurazy-feature.js?v=9e3d8ccb'; FEATURES.push(qu
 import { energyDecayFeature } from './energy-decay-feature.js?v=ec8993ce'; FEATURES.push(energyDecayFeature);
 import { partyFeature } from './party-feature.js?v=1515b574'; FEATURES.push(partyFeature);
 import { sharedQuoinsFeature } from './shared-quoins-feature.js?v=f8745306'; FEATURES.push(sharedQuoinsFeature);
-import { tradeFeature } from './trade-feature.js?v=461c6d2d'; FEATURES.push(tradeFeature);
+import { tradeFeature } from './trade-feature.js?v=1388cead'; FEATURES.push(tradeFeature);
 import { ledgerFeature } from './ledger-feature.js?v=9390568d'; FEATURES.push(ledgerFeature);
 import { vendorFinderFeature } from './vendor-finder-feature.js?v=78e6ee59'; FEATURES.push(vendorFinderFeature);
 import { buddiesFeature } from './buddies-feature.js?v=9f018fe0'; FEATURES.push(buddiesFeature);
@@ -205,9 +205,9 @@ import { updateReadyFeature } from './update-ready-feature.js?v=9041b632'; FEATU
 import { butlerImFeature } from './butler-im-feature.js?v=9a9ed366'; FEATURES.push(butlerImFeature);
 import { playerImFeature } from './player-im-feature.js?v=c4a71d41'; FEATURES.push(playerImFeature);
 import { chatReactionsFeature } from './chat-reactions-feature.js?v=e80233f8'; FEATURES.push(chatReactionsFeature);
-import { chatThreadsFeature } from './chat-threads-feature.js?v=0506a094'; FEATURES.push(chatThreadsFeature);
+import { chatThreadsFeature } from './chat-threads-feature.js?v=3a8e59b6'; FEATURES.push(chatThreadsFeature);
 import { presenceMpFeature } from './presence-mp-feature.js?v=21272297'; FEATURES.push(presenceMpFeature);
-import { communityMpFeature } from './community-mp-feature.js?v=e295d0b7'; FEATURES.push(communityMpFeature);
+import { communityMpFeature } from './community-mp-feature.js?v=5243bf70'; FEATURES.push(communityMpFeature);
 import { questPlateFeature } from './quest-plate-feature.js?v=8082b7d5'; FEATURES.push(questPlateFeature);
 import { aggressiveHoeingFeature } from './aggressive-hoeing-feature.js?v=17c474a2'; FEATURES.push(aggressiveHoeingFeature);
 import { partyScrapingFeature } from './party-scraping-feature.js?v=304dfb07'; FEATURES.push(partyScrapingFeature);
@@ -230,7 +230,7 @@ import { homeCrewMpFeature } from './home-crew-mp-feature.js?v=57dbd7ed'; FEATUR
 // TODAYCARD: the start card's Today panel and nudge for a returning player (asks solo-feats for startCardFeat).
 import { startTodayFeature } from './start-today-feature.js?v=f758afa5'; FEATURES.push(startTodayFeature);
 // G1312: a finished Group Hall's street, members only, entered from its lot (street-jobs-feature).
-import { groupHallStreetFeature } from './group-hall-street-feature.js?v=22efaeb3'; FEATURES.push(groupHallStreetFeature);
+import { groupHallStreetFeature } from './group-hall-street-feature.js?v=2bc56153'; FEATURES.push(groupHallStreetFeature);
 // Austin 2026-12-02: the hall work stays off for players until released (js/group-hall-lot.js HALL_FEATURES).
 import { hallGatedFeature } from '../group-hall-lot.js?v=ace1c13a';
 // Lane hallsocial1203: a group hall's room to decorate together, its cabinet, its members' shop, the open house and Go to my hall (ours).
@@ -240,11 +240,11 @@ import { hallBooksFeature } from './hall-books-feature.js?v=4ecb7777'; FEATURES.
 // Lane library408 (ours, I408): a Group Hall's Library: its Annex (or build stage) on the hall street and its reading room's bays.
 import { hallLibraryFeature } from './hall-library-feature.js?v=6408296a'; FEATURES.push(hallGatedFeature(hallLibraryFeature));
 // Lane hallgoals (ours): a group hall's weekly Giant's Request board and its mystery seed (off unless the goals are on too).
-import { hallGoalsFeature } from './hall-goals-feature.js?v=bfcbaae4'; FEATURES.push(hallGatedFeature(hallGoalsFeature));
+import { hallGoalsFeature } from './hall-goals-feature.js?v=ab6c9874'; FEATURES.push(hallGatedFeature(hallGoalsFeature));
 // Lane hallident (ours): a group's bank and vault, the hall's shared hopper, the crest and the ID card (stage 3, off by default).
 import { hallExtrasFeature } from './hall-extras-feature.js?v=df466add'; FEATURES.push(hallGatedFeature(hallExtrasFeature));
 // Lane hallshrine (stage 2A, ours): a group hall's shrine to the Giant its members vote for, group favor and its perks.
-import { groupHallShrineFeature } from './group-hall-shrine-feature.js?v=d02bd7ee'; FEATURES.push(hallGatedFeature(groupHallShrineFeature));
+import { groupHallShrineFeature } from './group-hall-shrine-feature.js?v=cd15683d'; FEATURES.push(hallGatedFeature(groupHallShrineFeature));
 // Community maps (phase A): a player's own map plays sealed (its own streets only), no quests, no Rook.
 import { communityMapFeature } from './community-map-feature.js?v=6713dc8a'; FEATURES.push(communityMapFeature);
 // G683: the Moving Box (ready: nothing packs one yet), shown and unpacked in your house.

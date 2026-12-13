@@ -28,7 +28,7 @@
       "assets/content/street-arrivals.json": "909f0fe1",
       "assets/content/street-ecology.json": "3901172c",
       "assets/content/style-profiles.json": "ec739b11",
-      "assets/content/trade-items.json": "176d8619",
+      "assets/content/trade-items.json": "c5c12d54",
       "assets/content/zone.schema.json": "fcc562d0",
       "assets/decos/animated/bureaucratic_hall_tv_1_animated.webp": "540a25bf",
       "assets/decos/animated/bureaucratic_hall_tv_1_animated@1.5x.webp": "1b18f64d",

@@ -32,9 +32,21 @@ export function setBookWait(fn) {
   bookWait = typeof fn === 'function' ? fn : () => '';
 }
 
-/** The line for a class that never goes to another player (or a Book that cannot go yet), or '' for any other class. */
+/**
+ * R63 (2026-12-13): other classes whose signed words wait at the site before they travel (a Glitchmas Card,
+ * js/glitchmas-cards.js), each with its own line while one in the pack has no key yet (set by its feature).
+ */
+const copyWaits = new Map();
+
+export function setCopyWait(cls, fn) {
+  if (typeof fn === 'function') copyWaits.set(String(cls), fn);
+  else copyWaits.delete(String(cls));
+}
+
+/** The line for a class that never goes to another player (or a Book or a card that cannot go yet), or '' for any other class. */
 export function keptLine(cls) {
   const c = String(cls || '');
   if (c === 'book') return String(bookWait() || '');
+  if (copyWaits.has(c)) return String(copyWaits.get(c)() || '');
   return Object.hasOwn(KEPT_TEXT, c) ? KEPT_TEXT[c] : '';
 }

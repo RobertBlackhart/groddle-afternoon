@@ -23,7 +23,7 @@ import {
   setToolRemaining,
   toolCopies,
   useToolCondition,
-} from '../public/js/tools.js?v=281b0431';
+} from '../public/js/tools.js?v=cace5013';
 import { addItem, createInventory, removeItem } from '../public/js/inventory.js?v=a765eb41';
 import { createMineRock, mineRock, MINING_COSTS } from '../public/js/mining.js?v=2990c86b';
 import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=b6993ffd';

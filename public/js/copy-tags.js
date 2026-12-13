@@ -65,6 +65,20 @@
  *    none: the Butler's stock or a Gift Box gives it back whole). Online a Book with no key never leaves:
  *    the paths say js/kept-with-you.js BOOK_WAIT until the site has kept it. key: 16 lowercase hex.
  *    No key is no words between players.
+ *  - card (R63, 2026-12-13): a Glitchmas Card's words (glitchmas_card.js: which_poem 25-30 and onCreate
+ *    272-285 pick one of four poems per card; Sign 157-193 makes the signer its last_editor, who alone may
+ *    then change its title and body, onInputBoxResponse 287-306, at most 150 and 1000 characters; Read
+ *    195-230 shows them through utils.filter_chat, "Signed by" the signer, readNote 340-366). A copy keeps
+ *    { poem } unsigned, and signed { poem, title, body, by, name?, at?, key? } (by 'player' yours,
+ *    'player:<id>' another's, with name; at the signing time in ms; js/glitchmas-cards.js). Between players
+ *    it travels as { poem, key? } alone: a signed card's words wait at the site under its key
+ *    (groddle-afternoon-site src/GlitchmasCards.php), kept with the signer the site saw sign it, so no
+ *    path can drop the words or the signer and no player's game can sign for another (as a Book's key).
+ *    poem a whole number below `poems`; key 16 lowercase hex. A signed card here keeps its whole words
+ *    when it has no key (solo, or online the moment before the site keeps them).
+ *  - line (R63, 2026-12-13): a Glitchmas Cracker joke's or fun fact's own words, { i } its place in the
+ *    class's fixed list (glitchmas_cracker_joke.js and _factoid.js onCreate 212-226: choose_one, kept on
+ *    the item), a whole number below `max` (the longer list); the game reads the words from its list.
  * Anything else, or an empty result, is no words (null): the copy arrives with none, as before.
  */
 import { SYMBOLS, filterText } from './word-filter.js?v=9a7a7ebb';
@@ -80,6 +94,10 @@ export const COPY_TAG_RULES = Object.freeze({
   note: Object.freeze({ title: 150, body: 1000, name: 64 }),
   // A Book between players: its site key and cover colour (see `book` above; the covers are BOOK_COVERS).
   book: Object.freeze({ covers: Object.freeze(['blue', 'burgundy', 'forest', 'navy', 'ochre', 'plum', 'teal', 'cream', 'chestnut']) }),
+  // glitchmas_card.js: four poems (include/glitchmas_2011.js getPoemChoices), a title and a body as a note's (300-301).
+  card: Object.freeze({ poems: 4, title: 150, body: 1000, name: 64 }),
+  // The longer of the two cracker lists (include/glitchmas_2011.js getJokes 14, getFactoids 30).
+  line: Object.freeze({ max: 30 }),
   plop: Object.freeze({
     seeds: Object.freeze([
       'herb_seed_gandlevery',
@@ -244,6 +262,8 @@ export function cleanCopyTagOf(kind, value, { now = Date.now(), rules = COPY_TAG
     case 'plop': return cleanPlop(value, rules.plop);
     case 'note': return cleanNote(value, rules.note);
     case 'book': return cleanBookTravel(value, rules.book) || cleanBookStore(value);
+    case 'card': return cleanCardTravel(value, rules.card) || cleanCardStore(value, rules.card);
+    case 'line': return cleanLine(value, rules.line);
     default: return null;
   }
 }
@@ -372,6 +392,51 @@ export function cleanBookTravel(value, rules = COPY_TAG_RULES.book) {
 /** Whether a Book copy's words are only the carried form (a key, no pages yet): its words wait at the site. */
 export function bookAwaitsWords(value) {
   return Boolean(value && typeof value === 'object' && !Array.isArray(value.pages) && typeof value.key === 'string' && BOOK_KEY.test(value.key));
+}
+
+// —— A Glitchmas Card's and a cracker line's words (R63, see `card` and `line` above) ——
+
+const CARD_BY = /^player(:\d{1,15})?$/;
+
+/** A JSON number as a whole number from 0 below n, else -1. */
+const below = (v, n) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < n ? v : -1);
+
+/** A card as it travels between players: { poem, key? }; null when it has no poem. */
+export function cleanCardTravel(value, rules = COPY_TAG_RULES.card) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const poem = below(value.poem, rules.poems);
+  if (poem < 0) return null;
+  if (typeof value.key === 'string' && BOOK_KEY.test(value.key)) return { poem, key: value.key };
+  // A signed card with no key yet has no carried form: its words are not ready to travel.
+  return typeof value.by === 'string' && value.by ? null : { poem };
+}
+
+/** A signed card's words as its copy keeps them (no key yet: solo, or before the site keeps them), else null. */
+export function cleanCardStore(value, rules = COPY_TAG_RULES.card) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const poem = below(value.poem, rules.poems);
+  if (poem < 0 || typeof value.by !== 'string' || !CARD_BY.test(value.by)) return null;
+  const out = {
+    poem,
+    title: filterText(cleanNoteText(value.title, rules.title, false)),
+    body: filterText(cleanNoteText(value.body, rules.body, true)),
+    by: value.by,
+  };
+  if (value.by.startsWith('player:')) out.name = cleanNoteText(value.name, rules.name, false) || 'Someone';
+  if (typeof value.at === 'number' && Number.isFinite(value.at) && value.at > 0) out.at = Math.floor(value.at);
+  if (typeof value.key === 'string' && BOOK_KEY.test(value.key)) out.key = value.key;
+  return out;
+}
+
+/** Whether a card copy is only its carried form with a key (signed elsewhere): its words wait at the site. */
+export function cardAwaitsWords(value) {
+  return Boolean(value && typeof value === 'object' && typeof value.by !== 'string' && typeof value.key === 'string' && BOOK_KEY.test(value.key));
+}
+
+function cleanLine(value, rules) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const i = below(value.i, rules.max);
+  return i < 0 ? null : { i };
 }
 
 /** This character's id online (js/realtime-client.js on hello), so a note of yours that comes back is yours. */

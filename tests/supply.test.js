@@ -22,7 +22,7 @@ import {
   distillInStill,
   advanceStill,
   collectHooch,
-} from '../public/js/machines.js?v=7b1ad16e';
+} from '../public/js/machines.js?v=91b9ef66';
 import { runTransform, listTransformVerbs, transformCountMax, transformEdges, transformVerbCount } from '../public/js/item-transforms.js?v=84fe9b0d';
 import { RECIPE_CATALOG, craftRecipe, loadRecipeCatalogFromFile } from '../public/js/making.js?v=c3b0f1a7';
 import { VENDOR_PROFILES } from '../public/js/vendor.js?v=b6993ffd';

@@ -21,7 +21,7 @@
  * street is open (js/group-hall-lot.js OPEN_HALL_STREETS), beside the hut, clear of its ladder.
  */
 
-import { BOOK_ART, bookCover } from './books.js?v=fb42010d';
+import { BOOK_ART, bookCover } from './books.js?v=60247657';
 import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=7ac4a39d';
 import { hallStreetOpen } from './group-hall-lot.js?v=ace1c13a';
 

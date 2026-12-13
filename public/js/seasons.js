@@ -255,6 +255,8 @@ export function createSeasonState(seed = {}) {
     pumpkinPhrases: obj(s.pumpkinPhrases), // pack lit pumpkins: { cls: [phrase] }
     giftees: arr(s.giftees).filter((g) => typeof g === 'string'),
     crackersOpened: Math.max(0, Math.floor(Number(s.crackersOpened) || 0)),
+    // An older save's card rows (one per card, in no copy's keeping): features/seasons-feature.js restore moves
+    // them onto the copies (js/glitchmas-cards.js cardTagFromOldRow, R63) and keeps none after.
     cards: arr(s.cards).filter((c) => c && Number.isInteger(c.poem)),
     holidayQuest: obj(s.holidayQuest), // { [yearKey]: 'offered' | 'done' }
     yetiMail: arr(s.yetiMail).filter((k) => typeof k === 'string'),
@@ -592,16 +594,6 @@ export const CRACKER_READ = Object.freeze({
 export const NOG = Object.freeze({ xp: 11 });
 export function nogCheck(state, dayKey) {
   return dailyRow(state, dayKey).nog >= 1 ? { ok: false, msg: SOURCE_LINES.nogDone } : { ok: true };
-}
-
-export const randomPoem = (rng = Math.random) => Math.floor(rng() * SEASON_DATA.cardPoems.length) % SEASON_DATA.cardPoems.length;
-
-/** Keep one card record per Glitchmas Card in the pack (new cards get a random poem). */
-export function syncCards(state, count, rng = Math.random) {
-  const n = Math.max(0, Math.floor(Number(count) || 0));
-  while (state.cards.length < n) state.cards.push({ poem: randomPoem(rng), message: '', signed: false });
-  if (state.cards.length > n) state.cards.length = n;
-  return state.cards;
 }
 
 export const yetiQuote = (cls, rng = Math.random) => {

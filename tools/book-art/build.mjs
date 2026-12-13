@@ -32,7 +32,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pngBufferToWebp } from '../webp-lossless.mjs';
 import { imageSize } from '../image-size.mjs';
-import { BOOK_COVERS, BOOK_COVER_DEFAULT } from '../../public/js/copy-tags.js?v=2ec9ee5a';
+import { BOOK_COVERS, BOOK_COVER_DEFAULT } from '../../public/js/copy-tags.js?v=855a15c5';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const PUB = join(here, '../../public');

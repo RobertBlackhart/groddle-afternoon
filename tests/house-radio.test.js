@@ -37,7 +37,7 @@ import {
 } from '../public/js/house-radio.js?v=d9cb3c50';
 import { radioPlaylist } from '../public/js/vine-radio.js?v=73986513';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=7b78d503';
-import { createHomeDecorState, displayRefusal, furnitureDef, isFurniture, listPlaceable, placeFurniture } from '../public/js/home-decor.js?v=93c9cf94';
+import { createHomeDecorState, displayRefusal, furnitureDef, isFurniture, listPlaceable, placeFurniture } from '../public/js/home-decor.js?v=b06bea11';
 import { furniturePane, trayFilters } from '../public/js/ui/home-builder.js?v=958ec406';
 import { validateHouseFile } from '../public/js/house-file.js?v=9c81d8a5';
 import { untradeableReason, addToGoods } from '../public/js/trade.js?v=f04fca74';

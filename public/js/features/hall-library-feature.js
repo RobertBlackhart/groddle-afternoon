@@ -27,10 +27,10 @@ import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { dametimeParts } from '../game-day.js?v=1d62b128';
 import { starField } from '../sky-clock.js?v=98daf61b';
-import { HALL_BOOK_PLACES, hallBooksJob, libraryRows } from '../group-hall-books.js?v=7bf12279';
-import { bookCover, bookFromSite, shelvePayload } from '../books.js?v=fb42010d';
-import { closeBookView, openBookPicker, openBookcaseView } from '../book-view.js?v=127bbad3';
-import { hallLive } from '../hall-demo.js?v=13625e0e';
+import { HALL_BOOK_PLACES, hallBooksJob, libraryRows } from '../group-hall-books.js?v=b700453f';
+import { bookCover, bookFromSite, shelvePayload } from '../books.js?v=60247657';
+import { closeBookView, openBookPicker, openBookcaseView } from '../book-view.js?v=7eb701ca';
+import { hallLive } from '../hall-demo.js?v=d8184672';
 import { hallOwnerOf } from '../group-hall-street.js?v=7ac4a39d';
 import {
   LIBRARY_BAY_CAPACITY,

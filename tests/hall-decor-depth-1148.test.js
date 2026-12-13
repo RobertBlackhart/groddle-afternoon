@@ -19,7 +19,7 @@ import {
   hallPiecesAt,
   hallPlaceAt,
   hallRoomDecor,
-} from '../public/js/group-hall-social.js?v=c28bbdbf';
+} from '../public/js/group-hall-social.js?v=d97b33da';
 import {
   INTERIOR,
   moveFurniture,

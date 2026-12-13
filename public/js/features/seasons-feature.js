@@ -38,10 +38,38 @@
 
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=222eac99';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=ce1472e7';
-import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=ce1472e7';
-import { setSeasonalRecipeCheck } from '../making.js?v=c3b0f1a7';
-import { getToolCondition, copyForVerb, copyTag, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=281b0431';
+import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=5b0cf565';
+import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=5b0cf565';
+import { setSeasonalRecipeCheck } from '../making.js?v=53d4e0b3';
+import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=cace5013';
+import { cardAwaitsWords } from '../copy-tags.js?v=855a15c5';
+import {
+  CARD_CLASS,
+  CARD_LIMITS,
+  CARD_TEXT,
+  CARD_TRAVEL_RETRY_MS,
+  JOKE_CLASSES,
+  cardFromSite,
+  cardNeedsKey,
+  cardOp,
+  cardTagFromOldRow,
+  cardTagOf,
+  cardView,
+  findCard,
+  findCopy,
+  isSigned,
+  keyedCard,
+  lineTagFromOldRow,
+  lineWords,
+  newCardTag,
+  newLineTag,
+  nextCardTask,
+  publishBody,
+  signTag,
+  signedByMe,
+} from '../glitchmas-cards.js?v=da519401';
+import { setCopyWait } from '../kept-with-you.js?v=62cbfd95';
+import { createMinnAccount } from '../minn-account.js?v=d01c4d58';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
 
 /*
@@ -117,7 +145,6 @@ import {
   createSeasonState,
   CRACKER_READ,
   crackerNote,
-  crackerNoteOf,
   dailyEatLimit,
   dailyRow,
   daysLeft,
@@ -140,7 +167,6 @@ import {
   seasonYearKey,
   smashOutcome,
   speechMs,
-  syncCards,
   teachPhrase,
   yetiMailDue,
   yetiQuote,
@@ -173,6 +199,7 @@ let decor = []; // { kind, sprite, target?, glow?, t, ... }
 let snow = null;
 /** When syncSnow last looked (onTick, every half second). */
 let snowCheckAt = 0;
+let copyWordsAt = 0; // R63: when tendCopyWords last ran (onTick)
 let chip = null;
 let carving = null; // { until, step, face?, toolSprite }
 let cracker = null; // { waitingSince, art, helper, popAt }
@@ -1134,23 +1161,26 @@ function tickBoosts(engine, now) {
 
 /* -------------------------------------------------------------- Glitchmas */
 
-function syncNotes(engine) {
-  state.notes ||= [];
-  for (const cls of ['glitchmas_cracker_joke', 'glitchmas_cracker_factoid']) {
-    const have = countItem(engine.inv, cls);
-    const rows = state.notes.filter((n) => n.cls === cls);
-    while (rows.length > have) {
-      const r = rows.pop();
-      state.notes.splice(state.notes.indexOf(r), 1);
-    }
-    // #1260: a copy with no words of its own (given, mailed, traded, a lost row) gets its own joke or
-    // fact, picked once and kept with it, as its onCreate picked one (not one fixed joke for everyone).
-    while (rows.length < have) {
-      const n = crackerNoteOf(cls, sleepyRng);
-      const row = { cls, title: n.title, body: n.body };
-      rows.push(row);
-      state.notes.push(row);
-    }
+/*
+ * R63 (2026-12-13): a Glitchmas Card's and a cracker joke's or fun fact's words are on each copy (js/tools.js
+ * copy tags, kinds `card` and `line`; js/glitchmas-cards.js), so they go wherever the copy goes. A copy with
+ * none (bought, a reward, or from an older save) gets its own, picked once and kept, as each one's onCreate
+ * picked it (glitchmas_card.js 272-285, glitchmas_cracker_joke.js 212-226: choose_one).
+ */
+const hasCopies = (engine) => Boolean(engine?.toolState && engine?.inv);
+
+function tendCopyWords(engine) {
+  if (!hasCopies(engine)) return;
+  if (countItem(engine.inv, CARD_CLASS) > 0) {
+    copyTags(engine.toolState, CARD_CLASS).forEach((t, i) => {
+      if (!cardTagOf(t)) setCopyTag(engine.toolState, CARD_CLASS, i, newCardTag(SEASON_DATA.cardPoems, sleepyRng));
+    });
+  }
+  for (const cls of JOKE_CLASSES) {
+    if (countItem(engine.inv, cls) <= 0) continue;
+    copyTags(engine.toolState, cls).forEach((t, i) => {
+      if (!lineWords(cls, t, SEASON_DATA) || !Number.isInteger(t?.i)) setCopyTag(engine.toolState, cls, i, newLineTag(cls, SEASON_DATA, sleepyRng));
+    });
   }
 }
 
@@ -1218,8 +1248,9 @@ function tickCracker(engine, now) {
   // crackerPull: the helper gets the joke or fun fact (a critter cannot read, so it hands it to you); the owner gets the toy.
   const note = crackerNote(sleepyRng);
   addItem(engine.inv, note.classTsid, 1);
-  state.notes ||= [];
-  state.notes.push({ cls: note.classTsid, title: note.title, body: note.body });
+  // Its own words on the copy that just came (the newest, last in pack order).
+  const line = lineTagFromOldRow({ cls: note.classTsid, title: note.title, body: note.body }, SEASON_DATA);
+  if (hasCopies(engine) && line) setCopyTag(engine.toolState, note.classTsid, countItem(engine.inv, note.classTsid) - 1, line);
   const name = loverName(helper);
   engine.say?.(helper, 'POP!', 1600);
   const result = rollDropTable(CRACKER.table, sleepyRng);
@@ -1297,78 +1328,170 @@ function crackerOnlinePrize(engine, kind, msg) {
 }
 
 /**
- * #1260: the copy read is the one picked (`copy`, its place among this class's copies; else the first),
- * each with its own words (the pack showed the first row of the class every time). Closing its note uses
- * it up for 10 XP, as Glitch's onNoteClose did (CRACKER_READ).
+ * #1260: the copy read is the one picked (`copy`, its place in pack order; else the first), each with its
+ * own words (R63: its copy's `line`). Closing its note uses that copy up for 10 XP, as Glitch's onNoteClose
+ * did (CRACKER_READ).
  */
 function readNote(engine, cls, copy = null) {
-  syncNotes(engine);
-  const rows = state.notes.filter((n) => n.cls === cls);
-  const row = rows[Number.isInteger(copy) && copy >= 0 && copy < rows.length ? copy : 0];
-  if (!row) return true;
+  tendCopyWords(engine);
+  if (!hasCopies(engine)) return true;
+  const at = copyForVerb(engine.toolState, cls, copy);
+  if (at < 0) return true;
+  const tag = copyTag(engine.toolState, cls, at);
+  const words = lineWords(cls, tag, SEASON_DATA);
+  if (!words) return true;
   openNoteView({
     kicker: ITEM_CATALOG[cls]?.label || 'Glitchmas Cracker',
-    title: row.title,
-    body: row.body,
+    title: words.title,
+    body: words.body,
     byline: cls === 'glitchmas_cracker_joke' ? 'Found in a Glitchmas Cracker' : 'Found in a Glitchmas Cracker. Possibly even true.',
-    onClose: () => useUpNote(engine, row),
+    onClose: () => useUpNote(engine, cls, tag),
   });
   return true;
 }
 
-/** The note just read falls apart: one copy and its words go, 10 XP (glitchmas_cracker_joke.js 251-263). */
-function useUpNote(engine, row) {
-  const at = state.notes.indexOf(row);
-  if (at < 0 || countItem(engine.inv, row.cls) < 1) return;
-  if (!removeItem(engine.inv, row.cls, 1)) return;
-  state.notes.splice(at, 1);
+/** The note just read falls apart: that copy and its words go, 10 XP (glitchmas_cracker_joke.js 251-263). */
+function useUpNote(engine, cls, tag) {
+  if (!hasCopies(engine) || countItem(engine.inv, cls) < 1) return;
+  const at = findCopy(copyTags(engine.toolState, cls), tag);
+  if (at < 0) return;
+  engine.query?.('packTakeUnit', cls, at, 1, engine);
+  takeToolCopy(engine.toolState, cls, { copy: at });
+  if (!removeItem(engine.inv, cls, 1)) return;
   const xp = grant(engine, 'xp', CRACKER_READ.xp);
-  say(engine, `${CRACKER_READ[row.cls]}${xp > 0 ? CRACKER_READ.received(xp) : ''}`);
+  say(engine, `${CRACKER_READ[cls]}${xp > 0 ? CRACKER_READ.received(xp) : ''}`);
   engine.save?.();
 }
 
-function cardRow(engine) {
-  syncCards(state, countItem(engine.inv, 'glitchmas_card'));
-  return state.cards.find((c) => !c.signed) || state.cards[0] || null;
+/** Every Glitchmas Card copy's words, in pack order. */
+function cardTags(engine) {
+  if (!hasCopies(engine) || countItem(engine.inv, CARD_CLASS) <= 0) return [];
+  return copyTags(engine.toolState, CARD_CLASS);
 }
 
-function readCard(engine) {
-  syncCards(state, countItem(engine.inv, 'glitchmas_card'));
-  const card = state.cards.find((c) => c.signed) || state.cards[0];
+/** The card a verb is about: { at, tag } (the copy picked, else the first), or null when none is held. */
+function cardAt(engine, copy = null) {
+  tendCopyWords(engine);
+  if (!hasCopies(engine)) return null;
+  const at = copyForVerb(engine.toolState, CARD_CLASS, copy);
+  return at < 0 ? null : { at, tag: copyTag(engine.toolState, CARD_CLASS, at) };
+}
+
+/** Puts a card copy's new words on the copy that had `was`, wherever it is in the pack now. */
+function settleCard(engine, was, next) {
+  const at = findCard(cardTags(engine), was);
+  if (at < 0 || !next) return false;
+  setCopyTag(engine.toolState, CARD_CLASS, at, next);
+  engine.refreshPack?.();
+  engine.save?.();
+  return true;
+}
+
+/**
+ * Read (glitchmas_card.js 195-230, readNote 340-366): the card's title, its body through the filter,
+ * "Signed by" its signer; its signer alone may change it (onInputBoxResponse 292; NoteDialog.as 273-279).
+ * A card that came signed by another reads its words from the site first (they wait under its key).
+ */
+function readCard(engine, copy = null) {
+  const card = cardAt(engine, copy);
   if (!card) return true;
-  const poem = SEASON_DATA.cardPoems[card.poem] || SEASON_DATA.cardPoems[0];
+  if (!cardAwaitsWords(card.tag)) return showCard(engine, card.tag);
+  const site = siteAccount(engine);
+  if (!site?.glitchmasCard) return say(engine, CARD_TEXT.missing, false), true;
+  say(engine, CARD_TEXT.opening);
+  Promise.resolve(site.glitchmasCard(card.tag.key)).then((record) => {
+    const next = cardFromSite(record, myId(engine));
+    if (!next || !settleCard(engine, card.tag, next)) return say(engine, CARD_TEXT.missing, false);
+    showCard(engine, next);
+  }, () => say(engine, CARD_TEXT.missing, false));
+  return true;
+}
+
+function showCard(engine, tag) {
+  const view = cardView(tag, SEASON_DATA.cardPoems);
   openNoteView({
-    kicker: 'Glitchmas Card',
-    title: poem.title,
-    body: `${poem.contents}${card.message ? `\n\n${card.message}` : ''}`,
-    byline: card.signed ? `Signed by ${card.from || 'you'}` : 'Not signed yet',
+    kicker: CARD_TEXT.kicker,
+    title: view.title,
+    body: view.body,
+    byline: view.byline,
+    editable: view.mine,
+    maxTitle: CARD_LIMITS.title,
+    maxBody: CARD_LIMITS.body,
+    onSave: (title, body) => changeCard(engine, tag, title, body),
   });
   return true;
 }
 
-function signCard(engine) {
-  const card = cardRow(engine);
-  if (!card) return true;
-  const poem = SEASON_DATA.cardPoems[card.poem] || SEASON_DATA.cardPoems[0];
-  openNoteView({
-    kicker: 'Glitchmas Card · Sign',
-    title: poem.title,
-    body: poem.contents,
-    editable: true,
-    startEdit: false,
-    editTitle: poem.title,
-    editBody: '',
-    maxBody: 300,
-    onSave: (_title, body) => {
-      card.message = filterText(String(body || '').trim().slice(0, 300)); // the remake's own word filter (js/word-filter.js)
-      card.signed = true;
-      card.from = engine.pc?.name || 'you';
-      say(engine, 'You signed the Glitchmas Card. Mail it to someone nice.');
-      engine.save?.();
-      return true;
-    },
-  });
+/** The signer changes what it says (onInputBoxResponse 287-306: theirs only; the same words change nothing). */
+function changeCard(engine, was, title, body) {
+  if (!signedByMe(was)) return CARD_TEXT.notYours;
+  const next = signTag(was, { title, body, at: Date.now() }, SEASON_DATA.cardPoems);
+  const before = cardTagOf(was);
+  if (next && before && next.title === before.title && next.body === before.body) return true;
+  if (!next || !settleCard(engine, was, next)) return CARD_TEXT.missing;
   return true;
+}
+
+/**
+ * Sign (glitchmas_card.js 157-193, only on a card nobody has signed): the signer is its last_editor the
+ * moment it opens (readNote 343-345), with its poem's words, and may then write on it.
+ */
+function signCard(engine, copy = null) {
+  const card = cardAt(engine, copy);
+  if (!card) return true;
+  if (isSigned(card.tag)) return readCard(engine, card.at);
+  const signed = signTag(card.tag, { at: Date.now() }, SEASON_DATA.cardPoems);
+  setCopyTag(engine.toolState, CARD_CLASS, card.at, signed);
+  say(engine, CARD_TEXT.signed);
+  engine.refreshPack?.();
+  engine.save?.();
+  return showCard(engine, signed);
+}
+
+// —— A signed card between players (js/glitchmas-cards.js): its words wait at the site under its key ——
+
+const cardTravel = { busy: false, at: 0, later: new Map() };
+const CARD_TRAVEL_EVERY_MS = 1000;
+let cardAccount = null;
+const isMp = (engine) => engine?.mode === 'multiplayer';
+
+function siteAccount(engine) {
+  if (!isMp(engine)) return null;
+  if (!cardAccount && typeof document !== 'undefined') cardAccount = createMinnAccount({ baseUri: document.baseURI, nonce: globalThis.GRODDLE_MP_BOOT?.nonce || '' });
+  return cardAccount;
+}
+
+/** Your id online (0 solo). */
+function myId(engine) {
+  const c = isMp(engine) ? engine.query?.('realtimeClient') : null;
+  return Number(c?.me?.id || globalThis.GRODDLE_MP_BOOT?.player?.id) || 0;
+}
+
+/** Online, the line the paths to another player say while a card you signed has no key yet. */
+setCopyWait(CARD_CLASS, () => (isMp(engineRef) && cardTags(engineRef).some(cardNeedsKey) ? CARD_TEXT.wait : ''));
+
+/** One step for the pack's cards online, one call at a time and a second apart: keep one's words, or read one's. */
+function tendCardTravel(engine, now = Date.now()) {
+  if (!isMp(engine) || cardTravel.busy || now - cardTravel.at < CARD_TRAVEL_EVERY_MS) return;
+  cardTravel.at = now;
+  const site = siteAccount(engine);
+  if (!site?.publishGlitchmasCard || !site?.glitchmasCard) return;
+  const key = (t) => JSON.stringify(t ?? null);
+  const task = nextCardTask(cardTags(engine), (t) => (cardTravel.later.get(key(t)) || 0) > now);
+  if (!task) return;
+  cardTravel.busy = true;
+  const done = (ok) => {
+    cardTravel.busy = false;
+    if (!ok) cardTravel.later.set(key(task.tag), now + CARD_TRAVEL_RETRY_MS);
+    engine.setData?.('glitchmasCardTravel', `${task.kind}:${ok ? 'ok' : 'failed'}`);
+  };
+  const call = task.kind === 'publish'
+    ? site.publishGlitchmasCard({ op: cardOp(), card: publishBody(task.tag) }).then((out) => (out?.status === 'published' ? out.card : null))
+    : site.glitchmasCard(task.tag.key);
+  Promise.resolve(call).then((record) => {
+    const next = task.kind === 'publish' ? keyedCard(task.tag, record?.key) : cardFromSite(record, myId(engine));
+    done(Boolean(next) && settleCard(engine, task.tag, next));
+  }, () => done(false));
 }
 
 function offerHolidayQuest(engine) {
@@ -1620,10 +1743,10 @@ function autoplay(engine, now) {
       run('collectors_edition_2010_glitchmas_yeti', 'pull_string');
       break;
     case 'card': {
-      const card = cardRow(engine);
-      if (card) {
-        card.signed = true;
-        card.message = 'Happy Glitchmas from Groddle!';
+      const card = cardAt(engine);
+      if (card && !isSigned(card.tag)) {
+        const poem = SEASON_DATA.cardPoems[cardTagOf(card.tag)?.poem ?? 0] || {};
+        setCopyTag(engine.toolState, CARD_CLASS, card.at, signTag(card.tag, { body: `${poem.contents || ''}\n\nHappy Glitchmas from Groddle!` }, SEASON_DATA.cardPoems));
       }
       break;
     }
@@ -1806,6 +1929,11 @@ export const seasonsFeature = {
     if (autoplayAt && now >= autoplayAt) autoplay(engine, now);
     tickCarve(engine, now);
     tickCracker(engine, now);
+    if (now - copyWordsAt >= 500) {
+      copyWordsAt = now;
+      tendCopyWords(engine);
+    }
+    tendCardTravel(engine, now);
     tickBoosts(engine, now);
     tickDecor(engine, dtMs, now);
     if (now - snowCheckAt >= 500) {
@@ -1914,7 +2042,7 @@ export const seasonsFeature = {
     return classTsid === 'pumpkin' && carving ? SOURCE_LINES.noDropCarving : null;
   },
 
-  packVerbs(classTsid, engine) {
+  packVerbs(classTsid, engine, opts = {}) {
     const rows = [];
     const z = isOn('zilloween');
     if (classTsid === 'pumpkin') {
@@ -1951,9 +2079,10 @@ export const seasonsFeature = {
       if (cracker) rows.push({ id: 'stop_waiting', label: 'Stop waiting', enabled: true, tooltip: '' });
       else rows.push({ id: 'pull', label: 'Pull', enabled: true, tooltip: 'Open the cracker!', primary: true });
     } else if (classTsid === 'glitchmas_card') {
-      const unsigned = cardRow(engine);
-      if (unsigned && !unsigned.signed) rows.push({ id: 'sign', label: 'Sign', enabled: true, tooltip: 'Sign your name (and add a personal message if you want)', primary: true });
-      rows.push({ id: 'read', label: 'Read', enabled: true, tooltip: 'Who is it from? What does it say?' });
+      // The copy picked: Sign while nobody has signed it, then Read (glitchmas_card.js 169-177, 206-213).
+      const card = cardAt(engine, opts?.copy ?? null);
+      if (card && !isSigned(card.tag)) rows.push({ id: 'sign', label: 'Sign', enabled: true, tooltip: CARD_TEXT.signTip, primary: true });
+      else rows.push({ id: 'read', label: 'Read', enabled: true, tooltip: CARD_TEXT.readTip, primary: true });
     } else if (classTsid === 'glitchmas_cracker_joke' || classTsid === 'glitchmas_cracker_factoid') {
       rows.push({ id: 'read', label: 'Read', enabled: true, tooltip: 'Read it', primary: true });
     } else if (classTsid === 'glitchmas_present') {
@@ -1999,7 +2128,7 @@ export const seasonsFeature = {
     }
     if (verbId === 'give' && CANDY_CLASSES.includes(classTsid)) return giveCandy(engine, classTsid);
     if (classTsid === 'glitchmas_cracker') return verbId === 'stop_waiting' ? stopWaiting(engine) : pullCracker(engine);
-    if (classTsid === 'glitchmas_card') return verbId === 'sign' ? signCard(engine) : readCard(engine);
+    if (classTsid === 'glitchmas_card') return verbId === 'sign' ? signCard(engine, copy) : readCard(engine, copy);
     if (verbId === 'read' && /^glitchmas_cracker_(joke|factoid)$/.test(classTsid)) return readNote(engine, classTsid, opts?.copy);
     if (classTsid === 'glitchmas_present' && verbId === 'unwrap') {
       if (countItem(engine.inv, 'glitchmas_present') < 1) return true;
@@ -2114,8 +2243,34 @@ export const seasonsFeature = {
       }
       state.pumpkinPhrases = {};
     }
-    state.notes = Array.isArray(slice?.notes) ? slice.notes.filter((n) => n && typeof n.cls === 'string') : [];
+    // R63: an older save's card rows and joke rows (the seasons slice, one per copy in pack order) go onto
+    // the copies, and the slice keeps none after; a copy they don't cover gets its own words (tendCopyWords).
+    const oldNotes = Array.isArray(slice?.notes) ? slice.notes.filter((n) => n && typeof n.cls === 'string') : [];
+    if (hasCopies(engine)) {
+      const held = countItem(engine.inv, CARD_CLASS);
+      state.cards.slice(0, held).forEach((row, i) => {
+        if (!cardTagOf(copyTag(engine.toolState, CARD_CLASS, i))) setCopyTag(engine.toolState, CARD_CLASS, i, cardTagFromOldRow(row, SEASON_DATA.cardPoems));
+      });
+      for (const cls of JOKE_CLASSES) {
+        oldNotes.filter((n) => n.cls === cls).slice(0, countItem(engine.inv, cls)).forEach((row, i) => {
+          const line = lineTagFromOldRow(row, SEASON_DATA);
+          if (line && !Number.isInteger(copyTag(engine.toolState, cls, i)?.i)) setCopyTag(engine.toolState, cls, i, line);
+        });
+      }
+      state.cards = [];
+      delete state.notes;
+    } else {
+      state.notes = oldNotes;
+    }
     if (engine) publish(engine);
+  },
+
+  /** Tests (R63): the site's card routes, in place of groddle/v1/glitchmas-cards (null: the real one). */
+  _setCardAccount(acc) {
+    cardAccount = acc || null;
+    cardTravel.busy = false;
+    cardTravel.at = 0;
+    cardTravel.later.clear();
   },
 
   /** QA / tests. */

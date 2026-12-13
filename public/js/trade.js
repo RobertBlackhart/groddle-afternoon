@@ -23,7 +23,7 @@ import { itemName as nameOfItem } from './item-names.js?v=ffd6ee66';
 import { cleanCopyTag } from './tools.js?v=ee0007de';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
-import { keptLine } from './kept-with-you.js?v=746961f2';
+import { keptLine } from './kept-with-you.js?v=62cbfd95';
 
 /** TradeDialog.as:50 MAX_TRADE_SLOTS. */
 export const TRADE_SLOTS = 6;

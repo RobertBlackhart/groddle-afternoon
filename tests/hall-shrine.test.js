@@ -25,7 +25,7 @@ import {
 } from '../public/js/group-hall-shrine.js?v=0a4f839c';
 import { GIANTS } from '../public/js/shrines.js?v=c55ca837';
 import { HALL_LAYOUT, DOON_LAYOUT, HALL_STREET_JOBS, hallStreetEcology, hallUpgradePins } from '../public/js/group-hall-street.js?v=7ac4a39d';
-import { HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=7bf12279';
+import { HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=b700453f';
 import { OPEN_HALL_STREETS, floorYAt, setHallFeatures } from '../public/js/group-hall-lot.js?v=ace1c13a';
 import { groupHallShrineFeature as feature, shrinePlace } from '../public/js/features/group-hall-shrine-feature.js?v=d02bd7ee';
 import { FEATURES } from '../public/js/features/index.js?v=059c75e5';

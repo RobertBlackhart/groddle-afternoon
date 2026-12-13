@@ -20,8 +20,8 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { BOOK_CLASS, BOOK_COVERS, BOOK_COVER_LABELS, BOOK_TEXT, bindBook, bookCover, bookFromSite, bookIcon, copyBook, copyBookVerb, copyIcon, notesFromBook, shelvePayload, unbindBookVerb } from '../public/js/books.js?v=fb42010d';
-import { BOOK_COVER_DEFAULT, cleanCopyTagOf } from '../public/js/copy-tags.js?v=2ec9ee5a';
+import { BOOK_CLASS, BOOK_COVERS, BOOK_COVER_LABELS, BOOK_TEXT, bindBook, bookCover, bookFromSite, bookIcon, copyBook, copyBookVerb, copyIcon, notesFromBook, shelvePayload, unbindBookVerb } from '../public/js/books.js?v=60247657';
+import { BOOK_COVER_DEFAULT, cleanCopyTagOf } from '../public/js/copy-tags.js?v=855a15c5';
 import { NOTE_TEXT, copyNote, noteWriteVerb, normalizeNote } from '../public/js/street-furniture.js?v=24211293';
 import { bindToolInventory, copyTags, createToolConditionState, getToolCondition, normalizeToolConditionState, setCopyTag } from '../public/js/tools.js?v=ee0007de';
 import { addItem, countItem } from '../public/js/inventory.js?v=222eac99';

@@ -62,7 +62,7 @@ import {
 import { STREET_INDEX } from '../street-loader.js?v=7ce163c8';
 import { homeStreetName, houseName, readHomeStreet } from '../neighbours-mp.js?v=f49d5484';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { createMinnAccount } from '../minn-account.js?v=6b3646e5';
+import { createMinnAccount } from '../minn-account.js?v=d01c4d58';
 
 export const SUMMON_MP_FEATURE_ID = 'summon-mp';
 
