@@ -28,6 +28,14 @@ import {
   reloadWithSafeGraphicsPreference,
   safeGraphics,
 } from '../safe-graphics.js?v=8a117bb6';
+import {
+  SIMPLE_GRAPHICS_LABEL,
+  SIMPLE_GRAPHICS_RELOAD_LABEL,
+  SIMPLE_GRAPHICS_RELOAD_NOTE,
+  SIMPLE_GRAPHICS_SHORT_HINT,
+  reloadWithRendererPreference,
+  simpleGraphics,
+} from '../simple-graphics.js?v=578f2cc9';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL } from '../bag-packing.js?v=96fcfb56';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_LABEL, routePref } from '../route-pref.js?v=3db01881';
 import { BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=d40d26b7';
@@ -64,6 +72,7 @@ export const SETTINGS_HINTS = Object.freeze({
   backup: 'Three slots on your site account.',
   liteGraphics: LITE_GRAPHICS_SHORT_HINT,
   safeGraphics: SAFE_GRAPHICS_SHORT_HINT,
+  simpleGraphics: SIMPLE_GRAPHICS_SHORT_HINT,
 });
 
 /** PURE: the tabs to show (Account only with something in it). */
@@ -272,6 +281,27 @@ export function createSettingsWindow(doc, opts = {}) {
       const draw = () => {
         s.draw();
         const active = doc.querySelector?.('#game-root canvas[role="application"]')?.dataset?.safeGraphics === '1';
+        reloadNote.hidden = Boolean(setting.get?.()) === active;
+      };
+      setting.onChange?.(draw);
+      draws.push(draw);
+      draw();
+      box.append(row);
+    }
+    // #1000 SIMPLE GRAPHICS (2026-12-12): Canvas 2D, no graphics card, on reload (js/simple-graphics.js); here so a
+    // player the lost-graphics card moved to it can turn it off.
+    {
+      const setting = opts.simpleGraphics || simpleGraphics;
+      const s = switchInput(doc, 'settings-simple-graphics', SIMPLE_GRAPHICS_LABEL, setting);
+      const row = settingRow(doc, { title: SIMPLE_GRAPHICS_LABEL, hint: SETTINGS_HINTS.simpleGraphics, control: s.input, data: { simpleGraphicsControl: 'settings' } });
+      const reloadNote = el(doc, 'small', { class: 'set-note set-reload-note', hidden: true });
+      const reloadBtn = el(doc, 'button', { type: 'button', class: 'set-link set-reload-btn' }, SIMPLE_GRAPHICS_RELOAD_LABEL);
+      reloadBtn.addEventListener('click', () => (opts.onSimpleReload || reloadWithRendererPreference)());
+      reloadNote.append(doc.createTextNode(`${SIMPLE_GRAPHICS_RELOAD_NOTE} `), reloadBtn);
+      row.append(reloadNote);
+      const draw = () => {
+        s.draw();
+        const active = doc.querySelector?.('#game-root canvas[role="application"]')?.dataset?.simpleGraphics === '1';
         reloadNote.hidden = Boolean(setting.get?.()) === active;
       };
       setting.onChange?.(draw);

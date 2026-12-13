@@ -94,12 +94,16 @@ export const CONTEXT_LOST_TITLE = 'Graphics lost';
  * #1000 (reopened 12-08): the lost-graphics card. A notice left after 12 s while the street stayed an empty
  * sky, so a loss that lasts gets a card at the top of the game instead, in the save card's place and style
  * (js/save-trouble.js, both skins): its words and a Reload button, shown until the graphics come back.
- * Returns { show(), hide() }; the card is made on its first show.
+ * #1000 second step (Austin 2026-12-12): show({ offerSimple: true }) adds simple graphics under it (Canvas 2D,
+ * no graphics card; js/simple-graphics.js simpleGraphicsOffer says when): its line and a button that calls
+ * onSimple (game.js turns the setting on and reloads).
+ * Returns { show(opts), hide() }; the card is made on its first show.
  */
-export function mountContextLostCard(doc = globalThis.document, { onReload = () => globalThis.location?.reload() } = {}) {
+export function mountContextLostCard(doc = globalThis.document, { onReload = () => globalThis.location?.reload(), onSimple = null, offerText = '', offerLabel = '' } = {}) {
   let box = null;
+  let offer = null;
   return {
-    show() {
+    show({ offerSimple = false } = {}) {
       if (!doc?.body) return;
       if (!box) {
         box = doc.createElement('section');
@@ -117,9 +121,25 @@ export function mountContextLostCard(doc = globalThis.document, { onReload = () 
         button.className = 'save-trouble-btn context-lost-reload';
         button.textContent = 'Reload';
         button.addEventListener('click', () => onReload());
-        box.replaceChildren(title, body, button);
+        const parts = [title, body, button];
+        if (typeof onSimple === 'function' && offerText) {
+          offer = doc.createElement('div');
+          offer.className = 'context-lost-simple';
+          offer.hidden = true;
+          const line = doc.createElement('p');
+          line.textContent = offerText;
+          const use = doc.createElement('button');
+          use.type = 'button';
+          use.className = 'save-trouble-btn context-lost-simple-btn';
+          use.textContent = offerLabel || 'Use simple graphics';
+          use.addEventListener('click', () => onSimple());
+          offer.append(line, use);
+          parts.push(offer);
+        }
+        box.replaceChildren(...parts);
         (doc.getElementById('game-root') || doc.body).append(box);
       }
+      if (offer) offer.hidden = !offerSimple;
       box.hidden = false;
     },
     hide() {

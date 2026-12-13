@@ -16825,6 +16825,12 @@ body.is-booting .touch-controls { display: none; }
 #save-trouble .save-trouble-btn:focus-visible, #context-lost .save-trouble-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 :root.touch-phone #save-trouble, :root.touch-phone #context-lost { grid-template-columns: 1fr; top: calc(2 * var(--hud-h) + var(--space-2) + var(--safe-t)); }
 :root.touch-phone #save-trouble .save-trouble-btn, :root.touch-phone #context-lost .save-trouble-btn { grid-column: 1; grid-row: auto; justify-self: start; }
+/* #1000 second step: the card's offer of simple graphics (js/simple-graphics.js), a row under its own words. */
+#context-lost .context-lost-simple { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-3); align-items: center; padding-top: var(--space-2); border-top: 1px solid var(--border-strong); }
+#context-lost .context-lost-simple[hidden] { display: none; }
+#context-lost .context-lost-simple .save-trouble-btn { grid-column: 2; grid-row: 1; }
+:root.touch-phone #context-lost .context-lost-simple { grid-template-columns: 1fr; }
+:root.touch-phone #context-lost .context-lost-simple .save-trouble-btn { grid-column: 1; grid-row: auto; }
 /* #1000: safe graphics mode banner, non-modal card at top centre with one-click restore and dismiss. */
 #safe-graphics-banner {
   position: fixed; top: calc(var(--hud-h) + var(--space-3) + var(--safe-t)); left: 50%; transform: translateX(-50%); z-index: calc(var(--z-dialog) + 1);

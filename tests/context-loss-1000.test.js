@@ -20,7 +20,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { clearUniformSyncOnContextChange } from '../public/js/pixi-fixes.js?v=9e4a2959';
-import { CONTEXT_LOST_TEXT, CONTEXT_LOST_TITLE, mountContextLostCard } from '../public/js/renderer-fallback.js?v=69b6c4f7';
+import { CONTEXT_LOST_TEXT, CONTEXT_LOST_TITLE, mountContextLostCard } from '../public/js/renderer-fallback.js?v=1476a0a0';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -87,7 +87,8 @@ describe('#1000 graphics still lost keep a card with Reload until they come back
 
   it('game.js shows it on a stuck loss (not a 12 s notice) and hides it when the context is back; both skins style it', () => {
     const game = read('public/game.js');
-    assert.match(game, /onStuck: \(\) => \{\n\s*contextLostCard\.show\(\);\n\s*notify\.log\(CONTEXT_LOST_TEXT\);/);
+    // Simple graphics (tests/simple-graphics-1000.test.js): the card may add its offer to Reload.
+    assert.match(game, /onStuck: \(\) => \{\n\s*const offerSimple = simpleGraphicsOffer\([^\n]*\);\n\s*contextLostCard\.show\(\{ offerSimple \}\);\n[^\n]*\n\s*notify\.log\(CONTEXT_LOST_TEXT\);/);
     assert.match(game, /onBack: \(\) => \{\n\s*contextLostCard\.hide\(\);/);
     assert.doesNotMatch(game, /notify\.notice\(CONTEXT_LOST_TEXT/);
     assert.match(read('public/style.css'), /#save-trouble,\n#context-lost \{/);

@@ -2379,6 +2379,9 @@
     "ours: The player's words use the Giant's name as ours spells": "ours-shrines",
     "remake-own: * #443 (Austin 2026-11-19): the remake's own line in the emblem confirm when the": "emblem-half-cap-line"
   },
+  "public/js/simple-graphics.js": {
+    "ours: * Ours: Glitch ran in Flash and had nothing like": "simple-graphics"
+  },
   "public/js/sit-lie.js": {
     "glitch-had-none: lying down and napping on home furniture (ours: Glitch had no sit or lie pose;": "sit-lie-nap-on-furniture",
     "invented: * Energy back from a rest at home (ours, an invention: Austin approved 2026-12-10). Napping on a": "nap-mood",

@@ -1244,7 +1244,7 @@ import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=44d291
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain } from './js/audio-buses.js?v=af167b54';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
-import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=ff0cac0d';
+import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=29a1630f';
 import { focusBack, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
@@ -1294,8 +1294,9 @@ import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } 
 import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?v=75b745c7';
 import { installCanvasColourTint } from './js/canvas-colour-matrix.js?v=48383719';
 import { formatLossDiagnostics, watchGraphicsLoss } from './js/graphics-loss.js?v=356d8415';
-import { CONTEXT_LOST_TEXT, createContextLossWatch, markRendererFallbackShown, mountContextLostCard, rendererBackend, rendererFallbackDue, rendererFallbackHtml, RENDERER_FALLBACK_DELAY_MS, RENDERER_FALLBACK_MS, rendererFellBack, sessionStore } from './js/renderer-fallback.js?v=69b6c4f7';
+import { CONTEXT_LOST_TEXT, createContextLossWatch, markRendererFallbackShown, mountContextLostCard, rendererBackend, rendererFallbackDue, rendererFallbackHtml, RENDERER_FALLBACK_DELAY_MS, RENDERER_FALLBACK_MS, rendererFellBack, sessionStore } from './js/renderer-fallback.js?v=1476a0a0';
 import { armSafeGraphicsAfterLoss, disarmSafeGraphicsOnRecover, mountSafeGraphicsBanner, onSafeGraphicsChange, reloadWithSafeGraphicsPreference, resolveSafeGraphics, safeGraphicsMode, setSafeGraphics } from './js/safe-graphics.js?v=8a117bb6';
+import { SIMPLE_GRAPHICS_OFFER_LABEL, SIMPLE_GRAPHICS_OFFER_TEXT, reloadWithRendererPreference, rendererChoice, setSimpleGraphics, simpleGraphicsOffer, simpleGraphicsOn } from './js/simple-graphics.js?v=578f2cc9';
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=737aa80a';
 import { createKeyTrail } from './js/key-trail.js?v=1ec81048';
@@ -1336,7 +1337,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=ca538952'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=aceb338a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=ada3b2cd';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=32d3f166';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=6fd04698';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=7127706f';
@@ -2546,7 +2547,11 @@ installTouchInput({ win: window, doc: document, always: TOUCH_PHONE });
 const safeParam = new URLSearchParams(location.search).get('safegfx');
 const SAFE_BOOT = resolveSafeGraphics({ stored: safeGraphicsMode(), param: safeParam });
 const SAFE_GRAPHICS = SAFE_BOOT.active;
-const RENDER_CAP = resolutionCap({ device: window.GRODDLE_DEVICE, density: new URLSearchParams(location.search).get('density'), safe: SAFE_GRAPHICS });
+// #1000 SIMPLE GRAPHICS (js/simple-graphics.js): ?renderer=canvas, or the setting, draws with Canvas 2D (no graphics
+// card). Canvas 2D draws on the CPU, so it keeps safe graphics' resolution cap (1) too.
+const RENDERER_CHOICE = rendererChoice({ param: new URLSearchParams(location.search).get('renderer'), simple: simpleGraphicsOn() });
+const CANVAS_CHOSEN = RENDERER_CHOICE.preference === 'canvas';
+const RENDER_CAP = resolutionCap({ device: window.GRODDLE_DEVICE, density: new URLSearchParams(location.search).get('density'), safe: SAFE_GRAPHICS || CANVAS_CHOSEN });
 /**
  * G663 LITE MODE (#767): a phone keeps only what the street in front of it draws. Sheets load when
  * first drawn (js/textures.js lazy, js/sprite-sheets.js setLazySheets), and a street trip lets go
@@ -39054,10 +39059,11 @@ function runGardenPlotAction(key, action) {
 
 /**
  * Renderer backend: WebGL (WebGL 2) by default; `?renderer=webgpu` tries
- * WebGPU (Pixi falls back to WebGL when the browser has none).
+ * WebGPU (Pixi falls back to WebGL when the browser has none); `?renderer=canvas` or the
+ * simple graphics setting draws with Canvas 2D, no graphics card (js/simple-graphics.js rendererChoice).
  */
 function rendererPreference() {
-  return new URLSearchParams(location.search).get('renderer') === 'webgpu' ? 'webgpu' : 'webgl';
+  return RENDERER_CHOICE.preference;
 }
 
 async function main() {
@@ -39146,7 +39152,7 @@ async function main() {
   // sits on the middleground and on entityLayer (1,169 of 1,422 streets), so
   // avatars, animals and decos were drawn at half density on Retina.
   // 'inherit' makes FilterSystem use the renderer's resolution; safe graphics mode keeps 1.
-  PIXI.Filter.defaultOptions.resolution = SAFE_GRAPHICS ? 1 : 'inherit';
+  PIXI.Filter.defaultOptions.resolution = SAFE_GRAPHICS || CANVAS_CHOSEN ? 1 : 'inherit';
   installPixiFixes(PIXI);
   // R17: every in-world text in the one self-hosted Nunito (js/world-text.js), asked for now and
   // awaited with the signposts before the first street draws (street-render.js loadSignFont).
@@ -39212,6 +39218,10 @@ async function main() {
   app.canvas.dataset.liteMemory = LITE_MEMORY ? '1' : '0';
   app.canvas.dataset.safeGraphics = SAFE_GRAPHICS ? '1' : '0';
   app.canvas.dataset.safeGraphicsMode = SAFE_BOOT.mode;
+  // #1000 simple graphics: what this load asked for and why ('param' | 'setting' | 'default'); simpleGraphics '1'
+  // when the setting drew it with Canvas 2D (Settings' reload note compares it).
+  app.canvas.dataset.rendererChoice = RENDERER_CHOICE.reason;
+  app.canvas.dataset.simpleGraphics = CANVAS_CHOSEN && RENDERER_CHOICE.reason === 'setting' ? '1' : '0';
   // #1000: if started in safe graphics mode, show a non-modal banner with a one-click restore button.
   if (SAFE_GRAPHICS) {
     const safeBanner = mountSafeGraphicsBanner(document, {
@@ -39228,11 +39238,22 @@ async function main() {
   // one not back within 3 s gets a card at the top of the game with a Reload button (both skins, the save
   // card's place), which stays as long as the graphics stay lost (#1000 reopened 12-08: a 12 s notice left
   // the player with an empty sky and no word). Its words go to the Activity log too.
-  const contextLostCard = mountContextLostCard(document);
+  // #1000 second step: when safe graphics did not keep the graphics card going (or it was lost twice), the card
+  // offers simple graphics (Canvas 2D) and reloads into it (js/simple-graphics.js simpleGraphicsOffer).
+  const contextLostCard = mountContextLostCard(document, {
+    offerText: SIMPLE_GRAPHICS_OFFER_TEXT,
+    offerLabel: SIMPLE_GRAPHICS_OFFER_LABEL,
+    onSimple: () => {
+      setSimpleGraphics(true);
+      reloadWithRendererPreference(location);
+    },
+  });
   contextLossWatch = createContextLossWatch({
     extra: () => ({ lossDiag: formatLossDiagnostics(graphicsLossWatcher?.diagnostics?.()), safe: SAFE_GRAPHICS }),
     onStuck: () => {
-      contextLostCard.show();
+      const offerSimple = simpleGraphicsOffer({ backend: rendererUsed, simpleOn: simpleGraphicsOn(), safeAtBoot: SAFE_GRAPHICS, losses: contextLossWatch?.counts().lost || 0, stuck: true });
+      contextLostCard.show({ offerSimple });
+      if (app?.canvas) app.canvas.dataset.simpleGraphicsOffered = offerSimple ? '1' : '0';
       notify.log(CONTEXT_LOST_TEXT);
       // #1000: after an unrecovered graphics loss, arm safe graphics mode for the next login/reload.
       const armed = armSafeGraphicsAfterLoss({ activeAtBoot: SAFE_GRAPHICS });

@@ -15212,6 +15212,34 @@
   "ruling": "Austin 2026-12-12 (#1240): snap the whole place: the button draws every room of the treehouse or apartment",
   "rows": [],
   "noCompare": "A way of taking a picture, not art: the pictures are the game's own scene."
+ },
+  {
+  "id": "simple-graphics",
+  "title": "Simple graphics (no graphics card): Canvas 2D by ?renderer=canvas or a device setting, offered on the lost-graphics card when safe graphics mode did not keep the graphics card going (or on a second loss), and a switch in Settings and Preferences",
+  "kind": "UI",
+  "status": "kept",
+  "where": [
+   {
+    "file": "public/js/simple-graphics.js",
+    "symbol": "rendererChoice, simpleGraphicsOffer, createSimpleGraphics"
+   },
+   {
+    "file": "public/js/renderer-fallback.js",
+    "symbol": "mountContextLostCard"
+   },
+   {
+    "file": "public/js/ui/settings-window.js",
+    "symbol": "createSettingsWindow"
+   },
+   {
+    "file": "public/js/classic/classic-prefs.js",
+    "symbol": "createPreferences"
+   }
+  ],
+  "why": "Glitch ran in Flash and had nothing like it. Safe graphics mode still draws with the graphics card; a player whose card kept resetting even then had no way on (#1000). Pixi's Canvas 2D renderer needs none: slower, some effects simpler (no far-layer blur, no blurred glows, sprite masks skipped), but the game plays. localStorage['groddle.simpleGraphics'] = 'on', device only; ?renderer=canvas for one load.",
+  "ruling": "Austin 2026-12-12 (#1000): build it: after a crash with safe graphics on, offer Canvas 2D; also a ?renderer=canvas link",
+  "noCompare": "A graphics setting and a card's offer; Glitch ran in Flash and had nothing like it.",
+  "rows": []
  }
  ]
 }

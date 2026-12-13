@@ -45,6 +45,16 @@ import {
   safeGraphicsOn,
   setSafeGraphics,
 } from '../safe-graphics.js?v=8a117bb6';
+import {
+  SIMPLE_GRAPHICS_HINT,
+  SIMPLE_GRAPHICS_LABEL,
+  SIMPLE_GRAPHICS_RELOAD_LABEL,
+  SIMPLE_GRAPHICS_RELOAD_NOTE,
+  onSimpleGraphicsChange,
+  reloadWithRendererPreference,
+  setSimpleGraphics,
+  simpleGraphicsOn,
+} from '../simple-graphics.js?v=578f2cc9';
 import { BACKGROUND_SOUND_HINT, BACKGROUND_SOUND_LABEL, backgroundSoundOn, onBackgroundSoundChange, setBackgroundSound } from '../background-sound.js?v=d40d26b7';
 import { focusBack } from '../ui/focus-return.js?v=da190597';
 
@@ -139,6 +149,9 @@ export function createPreferences(doc) {
     parts.safeGraphics.checked = safeGraphicsOn();
     const safeActive = doc.querySelector?.('#game-root canvas[role="application"]')?.dataset?.safeGraphics === '1';
     parts.safeReload.hidden = safeGraphicsOn() === safeActive;
+    parts.simpleGraphics.checked = simpleGraphicsOn();
+    const simpleActive = doc.querySelector?.('#game-root canvas[role="application"]')?.dataset?.simpleGraphics === '1';
+    parts.simpleReload.hidden = simpleGraphicsOn() === simpleActive;
   };
 
   const build = () => {
@@ -244,6 +257,17 @@ export function createPreferences(doc) {
     const safeReloadBtn = el(doc, 'button', { type: 'button', class: 'prefs-reload-btn' }, SAFE_GRAPHICS_RELOAD_LABEL);
     safeReloadBtn.addEventListener('click', () => reloadWithSafeGraphicsPreference());
     parts.safeReload.append(doc.createTextNode(`${SAFE_GRAPHICS_RELOAD_NOTE} `), safeReloadBtn);
+    // #1000 SIMPLE GRAPHICS (2026-12-12): Canvas 2D, no graphics card, matching Modern's Settings (js/simple-graphics.js).
+    const simpleRow = el(doc, 'label', { class: 'prefs-choice prefs-simple-graphics', 'data-simple-graphics-control': 'prefs' });
+    parts.simpleGraphics = el(doc, 'input', { type: 'checkbox', id: 'prefs-simple-graphics' });
+    parts.simpleGraphics.addEventListener('change', () => setSimpleGraphics(parts.simpleGraphics.checked));
+    const simpleWords = el(doc, 'span', {}, SIMPLE_GRAPHICS_LABEL);
+    simpleWords.append(el(doc, 'small', {}, SIMPLE_GRAPHICS_HINT));
+    simpleRow.append(parts.simpleGraphics, simpleWords);
+    parts.simpleReload = el(doc, 'p', { class: 'prefs-note prefs-simple-reload', hidden: true });
+    const simpleReloadBtn = el(doc, 'button', { type: 'button', class: 'prefs-reload-btn' }, SIMPLE_GRAPHICS_RELOAD_LABEL);
+    simpleReloadBtn.addEventListener('click', () => reloadWithRendererPreference());
+    parts.simpleReload.append(doc.createTextNode(`${SIMPLE_GRAPHICS_RELOAD_NOTE} `), simpleReloadBtn);
     parts.zoom.addEventListener('input', () => {
       setWorldZoom(clampZoom(Number(parts.zoom.value) / 100));
       sync();
@@ -279,7 +303,7 @@ export function createPreferences(doc) {
     const foot = el(doc, 'div', { class: 'prefs-foot' });
     const done = el(doc, 'button', { type: 'button', class: 'prefs-done' }, 'Done');
     foot.append(done);
-    win.append(close, title, group, parts.sizeRow, zoomBox, keysRow, tintRow, mapRow, needRow, bgRow, packBox, routesBox, liteBox, safeRow, parts.safeReload, foot);
+    win.append(close, title, group, parts.sizeRow, zoomBox, keysRow, tintRow, mapRow, needRow, bgRow, packBox, routesBox, liteBox, safeRow, parts.safeReload, simpleRow, parts.simpleReload, foot);
     shade.append(win);
     doc.body.append(shade);
     close.addEventListener('click', () => api.close());
@@ -304,6 +328,7 @@ export function createPreferences(doc) {
     onRoutePrefChange(sync);
     onLiteGraphicsChange(sync);
     onSafeGraphicsChange(sync);
+    onSimpleGraphicsChange(sync);
   };
 
   const api = {

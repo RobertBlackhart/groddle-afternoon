@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as fallback from '../public/js/renderer-fallback.js?v=69b6c4f7';
+import * as fallback from '../public/js/renderer-fallback.js?v=1476a0a0';
 import { renderProbeLine } from '../public/js/render-probe.js?v=b8bc631d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -72,7 +72,8 @@ describe('a lost WebGL context that does not come back says so', () => {
     assert.match(game, /onRestored: \(\) => \{\n\s*contextLossWatch\.restored\(\);/);
     assert.match(game, /function contextLossCounts\(\) \{\n\s*return \{[^\n]*\.\.\.\(contextLossWatch\?\.counts\(\) \|\| \{\}\) \};/);
     // #1000 (reopened 12-08): the lasting card, not a 12 s notice (tests/context-loss-1000.test.js).
-    assert.match(game, /onStuck: \(\) => \{\n\s*contextLostCard\.show\(\);/);
+    // Simple graphics (tests/simple-graphics-1000.test.js): the card may add its offer to Reload.
+    assert.match(game, /onStuck: \(\) => \{\n\s*const offerSimple = simpleGraphicsOffer\([^\n]*\);\n\s*contextLostCard\.show\(\{ offerSimple \}\);/);
     assert.match(game, /onBack: \(\) => \{\n\s*contextLostCard\.hide\(\);/, 'back after all: the card goes');
   });
 });

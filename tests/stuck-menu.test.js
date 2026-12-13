@@ -7,7 +7,7 @@ import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { STUCK_MENU, STUCK_TEXT } from '../public/js/slash-commands.js?v=ee78e67a';
 import { placeStuckRow, runStuckFromMenu, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=26b895ae';
-import { MENU_ROWS, menuRowFor } from '../public/js/ui/topbar.js?v=ff0cac0d';
+import { MENU_ROWS, menuRowFor } from '../public/js/ui/topbar.js?v=29a1630f';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 const AWAY = { owned: true, inHome: false, room: 'street' };
