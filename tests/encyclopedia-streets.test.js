@@ -16,8 +16,8 @@ import { loadEncyclopedia } from '../tools/encyclopedia/data.mjs';
 import { pathOf } from '../tools/encyclopedia/parts.mjs';
 import { waysFromStart } from '../tools/encyclopedia/streets.mjs';
 import { GSJS_GIVER_HOW, sourcesOf } from '../tools/encyclopedia/where-to-find.mjs';
-import { VENDOR_PROFILES, selectVendorProfile } from '../public/js/vendor.js?v=2f853ddf';
-import { ecologyForStreet, populationForStreet } from '../public/js/street-ecology.js?v=32965792';
+import { VENDOR_PROFILES, selectVendorProfile } from '../public/js/vendor.js?v=30617b8c';
+import { ecologyForStreet, populationForStreet } from '../public/js/street-ecology.js?v=a5aab274';
 import { closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../public/js/street-jobs.js?v=69601e19';
 
 const spike = join(import.meta.dirname, '..');

@@ -17,7 +17,7 @@
  */
 
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=f9679421';
-import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=193f90c3';
+import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=d6936267';
 import {
   SWOONERFLY_CLASS,
   SWOONERFLY_LABEL,
@@ -26,7 +26,7 @@ import {
   swoonerflyPlacementGroups,
   swoonerfliesFor,
 } from '../swoonerflies.js?v=326c8103';
-import { itemZ } from '../item-bands.js?v=66a98f62';
+import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { hideNameTip, wireNameTip } from '../world-name-tip.js?v=78a0ca81';
 import { standOnFeet } from '../sprite-feet.js?v=7127706f';
 

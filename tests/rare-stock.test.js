@@ -16,7 +16,7 @@ import { rareStockFeature } from '../public/js/features/rare-stock-feature.js?v=
 import { ANSWER_WAIT_FALLBACK_MS } from '../public/js/online-request.js?v=5fa7a635';
 import { RARE_STORE, ensureRareItems, rareStoreProfile } from '../public/js/quest-rooms/penalty.js?v=b374d338';
 import { RARE_VENDOR_OFFERS } from '../public/js/rare-vendor.js?v=21bef582';
-import { vendorBuy } from '../public/js/vendor.js?v=2f853ddf';
+import { vendorBuy } from '../public/js/vendor.js?v=30617b8c';
 import { createInventory, countItem } from '../public/js/inventory.js?v=a765eb41';
 
 const YETI = 'limited_edition_imitation_grichmas_yeti';

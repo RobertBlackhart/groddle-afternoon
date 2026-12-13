@@ -15,7 +15,7 @@ import {
   winterMoteCapped,
   winterMoteLimitNotice,
 } from '../public/js/winter-walk.js?v=2d2b2bac';
-import { QUEST_PLATE_CARDS, compactCount } from '../public/js/quest-plate.js?v=34cfdeea';
+import { QUEST_PLATE_CARDS, compactCount } from '../public/js/quest-plate.js?v=aeb85bfc';
 import { quoinLimitPrompt } from '../public/js/quoins.js?v=fe52a97e';
 
 const root = join(import.meta.dirname, '..');

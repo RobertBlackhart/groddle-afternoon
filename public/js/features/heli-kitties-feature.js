@@ -41,9 +41,9 @@
 
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=f9679421';
-import { followPath } from '../street-creatures.js?v=6d734a4a';
+import { followPath } from '../street-creatures.js?v=0b4bc9ab';
 import { followFloorY, landingY, nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=fa5ff992';
-import { loadWildlifeCatalog, wildlifeCatalog, wildlifeFor } from '../wildlife.js?v=193f90c3';
+import { loadWildlifeCatalog, wildlifeCatalog, wildlifeFor } from '../wildlife.js?v=d6936267';
 import {
   KITTY_ID,
   KITTY_MOTION,
@@ -61,7 +61,7 @@ import {
   rollScare,
   stepKitty,
 } from '../heli-kitties.js?v=e4af4096';
-import { itemZ } from '../item-bands.js?v=66a98f62';
+import { itemZ } from '../item-bands.js?v=ef8603a4';
 
 export const KITTY_FEATURE_ID = 'heli-kitties';
 export const KITTY_GROUP = 'kitty';

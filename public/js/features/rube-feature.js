@@ -49,7 +49,7 @@ import {
   streetCanHostRube,
 } from '../rube.js?v=a09bd964';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl } from '../textures.js?v=3876d3b4';
-import { itemZ } from '../item-bands.js?v=66a98f62';
+import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { standOnFeet } from '../sprite-feet.js?v=7127706f';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { SOUND_FILES } from '../sound-keys.js?v=ba985f6d';

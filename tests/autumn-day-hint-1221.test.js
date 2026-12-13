@@ -11,8 +11,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import * as plate from '../public/js/quest-plate.js?v=34cfdeea';
-import * as autumn from '../public/js/quest-rooms/an-autumn-day.js?v=6d3400c4';
+import * as plate from '../public/js/quest-plate.js?v=aeb85bfc';
+import * as autumn from '../public/js/quest-rooms/an-autumn-day.js?v=55924f36';
 
 const src = (p) => readFileSync(join(import.meta.dirname, '../public', p), 'utf8');
 const HINT = 'Jump into the words to put the feeling back together.';

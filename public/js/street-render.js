@@ -29,7 +29,7 @@ import { visibleDoors } from './doors.js?v=051fa645';
 import { farLayerTint, gradientColourAt, starField } from './sky-clock.js?v=98daf61b';
 import { extCutsLayer, extDecosFor, extFadeSpan, STREET_EXT_W } from './street-ext.js?v=1da62dd4';
 import { edgeReachCap } from './edge-reach-caps.js?v=8088107e';
-import { repaintOnRestore } from './canvas-restore.js?v=00000000';
+import { repaintOnRestore } from './canvas-restore.js?v=8da7a52e';
 
 const DECO_BASE = 'assets/decos/groddle/';
 /** STREET EXTENSIONS: how far (px) the clip at a layer's end runs on, up and down. */

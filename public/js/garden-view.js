@@ -25,7 +25,7 @@
  * (js/garden.js createGarden), so the client's row is rows - r.
  */
 import { GARDEN_ART } from './garden-art.js?v=d90f3721';
-import { depthZ, itemZ } from './item-bands.js?v=66a98f62';
+import { depthZ, itemZ } from './item-bands.js?v=ef8603a4';
 
 /**
  * The size gardens are drawn at: items/garden_new.js adjusted_scale 0.7, and

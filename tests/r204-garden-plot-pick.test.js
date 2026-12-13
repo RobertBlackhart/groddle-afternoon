@@ -12,8 +12,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { gardenLayout, gardenStyle, nearestPlotIndex } from '../public/js/garden-view.js?v=2fbeb9cc';
-import { plotHit } from '../public/js/features/garden-guano-feature.js?v=6f729a56';
+import { gardenLayout, gardenStyle, nearestPlotIndex } from '../public/js/garden-view.js?v=71dc276c';
+import { plotHit } from '../public/js/features/garden-guano-feature.js?v=4bd48e5f';
 
 const GARDEN_BACK_ROW_REACH = 24; // game.js: a back-row plot's reach over its plant
 const PAD = 8; // pickInteractableAt's spriteWorldHitBox pad

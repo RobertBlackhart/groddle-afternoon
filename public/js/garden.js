@@ -19,7 +19,7 @@ import { skillPackageDetails } from './skill-packages.js?v=bfb87281';
 import { gardenGrowModifier } from './imagination-effects.js?v=0731ad34';
 import { gainMetabolic, loseEnergy, loseMood } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
-import { isCropGardenStreet } from './garden-beds.js?v=8b7b6b5b';
+import { isCropGardenStreet } from './garden-beds.js?v=4c5cb988';
 import { superHarvestWords } from './words.js?v=274023af';
 import { SEASONS } from './seasons.js?v=3d9220d4';
 

@@ -19,9 +19,9 @@ import { stationByTsid } from '../public/js/subway.js?v=132d381e';
 import { reachRoutes, reachStreet, streetTargets } from '../public/js/builder/reach-graph.js?v=93898b5e';
 import { pickSignHop } from '../public/js/features/map-routes-feature.js?v=8d2124d6';
 import { postReachY } from '../public/js/street-model.js?v=b305b14d';
-import { applyWorld } from '../public/js/street-jobs-mp.js?v=11dbc573';
+import { applyWorld } from '../public/js/street-jobs-mp.js?v=60b03ebf';
 import { streetGraph } from '../public/js/street-graph.js?v=3ef25a3e';
-import { SIGN_MAX_ARMS } from '../public/js/street-render.js?v=76d35362';
+import { SIGN_MAX_ARMS } from '../public/js/street-render.js?v=4bbbe1d0';
 import { obtainableItems } from '../tools/job-obtainable.mjs';
 
 const root = join(import.meta.dirname, '..');

@@ -16,10 +16,10 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=32965792';
+} from '../public/js/street-ecology.js?v=a5aab274';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=b305b14d';
-import { streetGardenBeds } from '../public/js/garden.js?v=0552abab';
-import { gardenBedWidth } from '../public/js/garden-beds.js?v=8b7b6b5b';
+import { streetGardenBeds } from '../public/js/garden.js?v=0bba4744';
+import { gardenBedWidth } from '../public/js/garden-beds.js?v=4c5cb988';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

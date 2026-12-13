@@ -34,7 +34,7 @@ import { masterGardenFeature } from './master-garden-feature.js?v=6d41cb82';
 import { animalHusbandryFeature } from './animal-husbandry-feature.js?v=23c2077d';
 import { questInstancesFeature } from './quest-instances-feature.js?v=1fe70c72';
 import { partySpacesFeature } from './party-spaces-feature.js?v=30753fb0';
-import { seasonsFeature } from './seasons-feature.js?v=f4380cd8';
+import { seasonsFeature } from './seasons-feature.js?v=b813ca92';
 import { cameraModeFeature } from './camera-mode-feature.js?v=bc6f5b4c';
 import { newxpFeature } from './newxp-feature.js?v=a804cb1f';
 import { streetMinimapFeature } from './street-minimap-feature.js?v=190d24c2';
@@ -289,7 +289,7 @@ import { newUrPartyFeature } from './new-ur-party-feature.js?v=b6f8fefc'; FEATUR
 import { meteorShowerFeature } from './meteor-shower-feature.js?v=60f7df27'; FEATURES.push(meteorShowerFeature);
 import { rooftopFeature } from './rooftop-feature.js?v=6b66a8c5'; FEATURES.push(rooftopFeature);
 // SKY ORB (ours, Austin 2026-12-12): a sun and moon crossing the sky with the clock, for everyone (Settings turns it off).
-import { skyOrbFeature } from './sky-orb-feature.js?v=f24c76a9'; FEATURES.push(skyOrbFeature);
+import { skyOrbFeature } from './sky-orb-feature.js?v=b12c47cd'; FEATURES.push(skyOrbFeature);
 // #949: the Extremely Rare Items Vendor on Haqiq Cedony at night (ours): solo by the clock, online the server's word.
 import { rareVendorFeature } from './rare-vendor-feature.js?v=6483d20f'; FEATURES.push(rareVendorFeature);
 // Austin 2026-12-09: the rare vendor's counted rows (99 Imitation Grichmas Yetis): solo per save, online the world's.

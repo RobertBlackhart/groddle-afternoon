@@ -35,7 +35,7 @@ import {
 import { playerMailFeature } from '../public/js/features/player-mail-feature.js?v=e0a53243';
 import { createMailboxState, deliverMail, listMailboxMessages, mailCost, normalizeMailboxState, recordSentMail } from '../public/js/mailbox.js?v=3e86b06d';
 import { handOver, isExpressPending, sendDueToMailbox } from '../public/js/mail-courier.js?v=e8d9c2e2';
-import { mailText } from '../public/js/ui/topbar.js?v=29a1630f';
+import { mailText } from '../public/js/ui/topbar.js?v=2610997b';
 import { mergePlayerMail } from '../public/js/phone/companion-data.js?v=318b53be';
 import { mailJson } from '../tools/build-mail.mjs';
 import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=77427d57';

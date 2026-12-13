@@ -23,10 +23,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DENY, denied, gameModules, pageText, pagesUnder, pub, rel, scanModule, stripTags } from './player-copy-dev-refs.js';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=a765eb41';
-import { ensureVendorItems, VENDOR_PROFILES } from '../public/js/vendor.js?v=2f853ddf';
+import { ensureVendorItems, VENDOR_PROFILES } from '../public/js/vendor.js?v=30617b8c';
 import { ensureMakingItems } from '../public/js/making.js?v=c3b0f1a7';
 import { ensureMiningItems } from '../public/js/mining.js?v=2990c86b';
-import { ensureGardenItems } from '../public/js/garden.js?v=0552abab';
+import { ensureGardenItems } from '../public/js/garden.js?v=0bba4744';
 import { ensureMusicblockItems } from '../public/js/musicblocks.js?v=4f108ab2';
 import { ensureSpinningWheelItems } from '../public/js/spinning-wheel.js?v=70626004';
 import { ensureCubimalItems } from '../public/js/cubimals.js?v=12e3e0e4';
@@ -35,7 +35,7 @@ import { ensureFoxItems } from '../public/js/foxes.js?v=f6c9986f';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=77427d57';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=4a85e7fe';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
-import { HOTKEYS_FOOTER, HOTKEYS_TITLE, hotkeySections } from '../public/js/client-hotkeys.js?v=acff4815';
+import { HOTKEYS_FOOTER, HOTKEYS_TITLE, hotkeySections } from '../public/js/client-hotkeys.js?v=66f39eaf';
 import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=9528d2df';
 
 /**

@@ -38,8 +38,8 @@
 
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=a765eb41';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=0552abab';
-import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=0552abab';
+import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=0bba4744';
+import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=0bba4744';
 import { setSeasonalRecipeCheck } from '../making.js?v=c3b0f1a7';
 import { getToolCondition, copyForVerb, copyTag, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=281b0431';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
@@ -81,13 +81,13 @@ import { landingY, nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { isStandable } from '../street-model.js?v=b305b14d';
 import { indoorReason } from '../indoors.js?v=b1645f19';
 import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBandCounts, wrapParticle } from '../world-particles.js?v=fe800e0e';
-import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=4cb976bf';
+import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=ac58d716';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { emblemCostFor } from '../shrines.js?v=5f64416e';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=e6c257ae';
 import { payDrop } from './drops-feature.js?v=1cea706f';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=18e13a34';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=6270f777';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {
@@ -145,7 +145,7 @@ import {
 } from '../seasons.js?v=3d9220d4';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=3876d3b4';
 import { playOverlay } from '../overlays.js?v=65ffca81';
-import { itemZ } from '../item-bands.js?v=66a98f62';
+import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=3e86b06d';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=956b9429';

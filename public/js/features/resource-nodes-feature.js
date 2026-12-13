@@ -130,8 +130,8 @@ import { OVERLAY_FADE, displayTopOf, itemstackOverlayPoint } from '../overlay-ar
 import { playItemOverlay } from '../item-overlay.js?v=68b04178';
 import { nodeToolOverlay, nodeToolSheet } from '../node-tools.js?v=47a93d54';
 import { vpSequence } from '../quest-rooms/vp-overlay.js?v=38b65ddc';
-import { itemZ } from '../item-bands.js?v=66a98f62';
-import { salmonSwimAt } from '../street-creatures.js?v=6d734a4a';
+import { itemZ } from '../item-bands.js?v=ef8603a4';
+import { salmonSwimAt } from '../street-creatures.js?v=0b4bc9ab';
 import { GAME_EPOCH_MS } from '../game-day.js?v=1d62b128';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre } from '../sprite-feet.js?v=7127706f';

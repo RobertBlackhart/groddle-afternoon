@@ -42,7 +42,7 @@ import {
   listBuyOffers,
   listSellOffers,
   createVendorSellQuote,
-} from '../public/js/vendor.js?v=2f853ddf';
+} from '../public/js/vendor.js?v=30617b8c';
 import {
   buildMapGraph,
   buildHubMapView,
@@ -52,7 +52,7 @@ import {
   segmentMid,
   listHubsFromIndex,
   resolveHubId,
-} from '../public/js/map-graph.js?v=d7932824';
+} from '../public/js/map-graph.js?v=5f10831d';
 import { STREET_INDEX } from '../public/js/street-loader.js?v=7ce163c8';
 import { listMapDestinations } from '../public/js/travel.js?v=7fd6e363';
 import { readFileSync } from 'node:fs';

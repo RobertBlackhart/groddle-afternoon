@@ -953,6 +953,8 @@
       "assets/made-art/compare/bookcases-ours.webp": "3e079ebc",
       "assets/made-art/compare/houselights-day.webp": "d8b74961",
       "assets/made-art/compare/houselights-night.webp": "e037fd29",
+      "assets/made-art/compare/skyorb-morning.webp": "8cdcd94c",
+      "assets/made-art/compare/skyorb-night.webp": "b67960f4",
       "assets/made-art/compare/treename-plank-ours.webp": "c4e66fc9",
       "assets/made-art/glitchmas-felt.webp": "14032f46",
       "assets/made-art/glitchmas-lights.webp": "919b83d7",
@@ -6468,8 +6470,8 @@
       "play/whats-new-all.json": "5bae1e21",
       "play/whats-new.json": "30109ad9",
       "restoration/animations/data.json": "dbd19afb",
-      "restoration/gaps.json": "c07b01fb",
-      "restoration/made.json": "a43f5dd1",
+      "restoration/gaps.json": "4fabe357",
+      "restoration/made.json": "ee5a819d",
     },
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -102,7 +102,7 @@ import {
 import { STEWARD_DOC, STEWARD_DOC_DESC, STEWARD_DOC_LABEL, STEWARD_FEE, STEWARD_TEXT, signCheck } from '../stewards-qualification.js?v=30d5487d';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=3876d3b4';
 import { setMetalMakingMusic } from '../sound-moments.js?v=3c397ba9';
-import { itemZ } from '../item-bands.js?v=66a98f62';
+import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { standOnFeet } from '../sprite-feet.js?v=7127706f';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';

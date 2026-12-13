@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { COMMAND_HELP, REMAKE_COMMANDS, SLASH_TEXT, slashPlan } from '../public/js/slash-commands.js?v=ee78e67a';
+import { COMMAND_HELP, REMAKE_COMMANDS, SLASH_TEXT, slashPlan } from '../public/js/slash-commands.js?v=49796a47';
 
 const ctx = (place, extra = {}) => ({ home: { owned: true, inHome: true, room: 'interior', place }, towerBuilt: true, ...extra });
 

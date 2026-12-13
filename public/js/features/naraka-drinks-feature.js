@@ -29,7 +29,7 @@ import {
   noteNarakaArrival,
   normalizeNarakaDrinks,
   takeNarakaDrink,
-} from '../naraka-drinks.js?v=3c68184a';
+} from '../naraka-drinks.js?v=f2c0d7f9';
 import { FALLBACK_MAX, worldArtFor } from '../world-art.js?v=950c8816';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=3876d3b4';
 import { standOnFeet } from '../sprite-feet.js?v=7127706f';

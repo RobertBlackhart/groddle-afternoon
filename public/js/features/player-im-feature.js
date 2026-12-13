@@ -46,7 +46,7 @@ import {
   refusalText,
 } from '../player-im.js?v=42a8822b';
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
-import { EARLIER_TEXT } from '../groups.js?v=e1665269';
+import { EARLIER_TEXT } from '../groups.js?v=e9f4571f';
 import { imKey } from '../chat-reactions.js?v=e2534d9c';
 import { createMinnAccount } from '../minn-account.js?v=be3229b1';
 

@@ -13,7 +13,7 @@
  *
  * Canvas data: questPlate (the adopted card's id), questPlateOpen, questCaption.
  */
-import { CAPTION_HOLD_ATTR, DOT_DONE, QUEST_PLATE_CARDS, captionUntil, compactCount, dotCount, nextCaption, tidy } from '../quest-plate.js?v=34cfdeea';
+import { CAPTION_HOLD_ATTR, DOT_DONE, QUEST_PLATE_CARDS, captionUntil, compactCount, dotCount, nextCaption, tidy } from '../quest-plate.js?v=aeb85bfc';
 
 export const QUEST_PLATE_FEATURE_ID = 'quest-plate';
 const SYNC_MS = 150;
