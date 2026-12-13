@@ -17,8 +17,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { shownHouse, HOUSE_STYLE_IDS } from '../public/js/home-house.js?v=2cf3365b';
-import { createHomeState, setHomeHouse, setHomeLotHouse } from '../public/js/homes.js?v=ec866fa8';
-import { lotHouseOf } from '../public/js/quarter.js?v=3cb01bbd';
+import { createHomeState, setHomeHouse, setHomeLotHouse } from '../public/js/homes.js?v=f0f3a158';
+import { lotHouseOf } from '../public/js/quarter.js?v=0311cae8';
 import { STYLE_TEXT } from '../public/js/home-styles.js?v=aff8ab1c';
 import { Display, fakePixi } from './fake-scene.js';
 import { FakeEl } from './social-fake-dom.js';

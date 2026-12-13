@@ -11000,7 +11000,7 @@
   },
   {
    "id": "tower-floor-own-ends",
-   "title": "Past a reopened apartment floor's end walls, the hall's own section: the floor band on end and the section stone",
+   "title": "Past every tower floor's end walls, the hall's own section: the floor band on end and the section stone",
    "kind": "visual",
    "status": "proposed",
    "where": [
@@ -11013,7 +11013,7 @@
      "symbol": "ownEnds"
     }
    ],
-   "why": "Glitch's view ended beside its right column (LocationRenderer.as recomputeParallax keeps the view within loc.l .. loc.r - vp_w; TSMainView.as loc_vp_w), so it never showed past a location's end; ours does beside the Social drawer. The reopened floors showed their planks running into a fade to black there (#914's interim shade). Now the hall kit's own section pieces (apartment_xsection_top_1 stood on end at each end wall's outer edge, apartment_filler past it, Tiny Speck's CC0, nothing new drawn) close the hall the way its floor's front band does, and the walk stops at the end walls' feet.",
+   "why": "Glitch's view ended beside its right column (LocationRenderer.as recomputeParallax keeps the view within loc.l .. loc.r - vp_w; TSMainView.as loc_vp_w), so it never showed past a location's end; ours does beside the Social drawer. The reopened floors showed their planks running into a fade to black there (#914's interim shade), the boarded ones sky over a mirrored floor or a street extension. Now the hall kit's own section pieces (apartment_xsection_top_1 stood on end at each end wall's outer edge, apartment_filler past it, Tiny Speck's CC0, nothing new drawn) close the hall the way its floor's front band does, and the walk stops at the end walls' feet.",
    "ruling": "Proposed by lane aptedge for Austin's 2026-12-13 report on live v0.107.0 (Gregarious Towers, floor 3: \"Can you fix these edges\")",
    "noCompare": "Tiny Speck's own hall pieces past a location's end; Glitch drew nothing past a location's end to set beside it.",
    "rows": [

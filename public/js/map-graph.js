@@ -8,9 +8,9 @@ import { listMapDestinations, planTravel, resolveLoadedTsid, tsidAliases } from 
 import { HUB_MAP_BACKGROUNDS } from './hub-map-backgrounds.js?v=43529795';
 import { HUB_COLOURS } from './map-views-data.js?v=07734585';
 import { hubColour } from './hub-colour.js?v=51e3ad0e';
-import { towerFloorFor } from './tower-floors.js?v=7287bc0a';
-import { quarterOfStreet } from './quarter.js?v=3cb01bbd';
-import { treehouseQuarterOf } from './treehouse.js?v=67d6e670';
+import { towerFloorFor } from './tower-floors.js?v=8126f02d';
+import { quarterOfStreet } from './quarter.js?v=0311cae8';
+import { treehouseQuarterOf } from './treehouse.js?v=379beea3';
 import { GREETING_LOCATIONS, hasNoWayIn } from './exploration.js?v=77831ddc';
 import { hallUnlisted } from './group-hall-lot.js?v=ace1c13a';
 

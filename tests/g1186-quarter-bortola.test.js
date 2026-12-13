@@ -40,7 +40,7 @@ import {
   quarterOfStreet,
   quarterSignpost,
   quarterStreet,
-} from '../public/js/quarter.js?v=3cb01bbd';
+} from '../public/js/quarter.js?v=0311cae8';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=3731d873';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { addQuarterBoard } from '../public/js/street-render.js?v=a722e579';

@@ -34,8 +34,8 @@ import {
   lotName,
   quarterTextFor,
   refusalText,
-} from '../public/js/quarter.js?v=3cb01bbd';
-import { TOWERS, towerFloorDoorSpots } from '../public/js/tower-floors.js?v=7287bc0a';
+} from '../public/js/quarter.js?v=0311cae8';
+import { TOWERS, towerFloorDoorSpots } from '../public/js/tower-floors.js?v=8126f02d';
 import { doorPlateDigits, DOOR_PLATES } from '../public/js/door-plate-art.js?v=5bedd30a';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=3731d873';
 import { polCardTitle } from '../public/js/screen-fx.js?v=4a527aa2';

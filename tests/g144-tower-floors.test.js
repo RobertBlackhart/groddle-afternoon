@@ -157,7 +157,8 @@ describe('tower floors: street JSON', () => {
     assert.ok(Math.abs(px(638) - TOWER_LIFT.x) <= 8);
     assert.ok(Math.abs(px(693) - (HAUKI_FLOOR_3.rug[0] - HAUKI_FLOOR_3.rug[1] / 2)) <= 8);
     const s = street(floor3.tsid);
-    assert.equal(s.barriers.length, 1, 'the barred room at the left end is closed off');
+    // The barred room at the left end closed off; lane aptedge's wall at the right end wall's foot.
+    assert.deepEqual(s.barriers.map((b) => b.id), ['wall_tower_closed', 'wall_tower_end_right'], 'the barred room at the left end is closed off');
     assert.ok(s.barriers[0].x < floor3.arrive.x - 900);
   });
 

@@ -260,7 +260,7 @@ import { dailyHistoryFeature } from './daily-history-feature.js?v=21acde5e'; FEA
 // Tend-verb bubbles (AIVManager.as): Feed, Pet, Water... over the animal or tree the mouse is on.
 import { tendBubblesFeature } from './tend-bubbles-feature.js?v=2c9835df'; FEATURES.push(tendBubblesFeature);
 // #854: Jump off the balcony of an apartment, onto its tower's street (ours).
-import { balconyJumpFeature } from './balcony-jump-feature.js?v=48029a2a'; FEATURES.push(balconyJumpFeature);
+import { balconyJumpFeature } from './balcony-jump-feature.js?v=308ee922'; FEATURES.push(balconyJumpFeature);
 // R64: Glitch's pickup rules for notes on a greeting street, the Cup of Water, the Faded Heart and the Conch.
 import { groundRulesFeature } from './ground-rules-feature.js?v=d188e471'; FEATURES.push(groundRulesFeature);
 // #861: "You discover a useful new item!": the first of a class in the pack (items_added 602-629).

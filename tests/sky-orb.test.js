@@ -31,7 +31,7 @@ import {
   skyOrbsAt,
   streetOwnOrb,
 } from '../public/js/sky-orb.js?v=ae9230b8';
-import { indoorReason } from '../public/js/indoors.js?v=501a456b';
+import { indoorReason } from '../public/js/indoors.js?v=ad46c9d9';
 import { skyFollowsClock } from '../public/js/sky-clock.js?v=98daf61b';
 import { SKY_ORB_LABEL, createSkyOrbSetting, parseSkyOrb } from '../public/js/sky-orb-setting.js?v=8869fc68';
 import { clockSkyView } from '../public/js/sky-clock-view.js?v=a227e6d3';

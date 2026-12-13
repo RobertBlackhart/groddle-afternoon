@@ -43,8 +43,8 @@ import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7ac4a39d';
 import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=0a429e10';
 import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=8f7aa9a9';
 import { OWNED_STREETS } from '../public/js/location-events.js?v=38d93b15';
-import { QUARTERS } from '../public/js/quarter.js?v=3cb01bbd';
-import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=67d6e670';
+import { QUARTERS } from '../public/js/quarter.js?v=0311cae8';
+import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=379beea3';
 
 const outPath = serverPath('testdata', 'game-street-ids.json');
 

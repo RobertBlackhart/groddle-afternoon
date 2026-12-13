@@ -608,7 +608,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=e0793fc9';
+} from './js/player-save.js?v=e8f12db3';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -634,8 +634,8 @@ import {
   setHomeHouse,
   homeHouseTry,
   setHomeLotHouse,
-} from './js/homes.js?v=ec866fa8';
-import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=7d3fc88e';
+} from './js/homes.js?v=f0f3a158';
+import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=4db8eeff';
 import { houseLabel, shownHouse } from './js/home-house.js?v=2cf3365b';
 import { houseThumb } from './js/ui/house-picker.js?v=49d87b54';
 import { towerThumb } from './js/apartment-tower-look.js?v=85760879';
@@ -745,7 +745,7 @@ import {
   pluralizeItem,
 } from './js/making.js?v=c3b0f1a7';
 import { loadMakeCanMakeOnly, loadMakeShowUnknown, saveMakeCanMakeOnly, saveMakeShowUnknown } from './js/make-filter-pref.js?v=ee5a0290';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=02191978';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=000545fd';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=e7dd5d0d';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=4a20e1e5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
@@ -820,7 +820,7 @@ import { loadStreetExt } from './js/street-ext.js?v=1da62dd4';
 import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=58325195';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
-import { bootHouseFile } from './js/house-file-loader.js?v=29b43760';
+import { bootHouseFile } from './js/house-file-loader.js?v=51547189';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -972,8 +972,8 @@ import { bagPacking } from './js/bag-packing.js?v=96fcfb56';
 import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './js/night-tint.js?v=1dfc9c89';
 import { createHomeNightFlag, createHomeNightView, enableHomeNight, homeNightScope } from './js/home-night.js?v=3340dddb';
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=98daf61b';
-import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=824ed6cd';
-import { indoorReason } from './js/indoors.js?v=501a456b';
+import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=8f273d1a';
+import { indoorReason } from './js/indoors.js?v=ad46c9d9';
 import { pinnedClock, skyOrbHour } from './js/sky-orb.js?v=ae9230b8';
 import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=d1f70b26';
 import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=b39767e7';
@@ -1183,7 +1183,7 @@ import {
   MAP_INDEX_URL,
   HUB_56_MAP_URL,
   PUBLIC_HUBS,
-} from './js/map-graph.js?v=74f13c6f';
+} from './js/map-graph.js?v=dfb20f10';
 import { withHubColours } from './js/hub-colour.js?v=51e3ad0e';
 // G471: the world map and the subway map in the Map's window.
 import { MAP_VIEW_TITLES, bindSubwayMap, bindWorldMap, mapViewPressed, mapViewSubtitle, nearestStation, renderSubwayMapSvg, renderWorldMapSvg, worldCardFile, worldCardFiles, worldRegionList } from './js/map-views.js?v=f79a9580';
@@ -42573,7 +42573,7 @@ async function main() {
   function loadWeatherView(request) {
     if (weatherPreview) return Promise.resolve(weatherPreview);
     if (weatherLoading) return weatherLoading;
-    weatherLoading = import('./js/weather-view.js?v=8b6bb47e').then((m) => {
+    weatherLoading = import('./js/weather-view.js?v=40e20366').then((m) => {
       const origin = new PIXI.Point(0, 0);
       weatherPreview = m.startWeather({
         PIXI,

@@ -14,8 +14,8 @@
  *   (Hauki Seeks Manor, floor 3, at the lift); a lobby's lift arms lead to each floor.
  */
 
-import { TOWER_FLOOR_BOUNDS, TOWER_LIFT, TOWER_LIFT_PLATE, towerFloorEcology, towerFloorFor, towerFloorLayout, towerForLobby } from '../tower-floors.js?v=7287bc0a';
-import { QUARTERS } from '../quarter.js?v=3cb01bbd';
+import { TOWER_FLOOR_BOUNDS, TOWER_LIFT, TOWER_LIFT_PLATE, towerFloorEcology, towerFloorFor, towerFloorLayout, towerForLobby } from '../tower-floors.js?v=8126f02d';
+import { QUARTERS } from '../quarter.js?v=0311cae8';
 import { SOUND_FILES } from '../sound-keys.js?v=ba985f6d';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 

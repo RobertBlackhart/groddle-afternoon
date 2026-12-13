@@ -6,10 +6,15 @@
   "GA961CLV4G8252G": "Okara Cast (ext8): its SEAM build passed the gate but stands a black column past the end",
   "GA9RLGSQ05F3Q69": "Snowed In (snowedge, Austin 2026-12-13 'Can you fix this street edge?'): a room ends at its side wall; the copied snow, clothesline and sky stood past it beside the rail",
   "GA9S2N3F15F3JD3": "Growing Stuff (snowedge): Snowed In's hall with the same side wall; a room ends at its wall",
+  "GA9TBQS1V2V2G34": "Hakusan Heaps Towers, floor 1 (aptedge, Austin 2026-12-13 'Can you fix these edges'): a tower floor ends at its end walls and draws its own section past them (tower-floors.js endFillDecos)",
+  "GA9TBR62V2V23E2": "Hakusan Heaps Towers, floor 2 (aptedge, Austin 2026-12-13 'Can you fix these edges'): a tower floor ends at its end walls and draws its own section past them (tower-floors.js endFillDecos)",
   "GCRMCBQCRN12OFL": "Brunnan Bafflings (ext8): passed the gate, but a flat khaki column stands beside the rock",
+  "GDOBRJIEU2V2Q2G": "Hauki Seeks Manor, floor 1 (aptedge, Austin 2026-12-13 'Can you fix these edges'): a tower floor ends at its end walls and draws its own section past them (tower-floors.js endFillDecos)",
+  "GDOBRKREU2V2F9B": "Hauki Seeks Manor, floor 2 (aptedge, Austin 2026-12-13 'Can you fix these edges'): a tower floor ends at its end walls and draws its own section past them (tower-floors.js endFillDecos)",
   "GDOBRLULU2V24DS": "Gregarious Towers, floor 1 (aptedge, Austin 2026-12-13 'Can you fix these edges'): a reopened floor ends at its end walls and draws its own section past them (tower-floors.js endFillDecos)",
   "GDOBRNDMU2V2Q34": "Gregarious Towers, floor 2 (aptedge, Austin 2026-12-13 'Can you fix these edges'): a reopened floor ends at its end walls and draws its own section past them (tower-floors.js endFillDecos)",
   "GDOBROOMU2V2GCK": "Gregarious Towers, floor 3 (aptedge, Austin 2026-12-13 'Can you fix these edges'): a reopened floor ends at its end walls and draws its own section past them (tower-floors.js endFillDecos)",
+  "GHF9DOUO7K03OUA": "Hauki Seeks Manor, floor 3 (aptedge, Austin 2026-12-13 'Can you fix these edges'): a tower floor ends at its end walls and draws its own section past them (tower-floors.js endFillDecos)",
   "GHVSP6MKGDT2VUK": "Ajiga Habitat (ext8): passed the gate, but a white log copy floats, cut square",
   "GIF102FDNU11314": "Ilmenskie (ext10): with the backstop a pale column stands past the rock (slab); with none the copied rock stops square at 1920; keeps its old edge",
   "GIF152TCV8720Q6": "Kebra Glories (ext8): passed the gate, but a flat olive column and a pale triangle stand in the sky",
@@ -21,6 +26,8 @@
   "GNV6ECKIS2V26JU": "Sabudana Drama Towers, floor 2 (aptedge, Austin 2026-12-13 'Can you fix these edges'): a reopened floor ends at its end walls and draws its own section past them (tower-floors.js endFillDecos)",
   "GNV6EDVIS2V2SFD": "Sabudana Drama Towers, floor 3 (aptedge, Austin 2026-12-13 'Can you fix these edges'): a reopened floor ends at its end walls and draws its own section past them (tower-floors.js endFillDecos)",
   "GNV6EEAJS2V26B2": "Sabudana Drama Towers, floor 4 (aptedge, Austin 2026-12-13 'Can you fix these edges'): a reopened floor ends at its end walls and draws its own section past them (tower-floors.js endFillDecos)",
-  "GUVMHFM3U2V2T72": "Egret Taun Towers, floor 1 (ext8): passed the gate, but the floor stops at the wall and a white band runs on at floor height (no gate record kept)"
+  "GUVMHFM3U2V2T72": "Egret Taun Towers, floor 1 (ext8): passed the gate, but the floor stops at the wall and a white band runs on at floor height (no gate record kept)",
+  "GUVMHGV3U2V2J7M": "Egret Taun Towers, floor 2 (aptedge, Austin 2026-12-13 'Can you fix these edges'): a tower floor ends at its end walls and draws its own section past them (tower-floors.js endFillDecos)",
+  "GUVMHH74U2V245O": "Egret Taun Towers, floor 3 (aptedge, Austin 2026-12-13 'Can you fix these edges'): a tower floor ends at its end walls and draws its own section past them (tower-floors.js endFillDecos)"
  }
 }

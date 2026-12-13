@@ -51,7 +51,7 @@ import {
   upgradeOption,
 } from '../public/js/street-jobs.js?v=69601e19';
 import { towerLook } from '../public/js/apartment-tower-look.js?v=85760879';
-import { TOWERS } from '../public/js/tower-floors.js?v=7287bc0a';
+import { TOWERS } from '../public/js/tower-floors.js?v=8126f02d';
 import { applyWorld } from '../public/js/street-jobs-mp.js?v=c54c90f8';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { obtainableItems } from '../tools/job-obtainable.mjs';

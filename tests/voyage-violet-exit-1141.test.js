@@ -17,7 +17,7 @@ import { fakePixi, FakeEl } from './fake-scene.js';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=221fcd94';
 import { purpleJourneyFeature as F, VOYAGE_SCENE } from '../public/js/features/purple-journey-feature.js?v=2662a293';
 import { JOURNEY_BUFF, purpleTimeline } from '../public/js/purple-journey.js?v=5e078ed8';
-import * as homes from '../public/js/homes.js?v=ec866fa8';
+import * as homes from '../public/js/homes.js?v=f0f3a158';
 
 const SPIKE = join(import.meta.dirname, '..');
 const { HOME_STREET_TSID, HOME_INTERIOR_TSID, HOME_APARTMENT_TSID, HOME_TREEHOUSE_TSID, homeEnterTransition } = homes;

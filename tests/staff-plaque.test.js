@@ -29,7 +29,7 @@ import { Display, fakePixi } from './fake-scene.js';
 import { HOME_PLAQUE, HOUSE_PLAQUES } from '../public/js/house-plaque-art.js?v=7610fb65';
 import { STAFF_PLAQUE, hasStaffPlaque, homePlaqueAt, ownStaffPlaque, ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../public/js/staff-plaque.js?v=cb681d10';
 import { QUARTER_HOUSES, lotHouseArt } from '../public/js/lot-houses.js?v=e9af4677';
-import { normalizeLots } from '../public/js/quarter.js?v=3cb01bbd';
+import { normalizeLots } from '../public/js/quarter.js?v=0311cae8';
 import { apartmentPlateWords } from '../public/js/apartment-name-plate.js?v=4a7db6ea';
 import { normalizeHomeView } from '../public/js/neighbours-mp.js?v=f49d5484';
 import { bootDataFrom } from '../public/js/online-boot.js?v=c99177f9';

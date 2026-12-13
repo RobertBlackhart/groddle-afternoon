@@ -13195,7 +13195,7 @@
       "hubId": "75",
       "hubName": "Bortola",
       "platforms": 7,
-      "decos": 106,
+      "decos": 122,
       "reconstructed": true,
       "internalLabel": "Abandoned Hauki Seeks Manor, floor 1"
     },
@@ -13205,7 +13205,7 @@
       "hubId": "75",
       "hubName": "Bortola",
       "platforms": 5,
-      "decos": 113,
+      "decos": 129,
       "reconstructed": true,
       "internalLabel": "Abandoned Hauki Seeks Manor, floor 2"
     },
@@ -13215,7 +13215,7 @@
       "hubId": "75",
       "hubName": "Bortola",
       "platforms": 4,
-      "decos": 107,
+      "decos": 123,
       "reconstructed": true,
       "internalLabel": "Abandoned Hauki Seeks Manor, floor 3"
     },
@@ -13225,7 +13225,7 @@
       "hubId": "98",
       "hubName": "Besara",
       "platforms": 2,
-      "decos": 102,
+      "decos": 118,
       "reconstructed": true,
       "internalLabel": "Abandoned Egret Taun Towers, floor 1"
     },
@@ -13235,7 +13235,7 @@
       "hubId": "98",
       "hubName": "Besara",
       "platforms": 2,
-      "decos": 83,
+      "decos": 99,
       "reconstructed": true,
       "internalLabel": "Abandoned Egret Taun Towers, floor 2"
     },
@@ -13245,7 +13245,7 @@
       "hubId": "98",
       "hubName": "Besara",
       "platforms": 2,
-      "decos": 101,
+      "decos": 117,
       "reconstructed": true,
       "internalLabel": "Abandoned Egret Taun Towers, floor 3"
     },
@@ -13295,7 +13295,7 @@
       "hubId": "97",
       "hubName": "Muufo",
       "platforms": 4,
-      "decos": 89,
+      "decos": 105,
       "reconstructed": true,
       "internalLabel": "Abandoned Hakusan Heaps Towers, floor 1"
     },
@@ -13305,7 +13305,7 @@
       "hubId": "97",
       "hubName": "Muufo",
       "platforms": 5,
-      "decos": 110,
+      "decos": 126,
       "reconstructed": true,
       "internalLabel": "Abandoned Hakusan Heaps Towers, floor 2"
     },

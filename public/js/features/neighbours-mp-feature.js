@@ -125,9 +125,9 @@ import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsIns
 import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=acb48e98';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d9cb3c50';
-import { homeMusicFile } from '../homes.js?v=ec866fa8';
-import { APARTMENT_ROOM_TEXT, APARTMENT_TSID } from '../apartment.js?v=daa2e6df';
-import { TREEHOUSE_TEXT, TREEHOUSE_TSID } from '../treehouse.js?v=67d6e670';
+import { homeMusicFile } from '../homes.js?v=f0f3a158';
+import { APARTMENT_ROOM_TEXT, APARTMENT_TSID } from '../apartment.js?v=62fba4d9';
+import { TREEHOUSE_TEXT, TREEHOUSE_TSID } from '../treehouse.js?v=379beea3';
 import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=86265397';
 import { streetStyleFor } from '../home-styles.js?v=aff8ab1c';
 import { visitGardenPlots, visitSceneKey } from '../home-live.js?v=60fcdfc3';

@@ -27,7 +27,7 @@ import {
   restoreJobId,
   restoreRewardMultiplier,
   usesLeft,
-} from '../public/js/home-cultivation.js?v=b7f04225';
+} from '../public/js/home-cultivation.js?v=c8d804b2';
 import {
   cancelJob,
   contributeItems,

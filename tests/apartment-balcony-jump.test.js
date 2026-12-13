@@ -41,8 +41,8 @@ const { QUARTERS } = await import('../public/js/quarter.js?v=750492fb');
 const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=acb48e98');
 const { applyStreetIndex } = await import('../public/js/street-loader.js?v=7ce163c8');
 const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=85ce767e');
-const jump = await import('../public/js/balcony-jump.js?v=1f1323d5');
-const { balconyJumpFeature, _balconyJumpState, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=48029a2a');
+const jump = await import('../public/js/balcony-jump.js?v=0ea99039');
+const { balconyJumpFeature, _balconyJumpState, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=308ee922');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

@@ -818,7 +818,7 @@ function shellDecos(layout) {
   out.push(deco('apartment_hall_wall_side', S.l, S.base, S.w, S.h, 9));
   out.push(deco('apartment_hall_wall_side', S.r, S.base, S.w, S.h, 9, { flip: true }));
   out.push(deco('apartment_hall_wall_piece_2', TOWER_LIFT.x, WALL_BASE, 330, WALL_BASE - WALL_TOP, 9));
-  if (layout.clean) out.push(...endFillDecos());
+  out.push(...endFillDecos());
   return out;
 }
 
@@ -832,7 +832,7 @@ export const TOWER_SIDE_WALLS = Object.freeze({ l: -1462, r: 1468, w: 200, h: 61
 
 /**
  * PURE (lane aptedge, Austin 2026-12-13 on live v0.107.0, Gregarious Towers floor 3: "Can you fix
- * these edges"): where a reopened floor's walk line `floorY` ends at each end wall (world x), the
+ * these edges"): where a floor's walk line `floorY` ends at each end wall (world x), the
  * wall's foot less 24 px, so the avatar stands inside the walls, never in the slanted wall (the
  * walk ran on to the bounds). js/rebuilt-rooms.js hallEndWalls, the same hall kit's walls.
  */
@@ -844,7 +844,7 @@ export function towerEndWalls(floorY) {
 }
 
 /**
- * Past a reopened floor's end walls (lane aptedge): the tower itself, cut through, never a void.
+ * Past a floor's end walls (lane aptedge): the tower itself, cut through, never a void.
  * Glitch's client stopped its camera at a street's ends (LocationRenderer.as recomputeParallax
  * 1134-1150: the view's x kept within loc.l .. loc.r - vp_w) in a location viewport beside its right
  * column (TSMainView.as 1231: loc_vp_w = stage - right_col_w), so it drew nothing past them. Here the
@@ -854,14 +854,15 @@ export function towerEndWalls(floorY) {
  * section band (apartment_xsection_top_1, the band under the planks, stood on end at the wall's outer
  * edge, meeting the floor's band in a corner) and past it the section stone (apartment_filler, the
  * stuff under that band), in rows from above the ceiling to below the floor, each row's dark top line
- * under the row above. Both are in front of the planks and the ceiling that run on past the wall and
- * under the wall's own outer px. CC0, nothing new drawn. The fade to black past the ends (#914,
- * street-render END SHADE) is gone from these floors. `w` covers the widest reserve (0.42 of a
- * 7680 px window's view) with room to spare.
+ * under the row above. Both stand in front of every hall piece that runs on past the wall (the planks,
+ * the ceiling, a boarded floor's beam and tan ceiling) and over the wall's own last 8 px. CC0, nothing new drawn. The fade to black past the reopened floors'
+ * ends (#914, street-render END SHADE) and the boarded floors' mirrors and street extensions are gone;
+ * on a boarded floor the pieces take its lobby's colour filter with the rest of its middleground.
+ * `w` covers the widest reserve (0.42 of a 7680 px window's view) with room to spare.
  */
-export const TOWER_END_FILL = Object.freeze({ sprite: 'apartment_filler', w: 1600, top: -900, bottom: 480, rowH: 240, overlap: 24, under: 8, z: 8 });
+export const TOWER_END_FILL = Object.freeze({ sprite: 'apartment_filler', w: 1600, top: -900, bottom: 480, rowH: 240, overlap: 24, under: 8, z: 85 });
 /** The section band on end at each end wall's outer edge, down to the floor band's foot (-14). */
-export const TOWER_END_BAND = Object.freeze({ sprite: 'apartment_xsection_top_1', thick: 36, top: -900, bottom: -14, z: 8 });
+export const TOWER_END_BAND = Object.freeze({ sprite: 'apartment_xsection_top_1', thick: 36, top: -900, bottom: -14, z: 85 });
 
 function endFillDecos() {
   const F = TOWER_END_FILL;
@@ -1238,12 +1239,13 @@ export function towerFloorStreet(floor, lobby, { quarter = null, doorDecos = [] 
     ...towerPropPlatforms(layout, y),
   ];
   const barriers = layout.closed ? [{ id: 'wall_tower_closed', x: layout.closed[1], y: -640, h: 640, pc_perm: null }] : [];
-  if (layout.clean) {
-    // Lane aptedge: a reopened floor's walk stops at its end walls' feet (towerEndWalls). Each wall is solid
-    // to an avatar inside walking out (Wall.as pc_perm: -1 at the right, 1 at the left) and open the other
-    // way, so a spot saved past one (the floor still runs there) walks back in.
+  {
+    // Lane aptedge: the walk stops at the end walls' feet (towerEndWalls; a closed-off left end has its own
+    // wall). Each is solid to an avatar inside walking out (Wall.as pc_perm: -1 at the right, 1 at the left)
+    // and open the other way, so a spot saved past one (the floor still runs there) walks back in.
     const end = towerEndWalls(y);
-    barriers.push({ id: 'wall_tower_end_left', x: end.l, y: B.t, h: H, pc_perm: 1 }, { id: 'wall_tower_end_right', x: end.r, y: B.t, h: H, pc_perm: -1 });
+    if (!layout.closed) barriers.push({ id: 'wall_tower_end_left', x: end.l, y: B.t, h: H, pc_perm: 1 });
+    barriers.push({ id: 'wall_tower_end_right', x: end.r, y: B.t, h: H, pc_perm: -1 });
   }
   // The abandoned lobby's colours; the clean hall (a reopened floor) keeps its own, as Louise Pasture Villa's picture shows.
   const lobbyFilter = layout.clean ? null : (lobby.layers || []).find((l) => l.name === 'middleground')?.filters || null;
@@ -1295,16 +1297,17 @@ export function towerFloorStreet(floor, lobby, { quarter = null, doorDecos = [] 
     noMap: true,
     // A lit floor's sky through its open windows; a dark one's dark above the hall, as in Hauki Seeks Manor's panoramas.
     gradient: layout.light ? { top: '8FB9E6', bottom: 'EEF4F6' } : { top: '0A0705', bottom: '2B2018' },
-    // Lane aptedge (was #914's fade to black, street-render END SHADE): a reopened floor draws its own
-    // art past its ends (endFillDecos), so the renderer draws no edge mirror and no shade there.
-    ...(layout.clean ? { ownEnds: true } : {}),
+    // Lane aptedge (was #914's fade to black on the reopened floors, street-render END SHADE, and an edge
+    // mirror or a street extension on the boarded ones): every floor draws its own art past its ends
+    // (endFillDecos), so the renderer draws no mirror and no shade there.
+    ownEnds: true,
     ladders: [],
     ...(quarter ? { quarter } : {}),
     why: {
       street: `${tw.label}'s lift (${tw.lobby}.xml, quarter ${tw.quarter}) names ${floor.label} (${floor.source}); no location XML survives.`,
       bounds: 'the tower basements\' 3110 x 642 (-1555..1555 x -642..0).',
       arrival: `the lobby lift's connect point ${floor.arrive.x},${floor.arrive.y}: just right of the lift door, on the floor line.`,
-      ...(layout.clean ? { ends: 'The walk stops at a wall at each end wall\'s foot (towerEndWalls); past the end walls the hall kit\'s section stone (apartment_filler) fills the view beside the Social drawer (endFillDecos), as Glitch drew nothing past a street\'s ends.' } : {}),
+      ends: 'The walk stops at a wall at each end wall\'s foot (towerEndWalls); past the end walls the hall kit\'s section band and stone (apartment_xsection_top_1, apartment_filler) fill the view beside the Social drawer (endFillDecos), as Glitch drew nothing past a street\'s ends.',
       lift: 'one signpost listing the lobby lift\'s connects in its order (locations/tower.js copies one connects list to every floor).',
       // The layout's status first: 'panorama: <its picture>' or 'default layout, awaiting a panorama: ...'.
       layout: layout.clean ? `live hall: ${LIVE_HALL_SOURCE}, reopened (Austin 2026-11-29); its 2012 abandoned state is the panorama: ${layout.source}` : layout.status === 'panorama' ? `panorama: ${layout.source}` : `${TOWER_DEFAULT_NOTE}: Hauki Seeks Manor's twelve bays with ${TOWER_DEFAULT_DOORS} boarded doors (inc_data_pols_prod.js apartment_8units) and four windows.`,

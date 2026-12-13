@@ -9,27 +9,26 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { TOWERS, towerFloorLayout } from '../public/js/tower-floors.js?v=7287bc0a';
-import { apartmentQuarterField } from '../public/js/quarter.js?v=3cb01bbd';
+import { TOWERS, towerFloorLayout } from '../public/js/tower-floors.js?v=8126f02d';
 import { END_SHADE, endShadeAlpha } from '../public/js/street-render.js?v=b4513a88';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));
 
-it('#914: no reopened tower floor shows sky over a mirrored floor past its ends; the boarded towers\' floors keep theirs', () => {
-  // Lane aptedge (2026-12-13) replaced the fade to black on these floors with their own section past the
-  // end walls (tests/tower-floor-ends.test.js): `ownEnds`, which the renderer gives no mirror either.
+it('#914: no tower floor shows sky over a mirrored floor past its ends', () => {
+  // Lane aptedge (2026-12-13) replaced the fade to black on the reopened floors, and the mirrors and
+  // extensions on the boarded ones, with each floor's own section past its end walls
+  // (tests/tower-floor-ends.test.js): `ownEnds`, which the renderer gives no mirror either.
   let own = 0;
   for (const tower of TOWERS) {
     for (const floor of tower.floors) {
       if (!towerFloorLayout(floor) || !existsSync(join(root, 'public/assets/streets', `${floor.tsid}.json`))) continue;
-      const open = Boolean(apartmentQuarterField(floor.tsid));
-      assert.equal(street(floor.tsid).ownEnds === true, open, `${floor.label}`);
+      assert.equal(street(floor.tsid).ownEnds, true, `${floor.label}`);
       assert.equal(street(floor.tsid).endShade, undefined, `${floor.label}`);
-      if (open) own += 1;
+      own += 1;
     }
   }
-  assert.equal(own, 7, 'Sabudana Drama Towers 4 and Gregarious Towers 3');
+  assert.equal(own, 15, 'every floor of the five towers');
   assert.equal(street('GDOBROOMU2V2GCK').ownEnds, true, 'Gregarious Towers, floor 3 (the report\'s)');
   assert.equal(street('GDONEDVHC4030KF').endShade, undefined, 'the basement keeps its own art');
 });

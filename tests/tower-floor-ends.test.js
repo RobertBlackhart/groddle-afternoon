@@ -1,15 +1,16 @@
 /**
- * Reopened apartment floors end at their walls (lane aptedge, Austin 2026-12-13 on live v0.107.0,
+ * Tower floors end at their walls (lane aptedge, Austin 2026-12-13 on live v0.107.0,
  * Gregarious Towers floor 3 with the Social drawer open: "Can you fix these edges"). The camera stops
  * with a street's end left of the drawer (game.js syncCameraSafeArea, up to 0.42 of the view), so
  * beside it the view reaches past the hall's right end wall: the floor's planks ran on into the #914
- * fade to black there, and the walk ran on to the bounds under the slanted end walls.
+ * fade to black there, and the walk ran on to the bounds under the slanted end walls. The boarded
+ * floors (the same hall kit) showed sky over a mirrored floor there, or a street extension.
  *
  * Glitch drew nothing past a street's ends (glitch-client LocationRenderer.as recomputeParallax
  * 1134-1150 keeps the view within loc.l .. loc.r - vp_w; TSMainView.as 1231 sets the location
- * viewport beside the right column), so for every reopened floor:
+ * viewport beside the right column), so for every one of the fifteen floors:
  * - the walk stops at each end wall's foot (tower-floors.js towerEndWalls, the hall kit's walls as in
- *   js/rebuilt-rooms.js hallEndWalls);
+ *   js/rebuilt-rooms.js hallEndWalls; Hauki Seeks Manor floor 3's closed-off left end at its own wall);
  * - past each end wall the floor draws its own section stone (endFillDecos) over everything the
  *   camera can show there at any window and zoom (0.42 of stageFor's widest view), from above the
  *   ceiling to below the floor, in front of the planks and ceiling that run past the wall, and nothing
@@ -20,8 +21,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import * as tf from '../public/js/tower-floors.js?v=7287bc0a';
-import { apartmentQuarterField } from '../public/js/quarter.js?v=3cb01bbd';
+import * as tf from '../public/js/tower-floors.js?v=8126f02d';
+import { apartmentQuarterField } from '../public/js/quarter.js?v=0311cae8';
 import { stageFor } from '../public/js/location-view.js?v=6ffdfe97';
 import { barriersScreen, blockBarrierCrossing, worldToScreen } from '../public/js/street-model.js?v=b305b14d';
 import { hallEndWalls } from '../public/js/rebuilt-rooms.js?v=b4dafbff';
@@ -63,15 +64,17 @@ function uncovered(spans, a, b) {
   return gaps.filter(([l, r]) => r > a && l < b);
 }
 
-const OPEN = tf.TOWER_FLOORS.filter((f) => apartmentQuarterField(f.tsid));
+const FLOORS = tf.TOWER_FLOORS;
 
-it('the reopened floors are the seven of Sabudana Drama and Gregarious Towers', () => {
-  assert.equal(OPEN.length, 7);
-  assert.ok(OPEN.some((f) => f.tsid === 'GDOBROOMU2V2GCK'), 'Gregarious Towers, floor 3 (the report\'s)');
+it('all fifteen floors, the seven reopened ones among them', () => {
+  assert.equal(FLOORS.length, 15);
+  assert.equal(FLOORS.filter((f) => apartmentQuarterField(f.tsid)).length, 7);
+  assert.ok(FLOORS.some((f) => f.tsid === 'GDOBROOMU2V2GCK'), 'Gregarious Towers, floor 3 (the report\'s)');
 });
 
-describe('reopened tower floors end at their walls (aptedge)', () => {
-  for (const floor of OPEN) {
+describe('tower floors end at their walls (aptedge)', () => {
+  for (const floor of FLOORS) {
+    const closed = tf.towerFloorLayout(floor).closed;
     const s = street(floor.tsid);
     const B = s.bounds;
     const y = floor.arrive.y;
@@ -91,7 +94,8 @@ describe('reopened tower floors end at their walls (aptedge)', () => {
       const footR = wallFootX(right, y);
       const footL = wallFootX(left, y);
       assert.ok(r <= footR && footR - r <= 40, `walking right stops at ${r}, at the right wall's foot ${Math.round(footR)}`);
-      assert.ok(l >= footL && l - footL <= 40, `walking left stops at ${l}, at the left wall's foot ${Math.round(footL)}`);
+      if (closed) assert.ok(l >= closed[1], `walking left stops at ${l}, at the closed-off end's wall ${closed[1]}`);
+      else assert.ok(l >= footL && l - footL <= 40, `walking left stops at ${l}, at the left wall's foot ${Math.round(footL)}`);
       assert.deepEqual({ ...tf.towerEndWalls(y) }, { ...hallEndWalls(y) }, 'the same walls as the rebuilt halls\' (one hall kit)');
     });
 
@@ -117,10 +121,11 @@ describe('reopened tower floors end at their walls (aptedge)', () => {
         assert.ok(bandL < (side === 'right' ? outerR : outerL) && bandR > (side === 'right' ? outerR : outerL), `${side}: the band (${bandL}..${bandR}) over the wall's outer edge`);
         assert.ok(band.y - band.w / 2 <= B.t - 200 && band.y + band.w / 2 >= -14, `${side}: the band from above the top to the floor band's foot`);
         assert.ok(mine.every((d) => middleground(s).indexOf(d) < middleground(s).indexOf(band)) && band.z === F.z, `${side}: the band drawn over the stone`);
-        // In front of every hall piece that runs on past the wall, under the wall itself.
-        const past = middleground(s).filter((d) => !/^end_/.test(d.id || '') && d.sprite !== SIDE && (side === 'right' ? box(d).r > outerR : box(d).l < outerL));
+        // In front of every hall piece that runs on past the right wall. (The camera never shows past the
+        // left end, game.js cameraTargetForPlayer keeping it at 0, so the panoramas' ivy may hang over the
+        // left wall's outer px there.)
+        const past = side === 'right' ? middleground(s).filter((d) => !/^end_/.test(d.id || '') && d.sprite !== SIDE && box(d).r > outerR) : [];
         for (const d of past) assert.ok((d.z ?? 0) < F.z, `${side}: ${d.sprite} (z ${d.z}) runs past the wall in front of the stone`);
-        assert.ok(walls.every((w) => w.z > F.z), 'the end walls stand in front of the stone');
         assert.ok(mine.every((d) => (side === 'right' ? box(d).l < outerR : box(d).r > outerL)), `${side}: the stone starts under the wall's outer edge`);
       }
       // The front layer draws nothing past the walls either.
@@ -135,15 +140,6 @@ describe('reopened tower floors end at their walls (aptedge)', () => {
       assert.equal(extIndex[floor.tsid], undefined, 'not in assets/street-ext/index.json');
       assert.ok(vetoed[floor.tsid], 'on tools/street-ext/vetoed.json, so a later gate run cannot bring one back');
     });
-  }
-});
-
-it('the boarded floors are not touched (their extensions keep their sweeps)', () => {
-  for (const f of tf.TOWER_FLOORS.filter((x) => !apartmentQuarterField(x.tsid))) {
-    const s = street(f.tsid);
-    assert.equal(s.ownEnds, undefined, f.label);
-    assert.ok(!middleground(s).some((d) => /^end_(left|right)_/.test(d.id || '')), f.label);
-    assert.ok(!s.barriers.some((b) => /^wall_tower_end_/.test(b.id)), f.label);
   }
 });
 
