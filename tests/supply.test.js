@@ -288,7 +288,9 @@ describe('pack transforms', () => {
     assert.match(game, /const runId = `\$\{countVerb\.count\.idPrefix \|\| countVerb\.id\}:\$\{count\}`;/);
     const classic = readFileSync(join(SPIKE, 'css/classic.css'), 'utf8');
     assert.match(classic, /:root\[data-ui="classic"\] \[data-pack-count-panel\]/);
-    assert.match(classic, /\[data-pack-count-confirm\]/);
+    // COUNTUI: its OK is the chooser's own (count-pop-go), which one Classic rule styles.
+    assert.match(game, /class="pack-pop-primary count-pop-go" data-pack-count-confirm/);
+    assert.match(classic, /\.count-pop :is\(\.count-pop-go, \.feed-picker-qty-go\) \{/);
   });
 
   it('every transform output and shucked herb has a seed in the garden', () => {
