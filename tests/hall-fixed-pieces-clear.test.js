@@ -22,12 +22,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { HALL_STREET_JOBS, hallUpgradePins } from '../public/js/group-hall-street.js?v=6e2e49e7';
-import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=fb2090ef';
-import { bookcaseStands, libraryAnnexFor, libraryAnnexX } from '../public/js/group-hall-library.js?v=f6948dfb';
+import { HALL_STREET_JOBS, hallUpgradePins } from '../public/js/group-hall-street.js?v=c1c1da08';
+import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=06a0762b';
+import { bookcaseStands, libraryAnnexFor, libraryAnnexX } from '../public/js/group-hall-library.js?v=bbd356e5';
 import { GOAL_PLACES_BY_HAND, SEED_KIND_IDS, SEED_PLOT_ART, SEED_READY, boardArt, goalPlacesFrom, seedArt } from '../public/js/hall-goals.js?v=477031d9';
 import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_SPOTS } from '../public/js/group-hall-shrine.js?v=0a4f839c';
-import { HALL_UPGRADES, hallStreetAt } from '../public/js/group-hall-upgrades.js?v=6eb98b4e';
+import { HALL_UPGRADES, hallStreetAt } from '../public/js/group-hall-upgrades.js?v=25aa2da0';
 import { ROCK_SHAPE_WIDTHS } from '../public/js/street-ecology.js?v=32965792';
 
 const root = join(import.meta.dirname, '..');

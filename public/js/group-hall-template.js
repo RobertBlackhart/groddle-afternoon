@@ -54,7 +54,10 @@ export const HALL_TEMPLATES = Object.freeze({
     // Bookcase's spot); the mansion and the Mining Area's rocks leave no room for both on that side, so
     // the charter stands on the hut's other side, between the signpost you arrive by and the hall.
     charter: Object.freeze({ x: -2490, y: -61 }),
-    bookcase: Object.freeze({ x: -1300, y: -89 }),
+    // The Bookcase, where the Library's build stage and Annex go up (centred on it): 10 px left of where it
+    // stood (-1300) once the Annex was redrawn at the hall's angle (art job 31, 2026-12-13: 429 px wide, was
+    // 387), so the stage keeps 24 px from the Mining Area's first rock (tests/hall-fixed-pieces-clear.test.js).
+    bookcase: Object.freeze({ x: -1310, y: -89 }),
     // The Giant's Request board (js/hall-goals.js goalPlacesFrom), which stood there before: between the
     // Community Garden and the shrine, the one run on this street with room for it.
     board: Object.freeze({ x: 480, y: -82 }),

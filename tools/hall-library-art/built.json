@@ -6,10 +6,10 @@
   "j27/C-library-sign-door.png": "07ad41a8cd032f7faa6b3da8f29fb8ee24b629714a3e24d2dfeee407547fab4c",
   "j27/D-library-books.png": "805c52dc91937d25de2e509a67b35c3d654e5daf0770a8ca4f5c19a0f631e119",
   "j28/B6-library-globe.png": "10c6be25b2e1c678556df36c041ac3db080a89a6d8a7e8d0a8f351d1c1dcc6ab",
-  "j29/A-forest-library.png": "24759392068c8b35a78dd340bc890ea8353ac97f5dd59fe855c75096e93c0ddb",
-  "j29/B-meadow-library.png": "8a5d8d538c47dd82e8f4fdd9680a1340d25dd952ab0be600503f882b5457a4ef",
-  "j29/C-library-build-stage.png": "b29d5e9d73c1de1db877a759188030df9d6fc137fee5f57b128d150e9e5716c0",
-  "tool": "2b568e7e6bf702f9dfcd73955cd854db866ca0114460d15791abc8933426fd59"
+  "j31/A-forest-library-angled.png": "217dbdbdf1f19cecf4bb354bfe13f2897652fe89c3601ff7e30393541150351f",
+  "j31/B-meadow-library-angled.png": "d0e4c25f6d0a95f506dbdd868476173ebe76069ca3c01cc2bdeb0d850e23ecf7",
+  "j31/C-library-build-stage-angled.png": "57e4b00d7438a039e7e881131e06e64e81e5349a9d75e3284a9186d7f0ff3385",
+  "tool": "430048d8a1c804c1cd6a9bbec2ef4a8f43d464a9d60495722aea38cc4aa93b6f"
  },
  "files": {
   "assets/homes/library/library_room_ceiling_0@2x.webp": {
@@ -245,24 +245,24 @@
   },
   "assets/sprites/made/group-hall/library_annex_forest@2x.webp": {
    "size": [
-    774,
+    856,
     680
    ],
-   "sha256": "c7486407cf06f0d58ad32b834c9933cb2d754b3fd42dbc7480d871fe6687a2bd"
+   "sha256": "d3434ab30c9064364adcf204aff0bd98e9599f7c04132d21304e7b4cc0d7f856"
   },
   "assets/sprites/made/group-hall/library_annex_meadow@2x.webp": {
    "size": [
-    770,
+    842,
     680
    ],
-   "sha256": "f23823bf92af1c07ca42bb39b975f4bd4a921ac4f672c73578d03727fd46532b"
+   "sha256": "b23d00c7560bbb36e85789810cadd6dbdb7652b50518c40e30d6ff397fdef28e"
   },
   "assets/sprites/made/group-hall/library_annex_stage@2x.webp": {
    "size": [
-    772,
+    858,
     680
    ],
-   "sha256": "1160632654251f34cfa591641da4e8b9af73f55a7474b323af017da23ea951ce"
+   "sha256": "924cf5d911b1bea9e1d20328c184b602e0676ad17ebf0a13b2c06e86e6173005"
   },
   "assets/sprites/made/group-hall/library_book_blue.webp": {
    "size": [
@@ -520,7 +520,7 @@
  "pieces": {
   "library_annex_forest": {
    "size": [
-    387,
+    428,
     340
    ],
    "files": [
@@ -529,18 +529,18 @@
    "anchors": {
     "foot": 1,
     "door": {
-     "dx": -67,
+     "dx": -89,
      "w": 56,
-     "h": 112,
-     "top": 136,
-     "foot": 24
+     "h": 111,
+     "top": 137,
+     "foot": 26
     },
     "note": "foot: how far above the art's bottom its floor line is (the walk, at the foot of the steps); door: the leaf's middle from the art's middle (dx, negative left), its width and height, its top and its foot (the upper step) above the art's bottom"
    }
   },
   "library_annex_meadow": {
    "size": [
-    385,
+    421,
     340
    ],
    "files": [
@@ -549,31 +549,31 @@
    "anchors": {
     "foot": 0,
     "door": {
-     "dx": -64,
-     "w": 55,
-     "h": 111,
-     "top": 135,
-     "foot": 24
+     "dx": -94,
+     "w": 54,
+     "h": 110,
+     "top": 137,
+     "foot": 27
     },
     "note": "foot: how far above the art's bottom its floor line is (the walk, at the foot of the steps); door: the leaf's middle from the art's middle (dx, negative left), its width and height, its top and its foot (the upper step) above the art's bottom"
    }
   },
   "library_annex_stage": {
    "size": [
-    386,
+    429,
     340
    ],
    "files": [
     "assets/sprites/made/group-hall/library_annex_stage@2x.webp"
    ],
    "anchors": {
-    "foot": 1,
+    "foot": 3,
     "door": {
-     "dx": -68,
-     "w": 56,
-     "h": 110,
-     "top": 135,
-     "foot": 25
+     "dx": -89,
+     "w": 55,
+     "h": 111,
+     "top": 139,
+     "foot": 28
     },
     "note": "foot: how far above the art's bottom its floor line is (the walk, at the foot of the steps); door: the leaf's middle from the art's middle (dx, negative left), its width and height, its top and its foot (the upper step) above the art's bottom"
    }

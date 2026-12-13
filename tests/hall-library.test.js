@@ -266,9 +266,10 @@ describe('the reading room (js/group-hall-library.js)', () => {
     assert.deepEqual([bookcaseStands(null), bookcaseStands('build'), bookcaseStands('built')], [true, true, false]);
     for (const a of Object.values(LIBRARY_ANNEX)) {
       assert.ok(existsSync(pub(a.url)), a.url);
-      assert.ok(Math.abs(a.w - 386) <= 2 && a.h === 340, 'fit by height to about 386 x 340');
+      // Art job 31 (2026-12-13): redrawn at the hall buildings' angle, the receding side wall widens them from about 386.
+      assert.ok(a.w >= 419 && a.w <= 431 && a.h === 340, 'fit by height to about 421-429 x 340');
     }
-    assert.deepEqual(libraryFrontSpot({ x: 1000, y: 500 }, LIBRARY_ANNEX.forest), { x: 933, y: 500 }, 'out in front of its door');
+    assert.deepEqual(libraryFrontSpot({ x: 1000, y: 500 }, LIBRARY_ANNEX.forest), { x: 911, y: 500 }, 'out in front of its door (left of middle: the side wall takes the right)');
   });
 
   it('its look: its own walls and ceiling, its floor the homes\' swatches too; its pieces cut at 2x', () => {

@@ -46,6 +46,10 @@ const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 const rawStreet = (job) => JSON.parse(read(`public/assets/streets/${HALL_STREET_JOBS[job].tsid}.json`));
 const LIBRARY_W = Math.max(...Object.values(LIBRARY_ANNEX).map((a) => a.w));
 const HALF = HALL_BOARD.w / 2;
+/** Hall 689's Bookcase on its street (screen px): 1700 until the angled Annex (art job 31, 429 px wide) moved it 10 px left. */
+const BOOK = 1690;
+/** Right beside the Library's footprint: the board's edge within 25 px of the stage's or the Annex's. */
+const NEXT_TO = LIBRARY_W / 2 + HALF + 25;
 
 /** Hall `job`'s street at `level` as a page draws and plans it: the street, its planner's groups. */
 function planned(job, level) {
@@ -131,12 +135,12 @@ describe('(a) the hall board by the Bookcase, on every hall street (pure)', () =
     for (const c of cases.filter((x) => !CROWDED[x.job])) assert.equal(c.spot.by, 'library', `${c.job} level ${c.level} library ${c.library}`);
   });
 
-  it('hall 689 (the report): at its level, the Library not started, the board stands by the Bookcase at street x about 1700', () => {
+  it('hall 689 (the report): at its level, the Library not started, the board stands by the Bookcase at street x about 1690', () => {
     const c = cases.find((x) => x.job === '689' && x.level === 2 && x.library === null);
     const sx = c.spot.x - c.street.bounds.l;
-    assert.equal(HALL_BOOK_PLACES['689'].bookcase.x - c.street.bounds.l, 1700);
+    assert.equal(HALL_BOOK_PLACES['689'].bookcase.x - c.street.bounds.l, BOOK);
     // Beside the Library's footprint, left of it (between the mansion and the Annex since the charter moved, lane charterfix).
-    assert.ok(Math.abs(sx - 1700) <= 260, `x ${sx}`);
+    assert.ok(Math.abs(sx - BOOK) <= NEXT_TO, `x ${sx}`);
     assert.equal(c.spot.by, 'library');
     // Its earlier spot (the planner's) was x 5142.
     assert.ok(sx < 2500);
@@ -246,7 +250,7 @@ describe('(a) the board when the hall\'s rows come after the street, and (b) the
     assert.ok(spr, targets.map((t) => t.label).join(' | '));
     assert.notEqual(spr.x, engine.player.x + 220);
     assert.equal(spr.x, spotX(0, null));
-    assert.ok(Math.abs(spr.x - 1700) <= HALL_BOARD.reach, `x ${spr.x}`);
+    assert.ok(Math.abs(spr.x - BOOK) <= HALL_BOARD.reach, `x ${spr.x}`);
   });
 
   it('(b) the bar\'s project: the garden first, while nothing is built', () => {
@@ -258,7 +262,7 @@ describe('(a) the board when the hall\'s rows come after the street, and (b) the
     emit({ t: 'project_street', now: Date.now(), jobs: { [JOB]: owned, [hallUpgradeId(JOB, 'garden')]: built, [hallUpgradeId(JOB, 'mining')]: built, [hallUpgradeId(JOB, HALL_LIBRARY.key)]: { phase: 0, got: {}, mine: {}, begun: false } } });
     assert.equal(streetJobsFeature.groupHallLevel(JOB), 2);
     assert.equal(boardSprite().x, spotX(2, null));
-    assert.ok(Math.abs(boardSprite().x - 1700) <= 260, `x ${boardSprite().x}`);
+    assert.ok(Math.abs(boardSprite().x - BOOK) <= NEXT_TO, `x ${boardSprite().x}`);
     assert.equal(data.streetJobBoardX, String(Math.round(boardSprite().x)));
   });
 
@@ -272,7 +276,7 @@ describe('(a) the board when the hall\'s rows come after the street, and (b) the
     await wait(300);
     const x = boardSprite().x;
     assert.equal(x, spotX(2, 'build'));
-    assert.ok(Math.abs(x - 1700) >= LIBRARY_W / 2 + HALF, `x ${x}`);
+    assert.ok(Math.abs(x - BOOK) >= LIBRARY_W / 2 + HALF, `x ${x}`);
     assert.deepEqual(streetJobsFeature.groupHallProject(JOB), { id: hallUpgradeId(JOB, HALL_LIBRARY.key), title: 'Build a Library', begun: true });
   });
 
@@ -342,8 +346,8 @@ describe('in Chrome: hall 689\'s street and the hall bar (the hall demo)', { ski
     const { ctx, tab, errors } = await open('halldemo=mansion&hallstart=library&hallrole=officer');
     const d = await canvas(tab);
     assert.equal(d.streetJobBoard, 'hall689-library');
-    // Beside the Library's footprint (the Bookcase at screen 1700; at level 2 the board stands left of the Annex, about 240 px off).
-    assert.ok(Math.abs(Number(d.streetJobBoardX) - 1700) <= 260, `board x ${d.streetJobBoardX}`);
+    // Beside the Library's footprint (the Bookcase at screen 1690; at level 2 the board stands left of the Annex, about 260 px off).
+    assert.ok(Math.abs(Number(d.streetJobBoardX) - BOOK) <= NEXT_TO, `board x ${d.streetJobBoardX}`);
     assert.deepEqual(await projectButton(tab), { text: 'Hall project: Build a Library', id: 'hall689-library', begun: '0' });
     await tab.click('[data-hall-bar] [data-hall-project]');
     await tab.waitForSelector('[data-sj-act="hall-upgrade-start"]', { state: 'visible', timeout: 10_000 });
@@ -355,7 +359,7 @@ describe('in Chrome: hall 689\'s street and the hall bar (the hall demo)', { ski
   it('a member: no button for a project not started (only the founder or an officer can start it)', { timeout: 120_000 }, async () => {
     const { ctx, tab, errors } = await open('halldemo=mansion&hallstart=library&hallrole=member');
     assert.equal(await projectButton(tab), null);
-    assert.ok(Math.abs(Number((await canvas(tab)).streetJobBoardX) - 1700) <= 260);
+    assert.ok(Math.abs(Number((await canvas(tab)).streetJobBoardX) - BOOK) <= NEXT_TO);
     assert.deepEqual(errors, []);
     await ctx.close();
   });

@@ -157,17 +157,18 @@ export const LIBRARY_EXIT = Object.freeze({
 export const LIBRARY_ARRIVE_X = LIBRARY_EXIT.x + 80;
 
 /**
- * The Library Annex and its build stage (the buildings brief's A, B and C, fitted by height to about 386 x
- * 340 at 1x, @2x files): each stands where the hall's Bookcase stands (js/group-hall-books.js
+ * The Library Annex and its build stage (the angled brief's A, B and C, art job 31: drawn at the hall buildings'
+ * three-quarter angle, their front and a receding right side; fitted by height to about 421-429 x 340 at 1x,
+ * @2x files, tools/hall-library-art/build.py): each stands where the hall's Bookcase stands (js/group-hall-books.js
  * HALL_BOOK_PLACES), its foot on the floor; `foot` is how far over the art's bottom its floor line is, and
  * `door` the leaf's middle from the art's middle (dx), its size, and its foot over the art's bottom (the top
  * step). Forest's and Meadow's halls each have their own; any other hall the Forest one.
  */
 const annex = (key, w, h, foot, door) => Object.freeze({ key, url: `${DIR}/library_annex_${key}@2x.webp`, w, h, foot, door: Object.freeze(door) });
 export const LIBRARY_ANNEX = Object.freeze({
-  forest: annex('forest', 387, 340, 1, { dx: -67, w: 56, h: 112, foot: 24 }),
-  meadow: annex('meadow', 385, 340, 0, { dx: -64, w: 55, h: 111, foot: 24 }),
-  stage: annex('stage', 386, 340, 1, { dx: -68, w: 56, h: 110, foot: 25 }),
+  forest: annex('forest', 428, 340, 1, { dx: -89, w: 56, h: 111, foot: 26 }),
+  meadow: annex('meadow', 421, 340, 0, { dx: -94, w: 54, h: 110, foot: 27 }),
+  stage: annex('stage', 429, 340, 3, { dx: -89, w: 55, h: 111, foot: 28 }),
 });
 
 /** Deep-freezes a table of number rows. */
@@ -183,16 +184,16 @@ function deepFreeze(value) {
  * The Annex's roof lines (lane annexroof, Austin 2026-12-11: the Annex's roof walkable, as I367 made the Quarter
  * house roofs; ours, inventions hall-library-annex-roof). Each look's lines follow its art, read off the @2x
  * file's alpha by tools/hall-library-art/roofs.py (its --check keeps this table in step) as
- * tools/lot-house-roofs/measure.py reads the Quarter houses: from the left eave's tip up the front slope to the
- * ridge, behind the finial (the open book on its stand) and the chimney, and down to the right eave, a few px into
- * the shingles, no segment steeper than 1.5 up for 1 across. The build stage's timber frame has a clear top: its
+ * tools/lot-house-roofs/measure.py reads the Quarter houses: from the left eave's tip up the front gable's slope to
+ * the ridge, behind the finial (the open book on its stand), back along the ridge behind the chimney, and down the
+ * receding side's slope to its eave (job 31's angled art), a few px into the shingles, no segment steeper than 1.5 up for 1 across. The build stage's timber frame has a clear top: its
  * rafters stand the same line, and its scaffold's walkway plank is a second line, the way up to them. Each line
  * is a polyline of [x, y] points, shares of the art's width from its left and of its height from its top.
  */
 export const LIBRARY_ANNEX_ROOFS = deepFreeze({
-  forest: [[[0, 0.509], [0.207, 0.331], [0.271, 0.25], [0.487, 0.171], [0.86, 0.344], [0.999, 0.507]]],
-  meadow: [[[0, 0.51], [0.277, 0.274], [0.491, 0.171], [0.638, 0.231], [0.89, 0.387], [0.999, 0.504]]],
-  stage: [[[0, 0.499], [0.505, 0.135], [0.999, 0.497]], [[0.017, 0.709], [0.964, 0.709]]],
+  forest: [[[0.001, 0.51], [0.057, 0.436], [0.179, 0.343], [0.236, 0.263], [0.424, 0.165], [0.631, 0.2], [0.813, 0.294], [0.999, 0.481]]],
+  meadow: [[[0.001, 0.509], [0.214, 0.303], [0.416, 0.185], [0.629, 0.203], [0.798, 0.291], [0.999, 0.484]]],
+  stage: [[[0.038, 0.488], [0.105, 0.479], [0.425, 0.176], [0.709, 0.209], [0.999, 0.491]], [[0, 0.704], [0.763, 0.704]]],
 });
 
 /** The ids the Annex's lines take in the street's lines (engine.platforms). */

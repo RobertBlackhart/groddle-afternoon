@@ -37,13 +37,14 @@ LOOKS = ('forest', 'meadow', 'stage')
 # What stands on each roof, [left, right] in 2x art px (where the outline leaves the roof's slope and comes back):
 # bridged straight across, or through KNOT (x, y), the ridge cap's top under a finial.
 BRIDGES = {
-    'forest': [(314, 440, (377, 108)), (538, 659, None)],
-    'meadow': [(317, 443, (378, 108)), (541, 666, None)],
-    'stage': [(365, 516, (390, 84))],
+    'forest': [(299, 428, (363, 104)), (564, 694, None)],
+    'meadow': [(285, 417, (350, 118)), (531, 668, None)],
+    'stage': [(342, 480, (365, 112))],
 }
 # The stage's scaffold walkway: a column clear of the posts and the door, where the plank's top is looked for under
-# y `below`; its ends are the plank's opaque run at that row (2x art px).
-PLANK = {'stage': (560, 440)}
+# y `below`; its ends are the plank's opaque run at that row (2x art px), kept inside `span` (job 31's walkway runs
+# across the front only: past x 655 the row is the receding side wall's posts and stones, with no plank on them).
+PLANK = {'stage': (500, 440, (0, 655))}
 
 
 def roof(alpha, look):
@@ -69,9 +70,9 @@ def roof(alpha, look):
 def plank(alpha, look):
     if look not in PLANK:
         return None
-    col, below = PLANK[look]
+    col, below, (s0, s1) = PLANK[look]
     top = below + int(np.where(alpha[below:, col] >= 128)[0][0])
-    row = np.where(alpha[top + 6, :] >= 128)[0]
+    row = np.where(alpha[top + 6, s0:s1 + 1] >= 128)[0] + s0
     return [(int(row[0]), float(top + FOOT)), (int(row[-1]), float(top + FOOT))]
 
 

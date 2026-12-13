@@ -11,7 +11,11 @@ all accepted by Austin on 2026-12-11:
 - job 28, research/art-briefs/library-globe-2026-12-11/drop/B6-library-globe.png: the globe redrawn with an
   invented map, in place of B's;
 - job 29, research/art-briefs/hall-library-buildings-2026-12-10/drop/: A the Forest Library Annex, B the
-  Meadow Library Annex (A's outline in Meadow materials), C the build stage on the same footprint.
+  Meadow Library Annex (A's outline in Meadow materials), C the build stage on the same footprint; drawn straight
+  on, they shipped until job 31 replaced them;
+- job 31 (pictures 118-120), research/art-briefs/hall-library-angled-2026-12-13/drop/: the same three redrawn at the
+  hall buildings' three-quarter angle (a player: the hall beside the Annex is angled, the Annex was straight on),
+  all accepted by Austin on 2026-12-13 ("accept all, fit them"): A and B by GPT Image 2.6, C by Gemini.
 
 As tools/hall-art/build.py (job 12) and tools/hall-art2/build.py (jobs 13-17): alpha under 40 is the drop's
 haze and goes to 0 before anything is cut; alpha from 249 up is made opaque (GPT Image stops at 254). Each
@@ -34,8 +38,9 @@ its shape kept (never stretched), lossless WebP.
   same foot, the book's body (its ribbon left out) at most 36 x 48. The game's default cover colour, blue
   (Tiny Speck's own Book icon, assets/sprites/icons/book.webp), has no D sprite: library_book_blue is the
   navy book with its cloth repainted in the icon's blue (its gold, pages and outline kept).
-- The Annexes and the stage: fitted by height to 340 at 1x (the width follows, about 386; the brief's 420
-  box would squash them), standing on their bottoms, @2x only. Each door was measured on its own drop.
+- The Annexes and the stage (job 31): fitted by height to 340 at 1x as job 29's were (the width follows: the
+  angled side wall makes them about 421-429 wide, job 29's were about 386), standing on their bottoms, @2x only.
+  Each door was measured on its own drop.
 
   python3.11 -I tools/hall-library-art/build.py            write the files and built.json
   python3.11 -I tools/hall-library-art/build.py --check    exit 1 when a file or an input changed
@@ -58,7 +63,7 @@ PUB = os.path.join(ROOT, 'public')
 BRIEFS = os.environ.get('GRODDLE_ART_BRIEFS') or os.path.expanduser('~/Documents/glitch-audit/research/art-briefs')
 J27 = os.path.join(BRIEFS, 'hall-library-interior-2026-12-10', 'drop')
 J28 = os.path.join(BRIEFS, 'library-globe-2026-12-11', 'drop')
-J29 = os.path.join(BRIEFS, 'hall-library-buildings-2026-12-10', 'drop')
+J31 = os.path.join(BRIEFS, 'hall-library-angled-2026-12-13', 'drop')
 OUT = 'assets/sprites/made/group-hall'
 ROOM_OUT = 'assets/homes/library'
 BUILT = os.path.join(HERE, 'built.json')
@@ -66,8 +71,9 @@ DROPS = {
     'j27/A-library-room.png': (J27, 'A-library-room.png'), 'j27/B-library-furniture.png': (J27, 'B-library-furniture.png'),
     'j27/C-library-sign-door.png': (J27, 'C-library-sign-door.png'), 'j27/D-library-books.png': (J27, 'D-library-books.png'),
     'j28/B6-library-globe.png': (J28, 'B6-library-globe.png'),
-    'j29/A-forest-library.png': (J29, 'A-forest-library.png'), 'j29/B-meadow-library.png': (J29, 'B-meadow-library.png'),
-    'j29/C-library-build-stage.png': (J29, 'C-library-build-stage.png'),
+    'j31/A-forest-library-angled.png': (J31, 'A-forest-library-angled.png'),
+    'j31/B-meadow-library-angled.png': (J31, 'B-meadow-library-angled.png'),
+    'j31/C-library-build-stage-angled.png': (J31, 'C-library-build-stage-angled.png'),
 }
 
 HAZE = 40      # alpha under this is the drop's haze: cleared
@@ -491,16 +497,18 @@ def books():
     return out
 
 
-# ---------------------------------------------------------------- job 29, the Annexes and the stage
+# ---------------------------------------------------------------- job 31, the Annexes and the stage
 ANNEX_H = 340
 # Measured on each drop (its own px), by eye on a 50 px grid and checked by the outlines' darkest columns at
-# y 1895-1905 and the last solid row under the door's middle: the door's leaf (inside its arched frame)
-# x0, x1, its top (the arch's inside), its foot (the top of the upper step, where the leaf ends), and the floor
-# line (the foot of the lower step, the walk).
+# y 1800 (the stage: 1300), the darkest row of the arch's outline and the last solid row down the door's middle
+# (x 1000; the stage: 720): the door's leaf (inside its arched frame) x0, x1, its top (the arch's inside), its
+# foot (the top of the upper step, where the leaf ends), and the floor line (the foot of the lower step, the walk).
+# The side wall's foot rises as it recedes (as the hall buildings' does); the stage's stacked planks and posts
+# reach about 10 drop px under its steps' foot.
 ANNEXES = {
-    'forest': dict(drop='j29/A-forest-library.png', leaf=(1029, 1413), top=1453, door_foot=2216, floor=2376),
-    'meadow': dict(drop='j29/B-meadow-library.png', leaf=(1029, 1407), top=1457, door_foot=2217, floor=2378),
-    'stage': dict(drop='j29/C-library-build-stage.png', leaf=(971, 1356), top=1465, door_foot=2223, floor=2391),
+    'forest': dict(drop='j31/A-forest-library-angled.png', leaf=(857, 1231), top=1406, door_foot=2157, floor=2326),
+    'meadow': dict(drop='j31/B-meadow-library-angled.png', leaf=(850, 1217), top=1422, door_foot=2169, floor=2349),
+    'stage': dict(drop='j31/C-library-build-stage-angled.png', leaf=(605, 868), top=993, door_foot=1524, floor=1643),
 }
 
 
@@ -567,7 +575,7 @@ def main():
             return 1
         bad = [rel for rel, row in built['files'].items()
                if not os.path.exists(os.path.join(PUB, rel)) or sha(open(os.path.join(PUB, rel), 'rb').read()) != row['sha256']]
-        if all(os.path.isdir(d) for d in (J27, J28, J29)):
+        if all(os.path.isdir(d) for d in (J27, J28, J31)):
             bad += [f'input {k}' for k, v in inputs().items() if built['inputs'].get(k) != v]
         else:
             print('hall-library-art: drop folders not here; checked the files only')

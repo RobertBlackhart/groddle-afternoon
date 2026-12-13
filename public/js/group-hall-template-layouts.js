@@ -27,8 +27,8 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "y": -61
    },
    "bookcase": {
-    "x": -1300,
-    "y": -89
+    "x": -1310,
+    "y": -87
    },
    "garden": {
     "x": -150,
@@ -217,8 +217,8 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "y": -61
    },
    "bookcase": {
-    "x": 1300,
-    "y": -89
+    "x": 1310,
+    "y": -87
    },
    "garden": {
     "x": 150,

@@ -14787,7 +14787,7 @@
    "title": "The Group Hall Library's own art: the reading room's band (three arched bookcase alcoves, two arched windows with see-through glass, cut into the house room's pieces), six pieces of library furniture, the hanging open-book sign and the arched exit door, nine shelf books (one per cover colour), and the Forest and Meadow Library Annexes with their timber build stage",
    "kind": "visual",
    "status": "kept",
-   "ruling": "Austin 2026-12-11: art jobs 27-29 accepted (the globe redrawn with an invented map in place of job 27's B6), lane library408 started for the release after v0.104.0 (I408)",
+   "ruling": "Austin 2026-12-11: art jobs 27-29 accepted (the globe redrawn with an invented map in place of job 27's B6), lane library408 started for the release after v0.104.0 (I408). Austin 2026-12-13: art job 31 (pictures 118-120) accepted, 'accept all, fit them': the Annexes and build stage redrawn at the hall buildings' angle replace job 29's straight-on ones (lane annexangle)",
    "where": [
     {
      "file": "tools/hall-library-art/build.py"
@@ -14799,7 +14799,7 @@
      "file": "tools/provenance/made-sprites.json"
     }
    ],
-   "why": "Tiny Speck drew no library, no bookshelves you could fill and no group hall annex; Glitch's halls never came. Grok Bot drew these for the Group Hall Library (GPT Image 2.6 Sunburst via T3 Canvas, 2026-12-10/11; research/art-briefs/hall-library-interior-2026-12-10, library-globe-2026-12-11 and hall-library-buildings-2026-12-10, jobs 27-29), CC0 1.0, made for Groddle; how each is cut, where it stands and what it does are ours. The blue shelf book is the navy one repainted in Tiny Speck's Book icon blue (the game's default cover).",
+   "why": "Tiny Speck drew no library, no bookshelves you could fill and no group hall annex; Glitch's halls never came. Grok Bot drew these for the Group Hall Library (GPT Image 2.6 Sunburst via T3 Canvas, 2026-12-10/11; research/art-briefs/hall-library-interior-2026-12-10, library-globe-2026-12-11 and hall-library-buildings-2026-12-10, jobs 27-29; the Annexes and build stage redrawn at the hall buildings' angle 2026-12-13, hall-library-angled-2026-12-13, job 31, A and B by GPT Image 2.6, C by Gemini), CC0 1.0, made for Groddle; how each is cut, where it stands and what it does are ours. The blue shelf book is the navy one repainted in Tiny Speck's Book icon blue (the game's default cover).",
    "rows": [
     "G1378"
    ],

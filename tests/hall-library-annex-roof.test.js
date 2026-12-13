@@ -74,8 +74,11 @@ describe('the Annex roofs follow their art (js/group-hall-library.js LIBRARY_ANN
       const roof = lines.filter((l) => l.roof);
       for (let i = 1; i < roof.length; i += 1) assert.deepEqual([roof[i].x1, roof[i].y1], [roof[i - 1].x2, roof[i - 1].y2], `${key}: segments ${i - 1} and ${i} joined`);
       assert.ok(roof.every((l) => l.y1 < Y - look.h / 2 + 10 && l.y2 < Y - look.h / 2 + 10), `${key}: the roof in the art's top half`);
-      assert.ok(Math.min(...roof.map((l) => Math.min(l.y1, l.y2))) <= top + 0.18 * look.h, `${key}: climbs to the ridge`);
-      assert.ok(roof[0].x1 <= X - look.w / 2 + 2 && roof.at(-1).x2 >= X + look.w / 2 - 2, `${key}: from eave to eave`);
+      // Job 31's angled Meadow ridge runs back at 0.19 of the art's height (its finial's stand is the tallest).
+      assert.ok(Math.min(...roof.map((l) => Math.min(l.y1, l.y2))) <= top + 0.2 * look.h, `${key}: climbs to the ridge`);
+      // The angled stage's left scaffold post stands outside its eave (the tie beam's end, 0.038 of the width in).
+      const inset = key === 'stage' ? 0.05 * look.w : 2;
+      assert.ok(roof[0].x1 <= X - look.w / 2 + inset && roof.at(-1).x2 >= X + look.w / 2 - 2, `${key}: from eave to eave`);
     });
   }
 

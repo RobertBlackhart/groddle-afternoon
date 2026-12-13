@@ -63,8 +63,9 @@ describe('the link (js/hall-demo.js hallDemoFrom)', () => {
   it('&halljob= runs it on another built hall (lane libfind): its lot, its street, by its Bookcase; 692 otherwise', () => {
     const d = hallDemoFrom('?halldemo=mansion&halljob=689&hallstart=library', 'solo');
     assert.equal(d.job, '689');
-    // By its Bookcase (world -1300), 250 px toward its charter wall (-2490, the hall's other side), on its street (screen px).
-    assert.deepEqual(d.at, { tsid: 'GIF3E4IKDPB2SCK', x: 1450, y: 891 });
+    // By its Bookcase (world -1310 since the angled Annex, art job 31), 250 px toward its charter wall (-2490, the hall's
+    // other side), on its street (screen px).
+    assert.deepEqual(d.at, { tsid: 'GIF3E4IKDPB2SCK', x: 1440, y: 893 });
     assert.equal(hallDemoFrom('?halldemo=mansion&halljob=689&hallstart=room', 'solo').at.tsid, HALL_STREET_JOBS['689'].lot, 'the room: in from its own lot');
     assert.equal(hallDemoFrom('?halldemo=mansion&halljob=1234', 'solo').job, '692', 'not a hall: the demo\'s own');
     assert.equal(hallDemoFrom('?halldemo=mansion', 'solo').job, '692');
