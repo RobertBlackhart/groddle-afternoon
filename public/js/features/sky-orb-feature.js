@@ -36,7 +36,7 @@ import {
   skyOrbReason,
   skyOrbsAt,
   streetOwnOrb,
-} from '../sky-orb.js?v=ae9230b8';
+} from '../sky-orb.js?v=637a2794';
 
 export const SKY_ORB_FEATURE_ID = 'sky-orb';
 

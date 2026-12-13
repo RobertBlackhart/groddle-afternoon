@@ -4467,7 +4467,8 @@ let weatherPreview = null;
 function homeSkyFields(bg) {
   if (typeof bg?.homePlace !== 'string') return {};
   const sky = bg.skyGradient;
-  return { homePlace: bg.homePlace, gradient: sky ? { top: sky.top, bottom: sky.bottom } : null, ownStars: sky?.ownStars === true };
+  // ownOrb: the sun or moon its landscape paints (sky-orb.js streetOwnOrb reads it: no second one of ours).
+  return { homePlace: bg.homePlace, gradient: sky ? { top: sky.top, bottom: sky.bottom } : null, ownStars: sky?.ownStars === true, ownOrb: sky?.ownOrb || null };
 }
 
 /** The atmosphere eases to a new colour and strength over 2 s, as the overlay's CSS transition did. */

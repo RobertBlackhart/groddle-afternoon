@@ -19,6 +19,7 @@ import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../lands
 import { anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
 import { farLayerTint } from '../sky-clock.js?v=98daf61b';
 import { clockSkyView } from '../sky-clock-view.js?v=a227e6d3';
+import { lookOwnOrb } from '../sky-orb.js?v=637a2794';
 
 const DECO = 'assets/decos/groddle/';
 /** The widest view the parallax layers must cover (js/landscape-reach.js). */
@@ -331,7 +332,7 @@ export function buildNeighbourBackground(PIXI, neighbour) {
     },
   });
   root.homePlace = 'street';
-  root.skyGradient = { top: hex6(style.sky[0]), bottom: hex6(style.sky[1]), ownStars: false };
+  root.skyGradient = { top: hex6(style.sky[0]), bottom: hex6(style.sky[1]), ownStars: false, ownOrb: lookOwnOrb(style) };
   root.setSkyLook = clockSky.setSkyLook;
   root.skyLookNow = clockSky.skyLookNow;
   root.meteorLayer = clockSky.meteorLayer;

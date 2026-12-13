@@ -434,6 +434,7 @@ import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker 
 import { YARD_WALL_DX } from '../yard-wander.js?v=ad7ffc26';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=7e5748d7';
 import { clockSkyView, multiplyColour } from '../sky-clock-view.js?v=a227e6d3';
+import { lookOwnOrb } from '../sky-orb.js?v=637a2794';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentShotFrame, apartmentFloorLines, apartmentWalls, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=775ee170';
@@ -3142,8 +3143,9 @@ export function drawLandscape(engine, root, style, seed, { width, groundY, lift,
 
   return {
     artist,
-    // #749 at home: the style's sky for the clock (top and bottom of its gradient), and whether it paints its own stars.
-    skyGradient: { top: hex6(style.sky[0]), bottom: hex6(style.sky[style.sky.length - 1]), ownStars: Boolean(style.stars) },
+    // #749 at home: the style's sky for the clock (top and bottom of its gradient), whether it paints its own stars,
+    // and the sun or moon it paints (sky-orb.js lookOwnOrb: Takia Taken's crescent), so ours stays away.
+    skyGradient: { top: hex6(style.sky[0]), bottom: hex6(style.sky[style.sky.length - 1]), ownStars: Boolean(style.stars), ownOrb: lookOwnOrb(style) },
     setSkyLook: clockSky.setSkyLook,
     skyLookNow: clockSky.skyLookNow,
     meteorLayer: clockSky.meteorLayer,

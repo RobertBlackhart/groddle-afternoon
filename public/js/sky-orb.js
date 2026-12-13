@@ -16,7 +16,8 @@
  * Where: only where the sky follows the clock (sky-clock.js ownSkyReason null, NIGHT TINT on: so never a place
  * with its own light, a dark painted sky, a cave hub or a quest room), only with open sky over the avatar
  * (indoors.js indoorReason null, the answer the Glitchmas snow and the weather ask), and never on a street that
- * paints its own sun or moon (streetOwnOrb). Drawn in the street's sky view, over the gradient and its stars,
+ * paints its own sun or moon (streetOwnOrb; a home street's landscape too, lookOwnOrb): Glitch drew one body there,
+ * so the street keeps its own and neither of ours comes, by day or by night. Drawn in the street's sky view, over the gradient and its stars,
  * behind every layer, so hills and trees cover it.
  *
  * In the world, not on the screen (Austin 2026-12-12: "effects follow the players but that doesn't make logical
@@ -249,11 +250,33 @@ export function orbInSky(at, { layerX = 0, layerY = 0, layerW = 0, layerH = 0, v
   return o;
 }
 
-/** PURE: the sun or moon deco a street paints in its own art (OWN_ORB_DECOS), or null. */
+/**
+ * PURE: the sun or moon deco a street paints in its own art (OWN_ORB_DECOS), or null. A street file's layers carry
+ * their decos; a home scene (the home street, a neighbour's street) carries no layers, so game.js homeSkyFields
+ * gives it `ownOrb` from its landscape (lookOwnOrb): Takia Taken and Whimsical Way paint Tiny Speck's crescent
+ * `moon` in their sky (Austin 2026-12-13: "Just noticed a double moon").
+ */
 export function streetOwnOrb(street) {
+  if (typeof street?.ownOrb === 'string' && street.ownOrb) return street.ownOrb;
   for (const layer of street?.layers || []) {
     for (const deco of layer?.decos || []) {
       if (OWN_ORB_SET.has(deco?.sprite)) return deco.sprite;
+    }
+  }
+  return null;
+}
+
+/**
+ * PURE: the sun or moon deco a home landscape look (js/home-styles-data.js EXTERIOR_STYLES `look`, a neighbour
+ * scene's style) paints in its layers (an item or one of its alts; `moon_asset_plain.svg` counts as its deco), or null.
+ */
+export function lookOwnOrb(look) {
+  for (const layer of look?.layers || []) {
+    for (const item of layer?.items || []) {
+      for (const piece of [item, ...(item?.alts || [])]) {
+        const name = String(piece?.s ?? '').replace(/\.svg$/, '');
+        if (OWN_ORB_SET.has(name)) return name;
+      }
     }
   }
   return null;

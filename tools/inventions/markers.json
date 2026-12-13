@@ -107,6 +107,7 @@
     "ours: Screen app (one window, no tabs) every page of our own site the": "home-screen-page-viewer",
     "ours: hint for a line you already said in the chain (ours; Glitch said nothing), once a session.": "featured-project",
     "ours: in the back alley (npc_bureaucrat.js 897), not ours.": "not-an-invention",
+    "ours: streetOwnOrb reads it: no second one of ours).": "sky-orb",
     "ours: takes more than one pack slot says how many (ours, inventions": "vendor-buy-fills-slots",
     "ours: —— Sitting, lying down and napping (ours: Glitch had none; ideas I353, I241)": "sit-lie-nap-on-furniture",
     "reimagined: Official archived art first, then the reimagined generator output.": "badge-art-reimagined",
@@ -888,6 +889,7 @@
     "ours: The remove prompt's own words (ours).": "patch-remove-tree-warning",
     "ours: all on it; Glitch's prompt said nothing of it, ours says": "patch-remove-tree-warning",
     "ours: floor now ('' when it can, or outside a Tower). Ours: Glitch's button had no off state.": "classic-add-floor-off-look",
+    "ours: lookOwnOrb: Takia Taken's crescent), so ours stays": "sky-orb",
     "ours: on a trophy case goes in its next open slot. Ours:": "trophy-case-drop-fill",
     "reimagined: // (reimagined); this reaches them from the": "ours-homes",
     "reimagined: HOMEMAIL: \"can I move my mail dispatcher?\"). Reimagined:": "ours-homes",
@@ -2471,6 +2473,7 @@
     "ours: (CC0); null is a disc drawn in code (ours).": "sky-orb",
     "ours: * - minimal: a small pale disc of ours for each, no rays, no": "sky-orb",
     "ours: * SKY ORB (ours; lane skyorb previewed it, Austin 2026-12-12:": "sky-orb",
+    "ours: * so the street keeps its own and neither of ours comes, by day or by night. Drawn in the street's": "sky-orb",
     "ours: * where a look has one, and simple discs of ours where it does not": "sky-orb",
     "ours: sky); full and half moons are a pale disc of ours with the crescent's": "sky-orb"
   },

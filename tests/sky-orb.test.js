@@ -10,7 +10,7 @@
  */
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   MOON_HOURS,
@@ -30,12 +30,16 @@ import {
   skyOrbReason,
   skyOrbsAt,
   streetOwnOrb,
-} from '../public/js/sky-orb.js?v=ae9230b8';
-import { indoorReason } from '../public/js/indoors.js?v=ad46c9d9';
+  lookOwnOrb,
+  OWN_ORB_DECOS,
+} from '../public/js/sky-orb.js?v=637a2794';
+import { EXTERIOR_STYLES } from '../public/js/home-styles-data.js?v=04ec2420';
+import { SCENE_STYLES } from '../public/js/features/neighbour-scene.js?v=e16851e5';
+import { indoorReason } from '../public/js/indoors.js?v=b1645f19';
 import { skyFollowsClock } from '../public/js/sky-clock.js?v=98daf61b';
 import { SKY_ORB_LABEL, createSkyOrbSetting, parseSkyOrb } from '../public/js/sky-orb-setting.js?v=8869fc68';
 import { clockSkyView } from '../public/js/sky-clock-view.js?v=a227e6d3';
-import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=8a233b4a';
+import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=e697c357';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));
@@ -250,6 +254,73 @@ describe('sky orb: only outdoors under a sky that follows the clock', () => {
     assert.equal(streetOwnOrb(street('GA93VBH3H3D38HF')), 'sun_horizon_lines_01a_newxp'); // Gentle Island Exit
     assert.equal(streetOwnOrb(street('GCR10NQRPKJ16H6')), null);
     assert.match(skyOrbReason({ options: skyOrbOptions(params('skyorb=1')), followsClock: true, ownOrb: 'moon', layer: true }), /paints its own/);
+  });
+
+  it('every sun, moon or planet Tiny Speck painted on a street or a home landscape is one the rule knows (Austin 2026-12-13: a double moon)', () => {
+    // Any deco named like a sky body, on any street file or home style, must be in OWN_ORB_DECOS: a new name here
+    // would draw a second moon beside the painted one. The contact sheets of every back-layer deco on a clock-sky
+    // street (lane doublemoon) found no sun or moon painted into a bigger picture, so the names are the whole list.
+    const SKY_BODY = /moon|sun(?!flower)|planet|lunar|crescent/i;
+    const dir = join(root, 'public/assets/streets');
+    const painted = new Map();
+    for (const f of readdirSync(dir).filter((n) => /^G\w+\.json$/.test(n))) {
+      const s = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+      for (const layer of s.layers || []) for (const d of layer.decos || []) {
+        if (SKY_BODY.test(d.sprite || '')) {
+          assert.ok(OWN_ORB_DECOS.includes(d.sprite), `${f} ${d.sprite}`);
+          painted.set(f.slice(0, -5), streetOwnOrb(s));
+        }
+      }
+    }
+    assert.equal(painted.size, 30, [...painted.keys()].join(' '));
+    for (const [tsid, own] of painted) assert.ok(own, tsid);
+    const styled = [];
+    for (const style of [...EXTERIOR_STYLES, ...Object.values(SCENE_STYLES).map((look) => ({ key: 'scene', look }))]) {
+      for (const layer of style.look?.layers || []) for (const item of layer.items || []) {
+        for (const piece of [item, ...(item.alts || [])]) {
+          const name = String(piece.s).replace(/\.svg$/, '');
+          if (SKY_BODY.test(name)) assert.ok(OWN_ORB_DECOS.includes(name), `${style.key} ${name}`);
+        }
+      }
+      if (lookOwnOrb(style.look)) styled.push(`${style.key}:${lookOwnOrb(style.look)}`);
+    }
+    // Takia Taken, Midnight Glow, Whimsical Way (the crescent `moon`) and Toxic Moon (moon_asset_plain.svg).
+    assert.deepEqual(styled, ['uralia_2_high:moon', 'uralia_2a_high:moon', 'uralia_3_high:moon', '_moon_high:moon_asset_plain']);
+  });
+
+  it('a home street whose landscape paints a moon keeps it: no sun or moon of ours, day or night', () => {
+    const takia = EXTERIOR_STYLES.find((s) => s.key === 'uralia_2_high');
+    const homeStreet = { tsid: 'RH_HOME_EXT', hubId: 'home', homePlace: 'street', gradient: { top: '8cceb2', bottom: 'd6f0ee' }, ownOrb: lookOwnOrb(takia.look) };
+    assert.equal(streetOwnOrb(homeStreet), 'moon');
+    assert.match(reasonOn(homeStreet), /paints its own \(moon\)/);
+    assert.equal(reasonOn({ ...homeStreet, ownOrb: null }), null, 'a landscape with none has ours');
+    // game.js hands the landscape's ownOrb to the street the feature reads, and the home landscapes report it.
+    const game = readFileSync(join(root, 'public/game.js'), 'utf8');
+    assert.match(game, /ownStars: sky\?\.ownStars === true, ownOrb: sky\?\.ownOrb \|\| null \}/);
+    const homes = readFileSync(join(root, 'public/js/features/homes-feature.js'), 'utf8');
+    assert.match(homes, /ownStars: Boolean\(style\.stars\), ownOrb: lookOwnOrb\(style\) \}/);
+    // The feature: a painted moon on the street, at noon and at midnight, draws neither body.
+    for (const hour of [12, 0]) {
+      const data = {};
+      const PIXI = fakePixi();
+      const layer = new PIXI.Container();
+      Object.assign(layer, { viewW: 1352, viewH: 741, layerW: 5160, layerH: 1000 });
+      const engine = {
+        started: true,
+        PIXI,
+        param: params(''),
+        skyOrbSky: () => ({ hour, followsClock: true, layer }),
+        skyOrbLayer: () => layer,
+        indoorReason: () => null,
+        street: street('GUV174V0QUB3JT4'), // Ambu Jal (Firozi): the `moon` deco in its sky layer
+        setData: (k, v) => { data[k] = v; },
+      };
+      skyOrbFeature.onTick(16, 0, engine);
+      assert.equal(data.skyOrb, 'the street paints its own (moon)', `hour ${hour}`);
+      assert.equal(data.skyOrbBodies, '');
+      assert.ok(!skyOrbRun().bodies || (!skyOrbRun().bodies.sun.visible && !skyOrbRun().bodies.moon.visible));
+      resetSkyOrbRun();
+    }
   });
 
   it('the feature hides it where the place says indoors, before drawing anything', () => {
