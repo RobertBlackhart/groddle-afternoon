@@ -3,14 +3,14 @@
  * on."): the Glitchmas snow (features/seasons-feature.js) comes and goes in spells instead of falling whenever
  * Glitchmas is on, from a few flurries to a fuller fall.
  *
- * Glitch had no snow to copy: GSJS and glitch-client have no weather, rain or snow code (js/weather.js), so the
+ * Glitch had no snow to copy: GSJS and glitch-client have no weather, rain or snow code (see the weather preview), so the
  * Glitchmas snow was already ours, and always on; its spells are ours too.
  *
  * The schedule is the shared game clock's: time from the game epoch is cut into slots of SNOW_SLOT_MS (five game
- * hours, 50 real minutes), and each slot of each region rolls once from a seeded PRNG (js/weather.js
+ * hours, 50 real minutes), and each slot of each region rolls once from a seeded PRNG (js/seeded-roll.js
  * hashString and seededRandom, the weather preview's roll): whether it snows (SNOW_SPELL.chance), how long (one
  * to four game hours), when in the slot (never touching its ends, so two spells always have a gap) and how hard.
- * The region is the weather table's (weatherRegionOf: the snowfields, the alpine peaks, Groddle...) or the hub
+ * The region is the weather table's (js/weather-regions.js weatherRegionOf: the snowfields, the alpine peaks, Groddle...) or the hub
  * itself where the table has none, so it can snow in one region and not in the next. Every client computes the
  * same spell from the same clock and street: everyone on a street online sees the same weather at the same time,
  * and nothing is sent to the server.
@@ -27,7 +27,8 @@
  */
 
 import { GAME_EPOCH_MS, GAME_HOUR_MS } from './game-day.js?v=1d62b128';
-import { hashString, seededRandom, weatherRegionOf } from './weather.js?v=455a025b';
+import { hashString, seededRandom } from './seeded-roll.js?v=ed1273c2';
+import { weatherRegionOf } from './weather-regions.js?v=79b2bdb3';
 
 /** One roll per region per slot: five game hours. */
 export const SNOW_SLOT_MS = 5 * GAME_HOUR_MS;

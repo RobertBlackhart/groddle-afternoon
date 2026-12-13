@@ -18,6 +18,8 @@
  */
 
 import { GAME_EPOCH_MS, GAME_HOUR_MS } from './game-day.js?v=1d62b128';
+import { WEATHER_REGIONS, weatherRegionOf } from './weather-regions.js?v=79b2bdb3';
+import { hashString, seededRandom } from './seeded-roll.js?v=ed1273c2';
 import { ownSkyReason } from './sky-clock.js?v=98daf61b';
 import { indoorReason } from './indoors.js?v=b1645f19';
 
@@ -108,86 +110,10 @@ export function weatherPreset(name) {
 /** A weather roll holds this long: three game hours (30 real minutes), from the game epoch. */
 export const WEATHER_PERIOD_MS = 3 * GAME_HOUR_MS;
 
-/**
- * The regions' weather for `?weather=auto`, from #796's table (hub ids, inc_data_maps_prod.js).
- * Each state is [preset or 'clear', weight]. Regions with no row stay clear.
- */
-export const WEATHER_REGIONS = Object.freeze({
-  groddle: Object.freeze({
-    label: 'Groddle',
-    hubs: ['56', '58', '64', '28', '52'], // Groddle Forest, Meadow, Heights, Old Groddle Forest, The New Start
-    states: [['clear', 2], ['light-rain', 3], ['fog', 3]],
-  }),
-  highlands: Object.freeze({
-    label: 'the green highlands',
-    hubs: ['76', '105'], // Alakol, Lida
-    states: [['clear', 2], ['light-rain', 3], ['fog', 3]],
-  }),
-  conifer: Object.freeze({
-    label: 'the conifer forests',
-    hubs: ['98', '75', '120', '123', '88', '97', '93', '121', '92', '100'], // Besara, Bortola, Cauda, Fenneq, Karnata, Muufo, Salatu, Sura, Tamila, Vantalu
-    states: [['clear', 2], ['rain', 3], ['thunderstorm', 2], ['fog', 1]],
-  }),
-  plateau: Object.freeze({
-    label: 'the dry plateau',
-    hubs: ['114', '112', '109'], // Firozi, Brillah, Rasana
-    states: [['clear', 4], ['flurries', 2]],
-  }),
-  alpine: Object.freeze({
-    label: 'the alpine peaks',
-    hubs: ['101', '116'], // Aranna, Haraiva
-    states: [['clear', 2], ['flurries', 3], ['blizzard', 1]],
-  }),
-  savanna: Object.freeze({
-    label: 'the savanna',
-    hubs: ['86', '90', '95', '91', '119', '85'], // Baqala, Choru, Xalanga, Zhambu, Folivoria, Kajuu
-    states: [['clear', 4], ['rain', 2]],
-  }),
-  snow: Object.freeze({
-    label: 'the snowfields',
-    hubs: ['137', '141'], // Nottis, Drifa
-    states: [['flurries', 3], ['blizzard', 2], ['clear', 1]],
-  }),
-  firebog: Object.freeze({
-    label: 'the Firebog',
-    hubs: ['72', '71', '99', '63'], // Chakra Phool, Jethimadh, Kalavana, Shimla Mirch
-    states: [['firebog', 3], ['smoky-haze', 2], ['embers', 1], ['light-rain', 1]],
-  }),
-  naraka: Object.freeze({
-    label: 'Naraka',
-    hubs: ['40'],
-    states: [['naraka', 1]],
-  }),
-});
-
-/** PURE: the region key for a hub id, or null. */
-export function weatherRegionOf(hubId) {
-  const hub = String(hubId ?? '');
-  for (const [key, r] of Object.entries(WEATHER_REGIONS)) if (r.hubs.includes(hub)) return key;
-  return null;
-}
-
-/** PURE: a 32-bit hash of a string (FNV-1a). */
-export function hashString(s) {
-  let h = 0x811c9dc5;
-  for (const ch of String(s)) {
-    h ^= ch.codePointAt(0);
-    h = Math.imul(h, 0x01000193) >>> 0;
-  }
-  return h >>> 0;
-}
-
-/** PURE: a seeded PRNG (mulberry32), numbers in [0, 1). */
-export function seededRandom(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+// The region table and the seeded roll live in js/weather-regions.js and js/seeded-roll.js, so the Glitchmas snow's
+// spells (js/snow-spells.js) share them without loading this module outside its solo gate (tests/weather-796.test.js).
+export { WEATHER_REGIONS, weatherRegionOf } from './weather-regions.js?v=79b2bdb3';
+export { hashString, seededRandom } from './seeded-roll.js?v=ed1273c2';
 
 /** PURE: which three-game-hour period `now` falls in (counted from the game epoch). */
 export function weatherPeriod(now = Date.now()) {

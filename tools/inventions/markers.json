@@ -2377,6 +2377,9 @@
     "remake-own: || '').trim().slice(0, 150)); // the remake's own word filter": "word-filter",
     "stand-in: Who can be given candy (solo stand-ins for the source's other players).": "solo-stand-ins"
   },
+  "public/js/seeded-roll.js": {
+    "ours: * SEEDED ROLL (ours): a string hash and a seeded PRNG, so every": "weather-796"
+  },
   "public/js/shared-gardens.js": {
     "ours: Community Garden (js/group-hall-upgrades.js, ours) is shared": "group-hall-upgrades",
     "remake-own: 'GLI2V0UN7RD1T2J', // Hechey Track (the remake's own beds, kept: Austin": "starter-street-extras"
@@ -2925,6 +2928,9 @@
   },
   "public/js/weather-beds.js": {
     "ours: * WEATHER SOUND (#796, ours; solo preview only): quiet looping beds under": "weather-796"
+  },
+  "public/js/weather-regions.js": {
+    "ours: * WEATHER REGIONS (#796, ours): the weather preview's regions": "weather-796"
   },
   "public/js/weather-view.js": {
     "ours: * WEATHER (#796, ours): the drawing side of js/weather.js, loaded only": "weather-796"
