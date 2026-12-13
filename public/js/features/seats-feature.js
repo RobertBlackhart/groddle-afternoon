@@ -397,7 +397,9 @@ function decoSprite(engine, d) {
 /**
  * A street seat's rim (the reach and hover glows) traces the deco's art. A rim goes in beside the art it
  * traces, and the street's layers take nothing but their decos (street-render bakes them), so it traces
- * an unrendered copy of the deco in the seat's own hit box, in the entity layer.
+ * a copy of the deco in the seat's own hit box, in the entity layer, made the first time it glows. The
+ * copy draws (an unrendered one left the rim's fill over the whole deco), the same pixels on the same
+ * spot as the layer's own, under the avatars.
  */
 const traces = new WeakMap();
 function decoTrace(engine, e, box) {
@@ -408,11 +410,11 @@ function decoTrace(engine, e, box) {
     t = new engine.PIXI.Sprite(found.spr.texture);
     t.label = 'deco-seat-trace';
     t.eventMode = 'none';
-    t.renderable = false;
     box.addChild(t);
     traces.set(box, t);
   }
   followDeco(t, found);
+  t.filters = found.lc.filters || null;
   t.x -= box.x;
   t.y -= box.y;
   return t;
