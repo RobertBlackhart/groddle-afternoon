@@ -268,27 +268,44 @@ function mossDecos() {
 }
 
 /**
- * Ladder art: ladder_tile_*_tree (220 x 100, rails centred) from the lower
- * ledge to just over the upper one; cap_1 at the foot, cap_0 at the head,
- * the three vined centres between. Each tile is stretched a little in y so
- * a whole number of tiles fills the climb.
+ * Ladder art: Glitch's own ladder_tile_*_tree pieces at their placed size,
+ * 110 x 50 (every Tiny Speck location that uses them places them at 110 x 50:
+ * Zaruu Zilch, Muufo Start, Oyas Yeh, heights_cave_01 and 10 more). The Sep
+ * 2012 Snap (PHV2FDTQK362HC8) matches these tiles at that size to the pixel
+ * (mean error ~2.5 of 255 per tile; 0.47 and 0.53 of the 2x art score 10+):
+ * rails 64 px apart outside, a rung every 25 px, never flipped, whole tiles
+ * stacked 50 apart (never stretched), cap_1 at the foot 5 below the walk line,
+ * the vined centres 01 and 02 in turn (03 now and then; the plain 04-06 not
+ * on this street), and cap_0 on top, its flat rail ends level with the upper
+ * walk line (the Snap: 4 to 12 px over it).
  */
-export const LADDER_TILE_S = 0.55;
+export const LADDER_TILE = Object.freeze({ w: 110, h: 50 });
+/** cap_0's rails start this far below its tile top (tile art rows 22/100). */
+const CAP0_RAIL_TOP = 11;
+/** cap_1 sits this far under the lower walk line (the Snap: 5). */
+const LADDER_FOOT = 5;
+/** The rail tops aim this far over the upper walk line (the Snap: 4 to 12). */
+const LADDER_HEAD = 8;
+
+/** One ladder's tiles, bottom to top: [sprite, bottom y]. */
+export function ladderTiles(lad, li = 0) {
+  const upperY = lad.top + LADDER_OVER;
+  const foot = lad.y + LADDER_FOOT;
+  // The rail run: cap_1's 50, the centres, then cap_0's visible 39.
+  const run = foot - (upperY - LADDER_HEAD);
+  const centres = Math.max(0, Math.round((run - LADDER_TILE.h - (LADDER_TILE.h - CAP0_RAIL_TOP)) / LADDER_TILE.h));
+  const tiles = [['ladder_tile_cap_1_tree', foot]];
+  for (let i = 1; i <= centres; i += 1) {
+    const vine = li % 4 === 3 && i === 1 ? '03' : (i + li) % 2 ? '01' : '02';
+    tiles.push([`ladder_tile_center_${vine}_tree`, foot - i * LADDER_TILE.h]);
+  }
+  tiles.push(['ladder_tile_cap_0_tree', foot - (centres + 1) * LADDER_TILE.h]);
+  return tiles;
+}
+
 function ladderDecos() {
-  const out = [];
-  const tileW = 220 * LADDER_TILE_S;
-  ladderGeometry().forEach((lad, li) => {
-    const foot = lad.y + 6;
-    const head = lad.top - 6;
-    const len = foot - head;
-    const n = Math.max(2, Math.round(len / (100 * LADDER_TILE_S)));
-    const step = len / n;
-    for (let i = 0; i < n; i += 1) {
-      const sprite = i === 0 ? 'ladder_tile_cap_1_tree' : i === n - 1 ? 'ladder_tile_cap_0_tree' : `ladder_tile_center_0${((i + li) % 3) + 1}_tree`;
-      out.push(deco(sprite, lad.x, foot - i * step, tileW, step + 1, 100 + i, (li + i) % 2 ? { flip: true } : {}));
-    }
-  });
-  return out;
+  return ladderGeometry().flatMap((lad, li) =>
+    ladderTiles(lad, li).map(([sprite, bottom], i) => deco(sprite, lad.x, bottom, LADDER_TILE.w, LADDER_TILE.h, 100 + i)));
 }
 
 /** A pine at the top left (minimap t2240; video t0040), on the row under the door ledge (R5). */
@@ -389,6 +406,7 @@ export function vicarsPeakStreet({ thornfadArrive = null, thornfadXY = null, mos
       bounds: 'Width 1500 as the other Heights climbs; Thornfad door lands at 708,-105. R5 (Tribute Blog post 55353935847, the whole street, reference only): the top door\'s arch at the top of the street, so 1640 tall with the rows 235 apart (was 2000).',
       tiers: 'R5: six rows ~235 px apart (was 280, from the Snaps\' ~2 avatar heights), each running off one side, and the top door on a short ledge of its own ~175 px over the long row.',
       ladders: 'Wooden ladders twined with leafy vines between every tier (Snaps May 30 and Sep 13 2012); R5 places thirteen. R5 and the Sep Snap show two more climbing from the pine row past the top of the picture, left of the door ledge, to nothing shown: left out.',
+      ladderArt: "Glitch's ladder_tile_*_tree tiles at the 110 x 50 every Tiny Speck location places them at; the Sep 2012 Snap matches them at that size to the pixel (2026-12-13, Austin asked if the ladders looked like Glitch's). Was 121 x 55, stretched to fit and every other tile flipped, so they read wider and chunkier: now whole tiles 50 apart, unflipped, vined centres 01/02 in turn as in the Snap, cap_0's rail tops level with the upper walk line. Climb boxes unchanged.",
       pine: 'R5: the pine stands at the left of the row under the door ledge (the minimap\'s green tree at the top left).',
       topDoor: "Stone-arched wooden door on the top ledge (Snaps). Leads to Mossystep: Mossystep's geometry sources (2012-05-22) list Vicar's Peak, so it linked there; arrival x/y not archived.",
       bottomDoor: "Back to Thornfad Layers, in front of its door: a dark shape at the bottom right of the minimap where Thornfad's door lands. Remake choice: Thornfad's sources (2012-10-16) do not list Vicar's Peak.",

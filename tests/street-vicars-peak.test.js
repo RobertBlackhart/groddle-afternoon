@@ -119,6 +119,16 @@ describe("Vicar's Peak street", () => {
       const tiles = mg.decos.filter((d) => /^ladder_tile_.*_tree$/.test(d.sprite) && d.x === lad.x);
       assert.ok(tiles.length >= 3, `${lad.id} art`);
       assert.ok(tiles.some((d) => d.sprite === 'ladder_tile_cap_1_tree') && tiles.some((d) => d.sprite === 'ladder_tile_cap_0_tree'));
+      // Glitch's size (110 x 50, the Sep 2012 Snap to the pixel): whole tiles 50 apart, never stretched or flipped.
+      for (const d of tiles) assert.ok(d.w === 110 && d.h === 50 && !d.flip, `${lad.id} ${d.sprite} at 110 x 50, unflipped`);
+      const ys = tiles.map((d) => d.y).sort((a, b) => b - a);
+      for (let i = 1; i < ys.length; i += 1) assert.equal(ys[i - 1] - ys[i], 50, `${lad.id} tiles 50 apart`);
+      assert.equal(ys[0], lad.y + 5, `${lad.id} cap_1 just under the lower walk line`);
+      // cap_0's rail tops (11 under its tile top) end within 15 of the upper walk line.
+      const g = lads.find((x) => x.id === lad.id);
+      const upperY = TIERS.find((t) => t.id === g.to).y;
+      const railTop = ys[ys.length - 1] - 50 + 11;
+      assert.ok(Math.abs(railTop - upperY) <= 15, `${lad.id} rail top ${railTop} near ${upperY}`);
     }
   });
 

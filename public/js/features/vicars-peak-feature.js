@@ -15,7 +15,7 @@
  *   (through Thornfad Layers' locked door).
  */
 
-import { TIERS, VICARS_PEAK_BOUNDS, isVicarsPeakTsid, vicarsPeakEcology } from '../vicars-peak.js?v=5efb4e71';
+import { TIERS, VICARS_PEAK_BOUNDS, isVicarsPeakTsid, vicarsPeakEcology } from '../vicars-peak.js?v=62d77425';
 
 export const VICARS_PEAK_FEATURE_ID = 'vicars-peak';
 const DATA_MS = 250;

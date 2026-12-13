@@ -22,7 +22,7 @@ import {
   VICARS_PEAK_TSID,
   vicarsPeakIndexEntry,
   vicarsPeakStreet,
-} from '../public/js/vicars-peak.js?v=5efb4e71';
+} from '../public/js/vicars-peak.js?v=62d77425';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');
