@@ -319,10 +319,10 @@ export function hallDemoSite() {
       if (!b || b.stocker?.id !== ME.id) throw refuse("That box is another member's.");
       const k = Math.min(b.stock, Number(n) || 0);
       b.stock -= k;
-      // As the site (HallSocial take): an emptied box drops its class; it stays its stocker's while takings wait (#1256).
-      if (!b.stock) b.class = '';
-      if (!b.stock && !b.income) Object.assign(b, { class: '', price: 0, stocker: null });
-      return { n: k, box: boxJson(b) };
+      // As the site (HallSocial take, #1256): taking the last one out pays the takings waiting and frees the box.
+      const currants = b.stock ? 0 : b.income;
+      if (!b.stock) Object.assign(b, { class: '', price: 0, stocker: null, income: 0 });
+      return { n: k, box: boxJson(b), ...(currants ? { currants } : {}) };
     },
     async collect(_gid, uid) {
       const b = W().boxes.find((x) => x.uid === Number(uid));

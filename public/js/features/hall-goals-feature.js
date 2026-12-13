@@ -36,7 +36,7 @@ import { mountNoteView, closeNoteView } from '../note-view.js?v=e6c257ae';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=7ac4a39d';
-import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=47c3da4a';
+import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=76ac66d6';
 import {
   GOAL_PLACES_BY_HAND,
   HALL_GOALS_TEXT,

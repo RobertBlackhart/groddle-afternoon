@@ -383,6 +383,31 @@ try {
     $out['afterShop'] = $peek();
     $out['shopNotes'] = array_values(array_map(static fn (array $c): string => (string) ($c['body']['text'] ?? ''), array_filter($calls(), static fn (array $c): bool => $c['call'] === 'hall_note' && ($c['body']['kind'] ?? '') === 'shop')));
 
+    // == #1256 boxpay (Austin 2026-12-13): taking the last one out pays the takings waiting and frees the box ==
+    $sentPay = count($calls());
+    $boxes = $db->table(HallSocial::BOXES_TABLE);
+    $out['payStock'] = $stock(BEA, 2, ['op' => $op('hb'), 'class' => 'apple', 'n' => 2]);
+    $db->execute("UPDATE {$boxes} SET income = 25 WHERE group_id = ? AND uid = 2", [$sun]);
+    $out['payBefore'] = $peek()[BEA];
+    $out['payTakeOne'] = $take(BEA, 2, 1);
+    $out['payBoxHeld'] = $view(BEA, $sun)['body']['boxes'][1];
+    $payOp = $op('hb');
+    $takeAs = static fn (int $as, int $uid, int $n, string $o) => $hall($as, Method::Post, $boxPath($uid, 'take'), 'takeRoute', [(string) $sun, (string) $uid], ['op' => $o, 'n' => $n]);
+    $out['payTakeLast'] = $takeAs(BEA, 2, 1, $payOp);
+    $out['payTakeAgain'] = $takeAs(BEA, 2, 1, $payOp);
+    $out['payBoxFree'] = $view(ADA, $sun)['body']['boxes'][1];
+    $out['payAfter'] = $peek()[BEA];
+    $out['payOps'] = $db->rows('SELECT actor_id, kind, n, total FROM ' . $db->table(HallSocial::OPS) . ' WHERE op = ?', [$payOp]);
+    // A box already stuck (stock 0, takings waiting, as two live boxes are): its stocker's next empty frees it.
+    $db->execute("INSERT IGNORE INTO {$boxes} (group_id, uid, class_tsid, stock, price, income, updated_at) VALUES (?, 4, '', 0, 0, 0, NOW())", [$sun]);
+    $db->execute("UPDATE {$boxes} SET class_tsid = '', stock = 0, price = 0, income = 30, stocked_by = ? WHERE group_id = ? AND uid = 4", [BEA, $sun]);
+    $out['stuckView'] = $view(ADA, $sun)['body']['boxes'][3];
+    $out['stuckStock'] = $stock(BEA, 4, ['op' => $op('hb'), 'class' => 'apple', 'n' => 1]);
+    $out['stuckTake'] = $take(BEA, 4, 1);
+    $out['stuckFree'] = $view(ADA, $sun)['body']['boxes'][3];
+    $out['payAfterStuck'] = $peek()[BEA];
+    $out['payNotes'] = array_values(array_map(static fn (array $c): string => (string) ($c['body']['text'] ?? ''), array_filter(array_slice($calls(), $sentPay), static fn (array $c): bool => $c['call'] === 'hall_note' && ($c['body']['kind'] ?? '') === 'shop')));
+
     // == Upgrades: the administrator or an officer starts one; the realtime server decides ==
     $upgrade = static fn (int $as, mixed $key) => $hall($as, Method::Post, "/groddle/v1/halls/{$sun}/upgrade", 'upgradeRoute', [(string) $sun], ['key' => $key]);
     $out['upgradeMember'] = $upgrade(BEA, 'garden');

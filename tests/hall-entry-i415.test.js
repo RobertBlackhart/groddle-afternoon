@@ -42,9 +42,9 @@ import { HALL_ROOM_DOOR_ID, hallRoomTsid as machineRoomTsid } from '../public/js
 import { OPEN_HALL_STREETS, hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=ace1c13a';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7ac4a39d';
 import { hallStreetAt } from '../public/js/group-hall-upgrades.js?v=6c6d4ed3';
-import { setHallDemo } from '../public/js/hall-demo.js?v=47c3da4a';
-import { groupHallSocialFeature as F, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=b17fb7fc';
-import { groupHallStreetFeature } from '../public/js/features/group-hall-street-feature.js?v=bdb3f5f2';
+import { setHallDemo } from '../public/js/hall-demo.js?v=76ac66d6';
+import { groupHallSocialFeature as F, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=3502b80b';
+import { groupHallStreetFeature } from '../public/js/features/group-hall-street-feature.js?v=eae3afe6';
 import { sceneLocationRecord } from '../public/js/scene-reload.js?v=0ee7081b';
 
 const streetJson = (tsid) => JSON.parse(readFileSync(new URL(`../public/assets/streets/${tsid}.json`, import.meta.url), 'utf8'));

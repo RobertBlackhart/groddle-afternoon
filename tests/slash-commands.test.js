@@ -18,12 +18,12 @@ import {
   slashWords,
   unknownLine,
 } from '../public/js/slash-commands.js?v=49796a47';
-import { slashCommandsFeature, slashContext } from '../public/js/features/slash-commands-feature.js?v=e230abec';
-import { smallItemsFeature } from '../public/js/features/small-items-feature.js?v=4596b42d';
+import { slashCommandsFeature, slashContext } from '../public/js/features/slash-commands-feature.js?v=bdee29da';
+import { smallItemsFeature } from '../public/js/features/small-items-feature.js?v=98d53cab';
 import { towerApi } from '../public/js/features/home-tower-feature.js?v=d5d0995f';
 import { BUTLER_STRINGS } from '../public/js/butler.js?v=d131952b';
-import { butlerFeature } from '../public/js/features/butler-feature.js?v=143837f7';
-import { FEATURES } from '../public/js/features/index.js?v=907398fd';
+import { butlerFeature } from '../public/js/features/butler-feature.js?v=2dd45358';
+import { FEATURES } from '../public/js/features/index.js?v=6fec3fe2';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
 import { countItem } from '../public/js/inventory.js?v=a765eb41';
 

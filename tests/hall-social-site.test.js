@@ -297,6 +297,30 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     ]);
   });
 
+  it('#1256 boxpay (Austin 2026-12-13): taking the last one out pays the takings waiting and frees the box', () => {
+    assert.deepEqual([r.payTakeOne.body.stock, r.payTakeOne.body.currants], [1, undefined], 'one left: nothing paid yet');
+    assert.equal(r.payBoxHeld.income, 25);
+    assert.deepEqual([r.payTakeLast.body.stock, r.payTakeLast.body.currants], [0, 25]);
+    assert.equal(r.payTakeAgain.body.again, true);
+    assert.equal(r.payTakeAgain.body.currants, 25, 'the same answer again');
+    assert.deepEqual(r.payBoxFree, { uid: 2, class: '', stock: 0, price: 0, selling: false, stocker: null, mine: false, pays: 'stocker' }, 'free again');
+    assert.equal(r.payAfter.currants, r.payBefore.currants + 25, 'paid once, as Collect pays');
+    assert.equal(r.payAfter.items.apple, r.payBefore.items.apple + 2);
+    assert.deepEqual(r.payOps.map((o) => [Number(o.actor_id), o.kind, Number(o.n), Number(o.total)]), [[BEA, 'take', 1, 25]]);
+    assert.equal(r.stuckView.stocker.id, BEA, 'a stuck box: still hers');
+    assert.equal(r.stuckStock.body.status, 'settled', 'she may stock it again');
+    assert.deepEqual([r.stuckTake.body.stock, r.stuckTake.body.currants], [0, 30]);
+    assert.equal(r.stuckFree.stocker, null);
+    assert.equal(r.payAfterStuck.currants, r.payAfter.currants + 30);
+    assert.deepEqual(r.payNotes, [
+      "Zz Bea put 2 Apples in the hall's shop.",
+      "Zz Bea took 1 Apple from the hall's shop.",
+      "Zz Bea took 1 Apple from the hall's shop, and collected 25 currants.",
+      "Zz Bea put 1 Apple in the hall's shop.",
+      "Zz Bea took 1 Apple from the hall's shop, and collected 30 currants.",
+    ]);
+  });
+
   it('the administrator or an officer starts an upgrade; the realtime server decides whether it may start', () => {
     assert.equal(r.upgradeMember.code, 'groddle_hall_upgrade_role');
     assert.equal(r.upgradeBad.code, 'groddle_hall_upgrade');

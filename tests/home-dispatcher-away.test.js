@@ -30,7 +30,7 @@ import {
   dispatcherDefaultRx,
 } from '../public/js/home-street-fixtures.js?v=db14c1f3';
 import { createMailboxState, listMailboxMessages, sendMail } from '../public/js/mailbox.js?v=3e86b06d';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=75401640';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=8f961688';
 import { Display } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..', 'public', 'js');

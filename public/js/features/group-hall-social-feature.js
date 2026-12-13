@@ -101,10 +101,10 @@ import {
 } from '../group-hall-social.js?v=f56ed58a';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=0a429e10';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=47c3da4a';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=75401640';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=76ac66d6';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=8f961688';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=6c6d4ed3';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=bdb3f5f2';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=eae3afe6';
 import { loadStreetData } from '../street-loader.js?v=7ce163c8';
 import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=a7784a11';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=7bf12279';
@@ -2043,8 +2043,11 @@ async function shopAct(engine, uid, verb) {
         const op = newOpId('hb');
         try {
           const a = await siteApi().take(gid, uid, { op, n });
-          applyReceipt(engine, op, {}, { [b.cls]: Number(a?.n) || n });
-          last = `take:${uid}:${a?.n}`;
+          // #1256: taking the last one out pays the takings waiting in the box (the site's take).
+          const paid = Math.max(0, Math.floor(Number(a?.currants) || 0));
+          applyReceipt(engine, op, {}, { [b.cls]: Number(a?.n) || n }, paid);
+          if (paid) say(engine, HALL_TEXT.collected(paid));
+          last = `take:${uid}:${a?.n}${paid ? `:${paid}` : ''}`;
         } catch (err) {
           say(engine, err?.message || HALL_TEXT.offline);
         }
