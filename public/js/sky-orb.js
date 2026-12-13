@@ -28,8 +28,11 @@
  * too (orbInSky). Its clock path is kept in that layer's coordinates: over its time in the sky it crosses the
  * layer from the east end (left, where it rises) to the west end (right, where it sets), so where it stands
  * depends on the hour and on where on the street you are; on a long street it is out of view from some parts
- * of it for part of the day, as a far hill is. Its height is measured up from the layer's bottom in view
- * heights, so with the camera on the ground (the bottom of most streets) the arc stands where it always did.
+ * of it for part of the day, as a far hill is. Its height is measured up from the layer's bottom in layer px too
+ * (ORB_SKY_H), so its place is the street's, not the window's: everyone on a street at the same hour sees it over
+ * the same part of the street, at any window size or world zoom (Austin 2026-12-13: "Many folks are noticing the
+ * moon seems to follow them around": v0.107.0 shipped the slow depth of its own, ORB_DEPTH, a tenth to a fifth of
+ * the camera's travel, which read as following you; the layer is the default again, `skyorbdepth=auto` the old one).
  *
  * The home street (homes-feature.js, its clockSkyView) and a neighbour's street from the Visiting Stone have it too;
  * a house's room, its back yard, a treehouse room and an apartment never do (their backgrounds have no sky orb layer).
@@ -37,7 +40,7 @@
  * QA flags, solo only (/play/online/ strips its query, and skyOrbOptions ignores them with `qa` false):
  * `skyorb=0|1` (off, or on whatever the setting says), `skyorbstyle=soft|classic|minimal`, `skyorbsize=s|m|l`,
  * `skyorbtime=<0-24>` (pins the game hour the sky shows: game.js dametimeDisplayNow), `skyorbmoon=full|half|crescent`
- * (else the game day's phase, moonPhaseForDay), `skyorbdepth=auto|layer|<0-1>`, `skyorbpanel=1` (a small panel to
+ * (else the game day's phase, moonPhaseForDay), `skyorbdepth=layer|auto|<0-1>`, `skyorbpanel=1` (a small panel to
  * change them live).
  *
  * Pure: numbers and strings only. features/sky-orb-feature.js draws it.
@@ -130,12 +133,21 @@ export function skyOrbOptions(get, { setting = true, qa = true } = {}) {
 }
 
 /**
- * How much of the camera's travel the sun or moon moves against, sideways (Austin 2026-12-12: it must stay put in the
- * world, not follow you, and walking should reveal it from behind a tree). A slow depth of its own, a fifth of the
- * camera's travel, keeps it far off and in view over most of a long street; the street's farthest painted layer
- * (`?skyorbdepth=layer`, about 0.83 on most streets) carried it out of view on long streets and narrow phones.
+ * `skyorbdepth=auto` only (v0.107.0's default, retired 2026-12-13: players saw it follow them): how much of the
+ * camera's travel the sun or moon moves against, sideways, at a slow depth of its own. The default rides the street's
+ * farthest painted layer instead (`layer`, about 0.8 of the camera's travel on most streets), as a painted moon does.
  */
 export const ORB_DEPTH = 0.2;
+
+/**
+ * The height of the band the arc spans on a street's farthest painted layer, in layer px up from its bottom (capped at
+ * the layer's own height, so it never goes over the street's top): about a laptop's location view (a 1352 x 802
+ * window shows 1000 x 461 world px), between the shortest view (location-view.js VIEW_FLOOR_H 408) and the tallest
+ * (VIEW_CEIL_H 720), so with the camera on the ground the arc stands about where the view-height arc stood and its top
+ * stays in view on a short one. A fixed band, not the view's height, keeps the body's place the street's own whatever
+ * the window or zoom.
+ */
+export const ORB_SKY_H = 480;
 
 /**
  * The most the depth carries it across a whole street, as a share of the view's width: on a long street seen through
@@ -153,12 +165,12 @@ export function orbDepthFor(depth, streetW, vpW) {
   return Math.min(ORB_DEPTH, (ORB_SPAN * vpW) / run);
 }
 
-/** PURE: the depth flag's text: 'layer' (ride the farthest painted layer), a number 0 to 1, or 'auto' (orbDepthFor). */
+/** PURE: the depth flag's text: 'layer' (ride the farthest painted layer, the default), a number 0 to 1, or 'auto' (orbDepthFor). */
 export function skyOrbDepth(text) {
   const s = String(text ?? '').trim().toLowerCase();
-  if (s === 'layer') return 'layer';
+  if (s === 'auto') return 'auto';
   if (/^(0(\.\d+)?|1(\.0+)?|\.\d+)$/.test(s)) return Number(s);
-  return 'auto';
+  return 'layer';
 }
 
 /** PURE: a pinned game hour (0 to 24, fractions allowed: 6.5 is 6:30) from the flag's text, or null. */
@@ -224,18 +236,21 @@ export function skyOrbsAt(hour) {
 /**
  * PURE: where a body at arc place `at` ({ x, y } from skyOrbsAt) stands in the view, in view px: on the street's
  * farthest painted layer, whose top-left is at layerX, layerY in the view this frame and which is layerW x layerH
- * (street-render.js puts these on the sky orb layer each frame). Across the layer's width by `at.x`; up from the
- * layer's bottom by (1 - at.y) view heights. So the body moves on screen exactly as that layer does: the layer's
- * own parallax, both ways. No layer (0 x 0): the view itself, as a fallback. `out`, when given, is filled and
- * returned (the feature keeps one per body, so a frame makes no garbage).
+ * (street-render.js puts these on the sky orb layer each frame; a home landscape's farthest layer, sky-clock-view.js,
+ * gives only its x and width). Across the layer's width by `at.x`; up from the layer's bottom by (1 - at.y) of
+ * ORB_SKY_H (no layer height: of the view's). So the body moves on screen exactly as that layer does: the layer's
+ * own parallax, both ways, and its place in the layer is the same for every player at the same hour. No layer
+ * (0 x 0): the view itself, as a fallback. `out`, when given, is filled and returned (the feature keeps one per
+ * body, so a frame makes no garbage).
  */
-export function orbInSky(at, { layerX = 0, layerY = 0, layerW = 0, layerH = 0, vpW = 0, vpH = 0, camX = 0, streetW = 0, depth = 'auto' } = {}, out = null) {
+export function orbInSky(at, { layerX = 0, layerY = 0, layerW = 0, layerH = 0, vpW = 0, vpH = 0, camX = 0, streetW = 0, depth = 'layer' } = {}, out = null) {
   depth = orbDepthFor(depth, streetW, vpW);
   const w = layerW > 0 ? layerW : vpW;
   const h = layerH > 0 ? layerH : vpH;
   const x0 = layerW > 0 ? layerX : 0;
   const y0 = layerH > 0 ? layerY : 0;
-  const y = y0 + h - (1 - (Number(at?.y) || 0)) * vpH;
+  const band = depth === 'layer' && layerH > 0 ? Math.min(layerH, ORB_SKY_H) : vpH;
+  const y = y0 + h - (1 - (Number(at?.y) || 0)) * band;
   const o = out || {};
   // Never up under the top bar: on a tall upright phone view the arc's top would reach it.
   o.y = Math.max(y, ORB_TOP * vpH);

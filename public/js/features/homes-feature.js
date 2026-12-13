@@ -431,10 +431,10 @@ import { farLayerTint, gradientColourAt, starField } from '../sky-clock.js?v=98d
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLayoutStyle, houseLot, isLotHouse, lotHouse, normalizeHouse, houseLines, shownHouse } from '../home-house.js?v=2cf3365b';
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=cb681d10';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=49d87b54';
-import { YARD_WALL_DX } from '../yard-wander.js?v=ad7ffc26';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=7e5748d7';
-import { clockSkyView, multiplyColour } from '../sky-clock-view.js?v=a227e6d3';
-import { lookOwnOrb } from '../sky-orb.js?v=637a2794';
+import { YARD_WALL_DX } from '../yard-wander.js?v=7262bb16';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=44ed8e9b';
+import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=b1ac7ef6';
+import { lookOwnOrb } from '../sky-orb.js?v=67bee496';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentShotFrame, apartmentFloorLines, apartmentWalls, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=775ee170';
@@ -3128,6 +3128,8 @@ export function drawLandscape(engine, root, style, seed, { width, groundY, lift,
     orbZ: -99.4,
     streetW: width,
     horizonY: fieldTop,
+    // The sun and moon ride the style's farthest layer (its smallest parallax), as its painted hills do.
+    far: farOrbLayer(style.layers),
     paint: (next) => {
       paintSkyCanvas(skyPaint.canvas, next ? [[0, next.stops[0]], [next.at, next.stops[1]], [1, next.stops[2]]] : evenStops(style.sky));
       skyPaint.texture.source?.update?.();

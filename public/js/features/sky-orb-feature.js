@@ -5,7 +5,7 @@
  *
  * Drawn into the view's sky orb layer (street-render.js skyOrbLayer, or a home street's sky-clock-view.js one: over
  * the gradient and the stars, behind every layer), at the arc's place for the hour the sky shows (game.js
- * engine.skyOrbSky, which a pinned `skyorbtime` moves too), at its own slow depth (sky-orb.js orbInSky).
+ * engine.skyOrbSky, which a pinned `skyorbtime` moves too), riding the street's farthest painted layer (sky-orb.js orbInSky).
  * Nothing pulses or twinkles: besides the camera the only movement is the clock's, about a pixel every few
  * seconds, so prefers-reduced-motion needs nothing taken away.
  *
@@ -15,7 +15,7 @@
  * reads the same shared game clock (game-day.js), so everyone on a street sees the same hour's sky.
  *
  * QA (solo): /play/?autostart=1&questoffer=off[&skyorb=0|1][&skyorbstyle=soft|classic|minimal][&skyorbsize=s|m|l]
- * [&skyorbtime=<0-24>][&skyorbmoon=full|half|crescent][&skyorbdepth=auto|layer|<0-1>][&skyorbpanel=1]
+ * [&skyorbtime=<0-24>][&skyorbmoon=full|half|crescent][&skyorbdepth=layer|auto|<0-1>][&skyorbpanel=1]
  * [&streetdemo=<tsid>]. Canvas: skyOrb (on, or why not), skyOrbStyle, skyOrbBodies ("sun@x,y,alpha;moon@...": x a
  * fraction of the sky layer's width, y of the view's height), skyOrbPx ("sun@x,y;..." where it is drawn, in view
  * px), skyOrbHour. window.groddleSkyOrb.state().
@@ -36,7 +36,7 @@ import {
   skyOrbReason,
   skyOrbsAt,
   streetOwnOrb,
-} from '../sky-orb.js?v=637a2794';
+} from '../sky-orb.js?v=67bee496';
 
 export const SKY_ORB_FEATURE_ID = 'sky-orb';
 
@@ -55,7 +55,7 @@ const run = {
   up: [], // skyOrbsAt(hour), asked with the place
   at: { sun: null, moon: null }, // each body's arc place from `up`, or null while it is down
   out: { sun: { x: 0, y: 0 }, moon: { x: 0, y: 0 } }, // orbInSky's answer, kept per body
-  skyIn: { layerX: 0, layerY: 0, layerW: 0, layerH: 0, vpW: 0, vpH: 0, camX: 0, streetW: 0, depth: 'auto' },
+  skyIn: { layerX: 0, layerY: 0, layerW: 0, layerH: 0, vpW: 0, vpH: 0, camX: 0, streetW: 0, depth: 'layer' },
   reason: 'off',
   last: '',
   panel: null,
@@ -258,7 +258,7 @@ function readLayer(layer) {
   k.vpH = h;
   k.camX = layer.camX || 0;
   k.streetW = layer.streetW || 0;
-  k.depth = run.options?.depth ?? 'auto';
+  k.depth = run.options?.depth ?? 'layer';
   return true;
 }
 

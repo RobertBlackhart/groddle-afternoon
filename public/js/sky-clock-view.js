@@ -12,12 +12,23 @@
  *     ({ top, bottom } hex, `ownStars`) and `homePlace` (sky-clock.js HOME_PLACES), and calls
  *     `place` from its updateParallax so the stars and meteors stay pinned to the view;
  *   - a background under open sky only (the home street, a neighbour's street) also puts `skyOrbLayer` on the
- *     root, for the sun and moon (features/sky-orb-feature.js), with `streetW` its width and `horizonY` the world
- *     y where its field meets the hills (the arc spans the sky above it, not the ground under it); a house scene's back
+ *     root, for the sun and moon (features/sky-orb-feature.js), with `streetW` its width, `horizonY` the world
+ *     y where its field meets the hills (the arc spans the sky above it, not the ground under it) and `far` its
+ *     farthest painted layer ({ f }: its parallax, farOrbLayer), which the body rides as a street's sky layer
+ *     (sky-orb.js orbInSky), so it does not follow you along the street; a house scene's back
  *     yard and an apartment's balcony do not (rooms beside them), so no sun or moon shows there.
  * game.js applySkyClock does the rest (the look once a game minute, the world tint, meteors).
  */
 import { starField } from './sky-clock.js?v=98daf61b';
+
+/**
+ * PURE: a home landscape's farthest painted layer for the sun and moon to ride ({ f }: the smallest parallax among its
+ * `layers`, each `{ f }`), or null with none (the body then keeps to the view).
+ */
+export function farOrbLayer(layers) {
+  const fs = (layers || []).map((l) => Number(l?.f)).filter((f) => Number.isFinite(f) && f >= 0 && f < 1);
+  return fs.length ? { f: Math.min(...fs) } : null;
+}
 
 /** The star field's least size: drawn again wider for a wider view. */
 export const STAR_FIELD_MIN = Object.freeze({ w: 2048, h: 900 });
@@ -29,7 +40,7 @@ export const STAR_FIELD_MIN = Object.freeze({ w: 2048, h: 900 });
  * `orbZ`: the sun and moon's place, just over the stars and behind every piece.
  * Returns { setSkyLook(look) -> changed, skyLookNow(), meteorLayer(), skyOrbLayer(), place(camX, camY, vpW, skyH, vpH) }.
  */
-export function clockSkyView(PIXI, parent, { paint = () => {}, tint = () => {}, starZ = -99.5, meteorZ = -98.5, orbZ = -99.4, streetW = 0, horizonY = 0, field = STAR_FIELD_MIN } = {}) {
+export function clockSkyView(PIXI, parent, { paint = () => {}, tint = () => {}, starZ = -99.5, meteorZ = -98.5, orbZ = -99.4, streetW = 0, horizonY = 0, far = null, field = STAR_FIELD_MIN } = {}) {
   let key = 'day';
   let now = null;
   let stars = null;
@@ -63,7 +74,8 @@ export function clockSkyView(PIXI, parent, { paint = () => {}, tint = () => {}, 
     return meteors;
   };
   // SKY ORB (js/sky-orb.js): a layer pinned to the view as the stars are; the feature reads its view size, the
-  // camera and the street's width (no far layer to ride: layerW 0, so orbInSky measures from the view).
+  // camera, the street's width and where the landscape's farthest layer stands (`far`: layerX, layerW; no layer
+  // height, so the arc's height is measured from the view, orbSkyHeight). No `far`: layerW 0, the view itself.
   const skyOrbLayer = () => {
     if (!orbs) {
       orbs = new PIXI.Container();
@@ -103,6 +115,13 @@ export function clockSkyView(PIXI, parent, { paint = () => {}, tint = () => {}, 
       orbs.viewH = orbSkyHeight(horizonY, camY, vpH);
       orbs.camX = camX;
       orbs.camY = camY;
+      // The farthest layer's left end in the view: a landscape layer sits at camX * (1 - f) in the world (homes-feature
+      // updateParallax), so in the view at -camX * f.
+      // Its width: as much of it as the camera reaches from one end of the street to the other.
+      if (far && far.f >= 0 && streetW > 0) {
+        orbs.layerX = -camX * far.f;
+        orbs.layerW = Math.max(vpW, streetW * far.f + vpW * (1 - far.f));
+      }
     }
     if (stars?.visible) {
       if (vpW > stars.fieldW || skyH > stars.fieldH) drawStars(Math.max(stars.fieldW, Math.ceil(vpW)), Math.max(stars.fieldH, Math.ceil(skyH)));
