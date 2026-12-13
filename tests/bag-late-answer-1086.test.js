@@ -16,7 +16,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { addItem } from '../public/js/inventory.js?v=a765eb41';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=2fe83385';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=a0f78994';
 import { layoutHeld } from '../public/js/pack-slots.js?v=be7cf866';
 
 const GREEN = 'bag_bigger_green';

@@ -35,7 +35,7 @@ import { subwayMapLink } from './subway.mjs';
 import { regionMapFromEntry } from './map.mjs';
 import { LOST_TEXT } from './lost-streets.mjs';
 import { hallUnlisted, HALL_STREETS } from '../../public/js/group-hall-lot.js?v=ace1c13a';
-import { hallStreetJob } from '../../public/js/group-hall-street.js?v=ca63477f';
+import { hallStreetJob } from '../../public/js/group-hall-street.js?v=7ac4a39d';
 import { BALL_NANDU_NOTE, BALL_NANDU_OURS } from '../../public/js/small-items.js?v=55744f88';
 
 /**

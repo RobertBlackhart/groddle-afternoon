@@ -16,11 +16,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { giftOffer, giveGiftTo, nextHandover, normalizeButlerState, normalizeParcelBox, setGift, stackCopy } from '../public/js/butler.js?v=d131952b';
-import { applyButlerStock, mergeParcels, normalizeButlerStock, normalizeGiftAnswer, normalizeParcels } from '../public/js/neighbours-mp.js?v=b4692d32';
+import { applyButlerStock, mergeParcels, normalizeButlerStock, normalizeGiftAnswer, normalizeParcels } from '../public/js/neighbours-mp.js?v=df403633';
 import { leavingWire, receiveWire } from '../public/js/copy-picks.js?v=1547553d';
 import { bindToolInventory, copyTags, createToolConditionState, setCopyTag, setToolRemaining, toolCopies } from '../public/js/tools.js?v=281b0431';
 import { addItem, createInventory } from '../public/js/inventory.js?v=a765eb41';
-import { createMinnAccount } from '../public/js/minn-account.js?v=be3229b1';
+import { createMinnAccount } from '../public/js/minn-account.js?v=6b3646e5';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

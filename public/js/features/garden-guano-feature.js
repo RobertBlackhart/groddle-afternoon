@@ -23,8 +23,8 @@
  * window.groddleGuano reads and sets its plots (plot, set, bed).
  */
 
-import { FERTILIZE_TEXT, GARDEN_FERTILIZER, SEED_CATALOG, fertilizeCheck, seedDropCheck } from '../garden.js?v=0bba4744';
-import { nearestPlotIndex } from '../garden-view.js?v=71dc276c';
+import { FERTILIZE_TEXT, GARDEN_FERTILIZER, SEED_CATALOG, fertilizeCheck, seedDropCheck } from '../garden.js?v=882bbdc4';
+import { nearestPlotIndex } from '../garden-view.js?v=3b210982';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
 
 export const GARDEN_GUANO_FEATURE_ID = 'garden-guano';

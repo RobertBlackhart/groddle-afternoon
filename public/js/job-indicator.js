@@ -25,8 +25,8 @@
  * the GlitchAddict video (research/video/frames/PUzIKuL2tPo t0012, t0030): a bold teal line, the
  * second line smaller and lighter.
  */
-import { WORLD_FONT_FAMILY } from './world-text.js?v=6b49f88c';
-import { FEATURED_TEXT, featuredWaitMins } from './featured-project.js?v=836030d0';
+import { WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
+import { FEATURED_TEXT, featuredWaitMins } from './featured-project.js?v=bc0ff6f2';
 import { repaintOnRestore } from './canvas-restore.js?v=8da7a52e';
 
 export const JOB_INDICATOR_TEXT = Object.freeze({

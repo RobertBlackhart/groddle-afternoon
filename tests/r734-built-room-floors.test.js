@@ -29,7 +29,7 @@ import { ALLEY } from '../public/js/quest-rooms/back-alley-set.js?v=801212ee';
 import { ROOK_MUSEUM_WORLD } from '../public/js/rook-museum.js?v=cc091e1c';
 import { NEIGHBOUR_SCENE } from '../public/js/neighbours.js?v=13f35acd';
 import { neighbourPlatforms } from '../public/js/features/neighbour-scene.js?v=8515081b';
-import { buildVoyageScene, VOYAGE_FLOOR, VOYAGE_H, VOYAGE_W } from '../public/js/purple-journey-scene.js?v=09aafbaf';
+import { buildVoyageScene, VOYAGE_FLOOR, VOYAGE_H, VOYAGE_W } from '../public/js/purple-journey-scene.js?v=76414b3d';
 import { buildKidsRoomScene, KIDS_ROOM_FLOOR, KIDS_ROOM_H, KIDS_ROOM_W } from '../public/js/kids-room-scene.js?v=256f4778';
 import * as kit from '../public/js/quest-rooms/kit.js?v=e5c3ae55';
 import { FakeEl, fakePixi } from './fake-scene.js';

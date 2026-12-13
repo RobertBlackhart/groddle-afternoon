@@ -18,10 +18,10 @@ import {
   CREST_COLOURS, CREST_SHAPES, CREST_SHAPE_LABELS, CREST_SYMBOLS, DEFAULT_CREST, EXTRAS_TEXT as T, FUEL, FUEL_CELL, FUEL_PER_CELL, POOL_RULE,
   crestSvg, crestSymbolLabel, crestSymbolUrl, crestUrls, drawCrest, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
   normalizeCrest, parseAmount, setHallExtras, cleanWhy,
-} from '../hall-extras.js?v=5966e53b';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=f8c4f10e';
-import { hallOwnerOf } from '../group-hall-street.js?v=ca63477f';
-import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=61177c95';
+} from '../hall-extras.js?v=2bfed06c';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=f754d1a4';
+import { hallOwnerOf } from '../group-hall-street.js?v=7ac4a39d';
+import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=3befda5a';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
@@ -30,8 +30,8 @@ import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=3876d3b4';
 import { anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
-import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=4866f07a';
-import { hallSocialJob, HALL_VAULT, hallVaultX, hallVaultY } from '../group-hall-social.js?v=9db0bf6d';
+import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=0a429e10';
+import { hallSocialJob, HALL_VAULT, hallVaultX, hallVaultY } from '../group-hall-social.js?v=5e1a207f';
 import { BANNER_CREST } from '../group-hall-furniture.js?v=79a83af8';
 import { setChatAvatarHook } from '../ui/social-drawer.js?v=55e6e9a9';
 

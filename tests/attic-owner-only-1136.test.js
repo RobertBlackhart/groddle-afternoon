@@ -20,7 +20,7 @@ import { join } from 'node:path';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=attic1136';
 import * as dropsMp from '../public/js/drops-mp.js?v=a0af3f29';
-import { homeStackMark } from '../public/js/home-stack-marks.js?v=67b44287';
+import { homeStackMark } from '../public/js/home-stack-marks.js?v=34aa6132';
 import { likeStackAt } from '../public/js/world-items.js?v=d896e0bc';
 
 const SPIKE = join(import.meta.dirname, '..');

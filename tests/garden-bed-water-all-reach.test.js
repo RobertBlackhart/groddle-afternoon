@@ -13,15 +13,15 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGarden } from '../public/js/garden.js?v=fcc09a01';
-import { getVerbsFor } from '../public/content.js?v=ba970919';
+import { createGarden } from '../public/js/garden.js?v=882bbdc4';
+import { getVerbsFor } from '../public/content.js?v=0cc53cc0';
 import { createInventory } from '../public/js/inventory.js?v=a765eb41';
-import { gardenHitBoxes, gardenLayout, gardenStyle, nearestPlotIndex } from '../public/js/garden-view.js?v=63ec277e';
+import { gardenHitBoxes, gardenLayout, gardenStyle, nearestPlotIndex } from '../public/js/garden-view.js?v=3b210982';
 import { pickByRectangle, pickTarget } from '../public/js/pick.js?v=2f4a198d';
-import { BALCONY_BED, TREE_YARD_BED, cultivationDef } from '../public/js/home-cultivation.js?v=be3090b9';
-import { PICTURE_GARDEN_SPOTS } from '../public/js/garden-beds.js?v=06ef78d2';
+import { BALCONY_BED, TREE_YARD_BED, cultivationDef } from '../public/js/home-cultivation.js?v=7c62adfe';
+import { PICTURE_GARDEN_SPOTS } from '../public/js/garden-beds.js?v=04d74264';
 import { GARDEN_SPOTS } from '../public/js/garden-spots-data.js?v=3c5d4164';
-import { HALL_GARDEN_BED } from '../public/js/group-hall-template.js?v=cc185c66';
+import { HALL_GARDEN_BED } from '../public/js/group-hall-template.js?v=fca00d48';
 
 /** Each place kind's beds as spawnGarden is asked for them: { kind, cols, rows, gardenType, home, style }. */
 function placeBeds() {

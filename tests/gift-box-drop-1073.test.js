@@ -21,14 +21,14 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { GIFT_BOX, GIFT_WRAPPED, boxStack, giftTag, stackBox } from '../public/js/gifts.js?v=013b08bf';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=63502629';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=a6d17c96';
 import { createDroppedItemState, placeWholeStack, takeDroppedRecord, parseDroppedItemState, serializeDroppedItemState } from '../public/js/world-items.js?v=d896e0bc';
 import { wholeStack } from '../public/js/whole-stack.js?v=d3dcafdd';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { page } from './social-fake-dom.js';
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=281b0431';
-import { DISPLAY_TEXT, displayRefusal } from '../public/js/home-decor.js?v=9c920f8f';
+import { DISPLAY_TEXT, displayRefusal } from '../public/js/home-decor.js?v=93c9cf94';
 
 // #1094: the gifts session needs a page (gifts-feature ensure), or its tick never runs and a check of
 // it tests nothing.

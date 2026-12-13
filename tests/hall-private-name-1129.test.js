@@ -12,10 +12,10 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { memberHallGroup } from '../public/js/group-hall-street.js?v=ca63477f';
+import { memberHallGroup } from '../public/js/group-hall-street.js?v=7ac4a39d';
 import { LOT_CLASS, LOT_PLACEMENT, setHallFeatures } from '../public/js/group-hall-lot.js?v=ace1c13a';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=cebebd2e';
-import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=96b03bd0';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=9b00cd34';
+import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=d333f239';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 setHallFeatures(true);

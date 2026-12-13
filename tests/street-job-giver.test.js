@@ -14,8 +14,8 @@ import { after, before, describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=cebebd2e';
-import { streetSpiritsFeature } from '../public/js/features/street-spirits-feature.js?v=07681791';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=9b00cd34';
+import { streetSpiritsFeature } from '../public/js/features/street-spirits-feature.js?v=5df6d4f6';
 import { soloNeed } from '../public/js/street-jobs.js?v=69601e19';
 import { createToolConditionState } from '../public/js/tools.js?v=281b0431';
 import {
@@ -24,7 +24,7 @@ import {
   formatTime,
   jobIndicatorView,
   jobPerc,
-} from '../public/js/job-indicator.js?v=61037bf4';
+} from '../public/js/job-indicator.js?v=fc9de516';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

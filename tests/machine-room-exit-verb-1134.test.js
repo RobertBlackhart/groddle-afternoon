@@ -17,10 +17,10 @@ import { after as afterAll, before as beforeAll, describe, it } from 'node:test'
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { doorsFeature } from '../public/js/features/doors-feature.js?v=383dc332';
-import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=3499e466';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=ca63477f';
-import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=4866f07a';
+import { doorsFeature } from '../public/js/features/doors-feature.js?v=8cd228d1';
+import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=594881ea';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7ac4a39d';
+import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=0a429e10';
 import { OPEN_HALL_STREETS } from '../public/js/group-hall-lot.js?v=ace1c13a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

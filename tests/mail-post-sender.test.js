@@ -10,7 +10,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { MAIL_POST_SENDER, deliverMail, mailSender, normalizeMailboxState, seedMailbox } from '../public/js/mailbox.js?v=3e86b06d';
 import { letterLine } from '../public/js/mail-courier.js?v=e8d9c2e2';
-import { STREET_MAIL_WELCOME } from '../public/js/features/street-furniture-feature.js?v=b2317656';
+import { STREET_MAIL_WELCOME } from '../public/js/features/street-furniture-feature.js?v=7c2914f7';
 
 const publicDir = join(import.meta.dirname, '..', 'public');
 
