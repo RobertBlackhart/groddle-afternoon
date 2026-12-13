@@ -789,10 +789,14 @@ export function treehouseBackGate(yard = null) {
 export function treehouseYardWalls(floorY = 620, ground = groundHere) {
   const Y = treehouseYard(ground);
   // Lane treeq: a Ground treehouse's yard has the forest's edge only (no trunk under the deck).
-  if (ground) return [{ id: 'treehouse-yard-left', x: Y.left, y: TREEHOUSE.sky.y0, h: Y.floorY - TREEHOUSE.sky.y0, pc_perm: null, item_perm: null }];
+  // #1271: the room's right end (walkRight, by its door) for owner and guest alike: homes-feature's
+  // keepInsideWalls holds only the owner in their own room. From the art's top down to the floor.
+  const right = { id: 'treehouse-right-wall', x: TREEHOUSE.walkRight + 1, y: TREEHOUSE.artTop, h: floorY - TREEHOUSE.artTop, pc_perm: null, item_perm: null };
+  if (ground) return [{ id: 'treehouse-yard-left', x: Y.left, y: TREEHOUSE.sky.y0, h: Y.floorY - TREEHOUSE.sky.y0, pc_perm: null, item_perm: null }, right];
   return [
     { id: 'treehouse-yard-left', x: Y.left, y: TREEHOUSE.sky.y0, h: Y.floorY - TREEHOUSE.sky.y0, pc_perm: null, item_perm: null },
     { id: 'treehouse-yard-trunk', x: Y.right, y: floorY, h: Y.bottom - floorY, pc_perm: null, item_perm: null },
+    right,
   ];
 }
 

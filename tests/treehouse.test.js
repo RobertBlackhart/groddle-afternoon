@@ -812,7 +812,11 @@ describe('the open back (round 3) and the garden yard (lane treeyard): the landi
     // feet does not block (street-model.js blockBarrierCrossing), so the deck still walks over it.
     assert.ok(trunk.y === 620 && trunk.y + trunk.h === Y.bottom, 'from the deck line to the scene foot: the deck walks over it');
     assert.equal(Y.jumpOff, undefined, 'no switch: off the landing is a plain fall (Austin 2026-12-07)');
-    assert.deepEqual(walls.map((w) => w.id), ['treehouse-yard-left', 'treehouse-yard-trunk'], 'nothing walls the landing\'s end');
+    // #1271: and the room's right end by its door (owner and guest alike), above the deck only.
+    assert.deepEqual(walls.map((w) => w.id), ['treehouse-yard-left', 'treehouse-yard-trunk', 'treehouse-right-wall'], 'nothing walls the landing\'s end');
+    const right = walls.find((w) => w.id === 'treehouse-right-wall');
+    assert.equal(right.x, TREEHOUSE.walkRight + 1);
+    assert.equal(right.y + right.h, 620, 'down to the deck\'s floor, no lower');
     assert.equal(treehouseInYard({ x: -900, y: Y.floorY }), true);
     assert.equal(treehouseInYard({ x: -100, y: 620 }), false, 'the landing is not the yard');
     assert.equal(treehouseCameraLeft(), Y.left);
@@ -891,7 +895,7 @@ describe('the open back (round 3) and the garden yard (lane treeyard): the landi
     assert.deepEqual(lines.map((l) => l.id), ['home-floor', 'treehouse-yard-floor'], 'no landing');
     const yard = lines.find((l) => l.id === 'treehouse-yard-floor');
     assert.deepEqual([yard.x1, yard.y1, yard.x2, yard.y2], [Y.left, 620, 0, 620], "one floor on into the room's");
-    assert.deepEqual(treehouseYardWalls(620, true).map((w) => w.id), ['treehouse-yard-left'], 'no trunk under the deck');
+    assert.deepEqual(treehouseYardWalls(620, true).map((w) => w.id), ['treehouse-yard-left', 'treehouse-right-wall'], 'no trunk under the deck');
     // Your treehouse is a Ground one: the scene, the round door, where you stand out there.
     assert.equal(await homesFeature.enterTreehouse({ street: 'GTRTS1100BLOCK1', x: -1283, label: 'Tii Street Treehouses' }, homeEngine()), true);
     const hx = homeEngine();

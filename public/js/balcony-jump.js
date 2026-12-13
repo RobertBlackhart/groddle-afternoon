@@ -15,8 +15,8 @@
  * opened later lands at its own door: the avatar starts `drop` px above it and falls onto the street's
  * floor (tests/apartment-balcony-jump.test.js checks no other floor lies in between).
  */
-import { APARTMENT } from './apartment.js?v=62fba4d9';
-import { towerFloorFor } from './tower-floors.js?v=8126f02d';
+import { APARTMENT, apartmentBelowRoom } from './apartment.js?v=24e73d16';
+import { towerFloorFor } from './tower-floors.js?v=70187e3a';
 
 export const BALCONY_JUMP_FEATURE_ID = 'balcony-jump';
 
@@ -67,7 +67,12 @@ export function jumpLanding(exit, drop = BALCONY_JUMP.drop) {
   return { tsid: exit.tsid, label: exit.label, spawnX: exit.x, spawnY: Math.max(40, exit.y - drop), landY: exit.y };
 }
 
-/** Fallen far enough into the open air past the balcony to hand over to the street (APARTMENT.air.handoffY). PURE. */
+/**
+ * Fallen far enough into the open air past the balcony to hand over to the street (APARTMENT.air.handoffY),
+ * or (#1271) anywhere under the room (apartmentBelowRoom: a fall that drifted back under the balcony, or
+ * someone put down there), which no floor of the room reaches. PURE.
+ */
 export function fallenOffBalcony(p) {
-  return Boolean(p) && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x < APARTMENT.ledge[0][0] && p.y >= APARTMENT.air.handoffY;
+  if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return false;
+  return (p.x < APARTMENT.ledge[0][0] && p.y >= APARTMENT.air.handoffY) || apartmentBelowRoom(p);
 }

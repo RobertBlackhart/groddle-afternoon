@@ -154,6 +154,33 @@ export function apartmentLedgeY(x) {
 }
 
 /**
+ * #1271: the room's walls, one for whoever stands in it (owner or guest: homes-feature's keepInsideWalls
+ * runs only in the owner's own room). Screen space = world here. The balcony's end, the wall's stone end
+ * left of the bed (walkLeft), stands from the ledge's line there down past the open air's bottom, so the
+ * ledge walks over it and off its outer end as before (#854) but nobody walks through it on the balcony's
+ * floor or goes round under it; the side wall's foot (walkRight) closes the room's right. Hard both ways
+ * (pc_perm null). PURE.
+ */
+export function apartmentWalls() {
+  const A = APARTMENT;
+  const lx = A.walkLeft - 1;
+  const top = Math.ceil(apartmentLedgeY(lx));
+  const bottom = A.height + A.air.depth;
+  return [
+    { id: 'apartment-balcony-end', x: lx, y: top, h: bottom - top, pc_perm: null, item_perm: null },
+    { id: 'apartment-side-wall', x: A.walkRight + 1, y: 0, h: A.height, pc_perm: null, item_perm: null },
+  ];
+}
+
+/**
+ * #1271: under the room (feet below its art's bottom, A.height), where no floor of it reaches: out of the
+ * apartment, as a fall past the balcony is (js/balcony-jump.js fallenOffBalcony). PURE.
+ */
+export function apartmentBelowRoom(p) {
+  return Boolean(p) && Number.isFinite(p.x) && Number.isFinite(p.y) && p.y > APARTMENT.height;
+}
+
+/**
  * #854: out past the balcony, in the open air (left of the ledge's outer end), or up off the balcony's
  * floor over its outer half (on the ledge, or jumping at it). PURE: `p` the avatar's { x, y }.
  */

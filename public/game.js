@@ -18020,7 +18020,8 @@ const engine = {
   async refreshHomeScene(opts = {}) {
     if (!homeIsInstanced()) return false;
     // #1008: standing on something (a roof, a porch), the avatar stays on it through the rebuild.
-    const keepY = player?.onGround === true && Number.isFinite(player.y) ? { spawnY: player.y } : {};
+    // #1271: not on a door arrival (/stuck): that one stands you on the door's floor, wherever you stood.
+    const keepY = opts.arrive !== 'door' && player?.onGround === true && Number.isFinite(player.y) ? { spawnY: player.y } : {};
     await renderHomeScene(homeState.room, { spawnX: player?.x, arrive: 'exact', inPlace: true, ...keepY, ...opts });
     return true;
   },
