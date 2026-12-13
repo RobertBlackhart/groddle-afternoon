@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { KEY_LINE_MAX, createKeyTrail, elementName, keyLine } from '../public/js/key-trail.js?v=1ec81048';
+import { KEY_LINE_MAX, createKeyTrail, elementName, keyLine } from '../public/js/key-trail.js?v=3e0fda50';
 import { reportContext } from '../public/js/features/bug-report-feature.js?v=d34bd9d5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -32,15 +32,16 @@ describe('#1209: key diagnostics in a report and a stuck press', () => {
     t.note({ type: 'keyup', key: 'ArrowLeft', target: canvas, isTrusted: false }, 2500);
     t.released('blur', 3000);
     const line = t.line({ held: ['ArrowLeft'], focused: el('BODY'), blocked: 'quest dialogue' }, 4000);
-    assert.equal(line, 'keys: down ArrowLeft 2s ago on CANVAS# (repeat); up ArrowLeft 1.5s ago on CANVAS# (scripted); held ArrowLeft; let go blur 1s ago; focus BODY#; blocked quest dialogue');
-    assert.doesNotMatch(line, /ArrowRight/, 'no history beyond the last');
+    // The last movement press (not an auto-repeat) is kept too, with the count since load (#1209 again).
+    assert.equal(line, 'keys: down ArrowLeft 2s ago on CANVAS# (repeat); up ArrowLeft 1.5s ago on CANVAS# (scripted); moved ArrowRight 3s ago on CANVAS# (1 since load); held ArrowLeft; let go blur 1s ago; focus BODY#; blocked quest dialogue');
+    assert.doesNotMatch(line.replace(/; moved [^;]*/, ''), /ArrowRight/, 'no history beyond the last');
   });
 
   it('a key typed in a text field is only "typing"; nothing seen says so', () => {
     const t = createKeyTrail();
     t.note({ type: 'keydown', key: 'h', target: el('TEXTAREA', 'local-chat-input', true) }, 0);
-    assert.match(t.line({}, 0), /^keys: down typing 0s ago on TEXTAREA#local-chat-input; up none; held none; let go never; focus -; blocked none$/);
-    assert.equal(keyLine({}, {}, 0), 'keys: down none; up none; held none; let go never; focus -; blocked none');
+    assert.match(t.line({}, 0), /^keys: down typing 0s ago on TEXTAREA#local-chat-input; up none; moved none \(0 since load\); held none; let go never; focus -; blocked none$/);
+    assert.equal(keyLine({}, {}, 0), 'keys: down none; up none; moved none (0 since load); held none; let go never; focus -; blocked none');
   });
 
   it('stays one short line, however many keys are held', () => {

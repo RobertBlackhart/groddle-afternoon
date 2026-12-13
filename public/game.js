@@ -1301,7 +1301,7 @@ import { armSafeGraphicsAfterLoss, disarmSafeGraphicsOnRecover, mountSafeGraphic
 import { SIMPLE_GRAPHICS_OFFER_LABEL, SIMPLE_GRAPHICS_OFFER_TEXT, reloadWithRendererPreference, rendererChoice, setSimpleGraphics, simpleGraphicsOffer, simpleGraphicsOn } from './js/simple-graphics.js?v=578f2cc9';
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=737aa80a';
-import { createKeyTrail } from './js/key-trail.js?v=1ec81048';
+import { createKeyTrail, streetPressTakesFocus } from './js/key-trail.js?v=3e0fda50';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=347092d0';
 import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=1c741c36';
 import * as textureUrls from './js/textures.js?v=3876d3b4';
@@ -41496,6 +41496,8 @@ async function main() {
     setData: (k, v) => setCanvasData(k, v),
   }) : null;
   app.canvas.addEventListener('pointerdown', (e) => {
+    // #1209: a tap or click on the street gives the game the keys when nothing has them (js/key-trail.js).
+    if (e.isTrusted && streetPressTakesFocus(document.activeElement, document)) app.canvas.focus({ preventScroll: true });
     if (worldPinch?.defer(e)) return;
     worldPress(e);
   });

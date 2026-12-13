@@ -10,6 +10,8 @@
  *   (canvas data keysReleased);
  * - what holds the avatar's keys now: game.js inputBlockReason (gameplayInputBlocked's first reason), or
  *   'signpost' while a signpost held by Enter takes the arrows (signpostFocusKey).
+ * - #1209 again (v0.107.0): the last movement key press (an arrow or W A S D, outside a text field) and how many
+ *   the page heard since it loaded, so typing the report no longer hides whether arrows ever reached the page.
  * Only the last keydown and keyup are kept, never a history of what was typed, and a key inside a text field
  * is named only as "typing" (a chat line's letters are not sent). One line, at most KEY_LINE_MAX characters,
  * rides in the context's errors list (js/features/bug-report-feature.js reportContext), which the site keeps
@@ -22,6 +24,8 @@ export const KEY_LINE_MAX = 600;
 const HELD_MAX = 6;
 
 const EDITABLE = 'input, textarea, select, [contenteditable="true"], [contenteditable=""]';
+/** The keys that move the avatar (game.js: the arrows, and W A S D). */
+export const MOVE_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'a', 'A', 'd', 'D', 'w', 'W', 's', 'S']);
 
 /** PURE: an element as tag#id ("CANVAS#", "TEXTAREA#local-chat-input", "BODY#"), or '-' for none. */
 export function elementName(el) {
@@ -39,6 +43,8 @@ export function createKeyTrail() {
   let down = null;
   let up = null;
   let released = null;
+  let moved = null;
+  let moves = 0;
   return {
     /** A keydown or keyup the window heard (capture phase), at `now` (ms). */
     note(e, now = Date.now()) {
@@ -47,6 +53,11 @@ export function createKeyTrail() {
       const row = { key: typing ? 'typing' : String(e.key || '?').slice(0, 20), at: now, on: elementName(e.target), trusted: e.isTrusted !== false, repeat: e.repeat === true };
       if (e.type === 'keydown') down = row;
       else up = row;
+      // A movement press (not its auto-repeat), kept past the typing that follows it.
+      if (e.type === 'keydown' && !typing && !row.repeat && MOVE_KEYS.has(e.key)) {
+        moved = row;
+        moves += 1;
+      }
     },
     /** js/held-keys.js let every held key go (`why`: blur, hidden, contextmenu, field, ...). */
     released(why, now = Date.now()) {
@@ -54,10 +65,10 @@ export function createKeyTrail() {
     },
     /** The line, from what game.js knows now (keyLine's `state`). */
     line(state = {}, now = Date.now()) {
-      return keyLine({ down, up, released }, state, now);
+      return keyLine({ down, up, released, moved, moves }, state, now);
     },
     /** Tests and QA: what is kept. */
-    snapshot: () => ({ down, up, released }),
+    snapshot: () => ({ down, up, released, moved, moves }),
   };
 }
 
@@ -69,20 +80,33 @@ function eventWords(row, now) {
 }
 
 /**
- * PURE: "keys: down ArrowLeft 2.1s ago on CANVAS#; up ArrowLeft 1.4s ago on CANVAS#; held none; let go blur
- * 30.2s ago; focus BODY#; blocked none". `state`: { held: the keys held, focused: the active element,
- * blocked: inputBlockReason's answer ('' none) }.
+ * PURE: "keys: down ArrowLeft 2.1s ago on CANVAS#; up ArrowLeft 1.4s ago on CANVAS#; moved ArrowLeft 2.1s ago
+ * on CANVAS# (4 since load); held none; let go blur 30.2s ago; focus BODY#; blocked none". `state`: { held: the
+ * keys held, focused: the active element, blocked: inputBlockReason's answer ('' none) }.
  */
-export function keyLine({ down = null, up = null, released = null } = {}, { held = [], focused = null, blocked = '' } = {}, now = Date.now()) {
+export function keyLine({ down = null, up = null, released = null, moved = null, moves = 0 } = {}, { held = [], focused = null, blocked = '' } = {}, now = Date.now()) {
   const keys = [...(held || [])].map((k) => String(k).slice(0, 20));
   const heldWords = keys.length ? `${keys.slice(0, HELD_MAX).join(' ')}${keys.length > HELD_MAX ? ` +${keys.length - HELD_MAX}` : ''}` : 'none';
   const parts = [
     `down ${eventWords(down, now)}`,
     `up ${eventWords(up, now)}`,
+    `moved ${eventWords(moved, now)} (${Math.max(0, Math.floor(Number(moves) || 0))} since load)`,
     `held ${heldWords}`,
     `let go ${released ? `${released.why} ${ago(released.at, now)}` : 'never'}`,
     `focus ${elementName(focused)}`,
     `blocked ${String(blocked || '').slice(0, 40) || 'none'}`,
   ];
   return `keys: ${parts.join('; ')}`.slice(0, KEY_LINE_MAX);
+}
+
+/**
+ * #1209 (b): a press on the street gives the game the keyboard when nothing has it (the page's body, or an
+ * element no longer on the page): iPad WebKit sends a hardware keyboard's keys only to a focused element,
+ * and a canvas tapped there is not focused by the tap. Never takes it from a text field or an open sheet
+ * (anything else focused keeps it). PURE: `active` document.activeElement, `doc` the document.
+ */
+export function streetPressTakesFocus(active, doc = globalThis.document) {
+  if (!active) return true;
+  if (active === doc?.body || active === doc?.documentElement) return true;
+  return active.isConnected === false;
 }
