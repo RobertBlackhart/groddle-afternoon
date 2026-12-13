@@ -31,10 +31,10 @@ import {
   pushSample,
   sampleTrack,
   socketUrl,
-} from '../public/js/realtime-client.js?v=c21345b9';
-import { createMinnAccount } from '../public/js/minn-account.js?v=428d554c';
-import { emoteCommand, lookOf, poseOf, realtimeFeature, sharedStreet, statusText } from '../public/js/features/realtime-feature.js?v=1b6fd614';
-import { FEATURES } from '../public/js/features/index.js?v=13a548d6';
+} from '../public/js/realtime-client.js?v=b5c17006';
+import { createMinnAccount } from '../public/js/minn-account.js?v=be3229b1';
+import { emoteCommand, lookOf, poseOf, realtimeFeature, sharedStreet, statusText } from '../public/js/features/realtime-feature.js?v=f0688e6d';
+import { FEATURES } from '../public/js/features/index.js?v=3d9586b8';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

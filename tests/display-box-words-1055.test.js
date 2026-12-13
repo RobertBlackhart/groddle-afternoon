@@ -24,14 +24,14 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import '../public/js/features/index.js?v=13a548d6'; // the item catalog
-import { DISPLAY_LOSES, createHomeDecorState, displayDeposit, displayKeepsWords, displayRefusal, displayWithdraw, normalizeHomeDecorState } from '../public/js/home-decor.js?v=a723e86b';
-import { STORAGE_TEXT, applyOwnerOp, sdbSelling, sdbUntradeable, sdbVerbs, setSdbPrice, takeSoldCopies } from '../public/js/home-storage.js?v=22de6cb0';
-import { canBeTraded } from '../public/js/tradeable.js?v=c37f3923';
-import { arrivedCopies, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../public/js/box-copies.js?v=721f9c1f';
-import { boxCopyWords } from '../public/js/features/home-storage-feature.js?v=a924ac59';
+import '../public/js/features/index.js?v=3d9586b8'; // the item catalog
+import { DISPLAY_LOSES, createHomeDecorState, displayDeposit, displayKeepsWords, displayRefusal, displayWithdraw, normalizeHomeDecorState } from '../public/js/home-decor.js?v=9c920f8f';
+import { STORAGE_TEXT, applyOwnerOp, sdbSelling, sdbUntradeable, sdbVerbs, setSdbPrice, takeSoldCopies } from '../public/js/home-storage.js?v=5537f5cb';
+import { canBeTraded } from '../public/js/tradeable.js?v=bb75d227';
+import { arrivedCopies, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../public/js/box-copies.js?v=2c1601c0';
+import { boxCopyWords } from '../public/js/features/home-storage-feature.js?v=49d53be3';
 import { sdbHoverLabel } from '../public/js/enter-chooser.js?v=d5cd5856';
-import { TOOL_CONDITION_CATALOG, bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=a4443966';
+import { TOOL_CONDITION_CATALOG, bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=281b0431';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 
@@ -180,23 +180,45 @@ describe('#1055: the box names each copy (hover, its list, the buy window)', () 
   });
 });
 
-describe('#1055: a Book and the Groddle Gazette go in to be shown, never sold (no price nobody can pay)', () => {
-  // Neither is in the trade table (the server's trade.go and the site's Economy carry no Book or Gazette):
-  // a Book's pages keep their writers, and one Gazette a player a day gates a treehouse purchase.
-  for (const [cls, plural] of [['book', 'Books'], ['groddle_gazette', 'Groddle Gazettes']]) {
-    it(`${cls}: goes in, keeps its words, and a price is refused in plain words`, () => {
-      assert.equal(canBeTraded(cls), false);
-      assert.equal(displayRefusal(box, cls), null, 'the box still shows it');
-      const b = { classTsid: 'bag_furniture_sdb', display: { classTsid: cls, count: 1, plural, tags: [cls === 'book' ? { title: 'Herbs', pages: [] } : 12] } };
-      assert.equal(sdbUntradeable(b), true);
-      const r = setSdbPrice({ ...b }, 25);
-      assert.deepEqual([r.ok, r.reason, r.msg], [false, 'untradeable', `Not for sale: ${plural} can't be traded.`]);
-      assert.equal(sdbSelling({ ...b, selling: true, price: 25 }), false, 'a price set before is not a sale');
-      const visitor = sdbVerbs({ ...b, selling: true, price: 25 }, { owner: false })[0];
-      assert.equal(visitor.enabled, false, 'a visitor cannot buy it');
-      assert.doesNotMatch(r.msg, /_|\u2014/);
-    });
-  }
+describe('#1055: the Groddle Gazette goes in to be shown, never sold (no price nobody can pay)', () => {
+  // Not in the trade table (the server's trade.go and the site's Economy carry no Gazette): one Gazette a
+  // player a day gates a treehouse purchase.
+  it('groddle_gazette: goes in, keeps its words, and a price is refused in plain words', () => {
+    const cls = 'groddle_gazette';
+    assert.equal(canBeTraded(cls), false);
+    assert.equal(displayRefusal(box, cls), null, 'the box still shows it');
+    const b = { classTsid: 'bag_furniture_sdb', display: { classTsid: cls, count: 1, plural: 'Groddle Gazettes', tags: [12] } };
+    assert.equal(sdbUntradeable(b), true);
+    const r = setSdbPrice({ ...b }, 25);
+    assert.deepEqual([r.ok, r.reason, r.msg], [false, 'untradeable', "Not for sale: Groddle Gazettes can't be traded."]);
+    assert.equal(sdbSelling({ ...b, selling: true, price: 25 }), false, 'a price set before is not a sale');
+    const visitor = sdbVerbs({ ...b, selling: true, price: 25 }, { owner: false })[0];
+    assert.equal(visitor.enabled, false, 'a visitor cannot buy it');
+    assert.doesNotMatch(r.msg, /_|\u2014/);
+  });
+});
+
+describe('2026-12-12: a Book is sold from a box as any item, once its words can travel (its site key)', () => {
+  const words = { title: 'Herbs', pages: [{ title: 'Mint', body: 'Mint grows.', by: 'player' }] };
+  it('a Book with its key: priced, sold, a visitor may buy it', () => {
+    assert.equal(canBeTraded('book'), true);
+    const b = { classTsid: 'bag_furniture_sdb', display: { classTsid: 'book', count: 1, plural: 'Books', tags: [{ ...words, key: '0123456789abcdef' }] } };
+    assert.equal(sdbUntradeable(b), false);
+    const priced = { ...b };
+    assert.equal(setSdbPrice(priced, 25).ok, true);
+    assert.equal(sdbSelling(priced), true);
+  });
+  it('one bound before Books travelled (words, no key) is not for sale until it goes back through the pack', () => {
+    const b = { classTsid: 'bag_furniture_sdb', display: { classTsid: 'book', count: 1, plural: 'Books', tags: [words] } };
+    assert.equal(displayRefusal(box, 'book'), null, 'the box still shows it');
+    assert.equal(sdbUntradeable(b), true);
+    const r = setSdbPrice({ ...b }, 25);
+    assert.deepEqual([r.ok, r.reason, r.msg], [false, 'untradeable', 'Not for sale yet: take that book out and put it back, so its pages can travel.']);
+    assert.equal(sdbSelling({ ...b, selling: true, price: 25 }), false);
+    assert.equal(sdbVerbs({ ...b, selling: true, price: 25 }, { owner: false })[0].enabled, false);
+    const blank = { classTsid: 'bag_furniture_sdb', display: { classTsid: 'book', count: 1, plural: 'Books', tags: [null] } };
+    assert.equal(sdbUntradeable(blank), false, 'a blank Book has no words to lose');
+  });
 });
 
 // #1091 (Austin 2026-12-08): elements go in a box again (tests/sdb-elements-1091.test.js), so they left this list.

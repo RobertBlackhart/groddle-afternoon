@@ -6,9 +6,14 @@
  *
  * - Bind: the pack's Note offers "Bind into a book": pick written notes in page order, give a title,
  *   and they become one Book (the notes go). Anywhere, solo or online.
- * - Read: a Book in the pack (or lying on your own ground) reads page by page, a cover first, each page
- *   with who wrote it. One the site keeps (it has been on a Bookcase) and somebody else wrote a page of
- *   can be Reported, as a note on the shared ground can.
+ * - Read: a Book in the pack (or lying on the ground, yours or shared, or on a shelf of the home you
+ *   visit) reads page by page, a cover first, each page with who wrote it. One the site keeps and
+ *   somebody else wrote a page of can be Reported, as a note on the shared ground can.
+ * - Travel (Austin 2026-12-12: a Book goes everywhere a normal item goes): online, each Book of the pack
+ *   with no site key is published (js/book-travel.js; groddle-afternoon-site src/Books.php), and one that
+ *   came as a key alone reads its words from the site, so every path carries a Book as its key
+ *   (js/copy-tags.js `book`). Until a Book has its key, the paths to another player say BOOK_WAIT
+ *   (js/kept-with-you.js setBookWait).
  * - The Bookcase on a hall's street (only halls in js/group-hall-lot.js OPEN_HALL_STREETS; the hall
  *   is members only): browse its Books by title and author, read them, take one out (the first has
  *   it; who took what is logged and shown), shelve one of yours. Online only; the site checks the
@@ -26,7 +31,7 @@
 
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
-import { copyForVerb, copyTags, setCopyTag, takeToolCopy, canUseTool, useToolCondition } from '../tools.js?v=a4443966';
+import { copyForVerb, copyTags, setCopyTag, takeToolCopy, canUseTool, useToolCondition } from '../tools.js?v=281b0431';
 import { NOTE_CLASS, noteContent, PAPER_CLASS, PENMANSHIP_SKILL, QUILL_CLASS } from '../street-furniture.js?v=24211293';
 import { carriedNoteList, takeCarriedNote, giveCarriedNote } from './street-furniture-feature.js?v=fce8a6b6';
 import { BOOK_ART, BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, bindBook, bookFromSite, bookReportable, cleanBookWords, noteHasWords, readerLeaves, shelvePayload, BOOK_COVER_LABELS, bookCover, bookIcon, copyBook, copyBookVerb, notesFromBook, unbindBookVerb } from '../books.js?v=c97fb999';
@@ -38,6 +43,8 @@ import { floorYAt } from '../group-hall-lot.js?v=6aaf64ca';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
+import { BOOK_TRAVEL_RETRY_MS, bookAwaitsWords, bookNeedsKey, bookOp, findCopy, nextBookTask, publishBody, wordsFromRecord } from '../book-travel.js?v=4434b16c';
+import { BOOK_WAIT, setBookWait } from '../kept-with-you.js?v=746961f2';
 import { HALL_DEMO_GROUP, hallDemo, hallDemoLevel } from '../hall-demo.js?v=eaad02ca';
 import { hallOwnerOf } from '../group-hall-street.js?v=3240d738';
 
@@ -86,6 +93,75 @@ function publish(engine) {
   engine?.setData?.('hallBookcase', pieces ? (pieces.bookcase.root?.visible === false ? 'annex' : 'shown') : '');
   engine?.setData?.('hallBooksAt', pieces ? `${Math.round(pieces.bookcase.x)},${Math.round(pieces.bookcase.y)}|${Math.round(pieces.charter.x)},${Math.round(pieces.charter.y)}` : '');
   engine?.setData?.('books', String(engine?.inv ? countItem(engine.inv, BOOK_CLASS) : 0));
+}
+
+// ---------------------------------------------------------------------------
+// A Book between players (js/book-travel.js)
+// ---------------------------------------------------------------------------
+
+const travel = { busy: false, at: 0, later: new Map() };
+const TRAVEL_EVERY_MS = 1000;
+
+/** The pack's Book copies' words as kept (not cleaned: a copy waiting for its words is a key alone). */
+function packBookTags(engine) {
+  if (!engine?.toolState || !engine.inv || countItem(engine.inv, BOOK_CLASS) <= 0) return [];
+  return copyTags(engine.toolState, BOOK_CLASS);
+}
+
+/** Online, the line the paths to another player say while a Book of the pack has no key yet ('' once none waits). */
+function bookWaitLine() {
+  const engine = engineRef;
+  if (!mp(engine)) return '';
+  return packBookTags(engine).some(bookNeedsKey) ? BOOK_WAIT : '';
+}
+setBookWait(bookWaitLine);
+
+/** Puts a copy's new words back on the copy that had `was`, wherever it is in the pack now. */
+function settleCopy(engine, was, next) {
+  const at = findCopy(packBookTags(engine), was);
+  if (at < 0 || !next || !engine.toolState) return false;
+  setCopyTag(engine.toolState, BOOK_CLASS, at, next);
+  engine.refreshPack?.();
+  engine.save?.();
+  return true;
+}
+
+/** One step for the pack's Books online, at most one call at a time and a second apart: publish one, or read one's words. */
+function tendBookTravel(engine, now = Date.now()) {
+  if (!mp(engine) || travel.busy || now - travel.at < TRAVEL_EVERY_MS) return;
+  travel.at = now;
+  const site = siteAccount(engine);
+  if (!site?.publishBook || !site?.book) return;
+  const key = (t) => JSON.stringify(t ?? null);
+  const task = nextBookTask(packBookTags(engine), (t) => (travel.later.get(key(t)) || 0) > now);
+  if (!task) return;
+  travel.busy = true;
+  const done = (ok, why = '') => {
+    travel.busy = false;
+    if (!ok) travel.later.set(key(task.tag), now + BOOK_TRAVEL_RETRY_MS);
+    last = ok ? `${task.kind}:ok` : `${task.kind}:${why || 'failed'}`;
+    publish(engine);
+  };
+  const call = task.kind === 'publish'
+    ? site.publishBook({ op: bookOp(), book: publishBody(task.tag) }).then((out) => (out?.status === 'published' ? out.book : null))
+    : site.book(task.tag.key);
+  Promise.resolve(call).then((record) => {
+    const next = record ? wordsFromRecord(record, myId(engine), task.kind === 'publish' ? cleanBookWords(task.tag) : task.tag) : null;
+    done(Boolean(next) && settleCopy(engine, task.tag, next), next ? 'moved' : 'empty');
+  }, (err) => done(false, String(err?.data?.why || err?.status || 'offline')));
+}
+
+/** A Book's words to read: as kept, or, for a copy that came as a key alone, read from the site first. */
+async function bookToRead(engine, tag) {
+  const words = cleanBookWords(tag);
+  if (words || !bookAwaitsWords(tag)) return words;
+  const site = siteAccount(engine);
+  if (!site?.book) return null;
+  try {
+    return wordsFromRecord(await site.book(tag.key), myId(engine), tag);
+  } catch {
+    return null;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -155,7 +231,7 @@ function openBind(engine) {
 /** The Book copy a pack verb is about (the one picked, else the first) and its words. */
 function heldBook(engine, copy = null) {
   const at = Math.max(0, copyForVerb(engine?.toolState, BOOK_CLASS, copy ?? null));
-  return { at, words: packBooks(engine)[at] || null };
+  return { at, words: packBooks(engine)[at] || null, tag: packBookTags(engine)[at] ?? null };
 }
 
 /** Whether the pack has no room for `count` of a class once `inv` changes (bags-feature packRoom). */
@@ -804,6 +880,8 @@ export const hallBooksFeature = {
   },
 
   onTick(_dtMs, _now, engine) {
+    if (engine) engineRef = engine;
+    tendBookTravel(engine);
     if (pieces) {
       nameCharter(engine);
       syncBookcase(engine);
@@ -835,11 +913,13 @@ export const hallBooksFeature = {
       return [{ id: 'bind_book', label: BOOK_TEXT.bindVerb, tooltip: BOOK_TEXT.bindTip, enabled: any, reason: any ? '' : BOOK_TEXT.bindNone }];
     }
     if (classTsid === BOOK_CLASS) {
-      const { words } = heldBook(engine, opts.copy);
+      const { words, tag } = heldBook(engine, opts.copy);
       const copy = copyBookVerb(words, copyCtx(engine, words));
       const unbind = unbindBookVerb(words, unbindCtx(engine)(words));
+      // A Book that came as its key alone reads once its words come from the site (tendBookTravel).
+      const readable = Boolean(words) || (mp(engine) && bookAwaitsWords(tag));
       return [
-        { id: 'read_book', label: BOOK_TEXT.readVerb, tooltip: BOOK_TEXT.readTip, enabled: Boolean(words), reason: words ? '' : 'It is blank :(', primary: Boolean(words) },
+        { id: 'read_book', label: BOOK_TEXT.readVerb, tooltip: BOOK_TEXT.readTip, enabled: readable, reason: readable ? '' : 'It is blank :(', primary: readable },
         { id: copy.id, label: copy.label, tooltip: copy.tooltip, enabled: copy.enabled, reason: copy.reason },
         { id: unbind.id, label: unbind.label, tooltip: unbind.tooltip, enabled: unbind.enabled, reason: unbind.reason },
         { id: 'book_cover', label: BOOK_TEXT.coverVerb, tooltip: BOOK_TEXT.coverTip, enabled: Boolean(words), reason: words ? '' : 'It is blank :(' },
@@ -854,8 +934,9 @@ export const hallBooksFeature = {
       return true;
     }
     if (classTsid === BOOK_CLASS && verbId === 'read_book') {
-      const { words } = heldBook(engine, opts.copy);
+      const { words, tag } = heldBook(engine, opts.copy);
       if (words) readBook(engine, words);
+      else bookToRead(engine, tag).then((w) => (w ? readBook(engine, w) : engine.toast?.(BOOK_TEXT.unreadable, 2400)));
       return true;
     }
     if (classTsid === BOOK_CLASS && verbId === 'copy_book') {
@@ -886,23 +967,37 @@ export const hallBooksFeature = {
     return book?.title ? { label: book.title, kind: 'Book', one: true, wrap: true } : null;
   },
 
-  /** A Book of your own lying on the ground reads there too. */
+  /**
+   * A Book lying on the ground reads there too: your own, one on shared ground, one the owner set on a
+   * shelf of the home you visit (Austin 2026-12-12; those come as a key, their words read from the site).
+   */
   decorateVerbs(target, verbs, engine) {
-    if (!Array.isArray(verbs) || target?.classId !== 'dropped_item' || target.state?.classTsid !== BOOK_CLASS || target.state?.shared) return null;
-    const words = groundBook(target, engine);
-    return [...verbs, { id: BOOK_READ_GROUND, label: 'read', tooltip: BOOK_TEXT.readTip, enabled: Boolean(words), reason: words ? '' : 'It is blank :(', sort: 14, energy: 0, durationMs: 0 }];
+    if (!Array.isArray(verbs) || target?.classId !== 'dropped_item' || target.state?.classTsid !== BOOK_CLASS) return null;
+    const tag = groundBook(target, engine);
+    const ok = Boolean(cleanBookWords(tag)) || bookAwaitsWords(tag);
+    return [...verbs, { id: BOOK_READ_GROUND, label: 'read', tooltip: BOOK_TEXT.readTip, enabled: ok, reason: ok ? '' : 'It is blank :(', sort: 14, energy: 0, durationMs: 0 }];
   },
 
   runVerbOverride(target, verbId, engine) {
     if (verbId !== BOOK_READ_GROUND || target?.state?.classTsid !== BOOK_CLASS) return null;
-    const words = groundBook(target, engine);
+    const tag = groundBook(target, engine);
+    const words = cleanBookWords(tag);
     if (words) readBook(engine, words);
+    else bookToRead(engine, tag).then((w) => (w ? readBook(engine, w) : engine.toast?.(BOOK_TEXT.unreadable, 2400)));
     return true;
   },
 
   restore(_slice, engine) {
     engineRef = engine;
     ensureItems();
+  },
+
+  /** Tests: one step of a Book's travel now (js/book-travel.js), and what it did. */
+  _tendBookTravel(engine, now) {
+    tendBookTravel(engine, now);
+  },
+  _travel() {
+    return { busy: travel.busy, last, wait: bookWaitLine() };
   },
 
   /** Tests: the site account (a fake), the pieces and the state. */
@@ -914,6 +1009,9 @@ export const hallBooksFeature = {
   },
   _reset() {
     account = null;
+    travel.busy = false;
+    travel.at = 0;
+    travel.later.clear();
     pieces = null;
     shelfCount = 0;
     last = '';
@@ -923,10 +1021,12 @@ export const hallBooksFeature = {
   },
 };
 
+/** A Book on the ground's words as kept: your own ground's row, else the stack's own (shared, or a visited home's shelf). */
 function groundBook(target, engine) {
   const id = target.state?.id || target.worldItemId;
   const record = ownGroundRows(engine, engine?.dropTsid).find((r) => r.id === id && r.classTsid === BOOK_CLASS);
-  return record && Array.isArray(record.tags) ? cleanBookWords(record.tags[0]) : null;
+  if (record && Array.isArray(record.tags)) return record.tags[0] ?? null;
+  return Array.isArray(target.state?.tags) ? target.state.tags[0] ?? null : null;
 }
 
 // Keep the catalog row's words even when ITEM_CATALOG was rebuilt before this module ran.

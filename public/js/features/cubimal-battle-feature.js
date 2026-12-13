@@ -31,7 +31,7 @@
 
 import { addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { copyForVerb, copyTag, setCopyTag, takeToolCopy } from '../tools.js?v=a4443966';
+import { copyForVerb, copyTag, setCopyTag, takeToolCopy } from '../tools.js?v=281b0431';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=f9679421';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=03f6e4ae';

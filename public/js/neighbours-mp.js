@@ -24,16 +24,17 @@
  * Solo never loads any of this: solo's neighbours are js/neighbours.js.
  */
 
-import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=1e5887ed';
+import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=0bba4744';
 import { normalizeParcelBox, stackCopy } from './butler.js?v=d131952b';
-import { normalizeVisitGnomes } from './garden-gnome.js?v=09fe1ff9';
-import { normalizeVisitIcons } from './giant-icons.js?v=b3d45050';
-import { GIFT_WRAPPED } from './gifts.js?v=298c6114';
-import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=7255bd94';
-import { housePlace, isHousePlace } from './home-floors.js?v=71862547';
+import { normalizeVisitGnomes } from './garden-gnome.js?v=382f0de3';
+import { normalizeVisitIcons } from './giant-icons.js?v=2223d3f9';
+import { GIFT_WRAPPED } from './gifts.js?v=013b08bf';
+import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=a0af3f29';
+import { housePlace, isHousePlace } from './home-floors.js?v=607e3cc3';
 import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=5619ddf8';
 import { blockOf, lotHouseOf } from './quarter.js?v=750492fb';
 import { isLotHouseSprite } from './lot-houses.js?v=e9af4677';
+import { cleanCopyTag } from './tools.js?v=281b0431';
 
 /** The realtime server's street for a player's home street (homes.go). */
 export const HOME_STREET_PREFIX = 'HOME_';
@@ -686,7 +687,7 @@ export function ownerStackLock(classTsid) {
   return classTsid === GIFT_WRAPPED ? OWNER_STACK_TEXT.giftBox : OWNER_STACK_TEXT.locked;
 }
 
-/** The site's rows, checked: [{ id, place: 'house' | 'house:<1|2>' | 'tower:<n>', c, n, x, y, on? }]. */
+/** The site's rows, checked: [{ id, place: 'house' | 'house:<1|2>' | 'tower:<n>', c, n, x, y, on?, t? }] (t: a Book's key). */
 export function normalizeOwnerStacks(rows) {
   if (!Array.isArray(rows)) return [];
   const out = [];
@@ -698,7 +699,10 @@ export function normalizeOwnerStacks(rows) {
     const y = Number(r?.y);
     const place = String(r?.place ?? '');
     if (!/^[A-Za-z0-9_-]{1,40}$/.test(id) || !/^[a-z0-9_]{1,64}$/.test(c) || !(n >= 1 && n <= 9999) || !Number.isFinite(x) || !Number.isFinite(y) || !(/^tower:[0-9]$/.test(place) || isHousePlace(place))) continue;
-    out.push({ id, place, c, n, x: Math.round(x), y: Math.round(y), ...(Number.isInteger(r?.on) && r.on > 0 ? { on: r.on } : {}) });
+    // A Book's key (Austin 2026-12-12: the site's Neighbours::stackRows sends it, as a Book travels), so a
+    // visitor sees its cover and reads it (features/hall-books-feature.js reads its words from the site).
+    const t = n === 1 && c === 'book' && r?.t != null ? cleanCopyTag(c, r.t) : null;
+    out.push({ id, place, c, n, x: Math.round(x), y: Math.round(y), ...(Number.isInteger(r?.on) && r.on > 0 ? { on: r.on } : {}), ...(t != null ? { t } : {}) });
     // The site's STACKS_MAX (1000) for each of 13 rooms: the house's 3 floors and the Tower's 10.
     if (out.length >= 13000) break;
   }
@@ -732,6 +736,7 @@ export function ownerStacksFor(view, room, { floor = 0, roomX = 0, tsid = '' } =
     // R57: on a piece of the owner's (a shelf, a table) it keeps its height there; every other stack
     // settles onto the floor under it (game.js restingStackY).
     ...(r.on != null ? { on: r.on } : {}),
+    ...(r.t != null ? { t: r.t, tags: [r.t] } : {}),
     droppedAt: 0,
     ownerLocked: true,
     subtitle: `${DROP_TEXT.by(name)} · ${r.n} in this pile`,

@@ -9,16 +9,21 @@
  * js/street-furniture.js noteWords), so a page names the player who wrote it, never the one binding
  * it. A Book is one to a stack (stackmax 1) and keeps its words on its copy (js/tools.js `book`,
  * js/copy-tags.js BOOK_RULES), so it goes whole wherever you keep it: the pack, the ground, a cabinet,
- * a bag, a Moving Box (js/whole-stack.js). It is no tradeable class (not in GameServerJS, so not in the
- * trade table): the Bookcase is the way a Book reaches another player, and there the site keeps its
- * words, word-filtered, and checks each page's writer (groddle-afternoon-site src/HallLibrary.php).
+ * a bag, a Moving Box (js/whole-stack.js).
+ *
+ * Online a Book goes everywhere a normal item goes (Austin 2026-12-12, reversing #1201 #1207): dropped on
+ * shared ground or a home's floor, set on a shelf, given, traded, mailed, auctioned. It is a tradeable
+ * class the remake adds to the trade table (tools/build-realtime-trade.mjs), and its words travel as its
+ * site key alone (js/copy-tags.js `book`, js/book-travel.js): the site keeps them, word-filtered, with
+ * each page's writer checked once (groddle-afternoon-site src/Books.php, src/HallLibrary.php), and a
+ * Bookcase shelves the same record.
  *
  * Art: Tiny Speck's own book, the k04_book_01_blue deco from the giant's living room (Eesti, CC0
  * tinyspeck/glitch-locations), trimmed and scaled to a pack icon by tools/book-art/build.mjs. No
  * glitch-items or OGA item is a book.
  */
 
-import { BOOK_COVERS, BOOK_COVER_DEFAULT, BOOK_RULES, COPY_TAG_JSON_MAX, cleanBookCover, cleanCopyTagOf } from './copy-tags.js?v=e64db6b6';
+import { BOOK_COVERS, BOOK_COVER_DEFAULT, BOOK_RULES, COPY_TAG_JSON_MAX, cleanBookCover, cleanBookStore } from './copy-tags.js?v=2ec9ee5a';
 import { NOTE_TEXT, PENMANSHIP_SKILL } from './street-furniture.js?v=24211293';
 
 export const BOOK_CLASS = 'book';
@@ -84,6 +89,8 @@ export const BOOK_TEXT = Object.freeze({
   bound: (title) => `You bound your notes into a book: ${title}.`,
   readVerb: 'Read',
   readTip: 'Read it, page by page',
+  // Ours (2026-12-12): a Book that came as its key alone, while the site does not answer with its words.
+  unreadable: "That book's pages can't be reached right now. Try again in a moment.",
   kicker: 'Book',
   cover: 'Cover',
   page: (i, n) => `Page ${i} of ${n}`,
@@ -122,9 +129,9 @@ export const BOOK_TEXT = Object.freeze({
 
 const BY_OTHER = /^player:(\d{1,15})$/;
 
-/** A Book's words as its copy keeps them (js/copy-tags.js cleanBook), or null. */
+/** A Book's words as its copy keeps them (js/copy-tags.js cleanBookStore), or null. */
 export function cleanBookWords(words) {
-  return cleanCopyTagOf('book', words);
+  return cleanBookStore(words);
 }
 
 /**
@@ -238,6 +245,7 @@ export function shelvePayload(book = {}) {
     }),
   };
   if (book.key) out.key = book.key;
+  if (book.from) out.from = book.from;
   // I428: the cover colour goes with it (the site keeps it beside the words; blue when none).
   out.cover = bookCover(book);
   return out;
@@ -326,7 +334,8 @@ export function copyBookVerb(words, ctx = {}) {
 
 /**
  * The copy: a new Book with the same title, pages (titles, words, writers) and cover, bound now. It is
- * a new Book, so it has no site key (the Bookcase keeps it as a book of its own). Each page is marked
+ * a new Book, so it has no site key (the Bookcase keeps it as a book of its own), but it names the record it
+ * was copied from (`from`), so the site can tell its pages' writers are the original's. Each page is marked
  * copied by the player, as Copy on a note marks its copy (copyNote, I202; callfixes), so unbound it is
  * a copy. Costs one Paper and one Quill use a page.
  */
@@ -336,7 +345,7 @@ export function copyBook(words, ctx = {}, { now = Date.now() } = {}) {
   const { key, ...rest } = cleanBookWords(words);
   const copier = typeof ctx.playerId === 'string' && BY_OTHER.test(ctx.playerId) ? ctx.playerId : 'player';
   const pages = rest.pages.map(({ copiedBy, copierName, ...p }) => ({ ...p, copiedBy: copier }));
-  const book = cleanBookWords({ ...rest, pages, boundAt: now });
+  const book = cleanBookWords({ ...rest, ...(key ? { from: key } : {}), pages, boundAt: now });
   return { ok: true, book, costs: { paper: verb.pages, quillWear: verb.pages } };
 }
 

@@ -27,12 +27,12 @@ import {
   hallDemoSite,
   hallLive,
   setHallDemo,
-} from '../public/js/hall-demo.js?v=eaad02ca';
-import { mergeHalls, rowFromServer } from '../public/js/street-jobs-mp.js?v=11dbc573';
-import { hallUpgradeBegun } from '../public/js/group-hall-upgrades.js?v=88940771';
+} from '../public/js/hall-demo.js?v=f8c4f10e';
+import { mergeHalls, rowFromServer } from '../public/js/street-jobs-mp.js?v=60b03ebf';
+import { hallUpgradeBegun } from '../public/js/group-hall-upgrades.js?v=ce1eb5ae';
 import { oneClickChoice } from '../public/js/world-context-menu.js?v=347092d0';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=3240d738';
-import { setHallFeatures } from '../public/js/group-hall-lot.js?v=6aaf64ca';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=ca63477f';
+import { setHallFeatures } from '../public/js/group-hall-lot.js?v=ace1c13a';
 
 // The hall demo turns the held-back hall work on in its page (js/group-hall-lot.js HALL_QA_PARAMS); so do these tests.
 setHallFeatures(true);

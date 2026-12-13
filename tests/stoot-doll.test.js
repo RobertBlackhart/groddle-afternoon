@@ -26,7 +26,7 @@ import {
   dropInventoryStack,
   listDroppedStacks,
   pickupDroppedStack,
-} from '../public/js/world-items.js?v=545be03a';
+} from '../public/js/world-items.js?v=d896e0bc';
 import {
   createShrineState,
   listShrineDonationOptions,
@@ -36,7 +36,7 @@ import {
   createVendorSellQuote,
   listSellOffers,
   vendorSell,
-} from '../public/js/vendor.js?v=431a0540';
+} from '../public/js/vendor.js?v=2f853ddf';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

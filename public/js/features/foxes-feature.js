@@ -49,7 +49,7 @@
 
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
-import { getToolCondition } from '../tools.js?v=a4443966';
+import { getToolCondition } from '../tools.js?v=281b0431';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=65ffca81';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=f9679421';
@@ -87,8 +87,8 @@ import {
   rangerGreeting,
   splitConversation,
   stepFox,
-} from '../foxes.js?v=df304dd2';
-import { FOX_FLURRY_COUNTER, foxLegFrom, foxOnLeg, igniteBaitXs, normalizeBaits, normalizeFoxes, preserveOverCapacity, serverId } from '../foxes-mp.js?v=255b8115';
+} from '../foxes.js?v=f6c9986f';
+import { FOX_FLURRY_COUNTER, foxLegFrom, foxOnLeg, igniteBaitXs, normalizeBaits, normalizeFoxes, preserveOverCapacity, serverId } from '../foxes-mp.js?v=1aa5eb32';
 import { clockOffset } from '../street-creatures.js?v=6d734a4a';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';

@@ -19,15 +19,15 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { page } from './social-fake-dom.js';
-import { GIFT_WRAPPED, giftTag, giftTagId } from '../public/js/gifts.js?v=298c6114';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=745fc62e';
-import { DISPLAY_TEXT, createHomeDecorState, displayDeposit, displayQuestReward, displayRefusal, isDisplayBag, placeFurniture } from '../public/js/home-decor.js?v=28139b87';
+import { GIFT_WRAPPED, giftTag, giftTagId } from '../public/js/gifts.js?v=013b08bf';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=36ebaac4';
+import { DISPLAY_TEXT, createHomeDecorState, displayDeposit, displayQuestReward, displayRefusal, isDisplayBag, placeFurniture } from '../public/js/home-decor.js?v=9c920f8f';
 import { ITEM_CATALOG, addItem, countItem, removeItem } from '../public/js/inventory.js?v=a765eb41';
 import { isBagClass } from '../public/js/pack-slots.js?v=be7cf866';
-import { boxLoses } from '../public/js/box-copies.js?v=0ab939fd';
-import { cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=22de6cb0';
-import { bindToolInventory, copyTagKind, copyTags, createToolConditionState, normalizeToolConditionState, receiveToolCopy, setCopyTag, takeToolCopy } from '../public/js/tools.js?v=a4443966';
-import { createDroppedItemState, parseDroppedItemState, placeWholeStack, serializeDroppedItemState, takeDroppedRecord } from '../public/js/world-items.js?v=545be03a';
+import { boxLoses } from '../public/js/box-copies.js?v=2c1601c0';
+import { cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=5537f5cb';
+import { bindToolInventory, copyTagKind, copyTags, createToolConditionState, normalizeToolConditionState, receiveToolCopy, setCopyTag, takeToolCopy } from '../public/js/tools.js?v=281b0431';
+import { createDroppedItemState, parseDroppedItemState, placeWholeStack, serializeDroppedItemState, takeDroppedRecord } from '../public/js/world-items.js?v=d896e0bc';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

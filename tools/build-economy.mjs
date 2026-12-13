@@ -107,9 +107,9 @@ import { CUBIMAL_PACKAGE_IDS, CUBIMAL_SERIES } from '../public/js/cubimals.js?v=
 import { ARTIFACT_MAP, ARTIFACT_NECKLACES } from '../public/js/artifacts.js?v=46fed8a9';
 import { XP_FOR_LEVEL, currantRewardForLevel } from '../public/js/progression.js?v=05ff0260';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=4a85e7fe';
-import { SPINDLE_TOOLS } from '../public/js/making.js?v=d7cf18be';
-import { MACHINE_IDS } from '../public/js/machines.js?v=e54d35e1';
-import { GARDEN_SKILL_PACKAGES, SEED_CATALOG } from '../public/js/garden.js?v=1e5887ed';
+import { SPINDLE_TOOLS } from '../public/js/making.js?v=c3b0f1a7';
+import { MACHINE_IDS } from '../public/js/machines.js?v=7b1ad16e';
+import { GARDEN_SKILL_PACKAGES, SEED_CATALOG } from '../public/js/garden.js?v=0552abab';
 import { SKILL_PACKAGES } from '../public/js/skill-packages-data.js?v=cb4e9ab3';
 import { creditedMultiplayerQuests } from '../public/js/quests-mp.js?v=e697cec3';
 import { FURNITURE_STARTER_KIT } from '../public/js/homes-catalog.js?v=021ff424';
@@ -119,20 +119,21 @@ import { LEGALIZE_QUEST_ID } from '../public/js/legalize-it.js?v=a9688e95';
 import { GREEDY_STREET_SPIRIT_QUEST_ID, GREEDY_STREET_SPIRIT_REPEAT_ID } from '../public/js/greedy-street-spirit.js?v=b0ce2437';
 import { WINTER_WALK_QUEST_ID, WINTER_WALK_REPEAT_QUEST_ID } from '../public/js/winter-walk.js?v=2d2b2bac';
 import { SUMMERS_DAY_QUEST_ID, SUMMERS_DAY_REPEAT_QUEST_ID } from '../public/js/summers-day.js?v=74ea24e8';
-import { ROOK_QUEST_ID } from '../public/js/rook-woods.js?v=51f90813';
+import { ROOK_QUEST_ID } from '../public/js/rook-woods.js?v=005c21f2';
 import { ROOK_HALL_QUEST_ID, ROOK_HALL_START_QUEST_ID } from '../public/js/rook-museum.js?v=cc091e1c';
 import { DE_EMBIGGENIFY_QUEST_ID, DE_EMBIGGENIFY_PART2_QUEST_ID } from '../public/js/de-embiggenify.js?v=e4e87b16';
 import { PHANTOM_QUEST_ID, REMEMBER_QUEST_ID } from '../public/js/ghost-quest.js?v=98babb85';
 import { HOG_HAUL_QUEST_ID } from '../public/js/hog-haul.js?v=50d2e072';
 import { ILMENSKIE_QUEST_ID } from '../public/js/ilmenskie-quest.js?v=e7220e60';
 // G979: Buy a Bag starts with the first skill learned, without its prerequisites (learn_first_skill.js 74-76).
-import { FIRST_SKILL_QUEST_ID } from '../public/js/quest-offers.js?v=3aa89f30';
+import { FIRST_SKILL_QUEST_ID } from '../public/js/quest-offers.js?v=d7e1902b';
 import { CAMERA_OFFER } from '../public/js/snaps.js?v=91c14a74';
-import { GIFT_BOX_OFFER } from '../public/js/gifts.js?v=298c6114';
+import { GIFT_BOX_OFFER } from '../public/js/gifts.js?v=013b08bf';
 // #670: the classes a player keeps their own on shared ground (a note, a Still), which the site's house-floor move reads.
 // #927: the trades street scripts make with the player (Unnu Slight's dragon).
 import { streetRewardTransforms } from '../public/js/street-rewards.js?v=7fed7a86';
-import { KEPT_OWN } from '../public/js/drops-mp.js?v=7255bd94';
+import { KEPT_OWN } from '../public/js/drops-mp.js?v=a0af3f29';
+import { BOOK_CLASS, BOOK_LIMITS } from '../public/js/books.js?v=fb42010d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const OUT = sitePath('data', 'economy.json');
@@ -141,6 +142,9 @@ export const OUT = sitePath('data', 'economy.json');
 export const FALLBACK_VALUE = 1000;
 /** inc_stores.js storeAdjust: the most a haggler takes off (Harry the Haggler, 10%). */
 export const BEST_HAGGLE = 0.9;
+
+/** A Book's base cost to the ledger (ours): a Note's (items/note.js base_cost), the least a Book is bound from. */
+export const BOOK_BASE = Number(ITEM_BASE_COSTS.note) || 4;
 /** Ours (G905): the least unit value of a rare find that waits (d): a Musicblock is 360, the smallest gem 180. */
 export const RARE_VALUE = 100;
 /** Ours: the rolls a day a capped class's cap allows (times the most one roll gives). */
@@ -195,7 +199,10 @@ const CATALOGS = new Set([
 export function unitValue(classTsid) {
   // G982: a designed item (no GSJS file) has its base cost in its own table (js/pot-luck.js, js/pot-luck-feast.js).
   // #960: the made Trophy Case (ours, js/trophy-case-styles.js) the same way.
-  const base = Number(ITEM_BASE_COSTS[classTsid] ?? POT_LUCK_ITEMS[classTsid]?.baseCost ?? (classTsid === STUFFING ? STUFFING_ITEM.baseCost : classTsid === MADE_CASE ? MADE_CASE_ITEM.baseCost : 0)) || 0;
+  // A Book (ours, js/books.js; Austin 2026-12-12) has no price: a vendor never buys it (sellable false) and
+  // nothing sells one. The ledger counts it as one Note, the least it is bound from (BOOK_BASE), so a gain
+  // of one is cheap to the budget and never the fallback's 1,000 a Book read from Bookcase or pack.
+  const base = Number(ITEM_BASE_COSTS[classTsid] ?? POT_LUCK_ITEMS[classTsid]?.baseCost ?? (classTsid === STUFFING ? STUFFING_ITEM.baseCost : classTsid === MADE_CASE ? MADE_CASE_ITEM.baseCost : classTsid === BOOK_CLASS ? BOOK_BASE : 0)) || 0;
   return base > 0 ? Math.max(1, Math.round(base * BEST_HAGGLE)) : FALLBACK_VALUE;
 }
 
@@ -281,6 +288,12 @@ export function economyTransforms(tradeable) {
   }
   for (const [bead, n] of Object.entries(ARTIFACT_NECKLACES)) add(`necklace:${n.produces}`, { [bead]: n.required }, { [n.produces]: 1 });
   for (const t of streetRewardTransforms()) add(t.s, t.i, t.o, false, t.w);
+  // Books (ours, js/books.js): Bind makes one from written notes (one note at least), Copy from a sheet of
+  // Paper a page (one sheet at least), Unbind gives its pages back as notes (BOOK_LIMITS.pages at most), so
+  // none of them spends the earning budget.
+  add(`bind:${BOOK_CLASS}`, { note: 1 }, { [BOOK_CLASS]: 1 });
+  add(`copy:${BOOK_CLASS}`, { paper: 1 }, { [BOOK_CLASS]: 1 });
+  add(`unbind:${BOOK_CLASS}`, { [BOOK_CLASS]: 1 }, { note: BOOK_LIMITS.pages });
   for (const id of Object.keys(SEED_CATALOG).sort()) {
     const seed = SEED_CATALOG[id];
     const n = Math.max(1, Math.floor(Number(seed.produces) || 1));

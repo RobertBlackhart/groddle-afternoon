@@ -34,11 +34,11 @@ import {
 } from '../public/js/verb-responses.js?v=97df8351';
 import { VERB_RESPONSE_POOLS } from '../public/js/verb-responses-data.js?v=0777b59b';
 import { buildVerbResponses, render } from '../tools/build-verb-responses.mjs';
-import { runVerb } from '../public/content.js?v=46ad1cf2';
-import { createAnimalState } from '../public/js/animals.js?v=dea34683';
-import { createToolConditionState } from '../public/js/tools.js?v=a4443966';
+import { runVerb } from '../public/content.js?v=fc43b8a1';
+import { createAnimalState } from '../public/js/animals.js?v=e3a26be3';
+import { createToolConditionState } from '../public/js/tools.js?v=281b0431';
 import { setTrantTables, createTrantState } from '../public/js/trants.js?v=cf0fe1a3';
-import { createMineRock } from '../public/js/mining.js?v=8a842bb6';
+import { createMineRock } from '../public/js/mining.js?v=2990c86b';
 import { createInventory } from '../public/js/inventory.js?v=a765eb41';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

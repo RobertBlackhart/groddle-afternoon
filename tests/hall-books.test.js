@@ -23,17 +23,17 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, authorLine, bindBook, bookFromSite, bookReportable, pageFromNote, readerLeaves, shelvePayload } from '../public/js/books.js?v=c97fb999';
-import { COPY_TAG_JSON_MAX, COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/copy-tags.js?v=e64db6b6';
-import { arrivedCopyTag, bindToolInventory, copyTags, createToolConditionState, leavingCopyTag, setCopyTag } from '../public/js/tools.js?v=a4443966';
+import { BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, authorLine, bindBook, bookFromSite, bookReportable, pageFromNote, readerLeaves, shelvePayload } from '../public/js/books.js?v=fb42010d';
+import { COPY_TAG_JSON_MAX, COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/copy-tags.js?v=2ec9ee5a';
+import { arrivedCopyTag, bindToolInventory, copyTags, createToolConditionState, leavingCopyTag, setCopyTag } from '../public/js/tools.js?v=281b0431';
 import { addItem, countItem } from '../public/js/inventory.js?v=a765eb41';
-import { wholeStack } from '../public/js/whole-stack.js?v=58680695';
-import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, charterDate, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../public/js/group-hall-books.js?v=dec6aeb9';
+import { wholeStack } from '../public/js/whole-stack.js?v=d3dcafdd';
+import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, charterDate, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../public/js/group-hall-books.js?v=86810c5e';
 import { HALL_LAYOUT, DOON_LAYOUT, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=ca63477f';
 import { OPEN_HALL_STREETS, floorYAt, setHallFeatures } from '../public/js/group-hall-lot.js?v=ace1c13a';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=8dca383e';
-import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=57b0ed6b';
-import { FEATURES } from '../public/js/features/index.js?v=13a548d6';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=0d0c8f56';
+import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=6357bb8d';
+import { FEATURES } from '../public/js/features/index.js?v=3d9586b8';
 import { FakeEl, fakePixi } from './fake-scene.js';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -205,13 +205,13 @@ describe('a Book (js/books.js)', () => {
 describe('a Book keeps its words wherever you keep it (js/copy-tags.js, js/tools.js, js/whole-stack.js)', () => {
   const big = bindBook(Array.from({ length: 10 }, (_, i) => note(`Chapter ${i + 1}`, `${'Every word stays. '.repeat(55)}`.slice(0, 990))), 'A Long Book').book;
 
-  it('is a class that keeps words on its copy, one to a stack, never sold, donated or traded', () => {
+  it('is a class that keeps words on its copy, one to a stack, never sold or donated, traded as its key (Austin 2026-12-12)', () => {
     assert.equal(BOOK_ITEM.stackMax, 1);
     assert.equal(BOOK_ITEM.sellable, false);
     assert.equal(BOOK_ITEM.donatable, false);
     const trade = JSON.parse(read('public/assets/content/trade-items.json'));
-    assert.equal(JSON.stringify(trade).includes(`"${BOOK_CLASS}"`), false, 'not a tradeable class: the Bookcase is how a Book reaches another player');
-    assert.equal(Object.hasOwn(COPY_TAG_RULES, 'book'), false, 'the server and the site never clean a Book\'s words (they never travel as a copy\'s)');
+    assert.equal(JSON.stringify(trade).includes(`"${BOOK_CLASS}"`), true, 'a tradeable class: a Book goes everywhere a normal item goes');
+    assert.equal(Object.hasOwn(COPY_TAG_RULES, 'book'), true, 'the server and the site clean a Book\'s words to its key');
   });
 
   it('a long Book (more than the 6000 characters a copy kept before) survives the pack, a drop and a pickup, a cabinet', () => {
@@ -238,7 +238,7 @@ describe('a Book keeps its words wherever you keep it (js/copy-tags.js, js/tools
     assert.deepEqual(odd, { title: 'bT/b', pages: [{ title: 'p', body: 'b', by: '' }, { title: 'q', body: 'c', by: 'player:5', name: 'Someone' }] });
   });
 
-  it('never leaves as a copy\'s words for another player (it is no tradeable class)', () => {
+  it('with no key leaves whole (solo keeping); the server and the site keep only a key, so online it waits for one', () => {
     const inv = {};
     const state = createToolConditionState();
     bindToolInventory(state, inv);

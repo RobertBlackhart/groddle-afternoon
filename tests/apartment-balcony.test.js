@@ -43,16 +43,16 @@ const {
   placementCheck,
   quoteYardExpansion,
   removeCultivation,
-} = await import('../public/js/home-cultivation.js?v=afd1c8cf');
+} = await import('../public/js/home-cultivation.js?v=458d9aaa');
 const { APARTMENT, APARTMENT_TSID } = await import('../public/js/apartment.js?v=5619ddf8');
-const { BALCONY_CULT_TEXT, REMOVE_TEXT, cultivateModel, soilKeyMap, homesFeature, apartmentGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=6f743ad7');
-const { createGarden, harvestPlot, plotGivenBack, sowPlot, tickGarden, wetPlot } = await import('../public/js/garden.js?v=1e5887ed');
-const { mayTendBalcony } = await import('../public/js/neighbours-mp.js?v=2707fc1b');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=dce8e547');
-const { BAND_Z, depthZ } = await import('../public/js/item-bands.js?v=66a98f62');
-const { gardenPartZ } = await import('../public/js/garden-view.js?v=2fbeb9cc');
-const { balconySpotDepth } = await import('../public/js/home-cultivation.js?v=afd1c8cf');
-const { patchesFeature, plotStill } = await import('../public/js/features/patches-feature.js?v=44b8a3ab');
+const { BALCONY_CULT_TEXT, REMOVE_TEXT, cultivateModel, soilKeyMap, homesFeature, apartmentGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=09c19e3d');
+const { createGarden, harvestPlot, plotGivenBack, sowPlot, tickGarden, wetPlot } = await import('../public/js/garden.js?v=0bba4744');
+const { mayTendBalcony } = await import('../public/js/neighbours-mp.js?v=b4692d32');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=aad9cf59');
+const { BAND_Z, depthZ } = await import('../public/js/item-bands.js?v=ef8603a4');
+const { gardenPartZ } = await import('../public/js/garden-view.js?v=71dc276c');
+const { balconySpotDepth } = await import('../public/js/home-cultivation.js?v=458d9aaa');
+const { patchesFeature, plotStill } = await import('../public/js/features/patches-feature.js?v=74a4e346');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

@@ -13,7 +13,7 @@ import { assertStreetGeometry, platformYAt } from '../public/js/street-model.js?
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { populationForStreet } from '../public/js/street-ecology.js?v=a5aab274';
 import { checkDoorEntry, doorAt, doorDestination } from '../public/js/doors.js?v=051fa645';
-import { eventCounters, SEAM_STREETS } from '../public/js/quest-offers.js?v=3aa89f30';
+import { eventCounters, SEAM_STREETS } from '../public/js/quest-offers.js?v=d7e1902b';
 import {
   ABBASID_JAIL_DOOR,
   ABBASID_JAIL_TSID,
@@ -53,7 +53,7 @@ import {
   rebuiltRoomEcology,
 } from '../public/js/rebuilt-rooms.js?v=5ef5618f';
 import { rebuiltRoomsFeature } from '../public/js/features/rebuilt-rooms-feature.js?v=1fff9fd4';
-import { FEATURES } from '../public/js/features/index.js?v=13a548d6';
+import { FEATURES } from '../public/js/features/index.js?v=3d9586b8';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');

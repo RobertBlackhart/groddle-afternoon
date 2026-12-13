@@ -77,14 +77,14 @@
  */
 
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackItemSlots, removeItem } from '../inventory.js?v=a765eb41';
-import { homeStreetLayout, towerItem } from '../home-cultivation.js?v=afd1c8cf';
-import { homesFeature } from './homes-feature.js?v=6f743ad7';
-import { towerApi } from './home-tower-feature.js?v=7ef0dffc';
+import { homeStreetLayout, towerItem } from '../home-cultivation.js?v=458d9aaa';
+import { homesFeature } from './homes-feature.js?v=09c19e3d';
+import { towerApi } from './home-tower-feature.js?v=1086f476';
 import { levelInfoForXp } from '../progression.js?v=05ff0260';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=3876d3b4';
 import { NEIGHBOURS, NEIGHBOUR_ITEMS, neighbourById } from '../neighbours.js?v=13f35acd';
 import { BUTLER_FEET, BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig, paintPortrait, portraitUrl } from '../butler-rig.js?v=71ab9415';
-import { acceptOffer, declineOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=3aa89f30';
+import { acceptOffer, declineOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=d7e1902b';
 import { getQuestCatalog } from '../content-catalogs.js?v=221fcd94';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=03f6e4ae';
 import {
@@ -152,18 +152,19 @@ import {
   visitorsReport,
 } from '../butler.js?v=d131952b';
 import { BIRTHDAY_LINES, BIRTHDAY_REPLIES, buddyOnUrDay, whenMs } from '../ur-birthday.js?v=842509c8';
-import { itemZ } from '../item-bands.js?v=66a98f62';
+import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { STREET_INDEX } from '../street-loader.js?v=7ce163c8';
 import { holdMs, longReadMs } from '../read-time.js?v=3151fb1a';
 import { createItemPicker } from '../ui/item-picker.js?v=f2c2dbc4';
 import { countStart } from '../ui/count-chooser.js?v=de434291';
-import { registerOwnButlerDrop } from '../butler-drop.js?v=a62adcb1';
-import { takeDragged } from '../drag-stack.js?v=e6c68d5f';
-import { worldPoint } from './world-drop-feature.js?v=68836be5';
+import { registerOwnButlerDrop } from '../butler-drop.js?v=6ba2b058';
+import { takeDragged } from '../drag-stack.js?v=c3a776d0';
+import { worldPoint } from './world-drop-feature.js?v=9a264ac5';
 import { standOnFeet } from '../sprite-feet.js?v=7127706f';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
-import { leavingWire, markLeaving, packPicks, pickKey, receiveWire, takeCopies } from '../copy-picks.js?v=3b555420';
+import { leavingWire, markLeaving, packPicks, pickKey, receiveWire, takeCopies } from '../copy-picks.js?v=1547553d';
+import { keptLine } from '../kept-with-you.js?v=746961f2';
 
 export const BUTLER_FEATURE_ID = 'butler';
 const HOME_STREET_TSID = 'RH_HOME_EXT';
@@ -1833,6 +1834,8 @@ function giveMenu(engine, pre = null) {
           // Ticket 112: in multiplayer the Butler's stock is the site's, so a visitor gets it while you are away.
           // #515: a stack dragged onto the Butler is the one given (a class with copies goes by its pick).
           const ds = pre?.ds?.cls === chosen ? pre.ds : null;
+          // 2026-12-12: a Book goes to the Butler online once the site keeps its words (js/kept-with-you.js BOOK_WAIT).
+          if (engine.mode === 'multiplayer' && keptLine(chosen)) return say(engine, keptLine(chosen), 3000);
           if (engine.mode === 'multiplayer' && giftHook) return giveThroughSite(engine, chosen, n, offer.returns === null, pick, wire, ds);
           if (engine.toolState && markLeaving(engine, chosen, pick, n)) takeCopies(engine.toolState, chosen, pick, n);
           else if (ds) takeDragged(engine, ds, n);

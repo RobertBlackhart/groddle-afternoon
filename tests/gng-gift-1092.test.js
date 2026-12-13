@@ -16,7 +16,7 @@ import { MUSICBLOCK_CATALOG, MUSICBLOCK_ENDGAME_GIFT, endgameGiftDue } from '../
 import { musicblocksFeature, sendEndgameGift } from '../public/js/features/musicblocks-feature.js?v=8a45d0f1';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const storage = await import('../public/js/home-storage.js?v=22de6cb0');
+const storage = await import('../public/js/home-storage.js?v=5537f5cb');
 const series = Object.values(MUSICBLOCK_CATALOG).filter((d) => d.collection).map((d) => d.classTsid);
 
 /** A house whose cabinet holds the 25 in two bags (#108: a bag in a slot keeps what it holds). */

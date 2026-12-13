@@ -39,14 +39,14 @@ import {
   sendAuctionsToMailbox,
   sendCarriedToMailbox,
   sendDueToMailbox,
-} from '../public/js/mail-courier.js?v=4a82b7bc';
+} from '../public/js/mail-courier.js?v=e8d9c2e2';
 import {
   createMailboxState,
   deliverMail,
   normalizeMailboxState,
   receiveMailAttachments,
   seedMailbox,
-} from '../public/js/mailbox.js?v=67b78432';
+} from '../public/js/mailbox.js?v=3e86b06d';
 import { DISPATCHER_ART, FROG_ART, MAIL_NPC_ART_DIR } from '../public/js/mail-npc-art.js?v=74ca5bd3';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -373,7 +373,7 @@ describe('mail courier feature', () => {
   it('calls the frog with the source prompt once a letter is due, and waits in an instance', async () => {
     mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
     try {
-      const { mailCourierFeature } = await import('../public/js/features/mail-courier-feature.js?v=3ae1f209');
+      const { mailCourierFeature } = await import('../public/js/features/mail-courier-feature.js?v=56d9ac02');
       const st = createMailboxState();
       const prompts = [];
       let instance = false;

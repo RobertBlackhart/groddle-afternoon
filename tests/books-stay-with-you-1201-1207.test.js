@@ -1,86 +1,103 @@
 /**
- * #1201 and #1207 (Austin 2026-12-11): a Book (and the Groddle Gazette) is refused up front by every
- * way a stack could reach another player, with one line (js/kept-with-you.js keptLine):
- * - #1201: mail's Attach offered a Book, and the site refused it after you picked it (LedgerMail
- *   mailable: neither in the ledger nor unpriced). Now Attach leaves it out and says why, and what
- *   Attach offers is checked against what the site accepts (the test the trace found missing).
- * - #1207: a Book dropped online lay where only its dropper saw it (drops-mp shareReason 'type', then a
- *   private drop). Now the drop is refused online, everywhere, with the line; solo it stays allowed
- *   (nobody else is in the world, and it waits where it lies).
- * - Give (and the silent drag onto a player), trade and the Auction House say the same answer.
+ * #1201 and #1207, and Austin's call on 2026-12-12 ("I think we need to expand books to work everywhere
+ * like normal items"), which reverses the v0.105.0 rule for Books:
+ * - The Groddle Gazette is still refused up front by every way a stack could reach another player, with
+ *   one line (js/kept-with-you.js keptLine): everyone picks up their own copy.
+ * - A Book goes everywhere a normal item goes (a drop for everyone, a house floor or shelf, give, trade,
+ *   mail, the Auction House), its words carried as its site key (js/copy-tags.js `book`, js/book-travel.js).
+ *   Only the moment before the site keeps its words (online, a Book of the pack with no key yet) do those
+ *   paths say BOOK_WAIT instead (setBookWait; features/hall-books-feature.js).
+ * - #1201 stays: what mail's Attach offers is checked against what the site accepts (LedgerMail::mailable).
+ * - #1207 stays: a Book dropped online is shared (drops-mp shareReason ''), never the private stack it was.
  */
-import { describe, it } from 'node:test';
+import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { KEPT_TEXT, keptLine } from '../public/js/kept-with-you.js?v=64b417c5';
-import { OWN_WORDS_NOT_TRADED, tradeRefusal, keptLine as tradeableKept } from '../public/js/tradeable.js?v=c37f3923';
-import { mailAttachSlots, mailKeptLines } from '../public/js/mailbox.js?v=67b78432';
-import { giveReason } from '../public/js/gifts.js?v=298c6114';
-import { untradeableReason } from '../public/js/trade.js?v=3ad047b2';
-import { auctionable } from '../public/js/auctions.js?v=0d20436a';
-import { shareReason } from '../public/js/drops-mp.js?v=7255bd94';
+import { BOOK_WAIT, KEPT_TEXT, keptLine, setBookWait } from '../public/js/kept-with-you.js?v=746961f2';
+import { OWN_WORDS_NOT_TRADED, tradeRefusal, keptLine as tradeableKept } from '../public/js/tradeable.js?v=bb75d227';
+import { mailAttachSlots, mailKeptLines } from '../public/js/mailbox.js?v=3e86b06d';
+import { giveReason } from '../public/js/gifts.js?v=013b08bf';
+import { untradeableReason } from '../public/js/trade.js?v=f04fca74';
+import { auctionable } from '../public/js/auctions.js?v=009122da';
+import { shareReason } from '../public/js/drops-mp.js?v=a0af3f29';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=a765eb41';
 import { skipWithoutSite, sitePath } from '../tools/repos.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
 const table = JSON.parse(read('public/assets/content/trade-items.json'));
-const BOOK = 'Books stay with you; shelve one in a Bookcase to share it.';
-const KEPT = ['book', 'groddle_gazette'];
+const GAZETTE = 'groddle_gazette';
+const waiting = () => setBookWait(() => BOOK_WAIT);
 
-describe('#1201 #1207: one answer for a Book and the Gazette', () => {
-  it('the line, and the classes tradeable.js already never trades', () => {
-    assert.equal(keptLine('book'), BOOK);
-    assert.match(keptLine('groddle_gazette'), /^The Gazette stays with you; /);
+afterEach(() => setBookWait(null));
+
+describe('#1201 #1207 and 2026-12-12: the Gazette stays with you; a Book travels like any item', () => {
+  it('the Gazette keeps its line; a Book has none, except the moment it waits for its key', () => {
+    assert.match(keptLine(GAZETTE), /^The Gazette stays with you; /);
+    assert.deepEqual(Object.keys(KEPT_TEXT), [GAZETTE], 'only the Gazette is kept');
+    assert.equal(keptLine('book'), '');
     assert.equal(keptLine('cherry'), '');
     assert.equal(keptLine(''), '');
-    assert.deepEqual([...OWN_WORDS_NOT_TRADED].sort(), Object.keys(KEPT_TEXT).sort());
+    waiting();
+    assert.equal(keptLine('book'), BOOK_WAIT);
+    assert.equal(keptLine('cherry'), '');
+    setBookWait(() => '');
+    assert.equal(keptLine('book'), '');
+    assert.deepEqual([...OWN_WORDS_NOT_TRADED], [GAZETTE]);
     assert.equal(tradeableKept, keptLine);
-    for (const c of KEPT) assert.equal(tradeRefusal(c), 'no_trade');
+    assert.equal(tradeRefusal(GAZETTE), 'no_trade');
+    assert.equal(tradeRefusal('book'), '', 'a Book is a tradeable class');
+    assert.equal(table.items.book?.tag, 'book', 'the trade table carries its key as its words');
   });
 
-  it('give, trade and the Auction House answer with it', () => {
-    for (const c of KEPT) {
-      assert.equal(giveReason(c, table, []), keptLine(c), `give ${c}`);
-      assert.equal(untradeableReason(c, table), keptLine(c), `trade ${c}`);
-      assert.equal(auctionable(c, table), false, `auction ${c}`);
-      assert.equal(auctionable(c, null), false, `auction ${c} before the table`);
-    }
-    assert.equal(giveReason('cherry', table, []), '');
-    assert.equal(untradeableReason('cherry', table), '');
+  it('give, trade and the Auction House take a Book, and refuse the Gazette with its line', () => {
+    assert.equal(giveReason(GAZETTE, table, []), keptLine(GAZETTE));
+    assert.equal(untradeableReason(GAZETTE, table), keptLine(GAZETTE));
+    assert.equal(auctionable(GAZETTE, table), false);
+    assert.equal(giveReason('book', table, []), '');
+    assert.equal(untradeableReason('book', table), '');
+    assert.equal(auctionable('book', table), true);
+    waiting();
+    assert.equal(giveReason('book', table, []), BOOK_WAIT);
+    assert.equal(untradeableReason('book', table), BOOK_WAIT);
+    assert.equal(auctionable('book', table), false);
   });
 
-  it('#1201: mail Attach leaves them out and says why, once a line', () => {
-    const pack = [{ classTsid: 'book', count: 2 }, { classTsid: 'book', count: 1 }, { classTsid: 'groddle_gazette', count: 1 }, { classTsid: 'note', count: 1 }, { classTsid: 'cherry', count: 4 }];
+  it('#1201: mail Attach offers a Book, leaves the Gazette out and says why, once a line', () => {
+    const pack = [{ classTsid: 'book', count: 1 }, { classTsid: 'book', count: 1 }, { classTsid: GAZETTE, count: 1 }, { classTsid: 'note', count: 1 }, { classTsid: 'cherry', count: 4 }];
+    assert.deepEqual(mailAttachSlots(pack).map((s) => s.classTsid), ['book', 'book', 'note', 'cherry']);
+    assert.deepEqual(mailKeptLines(pack), [keptLine(GAZETTE)]);
+    waiting();
     assert.deepEqual(mailAttachSlots(pack).map((s) => s.classTsid), ['note', 'cherry']);
-    assert.deepEqual(mailKeptLines(pack), [BOOK, keptLine('groddle_gazette')]);
-    assert.deepEqual(mailKeptLines([{ classTsid: 'cherry', count: 1 }]), []);
+    assert.deepEqual(mailKeptLines(pack), [BOOK_WAIT, keptLine(GAZETTE)]);
     const game = read('public/game.js');
     assert.equal((game.match(/const keptNote = mailKeptLinesHtml\(listPackSlots\(inv\)\);/g) || []).length, 2, 'both mail forms (solo and online)');
     assert.equal((game.match(/\n {6}\$\{keptNote\}\n/g) || []).length, 2);
   });
 
-  it('#1201: every class Attach could offer is one the site takes by mail (LedgerMail::mailable)', { skip: skipWithoutSite }, () => {
+  it('#1201: every class Attach could offer is one the site takes by mail (LedgerMail::mailable), a Book too', { skip: skipWithoutSite }, () => {
     const site = JSON.parse(readFileSync(sitePath('data/mail.json'), 'utf8'));
     const economy = JSON.parse(readFileSync(sitePath('data/economy.json'), 'utf8'));
     const mailable = (c) => !site.refused[c] && (Boolean(economy.items[c]) || site.unpriced.includes(c));
-    // Every class a player can carry: the trade table's, the catalog's, and the two kept ones.
-    const classes = [...new Set([...Object.keys(table.items || {}), ...Object.keys(ITEM_CATALOG), ...KEPT])];
+    const classes = [...new Set([...Object.keys(table.items || {}), ...Object.keys(ITEM_CATALOG), 'book', GAZETTE])];
     const offered = mailAttachSlots(classes.map((classTsid) => ({ classTsid, count: 1 }))).map((s) => s.classTsid);
+    assert.ok(offered.includes('book'));
     const refusedLater = offered.filter((c) => !mailable(c));
     assert.deepEqual(refusedLater, [], `Attach offers what the site refuses: ${refusedLater.join(', ')}`);
   });
 
-  it('#1207: online a drop is refused up front, anywhere; solo it is allowed', () => {
+  it('#1207: online a Book goes down for everyone (street and home), the Gazette never; solo either may', () => {
     for (const street of ['HOME_555', 'LA5101HF7F429V5']) {
-      for (const c of KEPT) assert.equal(shareReason(c, table, { street, ownHome: false, notes: true }), 'kept', `${c} on ${street}`);
+      assert.equal(shareReason('book', table, { street, ownHome: street === 'HOME_555', notes: true }), '', `book on ${street}`);
+      assert.equal(shareReason(GAZETTE, table, { street, ownHome: false, notes: true }), 'kept', `gazette on ${street}`);
     }
+    waiting();
+    assert.equal(shareReason('book', table, { street: 'LA5101HF7F429V5', notes: true }), 'kept', 'not before its key');
     const game = read('public/game.js');
     const block = game.slice(game.indexOf('function packDropBlockReason('), game.indexOf('function leavingToolPoints('));
     assert.match(block, /if \(engine\.mode === 'multiplayer' && keptLine\(classTsid\)\) return keptLine\(classTsid\);/);
-    // Before the quest-item and no_drop rules, after a feature's own and the element rule: one answer for Drop, a drag and Decoration Mode.
     assert.ok(block.indexOf('keptLine(classTsid)') < block.indexOf("tags.includes('quest-item')"));
   });
 

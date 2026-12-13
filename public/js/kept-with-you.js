@@ -5,20 +5,36 @@
  * - a drop online (game.js packDropBlockReason; js/drops-mp.js shareReason 'kept'), on every place;
  * - a give, and a pack stack dragged onto a player (js/gifts.js giveReason, features/gifts-feature.js);
  * - a trade (js/trade.js untradeableReason) and the Auction House (js/auctions.js auctionable).
- * A Book's pages carry their writers (js/copy-tags.js `book`), so it moves only whole and through a
- * Group Hall's Bookcase; the Groddle Gazette is one copy a player a day, and it gates a treehouse
- * purchase (js/gazette.js). js/tradeable.js tradeRefusal answers 'no_trade' for both (OWN_WORDS_NOT_TRADED).
+ * The Groddle Gazette is one copy a player a day, and it gates a treehouse purchase (js/gazette.js):
+ * everyone picks up their own. js/tradeable.js tradeRefusal answers 'no_trade' for it (OWN_WORDS_NOT_TRADED).
  * Solo a drop stays allowed: there is no other player to find it, and it waits where it lies to be
- * picked up again. Glitch had neither item; the rule and the words are ours.
+ * picked up again. Glitch had no Gazette; the rule and the words are ours.
+ *
+ * A Book is no longer one of them (Austin 2026-12-12: "I think we need to expand books to work
+ * everywhere like normal items"): it goes by every one of those ways, its words carried as its site key
+ * (js/copy-tags.js `book`, js/book-travel.js). The same paths still ask here for it, for one moment
+ * only: online, while a Book in the pack waits for the site to keep its words (it has no key yet, so
+ * it would travel without them), they say BOOK_WAIT and send nothing (bookWaitLine, set by
+ * features/hall-books-feature.js).
  */
 
 export const KEPT_TEXT = Object.freeze({
-  book: 'Books stay with you; shelve one in a Bookcase to share it.',
   groddle_gazette: 'The Gazette stays with you; everyone picks up their own copy.',
 });
 
-/** The line for a class that never goes to another player, or '' for any other class. */
+/** Ours (2026-12-12): what a path says for a Book that cannot travel yet. */
+export const BOOK_WAIT = 'Wait a moment, your book is getting ready to travel.';
+
+let bookWait = () => '';
+
+/** features/hall-books-feature.js: the line for a Book while one in the pack waits for its key online, '' once none does. */
+export function setBookWait(fn) {
+  bookWait = typeof fn === 'function' ? fn : () => '';
+}
+
+/** The line for a class that never goes to another player (or a Book that cannot go yet), or '' for any other class. */
 export function keptLine(cls) {
   const c = String(cls || '');
+  if (c === 'book') return String(bookWait() || '');
   return Object.hasOwn(KEPT_TEXT, c) ? KEPT_TEXT[c] : '';
 }

@@ -52,9 +52,9 @@
  */
 
 import { priceText } from './price.js?v=35cd2331';
-import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=e64db6b6';
-import { OLD_CABINET_DEFS, OLD_STORAGE_TEXT, caseHasTrophies, isOldSdbClass } from './old-house-storage.js?v=0ad9180e';
-import { canBeTraded } from './tradeable.js?v=c37f3923';
+import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=2ec9ee5a';
+import { OLD_CABINET_DEFS, OLD_STORAGE_TEXT, caseHasTrophies, isOldSdbClass } from './old-house-storage.js?v=4cb32529';
+import { canBeTraded } from './tradeable.js?v=bb75d227';
 import { ITEM_CATALOG } from './inventory.js?v=a765eb41';
 import { ITEM_PLURALS } from './item-plurals-data.js?v=62e96051';
 
@@ -125,6 +125,8 @@ export const STORAGE_TEXT = Object.freeze({
   // calls1203 (Austin 2026-12-02, card sdbuntrade): the owner's box holding what may not trade (G1353).
   untradeable: 'Not for sale',
   untradeableWhy: (plural) => `Not for sale: ${plural} can't be traded.`,
+  // Ours (2026-12-12): a Book bound before Books travelled, still without its site key (sdbUntradeable).
+  bookUnready: 'Not for sale yet: take that book out and put it back, so its pages can travel.',
   collect: 'collect currants',
   collectTip: 'Receive the money collected', // :813
   collectTipN: (n) => `Receive the money collected: ${n.toLocaleString('en-US')} ${n === 1 ? 'currant' : 'currants'}`, // :815-821
@@ -507,9 +509,26 @@ function displayPlural(display) {
   return display?.plural || meta?.namePlural || ITEM_PLURALS[cls] || (meta?.label ? `${meta.label}s` : cls);
 }
 
-/** calls1203: a box holding a class that may never go to another player (js/tradeable.js), so not for sale. */
+/**
+ * calls1203: a box holding a class that may never go to another player (js/tradeable.js), so not for sale.
+ * 2026-12-12: a Book may be sold as any item, its words carried as its site key (js/copy-tags.js `book`);
+ * one with words and no key yet (bound before Books travelled) would reach its buyer blank, so it is not
+ * for sale until it goes back through the pack, where the game publishes it (js/book-travel.js).
+ */
 export function sdbUntradeable(box) {
-  return Boolean(box?.display?.count > 0 && box.display.classTsid && !canBeTraded(box.display.classTsid));
+  return Boolean(box?.display?.count > 0 && box.display.classTsid && (!canBeTraded(box.display.classTsid) || sdbBookUnready(box)));
+}
+
+/** A box of Books one of which has words and no site key yet (see sdbUntradeable). */
+function sdbBookUnready(box) {
+  if (box?.display?.classTsid !== 'book') return false;
+  const tags = Array.isArray(box.display.tags) ? box.display.tags.slice(0, whole(box.display.count)) : [];
+  return tags.some((t) => t && typeof t === 'object' && Array.isArray(t.pages) && !(typeof t.key === 'string' && t.key));
+}
+
+/** Why a box is not for sale, in plain words (sdbUntradeable). */
+export function sdbNotForSaleWhy(box) {
+  return sdbBookUnready(box) && canBeTraded('book') ? STORAGE_TEXT.bookUnready : STORAGE_TEXT.untradeableWhy(displayPlural(box?.display));
 }
 
 /** set_selling_price's answer (onInputBoxResponse 1081-1106): the first 7 characters' digits; null when none. */
@@ -530,7 +549,7 @@ export function setSdbPrice(box, price, { forSale = false } = {}) {
   if (forSale) return { ok: false, reason: 'for_sale', msg: STORAGE_TEXT.forSale };
   if (!box.display?.count) return { ok: false, reason: 'empty', msg: STORAGE_TEXT.noLongerSelling };
   const p = Math.floor(Number(price));
-  if (p > 0 && sdbUntradeable(box)) return { ok: false, reason: 'untradeable', msg: STORAGE_TEXT.untradeableWhy(displayPlural(box.display)) };
+  if (p > 0 && sdbUntradeable(box)) return { ok: false, reason: 'untradeable', msg: sdbNotForSaleWhy(box) };
   if (!Number.isFinite(p) || p < 0 || p > SDB_PRICE_MAX) return { ok: false, reason: 'price', msg: STORAGE_TEXT.priceHelp };
   if (p > 0) {
     box.price = p;
@@ -764,14 +783,14 @@ export function sdbVerbs(box, { owner = false, forSale = false, income = 0, has 
   if (!owner) {
     if (sdbSelling(box)) return [v('sdb_purchase', T.purchase, T.purchaseTip, true, '', { primary: true })];
     // #996: what may not trade is in the box for display only, and a visitor is told why.
-    if (!forSale && sdbUntradeable(box)) return [v('sdb_purchase', T.purchase, T.purchaseTip, false, T.untradeableWhy(displayPlural(box.display)))];
+    if (!forSale && sdbUntradeable(box)) return [v('sdb_purchase', T.purchase, T.purchaseTip, false, sdbNotForSaleWhy(box))];
     return [v('sdb_purchase', T.purchase, T.purchaseTip, false, forSale ? '' : T.notForSale)];
   }
   const out = [];
   const full = Boolean(box?.display?.count > 0);
   const selling = sdbSelling(box);
   // calls1203: what may not trade is shown as not for sale, the pricer off with the reason.
-  if (full && !forSale && sdbUntradeable(box)) out.push(v('sdb_set_price', T.setSelling, T.setSellingTip, false, T.untradeableWhy(displayPlural(box.display))));
+  if (full && !forSale && sdbUntradeable(box)) out.push(v('sdb_set_price', T.setSelling, T.setSellingTip, false, sdbNotForSaleWhy(box)));
   else if (full && !forSale && !selling) out.push(v('sdb_set_price', T.setSelling, T.setSellingTip));
   if (!forSale && selling) out.push(v('sdb_stop', T.stopSelling, T.stopSellingTip));
   if (!forSale && selling) out.push(v('sdb_edit_price', T.editSelling, T.editSellingTip));

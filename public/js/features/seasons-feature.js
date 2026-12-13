@@ -37,10 +37,10 @@
 
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=a765eb41';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=1e5887ed';
-import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=1e5887ed';
-import { setSeasonalRecipeCheck } from '../making.js?v=d7cf18be';
-import { getToolCondition, copyForVerb, copyTag, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=a4443966';
+import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=0552abab';
+import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=0552abab';
+import { setSeasonalRecipeCheck } from '../making.js?v=c3b0f1a7';
+import { getToolCondition, copyForVerb, copyTag, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=281b0431';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
 
 /*
@@ -83,7 +83,7 @@ import { emblemCostFor } from '../shrines.js?v=5f64416e';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=e6c257ae';
 import { payDrop } from './drops-feature.js?v=1cea706f';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=831e177a';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=18e13a34';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {
@@ -142,7 +142,7 @@ import {
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=3876d3b4';
 import { playOverlay } from '../overlays.js?v=65ffca81';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { MAIL_POST_SENDER } from '../mailbox.js?v=67b78432';
+import { MAIL_POST_SENDER } from '../mailbox.js?v=3e86b06d';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=956b9429';
 import { dollPackVerbs, dollQuote, dollShareLine, dollSpeakLine, isPhilosopherDoll } from '../dolls.js?v=cc9c07bf';

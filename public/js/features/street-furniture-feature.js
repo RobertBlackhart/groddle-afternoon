@@ -41,10 +41,10 @@
 
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=f9679421';
 import { nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
-import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=193f90c3';
+import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=d6936267';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
-import { canUseTool, copyForVerb, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=a4443966';
-import { noteArrivedWords } from '../copy-tags.js?v=e64db6b6';
+import { canUseTool, copyForVerb, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=281b0431';
+import { noteArrivedWords } from '../copy-tags.js?v=2ec9ee5a';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { runStreetTransition } from '../screen-fx.js?v=4a527aa2';
 import { STREET_VISITS_SLOT, loadingCardDetails, recordStreetEntry, streetLoadingVisit } from '../exploration.js?v=77831ddc';
@@ -134,11 +134,11 @@ import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteVie
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=b947a89f';
 import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=8419f4f3';
 import { textureFromUrl } from '../textures.js?v=3876d3b4';
-import { butlerApi } from './butler-feature.js?v=93470857';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=55a412fd';
-import { itemZ } from '../item-bands.js?v=66a98f62';
+import { butlerApi } from './butler-feature.js?v=e91524cc';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=78357328';
+import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
-import { MAIL_POST_SENDER } from '../mailbox.js?v=67b78432';
+import { MAIL_POST_SENDER } from '../mailbox.js?v=3e86b06d';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
 
 export const FURNITURE_FEATURE_ID = 'street-furniture';

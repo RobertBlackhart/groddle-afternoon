@@ -42,15 +42,15 @@
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=a765eb41';
-import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=a4443966';
-import { scriptFromTag, scriptLabel } from '../teleportation.js?v=52c4ddfa';
-import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=3b555420';
+import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=281b0431';
+import { scriptFromTag, scriptLabel } from '../teleportation.js?v=9f2e1eec';
+import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=1547553d';
 import { unitRankAt } from '../pack-slots.js?v=be7cf866';
-import { createMinnAccount } from '../minn-account.js?v=428d554c';
+import { createMinnAccount } from '../minn-account.js?v=be3229b1';
 import { createItemPicker } from '../ui/item-picker.js?v=f2c2dbc4';
 import { countStart } from '../ui/count-chooser.js?v=de434291';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=fce8a6b6';
+import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=0d0c8f56';
 import { noteDropWire } from '../ground-notes.js?v=8419f4f3';
 import {
   BOX_KEEP,
@@ -77,11 +77,11 @@ import {
   unwrapPack,
   withGiftBox,
   wrapBox,
-} from '../gifts.js?v=298c6114';
+} from '../gifts.js?v=013b08bf';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
-import { keptLine } from '../kept-with-you.js?v=64b417c5';
-import { draggedHere, draggedStack } from '../drag-stack.js?v=e6c68d5f';
+import { keptLine } from '../kept-with-you.js?v=746961f2';
+import { draggedHere, draggedStack } from '../drag-stack.js?v=c3a776d0';
 import { ownGroundPlaces } from '../ground-stacks.js?v=22792362';
 
 export const GIFTS_FEATURE_ID = 'gifts';
@@ -933,7 +933,7 @@ function createSession(engine, client) {
     // Not while decorating (DragVO.as findDragTargetForStack 147: !decorator_mode).
     if (client.state !== 'online' || !others().length || c === GIFT_WRAPPED || engine.query?.('homeEditMode', engine)) return false;
     const reason = table ? giveReason(c, table, ITEM_CATALOG[c]?.tags, engine.questState) : '';
-    // #1201 #1207: a Book or the Gazette goes nowhere, but says so (it was a silent drag): its line on the tip and the drop.
+    // #1201 #1207: the Gazette goes nowhere (nor a Book before its key), but says so (it was a silent drag): its line on the tip and the drop.
     const kept = keptLine(c);
     // Only a giveable stack targets a player; a soulbound one shows the red tip.
     if (reason && reason !== GIFT_TEXT.soulbound && !kept) return false;

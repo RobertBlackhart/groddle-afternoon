@@ -13,9 +13,9 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
 import { OFFLINE_LINE, RECONNECTING_LINE } from '../public/js/online-request.js?v=5fa7a635';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=593e7d6b';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=d7afffd2';
 import { heliKittiesFeature } from '../public/js/features/heli-kitties-feature.js?v=9a02ba93';
-import { crabsFeature } from '../public/js/features/crabs-feature.js?v=71cfb90b';
+import { crabsFeature } from '../public/js/features/crabs-feature.js?v=44ca9408';
 import { fireDragonFeature } from '../public/js/features/fire-dragon-feature.js?v=70e4a2f2';
 import { setWildlifeCatalog } from '../public/js/wildlife.js?v=193f90c3';
 import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=4f108ab2';

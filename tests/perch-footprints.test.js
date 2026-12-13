@@ -32,8 +32,8 @@ import {
 } from '../public/js/street-ecology.js?v=32965792';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { SHRINE_SHEETS } from '../public/js/shrine-variants.js?v=e151ccc2';
-import { adoptedPlan } from '../public/js/features/patches-feature.js?v=44b8a3ab';
-import { createPlot } from '../public/js/patches.js?v=9a219d5b';
+import { adoptedPlan } from '../public/js/features/patches-feature.js?v=67cdb4d1';
+import { createPlot } from '../public/js/patches.js?v=4c3e97f6';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

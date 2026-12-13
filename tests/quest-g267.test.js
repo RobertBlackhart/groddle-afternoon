@@ -30,7 +30,7 @@ import {
   ensureQuestOfferState,
   routeQuestEvent,
   routesCounter,
-} from '../public/js/quest-offers.js?v=3aa89f30';
+} from '../public/js/quest-offers.js?v=d7e1902b';
 import { racesFeature } from '../public/js/features/races-feature.js?v=ee733057';
 import { raceSceneTsid } from '../public/js/races.js?v=ab22a079';
 import { HOG_HAUL_STREET_ID } from '../public/js/hog-haul.js?v=50d2e072';

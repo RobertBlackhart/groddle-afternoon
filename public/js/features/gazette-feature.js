@@ -22,7 +22,7 @@
  */
 
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
-import { copyForVerb, copyTags, setCopyTag, takeToolCopy } from '../tools.js?v=a4443966';
+import { copyForVerb, copyTags, setCopyTag, takeToolCopy } from '../tools.js?v=281b0431';
 import { openNoteView } from '../note-view.js?v=e6c257ae';
 import { textureFromUrl } from '../textures.js?v=3876d3b4';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';

@@ -60,10 +60,10 @@
  * name ...) ride with a one-copy stack as "t", as its wear rides as "r".
  */
 
-import { cleanCopyTag } from './tools.js?v=a4443966';
-import { pileMaxOf } from './world-items.js?v=545be03a';
+import { cleanCopyTag } from './tools.js?v=281b0431';
+import { pileMaxOf } from './world-items.js?v=d896e0bc';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
-import { keptLine } from './kept-with-you.js?v=64b417c5';
+import { keptLine } from './kept-with-you.js?v=746961f2';
 import { GIANT_ICON_DATA } from './giant-icons-data.js?v=5026b09c';
 import { NOTE_CLASS, cleanGroundNote, noteCopyWords } from './ground-notes.js?v=8419f4f3';
 
@@ -273,7 +273,8 @@ export function shareReason(classTsid, table, { street = '', ownHome = false, he
   const c = String(classTsid || '');
   // #782: the House Radio never lies where another player could take it (a hard rule, js/house-radio.js).
   if (houseRadioRefusal(c)) return 'kept';
-  // #1207: nor a Book or the Gazette; game.js packDropBlockReason refuses their drop online first (keptLine).
+  // #1207: nor the Gazette (nor a Book the moment before the site keeps its words); game.js
+  // packDropBlockReason refuses their drop online first (keptLine). A Book goes down for everyone with its key.
   if (keptLine(c)) return 'kept';
   if (ICON_CLASSES.has(c)) return 'icon';
   if (!isSharedStreet(street)) return 'private';

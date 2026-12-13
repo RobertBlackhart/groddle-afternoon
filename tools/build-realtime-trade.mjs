@@ -64,16 +64,17 @@ import { requireServer, serverPath } from './repos.mjs';
 
 import { readItemTags, readItems } from './inventory/gsjs-data.mjs';
 import { buildItemFloats } from './build-item-floats.mjs';
-import { TOOL_CONDITION_CATALOG, copyTagKind } from '../public/js/tools.js?v=a4443966';
+import { TOOL_CONDITION_CATALOG, copyTagKind } from '../public/js/tools.js?v=281b0431';
 import { PIGGY_CROP_SEEDS } from '../public/js/animal-husbandry.js?v=18295a01';
 import { POT_LUCK_ITEMS } from '../public/js/pot-luck.js?v=e704c060';
-import { COPY_TAG_RULES } from '../public/js/copy-tags.js?v=e64db6b6';
+import { COPY_TAG_RULES } from '../public/js/copy-tags.js?v=2ec9ee5a';
 import { KEEPSAKE, STUFFING, STUFFING_ITEM } from '../public/js/pot-luck-feast.js?v=971888be';
 import { NEW_UR_ITEMS } from '../public/js/new-ur-party.js?v=05952cd9';
 import { NOTE_PICKUP_CLASSES } from '../public/js/ground-rules.js?v=1dd329f9';
 import { GREETING_LOCATIONS } from '../public/js/exploration.js?v=77831ddc';
 import { GENTLE_ISLAND_TSIDS } from '../public/js/newxp.js?v=f25543e2';
 import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=e411193a';
+import { BOOK_CLASS, BOOK_ITEM } from '../public/js/books.js?v=fb42010d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const GSJS = join(root, '..', 'glitch-GameServerJS');
@@ -147,6 +148,10 @@ export function tradeTable(gsjs = GSJS) {
   // #960 (ours): a made Trophy Case trades like any furniture; the case a claim gives (bag_trophycase_*,
   // tagged no_trade in GSJS and never in the pack) does not.
   tradeable[MADE_CASE] = { max: Math.max(1, Math.min(SLOT_MAX, MADE_CASE_ITEM.stackMax)), name: MADE_CASE_ITEM.label, plural: MADE_CASE_ITEM.namePlural };
+  // Austin 2026-12-12 ("expand books to work everywhere like normal items", reversing #1201 #1207): a Book
+  // (ours, js/books.js) trades, drops, mails and auctions like any pack item, its words carried as its site
+  // key (js/copy-tags.js `book`).
+  tradeable[BOOK_CLASS] = { max: Math.max(1, Math.min(SLOT_MAX, BOOK_ITEM.stackMax)), name: BOOK_ITEM.label, plural: BOOK_ITEM.namePlural, tag: copyTagKind(BOOK_CLASS) };
   // G1195: Happy New Ur's pieces (ours) stay out of trades: the keepsake is a keepsake; the poppers and Bubbly
   // would need the site's economy table to know them first (tools/build-economy.mjs reads the tradeable ones).
   for (const id of Object.keys(NEW_UR_ITEMS)) untradeable[id] = 'no_trade';

@@ -19,10 +19,10 @@
  * { [classTsid]: n }.
  */
 
-import { cleanCopyTag } from './tools.js?v=a4443966';
+import { cleanCopyTag } from './tools.js?v=281b0431';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
-import { keptLine } from './kept-with-you.js?v=64b417c5';
+import { keptLine } from './kept-with-you.js?v=746961f2';
 
 /** TradeDialog.as:50 MAX_TRADE_SLOTS. */
 export const TRADE_SLOTS = 6;
@@ -143,7 +143,7 @@ export function goodsWithHeldTags(goods, hold) {
  */
 export function untradeableReason(classTsid, table) {
   // #782: the House Radio never trades (a hard rule, js/house-radio.js), whatever a table says; #1201 #1207:
-  // nor a Book or the Gazette, in their own words (js/kept-with-you.js).
+  // nor the Gazette (or a Book not yet ready to travel), in their own words (js/kept-with-you.js).
   const kept = houseRadioRefusal(classTsid) || keptLine(classTsid);
   if (kept) return kept;
   if (table?.items?.[classTsid]) return '';

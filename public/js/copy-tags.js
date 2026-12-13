@@ -45,14 +45,26 @@
  *    server (trade.go, the giver's writer) or the site (LedgerMail, LedgerAuction: GroundNotes'
  *    writer) names who wrote it; the game that gets it keeps them as noteWords (noteArrivedWords).
  *  - book (lane hallbooks1203, ours): a Book bound from written notes (js/books.js) keeps its title and
- *    pages, each a note's words and writer, as the pack keeps a note's: { key?, title, pages: [{ title,
- *    body, by, name?, copiedBy?, copierName? }], boundAt?, cover? }, by 'player' (yours), 'player:<id>' (another's, with their name) or ''
- *    (nobody's), copiedBy as by on a page bound from a copied note or copied with its Book (its copier), key the site's when it has been on a Group Hall's Bookcase. A Book is no tradeable class,
- *    so its words never travel between players as a copy's: it moves only whole (the pack, the ground, a
- *    cabinet, a bag, a Moving Box) and through the Bookcase, where the site keeps its words
- *    (groddle-afternoon-site src/HallLibrary.php). So `book` is not in COPY_TAG_RULES (the server and the
- *    site never clean one); BOOK_RULES are its limits. cover (I428) is one of BOOK_COVERS, kept only
- *    when it is not blue.
+ *    pages, each a note's words and writer, as the pack keeps a note's: { key?, from?, title, pages: [{ title,
+ *    body, by, name?, copiedBy?, copierName? }], boundAt?, cover? }, by 'player' (yours), 'player:<id>' (another's,
+ *    with their name) or '' (nobody's), copiedBy as by on a page bound from a copied note or copied with its
+ *    Book (its copier), key the site's record of its words, from the record of the Book it was copied from.
+ *    cleanBookStore cleans that whole shape where a copy is kept (BOOK_RULES its limits; cover, I428, one of
+ *    BOOK_COVERS, kept only when it is not blue).
+ *    Between players (Austin 2026-12-12: "expand books to work everywhere like normal items", reversing
+ *    #1201 #1207) a Book travels as its key alone: { key, cover? } (cleanBookTravel), the one carried form
+ *    on every path (a drop on shared ground, a house or Tower floor, a gift, a trade, a letter, an auction,
+ *    a box sale, a visitor's view of a shelf). Its words wait at the site under that key
+ *    (groddle-afternoon-site src/Books.php, the Bookcase's table), checked once, page writers and all,
+ *    when the Book was published (js/book-travel.js); the game that gets it reads them from there
+ *    (bookFromSite). The server and the site clean a Book's "t" to that form (copytags.go, CopyTags.php:
+ *    a key and a cover colour, any pages dropped), so a path can never drop a page or a writer on the way
+ *    (R63), and no player's game can hand another made-up words. Here a Book with a key leaves as that
+ *    form too (8 KB is the most one realtime frame takes, groddle-afternoon-server main.go maxFrame, and a
+ *    Book's words are up to 16 KB); a Book with none keeps its whole words (solo, where every Book has
+ *    none: the Butler's stock or a Gift Box gives it back whole). Online a Book with no key never leaves:
+ *    the paths say js/kept-with-you.js BOOK_WAIT until the site has kept it. key: 16 lowercase hex.
+ *    No key is no words between players.
  * Anything else, or an empty result, is no words (null): the copy arrives with none, as before.
  */
 import { SYMBOLS, filterText } from './word-filter.js?v=9a7a7ebb';
@@ -66,6 +78,8 @@ export const COPY_TAG_RULES = Object.freeze({
   script: Object.freeze({ id: 32, len: 80, coord: 1000000 }),
   // note.js 246-247 (js/street-furniture.js NOTE_LIMITS); name: the writer's name as it arrives.
   note: Object.freeze({ title: 150, body: 1000, name: 64 }),
+  // A Book between players: its site key and cover colour (see `book` above; the covers are BOOK_COVERS).
+  book: Object.freeze({ covers: Object.freeze(['blue', 'burgundy', 'forest', 'navy', 'ochre', 'plum', 'teal', 'cream', 'chestnut']) }),
   plop: Object.freeze({
     seeds: Object.freeze([
       'herb_seed_gandlevery',
@@ -102,7 +116,7 @@ export const BOOK_RULES = Object.freeze({ title: 64, pages: 10, pageTitle: 150, 
  * shelf books of the hall library's brief (art job 27, picture D). The first is the default: a Book
  * with no `cover` (every Book bound before covers) is blue, and a blue one keeps none.
  */
-export const BOOK_COVERS = Object.freeze(['blue', 'burgundy', 'forest', 'navy', 'ochre', 'plum', 'teal', 'cream', 'chestnut']);
+export const BOOK_COVERS = COPY_TAG_RULES.book.covers;
 export const BOOK_COVER_DEFAULT = BOOK_COVERS[0];
 
 /** A cover colour as a Book keeps it: one of BOOK_COVERS, else the default (blue). */
@@ -229,7 +243,7 @@ export function cleanCopyTagOf(kind, value, { now = Date.now(), rules = COPY_TAG
     case 'script': return cleanScript(value, rules.script);
     case 'plop': return cleanPlop(value, rules.plop);
     case 'note': return cleanNote(value, rules.note);
-    case 'book': return cleanBook(value);
+    case 'book': return cleanBookTravel(value, rules.book) || cleanBookStore(value);
     default: return null;
   }
 }
@@ -327,17 +341,37 @@ function cleanBookPage(value) {
 }
 
 /** A Book's words as its copy keeps them (`book` above), or null when no page has words. */
-function cleanBook(value) {
+export function cleanBookStore(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value) || !Array.isArray(value.pages)) return null;
   const pages = value.pages.slice(0, BOOK_RULES.pages).map(cleanBookPage).filter(Boolean);
   if (!pages.length) return null;
   const out = { title: filterText(cleanNoteText(value.title, BOOK_RULES.title, false)) || pages[0].title.slice(0, BOOK_RULES.title), pages };
   if (typeof value.key === 'string' && BOOK_KEY.test(value.key)) out.key = value.key;
+  // The record of the Book this one was copied from (Copy, I429): the site checks a copy's writers against it.
+  if (typeof value.from === 'string' && BOOK_KEY.test(value.from) && value.from !== out.key) out.from = value.from;
   if (typeof value.boundAt === 'number' && Number.isFinite(value.boundAt) && value.boundAt > 0) out.boundAt = Math.floor(value.boundAt);
   // I428: the cover colour, kept only when it is not the default blue (so older Books' words are unchanged).
   const cover = cleanBookCover(value.cover);
   if (cover !== BOOK_COVER_DEFAULT) out.cover = cover;
   return out;
+}
+
+/**
+ * A Book as it travels between players (`book` above): { key, cover? }, from its whole words or from
+ * the carried form itself; null without a key (a Book the site has not kept yet carries no words).
+ */
+export function cleanBookTravel(value, rules = COPY_TAG_RULES.book) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  if (typeof value.key !== 'string' || !BOOK_KEY.test(value.key)) return null;
+  const out = { key: value.key };
+  const covers = rules?.covers || BOOK_COVERS;
+  if (typeof value.cover === 'string' && covers.includes(value.cover) && value.cover !== covers[0]) out.cover = value.cover;
+  return out;
+}
+
+/** Whether a Book copy's words are only the carried form (a key, no pages yet): its words wait at the site. */
+export function bookAwaitsWords(value) {
+  return Boolean(value && typeof value === 'object' && !Array.isArray(value.pages) && typeof value.key === 'string' && BOOK_KEY.test(value.key));
 }
 
 /** This character's id online (js/realtime-client.js on hello), so a note of yours that comes back is yours. */

@@ -139,8 +139,8 @@ import {
   questMoveNote,
   releaseFailedQuest,
   turnInQuest,
-} from '../quest-offers.js?v=3aa89f30';
-import { holdChainOffer } from '../chain-offers.js?v=72f08578';
+} from '../quest-offers.js?v=d7e1902b';
+import { holdChainOffer } from '../chain-offers.js?v=6a33ce4e';
 import { parseQuestConversation } from '../quests.js?v=87ab0f3e';
 import { getQuestCatalog } from '../content-catalogs.js?v=221fcd94';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
@@ -224,16 +224,16 @@ const ROOM_MODULES = {
   juju_camp: () => import('../quest-rooms/juju-camp.js?v=7b9713bc'),
   picto_pattern: () => import('../quest-rooms/picto-pattern.js?v=92a1c284'),
   radiant_glare: () => import('../quest-rooms/radiant-glare.js?v=56175794'),
-  an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=420672a8'),
+  an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=55924f36'),
   being_watched: () => import('../quest-rooms/being-watched.js?v=eed44587'),
   back_alley: () => import('../quest-rooms/back-alley.js?v=bc624566'),
-  clubhouse: () => import('../quest-rooms/clubhouse.js?v=ad649863'),
+  clubhouse: () => import('../quest-rooms/clubhouse.js?v=56664616'),
   light_perspective: () => import('../quest-rooms/light-perspective.js?v=b95ca8a0'),
   tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=58688ac0'),
   operation_grow: () => import('../quest-rooms/operation-grow.js?v=d62c2ef7'),
-  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=a2130cee'),
+  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=ff44141c'),
   mental_block: () => import('../quest-rooms/mental-block.js?v=e9448133'),
-  penalty: () => import('../quest-rooms/penalty.js?v=7f943158'),
+  penalty: () => import('../quest-rooms/penalty.js?v=b374d338'),
   esquibeth: () => import('../quest-rooms/esquibeth.js?v=c2854036'),
   ez_cookin: () => import('../quest-rooms/ez-cookin.js?v=2dfdaf24'),
   soil_appreciation: () => import('../quest-rooms/soil-appreciation.js?v=1d620c50'),

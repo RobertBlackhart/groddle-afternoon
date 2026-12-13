@@ -18,7 +18,7 @@ import {
   setToolRemaining,
   toolCopies,
   TINKERTOOL_DROP_TIP,
-} from '../public/js/tools.js?v=a4443966';
+} from '../public/js/tools.js?v=281b0431';
 import { createInventory } from '../public/js/inventory.js?v=a765eb41';
 
 const remaining = (tools, cls) => toolCopies(tools, cls).map((c) => c.remaining);

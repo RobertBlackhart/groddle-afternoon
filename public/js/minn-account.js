@@ -565,6 +565,19 @@ export function createMinnAccount(opts = {}) {
       return buddyCall('Reading the charter', `hall-charter/${encodeURIComponent(String(job))}`);
     },
 
+    /**
+     * A Book's words while it goes between players (Austin 2026-12-12; groddle-afternoon-site src/Books.php):
+     * publishBook({ op, book }) keeps them under a key, { status: published, book } (book as hallBook's, with
+     * its key); book(key) reads them back, for anyone signed in who holds that key.
+     */
+    async publishBook({ op, book }) {
+      return buddyCall('Readying that book', 'books', { method: 'POST', body: { op, book } });
+    },
+
+    async book(key) {
+      return buddyCall('Opening that book', `books/${encodeURIComponent(String(key))}`);
+    },
+
     async setHallTitle(job, user, title = '') {
       return buddyCall('Giving that title', `hall-charter/${encodeURIComponent(String(job))}/titles/${Number(user)}`, { method: 'PUT', body: { title } });
     },
