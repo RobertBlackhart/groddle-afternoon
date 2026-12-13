@@ -1811,6 +1811,15 @@
 :root[data-ui="classic"] .social-drawer .social-msg .social-name:hover { text-decoration: underline; }
 /* Links in chat lines: the client's link colour, underlined (StringUtil.as linkify's chat_element_url). */
 :root[data-ui="classic"] .social-drawer .chat-link { color: var(--c-classic-link); }
+/* Snap cards in chat lines (js/snap-links.js, ours): the chat column's panel and rule, its link colour for the caption. */
+:root[data-ui="classic"] .chat-snap-card { gap: calc(8 * var(--cu, 1px)); padding: calc(4 * var(--cu, 1px)); border-color: var(--c-classic-rule); border-radius: var(--radius-xs); background: var(--c-classic-panel); color: var(--c-classic-text); }
+:root[data-ui="classic"] .chat-snap-card:hover { border-color: var(--c-classic-link); }
+:root[data-ui="classic"] .chat-snap-card:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--c-classic-focus); }
+:root[data-ui="classic"] .chat-snap-card-pic { border-radius: 0; background: var(--c-classic-well); }
+:root[data-ui="classic"] .chat-snap-card-caption { color: var(--c-classic-link); font-size: calc(var(--fs-classic-chat) * var(--cu-n, 1)); }
+:root[data-ui="classic"] .chat-snap-card-meta { color: var(--c-classic-text); font-size: calc(var(--fs-classic-chat) * var(--cu-n, 1) * 0.9); }
+:root[data-ui="classic"] .chat-snap-card[data-snap-state="gone"] { background: transparent; }
+:root[data-ui="classic"] .chat-snap-card[data-snap-state="gone"] .chat-snap-card-caption { color: var(--c-classic-text); font-weight: 400; }
 /* Reactions (js/ui/reaction-strip.js; the remake's own, the client had none): in the chat column's
    dress. Chips are the chat input's grey with its rule (InputField.as 106-134), yours in its pale
    yellow highlight; the add button a plain grey face; the picker the 2012 menu card (white at .95,

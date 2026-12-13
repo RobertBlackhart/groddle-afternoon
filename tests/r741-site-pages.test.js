@@ -201,9 +201,9 @@ describe('#741 nothing in the game bypasses the one rule', () => {
     assert.deepEqual(bad, [], 'say where a page opens with sitePageWhere, sitePageTip or siteLinkTip (js/site-pages.js)');
   });
 
-  it('only the picture lightbox opts a link out of the catch (it opens the picture over the game)', () => {
+  it('only the picture lightbox and a ready Snap card in chat opt a link out of the catch (each opens over the game)', () => {
     const users = gameFiles().filter((f) => /data-opens-here|OPENS_HERE_ATTR/.test(read(f)));
-    assert.deepEqual(users.sort(), ['public/js/site-pages.js', 'public/js/ui/picture-lightbox.js']);
+    assert.deepEqual(users.sort(), ['public/js/site-pages.js', 'public/js/snap-links.js', 'public/js/ui/picture-lightbox.js']);
   });
 });
 

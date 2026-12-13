@@ -91,7 +91,7 @@ import { saveStore } from '../save-store.js?v=ca8ff928';
 import { STREET_INDEX } from '../street-loader.js?v=7ce163c8';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { STUCK_PICTURE, STUCK_REPORT, prepareStuckNote, trailPush } from '../stuck-report.js?v=787e08ca';
-import { capturePicture, reportContext } from './bug-report-feature.js?v=d34bd9d5';
+import { capturePicture, reportContext } from './bug-report-feature.js?v=3c917b60';
 import { createReportsApi } from '../reports.js?v=4d1bce20';
 
 export const SLASH_COMMANDS_FEATURE_ID = 'slash-commands';

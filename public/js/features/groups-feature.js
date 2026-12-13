@@ -114,7 +114,7 @@ import {
   writeMemory,
 } from '../groups.js?v=251f342e';
 import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=ace1c13a';
-import { appendLinkedText } from '../chat-links.js?v=edeb8d65';
+import { appendLinkedText } from '../chat-links.js?v=58b6edd3';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';
 import { DELETE_TEXT, deletableChannel, lineLidOf, mayDelete } from '../chat-delete.js?v=6263fc0c';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';

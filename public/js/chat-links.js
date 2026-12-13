@@ -27,6 +27,7 @@
  */
 
 import { gameLinkSegments, hasGameLink } from './chat-game-links.js?v=de87fe7b';
+import { SNAP_CARDS_MAX, SNAP_OPEN_EVENT, SNAP_TEXT, readSnapLink, snapCardElement, snapCardLoader, snapHostsFor, watchSnapCard } from './snap-links.js?v=ec5656fe';
 
 /** The event a click on a link to an item or a place sends (features/chat-game-links-feature.js follows it). */
 export const GAME_LINK_EVENT = 'groddle:chat-game-link';
@@ -138,15 +139,44 @@ export function leaveText(host) {
 
 /**
  * Appends a chat line's words to `parent`, its addresses as links (text nodes and textContent only).
+ * A link to one of this site's Snaps (js/snap-links.js) also draws the Snap's card after the words, in
+ * one [data-snap-cards] holder (at most SNAP_CARDS_MAX); `snaps: false` leaves them plain links.
  * Returns the number of links made.
  */
-export function appendLinkedText(parent, text, { doc = globalThis.document, homeHosts = homeHostsFor(), gameLabel = gameLinkLabel } = {}) {
+export function appendLinkedText(parent, text, { doc = globalThis.document, homeHosts = homeHostsFor(), gameLabel = gameLinkLabel, snaps = true, snapHosts = snapHostsFor() } = {}) {
+  const found = snaps ? [] : null;
+  const n = drawLinked(parent, text, { doc, homeHosts, gameLabel, snapHosts, found });
+  if (found?.length) appendSnapCards(parent, found, doc);
+  return n;
+}
+
+/** The Snaps' cards under a line's words, each Snap once. */
+function appendSnapCards(parent, found, doc) {
+  const box = doc.createElement('span');
+  box.setAttribute('class', 'chat-snap-cards');
+  box.setAttribute('data-snap-cards', '');
+  const seen = new Set();
+  for (const { snap, href } of found) {
+    if (seen.has(snap.key) || seen.size >= SNAP_CARDS_MAX) continue;
+    seen.add(snap.key);
+    const loader = snapCardLoader();
+    const card = snapCardElement(doc, snap, { href, loader });
+    box.append(card);
+    watchSnapCard(card, { doc, loader });
+  }
+  parent.append(box);
+}
+
+/** PURE: whether only spaces and Snap links are left of a line's pieces from `i` on (the cards stand for those). */
+const restIsSnaps = (segs, i, hosts) => segs.slice(i).every((s) => (s.href ? Boolean(readSnapLink(s.href, { hosts })) : !String(s.text).trim()));
+
+function drawLinked(parent, text, { doc, homeHosts, gameLabel, snapHosts, found }) {
   let n = 0;
   // Links to an item or a place (js/chat-game-links.js): their wire text is drawn as the link, the rest as below.
   if (hasGameLink(text)) {
     for (const seg of gameLinkSegments(text)) {
       if (!seg.link) {
-        n += appendLinkedText(parent, seg.text, { doc, homeHosts, gameLabel });
+        n += drawLinked(parent, seg.text, { doc, homeHosts, gameLabel, snapHosts, found });
         continue;
       }
       parent.append(gameLinkElement(doc, seg, gameLabel));
@@ -154,9 +184,33 @@ export function appendLinkedText(parent, text, { doc = globalThis.document, home
     }
     return n;
   }
-  for (const seg of linkSegments(text, { homeHosts })) {
+  const segs = linkSegments(text, { homeHosts });
+  for (let i = 0; i < segs.length; i += 1) {
+    const seg = segs[i];
     if (!seg.href) {
-      parent.append(doc.createTextNode(seg.text));
+      // The spaces before the Snap links that end the line go with them.
+      const tail = found && segs.slice(i + 1).some((x) => x.href) && restIsSnaps(segs, i + 1, snapHosts);
+      const words = tail ? seg.text.replace(/\s+$/, '') : seg.text;
+      if (words) parent.append(doc.createTextNode(words));
+      continue;
+    }
+    const snap = found ? readSnapLink(seg.href, { hosts: snapHosts }) : null;
+    if (snap) {
+      found.push({ snap, href: seg.href });
+      n += 1;
+      // At the end of the line the card stands for the address; in the middle it reads "snap".
+      if (restIsSnaps(segs, i + 1, snapHosts)) continue;
+      const a = doc.createElement('a');
+      a.setAttribute('href', seg.href);
+      a.setAttribute('target', '_blank');
+      a.setAttribute('rel', LINK_REL);
+      a.setAttribute('class', 'chat-link');
+      a.setAttribute('data-chat-link', seg.home ? 'home' : 'away');
+      a.setAttribute('data-host', seg.host);
+      a.setAttribute('data-snap-link', snap.key);
+      a.setAttribute('title', seg.text);
+      a.textContent = SNAP_TEXT.inLine;
+      parent.append(a);
       continue;
     }
     const a = doc.createElement('a');
@@ -211,7 +265,7 @@ export const GAME_LINK_TIPS = Object.freeze({ item: 'Get info', location: 'Show 
  * said, drawn from the game's own markup): only its text nodes are read and split, never its HTML,
  * and text already inside a link is left alone. Returns the number of links made.
  */
-export function linkifyTextNodes(root, { doc = globalThis.document, homeHosts = homeHostsFor() } = {}) {
+export function linkifyTextNodes(root, { doc = globalThis.document, homeHosts = homeHostsFor(), snapHosts = snapHostsFor() } = {}) {
   let n = 0;
   const walk = (node) => {
     for (const child of [...(node.childNodes || [])]) {
@@ -219,7 +273,7 @@ export function linkifyTextNodes(root, { doc = globalThis.document, homeHosts = 
         const text = child.nodeValue || '';
         if (!/https?:\/\/|www\.|groddleafternoon\.com/i.test(text)) continue;
         const holder = doc.createElement('span');
-        const made = appendLinkedText(holder, text, { doc, homeHosts });
+        const made = appendLinkedText(holder, text, { doc, homeHosts, snapHosts });
         if (!made) continue;
         n += made;
         child.replaceWith(...holder.childNodes);
@@ -352,6 +406,31 @@ export function linkConfirmOpen(link = null) {
 export function bindChatLinks(root, { doc = globalThis.document, win = globalThis } = {}) {
   if (!root?.addEventListener) return false;
   const hold = (e) => {
+    // A Snap's card or short link (js/snap-links.js): a plain click opens the Snap over the game when the
+    // game answers the event (features/chat-snaps-feature.js); otherwise, and for a modified or middle
+    // click, the browser opens its page in a new tab as any link.
+    const sn = e.target?.closest?.('a[data-snap-card], a[data-snap-link]');
+    if (sn && root.contains(sn)) {
+      if (sn.getAttribute('href') == null) {
+        // A Snap that is not available: nothing to open.
+        e.preventDefault();
+        return;
+      }
+      const plain = e.type === 'click' && (e.button ?? 0) === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+      if (!plain) {
+        if (sn.getAttribute('data-snap-card') != null || sn.getAttribute('data-chat-link') === 'home') return;
+      } else {
+        const key = sn.getAttribute('data-snap-card') || sn.getAttribute('data-snap-link');
+        const Ev = win.CustomEvent || globalThis.CustomEvent;
+        const asked = new Ev(SNAP_OPEN_EVENT, { cancelable: true, detail: { key, link: sn, keys: e.detail === 0 } });
+        if (win.dispatchEvent?.(asked) === false || asked.defaultPrevented) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+        if (sn.getAttribute('data-snap-card') != null || sn.getAttribute('data-chat-link') === 'home') return;
+      }
+    }
     // A link to an item or a place (js/chat-game-links.js): the game opens it (features/chat-game-links-feature.js).
     const g = e.target?.closest?.('a[data-game-link]');
     if (g && root.contains(g)) {
@@ -379,7 +458,7 @@ export function bindChatLinks(root, { doc = globalThis.document, win = globalThi
   });
   // A press on a link never takes the keyboard from the world (as the drawer's other buttons).
   root.addEventListener('pointerdown', (e) => {
-    if (e.button === 0 && e.target?.closest?.('a[data-chat-link], a[data-game-link]')) e.preventDefault?.();
+    if (e.button === 0 && e.target?.closest?.('a[data-chat-link], a[data-game-link], a[data-snap-card]')) e.preventDefault?.();
   });
   return true;
 }

@@ -15415,6 +15415,35 @@
    ],
    "why": "#1257: Glitch's pull (items/glitchmas_cracker.js 192-215) sent the clickable cracker only to the players already on the street (apiSendAnnouncementX), and every helper's click started its own crackerPull timer (330-351). The realtime server (cracker.go) also shows a waiting cracker to arrivals so they can help, and takes only the first click. A multiplayer page with no realtime connection says 'Nobody can help pull it while you are offline.' instead of waiting for a helper who cannot see it; solo keeps the critters.",
    "rows": []
+  },
+  {
+   "id": "chat-snap-cards",
+   "title": "Snap cards in chat: a link to one of this site's Snaps draws a small card under the line (the picture, its caption, by whom) and a click opens the Snap over the game, with Open in a new tab, Copy link and Close",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/snap-links.js",
+     "symbol": "readSnapLink"
+    },
+    {
+     "file": "public/js/chat-links.js",
+     "symbol": "appendSnapCards"
+    },
+    {
+     "file": "public/js/ui/chat-snap-viewer.js",
+     "symbol": "openChatSnapViewer"
+    },
+    {
+     "file": "public/js/features/chat-snaps-feature.js",
+     "symbol": "openChatSnap"
+    }
+   ],
+   "why": "Glitch's chat showed every address as text (StringUtil.as linkify, RightSideManager.as 319) and Snaps lived on glitch.com. Here a link to a Snap page of the page's own site (/players/<slug>/snaps/<id>/) draws a card from the site's groddle/v1/snaps/cards (src/SnapCards.php) under the Snap page's own rule: a Snap the reader can't open shows \"Snap not available\" and never its picture. Cards ask only once in view, 12 to a call, two calls at once, each Snap once a session. The viewer wears the album viewer's look; arrows and a swipe go between the chat's Snaps; keys stay in it; Escape, the scrim and Back close it.",
+   "ruling": "Austin 2026-12-13: \"I'd like to turn the links to snapshots into automatic thumbnails which open up directly in game as a modal viewer with options to open it externally.\" (lane snapchat)",
+   "rows": [
+    "G332"
+   ]
   }
  ]
 }

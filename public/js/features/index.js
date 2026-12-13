@@ -250,7 +250,9 @@ import { communityMapFeature } from './community-map-feature.js?v=6713dc8a'; FEA
 // G683: the Moving Box (ready: nothing packs one yet), shown and unpacked in your house.
 import { movingBoxFeature } from './moving-box-feature.js?v=5fbcf68f'; FEATURES.push(movingBoxFeature);
 // Links to items and places in chat (Create Link for Chat: the pack card, the Map's street menu).
-import { chatGameLinksFeature } from './chat-game-links-feature.js?v=7e65e6f8'; FEATURES.push(chatGameLinksFeature);
+import { chatGameLinksFeature } from './chat-game-links-feature.js?v=7d488ff1'; FEATURES.push(chatGameLinksFeature);
+// Snap cards in chat (ours, Austin 2026-12-13): a click on one opens the Snap over the game (js/snap-links.js).
+import { chatSnapsFeature } from './chat-snaps-feature.js?v=fcad05f7'; FEATURES.push(chatSnapsFeature);
 // The Giant's Gut lets you out with a BURP (location.js 289-299).
 import { gutBurpFeature } from './gut-burp-feature.js?v=b1c2944a'; FEATURES.push(gutBurpFeature);
 // The New Day screen's look back at yesterday (inc_daily_history.js): the day's record, kept in the save.

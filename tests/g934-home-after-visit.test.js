@@ -17,7 +17,7 @@ import { join } from 'node:path';
 
 import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=03b8488b';
 import { createErrorOnce, createFeatureHost, reportPageError } from '../public/js/feature-host.js?v=0f3aaf0e';
-import { pageErrorLine, rememberError } from '../public/js/features/bug-report-feature.js?v=d34bd9d5';
+import { pageErrorLine, rememberError } from '../public/js/features/bug-report-feature.js?v=3c917b60';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');
