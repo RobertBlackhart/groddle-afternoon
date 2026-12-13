@@ -425,6 +425,8 @@
     "stand-in: * The remake's own stand-in, not the source's": "chicken-hop-online"
   },
   "public/js/classic/classic-prefs.js": {
+    "ours: // The sun and moon (ours): the same switch as Settings'": "sky-orb",
+    "ours: 2012 client had none), Sun and moon in the sky (ours,": "sky-orb",
     "ours: same switch as the Sound popover's), and two of ours": "zoom-keys-switch"
   },
   "public/js/classic/classic-skills.js": {
@@ -894,6 +896,7 @@
     "ours: Lane library408 (ours, I408): a Group Hall's Library: its Annex (or": "hall-library",
     "ours: Ours (ideas I353, I241): sit, lie down and nap on": "sit-lie-nap-on-furniture",
     "ours: Rare Items Vendor on Haqiq Cedony at night (ours): solo by the clock, online the server's": "rare-vendor-night",
+    "ours: SKY ORB (ours, Austin 2026-12-12): a sun and moon crossing the": "sky-orb",
     "ours: The staff pet cat (ours, Austin 2026-12-06): an administrator's Heli": "staff-pet-cat",
     "ours: and lone shooting stars in the night sky (ours): started from the console, synced by the": "meteor-shower",
     "ours: members' shop, the open house and Go to my hall (ours).": "group-hall-social",
@@ -1087,6 +1090,9 @@
     "stand-in: * off ends as the Crowns stand-ins do (nav-graph.js navStepMs, navStepPoint), his": "solo-stand-ins"
   },
   "public/js/features/seasons-feature.js": {
+    "glitch-had-none: candy canes by the signposts, and (ours: Glitch had no snow code) snow in spells; the": "glitchmas-snow-spells",
+    "ours: (source): candy canes by the signposts, and (ours: Glitch had no snow code) snow in spells; the": "glitchmas-snow-spells",
+    "ours: * SNOW IN SPELLS (ours, Austin 2026-12-12: \"It shouldn't always be on\";": "glitchmas-snow-spells",
     "ours: // G1195 (ours):": "new-ur-countdown",
     "ours: // G982 (ours):": "pot-luck-costumes",
     "remake-own: || '').trim().slice(0, 300)); // the remake's own word filter": "word-filter"
@@ -1110,6 +1116,7 @@
     "ours: 'overlay' event); other overlay words are not ours.": "not-an-invention"
   },
   "public/js/features/sky-orb-feature.js": {
+    "ours: * SKY ORB (ours, Austin 2026-12-12; the rules are": "sky-orb",
     "ours: A disc of ours, radius r, with a faint ring of light round it": "sky-orb"
   },
   "public/js/features/slash-commands-feature.js": {
@@ -2418,10 +2425,14 @@
     "ours: (js/game-day.js daylightState, NIGHT TINT). Ours,": "day-night-skies",
     "ours: * DAY/NIGHT SKIES (#749, ours): an outdoor street's own sky follows Ur's": "day-night-skies"
   },
+  "public/js/sky-orb-setting.js": {
+    "ours: * SUN AND MOON (ours, Austin 2026-12-12: \"Let's include the weather": "sky-orb"
+  },
   "public/js/sky-orb.js": {
     "glitch-had-none: * Glitch had no sun or moon that moved: a street's sky was its": "sky-orb",
     "ours: (CC0); null is a disc drawn in code (ours).": "sky-orb",
     "ours: * - minimal: a small pale disc of ours for each, no rays, no": "sky-orb",
+    "ours: * SKY ORB (ours; lane skyorb previewed it, Austin 2026-12-12:": "sky-orb",
     "ours: * where a look has one, and simple discs of ours where it does not": "sky-orb",
     "ours: sky); full and half moons are a pale disc of ours with the crescent's": "sky-orb"
   },
@@ -2487,6 +2498,11 @@
   },
   "public/js/sno-cones.js": {
     "ours: \"You can't bemoan that right now.\", // ours (#1023): a shared cone with no server to": "shared-sno-cone-bemoan-lines"
+  },
+  "public/js/snow-spells.js": {
+    "glitch-had-none: * Glitch had no snow to copy: GSJS and glitch-client have no": "glitchmas-snow-spells",
+    "ours: * Glitchmas snow was already ours, and always on; its spells are ours": "glitchmas-snow-spells",
+    "ours: * SNOW IN SPELLS (ours, Austin 2026-12-12: \"We should make the snow a": "glitchmas-snow-spells"
   },
   "public/js/solo-feats.js": {
     "not-source: vog_text, url, epic_id, game_day). Goals are not in GSJS:": "ours-solo-feats",
@@ -2836,7 +2852,8 @@
     "remake-own: * Reactions (Austin 2026-11-18, the remake's own as the chat's are): under each message of a": "report-reactions"
   },
   "public/js/ui/settings-window.js": {
-    "ours: // #1190 (ours, Austin 2026-12-11): Routes, Shortest or Streets": "route-pref-setting"
+    "ours: // #1190 (ours, Austin 2026-12-11): Routes, Shortest or Streets": "route-pref-setting",
+    "ours: // The sun and moon (js/sky-orb-setting.js, ours): on by default, off hides them at": "sky-orb"
   },
   "public/js/ui/sheet-buffs.js": {
     "glitch-had-none: * the column beside the sheet. Ours: Glitch had no phone layout and kept its buffs over the": "phone-compact-layout",

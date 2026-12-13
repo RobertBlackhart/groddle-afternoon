@@ -10,7 +10,7 @@
  * Teach it phrases; candy gives a Sugar Rush (11 a day, then toothache);
  * give candy to Piggies, Chickens, Butterflies and Street Spirits for the
  * Tricksy-Treater badges. Carved pumpkins rot when Zilloween ends.
- * Glitchmas (source): light snow and candy canes by the signposts; the Toy
+ * Glitchmas (source): candy canes by the signposts, and (ours: Glitch had no snow code) snow in spells; the Toy
  * Vendor stocks Crackers (pull one with a nearby critter's help) and Cards
  * (sign, read, mail); Egg Nog; "A Holiday Thing" (say "yay" for a Present
  * with a Collectors' Edition Yeti inside); the Yeti's cracker letter from
@@ -30,7 +30,8 @@
  *     date, &seasonautoplay=1 runs the event's loop (=hold stops before the
  *     end), &seasondemo=1 stocks the pack for it, &eggdemo=1,2,3,4 puts those
  *     chocolate eggs in the pack. Canvas: seasonActive,
- *     seasonVia, seasonDecor, seasonSnow (on|off), seasonSnowBands (name:count@parallax per band), seasonLast, seasonAutoplay, seasonCandy,
+ *     seasonVia, seasonDecor, seasonSnow (on|off), seasonSnowBands (name:count@parallax per band), seasonSnowLevel
+ *     (0 to 1 now), seasonSnowSpell (the spell: level, intensity and until; js/snow-spells.js; `&snow=on|off|<0-1>` solo), seasonLast, seasonAutoplay, seasonCandy,
  *     seasonGiftees, seasonFaces, seasonCrackers, seasonEggs (egg kinds in the
  *     pack), seasonTrophy, seasonPlaced.
  */
@@ -80,6 +81,7 @@ import { landingY, nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { isStandable } from '../street-model.js?v=b305b14d';
 import { indoorReason } from '../indoors.js?v=b1645f19';
 import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBandCounts, wrapParticle } from '../world-particles.js?v=fe800e0e';
+import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=4cb976bf';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { emblemCostFor } from '../shrines.js?v=5f64416e';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
@@ -305,13 +307,45 @@ export function snowFalls(engine) {
   return Boolean(engine?.street) && why === null;
 }
 
-/** Snow on or off as the place asks (a split home scene changes as the avatar walks through its edge). */
+/**
+ * SNOW IN SPELLS (ours, Austin 2026-12-12: "It shouldn't always be on"; js/snow-spells.js): the level of the snow
+ * over this street now, 0 to 1, from the shared game clock and the street's region, the same for everyone on it.
+ * Solo QA: `?snow=on|off|<0-1>` (snowFlag).
+ */
+function snowLevelNow(engine, now = Date.now()) {
+  const at = snowSpellAt(engine?.street?.hubId, now);
+  const flag = engine?.mode === 'multiplayer' ? null : snowFlag(engine?.param?.('snow'));
+  const level = snowLevelWith(at.level, flag);
+  engine?.setData?.('seasonSnowLevel', level.toFixed(2));
+  engine?.setData?.('seasonSnowSpell', `${flag === null ? 'clock' : `flag ${flag}`}|${at.spell ? at.spell.intensity : 'clear'}|${Math.round(at.until)}`);
+  return level;
+}
+
+/**
+ * Snow on or off as the place and the spell ask (a split home scene changes as the avatar walks through its edge),
+ * every half second. Out of doors the level follows the spell: rising, more flakes fall in from the top; falling,
+ * the extra flakes fall out of view; at 0 the bands go once their last flake has. Indoors the snow goes at once.
+ */
 function syncSnow(engine) {
-  const want = isOn('glitchmas') && snowFalls(engine);
-  if (want === Boolean(snow)) return;
-  if (want) startSnow(engine);
-  else clearSnow();
-  publish(engine);
+  const outdoors = isOn('glitchmas') && snowFalls(engine);
+  const level = outdoors ? snowLevelNow(engine) : 0;
+  if (!outdoors) {
+    if (!snow) return;
+    clearSnow();
+    publish(engine);
+    return;
+  }
+  if (!snow) {
+    if (level <= 0) return;
+    startSnow(engine, level);
+    publish(engine);
+    return;
+  }
+  setSnowLevel(level);
+  if (level <= 0 && snowDrained()) {
+    clearSnow();
+    publish(engine);
+  }
 }
 
 function nearestLover(engine, range = GIVE_RANGE) {
@@ -644,7 +678,61 @@ function sowFlake(f, w, h) {
   f.g.y = -8 + Math.random() * (h + 16);
 }
 
-function startSnow(engine) {
+/** A flake joining a rising spell starts above the view, so it falls in rather than appearing. */
+function enterFlake(f, w, h) {
+  f.on = true;
+  f.leaving = false;
+  f.entering = true;
+  f.g.visible = true;
+  f.g.x = -8 + Math.random() * (w + 16);
+  f.g.y = -9 - Math.random() * h * 0.5;
+}
+
+function dropFlake(f) {
+  f.on = false;
+  f.leaving = false;
+  f.entering = false;
+  f.g.visible = false;
+}
+
+/** Each band's flakes for a level (snow-spells.js snowDensity): the base counts by its share, at least one at a level over 0. */
+function bandTargets(level) {
+  const k = snowDensity(level).count;
+  return snow.base.map((n, i) => (k > 0 ? Math.min(snow.bands[i].flakes.length, Math.max(1, Math.round(n * k))) : 0));
+}
+
+/** A new level: flakes join or leave each band to reach its count, and the fall speeds up or slows. */
+function setSnowLevel(level) {
+  if (!snow) return;
+  snow.level = level;
+  snow.speed = snowDensity(level).speed;
+  const targets = bandTargets(level);
+  snow.bands.forEach((b, i) => {
+    let staying = b.flakes.reduce((n, f) => n + (f.on && !f.leaving ? 1 : 0), 0);
+    // Too few: flakes on their way out stay first, then new ones fall in from the top.
+    for (const f of b.flakes) {
+      if (staying >= targets[i]) break;
+      if (f.on && f.leaving) { f.leaving = false; staying += 1; }
+    }
+    for (const f of b.flakes) {
+      if (staying >= targets[i]) break;
+      if (!f.on) { enterFlake(f, snow.w, snow.h); staying += 1; }
+    }
+    // Too many: the extra ones fall on out of view and are not sown again.
+    for (let k = b.flakes.length - 1; k >= 0 && staying > targets[i]; k -= 1) {
+      const f = b.flakes[k];
+      if (f.on && !f.leaving) { f.leaving = true; staying -= 1; }
+    }
+  });
+  snow.counts = targets;
+}
+
+/** Every flake gone (a spell that ended has let its last flakes fall out of view). */
+function snowDrained() {
+  return !snow || snow.bands.every((b) => b.flakes.every((f) => !f.on));
+}
+
+function startSnow(engine, level = 1) {
   clearSnow();
   const { PIXI } = engine;
   const stage = engine.stage;
@@ -653,7 +741,9 @@ function startSnow(engine) {
   // The whole canvas (the band under the location view too, where the Modern pack floats over the street).
   const h = snowHeight(cam);
   const reduced = reducedMotionNow();
-  const counts = snowBandCounts({ w: cam.w, h, phone: phoneNow(), reduced });
+  const base = snowBandCounts({ w: cam.w, h, phone: phoneNow(), reduced });
+  // Enough flakes for the fullest spell, made once; a lighter spell shows some of them (setSnowLevel).
+  const most = snowDensity(1).count;
   const calm = reduced ? SNOW_REDUCED_SPEED : 1;
   const between = (lo, hi) => lo + Math.random() * (hi - lo);
   const bands = SNOW_BANDS.map((band, i) => {
@@ -661,31 +751,40 @@ function startSnow(engine) {
     root.label = `glitchmas-snow-${band.name}`;
     root.eventMode = 'none';
     const flakes = [];
-    for (let n = 0; n < counts[i]; n += 1) {
+    for (let n = 0; n < Math.max(1, Math.round(base[i] * most)); n += 1) {
       const g = new PIXI.Graphics();
       const r = between(band.r[0], band.r[1]);
       g.setFillStyle({ color: 0xffffff, alpha: between(band.alpha[0], band.alpha[1]) });
       g.circle(0, 0, r).fill();
       root.addChild(g);
-      const f = { g, vy: between(band.vy[0], band.vy[1]) * calm, phase: Math.random() * 6.28, amp: between(band.sway[0], band.sway[1]) * calm };
-      sowFlake(f, cam.w, h);
+      const f = { g, on: false, leaving: false, entering: false, vy: between(band.vy[0], band.vy[1]) * calm, phase: Math.random() * 6.28, amp: between(band.sway[0], band.sway[1]) * calm };
+      g.visible = false;
       flakes.push(f);
     }
     root.position.set(cam.x || 0, cam.y || 0);
     return { band, root, flakes };
   });
-  snow = { bands, w: cam.w, h, cam: { x: cam.x || 0, y: cam.y || 0 }, counts, reduced, sown: 1 };
+  snow = { bands, base, w: cam.w, h, cam: { x: cam.x || 0, y: cam.y || 0 }, counts: base.map(() => 0), level: 0, speed: 1, reduced, sown: 1 };
+  // Already snowing when the street comes into view: its flakes are all through the view at once.
+  setSnowLevel(level);
+  for (const b of bands) {
+    for (const f of b.flakes) {
+      if (!f.on) continue;
+      f.entering = false;
+      sowFlake(f, cam.w, h);
+    }
+  }
   placeSnowBands(engine);
-  engine.setData?.('seasonSnowBands', SNOW_BANDS.map((b, i) => `${b.name}:${counts[i]}@${b.parallax}`).join(','));
+  engine.setData?.('seasonSnowBands', SNOW_BANDS.map((b, i) => `${b.name}:${snow.counts[i]}@${b.parallax}`).join(','));
 }
 
 function tickSnow(dtMs, engine) {
   if (!snow) return;
   const cam = engine?.camera;
   if (!cam) return;
-  // A new view size (a zoom, a resize, a rotated phone): sown again for its area.
+  // A new view size (a zoom, a resize, a rotated phone): sown again for its area, at the same level.
   if (Math.abs(cam.w - snow.w) > 2 || Math.abs(snowHeight(cam) - snow.h) > 2) {
-    startSnow(engine);
+    startSnow(engine, snow.level);
     return;
   }
   placeSnowBands(engine);
@@ -693,17 +792,36 @@ function tickSnow(dtMs, engine) {
   snow.cam = { x: cam.x, y: cam.y };
   const dt = Math.min(0.1, Math.max(0, dtMs) / 1000);
   const { w, h } = snow;
+  const speed = snow.speed;
   for (const b of snow.bands) {
     b.root.position.set(cam.x, cam.y);
     const p = b.band.parallax;
     for (const f of b.flakes) {
+      if (!f.on) continue;
       if (step.jumped) {
-        sowFlake(f, w, h);
+        // A new street or a teleport: a leaving flake is simply gone; the rest are sown through the view.
+        if (f.leaving) dropFlake(f);
+        else {
+          f.entering = false;
+          sowFlake(f, w, h);
+        }
         continue;
       }
       f.phase += dt * 1.3;
-      const moved = shiftAgainstCamera(f.g.x + Math.sin(f.phase) * f.amp * dt, f.g.y + f.vy * dt, step.dx, step.dy, p);
+      const moved = shiftAgainstCamera(f.g.x + Math.sin(f.phase) * f.amp * dt, f.g.y + f.vy * speed * dt, step.dx, step.dy, p);
+      if (f.entering) {
+        // Falling in from above the view: no wrap until it is in.
+        f.g.x = moved.x;
+        f.g.y = moved.y;
+        if (moved.y >= -8) f.entering = false;
+        continue;
+      }
       const at = wrapParticle(moved.x, moved.y, w, h, 8);
+      if (f.leaving && (at.wrappedX || at.wrappedY)) {
+        // The spell is easing off: a flake leaving the view does not come back.
+        dropFlake(f);
+        continue;
+      }
       f.g.x = at.x;
       f.g.y = at.y;
     }
@@ -712,7 +830,15 @@ function tickSnow(dtMs, engine) {
 }
 
 /** Tests (tests/world-particles.test.js): the snow's own start, tick and clear, on a stub engine. */
-export const snowForTests = Object.freeze({ start: (engine) => startSnow(engine), tick: (dtMs, engine) => tickSnow(dtMs, engine), clear: () => clearSnow() });
+export const snowForTests = Object.freeze({
+  start: (engine, level = 1) => startSnow(engine, level),
+  tick: (dtMs, engine) => tickSnow(dtMs, engine),
+  clear: () => clearSnow(),
+  level: (level) => setSnowLevel(level),
+  drained: () => snowDrained(),
+  sync: (engine) => syncSnow(engine),
+  levelNow: (engine, now) => snowLevelNow(engine, now),
+});
 
 function snowUnder(root) {
   const next = root.parent ? root.parent.children[root.parent.getChildIndex(root) + 1] : null;
@@ -730,14 +856,18 @@ export function snowState() {
     cam: { ...snow.cam },
     sown: snow.sown,
     reduced: snow.reduced,
+    level: snow.level,
+    speed: snow.speed,
     bands: snow.bands.map((b) => ({
       name: b.band.name,
       parallax: b.band.parallax,
       slot: b.band.slot,
-      count: b.flakes.length,
+      count: b.flakes.reduce((n, f) => n + (f.on && !f.leaving ? 1 : 0), 0),
+      falling: b.flakes.reduce((n, f) => n + (f.on ? 1 : 0), 0),
+      made: b.flakes.length,
       // What the band draws just under (its slot): entities, street-front-host, dametime-atmosphere.
       under: snowUnder(b.root),
-      flakes: b.flakes.slice(0, 6).map((f) => [Math.round(f.g.x * 10) / 10, Math.round(f.g.y * 10) / 10, Math.round(f.vy * 10) / 10]),
+      flakes: b.flakes.filter((f) => f.on && !f.entering).slice(0, 6).map((f) => [Math.round(f.g.x * 10) / 10, Math.round(f.g.y * 10) / 10, Math.round(f.vy * 10) / 10]),
     })),
   };
 }

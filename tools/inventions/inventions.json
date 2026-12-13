@@ -8411,9 +8411,9 @@
   },
   {
    "id": "sky-orb",
-   "title": "A sun by day and a moon by night crossing an outdoor street's sky with Ur's clock, as a solo preview behind ?skyorb=1 (three looks, three sizes, moon phases, a pinned hour and a small panel), off for players",
+   "title": "A sun by day and a moon by night crossing the sky of outdoor streets and the home street with Ur's clock, for everyone, solo and online; Settings' \"Sun and moon in the sky\" turns it off",
    "kind": "visual",
-   "status": "proposed",
+   "status": "kept",
    "where": [
     {
      "file": "public/js/sky-orb.js",
@@ -8421,7 +8421,7 @@
     },
     {
      "file": "public/js/sky-orb.js",
-     "symbol": "skyOrbReason"
+     "symbol": "skyOrbOptions, skyOrbReason"
     },
     {
      "file": "public/js/sky-orb.js",
@@ -8432,15 +8432,44 @@
      "symbol": "skyOrbFeature"
     },
     {
+     "file": "public/js/sky-orb-setting.js",
+     "symbol": "SKY_ORB_LABEL"
+    },
+    {
      "file": "public/js/street-render.js",
      "symbol": "skyOrbLayer"
+    },
+    {
+     "file": "public/js/sky-clock-view.js",
+     "symbol": "skyOrbLayer, orbSkyHeight"
     },
     {
      "file": "public/game.js",
      "symbol": "dametimeDisplayNow (skyorbtime), engine.skyOrbSky"
     }
    ],
-   "why": "Austin 2026-12-12: \"I've seen players comment, it would be nice to see a sun or moon in the sky. I'm not sure if that would be a distraction or not. Can you mock up a design? If easier feel free to code it under a feature flag so I can preview effects over a Tailscale link.\" Glitch had no sun or moon that moved: every street drew its one sky gradient at any hour, and its suns and moons were decos painted in place (the `moon` deco in the sky layers of Drifa's, Nottis's, Firozi's and Uralia's night streets, `sun_01a_newxp` in two Skill Quest rooms, the smiling and plain moons of Starlit Night, Radial Heights and The Greedy Street Spirit). Ours: those Tiny Speck pictures (CC0) moved along an arc by the game hour (soft: sun_01a_newxp and the `moon` crescent; classic: sun_asset_plain and moon_asset_plain), plus plain discs of ours for the minimal look and the soft look's full and half moons, in the street view's sky over the gradient and its stars and behind every layer, a fiftieth of the camera's parallax, faded at the horizon, nothing pulsing. Only where the day/night sky follows the clock (sky-clock.js ownSkyReason) with open sky over the avatar (indoors.js indoorReason, as the snow), never on a street that paints its own sun or moon. Off without the flag; no ruling yet."
+   "why": "Austin 2026-12-12: \"I've seen players comment, it would be nice to see a sun or moon in the sky. I'm not sure if that would be a distraction or not. Can you mock up a design? If easier feel free to code it under a feature flag so I can preview effects over a Tailscale link.\" Glitch had no sun or moon that moved: every street drew its one sky gradient at any hour, and its suns and moons were decos painted in place (the `moon` deco in the sky layers of Drifa's, Nottis's, Firozi's and Uralia's night streets, `sun_01a_newxp` in two Skill Quest rooms, the smiling and plain moons of Starlit Night, Radial Heights and The Greedy Street Spirit). Ours: those Tiny Speck pictures (CC0) moved along an arc by the game hour (soft: sun_01a_newxp and the `moon` crescent; classic: sun_asset_plain and moon_asset_plain), plus plain discs of ours for the minimal look and the soft look's full and half moons, in the street view's sky over the gradient and its stars and behind every layer, a fiftieth of the camera's parallax, faded at the horizon, nothing pulsing. Only where the day/night sky follows the clock (sky-clock.js ownSkyReason) with open sky over the avatar (indoors.js indoorReason, as the snow), never on a street that paints its own sun or moon. Shipped (lane skyship): on by default for everyone in the classic look at size m and its own slow depth (auto), solo and online, drawn on each client from the shared game clock with nothing sent to the server; the home street and a neighbour's street have it too (their landscape's arc spans the sky above the field), never a house, its yard, a treehouse room or an apartment; the QA flags (skyorb=0|1, skyorbstyle, skyorbsize, skyorbtime, skyorbmoon, skyorbdepth, skyorbpanel) are solo only. Art: Tiny Speck's sun_asset_plain, moon_asset_plain, sun_01a_newxp and the moon decos (CC0); the minimal look's discs are ours.",
+   "ruling": "Austin 2026-12-12: \"Let's include the weather improvements and the sun/moon in the next release\" (after previewing it: \"Looks great. I see the sun/moon.\")",
+   "compare": "sun-and-moon"
+  },
+  {
+   "id": "glitchmas-snow-spells",
+   "title": "The Glitchmas snow comes and goes in spells from the game clock, by region, from a few flurries to a fuller fall, fading in and out",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/snow-spells.js",
+     "symbol": "snowSpellAt, snowSpellIn, SNOW_SPELL"
+    },
+    {
+     "file": "public/js/features/seasons-feature.js",
+     "symbol": "syncSnow, setSnowLevel"
+    }
+   ],
+   "why": "Glitch had no snow code (GSJS and glitch-client have no weather, rain or snow), so the Glitchmas snow was already ours and fell whenever Glitchmas was on. Now each five-game-hour slot of a region (the weather table's, else the hub) rolls once from a seeded PRNG on the shared game clock: snow in 0.8 of slots, a spell of one to four game hours never touching the slot's ends (so spells have gaps), an intensity from 0.15 to 1 (light likelier), fading in and out over a quarter of a game hour; about 40 % of game time snows. The level scales the flakes (0.3 to 1.5 of the base) and their fall (0.8 to 1.25); new flakes fall in from the top and the extra ones fall out of view. Every client computes the same spell; nothing is sent to the server. Solo QA: ?snow=on|off|<0-1>.",
+   "ruling": "Austin 2026-12-12: \"We should make the snow a bit more random. It shouldn't always be on.\"",
+   "rows": []
   },
   {
    "id": "buddy-notice-threshold",
