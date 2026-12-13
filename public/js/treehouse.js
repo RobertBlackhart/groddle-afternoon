@@ -654,6 +654,20 @@ export function treehouseNightInside(floorY = 620, ground = groundHere) {
   return { polys, area: { ...inside.area, l: D.foot, b: Math.min(inside.area.b, foot) } };
 }
 
+/**
+ * #1240 (Austin 2026-12-12: "the button draws every room of the treehouse or apartment"): the whole treehouse as one
+ * picture (js/home-shot-render.js), world px: the yard's far end to the room's right end, the roof's top (with a
+ * little sky over it) down to the yard's foot. The treehouse is one place (room, landing, steps and yard), so the
+ * picture is one frame of the live scene. PURE.
+ */
+export function treehouseShotFrame(ground = groundHere) {
+  const Y = treehouseYard(ground);
+  const R = TREEHOUSE.roof;
+  const y = Math.min(0, Math.floor(R.cy - R.ry)) - 24;
+  const x = Math.min(0, Y.left);
+  return { x, y, w: TREEHOUSE.width - x, h: Math.max(Y.bottom, TREEHOUSE.height || 0) - y };
+}
+
 /** Lane treeq: the yard of the treehouse shown now (or of a Ground one, `ground`): TREEHOUSE.yard or TREEHOUSE_GROUND_YARD. */
 export function treehouseYard(ground = groundHere) {
   return ground ? TREEHOUSE_GROUND_YARD : TREEHOUSE.yard;

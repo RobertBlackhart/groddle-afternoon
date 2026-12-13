@@ -171,6 +171,14 @@ export function apartmentCameraLeft(p) {
   return apartmentOutside(p) ? APARTMENT.air.left : 0;
 }
 
+/**
+ * #1240 (Austin 2026-12-12): the whole apartment as one picture (js/home-shot-render.js), world px: its one room
+ * with the balcony, the art's full width and height (the open air under the balcony is left out). PURE.
+ */
+export function apartmentShotFrame() {
+  return { x: 0, y: 0, w: APARTMENT.width, h: APARTMENT.height };
+}
+
 /** A sky running from `top` to `bottom` over y0..y1 in `steps` bands (no hard edge), as [{ y, h, color }]. PURE. */
 export function skyBands(top, bottom, y0, y1, steps = 32) {
   const mix = (a, b, t) => Math.round(a + (b - a) * t);

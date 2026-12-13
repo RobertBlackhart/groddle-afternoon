@@ -87,8 +87,8 @@ import {
   CROP_KEY_STEP, CROP_SHAPES, CROP_TEXT as CT, DARKROOM_TEXT as D,
   canCrop, cropFromShares, cropShares, darkroomChange, darkroomState, growCrop, isWhole, moveCrop, resizeCrop, shapeCrop, shapeOf, shapeRatio, wholeCrop,
 } from '../snap-darkroom.js?v=62e0ff29';
-import { HOME_SHOT_COPY, homeShotState } from '../home-shot.js?v=8198618a';
-import { renderHomeLocation } from '../home-shot-render.js?v=6bfc4d0d';
+import { HOME_SHOT_COPY, homeShotState } from '../home-shot.js?v=05e1d7f1';
+import { renderHomeLocation } from '../home-shot-render.js?v=1cf780cc';
 
 export const SNAPS_FEATURE_ID = 'snaps';
 const VERB = 'take_picture';
@@ -831,12 +831,12 @@ function snapNow(engine, s, ctx) {
 
 /**
  * G1284 (report #669): what "Snap the whole house" does here (js/home-shot.js homeShotState):
- * { kind, label } in your own house, Tower or home street, { refused } on a visit, else null.
+ * { kind, label } in your own house, Tower, treehouse, apartment (#1240) or home street, { refused } on a visit, else null.
  */
 function wholeState(engine) {
   const visiting = Boolean(engine.query?.('neighboursVisiting', engine));
   const source = visiting ? null : engine.query?.('homeShotSource', engine, null);
-  return homeShotState({ ctx: engine.homeContext?.() || null, tower: source?.kind === 'tower', visiting });
+  return homeShotState({ ctx: engine.homeContext?.() || null, place: source?.kind || null, visiting });
 }
 
 /**

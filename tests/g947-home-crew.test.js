@@ -11,8 +11,8 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HOME_CREW_ID, homeCrewId, homeCrewOwner, normalizeHomeCrews } from '../public/js/home-crew-mp.js?v=0e7be0a8';
-import { homeCrewMpFeature } from '../public/js/features/home-crew-mp-feature.js?v=b3367005';
+import { HOME_CREW_ID, homeCrewId, homeCrewOwner, normalizeHomeCrews } from '../public/js/home-crew-mp.js?v=cc0833ac';
+import { homeCrewMpFeature } from '../public/js/features/home-crew-mp-feature.js?v=5a8cf8c8';
 import { createMineRock } from '../public/js/mining.js?v=8a842bb6';
 import { createQuestState } from '../public/js/quests.js?v=87ab0f3e';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';

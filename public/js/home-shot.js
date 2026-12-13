@@ -32,6 +32,8 @@
 export const HOME_SHOT_COPY = Object.freeze({
   house: 'Snap the whole house',
   tower: 'Snap the whole Tower',
+  treehouse: 'Snap the whole treehouse',
+  apartment: 'Snap the whole apartment',
   street: 'Snap the whole street',
   keyHint: 'Shift+Enter',
   refusedAway: 'You can only snap the whole house in your own home.',
@@ -40,22 +42,31 @@ export const HOME_SHOT_COPY = Object.freeze({
   failed: 'The whole house could not be drawn. Try again in a moment.',
 });
 
-/** The kinds of picture: the house (every floor), the Tower (every floor), the home street. */
-export const HOME_SHOT_KINDS = Object.freeze(['house', 'tower', 'street']);
+/**
+ * The kinds of picture: the house (every floor), the Tower (every floor), the home street, and (#1240) the
+ * treehouse (its room, landing, steps and yard) and the apartment (its room and balcony), each one live frame.
+ */
+export const HOME_SHOT_KINDS = Object.freeze(['house', 'tower', 'street', 'treehouse', 'apartment']);
+
+/** #1240: the home places drawn as one frame of the live scene (homeShotSource gives `frame`), not stacked floors. */
+export const HOME_SHOT_FRAME_KINDS = Object.freeze(['street', 'treehouse', 'apartment']);
 
 /**
  * PURE: what the whole-place option does here. `ctx` is engine.homeContext() ({ inHome, owned,
- * room }), `tower` true on a Tower floor, `visiting` true on another player's home (MPVISIT).
- * Returns { kind, label } in your own home, { refused } on a visit (Austin's call: own home only),
- * or null anywhere else (the option is not offered).
+ * room }), `place` the kind of home room you stand in (homeShotSource's kind: 'tower', 'treehouse',
+ * 'apartment' or 'house'; `tower` true is the older way to say 'tower'), `visiting` true on another
+ * player's home (MPVISIT). Returns { kind, label } in your own home, { refused } on a visit (Austin's
+ * call: own home only), or null anywhere else (the option is not offered). #1240: in the treehouse
+ * and the apartment (rooms 'interior' too) it names and draws that place, not the house.
  */
-export function homeShotState({ ctx = null, tower = false, visiting = false } = {}) {
+export function homeShotState({ ctx = null, tower = false, visiting = false, place = null } = {}) {
   if (visiting) return { refused: HOME_SHOT_COPY.refusedVisit };
   if (!ctx?.inHome) return null;
   if (!ctx.owned) return { refused: HOME_SHOT_COPY.refusedVisit };
   if (ctx.room === 'street') return { kind: 'street', label: HOME_SHOT_COPY.street };
-  if (ctx.room === 'interior') return tower ? { kind: 'tower', label: HOME_SHOT_COPY.tower } : { kind: 'house', label: HOME_SHOT_COPY.house };
-  return null;
+  if (ctx.room !== 'interior') return null;
+  const kind = tower ? 'tower' : place === 'tower' || place === 'treehouse' || place === 'apartment' ? place : 'house';
+  return { kind, label: HOME_SHOT_COPY[kind] };
 }
 
 /**

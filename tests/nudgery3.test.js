@@ -249,8 +249,8 @@ describe('the form at the counter', () => {
 
 describe('Steward’s tools in a room (js/home-steward.js, pure)', async () => {
   const d = await import('../public/js/home-decor.js?v=28139b87');
-  const st = await import('../public/js/home-steward.js?v=cb3f04dc');
-  const { FURNITURE_FIELDS } = await import('../public/js/home-arrange.js?v=54e43c4e');
+  const st = await import('../public/js/home-steward.js?v=8d58e94a');
+  const { FURNITURE_FIELDS } = await import('../public/js/home-arrange.js?v=285b52dc');
 
   function room() {
     const state = d.createHomeDecorState({});
@@ -345,7 +345,7 @@ describe('Steward’s tools in a room (js/home-steward.js, pure)', async () => {
 
 describe('saved room layouts (js/home-steward.js, pure)', async () => {
   const d = await import('../public/js/home-decor.js?v=28139b87');
-  const st = await import('../public/js/home-steward.js?v=cb3f04dc');
+  const st = await import('../public/js/home-steward.js?v=8d58e94a');
 
   function room() {
     const state = d.createHomeDecorState({});
@@ -406,7 +406,7 @@ describe('saved room layouts (js/home-steward.js, pure)', async () => {
 
 describe('arranging a group hall as a Steward (the client’s side of the site’s check)', async () => {
   const d = await import('../public/js/home-decor.js?v=28139b87');
-  const st = await import('../public/js/home-steward.js?v=cb3f04dc');
+  const st = await import('../public/js/home-steward.js?v=8d58e94a');
   const gh = await import('../public/js/group-hall-social.js?v=b1e2a1a8');
 
   const hall = () => gh.hallRoomDecor({ placed: [{ id: 1, classTsid: 'furniture_rug', x: 700, y: 620 }, { id: 2, classTsid: 'furniture_chair', x: 640, y: 620 }, { id: 3, classTsid: 'furniture_painting', x: 900, y: 400 }], nextId: 4, wall: 'creamy_stripes' });
@@ -442,7 +442,7 @@ describe('arranging a group hall as a Steward (the client’s side of the site�
 });
 
 describe('a Steward’s change is sent onto the room as the site had it', async () => {
-  const st = await import('../public/js/home-steward.js?v=cb3f04dc');
+  const st = await import('../public/js/home-steward.js?v=8d58e94a');
   it('takes only where each piece stands (and the fixtures) from the edited room', () => {
     const raw = { placed: [{ id: 1, classTsid: 'furniture_chair', x: 10, y: 620, odd: 'kept' }, { id: 2, classTsid: 'furniture_rug', x: 50, y: 620, facingRight: true }], wall: 'w' };
     const edited = { placed: [{ id: 2, classTsid: 'furniture_rug', x: 90, y: 620, upgradeId: '' }, { id: 1, classTsid: 'furniture_chair', x: 10, y: 620, tilt: 2, upgradeId: '' }], wall: 'w', layout: 'house', fixtures: { vault: 700 } };

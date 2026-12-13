@@ -15184,6 +15184,34 @@
   "why": "Glitch's chicken had one butter-up line (items/npc_chicken.js 230); a player sent more (#1222). The six are ours. The bubble is the buttering player's own, as Glitch's sendBubble(..., pc) was, so nothing is sent to other players.",
   "ruling": "Austin 2026-12-12 (#1222): use all six, alongside Glitch's one",
   "rows": []
+ },
+  {
+  "id": "camera-whole-treehouse-apartment",
+  "title": "Camera Mode's whole-place Snap in your treehouse (\"Snap the whole treehouse\": room, landing, steps and yard) and apartment (\"Snap the whole apartment\": room and balcony)",
+  "kind": "UI",
+  "status": "kept",
+  "where": [
+   {
+    "file": "public/js/home-shot.js",
+    "symbol": "homeShotState, HOME_SHOT_COPY.treehouse, HOME_SHOT_COPY.apartment"
+   },
+   {
+    "file": "public/js/treehouse.js",
+    "symbol": "treehouseShotFrame"
+   },
+   {
+    "file": "public/js/apartment.js",
+    "symbol": "apartmentShotFrame"
+   },
+   {
+    "file": "public/js/features/homes-feature.js",
+    "symbol": "homeShotSource"
+   }
+  ],
+  "why": "The whole-house Snap is ours (camera-whole-house: Glitch's camera snapped the view only). In the treehouse and apartment it said \"Snap the whole house\" and drew the house's floors from saved decor (#1240). Each is one place, so it is drawn as one frame of the live scene, as the home street is.",
+  "ruling": "Austin 2026-12-12 (#1240): snap the whole place: the button draws every room of the treehouse or apartment",
+  "rows": [],
+  "noCompare": "A way of taking a picture, not art: the pictures are the game's own scene."
  }
  ]
 }

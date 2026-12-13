@@ -30,7 +30,7 @@ import { starField } from '../sky-clock.js?v=98daf61b';
 import { HALL_BOOK_PLACES, hallBooksJob, libraryRows } from '../group-hall-books.js?v=1bb84da7';
 import { bookCover, bookFromSite, shelvePayload } from '../books.js?v=c97fb999';
 import { closeBookView, openBookPicker, openBookcaseView } from '../book-view.js?v=3ea725d4';
-import { hallLive } from '../hall-demo.js?v=9d86d7d3';
+import { hallLive } from '../hall-demo.js?v=eaad02ca';
 import { hallOwnerOf } from '../group-hall-street.js?v=3240d738';
 import {
   LIBRARY_BAY_CAPACITY,
@@ -53,7 +53,7 @@ import {
   mayNameBays,
   shelfBookUrl,
 } from '../group-hall-library.js?v=97c64eb7';
-import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=e50fd2ef';
+import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=9b963cc0';
 
 export const HALL_LIBRARY_FEATURE_ID = 'hall-library';
 const CLASS_ANNEX_DOOR = 'hall_library_annex_door';

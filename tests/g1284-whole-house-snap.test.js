@@ -30,8 +30,8 @@ import { dirname, join } from 'node:path';
 import { SITE_DIR } from '../tools/repos.mjs';
 import { fileURLToPath } from 'node:url';
 
-import { HOME_SHOT_COPY, homeShotBands, homeShotRows, homeShotScale, homeShotSize, homeShotState } from '../public/js/home-shot.js?v=8198618a';
-import { renderHomeShot } from '../public/js/home-shot-render.js?v=6bfc4d0d';
+import { HOME_SHOT_COPY, homeShotBands, homeShotRows, homeShotScale, homeShotSize, homeShotState } from '../public/js/home-shot.js?v=05e1d7f1';
+import { renderHomeShot } from '../public/js/home-shot-render.js?v=1cf780cc';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=b7f30312';
 import { createHomeDecorState, INTERIOR } from '../public/js/home-decor.js?v=28139b87';
 import { HOME_STALE_DELAY_MS, RETRY_MS, staleRefreshDue } from '../public/js/profiles.js?v=1daccbb9';

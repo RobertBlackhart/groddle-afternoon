@@ -7,7 +7,7 @@
  *   renderHomeLocation(engine, { kind, resolution, width, maxW, maxH })
  *     -> Promise<{ canvas, w, h, scale, kind, floors, placeW, placeH } | null>
  *
- *   kind        'house' | 'tower' | 'street', or omitted for where the player stands
+ *   kind        'house' | 'tower' | 'street' | 'treehouse' | 'apartment', or omitted for where the player stands
  *   resolution  pixels per world px (a Snap: the renderer's own), capped to fit maxW x maxH
  *   width       a set picture width instead (an automatic upload: 720 as homes.setImage took)
  *   public      a picture that can be shown publicly (G1283: an upload for the site's pages):
@@ -19,7 +19,8 @@
  * the house or Tower as its floors, ground floor first, each { index, top, bottom, bound, pitch,
  * x0 } with `live: true` for the floor the player stands on (drawn from the scene itself, the
  * players, NPCs and stacks as drawn) or `build()` for one they are not on (a container drawn from
- * what the home keeps, destroyed here after); the street as { frame }, the whole street.
+ * what the home keeps, destroyed here after); the street as { frame }, the whole street; the
+ * treehouse and the apartment (#1240) as { frame }, the whole place, each one frame of the live scene.
  *
  * R37 (a whole-street picture taken from the camera's partial state): everything is drawn from
  * the full scene, never the camera's. The live scene is drawn with the camera moved over the whole
@@ -28,7 +29,7 @@
  */
 import { readbackCanvas } from './render-probe.js?v=b8bc631d';
 import { isLoaded, whenLoaded } from './textures.js?v=3876d3b4';
-import { homeShotBands, homeShotRows, homeShotScale, homeShotSize } from './home-shot.js?v=8198618a';
+import { homeShotBands, homeShotRows, homeShotScale, homeShotSize } from './home-shot.js?v=05e1d7f1';
 import { homeFrameFor } from './home-layout-scene.js?v=d27530e0';
 import { withPublicView } from './public-picture.js?v=1a0b03fa';
 
@@ -114,13 +115,14 @@ export async function renderHomeShot(engine, source, opts = {}) {
   const io = opts.io || engine?.homeShotIo || defaultIo(engine);
   const timeoutMs = Number.isFinite(opts.timeoutMs) ? opts.timeoutMs : HOME_SHOT_WAIT_MS;
   const fit = { resolution: opts.resolution, width: opts.width, ...(opts.maxW ? { maxW: opts.maxW } : {}), ...(opts.maxH ? { maxH: opts.maxH } : {}) };
-  if (source.kind === 'street') {
+  // #1240: the street, the treehouse and the apartment are each one place: one frame of the live scene.
+  if (source.kind === 'street' || source.frame) {
     const f = source.frame || wholeStreetFrame(engine);
     if (!f || !(f.w > 0) || !(f.h > 0)) return null;
     const scale = homeShotScale({ w: f.w, h: f.h, ...fit });
     const canvas = await liveFrame(engine, io, f, scale, timeoutMs, opts.public === true);
     if (!canvas?.width) return null;
-    return { canvas, w: canvas.width, h: canvas.height, scale, kind: 'street', floors: 1, placeW: f.w, placeH: f.h };
+    return { canvas, w: canvas.width, h: canvas.height, scale, kind: source.kind, floors: 1, placeW: f.w, placeH: f.h };
   }
   const plan = homeShotBands(source.floors);
   const width = Number(source.width);
@@ -169,7 +171,7 @@ export async function renderHomeShot(engine, source, opts = {}) {
  * site), waited for at most `timeoutMs`. Glitch drew everything in the location (saveHomeImg).
  */
 export async function prepareHomeShot(engine, source, timeoutMs = HOME_SHOT_WAIT_MS) {
-  if (!source || source.kind === 'street' || typeof engine?.collect !== 'function') return;
+  if (!source || source.kind === 'street' || source.frame || typeof engine?.collect !== 'function') return;
   const pending = engine.collect('homeShotPrepare', engine, source).filter((p) => p && typeof p.then === 'function');
   if (!pending.length) return;
   let timer = null;

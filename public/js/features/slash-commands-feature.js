@@ -77,7 +77,7 @@
  */
 
 import { BUTLER_STRINGS } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=28331aed';
+import { butlerApi } from './butler-feature.js?v=93470857';
 import { hellFeature } from './hell-feature.js?v=d8115301';
 import { locationEventsApi } from './location-events-feature.js?v=f2727916';
 import { towerApi } from './home-tower-feature.js?v=7ef0dffc';
@@ -86,7 +86,7 @@ import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, 
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
 import { codeAllowed } from '../code-mode.js?v=bf4ef947';
 import { minnUrls } from '../minn-account.js?v=428d554c';
-import { readVisitScene } from '../neighbours-mp.js?v=15f67046';
+import { readVisitScene } from '../neighbours-mp.js?v=2707fc1b';
 import { saveStore } from '../save-store.js?v=ca8ff928';
 import { STREET_INDEX } from '../street-loader.js?v=7ce163c8';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
