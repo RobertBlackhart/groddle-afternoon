@@ -4,7 +4,7 @@
 // true if this fetch fails.
 // Every photo opens full size in the viewer (landing/viewer.js); the street at the top is landing/street.js.
 import { mountViewer } from './viewer.js?v=9fc5033e';
-import { landingStats, landingBars } from './stats.js?v=3327db9c';
+import { landingStats, landingBars } from './stats.js?v=401edd86';
 import { mountStreet } from './street.js?v=0a72b718';
 
 const fmt = (n) => Number(n || 0).toLocaleString('en-US');

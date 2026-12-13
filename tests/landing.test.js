@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { servedByMinn } from './minn-served.js';
-import { landingStats, landingBars, stampStats } from '../public/landing/stats.js?v=3327db9c';
+import { landingStats, landingBars, stampStats } from '../public/landing/stats.js?v=401edd86';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const read = (p) => readFileSync(join(pub, p), 'utf8');

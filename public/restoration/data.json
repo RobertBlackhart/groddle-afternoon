@@ -93,7 +93,7 @@
    "group": "world",
    "name": "Original streets",
    "status": "source",
-   "blurb": "Over 1,400 archived streets with their real geometry, layered art, parallax, colour grading and signposts.",
+   "blurb": "All 1,422 archived streets with their real geometry, layered art, parallax, colour grading and signposts.",
    "multiplayer": null,
    "spot": "signpost",
    "evidence": [
@@ -1177,7 +1177,7 @@
    "group": "late",
    "name": "Skills",
    "status": "source",
-   "blurb": "All 105 skills to learn, with the real effects where their systems exist.",
+   "blurb": "All 111 skills to learn, with the real effects where their systems exist.",
    "multiplayer": "From level 5 the skills you have learned are on your player page for everyone to see.",
    "spot": null,
    "evidence": [
@@ -2943,6 +2943,6 @@
    }
   ]
  },
- "tests": 2373,
+ "tests": 2374,
  "generatedAt": "2026-12-13"
 }

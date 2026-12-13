@@ -28,6 +28,28 @@
  */
 
 import { readFileSync } from 'node:fs';
+import { loadContentCatalogsFromDir } from '../../public/js/content-catalogs.js?v=221fcd94';
+import { skillAuditTable } from '../../public/js/skill-tree.js?v=9528d2df';
+import { CONVERSATIONS } from '../../public/js/conversations-data.js?v=f11b7e02';
+import { MUSICBLOCK_CATALOG } from '../../public/js/musicblocks.js?v=4f108ab2';
+
+/**
+ * #1262: the counts the blurbs say, each from its data, never typed (tests/restoration-counts-1262.test.js
+ * fails on a typed one): the archived streets (the street index less rebuilt rooms and published zones, as
+ * build-restoration's streetStats), the skills a player can learn (all but those kept for later, as the
+ * home page's "skills to learn"), the told conversations and the recovered Musicblock tunes.
+ */
+export function archivedStreets(index) {
+  return Object.keys(index).filter((t) => !index[t].reconstructed && !index[t].zone);
+}
+await loadContentCatalogsFromDir(new URL('../../public/assets/content', import.meta.url).pathname);
+const fmtCount = (n) => Number(n).toLocaleString('en-US');
+export const CHECKLIST_COUNTS = Object.freeze({
+  streets: archivedStreets(JSON.parse(readFileSync(new URL('../../public/assets/streets/index.json', import.meta.url), 'utf8')).streets).length,
+  skills: skillAuditTable().filter((r) => r.status !== 'later').length,
+  conversations: Object.keys(CONVERSATIONS).length,
+  musicblocks: Object.keys(MUSICBLOCK_CATALOG).length,
+});
 
 /**
  * What the region maps' paintings are (G471, G522, G569, lanes maps15-maps18): each region in
@@ -97,7 +119,7 @@ export const GROUPS = Object.freeze([
 export const CHECKLIST = Object.freeze([
   // —— The world ——
   { id: 'streets', group: 'world', name: 'Original streets', status: 'source', spot: 'signpost',
-    blurb: 'Over 1,400 archived streets with their real geometry, layered art, parallax, colour grading and signposts.',
+    blurb: `All ${fmtCount(CHECKLIST_COUNTS.streets)} archived streets with their real geometry, layered art, parallax, colour grading and signposts.`,
     evidence: ['public/js/street-loader.js', 'public/js/street-render.js', 'public/assets/streets/index.json'], shot: 'street.png' },
   { id: 'navigation', group: 'world', name: 'Doors, ladders and walls', status: 'source',
     blurb: 'Doors between streets, climbable ladders and solid walls restored from the location files, keys included.',
@@ -180,7 +202,7 @@ export const CHECKLIST = Object.freeze([
     blurb: 'Crabs on eight streets will listen to your Musicblocks, and one that hears its oldest tune is a happy crab. Flatter one and hug it for Crabato Juice. Play a crab the tune it just heard and it still shouts and sulks, but solo you keep the block: the original destroyed it, which only made sense with other players in between. In multiplayer the crab keeps it, as in the original.',
     evidence: ['public/js/crabs.js', 'public/js/features/crabs-feature.js'] },
   { id: 'conversations', group: 'creatures', name: 'Animals, trees and shrines tell their stories', status: 'source',
-    blurb: 'Walk up to a chicken, piggy, butterfly, tree, rock, peat bog, barnacle, patch, shrine or Icon and it may call you over with something to tell. All 92 of their conversations come word for word from the source, offered by its rules: one every half hour, every 15 seconds while you are in the middle of a chain, and none until you have given to every shrine. Forty-three of them lead up to the shrines, whose stories wake the Street Spirits’ own. A talk cut off by a reload picks up where it stopped.',
+    blurb: `Walk up to a chicken, piggy, butterfly, tree, rock, peat bog, barnacle, patch, shrine or Icon and it may call you over with something to tell. All ${fmtCount(CHECKLIST_COUNTS.conversations)} of their conversations come word for word from the source, offered by its rules: one every half hour, every 15 seconds while you are in the middle of a chain, and none until you have given to every shrine. Forty-three of them lead up to the shrines, whose stories wake the Street Spirits’ own. A talk cut off by a reload picks up where it stopped.`,
     evidence: ['public/js/conversations.js', 'public/js/conversations-data.js', 'public/js/features/conversations-feature.js', 'tools/build-conversations.mjs'] },
   { id: 'ecology', group: 'creatures', name: 'Who lives where', status: 'source',
     blurb: 'Each street’s real population of animals, trees, rocks and shrines from the archive.',
@@ -345,7 +367,7 @@ export const CHECKLIST = Object.freeze([
     multiplayer: 'Everyone on the street fights the same Rook together.',
     evidence: ['public/js/rook-attack.js', 'public/js/rook-mp.js'] },
   { id: 'skills', group: 'late', name: 'Skills', status: 'source',
-    blurb: 'All 105 skills to learn, with the real effects where their systems exist.',
+    blurb: `All ${fmtCount(CHECKLIST_COUNTS.skills)} skills to learn, with the real effects where their systems exist.`,
     multiplayer: 'From level 5 the skills you have learned are on your player page for everyone to see.',
     evidence: ['public/js/skill-tree.js', 'public/js/skills.js'] },
   { id: 'better-learning', group: 'late', name: 'Better Learning', status: 'reimagined',
@@ -365,7 +387,7 @@ export const CHECKLIST = Object.freeze([
     blurb: 'Croak and work your way out by squishing grapes, or step into the Hell Bar behind Panka Surazu, where Hell’s Bartender swaps a Diabolical Drink Ticket for Wine of the Dead.',
     evidence: ['public/js/hell.js', 'public/js/hell-bar.js'] },
   { id: 'collectibles', group: 'late', name: 'Musicblocks, Cubimals and the Stoot doll', status: 'source',
-    blurb: 'All 27 recovered Musicblock tunes (five series of five, SB-1 and Goodnight Groddle) with their collector trophies, both Cubimal series and the memorial pull-string doll.',
+    blurb: `All ${fmtCount(CHECKLIST_COUNTS.musicblocks)} recovered Musicblock tunes (five series of five, SB-1 and Goodnight Groddle) with their collector trophies, both Cubimal series and the memorial pull-string doll.`,
     multiplayer: 'Play a Musicblock for another player on your street, and Blocks That Rock counts it. Set a Cubimal down to battle another player\'s with Panache, Wile or Gumption: they trade insults until one runs out of Ego, and the winner gains experience and levels.',
     evidence: ['public/js/musicblocks.js', 'public/js/cubimals.js', 'public/js/stoot-doll.js', 'public/js/cubimal-battle.js'] },
   { id: 'small-items', group: 'late', name: 'Fortune Cookies, Plates of Beans and other small things', status: 'source',

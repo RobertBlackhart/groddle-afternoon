@@ -6,6 +6,11 @@
 
 const fmt = (n) => Number(n || 0).toLocaleString('en-US');
 
+/** The skills a player can learn: the total less those kept for later (restoration data.json skills.counts.later). */
+export function learnableSkills(skills) {
+  return Math.max(0, (Number(skills?.total) || 0) - (Number(skills?.counts?.later) || 0));
+}
+
 /** key -> [done, total] for the counts that have a total. */
 function shares(data) {
   const out = {};
@@ -14,7 +19,9 @@ function shares(data) {
   const all = Object.values(t).reduce((a, b) => a + b, 0);
   if (all) out.systems = [playable, all];
   if (data?.rooms) out.rooms = [data.rooms.built, data.rooms.total];
-  if (data?.skills) out.skills = [data.skills.counts?.live, data.skills.total];
+  // #1262: "skills to learn" counts every skill a player can learn (all but the ones kept for later),
+  // not only those whose every effect works (counts.live): the skills page lists them all as learnable.
+  if (data?.skills) out.skills = [learnableSkills(data.skills), data.skills.total];
   const img = data?.imagination;
   if (img?.counts && img.total) out.cards = [(img.counts.live || 0) + (img.counts.starter || 0), img.total];
   return out;

@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 
-import { CHECKLIST, GROUPS, STATUS } from './restoration/checklist.mjs';
+import { CHECKLIST, GROUPS, STATUS, archivedStreets } from './restoration/checklist.mjs';
 import { QUEST_ROOMS, BUILT_ROOMS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { skillAuditTable } from '../public/js/skill-tree.js?v=9528d2df';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
@@ -158,7 +158,7 @@ function streetStats() {
   const index = json('assets/streets/index.json').streets;
   // Rebuilt rooms (js/tower-rooms.js) sit in the index but are not archive imports.
   // Tiny Speck's streets: a published zone's (level builder, index rows with `zone`) are new content.
-  const imported = Object.keys(index).filter((t) => !index[t].reconstructed && !index[t].zone);
+  const imported = archivedStreets(index);
   const mapped = new Set(Object.values(HUB_MAP_STREETS).flat());
   return {
     imported: imported.length,
