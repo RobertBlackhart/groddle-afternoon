@@ -153,8 +153,10 @@ export const GARDEN_FOOT_BAND = 12;
  * clicked (Austin 2026-12-13, the treehouse yard); a thin rim (strip_1) left a sliver. `below` drops the
  * strip's hit box so at least GARDEN_FOOT_BAND px of it stand clear under the front row, whatever the bed.
  * The garden's pick targets at origin (originX, originY) as game.js spawnGarden registers them: the
- * bed's foot (x, y its bottom centre, `width` x `height`, `_worldHitBelow`) and each plot's cell
- * (x, y the bottom centre of its base, `_gardenHitW` x `_gardenHitH`, `_gardenBaseH`). PURE.
+ * bed's foot (x, y its bottom centre, `width` x `height`, `_worldHitBelow`), each plot's cell (x, y
+ * the bottom centre of its base, `_gardenHitW` x `_gardenHitH`, `_gardenBaseH`) and where the bed's
+ * name stands (`label`: x, y its bottom centre), which picks the bed as well (the foot is hard to
+ * find on a bed with no rim). PURE.
  * @param {ReturnType<typeof gardenLayout>} layout
  */
 export function gardenHitBoxes(layout, originX = 0, originY = 0) {
@@ -178,7 +180,13 @@ export function gardenHitBoxes(layout, originX = 0, originY = 0) {
     height: GARDEN_FOOT_H,
     _worldHitBelow: Math.max(0, Math.ceil(GARDEN_FOOT_BAND - rim)),
   };
-  return { left, top, foot, plots };
+  // The bed's name ("Garden", "Herbs"), above the back row's grown plants (the tallest crop reaches
+  // 66 px over its plot): its bottom centre. A click on it opens the bed's menu too (js/pick.js labelHit).
+  const label = {
+    x: left + Math.round((layout.box.x0 + layout.box.x1) / 2),
+    y: top + Math.round(Math.min(layout.box.y0, -66 * layout.scale)) - 4,
+  };
+  return { left, top, foot, plots, label };
 }
 
 /**

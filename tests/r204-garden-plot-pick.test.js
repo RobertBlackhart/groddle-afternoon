@@ -120,7 +120,10 @@ describe('report #204: the plot under the pointer', () => {
     const pick = readFileSync(new URL('../public/js/pick.js', import.meta.url), 'utf8');
     assert.match(pick, /nearestPlotIndex\(plots\.map\(\(t\) => t\.sprite\), x, y\)/);
     assert.match(pick, /if \(t\.classId === 'garden_plot'\) return \[\];/, 'a plot is never picked by its art');
-    assert.match(game, /cell\._gardenBaseH = layout\.plotH;/);
+    // The plot cells' sizes come from js/garden-view.js gardenHitBoxes (lane waterall), the base alone in _gardenBaseH.
+    assert.match(game, /cell\._gardenBaseH = plotPos\._gardenBaseH;/);
+    const view = readFileSync(new URL('../public/js/garden-view.js', import.meta.url), 'utf8');
+    assert.match(view, /_gardenBaseH: layout\.plotH,/);
     assert.match(game, /const hit = pickInteractableAt\(wx, wy\);\s*\n\s*if \(hit\) setHoverTarget\(hit, \{ pointer: true \}\);/, 'hover');
     assert.match(game, /const best = pickInteractableAt\(sx, sy\);/, 'click');
     const guano = readFileSync(new URL('../public/js/features/garden-guano-feature.js', import.meta.url), 'utf8');

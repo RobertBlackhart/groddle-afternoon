@@ -8,17 +8,18 @@
  * no point on it picked the bed, and Water all could not be opened.
  *
  * For every place kind that draws a garden, as each draws it: the bed's menu offers the same bed
- * verbs, and the bed is picked along a band under its front row across most of its width.
+ * verbs, the bed is picked along a band under its front row across most of its width, and a click on
+ * the bed's name ("Garden", the easy place to find) picks the bed.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGarden } from '../public/js/garden.js?v=27cbbb7e';
-import { getVerbsFor } from '../public/content.js?v=18ae626d';
+import { createGarden } from '../public/js/garden.js?v=fcc09a01';
+import { getVerbsFor } from '../public/content.js?v=ba970919';
 import { createInventory } from '../public/js/inventory.js?v=a765eb41';
-import { gardenHitBoxes, gardenLayout, gardenStyle, nearestPlotIndex } from '../public/js/garden-view.js?v=86143d45';
-import { pickByRectangle } from '../public/js/pick.js?v=cef1ef65';
-import { BALCONY_BED, TREE_YARD_BED, cultivationDef } from '../public/js/home-cultivation.js?v=9373af1a';
-import { PICTURE_GARDEN_SPOTS } from '../public/js/garden-beds.js?v=2db27df4';
+import { gardenHitBoxes, gardenLayout, gardenStyle, nearestPlotIndex } from '../public/js/garden-view.js?v=63ec277e';
+import { pickByRectangle, pickTarget } from '../public/js/pick.js?v=2f4a198d';
+import { BALCONY_BED, TREE_YARD_BED, cultivationDef } from '../public/js/home-cultivation.js?v=be3090b9';
+import { PICTURE_GARDEN_SPOTS } from '../public/js/garden-beds.js?v=06ef78d2';
 import { GARDEN_SPOTS } from '../public/js/garden-spots-data.js?v=3c5d4164';
 import { HALL_GARDEN_BED } from '../public/js/group-hall-template.js?v=cc185c66';
 
@@ -63,10 +64,13 @@ function targetsFor(bed) {
   const style = gardenStyle({ gardenType: bed.gardenType, rows: bed.rows, home: bed.home, style: bed.style });
   const layout = gardenLayout({ cols: bed.cols, rows: bed.rows, style });
   const hits = gardenHitBoxes(layout, 0, 0);
+  // The name tag as drawn ("Garden" / "Herbs" at worldLabelStyle(11): about 40 x 15 px), game.js bedFoot._labelHit.
+  const label = { x: hits.label.x, y: hits.label.y, w: 40, h: 15 };
   return {
     layout,
+    label,
     targets: [
-      { classId: 'garden_new', sprite: { ...hits.foot } },
+      { classId: 'garden_new', sprite: { ...hits.foot, _labelHit: () => label } },
       ...hits.plots.map((p) => ({ classId: 'garden_plot', key: p.key, sprite: { ...p } })),
     ],
   };
@@ -115,5 +119,23 @@ describe('Water all on every garden bed (Austin 2026-12-13: none on the treehous
       const share = bedReach(b);
       assert.ok(share >= 0.9, `the bed is picked at only ${(share * 100).toFixed(0)}% of its width`);
     });
+
+    it(`${b.kind}: a click on the bed's name ("Garden") picks the bed`, () => {
+      const { targets, label } = targetsFor(b);
+      const at = [[label.x, label.y - label.h / 2], [label.x - label.w / 2 + 1, label.y - 1], [label.x + label.w / 2 - 1, label.y - label.h + 1]];
+      for (const [x, y] of at) {
+        assert.equal(pickByRectangle(targets, x, y, { nearestPlotIndex })?.classId, 'garden_new', `at ${x},${y}`);
+        assert.equal(pickTarget(targets, x, y, { nearestPlotIndex })?.classId, 'garden_new', `at ${x},${y}`);
+      }
+      // Without the tag's pick (main before lane waterall) the name's middle picks no bed.
+      const bare = targets.map((t) => (t.classId === 'garden_new' ? { ...t, sprite: { ...t.sprite, _labelHit: undefined } } : t));
+      assert.notEqual(pickByRectangle(bare, label.x, label.y - label.h / 2, { nearestPlotIndex })?.classId, 'garden_new');
+    });
   }
+
+  it('a name tag that is not shown picks nothing', () => {
+    const { targets, label } = targetsFor(beds[0]);
+    const hidden = targets.map((t) => (t.classId === 'garden_new' ? { ...t, sprite: { ...t.sprite, _labelHit: () => null } } : t));
+    assert.notEqual(pickByRectangle(hidden, label.x, label.y - label.h / 2, { nearestPlotIndex })?.classId, 'garden_new');
+  });
 });

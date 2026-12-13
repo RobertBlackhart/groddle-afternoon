@@ -351,14 +351,44 @@ function rectangleHits(targets, x, y) {
   return hits;
 }
 
+/** The pad round a thing's name tag (labelHit). */
+export const LABEL_PAD = 4;
+
+/**
+ * Lane waterall (2026-12-13): a thing whose name tag is drawn over the street (a garden bed's
+ * "Garden", game.js spawnGarden) is picked by that tag too: `sprite._labelHit()` gives the tag's
+ * bottom centre and size in world px, or null while it is not shown. A name is drawn over
+ * everything near it, so a point on it picks its thing before any rectangle or art (front first).
+ */
+export function labelHit(targets, x, y) {
+  for (let i = (targets || []).length - 1; i >= 0; i -= 1) {
+    const t = targets[i];
+    const fn = t?.sprite?._labelHit;
+    if (typeof fn !== 'function' || t.sprite.destroyed || t.absent) continue;
+    let b = null;
+    try {
+      b = fn();
+    } catch {
+      b = null;
+    }
+    if (!b || !(b.w > 0) || !(b.h > 0)) continue;
+    if (x >= b.x - b.w / 2 - LABEL_PAD && x <= b.x + b.w / 2 + LABEL_PAD && y >= b.y - b.h - LABEL_PAD && y <= b.y + LABEL_PAD) return t;
+  }
+  return null;
+}
+
 /** The pick before R56, by rectangles alone (QA pickAt, the tests' "before"). */
 export function pickByRectangle(targets, x, y, { nearestPlotIndex = null } = {}) {
+  const named = labelHit(targets, x, y);
+  if (named) return named;
   const hits = rectangleHits(targets, x, y);
   return hits.length ? byArea(hits, x, y, nearestPlotIndex) : null;
 }
 
 export function pickTarget(targets, x, y, opts = {}) {
   const { PIXI = null, layer = null, nearestPlotIndex = null, artParts = null, pixelsOf = canvasPixels } = opts;
+  const named = labelHit(targets, x, y);
+  if (named) return named;
   const global = layer?.toGlobal ? layer.toGlobal({ x, y }) : { x, y };
   const hits = rectangleHits(targets, x, y);
   hits.push(...artBeyondBoxHits(targets, hits, x, y, global, PIXI, artParts, pixelsOf));

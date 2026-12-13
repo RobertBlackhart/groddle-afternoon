@@ -785,11 +785,11 @@ import {
   hasHoe,
   plantSeedChoices,
   PLANT_PICK_TITLE,
-} from './js/garden.js?v=27cbbb7e';
-import { TAP_MS as PLOT_CARD_TAP_MS, PLOT_CARD_MOUSE_IDLE_MS, createPlotCard, plotCardInfo, plotCardPlace } from './js/garden-plot-card.js?v=9bea7c1e';
-import { GARDEN_SCALE, PLOT_H as GARDEN_PLOT_H, PLOT_W as GARDEN_PLOT_W, gardenFrame, gardenHitBoxes, gardenLayout, gardenPartZ, gardenStyle, plotPieces } from './js/garden-view.js?v=86143d45';
-import { nearestPlotIndex } from './js/garden-view.js?v=86143d45';
-import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats, drawPath, drawOrderCompare, deadArtSpots } from './js/pick.js?v=cef1ef65';
+} from './js/garden.js?v=fcc09a01';
+import { TAP_MS as PLOT_CARD_TAP_MS, PLOT_CARD_MOUSE_IDLE_MS, createPlotCard, plotCardInfo, plotCardPlace } from './js/garden-plot-card.js?v=614ca194';
+import { GARDEN_SCALE, PLOT_H as GARDEN_PLOT_H, PLOT_W as GARDEN_PLOT_W, gardenFrame, gardenHitBoxes, gardenLayout, gardenPartZ, gardenStyle, plotPieces } from './js/garden-view.js?v=63ec277e';
+import { nearestPlotIndex } from './js/garden-view.js?v=63ec277e';
+import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats, drawPath, drawOrderCompare, deadArtSpots } from './js/pick.js?v=2f4a198d';
 import {
   ROCK_CATALOG,
   ROCK_SHAPE_SHEETS,
@@ -10358,6 +10358,7 @@ function clearHoverGlow() {
   // pointer came over it dropped a Chicken or Piggy that had walked up or down a slope since
   // (game.js followWalkFloor) into the ground or the air (lane CHICKLOOP, Austin 2026-11-01).
   if (t.sprite && !t.sprite.destroyed) t.sprite.tint = 0xffffff;
+  tintBedTag(t, false);
   hoverByPointer = false;
 }
 
@@ -10417,10 +10418,21 @@ function syncHoverRims() {
     target._hoverGlow = [];
     target._hoverRimOn = false;
   }
+  // Lane waterall: a garden bed's name takes the rim's colour while the bed is hovered (it has no art of its own to rim).
+  tintBedTag(target, want);
   if (app?.canvas) {
     app.canvas.dataset.hoverRims = String(target._hoverGlow?.length || 0);
     app.canvas.dataset.hoverRimShown = want ? '1' : '0';
   }
+}
+
+/** The hover rim's colour (createSpriteOutline) on a garden bed's name tag, or back to plain. */
+const BED_TAG_HOVER_TINT = 0xa8e8ff;
+function tintBedTag(target, on) {
+  const tag = target?._gardenRoot?.gardenTag;
+  if (!tag || tag.destroyed) return;
+  tag.tint = on ? BED_TAG_HOVER_TINT : 0xffffff;
+  if (app?.canvas) app.canvas.dataset.bedTagLit = on ? '1' : '0';
 }
 
 /**
@@ -38486,9 +38498,9 @@ function spawnGarden(opts = {}) {
 
   const tag = makeWorldLabel(PIXI, { text: opts.label || (gardenType === 'herb' ? 'Herbs' : 'Garden'), style: worldLabelStyle(11) });
   anchorBottomCentre(tag, 'text');
-  // Above the back row's grown plants (the tallest crop reaches 66 px over its plot).
-  tag.x = Math.round((layout.box.x0 + layout.box.x1) / 2);
-  tag.y = Math.round(Math.min(layout.box.y0, -66 * layout.scale)) - 4;
+  // Above the back row's grown plants (gardenHitBoxes label); a click on it opens the bed's menu (bedFoot._labelHit).
+  tag.x = hits.label.x - left;
+  tag.y = hits.label.y - top;
   tag.eventMode = 'none';
   root.addChild(tag);
   root.gardenTag = tag;
@@ -38501,6 +38513,9 @@ function spawnGarden(opts = {}) {
   bedFoot.x = hits.foot.x;
   bedFoot.y = hits.foot.y;
   bedFoot._worldHitBelow = hits.foot._worldHitBelow;
+  // Lane waterall: the bed's name picks the bed too (js/pick.js labelHit), while it is shown.
+  bedFoot._labelHit = () => (tag.destroyed || !tag.visible || !root.visible || root.destroyed ? null
+    : { x: root.x + tag.x, y: root.y + tag.y, w: tag.width, h: tag.height });
   bedFoot.zIndex = gardenPartZ('foot', { depth });
   const footGfx = new PIXI.Graphics();
   footGfx.rect(-hits.foot.width / 2, 2 - hits.foot.height + hits.foot._worldHitBelow, hits.foot.width, hits.foot.height).fill({ color: 0xffffff, alpha: 0.001 });
