@@ -1316,6 +1316,7 @@ import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=fc107d1a';
 import { revealStartCard, whenSceneDrawn } from './js/start-backdrop.js?v=8510d51e';
 import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution } from './js/overlay-art.js?v=03f6e4ae';
 import { setLazySheets } from './js/sprite-sheets.js?v=f9679421';
+import { HOME_MAIL_SOUND, createMailboxSprite, homeMailboxClip, homeMailSoundWanted, showMailboxClip } from './js/mailbox-art.js?v=00000000';
 import { keptFromGeneration, lazySheet, liteGraphicsChoice, liteMemory, onLiteGraphicsChange, STREETS_KEPT } from './js/lite-memory.js?v=6519a96d';
 import { configureReadback, probeRenderTexture, probeWebglCreationError, readbackCanvas, readbackExtract, readScreenRow, renderProbeLine } from './js/render-probe.js?v=b8bc631d';
 import { gpuClock, unloadUndrawnSince } from './js/upload-pump.js?v=93c3c2ff';
@@ -21691,6 +21692,7 @@ function physics(dt) {
   // a street loading card is up (G198); a panel opened after a notice was raised (the shrine again,
   // right after a donation) sends it early, its line still in the Activity log (tickNotices).
   tickNotices();
+  tickHomeMailSound();
   followMapYou();
   followMapRoads();
 }
@@ -29711,6 +29713,37 @@ function homeLeaveHint() {
   return place === 'apartment' ? HOME_PLACE_TEXT.leaveApartment : place === 'treehouse' ? HOME_PLACE_TEXT.leaveTreehouse : HOME_PLACE_TEXT.leaveHome;
 }
 
+/** #1276: the HAS_MAIL repeat at your own home street's Mailbox (js/mailbox-art.js homeMailSoundWanted), or null. */
+let homeMailSound = null;
+let homeMailSoundAt = 0;
+
+/** Starts or stops it: on each mail change, the Mailbox opening, and every 250 ms from the frame (leaving, muting). */
+function syncHomeMailSound(unread = null) {
+  const box = homeMailboxTarget?.sprite && !homeMailboxTarget.sprite.destroyed ? homeMailboxTarget : null;
+  const want = homeMailSoundWanted({
+    mailbox: Boolean(box),
+    ownHomeStreet: homeState.owned === true && currentStreetTsid === HOME_STREET_TSID,
+    unread: box ? (unread ?? unreadMailCount(mailboxState, Date.now())) : 0,
+    open: isMailboxOpen(),
+    // Before the sound board (boot) as muted, so the repeat starts once it is there.
+    muted: state.muted || !audio.board,
+  });
+  if (want && !homeMailSound) homeMailSound = playSoundLoop(HOME_MAIL_SOUND.key, HOME_MAIL_SOUND);
+  else if (!want && homeMailSound) {
+    homeMailSound.stop();
+    homeMailSound = null;
+  }
+  if (app?.canvas) app.canvas.dataset.homeMailSound = homeMailSound ? '1' : '0';
+}
+
+/** The frame's check, every 250 ms (a stopped sound stops at once when the Mailbox is gone). */
+function tickHomeMailSound(now = performance.now()) {
+  const gone = homeMailSound && !(homeMailboxTarget?.sprite && !homeMailboxTarget.sprite.destroyed);
+  if (!gone && now - homeMailSoundAt < 250) return;
+  homeMailSoundAt = now;
+  syncHomeMailSound();
+}
+
 function updateHomeChrome() {
   const button = document.getElementById('home-btn');
   const badge = document.getElementById('mail-unread-badge');
@@ -29738,10 +29771,9 @@ function updateHomeChrome() {
     homeMailboxTarget.subtitle = unread
       ? `${unread} unread message${unread === 1 ? '' : 's'}`
       : 'Your very own mail';
-    homeMailboxTarget.sprite.texture = textureFromUrl(unread > 0
-      ? 'assets/sprites/mailbox/npc_mailbox_variant_mailboxRight_x1_has_mail_idle_png_1354832230.webp'
-      : 'assets/sprites/mailbox/npc_mailbox_variant_mailboxRight_x1_idle_png_1354832227.webp');
+    showMailboxClip(homeMailboxTarget.sprite, homeMailboxClip(unread));
   }
+  syncHomeMailSound(unread);
   if (app?.canvas) {
     app.canvas.dataset.homeOwned = homeState.owned ? '1' : '0';
     app.canvas.dataset.homeStyle = homeState.style || '';
@@ -30439,13 +30471,16 @@ function openMailboxPanel({ anywhere = false, atMailbox = false, compose = false
   if (panel) panel.hidden = false;
   if (compose) renderMailboxCompose();
   if (homeMailboxTarget?.sprite) {
-    homeMailboxTarget.sprite.scale.set(1.05, 0.94);
+    // #1276: keeps its facing (mailboxRight is mirrored).
+    const sx = Math.sign(homeMailboxTarget.sprite.scale.x) || 1;
+    homeMailboxTarget.sprite.scale.set(1.05 * sx, 0.94);
     setTimeout(() => {
       if (homeMailboxTarget?.sprite && !homeMailboxTarget.sprite.destroyed) {
-        homeMailboxTarget.sprite.scale.set(1, 1);
+        homeMailboxTarget.sprite.scale.set(sx, 1);
       }
     }, 180);
   }
+  syncHomeMailSound();
 }
 
 function drawHomeBackground(styleId, room) {
@@ -30538,10 +30573,8 @@ function spawnHomeSceneTargets(room) {
   homeReturnTarget = null;
   if (room === 'street') {
     const unread = unreadMailCount(mailboxState, Date.now());
-    const mailbox = new PIXI.Sprite(textureFromUrl(unread > 0
-      ? 'assets/sprites/mailbox/npc_mailbox_variant_mailboxRight_x1_has_mail_idle_png_1354832230.webp'
-      : 'assets/sprites/mailbox/npc_mailbox_variant_mailboxRight_x1_idle_png_1354832227.webp'));
-    standOnFeet(mailbox);
+    // #1276: the street's Mailbox (js/mailbox-art.js), mailboxRight, wobbling while mail waits.
+    const mailbox = createMailboxSprite(PIXI, { facing: -1, clip: homeMailboxClip(unread) });
     mailbox.x = 430;
     mailbox.y = GROUND_Y;
     mailbox.zIndex = itemZ('npc_mailbox', 4);

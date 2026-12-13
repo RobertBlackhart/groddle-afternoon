@@ -319,6 +319,7 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=03f6e4ae';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=f9679421';
+import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=00000000';
 import { fadeInNewNear } from '../poof-fade.js?v=f9a01b6f';
 import { projectApi } from './street-jobs-feature.js?v=6e977eb1';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=cc617725';
@@ -3693,10 +3694,8 @@ function spawnStreetTargets(engine) {
   const layout = homeStreetLayout(cult);
   const bg = scene?.background;
   const unread = Number(engine.homeContext?.().unread) || 0;
-  const mailbox = new PIXI.Sprite(textureFromUrl(unread > 0
-    ? 'assets/sprites/mailbox/npc_mailbox_variant_mailboxRight_x1_has_mail_idle_png_1354832230.webp'
-    : 'assets/sprites/mailbox/npc_mailbox_variant_mailboxRight_x1_idle_png_1354832227.webp'));
-  standOnFeet(mailbox);
+  // #1276: the street's Mailbox (js/mailbox-art.js), mailboxRight, wobbling while mail waits (npc_mailbox.js doIdle).
+  const mailbox = createMailboxSprite(PIXI, { facing: -1, clip: homeMailboxClip(unread) });
   // PORCH: where you moved it, else the house's sign corner.
   mailbox.x = Math.round(fixtureWorldX('mailbox') ?? bg?.houseSignX ?? layout.houseX - 260);
   mailbox.y = STREET_GROUND_Y;

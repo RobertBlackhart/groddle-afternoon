@@ -39,7 +39,7 @@
  * neighbourChore, neighbourLetters, furnitureLast.
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=f9679421';
+import { createMailboxSprite, mailboxLoader, showMailboxClip } from '../mailbox-art.js?v=00000000';
 import { nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=09a906b2';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
@@ -736,23 +736,13 @@ function writeOnPaper(engine) {
 
 function setMailboxClip(engine, entity, clip) {
   if (entity.clip === clip || !entity.sprite || entity.sprite.destroyed) return;
-  // #1006: none while the sheet loads (lite mode): the clip it shows holds.
-  const frames = loader.clip(MAILBOX_SHEETS[clip] || MAILBOX_SHEETS.idle);
-  if (!frames.length) return;
-  entity.clip = clip;
-  entity.sprite.textures = frames;
-  entity.sprite.loop = clip === 'has_mail';
-  entity.sprite.animationSpeed = pixiSpeed(30);
-  entity.sprite.gotoAndPlay(0);
+  // #1006: none while the sheet loads (lite mode): the clip it shows holds. #1276: js/mailbox-art.js, shared with home.
+  if (showMailboxClip(entity.sprite, clip, loader)) entity.clip = clip;
 }
 
 function buildMailbox(engine, x, y, facing = 1) {
-  const { PIXI } = engine;
-  const frames = loader.frames(MAILBOX_SHEETS.idle);
-  const spr = new PIXI.AnimatedSprite(frames.length ? frames : [PIXI.Texture.EMPTY]);
-  standOnFeet(spr);
-  // mailboxRight (npc_mailbox.js variant) is mailboxLeft's art mirrored.
-  if (facing < 0) spr.scale.x = -1;
+  // #1276: the one Mailbox sprite (js/mailbox-art.js); mailboxRight (npc_mailbox.js variant) is mailboxLeft's art mirrored.
+  const spr = createMailboxSprite(engine.PIXI, { facing });
   spr.x = x;
   spr.y = y;
   spr.zIndex = itemZ(MAILBOX_CLASS, 4);
@@ -1797,7 +1787,7 @@ export const streetFurnitureFeature = {
 
   init(engine) {
     butlerApi.setVisitState(() => nb.allowVisits, () => canOptIn({ level: engine.pc.level, homeOwned: homeInfo(engine).owned === true, hasButler: butlerApi.owned() }).ok);
-    loader = createSheetLoader(engine.PIXI);
+    loader = mailboxLoader(engine.PIXI);
     ensureItems();
     loadWildlifeCatalog();
     loader.loadAll(Object.values(MAILBOX_SHEETS));
