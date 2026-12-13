@@ -70,6 +70,7 @@ import { frameTexture, sourceFromUrl } from '../textures.js?v=3876d3b4';
 import { standOnFeet } from '../sprite-feet.js?v=7127706f';
 import { vpSequence } from '../quest-rooms/vp-overlay.js?v=38b65ddc';
 import { GENTLE_ISLAND_TSIDS } from '../newxp.js?v=f25543e2';
+import { sharedStreet } from '../shared-street.js?v=489cf03c';
 
 const GRAPE_SCALE = 0.8;
 const GRAVE_GIANTS = new Set(HELL_SPRITES.graveside.giants);
@@ -211,10 +212,27 @@ function beelzeboozeUnderWay(engine) {
   return Boolean(engine?.questState?.active?.hell_quest);
 }
 
+/**
+ * R3 (Austin 2026-12-13, "increase where players can mourn folks that died"): online, an instance
+ * other players share with you (a Party Space, a race or Hog Haul, the Game of Crowns or Mayhem arena,
+ * a Bureaucratic Hall, a group hall's room: a feature's realtimeStreet key, js/shared-street.js) is a
+ * place to croak in, as Glitch's croak() 1245-1311 refuses only a held location lock, Naraka and
+ * the intro: the marker goes there for everyone in it (features/graves-mp-feature.js). A one-player
+ * instance, and every instance solo, still never croak (the energy checks wait for the street out).
+ */
+function sharedInstanceHere(engine) {
+  if (engine?.mode !== 'multiplayer' || !engine.transientInstance?.()) return false;
+  const key = sharedStreet(engine);
+  return Boolean(key) && !/^RH_HOME_/.test(key);
+}
+
 function croakContext(engine) {
   const home = engine.homeContext();
   const street = engine.street;
   return {
+    // A shared instance does not outlive the stay (source: resurrect_location is the instance; the
+    // remake's instances end with the visit), so its croak resurrects at the default location.
+    ...(sharedInstanceHere(engine) ? { transient: true } : {}),
     streetTsid: engine.streetTsid,
     x: engine.player.x,
     y: engine.player.y,
@@ -489,7 +507,7 @@ export const hellFeature = {
       }
       return;
     }
-    if (engine.transientInstance() || !isFinite(engine.pc.energy)) return;
+    if ((engine.transientInstance() && !sharedInstanceHere(engine)) || !isFinite(engine.pc.energy)) return;
     const energy = engine.pc.energy;
     // G289: on the first look after a load (lastEnergy null) too, so a gain that landed before
     // it (a badge reward at boot) still ends Pooped above 5% (metabolics_add_energy 66-70).

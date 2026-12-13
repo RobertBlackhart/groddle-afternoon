@@ -394,6 +394,61 @@ describe('graves-mp-feature (fake engine and socket)', () => {
   });
 });
 
+describe('R3: a croak in an instance others share with you, online (croak() 1245-1311)', () => {
+  beforeEach(() => {
+    gravesMpFeature._reset();
+    hellFeature.restore({});
+  });
+
+  function instanceEngine(client, { key, mode = 'multiplayer', scene = 'LIF12PMQ5121D68' } = {}) {
+    const engine = fakeEngine(client, { streetTsid: scene });
+    Object.assign(engine, {
+      mode,
+      transientInstance: () => true,
+      query: (name) => (name === 'realtimeClient' ? client : name === 'realtimeStreet' ? key || null : null),
+      hasBuff: () => false,
+      removeBuff() {},
+      addBuff() {},
+      questFlag() {},
+      updateHud() {},
+      stopFollowing() {},
+      streetExists: () => true,
+      enter: () => new Promise(() => {}),
+      afterStreetCard: () => Promise.resolve(),
+      metabolicGate: () => ({ ok: true }),
+    });
+    engine.pc = { ...engine.pc, energy: 0, energyMax: 100, moodMax: 100 };
+    return engine;
+  }
+
+  for (const key of ['PARTY_AB12', 'RACE_X1', 'CROWNS_Q7', 'MAYHEM_M2', 'HALLCLUB_5', 'HALLLIB_5', 'HALL_GA5101HF7F429V']) {
+    it(`${key}: the croak happens there and its grave is shared under the key`, () => {
+      const client = fakeClient({ id: 7, name: 'Ada' });
+      const engine = instanceEngine(client, { key });
+      hellFeature.init(engine);
+      gravesMpFeature.init(engine);
+      hellFeature.onTick(16, Date.now(), engine);
+      const hs = hellFeature._state();
+      assert.equal(hs.isDead, true, 'croaked in the instance');
+      assert.equal(hs.graveMarker?.tsid, engine.streetTsid);
+      assert.equal(hs.resurrectLocation, null, 'the instance ends with the stay: the default location');
+      gravesMpFeature.onEvent('player:deaths', 1, engine);
+      assert.equal(client.sent.find((m) => m.t === 'grave_set')?.street, key);
+    });
+  }
+
+  it('a one-player instance online, and any instance solo, still wait for the street out', () => {
+    for (const [mode, key] of [['multiplayer', null], ['solo', 'PARTY_AB12']]) {
+      hellFeature.restore({});
+      const client = fakeClient();
+      const engine = instanceEngine(mode === 'solo' ? null : client, { key, mode });
+      hellFeature.init(engine);
+      hellFeature.onTick(16, Date.now(), engine);
+      assert.equal(hellFeature._state().isDead, false, `${mode} ${key}`);
+    }
+  });
+});
+
 const skipGraves = skipWithoutServer || (existsSync(serverPath('graves.go')) ? false : 'the server repo has no graves.go yet');
 describe('the server says the same words (graves.go)', { skip: skipGraves }, () => {
   it('its refusals are the source\'s, and the client\'s', () => {
