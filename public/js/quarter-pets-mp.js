@@ -1,5 +1,5 @@
 /**
- * Released animals on the Quarter's lot blocks, the same for everyone online (idea I378 from report
+ * Released animals on the Quarter's lot blocks and the Treehouse blocks (#1258), the same for everyone online (idea I378 from report
  * #1043, Austin 2026-12-06). Pure rules for features/quarter-pets-mp-feature.js; the realtime server
  * keeps the animals (groddle-afternoon-server home_pets.go).
  *
@@ -34,6 +34,7 @@ import { createAnimalState, resetAnimalDay } from './animals.js?v=f9050da4';
 import { allowedVerbs } from './yard-verbs-mp.js?v=36f6b7c9';
 import { rowFloor } from './animal-husbandry.js?v=5b1e433a';
 import { QUARTER_BLOCKS, isQuarterTsid, quarterOfStreet } from './quarter.js?v=750492fb';
+import { TREEHOUSE_BLOCKS, treehouseBlockOf } from './treehouse.js?v=4f63a065';
 
 export const PETS_MP_ID = 'quarter-pets-mp';
 export const PET_CLASSES = Object.freeze(['npc_piggy', 'npc_chicken', 'npc_butterfly']);
@@ -49,10 +50,36 @@ export const PETS_TEXT = Object.freeze({
   notYours: (name) => `That one belongs to ${name || 'someone else'}.`,
 });
 
-/** A lot block (either tsid prefix, never an apartment floor): its G tsid, else ''. */
+/**
+ * #1258: every kind of block whose animals are shared, in one list (the kinds of tools/build-realtime-quarters.mjs
+ * the realtime server keeps animals on, home_pets.go: all but an apartment floor). `blockOf` gives a street's
+ * block as a G tsid, else ''. A Quarter lot block (never an apartment floor, which has no lots) and a Treehouse
+ * block (round 2's one street, the old Doon Way Treehouses, is its 1100 block). A new kind of block goes here;
+ * tests/treehouse-pets-1258.test.js fails on a kind the server's list has that this does not.
+ */
+export const PET_BLOCK_KINDS = Object.freeze([
+  Object.freeze({
+    kind: 'lot',
+    blocks: Object.freeze(QUARTER_BLOCKS.map((b) => b.tsid)),
+    blockOf: (tsid) => (isQuarterTsid(tsid) && quarterOfStreet(tsid)?.style !== 'apartment' ? `G${String(tsid).slice(1)}` : ''),
+  }),
+  Object.freeze({
+    kind: 'treehouse',
+    blocks: Object.freeze(TREEHOUSE_BLOCKS.map((b) => b.tsid)),
+    blockOf: (tsid) => {
+      const b = treehouseBlockOf(tsid);
+      return b ? `G${String(b.tsid).slice(1)}` : '';
+    },
+  }),
+]);
+
+/** A block whose animals are shared (PET_BLOCK_KINDS, either tsid prefix): its G tsid, else ''. */
 export function petBlockOf(tsid) {
-  if (!isQuarterTsid(tsid) || quarterOfStreet(tsid)?.style === 'apartment') return '';
-  return `G${String(tsid).slice(1)}`;
+  for (const k of PET_BLOCK_KINDS) {
+    const block = k.blockOf(tsid);
+    if (block) return block;
+  }
+  return '';
 }
 
 /**
@@ -84,8 +111,8 @@ export function petRowsKey(rows) {
   return (rows || []).map((r) => `${r.id}:${r.class}:${r.homeX}:${r.name || ''}`).join('|');
 }
 
-/** Every lot block (G tsids; apartment floors are not lots). */
-export const LOT_BLOCKS = Object.freeze(QUARTER_BLOCKS.map((b) => petBlockOf(b.tsid)).filter(Boolean));
+/** Every block whose animals are shared (G tsids; apartment floors are not lots), of every kind. */
+export const LOT_BLOCKS = Object.freeze([...new Set(PET_BLOCK_KINDS.flatMap((k) => k.blocks.map((t) => petBlockOf(t)).filter(Boolean)))]);
 
 /**
  * The puts a connect sends: every lot block, each with your animals there or none ([] clears what

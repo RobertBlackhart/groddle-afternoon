@@ -45,7 +45,7 @@ import {
   petRowsKey,
   relayedVerb,
   visitorMay,
-} from '../quarter-pets-mp.js?v=724b370d';
+} from '../quarter-pets-mp.js?v=bfdf5eca';
 
 const HUSBANDRY_ID = 'animal-husbandry';
 const OWN_CHECK_MS = 1000;
@@ -84,6 +84,8 @@ function ownRowsOn(engine, block) {
   const here = engine.streetTsid || '';
   if (here && petBlockOf(here) === block) tsids.add(here);
   const visited = typeof engine.visitedStreets === 'function' ? engine.visitedStreets() : [];
+  // #1258: a street kept under another tsid that is this block (round 2's one Treehouse street is the 1100 block).
+  for (const t of visited) if (petBlockOf(t) === block) tsids.add(t);
   let rows = [];
   for (const tsid of tsids) {
     if (tsid !== here && !visited.includes(tsid)) continue;
