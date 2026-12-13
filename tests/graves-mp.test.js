@@ -383,6 +383,26 @@ describe('graves-mp-feature (fake engine and socket)', () => {
     assert.equal(engine.interactables.filter((t) => t.featureId === 'graves-mp').length, 0);
   });
 
+  it('R3: a reconnect draws only the graves the server lists again (one gone meanwhile is not drawn on)', () => {
+    const client = fakeClient({ id: 9, name: 'Bo' });
+    const engine = fakeEngine(client);
+    gravesMpFeature.init(engine);
+    client.emit('roster', { street: STREET, players: [] });
+    client.emit('msg:graves', { t: 'graves', street: STREET, graves: [{ owner: 7, name: 'Ada', x: 120, y: -80, giant: 'alph', state: 'none', by: '', age: 0 }] });
+    gravesMpFeature.onTick(16, Date.now(), engine);
+    assert.equal(engine.data.gravesMpOnStreet, '1');
+    client.state = 'offline';
+    gravesMpFeature.onTick(16, Date.now(), engine);
+    client.state = 'online';
+    client.emit('roster', { street: STREET, players: [] });
+    gravesMpFeature.onTick(16, Date.now(), engine);
+    assert.equal(engine.data.gravesMpOnStreet, '0', 'Ada came back alive while the socket was down: no list, no grave');
+    // An arrival (or a reconnect) to a place with graves is sent them and draws them.
+    client.emit('msg:graves', { t: 'graves', street: STREET, graves: [{ owner: 8, name: 'Cy', x: 10, y: -80, giant: 'alph', state: 'none', by: '', age: 0 }] });
+    gravesMpFeature.onTick(16, Date.now(), engine);
+    assert.equal(engine.data.gravesMpOnStreet, '1');
+  });
+
   it('solo: nothing is sent and no grave of anyone else is drawn', () => {
     const engine = fakeEngine(null);
     engine.mode = 'solo';

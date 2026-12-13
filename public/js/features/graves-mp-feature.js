@@ -291,6 +291,13 @@ export const gravesMpFeature = {
     const c = client;
     if (!c) return;
     const online = c.state === 'online';
+    // R3: offline, the graves known go: the server lists a place's graves at each join, and sends none
+    // when it has none, so a grave gone while the socket was down was drawn on after the reconnect.
+    if (wasOnline && !online) {
+      known = new Map();
+      knownStreet = '';
+      dirty = true;
+    }
     ownTick(engine, c, online);
     wasOnline = online;
     if (dirty) sync(engine);
