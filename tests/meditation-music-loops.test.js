@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
 import { createInventory } from '../public/js/inventory.js?v=a765eb41';
 import { createToolConditionState } from '../public/js/tools.js?v=281b0431';
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=d6e522ef';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=b33ad881';
 
 
 const feature = readFileSync(new URL('../public/js/features/meditation-feature.js', import.meta.url), 'utf8');

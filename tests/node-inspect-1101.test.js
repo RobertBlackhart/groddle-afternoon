@@ -18,7 +18,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RESOURCE_NODE_CLASS_IDS, createResourceNode, resourceNodeInspectLine, resourceNodeLeft } from '../public/js/resource-nodes.js?v=2086dcd8';
 import { INSPECT_VERB, inspectVerb } from '../public/js/features/resource-nodes-feature.js?v=265f4816';
-import { getVerbsFor, runVerb } from '../public/content.js?v=0cc53cc0';
+import { getVerbsFor, runVerb } from '../public/content.js?v=61693cd5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const node = (cls, units) => createResourceNode(cls, units == null ? {} : { units });

@@ -12,7 +12,7 @@ import {
   ITEM_CATALOG,
   ensureItem,
 } from './inventory.js?v=a765eb41';
-import { gardenVendorOffers } from './garden.js?v=882bbdc4';
+import { gardenVendorOffers } from './garden.js?v=bd127fc8';
 import { miningVendorOffers } from './mining.js?v=2990c86b';
 
 import { STORE_CATALOG, ITEM_BASE_COSTS, NO_VENDOR_ITEMS } from './store-catalog.js?v=77427d57';

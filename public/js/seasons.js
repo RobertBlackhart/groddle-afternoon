@@ -558,7 +558,15 @@ export const CRACKER = Object.freeze({ helpRange: 260, table: 'glitchmas_cracker
 
 /** crackerPull: randInt(0, 1) picks a joke or a fun fact for the helper. */
 export function crackerNote(rng = Math.random) {
-  if (rng() < 0.5) {
+  return crackerNoteOf(rng() < 0.5 ? 'glitchmas_cracker_joke' : 'glitchmas_cracker_factoid', rng);
+}
+
+/**
+ * #1260: a joke or a fun fact of that class, picked as its onCreate does (glitchmas_cracker_joke.js and
+ * _factoid.js 212-226, choose_one): for a copy that arrives with no words of its own.
+ */
+export function crackerNoteOf(cls, rng = Math.random) {
+  if (cls === 'glitchmas_cracker_joke') {
     const list = SEASON_DATA.crackerJokes;
     const j = list[Math.floor(rng() * list.length) % list.length];
     return { classTsid: 'glitchmas_cracker_joke', title: j.question, body: j.answer };
@@ -566,6 +574,18 @@ export function crackerNote(rng = Math.random) {
   const list = SEASON_DATA.crackerFactoids;
   return { classTsid: 'glitchmas_cracker_factoid', title: 'Fun Fact', body: list[Math.floor(rng() * list.length) % list.length] };
 }
+
+/**
+ * #1260, Austin 2026-12-13 "as in Glitch": reading a joke or a fun fact uses it up and gives 10 XP, when its
+ * note closes (glitchmas_cracker_joke.js onNoteClose 251-263, _factoid.js 228-242: pc.stats_add_xp(10, true),
+ * the message, then this.apiDelete()). The words are the source's own, its two spaces included.
+ */
+export const CRACKER_READ = Object.freeze({
+  xp: 10,
+  glitchmas_cracker_joke: 'The Joke was so funny, so hilarious, so gut-bustingly droll that it fell apart in your hand. Oh well. At least you enjoyed it.',
+  glitchmas_cracker_factoid: 'That Fun Fact was so astonishingly mind-blowing that it disintegrated in your hand. Oh, well.  At least you learned something.',
+  received: (xp) => ` You received ${xp} XP.`,
+});
 
 /** egg_plain nog: once a game day during Glitchmas, +11 iMG. */
 export const NOG = Object.freeze({ xp: 11 });

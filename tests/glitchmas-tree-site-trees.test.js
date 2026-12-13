@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ART_FIT_W, TREE_AT, TREE_STREET } from '../public/js/glitchmas-tree.js?v=f4fd0050';
+import { ART_FIT_W, TREE_AT, TREE_STREET } from '../public/js/glitchmas-tree.js?v=4c6c9b98';
 import { LOT_TREE_WIDTHS } from '../public/js/group-hall-lot-blocks.js?v=91229754';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=03c8dce0';
 import { isStandable, platformsScreen } from '../public/js/street-model.js?v=b305b14d';

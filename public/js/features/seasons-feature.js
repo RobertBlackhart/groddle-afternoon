@@ -38,8 +38,8 @@
 
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=a765eb41';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=882bbdc4';
-import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=882bbdc4';
+import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=bd127fc8';
+import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=bd127fc8';
 import { setSeasonalRecipeCheck } from '../making.js?v=c3b0f1a7';
 import { getToolCondition, copyForVerb, copyTag, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=281b0431';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
@@ -115,7 +115,9 @@ import {
   carveCheck,
   carveOutcome,
   createSeasonState,
+  CRACKER_READ,
   crackerNote,
+  crackerNoteOf,
   dailyEatLimit,
   dailyRow,
   daysLeft,
@@ -142,7 +144,7 @@ import {
   teachPhrase,
   yetiMailDue,
   yetiQuote,
-} from '../seasons.js?v=3d9220d4';
+} from '../seasons.js?v=ada88322';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=3876d3b4';
 import { playOverlay } from '../overlays.js?v=65ffca81';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
@@ -1141,8 +1143,10 @@ function syncNotes(engine) {
       const r = rows.pop();
       state.notes.splice(state.notes.indexOf(r), 1);
     }
+    // #1260: a copy with no words of its own (given, mailed, traded, a lost row) gets its own joke or
+    // fact, picked once and kept with it, as its onCreate picked one (not one fixed joke for everyone).
     while (rows.length < have) {
-      const n = crackerNote(cls === 'glitchmas_cracker_joke' ? () => 0.1 : () => 0.9);
+      const n = crackerNoteOf(cls, sleepyRng);
       const row = { cls, title: n.title, body: n.body };
       rows.push(row);
       state.notes.push(row);
@@ -1219,17 +1223,35 @@ function tickCracker(engine, now) {
   engine.save?.();
 }
 
-function readNote(engine, cls) {
+/**
+ * #1260: the copy read is the one picked (`copy`, its place among this class's copies; else the first),
+ * each with its own words (the pack showed the first row of the class every time). Closing its note uses
+ * it up for 10 XP, as Glitch's onNoteClose did (CRACKER_READ).
+ */
+function readNote(engine, cls, copy = null) {
   syncNotes(engine);
-  const row = state.notes.find((n) => n.cls === cls);
+  const rows = state.notes.filter((n) => n.cls === cls);
+  const row = rows[Number.isInteger(copy) && copy >= 0 && copy < rows.length ? copy : 0];
   if (!row) return true;
   openNoteView({
     kicker: ITEM_CATALOG[cls]?.label || 'Glitchmas Cracker',
     title: row.title,
     body: row.body,
     byline: cls === 'glitchmas_cracker_joke' ? 'Found in a Glitchmas Cracker' : 'Found in a Glitchmas Cracker. Possibly even true.',
+    onClose: () => useUpNote(engine, row),
   });
   return true;
+}
+
+/** The note just read falls apart: one copy and its words go, 10 XP (glitchmas_cracker_joke.js 251-263). */
+function useUpNote(engine, row) {
+  const at = state.notes.indexOf(row);
+  if (at < 0 || countItem(engine.inv, row.cls) < 1) return;
+  if (!removeItem(engine.inv, row.cls, 1)) return;
+  state.notes.splice(at, 1);
+  const xp = grant(engine, 'xp', CRACKER_READ.xp);
+  say(engine, `${CRACKER_READ[row.cls]}${xp > 0 ? CRACKER_READ.received(xp) : ''}`);
+  engine.save?.();
 }
 
 function cardRow(engine) {
@@ -1882,7 +1904,7 @@ export const seasonsFeature = {
     if (verbId === 'give' && CANDY_CLASSES.includes(classTsid)) return giveCandy(engine, classTsid);
     if (classTsid === 'glitchmas_cracker') return verbId === 'stop_waiting' ? stopWaiting(engine) : pullCracker(engine);
     if (classTsid === 'glitchmas_card') return verbId === 'sign' ? signCard(engine) : readCard(engine);
-    if (verbId === 'read' && /^glitchmas_cracker_(joke|factoid)$/.test(classTsid)) return readNote(engine, classTsid);
+    if (verbId === 'read' && /^glitchmas_cracker_(joke|factoid)$/.test(classTsid)) return readNote(engine, classTsid, opts?.copy);
     if (classTsid === 'glitchmas_present' && verbId === 'unwrap') {
       if (countItem(engine.inv, 'glitchmas_present') < 1) return true;
       removeItem(engine.inv, 'glitchmas_present', 1);

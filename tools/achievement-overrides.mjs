@@ -24,7 +24,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FEAST_BADGES } from '../public/js/pot-luck-feast.js?v=971888be';
 import { NEW_UR_BADGES } from '../public/js/new-ur-party.js?v=05952cd9';
-import { TREE_BADGES } from '../public/js/glitchmas-tree.js?v=f4fd0050';
+import { TREE_BADGES } from '../public/js/glitchmas-tree.js?v=4c6c9b98';
 import { STEWARD_BADGES } from '../public/js/stewards-qualification.js?v=30d5487d';
 
 /**

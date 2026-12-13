@@ -41,10 +41,10 @@ const body = new FakeEl('body');
 globalThis.document = { baseURI: 'https://groddle.localhost/play/online/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body, getElementById: () => null, querySelector: () => null };
 
 const { HIDDEN_OWNER, ownerNameShown } = await import('../public/js/quarter-lot-look.js?v=86265397');
-const { NEIGHBOURS_TEXT, hiddenRefusalText, doorVerbs, normalizeHomeView } = await import('../public/js/neighbours-mp.js?v=df403633');
+const { NEIGHBOURS_TEXT, hiddenRefusalText, doorVerbs, normalizeHomeView } = await import('../public/js/neighbours-mp.js?v=c4273c86');
 const { normalizeLots } = await import('../public/js/quarter.js?v=750492fb');
-const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=926fcb75');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=03cfd80c');
+const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=28c5c466');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=32bff49a');
 
 after(() => {
   for (const [k, v] of Object.entries(saved)) {

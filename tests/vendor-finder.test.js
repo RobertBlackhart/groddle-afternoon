@@ -14,7 +14,7 @@ import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=03c8dc
 import { findRoute } from '../public/js/map-routes.js?v=1935d37f';
 import { streetGraph } from '../public/js/street-graph.js?v=3ef25a3e';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=7ce163c8';
-import { selectVendorProfile } from '../public/js/vendor.js?v=7a47df8b';
+import { selectVendorProfile } from '../public/js/vendor.js?v=db4c970a';
 
 const PUB = new URL('../public/', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, PUB), 'utf8');
