@@ -229,6 +229,8 @@ export async function addStreets(d, { inventory, picture, slug }) {
         store: pop.vendor ? vendor.selectVendorProfile(g, '', { rocks: pop.rockClasses.length, store: row.store }).key : null,
         npcStores: npcVendors.map((c) => ({ cls: c, store: npcStore(c) })).filter((v) => v.store),
         giant: pop.giantId || null, gardens: pop.gardens + (pop.gardenBoxes || 0), interiorWhy: ecoRow?.interiorWhy || '', empty: Boolean(pop.sourceEmpty),
+        // #1220: its animals come from the research table (build-street-ecology.mjs applyResearch), not its file.
+        animalSource: ecoRow?.animalEstimate?.source || '',
         here: [...here].sort((a, b) => KIND_ORDER.indexOf(kindOf(a[0])) - KIND_ORDER.indexOf(kindOf(b[0])) || b[1] - a[1] || a[0].localeCompare(b[0])),
         signposts: (signs.streets?.[g] || []).filter((t) => t !== g),
         doors: (signs.doors?.[g] || []).filter((to) => !hallUnlisted(to)).map((to) => ({ to, key: doorKey(to) })),
@@ -381,6 +383,14 @@ const STREET_STATUS = {
 };
 
 /** One street's page body (build.mjs wraps it in the page frame and the pager). */
+/** #1220: where an uncaptured street's animals come from (tools/ecology/street-animals-research.json source). */
+export function animalSourceText(source) {
+  if (source.startsWith('loading card')) return 'they are as its 2012 loading card counted them, up to the street limits.';
+  if (source.startsWith('panorama')) return 'they are the ones a picture of the whole street from December 2012 shows.';
+  if (source.startsWith('newxp')) return 'it has the Butterfly and the Chicken of the new-player tutorial, as 2011 footage of the Start streets shows.';
+  return 'none lived here.';
+}
+
 export function streetPage(e, P, { info, d, backOf, kit }) {
   const st = e.street;
   const { band, sub, p } = kit;
@@ -458,7 +468,7 @@ export function streetPage(e, P, { info, d, backOf, kit }) {
   const live = liveBlock(st, p, d, info);
   if (live) hereParts.splice(hereParts.length - (lists.length ? 1 : 0), 0, live);
   const hereHtml = hereParts.join('\n        ');
-  const hereLead = st.empty ? 'Its file in Tiny Speck’s archive holds nothing to place, so nothing lives here.' : st.interiorWhy ? 'Indoors: only what its own file holds.' : 'As the remake places them, from the street’s own file.';
+  const hereLead = st.empty ? 'Its file in Tiny Speck’s archive holds nothing to place, so nothing lives here.' : st.interiorWhy ? 'Indoors: only what its own file holds.' : st.animalSource ? `As the remake places them, from the street’s own file. No record of its animals was saved: ${animalSourceText(st.animalSource)}` : 'As the remake places them, from the street’s own file.';
 
   // Quests and achievements.
   const questTiles = st.quests.filter((k) => info(k)).map((k) => P.tile(k, { sub: 'happens here' }));

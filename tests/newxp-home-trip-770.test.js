@@ -14,7 +14,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GENTLE_ISLAND, HOME_TRIP_REFUSED, ISLAND_STEPS, homeTripOpen, tutorialHoldLine } from '../public/js/newxp.js?v=f25543e2';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=6eb5ca9f';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=e1c9c73b';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
 import { FEATURES } from '../public/js/features/index.js?v=b93aba33';
 

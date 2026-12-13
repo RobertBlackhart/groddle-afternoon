@@ -11552,6 +11552,33 @@
    "rows": []
   },
   {
+   "id": "street-animal-research-table",
+   "title": "Piggies, Butterflies, Chickens and Batterflies on 48 streets no live page captured, street by street from 2012 cards and pictures",
+   "kind": "data",
+   "status": "kept",
+   "where": [
+    {
+     "file": "build-street-ecology.mjs",
+     "symbol": "applyResearch"
+    },
+    {
+     "file": "tools/ecology/street-animals-research.json",
+     "symbol": "streets"
+    },
+    {
+     "file": "public/assets/content/street-ecology.json",
+     "symbol": "animalResearch"
+    },
+    {
+     "file": "public/js/street-ecology.js",
+     "symbol": "estimatedAnimalRequests"
+    }
+   ],
+   "why": "Glitch's street animals were live items whose counts the CC0 location XML does not keep (items/spawner.js 23-32); the remake takes each street's count from its 2012 encyclopedia page in the Wayback Machine (tools/ecology/animal-census.json) or the snapshot's items. 48 outdoor streets had no captured page. tools/ecology/street-animals-research.json gives each its animals with a source and a confidence (research/handoffs/neon-2026-12-13-RESULTS-street-animals-and-art-of-glitch.md, checked 2026-12-13): Vantalu's loading cards in sOvo5Mlstv4 (Taboon Tribute 4 Piggies, 7 Butterflies, 7 Chickens; Spagh Federa 5, 9, 4; Lebben Laps 5, 8, 7; Gabouta Bouts 10, 8, 8; Mmumawwa Wala 3, 7, 6), the rest of Vantalu from johnexploresur's December 2012 panoramas (what each shows, a floor; the three caves have Batterflies and no Piggies), the Vortex of Random streets none (disallow_animals true in their XML; Bliss keeps its 17 Salmon), Mental Space none (its cards differ: player-released), Old Main Street none (a Dead Piggy, no class for it), and every Start street the 2011 tutorial's 1 Butterfly and 1 Chicken (config_prod.js greeting_locations; cards for Alakol and Bortola Start). Ours: the panorama counts, the Start copies with no card of their own, and the original's street caps on them all (3 Piggies, 3 Butterflies, 2 Chickens; Batterflies uncapped), as every captured street. The planner's animal groups keep the record's count and the added animals are planned aside after the core groups (estimatedAnimalRequests), so they move no plot, node, quoin, object or deco.",
+   "ruling": "Austin 2026-12-12 (report #1220): give an uncaptured outdoor street animals, logged as ours; the animals move nothing else on the street, nothing players own above all. 2026-12-13 (anim1220b): the region averages replaced by the research, street by street, each number with its source",
+   "rows": []
+  },
+  {
    "id": "hidden-exit-hint-chip",
    "title": "A hint chip at the hidden exits of the gut streets and The Great Hole to Ix, naming where they lead",
    "kind": "UI",

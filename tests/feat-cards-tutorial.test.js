@@ -14,7 +14,7 @@ import { join } from 'node:path';
 
 import { HELD_MAX, createSoloFeatState, holdFeatNotice, incrementFeat, normalizeSoloFeatState, vogTextFor } from '../public/js/solo-feats.js?v=c3dfb3f8';
 import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=d248795e';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=6eb5ca9f';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=e1c9c73b';
 import { normalizeNewxpSave } from '../public/js/newxp.js?v=f25543e2';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
 import { FEATURES } from '../public/js/features/index.js?v=b93aba33';

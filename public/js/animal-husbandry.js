@@ -45,7 +45,7 @@ import { isMissingFloorTsid } from './hidden-floors.js?v=346d686d';
 import { stationByTsid } from './subway.js?v=132d381e';
 import { ensurePiggyMood, piggyTwiceDailyTick, satePiggy } from './animal-mood.js?v=c8cc8797';
 import { isCrowdSad } from './animal-crowding.js?v=194c54a6';
-import { ecologyForStreet } from './street-ecology.js?v=03c8dce0';
+import { ecologyForStreet } from './street-ecology.js?v=cd117abb';
 import { filterText } from './word-filter.js?v=9a7a7ebb';
 import { getGameDayKey } from './game-day.js?v=1d62b128';
 
@@ -328,6 +328,16 @@ export function batterflyCountForStreet(street = {}) {
   const row = street?.tsid ? ecologyForStreet(street.tsid) : null;
   const n = Math.floor(Number(row?.counts?.npc_batterfly) || 0);
   return n > 0 ? n : 0;
+}
+
+/**
+ * #1220: how many of a street's Batterflies the research table added (the row's `animalEstimate`,
+ * build-street-ecology.mjs applyResearch: the three Vantalu caves), planned aside so they move nothing.
+ */
+export function batterflyAsideForStreet(street = {}) {
+  const row = street?.tsid ? ecologyForStreet(street.tsid) : null;
+  const n = Math.floor(Number(row?.animalEstimate?.npc_batterfly) || 0);
+  return Math.min(n > 0 ? n : 0, batterflyCountForStreet(street));
 }
 
 // ---------------------------------------------------------------------------

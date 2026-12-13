@@ -243,6 +243,60 @@ function applyAnimalEvidence(tsid, counts, xml, census, evidence, { uncleaned = 
   }
 }
 
+/**
+ * #1220: the animals of the outdoor streets no live street page captured, street by street from 2012
+ * evidence: tools/ecology/street-animals-research.json (Vantalu's loading cards and panoramas, the
+ * Vortex streets' disallow_animals, the Start streets' new-player tutorial; each row names its source
+ * and how sure it is). A row's count is what its source shows; the street gets it at the original's
+ * street caps (ANIMAL_CAPS, as every captured street), unless its snapshot shows more. Every raised
+ * count is marked in its evidence map (`research`, never `wayback` or `snapshot`), and the row carries
+ * `animalEstimate` (how many of each class it added past the record's count, which the planner places
+ * aside: street-ecology.js estimatedAnimalRequests), so the table moves nothing else on the street.
+ * Added Batterflies go aside in their feature's group (animal-husbandry-feature batterflyPlacementGroups).
+ * inventions: street-animal-research-table.
+ */
+export const RESEARCH_FIELDS = Object.freeze({ npc_piggy: 'piggies', npc_butterfly: 'butterflies', npc_chicken: 'chickens', npc_batterfly: 'batterflies' });
+export const RESEARCH_SOURCE = /^(loading card [A-Za-z0-9_-]{11} \d+:\d\d|panorama johnexploresur \d+|xml (disallow_animals|Dead Piggy)|newxp greeting_locations config_prod\.js \d+-\d+)$/;
+
+async function researchTable() {
+  const table = JSON.parse(await readFile(join(root, 'tools/ecology/street-animals-research.json'), 'utf8'));
+  return table.streets;
+}
+
+function applyResearch(streets, rows, census, evidence) {
+  const filled = {};
+  for (const row of rows) {
+    const street = streets[row.tsid];
+    if (!street) throw new Error(`street-animals-research.json: ${row.tsid} (${row.label}) is not an ecology row`);
+    if (street.interior || census.has(row.tsid)) throw new Error(`street-animals-research.json: ${row.label} is indoors or captured`);
+    if (!RESEARCH_SOURCE.test(row.source)) throw new Error(`street-animals-research.json: ${row.label} has no known source: ${row.source}`);
+    const counts = street.counts;
+    const added = {};
+    for (const [classTsid, field] of Object.entries(RESEARCH_FIELDS)) {
+      const count = Math.max(0, Math.floor(Number(row[field]) || 0));
+      const before = evidence[field][row.tsid];
+      if (count <= (before?.count || 0)) continue;
+      const had = counts[classTsid] || 0;
+      counts[classTsid] = Math.min(count, ANIMAL_CAPS[classTsid]);
+      evidence[field][row.tsid] = { ...before, count, research: { source: row.source, confidence: row.confidence } };
+      if (counts[classTsid] > had) added[classTsid] = counts[classTsid] - had;
+    }
+    if (Object.keys(added).length) street.animalEstimate = { source: row.source, confidence: row.confidence, ...added };
+    filled[row.tsid] = {
+      label: row.label,
+      ...Object.fromEntries(Object.entries(RESEARCH_FIELDS).map(([c, f]) => [f, counts[c] || 0])),
+      source: row.source,
+      confidence: row.confidence,
+    };
+  }
+  return {
+    note: 'The animals of the outdoor streets no live street page captured, from 2012 loading cards, panoramas, the location XML and the new-player tutorial (#1220, tools/ecology/street-animals-research.json, inventions street-animal-research-table), each at the street caps. Not a census record.',
+    table: 'tools/ecology/street-animals-research.json',
+    streetCount: Object.keys(filled).length,
+    streets: filled,
+  };
+}
+
 function isInstanceLocation(xml) {
   return /<bool id="is_instance">true<\/bool>/.test(xml);
 }
@@ -407,6 +461,9 @@ for (const [tsid, meta] of Object.entries(index.streets || {})) {
   };
 }
 
+// #1220: the uncaptured streets' animals from the research table.
+const animalResearch = applyResearch(streets, await researchTable(), census, animalEvidence);
+
 const catalog = {
   source: 'tinyspeck/glitch-locations locations-xml.zip item references (CC0)',
   sourceSnapshot: '2012-12 late-game L-prefixed location objects',
@@ -430,6 +487,7 @@ const catalog = {
   butterflies: animalEvidence.butterflies,
   batterflyStreetCount: Object.keys(animalEvidence.batterflies).length,
   batterflies: animalEvidence.batterflies,
+  animalResearch,
   groundYNote: 'Each location\'s ground_y (world y), the floor its fliers fly over (js/street-ecology.js flightGroundFor); streets without one fly over their own floor.',
   groundYStreetCount: Object.keys(groundY).length,
   groundY,
@@ -447,3 +505,4 @@ try {
 }
 await writeFile(outputPath, `${JSON.stringify(catalog, null, 2)}\n`);
 console.log(`Wrote ${catalog.streetCount} official street ecologies${catalog.zoneStreetCount ? ` and ${catalog.zoneStreetCount} from published zones` : ''} to ${outputPath}`);
+console.log(`Animals from the research table (#1220) on ${animalResearch.streetCount} uncaptured streets`);

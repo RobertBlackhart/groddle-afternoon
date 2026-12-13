@@ -158,8 +158,11 @@ describe('Batterflies and Guano (npc_batterfly.js)', () => {
     setStreetEcologyCatalog(catalog);
     const index = JSON.parse(readFileSync(join(publicDir, 'assets/streets/index.json'), 'utf8')).streets;
     const counts = Object.fromEntries(Object.keys(index).map((tsid) => [tsid, batterflyCountForStreet({ tsid, ...index[tsid] })]).filter(([, n]) => n));
-    assert.equal(Object.keys(counts).length, 60);
+    // 60 from the census, and #1220's three Vantalu caves from their panoramas (tools/ecology/street-animals-research.json).
+    assert.equal(Object.keys(counts).length, 63);
     for (const [tsid, n] of Object.entries(counts)) assert.equal(n, catalog.batterflies[tsid].count, tsid);
+    // A cave's added ones are an aside after the record's (none): Guraibe Gran's 2.
+    assert.deepEqual(batterflyPlacementGroups({ tsid: 'GIFC768I7UG2F88' }), [{ key: 'batterfly', count: 2, clearance: 120, aside: true }]);
     // Churni Sanctum (Ilmenskie Deeps): 4 on its August 2012 page; Hechey Track: none.
     assert.equal(counts.GA9114MS8B32FB2, 4);
     assert.equal(batterflyCountForStreet({ tsid: 'GLI2V0UN7RD1T2J' }), 0);
@@ -607,7 +610,7 @@ describe('the incubating Chicken\'s halfway line (npc_chicken.js onIncubationHal
 
 describe('#336 (G753): no piggy capture limit anywhere the player owns', () => {
   it('ownsPlace: the house, both yards and the Tower (home instance, owned); not a visit, not a street', async () => {
-    const { ownsPlace } = await import('../public/js/features/animal-mood-feature.js?v=11dcffb8');
+    const { ownsPlace } = await import('../public/js/features/animal-mood-feature.js?v=80d064d8');
     const at = (streetTsid, home) => ({ streetTsid, ...(home ? { homeContext: () => home } : {}) });
     assert.equal(ownsPlace(at('RH_HOME_INT', { inHome: true, owned: true, room: 'house' })), true, 'house and back yard');
     assert.equal(ownsPlace(at('RH_HOME_INT', { inHome: true, owned: true, room: 'tower' })), true, 'Tower');

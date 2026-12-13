@@ -69,7 +69,7 @@ import { nearestSurfaceY, stackRestY } from '../walk-surface.js?v=fa5ff992';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=03f6e4ae';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=6fcd8355';
 import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=1d62b128';
-import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=f9050da4';
+import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=ffe34192';
 import { standOnFeet } from '../sprite-feet.js?v=7127706f';
 import {
   BABY_ANIMALS,
@@ -96,6 +96,7 @@ import {
   rowFloor,
   babyFoodOptions,
   babyProgress,
+  batterflyAsideForStreet,
   batterflyCountForStreet,
   canNameAnimal,
   capturePiggy,
@@ -127,16 +128,16 @@ import {
   resetIncubation,
   stepHogtie,
   stickPlaceState,
-} from '../animal-husbandry.js?v=5b1e433a';
-import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=72a55593';
-import { flightGroundFor } from '../street-ecology.js?v=03c8dce0';
+} from '../animal-husbandry.js?v=1b5b710f';
+import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=b70fa1ef';
+import { flightGroundFor } from '../street-ecology.js?v=cd117abb';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=3876d3b4';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=11dcffb8';
+import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=80d064d8';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { followYardPath, freeYardSpot, holdYardWalk } from '../yard-wander.js?v=7262bb16';
+import { followYardPath, freeYardSpot, holdYardWalk } from '../yard-wander.js?v=a91ca6b9';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=d59c5cdb';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';
@@ -176,10 +177,17 @@ const ART = Object.freeze({
 // Pure helpers (tests/animal-husbandry.test.js)
 // ---------------------------------------------------------------------------
 
-/** Planner group for the street's Batterflies. */
+/**
+ * Planner group for the street's Batterflies. #1220: the ones the research table added (the Vantalu
+ * caves) come `aside` (street-ecology.js planStreetPlacements), so they move no group after them.
+ */
 export function batterflyPlacementGroups(street) {
   const count = batterflyCountForStreet(street || {});
-  return count ? [{ key: BATTERFLY_GROUP, count, clearance: 120 }] : [];
+  const aside = batterflyAsideForStreet(street || {});
+  const out = [];
+  if (count - aside > 0) out.push({ key: BATTERFLY_GROUP, count: count - aside, clearance: 120 });
+  if (aside > 0) out.push({ key: BATTERFLY_GROUP, count: aside, clearance: 120, aside: true });
+  return out;
 }
 
 /** Normalize one street slot of this feature. */

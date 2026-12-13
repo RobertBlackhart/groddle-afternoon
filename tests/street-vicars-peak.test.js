@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { assertStreetGeometry } from '../public/js/street-model.js?v=b305b14d';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { reachStreet } from '../public/js/builder/reach-graph.js?v=93898b5e';
-import { planStreetPlacements, populationForStreet } from '../public/js/street-ecology.js?v=03c8dce0';
+import { planStreetPlacements, populationForStreet } from '../public/js/street-ecology.js?v=cd117abb';
 import {
   BOTTOM_DOOR,
   LADDER_SPOTS,

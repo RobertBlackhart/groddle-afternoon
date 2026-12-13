@@ -22,12 +22,12 @@
  */
 
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { animalStatusLabel } from '../animals.js?v=f9050da4';
-import { namedAnimalLabel } from '../animal-husbandry.js?v=5b1e433a';
+import { animalStatusLabel } from '../animals.js?v=ffe34192';
+import { namedAnimalLabel } from '../animal-husbandry.js?v=1b5b710f';
 import { standOnFeet } from '../sprite-feet.js?v=7127706f';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
-import { followYardPath, holdYardWalk } from '../yard-wander.js?v=7262bb16';
+import { followYardPath, holdYardWalk } from '../yard-wander.js?v=a91ca6b9';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=d59c5cdb';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';

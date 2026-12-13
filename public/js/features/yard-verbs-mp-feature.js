@@ -104,7 +104,7 @@ import { performPlotVerb, plotArtPath, plotLabel, plotStatusLabel, plotVerbs } f
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=24ac75a8';
-import { animalStatusLabel } from '../animals.js?v=f9050da4';
+import { animalStatusLabel } from '../animals.js?v=ffe34192';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=3876d3b4';
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=7c62adfe';
 import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=f49d5484';
@@ -144,11 +144,11 @@ import { countItem, removeItem } from '../inventory.js?v=a765eb41';
 import { ROCK_CATALOG, rockStatusLabel, tickMineRock } from '../mining.js?v=2990c86b';
 import { getResourceNodeDef, regrowDelayMs } from '../resource-nodes.js?v=2086dcd8';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { rockReady, treeReady } from '../street-objects.js?v=22e445b9';
+import { rockReady, treeReady } from '../street-objects.js?v=fa986493';
 import { quoteTrantCare } from '../trant-care.js?v=f46aae36';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=b2d49084';
 import { piggyNibbleRefusal } from '../animal-mood.js?v=c8cc8797';
-import { resourceNodesFeature } from './resource-nodes-feature.js?v=265f4816';
+import { resourceNodesFeature } from './resource-nodes-feature.js?v=5259f321';
 import {
   ROCK_RESPAWN_MS,
   STOCK_NODE_VERBS,

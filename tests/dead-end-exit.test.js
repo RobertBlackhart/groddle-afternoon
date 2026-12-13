@@ -25,7 +25,7 @@ import { puzzlesFeature as pz } from '../public/js/features/puzzles-feature.js?v
 import { hellFeature } from '../public/js/features/hell-feature.js?v=d8115301';
 import { subwayFeature } from '../public/js/features/subway-feature.js?v=0dddf966';
 import { interrogationRoomFeature } from '../public/js/features/interrogation-room-feature.js?v=23ccbd33';
-import { newxpFeature } from '../public/js/features/newxp-feature.js?v=6eb5ca9f';
+import { newxpFeature } from '../public/js/features/newxp-feature.js?v=e1c9c73b';
 import { Display, fakePixi } from './fake-scene.js';
 
 /** fake-scene's Pixi, with a texture source js/textures.js can wait on (the image never loads in Node). */

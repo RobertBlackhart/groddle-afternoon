@@ -41,7 +41,7 @@
 
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=f9679421';
 import { nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
-import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=ffc75f85';
+import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=acfaf1d7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { canUseTool, copyForVerb, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=281b0431';
 import { noteArrivedWords } from '../copy-tags.js?v=2ec9ee5a';

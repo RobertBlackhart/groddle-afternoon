@@ -26,7 +26,9 @@
     "stand-in: BADGE_FANFARE: 'Badge overlay (synth stand-in for": "synth-stand-in-sounds"
   },
   "build-street-ecology.mjs": {
-    "invented: // These streets used to get no row, and so the invented fallback": "guessed-street-animals"
+    "invented: * inventions:": "street-animal-research-table",
+    "invented: // These streets used to get no row, and so the invented fallback": "guessed-street-animals",
+    "invented: tools/ecology/street-animals-research.json, inventions street-animal-research-table), each at the": "street-animal-research-table"
   },
   "build-street-navigation.mjs": {
     "no-source: * zone adds to a shipped street has no source in the XML, so the rebuild": "not-an-invention"

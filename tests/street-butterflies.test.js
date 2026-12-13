@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { butterflySplit, populationForStreet } from '../public/js/street-ecology.js?v=03c8dce0';
+import { butterflySplit, populationForStreet } from '../public/js/street-ecology.js?v=cd117abb';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const catalog = JSON.parse(readFileSync(join(root, 'public/assets/content/street-ecology.json'), 'utf8'));
@@ -77,6 +77,8 @@ describe('street Butterflies from the live street pages', () => {
     const evidence = new Set([
       ...census.streets.filter((row) => row.butterflies > 0 && outdoor(row.tsid)).map((row) => row.tsid),
       ...Object.keys(MISSING_ITEMS),
+      // #1220: the research table on uncaptured streets (tests/street-animal-estimate-1220.test.js).
+      ...Object.entries(catalog.animalResearch.streets).filter(([, r]) => r.butterflies).map(([tsid]) => tsid),
     ]);
     assert.deepEqual(Object.keys(catalog.butterflies).sort(), [...evidence].sort());
     assert.equal(catalog.butterflyStreetCount, evidence.size);

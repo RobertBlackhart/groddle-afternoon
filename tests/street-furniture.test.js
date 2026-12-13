@@ -52,7 +52,7 @@ import { REMAKE_NOTE_BYLINE, REMAKE_NOTE_MARKER, isRemakeNote, normalizeNote as 
 import { streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=5658286e';
 import { FEATURES } from '../public/js/features/index.js?v=b93aba33';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
-import { setWildlifeCatalog } from '../public/js/wildlife.js?v=ffc75f85';
+import { setWildlifeCatalog } from '../public/js/wildlife.js?v=acfaf1d7';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const catalog = JSON.parse(readFileSync(join(root, 'assets/content/street-ecology.json'), 'utf8'));

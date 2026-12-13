@@ -12,8 +12,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { populationForStreet, setStreetEcologyCatalog, RENDER_ANIMAL_CAPS, STREET_ANIMAL_CAPS } from '../public/js/street-ecology.js?v=03c8dce0';
-import { batterflyCountForStreet } from '../public/js/animal-husbandry.js?v=5b1e433a';
+import { populationForStreet, setStreetEcologyCatalog, RENDER_ANIMAL_CAPS, STREET_ANIMAL_CAPS } from '../public/js/street-ecology.js?v=cd117abb';
+import { batterflyCountForStreet } from '../public/js/animal-husbandry.js?v=1b5b710f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const catalog = JSON.parse(readFileSync(join(root, 'public/assets/content/street-ecology.json'), 'utf8'));
@@ -39,7 +39,9 @@ describe('street Piggies, Chickens and Batterflies from the live street pages', 
       for (const [tsid, ev] of Object.entries(map)) {
         const row = census.get(tsid);
         const page = row?.[field] || 0;
-        assert.equal(ev.count, Math.max(page, ev.snapshot || 0), `${field} ${tsid}`);
+        // #1220: an uncaptured street's research row (tests/street-animal-estimate-1220.test.js) raises it.
+        assert.equal(ev.count, ev.research ? ev.count : Math.max(page, ev.snapshot || 0), `${field} ${tsid}`);
+        if (ev.research) assert.ok(ev.count > Math.max(page, ev.snapshot || 0) && ev.research.source, `${field} ${tsid}: research`);
         if (page) assert.deepEqual(ev.wayback, row.captures.filter((c) => c[field] > 0).map((c) => c.wayback), tsid);
         const want = Math.min(ev.count, uncleaned(tsid) ? RENDER_ANIMAL_CAPS[classTsid] || cap : cap);
         assert.equal(catalog.streets[tsid].counts[classTsid], want, `${field} ${catalog.streets[tsid].label}`);
@@ -70,9 +72,10 @@ describe('street Piggies, Chickens and Batterflies from the live street pages', 
     assert.equal(pop('GHVJQH26ERF3VMJ').piggies, 6);
   });
 
-  it('places Batterflies by the census: 60 streets, Churni Sanctum 4', () => {
+  it('places Batterflies by the census: 60 streets, Churni Sanctum 4 (and #1220\'s three Vantalu caves)', () => {
     const streets = Object.keys(index.streets).filter((tsid) => batterflyCountForStreet({ tsid }) > 0);
-    assert.equal(streets.length, 60);
+    assert.equal(streets.length, 63);
+    assert.equal(streets.filter((tsid) => catalog.batterflies[tsid]?.research).length, 3);
     assert.equal(batterflyCountForStreet({ tsid: 'GA9114MS8B32FB2' }), 4);
   });
 

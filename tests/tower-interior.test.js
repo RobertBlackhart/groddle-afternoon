@@ -17,7 +17,7 @@ import {
   isInteriorHub,
   populationForStreet,
   setStreetEcologyCatalog,
-} from '../public/js/street-ecology.js?v=03c8dce0';
+} from '../public/js/street-ecology.js?v=cd117abb';
 import { applyIndexHub, loadStreetDataFromFs } from '../public/js/street-loader.js?v=7ce163c8';
 import { TOWER_ROOMS, VENT } from '../public/js/tower-rooms.js?v=4f1f6af7';
 import { ALL_TOWER_ROOMS } from '../public/js/tower-challenge-rooms.js?v=e415c8ca';

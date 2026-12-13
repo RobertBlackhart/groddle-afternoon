@@ -44,7 +44,7 @@ import { FEATURES } from '../public/js/features/index.js?v=b93aba33';
 import { GAME_EPOCH_MS } from '../public/js/game-day.js?v=1d62b128';
 import { creatureRequests, setCreatureEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=7ce163c8';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=03c8dce0';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=cd117abb';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -663,9 +663,10 @@ describe('street animals: the server\'s layout', () => {
       }
     }
     const total = (key) => Object.values(data.streets).reduce((n, s) => n + (s[key]?.length || 0), 0);
-    assert.equal(total('chickens'), 1547);
-    assert.equal(total('butterflies'), 1722);
-    assert.equal(total('batterflies'), 139);
+    // #1220: 1,612, 1,809 and 145 with the research table on uncaptured streets (1,547, 1,722 and 139 before).
+    assert.equal(total('chickens'), 1612);
+    assert.equal(total('butterflies'), 1809);
+    assert.equal(total('batterflies'), 145);
     assert.ok(creatureRequests);
   });
 });

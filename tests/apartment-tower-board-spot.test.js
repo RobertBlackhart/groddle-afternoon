@@ -21,7 +21,7 @@ import {
   towerProjectsOn,
 } from '../public/js/apartment-tower-restore.js?v=0bea9f4e';
 import { BOARD_ART, BOARD_SPOTS, DOOR_CLEARANCE } from '../public/js/street-furniture.js?v=24211293';
-import { planStreetPlacements } from '../public/js/street-ecology.js?v=03c8dce0';
+import { planStreetPlacements } from '../public/js/street-ecology.js?v=cd117abb';
 import { platformsScreen, streetWidth, worldToScreen } from '../public/js/street-model.js?v=b305b14d';
 import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=c2c1e0d6';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';

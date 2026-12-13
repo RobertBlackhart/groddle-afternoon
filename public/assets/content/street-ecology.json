@@ -4014,9 +4014,18 @@
     "GA9S5T1LA0D27NG": {
       "label": "Bortola Start",
       "sourceTsid": "LA9S5T1LA0D27NG",
-      "counts": {},
+      "counts": {
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      },
       "exact": true,
-      "quoins": 5
+      "quoins": 5,
+      "animalEstimate": {
+        "source": "newxp greeting_locations config_prod.js 1060-1065",
+        "confidence": "exact",
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      }
     },
     "GA9S90EJ0G8241N": {
       "label": "Shoga Links",
@@ -4109,9 +4118,18 @@
     "GA9TEC6GB0D2B2M": {
       "label": "Bortola Start",
       "sourceTsid": "LA9TEC6GB0D2B2M",
-      "counts": {},
+      "counts": {
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      },
       "exact": true,
-      "quoins": 5
+      "quoins": 5,
+      "animalEstimate": {
+        "source": "newxp greeting_locations config_prod.js 1053-1058",
+        "confidence": "exact",
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      }
     },
     "GA9TEL683JA2JU0": {
       "label": "Bakti Mahar",
@@ -4166,9 +4184,18 @@
     "GA9U0VLRB0D2JES": {
       "label": "Bortola Start",
       "sourceTsid": "LA9U0VLRB0D2JES",
-      "counts": {},
+      "counts": {
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      },
       "exact": true,
-      "quoins": 5
+      "quoins": 5,
+      "animalEstimate": {
+        "source": "newxp greeting_locations config_prod.js 1039-1044",
+        "confidence": "exact",
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      }
     },
     "GA9U27HN7LD3FVE": {
       "label": "Greyving Grays",
@@ -4180,9 +4207,18 @@
     "GA9U90TVB0D2EAH": {
       "label": "Bortola Start",
       "sourceTsid": "LA9U90TVB0D2EAH",
-      "counts": {},
+      "counts": {
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      },
       "exact": true,
-      "quoins": 5
+      "quoins": 5,
+      "animalEstimate": {
+        "source": "newxp greeting_locations config_prod.js 1046-1051",
+        "confidence": "exact",
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      }
     },
     "GA9UCEFP7LD3523": {
       "label": "Organish Chute",
@@ -6516,9 +6552,18 @@
     "GHF1FNLTD0D28PT": {
       "label": "Salatu Start",
       "sourceTsid": "LHF1FNLTD0D28PT",
-      "counts": {},
+      "counts": {
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      },
       "exact": true,
-      "quoins": 7
+      "quoins": 7,
+      "animalEstimate": {
+        "source": "newxp greeting_locations config_prod.js 1090-1095",
+        "confidence": "inferred",
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      }
     },
     "GHF2KOKDR2D2EIU": {
       "label": "Masod Match",
@@ -6538,23 +6583,50 @@
     "GHF2R7NJE0D2JOC": {
       "label": "Salatu Start",
       "sourceTsid": "LHF2R7NJE0D2JOC",
-      "counts": {},
+      "counts": {
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      },
       "exact": true,
-      "quoins": 7
+      "quoins": 7,
+      "animalEstimate": {
+        "source": "newxp greeting_locations config_prod.js 1069-1074",
+        "confidence": "inferred",
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      }
     },
     "GHF358MNE0D27A3": {
       "label": "Salatu Start",
       "sourceTsid": "LHF358MNE0D27A3",
-      "counts": {},
+      "counts": {
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      },
       "exact": true,
-      "quoins": 7
+      "quoins": 7,
+      "animalEstimate": {
+        "source": "newxp greeting_locations config_prod.js 1083-1088",
+        "confidence": "inferred",
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      }
     },
     "GHF3UJS8F0D2CCC": {
       "label": "Salatu Start",
       "sourceTsid": "LHF3UJS8F0D2CCC",
-      "counts": {},
+      "counts": {
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      },
       "exact": true,
-      "quoins": 7
+      "quoins": 7,
+      "animalEstimate": {
+        "source": "newxp greeting_locations config_prod.js 1076-1081",
+        "confidence": "inferred",
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      }
     },
     "GHF468KKJGD3IMD": {
       "label": "Vibrant Banks",
@@ -8584,9 +8656,18 @@
     "GHVC6LAT70D23MG": {
       "label": "Muufo Start",
       "sourceTsid": "LHVC6LAT70D23MG",
-      "counts": {},
+      "counts": {
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      },
       "exact": true,
-      "quoins": 8
+      "quoins": 8,
+      "animalEstimate": {
+        "source": "newxp greeting_locations config_prod.js 1023-1028",
+        "confidence": "inferred",
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      }
     },
     "GHVC7554ADT2VA1": {
       "label": "Andaya Park",
@@ -8684,9 +8765,18 @@
     "GHVDQMOA80D245R": {
       "label": "Muufo Start",
       "sourceTsid": "LHVDQMOA80D245R",
-      "counts": {},
+      "counts": {
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      },
       "exact": true,
-      "quoins": 8
+      "quoins": 8,
+      "animalEstimate": {
+        "source": "newxp greeting_locations config_prod.js 1030-1035",
+        "confidence": "inferred",
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      }
     },
     "GHVE9CULH652BV2": {
       "label": "Pitika Parse",
@@ -8778,9 +8868,18 @@
     "GHVHDUF7PVC2D3E": {
       "label": "Muufo Start",
       "sourceTsid": "LHVHDUF7PVC2D3E",
-      "counts": {},
+      "counts": {
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      },
       "exact": true,
-      "quoins": 8
+      "quoins": 8,
+      "animalEstimate": {
+        "source": "newxp greeting_locations config_prod.js 1016-1021",
+        "confidence": "inferred",
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      }
     },
     "GHVHMCSV0QA2JET": {
       "label": "Mullangi Meda",
@@ -10538,10 +10637,18 @@
       "label": "Masquff Greets",
       "sourceTsid": "LIF3VMSMT0H2NKE",
       "counts": {
-        "street_spirit": 1
+        "street_spirit": 1,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
       },
       "giantId": "lem",
-      "archivedQuoins": 17
+      "archivedQuoins": 17,
+      "animalEstimate": {
+        "source": "panorama johnexploresur 39706503971",
+        "confidence": "visible",
+        "npc_butterfly": 3,
+        "npc_chicken": 2
+      }
     },
     "GIF41TONM7I21IC": {
       "label": "Penglais Nuht",
@@ -10739,10 +10846,20 @@
         "rock_dullite_1": 1,
         "street_spirit": 1,
         "trant_fruit": 2,
-        "rock_beryl_1": 1
+        "rock_beryl_1": 1,
+        "npc_piggy": 2,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
       },
       "giantId": "humbaba",
-      "archivedQuoins": 3
+      "archivedQuoins": 3,
+      "animalEstimate": {
+        "source": "panorama johnexploresur 38239077743",
+        "confidence": "visible",
+        "npc_piggy": 2,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
+      }
     },
     "GIF6BOGS0I43INV": {
       "label": "Tsuga Ramaria",
@@ -10899,11 +11016,21 @@
       "counts": {
         "street_spirit": 1,
         "trant_fruit": 2,
-        "trant_bubble": 2
+        "trant_bubble": 2,
+        "npc_piggy": 2,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
       },
       "giantId": "alph",
       "spawners": 1,
-      "archivedQuoins": 10
+      "archivedQuoins": 10,
+      "animalEstimate": {
+        "source": "panorama johnexploresur 38097233611",
+        "confidence": "visible",
+        "npc_piggy": 2,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
+      }
     },
     "GIF9JS2DPJ3327C": {
       "label": "Aurivella Odora",
@@ -10918,10 +11045,20 @@
       "counts": {
         "trant_bubble": 1,
         "street_spirit": 1,
-        "wood_tree": 1
+        "wood_tree": 1,
+        "npc_piggy": 2,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
       },
       "giantId": "humbaba",
-      "archivedQuoins": 11
+      "archivedQuoins": 11,
+      "animalEstimate": {
+        "source": "panorama johnexploresur 39778643258",
+        "confidence": "visible",
+        "npc_piggy": 2,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
+      }
     },
     "GIF9O9SDPJ3318J": {
       "label": "Tremella Frondosa",
@@ -11007,10 +11144,18 @@
         "trant_bean": 1,
         "trant_bubble": 1,
         "trant_gas": 1,
-        "street_spirit": 1
+        "street_spirit": 1,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
       },
       "giantId": "pot",
-      "archivedQuoins": 19
+      "archivedQuoins": 19,
+      "animalEstimate": {
+        "source": "panorama johnexploresur 39796217637",
+        "confidence": "visible",
+        "npc_butterfly": 3,
+        "npc_chicken": 2
+      }
     },
     "GIFBDFK9CT2328R": {
       "label": "And so it begins...",
@@ -11059,11 +11204,21 @@
         "rock_sparkly_1": 2,
         "trant_egg": 3,
         "rock_beryl_1": 3,
-        "street_spirit": 1
+        "street_spirit": 1,
+        "npc_butterfly": 2,
+        "npc_chicken": 2,
+        "npc_batterfly": 2
       },
       "giantId": "mab",
       "spawners": 1,
-      "archivedQuoins": 13
+      "archivedQuoins": 13,
+      "animalEstimate": {
+        "source": "panorama johnexploresur 39697727053",
+        "confidence": "visible",
+        "npc_butterfly": 2,
+        "npc_chicken": 2,
+        "npc_batterfly": 2
+      }
     },
     "GIFCLLMITT727LH": {
       "label": "Lunu Lane",
@@ -11085,10 +11240,20 @@
       "sourceTsid": "LIFCNFNEJRG2ON4",
       "counts": {
         "garden": 4,
-        "wood_tree": 1
+        "wood_tree": 1,
+        "npc_piggy": 3,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
       },
       "giantId": "spriggan",
-      "archivedQuoins": 14
+      "archivedQuoins": 14,
+      "animalEstimate": {
+        "source": "loading card sOvo5Mlstv4 4:10",
+        "confidence": "exact",
+        "npc_piggy": 3,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
+      }
     },
     "GIFD6RETO7I2AHB": {
       "label": "Ander Zen",
@@ -11141,10 +11306,18 @@
       "label": "Gersal Gemony",
       "sourceTsid": "LIFD8KDI3BH2UAF",
       "counts": {
-        "street_spirit": 1
+        "street_spirit": 1,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
       },
       "giantId": "grendaline",
-      "archivedQuoins": 12
+      "archivedQuoins": 12,
+      "animalEstimate": {
+        "source": "panorama johnexploresur 39761602615",
+        "confidence": "visible",
+        "npc_butterfly": 3,
+        "npc_chicken": 2
+      }
     },
     "GIFDAMF03952OEO": {
       "label": "Bumpkin Tr E",
@@ -11249,10 +11422,20 @@
         "trant_bubble": 1,
         "trant_bean": 1,
         "dirt_pile": 1,
-        "trant_fruit": 1
+        "trant_fruit": 1,
+        "npc_piggy": 1,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
       },
       "giantId": "lem",
-      "archivedQuoins": 15
+      "archivedQuoins": 15,
+      "animalEstimate": {
+        "source": "panorama johnexploresur 39863009211",
+        "confidence": "visible",
+        "npc_piggy": 1,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
+      }
     },
     "GIFE286NG1N1UV2": {
       "label": "The Next Step",
@@ -11326,10 +11509,20 @@
       "sourceTsid": "LIFF6BQE33H26JC",
       "counts": {
         "trant_bubble": 2,
-        "street_spirit": 1
+        "street_spirit": 1,
+        "npc_piggy": 3,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
       },
       "giantId": "alph",
-      "archivedQuoins": 15
+      "archivedQuoins": 15,
+      "animalEstimate": {
+        "source": "loading card sOvo5Mlstv4 2:27",
+        "confidence": "exact",
+        "npc_piggy": 3,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
+      }
     },
     "GIFF72DU3O727EA": {
       "label": "Balkao Blvd",
@@ -12068,10 +12261,18 @@
       "label": "Qaado Barrus",
       "sourceTsid": "LIFJ5ECMA3H2OIV",
       "counts": {
-        "street_spirit": 1
+        "street_spirit": 1,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
       },
       "giantId": "ti",
-      "archivedQuoins": 15
+      "archivedQuoins": 15,
+      "animalEstimate": {
+        "source": "panorama johnexploresur 39977594995",
+        "confidence": "visible",
+        "npc_butterfly": 3,
+        "npc_chicken": 2
+      }
     },
     "GIFJ6D4447I208E": {
       "label": "Barrak Oak",
@@ -12120,10 +12321,20 @@
         "rock_beryl_1": 4,
         "rock_metal_1": 1,
         "trant_egg": 2,
-        "rock_sparkly_1": 1
+        "rock_sparkly_1": 1,
+        "npc_butterfly": 2,
+        "npc_chicken": 2,
+        "npc_batterfly": 2
       },
       "giantId": "pot",
-      "archivedQuoins": 13
+      "archivedQuoins": 13,
+      "animalEstimate": {
+        "source": "panorama johnexploresur 39688574489",
+        "confidence": "visible",
+        "npc_butterfly": 2,
+        "npc_chicken": 2,
+        "npc_batterfly": 2
+      }
     },
     "GIFJD8Q925I2658": {
       "label": "Hullis Dalb",
@@ -12213,11 +12424,21 @@
       "sourceTsid": "LIFJVV332JC2M0S",
       "counts": {
         "trant_bean": 1,
-        "street_spirit": 1
+        "street_spirit": 1,
+        "npc_piggy": 3,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
       },
       "giantId": "zille",
       "spawners": 1,
-      "archivedQuoins": 14
+      "archivedQuoins": 14,
+      "animalEstimate": {
+        "source": "loading card sOvo5Mlstv4 0:30",
+        "confidence": "exact",
+        "npc_piggy": 3,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
+      }
     },
     "GIFK06CR2JC2K51": {
       "label": "Zalaib Labra",
@@ -12227,10 +12448,20 @@
         "rock_metal_1": 2,
         "rock_beryl_1": 3,
         "rock_sparkly_1": 1,
-        "trant_egg": 2
+        "trant_egg": 2,
+        "npc_butterfly": 2,
+        "npc_chicken": 2,
+        "npc_batterfly": 2
       },
       "giantId": "lem",
-      "archivedQuoins": 15
+      "archivedQuoins": 15,
+      "animalEstimate": {
+        "source": "panorama johnexploresur 40025563868",
+        "confidence": "visible",
+        "npc_butterfly": 2,
+        "npc_chicken": 2,
+        "npc_batterfly": 2
+      }
     },
     "GIFK0P9Q6JC2MEF": {
       "label": "Spagh Federa",
@@ -12239,11 +12470,21 @@
         "trant_fruit": 1,
         "street_spirit": 1,
         "rock_dullite_1": 1,
-        "trant_bubble": 1
+        "trant_bubble": 1,
+        "npc_piggy": 3,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
       },
       "giantId": "spriggan",
       "spawners": 1,
-      "archivedQuoins": 23
+      "archivedQuoins": 23,
+      "animalEstimate": {
+        "source": "loading card sOvo5Mlstv4 1:30",
+        "confidence": "exact",
+        "npc_piggy": 3,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
+      }
     },
     "GIFKOS1LGT23LV2": {
       "label": "And so it begins...",
@@ -12344,10 +12585,20 @@
       "sourceTsid": "LIFLPK2J9UG2AV1",
       "counts": {
         "trant_bean": 2,
-        "street_spirit": 1
+        "street_spirit": 1,
+        "npc_piggy": 2,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
       },
       "giantId": "friendly",
-      "archivedQuoins": 14
+      "archivedQuoins": 14,
+      "animalEstimate": {
+        "source": "panorama johnexploresur 39967999441",
+        "confidence": "visible",
+        "npc_piggy": 2,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
+      }
     },
     "GIFLRSGG7952SBS": {
       "label": "Redhorn Rd E",
@@ -12551,10 +12802,18 @@
         "trant_fruit": 1,
         "trant_bean": 1,
         "trant_bubble": 1,
-        "street_spirit": 1
+        "street_spirit": 1,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
       },
       "giantId": "alph",
-      "archivedQuoins": 11
+      "archivedQuoins": 11,
+      "animalEstimate": {
+        "source": "panorama johnexploresur 40032590579",
+        "confidence": "visible",
+        "npc_butterfly": 3,
+        "npc_chicken": 2
+      }
     },
     "GIFNG7GD8OU17BO": {
       "label": "Loimi Linger",
@@ -12998,11 +13257,21 @@
       "sourceTsid": "LIFQS2GE6BH21V9",
       "counts": {
         "street_spirit": 1,
-        "trant_bubble": 1
+        "trant_bubble": 1,
+        "npc_piggy": 1,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
       },
       "giantId": "ti",
       "spawners": 1,
-      "archivedQuoins": 17
+      "archivedQuoins": 17,
+      "animalEstimate": {
+        "source": "panorama johnexploresur 38166985981",
+        "confidence": "visible",
+        "npc_piggy": 1,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
+      }
     },
     "GIFR1RLV0G43647": {
       "label": "Cinnabar Chibe",
@@ -13061,10 +13330,20 @@
       "counts": {
         "trant_fruit": 1,
         "street_spirit": 1,
-        "rock_dullite_1": 1
+        "rock_dullite_1": 1,
+        "npc_piggy": 3,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
       },
       "giantId": "pot",
-      "archivedQuoins": 13
+      "archivedQuoins": 13,
+      "animalEstimate": {
+        "source": "panorama johnexploresur 38175854135",
+        "confidence": "visible",
+        "npc_piggy": 3,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
+      }
     },
     "GIFTFC6OCE33DO7": {
       "label": "Scarletto Fuungoo",
@@ -13079,11 +13358,21 @@
       "counts": {
         "street_spirit": 1,
         "rock_metal_1": 1,
-        "trant_fruit": 3
+        "trant_fruit": 3,
+        "npc_piggy": 1,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
       },
       "giantId": "mab",
       "spawners": 1,
-      "archivedQuoins": 10
+      "archivedQuoins": 10,
+      "animalEstimate": {
+        "source": "panorama johnexploresur 39853631334",
+        "confidence": "visible",
+        "npc_piggy": 1,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
+      }
     },
     "GIFTO2T9TEI2LFB": {
       "label": "Kenora Gigoki",
@@ -13106,10 +13395,20 @@
         "rock_dullite_1": 1,
         "trant_fruit": 3,
         "trant_bubble": 1,
-        "street_spirit": 1
+        "street_spirit": 1,
+        "npc_piggy": 2,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
       },
       "giantId": "ti",
-      "archivedQuoins": 2
+      "archivedQuoins": 2,
+      "animalEstimate": {
+        "source": "panorama johnexploresur 39787507745",
+        "confidence": "visible",
+        "npc_piggy": 2,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
+      }
     },
     "GIFTQPDA7H335UQ": {
       "label": "Chattra Dileera",
@@ -13132,10 +13431,20 @@
         "rock_metal_1": 1,
         "trant_bean": 1,
         "street_spirit": 1,
-        "trant_bubble": 1
+        "trant_bubble": 1,
+        "npc_piggy": 3,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
       },
       "giantId": "pot",
-      "archivedQuoins": 11
+      "archivedQuoins": 11,
+      "animalEstimate": {
+        "source": "loading card sOvo5Mlstv4 3:19",
+        "confidence": "exact",
+        "npc_piggy": 3,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
+      }
     },
     "GIFU7EN0HN12ETM": {
       "label": "Vuos Bosca",
@@ -13173,11 +13482,21 @@
       "sourceTsid": "LIFUKF4FNRG2JT0",
       "counts": {
         "street_spirit": 1,
-        "trant_fruit": 1
+        "trant_fruit": 1,
+        "npc_piggy": 1,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
       },
       "giantId": "friendly",
       "spawners": 1,
-      "archivedQuoins": 6
+      "archivedQuoins": 6,
+      "animalEstimate": {
+        "source": "panorama johnexploresur 38159822869",
+        "confidence": "visible",
+        "npc_piggy": 1,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
+      }
     },
     "GIFUNGIBHQ1243A": {
       "label": "Unnu Slight",
@@ -13198,10 +13517,18 @@
         "trant_fruit": 1,
         "trant_gas": 1,
         "rock_beryl_1": 1,
-        "rock_metal_1": 1
+        "rock_metal_1": 1,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
       },
       "giantId": "mab",
-      "archivedQuoins": 11
+      "archivedQuoins": 11,
+      "animalEstimate": {
+        "source": "panorama johnexploresur 40041335654",
+        "confidence": "visible",
+        "npc_butterfly": 3,
+        "npc_chicken": 2
+      }
     },
     "GIFVCIJ6BHI2DR4": {
       "label": "Bullic Craik",
@@ -13251,11 +13578,21 @@
         "trant_fruit": 2,
         "street_spirit": 1,
         "rock_metal_1": 1,
-        "trant_bubble": 1
+        "trant_bubble": 1,
+        "npc_piggy": 2,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
       },
       "giantId": "cosma",
       "spawners": 1,
-      "archivedQuoins": 8
+      "archivedQuoins": 8,
+      "animalEstimate": {
+        "source": "panorama johnexploresur 39872637515",
+        "confidence": "visible",
+        "npc_piggy": 2,
+        "npc_butterfly": 3,
+        "npc_chicken": 2
+      }
     },
     "GLI1018LOKA18M6": {
       "label": "Groddle Forest Junction",
@@ -14341,9 +14678,18 @@
     "GNV57FNCD0D2059": {
       "label": "Alakol Start",
       "sourceTsid": "LNV57FNCD0D2059",
-      "counts": {},
+      "counts": {
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      },
       "exact": true,
-      "quoins": 7
+      "quoins": 7,
+      "animalEstimate": {
+        "source": "newxp greeting_locations config_prod.js 1000-1005",
+        "confidence": "exact",
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      }
     },
     "GNV5HIJMOGH28CJ": {
       "label": "Arom Runce",
@@ -14417,9 +14763,18 @@
     "GNV6FEDKD0D2J3O": {
       "label": "Alakol Start",
       "sourceTsid": "LNV6FEDKD0D2J3O",
-      "counts": {},
+      "counts": {
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      },
       "exact": true,
-      "quoins": 7
+      "quoins": 7,
+      "animalEstimate": {
+        "source": "newxp greeting_locations config_prod.js 1007-1012",
+        "confidence": "exact",
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      }
     },
     "GNV81HAK2TH20GG": {
       "label": "Anulis Trisc",
@@ -14702,9 +15057,18 @@
     "GNVKFBM3PVC2GDD": {
       "label": "Alakol Start",
       "sourceTsid": "LNVKFBM3PVC2GDD",
-      "counts": {},
+      "counts": {
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      },
       "exact": true,
-      "quoins": 7
+      "quoins": 7,
+      "animalEstimate": {
+        "source": "newxp greeting_locations config_prod.js 986-991",
+        "confidence": "exact",
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      }
     },
     "GNVKJ047LP4376N": {
       "label": "And so it begins...",
@@ -14824,9 +15188,18 @@
     "GNVRJVDNB0D2GJ9": {
       "label": "Alakol Start",
       "sourceTsid": "LNVRJVDNB0D2GJ9",
-      "counts": {},
+      "counts": {
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      },
       "exact": true,
-      "quoins": 7
+      "quoins": 7,
+      "animalEstimate": {
+        "source": "newxp greeting_locations config_prod.js 993-998",
+        "confidence": "exact",
+        "npc_butterfly": 1,
+        "npc_chicken": 1
+      }
     },
     "GNVSCF6SM653Q94": {
       "label": "And so it begins...",
@@ -19145,7 +19518,7 @@
       "npc_swoonerfly": 1
     }
   },
-  "piggyStreetCount": 462,
+  "piggyStreetCount": 478,
   "piggies": {
     "GA512IH5226256P": {
       "count": 3,
@@ -21961,9 +22334,121 @@
       "wayback": [
         "20120605034450"
       ]
+    },
+    "GIFJVV332JC2M0S": {
+      "count": 4,
+      "research": {
+        "source": "loading card sOvo5Mlstv4 0:30",
+        "confidence": "exact"
+      }
+    },
+    "GIFK0P9Q6JC2MEF": {
+      "count": 5,
+      "research": {
+        "source": "loading card sOvo5Mlstv4 1:30",
+        "confidence": "exact"
+      }
+    },
+    "GIFF6BQE33H26JC": {
+      "count": 5,
+      "research": {
+        "source": "loading card sOvo5Mlstv4 2:27",
+        "confidence": "exact"
+      }
+    },
+    "GIFU3VBO31H28F0": {
+      "count": 10,
+      "research": {
+        "source": "loading card sOvo5Mlstv4 3:19",
+        "confidence": "exact"
+      }
+    },
+    "GIFCNFNEJRG2ON4": {
+      "count": 3,
+      "research": {
+        "source": "loading card sOvo5Mlstv4 4:10",
+        "confidence": "exact"
+      }
+    },
+    "GIFLPK2J9UG2AV1": {
+      "count": 2,
+      "research": {
+        "source": "panorama johnexploresur 39967999441",
+        "confidence": "visible"
+      }
+    },
+    "GIF6APMFJUG2AK5": {
+      "count": 2,
+      "research": {
+        "source": "panorama johnexploresur 38239077743",
+        "confidence": "visible"
+      }
+    },
+    "GIF992JCSAH29T1": {
+      "count": 2,
+      "research": {
+        "source": "panorama johnexploresur 38097233611",
+        "confidence": "visible"
+      }
+    },
+    "GIF9N8QU1PG2CN8": {
+      "count": 2,
+      "research": {
+        "source": "panorama johnexploresur 39778643258",
+        "confidence": "visible"
+      }
+    },
+    "GIFE0QTCG3H2QU2": {
+      "count": 1,
+      "research": {
+        "source": "panorama johnexploresur 39863009211",
+        "confidence": "visible"
+      }
+    },
+    "GIFQS2GE6BH21V9": {
+      "count": 1,
+      "research": {
+        "source": "panorama johnexploresur 38166985981",
+        "confidence": "visible"
+      }
+    },
+    "GIFSLDITPAH2CHG": {
+      "count": 5,
+      "research": {
+        "source": "panorama johnexploresur 38175854135",
+        "confidence": "visible"
+      }
+    },
+    "GIFTGHSRLDH2LDE": {
+      "count": 1,
+      "research": {
+        "source": "panorama johnexploresur 39853631334",
+        "confidence": "visible"
+      }
+    },
+    "GIFTPARUOOG2TEB": {
+      "count": 2,
+      "research": {
+        "source": "panorama johnexploresur 39787507745",
+        "confidence": "visible"
+      }
+    },
+    "GIFUKF4FNRG2JT0": {
+      "count": 1,
+      "research": {
+        "source": "panorama johnexploresur 38159822869",
+        "confidence": "visible"
+      }
+    },
+    "GIFVV1VA9RG2ISF": {
+      "count": 2,
+      "research": {
+        "source": "panorama johnexploresur 39872637515",
+        "confidence": "visible"
+      }
     }
   },
-  "chickenStreetCount": 782,
+  "chickenStreetCount": 822,
   "chickens": {
     "GA512IH5226256P": {
       "count": 8,
@@ -26709,9 +27194,289 @@
       "wayback": [
         "20120605034450"
       ]
+    },
+    "GIFJVV332JC2M0S": {
+      "count": 7,
+      "research": {
+        "source": "loading card sOvo5Mlstv4 0:30",
+        "confidence": "exact"
+      }
+    },
+    "GIFK0P9Q6JC2MEF": {
+      "count": 4,
+      "research": {
+        "source": "loading card sOvo5Mlstv4 1:30",
+        "confidence": "exact"
+      }
+    },
+    "GIFF6BQE33H26JC": {
+      "count": 7,
+      "research": {
+        "source": "loading card sOvo5Mlstv4 2:27",
+        "confidence": "exact"
+      }
+    },
+    "GIFU3VBO31H28F0": {
+      "count": 8,
+      "research": {
+        "source": "loading card sOvo5Mlstv4 3:19",
+        "confidence": "exact"
+      }
+    },
+    "GIFCNFNEJRG2ON4": {
+      "count": 6,
+      "research": {
+        "source": "loading card sOvo5Mlstv4 4:10",
+        "confidence": "exact"
+      }
+    },
+    "GIFLPK2J9UG2AV1": {
+      "count": 8,
+      "research": {
+        "source": "panorama johnexploresur 39967999441",
+        "confidence": "visible"
+      }
+    },
+    "GIFNEU3LGUG2BMK": {
+      "count": 4,
+      "research": {
+        "source": "panorama johnexploresur 40032590579",
+        "confidence": "visible"
+      }
+    },
+    "GIFC768I7UG2F88": {
+      "count": 5,
+      "research": {
+        "source": "panorama johnexploresur 39697727053",
+        "confidence": "visible"
+      }
+    },
+    "GIFJBNJ589E2BNK": {
+      "count": 4,
+      "research": {
+        "source": "panorama johnexploresur 39688574489",
+        "confidence": "visible"
+      }
+    },
+    "GIFK06CR2JC2K51": {
+      "count": 6,
+      "research": {
+        "source": "panorama johnexploresur 40025563868",
+        "confidence": "visible"
+      }
+    },
+    "GIF3VMSMT0H2NKE": {
+      "count": 6,
+      "research": {
+        "source": "panorama johnexploresur 39706503971",
+        "confidence": "visible"
+      }
+    },
+    "GIF6APMFJUG2AK5": {
+      "count": 7,
+      "research": {
+        "source": "panorama johnexploresur 38239077743",
+        "confidence": "visible"
+      }
+    },
+    "GIF992JCSAH29T1": {
+      "count": 7,
+      "research": {
+        "source": "panorama johnexploresur 38097233611",
+        "confidence": "visible"
+      }
+    },
+    "GIF9N8QU1PG2CN8": {
+      "count": 7,
+      "research": {
+        "source": "panorama johnexploresur 39778643258",
+        "confidence": "visible"
+      }
+    },
+    "GIFBD8FM0UG2QCR": {
+      "count": 5,
+      "research": {
+        "source": "panorama johnexploresur 39796217637",
+        "confidence": "visible"
+      }
+    },
+    "GIFD8KDI3BH2UAF": {
+      "count": 7,
+      "research": {
+        "source": "panorama johnexploresur 39761602615",
+        "confidence": "visible"
+      }
+    },
+    "GIFE0QTCG3H2QU2": {
+      "count": 8,
+      "research": {
+        "source": "panorama johnexploresur 39863009211",
+        "confidence": "visible"
+      }
+    },
+    "GIFJ5ECMA3H2OIV": {
+      "count": 5,
+      "research": {
+        "source": "panorama johnexploresur 39977594995",
+        "confidence": "visible"
+      }
+    },
+    "GIFQS2GE6BH21V9": {
+      "count": 6,
+      "research": {
+        "source": "panorama johnexploresur 38166985981",
+        "confidence": "visible"
+      }
+    },
+    "GIFSLDITPAH2CHG": {
+      "count": 2,
+      "research": {
+        "source": "panorama johnexploresur 38175854135",
+        "confidence": "visible"
+      }
+    },
+    "GIFTGHSRLDH2LDE": {
+      "count": 5,
+      "research": {
+        "source": "panorama johnexploresur 39853631334",
+        "confidence": "visible"
+      }
+    },
+    "GIFTPARUOOG2TEB": {
+      "count": 5,
+      "research": {
+        "source": "panorama johnexploresur 39787507745",
+        "confidence": "visible"
+      }
+    },
+    "GIFUKF4FNRG2JT0": {
+      "count": 6,
+      "research": {
+        "source": "panorama johnexploresur 38159822869",
+        "confidence": "visible"
+      }
+    },
+    "GIFV6DIGKVC21D0": {
+      "count": 5,
+      "research": {
+        "source": "panorama johnexploresur 40041335654",
+        "confidence": "visible"
+      }
+    },
+    "GIFVV1VA9RG2ISF": {
+      "count": 7,
+      "research": {
+        "source": "panorama johnexploresur 39872637515",
+        "confidence": "visible"
+      }
+    },
+    "GNVKFBM3PVC2GDD": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 986-991",
+        "confidence": "exact"
+      }
+    },
+    "GNVRJVDNB0D2GJ9": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 993-998",
+        "confidence": "exact"
+      }
+    },
+    "GNV57FNCD0D2059": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 1000-1005",
+        "confidence": "exact"
+      }
+    },
+    "GNV6FEDKD0D2J3O": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 1007-1012",
+        "confidence": "exact"
+      }
+    },
+    "GHVHDUF7PVC2D3E": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 1016-1021",
+        "confidence": "inferred"
+      }
+    },
+    "GHVC6LAT70D23MG": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 1023-1028",
+        "confidence": "inferred"
+      }
+    },
+    "GHVDQMOA80D245R": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 1030-1035",
+        "confidence": "inferred"
+      }
+    },
+    "GA9U0VLRB0D2JES": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 1039-1044",
+        "confidence": "exact"
+      }
+    },
+    "GA9U90TVB0D2EAH": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 1046-1051",
+        "confidence": "exact"
+      }
+    },
+    "GA9TEC6GB0D2B2M": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 1053-1058",
+        "confidence": "exact"
+      }
+    },
+    "GA9S5T1LA0D27NG": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 1060-1065",
+        "confidence": "exact"
+      }
+    },
+    "GHF2R7NJE0D2JOC": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 1069-1074",
+        "confidence": "inferred"
+      }
+    },
+    "GHF3UJS8F0D2CCC": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 1076-1081",
+        "confidence": "inferred"
+      }
+    },
+    "GHF358MNE0D27A3": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 1083-1088",
+        "confidence": "inferred"
+      }
+    },
+    "GHF1FNLTD0D28PT": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 1090-1095",
+        "confidence": "inferred"
+      }
     }
   },
-  "butterflyStreetCount": 745,
+  "butterflyStreetCount": 785,
   "butterflies": {
     "GA512IH5226256P": {
       "count": 8,
@@ -31228,9 +31993,289 @@
       "wayback": [
         "20120605034450"
       ]
+    },
+    "GIFJVV332JC2M0S": {
+      "count": 7,
+      "research": {
+        "source": "loading card sOvo5Mlstv4 0:30",
+        "confidence": "exact"
+      }
+    },
+    "GIFK0P9Q6JC2MEF": {
+      "count": 9,
+      "research": {
+        "source": "loading card sOvo5Mlstv4 1:30",
+        "confidence": "exact"
+      }
+    },
+    "GIFF6BQE33H26JC": {
+      "count": 8,
+      "research": {
+        "source": "loading card sOvo5Mlstv4 2:27",
+        "confidence": "exact"
+      }
+    },
+    "GIFU3VBO31H28F0": {
+      "count": 8,
+      "research": {
+        "source": "loading card sOvo5Mlstv4 3:19",
+        "confidence": "exact"
+      }
+    },
+    "GIFCNFNEJRG2ON4": {
+      "count": 7,
+      "research": {
+        "source": "loading card sOvo5Mlstv4 4:10",
+        "confidence": "exact"
+      }
+    },
+    "GIFLPK2J9UG2AV1": {
+      "count": 6,
+      "research": {
+        "source": "panorama johnexploresur 39967999441",
+        "confidence": "visible"
+      }
+    },
+    "GIFNEU3LGUG2BMK": {
+      "count": 4,
+      "research": {
+        "source": "panorama johnexploresur 40032590579",
+        "confidence": "visible"
+      }
+    },
+    "GIFC768I7UG2F88": {
+      "count": 2,
+      "research": {
+        "source": "panorama johnexploresur 39697727053",
+        "confidence": "visible"
+      }
+    },
+    "GIFJBNJ589E2BNK": {
+      "count": 2,
+      "research": {
+        "source": "panorama johnexploresur 39688574489",
+        "confidence": "visible"
+      }
+    },
+    "GIFK06CR2JC2K51": {
+      "count": 2,
+      "research": {
+        "source": "panorama johnexploresur 40025563868",
+        "confidence": "visible"
+      }
+    },
+    "GIF3VMSMT0H2NKE": {
+      "count": 3,
+      "research": {
+        "source": "panorama johnexploresur 39706503971",
+        "confidence": "visible"
+      }
+    },
+    "GIF6APMFJUG2AK5": {
+      "count": 3,
+      "research": {
+        "source": "panorama johnexploresur 38239077743",
+        "confidence": "visible"
+      }
+    },
+    "GIF992JCSAH29T1": {
+      "count": 5,
+      "research": {
+        "source": "panorama johnexploresur 38097233611",
+        "confidence": "visible"
+      }
+    },
+    "GIF9N8QU1PG2CN8": {
+      "count": 3,
+      "research": {
+        "source": "panorama johnexploresur 39778643258",
+        "confidence": "visible"
+      }
+    },
+    "GIFBD8FM0UG2QCR": {
+      "count": 4,
+      "research": {
+        "source": "panorama johnexploresur 39796217637",
+        "confidence": "visible"
+      }
+    },
+    "GIFD8KDI3BH2UAF": {
+      "count": 5,
+      "research": {
+        "source": "panorama johnexploresur 39761602615",
+        "confidence": "visible"
+      }
+    },
+    "GIFE0QTCG3H2QU2": {
+      "count": 4,
+      "research": {
+        "source": "panorama johnexploresur 39863009211",
+        "confidence": "visible"
+      }
+    },
+    "GIFJ5ECMA3H2OIV": {
+      "count": 5,
+      "research": {
+        "source": "panorama johnexploresur 39977594995",
+        "confidence": "visible"
+      }
+    },
+    "GIFQS2GE6BH21V9": {
+      "count": 5,
+      "research": {
+        "source": "panorama johnexploresur 38166985981",
+        "confidence": "visible"
+      }
+    },
+    "GIFSLDITPAH2CHG": {
+      "count": 4,
+      "research": {
+        "source": "panorama johnexploresur 38175854135",
+        "confidence": "visible"
+      }
+    },
+    "GIFTGHSRLDH2LDE": {
+      "count": 5,
+      "research": {
+        "source": "panorama johnexploresur 39853631334",
+        "confidence": "visible"
+      }
+    },
+    "GIFTPARUOOG2TEB": {
+      "count": 4,
+      "research": {
+        "source": "panorama johnexploresur 39787507745",
+        "confidence": "visible"
+      }
+    },
+    "GIFUKF4FNRG2JT0": {
+      "count": 4,
+      "research": {
+        "source": "panorama johnexploresur 38159822869",
+        "confidence": "visible"
+      }
+    },
+    "GIFV6DIGKVC21D0": {
+      "count": 5,
+      "research": {
+        "source": "panorama johnexploresur 40041335654",
+        "confidence": "visible"
+      }
+    },
+    "GIFVV1VA9RG2ISF": {
+      "count": 4,
+      "research": {
+        "source": "panorama johnexploresur 39872637515",
+        "confidence": "visible"
+      }
+    },
+    "GNVKFBM3PVC2GDD": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 986-991",
+        "confidence": "exact"
+      }
+    },
+    "GNVRJVDNB0D2GJ9": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 993-998",
+        "confidence": "exact"
+      }
+    },
+    "GNV57FNCD0D2059": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 1000-1005",
+        "confidence": "exact"
+      }
+    },
+    "GNV6FEDKD0D2J3O": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 1007-1012",
+        "confidence": "exact"
+      }
+    },
+    "GHVHDUF7PVC2D3E": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 1016-1021",
+        "confidence": "inferred"
+      }
+    },
+    "GHVC6LAT70D23MG": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 1023-1028",
+        "confidence": "inferred"
+      }
+    },
+    "GHVDQMOA80D245R": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 1030-1035",
+        "confidence": "inferred"
+      }
+    },
+    "GA9U0VLRB0D2JES": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 1039-1044",
+        "confidence": "exact"
+      }
+    },
+    "GA9U90TVB0D2EAH": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 1046-1051",
+        "confidence": "exact"
+      }
+    },
+    "GA9TEC6GB0D2B2M": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 1053-1058",
+        "confidence": "exact"
+      }
+    },
+    "GA9S5T1LA0D27NG": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 1060-1065",
+        "confidence": "exact"
+      }
+    },
+    "GHF2R7NJE0D2JOC": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 1069-1074",
+        "confidence": "inferred"
+      }
+    },
+    "GHF3UJS8F0D2CCC": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 1076-1081",
+        "confidence": "inferred"
+      }
+    },
+    "GHF358MNE0D27A3": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 1083-1088",
+        "confidence": "inferred"
+      }
+    },
+    "GHF1FNLTD0D28PT": {
+      "count": 1,
+      "research": {
+        "source": "newxp greeting_locations config_prod.js 1090-1095",
+        "confidence": "inferred"
+      }
     }
   },
-  "batterflyStreetCount": 60,
+  "batterflyStreetCount": 63,
   "batterflies": {
     "GA51A5VM3K62P49": {
       "count": 2,
@@ -31601,6 +32646,466 @@
       "wayback": [
         "20120929070830"
       ]
+    },
+    "GIFC768I7UG2F88": {
+      "count": 2,
+      "research": {
+        "source": "panorama johnexploresur 39697727053",
+        "confidence": "visible"
+      }
+    },
+    "GIFJBNJ589E2BNK": {
+      "count": 2,
+      "research": {
+        "source": "panorama johnexploresur 39688574489",
+        "confidence": "visible"
+      }
+    },
+    "GIFK06CR2JC2K51": {
+      "count": 2,
+      "research": {
+        "source": "panorama johnexploresur 40025563868",
+        "confidence": "visible"
+      }
+    }
+  },
+  "animalResearch": {
+    "note": "The animals of the outdoor streets no live street page captured, from 2012 loading cards, panoramas, the location XML and the new-player tutorial (#1220, tools/ecology/street-animals-research.json, inventions street-animal-research-table), each at the street caps. Not a census record.",
+    "table": "tools/ecology/street-animals-research.json",
+    "streetCount": 48,
+    "streets": {
+      "GIFJVV332JC2M0S": {
+        "label": "Taboon Tribute",
+        "piggies": 3,
+        "butterflies": 3,
+        "chickens": 2,
+        "batterflies": 0,
+        "source": "loading card sOvo5Mlstv4 0:30",
+        "confidence": "exact"
+      },
+      "GIFK0P9Q6JC2MEF": {
+        "label": "Spagh Federa",
+        "piggies": 3,
+        "butterflies": 3,
+        "chickens": 2,
+        "batterflies": 0,
+        "source": "loading card sOvo5Mlstv4 1:30",
+        "confidence": "exact"
+      },
+      "GIFF6BQE33H26JC": {
+        "label": "Lebben Laps",
+        "piggies": 3,
+        "butterflies": 3,
+        "chickens": 2,
+        "batterflies": 0,
+        "source": "loading card sOvo5Mlstv4 2:27",
+        "confidence": "exact"
+      },
+      "GIFU3VBO31H28F0": {
+        "label": "Gabouta Bouts",
+        "piggies": 3,
+        "butterflies": 3,
+        "chickens": 2,
+        "batterflies": 0,
+        "source": "loading card sOvo5Mlstv4 3:19",
+        "confidence": "exact"
+      },
+      "GIFCNFNEJRG2ON4": {
+        "label": "Mmumawwa Wala",
+        "piggies": 3,
+        "butterflies": 3,
+        "chickens": 2,
+        "batterflies": 0,
+        "source": "loading card sOvo5Mlstv4 4:10",
+        "confidence": "exact"
+      },
+      "GIFLPK2J9UG2AV1": {
+        "label": "Muuja Jah",
+        "piggies": 2,
+        "butterflies": 3,
+        "chickens": 2,
+        "batterflies": 0,
+        "source": "panorama johnexploresur 39967999441",
+        "confidence": "visible"
+      },
+      "GIFNEU3LGUG2BMK": {
+        "label": "Nalla Duva",
+        "piggies": 0,
+        "butterflies": 3,
+        "chickens": 2,
+        "batterflies": 0,
+        "source": "panorama johnexploresur 40032590579",
+        "confidence": "visible"
+      },
+      "GIFC768I7UG2F88": {
+        "label": "Guraibe Gran",
+        "piggies": 0,
+        "butterflies": 2,
+        "chickens": 2,
+        "batterflies": 2,
+        "source": "panorama johnexploresur 39697727053",
+        "confidence": "visible"
+      },
+      "GIFJBNJ589E2BNK": {
+        "label": "Mutta Maart",
+        "piggies": 0,
+        "butterflies": 2,
+        "chickens": 2,
+        "batterflies": 2,
+        "source": "panorama johnexploresur 39688574489",
+        "confidence": "visible"
+      },
+      "GIFK06CR2JC2K51": {
+        "label": "Zalaib Labra",
+        "piggies": 0,
+        "butterflies": 2,
+        "chickens": 2,
+        "batterflies": 2,
+        "source": "panorama johnexploresur 40025563868",
+        "confidence": "visible"
+      },
+      "GIF3VMSMT0H2NKE": {
+        "label": "Masquff Greets",
+        "piggies": 0,
+        "butterflies": 3,
+        "chickens": 2,
+        "batterflies": 0,
+        "source": "panorama johnexploresur 39706503971",
+        "confidence": "visible"
+      },
+      "GIF6APMFJUG2AK5": {
+        "label": "Balleet Berm",
+        "piggies": 2,
+        "butterflies": 3,
+        "chickens": 2,
+        "batterflies": 0,
+        "source": "panorama johnexploresur 38239077743",
+        "confidence": "visible"
+      },
+      "GIF992JCSAH29T1": {
+        "label": "Canjeero Crams",
+        "piggies": 2,
+        "butterflies": 3,
+        "chickens": 2,
+        "batterflies": 0,
+        "source": "panorama johnexploresur 38097233611",
+        "confidence": "visible"
+      },
+      "GIF9N8QU1PG2CN8": {
+        "label": "Hareesh Sook",
+        "piggies": 2,
+        "butterflies": 3,
+        "chickens": 2,
+        "batterflies": 0,
+        "source": "panorama johnexploresur 39778643258",
+        "confidence": "visible"
+      },
+      "GIFBD8FM0UG2QCR": {
+        "label": "Steeha Sham",
+        "piggies": 0,
+        "butterflies": 3,
+        "chickens": 2,
+        "batterflies": 0,
+        "source": "panorama johnexploresur 39796217637",
+        "confidence": "visible"
+      },
+      "GIFD8KDI3BH2UAF": {
+        "label": "Gersal Gemony",
+        "piggies": 0,
+        "butterflies": 3,
+        "chickens": 2,
+        "batterflies": 0,
+        "source": "panorama johnexploresur 39761602615",
+        "confidence": "visible"
+      },
+      "GIFE0QTCG3H2QU2": {
+        "label": "Machaboos Mess",
+        "piggies": 1,
+        "butterflies": 3,
+        "chickens": 2,
+        "batterflies": 0,
+        "source": "panorama johnexploresur 39863009211",
+        "confidence": "visible"
+      },
+      "GIFJ5ECMA3H2OIV": {
+        "label": "Qaado Barrus",
+        "piggies": 0,
+        "butterflies": 3,
+        "chickens": 2,
+        "batterflies": 0,
+        "source": "panorama johnexploresur 39977594995",
+        "confidence": "visible"
+      },
+      "GIFQS2GE6BH21V9": {
+        "label": "Injeer Asour",
+        "piggies": 1,
+        "butterflies": 3,
+        "chickens": 2,
+        "batterflies": 0,
+        "source": "panorama johnexploresur 38166985981",
+        "confidence": "visible"
+      },
+      "GIFSLDITPAH2CHG": {
+        "label": "Jameeda Meds",
+        "piggies": 3,
+        "butterflies": 3,
+        "chickens": 2,
+        "batterflies": 0,
+        "source": "panorama johnexploresur 38175854135",
+        "confidence": "visible"
+      },
+      "GIFTGHSRLDH2LDE": {
+        "label": "Zayffuun Zona",
+        "piggies": 1,
+        "butterflies": 3,
+        "chickens": 2,
+        "batterflies": 0,
+        "source": "panorama johnexploresur 39853631334",
+        "confidence": "visible"
+      },
+      "GIFTPARUOOG2TEB": {
+        "label": "Quozee Quanta",
+        "piggies": 2,
+        "butterflies": 3,
+        "chickens": 2,
+        "batterflies": 0,
+        "source": "panorama johnexploresur 39787507745",
+        "confidence": "visible"
+      },
+      "GIFUKF4FNRG2JT0": {
+        "label": "Tigrinni Grins",
+        "piggies": 1,
+        "butterflies": 3,
+        "chickens": 2,
+        "batterflies": 0,
+        "source": "panorama johnexploresur 38159822869",
+        "confidence": "visible"
+      },
+      "GIFV6DIGKVC21D0": {
+        "label": "BereBere Scald",
+        "piggies": 0,
+        "butterflies": 3,
+        "chickens": 2,
+        "batterflies": 0,
+        "source": "panorama johnexploresur 40041335654",
+        "confidence": "visible"
+      },
+      "GIFVV1VA9RG2ISF": {
+        "label": "Gehsho Nuff",
+        "piggies": 2,
+        "butterflies": 3,
+        "chickens": 2,
+        "batterflies": 0,
+        "source": "panorama johnexploresur 39872637515",
+        "confidence": "visible"
+      },
+      "GA9QMIMHV4F3RHN": {
+        "label": "Rook Cemetery",
+        "piggies": 0,
+        "butterflies": 0,
+        "chickens": 0,
+        "batterflies": 0,
+        "source": "xml disallow_animals",
+        "confidence": "exact"
+      },
+      "GA9QNMSIV4F3143": {
+        "label": "Volcano Villa",
+        "piggies": 0,
+        "butterflies": 0,
+        "chickens": 0,
+        "batterflies": 0,
+        "source": "xml disallow_animals",
+        "confidence": "exact"
+      },
+      "GA9QTSIOV4F31QH": {
+        "label": "Bliss",
+        "piggies": 0,
+        "butterflies": 0,
+        "chickens": 0,
+        "batterflies": 0,
+        "source": "xml disallow_animals",
+        "confidence": "exact"
+      },
+      "GA9RM4IT05F3B4M": {
+        "label": "Savanna Sunset",
+        "piggies": 0,
+        "butterflies": 0,
+        "chickens": 0,
+        "batterflies": 0,
+        "source": "xml disallow_animals",
+        "confidence": "exact"
+      },
+      "GA9RMUNU05F3EI8": {
+        "label": "Ain't That Dry",
+        "piggies": 0,
+        "butterflies": 0,
+        "chickens": 0,
+        "batterflies": 0,
+        "source": "xml disallow_animals",
+        "confidence": "exact"
+      },
+      "GA96OS42D6F3M9P": {
+        "label": "Piano Party",
+        "piggies": 0,
+        "butterflies": 0,
+        "chickens": 0,
+        "batterflies": 0,
+        "source": "xml disallow_animals",
+        "confidence": "exact"
+      },
+      "GA9RKS1O05F33Q1": {
+        "label": "Mental Space",
+        "piggies": 0,
+        "butterflies": 0,
+        "chickens": 0,
+        "batterflies": 0,
+        "source": "loading card 2h7_pXF2iAU 2:54",
+        "confidence": "inferred"
+      },
+      "GM4103L52ID23": {
+        "label": "Old Main Street",
+        "piggies": 0,
+        "butterflies": 0,
+        "chickens": 0,
+        "batterflies": 0,
+        "source": "xml Dead Piggy",
+        "confidence": "exact"
+      },
+      "GNVKFBM3PVC2GDD": {
+        "label": "Alakol Start",
+        "piggies": 0,
+        "butterflies": 1,
+        "chickens": 1,
+        "batterflies": 0,
+        "source": "newxp greeting_locations config_prod.js 986-991",
+        "confidence": "exact"
+      },
+      "GNVRJVDNB0D2GJ9": {
+        "label": "Alakol Start",
+        "piggies": 0,
+        "butterflies": 1,
+        "chickens": 1,
+        "batterflies": 0,
+        "source": "newxp greeting_locations config_prod.js 993-998",
+        "confidence": "exact"
+      },
+      "GNV57FNCD0D2059": {
+        "label": "Alakol Start",
+        "piggies": 0,
+        "butterflies": 1,
+        "chickens": 1,
+        "batterflies": 0,
+        "source": "newxp greeting_locations config_prod.js 1000-1005",
+        "confidence": "exact"
+      },
+      "GNV6FEDKD0D2J3O": {
+        "label": "Alakol Start",
+        "piggies": 0,
+        "butterflies": 1,
+        "chickens": 1,
+        "batterflies": 0,
+        "source": "newxp greeting_locations config_prod.js 1007-1012",
+        "confidence": "exact"
+      },
+      "GHVHDUF7PVC2D3E": {
+        "label": "Muufo Start",
+        "piggies": 0,
+        "butterflies": 1,
+        "chickens": 1,
+        "batterflies": 0,
+        "source": "newxp greeting_locations config_prod.js 1016-1021",
+        "confidence": "inferred"
+      },
+      "GHVC6LAT70D23MG": {
+        "label": "Muufo Start",
+        "piggies": 0,
+        "butterflies": 1,
+        "chickens": 1,
+        "batterflies": 0,
+        "source": "newxp greeting_locations config_prod.js 1023-1028",
+        "confidence": "inferred"
+      },
+      "GHVDQMOA80D245R": {
+        "label": "Muufo Start",
+        "piggies": 0,
+        "butterflies": 1,
+        "chickens": 1,
+        "batterflies": 0,
+        "source": "newxp greeting_locations config_prod.js 1030-1035",
+        "confidence": "inferred"
+      },
+      "GA9U0VLRB0D2JES": {
+        "label": "Bortola Start",
+        "piggies": 0,
+        "butterflies": 1,
+        "chickens": 1,
+        "batterflies": 0,
+        "source": "newxp greeting_locations config_prod.js 1039-1044",
+        "confidence": "exact"
+      },
+      "GA9U90TVB0D2EAH": {
+        "label": "Bortola Start",
+        "piggies": 0,
+        "butterflies": 1,
+        "chickens": 1,
+        "batterflies": 0,
+        "source": "newxp greeting_locations config_prod.js 1046-1051",
+        "confidence": "exact"
+      },
+      "GA9TEC6GB0D2B2M": {
+        "label": "Bortola Start",
+        "piggies": 0,
+        "butterflies": 1,
+        "chickens": 1,
+        "batterflies": 0,
+        "source": "newxp greeting_locations config_prod.js 1053-1058",
+        "confidence": "exact"
+      },
+      "GA9S5T1LA0D27NG": {
+        "label": "Bortola Start",
+        "piggies": 0,
+        "butterflies": 1,
+        "chickens": 1,
+        "batterflies": 0,
+        "source": "newxp greeting_locations config_prod.js 1060-1065",
+        "confidence": "exact"
+      },
+      "GHF2R7NJE0D2JOC": {
+        "label": "Salatu Start",
+        "piggies": 0,
+        "butterflies": 1,
+        "chickens": 1,
+        "batterflies": 0,
+        "source": "newxp greeting_locations config_prod.js 1069-1074",
+        "confidence": "inferred"
+      },
+      "GHF3UJS8F0D2CCC": {
+        "label": "Salatu Start",
+        "piggies": 0,
+        "butterflies": 1,
+        "chickens": 1,
+        "batterflies": 0,
+        "source": "newxp greeting_locations config_prod.js 1076-1081",
+        "confidence": "inferred"
+      },
+      "GHF358MNE0D27A3": {
+        "label": "Salatu Start",
+        "piggies": 0,
+        "butterflies": 1,
+        "chickens": 1,
+        "batterflies": 0,
+        "source": "newxp greeting_locations config_prod.js 1083-1088",
+        "confidence": "inferred"
+      },
+      "GHF1FNLTD0D28PT": {
+        "label": "Salatu Start",
+        "piggies": 0,
+        "butterflies": 1,
+        "chickens": 1,
+        "batterflies": 0,
+        "source": "newxp greeting_locations config_prod.js 1090-1095",
+        "confidence": "inferred"
+      }
     }
   },
   "groundYNote": "Each location's ground_y (world y), the floor its fliers fly over (js/street-ecology.js flightGroundFor); streets without one fly over their own floor.",

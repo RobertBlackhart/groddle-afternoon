@@ -585,8 +585,8 @@ import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/g
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
 import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=7c84d750';
-import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=f9050da4';
-import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=f9050da4';
+import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=ffe34192';
+import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=ffe34192';
 import {
   createDroppedItemState,
   parseDroppedItemState,
@@ -817,7 +817,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=7ce163c8';
 import { loadStreetExt } from './js/street-ext.js?v=1da62dd4';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=853af779';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=58325195';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
 import { bootHouseFile } from './js/house-file-loader.js?v=4d779d2e';
@@ -840,8 +840,8 @@ import {
 } from './js/street-model.js?v=b305b14d';
 import { climberAtLadderTop, ladderTopSignpostFor, walkUpSignpostStreet } from './js/ladder-top-signposts.js?v=9db58ded';
 import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
-import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=a1bbd734';
-import { tripStartSpot } from './js/trip-save.js?v=41238454';
+import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=503cc197';
+import { tripStartSpot } from './js/trip-save.js?v=cba82d19';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=ace1c13a';
 import { hallDemo } from './js/hall-demo.js?v=13625e0e';
 import {
@@ -1062,7 +1062,7 @@ import {
   createAnimalState,
   resetAnimalDay,
   animalStatusLabel,
-} from './js/animals.js?v=f9050da4';
+} from './js/animals.js?v=ffe34192';
 import {
   ensureWoodTreeState,
   pickWoodTool,
@@ -1201,6 +1201,7 @@ import {
   plannedQuoinSpots,
   QUOINS_MORE,
   planStreetPlacements,
+  estimatedAnimalRequests,
   streetReservedSpots,
   streetGardenBoxBeds,
   animalPatrolRange,
@@ -1213,8 +1214,8 @@ import {
   gardenPlacementRequest,
   ROCK_SHAPE_WIDTHS,
   flightGroundFor,
-} from './js/street-ecology.js?v=03c8dce0';
-import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=72a55593';
+} from './js/street-ecology.js?v=cd117abb';
+import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=b70fa1ef';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=d59c5cdb';
 import { chickenStillPose } from './js/chicken-idles.js?v=cdf5ab9c';
 import { itemOverlayStats } from './js/item-overlay.js?v=68b04178';
@@ -31347,15 +31348,19 @@ async function enterStreet(tsid, opts = {}) {
     shrinePlacementRequest(currentStreetPopulation),
     // Rocks the snaps show stand where they show them (fixed points), the rest are planned.
     rockPlacementRequest(currentStreetPopulation),
-    { key: 'piggies', count: currentStreetPopulation.piggies, clearance: 92 },
-    { key: 'chickens', count: currentStreetPopulation.chickens, clearance: 86 },
+    // #1220: the record's animals (the slots); our estimated ones come aside after the core groups.
+    { key: 'piggies', count: currentStreetPopulation.piggySlots, clearance: 92 },
+    { key: 'chickens', count: currentStreetPopulation.chickenSlots, clearance: 86 },
     { key: 'butterflies', count: currentStreetPopulation.butterflies, clearance: 62 },
-    { key: 'flyingButterflies', count: currentStreetPopulation.flyingButterflies, clearance: 58 },
+    { key: 'flyingButterflies', count: currentStreetPopulation.flyingButterflySlots, clearance: 58 },
     // G943: Glitch put no loose Apples on streets; their spots stay planned, empty, so nothing else moves.
     { key: 'apples', count: currentStreetPopulation.apples, clearance: 30 },
     { key: 'musicblocks', count: currentStreetPopulation.musicblocks, clearance: 45 },
     // The planner's quoin slots stay as many as ever (quoinSlotCount), so nothing planned after them moves.
     { key: 'quoins', count: currentStreetPopulation.quoinSlots, clearance: 28 },
+    // #1220: an uncaptured street's estimated animals (street-ecology.js estimatedAnimalRequests), planned
+    // aside into their groups: no group after them sees them, so they move nothing on the street.
+    ...estimatedAnimalRequests(currentStreetPopulation),
   ];
   currentStreetPlacement = planStreetPlacements(
     streetPlatforms,

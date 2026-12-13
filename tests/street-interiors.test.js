@@ -17,7 +17,7 @@ import {
   ecologyForStreet,
   interiorReason,
   populationForStreet,
-} from '../public/js/street-ecology.js?v=03c8dce0';
+} from '../public/js/street-ecology.js?v=cd117abb';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => JSON.parse(readFileSync(join(spike, rel), 'utf8'));
@@ -152,9 +152,14 @@ describe('spawners', () => {
   it('a spawner on a street with no archived ecology guesses no animal', () => {
     for (const tsid of ['GA53N05IG9S2BLR', 'GA9QNMSIV4F3143']) { // Gyerean Park, Volcano Villa
       const row = ecologyForStreet(tsid, catalog);
-      assert.deepEqual([row.counts, row.spawners], [{}, 1], tsid);
+      // #1220: Volcano Villa's page was never captured; the research table gives it none (disallow_animals),
+      // and the spawner still adds nothing.
+      const est = catalog.animalResearch.streets[tsid];
+      const want = est ? { npc_butterfly: est.butterflies || 0, npc_chicken: est.chickens || 0, npc_piggy: est.piggies || 0 } : {};
+      for (const k of Object.keys(want)) if (!want[k]) delete want[k];
+      assert.deepEqual([row.counts, row.spawners], [want, 1], tsid);
       const pop = populationForStreet(tsid, row);
-      assert.equal(pop.piggies + pop.chickens + pop.butterflies, 0, row.label);
+      assert.equal(pop.piggies + pop.chickens + pop.butterflies + (pop.flyingButterflies || 0), est ? Object.values(want).reduce((a, b) => a + b, 0) : 0, row.label);
       assert.equal(pop.treeClasses.length + Number(pop.vendor) + Number(pop.shrine), 0, row.label);
     }
   });

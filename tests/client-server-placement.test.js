@@ -22,14 +22,14 @@ import { join } from 'node:path';
 
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=7ce163c8';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=b305b14d';
-import { ecologyForStreet, gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, rockSpawnPlan, setStreetEcologyCatalog, shrinePlacementRequest, streetGardenBoxBeds, streetReservedSpots, treePlacementRequest } from '../public/js/street-ecology.js?v=03c8dce0';
-import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=265f4816';
-import { FEATURES } from '../public/js/features/index.js?v=b93aba33';
-import { streetGardenBeds } from '../public/js/garden.js?v=ce1472e7';
+import { ecologyForStreet, estimatedAnimalRequests, gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, rockSpawnPlan, setStreetEcologyCatalog, shrinePlacementRequest, streetGardenBoxBeds, streetReservedSpots, treePlacementRequest } from '../public/js/street-ecology.js?v=cd117abb';
+import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=5259f321';
+import { FEATURES } from '../public/js/features/index.js?v=d00a3a46';
+import { streetGardenBeds } from '../public/js/garden.js?v=882bbdc4';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { partySpaceForStreet } from '../public/js/party-spaces.js?v=8cae3d19';
-import { setWildlifeCatalog } from '../public/js/wildlife.js?v=ffc75f85';
-import { arrivalsFor, defaultArrival } from '../public/js/street-arrival.js?v=a1bbd734';
+import { setWildlifeCatalog } from '../public/js/wildlife.js?v=acfaf1d7';
+import { arrivalsFor, defaultArrival } from '../public/js/street-arrival.js?v=503cc197';
 import { streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
@@ -55,13 +55,15 @@ function clientCoreGroups() {
   // The rocks', trees', gardens' and shrine's groups are rockPlacementRequest, treePlacementRequest,
   // gardenPlacementRequest and shrinePlacementRequest(currentStreetPopulation) (the rocks, trees and
   // garden beds the snaps show, the shrine its picture shows, fixed).
-  const rows = [...core.matchAll(/\{ key: '([a-zA-Z]+)', count: ([^,]+), clearance: (\d+) \}|rockPlacementRequest\(currentStreetPopulation\)|treePlacementRequest\(currentStreetPopulation\)|gardenPlacementRequest\(currentStreetPopulation\)|shrinePlacementRequest\(currentStreetPopulation\)/g)];
+  // #1220: and the estimated animals, aside after the core groups (estimatedAnimalRequests, several or none).
+  const rows = [...core.matchAll(/\{ key: '([a-zA-Z]+)', count: ([^,]+), clearance: (\d+) \}|rockPlacementRequest\(currentStreetPopulation\)|treePlacementRequest\(currentStreetPopulation\)|gardenPlacementRequest\(currentStreetPopulation\)|shrinePlacementRequest\(currentStreetPopulation\)|\.\.\.estimatedAnimalRequests\(currentStreetPopulation\)/g)];
   assert.ok(rows.length >= 13, `read ${rows.length} planner groups from game.js`);
   return rows.map(([whole, key, expr, clearance]) => {
     if (whole.startsWith('rockPlacementRequest')) return { key: 'rocks', request: (pop) => rockPlacementRequest(pop) };
     if (whole.startsWith('treePlacementRequest')) return { key: 'trees', request: (pop) => treePlacementRequest(pop) };
     if (whole.startsWith('shrinePlacementRequest')) return { key: 'shrine', request: (pop) => shrinePlacementRequest(pop) };
     if (whole.startsWith('gardenPlacementRequest')) return { key: 'gardens', request: (pop) => gardenPlacementRequest(pop) };
+    if (whole.startsWith('...estimatedAnimalRequests')) return { key: 'estimated', requests: (pop) => estimatedAnimalRequests(pop) };
     if (/^\d+$/.test(expr.trim())) return { key, count: () => Number(expr), clearance: Number(clearance) };
     const m =/^currentStreetPopulation\.(\w+)(\.length| \? 1 : 0)?$/.exec(expr.trim());
     assert.ok(m, `game.js count for ${key} reads the street's population: ${expr}`);
@@ -101,7 +103,7 @@ function clientLayout(data, core, groupFeatures, keep = [], engine = PAGE_ENGINE
   const ecology = party.ecologyOverride(data) || ecologyForStreet(data.tsid);
   const population = populationForStreet(data.tsid, ecology, { starter: data.tsid === STREET_INDEX.default });
   const requests = [
-    ...core.map((g) => (g.request ? g.request(population) : { key: g.key, count: g.count(population), clearance: g.clearance })),
+    ...core.flatMap((g) => (g.requests ? g.requests(population) : g.request ? g.request(population) : { key: g.key, count: g.count(population), clearance: g.clearance })),
     // features.collect('placementGroups'): every feature's groups in FEATURES order, street furniture
     // included (R43, #680: the server once planned without them, and a node the front art covered moved
     // after the whole plan, so the page's own nodes stood elsewhere and its mailbox on the server's

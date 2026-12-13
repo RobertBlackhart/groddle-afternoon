@@ -40,7 +40,7 @@ import {
   gardenPlacementRequest,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=03c8dce0';
+} from '../public/js/street-ecology.js?v=cd117abb';
 import {
   MYSTERY_QUOIN_KINDS,
   QUOIN_CLASSES,
@@ -75,10 +75,11 @@ export function placementRequests(population) {
     // The shrine where its street's picture shows it (fixed), else planned.
     shrinePlacementRequest(population),
     rockPlacementRequest(population),
-    { key: 'piggies', count: population.piggies, clearance: 92 },
-    { key: 'chickens', count: population.chickens, clearance: 86 },
+    // #1220: the record's animals; our estimated ones come aside after the core groups (game.js coreRequests).
+    { key: 'piggies', count: population.piggySlots, clearance: 92 },
+    { key: 'chickens', count: population.chickenSlots, clearance: 86 },
     { key: 'butterflies', count: population.butterflies, clearance: 62 },
-    { key: 'flyingButterflies', count: population.flyingButterflies, clearance: 58 },
+    { key: 'flyingButterflies', count: population.flyingButterflySlots, clearance: 58 },
     { key: 'apples', count: population.apples, clearance: 30 },
     { key: 'musicblocks', count: population.musicblocks, clearance: 45 },
     { key: 'quoins', count: quoinSlotCount(population), clearance: 28 },

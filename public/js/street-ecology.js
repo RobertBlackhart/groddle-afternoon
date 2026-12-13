@@ -860,6 +860,9 @@ function emptyPopulation({ source, sourceTsid = null }) {
     chickens: 0,
     butterflies: 0,
     flyingButterflies: 0,
+    piggySlots: 0,
+    chickenSlots: 0,
+    flyingButterflySlots: 0,
     treeClasses: [],
     rockClasses: [],
     gardens: 0,
@@ -905,7 +908,12 @@ export function populationForStreet(tsid, entry, { starter = false } = {}) {
     // exactly what the archived row lists, no spawner-inferred animals, no
     // invented scenery, no kept apple or Musicblock spots, and the archived
     // quoin count instead of the outdoor eight.
-    return {
+    const indoorAnimals = (c) => ({
+      piggies: Math.min(whole(c.npc_piggy), STREET_ANIMAL_CAPS.piggies),
+      chickens: Math.min(whole(c.npc_chicken), STREET_ANIMAL_CAPS.chickens),
+      flyingButterflies: butterflySplit(c.npc_butterfly).flyingButterflies,
+    });
+    return withAnimalSlots({
       source: 'tinyspeck-locations-xml',
       sourceTsid: entry.sourceTsid || null,
       ...(entry.interior === true ? { interior: true } : { exact: true }),
@@ -930,7 +938,7 @@ export function populationForStreet(tsid, entry, { starter = false } = {}) {
       resourceNodeClasses: expandResourceClasses(counts, spots),
       ...spotFields(spots, measuredTreeSpots(tsid), measuredWoodTreeSpots(tsid)),
       ...shrineSpotField(entry.giantId ? tsid : null),
-    };
+    }, entry, indoorAnimals);
   }
   // A feature-built row for a rebuilt street may lift the rendering caps to its
   // source's own count (Vicar's Peak's loading card: 11 Piggies, 7 Chickens);
@@ -938,9 +946,12 @@ export function populationForStreet(tsid, entry, { starter = false } = {}) {
   const caps = entry?.caps || {};
   const pigCap = starter ? RENDER_ANIMAL_CAPS.npc_piggy : STREET_ANIMAL_CAPS.piggies;
   const chickenCap = starter ? RENDER_ANIMAL_CAPS.npc_chicken : STREET_ANIMAL_CAPS.chickens;
-  let piggies = Math.min(whole(counts.npc_piggy), whole(caps.piggies, pigCap, 12));
-  let chickens = Math.min(whole(counts.npc_chicken), whole(caps.chickens, chickenCap, 8));
-  let { butterflies, flyingButterflies } = butterflySplit(counts.npc_butterfly);
+  const outdoorAnimals = (c) => ({
+    piggies: Math.min(whole(c.npc_piggy), whole(caps.piggies, pigCap, 12)),
+    chickens: Math.min(whole(c.npc_chicken), whole(caps.chickens, chickenCap, 8)),
+    ...butterflySplit(c.npc_butterfly),
+  });
+  let { piggies, chickens, butterflies, flyingButterflies } = outdoorAnimals(counts);
 
   let treeClasses = expandClasses(counts, TREE_CLASSES, 8);
   let rockClasses = expandClasses(counts, ROCK_CLASSES);
@@ -987,7 +998,7 @@ export function populationForStreet(tsid, entry, { starter = false } = {}) {
   const gardenBoxes = !starter && isGardenBoxStreet(tsid) ? whole(entry?.counts?.garden) : 0;
   if (gardenBoxes) gardens = 0;
 
-  return {
+  return withAnimalSlots({
     // No row here means the starter street without its catalog row (the
     // catalog failed to load): the onboarding set above, nothing else.
     source: entry ? 'tinyspeck-locations-xml' : 'starter-onboarding',
@@ -1025,7 +1036,51 @@ export function populationForStreet(tsid, entry, { starter = false } = {}) {
     // A Group Hall's shrine stands where its row puts it (js/group-hall-shrine.js HALL_SHRINE_SPOTS).
     ...(shrine && Number.isFinite(entry?.shrineSpot?.x) && Number.isFinite(entry?.shrineSpot?.y) ? { shrineSpot: { x: entry.shrineSpot.x, y: entry.shrineSpot.y } } : shrineSpotField(shrine && entry ? tsid : null)),
     ...(starterRockSpots ? { starterRockSpots } : {}),
-  };
+  }, starter ? null : entry, outdoorAnimals);
+}
+
+/**
+ * #1220: the planner's own animal groups (game.js enterStreet coreRequests, the realtime builders) ask
+ * for the record's animals only: `piggySlots`, `chickenSlots` and `flyingButterflySlots`, worked out
+ * (`animalsOf`, at the same caps) from the street's counts less the ones the research table added
+ * (build-street-ecology.mjs applyResearch, tools/ecology/street-animals-research.json, the row's
+ * `animalEstimate`: an uncaptured street's animals from 2012 cards and pictures), so a built street
+ * upgrade's extra animals count as the record's, as before. `piggies`, `chickens` and
+ * `flyingButterflies` stay the whole count, as the street has them. The rest are planned aside
+ * (estimatedAnimalRequests), so they move nothing: every planner group after an animal group is
+ * planned from its count (region estimates moved 17 streets' soil plots and 4 streets' nodes when they went
+ * into the counts), as `quoinSlots` keeps the quoins' (#885).
+ */
+function withAnimalSlots(population, entry, animalsOf) {
+  const est = entry?.animalEstimate && typeof entry.animalEstimate === 'object' ? entry.animalEstimate : null;
+  const slots = est
+    ? animalsOf(Object.fromEntries(Object.entries(entry.counts || {}).map(([c, n]) => [c, Math.max(0, whole(n) - whole(est[c]))])))
+    : population;
+  const at = (key) => Math.min(population[key], slots[key]);
+  return { ...population, piggySlots: at('piggies'), chickenSlots: at('chickens'), flyingButterflySlots: at('flyingButterflies') };
+}
+
+/** #1220: the animal groups the research table adds to, their clearances as game.js enterStreet asks (coreRequests). */
+export const ESTIMATED_ANIMAL_GROUPS = Object.freeze([
+  Object.freeze({ key: 'piggies', slots: 'piggySlots', clearance: 92 }),
+  Object.freeze({ key: 'chickens', slots: 'chickenSlots', clearance: 86 }),
+  Object.freeze({ key: 'flyingButterflies', slots: 'flyingButterflySlots', clearance: 58 }),
+]);
+
+/**
+ * #1220: the planner requests for a street's estimated animals (populationForStreet: the whole count
+ * less its slots), each `aside` (planStreetPlacements): planned after the core groups into its own
+ * group, after the record's, and seen by no request after it, so the estimate moves nothing else. They
+ * end the core groups (game.js enterStreet coreRequests, tools/build-realtime-objects.mjs
+ * placementRequests): every page and the realtime server plan the same groups before them.
+ */
+export function estimatedAnimalRequests(population) {
+  const out = [];
+  for (const { key, slots, clearance } of ESTIMATED_ANIMAL_GROUPS) {
+    const extra = whole(population?.[key]) - (Number.isFinite(population?.[slots]) ? whole(population[slots]) : whole(population?.[key]));
+    if (extra > 0) out.push({ key, count: extra, clearance, aside: true });
+  }
+  return out;
 }
 
 /**
@@ -2519,8 +2574,14 @@ function scaledDistance(a, b, verticalScale = 1.75) {
  * STEADY_FLOOR_GROUPS rule with `keep` takes any spot when no steady one is left. BIG_THING_GROUPS take a floor
  * steeper than BIG_THING_MAX_SLOPE last; the plan lists such points under `steep`.
  *
+ * Each group is planned from the groups before it, so a request's count moves every group after it.
+ * An `aside` request (#1220: our estimated animals, estimatedAnimalRequests) adds `count` more to its
+ * key's group at its turn, after what the group already holds, ranked as that group's are; the asides
+ * in a row keep clear of each other, and then their spots leave `occupied` and `used`, so no request
+ * after them (nor the lookahead, laterSpots) sees them: adding one moves nothing else on the street.
+ *
  * @param {any[]} platforms
- * @param {{key:string,count:number,clearance:number,footprint?:number}[]} requests
+ * @param {{key:string,count:number,clearance:number,footprint?:number,aside?:boolean}[]} requests
  */
 export function planStreetPlacements(
   platforms,
@@ -2607,32 +2668,46 @@ export function planStreetPlacements(
   const laterSpots = (requestIndex) => {
     if (!lookahead) {
       const end = (requests || []).findIndex((r) => r?.key === REACH_LOOKAHEAD_END);
+      // #1220: an `aside` request's spots are seen by no other group, so the lookahead plans without them.
       const base = end > requestIndex
-        ? planStreetPlacements(platforms, requests.slice(0, end + 1), { worldW, seed, reserved, tsid, unreached, plainUnreached: null, reseat, crownLedges: false, shrineGround: false, nodesClear: false, hubId })
+        ? planStreetPlacements(platforms, requests.slice(0, end + 1).filter((r) => r?.aside !== true), { worldW, seed, reserved, tsid, unreached, plainUnreached: null, reseat, crownLedges: false, shrineGround: false, nodesClear: false, hubId })
         : null;
       lookahead = { base, end };
     }
     const { base, end } = lookahead;
     if (!base) return [];
-    return requests.slice(requestIndex + 1, end + 1).flatMap((r) => (base.groups[r?.key] || []).filter((p) => !p.fixed).map((p) => ({ ...p, clearance: whole(r?.clearance, 40, 600) })));
+    return requests.slice(requestIndex + 1, end + 1).filter((r) => r?.aside !== true).flatMap((r) => (base.groups[r?.key] || []).filter((p) => !p.fixed).map((p) => ({ ...p, clearance: whole(r?.clearance, 40, 600) })));
   };
   // R43 (#680): the planned rocks' and nodes' art boxes, where they stand once seated (NODE_ART_BOX).
   const nodeArt = [];
 
   // #1078: the last soil group (`soil:<class>`, patches-feature), after which covered soil plots move.
   const lastSoilRequest = (requests || []).reduce((last, r, i) => (String(r?.key || '').startsWith('soil:') ? i : last), -1);
+  // #1220: the spots the `aside` requests in a row took, taken out of `occupied` and `used` before the next request.
+  const asidePoints = [];
+  const dropAsides = () => {
+    for (const point of asidePoints.splice(0)) {
+      const at = occupied.indexOf(point);
+      if (at >= 0) occupied.splice(at, 1);
+      used.delete(point.id);
+    }
+  };
   for (const [requestIndex, request] of (requests || []).entries()) {
-    const count = whole(request?.count, 0, 40);
+    const aside = request?.aside === true;
+    if (!aside) dropAsides();
+    // An aside adds to its group, after what it holds (no fixed points of its own).
+    const count = aside ? (groups[request.key]?.length || 0) + whole(request?.count, 0, 40) : whole(request?.count, 0, 40);
     const clearance = whole(request?.clearance, 40, 600);
     // Fixed points with an `index` (measured trees, treePlacementRequest) stand at that index in the
     // group, the planned ones fill the others in order; without one (rocks) they lead the group.
-    const fixedPts = fixedOf.get(request.key) || [];
+    const fixedPts = aside ? [] : fixedOf.get(request.key) || [];
     const fixedAt = fixedPts.length && fixedPts.every((p) => Number.isInteger(p.index))
       ? new Map(fixedPts.filter((p) => p.index < count).map((p) => [p.index, p]))
       : null;
-    groups[request.key] = fixedAt ? [] : fixedPts.slice(0, count);
+    if (aside) groups[request.key] ||= [];
+    else groups[request.key] = fixedAt ? [] : fixedPts.slice(0, count);
     if (request.late === true && fixedPts.length) occupied.push(...fixedPts);
-    if (request.key === 'trees') for (const point of groups.trees) canopies.push(canopyOf(point));
+    if (request.key === 'trees' && !aside) for (const point of groups.trees) canopies.push(canopyOf(point));
     const maxSlope = BIG_THING_GROUPS.includes(request.key) ? BIG_THING_MAX_SLOPE : null;
     const deck = DECK_GROUPS.includes(request.key);
     const branchFree = request.avatar !== true && branchFreeGroup(request.key);
@@ -2846,8 +2921,11 @@ export function planStreetPlacements(
       const point = { x: best.x, y: best.y, id: best.id, key: request.key, clearance, room: best.room || 0, ...(best.afloat ? { afloat: true } : {}) };
       groups[request.key].push(point);
       occupied.push(point);
-      if (request.key === 'trees') canopies.push(canopyOf(point));
+      if (aside) asidePoints.push(point);
+      if (request.key === 'trees' && !aside) canopies.push(canopyOf(point));
     }
+    // #1220: an aside's spots are only planned: no pass below moves, reseats or keeps clear of them.
+    if (aside) continue;
     // #490, R43 (#680): a node or piece of furniture the front art covers moves now, before the next
     // group is planned, so every group after it keeps clear of where it stands and no group after it
     // moves it. A group's spots depend only on the groups before it: the realtime server lays out the
@@ -3219,7 +3297,8 @@ export function planStreetPlacements(
     }
   }
 
-  const seated = seatOnFloor(groups, requests, platforms);
+  dropAsides();
+  const seated = seatOnFloor(groups, (requests || []).filter((r) => r?.aside !== true), platforms);
   return { seed: String(seed), groups, occupied: [...occupied.filter((p) => !p.ghost), ...reachMoved], candidateCount: candidates.length, fallbacks, perches, blocked, steep, branch, moved, intoReach, crownMoved, crownLeft, pinMoved, shrineMoved, shrineKept, nodeMoved, nodeLeft, nodeDropped, seated };
 }
 

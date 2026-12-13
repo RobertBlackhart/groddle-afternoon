@@ -83,6 +83,7 @@ import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=b30
 import {
   animalPatrolRange,
   ecologyForStreet,
+  estimatedAnimalRequests,
   planStreetPlacements,
   populationForStreet,
   quoinSlotCount,
@@ -93,7 +94,7 @@ import {
   rockSpawnPlan,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=03c8dce0';
+} from '../public/js/street-ecology.js?v=cd117abb';
 import { ROCK_CATALOG } from '../public/js/mining.js?v=2990c86b';
 import { MEGA_ROCK_CHANCE, MEGA_ROCK_CHUNKS } from '../public/js/imagination-effects.js?v=0731ad34';
 import { ROCK_RESPAWN_EXTRA_AFTER, ROCK_RESPAWN_EXTRA_MS, ROCK_RESPAWN_MS } from '../public/js/pace.js?v=c07dfbd8';
@@ -103,16 +104,16 @@ import { TRANT_CARE_PACKAGES } from '../public/js/trant-care.js?v=f46aae36';
 import { WOOD_TREE_MATURITY_MAP } from '../public/js/woodcutting.js?v=24ac75a8';
 import { ANIMAL_KINSHIP_PACKAGES } from '../public/js/animal-kinship.js?v=b2d49084';
 import { locationIsDepressing } from '../public/js/animal-mood.js?v=c8cc8797';
-import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=265f4816';
-import { soilCountsForStreet, soilPlacementGroups } from '../public/js/features/patches-feature.js?v=d0e792d2';
-import { KITTY_GROUP, kittyPlacementGroups } from '../public/js/features/heli-kitties-feature.js?v=ebc30875';
-import { BATTERFLY_GROUP, batterflyPlacementGroups } from '../public/js/features/animal-husbandry-feature.js?v=49604a1d';
+import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=5259f321';
+import { soilCountsForStreet, soilPlacementGroups } from '../public/js/features/patches-feature.js?v=61e64e8f';
+import { KITTY_GROUP, kittyPlacementGroups } from '../public/js/features/heli-kitties-feature.js?v=48d6aadd';
+import { BATTERFLY_GROUP, batterflyPlacementGroups } from '../public/js/features/animal-husbandry-feature.js?v=34906b22';
 import { hasRaceDispenser } from '../public/js/races.js?v=ab22a079';
-import { setWildlifeCatalog, wildlifeFor } from '../public/js/wildlife.js?v=ffc75f85';
+import { setWildlifeCatalog, wildlifeFor } from '../public/js/wildlife.js?v=acfaf1d7';
 import { boardSpotRow, furnitureFor, furniturePlacementGroups, stoneSpotRow } from '../public/js/street-furniture.js?v=24211293';
-import { INCUBATION } from '../public/js/animal-husbandry.js?v=5b1e433a';
-import { SHARED_NODE_CLASSES, freshTreePlan, SERVER_NODE_VERBS } from '../public/js/street-objects.js?v=22e445b9';
-import { PIGGY_TRIP } from '../public/js/street-creatures.js?v=72a55593';
+import { INCUBATION } from '../public/js/animal-husbandry.js?v=1b5b710f';
+import { SHARED_NODE_CLASSES, freshTreePlan, SERVER_NODE_VERBS } from '../public/js/street-objects.js?v=fa986493';
+import { PIGGY_TRIP } from '../public/js/street-creatures.js?v=b70fa1ef';
 import { CRAB_PLACEMENT_KEY, CRAB_WALK, crabPlacementGroups } from '../public/js/crabs.js?v=c455b355';
 import { KITTY_PET } from '../public/js/heli-kitties.js?v=e4af4096';
 import { FIRE_DRAGON_PLACEMENT_KEY, FIRE_DRAGON_WALK, fireDragonPlacementGroups } from '../public/js/fire-dragon.js?v=b7f3d751';
@@ -143,13 +144,16 @@ export function placementRequests(population) {
     // The shrine where its street's picture shows it (fixed), else planned.
     shrinePlacementRequest(population),
     rockPlacementRequest(population),
-    { key: 'piggies', count: population.piggies, clearance: 92 },
-    { key: 'chickens', count: population.chickens, clearance: 86 },
+    // #1220: the record's animals; our estimated ones come aside after the core groups (game.js coreRequests).
+    { key: 'piggies', count: population.piggySlots, clearance: 92 },
+    { key: 'chickens', count: population.chickenSlots, clearance: 86 },
     { key: 'butterflies', count: population.butterflies, clearance: 62 },
-    { key: 'flyingButterflies', count: population.flyingButterflies, clearance: 58 },
+    { key: 'flyingButterflies', count: population.flyingButterflySlots, clearance: 58 },
     { key: 'apples', count: population.apples, clearance: 30 },
     { key: 'musicblocks', count: population.musicblocks, clearance: 45 },
     { key: 'quoins', count: quoinSlotCount(population), clearance: 28 },
+    // #1220: the estimated animals, aside (street-ecology.js estimatedAnimalRequests): they move nothing after them.
+    ...estimatedAnimalRequests(population),
     ...resourcePlacementGroups(population),
   ];
 }
