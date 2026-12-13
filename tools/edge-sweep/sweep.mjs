@@ -114,6 +114,12 @@ if (args.streets) {
 todo = todo.filter((s) => !scores[s.tsid]);
 if (args.limit) todo = todo.slice(0, Number(args.limit));
 const batchMs = Number(args["batch-ms"]) || 44_000;
+/**
+ * QUIET SKY (v0.107.0 cut): the street alone, without what this release put over every street: Glitchmas snow
+ * (seasons-feature, ?snow=off) and the sun and moon (sky-orb, ?skyorb=0 and the device setting off). Both drew in
+ * the shots and the sun stayed in the sky-only shot, so an end that carried on read as bare.
+ */
+export const QUIET_SKY = '&snow=off&skyorb=0';
 
 /** STREET EXTENSIONS: the four screens the plan gates on (drawer open on each). */
 export const SCREENS = {
@@ -189,6 +195,7 @@ try {
           localStorage.setItem('groddle-social-drawer', drawer);
           localStorage.setItem('groddle.zoom', String(z));
           localStorage.setItem('groddle-play-device', 'qa-game');
+          localStorage.setItem('groddle.skyOrb', 'off');
         } catch { /* private */ }
         // BARE: the sweep's own handle on the Pixi app (any build, a before run too), so it can show
         // the street's sky gradient alone: every stage node off but the path to 'street-sky'.
@@ -227,13 +234,22 @@ try {
                 if (k.label === 'street-sky') continue;
                 if (keep.has(k)) walk(k);
                 else {
-                  if (k.edgeSweepWas === undefined) k.edgeSweepWas = k.visible;
+                  // RENDERABLE too: the game sets some nodes' `visible` again every frame (street-render
+                  // extEndClipFrame: a layer's extension holder, since 39215a863e6), which drew the
+                  // extension into the sky-only shot and scored an end that carried on as bare.
+                  if (k.edgeSweepWas === undefined) {
+                    k.edgeSweepWas = k.visible;
+                    k.edgeSweepRen = k.renderable;
+                  }
                   k.visible = false;
+                  k.renderable = false;
                 }
               } else {
                 if (k.edgeSweepWas !== undefined) {
                   k.visible = k.edgeSweepWas;
+                  k.renderable = k.edgeSweepRen ?? true;
                   k.edgeSweepWas = undefined;
+                  k.edgeSweepRen = undefined;
                 }
                 walk(k);
               }
@@ -304,13 +320,13 @@ try {
             at = standAt(st.tsid, STAND_BACK[k]);
             if (route) {
               // A fresh page each time: the demo (a party thrown, a ticket bought) runs once the game has started.
-              await tab.goto(`${base}/play/?autostart=1&fresh=1&resetgame=1&questoffer=off&hstip=0&prompt=off&timedemo=day&${route}`, { timeout: 40_000 });
+              await tab.goto(`${base}/play/?autostart=1&fresh=1&resetgame=1&questoffer=off&hstip=0&prompt=off&timedemo=day${QUIET_SKY}&${route}`, { timeout: 40_000 });
               await tab.waitForFunction((t) => window.groddleQA?.snapshot?.()?.street?.tsid === t, st.tsid, { timeout: 20_000 });
               await tab.waitForTimeout(400);
               await tab.evaluate(([x, y]) => window.groddleQA.placeAvatar(x, y), [at.x, at.y]);
               first = true;
             } else if (first || halls) {
-              await tab.goto(`${base}/play/?autostart=1&fresh=1&resetgame=1&questoffer=off&hstip=0&prompt=off&timedemo=day${halls}&streetdemo=${st.tsid}&streetx=${Math.round(at.x)}&streety=${Math.round(at.y)}`, { timeout: 40_000 });
+              await tab.goto(`${base}/play/?autostart=1&fresh=1&resetgame=1&questoffer=off&hstip=0&prompt=off&timedemo=day${QUIET_SKY}${halls}&streetdemo=${st.tsid}&streetx=${Math.round(at.x)}&streety=${Math.round(at.y)}`, { timeout: 40_000 });
               // A page opened with the halls held back open is used for that street alone.
               first = Boolean(halls);
             } else {
