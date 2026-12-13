@@ -238,7 +238,8 @@ describe('a copy\'s words: what may travel (js/copy-tags.js)', () => {
       // lane hallbooks1203: a Book's words (kept whole; between players its site key alone, Austin 2026-12-12).
       // lane treehome1206: a Groddle Gazette's day (js/gazette.js; no tradeable class, never a traveling copy's).
       // #1094: a wrapped Gift Box's box id (js/gifts.js giftTag; no tradeable class, never a traveling copy's).
-      if (def.tags) assert.ok(['name', 'phrases', 'giant', 'still', 'script', 'note', 'book', 'day', 'gift', 'card', 'line'].includes(copyTagKind(cls)), cls); // R63: a Glitchmas Card, a cracker line
+      // #1266: a Secret Juju Hint's clue (js/quest-rooms/juju-camp.js hintWords; no_trade, never a traveling copy's).
+      if (def.tags) assert.ok(['name', 'phrases', 'giant', 'still', 'script', 'note', 'book', 'day', 'gift', 'card', 'line', 'hint'].includes(copyTagKind(cls)), cls); // R63: a Glitchmas Card, a cracker line
       else assert.equal(copyTagKind(cls), '', cls);
     }
     assert.equal(copyTagKind('npc_cubimal_rook'), 'name');

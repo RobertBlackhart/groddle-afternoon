@@ -177,6 +177,10 @@ function taggedClasses() {
     // once (onCreate 212-226), kept as its place in the list (js/copy-tags.js `line`).
     ['glitchmas_cracker_joke', tagged('Glitchmas Cracker Joke', 'glitchmas_cracker_joke.js contents, title (onCreate choose_one)', 'line')],
     ['glitchmas_cracker_factoid', tagged('Glitchmas Cracker Fun Fact', 'glitchmas_cracker_factoid.js contents, title (onCreate choose_one)', 'line')],
+    // #1266: help_juju_bandits.js giveHint 297-301 wrote the clue's title and contents onto the Secret Juju Hint
+    // (note_hint.js readNote 214-231 showed them), so a hint held kept its words. Here with the spot they lead to
+    // (js/quest-rooms/juju-camp.js hintWords). No tradeable class (no_trade): never a traveling copy's words.
+    ['note_hint', tagged('Secret Juju Hint', 'note_hint.js title, contents (giveHint)', 'hint')],
     // emotional_bear.js 620-641: this.upgrades per bear. Bit 1 Lips (kiss), bit 2 Moon.
     ['emotional_bear', { label: 'Emotional Bear', capacity: 3, baseCost: 0, repairable: false, contents: true, empty: 0, bits: ['kiss', 'moon'], noMeter: true, source: 'emotional_bear.js upgrades' }],
   ]);

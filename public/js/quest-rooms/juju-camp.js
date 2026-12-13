@@ -46,6 +46,7 @@ import { loseMood } from '../metabolics.js?v=48f784bf';
 import { JUJU_CAMP_FILES } from '../juju-camp-art.js?v=4aa81c05';
 import { standOnFeet } from '../sprite-feet.js?v=7127706f';
 import { roomMemoryKey } from '../quest-instance.js?v=e483cf26';
+import { copyTags, setCopyTag } from '../tools.js?v=2ebbf170';
 import { sceneAnim } from '../deco-anim.js?v=fc107d1a';
 
 const Q1 = 'help_juju_bandits';
@@ -279,6 +280,41 @@ export function clueFor(hunt) {
   return HINTS[hunt?.hub]?.[hunt?.location] || null;
 }
 
+/**
+ * #1266: the words a Secret Juju Hint carries. giveHint (help_juju_bandits.js 297-301) wrote the
+ * clue's title and contents onto the note as it was made, and Read showed the note's own words
+ * (note_hint.js readNote 214-231); the spot moved only after a dig (doDig 277-281, chooseNextHint).
+ * Here they ride on the hint's copy (js/tools.js copy tags, kind 'hint'), with the spot they lead to.
+ */
+export function hintWords(hunt) {
+  const clue = clueFor(hunt);
+  if (!clue) return null;
+  return { title: clue.title, text: clue.text, hub: hunt.hub, location: hunt.location, hint: Math.max(1, Math.floor(Number(hunt.hint) || 1)) };
+}
+
+/** Words that name a clue there is (a hub's street with a hint). */
+function heldClue(t) {
+  return Boolean(t && typeof t === 'object' && typeof t.text === 'string' && t.text && HINTS[t.hub]?.[t.location]);
+}
+
+/** The words on the hint you hold, or null (none held, or one from before #1266 with none on it). */
+export function heldHintWords(w) {
+  const state = w.engine?.toolState;
+  if (!state || !(w.count('note_hint') > 0)) return null;
+  const tags = copyTags(state, 'note_hint');
+  for (let i = tags.length - 1; i >= 0; i -= 1) if (heldClue(tags[i])) return tags[i];
+  return null;
+}
+
+/** giveHint: write the hunt's clue onto the hint just given (the last copy). */
+export function writeHint(w, hunt) {
+  const state = w.engine?.toolState;
+  const n = w.count('note_hint');
+  const words = hintWords(hunt);
+  if (!state || !(n > 0) || !words) return false;
+  return setCopyTag(state, 'note_hint', n - 1, words);
+}
+
 /** The imported street id (G...) for a hint location. */
 export function streetForLocation(location) {
   const t = LOCATION_TSIDS[location];
@@ -391,8 +427,8 @@ const busy = (ctx) => Boolean(ctx.dialogOpen() || ctx.cardOpen() || ctx.engine.q
 let noteMod = null;
 const noteOpen = () => Boolean(noteMod?.noteViewOpen?.());
 
-async function openHint(engineLike, h) {
-  const clue = clueFor(h);
+/** readNote: the hint's own words ({ title, text }). */
+async function openHint(engineLike, clue) {
   if (!clue || typeof document === 'undefined') return;
   noteMod ||= await import('../note-view.js?v=e6c257ae');
   noteMod.openNoteView({ kicker: 'Secret Juju Hint', title: clue.title, body: clue.text, reason: TEXT.noteReason });
@@ -519,13 +555,14 @@ async function giveItems(ctx) {
   ctx.give('juju_trowel', 1, ITEMS.juju_trowel);
   ctx.give('note_hint', 1, ITEMS.note_hint);
   h.hint = 1;
+  writeHint(ctx, h);
   ctx.data.givenItems = true;
   ctx.engine.save?.();
   ctx.solve(); // the quest now survives leaving (onExitLocation checks current_hint)
   grandmaState(ctx, 'idle');
   schedule(ctx, 0, SCENE.restartMs);
   // npc_juju_grandma.js giveItems 194-195: q.openHint(), then q.offerCampExit() at once.
-  await openHint(ctx, h);
+  await openHint(ctx, heldHintWords(ctx) || hintWords(h));
   offerCampExit(ctx);
 }
 
@@ -956,7 +993,7 @@ export const room = {
         return [{ id: 'dig', label: 'Dig', primary: true, enabled: ok, reason: active ? TEXT.cantDig : TEXT.noReason, tooltip: TEXT.digTip }];
       }
       if (cls === 'note_hint') {
-        const clue = clueFor(w.questMemory(HUNT_KEY));
+        const clue = heldHintWords(w) || clueFor(w.questMemory(HUNT_KEY));
         return [{ id: 'read', label: 'Read', primary: true, enabled: Boolean(clue), reason: 'It is blank :(', tooltip: 'What does it say?' }];
       }
       if (cls === 'juju_paperweight') {
@@ -972,7 +1009,7 @@ export const room = {
         return true;
       }
       if (cls === 'note_hint' && verb === 'read') {
-        openHint(w, w.questMemory(HUNT_KEY));
+        openHint(w, heldHintWords(w) || hintWords(w.questMemory(HUNT_KEY)));
         return true;
       }
       if (cls === 'juju_paperweight' && verb === 'celebrate') {
@@ -989,16 +1026,35 @@ let lastWorld = null;
 /**
  * #607: the hunt goes on outside and the hint you hold always reads. In the source the clue's
  * text lived on the Secret Juju Hint itself (giveHint: title, contents), and Part I had no way
- * back into the hideout (only Part II's onStarted went there), so a hint was never blank. A hunt
- * lost from the save (G1120 stripped its key) is dealt again from the clue you were on: the same
- * hint number (solve_clue + 1), a street in this hub's clue set (onAccepted's pick).
+ * back into the hideout (only Part II's onStarted went there), so a hint was never blank.
+ * #1266: the hint you hold is never dealt again. Its words name its spot (hintWords), so a hunt
+ * that lost its row or names another spot is set back to the note's; a hint from before #1266
+ * with no words takes the hunt's clue now. Only a hint with no words and no hunt (G1120 stripped
+ * its key) is dealt one: the same hint number (solve_clue + 1), a street in this hub's clue set
+ * (onAccepted's pick), written onto it so it stays.
  */
 export function liveHunt(w) {
   const h = w.questMemory(HUNT_KEY);
-  if (clueFor(h) || !w.questActive(Q1) || w.count('note_hint') === 0 || w.count('juju_paperweight') > 0) return h;
+  if (!w.questActive(Q1) || !(w.count('note_hint') > 0) || w.count('juju_paperweight') > 0) return h;
+  const held = heldHintWords(w);
+  if (held) {
+    if (h.hub === held.hub && h.location === held.location) return h;
+    const { color, celebrated } = h;
+    const used = Array.isArray(h.used) ? h.used.filter((x) => HUBS.includes(x)) : [];
+    if (!used.includes(held.hub)) used.push(held.hub);
+    const hint = Math.min(CLUES, Math.max(1, Math.floor(Number(held.hint) || Number(h.hint) || w.questProgress(Q1, 'solve_clue') + 1)));
+    Object.assign(h, { hub: held.hub, location: held.location, used, hint, color: color || newHunt('').color, celebrated: Boolean(celebrated) });
+    w.save?.();
+    return h;
+  }
+  if (clueFor(h)) {
+    if (writeHint(w, h)) w.save?.();
+    return h;
+  }
   const { color, celebrated } = h;
   const hint = Math.min(CLUES, Math.max(1, Math.floor(w.questProgress(Q1, 'solve_clue')) + 1));
   Object.assign(h, newHunt(w.engine.street?.hubId), { hint }, color ? { color } : {}, celebrated ? { celebrated } : {});
+  writeHint(w, h);
   w.save?.();
   return h;
 }
@@ -1026,10 +1082,11 @@ async function doDig(w) {
     nextClue(h);
     w.give('note_hint', 1, ITEMS.note_hint);
     h.hint += 1;
+    writeHint(w, h);
     w.activity(TEXT.anotherHint);
     publishHunt(w);
     w.save();
-    setTimeout(() => openHint(w, h), OPEN_HINT_MS);
+    setTimeout(() => openHint(w, heldHintWords(w) || hintWords(h)), OPEN_HINT_MS);
     return true;
   }
   w.give('juju_paperweight', 1, ITEMS.juju_paperweight);

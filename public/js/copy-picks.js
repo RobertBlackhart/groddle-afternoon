@@ -76,6 +76,12 @@ export function copyNote(classTsid, r, t = null) {
       parts.push(title ? `“${title.length > 24 ? `${title.slice(0, 23).trimEnd()}…` : title}”` : 'Untitled');
       break;
     }
+    case 'hint': {
+      // #1266: a Secret Juju Hint by its clue's title (js/quest-rooms/juju-camp.js hintWords).
+      const title = String(t?.title || '').trim();
+      if (title) parts.push(`“${title.length > 24 ? `${title.slice(0, 23).trimEnd()}…` : title}”`);
+      break;
+    }
     case 'day': {
       // #1055: a Groddle Gazette by the Groddle day it was printed (js/gazette.js gazetteTagDay).
       const d = Number(t);
