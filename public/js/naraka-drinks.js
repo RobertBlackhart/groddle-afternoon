@@ -39,7 +39,7 @@ export const NARAKA_DRINK_REACH = 800;
  * read from; `report` the player report that told of a spot no recording shows.
  *
  * #1214 (Austin 2026-12-12) adds two spawns the same way (inventions naraka-ledge-drinks): Ancestral
- * Spirits on Valuka Himsa's spire and a Cauldron over the Hell Bar door. Both are takeables with
+ * Spirits on Valuka Himsa's spire and a Cauldron on Panka Surazu's high rock shelf (#1267). Both are takeables with
  * verbs.pickup proximity_override 800 in GSJS (potion_ancestral_spirits.js 63, cauldron.js 59), as
  * the drinks are, and Naraka's spawners for them are as lost as the drinks' (items/spawner.js), so
  * they follow the same rules: one at a time, back on the player's next trip.
@@ -72,18 +72,21 @@ export const NARAKA_DRINKS = Object.freeze([
     platform: 'plat_1330395190073',
     footage: Object.freeze(['IeNVxro7HvY@186']),
   }),
-  // #1214: a Cauldron over the Hell Bar door (the door at x -157, door_1330398275523), on the bone
-  // dome under the HELL BAR beam. No ledge is there, so it stands at `y`. The player who reported
-  // it collected it there; the same recording passes the door at 209-216 s and 265-272 s with no
-  // Cauldron in view (it was not there then), so the spot is read from the door's art, not a frame.
+  // #1214 told of a Cauldron "over the hell door"; #1267 (a player footage frame, Info mode on Panka
+  // Surazu, the "Cauldron" tag at the top left of the view) shows where: on the high floating rock
+  // shelf east of the Hell Bar, not over its door. Matched to our render of the street: the view's top
+  // left at about x 798, y -720 (the lava glows and mounds along its foot line up there and nowhere
+  // else on the street), the shelf's pointed west end under the tag, and the tag 46 px east of that end.
+  // So it stands on plat_1330392363065 (x 952..1048, y -713..-723, the shelf's heights_topper decos),
+  // about 590 px over the floor below, inside GSJS's 800 px pick-up reach.
   Object.freeze({
     id: 'panka-surazu-cauldron',
     street: 'GA5RPAFK9OE28GN',
     classTsid: 'cauldron',
-    x: -167,
-    y: -384,
+    x: 980,
+    platform: 'plat_1330392363065',
     footage: Object.freeze([]),
-    report: 1214,
+    report: 1267,
   }),
 ]);
 
@@ -156,7 +159,7 @@ function platformY(p, x) {
 /**
  * Where a spot's drink stands on a loaded street, in screen space (source less bounds.l / bounds.t,
  * like the grapes): { x, y, sourceX, sourceY }, or null when its ledge is not on the street. A spot
- * with no ledge (#1214, the Cauldron on the Hell Bar door's dome) stands at its own `y`, inside the street.
+ * with no ledge stands at its own `y`, inside the street.
  */
 export function narakaDrinkPoint(row, street) {
   if (!row?.platform && Number.isFinite(row?.y)) {

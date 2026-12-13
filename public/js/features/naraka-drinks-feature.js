@@ -14,7 +14,7 @@
  *   /play/?autostart=1&questoffer=off&streetdemo=GA5RPAFK9OE28GN&streetx=1005&streety=600   Spicy Grog
  *   /play/?autostart=1&questoffer=off&streetdemo=GA524M0OMOE2OGT&streetx=1260&streety=672   Earthshaker
  *   /play/?autostart=1&questoffer=off&streetdemo=GA5S44RM9OE2416&streetx=1928&streety=820   Ancestral Spirits (#1214)
- *   /play/?autostart=1&questoffer=off&streetdemo=GA5RPAFK9OE28GN&streetx=1700&streety=604   Cauldron (#1214)
+ *   /play/?autostart=1&questoffer=off&streetdemo=GA5RPAFK9OE28GN&streetx=2980&streety=621   Cauldron (#1214, #1267)
  * Canvas data: narakaDrinks (id:here|gone per spot on this street), narakaDrinkTrip,
  * narakaDrinkLast (got:id | far:id | gone:id).
  */

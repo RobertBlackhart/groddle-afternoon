@@ -1,8 +1,8 @@
 /**
  * #1214 (Austin 2026-12-12): Naraka's two other spawns a player collected there, Ancestral Spirits on
  * the spire in Valuka Himsa's round spiky room (IeNVxro7HvY 185-187 s shows the bottle and its Pick up
- * tag) and a Cauldron over the Hell Bar door in Panka Surazu (the player's report; the recording
- * passes the door twice with none there). Both are GSJS takeables picked up within 800 px
+ * tag) and a Cauldron in Panka Surazu (the player's report; #1267 moved it onto the high rock shelf a
+ * player footage frame shows). Both are GSJS takeables picked up within 800 px
  * (potion_ancestral_spirits.js and cauldron.js verbs.pickup proximity_override), and they follow the
  * #965 drinks' rules: one at a time, back on the next trip into Naraka (inventions naraka-ledge-drinks).
  * Run: node --test tests/naraka-spawns-1214.test.js
@@ -76,18 +76,13 @@ describe('#1214 Ancestral Spirits on the Valuka Himsa spire', () => {
   });
 });
 
-describe('#1214 a Cauldron over the Hell Bar door', () => {
-  it('stands over the door, on its dome, inside the street', () => {
+describe('#1214 a Cauldron on Panka Surazu (moved by #1267)', () => {
+  it('stands on a ledge, read from a player footage frame (tests/naraka-cauldron-shelf-1267.test.js)', () => {
     const d = row('panka-surazu-cauldron');
     assert.ok(d, 'a spot');
     assert.equal(d.classTsid, 'cauldron');
-    assert.equal(d.report, 1214);
-    const s = street(PANKA);
-    const door = s.doors.find((x) => x.sprite === 'door_asset_hell_bar_entrance_01a');
-    const at = narakaDrinkPoint(d, s);
-    assert.ok(at);
-    assert.ok(Math.abs(at.x - door.x) < door.w / 4, `x ${at.x} over the door at ${door.x}`);
-    assert.ok(at.y < door.y - door.h / 2 && at.y > door.y - door.h, `y ${at.y}: over the door, under its top`);
+    assert.equal(d.report, 1267);
+    assert.ok(narakaDrinkPoint(d, street(PANKA)));
     assert.deepEqual(narakaDrinksOn(PANKA).map((r) => r.classTsid), ['spicy_grog', 'cauldron']);
   });
 });
