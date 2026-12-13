@@ -41,6 +41,11 @@
  *   (Harrisa Hara's beam lands here, snap 265988; this one leads back there). The picture's flagstone floor is the
  *   hall's plank floor here (no CC0 flagstone hall floor), cooled by the
  *   layer's colour.
+ * - Ends (lane snowedge, Austin 2026-12-13 "Can you fix this street edge?"): the
+ *   picture's side walls slant in to meet the floor about 90 px inside the
+ *   bounds; the walk stops at a wall there (hallEndWalls) and past the end the
+ *   hall is black (HALL_END_SHADE), as the picture's dark left end. Growing
+ *   Stuff, the same hall, ends the same way.
  *
  * Ethereal Endeavour (LA9EKMN138D3QK2, hub 129 Gentle Island)
  * - GSJS: only the map list (inc_data_maps_prod.js:17711); the older copy
@@ -128,7 +133,7 @@ function doorRow(bounds, { id, x, y, w, h, sprite, flip }, connect) {
   };
 }
 
-function streetShell({ source, tsid, label, hub, swf, bounds, platforms, layers, doors, barriers = [], ladders = [], gradient, why }) {
+function streetShell({ source, tsid, label, hub, swf, bounds, platforms, layers, doors, barriers = [], ladders = [], gradient, endShade = false, why }) {
   return {
     source,
     reconstructed: true,
@@ -154,6 +159,7 @@ function streetShell({ source, tsid, label, hub, swf, bounds, platforms, layers,
     },
     gradient,
     ladders,
+    ...(endShade ? { endShade } : {}),
     why,
   };
 }
@@ -189,6 +195,59 @@ export const SNOWED_IN_CEILING_Y = -560;
 export const SNOWED_IN_EXIT_DOOR = 'door_snowed_in_lift';
 export const SNOWED_IN_SOURCE_LINE =
   'reconstruction: Snowed In (LA9RLGSQ05F3Q69, not in tinyspeck/glitch-locations); layout from slivered\'s 2012-12-18 render (Flickr 8283569651, reference only), CC0 apartment hall and Alakol snow decos';
+
+/**
+ * The hall's end walls in perspective: apartment_hall_wall_side, 200 x 610 from y -40, centred at
+ * x -1462 (as drawn) and 1468 (flipped). Its file (380 x 1178) draws the wall's foot along the floor
+ * as a slant, 379 px in at row 870 to 0 at its bottom row, so the foot meets a walk line `y` this
+ * far in from the wall's outer edge.
+ */
+export const HALL_SIDE_WALLS = Object.freeze({ l: -1462, r: 1468, w: 200, h: 610, base: -40 });
+/** The avatar's middle stops this far short of the wall's foot (its feet then just touch the wall). */
+const HALL_END_CLEARANCE = 24;
+/**
+ * PURE: where a hall room's walk line `floorY` ends at each side wall (world x): the wall's foot
+ * there, less HALL_END_CLEARANCE (the picture's avatar stands inside the walls).
+ */
+export function hallEndWalls(floorY) {
+  const W = HALL_SIDE_WALLS;
+  const fileRows = ((W.base - floorY) * 1178) / W.h;
+  const foot = Math.round(((379 * fileRows) / 308) * (W.w / 380));
+  return Object.freeze({
+    l: W.l - W.w / 2 + foot + HALL_END_CLEARANCE,
+    r: W.r + W.w / 2 - foot - HALL_END_CLEARANCE,
+  });
+}
+
+/**
+ * A room ends at its side walls: the hall darkens into them over their last 100 px and is solid
+ * black from its end on (street-render END SHADE with no ramp past the end, endShadeFor), as the
+ * picture's left end darkens, so beside the Social rail or drawer nothing past the wall shows: no
+ * copy of the room (the street extension is vetoed), no sky, no ground skirt.
+ */
+export const HALL_END_SHADE = Object.freeze({ inside: 100, ramp: 0 });
+
+/**
+ * A hall room's floor and ceiling (bound to bound, under the planks) and a wall at each side
+ * wall's foot (hallEndWalls; lane snowedge, Austin 2026-12-13 "Can you fix this street edge?": the
+ * walk line ran on under the slanted side walls to the bounds, so the avatar walked out past the
+ * right wall). Each wall is solid to an avatar inside the hall walking out (Wall.as pc_perm: -1 at
+ * the right, 1 at the left) and open the other way, so a spot saved past a wall before it stood
+ * (the floor still runs there) walks back in.
+ */
+function hallGeometry(prefix, floorY, bounds) {
+  const end = hallEndWalls(floorY);
+  return {
+    platforms: [
+      { id: `plat_${prefix}_floor`, x1: bounds.l, y1: floorY, x2: bounds.r, y2: floorY, pc_perm: -1 },
+      { id: `plat_${prefix}_ceiling`, x1: bounds.l, y1: SNOWED_IN_CEILING_Y, x2: bounds.r, y2: SNOWED_IN_CEILING_Y, pc_perm: 1 },
+    ],
+    barriers: [
+      { id: `wall_${prefix}_left`, x: end.l, y: bounds.t, h: bounds.b - bounds.t, pc_perm: 1 },
+      { id: `wall_${prefix}_right`, x: end.r, y: bounds.t, h: bounds.b - bounds.t, pc_perm: -1 },
+    ],
+  };
+}
 
 /** Back wall base and top (the picture's bays: -176 and -525). */
 const SI_WALL_BASE = -176;
@@ -228,8 +287,9 @@ function snowedInWallDecos() {
   let z = 10;
   const h = SI_WALL_BASE - SI_WALL_TOP;
   // End walls in perspective.
-  out.push(deco('apartment_hall_wall_side', -1462, -40, 200, 610, z++));
-  out.push(deco('apartment_hall_wall_side', 1468, -40, 200, 610, z++, { flip: true }));
+  const S = HALL_SIDE_WALLS;
+  out.push(deco('apartment_hall_wall_side', S.l, S.base, S.w, S.h, z++));
+  out.push(deco('apartment_hall_wall_side', S.r, S.base, S.w, S.h, z++, { flip: true }));
   for (const [i, bay] of SNOWED_IN_BAYS.entries()) {
     const w = bay.b - bay.a + 14;
     // Window bays: snowy firs behind the glass, under the wall piece.
@@ -335,10 +395,7 @@ export function snowedInStreet({ abbasidArrive = null, abbasidXY = null } = {}) 
   const B = SNOWED_IN_BOUNDS;
   const W = B.r - B.l;
   const H = B.b - B.t;
-  const platforms = [
-    { id: 'plat_snowed_in_floor', x1: B.l, y1: SNOWED_IN_FLOOR_Y, x2: B.r, y2: SNOWED_IN_FLOOR_Y, pc_perm: -1 },
-    { id: 'plat_snowed_in_ceiling', x1: B.l, y1: SNOWED_IN_CEILING_Y, x2: B.r, y2: SNOWED_IN_CEILING_Y, pc_perm: 1 },
-  ];
+  const { platforms, barriers } = hallGeometry('snowed_in', SNOWED_IN_FLOOR_Y, B);
   const layers = [
     {
       id: 'middleground', name: 'middleground', z: 0, w: W, h: H,
@@ -369,6 +426,8 @@ export function snowedInStreet({ abbasidArrive = null, abbasidXY = null } = {}) 
     platforms,
     layers,
     doors,
+    barriers,
+    endShade: HALL_END_SHADE,
     // Pale winter sky through the windows.
     gradient: { top: '9CC8EC', bottom: 'EAF3FB' },
     why: {
@@ -377,6 +436,7 @@ export function snowedInStreet({ abbasidArrive = null, abbasidXY = null } = {}) 
       arrival: 'Abbasid River (GA9R6BM705F3L3N.xml:1879) door_1353965313720 connect 89,-115: just right of the lift, on the floor line.',
       layout: 'Twelve bays (eight arched doors, four windows onto snowy firs), the lift tower at the centre, a teleporter beam at the left, five big drifts, floor patches, and the camp at the right end, all at the picture\'s x.',
       wayOut: 'The lift\'s double doors, back to Abbasid River in front of its door (Abbasid River\'s sources list Snowed In).',
+      ends: 'The walk stops at a wall at each side wall\'s foot (hallEndWalls; the picture\'s avatar stands inside the walls), and past the walls the hall is black (HALL_END_SHADE), never the room or the sky again (its street extension is vetoed).',
       notBuilt: 'The hall doors lead nowhere (no apartments survive) and the teleporter is art (its item and target were never archived). Flagstones are the hall\'s planks. The green mat (no flat green rug in the art) and the owner by the fire are not placed.',
     },
   });
@@ -459,6 +519,8 @@ function etherealLayers(template) {
 
 /** The oval in the mirrored membrane (template oval centre x -1119, its floor -174). */
 export const ETHEREAL_OVAL = Object.freeze({ x: etherealX(-1119), floor: -174 });
+/** The membrane's inner edge at the oval's foot: the template's floor ended there (plat_1303364974571 x2 -1116). */
+export const ETHEREAL_MEMBRANE_X = etherealX(-1116);
 
 export function etherealStreet(template, { doonboggleArrive = null, doonboggleXY = null } = {}) {
   if (!template || String(template.tsid) !== ETHEREAL_TEMPLATE_TSID) throw new Error(`template must be ${ETHEREAL_TEMPLATE_TSID}`);
@@ -481,6 +543,13 @@ export function etherealStreet(template, { doonboggleArrive = null, doonboggleXY
   const barriers = (template.barriers || [])
     .filter((w) => w.x > ETHEREAL_REGION.x0 && w.x < ETHEREAL_REGION.x1 && w.y < ETHEREAL_OVAL.floor - 100)
     .map((w) => ({ ...clone(w), id: `${w.id}_ee`, x: etherealX(w.x) }));
+  // ...and the walk stops in the oval, where the template's own floor ended (its plat_1303364974571
+  // at x -1116, the membrane): the floor running on to the bound went in behind the membrane, the
+  // avatar hidden in the wall (lane snowedge). Solid to an avatar walking out, open the other way,
+  // so a spot saved past it walks back in; the floor still runs there.
+  const upper = barriers.find((w) => Math.abs(w.x - ETHEREAL_MEMBRANE_X) <= 4);
+  const top = upper ? upper.y + upper.h : B.t;
+  barriers.push({ id: 'wall_ethereal_membrane', x: ETHEREAL_MEMBRANE_X, y: top, h: B.b - top, pc_perm: 1 });
   const doors = [
     doorRow(B, { id: ETHEREAL_EXIT_DOOR, x: ETHEREAL_OVAL.x + 8, y: ETHEREAL_OVAL.floor, w: 120, h: 150, sprite: 'glowing_orb_dull' }, {
       tsid: DOONBOGGLE_SOURCE_TSID,
@@ -509,6 +578,7 @@ export function etherealStreet(template, { doonboggleArrive = null, doonboggleXY
       arrival: 'Doonboggle Trail (GA94GCF7H3D30IM.xml:1972) door_1343415170600 connect -264,-159, locked with Door Key 1; swf newxp.swf.',
       art: 'The snap\'s cells, neurons and membrane are the newxp brain decos Plexus also draws; the door names newxp.swf, whose street "And so it begins..." keeps them at its brain end with the membrane and oval. Cropped at the same parallax and mirrored so the membrane is at the left, as in the snap.',
       wayOut: 'The oval in the membrane (the snap\'s EXIT), back to Doonboggle Trail in front of its door. Remake choice: Doonboggle Trail\'s 2012-11-05 sources do not list the room.',
+      ends: 'The walk stops in the oval at the membrane (ETHEREAL_MEMBRANE_X, where the template\'s floor ended), not on behind it to the bound.',
       quoins: `The snap shows ${ETHEREAL_QUOINS} quoins (info, energy, currants, mood) floating in one view.`,
       notBuilt: 'The template\'s forest end, and Plexus\'s blue tint (the snap is teal like the newxp brain).',
     },
@@ -760,8 +830,9 @@ function growingWallDecos() {
   const out = [];
   let z = 10;
   const h = SI_WALL_BASE - SI_WALL_TOP;
-  out.push(deco('apartment_hall_wall_side', -1462, -40, 200, 610, z++));
-  out.push(deco('apartment_hall_wall_side', 1468, -40, 200, 610, z++, { flip: true }));
+  const S = HALL_SIDE_WALLS;
+  out.push(deco('apartment_hall_wall_side', S.l, S.base, S.w, S.h, z++));
+  out.push(deco('apartment_hall_wall_side', S.r, S.base, S.w, S.h, z++, { flip: true }));
   for (const [i, bay] of SNOWED_IN_BAYS.entries()) {
     const w = bay.b - bay.a + 14;
     if (bay.kind === 'window') out.push(deco('apartment_hall_wall_piece_window', bay.x, SI_WALL_BASE, w, h, z++, { id: `window_${i + 1}` }));
@@ -858,10 +929,7 @@ export function growingStuffStreet({ jailArrive = null, jailXY = null } = {}) {
   const B = GROWING_STUFF_BOUNDS;
   const W = B.r - B.l;
   const H = B.b - B.t;
-  const platforms = [
-    { id: 'plat_growing_stuff_floor', x1: B.l, y1: GROWING_STUFF_FLOOR_Y, x2: B.r, y2: GROWING_STUFF_FLOOR_Y, pc_perm: -1 },
-    { id: 'plat_growing_stuff_ceiling', x1: B.l, y1: SNOWED_IN_CEILING_Y, x2: B.r, y2: SNOWED_IN_CEILING_Y, pc_perm: 1 },
-  ];
+  const { platforms, barriers } = hallGeometry('growing_stuff', GROWING_STUFF_FLOOR_Y, B);
   const layers = [
     {
       id: 'middleground', name: 'middleground', z: 0, w: W, h: H,
@@ -892,6 +960,8 @@ export function growingStuffStreet({ jailArrive = null, jailXY = null } = {}) {
     platforms,
     layers,
     doors,
+    barriers,
+    endShade: HALL_END_SHADE,
     // The blue through the window's slit (Snap).
     gradient: { top: 'A9C8EA', bottom: 'DCE8F6' },
     why: {
@@ -900,6 +970,7 @@ export function growingStuffStreet({ jailArrive = null, jailXY = null } = {}) {
       arrival: 'Abbasid Jail (GA9R4OR505F3PSL.xml:1736) door_1353965060768 connect 111,-121: just right of the lift, on the floor line; swf names bldg_int_apt.',
       layout: 'The Snap (world 257..1237): boarded door, door, narrow window boarded but for a slit, door, boarded door; lamps at the pilasters; a vent pipe; a stool and a round table; three raised beds (ferns, fenced blue-purple mushrooms, mauve mushrooms round a red cap). The other half mirrors it.',
       wayOut: 'The lift, as in Snowed In, back to Abbasid Jail in front of its door (Abbasid Jail\'s sources list Growing Stuff).',
+      ends: 'The walk stops at a wall at each side wall\'s foot (hallEndWalls; the picture\'s avatar stands inside the walls), and past the walls the hall is black (HALL_END_SHADE), never the room or the sky again (its street extension is vetoed).',
       notBuilt: 'The lamps\' dark shades (bare bulbs: no CC0 shade), and the beds are scenery, not garden plots. The hall doors lead nowhere.',
     },
   });

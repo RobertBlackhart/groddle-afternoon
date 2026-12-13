@@ -69,7 +69,7 @@ import {
   martlebyStreet,
   snowedInIndexEntry,
   snowedInStreet,
-} from '../public/js/rebuilt-rooms.js?v=5ef5618f';
+} from '../public/js/rebuilt-rooms.js?v=5d3662fc';
 import {
   WINTER_HAVEN_TSID,
   WINTER_WALK_TSID,

@@ -44,6 +44,6 @@ it('#914: a street with endShade draws the shade and no edge mirror', () => {
   const at = src.indexOf('if (street.endShade && opts.edgeMirror && opts.renderer) {');
   assert.ok(at > 0);
   const branch = src.slice(at, src.indexOf('root.decoDrawn = drawn;', at));
-  assert.match(branch, /root\.endShade = attachEndShade\(PIXI, front, W, sourceH\);\n {2}\} else if \(opts\.edgeMirror && opts\.renderer\) \{/);
+  assert.match(branch, /root\.endShade = attachEndShade\(PIXI, front, W, sourceH, endShadeFor\(street\)\);\n {2}\} else if \(opts\.edgeMirror && opts\.renderer\) \{/);
   assert.match(branch, /attachEdgeMirrors\(/, 'every other street keeps its mirror');
 });

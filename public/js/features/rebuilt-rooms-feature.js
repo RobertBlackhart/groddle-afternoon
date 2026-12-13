@@ -36,7 +36,7 @@
  *   soilappreciation_1); the tutorial's pick: &newxp=skill&newxpskill=ezcooking_1.
  */
 
-import { isRebuiltRoomTsid, rebuiltRoomEcology } from '../rebuilt-rooms.js?v=5ef5618f';
+import { isRebuiltRoomTsid, rebuiltRoomEcology } from '../rebuilt-rooms.js?v=5d3662fc';
 import { isLouiseVillaTsid, louiseVillaEcology } from '../louise-pasture-villa.js?v=1d123f74';
 import { aptTreeEcology, isAptTreeTsid } from '../apt-tree.js?v=0f176329';
 import { isPracticeStreetTsid, practiceExitSign, practiceStreetEcology } from '../practice-streets.js?v=557238c1';

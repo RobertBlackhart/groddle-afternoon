@@ -3464,6 +3464,20 @@ export function sceneEdgeObjects(boxes, x, c0, c1) {
  */
 export const END_SHADE = Object.freeze({ inside: 120, ramp: 160, far: 8000 });
 
+/**
+ * PURE (END SHADE): the shade a street asks for: END_SHADE for `endShade: true`, or END_SHADE with a
+ * room's own `{ inside, ramp }` (lane snowedge 2026-12-13: Snowed In's hall is solid black from its
+ * end on, `ramp: 0`, so no sky or ground skirt shows through the ramp past its side wall; the wall's
+ * last px darken into it). Null when the street asks for none.
+ */
+export function endShadeFor(street) {
+  const e = street?.endShade;
+  if (!e) return null;
+  if (typeof e !== 'object') return END_SHADE;
+  const n = (v, d) => (Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : d);
+  return Object.freeze({ inside: n(e.inside, END_SHADE.inside), ramp: n(e.ramp, END_SHADE.ramp), far: END_SHADE.far });
+}
+
 /** PURE (END SHADE): the shade's alpha `d` px past the end (negative inside the street): 0 inside, 1 past the ramp, smoothstep between. */
 export function endShadeAlpha(d, shade = END_SHADE) {
   const t = Math.min(1, Math.max(0, (Number(d) + shade.inside) / (shade.inside + shade.ramp)));
@@ -4788,7 +4802,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
   }
   // END SHADE (#914, interim): a street that asks for it gets a dark shade past its ends, not mirrors.
   if (street.endShade && opts.edgeMirror && opts.renderer) {
-    root.endShade = attachEndShade(PIXI, front, W, sourceH);
+    root.endShade = attachEndShade(PIXI, front, W, sourceH, endShadeFor(street));
   } else if (opts.edgeMirror && opts.renderer) {
     // EDGE MIRROR (G582): each layer's art mirrored past its ends, where the camera can show past them.
     // GROUND BAND: the walk line at each end, where the walking layers' reflections keep their ground band.
