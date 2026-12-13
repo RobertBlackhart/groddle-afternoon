@@ -431,6 +431,14 @@ export const skyOrbFeature = {
       return;
     }
     if (!run.options || run.reason || !run.bodies || !run.sky?.layer) return;
+    // The sky can rebuild its layer (a zoom, a resize, a graphics reset) and destroy the bodies with it:
+    // drop them and ask again next frame rather than move a destroyed body.
+    if (run.bodies.sun.destroyed || run.bodies.moon.destroyed || run.sky.layer.destroyed) {
+      clearBodies();
+      run.layer = null;
+      run.askedAt = -Infinity;
+      return;
+    }
     follow(run.sky.layer);
   },
 };
