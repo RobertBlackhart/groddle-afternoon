@@ -302,6 +302,8 @@ const OURS_LICENCES = {
   'cc0-colours': 'The drawing is Tiny Speck\'s, under CC0 1.0; only the colours are ours, set in the game\'s own data.',  'game-window': 'The window is the game\'s own, drawn by its code under the project\'s MIT licence; the house and tower pictures in it are Tiny Speck\'s, under CC0 1.0.',
   // Lane madeshow: a room of the game by day and at night.
   'game-room': 'The room, its furniture and its lamps are Tiny Speck\'s art, under CC0 1.0; the night and the lamps\' light are drawn by the game\'s own code under the project\'s MIT licence.',  // Art made for Groddle (tools/provenance/made-sprites.json), shown beside Tiny Speck's (callfixes: the Bookcase styles).
+  // Lane skyship: Tiny Speck's sun and moon set moving across a street's sky.
+  'game-sky': 'The street and the sun and moon pictures are Tiny Speck\'s art, under CC0 1.0; their path across the sky with the clock is drawn by the game\'s own code under the project\'s MIT licence.',
   'made-cc0': 'Ours, made for Groddle and dedicated to the public domain under CC0 1.0, like the Tiny Speck pictures beside them.',
 };
 

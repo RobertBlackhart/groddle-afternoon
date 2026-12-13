@@ -3,6 +3,42 @@
  "about": "The Our additions section of /restoration/ (Austin 2026-11-25, #699, G1308): each addition of ours that has a Tiny Speck original, the original beside ours; a new way to play (`kind` \"feature\", lane promo1202, 2026-12-02) shows ours beside `inGlitch`, a few words on how Glitch did it, in place of an original picture. Every word players read is here; tools/made-art/build-data.mjs writes them into public/restoration/made.json `ours` with each picture's size read from its file, and the site's groddle/restoration-ours block draws them. `invention` names the entry in tools/inventions/inventions.json; every kept visual invention there names a compare entry here, \"made\" (the Made for Groddle band shows it) or says in `noCompare` why it has none (tests/inventions-register.test.js). Pictures under public/assets/made-art/compare/ are composed by tools/made-art/compare-art.mjs and recorded in `files` with their sha256; anything else is a shipped file of the game. `parts` steps the compare popup through pairs; `partsFrom` builds them from the game's data. Only Tiny Speck's CC0 art and our own: never a player's snap, footage or video frame.",
  "entries": [
   {
+   "id": "sun-and-moon",
+   "invention": "sky-orb",
+   "kind": "feature",
+   "name": "Sun and moon in the sky",
+   "decided": "2026-12-12",
+   "caption": "A sun by day and a moon by night cross the sky with the game clock: the sun rises low and warm in the east, climbs and sets in the west, and the moon follows it through the night, waxing and waning through its phases. They sit far off behind the hills and trees, so walking along a street moves them only a little, and everyone on a street sees the same hour's sky.",
+   "display": {
+    "h": 300
+   },
+   "inGlitch": {
+    "label": "In Glitch",
+    "text": "No sun or moon moved across the sky. A street's sky was one painted gradient at every hour, and the few suns and moons in Ur were pictures painted in place on a handful of streets. These are Tiny Speck's own sun and moon pictures from those streets, set moving by the clock."
+   },
+   "before": {
+    "file": "public/assets/made-art/compare/skyorb-morning.webp",
+    "label": "In the morning",
+    "alt": "An open savanna street in the morning: a warm, rayed sun stands low over the far hills between an acacia tree and a signpost, with a player standing on the dusty ground."
+   },
+   "image": {
+    "file": "public/assets/made-art/compare/skyorb-night.webp",
+    "label": "At night",
+    "alt": "The same savanna street at night: a pale full moon with soft craters hangs over the dark hills in a deep blue sky with a few stars."
+   },
+   "facts": [
+    {
+     "label": "Where it shows",
+     "text": "Out of doors, wherever the sky follows the clock: the streets of Ur and your home street. Never in caves, houses, quest rooms or on a street that paints its own sun or moon."
+    },
+    {
+     "label": "In the game",
+     "text": "On for everyone. Sun and moon in the sky, in Settings (Preferences in Classic), turns it off on your device."
+    }
+   ],
+   "licence": "game-sky"
+  },
+  {
    "id": "bookcase-styles",
    "invention": "bookcase-styles",
    "name": "Bookcase styles",
@@ -382,6 +418,20 @@
    "h": 700,
    "sha256": "920aae249acd26cbb096432cd232b1cfe75e43bb90c7958279c7be95d69cd872",
    "made": "the game's own window in Chrome at 1280x800, device scale 2, cut to .home-card with nothing behind it (/play/?autostart=1&questoffer=off&hstip=0&awardautoclose=1&resetgame=1&streetdemo=GQRMM1100BLOCK1&homedemo=owned&homeapt=1), cwebp -q 90"
+  },
+  "public/assets/made-art/compare/skyorb-morning.webp": {
+   "what": "Yokel Yarn 4 in the morning, the sun low and warm, Tiny Speck's sun and moon pictures crossing its sky",
+   "w": 1200,
+   "h": 551,
+   "sha256": "8cdcd94c59b1429877661e8cdff8da72bea31f3ec93b54659f4763f25a15dcd2",
+   "made": "the game in Chrome at 1280x800, device scale 2, cut to the street under the top bar (/play/?resetgame=1&fresh=1&autostart=1&questoffer=off&hstip=0&prompt=off&awardautoclose=1&season=none&streetdemo=GA512SK50J52F8M&skyorbmoon=full&skyorbtime=8.5, the notices hidden), cwebp -q 90 -resize 1200"
+  },
+  "public/assets/made-art/compare/skyorb-night.webp": {
+   "what": "Yokel Yarn 4 at night, the full moon up, Tiny Speck's sun and moon pictures crossing its sky",
+   "w": 1200,
+   "h": 551,
+   "sha256": "b67960f4c763583eb5c64338de6972bec06e923b21afee432d0b93cdc6b17fdb",
+   "made": "the game in Chrome at 1280x800, device scale 2, cut to the street under the top bar (/play/?resetgame=1&fresh=1&autostart=1&questoffer=off&hstip=0&prompt=off&awardautoclose=1&season=none&streetdemo=GA512SK50J52F8M&skyorbmoon=full&skyorbtime=22.5, the notices hidden), cwebp -q 90 -resize 1200"
   },
   "public/assets/made-art/compare/stat-currants-ours.svg": {
    "what": "Our currants icon (js/stat-icons.js statIconSvg at 64 px)",

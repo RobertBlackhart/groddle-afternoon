@@ -319,7 +319,7 @@ import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=03f6e4ae';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=f9679421';
 import { fadeInNewNear } from '../poof-fade.js?v=f9a01b6f';
-import { projectApi } from './street-jobs-feature.js?v=3916e80a';
+import { projectApi } from './street-jobs-feature.js?v=3be7989c';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=a9ba723c';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=884a9621';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=1086f476';
@@ -362,7 +362,7 @@ import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurni
 import { attachHouseFlames, houseFlamesState, tickHouseFlames } from '../house-flames.js?v=c0cbb411';
 import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=bdb23c9e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=950c8816';
-import { oneArmSignpost } from '../street-render.js?v=a4b2a27d';
+import { oneArmSignpost } from '../street-render.js?v=4bbbe1d0';
 import { ROCK_CATALOG } from '../mining.js?v=2990c86b';
 import { itemBaseCost } from '../vendor.js?v=30617b8c';
 import {
@@ -432,7 +432,7 @@ import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPla
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=49d87b54';
 import { YARD_WALL_DX } from '../yard-wander.js?v=0afef84b';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=1e36640c';
-import { clockSkyView, multiplyColour } from '../sky-clock-view.js?v=18c00193';
+import { clockSkyView, multiplyColour } from '../sky-clock-view.js?v=a227e6d3';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentShotFrame, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=5619ddf8';
@@ -3098,6 +3098,10 @@ export function drawLandscape(engine, root, style, seed, { width, groundY, lift,
   const clockSky = clockSkyView(PIXI, root, {
     starZ: -99.5,
     meteorZ: style.layers.length > 1 ? -89.5 : -98.5,
+    // The sun and moon (sky-orb.js), when the scene offers them (the home street only): over the stars, behind the layers.
+    orbZ: -99.4,
+    streetW: width,
+    horizonY: fieldTop,
     paint: (next) => {
       paintSkyCanvas(skyPaint.canvas, next ? [[0, next.stops[0]], [next.at, next.stops[1]], [1, next.stops[2]]] : evenStops(style.sky));
       skyPaint.texture.source?.update?.();
@@ -3118,13 +3122,14 @@ export function drawLandscape(engine, root, style, seed, { width, groundY, lift,
     setSkyLook: clockSky.setSkyLook,
     skyLookNow: clockSky.skyLookNow,
     meteorLayer: clockSky.meteorLayer,
-    update(camX, camY, vpW, skyH) {
+    skyOrbLayer: clockSky.skyOrbLayer,
+    update(camX, camY, vpW, skyH, vpH = skyH) {
       sky.x = camX;
       sky.y = camY;
       sky.width = vpW;
       sky.height = skyH;
       for (const lc of parallax) lc.x = camX * (1 - lc.parallaxF);
-      clockSky.place(camX, camY, vpW, skyH);
+      clockSky.place(camX, camY, vpW, skyH, vpH);
     },
   };
 }
@@ -3241,13 +3246,15 @@ function streetBackground(engine, styleKey, houseStyle = 'cottage', { staff = fa
     { id: 'home-ground', x1: 0, y1: STREET_GROUND_Y, x2: width, y2: STREET_GROUND_Y, pc_perm: -1 },
     ...houseLines(h, layout.houseX, STREET_GROUND_Y),
   ];
-  root.updateParallax = (camX, camY, vpW, vpH, skyH = vpH) => land.update(camX, camY, vpW, skyH);
+  root.updateParallax = (camX, camY, vpW, vpH, skyH = vpH) => land.update(camX, camY, vpW, skyH, vpH);
   // #749 at home: the home street follows the clock's sky (game.js applySkyClock, js/sky-clock.js).
   root.homePlace = 'street';
   root.skyGradient = land.skyGradient;
   root.setSkyLook = land.setSkyLook;
   root.skyLookNow = land.skyLookNow;
   root.meteorLayer = land.meteorLayer;
+  // The sun and moon (features/sky-orb-feature.js): the home street is open sky; the house's yard and rooms are not offered one.
+  root.skyOrbLayer = land.skyOrbLayer;
   root.houseDoorX = doorX;
   root.houseSignX = signX;
   root.houseDoorway = houseDoorway(layout, houseStyle);

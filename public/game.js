@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=fc43b8a1';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=0f3aaf0e';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=868cd862';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=32f962f7';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -816,7 +816,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=7ce163c8';
 import { loadStreetExt } from './js/street-ext.js?v=1da62dd4';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=b5b00b30';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=f52b844f';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
 import { bootHouseFile } from './js/house-file-loader.js?v=9f1707df';
@@ -858,7 +858,7 @@ import {
   signpostGlowFilters,
   signpostGlowParts,
   sceneEdgeObjects,
-} from './js/street-render.js?v=ab9d0436';
+} from './js/street-render.js?v=4bbbe1d0';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -973,7 +973,7 @@ import { createHomeNightFlag, createHomeNightView, enableHomeNight, homeNightSco
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=98daf61b';
 import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=d6957e94';
 import { indoorReason } from './js/indoors.js?v=b1645f19';
-import { pinnedClock, skyOrbOptions } from './js/sky-orb.js?v=39cb2255';
+import { pinnedClock, skyOrbHour } from './js/sky-orb.js?v=d5c61409';
 import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=d1f70b26';
 import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=b39767e7';
 import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=ef7f209c';
@@ -1245,7 +1245,7 @@ import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=44d291
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain } from './js/audio-buses.js?v=af167b54';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
-import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=29a1630f';
+import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=2610997b';
 import { focusBack, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
@@ -1287,7 +1287,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=7b901fd2';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=879344c8';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=24c4be1c';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=dd65f4f0';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1322,7 +1322,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=d17e855c';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=1fe70c72';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -1338,7 +1338,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=ca538952'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=aceb338a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=32d3f166';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=458a26c3';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=6fd04698';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=7127706f';
@@ -4364,10 +4364,10 @@ function searchParams() {
 function dametimeDisplayNow() {
   const viewMinute = mapViewMinute(communityMap());
   if (viewMinute !== null) return timestampForGameHour(Date.now(), Math.floor(viewMinute / 60), viewMinute % 60);
-  // SKY ORB preview (js/sky-orb.js): `?skyorb=1&skyorbtime=<0-24>` pins the hour the sky shows, to scrub it.
-  const orb = skyOrbOptions((k) => searchParams().get(k));
-  if (orb && orb.hour !== null) {
-    const pin = pinnedClock(orb.hour);
+  // SKY ORB (js/sky-orb.js): in solo `?skyorbtime=<0-24>` pins the hour the sky shows, to scrub it (QA; never online).
+  const orbHour = GAME_MODE === 'multiplayer' ? null : skyOrbHour(searchParams().get('skyorbtime'));
+  if (orbHour !== null) {
+    const pin = pinnedClock(orbHour);
     return timestampForGameHour(Date.now(), pin.hour, pin.minute);
   }
   const demo = searchParams().get('timedemo');
@@ -16806,7 +16806,7 @@ const engine = {
    */
   meteorSky: () => ({ look: skyClock.view === bgLayer && skyClock.on ? skyClock.look : null, layer: bgLayer?.meteorLayer?.() || null }),
   /**
-   * SKY ORB preview (features/sky-orb-feature.js): the hour the sky shows, whether this view's sky follows the
+   * SKY ORB (features/sky-orb-feature.js): the hour the sky shows, whether this view's sky follows the
    * clock now (applySkyClock's `on`, never from the house's room), and the view's sky orb layer (made on ask).
    */
   skyOrbSky: () => ({
@@ -16814,7 +16814,7 @@ const engine = {
     followsClock: skyClock.view === bgLayer && skyClock.on === true && skyClock.place !== 'room',
     layer: bgLayer?.skyOrbLayer?.() || null,
   }),
-  /** SKY ORB preview: draw the clock (and the sky's look) again now, after the panel changed the pinned hour. */
+  /** SKY ORB QA panel: draw the clock (and the sky's look) again now, after the panel changed the pinned hour. */
   refreshDametime: () => updateDametimeChrome(),
   get entityLayer() {
     return entityLayer;
@@ -42584,7 +42584,7 @@ async function main() {
   // EDGE REVIEW (js/edge-review-qa.js, lane edgeview): ?edgereview=1, a solo practice copy that walks
   // every street's ends with the Social drawer open (js/practice-mode.js fills in the rest of the link).
   if (isSolo() && new URLSearchParams(location.search).has('edgereview')) {
-    import('./js/edge-review-qa.js?v=04ee4beb').then((m) => m.runEdgeReview({
+    import('./js/edge-review-qa.js?v=d99187d7').then((m) => m.runEdgeReview({
       engine,
       travel: (tsid, opts) => enterStreetWithTransition(tsid, opts),
       streetData: (tsid) => loadStreetData(tsid),

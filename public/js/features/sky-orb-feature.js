@@ -1,24 +1,30 @@
 /**
- * SKY ORB (preview, lane skyorb, Austin 2026-12-12; the rules are js/sky-orb.js): a sun by day and a moon by night
- * crossing an outdoor street's sky with Ur's clock. Off unless the page asks with `?skyorb=1`: without it this
- * feature reads one query parameter a frame and draws nothing, and the street view never makes the layer.
+ * SKY ORB (ours, Austin 2026-12-12; the rules are js/sky-orb.js): a sun by day and a moon by night crossing an
+ * outdoor street's sky with Ur's clock, for everyone, solo and online. Settings' "Sun and moon in the sky"
+ * (js/sky-orb-setting.js) turns it off on this device, at once; in solo `?skyorb=0` does for QA.
  *
- * Drawn into the street view's sky orb layer (street-render.js skyOrbLayer: over the gradient and the stars,
- * behind every layer), at the arc's place for the hour the sky shows (game.js engine.skyOrbSky, which a pinned
- * `skyorbtime` moves too), on the street's farthest painted layer and scrolling as it does (sky-orb.js orbInSky).
- * Nothing pulses or twinkles: besides the scenery's own scroll the only movement is the clock's, about a pixel
- * every few seconds, so prefers-reduced-motion needs nothing taken away.
+ * Drawn into the view's sky orb layer (street-render.js skyOrbLayer, or a home street's sky-clock-view.js one: over
+ * the gradient and the stars, behind every layer), at the arc's place for the hour the sky shows (game.js
+ * engine.skyOrbSky, which a pinned `skyorbtime` moves too), at its own slow depth (sky-orb.js orbInSky).
+ * Nothing pulses or twinkles: besides the camera the only movement is the clock's, about a pixel every few
+ * seconds, so prefers-reduced-motion needs nothing taken away.
  *
- * QA: /play/?autostart=1&questoffer=off&skyorb=1[&skyorbstyle=soft|classic|minimal][&skyorbsize=s|m|l]
- * [&skyorbtime=<0-24>][&skyorbmoon=full|half|crescent][&skyorbpanel=1][&streetdemo=<tsid>]. Canvas: skyOrb
- * (on, or why not), skyOrbStyle, skyOrbBodies ("sun@x,y,alpha;moon@...": x a fraction of the sky layer's width, y
- * of the view's height), skyOrbPx ("sun@x,y;..." where it is drawn, in view px), skyOrbHour.
- * window.groddleSkyOrb.state().
+ * Cheap on a phone: two containers of one or two sprites each, built once per look. The place, the hour, the
+ * arc, the sun's warmth and the QA data are asked again only every ASK_MS; a frame only moves the bodies with the
+ * camera, into objects kept for it, so it allocates nothing. Nothing is sent to the server: every client
+ * reads the same shared game clock (game-day.js), so everyone on a street sees the same hour's sky.
+ *
+ * QA (solo): /play/?autostart=1&questoffer=off[&skyorb=0|1][&skyorbstyle=soft|classic|minimal][&skyorbsize=s|m|l]
+ * [&skyorbtime=<0-24>][&skyorbmoon=full|half|crescent][&skyorbdepth=auto|layer|<0-1>][&skyorbpanel=1]
+ * [&streetdemo=<tsid>]. Canvas: skyOrb (on, or why not), skyOrbStyle, skyOrbBodies ("sun@x,y,alpha;moon@...": x a
+ * fraction of the sky layer's width, y of the view's height), skyOrbPx ("sun@x,y;..." where it is drawn, in view
+ * px), skyOrbHour. window.groddleSkyOrb.state().
  */
 
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { textureFromUrl } from '../textures.js?v=3876d3b4';
 import { dametimeParts } from '../game-day.js?v=1d62b128';
+import { onSkyOrbChange, skyOrbOn } from '../sky-orb-setting.js?v=8869fc68';
 import {
   SKY_ORB_PHASES,
   SKY_ORB_SIZES,
@@ -30,12 +36,12 @@ import {
   skyOrbReason,
   skyOrbsAt,
   streetOwnOrb,
-} from '../sky-orb.js?v=39cb2255';
+} from '../sky-orb.js?v=d5c61409';
 
 export const SKY_ORB_FEATURE_ID = 'sky-orb';
 
 const ART = (name) => `assets/decos/groddle/${name}.webp`;
-/** How often the place (indoors, the sky) and the hour are asked again (ms). */
+/** How often the setting, the place (indoors, the sky) and the hour are asked again (ms). */
 const ASK_MS = 250;
 
 const run = {
@@ -45,6 +51,11 @@ const run = {
   ownOrb: { street: null, deco: null },
   askedAt: -Infinity,
   sky: null, // { hour, followsClock, indoor }
+  options: null, // skyOrbOptions, asked with the place
+  up: [], // skyOrbsAt(hour), asked with the place
+  at: { sun: null, moon: null }, // each body's arc place from `up`, or null while it is down
+  out: { sun: { x: 0, y: 0 }, moon: { x: 0, y: 0 } }, // orbInSky's answer, kept per body
+  skyIn: { layerX: 0, layerY: 0, layerW: 0, layerH: 0, vpW: 0, vpH: 0, camX: 0, streetW: 0, depth: 'auto' },
   reason: 'off',
   last: '',
   panel: null,
@@ -55,7 +66,7 @@ const sunWarm = 0xffb27a;
 
 function mix(a, b, k) {
   let out = 0;
-  for (const s of [16, 8, 0]) {
+  for (let s = 16; s >= 0; s -= 8) {
     const ca = (a >> s) & 255;
     const cb = (b >> s) & 255;
     out |= Math.round(ca + (cb - ca) * k) << s;
@@ -201,10 +212,8 @@ function ensureBodies(engine, layer, options) {
   run.built = key;
 }
 
-/** Where the place stands now, asked at most every ASK_MS. */
-function askSky(engine, now) {
-  if (run.sky && now - run.askedAt < ASK_MS) return run.sky;
-  run.askedAt = now;
+/** Where the place stands now (asked every ASK_MS by onTick). */
+function askSky(engine) {
   const s = engine.skyOrbSky?.() || {};
   let indoor = null;
   try { indoor = typeof engine.indoorReason === 'function' ? engine.indoorReason() : null; } catch { indoor = null; }
@@ -219,7 +228,7 @@ function hide() {
     run.bodies.sun.visible = false;
     run.bodies.moon.visible = false;
   }
-  run.shown = [];
+  if (run.shown.length) run.shown = [];
 }
 
 function publish(engine, options) {
@@ -235,25 +244,59 @@ function publish(engine, options) {
   engine.setData('skyOrbHour', run.sky ? run.sky.hour.toFixed(2) : '');
 }
 
-function draw(layer, options, hour) {
+/** The sky orb layer's numbers this frame into run.skyIn (orbInSky's input); false while the view has no size. */
+function readLayer(layer) {
   const w = layer.viewW || 0;
   const h = layer.viewH || 0;
-  if (!(w > 0 && h > 0)) return hide();
-  const sky = { layerX: layer.layerX, layerY: layer.layerY, layerW: layer.layerW, layerH: layer.layerH, vpW: w, vpH: h, camX: layer.camX, streetW: layer.streetW, depth: options?.depth };
-  const up = skyOrbsAt(hour);
-  run.shown = [];
+  if (!(w > 0 && h > 0)) return false;
+  const k = run.skyIn;
+  k.layerX = layer.layerX || 0;
+  k.layerY = layer.layerY || 0;
+  k.layerW = layer.layerW || 0;
+  k.layerH = layer.layerH || 0;
+  k.vpW = w;
+  k.vpH = h;
+  k.camX = layer.camX || 0;
+  k.streetW = layer.streetW || 0;
+  k.depth = run.options?.depth ?? 'auto';
+  return true;
+}
+
+/** Each ASK_MS: which body is up, how bright and warm, its art's size; and the QA list of what shows. */
+function settle(layer) {
+  run.up = skyOrbsAt(run.sky.hour);
+  run.at.sun = null;
+  run.at.moon = null;
+  for (const b of run.up) run.at[b.body] = b;
+  const sized = readLayer(layer);
+  const shown = [];
   for (const name of ['sun', 'moon']) {
     const c = run.bodies[name];
-    const at = up.find((b) => b.body === name);
-    c.visible = Boolean(at && at.alpha > 0);
+    const at = run.at[name];
+    c.visible = Boolean(sized && at && at.alpha > 0);
     if (!c.visible) continue;
-    const px = orbInSky(at, sky);
-    c.x = Math.round(px.x);
-    c.y = Math.round(px.y);
     c.alpha = at.alpha * c.spec.alpha;
     for (const child of c.children) if (child.fitPx) fitArt(child, child.fitPx);
     if (name === 'sun') c.face.tint = mix(0xffffff, sunWarm, at.warm * 0.85);
-    run.shown.push({ ...at, px: c.x, py: c.y });
+    const px = orbInSky(at, run.skyIn, run.out[name]);
+    c.x = Math.round(px.x);
+    c.y = Math.round(px.y);
+    shown.push({ ...at, px: c.x, py: c.y });
+  }
+  run.shown = shown;
+}
+
+/** Each frame: the bodies that show move with the camera (no allocation). */
+function follow(layer) {
+  if (!readLayer(layer)) return;
+  for (let i = 0; i < 2; i++) {
+    const name = i === 0 ? 'sun' : 'moon';
+    const c = run.bodies[name];
+    const at = run.at[name];
+    if (!c.visible || !at) continue;
+    const px = orbInSky(at, run.skyIn, run.out[name]);
+    c.x = Math.round(px.x);
+    c.y = Math.round(px.y);
   }
 }
 
@@ -299,7 +342,7 @@ function mountPanel(engine, options) {
     return s;
   };
   const title = doc.createElement('b');
-  title.textContent = 'Sun and moon (preview)';
+  title.textContent = 'Sun and moon (QA)';
   box.append(title);
   const styleSel = row('Style', select(SKY_ORB_STYLES, options.style));
   const sizeSel = row('Size', select(Object.keys(SKY_ORB_SIZES), options.size));
@@ -344,6 +387,8 @@ export const skyOrbFeature = {
   id: SKY_ORB_FEATURE_ID,
 
   init() {
+    // Settings' switch: asked again on the next frame, so off hides it at once.
+    onSkyOrbChange(() => { run.askedAt = -Infinity; });
     exposeQA('groddleSkyOrb', {
       state: () => ({ reason: run.reason, sky: run.sky && { hour: run.sky.hour, followsClock: run.sky.followsClock, indoor: run.sky.indoor }, shown: run.shown, built: run.built, ownOrb: run.ownOrb.deco }),
     });
@@ -358,43 +403,42 @@ export const skyOrbFeature = {
   },
 
   onTick(_dtMs, _now, engine) {
-    // Off by default: one query parameter read a frame, nothing drawn, no layer made.
-    if (!engine?.started || !engine.param?.('skyorb')) {
-      if (run.bodies || run.reason !== 'off') {
-        clearBodies();
-        run.reason = 'off';
-        run.shown = [];
-        publish(engine, null);
-      }
-      return;
-    }
-    const options = skyOrbOptions((k) => engine.param(k));
-    if (!options) {
-      if (run.bodies) clearBodies();
-      run.reason = 'off';
-      run.shown = [];
-      publish(engine, null);
-      return;
-    }
-    if (options.panel) mountPanel(engine, options);
+    if (!engine?.started) return;
     const now = globalThis.performance?.now?.() ?? Date.now();
-    const sky = askSky(engine, now);
-    run.reason = skyOrbReason({ options, followsClock: sky.followsClock, indoor: sky.indoor, ownOrb: run.ownOrb.deco, layer: Boolean(sky.layer) }) || '';
-    if (run.reason) {
-      hide();
+    if (now - run.askedAt >= ASK_MS) {
+      run.askedAt = now;
+      // The setting and, in solo only, the QA flags (online the page has no query and `qa` is false too).
+      const options = skyOrbOptions((k) => engine.param?.(k) ?? null, { setting: skyOrbOn(), qa: engine.mode !== 'multiplayer' });
+      run.options = options;
+      if (!options) {
+        if (run.bodies) clearBodies();
+        run.reason = 'off';
+        if (run.shown.length) run.shown = [];
+        publish(engine, null);
+        return;
+      }
+      if (options.panel) mountPanel(engine, options);
+      const sky = askSky(engine);
+      run.reason = skyOrbReason({ options, followsClock: sky.followsClock, indoor: sky.indoor, ownOrb: run.ownOrb.deco, layer: Boolean(sky.layer) }) || '';
+      if (run.reason) {
+        hide();
+        publish(engine, options);
+        return;
+      }
+      ensureBodies(engine, sky.layer, options);
+      settle(sky.layer);
       publish(engine, options);
       return;
     }
-    ensureBodies(engine, sky.layer, options);
-    draw(sky.layer, options, sky.hour);
-    publish(engine, options);
+    if (!run.options || run.reason || !run.bodies || !run.sky?.layer) return;
+    follow(run.sky.layer);
   },
 };
 
 /** Tests: the run state back to a fresh page. */
 export function resetSkyOrbRun() {
   clearBodies();
-  Object.assign(run, { layer: null, ownOrb: { street: null, deco: null }, askedAt: -Infinity, sky: null, reason: 'off', last: '', panel: null, shown: [] });
+  Object.assign(run, { layer: null, ownOrb: { street: null, deco: null }, askedAt: -Infinity, sky: null, options: null, up: [], at: { sun: null, moon: null }, reason: 'off', last: '', panel: null, shown: [] });
 }
 
 /** Tests: the run state. */

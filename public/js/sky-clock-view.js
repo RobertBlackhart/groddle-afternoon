@@ -10,7 +10,11 @@
  *     `tint(look)` (tint its far pieces by depth with farLayerTint; null puts them back);
  *   - puts its `setSkyLook`, `skyLookNow` and `meteorLayer` on the root, with `skyGradient`
  *     ({ top, bottom } hex, `ownStars`) and `homePlace` (sky-clock.js HOME_PLACES), and calls
- *     `place` from its updateParallax so the stars and meteors stay pinned to the view.
+ *     `place` from its updateParallax so the stars and meteors stay pinned to the view;
+ *   - a background under open sky only (the home street, a neighbour's street) also puts `skyOrbLayer` on the
+ *     root, for the sun and moon (features/sky-orb-feature.js), with `streetW` its width and `horizonY` the world
+ *     y where its field meets the hills (the arc spans the sky above it, not the ground under it); a house scene's back
+ *     yard and an apartment's balcony do not (rooms beside them), so no sun or moon shows there.
  * game.js applySkyClock does the rest (the look once a game minute, the world tint, meteors).
  */
 import { starField } from './sky-clock.js?v=98daf61b';
@@ -22,13 +26,15 @@ export const STAR_FIELD_MIN = Object.freeze({ w: 2048, h: 900 });
  * The clock sky on `parent` (a Pixi Container: sortable, or the pieces' order must not matter).
  * `starZ` / `meteorZ`: where the stars and the meteors stand among the parent's children (the stars
  * just over the sky, the meteors in front of the furthest piece and behind the nearer ones).
- * Returns { setSkyLook(look) -> changed, skyLookNow(), meteorLayer(), place(camX, camY, vpW, skyH) }.
+ * `orbZ`: the sun and moon's place, just over the stars and behind every piece.
+ * Returns { setSkyLook(look) -> changed, skyLookNow(), meteorLayer(), skyOrbLayer(), place(camX, camY, vpW, skyH, vpH) }.
  */
-export function clockSkyView(PIXI, parent, { paint = () => {}, tint = () => {}, starZ = -99.5, meteorZ = -98.5, field = STAR_FIELD_MIN } = {}) {
+export function clockSkyView(PIXI, parent, { paint = () => {}, tint = () => {}, starZ = -99.5, meteorZ = -98.5, orbZ = -99.4, streetW = 0, horizonY = 0, field = STAR_FIELD_MIN } = {}) {
   let key = 'day';
   let now = null;
   let stars = null;
   let meteors = null;
+  let orbs = null;
   const drawStars = (w, h) => {
     if (!stars) {
       stars = new PIXI.Graphics();
@@ -56,6 +62,18 @@ export function clockSkyView(PIXI, parent, { paint = () => {}, tint = () => {}, 
     }
     return meteors;
   };
+  // SKY ORB (js/sky-orb.js): a layer pinned to the view as the stars are; the feature reads its view size, the
+  // camera and the street's width (no far layer to ride: layerW 0, so orbInSky measures from the view).
+  const skyOrbLayer = () => {
+    if (!orbs) {
+      orbs = new PIXI.Container();
+      orbs.label = 'sky-orbs';
+      orbs.zIndex = orbZ;
+      Object.assign(orbs, { viewW: 0, viewH: 0, camX: 0, camY: 0, layerX: 0, layerY: 0, layerW: 0, layerH: 0, streetW });
+      parent.addChild(orbs);
+    }
+    return orbs;
+  };
   const setSkyLook = (look) => {
     const next = look && !look.day ? look : null;
     const k = next ? next.key : 'day';
@@ -73,15 +91,36 @@ export function clockSkyView(PIXI, parent, { paint = () => {}, tint = () => {}, 
     tint(next);
     return true;
   };
-  const place = (camX, camY, vpW, skyH) => {
+  const place = (camX, camY, vpW, skyH, vpH = skyH) => {
     if (meteors) Object.assign(meteors, { x: camX, y: camY, viewW: vpW, viewH: skyH });
+    if (orbs) {
+      // viewH: the height the arc spans (orbInSky's vpH). A street's is its location view's; a home landscape's view
+      // shows the field and the soil under the sky, so its arc spans the sky down to the field's top (horizonY),
+      // never less than SKY_ORB_MIN_SKY of the view.
+      orbs.x = camX;
+      orbs.y = camY;
+      orbs.viewW = vpW;
+      orbs.viewH = orbSkyHeight(horizonY, camY, vpH);
+      orbs.camX = camX;
+      orbs.camY = camY;
+    }
     if (stars?.visible) {
       if (vpW > stars.fieldW || skyH > stars.fieldH) drawStars(Math.max(stars.fieldW, Math.ceil(vpW)), Math.max(stars.fieldH, Math.ceil(skyH)));
       stars.x = camX;
       stars.y = camY;
     }
   };
-  return { setSkyLook, skyLookNow: () => now, meteorLayer, place };
+  return { setSkyLook, skyLookNow: () => now, meteorLayer, skyOrbLayer, place };
+}
+
+/** The least share of a view a home landscape's sun and moon arc spans. */
+export const SKY_ORB_MIN_SKY = 0.35;
+
+/** PURE: the height a home landscape's arc spans: from the view's top to its field's top (`horizonY`, world y), or the view. */
+export function orbSkyHeight(horizonY, camY, vpH) {
+  const h = Number(vpH) || 0;
+  if (!(Number(horizonY) > 0)) return h;
+  return Math.min(h, Math.max(h * SKY_ORB_MIN_SKY, Number(horizonY) - (Number(camY) || 0)));
 }
 
 /** PURE: two 0xrrggbb colours multiplied (a Pixi tint over a tinted piece). */

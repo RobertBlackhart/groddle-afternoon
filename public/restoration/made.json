@@ -2008,6 +2008,52 @@
   ],
   "ours": [
     {
+      "id": "sun-and-moon",
+      "invention": "sky-orb",
+      "anchor": "ours-sun-and-moon-in-the-sky",
+      "name": "Sun and moon in the sky",
+      "decided": "2026-12-12",
+      "when": "Kept 12 December 2026",
+      "caption": "A sun by day and a moon by night cross the sky with the game clock: the sun rises low and warm in the east, climbs and sets in the west, and the moon follows it through the night, waxing and waning through its phases. They sit far off behind the hills and trees, so walking along a street moves them only a little, and everyone on a street sees the same hour's sky.",
+      "display": {
+        "w": 653,
+        "h": 300
+      },
+      "image": {
+        "src": "/assets/made-art/compare/skyorb-night.webp",
+        "w": 1200,
+        "h": 551,
+        "label": "At night",
+        "alt": "The same savanna street at night: a pale full moon with soft craters hangs over the dark hills in a deep blue sky with a few stars."
+      },
+      "kind": "feature",
+      "before": {
+        "src": "/assets/made-art/compare/skyorb-morning.webp",
+        "w": 1200,
+        "h": 551,
+        "label": "In the morning",
+        "alt": "An open savanna street in the morning: a warm, rayed sun stands low over the far hills between an acacia tree and a signpost, with a player standing on the dusty ground."
+      },
+      "inGlitch": {
+        "label": "In Glitch",
+        "text": "No sun or moon moved across the sky. A street's sky was one painted gradient at every hour, and the few suns and moons in Ur were pictures painted in place on a handful of streets. These are Tiny Speck's own sun and moon pictures from those streets, set moving by the clock."
+      },
+      "facts": [
+        {
+          "label": "Where it shows",
+          "text": "Out of doors, wherever the sky follows the clock: the streets of Ur and your home street. Never in caves, houses, quest rooms or on a street that paints its own sun or moon."
+        },
+        {
+          "label": "In the game",
+          "text": "On for everyone. Sun and moon in the sky, in Settings (Preferences in Classic), turns it off on your device."
+        },
+        {
+          "label": "Licence",
+          "text": "The street and the sun and moon pictures are Tiny Speck's art, under CC0 1.0; their path across the sky with the clock is drawn by the game's own code under the project's MIT licence."
+        }
+      ]
+    },
+    {
       "id": "bookcase-styles",
       "invention": "bookcase-styles",
       "anchor": "ours-bookcase-styles",

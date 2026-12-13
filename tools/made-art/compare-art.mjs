@@ -31,7 +31,12 @@
  *             Speck's plain Bookcase and its one upgrade, the Warped Wooden Bookcase (32), side by side, and the five
  *             styles side by side, each the game's shipped 3x file as it is, standing on one line (no Chrome).
  *
- *   node tools/made-art/compare-art.mjs [--only stats,wardrobe,places,treename,houselights,bookcases] [--wardrobe <showcase out dir>] [--port <n>]
+ *   skyorb    the sun and moon in the sky (lane skyship, Austin 2026-12-12): one open street (Yokel Yarn 4) in the
+ *             morning with the sun and at night with the moon, the hour pinned (skyorbtime), no season, the
+ *             notices hidden, drawn by the game in Chrome at device scale 2 and cut to the street under the top bar
+ *             (needs the browser lock).
+ *
+ *   node tools/made-art/compare-art.mjs [--only stats,wardrobe,places,treename,houselights,bookcases,skyorb] [--wardrobe <showcase out dir>] [--port <n>]
  *
  * --only recomposes those groups and keeps every other record. Only Tiny Speck's CC0 art and our
  * own: never a player's snap, footage or video frame.
@@ -350,6 +355,47 @@ async function houseLights(files, port) {
   }
 }
 
+/** The sun and moon's street and hours (sky-orb.js): an open savanna street, the morning sun and the night's full moon. */
+export const SKYORB_ROUTE = '/play/?resetgame=1&fresh=1&autostart=1&questoffer=off&hstip=0&prompt=off&awardautoclose=1&season=none&streetdemo=GA512SK50J52F8M&skyorbmoon=full';
+export const SKYORB_HOURS = Object.freeze([['morning', 8.5, 'in the morning, the sun low and warm'], ['night', 22.5, 'at night, the full moon up']]);
+/** The street on the 1280 x 800 page: under the top bar, the street map and the timer, left of the side rail, over the pack. */
+const SKYORB_CLIP = Object.freeze({ x: 0, y: 100, width: 1220, height: 560 });
+export const SKYORB_W = 1200;
+
+async function skyOrb(files, port) {
+  await import('../qa/playwright-env.mjs');
+  const { openBrowser } = await import('../qa/browser.mjs');
+  const { startServer } = await import('../qa/serve.mjs');
+  const server = await startServer({ root: abs('public'), port: Number(port) || 0 });
+  const chrome = await openBrowser({ label: 'compare-art-skyorb', waitMs: 120 * 60_000, pollMs: 200 });
+  const tmp = mkdtempSync(join(process.env.TMPDIR || tmpdir(), 'compare-'));
+  try {
+    const ctx = await chrome.browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
+    await ctx.addInitScript(() => { try { localStorage.setItem('groddle-play-device', 'qa-game'); } catch { /* no storage */ } });
+    const page = await ctx.newPage();
+    for (const [when, hour, what] of SKYORB_HOURS) {
+      const route = `${SKYORB_ROUTE}&skyorbtime=${hour}`;
+      await page.goto(`http://127.0.0.1:${server.port}${route}`);
+      await page.waitForFunction(() => document.querySelector('#game-root canvas')?.dataset.skyOrb === 'on', null, { timeout: 90_000 });
+      // The arrival notices and banners are not the sky: hidden, and the pointer off the street.
+      await page.addStyleTag({ content: '.notify-notices, canvas.overlay-art, #toast-stack, .toast { visibility: hidden !important; }' });
+      await page.mouse.move(5, 790);
+      await page.waitForTimeout(4000);
+      const png = join(tmp, `${when}.png`);
+      await page.screenshot({ path: png, clip: SKYORB_CLIP, animations: 'disabled' });
+      const out = join(tmp, `${when}.webp`);
+      run('cwebp', ['-quiet', '-q', '90', '-resize', String(SKYORB_W), '0', png, '-o', out]);
+      record(files, `skyorb-${when}.webp`, readFileSync(out), `Yokel Yarn 4 ${what}, Tiny Speck's sun and moon pictures crossing its sky`,
+        `the game in Chrome at 1280x800, device scale 2, cut to the street under the top bar (${route}, the notices hidden), cwebp -q 90 -resize ${SKYORB_W}`);
+    }
+    await ctx.close();
+  } finally {
+    await chrome.close();
+    await server.stop();
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
 /** The Bookcase's files at 3x: Tiny Speck's plain one and its Warped Wooden upgrade, then our five styles in id order. */
 export const BOOKCASE_DIR = 'public/assets/sprites/furniture/upgrades/furniture_bookcase';
 export const BOOKCASES_ORIGINAL = Object.freeze(['public/assets/sprites/furniture/furniture_bookcase@3x.webp', `${BOOKCASE_DIR}/32@3x.webp`]);
@@ -388,11 +434,11 @@ function bookcases(files) {
 }
 
 /** Which recorded files a group writes. */
-const GROUP_FILES = Object.freeze({ stats: /\/(?:stat|card)-/, wardrobe: /\/wardrobe-/, places: /\/places-/, treename: /\/treename-/, houselights: /\/houselights-/, bookcases: /\/bookcases-/ });
+const GROUP_FILES = Object.freeze({ stats: /\/(?:stat|card)-/, wardrobe: /\/wardrobe-/, places: /\/places-/, treename: /\/treename-/, houselights: /\/houselights-/, bookcases: /\/bookcases-/, skyorb: /\/skyorb-/ });
 
 async function main(argv) {
   const opt = (name) => (argv.includes(`--${name}`) ? argv[argv.indexOf(`--${name}`) + 1] : null);
-  const only = opt('only')?.split(',') || ['stats', 'wardrobe', 'places', 'treename', 'houselights', 'bookcases'];
+  const only = opt('only')?.split(',') || ['stats', 'wardrobe', 'places', 'treename', 'houselights', 'bookcases', 'skyorb'];
   const compare = JSON.parse(readFileSync(COMPARE, 'utf8'));
   mkdirSync(abs(DIR), { recursive: true });
   const keep = Object.fromEntries(Object.entries(compare.files || {}).filter(([file]) => !only.some((g) => GROUP_FILES[g]?.test(file))));
@@ -403,6 +449,7 @@ async function main(argv) {
   if (only.includes('treename')) await treename(files, opt('port'));
   if (only.includes('houselights')) await houseLights(files, opt('port'));
   if (only.includes('bookcases')) bookcases(files);
+  if (only.includes('skyorb')) await skyOrb(files, opt('port'));
   compare.files = Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b)));
   writeFileSync(COMPARE, `${JSON.stringify(compare, null, 1)}\n`);
   console.log(`wrote ${Object.keys(files).length - Object.keys(keep).length} picture(s) to ${DIR}, recorded in tools/made-art/compare.json`);

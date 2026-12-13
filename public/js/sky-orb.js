@@ -1,14 +1,17 @@
 /**
- * SKY ORB (preview, lane skyorb, Austin 2026-12-12): a sun by day and a moon by night that cross an outdoor
- * street's sky with Ur's clock, rising and setting. Players asked for one; Austin: "I'm not sure if that would be
- * a distraction or not. Can you mock up a design?" So it is a preview behind a URL flag, off by default:
- * nothing changes for a player without `?skyorb=1`.
+ * SKY ORB (ours; lane skyorb previewed it, Austin 2026-12-12: "Let's include the weather improvements and the
+ * sun/moon in the next release"): a sun by day and a moon by night that cross an outdoor street's sky with Ur's
+ * clock, rising and setting. Players asked for one. On for everyone, solo and online, unless the player turns
+ * "Sun and moon in the sky" off in Settings (js/sky-orb-setting.js); in solo `?skyorb=0` turns it off for QA.
  *
  * Glitch had no sun or moon that moved: a street's sky was its one gradient at every hour (sky-clock.js), and
  * the few suns and moons in its art were decos painted in place (Drifa's, Nottis's and Firozi's night streets
  * carry the `moon` deco in their sky layer; the Skill Quest rooms carry `sun_01a_newxp`; Starlit Night and
  * Radial Heights the smiling moon). This draws Tiny Speck's own pictures of those (CC0, assets/decos/groddle)
  * where a look has one, and simple discs of ours where it does not (SKY_ORB_ART).
+ *
+ * Online it is the same for everyone on a street: purely what this page draws from the shared game clock
+ * (game-day.js, the hour every client computes from Date.now()), nothing sent to or read from the server.
  *
  * Where: only where the sky follows the clock (sky-clock.js ownSkyReason null, NIGHT TINT on: so never a place
  * with its own light, a dark painted sky, a cave hub or a quest room), only with open sky over the avatar
@@ -27,9 +30,14 @@
  * of it for part of the day, as a far hill is. Its height is measured up from the layer's bottom in view
  * heights, so with the camera on the ground (the bottom of most streets) the arc stands where it always did.
  *
- * Flags (all read only when `skyorb` is on): `skyorbstyle=soft|classic|minimal`, `skyorbsize=s|m|l`,
+ * The home street (homes-feature.js, its clockSkyView) and a neighbour's street from the Visiting Stone have it too;
+ * a house's room, its back yard, a treehouse room and an apartment never do (their backgrounds have no sky orb layer).
+ *
+ * QA flags, solo only (/play/online/ strips its query, and skyOrbOptions ignores them with `qa` false):
+ * `skyorb=0|1` (off, or on whatever the setting says), `skyorbstyle=soft|classic|minimal`, `skyorbsize=s|m|l`,
  * `skyorbtime=<0-24>` (pins the game hour the sky shows: game.js dametimeDisplayNow), `skyorbmoon=full|half|crescent`
- * (else the game day's phase, moonPhaseForDay), `skyorbpanel=1` (a small panel to change them live).
+ * (else the game day's phase, moonPhaseForDay), `skyorbdepth=auto|layer|<0-1>`, `skyorbpanel=1` (a small panel to
+ * change them live).
  *
  * Pure: numbers and strings only. features/sky-orb-feature.js draws it.
  */
@@ -38,7 +46,7 @@ export const SKY_ORB_STYLES = Object.freeze(['soft', 'classic', 'minimal']);
 export const SKY_ORB_SIZES = Object.freeze({ s: 0.72, m: 1, l: 1.4 });
 export const SKY_ORB_PHASES = Object.freeze(['full', 'half', 'crescent']);
 
-/** The style, size and phase a bare `?skyorb=1` shows. */
+/** The look everyone sees (and a bare `?skyorb=1`). */
 export const SKY_ORB_DEFAULTS = Object.freeze({ style: 'classic', size: 'm' });
 
 /**
@@ -92,16 +100,22 @@ export const OWN_ORB_DECOS = Object.freeze([
 const OWN_ORB_SET = new Set(OWN_ORB_DECOS);
 
 const ON = /^(1|on|true|yes)$/i;
+const OFF = /^(0|off|false|no)$/i;
 
 /**
- * PURE: the preview's options from the page's query (`get(name)` gives a parameter or null), or null when the
- * flag is off (the default). Unknown values fall back to the defaults; `hour` is null unless pinned.
+ * PURE: the sun and moon's options, or null when they are off. `get(name)` gives a query parameter or null;
+ * `setting` the player's Settings choice (js/sky-orb-setting.js, on by default); `qa` false (multiplayer) ignores
+ * every flag. In solo `skyorb=0` turns it off and `skyorb=1` on whatever the setting says; the other flags change
+ * the look. Unknown values fall back to the defaults; `hour` is null unless pinned.
  */
-export function skyOrbOptions(get) {
+export function skyOrbOptions(get, { setting = true, qa = true } = {}) {
   const read = (k) => {
+    if (!qa) return '';
     try { return String(get?.(k) ?? '').trim().toLowerCase(); } catch { return ''; }
   };
-  if (!ON.test(read('skyorb'))) return null;
+  const flag = read('skyorb');
+  if (OFF.test(flag)) return null;
+  if (!ON.test(flag) && setting === false) return null;
   const style = SKY_ORB_STYLES.includes(read('skyorbstyle')) ? read('skyorbstyle') : SKY_ORB_DEFAULTS.style;
   const size = Object.prototype.hasOwnProperty.call(SKY_ORB_SIZES, read('skyorbsize')) ? read('skyorbsize') : SKY_ORB_DEFAULTS.size;
   const phase = SKY_ORB_PHASES.includes(read('skyorbmoon')) ? read('skyorbmoon') : null;
@@ -205,20 +219,27 @@ export function skyOrbsAt(hour) {
  * farthest painted layer, whose top-left is at layerX, layerY in the view this frame and which is layerW x layerH
  * (street-render.js puts these on the sky orb layer each frame). Across the layer's width by `at.x`; up from the
  * layer's bottom by (1 - at.y) view heights. So the body moves on screen exactly as that layer does: the layer's
- * own parallax, both ways. No layer (0 x 0): the view itself, as a fallback.
+ * own parallax, both ways. No layer (0 x 0): the view itself, as a fallback. `out`, when given, is filled and
+ * returned (the feature keeps one per body, so a frame makes no garbage).
  */
-export function orbInSky(at, { layerX = 0, layerY = 0, layerW = 0, layerH = 0, vpW = 0, vpH = 0, camX = 0, streetW = 0, depth = 'auto' } = {}) {
+export function orbInSky(at, { layerX = 0, layerY = 0, layerW = 0, layerH = 0, vpW = 0, vpH = 0, camX = 0, streetW = 0, depth = 'auto' } = {}, out = null) {
   depth = orbDepthFor(depth, streetW, vpW);
   const w = layerW > 0 ? layerW : vpW;
   const h = layerH > 0 ? layerH : vpH;
   const x0 = layerW > 0 ? layerX : 0;
   const y0 = layerH > 0 ? layerY : 0;
   const y = y0 + h - (1 - (Number(at?.y) || 0)) * vpH;
-  if (depth === 'layer') return { x: x0 + (Number(at?.x) || 0) * w, y };
+  const o = out || {};
+  o.y = y;
+  if (depth === 'layer') {
+    o.x = x0 + (Number(at?.x) || 0) * w;
+    return o;
+  }
   // Its own depth: across the view by the hour with the camera at the street's middle, and against the camera's
   // travel from there by `depth`, so walking moves it the other way, slowly, like something very far off.
   const mid = streetW > vpW ? (streetW - vpW) / 2 : 0;
-  return { x: (Number(at?.x) || 0) * vpW - ((Number(camX) || 0) - mid) * (Number(depth) || 0), y };
+  o.x = (Number(at?.x) || 0) * vpW - ((Number(camX) || 0) - mid) * (Number(depth) || 0);
+  return o;
 }
 
 /** PURE: the sun or moon deco a street paints in its own art (OWN_ORB_DECOS), or null. */
@@ -232,7 +253,7 @@ export function streetOwnOrb(street) {
 }
 
 /**
- * PURE: why no orb shows here, or null when it does. `options` from skyOrbOptions (null: the flag is off);
+ * PURE: why no orb shows here, or null when it does. `options` from skyOrbOptions (null: turned off);
  * `followsClock` the street's sky follows the clock (game.js applySkyClock's `on`: sky-clock.js ownSkyReason null
  * and NIGHT TINT on); `indoor` js/indoors.js indoorReason; `ownOrb` streetOwnOrb; `layer` the view has a sky to
  * draw in.

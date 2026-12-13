@@ -10,7 +10,8 @@
  * the world at the 2012 client's 1000 x 600), and in both skins the world Zoom
  * (js/world-zoom.js: Wide to Original; Original window size already is the
  * 2012 picture, so the slider rests while it is on) and Night tint (js/night-tint.js:
- * the world darkens with the game clock; the 2012 client had none) and Street map (G370,
+ * the world darkens with the game clock; the 2012 client had none), Sun and moon in the sky (ours, js/sky-orb-setting.js)
+ * and Street map (G370,
  * js/ui/street-minimap.js: the map the 2012 client always showed), Need bubbles nearby (#963, js/need-bubbles.js:
  * the 2011 client's rule), and "Keep playing sound in the
  * background" (#693, js/background-sound.js, the same switch as the Sound popover's), and two of ours (Austin
@@ -32,6 +33,7 @@ import { ZOOM_KEYS_LABEL, ZOOM_KEYS_SWITCH_HINT, clampZoom, onZoomChange, onZoom
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL, bagPackingMode, onBagPackingChange, setBagPacking } from '../bag-packing.js?v=96fcfb56';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_LABEL, onRoutePrefChange, routePrefNow, setRoutePref } from '../route-pref.js?v=3db01881';
 import { NIGHT_TINT_HINT, NIGHT_TINT_LABEL, nightTintOn, onNightTintChange, setNightTint } from '../night-tint.js?v=1dfc9c89';
+import { SKY_ORB_HINT, SKY_ORB_LABEL, onSkyOrbChange, setSkyOrb, skyOrbOn } from '../sky-orb-setting.js?v=8869fc68';
 import { NEED_BUBBLES_HINT, NEED_BUBBLES_LABEL, needBubblesOn, onNeedBubblesChange, setNeedBubbles } from '../need-bubbles.js?v=d619367f';
 import { STREET_MAP_HINT, STREET_MAP_LABEL, onStreetMapChange, setStreetMap, streetMapOn } from '../ui/street-minimap.js?v=ef7f209c';
 import { LITE_GRAPHICS_CHOICES, LITE_GRAPHICS_HINT, LITE_GRAPHICS_LABEL, liteGraphicsChoice, onLiteGraphicsChange, setLiteGraphics } from '../lite-memory.js?v=6519a96d';
@@ -138,6 +140,7 @@ export function createPreferences(doc) {
     parts.zoom.setAttribute('aria-valuetext', zoomValueText(z));
     parts.zoomHeld.hidden = !held;
     parts.tint.checked = nightTintOn();
+    parts.skyOrb.checked = skyOrbOn();
     parts.streetMap.checked = streetMapOn();
     parts.needBubbles.checked = needBubblesOn();
     parts.background.checked = backgroundSoundOn();
@@ -279,6 +282,13 @@ export function createPreferences(doc) {
     const tintWords = el(doc, 'span', {}, NIGHT_TINT_LABEL);
     tintWords.append(el(doc, 'small', {}, NIGHT_TINT_HINT));
     tintRow.append(parts.tint, tintWords);
+    // The sun and moon (ours): the same switch as Settings' (js/sky-orb-setting.js).
+    const orbRow = el(doc, 'label', { class: 'prefs-choice prefs-sky-orb', 'data-sky-orb-control': 'prefs' });
+    parts.skyOrb = el(doc, 'input', { type: 'checkbox', id: 'prefs-sky-orb' });
+    parts.skyOrb.addEventListener('change', () => setSkyOrb(parts.skyOrb.checked));
+    const orbWords = el(doc, 'span', {}, SKY_ORB_LABEL);
+    orbWords.append(el(doc, 'small', {}, SKY_ORB_HINT));
+    orbRow.append(parts.skyOrb, orbWords);
     // MINIMAP (G370): the street map, the same switch as the Menu's and Shift+M.
     const mapRow = el(doc, 'label', { class: 'prefs-choice prefs-street-map', 'data-street-map-control': 'prefs' });
     parts.streetMap = el(doc, 'input', { type: 'checkbox', id: 'prefs-street-map' });
@@ -303,7 +313,7 @@ export function createPreferences(doc) {
     const foot = el(doc, 'div', { class: 'prefs-foot' });
     const done = el(doc, 'button', { type: 'button', class: 'prefs-done' }, 'Done');
     foot.append(done);
-    win.append(close, title, group, parts.sizeRow, zoomBox, keysRow, tintRow, mapRow, needRow, bgRow, packBox, routesBox, liteBox, safeRow, parts.safeReload, simpleRow, parts.simpleReload, foot);
+    win.append(close, title, group, parts.sizeRow, zoomBox, keysRow, tintRow, orbRow, mapRow, needRow, bgRow, packBox, routesBox, liteBox, safeRow, parts.safeReload, simpleRow, parts.simpleReload, foot);
     shade.append(win);
     doc.body.append(shade);
     close.addEventListener('click', () => api.close());
@@ -320,6 +330,7 @@ export function createPreferences(doc) {
     onUiModeChange(sync);
     onZoomChange(sync);
     onNightTintChange(sync);
+    onSkyOrbChange(sync);
     onStreetMapChange(sync);
     onNeedBubblesChange(sync);
     onBackgroundSoundChange(sync);

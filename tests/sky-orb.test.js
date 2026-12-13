@@ -1,7 +1,9 @@
 /**
- * SKY ORB preview (lane skyorb, Austin 2026-12-12): a sun by day and a moon by night crossing an outdoor street's sky
- * with the clock, behind `?skyorb=1` only. Pins: the flag is off by default (no options, the feature asks for no
- * sky and draws nothing); it shows only outdoors under a clock-following sky (the snow's indoorReason, the sky
+ * SKY ORB (Austin 2026-12-12: "include ... the sun/moon in the next release"): a sun by day and a moon by night crossing
+ * an outdoor street's sky with the clock, on for everyone, solo and online. Pins: on by default; Settings' "Sun and
+ * moon in the sky" and, in solo only, `?skyorb=0` turn it off (no layer, nothing drawn); the QA flags are ignored
+ * online; the home street and a neighbour's street have it, a house's yard and rooms do not; a frame between asks
+ * makes no garbage; it shows only outdoors under a clock-following sky (the snow's indoorReason, the sky
  * clock's ownSkyReason, a street's own painted sun or moon); its place follows the game hour (rises left at dawn,
  * highest near midday, sets right at dusk, the moon by night) and fades at the horizon; `skyorbtime` pins the hour.
  * Run: node --test tests/sky-orb.test.js
@@ -28,10 +30,12 @@ import {
   skyOrbReason,
   skyOrbsAt,
   streetOwnOrb,
-} from '../public/js/sky-orb.js?v=39cb2255';
+} from '../public/js/sky-orb.js?v=d5c61409';
 import { indoorReason } from '../public/js/indoors.js?v=b1645f19';
 import { skyFollowsClock } from '../public/js/sky-clock.js?v=98daf61b';
-import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=29d91462';
+import { SKY_ORB_LABEL, createSkyOrbSetting, parseSkyOrb } from '../public/js/sky-orb-setting.js?v=8869fc68';
+import { clockSkyView } from '../public/js/sky-clock-view.js?v=a227e6d3';
+import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=f24c76a9';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));
@@ -43,7 +47,7 @@ const sun = (h) => skyOrbsAt(h).find((b) => b.body === 'sun') || null;
 const moon = (h) => skyOrbsAt(h).find((b) => b.body === 'moon') || null;
 
 /** Where the preview stands on a street: the reason it is hidden, or null when it shows. */
-const reasonOn = (s, q = 'skyorb=1') => skyOrbReason({
+const reasonOn = (s, q = '') => skyOrbReason({
   options: skyOrbOptions(params(q)),
   followsClock: skyFollowsClock(s),
   indoor: indoorReason({ street: s }),
@@ -51,35 +55,133 @@ const reasonOn = (s, q = 'skyorb=1') => skyOrbReason({
   layer: true,
 });
 
-describe('sky orb: off by default', () => {
+/** A fake engine for the feature: `q` the page's query, `mode` solo or multiplayer, `sky` what engine.skyOrbSky says. */
+function fakeEngine({ q = '', mode = 'solo', sky = null, indoor = null } = {}) {
+  const data = {};
+  let asked = 0;
+  const engine = {
+    started: true,
+    mode,
+    param: params(q),
+    skyOrbSky: () => { asked++; return sky || {}; },
+    indoorReason: () => indoor,
+    street: { tsid: 'X', layers: [] },
+    setData: (k, v) => { data[k] = v; },
+  };
+  return { engine, data, asked: () => asked };
+}
+
+/** A stand-in for Pixi: containers, sprites and graphics that only hold what the feature sets. */
+function fakePixi() {
+  class Node {
+    constructor() { this.children = []; this.scale = { set() {} }; this.anchor = { set() {} }; this.visible = true; this.alpha = 1; this.x = 0; this.y = 0; }
+    addChild(...c) { this.children.push(...c); return c[0]; }
+    destroy() { this.destroyed = true; }
+  }
+  class Graphics extends Node { circle() { return this; } fill() { return this; } rect() { return this; } poly() { return this; } }
+  class Sprite extends Node { constructor(t) { super(); this.texture = t || { width: 100, height: 100 }; } }
+  return { Container: Node, Sprite, Graphics, Texture: { from: () => ({ width: 100, height: 100 }) } };
+}
+
+describe('sky orb: on by default, the setting and ?skyorb=0 turn it off', () => {
   afterEach(() => resetSkyOrbRun());
 
-  it('no flag, or a flag that is not on, gives no options', () => {
-    assert.equal(skyOrbOptions(params('')), null);
-    assert.equal(skyOrbOptions(params('skyorbstyle=classic&skyorbtime=12')), null);
+  it('no flag gives the look everyone sees; ?skyorb=0 (solo) or the setting off gives none', () => {
+    const look = { style: 'classic', size: 'm', phase: null, hour: null, panel: false, depth: 'auto' };
+    assert.deepEqual(skyOrbOptions(params('')), look);
+    assert.deepEqual(skyOrbOptions(params('skyorb=')), look);
     assert.equal(skyOrbOptions(params('skyorb=0')), null);
-    assert.equal(skyOrbOptions(params('skyorb=')), null);
-    assert.equal(reasonOn(street('GCR10NQRPKJ16H6'), ''), 'off');
+    assert.equal(skyOrbOptions(params('skyorb=off')), null);
+    assert.equal(skyOrbOptions(params(''), { setting: false }), null);
+    // QA: ?skyorb=1 shows it in solo whatever the setting says.
+    assert.deepEqual(skyOrbOptions(params('skyorb=1'), { setting: false }), look);
+    assert.equal(reasonOn(street('GCR10NQRPKJ16H6'), 'skyorb=0'), 'off');
+    assert.equal(reasonOn(street('GCR10NQRPKJ16H6')), null);
   });
 
-  it('the flag on gives the defaults, and each variant reads', () => {
-    assert.deepEqual(skyOrbOptions(params('skyorb=1')), { style: 'classic', size: 'm', phase: null, hour: null, panel: false, depth: 'auto' });
-    assert.deepEqual(
-      skyOrbOptions(params('skyorb=1&skyorbstyle=classic&skyorbsize=l&skyorbmoon=crescent&skyorbtime=19.5&skyorbpanel=1')),
-      { style: 'classic', size: 'l', phase: 'crescent', hour: 19.5, panel: true, depth: 'auto' },
-    );
+  it('each QA variant reads in solo; online every flag is ignored', () => {
+    const q = 'skyorb=1&skyorbstyle=minimal&skyorbsize=l&skyorbmoon=crescent&skyorbtime=19.5&skyorbpanel=1&skyorbdepth=layer';
+    assert.deepEqual(skyOrbOptions(params(q)), { style: 'minimal', size: 'l', phase: 'crescent', hour: 19.5, panel: true, depth: 'layer' });
     assert.deepEqual(skyOrbOptions(params('skyorb=1&skyorbstyle=neon&skyorbsize=xl&skyorbmoon=gibbous&skyorbtime=noon')), { style: 'classic', size: 'm', phase: null, hour: null, panel: false, depth: 'auto' });
+    // Online: the defaults, never a pinned hour; ?skyorb=0 does not turn it off there, the setting does.
+    assert.deepEqual(skyOrbOptions(params(q), { qa: false }), { style: 'classic', size: 'm', phase: null, hour: null, panel: false, depth: 'auto' });
+    assert.deepEqual(skyOrbOptions(params('skyorb=0'), { qa: false })?.style, 'classic');
+    assert.equal(skyOrbOptions(params('skyorb=1'), { qa: false, setting: false }), null);
   });
 
-  it('without the flag the feature asks for no sky, makes no layer and draws nothing', () => {
-    let asked = 0;
-    const data = {};
-    const engine = { started: true, param: () => null, skyOrbSky: () => { asked++; return {}; }, indoorReason: () => { asked++; return null; }, setData: (k, v) => { data[k] = v; } };
+  it('the setting: "Sun and moon in the sky", on unless stored off, on this device only', () => {
+    assert.equal(SKY_ORB_LABEL, 'Sun and moon in the sky');
+    assert.equal(parseSkyOrb(null), true);
+    assert.equal(parseSkyOrb('off'), false);
+    const mem = new Map();
+    const storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
+    const a = createSkyOrbSetting({ win: null, storage });
+    assert.equal(a.get(), true);
+    let told = null;
+    a.onChange((on) => { told = on; });
+    a.set(false);
+    assert.equal(told, false);
+    assert.equal(mem.get('groddle.skyOrb'), 'off');
+    assert.equal(createSkyOrbSetting({ win: null, storage }).get(), false);
+  });
+
+  it('Settings (Modern) and Preferences (Classic) both carry the switch', () => {
+    const modern = readFileSync(join(root, 'public/js/ui/settings-window.js'), 'utf8');
+    assert.match(modern, /switchInput\(doc, 'settings-sky-orb', SKY_ORB_LABEL, opts\.skyOrb \|\| skyOrbSetting\)/);
+    assert.match(modern, /skyOrbControl: 'settings'/);
+    const classic = readFileSync(join(root, 'public/js/classic/classic-prefs.js'), 'utf8');
+    assert.match(classic, /'data-sky-orb-control': 'prefs'/);
+    assert.match(classic, /setSkyOrb\(parts\.skyOrb\.checked\)/);
+    assert.match(classic, /onSkyOrbChange\(sync\)/);
+  });
+
+  it('turned off, the feature asks for no sky, makes no layer and draws nothing', () => {
+    const { engine, data, asked } = fakeEngine({ q: 'skyorb=0' });
     for (let i = 0; i < 5; i++) skyOrbFeature.onTick(16, 0, engine);
-    assert.equal(asked, 0);
+    assert.equal(asked(), 0);
     assert.equal(skyOrbRun().bodies, null);
     assert.equal(skyOrbRun().reason, 'off');
-    assert.deepEqual(data, {});
+    assert.equal(data.skyOrb, 'off');
+    assert.equal(data.skyOrbBodies, '');
+  });
+
+  it('on by default it draws the sun at noon; online the QA flags are ignored (no ?skyorb=0, no pinned hour)', () => {
+    const layer = Object.assign(new (fakePixi().Container)(), { viewW: 1000, viewH: 600, camX: 0, streetW: 1000, layerW: 0, layerH: 0 });
+    // The minimal look (discs of ours) keeps the textures module out of this test.
+    const solo = fakeEngine({ q: 'skyorbstyle=minimal', sky: { hour: 13, followsClock: true, layer } });
+    solo.engine.PIXI = fakePixi();
+    skyOrbFeature.onTick(16, 0, solo.engine);
+    assert.equal(solo.data.skyOrb, 'on');
+    assert.match(solo.data.skyOrbBodies, /^sun@/);
+    assert.equal(layer.children.length, 2, 'two bodies, built once');
+    resetSkyOrbRun();
+    // Online: a sky with its own light, so nothing is built; the options it read are the defaults.
+    const online = fakeEngine({ mode: 'multiplayer', q: 'skyorb=0&skyorbtime=0&skyorbstyle=minimal', sky: { hour: 13, followsClock: false, layer } });
+    skyOrbFeature.onTick(16, 0, online.engine);
+    assert.equal(online.data.skyOrb, 'the sky keeps its own light');
+    assert.deepEqual(skyOrbRun().options, { style: 'classic', size: 'm', phase: null, hour: null, panel: false, depth: 'auto' });
+  });
+
+  it('a frame between asks only moves the bodies with the camera, into kept objects (no garbage)', () => {
+    const layer = Object.assign(new (fakePixi().Container)(), { viewW: 1000, viewH: 600, camX: 0, streetW: 3000, layerW: 0, layerH: 0 });
+    const { engine } = fakeEngine({ q: 'skyorbstyle=minimal', sky: { hour: 13, followsClock: true, layer } });
+    engine.PIXI = fakePixi();
+    skyOrbFeature.onTick(16, 0, engine);
+    const run = skyOrbRun();
+    const shown = run.shown;
+    const out = run.out.sun;
+    const x0 = run.bodies.sun.x;
+    layer.camX = 500;
+    skyOrbFeature.onTick(16, 0, engine);
+    assert.equal(run.shown, shown, 'the QA list is not rebuilt each frame');
+    assert.equal(run.out.sun, out);
+    assert.equal(run.bodies.sun.x, x0 - 100, 'walking 500 px moves it a fifth of that the other way');
+  });
+
+  it('the Settings switch turned off hides it on the next frame', () => {
+    const src = readFileSync(join(root, 'public/js/features/sky-orb-feature.js'), 'utf8');
+    assert.match(src, /onSkyOrbChange\(\(\) => \{ run\.askedAt = -Infinity; \}\)/);
+    assert.match(src, /skyOrbOptions\(\(k\) => engine\.param\?\.\(k\) \?\? null, \{ setting: skyOrbOn\(\), qa: engine\.mode !== 'multiplayer' \}\)/);
   });
 
   it('the street view makes its layer only when asked (street-render.js skyOrbLayer)', () => {
@@ -92,7 +194,7 @@ describe('sky orb: off by default', () => {
 describe('sky orb: only outdoors under a sky that follows the clock', () => {
   afterEach(() => resetSkyOrbRun());
 
-  it('shows on open outdoor streets of the preview list', () => {
+  it('shows on open outdoor streets', () => {
     for (const tsid of ['GA512SK50J52F8M', 'GCR10NQRPKJ16H6', 'GDO2NCNJUR038S7', 'GCR10K3BPJK1U6F', 'GHF583RFVLD3IUE']) {
       assert.equal(reasonOn(street(tsid)), null, tsid);
     }
@@ -104,6 +206,39 @@ describe('sky orb: only outdoors under a sky that follows the clock', () => {
     assert.notEqual(reasonOn(street('GHFHNQ3RFUC3JMI')), null); // Moonlit Grove: painted at night, its own moon
     assert.match(reasonOn({ tsid: 'X', hubId: '86', gradient: { top: 'a0d0ff', bottom: 'ffffff' }, isHouse: true }), /^indoors: a house/);
     assert.match(reasonOn({ tsid: 'X', hubId: '86', gradient: { top: 'a0d0ff', bottom: 'ffffff' }, physics: { setting: { jetpack: true } } }), /^indoors: under water/);
+  });
+
+  it('the home street and a neighbour\'s street have it; a house, its yard, a treehouse room and an apartment do not', () => {
+    const sky = { top: 'a0d0ff', bottom: 'ffffff' };
+    assert.equal(reasonOn({ tsid: 'RH_HOME_EXT', hubId: 'home', homePlace: 'street', gradient: sky }), null);
+    for (const homePlace of ['room']) {
+      assert.match(reasonOn({ tsid: 'RH_HOME_IN', hubId: 'home', homePlace, gradient: sky }), /^indoors: /, homePlace);
+    }
+    assert.match(skyOrbReason({ options: skyOrbOptions(params('')), followsClock: true, indoor: indoorReason({ street: { tsid: 'MPH_12_APT', hubId: 'home' } }), layer: true }), /^indoors: /);
+    // Which home backgrounds offer a layer: the home street's root and a neighbour's street, never the house scene's yard.
+    const homes = readFileSync(join(root, 'public/js/features/homes-feature.js'), 'utf8');
+    assert.equal((homes.match(/root\.skyOrbLayer = land\.skyOrbLayer;/g) || []).length, 1, 'the home street alone');
+    const streetRoot = homes.slice(homes.indexOf('function streetBackground('));
+    assert.match(streetRoot.slice(0, streetRoot.indexOf('\n}\n')), /root\.skyOrbLayer = land\.skyOrbLayer;/);
+    const neighbour = readFileSync(join(root, 'public/js/features/neighbour-scene.js'), 'utf8');
+    assert.match(neighbour, /root\.skyOrbLayer = clockSky\.skyOrbLayer;/);
+    // clockSkyView's layer: over the stars, pinned to the view, with the location view's height and the street's width.
+    const parent = new (fakePixi().Container)();
+    const view = clockSkyView(fakePixi(), parent, { streetW: 2400, horizonY: 0 });
+    const layer = view.skyOrbLayer();
+    assert.equal(view.skyOrbLayer(), layer, 'made once');
+    assert.equal(layer.zIndex, -99.4);
+    view.place(300, 40, 1000, 700, 600);
+    assert.deepEqual([layer.x, layer.y, layer.viewW, layer.viewH, layer.camX, layer.streetW, layer.layerW], [300, 40, 1000, 600, 300, 2400, 0]);
+    const at = orbInSky({ x: 0.5, y: 0.3 }, { vpW: layer.viewW, vpH: layer.viewH, camX: layer.camX, streetW: layer.streetW });
+    assert.ok(at.x > 0 && at.x < 1000 && Math.abs(at.y - 180) < 1e-9, JSON.stringify(at));
+    // A home landscape: the arc spans the sky above its field (horizonY), not the soil the view shows under it.
+    const home = clockSkyView(fakePixi(), new (fakePixi().Container)(), { streetW: 2400, horizonY: 700 });
+    const hl = home.skyOrbLayer();
+    home.place(0, 300, 1280, 800, 800);
+    assert.equal(hl.viewH, 400);
+    home.place(0, 600, 1280, 800, 800);
+    assert.equal(hl.viewH, 800 * 0.35, 'never less than a third of the view or so');
   });
 
   it('a place with its own light keeps it (ownLight: quest rooms, Giants\' memories)', () => {
@@ -121,7 +256,7 @@ describe('sky orb: only outdoors under a sky that follows the clock', () => {
     const data = {};
     const engine = {
       started: true,
-      param: params('skyorb=1'),
+      param: params(''),
       skyOrbSky: () => ({ hour: 12, followsClock: true, layer: {} }),
       indoorReason: () => 'a cave',
       street: { tsid: 'X', layers: [] },
@@ -167,14 +302,14 @@ describe('sky orb: its place follows the clock', () => {
     assert.equal(moon(1).warm, 0);
   });
 
-  it('skyorbtime pins the hour the sky shows (game.js dametimeDisplayNow)', () => {
+  it('skyorbtime pins the hour the sky shows in solo only (game.js dametimeDisplayNow)', () => {
     assert.equal(skyOrbHour('6.5'), 6.5);
     assert.equal(skyOrbHour('24'), 0);
     assert.equal(skyOrbHour('25'), null);
     assert.equal(skyOrbHour('-1'), null);
     assert.deepEqual(pinnedClock(19.75), { hour: 19, minute: 45 });
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
-    assert.match(game, /const orb = skyOrbOptions\(\(k\) => searchParams\(\)\.get\(k\)\);\n\s+if \(orb && orb\.hour !== null\)/);
+    assert.match(game, /const orbHour = GAME_MODE === 'multiplayer' \? null : skyOrbHour\(searchParams\(\)\.get\('skyorbtime'\)\);\n\s+if \(orbHour !== null\)/);
   });
 
   it('rides the farthest painted layer: it scrolls as that layer does, both ways (Austin 2026-12-12)', () => {

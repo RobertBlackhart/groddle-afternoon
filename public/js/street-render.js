@@ -4942,10 +4942,10 @@ export function buildStreetView(street, PIXI, opts = {}) {
     }
     return skyMeteors;
   };
-  // SKY ORB (preview, js/sky-orb.js, features/sky-orb-feature.js): a layer on the view as the stars are, for
-  // the sun and moon of `?skyorb=1`, told each frame where the farthest painted layer (skyLc) stands in the view
-  // so the bodies ride on it (orbInSky). Over the gradient and its stars, behind every street layer, so hills and
-  // trees cover it. Made only when the preview asks for it: without the flag nothing is added.
+  // SKY ORB (js/sky-orb.js, features/sky-orb-feature.js): a layer on the view as the stars are, for the sun and
+  // moon, told each frame where the camera and the farthest painted layer (skyLc) stand in the view (orbInSky).
+  // Over the gradient and its stars, behind every street layer, so hills and trees cover it. Made only when the
+  // feature asks for it: with the sun and moon turned off nothing is added.
   let skyOrbs = null;
   /** The sky orb's layer (made on first ask), its 0,0 the view's top-left; null with no sky. */
   root.skyOrbLayer = () => {

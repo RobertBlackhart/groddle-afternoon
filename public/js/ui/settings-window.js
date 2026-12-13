@@ -18,6 +18,7 @@ import { CLASSIC, MODERN, onUiModeChange, setUiMode, uiState } from '../classic/
 import { CLASSIC_MIN_W, CLASSIC_MIN_H } from '../classic/classic-layout.js?v=0e404893';
 import { NEED_BUBBLES_LABEL, needBubbles } from '../need-bubbles.js?v=d619367f';
 import { NIGHT_TINT_LABEL } from '../night-tint.js?v=1dfc9c89';
+import { SKY_ORB_LABEL, skyOrbSetting } from '../sky-orb-setting.js?v=8869fc68';
 import { STREET_MAP_LABEL } from './street-minimap.js?v=ef7f209c';
 import { LITE_GRAPHICS_CHOICES, LITE_GRAPHICS_LABEL, LITE_GRAPHICS_SHORT_HINT, liteGraphics } from '../lite-memory.js?v=6519a96d';
 import {
@@ -56,6 +57,7 @@ export const SETTINGS_TABS = Object.freeze([
 export const SETTINGS_HINTS = Object.freeze({
   interface: 'Classic is the 2012 look.',
   nightTint: 'Darker at dusk and night.',
+  skyOrb: 'They cross the sky with the game clock.',
   needBubbles: 'What the nearest animals and trees need, without pointing.',
   streetMap: 'A small map in the corner. Shift+M.',
   zoomKeys: 'The - = and 0 keys zoom the world.',
@@ -166,7 +168,7 @@ function segmented(doc, name, choices, { get, set }) {
 /**
  * The Settings window. `opts` (js/ui/topbar.js installTopBar):
  *   zoomRow(): { row, input, draw } the Zoom slider (topbar zoomSlider, id settings-zoom)
- *   nightTint, streetMap, zoomKeys, bagPacking, routes: { get, set, onChange } (routes: js/route-pref.js's own when not given)
+ *   nightTint, streetMap, zoomKeys, bagPacking, routes, skyOrb: { get, set, onChange } (routes, skyOrb: their modules' own when not given)
  *   audio: { levels(), setLevel(kind, 0..100), background: { get, set, onChange }, otherMusic: { get, set } }
  *   phone: a phone (no Interface, Street map or Zoom keys; the stick's switch; a bottom sheet)
  *   labels: { zoomKeys } the Zoom keys words (js/world-zoom.js)
@@ -248,6 +250,12 @@ export function createSettingsWindow(doc, opts = {}) {
       const s = switchInput(doc, 'settings-night-tint', NIGHT_TINT_LABEL, opts.nightTint);
       draws.push(s.draw);
       box.append(settingRow(doc, { title: NIGHT_TINT_LABEL, hint: SETTINGS_HINTS.nightTint, control: s.input, data: { nightTintControl: 'settings' } }));
+    }
+    // The sun and moon (js/sky-orb-setting.js, ours): on by default, off hides them at once.
+    {
+      const s = switchInput(doc, 'settings-sky-orb', SKY_ORB_LABEL, opts.skyOrb || skyOrbSetting);
+      draws.push(s.draw);
+      box.append(settingRow(doc, { title: SKY_ORB_LABEL, hint: SETTINGS_HINTS.skyOrb, control: s.input, data: { skyOrbControl: 'settings' } }));
     }
     // #963: the 2011 rule on a computer (a phone already shows them nearby): js/need-bubbles.js.
     if (!phone) {

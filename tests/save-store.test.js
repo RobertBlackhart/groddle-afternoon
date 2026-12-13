@@ -41,9 +41,9 @@ import { persist as persistTrade } from '../public/js/features/trade-feature.js?
 import { persist as persistFeat } from '../public/js/features/solo-feats-feature.js?v=d248795e';
 import { persist as persistMayhem } from '../public/js/features/mayhem-feature.js?v=d84f2bbd';
 import { mpPersist as persistCrowns } from '../public/js/features/crowns-feature.js?v=748e329b';
-import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=754e2b81';
-import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=c82df261';
-import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=8a9a3aa3';
+import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=fcb5f07e';
+import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=a6970357';
+import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=f7ed57a2';
 import { persist as persistDrops } from '../public/js/features/drops-mp-feature.js?v=d983163f';
 import { createOnlineRequests } from '../public/js/online-request.js?v=5fa7a635';
 import { AUDIO_MUTED_KEY } from '../public/js/audio-pref.js?v=683f27c8';
@@ -1086,6 +1086,7 @@ describe('every save read and write goes through the store', () => {
   // js/classic/ui-mode.js keeps the interface (Modern or Classic) and its window size, a device preference;
   // js/world-zoom.js keeps the world zoom (Wide to Original), a device preference;
   // js/night-tint.js keeps whether the world darkens with the game clock, a device preference;
+  // js/sky-orb-setting.js keeps whether the sun and moon cross the sky (Settings' "Sun and moon in the sky"), a device preference;
   // js/need-bubbles.js keeps whether a computer shows the nearest animals' and trees' needs without pointing (#963), a device preference;
   // js/ui/street-minimap.js keeps whether the street map shows (G370), a device preference;
   // js/phone/companion.js is the phone page, not the game: it keeps a touch tablet's choice to open the game (groddle-play-device) and sets the one-load Play the game flag (sessionStorage groddle-play-once);
@@ -1108,7 +1109,7 @@ describe('every save read and write goes through the store', () => {
   // js/home-night.js reads and keeps the homes-at-night flag (groddle.homeNight, on by default since v0.101.0) for this device, never a save.
   // js/home-arrange.js keeps Decorate's and Cultivate's grid and guides (groddle.arrange, arrangeStorage) for this device, never a save.
   // js/safe-graphics.js remembers that graphics were lost for good (groddle.safeGraphics: auto) for this device, so the next visit starts in Safe graphics mode (#1000), never a save.
-  const ALLOWED = new Set(['js/home-arrange.js', 'js/safe-graphics.js', 'js/home-night.js', 'js/features/slash-commands-feature.js', 'js/edge-review-qa.js', 'js/lite-memory.js', 'js/buddies.js', 'js/touch-controls.js', 'js/shared-patches.js', 'js/ui/quest-sheet.js', 'js/ui/projects-sheet.js', 'js/ui/featured-project.js', 'js/save-store.js', 'js/practice-mode.js', 'js/audio-pref.js', 'js/online-boot.js', 'js/features/groups-feature.js', 'js/ui/social-drawer.js', 'js/classic/ui-mode.js', 'js/world-zoom.js', 'js/night-tint.js', 'js/need-bubbles.js', 'js/ui/street-minimap.js', 'js/builder/editor.js', 'js/builder/maker-demo.js', 'js/phone/companion.js', 'js/save-claim.js', 'js/whats-new.js', 'js/renderer-fallback.js', 'js/make-filter-pref.js']);
+  const ALLOWED = new Set(['js/home-arrange.js', 'js/safe-graphics.js', 'js/home-night.js', 'js/features/slash-commands-feature.js', 'js/edge-review-qa.js', 'js/lite-memory.js', 'js/buddies.js', 'js/touch-controls.js', 'js/shared-patches.js', 'js/ui/quest-sheet.js', 'js/ui/projects-sheet.js', 'js/ui/featured-project.js', 'js/save-store.js', 'js/practice-mode.js', 'js/audio-pref.js', 'js/online-boot.js', 'js/features/groups-feature.js', 'js/ui/social-drawer.js', 'js/classic/ui-mode.js', 'js/world-zoom.js', 'js/night-tint.js', 'js/need-bubbles.js', 'js/sky-orb-setting.js', 'js/ui/street-minimap.js', 'js/builder/editor.js', 'js/builder/maker-demo.js', 'js/phone/companion.js', 'js/save-claim.js', 'js/whats-new.js', 'js/renderer-fallback.js', 'js/make-filter-pref.js']);
 
   it('game.js and js/ make no direct localStorage or sessionStorage calls', () => {
     const offenders = [];

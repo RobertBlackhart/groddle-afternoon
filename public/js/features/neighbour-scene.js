@@ -18,7 +18,7 @@ import { sharpRoomDeco } from '../deco-hires.js?v=44d29109';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=a64bdda6';
 import { anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
 import { farLayerTint } from '../sky-clock.js?v=98daf61b';
-import { clockSkyView } from '../sky-clock-view.js?v=18c00193';
+import { clockSkyView } from '../sky-clock-view.js?v=a227e6d3';
 
 const DECO = 'assets/decos/groddle/';
 /** The widest view the parallax layers must cover (js/landscape-reach.js). */
@@ -316,6 +316,9 @@ export function buildNeighbourBackground(PIXI, neighbour) {
   const clockSky = clockSkyView(PIXI, root, {
     starZ: -99.5,
     meteorZ: parallax.length > 1 ? -89.5 : -98.5,
+    orbZ: -99.4,
+    streetW: width,
+    horizonY: 586, // the field's top (drawn just above)
     paint: (next) => {
       paintSkyCanvas(skyPaint.canvas, next ? [[0, next.stops[0]], [next.at, next.stops[1]], [1, next.stops[2]]] : [[0, style.sky[0]], [1, style.sky[1]]]);
       skyPaint.texture.source?.update?.();
@@ -332,6 +335,8 @@ export function buildNeighbourBackground(PIXI, neighbour) {
   root.setSkyLook = clockSky.setSkyLook;
   root.skyLookNow = clockSky.skyLookNow;
   root.meteorLayer = clockSky.meteorLayer;
+  // The sun and moon (features/sky-orb-feature.js): a neighbour's street is open sky, as your own home street.
+  root.skyOrbLayer = clockSky.skyOrbLayer;
 
   root.worldH = NEIGHBOUR_SCENE.groundY + 102;
   root.updateParallax = (camX, camY, vpW, vpH, skyH = vpH) => {
@@ -340,7 +345,7 @@ export function buildNeighbourBackground(PIXI, neighbour) {
     sky.width = vpW;
     sky.height = skyH;
     for (const lc of parallax) lc.x = camX * (1 - lc.parallaxF);
-    clockSky.place(camX, camY, vpW, skyH);
+    clockSky.place(camX, camY, vpW, skyH, vpH);
   };
   return root;
 }
