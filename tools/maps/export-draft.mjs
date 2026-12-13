@@ -35,7 +35,7 @@ import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { PLAYER_HUB_ID, PLAYER_LIMITS } from '../../public/js/builder/limits.js?v=f8eb9de1';
-import { validateZone } from '../../public/js/builder/validate.js?v=653663f9';
+import { validateZone } from '../../public/js/builder/validate.js?v=5138976c';
 import { PLAYER_ART_LICENCE, PLAYER_ART_ORIGIN, isPlayerArtName } from '../../public/js/builder/player-art.js?v=f7426e2d';
 
 export const PACK_FORMAT = 'groddle-map-pack/1';

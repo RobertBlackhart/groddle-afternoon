@@ -41,7 +41,7 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=cd117abb';
+} from '../public/js/street-ecology.js?v=ab2de5ce';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=b305b14d';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=7ce163c8';

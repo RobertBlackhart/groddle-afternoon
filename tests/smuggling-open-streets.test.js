@@ -23,8 +23,8 @@ import {
   sourceKey,
 } from '../public/js/smuggling.js?v=2fde7da3';
 import { applyStreetIndex, resolveIndexTsid } from '../public/js/street-loader.js?v=7ce163c8';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=da9fce11';
-import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=6d84f00c';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=6e977eb1';
+import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=16253416';
 import { createInventory, addItem } from '../public/js/inventory.js?v=222eac99';
 
 const PUB = join(import.meta.dirname, '..', 'public');

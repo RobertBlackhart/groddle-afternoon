@@ -55,18 +55,18 @@ import { ensureStreetIndex } from '../street-loader.js?v=7ce163c8';
 import { priceText } from '../price.js?v=35cd2331';
 import { pluralize } from '../words.js?v=274023af';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, packStamp, removeItem } from '../inventory.js?v=222eac99';
-import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=2611fde7';
-import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../street-ecology.js?v=cd117abb';
-import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=87a16bb8';
+import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=2c6214be';
+import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../street-ecology.js?v=ab2de5ce';
+import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=00456701';
 import { floorRun } from '../street-spirits.js?v=ba45c170';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { signArmWidth } from '../street-render.js?v=b4513a88';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { getSkillCatalog } from '../content-catalogs.js?v=221fcd94';
-import { listRecipesProducing } from '../making.js?v=6315b880';
+import { listRecipesProducing } from '../making.js?v=b9a63c0f';
 import { GIANTS } from '../shrines.js?v=c55ca837';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=f55bef66';
+import { teleportationFeature } from './teleportation-feature.js?v=65801510';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -128,7 +128,7 @@ import {
 } from '../street-jobs.js?v=75f61e88';
 import { gateTerms } from '../subway.js?v=132d381e';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=cb5924e7';
+import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=cde315f3';
 import { fewestClosures, loadStreetGraph, reachableStreets, roadJoins, streetGraph, worldRoads } from '../street-graph.js?v=3ef25a3e';
 import { doorKeysHeld } from '../doors.js?v=051fa645';
 import { openWorld } from '../open-roads.js?v=599eedb9';
@@ -171,10 +171,10 @@ import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=3876d3b4';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=fc9de516';
 import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_OWNER_PLATE, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=ace1c13a';
 import { HALL_ART_BUILDINGS, HALL_LIBRARY, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun, hallUpgradeId } from '../group-hall-upgrades.js?v=6c6d4ed3';
-import { hallDemo, hallDemoRows } from '../hall-demo.js?v=d1d5f861';
+import { hallDemo, hallDemoRows } from '../hall-demo.js?v=79d9f185';
 import { HALL_STREET_TEXT, hallStreetOf, hallStreetJob, memberHallGroup } from '../group-hall-street.js?v=7ac4a39d';
-import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=a8e9c92a';
-import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=61fb4331';
+import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=a85f864c';
+import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=3b511df3';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=44d29109';
 import { signWords } from '../deco-sign.js?v=9fc97969';
 import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=436ee8d0';

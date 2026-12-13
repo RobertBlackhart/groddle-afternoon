@@ -14,10 +14,10 @@ import { after, before, describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=da9fce11';
-import { streetSpiritsFeature } from '../public/js/features/street-spirits-feature.js?v=d7577bc3';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=6e977eb1';
+import { streetSpiritsFeature } from '../public/js/features/street-spirits-feature.js?v=80cf6736';
 import { soloNeed } from '../public/js/street-jobs.js?v=75f61e88';
-import { createToolConditionState } from '../public/js/tools.js?v=2611fde7';
+import { createToolConditionState } from '../public/js/tools.js?v=2c6214be';
 import {
   JOB_INDICATOR_TEXT,
   flipAlpha,

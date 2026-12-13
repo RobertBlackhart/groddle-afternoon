@@ -29,7 +29,7 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=cd117abb';
+} from '../public/js/street-ecology.js?v=ab2de5ce';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=75f61e88';
 import { creatureRequests, setCreatureEcology } from './build-realtime-objects.mjs';

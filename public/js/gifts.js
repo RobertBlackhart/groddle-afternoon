@@ -32,7 +32,7 @@
  */
 
 import { itemName as nameOfItem } from './item-names.js?v=ffd6ee66';
-import { cleanCopyTag } from './tools.js?v=2611fde7';
+import { cleanCopyTag } from './tools.js?v=2c6214be';
 import { noteArrivedWords } from './copy-tags.js?v=855a15c5';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 import { keptLine } from './kept-with-you.js?v=62cbfd95';

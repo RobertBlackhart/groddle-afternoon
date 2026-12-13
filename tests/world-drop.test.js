@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { WORLD_DROP_RULES, dropFor, dropRulesFor, dropTip } from '../public/js/world-drop.js?v=1e5a6cfc';
-import { overAt, runDrop } from '../public/js/features/world-drop-feature.js?v=742a1313';
+import { overAt, runDrop } from '../public/js/features/world-drop-feature.js?v=e6818096';
 
 const root = join(import.meta.dirname, '..');
 const pub = (f) => readFileSync(join(root, 'public', f), 'utf8');

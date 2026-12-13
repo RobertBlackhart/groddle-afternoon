@@ -10,7 +10,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MAIL_SUBJECTS, createMailboxState, deliverMail, mailTitle, normalizeMailboxState, seedMailbox, sendMail } from '../public/js/mailbox.js?v=27d31a3a';
-import { deliveryMail, mailSubject } from '../public/js/auctions.js?v=d4b29dab';
+import { deliveryMail, mailSubject } from '../public/js/auctions.js?v=242053aa';
 import { NEIGHBOURS, doChore, normalizeNeighbourState, postNoteReply, visitorLetter } from '../public/js/neighbours.js?v=13f35acd';
 import { PLAYER_MAIL_TEXT, letterRow } from '../public/js/player-mail.js?v=41012f73';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';

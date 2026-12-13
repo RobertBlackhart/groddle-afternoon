@@ -14,8 +14,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RESULT_FLOAT_MAX_CHARS, resultLineRoute } from '../public/js/verb-result-route.js?v=61b4fc9d';
-import { runVerb } from '../public/content.js?v=767763cf';
-import { createMineRock } from '../public/js/mining.js?v=06f9ae58';
+import { runVerb } from '../public/content.js?v=ba7ee275';
+import { createMineRock } from '../public/js/mining.js?v=5b4e3957';
 import { createInventory } from '../public/js/inventory.js?v=222eac99';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

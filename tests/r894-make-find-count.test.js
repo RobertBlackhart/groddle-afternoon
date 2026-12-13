@@ -10,11 +10,11 @@ import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { VENDOR_FINDER_TEXT, kindsSelling, vendorKinds } from '../public/js/vendor-finder.js?v=4a20e1e5';
-import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=78e6ee59';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=cd117abb';
+import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=ff3a864a';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=ab2de5ce';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=7ce163c8';
 import { MAKE_COUNT_FALLBACK, clampMakeCount, haveLine, ingredientNeed, makeCountCap, makeCountFits, makeTooManyLine } from '../public/js/make-ingredients.js?v=a99b248e';
-import { DEFAULT_TASK_LIMIT } from '../public/js/making.js?v=6315b880';
+import { DEFAULT_TASK_LIMIT } from '../public/js/making.js?v=b9a63c0f';
 
 const PUB = new URL('../public/', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, PUB), 'utf8');

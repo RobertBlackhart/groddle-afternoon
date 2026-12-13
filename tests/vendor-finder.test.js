@@ -9,12 +9,12 @@ import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { VENDOR_FINDER_TEXT, vendorFinderRows, vendorKinds, vendorRowWhere } from '../public/js/vendor-finder.js?v=4a20e1e5';
-import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=78e6ee59';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=cd117abb';
+import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=ff3a864a';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=ab2de5ce';
 import { findRoute } from '../public/js/map-routes.js?v=1935d37f';
 import { streetGraph } from '../public/js/street-graph.js?v=3ef25a3e';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=7ce163c8';
-import { selectVendorProfile } from '../public/js/vendor.js?v=2e89ab26';
+import { selectVendorProfile } from '../public/js/vendor.js?v=bd4cee20';
 
 const PUB = new URL('../public/', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, PUB), 'utf8');

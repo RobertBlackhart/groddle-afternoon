@@ -11,7 +11,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const { MODES_AIR_FADE_MS, modesAirborne } = await import('../public/js/features/homes-feature.js?v=dbc07a4a');
+const { MODES_AIR_FADE_MS, modesAirborne } = await import('../public/js/features/homes-feature.js?v=ab6e9f11');
 
 const ROOT = join(import.meta.dirname, '..');
 const src = readFileSync(join(ROOT, 'public/js/features/homes-feature.js'), 'utf8');

@@ -52,13 +52,13 @@ import { countItem, removeItem } from '../inventory.js?v=222eac99';
 import { emotionalBearAnimationUrl } from '../emotional-bear.js?v=982d25a0';
 import { gainMetabolic, loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
-import { ensureQuestOfferState } from '../quest-offers.js?v=9247f991';
+import { ensureQuestOfferState } from '../quest-offers.js?v=37307f49';
 import { gameDayIndex, getMusicblock, isMusicblock } from '../musicblocks.js?v=3587e3f2';
 import { CONCH, CONCH_CLASS, CONCH_QUEST, conchHeardFor, conchVerbsOpen } from '../conch.js?v=846ffad2';
 import { GAME_DAY_MS } from '../game-day.js?v=1d62b128';
 import { playSheetOverlay } from '../overlay-art.js?v=03f6e4ae';
 import { showRainbow, rainbowSound } from '../overlays.js?v=65ffca81';
-import { copyFromLedger, spendCopyCharge } from '../copy-charges.js?v=d81315db';
+import { copyFromLedger, spendCopyCharge } from '../copy-charges.js?v=2a52b5a5';
 import {
   BEAR,
   CHARADES_BUFF,

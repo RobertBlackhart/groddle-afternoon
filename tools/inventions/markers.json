@@ -1114,8 +1114,7 @@
     "ours: (source): candy canes by the signposts, and (ours: Glitch had no snow code) snow in spells; the": "glitchmas-snow-spells",
     "ours: * SNOW IN SPELLS (ours, Austin 2026-12-12: \"It shouldn't always be on\";": "glitchmas-snow-spells",
     "ours: // G1195 (ours):": "new-ur-countdown",
-    "ours: // G982 (ours):": "pot-luck-costumes",
-    "remake-own: || '').trim().slice(0, 300)); // the remake's own word filter": "word-filter"
+    "ours: // G982 (ours):": "pot-luck-costumes"
   },
   "public/js/features/seats-feature.js": {
     "glitch-had-none: * Sit, lie down and nap on home furniture (ours: Glitch had no sit or lie pose; players asked": "sit-lie-nap-on-furniture",

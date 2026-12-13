@@ -40,10 +40,10 @@ globalThis.document = {
 };
 globalThis.requestAnimationFrame ||= () => 0;
 
-const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=2017ab07');
+const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=a54b4e6c');
 const { createInventory, addItem, countItem } = await import('../public/js/inventory.js?v=222eac99');
 const { SEASON_DATA } = await import('../public/js/seasons-data.js?v=b5174bc9');
-const { bindToolInventory, cleanCopyTag, copyTags, createToolConditionState, leavingCopyTag, normalizeToolConditionState, receiveToolCopies, receiveToolCopy, takeToolCopy } = await import('../public/js/tools.js?v=2611fde7');
+const { bindToolInventory, cleanCopyTag, copyTags, createToolConditionState, leavingCopyTag, normalizeToolConditionState, receiveToolCopies, receiveToolCopy, takeToolCopy } = await import('../public/js/tools.js?v=2c6214be');
 const { closeNoteView } = await import('../public/js/note-view.js?v=e6c257ae');
 const { keptLine } = await import('../public/js/kept-with-you.js?v=62cbfd95');
 const { CARD_TEXT } = await import('../public/js/glitchmas-cards.js?v=da519401');

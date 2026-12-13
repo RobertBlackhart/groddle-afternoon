@@ -24,7 +24,7 @@ import {
   TRANT_META,
   trantHarvestResponse,
 } from '../public/js/trants.js?v=cf0fe1a3';
-import { getVerbsFor, runVerb } from '../public/content.js?v=767763cf';
+import { getVerbsFor, runVerb } from '../public/content.js?v=ba7ee275';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../public');
 

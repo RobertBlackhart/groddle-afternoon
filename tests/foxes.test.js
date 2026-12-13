@@ -30,17 +30,17 @@ import {
   rangerGreeting,
   splitConversation,
   stepFox,
-} from '../public/js/foxes.js?v=db4c5ffe';
-import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=2611fde7';
+} from '../public/js/foxes.js?v=224bdfdd';
+import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=2c6214be';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=222eac99';
 import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=221fcd94';
 import {
   isPreserveRow,
   preserveEcologyEntry,
-} from '../public/js/features/foxes-feature.js?v=b0078f93';
-import { wildlifeFor } from '../public/js/wildlife.js?v=acfaf1d7';
+} from '../public/js/features/foxes-feature.js?v=85cf3eaf';
+import { wildlifeFor } from '../public/js/wildlife.js?v=09a906b2';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
-import { foxesFeature } from '../public/js/features/foxes-feature.js?v=b0078f93';
+import { foxesFeature } from '../public/js/features/foxes-feature.js?v=85cf3eaf';
 import { bubbleMs, readMs } from '../public/js/read-time.js?v=3151fb1a';
 
 const ecology = JSON.parse(readFileSync(new URL('../public/assets/content/street-ecology.json', import.meta.url)));
