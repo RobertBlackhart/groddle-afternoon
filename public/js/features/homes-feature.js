@@ -433,8 +433,8 @@ import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPla
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=49d87b54';
 import { YARD_WALL_DX } from '../yard-wander.js?v=7262bb16';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=44ed8e9b';
-import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=b1ac7ef6';
-import { lookOwnOrb } from '../sky-orb.js?v=67bee496';
+import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=b2ae9bbc';
+import { lookOwnOrb } from '../sky-orb.js?v=244153ff';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentShotFrame, apartmentFloorLines, apartmentWalls, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=775ee170';
@@ -1737,12 +1737,16 @@ function interiorBackground(engine, opts = {}) {
       // The yard runs left from the house: what stands in its field is counted from there.
       lot: { left: x0, right: null },
     });
-    root.updateParallax = (camX, camY, vpW, vpH, skyH = vpH) => land.update(camX, camY, vpW, skyH);
+    root.updateParallax = (camX, camY, vpW, vpH, skyH = vpH) => land.update(camX, camY, vpW, skyH, vpH);
     // #749 at home: the back yard's sky follows the clock, seen from the yard or the room.
     root.skyGradient = land.skyGradient;
     root.setSkyLook = land.setSkyLook;
     root.skyLookNow = land.skyLookNow;
     root.meteorLayer = land.meteorLayer;
+    // The sun and moon (features/sky-orb-feature.js) over the back yard as over the home street (Austin 2026-12-13:
+    // "back yards get the sun and moon too"), riding the yard style's farthest layer; never from the room (indoors),
+    // and never over a yard that paints its own moon (Uralia's: skyGradient.ownOrb).
+    root.skyOrbLayer = land.skyOrbLayer;
   }
   // #749 at home: the house with its yard ('yard': the room from houseX on is indoors), or a Tower floor.
   root.homePlace = opts.yard ? 'yard' : 'room';
@@ -3124,7 +3128,7 @@ export function drawLandscape(engine, root, style, seed, { width, groundY, lift,
   const clockSky = clockSkyView(PIXI, root, {
     starZ: -99.5,
     meteorZ: style.layers.length > 1 ? -89.5 : -98.5,
-    // The sun and moon (sky-orb.js), when the scene offers them (the home street only): over the stars, behind the layers.
+    // The sun and moon (sky-orb.js), when the scene offers them (the home street and the back yard): over the stars, behind the layers.
     orbZ: -99.4,
     streetW: width,
     horizonY: fieldTop,
@@ -3282,7 +3286,7 @@ function streetBackground(engine, styleKey, houseStyle = 'cottage', { staff = fa
   root.setSkyLook = land.setSkyLook;
   root.skyLookNow = land.skyLookNow;
   root.meteorLayer = land.meteorLayer;
-  // The sun and moon (features/sky-orb-feature.js): the home street is open sky; the house's yard and rooms are not offered one.
+  // The sun and moon (features/sky-orb-feature.js): the home street is open sky, as the back yard is (interiorBackground).
   root.skyOrbLayer = land.skyOrbLayer;
   root.houseDoorX = doorX;
   root.houseSignX = signX;

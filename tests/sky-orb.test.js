@@ -2,7 +2,7 @@
  * SKY ORB (Austin 2026-12-12: "include ... the sun/moon in the next release"): a sun by day and a moon by night crossing
  * an outdoor street's sky with the clock, on for everyone, solo and online. Pins: on by default; Settings' "Sun and
  * moon in the sky" and, in solo only, `?skyorb=0` turn it off (no layer, nothing drawn); the QA flags are ignored
- * online; the home street and a neighbour's street have it, a house's yard and rooms do not; a frame between asks
+ * online; the home street, a house's back yard and a neighbour's street have it, a house's rooms do not; a frame between asks
  * makes no garbage; it shows only outdoors under a clock-following sky (the snow's indoorReason, the sky
  * clock's ownSkyReason, a street's own painted sun or moon); its place follows the game hour (rises left at dawn,
  * highest near midday, sets right at dusk, the moon by night) and fades at the horizon; `skyorbtime` pins the hour.
@@ -34,15 +34,16 @@ import {
   OWN_ORB_DECOS,
   ORB_SKY_H,
   ORB_TOP,
-} from '../public/js/sky-orb.js?v=67bee496';
-import { EXTERIOR_STYLES } from '../public/js/home-styles-data.js?v=04ec2420';
-import { SCENE_STYLES } from '../public/js/features/neighbour-scene.js?v=47fec7d1';
+} from '../public/js/sky-orb.js?v=244153ff';
+import { EXTERIOR_STYLES, INTERIOR_STYLES } from '../public/js/home-styles-data.js?v=04ec2420';
+import { yardLook } from '../public/js/home-styles.js?v=aff8ab1c';
+import { SCENE_STYLES } from '../public/js/features/neighbour-scene.js?v=3076f23b';
 import { indoorReason } from '../public/js/indoors.js?v=b1645f19';
 import { skyFollowsClock } from '../public/js/sky-clock.js?v=98daf61b';
 import { SKY_ORB_LABEL, createSkyOrbSetting, parseSkyOrb } from '../public/js/sky-orb-setting.js?v=8869fc68';
-import { clockSkyView, farOrbLayer } from '../public/js/sky-clock-view.js?v=b1ac7ef6';
+import { clockSkyView, farOrbLayer } from '../public/js/sky-clock-view.js?v=b2ae9bbc';
 import { parallaxLayerOffset } from '../public/js/street-render.js?v=a722e579';
-import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=3ac382c9';
+import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=2a1ec18a';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));
@@ -216,18 +217,24 @@ describe('sky orb: only outdoors under a sky that follows the clock', () => {
     assert.match(reasonOn({ tsid: 'X', hubId: '86', gradient: { top: 'a0d0ff', bottom: 'ffffff' }, physics: { setting: { jetpack: true } } }), /^indoors: under water/);
   });
 
-  it('the home street and a neighbour\'s street have it; a house, its yard, a treehouse room and an apartment do not', () => {
+  it('the home street, the back yard and a neighbour\'s street have it; a house\'s room, a treehouse room and an apartment do not', () => {
     const sky = { top: 'a0d0ff', bottom: 'ffffff' };
     assert.equal(reasonOn({ tsid: 'RH_HOME_EXT', hubId: 'home', homePlace: 'street', gradient: sky }), null);
+    assert.equal(reasonOn({ tsid: 'RH_HOME_IN', hubId: 'home', homePlace: 'yard', gradient: sky }), null);
     for (const homePlace of ['room']) {
       assert.match(reasonOn({ tsid: 'RH_HOME_IN', hubId: 'home', homePlace, gradient: sky }), /^indoors: /, homePlace);
     }
     assert.match(skyOrbReason({ options: skyOrbOptions(params('')), followsClock: true, indoor: indoorReason({ street: { tsid: 'MPH_12_APT', hubId: 'home' } }), layer: true }), /^indoors: /);
-    // Which home backgrounds offer a layer: the home street's root and a neighbour's street, never the house scene's yard.
+    // Which home backgrounds offer a layer: the home street's root, the house scene's back yard (Austin 2026-12-13:
+    // "back yards get the sun and moon too") and a neighbour's street; never a Tower floor, the apartment or the treehouse.
     const homes = readFileSync(join(root, 'public/js/features/homes-feature.js'), 'utf8');
-    assert.equal((homes.match(/root\.skyOrbLayer = land\.skyOrbLayer;/g) || []).length, 1, 'the home street alone');
+    assert.equal((homes.match(/root\.skyOrbLayer = land\.skyOrbLayer;/g) || []).length, 2, 'the home street and the back yard');
     const streetRoot = homes.slice(homes.indexOf('function streetBackground('));
     assert.match(streetRoot.slice(0, streetRoot.indexOf('\n}\n')), /root\.skyOrbLayer = land\.skyOrbLayer;/);
+    const houseRoot = homes.slice(homes.indexOf('function interiorBackground('));
+    const yardPart = houseRoot.slice(houseRoot.indexOf('if (opts.yard) {'), houseRoot.indexOf("root.homePlace = opts.yard ? 'yard' : 'room';"));
+    assert.match(yardPart, /root\.skyOrbLayer = land\.skyOrbLayer;/, 'only with the yard: a Tower floor has none');
+    assert.equal((homes.match(/root\.skyOrbLayer = clockSky\.skyOrbLayer;/g) || []).length, 0, 'the apartment and the treehouse draw no parallax');
     const neighbour = readFileSync(join(root, 'public/js/features/neighbour-scene.js'), 'utf8');
     assert.match(neighbour, /root\.skyOrbLayer = clockSky\.skyOrbLayer;/);
     // clockSkyView's layer: over the stars, pinned to the view, with the location view's height and the street's width.
@@ -511,6 +518,51 @@ describe('sky orb: its place follows the clock', () => {
     assert.match(homes, /far: farOrbLayer\(style\.layers\),/);
     const neighbour = readFileSync(join(root, 'public/js/features/neighbour-scene.js'), 'utf8');
     assert.match(neighbour, /far: farOrbLayer\(style\.layers\),/);
+  });
+
+  it('a back yard has it, riding its style\'s farthest layer; a yard that paints its own moon keeps it (Austin 2026-12-13)', () => {
+    // Every yard style (houses_style_set inside the house): where ours shows, and why not where it does not.
+    const hex6 = (n) => n.toString(16).padStart(6, '0');
+    const outcome = {};
+    for (const row of INTERIOR_STYLES.filter((r) => r.built)) {
+      const look = yardLook(row.key);
+      const yard = { tsid: 'RH_HOME_IN', hubId: 'home', homePlace: 'yard', gradient: { top: hex6(look.sky[0]), bottom: hex6(look.sky[look.sky.length - 1]) }, ownStars: Boolean(look.stars), ownOrb: lookOwnOrb(look) };
+      const why = reasonOn(yard);
+      const kind = why === null ? 'ours' : /paints its own/.test(why) ? 'painted' : /keeps its own light/.test(why) && !skyFollowsClock(yard) ? 'own sky' : why;
+      (outcome[kind] ||= []).push(row.key);
+      if (why !== null) continue;
+      // It rides the yard's farthest layer: a walk moves it on screen exactly as that layer's pieces move
+      // (drawLandscape: a layer at camX * (1 - f) in the world), never with the avatar.
+      const far = farOrbLayer(look.layers);
+      assert.ok(far && far.f === Math.min(...look.layers.map((l) => l.f)), row.key);
+      const view = clockSkyView(fakePixi(), new (fakePixi().Container)(), { streetW: 2200, horizonY: 600, far });
+      const layer = view.skyOrbLayer();
+      const at = { x: 0.4, y: 0.3 };
+      const seen = (camX) => {
+        view.place(camX, 200, 1352, 802, 741);
+        return orbInSky(at, { layerX: layer.layerX, layerW: layer.layerW, vpW: layer.viewW, vpH: layer.viewH, camX: layer.camX, streetW: layer.streetW }).x;
+      };
+      const pieceOnScreen = (camX) => camX * (1 - far.f) - camX;
+      const moved = seen(0) - seen(600);
+      assert.ok(Math.abs(moved - (pieceOnScreen(0) - pieceOnScreen(600))) < 1e-9, `${row.key}: a 600 px walk moved it ${moved}`);
+      assert.ok(moved > 0 && moved < 600 * 0.11, `${row.key}: far off, it barely drifts (${moved})`);
+    }
+    assert.deepEqual(outcome.painted, ['uralia_int_2_hor_high'], 'Uralia\'s yard paints the crescent `moon`');
+    assert.equal(outcome.ours.length, 25, outcome.ours.join(' '));
+    assert.equal(outcome['own sky'].length, 10, outcome['own sky'].join(' '));
+    assert.deepEqual(Object.keys(outcome).sort(), ['ours', 'own sky', 'painted']);
+    // Both moon-painting yards are known: the second (uralia_int_3) has its own night sky as well.
+    assert.deepEqual(INTERIOR_STYLES.filter((r) => lookOwnOrb(yardLook(r.key))).map((r) => r.key), ['uralia_int_2_hor_high', 'uralia_int_3__high']);
+    // The yard's sky hands its painted moon on (game.js homeSkyFields reads skyGradient.ownOrb), and its arc spans the
+    // sky over its field with the location view's height, as on the home street.
+    const homes = readFileSync(join(root, 'public/js/features/homes-feature.js'), 'utf8');
+    const houseRoot = homes.slice(homes.indexOf('function interiorBackground('));
+    const yardPart = houseRoot.slice(0, houseRoot.indexOf("root.homePlace = opts.yard ? 'yard' : 'room';"));
+    assert.match(yardPart, /root\.skyGradient = land\.skyGradient;/);
+    assert.match(yardPart, /land\.update\(camX, camY, vpW, skyH, vpH\)/);
+    // In the house's room the place is indoors (no sun or moon from there), out in the yard it is not.
+    assert.match(indoorReason({ street: { tsid: 'RH_HOME_IN', hubId: 'home', homePlace: 'yard' }, place: 'room' }) || '', /room/);
+    assert.equal(indoorReason({ street: { tsid: 'RH_HOME_IN', hubId: 'home', homePlace: 'yard' }, place: 'yard' }), null);
   });
 
   it('the moon\'s phase, and each style\'s art (Tiny Speck decos where a look has one)', () => {

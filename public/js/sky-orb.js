@@ -34,8 +34,10 @@
  * moon seems to follow them around": v0.107.0 shipped the slow depth of its own, ORB_DEPTH, a tenth to a fifth of
  * the camera's travel, which read as following you; the layer is the default again, `skyorbdepth=auto` the old one).
  *
- * The home street (homes-feature.js, its clockSkyView) and a neighbour's street from the Visiting Stone have it too;
- * a house's room, its back yard, a treehouse room and an apartment never do (their backgrounds have no sky orb layer).
+ * The home street and a house's back yard (homes-feature.js drawLandscape, its clockSkyView: Austin 2026-12-13, "back
+ * yards get the sun and moon too") and a neighbour's street from the Visiting Stone have it too, each riding its
+ * landscape's farthest layer; a house's room (indoors), a treehouse and an apartment never do (their backgrounds have
+ * no sky orb layer).
  *
  * QA flags, solo only (/play/online/ strips its query, and skyOrbOptions ignores them with `qa` false):
  * `skyorb=0|1` (off, or on whatever the setting says), `skyorbstyle=soft|classic|minimal`, `skyorbsize=s|m|l`,

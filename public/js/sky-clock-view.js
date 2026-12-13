@@ -11,12 +11,13 @@
  *   - puts its `setSkyLook`, `skyLookNow` and `meteorLayer` on the root, with `skyGradient`
  *     ({ top, bottom } hex, `ownStars`) and `homePlace` (sky-clock.js HOME_PLACES), and calls
  *     `place` from its updateParallax so the stars and meteors stay pinned to the view;
- *   - a background under open sky only (the home street, a neighbour's street) also puts `skyOrbLayer` on the
- *     root, for the sun and moon (features/sky-orb-feature.js), with `streetW` its width, `horizonY` the world
- *     y where its field meets the hills (the arc spans the sky above it, not the ground under it) and `far` its
- *     farthest painted layer ({ f }: its parallax, farOrbLayer), which the body rides as a street's sky layer
- *     (sky-orb.js orbInSky), so it does not follow you along the street; a house scene's back
- *     yard and an apartment's balcony do not (rooms beside them), so no sun or moon shows there.
+ *   - a background with a landscape under open sky (the home street, a house's back yard, a neighbour's street)
+ *     also puts `skyOrbLayer` on the root, for the sun and moon (features/sky-orb-feature.js), with `streetW` its
+ *     width, `horizonY` the world y where its field meets the hills (the arc spans the sky above it, not the ground
+ *     under it) and `far` its farthest painted layer ({ f }: its parallax, farOrbLayer), which the body rides as a
+ *     street's sky layer (sky-orb.js orbInSky), so it does not follow you along the street; the back yard's room
+ *     is indoors (indoors.js), so none shows from there. An apartment's balcony and a treehouse's ledge and yard
+ *     are drawn without parallax (no far layer to ride), so they offer none.
  * game.js applySkyClock does the rest (the look once a game minute, the world tint, meteors).
  */
 import { starField } from './sky-clock.js?v=98daf61b';
