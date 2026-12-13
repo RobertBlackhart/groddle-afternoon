@@ -11340,7 +11340,10 @@
       "area": "Homes",
       "show": "fixing",
       "text": "Some house decorations near the door can go out of sight.",
-      "report": 1232
+      "report": 1232,
+      "commits": [
+        "game:4567f93ef1c"
+      ]
     },
     {
       "id": "F633",
@@ -11357,6 +11360,182 @@
       "commits": [
         "game:a1174e60ba2",
         "game:2d7647317c7"
+      ]
+    },
+    {
+      "id": "F635",
+      "area": "Items",
+      "show": "fixing",
+      "text": "Books stayed with you: they could not be traded, dropped, given or mailed like other items.",
+      "commits": [
+        "game:9b541333f62",
+        "site:6477589",
+        "server:5e2fc25"
+      ]
+    },
+    {
+      "id": "F636",
+      "area": "Graphics",
+      "show": "fixing",
+      "text": "After the browser reset the game's graphics, the sky's colours, signpost number keys and the job marker could come back blank.",
+      "report": 1216,
+      "commits": [
+        "game:f2a20b53cbe"
+      ]
+    },
+    {
+      "id": "F637",
+      "area": "Snaps",
+      "show": "fixing",
+      "text": "Snaps showed the names over vendors, trees and other things on the street, which Glitch never put in a Snap.",
+      "report": 1255,
+      "commits": [
+        "game:ba9e8f0f4f2"
+      ]
+    },
+    {
+      "id": "F638",
+      "area": "Camera",
+      "show": "fixing",
+      "text": "Camera Mode could not be used in a Party Space.",
+      "report": 1242,
+      "commits": [
+        "game:60c0bad177f"
+      ]
+    },
+    {
+      "id": "F639",
+      "area": "Parties",
+      "show": "fixing",
+      "text": "A failed quest's greyed Try again in a Party Space did not say how to try again.",
+      "report": 1241,
+      "commits": [
+        "game:ce8711a2bf3"
+      ]
+    },
+    {
+      "id": "F640",
+      "area": "Snaps",
+      "show": "fixing",
+      "text": "In your treehouse or apartment, Camera Mode offered to snap the whole house and drew the house instead.",
+      "report": 1240,
+      "commits": [
+        "game:8f914fecb07"
+      ]
+    },
+    {
+      "id": "F641",
+      "area": "Puzzles",
+      "show": "fixing",
+      "text": "The colour levels said every board, switch or light was done when you finished, though only finding the way out ends a level.",
+      "report": 1251,
+      "commits": [
+        "game:2718fe00dcb"
+      ]
+    },
+    {
+      "id": "F642",
+      "area": "Quest rooms",
+      "show": "fixing",
+      "text": "In An Autumn Day the sentence hint went away while the sentence was still wrong.",
+      "report": 1221,
+      "commits": [
+        "game:e229dbc689d"
+      ]
+    },
+    {
+      "id": "F643",
+      "area": "Groups",
+      "show": "fixing",
+      "text": "A group hall shop's sign could hide behind trees and animals, and the lot did not leave room for it.",
+      "report": 1223,
+      "commits": [
+        "game:1a0b2e6c3d8"
+      ]
+    },
+    {
+      "id": "F644",
+      "area": "Groups",
+      "show": "fixing",
+      "text": "On two Groddle Meadow halls the Charter stood in front of the Library, and on other halls some hall pieces stood too close together.",
+      "commits": [
+        "game:c02f70a9a64",
+        "game:1352f6da0d3"
+      ]
+    },
+    {
+      "id": "F645",
+      "area": "Groups",
+      "show": "fixing",
+      "text": "The Group Hall Library was drawn straight on beside a hall drawn at an angle.",
+      "commits": [
+        "game:d98a15023e2"
+      ]
+    },
+    {
+      "id": "F646",
+      "area": "Gardens",
+      "show": "fixing",
+      "text": "Water all was hard to reach on treehouse yard gardens and other beds drawn without a rim.",
+      "commits": [
+        "game:2612771ca1f",
+        "game:87960019152"
+      ]
+    },
+    {
+      "id": "F647",
+      "area": "Quest rooms",
+      "show": "fixing",
+      "text": "In Snowed In and Growing Stuff you could walk out past the side walls, and the room carried on outside them.",
+      "commits": [
+        "game:0fd7e2ccb73"
+      ]
+    },
+    {
+      "id": "F648",
+      "area": "Seasons",
+      "show": "fixing",
+      "text": "A house Glitchmas Tree's lights drew over you even when the tree stood behind you.",
+      "commits": [
+        "game:a4ef13cc9dc"
+      ]
+    },
+    {
+      "id": "F649",
+      "area": "Groups",
+      "show": "fixing",
+      "text": "Joining a group from an invitation did not say which group it was, where its chat is, or how to leave.",
+      "commits": [
+        "game:96fb56846f1",
+        "game:395c05513fc",
+        "site:22b2eca"
+      ]
+    },
+    {
+      "id": "F650",
+      "area": "Gardens",
+      "show": "fixing",
+      "text": "A treehouse yard garden's name is hard to see at night."
+    },
+    {
+      "id": "F651",
+      "area": "Phones",
+      "show": "fixing",
+      "text": "On some tall phones a dark strip can show below the bottom of a street."
+    },
+    {
+      "id": "F652",
+      "area": "Groups",
+      "show": "fixing",
+      "text": "On Archimedes Acres the Community Garden's bed overlaps the shrine's base a little."
+    },
+    {
+      "id": "F653",
+      "area": "Snaps",
+      "show": "fixing",
+      "text": "A cropped Snap showed stretched and blurry on its page on the website.",
+      "commits": [
+        "site:f0d50e3"
       ]
     }
   ]

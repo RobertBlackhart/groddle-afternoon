@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.106.1",
+  "release": "v0.107.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -39,10 +39,10 @@
     }
   },
   "counts": {
-    "fixing": 10,
+    "fixing": 12,
     "known": 30,
-    "unreleased": 1,
-    "fixed": 1119,
+    "unreleased": 0,
+    "fixed": 1137,
     "lost": 6,
     "purpose": 18,
     "idea": 10
@@ -234,6 +234,19 @@
           "text": "In Jethimadh Tower, Corridors Five and Six had their quoins up on the walkway instead of on the dark floor under it, and the dark floor under Corridor Five let you out at the foot of the shaft instead of beside the door to Corridor Six.",
           "state": "fixed",
           "version": "v0.106.0"
+        },
+        {
+          "id": "F642",
+          "text": "In An Autumn Day the sentence hint went away while the sentence was still wrong.",
+          "report": 1221,
+          "state": "fixed",
+          "version": "v0.107.0"
+        },
+        {
+          "id": "F647",
+          "text": "In Snowed In and Growing Stuff you could walk out past the side walls, and the room carried on outside them.",
+          "state": "fixed",
+          "version": "v0.107.0"
         }
       ]
     },
@@ -1959,6 +1972,12 @@
           "version": "v0.105.0"
         },
         {
+          "id": "F635",
+          "text": "Books stayed with you: they could not be traded, dropped, given or mailed like other items.",
+          "state": "fixed",
+          "version": "v0.107.0"
+        },
+        {
           "id": "G174",
           "text": "A few dozen items in the encyclopedia have no icon, because their art was never archived.",
           "state": "lost"
@@ -1971,12 +1990,6 @@
         {
           "id": "F629",
           "text": "Nudgery III lets a group member arrange a hall's rooms, but you cannot yet let a friend arrange your home.",
-          "state": "fixing"
-        },
-        {
-          "id": "F632",
-          "text": "Some house decorations near the door can go out of sight.",
-          "report": 1232,
           "state": "fixing"
         },
         {
@@ -3022,6 +3035,13 @@
         {
           "id": "F627",
           "text": "In an apartment tower's lobby the tower project board stood at the far right edge, half off the screen. It stands by the front door and beside the lobby's notice board.",
+          "state": "fixed",
+          "version": "v0.106.0"
+        },
+        {
+          "id": "F632",
+          "text": "Some house decorations near the door can go out of sight.",
+          "report": 1232,
           "state": "fixed",
           "version": "v0.106.0"
         },
@@ -4190,6 +4210,11 @@
       "name": "Phones",
       "items": [
         {
+          "id": "F651",
+          "text": "On some tall phones a dark strip can show below the bottom of a street.",
+          "state": "fixing"
+        },
+        {
           "id": "G663",
           "text": "On some phones, big streets can still use too much memory and close the game. A lighter mode for phones is planned.",
           "state": "known"
@@ -5033,12 +5058,6 @@
       "name": "Hell",
       "items": [
         {
-          "id": "F603",
-          "text": "In Naraka, the Cauldron that now and then appeared over the Hell Bar door to be picked up, and the Ancestral Spirits that appeared on a high pillar in Valuka Himsa, do not appear yet. Both came back slowly, so you never knew if they would be there.",
-          "report": 1214,
-          "state": "unreleased"
-        },
-        {
           "id": "F57",
           "text": "With a full pack, the drink ticket went to your Magic Rock without saying so, and the Bartender's wine followed it unseen.",
           "report": 292,
@@ -5075,6 +5094,13 @@
           "report": 965,
           "state": "fixed",
           "version": "v0.93.0"
+        },
+        {
+          "id": "F603",
+          "text": "In Naraka, the Cauldron that now and then appeared over the Hell Bar door to be picked up, and the Ancestral Spirits that appeared on a high pillar in Valuka Himsa, do not appear yet. Both came back slowly, so you never knew if they would be there.",
+          "report": 1214,
+          "state": "fixed",
+          "version": "v0.107.0"
         }
       ]
     },
@@ -5428,6 +5454,11 @@
       "name": "Gardens",
       "items": [
         {
+          "id": "F650",
+          "text": "A treehouse yard garden's name is hard to see at night.",
+          "state": "fixing"
+        },
+        {
           "id": "F93",
           "text": "Joining a street with a felled tree drew its Patch twice.",
           "report": 321,
@@ -5551,6 +5582,12 @@
           "report": 1211,
           "state": "fixed",
           "version": "v0.105.0"
+        },
+        {
+          "id": "F646",
+          "text": "Water all was hard to reach on treehouse yard gardens and other beds drawn without a rim.",
+          "state": "fixed",
+          "version": "v0.107.0"
         }
       ]
     },
@@ -6056,6 +6093,13 @@
           "text": "On a computer the camera could show a dark band below the bottom of a street or room.",
           "state": "fixed",
           "version": "v0.58.1"
+        },
+        {
+          "id": "F638",
+          "text": "Camera Mode could not be used in a Party Space.",
+          "report": 1242,
+          "state": "fixed",
+          "version": "v0.107.0"
         }
       ]
     },
@@ -6672,6 +6716,13 @@
           "text": "In Purplysa, the gravity pad on the small block under the crystals did not lift you.",
           "state": "fixed",
           "version": "v0.51.0"
+        },
+        {
+          "id": "F641",
+          "text": "The colour levels said every board, switch or light was done when you finished, though only finding the way out ends a level.",
+          "report": 1251,
+          "state": "fixed",
+          "version": "v0.107.0"
         }
       ]
     },
@@ -7069,6 +7120,13 @@
           "text": "Cubimal races, battles and some other play were refused inside a party space.",
           "state": "fixed",
           "version": "v0.54.0"
+        },
+        {
+          "id": "F639",
+          "text": "A failed quest's greyed Try again in a Party Space did not say how to try again.",
+          "report": 1241,
+          "state": "fixed",
+          "version": "v0.107.0"
         }
       ]
     },
@@ -7218,6 +7276,12 @@
           "text": "Glitchmas snow fell indoors, in Your Treehouse, the apartment and other rooms, and inside the Enchanted Forest hollows.",
           "state": "fixed",
           "version": "v0.106.0"
+        },
+        {
+          "id": "F648",
+          "text": "A house Glitchmas Tree's lights drew over you even when the tree stood behind you.",
+          "state": "fixed",
+          "version": "v0.107.0"
         }
       ]
     },
@@ -7346,6 +7410,13 @@
           "report": 1216,
           "state": "fixed",
           "version": "v0.106.0"
+        },
+        {
+          "id": "F636",
+          "text": "After the browser reset the game's graphics, the sky's colours, signpost number keys and the job marker could come back blank.",
+          "report": 1216,
+          "state": "fixed",
+          "version": "v0.107.0"
         }
       ]
     },
@@ -7477,6 +7548,26 @@
           "report": 990,
           "state": "fixed",
           "version": "v0.94.0"
+        },
+        {
+          "id": "F637",
+          "text": "Snaps showed the names over vendors, trees and other things on the street, which Glitch never put in a Snap.",
+          "report": 1255,
+          "state": "fixed",
+          "version": "v0.107.0"
+        },
+        {
+          "id": "F640",
+          "text": "In your treehouse or apartment, Camera Mode offered to snap the whole house and drew the house instead.",
+          "report": 1240,
+          "state": "fixed",
+          "version": "v0.107.0"
+        },
+        {
+          "id": "F653",
+          "text": "A cropped Snap showed stretched and blurry on its page on the website.",
+          "state": "fixed",
+          "version": "v0.107.0"
         }
       ]
     },
@@ -7622,6 +7713,11 @@
           "state": "fixing"
         },
         {
+          "id": "F652",
+          "text": "On Archimedes Acres the Community Garden's bed overlaps the shrine's base a little.",
+          "state": "fixing"
+        },
+        {
           "id": "G1300",
           "text": "A group's name and description could not be changed after it was made.",
           "state": "fixed",
@@ -7699,6 +7795,31 @@
           "text": "A group hall's project board could stand far along the street from the hall, and nothing in the hall pointed to it. It stands by the Bookcase, and the hall bar has a Hall project button.",
           "state": "fixed",
           "version": "v0.106.0"
+        },
+        {
+          "id": "F643",
+          "text": "A group hall shop's sign could hide behind trees and animals, and the lot did not leave room for it.",
+          "report": 1223,
+          "state": "fixed",
+          "version": "v0.107.0"
+        },
+        {
+          "id": "F644",
+          "text": "On two Groddle Meadow halls the Charter stood in front of the Library, and on other halls some hall pieces stood too close together.",
+          "state": "fixed",
+          "version": "v0.107.0"
+        },
+        {
+          "id": "F645",
+          "text": "The Group Hall Library was drawn straight on beside a hall drawn at an angle.",
+          "state": "fixed",
+          "version": "v0.107.0"
+        },
+        {
+          "id": "F649",
+          "text": "Joining a group from an invitation did not say which group it was, where its chat is, or how to leave.",
+          "state": "fixed",
+          "version": "v0.107.0"
         }
       ]
     },
