@@ -321,9 +321,10 @@ describe('the Cultivate shelf on the balcony', () => {
   it('a card that can\'t be had looks off, not only on hover (Modern and Classic)', () => {
     const css = readFileSync(join(import.meta.dirname, '../public/style.css'), 'utf8');
     const classic = readFileSync(join(import.meta.dirname, '../public/css/classic.css'), 'utf8');
-    assert.match(css, /\[data-ui="modern"\] #game-root \.hb-tile\[disabled\] img \{ filter: grayscale\(1\); \}/);
-    assert.match(css, /\[data-ui="modern"\] #game-root \.hb-tile\[disabled\] \{ background: var\(--surface-sunken\); \}/);
-    assert.match(classic, /:root\[data-ui="classic"\] #game-root \.hb-tile\[disabled\] img \{ filter: grayscale\(1\); \}/);
+    // yardfurn: the rule covers an aria-disabled tile too (the yard tray's cards).
+    assert.match(css, /\[data-ui="modern"\] #game-root \.hb-tile:is\(\[disabled\], \[aria-disabled="true"\]\) img \{ filter: grayscale\(1\); \}/);
+    assert.match(css, /\[data-ui="modern"\] #game-root \.hb-tile:is\(\[disabled\], \[aria-disabled="true"\]\) \{ background: var\(--surface-sunken\); \}/);
+    assert.match(classic, /:root\[data-ui="classic"\] #game-root \.hb-tile:is\(\[disabled\], \[aria-disabled="true"\]\) img \{ filter: grayscale\(1\); \}/);
   });
 });
 

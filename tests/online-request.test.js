@@ -215,6 +215,9 @@ const NOT_A_REQUEST = Object.freeze([
   // G1312: out of a hall, how long the lot street waits for the hall's lot to be drawn before you stay
   // where you landed (street-jobs draws it from the rows it already holds); it sends no request.
   'public/js/features/group-hall-street-feature.js LOT_WAIT_MS',
+  // groupjoin: an invitation's card waits at most this long for the site's group list (to say what the group is),
+  // then shows anyway; a bound on showing the card, not a realtime server's answer.
+  'public/js/features/groups-feature.js INVITE_CARD_WAIT_MS',
   'public/js/features/home-live-feature.js FIRST_WAIT_MS',
   // #1193: a street entry waits for the roster the server pushes on join before the Rube counts players; it sends no request.
   'public/js/features/rube-feature.js ROSTER_WAIT_MS',
