@@ -35,9 +35,9 @@ import {
 import { isSnapUrl, snapStanding, viewerActions } from '../public/js/snaps.js?v=91c14a74';
 import { FURNITURE_CATALOG, FURNITURE_STORE } from '../public/js/homes-catalog.js?v=021ff424';
 import { createHomeDecorState, normalizeHomeDecorState, placeFurniture, pickUpFurniture } from '../public/js/home-decor.js?v=e50c6729';
-import { furnitureStoreProfile, homesFeature, stampFrameOwner, visitorHomeState } from '../public/js/features/homes-feature.js?v=ab6e9f11';
-import { snapFrameFeature, CLASS_SNAP_FRAME_TARGET } from '../public/js/features/snap-frame-feature.js?v=f2651e99';
-import { FEATURES } from '../public/js/features/index.js?v=a431494b';
+import { furnitureStoreProfile, homesFeature, stampFrameOwner, visitorHomeState } from '../public/js/features/homes-feature.js?v=7156f8c7';
+import { snapFrameFeature, CLASS_SNAP_FRAME_TARGET } from '../public/js/features/snap-frame-feature.js?v=127bfd1c';
+import { FEATURES } from '../public/js/features/index.js?v=653d5cbd';
 import { SNAP_FRAME_ART_H, SNAP_FRAME_ART_W, SNAP_FRAME_SOURCE, artColour, renderSnapFrame } from '../tools/snap-frame/build.mjs';
 import { imageSize } from '../tools/image-size.mjs';
 import { inflateSwf } from '../tools/avatar-compositor/swf.mjs';

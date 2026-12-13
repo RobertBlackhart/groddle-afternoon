@@ -63,7 +63,7 @@ import { exemptForEveryone, freeWays } from '../public/js/open-roads.js?v=599eed
 import { routeGraph } from '../public/js/street-graph.js?v=3ef25a3e';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=346d686d';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { hallUpgradeJobs } from '../public/js/group-hall-upgrades.js?v=6c6d4ed3';
+import { hallUpgradeJobs } from '../public/js/group-hall-upgrades.js?v=89a8ef1e';
 import { TOWER_RESTORES, TOWER_RESTORE_CLASSES, towerRestoreJob, towerRestoreUpgrade } from '../public/js/apartment-tower-restore.js?v=0bea9f4e';
 import { TREE_CLASSES, TREE_STREET, treeJob } from '../public/js/glitchmas-tree.js?v=12ece713';
 

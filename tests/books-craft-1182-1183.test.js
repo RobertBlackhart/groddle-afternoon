@@ -26,10 +26,10 @@ import { NOTE_TEXT, copyNote, noteWriteVerb, normalizeNote } from '../public/js/
 import { bindToolInventory, copyTags, createToolConditionState, getToolCondition, normalizeToolConditionState, setCopyTag } from '../public/js/tools.js?v=2c6214be';
 import { addItem, countItem } from '../public/js/inventory.js?v=222eac99';
 import { wholeStack } from '../public/js/whole-stack.js?v=cd8d3a6a';
-import { libraryRows } from '../public/js/group-hall-books.js?v=b700453f';
+import { libraryRows } from '../public/js/group-hall-books.js?v=1684c7ff';
 import { hiresIconUrl } from '../public/js/icon-hires.js?v=98d6b0b8';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=77595c2c';
-import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=c0617d6a';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=80123e27';
+import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=051eaee0';
 import { COVER_COLOURS, COVER_KEY, OUT, coverWeight, rgbToOklab } from '../tools/book-art/build.mjs';
 import { imageSize } from '../tools/image-size.mjs';
 import { FakeEl, fakePixi } from './fake-scene.js';

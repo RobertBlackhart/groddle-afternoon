@@ -21,7 +21,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { GIFT_BOX, GIFT_WRAPPED, boxStack, giftTag, stackBox } from '../public/js/gifts.js?v=420585ab';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=51ff11c8';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=9275cc93';
 import { createDroppedItemState, placeWholeStack, takeDroppedRecord, parseDroppedItemState, serializeDroppedItemState } from '../public/js/world-items.js?v=999d23f9';
 import { wholeStack } from '../public/js/whole-stack.js?v=cd8d3a6a';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';

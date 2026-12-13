@@ -15,7 +15,7 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { createKeyTrail, isMoveKey, keyLine } from '../public/js/key-trail.js?v=1ec81048';
+import { createKeyTrail, isMoveKey, keyLine } from '../public/js/key-trail.js?v=09255be6';
 
 const root = join(import.meta.dirname, '..');
 const el = (tagName, id = '', field = false) => ({ tagName, id, matches: (sel) => field && /textarea/.test(sel) });

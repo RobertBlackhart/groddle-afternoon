@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizeStreetJobState, contributeCurrants, contributeItems, settlePhase, phaseBaseCost, phaseRequirements, workCheck, workGear } from '../public/js/street-jobs.js?v=75f61e88';
-import { rowFromServer } from '../public/js/street-jobs-mp.js?v=d3d43d7f';
+import { rowFromServer } from '../public/js/street-jobs-mp.js?v=e0126998';
 import {
   PROJECTS_TEXT,
   agoWords,
@@ -28,10 +28,10 @@ import {
   shareLine,
   statusLine,
 } from '../public/js/projects-tracker.js?v=5643d5b8';
-import { PROJECTS_FILTER_KEY, PROJECTS_SORT_KEY, buildProjectsPanel, byRegion, keptSort, needRow, needsSummary, projectCard, projectsFilter, renderProjects } from '../public/js/ui/projects-sheet.js?v=c07579d6';
+import { PROJECTS_FILTER_KEY, PROJECTS_SORT_KEY, buildProjectsPanel, byRegion, keptSort, needRow, needsSummary, projectCard, projectsFilter, renderProjects } from '../public/js/ui/projects-sheet.js?v=6732673f';
 import { MENU_ROWS } from '../public/js/ui/topbar.js?v=2610997b';
 import { SIDE_SHEET_IDS } from '../public/js/ui/panel-shell.js?v=f97ccdcb';
-import { hotkeySections, hotkeyText } from '../public/js/client-hotkeys.js?v=66f39eaf';
+import { hotkeySections, hotkeyText } from '../public/js/client-hotkeys.js?v=82049202';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

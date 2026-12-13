@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { KEY_LINE_MAX, createKeyTrail, elementName, keyLine } from '../public/js/key-trail.js?v=3e0fda50';
+import { KEY_LINE_MAX, createKeyTrail, elementName, keyLine } from '../public/js/key-trail.js?v=09255be6';
 import { reportContext } from '../public/js/features/bug-report-feature.js?v=3c917b60';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

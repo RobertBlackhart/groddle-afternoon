@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createKeyTrail, streetPressTakesFocus } from '../public/js/key-trail.js?v=3e0fda50';
+import { createKeyTrail, streetPressTakesFocus } from '../public/js/key-trail.js?v=09255be6';
 
 const root = join(import.meta.dirname, '..');
 const body = { tagName: 'BODY', id: '', matches: () => false };

@@ -24,7 +24,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { composeTemplateStreet } from '../public/js/group-hall-template.js?v=fca00d48';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7ac4a39d';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=65d1a9e3';
 import { parallaxLayerOffset } from '../public/js/street-render.js?v=b4513a88';
 
 const root = join(import.meta.dirname, '..');

@@ -43,7 +43,7 @@ import { doorRooms, doorToward, routeGraph } from '../public/js/map-routes.js?v=
 import { streetGraph } from '../public/js/street-graph.js?v=3ef25a3e';
 import { afterStreetCard, runStreetTransition, streetCardUp } from '../public/js/screen-fx.js?v=4a527aa2';
 import { EMITTED_EVENTS } from '../public/js/quest-offers.js?v=37307f49';
-import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=16253416';
+import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=8a77463f';
 import { addItem } from '../public/js/inventory.js?v=222eac99';
 import { resurrect } from '../public/js/hell.js?v=09083bb9';
 

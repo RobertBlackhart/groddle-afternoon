@@ -5,8 +5,8 @@
  */
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { STUCK_MENU, STUCK_TEXT } from '../public/js/slash-commands.js?v=49796a47';
-import { placeStuckRow, runStuckFromMenu, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=77644f3d';
+import { STUCK_MENU, STUCK_TEXT } from '../public/js/slash-commands.js?v=404612d9';
+import { placeStuckRow, runStuckFromMenu, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=10a0db78';
 import { MENU_ROWS, menuRowFor } from '../public/js/ui/topbar.js?v=2610997b';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));

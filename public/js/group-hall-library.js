@@ -17,8 +17,8 @@
  * drawing: features/hall-library-feature.js (the street and the bays) and group-hall-social-feature (the room).
  */
 
-import { HALL_STREET_JOBS } from './group-hall-street.js?v=7ac4a39d';
-import { hallArt } from './group-hall-upgrades.js?v=6c6d4ed3';
+import { HALL_STREET_JOBS } from './group-hall-street.js?v=65d1a9e3';
+import { hallArt } from './group-hall-upgrades.js?v=89a8ef1e';
 import { LIBRARY_KIT } from './group-hall-furniture.js?v=79a83af8';
 import { createHomeDecorState, furnitureSize, placeFurniture, frontSink, restY } from './home-decor.js?v=e50c6729';
 import { skyLook } from './sky-clock.js?v=98daf61b';

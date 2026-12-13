@@ -12,9 +12,9 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import * as lot from '../public/js/group-hall-lot.js?v=ace1c13a';
+import * as lot from '../public/js/group-hall-lot.js?v=af2b10ed';
 import * as bands from '../public/js/item-bands.js?v=ef8603a4';
-import { HALL_TEXT, shopBoxVerbs } from '../public/js/group-hall-social.js?v=18ccdc78';
+import { HALL_TEXT, shopBoxVerbs } from '../public/js/group-hall-social.js?v=733c988f';
 
 const src = (p) => readFileSync(join(import.meta.dirname, '../public', p), 'utf8');
 

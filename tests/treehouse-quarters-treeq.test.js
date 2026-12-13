@@ -50,7 +50,7 @@ const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse
 const { LISTING_DAY_MS, LISTING_EPOCH_MS, heldKey, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=4e2b7eb7');
 const { loadStreetData } = await import('../public/js/street-loader.js?v=7ce163c8');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=b305b14d');
-const { blockMapStreet, mapSearchStreets, pickMapSpot } = await import('../public/js/map-graph.js?v=8de65a33');
+const { blockMapStreet, mapSearchStreets, pickMapSpot } = await import('../public/js/map-graph.js?v=8fb79e0a');
 const { treehousePickerCards } = await import('../public/js/ui/treehouse-picker.js?v=f5bad9dd');
 const { HAS_SERVER, serverPath } = await import('../tools/repos.mjs');
 const { execFileSync } = await import('node:child_process');

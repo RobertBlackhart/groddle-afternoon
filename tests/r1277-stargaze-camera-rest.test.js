@@ -12,7 +12,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { STARGAZE, easeLook, stargazeLookFor } from '../public/js/rooftop.js?v=b29d84e2';
+import { STARGAZE, easeLook, stargazeLookFor } from '../public/js/rooftop.js?v=b2264ed0';
 import { easeCameraAxis } from '../public/js/camera-feel.js?v=c2df956e';
 import { cameraTargetY, dampingAlpha } from '../public/js/movement.js?v=e06f4800';
 
