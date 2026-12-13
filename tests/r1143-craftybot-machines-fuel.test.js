@@ -36,7 +36,7 @@ import {
   setCraftybotSpecs,
   setJobTotal,
 } from '../public/js/craftybot.js?v=66088a11';
-import { getToolCondition } from '../public/js/tools.js?v=281b0431';
+import { getToolCondition } from '../public/js/tools.js?v=ee0007de';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CATALOG = join(ROOT, 'public/assets/content/craftybot-specs.json');

@@ -98,11 +98,11 @@ import {
 import { ROCK_CATALOG } from '../public/js/mining.js?v=2990c86b';
 import { MEGA_ROCK_CHANCE, MEGA_ROCK_CHUNKS } from '../public/js/imagination-effects.js?v=0731ad34';
 import { ROCK_RESPAWN_EXTRA_AFTER, ROCK_RESPAWN_EXTRA_MS, ROCK_RESPAWN_MS } from '../public/js/pace.js?v=c07dfbd8';
-import { RESOURCE_NODE_CATALOG, RESOURCE_SKILL_PACKAGES } from '../public/js/resource-nodes.js?v=2086dcd8';
+import { RESOURCE_NODE_CATALOG, RESOURCE_SKILL_PACKAGES } from '../public/js/resource-nodes.js?v=9d23864c';
 import { ARBOROLOGY_HARVEST, TRANT_META } from '../public/js/trants.js?v=cf0fe1a3';
-import { TRANT_CARE_PACKAGES } from '../public/js/trant-care.js?v=f46aae36';
-import { WOOD_TREE_MATURITY_MAP } from '../public/js/woodcutting.js?v=24ac75a8';
-import { ANIMAL_KINSHIP_PACKAGES } from '../public/js/animal-kinship.js?v=b2d49084';
+import { TRANT_CARE_PACKAGES } from '../public/js/trant-care.js?v=00dd1fb3';
+import { WOOD_TREE_MATURITY_MAP } from '../public/js/woodcutting.js?v=05e9b216';
+import { ANIMAL_KINSHIP_PACKAGES } from '../public/js/animal-kinship.js?v=49401e1f';
 import { locationIsDepressing } from '../public/js/animal-mood.js?v=c8cc8797';
 import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=5259f321';
 import { soilCountsForStreet, soilPlacementGroups } from '../public/js/features/patches-feature.js?v=61e64e8f';
@@ -118,7 +118,7 @@ import { CRAB_PLACEMENT_KEY, CRAB_WALK, crabPlacementGroups } from '../public/js
 import { KITTY_PET } from '../public/js/heli-kitties.js?v=e4af4096';
 import { FIRE_DRAGON_PLACEMENT_KEY, FIRE_DRAGON_WALK, fireDragonPlacementGroups } from '../public/js/fire-dragon.js?v=b7f3d751';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
-import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=69601e19';
+import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=75f61e88';
 import { hallStreetEcology, hallStreetJob } from '../public/js/group-hall-street.js?v=7ac4a39d';
 import { HALL_UPGRADES, hallStreetAt, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=6c6d4ed3';
 import { partyEcologyEntry, partyExitSignpost, partySpaceForStreet } from '../public/js/party-spaces.js?v=8cae3d19';

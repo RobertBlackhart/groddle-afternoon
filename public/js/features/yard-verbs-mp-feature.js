@@ -99,8 +99,9 @@
  * yardApplied (acts applied to my home), yardSent (acts the site took).
  */
 
+import { itemGain } from '../item-names.js?v=ffd6ee66';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { performPlotVerb, plotArtPath, plotLabel, plotStatusLabel, plotVerbs } from '../patches.js?v=4c3e97f6';
+import { performPlotVerb, plotArtPath, plotLabel, plotStatusLabel, plotVerbs } from '../patches.js?v=c0c4ac67';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=24ac75a8';
@@ -140,9 +141,9 @@ import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { YARD_WALL_DX, followYardPath, holdYardWalk, stickForClass } from '../yard-wander.js?v=a91ca6b9';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=d59c5cdb';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
-import { countItem, removeItem } from '../inventory.js?v=a765eb41';
-import { ROCK_CATALOG, rockStatusLabel, tickMineRock } from '../mining.js?v=2990c86b';
-import { getResourceNodeDef, regrowDelayMs } from '../resource-nodes.js?v=2086dcd8';
+import { countItem, removeItem } from '../inventory.js?v=222eac99';
+import { ROCK_CATALOG, rockStatusLabel, tickMineRock } from '../mining.js?v=80963990';
+import { getResourceNodeDef, regrowDelayMs } from '../resource-nodes.js?v=9d23864c';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { rockReady, treeReady } from '../street-objects.js?v=fa986493';
 import { quoteTrantCare } from '../trant-care.js?v=f46aae36';
@@ -1024,7 +1025,7 @@ function createSession(engine, client) {
     engine.pushActivity?.(result.activity);
     let lift = 0;
     for (const out of result.outputs || []) {
-      engine.floatText?.(x, y - 60 - lift, `+${out.qty} ${out.classTsid}`, 0xfff4d6);
+      engine.floatText?.(x, y - 60 - lift, itemGain(out.classTsid, out.qty), 0xfff4d6);
       lift += 18;
     }
     const p = engine.player;

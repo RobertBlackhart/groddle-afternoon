@@ -405,7 +405,7 @@ describe('craftybot feature: the ingredient source and the job menu', async () =
   const { craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=b6976f1a');
   const { homesFeature } = await import('../public/js/features/homes-feature.js?v=acb48e98');
   const cbMod = await import('../public/js/craftybot.js?v=66088a11');
-  const making = await import('../public/js/making.js?v=c3b0f1a7');
+  const making = await import('../public/js/making.js?v=f2a8baf1');
 
   function fakeEngine(extra = {}) {
     return {

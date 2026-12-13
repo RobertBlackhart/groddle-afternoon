@@ -76,7 +76,7 @@ import {
   WOOD_TREE_MATURITY_MAP,
   maturityGrowChance,
   plantingHub,
-} from '../public/js/patches.js?v=4c3e97f6';
+} from '../public/js/patches.js?v=c0c4ac67';
 import { ARBOROLOGY_HARVEST, TRANT_META } from '../public/js/trants.js?v=cf0fe1a3';
 import { TRANT_CARE_PACKAGES } from '../public/js/trant-care.js?v=f46aae36';
 import { WOOD_TREE_HARVEST } from '../public/js/woodcutting.js?v=24ac75a8';

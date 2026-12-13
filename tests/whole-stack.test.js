@@ -43,8 +43,8 @@ const mbMod = await import('../public/js/features/moving-box-feature.js?v=268500
 const { normalizeMovingBox, packMovingBox, unpackSpots, UNPACK_MARGIN } = await import('../public/js/old-house-storage.js?v=4cb32529');
 const {
   createDroppedItemState, likeStackAt, mergeDroppedStacks, normalizeDroppedItemState, placeDroppedBag, placeWholeStack, takeDroppedRecord,
-} = await import('../public/js/world-items.js?v=d896e0bc');
-const { cabinetPut, cabinetTake, normalizeContents } = await import('../public/js/home-storage.js?v=5537f5cb');
+} = await import('../public/js/world-items.js?v=cc744531');
+const { cabinetPut, cabinetTake, normalizeContents } = await import('../public/js/home-storage.js?v=bc8f727f');
 const { giveBag, takeBag } = await import('../public/js/pack-slots.js?v=be7cf866');
 
 after(() => {

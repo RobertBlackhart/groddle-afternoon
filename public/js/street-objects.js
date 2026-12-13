@@ -33,7 +33,7 @@
  * keeps a dig crew (diggers) as a rock keeps miners.
  */
 
-import { MEGA_ROCK_LINE, ROCK_CATALOG, findWorkingPick, miningProfile, miningToolWear } from './mining.js?v=2990c86b';
+import { MEGA_ROCK_LINE, ROCK_CATALOG, findWorkingPick, miningProfile, miningToolWear } from './mining.js?v=80963990';
 import { MINING_EXPERT_UPGRADES } from './imagination-effects.js?v=0731ad34';
 import { TRANT_META, canHarvestTrant, fruitCapacityAt, resolveArborologyPackage } from './trants.js?v=cf0fe1a3';
 import { highestLightGreenThumbRank, quoteTrantCare } from './trant-care.js?v=f46aae36';

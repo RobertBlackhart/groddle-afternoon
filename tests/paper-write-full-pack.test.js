@@ -7,8 +7,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { ITEM_CATALOG, addItem, countItem, isToolItem } from '../public/js/inventory.js?v=a765eb41';
-import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=281b0431';
+import { ITEM_CATALOG, addItem, countItem, isToolItem } from '../public/js/inventory.js?v=222eac99';
+import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=ee0007de';
 import { PACK_CAPACITY, roomFor } from '../public/js/pack-slots.js?v=be7cf866';
 import { NOTE_TEXT, paperWriteVerb, writePaperNote } from '../public/js/street-furniture.js?v=24211293';
 import { streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=c357c19b';

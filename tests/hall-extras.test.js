@@ -15,7 +15,7 @@ import { HALL_DEMO_EXTRAS, hallDemo, setHallDemo } from '../public/js/hall-demo.
 import { hallExtrasDemoSite, resetHallExtrasDemo } from '../public/js/hall-extras-demo.js?v=6d135a58';
 import { FEATURES } from '../public/js/features/index.js?v=059c75e5';
 import { HALL_FURNITURE_KIT } from '../public/js/group-hall-furniture.js?v=79a83af8';
-import { RECIPE_CATALOG } from '../public/js/making.js?v=c3b0f1a7';
+import { RECIPE_CATALOG } from '../public/js/making.js?v=f2a8baf1';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

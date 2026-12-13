@@ -22,10 +22,10 @@ import { ITEM_CATALOG, ensureItem } from '../public/js/inventory.js?v=a765eb41';
 import { metaOf } from '../public/js/features/home-storage-feature.js?v=4b04e83f';
 import { STORAGE_TEXT, cabinetPut, cabinetRefusal, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=5537f5cb';
 import { ITEMS as JUJU_ITEMS } from '../public/js/quest-rooms/juju-camp.js?v=2fc1ef9f';
-import { QUEST_ITEM_HOLDS, questHoldReason } from '../public/js/keepsakes.js?v=371479f9';
+import { QUEST_ITEM_HOLDS, questHoldReason } from '../public/js/keepsakes.js?v=0e2e7d11';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=221fcd94';
 import { createQuestState } from '../public/js/quests.js?v=87ab0f3e';
-import { acceptOffer, syncItemRequirements, turnInQuest } from '../public/js/quest-offers.js?v=d7e1902b';
+import { acceptOffer, syncItemRequirements, turnInQuest } from '../public/js/quest-offers.js?v=a2fa8b41';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

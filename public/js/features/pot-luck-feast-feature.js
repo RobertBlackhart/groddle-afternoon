@@ -28,8 +28,9 @@
  * (status:dishes/dressed/laid), feastLast, feastList (the Look list's row count, or closed).
  */
 
-import { addItem, countItem, ensureItem, itemIcon, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=a765eb41';
-import { giveTrophy } from '../home-trophies.js?v=956b9429';
+import { itemName } from '../item-names.js?v=ffd6ee66';
+import { addItem, countItem, ensureItem, itemIcon, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=222eac99';
+import { giveTrophy } from '../home-trophies.js?v=f41256c5';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=c3b0f1a7';
 import { activeSeasons, parseSeasonDate, potLuckWindow, seasonYearKey } from '../seasons.js?v=ca90f140';
@@ -111,7 +112,7 @@ let qaDate = null; // groddleFeast.seasonDate(): the online page takes no ?seaso
 const nowForCalendar = (engine) => qaDate ?? parseSeasonDate(engine?.param?.('seasondate')) ?? Date.now();
 const seasonOn = () => season.ids.includes(FEAST_SEASON);
 const yearKey = (engine) => seasonYearKey(FEAST_SEASON, nowForCalendar(engine));
-const label = (cls) => ITEM_CATALOG[cls]?.label || cls;
+const label = (cls) => itemName(cls);
 const onTableStreet = (engine) => String(engine?.streetTsid || '') === TABLE_STREET;
 
 function refreshSeason(engine, force = false) {

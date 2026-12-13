@@ -31,10 +31,10 @@ import {
   nextLevelAmount,
   ownedBattleLabel,
   rollBattleStrike,
-} from '../public/js/cubimal-battle.js?v=dd7fa99a';
-import { ensureCubimalItems } from '../public/js/cubimals.js?v=12e3e0e4';
-import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=a765eb41';
-import { bindToolInventory, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=281b0431';
+} from '../public/js/cubimal-battle.js?v=52644a12';
+import { ensureCubimalItems } from '../public/js/cubimals.js?v=8a68a561';
+import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=222eac99';
+import { bindToolInventory, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=ee0007de';
 import { cleanCopyTagOf } from '../public/js/copy-tags.js?v=2ec9ee5a';
 import { FEATURES } from '../public/js/features/index.js?v=059c75e5';
 import { cubimalBattleFeature, CUBIMAL_BATTLE_FEATURE_ID } from '../public/js/features/cubimal-battle-feature.js?v=50669446';

@@ -45,6 +45,6 @@ describe('plural and article words', () => {
   it('the tutorial counts its drinks with their own plurals (fruity_juice.js 6, spicy_grog.js 6)', () => {
     ensureMakingItems();
     assert.equal(ITEM_CATALOG.fruity_juice?.namePlural, 'Fruity Juices');
-    assert.match(read('public/js/features/newxp-feature.js'), /You picked up \$\{countWords\(row\.count, ITEM_LABEL\(row\.classTsid\), ITEM_CATALOG\[row\.classTsid\]\?\.namePlural/);
+    assert.match(read('public/js/features/newxp-feature.js'), /You picked up \$\{countWords\(row\.count, itemName\(row\.classTsid\), itemName\(row\.classTsid, 2\)\)\}/);
   });
 });

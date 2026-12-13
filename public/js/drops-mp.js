@@ -60,8 +60,9 @@
  * name ...) ride with a one-copy stack as "t", as its wear rides as "r".
  */
 
-import { cleanCopyTag } from './tools.js?v=281b0431';
-import { pileMaxOf } from './world-items.js?v=d896e0bc';
+import { itemName as nameOfItem } from './item-names.js?v=ffd6ee66';
+import { cleanCopyTag } from './tools.js?v=ee0007de';
+import { pileMaxOf } from './world-items.js?v=cc744531';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 import { keptLine } from './kept-with-you.js?v=746961f2';
 import { GIANT_ICON_DATA } from './giant-icons-data.js?v=5026b09c';
@@ -460,7 +461,7 @@ export function normalizeItem(raw) {
  * side 'dropped' (the stack left the pack), 'took' (picked up) or 'back'
  * (it came home). label(c, n) names a class.
  */
-export function dropEffect(side, item, label = (c) => c) {
+export function dropEffect(side, item, label = nameOfItem) {
   const it = normalizeItem(item);
   if (!it) return null;
   const name = label(it.c, it.n);

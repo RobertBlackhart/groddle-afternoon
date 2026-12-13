@@ -11,6 +11,7 @@
  * spend_points, emblem_base doSpend. See quoteFavorSpend / quoteEmblemSpend.
  */
 
+import { itemName } from './item-names.js?v=ffd6ee66';
 import { levelInfoForXp } from './progression.js?v=05ff0260';
 import {
   ITEM_CATALOG,
@@ -18,11 +19,11 @@ import {
   ensureItem,
   isToolItem,
   removeItem,
-} from './inventory.js?v=a765eb41';
+} from './inventory.js?v=222eac99';
 import {
   GAMESHOW_TICKET_ID,
   gameshowTicketChance,
-} from './spinning-wheel.js?v=70626004';
+} from './spinning-wheel.js?v=770146f5';
 import { gainMetabolic } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
 import { getSkillCatalog } from './content-catalogs.js?v=221fcd94';
@@ -286,7 +287,7 @@ export function quoteShrineDonation(state, giantId, inv, classTsid, count = 1, o
     return { ok: false, reason: 'not_donatable' };
   }
   if (isNoDonate(classTsid)) {
-    const label = ITEM_CATALOG[classTsid]?.label || classTsid.replace(/_/g, ' ');
+    const label = itemName(classTsid);
     return { ok: false, reason: 'no_donate', classTsid, label, text: noDonateLine(label, count, ITEM_CATALOG[classTsid]?.namePlural) };
   }
   const have = whole(inv?.[classTsid]);
@@ -316,7 +317,7 @@ export function quoteShrineDonation(state, giantId, inv, classTsid, count = 1, o
     ok: true,
     giant,
     classTsid,
-    label: ITEM_CATALOG[classTsid]?.label || classTsid.replace(/_/g, ' '),
+    label: itemName(classTsid),
     have,
     qty,
     maxQty: toolValue != null ? 1 : have,

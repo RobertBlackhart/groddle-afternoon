@@ -23,8 +23,8 @@ import {
   caseLookOf,
 } from '../public/js/trophy-case-styles.js?v=e411193a';
 import { applyUpgrade, listUpgrades, saveButtonText, upgradeVerb } from '../public/js/furniture-upgrades.js?v=a54721fb';
-import { OLD_STORAGE_DECOR, OLD_TROPHY_CASES, caseSlots, caseTrophySpot, isTrophyCaseClass, casePut } from '../public/js/old-house-storage.js?v=4cb32529';
-import { furnitureSize, normalizeHomeDecorState, pickUpFurniture, placeFurniture } from '../public/js/home-decor.js?v=93c9cf94';
+import { OLD_STORAGE_DECOR, OLD_TROPHY_CASES, caseSlots, caseTrophySpot, isTrophyCaseClass, casePut } from '../public/js/old-house-storage.js?v=395421c9';
+import { furnitureSize, normalizeHomeDecorState, pickUpFurniture, placeFurniture } from '../public/js/home-decor.js?v=414d3c53';
 import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=b57bb609';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -201,7 +201,7 @@ describe('#960 the made Trophy Case', () => {
   });
 
   it('trophies move between cases through the Private Trophy Storage', async () => {
-    const { caseTake } = await import('../public/js/old-house-storage.js?v=4cb32529');
+    const { caseTake } = await import('../public/js/old-house-storage.js?v=395421c9');
     const state = normalizeHomeDecorState({ storage: { [MADE_CASE]: 1, bag_trophycase_ok: 1, trophy_gem: 1 } });
     const a = placeFurniture(state, {}, 'bag_trophycase_ok', { x: 400 }).item;
     const b = placeFurniture(state, {}, MADE_CASE, { x: 900 }).item;

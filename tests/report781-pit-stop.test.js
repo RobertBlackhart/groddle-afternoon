@@ -22,7 +22,7 @@ import { join } from 'node:path';
 
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=221fcd94';
 import { createQuestState, getQuestProgress, listQuestTracker } from '../public/js/quests.js?v=87ab0f3e';
-import { acceptOffer, routeQuestEvent, PURPLE_JOURNEY_STREETS } from '../public/js/quest-offers.js?v=d7e1902b';
+import { acceptOffer, routeQuestEvent, PURPLE_JOURNEY_STREETS } from '../public/js/quest-offers.js?v=a2fa8b41';
 import { ARMED_STEPS } from '../public/js/quest-armed.js?v=08dee976';
 import { questStep, questProgress } from '../public/js/ui/quest-sheet.js?v=15d7d5f8';
 import { PIT_STOP_HINT } from '../public/js/machine-rooms.js?v=fa7e2659';

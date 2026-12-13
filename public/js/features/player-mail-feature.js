@@ -47,10 +47,11 @@
  * sent); window.groddlePlayerMail in multiplayer.
  */
 
-import { ITEM_CATALOG, addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
-import { TOOL_CONDITION_CATALOG, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=281b0431';
+import { itemName } from '../item-names.js?v=ffd6ee66';
+import { ITEM_CATALOG, addItem, countItem, removeItem } from '../inventory.js?v=222eac99';
+import { TOOL_CONDITION_CATALOG, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=ee0007de';
 import { createMinnAccount } from '../minn-account.js?v=6b3646e5';
-import { copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=1547553d';
+import { copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=8c7f69c3';
 import { ITEM_BASE_COSTS } from '../store-catalog.js?v=77427d57';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
@@ -79,8 +80,7 @@ let multiplayer = false;
 let slice = normalizePlayerMailSlice(null);
 
 const label = (c, n = 1) => {
-  const meta = ITEM_CATALOG[c];
-  const name = meta ? (n === 1 ? meta.label : meta.namePlural || meta.label) : String(c).replace(/_/g, ' ');
+  const name = itemName(c, n);
   return n === 1 ? name : `${n} ${name}`;
 };
 

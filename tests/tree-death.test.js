@@ -38,8 +38,8 @@ import {
   quotePoisonVerb,
   treeDeathOutcome,
   useBottle,
-} from '../public/js/tree-poison.js?v=e2a065f6';
-import { createPlot, killPlotTree, performPlotVerb, growTree } from '../public/js/patches.js?v=4c3e97f6';
+} from '../public/js/tree-poison.js?v=89040bdb';
+import { createPlot, killPlotTree, performPlotVerb, growTree } from '../public/js/patches.js?v=c0c4ac67';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
 import { FEATURES } from '../public/js/features/index.js?v=059c75e5';
 import { adoptedPlan } from '../public/js/features/patches-feature.js?v=61e64e8f';

@@ -103,7 +103,7 @@ import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=77427d57';
 import { STUFFING, STUFFING_ITEM } from '../public/js/pot-luck-feast.js?v=971888be';
 import { obtainableItems } from './job-obtainable.mjs';
 import { DROP_TABLES } from '../public/js/drop-tables-data.js?v=c51a6400';
-import { CUBIMAL_PACKAGE_IDS, CUBIMAL_SERIES } from '../public/js/cubimals.js?v=12e3e0e4';
+import { CUBIMAL_PACKAGE_IDS, CUBIMAL_SERIES } from '../public/js/cubimals.js?v=8a68a561';
 import { ARTIFACT_MAP, ARTIFACT_NECKLACES } from '../public/js/artifacts.js?v=46fed8a9';
 import { XP_FOR_LEVEL, currantRewardForLevel } from '../public/js/progression.js?v=05ff0260';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=4a85e7fe';
@@ -113,26 +113,26 @@ import { GARDEN_SKILL_PACKAGES, SEED_CATALOG } from '../public/js/garden.js?v=ce
 import { SKILL_PACKAGES } from '../public/js/skill-packages-data.js?v=cb4e9ab3';
 import { creditedMultiplayerQuests } from '../public/js/quests-mp.js?v=e697cec3';
 import { FURNITURE_STARTER_KIT } from '../public/js/homes-catalog.js?v=021ff424';
-import { GIANTS } from '../public/js/shrines.js?v=5f64416e';
+import { GIANTS } from '../public/js/shrines.js?v=c55ca837';
 import { FOUR_LETTER_QUEST_ID } from '../public/js/four-letter-quest.js?v=9540cc6f';
-import { LEGALIZE_QUEST_ID } from '../public/js/legalize-it.js?v=a9688e95';
+import { LEGALIZE_QUEST_ID } from '../public/js/legalize-it.js?v=f57ced58';
 import { GREEDY_STREET_SPIRIT_QUEST_ID, GREEDY_STREET_SPIRIT_REPEAT_ID } from '../public/js/greedy-street-spirit.js?v=b0ce2437';
 import { WINTER_WALK_QUEST_ID, WINTER_WALK_REPEAT_QUEST_ID } from '../public/js/winter-walk.js?v=2d2b2bac';
 import { SUMMERS_DAY_QUEST_ID, SUMMERS_DAY_REPEAT_QUEST_ID } from '../public/js/summers-day.js?v=74ea24e8';
-import { ROOK_QUEST_ID } from '../public/js/rook-woods.js?v=005c21f2';
+import { ROOK_QUEST_ID } from '../public/js/rook-woods.js?v=784ec535';
 import { ROOK_HALL_QUEST_ID, ROOK_HALL_START_QUEST_ID } from '../public/js/rook-museum.js?v=cc091e1c';
 import { DE_EMBIGGENIFY_QUEST_ID, DE_EMBIGGENIFY_PART2_QUEST_ID } from '../public/js/de-embiggenify.js?v=e4e87b16';
 import { PHANTOM_QUEST_ID, REMEMBER_QUEST_ID } from '../public/js/ghost-quest.js?v=98babb85';
 import { HOG_HAUL_QUEST_ID } from '../public/js/hog-haul.js?v=50d2e072';
 import { ILMENSKIE_QUEST_ID } from '../public/js/ilmenskie-quest.js?v=e7220e60';
 // G979: Buy a Bag starts with the first skill learned, without its prerequisites (learn_first_skill.js 74-76).
-import { FIRST_SKILL_QUEST_ID } from '../public/js/quest-offers.js?v=d7e1902b';
+import { FIRST_SKILL_QUEST_ID } from '../public/js/quest-offers.js?v=a2fa8b41';
 import { CAMERA_OFFER } from '../public/js/snaps.js?v=91c14a74';
-import { GIFT_BOX_OFFER } from '../public/js/gifts.js?v=013b08bf';
+import { GIFT_BOX_OFFER } from '../public/js/gifts.js?v=61a59423';
 // #670: the classes a player keeps their own on shared ground (a note, a Still), which the site's house-floor move reads.
 // #927: the trades street scripts make with the player (Unnu Slight's dragon).
 import { streetRewardTransforms } from '../public/js/street-rewards.js?v=7fed7a86';
-import { KEPT_OWN } from '../public/js/drops-mp.js?v=a0af3f29';
+import { KEPT_OWN } from '../public/js/drops-mp.js?v=0c727b70';
 import { BOOK_CLASS, BOOK_LIMITS } from '../public/js/books.js?v=fb42010d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -188,6 +188,8 @@ const CATALOGS = new Set([
   'public/js/world-art-list.js',
   // What the Pick up chooser calls each class (js/world-items.js pickupCountTitle): words, not a grant.
   'public/js/item-plurals-data.js',
+  // Every class's name_single / name_plural (tools/build-item-names.mjs, js/item-names.js): words, not a grant.
+  'public/js/item-names-data.js',
   // The classes a shrine refuses (GSJS no_donate tags, js/shrines.js isNoDonate): a tag list, not a grant.
   'public/js/shrine-no-donate-data.js',
   // R12 G490: the measured foot of every sprite cut (tools/sprite-feet/build.mjs): art, not a grant.

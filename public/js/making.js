@@ -8,6 +8,7 @@
  * Skipped source recipes and reasons: assets/content/recipes-skipped.json.
  */
 
+import { itemName } from './item-names.js?v=ffd6ee66';
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import {
   addItem,
@@ -17,8 +18,8 @@ import {
   itemIcon,
   ensureItem,
   registerItemUse,
-} from './inventory.js?v=a765eb41';
-import { GRINDER_TOOLS, TOOL_CONDITION_CATALOG, brokenToolIcon, canUseTool, firstWorkingTool, isWearTool, pickToolCopies, setToolRemaining, toolCopies, toolCopyInUse, useToolCondition } from './tools.js?v=281b0431';
+} from './inventory.js?v=222eac99';
+import { GRINDER_TOOLS, TOOL_CONDITION_CATALOG, brokenToolIcon, canUseTool, firstWorkingTool, isWearTool, pickToolCopies, setToolRemaining, toolCopies, toolCopyInUse, useToolCondition } from './tools.js?v=ee0007de';
 import { getSkillPackageOverride, highestSkillLevel, skillPackageDetails } from './skill-packages.js?v=bfb87281';
 import {
   adjustedTaskLimit,
@@ -1438,7 +1439,7 @@ export function craftRecipe(inv, pc, recipeKey, opts = {}) {
       };
     }
     if (check.reason === 'ingredients') {
-      const label = ITEM_CATALOG[check.missing]?.label || check.missing;
+      const label = itemName(check.missing);
       return {
         ok: false,
         reason: 'ingredients',
@@ -1566,7 +1567,7 @@ export function craftRecipe(inv, pc, recipeKey, opts = {}) {
       const gift = rollBonusTool(upgrades, Number(ITEM_CATALOG[firstOut]?.baseCost) || 0, rng, Boolean(opts.maxLuck));
       if (gift) {
         addItem(inv, gift, 1);
-        const label = ITEM_CATALOG[gift]?.label || gift;
+        const label = itemName(gift);
         batchExtras.items.push({ classTsid: gift, qty: 1 });
         batchExtras.lines.push(`You took the extra parts and made ${/^[aeiou]/i.test(label) ? 'an' : 'a'} ${label}.`);
       }
@@ -1589,7 +1590,7 @@ export function craftRecipe(inv, pc, recipeKey, opts = {}) {
 
   const toolLabel = TOOL_CATALOG[wornTool]?.label || wornTool || 'hands';
   const outLabels = (recipe.outputs || [])
-    .map((o) => `${o.qty}× ${ITEM_CATALOG[o.classTsid]?.label || o.classTsid}`)
+    .map((o) => `${o.qty}× ${itemName(o.classTsid)}`)
     .join(', ');
   return {
     ok: true,
@@ -1848,7 +1849,7 @@ export function buildCraftBatchResult(inv, pc, recipeKey, made, qtyRequested = m
     classTsid: input.classTsid,
     qty: input.qty * count,
     remain: countItem(inv, input.classTsid),
-    label: ITEM_CATALOG[input.classTsid]?.label || input.classTsid,
+    label: itemName(input.classTsid),
   }));
   const swapped = (id) => (extras?.swap && id === extras.swap.from ? extras.swap.to : id);
   const lost = extras?.destroyed || {};
@@ -1859,7 +1860,7 @@ export function buildCraftBatchResult(inv, pc, recipeKey, made, qtyRequested = m
     label: ITEM_CATALOG[swapped(output.classTsid)]?.label || swapped(output.classTsid),
   }));
   for (const item of extras?.items || []) {
-    outputs.push({ classTsid: item.classTsid, qty: item.qty, label: ITEM_CATALOG[item.classTsid]?.label || item.classTsid, bonus: true });
+    outputs.push({ classTsid: item.classTsid, qty: item.qty, label: itemName(item.classTsid), bonus: true });
   }
   // Per-unit outputs as they landed, for the result line and the headline (#809).
   const landed = (recipe.outputs || []).map((output) => ({ ...output, classTsid: swapped(output.classTsid) }));

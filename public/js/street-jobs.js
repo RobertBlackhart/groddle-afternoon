@@ -59,6 +59,7 @@
  */
 
 export const SOLO_DIVISOR = 50;
+import { itemName as nameOfItem } from './item-names.js?v=ffd6ee66';
 import { SUBWAY_STREETS, builtForEveryone, keptOpen } from './open-roads.js?v=599eedb9';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
 import { soloSkill } from './street-jobs-solo.js?v=fcc6da7e';
@@ -725,7 +726,7 @@ const article = (name) => (/^[aeiou]/i.test(name) ? 'an' : 'a');
  * that lists two tools names both, and when you hold a kin tool the step does not take, it says
  * that tool won't do and what the step takes ("Your Fancy Pick won't do: this step takes a Pick.").
  */
-export function noWorkingToolMsg(tools, inv = {}, itemName = (cls) => String(cls).replace(/_/g, ' ')) {
+export function noWorkingToolMsg(tools, inv = {}, itemName = nameOfItem) {
   const names = tools.map((t) => itemName(t));
   const line = `You don't have a working ${names.join(' or ')}.`;
   const kin = tools.map((t) => TOOL_KIN[t]).find((k) => k && !tools.includes(k) && whole(inv?.[k]) > 0);
@@ -762,7 +763,7 @@ export function workCheck(state, catalog, jobId, rid, ctx = {}, now = Date.now()
   const canHire = !tool || missingSkill;
   const energy = ctx.energy ?? ctx.pc?.energy;
   const tired = whole(energy) <= req.energy;
-  const itemName = (cls) => (ctx.itemName ? ctx.itemName(cls) : String(cls).replace(/_/g, ' '));
+  const itemName = (cls) => (ctx.itemName ? ctx.itemName(cls) : nameOfItem(cls));
   const skillName = (id) => (ctx.skillName ? ctx.skillName(id) : String(id).replace(/_/g, ' '));
   if (ctx.tick && tired) return { ok: false, req, tool, canHire: false, msg: "You don't have enough energy to continue." };
   if (!tool) return { ok: false, req, canHire, msg: ctx.tick ? "You don't have the necessary working tool." : noWorkingToolMsg(tools, ctx.inv, itemName) };

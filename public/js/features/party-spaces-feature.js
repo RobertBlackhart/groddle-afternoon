@@ -52,8 +52,9 @@
  * Solo is untouched.
  */
 
+import { itemName } from '../item-names.js?v=ffd6ee66';
 import { priceText } from '../price.js?v=35cd2331';
-import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG, itemIcon } from '../inventory.js?v=a765eb41';
+import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG, itemIcon } from '../inventory.js?v=222eac99';
 import { teleportEnergyCost } from '../teleportation.js?v=9f2e1eec';
 import {
   PARTY_GUESTS,
@@ -159,7 +160,7 @@ let kickGuard = false;
 const party = () => record.party;
 const space = () => (party() ? PARTY_SPACES[party().template] : null);
 const onPartyStreet = (engine) => Boolean(partySpaceForStreet(engine.streetTsid));
-const label = (classTsid) => ITEM_CATALOG[classTsid]?.label || String(classTsid).replace(/_/g, ' ');
+const label = (classTsid) => itemName(classTsid);
 
 const isMp = (engine) => engine?.mode === 'multiplayer';
 

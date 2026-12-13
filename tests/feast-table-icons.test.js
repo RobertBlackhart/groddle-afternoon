@@ -52,7 +52,7 @@ globalThis.Image = FakeImage;
 const { installPixiFixes } = await import('../public/js/pixi-fixes.js?v=9e4a2959');
 installPixiFixes(PIXI);
 const { isLoaded } = await import('../public/js/textures.js?v=3876d3b4');
-const { addItem } = await import('../public/js/inventory.js?v=a765eb41');
+const { addItem } = await import('../public/js/inventory.js?v=222eac99');
 const { TABLE_RULES, TABLE_STREET, HARVEST_DISHES, STUFFING } = await import('../public/js/pot-luck-feast.js?v=971888be');
 const { potLuckFeastFeature } = await import('../public/js/features/pot-luck-feast-feature.js?v=bd5b20eb');
 

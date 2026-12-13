@@ -20,7 +20,7 @@ import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=24
 import {
   LIE_LENGTH, NAP_DAY_CAP, NAP_EVERY_MS, SEAT_CLASSES, hasSeat, lineYAt, lyingPose, napStep, normalizeNapState, poseFor,
   NO_PILLOW_BEDS, pillowFor, seatFor, seatLines, seatMoved, seatRun, seatVerbs,
-} from '../public/js/sit-lie.js?v=3106724e';
+} from '../public/js/sit-lie.js?v=6a8ed707';
 import { DECO_SEATS } from '../public/js/deco-seats.js?v=288aa302';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

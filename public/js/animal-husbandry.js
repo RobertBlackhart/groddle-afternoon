@@ -34,11 +34,12 @@
  *   (rolled with the shared js/drop-tables.js runDropTable).
  */
 
-import { ITEM_CATALOG, ensureItem, getItemUseInfo } from './inventory.js?v=a765eb41';
+import { itemName } from './item-names.js?v=ffd6ee66';
+import { ITEM_CATALOG, ensureItem, getItemUseInfo } from './inventory.js?v=222eac99';
 import { DROP_TABLES, applyDropResult, rollDropTable } from './drop-tables.js?v=1ed0b596';
 import { gainMetabolic, loseEnergy, loseMood } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
-import { musicblockItemMeta } from './musicblocks.js?v=4f108ab2';
+import { musicblockItemMeta } from './musicblocks.js?v=3587e3f2';
 import { isEnchantedForest } from './enchanted-forests.js?v=f280df86';
 import { isSymphoniousTsid } from './symphonious-maximus.js?v=3c61f67b';
 import { isMissingFloorTsid } from './hidden-floors.js?v=346d686d';
@@ -100,8 +101,8 @@ export function ensureHusbandryItems() {
 }
 
 export function itemLabel(id, count = 1) {
-  const meta = ITEM_CATALOG[id] || HUSBANDRY_ITEMS[id];
-  if (!meta) return String(id || '').replace(/_/g, ' ');
+  if (ITEM_CATALOG[id] || !HUSBANDRY_ITEMS[id]) return itemName(id, count);
+  const meta = HUSBANDRY_ITEMS[id];
   return count === 1 ? meta.label : meta.namePlural || `${meta.label}s`;
 }
 

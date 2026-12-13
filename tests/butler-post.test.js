@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { BUTLER, butlerPostRx, createButler, createButlerState, normalizeButlerState } from '../public/js/butler.js?v=d131952b';
+import { BUTLER, butlerPostRx, createButler, createButlerState, normalizeButlerState } from '../public/js/butler.js?v=6ea45df4';
 import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=021ff424';
 import { createCultivationState, homeStreetLayout } from '../public/js/home-cultivation.js?v=c8d804b2';
 import { BUTLER_BOX, STREET_ROCK } from '../public/js/home-street-fixtures.js?v=db14c1f3';

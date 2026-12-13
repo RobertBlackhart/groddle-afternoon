@@ -40,11 +40,12 @@
  * giftDrag (none|dragging|over:<id>); window.groddleGifts.
  */
 
+import { itemName } from '../item-names.js?v=ffd6ee66';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=a765eb41';
-import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=281b0431';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=222eac99';
+import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=ee0007de';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=9f2e1eec';
-import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=1547553d';
+import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=8c7f69c3';
 import { unitRankAt } from '../pack-slots.js?v=be7cf866';
 import { createMinnAccount } from '../minn-account.js?v=6b3646e5';
 import { createItemPicker } from '../ui/item-picker.js?v=f2c2dbc4';
@@ -77,11 +78,11 @@ import {
   unwrapPack,
   withGiftBox,
   wrapBox,
-} from '../gifts.js?v=013b08bf';
+} from '../gifts.js?v=61a59423';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
 import { keptLine } from '../kept-with-you.js?v=746961f2';
-import { draggedHere, draggedStack } from '../drag-stack.js?v=c3a776d0';
+import { draggedHere, draggedStack } from '../drag-stack.js?v=d2b0c7f1';
 import { ownGroundPlaces } from '../ground-stacks.js?v=22792362';
 
 export const GIFTS_FEATURE_ID = 'gifts';
@@ -256,9 +257,7 @@ function el(tag, attrs = {}, text = '') {
 }
 
 function itemLabel(c, n = 1) {
-  const meta = ITEM_CATALOG[c];
-  if (!meta) return String(c).replace(/_/g, ' ').replace(/\b\w/g, (x) => x.toUpperCase());
-  return n === 1 ? meta.label : meta.namePlural || meta.label;
+  return itemName(c, n);
 }
 
 function iconFor(c) {

@@ -17,7 +17,7 @@ import { questInstancesFeature as feat } from '../public/js/features/quest-insta
 import { metaOf } from '../public/js/features/home-storage-feature.js?v=4b04e83f';
 import { cabinetRefusal } from '../public/js/home-storage.js?v=5537f5cb';
 import { HUNT_KEY, ITEMS as JUJU_ITEMS } from '../public/js/quest-rooms/juju-camp.js?v=2fc1ef9f';
-import { keepsakeReason } from '../public/js/keepsakes.js?v=371479f9';
+import { keepsakeReason } from '../public/js/keepsakes.js?v=0e2e7d11';
 
 const PW = 'juju_paperweight';
 const Q1 = 'help_juju_bandits';

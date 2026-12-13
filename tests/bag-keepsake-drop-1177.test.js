@@ -15,11 +15,11 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=221fcd94';
-import { ITEM_CATALOG, ensureItem } from '../public/js/inventory.js?v=a765eb41';
+import { ITEM_CATALOG, ensureItem } from '../public/js/inventory.js?v=222eac99';
 import { ROOM_ITEMS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { keepsakeReason } from '../public/js/keepsakes.js?v=371479f9';
+import { keepsakeReason } from '../public/js/keepsakes.js?v=0e2e7d11';
 import { PACK_COPY, isElementClass } from '../public/js/pack-slots.js?v=be7cf866';
-import { tradeRefusal } from '../public/js/tradeable.js?v=bb75d227';
+import { tradeRefusal } from '../public/js/tradeable.js?v=61c11979';
 import { KEEPSAKE_CLASS, KEEPSAKE_ITEM } from '../public/js/glitchmas-keepsake.js?v=d540a171';
 import { CONTRABAND as CONTRABAND_CLASS, CONTRABAND_ITEM } from '../public/js/smuggling.js?v=2fde7da3';
 

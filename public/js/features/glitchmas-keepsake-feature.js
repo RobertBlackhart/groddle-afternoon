@@ -36,7 +36,7 @@ import { textureFromUrl } from '../textures.js?v=3876d3b4';
 import { homesFeature } from './homes-feature.js?v=acb48e98';
 import { INTERIOR } from '../home-decor.js?v=93c9cf94';
 import { markHomeLight } from '../home-night.js?v=3340dddb';
-import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
+import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { KEEPSAKE_ART, KEEPSAKE_CLASS, KEEPSAKE_GLOW, KEEPSAKE_LIGHTS, KEEPSAKE_STAR, KEEPSAKE_TEXT as T, STRING_BULB, STRING_BULB_ART, STRING_CLASS, STRING_COLOURS, STRING_ITEM, STRING_SPOTS, STRING_TEXT, keepsakeLit, keepsakeStrung, keepsakeTwinkle } from '../glitchmas-keepsake.js?v=d540a171';
 

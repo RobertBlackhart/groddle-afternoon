@@ -51,9 +51,10 @@
  *     data-supply-permits).
  */
 
+import { itemName } from '../item-names.js?v=ffd6ee66';
 import { priceText } from '../price.js?v=35cd2331';
-import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
-import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag } from '../tools.js?v=281b0431';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
+import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag } from '../tools.js?v=ee0007de';
 import {
   MACHINE_ASSEMBLIES,
   MACHINE_IDS,
@@ -86,10 +87,10 @@ import {
   stillOnPickup,
   stillStopsAt,
   stillWaitsToStart,
-} from '../machines.js?v=7b1ad16e';
+} from '../machines.js?v=d67d56f6';
 import { STILL_ART_BOX, STILL_ART_CELL, stillArtFrame, stillArtState, stillSheetDef } from '../still-art.js?v=2eeb65ff';
 import { createSheetLoader } from '../sprite-sheets.js?v=f9679421';
-import { HERB_SEEDS, ITEM_TRANSFORMS, listTransformVerbs, runTransform, transformVerbCount } from '../item-transforms.js?v=84fe9b0d';
+import { HERB_SEEDS, ITEM_TRANSFORMS, listTransformVerbs, runTransform, transformVerbCount } from '../item-transforms.js?v=8f50d2f6';
 import {
   BUREAUCRACY_ITEMS,
   HALL_STREETS,
@@ -98,7 +99,7 @@ import {
   clerkOffers,
   completePapers,
   completePapersCheck,
-} from '../bureaucracy.js?v=97c8d422';
+} from '../bureaucracy.js?v=a687a811';
 import { STEWARD_DOC, STEWARD_DOC_DESC, STEWARD_DOC_LABEL, STEWARD_FEE, STEWARD_TEXT, signCheck } from '../stewards-qualification.js?v=30d5487d';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=3876d3b4';
 import { setMetalMakingMusic } from '../sound-moments.js?v=3c397ba9';
@@ -514,7 +515,7 @@ function settleWork(engine, now = Date.now()) {
 }
 
 function label(id) {
-  return ITEM_CATALOG[id]?.label || MACHINE_PART_ITEMS[id]?.label || id;
+  return ITEM_CATALOG[id]?.label || MACHINE_PART_ITEMS[id]?.label || itemName(id);
 }
 
 function say(engine, msg, ok = true) {

@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as sitLie from '../public/js/sit-lie.js?v=3106724e';
+import * as sitLie from '../public/js/sit-lie.js?v=6a8ed707';
 import { DECO_SEATS } from '../public/js/deco-seats.js?v=288aa302';
 import { seatsFeature } from '../public/js/features/seats-feature.js?v=12b25f41';
 import { poseOf } from '../public/js/features/realtime-feature.js?v=d1858ae4';

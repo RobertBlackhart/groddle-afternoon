@@ -13,7 +13,7 @@ import { assertStreetGeometry, platformYAt } from '../public/js/street-model.js?
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { populationForStreet } from '../public/js/street-ecology.js?v=cd117abb';
 import { checkDoorEntry, doorAt, doorDestination } from '../public/js/doors.js?v=051fa645';
-import { eventCounters, SEAM_STREETS } from '../public/js/quest-offers.js?v=d7e1902b';
+import { eventCounters, SEAM_STREETS } from '../public/js/quest-offers.js?v=a2fa8b41';
 import {
   ABBASID_JAIL_DOOR,
   ABBASID_JAIL_TSID,

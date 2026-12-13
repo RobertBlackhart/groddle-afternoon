@@ -97,6 +97,7 @@
  * Each row's place names its room ("mr:meadow", "mr:besara", "mr:forest").
  */
 
+import { itemName as nameOfItem } from './item-names.js?v=ffd6ee66';
 import {
   COLLECT_TOOLTIPS,
   DAYS_TO_STORE_CONTENTS,
@@ -111,8 +112,8 @@ import {
   roomMachineVerbs,
   secondsToString,
   tankFuel,
-} from './machine-rooms.js?v=fa7e2659';
-import { ASSEMBLY_SKILL, FUEL_PER_CELL, MACHINE_ASSEMBLIES, MACHINE_PART_ITEMS, MACHINE_PART_SOUNDS, MACHINE_STAND, MAX_FUEL, isMachine, FRESH_FUEL } from './machines.js?v=7b1ad16e';
+} from './machine-rooms.js?v=dd354f1c';
+import { ASSEMBLY_SKILL, FUEL_PER_CELL, MACHINE_ASSEMBLIES, MACHINE_PART_ITEMS, MACHINE_PART_SOUNDS, MACHINE_STAND, MAX_FUEL, isMachine, FRESH_FUEL } from './machines.js?v=d67d56f6';
 import { hasMasterExploder, machinePartInstallMs, hasMasterAssembler } from './imagination-effects.js?v=0731ad34';
 import { INTERIOR, interiorBounds } from './home-decor.js?v=93c9cf94';
 import { machineRoomLayout } from './machine-rooms.js?v=fa7e2659';
@@ -326,7 +327,7 @@ export const isHomeMachineClass = (classTsid) => isMachine(classTsid);
  */
 export const isPlaceableClass = (classTsid) => isHomeMachineClass(classTsid) || classTsid === MACHINE_STAND;
 
-export const machineLabel = (classTsid) => (classTsid === MACHINE_STAND ? 'Machine Stand' : MACHINE_LABELS[classTsid] || String(classTsid || '').replace(/_/g, ' '));
+export const machineLabel = (classTsid) => (classTsid === MACHINE_STAND ? 'Machine Stand' : MACHINE_LABELS[classTsid] || nameOfItem(classTsid));
 
 /**
  * Where on the street a machine may go (machine_stand.js canDrop): rx is
@@ -691,7 +692,7 @@ export function apartAct(m, verb, { actor = 'you' } = {}) {
 }
 
 /** A part's (or the stand's) name. */
-export const partLabel = (cls) => (cls === MACHINE_STAND ? 'Machine Stand' : MACHINE_PART_ITEMS[cls]?.label || String(cls || '').replace(/_/g, ' '));
+export const partLabel = (cls) => (cls === MACHINE_STAND ? 'Machine Stand' : MACHINE_PART_ITEMS[cls]?.label || nameOfItem(cls));
 
 /* ------------------------------------------------------------------ */
 /* Parts back on where it stands, as Glitch did (lane partsback)        */

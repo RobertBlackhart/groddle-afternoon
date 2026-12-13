@@ -19,7 +19,8 @@
  * { [classTsid]: n }.
  */
 
-import { cleanCopyTag } from './tools.js?v=281b0431';
+import { itemName as nameOfItem } from './item-names.js?v=ffd6ee66';
+import { cleanCopyTag } from './tools.js?v=ee0007de';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 import { keptLine } from './kept-with-you.js?v=746961f2';
@@ -155,7 +156,7 @@ export function slotMax(classTsid, table) {
 }
 
 /** "3 Apples" / "1 Apple" (common.js:798 pluralize), with the table's names, else label(c). */
-export function countLabel(classTsid, n, table, label = (c) => c) {
+export function countLabel(classTsid, n, table, label = nameOfItem) {
   const row = table?.items?.[classTsid];
   const single = row?.name || label(classTsid, 1);
   const plural = row?.plural || label(classTsid, 2) || single;

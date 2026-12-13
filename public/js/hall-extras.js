@@ -20,7 +20,8 @@
  *   frame. The mascot (job 14 F) is not here: it shows only with ?hallmascot=1 (features/group-hall-social-feature.js).
  */
 
-import { MACHINE_LABELS, MACHINE_SKILLS } from './machine-rooms.js?v=fa7e2659';
+import { itemCount } from './item-names.js?v=ffd6ee66';
+import { MACHINE_LABELS, MACHINE_SKILLS } from './machine-rooms.js?v=dd354f1c';
 
 /* ------------------------------------------------------------------ */
 /* The switch                                                          */
@@ -101,7 +102,7 @@ export const EXTRAS_TEXT = Object.freeze({
   shares: 'Who filled it',
   mine: (n) => `${n} yours`,
   runs: 'Batches',
-  runLine: (r) => `${r.who?.name || 'Someone'} made ${Object.entries(r.made || {}).map(([c, n]) => `${n} ${c.replace(/_/g, ' ')}`).join(', ')}${r.mode === 'cabinet' ? ', into the cabinet' : ''}`,
+  runLine: (r) => `${r.who?.name || 'Someone'} made ${Object.entries(r.made || {}).map(([c, n]) => itemCount(c, n)).join(', ')}${r.mode === 'cabinet' ? ', into the cabinet' : ''}`,
   modeSplit: 'Share among who filled it',
   modeCabinet: 'Into the group cabinet',
   modeLabel: 'Batches go',

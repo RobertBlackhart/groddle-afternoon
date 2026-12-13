@@ -24,7 +24,7 @@ import { FEATURES } from '../public/js/features/index.js?v=059c75e5';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
 import { groupHallStreetFeature, hallLevelOf, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=22efaeb3';
 import { COMMAND_HELP, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=49796a47';
-import { mergeHalls } from '../public/js/street-jobs-mp.js?v=c54c90f8';
+import { mergeHalls } from '../public/js/street-jobs-mp.js?v=d3d43d7f';
 import { forNotes } from '../tools/release/notes.mjs';
 import { HAS_SERVER, HAS_SITE, SERVER_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { PHP, HAS_PHP } from './php.js';

@@ -34,7 +34,7 @@ const { HOUSE_ROOF_CAMERA_REACH, floorAbove, houseBarriers, housePlatforms, hous
 const { INTERIOR, createHomeDecorState, floorRestY } = await import('../public/js/home-decor.js?v=93c9cf94');
 const { createFloorsState, noteDoorPlaced, addFloor, DOOR_CLASS } = await import('../public/js/home-floors.js?v=0d6a9f6e');
 const { roomPieces, HOUSE_ROOF_INSET } = await import('../public/js/home-wallpaper.js?v=b7f30312');
-const { ROOF_HATCH, houseHasRoofWalk, houseHatchLeadsInside, houseHatchX, interiorRoofExit, roofHatchExit } = await import('../public/js/roof-hatch.js?v=884a9621');
+const { ROOF_HATCH, houseHasRoofWalk, houseHatchLeadsInside, houseHatchX, interiorRoofExit, roofHatchExit } = await import('../public/js/roof-hatch.js?v=f8767cf0');
 const { houseLines } = await import('../public/js/home-house.js?v=2cf3365b');
 const { roofJumpStep, roofUnder } = await import('../public/js/rooftop.js?v=b29d84e2');
 const { NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=85ce767e');

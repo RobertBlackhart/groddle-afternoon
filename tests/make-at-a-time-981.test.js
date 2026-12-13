@@ -9,8 +9,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { recipeTaskLimit } from '../public/js/making.js?v=c3b0f1a7';
-import { makeAtATimeLine, makeCountAtLimit, makeHowManyLine } from '../public/js/make-ingredients.js?v=e7dd5d0d';
+import { recipeTaskLimit } from '../public/js/making.js?v=f2a8baf1';
+import { makeAtATimeLine, makeCountAtLimit, makeHowManyLine } from '../public/js/make-ingredients.js?v=a99b248e';
 
 const recipes = JSON.parse(readFileSync(new URL('../public/assets/content/recipes.json', import.meta.url), 'utf8'));
 const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');

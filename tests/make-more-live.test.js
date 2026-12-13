@@ -23,8 +23,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { canCraftAgain, craftRecipeBatch, ensureMakingItems, loadRecipeCatalogFromFile, recipeEnergyCost, RECIPE_CATALOG } from '../public/js/making.js?v=c3b0f1a7';
-import { addItem } from '../public/js/inventory.js?v=a765eb41';
+import { canCraftAgain, craftRecipeBatch, ensureMakingItems, loadRecipeCatalogFromFile, recipeEnergyCost, RECIPE_CATALOG } from '../public/js/making.js?v=f2a8baf1';
+import { addItem } from '../public/js/inventory.js?v=222eac99';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

@@ -3,9 +3,10 @@
  * Simplified conditions/handlers for the Groddle spike.
  */
 
-import { getVerbReward, applyVerbReward, formatActivityLine } from './js/verb-rewards.js?v=42171963';
+import { getVerbReward, applyVerbReward, formatActivityLine } from './js/verb-rewards.js?v=1057c4f0';
 import { grantMoodXp } from './js/mood-xp.js?v=e311b45c';
 import { superHarvestWords } from './js/words.js?v=274023af';
+import { itemName } from './js/item-names.js?v=ffd6ee66';
 import {
   TRANT_META,
   resolveArborologyPackage,
@@ -16,7 +17,7 @@ import {
 import {
   quoteTrantCare,
   performTrantCare,
-} from './js/trant-care.js?v=f46aae36';
+} from './js/trant-care.js?v=00dd1fb3';
 import {
   listPlantableSeeds,
   plantSeedChoices,
@@ -54,7 +55,7 @@ import {
   noPickLine,
   rockStatusLabel,
   ensureMiningItems,
-} from './js/mining.js?v=2990c86b';
+} from './js/mining.js?v=80963990';
 import { takeToolChoice } from './js/tool-choice.js?v=e0dcb60e';
 import {
   ANIMAL_CLASS_IDS,
@@ -67,16 +68,16 @@ import {
   ANIMAL_KINSHIP_CLICK_REFUSALS,
   performAnimalKinship,
   highestAnimalKinshipRank,
-} from './js/animal-kinship.js?v=b2d49084';
-import { MUSICBLOCK_CATALOG } from './js/musicblocks.js?v=4f108ab2';
+} from './js/animal-kinship.js?v=49401e1f';
+import { MUSICBLOCK_CATALOG } from './js/musicblocks.js?v=3587e3f2';
 import { nextDialogue, formatSpokenLine } from './js/dialogue.js?v=fcfed1af';
 import {
   ensureWoodTreeState,
   quoteWoodTreeHarvest,
   harvestWoodTree,
   woodTreeStatusLabel,
-} from './js/woodcutting.js?v=24ac75a8';
-import { findWorkingRookTool } from './js/rook-woods.js?v=005c21f2';
+} from './js/woodcutting.js?v=05e9b216';
+import { findWorkingRookTool } from './js/rook-woods.js?v=784ec535';
 import {
   HERDKEEPING,
   INCUBATION,
@@ -94,7 +95,7 @@ import { levelInfoForXp } from './js/progression.js?v=05ff0260';
 import { getGameDayKey } from './js/game-day.js?v=1d62b128';
 import { PACK_COPY, isElementClass } from './js/pack-slots.js?v=be7cf866';
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
-import { ITEM_CATALOG, countItem } from './js/inventory.js?v=a765eb41';
+import { ITEM_CATALOG, countItem } from './js/inventory.js?v=222eac99';
 import { slugsFromEffects } from './js/speech-slugs.js?v=2fb98575';
 import { animalResponseKey, failureResponseKey, trantCareResponseKey, rockResponseKey, verbResponse } from './js/verb-responses.js?v=97df8351';
 
@@ -135,35 +136,8 @@ export const ITEM_ICONS = {
   general_vapour: 'assets/sprites/icons/general_vapour.webp',
 };
 
-export const ITEM_LABELS = {
-  apple: 'Apple',
-  milk_butterfly: 'Butterfly Milk',
-  butterfly_lotion: 'Butterfly Lotion',
-  grain: 'Grain',
-  plank: 'Plank',
-  cherry: 'Cherry',
-  flour: 'Flour',
-  bun: 'Bun',
-  sammich: 'Sammich',
-  meat: 'Meat',
-  pinch_of_salt: 'Pinch of Salt',
-  egg_plain: 'Egg',
-  bean_plain: 'Bean',
-  plain_bubble: 'Bubble',
-  all_spice: 'Allspice',
-  general_vapour: 'Vapour',
-  orange: 'Orange',
-  lemon: 'Lemon',
-  plum: 'Plum',
-  spinach: 'Spinach',
-  carrot: 'Carrot',
-  corn: 'Corn',
-  potato: 'Potato',
-};
-
 for (const def of Object.values(MUSICBLOCK_CATALOG)) {
   ITEM_ICONS[def.classTsid] = `assets/sprites/icons/${def.classTsid}.webp`;
-  ITEM_LABELS[def.classTsid] = def.label;
 }
 
 const LIVING_TRANT_IDS = new Set(Object.keys(TRANT_META));
@@ -1066,7 +1040,7 @@ function finalizeMsgs(msgs, effects) {
       xp: effects.img || effects.xp,
       items: ordinaryItems(effects),
     },
-    (id) => ITEM_LABELS[id] || ITEM_CATALOG[id]?.label || id
+    itemName
   );
   // Put activity line first for feed/toast
   if (line && (!msgs.length || msgs[0] !== line)) {
@@ -1176,9 +1150,8 @@ export function runVerb(target, verbId, ctx) {
     }
     // G953 (#436): a Super Harvest's bonus gets its own line (npc_piggy.js 1590-1601).
     if (care.superBonus > 0) {
-      const meta = ITEM_CATALOG[care.itemClassTsid] || {};
-      const single = meta.label || ITEM_LABELS[care.itemClassTsid] || care.itemClassTsid;
-      addSuperHarvest(effects, care.effects.superItems, superHarvestWords(care.superBonus, single, meta.namePlural || `${single}s`));
+      const cls = care.itemClassTsid;
+      addSuperHarvest(effects, care.effects.superItems, superHarvestWords(care.superBonus, itemName(cls, 1), itemName(cls, 2)));
     }
     return care;
   };
@@ -1506,7 +1479,7 @@ export function runVerb(target, verbId, ctx) {
     }
     give(result.fruitClass, result.amount);
     const label = result.fruitLabel || result.fruitClass;
-    const plural = ITEM_CATALOG[result.fruitClass]?.namePlural || `${label}s`;
+    const plural = itemName(result.fruitClass, 2);
     // G953 (#436): the tree's own yield here, the Super Harvest's bonus on its own line, as
     // include/trants.js 281-305 granted them (it was "SUPER harvest! 9 Cherries (3×)").
     msgs.push(`Harvested ${result.baseAmount === 1 ? `1 ${label}` : `${result.baseAmount} ${plural}`}.`);

@@ -21,10 +21,10 @@ import {
   spendMetabolic,
   topUpMetabolic,
 } from '../public/js/metabolics.js?v=48f784bf';
-import { metabolicGate, normalizeHellState } from '../public/js/hell.js?v=542c0e6f';
+import { metabolicGate, normalizeHellState } from '../public/js/hell.js?v=09083bb9';
 import { applyDropResult } from '../public/js/drop-tables.js?v=1ed0b596';
 import { performEmotionalBearAction, normalizeEmotionalBearState } from '../public/js/emotional-bear.js?v=982d25a0';
-import { createInventory, useItem } from '../public/js/inventory.js?v=a765eb41';
+import { createInventory, useItem } from '../public/js/inventory.js?v=222eac99';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=221fcd94';
 import { applySetFree } from '../public/js/animal-set-free.js?v=6fcd8355';
 import { butterUpChicken } from '../public/js/animal-flattery.js?v=fbaa1018';

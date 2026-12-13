@@ -33,9 +33,9 @@
  * event); window.groddleGreeters (check, summon, answer, rate, optIn, optOut, load, state).
  */
 
-import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
 import { countWords } from '../words.js?v=274023af';
-import { MUSICBLOCK_CATALOG } from '../musicblocks.js?v=4f108ab2';
+import { MUSICBLOCK_CATALOG } from '../musicblocks.js?v=3587e3f2';
 import {
   BACKUP_ASK_SECONDS,
   BADGE,

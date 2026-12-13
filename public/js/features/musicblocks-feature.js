@@ -31,7 +31,7 @@
  * musicblockGift (given or none).
  */
 
-import { addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
+import { addItem, countItem, removeItem } from '../inventory.js?v=222eac99';
 import { STREET_INDEX } from '../street-loader.js?v=7ce163c8';
 import {
   MUSICBLOCK_CATALOG,
@@ -41,7 +41,7 @@ import {
   chooseStartStreetMusicblock,
   endgameGiftDue,
   startStreetMusicblockDue,
-} from '../musicblocks.js?v=4f108ab2';
+} from '../musicblocks.js?v=3587e3f2';
 import { groundStacks } from '../ground-stacks.js?v=22792362';
 
 const SYNC_MS = 1_000;

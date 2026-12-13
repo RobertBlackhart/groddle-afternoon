@@ -29,13 +29,13 @@
  * cubiBattleWins, cubiBattleLevel (the last level a win left).
  */
 
-import { addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
+import { addItem, countItem, removeItem } from '../inventory.js?v=222eac99';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { copyForVerb, copyTag, setCopyTag, takeToolCopy } from '../tools.js?v=281b0431';
+import { copyForVerb, copyTag, setCopyTag, takeToolCopy } from '../tools.js?v=ee0007de';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=f9679421';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=03f6e4ae';
-import { CUBIMAL_RACE, cubimalArticle, cubimalInfo, cubimalRaceSheet } from '../cubimals.js?v=12e3e0e4';
+import { CUBIMAL_RACE, cubimalArticle, cubimalInfo, cubimalRaceSheet } from '../cubimals.js?v=8a68a561';
 import {
   CUBIMAL_BATTLE,
   battleStyleOfVerb,
@@ -46,7 +46,7 @@ import {
   cubimalEgo,
   cubimalTagName,
   cubimalTagWith,
-} from '../cubimal-battle.js?v=dd7fa99a';
+} from '../cubimal-battle.js?v=52644a12';
 import { standOnFeet } from '../sprite-feet.js?v=7127706f';
 
 export const CUBIMAL_BATTLE_FEATURE_ID = 'cubimal-battle';

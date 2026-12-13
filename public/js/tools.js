@@ -5,6 +5,7 @@
  * Tools whose GSJS points_capacity is 0 remain intentionally wear-free.
  */
 
+import { itemName as nameOfItem } from './item-names.js?v=ffd6ee66';
 import { GAME_MODE } from './game-mode.js?v=1ecf2899';
 import { repairGivesMood } from './imagination-effects.js?v=0731ad34';
 import { energyMax, gainMetabolic, loseEnergy } from './metabolics.js?v=48f784bf';
@@ -518,7 +519,7 @@ export function getToolCondition(state, classTsid, opts = {}) {
   if (!def) {
     return {
       classTsid,
-      label: String(classTsid || '').replace(/_/g, ' '),
+      label: nameOfItem(classTsid),
       tracked: false,
       remaining: 0,
       capacity: 0,

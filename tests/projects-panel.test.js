@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { normalizeStreetJobState, contributeCurrants, contributeItems, settlePhase, phaseBaseCost, phaseRequirements, workCheck, workGear } from '../public/js/street-jobs.js?v=69601e19';
-import { rowFromServer } from '../public/js/street-jobs-mp.js?v=c54c90f8';
+import { normalizeStreetJobState, contributeCurrants, contributeItems, settlePhase, phaseBaseCost, phaseRequirements, workCheck, workGear } from '../public/js/street-jobs.js?v=75f61e88';
+import { rowFromServer } from '../public/js/street-jobs-mp.js?v=d3d43d7f';
 import {
   PROJECTS_TEXT,
   agoWords,
@@ -27,8 +27,8 @@ import {
   projectPlace,
   shareLine,
   statusLine,
-} from '../public/js/projects-tracker.js?v=d28a84ee';
-import { PROJECTS_FILTER_KEY, PROJECTS_SORT_KEY, buildProjectsPanel, byRegion, keptSort, needRow, needsSummary, projectCard, projectsFilter, renderProjects } from '../public/js/ui/projects-sheet.js?v=02fa815d';
+} from '../public/js/projects-tracker.js?v=5643d5b8';
+import { PROJECTS_FILTER_KEY, PROJECTS_SORT_KEY, buildProjectsPanel, byRegion, keptSort, needRow, needsSummary, projectCard, projectsFilter, renderProjects } from '../public/js/ui/projects-sheet.js?v=c07579d6';
 import { MENU_ROWS } from '../public/js/ui/topbar.js?v=2610997b';
 import { SIDE_SHEET_IDS } from '../public/js/ui/panel-shell.js?v=f97ccdcb';
 import { hotkeySections, hotkeyText } from '../public/js/client-hotkeys.js?v=66f39eaf';
@@ -541,7 +541,7 @@ describe('ticket 81 (2026-11-06): each need reads task first, with its picture a
     }
     // workCheck reads the same gear; its words are quest.js get_status 966-976's.
     assert.deepEqual(workGear(req, { inv: { pick: 2 }, learned: [] }), { tools: ['pick'], held: ['pick'], tool: 'pick', missingSkill: true });
-    assert.equal(workCheck(state, catalog, PALSA, req.id, { inv: {}, learned: [] }, NOW).msg, "You don't have a working pick.");
+    assert.equal(workCheck(state, catalog, PALSA, req.id, { inv: {}, learned: [] }, NOW).msg, "You don't have a working Pick.");
     assert.equal(workCheck(state, catalog, PALSA, req.id, { inv: {}, learned: [], itemName: () => 'Pick' }, NOW).msg, "You don't have a working Pick.");
     assert.equal(workCheck(state, catalog, PALSA, req.id, { inv: { pick: 1 }, learned: [], skillName: () => 'Mining IV' }, NOW).msg, "You don't know Mining IV.");
   });

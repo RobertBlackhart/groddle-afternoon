@@ -90,8 +90,9 @@
  *   mailParcels, mailCourierLast, mailCourierDelivered, mailCourierAutoplay.
  */
 
+import { itemName } from '../item-names.js?v=ffd6ee66';
 import { priceText } from '../price.js?v=35cd2331';
-import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=a765eb41';
+import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=222eac99';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=3876d3b4';
 import { questRoomConverse } from './quest-instances-feature.js?v=80b12cf0';
 import { hellFeature } from './hell-feature.js?v=d8115301';
@@ -122,8 +123,8 @@ import {
   sendCarriedToMailbox,
   sendDueToMailbox,
 } from '../mail-courier.js?v=e8d9c2e2';
-import { AUCTION_SENDER, mailSubject, mailText } from '../auctions.js?v=009122da';
-import { formatStack } from '../gifts.js?v=013b08bf';
+import { AUCTION_SENDER, mailSubject, mailText } from '../auctions.js?v=0fe62e54';
+import { formatStack } from '../gifts.js?v=61a59423';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 
 export const MAIL_COURIER_FEATURE_ID = 'mail-courier';
@@ -412,7 +413,7 @@ function stuffHtml(message) {
   const bits = [];
   const item = message.attachmentsClaimed ? null : message.attachment;
   if (item) {
-    const label = ITEM_CATALOG[item.classTsid]?.label || item.classTsid;
+    const label = itemName(item.classTsid);
     const icon = ITEM_CATALOG[item.classTsid]?.icon || itemIcon(item.classTsid);
     bits.push(`<span style="display:inline-flex;align-items:center;gap:6px"><img src="${escapeHtml(icon)}" alt="" style="width:40px;height:40px;object-fit:contain" />${escapeHtml(`${item.count} × ${label}`)}</span>`);
   }
@@ -421,15 +422,14 @@ function stuffHtml(message) {
 }
 
 function stackLabel(classTsid, n) {
-  const meta = ITEM_CATALOG[classTsid];
-  return formatStack(classTsid, n, null, (c, k) => (k === 1 ? meta?.label : meta?.namePlural || meta?.label) || String(c).replace(/_/g, ' '));
+  return formatStack(classTsid, n, null, (c, k) => itemName(c, k));
 }
 
 /** mail_build_auction_rewards: the stacks the frog shows (rewards.items). */
 function auctionStuffHtml(list) {
   const bits = list.map((m) => {
     const item = m.attachment;
-    const label = ITEM_CATALOG[item.classTsid]?.label || item.classTsid;
+    const label = itemName(item.classTsid);
     const icon = ITEM_CATALOG[item.classTsid]?.icon || itemIcon(item.classTsid);
     return `<span style="display:inline-flex;align-items:center;gap:6px"><img src="${escapeHtml(icon)}" alt="" style="width:40px;height:40px;object-fit:contain" />${escapeHtml(`${item.count} × ${label}`)}</span>`;
   });
@@ -647,7 +647,7 @@ async function ledgerHandOver(engine, msg, room) {
 
 function received(engine, res) {
   const bits = [];
-  if (res.item && res.ok) bits.push(`${res.item.count}× ${ITEM_CATALOG[res.item.classTsid]?.label || res.item.classTsid}`);
+  if (res.item && res.ok) bits.push(`${res.item.count}× ${itemName(res.item.classTsid)}`);
   if (res.currants) bits.push(priceText(res.currants));
   if (!bits.length) return;
   engine.pushActivity?.(`Express mail received: ${bits.join(' · ')}`);

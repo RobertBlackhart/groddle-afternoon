@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { roadJoins, streetGraph } from '../public/js/street-graph.js?v=3ef25a3e';
-import { streetOpenWords } from '../public/js/street-jobs.js?v=69601e19';
+import { streetOpenWords } from '../public/js/street-jobs.js?v=75f61e88';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

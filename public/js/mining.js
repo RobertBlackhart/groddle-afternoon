@@ -12,6 +12,7 @@
  * third of Glitch's 20 s); rock chunks 50 → deplete/respawn.
  */
 
+import { itemCount } from './item-names.js?v=ffd6ee66';
 import {
   addItem,
   removeItem,
@@ -19,8 +20,8 @@ import {
   ensureItem,
   itemIcon,
   ITEM_CATALOG,
-} from './inventory.js?v=a765eb41';
-import { GRINDER_TOOLS, canUseTool, firstWorkingTool, useToolCondition } from './tools.js?v=281b0431';
+} from './inventory.js?v=222eac99';
+import { GRINDER_TOOLS, canUseTool, firstWorkingTool, useToolCondition } from './tools.js?v=ee0007de';
 import { SKILL_PACKAGES, skillPackageDetails } from './skill-packages.js?v=bfb87281';
 import { pace, rockRespawnMs } from './pace.js?v=c07dfbd8';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
@@ -738,8 +739,8 @@ export function crushOre(inv, pc, oreId, opts = {}) {
   const toolUse = opts.requireTool !== false && opts.toolState
     ? useToolCondition(opts.toolState, grinder, toolWear)
     : null;
-  const parts = got.map((g) => `${g.qty} ${g.classTsid.replace(/_/g, ' ')}`).join(', ');
-  const msgs = [`You crush ${qty} ${oreId} into ${parts}.`, ...(toolUse?.broke ? [toolUse.msg] : [])];
+  const parts = got.map((g) => itemCount(g.classTsid, g.qty)).join(', ');
+  const msgs = [`You crush ${itemCount(oreId, qty)} into ${parts}.`, ...(toolUse?.broke ? [toolUse.msg] : [])];
   return {
     ok: true,
     reason: 'crushed',

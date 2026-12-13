@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { performTrantCare, quoteTrantCare } from '../public/js/trant-care.js?v=f46aae36';
+import { performTrantCare, quoteTrantCare } from '../public/js/trant-care.js?v=00dd1fb3';
 import {
   WOOD_TREE_CARE,
   adoptPlotWoodCounts,

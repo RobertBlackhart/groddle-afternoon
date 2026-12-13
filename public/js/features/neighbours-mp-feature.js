@@ -110,6 +110,7 @@
  * multiplayer.
  */
 
+import { itemName } from '../item-names.js?v=ffd6ee66';
 import { createMinnAccount } from '../minn-account.js?v=6b3646e5';
 import { runStreetTransition } from '../screen-fx.js?v=4a527aa2';
 import { STREET_INDEX } from '../street-loader.js?v=7ce163c8';
@@ -1317,9 +1318,7 @@ function createSession(engine, client) {
   }
 
   function itemLabel(cls, n) {
-    const meta = ITEM_CATALOG[cls] || {};
-    const single = meta.label || String(cls).replace(/_/g, ' ');
-    return n === 1 ? single : (meta.namePlural || `${single}s`);
+    return itemName(cls, n);
   }
 
   /** leave_package valid_items: what can be given (not a trophy, furniture, a bag or no_trade). */

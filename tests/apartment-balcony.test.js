@@ -43,7 +43,7 @@ const {
   placementCheck,
   quoteYardExpansion,
   removeCultivation,
-} = await import('../public/js/home-cultivation.js?v=7c62adfe');
+} = await import('../public/js/home-cultivation.js?v=6deb9369');
 const { APARTMENT, APARTMENT_TSID } = await import('../public/js/apartment.js?v=5619ddf8');
 const { BALCONY_CULT_TEXT, REMOVE_TEXT, cultivateModel, soilKeyMap, homesFeature, apartmentGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=acb48e98');
 const { createGarden, harvestPlot, plotGivenBack, sowPlot, tickGarden, wetPlot } = await import('../public/js/garden.js?v=ce1472e7');

@@ -11,7 +11,7 @@ import {
   resolveTrantCarePackage,
   quoteTrantCare,
   performTrantCare,
-} from '../public/js/trant-care.js?v=f46aae36';
+} from '../public/js/trant-care.js?v=00dd1fb3';
 import {
   createTrantState,
   livingTrantPlanForStreet,

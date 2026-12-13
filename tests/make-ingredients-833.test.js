@@ -23,7 +23,7 @@ import {
   makingForLine,
   pickIngredientRecipe,
   pluralName,
-} from '../public/js/make-ingredients.js?v=e7dd5d0d';
+} from '../public/js/make-ingredients.js?v=a99b248e';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(ROOT, 'public/game.js'), 'utf8');

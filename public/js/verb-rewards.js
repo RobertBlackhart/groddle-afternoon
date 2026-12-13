@@ -18,6 +18,7 @@
  */
 import { gainMetabolic, loseEnergy } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
+import { itemName } from './item-names.js?v=ffd6ee66';
 export const VERB_REWARDS = {
   'npc_piggy:pet': {
     energyCost: 4,
@@ -151,10 +152,10 @@ export function formatSignedDelta(n, unit) {
  * Structured segments for activity feed styling (gain vs loss).
  * @param {string} base  e.g. "You pet a Piggy."
  * @param {{ energy?: number, mood?: number, xp?: number, items?: Record<string, number> }} effects
- * @param {(id:string)=>string} [labelOf]
+ * @param {(id:string, count:number)=>string} [labelOf]  names an item (default js/item-names.js itemName)
  * @returns {ActivitySegment[]}
  */
-export function buildActivitySegments(base, effects = {}, labelOf = (id) => id) {
+export function buildActivitySegments(base, effects = {}, labelOf = itemName) {
   /** @type {ActivitySegment[]} */
   const segs = [];
   const baseText = String(base || '').replace(/\.$/, '');
@@ -173,7 +174,7 @@ export function buildActivitySegments(base, effects = {}, labelOf = (id) => id) 
   if (effects.items) {
     for (const [id, n] of Object.entries(effects.items)) {
       if (!n) continue;
-      const label = labelOf(id);
+      const label = labelOf(id, Math.abs(n));
       if (n > 0) {
         segs.push({
           kind: 'gain',
@@ -197,9 +198,9 @@ export function buildActivitySegments(base, effects = {}, labelOf = (id) => id) 
  * Example: "You pet a Piggy. -4 energy, +1 mood, +1 iMG."
  * @param {string} base
  * @param {{ energy?: number, mood?: number, xp?: number, items?: Record<string, number> }} effects
- * @param {(id:string)=>string} [labelOf]
+ * @param {(id:string, count:number)=>string} [labelOf]  names an item (default js/item-names.js itemName)
  */
-export function formatActivityLine(base, effects = {}, labelOf = (id) => id) {
+export function formatActivityLine(base, effects = {}, labelOf = itemName) {
   const segs = buildActivitySegments(base, effects, labelOf);
   if (!segs.length) return '';
   const baseSeg = segs.find((s) => s.kind === 'base');
@@ -246,7 +247,7 @@ export function activitySegmentsToHtml(segments) {
 /**
  * Convenience: base + effects → styled HTML line.
  */
-export function formatActivityHtml(base, effects = {}, labelOf = (id) => id) {
+export function formatActivityHtml(base, effects = {}, labelOf = itemName) {
   return activitySegmentsToHtml(buildActivitySegments(base, effects, labelOf));
 }
 

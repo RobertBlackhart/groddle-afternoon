@@ -70,7 +70,8 @@
  * count(c), me(), dev(opts) for a server started with GRODDLE_PATCHES_DEV=1.
  */
 
-import { addItem, countItem, ITEM_CATALOG } from '../inventory.js?v=a765eb41';
+import { itemName } from '../item-names.js?v=ffd6ee66';
+import { addItem, countItem, ITEM_CATALOG } from '../inventory.js?v=222eac99';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
@@ -641,7 +642,7 @@ async function applyLateGrant(engine, msg) {
   applying.add(id);
   addItem(engine.inv, c, n);
   applied = [...applied, id].slice(-APPLIED_KEEP);
-  const label = ITEM_CATALOG[c]?.label || c.replace(/_/g, ' ');
+  const label = itemName(c);
   engine.pushActivity?.(`From a Patch: ${n}× ${label}.`);
   engine.refreshPack?.();
   lastAnswer = `grant:${id}:${c}:${n}`;

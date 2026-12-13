@@ -31,7 +31,7 @@ import {
 import { BAG_DEFS, bagAccepts } from '../public/js/pack-slots.js?v=be7cf866';
 import { CHANNELS, mayOpen, normalizeGroups } from '../public/js/groups.js?v=251f342e';
 import { greeterSummonVerb } from '../public/js/summon-mp.js?v=7f607935';
-import { ITEM_CATALOG } from '../public/js/inventory.js?v=a765eb41';
+import { ITEM_CATALOG } from '../public/js/inventory.js?v=222eac99';
 
 function fakeClient() {
   const listeners = new Map();

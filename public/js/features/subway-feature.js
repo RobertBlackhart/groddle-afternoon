@@ -39,7 +39,7 @@
  *   subwayDemo, subwayWindows, subwayLinked.
  */
 
-import { countItem } from '../inventory.js?v=a765eb41';
+import { countItem } from '../inventory.js?v=222eac99';
 import { isEditableTarget } from '../held-keys.js?v=737aa80a';
 import { REPORT_WINDOW_SELECTOR, SCREEN_SELECTOR, START_CARD_SELECTOR, WINDOW_SELECTOR } from '../window-stack.js?v=f9167166';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=65ffca81';

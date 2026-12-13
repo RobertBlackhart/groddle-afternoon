@@ -36,12 +36,12 @@
 
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { onLoaded, textureFromUrl } from '../textures.js?v=3876d3b4';
-import { itemIcon } from '../inventory.js?v=a765eb41';
+import { itemIcon } from '../inventory.js?v=222eac99';
 import { displayTopOf } from '../overlay-art.js?v=03f6e4ae';
 import { TEND_BUBBLE_Z } from '../fx-z.js?v=913488da';
 import { CROWD_SAD_REASONS } from '../animal-crowding.js?v=194c54a6';
 import { PIGGY_LINES } from '../animal-mood.js?v=c8cc8797';
-import { highestAnimalKinshipRank } from '../animal-kinship.js?v=b2d49084';
+import { highestAnimalKinshipRank } from '../animal-kinship.js?v=49401e1f';
 import { needBubblesOn } from '../need-bubbles.js?v=d619367f';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import {

@@ -19,8 +19,9 @@
  * narakaDrinkLast (got:id | far:id | gone:id).
  */
 
-import { addItem, ITEM_CATALOG } from '../inventory.js?v=a765eb41';
-import { narakaStreet } from '../hell.js?v=542c0e6f';
+import { itemName } from '../item-names.js?v=ffd6ee66';
+import { addItem, ITEM_CATALOG } from '../inventory.js?v=222eac99';
+import { narakaStreet } from '../hell.js?v=09083bb9';
 import {
   narakaDrinkInReach,
   narakaDrinkPoint,
@@ -47,7 +48,7 @@ let state = normalizeNarakaDrinks();
 /** id -> registered target on this street. */
 const shown = new Map();
 
-const labelOf = (cls) => ITEM_CATALOG[cls]?.label || LABELS[cls] || String(cls).replace(/_/g, ' ');
+const labelOf = (cls) => ITEM_CATALOG[cls]?.label || LABELS[cls] || itemName(cls);
 
 function publish(engine, last = '') {
   if (!engine?.setData) return;

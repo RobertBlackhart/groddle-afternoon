@@ -54,6 +54,7 @@
  * skips them); &newxpcard=<id> picks that card from an island hand.
  */
 
+import { itemName } from '../item-names.js?v=ffd6ee66';
 import {
   BAGS_NEEDED,
   BAG_REMINDER_MS,
@@ -150,14 +151,14 @@ import {
 } from '../newxp.js?v=f25543e2';
 import { countWords } from '../words.js?v=274023af';
 import { ALWAYS_OPEN_WINDOWS } from '../window-gate.js?v=8a3ab784';
-import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
 import { QUOIN_SHEET, QUOIN_TYPES, qrazyRewardForLevel } from '../quoins.js?v=fe52a97e';
 import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=3ef25a3e';
 import { soundForQuoin } from '../sound-moments.js?v=3c397ba9';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=03c4661a';
 import { EZ_COOKIN_TSID, EZ_FOOD, practiceScreen } from '../practice-streets.js?v=557238c1';
 import { assignQuest, completeQuest } from '../quests.js?v=87ab0f3e';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=d7e1902b';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=a2fa8b41';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -1100,8 +1101,7 @@ function addPickup(engine, id, classTsid, count, x, y, onPick) {
 }
 
 function ITEM_LABEL(classTsid) {
-  if (ITEM_CATALOG[classTsid]?.label) return ITEM_CATALOG[classTsid].label;
-  return classTsid.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  return itemName(classTsid);
 }
 
 function pickUp(engine, row) {
@@ -1111,7 +1111,7 @@ function pickUp(engine, row) {
   engine.unregister(row.target);
   engine.refreshPack();
   engine.playSound('ITEM_PICKUP', { volume: 0.5 });
-  engine.pushActivity(`You picked up ${countWords(row.count, ITEM_LABEL(row.classTsid), ITEM_CATALOG[row.classTsid]?.namePlural || ITEM_LABEL(row.classTsid))}.`);
+  engine.pushActivity(`You picked up ${countWords(row.count, itemName(row.classTsid), itemName(row.classTsid, 2))}.`);
   engine.setData('newxpLast', `pickup:${row.id}`);
   row.onPick?.(row);
 }

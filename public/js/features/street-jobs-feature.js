@@ -49,6 +49,7 @@
  * 'restore', job type 5) and finishes the restore in its `onDone` hook.
  */
 
+import { itemName } from '../item-names.js?v=ffd6ee66';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ensureStreetIndex } from '../street-loader.js?v=7ce163c8';
 import { priceText } from '../price.js?v=35cd2331';
@@ -62,8 +63,8 @@ import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { signArmWidth } from '../street-render.js?v=b4513a88';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { getSkillCatalog } from '../content-catalogs.js?v=221fcd94';
-import { listRecipesProducing } from '../making.js?v=c3b0f1a7';
-import { GIANTS } from '../shrines.js?v=5f64416e';
+import { listRecipesProducing } from '../making.js?v=f2a8baf1';
+import { GIANTS } from '../shrines.js?v=c55ca837';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { teleportationFeature } from './teleportation-feature.js?v=a0254530';
 import {
@@ -124,10 +125,10 @@ import {
   stepCountsText,
   jobRewardsText,
   streetOpenWords,
-} from '../street-jobs.js?v=69601e19';
+} from '../street-jobs.js?v=75f61e88';
 import { gateTerms } from '../subway.js?v=132d381e';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=7d924515';
+import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=8b79c6ca';
 import { fewestClosures, loadStreetGraph, reachableStreets, roadJoins, streetGraph, worldRoads } from '../street-graph.js?v=3ef25a3e';
 import { doorKeysHeld } from '../doors.js?v=051fa645';
 import { openWorld } from '../open-roads.js?v=599eedb9';
@@ -162,7 +163,7 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=c54c90f8';
+} from '../street-jobs-mp.js?v=d3d43d7f';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=6b3646e5';
 import { normalizeGroups } from '../groups.js?v=251f342e';
@@ -181,15 +182,15 @@ import { WORLD_LABEL_Z, itemZ } from '../item-bands.js?v=ef8603a4';
 import { SIGN_ARMS } from '../map-routes.js?v=1935d37f';
 import { TELEPORTERS } from '../hidden-floors.js?v=346d686d';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
-import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=d28a84ee';
-import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=02fa815d';
+import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=5643d5b8';
+import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=c07579d6';
 import { SIDE_SHEET_IDS } from '../ui/panel-shell.js?v=f97ccdcb';
-import { giveTrophy, isTrophyDecor, trophyGotText, trophyOwned } from '../home-trophies.js?v=956b9429';
+import { giveTrophy, isTrophyDecor, trophyGotText, trophyOwned } from '../home-trophies.js?v=f41256c5';
 import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredOpenedToast, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=bc0ff6f2';
 import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=2049d88a';
 import { GEM_HINTS, isGem } from '../gem-hints.js?v=8de32660';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
-import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemAskWords, itemGetHref, itemMakeNote, phasePageSubject, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=00b5449f';
+import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemAskWords, itemGetHref, itemMakeNote, phasePageSubject, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=dd290689';
 import { applySoloScale, hopsFromStart, soloAmountsLine } from '../street-jobs-solo.js?v=fcc6da7e';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
 import { sitePageWhere } from '../site-pages.js?v=9b3049cf';
@@ -566,9 +567,7 @@ const streetLabel = (tsid) => {
 const itemLabel = (cls, n = 1) => {
   const meta = catalog?.items?.[cls];
   if (meta) return n === 1 ? meta.label : meta.namePlural || meta.label;
-  const known = ITEM_CATALOG[cls];
-  if (known?.label) return n === 1 ? known.label : known.labelPlural || known.namePlural || known.label;
-  return String(cls || '').replace(/_/g, ' ');
+  return itemName(cls, n);
 };
 /** 'mining_4' -> 'Mining IV' (the source requirement wording). */
 const skillLabel = (id) => skillRankLabel(id, getSkillCatalog());

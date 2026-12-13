@@ -18,8 +18,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { page } from './social-fake-dom.js';
-import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=a765eb41';
-import { bindToolInventory, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=281b0431';
+import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=222eac99';
+import { bindToolInventory, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=ee0007de';
 import { setCopyTagSelf } from '../public/js/copy-tags.js?v=2ec9ee5a';
 import { carriedNoteList, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=c357c19b';
 

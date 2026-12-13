@@ -40,9 +40,10 @@
  *     artifactPending, artifactOverlay, artifactProgress, artifactAutoplay.
  */
 
-import { addItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=a765eb41';
+import { itemName } from '../item-names.js?v=ffd6ee66';
+import { addItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=222eac99';
 import { DROP_ITEMS, rollDropTable } from '../drop-tables.js?v=1ed0b596';
-import { canUseTool, useToolCondition, TOOL_CONDITION_CATALOG } from '../tools.js?v=281b0431';
+import { canUseTool, useToolCondition, TOOL_CONDITION_CATALOG } from '../tools.js?v=ee0007de';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=65ffca81';
 import {
   ALL_ARTIFACT_CLASSES,
@@ -124,7 +125,7 @@ function registerItems() {
   }
 }
 
-const labelOf = (id) => ITEM_CATALOG[id]?.label || metaFor(id)?.label || id;
+const labelOf = (id) => ITEM_CATALOG[id]?.label || metaFor(id)?.label || itemName(id);
 const isWorking = (engine) => (id) => canUseTool(engine.toolState, id, 1).ok;
 
 function publish(engine) {

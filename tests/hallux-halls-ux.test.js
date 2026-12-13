@@ -27,7 +27,7 @@ describe('#4 the group card\'s hall strip', () => {
 });
 
 describe('#9 and #6 the lot while a group builds its hall', async () => {
-  const { HALL_LAST_CALL_MS, lotClaimView } = await import('../public/js/street-jobs-mp.js?v=c54c90f8');
+  const { HALL_LAST_CALL_MS, lotClaimView } = await import('../public/js/street-jobs-mp.js?v=d3d43d7f');
   const base = { kind: 'progress', main: ['6.3%', 'of phase 1'], alt: 'Project available', percent: 0.063, clickable: true, featured: false, key: 'x' };
   const hall = (until) => ({ claimed: true, owned: false, until, group: { id: 5, name: 'Walk Club' } });
   it('names the group and the whole build\'s share in the bubble', () => {
@@ -53,8 +53,8 @@ describe('#9 and #6 the lot while a group builds its hall', async () => {
 });
 
 describe('#5 the claim window: what you get, the clock, phase 2 and the skills', async () => {
-  const { HALL_CLAIM_TEXT, hallPhaseAsks, hallWorkSkills, mergeHalls } = await import('../public/js/street-jobs-mp.js?v=c54c90f8');
-  const { normalizeStreetJobState, phaseRequirements } = await import('../public/js/street-jobs.js?v=69601e19');
+  const { HALL_CLAIM_TEXT, hallPhaseAsks, hallWorkSkills, mergeHalls } = await import('../public/js/street-jobs-mp.js?v=d3d43d7f');
+  const { normalizeStreetJobState, phaseRequirements } = await import('../public/js/street-jobs.js?v=75f61e88');
   const catalog = JSON.parse(src('assets/content/street-jobs.json'));
   mergeHalls(catalog);
   const state = normalizeStreetJobState({ initialized: true });
@@ -170,7 +170,7 @@ describe('the members\' shop keeps to what Glitch could sell', async () => {
 });
 
 describe('the claim window names phase 2\'s own asks', async () => {
-  const { HALL_CLAIM_TEXT } = await import('../public/js/street-jobs-mp.js?v=c54c90f8');
+  const { HALL_CLAIM_TEXT } = await import('../public/js/street-jobs-mp.js?v=d3d43d7f');
   it('a lot whose phase 2 asks for peat is not told to line up cooks', () => {
     const t = HALL_CLAIM_TEXT.phase2('Peat, Plank', 'Shovel');
     assert.equal(t, 'Phase 2 asks for Peat, Plank, and work with Shovel. Line those up before you claim.');
@@ -255,7 +255,7 @@ describe('a fresh Hall Room stands its six pieces out', async () => {
 });
 
 describe('someone outside the building group can look it up', async () => {
-  const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=c54c90f8');
+  const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=d3d43d7f');
   it('About <group> opens Groups with Find filled', () => {
     assert.equal(HALL_TEXT.aboutGroup('Walk Club'), 'About Walk Club (Groups)');
     assert.match(src('js/features/street-jobs-feature.js'), /engine\.query\?\.\('groupsFind', hall\.group\.name, engine\)/);
@@ -264,7 +264,7 @@ describe('someone outside the building group can look it up', async () => {
 });
 
 describe('a work row says a missing skill once (re-walk)', async () => {
-  const { workCheck } = await import('../public/js/street-jobs.js?v=69601e19');
+  const { workCheck } = await import('../public/js/street-jobs.js?v=75f61e88');
   it('workCheck marks a missing skill, and the row skips its But! line for it', () => {
     assert.match(String(workCheck), /missingSkill: true, msg: `You don't know/);
     assert.match(src('js/features/street-jobs-feature.js'), /if \(!check\.ok && !check\.missingSkill\) text\.append\(el\('small', \{ class: 'sj-but'/);

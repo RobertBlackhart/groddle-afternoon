@@ -34,7 +34,8 @@
  * funpicklePowers, funpickleAward, funpickleSneezes, funpickleOverlay.
  */
 
-import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
+import { itemName } from '../item-names.js?v=ffd6ee66';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
 import { ITEM_BASE_COSTS } from '../store-catalog.js?v=77427d57';
 import { shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=f9679421';
@@ -438,7 +439,7 @@ function packExploder(engine) {
   const names = [];
   for (const id of picks) {
     if (!removeItem(engine.inv, id, 1)) continue;
-    names.push(ITEM_CATALOG[id]?.label || id.replace(/_/g, ' '));
+    names.push(itemName(id));
     const x = clampX(engine, packExploderX(p.x));
     const below = landingY(engine.platforms, x, p.y - 50);
     const y = Number.isFinite(below) ? below : surfaceY(engine, x, p.y);

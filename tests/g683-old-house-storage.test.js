@@ -36,9 +36,9 @@ import {
   packMovingBox,
   privateTrophies,
   unpackSpots,
-} from '../public/js/old-house-storage.js?v=4cb32529';
-import { CABINETS, STORAGE_TEXT, cabinetDef, cabinetRefusal, isSdbClass, normalizeContents, sdbSelling, sdbVerbs, storagePickupLock } from '../public/js/home-storage.js?v=5537f5cb';
-import { createHomeDecorState, displayDeposit, furnitureDef, listPlaceable, normalizeHomeDecorState } from '../public/js/home-decor.js?v=93c9cf94';
+} from '../public/js/old-house-storage.js?v=395421c9';
+import { CABINETS, STORAGE_TEXT, cabinetDef, cabinetRefusal, isSdbClass, normalizeContents, sdbSelling, sdbVerbs, storagePickupLock } from '../public/js/home-storage.js?v=bc8f727f';
+import { createHomeDecorState, displayDeposit, furnitureDef, listPlaceable, normalizeHomeDecorState } from '../public/js/home-decor.js?v=414d3c53';
 import { QUARTERS } from '../public/js/quarter.js?v=750492fb';
 import { quarterFeature, _quarterAnswered, _resetQuarter } from '../public/js/features/quarter-feature.js?v=0f622203';
 import { Display, fakePixi } from './fake-scene.js';

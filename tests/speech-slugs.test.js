@@ -38,8 +38,8 @@ import { runVerb } from '../public/content.js?v=c290c2e7';
 import { createAnimalState } from '../public/js/animals.js?v=ffe34192';
 import { createToolConditionState } from '../public/js/tools.js?v=281b0431';
 import { setTrantTables, createTrantState } from '../public/js/trants.js?v=cf0fe1a3';
-import { createMineRock } from '../public/js/mining.js?v=2990c86b';
-import { createInventory } from '../public/js/inventory.js?v=a765eb41';
+import { createMineRock } from '../public/js/mining.js?v=80963990';
+import { createInventory } from '../public/js/inventory.js?v=222eac99';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CLIENT = join(ROOT, '..', 'glitch-client');

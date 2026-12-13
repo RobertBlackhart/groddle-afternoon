@@ -25,8 +25,8 @@ import { join } from 'node:path';
 
 import { BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, authorLine, bindBook, bookFromSite, bookReportable, pageFromNote, readerLeaves, shelvePayload } from '../public/js/books.js?v=fb42010d';
 import { COPY_TAG_JSON_MAX, COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/copy-tags.js?v=2ec9ee5a';
-import { arrivedCopyTag, bindToolInventory, copyTags, createToolConditionState, leavingCopyTag, setCopyTag } from '../public/js/tools.js?v=281b0431';
-import { addItem, countItem } from '../public/js/inventory.js?v=a765eb41';
+import { arrivedCopyTag, bindToolInventory, copyTags, createToolConditionState, leavingCopyTag, setCopyTag } from '../public/js/tools.js?v=ee0007de';
+import { addItem, countItem } from '../public/js/inventory.js?v=222eac99';
 import { wholeStack } from '../public/js/whole-stack.js?v=d3dcafdd';
 import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, charterDate, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../public/js/group-hall-books.js?v=7bf12279';
 import { HALL_LAYOUT, DOON_LAYOUT, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7ac4a39d';

@@ -13,7 +13,7 @@ import {
   quoteWoodTreeHarvest,
   resetWoodTreeDay,
   woodTreeStatusLabel,
-} from '../public/js/woodcutting.js?v=24ac75a8';
+} from '../public/js/woodcutting.js?v=05e9b216';
 import {
   TOOL_CONDITION_CATALOG,
   createToolConditionState,

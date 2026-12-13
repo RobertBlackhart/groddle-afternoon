@@ -54,6 +54,7 @@
  *   craftybotPanel, craftybotLast, craftybotAutoplay.
  */
 
+import { itemName as nameOfItem } from '../item-names.js?v=ffd6ee66';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
 import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../tools.js?v=281b0431';
@@ -186,7 +187,7 @@ function ensureItems() {
 
 function labelFor(cls, n = 1) {
   const meta = ITEM_CATALOG[cls];
-  const single = meta?.label || TOOL_CATALOG[cls]?.label || String(cls).replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  const single = meta?.label || TOOL_CATALOG[cls]?.label || nameOfItem(cls);
   const plural = meta?.namePlural || (single.endsWith('s') ? single : `${single}s`);
   const article = /^[aeiou]/i.test(single) ? 'an' : 'a';
   return { single, plural, article, n };

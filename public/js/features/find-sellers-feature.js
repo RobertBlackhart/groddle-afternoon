@@ -24,10 +24,11 @@
  * findSellersVisit (the owner id of the last Visit).
  */
 
+import { itemName } from '../item-names.js?v=ffd6ee66';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { createMinnAccount } from '../minn-account.js?v=6b3646e5';
-import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=a765eb41';
-import { displayRefusal, isFurniture } from '../home-decor.js?v=93c9cf94';
+import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=222eac99';
+import { displayRefusal, isFurniture } from '../home-decor.js?v=414d3c53';
 import { isBagClass } from '../pack-slots.js?v=be7cf866';
 import { canBeTraded } from '../tradeable.js?v=bb75d227';
 import { FIND_SELLERS_TEXT as T, canSeekSellers, normalizeSellers } from '../find-sellers.js?v=854bdc38';
@@ -50,9 +51,7 @@ function seekable(cls) {
 }
 
 function labelFor(cls, n = 1) {
-  const meta = ITEM_CATALOG[cls];
-  if (meta) return n === 1 ? meta.label : meta.namePlural || meta.label;
-  return String(cls).replace(/_/g, ' ').replace(/\b\w/g, (x) => x.toUpperCase());
+  return itemName(cls, n);
 }
 
 function publish(engine, extra = {}) {

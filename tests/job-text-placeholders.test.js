@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { contributionsText, jobText, phaseName, plainText } from '../public/js/street-jobs.js?v=69601e19';
+import { contributionsText, jobText, phaseName, plainText } from '../public/js/street-jobs.js?v=75f61e88';
 import { cleanQuestMarkup } from '../public/js/quests.js?v=87ab0f3e';
 
 const root = join(import.meta.dirname, '..');

@@ -27,8 +27,8 @@ import { wholeStack } from '../public/js/whole-stack.js?v=d3dcafdd';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { page } from './social-fake-dom.js';
-import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=281b0431';
-import { DISPLAY_TEXT, displayRefusal } from '../public/js/home-decor.js?v=93c9cf94';
+import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=ee0007de';
+import { DISPLAY_TEXT, displayRefusal } from '../public/js/home-decor.js?v=414d3c53';
 
 // #1094: the gifts session needs a page (gifts-feature ensure), or its tick never runs and a check of
 // it tests nothing.

@@ -14,6 +14,7 @@
  * (CARD_ART). The hopper is still Tiny Speck's Barrel Cabinet (a CC0 item icon, data-art-slot hall-hopper).
  */
 
+import { itemName } from '../item-names.js?v=ffd6ee66';
 import {
   CREST_COLOURS, CREST_SHAPES, CREST_SHAPE_LABELS, CREST_SYMBOLS, DEFAULT_CREST, EXTRAS_TEXT as T, FUEL, FUEL_CELL, FUEL_PER_CELL, POOL_RULE,
   crestSvg, crestSymbolLabel, crestSymbolUrl, crestUrls, drawCrest, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
@@ -24,8 +25,8 @@ import { hallOwnerOf } from '../group-hall-street.js?v=7ac4a39d';
 import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=6d135a58';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
-import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
-import { RECIPE_CATALOG } from '../making.js?v=c3b0f1a7';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=222eac99';
+import { RECIPE_CATALOG } from '../making.js?v=f2a8baf1';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=3876d3b4';
 import { anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
@@ -314,8 +315,8 @@ function crestNode(crest, size, title = '') {
   return span.firstChild ? span : null;
 }
 
-const labelOf = (cls) => (cls === FUEL ? T.fuel : ITEM_CATALOG[cls]?.label || String(cls || '').replace(/_/g, ' '));
-const plural = (cls, n) => (n === 1 ? labelOf(cls) : ITEM_CATALOG[cls]?.namePlural || `${labelOf(cls)}s`);
+const labelOf = (cls) => (cls === FUEL ? T.fuel : itemName(cls));
+const plural = (cls, n) => (cls === FUEL || n === 1 ? labelOf(cls) : itemName(cls, n));
 /** The card's "Member since" date: the site sends when the member joined as an ISO time (SaveShape::time), ms also read. */
 export const sinceText = (at) => {
   const ms = typeof at === 'number' ? at : Date.parse(String(at || ''));

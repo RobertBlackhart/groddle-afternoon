@@ -15,7 +15,7 @@ import { describe, it } from 'node:test';
 import { applyHarvestedToday, gameDayIndex, harvestAnswer, harvestedToday, optimisticHarvest, createStreetCopy, takeObjs } from '../public/js/street-objects.js?v=fa986493';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=83fd8998';
 import { canHarvestTrant, createTrantState, harvestTrant, resolveArborologyPackage } from '../public/js/trants.js?v=cf0fe1a3';
-import { addItem } from '../public/js/inventory.js?v=a765eb41';
+import { addItem } from '../public/js/inventory.js?v=222eac99';
 
 const ONCE = 'You can only harvest from each tree 1 time per game day.';
 

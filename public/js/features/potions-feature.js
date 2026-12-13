@@ -78,7 +78,7 @@
  *   &potionlevel=<n> sets your level for the Draught of Wisdom.
  */
 
-import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
+import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { gainMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
 import { quoinDailyLimitFor } from '../quoins.js?v=fe52a97e';
@@ -153,8 +153,8 @@ import { streetTreeIndex } from './tree-death-feature.js?v=9826564a';
 import { questRoomConverse } from './quest-instances-feature.js?v=80b12cf0';
 import { doorKeyOpensShort } from '../door-key-opens.js?v=4b86299e';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=c8466fdc';
-import { copyTag, migrateClassTag, migrateClassValue, setCopyTag, toolCopies } from '../tools.js?v=281b0431';
+import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=9679541b';
+import { copyTag, migrateClassTag, migrateClassValue, setCopyTag, toolCopies } from '../tools.js?v=ee0007de';
 import { anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
 import { answerWaitMs, offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 import { sharedStreet } from '../shared-street.js?v=489cf03c';

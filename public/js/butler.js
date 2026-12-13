@@ -63,6 +63,7 @@
  * player did; letters that come by post stay in the mailbox.
  */
 
+import { itemCount } from './item-names.js?v=ffd6ee66';
 import { pluralize } from './words.js?v=274023af';
 import { getGameDayKey } from './game-day.js?v=1d62b128';
 import { normalizeButlerHi } from './hi-signs.js?v=710ad63f';
@@ -836,7 +837,7 @@ export function takeVisitorDelivery(state, { from, fromName, attachment = null, 
  * 'package' carries `give` ({ classTsid, count }) for the pack. 'none' when
  * it has nothing left.
  */
-export function nextHandover(state, { now = Date.now(), itemName = (cls, n) => `${n} ${cls}` } = {}) {
+export function nextHandover(state, { now = Date.now(), itemName = itemCount } = {}) {
   // giveNextMessage: the first message without a package (or one whose package is gone).
   const loose = state.messages.find((m) => !m.withPackage || !state.packages.some((p) => p.id === m.withPackage));
   if (loose) {

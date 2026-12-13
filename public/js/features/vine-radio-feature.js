@@ -46,8 +46,8 @@
  */
 
 import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
-import { MUSICBLOCK_CATALOG } from '../musicblocks.js?v=4f108ab2';
-import { musicblocksInPack } from '../crabs.js?v=c455b355';
+import { MUSICBLOCK_CATALOG } from '../musicblocks.js?v=3587e3f2';
+import { musicblocksInPack } from '../crabs.js?v=73868cab';
 import { standOnFeet } from '../sprite-feet.js?v=7127706f';
 import { textureFromUrl } from '../textures.js?v=3876d3b4';
 import { makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';

@@ -21,7 +21,8 @@
  * (drop:i | taken:i | got:i | gone:i | back:i | refused:i:why), spiceBackIn (ms, first spot).
  */
 
-import { addItem, ITEM_CATALOG } from '../inventory.js?v=a765eb41';
+import { itemName } from '../item-names.js?v=ffd6ee66';
+import { addItem, ITEM_CATALOG } from '../inventory.js?v=222eac99';
 import {
   SPICE_RESPAWN_MS,
   SPICE_STACKS,
@@ -61,7 +62,7 @@ const picking = createOnlineRequests({ waitMs: () => answerWaitMs(client), probe
 const pickKey = (street, i) => `${street}:${i}`;
 
 const multiplayer = (engine) => engine?.mode === 'multiplayer';
-const labelOf = (cls) => ITEM_CATALOG[cls]?.label || String(cls).replace(/_/g, ' ');
+const labelOf = (cls) => itemName(cls);
 
 /** A public street the spots can be on (no instance, scene or home). */
 function openStreet(engine) {

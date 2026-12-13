@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gpsText, legStep, planRoute, rideLine, routeGraph, subwayRides } from '../public/js/map-routes.js?v=1935d37f';
-import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=69601e19';
+import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=75f61e88';
 import { CAR_TSID, STATIONS, SUBWAY_LINE, findStation, stationByTsid } from '../public/js/subway.js?v=132d381e';
 import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=54381722';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';

@@ -31,11 +31,12 @@
  * each box as one bag_gift_box and what is inside (LedgerMath::holdings).
  */
 
-import { cleanCopyTag } from './tools.js?v=281b0431';
+import { itemName as nameOfItem } from './item-names.js?v=ffd6ee66';
+import { cleanCopyTag } from './tools.js?v=ee0007de';
 import { noteArrivedWords } from './copy-tags.js?v=2ec9ee5a';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 import { keptLine } from './kept-with-you.js?v=746961f2';
-import { keepsakeReason } from './keepsakes.js?v=371479f9';
+import { keepsakeReason } from './keepsakes.js?v=0e2e7d11';
 
 export const GIFT_BOX = 'bag_gift_box';
 export const GIFT_WRAPPED = 'bag_gift_box_wrapped';
@@ -108,7 +109,7 @@ const CLASS_RE = /^[a-z0-9_]{1,64}$/;
 const REF_RE = /^[A-Za-z0-9_-]{1,40}$/;
 
 /** item.js formatStack: "a Cherry" for one (the item's article: a or an here), else "3 Cherries". */
-export function formatStack(classTsid, n, table, label = (c) => c) {
+export function formatStack(classTsid, n, table, label = nameOfItem) {
   const row = table?.items?.[classTsid];
   const single = row?.name || label(classTsid, 1);
   const plural = row?.plural || label(classTsid, 2) || single;

@@ -175,8 +175,8 @@ import {
   waitingIds,
 } from '../street-objects.js?v=fa986493';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, offlineLine, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
-import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=2990c86b';
-import { countItem, removeItem } from '../inventory.js?v=a765eb41';
+import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=80963990';
+import { countItem, removeItem } from '../inventory.js?v=222eac99';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import { quoteWoodTreeHarvest } from '../woodcutting.js?v=24ac75a8';
 import { highestLightGreenThumbRank, quoteTrantCare } from '../trant-care.js?v=f46aae36';

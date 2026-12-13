@@ -9,7 +9,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as acorn from 'acorn';
-import { ROCK_SHAPE_SHEETS } from '../public/js/mining.js?v=2990c86b';
+import { ROCK_SHAPE_SHEETS } from '../public/js/mining.js?v=80963990';
 
 // Spread rows in game.js's SHEETS, built by code the syntax-tree evaluator cannot run.
 const SHEET_SPREADS = { ROCK_SHAPE_SHEETS };

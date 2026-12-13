@@ -6,6 +6,7 @@
  * Used by js/quest-rooms/ez-cookin.js and soil-appreciation.js.
  */
 
+import { itemName as nameOfItem } from '../item-names.js?v=ffd6ee66';
 import { inPracticeBox, practiceScreen } from '../practice-streets.js?v=557238c1';
 import { standOnFeet } from '../sprite-feet.js?v=7127706f';
 
@@ -116,7 +117,7 @@ export function addPickup(ctx, tsid, row, { scale = 0.7 } = {}) {
   const p = practiceScreen(tsid, row.x, row.y);
   const spr = ctx.kit.icon(ctx.PIXI, row.classTsid, p.x, p.y + 1, { scale });
   ctx.add(spr, 26);
-  const label = row.label || row.classTsid.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  const label = row.label || nameOfItem(row.classTsid);
   const target = ctx.register({ classId: row.classTsid, label: row.count > 1 ? `${label} ×${row.count}` : label, subtitle: 'Pick it up', sprite: spr });
   target.practicePickup = row.id;
   (ctx.data.pickups ||= {})[row.id] = { row, target, spr, taken: false };

@@ -28,7 +28,7 @@ import { join } from 'node:path';
 import { TELEPORTER_CENSUS, WIRED_TELEPORTERS, AXIS_DENYDE_TSID, INTATE_TREATS_TSID, CORRIDOR_FIVE_TSID, collisionTeleportersOn } from '../public/js/collision-teleporters.js?v=323c8309';
 import { walkInTeleportersOn, mapShowsTeleporter } from '../public/js/features/hidden-floors-feature.js?v=079f7e03';
 import { TELEPORTERS, inTeleporter, PLAIN_JUMP_APEX } from '../public/js/hidden-floors.js?v=346d686d';
-import { HELL_LOCATION } from '../public/js/hell.js?v=542c0e6f';
+import { HELL_LOCATION } from '../public/js/hell.js?v=09083bb9';
 import { AXIS_DENYDE_ARRIVAL, AXIS_DENYDE_STREET_ID, CAVE_IN_STREET_ID } from '../public/js/ilmenskie-quest.js?v=e7220e60';
 import { buildReachGraph, streetTargets, runArc, reachStreet, MAX_FRAMES, DOOR_REACH_X, POST_REACH_X, POST_BELOW } from '../public/js/builder/reach-graph.js?v=93898b5e';
 import { resolveGround } from '../public/js/street-model.js?v=b305b14d';

@@ -28,10 +28,10 @@ import {
   PURPLE_JOURNEY_STREETS,
   COLD_COMFORT,
   COLD_COMFORT_LEAVE_TEXT,
-} from '../public/js/quest-offers.js?v=d7e1902b';
-import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=2086dcd8';
-import { createPlot, performPlotVerb } from '../public/js/patches.js?v=4c3e97f6';
-import { createToolConditionState } from '../public/js/tools.js?v=281b0431';
+} from '../public/js/quest-offers.js?v=a2fa8b41';
+import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=9d23864c';
+import { createPlot, performPlotVerb } from '../public/js/patches.js?v=c0c4ac67';
+import { createToolConditionState } from '../public/js/tools.js?v=ee0007de';
 import { performEmotionalBearAction, createEmotionalBearState } from '../public/js/emotional-bear.js?v=982d25a0';
 import {
   questVerbsFeature,
@@ -45,7 +45,7 @@ import {
   giveCubimalVerb,
   GIVE_CUBIMAL_VERB,
   CUBIMAL_GIFT_RESPONSES,
-} from '../public/js/features/quest-verbs-feature.js?v=a99bef45';
+} from '../public/js/features/quest-verbs-feature.js?v=551baa97';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
 
 const here = dirname(fileURLToPath(import.meta.url));

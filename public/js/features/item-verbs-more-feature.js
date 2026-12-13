@@ -40,7 +40,7 @@
 
 import { displayTopOf } from '../overlay-art.js?v=03f6e4ae';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=65ffca81';
-import { addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
+import { addItem, countItem, removeItem } from '../inventory.js?v=222eac99';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { levelInfoForXp, XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=ecade42e';

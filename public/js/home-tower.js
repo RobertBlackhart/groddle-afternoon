@@ -43,10 +43,11 @@
  *   choice per part as the client's ChassisManager / ConfiggerUI did.
  */
 
+import { itemName as nameOfItem } from './item-names.js?v=ffd6ee66';
 import { TOWER_ROOM_SPOTS } from './tower-rooms.js?v=4f1f6af7';
 import { TOWER_PART_CHOICES, TOWER_VARIANT_ART } from './home-tower-art.js?v=2e0b10e4';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
-import { noWorkingToolMsg } from './street-jobs.js?v=69601e19';
+import { noWorkingToolMsg } from './street-jobs.js?v=75f61e88';
 import { filterText } from './word-filter.js?v=9a7a7ebb';
 
 export { TOWER_PART_CHOICES, TOWER_VARIANT_ART };
@@ -1009,7 +1010,7 @@ export function towerFloorCountText(count) {
  * `labelOf(cls, n)` names an item. Starting needs nothing in hand: tower_start_expand checks only the
  * floors (tower.js 57-79); the Workbench then takes the items.
  */
-export function towerFloorView(costs, inv = {}, labelOf = (cls) => cls) {
+export function towerFloorView(costs, inv = {}, labelOf = nameOfItem) {
   const count = Math.max(0, Math.floor(Number(costs?.count) || 0));
   if (count < 1) return { state: 'max', title: TOWER_FLOOR_DIALOG.max, rows: [], work: [], button: { label: TOWER_FLOOR_DIALOG.okay, start: false }, count: TOWER_FLOOR_DIALOG.maxCount };
   if (costs.locked) return { state: 'building', title: TOWER_FLOOR_DIALOG.building, rows: [], work: [], button: { label: TOWER_FLOOR_DIALOG.okay, start: false }, count: TOWER_FLOOR_DIALOG.inProgress };

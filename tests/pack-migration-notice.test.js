@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createNotifier } from '../public/js/notify.js?v=c9d79ec5';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=a0f78994';
+import { createNotifier } from '../public/js/notify.js?v=a77b2188';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=823fff4b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 

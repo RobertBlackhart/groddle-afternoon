@@ -6,8 +6,9 @@
  * - items/include/shrines.js
  */
 
-import { addItem, ensureItem, removeItem } from './inventory.js?v=a765eb41';
-import { musicblockItemMeta } from './musicblocks.js?v=4f108ab2';
+import { itemName } from './item-names.js?v=ffd6ee66';
+import { addItem, ensureItem, removeItem } from './inventory.js?v=222eac99';
+import { musicblockItemMeta } from './musicblocks.js?v=3587e3f2';
 
 export const GAMESHOW_TICKET_ID = 'gameshow_ticket';
 export const SPINNING_WHEEL_APPEAR_MS = 1_200;
@@ -178,7 +179,7 @@ export function selectSpinningWheelReward(rewardRoll, snoConeRoll = rewardRoll) 
     const def = ITEM_DEFS[selected.classTsid];
     return {
       ...selected,
-      label: def?.label || selected.classTsid.replace(/_/g, ' '),
+      label: def?.label || itemName(selected.classTsid),
       baseCost: selected.baseCost ?? def?.baseCost ?? 0,
     };
   }

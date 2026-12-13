@@ -25,7 +25,7 @@ import { setMetabolicGainGate } from '../public/js/metabolics.js?v=48f784bf';
 import { applyDropResult, createDropResult } from '../public/js/drop-tables.js?v=1ed0b596';
 import { applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=c23bc4b9';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=221fcd94';
-import { applyVerbReward } from '../public/js/verb-rewards.js?v=42171963';
+import { applyVerbReward } from '../public/js/verb-rewards.js?v=1057c4f0';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

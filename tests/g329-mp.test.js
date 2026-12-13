@@ -17,7 +17,7 @@ import {
   ensureQuestOfferState,
   pendingQuestOffers,
   routeQuestEvent,
-} from '../public/js/quest-offers.js?v=d7e1902b';
+} from '../public/js/quest-offers.js?v=a2fa8b41';
 import {
   MP_FACTS,
   MP_RACE_QUESTS,

@@ -15,8 +15,8 @@ import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PRACTICE_TOOLS, TRAINING2_DRINKS, TRAINING2_FOOD } from '../public/js/newxp.js?v=f25543e2';
 import { EZ_FOOD, EZ_KNIFE_AND_BOARD, SOIL_TOOLS } from '../public/js/practice-streets.js?v=557238c1';
 import { AWARD_ITEM } from '../public/js/funpickle.js?v=95796317';
-import { MUSICBLOCK_ENDGAME_GIFT, START_STREET_MUSICBLOCKS } from '../public/js/musicblocks.js?v=4f108ab2';
-import { musicblocksFeature } from '../public/js/features/musicblocks-feature.js?v=8a45d0f1';
+import { MUSICBLOCK_ENDGAME_GIFT, START_STREET_MUSICBLOCKS } from '../public/js/musicblocks.js?v=3587e3f2';
+import { musicblocksFeature } from '../public/js/features/musicblocks-feature.js?v=fb401e2b';
 import { HAS_PHP, PHP } from './php.js';
 
 const hasPhp = HAS_PHP;

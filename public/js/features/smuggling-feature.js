@@ -36,9 +36,9 @@
  *     smugDeim, smugLast, smugCounts, smugAutoplay.
  */
 
-import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
-import { canUseTool } from '../tools.js?v=281b0431';
-import { acceptOffer, ensureQuestOfferState, turnInQuest } from '../quest-offers.js?v=d7e1902b';
+import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
+import { canUseTool } from '../tools.js?v=ee0007de';
+import { acceptOffer, ensureQuestOfferState, turnInQuest } from '../quest-offers.js?v=a2fa8b41';
 import { parseQuestConversation } from '../quests.js?v=87ab0f3e';
 import { getQuestCatalog } from '../content-catalogs.js?v=221fcd94';
 import { STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=7ce163c8';

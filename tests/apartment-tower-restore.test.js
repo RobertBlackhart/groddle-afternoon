@@ -49,7 +49,7 @@ import {
   streetJobs,
   upgradeFeatures,
   upgradeOption,
-} from '../public/js/street-jobs.js?v=69601e19';
+} from '../public/js/street-jobs.js?v=75f61e88';
 import { towerLook } from '../public/js/apartment-tower-look.js?v=85760879';
 import { TOWERS } from '../public/js/tower-floors.js?v=8126f02d';
 import { applyWorld } from '../public/js/street-jobs-mp.js?v=c54c90f8';

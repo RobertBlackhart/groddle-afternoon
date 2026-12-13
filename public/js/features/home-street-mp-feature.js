@@ -54,13 +54,14 @@
  * here), hsPiles, hsRestores (shared restoration ids here), hsLast.
  */
 
+import { itemName } from '../item-names.js?v=ffd6ee66';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
-import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
-import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=c3b0f1a7';
-import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=93c9cf94';
-import { isStorageClass, storageHasContents } from '../home-storage.js?v=5537f5cb';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=222eac99';
+import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=f2a8baf1';
+import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=414d3c53';
+import { isStorageClass, storageHasContents } from '../home-storage.js?v=bc8f727f';
 import { pieceLabel } from '../furniture-upgrades.js?v=a54721fb';
 import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=c8d804b2';
 import { signpostX as fixtureSignpostX } from '../home-street-fixtures.js?v=db14c1f3';
@@ -534,7 +535,7 @@ function createSession(engine, client) {
         tag.y = ceiling ? Math.round(row.y) + h + 14 : Math.round(row.y) - h - 12;
         engine.entityLayer.addChild(tag);
       }
-      const label = pieceLabel(row, def.label) || ITEM_CATALOG[row.classTsid]?.label || row.classTsid;
+      const label = pieceLabel(row, def.label) || itemName(row.classTsid);
       const subtitle = listing ? T.buyTip(listing.price) : 'Yours';
       // chooserIcon (#341, G763): the box is an invisible hit box; the Act/Enter chooser shows the piece's art.
       const chooserIcon = pieceArt(row.classTsid, row.upgradeId)?.path || itemIcon(row.classTsid);
@@ -569,7 +570,7 @@ function createSession(engine, client) {
   }
 
   function labelOf(cls) {
-    return furnitureDef(cls)?.label || ITEM_CATALOG[cls]?.label || String(cls || '').replace(/_/g, ' ');
+    return furnitureDef(cls)?.label || itemName(cls);
   }
 
   /** My own home: what this scene shows of it. */

@@ -12,7 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { after, before, describe, it } from 'node:test';
 
-import { createPlot, performPlotVerb } from '../public/js/patches.js?v=4c3e97f6';
+import { createPlot, performPlotVerb } from '../public/js/patches.js?v=c0c4ac67';
 import {
   BUSY_LINE,
   COPY,

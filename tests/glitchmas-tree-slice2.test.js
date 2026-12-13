@@ -36,9 +36,9 @@ import {
   treeYear,
 } from '../public/js/glitchmas-tree.js?v=fd2a75b8';
 import { KEEPSAKE_ART, KEEPSAKE_CLASS, KEEPSAKE_DECOR, KEEPSAKE_ITEM, KEEPSAKE_LIGHTS, KEEPSAKE_STAR, keepsakeLit, keepsakeTwinkle } from '../public/js/glitchmas-keepsake.js?v=d540a171';
-import { furnitureDef, listPlaceable, normalizeHomeDecorState } from '../public/js/home-decor.js?v=93c9cf94';
-import { tradeRefusal } from '../public/js/tradeable.js?v=bb75d227';
-import { ITEM_CATALOG, ensureItem } from '../public/js/inventory.js?v=a765eb41';
+import { furnitureDef, listPlaceable, normalizeHomeDecorState } from '../public/js/home-decor.js?v=414d3c53';
+import { tradeRefusal } from '../public/js/tradeable.js?v=61c11979';
+import { ITEM_CATALOG, ensureItem } from '../public/js/inventory.js?v=222eac99';
 
 const root = join(import.meta.dirname, '..');
 const pub = (p) => join(root, 'public', p);

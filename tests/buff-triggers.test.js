@@ -43,9 +43,9 @@ import {
   tickBuffs,
 } from '../public/js/buffs.js?v=c23bc4b9';
 import { getSkillPackageOverride, skillPackageDetails } from '../public/js/skill-packages.js?v=bfb87281';
-import { miningProfile } from '../public/js/mining.js?v=2990c86b';
-import { resolveAnimalKinshipPackage } from '../public/js/animal-kinship.js?v=b2d49084';
-import { RECIPE_CATALOG, buildCraftBatchResult, craftRecipe, ensureMakingItems, makingSkillAdjustments } from '../public/js/making.js?v=c3b0f1a7';
+import { miningProfile } from '../public/js/mining.js?v=80963990';
+import { resolveAnimalKinshipPackage } from '../public/js/animal-kinship.js?v=49401e1f';
+import { RECIPE_CATALOG, buildCraftBatchResult, craftRecipe, ensureMakingItems, makingSkillAdjustments } from '../public/js/making.js?v=f2a8baf1';
 import { sessionPackage } from '../public/js/meditation.js?v=5e214572';
 import { accelerateActiveStudy, createSkillState, startSkillStudy } from '../public/js/skills.js?v=bf4587f9';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=221fcd94';

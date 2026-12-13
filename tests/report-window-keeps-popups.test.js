@@ -7,7 +7,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { isZoneDialog } from '../public/js/notify-view.js?v=c022e876';
+import { isZoneDialog } from '../public/js/notify-view.js?v=1490b452';
 import { REPORT_WINDOW_SELECTOR } from '../public/js/window-stack.js?v=f9167166';
 import { REPORT_LEAVE_OUT } from '../public/js/features/bug-report-feature.js?v=3c917b60';
 

@@ -52,10 +52,11 @@
  *   has no picture; it hangs in the same place on the same template.
  */
 
+import { itemCount } from './item-names.js?v=ffd6ee66';
 import { FOREST_MACHINE_ROOM_HELD, FOREST_MACHINE_ROOM_TSID } from './forest-machine-room.js?v=5f7e4589';
 import { MACHINE_ROOMS } from './exploration.js?v=77831ddc';
-import { FRESH_FUEL, FUEL_PER_CELL, MAX_FUEL } from './machines.js?v=7b1ad16e';
-import { ITEM_CATALOG } from './inventory.js?v=a765eb41';
+import { FRESH_FUEL, FUEL_PER_CELL, MAX_FUEL } from './machines.js?v=d67d56f6';
+import { ITEM_CATALOG } from './inventory.js?v=222eac99';
 import { MAKING_BUSY } from './make-tools.js?v=86877c3e';
 import { HALL_ROOM_TSIDS, hallRoomJob } from './group-hall-room.js?v=0a429e10';
 
@@ -311,11 +312,7 @@ export function machineMadeLine(recipeName, count, xp) {
 
 /** "6 Fuel Cells", "1 Metal Rod and 2 Planks" (common.js pluralize; the item's own plural). */
 function collectedItems(items) {
-  const parts = Object.entries(items || {}).filter(([, n]) => Number(n) > 0).map(([cls, n]) => {
-    const meta = ITEM_CATALOG[cls];
-    const single = meta?.label || String(cls).replace(/_/g, ' ');
-    return Number(n) === 1 ? `1 ${single}` : `${n} ${meta?.namePlural || `${single}s`}`;
-  });
+  const parts = Object.entries(items || {}).filter(([, n]) => Number(n) > 0).map(([cls, n]) => itemCount(cls, Number(n)));
   return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts.join('');
 }
 

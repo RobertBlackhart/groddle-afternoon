@@ -33,9 +33,9 @@ import {
   rollCubimalRace,
   sanitizeCubimalName,
   setCubimalFree,
-} from '../public/js/cubimals.js?v=12e3e0e4';
-import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=a765eb41';
-import { bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=281b0431';
+} from '../public/js/cubimals.js?v=8a68a561';
+import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=222eac99';
+import { bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=ee0007de';
 import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=53abf5bc';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=221fcd94';
 import { FEATURES } from '../public/js/features/index.js?v=059c75e5';

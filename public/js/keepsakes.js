@@ -10,6 +10,8 @@
  * (inventions ours-keepsake-words).
  */
 
+import { itemName as nameOfItem } from './item-names.js?v=ffd6ee66';
+
 /** Classes whose canDrop() returns false in the source: no Drop row at all (takeable.js 110-116). */
 export const DROP_HIDDEN = Object.freeze(new Set(['juju_paperweight', 'juju_trowel']));
 
@@ -72,7 +74,7 @@ export function questHoldReason(classTsid, questState, label = '') {
   if (!row) return '';
   const open = row.quests.find(([id]) => (row.when === 'active' ? Boolean(questState?.active?.[id]) : inLog(questState, id)));
   if (!open) return '';
-  const name = label || String(classTsid).replace(/_/g, ' ');
+  const name = label || nameOfItem(classTsid);
   // A name in sentence case ("Small shiny object with no intrinsic value") reads mid-sentence in lower case.
   return `${open[1]} needs the ${/^[A-Z][a-z]+ [a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name} in your pack.`;
 }

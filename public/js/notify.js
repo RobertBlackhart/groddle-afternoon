@@ -27,6 +27,7 @@
 
 import { holdMs } from './read-time.js?v=3151fb1a';
 import { htmlToText } from './html-text.js?v=6bbf4d1f';
+import { itemName } from './item-names.js?v=ffd6ee66';
 
 export const NOTICE_LIMIT = 2;
 /** GrowlQueue.as 25-30: a growl held 4 s. Ticket 69: a longer line holds its reading time (js/read-time.js). */
@@ -108,8 +109,11 @@ export function parseGainLine(text) {
   return { base, tokens };
 }
 
-/** Effects ({ energy, mood, xp|img, currants, items }) as signed tokens. */
-export function effectTokens(effects = {}, labelOf = (id) => id) {
+/**
+ * Effects ({ energy, mood, xp|img, currants, items }) as signed tokens. An item is named by
+ * labelOf(id, count), the item's own name (js/item-names.js) unless the caller adds to it.
+ */
+export function effectTokens(effects = {}, labelOf = itemName) {
   const out = [];
   const add = (n, unit) => {
     const v = Math.round(Number(n) || 0);
@@ -120,7 +124,7 @@ export function effectTokens(effects = {}, labelOf = (id) => id) {
   add(effects.mood, 'mood');
   add(effects.xp || effects.img, 'iMG');
   add(effects.currants, 'currants');
-  for (const [id, n] of Object.entries(effects.items || {})) add(n, labelOf(id));
+  for (const [id, n] of Object.entries(effects.items || {})) add(n, labelOf(id, Math.abs(Math.round(Number(n) || 0))));
   return out;
 }
 

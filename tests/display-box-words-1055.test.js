@@ -31,7 +31,7 @@ import { canBeTraded } from '../public/js/tradeable.js?v=bb75d227';
 import { arrivedCopies, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../public/js/box-copies.js?v=0b49606a';
 import { boxCopyWords } from '../public/js/features/home-storage-feature.js?v=4b04e83f';
 import { sdbHoverLabel } from '../public/js/enter-chooser.js?v=d5cd5856';
-import { TOOL_CONDITION_CATALOG, bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=281b0431';
+import { TOOL_CONDITION_CATALOG, bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=ee0007de';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 

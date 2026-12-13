@@ -47,17 +47,18 @@
  * window.groddleAuctions in multiplayer.
  */
 
+import { itemName } from '../item-names.js?v=ffd6ee66';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { priceText } from '../price.js?v=35cd2331';
-import { ITEM_CATALOG, addItem, countItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=a765eb41';
+import { ITEM_CATALOG, addItem, countItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=222eac99';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=9f2e1eec';
-import { TOOL_CONDITION_CATALOG, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=281b0431';
+import { TOOL_CONDITION_CATALOG, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=ee0007de';
 import { createMinnAccount } from '../minn-account.js?v=6b3646e5';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { createItemPicker } from '../ui/item-picker.js?v=f2c2dbc4';
 import { countStart } from '../ui/count-chooser.js?v=de434291';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=1547553d';
+import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=8c7f69c3';
 import {
   AUCTION_TEXT as T,
   DEFAULT_RULES,
@@ -85,7 +86,7 @@ import {
   splitEnded,
   suggestedPrice,
   unitPrice,
-} from '../auctions.js?v=009122da';
+} from '../auctions.js?v=0fe62e54';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=8419f4f3';
 import { openReportView } from '../note-view.js?v=e6c257ae';
@@ -186,9 +187,7 @@ function createSession(engine) {
   const label = (c, n = 1) => {
     const row = table?.items?.[c];
     if (row) return n === 1 ? row.name : row.plural || row.name;
-    const meta = ITEM_CATALOG[c];
-    if (meta) return n === 1 ? meta.label : meta.namePlural || meta.label;
-    return String(c).replace(/_/g, ' ').replace(/\b\w/g, (x) => x.toUpperCase());
+    return itemName(c, n);
   };
   const iconFor = (c) => ITEM_CATALOG[c]?.icon || itemIcon(c);
 

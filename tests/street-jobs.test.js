@@ -44,9 +44,9 @@ import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?
 import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=53abf5bc';
 import { applyRewards } from '../public/js/quests.js?v=87ab0f3e';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=221fcd94';
-import { addItem, countItem } from '../public/js/inventory.js?v=a765eb41';
+import { addItem, countItem } from '../public/js/inventory.js?v=222eac99';
 import { ALLOWED_SHORTFALLS, gatedShortfalls, obtainableItems } from '../tools/job-obtainable.mjs';
-import { TROPHY_WHERE_TEXT } from '../public/js/home-trophies.js?v=956b9429';
+import { TROPHY_WHERE_TEXT } from '../public/js/home-trophies.js?v=f41256c5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const catalog = JSON.parse(readFileSync(join(root, 'assets/content/street-jobs.json'), 'utf8'));

@@ -8,9 +8,9 @@
  * QA: ?autostart=1&fresh=1&resetgame=1&questoffer=off&collectiondemo=collection_gems[,<badge>] packs
  *   one of each thing the badge asks for. Canvas: collectionTrophies (the badges settled).
  */
-import { addItem, countItem, ensureItem } from '../inventory.js?v=a765eb41';
+import { addItem, countItem, ensureItem } from '../inventory.js?v=222eac99';
 import { getAchievementCatalog } from '../content-catalogs.js?v=221fcd94';
-import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=956b9429';
+import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=f41256c5';
 import { COLLECTION_TROPHIES, COUNTED_ON_ARRIVAL, HELD_AT_ONCE, collectionClasses, heldChanges, planCollectionTrophies } from '../collection-trophies.js?v=e45565a7';
 
 const CHECK_MS = 1000;

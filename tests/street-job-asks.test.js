@@ -11,8 +11,8 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { normalizeStreetJobState, phaseRequirements } from '../public/js/street-jobs.js?v=69601e19';
-import { ITEM_GET_ANCHOR, JOB_ASK_TEXT, itemAskSubject, itemGetHref, showAskRule, workSkillMissing, workSkillNote } from '../public/js/street-job-asks.js?v=00b5449f';
+import { normalizeStreetJobState, phaseRequirements } from '../public/js/street-jobs.js?v=75f61e88';
+import { ITEM_GET_ANCHOR, JOB_ASK_TEXT, itemAskSubject, itemGetHref, showAskRule, workSkillMissing, workSkillNote } from '../public/js/street-job-asks.js?v=dd290689';
 
 import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=f00aea5a';
 import { createToolConditionState } from '../public/js/tools.js?v=281b0431';

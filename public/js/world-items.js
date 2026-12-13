@@ -6,11 +6,11 @@
  * This module keeps that loop deterministic and persistence-friendly without
  * coupling it to Pixi or DOM state.
  */
-import { addItem, ITEM_CATALOG, removeItem } from './inventory.js?v=a765eb41';
+import { addItem, ITEM_CATALOG, removeItem } from './inventory.js?v=222eac99';
 import { canRenameBag, cleanBagName } from './bag-names.js?v=a93d53c4';
 import { bagKeep, stackMaxOf } from './pack-slots.js?v=be7cf866';
 import { ITEM_PLURALS } from './item-plurals-data.js?v=62e96051';
-import { TOOL_CONDITION_CATALOG, copyTagKind, keepsOwnStack } from './tools.js?v=281b0431';
+import { TOOL_CONDITION_CATALOG, copyTagKind, keepsOwnStack } from './tools.js?v=ee0007de';
 import { isWholeBag, wholeStack } from './whole-stack.js?v=d3dcafdd';
 import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=2ec9ee5a';
 

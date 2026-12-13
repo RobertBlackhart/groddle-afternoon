@@ -23,8 +23,9 @@
  * Canvas data: feastDay (on|off), feastDayPiles, feastDayLeft, feastDayAte, feastDayLast.
  */
 
-import { ITEM_CATALOG, getItemUseInfo } from '../inventory.js?v=a765eb41';
-import { parseSeasonDate } from '../seasons.js?v=ca90f140';
+import { itemName } from '../item-names.js?v=ffd6ee66';
+import { ITEM_CATALOG, getItemUseInfo } from '../inventory.js?v=222eac99';
+import { parseSeasonDate } from '../seasons.js?v=3d9220d4';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=3876d3b4';
 import { standOnFeet } from '../sprite-feet.js?v=7127706f';
@@ -67,7 +68,7 @@ let engineRef = null;
 
 const nowForCalendar = (engine) => qaDate ?? parseSeasonDate(engine?.param?.('seasondate')) ?? Date.now();
 const onStreet = (engine) => String(engine?.streetTsid || '') === TABLE_STREET;
-const label = (cls) => ITEM_CATALOG[cls]?.label || String(cls || '').replace(/_/g, ' ');
+const label = (cls) => itemName(cls);
 /** #723: a drink's pile is drunk (its pack verb is Drink, include/drink.js verbs.drink), a food's eaten. */
 const isDrink = (cls) => getItemUseInfo(cls)?.kind === 'drink';
 

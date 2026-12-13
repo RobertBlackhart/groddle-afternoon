@@ -57,12 +57,13 @@
  *   armed:<s> | busy | start | active | qa), rookArmor, rookBalmPoints, rookDemo, rookArt, rookStats.
  */
 
+import { itemName } from '../item-names.js?v=ffd6ee66';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
-import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG } from '../inventory.js?v=a765eb41';
+import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG } from '../inventory.js?v=222eac99';
 import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, openCountField } from '../ui/count-chooser.js?v=de434291';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=f9679421';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
-import { donationValueFor } from '../shrines.js?v=5f64416e';
+import { donationValueFor } from '../shrines.js?v=c55ca837';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import {
@@ -129,8 +130,8 @@ import {
   syncObjs,
 } from '../rook-mp.js?v=57f58ecc';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=c8466fdc';
-import { migrateClassValue } from '../tools.js?v=281b0431';
+import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=9679541b';
+import { migrateClassValue } from '../tools.js?v=ee0007de';
 import { playPotionBottle } from '../potion-bottle-fx.js?v=48d860b1';
 import { feedZone, placeRookBadge, unionBox } from '../rook-badge-place.js?v=e2bcbbaa';
 import { ROOK_STARS, stepStunStars, stunStarsState } from '../rook-stun-stars.js?v=62d5c3cb';
@@ -1987,7 +1988,7 @@ function openOfferPanel(engine, target, { item = '' } = {}) {
     pop.className = 'count-pop rook-offer-count';
     pop.dataset.rookCount = o.classTsid;
     pop.setAttribute('role', 'group');
-    const plural = ITEM_CATALOG[o.classTsid]?.namePlural || `${o.label}s`;
+    const plural = itemName(o.classTsid, 2);
     pop.setAttribute('aria-label', `Strike with how many ${plural}?`);
     pop.style.cssText = 'padding:0.35rem 0 0.25rem 2.4rem';
     pop.innerHTML = `<p class="count-pop-title"></p>

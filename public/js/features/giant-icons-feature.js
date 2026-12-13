@@ -58,10 +58,10 @@
  */
 
 import { priceText } from '../price.js?v=35cd2331';
-import { addItem, countItem, ensureItem } from '../inventory.js?v=a765eb41';
+import { addItem, countItem, ensureItem } from '../inventory.js?v=222eac99';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
-import { emblemCostFor } from '../shrines.js?v=5f64416e';
+import { emblemCostFor } from '../shrines.js?v=c55ca837';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { landingY } from '../walk-surface.js?v=fa5ff992';
 import {
@@ -96,7 +96,7 @@ import {
   titheIcon,
   titheMessage,
   useEmblem,
-} from '../giant-icons.js?v=f56ffda3';
+} from '../giant-icons.js?v=aee9d6e5';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { textureFromUrl } from '../textures.js?v=3876d3b4';
 import { playSheetOverlay } from '../overlay-art.js?v=03f6e4ae';

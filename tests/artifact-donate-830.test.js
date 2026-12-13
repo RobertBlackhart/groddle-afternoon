@@ -18,8 +18,8 @@ import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { MUSEUM_COPY, spareArtifactPieces } from '../public/js/artifacts.js?v=46fed8a9';
-import { artifactsFeature } from '../public/js/features/artifacts-feature.js?v=1ebc4310';
-import { createToolConditionState } from '../public/js/tools.js?v=281b0431';
+import { artifactsFeature } from '../public/js/features/artifacts-feature.js?v=073fb9e6';
+import { createToolConditionState } from '../public/js/tools.js?v=ee0007de';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

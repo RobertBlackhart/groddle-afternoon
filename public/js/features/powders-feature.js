@@ -91,9 +91,9 @@
  *   powderCharges, powderNoNo, powderTreesGrown.
  */
 
-import { addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
+import { addItem, countItem, removeItem } from '../inventory.js?v=222eac99';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { isPooped } from '../hell.js?v=542c0e6f';
+import { isPooped } from '../hell.js?v=09083bb9';
 import { forceMetabolic, gainMetabolic, loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
 import {
   POWDERS,
@@ -111,10 +111,10 @@ import {
   sniffNoNo,
   sprinkleHallowed,
   usePowderCharge,
-} from '../powders.js?v=459a5d6e';
+} from '../powders.js?v=4e3a31c4';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=ecade42e';
-import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=c8466fdc';
-import { migrateClassValue } from '../tools.js?v=281b0431';
+import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=9679541b';
+import { migrateClassValue } from '../tools.js?v=ee0007de';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 import { DEAD_TRANT_CLASSES } from '../patches.js?v=4c3e97f6';
 import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=375ba82e';

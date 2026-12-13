@@ -11,8 +11,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createInventory, countItem } from '../public/js/inventory.js?v=a765eb41';
-import { HERB_SEEDS, runTransform } from '../public/js/item-transforms.js?v=84fe9b0d';
+import { createInventory, countItem } from '../public/js/inventory.js?v=222eac99';
+import { HERB_SEEDS, runTransform } from '../public/js/item-transforms.js?v=8f50d2f6';
 
 /** A fixed list of rolls: the success roll first, then one per seed, then the bonus roll. */
 const rolls = (...list) => {

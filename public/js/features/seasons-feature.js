@@ -36,7 +36,7 @@
  *     pack), seasonTrophy, seasonPlaced.
  */
 
-import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=a765eb41';
+import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=222eac99';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=ce1472e7';
 import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=ce1472e7';
@@ -150,7 +150,7 @@ import { playOverlay } from '../overlays.js?v=65ffca81';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=3e86b06d';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
-import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=956b9429';
+import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=f41256c5';
 import { dollPackVerbs, dollQuote, dollShareLine, dollSpeakLine, isPhilosopherDoll } from '../dolls.js?v=cc9c07bf';
 
 export const SEASONS_FEATURE_ID = 'seasons';

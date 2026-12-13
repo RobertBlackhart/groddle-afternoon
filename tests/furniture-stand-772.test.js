@@ -35,7 +35,7 @@ const { housePlatforms, refreshFurnitureLines, settleStacksOntoFloor, visitorHom
 const {
   INTERIOR, FURNITURE_HEADROOM, createHomeDecorState, flipFurniture, furniturePlatforms, isFurnitureLine, moveFurniture,
   pickUpFurniture, placeFurniture, surfaceHeight, wallTopY, furnitureSize,
-} = await import('../public/js/home-decor.js?v=93c9cf94');
+} = await import('../public/js/home-decor.js?v=414d3c53');
 const { applyUpgrade } = await import('../public/js/furniture-upgrades.js?v=a54721fb');
 const { FURNITURE_PLATS } = await import('../public/js/furniture-plats-data.js?v=c15fdb7d');
 const { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=85ce767e');

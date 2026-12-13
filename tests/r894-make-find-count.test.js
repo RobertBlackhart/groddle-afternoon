@@ -13,8 +13,8 @@ import { VENDOR_FINDER_TEXT, kindsSelling, vendorKinds } from '../public/js/vend
 import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=78e6ee59';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=cd117abb';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=7ce163c8';
-import { MAKE_COUNT_FALLBACK, clampMakeCount, haveLine, ingredientNeed, makeCountCap, makeCountFits, makeTooManyLine } from '../public/js/make-ingredients.js?v=e7dd5d0d';
-import { DEFAULT_TASK_LIMIT } from '../public/js/making.js?v=c3b0f1a7';
+import { MAKE_COUNT_FALLBACK, clampMakeCount, haveLine, ingredientNeed, makeCountCap, makeCountFits, makeTooManyLine } from '../public/js/make-ingredients.js?v=a99b248e';
+import { DEFAULT_TASK_LIMIT } from '../public/js/making.js?v=f2a8baf1';
 
 const PUB = new URL('../public/', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, PUB), 'utf8');
@@ -158,7 +158,7 @@ describe('#894: the Make window (game.js)', () => {
     assert.match(detail, /makeIngredientRowHtml\(recipe, i, recipeOpts, makeQty\)/);
     assert.match(game, /function makeIngredientRowHtml\(recipe, input, recipeOpts, count = 1\) \{[\s\S]{0,200}const need = ingredientNeed\(input\.qty, count\);/);
     // MakingComponentUI.as 60-62: the plural name when the amount is not 1 ("30 Potatoes").
-    assert.match(game, /const lab = need !== 1 && one === \(ITEM_CATALOG\[input\.classTsid\]\?\.label \|\| input\.classTsid\) \? pluralName\(ITEM_CATALOG\[input\.classTsid\], input\.classTsid\) : one;/);
+    assert.match(game, /const lab = need !== 1 && one === itemName\(input\.classTsid\) \? itemName\(input\.classTsid, need\) : one;/);
   });
   it('a short ingredient a vendor sells has Find, which asks the vendor finder for all its sellers', () => {
     assert.match(game, /const sellers = hv\.short \? features\.query\('vendorFinderSellers', input\.classTsid, engine\) \|\| \[\] : \[\];/);

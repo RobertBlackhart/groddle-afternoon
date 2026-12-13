@@ -124,7 +124,7 @@ describe('the drop refusals this lane added (R64), as game.js asks them (packDro
     // No street loaded: not a Preserve.
     assert.equal(foxesFeature.packDropBlockReason('fox_bait'), null);
     assert.equal(foxesFeature.packDropBlockReason('fox_brush'), null);
-    const { FOX_TEXT } = await import('../public/js/foxes.js?v=f6c9986f');
+    const { FOX_TEXT } = await import('../public/js/foxes.js?v=c43ce452');
     assert.equal(FOX_TEXT.noLittering, 'No littering in the Preserve');
   });
 });

@@ -8,6 +8,7 @@
 /** Canonical icon path for a class_tsid (OGA iconic extract). */
 import { metabolicGain, moodMax, shiftMetabolic } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
+import { ITEM_NAMES } from './item-names-data.js?v=0553cee9';
 export function itemIcon(classTsid) {
   if (!classTsid) return 'assets/sprites/icons/apple.webp';
   return `assets/sprites/icons/${classTsid}.webp`;
@@ -175,7 +176,7 @@ export function registerItemUse(classTsid, def, opts = {}) {
   if (!classTsid || !def) return false;
   const kind = def.kind === 'drink' ? 'drink' : 'food';
   const verb = def.verb || (kind === 'drink' ? 'Drink' : 'Eat');
-  const label = opts.label || ITEM_CATALOG[classTsid]?.label || classTsid.replace(/_/g, ' ');
+  const label = opts.label || itemName(classTsid);
   const existing = ITEM_USE_CATALOG[classTsid];
   const next = {
     verb,
@@ -221,10 +222,12 @@ export function ensureItem(classTsid, meta = {}) {
   if (!classTsid) return;
   const existing = ITEM_CATALOG[classTsid];
   if (!existing) catalogClasses = null;
+  // No label: the source's name_single (js/item-names-data.js), never the class id.
+  const source = ITEM_NAMES[classTsid];
   const label =
     meta.label ||
     existing?.label ||
-    classTsid.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    (source ? source.split('|')[0] : readableId(classTsid));
   // No description: the menus' own words stand in (never the class id).
   const desc = meta.desc || existing?.desc || 'A thing from Ur.';
   ITEM_CATALOG[classTsid] = {
@@ -240,8 +243,82 @@ export function ensureItem(classTsid, meta = {}) {
   };
   const tags = Array.isArray(meta.tags) ? meta.tags : existing?.tags;
   if (Array.isArray(tags)) ITEM_CATALOG[classTsid].tags = [...tags];
-  const namePlural = meta.namePlural || existing?.namePlural;
+  // No plural given: the source's name_plural, when the label is the source's name_single.
+  const sourcePlural = source && label === source.split('|')[0] ? sourceItemNames(classTsid)[1] : '';
+  const namePlural = meta.namePlural || existing?.namePlural || sourcePlural;
   if (namePlural) ITEM_CATALOG[classTsid].namePlural = namePlural;
+}
+
+// ---- Item names (js/item-names.js re-exports these; see its note) ----
+
+/** The source's [single, plural] for a class, or null. */
+export function sourceItemNames(classTsid) {
+  const row = ITEM_NAMES[classTsid];
+  if (!row) return null;
+  const bar = row.indexOf('|');
+  return bar < 0 ? [row, `${row}s`] : [row.slice(0, bar), row.slice(bar + 1)];
+}
+
+/** The id made readable, for a class with no name anywhere ("metal_rock" -> "Metal Rock"). */
+export function readableId(classTsid) {
+  return String(classTsid || '')
+    .replace(/[_-]+/g, ' ')
+    .trim()
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+const misses = new Set();
+let missHook = null;
+
+/** QA: called with each class first named without any name (game.js puts it on the canvas). */
+export function setItemNameMissHook(fn) {
+  missHook = typeof fn === 'function' ? fn : null;
+}
+
+/** The classes named so far without a catalog label or a source name. */
+export function itemNameMisses() {
+  return [...misses];
+}
+
+/** True when the class has a name of its own (the catalog's or the source's). */
+export function hasItemName(classTsid) {
+  return Boolean(ITEM_CATALOG[classTsid]?.label || ITEM_NAMES[classTsid]);
+}
+
+/**
+ * The item's name for `count` of it: the single for 1, the plural otherwise.
+ * @param {string} classTsid
+ * @param {number} [count]
+ */
+export function itemName(classTsid, count = 1) {
+  const cls = String(classTsid || '');
+  const meta = ITEM_CATALOG[cls];
+  const src = sourceItemNames(cls);
+  const single = meta?.label || src?.[0];
+  if (!single) {
+    if (cls && !misses.has(cls)) {
+      misses.add(cls);
+      missHook?.(cls);
+    }
+    return readableId(cls);
+  }
+  if (Number(count) === 1) return single;
+  if (meta?.namePlural) return meta.namePlural;
+  // The source's plural goes with the source's single; a catalog label of its own takes "s".
+  if (src && (!meta?.label || meta.label === src[0])) return src[1];
+  return `${single}s`;
+}
+
+/** "1 Chunk of Metal Rock", "9 Chunks of Metal Rock" (common.js pluralize). */
+export function itemCount(classTsid, count) {
+  const n = Number(count) || 0;
+  return `${n.toLocaleString('en-US')} ${itemName(classTsid, n)}`;
+}
+
+/** A gain's words: "+9 Chunks of Metal Rock" (a loss: "-2 Planks"). */
+export function itemGain(classTsid, count) {
+  const n = Number(count) || 0;
+  return `${n < 0 ? '-' : '+'}${Math.abs(n).toLocaleString('en-US')} ${itemName(classTsid, Math.abs(n))}`;
 }
 
 /**
@@ -443,7 +520,7 @@ export function packStamp(inv, pc = {}, toolState = null) {
  */
 export function drinkRefusal(pc, classTsid, info = getItemUseInfo(classTsid)) {
   if (info?.kind !== 'drink' || !((info.effects?.mood || 0) > 0) || (pc?.mood || 0) < moodMax(pc)) return null;
-  const label = ITEM_CATALOG[classTsid]?.label || classTsid;
+  const label = itemName(classTsid);
   return `You tried to drink ${label}, but you're already in a perfectly good mood, so then you didn't do it.`;
 }
 

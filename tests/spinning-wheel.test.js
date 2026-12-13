@@ -22,12 +22,12 @@ import {
   spinningWheelPhase,
   startSpinningWheel,
   wheelPrizeTier,
-} from '../public/js/spinning-wheel.js?v=70626004';
+} from '../public/js/spinning-wheel.js?v=770146f5';
 import {
   ITEM_CATALOG,
   createInventory,
   listPackItemSlots,
-} from '../public/js/inventory.js?v=a765eb41';
+} from '../public/js/inventory.js?v=222eac99';
 import {
   createShrineState,
   donateToShrine,

@@ -24,9 +24,9 @@ import { join } from 'node:path';
 import { FakeEl, fakePixi } from './fake-scene.js';
 import { BOOK_CLASS, bindBook, copyBook, shelvePayload } from '../public/js/books.js?v=fb42010d';
 import { bookAwaitsWords, cleanCopyTagOf } from '../public/js/copy-tags.js?v=2ec9ee5a';
-import { arrivedCopyTag, bindToolInventory, copyTags, createToolConditionState, leavingCopyTag, setCopyTag } from '../public/js/tools.js?v=281b0431';
-import { leavingWire, receiveWire } from '../public/js/copy-picks.js?v=1547553d';
-import { addItem } from '../public/js/inventory.js?v=a765eb41';
+import { arrivedCopyTag, bindToolInventory, copyTags, createToolConditionState, leavingCopyTag, setCopyTag } from '../public/js/tools.js?v=ee0007de';
+import { leavingWire, receiveWire } from '../public/js/copy-picks.js?v=8c7f69c3';
+import { addItem } from '../public/js/inventory.js?v=222eac99';
 import { BOOK_WAIT, keptLine } from '../public/js/kept-with-you.js?v=746961f2';
 import { bookNeedsKey, bookOp, findCopy, nextBookTask, publishBody, wordsFromRecord } from '../public/js/book-travel.js?v=4434b16c';
 import { hallBooksFeature as feature } from '../public/js/features/hall-books-feature.js?v=4ecb7777';
@@ -35,7 +35,7 @@ import { normalizeGroundStack, shareReason } from '../public/js/drops-mp.js?v=a0
 import { giveReason } from '../public/js/gifts.js?v=013b08bf';
 import { untradeableReason } from '../public/js/trade.js?v=f04fca74';
 import { mailAttachSlots } from '../public/js/mailbox.js?v=3e86b06d';
-import { auctionable } from '../public/js/auctions.js?v=009122da';
+import { auctionable } from '../public/js/auctions.js?v=0fe62e54';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 

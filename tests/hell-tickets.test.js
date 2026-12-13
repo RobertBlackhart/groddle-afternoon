@@ -10,9 +10,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=221fcd94';
 import { createQuestState } from '../public/js/quests.js?v=87ab0f3e';
-import { classifyQuests, eventCounters, isEventEmitted, questRoutingReport, requirementRoute } from '../public/js/quest-offers.js?v=d7e1902b';
-import { HELL_LOCATION, HELL_QUESTS, createHellState, croak } from '../public/js/hell.js?v=542c0e6f';
-import { PANKA_TSID, HELL_BAR_TSID } from '../public/js/hell-bar.js?v=f9e9a024';
+import { classifyQuests, eventCounters, isEventEmitted, questRoutingReport, requirementRoute } from '../public/js/quest-offers.js?v=a2fa8b41';
+import { HELL_LOCATION, HELL_QUESTS, createHellState, croak } from '../public/js/hell.js?v=09083bb9';
+import { PANKA_TSID, HELL_BAR_TSID } from '../public/js/hell-bar.js?v=4cca6cb1';
 import {
   GRAVE_VISIT,
   GRAVE_VISITORS,

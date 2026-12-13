@@ -39,16 +39,17 @@
  * (uid:class:stock:price;...), hallDecor (rev:pieces).
  */
 
+import { itemName } from '../item-names.js?v=ffd6ee66';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
-import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
-import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture, pieceScale } from '../home-decor.js?v=93c9cf94';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=222eac99';
+import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture, pieceScale } from '../home-decor.js?v=414d3c53';
 import { textureFromUrl } from '../textures.js?v=3876d3b4';
 import { anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
 import { pickFront } from '../pick.js?v=2f4a198d';
-import { TOOL_CONDITION_CATALOG } from '../tools.js?v=281b0431';
-import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-storage.js?v=5537f5cb';
+import { TOOL_CONDITION_CATALOG } from '../tools.js?v=ee0007de';
+import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-storage.js?v=bc8f727f';
 import { stackMaxOf } from '../pack-slots.js?v=be7cf866';
 import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=1b35167e';
 import { BAND_Z, WORLD_LABEL_Z } from '../item-bands.js?v=ef8603a4';
@@ -106,7 +107,7 @@ import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=acb48e98';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=6c6d4ed3';
 import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=22efaeb3';
 import { loadStreetData } from '../street-loader.js?v=7ce163c8';
-import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=a7784a11';
+import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=3986f4bf';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=7bf12279';
 import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=be8e6a8d';
 import { ARRANGE_TEXT, arrangeStorage, loadArrangePrefs } from '../home-arrange.js?v=ad93ab25';
@@ -185,8 +186,8 @@ function say(engine, text, ms = 3600) {
   engine?.pushActivity?.(text);
 }
 
-const labelOf = (cls) => ITEM_CATALOG[cls]?.label || furnitureDef(cls)?.label || String(cls || '').replace(/_/g, ' ');
-const pluralOf = (cls) => ITEM_CATALOG[cls]?.namePlural || `${labelOf(cls)}s`;
+const labelOf = (cls) => (ITEM_CATALOG[cls]?.label ? itemName(cls) : furnitureDef(cls)?.label || itemName(cls));
+const pluralOf = (cls) => (ITEM_CATALOG[cls]?.label || !furnitureDef(cls)?.label ? itemName(cls, 2) : `${labelOf(cls)}s`);
 const iconOf = (cls) => ITEM_CATALOG[cls]?.icon || itemIcon(cls);
 const stackmax = (cls) => stackMaxOf(cls, ITEM_CATALOG);
 const isTool = (cls) => Boolean(TOOL_CONDITION_CATALOG[cls]);

@@ -17,7 +17,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { newPlayerInventory, newPlayerStats } from '../public/js/new-player.js?v=f76dcbaf';
-import { createInventory } from '../public/js/inventory.js?v=a765eb41';
+import { createInventory } from '../public/js/inventory.js?v=222eac99';
 import { PARADISE_TICKET_IDS } from '../public/js/paradise-flight.js?v=e4878944';
 import { createPlayerSave, parsePlayerSave, restorePlayerSave, serializePlayerSave, normalizePlayerSnapshot } from '../public/js/player-save.js?v=e8f12db3';
 import { cloudsLayout, SCENE_TSIDS, GENTLE_ISLAND } from '../public/js/newxp.js?v=f25543e2';

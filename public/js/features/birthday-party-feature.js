@@ -31,7 +31,8 @@
  * bdayRadio ('on|off:<pick>', '+locked').
  */
 
-import { addItem, countItem, ensureItem, ITEM_CATALOG, itemIcon } from '../inventory.js?v=a765eb41';
+import { itemName } from '../item-names.js?v=ffd6ee66';
+import { addItem, countItem, ensureItem, ITEM_CATALOG, itemIcon } from '../inventory.js?v=222eac99';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { textureFromUrl } from '../textures.js?v=3876d3b4';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
@@ -107,7 +108,7 @@ let previewSliceAt = 0;
 
 const isMp = (engine) => engine?.mode === 'multiplayer';
 const here = (engine) => isBirthdayTsid(engine?.streetTsid);
-const labelOf = (c) => ITEM_CATALOG[c]?.label || String(c).replace(/_/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase());
+const labelOf = (c) => itemName(c);
 const screen = (x, y) => ({ x: x - BDAY_BOUNDS.l, y: y - BDAY_BOUNDS.t });
 
 function note(engine, text) {

@@ -102,14 +102,15 @@
  *       (=restorehold stops on the proto, =restoreaward on the award)
  */
 
-import { addItem, countItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=a765eb41';
-import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=d896e0bc';
+import { itemName as nameOfItem } from '../item-names.js?v=ffd6ee66';
+import { addItem, countItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=222eac99';
+import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=cc744531';
 import { censusShort, stackCensus, wholeStacks } from '../whole-stack.js?v=d3dcafdd';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=fa5ff992';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
-import { keepsOwnStack } from '../tools.js?v=281b0431';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=0b49606a';
+import { keepsOwnStack } from '../tools.js?v=ee0007de';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=95f24940';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=6ffdfe97';
 import { createCountChooser } from '../ui/count-chooser.js?v=de434291';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
@@ -172,9 +173,9 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=93c9cf94';
-import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=956b9429';
-import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=4cb32529';
+} from '../home-decor.js?v=414d3c53';
+import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=f41256c5';
+import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=395421c9';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, FALL_THROUGH, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=3d768959';
 import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=a54721fb';
@@ -324,14 +325,14 @@ import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, nor
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=884a9621';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=d5d0995f';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=b7f30312';
-import { renderHomeLocation } from '../home-shot-render.js?v=7c45533b';
+import { renderHomeLocation } from '../home-shot-render.js?v=781816e8';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=44d29109';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=a68c2f7b';
 import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=5259f321';
 import { patchesFeature, plotStill } from './patches-feature.js?v=61e64e8f';
 import { depthZ } from '../item-bands.js?v=ef8603a4';
-import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=4c3e97f6';
+import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=c0c4ac67';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';
 import { WOTD_TOOL, pourApproach, pourDropTip } from '../wine-pour-fx.js?v=364e22d2';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
@@ -386,10 +387,10 @@ import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=4db8eeff';
 import { pickFront } from '../pick.js?v=2f4a198d';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor, effectiveYCamOffset } from '../movement.js?v=e06f4800';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=a64bdda6';
-import { payDrop } from './drops-feature.js?v=1cea706f';
+import { payDrop } from './drops-feature.js?v=f014df14';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
-import { STORAGE_TEXT, homeHeldCounts, storagePickupLock } from '../home-storage.js?v=5537f5cb';
+import { STORAGE_TEXT, homeHeldCounts, storagePickupLock } from '../home-storage.js?v=bc8f727f';
 import {
   DOOR_CLASS,
   DOOR_JOB_PHASES,
@@ -421,7 +422,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=0d6a9f6e';
+} from '../home-floors.js?v=d1928955';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=7127706f';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -439,7 +440,7 @@ import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, ap
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=36b460a3';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=379beea3';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
-import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=cdd7f645';
+import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=7e62f008';
 import { copyIcon } from '../books.js?v=fb42010d';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -756,7 +757,7 @@ export function furnitureStoreProfile() {
       .filter((offer) => ITEM_CATALOG[offer.classTsid] || FURNITURE_CATALOG[offer.classTsid])
       .map((offer) => ({
         classTsid: offer.classTsid,
-        label: FURNITURE_CATALOG[offer.classTsid]?.label || ITEM_CATALOG[offer.classTsid]?.label || offer.classTsid,
+        label: FURNITURE_CATALOG[offer.classTsid]?.label || nameOfItem(offer.classTsid),
         buyPrice: offer.cost,
         sellPrice: Math.max(1, Math.floor(offer.cost * FURNITURE_STORE.buyMultiplier)),
       })),
@@ -5912,8 +5913,8 @@ function decorateBannerActions(engine) {
   if (inTower()) {
     const state = towerApi.state();
     const costs = towerApi.expandCosts();
-    const items = Object.entries(costs.items || {}).map(([cls, n]) => `${n} ${ITEM_CATALOG[cls]?.label || cls.replace(/_/g, ' ')}`);
-    const workRows = Object.entries(costs.work || {}).map(([cls, n]) => `${n} units with a ${ITEM_CATALOG[cls]?.label || cls.replace(/_/g, ' ')}`);
+    const items = Object.entries(costs.items || {}).map(([cls, n]) => `${n} ${nameOfItem(cls)}`);
+    const workRows = Object.entries(costs.work || {}).map(([cls, n]) => `${n} units with a ${nameOfItem(cls)}`);
     // #789 (Austin 2026-11-30): Classic draws Glitch's own button, Modern keeps its own; the skin's
     // stylesheet shows one (style.css / classic.css .hb-skin-*), so a skin switch needs no redraw.
     const off = !costs.count || costs.locked;
@@ -7010,7 +7011,7 @@ function boxToFloor(engine, id) {
   }
   settleRoomStacks(engine);
   engine.playSound?.('ITEM_DROP', { volume: 0.45 });
-  const label = ITEM_CATALOG[cls]?.label || cls.replace(/_/g, ' ');
+  const label = nameOfItem(cls);
   engine.pushActivity(`You set down ${taken.qty}× ${label} from the Storage Display Box.`);
   engine.setData('homeStackLast', `floor:${id}:${cls}:${taken.qty}`);
   return { ok: true, classTsid: cls, qty: taken.qty };
@@ -7149,7 +7150,7 @@ function drawTowerFloorDialog(engine, force = false) {
   if (!force && key === expandDrawn) return;
   expandDrawn = key;
   // As the house's rows: "8x" over the item's own name (HouseExpandReqUI).
-  const name = (cls) => ITEM_CATALOG[cls]?.label || ITEM_NAMES[cls]?.[0] || cls.replace(/_/g, ' ');
+  const name = (cls) => nameOfItem(cls);
   const view = towerFloorView(costs, inv, name);
   const box = ui.expand;
   const parts = [el('div', { class: 'hb-pop-head hb-expand-head' }, [
@@ -7191,19 +7192,9 @@ function drawTowerFloorDialog(engine, force = false) {
   engine.setData?.('homeExpandDialog', `tower-${view.state}`);
 }
 
-const ITEM_NAMES = Object.freeze({
-  wall_segment: ['Wall Segment', 'Wall Segments'],
-  grade_aa_earth_block: ['Urth Block', 'Urth Blocks'],
-  wood_post: ['Wood Post', 'Wood Posts'],
-  board: ['Board', 'Boards'],
-  barnacle_talc: ['Barnacle Talc', 'Barnacle Talc'],
-  beam: ['Beam', 'Beams'],
-  girder: ['Girder', 'Girders'],
-});
-
 /** HouseExpandDialog TYPE_UNEXPAND: what comes back, "2 Wall Segments and 1 Urth Block" (G1334). */
 function refundList(items) {
-  const parts = Object.entries(items).map(([cls, n]) => `${n} ${(ITEM_NAMES[cls] || [cls, cls])[n === 1 ? 0 : 1]}`);
+  const parts = Object.entries(items).map(([cls, n]) => `${n} ${nameOfItem(cls, n)}`);
   return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts.join('');
 }
 
@@ -9223,7 +9214,7 @@ function fillCase(engine, row, cls, { moveId = null, from = null } = {}) {
   const plan = caseDropPlan(row, cls, { decorating: mode === 'decorate' });
   let res = plan;
   if (plan.ok) {
-    const label = furnitureDef(cls)?.label || ITEM_CATALOG[cls]?.label || cls;
+    const label = furnitureDef(cls)?.label || nameOfItem(cls);
     const stored = Number(decor.storage?.[cls]) || 0;
     if (moveId != null) {
       const up = pickUpFurniture(decor, moveId);
@@ -9953,7 +9944,7 @@ function settleRoomStacks(engine) {
 }
 
 function itemName(row) {
-  const label = ITEM_CATALOG[row.classTsid]?.label || String(row.classTsid).replace(/_/g, ' ');
+  const label = nameOfItem(row.classTsid);
   return row.count > 1 ? `${label} × ${row.count}` : label;
 }
 

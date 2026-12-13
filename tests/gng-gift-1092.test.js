@@ -12,11 +12,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MUSICBLOCK_CATALOG, MUSICBLOCK_ENDGAME_GIFT, endgameGiftDue } from '../public/js/musicblocks.js?v=4f108ab2';
-import { musicblocksFeature, sendEndgameGift } from '../public/js/features/musicblocks-feature.js?v=8a45d0f1';
+import { MUSICBLOCK_CATALOG, MUSICBLOCK_ENDGAME_GIFT, endgameGiftDue } from '../public/js/musicblocks.js?v=3587e3f2';
+import { musicblocksFeature, sendEndgameGift } from '../public/js/features/musicblocks-feature.js?v=fb401e2b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const storage = await import('../public/js/home-storage.js?v=5537f5cb');
+const storage = await import('../public/js/home-storage.js?v=bc8f727f');
 const series = Object.values(MUSICBLOCK_CATALOG).filter((d) => d.collection).map((d) => d.classTsid);
 
 /** A house whose cabinet holds the 25 in two bags (#108: a bag in a slot keeps what it holds). */

@@ -27,7 +27,7 @@
  *   hallGoalsAt (board x,y|seed x,y in the street's world px), hallGoalsLast (the last thing done).
  */
 
-import { countItem, removeItem } from '../inventory.js?v=a765eb41';
+import { countItem, removeItem } from '../inventory.js?v=222eac99';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=3876d3b4';
 import { floorYAt } from '../group-hall-lot.js?v=ace1c13a';

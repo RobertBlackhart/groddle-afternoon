@@ -102,7 +102,8 @@
  * grant(class, n) to gain something the way a reward does.
  */
 
-import { ITEM_CATALOG, addItem, isToolItem, itemCatalogClasses, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
+import { itemCount, itemName } from '../item-names.js?v=ffd6ee66';
+import { ITEM_CATALOG, addItem, isToolItem, itemCatalogClasses, itemIcon, removeItem } from '../inventory.js?v=222eac99';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import {
   BAG_DEFS,
@@ -141,7 +142,7 @@ import {
   unitPlaces,
   unitRankAt,
 } from '../pack-slots.js?v=be7cf866';
-import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=281b0431';
+import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=ee0007de';
 import { createMinnAccount } from '../minn-account.js?v=6b3646e5';
 import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=a93d53c4';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
@@ -251,17 +252,13 @@ bagPacking.onChange((mode, why) => {
 });
 
 function nameOf(cls, n) {
-  const meta = ITEM_CATALOG[cls];
-  const single = meta?.label || String(cls).replace(/_/g, ' ');
-  const plural = meta?.namePlural || `${single}s`;
-  return n === 1 ? `${/^[aeiou]/i.test(single) ? 'an' : 'a'} ${single}` : `${n} ${plural}`;
+  const single = itemName(cls);
+  return n === 1 ? `${/^[aeiou]/i.test(single) ? 'an' : 'a'} ${single}` : itemCount(cls, n);
 }
 
 /** common.js pluralize: the count even for one ("1 Grain"), as rewards_return words it (#923). */
 function countOf(cls, n) {
-  const meta = ITEM_CATALOG[cls];
-  const single = meta?.label || String(cls).replace(/_/g, ' ');
-  return `${n} ${n === 1 ? single : meta?.namePlural || `${single}s`}`;
+  return `${n} ${itemName(cls, n)}`;
 }
 
 function listText(parts) {
@@ -568,7 +565,7 @@ function noteArrivals(engine, before, layout) {
 /** An item's names as lines write them (its plural, its label, the engine's label for it). */
 function itemNames(cls, engine) {
   const meta = ITEM_CATALOG[cls];
-  return [meta?.namePlural, meta?.label, engine?.itemLabelOf?.(cls), String(cls).replace(/_/g, ' ')];
+  return [meta?.namePlural, meta?.label, itemName(cls, 2), itemName(cls), String(cls).replace(/_/g, ' ')]; // item-name-ok: words to find in a line, never shown
 }
 
 /**
@@ -805,8 +802,7 @@ function ownDroppedBag(target, engine) {
 /** An item class as a Look inside list names it: { label, plural, icon }. */
 export function bagLookItem(cls) {
   const meta = ITEM_CATALOG[cls];
-  const label = meta?.label || String(cls).replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-  return { label, plural: meta?.namePlural || `${label}s`, icon: meta?.icon || itemIcon(cls) };
+  return { label: itemName(cls), plural: itemName(cls, 2), icon: meta?.icon || itemIcon(cls) };
 }
 
 /** #870: what a dropped bag of one's own holds, as its list shows it ({ title, sub, rows, last }), or null. */

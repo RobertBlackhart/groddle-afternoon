@@ -17,6 +17,7 @@
  *   links to (js/encyclopedia-links.js). An item with no page gets no link; nothing is made up here.
  */
 
+import { itemName as nameOfItem } from './item-names.js?v=ffd6ee66';
 import { SITE_PAGE_WHERE } from './site-pages.js?v=9b3049cf';
 
 export const JOB_ASK_TEXT = Object.freeze({
@@ -63,7 +64,7 @@ export function askOffReason(r, ctx = {}) {
  * @param {{ recipesFor: (cls: string) => object[], skillLabel?: (id: string) => string, itemName?: (cls: string) => string, learned?: string[] }} ctx
  * @returns {{ text: string, missing: string[] } | null}
  */
-export function itemMakeNote(r, { recipesFor, skillLabel = (id) => String(id), itemName = (id) => String(id), learned = [] } = {}) {
+export function itemMakeNote(r, { recipesFor, skillLabel = (id) => String(id), itemName = nameOfItem, learned = [] } = {}) {
   if (!r || r.type !== 'item' || r.done || !r.classId || typeof recipesFor !== 'function') return null;
   const known = new Set(learned || []);
   const skillsOf = (x) => [...new Set((x.skills?.length ? x.skills : [x.skill]).filter(Boolean))];
@@ -131,7 +132,7 @@ export function workSkillMissing(r, learned = []) {
  * icon's tooltip, "Done! 2 Essences of Gandlevery" once given (JobRequirementsUI.as 236-244).
  * `itemLabel(cls, n)` gives the item's name for n of it (one or plural). Not an item ask: ''.
  */
-export function itemAskWords(r, itemLabel = (cls) => String(cls)) {
+export function itemAskWords(r, itemLabel = nameOfItem) {
   if (!r || r.type !== 'item' || !r.classId) return '';
   const need = Math.max(0, Number(r.need ?? r.num) || 0);
   const got = Math.max(0, Number(r.got) || 0);
@@ -153,7 +154,7 @@ export function phasePageSubject(phase) {
 }
 
 /** PURE: the Encyclopedia subject for an item ask still open, or null (js/encyclopedia-links.js subjects). */
-export function itemAskSubject(r, itemName = (id) => String(id)) {
+export function itemAskSubject(r, itemName = nameOfItem) {
   if (!r || r.type !== 'item' || r.done || !r.classId) return null;
   return { id: String(r.classId), name: String(itemName(r.classId) || r.classId) };
 }

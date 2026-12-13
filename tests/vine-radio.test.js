@@ -42,8 +42,8 @@ import {
   visitRadio,
   withOursQuests,
 } from '../public/js/vine-radio.js?v=73986513';
-import { CRAB_STREETS } from '../public/js/crabs.js?v=c455b355';
-import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=4f108ab2';
+import { CRAB_STREETS } from '../public/js/crabs.js?v=73868cab';
+import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=3587e3f2';
 import { getAmbientMusicConfig, resolveAmbientTheme, setAmbientMusicConfig } from '../public/js/ambient-music.js?v=7b78d503';
 import { streetGraph } from '../public/js/street-graph.js?v=3ef25a3e';
 import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.js?v=599eedb9';
@@ -52,7 +52,7 @@ import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437d
 import { WORLD_MAP } from '../public/js/map-views-data.js?v=07734585';
 import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=221fcd94';
 import { createQuestState } from '../public/js/quests.js?v=87ab0f3e';
-import { acceptOffer, isEventEmitted, npcQuestOffers, requirementRoute, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=d7e1902b';
+import { acceptOffer, isEventEmitted, npcQuestOffers, requirementRoute, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=a2fa8b41';
 import {
   createCultivationState,
   fixtureRx,

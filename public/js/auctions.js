@@ -27,8 +27,9 @@
  *    while you were away are announced once (800-806).
  */
 
-import { formatStack } from './gifts.js?v=013b08bf';
-import { cleanCopyTag } from './tools.js?v=281b0431';
+import { itemName as nameOfItem } from './item-names.js?v=ffd6ee66';
+import { formatStack } from './gifts.js?v=61a59423';
+import { cleanCopyTag } from './tools.js?v=ee0007de';
 import { noteArrivedWords } from './copy-tags.js?v=2ec9ee5a';
 import { groundNoteReportable } from './ground-notes.js?v=8419f4f3';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
@@ -200,7 +201,7 @@ export function auctionable(classTsid, table) {
   return !table || Boolean(table.items?.[classTsid]);
 }
 
-export function countName(c, n, table, label = (x) => x) {
+export function countName(c, n, table, label = nameOfItem) {
   const row = table?.items?.[c];
   const count = Math.max(1, n0(n));
   const name = count > 1 ? (row?.plural || label(c, 2)) : (row?.name || label(c, 1));

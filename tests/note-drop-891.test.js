@@ -17,11 +17,11 @@ import { after, afterEach, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
-import { addItem, countItem } from '../public/js/inventory.js?v=a765eb41';
-import { bindToolInventory, copyTag, copyTags, createToolConditionState, setCopyTag, takeToolCopy } from '../public/js/tools.js?v=281b0431';
-import { dropInventoryStack, createDroppedItemState, pickupDroppedStack } from '../public/js/world-items.js?v=d896e0bc';
-import { cabinetPut, cabinetTake } from '../public/js/home-storage.js?v=5537f5cb';
-import { normalizeMovingBox, packMovingBox } from '../public/js/old-house-storage.js?v=4cb32529';
+import { addItem, countItem } from '../public/js/inventory.js?v=222eac99';
+import { bindToolInventory, copyTag, copyTags, createToolConditionState, setCopyTag, takeToolCopy } from '../public/js/tools.js?v=ee0007de';
+import { dropInventoryStack, createDroppedItemState, pickupDroppedStack } from '../public/js/world-items.js?v=cc744531';
+import { cabinetPut, cabinetTake } from '../public/js/home-storage.js?v=bc8f727f';
+import { normalizeMovingBox, packMovingBox } from '../public/js/old-house-storage.js?v=395421c9';
 import { wholeStack } from '../public/js/whole-stack.js?v=d3dcafdd';
 import { NOTE_TEXT, noteView } from '../public/js/street-furniture.js?v=24211293';
 import { carriedNoteList, giveCarriedNote, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=c357c19b';

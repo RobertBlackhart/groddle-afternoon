@@ -38,7 +38,7 @@ const { ROOF_TOP, ROOF_TOP_STYLES, isRoofTopPiece, roofTopRows, roofTopStyle, ro
 const { ROOF_TOP_ART } = await import('../public/js/house-roof-top-art.js?v=b3646164');
 const { HOUSE_STYLE_IDS } = await import('../public/js/home-house.js?v=2cf3365b');
 const { LOT_HOUSE_CHASSIS, QUARTER_HOUSES } = await import('../public/js/lot-houses.js?v=e9af4677');
-const { houseHatchX, interiorRoofExit } = await import('../public/js/roof-hatch.js?v=884a9621');
+const { houseHatchX, interiorRoofExit } = await import('../public/js/roof-hatch.js?v=f8767cf0');
 const { roofJumpStep } = await import('../public/js/rooftop.js?v=b29d84e2');
 const { NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=85ce767e');
 const { barriersScreen } = await import('../public/js/street-model.js?v=b305b14d');

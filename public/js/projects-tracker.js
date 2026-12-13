@@ -16,7 +16,8 @@
  * and only the player's own share is read from it (`mine`). Words come from `labels`.
  */
 
-import { jobDef, jobDivisor, jobStatus, phaseBaseCost, phaseClass, phaseName, phaseRequirements, workGear } from './street-jobs.js?v=69601e19';
+import { itemName as nameOfItem } from './item-names.js?v=ffd6ee66';
+import { jobDef, jobDivisor, jobStatus, phaseBaseCost, phaseClass, phaseName, phaseRequirements, workGear } from './street-jobs.js?v=75f61e88';
 import { keptOpen } from './open-roads.js?v=599eedb9';
 import { SOLO_PANEL_LINE } from './street-jobs-solo.js?v=fcc6da7e';
 
@@ -143,7 +144,7 @@ const upper = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 export function needLine(r, labels = {}) {
   const left = Math.max(0, whole(r.need) - whole(r.got));
   const n = left.toLocaleString('en-US');
-  const item = labels.item || ((cls) => String(cls || '').replace(/_/g, ' '));
+  const item = labels.item || nameOfItem;
   if (r.type === 'currants') return `Contribute currants · ${n} more`;
   if (r.type === 'work') {
     const tool = item(r.classIds?.[0] || r.classId, 1);
@@ -166,7 +167,7 @@ export function needLine(r, labels = {}) {
 export function needCan(r, ctx, labels = {}) {
   if (!ctx) return { can: '', mark: '' };
   const left = Math.max(0, whole(r.need) - whole(r.got));
-  const item = labels.item || ((cls) => String(cls || '').replace(/_/g, ' '));
+  const item = labels.item || nameOfItem;
   if (r.type === 'work') {
     const gear = workGear(r, ctx);
     const missing = [];

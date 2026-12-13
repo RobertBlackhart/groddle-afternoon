@@ -41,22 +41,23 @@
  * open one), hstLast.
  */
 
+import { itemName } from '../item-names.js?v=ffd6ee66';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { questHoldReason } from '../keepsakes.js?v=371479f9';
+import { questHoldReason } from '../keepsakes.js?v=0e2e7d11';
 import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=93c9cf94';
-import { copyNote } from '../copy-picks.js?v=1547553d';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=0b49606a';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=222eac99';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=414d3c53';
+import { copyNote } from '../copy-picks.js?v=8c7f69c3';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=95f24940';
 import { pieceLabel } from '../furniture-upgrades.js?v=a54721fb';
 import { animateStyleImg } from '../furniture-anim-img.js?v=56c314c2';
 import { onLoaded, textureFromUrl } from '../textures.js?v=3876d3b4';
 import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=be7cf866';
 import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-data.js?v=800f664c';
-import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=281b0431';
-import { draggedStack, takeDragged } from '../drag-stack.js?v=c3a776d0';
+import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=ee0007de';
+import { draggedStack, takeDragged } from '../drag-stack.js?v=d2b0c7f1';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=9f2e1eec';
 import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=f49d5484';
 import { homesFeature } from './homes-feature.js?v=acb48e98';
@@ -94,7 +95,7 @@ import {
   setSdbPrice,
   slotsUsed,
   takeDisplayStack,
-} from '../home-storage.js?v=5537f5cb';
+} from '../home-storage.js?v=bc8f727f';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,
@@ -106,7 +107,7 @@ import {
   isTrophyCaseClass,
   normalizeCaseTrophies,
   privateTrophies,
-} from '../old-house-storage.js?v=4cb32529';
+} from '../old-house-storage.js?v=395421c9';
 import {
   closeStorageWindow,
   openCabinetWindow,
@@ -124,7 +125,7 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { askHome } from '../home-route.js?v=c847a705';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
-import { GIFT_WRAPPED } from '../gifts.js?v=013b08bf';
+import { GIFT_WRAPPED } from '../gifts.js?v=61a59423';
 import { copyIcon } from '../books.js?v=fb42010d';
 
 export const HOME_STORAGE_ID = 'home-storage';
@@ -157,10 +158,10 @@ const mp = (engine) => engine?.mode === 'multiplayer' && Boolean(engine.query?.(
 const isFeaturePiece = (cls) => isStorageClass(cls) || isTrophyCaseClass(cls);
 
 function labelOf(cls) {
-  return ITEM_CATALOG[cls]?.label || furnitureDef(cls)?.label || String(cls || '').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  return ITEM_CATALOG[cls]?.label || furnitureDef(cls)?.label || itemName(cls);
 }
 function pluralOf(cls) {
-  return ITEM_CATALOG[cls]?.namePlural || `${labelOf(cls)}s`;
+  return ITEM_CATALOG[cls]?.label || !furnitureDef(cls)?.label ? itemName(cls, 2) : `${labelOf(cls)}s`;
 }
 function iconOf(cls) {
   return ITEM_CATALOG[cls]?.icon || itemIcon(cls);

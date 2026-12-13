@@ -3,6 +3,7 @@
  * Prices adapted from Glitch economy feel (GSJS street_spirit patterns).
  */
 
+import { itemName } from './item-names.js?v=ffd6ee66';
 import { adjustedVendorPayout, adjustedVendorPrice } from './imagination-effects.js?v=0731ad34';
 import {
   addItem,
@@ -261,7 +262,7 @@ export function vendorSellUnitPrice(classTsid, opts = {}) {
 /** item.js formatStack (607-611): "a Cherry" for one, else "3 Cherries". */
 function storeStack(classTsid, label, n) {
   if (n === 1) return `${/^[aeiou]/i.test(label) ? 'an' : 'a'} ${label}`;
-  return `${n} ${ITEM_CATALOG[classTsid]?.namePlural || label}`;
+  return `${n} ${ITEM_CATALOG[classTsid]?.namePlural || itemName(classTsid, n)}`;
 }
 
 // G318: the store's own lines (players/inc_stores.js storeBuy 100-198, storeSell 252-378).
@@ -341,7 +342,7 @@ export function vendorSell(pc, inv, offers, classTsid, qty = 1, opts = {}) {
     return { ok: false, reason: 'empty', msgs: ["Sorry, you don't have as much as you tried to sell."] };
   }
   pc.currants = (pc.currants || 0) + gain;
-  const label = offer?.label || ITEM_CATALOG[classTsid]?.label || classTsid;
+  const label = offer?.label || itemName(classTsid);
   return {
     ok: true,
     reason: 'sold',

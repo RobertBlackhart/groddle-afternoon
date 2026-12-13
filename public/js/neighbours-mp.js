@@ -34,7 +34,7 @@ import { housePlace, isHousePlace } from './home-floors.js?v=0d6a9f6e';
 import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=62fba4d9';
 import { blockOf, lotHouseOf } from './quarter.js?v=0311cae8';
 import { isLotHouseSprite } from './lot-houses.js?v=e9af4677';
-import { cleanCopyTag } from './tools.js?v=281b0431';
+import { cleanCopyTag } from './tools.js?v=ee0007de';
 
 /** The realtime server's street for a player's home street (homes.go). */
 export const HOME_STREET_PREFIX = 'HOME_';

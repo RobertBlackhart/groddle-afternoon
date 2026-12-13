@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 import { cancelAllOverlays, liveOverlayCount } from '../public/js/overlay-art.js?v=03f6e4ae';
 import { advanceVpOverlay, vpOverlay, vpOverlayText, vpSequence } from '../public/js/quest-rooms/vp-overlay.js?v=38b65ddc';
-import { swfFeature } from '../public/js/features/swf-feature.js?v=5a51ad5e';
+import { swfFeature } from '../public/js/features/swf-feature.js?v=39ba0430';
 
 const saved = {};
 

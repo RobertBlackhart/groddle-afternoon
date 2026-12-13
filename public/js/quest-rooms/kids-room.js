@@ -31,7 +31,7 @@
 
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { applyRewards } from '../quests.js?v=87ab0f3e';
-import { ITEM_CATALOG, isToolItem } from '../inventory.js?v=a765eb41';
+import { ITEM_CATALOG, isToolItem } from '../inventory.js?v=222eac99';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl } from '../textures.js?v=3876d3b4';
 import { playPoofIn } from '../overlay-art.js?v=03f6e4ae';
 import { KIDS_ROOM_FLOOR, KIDS_ROOM_H, KIDS_ROOM_W, buildKidsRoomScene } from '../kids-room-scene.js?v=256f4778';

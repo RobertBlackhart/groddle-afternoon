@@ -24,7 +24,7 @@ import { HALL_BOARD, hallBoardBlocks, hallBoardHit, hallBoardPlanned, hallBoardS
 import { HALL_STREET_JOBS, hallStreetEcology } from '../public/js/group-hall-street.js?v=7ac4a39d';
 import { HALL_LIBRARY, HALL_UPGRADE_TEXT, hallStreetAt, hallUpgradeCounts, hallUpgradeId } from '../public/js/group-hall-upgrades.js?v=6c6d4ed3';
 import { HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=7bf12279';
-import { LIBRARY_ANNEX } from '../public/js/group-hall-library.js?v=a7784a11';
+import { LIBRARY_ANNEX } from '../public/js/group-hall-library.js?v=3986f4bf';
 import { walkY } from '../public/js/group-hall-template.js?v=fca00d48';
 import { HALL_TEXT } from '../public/js/group-hall-social.js?v=c28bbdbf';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=ace1c13a';

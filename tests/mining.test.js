@@ -27,13 +27,13 @@ import {
   starterMiningTools,
   miningVendorOffers,
   STARTER_MINING_SKILLS,
-} from '../public/js/mining.js?v=2990c86b';
+} from '../public/js/mining.js?v=80963990';
 import {
   createInventory,
   countItem,
   listPackToolSlots,
   isToolItem,
-} from '../public/js/inventory.js?v=a765eb41';
+} from '../public/js/inventory.js?v=222eac99';
 import {
   loadRecipeCatalogFromFile,
   listRecipesForTool,

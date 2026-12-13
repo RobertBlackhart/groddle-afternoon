@@ -8,8 +8,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { nearestSurfaceY } from '../public/js/walk-surface.js?v=fa5ff992';
-import { baitLandY, preserveLayout } from '../public/js/foxes.js?v=f6c9986f';
-import { normalizeBaits } from '../public/js/foxes-mp.js?v=1aa5eb32';
+import { baitLandY, preserveLayout } from '../public/js/foxes.js?v=c43ce452';
+import { normalizeBaits } from '../public/js/foxes-mp.js?v=0a4f5062';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 

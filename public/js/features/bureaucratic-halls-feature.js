@@ -68,12 +68,12 @@
  *   confirm, done, left), hallStep, hallHelper, hallBuff, hallRefusals, hallClerks.
  */
 
-import { LEGALIZE_CLERKS } from '../legalize-it.js?v=a9688e95';
+import { LEGALIZE_CLERKS } from '../legalize-it.js?v=f57ced58';
 import { qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { CARD_BADGE, STEWARD_FEE } from '../stewards-qualification.js?v=30d5487d';
-import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
+import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
 import { loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
-import { acceptOffer, ensureQuestOfferState, markOffered, questMoveNote, questStatus } from '../quest-offers.js?v=d7e1902b';
+import { acceptOffer, ensureQuestOfferState, markOffered, questMoveNote, questStatus } from '../quest-offers.js?v=a2fa8b41';
 import { getQuestCatalog } from '../content-catalogs.js?v=221fcd94';
 import { parseQuestConversation } from '../quests.js?v=87ab0f3e';
 import { CUP_CLASS, CUP_OF_WATER, WATER_COOLER, WATER_COOLER_CLASS, drinkCup, getWater, getWaterState } from '../water-cooler.js?v=1cf1b040';

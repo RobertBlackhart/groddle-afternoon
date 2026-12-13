@@ -39,12 +39,12 @@ import {
   roomMachineState,
   setMachineArtFrame,
 } from '../public/js/machine-art.js?v=7b39b91b';
-import { MACHINE_IDS } from '../public/js/machines.js?v=7b1ad16e';
-import { MACHINE_EXTRA_WAIT_MS, machineTank, tankFuel } from '../public/js/machine-rooms.js?v=fa7e2659';
-import { craftRecipe, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=c3b0f1a7';
+import { MACHINE_IDS } from '../public/js/machines.js?v=d67d56f6';
+import { MACHINE_EXTRA_WAIT_MS, machineTank, tankFuel } from '../public/js/machine-rooms.js?v=dd354f1c';
+import { craftRecipe, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=f2a8baf1';
 import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=b6b7e4f9';
-import { machineArtFeature } from '../public/js/features/machine-art-feature.js?v=d6fa7107';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=352780f0';
+import { machineArtFeature } from '../public/js/features/machine-art-feature.js?v=cf652916';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');

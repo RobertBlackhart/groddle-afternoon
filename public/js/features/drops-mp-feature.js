@@ -76,16 +76,17 @@
  * window.groddleDrops.
  */
 
+import { itemName } from '../item-names.js?v=ffd6ee66';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { ITEM_CATALOG, addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
-import { TOOL_CONDITION_CATALOG, copyTag, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=281b0431';
+import { ITEM_CATALOG, addItem, countItem, removeItem } from '../inventory.js?v=222eac99';
+import { TOOL_CONDITION_CATALOG, copyTag, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=ee0007de';
 import { GROUND_NOTE_TEXT, NOTE_CLASS, noteCopyWords, noteDropWire } from '../ground-notes.js?v=8419f4f3';
 import { createMinnAccount } from '../minn-account.js?v=6b3646e5';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
-import { pileMaxOf } from '../world-items.js?v=d896e0bc';
+import { pileMaxOf } from '../world-items.js?v=cc744531';
 import { PLAY_HERE_STATES, createOnlineRequests, offlineLine, sharedOffline, shiftAnswerWaitMs } from '../online-request.js?v=5fa7a635';
-import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isHouseAtticStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf } from '../drops-mp.js?v=a0af3f29';
+import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isHouseAtticStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf } from '../drops-mp.js?v=0c727b70';
 import { greyPickup, rarePickupRule } from '../ground-rules.js?v=1dd329f9';
 
 export const DROPS_MP_FEATURE_ID = 'drops-mp';
@@ -113,9 +114,7 @@ let multiplayer = false;
 let towerHintShown = false;
 
 function itemLabel(c, n = 1) {
-  const meta = ITEM_CATALOG[c];
-  if (!meta) return String(c).replace(/_/g, ' ');
-  return n === 1 ? meta.label : meta.namePlural || meta.label;
+  return itemName(c, n);
 }
 
 /** Writes the save and waits for it, so the ledger has seen what the drop takes (savedThrough, R28). */

@@ -16,11 +16,11 @@ import { CROAK_INTERVAL_MS, PIGGY_LINES, SAD_INTERVAL_MS, nextCroakDelayMs } fro
 import { CROWD_TIMING } from '../public/js/animal-crowding.js?v=194c54a6';
 import { createAnimalState } from '../public/js/animals.js?v=ffe34192';
 import { CHICKEN_SCARE } from '../public/js/chicken-scare.js?v=c627105a';
-import { CRAB_REPLY_MS } from '../public/js/crabs.js?v=c455b355';
+import { CRAB_REPLY_MS } from '../public/js/crabs.js?v=73868cab';
 import { KITTY_MOTION } from '../public/js/heli-kitties.js?v=e4af4096';
 import { JUJU_BANDIT } from '../public/js/juju-bandits.js?v=c350ebba';
 import { LOW_FUEL_BUBBLE_MS, LOW_FUEL_REPEAT_MS } from '../public/js/machine-art.js?v=7b39b91b';
-import { MEGA_ROCK_LINE } from '../public/js/mining.js?v=2990c86b';
+import { MEGA_ROCK_LINE } from '../public/js/mining.js?v=80963990';
 import { LONELY_RULES } from '../public/js/spirit-loneliness.js?v=9259917d';
 import { COPY as STREET_OBJECT_COPY } from '../public/js/street-objects.js?v=fa986493';
 import { POISON_BUBBLE_EVERY_MS, POISON_BUBBLE_SHOW_MS, POISON_FIRST_BUBBLE_MS } from '../public/js/tree-poison.js?v=e2a065f6';

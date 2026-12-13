@@ -70,7 +70,7 @@ import {
   takeVisitorDelivery,
   teachButler,
   visitorsReport,
-} from '../public/js/butler.js?v=d131952b';
+} from '../public/js/butler.js?v=6ea45df4';
 import { canOptIn, stoneVog, STONE_TEXT } from '../public/js/street-furniture.js?v=24211293';
 import { NEIGHBOURS, neighbourById, normalizeNeighbourState, visitorLetter } from '../public/js/neighbours.js?v=13f35acd';
 import { butlerApi, butlerFeature } from '../public/js/features/butler-feature.js?v=78009c4d';
@@ -80,7 +80,7 @@ import { PART_1 as JOIN_CLUB, REMINISCE as JOIN_CLUB_REMINISCE, room as clubRoom
 import { BUTLER_FEET, ButlerPainter, clipRange, drawList } from '../public/js/butler-rig.js?v=71ab9415';
 import { OFFER_OVERRIDES } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=221fcd94';
-import { npcQuestOffers, pendingQuestOffers } from '../public/js/quest-offers.js?v=d7e1902b';
+import { npcQuestOffers, pendingQuestOffers } from '../public/js/quest-offers.js?v=a2fa8b41';
 import { createQuestState } from '../public/js/quests.js?v=87ab0f3e';
 import { LONG_READ_MAX_MS, READ_MAX_MS, bubbleMs, longReadMs } from '../public/js/read-time.js?v=3151fb1a';
 

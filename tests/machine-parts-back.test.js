@@ -25,7 +25,7 @@ import { execFileSync } from 'node:child_process';
 
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=221fcd94';
 import { createQuestState, getQuestProgress } from '../public/js/quests.js?v=87ab0f3e';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=d7e1902b';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=a2fa8b41';
 import { ARMED_STEPS } from '../public/js/quest-armed.js?v=08dee976';
 import { HOME_MACHINE_TEXT, buildAct, buildChoices, normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=000545fd';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';

@@ -20,18 +20,18 @@ import {
   createInventory,
   ensureItem,
   listPackItemSlots,
-} from '../public/js/inventory.js?v=a765eb41';
+} from '../public/js/inventory.js?v=222eac99';
 import {
   createDroppedItemState,
   dropInventoryStack,
   listDroppedStacks,
   pickupDroppedStack,
-} from '../public/js/world-items.js?v=d896e0bc';
+} from '../public/js/world-items.js?v=cc744531';
 import {
   createShrineState,
   listShrineDonationOptions,
   quoteShrineDonation,
-} from '../public/js/shrines.js?v=5f64416e';
+} from '../public/js/shrines.js?v=c55ca837';
 import {
   createVendorSellQuote,
   listSellOffers,

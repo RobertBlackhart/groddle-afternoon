@@ -108,13 +108,13 @@
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=f9679421';
 import { nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=03f6e4ae';
-import { isInHell } from '../hell.js?v=542c0e6f';
+import { isInHell } from '../hell.js?v=09083bb9';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import { animalStatusLabel } from '../animals.js?v=ffe34192';
 import { LOCAL_STATES } from '../shared-quoins.js?v=393445d8';
 import { publicStreet } from '../shared-street.js?v=489cf03c';
-import { quoteAnimalKinship } from '../animal-kinship.js?v=b2d49084';
+import { quoteAnimalKinship } from '../animal-kinship.js?v=49401e1f';
 import { VERB_RESPONSE_POOLS } from '../verb-responses-data.js?v=0777b59b';
 import { captureVerbState, insideStickWindow, isFoodItem, itemLabel, herdHomeKey } from '../animal-husbandry.js?v=1b5b710f';
 import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=6860d494';

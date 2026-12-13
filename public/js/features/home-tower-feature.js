@@ -48,13 +48,14 @@
  *   towerWork, towerAutoplay, towerSecrets, towerRock, towerVisited, towerTopY (street).
  */
 
+import { itemName } from '../item-names.js?v=ffd6ee66';
 import { playOverlay } from '../overlays.js?v=65ffca81';
-import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon } from '../inventory.js?v=a765eb41';
-import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=281b0431';
-import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=d7e1902b';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon } from '../inventory.js?v=222eac99';
+import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=ee0007de';
+import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=a2fa8b41';
 import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=221fcd94';
-import { listRecipesProducing } from '../making.js?v=c3b0f1a7';
-import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemGetHref, itemMakeNote, skillRankLabel } from '../street-job-asks.js?v=00b5449f';
+import { listRecipesProducing } from '../making.js?v=f2a8baf1';
+import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemGetHref, itemMakeNote, skillRankLabel } from '../street-job-asks.js?v=dd290689';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
 import {
@@ -119,8 +120,8 @@ import {
   towerSecretText,
   towerSpotsFor,
   workCheck,
-} from '../home-tower.js?v=a9ba723c';
-import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=884a9621';
+} from '../home-tower.js?v=cc617725';
+import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=f8767cf0';
 import { textureFromUrl } from '../textures.js?v=3876d3b4';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { pieceUrl } from '../home-wallpaper.js?v=b7f30312';
@@ -171,9 +172,7 @@ const unitMs = () => (fast() ? 150 : WORK_UNIT_MS);
 /* ------------------------------------------------------------------ */
 
 function itemLabel(cls, n = 1) {
-  const def = ITEM_CATALOG[cls];
-  if (!def) return String(cls || '').replace(/_/g, ' ');
-  return n === 1 ? def.label : def.labelPlural || `${def.label}s`;
+  return itemName(cls, n);
 }
 
 function questDef() {

@@ -23,11 +23,11 @@ globalThis.Image ??= class { set src(_) {} };
 const homes = await import('../public/js/features/homes-feature.js?v=acb48e98');
 const { roomPieces } = await import('../public/js/home-wallpaper.js?v=b7f30312');
 const { ROOF_TOP_STYLES } = await import('../public/js/house-roof-top.js?v=f4dee98d');
-const { PLAT_UNDER_ALLOWANCE, INTERIOR } = await import('../public/js/home-decor.js?v=93c9cf94');
+const { PLAT_UNDER_ALLOWANCE, INTERIOR } = await import('../public/js/home-decor.js?v=414d3c53');
 const { behindFloor } = await import('../public/js/reach.js?v=4a16bf56');
 const { inVerbReach, verbRange } = await import('../public/js/walk-over.js?v=2e13eecb');
 const { restingStackYAt } = await import('../public/js/walk-surface.js?v=fa5ff992');
-const { isHouseAtticStack, atticPickupRule } = await import('../public/js/drops-mp.js?v=a0af3f29');
+const { isHouseAtticStack, atticPickupRule } = await import('../public/js/drops-mp.js?v=0c727b70');
 
 const root = join(import.meta.dirname, '..');
 const X0 = 600; // back yard width

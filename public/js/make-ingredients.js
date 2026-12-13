@@ -9,6 +9,8 @@
  *     from (onBackClick 566+); the finished pane's Done reads "Back to making <parent>" (380-388).
  */
 
+import { itemName as nameOfItem } from './item-names.js?v=ffd6ee66';
+
 /** StringUtil.aOrAn: "a Knife & Board", "an Awesome Pot". */
 export function aOrAn(word) {
   return /^[aeiou]/i.test(String(word || '').trim()) ? 'an' : 'a';
@@ -67,7 +69,7 @@ export function ingredientAction(check, { have = 0, toolLabel = (id) => id, skil
 
 /** An item's plural name (label_plural), as the Make window's subtitle and Done say it. */
 export function pluralName(meta, classTsid) {
-  return meta?.namePlural || meta?.label || classTsid || '';
+  return meta?.namePlural || meta?.label || (classTsid ? nameOfItem(classTsid, 2) : '');
 }
 
 /** onRecipeClick: "Making Buns for Sammiches". */

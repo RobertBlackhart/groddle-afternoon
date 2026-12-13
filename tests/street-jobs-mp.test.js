@@ -33,7 +33,7 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../public/js/street-jobs-mp.js?v=c54c90f8';
+} from '../public/js/street-jobs-mp.js?v=d3d43d7f';
 import {
   isJobBuilt,
   jobStatus,
@@ -42,7 +42,7 @@ import {
   phaseRequirements,
   roadClosure,
   soloNeed,
-} from '../public/js/street-jobs.js?v=69601e19';
+} from '../public/js/street-jobs.js?v=75f61e88';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(import.meta.dirname, '..');
@@ -295,7 +295,7 @@ describe('the site ledger counts project records (src/LedgerMath.php)', () => {
 
 describe('ticket 190: the final card of a shared project names your share', () => {
   it('contributedKey is the key markContributed records', async () => {
-    const { contributedKey } = await import('../public/js/street-jobs-mp.js?v=c54c90f8');
+    const { contributedKey } = await import('../public/js/street-jobs-mp.js?v=d3d43d7f');
     const state = { phasesContributed: [] };
     markContributed(state, 'job-g-123', 'job_street_baq_12');
     assert.deepEqual(state.phasesContributed, [contributedKey('job-g-123', 'job_street_baq_12')]);

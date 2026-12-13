@@ -62,7 +62,7 @@ import {
   towerSecretText,
   towerSpotsFor,
   workCheck,
-} from '../public/js/home-tower.js?v=a9ba723c';
+} from '../public/js/home-tower.js?v=cc617725';
 import {
   countCultivations,
   createCultivationState,
@@ -179,7 +179,7 @@ describe('the Tower project', () => {
   it('works one unit at a time with energy, a working tool, and wear', () => {
     const got = { r1701: 20, r1703: 1, r1704: 200 };
     const ctx = { inv: {}, energy: 100 };
-    assert.match(workCheck(TOWER_JOB, got, 'r1814', ctx).msg, /shovel/);
+    assert.match(workCheck(TOWER_JOB, got, 'r1814', ctx).msg, /a working Shovel/); // the tool's own name, never its class id
     ctx.inv.ace_of_spades = 1;
     assert.equal(workCheck(TOWER_JOB, got, 'r1814', ctx).tool, 'ace_of_spades');
     assert.equal(workCheck(TOWER_JOB, got, 'r1814', { ...ctx, energy: 25 }).ok, false);

@@ -54,9 +54,9 @@
  * teleportSummons (summonses today).
  */
 
-import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
+import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { canUseTool, copyForVerb, copyTag, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=281b0431';
+import { canUseTool, copyForVerb, copyTag, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=ee0007de';
 import {
   PAPER_CLASS,
   QUILL_CLASS,

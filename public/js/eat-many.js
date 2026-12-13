@@ -30,10 +30,11 @@
  * daily limit leaves (limitCountCap; the feature runs its rule for each one).
  */
 
-import { CONSUME_FLAVOUR_LINES, ITEM_CATALOG, countItem, getItemUseInfo, removeItem, useItem } from './inventory.js?v=a765eb41';
+import { itemName } from './item-names.js?v=ffd6ee66';
+import { CONSUME_FLAVOUR_LINES, ITEM_CATALOG, countItem, getItemUseInfo, removeItem, useItem } from './inventory.js?v=222eac99';
 import { metabolicGain, moodMax, shiftMetabolic } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
-import { quoteFoodVarietyBonus, foodFullness } from './food.js?v=8d3bf448';
+import { quoteFoodVarietyBonus, foodFullness } from './food.js?v=b01b8bab';
 
 /**
  * Eat and drink verbs marked "is_single": 1 in GSJS items/*.js (verbs.eat:
@@ -197,8 +198,8 @@ export function useItemMany(inv, pc, classTsid, count = 1) {
   }
   const info = getItemUseInfo(classTsid);
   if (!info.usable) return { ok: false, count: 0, msgs: [info.reason] };
-  const label = ITEM_CATALOG[classTsid]?.label || classTsid;
-  const plural = ITEM_CATALOG[classTsid]?.namePlural || `${label}s`;
+  const label = itemName(classTsid);
+  const plural = itemName(classTsid, 2);
   if (info.kind === 'drink' && (info.effects.mood || 0) > 0 && (pc.mood || 0) >= moodMax(pc)) {
     return {
       ok: false,

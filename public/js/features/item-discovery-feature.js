@@ -29,7 +29,8 @@
  * &discovery=off quiets any route). Canvas: itemDiscoveryStamped, itemDiscoverySeen,
  * itemDiscoveryLast (class:shown:iMG), itemDiscoveryCount, itemDiscoveryQuiet.
  */
-import { ITEM_CATALOG, addItem, ensureItem } from '../inventory.js?v=a765eb41';
+import { itemName } from '../item-names.js?v=ffd6ee66';
+import { ITEM_CATALOG, addItem, ensureItem } from '../inventory.js?v=222eac99';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { GENTLE_ISLAND_TSIDS } from '../newxp.js?v=f25543e2';
 import {
@@ -89,7 +90,7 @@ function publish(engine) {
 }
 
 function labelOf(cls) {
-  return ITEM_CATALOG[cls]?.label || cls;
+  return itemName(cls);
 }
 
 /** The player's place in the new player experience, for items_added's gates. */

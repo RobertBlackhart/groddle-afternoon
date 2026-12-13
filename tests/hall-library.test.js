@@ -27,14 +27,14 @@ import { Display, fakePixi } from './fake-scene.js';
 import { HALL_LIBRARY, HALL_UPGRADES, hallLevel, hallLibraryBuilt, hallUpgradeId, hallUpgradeJobs, hallUpgradeOf } from '../public/js/group-hall-upgrades.js?v=6c6d4ed3';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7ac4a39d';
 import { OPEN_HALL_STREETS, hallUnlisted, setHallFeatures } from '../public/js/group-hall-lot.js?v=ace1c13a';
-import { mergeHalls } from '../public/js/street-jobs-mp.js?v=c54c90f8';
-import { jobStatus, normalizeStreetJobState } from '../public/js/street-jobs.js?v=69601e19';
+import { mergeHalls } from '../public/js/street-jobs-mp.js?v=d3d43d7f';
+import { jobStatus, normalizeStreetJobState } from '../public/js/street-jobs.js?v=75f61e88';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { joinableStreet } from '../public/js/shared-street.js?v=489cf03c';
 import { HALL_BOOK_PLACES, libraryRows } from '../public/js/group-hall-books.js?v=7bf12279';
 import { bindBook } from '../public/js/books.js?v=fb42010d';
-import { addItem } from '../public/js/inventory.js?v=a765eb41';
-import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=281b0431';
+import { addItem } from '../public/js/inventory.js?v=222eac99';
+import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=ee0007de';
 import {
   LIBRARY_ANNEX,
   LIBRARY_BAY_CAPACITY,
@@ -58,9 +58,9 @@ import {
   librarySkyAt,
   libraryTsid,
   mayNameBays,
-} from '../public/js/group-hall-library.js?v=a7784a11';
+} from '../public/js/group-hall-library.js?v=3986f4bf';
 import { LIBRARY_FURNITURE_CLASSES, LIBRARY_KIT, hallFurnitureItem } from '../public/js/group-hall-furniture.js?v=79a83af8';
-import { listTextures, setHomeTexture } from '../public/js/home-decor.js?v=93c9cf94';
+import { listTextures, setHomeTexture } from '../public/js/home-decor.js?v=414d3c53';
 import { hallPieceUrl, hallSwatchUrl, isHallPiece } from '../public/js/group-hall-style.js?v=d0fdbcb9';
 import { demoAccount, giveBook, hallBooksFeature, packBooks } from '../public/js/features/hall-books-feature.js?v=4ecb7777';
 import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=6408296a';

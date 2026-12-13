@@ -21,8 +21,8 @@ import { streetObjectsFeature } from '../public/js/features/street-objects-featu
 import { FEATURES } from '../public/js/features/index.js?v=059c75e5';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
 import { hallFeatures, setHallFeatures } from '../public/js/group-hall-lot.js?v=ace1c13a';
-import { createMineRock } from '../public/js/mining.js?v=2990c86b';
-import { createResourceNode } from '../public/js/resource-nodes.js?v=2086dcd8';
+import { createMineRock } from '../public/js/mining.js?v=80963990';
+import { createResourceNode } from '../public/js/resource-nodes.js?v=9d23864c';
 
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
 const HALLS_AT_LOAD = hallFeatures();

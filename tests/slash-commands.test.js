@@ -25,7 +25,7 @@ import { BUTLER_STRINGS } from '../public/js/butler.js?v=d131952b';
 import { butlerFeature } from '../public/js/features/butler-feature.js?v=78009c4d';
 import { FEATURES } from '../public/js/features/index.js?v=059c75e5';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
-import { countItem } from '../public/js/inventory.js?v=a765eb41';
+import { countItem } from '../public/js/inventory.js?v=222eac99';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(root, '..', 'glitch-GameServerJS');

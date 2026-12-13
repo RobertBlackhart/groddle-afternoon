@@ -20,8 +20,9 @@
  *     rubeLast, rubeAutoplay, rubeChance.
  */
 
+import { itemName } from '../item-names.js?v=ffd6ee66';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { ITEM_CATALOG, ensureItem } from '../inventory.js?v=a765eb41';
+import { ITEM_CATALOG, ensureItem } from '../inventory.js?v=222eac99';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { hellFeature } from './hell-feature.js?v=eb3ac1b7';
 import { RUBE_OFFER_RANGE_PX, RUBE_PACE, rubeBeside, rubeNav, rubePath, rubeSpawnSpot } from '../rube-path.js?v=7230a60c';
@@ -522,7 +523,7 @@ function ensureModal() {
 }
 
 function itemTile(id, caption) {
-  const label = catalog?.[id]?.label || ITEM_CATALOG[id]?.label || id;
+  const label = catalog?.[id]?.label || itemName(id);
   return `<figure style="margin:0;display:grid;justify-items:center;gap:2px;width:96px">
     <span style="display:grid;place-items:center;width:58px;height:58px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 2px #e4d6ad"><img src="${iconFor(id)}" alt="" style="max-width:48px;max-height:48px" /></span>
     <figcaption style="font-size:.75rem;line-height:1.15;color:#6b5a3a">${caption}<br><b style="color:#3f3220">${label}</b></figcaption></figure>`;

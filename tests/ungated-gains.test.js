@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setMetabolicGainGate } from '../public/js/metabolics.js?v=48f784bf';
-import { createInventory, useItem } from '../public/js/inventory.js?v=a765eb41';
+import { createInventory, useItem } from '../public/js/inventory.js?v=222eac99';
 import { ITEM_VERBS, crunchIce, runItemVerb } from '../public/js/item-verbs.js?v=ecade42e';
 import { performAnimalKinship } from '../public/js/animal-kinship.js?v=b2d49084';
 import { createAnimalState } from '../public/js/animals.js?v=ffe34192';

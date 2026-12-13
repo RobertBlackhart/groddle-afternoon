@@ -9,9 +9,10 @@ import './js/qa-roofs.js?v=aa6d02e6';
 // Treehouse QA (solo): ?qa=treehouse and its kin fill in a home and no quest offer (js/qa-treehouse.js).
 import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=c290c2e7';
+import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=ac0cae67';
+import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=ffd6ee66';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=0f3aaf0e';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=059c75e5';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=8a0a2e3f';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -30,7 +31,7 @@ import {
   createTimedAction,
   advanceTimedAction,
   cancelTimedAction,
-} from './js/action-timing.js?v=9260fafc';
+} from './js/action-timing.js?v=9a767a63';
 import { createWordProgressView, wordAnchor, heldActionDelta, MAX_PUSH_DOWN } from './js/word-progress.js?v=98366023';
 // G374/G375/G378: Tiny Speck's quoin-limit and super-harvest rainbows and the musicblock notes.
 import { OVERLAY_USES, playCountdownArt, playOverlay, rainbowSound, showRainbow } from './js/overlays.js?v=65ffca81';
@@ -50,11 +51,11 @@ import {
 // Quest copy is Flash htmlText: <b>/<i>/<br> drawn as formatting, the rest dropped, never innerHTML.
 import { locationLinkTarget, questRequirementText, renderQuestText, withQuestMarkup } from './js/quest-text.js?v=92213536';
 // G267: the world-verb quest counters skip offer-system quests; old saves drop the boot Moloko quest.
-import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=1863b445';
-import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=d7e1902b';
-import { repairLostChainOffers } from './js/chain-offers.js?v=6a33ce4e';
-import { DROP_HIDDEN, keepsakeReason } from './js/keepsakes.js?v=371479f9';
-import { keptLine, tradeRefusal } from './js/tradeable.js?v=bb75d227';
+import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=0f00a2e6';
+import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=a2fa8b41';
+import { repairLostChainOffers } from './js/chain-offers.js?v=1a8ff1f4';
+import { DROP_HIDDEN, keepsakeReason } from './js/keepsakes.js?v=0e2e7d11';
+import { keptLine, tradeRefusal } from './js/tradeable.js?v=61c11979';
 import {
   PHANTOM_QUEST_ID,
   REMEMBER_QUEST_ID,
@@ -162,7 +163,7 @@ import {
   qualificationVerb,
   requestLegalizeQualification,
   travelToGregarious,
-} from './js/legalize-it.js?v=a9688e95';
+} from './js/legalize-it.js?v=f57ced58';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=db20729e';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=132d381e';
 import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=801212ee';
@@ -266,7 +267,7 @@ import {
   recordCrusherHit,
   rookEggStateForProgress,
   rookWoodsObjective,
-} from './js/rook-woods.js?v=005c21f2';
+} from './js/rook-woods.js?v=784ec535';
 import {
   ROOK_HALL_QUEST_ID,
   ROOK_HALL_START_QUEST_ID,
@@ -571,7 +572,7 @@ import {
   addItem,
   removeItem,
   isToolItem,
-} from './js/inventory.js?v=a765eb41';
+} from './js/inventory.js?v=222eac99';
 import { createStuckAsker } from './js/stuck-prompt.js?v=08635b32';
 import { stockUseVerb } from './js/stock-use.js?v=c0289014';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=956b9429';
@@ -601,8 +602,8 @@ import {
   placeWholeStack,
   setDownStack,
   takeDroppedRecord,
-} from './js/world-items.js?v=d896e0bc';
-import { ownRowToSharedFloor, packToSharedFloor } from './js/home-floor-share.js?v=3bd9cb51';
+} from './js/world-items.js?v=cc744531';
+import { ownRowToSharedFloor, packToSharedFloor } from './js/home-floor-share.js?v=97c665c4';
 import {
   createPlayerSave,
   inspectPlayerSave,
@@ -691,7 +692,7 @@ import {
   setCopyTag,
   migrateClassValue,
   brokenToolIcon,
-} from './js/tools.js?v=281b0431';
+} from './js/tools.js?v=ee0007de';
 import { copyIcon } from './js/books.js?v=fb42010d';
 import {
   listRecipes,
@@ -743,15 +744,15 @@ import {
   toolRunsLeft,
   recipeToolChosen,
   pluralizeItem,
-} from './js/making.js?v=c3b0f1a7';
+} from './js/making.js?v=f2a8baf1';
 import { loadMakeCanMakeOnly, loadMakeShowUnknown, saveMakeCanMakeOnly, saveMakeShowUnknown } from './js/make-filter-pref.js?v=ee5a0290';
 import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=000545fd';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=e7dd5d0d';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=4a20e1e5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
-import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=ed32f6a4';
-import { COMPOUND_RECIPE_IDS, EXPERIMENT_TOOL, experimentTooltip } from './js/test-tube.js?v=8da28fd4';
+import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=572067b5';
+import { COMPOUND_RECIPE_IDS, EXPERIMENT_TOOL, experimentTooltip } from './js/test-tube.js?v=7e2addca';
 import { groupMakingTools, makeToolCounts, makeToolCountLine, makeToolSpokenLine, makeOpeningTool, gridStep, stationForRecipe, MAKING_BUSY } from './js/make-tools.js?v=86877c3e';
 import { LOW_FUEL_LINE, craftSessionElapsedMs, isLowFuel, isMachineArt, machineArtHtml, packMakeState, playMachineHandOver, setMachineArtFrame } from './js/machine-art.js?v=7b39b91b';
 import {
@@ -807,7 +808,7 @@ import {
   STARTER_MINING_SKILLS,
   findWorkingPick,
   miningToolWear,
-} from './js/mining.js?v=2990c86b';
+} from './js/mining.js?v=80963990';
 import { PICK_SHEETS, mineStandX, nodeToolOverlay } from './js/node-tools.js?v=47a93d54';
 import {
   loadStreetData,
@@ -885,7 +886,7 @@ import {
   canEatFood,
   recordFoodEat,
   resetFoodDay,
-} from './js/food.js?v=8d3bf448';
+} from './js/food.js?v=b01b8bab';
 import {
   consumeTakesCount,
   consumeCountCap,
@@ -895,7 +896,7 @@ import {
   limitCountCap,
   useItemMany,
   recordFoodEatMany,
-} from './js/eat-many.js?v=deeb7749';
+} from './js/eat-many.js?v=2fe97acc';
 import {
   TRIPLE_JUMP_UPGRADES,
   createJumpState,
@@ -950,7 +951,7 @@ import {
   fruitCapacityAt,
 } from './js/trants.js?v=cf0fe1a3';
 import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=8121eb7d';
-import { BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, beanRegionsDoneLine, growStreetTrant, patchTreeYield } from './js/patches.js?v=4c3e97f6';
+import { BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, beanRegionsDoneLine, growStreetTrant, patchTreeYield } from './js/patches.js?v=c0c4ac67';
 import {
   cardTip,
   runStreetTransition,
@@ -991,7 +992,7 @@ import {
   planSignpostTravel,
 } from './js/travel.js?v=7fd6e363';
 import { facingScaleX, facingFromVelocity } from './js/avatar.js?v=c4da73ea';
-import { turnedSeat } from './js/sit-lie.js?v=3106724e';
+import { turnedSeat } from './js/sit-lie.js?v=6a8ed707';
 import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, DEMAND_SHEETS, IDLE_SHEETS, POSE_STATES, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, animForState, avatarAnimState, createIdleClock, crowdScaleX, idleSheetFor, poseSheetFor } from './js/avatar-anims.js?v=aee748e3';
 import { followFloorY, landingSurface, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=fa5ff992';
 import { floatsWhereDropped } from './js/item-floats-data.js?v=9e0726de';
@@ -1001,7 +1002,7 @@ import { PATH_END_ALLOWANCE, createUserPath, stepUserPath, walkInterrupts } from
 import { TOUCH_JUMP_EVENT, climbGoalStep, createFloatStick, installTouchControls, installTouchInput, isPhoneDevice, touchPrompt, touchTapPlan } from './js/touch-controls.js?v=0bbc6974';
 import { installPinchZoom } from './js/touch-pinch.js?v=5bdb5971';
 import { FAILED_LINE, inVerbReach, movingLine, verbRange, walkOverEnd, walkOverGoals } from './js/walk-over.js?v=2e13eecb';
-import { hellBuffDesc } from './js/hell.js?v=542c0e6f';
+import { hellBuffDesc } from './js/hell.js?v=09083bb9';
 import { climbBobY, ladderAnimState, ladderSwap } from './js/ladder-anim.js?v=5743ee44';
 import { VECTOR_AVATAR } from './js/avatar-vector-sheets.js?v=79e10294';
 import { PLACEHOLDER_SHEETS, isPlaceholderPack, ownPackFor, washPlaceholderPixels, whenOwnLookReady } from './js/avatar-placeholder.js?v=ae5c39e4';
@@ -1040,7 +1041,7 @@ import {
   musicblockPlaySeconds,
   playMusicblock,
   starterMusicblocks,
-} from './js/musicblocks.js?v=4f108ab2';
+} from './js/musicblocks.js?v=3587e3f2';
 import { RARE_STOCK_TEXT, isRareStock, rareStockLine } from './js/rare-stock.js?v=e33d3e71';
 import {
   VENDOR_PROFILES,
@@ -1069,7 +1070,7 @@ import {
   resetWoodTreeDay,
   woodToolLabel,
   woodTreeStatusLabel,
-} from './js/woodcutting.js?v=24ac75a8';
+} from './js/woodcutting.js?v=05e9b216';
 import {
   GIANTS,
   createShrineState,
@@ -1104,10 +1105,10 @@ import {
   formatSpeedUpTime,
   learnFasterOpen,
   learnFasterSummary,
-} from './js/shrines.js?v=5f64416e';
+} from './js/shrines.js?v=c55ca837';
 import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=e151ccc2';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
-import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=459a5d6e';
+import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=4e3a31c4';
 import {
   GAMESHOW_TICKET_ID,
   applySpinningWheelReward,
@@ -1120,7 +1121,7 @@ import {
   spinningWheelPhase,
   startSpinningWheel,
   wheelSpawnPoint,
-} from './js/spinning-wheel.js?v=70626004';
+} from './js/spinning-wheel.js?v=770146f5';
 import {
   CUBIMAL_PACKAGE_IDS,
   cubimalCollectionProgress,
@@ -1129,7 +1130,7 @@ import {
   ensureCubimalItems,
   openCubimalPackage,
   setCubimalFree,
-} from './js/cubimals.js?v=12e3e0e4';
+} from './js/cubimals.js?v=8a68a561';
 import {
   STOOT_DOLL_BUBBLE_MS,
   STOOT_DOLL_ID,
@@ -1241,8 +1242,8 @@ import { MOOD_DECAY_TEXT } from './js/mood-decay.js?v=49175993';
 import { installHiresIcons } from './js/icon-hires.js?v=98d6b0b8';
 import { IT_TAKES_TWO_HINT, IT_TAKES_TWO_QUEST } from './js/help-dig.js?v=7a854b00';
 import { MEDITATE_TOGETHER_HINT, MEDITATE_TOGETHER_QUEST } from './js/quests-mp.js?v=e697cec3';
-import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=fa7e2659';
-import { SEEKER_SHINY_HINT, SEEKER_SHINY_QUEST } from './js/item-transforms.js?v=84fe9b0d';
+import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=dd354f1c';
+import { SEEKER_SHINY_HINT, SEEKER_SHINY_QUEST } from './js/item-transforms.js?v=8f50d2f6';
 import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=44d29109';
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain } from './js/audio-buses.js?v=af167b54';
@@ -1254,7 +1255,7 @@ import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/
 import { installHiresFirstDraw, installHiresSprites, upgradeSource } from './js/sprite-hires.js?v=b57bb609';
 import { textureBytes } from './js/onscreen-sharp.js?v=75b8a30d';
 import { wholeStatAmounts, wholeEffects } from './js/stat-text.js?v=f96d8fd3';
-import { createNotifier, effectTokens, floatKey, offerCardDrop, stackFloat, tokenText, wordsOverNotices } from './js/notify.js?v=c9d79ec5';
+import { createNotifier, effectTokens, floatKey, offerCardDrop, stackFloat, tokenText, wordsOverNotices } from './js/notify.js?v=a77b2188';
 import { flyItemToPack, noteFlown, unflownItems } from './js/pack-flight.js?v=8da4ab78';
 import { BAG_LIT_MS, arrivalNote } from './js/pack-arrivals.js?v=1b996635';
 import { createMusicVoice } from './js/music-voice.js?v=0bee11df';
@@ -1263,7 +1264,7 @@ import { createMusicNext, MUSIC_KEEP_MAX } from './js/music-next.js?v=5281ff08';
 import { contextNeedsResume, createAudioResumer } from './js/audio-resume.js?v=440d0096';
 import { backgroundSound, backgroundSoundOn } from './js/background-sound.js?v=d40d26b7';
 import { bubbleMs } from './js/read-time.js?v=3151fb1a';
-import { mountNotifyView } from './js/notify-view.js?v=c022e876';
+import { mountNotifyView } from './js/notify-view.js?v=1490b452';
 import { PLAY_HERE_STATES } from './js/online-request.js?v=5fa7a635';
 import { mountSocialDrawer } from './js/ui/social-drawer.js?v=e7cbd7c6';
 import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=40e16bf4';
@@ -1341,11 +1342,11 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=ca538952'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=aceb338a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=458a26c3';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=6d962756';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=6fd04698';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=7127706f';
-import { markLeaving, packPicks, takeCopies } from './js/copy-picks.js?v=1547553d';
+import { markLeaving, packPicks, takeCopies } from './js/copy-picks.js?v=8c7f69c3';
 import { createInstanceTripHold, holdKeepsBusy, leavePlaceHold } from './js/instance-holds.js?v=7ef78aff';
 import { createLoadTurns, createStreetMove, travelTurn } from './js/street-move.js?v=1c4431bf';
 import { TripHeld, enterResult, tripFailedLine, tripSound, tripWithRetry } from './js/street-trip.js?v=4ec34cee';
@@ -2092,7 +2093,7 @@ function encyclopediaTargetSubject(t) {
 
 /** ENCYC: an item class as a subject, by its pack name. */
 function encyclopediaItemSubject(cls) {
-  return cls ? { id: String(cls), name: String(ITEM_CATALOG[cls]?.label || cls) } : null;
+  return cls ? { id: String(cls), name: itemName(cls) } : null;
 }
 
 /*
@@ -2165,7 +2166,7 @@ function itemInfoCardFor(cls, extras = itemInfoExtras || {}) {
 const itemInfoWindow = createItemInfoWindow({
   host: () => document.getElementById('vendor-panel')?.parentElement || document.body,
   iconUrl: (cls) => itemIconUrl(cls),
-  label: (cls) => ITEM_CATALOG[cls]?.label || cls,
+  label: (cls) => itemName(cls),
   hasItem: (cls) => Boolean(ITEM_CATALOG[cls]),
   linkMarkup: (cls) => encyclopedia.linkMarkup(encyclopediaItemSubject(cls), 'item-info-ency'),
   onSkill: (id) => engine.openSkillTree(id),
@@ -2251,8 +2252,8 @@ function openTrophyInfo({ cls, title, desc, badge }) {
   const def = badge ? getAchievementCatalog()[badge] : null;
   const pieces = (def?.conditions || [])
     .filter((c) => c.group === 'in_inventory' && c.name)
-    .map((c) => ({ classTsid: c.name, label: ITEM_CATALOG[c.name]?.label || c.name, sound: /^musicblock_/.test(c.name) ? c.name.toUpperCase() : '' }));
-  itemInfoWindow.openTrophy({ cls, title: title || ITEM_CATALOG[cls]?.label || cls, card: trophyInfoCard({ desc, pieces }) });
+    .map((c) => ({ classTsid: c.name, label: itemName(c.name), sound: /^musicblock_/.test(c.name) ? c.name.toUpperCase() : '' }));
+  itemInfoWindow.openTrophy({ cls, title: title || itemName(cls), card: trophyInfoCard({ desc, pieces }) });
   app?.canvas?.setAttribute('data-item-info', cls);
 }
 
@@ -2406,7 +2407,7 @@ function refreshVitalsMenu() {
   menu.dataset.key = key;
   menu.dataset.stat = stat;
   const rows = snacks.map((s) => {
-    const label = ITEM_CATALOG[s.classTsid]?.label || s.classTsid;
+    const label = itemName(s.classTsid);
     return `<button type="button" class="vitals-snack" data-vital-use="${escapeHtml(s.classTsid)}" title="${escapeHtml(`${s.verb} a ${label}`)}">
         <img src="${escapeHtml(itemIconUrl(s.classTsid))}" alt="" />
         <span class="vitals-snack-name">${escapeHtml(label)} <small>×${s.count}</small></span>
@@ -4643,6 +4644,8 @@ const setCanvasData = (key, value) => {
 const clearCanvasData = (key) => {
   if (app?.canvas) delete app.canvas.dataset[key];
 };
+// QA: a class named with no name of its own (js/item-names.js), so a sweep can fail on it.
+setItemNameMissHook((cls) => setCanvasData('itemNameMiss', `${app?.canvas?.dataset.itemNameMiss ? `${app.canvas.dataset.itemNameMiss},` : ''}${cls}`));
 
 let cachedCanvasEl = null;
 let cachedCanvasRect = null;
@@ -5622,10 +5625,10 @@ function pushActivity(msg) {
   if (typeof msg === 'string') msg = wholeStatAmounts(bagNoted(msg));
   else if (msg && typeof msg === 'object' && msg.effects) msg = { ...msg, effects: wholeEffects(msg.effects) };
   else if (msg && typeof msg === 'object' && typeof msg.text === 'string' && !msg.html) msg = { ...msg, text: bagNoted(msg.text) };
-  const labelOf = (id) => ITEM_LABELS[id] || id;
+  const labelOf = itemName;
   // #1026: a gain's item that went into a closed bag says which ("+5 Cherry (in your Bigger Bag)"); the float stays short.
   const gainKey = msg && typeof msg === 'object' && msg.effects?.items ? `gain:${msg.base || msg.text || ''}` : null;
-  notify.activity(msg, { labelOf: gainKey ? (id) => `${labelOf(id)}${arrivalNote(features.query('packArrivalOf', id, gainKey, engine))}` : labelOf });
+  notify.activity(msg, { labelOf: gainKey ? (id, n) => `${labelOf(id, n)}${arrivalNote(features.query('packArrivalOf', id, gainKey, engine))}` : labelOf });
   // G1016: an item that flew into the pack (flyToPackFrom) is not floated from the avatar as well.
   if (msg && typeof msg === 'object' && msg.effects) floatGains(effectTokens({ ...msg.effects, items: unflownItems(msg.effects.items) }, labelOf));
 }
@@ -5970,7 +5973,7 @@ function packTipFor(el) {
   const isTool = el.classList.contains('pack-tool');
   const use = isTool ? null : getPackUseInfo(cls);
   return packSlotTip({
-    label: el.dataset.packName || ITEM_CATALOG[cls]?.label || cls.replace(/_/g, ' '),
+    label: el.dataset.packName || itemName(cls),
     count: Number(el.dataset.packCount) || countItem(inv, cls),
     tool: isTool,
     note: features.query('packKindNote', cls, engine) || '',
@@ -7864,7 +7867,7 @@ function packRockChip(rock) {
   chip.type = 'button';
   chip.className = 'pack-slot pack-rock';
   chip.dataset.packRock = entries.map(([c, n]) => `${c}:${n}`).join(',');
-  const names = entries.map(([c, n]) => `${n} ${n === 1 ? ITEM_CATALOG[c]?.label || c : ITEM_CATALOG[c]?.namePlural || `${ITEM_CATALOG[c]?.label || c}s`}`);
+  const names = entries.map(([c, n]) => itemCount(c, n));
   const line = PACK_COPY.rockHolding(names.length > 4 ? `${names.slice(0, 3).join(', ')} and ${names.length - 3} more things` : names.join(', ').replace(/, ([^,]*)$/, ' and $1'), entries.length > 1 || entries.some(([, n]) => n > 1));
   chip.title = line;
   chip.setAttribute('aria-label', line);
@@ -7881,7 +7884,7 @@ function packLayoutEntry(slot, container, index, layout, openKey) {
   const meta = ITEM_CATALOG[slot.cls] || {};
   const entry = {
     classTsid: slot.cls,
-    label: meta.label || slot.cls.replace(/_/g, ' '),
+    label: meta.label || itemName(slot.cls),
     count: slot.count,
     icon: meta.icon || itemIconUrl(slot.cls),
     desc: meta.desc || '',
@@ -11404,6 +11407,8 @@ function floatText(x, y, text, color = 0xfff4d6, opts = {}) {
   float.zIndex = FLOAT_TEXT_Z;
   fxLayer.addChild(float);
   recentFloats.push({ x, y: placed, t: now, key, sprite: float });
+  // QA: the words of the last float (a sweep watches the attribute for every one).
+  setCanvasData('floatLast', words);
   return float;
 }
 
@@ -13272,7 +13277,7 @@ function runVerbFinish(target, verbId) {
   if (result.effects?.items) {
     // G953: the ordinary yield; a Super Harvest's bonus floats in its own line.
     Object.entries(ordinaryItems(result.effects)).forEach(([id, n]) => {
-      if (n > 0) floatText(target.sprite.x, target.sprite.y - 90, `+${n} ${ITEM_LABELS[id] || id}`, 0x7dcea0);
+      if (n > 0) floatText(target.sprite.x, target.sprite.y - 90, itemGain(id, n), 0x7dcea0);
     });
   }
 
@@ -17567,7 +17572,7 @@ const engine = {
   /** #1026: something just went into these closed bags (features/bags-feature.js): Modern lights their slots. */
   packBagsArrived: (keys) => lightArrivedBags(keys),
   /** An item's label as the pack and the log show it. */
-  itemLabelOf: (id) => ITEM_LABELS[id] || ITEM_CATALOG[id]?.label || '',
+  itemLabelOf: (id, count = 1) => itemName(id, count),
   /** A quoin's amount at the quoin (x, y), as Glitch drew it (quoinGotText). */
   quoinGotText: (x, y, text, color) => quoinGotText(x, y, text, color),
   /** NOTIFY zones: a banner's box in #game-root px (null releases it); notices, the Enter hint and speech keep off it. */
@@ -18081,7 +18086,7 @@ const engine = {
     closePackPopover();
     saveDroppedItems();
     refreshDroppedWorldItems();
-    const label = ITEM_CATALOG[classTsid]?.label || classTsid.replace(/_/g, ' ');
+    const label = itemName(classTsid);
     pushActivity(`You set down ${result.count}× ${label}.`);
     playSound('ITEM_DROP', { volume: 0.6 });
     updateHud();
@@ -19222,7 +19227,7 @@ function updateHomeStackPips() {
 /** A put-down stack's sprite (its world art or icon), not yet placed or registered. */
 function droppedStackSprite(stack) {
   let item = ITEM_CATALOG[stack.classTsid] || {
-    label: stack.classTsid.replace(/_/g, ' '),
+    label: itemName(stack.classTsid),
     icon: `assets/sprites/icons/${stack.classTsid}.webp`,
   };
   // I428 (lane bookcraft): a Book on the ground, a shelf or a table top shows its own cover (its words are the stack's tags).
@@ -19558,7 +19563,7 @@ function dropPackItem(classTsid, requested = 1, { bag = '' } = {}) {
   }
   saveDroppedItems();
   refreshDroppedWorldItems();
-  const label = ITEM_CATALOG[classTsid]?.label || classTsid.replace(/_/g, ' ');
+  const label = itemName(classTsid);
   const line = `You dropped ${result.count}× ${label}${result.merged ? ' onto a nearby stack' : ''}.`;
   toast(line);
   pushActivity(line);
@@ -19594,7 +19599,7 @@ function dropWholeStack(classTsid, at, { decor = false, on = null, beforeRemove 
   saveDroppedItems();
   refreshDroppedWorldItems();
   closePackPopover();
-  const label = ITEM_CATALOG[classTsid]?.label || classTsid.replace(/_/g, ' ');
+  const label = itemName(classTsid);
   const line = decor ? `You set down 1× ${label}.` : `You dropped 1× ${label}.`;
   if (!decor) toast(line);
   pushActivity(line);
@@ -19632,7 +19637,7 @@ function pickupWholeStack(target) {
     return false;
   }
   saveDroppedItems();
-  const label = ITEM_CATALOG[record.classTsid]?.label || record.classTsid.replace(/_/g, ' ');
+  const label = itemName(record.classTsid);
   const line = `You picked up 1× ${label}.`;
   toast(line);
   pushActivity(line);
@@ -19727,7 +19732,7 @@ function dropPackBag(classTsid, key) {
   const result = placeDroppedBag(droppedItemState, droppedStacksTsid(), classTsid, res.contents, { x, y }, { now: Date.now(), name: res.name || '', sort: res.sort, sortNamed: res.sortNamed, ...(ownOn != null ? { on: ownOn, decor: true } : {}) });
   saveDroppedItems();
   refreshDroppedWorldItems();
-  const label = ownBagLabel(classTsid, res, ITEM_CATALOG[classTsid]?.label || classTsid.replace(/_/g, ' '));
+  const label = ownBagLabel(classTsid, res, itemName(classTsid));
   const line = `You dropped 1× ${label}.`;
   toast(line);
   pushActivity(line);
@@ -19782,7 +19787,7 @@ function dropPackBagAt(classTsid, key, { x, y, floor = false, on = null, into = 
     closePackPopover();
     saveDroppedItems();
     refreshDroppedWorldItems();
-    const label = ITEM_CATALOG[classTsid]?.label || classTsid.replace(/_/g, ' ');
+    const label = itemName(classTsid);
     pushActivity(`You set down 1× ${label}.`);
     playSound('ITEM_DROP', { volume: 0.6 });
     updateHud();
@@ -19794,7 +19799,7 @@ function dropPackBagAt(classTsid, key, { x, y, floor = false, on = null, into = 
   const result = placeDroppedBag(droppedItemState, droppedStacksTsid(), classTsid, res.contents, { x, y }, { now: Date.now(), name: res.name || '', sort: res.sort, sortNamed: res.sortNamed, ...(on != null && !floor ? { on, decor: true } : floor ? {} : { decor: true }) });
   saveDroppedItems();
   refreshDroppedWorldItems();
-  const label = ownBagLabel(classTsid, res, ITEM_CATALOG[classTsid]?.label || classTsid.replace(/_/g, ' '));
+  const label = ownBagLabel(classTsid, res, itemName(classTsid));
   pushActivity(`You set down 1× ${label}.`);
   playSound('ITEM_DROP', { volume: 0.6 });
   updateHud();
@@ -19832,7 +19837,7 @@ function pickupDroppedBag(target) {
     return false;
   }
   saveDroppedItems();
-  const label = ownBagLabel(record.classTsid, record, ITEM_CATALOG[record.classTsid]?.label || record.classTsid.replace(/_/g, ' '));
+  const label = ownBagLabel(record.classTsid, record, itemName(record.classTsid));
   const line = `You picked up 1× ${label}.`;
   toast(line);
   pushActivity(line);
@@ -19970,11 +19975,11 @@ function pickupDroppedWorldItem(target, requested = Infinity) {
   setCanvasData('stackPickLast', `${id}:${result.count}:${result.remaining}`);
   arrivingToolPoints(result.classTsid, result.count, result.points, result.tags);
   saveDroppedItems();
-  const label = ITEM_CATALOG[result.classTsid]?.label || result.classTsid.replace(/_/g, ' ');
+  const label = itemName(result.classTsid);
   const line = `You picked up ${result.count}× ${label}${element ? ' into your Elemental Pouch' : ''}.`;
   toast(line);
   pushActivity(line);
-  floatText(x, y - 55, `+${result.count} ${label}`, 0x7dcea0);
+  floatText(x, y - 55, itemGain(result.classTsid, result.count), 0x7dcea0);
   playSound('ITEM_PICKUP', { volume: 0.65, jitter: 0.04 });
   refreshDroppedWorldItems();
   updateHud();
@@ -21732,8 +21737,7 @@ function announceQuestCompletions(updates = []) {
     if (rewards.mood) rewardBits.push(`+${Number(rewards.mood).toLocaleString()} mood`);
     for (const item of Object.values(rewards.items || {})) {
       if (!item?.class_tsid || !item?.count) continue;
-      const label = item.label || ITEM_LABELS[item.class_tsid] || item.class_tsid.replace(/_/g, ' ');
-      rewardBits.push(`+${Number(item.count).toLocaleString()} ${label}`);
+      rewardBits.push(item.label ? `+${Number(item.count).toLocaleString()} ${item.label}` : itemGain(item.class_tsid, item.count));
     }
     const favorReward = rewards.favor?.points
       ? rewards.favor
@@ -28668,7 +28672,7 @@ function eatPackedParadiseTicket(classTsid, count = 1) {
   emitGameEvent(`${classTsid}:eat`, n);
   playSound(soundForConsume(classTsid, { drink: false }), { volume: 0.6, jitter: 0.05 });
   toast(eaten.quip, 3200);
-  const plural = ITEM_CATALOG[classTsid]?.namePlural || `${label}s`;
+  const plural = itemName(classTsid, 2);
   pushActivity({
     base: `You ate ${n > 1 ? `${n} ${plural}` : `a ${label}`}. ${eaten.quip}`,
     effects: eaten.energy > 0 ? { xp: eaten.imagination, energy: eaten.energy } : { xp: eaten.imagination },
@@ -29963,7 +29967,7 @@ function mailboxRows() {
 function mailAttachmentLabel(message) {
   const parts = [];
   if (message.attachment) {
-    parts.push(`${message.attachment.count}× ${ITEM_CATALOG[message.attachment.classTsid]?.label || message.attachment.classTsid}`);
+    parts.push(`${message.attachment.count}× ${itemName(message.attachment.classTsid)}`);
   }
   if (message.currants) parts.push(priceText(message.currants));
   return parts.join(' · ');
@@ -30288,7 +30292,7 @@ function renderMailboxReader(message) {
       return;
     }
     const itemCopy = result.item
-      ? `${result.item.count}× ${ITEM_CATALOG[result.item.classTsid]?.label || result.item.classTsid}`
+      ? `${result.item.count}× ${itemName(result.item.classTsid)}`
       : '';
     const currantCopy = result.currants ? priceText(result.currants) : '';
     toast(`Received ${[itemCopy, currantCopy].filter(Boolean).join(' and ')}.`);
@@ -35228,7 +35232,7 @@ function renderBuffsPanel() {
     const card = document.createElement('div');
     card.className = 'q-card buff-source-card';
     card.innerHTML = `<div class="buff-card-head">
-        <div><div class="q-title">${escapeHtml(ITEM_CATALOG[item.classTsid]?.label || item.classTsid)} ×${item.count}</div>
+        <div><div class="q-title">${escapeHtml(itemName(item.classTsid))} ×${item.count}</div>
         <div class="q-req">${escapeHtml(item.effectHint)}</div></div>
       </div>`;
     card.querySelector('.buff-card-head').prepend(buffPicture(`assets/sprites/icons/${item.classTsid}.webp`));
@@ -35437,7 +35441,7 @@ function recipeMakesLine(recipe) {
 }
 
 function recipeInputLabel(recipe, input) {
-  const label = ITEM_CATALOG[input.classTsid]?.label || input.classTsid;
+  const label = itemName(input.classTsid);
   // #219: the Crystalmalizing Chamber's jar is a full one, kept (crystallizer.js 287-290).
   if (input.full > 0) return `full ${label}`;
   if (recipe?.tool === 'fruit_changing_machine' && input.classTsid === 'cherry') {
@@ -35911,7 +35915,7 @@ function showMakeResult(result, key) {
   const eText = e ? `${e < 0 ? e : `+${e}`} energy` : '';
   const xpText = xp ? `${xp > 0 ? `+${xp}` : xp} iMG` : '';
   // #365: what you carry of the product now, as the recipe view says it.
-  const haveLine = productHaveRows(gotRows.length ? gotRows : result.outputs, (cls) => countItem(inv, cls), (cls) => ITEM_CATALOG[cls]?.label || cls)
+  const haveLine = productHaveRows(gotRows.length ? gotRows : result.outputs, (cls) => countItem(inv, cls), (cls) => itemName(cls))
     .map((h) => h.text)
     .join(', ');
 
@@ -36203,7 +36207,7 @@ function itemMakeOffer(classTsid, { skip = [], check = (r) => canCraft(inv, r, c
   if (!sub) return null;
   const act = ingredientAction(sub.check, {
     have: countItem(inv, classTsid),
-    toolLabel: (id) => TOOL_CATALOG[id]?.label || ITEM_CATALOG[id]?.label || id,
+    toolLabel: (id) => TOOL_CATALOG[id]?.label || itemName(id),
     skillName: makeSkillName,
   });
   return { key: sub.key, recipe: sub.recipe, ...act };
@@ -36225,7 +36229,7 @@ function makeIngredientRowHtml(recipe, input, recipeOpts, count = 1) {
   const need = ingredientNeed(input.qty, count);
   const one = recipeInputLabel(recipe, { ...input, qty: need });
   // MakingComponentUI.as 60-62: the plural name when the count is not 1 ("30 Potatoes").
-  const lab = need !== 1 && one === (ITEM_CATALOG[input.classTsid]?.label || input.classTsid) ? pluralName(ITEM_CATALOG[input.classTsid], input.classTsid) : one;
+  const lab = need !== 1 && one === itemName(input.classTsid) ? itemName(input.classTsid, need) : one;
   const hv = haveLine(have, need);
   const skip = [...makeStack.map((e) => e.key), makeSelected];
   const offer = itemMakeOffer(input.classTsid, { skip, check: (r) => canCraft(inv, r, recipeOpts(r)) });
@@ -36593,7 +36597,7 @@ function renderMakePanel() {
       // MakingDialog.as onRecipeClick: "Making Buns for Sammiches" under the title.
       const forLine = makeStack.length ? makingForLine(recipeOutputPlural(key), recipeOutputPlural(makeStack[makeStack.length - 1].key)) : makeReturn ? makingForLine(recipeOutputPlural(key), makeReturn.label) : '';
       // #365: how many of the product you already carry, as the ingredient lines say it.
-      const haveHtml = productHaveRows(outRows, (cls) => countItem(inv, cls), (cls) => ITEM_CATALOG[cls]?.label || cls)
+      const haveHtml = productHaveRows(outRows, (cls) => countItem(inv, cls), (cls) => itemName(cls))
         .map((h) => `<div class="q-req" data-make-have="${escapeHtml(h.classTsid)}">${makeRowIconHtml(h.classTsid)} <strong>${escapeHtml(h.name)}</strong> · you have ${h.have}</div>`)
         .join('');
       // GETINFO: the Info button under the product (MakingDetailsUI.as 67-84: recipe.outputs[0]).
@@ -37814,7 +37818,7 @@ function renderVendorList() {
       return;
     }
     const label = isBuy
-      ? offer?.label || ITEM_CATALOG[vendorSelected]?.label || vendorSelected
+      ? offer?.label || itemName(vendorSelected)
       : quote.label;
     const unit = isBuy ? vendorBuyUnitPrice(offer, pc.imaginationUpgrades) : quote.unitPrice;
     const have = isBuy ? countItem(inv, vendorSelected) : quote.have;
@@ -38128,7 +38132,7 @@ function openVendorTileMenu(tile, { at = null, keys = false } = {}) {
   if (isBuy) {
     const offer = activeVendor.offers.find((o) => o.classTsid === cls);
     if (!offer) return false;
-    label = offer.label || ITEM_CATALOG[cls]?.label || cls;
+    label = offer.label || itemName(cls);
     unit = vendorBuyUnitPrice(offer, pc.imaginationUpgrades);
     // #1027: the count chooser's own Max (afford, fit, 999).
     most = vendorBuyMax(unit, pc.currants, features.query('packRoom', cls, VENDOR_MAX_BUY, engine));
@@ -38474,7 +38478,7 @@ function harvestLostStreetBeds() {
   const got = Object.entries(items);
   for (const [id, n] of got) addItem(inv, id, n);
   if (app?.canvas) app.canvas.dataset.lostBeds = `${beds.join(',')}:${got.map(([id, n]) => `${id}=${n}`).join(',')}`;
-  if (got.length) toast(`The garden here is laid out as it was in 2012. What grew in the old bed is in your pack: ${got.map(([id, n]) => `${n} ${ITEM_LABELS[id] || id}`).join(', ')}.`, 6000);
+  if (got.length) toast(`The garden here is laid out as it was in 2012. What grew in the old bed is in your pack: ${got.map(([id, n]) => itemCount(id, n)).join(', ')}.`, 6000);
   savePlayerState();
 }
 

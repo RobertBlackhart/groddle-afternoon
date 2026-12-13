@@ -19,8 +19,8 @@ import {
   listPackRows,
   isToolItem,
   getItemUseInfo,
-} from '../public/js/inventory.js?v=a765eb41';
-import { starterToolsInventory, ensureMakingItems } from '../public/js/making.js?v=c3b0f1a7';
+} from '../public/js/inventory.js?v=222eac99';
+import { starterToolsInventory, ensureMakingItems } from '../public/js/making.js?v=f2a8baf1';
 import {
   createQuestState,
   assignQuest,
