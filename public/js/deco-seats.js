@@ -4,7 +4,7 @@
  * here, wherever it stands on a street (the middleground, or a layer that moves with the ground), is
  * a seat piece as home furniture is: Sit (Face the other way, Get up) through js/sit-lie.js
  * (SEAT_CLASSES takes these classes) and features/seats-feature.js: kind 'stool' holds one sitter in
- * its middle, kind 'bench' several side by side where they come up to it.
+ * its middle, kind 'bench' would seat several side by side where they come up to it.
  *
  * The seat comes from the deco's own art: `seat` is the middle of the seat as drawn, in shares of the
  * deco's drawn size (x: from the deco's x, toward its unflipped right; y: up from its foot), and the
@@ -12,7 +12,7 @@
  * walk line seats you on its seat as drawn, and a stool in front of it on its top.
  *
  * Austin's picks (2026-12-13): the wooden chair and stool, then "Bamboo stools, the bench and the
- * stumps". Left out: the giant k04 furniture (the Eesti rooms' climbable set), the platform_bench_*
+ * stumps", the bamboo bench dropped again (DECO_SEATS_OUT). Left out: the giant k04 furniture (the Eesti rooms' climbable set), the platform_bench_*
  * mounds (grassy earth, no seat), tree_floor_stump_01a_et1 (a slanting root mound with no flat top) and
  * corey3_treeStump2 (all five stand in far parallax layers: nothing to reach). A deco turned (r) is
  * no seat (Mazza'la Gala's toppled stool).
@@ -29,9 +29,6 @@ export const DECO_SEATS = Object.freeze({
   // The bamboo stool (class `chair`, drawn as a round-topped three-legged stool): Mazza'la Gala's seven
   // upright ones, Badvi Bist, Seela Latta, Diversionary Path (Austin 2026-12-13). Top's middle 86% up.
   chair: Object.freeze({ label: 'Stool', kind: 'stool', seat: Object.freeze({ x: 0, y: 0.857, w: 0.5 }) }),
-  // The long bamboo bench (Mazza'la Gala, 265 px; Austin 2026-12-13): several sit side by side, as on a
-  // house Bench. Its board's middle is 83% up; the line keeps to the board (85% of the art).
-  bench: Object.freeze({ label: 'Bench', kind: 'bench', seat: Object.freeze({ x: 0, y: 0.833, w: 0.85 }) }),
   // Tree stumps (Austin 2026-12-13), sat on their cut tops, one at a time. corey3_treeStump: the ring's
   // middle 88% up (Georgian Narrows; its others are far parallax art).
   corey3_treeStump: Object.freeze({ label: 'Stump', kind: 'stool', seat: Object.freeze({ x: 0, y: 0.88, w: 0.5 }) }),
@@ -49,8 +46,10 @@ export const DECO_SEATS = Object.freeze({
 export const DECO_SEATS_OUT = Object.freeze({
   // Hauki Seeks Manor, floor 1: the wooden stool in its front layer, 72 px in front of the floor.
   GDOBRJIEU2V2Q2G: Object.freeze(['d:3037_606']),
-  // Mazza'la Gala: the bamboo stool in its front layer, 54 px in front of the walk line by the door.
-  GDOE67MFL6E2FBR: Object.freeze(['d:886_670']),
+  // Mazza'la Gala: the bamboo stool in its front layer, 54 px in front of the walk line by the door; and
+  // the bamboo `bench` (its only placement), set as the party's table with stools round it and glasses on
+  // top, so a sitter looked wrong on it: its class is off DECO_SEATS too (coordinator, 2026-12-13).
+  GDOE67MFL6E2FBR: Object.freeze(['d:886_670', 'd:2767_595']),
 });
 
 /** The seat message's f for a street seat starts so (seats.go takes 1..48 of [A-Za-z0-9:_-]). */

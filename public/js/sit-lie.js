@@ -25,9 +25,8 @@
  * the ground for /sit, else a line saying why not.
  *
  * Street seats (ours, Austin 2026-12-13, lane decoseats): the street decos js/deco-seats.js names (the
- * wooden chair and stool, the bamboo stools and bench, tree stumps) are seats of their own class, Sit
- * as on a stool (one sitter, the seat's middle, your facing kept) or a bench (several, where you come
- * up), their line the deco art's seat (row.lines).
+ * wooden chair and stool, the bamboo stools, tree stumps) are seats of their own class, Sit as on a
+ * stool (one sitter, the seat's middle, your facing kept), their line the deco art's seat (row.lines).
  *
  * Sit while sitting turns round (ours, Austin 2026-12-11, lane sitflip): on any seat or the ground,
  * Sit again (the menu's Sit row, /sit) faces the Glitch the other way on the same spot, no getting
@@ -35,7 +34,7 @@
  */
 import { furnitureDef, furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=9c920f8f';
 import { POSE_STATES } from './avatar-anims.js?v=aee748e3';
-import { DECO_SEATS } from './deco-seats.js?v=8f51e94f';
+import { DECO_SEATS } from './deco-seats.js?v=288aa302';
 
 /** The verbs each seat class offers, and the pose each takes. */
 export const SEAT_CLASSES = Object.freeze({
@@ -54,7 +53,7 @@ export const SEAT_CLASSES = Object.freeze({
   // Armchair, sat in as a house Armchair; its seat line is its own `seat` (js/group-hall-furniture.js).
   library_furniture_armchair: Object.freeze({ kind: 'armchair', verbs: Object.freeze({ sit: 'sit_armchair' }) }),
   // Lane decoseats (Austin 2026-12-13, Snowed In): the street decos named in js/deco-seats.js DECO_SEATS
-  // (chairs, stools, a bench, stumps), Sit as on a stool or a bench; their seat line is the row's own (decoSeatRow).
+  // (chairs, stools, stumps), Sit as on a stool; their seat line is the row's own (decoSeatRow).
   ...Object.fromEntries(Object.entries(DECO_SEATS).map(([cls, d]) => [cls, Object.freeze({ kind: d.kind, verbs: Object.freeze({ sit: 'sit_chair' }) })])),
 });
 

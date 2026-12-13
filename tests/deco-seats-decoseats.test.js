@@ -12,10 +12,10 @@ import { beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 
 import { Display } from './fake-scene.js';
-import { DECO_SEATS, decoSeatRow, streetDecoSeats } from '../public/js/deco-seats.js?v=8f51e94f';
-import { SEAT_CLASSES, hasSeat, seatCommand, seatFor, seatTaken, seatVerbs } from '../public/js/sit-lie.js?v=56bc1aec';
+import { DECO_SEATS, decoSeatRow, streetDecoSeats } from '../public/js/deco-seats.js?v=288aa302';
+import { SEAT_CLASSES, hasSeat, seatCommand, seatFor, seatTaken, seatVerbs } from '../public/js/sit-lie.js?v=f5b6e62c';
 import { SNOWED_IN_FLOOR_Y, SNOWED_IN_BOUNDS } from '../public/js/rebuilt-rooms.js?v=5ef5618f';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=e650e6e6';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=6d6bdab4';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const street = (tsid) => JSON.parse(readFileSync(new URL(`../public/assets/streets/${tsid}.json`, import.meta.url), 'utf8'));
@@ -29,28 +29,22 @@ const KEY_RE = /^[A-Za-z0-9:_-]{1,48}$/;
 
 describe('decoseats: the list and the seats (pure)', () => {
   it('the list: the wooden chair and stool, the bamboo stools and bench, three stump classes; each Sit', () => {
-    assert.deepEqual(Object.keys(DECO_SEATS).sort(), ['bench', 'chair', 'corey3_treeStump', CHAIR, STOOL, 'treeStump3', 'tree_int_stump_1'].sort());
+    assert.deepEqual(Object.keys(DECO_SEATS).sort(), ['chair', 'corey3_treeStump', CHAIR, STOOL, 'treeStump3', 'tree_int_stump_1'].sort());
     for (const cls of Object.keys(DECO_SEATS)) {
       assert.deepEqual(seatVerbs(cls).map((v) => v.id), ['seat_sit'], cls);
-      assert.equal(SEAT_CLASSES[cls].kind, cls === 'bench' ? 'bench' : 'stool', `${cls}: one sitter, except the bench`);
+      assert.equal(SEAT_CLASSES[cls].kind, 'stool', `${cls}: one sitter`);
       assert.equal(SEAT_CLASSES[cls].verbs.sit, 'sit_chair', cls);
     }
-    for (const out of ['tree_floor_stump_01a_et1', 'corey3_treeStump2', 'k04_chair_02', 'k04_sofa_01', 'platform_bench_3']) assert.equal(SEAT_CLASSES[out], undefined, `${out} is no seat`);
+    for (const out of ['bench', 'tree_floor_stump_01a_et1', 'corey3_treeStump2', 'k04_chair_02', 'k04_sofa_01', 'platform_bench_3']) assert.equal(SEAT_CLASSES[out], undefined, `${out} is no seat`);
   });
 
-  it('Mazza\'la Gala: seven upright bamboo stools and the bench; the toppled stool (turned) is no seat', () => {
+  it('Mazza\'la Gala: seven upright bamboo stools; the toppled stool (turned) and the bench (the party\'s table) are no seats', () => {
     const seats = streetDecoSeats(street('GDOE67MFL6E2FBR'));
     assert.equal(seats.filter((s) => s.row.classTsid === 'chair').length, 7, 'the seven upright in the middleground');
     assert.equal(seats.find((s) => s.key === 'd:886_670'), undefined, 'the one in front, out of reach (DECO_SEATS_OUT)');
     assert.deepEqual(streetDecoSeats(street('GDOBRJIEU2V2Q2G')).map((s) => s.key), ['d:2393_530'], 'Hauki Seeks Manor 1: its front stool out of reach');
     assert.equal(seats.find((s) => s.key === 'd:2046_581'), undefined, 'the one at r -75');
-    const bench = seats.find((s) => s.row.classTsid === 'bench').row;
-    assert.equal(bench.lines[0][1], Math.round(595 - 0.833 * 69), 'on its board');
-    // Several side by side, each where they came up to it.
-    const a = seatFor(bench, 'seat_sit', { fromX: 2700, fromY: 540, facing: 1 });
-    const b = seatFor(bench, 'seat_sit', { fromX: 2800, fromY: 540, facing: 1 });
-    assert.deepEqual([a.x, b.x], [2700, 2800]);
-    assert.equal(seatTaken('bench', 'sit', ['sit_chair', 'sit_chair']), false);
+    assert.equal(seats.find((s) => s.key === 'd:2767_595'), undefined, 'the bench: the party\'s table');
     assert.equal(seatTaken('chair', 'sit', ['sit_chair']), true);
   });
 
