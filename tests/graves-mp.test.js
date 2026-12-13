@@ -80,6 +80,7 @@ const PLACES = [
   ['a treehouse', 'TREE_7', 'RH_HOME_TREE'],
   ['a Party Space', 'PARTY_AB12', 'LIF12PMQ5121D68'],
   ['a group hall\'s room', 'HALLCLUB_5', 'LHVQ8RJ4P0T2CNI'],
+  ['a subway car (croak() 1269-1281: the marker on the transit location)', 'TRAIN_T1', 'GA5101HF7F429V'],
 ];
 
 function fakeClient({ id = 7, name = 'Ada' } = {}) {
