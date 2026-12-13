@@ -2861,6 +2861,16 @@
   "recent": [
    {
     "date": "2026-12-13",
+    "kind": "improve",
+    "text": "The Compare page names group halls and mail among what Groddle players share"
+   },
+   {
+    "date": "2026-12-13",
+    "kind": "improve",
+    "text": "The restoration report lists Group halls and the other homes, and only news players can see"
+   },
+   {
+    "date": "2026-12-13",
     "kind": "fix",
     "text": "A new character climbs Umbra all the way to its top teleporter"
    },
@@ -2968,16 +2978,6 @@
     "date": "2026-12-12",
     "kind": "improve",
     "text": "The bamboo bench is no seat after all"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "new",
-    "text": "Sit on bamboo stools, the bamboo bench and tree stumps"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "A street seat's glow keeps the seat's own art under it"
    }
   ]
  },
