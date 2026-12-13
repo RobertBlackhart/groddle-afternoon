@@ -599,6 +599,22 @@ export function lotFitPieces(fit, y, layout = lotLayout(), { shop = true } = {})
   return fit.pieces || lotPieces(fit.x, y, fit.side, layout, { shop });
 }
 
+/**
+ * PURE (#1273): the walk line's y at `x`, followed from the lot's own floor at `point` ({ x, y }) along the
+ * ground as it rises and falls (lotRun), or from `nearY` when given (a split lot's sign foot); else
+ * floorYAt. floorYAt alone looks only within 40 px of the lot's height, so on Waylon Way a name sign on a
+ * rising floor took the lot's height and stood 47 px into the slope.
+ */
+export function walkFloorAt(platforms, point, x, nearY = null) {
+  let base = Number.isFinite(nearY) ? nearY : null;
+  if (base == null) {
+    const run = lotRun(platforms, point.x, point.y, Math.min(LOT_FIT_REACH, Math.abs(x - point.x) + 20));
+    base = runFloorAt(run, x);
+  }
+  if (base == null) return floorYAt(platforms, x, point.y);
+  return floorNear(platforms, x, base, 12) ?? base;
+}
+
 /** The floor's y under x on the line nearest `nearY` (platforms: { x1, y1, x2, y2 }), else nearY. */
 export function floorYAt(platforms, x, nearY) {
   let best = null;

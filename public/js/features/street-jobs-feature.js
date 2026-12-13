@@ -169,7 +169,7 @@ import { createMinnAccount } from '../minn-account.js?v=d01c4d58';
 import { normalizeGroups } from '../groups.js?v=251f342e';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=3876d3b4';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=fc9de516';
-import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_OWNER_PLATE, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=ace1c13a';
+import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_OWNER_PLATE, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, walkFloorAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=ace1c13a';
 import { HALL_ART_BUILDINGS, HALL_LIBRARY, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun, hallUpgradeId } from '../group-hall-upgrades.js?v=6c6d4ed3';
 import { hallDemo, hallDemoRows } from '../hall-demo.js?v=79d9f185';
 import { HALL_STREET_TEXT, hallStreetOf, hallStreetJob, memberHallGroup } from '../group-hall-street.js?v=7ac4a39d';
@@ -1030,7 +1030,8 @@ function spawnBuiltLot(engine, at, owner, level) {
   }
   // A split lot's sign stands where lotFit found it room (its own floor), else at the building's end.
   sign.x = fit.split ? fit.sign : point.x + side * layout.sign.x;
-  sign.y = (fit.split && Number.isFinite(fit.signY) ? fit.signY : floorYAt(engine.platforms, sign.x, point.y)) + 4;
+  // #1273: on the walk line at its own x (followed along the lot's floor), not the lot's height.
+  sign.y = walkFloorAt(engine.platforms, point, sign.x, fit.split && Number.isFinite(fit.signY) ? fit.signY : null) + 4;
   sign.zIndex = itemZ(LOT_CLASS, 0.01);
   sign._worldHitW = LOT_NAME_SIGN.w;
   sign._worldHitH = LOT_NAME_SIGN.h;
