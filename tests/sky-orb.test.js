@@ -35,7 +35,7 @@ import { indoorReason } from '../public/js/indoors.js?v=b1645f19';
 import { skyFollowsClock } from '../public/js/sky-clock.js?v=98daf61b';
 import { SKY_ORB_LABEL, createSkyOrbSetting, parseSkyOrb } from '../public/js/sky-orb-setting.js?v=8869fc68';
 import { clockSkyView } from '../public/js/sky-clock-view.js?v=a227e6d3';
-import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=b12c47cd';
+import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=8a233b4a';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));
