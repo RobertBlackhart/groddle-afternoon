@@ -2396,6 +2396,7 @@
     "ours: // G1195 (Austin 2026-11-23): ours, a New Year countdown on Groddle midnights": "new-ur-countdown",
     "ours: // G982 (Austin 2026-11-17): ours, an event Glitch never ran (inventions register": "designed-seasons",
     "ours: // G982: ours, the chicken costumes": "designed-seasons",
+    "ours: can help pull it while you are offline.', // ours (#1257): online, only players": "cracker-online-pull",
     "remake-own: || '').trim().slice(0, 150)); // the remake's own word filter": "word-filter",
     "stand-in: Who can be given candy (solo stand-ins for the source's other players).": "solo-stand-ins"
   },

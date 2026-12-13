@@ -264,7 +264,9 @@ import { groundRulesFeature } from './ground-rules-feature.js?v=d188e471'; FEATU
 // #861: "You discover a useful new item!": the first of a class in the pack (items_added 602-629).
 import { itemDiscoveryFeature } from './item-discovery-feature.js?v=291c51ee'; FEATURES.push(itemDiscoveryFeature);
 // I378 (#1043): released animals on the Quarter's lot blocks, the same for everyone online (realtime server home_pets.go).
-import { quarterPetsMpFeature } from './quarter-pets-mp-feature.js?v=1dfa75dd'; FEATURES.push(quarterPetsMpFeature);
+import { quarterPetsMpFeature } from './quarter-pets-mp-feature.js?v=561a39b8'; FEATURES.push(quarterPetsMpFeature);
+// #1257: Glitchmas Crackers pulled between players online, settled by the realtime server (cracker.go).
+import { crackerMpFeature } from './cracker-mp-feature.js?v=aefb8565'; FEATURES.push(crackerMpFeature);
 // The screen rooks of a Rook attack: rooks scratch and peck the screen, the damage heals (RookManager.as; asks rook-attack for rookScreenState).
 import { rookScratchFeature } from './rook-scratch-feature.js?v=661ca5cb'; FEATURES.push(rookScratchFeature);
 import { chickenScareFeature } from './chicken-scare-feature.js?v=ab9818fe'; FEATURES.push(chickenScareFeature);

@@ -15393,6 +15393,28 @@
    "rows": [
     "G887"
    ]
+  },
+  {
+   "id": "cracker-online-pull",
+   "title": "Online, a waiting Glitchmas Cracker is shown to players who arrive later and the first click wins; a page offline cannot start a pull",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/seasons.js",
+     "symbol": "SOURCE_LINES.crackerOffline"
+    },
+    {
+     "file": "public/js/features/seasons-feature.js",
+     "symbol": "pullCracker (online path)"
+    },
+    {
+     "file": "public/js/features/cracker-mp-feature.js",
+     "symbol": "crackerMpPull, onOffer"
+    }
+   ],
+   "why": "#1257: Glitch's pull (items/glitchmas_cracker.js 192-215) sent the clickable cracker only to the players already on the street (apiSendAnnouncementX), and every helper's click started its own crackerPull timer (330-351). The realtime server (cracker.go) also shows a waiting cracker to arrivals so they can help, and takes only the first click. A multiplayer page with no realtime connection says 'Nobody can help pull it while you are offline.' instead of waiting for a helper who cannot see it; solo keeps the critters.",
+   "rows": []
   }
  ]
 }

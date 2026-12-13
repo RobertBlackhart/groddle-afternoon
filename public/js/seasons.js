@@ -325,6 +325,7 @@ export const SOURCE_LINES = Object.freeze({
   crackerAlready: 'You are already pulling a Glitchmas Cracker!',
   crackerNoDrop: 'You have to stop pulling the Glitchmas Cracker before you can drop it.', // glitchmas_cracker.js:94 verbs.drop
   crackerJoke: 'You got a joke from the Glitchmas Cracker. Happy Glitchmas!',
+  crackerOffline: 'Nobody can help pull it while you are offline.', // ours (#1257): online, only players help
   nog: 'You nogged an egg. It was a creamy, but ultimately unsatisfying experience.',
   nogDone: "You've already nogged an Egg today.",
   unwrap: 'Oh how nice! They made you a present.',

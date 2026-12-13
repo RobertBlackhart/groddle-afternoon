@@ -84,7 +84,7 @@ import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBan
 import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=ac58d716';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { emblemCostFor } from '../shrines.js?v=5f64416e';
-import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
+import { createDropResult, rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=e6c257ae';
 import { payDrop } from './drops-feature.js?v=1cea706f';
 import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=265f4816';
@@ -1159,8 +1159,12 @@ const CRACKER_PULL_MS = 3167; // glitchmas_cracker.js 349 apiSetTimerX('crackerP
 function pullCracker(engine) {
   if (cracker) return say(engine, SOURCE_LINES.crackerAlready, false), true;
   if (countItem(engine.inv, 'glitchmas_cracker') < 1) return true;
-  const helper = nearestLover(engine, CRACKER.helpRange);
-  cracker = { waitingSince: Date.now(), sprite: null };
+  // #1257: online the street's players help, as in Glitch (features/cracker-mp-feature.js, the realtime
+  // server's cracker.go; glitchmas_cracker.js 192-215); no critter does. Solo keeps the critters.
+  const online = engine.mode === 'multiplayer' ? engine.query?.('crackerMpPull', engine) : null;
+  if (online === false) return say(engine, SOURCE_LINES.crackerOffline, false), true;
+  const helper = online ? null : nearestLover(engine, CRACKER.helpRange);
+  cracker = { waitingSince: Date.now(), sprite: null, online: Boolean(online) };
   // G381 glitchmas_cracker.js 178-215: Tiny Speck's glitchmas_cracker pc_overlay, state waiting,
   // 140 px over the puller until someone grabs it (js/overlays.js).
   const p = engine.player;
@@ -1178,6 +1182,9 @@ function pullCracker(engine) {
 }
 
 function stopWaiting(engine) {
+  // Online, a grabbed cracker pops all the same (the source's crackerPull timer is the item's).
+  if (cracker?.online && cracker.grabbed) return true;
+  if (cracker?.online) engine.query?.('crackerMpStop', engine);
   cracker?.art?.stop();
   cracker = null;
   say(engine, SOURCE_LINES.crackerAway);
@@ -1197,7 +1204,7 @@ function popCracker(engine, helper) {
 }
 
 function tickCracker(engine, now) {
-  if (!cracker) return;
+  if (!cracker || cracker.online) return;
   if (!cracker.helper) {
     const helper = nearestLover(engine, 150);
     if (helper) popCracker(engine, helper);
@@ -1221,6 +1228,72 @@ function tickCracker(engine, now) {
   engine.achievement?.(CRACKER.counter, 1);
   say(engine, `POP! The ${name} helped pull your Glitchmas Cracker and handed you the ${note.classTsid === 'glitchmas_cracker_joke' ? 'joke' : 'fun fact'}.${paid.lines?.length ? ' Merry Glitchmas!' : ''}`);
   engine.save?.();
+}
+
+/* #1257: the online pull's ends, asked by features/cracker-mp-feature.js. */
+
+/** onOverlayClicked 330-351: someone grabbed your cracker; the grab and GLITCHMAS_CRACKER, the pop is the server's. */
+function crackerOnlineGrab(engine) {
+  if (!cracker?.online) return false;
+  cracker.grabbed = true;
+  cracker.art?.setState('grab');
+  engine.setData?.('crackerArt', 'grab');
+  engine.playSound?.('GLITCHMAS_CRACKER', { volume: 0.7 });
+  return true;
+}
+
+/** Your cracker came down (popped, refused, or the server ended it); `text` is said when given. */
+function crackerOnlineEnd(engine, text = '') {
+  if (!cracker?.online) return false;
+  cracker.art?.stop();
+  cracker = null;
+  engine.setData?.('crackerArt', 'none');
+  if (text) say(engine, text, false);
+  return true;
+}
+
+/** An rng whose first draw picks `cls` in crackerNote (rng() < 0.5 a joke), then random. */
+function noteRng(cls) {
+  let first = true;
+  return () => {
+    if (!first) return sleepyRng();
+    first = false;
+    return cls === 'glitchmas_cracker_joke' ? 0 : 0.75;
+  };
+}
+
+/**
+ * crackerPull 248-281 online: the helper's joke or fun fact (msg.c), or the puller's toy (msg.items, the server's
+ * giveToy roll) with the cracker used up (msg.use, the ledger's word, objects_uses.go). Both count Pop Idol (273-274).
+ */
+function crackerOnlinePrize(engine, kind, msg) {
+  if (kind === 'note') {
+    const cls = msg?.c === 'glitchmas_cracker_factoid' ? 'glitchmas_cracker_factoid' : 'glitchmas_cracker_joke';
+    const note = crackerNote(noteRng(cls));
+    addItem(engine.inv, cls, 1);
+    state.notes ||= [];
+    state.notes.push({ cls: note.classTsid, title: note.title, body: note.body });
+    if (msg?.text) engine.pushActivity?.(String(msg.text));
+    if (msg?.prize) engine.pushActivity?.(String(msg.prize));
+  } else {
+    const use = msg?.use;
+    const take = use?.op ? engine.query?.('ledgerReceipt', String(use.op), engine) !== false : true;
+    if (take) removeItem(engine.inv, 'glitchmas_cracker', 1);
+    if (cracker?.grabbed) crackerOnlineEnd(engine);
+    const result = createDropResult(CRACKER.table);
+    for (const it of Array.isArray(msg?.items) ? msg.items : []) {
+      const n = Math.floor(Number(it?.n) || 0);
+      if (typeof it?.c === 'string' && /^[a-z0-9_]{1,64}$/.test(it.c) && n > 0 && n <= 100) result.items.push({ classTsid: it.c, qty: n, table: CRACKER.table });
+    }
+    payDrop(engine, result, { source: 'glitchmas_cracker' });
+    if (msg?.text) engine.pushActivity?.(String(msg.text));
+  }
+  state.crackersOpened += 1;
+  engine.achievement?.(CRACKER.counter, 1);
+  engine.refreshPack?.();
+  publish(engine);
+  engine.save?.();
+  return true;
 }
 
 /**
@@ -1675,6 +1748,24 @@ export const seasonsFeature = {
     return line;
   },
 
+  /** #1257: features/cracker-mp-feature.js tells the online pull's grab, end and prizes. */
+  crackerOnlineGrab(engine) {
+    return crackerOnlineGrab(engine) || null;
+  },
+
+  crackerOnlineEnd(text, engine) {
+    return crackerOnlineEnd(engine, text) || null;
+  },
+
+  crackerOnlinePrize(kind, msg, engine) {
+    return crackerOnlinePrize(engine, kind, msg);
+  },
+
+  /** Is your cracker waiting online (not yet grabbed)? */
+  crackerOnlineWaiting() {
+    return cracker?.online && !cracker.grabbed ? true : null;
+  },
+
   onStreetEnter(street, engine) {
     refreshSeason(engine, true);
     eatQaSetup(engine);
@@ -1691,6 +1782,8 @@ export const seasonsFeature = {
     clearSnow();
     cracker?.art?.stop();
     if (cracker) cracker.art = null;
+    // #1257 onPlayerExit 369-372: leaving the street ends an online pull (the server takes it down for the street).
+    if (cracker?.online && !cracker.grabbed) cracker = null;
     if (carving?.toolSprite && !carving.toolSprite.destroyed) carving.toolSprite.destroy();
     if (carving) carving.toolSprite = null;
     spawnedFor = null;
