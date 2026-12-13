@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=61693cd5';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=0f3aaf0e';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=08ad4844';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=907398fd';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -125,7 +125,7 @@ import {
   releaseIlmenskieJones,
   rememberIlmenskieSource,
 } from './js/ilmenskie-quest.js?v=e7220e60';
-import { collisionTeleportersOn } from './js/collision-teleporters.js?v=50e123f7';
+import { collisionTeleportersOn } from './js/collision-teleporters.js?v=323c8309';
 import {
   LEGALIZE_ALLEY_EXIT_PROMPT_MS,
   LEGALIZE_BACK_ALLEY_BEATS,
@@ -1323,7 +1323,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=151b8014';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=15226fc6';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';

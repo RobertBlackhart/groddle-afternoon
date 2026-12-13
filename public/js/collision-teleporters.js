@@ -113,6 +113,22 @@ export const INTATE_TREATS_TSID = 'GHFR6PV2Q2D24KJ';
  */
 export const CORRIDOR_FIVE_TSID = 'GTJ10M515812V0C';
 
+/**
+ * Umbra's way out (register G887, left open; Austin 2026-12-13: wire it as in Glitch). Umbra
+ * (LDOSHD9J6NT2HUJ.xml 5: no_teleportation, kept) has no door or post: it is entered by the locked
+ * doors in Seeyam Far (key 2, arriving on the bottom floor, Umbra 1770, 1423) and Gimbap Bop (key 5,
+ * arriving on the top floor, 1574, 330), and its file holds four Collision-triggered Teleporters
+ * (523-538: IDOEMQ87TST23R4, IDO9T6TRRST2QUB and IDO9L60GJST27K5, T2; IDOVRL72HUC3HFG, C3, is
+ * Penumbra's, js/penumbra.js). Its events name the two ways in: enter_from_bottom and enter_from_top
+ * (14-60, each shutting a wall and a sky deco the later edits deleted). So the bottom one led back to
+ * Seeyam Far and the top one to Gimbap Bop, each by the door that leads in. Which objref was which,
+ * and the third T2's purpose, are not on record; the boxes' x/y are ours: each stands at the end of
+ * the floor its door lands you on, clear of the landing, and puts you in front of that door.
+ */
+export const UMBRA_TSID = 'GDOSHD9J6NT2HUJ';
+export const SEEYAM_FAR_TSID = 'GIFJ9M178082JAO';
+export const GIMBAP_BOP_TSID = 'GA54VETILKR26N1';
+
 // Screen space (street x + 3000, y + 1000), bottom-centre: the passage floor (plat_1351189425427,
 // y -448..-444) from x 2860 to the street's end, up to its ceiling (plat_1351202243944, y -605).
 export const WIRED_TELEPORTERS = Object.freeze([
@@ -222,6 +238,34 @@ export const WIRED_TELEPORTERS = Object.freeze([
     arrive: Object.freeze({ x: 3350, y: 1049 }),
     why: 'The dark floor under the walkway, at its right end, back up onto the walkway beside the C6W door (footage OT-ogX7zIEo 12:31-12:34).',
   }),
+  // Umbra screen space is world + (1000, 1500): the bottom floor (plat_1335223030472, y 1423) runs
+  // x 3..1999; the top floor (plat_1335376529751, y 330) runs to the wall at x 1790.
+  // Seeyam Far is world + (750, 2400): its Umbra door (door_1335399758054) at x 148, on the floor at
+  // y 730 (plat_1311890790446). Gimbap Bop is world + (3000, 1000): its Umbra door
+  // (door_1335399057837) at x 3095, on the floor at y 778 (plat_1335399057838).
+  Object.freeze({
+    id: 'umbra_bottom_to_seeyam_far',
+    objref: null,
+    from: UMBRA_TSID,
+    to: SEEYAM_FAR_TSID,
+    label: 'Seeyam Far',
+    box: Object.freeze({ x: 1940, y: 1423, w: 120, h: 170 }),
+    arrive: Object.freeze({ x: 148, y: 730 }),
+    why: 'The bottom floor\'s right end (enter_from_bottom: the Seeyam Far door lands you here) back to the front of Seeyam Far\'s Umbra door.',
+    // no_teleportation: the street map offers no shortcut out (hidden-floors-feature mapShowsTeleporter).
+    secret: true,
+  }),
+  Object.freeze({
+    id: 'umbra_top_to_gimbap_bop',
+    objref: null,
+    from: UMBRA_TSID,
+    to: GIMBAP_BOP_TSID,
+    label: 'Gimbap Bop',
+    box: Object.freeze({ x: 1730, y: 330, w: 100, h: 160 }),
+    arrive: Object.freeze({ x: 3095, y: 778 }),
+    why: 'The top floor\'s right end, against its wall (enter_from_top: the Gimbap Bop door lands you on this floor), to the front of Gimbap Bop\'s Umbra door.',
+    secret: true,
+  }),
 ]);
 
 const sameTsid = (a, b) => String(a || '').slice(1) === String(b || '').slice(1);
@@ -255,7 +299,7 @@ export const TELEPORTER_CENSUS = Object.freeze([
   row('GLI23D3LDHD1FQA', 'Northwest Passage', 1, 'wired', 'js/wintry-portal.js: the snowy oval to Wintry Place', 'boxes'),
   row('GDOHDJ84BST2UI2', 'Oppidan Avenue', 4, 'wired', 'js/seam-teleporters.js (G620): the four alcoves', 'boxes'),
   row('GHVP7QOKT403F5Q', 'Purplysa', 17, 'wired', 'puzzle-triggers.json: the 17 crystal clusters, respawn hazards', 'puzzle'),
-  row('GDOSHD9J6NT2HUJ', 'Umbra', 4, 'wired', 'js/penumbra.js: the way in and out of Penumbra', 'puzzle'),
+  row(UMBRA_TSID, 'Umbra', 4, 'here', 'WIRED_TELEPORTERS: the bottom floor to Seeyam Far, the top floor to Gimbap Bop (G887, Austin 2026-12-13); js/penumbra.js: the way in and out of Penumbra; the third T2 not on record'),
   row('GIFPV9EMLT72DP4', 'unnnn', 2, 'wired', 'js/tower-mid-rooms.js STOOT_TELEPORTER_ID: out of the crawlspace', 'room'),
   row('GNVV9IM8PL4301V', "A Summer's Day", 1, 'wired', 'js/summers-day.js and puzzle-triggers.json: the quest room\'s exit', 'puzzle'),
   row('GHFRK14DDU53RQQ', "A L'il Animal Kinship", 1, 'wired', 'js/skillquest-ak.js: the EXIT, the newxp finish box', 'room'),

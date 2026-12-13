@@ -288,9 +288,11 @@ export const COLOUR_LEVEL_STREETS = Object.freeze([
 ]);
 /**
  * G887: puzzle streets with no road back to Ur (tests/puzzle-dead-ends.test.js checks the list
- * against signpost-graph.json): the colour levels, and Umbra and Penumbra, whose way out was one of
- * Umbra's Collision-triggered Teleporters, archived without a target (js/penumbra.js header,
- * js/collision-teleporters.js). /stuck and the Map card's Leave take you out of these.
+ * against signpost-graph.json): the colour levels, and Umbra and Penumbra, whose way out is one of
+ * Umbra's Collision-triggered Teleporters (js/penumbra.js header). /stuck and the Map card's Leave
+ * take you out of these. Since Austin 2026-12-13 Umbra's top and bottom teleporters lead to Gimbap
+ * Bop and Seeyam Far (js/collision-teleporters.js): roads for the dead-end EXIT (none shows there),
+ * not signposts, so /stuck and Leave stay.
  */
 export const NO_EXIT_PUZZLE_STREETS = Object.freeze([
   ...COLOUR_LEVEL_STREETS,

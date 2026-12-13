@@ -16,7 +16,7 @@ import {
   showExitDoor,
   stepTriggers,
   triggerHit,
-} from '../public/js/puzzle-triggers.js?v=d15870cd';
+} from '../public/js/puzzle-triggers.js?v=7a6034de';
 import {
   createEventRuntime,
   dueEventTimers,
@@ -249,7 +249,7 @@ describe('gut tubes', () => {
   });
 
   test('a phone flips with its Jump button, and the toasts name it (Greyving Grays chat "stuck", 2026-11-13)', async () => {
-    const { puzzleToast } = await import('../public/js/features/puzzles-feature.js?v=f7d0791f');
+    const { puzzleToast } = await import('../public/js/features/puzzles-feature.js?v=15b0a667');
     const src = readFileSync(join(root, 'public/js/features/puzzles-feature.js'), 'utf8');
     // The phone has no Space key: its Jump button sends TOUCH_JUMP_EVENT (game.js installTouchControls).
     assert.match(src, /window\.addEventListener\(TOUCH_JUMP_EVENT, \(\) => flipGravity\(engine\)\);/);

@@ -17,11 +17,11 @@ import { loadStreetIndexObject } from '../public/js/street-loader.js?v=7ce163c8'
 import { STRAY_FALLBACK_TSID, streetsReachingUr } from '../public/js/quest-instance.js?v=e483cf26';
 import { ROOM_STREETS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { FIRST_SKILLS } from '../public/js/newxp.js?v=f25543e2';
-import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS } from '../public/js/puzzle-triggers.js?v=d15870cd';
-import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=ab200619';
+import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS } from '../public/js/puzzle-triggers.js?v=7a6034de';
+import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=079f7e03';
 import { midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=c9836be4';
-import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=151b8014';
-import { puzzlesFeature as pz } from '../public/js/features/puzzles-feature.js?v=f7d0791f';
+import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=15226fc6';
+import { puzzlesFeature as pz } from '../public/js/features/puzzles-feature.js?v=15b0a667';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=d8115301';
 import { subwayFeature } from '../public/js/features/subway-feature.js?v=0dddf966';
 import { interrogationRoomFeature } from '../public/js/features/interrogation-room-feature.js?v=23ccbd33';
@@ -132,13 +132,13 @@ describe('which streets are dead ends (js/dead-ends.js urReach)', () => {
     assert.equal(urReach(null), null);
   });
 
-  it('covers every kind with no list: quest rooms, practice streets, colour levels, Umbra, Penumbra, hub 28', () => {
+  it('covers every kind with no list: quest rooms, practice streets, colour levels, Penumbra, hub 28', () => {
     const want = [
       ...Object.values(ROOM_STREETS).flat(),
       ...FIRST_SKILLS.map((s) => s.street).filter(Boolean),
       ...COLOUR_LEVEL_STREETS,
-      ...NO_EXIT_PUZZLE_STREETS,
-      UMBRA,
+      // Umbra's teleporters are its roads (G887, below); /stuck and Leave still list it.
+      ...NO_EXIT_PUZZLE_STREETS.filter((t) => t !== UMBRA),
       PENUMBRA,
       MARKET_ST,
       INTERROGATION,
@@ -149,6 +149,8 @@ describe('which streets are dead ends (js/dead-ends.js urReach)', () => {
     const hub28Dead = hub28.filter((t) => dead.includes(t));
     assert.ok(hub28Dead.length >= 10, `Old Groddle Forest: ${hub28Dead.length} link-only streets`);
     assert.ok(!dead.includes(HECHEY));
+    // G887 (Austin 2026-12-13): Umbra's teleporters lead to Seeyam Far and Gimbap Bop, its own way out.
+    assert.ok(!dead.includes(UMBRA), 'Umbra has its teleporters');
     assert.ok(!isDeadEndTsid('RH_HOME_EXT', ur), 'a home is never one');
     assert.ok(!isDeadEndTsid('QI_MENTAL_BLOCK_MAIN', ur), 'a scene is never one');
     assert.ok(!isDeadEndTsid(EZ, null), 'unknown until the graph is in');

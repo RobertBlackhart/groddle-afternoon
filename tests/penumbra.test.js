@@ -22,7 +22,7 @@ import {
   penumbraStreet,
   windowOrbs,
 } from '../public/js/penumbra.js?v=2c483399';
-import { autoplaySteps, normalizePuzzleData, quoinsInReach, stepTriggers } from '../public/js/puzzle-triggers.js?v=d15870cd';
+import { autoplaySteps, normalizePuzzleData, quoinsInReach, stepTriggers } from '../public/js/puzzle-triggers.js?v=7a6034de';
 import { createEventRuntime, dueEventTimers, runLocationEvent } from '../public/js/location-events.js?v=38d93b15';
 import { collectQuoin, createQuoinState } from '../public/js/quoins.js?v=fe52a97e';
 

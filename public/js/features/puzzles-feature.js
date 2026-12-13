@@ -97,7 +97,7 @@ import {
   showExitDoor,
   stepTriggers,
   triggerDistance,
-} from '../puzzle-triggers.js?v=d15870cd';
+} from '../puzzle-triggers.js?v=7a6034de';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=3876d3b4';
 import { partySpaceForStreet } from '../party-spaces.js?v=8cae3d19';

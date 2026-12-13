@@ -8,7 +8,7 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { AINT_THAT_DRY_TSID, CHITI_TIGA_TSID, HARRISA_HARA_TSID, SHIM_SHIRI_TSID, SNOWED_IN_TSID, TELEPORTER_CENSUS, WIRED_TELEPORTERS, YELLOW_YAWNING_TSID, collisionTeleportersOn } from '../public/js/collision-teleporters.js?v=50e123f7';
+import { AINT_THAT_DRY_TSID, CHITI_TIGA_TSID, HARRISA_HARA_TSID, SHIM_SHIRI_TSID, SNOWED_IN_TSID, TELEPORTER_CENSUS, WIRED_TELEPORTERS, YELLOW_YAWNING_TSID, collisionTeleportersOn } from '../public/js/collision-teleporters.js?v=323c8309';
 import { SNOWED_IN_TSID as REBUILT_SNOWED_IN_TSID } from '../public/js/rebuilt-rooms.js?v=b4dafbff';
 import { reachStreet } from '../public/js/builder/reach-graph.js?v=93898b5e';
 import { inTeleporter } from '../public/js/hidden-floors.js?v=346d686d';
@@ -48,7 +48,7 @@ describe('G681: every Collision-triggered Teleporter is accounted for', () => {
       if (r.state === 'here') assert.ok(collisionTeleportersOn(r.tsid).length, `${r.label} wired here`);
     }
     const by = (state) => TELEPORTER_CENSUS.filter((r) => r.state === state).length;
-    assert.deepEqual([by('wired'), by('stand-in'), by('here'), by('inert')], [17, 3, 7, 8]);
+    assert.deepEqual([by('wired'), by('stand-in'), by('here'), by('inert')], [16, 3, 8, 8]);
   });
 
   it('no inert one sits on a street a plain jump can get stuck on', () => {

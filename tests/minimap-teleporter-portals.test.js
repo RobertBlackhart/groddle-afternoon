@@ -20,7 +20,7 @@ import { NARAKA_TELEPORTERS } from '../public/js/hell.js?v=542c0e6f';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { CAVE_PIT_TELEPORTERS } from '../public/js/cave-pit.js?v=85aad63f';
 import { SEAM_TELEPORTERS } from '../public/js/seam-teleporters.js?v=09d11340';
-import { WIRED_TELEPORTERS, AINT_THAT_DRY_TSID, CHITI_TIGA_TSID } from '../public/js/collision-teleporters.js?v=50e123f7';
+import { WIRED_TELEPORTERS, AINT_THAT_DRY_TSID, CHITI_TIGA_TSID } from '../public/js/collision-teleporters.js?v=323c8309';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

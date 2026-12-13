@@ -76,7 +76,7 @@ import { narakaTeleportersOn } from '../hell.js?v=542c0e6f';
 import { wintryPortalTeleportersOn } from '../wintry-portal.js?v=1437deda';
 import { cavePitTeleportersOn } from '../cave-pit.js?v=85aad63f';
 import { seamTeleportersOn } from '../seam-teleporters.js?v=09d11340';
-import { WIRED_TELEPORTERS, collisionTeleportersOn } from '../collision-teleporters.js?v=50e123f7';
+import { WIRED_TELEPORTERS, collisionTeleportersOn } from '../collision-teleporters.js?v=323c8309';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { teleportWithinStreet } from '../within-street.js?v=5ce33cdf';
 

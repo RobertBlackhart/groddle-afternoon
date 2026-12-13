@@ -29,7 +29,7 @@ import assert from 'node:assert/strict';
 import { GUTS, RAW, enterGut, gutArrivals, loadStreet, passesThrough } from './gut-sweep.js';
 import { reachStreet } from '../public/js/builder/reach-graph.js?v=93898b5e';
 import { GUT_ROOF_LINES } from '../public/js/gut-gravity.js?v=a4f3939b';
-import { triggerHit } from '../public/js/puzzle-triggers.js?v=d15870cd';
+import { triggerHit } from '../public/js/puzzle-triggers.js?v=7a6034de';
 import { shippedArrivals } from '../tools/builder/calibrate.mjs';
 import { shippedStreetFiles } from '../tools/builder/validator-context.mjs';
 

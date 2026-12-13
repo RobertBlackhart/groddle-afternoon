@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { CONTRABAND, SMUGGLING_QUEST } from '../public/js/smuggling.js?v=2fde7da3';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=7ce163c8';
 import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=5958248b';
-import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=3f450312';
+import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=edd30771';
 import { createInventory, addItem } from '../public/js/inventory.js?v=a765eb41';
 
 const PUB = join(import.meta.dirname, '..', 'public');
