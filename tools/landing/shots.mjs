@@ -1,5 +1,5 @@
 /**
- * The home page's screenshots (public/landing/hero.webp, the eight
+ * The home page's screenshots (public/landing/hero.webp, the twelve
  * card-*.webp, the phone-*, home-* and look-* shots), each with a full-size copy for the home page's photo viewer
  * (public/landing/full/<name>.webp, 1920 wide, loaded only when a photo is
  * opened), captured from the game one at a time under the one-browser lock
@@ -69,17 +69,17 @@ export const SHOTS = Object.freeze({
     bytes: 100000, wait: 10000, storage: { 'groddle.zoom': '0.5' },
   },
   // The herb garden on Hechey Track, the fruit tree and a piggy to the right.
-  grow: { ...CARD, route: `${Q}&prompt=off&timedemo=day&streetdemo=${HECHEY}&streetx=3490`, bytes: 39000, wait: 10000 },
+  grow: { ...CARD, route: `${Q}&season=none&prompt=off&timedemo=day&streetdemo=${HECHEY}&streetx=3490`, bytes: 39000, wait: 10000 },
   // The metal rock by the fruit tree, Scribe's Weald's signpost to the right.
-  mine: { ...CARD, route: `${Q}&prompt=off&timedemo=day&rockdemo=metal`, bytes: 39000, wait: 10000 },
+  mine: { ...CARD, route: `${Q}&season=none&prompt=off&timedemo=day&rockdemo=metal`, bytes: 39000, wait: 10000 },
   // Winter Walk's snowy cliffs and icicles, the quest's timer card over them.
-  quests: { ...CARD, route: `${Q}&questdemo=winter`, bytes: 64000, wait: 14000 },
+  quests: { ...CARD, route: `${Q}&season=none&questdemo=winter`, bytes: 64000, wait: 14000 },
   // The Rook swoops low over the climbing tree on Hechey Track, its health badge top right.
   // 18 s: past the red ROOK ATTACK! flash, its wings spread on the swoop.
-  rook: { ...CARD, route: `${Q}&prompt=off&timedemo=day&rookdemo=attack&rookfx=swoop`, bytes: 34000, wait: 18000 },
+  rook: { ...CARD, route: `${Q}&season=none&prompt=off&timedemo=day&rookdemo=attack&rookfx=swoop`, bytes: 34000, wait: 18000 },
   // Grab 'Em Good, mid-race: the scores, the lead timer and Leave race. 26 s: past READY? 3 2 1 GO!, and
   // the last quoin's "+10 mood" clear of the Glitch's face.
-  races: { ...CARD, route: `${Q}&racedemo=grab_em_good&raceassist=1&raceautoplay=1`, bytes: 48500, wait: 26000 },
+  races: { ...CARD, route: `${Q}&season=none&racedemo=grab_em_good&raceassist=1&raceautoplay=1`, bytes: 48500, wait: 26000 },
   // A House Radio standing in the house, playing (the house furnished as the decorate demo leaves it).
   music: {
     ...CARD, frame: 'root', viewport: [1280, 545], viewh: 0, hide: CARD_HIDE,
@@ -95,7 +95,17 @@ export const SHOTS = Object.freeze({
   },
   // The imagination shop: three upgrade cards to choose from. Its footer is hidden: the panel is
   // taller than the street view, and a cut-off button would show.
-  skills: { ...CARD, route: `${Q}&imgdemo=1&imglevel=12`, bytes: 47500, wait: 10000, hide: `${CARD_HIDE}, .img-foot` },
+  skills: { ...CARD, route: `${Q}&season=none&imgdemo=1&imglevel=12`, bytes: 47500, wait: 10000, hide: `${CARD_HIDE}, .img-foot` },
+  // The four cards added 2026-12-13 (lane sitecopy). On every card but Seasons, season=none keeps a capture
+  // taken in a holiday's dates (snow, candy canes, a Zilloween pumpkin) from dressing a card not about it.
+  // A group's hall street with both upgrades built (the solo hall demo, js/hall-demo.js: the "mansion"), by its shrine.
+  halls: { ...CARD, route: `${Q}&season=none&prompt=off&timedemo=day&halldemo=mansion&hallstart=shrine`, bytes: 48000, wait: 14000 },
+  // The hall Library's reading room, its three bays of shelves (halllib=built).
+  books: { ...CARD, route: `${Q}&season=none&prompt=off&timedemo=day&halldemo=built&hallstart=library&halllib=built`, bytes: 48000, wait: 14000 },
+  // Glitchmas on Groddle Forest Junction, where the town tree goes up: a candy cane by the signpost.
+  seasons: { ...CARD, route: `${Q}&prompt=off&season=glitchmas&timedemo=dusk&streetdemo=GLI3272LOTD1B1F&streetx=130`, bytes: 55000, wait: 14000 },
+  // The red AFLC frog bringing an auction purchase by mail, holding its yoga pose.
+  trade: { ...CARD, route: `${Q}&season=none&prompt=off&timedemo=day&maildemo=auction&mailautoplay=hold`, bytes: 42000, wait: 15000 },
 
   // Play on your phone: the game itself at a phone's size, as a phone that took the full game
   // plays it (the phone gate's device 'phone': the stick, Act, Jump and the phone's layout),
