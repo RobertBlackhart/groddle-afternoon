@@ -973,7 +973,7 @@ import { createHomeNightFlag, createHomeNightView, enableHomeNight, homeNightSco
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=98daf61b';
 import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=d6957e94';
 import { indoorReason } from './js/indoors.js?v=b1645f19';
-import { pinnedClock, skyOrbOptions } from './js/sky-orb.js?v=3112f70d';
+import { pinnedClock, skyOrbOptions } from './js/sky-orb.js?v=c5ccbdec';
 import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=d1f70b26';
 import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=b39767e7';
 import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=ef7f209c';

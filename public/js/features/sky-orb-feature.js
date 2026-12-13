@@ -30,7 +30,7 @@ import {
   skyOrbReason,
   skyOrbsAt,
   streetOwnOrb,
-} from '../sky-orb.js?v=3112f70d';
+} from '../sky-orb.js?v=c5ccbdec';
 
 export const SKY_ORB_FEATURE_ID = 'sky-orb';
 
@@ -239,7 +239,7 @@ function draw(layer, options, hour) {
   const w = layer.viewW || 0;
   const h = layer.viewH || 0;
   if (!(w > 0 && h > 0)) return hide();
-  const sky = { layerX: layer.layerX, layerY: layer.layerY, layerW: layer.layerW, layerH: layer.layerH, vpW: w, vpH: h };
+  const sky = { layerX: layer.layerX, layerY: layer.layerY, layerW: layer.layerW, layerH: layer.layerH, vpW: w, vpH: h, camX: layer.camX, streetW: layer.streetW, depth: options?.depth };
   const up = skyOrbsAt(hour);
   run.shown = [];
   for (const name of ['sun', 'moon']) {

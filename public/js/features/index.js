@@ -289,7 +289,7 @@ import { newUrPartyFeature } from './new-ur-party-feature.js?v=b6f8fefc'; FEATUR
 import { meteorShowerFeature } from './meteor-shower-feature.js?v=60f7df27'; FEATURES.push(meteorShowerFeature);
 import { rooftopFeature } from './rooftop-feature.js?v=6b66a8c5'; FEATURES.push(rooftopFeature);
 // SKY ORB (preview, lane skyorb): a sun and moon crossing the sky, only with ?skyorb=1 (off for players).
-import { skyOrbFeature } from './sky-orb-feature.js?v=d5055a4c'; FEATURES.push(skyOrbFeature);
+import { skyOrbFeature } from './sky-orb-feature.js?v=71480a0c'; FEATURES.push(skyOrbFeature);
 // #949: the Extremely Rare Items Vendor on Haqiq Cedony at night (ours): solo by the clock, online the server's word.
 import { rareVendorFeature } from './rare-vendor-feature.js?v=6483d20f'; FEATURES.push(rareVendorFeature);
 // Austin 2026-12-09: the rare vendor's counted rows (99 Imitation Grichmas Yetis): solo per save, online the world's.

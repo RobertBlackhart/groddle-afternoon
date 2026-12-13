@@ -105,7 +105,23 @@ export function skyOrbOptions(get) {
   const style = SKY_ORB_STYLES.includes(read('skyorbstyle')) ? read('skyorbstyle') : SKY_ORB_DEFAULTS.style;
   const size = Object.prototype.hasOwnProperty.call(SKY_ORB_SIZES, read('skyorbsize')) ? read('skyorbsize') : SKY_ORB_DEFAULTS.size;
   const phase = SKY_ORB_PHASES.includes(read('skyorbmoon')) ? read('skyorbmoon') : null;
-  return { style, size, phase, hour: skyOrbHour(read('skyorbtime')), panel: ON.test(read('skyorbpanel')) };
+  return { style, size, phase, hour: skyOrbHour(read('skyorbtime')), panel: ON.test(read('skyorbpanel')), depth: skyOrbDepth(read('skyorbdepth')) };
+}
+
+/**
+ * How much of the camera's travel the sun or moon moves against, sideways (Austin 2026-12-12: it must stay put in the
+ * world, not follow you, and walking should reveal it from behind a tree). A slow depth of its own, a fifth of the
+ * camera's travel, keeps it far off and in view over most of a long street; the street's farthest painted layer
+ * (`?skyorbdepth=layer`, about 0.83 on most streets) carried it out of view on long streets and narrow phones.
+ */
+export const ORB_DEPTH = 0.2;
+
+/** PURE: the depth flag's text: 'layer' (ride the farthest painted layer), a number 0 to 1, or the default. */
+export function skyOrbDepth(text) {
+  const s = String(text ?? '').trim().toLowerCase();
+  if (s === 'layer') return 'layer';
+  if (/^(0(\.\d+)?|1(\.0+)?|\.\d+)$/.test(s)) return Number(s);
+  return ORB_DEPTH;
 }
 
 /** PURE: a pinned game hour (0 to 24, fractions allowed: 6.5 is 6:30) from the flag's text, or null. */
@@ -175,12 +191,17 @@ export function skyOrbsAt(hour) {
  * layer's bottom by (1 - at.y) view heights. So the body moves on screen exactly as that layer does: the layer's
  * own parallax, both ways. No layer (0 x 0): the view itself, as a fallback.
  */
-export function orbInSky(at, { layerX = 0, layerY = 0, layerW = 0, layerH = 0, vpW = 0, vpH = 0 } = {}) {
+export function orbInSky(at, { layerX = 0, layerY = 0, layerW = 0, layerH = 0, vpW = 0, vpH = 0, camX = 0, streetW = 0, depth = ORB_DEPTH } = {}) {
   const w = layerW > 0 ? layerW : vpW;
   const h = layerH > 0 ? layerH : vpH;
   const x0 = layerW > 0 ? layerX : 0;
   const y0 = layerH > 0 ? layerY : 0;
-  return { x: x0 + (Number(at?.x) || 0) * w, y: y0 + h - (1 - (Number(at?.y) || 0)) * vpH };
+  const y = y0 + h - (1 - (Number(at?.y) || 0)) * vpH;
+  if (depth === 'layer') return { x: x0 + (Number(at?.x) || 0) * w, y };
+  // Its own depth: across the view by the hour with the camera at the street's middle, and against the camera's
+  // travel from there by `depth`, so walking moves it the other way, slowly, like something very far off.
+  const mid = streetW > vpW ? (streetW - vpW) / 2 : 0;
+  return { x: (Number(at?.x) || 0) * vpW - ((Number(camX) || 0) - mid) * (Number(depth) || 0), y };
 }
 
 /** PURE: the sun or moon deco a street paints in its own art (OWN_ORB_DECOS), or null. */

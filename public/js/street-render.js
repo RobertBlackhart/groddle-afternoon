@@ -5001,6 +5001,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
         layerY: far.y - camY,
         layerW: far.w,
         layerH: far.h,
+        streetW: W,
       });
     }
     if (skyMeteors) {

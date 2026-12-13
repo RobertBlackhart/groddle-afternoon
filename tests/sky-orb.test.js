@@ -17,6 +17,8 @@ import {
   moonPhaseForDay,
   orbArtFor,
   orbInSky,
+  ORB_DEPTH,
+  skyOrbDepth,
   orbProgress,
   pinnedClock,
   skyOrbHour,
@@ -24,10 +26,10 @@ import {
   skyOrbReason,
   skyOrbsAt,
   streetOwnOrb,
-} from '../public/js/sky-orb.js?v=3112f70d';
+} from '../public/js/sky-orb.js?v=c5ccbdec';
 import { indoorReason } from '../public/js/indoors.js?v=b1645f19';
 import { skyFollowsClock } from '../public/js/sky-clock.js?v=98daf61b';
-import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=d5055a4c';
+import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=71480a0c';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));
@@ -59,12 +61,12 @@ describe('sky orb: off by default', () => {
   });
 
   it('the flag on gives the defaults, and each variant reads', () => {
-    assert.deepEqual(skyOrbOptions(params('skyorb=1')), { style: 'classic', size: 'm', phase: null, hour: null, panel: false });
+    assert.deepEqual(skyOrbOptions(params('skyorb=1')), { style: 'classic', size: 'm', phase: null, hour: null, panel: false, depth: 0.2 });
     assert.deepEqual(
       skyOrbOptions(params('skyorb=1&skyorbstyle=classic&skyorbsize=l&skyorbmoon=crescent&skyorbtime=19.5&skyorbpanel=1')),
-      { style: 'classic', size: 'l', phase: 'crescent', hour: 19.5, panel: true },
+      { style: 'classic', size: 'l', phase: 'crescent', hour: 19.5, panel: true, depth: 0.2 },
     );
-    assert.deepEqual(skyOrbOptions(params('skyorb=1&skyorbstyle=neon&skyorbsize=xl&skyorbmoon=gibbous&skyorbtime=noon')), { style: 'classic', size: 'm', phase: null, hour: null, panel: false });
+    assert.deepEqual(skyOrbOptions(params('skyorb=1&skyorbstyle=neon&skyorbsize=xl&skyorbmoon=gibbous&skyorbtime=noon')), { style: 'classic', size: 'm', phase: null, hour: null, panel: false, depth: 0.2 });
   });
 
   it('without the flag the feature asks for no sky, makes no layer and draws nothing', () => {
@@ -184,7 +186,7 @@ describe('sky orb: its place follows the clock', () => {
       layerY: (camY / (street.h - vp.h)) * (vp.h - layer.h) - 0,
     });
     const noon = sun((SUN_HOURS.rise + SUN_HOURS.set) / 2);
-    const place = (camX, camY) => orbInSky(noon, { ...layerAt(camX, camY), layerW: layer.w, layerH: layer.h, vpW: vp.w, vpH: vp.h });
+    const place = (camX, camY) => orbInSky(noon, { ...layerAt(camX, camY), layerW: layer.w, layerH: layer.h, vpW: vp.w, vpH: vp.h, depth: 'layer' });
     // Walking 500 px right moves it left by the layer's own parallax, (5160 - 1000) / (6000 - 1000) of the walk.
     const k = (layer.w - vp.w) / (street.w - vp.w);
     const a = place(2000, 400);
@@ -197,12 +199,27 @@ describe('sky orb: its place follows the clock', () => {
     // With the camera on the ground (the street's bottom) the arc stands where the view's arc did.
     assert.ok(Math.abs(place(2000, street.h - vp.h).y - noon.y * vp.h) < 1e-9);
     // Over its day it crosses the layer from the east end to the west end, so it is off view from parts of a long street.
-    const morning = orbInSky(sun(7), { ...layerAt(0, 400), layerW: layer.w, layerH: layer.h, vpW: vp.w, vpH: vp.h });
-    const evening = orbInSky(sun(19.5), { ...layerAt(0, 400), layerW: layer.w, layerH: layer.h, vpW: vp.w, vpH: vp.h });
+    const morning = orbInSky(sun(7), { ...layerAt(0, 400), layerW: layer.w, layerH: layer.h, vpW: vp.w, vpH: vp.h, depth: 'layer' });
+    const evening = orbInSky(sun(19.5), { ...layerAt(0, 400), layerW: layer.w, layerH: layer.h, vpW: vp.w, vpH: vp.h, depth: 'layer' });
     assert.ok(morning.x > 0 && morning.x < vp.w, 'the morning sun over the street\'s east (left) end');
     assert.ok(evening.x > vp.w, 'the evening sun out of view from the east end');
     // No layer: the view itself.
     assert.deepEqual(orbInSky({ x: 0.5, y: 0.25 }, { vpW: 800, vpH: 400 }), { x: 400, y: 100 });
+  });
+
+  it('by default sits at its own slow depth: in view mid-street, drifting a fifth of a walk the other way (Austin 2026-12-12)', () => {
+    const street = { w: 6000 };
+    const vp = { w: 400, h: 700 };
+    const opts = (camX) => ({ vpW: vp.w, vpH: vp.h, camX, streetW: street.w });
+    const at = { x: 0.3, y: 0.4 };
+    const mid = (street.w - vp.w) / 2;
+    assert.equal(orbInSky(at, opts(mid)).x, 0.3 * vp.w);
+    const walked = orbInSky(at, opts(mid + 500)).x - orbInSky(at, opts(mid)).x;
+    assert.ok(Math.abs(walked + 500 * ORB_DEPTH) < 1e-9, `walk 500 moved it ${walked}`);
+    assert.equal(ORB_DEPTH, 0.2);
+    assert.equal(skyOrbDepth('layer'), 'layer');
+    assert.equal(skyOrbDepth('0.35'), 0.35);
+    assert.equal(skyOrbDepth('far'), ORB_DEPTH);
   });
 
   it('the moon\'s phase, and each style\'s art (Tiny Speck decos where a look has one)', () => {
