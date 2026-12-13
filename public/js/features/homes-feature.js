@@ -356,7 +356,7 @@ import { attachLitFrame, hasLitFrame, setLampLit } from '../lamp-lit.js?v=546531
 import { markHomeLight } from '../home-night.js?v=3340dddb';
 import { LIGHT_TEXT, canUnderLight, hasUnderLight, lightPickerRows, mayTendLights, ownLightOf, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, setUnderLight } from '../home-lights.js?v=b4d4943f';
 import { FIREPLACE_TEXT, fireVerb, fireplaceGlowLevel, fireplaceLit, isFireplace, setFireplaceLit } from '../home-fireplace.js?v=d9ea6272';
-import { YARD_MAX_PIECES, YARD_PIECE_TEXT, goesOutdoors, indoorStyleOf, isYardPiece, yardPieceCount, yardRefusal, yardRefusalText, yardSpan, yardX } from '../home-campfire.js?v=7c976316';
+import { YARD_FIXED_CLASSES, YARD_MAX_PIECES, YARD_PIECE_TEXT, goesOutdoors, yardFixedSpans, indoorStyleOf, isYardPiece, yardPieceCount, yardRefusal, yardRefusalText, yardSpan, yardX } from '../home-campfire.js?v=2e76b26c';
 import { attachFireplaceFire } from '../fireplace-view.js?v=60bb5a55';
 import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurnitureAnimReducedMotion, tickFurnitureAnims } from '../furniture-anim.js?v=98f7d683';
 import { attachHouseFlames, houseFlamesState, tickHouseFlames } from '../house-flames.js?v=c0cbb411';
@@ -1025,10 +1025,32 @@ function furnitureYard() {
     const Y = treehouseYard();
     const gate = treehouseBackGate();
     const right = Y.right <= 0 ? Y.right : Math.min(Y.right, TREEHOUSE.back.wallX);
-    return yardSpan({ left: gate.x + gate.half, right, y: Y.floorY, spans: yardCultSpans(treeYardCult()) }, TREEHOUSE.x0);
+    const ground = { left: gate.x + gate.half, right, y: Y.floorY };
+    return yardSpan({ ...ground, spans: [...yardCultSpans(treeYardCult()), ...yardThingSpans(ground)] }, TREEHOUSE.x0);
   }
-  if (inHouse() && roomX0() > 0) return yardSpan({ left: 0, right: roomX0() - YARD_DROP_EDGE, y: BACK_YARD_GROUND_Y, spans: yardCultSpans(backCult) }, roomX0());
+  if (inHouse() && roomX0() > 0) {
+    const ground = { left: 0, right: roomX0() - YARD_DROP_EDGE, y: BACK_YARD_GROUND_Y };
+    return yardSpan({ ...ground, spans: [...yardCultSpans(backCult), ...yardThingSpans(ground)] }, roomX0());
+  }
   return null;
+}
+
+/** The engine whose scene the yard is in (set as the interior's targets are made), for its fixed things. */
+let yardEngine = null;
+
+/** #1189: the world spans of the yard's fixed things on show (yardFixedSpans: the Magic Rock, a Craftybot's box). */
+function yardThingSpans(ground) {
+  const things = [];
+  for (const t of yardEngine?.interactables || []) {
+    const s = t?.sprite;
+    if (!YARD_FIXED_CLASSES.includes(t?.classId) || !s || s.destroyed || s.visible === false) continue;
+    try {
+      const lb = s.getLocalBounds();
+      const k = Math.abs(s.scale?.x || 1);
+      things.push({ classId: t.classId, x1: s.x + lb.x * k, x2: s.x + (lb.x + lb.width) * k, y: s.y });
+    } catch { /* not drawn yet */ }
+  }
+  return yardFixedSpans(things, ground);
 }
 
 /** #1189: the world spans a yard's cultivations stand on (a Camp Fire Pit keeps clear of them). */
@@ -1936,6 +1958,7 @@ function spawnInteriorTargets(engine) {
     state: { room: 'interior' },
   });
   rockTarget = roomX0() > 0 ? spawnRock(engine, roomX0() + YARD_ROCK.dx, BACK_YARD_GROUND_Y, 'yard') : null;
+  yardEngine = engine;
   return { door: target };
 }
 
@@ -4394,8 +4417,19 @@ function furnitureHolder(layers, item) {
 
 function renderFurniture(engine) {
   if (!scene?.furnitureLayer) return;
-  // #1189: a Camp Fire Pit out in the yard stands on the ground of the yard shown now.
+  // #1189: a piece out in the yard stands on the ground of the yard shown now, clear of what stands there.
+  yardEngine = engine;
   fitYardPieces(decor, furnitureYard());
+  // The yard's fixed things (a Craftybot's delivery box) may be drawn just after the room: fitted again once, soon.
+  if (scene.yardRefit !== true && decor.placed.some(isYardPiece)) {
+    scene.yardRefit = true;
+    const was = scene;
+    setTimeout(() => {
+      if (scene !== was || !fitYardPieces(decor, furnitureYard())) return;
+      renderFurniture(engine);
+      engine.save?.();
+    }, 400);
+  }
   const { PIXI } = engine;
   const layers = { back: scene.furnitureLayer, front: scene.furnitureFrontLayer };
   for (const layer of [layers.back, layers.front]) {

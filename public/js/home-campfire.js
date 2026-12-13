@@ -20,7 +20,7 @@
  *
  * The placed row keeps `yard: true` with its x (room x, left of the room) and y (the yard's ground), saved with
  * the room as any piece; the site copies a room's rows whole (Neighbours.php homesSlice), so a visitor sees it.
- * Pieces keep off the yard's cultivations and off each other. A light keeps its light: at night a lit lamp or
+ * Pieces keep off the yard's cultivations, its fixed things (yardFixedSpans: the Magic Rock, a Craftybot's box) and each other. A light keeps its light: at night a lit lamp or
  * fire glows over the yard (js/home-night.js: an outdoor light's pool and halo over the world's night).
  *
  * Pure: no Pixi, no DOM.
@@ -120,6 +120,30 @@ export function yardX(yard, x, half = 0) {
   const spots = blocked.flatMap((b) => [b.l - half - YARD_PIECE_GAP, b.r + half + YARD_PIECE_GAP]).map(Math.round).filter(clear);
   if (!spots.length) return at;
   return spots.reduce((best, c) => (Math.abs(c - at) < Math.abs(best - at) ? c : best));
+}
+
+/**
+ * The yard's own fixed things a piece keeps clear of, as it keeps off cultivation ground (coordinator review
+ * 2026-12-13: a lit pit set down behind the Craftybot's box was hidden): the Magic Rock reading by the house
+ * (homes-feature spawnRock) and the box a Craftybot or a Butler keeps there (butler_box, location.js: the
+ * rock's x - 124). The ramp up into the house is past the yard's right end already (yardSpan's edge).
+ */
+export const YARD_FIXED_CLASSES = Object.freeze(['magic_rock', 'butler_box']);
+
+/** How far above or below the yard's walk line a fixed thing's foot may stand and still be on the yard's ground (world px). */
+export const YARD_FIXED_FOOT = 40;
+
+/**
+ * PURE: the world spans ({ x1, x2 }: for yardSpan's `spans`) of the yard's fixed things among `things`
+ * ([{ classId, x1, x2, y }], world px: their drawn left and right, and their foot), those standing on this
+ * yard's ground (`ground`: { left, right, y } in world px) only.
+ */
+export function yardFixedSpans(things, ground) {
+  if (!ground) return [];
+  return (Array.isArray(things) ? things : [])
+    .filter((t) => YARD_FIXED_CLASSES.includes(t?.classId) && Number.isFinite(t.x1) && Number.isFinite(t.x2) && t.x2 > t.x1)
+    .filter((t) => t.x2 >= ground.left && t.x1 <= ground.right && Math.abs(Number(t.y) - ground.y) <= YARD_FIXED_FOOT)
+    .map((t) => ({ x1: Math.round(t.x1), x2: Math.round(t.x2) }));
 }
 
 /** PURE: how many of these rows stand out in the yard (`excludeId`'s not counted). */

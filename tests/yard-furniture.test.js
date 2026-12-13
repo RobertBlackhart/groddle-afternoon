@@ -21,12 +21,12 @@ import { join } from 'node:path';
 import { YARD_FURNITURE } from '../public/js/yard-furniture-data.js?v=76e04574';
 import {
   OUTDOOR_STYLES, YARD_FIREPLACE, YARD_MAX_PIECES, YARD_PIECE_GAP, YARD_PIECE_TEXT, goesOutdoors, isYardPiece, outdoorStyle,
-  wearIndoorStyle, wearYardStyle, yardPieceCount, yardRefusal, yardRefusalText, yardSpan, yardStyleFor,
-} from '../public/js/home-campfire.js?v=7c976316';
+  YARD_FIXED_CLASSES, wearIndoorStyle, wearYardStyle, yardFixedSpans, yardPieceCount, yardRefusal, yardRefusalText, yardSpan, yardStyleFor,
+} from '../public/js/home-campfire.js?v=2e76b26c';
 import {
   fitYardPieces, furnitureDef, furnitureSize, listPlaceable, moveFurniture, normalizeHomeDecorState, pickUpFurniture, placeFurniture,
   snapPlacement, yardAround, yardRestY,
-} from '../public/js/home-decor.js?v=e9ffed28';
+} from '../public/js/home-decor.js?v=ad524598';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 import { isStorageClass } from '../public/js/home-storage.js?v=22de6cb0';
 import { isTrophyCaseClass } from '../public/js/old-house-storage.js?v=0ad9180e';
@@ -259,6 +259,41 @@ describe('#1189 the yard\'s own allowance and its ground', () => {
     b.x = a.x;
     fitYardPieces(st, yard);
     assert.ok(Math.abs(a.x - b.x) >= half * 2, 'fitted apart');
+  });
+
+  it('pieces keep clear of the yard\'s fixed things (the Magic Rock, a Craftybot\'s box), at the nearest clear spot', () => {
+    assert.deepEqual([...YARD_FIXED_CLASSES], ['magic_rock', 'butler_box']);
+    // The house's room starts at world x 1800; the rock reads at 1771, the delivery box stands at the rock's x - 124.
+    const ground = { left: 0, right: 1776, y: 960 };
+    const things = [
+      { classId: 'butler_box', x1: 1600, x2: 1694, y: 960 },
+      { classId: 'magic_rock', x1: 1744, x2: 1786, y: 964 },
+      { classId: 'npc_crafty_bot', x1: 900, x2: 960, y: 960 }, // the bot walks about: not a fixed thing
+      { classId: 'butler_box', x1: 1600, x2: 1694, y: 600 }, // up on the room's floor, not the yard's ground
+    ];
+    const spans = yardFixedSpans(things, ground);
+    assert.deepEqual(spans, [{ x1: 1600, x2: 1694 }, { x1: 1744, x2: 1786 }]);
+    const yard = yardSpan({ ...ground, spans }, 1800);
+    const st = room({ furniture_fireplace: 1 });
+    const half = Math.ceil(furnitureSize('furniture_fireplace', PIT).w / 2);
+    // Let go right over the box: it stands beside it, its fire in view.
+    const pit = placeFurniture(st, {}, 'furniture_fireplace', { x: 1647 - 1800, yard }).item;
+    assert.equal(pit.yard, true);
+    const box = { l: 1600 - 1800, r: 1694 - 1800 };
+    assert.ok(pit.x + half + YARD_PIECE_GAP <= box.l || pit.x - half - YARD_PIECE_GAP >= box.r, `clear of the box: ${pit.x} (half ${half})`);
+    assert.ok(pit.x + half + YARD_PIECE_GAP <= 1744 - 1800, 'and of the rock');
+    // One saved behind the box before (the box drawn after it) is fitted clear of it.
+    pit.x = 1647 - 1800;
+    assert.equal(fitYardPieces(st, yard), 1);
+    assert.ok(pit.x + half + YARD_PIECE_GAP <= box.l || pit.x - half - YARD_PIECE_GAP >= box.r, `fitted clear: ${pit.x}`);
+    assert.deepEqual(yardFixedSpans(things, null), []);
+  });
+
+  it('the game hands its yard the fixed things on show, and fits the yard again once they are drawn', () => {
+    const src = read('public/js/features/homes-feature.js');
+    assert.match(src, /spans: \[\.\.\.yardCultSpans\(backCult\), \.\.\.yardThingSpans\(ground\)\]/);
+    assert.match(src, /spans: \[\.\.\.yardCultSpans\(treeYardCult\(\)\), \.\.\.yardThingSpans\(ground\)\]/);
+    assert.match(src, /if \(scene\.yardRefit !== true && decor\.placed\.some\(isYardPiece\)\) \{/);
   });
 
   it('yardRefusalText says each reason', () => {

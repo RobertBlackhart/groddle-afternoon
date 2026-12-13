@@ -23,7 +23,7 @@ import { join } from 'node:path';
 import vm from 'node:vm';
 
 import { OUTDOOR_POOL } from '../public/js/home-night.js?v=8fc22054';
-import { OUTDOOR_STYLES, YARD_PIECE_TEXT, goesOutdoors, isYardPiece, overYard, yardSpan, yardStyleFor, yardX } from '../public/js/home-campfire.js?v=7c976316';
+import { OUTDOOR_STYLES, YARD_PIECE_TEXT, goesOutdoors, isYardPiece, overYard, yardSpan, yardStyleFor, yardX } from '../public/js/home-campfire.js?v=2e76b26c';
 import {
   fitYardPieces, furnitureSize, moveFurniture, normalizeHomeDecorState, placeFurniture, restLines, snapPlacement, yardRestY,
 } from '../public/js/home-decor.js?v=9c920f8f';
