@@ -91,23 +91,24 @@ import {
   openMinutesLeft,
   parseHallPrice,
   roleControls,
+  shopBoxIdle,
   shopBoxLine,
   shopBoxVerbs,
   shopBoxXs,
   shopRefuses,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=5e1a207f';
+} from '../group-hall-social.js?v=f56ed58a';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=0a429e10';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=f754d1a4';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=8de507a7';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=47c3da4a';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=d5643196';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=6c6d4ed3';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=d333f239';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=bdb3f5f2';
 import { loadStreetData } from '../street-loader.js?v=7ce163c8';
 import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=a7784a11';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=7bf12279';
-import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=4ba7ab8a';
+import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=4c8eac17';
 import { ARRANGE_TEXT, arrangeStorage, loadArrangePrefs } from '../home-arrange.js?v=ad93ab25';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=721329e6';
 import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=d3cd37bb';
@@ -1897,7 +1898,7 @@ function drawShop(engine) {
     box._worldHitH = art.h || 80;
     engine.entityLayer.addChild(box);
     const whose = shopBoxLine(b);
-    const subtitle = b.selling ? `${labelOf(b.cls)} · ${HALL_TEXT.buyTip(b.price)}${whose ? ` · ${whose}` : ''}` : b.cls ? `${labelOf(b.cls)} × ${b.stock}${whose ? ` · ${whose}` : ''}` : HALL_TEXT.shopEmpty;
+    const subtitle = b.selling ? `${labelOf(b.cls)} · ${HALL_TEXT.buyTip(b.price)}${whose ? ` · ${whose}` : ''}` : b.cls ? `${labelOf(b.cls)} × ${b.stock}${whose ? ` · ${whose}` : ''}` : whose;
     const target = engine.register?.({ classId: CLASS_BOX, featureId: GROUP_HALL_SOCIAL_FEATURE_ID, label: HALL_TEXT.shopBox, subtitle: `${HALL_TEXT.shopBoxSub(shop.name)} · ${subtitle}`, sprite: box, state: { uid, job: shop.job } });
     shop.views.push({ uid, box, target });
   }
@@ -2328,8 +2329,10 @@ export const groupHallSocialFeature = {
     if (target.classId === CLASS_BOX) {
       const b = shopBox(target.state?.uid);
       const verbs = shopBoxVerbs(b, { decorate: shop?.decorate === true, member: shop?.member === true, online: on }).map((v) => ({ ...v, durationMs: 0 }));
-      // hallux: an empty box offers no Buy, only its (disabled) "Nothing for sale yet".
-      return verbs.length ? verbs : [{ id: 'hall_none', label: HALL_TEXT.shopEmptyVerb, enabled: false, reason: HALL_TEXT.shopEmpty, tooltip: HALL_TEXT.shopEmpty, durationMs: 0 }];
+      // hallux: an empty box offers no Buy, only its (disabled) "Nothing for sale yet". #1256: and why
+      // (whose takings wait, or not priced yet).
+      const idle = shopBoxIdle(b);
+      return verbs.length ? verbs : [{ id: 'hall_none', label: HALL_TEXT.shopEmptyVerb, enabled: false, reason: idle, tooltip: idle, durationMs: 0 }];
     }
     return null;
   },

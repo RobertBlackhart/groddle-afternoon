@@ -709,6 +709,12 @@ export function shopBoxVerbs(box, { decorate = false, member = false, online = t
   if (decorate && (free || b.mine)) verbs.push({ ...off({ id: 'hall_stock', label: HALL_TEXT.stock }), tooltip: b.cls ? HALL_TEXT.stockMoreTip : HALL_TEXT.stockTip });
   // #1223: a member who may not decorate sees Stock locked on an empty box, and who can stock it.
   else if (member && free) verbs.push({ id: 'hall_stock', label: HALL_TEXT.stock, enabled: false, reason: HALL_TEXT.shopStockNot, tooltip: HALL_TEXT.shopStockNot, showReason: true });
+  // #1256: emptied but its takings not collected, the box is still its stocker's (site HallSocial::boxOwner):
+  // to any other member its Stock is locked with whose it is, not offered as a free box.
+  else if ((decorate || member) && b.stocker && !b.mine && !b.cls) {
+    const why = HALL_TEXT.shopTakingsLocked(b.stocker.name);
+    verbs.push({ id: 'hall_stock', label: HALL_TEXT.stock, enabled: false, reason: why, tooltip: why, showReason: true });
+  }
   if (b.mine) {
     if (b.cls) verbs.push({ ...off({ id: 'hall_price', label: b.price ? HALL_TEXT.repriceVerb : HALL_TEXT.priceVerb }), tooltip: '' });
     if (b.cls && b.stock) verbs.push({ ...off({ id: 'hall_take', label: HALL_TEXT.takeOut }), tooltip: '' });
@@ -730,11 +736,27 @@ export function shopRefuses(cls) {
   return '';
 }
 
-/** The box's line under its name: what it sells and whose it is. */
+/**
+ * The box's line under its name: what it sells and whose it is. #1256: a box emptied with its takings
+ * not collected is still its stocker's: to them it says the currants waiting, to others whose box it
+ * is; a stocked box with no price says it isn't priced yet.
+ */
 export function shopBoxLine(box) {
   const b = normalizeBox(box);
-  if (!b.cls) return HALL_TEXT.shopEmpty;
-  return b.stocker ? HALL_TEXT.stockedBy(b.mine ? HALL_TEXT.you : b.stocker.name) : '';
+  if (!b.cls) {
+    if (!b.stocker) return HALL_TEXT.shopEmpty;
+    return b.mine ? HALL_TEXT.shopTakingsMine(b.income) : HALL_TEXT.shopTakingsWait(b.stocker.name);
+  }
+  if (!b.stocker) return '';
+  const by = HALL_TEXT.stockedBy(b.mine ? HALL_TEXT.you : b.stocker.name);
+  return b.stock > 0 && !b.price ? `${by}, ${HALL_TEXT.shopNotPriced}` : by;
+}
+
+/** #1256: why a box offers nothing to do (the reason on its disabled "Nothing for sale yet"). */
+export function shopBoxIdle(box) {
+  const b = normalizeBox(box);
+  if (b.cls && b.stocker && b.stock > 0 && !b.price) return HALL_TEXT.shopNotPricedBy(b.mine ? '' : b.stocker.name);
+  return b.stocker && !b.cls ? shopBoxLine(b) : HALL_TEXT.shopEmpty;
 }
 
 /** A price typed in the pricer: 0 to 9999999 whole currants (bag_furniture_sdb.js input_max_chars 7), else null. */
@@ -891,6 +913,12 @@ export const HALL_TEXT = Object.freeze({
   collect: 'Collect currants',
   collectTip: (n) => `${Number(n).toLocaleString()} currants from sales`,
   stockedBy: (name) => `stocked by ${name}`,
+  // #1256: an emptied box whose takings wait is still its stocker's.
+  shopTakingsWait: (name) => `${String(name || '').trim() || 'A member'}'s box: takings waiting to be collected`,
+  shopTakingsLocked: (name) => `This box stays ${String(name || '').trim() || 'its stocker'}'s until they collect its takings.`,
+  shopTakingsMine: (n) => `${Number(n).toLocaleString()} ${Number(n) === 1 ? 'currant' : 'currants'} waiting`,
+  shopNotPriced: 'not priced yet',
+  shopNotPricedBy: (name) => `${String(name || '').trim() || 'Its stocker'} hasn't set a price yet, so it isn't for sale.`,
   you: 'you',
   pricePer: (label) => `Price per ${label}`,
   priceHelp: 'Anyone at the hall\'s front can buy from this box, and the currants are yours. 0 stops selling.',

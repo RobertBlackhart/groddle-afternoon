@@ -31,7 +31,7 @@
  */
 
 import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
-import { HALL_MOMENT_LIVE } from './group-hall-social.js?v=5e1a207f';
+import { HALL_MOMENT_LIVE } from './group-hall-social.js?v=f56ed58a';
 import { LIBRARY_KIT } from './group-hall-furniture.js?v=79a83af8';
 import { arrangeOnlyChange } from './home-steward.js?v=d3cd37bb';
 import { HALL_STREET_JOBS } from './group-hall-street.js?v=7ac4a39d';
@@ -319,6 +319,8 @@ export function hallDemoSite() {
       if (!b || b.stocker?.id !== ME.id) throw refuse("That box is another member's.");
       const k = Math.min(b.stock, Number(n) || 0);
       b.stock -= k;
+      // As the site (HallSocial take): an emptied box drops its class; it stays its stocker's while takings wait (#1256).
+      if (!b.stock) b.class = '';
       if (!b.stock && !b.income) Object.assign(b, { class: '', price: 0, stocker: null });
       return { n: k, box: boxJson(b) };
     },
