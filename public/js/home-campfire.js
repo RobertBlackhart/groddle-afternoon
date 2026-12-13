@@ -1,29 +1,41 @@
 /**
- * A CAMP FIRE PIT OUT IN THE YARD (ours, report #1189, idea I436; Austin 2026-12-11: "build it").
+ * FURNITURE OUT IN THE YARD (ours, report #1189, idea I436; Austin 2026-12-11: "build it"; 2026-12-13: direct
+ * placement, the campfire made simple, an outdoor list by style, the yard's own allowance).
  *
  * Glitch never set furniture outdoors: a home's yard took only Cultivate's classes (locations/inc_cultivation.js
- * cultivation_classes), and the Fireplace's twelve styles (items/furniture_fireplace.js, upgrades in
- * catalog_furniture.js) stood inside the house. Here the one style drawn for the open air, the Camp Fire Pit
- * (furniture_fireplace upgrade 720, a free style of the Fireplace), may stand in a yard that is part of the room's
- * own place: your treehouse's garden yard (js/treehouse.js TREEHOUSE.yard) and your house's back yard (left of
- * the house, the same scene). Not the home street: that is a street of its own with no furniture at all.
+ * cultivation_classes), and every piece stood inside the house. Here the styles drawn for the open air (the list
+ * in js/yard-furniture-data.js: log and mushroom benches, stumps, plants, mushroom and tree lamps, the Camp Fire
+ * Pit) may stand in a yard that is part of the room's own place: your treehouse's garden yard (js/treehouse.js
+ * TREEHOUSE.yard) and your house's back yard (left of the house, the same scene). Not the home street: that is a
+ * street of its own with no furniture at all.
  *
- * How you get one out there (the smallest path, as Fireplaces are owned today): a Fireplace you own, set to its
- * Camp Fire Pit style (free, Change Style), carried out: its menu's "Carry out to the yard" (any room with a yard,
- * on a phone too), or dragged there (Decorate in the house, where the back yard is in view; a drag in the yard
- * outside Decorate). "Bring inside" takes it back in. Outside it keeps its style (bring it in to change it).
+ * How one gets out there: in Decorate the yard is a drop surface like a floor (from the Furniture tray, or a piece
+ * dragged out of the room); outside Decorate a piece's menu's "Carry out to the yard" / "Bring inside" (phones
+ * too), or a drag in the yard. A Fireplace goes out in any style and becomes its Camp Fire Pit there (upgrade
+ * 720, free); its own style is kept on the row (`indoorStyle`) and comes back when it is brought in, so a paid
+ * style is never lost or charged again. Out there a piece keeps its style (bring it in to change it). The yard
+ * holds up to YARD_MAX_PIECES, its own allowance (a room has no piece limit: home-decor MAX_STORAGE_STACK's note).
+ * A piece that stays indoors, or one more than the yard holds, is refused there with its reason (the tray greys
+ * what stays indoors while a carried piece is over the yard: R85, show it greyed with the reason).
  *
  * The placed row keeps `yard: true` with its x (room x, left of the room) and y (the yard's ground), saved with
  * the room as any piece; the site copies a room's rows whole (Neighbours.php homesSlice), so a visitor sees it.
- * It keeps everything a Fireplace has: Light the fire / Put out the fire (js/home-fireplace.js), its fire and
- * its loop, and at night, lit, its warm glow over the yard (js/home-night.js: an outdoor light's pool and halo
- * over the world's night, as a room's lamps glow inside).
+ * Pieces keep off the yard's cultivations and off each other. A light keeps its light: at night a lit lamp or
+ * fire glows over the yard (js/home-night.js: an outdoor light's pool and halo over the world's night).
  *
  * Pure: no Pixi, no DOM.
  */
 
-/** The classes and styles that may stand outdoors: the Fireplace's Camp Fire Pit only. */
-export const OUTDOOR_STYLES = Object.freeze({ furniture_fireplace: Object.freeze(['720']) });
+import { YARD_FURNITURE } from './yard-furniture-data.js?v=76e04574';
+
+/** The class whose every style may go out: it becomes its Camp Fire Pit there. */
+export const YARD_FIREPLACE = Object.freeze({ classTsid: 'furniture_fireplace', upgradeId: '720' });
+
+/** The styles that may stand outdoors, by class ('' a class's plain piece): js/yard-furniture-data.js. */
+export const OUTDOOR_STYLES = Object.freeze(Object.fromEntries(Object.entries(YARD_FURNITURE).map(([cls, rows]) => [cls, Object.freeze(Object.keys(rows))])));
+
+/** How many pieces a yard holds (its own allowance, beside the room's). */
+export const YARD_MAX_PIECES = 6;
 
 /** How far behind the yard's walk line a piece's stage stands (px up the screen), so its front stones sit on the ground. */
 export const YARD_PIECE_DEPTH = 12;
@@ -41,12 +53,25 @@ export const YARD_PIECE_TEXT = Object.freeze({
   notEmpty: 'Take what rests on it off first.',
   styleOutside: 'Bring it inside to change its style.',
   ownerOnly: 'Only the owner can move that.',
+  staysIndoors: 'That stays indoors.',
+  yardFull: `The yard has room for ${YARD_MAX_PIECES} pieces.`,
 });
 
-/** PURE: may this piece (class and style) stand outdoors? */
-export function goesOutdoors(classTsid, upgradeId = '') {
+/** PURE: does this style itself stand outdoors (on the list as it is)? */
+export function outdoorStyle(classTsid, upgradeId = '') {
   const styles = OUTDOOR_STYLES[classTsid];
   return Boolean(styles) && styles.includes(String(upgradeId || ''));
+}
+
+/** PURE: the style a piece takes out in the yard (a Fireplace: its Camp Fire Pit; a listed style: its own), or null when it stays indoors. */
+export function yardStyleFor(classTsid, upgradeId = '') {
+  if (classTsid === YARD_FIREPLACE.classTsid) return YARD_FIREPLACE.upgradeId;
+  return outdoorStyle(classTsid, upgradeId) ? String(upgradeId || '') : null;
+}
+
+/** PURE: may this piece (class and style) go out to the yard? */
+export function goesOutdoors(classTsid, upgradeId = '') {
+  return yardStyleFor(classTsid, upgradeId) != null;
 }
 
 /** PURE: is this placed row out in the yard? */
@@ -95,4 +120,58 @@ export function yardX(yard, x, half = 0) {
   const spots = blocked.flatMap((b) => [b.l - half - YARD_PIECE_GAP, b.r + half + YARD_PIECE_GAP]).map(Math.round).filter(clear);
   if (!spots.length) return at;
   return spots.reduce((best, c) => (Math.abs(c - at) < Math.abs(best - at) ? c : best));
+}
+
+/** PURE: how many of these rows stand out in the yard (`excludeId`'s not counted). */
+export function yardPieceCount(placed, excludeId = null) {
+  return (Array.isArray(placed) ? placed : []).filter((row) => isYardPiece(row) && row.id !== excludeId).length;
+}
+
+/**
+ * PURE: why this piece can't go out to the yard now, or '': 'indoor' (its style stays indoors) or 'full' (the
+ * yard holds YARD_MAX_PIECES already; a piece already out there moves freely). `excludeId`: the piece moved.
+ */
+export function yardRefusal(placed, classTsid, upgradeId = '', excludeId = null) {
+  if (!goesOutdoors(classTsid, upgradeId)) return 'indoor';
+  const mover = excludeId == null ? null : (Array.isArray(placed) ? placed : []).find((row) => row.id === excludeId);
+  if (isYardPiece(mover)) return '';
+  return yardPieceCount(placed, excludeId) >= YARD_MAX_PIECES ? 'full' : '';
+}
+
+/** The words for yardRefusal's reasons. */
+export function yardRefusalText(reason) {
+  return reason === 'indoor' ? YARD_PIECE_TEXT.staysIndoors : reason === 'full' ? YARD_PIECE_TEXT.yardFull : '';
+}
+
+/** PURE: a piece's own style (the one it has indoors): its kept `indoorStyle` while out in the yard, else its style. */
+export function indoorStyleOf(row) {
+  return typeof row?.indoorStyle === 'string' ? row.indoorStyle : String(row?.upgradeId || '');
+}
+
+/**
+ * Out to the yard: the row wears its yard style (yardStyleFor), keeping its own in `indoorStyle` when they
+ * differ (a Fireplace's Rustic, Firebog or paid style), and is marked `yard`. Returns the row.
+ */
+export function wearYardStyle(row, yardStyle) {
+  if (!row) return row;
+  const own = indoorStyleOf(row);
+  const out = String(yardStyle ?? own);
+  if (out !== own) row.indoorStyle = own;
+  else delete row.indoorStyle;
+  if (out) row.upgradeId = out;
+  else delete row.upgradeId;
+  row.yard = true;
+  return row;
+}
+
+/** Back inside: the row takes its own style back (nothing bought again, nothing lost) and is no longer `yard`. Returns the row. */
+export function wearIndoorStyle(row) {
+  if (!row) return row;
+  if (typeof row.indoorStyle === 'string') {
+    if (row.indoorStyle) row.upgradeId = row.indoorStyle;
+    else delete row.upgradeId;
+  }
+  delete row.indoorStyle;
+  delete row.yard;
+  return row;
 }

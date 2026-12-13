@@ -26,7 +26,7 @@ import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=24
 import { createHomeDecorState, INTERIOR, placeFurniture, settleStacks, stackSurfaceAt, STALE_REST_GIVE, surfaceHeight } from '../public/js/home-decor.js?v=9c920f8f';
 import { normalizeDroppedItemState } from '../public/js/world-items.js?v=d896e0bc';
 import { isStandable } from '../public/js/street-model.js?v=b305b14d';
-import { BUILDER_TEXT } from '../public/js/ui/home-builder.js?v=148e2286';
+import { BUILDER_TEXT } from '../public/js/ui/home-builder.js?v=958ec406';
 import { hasMagick, itemBottoms } from '../tools/furniture-upgrades/tops.mjs';
 import { basePlats, surfaceTop } from '../tools/furniture-upgrades/build.mjs';
 

@@ -14454,14 +14454,30 @@
   },
   {
    "id": "campfire-yard",
-   "title": "A Camp Fire Pit out in the yard: the Fireplace's Camp Fire Pit style may stand on the ground of your treehouse's garden yard and your house's back yard (carried out by its own verb or dragged there), keeping its fire, Light the fire / Put out the fire and, lit, a warm glow over the yard at night",
+   "title": "Furniture out in the yard: in Decoration Mode your house's back yard and your treehouse's garden yard take furniture like a floor (from the Furniture tray or dragged out of the room; Carry out to the yard / Bring inside on its menu), only the styles that look right outdoors (a list by style: log and mushroom benches, stumps, plants, mushroom and tree lamps, the Camp Fire Pit; never storage, wall, ceiling or rug pieces), up to 6 pieces of the yard's own; a Fireplace becomes its Camp Fire Pit out there and takes its own style back inside; lights glow over the yard at night",
    "kind": "placement",
    "status": "kept",
-   "ruling": "Austin 2026-12-11 (report #1189, idea I436): build it",
+   "ruling": "Austin 2026-12-11 (report #1189, idea I436): build it; Austin 2026-12-13: direct placement, the campfire made simple, an outdoor list by style, the yard's own allowance of 6",
    "where": [
+    {
+     "file": "public/js/yard-furniture-data.js",
+     "symbol": "YARD_FURNITURE"
+    },
     {
      "file": "public/js/home-campfire.js",
      "symbol": "OUTDOOR_STYLES"
+    },
+    {
+     "file": "public/js/home-campfire.js",
+     "symbol": "yardStyleFor"
+    },
+    {
+     "file": "public/js/home-campfire.js",
+     "symbol": "yardRefusal"
+    },
+    {
+     "file": "public/js/home-campfire.js",
+     "symbol": "wearYardStyle"
     },
     {
      "file": "public/js/home-campfire.js",
@@ -14476,6 +14492,10 @@
      "symbol": "fitYardPieces"
     },
     {
+     "file": "public/js/home-decor.js",
+     "symbol": "yardAround"
+    },
+    {
      "file": "public/js/features/homes-feature.js",
      "symbol": "furnitureYard"
     },
@@ -14484,12 +14504,16 @@
      "symbol": "carryYardPiece"
     },
     {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "trayYardReason"
+    },
+    {
      "file": "public/js/home-night.js",
      "symbol": "OUTDOOR_POOL"
     }
    ],
-   "why": "Report #1189 (Osprey, 2026-12-11): \"Now I would like to put a campfire fireplace in the garden of my treehouse.\" Austin 2026-12-11: build it. Glitch never set furniture outdoors: a home's yard took only Cultivate's classes (locations/inc_cultivation.js cultivation_classes) and the Fireplace's styles stood indoors. Ours: only the Camp Fire Pit (furniture_fireplace upgrade 720, a free style of a Fireplace you own) goes out, to a yard that is part of the room's own place (the treehouse's garden yard, the house's back yard; not the home street, a street of its own). Its row keeps yard: true with its spot, saved with the room and copied whole to visitors by the site (no server change). It keeps clear of the yard's cultivations (they never step aside for it), holds nothing out there and keeps its style until brought in. At night, lit, it adds a warm pool and the room lights' halo over the world's night (home-night's outdoor light).",
-   "noCompare": "Glitch had no furniture outdoors, so there is no original to show beside it; the pit and its fire are Tiny Speck's own Camp Fire Pit and Tabletop Fire art.",
+   "why": "Report #1189 (2026-12-11): a player asked to put a campfire fireplace in the garden of their treehouse, and later found setting it out awkward and cumbersome (it had to be restyled to its Camp Fire Pit first, then carried out). Glitch never set furniture outdoors: a home's yard took only Cultivate's classes (locations/inc_cultivation.js cultivation_classes) and every piece stood indoors. Ours (Austin 2026-12-11, widened 2026-12-13): in Decoration Mode a yard that is part of the room's own place (the treehouse's garden yard, the house's back yard; not the home street, a street of its own) is a drop surface for furniture, from the Furniture tray or the room; the menu's Carry out to the yard / Bring inside stays for phones. Only styles whose art looks right outside may go (js/yard-furniture-data.js, chosen by looking at each rendered style: log, pea, whale and snake benches, stumps and Uralia tables, plants and mushrooms, mushroom and Uralia tree lamps, the Camp Fire Pit); storage of any kind and wall, ceiling and rug pieces never do (tests/yard-furniture.test.js). A Fireplace in any style becomes its Camp Fire Pit (upgrade 720, free) out there, its own style kept on the row as indoorStyle and worn again inside, so a paid style is never lost or charged again. The yard holds up to 6 pieces, its own allowance (rooms have no piece limit); pieces keep off the yard's cultivations and each other; what can't go out is refused there with its reason (That stays indoors. / The yard has room for 6 pieces.), and the tray greys it while a carried piece is over the yard (R85). Rows keep yard: true with their spot, saved with the room and copied whole to visitors by the site (no server change). At night lit lamps and fires add a warm pool and the room lights' halo over the world's night (home-night's outdoor light).",
+   "noCompare": "Glitch had no furniture outdoors, so there is no original to show beside it; every piece out there is Tiny Speck's own furniture art in its own style.",
    "rows": [
     "#1189",
     "I436"

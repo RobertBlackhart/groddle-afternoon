@@ -635,6 +635,12 @@ export function createHomeBuilder({ root, doc = root?.ownerDocument }) {
       t.count != null ? el(doc, 'span', { class: 'hb-count', text: String(t.count), 'aria-hidden': 'true' }) : null,
       t.cost != null ? el(doc, 'span', { class: 'hb-cost', text: t.cost, 'aria-hidden': t.costHidden ? 'true' : false }) : null,
     ]);
+    // #1189 (R85, js/ui/why-off.js): `t.off` greys a tile that can't be used here now and says `t.reason` on a tap
+    // (a piece that stays indoors while one is carried over the yard); off only for now, so it keeps its drag.
+    if (t.off) {
+      markOff(node, t.reason || t.title || '');
+      node.setAttribute('data-off', t.offKind || 'off');
+    }
     node.addEventListener('click', (e) => {
       if (suppressClick) {
         e.preventDefault();
@@ -741,6 +747,9 @@ export function createHomeBuilder({ root, doc = root?.ownerDocument }) {
         if (reuse) {
           kept = true;
           node.classList.toggle('on', Boolean(t.on));
+          markOff(node, t.off ? t.reason || t.title || '' : '');
+          if (t.off) node.setAttribute('data-off', t.offKind || 'off');
+          else node.removeAttribute('data-off');
           if (t.on != null) node.setAttribute('aria-pressed', String(Boolean(t.on)));
         }
         node.setAttribute('role', 'listitem');

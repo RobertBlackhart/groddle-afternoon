@@ -1505,7 +1505,7 @@
   },
   "public/js/home-campfire.js": {
     "glitch-had-none: * Glitch never set furniture outdoors: a home's yard took only": "campfire-yard",
-    "ours: * A CAMP FIRE PIT OUT IN THE YARD (ours, report #1189, idea I436; Austin 2026-12-11:": "campfire-yard"
+    "ours: * FURNITURE OUT IN THE YARD (ours, report #1189, idea I436; Austin 2026-12-11:": "campfire-yard"
   },
   "public/js/home-cultivation.js": {
     "guess: * Speck's apartment_2 bed. Guessed: the spots' places on the art's": "apartment-balcony",
@@ -1532,8 +1532,8 @@
     "ours: /** G1334, ours: a segment the house came with.": "unexpand-refund-what-was-spent",
     "ours: // #1152 (ours, js/home-lights.js): a light's dimmer level and": "home-light-switches",
     "ours: // #1173 (ours, js/home-fireplace.js): a Fireplace's fire, lit": "fireplace-light",
-    "ours: // #1189 (ours, js/home-campfire.js): a Camp Fire Pit out in": "campfire-yard",
-    "ours: // #1189 (ours, js/home-campfire.js): a piece that may stand": "campfire-yard",
+    "ours: // #1189 (ours, js/home-campfire.js): a piece let go over the": "campfire-yard",
+    "ours: // #1189 (ours, js/home-campfire.js): a piece out in the yard": "campfire-yard",
     "ours: // LedgerBoxes::buy refuses the class). Ours: Glitch's drop_ok_code (bag_furniture_sdb.js": "ours-sdb-display-only",
     "ours: // Nudgery III (ours, js/home-steward.js): a small decoration's": "nudgery-3-steward",
     "ours: // Nudgery III (ours, js/home-steward.js): the room's saved": "nudgery-3-steward",
@@ -3003,6 +3003,10 @@
   },
   "public/js/yard-fixtures-mp.js": {
     "ours: * Ours: a visitor only looks. In the source a": "ours-yard-fixtures"
+  },
+  "public/js/yard-furniture-data.js": {
+    "glitch-had-none: * Glitch had no outdoor furniture (a home's yard took only": "campfire-yard",
+    "ours: * THE PIECES THAT MAY STAND OUT IN THE YARD (ours, report #1189; Austin 2026-12-13: \"outdoor list": "campfire-yard"
   },
   "public/js/yard-stock-mp.js": {
     "remake-own: * Remake choices:": "ours-yard-stock"

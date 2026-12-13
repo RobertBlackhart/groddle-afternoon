@@ -4,8 +4,10 @@
  * Fireplace's Camp Fire Pit style (upgrade 720) may stand on the ground of a yard that is part of the room's
  * place: your treehouse's garden yard and your house's back yard.
  *
- * - The rule: only the Camp Fire Pit goes out; let go over the yard (or carried out by its verb) it stands on
- *   the yard's ground, between the yard's ends; anything else let go there stays in the room.
+ * - The rule: the Camp Fire Pit is the Fireplace's outdoor style; let go over the yard (or carried out by its verb)
+ *   it stands on the yard's ground, between the yard's ends. Since Austin's call of 2026-12-13 a Fireplace in any
+ *   style goes out and wears its Camp Fire Pit there, and other outdoor styles join it (tests/yard-furniture.test.js);
+ *   a piece that stays indoors is refused over the yard.
  * - Its row keeps `yard: true`, saved and loaded with the room (a visitor gets the row whole from the site);
  *   a style that may not stand outdoors comes back in.
  * - Out only with nothing resting on it; out there it holds nothing and keeps its style.
@@ -20,8 +22,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 
-import { OUTDOOR_POOL } from '../public/js/home-night.js?v=3340dddb';
-import { OUTDOOR_STYLES, YARD_PIECE_TEXT, goesOutdoors, isYardPiece, overYard, yardSpan, yardX } from '../public/js/home-campfire.js?v=e44c6973';
+import { OUTDOOR_POOL } from '../public/js/home-night.js?v=8fc22054';
+import { OUTDOOR_STYLES, YARD_PIECE_TEXT, goesOutdoors, isYardPiece, overYard, yardSpan, yardStyleFor, yardX } from '../public/js/home-campfire.js?v=7c976316';
 import {
   fitYardPieces, furnitureSize, moveFurniture, normalizeHomeDecorState, placeFurniture, restLines, snapPlacement, yardRestY,
 } from '../public/js/home-decor.js?v=9c920f8f';
@@ -42,13 +44,17 @@ const treeYard = () => {
 
 const room = () => normalizeHomeDecorState({ layout: 'house', wallSegments: 8, starterKit: true, storage: { furniture_fireplace: 2, furniture_chair: 1 } });
 
-describe('#1189 the rule: only the Camp Fire Pit goes outdoors', () => {
-  it('the Camp Fire Pit (720) is the Fireplace style drawn for the open air, and the only one', () => {
+describe('#1189 the rule: the Camp Fire Pit is the Fireplace outdoors', () => {
+  it('the Camp Fire Pit (720) is the Fireplace style drawn for the open air; every Fireplace wears it out there (2026-12-13)', () => {
     assert.equal(FURNITURE_UPGRADES.furniture_fireplace.upgrades[PIT].name, 'Camp Fire Pit');
     assert.equal(FURNITURE_UPGRADES.furniture_fireplace.upgrades[PIT].credits, 0, 'a free style of a Fireplace you own');
-    assert.deepEqual(OUTDOOR_STYLES, { furniture_fireplace: [PIT] });
+    assert.deepEqual(OUTDOOR_STYLES.furniture_fireplace, [PIT], 'the Fireplace\'s one outdoor style');
     assert.equal(goesOutdoors('furniture_fireplace', PIT), true);
-    for (const id of ['', '269', '413', '713', '719', '721']) assert.equal(goesOutdoors('furniture_fireplace', id), false, id);
+    // Austin 2026-12-13 ("the campfire made simple"): any Fireplace goes out and becomes the Camp Fire Pit there.
+    for (const id of ['', '269', '413', '713', '719', '721']) {
+      assert.equal(goesOutdoors('furniture_fireplace', id), true, id);
+      assert.equal(yardStyleFor('furniture_fireplace', id), PIT, id);
+    }
     assert.equal(goesOutdoors('furniture_chair', ''), false);
   });
 
@@ -75,7 +81,7 @@ describe('#1189 the rule: only the Camp Fire Pit goes outdoors', () => {
 });
 
 describe('#1189 setting it out and bringing it in', () => {
-  it('a Camp Fire Pit let go over the yard stands on its ground; a plain Fireplace or a chair stays in the room', () => {
+  it('a Camp Fire Pit let go over the yard stands on its ground; a plain Fireplace goes out as one; a chair is refused there', () => {
     const st = room();
     const yard = treeYard();
     const at = { x: -900, y: 900, yard };
@@ -84,10 +90,15 @@ describe('#1189 setting it out and bringing it in', () => {
     assert.equal(pit.x, -900);
     assert.equal(pit.y, yardRestY(yard, 'furniture_fireplace', PIT));
     assert.ok(pit.y > yard.y - 40 && pit.y < yard.y + 40, `on the yard's ground (${pit.y} by ${yard.y})`);
+    // Austin 2026-12-13: a plain Fireplace goes out too, wearing its Camp Fire Pit there.
     const plain = snapPlacement(st, 'furniture_fireplace', at, null, '');
-    assert.equal(plain.yard, undefined);
-    assert.ok(plain.x >= 150, 'a plain Fireplace stays in the room');
-    assert.equal(snapPlacement(st, 'furniture_chair', at).yard, undefined);
+    assert.equal(plain.yard, true);
+    assert.equal(plain.upgradeId, PIT);
+    // A chair stays indoors: the room's spot, refused there with its reason.
+    const chair = snapPlacement(st, 'furniture_chair', at);
+    assert.equal(chair.yard, undefined);
+    assert.equal(chair.yardRefused, 'indoor');
+    assert.equal(chair.msg, YARD_PIECE_TEXT.staysIndoors);
     // Over the room it is a room piece as ever.
     assert.equal(snapPlacement(st, 'furniture_fireplace', { x: 600, yard }, null, PIT).yard, undefined);
   });

@@ -356,7 +356,7 @@ import { attachLitFrame, hasLitFrame, setLampLit } from '../lamp-lit.js?v=546531
 import { markHomeLight } from '../home-night.js?v=3340dddb';
 import { LIGHT_TEXT, canUnderLight, hasUnderLight, lightPickerRows, mayTendLights, ownLightOf, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, setUnderLight } from '../home-lights.js?v=b4d4943f';
 import { FIREPLACE_TEXT, fireVerb, fireplaceGlowLevel, fireplaceLit, isFireplace, setFireplaceLit } from '../home-fireplace.js?v=d9ea6272';
-import { YARD_PIECE_TEXT, goesOutdoors, isYardPiece, yardSpan, yardX } from '../home-campfire.js?v=e44c6973';
+import { YARD_MAX_PIECES, YARD_PIECE_TEXT, goesOutdoors, indoorStyleOf, isYardPiece, yardPieceCount, yardRefusal, yardRefusalText, yardSpan, yardX } from '../home-campfire.js?v=7c976316';
 import { attachFireplaceFire } from '../fireplace-view.js?v=60bb5a55';
 import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurnitureAnimReducedMotion, tickFurnitureAnims } from '../furniture-anim.js?v=98f7d683';
 import { attachHouseFlames, houseFlamesState, tickHouseFlames } from '../house-flames.js?v=c0cbb411';
@@ -876,6 +876,8 @@ let houseFileFrom = null;
 let mode = null; // 'decorate' | 'cultivate' | null
 let tab = 'furniture';
 let placing = null; // { kind: 'furniture'|'cultivation'|'fixture', classTsid|protoClass, moveId?, id? (a fixture's) }
+/** #1189: while a carried piece is over the yard, '' or 'over' (the tray greys what stays indoors) or 'full' (the yard holds YARD_MAX_PIECES). */
+let trayYard = '';
 let selected = null; // { kind, id }
 // QA: the last move of each movable fixture (moved:<rx> | usual | refused:<why>), by id.
 const fixtureLast = { mailbox: '', rock: '', dispatcher: '', radio: '' };
@@ -5990,12 +5992,19 @@ function furnitureTray(engine) {
     },
     empty: list.length ? '' : BUILDER_TEXT.emptyFurniture,
     note: placing?.kind === 'furniture'
-      ? (placing.moveId ? 'Click where it goes, or drop it on the tray to put it away. Esc cancels.' : 'Click in the room to place it. Esc cancels.')
+      ? (trayYard === 'full' ? YARD_PIECE_TEXT.yardFull
+        : trayYard ? `Out in the yard: greyed pieces stay indoors. ${YARD_PIECE_TEXT.staysIndoors}`
+          : placing.moveId ? 'Click where it goes, or drop it on the tray to put it away. Esc cancels.' : 'Click in the room to place it. Esc cancels.')
       : '',
     tiles: rows.map((row) => {
       const on = placing?.kind === 'furniture' && !placing.moveId && placing.classTsid === row.classTsid && (placing.style ?? null) === (row.style ?? null);
       const where = `${row.stored ? `${row.stored} in storage` : ''}${row.stored && row.packed ? ', ' : ''}${row.packed ? `${row.packed} in pack` : ''}`;
+      // #1189 (R85): while a carried piece is over the yard, what can't go out there is greyed with the reason.
+      const yardOff = trayYardReason(row);
       return {
+        off: Boolean(yardOff),
+        reason: yardOff,
+        offKind: yardOff === YARD_PIECE_TEXT.staysIndoors ? 'indoor' : yardOff ? 'full' : '',
         // G358: an upgraded piece in storage shows its own art.
         // lights1212: the Glitchmas Tree keepsake's icon is its own (made/glitchmas), not in icons/.
         img: row.upgradeId ? pieceArt(row.classTsid, row.upgradeId).path : row.classTsid === KEEPSAKE_CLASS ? KEEPSAKE_ICON : `assets/sprites/icons/${row.classTsid}.webp`,
@@ -6003,7 +6012,7 @@ function furnitureTray(engine) {
         count: row.total,
         on,
         // A trophy has no pack slot to look for (js/home-trophies.js), so it does not say "in pack".
-        title: `${row.label}${isTrophyDecor(row.classTsid) ? '' : ` (${where})`}. Drag it into the room, or click it and then click the room.`,
+        title: yardOff ? `${row.label}: ${yardOff}` : `${row.label}${isTrophyDecor(row.classTsid) ? '' : ` (${where})`}. Drag it into the room, or click it and then click the room.`,
         ariaLabel: `${row.label}, ${row.total}`,
         describedBy: 'homes-keys-help',
         attrs: { 'data-furniture': row.classTsid, 'data-furniture-style': row.style ?? false },
@@ -6018,6 +6027,21 @@ function furnitureTray(engine) {
       };
     }),
   };
+}
+
+/** #1189: why a tray row can't go out to the yard while a carried piece is over it, or '' (none, or not over the yard). */
+function trayYardReason(row) {
+  if (!trayYard) return '';
+  if (!goesOutdoors(row.classTsid, row.upgradeId || '')) return YARD_PIECE_TEXT.staysIndoors;
+  return trayYard === 'full' ? YARD_PIECE_TEXT.yardFull : '';
+}
+
+/** #1189: set the tray's yard state (redrawn only when it changes, so a drag doesn't redraw it every move). */
+function setTrayYard(engine, next) {
+  if (trayYard === next) return;
+  trayYard = next;
+  engine.setData?.('homeTrayYard', next);
+  if (mode === 'decorate') renderBar(engine);
 }
 
 /** What the swatch strip says while a swatch is picked: a phone taps twice (tapStamp), a mouse clicks once. */
@@ -6088,6 +6112,7 @@ function furniturePop(engine) {
     { label: 'Move', attrs: { 'data-home-action': 'move' }, onClick: () => { beginMove(engine, item.id); carryWithKeys(engine, item); } },
     ...upgradeButtons(engine, item),
     ...lightButtons(engine, item),
+    ...yardButtons(engine, item),
     { label: 'Flip', disabled: !def.canFlip, attrs: { 'data-home-action': 'flip' }, onClick: () => runFurnitureAction(engine, 'flip') },
     ...tiltButtons(engine, item),
     { label: 'Forward', title: 'Bring it in front', attrs: { 'data-home-action': 'forward' }, onClick: () => runFurnitureAction(engine, 'forward') },
@@ -6139,6 +6164,17 @@ function lightButtons(engine, item) {
     onClick: (e) => (row.id === LIGHT_VERB
       ? openLightPicker(engine, item.id, { anchor: e?.currentTarget || null, keys: e?.detail === 0 })
       : row.id === FIRE_VERB ? toggleFireFor(engine, item.id) : toggleUnderLightFor(engine, item.id)),
+  }));
+}
+
+/** #1189: Carry out to the yard / Bring inside in Decorate's piece actions (a tap on a phone), greyed with the reason when the yard is full. */
+function yardButtons(engine, item) {
+  return pieceYardRows(engine, item).map((row) => ({
+    label: row.label,
+    title: row.disabled ? row.reason : row.tip,
+    disabled: Boolean(row.disabled),
+    attrs: { 'data-home-action': isYardPiece(item) ? 'bring-in' : 'carry-out', 'data-reason': row.reason || false },
+    onClick: () => carryYardPiece(engine, item.id, !isYardPiece(item)),
   }));
 }
 
@@ -7290,7 +7326,7 @@ function placeAtPointer(engine, at) {
       const fromX = was?.x;
       const fromY = was?.y;
       // #1189: a Camp Fire Pit goes out to the yard only with nothing set on it (its mantel and hearth are the room's).
-      const outside = !isDoor && was && !isYardPiece(was) && at?.yard ? snapPlacement(decor, was.classTsid, at, was.id, was.upgradeId)?.yard === true : false;
+      const outside = !isDoor && was && !isYardPiece(was) && at?.yard ? snapPlacement(decor, was.classTsid, at, was.id, indoorStyleOf(was))?.yard === true : false;
       const loaded = outside && roomStackRows(engine).some((row) => row?.on === placing.moveId && Number(row.count) > 0);
       // #634: a Door slides at its own y, and its end of the link between floors follows.
       result = loaded ? { ok: false, reason: 'not_empty', msg: YARD_PIECE_TEXT.notEmpty }
@@ -7395,6 +7431,9 @@ function placeAtPointer(engine, at) {
 function destroyGhost() {
   if (scene?.ghost && !scene.ghost.destroyed) scene.ghost.destroy({ children: true });
   if (scene) scene.ghost = null;
+  // #1189: nothing carried, nothing greyed (placeAtPointer and cancelCarry redraw the tray after this).
+  trayYard = '';
+  yardGhost = '';
   if (arrangeLive.lines.length || arrangeLive.swapId != null || arrangeLive.swapBox || arrangeLive.cultLine || scene?.arrangeGuides) {
     arrangeLive = { lines: [], swapId: null, swapBox: null, cultLine: null };
     if (scene?.arrangeGuides && !scene.arrangeGuides.destroyed) scene.arrangeGuides.destroy({ children: true });
@@ -7532,6 +7571,21 @@ function carryAt(engine) {
   return { x: engine.player?.x ?? 400, y: moved?.slot === 'floor' ? moved.y : GROUND_Y - 120 };
 }
 
+/** #1189: the refusal words while the ghost is over the yard and can't go there ('' otherwise). */
+let yardGhost = '';
+
+/** #1189: the carried piece's ghost in the style it would wear where it is (its own, or its yard style). */
+function ghostWear(g, classTsid, upgradeId) {
+  if (!g?.spr || g.spr.destroyed) return;
+  const style = String(upgradeId || '');
+  if (g.wear == null) g.wear = String(placing?.upgradeId || '');
+  if (g.wear === style) return;
+  g.wear = style;
+  g.spr.texture = textureFromUrl(pieceArt(classTsid, style).path);
+  g.spr.scale.set(pieceScale(classTsid, style));
+  g.baseScale = g.spr.scale.x;
+}
+
 function updateGhost(engine) {
   const g = scene?.ghost;
   if (!g || !placing) return;
@@ -7546,11 +7600,20 @@ function updateGhost(engine) {
     const spot = arranged.spot;
     arrangeLive = { lines: arranged.lines, swapId: arranged.swap?.id ?? null, swapBox: null, cultLine: null };
     drawArrangeLive(engine);
-    const snap = arranged.swap ? { x: arranged.swap.x, y: arranged.swap.y } : snapPlacement(decor, placing.classTsid, spot, placing.moveId || null, placing.upgradeId || '');
+    // #1189: snapped in the piece's own style (one out in the yard wears its yard style).
+    const own = moved ? indoorStyleOf(moved) : placing.upgradeId || '';
+    const snap = arranged.swap ? { x: arranged.swap.x, y: arranged.swap.y } : snapPlacement(decor, placing.classTsid, spot, placing.moveId || null, own);
     if (moved?.classTsid === DOOR_CLASS) snap.y = moved.y;
     g.x = snap.x + roomX0();
     g.y = snap.y;
-    g.ok = true;
+    g.ok = !snap.yardRefused;
+    // #1189: over the yard the ghost wears what it would wear there (a Fireplace its Camp Fire Pit), and one
+    // that can't go out is shown faded, its reason by the pointer (dragYardTip); the tray greys the rest.
+    if (moved?.classTsid !== DOOR_CLASS) ghostWear(g, placing.classTsid, snap.yard ? snap.upgradeId : own);
+    if (snap.yardRefused) g.alpha = 0.4;
+    yardGhost = snap.yardRefused ? yardRefusalText(snap.yardRefused) : '';
+    setTrayYard(engine, snap.yardRefused === 'full' ? 'full' : snap.yard || snap.yardRefused ? 'over' : '');
+    engine.setData?.('homeGhostYard', snap.yard ? `yard:${snap.upgradeId || ''}` : snap.yardRefused ? `refused:${snap.yardRefused}` : '');
     // #1017: a trophy over a trophy case lights the case, and shows in the slot it would take.
     const onCase = caseTakes(placing.classTsid) ? caseAtDrop(placing.classTsid, spot, placing.moveId || null, placing.upgradeId) : null;
     const plan = onCase ? caseDropPlan(onCase, placing.classTsid, { decorating: mode === 'decorate' }) : null;
@@ -7749,6 +7812,8 @@ function moveDrag(engine, e) {
  * showed only the red carry UI (CultCarryUI.as bad()). Hidden over the tray, on good ground and after the drag.
  */
 function dragFitTip(e, engine) {
+  // #1189: a piece that can't go out to the yard says why by the pointer ("That stays indoors.", the yard's allowance).
+  if (drag && e && placing?.kind === 'furniture' && drag.over === 'room') return showWorldDropTip(yardGhost, true, e.clientX, e.clientY);
   if (!drag || !e || placing?.kind !== 'cultivation' || drag.over !== 'room') return showWorldDropTip('');
   const st = activeCult();
   const fit = placementCheck(st, placing.protoClass, Math.round(pointer.x - homeStreetLayout(st).houseX), placing.moveId || null, { machines: yardMachinesFor(engine, st) });
@@ -7867,12 +7932,16 @@ const FIRE_VERB = 'home_fire';
 /** #1189 (ours, js/home-campfire.js): Carry out to the yard / Bring inside on a Camp Fire Pit. */
 const YARD_VERB = 'home_yard_piece';
 
-/** #1189: the piece's yard row for its menu (owner only, in a room with a yard): out for a Camp Fire Pit inside, in for one outside. */
+/**
+ * #1189: the piece's yard row for its menu (owner only, in a room with a yard): Carry out to the yard for a piece
+ * that may stand outdoors (greyed with the reason when the yard is full: R85), Bring inside for one out there.
+ */
 function pieceYardRows(engine, item) {
   if (!item || !furnitureYard() || !mayTendLightsHere(engine)) return [];
   if (isYardPiece(item)) return [{ id: YARD_VERB, label: YARD_PIECE_TEXT.bringIn, tip: YARD_PIECE_TEXT.bringInTip }];
-  if (!goesOutdoors(item.classTsid, item.upgradeId)) return [];
-  return [{ id: YARD_VERB, label: YARD_PIECE_TEXT.carryOut, tip: YARD_PIECE_TEXT.carryOutTip }];
+  const why = yardRefusal(decor.placed, item.classTsid, item.upgradeId, item.id);
+  if (why === 'indoor') return [];
+  return [{ id: YARD_VERB, label: YARD_PIECE_TEXT.carryOut, tip: YARD_PIECE_TEXT.carryOutTip, ...(why ? { disabled: true, reason: yardRefusalText(why) } : {}) }];
 }
 
 /**
@@ -7885,7 +7954,14 @@ function carryYardPiece(engine, id, out = true) {
   const yard = furnitureYard();
   if (!item || !yard) return { ok: false, reason: 'none' };
   if (!mayTendLightsHere(engine)) return { ok: false, reason: 'owner', msg: YARD_PIECE_TEXT.ownerOnly };
-  if (out && !goesOutdoors(item.classTsid, item.upgradeId)) return { ok: false, reason: 'indoor' };
+  if (out && !goesOutdoors(item.classTsid, item.upgradeId)) {
+    engine.toast?.(YARD_PIECE_TEXT.staysIndoors);
+    return { ok: false, reason: 'indoor', msg: YARD_PIECE_TEXT.staysIndoors };
+  }
+  if (out && yardPieceCount(decor.placed) >= YARD_MAX_PIECES) {
+    engine.toast?.(YARD_PIECE_TEXT.yardFull);
+    return { ok: false, reason: 'full', msg: YARD_PIECE_TEXT.yardFull };
+  }
   if (Boolean(out) === isYardPiece(item)) return { ok: true, changed: false };
   if (out && roomStackRows(engine).some((row) => row?.on === id && Number(row.count) > 0)) {
     engine.toast?.(YARD_PIECE_TEXT.notEmpty);
@@ -10977,7 +11053,7 @@ function decorFloorFront(engine) {
  */
 function panSpan() {
   const span = roomSpan();
-  // #1189: a Camp Fire Pit carried in a room with a yard reaches the yard too (outside Decorate as well).
+  // #1189: a piece that may stand outdoors, carried in a room with a yard, reaches the yard too (outside Decorate as well).
   const fire = placing?.kind === 'furniture' && goesOutdoors(placing.classTsid, placing.upgradeId) && Boolean(furnitureYard());
   const yard = inHouse() && roomX0() > 0 && (mode === 'decorate' || yardTrayDrag() || Boolean(placeDrag) || fire);
   if (yard) return { left: 0, right: span.right };
@@ -11261,8 +11337,15 @@ function demoFurniture(engine) {
   const raw = String(engine.param('homefurniture') || '');
   if (demoFurnitureDone || !raw) return;
   demoFurnitureDone = true;
-  for (const cls of raw.split(',').map((c) => c.trim())) {
-    if (furnitureDef(cls)) houseDecor.storage[cls] = (houseDecor.storage[cls] || 0) + 1;
+  // #1189 QA: `class:upgradeId` puts that style in storage (furniture_bench:629, the Mossy Uralia Log Bench).
+  for (const entry of raw.split(',').map((c) => c.trim())) {
+    const [cls, style] = entry.split(':');
+    if (!furnitureDef(cls)) continue;
+    houseDecor.storage[cls] = (houseDecor.storage[cls] || 0) + 1;
+    if (style) {
+      houseDecor.styles ||= {};
+      (houseDecor.styles[cls] ||= []).push({ upgradeId: style });
+    }
   }
 }
 
@@ -14927,7 +15010,7 @@ export const homesFeature = {
   /** #1152: a piece with a menu of its own (a Storage Display Box) offers its light rows there, as verbs; #1189: and a Camp Fire Pit's yard row. */
   pieceLightVerbs(id, engine) {
     const item = scene?.room === 'interior' && !mode ? placedItem(decor, id) : null;
-    return item ? [...pieceLightRows(engine, item), ...pieceYardRows(engine, item)].map((row, i) => ({ id: row.id, label: row.label, sort: 57 + i, tooltip: row.tip, enabled: true, reason: '', energy: 0, durationMs: 0 })) : [];
+    return item ? [...pieceLightRows(engine, item), ...pieceYardRows(engine, item)].map((row, i) => ({ id: row.id, label: row.label, sort: 57 + i, tooltip: row.tip, enabled: !row.disabled, reason: row.reason || '', energy: 0, durationMs: 0 })) : [];
   },
 
   /** Runs one of those: true when it was a light verb. */
