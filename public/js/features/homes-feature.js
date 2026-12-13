@@ -4057,6 +4057,24 @@ function campfireDemo(engine) {
     yard: () => furnitureYard(),
     x0: () => roomX0(),
   };
+  // #1189 QA: every piece out in the yard ({ id, classTsid, upgradeId, indoorStyle, x, y, art: page px }), the
+  // tray's yard state ('' / 'over' / 'full', also canvas data-home-tray-yard) and the yard's span (room x).
+  globalThis.groddleYard = {
+    list: () => decor.placed.filter(isYardPiece).map((row) => {
+      const box = scene?.furnitureViews?.get(row.id);
+      const f = canvasFrame(engine);
+      const b = box?.art && !box.art.destroyed ? box.art.getBounds() : null;
+      return { id: row.id, classTsid: row.classTsid, upgradeId: row.upgradeId || '', indoorStyle: row.indoorStyle ?? null, x: row.x, y: row.y, light: box?.homeLight ? box.homeLight.strength : 0, outdoorLight: Boolean(box?.homeLight?.outdoor), art: b && f ? { x: Math.round(f.rect.left + b.x / f.k), y: Math.round(f.rect.top + b.y / f.k), w: Math.round(b.width / f.k), h: Math.round(b.height / f.k) } : null };
+    }),
+    tray: () => trayYard,
+    yard: () => furnitureYard(),
+    x0: () => roomX0(),
+    /** Page px of room x `rx` at the yard's ground (for a drag). */
+    pagePoint: (rx, dy = -20) => {
+      const yd = furnitureYard();
+      return yd ? clientPoint(engine, rx + roomX0(), yd.y + dy) : null;
+    },
+  };
   if (!ask || !yard || campfireDemoDone === `${scene?.treehouse ? 'tree' : 'house'}`) return;
   campfireDemoDone = scene?.treehouse ? 'tree' : 'house';
   let row = decor.placed.find((r) => isFireplace(r) && r.upgradeId === '720');
@@ -5993,7 +6011,7 @@ function furnitureTray(engine) {
     empty: list.length ? '' : BUILDER_TEXT.emptyFurniture,
     note: placing?.kind === 'furniture'
       ? (trayYard === 'full' ? YARD_PIECE_TEXT.yardFull
-        : trayYard ? `Out in the yard: greyed pieces stay indoors. ${YARD_PIECE_TEXT.staysIndoors}`
+        : trayYard ? 'Out in the yard: the greyed pieces stay indoors.'
           : placing.moveId ? 'Click where it goes, or drop it on the tray to put it away. Esc cancels.' : 'Click in the room to place it. Esc cancels.')
       : '',
     tiles: rows.map((row) => {
@@ -7434,6 +7452,7 @@ function destroyGhost() {
   // #1189: nothing carried, nothing greyed (placeAtPointer and cancelCarry redraw the tray after this).
   trayYard = '';
   yardGhost = '';
+  if (gameCanvas()?.dataset) delete gameCanvas().dataset.homeGhostYard;
   if (arrangeLive.lines.length || arrangeLive.swapId != null || arrangeLive.swapBox || arrangeLive.cultLine || scene?.arrangeGuides) {
     arrangeLive = { lines: [], swapId: null, swapBox: null, cultLine: null };
     if (scene?.arrangeGuides && !scene.arrangeGuides.destroyed) scene.arrangeGuides.destroy({ children: true });
