@@ -24,10 +24,10 @@ import {
   skyOrbReason,
   skyOrbsAt,
   streetOwnOrb,
-} from '../public/js/sky-orb.js?v=9372733e';
+} from '../public/js/sky-orb.js?v=3112f70d';
 import { indoorReason } from '../public/js/indoors.js?v=b1645f19';
 import { skyFollowsClock } from '../public/js/sky-clock.js?v=98daf61b';
-import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=7912ad82';
+import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=d5055a4c';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));
@@ -59,12 +59,12 @@ describe('sky orb: off by default', () => {
   });
 
   it('the flag on gives the defaults, and each variant reads', () => {
-    assert.deepEqual(skyOrbOptions(params('skyorb=1')), { style: 'soft', size: 'm', phase: null, hour: null, panel: false });
+    assert.deepEqual(skyOrbOptions(params('skyorb=1')), { style: 'classic', size: 'm', phase: null, hour: null, panel: false });
     assert.deepEqual(
       skyOrbOptions(params('skyorb=1&skyorbstyle=classic&skyorbsize=l&skyorbmoon=crescent&skyorbtime=19.5&skyorbpanel=1')),
       { style: 'classic', size: 'l', phase: 'crescent', hour: 19.5, panel: true },
     );
-    assert.deepEqual(skyOrbOptions(params('skyorb=1&skyorbstyle=neon&skyorbsize=xl&skyorbmoon=gibbous&skyorbtime=noon')), { style: 'soft', size: 'm', phase: null, hour: null, panel: false });
+    assert.deepEqual(skyOrbOptions(params('skyorb=1&skyorbstyle=neon&skyorbsize=xl&skyorbmoon=gibbous&skyorbtime=noon')), { style: 'classic', size: 'm', phase: null, hour: null, panel: false });
   });
 
   it('without the flag the feature asks for no sky, makes no layer and draws nothing', () => {

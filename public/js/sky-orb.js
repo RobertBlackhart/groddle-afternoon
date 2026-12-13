@@ -39,7 +39,7 @@ export const SKY_ORB_SIZES = Object.freeze({ s: 0.72, m: 1, l: 1.4 });
 export const SKY_ORB_PHASES = Object.freeze(['full', 'half', 'crescent']);
 
 /** The style, size and phase a bare `?skyorb=1` shows. */
-export const SKY_ORB_DEFAULTS = Object.freeze({ style: 'soft', size: 'm' });
+export const SKY_ORB_DEFAULTS = Object.freeze({ style: 'classic', size: 'm' });
 
 /**
  * The game hours each body is over the horizon. The sun is up from the start of dawn (sky-clock.js SKY_KEYS: dawn
