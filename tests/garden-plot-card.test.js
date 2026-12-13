@@ -15,9 +15,9 @@ import {
   plotCardLabel,
   plotCardPlace,
   plotGrowthFraction,
-} from '../public/js/garden-plot-card.js?v=2a3b0b38';
-import { GARDEN_WATER_MS, createGarden, plotClickAction, plotStageMs } from '../public/js/garden.js?v=ce1472e7';
-import { getVerbsFor } from '../public/content.js?v=c290c2e7';
+} from '../public/js/garden-plot-card.js?v=26fe79c4';
+import { GARDEN_WATER_MS, createGarden, plotClickAction, plotStageMs } from '../public/js/garden.js?v=9424cabf';
+import { getVerbsFor } from '../public/content.js?v=767763cf';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const NOW = 10_000_000;

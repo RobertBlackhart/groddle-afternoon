@@ -22,10 +22,10 @@ import {
   yardPlan,
   yardWanderAt,
   yardWindow,
-} from '../public/js/yard-wander.js?v=a91ca6b9';
-import { normalizeYardView } from '../public/js/yard-verbs-mp.js?v=ae792e1d';
-import { normalizeHusbandrySlot } from '../public/js/features/animal-husbandry-feature.js?v=34906b22';
-import { MAGIC_STICKS, STICK_DISTANCE } from '../public/js/animal-husbandry.js?v=1b5b710f';
+} from '../public/js/yard-wander.js?v=9a53b4cf';
+import { normalizeYardView } from '../public/js/yard-verbs-mp.js?v=a00e3c73';
+import { normalizeHusbandrySlot } from '../public/js/features/animal-husbandry-feature.js?v=fc71fb52';
+import { MAGIC_STICKS, STICK_DISTANCE } from '../public/js/animal-husbandry.js?v=96f61fa7';
 import { GAME_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 
 const read = (rel) => readFileSync(join(GAME_DIR, rel), 'utf8');

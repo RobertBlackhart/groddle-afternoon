@@ -8,9 +8,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { closestTarget } from '../public/js/powders.js?v=4e3a31c4';
+import { closestTarget } from '../public/js/powders.js?v=4e0d32f6';
 import { OVERLAY_USES } from '../public/js/overlays.js?v=65ffca81';
-import { powdersFeature } from '../public/js/features/powders-feature.js?v=a6597c9f';
+import { powdersFeature } from '../public/js/features/powders-feature.js?v=12f841b0';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=221fcd94';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

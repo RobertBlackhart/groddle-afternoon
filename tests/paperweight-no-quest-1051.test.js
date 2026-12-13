@@ -13,13 +13,13 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as mod from '../public/js/quest-rooms/juju-camp.js?v=2fc1ef9f';
-import { offerInRoom } from '../public/js/features/quest-instances-feature.js?v=80b12cf0';
+import { offerInRoom } from '../public/js/features/quest-instances-feature.js?v=cbeab6bb';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=221fcd94';
-import { acceptOffer, listDeclinedOffers, normalizeQuestOfferState, questStatus } from '../public/js/quest-offers.js?v=a2fa8b41';
+import { acceptOffer, listDeclinedOffers, normalizeQuestOfferState, questStatus } from '../public/js/quest-offers.js?v=9247f991';
 import { createQuestState } from '../public/js/quests.js?v=87ab0f3e';
-import { repairLostChainOffers } from '../public/js/chain-offers.js?v=1a8ff1f4';
+import { repairLostChainOffers } from '../public/js/chain-offers.js?v=62f1e528';
 import { DROP_HIDDEN, keepsakeReason } from '../public/js/keepsakes.js?v=0e2e7d11';
-import { GIFT_TEXT, giveReason } from '../public/js/gifts.js?v=61a59423';
+import { GIFT_TEXT, giveReason } from '../public/js/gifts.js?v=49ac0201';
 import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

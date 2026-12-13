@@ -21,9 +21,9 @@ import { join } from 'node:path';
 
 import { DOON_LAYOUT, DOON_TEMPLATE_TSID, DOON_WAY_HALL, HALL_STREET_JOBS, hallStreetEcology, hallStreetJob } from '../public/js/group-hall-street.js?v=7ac4a39d';
 import { LOT_CLASS, LOT_PLACEMENT, OWNED_TEXT, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=ace1c13a';
-import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=c54c90f8';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=f00aea5a';
-import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=22efaeb3';
+import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=d3d43d7f';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=da9fce11';
+import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=61fb4331';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { ladderTopDeck } from '../public/js/street-model.js?v=b305b14d';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';

@@ -22,11 +22,11 @@ import {
   setCopyTag,
   setToolRemaining,
   toolCopies,
-} from '../public/js/tools.js?v=ee0007de';
-import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, pickRanks, takeCopies } from '../public/js/copy-picks.js?v=8c7f69c3';
-import { scriptTag } from '../public/js/teleportation.js?v=9f2e1eec';
-import { playerMailFeature } from '../public/js/features/player-mail-feature.js?v=aa7cb103';
-import { MAIL_COMPANIONS, createMailboxState, sendMail } from '../public/js/mailbox.js?v=3e86b06d';
+} from '../public/js/tools.js?v=2611fde7';
+import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, pickRanks, takeCopies } from '../public/js/copy-picks.js?v=d929f45a';
+import { scriptTag } from '../public/js/teleportation.js?v=0c7de22a';
+import { playerMailFeature } from '../public/js/features/player-mail-feature.js?v=1fd74d97';
+import { MAIL_COMPANIONS, createMailboxState, sendMail } from '../public/js/mailbox.js?v=27d31a3a';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, 'public', rel), 'utf8');

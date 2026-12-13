@@ -60,7 +60,7 @@
 import { itemName } from '../item-names.js?v=ffd6ee66';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG } from '../inventory.js?v=222eac99';
-import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, openCountField } from '../ui/count-chooser.js?v=de434291';
+import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, openCountField } from '../ui/count-chooser.js?v=b8570511';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=f9679421';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { donationValueFor } from '../shrines.js?v=c55ca837';
@@ -130,8 +130,8 @@ import {
   syncObjs,
 } from '../rook-mp.js?v=a03f220d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=9679541b';
-import { migrateClassValue } from '../tools.js?v=ee0007de';
+import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=d81315db';
+import { migrateClassValue } from '../tools.js?v=2611fde7';
 import { playPotionBottle } from '../potion-bottle-fx.js?v=48d860b1';
 import { feedZone, placeRookBadge, unionBox } from '../rook-badge-place.js?v=e2bcbbaa';
 import { ROOK_STARS, stepStunStars, stunStarsState } from '../rook-stun-stars.js?v=62d5c3cb';

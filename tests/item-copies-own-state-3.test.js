@@ -28,18 +28,18 @@ import {
   setCopyTag,
   setToolRemaining,
   toolCopies,
-} from '../public/js/tools.js?v=ee0007de';
-import { COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/copy-tags.js?v=2ec9ee5a';
-import { goodsWithHeldTags, normalizeGoods, normalizeSlice, sameGoods, settleDone } from '../public/js/trade.js?v=6e9f7dfb';
-import { giftEffects, normalizeGift, normalizeGiftsSlice, wrapBox } from '../public/js/gifts.js?v=61a59423';
-import { dropEffect, normalizeGroundStack, normalizeItem } from '../public/js/drops-mp.js?v=0c727b70';
-import { normalizeListing } from '../public/js/auctions.js?v=0fe62e54';
-import { cabinetMove, cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=bc8f727f';
+} from '../public/js/tools.js?v=2611fde7';
+import { COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/copy-tags.js?v=855a15c5';
+import { goodsWithHeldTags, normalizeGoods, normalizeSlice, sameGoods, settleDone } from '../public/js/trade.js?v=7579ce8d';
+import { giftEffects, normalizeGift, normalizeGiftsSlice, wrapBox } from '../public/js/gifts.js?v=49ac0201';
+import { dropEffect, normalizeGroundStack, normalizeItem } from '../public/js/drops-mp.js?v=db74cc8b';
+import { normalizeListing } from '../public/js/auctions.js?v=d4b29dab';
+import { cabinetMove, cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=94c06b47';
 import { CUBIMAL_NAMING } from '../public/js/cubimals.js?v=8a68a561';
 import { FAVOR_GIANTS } from '../public/js/potions.js?v=4f4c996d';
-import { HOPPER_CEILING, STILL } from '../public/js/machines.js?v=7b1ad16e';
-import { teachPhrase } from '../public/js/seasons.js?v=ca90f140';
-import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=a765eb41';
+import { HOPPER_CEILING, STILL } from '../public/js/machines.js?v=58a2fc43';
+import { teachPhrase } from '../public/js/seasons.js?v=72ea5d56';
+import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=222eac99';
 import { HAS_PHP, PHP } from './php.js';
 
 /** A copy of the feature of its own (its realtime binding is module state). */

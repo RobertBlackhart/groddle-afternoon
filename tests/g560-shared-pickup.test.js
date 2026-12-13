@@ -25,9 +25,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isTakeOp, normalizeGroundStack, normalizeMine, pickupAsk, stackLeft } from '../public/js/drops-mp.js?v=0c727b70';
-import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=4d658b88';
-import { pickupCountToAsk } from '../public/js/world-items.js?v=cc744531';
+import { isTakeOp, normalizeGroundStack, normalizeMine, pickupAsk, stackLeft } from '../public/js/drops-mp.js?v=db74cc8b';
+import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=09709b38';
+import { pickupCountToAsk } from '../public/js/world-items.js?v=cf78420f';
 import { HAS_SERVER, SITE_DIR, serverPath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 

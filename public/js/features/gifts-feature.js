@@ -43,15 +43,15 @@
 import { itemName } from '../item-names.js?v=ffd6ee66';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=222eac99';
-import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=ee0007de';
-import { scriptFromTag, scriptLabel } from '../teleportation.js?v=9f2e1eec';
-import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=8c7f69c3';
+import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=2611fde7';
+import { scriptFromTag, scriptLabel } from '../teleportation.js?v=0c7de22a';
+import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=d929f45a';
 import { unitRankAt } from '../pack-slots.js?v=be7cf866';
-import { createMinnAccount } from '../minn-account.js?v=6b3646e5';
+import { createMinnAccount } from '../minn-account.js?v=d01c4d58';
 import { createItemPicker } from '../ui/item-picker.js?v=3f3721f5';
 import { countStart } from '../ui/count-chooser.js?v=b8570511';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=c357c19b';
+import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=70dbc2b6';
 import { noteDropWire } from '../ground-notes.js?v=8419f4f3';
 import {
   BOX_KEEP,
@@ -78,11 +78,11 @@ import {
   unwrapPack,
   withGiftBox,
   wrapBox,
-} from '../gifts.js?v=61a59423';
+} from '../gifts.js?v=49ac0201';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
-import { keptLine } from '../kept-with-you.js?v=746961f2';
-import { draggedHere, draggedStack } from '../drag-stack.js?v=d2b0c7f1';
+import { keptLine } from '../kept-with-you.js?v=62cbfd95';
+import { draggedHere, draggedStack } from '../drag-stack.js?v=13c8e498';
 import { ownGroundPlaces } from '../ground-stacks.js?v=22792362';
 
 export const GIFTS_FEATURE_ID = 'gifts';

@@ -25,19 +25,19 @@ import {
   shakeElement,
   shakePouch,
 } from '../public/js/elemental-pouch.js?v=ca401704';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=a0f78994';
-import { runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=7ca56568';
-import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=4271caa8';
-import { FEATURES } from '../public/js/features/index.js?v=059c75e5';
-import { ITEM_CATALOG, countItem, createInventory } from '../public/js/inventory.js?v=a765eb41';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=85f85e89';
+import { runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=15332bcc';
+import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=e4a0a540';
+import { FEATURES } from '../public/js/features/index.js?v=eba8b537';
+import { ITEM_CATALOG, countItem, createInventory } from '../public/js/inventory.js?v=222eac99';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=77427d57';
-import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=b6993ffd';
+import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=2e89ab26';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=03c4661a';
 import { isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
 import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=9528d2df';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=221fcd94';
 import { createQuestState } from '../public/js/quests.js?v=87ab0f3e';
-import { acceptOffer, pendingQuestOffers, syncItemRequirements, turnInQuest } from '../public/js/quest-offers.js?v=a2fa8b41';
+import { acceptOffer, pendingQuestOffers, syncItemRequirements, turnInQuest } from '../public/js/quest-offers.js?v=9247f991';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = decodeURIComponent(new URL('../../glitch-GameServerJS', import.meta.url).pathname);

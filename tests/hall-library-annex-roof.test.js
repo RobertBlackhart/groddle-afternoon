@@ -20,12 +20,12 @@ import { Display, fakePixi } from './fake-scene.js';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7ac4a39d';
 import { HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=b700453f';
 import { floorYAt, setHallFeatures } from '../public/js/group-hall-lot.js?v=ace1c13a';
-import { LIBRARY_ANNEX, LIBRARY_ANNEX_ROOFS, LIBRARY_ROOF_PREFIX, libraryAnnexFor, libraryAnnexRoofLines, libraryAnnexX } from '../public/js/group-hall-library.js?v=3986f4bf';
+import { LIBRARY_ANNEX, LIBRARY_ANNEX_ROOFS, LIBRARY_ROOF_PREFIX, libraryAnnexFor, libraryAnnexRoofLines, libraryAnnexX } from '../public/js/group-hall-library.js?v=662a2af7';
 import { isSolidFromBelow, isStandable, isSteepSide, platformsScreen } from '../public/js/street-model.js?v=b305b14d';
 import { roofUnder } from '../public/js/rooftop.js?v=b29d84e2';
 import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=85ce767e';
-import { demoAccount, hallBooksFeature } from '../public/js/features/hall-books-feature.js?v=4ecb7777';
-import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=6408296a';
+import { demoAccount, hallBooksFeature } from '../public/js/features/hall-books-feature.js?v=798cf473';
+import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=863afb8f';
 import { jumpChain, lineYAt, strandedRuns, sweepJumps, walk } from './jump-sweep.js';
 
 setHallFeatures(true);

@@ -38,11 +38,11 @@ globalThis.Image = FakeImage;
 const { installPixiFixes } = await import('../public/js/pixi-fixes.js?v=9e4a2959');
 installPixiFixes(PIXI);
 
-const { FEAST_PILE_CLASS } = await import('../public/js/feast-day.js?v=14e2089d');
+const { FEAST_PILE_CLASS } = await import('../public/js/feast-day.js?v=9f6e2bb0');
 const { TABLE_STREET } = await import('../public/js/pot-luck-feast.js?v=971888be');
-const { feastDayFeature } = await import('../public/js/features/feast-day-feature.js?v=5a75633e');
-const inventory = await import('../public/js/inventory.js?v=a765eb41');
-const { stockUseVerb } = await import('../public/js/stock-use.js?v=c0289014');
+const { feastDayFeature } = await import('../public/js/features/feast-day-feature.js?v=d785351f');
+const inventory = await import('../public/js/inventory.js?v=222eac99');
+const { stockUseVerb } = await import('../public/js/stock-use.js?v=369edef4');
 
 describe('#723 a drink pile at the feast offers Drink, and drinking it works', () => {
   const targets = [];

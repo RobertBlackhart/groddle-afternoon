@@ -20,8 +20,8 @@ import { join } from 'node:path';
 import * as T from '../public/js/textures.js?v=3876d3b4';
 import { createSheetLoader, setLazySheets } from '../public/js/sprite-sheets.js?v=f9679421';
 import { createPackedLoader } from '../public/js/packed-sheets.js?v=d7671cf4';
-import { resourceNodeStill } from '../public/js/features/resource-nodes-feature.js?v=5259f321';
-import { getResourceNodeDef, createResourceNode, resourceNodeFrame } from '../public/js/resource-nodes.js?v=2086dcd8';
+import { resourceNodeStill } from '../public/js/features/resource-nodes-feature.js?v=c9f6b1e1';
+import { getResourceNodeDef, createResourceNode, resourceNodeFrame } from '../public/js/resource-nodes.js?v=010d47c9';
 import { hiresSpriteUrl } from '../public/js/sprite-hires.js?v=b57bb609';
 
 const root = join(import.meta.dirname, '..');

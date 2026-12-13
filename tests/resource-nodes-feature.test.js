@@ -20,12 +20,12 @@ import {
   rulesVerbId,
   surfaceNear,
   verbTooltip,
-} from '../public/js/features/resource-nodes-feature.js?v=5259f321';
+} from '../public/js/features/resource-nodes-feature.js?v=c9f6b1e1';
 import {
   RESOURCE_NODE_CATALOG,
   RESOURCE_NODE_CLASS_IDS,
   createResourceNode,
-} from '../public/js/resource-nodes.js?v=9d23864c';
+} from '../public/js/resource-nodes.js?v=010d47c9';
 import { createFeatureHost, normalizeFeatureSlices } from '../public/js/feature-host.js?v=0f3aaf0e';
 import { populationForStreet, planStreetPlacements } from '../public/js/street-ecology.js?v=cd117abb';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=77427d57';

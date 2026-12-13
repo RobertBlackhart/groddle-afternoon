@@ -23,7 +23,7 @@ import {
   taskLimitMultiplier,
 } from '../public/js/imagination-effects.js?v=0731ad34';
 import { createInventory, countItem } from '../public/js/inventory.js?v=222eac99';
-import { createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=ee0007de';
+import { createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=2611fde7';
 import {
   DEFAULT_TASK_LIMIT,
   RECIPE_CATALOG,
@@ -32,7 +32,7 @@ import {
   loadRecipeCatalogFromFile,
   makingSkillAdjustments,
   recipeTaskLimit,
-} from '../public/js/making.js?v=f2a8baf1';
+} from '../public/js/making.js?v=6315b880';
 import {
   assemblyCheck,
   assemblyEnergy,
@@ -43,7 +43,7 @@ import {
   finishMachineWork,
   startAssembly,
   startDisassembly,
-} from '../public/js/machines.js?v=d67d56f6';
+} from '../public/js/machines.js?v=58a2fc43';
 import {
   finishMeditation,
   levitationMinEnergy,
@@ -53,13 +53,13 @@ import {
   startMeditation,
 } from '../public/js/meditation.js?v=5e214572';
 import { skillPackageDetails } from '../public/js/skill-packages.js?v=bfb87281';
-import { strikeDamageFor } from '../public/js/rook-attack.js?v=edeac86a';
-import { createMineRock, mineRock, tickMineRock } from '../public/js/mining.js?v=80963990';
+import { strikeDamageFor } from '../public/js/rook-attack.js?v=7cc71548';
+import { createMineRock, mineRock, tickMineRock } from '../public/js/mining.js?v=06f9ae58';
 import { ROCK_RESPAWN_MS } from '../public/js/pace.js?v=c07dfbd8';
 import { runTransform, shuckDetails } from '../public/js/item-transforms.js?v=8f50d2f6';
-import { brushFox, createFox, foxFiberRange } from '../public/js/foxes.js?v=c43ce452';
+import { brushFox, createFox, foxFiberRange } from '../public/js/foxes.js?v=db4c5ffe';
 import { soundForMakingTool } from '../public/js/sound-moments.js?v=3c397ba9';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=4bcde23c';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=b882a82f';
 
 const SPIKE = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const seq = (...values) => {

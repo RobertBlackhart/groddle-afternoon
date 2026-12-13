@@ -34,7 +34,7 @@ import {
   flightFloorFor,
   floorProfile,
   floorUnder,
-} from '../public/js/street-creatures.js?v=b70fa1ef';
+} from '../public/js/street-creatures.js?v=a7adc998';
 import { setCreatureEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=7ce163c8';
 import { flightGroundFor, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=cd117abb';

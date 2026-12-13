@@ -88,7 +88,7 @@ describe('the bars in the clock\'s window', () => {
   it('solo: the Calendar the clock opens starts with them', async () => {
     const { doc } = page();
     globalThis.document = doc;
-    const { openCalendar, closeCalendar } = await import('../public/js/features/calendar-feature.js?v=ed0431aa');
+    const { openCalendar, closeCalendar } = await import('../public/js/features/calendar-feature.js?v=590e2c95');
     const engine = soloEngine();
     openCalendar(engine);
     const box = doc.body.querySelector('.ur-calendar');
@@ -107,7 +107,7 @@ describe('the bars in the clock\'s window', () => {
     game.append(clock);
     globalThis.document = doc;
     globalThis.window = { addEventListener() {}, removeEventListener() {} };
-    const { hiSignsFeature } = await import('../public/js/features/hi-signs-feature.js?v=dae58c24');
+    const { hiSignsFeature } = await import('../public/js/features/hi-signs-feature.js?v=f2ec711e');
     hiSignsFeature._reset();
     const client = { state: 'online', on() {}, send() { return true; } };
     const engine = soloEngine({ mode: 'multiplayer', query: (name) => (name === 'realtimeClient' ? client : name === 'meditationToday' ? { value: 0, max: 100, limited: false } : null) });
@@ -123,7 +123,7 @@ describe('the bars in the clock\'s window', () => {
   });
 
   it('the meditation feature answers for its day', async () => {
-    const { meditationFeature } = await import('../public/js/features/meditation-feature.js?v=420b54ef');
+    const { meditationFeature } = await import('../public/js/features/meditation-feature.js?v=80a4e28f');
     const day = meditationFeature.meditationToday({ pc: { energyMax: 140, imaginationUpgrades: [] } });
     assert.deepEqual(Object.keys(day).sort(), ['limited', 'max', 'value']);
     assert.equal(day.max, 140, 'get_meditation_bonus() x the tank');

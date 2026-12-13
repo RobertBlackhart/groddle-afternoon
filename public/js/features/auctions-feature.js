@@ -51,14 +51,14 @@ import { itemName } from '../item-names.js?v=ffd6ee66';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { priceText } from '../price.js?v=35cd2331';
 import { ITEM_CATALOG, addItem, countItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=222eac99';
-import { scriptFromTag, scriptLabel } from '../teleportation.js?v=9f2e1eec';
-import { TOOL_CONDITION_CATALOG, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=ee0007de';
-import { createMinnAccount } from '../minn-account.js?v=6b3646e5';
+import { scriptFromTag, scriptLabel } from '../teleportation.js?v=0c7de22a';
+import { TOOL_CONDITION_CATALOG, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=2611fde7';
+import { createMinnAccount } from '../minn-account.js?v=d01c4d58';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { createItemPicker } from '../ui/item-picker.js?v=3f3721f5';
 import { countStart } from '../ui/count-chooser.js?v=b8570511';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=8c7f69c3';
+import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=d929f45a';
 import {
   AUCTION_TEXT as T,
   DEFAULT_RULES,
@@ -86,11 +86,11 @@ import {
   splitEnded,
   suggestedPrice,
   unitPrice,
-} from '../auctions.js?v=0fe62e54';
+} from '../auctions.js?v=d4b29dab';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=8419f4f3';
 import { openReportView } from '../note-view.js?v=e6c257ae';
-import { readNoteWords } from './street-furniture-feature.js?v=c357c19b';
+import { readNoteWords } from './street-furniture-feature.js?v=70dbc2b6';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=2e92b059';
 
 export const AUCTIONS_FEATURE_ID = 'auctions';

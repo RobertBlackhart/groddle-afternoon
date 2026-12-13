@@ -27,17 +27,17 @@ import {
   sharedTreeReady,
   sharedTreeSkill,
   TRANTSFORM_VERB,
-} from '../public/js/shared-patches.js?v=375ba82e';
-import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=f34ca41e';
-import { patchesFeature } from '../public/js/features/patches-feature.js?v=61e64e8f';
-import { treeDeathFeature, decorateTreeVerbs } from '../public/js/features/tree-death-feature.js?v=9826564a';
-import { potionsFeature } from '../public/js/features/potions-feature.js?v=f44d5b66';
-import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=a6597c9f';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=83fd8998';
-import { rookKeyFor } from '../public/js/rook-attack.js?v=edeac86a';
-import { rookedFromServer, syncKeys } from '../public/js/rook-mp.js?v=57f58ecc';
-import { runVerb } from '../public/content.js?v=c290c2e7';
-import { isPoisoned, POISON_DURATION_MS, TREE_ANTIDOTE, TREE_POISON } from '../public/js/tree-poison.js?v=e2a065f6';
+} from '../public/js/shared-patches.js?v=6e0eb73a';
+import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=1c910033';
+import { patchesFeature } from '../public/js/features/patches-feature.js?v=8c91d114';
+import { treeDeathFeature, decorateTreeVerbs } from '../public/js/features/tree-death-feature.js?v=1ab52121';
+import { potionsFeature } from '../public/js/features/potions-feature.js?v=49ddff43';
+import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=12f841b0';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=21b089cb';
+import { rookKeyFor } from '../public/js/rook-attack.js?v=7cc71548';
+import { rookedFromServer, syncKeys } from '../public/js/rook-mp.js?v=a03f220d';
+import { runVerb } from '../public/content.js?v=767763cf';
+import { isPoisoned, POISON_DURATION_MS, TREE_ANTIDOTE, TREE_POISON } from '../public/js/tree-poison.js?v=7ea4abbf';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=cd117abb';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

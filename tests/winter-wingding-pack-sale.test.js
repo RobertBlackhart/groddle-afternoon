@@ -14,11 +14,11 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SEASONAL_STOCK } from '../public/js/seasons.js?v=ca90f140';
-import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=80ece90e';
+import { SEASONAL_STOCK } from '../public/js/seasons.js?v=72ea5d56';
+import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=2017ab07';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=77427d57';
-import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=b6993ffd';
-import { createInventory, countItem } from '../public/js/inventory.js?v=a765eb41';
+import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=2e89ab26';
+import { createInventory, countItem } from '../public/js/inventory.js?v=222eac99';
 import { PARTY_PACKS, PARTY_FULL_SECONDS, startParty } from '../public/js/party-spaces.js?v=8cae3d19';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 

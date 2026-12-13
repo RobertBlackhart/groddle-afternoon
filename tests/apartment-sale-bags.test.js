@@ -28,11 +28,11 @@ globalThis.Image ??= class { set src(_) {} };
 const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=5619ddf8');
-const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=acb48e98');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=2685005a');
-const { normalizeMovingBox, unpackSpots } = await import('../public/js/old-house-storage.js?v=4cb32529');
-const { createDroppedItemState, placeDroppedBag } = await import('../public/js/world-items.js?v=d896e0bc');
+const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=62fba4d9');
+const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=dbc07a4a');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=3bb14761');
+const { normalizeMovingBox, unpackSpots } = await import('../public/js/old-house-storage.js?v=1f16f97c');
+const { createDroppedItemState, placeDroppedBag } = await import('../public/js/world-items.js?v=cf78420f');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

@@ -34,8 +34,8 @@ import {
   plotWaterFraction,
   plotWaterLeftMs,
   stageElapsedMs,
-} from './garden.js?v=ce1472e7';
-import { ITEM_CATALOG, countItem } from './inventory.js?v=a765eb41';
+} from './garden.js?v=9424cabf';
+import { ITEM_CATALOG, countItem } from './inventory.js?v=222eac99';
 
 export { TAP_MS } from './world-name-tip.js?v=78a0ca81';
 

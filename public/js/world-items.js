@@ -10,9 +10,9 @@ import { addItem, ITEM_CATALOG, removeItem } from './inventory.js?v=222eac99';
 import { canRenameBag, cleanBagName } from './bag-names.js?v=a93d53c4';
 import { bagKeep, stackMaxOf } from './pack-slots.js?v=be7cf866';
 import { ITEM_PLURALS } from './item-plurals-data.js?v=62e96051';
-import { TOOL_CONDITION_CATALOG, copyTagKind, keepsOwnStack } from './tools.js?v=ee0007de';
-import { isWholeBag, wholeStack } from './whole-stack.js?v=d3dcafdd';
-import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=2ec9ee5a';
+import { TOOL_CONDITION_CATALOG, copyTagKind, keepsOwnStack } from './tools.js?v=2611fde7';
+import { isWholeBag, wholeStack } from './whole-stack.js?v=cd8d3a6a';
+import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=855a15c5';
 
 export const WORLD_ITEM_STATE_VERSION = 1;
 export const DEFAULT_MERGE_RADIUS = 56;

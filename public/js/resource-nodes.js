@@ -75,7 +75,7 @@ import {
   ensureItem,
   ITEM_CATALOG,
 } from './inventory.js?v=222eac99';
-import { TOOL_CONDITION_CATALOG, canUseTool, toolCopyInUse, useToolCondition } from './tools.js?v=ee0007de';
+import { TOOL_CONDITION_CATALOG, canUseTool, toolCopyInUse, useToolCondition } from './tools.js?v=2611fde7';
 import { getGameDayKey } from './game-day.js?v=1d62b128';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
 import { gainMetabolic, loseEnergy, loseMood } from './metabolics.js?v=48f784bf';

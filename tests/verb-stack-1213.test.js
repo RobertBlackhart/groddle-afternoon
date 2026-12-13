@@ -21,8 +21,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { removeItem } from '../public/js/inventory.js?v=a765eb41';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=2f0d0fbd';
+import { removeItem } from '../public/js/inventory.js?v=222eac99';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=85f85e89';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 

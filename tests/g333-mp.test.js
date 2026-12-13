@@ -39,9 +39,9 @@ import {
   splitEnded,
   suggestedPrice,
   unitPrice,
-} from '../public/js/auctions.js?v=009122da';
-import { auctionsFeature } from '../public/js/features/auctions-feature.js?v=e19fe60d';
-import { normalizeMailboxState } from '../public/js/mailbox.js?v=3e86b06d';
+} from '../public/js/auctions.js?v=d4b29dab';
+import { auctionsFeature } from '../public/js/features/auctions-feature.js?v=41d1a2ff';
+import { normalizeMailboxState } from '../public/js/mailbox.js?v=27d31a3a';
 import { MULTIPLAYER_QUESTS, MULTIPLAYER_QUESTS_LEFT_OUT, offerableMultiplayerQuest } from '../public/js/quests-mp.js?v=e697cec3';
 import { auctionJson } from '../tools/build-auctions.mjs';
 import { HAS_SITE, SITE_DIR, sitePath } from '../tools/repos.mjs';

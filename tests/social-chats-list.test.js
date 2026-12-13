@@ -21,8 +21,8 @@ import {
   mountSocialDrawer,
   sectionOf,
   tabRow,
-} from '../public/js/ui/social-drawer.js?v=e7cbd7c6';
-import { createNotifier } from '../public/js/notify.js?v=c9d79ec5';
+} from '../public/js/ui/social-drawer.js?v=a6b41869';
+import { createNotifier } from '../public/js/notify.js?v=a77b2188';
 import { paneLayout } from '../public/js/classic/classic-panes.js?v=e310681a';
 import { memoryStore, page } from './social-fake-dom.js';
 

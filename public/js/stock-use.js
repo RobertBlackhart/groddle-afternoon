@@ -10,8 +10,8 @@
  * The order is the pack's own (game.js usePackItem: a buff item activates before the food Eat).
  */
 
-import { getItemUseInfo } from './inventory.js?v=a765eb41';
-import { getBuffItemInfo } from './buffs.js?v=c23bc4b9';
+import { getItemUseInfo } from './inventory.js?v=222eac99';
+import { getBuffItemInfo } from './buffs.js?v=5dc145ce';
 
 /**
  * `query(hook, classTsid)` asks the features (game.js: features.query(hook, classTsid, engine)).

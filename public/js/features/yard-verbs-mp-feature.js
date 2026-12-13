@@ -101,18 +101,18 @@
 
 import { itemGain } from '../item-names.js?v=ffd6ee66';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { performPlotVerb, plotArtPath, plotLabel, plotStatusLabel, plotVerbs } from '../patches.js?v=c0c4ac67';
+import { performPlotVerb, plotArtPath, plotLabel, plotStatusLabel, plotVerbs } from '../patches.js?v=2c626fb2';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { trantStatusLabel } from '../trants.js?v=cf0fe1a3';
-import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=24ac75a8';
-import { animalStatusLabel } from '../animals.js?v=ffe34192';
+import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=1d3918f1';
+import { animalStatusLabel } from '../animals.js?v=aeb352bf';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=3876d3b4';
-import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=7c62adfe';
-import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=f49d5484';
+import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=7828664a';
+import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=18674bef';
 import { savedThrough, saveStore } from '../save-store.js?v=ca8ff928';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=acb48e98';
-import { holdYardAnimal } from './animal-husbandry-feature.js?v=34906b22';
-import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=61e64e8f';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=dbc07a4a';
+import { holdYardAnimal } from './animal-husbandry-feature.js?v=fc71fb52';
+import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=8c91d114';
 import {
   BACK_YARD_STREET,
   PLACE_PREFIX,
@@ -135,21 +135,21 @@ import {
   turnVisitorTreeDay,
   visitorAnimalState,
   visitorTreeState,
-} from '../yard-verbs-mp.js?v=ae792e1d';
+} from '../yard-verbs-mp.js?v=a00e3c73';
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { YARD_WALL_DX, followYardPath, holdYardWalk, stickForClass } from '../yard-wander.js?v=a91ca6b9';
+import { YARD_WALL_DX, followYardPath, holdYardWalk, stickForClass } from '../yard-wander.js?v=9a53b4cf';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=d59c5cdb';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { countItem, removeItem } from '../inventory.js?v=222eac99';
-import { ROCK_CATALOG, rockStatusLabel, tickMineRock } from '../mining.js?v=80963990';
-import { getResourceNodeDef, regrowDelayMs } from '../resource-nodes.js?v=9d23864c';
+import { ROCK_CATALOG, rockStatusLabel, tickMineRock } from '../mining.js?v=06f9ae58';
+import { getResourceNodeDef, regrowDelayMs } from '../resource-nodes.js?v=010d47c9';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { rockReady, treeReady } from '../street-objects.js?v=fa986493';
-import { quoteTrantCare } from '../trant-care.js?v=f46aae36';
-import { quoteAnimalKinship } from '../animal-kinship.js?v=b2d49084';
+import { rockReady, treeReady } from '../street-objects.js?v=af508513';
+import { quoteTrantCare } from '../trant-care.js?v=e3226917';
+import { quoteAnimalKinship } from '../animal-kinship.js?v=54f3de08';
 import { piggyNibbleRefusal } from '../animal-mood.js?v=c8cc8797';
-import { resourceNodesFeature } from './resource-nodes-feature.js?v=5259f321';
+import { resourceNodesFeature } from './resource-nodes-feature.js?v=c9f6b1e1';
 import {
   ROCK_RESPAWN_MS,
   STOCK_NODE_VERBS,
@@ -158,7 +158,7 @@ import {
   normalizeStockView,
   visitorNode,
   visitorRock,
-} from '../yard-stock-mp.js?v=6c3a61c9';
+} from '../yard-stock-mp.js?v=9b0ab934';
 import { standOnFeet } from '../sprite-feet.js?v=7127706f';
 import { nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { answerWaitMs, offlineLine } from '../online-request.js?v=5fa7a635';

@@ -29,8 +29,8 @@ import {
   useItem,
   countItem,
   ITEM_CATALOG,
-} from '../public/js/inventory.js?v=a765eb41';
-import { getVerbsFor, runVerb } from '../public/content.js?v=c290c2e7';
+} from '../public/js/inventory.js?v=222eac99';
+import { getVerbsFor, runVerb } from '../public/content.js?v=767763cf';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=221fcd94';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));

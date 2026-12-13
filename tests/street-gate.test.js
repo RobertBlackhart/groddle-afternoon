@@ -15,10 +15,10 @@ import { refusedCounts, streetsData } from '../tools/build-realtime-streets.mjs'
 import { streetIdsData } from '../tools/build-realtime-street-ids.mjs';
 import { PRIVATE_STREETS } from '../public/js/private-streets.js?v=e0a38930';
 import { ROOM_STREETS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { createRealtimeClient } from '../public/js/realtime-client.js?v=b5c17006';
-import { streetRefused } from '../public/js/features/realtime-feature.js?v=d1858ae4';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=acb48e98';
-import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=9671dca2';
+import { createRealtimeClient } from '../public/js/realtime-client.js?v=02116dcf';
+import { streetRefused } from '../public/js/features/realtime-feature.js?v=6d579803';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=dbc07a4a';
+import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=f0f3a158';
 import { STREET_INDEX } from '../public/js/street-loader.js?v=7ce163c8';
 
 const root = join(import.meta.dirname, '..');

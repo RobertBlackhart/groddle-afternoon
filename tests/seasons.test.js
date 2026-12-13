@@ -48,8 +48,8 @@ import {
   teachPhrase,
   yetiMailDue,
   yetiQuote,
-} from '../public/js/seasons.js?v=ca90f140';
-import * as seasonsModule from '../public/js/seasons.js?v=ca90f140';
+} from '../public/js/seasons.js?v=72ea5d56';
+import * as seasonsModule from '../public/js/seasons.js?v=72ea5d56';
 import { SEASON_DATA } from '../public/js/seasons-data.js?v=b5174bc9';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
@@ -309,8 +309,8 @@ describe('Egg Hunt and Pi Day', () => {
   });
 
   it('counts each egg into the collection however it arrives, then gives the trophy for them (seasons-feature)', async () => {
-    const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=80ece90e');
-    const { createInventory, addItem, countItem, removeItem } = await import('../public/js/inventory.js?v=a765eb41');
+    const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=2017ab07');
+    const { createInventory, addItem, countItem, removeItem } = await import('../public/js/inventory.js?v=222eac99');
     const unlocked = [];
     const counted = {};
     const inv = createInventory();
@@ -383,8 +383,8 @@ describe('supply paths', () => {
 
 describe('a ?season= preview leaves the save alone (G342)', () => {
   it('a carved pumpkin survives previewing another season, and the save still remembers Zilloween', async () => {
-    const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=80ece90e');
-    const { createInventory, addItem, countItem } = await import('../public/js/inventory.js?v=a765eb41');
+    const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=2017ab07');
+    const { createInventory, addItem, countItem } = await import('../public/js/inventory.js?v=222eac99');
     const inv = createInventory();
     addItem(inv, 'pumpkin_carved_1', 2);
     let saved = 0;

@@ -24,16 +24,16 @@ import {
   sniffNoNo,
   sprinkleHallowed,
   usePowderCharge,
-} from '../public/js/powders.js?v=459a5d6e';
-import { powdersFeature } from '../public/js/features/powders-feature.js?v=a6597c9f';
+} from '../public/js/powders.js?v=4e0d32f6';
+import { powdersFeature } from '../public/js/features/powders-feature.js?v=12f841b0';
 import {
   applyAchievementProgress,
   createAchievementState,
   getAchievementProgress,
   seedAchievementNearCompletion,
 } from '../public/js/achievements.js?v=53abf5bc';
-import { createShrineState, donateToShrine, quoteShrineDonation } from '../public/js/shrines.js?v=5f64416e';
-import { applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=c23bc4b9';
+import { createShrineState, donateToShrine, quoteShrineDonation } from '../public/js/shrines.js?v=c55ca837';
+import { applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=5dc145ce';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=221fcd94';
 
 const publicRoot = join(dirname(fileURLToPath(import.meta.url)), '../public');
