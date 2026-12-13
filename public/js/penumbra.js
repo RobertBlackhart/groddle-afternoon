@@ -106,9 +106,12 @@ export const FLOORS = Object.freeze([
   { id: 'f0', y: 1626, x0: 0, x1: W, why: 'bottom gallery, the arrival floor (panorama y 1050)' },
   { id: 'f1', y: 1282, x0: 0, x1: W, why: 'first gallery (panorama y 835)' },
   { id: 'f2l', y: 1014, x0: 0, x1: 1440, why: 'window room floor (panorama y 668)' },
-  { id: 'f2r', y: 917, x0: 1440, x1: W, why: 'upper right gallery, one step up (panorama y 607)' },
+  // Austin 2026-12-13: the steps up to f2r and f4 were 97 and 95 px, over a new character's jump (x0.7105 of
+  // the base, about 72 px; js/builder/reach-graph.js): both are 60 now, f2r 37 px lower and f3r 35 px higher
+  // than the footage's panorama (tools/inventions: a change from the footage).
+  { id: 'f2r', y: 954, x0: 1440, x1: W, why: 'upper right gallery, one step up (panorama y 607; 60 px over f2l, not the footage\'s 97)' },
   { id: 'f3', y: 618, x0: 0, x1: 1560, why: 'segmented barcode floor: the exit corridor (panorama y 420)' },
-  { id: 'f3r', y: 525, x0: 1600, x1: W, why: 'floor of the top right room (panorama y 362)' },
+  { id: 'f3r', y: 490, x0: 1600, x1: W, why: 'floor of the top right room (panorama y 362; 60 px under f4, not the footage\'s 95)' },
   { id: 'f4', y: 430, x0: 0, x1: 1600, why: 'top floor: the "<" room and the barcode room (panorama y 318)' },
   { id: 'shelf', y: 272, x0: 762, x1: 1002, why: 'shelf off the pillar: the jump over into the barcode room' },
   { id: 'block', y: 370, x0: 1002, x1: 1170, why: 'black step under the shelf' },
@@ -117,7 +120,7 @@ export const FLOORS = Object.freeze([
 /** Solid black structure (rects x0, y0, x1, y1) beyond the floor bars. */
 const SOLIDS = [
   [1240, 1050, 1300, 1282, 'f1 divider: the first gallery is two rooms'],
-  [1440, 917, 1480, 1050, 'step between the window room and the upper right gallery'],
+  [1440, 954, 1480, 1050, 'step between the window room and the upper right gallery'],
   [1400, 466, 1560, 618, 'end of the exit corridor'],
   [1560, 430, 1600, 561, 'step from the top right room up to the top floor'],
   [666, 200, 762, 430, 'pillar between the barcode room and the "<" room (top low enough to clear from the shelf)'],
@@ -128,16 +131,16 @@ const SOLIDS = [
 /** Walls the squares open: deco + barrier. */
 export const SWITCH_WALLS = Object.freeze([
   { id: 'w0', rect: [1600, 1318, 1640, 1626], why: 'bottom gallery wall: she turns back at it (frames f0089-f0097) and walks past it after the first square' },
-  { id: 'w3', rect: [1800, 300, 1840, 525], why: 'top right room wall: its lower part greys out when the floating square is touched (t0107)' },
+  { id: 'w3', rect: [1800, 300, 1840, 490], why: 'top right room wall: its lower part greys out when the floating square is touched (t0107)' },
   { id: 'w5', rect: [590, 466, 630, 618], why: 'corridor pillar between the ladder and ">>": greys out when the corridor square is touched (t0121)' },
 ]);
 
 /** Permanent walls (barrier lines): x, top y, h. */
 const FIXED_WALLS = [
   { id: 'wall_f1_divider', x: 1270, y: 1050, h: 232 },
-  { id: 'wall_f2_step', x: 1440, y: 917, h: 97 },
+  { id: 'wall_f2_step', x: 1440, y: 954, h: 60 },
   { id: 'wall_corridor_end', x: 1400, y: 466, h: 152 },
-  { id: 'wall_f4_step', x: 1600, y: 430, h: 95 },
+  { id: 'wall_f4_step', x: 1600, y: 430, h: 60 },
   { id: 'wall_pillar', x: 714, y: 200, h: 230 },
   { id: 'wall_block', x: 1170, y: 370, h: 60 },
   { id: 'wall_block_left', x: 1002, y: 370, h: 60 },
@@ -149,7 +152,7 @@ export const LADDERS = Object.freeze([
   { id: 'l1', x: 2300, y: 1626, top: 1272, w: 230, why: 'right ladder up from the arrival floor (f0105-f0137)' },
   { id: 'l2', x: 130, y: 1626, top: 1272, w: 200, why: 'far left ladder (f0257-f0265: the camera climbs 216 video px, one floor)' },
   { id: 'l3', x: 560, y: 1282, top: 1004, w: 200, why: 'between the window grids, up into the window room (t0090)' },
-  { id: 'l4', x: 2350, y: 917, top: 515, w: 200, why: 'upper right ladder into the top right room (f0353-f0377)' },
+  { id: 'l4', x: 2350, y: 954, top: 480, w: 200, why: 'upper right ladder into the top right room (f0353-f0377)' },
   { id: 'l5', x: 378, y: 618, top: 420, w: 230, why: 'from the corridor up into the barcode room: she drops down it (t0119)' },
 ]);
 
@@ -157,7 +160,7 @@ export const LADDERS = Object.freeze([
 export const SQUARES = Object.freeze([
   { id: 'sq1', x: 1480, y: 1282, opens: 'w0', why: 'first gallery square (panorama 920-960, 780-815), touched at f0158; then she walks the bottom gallery past its wall' },
   { id: 'sq2', x: 80, y: 1014, uncovers: ['cover_a', 'cover_b'], flag: 'windows', why: 'window room square, left end: touching it turns the two black blocks into window grids of orbs (t0099-t0100)' },
-  { id: 'sq6', x: 1760, y: 917, why: 'upper right gallery square (panorama 1100-1130, 370-400), touched at t0098: green, no visible effect in the run' },
+  { id: 'sq6', x: 1760, y: 954, why: 'upper right gallery square (panorama 1100-1130, 370-400), touched at t0098: green, no visible effect in the run' },
   { id: 'sq3', x: 2040, y: 347, opens: 'w3', body: true, why: 'floating square in the top right room (panorama 1278, 232); she jumps into it (t0106-t0107)' },
   { id: 'sq4', x: 830, y: 430, reveals: 'barcode', flag: 'barcode', why: '"<" room square on the floor; touching it fills the room behind the pillar with barcode and orbs (f0441-f0449)' },
   { id: 'sq5', x: 70, y: 618, opens: 'w5', why: 'corridor square at the far left, under the ladder (t0120-t0121)' },
@@ -199,8 +202,8 @@ export const ORBS = Object.freeze([
   { x: 1850, y: 1150 },
   { x: 2000, y: 1150 },
   // upper right gallery, by the ladder
-  { x: 2050, y: 800 },
-  { x: 2150, y: 800 },
+  { x: 2050, y: 837 },
+  { x: 2150, y: 837 },
   // barcode room, revealed by sq4
   ...[140, 240, 340, 440, 540, 610].map((x, i) => ({ x, y: i % 2 ? 300 : 350, flag: 'barcode' })),
 ]);
@@ -527,6 +530,27 @@ export function windowOrbs() {
   return out;
 }
 
+/**
+ * Austin 2026-12-13: Umbra's climb from the Seeyam Far door (the bottom floor) up to the Penumbra teleporter
+ * rose in steps of 75 to 118 px, over a new character's jump (x0.7105 of the base, about 72 px;
+ * js/builder/reach-graph.js): only a levelled jump got up. Each such step gets a half step of black block
+ * beside it (Umbra screen space: x0..x1, its top y, the floor it stands on `foot`, or a floating bar), so
+ * every rise on the way is at most 59 px. One-way from below, as Umbra's own (pc_perm -1). A change from
+ * the footage (tools/inventions/inventions.json).
+ */
+export const UMBRA_HALF_STEPS = Object.freeze([
+  { id: 's1', x0: 211, x1: 261, y: 1162, foot: 1214, why: 'the far left ledge (1214) up to 1111 (103 px)' },
+  { id: 's2', x0: 456, x1: 506, y: 1062, foot: 1111, why: '1111 up to 1014 (97 px)' },
+  { id: 's3', x0: 1038, x1: 1088, y: 976, foot: 1014, why: '1014 up to 939 (75 px)' },
+  { id: 's4', x0: 1471, x1: 1521, y: 893, foot: 939, why: '939 up to 848 (91 px)' },
+  { id: 's5', x0: 1717, x1: 1767, y: 799, foot: 848, why: '848 up to 750 (98 px)' },
+  { id: 's6', x0: 1690, x1: 1750, y: 704, foot: null, why: '750 up and over to 658 (92 px across an 86 px gap)' },
+  { id: 's7', x0: 1007, x1: 1057, y: 708, foot: 762, why: '762 up to 654 (108 px)' },
+  { id: 's8', x0: 340, x1: 390, y: 602, foot: 654, why: '654 up to 551 (103 px)' },
+  { id: 's9', x0: 350, x1: 405, y: 492, foot: null, why: '551 up and over to the teleporter\'s row, 433 (118 px across a 69 px gap)' },
+]);
+const UMBRA_SCREEN = Object.freeze({ l: -1000, t: -1500 });
+
 /** puzzle-triggers.json entry for Umbra: the C3 teleporter into Penumbra. */
 export function umbraPuzzleEntry() {
   return {
@@ -551,7 +575,20 @@ export function umbraPuzzleEntry() {
     // (Umbra's locodeco-replace edits that night did not survive), so the
     // remake drew no ledge where Penumbra drops you; the video shows a plain
     // black bar (t0127-t0129). Drawn here from the CC0 black cover deco.
-    art: [{ sprite: 'umbra_ledge', x: 220, y: 236, w: 438, h: 30, alpha: 1, steady: true, z: 5 }],
+    art: [
+      { sprite: 'umbra_ledge', x: 220, y: 236, w: 438, h: 30, alpha: 1, steady: true, z: 5 },
+      ...UMBRA_HALF_STEPS.map((h) => ({ sprite: 'umbra_ledge', x: (h.x0 + h.x1) / 2, y: h.foot ?? h.y + 30, w: h.x1 - h.x0, h: (h.foot ?? h.y + 30) - h.y, alpha: 1, steady: true, z: 5 })),
+    ],
+    platforms: UMBRA_HALF_STEPS.map((h) => ({
+      id: `umbra_half_step_${h.id}`,
+      x1: h.x0 + UMBRA_SCREEN.l,
+      y1: h.y + UMBRA_SCREEN.t,
+      x2: h.x1 + UMBRA_SCREEN.l,
+      y2: h.y + UMBRA_SCREEN.t,
+      pc_perm: -1,
+      item_perm: -1,
+      why: `Austin 2026-12-13, a half step for a new character's jump: ${h.why}`,
+    })),
     artWhy: 'Return ledge: plat_1351549922585 is invisible in the archived art; the video shows a solid black bar where she lands back from Penumbra.',
     events: {
       to_penumbra: [

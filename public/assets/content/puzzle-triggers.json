@@ -5051,6 +5051,188 @@
      "alpha": 1,
      "steady": true,
      "z": 5
+    },
+    {
+     "sprite": "umbra_ledge",
+     "x": 236,
+     "y": 1214,
+     "w": 50,
+     "h": 52,
+     "alpha": 1,
+     "steady": true,
+     "z": 5
+    },
+    {
+     "sprite": "umbra_ledge",
+     "x": 481,
+     "y": 1111,
+     "w": 50,
+     "h": 49,
+     "alpha": 1,
+     "steady": true,
+     "z": 5
+    },
+    {
+     "sprite": "umbra_ledge",
+     "x": 1063,
+     "y": 1014,
+     "w": 50,
+     "h": 38,
+     "alpha": 1,
+     "steady": true,
+     "z": 5
+    },
+    {
+     "sprite": "umbra_ledge",
+     "x": 1496,
+     "y": 939,
+     "w": 50,
+     "h": 46,
+     "alpha": 1,
+     "steady": true,
+     "z": 5
+    },
+    {
+     "sprite": "umbra_ledge",
+     "x": 1742,
+     "y": 848,
+     "w": 50,
+     "h": 49,
+     "alpha": 1,
+     "steady": true,
+     "z": 5
+    },
+    {
+     "sprite": "umbra_ledge",
+     "x": 1720,
+     "y": 734,
+     "w": 60,
+     "h": 30,
+     "alpha": 1,
+     "steady": true,
+     "z": 5
+    },
+    {
+     "sprite": "umbra_ledge",
+     "x": 1032,
+     "y": 762,
+     "w": 50,
+     "h": 54,
+     "alpha": 1,
+     "steady": true,
+     "z": 5
+    },
+    {
+     "sprite": "umbra_ledge",
+     "x": 365,
+     "y": 654,
+     "w": 50,
+     "h": 52,
+     "alpha": 1,
+     "steady": true,
+     "z": 5
+    },
+    {
+     "sprite": "umbra_ledge",
+     "x": 377.5,
+     "y": 522,
+     "w": 55,
+     "h": 30,
+     "alpha": 1,
+     "steady": true,
+     "z": 5
+    }
+   ],
+   "platforms": [
+    {
+     "id": "umbra_half_step_s1",
+     "x1": -789,
+     "y1": -338,
+     "x2": -739,
+     "y2": -338,
+     "pc_perm": -1,
+     "item_perm": -1,
+     "why": "Austin 2026-12-13, a half step for a new character's jump: the far left ledge (1214) up to 1111 (103 px)"
+    },
+    {
+     "id": "umbra_half_step_s2",
+     "x1": -544,
+     "y1": -438,
+     "x2": -494,
+     "y2": -438,
+     "pc_perm": -1,
+     "item_perm": -1,
+     "why": "Austin 2026-12-13, a half step for a new character's jump: 1111 up to 1014 (97 px)"
+    },
+    {
+     "id": "umbra_half_step_s3",
+     "x1": 38,
+     "y1": -524,
+     "x2": 88,
+     "y2": -524,
+     "pc_perm": -1,
+     "item_perm": -1,
+     "why": "Austin 2026-12-13, a half step for a new character's jump: 1014 up to 939 (75 px)"
+    },
+    {
+     "id": "umbra_half_step_s4",
+     "x1": 471,
+     "y1": -607,
+     "x2": 521,
+     "y2": -607,
+     "pc_perm": -1,
+     "item_perm": -1,
+     "why": "Austin 2026-12-13, a half step for a new character's jump: 939 up to 848 (91 px)"
+    },
+    {
+     "id": "umbra_half_step_s5",
+     "x1": 717,
+     "y1": -701,
+     "x2": 767,
+     "y2": -701,
+     "pc_perm": -1,
+     "item_perm": -1,
+     "why": "Austin 2026-12-13, a half step for a new character's jump: 848 up to 750 (98 px)"
+    },
+    {
+     "id": "umbra_half_step_s6",
+     "x1": 690,
+     "y1": -796,
+     "x2": 750,
+     "y2": -796,
+     "pc_perm": -1,
+     "item_perm": -1,
+     "why": "Austin 2026-12-13, a half step for a new character's jump: 750 up and over to 658 (92 px across an 86 px gap)"
+    },
+    {
+     "id": "umbra_half_step_s7",
+     "x1": 7,
+     "y1": -792,
+     "x2": 57,
+     "y2": -792,
+     "pc_perm": -1,
+     "item_perm": -1,
+     "why": "Austin 2026-12-13, a half step for a new character's jump: 762 up to 654 (108 px)"
+    },
+    {
+     "id": "umbra_half_step_s8",
+     "x1": -660,
+     "y1": -898,
+     "x2": -610,
+     "y2": -898,
+     "pc_perm": -1,
+     "item_perm": -1,
+     "why": "Austin 2026-12-13, a half step for a new character's jump: 654 up to 551 (103 px)"
+    },
+    {
+     "id": "umbra_half_step_s9",
+     "x1": -650,
+     "y1": -1008,
+     "x2": -595,
+     "y2": -1008,
+     "pc_perm": -1,
+     "item_perm": -1,
+     "why": "Austin 2026-12-13, a half step for a new character's jump: 551 up and over to the teleporter's row, 433 (118 px across a 69 px gap)"
     }
    ],
    "artWhy": "Return ledge: plat_1351549922585 is invisible in the archived art; the video shows a solid black bar where she lands back from Penumbra.",
@@ -5113,7 +5295,7 @@
     {
      "id": "sq6",
      "x": 1760,
-     "y": 917,
+     "y": 954,
      "w": 76,
      "h": 90,
      "once": true,
@@ -5230,13 +5412,13 @@
     },
     {
      "x": 2050,
-     "y": 800,
+     "y": 837,
      "type": "xp",
      "amount": 1
     },
     {
      "x": 2150,
-     "y": 800,
+     "y": 837,
      "type": "xp",
      "amount": 1
     },

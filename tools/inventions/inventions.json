@@ -15361,6 +15361,21 @@
    "why": "Glitch had one rule for a house and no setting: the exterior was public and the interior let in the owner, a key holder, or someone the owner (online, at home) let in after a knock (inc_pols.js pols_canEnter 448-532; is_public was fixed per location kind, inc_homes.js 9). The remake's apartment and treehouse kept that rule. Ours: the house (every floor and its back yard), the apartment and the treehouse each have their own door setting, kept by the site (groddle-afternoon-site src/PlaceAccess.php, table groddle_place_access) and held to by the realtime server (homes.go accessOf, home_access_tell). Knock is the default and the old rule, so nothing changed for anyone. Open lets in anyone the owner does not block, owner online or not, as Glitch's public places did; they look, they do not tend or open cabinets. Locked lets in key holders only and refuses knocks with that place's line (\"That apartment is locked.\"). Keys stay per place; blocking beats every setting; group halls keep their own open house.",
    "ruling": "Austin 2026-12-13: \"With all of the extra livable spaces, it would be nice if each one could be uniquely managed, whether locked or open.\"",
    "rows": []
+  },
+  {
+   "id": "penumbra-umbra-new-jump-steps",
+   "title": "Penumbra's two steps lowered and half steps on Umbra's climb, for a new character's jump",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/penumbra.js",
+     "symbol": "FLOORS, UMBRA_HALF_STEPS"
+    }
+   ],
+   "why": "A change from the footage (video jBz24r82wPw): Penumbra's f2l to f2r step (97 px) and f3r to f4 step (95 px) and Umbra's rises of 75 to 118 px from the Seeyam Far door to the Penumbra teleporter were over a new character's jump (x0.7105, about 72 px), so only a levelled jump got up. Penumbra's steps are 60 px (f2r 37 px lower, f3r 35 px higher than the panorama); Umbra has nine black half steps (one-way, puzzle-triggers.json platforms) so every rise is at most 59 px. tests/penumbra-umbra-new-jump.test.js.",
+   "ruling": "Austin 2026-12-13 (calls, lane fix1213b): lower the two steps, and Umbra's climb likewise",
+   "rows": []
   }
  ]
 }

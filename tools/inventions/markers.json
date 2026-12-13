@@ -2051,6 +2051,8 @@
     "ours: quest log here. It waits for you online.', // ours": "remake-copy"
   },
   "public/js/penumbra.js": {
+    "invented: * the footage (tools/inventions/inventions.json).": "penumbra-umbra-new-jump-steps",
+    "invented: // than the footage's panorama (tools/inventions: a change from the": "penumbra-umbra-new-jump-steps",
     "no-source: * Mechanics seen in the video and rebuilt here (no source for any of": "ours-penumbra"
   },
   "public/js/pet-cat.js": {
@@ -3036,8 +3038,8 @@
     "ours: ARRANGE (ours, Austin 2026-12-12, simplified Nudgery plan):": "nudgery-2-fine-touch",
     "ours: G1245 Vine Radio (#661, ours; js/features/vine-radio-feature.js): Choose": "ours-vine-radio",
     "ours: G1246 (ours, Austin 2026-11-24): a sorted bag's badge, its": "ours-bag-sort-badge",
-    "ours: may hold a second line (Glitch's tip, then ours under it).": "party-try-again-hint",
     "ours: Place doors (ours, Austin 2026-12-13): each of your own places'": "place-doors",
+    "ours: may hold a second line (Glitch's tip, then ours under it).": "party-try-again-hint",
     "reimagined: .avatar-reimagined-tag": "ours-style-css",
     "reimagined: .avatar-reimagined-tag #2": "ours-style-css",
     "reimagined: .badge-reimagined": "ours-style-css",
