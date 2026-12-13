@@ -5141,6 +5141,16 @@
      "alpha": 1,
      "steady": true,
      "z": 5
+    },
+    {
+     "sprite": "umbra_ledge",
+     "x": 1171,
+     "y": 434,
+     "w": 50,
+     "h": 52,
+     "alpha": 1,
+     "steady": true,
+     "z": 5
     }
    ],
    "platforms": [
@@ -5233,6 +5243,16 @@
      "pc_perm": -1,
      "item_perm": -1,
      "why": "Austin 2026-12-13, a half step for a new character's jump: 551 up and over to the teleporter's row, 433 (118 px across a 69 px gap)"
+    },
+    {
+     "id": "umbra_half_step_s10",
+     "x1": 146,
+     "y1": -1118,
+     "x2": 196,
+     "y2": -1118,
+     "pc_perm": -1,
+     "item_perm": -1,
+     "why": "Austin 2026-12-13, a half step for a new character's jump: the teleporter's row (434) up to the top floor (331, 103 px), where the teleporter to Gimbap Bop stands"
     }
    ],
    "artWhy": "Return ledge: plat_1351549922585 is invisible in the archived art; the video shows a solid black bar where she lands back from Penumbra.",

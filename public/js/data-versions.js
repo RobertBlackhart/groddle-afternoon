@@ -20,7 +20,7 @@
       "assets/content/loading-images.json": "4347e2a3",
       "assets/content/making-items.json": "f531bc5b",
       "assets/content/map-places.json": "3b93f5fa",
-      "assets/content/puzzle-triggers.json": "294793ac",
+      "assets/content/puzzle-triggers.json": "0c8b3f9e",
       "assets/content/recipes.json": "1df3d8e3",
       "assets/content/rube-catalog.json": "401d9d56",
       "assets/content/signpost-graph.json": "1f6a08e9",

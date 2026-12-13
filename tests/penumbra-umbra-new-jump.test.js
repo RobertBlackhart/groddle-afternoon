@@ -10,7 +10,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=93898b5e';
-import { FLOORS, UMBRA_HALF_STEPS } from '../public/js/penumbra.js?v=2c483399';
+import { UMBRA_TSID, GIMBAP_BOP_TSID, collisionTeleportersOn } from '../public/js/collision-teleporters.js?v=323c8309';
+import { FLOORS, UMBRA_HALF_STEPS } from '../public/js/penumbra.js?v=e1992949';
 
 const root = join(import.meta.dirname, '..');
 const json = (rel) => JSON.parse(readFileSync(join(root, 'public', rel), 'utf8'));
@@ -46,19 +47,24 @@ describe('Umbra: a new character climbs from the Seeyam Far door to the Penumbra
   const umbra = json('assets/streets/GDOSHD9J6NT2HUJ.json');
   const entry = json('assets/content/puzzle-triggers.json').streets.GDOSHD9J6NT2HUJ;
   const tp = door('to_penumbra', 640, 434, 60, 100);
+  // The top floor's teleporter to Gimbap Bop (js/collision-teleporters.js), past the 103 px step at x 1196.
+  const topRow = collisionTeleportersOn(UMBRA_TSID).find((r) => r.to === GIMBAP_BOP_TSID);
+  const top = door('to_gimbap_bop', topRow.box.x, topRow.box.y, topRow.box.w, topRow.box.h);
   it('the puzzle entry carries every half step as a one-way line', () => {
     assert.equal(entry.platforms.length, UMBRA_HALF_STEPS.length);
     for (const p of entry.platforms) assert.equal(p.pc_perm, -1);
   });
   it('without the half steps a new character is stuck (the trace)', () => {
-    const r = reach({ ...umbra, doors: [tp] }, [{ x: 1770, y: 1400, from: 'Seeyam' }], NEW);
+    const r = reach({ ...umbra, doors: [tp, top] }, [{ x: 1770, y: 1400, from: 'Seeyam' }], NEW);
     assert.equal(r.targets.find((t) => t.id === 'to_penumbra').reachedFrom[0], false);
+    assert.equal(r.targets.find((t) => t.id === 'to_gimbap_bop').reachedFrom[0], false);
   });
   for (const jump of [NEW, MARGIN]) {
-    it(`with them, at x${jump}`, () => {
+    it(`with them, at x${jump}: the Penumbra teleporter and the top one to Gimbap Bop`, () => {
       const plats = [...umbra.platforms, ...entry.platforms.map(({ why, ...p }) => p)];
-      const r = reach({ ...umbra, platforms: plats, doors: [tp] }, [{ x: 1770, y: 1400, from: 'Seeyam' }], jump);
+      const r = reach({ ...umbra, platforms: plats, doors: [tp, top] }, [{ x: 1770, y: 1400, from: 'Seeyam' }], jump);
       assert.equal(r.targets.find((t) => t.id === 'to_penumbra').reachedFrom[0], true);
+      assert.equal(r.targets.find((t) => t.id === 'to_gimbap_bop').reachedFrom[0], true, 'and on up to the top teleporter');
     });
   }
 });

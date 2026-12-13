@@ -18,7 +18,7 @@ import {
   penumbraPuzzleEntry,
   penumbraStreet,
   umbraPuzzleEntry,
-} from '../public/js/penumbra.js?v=2c483399';
+} from '../public/js/penumbra.js?v=e1992949';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');

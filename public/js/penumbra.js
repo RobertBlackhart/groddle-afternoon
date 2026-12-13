@@ -531,8 +531,8 @@ export function windowOrbs() {
 }
 
 /**
- * Austin 2026-12-13: Umbra's climb from the Seeyam Far door (the bottom floor) up to the Penumbra teleporter
- * rose in steps of 75 to 118 px, over a new character's jump (x0.7105 of the base, about 72 px;
+ * Austin 2026-12-13: Umbra's climb from the Seeyam Far door (the bottom floor) up to the Penumbra teleporter,
+ * and on up to the top floor's teleporter to Gimbap Bop, rose in steps of 75 to 118 px, over a new character's jump (x0.7105 of the base, about 72 px;
  * js/builder/reach-graph.js): only a levelled jump got up. Each such step gets a half step of black block
  * beside it (Umbra screen space: x0..x1, its top y, the floor it stands on `foot`, or a floating bar), so
  * every rise on the way is at most 59 px. One-way from below, as Umbra's own (pc_perm -1). A change from
@@ -548,6 +548,7 @@ export const UMBRA_HALF_STEPS = Object.freeze([
   { id: 's7', x0: 1007, x1: 1057, y: 708, foot: 762, why: '762 up to 654 (108 px)' },
   { id: 's8', x0: 340, x1: 390, y: 602, foot: 654, why: '654 up to 551 (103 px)' },
   { id: 's9', x0: 350, x1: 405, y: 492, foot: null, why: '551 up and over to the teleporter\'s row, 433 (118 px across a 69 px gap)' },
+  { id: 's10', x0: 1146, x1: 1196, y: 382, foot: 434, why: 'the teleporter\'s row (434) up to the top floor (331, 103 px), where the teleporter to Gimbap Bop stands' },
 ]);
 const UMBRA_SCREEN = Object.freeze({ l: -1000, t: -1500 });
 

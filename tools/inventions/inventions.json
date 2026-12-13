@@ -15373,8 +15373,8 @@
      "symbol": "FLOORS, UMBRA_HALF_STEPS"
     }
    ],
-   "why": "A change from the footage (video jBz24r82wPw): Penumbra's f2l to f2r step (97 px) and f3r to f4 step (95 px) and Umbra's rises of 75 to 118 px from the Seeyam Far door to the Penumbra teleporter were over a new character's jump (x0.7105, about 72 px), so only a levelled jump got up. Penumbra's steps are 60 px (f2r 37 px lower, f3r 35 px higher than the panorama); Umbra has nine black half steps (one-way, puzzle-triggers.json platforms) so every rise is at most 59 px. tests/penumbra-umbra-new-jump.test.js.",
-   "ruling": "Austin 2026-12-13 (calls, lane fix1213b): lower the two steps, and Umbra's climb likewise",
+   "why": "A change from the footage (video jBz24r82wPw): Penumbra's f2l to f2r step (97 px) and f3r to f4 step (95 px) and Umbra's rises of 75 to 118 px from the Seeyam Far door to the Penumbra teleporter were over a new character's jump (x0.7105, about 72 px), so only a levelled jump got up. Penumbra's steps are 60 px (f2r 37 px lower, f3r 35 px higher than the panorama); Umbra has ten black half steps (one-way, puzzle-triggers.json platforms), up to the Penumbra teleporter and on to the top floor's teleporter to Gimbap Bop, so every rise is at most 59 px. tests/penumbra-umbra-new-jump.test.js.",
+   "ruling": "Austin 2026-12-13 (calls, lane fix1213b): lower the two steps, and Umbra's climb likewise, the whole way through to the top teleporter",
    "rows": []
   },
   {
