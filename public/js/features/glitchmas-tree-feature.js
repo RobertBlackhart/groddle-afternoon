@@ -137,9 +137,7 @@ let serverJob = ''; // online: this season's tree as the server holds it ('xmas-
 let resynced = '';
 let lookUntil = 0; // the camera frames the star until then (the lighting, a Look)
 let lookSet = null; // the camera look this feature last set ({ x, y }), null when none
-let feetBase = NaN; // how far under the view's top the camera keeps the feet (world px), measured
-let lastCam = null;
-let stillFrames = 0;
+let feetBase = NaN; // how far under the view's top the camera keeps the feet (world px), as last used
 // Slice 2.
 let lighters = []; // the top helpers ({ id, name, cost }; online the server's row, solo you once you helped)
 let helpers = 0; // how many helped (online the server's count)
@@ -835,15 +833,13 @@ function tickCamera(engine) {
   const ours = (now.x === 0 && now.y === 0) || (lookSet && now.x === lookSet.x && now.y === lookSet.y);
   if (!ours) return;
   const camMax = Number(engine.canvas?.dataset?.cameraWorldHeight) - cam.h;
-  // How far under the view's top the camera keeps the feet: the street's y_cam_offset as game.js reads it
-  // (streetCameraAnchor; Glitch's 150), or as measured while the camera rests clear of the street's top and
-  // bottom (it stops at the bottom on the Junction; a phone's anchor is its own).
-  const still = lastCam && Math.abs(cam.y - lastCam.y) < 0.25 && Math.abs(p.y - lastCam.py) < 0.25 && p.onGround !== false;
-  lastCam = { y: cam.y, py: p.y };
-  stillFrames = still ? stillFrames + 1 : 0;
-  if (stillFrames >= 15 && Number.isFinite(camMax) && cam.y < camMax - 2 && cam.y > 2) feetBase = p.y + (lookSet?.y || 0) - cam.y;
+  // How far under the view's top the camera keeps the feet: the engine's anchor (game.js streetCameraAnchor:
+  // the street's y_cam_offset, Glitch's 150; a phone's own), else the street's offset read here. #1277: never
+  // measured from the camera, which is still easing toward the look: the two chased each other (a bob).
   const offset = Number(engine.street?.physics?.setting?.y_cam_offset);
-  const anchor = Number.isFinite(feetBase) ? feetBase : cam.h * yCamOffsetAnchor(Number.isFinite(offset) ? offset : 150, cam.h);
+  const engineAnchor = Number(engine.cameraAnchorY);
+  const anchor = Number.isFinite(engineAnchor) && engineAnchor > 0 ? engineAnchor : cam.h * yCamOffsetAnchor(Number.isFinite(offset) ? offset : 150, cam.h);
+  feetBase = anchor;
   let want = 0;
   let side = 0;
   if (view?.root && !view.root.destroyed) {

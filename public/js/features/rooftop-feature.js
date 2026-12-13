@@ -56,7 +56,7 @@ export const rooftopFeature = {
     run.state = step.state;
     if (step.star && engine.query?.('stargazeStar', engine) === true) run.stars += 1;
     const cam = engine.camera;
-    const target = run.state?.gazing ? stargazeLookFor({ camY: cam?.y, camH: cam?.h, feetY: p.y, look: run.look }) : 0;
+    const target = run.state?.gazing ? stargazeLookFor({ camY: cam?.y, camH: cam?.h, feetY: p.y, look: run.look, anchorY: engine.cameraAnchorY, topY: engine.cameraTopY }) : 0;
     if (target || run.ours) {
       run.look = easeLook(run.look, target, dtMs);
       run.ours = run.look !== 0;

@@ -99,12 +99,23 @@ export function stargazeStep(state, { onRoof = false, still = false, sky = 0, no
 
 /**
  * PURE: how far up the stargazer's camera looks (world px, <= 0): STARGAZE.lookUp, or less where that would
- * put the feet within feetKeep of the view's bottom (a short view, a phone). `camY`/`camH` the view as it is
- * now with `look` applied, `feetY` the feet.
+ * put the feet within feetKeep of the view's bottom (a short view, a phone). `camH` the view's height, `feetY`
+ * the feet. #1277: `anchorY` (engine.cameraAnchorY, how far under the view's top the camera keeps the feet)
+ * and `topY` (engine.cameraTopY, the highest the camera goes) give it from the engine; read from the camera as
+ * it is now (`camY` with `look` applied) the look chased the camera's own ease and the view bobbed.
  */
-export function stargazeLookFor({ camY, camH, feetY, look = 0 } = {}) {
-  if (![camY, camH, feetY].every(Number.isFinite) || !(camH > 0)) return STARGAZE.lookUp;
-  const margin = camY - (Number(look) || 0) + camH - feetY; // the feet over the view's bottom with no look
+export function stargazeLookFor({ camY, camH, feetY, look = 0, anchorY, topY } = {}) {
+  if (!Number.isFinite(feetY) || !(camH > 0)) return STARGAZE.lookUp;
+  const keepY = camH * (1 - STARGAZE.feetKeep); // the lowest the feet may stand in the view
+  let margin; // the feet over the view's bottom with no look
+  if (Number.isFinite(anchorY)) {
+    // The camera stops at the street's top before the feet get that low: any look keeps them clear.
+    if (Number.isFinite(topY) && feetY - topY <= keepY) return STARGAZE.lookUp;
+    margin = camH - anchorY;
+  } else {
+    if (!Number.isFinite(camY)) return STARGAZE.lookUp;
+    margin = camY - (Number(look) || 0) + camH - feetY;
+  }
   const most = camH * STARGAZE.feetKeep - margin;
   return Math.min(0, Math.max(STARGAZE.lookUp, Math.round(most)));
 }

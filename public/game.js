@@ -17564,6 +17564,18 @@ const engine = {
   get cameraLook() {
     return { x: cameraLook.x, y: cameraLook.y };
   },
+  /**
+   * #1277: how far under the view's top the camera keeps the feet with no look (world px): the street's
+   * y_cam_offset as streetCameraAnchor reads it (a house's +70, a phone's own). A look measured from the
+   * easing camera chased its own lag (the Glitchmas tree bobbed); this is the engine's, never the camera's.
+   */
+  get cameraAnchorY() {
+    return LOCATION_VIEW_H * streetCameraAnchor();
+  },
+  /** #1277: the highest the camera's top may go (world px; a phone's top bar slack and a house's reach go above 0). */
+  get cameraTopY() {
+    return -cameraTopLimit();
+  },
   /** Offset the camera for this frame only (screen shake). */
   nudgeCamera(dx = 0, dy = 0) {
     if (!world) return;
