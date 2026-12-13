@@ -15338,6 +15338,29 @@
   "ruling": "Austin 2026-12-12 (#1000): build it: after a crash with safe graphics on, offer Canvas 2D; also a ?renderer=canvas link",
   "noCompare": "A graphics setting and a card's offer; Glitch ran in Flash and had nothing like it.",
   "rows": []
- }
+ },
+  {
+   "id": "place-doors",
+   "title": "Each of your places has its own door: Open, Knock or Locked, set on its card in Your places",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/game.js",
+     "symbol": "renderHomePanel doorRow (data-place-door)"
+    },
+    {
+     "file": "public/js/neighbours-mp.js",
+     "symbol": "PLACE_ACCESS_STATES, PLACE_ACCESS_TEXT, normalizePlaceAccess, placeDoorControl, placeLockedText"
+    },
+    {
+     "file": "public/js/features/neighbours-mp-feature.js",
+     "symbol": "loadAccess, setAccess, placeAccess, setPlaceAccess"
+    }
+   ],
+   "why": "Glitch had one rule for a house and no setting: the exterior was public and the interior let in the owner, a key holder, or someone the owner (online, at home) let in after a knock (inc_pols.js pols_canEnter 448-532; is_public was fixed per location kind, inc_homes.js 9). The remake's apartment and treehouse kept that rule. Ours: the house (every floor and its back yard), the apartment and the treehouse each have their own door setting, kept by the site (groddle-afternoon-site src/PlaceAccess.php, table groddle_place_access) and held to by the realtime server (homes.go accessOf, home_access_tell). Knock is the default and the old rule, so nothing changed for anyone. Open lets in anyone the owner does not block, owner online or not, as Glitch's public places did; they look, they do not tend or open cabinets. Locked lets in key holders only and refuses knocks with that place's line (\"That apartment is locked.\"). Keys stay per place; blocking beats every setting; group halls keep their own open house.",
+   "ruling": "Austin 2026-12-13: \"With all of the extra livable spaces, it would be nice if each one could be uniquely managed, whether locked or open.\"",
+   "rows": []
+  }
  ]
 }

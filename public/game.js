@@ -640,6 +640,7 @@ import { houseLabel, shownHouse } from './js/home-house.js?v=2cf3365b';
 import { houseThumb } from './js/ui/house-picker.js?v=49d87b54';
 import { towerThumb } from './js/apartment-tower-look.js?v=85760879';
 import { firstPlaceCard, runHomePlaceKey } from './js/ui/home-places-keys.js?v=2291a1c1';
+import { placeDoorMarkup } from './js/neighbours-mp.js?v=d641a2ab';
 import { pcLabel, setPcLabelSource } from './js/pc-label.js?v=d54da634';
 import {
   MAIL_COMPANIONS,
@@ -29753,7 +29754,18 @@ function renderHomePanel() {
   // carries its number key (1, 2: js/ui/home-places-keys.js), and the first one you can go to has focus.
   const picker = places.length > 1;
   if (picker && !atHome) places[0].go = 'Teleport';
+  // Place doors (ours, Austin 2026-12-13): in multiplayer each of your own places (the house, the apartment,
+  // the treehouse; a group hall keeps its own open house) has its own door, set on its card: Open, Knock
+  // (the default, as before) or Locked (features/neighbours-mp-feature.js placeAccess; js/neighbours-mp.js).
+  const doors = engine.mode === 'multiplayer' ? features.query('placeAccess', engine) : null;
+  if (engine.mode === 'multiplayer' && !doors) features.query('placeAccessLoad', engine)?.then?.((got) => { if (got && isHomePanelOpen()) renderHomePanel(); });
+  const doorRow = (p) => placeDoorMarkup(p.id === 'home' ? 'house' : p.id, doors);
   const placeRow = (p, i) => {
+    const door = doorRow(p);
+    const card = placeCard(p, i);
+    return door ? `<div class="home-place-cell" role="listitem">${card.replace(' role="listitem"', '')}${door}</div>` : card;
+  };
+  const placeCard = (p, i) => {
     const inner = `<span class="home-place-pic" data-home-place-pic="${p.pic}"></span>
         <span class="home-place-words"><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(p.sub)}</small></span>
         <span class="home-place-go">${p.here ? HOME_PLACE_TEXT.here : escapeHtml(p.go)}</span>${picker && !p.here ? `<span class="kcap home-place-key" aria-hidden="true">${i + 1}</span>` : ''}`;
@@ -29818,6 +29830,20 @@ function renderHomePanel() {
       return;
     }
     slot.append(slot.dataset.homePlacePic === 'tower' ? towerThumb(apartment?.tower, { w: 72, h: 60, restored: features.query('apartmentTowerRestored', apartment?.tower) === true }) : houseThumb(shownHouse(homeState.house, homeState.lotHouse, homeState.style), { w: 72, h: 60 }));
+  });
+  // Place doors: a pick saves at once; the window shows the site's answer.
+  body.querySelectorAll('[data-place-door]').forEach((group) => {
+    group.querySelectorAll('[data-door-value]').forEach((button) => {
+      button.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (button.classList.contains('is-on') || group.dataset.busy === '1') return;
+        group.dataset.busy = '1';
+        const ok = await features.query('setPlaceAccess', group.dataset.placeDoor, button.dataset.doorValue, engine);
+        delete group.dataset.busy;
+        if (isHomePanelOpen()) renderHomePanel();
+        if (ok) document.querySelector(`#home-body [data-place-door="${group.dataset.placeDoor}"] [data-door-value="${button.dataset.doorValue}"]`)?.focus({ preventScroll: true });
+      });
+    });
   });
   body.querySelectorAll('[data-home-action]').forEach((button) => {
     button.addEventListener('click', async () => {

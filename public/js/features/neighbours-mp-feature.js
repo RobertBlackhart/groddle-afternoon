@@ -199,11 +199,13 @@ import {
   insideProof,
   lostInside,
   rememberInside,
-} from '../neighbours-mp.js?v=b4692d32';
-import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=6ba2b058';
-import { takeDragged } from '../drag-stack.js?v=c3a776d0';
-import { worldPoint } from './world-drop-feature.js?v=9a264ac5';
+  normalizePlaceAccess,
+  placeLockedText,
+} from '../neighbours-mp.js?v=d641a2ab';
+import { itemZ } from '../item-bands.js?v=66a98f62';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=1d6476e4';
+import { takeDragged } from '../drag-stack.js?v=e6c68d5f';
+import { worldPoint } from './world-drop-feature.js?v=68836be5';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=a9ba723c';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { characterOf } from '../character-guard.js?v=510034a7';
@@ -301,6 +303,9 @@ function el(tag, attrs = {}, text = '') {
   return node;
 }
 
+/** Place doors: the places in the publish line's order. */
+const PLACE_KEYS = ['house', 'apartment', 'treehouse'];
+
 function createSession(engine, client) {
   const boot = globalThis.GRODDLE_MP_BOOT || {};
   const account = createMinnAccount({ baseUri: document.baseURI, nonce: boot.nonce || '' });
@@ -308,6 +313,9 @@ function createSession(engine, client) {
   let visit = null;
   let keys = null;
   let visitors = null;
+  /** Place doors (ours): my places' door settings from the site (normalizePlaceAccess), or null before it answers. */
+  let access = null;
+  let accessBusy = false;
   let busy = false;
   let knocking = 0;
   /** Visit scenes being shown now (show(): the visit is set before its scene is entered). */
@@ -353,6 +361,7 @@ function createSession(engine, client) {
     engine.setData?.('neighboursAptKey', visit ? String(visit.aptKey === true) : '');
     engine.setData?.('neighboursLast', last);
     engine.setData?.('neighboursAllow', visitors ? String(visitors.allow === true) : '');
+    engine.setData?.('placeAccess', access ? PLACE_KEYS.map((p) => `${p}:${access.places[p] ? access.access[p] : '-'}`).join(' ') : '');
     engine.setData?.('neighboursButler', vb?.target ? `${vb.name}@${Math.round(vb.box.x)}` : '');
     // PORCH: the owner's Mailbox on their street (where they moved it, else the house's sign corner).
     engine.setData?.('neighboursMailbox', visit?.room === 'street' && Number.isFinite(visit.mailboxX) ? String(Math.round(visit.mailboxX)) : '');
@@ -384,6 +393,39 @@ function createSession(engine, client) {
     render();
     publish();
     return keys;
+  }
+
+  /** Place doors: my places' settings, read again from the site. */
+  async function loadAccess() {
+    try {
+      access = normalizePlaceAccess(await account.placeAccess());
+    } catch (err) {
+      console.warn('[neighbours]', err?.message || err);
+    }
+    publish();
+    return access;
+  }
+
+  /**
+   * Place doors: one place's setting changed at the site, then told to the realtime server (the site's
+   * proof), which walks out whoever it no longer lets in. True once the site took it.
+   */
+  async function setAccess(place, value) {
+    if (accessBusy) return false;
+    accessBusy = true;
+    try {
+      const answer = await account.setPlaceAccess(place, value);
+      access = normalizePlaceAccess(answer) || access;
+      if (typeof answer?.told === 'string' && answer.told) client.send('home_access_tell', { token: answer.told });
+      if (answer?.text) notice(String(answer.text), 3200);
+      return true;
+    } catch (err) {
+      notice(err?.message || T.failed, 3600);
+      return false;
+    } finally {
+      accessBusy = false;
+      publish();
+    }
   }
 
   async function loadVisitors() {
@@ -1745,7 +1787,7 @@ function createSession(engine, client) {
     }
     if (!view?.insideApartment) {
       aptKnock = null;
-      notice(T.houseLocked, 3200);
+      notice(placeLockedText('apartment'), 3200);
       return true;
     }
     await enterApartmentVisit(view, k);
@@ -1911,7 +1953,8 @@ function createSession(engine, client) {
 
   function knock() {
     if (!visit) return;
-    if (visit.key || visit.letIn) return goInside();
+    // Place doors (ours): an open house's inside came with the visit; in, as with a key.
+    if (visit.key || visit.letIn || (visit.view?.inside === true && visit.view?.access?.house === 'open')) return goInside();
     if (knocking === visit.owner) {
       notice(T.asked(sayName(visit)), 3000);
       return;
@@ -2239,7 +2282,8 @@ function createSession(engine, client) {
       const homes = { ...(visit.view.homes || {}) };
       delete homes.treehouse;
       visit.view = { ...visit.view, homes, insideTreehouse: false };
-      notice(outText(msg.why, sayName(visit), 'house'), 4200);
+      // Its key is the house's (revoked names the house); a lock names the treehouse (place doors).
+      notice(outText(msg.why, sayName(visit), msg.why === 'locked' ? 'treehouse' : 'house'), 4200);
       if (visit.room === 'treehouse') goBack();
       return;
     }
@@ -2421,6 +2465,7 @@ function createSession(engine, client) {
 
   loadKeys();
   loadVisitors();
+  loadAccess();
   loadParcels();
   loadStock();
   loadTending();
@@ -2479,6 +2524,11 @@ function createSession(engine, client) {
     closeKeys,
     loadKeys,
     loadVisitors,
+    /** Place doors: my places' settings ({ access, places }) or null; loadAccess reads them again; setAccess(place, value). */
+    get access() { return access; },
+    get accessBusy() { return accessBusy; },
+    loadAccess,
+    setAccess,
     /** QA: the Home panel's travel (engine.homeTravel: teleport, teleport-inside, inside, outside, return). */
     home: (action) => engine.homeTravel?.(action),
     async optIn() {
@@ -2568,7 +2618,7 @@ function createSession(engine, client) {
     verbsFor(target) {
       if (!visit) return [];
       if (target.classId === VISITOR_BUTLER_CLASS) return this.butlerVerbs();
-      if (target.classId === CLASS_DOOR) return doorVerbs({ key: visit.key, letIn: visit.letIn, ownerName: sayName(visit) });
+      if (target.classId === CLASS_DOOR) return doorVerbs({ key: visit.key, letIn: visit.letIn, open: visit.view?.access?.house === 'open' && visit.view?.inside === true, ownerName: sayName(visit) });
       if (target.classId === CLASS_GATE) return [{ id: 'go_back', label: T.goBackVerb, tooltip: `Back to ${labelOf(visit.returnTo)}`, enabled: true, reason: '' }];
       if (target.classId === CLASS_FRONT) return [{ id: 'go_outside', label: T.outsideVerb, tooltip: `Back to ${homeStreetName(visit.name)}`, enabled: true, reason: '' }];
       // R5 (G1313): furniture_door.js's way between floors, the owner's own Door verb (homes-feature doorVerbs).
@@ -2825,6 +2875,21 @@ export const neighboursMpFeature = {
    * entered from it ({ owner, room, floor, through, via, wayBack }: wayBack the street the visit came
    * from), or null anywhere else.
    */
+  /** Place doors (ours): my places' door settings for the Your places window ({ access, places }), or null. */
+  placeAccess(engine) {
+    return ensure(engine)?.access || null;
+  },
+
+  /** Place doors: read them again (a promise of the settings, or null). */
+  placeAccessLoad(engine) {
+    return ensure(engine)?.loadAccess() ?? Promise.resolve(null);
+  },
+
+  /** Place doors: set one place's door (a promise of true once the site took it). */
+  setPlaceAccess(place, value, engine) {
+    return ensure(engine)?.setAccess(place, value) ?? Promise.resolve(false);
+  },
+
   homeVisitHere(engine) {
     const v = session?.visit;
     if (!v || engine?.mode !== 'multiplayer') return null;

@@ -10129,6 +10129,57 @@ button.home-place:focus-visible {
   left: var(--sp-4);
 }
 
+/* Place doors (ours, Austin 2026-12-13): each of your own places' door, under its card: Open, Knock, Locked. */
+.home-place-cell {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.home-place-door {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 2px solid var(--c-gold-83);
+  border-radius: var(--radius-2xl);
+  overflow: hidden;
+  background: var(--surface-bright);
+}
+
+.home-door-opt {
+  min-width: 0;
+  margin: 0;
+  padding: var(--sp-2) 2px;
+  border: 0;
+  border-left: 1px solid var(--c-gold-83);
+  background: transparent;
+  color: var(--c-mauve-39);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.home-door-opt:first-child {
+  border-left: 0;
+}
+
+.home-door-opt.is-on {
+  background: var(--home-accent, var(--c-lime-68b));
+  color: #fff;
+  cursor: default;
+}
+
+.home-door-opt:not(.is-on):hover,
+.home-door-opt:focus-visible {
+  outline: 2px solid var(--home-accent, var(--c-lime-68b));
+  outline-offset: -2px;
+}
+
+.home-place-door[data-busy="1"] {
+  opacity: 0.6;
+}
+
 .home-owned-meta {
   margin-left: auto;
   color: var(--c-mauve-53);
@@ -15008,7 +15059,7 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
   border-radius: var(--radius-xs);
 }
 /* The buttons inside: the shell's pills (primary in the accent, the rest raised). */
-[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place) {
+[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place):not(.home-door-opt) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -15025,9 +15076,9 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
   font-weight: var(--fw-heavy);
   cursor: pointer;
 }
-[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button.btn-glitch-primary:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place) { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
-[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place):hover:not(:disabled, [aria-disabled="true"]) { background: var(--surface-hover); }
-[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button.btn-glitch-primary:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place):hover:not(:disabled, [aria-disabled="true"]) { background: var(--accent-hover); }
+[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button.btn-glitch-primary:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place):not(.home-door-opt) { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
+[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place):not(.home-door-opt):hover:not(:disabled, [aria-disabled="true"]) { background: var(--surface-hover); }
+[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button.btn-glitch-primary:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place):not(.home-door-opt):hover:not(:disabled, [aria-disabled="true"]) { background: var(--accent-hover); }
 [data-ui="modern"] :is(#home-panel, #mail-panel) button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 [data-ui="modern"] :is(#home-panel, #mail-panel) button:is(:disabled, [aria-disabled="true"]) { border-color: var(--border); background: var(--surface-sunken); color: var(--text-muted); cursor: not-allowed; }
 /* Home: the owned card and the ticket machine. */
@@ -15046,6 +15097,11 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 [data-ui="modern"] #home-panel .home-place-words small { color: var(--text-muted); font-size: var(--fs-s); }
 [data-ui="modern"] #home-panel .home-place-go { color: var(--accent); font-size: var(--fs-s); font-weight: var(--fw-heavy); }
 [data-ui="modern"] #home-panel .home-place.is-here .home-place-go { color: var(--text-muted); }
+[data-ui="modern"] #home-panel .home-place-door { border: 1px solid var(--border-strong); border-radius: var(--radius-m); background: var(--surface-raised); }
+[data-ui="modern"] #home-panel .home-door-opt { padding: var(--space-1) 2px; border-left-color: var(--border-strong); color: var(--text); font-size: var(--fs-s); font-weight: var(--fw-heavy); }
+[data-ui="modern"] #home-panel .home-door-opt:first-child { border-left: 0; }
+[data-ui="modern"] #home-panel .home-door-opt.is-on { background: var(--accent); color: var(--accent-text); }
+[data-ui="modern"] #home-panel .home-door-opt:not(.is-on):hover { background: var(--surface-hover); outline: 0; }
 [data-ui="modern"] #home-panel :is(.home-ticket-copy span, .home-purchase-copy span, .home-intro) { color: var(--text-muted); font-size: var(--fs-s); }
 /* The Selection Machine's choices (Austin 2026-11-11): option rows, never the shell's pills above
    (they made three clipped circles): the style's swatch, then "Pick <Style> Style" over its line. */

@@ -221,6 +221,19 @@ export function createMinnAccount(opts = {}) {
     },
 
     /**
+     * Each of your places' own door setting (groddle-afternoon-site src/PlaceAccess.php): { access: { house,
+     * apartment, treehouse } ('open' | 'knock' | 'locked'), places: { house, apartment, treehouse } (held) }.
+     * setPlaceAccess answers the same with { at, text, told } (told: the proof for the realtime server).
+     */
+    async placeAccess() {
+      return buddyCall('Loading your doors', 'homes/access');
+    },
+
+    async setPlaceAccess(at, access) {
+      return buddyCall('Setting your door', 'homes/access', { method: 'PUT', body: { at: String(at), access: String(access) } });
+    },
+
+    /**
      * Greeters (Austin 2026-11-28, groddle-afternoon-site src/Greeters.php): greeterState() answers
      * the caller's State ({ opted, graduated, trainee, great, meh, eligible, why, text, level, need,
      * barredUntil }); optInGreeter() / optOutGreeter() the same with { text } (a refusal throws with

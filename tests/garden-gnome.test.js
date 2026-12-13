@@ -519,7 +519,7 @@ describe('someone else\'s gnome, on a visit (multiplayer)', () => {
     const src = readFileSync(sitePath('src', 'Neighbours.php'), 'utf8');
     // G1018: and for someone the owner let in; anyone who may not enter gets no gnome in the house (forVisitor).
     // $house: a key, or a let-in at the house's door (not the apartment's: its proof is the apartment's own).
-    assert.match(src, /\$house = \$key \|\| \$letIn === self::PLACE_HOUSE;/);
+    assert.match(src, /\$house = PlaceAccess::opens\(\$access\[self::PLACE_HOUSE\], \$key, \$letIn === self::PLACE_HOUSE\);/);
     assert.match(src, /'gnomes' => self::gnomeRows\(\$theirs, \$house\),/);
     assert.match(src, new RegExp(`GNOMES_MAX = ${GNOME_VISIT_MAX};`));
     assert.match(src, new RegExp(`GNOME_PHRASE_MAX = ${GNOME_PHRASE_MAX};`));

@@ -116,6 +116,8 @@ export const NEIGHBOURS_TEXT = Object.freeze({
   letYouIn: (name) => `${name || 'The owner'} has let you into their house.`,
   /** G1018: the site would not show the house (the server's homes.go homeTextLocked, the remake's line). */
   houseLocked: 'That house is locked.',
+  /** Ours (place doors, 2026-12-13): an apartment's own locked line (homes.go homeTextLockedApt). */
+  aptLocked: 'That apartment is locked.',
   veryWell: 'Very well',
   keyGiven: (name, place = 'house') => `${name} sent you a key to their ${place === 'apartment' ? 'apartment' : 'house'}! (Keys can be found at your Magic Rock.)`,
   /** Ours: let in at a treehouse door (the realtime server's words come first). */
@@ -135,6 +137,8 @@ export const NEIGHBOURS_TEXT = Object.freeze({
   outRevoked: (name, place = 'house') => `Your key to ${possessive(name)} ${place === 'apartment' ? 'apartment' : 'house'} was taken back, so you are outside again.`,
   // Ours: the owner gave the apartment up (inc_pols.js 178-191 walked everyone out to the door).
   outGone: (name) => `${name || 'The owner'} gave up their apartment, so you are outside again.`,
+  // Ours (place doors): the owner locked the place you were in.
+  outLocked: (name, place = 'house') => `${name || 'The owner'} locked their ${place}, so you are outside again.`,
   outOwnerLeft: (name) => `${name || 'The owner'} went offline, so you are outside again.`,
   belongs: (name) => `That belongs to ${name || 'the owner'}.`,
   visited: (name) => `You visited ${homeStreetName(name)}.`,
@@ -647,6 +651,8 @@ export function normalizeHomeView(answer) {
     // only to its owner, a key-holder of the house or one let in at its door (Neighbours::forVisitor).
     insideTreehouse: answer.insideTreehouse === true,
     treehouse: visitTreehouse(answer.treehouse),
+    // Place doors (ours, 2026-12-13): each place's door setting (PlaceAccess), 'knock' where none came.
+    access: normalizePlaceAccess({ access: answer.access })?.access || { house: 'knock', apartment: 'knock', treehouse: 'knock' },
     pass: typeof answer.pass?.token === 'string' && answer.pass.token ? answer.pass.token : '',
     // R31 (#522): how long the site said the pass is good for (Neighbours::PASS_TTL), in seconds.
     passTtl: typeof answer.pass?.token === 'string' && answer.pass.token ? visitPassTtl(answer.pass.expiresIn) : 0,
@@ -832,8 +838,9 @@ export function keyCandidates(buddies = [], keys = null, place = 'house') {
  * the door" (the source's walk into the door asked the same,
  * houses_familiar_knock 'start').
  */
-export function doorVerbs({ key = false, letIn = false, ownerName = '' } = {}) {
-  if (key || letIn) return [{ id: 'enter', label: NEIGHBOURS_TEXT.enterVerb, tooltip: `Into ${houseName(ownerName)}`, enabled: true, reason: '' }];
+export function doorVerbs({ key = false, letIn = false, open = false, ownerName = '' } = {}) {
+  // Place doors (ours): an open door (the site shows its inside to anyone) is walked through like a key-holder's.
+  if (key || letIn || open) return [{ id: 'enter', label: NEIGHBOURS_TEXT.enterVerb, tooltip: `Into ${houseName(ownerName)}`, enabled: true, reason: '' }];
   return [{ id: 'knock', label: NEIGHBOURS_TEXT.knockVerb, tooltip: `See if ${ownerName || 'they'} will let you in`, enabled: true, reason: '' }];
 }
 
@@ -852,6 +859,7 @@ export function hiddenRefusalText(why, text = '') {
 
 export function outText(why, ownerName, place = 'house') {
   if (why === 'gone') return NEIGHBOURS_TEXT.outGone(ownerName);
+  if (why === 'locked') return NEIGHBOURS_TEXT.outLocked(ownerName, place);
   return why === 'revoked' ? NEIGHBOURS_TEXT.outRevoked(ownerName, place) : NEIGHBOURS_TEXT.outOwnerLeft(ownerName);
 }
 
@@ -1306,4 +1314,81 @@ export function normalizeNeighboursSlice(slice) {
     /** G1227: each home room visited, for its loading card (homeVisitSeen). */
     visits: normalizeHomeVisits(s.visits),
   };
+}
+
+// ---------------------------------------------------------------------------
+// Place doors (ours, Austin 2026-12-13: "With all of the extra livable spaces, it would be nice if each
+// one could be uniquely managed, whether locked or open"). Each of your places (the house, the apartment,
+// the treehouse) has its own door setting, kept by the site (groddle-afternoon-site src/PlaceAccess.php)
+// and held to by the realtime server (homes.go accessOf): open (anyone you don't block comes in), knock
+// (the default, as every place was: key holders come in, others knock and you choose) or locked (key
+// holders only). Set from the Your places window, on each place's card (game.js renderHomePanel).
+// ---------------------------------------------------------------------------
+
+/** The settings, in the order the cards show them. */
+export const PLACE_ACCESS_STATES = Object.freeze(['open', 'knock', 'locked']);
+
+/** The places with a door setting, in the Your places window's order. */
+export const PLACE_ACCESS_PLACES = Object.freeze(['house', 'apartment', 'treehouse']);
+
+export const PLACE_ACCESS_TEXT = Object.freeze({
+  group: (place) => `Who can come into your ${place}`,
+  open: 'Open',
+  knock: 'Knock',
+  locked: 'Locked',
+  openTip: (place) => `Open: anyone you don't block can come into your ${place}, even while you're away.`,
+  knockTip: (place) => `Knock: key holders come into your ${place}. Others knock and you choose.`,
+  lockedTip: (place) => `Locked: only key holders can come into your ${place}.`,
+  busy: 'Setting your door...',
+});
+
+/**
+ * PURE: the site's answer ({ access, places }) kept clean: every place's setting ('knock' for anything
+ * else) and which places you hold. Null for no answer.
+ */
+export function normalizePlaceAccess(answer) {
+  if (!answer || typeof answer !== 'object') return null;
+  const access = {};
+  const places = {};
+  for (const place of PLACE_ACCESS_PLACES) {
+    const v = answer.access?.[place];
+    access[place] = PLACE_ACCESS_STATES.includes(v) ? v : 'knock';
+    places[place] = answer.places?.[place] === true;
+  }
+  return { access, places };
+}
+
+/**
+ * PURE: the door control for one place's card in the Your places window, or null for a card that has
+ * none (a group hall, a place you don't hold, no answer from the site yet): { place, label, options:
+ * [{ value, label, tip, on }] }.
+ */
+export function placeDoorControl(place, state) {
+  if (!state || !PLACE_ACCESS_PLACES.includes(place) || state.places?.[place] !== true) return null;
+  const now = PLACE_ACCESS_STATES.includes(state.access?.[place]) ? state.access[place] : 'knock';
+  return {
+    place,
+    label: PLACE_ACCESS_TEXT.group(place),
+    options: PLACE_ACCESS_STATES.map((value) => ({ value, label: PLACE_ACCESS_TEXT[value], tip: PLACE_ACCESS_TEXT[`${value}Tip`](place), on: value === now })),
+  };
+}
+
+/** PURE: the locked line a visitor reads at a place's door (homes.go homeLockedText). */
+export function placeLockedText(place) {
+  if (place === 'apartment') return NEIGHBOURS_TEXT.aptLocked;
+  if (place === 'treehouse') return NEIGHBOURS_TEXT.treeLocked;
+  return NEIGHBOURS_TEXT.houseLocked;
+}
+
+const escapeAttr = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+/**
+ * PURE: the door control's markup for one place's card (game.js renderHomePanel puts it under the card), or
+ * '' with none: a radio group of three buttons, the setting in force pressed.
+ */
+export function placeDoorMarkup(place, state) {
+  const c = placeDoorControl(place, state);
+  if (!c) return '';
+  const opts = c.options.map((o) => `<button type="button" class="home-door-opt${o.on ? ' is-on' : ''}" role="radio" aria-checked="${o.on}" data-door-value="${o.value}" title="${escapeAttr(o.tip)}">${escapeAttr(o.label)}</button>`).join('');
+  return `<div class="home-place-door" role="radiogroup" aria-label="${escapeAttr(c.label)}" data-place-door="${c.place}">${opts}</div>`;
 }
