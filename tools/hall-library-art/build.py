@@ -41,6 +41,12 @@ its shape kept (never stretched), lossless WebP.
 - The Annexes and the stage (job 31): fitted by height to 340 at 1x as job 29's were (the width follows: the
   angled side wall makes them about 421-429 wide, job 29's were about 386), standing on their bottoms, @2x only.
   Each door was measured on its own drop.
+  The Meadow Annex (job 31 B) came back with a bare stone base, where job 29's had grass and daisies and the Forest
+  one has its ferns: three grass, clover and daisy tufts are cut from the accepted Meadow clubhouse's own base (job 17,
+  CC0, the shipped hall_meadow_clubhouse@2x.webp: its green, and the petals and daisy hearts beside it, small holes
+  filled, stray specks dropped, the base's grass line faded out at each cut end) and laid along the Annex's foot at
+  the same 2x scale (MEADOW_TUFTS): left of the steps, under the library window, and across the corner of the side
+  wall. They stay inside the art, so its size and anchors do not change.
 
   python3.11 -I tools/hall-library-art/build.py            write the files and built.json
   python3.11 -I tools/hall-library-art/build.py --check    exit 1 when a file or an input changed
@@ -55,7 +61,7 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
@@ -512,6 +518,70 @@ ANNEXES = {
 }
 
 
+# The Meadow Annex's tufts (see the docstring): each a rect of the Meadow clubhouse's @2x art (x0, y0, x1, y1, its
+# base's tufts: a grass clump, and two with clover and daisies) and where its bottom-left goes on the Annex's @2x art.
+MEADOW_TUFTS_ART = 'assets/sprites/made/group-hall/hall_meadow_clubhouse@2x.webp'
+MEADOW_TUFTS = [
+    ((10, 770, 158, 915), (2, 680)),        # left of the steps, under the lantern
+    ((700, 770, 965, 915), (330, 680)),     # under the library window's flower box
+    ((975, 770, 1160, 915), (612, 678)),    # across the corner of the side wall
+]
+TUFT_FADE = 14   # px over which the base's grass line fades out at a cut end
+
+
+def small_holes(m, most):
+    """m with its enclosed holes of at most `most` px filled (4-way)."""
+    h, w = m.shape
+    seen = m.copy()
+    out = m.copy()
+    for y0, x0 in zip(*np.nonzero(~m)):
+        if seen[y0, x0]:
+            continue
+        seen[y0, x0] = True
+        stack, comp, edge = [(y0, x0)], [], False
+        while stack:
+            y, x = stack.pop()
+            comp.append((y, x))
+            edge = edge or y in (0, h - 1) or x in (0, w - 1)
+            for yy, xx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if 0 <= yy < h and 0 <= xx < w and not seen[yy, xx]:
+                    seen[yy, xx] = True
+                    stack.append((yy, xx))
+        if not edge and len(comp) <= most:
+            for y, x in comp:
+                out[y, x] = True
+    return out
+
+
+def tuft(src, rect):
+    """A tuft cut from the clubhouse's base: its green, the petals and hearts near it, holes filled, specks dropped."""
+    x0, y0, x1, y1 = rect
+    c = src[y0:y1, x0:x1].astype(int)
+    r, g, b, a = c[..., 0], c[..., 1], c[..., 2], c[..., 3]
+    green = (g > r + 6) & (g > b + 12) & (a > 0)
+    near = np.array(Image.fromarray((green * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(15))) > 0
+    m = green | (near & (r + g + b > 600) & (b > 140)) | (near & (r > 200) & (g > 150) & (b < 150))
+    m = np.array(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3))) > 0
+    m = small_holes(m, 500) & (a > 0)
+    keep = np.zeros_like(m)
+    for part in components(np.where(m, 255, 0).astype(np.uint8), step=2, min_cells=40):
+        keep |= part[4]
+    alpha = np.where(keep, a, 0).astype(float)
+    ramp = np.clip(np.minimum(np.arange(x1 - x0), np.arange(x1 - x0)[::-1]) / TUFT_FADE, 0, 1)
+    alpha *= ramp[None, :]
+    out = c.copy()
+    out[..., 3] = np.round(alpha)
+    return Image.fromarray(out.astype(np.uint8))
+
+
+def meadow_tufts(img):
+    src = np.array(Image.open(os.path.join(PUB, MEADOW_TUFTS_ART)).convert('RGBA'))
+    for rect, (x, bottom) in MEADOW_TUFTS:
+        t = tuft(src, rect)
+        img.alpha_composite(t, (x, bottom - t.height))
+    return img
+
+
 def annexes():
     out = {}
     for name, b in ANNEXES.items():
@@ -530,7 +600,10 @@ def annexes():
             'note': 'foot: how far above the art\'s bottom its floor line is (the walk, at the foot of the steps); door: the leaf\'s middle '
                     'from the art\'s middle (dx, negative left), its width and height, its top and its foot (the upper step) above the art\'s bottom',
         }
-        out[f'library_annex_{name}'] = ({2: resize(img, (w1 * 2, h1 * 2))}, [w1, h1], anchors)
+        art = resize(img, (w1 * 2, h1 * 2))
+        if name == 'meadow':
+            art = meadow_tufts(art)
+        out[f'library_annex_{name}'] = ({2: art}, [w1, h1], anchors)
     return out
 
 
@@ -561,6 +634,8 @@ def inputs():
     for key, (d, f) in sorted(DROPS.items()):
         with open(os.path.join(d, f), 'rb') as fh:
             out[key] = sha(fh.read())
+    with open(os.path.join(PUB, MEADOW_TUFTS_ART), 'rb') as fh:
+        out['made/hall_meadow_clubhouse@2x.webp'] = sha(fh.read())
     with open(__file__, 'rb') as fh:
         out['tool'] = sha(fh.read())
     return out

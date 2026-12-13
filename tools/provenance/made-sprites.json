@@ -4245,7 +4245,7 @@
     },
     "library_annex_meadow": {
       "file": "public/assets/sprites/made/group-hall/library_annex_meadow@2x.webp",
-      "sha256": "b23d00c7560bbb36e85789810cadd6dbdb7652b50518c40e30d6ff397fdef28e",
+      "sha256": "a6d3a326762f10a07bc1e6595484271b6d145fba885875a1ab567ff210c238b7",
       "licence": "ai-generated",
       "generated": true,
       "author": "Austin Ginder (directed), Grok Bot in T3 Chat",
@@ -4266,7 +4266,7 @@
         "sheet_sha256": "d0e4c25f6d0a95f506dbdd868476173ebe76069ca3c01cc2bdeb0d850e23ecf7",
         "model": "B-meadow-library-angled.png: T3 Canvas, GPT Image 2.6 Sunburst, transparency on, Ultra 4K 4:3, drop/A-forest-library-angled.png with attachments 3 and 6, prompt.txt + \"Draw PICTURE B only, matching the exact silhouette, angle and door and window positions of the Forest picture.\"; came back 3312x2480 RGBA. 2026-12-13.",
         "job": "art queue job 31, picture 119 (artq show 31)",
-        "cut": "cut from B-meadow-library-angled.png by its alpha (alpha under 40 cleared, 249 and up made opaque) and fitted by height: 421 x 340 at 1x, shipped at @2x, lossless WebP: tools/hall-library-art/build.py (door and floor line in tools/hall-library-art/built.json)",
+        "cut": "cut from B-meadow-library-angled.png by its alpha (alpha under 40 cleared, 249 and up made opaque) and fitted by height: 421 x 340 at 1x, shipped at @2x, lossless WebP: tools/hall-library-art/build.py (door and floor line in tools/hall-library-art/built.json); grass and clover tufts cut from the accepted Meadow hall buildings' own base (job 17, CC0: tools/hall-library-art/build.py MEADOW_TUFTS) laid along its foot, as the Forest Annex has its ferns",
         "pack": "research/art-briefs/hall-library-angled-2026-12-13 (outside git): README.md, prompt.txt, grok-message.txt, attach/, drop/model.txt",
         "licence": "the shipped art is dedicated CC0 1.0, made for Groddle (tools/builder/licence-policy.json ai-generated)"
       }

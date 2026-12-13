@@ -9,7 +9,8 @@
   "j31/A-forest-library-angled.png": "217dbdbdf1f19cecf4bb354bfe13f2897652fe89c3601ff7e30393541150351f",
   "j31/B-meadow-library-angled.png": "d0e4c25f6d0a95f506dbdd868476173ebe76069ca3c01cc2bdeb0d850e23ecf7",
   "j31/C-library-build-stage-angled.png": "57e4b00d7438a039e7e881131e06e64e81e5349a9d75e3284a9186d7f0ff3385",
-  "tool": "430048d8a1c804c1cd6a9bbec2ef4a8f43d464a9d60495722aea38cc4aa93b6f"
+  "made/hall_meadow_clubhouse@2x.webp": "162e04e40e65200b5fd7892ab471a8ad9b51800be63285c21a6343b444620802",
+  "tool": "cf1242ed6f04ccdafe69dbdf2397f12b254f0e9c13a9444228ac37e4780a318a"
  },
  "files": {
   "assets/homes/library/library_room_ceiling_0@2x.webp": {
@@ -255,7 +256,7 @@
     842,
     680
    ],
-   "sha256": "b23d00c7560bbb36e85789810cadd6dbdb7652b50518c40e30d6ff397fdef28e"
+   "sha256": "a6d3a326762f10a07bc1e6595484271b6d145fba885875a1ab567ff210c238b7"
   },
   "assets/sprites/made/group-hall/library_annex_stage@2x.webp": {
    "size": [

@@ -3139,7 +3139,7 @@
       "assets/sprites/made/group-hall/hall_vault_open.webp": "2f1442e9",
       "assets/sprites/made/group-hall/hall_vault_open@3x.webp": "c9865807",
       "assets/sprites/made/group-hall/library_annex_forest@2x.webp": "d3434ab3",
-      "assets/sprites/made/group-hall/library_annex_meadow@2x.webp": "b23d00c7",
+      "assets/sprites/made/group-hall/library_annex_meadow@2x.webp": "a6d3a326",
       "assets/sprites/made/group-hall/library_annex_stage@2x.webp": "924cf5d9",
       "assets/sprites/made/group-hall/library_book_blue.webp": "f25f0dcd",
       "assets/sprites/made/group-hall/library_book_blue@3x.webp": "a333473e",
