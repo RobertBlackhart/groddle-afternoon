@@ -21,7 +21,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 
 import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=021ff424';
-import { YARD_SEGMENT_W, HOUSE_LOT_W } from '../public/js/home-cultivation.js?v=7c62adfe';
+import { YARD_SEGMENT_W, HOUSE_LOT_W } from '../public/js/home-cultivation.js?v=b7f04225';
 import { interiorWidth } from '../public/js/home-decor.js?v=93c9cf94';
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=aff8ab1c';
 import { cameraLocationViewWidth, cameraTargetX } from '../public/js/movement.js?v=e06f4800';

@@ -2745,10 +2745,6 @@
   "public/js/tower-challenge-rooms.js": {
     "no-source: size: 'Remake: 2600 wide, 2100 above y 0 (no source bounds survive); the archived arrival y -1701": "ours-tower-challenge-rooms"
   },
-  "public/js/tower-floors.js": {
-    "invented: // mirrored floor. Ours (inventions:": "tower-floor-end-shade",
-    "ours: // mirrored floor. Ours (inventions:": "tower-floor-end-shade"
-  },
   "public/js/tower-rooms.js": {
     "ours: * floor platforms follow this edge; so do ours.": "ours-tower-rooms"
   },

@@ -44,7 +44,7 @@ after(() => {
   globalThis.fetch = fetchBefore;
 });
 
-const tree = await import('../public/js/treehouse.js?v=4f63a065');
+const tree = await import('../public/js/treehouse.js?v=67d6e670');
 const { TREEHOUSE, TREEHOUSE_BLOCKS, TREEHOUSE_TEXT, treehouseFloorLines, treehouseSteps } = tree;
 const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=acb48e98');
 const { resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=34eec103');

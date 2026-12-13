@@ -4800,8 +4800,12 @@ export function buildStreetView(street, PIXI, opts = {}) {
     const fronts = layerContainers.filter((lc) => lc.inFront && !lc.extOf);
     buildGroundSkirt(PIXI, opts.renderer, root, grounds, W, sourceH, skirtDepth, Number.isFinite(parsed) ? parsed : null, fallback, fronts, deepestPlatformY - sourceH, Math.max(0, Number(opts.skirtRight) || 0), extGrounds);
   }
-  // END SHADE (#914, interim): a street that asks for it gets a dark shade past its ends, not mirrors.
-  if (street.endShade && opts.edgeMirror && opts.renderer) {
+  // OWN ENDS (lane aptedge): a street whose own decos run on past its ends (the reopened tower floors,
+  // js/tower-floors.js endFillDecos) gets nothing drawn over them there: no mirror, no shade.
+  if (street.ownEnds) {
+    root.ownEnds = true;
+  } else if (street.endShade && opts.edgeMirror && opts.renderer) {
+    // END SHADE (#914, interim): a street that asks for it gets a dark shade past its ends, not mirrors.
     root.endShade = attachEndShade(PIXI, front, W, sourceH, endShadeFor(street));
   } else if (opts.edgeMirror && opts.renderer) {
     // EDGE MIRROR (G582): each layer's art mirrored past its ends, where the camera can show past them.

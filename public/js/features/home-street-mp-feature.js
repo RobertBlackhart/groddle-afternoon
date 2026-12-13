@@ -62,7 +62,7 @@ import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../makin
 import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=93c9cf94';
 import { isStorageClass, storageHasContents } from '../home-storage.js?v=5537f5cb';
 import { pieceLabel } from '../furniture-upgrades.js?v=a54721fb';
-import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=7c62adfe';
+import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=b7f04225';
 import { signpostX as fixtureSignpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';

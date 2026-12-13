@@ -35,15 +35,15 @@
  * window.groddleTreehouse { buy(lot), sell(), listing(), refresh(), name(show), soloName(name) } on a local host.
  */
 
-import { loadDecoManifest } from '../street-render.js?v=a722e579';
+import { loadDecoManifest } from '../street-render.js?v=b4513a88';
 import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=ddfd3f0d';
 import { loadStreetData } from '../street-loader.js?v=7ce163c8';
 import { createMinnAccount } from '../minn-account.js?v=6b3646e5';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { plankBanner, plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=18effa47';
 import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=86265397';
-import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=e42d89b2';
-import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=d57df478';
+import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=01fbf480';
+import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=6c104bfc';
 import {
   LEGACY_TREEHOUSE_TSID,
   TREEHOUSE_BLOCKS,
@@ -63,12 +63,12 @@ import {
   treehouseQaAsk,
   treehouseQaSpot,
   treehouseSliceSave,
-} from '../treehouse.js?v=4f63a065';
-import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=3479210e';
+} from '../treehouse.js?v=67d6e670';
+import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=4790e85f';
 import { homeSaleDialog } from '../home-sale.js?v=c88ad5cb';
 import { buybackLine } from '../home-buyback.js?v=cdd7f645';
-import { GAZETTE_TEXT } from '../gazette.js?v=f8fc4a5b';
-import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=e98c6d54';
+import { GAZETTE_TEXT } from '../gazette.js?v=aa64e7b5';
+import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=84f3b3a7';
 
 export const TREEHOUSE_FEATURE_ID = 'treehouse';
 const DOOR_CLASS = 'treehouse_door';

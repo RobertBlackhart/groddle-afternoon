@@ -22,8 +22,8 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 import { shownHouse } from '../public/js/home-house.js?v=2cf3365b';
-import { createHomeState, setHomeLotHouse } from '../public/js/homes.js?v=9671dca2';
-import { lotHouseOf, normalizeLots } from '../public/js/quarter.js?v=750492fb';
+import { createHomeState, setHomeLotHouse } from '../public/js/homes.js?v=ec866fa8';
+import { lotHouseOf, normalizeLots } from '../public/js/quarter.js?v=3cb01bbd';
 import { withLooks } from '../public/js/quarter-lot-look.js?v=86265397';
 import { housePickerModel } from '../public/js/ui/house-picker.js?v=49d87b54';
 import { drawnHouse, quarterFeature, quarterHouseCard, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=0f622203';

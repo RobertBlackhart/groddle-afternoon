@@ -9,25 +9,28 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { TOWERS, towerFloorLayout } from '../public/js/tower-floors.js?v=70187e3a';
-import { apartmentQuarterField } from '../public/js/quarter.js?v=750492fb';
-import { END_SHADE, endShadeAlpha } from '../public/js/street-render.js?v=a722e579';
+import { TOWERS, towerFloorLayout } from '../public/js/tower-floors.js?v=7287bc0a';
+import { apartmentQuarterField } from '../public/js/quarter.js?v=3cb01bbd';
+import { END_SHADE, endShadeAlpha } from '../public/js/street-render.js?v=b4513a88';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));
 
-it('#914: every reopened tower floor fades to black past its ends; the boarded towers\' floors keep theirs', () => {
-  let shaded = 0;
+it('#914: no reopened tower floor shows sky over a mirrored floor past its ends; the boarded towers\' floors keep theirs', () => {
+  // Lane aptedge (2026-12-13) replaced the fade to black on these floors with their own section past the
+  // end walls (tests/tower-floor-ends.test.js): `ownEnds`, which the renderer gives no mirror either.
+  let own = 0;
   for (const tower of TOWERS) {
     for (const floor of tower.floors) {
       if (!towerFloorLayout(floor) || !existsSync(join(root, 'public/assets/streets', `${floor.tsid}.json`))) continue;
       const open = Boolean(apartmentQuarterField(floor.tsid));
-      assert.equal(street(floor.tsid).endShade === true, open, `${floor.label}`);
-      if (open) shaded += 1;
+      assert.equal(street(floor.tsid).ownEnds === true, open, `${floor.label}`);
+      assert.equal(street(floor.tsid).endShade, undefined, `${floor.label}`);
+      if (open) own += 1;
     }
   }
-  assert.equal(shaded, 7, 'Sabudana Drama Towers 4 and Gregarious Towers 3');
-  assert.equal(street('GDOBROOMU2V2GCK').endShade, true, 'Gregarious Towers, floor 3 (the report\'s)');
+  assert.equal(own, 7, 'Sabudana Drama Towers 4 and Gregarious Towers 3');
+  assert.equal(street('GDOBROOMU2V2GCK').ownEnds, true, 'Gregarious Towers, floor 3 (the report\'s)');
   assert.equal(street('GDONEDVHC4030KF').endShade, undefined, 'the basement keeps its own art');
 });
 
@@ -41,9 +44,10 @@ it('#914: the shade is clear inside the hall, black past the end', () => {
 
 it('#914: a street with endShade draws the shade and no edge mirror', () => {
   const src = readFileSync(join(root, 'public/js/street-render.js'), 'utf8');
-  const at = src.indexOf('if (street.endShade && opts.edgeMirror && opts.renderer) {');
-  assert.ok(at > 0);
+  const found = src.indexOf('} else if (street.endShade && opts.edgeMirror && opts.renderer) {');
+  assert.ok(found > 0);
+  const at = found + 7;
   const branch = src.slice(at, src.indexOf('root.decoDrawn = drawn;', at));
-  assert.match(branch, /root\.endShade = attachEndShade\(PIXI, front, W, sourceH, endShadeFor\(street\)\);\n {2}\} else if \(opts\.edgeMirror && opts\.renderer\) \{/);
+  assert.match(branch, /\n {4}root\.endShade = attachEndShade\(PIXI, front, W, sourceH, endShadeFor\(street\)\);\n {2}\} else if \(opts\.edgeMirror && opts\.renderer\) \{/);
   assert.match(branch, /attachEdgeMirrors\(/, 'every other street keeps its mirror');
 });

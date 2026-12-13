@@ -14,7 +14,7 @@ import { potionsFeature } from '../public/js/features/potions-feature.js?v=f44d5
 import { homesFeature } from '../public/js/features/homes-feature.js?v=acb48e98';
 import { APARTMENT } from '../public/js/apartment.js?v=5619ddf8';
 import { furnitureSize } from '../public/js/home-decor.js?v=93c9cf94';
-import { TREEHOUSE } from '../public/js/treehouse.js?v=4f63a065';
+import { TREEHOUSE } from '../public/js/treehouse.js?v=67d6e670';
 import { pickTarget } from '../public/js/pick.js?v=2f4a198d';
 
 const publicRoot = join(dirname(fileURLToPath(import.meta.url)), '../public');

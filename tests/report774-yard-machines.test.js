@@ -19,8 +19,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-import * as HM from '../public/js/home-machines.js?v=44ed8e9b';
-import { BACK_YARD_OPENING, createBackYardState, cultivate, nudgeCultivation, placementCheck } from '../public/js/home-cultivation.js?v=7c62adfe';
+import * as HM from '../public/js/home-machines.js?v=02191978';
+import { BACK_YARD_OPENING, createBackYardState, cultivate, nudgeCultivation, placementCheck } from '../public/js/home-cultivation.js?v=b7f04225';
 import { ASSEMBLY_SKILL } from '../public/js/machines.js?v=7b1ad16e';
 import { MACHINE_ART_SHEETS } from '../public/js/machine-art-sheets.js?v=3d207dc3';
 import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=aa692631';

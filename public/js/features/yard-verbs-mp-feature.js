@@ -157,7 +157,7 @@ import {
   normalizeStockView,
   visitorNode,
   visitorRock,
-} from '../yard-stock-mp.js?v=71940507';
+} from '../yard-stock-mp.js?v=22792335';
 import { standOnFeet } from '../sprite-feet.js?v=7127706f';
 import { nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { answerWaitMs, offlineLine } from '../online-request.js?v=5fa7a635';

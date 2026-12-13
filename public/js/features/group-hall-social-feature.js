@@ -111,7 +111,7 @@ import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=7bf12279';
 import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=be8e6a8d';
 import { ARRANGE_TEXT, arrangeStorage, loadArrangePrefs } from '../home-arrange.js?v=ad93ab25';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=721329e6';
-import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=d3cd37bb';
+import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=3e626664';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 

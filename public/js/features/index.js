@@ -176,7 +176,7 @@ import { summonMpFeature } from './summon-mp-feature.js?v=1ff32e85'; FEATURES.pu
 import { greetersFeature } from './greeters-feature.js?v=24c62df9'; FEATURES.push(greetersFeature);
 import { hogHaulMpFeature } from './hog-haul-mp-feature.js?v=f9ecf609'; FEATURES.push(hogHaulMpFeature);
 import { dropsMpFeature } from './drops-mp-feature.js?v=a6bbdb1c'; FEATURES.push(dropsMpFeature);
-import { gravesMpFeature } from './graves-mp-feature.js?v=796fa720'; FEATURES.push(gravesMpFeature);
+import { gravesMpFeature } from './graves-mp-feature.js?v=552bff49'; FEATURES.push(gravesMpFeature);
 import { doorKeysFeature } from './door-keys-feature.js?v=a9cc15a5'; FEATURES.push(doorKeysFeature);
 import { spiceStacksFeature } from './spice-stacks-feature.js?v=26530546'; FEATURES.push(spiceStacksFeature);
 import { boardsMpFeature } from './boards-mp-feature.js?v=6789ea9b'; FEATURES.push(boardsMpFeature);
@@ -260,7 +260,7 @@ import { dailyHistoryFeature } from './daily-history-feature.js?v=21acde5e'; FEA
 // Tend-verb bubbles (AIVManager.as): Feed, Pet, Water... over the animal or tree the mouse is on.
 import { tendBubblesFeature } from './tend-bubbles-feature.js?v=2c9835df'; FEATURES.push(tendBubblesFeature);
 // #854: Jump off the balcony of an apartment, onto its tower's street (ours).
-import { balconyJumpFeature } from './balcony-jump-feature.js?v=284682d9'; FEATURES.push(balconyJumpFeature);
+import { balconyJumpFeature } from './balcony-jump-feature.js?v=48029a2a'; FEATURES.push(balconyJumpFeature);
 // R64: Glitch's pickup rules for notes on a greeting street, the Cup of Water, the Faded Heart and the Conch.
 import { groundRulesFeature } from './ground-rules-feature.js?v=d188e471'; FEATURES.push(groundRulesFeature);
 // #861: "You discover a useful new item!": the first of a class in the pack (items_added 602-629).

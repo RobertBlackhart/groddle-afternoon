@@ -31,8 +31,8 @@ import { normalizeVisitIcons } from './giant-icons.js?v=f56ffda3';
 import { GIFT_WRAPPED } from './gifts.js?v=013b08bf';
 import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=a0af3f29';
 import { housePlace, isHousePlace } from './home-floors.js?v=0d6a9f6e';
-import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=5619ddf8';
-import { blockOf, lotHouseOf } from './quarter.js?v=750492fb';
+import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=daa2e6df';
+import { blockOf, lotHouseOf } from './quarter.js?v=3cb01bbd';
 import { isLotHouseSprite } from './lot-houses.js?v=e9af4677';
 import { cleanCopyTag } from './tools.js?v=281b0431';
 

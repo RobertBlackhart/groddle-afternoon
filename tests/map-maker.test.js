@@ -15,7 +15,7 @@ import { createMapsApi } from '../public/js/builder/api.js?v=c91d917f';
 import { createDemoMapsApi, playerFork, demoRefusal, DEMO_WORDS, DEMO_MAX_DRAFTS } from '../public/js/builder/maker-demo-api.js?v=64f6b7a2';
 import { DEMO_STREET, DEMO_CONTROLS, narrowScreen, demoControl, memoryStorage } from '../public/js/builder/maker-demo.js?v=71486abb';
 import { PLAYER_LIMITS } from '../public/js/builder/limits.js?v=f8eb9de1';
-import { DECO_TWINS } from '../public/js/street-render.js?v=a722e579';
+import { DECO_TWINS } from '../public/js/street-render.js?v=b4513a88';
 import { makerContent, makerLinks, SHOTS, SLUG } from '../tools/map-maker/to-minn.mjs';
 import { GAME_DIR, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

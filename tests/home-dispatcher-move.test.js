@@ -15,7 +15,7 @@ import {
   homeStreetLayout,
   normalizeCultivationState,
   placementCheck,
-} from '../public/js/home-cultivation.js?v=7c62adfe';
+} from '../public/js/home-cultivation.js?v=b7f04225';
 import {
   DISPATCHER_HALF,
   DISPATCHER_TEXT,

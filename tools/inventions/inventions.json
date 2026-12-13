@@ -10978,7 +10978,7 @@
   },
   {
    "id": "tower-floor-end-shade",
-   "title": "The reopened apartment tower floors fade to black past their ends (interim, to be replaced by the street-ends project)",
+   "title": "Rooms fade to black past their ends (END SHADE): the rebuilt hall rooms (Snowed In, Growing Stuff); the reopened tower floors until lane aptedge",
    "kind": "visual",
    "status": "kept",
    "where": [
@@ -10987,13 +10987,35 @@
      "symbol": "END_SHADE, endShadeAlpha, attachEndShade"
     },
     {
-     "file": "public/js/tower-floors.js",
-     "symbol": "towerFloorStreet endShade"
+     "file": "public/js/rebuilt-rooms.js",
+     "symbol": "HALL_END_SHADE"
     }
    ],
    "why": "Glitch's view ended beside its right column (TSMainView.as loc_vp_w), so it never showed past a location's end; ours does around the Social drawer, where streets show a mirror of their end (G582). On the rebuilt hall floors that read as sky over a smeared floor (#914). Their basements' own art fades to black at the ends (firebog_linear_gradient_shadow, wallpaper_back_shadow_right), so the floors do the same past theirs until the street-ends project reaches them.",
-   "ruling": "Austin 2026-12-02 (#914): interim, until the street-ends project (G1360) reaches the tower floors; then replaced",
+   "ruling": "Austin 2026-12-02 (#914): interim, until the street-ends project (G1360) reaches the tower floors; then replaced; on the reopened tower floors replaced by tower-floor-own-ends (lane aptedge, Austin 2026-12-13 \"Can you fix these edges\")",
    "noCompare": "A fade to black past a location's end, not a picture; Glitch never drew past a location's end to set beside it.",
+   "rows": [
+    "G1360"
+   ]
+  },
+  {
+   "id": "tower-floor-own-ends",
+   "title": "Past a reopened apartment floor's end walls, the hall's own section: the floor band on end and the section stone",
+   "kind": "visual",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/tower-floors.js",
+     "symbol": "TOWER_END_FILL, TOWER_END_BAND, endFillDecos, towerEndWalls"
+    },
+    {
+     "file": "public/js/street-render.js",
+     "symbol": "ownEnds"
+    }
+   ],
+   "why": "Glitch's view ended beside its right column (LocationRenderer.as recomputeParallax keeps the view within loc.l .. loc.r - vp_w; TSMainView.as loc_vp_w), so it never showed past a location's end; ours does beside the Social drawer. The reopened floors showed their planks running into a fade to black there (#914's interim shade). Now the hall kit's own section pieces (apartment_xsection_top_1 stood on end at each end wall's outer edge, apartment_filler past it, Tiny Speck's CC0, nothing new drawn) close the hall the way its floor's front band does, and the walk stops at the end walls' feet.",
+   "ruling": "Proposed by lane aptedge for Austin's 2026-12-13 report on live v0.107.0 (Gregarious Towers, floor 3: \"Can you fix these edges\")",
+   "noCompare": "Tiny Speck's own hall pieces past a location's end; Glitch drew nothing past a location's end to set beside it.",
    "rows": [
     "G1360"
    ]

@@ -23,7 +23,7 @@ import { midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=c9
 import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=80b12cf0';
 import { puzzlesFeature as pz } from '../public/js/features/puzzles-feature.js?v=15b0a667';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=d8115301';
-import { subwayFeature } from '../public/js/features/subway-feature.js?v=0dddf966';
+import { subwayFeature } from '../public/js/features/subway-feature.js?v=ee5711f3';
 import { interrogationRoomFeature } from '../public/js/features/interrogation-room-feature.js?v=23ccbd33';
 import { newxpFeature } from '../public/js/features/newxp-feature.js?v=e1c9c73b';
 import { Display, fakePixi } from './fake-scene.js';

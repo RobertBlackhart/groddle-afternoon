@@ -13,7 +13,7 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { loadDecoManifest } from '../public/js/street-render.js?v=a722e579';
+import { loadDecoManifest } from '../public/js/street-render.js?v=b4513a88';
 import { NEW_DECOS } from '../public/js/deco-hires.js?v=44d29109';
 import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=f00aea5a';
 import { createToolConditionState } from '../public/js/tools.js?v=281b0431';
