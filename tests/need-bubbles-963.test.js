@@ -18,7 +18,7 @@ import {
   createNeedBubbles,
   parseNeedBubbles,
 } from '../public/js/need-bubbles.js?v=d619367f';
-import { nearbyWithHover } from '../public/js/features/tend-bubbles-feature.js?v=0e36d921';
+import { nearbyWithHover } from '../public/js/features/tend-bubbles-feature.js?v=33f2fe46';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

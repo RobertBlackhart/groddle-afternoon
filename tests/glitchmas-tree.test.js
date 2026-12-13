@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { activeSeasons } from '../public/js/seasons.js?v=ada88322';
+import { activeSeasons } from '../public/js/seasons.js?v=ca90f140';
 import {
   BULBS,
   BULB_REQ,
@@ -37,7 +37,7 @@ import {
   treeNotices,
   treeScale,
   treeStage,
-} from '../public/js/glitchmas-tree.js?v=4c6c9b98';
+} from '../public/js/glitchmas-tree.js?v=fd2a75b8';
 import {
   contributeItems,
   jobStatus,

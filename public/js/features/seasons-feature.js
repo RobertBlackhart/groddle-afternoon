@@ -38,8 +38,8 @@
 
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=a765eb41';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=bd127fc8';
-import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=bd127fc8';
+import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=ce1472e7';
+import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=ce1472e7';
 import { setSeasonalRecipeCheck } from '../making.js?v=c3b0f1a7';
 import { getToolCondition, copyForVerb, copyTag, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=281b0431';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
@@ -144,7 +144,7 @@ import {
   teachPhrase,
   yetiMailDue,
   yetiQuote,
-} from '../seasons.js?v=ada88322';
+} from '../seasons.js?v=ca90f140';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=3876d3b4';
 import { playOverlay } from '../overlays.js?v=65ffca81';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
@@ -1783,7 +1783,10 @@ export const seasonsFeature = {
     cracker?.art?.stop();
     if (cracker) cracker.art = null;
     // #1257 onPlayerExit 369-372: leaving the street ends an online pull (the server takes it down for the street).
-    if (cracker?.online && !cracker.grabbed) cracker = null;
+    if (cracker?.online && !cracker.grabbed) {
+      cracker = null;
+      engine?.setData?.('crackerArt', 'none');
+    }
     if (carving?.toolSprite && !carving.toolSprite.destroyed) carving.toolSprite.destroy();
     if (carving) carving.toolSprite = null;
     spawnedFor = null;

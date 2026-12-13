@@ -3,7 +3,7 @@
 // its quarters.json lists but an apartment floor (home_pets.go newHomePets), treehouses included.
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
-import { petBlockOf, LOT_BLOCKS, PET_BLOCK_KINDS, connectPuts } from '../public/js/quarter-pets-mp.js?v=bfdf5eca';
+import { petBlockOf, LOT_BLOCKS, PET_BLOCK_KINDS, connectPuts } from '../public/js/quarter-pets-mp.js?v=dde1c14f';
 import { TREEHOUSE_BLOCKS, LEGACY_TREEHOUSE_TSID } from '../public/js/treehouse.js?v=4f63a065';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 

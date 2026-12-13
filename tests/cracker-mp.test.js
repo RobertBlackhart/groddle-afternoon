@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { GAME_DIR, SERVER_DIR, skipWithoutServer, serverPath } from '../tools/repos.mjs';
 import { crackerData } from '../tools/build-realtime-cracker.mjs';
 import { CRACKER_HELP_TEXT, CRACKER_LIFT, CRACKER_PULL_MS, crackerOwnerId, crackerRole, crackerWho } from '../public/js/cracker-mp.js?v=57cf4496';
-import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=64a91013';
+import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=eaa71fda';
 import { crackerMpFeature } from '../public/js/features/cracker-mp-feature.js?v=aefb8565';
 import { createInventory, addItem, countItem } from '../public/js/inventory.js?v=a765eb41';
 
@@ -179,6 +179,11 @@ describe('online, the street\'s players help pull', () => {
     p.emit('cracker_no', { code: 'no_item', text: "You don't have enough of that item." });
     assert.equal(p.data.crackerArt, 'none');
     assert.equal(p.activity.at(-1), "You don't have enough of that item.");
+    // onPlayerExit: leaving the street ends it here (the server tells the street).
+    p.pull();
+    seasonsFeature.onStreetClear(p.engine);
+    assert.equal(p.data.crackerArt, 'none');
+    assert.equal(seasonsFeature.crackerOnlineWaiting(), null);
     p.pull();
     p.handlers.get('state')({ state: 'offline' });
     assert.equal(p.data.crackerArt, 'none');
@@ -186,7 +191,7 @@ describe('online, the street\'s players help pull', () => {
     p.client.state = 'offline';
     p.pull();
     assert.equal(p.activity.at(-1), 'Nobody can help pull it while you are offline.');
-    assert.equal(p.sent.filter((s) => s.kind === 'cracker_pull').length, 3);
+    assert.equal(p.sent.filter((s) => s.kind === 'cracker_pull').length, 4);
   });
 
   it('solo never asks the server (the critters help there)', () => {

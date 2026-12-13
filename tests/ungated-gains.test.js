@@ -19,8 +19,8 @@ import { createAnimalState } from '../public/js/animals.js?v=f9050da4';
 import { performTrantCare } from '../public/js/trant-care.js?v=f46aae36';
 import { createTrantState, setTrantTables } from '../public/js/trants.js?v=cf0fe1a3';
 import { createToolConditionState } from '../public/js/tools.js?v=281b0431';
-import { createGarden, plantPlot, plotKey } from '../public/js/garden.js?v=bd127fc8';
-import { potionTendGarden } from '../public/js/master-garden.js?v=b5820cf8';
+import { createGarden, plantPlot, plotKey } from '../public/js/garden.js?v=ce1472e7';
+import { potionTendGarden } from '../public/js/master-garden.js?v=4c0d6c9f';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

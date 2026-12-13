@@ -37,7 +37,7 @@ import { ITEM_CATALOG, addItem, createInventory, ensureItem, isToolItem, removeI
 import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=02e89ce5';
 import { layoutPack, unitPlaces } from '../public/js/pack-slots.js?v=be7cf866';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=a0f78994';
-import { VENDOR_PROFILES, vendorBuy, vendorSell } from '../public/js/vendor.js?v=db4c970a';
+import { VENDOR_PROFILES, vendorBuy, vendorSell } from '../public/js/vendor.js?v=b6993ffd';
 import { ensureResourceItems } from '../public/js/resource-nodes.js?v=2086dcd8';
 import {
   fireflyJarCounts,

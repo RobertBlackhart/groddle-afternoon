@@ -19,7 +19,7 @@ import {
   createGarden,
   plantPlot,
   waterPlot,
-} from '../public/js/garden.js?v=bd127fc8';
+} from '../public/js/garden.js?v=ce1472e7';
 import {
   createMineRock,
   mineRock,

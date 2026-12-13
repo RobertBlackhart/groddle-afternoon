@@ -35,7 +35,7 @@ import { fileURLToPath } from 'node:url';
 import { ITEM_CATALOG, addItem, isToolItem } from '../public/js/inventory.js?v=a765eb41';
 import { BAG_DEFS, PACK_CAPACITY, PACK_COPY, arrangeIntoBags, bagAccepts, layoutPack, moveStack, roomFor } from '../public/js/pack-slots.js?v=be7cf866';
 import { TOOL_CLASSES } from '../public/js/pack-slots-data.js?v=800f664c';
-import { vendorBuy } from '../public/js/vendor.js?v=db4c970a';
+import { vendorBuy } from '../public/js/vendor.js?v=b6993ffd';
 import { applyStarter, bagsFeature } from '../public/js/features/bags-feature.js?v=a0f78994';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

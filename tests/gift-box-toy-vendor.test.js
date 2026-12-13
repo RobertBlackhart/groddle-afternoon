@@ -9,7 +9,7 @@ import { it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GIFT_BOX_OFFER, withGiftBox } from '../public/js/gifts.js?v=013b08bf';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=1bb6f910';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=c9b4b722';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=77427d57';
 
 const root = join(import.meta.dirname, '..');

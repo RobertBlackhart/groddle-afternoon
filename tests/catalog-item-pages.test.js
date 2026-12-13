@@ -23,7 +23,7 @@ const inRemake = data.items.filter((i) => i.status === 'source');
 const recipes = JSON.parse(readFileSync(join(pub, 'assets/content/recipes.json'), 'utf8'));
 const costs = await loadCosts(spike);
 const making = await import('../public/js/making.js?v=c3b0f1a7');
-const vendor = await import('../public/js/vendor.js?v=db4c970a');
+const vendor = await import('../public/js/vendor.js?v=b6993ffd');
 const pack = await import('../public/js/pack-slots.js?v=be7cf866');
 const storage = await import('../public/js/home-storage.js?v=5537f5cb');
 const unescape = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
@@ -79,7 +79,7 @@ describe('What it is for', () => {
     // online, against an item with no use at all (the verbs every item has, Find Sellers and the
     // chat link): a lane that adds a use fails here until uses.json says what it is for.
     const inventory = await import('../public/js/inventory.js?v=a765eb41');
-    const { FEATURES } = await import('../public/js/features/index.js?v=7c4039a1');
+    const { FEATURES } = await import('../public/js/features/index.js?v=b93aba33');
     const PROBE = 'zz_catalog_use_probe';
     inventory.ensureItem(PROBE, { label: 'Probe', baseCost: 10 });
     const verbsOf = (cls, mode) => {
