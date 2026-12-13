@@ -356,6 +356,7 @@ try {
     $out['buyZero'] = $buy(DI, 0, 12);
     $out['buyAfford'] = $buy(CY, 1, 12);
     $buyOp = 'hsdb-' . bin2hex(random_bytes(8));
+    $out['beforeBuy'] = $peek();
     $out['buy'] = $buy(DI, 3, 12, $buyOp);
     $out['buyAgain'] = $buy(DI, 3, 12, $buyOp);
     $out['buyTrade'] = $trades($buyOp);
@@ -364,6 +365,25 @@ try {
     $out['afterBuy'] = $peek();
     $out['boxAfterBuy'] = $view(CY, $sun)['body']['boxes'][0];
     $out['boxAfterBuyAda'] = $view(ADA, $sun)['body']['boxes'][0];
+    // "soldout" (Austin 2026-12-13): the last one bought pays its stocker at once and frees the box.
+    $out['soldOps'] = $db->rows('SELECT actor_id, kind, total FROM ' . $db->table(HallSocial::OPS) . " WHERE kind = 'soldout'");
+    $out['soldTrades'] = $db->rows('SELECT a_id, b_id, a_gave, b_gave, a_applied_at FROM ' . $db->table(Ledger::TRADES) . " WHERE trade_id LIKE 'hbs-%'");
+    $out['soldCollect'] = $hall(CY, Method::Post, $boxPath(1, 'collect'), 'collectRoute', [(string) $sun, '1'], ['op' => $op('hbc')]);
+    $out['soldTake'] = $hall(CY, Method::Post, $boxPath(1, 'take'), 'takeRoute', [(string) $sun, '1'], ['op' => $op('hb'), 'n' => 1]);
+    // Collect between sales: each sale's takings paid once, the last at the sale.
+    $boxes = $db->table(HallSocial::BOXES_TABLE);
+    $db->execute("INSERT IGNORE INTO {$boxes} (group_id, uid, class_tsid, stock, price, income, updated_at) VALUES (?, 4, '', 0, 0, 0, NOW())", [$sun]);
+    $db->execute("UPDATE {$boxes} SET class_tsid = 'plum', stock = 2, price = 5, income = 0, stocked_by = ? WHERE group_id = ? AND uid = 4", [CY, $sun]);
+    $buyAt = static fn (int $buyer, int $uid, int $count, int $p): array => $sdb(['op' => 'hsdb-' . bin2hex(random_bytes(8)), 'buyer' => $buyer, 'group' => $sun, 'uid' => $uid, 'count' => $count, 'price' => $p]);
+    $cyBefore = $peek()[CY]['currants'];
+    $out['soldFirst'] = $buyAt(DI, 4, 1, 5);
+    $out['soldMidCollect'] = $hall(CY, Method::Post, $boxPath(4, 'collect'), 'collectRoute', [(string) $sun, '4'], ['op' => $op('hbc')]);
+    $out['soldLast'] = $buyAt(DI, 4, 1, 5);
+    $out['soldBox4'] = $view(ADA, $sun)['body']['boxes'][3];
+    $out['soldCyGained'] = $peek()[CY]['currants'] - $cyBefore;
+    $out['soldOps4'] = $db->rows('SELECT actor_id, kind, total FROM ' . $db->table(HallSocial::OPS) . " WHERE actor_id = ? AND kind IN ('collect', 'soldout') ORDER BY kind", [CY]);
+    // Two live boxes were left stuck before this (stock 0, takings waiting): Collect still pays and frees them.
+    $db->execute("UPDATE {$boxes} SET class_tsid = '', stock = 0, price = 0, income = 12, stocked_by = ? WHERE group_id = ? AND uid = 1", [CY, $sun]);
 
     // Collect, and take back
     $collect = static fn (int $as, int $uid, string $o) => $hall($as, Method::Post, $boxPath($uid, 'collect'), 'collectRoute', [(string) $sun, (string) $uid], ['op' => $o]);

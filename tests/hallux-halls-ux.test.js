@@ -107,7 +107,7 @@ describe('#7 finishing, and the build\'s words', async () => {
 });
 
 describe('arriving on a hall street names its group', async () => {
-  const { groupHallStreetFeature: F } = await import('../public/js/features/group-hall-street-feature.js?v=403d1e23');
+  const { groupHallStreetFeature: F } = await import('../public/js/features/group-hall-street-feature.js?v=22efaeb3');
   const { setHallFeatures } = await import('../public/js/group-hall-lot.js?v=ace1c13a');
   const { HALL_STREET_JOBS } = await import('../public/js/group-hall-street.js?v=7ac4a39d');
   it('from the member\'s own groups list while the server\'s row is still on its way', () => {
@@ -212,7 +212,7 @@ describe('an invitation waits for an answer', async () => {
 });
 
 describe('hall windows hold the New Quest card, and the lot\'s sign says the open house\'s time', async () => {
-  const { groupHallSocialFeature: F } = await import('../public/js/features/group-hall-social-feature.js?v=062c3712');
+  const { groupHallSocialFeature: F } = await import('../public/js/features/group-hall-social-feature.js?v=faa85692');
   const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=c54c90f8');
   it('holds while a hall window shows', () => {
     const shown = { getClientRects: () => [1] };

@@ -101,10 +101,10 @@ import {
 } from '../group-hall-social.js?v=c28bbdbf';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=0a429e10';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=b0b29c84';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=1d1427c3';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=13625e0e';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=1fc0813c';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=6c6d4ed3';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=403d1e23';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=22efaeb3';
 import { loadStreetData } from '../street-loader.js?v=7ce163c8';
 import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=a7784a11';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=7bf12279';

@@ -284,13 +284,14 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     assert.equal(r.take.body.stock, 0);
     assert.equal(r.takeEmpty.body.why, 'gone');
     assert.equal(r.boxTakenFree.stocker, null);
-    assert.equal(r.afterShop[CY].currants, 12, 'the takings went to Cy, who stocked the plums');
+    assert.equal(r.afterShop[CY].currants, 34, 'the takings went to Cy, who stocked the plums: 12 at the sell-out, 10 from box 4, 12 from the stuck box');
     assert.equal(r.afterShop[BEA].currants, 100);
     assert.equal(r.afterShop[BEA].items.apple, 12, 'Bea took her own apples back');
     assert.deepEqual(r.shopNotes, [
       "Zz Cy put 1 Plum in the hall's shop.",
       "Zz Ada put 10 Apples in the hall's shop.",
       "Zz Cy priced the hall's Plums at 12 currants each.",
+      "Zz Cy collected 5 currants from the hall's shop.",
       "Zz Cy collected 12 currants from the hall's shop.",
       "Zz Bea put 4 Apples in the hall's shop.",
       "Zz Bea took 4 Apples from the hall's shop.",
@@ -367,8 +368,23 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     assert.equal(r.buySoldOut.body.why, 'gone');
     assert.equal(r.afterBuy[DI].currants, 988);
     assert.equal(r.afterBuy[DI].items.plum, 1);
-    assert.equal(r.boxAfterBuy.income, 12, 'the takings wait on the box for its stocker');
-    assert.equal(r.boxAfterBuyAda.income, undefined, 'nobody else sees them');
+    // "soldout" (Austin 2026-12-13): the last one bought pays its stocker at once and frees the box.
+    assert.equal(r.boxAfterBuy.stocker, null, 'sold out: the box is free');
+    assert.equal(r.boxAfterBuy.income, undefined);
+    assert.equal(r.afterBuy[CY].currants - r.beforeBuy[CY].currants, 12, 'Cy, who stocked it and is not the buyer, got the takings at once');
+    assert.deepEqual(r.soldOps.map((o) => [Number(o.actor_id), Number(o.total)]), [[CY, 12]], 'once, though the buy was sent twice');
+    assert.equal(r.soldTrades.length, 1);
+    assert.equal(Number(r.soldTrades[0].a_id), CY);
+    assert.equal(r.soldTrades[0].a_applied_at, null, 'a settled trade her save applies on its next sync (offline too)');
+    assert.equal(r.soldCollect.code, 'groddle_box_nothing', 'Collect after it finds nothing');
+    assert.equal(r.soldTake.body.why, 'gone', 'and so does taking out');
+    assert.equal(r.soldFirst.body.stock, 1);
+    assert.equal(r.soldMidCollect.body.currants, 5, 'collected between the sales');
+    assert.equal(r.soldLast.body.stock, 0);
+    assert.equal(r.soldLast.body.note, "Zz Di bought 1 Plum from the hall's shop for 5 currants.", "the buyer's purchase as before");
+    assert.equal(r.soldBox4.stocker, null);
+    assert.equal(r.soldCyGained, 10, 'each sale paid once: 5 by Collect, 5 at the sell-out');
+    assert.deepEqual(r.soldOps4.filter((o) => Number(o.total) === 5).map((o) => o.kind), ['collect', 'soldout']);
   });
 
   it('members put in and take out of the group cabinet; tools, outsiders and a full cabinet are refused', () => {

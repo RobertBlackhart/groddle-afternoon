@@ -428,7 +428,11 @@ export function hallDemoClient() {
         b.stock -= n;
         if (b.pays === 'bank' && config?.extras && takings) takings(b, n * b.price, `${n} ${b.class}`);
         else b.income += n * b.price;
-        return later('msg:hall_sdb_bought', { op: body.op, status: 'settled', uid: b.uid, class: b.class, n, total: n * b.price, stock: b.stock });
+        const sold = { op: body.op, status: 'settled', uid: b.uid, class: b.class, n, total: n * b.price, stock: b.stock };
+        // "soldout" (Austin 2026-12-13), as the site's HallSocial buy: the last one bought pays its stocker the
+        // takings at once (the demo keeps no other purse) and the box is free.
+        if (!b.stock) Object.assign(b, { class: '', price: 0, income: 0, stocker: null, pays: 'stocker' });
+        return later('msg:hall_sdb_bought', sold);
       }
       return undefined;
     },
