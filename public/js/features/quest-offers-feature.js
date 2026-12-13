@@ -272,6 +272,19 @@ export function startBlockedReason(engine) {
   return engine.query?.('noStartingQuests', engine) === true ? NO_STARTING_QUESTS_TIP : '';
 }
 
+/**
+ * #1241 (Austin 2026-12-12: "Glitch's line plus ours under it"): a failed quest's greyed Try again
+ * says Glitch's no_starting_quests line, then, on a line under it, the blocking place's own hint
+ * (noStartingQuestsHint: a Party Space answers PARTY_TEXT.tryAgainHint). Races, games and the
+ * birthday party answer nothing, so the tip is Glitch's line alone there.
+ */
+export function tryAgainBlockedTip(engine) {
+  const blocked = startBlockedReason(engine);
+  if (!blocked) return '';
+  const hint = engine.query?.('noStartingQuestsHint', engine);
+  return typeof hint === 'string' && hint ? `${blocked}\n${hint}` : blocked;
+}
+
 /** onRestart 81-89: the dead cannot start a quest (no startable quest has canStartInHell). */
 function deadStartError(engine) {
   return engine.query?.('isDead', engine) === true ? 'Error starting quest: You are dead!' : '';
@@ -497,7 +510,7 @@ export function questLogActions(engine, classTsid) {
   const def = getQuestCatalog()[classTsid];
   if (!def?.needsStart || !qs.active?.[classTsid] || !offers.managed?.[classTsid]) return [];
   const failed = Boolean(offers.failed?.[classTsid]);
-  const blocked = failed ? startBlockedReason(engine) : '';
+  const blocked = failed ? tryAgainBlockedTip(engine) : '';
   const go = document.createElement('button');
   go.type = 'button';
   go.className = 'content-action-btn q-try';

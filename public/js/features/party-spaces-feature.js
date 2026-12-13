@@ -85,13 +85,13 @@ import {
   stackAvailable,
   startParty,
   teleporterPhase,
-} from '../party-spaces.js?v=3d12825f';
+} from '../party-spaces.js?v=8cae3d19';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=3876d3b4';
 import { readVisitScene } from '../neighbours-mp.js?v=15f67046';
 import { STREET_INDEX } from '../street-loader.js?v=7ce163c8';
 import { isNeighbourSceneTsid } from '../neighbours.js?v=13f35acd';
 import { energyMax as tankEnergyMax, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { MP_PARTY_TEXT, MP_SPACE_STREET_RE, kickVerb, mpActivationBlock, normalizeSpace, partyFromSpace } from '../party-spaces-mp.js?v=93978103';
+import { MP_PARTY_TEXT, MP_SPACE_STREET_RE, kickVerb, mpActivationBlock, normalizeSpace, partyFromSpace } from '../party-spaces-mp.js?v=cf17eb0d';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { markOff } from '../ui/why-off.js?v=98613a13';
@@ -1679,6 +1679,11 @@ export const partySpacesFeature = {
    */
   noStartingQuests(engine) {
     return onPartyStreet(engine) ? true : null;
+  },
+
+  /** #1241 (ours): the line under Glitch's on a failed quest's greyed Try again here. */
+  noStartingQuestsHint(engine) {
+    return onPartyStreet(engine) ? PARTY_TEXT.tryAgainHint : null;
   },
 
   /**

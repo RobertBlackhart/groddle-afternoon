@@ -43,7 +43,7 @@ import {
 } from '../public/js/woodcutting.js?v=7042598f';
 import { isTreeTarget } from '../public/js/features/tree-death-feature.js?v=7fbb53be';
 import { enchantedForestFeature, hollowTrees, treeScreenSpots } from '../public/js/features/enchanted-forest-feature.js?v=d7706b0c';
-import { FEATURES } from '../public/js/features/index.js?v=fd09d8af';
+import { FEATURES } from '../public/js/features/index.js?v=1af57aaa';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streets = join(spike, 'public/assets/streets');

@@ -24,10 +24,10 @@ import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsSho
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=b305b14d';
 import { ecologyForStreet, gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, rockSpawnPlan, setStreetEcologyCatalog, shrinePlacementRequest, streetGardenBoxBeds, streetReservedSpots, treePlacementRequest } from '../public/js/street-ecology.js?v=a5aab274';
 import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=d49655d4';
-import { FEATURES } from '../public/js/features/index.js?v=fd09d8af';
+import { FEATURES } from '../public/js/features/index.js?v=1af57aaa';
 import { streetGardenBeds } from '../public/js/garden.js?v=aadf58c8';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
-import { partySpaceForStreet } from '../public/js/party-spaces.js?v=3d12825f';
+import { partySpaceForStreet } from '../public/js/party-spaces.js?v=8cae3d19';
 import { setWildlifeCatalog } from '../public/js/wildlife.js?v=d6936267';
 import { arrivalsFor, defaultArrival } from '../public/js/street-arrival.js?v=e5c4f581';
 import { streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';

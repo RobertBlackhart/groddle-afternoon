@@ -26,8 +26,8 @@ import {
   stepQuestInstance,
   stuckPromptDue,
 } from '../public/js/quest-instance.js?v=e483cf26';
-import { normalizePartyRecord } from '../public/js/party-spaces.js?v=3d12825f';
-import { partySpacesFeature, partyTeleporterSpot } from '../public/js/features/party-spaces-feature.js?v=ff93cb31';
+import { normalizePartyRecord } from '../public/js/party-spaces.js?v=8cae3d19';
+import { partySpacesFeature, partyTeleporterSpot } from '../public/js/features/party-spaces-feature.js?v=6aafcf1f';
 import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=2ee35c5a';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -15146,6 +15146,29 @@
   "why": "Glitch's colour levels had no finish card: Color Unblocking's one goal was \"Find the Exit\" (quests/puzzle_level_color_blockage.js 28-33). The lines are ours. The exit door alone ends a level, so a line claims only the way out, never that every board, switch or light was done (tests/puzzle-finish-lines.test.js).",
   "ruling": "Austin 2026-12-12 (#1251): fix the words; the exit stays the goal, as in Glitch; keep the first-finish reward",
   "rows": []
+ },
+  {
+  "id": "party-try-again-hint",
+  "title": "In a Party Space, a failed quest's greyed Try again adds \"Leave the party to try again.\" under Glitch's \"Starting new quests is not allowed right now!\"",
+  "kind": "UI",
+  "status": "kept",
+  "where": [
+   {
+    "file": "public/js/party-spaces.js",
+    "symbol": "PARTY_TEXT.tryAgainHint"
+   },
+   {
+    "file": "public/js/features/party-spaces-feature.js",
+    "symbol": "noStartingQuestsHint"
+   },
+   {
+    "file": "public/js/features/quest-offers-feature.js",
+    "symbol": "tryAgainBlockedTip"
+   }
+  ],
+  "why": "Glitch's tip (QuestElementUI.as setTryButton 230, 253-258) said only that starting quests was not allowed, and a player in a Party Space could not tell why (#1241). The second line is ours and only a Party Space gives it; races, games and the birthday party keep Glitch's line alone.",
+  "ruling": "Austin 2026-12-12 (#1241): Glitch's line plus ours under it",
+  "rows": []
  }
  ]
 }

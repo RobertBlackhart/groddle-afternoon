@@ -39,7 +39,7 @@ import {
   SLATHER_VERB,
   SLATHER_COPY,
 } from '../public/js/features/quest-verbs-feature.js?v=a99bef45';
-import { onOwnYard } from '../public/js/features/quest-offers-feature.js?v=c9da45c6';
+import { onOwnYard } from '../public/js/features/quest-offers-feature.js?v=b149eacf';
 import {
   cubimalFor,
   giveCubimalVerb,

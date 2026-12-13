@@ -80,6 +80,8 @@ export const PARTY_TEXT = Object.freeze({
   noEnergy: "You don't have enough energy for that.",
   // inc_party.js 505 pointed at the Party Chat pane's join; ours is the Map's Join party card.
   joinLater: "If you'd like to join the Party Space later, open the Map and choose Join party.",
+  // #1241, ours (Austin 2026-12-12): the line under Glitch's no_starting_quests tip on a failed quest's Try again.
+  tryAgainHint: 'Leave the party to try again.',
   atmLabel: 'Party ATM',
   atmDesc: "The party don't stop 'til I walk in.",
   atmTooltip: 'Make moar party longer',

@@ -30,7 +30,10 @@ import {
   retryTimedQuest,
   showWaitingOffer,
   startBlockedReason,
-} from '../public/js/features/quest-offers-feature.js?v=c9da45c6';
+  tryAgainBlockedTip,
+} from '../public/js/features/quest-offers-feature.js?v=b149eacf';
+import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=ae585c08';
+import { PARTY_SPACES, PARTY_TEXT } from '../public/js/party-spaces.js?v=8cae3d19';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');
@@ -204,6 +207,57 @@ describe('G255 the log card Try button (QuestElementUI.as setTryButton)', () => 
     assert.equal(go.textContent, 'Try it');
     assert.equal(go.disabled, true);
     assert.equal(go.title, NO_STARTING_QUESTS_TIP);
+  });
+});
+
+describe('#1241 a Party Space adds its own line under Glitch\'s', () => {
+  let saved;
+  before(() => {
+    saved = globalThis.document;
+    globalThis.document = fakeDocument();
+  });
+  after(() => {
+    if (saved === undefined) delete globalThis.document;
+    else globalThis.document = saved;
+  });
+
+  it('in a Party Space the failed quest\'s greyed Try again says Glitch\'s line, then "Leave the party to try again." under it', () => {
+    const engine = fakeEngine();
+    const space = Object.values(PARTY_SPACES)[0];
+    engine.street = { tsid: space.streetTsid, label: space.label };
+    engine.streetTsid = space.streetTsid;
+    // The real answers: the party feature both blocks and hints on its own street.
+    engine.query = (hook, e) => (typeof partySpacesFeature[hook] === 'function' ? partySpacesFeature[hook](e) : null);
+    assert.equal(engine.query('noStartingQuests', engine), true);
+    assert.equal(PARTY_TEXT.tryAgainHint, 'Leave the party to try again.');
+    failTimed(engine);
+    const [bt] = questOffersFeature.questLogActions(TIMED, engine);
+    assert.equal(bt.textContent, 'Try again');
+    assert.equal(bt.disabled, true);
+    assert.equal(bt.title, `${NO_STARTING_QUESTS_TIP}\nLeave the party to try again.`);
+    assert.equal(tryAgainBlockedTip(engine), bt.title);
+    // Off the party street neither answers.
+    engine.streetTsid = 'GLI2V0UN7RD1T2J';
+    assert.equal(engine.query('noStartingQuests', engine), null);
+    assert.equal(engine.query('noStartingQuestsHint', engine), null);
+    assert.equal(tryAgainBlockedTip(engine), '');
+  });
+
+  it('a race, a game or the birthday party blocks with Glitch\'s line alone', () => {
+    const engine = fakeEngine({ answers: { noStartingQuests: true } });
+    failTimed(engine);
+    const [bt] = questOffersFeature.questLogActions(TIMED, engine);
+    assert.equal(bt.title, NO_STARTING_QUESTS_TIP);
+    assert.doesNotMatch(bt.title, /party/i);
+  });
+
+  it('only Try again carries the hint: an offer\'s accept keeps Glitch\'s line alone', () => {
+    const engine = fakeEngine({ answers: { noStartingQuests: true, noStartingQuestsHint: PARTY_TEXT.tryAgainHint } });
+    assert.equal(startBlockedReason(engine), NO_STARTING_QUESTS_TIP);
+  });
+
+  it('the tip shows its two lines (white-space: pre-line on the tap note and the notice)', () => {
+    assert.match(read('style.css'), /\.why-off-tip, \[data-why-note\] \{ white-space: pre-line; \}/);
   });
 });
 

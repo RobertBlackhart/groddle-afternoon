@@ -17653,6 +17653,8 @@ body.is-booting .touch-controls { display: none; }
   padding: var(--sp-2) var(--sp-4); border-radius: var(--radius-md); background: var(--surface-bright); color: var(--text);
   border: 1px solid var(--border-strong); box-shadow: var(--shadow-2); font-size: var(--fs-sm); font-weight: 700; line-height: var(--lh-snug); pointer-events: none; }
 .why-off-tip[hidden] { display: none; }
+/* #1241: a reason may hold a second line (Glitch's tip, then ours under it). */
+.why-off-tip, [data-why-note] { white-space: pre-line; }
 
 /* —— #978: the level 60 level-up, Glitch's LevelUpView rebuilt (js/ui/level-sixty.js) ——
    It lives in #award-screen (the queue, fades and input rules are screen-fx.js's) and hides the

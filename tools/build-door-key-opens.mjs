@@ -30,7 +30,7 @@ import { reachableStreets, streetGraph } from '../public/js/street-graph.js?v=3e
 import { freeWays } from '../public/js/open-roads.js?v=599eedb9';
 import { HIDDEN_FLOOR_TSIDS, TELEPORTERS } from '../public/js/hidden-floors.js?v=346d686d';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { PARTY_SPACES } from '../public/js/party-spaces.js?v=3d12825f';
+import { PARTY_SPACES } from '../public/js/party-spaces.js?v=8cae3d19';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');
