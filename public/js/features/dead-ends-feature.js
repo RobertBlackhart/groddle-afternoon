@@ -25,7 +25,7 @@
  * space of its foot, '' without it), deadEndLast ('left:<tsid>' after using it).
  */
 
-import { DEAD_END_EXIT, DEAD_END_TEXT, deadEndExitSpot, isDeadEndTsid, urReach } from '../dead-ends.js?v=5a946cf9';
+import { DEAD_END_EXIT, DEAD_END_TEXT, deadEndExitSpot, isDeadEndTsid, urReach } from '../dead-ends.js?v=cd7da37a';
 import { STREET_INDEX, isDraftStreet, resolveIndexTsid } from '../street-loader.js?v=7ce163c8';
 import { strayWayOut } from '../quest-instance.js?v=e483cf26';
 import { loadStreetGraph, worldRoads } from '../street-graph.js?v=3ef25a3e';
@@ -183,8 +183,65 @@ function buildView(engine, spot) {
   root.hitArea = new PIXI.Rectangle(-hitW / 2, -hitH, hitW, hitH);
   root.eventMode = 'static';
   root.cursor = 'pointer';
-  engine.entityLayer.addChild(root);
+  (exitLayer(engine, frontCovers(engine, spot)) || engine.entityLayer).addChild(root);
   return root;
+}
+
+/**
+ * Whether the street's front layers (game.js street-front-host, drawn over the entity plane) cover the
+ * exit's board at `spot` by a quarter or more: Umbra's return ledge sits under the white object_floor_fade
+ * of its "hidden" layer, which washed the sign out. Compared in page space (getBounds). Null when the
+ * world is not drawn (tests), else the front host when it covers it.
+ */
+function frontCovers(engine, spot) {
+  const ents = engine.entityLayer;
+  const world = ents?.parent;
+  const front = world?.children?.find?.((c) => c?.label === 'street-front-host');
+  if (!front || !front.visible || typeof ents.toGlobal !== 'function') return null;
+  const e = DEAD_END_EXIT;
+  const a = ents.toGlobal({ x: spot.x - e.w / 2, y: spot.y - e.hang - e.h });
+  const b = ents.toGlobal({ x: spot.x + e.w / 2, y: spot.y - e.hang });
+  const area = Math.max(1, (b.x - a.x) * (b.y - a.y));
+  const walk = (node) => {
+    if (!node || node.destroyed || node.visible === false || node.alpha === 0) return false;
+    if (node.texture && typeof node.getBounds === 'function') {
+      const r = node.getBounds();
+      const w = Math.min(b.x, r.x + r.width) - Math.max(a.x, r.x);
+      const h = Math.min(b.y, r.y + r.height) - Math.max(a.y, r.y);
+      if (w > 0 && h > 0 && (w * h) / area >= 0.25) return true;
+    }
+    return (node.children || []).some(walk);
+  };
+  return walk(front) ? front : null;
+}
+
+/** The unfiltered container the exit hangs in (exitLayer). */
+let unfiltered = null;
+
+/**
+ * entityLayer carries the street's middleground colour matrix (game.js enterStreet, G1171): Umbra's and
+ * Penumbra's is black (brightness -100, contrast -100), so the wooden EXIT drew as a plain black arrow.
+ * It hangs in its own unfiltered container in the world, directly under entityLayer (as the route glow,
+ * map-routes-feature routeGlowLayer, and as signposts, outside the tinted layers): the same wooden sign on
+ * every street, with the avatar and things in front of it; where the street's front art covers it (`over`,
+ * frontCovers: Umbra's return ledge), just over that art. Null when entityLayer has no parent (tests).
+ */
+function exitLayer(engine, over = null) {
+  const ents = engine.entityLayer;
+  const world = ents?.parent;
+  const { PIXI } = engine;
+  if (!world || !PIXI?.Container || typeof world.getChildIndex !== 'function') return null;
+  if (!unfiltered || unfiltered.destroyed) {
+    unfiltered = new PIXI.Container();
+    unfiltered.label = 'dead-end-exit-layer';
+    unfiltered.eventMode = 'passive';
+  }
+  // Under the entity plane, or over the street's front art where that art would cover the board.
+  unfiltered.parent?.removeChild(unfiltered);
+  world.addChildAt(unfiltered, over && over.parent === world ? world.getChildIndex(over) + 1 : world.getChildIndex(ents));
+  unfiltered.x = Number(ents.x) || 0;
+  unfiltered.y = Number(ents.y) || 0;
+  return unfiltered;
 }
 
 function showExit(engine) {

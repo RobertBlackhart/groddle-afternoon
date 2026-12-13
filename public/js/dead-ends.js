@@ -88,12 +88,14 @@ function lineY(p, x) {
   return p.y1 + ((x - p.x1) / dx) * (p.y2 - p.y1);
 }
 
-/** A line the avatar stands on (street-model.js isItemFloor: pc_perm and item_perm neither 1 nor 0). */
+/**
+ * A line the avatar stands on (street-model.js isStandable: pc_perm neither 1 nor 0). The exit is a door
+ * you walk up to, so it stands where you can: item_perm does not matter (Umbra's return ledge from
+ * Penumbra, plat_1351549922585, is item_perm 0, and the exit stood 345 px under it on the floor below).
+ */
 function floorLine(p) {
   const pc = p?.pcPerm !== undefined ? p.pcPerm : p?.pc_perm;
-  let item = p?.itemPerm !== undefined ? p.itemPerm : p?.item_perm;
-  if (item === undefined) item = pc;
-  return pc !== 1 && pc !== 0 && item !== 1 && item !== 0;
+  return pc !== 1 && pc !== 0;
 }
 
 /**
