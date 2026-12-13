@@ -12,6 +12,12 @@
  *   'signpost' while a signpost held by Enter takes the arrows (signpostFocusKey).
  * - #1209 again (v0.107.0): the last movement key press (an arrow or W A S D, outside a text field) and how many
  *   the page heard since it loaded, so typing the report no longer hides whether arrows ever reached the page.
+ * - #1278/#1279 (arrows and A/D did nothing in two card rooms while Space worked; not reproduced): the last
+ *   arrow or A/D keydown (key, how long ago, the element it went to), whether it reached the game's movement
+ *   handler (game.js: 'held' once it took the key as down, 'handler' when it got there and let it be) or not,
+ *   and the topmost open card then with its choice count (js/ui/enter-primary.js enterCardSummary: under a card
+ *   of two or more choices the arrows move its highlight and never reach the game, while Space passes).
+ *   game.js hears the keys first (its capture listener goes on before any other), so a key a card takes is seen.
  * Only the last keydown and keyup are kept, never a history of what was typed, and a key inside a text field
  * is named only as "typing" (a chat line's letters are not sent). One line, at most KEY_LINE_MAX characters,
  * rides in the context's errors list (js/features/bug-report-feature.js reportContext), which the site keeps
@@ -38,13 +44,22 @@ function editable(el) {
   return Boolean(el?.matches?.(EDITABLE) || el?.isContentEditable);
 }
 
-/** The last key events and the last let-go, kept for the report's line. */
-export function createKeyTrail() {
+/** #1278: the keys that walk (the arrows, A and D). */
+const WALK_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'a', 'A', 'd', 'D']);
+export const isMoveKey = (key) => WALK_KEYS.has(key);
+
+/**
+ * The last key events and the last let-go, kept for the report's line. `cardNow`: the topmost open card
+ * ({ name, choices }) or null, asked at a walking key's keydown (#1278).
+ */
+export function createKeyTrail({ cardNow = () => null } = {}) {
   let down = null;
   let up = null;
   let released = null;
   let moved = null;
   let moves = 0;
+  let move = null;
+  let moveEvent = null;
   return {
     /** A keydown or keyup the window heard (capture phase), at `now` (ms). */
     note(e, now = Date.now()) {
@@ -58,6 +73,21 @@ export function createKeyTrail() {
         moved = row;
         moves += 1;
       }
+      if (e.type === 'keydown' && !typing && isMoveKey(e.key)) {
+        let card = null;
+        try {
+          card = cardNow() || null;
+        } catch {
+          card = null;
+        }
+        move = { key: row.key, at: now, on: row.on, reached: '', card: card ? { name: String(card.name || '?').slice(0, 40), choices: Number(card.choices) || 0 } : null };
+        moveEvent = e;
+      }
+    },
+    /** #1278: game.js's movement handler got this keydown ('handler'), and took it as held ('held'). */
+    reached(e, how = 'handler') {
+      if (!move || !e || e !== moveEvent) return;
+      if (move.reached !== 'held') move.reached = how;
     },
     /** js/held-keys.js let every held key go (`why`: blur, hidden, contextmenu, field, ...). */
     released(why, now = Date.now()) {
@@ -65,10 +95,10 @@ export function createKeyTrail() {
     },
     /** The line, from what game.js knows now (keyLine's `state`). */
     line(state = {}, now = Date.now()) {
-      return keyLine({ down, up, released, moved, moves }, state, now);
+      return keyLine({ down, up, released, moved, moves, move }, state, now);
     },
     /** Tests and QA: what is kept. */
-    snapshot: () => ({ down, up, released, moved, moves }),
+    snapshot: () => ({ down, up, released, moved, moves, move }),
   };
 }
 
@@ -79,12 +109,19 @@ function eventWords(row, now) {
   return `${row.key} ${ago(row.at, now)} on ${row.on}${row.trusted ? '' : ' (scripted)'}${row.repeat ? ' (repeat)' : ''}`;
 }
 
+/** #1278: "ArrowLeft 2s ago on BODY# not reached, card DIV#quest-dialogue 2 choices". */
+function moveWords(row, now) {
+  const reached = row.reached === 'held' ? 'held' : row.reached ? 'reached' : 'not reached';
+  return `${row.key} ${ago(row.at, now)} on ${row.on} ${reached}, card ${row.card ? `${row.card.name} ${row.card.choices} choices` : 'none'}`;
+}
+
 /**
  * PURE: "keys: down ArrowLeft 2.1s ago on CANVAS#; up ArrowLeft 1.4s ago on CANVAS#; moved ArrowLeft 2.1s ago
- * on CANVAS# (4 since load); held none; let go blur 30.2s ago; focus BODY#; blocked none". `state`: { held: the
- * keys held, focused: the active element, blocked: inputBlockReason's answer ('' none) }.
+ * on CANVAS# (4 since load); held none; let go blur 30.2s ago; focus BODY#; blocked none", and when a walking key
+ * went down, "; move ArrowLeft 2.1s ago on CANVAS# held, card none" (#1278). `state`: { held: the keys held,
+ * focused: the active element, blocked: inputBlockReason's answer ('' none) }.
  */
-export function keyLine({ down = null, up = null, released = null, moved = null, moves = 0 } = {}, { held = [], focused = null, blocked = '' } = {}, now = Date.now()) {
+export function keyLine({ down = null, up = null, released = null, moved = null, moves = 0, move = null } = {}, { held = [], focused = null, blocked = '' } = {}, now = Date.now()) {
   const keys = [...(held || [])].map((k) => String(k).slice(0, 20));
   const heldWords = keys.length ? `${keys.slice(0, HELD_MAX).join(' ')}${keys.length > HELD_MAX ? ` +${keys.length - HELD_MAX}` : ''}` : 'none';
   const parts = [
@@ -96,6 +133,7 @@ export function keyLine({ down = null, up = null, released = null, moved = null,
     `focus ${elementName(focused)}`,
     `blocked ${String(blocked || '').slice(0, 40) || 'none'}`,
   ];
+  if (move) parts.push(`move ${moveWords(move, now)}`);
   return `keys: ${parts.join('; ')}`.slice(0, KEY_LINE_MAX);
 }
 

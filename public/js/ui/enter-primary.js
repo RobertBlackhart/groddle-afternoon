@@ -251,6 +251,19 @@ export function enterMoveTarget(event, { doc = globalThis.document } = {}) {
   return list[(Math.max(0, at) + step + list.length) % list.length];
 }
 
+/**
+ * #1278 (diagnostics, js/key-trail.js): the topmost open card as { name: tag#id (or tag.class), choices: how
+ * many it offers }, or null. Two or more choices take the arrows (enterMoveTarget); one lets them through.
+ */
+export function enterCardSummary(doc = globalThis.document) {
+  const card = topEnterCard(doc);
+  if (!card) return null;
+  const tag = String(card.tagName || '?').toUpperCase();
+  const cls = typeof card.className === 'string' ? card.className.trim().split(/\s+/)[0] || '' : '';
+  const name = card.id ? `${tag}#${card.id}` : cls ? `${tag}.${cls}` : tag;
+  return { name: name.slice(0, 40), choices: enterChoices(card).length };
+}
+
 const INSTALLED = Symbol.for('groddle.enterPrimary');
 
 /**

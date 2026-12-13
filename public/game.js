@@ -21,7 +21,7 @@ import { createVogOverlay } from './js/vog-overlay.js?v=6c2f0811';
 import { createMovingOverlay } from './js/moving-overlay.js?v=dedb0cc5';
 import { createPromptStack } from './js/prompt-stack.js?v=41ce7904';
 import { createWindowStack } from './js/window-stack.js?v=f9167166';
-import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, installEnterPrimary, questCardEnter, resetEnterHighlight, setEnterCancel } from './js/ui/enter-primary.js?v=8dad47f7';
+import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, enterCardSummary, installEnterPrimary, questCardEnter, resetEnterHighlight, setEnterCancel } from './js/ui/enter-primary.js?v=8dad47f7';
 import { HOME_SALE_ARM_MS } from './js/home-sale.js?v=c88ad5cb';
 import { panelRedraw, pictureKeeper } from './js/ui/panel-redraw.js?v=d55e4f4f';
 import { installWhyOff, markOff } from './js/ui/why-off.js?v=98613a13';
@@ -1785,7 +1785,13 @@ const keys = new Set();
 // Player report 23 (js/held-keys.js): a held key is let go of whenever the page cannot vouch for
 // it (blur, a context menu, Cmd, a text field), as the client's KeyBeacon.reset did.
 // #1209: the last keydown and keyup, and the last let-go, for a report's key line (js/key-trail.js).
-const keyTrail = createKeyTrail();
+// #1278: and the last walking key, whether it reached the movement handler and the card open then. Heard
+// before any other key listener (enter-primary's card keys stop the ones after them).
+const keyTrail = createKeyTrail({ cardNow: () => enterCardSummary(document) });
+if (typeof window !== 'undefined') {
+  window.addEventListener('keydown', (e) => keyTrail.note(e), { capture: true });
+  window.addEventListener('keyup', (e) => keyTrail.note(e), { capture: true });
+}
 const heldKeys = installHeldKeyGuard(keys, {
   onRelease: (why) => {
     keyTrail.released(why);
@@ -40882,9 +40888,8 @@ async function main() {
   window.addEventListener('keyup', (e) => { if (e.isTrusted) streetMove.keyUp(e.key); }, { capture: true });
   window.addEventListener('blur', () => streetMove.releaseKeys());
   // #1209: every key the page hears, before anything takes it (js/key-trail.js keeps only the last of each).
-  window.addEventListener('keydown', (e) => keyTrail.note(e), { capture: true });
-  window.addEventListener('keyup', (e) => keyTrail.note(e), { capture: true });
   window.addEventListener('keydown', (e) => {
+    keyTrail.reached(e);
     if (e.target?.matches?.('input, textarea, select, [contenteditable="true"]')) {
       if (e.key === 'Escape') {
         e.target.blur();
@@ -40905,6 +40910,7 @@ async function main() {
     // SIGNFOCUS: a post held by Enter takes its own keys first.
     if (signpostFocusKey(e)) return;
     keys.add(e.key);
+    keyTrail.reached(e, 'held');
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
     if (e.key === 'Escape' && escapeHasWork()) e.preventDefault();
     if (e.key === 'Escape') {
@@ -42605,6 +42611,8 @@ async function main() {
      * offer, 'talk' a conversation with Close, 'qi' a quest room's choices with Never mind, 'qitalk' a quest
      * room's conversation (its X). Returns the card's id.
      */
+    /** #1209/#1278 QA: the key line a report sends (engine.keyLine). */
+    keyLine: () => engine.keyLine(),
     escapeCard(kind = 'prompt') {
       const said = (v) => setCanvasData('qaCard', v);
       said('');

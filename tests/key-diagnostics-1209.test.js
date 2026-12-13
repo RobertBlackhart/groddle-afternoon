@@ -32,8 +32,9 @@ describe('#1209: key diagnostics in a report and a stuck press', () => {
     t.note({ type: 'keyup', key: 'ArrowLeft', target: canvas, isTrusted: false }, 2500);
     t.released('blur', 3000);
     const line = t.line({ held: ['ArrowLeft'], focused: el('BODY'), blocked: 'quest dialogue' }, 4000);
-    // The last movement press (not an auto-repeat) is kept too, with the count since load (#1209 again).
-    assert.equal(line, 'keys: down ArrowLeft 2s ago on CANVAS# (repeat); up ArrowLeft 1.5s ago on CANVAS# (scripted); moved ArrowRight 3s ago on CANVAS# (1 since load); held ArrowLeft; let go blur 1s ago; focus BODY#; blocked quest dialogue');
+    // The last movement press (not an auto-repeat) is kept too, with the count since load (#1209 again),
+    // and the last walking keydown with whether it reached the game (#1278).
+    assert.equal(line, 'keys: down ArrowLeft 2s ago on CANVAS# (repeat); up ArrowLeft 1.5s ago on CANVAS# (scripted); moved ArrowRight 3s ago on CANVAS# (1 since load); held ArrowLeft; let go blur 1s ago; focus BODY#; blocked quest dialogue; move ArrowLeft 2s ago on CANVAS# not reached, card none');
     assert.doesNotMatch(line.replace(/; moved [^;]*/, ''), /ArrowRight/, 'no history beyond the last');
   });
 
@@ -64,7 +65,7 @@ describe('#1209: key diagnostics in a report and a stuck press', () => {
 
   it('wired in game.js: every key heard, the let-go, and the reason the keys are held', () => {
     const game = read('public/game.js');
-    assert.match(game, /const keyTrail = createKeyTrail\(\);/);
+    assert.match(game, /const keyTrail = createKeyTrail\(\{ cardNow: \(\) => enterCardSummary\(document\) \}\);/);
     assert.match(game, /onRelease: \(why\) => \{\n\s+keyTrail\.released\(why\);\n\s+setCanvasData\('keysReleased', why\);/);
     assert.match(game, /window\.addEventListener\('keydown', \(e\) => keyTrail\.note\(e\), \{ capture: true \}\);/);
     assert.match(game, /window\.addEventListener\('keyup', \(e\) => keyTrail\.note\(e\), \{ capture: true \}\);/);
