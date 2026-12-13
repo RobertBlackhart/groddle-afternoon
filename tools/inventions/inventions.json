@@ -15261,134 +15261,134 @@
    "rows": [],
    "compare": "made"
   },
- {
-  "id": "moving-overlay-any-trip",
-  "title": "\"Moving to ...\" shows over the street on any slow trip with a loading card: doors, signposts and teleports",
-  "kind": "behaviour",
-  "status": "kept",
-  "where": [
-   {
-    "file": "public/js/moving-overlay.js",
-    "symbol": "MOVING_DELAY_MS, MOVING_UID, MOVING_BUBBLE"
-   }
-  ],
-  "why": "Glitch's client (NetController.as showMovingOverlay 456-477, startMove 400-440) asked for the line as a door or signpost move started and cancelled it when the move's loading began, so it showed only on a move that had not begun loading after a second. Ours starts the same one-second clock on any trip with a loading card (doors, signposts, teleports), and the card going up or the trip ending cancels it. nuxp_big's size is not in the client source; from a player's 2012 footage (OT-ogX7zIEo) the line spans about 70 % of the view, so ours is 5vw, capped at --fs-hero.",
-  "ruling": "Austin 2026-12-12 (lane jethtower): asked for slow door and teleport moves generally",
-  "rows": []
- },
   {
-  "id": "puzzle-finish-lines",
-  "title": "The colour levels' finish lines on the first-finish card (Griinolyza, Amberlyza, Purplysa, Blooian, Fernucopia, Piryan, Orangian), each celebrating the way out",
-  "kind": "content",
-  "status": "kept",
-  "where": [
-   {
-    "file": "public/assets/content/puzzle-triggers.json",
-    "symbol": "completion"
-   },
-   {
-    "file": "public/js/puzzle-triggers.js",
-    "symbol": "finishCardBody, exitOnlyFinish"
-   }
-  ],
-  "why": "Glitch's colour levels had no finish card: Color Unblocking's one goal was \"Find the Exit\" (quests/puzzle_level_color_blockage.js 28-33). The lines are ours. The exit door alone ends a level, so a line claims only the way out, never that every board, switch or light was done (tests/puzzle-finish-lines.test.js).",
-  "ruling": "Austin 2026-12-12 (#1251): fix the words; the exit stays the goal, as in Glitch; keep the first-finish reward",
-  "rows": []
- },
+   "id": "moving-overlay-any-trip",
+   "title": "\"Moving to ...\" shows over the street on any slow trip with a loading card: doors, signposts and teleports",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/moving-overlay.js",
+     "symbol": "MOVING_DELAY_MS, MOVING_UID, MOVING_BUBBLE"
+    }
+   ],
+   "why": "Glitch's client (NetController.as showMovingOverlay 456-477, startMove 400-440) asked for the line as a door or signpost move started and cancelled it when the move's loading began, so it showed only on a move that had not begun loading after a second. Ours starts the same one-second clock on any trip with a loading card (doors, signposts, teleports), and the card going up or the trip ending cancels it. nuxp_big's size is not in the client source; from a player's 2012 footage (OT-ogX7zIEo) the line spans about 70 % of the view, so ours is 5vw, capped at --fs-hero.",
+   "ruling": "Austin 2026-12-12 (lane jethtower): asked for slow door and teleport moves generally",
+   "rows": []
+  },
   {
-  "id": "party-try-again-hint",
-  "title": "In a Party Space, a failed quest's greyed Try again adds \"Leave the party to try again.\" under Glitch's \"Starting new quests is not allowed right now!\"",
-  "kind": "UI",
-  "status": "kept",
-  "where": [
-   {
-    "file": "public/js/party-spaces.js",
-    "symbol": "PARTY_TEXT.tryAgainHint"
-   },
-   {
-    "file": "public/js/features/party-spaces-feature.js",
-    "symbol": "noStartingQuestsHint"
-   },
-   {
-    "file": "public/js/features/quest-offers-feature.js",
-    "symbol": "tryAgainBlockedTip"
-   }
-  ],
-  "why": "Glitch's tip (QuestElementUI.as setTryButton 230, 253-258) said only that starting quests was not allowed, and a player in a Party Space could not tell why (#1241). The second line is ours and only a Party Space gives it; races, games and the birthday party keep Glitch's line alone.",
-  "ruling": "Austin 2026-12-12 (#1241): Glitch's line plus ours under it",
-  "rows": []
- },
+   "id": "puzzle-finish-lines",
+   "title": "The colour levels' finish lines on the first-finish card (Griinolyza, Amberlyza, Purplysa, Blooian, Fernucopia, Piryan, Orangian), each celebrating the way out",
+   "kind": "content",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/assets/content/puzzle-triggers.json",
+     "symbol": "completion"
+    },
+    {
+     "file": "public/js/puzzle-triggers.js",
+     "symbol": "finishCardBody, exitOnlyFinish"
+    }
+   ],
+   "why": "Glitch's colour levels had no finish card: Color Unblocking's one goal was \"Find the Exit\" (quests/puzzle_level_color_blockage.js 28-33). The lines are ours. The exit door alone ends a level, so a line claims only the way out, never that every board, switch or light was done (tests/puzzle-finish-lines.test.js).",
+   "ruling": "Austin 2026-12-12 (#1251): fix the words; the exit stays the goal, as in Glitch; keep the first-finish reward",
+   "rows": []
+  },
   {
-  "id": "chicken-butter-up-lines",
-  "title": "Six more lines a buttered-up Chicken may say, picked at random with Glitch's \"That's the nicest thing I've ever heard! Thank you!\"",
-  "kind": "content",
-  "status": "kept",
-  "where": [
-   {
-    "file": "public/js/animal-flattery.js",
-    "symbol": "BUTTER_UP.ourBubbles, BUTTER_UP_LINES, butterUpLine"
-   }
-  ],
-  "why": "Glitch's chicken had one butter-up line (items/npc_chicken.js 230); a player sent more (#1222). The six are ours. The bubble is the buttering player's own, as Glitch's sendBubble(..., pc) was, so nothing is sent to other players.",
-  "ruling": "Austin 2026-12-12 (#1222): use all six, alongside Glitch's one",
-  "rows": []
- },
+   "id": "party-try-again-hint",
+   "title": "In a Party Space, a failed quest's greyed Try again adds \"Leave the party to try again.\" under Glitch's \"Starting new quests is not allowed right now!\"",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/party-spaces.js",
+     "symbol": "PARTY_TEXT.tryAgainHint"
+    },
+    {
+     "file": "public/js/features/party-spaces-feature.js",
+     "symbol": "noStartingQuestsHint"
+    },
+    {
+     "file": "public/js/features/quest-offers-feature.js",
+     "symbol": "tryAgainBlockedTip"
+    }
+   ],
+   "why": "Glitch's tip (QuestElementUI.as setTryButton 230, 253-258) said only that starting quests was not allowed, and a player in a Party Space could not tell why (#1241). The second line is ours and only a Party Space gives it; races, games and the birthday party keep Glitch's line alone.",
+   "ruling": "Austin 2026-12-12 (#1241): Glitch's line plus ours under it",
+   "rows": []
+  },
   {
-  "id": "camera-whole-treehouse-apartment",
-  "title": "Camera Mode's whole-place Snap in your treehouse (\"Snap the whole treehouse\": room, landing, steps and yard) and apartment (\"Snap the whole apartment\": room and balcony)",
-  "kind": "UI",
-  "status": "kept",
-  "where": [
-   {
-    "file": "public/js/home-shot.js",
-    "symbol": "homeShotState, HOME_SHOT_COPY.treehouse, HOME_SHOT_COPY.apartment"
-   },
-   {
-    "file": "public/js/treehouse.js",
-    "symbol": "treehouseShotFrame"
-   },
-   {
-    "file": "public/js/apartment.js",
-    "symbol": "apartmentShotFrame"
-   },
-   {
-    "file": "public/js/features/homes-feature.js",
-    "symbol": "homeShotSource"
-   }
-  ],
-  "why": "The whole-house Snap is ours (camera-whole-house: Glitch's camera snapped the view only). In the treehouse and apartment it said \"Snap the whole house\" and drew the house's floors from saved decor (#1240). Each is one place, so it is drawn as one frame of the live scene, as the home street is.",
-  "ruling": "Austin 2026-12-12 (#1240): snap the whole place: the button draws every room of the treehouse or apartment",
-  "rows": [],
-  "noCompare": "A way of taking a picture, not art: the pictures are the game's own scene."
- },
+   "id": "chicken-butter-up-lines",
+   "title": "Six more lines a buttered-up Chicken may say, picked at random with Glitch's \"That's the nicest thing I've ever heard! Thank you!\"",
+   "kind": "content",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/animal-flattery.js",
+     "symbol": "BUTTER_UP.ourBubbles, BUTTER_UP_LINES, butterUpLine"
+    }
+   ],
+   "why": "Glitch's chicken had one butter-up line (items/npc_chicken.js 230); a player sent more (#1222). The six are ours. The bubble is the buttering player's own, as Glitch's sendBubble(..., pc) was, so nothing is sent to other players.",
+   "ruling": "Austin 2026-12-12 (#1222): use all six, alongside Glitch's one",
+   "rows": []
+  },
   {
-  "id": "simple-graphics",
-  "title": "Simple graphics (no graphics card): Canvas 2D by ?renderer=canvas or a device setting, offered on the lost-graphics card when safe graphics mode did not keep the graphics card going (or on a second loss), and a switch in Settings and Preferences",
-  "kind": "UI",
-  "status": "kept",
-  "where": [
-   {
-    "file": "public/js/simple-graphics.js",
-    "symbol": "rendererChoice, simpleGraphicsOffer, createSimpleGraphics"
-   },
-   {
-    "file": "public/js/renderer-fallback.js",
-    "symbol": "mountContextLostCard"
-   },
-   {
-    "file": "public/js/ui/settings-window.js",
-    "symbol": "createSettingsWindow"
-   },
-   {
-    "file": "public/js/classic/classic-prefs.js",
-    "symbol": "createPreferences"
-   }
-  ],
-  "why": "Glitch ran in Flash and had nothing like it. Safe graphics mode still draws with the graphics card; a player whose card kept resetting even then had no way on (#1000). Pixi's Canvas 2D renderer needs none: slower, some effects simpler (no far-layer blur, no blurred glows, sprite masks skipped), but the game plays. localStorage['groddle.simpleGraphics'] = 'on', device only; ?renderer=canvas for one load.",
-  "ruling": "Austin 2026-12-12 (#1000): build it: after a crash with safe graphics on, offer Canvas 2D; also a ?renderer=canvas link",
-  "noCompare": "A graphics setting and a card's offer; Glitch ran in Flash and had nothing like it.",
-  "rows": []
- },
+   "id": "camera-whole-treehouse-apartment",
+   "title": "Camera Mode's whole-place Snap in your treehouse (\"Snap the whole treehouse\": room, landing, steps and yard) and apartment (\"Snap the whole apartment\": room and balcony)",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/home-shot.js",
+     "symbol": "homeShotState, HOME_SHOT_COPY.treehouse, HOME_SHOT_COPY.apartment"
+    },
+    {
+     "file": "public/js/treehouse.js",
+     "symbol": "treehouseShotFrame"
+    },
+    {
+     "file": "public/js/apartment.js",
+     "symbol": "apartmentShotFrame"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "homeShotSource"
+    }
+   ],
+   "why": "The whole-house Snap is ours (camera-whole-house: Glitch's camera snapped the view only). In the treehouse and apartment it said \"Snap the whole house\" and drew the house's floors from saved decor (#1240). Each is one place, so it is drawn as one frame of the live scene, as the home street is.",
+   "ruling": "Austin 2026-12-12 (#1240): snap the whole place: the button draws every room of the treehouse or apartment",
+   "rows": [],
+   "noCompare": "A way of taking a picture, not art: the pictures are the game's own scene."
+  },
+  {
+   "id": "simple-graphics",
+   "title": "Simple graphics (no graphics card): Canvas 2D by ?renderer=canvas or a device setting, offered on the lost-graphics card when safe graphics mode did not keep the graphics card going (or on a second loss), and a switch in Settings and Preferences",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/simple-graphics.js",
+     "symbol": "rendererChoice, simpleGraphicsOffer, createSimpleGraphics"
+    },
+    {
+     "file": "public/js/renderer-fallback.js",
+     "symbol": "mountContextLostCard"
+    },
+    {
+     "file": "public/js/ui/settings-window.js",
+     "symbol": "createSettingsWindow"
+    },
+    {
+     "file": "public/js/classic/classic-prefs.js",
+     "symbol": "createPreferences"
+    }
+   ],
+   "why": "Glitch ran in Flash and had nothing like it. Safe graphics mode still draws with the graphics card; a player whose card kept resetting even then had no way on (#1000). Pixi's Canvas 2D renderer needs none: slower, some effects simpler (no far-layer blur, no blurred glows, sprite masks skipped), but the game plays. localStorage['groddle.simpleGraphics'] = 'on', device only; ?renderer=canvas for one load.",
+   "ruling": "Austin 2026-12-12 (#1000): build it: after a crash with safe graphics on, offer Canvas 2D; also a ?renderer=canvas link",
+   "noCompare": "A graphics setting and a card's offer; Glitch ran in Flash and had nothing like it.",
+   "rows": []
+  },
   {
    "id": "place-doors",
    "title": "Each of your places has its own door: Open, Knock or Locked, set on its card in Your places",
@@ -15517,6 +15517,21 @@
     "G231",
     "G232"
    ]
+  },
+  {
+   "id": "pack-menu-footer-rows",
+   "title": "Pack menu rows with no GSJS verb follow the sorted rows, and Make, Drop and Sell close the card as its footer",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/pack-verb-order.js",
+     "symbol": "sortPackRows"
+    }
+   ],
+   "why": "The 2012 client sorted an itemstack's menu by sort_on (InteractionMenuController.as 1716), with drop at 52 near the top. #1263 sorted the pack menu by Glitch's sort_on; rows the remake adds (Put in a bag, Find Sellers, Create link for chat, Donate, Place in house) have no GSJS number, and Make, Drop and Sell sit in the card's footer.",
+   "ruling": "Austin 2026-12-13 (calls page c): keep Drop at the bottom of pack menus",
+   "rows": []
   }
  ]
 }

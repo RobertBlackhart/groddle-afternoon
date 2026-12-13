@@ -2026,6 +2026,9 @@
   "public/js/pack-tree-verbs.js": {
     "remake-own: * - A tree's verb state comes from the remake's own verb menu for that": "ours-pack-tree-verbs"
   },
+  "public/js/pack-verb-order.js": {
+    "no-source: * Rows with no source verb keep a documented": "pack-menu-footer-rows"
+  },
   "public/js/paradise-course-runtime.js": {
     "stand-in: The nest and its egg on top of the trunk. G892 (stand-ins audit A12): they stay drawn.": "code-drawn-scenery"
   },
