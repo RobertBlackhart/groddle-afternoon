@@ -20,6 +20,16 @@
  * off (features/subway-feature.js disembark). Online the seat message's f is the bench ("s:<id>"),
  * the same for every rider of the train (TRAIN_<id>, one street).
  *
+ * Street seats (ours, Austin 2026-12-13 in Snowed In: "Is it possible to make this chair and stool
+ * sittable?", lane decoseats): a street deco named in js/deco-seats.js DECO_SEATS (the camp chair and
+ * stool there, Growing Stuff's stool) is a seat piece wherever it stands, its seat line from its art
+ * (decoSeatRow): Sit, Face the other way and Get up as on a stool, one sitter at a time. The chair
+ * stands behind the walk line and draws behind the avatars, so a sitter is drawn on it as drawn. A
+ * deco in a layer over the avatars (Snowed In's stool, in front of the walk line) would hide its
+ * sitter: while anyone sits on it a copy of it draws in the entity layer just under the avatars, the
+ * layer's own hidden (syncSeatCopies). Online the seat message's f is the deco (d:<id>, else
+ * d:<x>_<y>, where it stands).
+ *
  * Sit while sitting turns round (ours, Austin 2026-12-11, lane sitflip): on any seat piece, the Sit
  * row stays open while you sit there, its tip "Face the other way"; choosing it (or /sit, on a piece
  * or the ground) faces your Glitch the other way on the same spot with no getting up
@@ -55,7 +65,10 @@
  * with a chair, an armchair, a sofa and a bed, and your Glitch in that pose; &posecrowd=N adds N
  * more Glitches in the pose (&posecrowdpose=stand: standing) to time frames by. Canvas: playerSeat
  * (pose:piece), playerStoodBy (how you got up), seatTargets (the seat pieces with verbs),
- * napMood (today's nap mood), seatsSent (the seat messages sent). window.groddleSeats (QA).
+ * napMood (today's nap mood), seatsSent (the seat messages sent), seatCopies (street seats drawn
+ * under their sitters). window.groddleSeats (QA). Street seats: ?autostart=1&fresh=1&streetdemo=
+ * GA9RLGSQ05F3Q69&streetx=2400&streety=527 (Snowed In), then groddleSeats.standBy(
+ * 'deco_stool_wooden_ghtest') and groddleSeats.command('sit').
  */
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { furnitureDef, furnitureDrawsInFront, furnitureSize, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=9c920f8f';
@@ -63,11 +76,12 @@ import { pieceLabel } from '../furniture-upgrades.js?v=a54721fb';
 import { possessive, readVisitScene } from '../neighbours-mp.js?v=b4692d32';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { GROUND_POSE, REST_ENERGY_TEXT, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, poseFor, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, sittingPose } from '../sit-lie.js?v=972df8c4';
+import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, poseFor, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, sittingPose } from '../sit-lie.js?v=cbdb2133';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=aee748e3';
 import { homesFeature } from './homes-feature.js?v=1d432dfc';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
 import { CAR_BOUNDS, CAR_FLOOR, SUBWAY_LINE, carBenches, isCarTsid } from '../subway.js?v=132d381e';
+import { DECO_SEATS, streetDecoSeats } from '../deco-seats.js?v=fe910e18';
 
 export const SEATS_ID = 'seats';
 const CLASS_SEAT = 'home_seat';
@@ -92,13 +106,16 @@ const remoteSeats = new Map();
 
 const mp = (engine) => engine?.mode === 'multiplayer';
 
-/** Where the seats are: 'own' (your room, not decorating), 'visit' (someone's room), 'subway' (a train car), 'hall' (a Hall Room) or ''. */
+/**
+ * Where the seats are: 'own' (your room, not decorating), 'visit' (someone's room), 'subway' (a train
+ * car), 'hall' (a Hall Room), 'street' (a street with seat decos: js/deco-seats.js) or ''.
+ */
 function where(engine) {
   if (isCarTsid(engine?.streetTsid)) return 'subway';
   if (hall && hall.tsid === engine.streetTsid) return 'hall';
   const vs = visit ? readVisitScene(engine.streetTsid) : null;
   if (visit && vs && vs.owner === visit.owner && vs.room === visit.room && Number(vs.floor || 0) === Number(visit.floor || 0)) return 'visit';
-  if (!engine.homeContext?.()?.inHome) return '';
+  if (!engine.homeContext?.()?.inHome) return streetSeats(engine).length ? 'street' : '';
   const st = homesFeature._state?.();
   if (st?.scene?.room !== 'interior' || st.scene.construction) return '';
   return 'own';
@@ -123,6 +140,15 @@ export function subwayBenchSeats() {
   }));
 }
 
+/** Lane decoseats: the street's seat decos (js/deco-seats.js streetDecoSeats), read once per street. */
+let streetSeatsOf = { street: null, seats: [] };
+function streetSeats(engine) {
+  const street = engine?.street || null;
+  if (!street || street.tsid !== engine.streetTsid) return [];
+  if (streetSeatsOf.street !== street) streetSeatsOf = { street, seats: streetDecoSeats(street) };
+  return streetSeatsOf.seats;
+}
+
 function ownState() {
   const st = homesFeature._state?.();
   return { decor: st?.decor, roomX: st?.scene?.background?.houseX || 0, mode: st?.mode || null };
@@ -137,6 +163,7 @@ function seatsHere(engine) {
     return (s.decor?.placed || []).filter((p) => hasSeat(p)).map((row) => ({ key: `h:${row.id}`, row, x0: s.roomX, owner: true }));
   }
   if (w === 'subway') return subwayBenchSeats();
+  if (w === 'street') return streetSeats(engine).map((d) => ({ key: d.key, row: d.row, x0: 0, owner: false, deco: d }));
   if (w === 'visit') {
     return (visit.pieces || []).map((p) => p?.item).filter((p) => hasSeat(p))
       .map((row) => ({ key: `v:${visit.owner}:${row.id}`, row, x0: visit.roomX, owner: false }));
@@ -163,10 +190,13 @@ function draw(engine) {
   if (!PIXI || !engine.entityLayer) return;
   for (const e of seatsHere(engine)) {
     const bench = e.row.classTsid === SUBWAY_BENCH;
-    const def = bench ? { label: 'Bench', art: null } : furnitureDef(e.row.classTsid);
+    const def = bench ? { label: 'Bench', art: null }
+      : e.deco ? { label: DECO_SEATS[e.row.classTsid].label, art: { path: `assets/decos/groddle/${e.row.classTsid}.webp` } }
+      : furnitureDef(e.row.classTsid);
     if (!def) continue;
-    // A bench: from the floor up over its back (the car's wall art has it; no piece of its own).
-    const { w: bw, h } = bench ? { w: e.row.w, h: Number(e.row.y) - e.row.lines[0][1] + BENCH_BACK } : furnitureSize(e.row.classTsid, e.row.upgradeId);
+    // A bench: from the floor up over its back (the car's wall art has it; no piece of its own). A
+    // street seat: the deco as drawn.
+    const { w: bw, h } = bench ? { w: e.row.w, h: Number(e.row.y) - e.row.lines[0][1] + BENCH_BACK } : e.deco ? { w: e.row.w, h: e.row.h } : furnitureSize(e.row.classTsid, e.row.upgradeId);
     const x = e.x0 + Number(e.row.x);
     const y = Number(e.row.y);
     const box = new PIXI.Container();
@@ -185,13 +215,14 @@ function draw(engine) {
         return (views?.get(e.row.id) || views?.get(Number(e.row.id)))?.art || null;
       };
     } else if (e.hall) box.rimArt = () => (e.view && !e.view.destroyed ? e.view.art || null : null);
+    else if (e.deco) box.rimArt = () => decoTrace(engine, e, box);
     engine.entityLayer.addChild(box);
     const label = pieceLabel(e.row, def.label) || def.label;
     const target = engine.register({
       featureId: SEATS_ID,
       classId: CLASS_SEAT,
       label,
-      subtitle: bench ? SUBWAY_LINE.car.label : e.owner ? 'Yours' : possessive((e.hall ? hall?.name : visit?.name) || 'Someone'),
+      subtitle: bench ? SUBWAY_LINE.car.label : e.deco ? String(engine.street?.label || '') : e.owner ? 'Yours' : possessive((e.hall ? hall?.name : visit?.name) || 'Someone'),
       sprite: box,
       chooserIcon: def.art?.path || '',
       state: { key: e.key, itemClass: e.row.classTsid },
@@ -236,17 +267,20 @@ function verbsFor(target, engine) {
   if (!e) return [];
   const mine = engine.playerSeat?.();
   const facing = playerFacing(engine.player);
+  const others = posesOn(e.key);
   const rows = seatVerbs(e.row.classTsid).map((v, i) => {
     const at = seatFor(e.row, v.id, { x0: e.x0, fromX: engine.player?.x ?? 0, fromY: engine.player?.y ?? 0, facing });
     const here = mine && mine.id === e.key && mine.pose === at?.pose;
     // Lane sitflip: sitting here, Sit stays open and turns you round.
     const turn = here && sittingPose(mine.pose);
+    // Lane decoseats: a street seat holds one (js/sit-lie.js seatTaken), as /sit has it.
+    const taken = e.deco && !(mine && mine.id === e.key) && seatTaken(e.row.classTsid, v.verb, others);
     return {
       id: v.id,
       label: v.label,
       tooltip: turn ? SIT_LIE_TEXT.turnTip : v.tooltip,
-      enabled: Boolean(at) && (!here || turn),
-      reason: at ? '' : SIT_LIE_TEXT.tooShort,
+      enabled: Boolean(at) && (!here || turn) && !taken,
+      reason: taken ? SIT_LIE_TEXT.taken : at ? '' : SIT_LIE_TEXT.tooShort,
       primary: i === 0,
       durationMs: 0,
       energy: 0,
@@ -269,6 +303,12 @@ function runVerb(target, verbId, engine) {
   // Lane sitflip: Sit on the piece you sit on turns you round there, no getting up.
   if (mine && mine.id === e.key && sittingPose(mine.pose) && poseFor(e.row.classTsid, verbId) === mine.pose) {
     turnSeated(engine);
+    return true;
+  }
+  // Lane decoseats: someone else on a street seat already.
+  const v = SEAT_VERBS.find((row) => row.id === verbId);
+  if (e.deco && !(mine && mine.id === e.key) && v && seatTaken(e.row.classTsid, v.verb, posesOn(e.key))) {
+    engine.toast?.(SIT_LIE_TEXT.taken, 2400);
     return true;
   }
   // Changing pose on the same piece starts from where you got on.
@@ -316,6 +356,128 @@ function sittingRowNow(engine) {
   if (!sitting) return null;
   const e = seatsHere(engine).find((s) => s.key === sitting.key);
   return e ? { ...e.row, __x0: e.x0 } : null;
+}
+
+// ~~ Street seats drawn over the avatars (lane decoseats) ~~
+
+/** A seat copy's depth: under the avatars (game.js makePlayer 50, realtime-feature remoteAvatarZ 49 up), over the hit boxes. */
+const SEAT_COPY_Z = 13;
+/** Street seats in a layer over the avatars with someone on them: key -> { spr (the layer's), lc, copy (drawn under the avatars) }. */
+const seatCopies = new Map();
+/** The seatCopies canvas data last set. */
+let copiesShown = '';
+/** The drawn decos of the street's seats: key -> { spr, lc }. */
+const decoSprites = new Map();
+
+/**
+ * The drawn deco a street seat is (js/street-render.js placeDeco: glitchDecoSprite, at the deco's spot in its
+ * layer, the row's x and y), and its layer's container: { spr, lc } or null.
+ */
+function decoSprite(engine, d) {
+  const had = decoSprites.get(d.key);
+  if (had && !had.spr.destroyed) return had;
+  const root = engine?.streetView;
+  if (!root || root.destroyed) return null;
+  for (const holder of [root, root.frontView]) {
+    if (!holder || holder.destroyed) continue;
+    for (const lc of holder.children || []) {
+      if (!lc || lc.label !== d.layerId) continue;
+      for (const spr of lc.children || []) {
+        if (spr?.glitchDecoSprite !== d.deco.sprite || spr.destroyed) continue;
+        if (Math.round(spr.x) !== d.row.x || Math.round(spr.y) !== d.row.y) continue;
+        const found = { spr, lc };
+        decoSprites.set(d.key, found);
+        return found;
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * A street seat's rim (the reach and hover glows) traces the deco's art. A rim goes in beside the art it
+ * traces, and the street's layers take nothing but their decos (street-render bakes them), so it traces
+ * an unrendered copy of the deco in the seat's own hit box, in the entity layer.
+ */
+const traces = new WeakMap();
+function decoTrace(engine, e, box) {
+  const found = decoSprite(engine, e.deco);
+  if (!found || !engine.PIXI?.Sprite || box.destroyed) return null;
+  let t = traces.get(box);
+  if (!t || t.destroyed) {
+    t = new engine.PIXI.Sprite(found.spr.texture);
+    t.label = 'deco-seat-trace';
+    t.eventMode = 'none';
+    t.renderable = false;
+    box.addChild(t);
+    traces.set(box, t);
+  }
+  followDeco(t, found);
+  t.x -= box.x;
+  t.y -= box.y;
+  return t;
+}
+
+/** Copy a drawn deco's look and place (on screen: its layer's offset added) onto another sprite. */
+function followDeco(copy, { spr, lc }) {
+  if (copy.texture !== spr.texture) copy.texture = spr.texture;
+  copy.anchor?.copyFrom?.(spr.anchor);
+  copy.scale?.copyFrom?.(spr.scale);
+  copy.angle = spr.angle || 0;
+  copy.x = spr.x + (Number(lc.x) || 0);
+  copy.y = spr.y + (Number(lc.y) || 0);
+}
+
+function dropSeatCopy(key) {
+  const s = seatCopies.get(key);
+  if (!s) return;
+  seatCopies.delete(key);
+  if (s.spr && !s.spr.destroyed) s.spr.visible = true;
+  if (s.copy && !s.copy.destroyed) s.copy.destroy();
+}
+
+/**
+ * A street seat in a layer over the avatars (Snowed In's stool) hides whoever sits on it: while anyone does
+ * (you, or another player here), a copy of it draws in the entity layer just under the avatars, in its
+ * place, and the layer's own is hidden; nobody on it, the layer's own is back.
+ */
+function syncSeatCopies(engine) {
+  const mine = engine.playerSeat?.();
+  const want = new Set();
+  for (const e of drawn.values()) {
+    if (e.deco && traces.has(e.box)) decoTrace(engine, e, e.box);
+    if (!e.deco?.front) continue;
+    if (!((mine && mine.id === e.key) || posesOn(e.key).length)) continue;
+    const found = decoSprite(engine, e.deco);
+    if (!found || !engine.PIXI?.Sprite || !engine.entityLayer) continue;
+    want.add(e.key);
+    let s = seatCopies.get(e.key);
+    if (!s || s.copy.destroyed || s.spr !== found.spr) {
+      dropSeatCopy(e.key);
+      const copy = new engine.PIXI.Sprite(found.spr.texture);
+      copy.label = 'deco-seat-copy';
+      copy.eventMode = 'none';
+      copy.zIndex = SEAT_COPY_Z;
+      engine.entityLayer.addChild(copy);
+      s = { spr: found.spr, lc: found.lc, copy };
+      seatCopies.set(e.key, s);
+    }
+    // The layer's look now (its colour baked into the texture, else its live filter), at its spot on screen.
+    followDeco(s.copy, found);
+    s.copy.filters = found.lc.filters || null;
+    found.spr.visible = false;
+  }
+  for (const key of [...seatCopies.keys()]) if (!want.has(key)) dropSeatCopy(key);
+  const shown = [...seatCopies.keys()].join(',');
+  if (shown !== copiesShown) {
+    copiesShown = shown;
+    engine.setData?.('seatCopies', shown);
+  }
+}
+
+function clearSeatCopies() {
+  for (const key of [...seatCopies.keys()]) dropSeatCopy(key);
+  decoSprites.clear();
 }
 
 // ~~ A rest's energy ~~
@@ -490,6 +652,7 @@ function wire(engine) {
 }
 
 function publishRemote(engine) {
+  syncSeatCopies(engine);
   engine.setData?.('remoteSeats', [...remoteSeats].map(([id, s]) => `${id}:${s.pose}:${s.f}`).join(','));
 }
 
@@ -634,6 +797,7 @@ export const seatsFeature = {
       }
     } else if (!s) sitting = null;
     if (!sitting) dropFromFront(engine);
+    syncSeatCopies(engine);
     // The nap: a little mood back, only napping on a bed.
     const seatNow = engine.playerSeat?.();
     const napping = Boolean(seatNow && seatNow.pose === 'nap_bed');
@@ -656,12 +820,14 @@ export const seatsFeature = {
   seatChanged(info, engine) {
     if (!info?.active && info?.how) engine.setData?.('napMood', String(nap.got));
     if (!info?.active) dropFromFront(engine);
+    syncSeatCopies(engine);
     sendSeat(engine);
     return null;
   },
 
   onStreetClear(engine) {
     dropFromFront(engine);
+    clearSeatCopies();
     clearDrawn(engine);
     drawnKey = '';
     sitting = null;

@@ -511,6 +511,10 @@
     "glitch-had-none: * Source: Glitch never left anyone on one of these. Instances were": "dead-end-exit-sign",
     "remake-own: * remake's own (the remake keeps these instance copies as plain": "dead-end-exit-sign"
   },
+  "public/js/deco-seats.js": {
+    "glitch-had-none: * Street seats (ours: Glitch had no sit pose; Austin 2026-12-13 in Snowed In: \"Is it": "sit-lie-nap-on-furniture",
+    "ours: * Street seats (ours: Glitch had no sit pose; Austin 2026-12-13 in": "sit-lie-nap-on-furniture"
+  },
   "public/js/deco-sign.js": {
     "invented: the game already prints recovered signs at (inventions.json": "deco-sign-styles"
   },
@@ -1106,6 +1110,7 @@
     "ours: * Sit while sitting turns round (ours, Austin 2026-12-11, lane sitflip): on any seat": "sit-turns-round",
     "ours: * Sit, lie down and nap on home furniture (ours: Glitch had no sit or lie pose; players asked": "sit-lie-nap-on-furniture",
     "ours: * Sitting on the ground (ours, Austin 2026-12-10): /sit with no free seat in": "sit-lie-nap-on-furniture",
+    "ours: * Street seats (ours, Austin 2026-12-13 in Snowed In: \"Is it possible": "sit-lie-nap-on-furniture",
     "ours: * The subway car's benches (ours, idea I426, Austin 2026-12-11, report #1186):": "sit-on-subway-benches"
   },
   "public/js/features/shared-gardens-feature.js": {
@@ -2407,6 +2412,7 @@
     "ours: * Energy back from a rest at home (ours, an invention: Austin approved 2026-12-10).": "nap-mood",
     "ours: * Sit while sitting turns round (ours, Austin 2026-12-11, lane sitflip): on any seat": "sit-turns-round",
     "ours: * Sitting on the ground (ours, Austin 2026-12-10): anywhere a Glitch stands on": "sit-lie-nap-on-furniture",
+    "ours: * Street seats (ours, Austin 2026-12-13, lane decoseats): the street": "sit-lie-nap-on-furniture",
     "ours: * The chat commands /sit, /lie, /nap and /stand (ours, Austin 2026-12-10) pick with": "sit-lie-nap-on-furniture",
     "ours: * The nap's mood (ours, an invention: Austin picked \"a little mood": "nap-mood",
     "ours: * The subway car's benches (ours, idea I426, Austin 2026-12-11, report #1186):": "sit-on-subway-benches",

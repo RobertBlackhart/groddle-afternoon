@@ -24,12 +24,17 @@
  * the nearest seat in reach (the reach a click on it has) that offers the verb and is free, else
  * the ground for /sit, else a line saying why not.
  *
+ * Street seats (ours, Austin 2026-12-13, lane decoseats): the street decos js/deco-seats.js names (Snowed
+ * In's camp chair and stool, Growing Stuff's stool) are seats of their own class, Sit as on a stool (one
+ * sitter, the seat's middle, your facing kept), their line the deco art's seat (row.lines).
+ *
  * Sit while sitting turns round (ours, Austin 2026-12-11, lane sitflip): on any seat or the ground,
  * Sit again (the menu's Sit row, /sit) faces the Glitch the other way on the same spot, no getting
  * up (turnedSeat); the seat keeps the new facing. Lying down and napping keep their way round.
  */
 import { furnitureDef, furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=9c920f8f';
 import { POSE_STATES } from './avatar-anims.js?v=aee748e3';
+import { DECO_SEATS } from './deco-seats.js?v=fe910e18';
 
 /** The verbs each seat class offers, and the pose each takes. */
 export const SEAT_CLASSES = Object.freeze({
@@ -47,6 +52,9 @@ export const SEAT_CLASSES = Object.freeze({
   // Lane library408 (Austin 2026-12-11: "I'd like to be able to sit on this red chair"): the Library's Reading
   // Armchair, sat in as a house Armchair; its seat line is its own `seat` (js/group-hall-furniture.js).
   library_furniture_armchair: Object.freeze({ kind: 'armchair', verbs: Object.freeze({ sit: 'sit_armchair' }) }),
+  // Lane decoseats (Austin 2026-12-13, Snowed In): the street decos named in js/deco-seats.js DECO_SEATS
+  // (a chair, a stool), Sit as on a stool; their seat line is the row's own (decoSeatRow).
+  ...Object.fromEntries(Object.entries(DECO_SEATS).map(([cls, d]) => [cls, Object.freeze({ kind: d.kind, verbs: Object.freeze({ sit: 'sit_chair' }) })])),
 });
 
 /** A seat row that brings its own seat line(s) ([x1, y1, x2, y2] in world px: a subway bench), not a furniture piece's plats. */

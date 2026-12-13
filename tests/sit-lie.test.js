@@ -20,7 +20,8 @@ import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=24
 import {
   LIE_LENGTH, NAP_DAY_CAP, NAP_EVERY_MS, SEAT_CLASSES, hasSeat, lineYAt, lyingPose, napStep, normalizeNapState, poseFor,
   NO_PILLOW_BEDS, pillowFor, seatFor, seatLines, seatMoved, seatRun, seatVerbs,
-} from '../public/js/sit-lie.js?v=972df8c4';
+} from '../public/js/sit-lie.js?v=cbdb2133';
+import { DECO_SEATS } from '../public/js/deco-seats.js?v=fe910e18';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = (p) => readFileSync(join(root, p), 'utf8');
@@ -104,6 +105,8 @@ describe('verbs on home furniture', () => {
     for (const cls of Object.keys(SEAT_CLASSES)) {
       // #1186: a subway bench brings its own line (row.lines; tests/subway-ride-1186.test.js), no furniture plats.
       if (cls === 'subway_bench') continue;
+      // Lane decoseats: a street seat deco brings its own line too (tests/deco-seats-decoseats.test.js).
+      if (DECO_SEATS[cls]) continue;
       const ups = FURNITURE_UPGRADES[cls]?.upgrades || {};
       for (const id of ['', ...Object.keys(ups)]) {
         if (id && ups[id].visible === false) continue;
