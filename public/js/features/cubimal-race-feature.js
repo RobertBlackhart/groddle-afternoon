@@ -103,7 +103,7 @@ import {
 import { cleanCopyTagOf } from '../copy-tags.js?v=855a15c5';
 import { packSlotFor } from '../pack-slot-qa.js?v=1d74bf2d';
 import { cubimalBattleLabel, cubimalBattleStats, cubimalTagName, cubimalTagWith } from '../cubimal-battle.js?v=52644a12';
-import { standOnFeet } from '../sprite-feet.js?v=1d7b2f9f';
+import { standOnFeet } from '../sprite-feet.js?v=98e3e44a';
 
 export const CUBIMAL_RACE_FEATURE_ID = 'cubimal-race';
 const DEMO_DEFAULT = 'npc_cubimal_chick';

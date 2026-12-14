@@ -119,7 +119,7 @@ import {
 } from '../item-verbs-more.js?v=377f760a';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
-import { standOnFeet } from '../sprite-feet.js?v=1d7b2f9f';
+import { standOnFeet } from '../sprite-feet.js?v=98e3e44a';
 
 export const ITEM_VERBS_MORE_FEATURE_ID = 'item-verbs-more';
 

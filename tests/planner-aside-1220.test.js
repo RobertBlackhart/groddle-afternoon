@@ -23,7 +23,7 @@ import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=7d9
 import { ESTIMATED_ANIMAL_GROUPS, estimatedAnimalRequests, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=61419cb3';
 import { crabPlacementGroups } from '../public/js/crabs.js?v=13104571';
 import { fireDragonPlacementGroups } from '../public/js/fire-dragon.js?v=b7f3d751';
-import { BATTERFLY_GROUP } from '../public/js/features/animal-husbandry-feature.js?v=56855c94';
+import { BATTERFLY_GROUP } from '../public/js/features/animal-husbandry-feature.js?v=bda83e0d';
 import { creatureRequests, placementRequests, plannedStreet, setCreatureEcology, streetEcology } from '../tools/build-realtime-objects.mjs';
 import { placementRequests as quoinRequests } from '../tools/build-realtime-quoins.mjs';
 

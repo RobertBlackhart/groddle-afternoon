@@ -50,7 +50,7 @@ class Rectangle { constructor(x, y, width, height) { Object.assign(this, { x, y,
 const PIXI = { Sprite, Container, ImageSource, Texture, Rectangle };
 globalThis.PIXI = PIXI;
 
-const { bakeSignpostWood, dropSignpostBakes, rebakeSignposts } = await import('../public/js/street-render.js?v=a1ab77b4');
+const { bakeSignpostWood, dropSignpostBakes, rebakeSignposts } = await import('../public/js/street-render.js?v=9de2c0d1');
 
 /** A renderer whose bakes are fresh textures, each noting the resolution it was asked for. */
 function fakeRenderer() {

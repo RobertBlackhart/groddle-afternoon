@@ -15,7 +15,7 @@ import { after, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { homeLivePrints } from '../public/js/home-live.js?v=60fcdfc3';
+import { homeLivePrints } from '../public/js/home-live.js?v=0d00d995';
 import { createHomeState, homeHouseTry, setHomeHouse, setHomeLotHouse } from '../public/js/homes.js?v=16ecdbd2';
 import { Display, fakePixi } from './fake-scene.js';
 import { FakeEl } from './social-fake-dom.js';
@@ -69,9 +69,9 @@ const doc = {
 globalThis.PIXI = testPixi;
 globalThis.Image ??= class { set src(_) {} };
 globalThis.document = doc;
-const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=4ab798d3');
+const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=b852cc8b');
 const { closeHousePicker, housePickerOpen } = await import('../public/js/ui/house-picker.js?v=fca8ddbb');
-const { openHouseCustomize, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=9bd2e935');
+const { openHouseCustomize, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=e7af87a6');
 globalThis.window = { addEventListener() {}, removeEventListener() {}, matchMedia: () => ({ matches: false }) };
 after(() => {
   closeHousePicker();

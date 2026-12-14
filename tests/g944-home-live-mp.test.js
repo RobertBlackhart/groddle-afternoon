@@ -17,8 +17,8 @@ import {
   homeRefreshFrames,
   visitGardenPlots,
   visitSceneKey,
-} from '../public/js/home-live.js?v=60fcdfc3';
-import { createHomeLive, homeLiveFeature } from '../public/js/features/home-live-feature.js?v=eecb0e6f';
+} from '../public/js/home-live.js?v=0d00d995';
+import { createHomeLive, homeLiveFeature } from '../public/js/features/home-live-feature.js?v=fe6d30bc';
 import { YARD_ACT_HOLD_MS, YARD_LINGER_MS, followYardPath, holdYardWalk } from '../public/js/yard-wander.js?v=1b26b654';
 
 const root = join(import.meta.dirname, '..');

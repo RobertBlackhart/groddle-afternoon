@@ -76,10 +76,10 @@ const {
   setTreehouseGround,
 } = await import('../public/js/treehouse.js?v=65c0918c');
 const { HOME_PLACE_TEXT, HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=16ecdbd2');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=c0f189f7');
-const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=9bd2e935');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=b6aec177');
+const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=e7af87a6');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=bb256f6a');
-const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=18641ebc');
+const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=b5640d01');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=3731d873');
 const { groundYAt } = await import('../public/js/quarter.js?v=0311cae8');
 
@@ -88,8 +88,8 @@ const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter
 const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=9d1bb8a4');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=7d91398b');
 const { HAS_SERVER, serverPath } = await import('../tools/repos.mjs');
-const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=9de46339');
-const { BALCONY_JUMP } = await import('../public/js/balcony-jump.js?v=4112b759');
+const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=b6864a8b');
+const { BALCONY_JUMP } = await import('../public/js/balcony-jump.js?v=956e0f2f');
 const { QUARTERS } = await import('../public/js/quarter.js?v=0311cae8');
 
 const DOON = JSON.parse(readFileSync(join(root, 'public/assets/streets/GLIF37ASJFE1AVQ.json'), 'utf8'));

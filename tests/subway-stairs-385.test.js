@@ -14,7 +14,7 @@ import { STATIONS, STATION_BOUNDS, STATION_FLOOR, STATION_STAIRS_LINE, SUBWAY_AR
 import { NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=9c30e618';
 import { barriersScreen, platformsScreen, stuckWay } from '../public/js/street-model.js?v=7d91398b';
 import { defaultArrival } from '../public/js/street-arrival.js?v=955c7651';
-import { subwayFeature } from '../public/js/features/subway-feature.js?v=3d3ff784';
+import { subwayFeature } from '../public/js/features/subway-feature.js?v=6a12badc';
 
 const PUB = join(import.meta.dirname, '..', 'public');
 const readJson = (rel) => JSON.parse(readFileSync(join(PUB, rel), 'utf8'));

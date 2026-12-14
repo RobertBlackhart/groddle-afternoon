@@ -60,13 +60,13 @@ import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../stree
 import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=0e9f4f39';
 import { floorRun } from '../street-spirits.js?v=3f2f7b8f';
 import { worldToScreen } from '../street-model.js?v=7d91398b';
-import { signArmWidth } from '../street-render.js?v=a1ab77b4';
+import { signArmWidth } from '../street-render.js?v=9de2c0d1';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { getSkillCatalog } from '../content-catalogs.js?v=17257581';
 import { listRecipesProducing } from '../making.js?v=cc4c95e1';
 import { GIANTS } from '../shrines.js?v=c223e689';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=afd3e2c8';
+import { teleportationFeature } from './teleportation-feature.js?v=36b2eafc';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -171,13 +171,13 @@ import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=62457266';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=282ac957';
 import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_OWNER_PLATE, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, walkFloorAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=af2b10ed';
 import { HALL_ART_BUILDINGS, HALL_LIBRARY, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun, hallUpgradeId } from '../group-hall-upgrades.js?v=89a8ef1e';
-import { hallDemo, hallDemoRows } from '../hall-demo.js?v=d2c911b2';
+import { hallDemo, hallDemoRows } from '../hall-demo.js?v=d5257f62';
 import { HALL_STREET_TEXT, hallStreetOf, hallStreetJob, memberHallGroup } from '../group-hall-street.js?v=65d1a9e3';
-import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=7ab77620';
-import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=d721952c';
+import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=1dd85b6b';
+import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=fabcd787';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=44d29109';
 import { signWords } from '../deco-sign.js?v=9fc97969';
-import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=ec3c9710';
+import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=a20f8ae5';
 import { WORLD_LABEL_Z, itemZ } from '../item-bands.js?v=ef8603a4';
 import { SIGN_ARMS } from '../map-routes.js?v=39f90465';
 import { TELEPORTERS } from '../hidden-floors.js?v=32a69f2e';
@@ -192,7 +192,7 @@ import { GEM_HINTS, isGem } from '../gem-hints.js?v=8de32660';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
 import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemAskWords, itemGetHref, itemMakeNote, phasePageSubject, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=dd290689';
 import { applySoloScale, hopsFromStart, soloAmountsLine } from '../street-jobs-solo.js?v=fcc6da7e';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=1d7b2f9f';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=98e3e44a';
 import { sitePageWhere } from '../site-pages.js?v=9b3049cf';
 import { streetUpgradePayload, upgradeChangedHere } from '../street-upgrade-screen.js?v=d7cf39a2';
 import { mergeTowerRestores, onTowerProjects, restoreForJob, towerBoardSpot } from '../apartment-tower-restore.js?v=638a2d3d';

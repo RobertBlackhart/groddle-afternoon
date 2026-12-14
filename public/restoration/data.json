@@ -2856,9 +2856,19 @@
   "deployed": "2026-12-14"
  },
  "git": {
-  "commits": 6921,
+  "commits": 6924,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-14",
+    "kind": "fix",
+    "text": "Keep Heli Kitties, crabs, and Fire Dragons off narrow pillars and perches (#1309)"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "fix",
+    "text": "Keep shared attic stacks in the attic when viewed from the floor below (#1304)"
+   },
    {
     "date": "2026-12-14",
     "kind": "fix",
@@ -2968,19 +2978,9 @@
     "date": "2026-12-14",
     "kind": "fix",
     "text": "Route GPS footer buttons stay single-line and unclipped (#1249)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "fix",
-    "text": "Snow, meteors, stargazing and outdoor tint work on one-floor house roofs (#1300)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "fix",
-    "text": "The editor's copy of the zone schema knows ownEnds too"
    }
   ]
  },
- "tests": 2441,
+ "tests": 2445,
  "generatedAt": "2026-12-14"
 }

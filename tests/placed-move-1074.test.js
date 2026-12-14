@@ -19,10 +19,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { homeLivePrints, changedHomeKinds } from '../public/js/home-live.js?v=60fcdfc3';
-import { createIconState, placeIcon, pickUpIcon } from '../public/js/giant-icons.js?v=776a0c5c';
-import { normalizeGnomeSlice } from '../public/js/garden-gnome.js?v=81be2fba';
-import { settleStacks } from '../public/js/home-decor.js?v=18641ebc';
+import { homeLivePrints, changedHomeKinds } from '../public/js/home-live.js?v=0d00d995';
+import { createIconState, placeIcon, pickUpIcon } from '../public/js/giant-icons.js?v=052e8bcf';
+import { normalizeGnomeSlice } from '../public/js/garden-gnome.js?v=b07ae9d8';
+import { settleStacks } from '../public/js/home-decor.js?v=b5640d01';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
