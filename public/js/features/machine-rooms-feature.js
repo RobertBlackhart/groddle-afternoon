@@ -106,7 +106,7 @@ import {
   roomMachineState,
 } from '../machine-art.js?v=c89f8335';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { standOnFeet } from '../sprite-feet.js?v=b033fb79';
+import { standOnFeet } from '../sprite-feet.js?v=1d7b2f9f';
 import { hallRoomJob } from '../group-hall-room.js?v=0122be10';
 
 export const MACHINE_ROOMS_FEATURE_ID = 'machine-rooms';

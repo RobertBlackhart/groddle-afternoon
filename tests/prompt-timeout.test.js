@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PROMPT_ROLL_OUT_MS, armPromptTimeout, promptTimeoutMs, timeoutChoice } from '../public/js/prompt-timeout.js?v=e6bb1be1';
 import { STREET_CARD_GONE, STREET_CARD_UP, cardHidesKey, cardPausedTimeout, installStreetCardKeyGuard, streetCardUp } from '../public/js/screen-fx.js?v=4a527aa2';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=ccfbf461';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=35e0c033';
 import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=d5cfe7ca';
 import { HELL_ENTRY_PROMPT_TIMEOUT_MS, HELL_TEXT } from '../public/js/hell.js?v=a9420662';
 import { createQuestState } from '../public/js/quests.js?v=d3bbce4c';

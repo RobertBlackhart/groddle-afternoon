@@ -75,7 +75,7 @@ import { addItem, countItem, ITEM_CATALOG } from '../inventory.js?v=222eac99';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
 import { saveStore, savedThrough } from '../save-store.js?v=ea0f66d3';
-import { patchesFeature } from './patches-feature.js?v=be8ac142';
+import { patchesFeature } from './patches-feature.js?v=dd353af5';
 import {
   COPY,
   GRANT_CLASSES,
