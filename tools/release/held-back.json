@@ -8,6 +8,14 @@
       "subjects": [
         "📦 NEW: Group Halls built before the finish moment get a grand opening"
       ]
+    },
+    {
+      "id": "climb-lab",
+      "switch": "solo-only query parameter (?climblab=); never linked in the world or online",
+      "ruling": "Austin 2026-12-14: merged into v0.109.0 so the lab link can be shared with testers, but kept out of What's new, release notes and restoration history while still in development.",
+      "subjects": [
+        "📦 NEW: Merge Climb Lab rock-climbing playground into main"
+      ]
     }
   ]
 }
