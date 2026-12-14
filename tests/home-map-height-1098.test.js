@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { mapGeometry, mapPictureHeight, snapshotStreetView, toMap } from '../public/js/ui/street-minimap.js?v=ef7f209c';
 import { APARTMENT } from '../public/js/apartment.js?v=775ee170';
 import { TREEHOUSE } from '../public/js/treehouse.js?v=adc5e7a3';
-import { INTERIOR } from '../public/js/home-decor.js?v=c4046031';
+import { INTERIOR } from '../public/js/home-decor.js?v=6516420f';
 
 const root = join(import.meta.dirname, '..');
 

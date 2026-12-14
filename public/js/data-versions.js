@@ -786,6 +786,8 @@
       "assets/homes/wallpaper/purple_stripes_left_open@2x.webp": "e4dd471f",
       "assets/homes/wallpaper/purple_stripes_left_open@3x.webp": "7b5d182a",
       "assets/homes/wallpaper/purple_stripes_swatch@2x.webp": "05454a27",
+      "assets/homes/wallpaper/sky_dark_left@2x.webp": "368165b6",
+      "assets/homes/wallpaper/sky_dark_left@3x.webp": "5315fe1c",
       "assets/homes/wallpaper/whitepillar_molding_swatch@2x.webp": "f987704e",
       "assets/homes/wallpaper/wood_cave_ceiling@2x.webp": "40c1b4cf",
       "assets/homes/wallpaper/wood_cave_ceiling@3x.webp": "a40421aa",

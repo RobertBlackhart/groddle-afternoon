@@ -25,8 +25,8 @@ import {
 } from '../public/js/home-fireplace.js?v=d9ea6272';
 import { FIREPLACE_FIRE } from '../public/js/fireplace-fire-data.js?v=5a1c203d';
 import { pieceGivesLight, roomLightState, setRoomLights } from '../public/js/home-lights.js?v=b4d4943f';
-import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=c4046031';
-import { buybackRoom } from '../public/js/home-buyback.js?v=7da089b1';
+import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=6516420f';
+import { buybackRoom } from '../public/js/home-buyback.js?v=c3e51110';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 
 const ROOT = join(import.meta.dirname, '..');

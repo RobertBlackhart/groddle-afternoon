@@ -68,7 +68,7 @@ import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseT
 import { isBagClass, stackMaxOf } from './pack-slots.js?v=82a13078';
 import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=a93d53c4';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=d35651dc';
-import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=36b460a3';
+import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=a6e62189';
 import { SNAP_FRAME_CLASS, cleanFit, cleanSnapId } from './snap-frame.js?v=74b8dfd1';
 import { copyLightSettings } from './home-lights.js?v=b4d4943f';
 import { copyFireSetting } from './home-fireplace.js?v=d9ea6272';

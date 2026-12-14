@@ -28,8 +28,8 @@
  *   offered here; Apt Suite's three are the apartment's only.
  */
 
-import { END_SEAM, SEG, ceilingSprite, floorSprite, houseWallField, textureHash } from './home-wallpaper.js?v=b7f30312';
-import { WALLPAPER_PIECES } from './home-wallpaper-art.js?v=129c514f';
+import { END_SEAM, SEG, ceilingSprite, floorSprite, houseWallField, textureHash } from './home-wallpaper.js?v=043a51d9';
+import { WALLPAPER_PIECES } from './home-wallpaper-art.js?v=c880506b';
 
 /** The apartment's own swatches: the art's plaster walls, stone floor and plaster ceiling. */
 export const APT_STYLE = Object.freeze({ wall: 'apt_suite', floor: 'apt_suite_floor', ceiling: 'apt_suite_ceiling' });
