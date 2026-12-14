@@ -16871,6 +16871,9 @@ const homeContextKey = {
 
 const engine = {
   PIXI,
+  get renderer() {
+    return app?.renderer || null;
+  },
   /** 'solo' | 'multiplayer' (js/game-mode.js); solo everywhere until multiplayer opens. */
   mode: GAME_MODE,
   /** A multiplayer character with no saved state, started as the source's new player (js/new-player.js); never in solo. */
@@ -39674,6 +39677,8 @@ async function main() {
         features.query('resnapMiniMap', 'context-restored', engine);
         // #1216: the Glitches' baked looks lost their pixels with the GPU: painted again.
         repaintVectorBakes();
+        // Wave 2.3: features holding baked GPU RenderTextures (e.g. GPS route glows) re-bake cleanly.
+        features.collect('onContextRestored', engine);
         runRenderProbe();
       });
     },

@@ -564,6 +564,10 @@ function clearHighlight() {
     glow.parent?.removeChild(glow);
     glow.destroy({ children: true });
   }
+  if (highlight?.bakedTex && !highlight.bakedTex.destroyed) highlight.bakedTex.destroy(true);
+  if (highlight?.bakedTextures) {
+    for (const tex of highlight.bakedTextures) if (tex && !tex.destroyed) tex.destroy(true);
+  }
   highlight = null;
 }
 
@@ -642,7 +646,7 @@ function glowTarget(engine, key, target, kind, verb) {
   const layer = sprite.parent === engine.entityLayer ? routeGlowLayer(engine) : null;
   (layer || sprite.parent || engine.entityLayer).addChild(glow);
   highlight = { kind, view: sprite, glow, key, target, door, verb, x: sprite.x, y: sprite.y - h / 2, w, h };
-  if (kind === 'door') syncDoorGlow(highlight);
+  if (kind === 'door') syncDoorGlow(highlight, engine);
   return true;
 }
 
@@ -691,6 +695,108 @@ const DOOR_GLOW_BLUR = 6;
  */
 const DOOR_GLOW_GAIN = 1.75;
 
+const SIGN_GLOW_BLUR = 8;
+
+function canBakeGlow(PIXI, renderer) {
+  if (!PIXI || !renderer || typeof renderer.generateTexture !== 'function' || !PIXI.Rectangle || !PIXI.Sprite) return false;
+  if (PIXI.RendererType?.CANVAS != null && renderer.type === PIXI.RendererType.CANVAS) return false;
+  return true;
+}
+
+function buildDoorGlowFilters(PIXI) {
+  const flat = new PIXI.ColorMatrixFilter();
+  const c = [(ROUTE_COLOR >> 16) & 255, (ROUTE_COLOR >> 8) & 255, ROUTE_COLOR & 255].map((v) => v / 255);
+  // Every pixel the route colour, alpha kept (Pixi's offsets are 0-1, street-render.js 401).
+  flat.matrix = [0, 0, 0, 0, c[0], 0, 0, 0, 0, c[1], 0, 0, 0, 0, c[2], 0, 0, 0, 1, 0];
+  const gain = new PIXI.ColorMatrixFilter();
+  gain.matrix = [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, DOOR_GLOW_GAIN, 0];
+  return [flat, new PIXI.BlurFilter({ strength: DOOR_GLOW_BLUR, quality: 3 }), gain];
+}
+
+/**
+ * Bake the 3-filter static door glow (flat colour + blur + alpha gain) once into a single
+ * RenderTexture so rendering the pulsing door halo uses 1 batched sprite draw and 0 live FBO passes.
+ * Returns { texture, anchorX, anchorY, fx, fy, fw, fh } or null if the sprite texture is not ready.
+ */
+export function bakeDoorGlowTexture(PIXI, renderer, view, gsx, gsy) {
+  if (!canBakeGlow(PIXI, renderer) || !PIXI.ColorMatrixFilter || !PIXI.BlurFilter || !view?.texture) return null;
+  const tex = view.texture;
+  const tw = Number(tex.width) || 0;
+  const th = Number(tex.height) || 0;
+  if (!(tw > 1 && th > 1)) return null;
+  if (tex.source && 'pixelWidth' in tex.source && !(Number(tex.source.pixelWidth) > 1)) return null;
+  const ax = view.anchor?.x ?? 0.5;
+  const ay = view.anchor?.y ?? 1;
+  const bw = tw * Math.abs(gsx);
+  const bh = th * Math.abs(gsy);
+  if (!(bw > 0 && bh > 0)) return null;
+  const left = gsx >= 0 ? -ax * bw : -(1 - ax) * bw;
+  const right = left + bw;
+  const top = gsy >= 0 ? -ay * bh : -(1 - ay) * bh;
+  const bottom = top + bh;
+  const pad = Math.ceil(DOOR_GLOW_BLUR * 4);
+  const fx = Math.floor(left - pad);
+  const fy = Math.floor(top - pad);
+  const fw = Math.ceil(right + pad) - fx;
+  const fh = Math.ceil(bottom + pad) - fy;
+  const holder = new PIXI.Sprite(tex);
+  holder.anchor?.set?.(ax, ay);
+  holder.scale?.set?.(gsx, gsy);
+  holder.filters = buildDoorGlowFilters(PIXI);
+  try {
+    const resolution = Math.min(2, Number(renderer.resolution) > 0 ? Number(renderer.resolution) : 1);
+    const texture = renderer.generateTexture({
+      target: holder,
+      frame: new PIXI.Rectangle(fx, fy, fw, fh),
+      resolution,
+    });
+    if (!texture) return null;
+    return { texture, anchorX: -fx / fw, anchorY: -fy / fh, fx, fy, fw, fh };
+  } catch {
+    return null;
+  } finally {
+    holder.filters = null;
+    holder.destroy?.();
+  }
+}
+
+/**
+ * Bake one static signpost arm glow (blurred rounded rect) once into a RenderTexture so glowing
+ * signposts draw with 0 live BlurFilter FBO passes per frame.
+ */
+export function bakeSignArmGlowTexture(PIXI, renderer, hit, scale = 1) {
+  if (!canBakeGlow(PIXI, renderer) || !PIXI.Graphics || !PIXI.BlurFilter) return null;
+  const rx = hit.x - 7;
+  const ry = hit.y - 6;
+  const rw = hit.width + 14;
+  const rh = hit.height + 12;
+  if (!(rw > 0 && rh > 0)) return null;
+  const pad = Math.ceil(SIGN_GLOW_BLUR * 4);
+  const fx = Math.floor(rx - pad);
+  const fy = Math.floor(ry - pad);
+  const fw = Math.ceil(rx + rw + pad) - fx;
+  const fh = Math.ceil(ry + rh + pad) - fy;
+  const arm = new PIXI.Graphics();
+  arm.roundRect(rx, ry, rw, rh, 8).fill({ color: ROUTE_COLOR, alpha: 1 });
+  arm.filters = [new PIXI.BlurFilter({ strength: SIGN_GLOW_BLUR, quality: 3 })];
+  try {
+    const baseRes = Number(renderer.resolution) > 0 ? Number(renderer.resolution) : 1;
+    const resolution = Math.min(2, baseRes * Math.max(1, Number(scale) || 1));
+    const texture = renderer.generateTexture({
+      target: arm,
+      frame: new PIXI.Rectangle(fx, fy, fw, fh),
+      resolution,
+    });
+    if (!texture) return null;
+    return { texture, anchorX: -fx / fw, anchorY: -fy / fh, fx, fy, fw, fh };
+  } catch {
+    return null;
+  } finally {
+    arm.filters = null;
+    arm.destroy?.();
+  }
+}
+
 /**
  * G198: the door glows along its own edges. Before, a filled 0xf0f258 box the
  * size of the door rect sat behind it, and the Hell Bar's storefront door
@@ -704,13 +810,7 @@ function doorEdgeGlow(PIXI, sprite, w, h) {
     const glow = new PIXI.Sprite(sprite.texture);
     glow.label = 'route-door-glow';
     glow.anchor?.set?.(sprite.anchor?.x ?? 0.5, sprite.anchor?.y ?? 1);
-    const flat = new PIXI.ColorMatrixFilter();
-    const c = [(ROUTE_COLOR >> 16) & 255, (ROUTE_COLOR >> 8) & 255, ROUTE_COLOR & 255].map((v) => v / 255);
-    // Every pixel the route colour, alpha kept (Pixi's offsets are 0-1, street-render.js 401).
-    flat.matrix = [0, 0, 0, 0, c[0], 0, 0, 0, 0, c[1], 0, 0, 0, 0, c[2], 0, 0, 0, 1, 0];
-    const gain = new PIXI.ColorMatrixFilter();
-    gain.matrix = [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, DOOR_GLOW_GAIN, 0];
-    glow.filters = [flat, new PIXI.BlurFilter({ strength: DOOR_GLOW_BLUR, quality: 3 }), gain];
+    glow.filters = buildDoorGlowFilters(PIXI);
     return glow;
   }
   const glow = new PIXI.Graphics();
@@ -720,17 +820,45 @@ function doorEdgeGlow(PIXI, sprite, w, h) {
 }
 
 /** Keep the art-shaped glow on the door: doors-feature sizes the art once its texture loads (applyRect). */
-function syncDoorGlow(hl) {
+function syncDoorGlow(hl, engine = null) {
   const { glow, view } = hl || {};
   if (!glow || glow.destroyed || !view || view.destroyed || !glow.texture) return;
   const w = Math.abs(Number(view.width)) || 1;
   const h = Math.abs(Number(view.height)) || 1;
   const sx = Number(view.scale?.x) || 1;
   const sy = Number(view.scale?.y) || 1;
-  glow.scale?.set?.(sx * (1 + (2 * DOOR_GLOW_PAD) / w), sy * (1 + DOOR_GLOW_PAD / h));
+  const gsx = sx * (1 + (2 * DOOR_GLOW_PAD) / w);
+  const gsy = sy * (1 + DOOR_GLOW_PAD / h);
   glow.rotation = view.rotation || 0;
   glow.x = view.x;
   glow.y = view.y + DOOR_GLOW_PAD * 0.25;
+  const renderer = engine?.renderer;
+  const PIXI = engine?.PIXI;
+  if (canBakeGlow(PIXI, renderer) && view.texture) {
+    const tex = view.texture;
+    const tw = Number(tex.width) || 0;
+    const th = Number(tex.height) || 0;
+    const uid = tex.source?.uid ?? '';
+    const key = `${uid}:${Math.round(tw)}x${Math.round(th)}:${gsx.toFixed(4)}:${gsy.toFixed(4)}:${view.anchor?.x ?? 0.5}:${view.anchor?.y ?? 1}`;
+    if (hl.bakedKey !== key) {
+      const baked = bakeDoorGlowTexture(PIXI, renderer, view, gsx, gsy);
+      if (baked) {
+        const prev = hl.bakedTex;
+        hl.bakedTex = baked.texture;
+        hl.bakedKey = key;
+        glow.texture = baked.texture;
+        glow.filters = null;
+        glow.anchor?.set?.(baked.anchorX, baked.anchorY);
+        glow.scale?.set?.(1, 1);
+        if (prev && prev !== baked.texture && !prev.destroyed) prev.destroy(true);
+        return;
+      }
+    } else if (hl.bakedTex) {
+      glow.scale?.set?.(1, 1);
+      return;
+    }
+  }
+  glow.scale?.set?.(gsx, gsy);
 }
 
 function placeDoorGlow(engine, next, key) {
@@ -753,8 +881,8 @@ function placeDoorGlow(engine, next, key) {
   const layer = sprite.parent === engine.entityLayer ? routeGlowLayer(engine) : null;
   (layer || sprite.parent || engine.entityLayer).addChild(glow);
   engine.setData?.('routeGlowLayer', layer ? 'untinted' : 'with-door');
-  highlight = { kind: 'door', view: sprite, glow, key, target, door, x: sprite.x, y: sprite.y - h / 2, w, h };
-  syncDoorGlow(highlight);
+  highlight = { kind: 'door', view: sprite, glow, key, target, door, x: sprite.x, y: sprite.y - h / 2, w, h, bakedTex: null, bakedKey: null };
+  syncDoorGlow(highlight, engine);
   engine.setData?.('routeDoorGlow', `${glow.texture ? 'edge' : 'outline'}:${Math.round(w)}x${Math.round(h)}`);
   return true;
 }
@@ -777,6 +905,7 @@ function placeSignGlow(engine, next, key) {
   const { PIXI } = engine;
   const glows = [];
   const options = [];
+  const bakedTextures = [];
   for (const view of views) {
     if (!view || view.destroyed || view.visible === false) continue;
     const boards = (view.signBoards || []).filter((b) => sameStreet(b.connection?.tsid, next));
@@ -786,14 +915,25 @@ function placeSignGlow(engine, next, key) {
     glow.label = 'route-sign-glow';
     glow.scale.set(scale);
     for (const board of boards) {
-      const arm = new PIXI.Graphics();
       const hit = board.hitArea || { x: 0, y: -15, width: 120, height: 30 };
-      arm.roundRect(hit.x - 7, hit.y - 6, hit.width + 14, hit.height + 12, 8).fill({ color: ROUTE_COLOR, alpha: 1 });
-      arm.x = board.x;
-      arm.y = board.y;
-      arm.rotation = board.rotation || 0;
-      arm.filters = [new PIXI.BlurFilter({ strength: 8, quality: 3 })];
-      glow.addChild(arm);
+      const baked = bakeSignArmGlowTexture(PIXI, engine.renderer, hit, scale);
+      if (baked) {
+        const arm = new PIXI.Sprite(baked.texture);
+        arm.anchor?.set?.(baked.anchorX, baked.anchorY);
+        arm.x = board.x;
+        arm.y = board.y;
+        arm.rotation = board.rotation || 0;
+        bakedTextures.push(baked.texture);
+        glow.addChild(arm);
+      } else {
+        const arm = new PIXI.Graphics();
+        arm.roundRect(hit.x - 7, hit.y - 6, hit.width + 14, hit.height + 12, 8).fill({ color: ROUTE_COLOR, alpha: 1 });
+        arm.x = board.x;
+        arm.y = board.y;
+        arm.rotation = board.rotation || 0;
+        arm.filters = [new PIXI.BlurFilter({ strength: SIGN_GLOW_BLUR, quality: 3 })];
+        glow.addChild(arm);
+      }
     }
     // Behind the post and arms: the post's own art stays on top.
     view.addChildAt(glow, 0);
@@ -801,7 +941,7 @@ function placeSignGlow(engine, next, key) {
     options.push({ view, glow, board: boards[0] });
   }
   if (!options.length) return false;
-  highlight = { kind: 'sign', glows, options, key };
+  highlight = { kind: 'sign', glows, options, key, bakedTextures };
   aimSign(engine, true);
   return true;
 }
@@ -1925,7 +2065,7 @@ export const mapRoutesFeature = {
     }
     if (highlight?.glow && !highlight.glow.destroyed) {
       highlight.glow.alpha = 0.8 + 0.2 * Math.sin(now / 260);
-      if (highlight.kind === 'door') syncDoorGlow(highlight);
+      if (highlight.kind === 'door') syncDoorGlow(highlight, engine);
     }
     checkLanding(engine);
     stepWalk(engine, now);
@@ -1947,6 +2087,18 @@ export const mapRoutesFeature = {
       syncGpsChip(engine);
     }
     autoplay(engine, now);
+  },
+
+  /** #1216: after a GPU context restore, re-bake static GPS route glow RenderTextures cleanly. */
+  onContextRestored(engine) {
+    if (!highlight) return;
+    if (highlight.kind === 'door' && highlight.bakedTex) {
+      highlight.bakedKey = null;
+      syncDoorGlow(highlight, engine);
+    } else if (highlight.kind === 'sign' && highlight.bakedTextures?.length) {
+      clearHighlight();
+      refresh(engine);
+    }
   },
 
   mapCards(engine) {
