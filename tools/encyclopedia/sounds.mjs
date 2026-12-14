@@ -265,6 +265,9 @@ export function addSounds(d, { picture }) {
     else group = GROUP_OF_CATEGORY[row.category] || 'quest';
 
     const where = row ? whereOf(row) : { things: [], streets: [], systems: [] };
+    // #1302: Blockmaker, Fuelmaker and Woodworker share machine_base's onPlayerEnter handler, which
+    // only plays METALMAKER on a Metal Machine (once Making Metal is bought and music is on).
+    if (key === 'METALMAKER') where.things = where.things.filter((t) => t.key === 'item:metalmaker');
     if (street) {
       for (const st of street.streets) {
         const at = streetAt.get(st.tsid);

@@ -195,6 +195,19 @@ describe('encyclopedia: music and sounds', { skip: built ? false : 'run node too
     assert.equal(tiles.length, rows.length);
   });
 
+  it('clarifies METALMAKER plays only on the Metal Machine with Making Metal bought (#1302)', () => {
+    const html = page('metalmaker');
+    assert.match(html, /href="\.\.\/\.\.\/\.\.\/encyclopedia\/items\/metalmaker\/"/);
+    assert.match(html, /href="\.\.\/\.\.\/\.\.\/encyclopedia\/imagination\/metalmaking_music\/">Making Metal<\/a>/);
+    assert.match(html, /500 iMG/);
+    assert.match(html, /href="\.\.\/\.\.\/\.\.\/encyclopedia\/skills\/metalwork_1\/">Metalworking<\/a>/);
+    for (const other of ['blockmaker', 'fuelmaker', 'woodworker']) {
+      assert.doesNotMatch(html, new RegExp(`/encyclopedia/items/${other}/`), `should not list ${other}`);
+      assert.doesNotMatch(read(`encyclopedia/items/${other}/index.html`), /encyclopedia\/sounds\/metalmaker\//, `${other} should not list METALMAKER`);
+    }
+    assert.match(read('encyclopedia/items/metalmaker/index.html'), /encyclopedia\/sounds\/metalmaker\//);
+  });
+
   it('reads the catalog through the model the sound compare report reads', () => {
     const report = readFileSync(join(spike, 'tools/sound/compare-report.mjs'), 'utf8');
     assert.match(report, /from '\.\/sound-model\.mjs(?:\?v=[0-9a-f]+)?'/);

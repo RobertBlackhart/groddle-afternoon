@@ -2616,7 +2616,7 @@
 {"s":"sounds","id":"meditation_success","n":"Meditation success","g":"Quests, games and puzzles","st":"snd_original","ic":"assets/sprites/icons/focusing_orb.webp","h":"encyclopedia/sounds/meditation_success/"},
 {"s":"sounds","id":"meditative_arts_01","n":"Meditative arts 01","g":"Party and event music","st":"snd_original","ic":"assets/sprites/icons/musicblock_d_green_01.webp","h":"encyclopedia/sounds/meditative_arts_01/"},
 {"s":"sounds","id":"meditative_arts_02","n":"Meditative arts 02","g":"Party and event music","st":"snd_original","ic":"assets/sprites/icons/musicblock_d_green_01.webp","h":"encyclopedia/sounds/meditative_arts_02/"},
-{"s":"sounds","id":"metalmaker","n":"Metal Machine","g":"Party and event music","st":"snd_original","ic":"assets/sprites/icons/blockmaker.webp","h":"encyclopedia/sounds/metalmaker/"},
+{"s":"sounds","id":"metalmaker","n":"Metal Machine","g":"Party and event music","st":"snd_original","ic":"assets/sprites/icons/metalmaker.webp","h":"encyclopedia/sounds/metalmaker/"},
 {"s":"sounds","id":"mike_tyson_grill","n":"Famous Pugilist Grill","g":"Tools and verbs","st":"snd_original","ic":"assets/sprites/icons/mike_tyson_grill.webp","h":"encyclopedia/sounds/mike_tyson_grill/"},
 {"s":"sounds","id":"mine_hit","n":"Mine hit","g":"New in the remake","st":"snd_synth","ic":"","h":"encyclopedia/sounds/mine_hit/"},
 {"s":"sounds","id":"moon_appears","n":"Moon appears","g":"Quests, games and puzzles","st":"snd_original","ic":"","h":"encyclopedia/sounds/moon_appears/"},

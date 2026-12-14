@@ -958,10 +958,13 @@ function soundPage(e, P, { info, d }) {
   const plays = s.where.streets.filter((x) => !x.music).map(streetChip);
   const regions = e.refs.filter((r) => r.rel === 'region-music').map((r) => P.chip(esc(info(r.to).name), { pic: info(r.to).icon, link: P.href(r.to), cls: 'ency-place' }));
   const region = s.region ? d.sounds.regions.find((r) => r.id === s.region.id) : null;
+  const thingsLead = s.key === 'METALMAKER'
+    ? `<p class="ency-lead-small">Only plays on the ${link('item:metalmaker')} while it works once you buy the ${link('imagination:metalmaking_music')} Imagination card (500 iMG, needs ${link('skills:metalwork_1')}) and leave its music on.</p>`
+    : '';
   const where = [
     regions.length ? sub('Regions', `<p class="ency-lead-small">The remake plays ${region.tracks > 1 ? `the ${esc(region.label)} set` : 'it'} in ${regions.length === 1 ? 'this region' : `these ${fmt(regions.length)} regions`}${region.tracks > 1 ? ', one track after another' : ''}${region.others.length ? `; ${region.others.length === regions.length ? 'they are' : 'some are'} the regions with no set of their own` : ''}.</p>${P.chips(regions)}`) : '',
     loops.length ? sub('Streets it loops on', P.chips(loops)) : '',
-    things.length ? sub('Things that play it', P.tiles(things)) : '',
+    things.length ? sub('Things that play it', `${thingsLead}${P.tiles(things)}`) : '',
     plays.length ? sub('Streets it plays on', P.chips(plays)) : '',
     s.where.systems.length ? sub('In the game', P.chips(s.where.systems.map((w) => P.chip(esc(w))))) : '',
   ].filter(Boolean).join('\n        ');
