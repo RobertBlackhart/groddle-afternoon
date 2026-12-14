@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { YARD_EDGE, YARD_RANGE, YARD_WALL_DX, YARD_WALL_GAP, wallBetween, yardWanderAt, yardWindow } from '../public/js/yard-wander.js?v=32e9d66a';
+import { YARD_EDGE, YARD_ROAM_EDGE, YARD_WALL_DX, YARD_WALL_GAP, wallBetween, yardWanderAt, yardWindow } from '../public/js/yard-wander.js?v=32e9d66a';
 import { GAME_DIR } from '../tools/repos.mjs';
 
 const WALL = 750 + YARD_WALL_DX; // a 750 px back yard: the house starts at x 750
@@ -42,7 +42,7 @@ describe('the wall between the back yard and the house', () => {
   it('one released in the house keeps its own walk (the wall is open from the house side); no wall, nothing changes', () => {
     const inside = yardWindow({ id: 'a1', classId: 'npc_piggy', homeX: 1100, worldW: 2000, wall: WALL });
     assert.deepEqual(inside, yardWindow({ id: 'a1', classId: 'npc_piggy', homeX: 1100, worldW: 2000 }));
-    assert.equal(inside.right - inside.left, 2 * YARD_RANGE);
+    assert.equal(inside.right - inside.left, 2000 - 2 * YARD_ROAM_EDGE);
     assert.deepEqual(yardWindow({ id: 'a1', classId: 'npc_piggy', homeX: 700, worldW: 2000, wall: null }), yardWindow({ id: 'a1', classId: 'npc_piggy', homeX: 700, worldW: 2000 }));
   });
 

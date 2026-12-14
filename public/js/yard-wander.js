@@ -27,9 +27,9 @@
  * random places inside its window with the source's turn at the end of each, and the source's
  * pauses between them. The walk is one round that repeats and starts at its own offset, so two
  * animals never share a path. Its window is its Magic Stick's (the stick's x, distance each way),
- * else its own spot (where it was released or hatched, homeX) with a seeded nudge, the remake's
- * 110 px each way. The path's clock is the wall clock (path time from GAME_EPOCH_MS), so every
- * viewer draws it at the same place.
+ * else the street's span (geo.l + 200 to geo.r - 200, npc_piggy.js 2623-2624; #1235), falling back
+ * to its own spot (homeX) with a seeded nudge only when the street's width is unknown. The path's
+ * clock is the wall clock (path time from GAME_EPOCH_MS), so every viewer draws it at the same place.
  *
  * Drawing (followYardPath): the sprite is drawn on its path, and when it is away from it (loaded
  * from an old stacked save, just released, just let go after a pet, the stick moved, however far) it
@@ -52,12 +52,14 @@ export const YARD_WANDER = Object.freeze({
   npc_butterfly: Object.freeze({ speed: Object.freeze([30, 50]), lift: Object.freeze([70, 120]) }),
 });
 
-/** The remake's own window without a stick (animal-husbandry-feature stepExtra: 110 px each way of its spot). */
+/** Fallback half-window without a stick when the street's width is unknown. */
 export const YARD_RANGE = 110;
-/** How far a stickless window's middle moves from the spot (seeded), so animals released on one spot spread. */
+/** How far a fallback stickless window's middle moves from the spot (seeded), so animals spread. */
 export const YARD_NUDGE = 45;
-/** Kept off the street's ends (stepExtra's 30 px). */
+/** Kept off the street's ends when stick-clamped or in a narrow space (stepExtra's 30 px). */
 export const YARD_EDGE = 30;
+/** #1235: stickless street roam margin from each end (npc_piggy.js 2623-2624: geo.l + 200 to geo.r - 200). */
+export const YARD_ROAM_EDGE = 200;
 
 /**
  * G1225 (#647): the wall between the back yard and the house. inc_homes.js 1424-1431 put one on the
@@ -135,24 +137,31 @@ export function yardSeed(id, classId) {
 }
 
 /**
- * The x window an animal wanders in: its stick's (x ± distance), else its spot's (homeX + a seeded
- * nudge, ± YARD_RANGE). Kept inside the street, shifted rather than shrunk where it meets an end
- * (npc_piggy.js parent_startMoving 2628-2655 shifts the limits into the level).
+ * The x window an animal wanders in: its stick's (x +/- distance), else across most of the street
+ * (YARD_ROAM_EDGE from each end, npc_piggy.js 2623-2624; #1235), falling back to its spot's
+ * (homeX + a seeded nudge, +/- YARD_RANGE) when worldW is unknown. Kept inside the street, shifted
+ * rather than shrunk where a stick meets an end (npc_piggy.js parent_startMoving 2628-2655).
  */
 export function yardWindow({ id = '', classId = '', homeX = 0, stick = null, worldW = 0, wall = null } = {}) {
-  let center;
-  let range;
+  const W = Number(worldW);
+  const maxX = W > 2 * YARD_EDGE ? W - YARD_EDGE : Infinity;
+  let left;
+  let right;
   if (stick && Number.isFinite(Number(stick.x))) {
-    center = Number(stick.x);
-    range = Math.max(20, Number(stick.distance) || 250);
+    const center = Number(stick.x);
+    const range = Math.max(20, Number(stick.distance) || 250);
+    left = center - range;
+    right = center + range;
+  } else if (W > 2 * YARD_EDGE) {
+    const margin = Math.max(YARD_EDGE, Math.min(YARD_ROAM_EDGE, Math.floor((W - YARD_ROAM_EDGE) / 2)));
+    left = margin;
+    right = W - margin;
   } else {
     const nudge = (seededRandom(yardSeed(id, classId) ^ 0x9e3779b9)() * 2 - 1) * YARD_NUDGE;
-    center = (Number(homeX) || 0) + nudge;
-    range = YARD_RANGE;
+    const center = (Number(homeX) || 0) + nudge;
+    left = center - YARD_RANGE;
+    right = center + YARD_RANGE;
   }
-  let left = center - range;
-  let right = center + range;
-  const maxX = Number(worldW) > 2 * YARD_EDGE ? Number(worldW) - YARD_EDGE : Infinity;
   if (right - left > maxX - YARD_EDGE) {
     left = YARD_EDGE;
     right = maxX;
