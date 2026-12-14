@@ -271,6 +271,8 @@ export function createSaveSync({
   /** #906: when the write in flight began, and how to give it up (null: none out). */
   let inFlightAt = 0;
   let stopInFlight = null;
+  /** At most one bounded keepalive sidecar PUT beside an in-flight write (prevents upload pileup on slow links). */
+  let sidecarInFlight = null;
   /** #906: since when a change has waited for a write to land (0: none waits), and what was said of it. */
   let behindSince = 0;
   let lag = 'ok';
@@ -317,10 +319,10 @@ export function createSaveSync({
     seq += 1;
     return JSON.stringify({ version: current.version, ...(writer ? { writer, seq } : {}), ...extra, data: payload() });
   }
-  function put(text, keepalive, signal = null) {
+  function put(text, keepalive, signal = null, { skipFinal = false } = {}) {
     // A write sent as the page goes away may land after the next page has read the save, or not
     // at all (a body over the keepalive limit is cancelled with the page): it is handed on too.
-    if (keepalive) {
+    if (keepalive && !skipFinal) {
       try { onFinal(text); } catch { /* the page is going */ }
     }
     return fetchFn(url, {
@@ -448,9 +450,30 @@ export function createSaveSync({
     if (!fetchFn || SAVE_STOPPED.includes(state) || reloading) return inFlight || Promise.resolve(state);
     if (inFlight) {
       if (keepalive && dirty && !takingOver) {
-        // The page is going away mid-write: send the newest copy beside it. Its seq is newer, so
-        // the site keeps it whichever lands first, and the older one comes back superseded.
-        try { put(body(), true).catch(() => {}); } catch { /* the page is going */ }
+        // The page is going away mid-write: always leave the newest copy in the tab handoff so a
+        // reload delivers it, and send at most one bounded keepalive copy beside the slow write
+        // when it fits under KEEPALIVE_LIMIT (never stack duplicate non-keepalive uploads on top of
+        // an active write on slow connections or repeated tab switches).
+        const text = body();
+        try { onFinal(text); } catch { /* the page is going */ }
+        if (text.length <= KEEPALIVE_LIMIT && !sidecarInFlight) {
+          let ctrl = null;
+          try { ctrl = typeof AbortController === 'function' ? new AbortController() : null; } catch { ctrl = null; }
+          const entry = { ctrl, stop: () => { try { ctrl?.abort(); } catch { /* gone */ } } };
+          sidecarInFlight = entry;
+          const st = unref(timers.setTimeout(() => entry.stop(), writeTimeoutMs));
+          try {
+            Promise.resolve(put(text, true, ctrl?.signal || null, { skipFinal: true }))
+              .catch(() => {})
+              .finally(() => {
+                timers.clearTimeout(st);
+                if (sidecarInFlight === entry) sidecarInFlight = null;
+              });
+          } catch {
+            timers.clearTimeout(st);
+            if (sidecarInFlight === entry) sidecarInFlight = null;
+          }
+        }
       }
       return inFlight;
     }
@@ -557,7 +580,10 @@ export function createSaveSync({
   function resume() {
     if (!fetchFn || blocked() || characterGone) return Promise.resolve(state);
     if (inFlight) {
-      if (stopInFlight && inFlightAt && now() - inFlightAt >= SAVE_RESUME_STALE_MS) stopInFlight();
+      if (stopInFlight && inFlightAt && now() - inFlightAt >= SAVE_RESUME_STALE_MS) {
+        sidecarInFlight?.stop();
+        stopInFlight();
+      }
       return inFlight;
     }
     if (dirty) return flush();

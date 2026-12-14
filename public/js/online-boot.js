@@ -873,11 +873,18 @@ export const HANDOFF_WAIT_MS = 6000;
 export async function deliverHandoff(account, player, { scope = globalThis, waitMs = HANDOFF_WAIT_MS } = {}) {
   const handoff = takeHandoff({ scope, player });
   if (!handoff) return null;
+  let ctrl = null;
+  try { ctrl = typeof AbortController === 'function' ? new AbortController() : null; } catch { ctrl = null; }
   let timer;
   try {
     return await Promise.race([
-      account.deliverHandoff(handoff.body).catch(() => null),
-      new Promise((resolve) => { timer = setTimeout(() => resolve(null), waitMs); }),
+      account.deliverHandoff(handoff.body, ctrl ? { signal: ctrl.signal } : undefined).catch(() => null),
+      new Promise((resolve) => {
+        timer = setTimeout(() => {
+          try { ctrl?.abort(); } catch { /* gone */ }
+          resolve(null);
+        }, waitMs);
+      }),
     ]);
   } finally {
     clearTimeout(timer);

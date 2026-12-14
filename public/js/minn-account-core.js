@@ -55,7 +55,7 @@ export function accountParts({ baseUri, fetch: fetchFn = globalThis.fetch?.bind(
   let nonce = NONCE.test(String(givenNonce)) ? String(givenNonce) : '';
   let character = characterId(givenCharacter);
 
-  async function call(path, { method = 'GET', body, keepalive = false } = {}) {
+  async function call(path, { method = 'GET', body, keepalive = false, signal = null } = {}) {
     const headers = { ...characterHeaders(character) };
     if (nonce) headers['X-WP-Nonce'] = nonce;
     if (body !== undefined) headers['Content-Type'] = 'application/json';
@@ -66,6 +66,7 @@ export function accountParts({ baseUri, fetch: fetchFn = globalThis.fetch?.bind(
       keepalive,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
+      ...(signal ? { signal } : {}),
     });
     const fresh = res.headers?.get?.('X-WP-Nonce');
     if (fresh) nonce = fresh;
@@ -404,10 +405,10 @@ export function accountParts({ baseUri, fetch: fetchFn = globalThis.fetch?.bind(
      * Delivers the last write of the page before in this tab (js/save-claim.js takeHandoff), as
      * that page sent it: { status, data }. A refusal is an answer, not an error.
      */
-    async deliverHandoff(body) {
+    async deliverHandoff(body, { signal = null } = {}) {
       let parsed;
       try { parsed = JSON.parse(body); } catch { return { status: 0, data: null }; }
-      const r = await call('save', { method: 'PUT', body: parsed });
+      const r = await call('save', { method: 'PUT', body: parsed, signal });
       return { status: r.status, data: r.data };
     },
 

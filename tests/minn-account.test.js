@@ -266,10 +266,17 @@ describe('online-boot', () => {
     assert.deepEqual(sent, [{ version: 4, writer: 'old0old0old0old0', seq: 7, data: {} }], 'as the old page sent it: its writer and seq');
     assert.equal(await deliverHandoff(account, 3, { scope }), null, 'once');
     map.set('groddle-save-handoff', JSON.stringify({ player: 3, body: '{}' }));
-    const hung = { deliverHandoff: () => new Promise(() => {}) };
+    let aborted = false;
+    const hung = {
+      deliverHandoff: (_body, opts) => new Promise(() => {
+        opts?.signal?.addEventListener?.('abort', () => { aborted = true; });
+      }),
+    };
     assert.equal(await deliverHandoff(hung, 3, { scope, waitMs: 20 }), null, 'a hung site never holds the game');
+    assert.equal(aborted, true, 'timed-out handoff PUT is aborted so it does not linger and race the boot read');
     const f = routedFetch({ 'groddle/v1/save': { status: 200, body: { version: 5, superseded: true } } });
-    const r = await createMinnAccount({ baseUri: BASE, fetch: f.fn, nonce: 'abcdef0123' }).deliverHandoff('{"version":4,"writer":"old0old0old0old0","seq":7,"data":{}}');
+    const ctrl = new AbortController();
+    const r = await createMinnAccount({ baseUri: BASE, fetch: f.fn, nonce: 'abcdef0123' }).deliverHandoff('{"version":4,"writer":"old0old0old0old0","seq":7,"data":{}}', { signal: ctrl.signal });
     assert.equal(r.status, 200);
     assert.equal(f.calls[0].method, 'PUT');
     assert.equal(JSON.parse(f.calls[0].body).seq, 7);
@@ -555,7 +562,7 @@ describe('createMinnAccount: the core and the game\'s calls', () => {
       assert.equal(typeof full[name], 'function', name);
       assert.equal(core[name], undefined, `${name} stays out of the phone`);
     }
-    assert.equal(Object.keys(full).length, 132, 'no call lost in the move (placelock placeAccess and setPlaceAccess; library408 nameHallBay; mail1206 markMailRead and deleteMail; #846 homeFloorDrops; groupadmin handOverGroup; hallux groupSkills; keepChats, Austin 2026-12-02; notes2 reportAuctionNote; hallbooks1203 hallLibrary, hallBook, shelveHallBook, takeHallBook, reportHallBook, hallCharter and setHallTitle; G567 added deleteChannelLine; alternate characters seven; confirmEmail; G872 reportPlayer; G1213 nameChange and changeName; G1186 quarter; #807 quarterLook; G1240 setSnapPublic; G1283 uploadTower; #698 editGroup; G1302 iconAct and homeIcons; greeters greeterState, optInGreeter, optOutGreeter, greet; Find Sellers boxSellers; #891 reportGroundNote; #897 framedSnap; Snap reports reportSnap; kitty1206 petCat and namePetCat; tphard teleportation; callfixes unbindHallBook; I342 editSnap; books publishBook and book; R63 publishGlitchmasCard and glitchmasCard)');
+    assert.equal(Object.keys(full).length, 133, 'no call lost in the move (placelock placeAccess and setPlaceAccess; library408 nameHallBay; mail1206 markMailRead and deleteMail; #846 homeFloorDrops; groupadmin handOverGroup; hallux groupSkills; keepChats, Austin 2026-12-02; notes2 reportAuctionNote; hallbooks1203 hallLibrary, hallBook, shelveHallBook, takeHallBook, reportHallBook, hallCharter and setHallTitle; G567 added deleteChannelLine; alternate characters seven; confirmEmail; G872 reportPlayer; G1213 nameChange and changeName; G1186 quarter; #807 quarterLook; G1240 setSnapPublic; G1283 uploadTower; #698 editGroup; G1302 iconAct and homeIcons; greeters greeterState, optInGreeter, optOutGreeter, greet; Find Sellers boxSellers; #891 reportGroundNote; #897 framedSnap; Snap reports reportSnap; kitty1206 petCat and namePetCat; tphard teleportation; callfixes unbindHallBook; I342 editSnap; books publishBook and book; R63 publishGlitchmasCard and glitchmasCard; #1298 chatPersonByName)');
     assert.equal(minnUrls, coreUrls, 'one minnUrls, whichever file it is imported from');
   });
 

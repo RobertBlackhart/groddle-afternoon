@@ -602,6 +602,59 @@ describe('one window never conflicts with itself (ticket 21)', () => {
     assert.ok(!states.includes('conflict'));
   });
 
+  it('repeated hide events beside a slow write never pile up duplicate concurrent PUTs or send >60 KB sidecars', async () => {
+    const calls = [];
+    let releaseFirst;
+    const fetchFn = (url, init = {}) => {
+      const rec = { url, keepalive: init.keepalive, signal: init.signal || null, aborted: false, bodyLen: String(init.body || '').length };
+      init.signal?.addEventListener?.('abort', () => { rec.aborted = true; });
+      calls.push(rec);
+      if (calls.length === 1) return new Promise((resolve) => { releaseFirst = () => resolve({ status: 200, ok: true, headers: { get: () => null }, json: async () => ({ version: 5 }) }); });
+      // Hang the sidecar so we can verify a second hide does not stack another PUT and the timeout aborts it.
+      return new Promise(() => {});
+    };
+    const timers = fakeTimers();
+    const tab = tabStorage();
+    const { scope } = eventScope();
+    scope.sessionStorage = tab;
+    const store = createMultiplayerSaveStore({ boot: BOOT, scope, fetch: fetchFn, timers, now: timers.now, debounceMs: 2000, writeTimeoutMs: 5000 });
+    store.set('location', 'A');
+    await timers.tick(2000);
+    assert.equal(calls.length, 1, 'initial write in flight');
+    // Small dirty change + three hide/pagehide events while slow write is in flight: at most ONE sidecar goes out.
+    store.set('location', 'B');
+    scope.document.visibilityState = 'hidden';
+    scope.fire('doc:visibilitychange');
+    store.set('location', 'C');
+    scope.fire('doc:visibilitychange');
+    scope.fire('pagehide');
+    assert.equal(calls.length, 2, 'at most one sidecar PUT beside the in-flight write');
+    assert.equal(calls[1].keepalive, true);
+    assert.equal(JSON.parse(JSON.parse(tab.map.get(HANDOFF_KEY)).body).data.entries.location, 'C', 'tab handoff still holds newest copy');
+    // Sidecar is bounded by writeTimeoutMs so it cannot linger pending forever.
+    await timers.tick(5000);
+    assert.equal(calls[1].aborted, true, 'hung sidecar aborted on writeTimeoutMs');
+    releaseFirst();
+    await timers.tick(0);
+
+    // Large save (>60 KB) while a write is in flight: leaves tab handoff but does NOT fire a duplicate non-keepalive PUT.
+    calls.length = 0;
+    const timersBig = fakeTimers();
+    const { scope: scopeBig } = eventScope();
+    scopeBig.sessionStorage = tab;
+    const storeBig = createMultiplayerSaveStore({ boot: BOOT, scope: scopeBig, fetch: fetchFn, timers: timersBig, now: timersBig.now, debounceMs: 2000, writeTimeoutMs: 5000 });
+    storeBig.set('playerState', 'x'.repeat(70_000));
+    await timersBig.tick(2000);
+    assert.equal(calls.length, 1);
+    storeBig.set('location', 'D');
+    scopeBig.document.visibilityState = 'hidden';
+    scopeBig.fire('doc:visibilitychange');
+    scopeBig.fire('pagehide');
+    assert.equal(calls.length, 1, 'no duplicate >60 KB non-keepalive PUT piled on top of in-flight write');
+    assert.equal(JSON.parse(JSON.parse(tab.map.get(HANDOFF_KEY)).body).data.entries.location, 'D', 'large save handoff still recorded');
+    releaseFirst();
+  });
+
   it('an older write of this page that lands late changes nothing (superseded)', async () => {
     const site = fakeSite();
     const { store, timers } = make(site);
