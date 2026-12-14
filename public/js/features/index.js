@@ -94,7 +94,7 @@ import { butlerFeature } from './butler-feature.js?v=0f2ab9f1'; FEATURES.push(bu
 import { mailCourierFeature } from './mail-courier-feature.js?v=35ec8c91'; FEATURES.push(mailCourierFeature);
 import { pouchFeature } from './elemental-pouch-feature.js?v=2f695784'; FEATURES.push(pouchFeature);
 import { bagsFeature } from './bags-feature.js?v=4ed6bfc2'; FEATURES.push(bagsFeature);
-import { hiSignsFeature } from './hi-signs-feature.js?v=335ebac5'; FEATURES.push(hiSignsFeature);
+import { hiSignsFeature } from './hi-signs-feature.js?v=98210401'; FEATURES.push(hiSignsFeature);
 import { gwendolynRoom23Feature } from './gwendolyn-room-23-feature.js?v=7980a4a8'; FEATURES.push(gwendolynRoom23Feature);
 import { cubimalRaceFeature } from './cubimal-race-feature.js?v=0aaba931'; FEATURES.push(cubimalRaceFeature);
 import { symphoniousMaximusFeature } from './symphonious-maximus-feature.js?v=b4805bb8'; FEATURES.push(symphoniousMaximusFeature);
@@ -119,7 +119,7 @@ import { birthdayPartyFeature } from './birthday-party-feature.js?v=abb071b4'; F
 import { towerFloorsFeature } from './tower-floors-feature.js?v=bbbaccb0'; FEATURES.push(towerFloorsFeature);
 import { subwayFeature } from './subway-feature.js?v=6813412d'; FEATURES.push(subwayFeature);
 import { vendorNpcsFeature } from './vendor-npcs-feature.js?v=64b7d279'; FEATURES.push(vendorNpcsFeature);
-import { powdersFeature } from './powders-feature.js?v=4ae13067'; FEATURES.push(powdersFeature);
+import { powdersFeature } from './powders-feature.js?v=1b2ded9a'; FEATURES.push(powdersFeature);
 import { itemVerbsFeature } from './item-verbs-feature.js?v=5f02506b'; FEATURES.push(itemVerbsFeature);
 import { artifactsFeature } from './artifacts-feature.js?v=eb40eb4b'; FEATURES.push(artifactsFeature);
 import { doorDrinkFeature } from './door-drink-feature.js?v=5468df91'; FEATURES.push(doorDrinkFeature);
@@ -139,7 +139,7 @@ import { gardenGuanoFeature } from './garden-guano-feature.js?v=ae3a2dfa'; FEATU
 import { worldDropFeature } from './world-drop-feature.js?v=251518f3'; FEATURES.push(worldDropFeature);
 import { gardenNoticesFeature } from './garden-notices-feature.js?v=75cef3c1'; FEATURES.push(gardenNoticesFeature);
 import { soloFeatsFeature } from './solo-feats-feature.js?v=c1d5ec93'; FEATURES.push(soloFeatsFeature);
-import { slashCommandsFeature } from './slash-commands-feature.js?v=8379125d'; FEATURES.push(slashCommandsFeature);
+import { slashCommandsFeature } from './slash-commands-feature.js?v=12e8e985'; FEATURES.push(slashCommandsFeature);
 import { hellTicketsFeature } from './hell-tickets-feature.js?v=c3ddcea3'; FEATURES.push(hellTicketsFeature);
 // Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka Surazu, an Earthshaker in Mada Tamaha.
 import { narakaDrinksFeature } from './naraka-drinks-feature.js?v=9d92e5c5'; FEATURES.push(narakaDrinksFeature);
@@ -190,8 +190,8 @@ import { yardVerbsMpFeature } from './yard-verbs-mp-feature.js?v=86f228a1'; FEAT
 import { homeMachinesFeature } from './home-machines-feature.js?v=a9f1b069'; FEATURES.push(homeMachinesFeature);
 import { homeStorageFeature } from './home-storage-feature.js?v=bcabd8e1'; FEATURES.push(homeStorageFeature);
 // Ours (ideas I353, I241): sit, lie down and nap on home furniture.
-import { seatsFeature } from './seats-feature.js?v=99885374'; FEATURES.push(seatsFeature);
-import { codeModeFeature } from './code-mode-feature.js?v=3fb7ea21'; FEATURES.push(codeModeFeature);
+import { seatsFeature } from './seats-feature.js?v=a0e9a02a'; FEATURES.push(seatsFeature);
+import { codeModeFeature } from './code-mode-feature.js?v=83bdce2d'; FEATURES.push(codeModeFeature);
 import { snapFrameFeature } from './snap-frame-feature.js?v=1b7086c7'; FEATURES.push(snapFrameFeature);
 import { trophyInfoFeature } from './trophy-info-feature.js?v=0abf7b53'; FEATURES.push(trophyInfoFeature);
 import { homeLiveFeature } from './home-live-feature.js?v=132f0dd1'; FEATURES.push(homeLiveFeature);
@@ -285,7 +285,7 @@ import { glitchmasTreeFeature } from './glitchmas-tree-feature.js?v=5324e3d7'; F
 import { glitchmasKeepsakeFeature } from './glitchmas-keepsake-feature.js?v=411b5550'; FEATURES.push(glitchmasKeepsakeFeature);
 // #1173 (ours): Light the fire / Put out the fire on a Fireplace in your own home (js/home-fireplace.js).
 import { fireplaceFeature } from './fireplace-feature.js?v=04108feb'; FEATURES.push(fireplaceFeature);
-import { calendarFeature } from './calendar-feature.js?v=590e2c95'; FEATURES.push(calendarFeature);
+import { calendarFeature } from './calendar-feature.js?v=2522ae68'; FEATURES.push(calendarFeature);
 // G1195 Happy New Ur: the countdown at the Groddle midnights of December 31, the show and the party street.
 import { newUrFeature } from './new-ur-feature.js?v=9c8c9f35'; FEATURES.push(newUrFeature);
 import { newUrPartyFeature } from './new-ur-party-feature.js?v=52f320af'; FEATURES.push(newUrPartyFeature);

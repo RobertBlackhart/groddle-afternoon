@@ -132,7 +132,7 @@ import {
   powderCaughtLine,
   powderRefusedLine,
   powderRefusedSound,
-} from '../hi-signs-mp.js?v=7d63743e';
+} from '../hi-signs-mp.js?v=732ada21';
 
 export const POWDERS_FEATURE_ID = 'powders';
 

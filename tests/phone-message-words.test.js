@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EXTRA_PARADISE_COURSES as PARADISE_COURSES, paradiseControls } from '../public/js/paradise-courses.js?v=dc5d5109';
-import { BOARD_TEXT } from '../public/js/hi-signs-mp.js?v=7d63743e';
+import { BOARD_TEXT } from '../public/js/hi-signs-mp.js?v=732ada21';
 import { HI_TEXT, hiHintText, hiWay } from '../public/js/hi-signs.js?v=710ad63f';
 import { PHONE_TEXT } from '../public/js/phone/companion-data.js?v=3de88af1';
 
