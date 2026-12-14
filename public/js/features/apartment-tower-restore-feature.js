@@ -30,7 +30,7 @@ import {
   restoreForStreet,
   setTowerProjects,
   towerProjectOn,
-} from '../apartment-tower-restore.js?v=0bea9f4e';
+} from '../apartment-tower-restore.js?v=638a2d3d';
 
 export const APT_TOWER_RESTORE_FEATURE_ID = 'apartment-tower-restore';
 

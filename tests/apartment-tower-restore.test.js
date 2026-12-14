@@ -38,7 +38,7 @@ import {
   towerProjectOn,
   towerProjectsFromPage,
   towerProjectsOn,
-} from '../public/js/apartment-tower-restore.js?v=0bea9f4e';
+} from '../public/js/apartment-tower-restore.js?v=638a2d3d';
 import {
   appliedUpgrade,
   jobStatus,
@@ -50,12 +50,12 @@ import {
   upgradeFeatures,
   upgradeOption,
 } from '../public/js/street-jobs.js?v=75f61e88';
-import { towerLook } from '../public/js/apartment-tower-look.js?v=828e0b75';
+import { towerLook } from '../public/js/apartment-tower-look.js?v=46612f38';
 import { TOWERS } from '../public/js/tower-floors.js?v=8126f02d';
 import { applyWorld } from '../public/js/street-jobs-mp.js?v=e0126998';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { obtainableItems } from '../tools/job-obtainable.mjs';
-import { apartmentTowerRestoreFeature } from '../public/js/features/apartment-tower-restore-feature.js?v=3b69169c';
+import { apartmentTowerRestoreFeature } from '../public/js/features/apartment-tower-restore-feature.js?v=d93175d5';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));

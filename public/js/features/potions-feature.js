@@ -148,9 +148,9 @@ import {
 } from '../potions.js?v=4f4c996d';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=ecade42e';
 import { patchesFeature } from './patches-feature.js?v=a7e050d3';
-import { homesFeature } from './homes-feature.js?v=655ef888';
+import { homesFeature } from './homes-feature.js?v=ecb663f5';
 import { streetTreeIndex } from './tree-death-feature.js?v=9ce0f0e5';
-import { questRoomConverse } from './quest-instances-feature.js?v=4d571326';
+import { questRoomConverse } from './quest-instances-feature.js?v=54c3215d';
 import { doorKeyOpensShort } from '../door-key-opens.js?v=4b86299e';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=2a52b5a5';

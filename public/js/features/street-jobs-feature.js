@@ -195,7 +195,7 @@ import { applySoloScale, hopsFromStart, soloAmountsLine } from '../street-jobs-s
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=b033fb79';
 import { sitePageWhere } from '../site-pages.js?v=9b3049cf';
 import { streetUpgradePayload, upgradeChangedHere } from '../street-upgrade-screen.js?v=d7cf39a2';
-import { mergeTowerRestores, onTowerProjects, restoreForJob, towerBoardSpot } from '../apartment-tower-restore.js?v=0bea9f4e';
+import { mergeTowerRestores, onTowerProjects, restoreForJob, towerBoardSpot } from '../apartment-tower-restore.js?v=638a2d3d';
 
 export const STREET_JOBS_FEATURE_ID = 'street-jobs';
 const BOARD_CLASS = 'street_job_board';

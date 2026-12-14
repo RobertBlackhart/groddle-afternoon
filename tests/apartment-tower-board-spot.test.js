@@ -19,11 +19,11 @@ import {
   setTowerProjects,
   towerBoardSpot,
   towerProjectsOn,
-} from '../public/js/apartment-tower-restore.js?v=0bea9f4e';
+} from '../public/js/apartment-tower-restore.js?v=638a2d3d';
 import { BOARD_ART, BOARD_SPOTS, DOOR_CLEARANCE } from '../public/js/street-furniture.js?v=790b166b';
 import { planStreetPlacements } from '../public/js/street-ecology.js?v=1110203e';
 import { platformsScreen, streetWidth, worldToScreen } from '../public/js/street-model.js?v=7d91398b';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=0a967334';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=449720c3';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { SITE_DIR, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=65d1a9e3';
-import { TOWER_RESTORES } from '../public/js/apartment-tower-restore.js?v=0bea9f4e';
+import { TOWER_RESTORES } from '../public/js/apartment-tower-restore.js?v=638a2d3d';
 import {
   APPLIED_KEEP,
   applyWorld,

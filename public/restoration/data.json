@@ -2856,9 +2856,14 @@
   "deployed": "2026-12-14"
  },
  "git": {
-  "commits": 6899,
+  "commits": 6901,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-14",
+    "kind": "new",
+    "text": "Open Gregarious Towers cleanup project in solo and add 14-year cleanup note"
+   },
    {
     "date": "2026-12-14",
     "kind": "fix",
@@ -2973,11 +2978,6 @@
     "date": "2026-12-13",
     "kind": "fix",
     "text": "Playing decos start playing when their timeline or strip loads late"
-   },
-   {
-    "date": "2026-12-13",
-    "kind": "fix",
-    "text": "The /code laptop and apartment marks are drawn when their pictures load late"
    }
   ]
  },
