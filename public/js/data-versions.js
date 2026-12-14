@@ -215,7 +215,7 @@
       "encyclopedia/search.json": "2aeac988",
       "play/whats-new-all.json": "ba2f739d",
       "play/whats-new.json": "82d23721",
-      "restoration/gaps.json": "916956f6",
+      "restoration/gaps.json": "6985f7a7",
     },
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

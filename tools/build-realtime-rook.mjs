@@ -38,7 +38,7 @@ import { requireServer, serverPath } from './repos.mjs';
 
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=47a6bbe0';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=7d91398b';
-import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=1110203e';
+import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=61419cb3';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=222eac99';
 import { loadRecipeCatalogFromFile } from '../public/js/making.js?v=cc4c95e1';
 import { SHRINE_ITEM_BASE_COSTS, donationValueFor, giantForStreet } from '../public/js/shrines.js?v=c223e689';

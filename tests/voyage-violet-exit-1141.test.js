@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fakePixi, FakeEl } from './fake-scene.js';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=17257581';
-import { purpleJourneyFeature as F, VOYAGE_SCENE } from '../public/js/features/purple-journey-feature.js?v=abd34aa1';
+import { purpleJourneyFeature as F, VOYAGE_SCENE } from '../public/js/features/purple-journey-feature.js?v=c2d7e0ef';
 import { JOURNEY_BUFF, purpleTimeline } from '../public/js/purple-journey.js?v=5e078ed8';
 import * as homes from '../public/js/homes.js?v=16ecdbd2';
 

@@ -58,7 +58,7 @@
  */
 
 import { STREET_INDEX } from '../street-loader.js?v=47a6bbe0';
-import { getStreetEcologyCatalog } from '../street-ecology.js?v=1110203e';
+import { getStreetEcologyCatalog } from '../street-ecology.js?v=61419cb3';
 import { graphKey, tsidAliases } from '../map-routes.js?v=39f90465';
 import { _useStreetGraph, loadStreetGraph, roadsFor, routeDistances, streetGraphLoaded } from '../street-graph.js?v=3ef25a3e';
 import { STREET_SPIRIT_VARIANTS, portraitFit, portraitSheet, spiritForStreet } from '../street-spirits.js?v=3f2f7b8f';

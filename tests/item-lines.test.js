@@ -23,7 +23,7 @@ import {
   resolveGround,
   streetWidth,
 } from '../public/js/street-model.js?v=7d91398b';
-import { buildPlatformCandidates, planStreetPlacements } from '../public/js/street-ecology.js?v=1110203e';
+import { buildPlatformCandidates, planStreetPlacements } from '../public/js/street-ecology.js?v=61419cb3';
 import { landingY, nearestSurfaceY, walkSurfaceY } from '../public/js/walk-surface.js?v=f5cfbda2';
 import { parseLocationEvents, runLocationEvent, createEventRuntime } from '../public/js/location-events.js?v=38d93b15';
 import { convertLocationXml } from '../public/js/location-xml.js?v=32377f99';

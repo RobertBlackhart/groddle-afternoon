@@ -48,7 +48,7 @@
  */
 import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=47a6bbe0';
 import { streetWithEdits, editsOn } from './zone.js?v=3fb48f92';
-import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=1110203e';
+import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=61419cb3';
 import { createBuilderApi } from './api.js?v=c91d917f';
 import { installNewArt } from './new-art.js?v=e13c0169';
 import { loadDecoManifest } from '../street-render.js?v=a1ab77b4';

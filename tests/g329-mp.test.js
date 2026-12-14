@@ -30,7 +30,7 @@ import {
   offerableMultiplayerQuest,
   tradeHoochCount,
 } from '../public/js/quests-mp.js?v=e697cec3';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=d5cfe7ca';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=7a9aafce';
 import { questsMpFeature } from '../public/js/features/quests-mp-feature.js?v=9148b5b4';
 import { economyCredits } from '../tools/build-economy.mjs';
 import { tradeTable } from '../tools/build-realtime-trade.mjs';

@@ -16,7 +16,7 @@ import { GOAL_PLACES_BY_HAND, SEED_KIND_IDS, SEED_PLOT_ART, SEED_READY, boardArt
 import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_SPOTS } from './group-hall-shrine.js?v=0a4f839c';
 import { HALL_GROUND, walkY } from './group-hall-template.js?v=fca00d48';
 import { HALL_UPGRADES } from './group-hall-upgrades.js?v=89a8ef1e';
-import { ROCK_SHAPE_WIDTHS } from './street-ecology.js?v=1110203e';
+import { ROCK_SHAPE_WIDTHS } from './street-ecology.js?v=61419cb3';
 
 /**
  * The board (Tiny Speck's sign_stake, 67 x 105; its hit box is 70 x 110), the room kept round it,

@@ -18,7 +18,7 @@ import { HALL_BUILDINGS, hallUpgradeCounts } from '../public/js/group-hall-upgra
 import { hallHeldStreet, setHallFeatures } from '../public/js/group-hall-lot.js?v=af2b10ed';
 import { hallWalkStep } from '../public/js/features/group-hall-street-feature.js?v=d721952c';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { populationForStreet } from '../public/js/street-ecology.js?v=1110203e';
+import { populationForStreet } from '../public/js/street-ecology.js?v=61419cb3';
 
 setHallFeatures(true);
 
