@@ -17,7 +17,7 @@
  */
 
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=f9679421';
-import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=09a906b2';
+import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=d8e2eba4';
 import {
   SWOONERFLY_CLASS,
   SWOONERFLY_LABEL,

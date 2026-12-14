@@ -16,8 +16,8 @@ import { join } from 'node:path';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { LOT_PLACEMENT, setHallFeatures } from '../public/js/group-hall-lot.js?v=af2b10ed';
 import { HALL_MOMENT_LIVE, HALL_TEXT, cleanOpenings, grandOpeningDue } from '../public/js/group-hall-social.js?v=b36e892e';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=96b42b1a';
-import { groupHallSocialFeature as social, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=a6d490a6';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=e6d12fd9';
+import { groupHallSocialFeature as social, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=d6d71513';
 
 setHallFeatures(true);
 

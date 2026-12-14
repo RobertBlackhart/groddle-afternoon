@@ -28,7 +28,7 @@ import { bookcaseStands, libraryAnnexFor, libraryAnnexX } from '../public/js/gro
 import { GOAL_PLACES_BY_HAND, SEED_KIND_IDS, SEED_PLOT_ART, SEED_READY, boardArt, goalPlacesFrom, seedArt } from '../public/js/hall-goals.js?v=e9c6af56';
 import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_SPOTS } from '../public/js/group-hall-shrine.js?v=0a4f839c';
 import { HALL_UPGRADES, hallStreetAt } from '../public/js/group-hall-upgrades.js?v=89a8ef1e';
-import { ROCK_SHAPE_WIDTHS, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=ab2de5ce';
+import { ROCK_SHAPE_WIDTHS, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=51e57013';
 import { hallStreetEcology } from '../public/js/group-hall-street.js?v=65d1a9e3';
 import { hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=89a8ef1e';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=b305b14d';

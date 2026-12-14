@@ -15,7 +15,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { createResourceNode, getResourceNodeDef, resourceNodeFrame, tickResourceNode } from '../public/js/resource-nodes.js?v=cc81ba02';
 import { setTrantTables, TRANT_META } from '../public/js/trants.js?v=cf0fe1a3';
-import { treeFrameUrl } from '../public/js/features/patches-feature.js?v=101215cb';
+import { treeFrameUrl } from '../public/js/features/patches-feature.js?v=40c34605';
 import { trantLook, trantLookFiles } from '../public/js/trant-looks.js?v=8121eb7d';
 import { soilSpritePaths, DEAD_TRANT_CLASSES } from '../public/js/patches.js?v=e21a5e15';
 import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=b57bb609';

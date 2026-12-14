@@ -121,7 +121,7 @@ import {
   towerSpotsFor,
   workCheck,
 } from '../home-tower.js?v=cc617725';
-import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=f8767cf0';
+import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=1c8a11ce';
 import { textureFromUrl } from '../textures.js?v=3876d3b4';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { pieceUrl } from '../home-wallpaper.js?v=b7f30312';

@@ -22,8 +22,8 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 import { ensureItem } from '../public/js/inventory.js?v=222eac99';
-import { feedPiggyStack, guanoForFoodCounter } from '../public/js/animal-husbandry.js?v=8cc69c92';
-import { feedAnimal, pickerMaxCount } from '../public/js/animals.js?v=023c81be';
+import { feedPiggyStack, guanoForFoodCounter } from '../public/js/animal-husbandry.js?v=7e5a1b35';
+import { feedAnimal, pickerMaxCount } from '../public/js/animals.js?v=4e0a67d3';
 
 // What the game's item catalog says of Allspice (all_spice.js: stackmax 250, base_cost 3).
 ensureItem('all_spice', { label: 'Allspice', namePlural: 'Allspices', baseCost: 3, stackMax: 250, tags: ['food'] });
