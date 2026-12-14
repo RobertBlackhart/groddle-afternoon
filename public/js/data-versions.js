@@ -213,9 +213,9 @@
       "encyclopedia/items/facts.json": "61b5e7ea",
       "encyclopedia/items/planner.json": "8fd25fc2",
       "encyclopedia/search.json": "2aeac988",
-      "play/whats-new-all.json": "689a9519",
-      "play/whats-new.json": "7ebf4db1",
-      "restoration/gaps.json": "c4bf73c6",
+      "play/whats-new-all.json": "ba2f739d",
+      "play/whats-new.json": "82d23721",
+      "restoration/gaps.json": "916956f6",
     },
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
