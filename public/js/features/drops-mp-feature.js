@@ -93,6 +93,8 @@ export const DROPS_MP_FEATURE_ID = 'drops-mp';
 const TABLE_URL = 'assets/content/trade-items.json';
 const SYNC_EVERY_MS = 60000;
 const WAIT_MS = 15000;
+/** Lane roofkeep: the most stacks one carry moves (drops_carry.go carryMax). */
+const CARRY_MAX = 60;
 /** #1086: how long a drop given up as unanswered may still be answered (ledger.go dropAsk takes up to about 16 s more). */
 const LATE_DROP_MS = 45000;
 /** G1327: homes_unexpand's one shift (inc_homes.js:170), and how a shift refused as busy is asked again. */
@@ -172,6 +174,9 @@ function createSession(engine, client) {
   // G1327: un-expands told to the server (drops.go ground_shift), one at a time, and how the last one went.
   const shifts = [];
   let shiftLast = '';
+  // Lane roofkeep: the carry the server is weighing (drops_carry.go, one at a time) and how the last one went.
+  let carrying = null;
+  let carryLast = '';
   // R26: the one sent waits on js/online-request.js, as long as drops_shift.go can take (shiftAnswerWaitMs);
   // past it the next goes, and an answer that comes after is still its own shift's.
   const shiftReqs = createOnlineRequests({ waitMs: shiftAnswerWaitMs });
@@ -214,6 +219,7 @@ function createSession(engine, client) {
     engine.setData?.('dropEaten', lastEaten);
     engine.setData?.('dropPending', String(pending.filter((q) => !q.done).length));
     engine.setData?.('dropShift', shiftLast);
+    engine.setData?.('dropCarry', carryLast);
     // #831: QA, whether this save was told the Tower floor hint.
     engine.setData?.('dropTowerHint', towerHintShown ? '1' : '0');
   }
@@ -594,6 +600,17 @@ function createSession(engine, client) {
     stacks.clear();
     for (const s of g.stacks) stacks.set(s.id, s);
     redraw();
+    // Lane roofkeep: at your own home, the stacks here may lie on a house that changed since (homes-feature).
+    if (here()?.ownHome) engine.query?.('homeSharedStacksHere', engine);
+  });
+
+  // Lane roofkeep (drops_carry.go): the server's word on a carry; the stacks moved come as ground_state.
+  client.on('msg:ground_carried', (msg) => {
+    const c = carrying;
+    carrying = null;
+    carryLast = msg.status === 'settled' ? `settled:${Number(msg.n) || 0}` : `refused:${String(msg.why || '')}`;
+    publish();
+    c?.done?.(msg.status === 'settled');
   });
 
   client.on('msg:ground_added', (msg) => {
@@ -1291,6 +1308,27 @@ function createSession(engine, client) {
     return true;
   }
 
+  /**
+   * Lane roofkeep: the owner's house changed (homes-feature carrySharedHere): the shared stacks here that lay on
+   * the old house go where `moves` say ([{ id, x, y, to? }]: x and y as this game draws them here; `to`, another
+   * floor's realtime street, with x from that floor's own 0). Only online, standing at the owner's own home
+   * street or house floor, one carry at a time; `done(settled)` hears the server's word. True when sent.
+   */
+  function carry(moves, done = null) {
+    const p = here();
+    const place = p ? homePlaceOf(p.street) : null;
+    if (!p?.ownHome || !place || place.room === 'tower' || client.state !== 'online') return false;
+    if (carrying && Date.now() - carrying.at < WAIT_MS) return false;
+    const list = (Array.isArray(moves) ? moves : []).filter((m) => DROP_OP.test(String(m?.id || '')) && stacks.has(String(m.id)) && Number.isFinite(Number(m.x)) && Number.isFinite(Number(m.y))).slice(0, CARRY_MAX);
+    if (!list.length) return false;
+    carrying = { at: Date.now(), done };
+    client.send('ground_carry', {
+      moves: list.map((m) => ({ id: String(m.id), x: Math.round(Number(m.x)), y: Math.round(Number(m.y)), ...(m.to && m.to !== p.street ? { to: String(m.to) } : {}) })),
+      ...(p.ox ? { ox: p.ox } : {}),
+    });
+    return true;
+  }
+
   /** The first shift waiting goes to the server, on the floor it was made on. */
   function sendShift(now = Date.now()) {
     const q = shifts[0];
@@ -1465,6 +1503,8 @@ function createSession(engine, client) {
     sync,
     shift,
     get shifts() { return shifts.map((q) => ({ ...q })); },
+    carry,
+    get carryLast() { return carryLast; },
     tick(now) {
       // G1327: a shift waiting to be asked again (refused busy: not applied). One sent is never sent again (the
       // server may have applied it): with no answer in time it is given up, the next one goes.
@@ -1629,6 +1669,12 @@ export const dropsMpFeature = {
   claimSharedStack(id, to, engine) {
     if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
     return session.claim(id, to);
+  },
+
+  /** Lane roofkeep (homes-feature carrySharedHere): the owner's house changed; the shared stacks here go where `moves` say. */
+  carrySharedStacks(moves, done, engine) {
+    if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
+    return session.carry(moves, done) ? true : null;
   },
 
   /** G1327 (homes-feature unexpandHouse): the house or Tower floor was un-expanded; the shared stacks from `from` (room x) move by dx. */

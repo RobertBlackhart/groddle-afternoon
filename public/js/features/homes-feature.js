@@ -107,7 +107,7 @@ import { itemName as nameOfItem } from '../item-names.js?v=ffd6ee66';
 import { addItem, countItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=222eac99';
 import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=84bd3773';
 import { censusShort, stackCensus, wholeStacks } from '../whole-stack.js?v=cd8d3a6a';
-import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
+import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
 import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=fa5ff992';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=2c6214be';
@@ -330,6 +330,7 @@ import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_
 import { renderHomeLocation } from '../home-shot-render.js?v=e82aaec0';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=44d29109';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
+import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=00000000';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=a68c2f7b';
 import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=aa95dcfa';
 import { patchesFeature, plotStill } from './patches-feature.js?v=47e0666a';
@@ -3872,6 +3873,8 @@ export function openHouseCustomize(engine, { away = null } = {}) {
   if (mode) setMode(engine, null);
   if (housePickerOpen()) closeHousePicker();
   const changed = () => houseAway?.onChange?.();
+  // Lane roofkeep: the stacks lie against the house as it stands before the window opens.
+  layHomeStacks(engine);
   const was = ownHouse(engine);
   const ok = openHousePicker({
     getHouse: () => ownHouse(engine),
@@ -3912,6 +3915,8 @@ export function openHouseCustomize(engine, { away = null } = {}) {
   if (ok) {
     houseAway = away;
     houseTries = 0;
+    // Lane roofkeep: the house the window opened on is the one kept until it shuts.
+    houseTryBase = was;
     engine.setData?.('homeHouseTries', '0');
     engine.setData?.('homeHousePicker', away ? 'lot' : '1');
     lookAtHouse(engine);
@@ -3936,6 +3941,8 @@ export function sameHouse(a, b) {
 function applyHouse(engine, next, what) {
   const result = engine.tryHomeHouse ? engine.tryHomeHouse(next) : engine.setHomeHouse?.(next);
   if (!result?.ok) return result;
+  // Lane roofkeep: a try is drawn only; the stacks keep the house they lie on (layHomeStacks).
+  if (engine.tryHomeHouse) houseTrying = true;
   houseTries += 1;
   engine.setData?.('homeHouseTries', String(houseTries));
   engine.refreshHomeScene?.();
@@ -3950,8 +3957,14 @@ function applyHouse(engine, next, what) {
  * that ends up different from the one the window opened on is saved and sent to visitors.
  */
 function endHouseTry(engine, was, { keep = true } = {}) {
+  houseTrying = false;
+  houseTryBase = null;
   if (!engine.endHomeHouseTry) return null;
   const result = engine.endHomeHouseTry({ keep });
+  // Lane roofkeep: the house kept takes what lay on the house before (Cancel: the same house, nothing moves),
+  // and online the shared stacks where you stand.
+  layHomeStacks(engine);
+  carrySharedHere(engine);
   if (result?.changed) {
     if (result.house.chassis !== houseOf(was).chassis) engine.pushActivity?.(`Your house is now a ${houseLabel(result.house)}.`);
     // G1284: ChassisManager.as 552 took the home's picture again after a house change.
@@ -12595,10 +12608,233 @@ function liftOldStreetSave(engine) {
  * restingStackY). Returns how many of the save's stacks moved (the piles are saved here).
  */
 export function settleHomeStreetSave(engine, lines) {
+  // Lane roofkeep: a Customize try is drawn, never kept: the stacks keep the house they lie on.
+  if (houseTrying) return 0;
   const moved = settleStacksOntoFloor(ownGroundRows(engine, HOME_STREET_TSID), lines);
   const husbandry = engine.streetSlot?.('animal-husbandry', HOME_STREET_TSID);
   if (settleStacksOntoFloor(husbandry?.guano, lines) + settleStacksOntoFloor(husbandry?.plops, lines)) engine.save?.();
   return moved;
+}
+
+// ---------------------------------------------------------------------------
+// Lane roofkeep: what lies on the house stays on it when the house changes (js/house-carry.js)
+// ---------------------------------------------------------------------------
+
+/**
+ * A Customize try is on show (applyHouse): drawn only, as the window's tries are (Austin 2026-12-11).
+ * The stacks keep the house they lie on until the window keeps a house (endHouseTry); Cancel moves none.
+ */
+let houseTrying = false;
+/** The house the window opened on (its saved house), while houseTrying. */
+let houseTryBase = null;
+/**
+ * The house the save's own stacks lie against ({ house, roof, floors }): the home street's house as it
+ * stands (the Quarter lot's when it is picked), the roof top the one-floor house's room wears
+ * (house-roof-top.js roofTopStyle) and the floors. Null until laid once (a save from before: they stay
+ * as they lie). Online, `sharedLaid` is the same for the shared stacks, per place (carrySharedHere).
+ */
+let laid = null;
+let sharedLaid = null;
+
+/** The house as saved (a Customize try left out), as the home street shows it. */
+function savedShownHouse(engine) {
+  const ctx = engine?.homeContext?.() || {};
+  const style = ctx.style || 'meadow';
+  return shownHouse(houseTrying && houseTryBase ? houseTryBase : houseOf(ctx.house || style), ctx.lotHouse, style);
+}
+
+/** What the stacks should lie against now. */
+function layNow(engine) {
+  const h = savedShownHouse(engine);
+  return { house: { chassis: h.chassis, config: { ...h.config }, facingRight: h.facingRight === true }, roof: roofTopStyle(h), floors: floorCount(floors) };
+}
+
+/** A saved `roofShared` ({ street, house }: each a roofLaid or null), checked. */
+function normalizeSharedLaid(row) {
+  if (!row || typeof row !== 'object') return null;
+  const street = normalizeLaid(row.street);
+  const house = normalizeLaid(row.house);
+  return street || house ? { street, house } : null;
+}
+
+/** A saved `roofLaid`, checked (null when it is not one). */
+function normalizeLaid(row) {
+  if (!row || typeof row !== 'object') return null;
+  const house = row.house && typeof row.house === 'object' ? houseOf(row.house) : null;
+  const n = Math.floor(Number(row.floors));
+  if (!house || !Number.isInteger(n) || n < 1) return null;
+  return { house: { chassis: house.chassis, config: { ...house.config }, facingRight: house.facingRight === true }, roof: typeof row.roof === 'string' ? row.roof : null, floors: n };
+}
+
+/** PURE: the lines a house stands on the home street, as a key (the same lines, the same key). */
+export function houseLinesKey(house) {
+  return JSON.stringify(houseLines(house, 0, 0).map((l) => [l.x1, l.y1, l.x2, l.y2, l.item_perm]));
+}
+
+/**
+ * PURE (lane roofkeep): where the home street's stacks `rows` on house `from`'s lines go when the house
+ * becomes `to` ([{ row, x, y }], js/house-carry.js carryStacks: onto the new house's top line at the same
+ * x, as Glitch's applyUpgrade nudged them). `layout` is homeStreetLayout's (the house's x, the street's width).
+ */
+export function carryHomeStreetRows(rows, from, to, layout) {
+  const base = [{ id: 'home-ground', x1: 0, y1: STREET_GROUND_Y, x2: layout.width, y2: STREET_GROUND_Y, pc_perm: -1 }];
+  return carryStacks(rows, { from: houseLines(from, layout.houseX, STREET_GROUND_Y), to: houseLines(to, layout.houseX, STREET_GROUND_Y), base });
+}
+
+/**
+ * PURE: a house floor's lines (housePlatforms) as carrying reads them: `top` its roof and attic floor
+ * (a one-floor house has both, an upper top floor the attic), `rest` the others, `all`. `ground`: the
+ * ground floor (its back yard left of x0), `roof` its roof top's style.
+ */
+export function houseFloorCarryLines(state, { ground = false, roof = null, x0 = 0 } = {}) {
+  const room = roomPieces(state, { floorY: INTERIOR.floorY, leftOpen: ground, above: null, roof });
+  const all = housePlatforms(room, ground ? x0 : 0, (ground ? x0 : 0) + interiorWidth(state), state);
+  const top = all.filter((l) => l.id === 'home-roof' || l.id === 'home-attic-floor');
+  return { top, rest: all.filter((l) => !top.includes(l)), all };
+}
+
+/**
+ * PURE (lane roofkeep): where the house's own stacks on its top floor's roof and attic go when the
+ * one-floor house's roof top changes or a floor goes on (`from`, `to`: { roof, floors }): onto the same
+ * line of the top floor (a roof stack with no roof there falls into the new top floor's attic), x kept
+ * (less the back yard's width going up from the ground floor). [{ row, x, y, key }], `key` the place it
+ * lies now. `rowsOf(key)`, `decorOf(floor index)`, `keyOf(floor index)`; `x0` the ground floor's x.
+ */
+export function carryHouseRows({ from, to, rowsOf, decorOf, keyOf, x0 = 0 }) {
+  const fa = Math.max(1, Math.floor(Number(from?.floors) || 1));
+  const fb = Math.max(1, Math.floor(Number(to?.floors) || 1));
+  if (fb < fa || (fb === fa && (fa > 1 || (from.roof ?? null) === (to.roof ?? null)))) return [];
+  const oldTop = fa - 1;
+  const newTop = fb - 1;
+  const a = houseFloorCarryLines(decorOf(oldTop), { ground: oldTop === 0, roof: from.roof ?? null, x0 });
+  const b = houseFloorCarryLines(decorOf(newTop), { ground: newTop === 0, roof: to.roof ?? null, x0 });
+  const dx = (newTop === 0 ? x0 : 0) - (oldTop === 0 ? x0 : 0);
+  const key = keyOf(newTop);
+  return carryStacks(rowsOf(keyOf(oldTop)), { from: a.top, to: b.top, base: a.rest, match: sameLine(b.top), land: b.all, dx, away: newTop !== oldTop }).map((m) => ({ ...m, key }));
+}
+
+/** The key a house floor's own stacks are kept under (0: the ground floor). */
+function houseFloorKey(index) {
+  return index > 0 ? `${HOUSE_FLOOR_DROP_PREFIX}${index}` : HOME_INTERIOR_TSID;
+}
+
+/** Sets carried house rows where they go, moving a row to its new floor's place; returns how many moved. */
+function moveHouseRows(engine, moves) {
+  const places = ownGroundState(engine)?.streets;
+  let n = 0;
+  for (const { row, x, y, key } of moves) {
+    const was = String(row.streetTsid || '');
+    if (key && was && key !== was && places) {
+      const fromRows = places[was];
+      const at = Array.isArray(fromRows) ? fromRows.indexOf(row) : -1;
+      if (at >= 0) fromRows.splice(at, 1);
+      if (Array.isArray(fromRows) && !fromRows.length) delete places[was];
+      row.streetTsid = key;
+      (places[key] ||= []).push(row);
+      delete row.on;
+    }
+    if (row.x !== x || row.y !== y || key !== was) n += 1;
+    row.x = x;
+    row.y = y;
+  }
+  return n;
+}
+
+/**
+ * Lane roofkeep: once the house kept is not the one the save's stacks lie against (a style kept in
+ * Customize, your Quarter lot's house picked or gone, a floor built), each stack on the old house's
+ * roof (and indoors its attic) goes onto the new one's (js/house-carry.js). Never during a Customize try.
+ * Returns how many moved (saved).
+ */
+export function layHomeStacks(engine) {
+  if (houseTrying || !engine || !ownGroundState(engine) || engine.homeContext?.()?.owned !== true) return 0;
+  const now = layNow(engine);
+  const was = laid;
+  laid = now;
+  // Online the shared stacks lay where the save's own did until their place is carried (carrySharedHere).
+  if (!sharedLaid && engine.mode === 'multiplayer') sharedLaid = { street: was || now, house: was || now };
+  if (!was) {
+    engine.save?.();
+    return 0;
+  }
+  let moved = 0;
+  if (houseLinesKey(was.house) !== houseLinesKey(now.house)) {
+    const husbandry = engine.streetSlot?.('animal-husbandry', HOME_STREET_TSID);
+    const rows = [...ownGroundRows(engine, HOME_STREET_TSID), ...(husbandry?.guano || []), ...(husbandry?.plops || [])];
+    moved += applyCarry(carryHomeStreetRows(rows, was.house, now.house, homeStreetLayout(cult)));
+  }
+  moved += moveHouseRows(engine, carryHouseRows({
+    from: was,
+    to: now,
+    rowsOf: (key) => ownGroundRows(engine, key),
+    decorOf: (i) => (i > 0 ? houseFloorDecor(i) : houseDecor),
+    keyOf: houseFloorKey,
+    x0: savedHouseX ?? houseX0(),
+  }));
+  if (JSON.stringify(was) !== JSON.stringify(now)) engine.save?.();
+  if (moved) {
+    engine.droppedItemsChanged?.();
+    engine.setData?.('homeRoofCarried', String(moved));
+  }
+  return moved;
+}
+
+/**
+ * Lane roofkeep, online: the shared stacks (the server's) where you stand at your own home lie against
+ * `sharedLaid` for that place (the home street, or the house's top floor). Once the house kept is another,
+ * the ones on the old house go where the save's own went (drops-mp-feature carrySharedStacks, the server's
+ * drops_carry.go), and the place is laid when the server says they moved. A floor built carries the old top
+ * floor's stacks up from that floor only (standing on it is where they are known). Returns true when sent.
+ */
+function carrySharedHere(engine) {
+  if (engine?.mode !== 'multiplayer' || houseTrying || !laid) return false;
+  const now = layNow(engine);
+  if (!sharedLaid) return false;
+  const origin = engine.query?.('homeDropOrigin', engine);
+  if (!origin?.own) return false;
+  const floor = houseFloorHere();
+  const place = engine.streetTsid === HOME_STREET_TSID ? 'street' : floor != null ? 'house' : null;
+  const was = place ? sharedLaid[place] || laid : null;
+  if (!was) return false;
+  const lay = () => {
+    sharedLaid = { ...sharedLaid, [place]: now };
+    engine.save?.();
+  };
+  let moves = [];
+  if (place === 'street') {
+    if (houseLinesKey(was.house) === houseLinesKey(now.house)) return lay(), false;
+    moves = carryHomeStreetRows(sharedGroundStacks(engine, HOME_STREET_TSID), was.house, now.house, homeStreetLayout(cult));
+  } else {
+    // The old top floor's stacks are known only standing on it: on any other floor, they wait.
+    const oldTop = Math.max(1, was.floors) - 1;
+    const same = was.floors === now.floors && (was.floors > 1 || was.roof === now.roof);
+    if (same) return lay(), false;
+    if (floor !== oldTop) return false;
+    const key = houseFloorKey(floor);
+    moves = carryHouseRows({
+      from: was,
+      to: now,
+      rowsOf: (k) => (k === key ? sharedGroundStacks(engine, engine.dropTsid || key) : []),
+      decorOf: (i) => (i > 0 ? houseFloorDecor(i) : houseDecor),
+      keyOf: houseFloorKey,
+      x0: roomX0(),
+    }).map((m) => ({ ...m, to: m.key === key ? null : `HOUSE_${origin.owner}_${Math.max(1, now.floors) - 1}` }));
+  }
+  if (!moves.length) return lay(), false;
+  const sent = engine.query?.('carrySharedStacks', moves.map((m) => ({ id: m.row.id, x: m.x, y: m.y, to: m.to || null })), (settled) => {
+    if (settled) lay();
+  }, engine);
+  return sent === true;
+}
+
+/**
+ * Lane roofkeep: during a Customize try, where a stack on the saved house's lines shows on the house
+ * tried ({ x, y }), or null (it shows where it lies). Nothing is kept.
+ */
+function triedStackSpot(engine, stack) {
+  if (!houseTrying || engine?.streetTsid !== HOME_STREET_TSID || !laid || !stack) return null;
+  const [m] = carryHomeStreetRows([stack], laid.house, shownOwnHouse(engine), homeStreetLayout(cult));
+  return m ? { x: m.x, y: m.y } : null;
 }
 
 function towerFloorScene(engine, floor) {
@@ -13974,9 +14210,13 @@ function registerDoorJob(engine) {
 function finishFloor(engine, jobId) {
   // #766: a project started on the old 100 Planks (job_proto_door itself) built a Planks floor.
   const cls = projectApi.catalog()?.jobs?.[jobId]?.phases?.[0]?.classTsid;
+  // Lane roofkeep: laid against the house as it stood before the floor (a save from before lays it now).
+  layHomeStacks(engine);
   const res = addFloor(floors, houseDecor, { price: cls === DOOR_JOB_PHASES[0].classTsid ? FLOOR_PRICE_PLANKS : FLOOR_PRICE_GLITCH });
   if (!res.ok) return '';
   doorLast = `built:${res.floor}`;
+  // Lane roofkeep: the old top floor's roof and attic stacks go up to the new top floor's attic.
+  layHomeStacks(engine);
   engine.save();
   setTimeout(() => {
     projectApi.unregister(jobId, { dropRow: true });
@@ -14205,6 +14445,8 @@ function homeScene(room, engine) {
   if (floor != null) return towerFloorScene(engine, floor);
   // QA (#1081): &homehouse in the house too, so its roof top is the style asked for (&homedemo=interior).
   if (room === 'interior') qaHouse(engine);
+  // Lane roofkeep: the house's stacks lie on the house as it stands now (a style kept, a floor built).
+  if (room === 'interior') layHomeStacks(engine);
   decor = houseDecor;
   if (room !== 'interior') {
     towerApi.clearFloor();
@@ -14276,6 +14518,8 @@ function homeScene(room, engine) {
   // The Staff plaque (js/staff-plaque.js): online, the site says your own houses say Staff (groddle/v1/me).
   const background = streetBackground(engine, shownStreetStyle(engine), engine.homeContext?.().house ? shownOwnHouse(engine) : style, { staff: ownStaffPlaque(engine) });
   const layout = homeStreetLayout(cult);
+  // Lane roofkeep: what lay on the house before it changed lies on it now (before the street settles them).
+  layHomeStacks(engine);
   const streetSettled = settleHomeStreetSave(engine, background.platformsScreen);
   return {
     width: layout.width,
@@ -14815,6 +15059,9 @@ export const homesFeature = {
       // G226: pc.magic_rock, and the street's house x (left expansions move what stands there).
       magicRock: rockFlags,
       streetHouseX: savedStreetHouseX ?? homeStreetLayout(cult).houseX,
+      // Lane roofkeep: the house the stacks lie against (and online the shared ones, per place).
+      ...(laid ? { roofLaid: laid } : {}),
+      ...(sharedLaid ? { roofShared: sharedLaid } : {}),
       // G232: the game day the rock's iMG was handed over (cultivation_img_rewards).
       rockImgDay,
       // G1285: the house file the house was laid from (a practice copy's only).
@@ -14845,6 +15092,10 @@ export const homesFeature = {
     const sx = Number(slice?.streetHouseX);
     savedStreetHouseX = slice?.streetHouseX != null && Number.isFinite(sx) ? sx : null;
     floors = createFloorsState(slice?.floors || {}, houseDecor);
+    laid = normalizeLaid(slice?.roofLaid);
+    sharedLaid = normalizeSharedLaid(slice?.roofShared);
+    houseTrying = false;
+    houseTryBase = null;
     houseFileFrom = typeof slice?.houseFile === 'string' && slice.houseFile ? slice.houseFile.slice(0, 2048) : null;
     floorArrivalX = null;
     doorLast = '';
@@ -15659,6 +15910,20 @@ export const homesFeature = {
    */
   homeRestSpot(x, y) {
     return restSpotAt(x, y);
+  },
+
+  /**
+   * Lane roofkeep (game.js spawnDroppedItemStack): during a Customize try, where a stack lying on the
+   * house shows on the house tried ({ x, y }), or null. Nothing is kept until the window keeps a house.
+   */
+  stackShownAt(stack, engine) {
+    return triedStackSpot(engine, stack);
+  },
+
+  /** Lane roofkeep (drops-mp-feature): the shared stacks at your own home came; those on a house since changed go onto it. */
+  homeSharedStacksHere(engine) {
+    carrySharedHere(engine);
+    return null;
   },
 
   /**

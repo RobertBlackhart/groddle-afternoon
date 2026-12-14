@@ -19333,6 +19333,13 @@ function spawnDroppedItemStack(stack, mark = '') {
   // stack the server put in at the dropper's feet - 20 as takeable.js 166-167 does).
   spr.baseY = restingStackY(stack.x, stack.y, stack);
   spr.y = spr.baseY;
+  // Lane roofkeep: during a Customize try a stack on the house shows on the house tried (drawn only).
+  const tried = features.query('stackShownAt', stack, engine);
+  if (tried && Number.isFinite(tried.x) && Number.isFinite(tried.y)) {
+    spr.x = tried.x;
+    spr.baseY = tried.y;
+    spr.y = tried.y;
+  }
   // Dropped stacks must stay legible in front of large vendors/gardens at crowded spawns.
   spr.zIndex = itemZ(stack.classTsid, 12);
   spr.worldItemId = stack.id;
