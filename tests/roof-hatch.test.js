@@ -9,13 +9,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { REACH_SPARE, ROOF_HATCH, TRIPLE_JUMP_RISE, houseHasFlatRoof, houseHatchX, roofHatchExit, towerHatchX, towerNeedsHatch, towerTopRise } from '../public/js/roof-hatch.js?v=f8767cf0';
+import { CEILING_FRAME_Y, REACH_SPARE, ROOF_HATCH, TRIPLE_JUMP_RISE, houseHasFlatRoof, houseHatchX, roofHatchExit, towerHatchX, towerNeedsHatch, towerTopRise } from '../public/js/roof-hatch.js?v=1c8a11ce';
 import { TOWER_FLAT_TOPS, towerRoofLines } from '../public/js/home-tower.js?v=cc617725';
 import { LOT_HOUSE_CHASSIS, LOT_HOUSE_ROOFS, QUARTER_HOUSES } from '../public/js/lot-houses.js?v=e9af4677';
 import { houseLines } from '../public/js/home-house.js?v=2cf3365b';
 import { runArc } from '../public/js/builder/reach-graph.js?v=93898b5e';
 import { NORMAL_BUFF, JUMP_SPEED } from '../public/js/avatar-step.js?v=85ce767e';
 import { UNREACHED_JUMP } from '../tools/ecology/build-unreached-floors.mjs';
+import { roomPieces } from '../public/js/home-wallpaper.js?v=b7f30312';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const tower = (style, top, floors) => ({ built: true, style, floors, facingRight: true, config: { floor_top: top } });
@@ -74,6 +75,25 @@ describe('where the hatch sits', () => {
     assert.ok(ROOF_HATCH.w <= 100 && ROOF_HATCH.h <= 50);
     // The box's bottom is reachTo over the floor plus its 6 px pad (js/pick.js spriteWorldHitBox).
     assert.ok(ROOF_HATCH.reachTo - 6 < 100);
+  });
+  it('hangs from the ceiling frame in a house and a Tower, on every ceiling (#1288)', () => {
+    // The frame over the ceiling ends on one line in both layouts (the ceiling strip under it vanishes on a
+    // starry or flat ceiling, so the hatch must meet the frame, not the strip's back edge).
+    for (const layout of ['house', 'tower']) {
+      const { pieces } = roomPieces({ layout, walls: Array(7).fill('wallpaper_plain'), floor: 'floor_plain', ceiling: 'darkstar_black_ceiling' }, { floorY: 620 });
+      const frame = pieces.filter((p) => p.layer === 'frame_h' && p.y + p.h < 300);
+      assert.ok(frame.length, layout);
+      for (const p of frame) assert.equal(p.y + p.h, CEILING_FRAME_Y, layout);
+    }
+    // The art's own top edge (its first opaque row) on that line, within a pixel; before it sat 25 px under it.
+    const artTop = ROOF_HATCH.y - ROOF_HATCH.h + ROOF_HATCH.h * ROOF_HATCH.artTop;
+    assert.ok(Math.abs(artTop - CEILING_FRAME_Y) <= 1, String(artTop));
+    // The reach box (home-tower-feature.js drawRoofHatch) still ends reachTo over the floor and starts at the hatch.
+    const groundY = 620;
+    const hitBelow = groundY - ROOF_HATCH.reachTo - ROOF_HATCH.y;
+    const hitH = groundY - ROOF_HATCH.reachTo - (ROOF_HATCH.y - ROOF_HATCH.h);
+    assert.equal(ROOF_HATCH.y + hitBelow, groundY - ROOF_HATCH.reachTo);
+    assert.equal(ROOF_HATCH.y + hitBelow - hitH, ROOF_HATCH.y - ROOF_HATCH.h);
   });
 });
 

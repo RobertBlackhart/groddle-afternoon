@@ -19,10 +19,15 @@ import { LOT_HOUSE_CHASSIS, lotHouseHasRoof } from './lot-houses.js?v=e9af4677';
 export const TRIPLE_JUMP_RISE = 500;
 /** The reach runs' tight-jump margin (js/builder/reach-graph.js REACH_LIMITS: the 8 px margin). */
 export const REACH_SPARE = 8;
+/** #1288: the ceiling frame's line in a house or Tower room (home-wallpaper.js roomPieces frame_h over the ceiling). */
+export const CEILING_FRAME_Y = 205;
 
 /**
  * The hatch: Tiny Speck's ceiling hole (ladder_int_hole_cover, Firebog), small, no ladder, on the top floor's
- * ceiling, its bottom `y` px down the floor's world (the ceiling tiles end at 255). The reach box runs down to
+ * ceiling, its bottom `y` px down the floor's world. #1288: it hangs from the ceiling frame's line (205 in every
+ * house and Tower room: home-wallpaper.js frame_h, the ceiling strip under it 205-255), its art's own top edge
+ * (`artTop`, the share of the picture above its first opaque row: 47 of 140 rows) on that line; at 262 it sat at
+ * the strip's back edge and, on a starry or flat ceiling that shows no strip, hung mid-wall. The reach box runs down to
  * `reachTo` px over the floor, so a player standing under it has it in reach (game.js interactReach: Enter
  * takes what is under 100 px off). In a house it keeps `clear` px from a Door, the front door and a ceiling
  * piece, and `endGap` from the room's ends.
@@ -31,7 +36,8 @@ export const ROOF_HATCH = Object.freeze({
   sprite: 'ladder_int_hole_cover',
   w: 96,
   h: 47,
-  y: 262,
+  y: 236,
+  artTop: 47 / 140,
   reachTo: 100,
   /** The way out lands this far in from a roof line's ends. */
   edge: 30,
