@@ -2856,9 +2856,14 @@
   "deployed": "2026-12-14"
  },
  "git": {
-  "commits": 6901,
+  "commits": 6903,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-14",
+    "kind": "improve",
+    "text": "Hide per-route Shortest / Streets only toggle when both routes match (#1249)"
+   },
    {
     "date": "2026-12-14",
     "kind": "new",
@@ -2973,11 +2978,6 @@
     "date": "2026-12-13",
     "kind": "fix",
     "text": "Look portraits, upgrade card art, the Snap filter thumbnail and street ends recover from a failed first load"
-   },
-   {
-    "date": "2026-12-13",
-    "kind": "fix",
-    "text": "Playing decos start playing when their timeline or strip loads late"
    }
   ]
  },
