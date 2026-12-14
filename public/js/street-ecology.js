@@ -1177,8 +1177,8 @@ export function plannedQuoinSpots(population, groups) {
  * apples and the rest keep the plain rule: any line wide enough to sample.
  */
 export const TREE_FOOTPRINT = 180;
-export const ANIMAL_BODY = Object.freeze({ piggies: 60, chickens: 38 });
-export const ANIMAL_PATROL = Object.freeze({ piggies: 90, chickens: 100 });
+export const ANIMAL_BODY = Object.freeze({ piggies: 60, chickens: 38, kitty: 44, crabs: 56, 'fire-dragons': 64 });
+export const ANIMAL_PATROL = Object.freeze({ piggies: 90, chickens: 100, kitty: 100, crabs: 90, 'fire-dragons': 90 });
 export const PLACEMENT_FOOTPRINTS = Object.freeze({
   trees: TREE_FOOTPRINT,
   gardens: 280,
@@ -1187,6 +1187,11 @@ export const PLACEMENT_FOOTPRINTS = Object.freeze({
   rocks: 120,
   piggies: ANIMAL_BODY.piggies + 2 * ANIMAL_PATROL.piggies,
   chickens: ANIMAL_BODY.chickens + 2 * ANIMAL_PATROL.chickens,
+  // #1309 (R2): feature-owned walking animals need walker footprints and perch/branch guards too,
+  // or planStreetPlacements puts Heli Kitties onto isolated narrow pillars (e.g. Gopra Byle's 90 px pillar).
+  kitty: ANIMAL_BODY.kitty + 2 * ANIMAL_PATROL.kitty,
+  crabs: ANIMAL_BODY.crabs + 2 * ANIMAL_PATROL.crabs,
+  'fire-dragons': ANIMAL_BODY['fire-dragons'] + 2 * ANIMAL_PATROL['fire-dragons'],
   butterflies: 48,
   // Player report #210: a planned Mortar Barnacle's blister art (32-39 px a frame) and a little floor round it.
   'resource:mortar_barnacle': 60,
@@ -1301,7 +1306,7 @@ export function shrineFlatAt(platforms, spot, footprint = PLACEMENT_FOOTPRINTS.s
  * rock keeps its index, a Piggy its home.
  */
 export const BIG_THING_MAX_SLOPE = 0.3;
-export const BIG_THING_GROUPS = Object.freeze(['trees', 'rocks', 'vendor', 'shrine', 'piggies', 'chickens', 'furnitureMailbox']);
+export const BIG_THING_GROUPS = Object.freeze(['trees', 'rocks', 'vendor', 'shrine', 'piggies', 'chickens', 'kitty', 'crabs', 'fire-dragons', 'furnitureMailbox']);
 
 /**
  * Hand-ruled floors a big thing may take though steeper than BIG_THING_MAX_SLOPE, by street and
@@ -1485,7 +1490,7 @@ export const BRANCH_ART_SLACK = Object.freeze({ above: 12, below: 4 });
 export const WHOLE_TREE_ART = /(^|_)(tree_coniferous|heights_coniferous)/i;
 export const WHOLE_TREE_CROWN = Object.freeze({ half: 0.4, from: 0.3 });
 export const BRANCH_FREE_GROUPS = Object.freeze([
-  'trees', 'rocks', 'vendor', 'shrine', 'gardens', 'raceDispenser', 'piggies', 'chickens', 'crabs',
+  'trees', 'rocks', 'vendor', 'shrine', 'gardens', 'raceDispenser', 'piggies', 'chickens', 'kitty', 'crabs', 'fire-dragons',
   'furnitureStone', 'furnitureMailbox', 'furnitureBoard',
   'resource:peat_1', 'resource:dirt_pile', 'resource:paper_tree',
 ]);

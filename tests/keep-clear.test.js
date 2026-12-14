@@ -45,7 +45,7 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=1110203e';
+} from '../public/js/street-ecology.js?v=61419cb3';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { SHRINE_SPOTS } from '../public/js/shrine-spots-data.js?v=95895eac';
 import { parallaxLayerOffset } from '../public/js/street-render.js?v=a1ab77b4';
@@ -181,7 +181,7 @@ describe('the planner keeps doors clear', () => {
 describe('walking animals', () => {
   it('walk as far as game.js lets them, and no further than their floor', () => {
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
-    assert.deepEqual({ ...ANIMAL_PATROL }, { piggies: 90, chickens: 100 });
+    assert.deepEqual({ ...ANIMAL_PATROL }, { piggies: 90, chickens: 100, kitty: 100, crabs: 90, 'fire-dragons': 90 });
     assert.match(game, /spr\.range = ANIMAL_PATROL\.piggies;/);
     assert.match(game, /spr\.range = ANIMAL_PATROL\.chickens;/);
     assert.match(game, /if \(p\) \{ spr\.x = p\.x; spr\.y = p\.y; spr\.baseX = p\.x; spr\.range = animalPatrolRange\('piggies', p\.room\); \}/);

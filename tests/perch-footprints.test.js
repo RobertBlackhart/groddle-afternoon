@@ -29,10 +29,10 @@ import {
   streetReservedSpots,
   measuredTreeSpots,
   measuredWoodTreeSpots,
-} from '../public/js/street-ecology.js?v=1110203e';
+} from '../public/js/street-ecology.js?v=61419cb3';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { SHRINE_SHEETS } from '../public/js/shrine-variants.js?v=9ce5c248';
-import { adoptedPlan } from '../public/js/features/patches-feature.js?v=dd353af5';
+import { adoptedPlan } from '../public/js/features/patches-feature.js?v=f06d0351';
 import { createPlot } from '../public/js/patches.js?v=a3e1d6e9';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
@@ -65,7 +65,8 @@ describe('the footprints', () => {
     // Jellisac's sack and a Peat Bog's whole mound (reports #249, #250). The placements audit (2026-11-12):
     // a Dirt Pile's mound, an Ice Nubbin, a Dust Trap, a Paper Tree's trunk, a Visiting Stone and a mailbox's stand.
     assert.deepEqual({ ...PLACEMENT_FOOTPRINTS }, {
-      trees: 180, gardens: 280, vendor: 106, shrine: 118, rocks: 120, piggies: 240, chickens: 238, butterflies: 48,
+      trees: 180, gardens: 280, vendor: 106, shrine: 118, rocks: 120, piggies: 240, chickens: 238,
+      kitty: 244, crabs: 236, 'fire-dragons': 244, butterflies: 48,
       'resource:mortar_barnacle': 60, 'resource:jellisac': 60, 'resource:peat_1': 180,
       'resource:dirt_pile': 150, 'resource:ice_knob': 60, 'resource:dust_trap': 60, 'resource:paper_tree': 80, furnitureStone: 90,
       furnitureMailbox: 60,
