@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { FURNITURE_STORE } from '../public/js/homes-catalog.js?v=021ff424';
+import { FURNITURE_STORE } from '../public/js/homes-catalog.js?v=de3498d9';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const read = (rel) => readFileSync(join(pub, rel), 'utf8');

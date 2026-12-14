@@ -19,7 +19,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
-import { streetSoundsFor } from '../public/js/street-sounds-mp.js?v=2423220e';
+import { streetSoundsFor } from '../public/js/street-sounds-mp.js?v=d1aa3a3e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public', 'assets', 'streets');

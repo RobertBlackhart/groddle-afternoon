@@ -101,6 +101,7 @@ import {
   interrogationStreet,
 } from '../public/js/interrogation-room.js?v=f621c3b9';
 import { BDAY_ARRIVE, BDAY_TSID, birthdayIndexEntry, birthdayStreet } from '../public/js/birthday-party.js?v=2505079e';
+import { TESTER_LAB_ARRIVE, TESTER_LAB_TSID, testerLabIndexEntry, testerLabStreet } from '../public/js/tester-lab.js?v=e5596d40';
 import {
   EZ_COOKIN_TSID,
   PRACTICE_FLAMINGO,
@@ -326,6 +327,15 @@ function indexRow(tsid, row) {
   if (!at?.snapped) throw new Error('no floor under the birthday room arrival');
   put(`${BDAY_TSID}.json`, `${JSON.stringify(room)}\n`);
   indexRow(BDAY_TSID, birthdayIndexEntry(room));
+}
+
+// The Testers' Lab: widened dark-room hangout for testers (>25 pts) and admins.
+{
+  const room = testerLabStreet();
+  const at = arrivalInTarget(room, TESTER_LAB_ARRIVE.x, TESTER_LAB_ARRIVE.y - 4);
+  if (!at?.snapped) throw new Error("no floor under The Testers' Lab arrival");
+  put(`${TESTER_LAB_TSID}.json`, `${JSON.stringify(room)}\n`);
+  indexRow(TESTER_LAB_TSID, testerLabIndexEntry(room));
 }
 
 // The practice streets: closed streets, the start (123, -958) falling onto the lane.

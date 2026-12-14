@@ -21,8 +21,9 @@
  *   research/art-briefs/devlook-2026-12-12/drop/) and accepted by Austin on 2026-12-12, cut to CODE_ART's sizes
  *   (alpha-trimmed, Lanczos); swapping it is a file drop (same names and sizes).
  */
-import { GROUND_POSE, groundSeat, groundSitBlock } from './sit-lie.js?v=e0b14531';
+import { GROUND_POSE, groundSeat, groundSitBlock } from './sit-lie.js?v=ab394567';
 import { teamPreview } from './patch-hoodie.js?v=e7d132ae';
+import { testerLabPreview } from './tester-lab.js?v=e5596d40';
 
 /** The laptop sit's seat id (online, the seat message's f; groddle-afternoon-server seats.go codeSeat). */
 export const CODE_SEAT_ID = 'code';
@@ -81,12 +82,13 @@ export const CODE_FX = Object.freeze({
 });
 
 /**
- * PURE: whether this player may use /code: online when the site said they are on the team (groddle/v1/me
- * `team`, in the boot data), or the solo QA preview (js/patch-hoodie.js teamPreview). Never otherwise.
+ * PURE: whether this player may use /code: online when the site said they are on the team,
+ * an admin, or have Testers' Lab access (groddle/v1/me `team` / `testerLab` / `admin` in boot data),
+ * or solo QA preview (?teamlook=1 on localhost or ?qa=testerlab).
  */
 export function codeAllowed(engine, boot = globalThis.GRODDLE_MP_BOOT, opts = {}) {
-  if (engine?.mode === 'multiplayer') return boot?.team === true;
-  return teamPreview(engine, opts);
+  if (engine?.mode === 'multiplayer') return boot?.team === true || boot?.testerLab === true || boot?.admin === true;
+  return teamPreview(engine, opts) || testerLabPreview(engine, opts);
 }
 
 /** PURE: the laptop sit at feet x, y facing 1 right or -1 left (groundSeat with its own id). */

@@ -78,6 +78,7 @@ export const OWNED_STREETS = Object.freeze({
   GNVV9IM8PL4301V: 'summers-day',
   GNVD57N9ERF3TNH: 'greedy-street-spirit',
   GIFH2AKJ5I735SV: 'winter-walk', GIFNNTRK1073PQ6: 'winter-walk',
+  GIFTESTERSLAB01: 'tester-lab',
 });
 
 export function streetOwner(tsid) {

@@ -32,8 +32,8 @@ import {
   startBlockedReason,
   tryAgainBlockedTip,
 } from '../public/js/features/quest-offers-feature.js?v=c662ee03';
-import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=d2ac3ee1';
-import { PARTY_SPACES, PARTY_TEXT } from '../public/js/party-spaces.js?v=8cae3d19';
+import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=5c4d144b';
+import { PARTY_SPACES, PARTY_TEXT } from '../public/js/party-spaces.js?v=af80fcd3';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');

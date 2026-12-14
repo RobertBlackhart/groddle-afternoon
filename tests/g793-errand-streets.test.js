@@ -20,7 +20,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { pickRandomTeleport } from '../public/js/funpickle.js?v=95796317';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=47a6bbe0';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=347cd46e';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=02ebe69e';
 
 const PUB = new URL('../public/', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, PUB), 'utf8');

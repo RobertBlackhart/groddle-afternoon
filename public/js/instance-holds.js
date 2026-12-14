@@ -15,7 +15,7 @@
  * Holds that are a place to be, not something being done (party-spaces-feature HOLD; the birthday
  * party's room, birthday-party-feature HOLD: lane bdayfun, so its guests snap, eat their slice and emote).
  */
-export const PLACE_HOLDS = Object.freeze(['party', 'birthday']);
+export const PLACE_HOLDS = Object.freeze(['party', 'birthday', 'tester_lab']);
 
 /**
  * Lane homehold (2026-12-12): a place hold is its own street's. A trip from there into a scene

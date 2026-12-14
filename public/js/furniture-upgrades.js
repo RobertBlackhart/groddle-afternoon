@@ -204,7 +204,7 @@ export function upgradeVerb(piece) {
  * { id ('0' = base), label, credits, currants (its price, 0 when free or
  * owned), owned, current, paid (bought with currants), art, isNew, text }.
  */
-export function listUpgrades(piece, baseLabel = '') {
+export function listUpgrades(piece, baseLabel = '', { includeHidden = false } = {}) {
   const def = FURNITURE_UPGRADES[piece?.classTsid];
   if (!def) return [];
   const current = cleanUpgradeId(piece.classTsid, piece.upgradeId) || '0';
@@ -214,8 +214,8 @@ export function listUpgrades(piece, baseLabel = '') {
   }
   for (const [id, row] of Object.entries(def.upgrades)) {
     if (!row.art) continue;
-    if (!row.visible && id !== current) continue;
-    rows.push({ id, label: row.name, credits: row.credits, art: row.art, isNew: Boolean(row.isNew) });
+    if (!row.visible && !includeHidden && id !== current) continue;
+    rows.push({ id, label: row.name, credits: row.credits, art: row.art, isNew: Boolean(row.isNew), ...(!row.visible ? { labOnly: true } : {}) });
   }
   for (const row of rows) {
     row.owned = pieceOwns(piece, row.id);
@@ -267,8 +267,8 @@ export function saveButtonText(piece, option, { currants = 0 } = {}) {
  * there). Either way upgrade_history records it, so the piece owns it after.
  * @returns {{ ok: boolean, msg?: string, reason?: string, id?: string, name?: string, cost?: number }}
  */
-export function applyUpgrade(piece, id, { now = Date.now(), baseLabel = '', currants = 0 } = {}) {
-  const option = listUpgrades(piece, baseLabel).find((row) => row.id === String(id));
+export function applyUpgrade(piece, id, { now = Date.now(), baseLabel = '', currants = 0, includeHidden = false } = {}) {
+  const option = listUpgrades(piece, baseLabel, { includeHidden }).find((row) => row.id === String(id));
   if (!option) return { ok: false, reason: 'invalid', msg: UPGRADE_TEXT.invalid };
   const current = cleanUpgradeId(piece.classTsid, piece.upgradeId) || '0';
   if (option.id === current) return { ok: false, reason: 'already', msg: UPGRADE_TEXT.already };

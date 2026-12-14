@@ -18,7 +18,7 @@
  */
 
 import { hallPieceIndex, hallPieceUrl, isHallPiece, lookPiecePrefix } from './group-hall-style.js?v=d0fdbcb9';
-import { WALLPAPER_MAPS, WALLPAPER_PIECES } from './home-wallpaper-art.js?v=c880506b';
+import { WALLPAPER_MAPS, WALLPAPER_PIECES } from './home-wallpaper-art.js?v=a8b5d165';
 import { ROOF_TOP, isRoofTopPiece, roofTopRows, roofTopUrl } from './house-roof-top.js?v=f4dee98d';
 
 export const PIECE_DIR = 'assets/homes/wallpaper/';

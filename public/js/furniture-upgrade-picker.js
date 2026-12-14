@@ -25,7 +25,7 @@
  * applies the choice.
  */
 
-import { listHasPaid, listUpgrades, purseText, saveButtonText, UPGRADE_TEXT } from './furniture-upgrades.js?v=a54721fb';
+import { listHasPaid, listUpgrades, purseText, saveButtonText, UPGRADE_TEXT } from './furniture-upgrades.js?v=00304ffb';
 import { animateStyleImg } from './furniture-anim-img.js?v=56c314c2';
 
 /** The in-place column's width (FurnUpgradeDialog.as 643-646: 572 - 250 - 10 - 20). */
@@ -75,6 +75,7 @@ const CSS = `
 .furn-upgrade .fu-tile .fu-price{color:var(--c-sand-51b)}
 .furn-upgrade .fu-tile.paid .fu-price{color:var(--c-umber-49);font-weight:700}
 .furn-upgrade .fu-tile .fu-new{position:absolute;left:4px;top:3px;font-size:var(--fs-2xs);font-weight:700;background:var(--accent);color:var(--text-inverse);border-radius:var(--radius-sm);padding:0 var(--sp-2)}
+.furn-upgrade .fu-tile .fu-lab{position:absolute;right:4px;top:3px;font-size:var(--fs-2xs);font-weight:700;background:#2f5d8a;color:#eef7ff;border-radius:var(--radius-sm);padding:0 var(--sp-2)}
 .furn-upgrade footer{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-4);padding:var(--sp-4) var(--sp-6) var(--sp-5);border-top:1px solid color-mix(in srgb, var(--c-umber-41) 12%, transparent)}
 .furn-upgrade footer button{border:1px solid color-mix(in srgb, var(--c-umber-41) 20%, transparent);background:var(--surface-bright);border-radius:var(--radius-md);padding:var(--sp-3) 11px;font-size:var(--fs-sm);font-weight:700;color:var(--text-brown);cursor:pointer}
 .furn-upgrade footer button.primary{background:var(--c-blue-63);border-color:var(--c-blue-63);color:var(--text-inverse)}
@@ -143,7 +144,7 @@ export function upgradePickerState() {
  */
 export function openUpgradePicker(opts) {
   if (!ensureRoot()) return false;
-  const options = listUpgrades(opts.piece, opts.baseLabel);
+  const options = listUpgrades(opts.piece, opts.baseLabel, { includeHidden: Boolean(opts.includeHidden) });
   current = { ...opts, options, chosen: options.find((row) => row.current) || null };
   render();
   root.hidden = false;
@@ -259,6 +260,7 @@ function render() {
     onclick: () => chooseUpgrade(option.id),
   }, [
     option.isNew ? el('span', { class: 'fu-new', text: 'NEW' }) : null,
+    option.labOnly ? el('span', { class: 'fu-lab', text: 'Lab' }) : null,
     el('img', { ...artImgAttrs(artPath(option)), alt: '', loading: 'lazy' }),
     el('span', { class: 'fu-label', text: option.label }),
     el('span', { class: 'fu-price', text: option.text }),

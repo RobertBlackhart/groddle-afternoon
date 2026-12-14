@@ -36,7 +36,7 @@ import { liveRecipe, loadItem, retiredRecipe } from './build-recipes.mjs';
 import { encodeLosslessWebp } from './tools/webp-lossless.mjs';
 import { basePlats, itemLines, surfaceTop } from './tools/furniture-upgrades/build.mjs';
 import { stageFoot } from './tools/swf-stage.mjs';
-import { finishShown } from './tools/home-wallpaper/configs.mjs';
+import { finishShown, isLabOnlyFinish } from './tools/home-wallpaper/configs.mjs';
 import { SNAP_FRAME_ART_H, SNAP_FRAME_ART_W } from './tools/snap-frame/build.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -323,6 +323,7 @@ function buildTextures() {
             costCredits: Number(v.cost_credits) || 0,
             isDefault: v.is_default === true,
             isSubscriber: v.is_subscriber === true,
+            ...(isLabOnlyFinish(kind, key) ? { labOnly: true } : {}),
           },
         ])
     );

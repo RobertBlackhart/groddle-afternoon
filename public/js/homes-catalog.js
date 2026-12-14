@@ -2134,6 +2134,15 @@ export const HOME_TEXTURE_CONFIGS = Object.freeze({
       "isDefault": false,
       "isSubscriber": false
     },
+    "test_greenhouse_ceiling": {
+      "key": "test_greenhouse_ceiling",
+      "name": "Test Greenhouse Ceiling",
+      "category": null,
+      "costCredits": 0,
+      "isDefault": false,
+      "isSubscriber": false,
+      "labOnly": true
+    },
     "starter_crappy_ceiling": {
       "key": "starter_crappy_ceiling",
       "name": "Unfinished Ceiling",

@@ -3,8 +3,8 @@ import { describe, it } from 'node:test';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { HOME_TEXTURE_CONFIGS } from '../public/js/homes-catalog.js?v=021ff424';
-import { WALLPAPER_MAPS, WALLPAPER_PIECES } from '../public/js/home-wallpaper-art.js?v=c880506b';
+import { HOME_TEXTURE_CONFIGS } from '../public/js/homes-catalog.js?v=de3498d9';
+import { WALLPAPER_MAPS, WALLPAPER_PIECES } from '../public/js/home-wallpaper-art.js?v=a8b5d165';
 import {
   GRODDLE_FRAME,
   PIECE_DIR,
@@ -18,7 +18,7 @@ import {
   swatchPiece,
   towerWallField,
   wallTargetAt,
-} from '../public/js/home-wallpaper.js?v=043a51d9';
+} from '../public/js/home-wallpaper.js?v=9128e201';
 import {
   INTERIOR,
   TOWER_ROOM,
@@ -29,7 +29,7 @@ import {
   normalizeHomeDecorState,
   setHomeTexture,
   wallSlots,
-} from '../public/js/home-decor.js?v=96f554d3';
+} from '../public/js/home-decor.js?v=96caa10d';
 import { TOWER_GEO } from '../public/js/home-tower.js?v=cc617725';
 
 const root = join(import.meta.dirname, '..');

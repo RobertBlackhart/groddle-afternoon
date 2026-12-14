@@ -113,11 +113,11 @@ import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import { animalStatusLabel } from '../animals.js?v=26f6b712';
 import { LOCAL_STATES } from '../shared-quoins.js?v=393445d8';
-import { publicStreet } from '../shared-street.js?v=489cf03c';
+import { publicStreet } from '../shared-street.js?v=fa289168';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=604806de';
 import { VERB_RESPONSE_POOLS } from '../verb-responses-data.js?v=0777b59b';
 import { captureVerbState, insideStickWindow, isFoodItem, itemLabel, herdHomeKey } from '../animal-husbandry.js?v=c6c532b8';
-import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=bf7685e1';
+import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=5fc39523';
 import { ANIMAL_BODY, ANIMAL_PATROL, TREE_FOOTPRINT } from '../street-ecology.js?v=be4276ac';
 import {
   CHECK_ON_REMOVE,

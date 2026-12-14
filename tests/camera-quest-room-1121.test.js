@@ -20,7 +20,7 @@ const read = (f) => readFileSync(join(pub, f), 'utf8');
 const listeners = {};
 globalThis.window ||= { addEventListener: (t, fn) => { (listeners[t] ||= []).push(fn); }, removeEventListener() {} };
 const { cameraModeFeature: F } = await import('../public/js/features/camera-mode-feature.js?fresh=1121');
-const { holdKeepsBusy } = await import('../public/js/instance-holds.js?v=7ef78aff');
+const { holdKeepsBusy } = await import('../public/js/instance-holds.js?v=948e5bf6');
 const { snapStreet } = await import('../public/js/snaps.js?v=91c14a74');
 
 const data = {};

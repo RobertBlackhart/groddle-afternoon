@@ -102,6 +102,12 @@
     "right": "starter_crappy_ceiling",
     "swatch": "starter_crappy_ceiling_swatch"
    },
+   "test_greenhouse_ceiling": {
+    "left": "test_greenhouse_ceiling_left",
+    "main": "test_greenhouse_ceiling",
+    "right": "test_greenhouse_ceiling_right",
+    "swatch": "test_greenhouse_ceiling_swatch"
+   },
    "turquoise_stucco": {
     "left": "turquoise_stucco_ceiling",
     "main": "turquoise_stucco_ceiling",
@@ -11309,6 +11315,98 @@
    ],
    "swf_sha": "c6c99b95f263252f",
    "tiles": true
+  },
+  "test_greenhouse_ceiling": {
+   "bundle": "home_wallpaper",
+   "bytes_2x": 1504,
+   "bytes_3x": 2296,
+   "err_2x": 2.29,
+   "err_3x": 2.03,
+   "frames": 1,
+   "gain_3x": 27.0,
+   "lossless_2x": false,
+   "lossless_3x": false,
+   "sealed": true,
+   "sha_2x": "4063c11716661615",
+   "sha_3x": "defd39348bc5892c",
+   "size": [
+    150,
+    63
+   ],
+   "stage": [
+    151.0,
+    50.2
+   ],
+   "swf_sha": "468b1d054b85a303",
+   "tiles": true
+  },
+  "test_greenhouse_ceiling_left": {
+   "bundle": "home_wallpaper",
+   "bytes_2x": 2074,
+   "bytes_3x": 3098,
+   "err_2x": 3.0,
+   "err_3x": 2.55,
+   "frames": 1,
+   "gain_3x": 15.0,
+   "lossless_2x": false,
+   "lossless_3x": false,
+   "sealed": true,
+   "sha_2x": "a3e2f4e169a22358",
+   "sha_3x": "f890919f5a8c4a30",
+   "size": [
+    150,
+    63
+   ],
+   "stage": [
+    151.0,
+    50.2
+   ],
+   "swf_sha": "673cd0e213ed3cdd",
+   "tiles": true
+  },
+  "test_greenhouse_ceiling_right": {
+   "bundle": "home_wallpaper",
+   "bytes_2x": 2290,
+   "bytes_3x": 3460,
+   "err_2x": 3.18,
+   "err_3x": 2.74,
+   "frames": 1,
+   "gain_3x": 28.0,
+   "lossless_2x": false,
+   "lossless_3x": false,
+   "sealed": true,
+   "sha_2x": "f81c4c7da737d47a",
+   "sha_3x": "0e72ef811bf4fe3b",
+   "size": [
+    150,
+    63
+   ],
+   "stage": [
+    151.0,
+    50.2
+   ],
+   "swf_sha": "6d9ec249db825689",
+   "tiles": true
+  },
+  "test_greenhouse_ceiling_swatch": {
+   "bundle": "home_wallpaper",
+   "bytes_2x": 390,
+   "err_2x": 2.28,
+   "frames": 1,
+   "gain_3x": 63.0,
+   "lossless_2x": false,
+   "sealed": false,
+   "sha_2x": "4284737301e610d1",
+   "size": [
+    50,
+    50
+   ],
+   "stage": [
+    50.0,
+    50.0
+   ],
+   "swf_sha": "24d7558677355dae",
+   "tiles": false
   },
   "towerbase_ceiling": {
    "bundle": "home_tower",

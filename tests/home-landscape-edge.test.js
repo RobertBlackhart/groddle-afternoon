@@ -20,13 +20,13 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 
-import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=021ff424';
-import { YARD_SEGMENT_W, HOUSE_LOT_W } from '../public/js/home-cultivation.js?v=3a40bdcd';
-import { interiorWidth } from '../public/js/home-decor.js?v=96f554d3';
+import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=de3498d9';
+import { YARD_SEGMENT_W, HOUSE_LOT_W } from '../public/js/home-cultivation.js?v=9f99f2af';
+import { interiorWidth } from '../public/js/home-decor.js?v=96caa10d';
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=c103372c';
 import { cameraLocationViewWidth, cameraTargetX } from '../public/js/movement.js?v=e06f4800';
 import { LANDSCAPE_VIEW_W, cameraEnds, landscapeWindow, rowRange } from '../public/js/landscape-reach.js?v=a64bdda6';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape, landscapeItemHalf } from '../public/js/features/homes-feature.js?v=75ac9d47';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape, landscapeItemHalf } from '../public/js/features/homes-feature.js?v=7f50e7dc';
 import { buildNeighbourBackground } from '../public/js/features/neighbour-scene.js?v=b4914a10';
 import { NEIGHBOUR_SCENE } from '../public/js/neighbours.js?v=13f35acd';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';

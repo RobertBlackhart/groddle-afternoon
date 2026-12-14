@@ -20,7 +20,7 @@
 import { HALL_STREET_JOBS } from './group-hall-street.js?v=65d1a9e3';
 import { hallArt } from './group-hall-upgrades.js?v=89a8ef1e';
 import { LIBRARY_KIT } from './group-hall-furniture.js?v=79a83af8';
-import { createHomeDecorState, furnitureSize, placeFurniture, frontSink, restY } from './home-decor.js?v=96f554d3';
+import { createHomeDecorState, furnitureSize, placeFurniture, frontSink, restY } from './home-decor.js?v=96caa10d';
 import { skyLook } from './sky-clock.js?v=71c400e9';
 
 /** The reading room's street id (the realtime server's group_hall_library.go hallLibPrefix). */

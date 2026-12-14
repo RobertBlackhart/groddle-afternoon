@@ -202,7 +202,7 @@ export function createWalkMode(ctx) {
     if (!s) return null;
     const key = `${ctx.streetId()}|${ctx.version()}`;
     if (world && worldFor === key) return world;
-    if (!reach) reach = await import('./reach-graph.js?v=b56b0b54');
+    if (!reach) reach = await import('./reach-graph.js?v=77db0084');
     world = reach.streetWorld(s);
     worldFor = key;
     return world;

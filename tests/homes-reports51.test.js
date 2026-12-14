@@ -6,12 +6,12 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { END_SEAM, roomPieces } from '../public/js/home-wallpaper.js?v=043a51d9';
-import { WALLPAPER_MAPS } from '../public/js/home-wallpaper-art.js?v=c880506b';
-import { DOCK_GAP, DOCK_W, dockedPickerSpot } from '../public/js/furniture-upgrade-picker.js?v=3741d7df';
+import { END_SEAM, roomPieces } from '../public/js/home-wallpaper.js?v=9128e201';
+import { WALLPAPER_MAPS } from '../public/js/home-wallpaper-art.js?v=a8b5d165';
+import { DOCK_GAP, DOCK_W, dockedPickerSpot } from '../public/js/furniture-upgrade-picker.js?v=4d11c0cd';
 import { filterSwatches, swatchFilters } from '../public/js/ui/home-builder.js?v=62ef89c1';
-import { listTextures } from '../public/js/home-decor.js?v=96f554d3';
-import { salePlacementKey } from '../public/js/home-street-mp.js?v=d4a97acc';
+import { listTextures } from '../public/js/home-decor.js?v=96caa10d';
+import { salePlacementKey } from '../public/js/home-street-mp.js?v=31a6b70e';
 import { beginHomeVisit, createHomeState, imagineHome } from '../public/js/homes.js?v=16ecdbd2';
 
 const root = join(import.meta.dirname, '..');

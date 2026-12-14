@@ -35,7 +35,7 @@ import { fileURLToPath } from 'node:url';
 import { GAME_DIR } from './repos.mjs';
 
 import { SPICE_CLASSES } from '../public/js/pack-slots-data.js?v=800f664c';
-import { PARTY_SPACES } from '../public/js/party-spaces.js?v=8cae3d19';
+import { PARTY_SPACES } from '../public/js/party-spaces.js?v=af80fcd3';
 import { isStandable, platformYAt, platformsScreen, worldToScreen } from '../public/js/street-model.js?v=7d91398b';
 
 const LOCATIONS = process.env.GRODDLE_LOCATION_XML || join(GAME_DIR, '..', 'streets/mnt/stos/location_data');

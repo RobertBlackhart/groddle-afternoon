@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { CULT_REMOVE_TABLES, removeDropTable } from '../public/js/home-cultivation.js?v=3a40bdcd';
-import { CULTIVATION_CLASSES } from '../public/js/homes-catalog.js?v=021ff424';
+import { CULT_REMOVE_TABLES, removeDropTable } from '../public/js/home-cultivation.js?v=9f99f2af';
+import { CULTIVATION_CLASSES } from '../public/js/homes-catalog.js?v=de3498d9';
 import { DROP_TABLES, rollDropTable } from '../public/js/drop-tables.js?v=1ed0b596';
 
 const root = join(import.meta.dirname, '..');

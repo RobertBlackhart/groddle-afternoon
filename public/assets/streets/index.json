@@ -13707,6 +13707,15 @@
       "platforms": 1,
       "decos": 76,
       "reconstructed": true
+    },
+    "GIFTESTERSLAB01": {
+      "label": "The Testers' Lab",
+      "file": "assets/streets/GIFTESTERSLAB01.json",
+      "hubId": "67",
+      "hubName": "",
+      "platforms": 1,
+      "decos": 14,
+      "reconstructed": true
     }
   }
 }

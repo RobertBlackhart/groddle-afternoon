@@ -19,7 +19,7 @@ import { readImage, resize } from '../tools/builder/art-image.mjs';
 import { FURNITURE_ANIM } from '../public/js/furniture-anim-data.js?v=bdb23c9e';
 import { BASE_ANIM_ID, furnitureAnim } from '../public/js/furniture-anim-core.js?v=45e692ad';
 import { ITEM_ANIM } from '../public/js/item-anim-data.js?v=3e298536';
-import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=021ff424';
+import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=de3498d9';
 
 const ROOT = join(import.meta.dirname, '..');
 /** item-anim.js's module key, read from the file so the test imports the module the game does. */

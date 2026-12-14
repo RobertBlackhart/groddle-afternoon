@@ -17,7 +17,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { WALLPAPER_MAPS } from '../public/js/home-wallpaper-art.js?v=c880506b';
+import { WALLPAPER_MAPS } from '../public/js/home-wallpaper-art.js?v=a8b5d165';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = join(root, 'public', 'assets', 'homes', 'wallpaper');

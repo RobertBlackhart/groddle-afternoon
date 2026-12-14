@@ -13,7 +13,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { RECIPE_CATALOG, canCraft, craftRecipe, listRecipesForTool, loadRecipeCatalogFromFile } from '../public/js/making.js?v=cc4c95e1';
 import { createInventory, countItem } from '../public/js/inventory.js?v=222eac99';
-import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=021ff424';
+import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=de3498d9';
 import { TURNED_BACK_ON, loadRecipes } from '../build-recipes.mjs';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { GSJS } from '../tools/catalog/build.mjs';

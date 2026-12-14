@@ -5,11 +5,12 @@ import { normalizeToolConditionState, syncToolCopies } from './tools.js?v=2c6214
 import { normalizeSkillState } from './skills.js?v=1e9f9d46';
 import { normalizeFoodState } from './food.js?v=06e8bbf3';
 import { createGhostQuestState } from './ghost-quest.js?v=98babb85';
-import { normalizeParadiseState } from './paradise-flight.js?v=1d3ce543';
+import { normalizeParadiseState } from './paradise-flight.js?v=f6da0c43';
 import { normalizeFeatSnapshot } from './feats.js?v=f6c3b551';
 import { normalizeEmotionalBearState } from './emotional-bear.js?v=982d25a0';
 import { normalizeHomeState } from './homes.js?v=16ecdbd2';
 import { normalizeMailboxState } from './mailbox.js?v=27d31a3a';
+import { normalizeTesterLabState } from './tester-lab.js?v=e5596d40';
 import { normalizeFeatureSlices } from './feature-host.js?v=0f3aaf0e';
 import { adoptHiddenSums, normalizeQuestOfferState } from './quest-offers.js?v=a2a545cf';
 import { cleanBuild } from './save-build.js?v=588eae75';
@@ -323,6 +324,7 @@ export function normalizeSystemsSnapshot(seed = {}) {
     emotionalBear: normalizeEmotionalBearState(seed?.emotionalBear),
     home: normalizeHomeState(seed?.home),
     mailbox: normalizeMailboxState(seed?.mailbox),
+    testerLab: normalizeTesterLabState(seed?.testerLab),
     features: normalizeFeatureSlices(seed?.features),
   };
 }
@@ -508,6 +510,7 @@ export function restorePlayerSave(snapshot, inventory, player, targets = {}) {
   replace(targets.emotionalBear, normalized.systems.emotionalBear);
   replace(targets.home, normalized.systems.home);
   replace(targets.mailbox, normalized.systems.mailbox);
+  replace(targets.testerLab, normalized.systems.testerLab);
   replace(targets.features, normalized.systems.features);
   replace(targets.world, normalized.world);
   return true;

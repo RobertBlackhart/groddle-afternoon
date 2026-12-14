@@ -2,10 +2,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { HOME_TEXTURE_CONFIGS } from '../public/js/homes-catalog.js?v=021ff424';
-import { WALLPAPER_MAPS, WALLPAPER_PIECES } from '../public/js/home-wallpaper-art.js?v=c880506b';
-import { ceilingSprite, roomPieces, swatchPiece } from '../public/js/home-wallpaper.js?v=043a51d9';
-import { createHomeDecorState, listTextures, setHomeTexture, textureCategory } from '../public/js/home-decor.js?v=96f554d3';
+import { HOME_TEXTURE_CONFIGS } from '../public/js/homes-catalog.js?v=de3498d9';
+import { WALLPAPER_MAPS, WALLPAPER_PIECES } from '../public/js/home-wallpaper-art.js?v=a8b5d165';
+import { ceilingSprite, roomPieces, swatchPiece } from '../public/js/home-wallpaper.js?v=9128e201';
+import { createHomeDecorState, listTextures, setHomeTexture, textureCategory } from '../public/js/home-decor.js?v=96caa10d';
 import { filterSwatches, swatchFilters } from '../public/js/ui/home-builder.js?v=62ef89c1';
 
 const root = join(import.meta.dirname, '..');
@@ -32,9 +32,11 @@ describe('G400: the hidden home finishes whose art survives are in Decorate', ()
     }
   });
 
-  it('leaves the test asset out', () => {
-    assert.equal(HOME_TEXTURE_CONFIGS.ceilings.test_greenhouse_ceiling, undefined);
-    assert.equal(WALLPAPER_MAPS.ceilings.test_greenhouse_ceiling, undefined);
+  it('keeps the test ceiling lab-only (omitted from Decorate and refused until unlocked)', () => {
+    assert.equal(HOME_TEXTURE_CONFIGS.ceilings.test_greenhouse_ceiling?.labOnly, true);
+    assert.equal(listTextures('ceiling').some((r) => r.key === 'test_greenhouse_ceiling'), false);
+    assert.equal(listTextures('ceiling', { includeLab: true }).some((r) => r.key === 'test_greenhouse_ceiling'), true);
+    assert.ok(WALLPAPER_MAPS.ceilings.test_greenhouse_ceiling);
   });
 
   it('draws each from its recovered pieces and swatch', () => {
@@ -95,6 +97,6 @@ describe('G400: the hidden home finishes whose art survives are in Decorate', ()
         assert.equal(HOME_TEXTURE_CONFIGS[kind][key].costCredits, Number(cfg[kind][key].cost_credits), key);
       }
     }
-    assert.equal(cfg.ceilings.test_greenhouse_ceiling.shown, false);
+    assert.equal(cfg.ceilings.test_greenhouse_ceiling.labOnly, true);
   });
 });

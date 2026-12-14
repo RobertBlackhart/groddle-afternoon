@@ -58,13 +58,13 @@ import { createMinnAccount } from '../minn-account.js?v=16913e0d';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=4729e803';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=474ad07e';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=75ac9d47';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=7f50e7dc';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=9de2c0d1';
-import { homeStreetLayout } from '../home-cultivation.js?v=3a40bdcd';
+import { homeStreetLayout } from '../home-cultivation.js?v=9f99f2af';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=47a6bbe0';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
-import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=1f16f97c';
+import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=f08f128c';
 import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=dd4bbaf5';
 import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=2b009918';
 import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=313c61fb';
@@ -121,7 +121,7 @@ import {
 } from '../quarter.js?v=0311cae8';
 import { isTreehouseBlock } from '../treehouse.js?v=65c0918c';
 import { homeSaleDialog } from '../home-sale.js?v=b4fb1334';
-import { buybackLine } from '../home-buyback.js?v=0e5f4a49';
+import { buybackLine } from '../home-buyback.js?v=d3f2d75c';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';

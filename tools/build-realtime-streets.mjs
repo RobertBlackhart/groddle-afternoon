@@ -31,7 +31,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
 import { PRIVATE_STREETS } from '../public/js/private-streets.js?v=e0a38930';
-import { OWNED_STREETS } from '../public/js/location-events.js?v=38d93b15';
+import { OWNED_STREETS } from '../public/js/location-events.js?v=1a32b5fb';
 import { ROOM_STREETS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { isZoneRow } from '../public/js/zone-streets.js?v=b40010d5';
 

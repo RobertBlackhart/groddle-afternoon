@@ -74,7 +74,7 @@ import { SPEECH_BUBBLE_Z } from '../fx-z.js?v=913488da';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { anchorBottomCentre } from '../sprite-feet.js?v=98e3e44a';
 import { HOME_SHOT_COPY } from '../home-shot.js?v=05e1d7f1';
-import { holdAllowsCamera } from '../instance-holds.js?v=7ef78aff';
+import { holdAllowsCamera } from '../instance-holds.js?v=948e5bf6';
 
 export const CAMERA_FEATURE_ID = 'camera-mode';
 /** getCameraAbilities: range without Eyeballery, px from the avatar. */

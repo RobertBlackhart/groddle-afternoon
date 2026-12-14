@@ -19,7 +19,7 @@ import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=533f4
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=77427d57';
 import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=bd4cee20';
 import { createInventory, countItem } from '../public/js/inventory.js?v=222eac99';
-import { PARTY_PACKS, PARTY_FULL_SECONDS, startParty } from '../public/js/party-spaces.js?v=8cae3d19';
+import { PARTY_PACKS, PARTY_FULL_SECONDS, startParty } from '../public/js/party-spaces.js?v=af80fcd3';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 
 const PACK = 'party_pack_winter_wingding';

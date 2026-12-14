@@ -15,7 +15,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { HOME_SHOT_COPY, HOME_SHOT_FRAME_KINDS, homeShotState } from '../public/js/home-shot.js?v=05e1d7f1';
-import { prepareHomeShot, renderHomeShot } from '../public/js/home-shot-render.js?v=c17ae781';
+import { prepareHomeShot, renderHomeShot } from '../public/js/home-shot-render.js?v=479d501c';
 import { TREEHOUSE, TREEHOUSE_GROUND_YARD, treehouseShotFrame } from '../public/js/treehouse.js?v=65c0918c';
 import { APARTMENT, apartmentShotFrame } from '../public/js/apartment.js?v=dd4bbaf5';
 

@@ -22,16 +22,16 @@ import { fileURLToPath } from 'node:url';
 const listeners = {};
 globalThis.window ||= { addEventListener: (t, fn) => { (listeners[t] ||= []).push(fn); }, removeEventListener() {} };
 
-const holds = await import('../public/js/instance-holds.js?v=7ef78aff');
+const holds = await import('../public/js/instance-holds.js?v=948e5bf6');
 const { cameraModeFeature: F } = await import('../public/js/features/camera-mode-feature.js?fresh=1242');
-const { FEATURES } = await import('../public/js/features/index.js?v=348aa0e1');
+const { FEATURES } = await import('../public/js/features/index.js?v=97a04437');
 const { createFeatureHost } = await import('../public/js/feature-host.js?v=0f3aaf0e');
-const { PARTY_SPACES, startParty } = await import('../public/js/party-spaces.js?v=8cae3d19');
-const { partySpacesFeature } = await import('../public/js/features/party-spaces-feature.js?v=d2ac3ee1');
-const { birthdayPartyFeature } = await import('../public/js/features/birthday-party-feature.js?v=01c5d379');
+const { PARTY_SPACES, startParty } = await import('../public/js/party-spaces.js?v=af80fcd3');
+const { partySpacesFeature } = await import('../public/js/features/party-spaces-feature.js?v=5c4d144b');
+const { birthdayPartyFeature } = await import('../public/js/features/birthday-party-feature.js?v=d5d92405');
 const { CROWNS_ID } = await import('../public/js/game-of-crowns.js?v=44ed32e6');
 const { MAYHEM_ID } = await import('../public/js/math-mayhem.js?v=9c703611');
-const { QUEST_INSTANCES_FEATURE_ID } = await import('../public/js/features/quest-instances-feature.js?v=1fe6178e');
+const { QUEST_INSTANCES_FEATURE_ID } = await import('../public/js/features/quest-instances-feature.js?v=04d1467c');
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FEATURE_DIR = join(ROOT, 'public/js/features');
@@ -40,6 +40,7 @@ const FEATURE_DIR = join(ROOT, 'public/js/features');
 const CAMERA_WITH_NO_ANSWER = {
   party: true,
   birthday: true,
+  tester_lab: true,
   [CROWNS_ID]: false,
   [MAYHEM_ID]: false,
   'hog-haul-mp': false,

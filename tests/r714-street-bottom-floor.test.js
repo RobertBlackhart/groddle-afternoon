@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NORMAL_BUFF, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=9c30e618';
 import { platformsScreen, streetHeight, streetWidth } from '../public/js/street-model.js?v=7d91398b';
-import { streetWorld } from '../public/js/builder/reach-graph.js?v=b56b0b54';
+import { streetWorld } from '../public/js/builder/reach-graph.js?v=77db0084';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const loadStreet = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));

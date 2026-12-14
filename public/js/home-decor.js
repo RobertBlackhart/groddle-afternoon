@@ -56,19 +56,19 @@ import {
   FURNITURE_STARTER_KIT,
   HOME_LIMITS,
   HOME_TEXTURE_CONFIGS,
-} from './homes-catalog.js?v=021ff424';
-import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=a54721fb';
+} from './homes-catalog.js?v=de3498d9';
+import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=00304ffb';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SHELF_LINES } from './shelf-lines-data.js?v=2300f440';
-import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=94c06b47';
+import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=cbeeccdf';
 import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=2c6214be';
 import { NO_BAG_CLASSES } from './pack-slots-data.js?v=800f664c';
-import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=1f16f97c';
+import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=f08f128c';
 import { isBagClass, stackMaxOf } from './pack-slots.js?v=cbb185c4';
 import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=a93d53c4';
-import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=d35651dc';
-import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=13edf216';
+import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=6ec5a886';
+import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=b51d77d4';
 import { SNAP_FRAME_CLASS, cleanFit, cleanSnapId } from './snap-frame.js?v=74b8dfd1';
 import { copyLightSettings } from './home-lights.js?v=ac076ac8';
 import { copyFireSetting } from './home-fireplace.js?v=d9ea6272';
@@ -662,12 +662,14 @@ function cleanKey(value) {
  * your apartment ('apartment') its own Apt Suite ones too (js/apartment-style.js; inventions:
  * apartment-room-styles). A house never takes the apartment's.
  */
-function textureOk(kind, key, place = '') {
+function textureOk(kind, key, place = '', { includeLab = false } = {}) {
   if (place === 'apartment' && isAptTexture(kind, key)) return true;
   if (place === 'hall' && isHallTexture(kind, key)) return true;
+  const row = HOME_TEXTURE_CONFIGS[TEXTURE_CONFIG_KEY[kind]]?.[key];
+  const homeOk = Boolean(row && (includeLab || !row.labOnly));
   // The Library's room (lane library408): its own wall and ceiling only; its floor, its own or the homes'.
-  if (place === 'library') return isLibraryTexture(kind, key) || (kind === 'floor' && Boolean(HOME_TEXTURE_CONFIGS[TEXTURE_CONFIG_KEY[kind]]?.[key]));
-  return Boolean(HOME_TEXTURE_CONFIGS[TEXTURE_CONFIG_KEY[kind]]?.[key]);
+  if (place === 'library') return isLibraryTexture(kind, key) || (kind === 'floor' && homeOk);
+  return homeOk;
 }
 
 export function textureConfig(kind, key) {
@@ -683,8 +685,8 @@ export function textureCategory(row) {
 }
 
 /** The swatches of `kind` in a room in `place`: in your apartment its own Apt Suite one first, then the house's. */
-export function listTextures(kind, { place = '' } = {}) {
-  const all = Object.values(HOME_TEXTURE_CONFIGS[TEXTURE_CONFIG_KEY[kind]] || {});
+export function listTextures(kind, { place = '', includeLab = false } = {}) {
+  const all = Object.values(HOME_TEXTURE_CONFIGS[TEXTURE_CONFIG_KEY[kind]] || {}).filter((row) => includeLab || !row.labOnly);
   const sorted = all.sort((a, b) => textureCategory(a).localeCompare(textureCategory(b)) || a.name.localeCompare(b.name));
   if (place === 'hall') return [...Object.values(HALL_TEXTURES[TEXTURE_CONFIG_KEY[kind]] || {}), ...sorted];
   if (place === 'library') return [...Object.values(LIBRARY_TEXTURES[TEXTURE_CONFIG_KEY[kind]] || {}), ...(kind === 'floor' ? sorted : [])];
@@ -931,10 +933,10 @@ export function normalizeHomeDecorState(seed = {}) {
   }
   for (const kind of TEXTURE_KINDS) {
     const key = fresh ? '' : cleanKey(seed?.[kind]);
-    out[kind] = textureOk(kind, key, place) ? key : defaultTexture(kind, place);
+    out[kind] = textureOk(kind, key, place, { includeLab: true }) ? key : defaultTexture(kind, place);
   }
   const slots = wallSlots(out);
-  let walls = (Array.isArray(seed?.walls) && !fresh ? seed.walls : []).slice(0, 64).map((key) => (textureOk('wall', cleanKey(key), place) ? cleanKey(key) : out.wall));
+  let walls = (Array.isArray(seed?.walls) && !fresh ? seed.walls : []).slice(0, 64).map((key) => (textureOk('wall', cleanKey(key), place, { includeLab: true }) ? cleanKey(key) : out.wall));
   if (!walls.length) walls = Array(slots).fill(out.wall);
   // Like homes_extend / homes_unexpand: segments come and go before the right end cap.
   while (walls.length < slots) walls.splice(walls.length - 1, 0, walls[Math.max(0, walls.length - 2)]);
@@ -1602,9 +1604,9 @@ export function pickUpFurniture(state, id) {
  * wall segment (the client's HandOfDecorator: dropping a swatch in the middle of
  * a segment papers that segment, anywhere else on the wall papers the room).
  */
-export function setHomeTexture(state, kind, key, { segment = null } = {}) {
+export function setHomeTexture(state, kind, key, { segment = null, includeLab = false } = {}) {
   if (!TEXTURE_KINDS.includes(kind)) return { ok: false, reason: 'bad_kind' };
-  if (!textureOk(kind, key, state?.place)) return { ok: false, reason: 'unknown', msg: 'That swatch is not available.' };
+  if (!textureOk(kind, key, state?.place, { includeLab })) return { ok: false, reason: 'unknown', msg: 'That swatch is not available.' };
   const name = textureConfig(kind, key).name;
   if (kind === 'wall') {
     const slots = wallSlots(state);

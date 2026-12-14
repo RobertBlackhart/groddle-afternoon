@@ -18,7 +18,7 @@ import { join } from 'node:path';
 
 import { createMinnAccountCore } from '../public/js/minn-account-core.js?v=5fcec40d';
 import { EMAIL_LINK_COPY, SETTINGS_COPY, emailLinkFrom, emailLinkOutcome, fillCopy, resetLinkFrom, verifyLinkFrom } from '../public/js/account-forms.js?v=683e1475';
-import { GATE_COPY } from '../public/js/online-boot.js?v=2be6a1b6';
+import { GATE_COPY } from '../public/js/online-boot.js?v=d79b8d1e';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 

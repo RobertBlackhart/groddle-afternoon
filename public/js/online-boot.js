@@ -386,6 +386,8 @@ export function bootDataFrom({ account, session, save, writer = '' }) {
     // Lane devlook: the site's word on the team's Patch Hoodie (js/patch-hoodie.js) and the team's /code (js/code-mode.js).
     ...(session.patchHoodie === true ? { patchHoodie: true } : {}),
     ...(session.team === true ? { team: true } : {}),
+    ...(session.testerLab === true ? { testerLab: true } : {}),
+    ...(Number.isFinite(Number(session.testerPoints)) ? { testerPoints: Number(session.testerPoints) } : {}),
   };
 }
 

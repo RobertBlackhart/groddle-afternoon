@@ -13,8 +13,8 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { QUIET_MS, SLEPT_MS, bindPageLifecycle, createRealtimeClient } from '../public/js/realtime-client.js?v=25e14d6c';
 import { ENDED_STATES } from '../public/js/online-request.js?v=5fa7a635';
-import { ASLEEP_TEXT, statusText } from '../public/js/features/realtime-feature.js?v=1f0d7169';
-import { SAVE_ALERT_COPY, saveAlertFor } from '../public/js/online-boot.js?v=2be6a1b6';
+import { ASLEEP_TEXT, statusText } from '../public/js/features/realtime-feature.js?v=75840e33';
+import { SAVE_ALERT_COPY, saveAlertFor } from '../public/js/online-boot.js?v=d79b8d1e';
 import { SAVE_CHOICE_EVENT, createMultiplayerSaveStore } from '../public/js/save-store.js?v=ea0f66d3';
 
 const BASE = 'https://groddle.localhost/play/online/';

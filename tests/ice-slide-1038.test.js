@@ -20,7 +20,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as le from '../public/js/location-events.js?v=38d93b15';
+import * as le from '../public/js/location-events.js?v=1a32b5fb';
 import * as st from '../public/js/avatar-step.js?v=9c30e618';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

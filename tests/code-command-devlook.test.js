@@ -17,11 +17,11 @@ import { join } from 'node:path';
 
 import { Display, fakePixi } from './fake-scene.js';
 import { COMMAND_HELP, SLASH_TEXT, TEAM_COMMANDS, commandHelpLines, slashPlan, unknownLine } from '../public/js/slash-commands.js?v=404612d9';
-import { CODE_ART, CODE_FX, CODE_SEAT_ID, codeAllowed, codeFxAt, codeFxStep, codeGlowAlpha, codePlan, codeSeat, isCodeSeat } from '../public/js/code-mode.js?v=1a023cdb';
-import { GROUND_POSE, SIT_LIE_TEXT } from '../public/js/sit-lie.js?v=e0b14531';
-import { codeModeFeature, _resetCodeMode, _setCodeArt } from '../public/js/features/code-mode-feature.js?v=220cef8c';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=3e80e51b';
-import { slashContext } from '../public/js/features/slash-commands-feature.js?v=d0891192';
+import { CODE_ART, CODE_FX, CODE_SEAT_ID, codeAllowed, codeFxAt, codeFxStep, codeGlowAlpha, codePlan, codeSeat, isCodeSeat } from '../public/js/code-mode.js?v=be346d79';
+import { GROUND_POSE, SIT_LIE_TEXT } from '../public/js/sit-lie.js?v=ab394567';
+import { codeModeFeature, _resetCodeMode, _setCodeArt } from '../public/js/features/code-mode-feature.js?v=249fa763';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=d26d5741';
+import { slashContext } from '../public/js/features/slash-commands-feature.js?v=02345f3f';
 import { ADMIN_ONLY, guideCommands } from '../tools/encyclopedia/commands.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -92,14 +92,17 @@ describe('team only: the site decides, everyone else gets Unknown command', () =
     assert.equal(unknownLine('/code'), 'Unknown command: /code');
   });
 
-  it('codeAllowed: online the boot data\'s team; solo never, but the QA preview on this machine', () => {
+  it('codeAllowed: online the boot data\'s team/testerLab/admin; solo never, except local ?teamlook=1 or ?qa=testerlab', () => {
     assert.equal(codeAllowed({ mode: 'multiplayer' }, { team: true }), true);
-    assert.equal(codeAllowed({ mode: 'multiplayer' }, { team: false }), false);
+    assert.equal(codeAllowed({ mode: 'multiplayer' }, { testerLab: true }), true);
+    assert.equal(codeAllowed({ mode: 'multiplayer' }, { admin: true }), true);
+    assert.equal(codeAllowed({ mode: 'multiplayer' }, { team: false, testerLab: false }), false);
     assert.equal(codeAllowed({ mode: 'multiplayer' }, {}), false);
     assert.equal(codeAllowed({ mode: 'multiplayer' }, undefined), false);
     assert.equal(codeAllowed({ mode: 'multiplayer', param: () => '1' }, {}, LOCAL), false, 'the preview is solo only');
     assert.equal(codeAllowed({ mode: 'solo', param: () => null }, undefined, LOCAL), false);
     assert.equal(codeAllowed({ mode: 'solo', param: (k) => (k === 'teamlook' ? '1' : null) }, undefined, LOCAL), true);
+    assert.equal(codeAllowed({ mode: 'solo', param: (k) => (k === 'qa' ? 'testerlab' : null) }, undefined, LOCAL), true);
     assert.equal(codeAllowed({ mode: 'solo', param: (k) => (k === 'teamlook' ? '1' : null) }, undefined, HOSTED), false, 'never on the hosted game');
   });
 
@@ -129,7 +132,7 @@ describe('team only: the site decides, everyone else gets Unknown command', () =
   it('the server refuses anyone else\'s laptop sit (groddle-afternoon-server seats.go), the site sends the claim (source)', async () => {
     const { SERVER_DIR, SITE_DIR } = await import('../tools/repos.mjs');
     const { existsSync } = await import('node:fs');
-    if (SERVER_DIR && existsSync(join(SERVER_DIR, 'seats.go'))) assert.match(readFileSync(join(SERVER_DIR, 'seats.go'), 'utf8'), /in\.F == codeSeat && !cl\.team/);
+    if (SERVER_DIR && existsSync(join(SERVER_DIR, 'seats.go'))) assert.match(readFileSync(join(SERVER_DIR, 'seats.go'), 'utf8'), /in\.F == codeSeat && (!cl\.team|!\(cl\.team \|\| cl\.lab \|\| cl\.adm\))/);
     if (SITE_DIR && existsSync(join(SITE_DIR, 'src/RealtimeTicket.php'))) assert.match(readFileSync(join(SITE_DIR, 'src/RealtimeTicket.php'), 'utf8'), /PatchHoodie::team\(\$this->minn->db, \$user->id\)\) \{\s*\$payload\['team'\] = true;/);
   });
 });

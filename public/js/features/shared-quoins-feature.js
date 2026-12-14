@@ -45,7 +45,7 @@
 import { QUOIN_TYPES, creditQuoinStat } from '../quoins.js?v=fe52a97e';
 import { quoinShardGrabberSound, quoinShardSoundKey } from '../quoin-shards.js?v=121156a0';
 import { LOCAL_STATES, SHARD_STATS, createSharedQuoinBook, fxShards, normalizeGrab, shardFor, statusOf } from '../shared-quoins.js?v=393445d8';
-import { publicStreet } from '../shared-street.js?v=489cf03c';
+import { publicStreet } from '../shared-street.js?v=fa289168';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 
 export const SHARED_QUOINS_FEATURE_ID = 'shared-quoins';

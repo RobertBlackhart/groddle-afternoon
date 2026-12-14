@@ -12,7 +12,7 @@ import { join } from 'node:path';
 
 import { PAINTING_ART, PAINTING_CLASS, PAINTING_OFFER } from '../public/js/furniture-painting.js?v=51edf6f2';
 import { SNAP_FRAME_OFFER } from '../public/js/snap-frame.js?v=74b8dfd1';
-import { FURNITURE_CATALOG, FURNITURE_STORE } from '../public/js/homes-catalog.js?v=021ff424';
+import { FURNITURE_CATALOG, FURNITURE_STORE } from '../public/js/homes-catalog.js?v=de3498d9';
 import {
   createHomeDecorState,
   flipFurniture,
@@ -20,11 +20,11 @@ import {
   pickUpFurniture,
   placeFurniture,
   snapPlacement,
-} from '../public/js/home-decor.js?v=96f554d3';
+} from '../public/js/home-decor.js?v=96caa10d';
 import { furniturePane } from '../public/js/ui/home-builder.js?v=62ef89c1';
 import { layoutPack, stackMaxOf, takesNoSlot } from '../public/js/pack-slots.js?v=cbb185c4';
 import { vendorBuy } from '../public/js/vendor.js?v=bd4cee20';
-import { HOUSE_FURNISHINGS } from '../public/js/old-house-storage.js?v=1f16f97c';
+import { HOUSE_FURNISHINGS } from '../public/js/old-house-storage.js?v=f08f128c';
 import { HIRES_ICONS } from '../public/js/icon-hires.js?v=98d6b0b8';
 import { buildCatalog, readInventory, staleOverrideNotes } from '../tools/catalog/build.mjs';
 import { loadWhyNot } from '../tools/catalog/why-not.mjs';

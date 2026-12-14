@@ -107,11 +107,11 @@ import { trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=a598d045';
 import { animalStatusLabel } from '../animals.js?v=26f6b712';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=62457266';
-import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=3a40bdcd';
-import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=326cef69';
+import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=9f99f2af';
+import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=7605decd';
 import { savedThrough, saveStore } from '../save-store.js?v=ea0f66d3';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=75ac9d47';
-import { holdYardAnimal } from './animal-husbandry-feature.js?v=4a31a96a';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=7f50e7dc';
+import { holdYardAnimal } from './animal-husbandry-feature.js?v=a474ef1e';
 import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=1c4db583';
 import {
   BACK_YARD_STREET,
@@ -135,7 +135,7 @@ import {
   turnVisitorTreeDay,
   visitorAnimalState,
   visitorTreeState,
-} from '../yard-verbs-mp.js?v=64e2de7b';
+} from '../yard-verbs-mp.js?v=2e56675c';
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { YARD_WALL_DX, YARD_WALL_GAP, followYardPath, holdYardWalk, resolveAnimalBounds, stickForClass } from '../yard-wander.js?v=7bf215a5';
@@ -158,7 +158,7 @@ import {
   normalizeStockView,
   visitorNode,
   visitorRock,
-} from '../yard-stock-mp.js?v=bb303620';
+} from '../yard-stock-mp.js?v=2643fe6d';
 import { standOnFeet } from '../sprite-feet.js?v=98e3e44a';
 import { ANIMAL_SURFACE_REACH_PX, nearestSurfaceY } from '../walk-surface.js?v=d766de7d';
 import { answerWaitMs, offlineLine } from '../online-request.js?v=5fa7a635';

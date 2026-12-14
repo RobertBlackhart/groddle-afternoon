@@ -63,13 +63,13 @@ import {
   putOutRadio,
   radioState,
   setRadioState,
-} from '../public/js/home-cultivation.js?v=3a40bdcd';
+} from '../public/js/home-cultivation.js?v=9f99f2af';
 import { MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, RADIO_USUAL_DX, fixtureFits, fixtureText, radioOut } from '../public/js/home-street-fixtures.js?v=db14c1f3';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=75ac9d47';
-import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=311c9a7e';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=7f50e7dc';
+import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=a2492343';
 import { SIDE_SHEET_IDS } from '../public/js/ui/panel-shell.js?v=f97ccdcb';
 import { page } from './social-fake-dom.js';
-import { CULTIVATION_CLASSES } from '../public/js/homes-catalog.js?v=021ff424';
+import { CULTIVATION_CLASSES } from '../public/js/homes-catalog.js?v=de3498d9';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

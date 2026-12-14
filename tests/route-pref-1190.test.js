@@ -19,7 +19,7 @@ import { ROUTE_TEXT, enterStreet, isRide, offTheStreets, planRoute, routeGraph, 
 import { findRoute } from '../public/js/street-graph.js?v=3ef25a3e';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_LABEL, ROUTE_PREF_SHORTEST, ROUTE_PREF_STREETS, createRoutePref, parseRoutePref, routePref } from '../public/js/route-pref.js?v=3db01881';
 import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=75f61e88';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=3266706b';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=36dba66a';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=47a6bbe0';
 

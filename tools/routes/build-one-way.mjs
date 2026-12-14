@@ -34,7 +34,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { flatJump, NORMAL_BUFF, WALK_MAX, JUMP_SPEED, avatarFall } from '../../public/js/avatar-step.js?v=9c30e618';
 import { isStandable, climbWallsWorld } from '../../public/js/street-model.js?v=7d91398b';
-import { physicsMultipliers } from '../../public/js/location-events.js?v=38d93b15';
+import { physicsMultipliers } from '../../public/js/location-events.js?v=1a32b5fb';
 
 const check = process.argv.includes('--check');
 const report = process.argv.includes('--report');

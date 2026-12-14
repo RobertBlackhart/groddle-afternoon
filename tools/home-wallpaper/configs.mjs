@@ -30,9 +30,23 @@ export const UNHIDDEN_FINISHES = Object.freeze({
   ceilings: Object.freeze({ darkstar_black_ceiling: Object.freeze({ drop: Object.freeze(['left']) }), rook_forest: {} }),
 });
 
+/**
+ * Finishes kept behind The Testers' Lab (js/tester-lab.js): art extracted from home_wallpaper.swf,
+ * hidden in Decorate until the player unlocks extra styles at the Blueprint Workbench.
+ */
+export const LAB_ONLY_FINISHES = Object.freeze({
+  walls: Object.freeze({}),
+  floors: Object.freeze({}),
+  ceilings: Object.freeze({ test_greenhouse_ceiling: Object.freeze({}) }),
+});
+
+export function isLabOnlyFinish(kind, key) {
+  return Object.hasOwn(LAB_ONLY_FINISHES[kind] || {}, key);
+}
+
 /** True when the remake ships config `key` of `kind` (walls / floors / ceilings). */
 export function finishShown(kind, key, conf) {
-  return conf?.is_visible === true || Object.hasOwn(UNHIDDEN_FINISHES[kind] || {}, key);
+  return conf?.is_visible === true || Object.hasOwn(UNHIDDEN_FINISHES[kind] || {}, key) || isLabOnlyFinish(kind, key);
 }
 
 /** inc_data_homes.js configs, each with `shown` (finishShown) and the unhidden ones' drops and sets applied. */
@@ -44,8 +58,10 @@ export function homeConfigs() {
   for (const kind of ['walls', 'floors', 'ceilings']) {
     for (const [key, conf] of Object.entries(out[kind])) {
       conf.shown = finishShown(kind, key, conf);
-      for (const field of UNHIDDEN_FINISHES[kind][key]?.drop || []) delete conf[field];
-      Object.assign(conf, UNHIDDEN_FINISHES[kind][key]?.set);
+      conf.labOnly = isLabOnlyFinish(kind, key);
+      const patch = UNHIDDEN_FINISHES[kind][key] || LAB_ONLY_FINISHES[kind][key];
+      for (const field of patch?.drop || []) delete conf[field];
+      Object.assign(conf, patch?.set);
     }
   }
   return out;

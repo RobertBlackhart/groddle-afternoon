@@ -24,14 +24,14 @@ import {
   saveButtonText,
   styleCurrants,
   UPGRADE_TEXT,
-} from '../public/js/furniture-upgrades.js?v=a54721fb';
+} from '../public/js/furniture-upgrades.js?v=00304ffb';
 import {
   createHomeDecorState,
   listPlaceable,
   normalizeHomeDecorState,
   pickUpFurniture,
   placeFurniture,
-} from '../public/js/home-decor.js?v=96f554d3';
+} from '../public/js/home-decor.js?v=96caa10d';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -183,7 +183,7 @@ describe('wiring and copy', () => {
   it('the homes feature takes the price from the purse and the picker reads it', () => {
     const src = readFileSync(join(pub, 'js/features/homes-feature.js'), 'utf8');
     assert.match(src, /currants: \(\) => Number\(engine\.pc\?\.currants\) \|\| 0/);
-    assert.match(src, /applyUpgrade\(item, upgradeId, \{ baseLabel: furnitureDef\(item\.classTsid\)\.label, currants: purse \}\)/);
+    assert.match(src, /applyUpgrade\(item, upgradeId, \{\s*baseLabel: furnitureDef\(item\.classTsid\)\.label,\s*currants: purse/);
     assert.match(src, /engine\.pc\.currants = Math\.max\(0, purse - result\.cost\)/);
     const picker = readFileSync(join(pub, 'js/furniture-upgrade-picker.js'), 'utf8');
     assert.match(picker, /saveButtonText\(current\.piece, current\.chosen, \{ currants: purse\(\) \}\)/);
