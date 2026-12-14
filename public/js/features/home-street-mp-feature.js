@@ -65,22 +65,22 @@ import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../makin
 import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=863d256d';
 import { isStorageClass, storageHasContents } from '../home-storage.js?v=94c06b47';
 import { pieceLabel } from '../furniture-upgrades.js?v=a54721fb';
-import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=fe8b819c';
+import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=bfdd8b98';
 import { signpostX as fixtureSignpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=62457266';
 import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=aa4d1033';
-import { addQuarterArm } from './quarter-feature.js?v=ddd35c2a';
+import { addQuarterArm } from './quarter-feature.js?v=9c981ff9';
 import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=0311cae8';
 import { towerMark } from '../apartment-tower-look.js?v=828e0b75';
 import { openNotePicker, openNoteView } from '../note-view.js?v=e6c257ae';
-import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=60ee373e';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=49fae82d';
+import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=0b0982a8';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=fee0788e';
 import { BENCH_ART, towerApi } from './home-tower-feature.js?v=1d542f2e';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=cc617725';
-import { projectApi } from './street-jobs-feature.js?v=8f114af1';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=023d516c';
+import { projectApi } from './street-jobs-feature.js?v=76f116c9';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=242c50ec';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -119,7 +119,7 @@ import {
   saleVerbs,
   signpostArms,
   signpostCandidates,
-} from '../home-street-mp.js?v=e6328570';
+} from '../home-street-mp.js?v=6e2e9b5f';
 import { standOnFeet } from '../sprite-feet.js?v=b033fb79';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=74b8dfd1';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';

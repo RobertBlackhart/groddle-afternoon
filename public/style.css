@@ -17511,7 +17511,7 @@ body.is-booting .touch-controls { display: none; }
 [data-ui="modern"] .more-list #img-btn { --menu-icon: url("assets/ui/menu/upgrades.svg?v=41afad3f"); }
 [data-ui="modern"] .more-list :is(#projects-btn, #menu-featured-btn) { --menu-icon: url("assets/ui/menu/projects.svg?v=41afad3f"); }
 [data-ui="modern"] .more-list #feat-btn { --menu-icon: url("assets/ui/menu/feat.svg?v=41afad3f"); }
-[data-ui="modern"] .more-list #calendar-btn { --menu-icon: url("assets/ui/menu/calendar.svg"); }
+[data-ui="modern"] .more-list #calendar-btn { --menu-icon: url("assets/ui/menu/calendar.svg?v=34e4f195"); }
 [data-ui="modern"] .more-list #encyclopedia-btn { --menu-icon: url("assets/ui/menu/encyclopedia.svg?v=41afad3f"); }
 [data-ui="modern"] .more-list #stuck-btn { --menu-icon: url("assets/ui/menu/stuck.svg?v=41afad3f"); }
 [data-ui="modern"] .more-list #menu-quest-btn { --menu-icon: url("assets/ui/menu/quests.svg?v=41afad3f"); }

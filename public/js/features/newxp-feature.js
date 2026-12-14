@@ -151,7 +151,7 @@ import {
   tutorialPlace,
 } from '../newxp.js?v=f25543e2';
 import { countWords } from '../words.js?v=274023af';
-import { ALWAYS_OPEN_WINDOWS } from '../window-gate.js?v=8a3ab784';
+import { ALWAYS_OPEN_WINDOWS } from '../window-gate.js?v=f5b98430';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
 import { QUOIN_SHEET, QUOIN_TYPES, qrazyRewardForLevel } from '../quoins.js?v=fe52a97e';
 import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=3ef25a3e';
@@ -178,7 +178,7 @@ import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } fro
 import { upgradeSource } from '../sprite-hires.js?v=a76117c0';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=c8548d71';
-import { HOME_MACHINE } from '../home-ticket.js?v=1d378269';
+import { HOME_MACHINE } from '../home-ticket.js?v=3cc47f86';
 import { createAnimalState } from '../animals.js?v=dbe7e4a9';
 import {
   AK_ANIMALS,

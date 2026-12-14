@@ -10,7 +10,7 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { REFRESH_MS, streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=8f114af1';
+import { REFRESH_MS, streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=76f116c9';
 import { createToolConditionState } from '../public/js/tools.js?v=2c6214be';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

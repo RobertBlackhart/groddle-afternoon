@@ -18,7 +18,7 @@ import { indoorReason } from '../public/js/indoors.js?v=d4129a09';
 import { snowFalls } from '../public/js/features/seasons-feature.js?v=df15453e';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=043a51d9';
 import { INTERIOR } from '../public/js/home-decor.js?v=863d256d';
-import { TREEHOUSE } from '../public/js/treehouse.js?v=adc5e7a3';
+import { TREEHOUSE } from '../public/js/treehouse.js?v=9576ec7c';
 
 const root = join(import.meta.dirname, '..');
 let chromium = null;

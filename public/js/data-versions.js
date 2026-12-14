@@ -119,6 +119,7 @@
       "assets/sprites/avatar/vector/surprise@3x.webp": "2a54be49",
       "assets/street-ext/GIFM2QAIQ1C31JV.json": "70f8ac86",
       "assets/street-ext/index.json": "fa73cba9",
+      "assets/ui/menu/calendar.svg": "34e4f195",
       "encyclopedia/facts/how.json": "8099623e",
       "encyclopedia/facts/sounds.json": "dcc7f504",
       "encyclopedia/items/facts.json": "61b5e7ea",

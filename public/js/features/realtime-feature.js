@@ -68,7 +68,7 @@ import { ADMIN_TEXT, applyAdminGive, applyAdminRefill, showAdminMessage, showBoo
 import { savedThrough, saveStore } from '../save-store.js?v=ca8ff928';
 import { createOwedBook } from '../owed-book.js?v=fbbefb52';
 import { STREET_INDEX } from '../street-loader.js?v=7ce163c8';
-import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=f0f3a158';
+import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=16ecdbd2';
 import { HALL_STREET_JOBS } from '../group-hall-street.js?v=65d1a9e3';
 import { hallRoomJob } from '../group-hall-social.js?v=a28fd3b1';
 import { appendLinkedText } from '../chat-links.js?v=58b6edd3';

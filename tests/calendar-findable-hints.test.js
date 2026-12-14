@@ -36,7 +36,7 @@ describe('the clock names the Calendar', () => {
     game.append(clock);
     globalThis.document = doc;
     globalThis.window = { addEventListener() {}, removeEventListener() {} };
-    const { hiSignsFeature } = await import('../public/js/features/hi-signs-feature.js?v=889be071');
+    const { hiSignsFeature } = await import('../public/js/features/hi-signs-feature.js?v=f2e094d6');
     hiSignsFeature._reset();
     const client = { state: 'online', on() {}, send() { return true; } };
     const engine = { mode: 'multiplayer', started: true, quoinState: { collectedToday: 0, dailyLimit: 100 }, setData() {}, param: () => null, pc: {}, query: (name) => (name === 'realtimeClient' ? client : null) };
@@ -65,7 +65,7 @@ describe('the clock names the Calendar', () => {
     game.append(clock);
     globalThis.document = doc;
     globalThis.window = { addEventListener() {}, removeEventListener() {} };
-    const { calendarFeature, openCalendar, closeCalendar } = await import('../public/js/features/calendar-feature.js?v=2522ae68');
+    const { calendarFeature, openCalendar, closeCalendar } = await import('../public/js/features/calendar-feature.js?v=4f5faffb');
     const engine = { mode: 'solo', started: true, quoinState: { collectedToday: 3, dailyLimit: 100 }, setData() {}, param: () => null, pc: {}, query: () => null };
     calendarFeature.init(engine);
     assert.equal(clock.dataset.tip, CALENDAR_TEXT.clockTip);

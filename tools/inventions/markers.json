@@ -3042,8 +3042,7 @@
     "remake-own: * Remake choices:": "ours-yard-stock"
   },
   "public/js/yard-wander.js": {
-    "ours: only that the act landed, not how long it plays: ours, a pet's": "flyer-hover-bob",
-    "remake-own: The remake's own window without a stick (animal-husbandry-feature": "flyer-hover-bob"
+    "ours: only that the act landed, not how long it plays: ours, a pet's": "flyer-hover-bob"
   },
   "public/js/zoom-hint.js": {
     "ours: is zoomed out to 50%. Press Cmd+0 to reset it.\" Ours: Glitch was a": "zoomed-out-browser-hint"

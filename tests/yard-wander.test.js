@@ -22,9 +22,9 @@ import {
   yardPlan,
   yardWanderAt,
   yardWindow,
-} from '../public/js/yard-wander.js?v=32e9d66a';
-import { normalizeYardView } from '../public/js/yard-verbs-mp.js?v=8617eab3';
-import { normalizeHusbandrySlot } from '../public/js/features/animal-husbandry-feature.js?v=3198a064';
+} from '../public/js/yard-wander.js?v=65aa5cfe';
+import { normalizeYardView } from '../public/js/yard-verbs-mp.js?v=9bc7e4d8';
+import { normalizeHusbandrySlot } from '../public/js/features/animal-husbandry-feature.js?v=e1dfabbc';
 import { MAGIC_STICKS, STICK_DISTANCE } from '../public/js/animal-husbandry.js?v=3528cf71';
 import { GAME_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 

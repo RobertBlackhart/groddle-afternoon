@@ -25,11 +25,11 @@ const docBefore = globalThis.document;
 const body = new FakeEl('body');
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body, getElementById: () => null, querySelector: () => null };
 
-const nmp = await import('../public/js/neighbours-mp.js?v=60ee373e');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=fc071f25');
+const nmp = await import('../public/js/neighbours-mp.js?v=0b0982a8');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=54255393');
 const { TREEHOUSE_BOX_UID_BASE, APARTMENT_BOX_UID_BASE, boxPlaceOf, boxSiteUid } = await import('../public/js/home-storage.js?v=94c06b47');
-const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=49fae82d');
-const { TREEHOUSE } = await import('../public/js/treehouse.js?v=adc5e7a3');
+const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=fee0788e');
+const { TREEHOUSE } = await import('../public/js/treehouse.js?v=9576ec7c');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;
