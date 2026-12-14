@@ -38,7 +38,7 @@ import {
   snapPlacement,
   standSetAt,
   standingSets,
-} from '../public/js/home-decor.js?v=085c1bc8';
+} from '../public/js/home-decor.js?v=96f554d3';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=021ff424';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 

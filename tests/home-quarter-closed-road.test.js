@@ -44,11 +44,11 @@ globalThis.fetch = async (url) => {
 const treehouse = await import('../public/js/treehouse.js?v=65c0918c');
 const road = await import('../public/js/home-quarter-road.js?v=4729e803');
 const { QUARTERS, QUARTER_TEXT } = await import('../public/js/quarter.js?v=0311cae8');
-const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=2ed810ce');
+const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=0b6329f0');
 const { TREEHOUSE_QUARTERS, TREEHOUSE_LOTS } = treehouse;
 const { treehouseListing, listingDay, LISTING_EPOCH_MS, LISTING_DAY_MS } = await import('../public/js/treehouse-listing.js?v=9d1bb8a4');
 const { gazettePage } = await import('../public/js/gazette.js?v=6d271866');
-const { treehouseFeature, resetTreehouseForTests, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=ebb60228');
+const { treehouseFeature, resetTreehouseForTests, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=6f7f2faf');
 const { loadStreetData } = await import('../public/js/street-loader.js?v=47a6bbe0');
 const { HAS_SERVER, serverPath, SITE_DIR, skipWithoutSite } = await import('../tools/repos.mjs');
 const { PHP, phpSkip } = await import('./php.js');

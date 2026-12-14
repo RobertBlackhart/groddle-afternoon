@@ -13,6 +13,8 @@
       "assets/homes/apartment/apt_light_fixture@3x.webp": "a810a59d",
       "assets/homes/apartment/apt_switch_off@2x.webp": "bf5a6c24",
       "assets/homes/apartment/apt_switch_off@3x.webp": "e51ee052",
+      "assets/homes/apartment/apt_switch_on@2x.webp": "85162e03",
+      "assets/homes/apartment/apt_switch_on@3x.webp": "25d10978",
       "assets/lab/climb-lab.json": "16311b4f",
       "assets/page-art/sprites/icons/wood_tree@4x.webp": "dafcdbac",
       "assets/page-art/sprites/icons/wood_tree_enchanted@4x.webp": "6e04f970",
