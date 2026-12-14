@@ -41,8 +41,8 @@
   "counts": {
     "fixing": 12,
     "known": 30,
-    "unreleased": 0,
-    "fixed": 1174,
+    "unreleased": 2,
+    "fixed": 1172,
     "lost": 6,
     "purpose": 18,
     "idea": 10
@@ -3560,6 +3560,11 @@
       "name": "Animals",
       "items": [
         {
+          "id": "F690",
+          "text": "Petting a Heli Kitty or staff pet cat could make it jump right afterward.",
+          "state": "unreleased"
+        },
+        {
           "id": "G642",
           "text": "Chickens squawk and flutter off when you walk into them.",
           "state": "fixed",
@@ -3842,12 +3847,6 @@
           "report": 1282,
           "state": "fixed",
           "version": "v0.108.0"
-        },
-        {
-          "id": "F690",
-          "text": "Petting a Heli Kitty or staff pet cat could make it jump right afterward.",
-          "state": "fixed",
-          "version": "v0.109.0"
         }
       ]
     },
@@ -6795,6 +6794,11 @@
       "name": "Chat",
       "items": [
         {
+          "id": "F689",
+          "text": "Newer instant messages on the web chat page could be hidden behind older messages after an idle gap.",
+          "state": "unreleased"
+        },
+        {
           "id": "G1025",
           "text": "A reply to an older chat line could be refused after a server restart, and the typed words were lost.",
           "state": "fixed",
@@ -6854,12 +6858,6 @@
           "id": "F683",
           "text": "A refused instant message lost what had been typed, and loading earlier messages dropped local notes.",
           "report": 1298,
-          "state": "fixed",
-          "version": "v0.109.0"
-        },
-        {
-          "id": "F689",
-          "text": "Newer instant messages on the web chat page could be hidden behind older messages after an idle gap.",
           "state": "fixed",
           "version": "v0.109.0"
         }
