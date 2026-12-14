@@ -31,6 +31,7 @@ export const WINDOW_BUTTONS = Object.freeze({
   'menu-featured-btn': 'projects',
   'projects-btn': 'projects',
   'feat-btn': 'feat',
+  'calendar-btn': 'calendar',
   'encyclopedia-btn': 'encyclopedia',
   'stuck-btn': 'stuck',
   'player-card-btn': 'player',

@@ -17511,6 +17511,7 @@ body.is-booting .touch-controls { display: none; }
 [data-ui="modern"] .more-list #img-btn { --menu-icon: url("assets/ui/menu/upgrades.svg?v=41afad3f"); }
 [data-ui="modern"] .more-list :is(#projects-btn, #menu-featured-btn) { --menu-icon: url("assets/ui/menu/projects.svg?v=41afad3f"); }
 [data-ui="modern"] .more-list #feat-btn { --menu-icon: url("assets/ui/menu/feat.svg?v=41afad3f"); }
+[data-ui="modern"] .more-list #calendar-btn { --menu-icon: url("assets/ui/menu/calendar.svg"); }
 [data-ui="modern"] .more-list #encyclopedia-btn { --menu-icon: url("assets/ui/menu/encyclopedia.svg?v=41afad3f"); }
 [data-ui="modern"] .more-list #stuck-btn { --menu-icon: url("assets/ui/menu/stuck.svg?v=41afad3f"); }
 [data-ui="modern"] .more-list #menu-quest-btn { --menu-icon: url("assets/ui/menu/quests.svg?v=41afad3f"); }
@@ -17574,8 +17575,8 @@ body.is-booting .touch-controls { display: none; }
 [data-ui="modern"] .more-list :is(#skills-btn, #menu-study-btn)[data-key]::after { grid-column: 3; grid-row: 1 / span 2; margin: 0; }
 [data-ui="modern"] .more-list [data-menu-group="m-study"] > :is(#menu-featured-btn, #menu-update-btn) { border-radius: var(--radius-m); }
 
-/* The tiles: the frequent actions, five across (four on a phone). */
-[data-ui="modern"] .more-list [data-menu-group="m-tiles"]:not([hidden]) { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-1); padding-bottom: var(--space-2); }
+/* The tiles: the frequent actions, three across in two balanced rows on desktop (four on a phone). */
+[data-ui="modern"] .more-list [data-menu-group="m-tiles"]:not([hidden]) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); padding-bottom: var(--space-2); }
 [data-ui="modern"] .top-bar .more-list [data-menu-group="m-tiles"] > :is(button, a[href]) {
   position: relative; flex-direction: column; justify-content: center; gap: 0; min-height: 62px; padding: 34px 2px 6px;
   border-radius: var(--radius-m); font-size: var(--fs-sm); line-height: var(--lh-tight); text-align: center;

@@ -79,6 +79,8 @@ export const MENU_ROWS = Object.freeze({
   'feat-btn': { group: 'world', rank: 1, key: 'H' },
   // Ticket 81: the Projects panel (features/street-jobs-feature.js).
   'projects-btn': { group: 'world', rank: 2, key: 'P' },
+  // The Calendar window (features/calendar-feature.js), beside Projects and Feat.
+  'calendar-btn': { group: 'world', rank: 2.2 },
   // #271: a phone only (features/camera-mode-feature.js): Camera Mode without the C key.
   'menu-camera-btn': { group: 'world', rank: 2.5 },
   'snaps-btn': { group: 'world', rank: 3 },
@@ -139,6 +141,7 @@ export const MODERN_MENU_ROWS = Object.freeze({
   'img-btn': { section: 'm-tiles', rank: 4 },
   'projects-btn': { section: 'm-tiles', rank: 5 },
   'feat-btn': { section: 'm-tiles', rank: 6 },
+  'calendar-btn': { section: 'm-tiles', rank: 6.5 },
   'encyclopedia-btn': { section: 'm-tiles', rank: 7 },
   'stuck-btn': { section: 'm-tiles', rank: 8 },
   'menu-imagination-btn': { section: 'm-tiles', rank: 9 },

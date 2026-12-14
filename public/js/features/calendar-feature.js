@@ -48,6 +48,8 @@ import { dailyLimitRowsFor, mountDailyLimits } from '../daily-limits.js?v=257665
 
 export const CALENDAR_FEATURE_ID = 'calendar';
 export const CALENDAR_EVENT = 'groddle:calendar';
+/** The Menu row that opens the Calendar (js/ui/topbar.js MENU_ROWS / MODERN_MENU_ROWS). */
+export const CALENDAR_MENU = Object.freeze({ id: 'calendar-btn', label: CALENDAR_TEXT.button, tip: CALENDAR_TEXT.clockTip });
 
 /** Three months from this one; the arrows go back two and on ten. */
 export const MONTHS_SHOWN = 3;
@@ -568,6 +570,19 @@ function listen() {
   }
 }
 
+/** Add the Calendar row to the top bar Menu (#more-list) if not already mounted. */
+function mountMenuRow(engine) {
+  if (typeof document === 'undefined') return;
+  const list = document.getElementById?.('more-list');
+  if (!list || document.getElementById(CALENDAR_MENU.id)) return;
+  const btn = el('button', 'chrome-btn', CALENDAR_MENU.label);
+  btn.type = 'button';
+  btn.id = CALENDAR_MENU.id;
+  btn.title = CALENDAR_MENU.tip;
+  btn.addEventListener('click', () => openCalendar(engineRef || engine));
+  list.append(btn);
+}
+
 export const calendarFeature = {
   id: CALENDAR_FEATURE_ID,
 
@@ -575,6 +590,7 @@ export const calendarFeature = {
     engineRef = engine;
     listen();
     bindClock(engine);
+    mountMenuRow(engine);
   },
 
   /** The bars follow the quoins grabbed while the window is open. */
@@ -585,6 +601,7 @@ export const calendarFeature = {
   onStreetEnter(_street, engine) {
     engineRef = engine;
     bindClock(engine);
+    mountMenuRow(engine);
     if (engine.param?.('calendaropen') === '1' && !box) {
       openCalendar(engine, { month: engine.param?.('calendarmonth'), view: engine.param?.('calendarview'), year: engine.param?.('calendaryear') });
     }
