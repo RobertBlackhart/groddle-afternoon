@@ -21,9 +21,10 @@
  * Rebuilt rooms play a few decos with no placement at all through sceneAnim (below).
  */
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
+import { createKeptCache } from './late-art.js?v=7bbbeb5f';
 import { ANIM_DECOS } from './deco-anim-list.js?v=e5f4d34a';
 import { wantsHiresDecos } from './deco-hires.js?v=44d29109';
-import { isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=3876d3b4';
+import { isLoaded, keepRetrying, onArrives, textureFromUrl } from './textures.js?v=3876d3b4';
 
 export const ANIM_BASE = 'assets/decos/animated/';
 /** TSEngineConstants.TARGET_FRAMERATE: Flash played deco timelines at the stage's rate. */
@@ -39,14 +40,19 @@ export function animInfo(name) {
   return ANIM_DECOS.get(name) || null;
 }
 
-const data = new Map();
-/** The deco's strip JSON (cached promise; null when it fails). */
+/**
+ * The decos' strip JSON by URL. R77: a failed fetch is not kept (it was, for the session: the deco
+ * stood on its still for good); the next ask after a wait fetches again (js/late-art.js createKeptCache).
+ */
+const data = createKeptCache((url) => fetchRetry(url).then((res) => (res.ok ? res.json() : null)));
+/** The deco's strip JSON (a promise; null when this try failed, and the next ask after a wait tries again). */
 export function loadAnimData(name, base = ANIM_BASE) {
-  const url = `${base}${name}.json`;
-  if (!data.has(url)) {
-    data.set(url, fetchRetry(url).then((res) => (res.ok ? res.json() : null)).catch(() => null));
-  }
-  return data.get(url);
+  return data.get(`${base}${name}.json`);
+}
+
+/** R77: run fn(json) once the deco's strip JSON is in (asked again by itself after a failure), while alive(). */
+export function whenAnimData(name, fn, { base = ANIM_BASE, alive } = {}) {
+  return data.whenArrives(`${base}${name}.json`, fn, { alive });
 }
 
 /**
@@ -127,7 +133,7 @@ export function attachAnim(PIXI, spr, name, { clock, resolution = 1, far = false
   spr.onLoop = () => {
     if (anim.loopFrom > 0 && !spr.destroyed) spr.gotoAndPlay(anim.loopFrom);
   };
-  loadAnimData(name, base).then((json) => {
+  const play = (json) => {
     if (!json || spr.destroyed) return;
     const strip = pickStrip(json, { resolution, far, blur });
     if (!strip) return;
@@ -146,8 +152,14 @@ export function attachAnim(PIXI, spr, name, { clock, resolution = 1, far = false
       // onReady (a recoloured layer) puts the loop on the layer's colour itself.
       if (!onReady?.(spr)) setAnimSource(PIXI, spr, tex.source);
     };
-    onLoaded(tex, go);
-    onFailed(tex, () => {});
+    // R77: a strip that failed is asked for again by itself and plays when it lands.
+    keepRetrying(tex);
+    onArrives(tex, go);
+  };
+  // R77: a timeline that failed plays once it comes in (the still shows meanwhile).
+  loadAnimData(name, base).then((json) => {
+    if (json) play(json);
+    else whenAnimData(name, play, { base, alive: () => !spr.destroyed });
   });
   return anim;
 }

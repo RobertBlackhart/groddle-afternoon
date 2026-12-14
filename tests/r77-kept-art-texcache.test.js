@@ -25,6 +25,7 @@ import { createKeptCache, KEPT_ART_WAITS_MS } from '../public/js/late-art.js?v=7
 import { CODE_ART, CODE_FX } from '../public/js/code-mode.js?v=247e578b';
 import { codeModeFeature, _resetCodeMode } from '../public/js/features/code-mode-feature.js?v=3fb7ea21';
 import { towerMark } from '../public/js/apartment-tower-look.js?v=85760879';
+import { attachAnim } from '../public/js/deco-anim.js?v=fc107d1a';
 import { Display, fakePixi } from './fake-scene.js';
 
 const flush = async (n = 16) => {
@@ -239,6 +240,42 @@ describe('an apartment mark: its decos fail their first load', () => {
       await flush();
       assert.equal(again.children.length, 1);
     } finally {
+      mock.timers.reset();
+    }
+  });
+});
+
+describe('a playing deco: its timeline fails its first fetch', () => {
+  it('the strip plays when the timeline lands', async () => {
+    mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 11_000_000 });
+    const base = 'assets/decos/animated/';
+    const name = 'r77_texcache_deco';
+    let fetches = 0;
+    globalThis.fetch = async (url) => {
+      assert.equal(String(url), `${base}${name}.json`);
+      fetches += 1;
+      if (fetches === 1) throw new TypeError('Failed to fetch');
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: () => null },
+        body: null,
+        json: async () => ({ size: [60, 40], seq: [0, 1], frames: 2, loopFrom: 0, strips: [{ density: 1, res: 1, file: `${name}.webp`, rects: [[0, 0, 60, 40, 0, 0], [60, 0, 60, 40, 0, 0]] }] }),
+      };
+    };
+    try {
+      const spr = new Display();
+      const anim = attachAnim(globalThis.PIXI, spr, name, { clock: 0, base });
+      await flush();
+      assert.equal(fetches, 1);
+      assert.equal(anim.ready, false, 'its timeline failed: the still shows');
+      mock.timers.tick(KEPT_ART_WAITS_MS[0]);
+      await flush(30);
+      assert.equal(fetches, 2, 'asked again by itself after its wait');
+      assert.equal(anim.ready, true, 'the strip is in');
+      assert.equal(spr.textures?.length, 2, 'and the deco plays its loop');
+    } finally {
+      globalThis.fetch = saved.fetch;
       mock.timers.reset();
     }
   });

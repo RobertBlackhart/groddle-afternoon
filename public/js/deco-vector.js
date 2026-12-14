@@ -21,6 +21,7 @@
  * and a timeline that fails to load all play the strip as before.
  */
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
+import { createKeptCache } from './late-art.js?v=7bbbeb5f';
 import { VECTOR_DECOS } from './deco-vector-list.js?v=925dc5ab';
 import { clockFrame } from './deco-anim.js?v=fc107d1a';
 import { wantsHiresDecos } from './deco-hires.js?v=44d29109';
@@ -62,12 +63,14 @@ export function vectorRenderer(renderer) {
   return Boolean(renderer) && (name === 'webgl' || name === 'webgpu');
 }
 
-const data = new Map();
-/** The deco's vector timeline (cached promise; null when it fails). */
+/**
+ * The decos' vector timelines by URL. R77: a failed fetch is not kept for the session (the next
+ * street's ask after a wait fetches again, js/late-art.js createKeptCache); meanwhile the strip plays.
+ */
+const data = createKeptCache((url) => fetchRetry(url).then((res) => (res.ok ? res.json() : null)));
+/** The deco's vector timeline (a promise; null when this try failed, and the next ask after a wait tries again). */
 export function loadVectorData(name, base = VECTOR_BASE) {
-  const url = `${base}${name}.json`;
-  if (!data.has(url)) data.set(url, fetchRetry(url).then((res) => (res.ok ? res.json() : null)).catch(() => null));
-  return data.get(url);
+  return data.get(`${base}${name}.json`);
 }
 
 /** Logical px per still px a placement draws at (its size over the still's). */
