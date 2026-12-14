@@ -49,11 +49,34 @@ describe('the clock names the Calendar', () => {
     const board = doc.body.querySelector('.hi-board');
     assert.equal(board.hidden, false);
     assert.equal(board.querySelector('[data-calendar-open]')?.textContent, 'Calendar');
+    // Open, the clock is expanded, so the top bar's tooltip stays off it (it came back over the board each tick).
+    assert.equal(clock.getAttribute('role'), 'button');
+    assert.equal(clock.getAttribute('aria-expanded'), 'true');
+    clock.click();
+    assert.equal(board.hidden, true);
+    assert.equal(clock.getAttribute('aria-expanded'), 'false');
   });
 
-  it('solo: the clock is the Calendar\'s, and says so', () => {
+  it('solo: the clock is the Calendar\'s, says so, and is expanded while the Calendar is open', async () => {
     assert.equal(CALENDAR_TEXT.clockTip, 'Calendar: events and Feats');
-    assert.ok(read('js/features/calendar-feature.js').includes('clock.dataset.tip = CALENDAR_TEXT.clockTip;'));
+    const { doc, game } = page();
+    const clock = doc.createElement('span');
+    clock.id = 'dametime-clock';
+    game.append(clock);
+    globalThis.document = doc;
+    globalThis.window = { addEventListener() {}, removeEventListener() {} };
+    const { calendarFeature, openCalendar, closeCalendar } = await import('../public/js/features/calendar-feature.js?v=590e2c95');
+    const engine = { mode: 'solo', started: true, quoinState: { collectedToday: 3, dailyLimit: 100 }, setData() {}, param: () => null, pc: {}, query: () => null };
+    calendarFeature.init(engine);
+    assert.equal(clock.dataset.tip, CALENDAR_TEXT.clockTip);
+    openCalendar(engine);
+    assert.equal(clock.getAttribute('aria-expanded'), 'true');
+    closeCalendar(engine);
+    assert.equal(clock.getAttribute('aria-expanded'), 'false');
+  });
+
+  it('the top bar shows no tooltip on an expanded control', () => {
+    assert.ok(read('js/ui/topbar.js').includes("if (!text || el.getAttribute('aria-expanded') === 'true' || !el.getClientRects().length) return;"));
   });
 
   it('Classic keeps the client\'s words on its date block', () => {

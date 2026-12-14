@@ -909,6 +909,8 @@ function bindClock(engine) {
   // A click on the clock leaves the keys with the world (js/ui/focus-return.js), so Space jumps.
   clock.dataset.clickReleases = '';
   clock.setAttribute('tabindex', '0');
+  clock.setAttribute('role', 'button');
+  clock.setAttribute('aria-expanded', 'false');
   clock.setAttribute('title', `${clock.getAttribute('title') || ''} (click for the ${BOARD_TEXT.title})`.trim());
   // Lane hints: the top bar's tooltip (js/ui/topbar.js installTooltips, data-tip) names the Calendar it leads to.
   clock.dataset.tip = BOARD_TEXT.clockTip;
@@ -929,6 +931,8 @@ function setBoardOpen(engine, open) {
   if (!board) return;
   board.open = open;
   board.box.hidden = !open;
+  // Lane hints: the clock is the board's button; open, the top bar keeps its tooltip away (aria-expanded).
+  document.getElementById('dametime-clock')?.setAttribute('aria-expanded', open ? 'true' : 'false');
   if (open) {
     mp.polledAt = performance.now();
     mpc?.send('hi_board');

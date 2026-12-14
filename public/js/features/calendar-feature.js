@@ -519,6 +519,10 @@ function renderUr(engine, t, parts) {
 
 function publish(engine) {
   engine?.setData?.('calendarOpen', box && !box.hidden ? '1' : '0');
+  // Lane hints: solo the clock is the Calendar's button; open, it says so, and the top bar keeps its tooltip
+  // away (js/ui/topbar.js installTooltips skips aria-expanded; the clock's text changes every tick re-hovered it).
+  const clock = typeof document === 'undefined' ? null : document.getElementById('dametime-clock');
+  if (clock?.dataset.calendar !== undefined) clock.setAttribute('aria-expanded', box && !box.hidden ? 'true' : 'false');
   engine?.setData?.('calendarView', view);
   engine?.setData?.('calendarYear', urShown == null ? '' : String(urShown));
   engine?.setData?.('calendarMonth', lastMonth);
