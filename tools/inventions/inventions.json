@@ -1422,7 +1422,25 @@
     "code_glyph_semicolon",
     "code_glyph_spark",
     "code_bug",
-    "patch_print"
+    "patch_print",
+    "climb_lab_rock_fill",
+    "climb_lab_rock_edge_face",
+    "climb_lab_rock_edge_slab",
+    "climb_lab_rock_edge_ledge",
+    "climb_lab_rock_edge_overhang",
+    "climb_lab_climb_holds",
+    "climb_lab_climb_rope",
+    "climb_lab_climb_rope_segment",
+    "climb_lab_climb_harness",
+    "climb_lab_climb_carabiner",
+    "climb_lab_climb_piton",
+    "climb_lab_climb_anchor",
+    "climb_lab_climb_chalk",
+    "climb_lab_chalk_puff",
+    "climb_lab_summit_cairn",
+    "climb_lab_summit_flag",
+    "climb_lab_harness_worn",
+    "climb_lab_chalkbag_worn"
    ],
    "rulingHints": [
     "Austin 2026-12-09: art job 21 accepted, the plain Painting's 51 x 70 portrait redrawn (tools/swf-bitmaps REPLACE); the frame, mat and shine stay Tiny Speck's"
@@ -15552,6 +15570,67 @@
    "ruling": "Austin 2026-12-14: keep the icon bob, fixed so icons keep their order",
    "rows": [],
    "noCompare": "a motion, not a picture: the Icon art is Tiny Speck's own, unchanged"
+  },
+  {
+   "id": "climb-lab",
+   "title": "The climb lab: a tall, narrow lab street with a shaped rock wall into the clouds for trying out rock climbing, in three tiers (novice ropes up, intermediate faster, expert free climbs) and two looks (roped wall-walk, free climb hand over hand); reached only by its own solo address",
+   "kind": "feature",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/climb-lab.js",
+     "symbol": "CLIMB_TUNING, climbLabParams, buildProfile, walkAngleAt, holdsOf, attach, stepWall, pushOff, stepSwing, lunge, startFall, stepFall"
+    },
+    {
+     "file": "public/js/climb-lab-street.js",
+     "symbol": "climbLabStreet, climbLabPlatforms, climbLabBarriers, climbLabSpawn"
+    },
+    {
+     "file": "public/js/climb-lab-boot.js",
+     "symbol": "startClimbLab, climbLabSession"
+    },
+    {
+     "file": "public/js/features/climb-lab-feature.js",
+     "symbol": "climbLabFeature (ownsAvatarMove, the Rock wall's Rope up / Climb / Untie, the lab panel)"
+    },
+    {
+     "file": "public/assets/lab/climb-lab.json",
+     "symbol": "the wall's profile (data), cloud band, summit"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "avatarMoveOwner (handleInput, physics), climbLabStart (boot), engine.setPlayerAnim, engine.applyPlayerFacing"
+    },
+    {
+     "file": "public/js/practice-mode.js",
+     "symbol": "lab (groddle-practice:lab:)"
+    }
+   ],
+   "why": "Austin 2026-12-12: \"For Mountaineering I'm still unsure how I'd like to proceed with adding that. For now can we work on a sample vertical map to test out the mechanics of rock climbing?\" Glitch never finished Mountaineering (GSJS players/inc_mountaineering.js and locations/mountains.js: a party race up a mountain against a rising freeze, with cold and wind zones and a Mountaineering Permit, never wired; register G145, idea I323) and had no rope, harness, piton or climbing verb, so all of it is ours: the profile-following wall, the rope with its anchors and pendulum push-off, the free climber's holds, lunge and stamina, every number. An experiment, never in the world: its street is registered on its own solo page only (no street file, index row, hub, map or signpost; the online page strips the address) and the page is a practice copy.",
+   "rows": []
+  },
+  {
+   "id": "climb-lab-art",
+   "title": "The climb lab's art pack: rope (coil and segment), harness, carabiner, piton, bolt anchor, chalk bag and puff, climbing holds, rock-edge pieces for slabs, faces, ledges and overhangs, a rock fill, a summit cairn and flag, and the worn harness and chalk bag",
+   "kind": "visual",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "tools/climb-art/build.mjs",
+     "symbol": "PIECES (drawn as SVG in code), provenanceRow"
+    },
+    {
+     "file": "tools/climb-art/built.json",
+     "symbol": "each piece's size, file and hashes"
+    },
+    {
+     "file": "public/assets/sprites/made/climb-lab/",
+     "symbol": "18 lossless WebP files at 3x, listed in tools/provenance/made-sprites.json as experiments (climb_lab_*)"
+    }
+   ],
+   "why": "Austin 2026-12-12: \"Feel free to create an artwork pack for anything you might need.\" Glitch drew no climbing gear (GSJS has no rope, carabiner, piton or harness item), so the pack is ours, drawn as code in the look of Tiny Speck's alpine al1 set, own-work CC0.",
+   "noCompare": "Tiny Speck drew no climbing gear, holds or climbing wall: there is no original to show beside it",
+   "rows": []
   }
  ]
 }

@@ -77,6 +77,8 @@
     "ours: * #894 (I330, ours): `count` is the Make window's count; the row": "make-count-over-have",
     "ours: * G1009 (ours, inventions feast-day-piles): whether": "feast-day-piles",
     "ours: * HOMES AT NIGHT (ours, js/home-night.js; its flag on by default since": "homes-at-night",
+    "ours: * Lane climblab (ours): show one Glitch state (lift, fall, land, ...)": "climb-lab",
+    "ours: * Lane climblab (ours): the feature moving the avatar itself now": "climb-lab",
     "ours: * Ours (/sit, /lie, /nap: js/sit-lie.js": "sit-lie-nap-on-furniture",
     "ours: * Ours (features/seats-feature.js): hold the Glitch in": "sit-lie-nap-on-furniture",
     "ours: * Ours (inventions stand-still-target): the target a": "stand-still-target",
@@ -84,6 +86,7 @@
     "ours: * Ours: a content busy right now (a Gift Box being": "bag-busy-contents-stays",
     "ours: * WEATHER (#796, ours; solo preview only): the weather a page asked": "weather-796",
     "ours: * cardimg1203 (ours): the loading pictures of the streets you can": "loading-picture-prefetch",
+    "ours: /** Lane climblab (ours): a feature moving the avatar itself picks its": "climb-lab",
     "ours: /** Ours (/sit, /lie, /nap): a thing in reach for a verb": "sit-lie-nap-on-furniture",
     "ours: /** Ours (lane sitflip): sitting, turn to face the other": "sit-turns-round",
     "ours: // #722 (ours): Home, House and Tower beside it, run as /home,": "map-home-shortcuts",
@@ -91,6 +94,8 @@
     "ours: // #894 (I329, ours): Find routes to the nearest vendor that sells": "make-find-vendor",
     "ours: // #894 (I330, ours): the count goes past what you can make now, up": "make-count-over-have",
     "ours: // G1246 (ours, Austin 2026-11-24: Glitch never showed a bag's": "ours-bag-sort-badge",
+    "ours: // Lane climblab (ours): a feature that moves the avatar itself (the": "climb-lab",
+    "ours: // Lane climblab (ours): the climb lab's street, built on this page": "climb-lab",
     "ours: // Only ours (important): Pixi's own inline size stays, under": "not-an-invention",
     "ours: // Ours (apartment-shortcut, Austin 2026-11-30): after": "apartment-shortcut",
     "ours: // Ours (apartment-shortcut, Austin 2026-11-30;": "home-places-and-apartment-command",
@@ -445,6 +450,19 @@
     "remake-own: * client's sheet had none (hotkeys.png): the remake's own.": "hotkeys-of-ours",
     "remake-own: // Ticket 62: F is the remake's own eat key (the client had none); it opens Eat": "hotkeys-of-ours"
   },
+  "public/js/climb-lab-boot.js": {
+    "ours: * CLIMB LAB boot (lane climblab, ours): on a solo page whose address asks for the lab": "climb-lab"
+  },
+  "public/js/climb-lab-street.js": {
+    "ours: * CLIMB LAB street (lane climblab, ours): builds the lab's street JSON from its": "climb-lab",
+    "ours: // The summit (our own art:": "climb-lab"
+  },
+  "public/js/climb-lab.js": {
+    "glitch-had-none: * Glitch never finished Mountaineering (GSJS": "climb-lab",
+    "ours: * CLIMB LAB (lane climblab, Austin 2026-12-12; ours): a sample vertical street for trying out": "climb-lab",
+    "ours: only on a lab page (ensureItem in the feature): our own art (tools/climb-art).": "climb-lab",
+    "ours: the ropes, the tiers and every number below are ours, an experiment to feel": "climb-lab"
+  },
   "public/js/code-mode.js": {
     "glitch-had-none: happening\"; ours, inventions code-command). Glitch had no such command and no laptop. PURE: who": "code-command",
     "invented: * coding happening\"; ours, inventions code-command). Glitch had no such command and no": "code-command",
@@ -662,6 +680,10 @@
   },
   "public/js/features/chat-snaps-feature.js": {
     "ours: * Snaps from chat lines, opened over the game (ours, Austin 2026-12-13; js/snap-links.js draws the": "chat-snap-cards"
+  },
+  "public/js/features/climb-lab-feature.js": {
+    "ours: * CLIMB LAB (lane climblab, Austin 2026-12-12; ours): the lab street's rock wall, its ropes and": "climb-lab",
+    "ours: * the art in tools/climb-art (our own pack). Only on the lab street, which exists only": "climb-lab"
   },
   "public/js/features/code-mode-feature.js": {
     "invented: * coding happening\"; ours, inventions code-command): the team's laptop sit.": "code-command",
@@ -908,6 +930,7 @@
     "ours: Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka": "naraka-ledge-drinks",
     "ours: G1245 (#661, ours): the Vine Radio on a home street, its Choose": "ours-vine-radio",
     "ours: Lane apttower (Austin 2026-12-12, ours): a restored apartment tower's street and lobby": "apt-tower-restore",
+    "ours: Lane climblab (ours): the climb lab's wall, rope and panel, only on": "climb-lab",
     "ours: Lane hallbooks1203 (ours): Books bound from notes, and a Group Hall's": "hall-books",
     "ours: Lane hallgoals (ours): a group hall's weekly Giant's Request board": "hall-giants-request",
     "ours: Lane hallident (ours): a group's bank and vault, the hall's shared": "group-hall-bank",
@@ -2131,6 +2154,9 @@
     "remake-own: * (is_puzzle, and these instance ids); the remake's own room ids for": "ours-potions",
     "remake-own: Sauce spelling ${filterText(word)}`; // the remake's own word": "word-filter"
   },
+  "public/js/practice-mode.js": {
+    "ours: js/climb-lab.js, lane climblab 2026-12-12; ours) is a practice": "climb-lab"
+  },
   "public/js/practice-streets.js": {
     "ours: * Ours: the Hoe and Shovel's spots (they were street": "ours-practice",
     "ours: Ours: the tools' spots (street items; no snap shows": "ours-practice",
@@ -3210,6 +3236,11 @@
   },
   "tools/builder/zones.mjs": {
     "no-source: * the `arrive` of an arm it has no source for) puts the edits back last.": "not-an-invention"
+  },
+  "tools/climb-art/build.mjs": {
+    "glitch-had-none: * traced or copied: Glitch never drew a rope, harness, carabiner, piton or chalk": "climb-lab-art",
+    "no-original: * item), so there is no original to compare with. CC0 (own-work-CC0), listed": "climb-lab-art",
+    "ours: * anything you might need\"). Ours: drawn here as code (SVG), in the look of Tiny": "climb-lab-art"
   },
   "tools/deco-pipeline/house-plaques.py": {
     "invented: house plaque (js/staff-plaque.js; ours, inventions": "staff-house-plaque"

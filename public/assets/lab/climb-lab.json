@@ -1,0 +1,73 @@
+{
+  "about": "Climb lab (lane climblab, ours): the sample vertical street for trying out rock climbing, reached only by /play/?climblab=1 on a solo page (js/climb-lab.js). Reshape the wall here: `profile` is the climbing edge, bottom to top, as [x, h] (x across the street, h px above the ground line); a third value names a spot for the lab panel's jump list. Each segment's kind comes from its angle (js/climb-lab.js segmentKind: ledge under 20 degrees, slab to 75, face to 100, overhang past it) unless `kinds` names one by segment index. `noHolds` lists segment indexes with no holds (a free climber must lunge across them).",
+  "tsid": "LCLIMBLAB000001",
+  "label": "Climb Lab",
+  "hubName": "Lab",
+  "width": 1100,
+  "height": 7200,
+  "groundY": -150,
+  "spawn": {
+    "x": 150,
+    "h": 0
+  },
+  "gradient": {
+    "top": "2C6FB8",
+    "bottom": "CDEBF7"
+  },
+  "cloudBand": {
+    "from": 4300,
+    "to": 5250
+  },
+  "profile": [
+    [600, 0, "base"],
+    [606, 260],
+    [690, 480, "first slab"],
+    [696, 760],
+    [800, 880],
+    [880, 890, "ledge 1"],
+    [884, 1160],
+    [820, 1300, "first overhang"],
+    [812, 1330],
+    [850, 1350],
+    [856, 1700],
+    [746, 1840, "big roof"],
+    [706, 1852],
+    [762, 1880],
+    [766, 2150],
+    [780, 2330],
+    [850, 2340, "ledge 2"],
+    [854, 2620],
+    [790, 2760, "overhang 2"],
+    [820, 2780],
+    [825, 3050],
+    [760, 3200],
+    [740, 3230],
+    [780, 3250],
+    [784, 3500],
+    [700, 3700, "leaning wall"],
+    [640, 3900],
+    [642, 4100],
+    [720, 4300, "high slab"],
+    [790, 4320, "ledge 3"],
+    [794, 4600, "cloud line"],
+    [750, 4860],
+    [700, 4980, "cloud overhang"],
+    [740, 5000],
+    [744, 5250],
+    [820, 5270, "ledge 4"],
+    [824, 5560],
+    [900, 5800, "upper slab"],
+    [904, 6080],
+    [840, 6230, "last overhang"],
+    [870, 6250],
+    [874, 6560],
+    [920, 6570, "summit"]
+  ],
+  "kinds": {},
+  "noHolds": [
+    8
+  ],
+  "summit": {
+    "to": 1080
+  }
+}

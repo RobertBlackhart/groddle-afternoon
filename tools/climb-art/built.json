@@ -1,0 +1,209 @@
+{
+  "about": "Written by tools/climb-art/build.mjs. Do not edit: rerun it. The climb lab's own art (ours, own-work-CC0, drawn as code, no input picture): per piece its 1x size, file (3x lossless WebP), the sha256 of the file and of its drawing, and what it is for.",
+  "tool": "rsvg-convert at 3x, then cwebp lossless (tools/webp-lossless.mjs)",
+  "pieces": [
+    {
+      "id": "rock_fill",
+      "w": 128,
+      "h": 128,
+      "use": "tiled fill of the rock mass behind the profile",
+      "file": "public/assets/sprites/made/climb-lab/rock_fill@3x.webp",
+      "svgSha256": "cba2e7a40645fe7f559cf9e4e496e2940fd3810031cd5b632b1a301e3ec4346b",
+      "sha256": "40d97e01d9a19e47221ccdc0e11ddd4f7bf9c83375b90281543fe5b94ab32e8d"
+    },
+    {
+      "id": "rock_edge_face",
+      "w": 64,
+      "h": 46,
+      "edgeY": 10,
+      "use": "the climbing edge on a face, tiled along the profile (edge line at y 10)",
+      "file": "public/assets/sprites/made/climb-lab/rock_edge_face@3x.webp",
+      "svgSha256": "9e98d50d330f660c13d3c796a0f6b5c8e8ad6abc739afa1d8aed65e4fde408f1",
+      "sha256": "21ef99b6e8bd1b05bf9be52a0870633bdad8bb1352f31505a70aeed98befca30"
+    },
+    {
+      "id": "rock_edge_slab",
+      "w": 64,
+      "h": 46,
+      "edgeY": 10,
+      "use": "the climbing edge on a slab, tiled along the profile (edge line at y 10)",
+      "file": "public/assets/sprites/made/climb-lab/rock_edge_slab@3x.webp",
+      "svgSha256": "d62e143e47a5f192e18d728d86ecc81c1aeee4aa1c0a66c46fb38262db5636e4",
+      "sha256": "b51e06c712aad2ae3d3b67665f0f5b76d39fd9dc60ecfd42be08c91523189f36"
+    },
+    {
+      "id": "rock_edge_ledge",
+      "w": 64,
+      "h": 46,
+      "edgeY": 10,
+      "use": "the climbing edge on a ledge, tiled along the profile (edge line at y 10)",
+      "file": "public/assets/sprites/made/climb-lab/rock_edge_ledge@3x.webp",
+      "svgSha256": "7177e192c07993f64f04d9460cfa9ffa1da254260bf7a0d5a1bdcb54ca68a6b4",
+      "sha256": "997181e7722655b2b89b5fb0b888eee3db91f53764728511ba1196ca8dc320ed"
+    },
+    {
+      "id": "rock_edge_overhang",
+      "w": 64,
+      "h": 46,
+      "edgeY": 10,
+      "use": "the climbing edge on a overhang, tiled along the profile (edge line at y 10)",
+      "file": "public/assets/sprites/made/climb-lab/rock_edge_overhang@3x.webp",
+      "svgSha256": "a47021fb4727bd91daccb2ed49ebeea98628c115c7d0c1877ca7d672ab4361dd",
+      "sha256": "4c00c5a5197feead75c6d39e60ddd72d157bb452402acaca18bea90524501e80"
+    },
+    {
+      "id": "climb_holds",
+      "w": 140,
+      "h": 96,
+      "cell": [
+        28,
+        24
+      ],
+      "shapes": [
+        "jug",
+        "crimp",
+        "sloper",
+        "pinch",
+        "pocket"
+      ],
+      "colours": [
+        "#f08a24",
+        "#2bb3a3",
+        "#9b5fc0",
+        "#f2c230"
+      ],
+      "use": "the free climber's holds on the rock (one cell each: shapes across, colours down)",
+      "file": "public/assets/sprites/made/climb-lab/climb_holds@3x.webp",
+      "svgSha256": "e9121727833c815c632936633dce46a8b0cdceecb5db368eecd661324cda5805",
+      "sha256": "d9e99f6444d9298a6e0725256a37e8bc6718d641fa16d0d791f37260ca321ff8"
+    },
+    {
+      "id": "climb_rope",
+      "w": 40,
+      "h": 40,
+      "use": "the Climbing Rope item (pack icon)",
+      "file": "public/assets/sprites/made/climb-lab/climb_rope@3x.webp",
+      "svgSha256": "4c5bf16a0fe23a60c6dcaec2481979b8af59257f5f87f4f3f465ef7f6d809692",
+      "sha256": "085e76558e7443bbcac620d3bf0acf95643d07a4f43953816ee923aa5f593812"
+    },
+    {
+      "id": "climb_rope_segment",
+      "w": 32,
+      "h": 8,
+      "use": "the rope between harness and anchor, tiled and stretched along it",
+      "file": "public/assets/sprites/made/climb-lab/climb_rope_segment@3x.webp",
+      "svgSha256": "ea20ea5d6aee66bc748878dfae2165800312b3f54499ab53ef396203b0c664a5",
+      "sha256": "51eda0620c17262c679cc2926e8f3d07eb8a5268731f96abff22a9c2fcf88dd0"
+    },
+    {
+      "id": "climb_harness",
+      "w": 40,
+      "h": 40,
+      "use": "the Climbing Harness item (pack icon)",
+      "file": "public/assets/sprites/made/climb-lab/climb_harness@3x.webp",
+      "svgSha256": "324c8e82718d975d28ad2d1c832da64a9dc9da4350d7190c2dff911c910ba29d",
+      "sha256": "020ed45fc2074e848ae308129ef69cb8734fb39067b0265a52e12fe017bac899"
+    },
+    {
+      "id": "climb_carabiner",
+      "w": 40,
+      "h": 40,
+      "use": "a carabiner (pack icon; drawn small at each anchor)",
+      "file": "public/assets/sprites/made/climb-lab/climb_carabiner@3x.webp",
+      "svgSha256": "6536ce9ba85a9e6bc56f1286f2c9c94847423d8e8c2d98a9555a8feacea64deb",
+      "sha256": "6034572f808be4c85ef48408f22dbca298dade7886c0e354d46f485a0af83726"
+    },
+    {
+      "id": "climb_piton",
+      "w": 40,
+      "h": 40,
+      "use": "the Piton item (pack icon)",
+      "file": "public/assets/sprites/made/climb-lab/climb_piton@3x.webp",
+      "svgSha256": "e25d2f75b1bd2b0bb2e7ef41f7db09507e124a518e9aa51659ba6743863b679d",
+      "sha256": "2f728691fd3edf7211e6752ea0a2208079faa655aba1c5dec9b8fcb585cfc3e8"
+    },
+    {
+      "id": "climb_anchor",
+      "w": 24,
+      "h": 34,
+      "use": "an anchor on the rock where the rope runs (bolt hanger with a carabiner)",
+      "pivot": [
+        12,
+        32
+      ],
+      "file": "public/assets/sprites/made/climb-lab/climb_anchor@3x.webp",
+      "svgSha256": "0339cee537f93d76b7d8d5578a697ccc435c3819a9169127ca3a17c64b38960c",
+      "sha256": "7301a73119c56d202b236ef10df74204d1ffac939b289d87c886220c57e24a9a"
+    },
+    {
+      "id": "climb_chalk",
+      "w": 40,
+      "h": 40,
+      "use": "the Chalk Bag item (pack icon)",
+      "file": "public/assets/sprites/made/climb-lab/climb_chalk@3x.webp",
+      "svgSha256": "70a5888bde0e6f4c89651f022d1ab5cc82fffb581b28973c7cbeb462d9f346b2",
+      "sha256": "972ff1af9d2058f6099ba102100bd44f43e94e45956dc06c99074b33d3fae07b"
+    },
+    {
+      "id": "chalk_puff",
+      "w": 48,
+      "h": 40,
+      "use": "the puff of chalk at each grab",
+      "file": "public/assets/sprites/made/climb-lab/chalk_puff@3x.webp",
+      "svgSha256": "a798da7b9773f12e72613a51ced200cb971763638169e1119eb07b6cc696d0f9",
+      "sha256": "02e24e1ca5e831a8d241560b947ac8e79fb211b3b638e4d331c787874d256453"
+    },
+    {
+      "id": "summit_cairn",
+      "w": 70,
+      "h": 84,
+      "use": "the cairn on the summit ledge",
+      "pivot": [
+        35,
+        82
+      ],
+      "file": "public/assets/sprites/made/climb-lab/summit_cairn@3x.webp",
+      "svgSha256": "be87861103479485c937a77e5310c28ea0d64b2bf601858bc5a32108445e7826",
+      "sha256": "4b4bef61f94c77c769ac41446fb656d1bb1ec5848cd56f698ede62c1cea1cc76"
+    },
+    {
+      "id": "summit_flag",
+      "w": 56,
+      "h": 120,
+      "use": "the flag on the summit",
+      "pivot": [
+        8,
+        118
+      ],
+      "file": "public/assets/sprites/made/climb-lab/summit_flag@3x.webp",
+      "svgSha256": "24df97439468190d2a77c81830581f03a5d1a66c3b65b69afb0e4c810d27bdb2",
+      "sha256": "c46d1970ed763d068c0266615a29d52877e03b4eca48ff485809355a8a0e100d"
+    },
+    {
+      "id": "harness_worn",
+      "w": 40,
+      "h": 22,
+      "use": "the harness a roped climber wears (drawn over the avatar at the waist)",
+      "pivot": [
+        20,
+        6
+      ],
+      "file": "public/assets/sprites/made/climb-lab/harness_worn@3x.webp",
+      "svgSha256": "a7ff7608e6882ceab71b8604d42edb061a17c71098210c56d13895ac725ad925",
+      "sha256": "56db401561c4feba60e9e0732c6de160cdfb53433b3fa8389c0e49e9e11f9318"
+    },
+    {
+      "id": "chalkbag_worn",
+      "w": 18,
+      "h": 22,
+      "use": "the chalk bag on a free climber's back (drawn over the avatar at the waist)",
+      "pivot": [
+        9,
+        3
+      ],
+      "file": "public/assets/sprites/made/climb-lab/chalkbag_worn@3x.webp",
+      "svgSha256": "c816abcde1e1f18f1b442672192fd7803e9778e864ec322cdc1064ce24fb13d5",
+      "sha256": "17ab2276134a480548c68e5f2b3e6cb127db7a63377e3d47a5ddd11b9baddc65"
+    }
+  ]
+}

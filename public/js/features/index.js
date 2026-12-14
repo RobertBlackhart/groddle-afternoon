@@ -298,6 +298,8 @@ import { skyOrbFeature } from './sky-orb-feature.js?v=8827bbd2'; FEATURES.push(s
 import { rareVendorFeature } from './rare-vendor-feature.js?v=146c40f7'; FEATURES.push(rareVendorFeature);
 // Austin 2026-12-09: the rare vendor's counted rows (99 Imitation Grichmas Yetis): solo per save, online the world's.
 import { rareStockFeature } from './rare-stock-feature.js?v=25b09216'; FEATURES.push(rareStockFeature);
+// Lane climblab (ours): the climb lab's wall, rope and panel, only on the lab street (?climblab=).
+import { climbLabFeature } from './climb-lab-feature.js?v=f4f19300'; FEATURES.push(climbLabFeature);
 import { streetObjectsFeature } from './street-objects-feature.js?v=ddc2b687'; FEATURES.push(streetObjectsFeature);
 import { realtimeFeature } from './realtime-feature.js?v=e8bade17'; FEATURES.push(realtimeFeature);
 import { accountBackupFeature } from './account-backup-feature.js?v=d6e5b9c5'; FEATURES.push(accountBackupFeature);

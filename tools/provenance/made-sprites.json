@@ -4774,6 +4774,366 @@
       "source": {
         "cut": "drawn as code, a 256 x 256 transparent square; tools/patch-hoodie/build.mjs places it on Tiny Speck's plain hoodie front where the star hoodie has its star"
       }
+    },
+    "climb_lab_rock_fill": {
+      "file": "public/assets/sprites/made/climb-lab/rock_fill@3x.webp",
+      "sha256": "40d97e01d9a19e47221ccdc0e11ddd4f7bf9c83375b90281543fe5b94ab32e8d",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (drew it as code)",
+      "tool": "Claude, drawing it in code (SVG in tools/climb-art/build.mjs, rsvg-convert at 3x, lossless WebP)",
+      "made": "2026-12-12",
+      "experiment": true,
+      "uses": [
+        "the climb lab (lane climblab, ?climblab=): tiled fill of the rock mass behind the profile"
+      ],
+      "prompt": "Austin 2026-12-12: \"Feel free to create an artwork pack for anything you might need\" for the climb lab: rope (coil and an in-world segment), harness, carabiner, piton and bolt anchor, chalk bag and puff, holds in several shapes and colours, rock-face pieces for slabs, faces, ledges and overhang lips, a summit cairn and flag, and the avatar overlays for the harness and the free-climb pose, in Glitch's style.",
+      "inputs": [
+        "own:rock_fill drawn as code in tools/climb-art/build.mjs; no picture went into it (the rock's greys matched by eye to Tiny Speck's al1 cliff faces)"
+      ],
+      "source": {
+        "tool": "tools/climb-art/build.mjs",
+        "files": "every piece hashed with its drawing in tools/climb-art/built.json"
+      }
+    },
+    "climb_lab_rock_edge_face": {
+      "file": "public/assets/sprites/made/climb-lab/rock_edge_face@3x.webp",
+      "sha256": "21ef99b6e8bd1b05bf9be52a0870633bdad8bb1352f31505a70aeed98befca30",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (drew it as code)",
+      "tool": "Claude, drawing it in code (SVG in tools/climb-art/build.mjs, rsvg-convert at 3x, lossless WebP)",
+      "made": "2026-12-12",
+      "experiment": true,
+      "uses": [
+        "the climb lab (lane climblab, ?climblab=): the climbing edge on a face, tiled along the profile (edge line at y 10)"
+      ],
+      "prompt": "Austin 2026-12-12: \"Feel free to create an artwork pack for anything you might need\" for the climb lab: rope (coil and an in-world segment), harness, carabiner, piton and bolt anchor, chalk bag and puff, holds in several shapes and colours, rock-face pieces for slabs, faces, ledges and overhang lips, a summit cairn and flag, and the avatar overlays for the harness and the free-climb pose, in Glitch's style.",
+      "inputs": [
+        "own:rock_edge_face drawn as code in tools/climb-art/build.mjs; no picture went into it (the rock's greys matched by eye to Tiny Speck's al1 cliff faces)"
+      ],
+      "source": {
+        "tool": "tools/climb-art/build.mjs",
+        "files": "every piece hashed with its drawing in tools/climb-art/built.json"
+      }
+    },
+    "climb_lab_rock_edge_slab": {
+      "file": "public/assets/sprites/made/climb-lab/rock_edge_slab@3x.webp",
+      "sha256": "b51e06c712aad2ae3d3b67665f0f5b76d39fd9dc60ecfd42be08c91523189f36",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (drew it as code)",
+      "tool": "Claude, drawing it in code (SVG in tools/climb-art/build.mjs, rsvg-convert at 3x, lossless WebP)",
+      "made": "2026-12-12",
+      "experiment": true,
+      "uses": [
+        "the climb lab (lane climblab, ?climblab=): the climbing edge on a slab, tiled along the profile (edge line at y 10)"
+      ],
+      "prompt": "Austin 2026-12-12: \"Feel free to create an artwork pack for anything you might need\" for the climb lab: rope (coil and an in-world segment), harness, carabiner, piton and bolt anchor, chalk bag and puff, holds in several shapes and colours, rock-face pieces for slabs, faces, ledges and overhang lips, a summit cairn and flag, and the avatar overlays for the harness and the free-climb pose, in Glitch's style.",
+      "inputs": [
+        "own:rock_edge_slab drawn as code in tools/climb-art/build.mjs; no picture went into it (the rock's greys matched by eye to Tiny Speck's al1 cliff faces)"
+      ],
+      "source": {
+        "tool": "tools/climb-art/build.mjs",
+        "files": "every piece hashed with its drawing in tools/climb-art/built.json"
+      }
+    },
+    "climb_lab_rock_edge_ledge": {
+      "file": "public/assets/sprites/made/climb-lab/rock_edge_ledge@3x.webp",
+      "sha256": "997181e7722655b2b89b5fb0b888eee3db91f53764728511ba1196ca8dc320ed",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (drew it as code)",
+      "tool": "Claude, drawing it in code (SVG in tools/climb-art/build.mjs, rsvg-convert at 3x, lossless WebP)",
+      "made": "2026-12-12",
+      "experiment": true,
+      "uses": [
+        "the climb lab (lane climblab, ?climblab=): the climbing edge on a ledge, tiled along the profile (edge line at y 10)"
+      ],
+      "prompt": "Austin 2026-12-12: \"Feel free to create an artwork pack for anything you might need\" for the climb lab: rope (coil and an in-world segment), harness, carabiner, piton and bolt anchor, chalk bag and puff, holds in several shapes and colours, rock-face pieces for slabs, faces, ledges and overhang lips, a summit cairn and flag, and the avatar overlays for the harness and the free-climb pose, in Glitch's style.",
+      "inputs": [
+        "own:rock_edge_ledge drawn as code in tools/climb-art/build.mjs; no picture went into it (the rock's greys matched by eye to Tiny Speck's al1 cliff faces)"
+      ],
+      "source": {
+        "tool": "tools/climb-art/build.mjs",
+        "files": "every piece hashed with its drawing in tools/climb-art/built.json"
+      }
+    },
+    "climb_lab_rock_edge_overhang": {
+      "file": "public/assets/sprites/made/climb-lab/rock_edge_overhang@3x.webp",
+      "sha256": "4c00c5a5197feead75c6d39e60ddd72d157bb452402acaca18bea90524501e80",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (drew it as code)",
+      "tool": "Claude, drawing it in code (SVG in tools/climb-art/build.mjs, rsvg-convert at 3x, lossless WebP)",
+      "made": "2026-12-12",
+      "experiment": true,
+      "uses": [
+        "the climb lab (lane climblab, ?climblab=): the climbing edge on a overhang, tiled along the profile (edge line at y 10)"
+      ],
+      "prompt": "Austin 2026-12-12: \"Feel free to create an artwork pack for anything you might need\" for the climb lab: rope (coil and an in-world segment), harness, carabiner, piton and bolt anchor, chalk bag and puff, holds in several shapes and colours, rock-face pieces for slabs, faces, ledges and overhang lips, a summit cairn and flag, and the avatar overlays for the harness and the free-climb pose, in Glitch's style.",
+      "inputs": [
+        "own:rock_edge_overhang drawn as code in tools/climb-art/build.mjs; no picture went into it (the rock's greys matched by eye to Tiny Speck's al1 cliff faces)"
+      ],
+      "source": {
+        "tool": "tools/climb-art/build.mjs",
+        "files": "every piece hashed with its drawing in tools/climb-art/built.json"
+      }
+    },
+    "climb_lab_climb_holds": {
+      "file": "public/assets/sprites/made/climb-lab/climb_holds@3x.webp",
+      "sha256": "d9e99f6444d9298a6e0725256a37e8bc6718d641fa16d0d791f37260ca321ff8",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (drew it as code)",
+      "tool": "Claude, drawing it in code (SVG in tools/climb-art/build.mjs, rsvg-convert at 3x, lossless WebP)",
+      "made": "2026-12-12",
+      "experiment": true,
+      "uses": [
+        "the climb lab (lane climblab, ?climblab=): the free climber's holds on the rock (one cell each: shapes across, colours down)"
+      ],
+      "prompt": "Austin 2026-12-12: \"Feel free to create an artwork pack for anything you might need\" for the climb lab: rope (coil and an in-world segment), harness, carabiner, piton and bolt anchor, chalk bag and puff, holds in several shapes and colours, rock-face pieces for slabs, faces, ledges and overhang lips, a summit cairn and flag, and the avatar overlays for the harness and the free-climb pose, in Glitch's style.",
+      "inputs": [
+        "own:climb_holds drawn as code in tools/climb-art/build.mjs; no picture went into it (the rock's greys matched by eye to Tiny Speck's al1 cliff faces)"
+      ],
+      "source": {
+        "tool": "tools/climb-art/build.mjs",
+        "files": "every piece hashed with its drawing in tools/climb-art/built.json"
+      }
+    },
+    "climb_lab_climb_rope": {
+      "file": "public/assets/sprites/made/climb-lab/climb_rope@3x.webp",
+      "sha256": "085e76558e7443bbcac620d3bf0acf95643d07a4f43953816ee923aa5f593812",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (drew it as code)",
+      "tool": "Claude, drawing it in code (SVG in tools/climb-art/build.mjs, rsvg-convert at 3x, lossless WebP)",
+      "made": "2026-12-12",
+      "experiment": true,
+      "uses": [
+        "the climb lab (lane climblab, ?climblab=): the Climbing Rope item (pack icon)"
+      ],
+      "prompt": "Austin 2026-12-12: \"Feel free to create an artwork pack for anything you might need\" for the climb lab: rope (coil and an in-world segment), harness, carabiner, piton and bolt anchor, chalk bag and puff, holds in several shapes and colours, rock-face pieces for slabs, faces, ledges and overhang lips, a summit cairn and flag, and the avatar overlays for the harness and the free-climb pose, in Glitch's style.",
+      "inputs": [
+        "own:climb_rope drawn as code in tools/climb-art/build.mjs; no picture went into it (the rock's greys matched by eye to Tiny Speck's al1 cliff faces)"
+      ],
+      "source": {
+        "tool": "tools/climb-art/build.mjs",
+        "files": "every piece hashed with its drawing in tools/climb-art/built.json"
+      }
+    },
+    "climb_lab_climb_rope_segment": {
+      "file": "public/assets/sprites/made/climb-lab/climb_rope_segment@3x.webp",
+      "sha256": "51eda0620c17262c679cc2926e8f3d07eb8a5268731f96abff22a9c2fcf88dd0",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (drew it as code)",
+      "tool": "Claude, drawing it in code (SVG in tools/climb-art/build.mjs, rsvg-convert at 3x, lossless WebP)",
+      "made": "2026-12-12",
+      "experiment": true,
+      "uses": [
+        "the climb lab (lane climblab, ?climblab=): the rope between harness and anchor, tiled and stretched along it"
+      ],
+      "prompt": "Austin 2026-12-12: \"Feel free to create an artwork pack for anything you might need\" for the climb lab: rope (coil and an in-world segment), harness, carabiner, piton and bolt anchor, chalk bag and puff, holds in several shapes and colours, rock-face pieces for slabs, faces, ledges and overhang lips, a summit cairn and flag, and the avatar overlays for the harness and the free-climb pose, in Glitch's style.",
+      "inputs": [
+        "own:climb_rope_segment drawn as code in tools/climb-art/build.mjs; no picture went into it (the rock's greys matched by eye to Tiny Speck's al1 cliff faces)"
+      ],
+      "source": {
+        "tool": "tools/climb-art/build.mjs",
+        "files": "every piece hashed with its drawing in tools/climb-art/built.json"
+      }
+    },
+    "climb_lab_climb_harness": {
+      "file": "public/assets/sprites/made/climb-lab/climb_harness@3x.webp",
+      "sha256": "020ed45fc2074e848ae308129ef69cb8734fb39067b0265a52e12fe017bac899",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (drew it as code)",
+      "tool": "Claude, drawing it in code (SVG in tools/climb-art/build.mjs, rsvg-convert at 3x, lossless WebP)",
+      "made": "2026-12-12",
+      "experiment": true,
+      "uses": [
+        "the climb lab (lane climblab, ?climblab=): the Climbing Harness item (pack icon)"
+      ],
+      "prompt": "Austin 2026-12-12: \"Feel free to create an artwork pack for anything you might need\" for the climb lab: rope (coil and an in-world segment), harness, carabiner, piton and bolt anchor, chalk bag and puff, holds in several shapes and colours, rock-face pieces for slabs, faces, ledges and overhang lips, a summit cairn and flag, and the avatar overlays for the harness and the free-climb pose, in Glitch's style.",
+      "inputs": [
+        "own:climb_harness drawn as code in tools/climb-art/build.mjs; no picture went into it (the rock's greys matched by eye to Tiny Speck's al1 cliff faces)"
+      ],
+      "source": {
+        "tool": "tools/climb-art/build.mjs",
+        "files": "every piece hashed with its drawing in tools/climb-art/built.json"
+      }
+    },
+    "climb_lab_climb_carabiner": {
+      "file": "public/assets/sprites/made/climb-lab/climb_carabiner@3x.webp",
+      "sha256": "6034572f808be4c85ef48408f22dbca298dade7886c0e354d46f485a0af83726",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (drew it as code)",
+      "tool": "Claude, drawing it in code (SVG in tools/climb-art/build.mjs, rsvg-convert at 3x, lossless WebP)",
+      "made": "2026-12-12",
+      "experiment": true,
+      "uses": [
+        "the climb lab (lane climblab, ?climblab=): a carabiner (pack icon; drawn small at each anchor)"
+      ],
+      "prompt": "Austin 2026-12-12: \"Feel free to create an artwork pack for anything you might need\" for the climb lab: rope (coil and an in-world segment), harness, carabiner, piton and bolt anchor, chalk bag and puff, holds in several shapes and colours, rock-face pieces for slabs, faces, ledges and overhang lips, a summit cairn and flag, and the avatar overlays for the harness and the free-climb pose, in Glitch's style.",
+      "inputs": [
+        "own:climb_carabiner drawn as code in tools/climb-art/build.mjs; no picture went into it (the rock's greys matched by eye to Tiny Speck's al1 cliff faces)"
+      ],
+      "source": {
+        "tool": "tools/climb-art/build.mjs",
+        "files": "every piece hashed with its drawing in tools/climb-art/built.json"
+      }
+    },
+    "climb_lab_climb_piton": {
+      "file": "public/assets/sprites/made/climb-lab/climb_piton@3x.webp",
+      "sha256": "2f728691fd3edf7211e6752ea0a2208079faa655aba1c5dec9b8fcb585cfc3e8",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (drew it as code)",
+      "tool": "Claude, drawing it in code (SVG in tools/climb-art/build.mjs, rsvg-convert at 3x, lossless WebP)",
+      "made": "2026-12-12",
+      "experiment": true,
+      "uses": [
+        "the climb lab (lane climblab, ?climblab=): the Piton item (pack icon)"
+      ],
+      "prompt": "Austin 2026-12-12: \"Feel free to create an artwork pack for anything you might need\" for the climb lab: rope (coil and an in-world segment), harness, carabiner, piton and bolt anchor, chalk bag and puff, holds in several shapes and colours, rock-face pieces for slabs, faces, ledges and overhang lips, a summit cairn and flag, and the avatar overlays for the harness and the free-climb pose, in Glitch's style.",
+      "inputs": [
+        "own:climb_piton drawn as code in tools/climb-art/build.mjs; no picture went into it (the rock's greys matched by eye to Tiny Speck's al1 cliff faces)"
+      ],
+      "source": {
+        "tool": "tools/climb-art/build.mjs",
+        "files": "every piece hashed with its drawing in tools/climb-art/built.json"
+      }
+    },
+    "climb_lab_climb_anchor": {
+      "file": "public/assets/sprites/made/climb-lab/climb_anchor@3x.webp",
+      "sha256": "7301a73119c56d202b236ef10df74204d1ffac939b289d87c886220c57e24a9a",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (drew it as code)",
+      "tool": "Claude, drawing it in code (SVG in tools/climb-art/build.mjs, rsvg-convert at 3x, lossless WebP)",
+      "made": "2026-12-12",
+      "experiment": true,
+      "uses": [
+        "the climb lab (lane climblab, ?climblab=): an anchor on the rock where the rope runs (bolt hanger with a carabiner)"
+      ],
+      "prompt": "Austin 2026-12-12: \"Feel free to create an artwork pack for anything you might need\" for the climb lab: rope (coil and an in-world segment), harness, carabiner, piton and bolt anchor, chalk bag and puff, holds in several shapes and colours, rock-face pieces for slabs, faces, ledges and overhang lips, a summit cairn and flag, and the avatar overlays for the harness and the free-climb pose, in Glitch's style.",
+      "inputs": [
+        "own:climb_anchor drawn as code in tools/climb-art/build.mjs; no picture went into it (the rock's greys matched by eye to Tiny Speck's al1 cliff faces)"
+      ],
+      "source": {
+        "tool": "tools/climb-art/build.mjs",
+        "files": "every piece hashed with its drawing in tools/climb-art/built.json"
+      }
+    },
+    "climb_lab_climb_chalk": {
+      "file": "public/assets/sprites/made/climb-lab/climb_chalk@3x.webp",
+      "sha256": "972ff1af9d2058f6099ba102100bd44f43e94e45956dc06c99074b33d3fae07b",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (drew it as code)",
+      "tool": "Claude, drawing it in code (SVG in tools/climb-art/build.mjs, rsvg-convert at 3x, lossless WebP)",
+      "made": "2026-12-12",
+      "experiment": true,
+      "uses": [
+        "the climb lab (lane climblab, ?climblab=): the Chalk Bag item (pack icon)"
+      ],
+      "prompt": "Austin 2026-12-12: \"Feel free to create an artwork pack for anything you might need\" for the climb lab: rope (coil and an in-world segment), harness, carabiner, piton and bolt anchor, chalk bag and puff, holds in several shapes and colours, rock-face pieces for slabs, faces, ledges and overhang lips, a summit cairn and flag, and the avatar overlays for the harness and the free-climb pose, in Glitch's style.",
+      "inputs": [
+        "own:climb_chalk drawn as code in tools/climb-art/build.mjs; no picture went into it (the rock's greys matched by eye to Tiny Speck's al1 cliff faces)"
+      ],
+      "source": {
+        "tool": "tools/climb-art/build.mjs",
+        "files": "every piece hashed with its drawing in tools/climb-art/built.json"
+      }
+    },
+    "climb_lab_chalk_puff": {
+      "file": "public/assets/sprites/made/climb-lab/chalk_puff@3x.webp",
+      "sha256": "02e24e1ca5e831a8d241560b947ac8e79fb211b3b638e4d331c787874d256453",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (drew it as code)",
+      "tool": "Claude, drawing it in code (SVG in tools/climb-art/build.mjs, rsvg-convert at 3x, lossless WebP)",
+      "made": "2026-12-12",
+      "experiment": true,
+      "uses": [
+        "the climb lab (lane climblab, ?climblab=): the puff of chalk at each grab"
+      ],
+      "prompt": "Austin 2026-12-12: \"Feel free to create an artwork pack for anything you might need\" for the climb lab: rope (coil and an in-world segment), harness, carabiner, piton and bolt anchor, chalk bag and puff, holds in several shapes and colours, rock-face pieces for slabs, faces, ledges and overhang lips, a summit cairn and flag, and the avatar overlays for the harness and the free-climb pose, in Glitch's style.",
+      "inputs": [
+        "own:chalk_puff drawn as code in tools/climb-art/build.mjs; no picture went into it (the rock's greys matched by eye to Tiny Speck's al1 cliff faces)"
+      ],
+      "source": {
+        "tool": "tools/climb-art/build.mjs",
+        "files": "every piece hashed with its drawing in tools/climb-art/built.json"
+      }
+    },
+    "climb_lab_summit_cairn": {
+      "file": "public/assets/sprites/made/climb-lab/summit_cairn@3x.webp",
+      "sha256": "4b4bef61f94c77c769ac41446fb656d1bb1ec5848cd56f698ede62c1cea1cc76",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (drew it as code)",
+      "tool": "Claude, drawing it in code (SVG in tools/climb-art/build.mjs, rsvg-convert at 3x, lossless WebP)",
+      "made": "2026-12-12",
+      "experiment": true,
+      "uses": [
+        "the climb lab (lane climblab, ?climblab=): the cairn on the summit ledge"
+      ],
+      "prompt": "Austin 2026-12-12: \"Feel free to create an artwork pack for anything you might need\" for the climb lab: rope (coil and an in-world segment), harness, carabiner, piton and bolt anchor, chalk bag and puff, holds in several shapes and colours, rock-face pieces for slabs, faces, ledges and overhang lips, a summit cairn and flag, and the avatar overlays for the harness and the free-climb pose, in Glitch's style.",
+      "inputs": [
+        "own:summit_cairn drawn as code in tools/climb-art/build.mjs; no picture went into it (the rock's greys matched by eye to Tiny Speck's al1 cliff faces)"
+      ],
+      "source": {
+        "tool": "tools/climb-art/build.mjs",
+        "files": "every piece hashed with its drawing in tools/climb-art/built.json"
+      }
+    },
+    "climb_lab_summit_flag": {
+      "file": "public/assets/sprites/made/climb-lab/summit_flag@3x.webp",
+      "sha256": "c46d1970ed763d068c0266615a29d52877e03b4eca48ff485809355a8a0e100d",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (drew it as code)",
+      "tool": "Claude, drawing it in code (SVG in tools/climb-art/build.mjs, rsvg-convert at 3x, lossless WebP)",
+      "made": "2026-12-12",
+      "experiment": true,
+      "uses": [
+        "the climb lab (lane climblab, ?climblab=): the flag on the summit"
+      ],
+      "prompt": "Austin 2026-12-12: \"Feel free to create an artwork pack for anything you might need\" for the climb lab: rope (coil and an in-world segment), harness, carabiner, piton and bolt anchor, chalk bag and puff, holds in several shapes and colours, rock-face pieces for slabs, faces, ledges and overhang lips, a summit cairn and flag, and the avatar overlays for the harness and the free-climb pose, in Glitch's style.",
+      "inputs": [
+        "own:summit_flag drawn as code in tools/climb-art/build.mjs; no picture went into it (the rock's greys matched by eye to Tiny Speck's al1 cliff faces)"
+      ],
+      "source": {
+        "tool": "tools/climb-art/build.mjs",
+        "files": "every piece hashed with its drawing in tools/climb-art/built.json"
+      }
+    },
+    "climb_lab_harness_worn": {
+      "file": "public/assets/sprites/made/climb-lab/harness_worn@3x.webp",
+      "sha256": "56db401561c4feba60e9e0732c6de160cdfb53433b3fa8389c0e49e9e11f9318",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (drew it as code)",
+      "tool": "Claude, drawing it in code (SVG in tools/climb-art/build.mjs, rsvg-convert at 3x, lossless WebP)",
+      "made": "2026-12-12",
+      "experiment": true,
+      "uses": [
+        "the climb lab (lane climblab, ?climblab=): the harness a roped climber wears (drawn over the avatar at the waist)"
+      ],
+      "prompt": "Austin 2026-12-12: \"Feel free to create an artwork pack for anything you might need\" for the climb lab: rope (coil and an in-world segment), harness, carabiner, piton and bolt anchor, chalk bag and puff, holds in several shapes and colours, rock-face pieces for slabs, faces, ledges and overhang lips, a summit cairn and flag, and the avatar overlays for the harness and the free-climb pose, in Glitch's style.",
+      "inputs": [
+        "own:harness_worn drawn as code in tools/climb-art/build.mjs; no picture went into it (the rock's greys matched by eye to Tiny Speck's al1 cliff faces)"
+      ],
+      "source": {
+        "tool": "tools/climb-art/build.mjs",
+        "files": "every piece hashed with its drawing in tools/climb-art/built.json"
+      }
+    },
+    "climb_lab_chalkbag_worn": {
+      "file": "public/assets/sprites/made/climb-lab/chalkbag_worn@3x.webp",
+      "sha256": "17ab2276134a480548c68e5f2b3e6cb127db7a63377e3d47a5ddd11b9baddc65",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (drew it as code)",
+      "tool": "Claude, drawing it in code (SVG in tools/climb-art/build.mjs, rsvg-convert at 3x, lossless WebP)",
+      "made": "2026-12-12",
+      "experiment": true,
+      "uses": [
+        "the climb lab (lane climblab, ?climblab=): the chalk bag on a free climber's back (drawn over the avatar at the waist)"
+      ],
+      "prompt": "Austin 2026-12-12: \"Feel free to create an artwork pack for anything you might need\" for the climb lab: rope (coil and an in-world segment), harness, carabiner, piton and bolt anchor, chalk bag and puff, holds in several shapes and colours, rock-face pieces for slabs, faces, ledges and overhang lips, a summit cairn and flag, and the avatar overlays for the harness and the free-climb pose, in Glitch's style.",
+      "inputs": [
+        "own:chalkbag_worn drawn as code in tools/climb-art/build.mjs; no picture went into it (the rock's greys matched by eye to Tiny Speck's al1 cliff faces)"
+      ],
+      "source": {
+        "tool": "tools/climb-art/build.mjs",
+        "files": "every piece hashed with its drawing in tools/climb-art/built.json"
+      }
     }
   }
 }

@@ -35,6 +35,11 @@
  * before any module reads the address: solo start, no quest offers, Qurazy Quoins or tips, daytime. Its own keys
  * (groddle.edgereview.*: the marked streets) pass through to the real store, so marks outlive the tab.
  *
+ * The climb lab (?climblab=<tier>, js/climb-lab.js, lane climblab 2026-12-12; ours) is a practice copy
+ * too, under its own prefix (groddle-practice:lab:), fresh every time, its link filled out here like
+ * the edge review's: solo start, no quest offers, season notice or Qurazy Quoins. The lab's street is
+ * built on the page and exists nowhere else.
+ *
  * Classic script, loaded in play/index.html before the game modules so no
  * module sees the real localStorage first. If a shared multiplayer world is
  * ever added, practice links stay solo and nothing done in them counts there.
@@ -50,7 +55,8 @@
   const mapPlay = params.has('mapdraft') || params.has('map');
   const preview = params.has('levelpreview') && !mapPlay && !params.has('draft');
   const edge = params.has('edgereview') && !mapPlay && !preview && !params.has('draft');
-  if (params.get('practice') !== '1' && !params.has('draft') && !params.has('housefile') && !mapPlay && !preview && !edge) return;
+  const lab = params.has('climblab') && !mapPlay && !preview && !edge && !params.has('draft');
+  if (params.get('practice') !== '1' && !params.has('draft') && !params.has('housefile') && !mapPlay && !preview && !edge && !lab) return;
   // Practice copies are solo only (js/game-mode.js): a multiplayer entry page never practises.
   if (window.GRODDLE_MODE === 'multiplayer') return;
   if (edge) {
@@ -66,8 +72,17 @@
     }
   }
 
+  if (lab) {
+    const want = { autostart: '1', fresh: '1', resetgame: '1', questoffer: 'off', seasonnotice: 'off', qurazy: 'off', hstip: '0', prompt: 'off' };
+    let changed = false;
+    for (const [k, v] of Object.entries(want)) if (!params.has(k)) { params.set(k, v); changed = true; }
+    if (changed) {
+      try { history.replaceState(history.state, '', `${location.pathname}?${params}${location.hash}`); } catch { /* the page keeps its own link */ }
+    }
+  }
+
   // A map play keeps its own store (a level builder ?draft= keeps the plain one, as before).
-  const PREFIX = edge ? 'groddle-practice:edge:' : mapPlay && !params.has('draft') ? 'groddle-practice:map:' : preview ? 'groddle-practice:preview:' : 'groddle-practice:';
+  const PREFIX = lab ? 'groddle-practice:lab:' : edge ? 'groddle-practice:edge:' : mapPlay && !params.has('draft') ? 'groddle-practice:map:' : preview ? 'groddle-practice:preview:' : 'groddle-practice:';
   const READ_THROUGH = new Set(['groddle.avatar.appearance.v1', 'groddle.audio.muted']);
   const passThrough = (k) => edge && k.startsWith('groddle.edgereview.');
   let real = null;
@@ -85,7 +100,7 @@
     for (let i = 0; i < tab.length; i += 1) {
       const k = tab.key(i);
       // The plain copy never lists a map play's keys (they share the first part of the prefix).
-      if (k && k.startsWith(PREFIX) && (PREFIX !== 'groddle-practice:' || !/^groddle-practice:(?:map|preview|edge):/.test(k))) out.push(k.slice(PREFIX.length));
+      if (k && k.startsWith(PREFIX) && (PREFIX !== 'groddle-practice:' || !/^groddle-practice:(?:map|preview|edge|lab):/.test(k))) out.push(k.slice(PREFIX.length));
     }
     return out;
   };
@@ -151,6 +166,7 @@
     note.setAttribute('role', 'status');
     note.textContent = mapPlay && params.get('as') === 'online' ? 'Visit · your character is untouched'
       : edge ? 'Edge review · your saved game is untouched'
+      : lab ? 'Climb lab · your saved game is untouched'
       : preview ? 'Preview · your saved game is untouched' : 'Practice copy · your saved game is untouched';
     note.style.cssText = [
       'position:fixed', 'left:50%', 'bottom:6px', 'transform:translateX(-50%)', 'z-index:9999',

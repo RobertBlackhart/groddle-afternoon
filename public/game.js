@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=820d5496';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=ffd6ee66';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=0f3aaf0e';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=91308885';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=e4fb29b1';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=3f2f7b8f';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -820,6 +820,7 @@ import {
 } from './js/street-loader.js?v=47a6bbe0';
 import { loadStreetExt } from './js/street-ext.js?v=fcaea409';
 import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=b07a3a7a';
+import { startClimbLab } from './js/climb-lab-boot.js?v=1d4edcbd';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
 import { bootHouseFile } from './js/house-file-loader.js?v=8b8280fc';
@@ -16979,6 +16980,23 @@ const engine = {
   get groundY() {
     return GROUND_Y;
   },
+  /** Lane climblab (ours): a feature moving the avatar itself picks its animation and facing. */
+  setPlayerAnim: (state) => setPlayerAnim(state),
+  applyPlayerFacing: () => applyPlayerFacing(),
+  /**
+   * Lane climblab (ours): show one Glitch state (lift, fall, land, ...) as the feature picked it, for a
+   * body whose own frame is not the screen's (a jump off a rock wall picks its frames in the wall's
+   * frame); glitchAnimState would pick them from the screen's floor and fall speed.
+   */
+  setPlayerGlitchState: (st) => {
+    if (!player) return;
+    if (!player.anims) {
+      setPlayerAnim('idle');
+      return;
+    }
+    idleClock.reset();
+    applyGlitchState(st);
+  },
   /**
    * The name the world calls you by ({pc_label}, the player's name in Glitch: items/item.js 1054,
    * npc_bureaucrat.js 425 "Attention, <name>!"): your account name online (#734), "Ur" in solo,
@@ -21261,6 +21279,13 @@ function handleInput(dt = 1) {
       return;
     }
   }
+  // Lane climblab (ours): a feature that moves the avatar itself (the climb lab's wall, rope and falls,
+  // js/features/climb-lab-feature.js) takes the keys while it does.
+  const moveOwner = avatarMoveOwner();
+  if (moveOwner) {
+    if (moveOwner.input({ left, right, up, down, jump: jumpRequested, dt, now }, engine) === 'jumped') clearJumpQueue(jumpState);
+    return;
+  }
   const climbHit = findClimbWallNear(streetWalls, player.x, player.y, 40);
   const movementBuff = combinedPhysics();
 
@@ -21548,6 +21573,15 @@ const _cameraHoldOpts = { playerY: 0, onGround: true, climbing: false };
 const _cameraPinOpts = { feetY: 0, pinFeetY: 0, worldHeight: 0, viewHeight: 0, topSlack: 0, feetMax: 0, headroom: 0, streetHeight: 0 };
 const _camDataLast = { camY: NaN, holdStill: null, streetH: NaN, locH: NaN, pyScreen: NaN, clearance: NaN };
 
+/**
+ * Lane climblab (ours): the feature moving the avatar itself now (`ownsAvatarMove` answers
+ * { input(keys, engine), physics(dt, engine) }), or null: the game's own walking, jumping and ladders.
+ */
+function avatarMoveOwner() {
+  const owner = features.query('ownsAvatarMove', engine);
+  return owner && typeof owner.input === 'function' && typeof owner.physics === 'function' ? owner : null;
+}
+
 function physics(dt) {
   time += dt;
   if (paradiseIsInstanced()) {
@@ -21562,6 +21596,8 @@ function physics(dt) {
     // stops_avatar_on_focus; TSMainView.as blur 544-548 stopAvatar, focus 569-574 startAvatar).
   } else if (seat.active) {
     holdSeated(dt);
+  } else if (avatarMoveOwner()) {
+    avatarMoveOwner().physics(dt, engine);
   } else if (climb.active && climb.wall) {
     const wall = climb.wall;
     player.x = wall.x;
@@ -39964,6 +40000,8 @@ async function main() {
   // own map plays the same way from ?mapdraft=<id> (community maps, solo only, travel sealed).
   const draftStart = bootParams.has('draft') || bootParams.has('mapdraft') ? await startDraftPlay(bootParams, { mode: GAME_MODE }) : null;
   if (draftStart) showDraftBanner(document, draftStart);
+  // Lane climblab (ours): the climb lab's street, built on this page only (js/climb-lab-boot.js); solo only.
+  const climbLabStart = !draftStart && bootParams.has('climblab') ? await startClimbLab(bootParams, { mode: GAME_MODE }) : null;
   if (bootParams.has('resetgame')) {
     try {
       saveStore.remove(PLAYER_STATE_STORAGE_KEY);
@@ -40048,7 +40086,7 @@ async function main() {
   // A community map or builder draft play starts on its own street, even when the save it was
   // seeded from (a visit's online character, js/map-visit.js) was inside the house: no home
   // resume, and this practice copy is out of the house.
-  if (draftStart?.tsid && homeState.inHome) homeState.inHome = false;
+  if ((draftStart?.tsid || climbLabStart?.tsid) && homeState.inHome) homeState.inHome = false;
   // #906: a spot saved after the player state that says out of home wins (G1202's tab spot, or a
   // location write that landed when the player state's did not): the player walked out, so no house.
   if (homeState.inHome && !bootParams.has('fresh') && leftHomeSince(loadPlayerLocation(), savedAtOf({ playerState: storedPlayerSave }))) homeState.inHome = false;
@@ -40261,7 +40299,7 @@ async function main() {
   // Ticket 67: a reload whose way back is your home (a race or a quest room left from your
   // house, Naraka after dying there) resumes in it; a home is no street, so savedLoc can't hold it.
   const bootHomeTsid = (featureStart || (bootParams.has('fresh') ? null : loadPlayerLocation()))?.tsid;
-  const resumeHomeAt = homeState.owned && !resumeHomeAtBoot && !draftStart?.tsid && isHomePlaceTsid(bootHomeTsid) ? bootHomeTsid : null;
+  const resumeHomeAt = homeState.owned && !resumeHomeAtBoot && !draftStart?.tsid && !climbLabStart?.tsid && isHomePlaceTsid(bootHomeTsid) ? bootHomeTsid : null;
   const stootDemoTsid = bootParams.has('stootdemo')
     ? resolveIndexTsid(STOOT_MEMORIAL_STREET_ID)
     : null;
@@ -40274,14 +40312,15 @@ async function main() {
   const streetDemoRefused = Boolean(streetDemoAsked && hallHeldStreet(streetDemoAsked));
   const streetDemoTsid = draftStart?.tsid
     ? draftStart.tsid
+    : climbLabStart?.tsid ? climbLabStart.tsid
     : streetDemoRefused ? null : streetDemoAsked;
   const followDemoTsid = bootParams.has('followdemo')
     ? resolveIndexTsid(LAST_FEAT_STREET_IDS[0])
     : null;
   const focusedDemoTsid = streetDemoTsid || stootDemoTsid || followDemoTsid;
   const startTsid = focusedDemoTsid || savedLoc?.tsid || STREET_INDEX.default;
-  const demoX = bootParams.has('streetx') ? Number(bootParams.get('streetx')) : hallDemoAt ? hallDemoAt.x : NaN;
-  const demoY = bootParams.has('streety') ? Number(bootParams.get('streety')) : hallDemoAt ? hallDemoAt.y : NaN;
+  const demoX = bootParams.has('streetx') ? Number(bootParams.get('streetx')) : climbLabStart ? climbLabStart.x : hallDemoAt ? hallDemoAt.x : NaN;
+  const demoY = bootParams.has('streety') ? Number(bootParams.get('streety')) : climbLabStart ? climbLabStart.y : hallDemoAt ? hallDemoAt.y : NaN;
   const startOpts = focusedDemoTsid
     ? {
         ...(Number.isFinite(demoX) ? { spawnX: demoX } : {}),

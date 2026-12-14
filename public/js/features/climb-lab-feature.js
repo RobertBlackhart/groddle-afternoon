@@ -1,0 +1,954 @@
+/**
+ * CLIMB LAB (lane climblab, Austin 2026-12-12; ours): the lab street's rock wall, its ropes and the
+ * climber, plus the lab panel. Rules in js/climb-lab.js (pure); the street in js/climb-lab-street.js;
+ * the art in tools/climb-art (our own pack). Only on the lab street, which exists only on a solo page
+ * opened with ?climblab= (js/climb-lab-boot.js); everywhere else this feature does nothing.
+ *
+ * Open: /play/?climblab=novice|intermediate|expert[&climblook=auto|walk|free][&climbat=<spot>]
+ *
+ * Controls on the wall: Up/Down (W/S) climb, Space pushes off (roped wall-walk: the game's jump with
+ * the wall as its floor, out and back) or lunges for a hold (free climb: a miss is a fall), Left held lets go, Right/Left walk
+ * along a ledge. On the rope: Down lets rope out, Up takes it in, Left/Right swing. At the foot of
+ * the wall click the rock: Rope up (roped tiers, needs a Climbing Rope, a few seconds) or Climb; or
+ * press Up there once roped up (the expert needs nothing).
+ *
+ * game.js asks `ownsAvatarMove` each sub-step: while the climber is on the wall, on the rope or falling
+ * with no rope, this feature moves the avatar (handleInput and physics hand it the keys and the frame).
+ */
+import {
+  attach,
+  buildProfile,
+  CLIMB_ITEMS,
+  CLIMB_LAB_FEATURE_ID,
+  CLIMB_LAB_TSID,
+  CLIMB_LOOKS,
+  CLIMB_TIERS,
+  climbAnimState,
+  climbLook,
+  climbTuning,
+  closestOnProfile,
+  floorBetween,
+  holdsOf,
+  newClimber,
+  onRope,
+  pointAt,
+  ropePivot,
+  segmentAt,
+  settleUpright,
+  spotS,
+  startFall,
+  stepBound,
+  stepFall,
+  stepSwing,
+  stepWall,
+  tierTuning,
+  topAnchor,
+} from '../climb-lab.js?v=08d17a99';
+import { climbLabSession } from '../climb-lab-boot.js?v=1d4edcbd';
+import { addItem, countItem, ensureItem } from '../inventory.js?v=222eac99';
+import { frameTexture, onArrives, textureFromUrl } from '../textures.js?v=62457266';
+
+const ART = 'assets/sprites/made/climb-lab/';
+const art = (id) => `${ART}${id}@3x.webp`;
+const WALL_CLASS = 'climb_lab_wall';
+/** Height of the harness's waist over the feet, and of the hands over a free climber's feet (avatar px). */
+const WAIST_H = 30;
+const HAND_H = 62;
+/** Airborne this far over the ground line, the lab catches a fall (a plain jump from the ground stays the game's). */
+const CATCH_ABOVE = 180;
+const HOLD_INSET = 30;
+/** Up this close to the rock's edge (px from the feet) gets on it: the foot of the wall's barrier stands you about 49 px off. */
+const REACH = 72;
+/** The rope strip is 8 px (1x); drawn at 0.75 it is 6 px across. The pack's art is 3x files at resolution 3, so 1x in the world. */
+const ROPE_THIN = 0.75;
+
+const st = {
+  on: false,
+  data: null,
+  profile: null,
+  tuning: climbTuning(),
+  tier: 'novice',
+  lookPick: 'auto',
+  overhangNeedsRope: false,
+  c: null,
+  holds: [],
+  groundY: 0,
+  base: null,
+  top: null,
+  root: null,
+  holdsLayer: null,
+  anchorsLayer: null,
+  rope: null,
+  ropeG: null,
+  overlay: null,
+  harness: null,
+  chalkbag: null,
+  ring: null,
+  puffs: [],
+  target: null,
+  panel: null,
+  keyHandler: null,
+  lastEvent: '',
+  lastAnim: '',
+  moving: 0,
+  anchorsDrawn: -1,
+  holdsKey: '',
+  log: [],
+  spaceAt: -1e9,
+  lungeAt: 0,
+  // After a fall or a swing ends on a floor, the body turns the rest of the way upright (settleUpright).
+  settling: false,
+  trace: null,
+};
+
+const tune = () => {
+  const t = tierTuning(st.tuning, st.tier);
+  return { ...t, overhangNeedsRope: st.overhangNeedsRope };
+};
+
+function inLab(engine) {
+  return Boolean(st.on && engine?.streetTsid === CLIMB_LAB_TSID);
+}
+
+// ---------------------------------------------------------------- drawing the wall
+
+function drawRock(engine) {
+  const { PIXI } = engine;
+  const root = new PIXI.Container();
+  root.zIndex = -900;
+  root.eventMode = 'none';
+  root.label = 'climb-lab-rock';
+  const W = Number(st.data.width);
+  const pts = st.profile.points;
+  const bottom = st.groundY + 160;
+  // The mass: everything right of the climbing edge, filled with the rock tile.
+  const poly = [];
+  for (const p of pts) poly.push(p.x, p.y);
+  const top = pts[pts.length - 1];
+  poly.push(W + 60, top.y, W + 60, bottom, pts[0].x, bottom);
+  const minX = Math.min(...pts.map((p) => p.x));
+  const fill = new PIXI.TilingSprite({ texture: textureFromUrl(art('rock_fill')), width: W + 60 - minX, height: bottom - top.y + 20 });
+  fill.x = minX;
+  fill.y = top.y - 10;
+  const mask = new PIXI.Graphics().poly(poly).fill({ color: 0xffffff });
+  fill.mask = mask;
+  // Shade deeper in, as the al1 faces darken away from their lit edge.
+  const shade = new PIXI.Graphics();
+  const inner = [];
+  for (const p of pts) inner.push(p.x + 140, p.y);
+  inner.push(W + 60, top.y, W + 60, bottom, pts[0].x + 140, bottom);
+  shade.poly(inner).fill({ color: 0x3d3833, alpha: 0.18 });
+  root.addChild(fill, mask, shade);
+  // The edge pieces along the profile: each segment cut into pieces of about 64 px.
+  const edges = new PIXI.Container();
+  for (const seg of st.profile.segs) {
+    const n = Math.max(1, Math.round(seg.len / 64));
+    const each = seg.len / n;
+    const rot = Math.atan2(seg.ty, seg.tx);
+    for (let i = 0; i < n; i += 1) {
+      const spr = new PIXI.Sprite(textureFromUrl(art(`rock_edge_${seg.kind}`)));
+      spr.anchor.set(0, 10 / 46);
+      spr.scale.set((each + 2) / 64, 1);
+      spr.rotation = rot;
+      spr.x = seg.ax + seg.tx * (each * i - 1);
+      spr.y = seg.ay + seg.ty * (each * i - 1);
+      edges.addChild(spr);
+    }
+  }
+  root.addChild(edges);
+  st.holdsLayer = new PIXI.Container();
+  st.anchorsLayer = new PIXI.Container();
+  root.addChild(st.holdsLayer, st.anchorsLayer);
+  // The rope, drawn from our rope segment tiled along it (a MeshRope; its holder thins the 8 px strip to 6).
+  const ropeHolder = new PIXI.Container();
+  ropeHolder.scale.set(ROPE_THIN);
+  st.ropeG = new PIXI.Graphics();
+  if (PIXI.MeshRope) {
+    const tex = textureFromUrl(art('climb_rope_segment'));
+    onArrives(tex, () => { if (tex.source?.style) tex.source.style.addressMode = 'repeat'; });
+    const points = Array.from({ length: 14 }, () => new PIXI.Point(0, 0));
+    st.rope = new PIXI.MeshRope({ texture: tex, points, textureScale: 1 });
+    st.rope.ropePoints = points;
+    ropeHolder.addChild(st.rope);
+  }
+  root.addChild(st.ropeG, ropeHolder);
+  st.ropeHolder = ropeHolder;
+  engine.entityLayer.addChild(root);
+  st.root = root;
+  // Over the avatar: the harness (wall-walk) and the chalk bag (free climb), following its transform.
+  const overlay = new PIXI.Container();
+  overlay.eventMode = 'none';
+  overlay.label = 'climb-lab-gear';
+  st.harness = new PIXI.Sprite(textureFromUrl(art('harness_worn')));
+  st.harness.anchor.set(0.5, 6 / 22);
+  st.harness.y = -WAIST_H;
+  st.chalkbag = new PIXI.Sprite(textureFromUrl(art('chalkbag_worn')));
+  st.chalkbag.anchor.set(0.5, 3 / 22);
+  st.chalkbag.y = -WAIST_H - 4;
+  overlay.addChild(st.harness, st.chalkbag);
+  engine.entityLayer.addChild(overlay);
+  st.overlay = overlay;
+  st.ring = new PIXI.Graphics();
+  st.ring.zIndex = 9000;
+  engine.entityLayer.addChild(st.ring);
+}
+
+function drawHolds(engine) {
+  const t = tune();
+  const roped = Boolean(t.roped && st.c?.ropedUp);
+  const key = `${st.c?.look}|${t.holdSpacing}|${roped}|${t.overhangNeedsRope}`;
+  st.holds = holdsOf(st.profile, { spacing: t.holdSpacing, roped, overhangNeedsRope: t.overhangNeedsRope });
+  if (key === st.holdsKey) return;
+  st.holdsKey = key;
+  const layer = st.holdsLayer;
+  if (!layer) return;
+  for (const ch of layer.removeChildren()) ch.destroy();
+  // Holds are drawn where free climbing works (any look: the wall-walker sees the route too).
+  const { PIXI } = engine;
+  const sheet = textureFromUrl(art('climb_holds'));
+  const place = () => {
+    if (layer.destroyed) return;
+    st.holds.forEach((s, i) => {
+      const p = pointAt(st.profile, s);
+      const seg = p.seg;
+      const colour = seg.i % 4;
+      const shape = (i * 7 + seg.i * 3) % 5;
+      const tex = frameTexture(sheet, new PIXI.Rectangle(shape * 28, colour * 24, 28, 24));
+      const spr = new PIXI.Sprite(tex);
+      spr.anchor.set(0.5);
+      spr.x = p.x - seg.nx * HOLD_INSET;
+      spr.y = p.y - seg.ny * HOLD_INSET;
+      spr.rotation = ((i * 37) % 60 - 30) * (Math.PI / 180);
+      layer.addChild(spr);
+    });
+  };
+  onArrives(sheet, place);
+}
+
+function drawAnchors(engine) {
+  const c = st.c;
+  if (!st.anchorsLayer || !c) return;
+  const n = c.ropedUp ? c.anchors.length : 0;
+  const key = c.ropedUp ? c.anchors.map((x) => Math.round(x)).join(',') : '';
+  if (key === st.anchorsDrawn) return;
+  st.anchorsDrawn = key;
+  for (const ch of st.anchorsLayer.removeChildren()) ch.destroy();
+  const { PIXI } = engine;
+  for (let i = 0; i < n; i += 1) {
+    const p = pointAt(st.profile, c.anchors[i]);
+    const spr = new PIXI.Sprite(textureFromUrl(art('climb_anchor')));
+    spr.anchor.set(0.5, 0.12);
+    spr.x = p.x - p.seg.nx * 5;
+    spr.y = p.y - p.seg.ny * 5;
+    st.anchorsLayer.addChild(spr);
+  }
+}
+
+/** The rope: from the harness to the top anchor, taut on a swing that pulls, sagging when slack. */
+function drawRope(engine) {
+  const c = st.c;
+  const t = tune();
+  const g = st.ropeG;
+  g.clear();
+  // On the rock or hanging from it: never once you have stepped off onto a floor (its anchors are left behind).
+  const show = c && ((c.mode === 'wall' && t.roped && c.ropedUp && c.anchors.length && c.look === 'walk') || c.mode === 'swing' || c.mode === 'bound' || (c.mode === 'fall' && c.ropedUp && c.anchors.length));
+  if (st.ropeHolder) st.ropeHolder.visible = Boolean(show);
+  if (!show) return;
+  const player = engine.player;
+  const pivot = ropePivot(c, st.profile);
+  if (!pivot) {
+    if (st.ropeHolder) st.ropeHolder.visible = false;
+    return;
+  }
+  const r = player.rotation || 0;
+  const wx = player.x + Math.sin(r) * WAIST_H;
+  const wy = player.y - Math.cos(r) * WAIST_H;
+  const d = Math.hypot(pivot.x - wx, pivot.y - wy);
+  // On a bound the rope is paid out as the climber goes: near taut, a little give.
+  const len = c.mode === 'swing' ? c.ropeLen : c.mode === 'bound' ? d + 8 : d + 24;
+  const sag = c.taut ? 0 : Math.min(70, Math.sqrt(Math.max(0, len * len - d * d)) / 2);
+  const pts = st.rope?.ropePoints;
+  const n = pts ? pts.length : 14;
+  const at = (k) => {
+    const u = k / (n - 1);
+    return { x: wx + (pivot.x - wx) * u, y: wy + (pivot.y - wy) * u + sag * 4 * u * (1 - u) };
+  };
+  if (pts) {
+    for (let k = 0; k < n; k += 1) {
+      const p = at(k);
+      pts[k].set(p.x / ROPE_THIN, p.y / ROPE_THIN);
+    }
+  } else {
+    g.moveTo(wx, wy);
+    for (let k = 1; k < n; k += 1) {
+      const p = at(k);
+      g.lineTo(p.x, p.y);
+    }
+    g.stroke({ width: 3, color: 0xd8572a });
+  }
+}
+
+function drawGear(engine) {
+  const c = st.c;
+  const player = engine.player;
+  if (!st.overlay || !player) return;
+  const t = tune();
+  const roped = Boolean(t.roped && c?.ropedUp);
+  st.overlay.x = player.x;
+  st.overlay.y = player.y + 0.01;
+  st.overlay.zIndex = player.zIndex || 0;
+  st.overlay.rotation = player.rotation || 0;
+  st.harness.visible = roped && c.look === 'walk';
+  // The free climber's back is to us: the chalk bag shows on any climber in the free look.
+  st.chalkbag.visible = Boolean(c && c.look === 'free' && (c.mode === 'wall' || c.mode === 'fall'));
+  const ring = st.ring;
+  ring.clear();
+  if (c && t.stamina && (c.mode === 'wall' || c.stamina < t.staminaMax)) {
+    const k = Math.max(0, c.stamina / t.staminaMax);
+    const x = player.x - 34;
+    const y = player.y - 74;
+    ring.circle(x, y, 9).stroke({ width: 4, color: 0x2b2b2b, alpha: 0.35 });
+    ring.moveTo(x, y - 9).arc(x, y, 9, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k).stroke({ width: 4, color: k > 0.3 ? 0x7cc45a : 0xe5502d });
+    ring.y = 0;
+  }
+}
+
+function chalkPuff(engine) {
+  const { PIXI } = engine;
+  const player = engine.player;
+  const r = player.rotation || 0;
+  const spr = new PIXI.Sprite(textureFromUrl(art('chalk_puff')));
+  spr.anchor.set(0.5);
+  spr.scale.set(0.6);
+  spr.x = player.x + Math.sin(r) * HAND_H;
+  spr.y = player.y - Math.cos(r) * HAND_H;
+  spr.zIndex = 9000;
+  spr.life = 0;
+  engine.entityLayer.addChild(spr);
+  st.puffs.push(spr);
+}
+
+function tickPuffs(dtMs) {
+  st.puffs = st.puffs.filter((spr) => {
+    if (spr.destroyed) return false;
+    spr.life += dtMs;
+    const k = spr.life / 650;
+    if (k >= 1) {
+      spr.destroy();
+      return false;
+    }
+    spr.scale.set(0.6 + 0.8 * k);
+    spr.alpha = 1 - k;
+    spr.y -= dtMs * 0.01;
+    return true;
+  });
+}
+
+// ---------------------------------------------------------------- the climber
+
+function setTier(engine, tier, { keepPlace = true } = {}) {
+  if (!CLIMB_TIERS.includes(tier)) return;
+  st.tier = tier;
+  applyLook(engine, keepPlace);
+}
+
+function setLook(engine, look, { keepPlace = true } = {}) {
+  if (!CLIMB_LOOKS.includes(look)) return;
+  st.lookPick = look;
+  applyLook(engine, keepPlace);
+}
+
+function applyLook(engine, keepPlace) {
+  const c = st.c;
+  if (!c) return;
+  c.tier = st.tier;
+  c.lookPick = st.lookPick;
+  c.look = climbLook(st.tier, st.lookPick, st.tuning);
+  const t = tune();
+  if (!t.roped) {
+    c.ropedUp = false;
+    c.anchors = [];
+  }
+  st.holdsKey = '';
+  drawHolds(engine);
+  if (keepPlace && c.mode === 'wall') {
+    if (t.roped && !c.ropedUp) {
+      c.ropedUp = true;
+      c.anchors = [];
+    }
+    emit(engine, attach(c, st.profile, c.s, t, st.holds));
+  }
+  publish(engine);
+}
+
+function ready(engine) {
+  const t = tune();
+  return !t.roped || st.c.ropedUp;
+}
+
+/** On the wall at arc length s (from the foot, a ledge, or the lab's jump list). */
+function getOn(engine, s, { force = false } = {}) {
+  const c = st.c;
+  const t = tune();
+  if (!force && !ready(engine)) {
+    engine.toast?.(`Rope up first: click the rock at the foot of the wall.`, 2600);
+    return false;
+  }
+  if (force && t.roped && !c.ropedUp) {
+    c.ropedUp = true;
+    c.anchors = [];
+  }
+  drawHolds(engine);
+  emit(engine, attach(c, st.profile, s, t, st.holds));
+  syncPlayer(engine, 0);
+  return true;
+}
+
+function stepOff(engine, where) {
+  const c = st.c;
+  const player = engine.player;
+  c.mode = 'off';
+  c.rot = 0;
+  c.move = null;
+  // Stepping off the rock unclips: the next climb fixes its own first anchor.
+  c.anchors = [];
+  if (where === 'top') {
+    player.x = st.top.x + 26;
+    player.y = st.top.y;
+  } else {
+    player.x = st.base.x - 26;
+    player.y = st.groundY;
+  }
+  player.vx = 0;
+  player.vy = 0;
+  player.rotation = 0;
+  player.onGround = true;
+  st.settling = false;
+  engine.setPlayerAnim?.('idle');
+  emit(engine, [{ type: where === 'top' ? 'summit' : 'ground' }]);
+}
+
+function emit(engine, events) {
+  for (const ev of events || []) {
+    st.lastEvent = ev.type;
+    st.log.push(ev.type);
+    if (st.log.length > 40) st.log.shift();
+    if (ev.type === 'grab') {
+      chalkPuff(engine);
+      engine.playSound?.('CLICK_SUCCESS', { volume: 0.12 });
+    } else if (ev.type === 'anchor') {
+      engine.playSound?.('CLICK_SUCCESS', { volume: 0.3 });
+    } else if (ev.type === 'clip') {
+      engine.toast?.('Fixing the next anchor...', Math.max(700, ev.ms));
+    } else if (ev.type === 'miss') {
+      engine.toast?.('Missed the hold!', 1600);
+    } else if (ev.type === 'release' && ev.why === 'stamina') {
+      engine.toast?.('Your grip gives out.', 1800);
+    } else if (ev.type === 'summit') {
+      engine.toast?.('The summit! Above the clouds.', 3000);
+    }
+  }
+}
+
+/** Put the avatar where the climber is, with its pose. */
+function syncPlayer(engine, moving) {
+  const c = st.c;
+  const player = engine.player;
+  if (!player || !c) return;
+  player.x = c.x;
+  player.y = c.y;
+  player.rotation = c.rot;
+  st.moving = moving;
+  if (c.mode === 'wall') {
+    if (c.look === 'free') {
+      player.onGround = false;
+      player.vy = c.move ? (c.move.to > c.move.from ? -1 : 1) : 0;
+      player.vx = 0;
+      engine.setPlayerAnim?.('climb');
+    } else {
+      // The wall-walk: on its feet on the rock; up the wall is facing right, down is facing left.
+      player.onGround = true;
+      player.vy = 0;
+      player.vx = moving ? moving * Math.max(1.2, tune().climbSpeed) : (c.facing || 1) * 0.06;
+      engine.setPlayerAnim?.(moving ? 'walk' : 'idle');
+    }
+  } else if (c.mode === 'bound' || c.mode === 'swing') {
+    // In the air on the rope: the frames come from the wall's frame (climbLab climbAnimState), and the
+    // climber keeps facing the way it was going along the wall (a swing's screen speed never turns it).
+    player.onGround = false;
+    player.vx = (c.facing || 1) * 0.06;
+    player.vy = c.mode === 'bound' ? -c.vh : c.vy;
+    const want = climbAnimState(c, player.glitchState || 'stand');
+    if (engine.setPlayerGlitchState) engine.setPlayerGlitchState(want);
+    else engine.setPlayerAnim?.('idle');
+  } else {
+    // A fall with no rope is a plain fall in the street: the game picks its frames and facing.
+    player.onGround = false;
+    player.vx = c.vx;
+    player.vy = c.vy;
+    engine.setPlayerAnim?.('idle');
+  }
+  engine.applyPlayerFacing?.();
+}
+
+/** A fall or a swing ended on a floor: the game's walking from here, the body easing upright (onTick). */
+function landOnFloor(engine) {
+  const c = st.c;
+  const player = engine.player;
+  player.x = c.x;
+  player.y = c.y;
+  player.vx = 0;
+  player.vy = 0;
+  player.onGround = true;
+  player.rotation = c.rot;
+  st.settling = true;
+  engine.setPlayerAnim?.('idle');
+}
+
+const owner = {
+  input(input, engine) {
+    let keys = input;
+    const c = st.c;
+    const t = tune();
+    const dt = keys.dt;
+    const ctx = {
+      profile: st.profile,
+      tune: t,
+      dt,
+      holds: st.holds,
+      floorBetween: (x, y0, y1) => floorBetween(engine.platforms, x, y0, y1),
+      minX: 12,
+      maxX: Number(st.data.width) - 12,
+    };
+    let jumped = false;
+    // The game's jump queue holds Up and W too; on the wall a jump is Space only (st.spaceAt), but the
+    // queue is cleared either way so an Up that got you on the rock never pushes you off it.
+    const queued = Boolean(keys.jump);
+    keys = { ...keys, jump: queued && performance.now() - st.spaceAt < 400 };
+    if (queued && !keys.jump) jumped = true;
+    // Space mid-reach (a free climber between holds) is kept a moment and lunges from the next hold.
+    const now = performance.now();
+    if (keys.jump && c.mode === 'wall' && c.move) st.lungeAt = now;
+    else if (!keys.jump && st.lungeAt && c.mode === 'wall' && !c.move) {
+      if (now - st.lungeAt < 500) keys = { ...keys, jump: true };
+      st.lungeAt = 0;
+    }
+    if (c.mode === 'wall') {
+      if (keys.up && c.s >= st.profile.length - 0.5 && !c.clip) {
+        stepOff(engine, 'top');
+        return keys.jump ? 'jumped' : undefined;
+      }
+      if (keys.down && c.s <= 0.5) {
+        stepOff(engine, 'bottom');
+        return undefined;
+      }
+      const before = c.s;
+      emit(engine, stepWall(c, keys, ctx));
+      jumped = jumped || Boolean(keys.jump);
+      const moved = c.mode === 'wall' ? Math.sign(c.s - before) : 0;
+      syncPlayer(engine, moved);
+    } else if (c.mode === 'bound') {
+      emit(engine, stepBound(c, keys, ctx));
+      jumped = jumped || Boolean(keys.jump);
+      syncPlayer(engine, 0);
+    } else if (c.mode === 'swing') {
+      emit(engine, stepSwing(c, keys, ctx));
+      jumped = jumped || Boolean(keys.jump);
+      if (c.mode === 'off') landOnFloor(engine);
+      else syncPlayer(engine, 0);
+    } else if (c.mode === 'fall') {
+      emit(engine, stepFall(c, keys, ctx));
+      if (c.mode === 'off') landOnFloor(engine);
+      else syncPlayer(engine, 0);
+      jumped = jumped || Boolean(keys.jump);
+    }
+    return jumped ? 'jumped' : undefined;
+  },
+  // Input moved the climber (the rules step once per sub-step in input); physics has nothing more to do.
+  physics() {},
+};
+
+// ---------------------------------------------------------------- verbs, keys, the panel
+
+function hasGear(engine) {
+  const t = tune();
+  return t.needs.every((id) => countItem(engine.inv, id) > 0);
+}
+
+function giveGear(engine) {
+  for (const id of Object.keys(CLIMB_ITEMS)) if (countItem(engine.inv, id) < 1) addItem(engine.inv, id, id === 'climb_piton' ? 6 : 1);
+  engine.refreshPack?.();
+  engine.toast?.('Climbing gear in your pack.', 1800);
+}
+
+function registerWall(engine) {
+  const { PIXI } = engine;
+  const spr = new PIXI.Container();
+  spr.x = st.base.x + 40;
+  spr.y = st.groundY;
+  spr._worldHitW = 120;
+  spr._worldHitH = 240;
+  spr.hitArea = new PIXI.Rectangle(-60, -240, 120, 240);
+  spr.eventMode = 'static';
+  spr.cursor = 'pointer';
+  engine.entityLayer.addChild(spr);
+  st.wallSprite = spr;
+  st.target = engine.register({
+    classId: WALL_CLASS,
+    featureId: CLIMB_LAB_FEATURE_ID,
+    label: 'Rock wall',
+    subtitle: 'Climb lab: rope up, or climb',
+    sprite: spr,
+  });
+}
+
+function onKey(engine, e) {
+  // On the wall only Space pushes off or lunges: the game also queues a jump for Up and W, which climb here.
+  if (e.key === ' ' && !e.repeat) st.spaceAt = performance.now();
+  if (!inLab(engine) || st.c?.mode !== 'off') return;
+  const tag = String(e.target?.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) return;
+  if (!['ArrowUp', 'w', 'W'].includes(e.key)) return;
+  const player = engine.player;
+  // Not while a verb runs or the verb menu is open (engine.busy is true all through a lab page: its street is a page-only one).
+  if (!player || engine.acting?.()) return;
+  // Up beside the rock (the foot of the wall or a ledge's face) gets on it, once ready.
+  const hit = closestOnProfile(st.profile, player.x, player.y - 4);
+  if (!hit || hit.dist > REACH) return;
+  if (!ready(engine)) {
+    engine.toast?.(`Rope up first: click the rock and choose Rope up.`, 2400);
+    return;
+  }
+  getOn(engine, hit.s);
+}
+
+function panelHtml() {
+  const t = tune();
+  const opt = (v, cur, label) => `<option value="${v}"${v === cur ? ' selected' : ''}>${label}</option>`;
+  const spots = Object.keys(st.profile.spots);
+  const slider = (path, label, min, max, step) => {
+    const v = path.split('.').reduce((o, k) => o?.[k], st.tuning);
+    return `<label class="cl-row"><span>${label}</span><input type="range" data-cl-tune="${path}" min="${min}" max="${max}" step="${step}" value="${v}"><b data-cl-val="${path}">${v}</b></label>`;
+  };
+  return `
+  <div class="cl-head"><b>Climb lab</b><button type="button" data-cl="fold" title="Fold">-</button></div>
+  <div class="cl-body">
+    <label class="cl-row"><span>Tier</span><select data-cl="tier">${CLIMB_TIERS.map((x) => opt(x, st.tier, x[0].toUpperCase() + x.slice(1))).join('')}</select></label>
+    <label class="cl-row"><span>Look</span><select data-cl="look">${opt('auto', st.lookPick, 'Auto (tier)')}${opt('walk', st.lookPick, 'Wall-walk (roped)')}${opt('free', st.lookPick, 'Free climb')}</select></label>
+    <label class="cl-row"><span>Overhangs need a rope</span><input type="checkbox" data-cl="ohrope"${st.overhangNeedsRope ? ' checked' : ''}></label>
+    <div class="cl-row"><button type="button" data-cl="gear">Give gear</button><button type="button" data-cl="ropeup">Rope up now</button><button type="button" data-cl="off">Get off</button></div>
+    <label class="cl-row"><span>Go to</span><select data-cl="goto"><option value="">(spot)</option>${spots.map((s) => `<option value="${s}">${s}</option>`).join('')}</select></label>
+    <details><summary>${st.tier} numbers</summary>
+      ${slider(`${st.tier}.climbSpeed`, 'Climb speed', 0.4, 6, 0.1)}
+      ${t.roped ? slider(`${st.tier}.setupMs`, 'Rope-up ms', 0, 8000, 100) : ''}
+      ${t.roped ? slider(`${st.tier}.pitch`, 'Pitch px', 80, 900, 10) : ''}
+      ${t.roped ? slider(`${st.tier}.clipMs`, 'Clip ms', 0, 3000, 50) : ''}
+      ${t.roped ? slider(`${st.tier}.ropeSlack`, 'Fall slack px', 0, 200, 5) : ''}
+      ${t.roped ? slider(`${st.tier}.swingRope`, 'Swing rope px', 60, 500, 5) : ''}
+    </details>
+    <details><summary>Shared numbers</summary>
+      ${slider('shared.pushOut', 'Push-off out', 0, 14, 0.2)}
+      ${slider('shared.pushUp', 'Push-off up', -4, 8, 0.2)}
+      ${slider('shared.wallGravity', 'Rope gravity', 0.1, 1.5, 0.05)}
+      ${slider('shared.swingDamping', 'Swing damping', 0, 0.06, 0.002)}
+      ${slider('shared.leanDeg', 'Lean back deg', 0, 60, 1)}
+      ${slider('shared.cornerBlend', 'Corner blend px', 1, 80, 1)}
+      ${slider('shared.holdSpacing', 'Hold spacing', 30, 110, 2)}
+      ${slider('shared.moveMs', 'Reach ms', 60, 800, 10)}
+      ${slider('shared.settleMs', 'Settle ms', 0, 600, 10)}
+      ${slider('shared.lungeReach', 'Lunge reach', 60, 360, 5)}
+      ${slider('shared.drain.face', 'Drain face /s', 0, 30, 0.5)}
+      ${slider('shared.drain.overhang', 'Drain overhang /s', 0, 60, 1)}
+    </details>
+    <pre class="cl-read" data-cl="read"></pre>
+    <p class="cl-help">Up/Down climb · Space push off (rope) or lunge (free) · hold Left to let go · on the rope Down lets out, Up takes in</p>
+  </div>`;
+}
+
+function mountPanel(engine) {
+  if (typeof document === 'undefined' || st.panel) return;
+  const el = document.createElement('aside');
+  el.id = 'climb-lab-panel';
+  el.setAttribute('aria-label', 'Climb lab');
+  el.style.cssText = [
+    'position:fixed', 'right:10px', 'top:64px', 'z-index:30', 'width:250px', 'max-height:calc(100vh - 140px)', 'overflow:auto',
+    'background:rgba(251,248,240,0.94)', 'color:#3f2f24', 'border-radius:12px', 'padding:8px 10px',
+    'font:12px/1.35 Nunito,system-ui,sans-serif', 'box-shadow:0 2px 10px rgba(0,0,0,0.25)',
+  ].join(';');
+  const style = document.createElement('style');
+  style.textContent = '#climb-lab-panel .cl-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}'
+    + '#climb-lab-panel .cl-row{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:3px 0}'
+    + '#climb-lab-panel .cl-row input[type=range]{width:90px}#climb-lab-panel .cl-row b{min-width:34px;text-align:right}'
+    + '#climb-lab-panel button{font:inherit;padding:2px 6px;border-radius:6px;border:1px solid #b9ab95;background:#fff;cursor:pointer}'
+    + '#climb-lab-panel .cl-read{font:11px/1.3 ui-monospace,monospace;background:#efe8da;padding:4px;border-radius:6px;white-space:pre-wrap;margin:6px 0}'
+    + '#climb-lab-panel .cl-help{margin:4px 0 0;color:#6b5a4a}#climb-lab-panel.folded .cl-body{display:none}';
+  el.append(style);
+  const body = document.createElement('div');
+  el.append(body);
+  const render = () => {
+    body.innerHTML = panelHtml();
+  };
+  render();
+  st.renderPanel = render;
+  el.addEventListener('change', (e) => {
+    const t = e.target;
+    const what = t?.dataset?.cl;
+    if (what === 'tier') {
+      setTier(engine, t.value);
+      render();
+    } else if (what === 'look') setLook(engine, t.value);
+    else if (what === 'ohrope') {
+      st.overhangNeedsRope = Boolean(t.checked);
+      st.holdsKey = '';
+      drawHolds(engine);
+    } else if (what === 'goto' && t.value) {
+      jumpTo(engine, t.value);
+      t.value = '';
+    }
+  });
+  el.addEventListener('input', (e) => {
+    const t = e.target;
+    const path = t?.dataset?.clTune;
+    if (!path) return;
+    const keys = path.split('.');
+    let o = st.tuning;
+    for (let i = 0; i < keys.length - 1; i += 1) o = o[keys[i]];
+    o[keys[keys.length - 1]] = Number(t.value);
+    const out = el.querySelector(`[data-cl-val="${path}"]`);
+    if (out) out.textContent = t.value;
+    if (path === 'shared.holdSpacing') {
+      st.holdsKey = '';
+      drawHolds(engine);
+    }
+  });
+  el.addEventListener('click', (e) => {
+    const what = e.target?.dataset?.cl;
+    if (what === 'fold') el.classList.toggle('folded');
+    else if (what === 'gear') giveGear(engine);
+    else if (what === 'ropeup') {
+      st.c.ropedUp = tune().roped;
+      st.c.anchors = [];
+      st.anchorsDrawn = -1;
+      engine.toast?.(tune().roped ? 'Roped up.' : 'The expert climbs with no rope.', 1500);
+    } else if (what === 'off' && st.c.mode !== 'off') stepOff(engine, 'bottom');
+    e.target?.blur?.();
+  });
+  // Keys typed in the panel stay in the panel.
+  el.addEventListener('keydown', (e) => e.stopPropagation());
+  document.body.append(el);
+  st.panel = el;
+}
+
+function jumpTo(engine, spot) {
+  const s = spotS(st.profile, spot);
+  if (spot === 'summit') {
+    getOn(engine, st.profile.length, { force: true });
+    stepOff(engine, 'top');
+  } else if (spot === 'base') stepOff(engine, 'bottom');
+  else getOn(engine, s, { force: true });
+  engine.snapCamera?.();
+  publish(engine);
+}
+
+function publish(engine) {
+  const c = st.c;
+  if (!c) return;
+  const t = tune();
+  const seg = segmentAt(st.profile, c.s);
+  const h = Math.round(st.groundY - (engine.player?.y ?? c.y));
+  const vals = {
+    climbLab: '1',
+    climbMode: c.mode,
+    climbTier: st.tier,
+    climbLook: c.look,
+    climbS: c.s.toFixed(1),
+    climbH: String(h),
+    climbKind: c.mode === 'wall' ? seg?.kind || '' : '',
+    climbRot: ((c.rot * 180) / Math.PI).toFixed(1),
+    climbRoped: c.ropedUp ? '1' : '0',
+    climbAnchors: String(c.ropedUp ? c.anchors.length : 0),
+    climbRope: c.mode === 'swing' ? c.ropeLen.toFixed(0) : '',
+    climbStamina: t.stamina ? c.stamina.toFixed(0) : '',
+    climbEvent: st.lastEvent,
+    climbHolds: String(st.holds.length),
+  };
+  for (const [k, v] of Object.entries(vals)) engine.setData?.(k, v);
+  const read = st.panel?.querySelector('[data-cl="read"]');
+  if (read) {
+    read.textContent = `mode ${c.mode}${c.clip ? ' (clipping)' : ''}${c.move ? ' (reach)' : ''}\n`
+      + `height ${h} px · ${vals.climbKind || '-'}\n`
+      + `angle ${vals.climbRot} deg · look ${c.look}\n`
+      + `${t.roped ? `rope ${c.ropedUp ? `on, anchors ${c.anchors.length}` : 'not tied in'}${c.mode === 'swing' ? `, length ${vals.climbRope}` : ''}` : 'no rope'}\n`
+      + `${t.stamina ? `stamina ${vals.climbStamina}` : ''}${st.lastEvent ? ` · last ${st.lastEvent}` : ''}`;
+  }
+}
+
+function qaApi(engine) {
+  if (typeof window === 'undefined') return;
+  window.groddleClimbLab = {
+    state: () => ({ ...st.c, anchors: [...(st.c?.anchors || [])], tier: st.tier, look: st.c?.look, log: [...st.log], length: st.profile?.length, spots: { ...st.profile?.spots } }),
+    setTier: (t) => setTier(engine, t),
+    setLook: (l) => setLook(engine, l),
+    gear: () => giveGear(engine),
+    ropeUp: () => { st.c.ropedUp = tune().roped; st.c.anchors = []; st.anchorsDrawn = -1; },
+    goTo: (spot) => jumpTo(engine, spot),
+    at: (s) => { const ok = getOn(engine, Number(s), { force: true }); engine.snapCamera?.(); return ok; },
+    probe: () => { const p = engine.player; const hit = closestOnProfile(st.profile, p.x, p.y - 4); return { x: p.x, y: p.y, onGround: p.onGround, dist: hit?.dist, s: hit?.s, busy: Boolean(engine.busy?.()), acting: Boolean(engine.acting?.()), mode: st.c?.mode, roped: st.c?.ropedUp }; },
+    segs: () => st.profile.segs.map((g) => ({ i: g.i, kind: g.kind, s0: g.s0, len: g.len })),
+    set: (path, v) => { const k = path.split('.'); let o = st.tuning; for (let i = 0; i < k.length - 1; i += 1) o = o[k[i]]; o[k[k.length - 1]] = v; st.holdsKey = ''; drawHolds(engine); },
+    overhangsNeedRope: (on) => { st.overhangNeedsRope = Boolean(on); st.holdsKey = ''; drawHolds(engine); },
+    // Frame-strip QA: the avatar's place on the page (CSS px), and a per-tick trace of the pose.
+    screen: () => {
+      const p = engine.player;
+      const g = p?.getGlobalPosition?.();
+      const cv = document.querySelector('canvas');
+      const box = cv?.getBoundingClientRect?.();
+      const res = Number(cv?.dataset?.renderResolution) || 1;
+      const k = box && cv.width ? box.width / (cv.width / res) : 1;
+      return g && box ? { x: box.left + g.x * k, y: box.top + g.y * k, k } : null;
+    },
+    trace: (on = true) => { st.trace = on ? [] : null; },
+    traced: () => [...(st.trace || [])],
+  };
+}
+
+/** The lab page's first arrival on the lab street (js/climb-lab-boot.js registered it at boot). */
+function start(engine) {
+  const session = climbLabSession();
+  if (!session) return;
+  st.on = true;
+  st.data = session.data;
+  st.profile = buildProfile(session.data);
+  st.tier = session.params.tier;
+  st.lookPick = session.params.look;
+  for (const [id, meta] of Object.entries(CLIMB_ITEMS)) ensureItem(id, { ...meta, icon: art(id) });
+  if (typeof window !== 'undefined') {
+    st.keyHandler = (e) => onKey(engine, e);
+    window.addEventListener('keydown', st.keyHandler, true);
+  }
+}
+
+export const climbLabFeature = {
+  id: CLIMB_LAB_FEATURE_ID,
+
+  onStreetEnter(street, engine) {
+    if (!st.on && engine?.streetTsid === CLIMB_LAB_TSID) start(engine);
+    if (!inLab(engine)) return;
+    const H = Number(st.data.height);
+    st.groundY = H + Number(st.data.groundY || 0);
+    st.base = st.profile.points[0];
+    st.top = st.profile.points[st.profile.points.length - 1];
+    st.c = newClimber({ tier: st.tier, look: st.lookPick, tuning: st.tuning });
+    st.holdsKey = '';
+    st.anchorsDrawn = -1;
+    drawRock(engine);
+    drawHolds(engine);
+    registerWall(engine);
+    // &climbpanel=0 leaves the panel off (clean frames for QA); the lab works the same without it.
+    if (climbLabSession()?.params?.panel !== false) mountPanel(engine);
+    qaApi(engine);
+    // A pack to start with: the novice brings a rope (Give gear in the panel adds the rest).
+    if (countItem(engine.inv, 'climb_rope') < 1) addItem(engine.inv, 'climb_rope', 1);
+    engine.refreshPack?.();
+    const at = climbLabSession()?.params?.at;
+    if (at) setTimeout(() => jumpTo(engine, at), 400);
+    publish(engine);
+  },
+
+  onStreetClear(engine) {
+    if (st.target) engine.unregister?.(st.target);
+    st.target = null;
+    for (const k of ['root', 'overlay', 'ring', 'wallSprite']) {
+      if (st[k] && !st[k].destroyed) st[k].destroy({ children: true });
+      st[k] = null;
+    }
+    for (const p of st.puffs) if (!p.destroyed) p.destroy();
+    st.puffs = [];
+    st.holdsLayer = null;
+    st.anchorsLayer = null;
+    st.rope = null;
+    st.ropeHolder = null;
+    st.ropeG = null;
+    if (st.c) st.c.mode = 'off';
+    if (engine?.player) engine.player.rotation = 0;
+  },
+
+  /** game.js: while the climber is on the wall, the rope or falling free, this feature moves the avatar. */
+  ownsAvatarMove(engine) {
+    if (!inLab(engine) || !st.c) return null;
+    return st.c.mode === 'wall' || st.c.mode === 'bound' || st.c.mode === 'swing' || st.c.mode === 'fall' ? owner : null;
+  },
+
+  onTick(dtMs, now, engine) {
+    if (!inLab(engine) || !st.c || !st.root) return;
+    const c = st.c;
+    const player = engine.player;
+    // Off a floor high on the wall (walked or jumped off a ledge): the rope catches, or it is a fall.
+    if (c.mode === 'off' && player && player.onGround === false && player.y < st.groundY - CATCH_ABOVE && !engine.acting?.()) {
+      emit(engine, startFall(c, st.profile, tune(), { x: player.x, y: player.y, vx: player.vx || 0, vy: player.vy || 0 }));
+    }
+    if (st.settling) {
+      if (c.mode !== 'off' || !player) st.settling = false;
+      else {
+        player.rotation = settleUpright(player.rotation || 0, dtMs / (1000 / 60));
+        c.rot = player.rotation;
+        if (player.rotation === 0) st.settling = false;
+      }
+    }
+    drawHolds(engine);
+    drawAnchors(engine);
+    drawRope(engine);
+    drawGear(engine);
+    tickPuffs(dtMs);
+    publish(engine);
+    if (st.trace && st.trace.length < 2000) {
+      st.trace.push({ t: Math.round(now), mode: c.mode, x: +player.x.toFixed(1), y: +player.y.toFixed(1), h: +c.h.toFixed(1), rot: +(((player.rotation || 0) * 180) / Math.PI).toFixed(1), anim: player.glitchState || '', sx: Math.sign(player.scale?.x || 1), frame: player.currentFrame ?? -1 });
+    }
+  },
+
+  verbsFor(target, engine) {
+    if (target?.classId !== WALL_CLASS || !inLab(engine)) return [];
+    const t = tune();
+    const out = [];
+    if (t.roped && !st.c.ropedUp) {
+      const has = hasGear(engine);
+      out.push({ id: 'ropeup', label: 'Rope up', sort: 10, enabled: has, tooltip: has ? `Tie in and fix the first anchor (${(t.setupMs / 1000).toFixed(1)} s)` : 'You need a Climbing Rope (the lab panel gives gear)', durationMs: t.setupMs });
+    }
+    if (t.roped && st.c.ropedUp) out.push({ id: 'untie', label: 'Untie', sort: 30, enabled: true, tooltip: 'Take the rope off', durationMs: 0 });
+    out.push({ id: 'climb', label: 'Climb', sort: 20, enabled: ready(engine), tooltip: t.roped ? (st.c.ropedUp ? 'Walk up the wall on your rope' : 'Rope up first') : 'Free climb: no rope, no setup', durationMs: 0 });
+    return out;
+  },
+
+  runVerb(target, verbId, engine) {
+    if (target?.classId !== WALL_CLASS || !inLab(engine)) return false;
+    if (verbId === 'ropeup') {
+      if (!hasGear(engine)) {
+        engine.toast?.('You need a Climbing Rope.', 2000);
+        return true;
+      }
+      st.c.ropedUp = true;
+      st.c.anchors = [];
+      st.anchorsDrawn = -1;
+      engine.toast?.('Roped up. Press Up at the rock, or choose Climb.', 2600);
+      emit(engine, [{ type: 'ropedup' }]);
+      return true;
+    }
+    if (verbId === 'untie') {
+      st.c.ropedUp = false;
+      st.c.anchors = [];
+      return true;
+    }
+    if (verbId === 'climb') {
+      const player = engine.player;
+      const hit = closestOnProfile(st.profile, player.x, player.y - 4);
+      getOn(engine, hit && hit.dist < 60 ? hit.s : 0);
+      return true;
+    }
+    return false;
+  },
+};
+
+// For tests: the feature's state and its owner.
+export const climbLabFeatureState = st;
+export const climbLabOwner = owner;
+export { onRope, topAnchor };

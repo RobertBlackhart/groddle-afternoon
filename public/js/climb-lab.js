@@ -1,0 +1,956 @@
+/**
+ * CLIMB LAB (lane climblab, Austin 2026-12-12; ours): a sample vertical street for trying out rock
+ * climbing. Austin: "start off on a large vertical map, very tight width. Player start low on the left
+ * and run into a wall which goes straight up into the clouds. The player once attached with ropes
+ * should be able to walk up/down the rock wall. Jumping physics should feel different as a jump is
+ * repelling out from the wall and back to it. There could be different tiers of rock climbing. Maybe
+ * novice requires rope and setup time. Whereas the expert could just go to a rock and select climb."
+ * Later the same day: the wall has bumps and angles (slabs, faces, ledges, overhangs) and the two
+ * looks differ: roped climbers walk the face, free climbers go hand over hand, back to the camera.
+ *
+ * Glitch never finished Mountaineering (GSJS players/inc_mountaineering.js, locations/mountains.js,
+ * items/mountaineering_permit.js: a party-space race up a mountain against a rising freeze, with
+ * cold and wind zones, never wired; register G145, idea I323). Nothing here is from it: the wall,
+ * the ropes, the tiers and every number below are ours, an experiment to feel out.
+ *
+ * This module is PURE (no Pixi, no DOM): the lab's address, its tuning, the wall's profile geometry
+ * and the climber's state machine. js/features/climb-lab-feature.js draws it and feeds it keys;
+ * js/climb-lab-street.js builds the street from public/assets/lab/climb-lab.json.
+ *
+ * It is never part of the world: the street is registered only on a solo page whose address asks for
+ * it (?climblab=), in that page only (street-loader registerDraftStreets), always a practice copy
+ * (practice-mode.js), never in assets/streets/index.json, a hub map or the online game (the online
+ * page strips its query string before any module loads).
+ *
+ * Units: px per frame at 60 fps, as js/avatar-step.js. Screen space: the street's top-left origin,
+ * y down. A climber's x, y is its feet.
+ *
+ * Jumps happen in the wall's frame (Austin 2026-12-12: "I think it's running the jump sequence fixed
+ * when it needs to be adjusted for the rotation"). The wall is the climber's floor: its outward normal
+ * is up, the way up the wall is forward. A roped push-off is the game's own jump in that frame (the
+ * street's jump speed out along the normal, the street's gravity bringing the climber back in), the body
+ * keeps the wall's angle all the way, and the jump frames (lift, fall, land) are picked from the speed
+ * along the normal, never from the screen's. A free climber's lunge runs along the wall, hold to hold.
+ */
+import { avatarAnimState } from './avatar-anims.js?v=ac225e19';
+
+export const CLIMB_LAB_TSID = 'LCLIMBLAB000001';
+export const CLIMB_LAB_DATA_URL = 'assets/lab/climb-lab.json';
+export const CLIMB_LAB_FEATURE_ID = 'climb-lab';
+export const CLIMB_TIERS = Object.freeze(['novice', 'intermediate', 'expert']);
+/** auto: roped tiers walk the face, the expert free climbs. walk / free: that look for any tier. */
+export const CLIMB_LOOKS = Object.freeze(['auto', 'walk', 'free']);
+export const SEGMENT_KINDS = Object.freeze(['ledge', 'slab', 'face', 'overhang']);
+
+/** The lab's gear, pack items only on a lab page (ensureItem in the feature): our own art (tools/climb-art). */
+export const CLIMB_ITEMS = Object.freeze({
+  climb_rope: { label: 'Climbing Rope', desc: 'A coil of stout rope for the climb lab. Rope up at the foot of a wall before you climb.' },
+  climb_piton: { label: 'Piton', desc: 'A steel spike with a ring, hammered into the rock as an anchor for your rope.' },
+  climb_harness: { label: 'Climbing Harness', desc: 'Straps and a belay loop. Your rope ties in here.' },
+  climb_chalk: { label: 'Chalk Bag', desc: 'Dry hands hold on. A free climber dips in at every hold.' },
+});
+
+/**
+ * The numbers, in one place (Austin: "put the numbers in one config object, with a small on-screen lab
+ * panel to tweak them live"). Per tier, then `shared`. Speeds are px a frame at 60 fps (walking is 4.4),
+ * times are ms, gravity is a share of the street's (1190 px/s^2).
+ *
+ * How they could map to skills later (open question for Austin): Novice = no skill (rope and setup
+ * time), Intermediate = a first Mountaineering skill (faster setup, longer pitches), Expert = a second
+ * one (no rope, free climbing, a stamina budget).
+ */
+export const CLIMB_TUNING = Object.freeze({
+  novice: Object.freeze({
+    roped: true,
+    needs: Object.freeze(['climb_rope']),
+    pitonsUsed: true,        // one Piton a fixed anchor when the pack has any (never required)
+    setupMs: 4000,           // "Rope up" at the foot of the wall
+    climbSpeed: 1.6,         // up and down the face
+    pitch: 220,              // rope between anchors (px along the wall)
+    clipMs: 900,             // fixing the next anchor
+    ropeSlack: 30,           // a fall drops this far past taut
+    swingRope: 150,          // the push-off's least rope (the pendulum's length)
+    stamina: false,
+  }),
+  intermediate: Object.freeze({
+    roped: true,
+    needs: Object.freeze(['climb_rope']),
+    pitonsUsed: true,
+    setupMs: 1800,
+    climbSpeed: 2.4,
+    pitch: 440,
+    clipMs: 450,
+    ropeSlack: 45,
+    swingRope: 190,
+    stamina: false,
+  }),
+  expert: Object.freeze({
+    roped: false,
+    needs: Object.freeze([]),
+    pitonsUsed: false,
+    setupMs: 0,
+    climbSpeed: 3.4,
+    pitch: 0,
+    clipMs: 0,
+    ropeSlack: 0,
+    swingRope: 0,
+    stamina: true,
+  }),
+  shared: Object.freeze({
+    // How fast each surface climbs, as a share of climbSpeed.
+    surface: Object.freeze({ ledge: 1.6, slab: 1.15, face: 1, overhang: 0.55 }),
+    // The wall-walk look: the body leans back from the face this much, never tilts past maxTilt.
+    leanDeg: 22,
+    maxTiltDeg: 112,
+    cornerBlend: 28,         // px of wall either side of a corner over which the body turns
+    angleEase: 0.22,         // per frame: how fast the shown angle follows
+    maxTurnDeg: 8,           // and never more than this a frame (back on the rock from a hang on the rope)
+    // The push-off (a wall-walker's jump), in the wall's frame: out along the face's normal at the
+    // street's own jump speed (avatar-step JUMP_SPEED, 570 px/s), up along the face, and back in at the
+    // street's gravity: on the rope the arc is the game's jump turned to the wall (136 px out, 0.96 s).
+    pushOut: 570 / 60,
+    pushUp: 1.2,
+    wallGravity: 0.45,       // gravity while swinging on the rope, a share of the street's
+    swingDamping: 0.010,     // per frame
+    rappelSpeed: 2.4,        // Down held while swinging lets rope out
+    reelSpeed: 1.4,          // Up held while swinging takes it in
+    pump: 0.06,              // Left/Right held while swinging push away / toward the rock
+    minRope: 70,
+    letGoMs: 280,            // Left held this long lets go of the wall
+    // The free-climb look: hold to hold, hand over hand.
+    holdSpacing: 54,
+    moveMs: 230,             // one reach-and-pull
+    settleMs: 120,           // the settle at each hold
+    lungeReach: 160,         // a jump reaches a hold this far up the wall (a dyno: it rises at the street's
+                             // gravity and catches the hold at the top of the rise, 0.3 s to 0.5 s)
+    freeInset: 34,           // a free climber is on the face, this far into the rock from its edge
+    // Stamina (free climbers): drained a second on each surface, refilled on a ledge or the ground.
+    staminaMax: 100,
+    drain: Object.freeze({ ledge: -35, slab: 2.5, face: 5, overhang: 14 }),
+    groundRefill: 45,
+    overhangNeedsRope: false, // on: no holds on overhangs for an unroped climber (lunge across a short one)
+    fallSpeedCap: 670 / 60,
+  }),
+});
+
+/** A deep, plain copy of the tuning the lab panel may change in place. */
+export function climbTuning(base = CLIMB_TUNING) {
+  return JSON.parse(JSON.stringify(base));
+}
+
+/** The tier's numbers with the shared ones, as one flat object (surface and drain stay objects). */
+export function tierTuning(tuning, tier) {
+  const t = tuning[CLIMB_TIERS.includes(tier) ? tier : 'novice'];
+  return { ...tuning.shared, ...t, tier: CLIMB_TIERS.includes(tier) ? tier : 'novice' };
+}
+
+/** The look a tier climbs with: auto picks walk for roped tiers, free for the expert. */
+export function climbLook(tier, look = 'auto', tuning = CLIMB_TUNING) {
+  if (look === 'walk' || look === 'free') return look;
+  return tuning[tier]?.roped === false ? 'free' : 'walk';
+}
+
+/**
+ * PURE: the lab an address asks for, or null. ?climblab=1 | novice | intermediate | expert, with
+ * &climblook=auto|walk|free and &climbat=<spot name or height> (the jump list's names, or px up).
+ * Never on a multiplayer page.
+ */
+export function climbLabParams(search, { multiplayer = false } = {}) {
+  if (multiplayer) return null;
+  const p = search instanceof URLSearchParams ? search : new URLSearchParams(String(search || ''));
+  if (!p.has('climblab')) return null;
+  const raw = String(p.get('climblab') || '').toLowerCase();
+  const tier = CLIMB_TIERS.includes(raw) ? raw : 'novice';
+  const lookRaw = String(p.get('climblook') || 'auto').toLowerCase();
+  const look = CLIMB_LOOKS.includes(lookRaw) ? lookRaw : 'auto';
+  const at = String(p.get('climbat') || '').trim();
+  return { tier, look, at, panel: p.get('climbpanel') !== '0', autoplay: String(p.get('climbautoplay') || '') };
+}
+
+// ---------------------------------------------------------------- the wall's profile
+
+const DEG = Math.PI / 180;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = (t) => t * t * (3 - 2 * t);
+
+/** PURE: a segment's kind from its direction going up (dx, dy in screen px, dy < 0 is up). */
+export function segmentKind(dx, dy) {
+  const a = Math.atan2(-dy, dx) / DEG;
+  if (a < 20) return 'ledge';
+  if (a < 75) return 'slab';
+  if (a <= 100) return 'face';
+  return 'overhang';
+}
+
+/** Screen y of a height above the lab's ground line (data.groundY is world y, data.height the street's). */
+export function screenYOf(data, h) {
+  return Number(data.height) + Number(data.groundY) - Number(h);
+}
+
+/**
+ * PURE: the profile in screen space with its segments: { points, segs, length, spots }.
+ * seg = { i, ax, ay, bx, by, len, s0, s1, tx, ty (unit, going up), nx, ny (unit, out of the rock),
+ * kind, holds (false where noHolds) }. spots: name -> s (arc length at that point).
+ */
+export function buildProfile(data) {
+  const raw = Array.isArray(data?.profile) ? data.profile : [];
+  const points = raw.map(([x, h]) => ({ x: Number(x), y: screenYOf(data, h), h: Number(h) }));
+  const kinds = data?.kinds || {};
+  const noHolds = new Set((data?.noHolds || []).map(Number));
+  const segs = [];
+  const spots = {};
+  let s = 0;
+  for (let i = 0; i < points.length; i += 1) {
+    const name = raw[i][2];
+    if (name) spots[String(name)] = s;
+    if (i === points.length - 1) break;
+    const a = points[i];
+    const b = points[i + 1];
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const len = Math.hypot(dx, dy);
+    if (!(len > 0)) continue;
+    const tx = dx / len;
+    const ty = dy / len;
+    const kind = SEGMENT_KINDS.includes(kinds[i]) ? kinds[i] : segmentKind(dx, dy);
+    segs.push({ i, ax: a.x, ay: a.y, bx: b.x, by: b.y, len, s0: s, s1: s + len, tx, ty, nx: ty, ny: -tx, kind, holds: !noHolds.has(i) });
+    s += len;
+  }
+  return { points, segs, length: s, spots };
+}
+
+/** PURE: the segment holding arc length s (clamped to the profile). */
+export function segmentAt(profile, s) {
+  const segs = profile.segs;
+  if (!segs.length) return null;
+  const v = clamp(s, 0, profile.length);
+  let lo = 0;
+  let hi = segs.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (segs[mid].s0 <= v) lo = mid;
+    else hi = mid - 1;
+  }
+  return segs[lo];
+}
+
+/** PURE: the point at arc length s: { x, y, seg, s }. */
+export function pointAt(profile, s) {
+  const seg = segmentAt(profile, s);
+  if (!seg) return { x: 0, y: 0, seg: null, s: 0 };
+  const v = clamp(s, 0, profile.length);
+  const u = v - seg.s0;
+  return { x: seg.ax + seg.tx * u, y: seg.ay + seg.ty * u, seg, s: v };
+}
+
+/**
+ * PURE: the wall-walk body angle (radians, Pixi's clockwise rotation; 0 upright) for a face whose
+ * outward normal is (nx, ny): the body stands out of the rock along the normal, leaning back toward
+ * upright by leanDeg, never tilting past maxTiltDeg. A vertical face on the right gives -90 + lean.
+ */
+export function walkRotation(nx, ny, leanDeg = 22, maxTiltDeg = 112) {
+  const theta = Math.atan2(nx, -ny);
+  const lean = Math.max(0, leanDeg) * DEG;
+  const leaned = Math.sign(theta) * Math.max(0, Math.abs(theta) - lean);
+  return clamp(leaned, -maxTiltDeg * DEG, maxTiltDeg * DEG);
+}
+
+/** PURE: one frame of the body turning toward `want`: eased (ease a frame), at most maxTurnDeg a frame. */
+export function turnToward(rot, want, tune, dt = 1) {
+  const next = lerpAngle(rot, want, clamp((tune.angleEase ?? 0.22) * Math.max(1, dt), 0, 1));
+  const cap = (tune.maxTurnDeg ?? 8) * DEG * Math.max(1, dt);
+  return rot + clamp(next - rot, -cap, cap);
+}
+
+/** Shortest-way blend of two angles. */
+export function lerpAngle(a, b, t) {
+  let d = b - a;
+  while (d > Math.PI) d -= 2 * Math.PI;
+  while (d < -Math.PI) d += 2 * Math.PI;
+  return a + d * t;
+}
+
+/**
+ * PURE: the wall-walk angle at arc length s, turning smoothly across corners: within `blend` px of a
+ * corner the angle eases (smoothstep) from one face's to the next's, reaching the halfway angle at the
+ * corner itself, so the body never snaps.
+ */
+export function walkAngleAt(profile, s, { leanDeg = 22, maxTiltDeg = 112, blend = 28 } = {}) {
+  const seg = segmentAt(profile, s);
+  if (!seg) return 0;
+  const own = walkRotation(seg.nx, seg.ny, leanDeg, maxTiltDeg);
+  const idx = profile.segs.indexOf(seg);
+  const v = clamp(s, 0, profile.length);
+  const b = Math.max(1, Math.min(blend, seg.len / 2));
+  if (v - seg.s0 < b && idx > 0) {
+    const prev = profile.segs[idx - 1];
+    const other = walkRotation(prev.nx, prev.ny, leanDeg, maxTiltDeg);
+    const t = 0.5 + 0.5 * smooth((v - seg.s0) / b);
+    return lerpAngle(other, own, t);
+  }
+  if (seg.s1 - v < b && idx < profile.segs.length - 1) {
+    const next = profile.segs[idx + 1];
+    const other = walkRotation(next.nx, next.ny, leanDeg, maxTiltDeg);
+    const t = 0.5 + 0.5 * smooth((seg.s1 - v) / b);
+    return lerpAngle(other, own, t);
+  }
+  return own;
+}
+
+/**
+ * PURE: the wall's outward normal at arc length s, turning across corners as walkAngleAt does (the same
+ * blend), so a point held off the wall along it moves smoothly past a corner: { nx, ny }.
+ */
+export function normalAt(profile, s, blend = 28) {
+  const seg = segmentAt(profile, s);
+  if (!seg) return { nx: -1, ny: 0 };
+  const idx = profile.segs.indexOf(seg);
+  const v = clamp(s, 0, profile.length);
+  const b = Math.max(1, Math.min(blend, seg.len / 2));
+  let other = null;
+  let t = 1;
+  if (v - seg.s0 < b && idx > 0) {
+    other = profile.segs[idx - 1];
+    t = 0.5 + 0.5 * smooth((v - seg.s0) / b);
+  } else if (seg.s1 - v < b && idx < profile.segs.length - 1) {
+    other = profile.segs[idx + 1];
+    t = 0.5 + 0.5 * smooth((seg.s1 - v) / b);
+  }
+  if (!other) return { nx: seg.nx, ny: seg.ny };
+  const nx = other.nx + (seg.nx - other.nx) * t;
+  const ny = other.ny + (seg.ny - other.ny) * t;
+  const d = Math.hypot(nx, ny) || 1;
+  return { nx: nx / d, ny: ny / d };
+}
+
+/** PURE: the wall's angle from upright in degrees at s: 0 a vertical face, + a slab leaning back, - an overhang. */
+export function wallLeanDeg(profile, s) {
+  const seg = segmentAt(profile, s);
+  return seg ? Math.atan2(seg.tx, -seg.ty) / DEG : 0;
+}
+
+/**
+ * PURE: the profile point nearest (x, y): { s, x, y, seg, dist, side } where side > 0 is outside the
+ * rock (the climber's side) and side < 0 inside it.
+ */
+export function closestOnProfile(profile, x, y) {
+  let best = null;
+  for (const seg of profile.segs) {
+    const u = clamp((x - seg.ax) * seg.tx + (y - seg.ay) * seg.ty, 0, seg.len);
+    const cx = seg.ax + seg.tx * u;
+    const cy = seg.ay + seg.ty * u;
+    const d = Math.hypot(x - cx, y - cy);
+    if (!best || d < best.dist - 1e-9) best = { s: seg.s0 + u, x: cx, y: cy, seg, dist: d, side: (x - cx) * seg.nx + (y - cy) * seg.ny };
+  }
+  return best;
+}
+
+/** PURE: the hold positions (arc lengths) a free climber can use, `spacing` apart, none on noHolds segments
+ * (nor, with overhangNeedsRope and no rope, on overhangs). */
+export function holdsOf(profile, { spacing = 54, roped = false, overhangNeedsRope = false } = {}) {
+  const out = [];
+  for (let s = 0; s <= profile.length + 1e-6; s += spacing) {
+    const seg = segmentAt(profile, s);
+    if (!seg?.holds) continue;
+    if (overhangNeedsRope && !roped && seg.kind === 'overhang') continue;
+    out.push(Math.min(s, profile.length));
+  }
+  if (out[out.length - 1] !== profile.length) out.push(profile.length);
+  return out;
+}
+
+/** PURE: the next hold above s (or below with dir -1) within `reach`, else null. */
+export function nextHold(holds, s, dir = 1, reach = Infinity) {
+  if (dir > 0) {
+    for (const h of holds) if (h > s + 1 && h - s <= reach) return h;
+    return null;
+  }
+  for (let i = holds.length - 1; i >= 0; i -= 1) if (holds[i] < s - 1 && s - holds[i] <= reach) return holds[i];
+  return null;
+}
+
+/** PURE: the highest hold within reach above s (a lunge's target), else null. */
+export function lungeTarget(holds, s, reach) {
+  let best = null;
+  for (const h of holds) if (h > s + 1 && h - s <= reach) best = h;
+  return best;
+}
+
+// ---------------------------------------------------------------- the climber
+
+/**
+ * A climber's state. mode: 'off' (the game's own physics: walking on a floor), 'wall' (on the rock;
+ * c.move is a free climber's reach, c.clip a roped climber fixing an anchor), 'swing' (on the rope,
+ * off the rock), 'fall' (no rope, off the rock).
+ */
+export function newClimber({ tier = 'novice', look = 'auto', tuning = CLIMB_TUNING } = {}) {
+  return {
+    tier,
+    lookPick: look,
+    look: climbLook(tier, look, tuning),
+    mode: 'off',
+    s: 0,
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0,
+    rot: 0,
+    facing: 1,
+    // A bound (the roped push-off) in the wall's frame: h px off the wall, vs along it, vh out from it.
+    h: 0,
+    vs: 0,
+    vh: 0,
+    ropedUp: false,
+    anchors: [],
+    ropeLen: 0,
+    stamina: tuning.shared.staminaMax,
+    move: null,
+    settle: 0,
+    letGo: 0,
+    clip: null,
+    swayT: 0,
+    lastEvent: '',
+  };
+}
+
+/** The anchor the rope runs to: the highest one placed. */
+export function topAnchor(c) {
+  return c.anchors.length ? c.anchors[c.anchors.length - 1] : null;
+}
+
+/** Whether the climber's rope is in use (roped tier, roped up, an anchor placed). */
+export function onRope(c, tune) {
+  return Boolean(tune.roped && c.ropedUp && c.anchors.length);
+}
+
+/** Place the climber on the wall at s (feet on the edge, or on the face for a free climber). */
+export function placeOnWall(c, profile, s, tune) {
+  const p = pointAt(profile, s);
+  c.s = p.s;
+  c.vx = 0;
+  c.vy = 0;
+  if (c.look === 'free') {
+    const inset = tune.freeInset;
+    c.x = p.x - p.seg.nx * inset;
+    c.y = p.y - p.seg.ny * inset;
+  } else {
+    c.x = p.x;
+    c.y = p.y;
+  }
+  return c;
+}
+
+/**
+ * Get on the wall at s. A roped climber with no anchor above fixes one a pitch up (the rope runs to it).
+ * keepRot: coming back to the rock from the air, the body keeps its angle and the wall step turns it the
+ * rest of the way (no snap); placed there (the lab's jump list), it takes the wall's angle at once.
+ * Returns the events.
+ */
+export function attach(c, profile, s, tune, holds = null, { keepRot = false } = {}) {
+  const events = [];
+  let at = s;
+  if (c.look === 'free' && holds?.length) {
+    // On the nearest hold at or above the feet.
+    const up = holds.find((h) => h >= s - 1);
+    at = up ?? holds[holds.length - 1];
+  }
+  c.mode = 'wall';
+  c.move = null;
+  c.settle = 0;
+  c.letGo = 0;
+  c.clip = null;
+  c.h = 0;
+  c.vs = 0;
+  c.vh = 0;
+  placeOnWall(c, profile, at, tune);
+  if (!keepRot) c.rot = c.look === 'walk' ? walkAngleAt(profile, c.s, { leanDeg: tune.leanDeg, maxTiltDeg: tune.maxTiltDeg, blend: tune.cornerBlend }) : 0;
+  if (tune.roped && c.ropedUp) {
+    const top = topAnchor(c);
+    if (top == null || top < c.s + 10) {
+      c.anchors.push(Math.min(profile.length, c.s + tune.pitch));
+      events.push({ type: 'anchor', s: topAnchor(c) });
+    }
+  }
+  events.push({ type: 'attach', s: c.s });
+  return events;
+}
+
+/** The point the rope hangs from (on the rock edge at the top anchor), or null. */
+export function ropePivot(c, profile) {
+  const a = topAnchor(c);
+  if (a == null) return null;
+  const p = pointAt(profile, a);
+  return { x: p.x, y: p.y, s: a };
+}
+
+/** Leave the wall: a roped climber drops onto the rope, anyone else falls (stepFall). */
+export function letGo(c, profile, tune, { vx = 0, vy = 0, why = 'letgo' } = {}) {
+  const pivot = onRope(c, tune) ? ropePivot(c, profile) : null;
+  if (pivot) {
+    c.mode = 'swing';
+    c.vx = vx;
+    c.vy = vy;
+    c.ropeLen = Math.max(tune.minRope, Math.hypot(c.x - pivot.x, c.y - pivot.y) + tune.ropeSlack);
+    c.move = null;
+    return [{ type: 'swing', why, ropeLen: c.ropeLen }];
+  }
+  // No rope: a real fall (stepFall), the street's own gravity.
+  c.mode = 'fall';
+  c.vx = vx;
+  c.vy = vy;
+  c.move = null;
+  return [{ type: 'release', why, vx, vy }];
+}
+
+/** The street's gravity, jump speed, fall speed and top walking speed (js/avatar-step.js GRAVITY, -JUMP_SPEED,
+ * TERMINAL_VY, WALK_MAX), px a frame at 60 fps. */
+export const STREET_GRAVITY = 1190 / 3600;
+export const STREET_JUMP_SPEED = 570 / 60;
+export const STREET_TERMINAL_VY = 670 / 60;
+export const STREET_WALK_MAX = 4.4;
+
+/**
+ * PURE: one frame of a body turning back upright (on a floor after a fall or a swing): eased, never a
+ * snap, done under a hundredth of a radian.
+ */
+export function settleUpright(rot, dt = 1, rate = 0.2) {
+  const next = lerpAngle(rot, 0, clamp(1 - (1 - rate) ** Math.max(0, dt), 0, 1));
+  return Math.abs(next) < 0.01 ? 0 : next;
+}
+
+/**
+ * Begin a fall from where the climber is (walked off a ledge, or let go with no rope): on the rope a
+ * roped climber swings from the top anchor instead.
+ */
+export function startFall(c, profile, tune, { x, y, vx = 0, vy = 0 } = {}) {
+  c.x = x ?? c.x;
+  c.y = y ?? c.y;
+  if (onRope(c, tune)) {
+    const pivot = ropePivot(c, profile);
+    c.mode = 'swing';
+    c.vx = vx;
+    c.vy = vy;
+    c.ropeLen = Math.max(tune.minRope, Math.hypot(c.x - pivot.x, c.y - pivot.y) + tune.ropeSlack);
+    return [{ type: 'swing', why: 'fall', ropeLen: c.ropeLen }];
+  }
+  c.mode = 'fall';
+  c.vx = vx;
+  c.vy = vy;
+  return [{ type: 'fall' }];
+}
+
+/**
+ * One tick of a fall with no rope: the street's gravity and fall speed, a little steering in the air,
+ * the rock pushing back (a faller slides down a slab or a face, never into it), and a floor catching
+ * the feet (ctx.floorBetween) hands the climber back to the game ('land').
+ */
+export function stepFall(c, input, ctx) {
+  const { profile } = ctx;
+  const dt = Math.max(0, Number(ctx.dt) || 0);
+  const events = [];
+  const steer = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+  if (steer) c.vx = clamp(c.vx + steer * 0.25 * dt, -4.4, 4.4);
+  c.vy = Math.min(c.vy + STREET_GRAVITY * (ctx.gravity ?? 1) * dt, STREET_TERMINAL_VY);
+  const prevY = c.y;
+  c.x += c.vx * dt;
+  c.y += c.vy * dt;
+  if (Number.isFinite(ctx.minX)) c.x = Math.max(ctx.minX, c.x);
+  if (Number.isFinite(ctx.maxX)) c.x = Math.min(ctx.maxX, c.x);
+  c.rot = turnToward(c.rot, 0, { angleEase: 0.2, maxTurnDeg: 8 }, dt);
+  const floor = ctx.floorBetween ? ctx.floorBetween(c.x, prevY, c.y) : null;
+  if (floor != null && c.vy >= 0) {
+    c.y = floor;
+    c.mode = 'off';
+    // The body turns the rest of the way upright on the floor (settleUpright), not in one frame.
+    events.push({ type: 'land', y: floor, vy: c.vy, rot: c.rot });
+    c.vy = 0;
+    return events;
+  }
+  const hit = closestOnProfile(profile, c.x, c.y);
+  if (hit && hit.side < 0) {
+    const { nx, ny } = hit.seg;
+    c.x = hit.x + nx * 0.5;
+    c.y = hit.y + ny * 0.5;
+    const into = c.vx * nx + c.vy * ny;
+    if (into < 0) {
+      c.vx -= into * nx;
+      c.vy -= into * ny;
+    }
+    const rub = Math.max(0, 1 - 0.03 * dt);
+    c.vx *= rub;
+    c.vy *= rub;
+    events.push({ type: 'scrape', kind: hit.seg.kind });
+  }
+  return events;
+}
+
+/**
+ * The push-off (a wall-walker's jump), in the wall's frame: out along the face's normal and up along it.
+ * On the rope it is a bound: the game's jump with the wall as its floor (stepBound), the climber kept
+ * square to the wall and brought back to it. With no rope it is a real jump off the rock, the street's
+ * physics from there (stepFall), its sideways speed no more than the game's own (vx_max).
+ */
+export function pushOff(c, profile, tune) {
+  const seg = segmentAt(profile, c.s);
+  if (onRope(c, tune)) {
+    c.mode = 'bound';
+    c.h = 0;
+    c.vh = tune.pushOut;
+    c.vs = tune.pushUp;
+    c.move = null;
+    c.letGo = 0;
+    if (Math.abs(c.vs) > 0.05) c.facing = Math.sign(c.vs);
+    return [{ type: 'bound', s: c.s, out: c.vh, up: c.vs, lean: wallLeanDeg(profile, c.s) }];
+  }
+  const vx = seg.nx * tune.pushOut + seg.tx * tune.pushUp;
+  const vy = seg.ny * tune.pushOut + seg.ty * tune.pushUp;
+  return letGo(c, profile, tune, { vx: clamp(vx, -STREET_WALK_MAX, STREET_WALK_MAX), vy, why: 'push' });
+}
+
+/**
+ * One tick of a bound (the roped push-off) in the wall's frame: h off the wall along its normal, s along
+ * it. The street's gravity pulls the climber back in (the rope and the lean do it on a real wall), the
+ * body keeps the wall's angle where it is (walkAngleAt, eased), and touching the wall again puts the
+ * climber back on it. The rope stops the climb past the top anchor; the wall's ends stop it too.
+ * Returns events: touch (with attach) when it lands.
+ */
+export function stepBound(c, input, ctx) {
+  const { profile, tune } = ctx;
+  const dt = Math.max(0, Number(ctx.dt) || 0);
+  const g = STREET_GRAVITY * (ctx.gravity ?? 1);
+  const events = [];
+  // The rope's top anchor is as far up the wall as a bound goes (as on foot); the wall's foot as far down.
+  const top = topAnchor(c);
+  const hi = top != null && top < profile.length - 0.5 ? Math.max(0, top - 12) : profile.length;
+  c.vh -= g * dt;
+  c.s += c.vs * dt;
+  c.h += c.vh * dt;
+  if (c.s >= hi) {
+    c.s = Math.max(0, hi);
+    c.vs = Math.min(0, c.vs);
+  } else if (c.s <= 0) {
+    c.s = 0;
+    c.vs = Math.max(0, c.vs);
+  }
+  if (Math.abs(c.vs) > 0.05) c.facing = Math.sign(c.vs);
+  const want = walkAngleAt(profile, c.s, { leanDeg: tune.leanDeg, maxTiltDeg: tune.maxTiltDeg, blend: tune.cornerBlend });
+  c.rot = turnToward(c.rot, want, tune, dt);
+  if (c.h <= 0 && c.vh < 0) {
+    const impact = -c.vh;
+    c.h = 0;
+    events.push(...attach(c, profile, c.s, tune, ctx.holds, { keepRot: true }));
+    events.push({ type: 'touch', impact, from: 'bound' });
+    return events;
+  }
+  const p = pointAt(profile, c.s);
+  const n = normalAt(profile, c.s, tune.cornerBlend);
+  c.x = p.x + n.nx * c.h;
+  c.y = p.y + n.ny * c.h;
+  return events;
+}
+
+/**
+ * PURE: the Glitch animation state a climber shows, or null for the game's own pick (on the wall, or a
+ * fall with no rope, which is a plain fall in the street). A bound picks the jump's frames in the wall's
+ * frame: lift going out from the wall, fall coming back, land as the wall comes near (AvatarAnimationState,
+ * js/avatar-anims.js avatarAnimState, with the wall as the floor). Hanging on the rope is the fall frames
+ * (their dangle loop), never a lift and fall flicker as the swing turns.
+ */
+export function climbAnimState(c, last = 'stand') {
+  if (c.mode === 'bound') {
+    return avatarAnimState({ airborne: true, vy: -c.vh * 60, distFromFloor: Math.max(0, c.h) }, last);
+  }
+  if (c.mode === 'swing') return 'fall';
+  return null;
+}
+
+/** Stamina drain for one tick on the wall (free climbers only), refills on ledges. */
+function drainStamina(c, kind, tune, dtMs) {
+  if (!tune.stamina) return;
+  const rate = Number(tune.drain?.[kind]) || 0;
+  c.stamina = clamp(c.stamina - (rate * dtMs) / 1000, 0, tune.staminaMax);
+}
+
+/**
+ * One tick on the wall. input = { up, down, left, right, jump }. ctx = { profile, tune, dt (frames),
+ * dtMs, holds }. Returns events: attach, move, grab, clip, anchor, swing, release, top, bottom, lunge, miss.
+ */
+export function stepWall(c, input, ctx) {
+  const { profile, tune } = ctx;
+  const dt = Math.max(0, Number(ctx.dt) || 0);
+  const dtMs = Number.isFinite(ctx.dtMs) ? ctx.dtMs : (dt * 1000) / 60;
+  const events = [];
+  const seg = segmentAt(profile, c.s);
+  c.swayT += dtMs / 1000;
+  drainStamina(c, seg.kind, tune, dtMs);
+  if (tune.stamina && c.stamina <= 0) {
+    events.push(...letGo(c, profile, tune, { vx: seg.nx * 1.2, vy: 0, why: 'stamina' }));
+    return events;
+  }
+  // Fixing an anchor holds the climber still.
+  if (c.clip) {
+    c.clip.left -= dtMs;
+    if (c.clip.left <= 0) {
+      c.anchors.push(Math.min(profile.length, (topAnchor(c) ?? c.s) + tune.pitch));
+      events.push({ type: 'anchor', s: topAnchor(c) });
+      c.clip = null;
+    }
+    return events;
+  }
+  // Left held lets go (on a ledge Left walks back along it instead).
+  const onLedge = seg.kind === 'ledge';
+  if (input.left && !onLedge) {
+    c.letGo += dtMs;
+    if (c.letGo >= tune.letGoMs) {
+      c.letGo = 0;
+      events.push(...letGo(c, profile, tune, { vx: seg.nx * 1.5, vy: 0.5, why: 'letgo' }));
+      return events;
+    }
+  } else c.letGo = 0;
+  if (input.jump && !c.move) {
+    if (c.look === 'free') events.push(...lunge(c, ctx));
+    else events.push(...pushOff(c, profile, tune));
+    return events;
+  }
+  if (c.move?.lunge) {
+    events.push(...stepFree(c, 0, ctx, dtMs, dt));
+    return events;
+  }
+  let dir = 0;
+  if (input.up && !input.down) dir = 1;
+  else if (input.down && !input.up) dir = -1;
+  else if (onLedge && input.right && !input.left) dir = 1;
+  else if (onLedge && input.left && !input.right) dir = -1;
+  if (c.look === 'free') events.push(...stepFree(c, dir, ctx, dtMs, dt));
+  else events.push(...stepWalk(c, dir, ctx, dt));
+  return events;
+}
+
+/** The wall-walk: smooth along the edge at the tier's speed times the surface's. */
+function stepWalk(c, dir, ctx, dt) {
+  const { profile, tune } = ctx;
+  const events = [];
+  const seg = segmentAt(profile, c.s);
+  if (dir !== 0) c.facing = dir;
+  if (dir > 0 && c.s >= profile.length - 0.5) {
+    events.push({ type: 'top' });
+    return events;
+  }
+  if (dir < 0 && c.s <= 0.5) {
+    events.push({ type: 'bottom' });
+    return events;
+  }
+  let next = c.s + dir * tune.climbSpeed * (tune.surface?.[seg.kind] ?? 1) * dt;
+  // A roped climber stops under the top anchor and fixes the next one a pitch higher.
+  if (dir > 0 && onRope(c, tune)) {
+    const top = topAnchor(c);
+    const limit = top >= profile.length - 0.5 ? profile.length : top - 12;
+    if (next >= limit) {
+      next = Math.max(c.s, limit);
+      if (top < profile.length - 0.5) {
+        c.clip = { left: tune.clipMs, total: tune.clipMs };
+        events.push({ type: 'clip', ms: tune.clipMs });
+      }
+    }
+  }
+  next = clamp(next, 0, profile.length);
+  const moved = next !== c.s;
+  placeOnWall(c, profile, next, tune);
+  const want = walkAngleAt(profile, c.s, { leanDeg: tune.leanDeg, maxTiltDeg: tune.maxTiltDeg, blend: tune.cornerBlend });
+  c.rot = turnToward(c.rot, want, tune, dt);
+  if (moved) events.push({ type: 'move', s: c.s });
+  return events;
+}
+
+/** Hand over hand: one reach-and-pull to the next hold, a settle, then the next. */
+function stepFree(c, dir, ctx, dtMs, dt = (dtMs * 60) / 1000) {
+  const { profile, tune, holds = [] } = ctx;
+  const events = [];
+  c.rot = Math.sin(c.swayT * 2.1) * 0.035;
+  if (c.move?.lunge) {
+    // The lunge: up the wall from hold to hold at the street's gravity, the hold caught at the top of
+    // the rise (s = from + v0 t - g t^2 / 2). On the face the whole way: a back-to-the-camera climber
+    // never slides out sideways off the rock.
+    const m = c.move;
+    m.f = Math.min(m.frames, m.f + Math.max(0, dt));
+    const s = m.from + m.v0 * m.f - 0.5 * m.g * m.f * m.f;
+    c.vs = m.v0 - m.g * m.f;
+    placeOnWall(c, profile, Math.min(s, m.to), tune);
+    if (m.f >= m.frames) {
+      c.vs = 0;
+      if (m.miss) {
+        // Nothing to catch at the top of the reach: off the rock from there, the street's gravity.
+        const seg = segmentAt(profile, c.s);
+        return [{ type: 'miss' }, ...letGo(c, profile, tune, { vx: seg.nx * 1.2, vy: 0, why: 'miss' })];
+      }
+      placeOnWall(c, profile, m.to, tune);
+      events.push({ type: 'grab', s: m.to, lunge: true });
+      c.move = null;
+      c.settle = tune.settleMs;
+    }
+    return events;
+  }
+  if (c.move) {
+    c.move.t += dtMs;
+    const k = clamp(c.move.t / c.move.ms, 0, 1);
+    // Reach then pull: slow start, quick middle, a little overshoot settled at the hold.
+    const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+    const s = c.move.from + (c.move.to - c.move.from) * e;
+    placeOnWall(c, profile, s, tune);
+    if (k >= 1) {
+      placeOnWall(c, profile, c.move.to, tune);
+      events.push({ type: 'grab', s: c.move.to, lunge: Boolean(c.move.lunge) });
+      c.move = null;
+      c.settle = tune.settleMs;
+    }
+    return events;
+  }
+  if (c.settle > 0) {
+    c.settle -= dtMs;
+    return events;
+  }
+  if (dir === 0) return events;
+  c.facing = dir;
+  if (dir > 0 && c.s >= profile.length - 0.5) return [{ type: 'top' }];
+  if (dir < 0 && c.s <= 0.5) return [{ type: 'bottom' }];
+  const to = nextHold(holds, c.s, dir, tune.holdSpacing * 1.6);
+  if (to == null) {
+    events.push({ type: 'nohold', dir });
+    return events;
+  }
+  c.move = { from: c.s, to, t: 0, ms: tune.moveMs, lunge: false };
+  events.push({ type: 'reach', to });
+  return events;
+}
+
+/**
+ * A free climber's jump: a lunge (a dyno) up the wall to the highest hold within reach, launched so it
+ * stops rising right at the hold: v0 = sqrt(2 g d) at the street's gravity, d / v0 * 2 frames. With no
+ * hold in reach it still goes the full reach, and at the top, nothing to catch, it is a miss and a fall.
+ */
+export function lunge(c, ctx) {
+  const { profile, tune, holds = [] } = ctx;
+  if (c.move) return [];
+  const g = STREET_GRAVITY * (ctx.gravity ?? 1);
+  const hold = lungeTarget(holds, c.s, tune.lungeReach);
+  const to = hold ?? Math.min(profile.length, c.s + tune.lungeReach);
+  const d = Math.max(1, to - c.s);
+  const v0 = Math.sqrt(2 * g * d);
+  c.move = { from: c.s, to, lunge: true, miss: hold == null, v0, g, f: 0, frames: v0 / g };
+  c.settle = 0;
+  return [{ type: 'lunge', to, miss: hold == null, frames: v0 / g }];
+}
+
+/**
+ * One tick on the rope, off the rock: a pendulum from the top anchor (reduced gravity, damping), Down
+ * lets rope out, Up takes it in, Left/Right pump. Touching the rock again puts the climber back on
+ * it; a floor below catches the feet. ctx.floorBetween(x, y0, y1) -> the floor y crossed going down,
+ * or null. Returns events: swing, attach, land.
+ */
+export function stepSwing(c, input, ctx) {
+  const { profile, tune } = ctx;
+  const dt = Math.max(0, Number(ctx.dt) || 0);
+  const events = [];
+  const pivot = ropePivot(c, profile);
+  if (!pivot) {
+    c.mode = 'off';
+    return [{ type: 'release', why: 'norope', vx: c.vx, vy: c.vy }];
+  }
+  const g = (1190 / 3600) * (ctx.gravity ?? 1) * tune.wallGravity;
+  if (input.down && !input.up) c.ropeLen += tune.rappelSpeed * dt;
+  if (input.up && !input.down) c.ropeLen = Math.max(tune.minRope, c.ropeLen - tune.reelSpeed * dt);
+  // Pump: toward or away from the rock along the nearest face's normal.
+  const near = closestOnProfile(profile, c.x, c.y);
+  const pumpDir = (input.left ? 1 : 0) - (input.right ? 1 : 0);
+  if (pumpDir && near) {
+    c.vx += near.seg.nx * tune.pump * pumpDir * dt;
+    c.vy += near.seg.ny * tune.pump * pumpDir * dt;
+  }
+  c.vy += g * dt;
+  const damp = Math.max(0, 1 - tune.swingDamping * dt);
+  c.vx *= damp;
+  c.vy *= damp;
+  c.vy = Math.min(c.vy, tune.fallSpeedCap);
+  const prevY = c.y;
+  c.x += c.vx * dt;
+  c.y += c.vy * dt;
+  // The rope: never longer than ropeLen from the pivot; a taut rope takes the outward speed.
+  let rx = c.x - pivot.x;
+  let ry = c.y - pivot.y;
+  const d = Math.hypot(rx, ry);
+  let taut = false;
+  if (d > c.ropeLen && d > 0) {
+    rx /= d;
+    ry /= d;
+    c.x = pivot.x + rx * c.ropeLen;
+    c.y = pivot.y + ry * c.ropeLen;
+    const out = c.vx * rx + c.vy * ry;
+    if (out > 0) {
+      c.vx -= out * rx;
+      c.vy -= out * ry;
+    }
+    taut = true;
+  }
+  c.taut = taut;
+  // The face of the rock: back on it when moving into it.
+  const hit = closestOnProfile(profile, c.x, c.y);
+  const into = hit ? c.vx * hit.seg.nx + c.vy * hit.seg.ny : 0;
+  // Into the rock, or come to rest against it (a rope hanging down a face).
+  if (hit && ((hit.side < 0.5 && into < 0) || (hit.side < 1.5 && Math.hypot(c.vx, c.vy) < 0.6 && taut))) {
+    const impact = -(c.vx * hit.seg.nx + c.vy * hit.seg.ny);
+    events.push(...attach(c, profile, hit.s, tune, ctx.holds, { keepRot: true }));
+    events.push({ type: 'touch', impact, from: 'swing' });
+    return events;
+  }
+  // A floor under the feet.
+  const floor = ctx.floorBetween ? ctx.floorBetween(c.x, prevY, c.y) : null;
+  if (floor != null && c.vy >= 0) {
+    c.y = floor;
+    c.mode = 'off';
+    events.push({ type: 'land', y: floor, rot: c.rot });
+    return events;
+  }
+  // The body hangs along the rope as it swings.
+  const hang = Math.atan2(-(c.x - pivot.x), c.y - pivot.y);
+  c.rot = turnToward(c.rot, clamp(hang, -1.2, 1.2), { angleEase: 0.2, maxTurnDeg: tune.maxTurnDeg }, dt);
+  return events;
+}
+
+/**
+ * PURE: a free fall a climber's rope would catch (on the rope but off the rock, under the game's own
+ * physics, e.g. walked off a ledge): the length the rope allows from where the climber last stood.
+ */
+export function ropeCatchLength(c, profile, tune, fromX, fromY) {
+  const pivot = onRope(c, tune) ? ropePivot(c, profile) : null;
+  if (!pivot) return null;
+  return Math.max(tune.minRope, Math.hypot(fromX - pivot.x, fromY - pivot.y) + tune.ropeSlack);
+}
+
+/** PURE: the floor y a platform list (screen-space lines) has between y0 and y1 at x (going down), or null. */
+export function floorBetween(platforms, x, y0, y1) {
+  let best = null;
+  for (const p of platforms || []) {
+    if (p.pc_perm === 0 || p.pc_perm === 1) continue;
+    const lo = Math.min(p.x1, p.x2);
+    const hi = Math.max(p.x1, p.x2);
+    if (x < lo || x > hi || hi === lo) continue;
+    const y = p.y1 + ((p.y2 - p.y1) * (x - p.x1)) / (p.x2 - p.x1);
+    if (y >= y0 - 0.5 && y <= y1 + 0.5 && (best == null || y < best)) best = y;
+  }
+  return best;
+}
+
+/** PURE: the arc length of a jump-list spot (a name, or px up the wall), or 0. */
+export function spotS(profile, at) {
+  if (at == null || at === '') return 0;
+  if (Object.prototype.hasOwnProperty.call(profile.spots, at)) return profile.spots[at];
+  const h = Number(at);
+  if (!Number.isFinite(h)) return 0;
+  // The first point at or above that height.
+  for (const seg of profile.segs) {
+    const ha = profile.points[seg.i]?.h ?? 0;
+    const hb = profile.points[seg.i + 1]?.h ?? ha;
+    if (hb >= h) return seg.s0 + seg.len * clamp((h - ha) / Math.max(1e-6, hb - ha), 0, 1);
+  }
+  return profile.length;
+}
