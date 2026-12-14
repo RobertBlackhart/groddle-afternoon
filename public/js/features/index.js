@@ -102,7 +102,7 @@ import { hiddenFloorsFeature } from './hidden-floors-feature.js?v=e87e4257'; FEA
 // Glitch's Random Hole (items/random_hole.js): touch one and pop out of another on the same street.
 import { randomHolesFeature } from './random-holes-feature.js?v=4de326e0'; FEATURES.push(randomHolesFeature);
 import { physicsChangersFeature } from './physics-changers-feature.js?v=f1b142d8'; FEATURES.push(physicsChangersFeature);
-import { vicarsPeakFeature } from './vicars-peak-feature.js?v=8c097266'; FEATURES.push(vicarsPeakFeature);
+import { vicarsPeakFeature } from './vicars-peak-feature.js?v=d6662f84'; FEATURES.push(vicarsPeakFeature);
 import { thornfadLettersFeature } from './thornfad-letters-feature.js?v=3bb71344'; FEATURES.push(thornfadLettersFeature);
 import { streetToysFeature } from './street-toys-feature.js?v=c7efdf74'; FEATURES.push(streetToysFeature);
 import { koulatoJarsFeature } from './koulato-jars-feature.js?v=6d9bef19'; FEATURES.push(koulatoJarsFeature);
