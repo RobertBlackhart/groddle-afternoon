@@ -11771,6 +11771,15 @@
         "game:522844884fc",
         "game:a6a79ffa6f8"
       ]
+    },
+    {
+      "id": "F678",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Hills, rocks and trees behind many home streets and yards floated over a strip of sky instead of standing on the ground.",
+      "commits": [
+        "game:e1a53b440ce"
+      ]
     }
   ]
 }

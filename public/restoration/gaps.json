@@ -42,7 +42,7 @@
     "fixing": 13,
     "known": 30,
     "unreleased": 0,
-    "fixed": 1160,
+    "fixed": 1161,
     "lost": 6,
     "purpose": 18,
     "idea": 10
@@ -3154,6 +3154,12 @@
         {
           "id": "F675",
           "text": "Things on a house's roof or in its attic fell off when the house style changed or a floor was added.",
+          "state": "fixed",
+          "version": "v0.108.0"
+        },
+        {
+          "id": "F678",
+          "text": "Hills, rocks and trees behind many home streets and yards floated over a strip of sky instead of standing on the ground.",
           "state": "fixed",
           "version": "v0.108.0"
         },

@@ -14,7 +14,7 @@
       "encyclopedia/search.json": "1f122ca4",
       "play/whats-new-all.json": "689a9519",
       "play/whats-new.json": "7ebf4db1",
-      "restoration/gaps.json": "cb4eee52",
+      "restoration/gaps.json": "c4bf73c6",
     },
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
