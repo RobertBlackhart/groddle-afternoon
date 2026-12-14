@@ -167,7 +167,7 @@ const UPGRADE_REWARDS = Object.freeze({ xp: 4000, mood: 1000, energy: 1000 });
 const UPGRADE_PERFORMANCE = Object.freeze({ xp: 100, dropTables: Object.freeze(['street_creation_rewards_a']) });
 const COMPLETION =
   '<b>Restore {job_location}</b><br><br>Hey buddy, that was a hard one, but with your help we got that done! You did {job_participation}% of the work, nice.<split butt_txt="View Rewards" />Here\'s some stuff to thank you.';
-const DESC = 'This tower has stood boarded up and crumbling for years. Clear it out, mend it and fit it out, and it will stand as clean as the day its first apartments sold.';
+const DESC = "We don't need to be living in such conditions. Our apartments need a cleanup! They've been neglected these past 14 years. Clear out the rubble, mend the walls and hang new doors and windows to help bring them back like new.";
 
 const phaseClass = (title, requirements) => ({
   type: 2,
@@ -230,7 +230,7 @@ export function towerRestoreJob(restore) {
     hub: r.hub,
     hubId: r.hubId,
     title: `Restore ${r.label}`,
-    desc: `${r.label} has stood boarded up and crumbling for years. Clear out the rubble, mend the walls and hang new doors and windows, and the tower and its lobby stand clean again.`,
+    desc: `We don't need to be living in such conditions. Our apartments need a cleanup! They've been neglected these past 14 years. Clear out the rubble, mend the walls and hang new doors and windows to help bring ${r.label} back like new.`,
     phases: TOWER_RESTORE_PHASES.map((p) => ({ ...p })),
     made: APT_RESTORE_MADE,
     tower: r.tower,
@@ -272,7 +272,8 @@ export function towerRestoreUpgrade(restore) {
  * - QA preview (solo only, never saved): `&aptproject=all|gregarious|sabudana` switches a tower's project on
  *   for the page; `&aptrestored=` (qaRestoredTowers) shows the restored look whatever the switch.
  */
-export const APT_TOWER_PROJECTS_SOLO = Object.freeze([]);
+/** Solo has Gregarious Towers open (Austin 2026-12-14); Sabudana Drama stays dormant until opened. */
+export const APT_TOWER_PROJECTS_SOLO = Object.freeze(['gregarious']);
 
 const projectsOn = new Set();
 const projectListeners = new Set();

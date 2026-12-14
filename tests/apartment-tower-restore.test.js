@@ -68,30 +68,36 @@ const sprites = (s) => s.layers.flatMap((l) => (l.decos || []).map((d) => d.spri
 
 const ALL = ['gregarious', 'sabudana'];
 
-describe('dormant until switched on (Austin 2026-12-12: Glitchmas first)', () => {
-  it('starts with both towers off, solo and online', () => {
-    assert.deepEqual(APT_TOWER_PROJECTS_SOLO, []);
-    assert.deepEqual(towerProjectsOn(), []);
-    assert.deepEqual(towerProjectsFromPage({ location: { search: '' } }), []);
+describe('switch control (Gregarious Towers open solo; Sabudana Drama dormant until switched on)', () => {
+  it('opens Gregarious Towers solo while keeping Sabudana Drama dormant and online waiting for hello', () => {
+    assert.deepEqual(APT_TOWER_PROJECTS_SOLO, ['gregarious']);
+    assert.deepEqual(towerProjectsOn(), ['gregarious']);
+    assert.deepEqual(towerProjectsFromPage({ location: { search: '' } }), ['gregarious']);
     assert.deepEqual(towerProjectsFromPage({ GRODDLE_MODE: 'multiplayer', location: { search: '?aptproject=all' } }), [], 'online waits for the hello');
     // QA preview, solo: &aptproject=
     assert.deepEqual(towerProjectsFromPage({ location: { search: '?aptproject=gregarious' } }), ['gregarious']);
     assert.deepEqual(towerProjectsFromPage({ location: { search: '?aptproject=all' } }), ALL);
   });
 
-  it('leaves the street projects catalog exactly as it was (no board, no "Project available", nothing featured)', () => {
+  it('leaves dormant towers out of the street projects catalog (no board, no "Project available", nothing featured)', () => {
     const plain = freshCatalog();
     const catalog = freshCatalog();
-    assert.equal(mergeTowerRestores(catalog), false);
+    // With all switched off (e.g. online before any tower is started), catalog is unchanged.
+    assert.equal(mergeTowerRestores(catalog, []), false);
     assert.deepEqual(catalog, plain);
     for (const r of Object.values(TOWER_RESTORES)) {
       const state = normalizeStreetJobState({ initialized: true });
       assert.deepEqual(streetJobs(state, catalog, r.lobby, 1000), []);
       assert.ok(!streetJobs(state, catalog, r.street, 1000).some((row) => row.jobId === r.jobId));
     }
+    // Solo default merges Gregarious Towers only, leaving Sabudana Drama dormant.
+    assert.equal(mergeTowerRestores(catalog), true);
+    assert.ok(catalog.jobs['apt-gregarious']);
+    assert.equal(catalog.jobs['apt-sabudana'], undefined);
     // Switched on and off again (a hello that changes its mind): back to exactly the same.
     assert.equal(mergeTowerRestores(catalog, ALL), true);
     assert.ok(catalog.jobs['apt-gregarious']);
+    assert.ok(catalog.jobs['apt-sabudana']);
     assert.equal(mergeTowerRestores(catalog, ['sabudana']), true);
     assert.equal(catalog.jobs['apt-gregarious'], undefined);
     assert.equal(mergeTowerRestores(catalog, []), true);
@@ -203,7 +209,10 @@ describe('the restoration projects (js/apartment-tower-restore.js)', () => {
       assert.ok(Math.abs(total - upgrade) / upgrade < 0.2, `${id}: ${total} vs ${upgrade}`);
       assert.deepEqual(def.rewards, source.classes.job_standard3_for_street_upgrades.rewards);
     }
-    for (const r of Object.values(TOWER_RESTORES)) assert.doesNotMatch(`${catalog.jobs[r.jobId].desc} ${catalog.upgrades[r.street].options[0].desc}`, /—|Glitch/);
+    for (const r of Object.values(TOWER_RESTORES)) {
+      assert.doesNotMatch(`${catalog.jobs[r.jobId].desc} ${catalog.upgrades[r.street].options[0].desc}`, /—|Glitch/);
+      assert.match(catalog.jobs[r.jobId].desc, /14 years/);
+    }
   });
 
   it('run solo from the lobby board to the restored street (the save keeps it)', () => {
