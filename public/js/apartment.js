@@ -68,11 +68,13 @@ export const APARTMENT = Object.freeze({
   bulb: Object.freeze({ x: 1075, y: 230 }),
   wallSwitch: Object.freeze({ x: 1521, y: 482, w: 36, h: 56 }),
   /**
-   * The balcony's floor: lower than the room's, in the dirt bed and on the stone path in front of its
-   * wall (the art's y 585, between the wall's foot at 565 and the bed's front at 615), up a short step
-   * to the room's floor at its door (guessed: the template's lines are lost).
+   * The balcony's floor and the room's walk line: flat at y 650 across the dirt bed and the grey stone
+   * landing in front of the open wooden door, then a gentle step across the diagonal stone-to-flagstone
+   * threshold (x 625..675) onto the room's flagstones at y 642 (midpoint of the flagstone floor, well in
+   * front of back-wall furniture without floating at the doorway).
    */
-  balcony: Object.freeze({ y: 650, stepFrom: 540, stepTo: 612, floorFrom: 120 }),
+  floorY: 642,
+  balcony: Object.freeze({ y: 650, stepFrom: 625, stepTo: 675, floorFrom: 120 }),
   /** Past the art's right edge the camera can look (its rail clearance): the art's own edge drawn on, this wide. */
   edgeW: 320,
   /**
@@ -130,7 +132,7 @@ export const APARTMENT = Object.freeze({
  * The walk lines (screen = world here): the balcony's floor, the step up at its door, and the room's
  * floor at y 620 (home-decor.js INTERIOR.floorY) to the art's right edge. PURE.
  */
-export function apartmentFloorLines(floorY = 620) {
+export function apartmentFloorLines(floorY = APARTMENT.floorY) {
   const A = APARTMENT;
   const B = A.balcony;
   return [
@@ -199,7 +201,7 @@ export function apartmentBelowRoom(p) {
 export function apartmentOutside(p) {
   if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return false;
   if (p.x < APARTMENT.ledge[0][0]) return true;
-  return p.x < APARTMENT.balcony.stepFrom && p.y < APARTMENT.balcony.y - 24;
+  return p.x < 540 && p.y < APARTMENT.balcony.y - 24;
 }
 
 /**

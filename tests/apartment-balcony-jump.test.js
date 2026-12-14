@@ -35,14 +35,14 @@ const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));
 const read = (p) => readFileSync(join(root, 'public', p), 'utf8');
 
-const { APARTMENT, apartmentCameraLeft, apartmentFloorLines, apartmentLedgeLines, apartmentLedgeY, apartmentOutside } = await import('../public/js/apartment.js?v=5e72e55b');
+const { APARTMENT, apartmentCameraLeft, apartmentFloorLines, apartmentLedgeLines, apartmentLedgeY, apartmentOutside } = await import('../public/js/apartment.js?v=dd4bbaf5');
 const { TOWERS } = await import('../public/js/tower-floors.js?v=8126f02d');
 const { QUARTERS } = await import('../public/js/quarter.js?v=0311cae8');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=85fde6f3');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=8f97a7ee');
 const { applyStreetIndex } = await import('../public/js/street-loader.js?v=47a6bbe0');
 const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=9c30e618');
-const jump = await import('../public/js/balcony-jump.js?v=63998018');
-const { balconyJumpFeature, _balconyJumpState, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=249840d7');
+const jump = await import('../public/js/balcony-jump.js?v=7a8d8d60');
+const { balconyJumpFeature, _balconyJumpState, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=5dcac7c9');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;
@@ -241,7 +241,7 @@ describe('#854 the ledge and the open air', () => {
     homesFeature.restore({ apartmentAt: { street: GT2, lot: 240, label: '240 Gregarious Towers', hall: 'Gregarious Towers, floor 2' }, apartment: { placed: [] } }, homeEngine());
     const eng = homeEngine();
     homesFeature.homeScene('interior', eng).spawnTargets();
-    assert.deepEqual(eng.registered.map((t) => t.classId), ['apartment_door']);
+    assert.deepEqual(eng.registered.map((t) => t.classId), ['apartment_door', 'apartment_switch']);
     assert.equal(balconyJumpFeature.verbsFor, undefined);
     assert.equal(balconyJumpFeature.runVerb, undefined);
     assert.deepEqual(Object.keys(jump.BALCONY_JUMP_TEXT), ['found']);

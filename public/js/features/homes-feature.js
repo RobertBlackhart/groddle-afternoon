@@ -327,7 +327,7 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a3bf780d';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=81afe1a5';
 import { fadeInNewNear } from '../poof-fade.js?v=6286d972';
-import { projectApi } from './street-jobs-feature.js?v=55b7a3ee';
+import { projectApi } from './street-jobs-feature.js?v=4c46eda5';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=cc617725';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=1c8a11ce';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=dc1b5670';
@@ -446,7 +446,7 @@ import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?
 import { lookOwnOrb } from '../sky-orb.js?v=8ebd3aff';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentInsidePoly, apartmentShotFrame, apartmentFloorLines, apartmentWalls, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=5e72e55b';
+import { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentInsidePoly, apartmentShotFrame, apartmentFloorLines, apartmentWalls, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=dd4bbaf5';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=13edf216';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=65c0918c';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
@@ -12425,7 +12425,7 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
       return {
         width: A.width,
         height: background.worldH,
-        groundY: GROUND_Y,
+        groundY: A.floorY,
         background,
         platforms: background.platformsScreen,
         spawnX: A.arriveX,
@@ -13213,8 +13213,8 @@ function apartmentBackground(engine, state) {
   Object.defineProperty(root, 'sourceWorldH', { get: () => (out ? undefined : A.height), configurable: true });
   root.phoneMinViewW = PHONE_HOME_MIN_VIEW_W;
   root.platformsScreen = [
-    // The balcony's floor lies lower, in its bed and on its path, a step down from the room's.
-    ...apartmentFloorLines(GROUND_Y),
+    // The balcony's floor lies in its bed and across the grey stone landing, stepping gently onto the room's flagstones.
+    ...apartmentFloorLines(A.floorY),
     // #854: the top of the balcony's wall, a ledge to jump onto (and walk off).
     ...apartmentLedgeLines(),
     ...shellLines({ ceilingY: INTERIOR.ceilingY }, A.x0, A.width),
@@ -13429,7 +13429,7 @@ function apartmentScene(engine) {
     label: aptAt?.label || APARTMENT_ROOM_TEXT.fallbackLabel,
     hubName: aptAt?.hall || '',
     width: A.width,
-    groundY: GROUND_Y,
+    groundY: A.floorY,
     background,
     apartment: true,
     spawnFor(opts = {}) {
