@@ -2856,9 +2856,89 @@
   "deployed": "2026-12-14"
  },
  "git": {
-  "commits": 6873,
+  "commits": 6895,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-14",
+    "kind": "fix",
+    "text": "Dip the treehouse walk path onto the left doorway porch"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "new",
+    "text": "Move bags and gift boxes forward and back on house floors (I468)"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "fix",
+    "text": "Stop street extensions slicing copied upper-tier ledges at the clip edge (#1297)"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "improve",
+    "text": "Add 2x custom avatar bake tier for DPR <= 2.25 (Wave 2.2a)"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "improve",
+    "text": "Bake static GPS door and signpost route glows into single textures (Wave 2.3)"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "improve",
+    "text": "Cut idle GC churn, sleep off-screen animations, cap 60 Hz and pause hidden tabs (Wave 2.5)"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "new",
+    "text": "Add Wardrobe search aliases for Santa, Glitchmas, and seasonal items (#1296)"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "new",
+    "text": "Auto-open Set Price after stocking an empty unpriced Group Hall shop box (#1298)"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "fix",
+    "text": "Restore refused IM drafts and keep local notes on Earlier messages (#1298)"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "new",
+    "text": "Hand off profile IM links via BroadcastChannel and add /im command (#1298)"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "new",
+    "text": "Add Calendar row and matching outline icon to the Modern Menu"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "fix",
+    "text": "Allow Alakol house roofs on home streets to hold dropped stacks (#1008)"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "fix",
+    "text": "Stickless animals roam across most of the street (#1235)"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "fix",
+    "text": "Seal hairlines between avatar clothing colour pieces (#1292)"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "fix",
+    "text": "Route GPS footer buttons stay single-line and unclipped (#1249)"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "fix",
+    "text": "Snow, meteors, stargazing and outdoor tint work on one-floor house roofs (#1300)"
+   },
    {
     "date": "2026-12-14",
     "kind": "fix",
@@ -2898,86 +2978,6 @@
     "date": "2026-12-13",
     "kind": "improve",
     "text": "The letter row left in a deleted one's place shows the focus ring"
-   },
-   {
-    "date": "2026-12-13",
-    "kind": "fix",
-    "text": "An opened letter's unread dot and count change as it opens"
-   },
-   {
-    "date": "2026-12-13",
-    "kind": "fix",
-    "text": "Deleting a letter keeps your place in the mail list"
-   },
-   {
-    "date": "2026-12-13",
-    "kind": "fix",
-    "text": "Penumbra carries on past its right end again, its upper black bar too"
-   },
-   {
-    "date": "2026-12-13",
-    "kind": "fix",
-    "text": "The clock's tooltip no longer comes back over the Calendar or the hi sign board"
-   },
-   {
-    "date": "2026-12-13",
-    "kind": "improve",
-    "text": "The clock's tooltip and the Encyclopedia lead to the Calendar"
-   },
-   {
-    "date": "2026-12-13",
-    "kind": "improve",
-    "text": "The first Sit on a seat says /sit sits you anywhere"
-   },
-   {
-    "date": "2026-12-13",
-    "kind": "fix",
-    "text": "Giant Icons placed together keep which one is in front as they bob"
-   },
-   {
-    "date": "2026-12-13",
-    "kind": "fix",
-    "text": "Arriving on a street starts the snow at the spell's level, not a full snow that drains away"
-   },
-   {
-    "date": "2026-12-13",
-    "kind": "fix",
-    "text": "Caves have no snow, rain, sun or moon: indoors reads a street's own art"
-   },
-   {
-    "date": "2026-12-13",
-    "kind": "fix",
-    "text": "The far blue mountain stands on its ground instead of a wedge hanging over the sky"
-   },
-   {
-    "date": "2026-12-13",
-    "kind": "fix",
-    "text": "The back yard's moon shows from the house's room too, instead of popping in at the door"
-   },
-   {
-    "date": "2026-12-13",
-    "kind": "fix",
-    "text": "Marble Floor is white marble again instead of near-black"
-   },
-   {
-    "date": "2026-12-13",
-    "kind": "fix",
-    "text": "Unfinished Flooring's swatch shows its grey concrete instead of a blank tile"
-   },
-   {
-    "date": "2026-12-13",
-    "kind": "fix",
-    "text": "Starry Sky Floor stops at the open left wall instead of running into the yard"
-   },
-   {
-    "date": "2026-12-13",
-    "kind": "fix",
-    "text": "The Roof Hatch sits in the ceiling instead of hanging below it"
-   },
-   {
-    "date": "2026-12-13",
-    "kind": "fix",
-    "text": "Jellisacs no longer sit in the middle of paths"
    }
   ]
  },

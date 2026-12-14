@@ -30,7 +30,7 @@ import {
   vicarsPeakEcology,
 } from '../public/js/vicars-peak.js?v=62d77425';
 import { vicarsPeakFeature } from '../public/js/features/vicars-peak-feature.js?v=8c097266';
-import { FEATURES } from '../public/js/features/index.js?v=37397f38';
+import { FEATURES } from '../public/js/features/index.js?v=a317af12';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');

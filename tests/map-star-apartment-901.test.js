@@ -9,7 +9,7 @@ import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHomeState, imagineHome, beginHomeVisit, homeFromApartment, apartmentReturn } from '../public/js/homes.js?v=16ecdbd2';
-import { findCurrentStreet, homeDoorMapSpot, pickMapSpot, towerMapStreet } from '../public/js/map-graph.js?v=4c5c57e4';
+import { findCurrentStreet, homeDoorMapSpot, pickMapSpot, towerMapStreet } from '../public/js/map-graph.js?v=f3f77a5a';
 import { TOWERS, TOWER_FLOORS } from '../public/js/tower-floors.js?v=8126f02d';
 
 const PUBLIC = new URL('../public/', import.meta.url);
