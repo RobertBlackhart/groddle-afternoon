@@ -12,7 +12,9 @@
       "assets/street-ext/index.json": "fa73cba9",
       "encyclopedia/facts/how.json": "8099623e",
       "encyclopedia/search.json": "1f122ca4",
-      "restoration/gaps.json": "5ceee215",
+      "play/whats-new-all.json": "689a9519",
+      "play/whats-new.json": "7ebf4db1",
+      "restoration/gaps.json": "cb4eee52",
     },
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
