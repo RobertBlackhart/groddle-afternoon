@@ -10798,7 +10798,10 @@ function bindPointer(engine) {
   }, true);
   const typing = (t) => t?.matches?.('input, textarea, select, [contenteditable="true"]');
   window.addEventListener('keydown', (e) => {
-    if (!mode) {
+    // #1278/#1279: the keys follow homeEditMode()'s rule (a scene and a mode). A ticket room entered while
+    // decorating clears the scene but keeps the mode (an in-place rebuild needs it), and the arrows and
+    // A/D were eaten as pans there while Space passed.
+    if (!mode || !scene) {
       if (e.key === 'Escape' && drag?.loose) {
         e.stopImmediatePropagation();
         cancelCarry(engine);
