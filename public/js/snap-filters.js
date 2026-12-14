@@ -621,3 +621,168 @@ export function applyFilter(img, tsid, alpha, opts = {}) {
   }
   return toImage(out, w, h);
 }
+
+/* ------------------------------------------------------------------ */
+/* Buzzed / Smashed viewport Snap blur (#1307, CameraMan.as 513-538)    */
+/* ------------------------------------------------------------------ */
+
+/** CameraMan.as 729-744 isBuzzed: the buffs that blur viewport Snaps (#1307). */
+export const BUZZED_SNAP_BUFFS = Object.freeze(['buff_buzzed', 'buff_smashed']);
+/** CameraMan.as 521, 523: 64 px 1D BlurFilter (BitmapFilterQuality.HIGH = 3 passes). */
+export const BUZZED_BLUR_PX = 64;
+/** CameraMan.as 534: unblurredBM drawn over blurredBM at 50% alpha. */
+export const BUZZED_SHARP_ALPHA = 0.5;
+
+/** CameraMan.as 729-744 isBuzzed: true while buff_buzzed or buff_smashed is active. */
+export function isSnapBuzzed(source) {
+  if (!source) return false;
+  if (typeof source === 'function') return BUZZED_SNAP_BUFFS.some((id) => Boolean(source(id)));
+  if (typeof source.hasBuff === 'function') return BUZZED_SNAP_BUFFS.some((id) => Boolean(source.hasBuff(id)));
+  if (source instanceof Set) return BUZZED_SNAP_BUFFS.some((id) => source.has(id));
+  if (Array.isArray(source)) return BUZZED_SNAP_BUFFS.some((id) => source.includes(id));
+  return false;
+}
+
+/** Three passes of a 1D box blur of length L over `bufA[0..N-1]`, reusing scratch `bufB` and `pre`. */
+function boxBlurScratch(bufA, bufB, pre, N, L, passes = 3) {
+  const lo = -Math.floor((L - 1) / 2);
+  const hi = lo + L - 1;
+  const invL = 1 / L;
+  let cur = bufA;
+  let next = bufB;
+  for (let p = 0; p < passes; p += 1) {
+    pre[0] = 0;
+    for (let i = 0; i < N; i += 1) pre[i + 1] = pre[i] + cur[i];
+    for (let i = 0; i < N; i += 1) {
+      const a = i + lo < 0 ? 0 : i + lo;
+      const b = i + hi >= N ? N - 1 : i + hi;
+      next[i] = b >= a ? (pre[b + 1] - pre[a]) * invL : 0;
+    }
+    const tmp = cur;
+    cur = next;
+    next = tmp;
+  }
+  return cur;
+}
+
+/**
+ * Glitch's CameraMan.as 513-538 drunk Snap blur (#1307):
+ * - 50/50 random 1D direction: `rng() > 0.5` blurs vertically (xBlur=0, yBlur=64),
+ *   else horizontally (xBlur=64, yBlur=0), using Flash's 3-pass HIGH BlurFilter.
+ * - Composites the blurred bitmap over a clone of the original (`processedBMD.draw(blurredBM)`),
+ *   then draws the sharp original on top at 50% alpha (`ColorTransform(1, 1, 1, 0.5)`).
+ *
+ * @param {{ width: number, height: number, data: Uint8ClampedArray }} img
+ * @param {{ rng?: () => number, axis?: 'x' | 'y' | null, blurPx?: number, sharpAlpha?: number }} [opts]
+ * @returns {{ width: number, height: number, data: Uint8ClampedArray, axis: 'x' | 'y' }}
+ */
+export function applyBuzzedBlur(img, opts = {}) {
+  const axis = opts.axis === 'x' || opts.axis === 'y'
+    ? opts.axis
+    : ((opts.rng ?? Math.random)() > 0.5 ? 'y' : 'x');
+  const w = Math.max(0, Math.round(Number(img?.width) || 0));
+  const h = Math.max(0, Math.round(Number(img?.height) || 0));
+  const src = img?.data;
+  if (!src || w < 1 || h < 1) return { width: w, height: h, data: new Uint8ClampedArray(src || 0), axis };
+
+  const L = blurLen(opts.blurPx ?? BUZZED_BLUR_PX);
+  const sharp = clamp01(opts.sharpAlpha ?? BUZZED_SHARP_ALPHA);
+  const keep = 1 - sharp;
+  const out = new Uint8ClampedArray(src.length);
+
+  let opaque = true;
+  for (let i = 3; i < src.length; i += 4) {
+    if (src[i] < 255) { opaque = false; break; }
+  }
+
+  const horiz = axis === 'x';
+  const n = horiz ? w : h;
+  const m = horiz ? h : w;
+  const pad = padFor(L);
+  const N = n + pad * 2;
+  const bufA = new Float32Array(N);
+  const bufB = new Float32Array(N);
+  const pre = new Float64Array(N + 1);
+
+  if (opaque) {
+    const alphaProf = profile(n, L);
+    for (let j = 0; j < m; j += 1) {
+      for (let c = 0; c < 3; c += 1) {
+        bufA.fill(0, 0, pad);
+        bufA.fill(0, pad + n, N);
+        if (horiz) {
+          const row = j * w * 4 + c;
+          for (let i = 0; i < n; i += 1) bufA[pad + i] = src[row + i * 4];
+        } else {
+          const col = j * 4 + c;
+          const stride = w * 4;
+          for (let i = 0; i < n; i += 1) bufA[pad + i] = src[i * stride + col];
+        }
+        const blurred = boxBlurScratch(bufA, bufB, pre, N, L, 3);
+        if (horiz) {
+          const row = j * w * 4 + c;
+          for (let i = 0; i < n; i += 1) {
+            const idx = row + i * 4;
+            const orig = src[idx];
+            const step1 = blurred[pad + i] + orig * (1 - alphaProf[i]);
+            out[idx] = Math.round(step1 * keep + orig * sharp);
+          }
+        } else {
+          const col = j * 4 + c;
+          const stride = w * 4;
+          for (let i = 0; i < n; i += 1) {
+            const idx = i * stride + col;
+            const orig = src[idx];
+            const step1 = blurred[pad + i] + orig * (1 - alphaProf[i]);
+            out[idx] = Math.round(step1 * keep + orig * sharp);
+          }
+        }
+      }
+    }
+    for (let i = 3; i < out.length; i += 4) out[i] = 255;
+    return { width: w, height: h, data: out, axis };
+  }
+
+  // Semi-transparent path: premultiplied RGBA blur composited over src, then sharp src at sharpAlpha.
+  const bAlpha = new Float32Array(n);
+  const srcA = new Float32Array(n);
+  const outA = new Float32Array(n);
+  for (let j = 0; j < m; j += 1) {
+    bufA.fill(0, 0, pad);
+    bufA.fill(0, pad + n, N);
+    for (let i = 0; i < n; i += 1) {
+      const idx = horiz ? (j * w + i) * 4 : (i * w + j) * 4;
+      const a = src[idx + 3] / 255;
+      srcA[i] = a;
+      bufA[pad + i] = a;
+    }
+    const ba = boxBlurScratch(bufA, bufB, pre, N, L, 3);
+    for (let i = 0; i < n; i += 1) {
+      bAlpha[i] = ba[pad + i];
+      const a1 = bAlpha[i] + srcA[i] * (1 - bAlpha[i]);
+      const sA = srcA[i] * sharp;
+      outA[i] = sA + a1 * (1 - sA);
+      const idx = horiz ? (j * w + i) * 4 : (i * w + j) * 4;
+      out[idx + 3] = Math.round(clamp01(outA[i]) * 255);
+    }
+    for (let c = 0; c < 3; c += 1) {
+      bufA.fill(0, 0, pad);
+      bufA.fill(0, pad + n, N);
+      for (let i = 0; i < n; i += 1) {
+        const idx = horiz ? (j * w + i) * 4 : (i * w + j) * 4;
+        bufA[pad + i] = src[idx + c] * srcA[i];
+      }
+      const bc = boxBlurScratch(bufA, bufB, pre, N, L, 3);
+      for (let i = 0; i < n; i += 1) {
+        const idx = horiz ? (j * w + i) * 4 : (i * w + j) * 4;
+        const orig = src[idx + c];
+        const a = srcA[i];
+        const p1 = bc[pad + i] + orig * a * (1 - bAlpha[i]);
+        const sA = a * sharp;
+        const p2 = orig * sA + p1 * (1 - sA);
+        out[idx + c] = outA[i] > 0 ? Math.round(p2 / outA[i]) : 0;
+      }
+    }
+  }
+  return { width: w, height: h, data: out, axis };
+}

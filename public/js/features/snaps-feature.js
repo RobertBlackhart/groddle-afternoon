@@ -83,11 +83,11 @@ import {
   SNAPSHOTTERY, albumSnaps, base64Bytes, canSnap, cleanCaption, isSnapDownload, isSnapUrl, jpegBase64, savedActions, snapAuthor, snapDate, snapPlace,
   snapFileName, snapResolution, snapShareUrl, snapStanding, snapSteps, snapStreet, takePictureState, viewerActions, viewerStep, withCamera, WHOLE_SNAP,
 } from '../snaps.js?v=91c14a74';
-import { VINTAGE_TEXT, applyFilter, filterComponents, filtersFor } from '../snap-filters.js?v=32315cf1';
+import { VINTAGE_TEXT, applyBuzzedBlur, applyFilter, filterComponents, filtersFor, isSnapBuzzed } from '../snap-filters.js?v=5723b041';
 import {
   CROP_KEY_STEP, CROP_SHAPES, CROP_TEXT as CT, DARKROOM_TEXT as D,
   canCrop, cropFromShares, cropShares, darkroomChange, darkroomState, growCrop, isWhole, moveCrop, resizeCrop, shapeCrop, shapeOf, shapeRatio, wholeCrop,
-} from '../snap-darkroom.js?v=62e0ff29';
+} from '../snap-darkroom.js?v=efd3f4cc';
 import { HOME_SHOT_COPY, homeShotState } from '../home-shot.js?v=05e1d7f1';
 import { renderHomeLocation } from '../home-shot-render.js?v=c17ae781';
 
@@ -344,16 +344,39 @@ function streetMeta(tsid) {
 /* Taking a Snap                                                       */
 /* ------------------------------------------------------------------ */
 
+/** Read RGBA pixels from a snapshot canvas (falling back to a 2D copy when the source has no 2D context). */
+function readSnapPixels(canvas) {
+  const ctx = canvas.getContext?.('2d');
+  if (typeof ctx?.getImageData === 'function') {
+    return ctx.getImageData(0, 0, canvas.width, canvas.height);
+  }
+  const copy = document.createElement('canvas');
+  copy.width = canvas.width;
+  copy.height = canvas.height;
+  const copyCtx = copy.getContext?.('2d');
+  if (typeof copyCtx?.drawImage !== 'function' || typeof copyCtx?.getImageData !== 'function') return null;
+  copyCtx.drawImage(canvas, 0, 0, canvas.width, canvas.height);
+  return copyCtx.getImageData(0, 0, canvas.width, canvas.height);
+}
+
 /**
  * The view as a JPEG no larger than the site keeps (G1240): drawn at the
  * renderer's own resolution (the screen's pixels: 1920x1200 for the
  * computer view on a 2x screen), capped at the site's 1920x1200, and made
  * smaller or lower quality only when that is over 1 MB (snapSteps).
+ *
+ * #1307 (CameraMan.as 513-538): when buff_buzzed or buff_smashed is active,
+ * apply a 50/50 random horizontal or vertical 64 px 1D blur with the sharp
+ * photo overlaid at 50% alpha (viewport Snaps only; snapWhole stays crisp).
  */
 function drawSnap(engine) {
   const resolution = snapResolution({ viewW: engine.viewWidth, resolution: engine.renderer?.resolution || globalThis.devicePixelRatio || 1 });
   const view = engine.snapshotView?.({ resolution });
   if (!view?.width || !view?.height) return null;
+  if (isSnapBuzzed(engine)) {
+    const pixels = readSnapPixels(view);
+    if (pixels?.data?.length) return encodeSnap(canvasOf(applyBuzzedBlur(pixels)));
+  }
   return encodeSnap(view);
 }
 
@@ -400,7 +423,8 @@ function canvasOf(img) {
   const c = document.createElement('canvas');
   c.width = img.width;
   c.height = img.height;
-  c.getContext('2d').putImageData(new ImageData(img.data, img.width, img.height), 0, 0);
+  const data = typeof ImageData === 'function' ? new ImageData(img.data, img.width, img.height) : { width: img.width, height: img.height, data: img.data };
+  c.getContext('2d').putImageData(data, 0, 0);
   return c;
 }
 
