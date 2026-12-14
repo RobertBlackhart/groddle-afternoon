@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.108.0",
+  "release": "v0.109.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -39,10 +39,10 @@
     }
   },
   "counts": {
-    "fixing": 13,
+    "fixing": 12,
     "known": 30,
     "unreleased": 0,
-    "fixed": 1161,
+    "fixed": 1174,
     "lost": 6,
     "purpose": 18,
     "idea": 10
@@ -1299,6 +1299,20 @@
           "version": "v0.108.0"
         },
         {
+          "id": "F681",
+          "text": "Animals without a stick stayed near one side of long streets instead of roaming across them.",
+          "report": 1235,
+          "state": "fixed",
+          "version": "v0.109.0"
+        },
+        {
+          "id": "F684",
+          "text": "Upper-tier ledges near a street extension's edge could be clipped off.",
+          "report": 1297,
+          "state": "fixed",
+          "version": "v0.109.0"
+        },
+        {
           "id": "F525",
           "text": "At the far ends of a few streets, such as Bokkeum Habitat, Arkose Gabbro and Doora Dooms, a straight edge of the art still shows past the end while the Social panel is folded to its rail. Glitch drew nothing there to fill it.",
           "state": "lost"
@@ -1641,6 +1655,13 @@
           "report": 1109,
           "state": "fixed",
           "version": "v0.101.0"
+        },
+        {
+          "id": "F680",
+          "text": "The route card's footer buttons wrapped onto two lines or clipped on narrow panels.",
+          "report": 1249,
+          "state": "fixed",
+          "version": "v0.109.0"
         }
       ]
     },
@@ -3164,6 +3185,33 @@
           "version": "v0.108.0"
         },
         {
+          "id": "F679",
+          "text": "Snow, meteors, stargazing and outdoor light did not show on one-floor house roofs.",
+          "report": 1300,
+          "state": "fixed",
+          "version": "v0.109.0"
+        },
+        {
+          "id": "F682",
+          "text": "Alakol house roofs on home streets could not hold dropped items.",
+          "report": 1008,
+          "state": "fixed",
+          "version": "v0.109.0"
+        },
+        {
+          "id": "F685",
+          "text": "The treehouse walk path floated above the doorway porch.",
+          "state": "fixed",
+          "version": "v0.109.0"
+        },
+        {
+          "id": "F687",
+          "text": "Visitors in a multi-floor house could not fall through an open floor hole.",
+          "report": 1303,
+          "state": "fixed",
+          "version": "v0.109.0"
+        },
+        {
           "id": "G48",
           "text": "The name sign on a player tower and the lettering of its floor numbers have no free source, so they look different from Glitch.",
           "state": "lost"
@@ -3794,6 +3842,12 @@
           "report": 1282,
           "state": "fixed",
           "version": "v0.108.0"
+        },
+        {
+          "id": "F690",
+          "text": "Petting a Heli Kitty or staff pet cat could make it jump right afterward.",
+          "state": "fixed",
+          "version": "v0.109.0"
         }
       ]
     },
@@ -4322,6 +4376,12 @@
           "report": 930,
           "state": "fixed",
           "version": "v0.104.0"
+        },
+        {
+          "id": "F686",
+          "text": "Slow connections could stack overlapping save requests and keep retrying after a save finished.",
+          "state": "fixed",
+          "version": "v0.109.0"
         }
       ]
     },
@@ -6789,6 +6849,19 @@
           "report": 1197,
           "state": "fixed",
           "version": "v0.105.0"
+        },
+        {
+          "id": "F683",
+          "text": "A refused instant message lost what had been typed, and loading earlier messages dropped local notes.",
+          "report": 1298,
+          "state": "fixed",
+          "version": "v0.109.0"
+        },
+        {
+          "id": "F689",
+          "text": "Newer instant messages on the web chat page could be hidden behind older messages after an idle gap.",
+          "state": "fixed",
+          "version": "v0.109.0"
         }
       ]
     },
@@ -7422,16 +7495,17 @@
       "name": "Avatars",
       "items": [
         {
-          "id": "F672",
-          "text": "Thin light lines show between the colours of most clothing.",
-          "report": 1292,
-          "state": "fixing"
-        },
-        {
           "id": "G1144",
           "text": "Some clothing colour chips looked alike, hiding colourways such as the black Rook headpiece.",
           "state": "fixed",
           "version": "v0.58.0"
+        },
+        {
+          "id": "F672",
+          "text": "Thin light lines showed between the colours of most clothing.",
+          "report": 1292,
+          "state": "fixed",
+          "version": "v0.109.0"
         }
       ]
     },
@@ -7562,6 +7636,13 @@
           "text": "A few pictures that failed to load the first time, like look portraits and playing decorations, never appeared.",
           "state": "fixed",
           "version": "v0.108.0"
+        },
+        {
+          "id": "F688",
+          "text": "Cold starts without a graphics card could leave blank sheets or repeat the Simple graphics prompt after it was dismissed.",
+          "report": 1000,
+          "state": "fixed",
+          "version": "v0.109.0"
         }
       ]
     },

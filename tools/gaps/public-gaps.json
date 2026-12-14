@@ -11719,8 +11719,11 @@
       "id": "F672",
       "area": "Avatars",
       "show": "fixing",
-      "text": "Thin light lines show between the colours of most clothing.",
-      "report": 1292
+      "text": "Thin light lines showed between the colours of most clothing.",
+      "report": 1292,
+      "commits": [
+        "game:6961852454e"
+      ]
     },
     {
       "id": "F673",
@@ -11779,6 +11782,123 @@
       "text": "Hills, rocks and trees behind many home streets and yards floated over a strip of sky instead of standing on the ground.",
       "commits": [
         "game:e1a53b440ce"
+      ]
+    },
+    {
+      "id": "F679",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Snow, meteors, stargazing and outdoor light did not show on one-floor house roofs.",
+      "report": 1300,
+      "commits": [
+        "game:e64e71d3ecb"
+      ]
+    },
+    {
+      "id": "F680",
+      "area": "Map",
+      "show": "fixing",
+      "text": "The route card's footer buttons wrapped onto two lines or clipped on narrow panels.",
+      "report": 1249,
+      "commits": [
+        "game:fc94ac96d71"
+      ]
+    },
+    {
+      "id": "F681",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "Animals without a stick stayed near one side of long streets instead of roaming across them.",
+      "report": 1235,
+      "commits": [
+        "game:f5579160a04"
+      ]
+    },
+    {
+      "id": "F682",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Alakol house roofs on home streets could not hold dropped items.",
+      "report": 1008,
+      "commits": [
+        "game:119b409d301"
+      ]
+    },
+    {
+      "id": "F683",
+      "area": "Chat",
+      "show": "fixing",
+      "text": "A refused instant message lost what had been typed, and loading earlier messages dropped local notes.",
+      "report": 1298,
+      "commits": [
+        "game:fc461acdde4"
+      ]
+    },
+    {
+      "id": "F684",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "Upper-tier ledges near a street extension's edge could be clipped off.",
+      "report": 1297,
+      "commits": [
+        "game:48109982c61"
+      ]
+    },
+    {
+      "id": "F685",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "The treehouse walk path floated above the doorway porch.",
+      "commits": [
+        "game:6bb45513392"
+      ]
+    },
+    {
+      "id": "F686",
+      "area": "Multiplayer",
+      "show": "fixing",
+      "text": "Slow connections could stack overlapping save requests and keep retrying after a save finished.",
+      "commits": [
+        "game:4039e83383d"
+      ]
+    },
+    {
+      "id": "F687",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Visitors in a multi-floor house could not fall through an open floor hole.",
+      "report": 1303,
+      "commits": [
+        "game:50f4204c07c"
+      ]
+    },
+    {
+      "id": "F688",
+      "area": "Graphics",
+      "show": "fixing",
+      "text": "Cold starts without a graphics card could leave blank sheets or repeat the Simple graphics prompt after it was dismissed.",
+      "report": 1000,
+      "commits": [
+        "game:ce77786f6b9"
+      ]
+    },
+    {
+      "id": "F689",
+      "area": "Chat",
+      "show": "fixing",
+      "text": "Newer instant messages on the web chat page could be hidden behind older messages after an idle gap.",
+      "commits": [
+        "site:6ac37ba"
+      ]
+    },
+    {
+      "id": "F690",
+      "area": "Animals",
+      "show": "fixing",
+      "text": "Petting a Heli Kitty or staff pet cat could make it jump right afterward.",
+      "commits": [
+        "game:912aae743b8",
+        "server:f25fe18"
       ]
     }
   ]

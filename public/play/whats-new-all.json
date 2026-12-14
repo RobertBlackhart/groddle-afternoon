@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.109.0",
+      "date": "2026-12-14",
+      "lines": [
+        "Gregarious Towers opens for cleanup: help clear fourteen years of neglect from the apartments.",
+        "Expanded route cards let you switch between Shortest and Streets only when they differ.",
+        "Search earned badges on profiles, react to older chat and IM lines, and open IMs with /im.",
+        "Move bags and gift boxes forward or back on house floors, and set prices right after stocking a hall box.",
+        "Smoother play, cleaner clothing seams, Calendar in the menu, plus snow on roofs and Heli Kitty fixes."
+      ]
+    },
+    {
       "version": "v0.108.0",
       "date": "2026-12-13",
       "lines": [
