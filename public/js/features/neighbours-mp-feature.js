@@ -124,6 +124,7 @@ import { butlerApi } from './butler-feature.js?v=30bd55f8';
 import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=ca8f0949';
 import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=1c8a11ce';
 import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=ecb663f5';
+import { FALL_ARRIVE_ABOVE, cutFloorLines, fallCheck, fallCut, fallDone, landingX } from '../home-floor-holes.js?v=3d768959';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d9cb3c50';
 import { homeMusicFile } from '../homes.js?v=16ecdbd2';
@@ -350,6 +351,11 @@ function createSession(engine, client) {
   let lastGardenScan = 0;
   let liveLast = '';
   let liveRebuilds = 0;
+  // #1303: upper-floor fall-through rug state while visiting someone's house.
+  let holeScene = null;
+  let holePrevX = null;
+  let holeFall = null;
+  let holeLast = '';
 
   // #1021: the account's own id while the socket has none (a window waiting on Play here), as
   // home-street-mp-feature's: your home is still yours, its street still named.
@@ -368,6 +374,8 @@ function createSession(engine, client) {
     engine.setData?.('neighboursMailbox', visit?.room === 'street' && Number.isFinite(visit.mailboxX) ? String(Math.round(visit.mailboxX)) : '');
     engine.setData?.('neighboursParcels', String(parcelsMerged));
     engine.setData?.('neighboursTended', `${tendApplied}/${tendSent}`);
+    engine.setData?.('neighboursHoles', visit?.room === 'interior' && visit.floor > 0 && Array.isArray(visit.holes) ? visit.holes.map((h) => `${h.upgradeId}:${h.x1}-${h.x2}`).join(',') : '');
+    engine.setData?.('neighboursFallLast', holeLast);
   }
 
   function notice(text, ms = 3600) {
@@ -566,17 +574,17 @@ function createSession(engine, client) {
   }
 
   /** The visit scene for a room, through the loading card. */
-  async function show(room, { arrive = '', floor = 0, via = '', at = null, doorX = null, through = '', roofAt = null } = {}) {
+  async function show(room, { arrive = '', floor = 0, via = '', at = null, doorX = null, through = '', roofAt = null, fall = null } = {}) {
     if (!visit) return;
     showing += 1;
     try {
-      await showScene(room, { arrive, floor, via, at, doorX, through, roofAt });
+      await showScene(room, { arrive, floor, via, at, doorX, through, roofAt, fall });
     } finally {
       showing -= 1;
     }
   }
 
-  async function showScene(room, { arrive, floor, via, at, doorX = null, quiet = false, through = '', roofAt = null }) {
+  async function showScene(room, { arrive, floor, via, at, doorX = null, quiet = false, through = '', roofAt = null, fall = null }) {
     const built = visitorHomeScene(engine, visit.view, room, { returnLabel: wayOutOf(visit.returnTo).label, floor, via, doorX });
     const tower = room === 'tower' ? visitorHomeState(visit.view).tower : null;
     const stop = tower ? elevatorStops(tower).find((row) => row.index === built.floor) : null;
@@ -622,7 +630,20 @@ function createSession(engine, client) {
       // R5 (G1313): a floor of the house too (0 the ground floor), as a Tower floor.
       visit.floor = room === 'tower' || room === 'interior' ? Number(built.floor) || 0 : 0;
       visit.construction = room === 'tower' && built.construction === true;
+      // #1303: upper-floor fall-through holes and the scene whose walk line they cut.
+      visit.scene = scene;
+      visit.groundY = built.groundY;
+      visit.holes = room === 'interior' && visit.floor > 0 && Array.isArray(built.holes) ? built.holes : [];
       engine.enterScene(scene);
+      // #1303: coming in from a floor hole above, drop in through the ceiling at the same room x.
+      if (fall && engine.player) {
+        engine.player.y = built.groundY - FALL_ARRIVE_ABOVE;
+        engine.player.vy = Math.max(0, Number(fall.vy) || 0);
+        engine.player.onGround = false;
+      }
+      holeScene = scene;
+      holePrevX = null;
+      holeFall = null;
       dropButler();
       const spots = built.populate(engine);
       // G1190: the house's left end as drawn here, which the owner's stacks indoors are kept against.
@@ -1931,6 +1952,85 @@ function createSession(engine, client) {
     p.x = x;
   }
 
+  /**
+   * #1303: walking onto a fall-through rug (Shortcut to Urth / Manhole, js/home-floor-holes.js) on an
+   * upper floor of a visited house cuts the walk line under you and drops you onto the floor below at
+   * the same room x, matching the owner's stepHoleFall in homes-feature.js.
+   */
+  function stepVisitHoleFall(now) {
+    const p = engine.player;
+    if (!visit || visit.room !== 'interior' || !visit.scene || !p || readVisitScene(engine.streetTsid)?.owner !== visit.owner) {
+      holeScene = null;
+      holePrevX = null;
+      holeFall = null;
+      return;
+    }
+    if (holeScene !== visit.scene) {
+      holeScene = visit.scene;
+      holePrevX = null;
+      holeFall = null;
+    }
+    const groundY = Number.isFinite(visit.groundY) ? visit.groundY : 620;
+    if (holeFall) {
+      if (holeFall.entering) return;
+      if (!fallDone({ feetY: p.y, floorY: groundY, elapsedMs: now - holeFall.at })) return;
+      holeFall.entering = true;
+      const fall = holeFall;
+      fall.x = landingX(p.x - (Number(visit.roomX) || 0), fall.walls);
+      const vy = Math.max(0, Number(p.vy) || 0);
+      holeLast = `fell:${fall.from}->${fall.to}@${fall.x}`;
+      publish();
+      const restore = () => {
+        if (holeFall !== fall) return;
+        holeLast = `failed:${fall.from}`;
+        const lines = visit?.scene?.background?.platformsScreen;
+        if (lines && fall.lines) lines.splice(0, lines.length, ...fall.lines);
+        holeFall = null;
+        publish();
+      };
+      show('interior', { floor: fall.to, doorX: fall.x, via: 'hole', fall: { vy } }).then(() => {
+        if (visit?.scene === holeScene && holeFall === fall) restore();
+      }, restore);
+      return;
+    }
+    const floor = Number(visit.floor) || 0;
+    const x0 = Number(visit.roomX) || 0;
+    const x = p.x - x0;
+    const prevX = holePrevX;
+    holePrevX = x;
+    if (!(floor > 0) || showing > 0) return;
+    const hole = fallCheck({
+      floor,
+      editing: false,
+      busy: Boolean(engine.acting?.()),
+      // #772: on the floor itself, not on a table or a bed standing over the hole.
+      onGround: p.onGround === true && Math.abs(p.y - groundY) <= 2,
+      prevX,
+      x,
+      vx: p.vx,
+      holes: visit.holes || [],
+    });
+    if (!hole) return;
+    const room = visit.scene.background?.room;
+    const lines = visit.scene.background?.platformsScreen;
+    if (!lines) return;
+    const cut = fallCut({ x1: x0 + hole.x1, x2: x0 + hole.x2 }, p.x);
+    holeFall = {
+      from: floor,
+      to: floor - 1,
+      // The room's inner walls as keepInsideWalls keeps them (every floor is as wide as the others).
+      walls: { left: (room?.innerLeft ?? 0) + 12, right: (room?.innerRight ?? visit.scene.width) - 12 },
+      x: null,
+      at: now,
+      lines: lines.slice(),
+      entering: false,
+    };
+    lines.splice(0, lines.length, ...cutFloorLines(lines, cut.x1, cut.x2));
+    p.onGround = false;
+    holeLast = `falling:${floor}@${Math.round(x)}`;
+    publish();
+  }
+
   function leaveTower() {
     if (!visit || visit.room !== 'tower') return;
     show('street', { arrive: 'tower' });
@@ -2606,6 +2706,9 @@ function createSession(engine, client) {
       if (visit && !readVisitScene(engine.streetTsid)) {
         visit = null;
         knocking = 0;
+        holeScene = null;
+        holePrevX = null;
+        holeFall = null;
         publish();
       }
       if (!visit) dropButler();
@@ -2715,6 +2818,7 @@ function createSession(engine, client) {
       tickButler(dtMs);
       scanGardens(now);
       keepOnPlanks();
+      stepVisitHoleFall(now);
     },
     butlerVerbs() {
       if (!vb || !visit) return [];

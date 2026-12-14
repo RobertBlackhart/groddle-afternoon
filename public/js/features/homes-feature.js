@@ -12282,6 +12282,8 @@ function visitorUpperFloor(shim, v, floorNo, opts = {}) {
     platforms: background.platformsScreen,
     spawnX: Math.max(80, Math.min(width - 80, arrive)),
     floor: floorNo,
+    // #1303: upper-floor fall-through rugs (Shortcut to Urth / Manhole) for visitors too.
+    holes: floorHoles(floorDecorNow.placed, furnitureSize),
     populate(eng) {
       const { PIXI } = eng;
       const layers = addFurnitureLayers(eng, 0);
@@ -12547,6 +12549,7 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
         spawnX: askedX != null ? Math.max(40, Math.min(width - 40, x0 + Math.round(askedX))) : doorX - 80,
         doorX,
         floor: 0,
+        holes: [],
         populate(eng) {
           const { PIXI } = eng;
           // The owner's ceiling pieces hang over every visitor, as in your own house (FG_FURN).
