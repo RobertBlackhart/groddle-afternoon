@@ -117,16 +117,32 @@ describe('#1249 per-route routing method toggle', () => {
     routePref.set(ROUTE_PREF_SHORTEST);
   });
 
-  it('shows the notOnFoot note when an individual route is toggled to Streets only for a door-only place', () => {
+  it('hides the per-route toggle when Shortest and Streets only give the exact same route', () => {
     routePref.set(ROUTE_PREF_SHORTEST);
+    // Neighboring street walk (Otterlane -> Estevan Meadows): both methods walk the same streets.
+    go(OTTERLANE);
+    assert.equal(mapRoutesFeature.mapRoute('set', { to: ESTEVAN }, engine).ok, true);
+    assert.equal(engine.data.routeAltMode, '0', 'identical streets-only route hides toggle');
+
+    // Door-only destination (Teobocci -> Glutton Greens): no streets-only alternative exists.
     go(TEOBOCCI);
     assert.equal(mapRoutesFeature.mapRoute('set', { to: GLUTTON_GREENS }, engine).ok, true);
+    assert.equal(engine.data.routeAltMode, '0', 'door-only route hides toggle');
     assert.equal(engine.data.routeNotOnFoot, '0');
     mapRoutesFeature.mapRoute('setPref', { prefer: ROUTE_PREF_STREETS }, engine);
     assert.equal(engine.data.routeNotOnFoot, '1');
+    assert.equal(engine.data.routeAltMode, '0', 'still hidden on Streets only when fallback equals Shortest');
     assert.equal(routePref.get(), ROUTE_PREF_SHORTEST);
     mapRoutesFeature.mapRoute('setPref', { prefer: ROUTE_PREF_SHORTEST }, engine);
     assert.equal(engine.data.routeNotOnFoot, '0');
+
+    // Route with an actual alternative (Otterlane -> Gaare Grims: subway vs walk): toggle IS offered.
+    go(OTTERLANE);
+    assert.equal(mapRoutesFeature.mapRoute('set', { to: GAARE_GRIMS }, engine).ok, true);
+    assert.equal(engine.data.routeAltMode, '1', 'different routes show toggle on Shortest');
+    mapRoutesFeature.mapRoute('setPref', { prefer: ROUTE_PREF_STREETS }, engine);
+    assert.equal(engine.data.routeAltMode, '1', 'different routes stay shown on Streets only');
+    mapRoutesFeature.mapRoute('setPref', { prefer: ROUTE_PREF_SHORTEST }, engine);
   });
 });
 
@@ -218,6 +234,19 @@ describe('#1249 per-route toggle in the browser', { skip: !chromium && 'no playw
       await checkView('modern', { viewport: { width: 1386, height: 832 } });
       await checkView('classic', { viewport: { width: 1386, height: 832 } }, '&ui=classic');
       await checkView('phone', { ...(devices?.['iPhone 15 Pro'] || {}), viewport: { width: 402, height: 812 } }, '', true);
+
+      // Identical route in both modes (Otterlane -> Estevan Meadows): expanded preview hides the toggle.
+      const sameCtx = await chrome.browser.newContext({ viewport: { width: 1386, height: 832 } });
+      await sameCtx.addInitScript(() => { try { localStorage.setItem('groddle-play-device', 'qa-game'); } catch { /* none */ } });
+      const samePage = await sameCtx.newPage();
+      samePage.setDefaultTimeout(15000);
+      await samePage.goto(`http://127.0.0.1:${server.address().port}${play(OTTERLANE, ESTEVAN)}`);
+      await samePage.waitForFunction((sel) => /^\d+\+0=\d+$/.test(document.querySelector(sel)?.dataset.routeHops || '') && !document.getElementById('route-gps')?.hidden, canvas, { timeout: 25000 });
+      await samePage.click('[data-route-legs-toggle]');
+      await samePage.waitForFunction(() => document.querySelector('#route-gps-legs')?.hidden === false);
+      assert.equal((await data(samePage)).routeAltMode, '0', 'identical route sets routeAltMode=0');
+      assert.equal(await samePage.locator('#route-gps [data-route-mode-toggle]').isVisible(), false, 'toggle hidden when Shortest and Streets only match');
+      await sameCtx.close();
     } finally {
       await chrome.close();
       await server.stop?.();

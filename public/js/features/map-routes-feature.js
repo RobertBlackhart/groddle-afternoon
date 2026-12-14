@@ -190,6 +190,35 @@ function notOnFoot(engine, step) {
   const graph = roads(engine) || {};
   return offTheStreets(step.remaining || [], { graph, rides, avoid: avoidFor(graph) });
 }
+/**
+ * #1249 (Austin 2026-12-14): whether Shortest and Streets only produce different routes from where
+ * you are now. When both yield the same path (already streets-only, or no streets-only path exists),
+ * hide the per-route toggle in the expanded route preview.
+ */
+function hasAlternateRoute(engine, step) {
+  const r = state.route;
+  if (!r || step?.status !== 'on' || (step.remaining || []).length < 2 || offWorld(engine)) return false;
+  const graph = roads(engine);
+  if (!graph) return false;
+  const current = step.remaining;
+  const from = current[0];
+  const avoid = avoidFor(graph);
+  const rideNow = ridesNow(engine);
+  const leavesStreets = offTheStreets(current, { graph, rides: rideNow, avoid });
+  const active = effectiveRoutePref(r);
+  if (active === ROUTE_PREF_SHORTEST) {
+    // Already streets-only: Streets only picks the exact same path (no second search needed).
+    if (!leavesStreets) return false;
+    const ways = { rides: rideNow, oneWay, startCut: sameStreet(from, engine.streetTsid) ? cutHere(engine) : null };
+    const alt = routeOnFoot(graph, from, r.destination, ways, { avoid });
+    return Boolean(alt && alt.length > 1 && (alt.length !== current.length || alt.some((t, i) => t !== current[i])));
+  }
+  // On Streets only and still leaving the streets: no streets-only route exists, so both modes match.
+  if (leavesStreets) return false;
+  const ways = { rides: rideNow, oneWay, startCut: sameStreet(from, engine.streetTsid) ? cutHere(engine) : null };
+  const alt = routeOnFoot(graph, from, r.destination, ways, null);
+  return Boolean(alt && alt.length > 1 && (alt.length !== current.length || alt.some((t, i) => t !== current[i])));
+}
 /** The rebuilt stations' street keys (js/subway.js): a surface street's subway entrance is its door to one. */
 const STATION_STREETS = new Set(STATIONS.map((st) => st.streetTsid));
 let graphPromise = null;
@@ -1073,6 +1102,7 @@ function ensureStyle() {
 .route-gps-legs{grid-column:1/-1;min-width:0;margin:var(--sp-2) 0 0;padding:var(--sp-2) 0 0;border-top:1px solid var(--border);font:400 var(--fs-md)/var(--lh-snug) var(--font-ui);color:var(--text)}
 .route-gps-legs[hidden]{display:none}
 .route-gps-mode{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin:0 0 var(--sp-2);padding:2px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-sunken)}
+.route-gps-mode[hidden]{display:none}
 .route-gps-mode button{min-width:0;white-space:nowrap;padding:var(--sp-1) var(--sp-3);border:0;border-radius:calc(var(--radius-md) - 2px);background:transparent;color:var(--text-muted);font:var(--fw-bold) var(--fs-sm)/var(--lh-snug) var(--font-ui);cursor:pointer}
 .route-gps-mode button:hover{color:var(--c-green-43)}
 .route-gps-mode button[aria-pressed="true"]{background:var(--surface-bright);color:var(--c-green-43);box-shadow:0 1px 2px color-mix(in srgb, var(--c-black) 12%, transparent)}
@@ -1247,6 +1277,7 @@ function ensureGps(engine) {
     total: el.querySelector('.route-gps-total'),
     note: el.querySelector('.route-gps-note'),
     legs: el.querySelector('.route-gps-legs'),
+    modeToggle: el.querySelector('.route-gps-mode'),
     modeBtns,
     legList: el.querySelector('.route-gps-legs ol'),
     hasLegs: false,
@@ -1395,10 +1426,12 @@ function renderGps(engine, step) {
   // #1190: Streets only, and no way on foot gets there: one line says this is the shortest route.
   const note = notOnFoot(engine, step);
   const activePref = effectiveRoutePref(state.route);
-  const key = `${text.to}|${text.next}|${text.arrived}|${Boolean(text.noArrow)}|${step?.status}|${(step?.remaining || []).join('>')}|${note}|${activePref}`;
+  const canToggle = hasAlternateRoute(engine, step);
+  const key = `${text.to}|${text.next}|${text.arrived}|${Boolean(text.noArrow)}|${step?.status}|${(step?.remaining || []).join('>')}|${note}|${activePref}|${canToggle}`;
   g.el.hidden = false;
   if (key === lastHudKey) return;
   lastHudKey = key;
+  if (g.modeToggle) g.modeToggle.hidden = !canToggle;
   for (const btn of g.modeBtns || []) btn.setAttribute('aria-pressed', String(btn.dataset.routeMode === activePref));
   renderHops(engine, g, step);
   g.note.textContent = note ? ROUTE_TEXT.notOnFoot : '';
@@ -1630,6 +1663,7 @@ function publish(engine, step = currentStep(engine)) {
   // #1249: routeActivePref is the active route's own method (its per-route toggle, or the Settings default).
   engine.setData('routePref', routePref.get());
   engine.setData('routeActivePref', r ? effectiveRoutePref(r) : '');
+  engine.setData('routeAltMode', hasAlternateRoute(engine, step) ? '1' : '0');
   engine.setData('routeNotOnFoot', notOnFoot(engine, step) ? '1' : '0');
 }
 
