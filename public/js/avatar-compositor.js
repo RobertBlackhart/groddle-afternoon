@@ -143,6 +143,88 @@ function paintBlended(ctx, group, sources, base, depth) {
 }
 
 /**
+ * Hairline underlay width in device px (#1292, same 0.75 px as #624 deco SVGs and #1174 cards).
+ * Flash drew all fills of a shape in one coverage pass with no seams; Canvas2D anti-aliases each
+ * path alone, leaving pale hairlines along shared edges. Stroking each opaque fill under the
+ * shape's fills in reverse paint order seals shared edges in the earlier fill's colour (exact
+ * coverage blend) without thickening one fill over another or doubling alpha on translucent fills.
+ */
+export const SEAM_STROKE_PX = 0.75;
+/** Alpha floor treated as opaque for seam sealing (catches 96-99% Flash solid fills like greek_fisher_hat). */
+export const SEAM_OPAQUE_ALPHA = 0.95;
+
+/** True when a fill is opaque after its colour matrix and item alpha (safe to seam-seal). */
+export function isOpaqueFill(f, cm, alpha = 1) {
+  if (!f || alpha < SEAM_OPAQUE_ALPHA) return false;
+  if (Array.isArray(f)) return applyCM(cm, f)[3] * alpha >= SEAM_OPAQUE_ALPHA;
+  if (f.t === 'l' || f.t === 'r') return f.st.every((s) => applyCM(cm, [s[1], s[2], s[3], s[4]])[3] * alpha >= SEAM_OPAQUE_ALPHA);
+  if (f.t === 'b') return !cm || (cm[18] + cm[19] / 255) * alpha >= SEAM_OPAQUE_ALPHA;
+  return false;
+}
+
+/**
+ * Shape-space [x0, y0, x1, y1] endpoints for a Flash linear gradient (-819.2..819.2 along u under
+ * affine matrix m = [a, b, c, d, e, f]), or null when m is degenerate.
+ */
+export function linearGradientLine(m) {
+  const det = m[0] * m[3] - m[1] * m[2];
+  if (Math.abs(det) < 1e-12) return null;
+  const gx = m[3] / det;
+  const gy = -m[2] / det;
+  const l2 = gx * gx + gy * gy;
+  if (l2 < 1e-18) return null;
+  const dx = (819.2 * gx) / l2;
+  const dy = (819.2 * gy) / l2;
+  return [m[4] - dx, m[5] - dy, m[4] + dx, m[5] + dy];
+}
+
+function makeGradient(ctx, f, cm, alpha, shapeSpace) {
+  let g;
+  if (f.t === 'l' && shapeSpace) {
+    const line = linearGradientLine(f.m);
+    if (!line) return null;
+    g = ctx.createLinearGradient(line[0], line[1], line[2], line[3]);
+  } else if (f.t === 'r' && shapeSpace) {
+    const det = f.m[0] * f.m[3] - f.m[1] * f.m[2];
+    if (Math.abs(det) < 1e-12) return null;
+    const fx = f.fx || 0;
+    g = ctx.createRadialGradient(f.m[0] * fx + f.m[4], f.m[1] * fx + f.m[5], 0, f.m[4], f.m[5], 819.2 * Math.sqrt(Math.abs(det)));
+  } else {
+    g = f.t === 'l' ? ctx.createLinearGradient(-819.2, 0, 819.2, 0) : ctx.createRadialGradient(f.fx || 0, 0, 0, 0, 0, 819.2);
+  }
+  for (const s of f.st) g.addColorStop(Math.max(0, Math.min(1, s[0])), rgba(applyCM(cm, [s[1], s[2], s[3], s[4]]), alpha));
+  return g;
+}
+
+/** Resolve one path's fill once for both the seam underlay pass and the fill pass. */
+function resolveFill(ctx, p, cm, itemAlpha, src, srcName) {
+  const f = p.f;
+  if (!f) return null;
+  if (Array.isArray(f)) {
+    const col = applyCM(cm, f);
+    const style = rgba(col, itemAlpha);
+    return { kind: 'direct', style, seal: !p.s && itemAlpha >= SEAM_OPAQUE_ALPHA && col[3] * itemAlpha >= SEAM_OPAQUE_ALPHA ? style : null };
+  }
+  if (f.t === 'l' || f.t === 'r') {
+    const opaque = !p.s && itemAlpha >= SEAM_OPAQUE_ALPHA && f.st.every((s) => applyCM(cm, [s[1], s[2], s[3], s[4]])[3] * itemAlpha >= SEAM_OPAQUE_ALPHA);
+    if (f.t === 'l') {
+      const g = makeGradient(ctx, f, cm, itemAlpha, true);
+      if (g) return { kind: 'direct', style: g, seal: opaque ? g : null };
+    }
+    return { kind: 'grad', f, seal: opaque ? makeGradient(ctx, f, cm, itemAlpha, true) : null };
+  }
+  if (f.t === 'b') {
+    const img = src.bitmaps?.get(f.id);
+    if (!img) return null;
+    const pat = ctx.createPattern(tintedBitmap(img, cm, `${srcName}:${f.id}`), 'repeat');
+    pat.setTransform(new DOMMatrix([f.m[0], f.m[1], f.m[2], f.m[3], f.m[4], f.m[5]]));
+    const opaque = !p.s && itemAlpha >= SEAM_OPAQUE_ALPHA && (!cm || (cm[18] + cm[19] / 255) * itemAlpha >= SEAM_OPAQUE_ALPHA);
+    return { kind: 'bitmap', style: pat, seal: opaque ? pat : null };
+  }
+  return null;
+}
+
+/**
  * Paint draw items. sources: Map<src, { shapes, bitmaps: Map<id, image> }>.
  * base: device transform [a,b,c,d,e,f] applied before each item's matrix.
  * depth: blend-group nesting (picks the off-screen layer).
@@ -153,37 +235,53 @@ export function paintItems(ctx, items, sources, base, depth = 0) {
     if (it.bm) { paintBlended(ctx, it, sources, base, depth); continue; }
     const src = sources.get(it.src);
     const shape = src?.shapes?.[it.s];
-    if (!shape || (it.a ?? 1) <= 0) continue;
+    const itemAlpha = it.a ?? 1;
+    if (!shape || itemAlpha <= 0) continue;
     const m = mul(base, it.m);
     const devScale = Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2])) || 1;
-    for (let i = 0; i < shape.p.length; i++) {
+    const n = shape.p.length;
+    ctx.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]);
+    const paths = new Array(n);
+    const fills = new Array(n);
+    let anySeal = false;
+    for (let i = 0; i < n; i++) {
       const p = shape.p[i];
-      const path = pathOf(it.src, it.s, i, p.d);
-      ctx.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]);
-      const f = p.f;
-      if (f) {
-        if (Array.isArray(f)) {
-          ctx.fillStyle = rgba(applyCM(it.cm, f), it.a ?? 1);
+      paths[i] = pathOf(it.src, it.s, i, p.d);
+      const rf = resolveFill(ctx, p, it.cm, itemAlpha, src, it.src);
+      fills[i] = rf;
+      if (rf?.seal) anySeal = true;
+    }
+    if (anySeal) {
+      ctx.lineWidth = SEAM_STROKE_PX / devScale;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (let i = n - 1; i >= 0; i--) {
+        const seal = fills[i]?.seal;
+        if (!seal) continue;
+        ctx.strokeStyle = seal;
+        ctx.stroke(paths[i]);
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      const p = shape.p[i];
+      const path = paths[i];
+      const rf = fills[i];
+      if (rf) {
+        if (rf.kind === 'direct') {
+          ctx.fillStyle = rf.style;
           ctx.fill(path, p.r || 'nonzero');
-        } else if (f.t === 'l' || f.t === 'r') {
+        } else if (rf.kind === 'grad') {
           ctx.save();
           ctx.clip(path, p.r || 'nonzero');
-          ctx.transform(f.m[0], f.m[1], f.m[2], f.m[3], f.m[4], f.m[5]);
-          const g = f.t === 'l' ? ctx.createLinearGradient(-819.2, 0, 819.2, 0) : ctx.createRadialGradient(f.fx || 0, 0, 0, 0, 0, 819.2);
-          for (const s of f.st) g.addColorStop(Math.max(0, Math.min(1, s[0])), rgba(applyCM(it.cm, [s[1], s[2], s[3], s[4]]), it.a ?? 1));
-          ctx.fillStyle = g;
+          ctx.transform(rf.f.m[0], rf.f.m[1], rf.f.m[2], rf.f.m[3], rf.f.m[4], rf.f.m[5]);
+          ctx.fillStyle = makeGradient(ctx, rf.f, it.cm, itemAlpha, false);
           ctx.fillRect(-32768, -32768, 65536, 65536);
           ctx.restore();
-        } else if (f.t === 'b') {
-          const img = src.bitmaps?.get(f.id);
-          if (img) {
-            const pat = ctx.createPattern(tintedBitmap(img, it.cm, `${it.src}:${f.id}`), 'repeat');
-            pat.setTransform(new DOMMatrix([f.m[0], f.m[1], f.m[2], f.m[3], f.m[4], f.m[5]]));
-            ctx.globalAlpha = it.a ?? 1;
-            ctx.fillStyle = pat;
-            ctx.fill(path, p.r || 'nonzero');
-            ctx.globalAlpha = 1;
-          }
+        } else if (rf.kind === 'bitmap') {
+          ctx.globalAlpha = itemAlpha;
+          ctx.fillStyle = rf.style;
+          ctx.fill(path, p.r || 'nonzero');
+          ctx.globalAlpha = 1;
         }
       }
       if (p.s) {
@@ -191,7 +289,7 @@ export function paintItems(ctx, items, sources, base, depth = 0) {
         ctx.lineWidth = Math.max(p.s.w, 1 / devScale);
         ctx.lineCap = p.s.cap === 'none' ? 'butt' : p.s.cap;
         ctx.lineJoin = p.s.join;
-        ctx.strokeStyle = rgba(applyCM(it.cm, p.s.c), it.a ?? 1);
+        ctx.strokeStyle = rgba(applyCM(it.cm, p.s.c), itemAlpha);
         ctx.stroke(path);
       }
     }

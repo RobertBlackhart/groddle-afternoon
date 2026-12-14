@@ -135,9 +135,13 @@ export function shortHash(text) {
   return h.toString(16).padStart(8, '0');
 }
 
-/** The key an avatar picture is made from: the look (avatar-looks.js lookKey) and the drawing's version. */
+/**
+ * The key an avatar picture is made from: the look (avatar-looks.js lookKey) and the drawing's
+ * version. a2 (#1292) seals the anti-aliased hairlines between clothing colour pieces, so a1
+ * portraits stored on live redraw on the next visit.
+ */
 export function avatarKeyOf(lookKeyText) {
-  return `a1-${shortHash(lookKeyText)}-${String(lookKeyText ?? '').length.toString(36)}`;
+  return `a2-${shortHash(lookKeyText)}-${String(lookKeyText ?? '').length.toString(36)}`;
 }
 
 /**

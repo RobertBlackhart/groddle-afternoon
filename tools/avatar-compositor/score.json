@@ -3,8 +3,8 @@
  "sheets": {
   "base": {
    "pass": true,
-   "mean": 0.9738,
-   "min": 0.9697,
+   "mean": 0.9455,
+   "min": 0.9402,
    "offset": [
     -14,
     -4
@@ -18,105 +18,105 @@
    "frames": [
     {
      "swf": 103,
-     "score": 0.9733,
+     "score": 0.9428,
      "own": null,
      "bestMatch": 103,
      "matched": true
     },
     {
      "swf": 104,
-     "score": 0.9703,
+     "score": 0.9443,
      "own": null,
      "bestMatch": 104,
      "matched": true
     },
     {
      "swf": 105,
-     "score": 0.9729,
+     "score": 0.9467,
      "own": null,
      "bestMatch": 105,
      "matched": true
     },
     {
      "swf": 106,
-     "score": 0.9728,
+     "score": 0.9454,
      "own": null,
      "bestMatch": 106,
      "matched": true
     },
     {
      "swf": 107,
-     "score": 0.9782,
+     "score": 0.9508,
      "own": null,
      "bestMatch": 107,
      "matched": true
     },
     {
      "swf": 108,
-     "score": 0.9777,
+     "score": 0.947,
      "own": null,
      "bestMatch": 108,
      "matched": true
     },
     {
      "swf": 109,
-     "score": 0.9697,
+     "score": 0.9423,
      "own": null,
      "bestMatch": 109,
      "matched": true
     },
     {
      "swf": 110,
-     "score": 0.974,
+     "score": 0.9445,
      "own": null,
      "bestMatch": 110,
      "matched": true
     },
     {
      "swf": 111,
-     "score": 0.9772,
+     "score": 0.9486,
      "own": null,
      "bestMatch": 111,
      "matched": true
     },
     {
      "swf": 112,
-     "score": 0.9759,
+     "score": 0.9479,
      "own": null,
      "bestMatch": 112,
      "matched": true
     },
     {
      "swf": 113,
-     "score": 0.9733,
+     "score": 0.9469,
      "own": null,
      "bestMatch": 113,
      "matched": true
     },
     {
      "swf": 114,
-     "score": 0.9715,
+     "score": 0.9446,
      "own": null,
      "bestMatch": 114,
      "matched": true
     },
     {
      "swf": 489,
-     "score": 0.9722,
+     "score": 0.9423,
      "own": null,
      "bestMatch": 489,
      "matched": true
     },
     {
      "swf": 490,
-     "score": 0.9708,
+     "score": 0.9402,
      "own": null,
      "bestMatch": 490,
      "matched": true
     },
     {
      "swf": 801,
-     "score": 0.9775,
+     "score": 0.9479,
      "own": null,
      "bestMatch": 801,
      "matched": true
@@ -125,8 +125,8 @@
   },
   "jump": {
    "pass": true,
-   "mean": 0.9756,
-   "min": 0.9702,
+   "mean": 0.9476,
+   "min": 0.9439,
    "offset": [
     0,
     -7
@@ -140,231 +140,231 @@
    "frames": [
     {
      "swf": 192,
-     "score": 0.9759,
+     "score": 0.9517,
      "own": null,
      "bestMatch": 192,
      "matched": true
     },
     {
      "swf": 193,
-     "score": 0.9705,
+     "score": 0.9497,
      "own": null,
      "bestMatch": 193,
      "matched": true
     },
     {
      "swf": 194,
-     "score": 0.9736,
+     "score": 0.9464,
      "own": null,
      "bestMatch": 194,
      "matched": true
     },
     {
      "swf": 195,
-     "score": 0.974,
+     "score": 0.9484,
      "own": null,
      "bestMatch": 195,
      "matched": true
     },
     {
      "swf": 196,
-     "score": 0.9753,
+     "score": 0.9497,
      "own": null,
      "bestMatch": 196,
      "matched": true
     },
     {
      "swf": 197,
-     "score": 0.9785,
+     "score": 0.9497,
      "own": null,
      "bestMatch": 197,
      "matched": true
     },
     {
      "swf": 198,
-     "score": 0.9788,
+     "score": 0.9476,
      "own": null,
      "bestMatch": 198,
      "matched": true
     },
     {
      "swf": 199,
-     "score": 0.9772,
+     "score": 0.9453,
      "own": null,
      "bestMatch": 199,
      "matched": true
     },
     {
      "swf": 200,
-     "score": 0.9785,
+     "score": 0.9471,
      "own": null,
      "bestMatch": 200,
      "matched": true
     },
     {
      "swf": 201,
-     "score": 0.9787,
+     "score": 0.9486,
      "own": null,
      "bestMatch": 201,
      "matched": true
     },
     {
      "swf": 202,
-     "score": 0.978,
+     "score": 0.946,
      "own": null,
      "bestMatch": 202,
      "matched": true
     },
     {
      "swf": 203,
-     "score": 0.9732,
+     "score": 0.9492,
      "own": null,
-     "bestMatch": 202,
+     "bestMatch": 203,
      "matched": true
     },
     {
      "swf": 204,
-     "score": 0.9737,
+     "score": 0.9482,
      "own": null,
      "bestMatch": 203,
      "matched": true
     },
     {
      "swf": 205,
-     "score": 0.9763,
+     "score": 0.949,
      "own": null,
-     "bestMatch": 202,
+     "bestMatch": 205,
      "matched": true
     },
     {
      "swf": 206,
-     "score": 0.9702,
+     "score": 0.9439,
      "own": null,
      "bestMatch": 206,
      "matched": true
     },
     {
      "swf": 207,
-     "score": 0.9753,
+     "score": 0.9467,
      "own": null,
      "bestMatch": 207,
      "matched": true
     },
     {
      "swf": 208,
-     "score": 0.9739,
+     "score": 0.9469,
      "own": null,
      "bestMatch": 208,
      "matched": true
     },
     {
      "swf": 209,
-     "score": 0.9767,
+     "score": 0.9501,
      "own": null,
      "bestMatch": 209,
      "matched": true
     },
     {
      "swf": 210,
-     "score": 0.9758,
+     "score": 0.945,
      "own": null,
      "bestMatch": 210,
      "matched": true
     },
     {
      "swf": 211,
-     "score": 0.9758,
+     "score": 0.9493,
      "own": null,
      "bestMatch": 211,
      "matched": true
     },
     {
      "swf": 212,
-     "score": 0.9767,
+     "score": 0.9472,
      "own": null,
      "bestMatch": 212,
      "matched": true
     },
     {
      "swf": 213,
-     "score": 0.9751,
+     "score": 0.9478,
      "own": null,
      "bestMatch": 213,
      "matched": true
     },
     {
      "swf": 214,
-     "score": 0.9719,
+     "score": 0.9441,
      "own": null,
      "bestMatch": 214,
      "matched": true
     },
     {
      "swf": 215,
-     "score": 0.9747,
+     "score": 0.9442,
      "own": null,
      "bestMatch": 215,
      "matched": true
     },
     {
      "swf": 216,
-     "score": 0.9722,
+     "score": 0.9476,
      "own": null,
      "bestMatch": 216,
      "matched": true
     },
     {
      "swf": 217,
-     "score": 0.9763,
+     "score": 0.9489,
      "own": null,
      "bestMatch": 217,
      "matched": true
     },
     {
      "swf": 218,
-     "score": 0.9749,
+     "score": 0.9452,
      "own": null,
      "bestMatch": 218,
      "matched": true
     },
     {
      "swf": 219,
-     "score": 0.975,
+     "score": 0.9441,
      "own": null,
      "bestMatch": 219,
      "matched": true
     },
     {
      "swf": 220,
-     "score": 0.9779,
+     "score": 0.9486,
      "own": null,
      "bestMatch": 220,
      "matched": true
     },
     {
      "swf": 221,
-     "score": 0.9784,
+     "score": 0.9496,
      "own": null,
-     "bestMatch": 221,
+     "bestMatch": 224,
      "matched": true
     },
     {
      "swf": 222,
-     "score": 0.9768,
+     "score": 0.9472,
      "own": null,
      "bestMatch": 224,
      "matched": true
     },
     {
      "swf": 223,
-     "score": 0.9768,
+     "score": 0.9472,
      "own": null,
      "bestMatch": 224,
      "matched": true
     },
     {
      "swf": 224,
-     "score": 0.9784,
+     "score": 0.9494,
      "own": null,
      "bestMatch": 224,
      "matched": true
@@ -373,8 +373,8 @@
   },
   "climb": {
    "pass": true,
-   "mean": 0.9702,
-   "min": 0.9649,
+   "mean": 0.9447,
+   "min": 0.9413,
    "offset": [
     20,
     -4
@@ -388,133 +388,133 @@
    "frames": [
     {
      "swf": 1145,
-     "score": 0.9686,
+     "score": 0.9449,
      "own": null,
      "bestMatch": 1163,
      "matched": true
     },
     {
      "swf": 1146,
-     "score": 0.9694,
+     "score": 0.9442,
      "own": null,
      "bestMatch": 1146,
      "matched": true
     },
     {
      "swf": 1147,
-     "score": 0.9735,
+     "score": 0.9455,
      "own": null,
      "bestMatch": 1147,
      "matched": true
     },
     {
      "swf": 1148,
-     "score": 0.9729,
+     "score": 0.9464,
      "own": null,
      "bestMatch": 1148,
      "matched": true
     },
     {
      "swf": 1149,
-     "score": 0.9712,
+     "score": 0.9457,
      "own": null,
      "bestMatch": 1149,
      "matched": true
     },
     {
      "swf": 1150,
-     "score": 0.9704,
+     "score": 0.9439,
      "own": null,
      "bestMatch": 1150,
      "matched": true
     },
     {
      "swf": 1151,
-     "score": 0.9732,
+     "score": 0.9473,
      "own": null,
      "bestMatch": 1151,
      "matched": true
     },
     {
      "swf": 1152,
-     "score": 0.9649,
+     "score": 0.9444,
      "own": null,
      "bestMatch": 1152,
      "matched": true
     },
     {
      "swf": 1153,
-     "score": 0.9694,
+     "score": 0.9443,
      "own": null,
      "bestMatch": 1154,
      "matched": true
     },
     {
      "swf": 1154,
-     "score": 0.9694,
+     "score": 0.9444,
      "own": null,
      "bestMatch": 1154,
      "matched": true
     },
     {
      "swf": 1155,
-     "score": 0.9649,
+     "score": 0.943,
      "own": null,
      "bestMatch": 1155,
      "matched": true
     },
     {
      "swf": 1156,
-     "score": 0.971,
+     "score": 0.9459,
      "own": null,
      "bestMatch": 1156,
      "matched": true
     },
     {
      "swf": 1157,
-     "score": 0.9723,
+     "score": 0.9473,
      "own": null,
      "bestMatch": 1157,
      "matched": true
     },
     {
      "swf": 1158,
-     "score": 0.9703,
+     "score": 0.9437,
      "own": null,
      "bestMatch": 1158,
      "matched": true
     },
     {
      "swf": 1159,
-     "score": 0.975,
+     "score": 0.9445,
      "own": null,
      "bestMatch": 1159,
      "matched": true
     },
     {
      "swf": 1160,
-     "score": 0.9704,
+     "score": 0.943,
      "own": null,
      "bestMatch": 1160,
      "matched": true
     },
     {
      "swf": 1161,
-     "score": 0.9669,
+     "score": 0.9413,
      "own": null,
      "bestMatch": 1161,
      "matched": true
     },
     {
      "swf": 1162,
-     "score": 0.9688,
+     "score": 0.9441,
      "own": null,
      "bestMatch": 1163,
      "matched": true
     },
     {
      "swf": 1163,
-     "score": 0.9708,
+     "score": 0.9458,
      "own": null,
      "bestMatch": 1163,
      "matched": true
@@ -523,8 +523,8 @@
   },
   "angry": {
    "pass": true,
-   "mean": 0.9751,
-   "min": 0.9713,
+   "mean": 0.9471,
+   "min": 0.9444,
    "offset": [
     9,
     -6
@@ -538,140 +538,140 @@
    "frames": [
     {
      "swf": 625,
-     "score": 0.9774,
+     "score": 0.948,
      "own": null,
      "bestMatch": 625,
      "matched": true
     },
     {
      "swf": 626,
-     "score": 0.9725,
+     "score": 0.9471,
      "own": null,
      "bestMatch": 626,
      "matched": true
     },
     {
      "swf": 627,
-     "score": 0.9753,
+     "score": 0.9487,
      "own": null,
      "bestMatch": 627,
      "matched": true
     },
     {
      "swf": 628,
-     "score": 0.9773,
+     "score": 0.9496,
      "own": null,
      "bestMatch": 628,
      "matched": true
     },
     {
      "swf": 629,
-     "score": 0.9772,
+     "score": 0.9463,
      "own": null,
      "bestMatch": 629,
      "matched": true
     },
     {
      "swf": 630,
-     "score": 0.9763,
+     "score": 0.9475,
      "own": null,
-     "bestMatch": 630,
+     "bestMatch": 631,
      "matched": true
     },
     {
      "swf": 631,
-     "score": 0.9728,
+     "score": 0.947,
      "own": null,
-     "bestMatch": 630,
+     "bestMatch": 631,
      "matched": true
     },
     {
      "swf": 632,
-     "score": 0.9724,
+     "score": 0.9444,
      "own": null,
      "bestMatch": 632,
      "matched": true
     },
     {
      "swf": 633,
-     "score": 0.9771,
+     "score": 0.9467,
      "own": null,
      "bestMatch": 633,
      "matched": true
     },
     {
      "swf": 634,
-     "score": 0.9713,
+     "score": 0.9456,
      "own": null,
      "bestMatch": 637,
      "matched": true
     },
     {
      "swf": 635,
-     "score": 0.975,
+     "score": 0.9487,
      "own": null,
-     "bestMatch": 635,
+     "bestMatch": 637,
      "matched": true
     },
     {
      "swf": 636,
-     "score": 0.975,
+     "score": 0.9487,
      "own": null,
-     "bestMatch": 635,
+     "bestMatch": 637,
      "matched": true
     },
     {
      "swf": 637,
-     "score": 0.975,
+     "score": 0.9487,
      "own": null,
-     "bestMatch": 635,
+     "bestMatch": 637,
      "matched": true
     },
     {
      "swf": 688,
-     "score": 0.9743,
+     "score": 0.9451,
      "own": null,
      "bestMatch": 688,
      "matched": true
     },
     {
      "swf": 689,
-     "score": 0.9762,
+     "score": 0.9482,
      "own": null,
      "bestMatch": 689,
      "matched": true
     },
     {
      "swf": 690,
-     "score": 0.9756,
+     "score": 0.9464,
      "own": null,
      "bestMatch": 690,
      "matched": true
     },
     {
      "swf": 691,
-     "score": 0.9743,
+     "score": 0.9451,
      "own": null,
      "bestMatch": 691,
      "matched": true
     },
     {
      "swf": 692,
-     "score": 0.9761,
+     "score": 0.9471,
      "own": null,
-     "bestMatch": 692,
+     "bestMatch": 691,
      "matched": true
     },
     {
      "swf": 693,
-     "score": 0.9738,
+     "score": 0.947,
      "own": null,
      "bestMatch": 693,
      "matched": true
     },
     {
      "swf": 694,
-     "score": 0.9762,
+     "score": 0.9469,
      "own": null,
      "bestMatch": 694,
      "matched": true
@@ -680,8 +680,8 @@
   },
   "happy": {
    "pass": true,
-   "mean": 0.9758,
-   "min": 0.9702,
+   "mean": 0.9474,
+   "min": 0.9445,
    "offset": [
     0,
     -5
@@ -695,157 +695,157 @@
    "frames": [
     {
      "swf": 405,
-     "score": 0.9776,
+     "score": 0.9482,
      "own": null,
-     "bestMatch": 415,
+     "bestMatch": 477,
      "matched": true
     },
     {
      "swf": 406,
-     "score": 0.9748,
+     "score": 0.9445,
      "own": null,
      "bestMatch": 406,
      "matched": true
     },
     {
      "swf": 407,
-     "score": 0.9775,
+     "score": 0.9474,
      "own": null,
-     "bestMatch": 407,
+     "bestMatch": 408,
      "matched": true
     },
     {
      "swf": 408,
-     "score": 0.9775,
+     "score": 0.9473,
      "own": null,
      "bestMatch": 408,
      "matched": true
     },
     {
      "swf": 409,
-     "score": 0.9759,
+     "score": 0.9457,
      "own": null,
      "bestMatch": 409,
      "matched": true
     },
     {
      "swf": 410,
-     "score": 0.9778,
+     "score": 0.9451,
      "own": null,
      "bestMatch": 410,
      "matched": true
     },
     {
      "swf": 411,
-     "score": 0.974,
+     "score": 0.9469,
      "own": null,
      "bestMatch": 412,
      "matched": true
     },
     {
      "swf": 412,
-     "score": 0.9702,
+     "score": 0.9448,
      "own": null,
-     "bestMatch": 412,
+     "bestMatch": 413,
      "matched": true
     },
     {
      "swf": 413,
-     "score": 0.9742,
+     "score": 0.9448,
      "own": null,
      "bestMatch": 413,
      "matched": true
     },
     {
      "swf": 414,
-     "score": 0.9768,
+     "score": 0.9477,
      "own": null,
      "bestMatch": 414,
      "matched": true
     },
     {
      "swf": 415,
-     "score": 0.9776,
+     "score": 0.9482,
      "own": null,
-     "bestMatch": 415,
+     "bestMatch": 477,
      "matched": true
     },
     {
      "swf": 416,
-     "score": 0.976,
+     "score": 0.9485,
      "own": null,
-     "bestMatch": 416,
+     "bestMatch": 474,
      "matched": true
     },
     {
      "swf": 417,
-     "score": 0.9775,
-     "own": null,
-     "bestMatch": 417,
-     "matched": true
-    },
-    {
-     "swf": 418,
-     "score": 0.9732,
-     "own": null,
-     "bestMatch": 417,
-     "matched": true
-    },
-    {
-     "swf": 472,
-     "score": 0.9733,
-     "own": null,
-     "bestMatch": 417,
-     "matched": true
-    },
-    {
-     "swf": 473,
-     "score": 0.9756,
+     "score": 0.9497,
      "own": null,
      "bestMatch": 473,
      "matched": true
     },
     {
-     "swf": 474,
-     "score": 0.9724,
+     "swf": 418,
+     "score": 0.9494,
      "own": null,
-     "bestMatch": 415,
+     "bestMatch": 473,
+     "matched": true
+    },
+    {
+     "swf": 472,
+     "score": 0.9494,
+     "own": null,
+     "bestMatch": 473,
+     "matched": true
+    },
+    {
+     "swf": 473,
+     "score": 0.9481,
+     "own": null,
+     "bestMatch": 416,
+     "matched": true
+    },
+    {
+     "swf": 474,
+     "score": 0.9466,
+     "own": null,
+     "bestMatch": 474,
      "matched": true
     },
     {
      "swf": 475,
-     "score": 0.9776,
+     "score": 0.9482,
      "own": null,
-     "bestMatch": 415,
+     "bestMatch": 477,
      "matched": true
     },
     {
      "swf": 476,
-     "score": 0.9776,
+     "score": 0.9482,
      "own": null,
-     "bestMatch": 415,
+     "bestMatch": 477,
      "matched": true
     },
     {
      "swf": 477,
-     "score": 0.9776,
+     "score": 0.9482,
      "own": null,
-     "bestMatch": 415,
+     "bestMatch": 477,
      "matched": true
     },
     {
      "swf": 478,
-     "score": 0.9776,
+     "score": 0.9482,
      "own": null,
-     "bestMatch": 415,
+     "bestMatch": 477,
      "matched": true
     }
    ]
   },
   "surprise": {
    "pass": true,
-   "mean": 0.9767,
-   "min": 0.9743,
+   "mean": 0.9474,
+   "min": 0.9435,
    "offset": [
     0,
     -5
@@ -859,157 +859,157 @@
    "frames": [
     {
      "swf": 225,
-     "score": 0.9775,
+     "score": 0.9484,
      "own": null,
-     "bestMatch": 235,
+     "bestMatch": 289,
      "matched": true
     },
     {
      "swf": 226,
-     "score": 0.9746,
+     "score": 0.9466,
      "own": null,
      "bestMatch": 226,
      "matched": true
     },
     {
      "swf": 227,
-     "score": 0.9769,
+     "score": 0.9472,
      "own": null,
      "bestMatch": 227,
      "matched": true
     },
     {
      "swf": 228,
-     "score": 0.9748,
+     "score": 0.947,
      "own": null,
      "bestMatch": 228,
      "matched": true
     },
     {
      "swf": 229,
-     "score": 0.9763,
+     "score": 0.9454,
      "own": null,
      "bestMatch": 229,
      "matched": true
     },
     {
      "swf": 230,
-     "score": 0.9752,
+     "score": 0.9465,
      "own": null,
      "bestMatch": 231,
      "matched": true
     },
     {
      "swf": 231,
-     "score": 0.9743,
+     "score": 0.9435,
      "own": null,
-     "bestMatch": 231,
+     "bestMatch": 232,
      "matched": true
     },
     {
      "swf": 232,
-     "score": 0.9755,
+     "score": 0.9445,
      "own": null,
      "bestMatch": 232,
      "matched": true
     },
     {
      "swf": 233,
-     "score": 0.9769,
+     "score": 0.9493,
      "own": null,
      "bestMatch": 233,
      "matched": true
     },
     {
      "swf": 234,
-     "score": 0.9766,
+     "score": 0.9456,
      "own": null,
-     "bestMatch": 234,
+     "bestMatch": 289,
      "matched": true
     },
     {
      "swf": 235,
-     "score": 0.9775,
+     "score": 0.9482,
      "own": null,
-     "bestMatch": 235,
+     "bestMatch": 289,
      "matched": true
     },
     {
      "swf": 236,
-     "score": 0.9774,
+     "score": 0.9482,
      "own": null,
-     "bestMatch": 235,
+     "bestMatch": 289,
      "matched": true
     },
     {
      "swf": 237,
-     "score": 0.9774,
+     "score": 0.9482,
      "own": null,
-     "bestMatch": 235,
+     "bestMatch": 289,
      "matched": true
     },
     {
      "swf": 287,
-     "score": 0.9775,
+     "score": 0.9482,
      "own": null,
-     "bestMatch": 235,
+     "bestMatch": 289,
      "matched": true
     },
     {
      "swf": 288,
-     "score": 0.9775,
+     "score": 0.9483,
      "own": null,
-     "bestMatch": 235,
+     "bestMatch": 289,
      "matched": true
     },
     {
      "swf": 289,
-     "score": 0.9775,
+     "score": 0.9483,
      "own": null,
-     "bestMatch": 235,
+     "bestMatch": 289,
      "matched": true
     },
     {
      "swf": 290,
-     "score": 0.9774,
+     "score": 0.9483,
      "own": null,
-     "bestMatch": 235,
+     "bestMatch": 289,
      "matched": true
     },
     {
      "swf": 291,
-     "score": 0.9776,
+     "score": 0.9484,
      "own": null,
-     "bestMatch": 235,
+     "bestMatch": 289,
      "matched": true
     },
     {
      "swf": 292,
-     "score": 0.9776,
+     "score": 0.9484,
      "own": null,
-     "bestMatch": 235,
+     "bestMatch": 289,
      "matched": true
     },
     {
      "swf": 293,
-     "score": 0.9776,
+     "score": 0.9484,
      "own": null,
-     "bestMatch": 235,
+     "bestMatch": 289,
      "matched": true
     },
     {
      "swf": 294,
-     "score": 0.9776,
+     "score": 0.9484,
      "own": null,
-     "bestMatch": 235,
+     "bestMatch": 289,
      "matched": true
     }
    ]
   },
   "idle1": {
    "pass": true,
-   "mean": 0.975,
-   "min": 0.9713,
+   "mean": 0.9471,
+   "min": 0.9439,
    "offset": [
     -2,
     -4
@@ -1023,112 +1023,112 @@
    "frames": [
     {
      "swf": 806,
-     "score": 0.9767,
+     "score": 0.948,
      "own": null,
      "bestMatch": 806,
      "matched": true
     },
     {
      "swf": 807,
-     "score": 0.9759,
+     "score": 0.9471,
+     "own": null,
+     "bestMatch": 806,
+     "matched": true
+    },
+    {
+     "swf": 808,
+     "score": 0.9507,
      "own": null,
      "bestMatch": 807,
      "matched": true
     },
     {
-     "swf": 808,
-     "score": 0.9775,
-     "own": null,
-     "bestMatch": 808,
-     "matched": true
-    },
-    {
      "swf": 809,
-     "score": 0.9773,
+     "score": 0.9503,
      "own": null,
      "bestMatch": 809,
      "matched": true
     },
     {
      "swf": 810,
-     "score": 0.9753,
+     "score": 0.9463,
      "own": null,
      "bestMatch": 810,
      "matched": true
     },
     {
      "swf": 811,
-     "score": 0.978,
+     "score": 0.9472,
      "own": null,
      "bestMatch": 811,
      "matched": true
     },
     {
      "swf": 812,
-     "score": 0.9724,
+     "score": 0.9459,
      "own": null,
      "bestMatch": 812,
      "matched": true
     },
     {
      "swf": 813,
-     "score": 0.9729,
+     "score": 0.9483,
      "own": null,
      "bestMatch": 813,
      "matched": true
     },
     {
      "swf": 814,
-     "score": 0.9713,
+     "score": 0.9439,
      "own": null,
      "bestMatch": 817,
      "matched": true
     },
     {
      "swf": 815,
-     "score": 0.9747,
+     "score": 0.9467,
      "own": null,
-     "bestMatch": 815,
+     "bestMatch": 814,
      "matched": true
     },
     {
      "swf": 816,
-     "score": 0.9746,
+     "score": 0.9467,
      "own": null,
-     "bestMatch": 816,
+     "bestMatch": 814,
      "matched": true
     },
     {
      "swf": 817,
-     "score": 0.9748,
+     "score": 0.9467,
      "own": null,
      "bestMatch": 817,
      "matched": true
     },
     {
      "swf": 818,
-     "score": 0.9743,
+     "score": 0.9464,
      "own": null,
-     "bestMatch": 818,
+     "bestMatch": 813,
      "matched": true
     },
     {
      "swf": 819,
-     "score": 0.9748,
+     "score": 0.9465,
      "own": null,
-     "bestMatch": 819,
+     "bestMatch": 821,
      "matched": true
     },
     {
      "swf": 820,
-     "score": 0.9746,
+     "score": 0.947,
      "own": null,
-     "bestMatch": 819,
+     "bestMatch": 821,
      "matched": true
     },
     {
      "swf": 821,
-     "score": 0.9749,
+     "score": 0.9467,
      "own": null,
      "bestMatch": 821,
      "matched": true
@@ -1137,8 +1137,8 @@
   },
   "idle2": {
    "pass": true,
-   "mean": 0.976,
-   "min": 0.9701,
+   "mean": 0.9469,
+   "min": 0.9434,
    "offset": [
     -2,
     -6
@@ -1152,409 +1152,409 @@
    "frames": [
     {
      "swf": 852,
-     "score": 0.9782,
-     "own": null,
-     "bestMatch": 852,
-     "matched": true
-    },
-    {
-     "swf": 853,
-     "score": 0.9796,
+     "score": 0.948,
      "own": null,
      "bestMatch": 853,
      "matched": true
     },
     {
+     "swf": 853,
+     "score": 0.949,
+     "own": null,
+     "bestMatch": 854,
+     "matched": true
+    },
+    {
      "swf": 854,
-     "score": 0.9791,
+     "score": 0.9481,
      "own": null,
      "bestMatch": 854,
      "matched": true
     },
     {
      "swf": 855,
-     "score": 0.9761,
+     "score": 0.9482,
      "own": null,
      "bestMatch": 855,
      "matched": true
     },
     {
      "swf": 856,
-     "score": 0.9711,
+     "score": 0.9466,
      "own": null,
      "bestMatch": 856,
      "matched": true
     },
     {
      "swf": 857,
-     "score": 0.9745,
+     "score": 0.9476,
      "own": null,
      "bestMatch": 857,
      "matched": true
     },
     {
      "swf": 858,
-     "score": 0.9773,
+     "score": 0.9454,
      "own": null,
      "bestMatch": 858,
      "matched": true
     },
     {
      "swf": 859,
-     "score": 0.974,
+     "score": 0.947,
      "own": null,
      "bestMatch": 859,
      "matched": true
     },
     {
      "swf": 860,
-     "score": 0.9759,
+     "score": 0.9454,
      "own": null,
-     "bestMatch": 860,
+     "bestMatch": 859,
      "matched": true
     },
     {
      "swf": 861,
-     "score": 0.9756,
+     "score": 0.9471,
      "own": null,
-     "bestMatch": 860,
+     "bestMatch": 859,
      "matched": true
     },
     {
      "swf": 874,
-     "score": 0.9767,
+     "score": 0.9486,
      "own": null,
      "bestMatch": 874,
      "matched": true
     },
     {
      "swf": 875,
-     "score": 0.9756,
+     "score": 0.9467,
      "own": null,
-     "bestMatch": 875,
+     "bestMatch": 915,
      "matched": true
     },
     {
      "swf": 876,
-     "score": 0.9776,
+     "score": 0.948,
      "own": null,
-     "bestMatch": 876,
+     "bestMatch": 890,
      "matched": true
     },
     {
      "swf": 877,
-     "score": 0.9701,
+     "score": 0.9443,
      "own": null,
      "bestMatch": 877,
      "matched": true
     },
     {
      "swf": 878,
-     "score": 0.9745,
+     "score": 0.9442,
      "own": null,
-     "bestMatch": 918,
+     "bestMatch": 878,
      "matched": true
     },
     {
      "swf": 879,
-     "score": 0.978,
-     "own": null,
-     "bestMatch": 879,
-     "matched": true
-    },
-    {
-     "swf": 880,
-     "score": 0.9744,
-     "own": null,
-     "bestMatch": 880,
-     "matched": true
-    },
-    {
-     "swf": 881,
-     "score": 0.9764,
-     "own": null,
-     "bestMatch": 922,
-     "matched": true
-    },
-    {
-     "swf": 882,
-     "score": 0.9764,
-     "own": null,
-     "bestMatch": 922,
-     "matched": true
-    },
-    {
-     "swf": 883,
-     "score": 0.9764,
-     "own": null,
-     "bestMatch": 922,
-     "matched": true
-    },
-    {
-     "swf": 884,
-     "score": 0.9764,
-     "own": null,
-     "bestMatch": 922,
-     "matched": true
-    },
-    {
-     "swf": 885,
-     "score": 0.9764,
-     "own": null,
-     "bestMatch": 922,
-     "matched": true
-    },
-    {
-     "swf": 886,
-     "score": 0.9759,
-     "own": null,
-     "bestMatch": 886,
-     "matched": true
-    },
-    {
-     "swf": 887,
-     "score": 0.9767,
-     "own": null,
-     "bestMatch": 879,
-     "matched": true
-    },
-    {
-     "swf": 888,
-     "score": 0.9748,
+     "score": 0.9465,
      "own": null,
      "bestMatch": 888,
      "matched": true
     },
     {
+     "swf": 880,
+     "score": 0.9459,
+     "own": null,
+     "bestMatch": 887,
+     "matched": true
+    },
+    {
+     "swf": 881,
+     "score": 0.9464,
+     "own": null,
+     "bestMatch": 920,
+     "matched": true
+    },
+    {
+     "swf": 882,
+     "score": 0.9464,
+     "own": null,
+     "bestMatch": 920,
+     "matched": true
+    },
+    {
+     "swf": 883,
+     "score": 0.9464,
+     "own": null,
+     "bestMatch": 920,
+     "matched": true
+    },
+    {
+     "swf": 884,
+     "score": 0.9464,
+     "own": null,
+     "bestMatch": 920,
+     "matched": true
+    },
+    {
+     "swf": 885,
+     "score": 0.9464,
+     "own": null,
+     "bestMatch": 920,
+     "matched": true
+    },
+    {
+     "swf": 886,
+     "score": 0.947,
+     "own": null,
+     "bestMatch": 920,
+     "matched": true
+    },
+    {
+     "swf": 887,
+     "score": 0.9467,
+     "own": null,
+     "bestMatch": 888,
+     "matched": true
+    },
+    {
+     "swf": 888,
+     "score": 0.9434,
+     "own": null,
+     "bestMatch": 878,
+     "matched": true
+    },
+    {
      "swf": 889,
-     "score": 0.9748,
+     "score": 0.9463,
      "own": null,
      "bestMatch": 877,
      "matched": true
     },
     {
      "swf": 890,
-     "score": 0.9774,
+     "score": 0.9484,
      "own": null,
-     "bestMatch": 876,
+     "bestMatch": 890,
      "matched": true
     },
     {
      "swf": 891,
-     "score": 0.9755,
+     "score": 0.9463,
      "own": null,
-     "bestMatch": 891,
+     "bestMatch": 915,
      "matched": true
     },
     {
      "swf": 892,
-     "score": 0.9769,
+     "score": 0.9483,
      "own": null,
-     "bestMatch": 892,
+     "bestMatch": 874,
      "matched": true
     },
     {
      "swf": 914,
-     "score": 0.9767,
+     "score": 0.9486,
      "own": null,
      "bestMatch": 874,
      "matched": true
     },
     {
      "swf": 915,
-     "score": 0.9756,
+     "score": 0.9467,
      "own": null,
-     "bestMatch": 875,
+     "bestMatch": 915,
      "matched": true
     },
     {
      "swf": 916,
-     "score": 0.9775,
+     "score": 0.948,
      "own": null,
-     "bestMatch": 876,
+     "bestMatch": 890,
      "matched": true
     },
     {
      "swf": 917,
-     "score": 0.9701,
+     "score": 0.9443,
      "own": null,
      "bestMatch": 877,
      "matched": true
     },
     {
      "swf": 918,
-     "score": 0.9745,
+     "score": 0.9442,
      "own": null,
-     "bestMatch": 918,
+     "bestMatch": 878,
      "matched": true
     },
     {
      "swf": 919,
-     "score": 0.978,
+     "score": 0.9465,
      "own": null,
-     "bestMatch": 879,
+     "bestMatch": 888,
      "matched": true
     },
     {
      "swf": 920,
-     "score": 0.9744,
+     "score": 0.9459,
+     "own": null,
+     "bestMatch": 887,
+     "matched": true
+    },
+    {
+     "swf": 921,
+     "score": 0.9464,
      "own": null,
      "bestMatch": 920,
      "matched": true
     },
     {
-     "swf": 921,
-     "score": 0.9764,
-     "own": null,
-     "bestMatch": 922,
-     "matched": true
-    },
-    {
      "swf": 922,
-     "score": 0.9764,
+     "score": 0.9464,
      "own": null,
-     "bestMatch": 922,
+     "bestMatch": 920,
      "matched": true
     },
     {
      "swf": 923,
-     "score": 0.9764,
+     "score": 0.9464,
      "own": null,
-     "bestMatch": 923,
+     "bestMatch": 920,
      "matched": true
     },
     {
      "swf": 924,
-     "score": 0.9764,
+     "score": 0.9464,
      "own": null,
-     "bestMatch": 924,
+     "bestMatch": 920,
      "matched": true
     },
     {
      "swf": 925,
-     "score": 0.9748,
+     "score": 0.9459,
      "own": null,
-     "bestMatch": 925,
+     "bestMatch": 920,
      "matched": true
     },
     {
      "swf": 926,
-     "score": 0.976,
+     "score": 0.9455,
      "own": null,
      "bestMatch": 926,
      "matched": true
     },
     {
      "swf": 927,
-     "score": 0.9739,
+     "score": 0.9447,
      "own": null,
      "bestMatch": 927,
      "matched": true
     },
     {
      "swf": 928,
-     "score": 0.9701,
+     "score": 0.9454,
      "own": null,
      "bestMatch": 928,
      "matched": true
     },
     {
      "swf": 929,
-     "score": 0.9746,
+     "score": 0.9471,
      "own": null,
      "bestMatch": 929,
      "matched": true
     },
     {
      "swf": 930,
-     "score": 0.9753,
+     "score": 0.9469,
      "own": null,
      "bestMatch": 930,
      "matched": true
     },
     {
      "swf": 931,
-     "score": 0.9766,
+     "score": 0.9487,
      "own": null,
      "bestMatch": 931,
      "matched": true
     },
     {
      "swf": 932,
-     "score": 0.9771,
+     "score": 0.9461,
      "own": null,
      "bestMatch": 932,
      "matched": true
     },
     {
      "swf": 933,
-     "score": 0.9777,
+     "score": 0.9487,
      "own": null,
      "bestMatch": 933,
      "matched": true
     },
     {
      "swf": 934,
-     "score": 0.9772,
-     "own": null,
-     "bestMatch": 934,
-     "matched": true
-    },
-    {
-     "swf": 935,
-     "score": 0.977,
+     "score": 0.9492,
      "own": null,
      "bestMatch": 935,
      "matched": true
     },
     {
+     "swf": 935,
+     "score": 0.9485,
+     "own": null,
+     "bestMatch": 936,
+     "matched": true
+    },
+    {
      "swf": 936,
-     "score": 0.9775,
+     "score": 0.9492,
      "own": null,
      "bestMatch": 936,
      "matched": true
     },
     {
      "swf": 937,
-     "score": 0.9775,
+     "score": 0.9489,
      "own": null,
      "bestMatch": 937,
      "matched": true
     },
     {
      "swf": 938,
-     "score": 0.9773,
+     "score": 0.948,
      "own": null,
      "bestMatch": 938,
      "matched": true
     },
     {
      "swf": 939,
-     "score": 0.9771,
+     "score": 0.9486,
      "own": null,
      "bestMatch": 939,
      "matched": true
     },
     {
      "swf": 940,
-     "score": 0.9774,
+     "score": 0.9481,
      "own": null,
-     "bestMatch": 940,
+     "bestMatch": 939,
      "matched": true
     },
     {
      "swf": 941,
-     "score": 0.9776,
+     "score": 0.9489,
      "own": null,
-     "bestMatch": 941,
+     "bestMatch": 853,
      "matched": true
     }
    ]
   },
   "idle3": {
    "pass": true,
-   "mean": 0.9765,
-   "min": 0.9693,
+   "mean": 0.9481,
+   "min": 0.9445,
    "offset": [
     12,
     -6
@@ -1568,360 +1568,360 @@
    "frames": [
     {
      "swf": 946,
-     "score": 0.9787,
+     "score": 0.9482,
      "own": null,
      "bestMatch": 946,
      "matched": true
     },
     {
      "swf": 947,
-     "score": 0.976,
+     "score": 0.95,
      "own": null,
      "bestMatch": 947,
      "matched": true
     },
     {
      "swf": 948,
-     "score": 0.9735,
+     "score": 0.9474,
      "own": null,
      "bestMatch": 948,
      "matched": true
     },
     {
      "swf": 949,
-     "score": 0.9707,
+     "score": 0.9469,
      "own": null,
      "bestMatch": 949,
      "matched": true
     },
     {
      "swf": 950,
-     "score": 0.9786,
+     "score": 0.9526,
      "own": null,
      "bestMatch": 950,
      "matched": true
     },
     {
      "swf": 951,
-     "score": 0.9758,
+     "score": 0.9494,
      "own": null,
      "bestMatch": 951,
      "matched": true
     },
     {
      "swf": 952,
-     "score": 0.976,
+     "score": 0.9476,
      "own": null,
      "bestMatch": 952,
      "matched": true
     },
     {
      "swf": 953,
-     "score": 0.975,
+     "score": 0.9483,
      "own": null,
      "bestMatch": 953,
      "matched": true
     },
     {
      "swf": 954,
-     "score": 0.9794,
+     "score": 0.9509,
      "own": null,
      "bestMatch": 954,
      "matched": true
     },
     {
      "swf": 955,
-     "score": 0.9786,
+     "score": 0.9491,
      "own": null,
      "bestMatch": 955,
      "matched": true
     },
     {
      "swf": 956,
-     "score": 0.9783,
+     "score": 0.9458,
      "own": null,
-     "bestMatch": 956,
+     "bestMatch": 954,
      "matched": true
     },
     {
      "swf": 957,
-     "score": 0.9773,
+     "score": 0.9478,
      "own": null,
-     "bestMatch": 957,
+     "bestMatch": 958,
      "matched": true
     },
     {
      "swf": 958,
-     "score": 0.9788,
+     "score": 0.949,
      "own": null,
      "bestMatch": 958,
      "matched": true
     },
     {
      "swf": 959,
-     "score": 0.9748,
+     "score": 0.9471,
      "own": null,
-     "bestMatch": 959,
+     "bestMatch": 960,
      "matched": true
     },
     {
      "swf": 960,
-     "score": 0.9776,
+     "score": 0.9495,
      "own": null,
-     "bestMatch": 960,
+     "bestMatch": 953,
      "matched": true
     },
     {
      "swf": 961,
-     "score": 0.9775,
-     "own": null,
-     "bestMatch": 974,
-     "matched": true
-    },
-    {
-     "swf": 974,
-     "score": 0.9775,
-     "own": null,
-     "bestMatch": 974,
-     "matched": true
-    },
-    {
-     "swf": 975,
-     "score": 0.9768,
+     "score": 0.9483,
      "own": null,
      "bestMatch": 960,
      "matched": true
     },
     {
-     "swf": 976,
-     "score": 0.9758,
+     "swf": 974,
+     "score": 0.9483,
      "own": null,
-     "bestMatch": 976,
+     "bestMatch": 960,
+     "matched": true
+    },
+    {
+     "swf": 975,
+     "score": 0.9501,
+     "own": null,
+     "bestMatch": 953,
+     "matched": true
+    },
+    {
+     "swf": 976,
+     "score": 0.9455,
+     "own": null,
+     "bestMatch": 958,
      "matched": true
     },
     {
      "swf": 977,
-     "score": 0.9788,
+     "score": 0.9478,
      "own": null,
      "bestMatch": 977,
      "matched": true
     },
     {
      "swf": 978,
-     "score": 0.9789,
+     "score": 0.9479,
      "own": null,
      "bestMatch": 978,
      "matched": true
     },
     {
      "swf": 979,
-     "score": 0.9782,
+     "score": 0.946,
      "own": null,
      "bestMatch": 979,
      "matched": true
     },
     {
      "swf": 980,
-     "score": 0.9693,
+     "score": 0.9472,
      "own": null,
      "bestMatch": 980,
      "matched": true
     },
     {
      "swf": 981,
-     "score": 0.9741,
+     "score": 0.9459,
      "own": null,
-     "bestMatch": 981,
+     "bestMatch": 983,
      "matched": true
     },
     {
      "swf": 982,
-     "score": 0.9736,
+     "score": 0.9445,
      "own": null,
-     "bestMatch": 982,
+     "bestMatch": 983,
      "matched": true
     },
     {
      "swf": 983,
-     "score": 0.9752,
+     "score": 0.9472,
      "own": null,
      "bestMatch": 983,
      "matched": true
     },
     {
      "swf": 984,
-     "score": 0.9749,
+     "score": 0.9527,
      "own": null,
      "bestMatch": 984,
      "matched": true
     },
     {
      "swf": 985,
-     "score": 0.9771,
+     "score": 0.9474,
      "own": null,
-     "bestMatch": 985,
+     "bestMatch": 986,
      "matched": true
     },
     {
      "swf": 986,
-     "score": 0.9772,
+     "score": 0.9463,
      "own": null,
      "bestMatch": 986,
      "matched": true
     },
     {
      "swf": 987,
-     "score": 0.9773,
+     "score": 0.9464,
      "own": null,
-     "bestMatch": 988,
+     "bestMatch": 986,
      "matched": true
     },
     {
      "swf": 988,
-     "score": 0.9776,
+     "score": 0.9465,
      "own": null,
-     "bestMatch": 988,
+     "bestMatch": 986,
      "matched": true
     },
     {
      "swf": 989,
-     "score": 0.9776,
+     "score": 0.9463,
      "own": null,
-     "bestMatch": 989,
+     "bestMatch": 986,
      "matched": true
     },
     {
      "swf": 1030,
-     "score": 0.9776,
+     "score": 0.9464,
      "own": null,
-     "bestMatch": 1030,
+     "bestMatch": 986,
      "matched": true
     },
     {
      "swf": 1031,
-     "score": 0.9771,
+     "score": 0.9464,
      "own": null,
-     "bestMatch": 1031,
+     "bestMatch": 986,
      "matched": true
     },
     {
      "swf": 1032,
-     "score": 0.9773,
+     "score": 0.9477,
      "own": null,
      "bestMatch": 1032,
      "matched": true
     },
     {
      "swf": 1033,
-     "score": 0.9771,
+     "score": 0.9474,
      "own": null,
      "bestMatch": 1033,
      "matched": true
     },
     {
      "swf": 1034,
-     "score": 0.9757,
+     "score": 0.9467,
      "own": null,
      "bestMatch": 1034,
      "matched": true
     },
     {
      "swf": 1035,
-     "score": 0.9788,
+     "score": 0.9503,
      "own": null,
      "bestMatch": 1035,
      "matched": true
     },
     {
      "swf": 1036,
-     "score": 0.9792,
+     "score": 0.9493,
      "own": null,
      "bestMatch": 1036,
      "matched": true
     },
     {
      "swf": 1037,
-     "score": 0.9768,
+     "score": 0.9481,
      "own": null,
      "bestMatch": 1037,
      "matched": true
     },
     {
      "swf": 1038,
-     "score": 0.9778,
+     "score": 0.948,
      "own": null,
      "bestMatch": 1038,
      "matched": true
     },
     {
      "swf": 1039,
-     "score": 0.9724,
+     "score": 0.951,
      "own": null,
      "bestMatch": 1039,
      "matched": true
     },
     {
      "swf": 1040,
-     "score": 0.976,
+     "score": 0.9504,
      "own": null,
-     "bestMatch": 1040,
+     "bestMatch": 1043,
      "matched": true
     },
     {
      "swf": 1041,
-     "score": 0.9755,
+     "score": 0.9484,
      "own": null,
-     "bestMatch": 1041,
+     "bestMatch": 1043,
      "matched": true
     },
     {
      "swf": 1042,
-     "score": 0.9756,
+     "score": 0.9459,
      "own": null,
-     "bestMatch": 1042,
+     "bestMatch": 1043,
      "matched": true
     },
     {
      "swf": 1043,
-     "score": 0.9764,
+     "score": 0.9505,
      "own": null,
      "bestMatch": 1043,
      "matched": true
     },
     {
      "swf": 1044,
-     "score": 0.9766,
+     "score": 0.9486,
      "own": null,
-     "bestMatch": 1044,
+     "bestMatch": 1045,
      "matched": true
     },
     {
      "swf": 1045,
-     "score": 0.9741,
+     "score": 0.9479,
      "own": null,
      "bestMatch": 1045,
      "matched": true
     },
     {
      "swf": 1046,
-     "score": 0.9777,
+     "score": 0.9474,
      "own": null,
-     "bestMatch": 1046,
+     "bestMatch": 1045,
      "matched": true
     },
     {
      "swf": 1047,
-     "score": 0.9774,
+     "score": 0.9484,
      "own": null,
-     "bestMatch": 1047,
+     "bestMatch": 946,
      "matched": true
     }
    ]
   },
   "idle4": {
    "pass": true,
-   "mean": 0.9774,
-   "min": 0.9746,
+   "mean": 0.948,
+   "min": 0.9462,
    "offset": [
     -1,
     -3
@@ -1935,367 +1935,367 @@
    "frames": [
     {
      "swf": 1049,
-     "score": 0.9778,
+     "score": 0.9485,
      "own": null,
-     "bestMatch": 1050,
+     "bestMatch": 1051,
      "matched": true
     },
     {
      "swf": 1050,
-     "score": 0.9761,
+     "score": 0.9489,
      "own": null,
      "bestMatch": 1050,
      "matched": true
     },
     {
      "swf": 1051,
-     "score": 0.9783,
+     "score": 0.9483,
      "own": null,
-     "bestMatch": 1051,
+     "bestMatch": 1052,
      "matched": true
     },
     {
      "swf": 1052,
-     "score": 0.9766,
+     "score": 0.949,
      "own": null,
      "bestMatch": 1052,
      "matched": true
     },
     {
      "swf": 1053,
-     "score": 0.9763,
+     "score": 0.9469,
      "own": null,
-     "bestMatch": 1053,
+     "bestMatch": 1115,
      "matched": true
     },
     {
      "swf": 1054,
-     "score": 0.9751,
+     "score": 0.949,
      "own": null,
-     "bestMatch": 1054,
+     "bestMatch": 1114,
      "matched": true
     },
     {
      "swf": 1055,
-     "score": 0.9746,
-     "own": null,
-     "bestMatch": 1055,
-     "matched": true
-    },
-    {
-     "swf": 1056,
-     "score": 0.977,
+     "score": 0.9481,
      "own": null,
      "bestMatch": 1056,
      "matched": true
     },
     {
-     "swf": 1057,
-     "score": 0.9776,
+     "swf": 1056,
+     "score": 0.9488,
      "own": null,
      "bestMatch": 1057,
      "matched": true
     },
     {
-     "swf": 1058,
-     "score": 0.9776,
+     "swf": 1057,
+     "score": 0.9476,
      "own": null,
-     "bestMatch": 1058,
+     "bestMatch": 1060,
+     "matched": true
+    },
+    {
+     "swf": 1058,
+     "score": 0.9482,
+     "own": null,
+     "bestMatch": 1060,
      "matched": true
     },
     {
      "swf": 1059,
-     "score": 0.9777,
+     "score": 0.9479,
      "own": null,
-     "bestMatch": 1059,
+     "bestMatch": 1061,
      "matched": true
     },
     {
      "swf": 1060,
-     "score": 0.9775,
+     "score": 0.9474,
      "own": null,
-     "bestMatch": 1060,
+     "bestMatch": 1061,
      "matched": true
     },
     {
      "swf": 1061,
-     "score": 0.9776,
+     "score": 0.9481,
      "own": null,
-     "bestMatch": 1060,
+     "bestMatch": 1061,
      "matched": true
     },
     {
      "swf": 1062,
-     "score": 0.9775,
+     "score": 0.9475,
      "own": null,
-     "bestMatch": 1062,
+     "bestMatch": 1061,
      "matched": true
     },
     {
      "swf": 1063,
-     "score": 0.9773,
+     "score": 0.9472,
      "own": null,
      "bestMatch": 1061,
      "matched": true
     },
     {
      "swf": 1064,
-     "score": 0.9776,
+     "score": 0.9478,
      "own": null,
-     "bestMatch": 1064,
+     "bestMatch": 1061,
      "matched": true
     },
     {
      "swf": 1065,
-     "score": 0.9774,
+     "score": 0.9476,
      "own": null,
-     "bestMatch": 1064,
+     "bestMatch": 1063,
      "matched": true
     },
     {
      "swf": 1066,
-     "score": 0.9772,
+     "score": 0.9484,
      "own": null,
-     "bestMatch": 1066,
+     "bestMatch": 1063,
      "matched": true
     },
     {
      "swf": 1067,
-     "score": 0.9775,
+     "score": 0.9475,
      "own": null,
-     "bestMatch": 1066,
+     "bestMatch": 1063,
      "matched": true
     },
     {
      "swf": 1093,
-     "score": 0.9775,
+     "score": 0.9475,
      "own": null,
-     "bestMatch": 1094,
+     "bestMatch": 1063,
      "matched": true
     },
     {
      "swf": 1094,
-     "score": 0.9776,
+     "score": 0.9476,
      "own": null,
-     "bestMatch": 1096,
+     "bestMatch": 1063,
      "matched": true
     },
     {
      "swf": 1095,
-     "score": 0.9777,
+     "score": 0.9475,
      "own": null,
-     "bestMatch": 1096,
+     "bestMatch": 1063,
      "matched": true
     },
     {
      "swf": 1096,
-     "score": 0.9775,
+     "score": 0.948,
      "own": null,
-     "bestMatch": 1097,
+     "bestMatch": 1063,
      "matched": true
     },
     {
      "swf": 1097,
-     "score": 0.9775,
+     "score": 0.9473,
      "own": null,
-     "bestMatch": 1096,
+     "bestMatch": 1063,
      "matched": true
     },
     {
      "swf": 1098,
-     "score": 0.9777,
+     "score": 0.9475,
      "own": null,
-     "bestMatch": 1098,
+     "bestMatch": 1061,
      "matched": true
     },
     {
      "swf": 1099,
-     "score": 0.9776,
+     "score": 0.9482,
      "own": null,
-     "bestMatch": 1100,
+     "bestMatch": 1060,
      "matched": true
     },
     {
      "swf": 1100,
-     "score": 0.9777,
+     "score": 0.9473,
      "own": null,
-     "bestMatch": 1099,
+     "bestMatch": 1060,
      "matched": true
     },
     {
      "swf": 1101,
-     "score": 0.9779,
+     "score": 0.9474,
      "own": null,
-     "bestMatch": 1108,
+     "bestMatch": 1060,
      "matched": true
     },
     {
      "swf": 1102,
-     "score": 0.9778,
+     "score": 0.9481,
      "own": null,
-     "bestMatch": 1108,
+     "bestMatch": 1058,
      "matched": true
     },
     {
      "swf": 1103,
-     "score": 0.9778,
+     "score": 0.948,
      "own": null,
-     "bestMatch": 1108,
+     "bestMatch": 1058,
      "matched": true
     },
     {
      "swf": 1106,
-     "score": 0.9778,
+     "score": 0.948,
      "own": null,
-     "bestMatch": 1108,
+     "bestMatch": 1058,
      "matched": true
     },
     {
      "swf": 1107,
-     "score": 0.9778,
+     "score": 0.948,
      "own": null,
-     "bestMatch": 1108,
+     "bestMatch": 1058,
      "matched": true
     },
     {
      "swf": 1108,
-     "score": 0.9781,
+     "score": 0.9474,
      "own": null,
-     "bestMatch": 1109,
+     "bestMatch": 1058,
      "matched": true
     },
     {
      "swf": 1109,
-     "score": 0.978,
+     "score": 0.9476,
      "own": null,
-     "bestMatch": 1109,
+     "bestMatch": 1058,
      "matched": true
     },
     {
      "swf": 1110,
-     "score": 0.9772,
+     "score": 0.9474,
      "own": null,
-     "bestMatch": 1110,
+     "bestMatch": 1058,
      "matched": true
     },
     {
      "swf": 1111,
-     "score": 0.9779,
+     "score": 0.9481,
      "own": null,
-     "bestMatch": 1111,
+     "bestMatch": 1058,
      "matched": true
     },
     {
      "swf": 1112,
-     "score": 0.9763,
+     "score": 0.9504,
      "own": null,
      "bestMatch": 1112,
      "matched": true
     },
     {
      "swf": 1113,
-     "score": 0.9764,
+     "score": 0.9485,
      "own": null,
-     "bestMatch": 1113,
+     "bestMatch": 1112,
      "matched": true
     },
     {
      "swf": 1114,
-     "score": 0.9765,
+     "score": 0.9474,
      "own": null,
      "bestMatch": 1114,
      "matched": true
     },
     {
      "swf": 1115,
-     "score": 0.9771,
+     "score": 0.9462,
+     "own": null,
+     "bestMatch": 1114,
+     "matched": true
+    },
+    {
+     "swf": 1116,
+     "score": 0.9462,
      "own": null,
      "bestMatch": 1115,
      "matched": true
     },
     {
-     "swf": 1116,
-     "score": 0.9769,
+     "swf": 1117,
+     "score": 0.9482,
      "own": null,
-     "bestMatch": 1116,
+     "bestMatch": 1050,
      "matched": true
     },
     {
-     "swf": 1117,
-     "score": 0.9786,
+     "swf": 1118,
+     "score": 0.9492,
      "own": null,
      "bestMatch": 1117,
      "matched": true
     },
     {
-     "swf": 1118,
-     "score": 0.9759,
+     "swf": 1119,
+     "score": 0.9486,
+     "own": null,
+     "bestMatch": 1117,
+     "matched": true
+    },
+    {
+     "swf": 1120,
+     "score": 0.9487,
      "own": null,
      "bestMatch": 1118,
      "matched": true
     },
     {
-     "swf": 1119,
-     "score": 0.9777,
-     "own": null,
-     "bestMatch": 1119,
-     "matched": true
-    },
-    {
-     "swf": 1120,
-     "score": 0.9778,
-     "own": null,
-     "bestMatch": 1120,
-     "matched": true
-    },
-    {
      "swf": 1121,
-     "score": 0.9778,
+     "score": 0.9486,
      "own": null,
-     "bestMatch": 1120,
+     "bestMatch": 1118,
      "matched": true
     },
     {
      "swf": 1122,
-     "score": 0.9779,
+     "score": 0.9489,
      "own": null,
-     "bestMatch": 1120,
+     "bestMatch": 1118,
      "matched": true
     },
     {
      "swf": 1123,
-     "score": 0.9777,
+     "score": 0.9485,
      "own": null,
-     "bestMatch": 1119,
+     "bestMatch": 1117,
      "matched": true
     },
     {
      "swf": 1124,
-     "score": 0.9775,
+     "score": 0.9489,
      "own": null,
-     "bestMatch": 1119,
+     "bestMatch": 1117,
      "matched": true
     },
     {
      "swf": 1125,
-     "score": 0.9777,
+     "score": 0.9481,
      "own": null,
-     "bestMatch": 1125,
+     "bestMatch": 1050,
      "matched": true
     },
     {
      "swf": 1126,
-     "score": 0.9777,
+     "score": 0.9483,
      "own": null,
-     "bestMatch": 1126,
+     "bestMatch": 1051,
      "matched": true
     }
    ]
   },
   "idleSleepy": {
    "pass": true,
-   "mean": 0.9753,
-   "min": 0.9689,
+   "mean": 0.9467,
+   "min": 0.9433,
    "offset": [
     15,
     -5
@@ -2309,296 +2309,296 @@
    "frames": [
     {
      "swf": 494,
-     "score": 0.9764,
+     "score": 0.9471,
      "own": null,
-     "bestMatch": 495,
+     "bestMatch": 496,
      "matched": true
     },
     {
      "swf": 495,
-     "score": 0.9767,
+     "score": 0.9477,
      "own": null,
-     "bestMatch": 495,
+     "bestMatch": 496,
      "matched": true
     },
     {
      "swf": 496,
-     "score": 0.9752,
+     "score": 0.9484,
      "own": null,
      "bestMatch": 496,
      "matched": true
     },
     {
      "swf": 498,
-     "score": 0.9765,
-     "own": null,
-     "bestMatch": 498,
-     "matched": true
-    },
-    {
-     "swf": 499,
-     "score": 0.9758,
-     "own": null,
-     "bestMatch": 499,
-     "matched": true
-    },
-    {
-     "swf": 500,
-     "score": 0.971,
+     "score": 0.9458,
      "own": null,
      "bestMatch": 500,
      "matched": true
     },
     {
-     "swf": 501,
-     "score": 0.9739,
+     "swf": 499,
+     "score": 0.9469,
+     "own": null,
+     "bestMatch": 500,
+     "matched": true
+    },
+    {
+     "swf": 500,
+     "score": 0.9482,
      "own": null,
      "bestMatch": 501,
      "matched": true
     },
     {
+     "swf": 501,
+     "score": 0.945,
+     "own": null,
+     "bestMatch": 502,
+     "matched": true
+    },
+    {
      "swf": 502,
-     "score": 0.9754,
+     "score": 0.9462,
      "own": null,
      "bestMatch": 502,
      "matched": true
     },
     {
      "swf": 503,
-     "score": 0.975,
+     "score": 0.946,
      "own": null,
      "bestMatch": 503,
      "matched": true
     },
     {
      "swf": 505,
-     "score": 0.9707,
+     "score": 0.9437,
      "own": null,
      "bestMatch": 505,
      "matched": true
     },
     {
      "swf": 507,
-     "score": 0.9754,
+     "score": 0.9461,
      "own": null,
      "bestMatch": 507,
      "matched": true
     },
     {
      "swf": 509,
-     "score": 0.9762,
+     "score": 0.949,
      "own": null,
      "bestMatch": 509,
      "matched": true
     },
     {
      "swf": 511,
-     "score": 0.9738,
+     "score": 0.9468,
      "own": null,
      "bestMatch": 511,
      "matched": true
     },
     {
      "swf": 513,
-     "score": 0.9765,
+     "score": 0.9453,
      "own": null,
      "bestMatch": 513,
      "matched": true
     },
     {
      "swf": 514,
-     "score": 0.9698,
+     "score": 0.9433,
      "own": null,
      "bestMatch": 514,
      "matched": true
     },
     {
      "swf": 521,
-     "score": 0.9742,
+     "score": 0.9472,
      "own": null,
-     "bestMatch": 522,
+     "bestMatch": 524,
      "matched": true
     },
     {
      "swf": 522,
-     "score": 0.9767,
+     "score": 0.9487,
      "own": null,
-     "bestMatch": 522,
+     "bestMatch": 524,
      "matched": true
     },
     {
      "swf": 523,
-     "score": 0.9787,
+     "score": 0.9477,
      "own": null,
-     "bestMatch": 523,
+     "bestMatch": 524,
      "matched": true
     },
     {
      "swf": 524,
-     "score": 0.9788,
+     "score": 0.948,
      "own": null,
      "bestMatch": 524,
      "matched": true
     },
     {
      "swf": 525,
-     "score": 0.9787,
+     "score": 0.948,
      "own": null,
      "bestMatch": 524,
      "matched": true
     },
     {
      "swf": 526,
-     "score": 0.9747,
+     "score": 0.9468,
      "own": null,
-     "bestMatch": 525,
+     "bestMatch": 524,
      "matched": true
     },
     {
      "swf": 527,
-     "score": 0.9744,
+     "score": 0.9467,
      "own": null,
-     "bestMatch": 525,
+     "bestMatch": 524,
      "matched": true
     },
     {
      "swf": 528,
-     "score": 0.9764,
+     "score": 0.9465,
      "own": null,
      "bestMatch": 528,
      "matched": true
     },
     {
      "swf": 529,
-     "score": 0.975,
+     "score": 0.9458,
      "own": null,
-     "bestMatch": 529,
+     "bestMatch": 528,
      "matched": true
     },
     {
      "swf": 530,
-     "score": 0.9777,
+     "score": 0.9459,
      "own": null,
      "bestMatch": 529,
      "matched": true
     },
     {
      "swf": 531,
-     "score": 0.9765,
+     "score": 0.9466,
      "own": null,
-     "bestMatch": 531,
+     "bestMatch": 529,
      "matched": true
     },
     {
      "swf": 532,
-     "score": 0.9754,
+     "score": 0.9458,
      "own": null,
-     "bestMatch": 532,
+     "bestMatch": 533,
      "matched": true
     },
     {
      "swf": 533,
-     "score": 0.9763,
+     "score": 0.9453,
      "own": null,
      "bestMatch": 533,
      "matched": true
     },
     {
      "swf": 534,
-     "score": 0.9716,
+     "score": 0.9444,
      "own": null,
-     "bestMatch": 534,
+     "bestMatch": 533,
      "matched": true
     },
     {
      "swf": 535,
-     "score": 0.9689,
+     "score": 0.9437,
      "own": null,
      "bestMatch": 535,
      "matched": true
     },
     {
      "swf": 536,
-     "score": 0.9772,
+     "score": 0.9476,
      "own": null,
-     "bestMatch": 536,
+     "bestMatch": 535,
      "matched": true
     },
     {
      "swf": 537,
-     "score": 0.9761,
+     "score": 0.9488,
      "own": null,
-     "bestMatch": 536,
+     "bestMatch": 538,
      "matched": true
     },
     {
      "swf": 538,
-     "score": 0.9754,
+     "score": 0.9476,
      "own": null,
      "bestMatch": 538,
      "matched": true
     },
     {
      "swf": 539,
-     "score": 0.9763,
+     "score": 0.9462,
      "own": null,
-     "bestMatch": 539,
+     "bestMatch": 538,
      "matched": true
     },
     {
      "swf": 540,
-     "score": 0.9775,
+     "score": 0.9463,
      "own": null,
-     "bestMatch": 540,
+     "bestMatch": 538,
      "matched": true
     },
     {
      "swf": 541,
-     "score": 0.9752,
+     "score": 0.9463,
      "own": null,
-     "bestMatch": 540,
+     "bestMatch": 538,
      "matched": true
     },
     {
      "swf": 542,
-     "score": 0.9756,
+     "score": 0.9448,
      "own": null,
-     "bestMatch": 542,
+     "bestMatch": 541,
      "matched": true
     },
     {
      "swf": 543,
-     "score": 0.9727,
+     "score": 0.9444,
      "own": null,
-     "bestMatch": 542,
+     "bestMatch": 541,
      "matched": true
     },
     {
      "swf": 544,
-     "score": 0.9765,
+     "score": 0.9486,
      "own": null,
-     "bestMatch": 542,
+     "bestMatch": 541,
      "matched": true
     },
     {
      "swf": 545,
-     "score": 0.9762,
+     "score": 0.9486,
      "own": null,
-     "bestMatch": 543,
+     "bestMatch": 541,
      "matched": true
     },
     {
      "swf": 546,
-     "score": 0.9762,
+     "score": 0.9487,
      "own": null,
-     "bestMatch": 542,
+     "bestMatch": 541,
      "matched": true
     },
     {
      "swf": 547,
-     "score": 0.9758,
+     "score": 0.949,
      "own": null,
-     "bestMatch": 542,
+     "bestMatch": 541,
      "matched": true
     }
    ]
