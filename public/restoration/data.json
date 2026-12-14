@@ -2856,9 +2856,14 @@
   "deployed": "2026-12-14"
  },
  "git": {
-  "commits": 6903,
+  "commits": 6905,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-14",
+    "kind": "fix",
+    "text": "let house visitors fall through upper-floor holes (#1303)"
+   },
    {
     "date": "2026-12-14",
     "kind": "improve",
@@ -2973,14 +2978,9 @@
     "date": "2026-12-13",
     "kind": "fix",
     "text": "Things on your house's roof and in its attic stay up there when you change its style or add a floor"
-   },
-   {
-    "date": "2026-12-13",
-    "kind": "fix",
-    "text": "Look portraits, upgrade card art, the Snap filter thumbnail and street ends recover from a failed first load"
    }
   ]
  },
- "tests": 2436,
+ "tests": 2437,
  "generatedAt": "2026-12-14"
 }

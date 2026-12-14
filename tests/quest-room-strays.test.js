@@ -23,7 +23,7 @@ import { STRAY_FALLBACK_TSID, normalizeInstanceSave, strayWayOut } from '../publ
 import { BUILT_ROOMS, ROOM_STREETS, roomForStreet, roomModulePath } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { FIRST_SKILLS } from '../public/js/newxp.js?v=31276f75';
 import { slashPlan } from '../public/js/slash-commands.js?v=404612d9';
-import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=54c3215d';
+import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=81a36f7b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
