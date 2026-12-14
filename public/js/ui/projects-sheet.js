@@ -39,7 +39,7 @@
  */
 
 import { PROJECTS_TEXT as T, shareLine, statusLine } from '../projects-tracker.js?v=5643d5b8';
-import { featuredTag } from './featured-project.js?v=95bf0bd3';
+import { featuredTag } from './featured-project.js?v=c548edde';
 import { markOff } from './why-off.js?v=98613a13';
 
 export const PROJECTS_PANEL_ID = 'projects-panel';

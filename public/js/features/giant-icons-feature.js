@@ -57,7 +57,7 @@
  *     iconOfferCollisions (walk-ins that offered instead of bestowing).
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=0ec0e462';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=157db93c';
 import { priceText } from '../price.js?v=35cd2331';
 import { addItem, countItem, ensureItem } from '../inventory.js?v=222eac99';
 import { getGameDayKey } from '../game-day.js?v=8e8f5691';
@@ -97,7 +97,7 @@ import {
   titheIcon,
   titheMessage,
   useEmblem,
-} from '../giant-icons.js?v=052e8bcf';
+} from '../giant-icons.js?v=0d3599e6';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { textureFromUrl } from '../textures.js?v=62457266';
 import { playSheetOverlay } from '../overlay-art.js?v=c8548d71';
@@ -107,13 +107,13 @@ import { CONVERSATION_RULES, adoptLegacyTalks, conversationRecord, hasCompleted,
 import { TELLERS } from '../conversations-data.js?v=f11b7e02';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { publicStreet } from '../shared-street.js?v=489cf03c';
-import { insideProof, readVisitScene } from '../neighbours-mp.js?v=f00954b1';
-import { isHousePlace } from '../home-floors.js?v=d8fccb2c';
+import { insideProof, readVisitScene } from '../neighbours-mp.js?v=7d1f454a';
+import { isHousePlace } from '../home-floors.js?v=3f2c9289';
 import { createMinnAccount } from '../minn-account.js?v=16913e0d';
 import { saveStore, savedThrough } from '../save-store.js?v=ea0f66d3';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=16ecdbd2';
-import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=b07ae9d8';
-import { homesFeature } from './homes-feature.js?v=ca9d7b57';
+import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=5efd8504';
+import { homesFeature } from './homes-feature.js?v=c6b0e5bd';
 import { standOnFeet } from '../sprite-feet.js?v=98e3e44a';
 
 export const ICONS_FEATURE_ID = 'giant-icons';

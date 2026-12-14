@@ -16,11 +16,11 @@ import { RARE_VENDOR_OFFERS } from '../public/js/rare-vendor.js?v=5de730be';
 import { CAMERA_OFFER } from '../public/js/snaps.js?v=91c14a74';
 
 import { ISLAND_CURRANTS, ISLAND_FLAGS, normalizeNewxpSave } from '../public/js/newxp.js?v=31276f75';
-import { createIconState, pickUpIcon, placeIcon } from '../public/js/giant-icons.js?v=052e8bcf';
-import { GNOME_CLASS } from '../public/js/garden-gnome.js?v=b07ae9d8';
-import { NOTE_POLE_CLASS } from '../public/js/home-street-mp.js?v=94e428f0';
+import { createIconState, pickUpIcon, placeIcon } from '../public/js/giant-icons.js?v=0d3599e6';
+import { GNOME_CLASS } from '../public/js/garden-gnome.js?v=5efd8504';
+import { NOTE_POLE_CLASS } from '../public/js/home-street-mp.js?v=b450c161';
 import { FUNPICKLE } from '../public/js/funpickle.js?v=95796317';
-import { funpickleFeature } from '../public/js/features/funpickle-feature.js?v=a44c3073';
+import { funpickleFeature } from '../public/js/features/funpickle-feature.js?v=884a6213';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(import.meta.dirname, '..');

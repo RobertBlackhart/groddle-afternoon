@@ -26,12 +26,12 @@
 
 import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=c5e454e8';
 import { normalizeParcelBox, stackCopy } from './butler.js?v=9aa61818';
-import { normalizeVisitGnomes } from './garden-gnome.js?v=b07ae9d8';
-import { normalizeVisitIcons } from './giant-icons.js?v=052e8bcf';
+import { normalizeVisitGnomes } from './garden-gnome.js?v=5efd8504';
+import { normalizeVisitIcons } from './giant-icons.js?v=0d3599e6';
 import { GIFT_WRAPPED } from './gifts.js?v=420585ab';
-import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=7d5a8049';
-import { housePlace, isHousePlace } from './home-floors.js?v=d8fccb2c';
-import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=4128f3f9';
+import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=f3ceda0b';
+import { housePlace, isHousePlace } from './home-floors.js?v=3f2c9289';
+import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=5e72e55b';
 import { blockOf, lotHouseOf } from './quarter.js?v=0311cae8';
 import { isLotHouseSprite } from './lot-houses.js?v=e9af4677';
 import { cleanCopyTag } from './tools.js?v=2c6214be';

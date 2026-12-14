@@ -2856,9 +2856,29 @@
   "deployed": "2026-12-14"
  },
  "git": {
-  "commits": 6924,
+  "commits": 6930,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-14",
+    "kind": "fix",
+    "text": "use transparent vector light fixture overlay and bound apartment night mask to room cross-section (#1315, #1311)"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "fix",
+    "text": "rebuild 10 broken Encyclopedia world-node icons as clean single stages (#1317)"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "new",
+    "text": "wire apartment wall light switch and fix doorway seams and outdoor snow (#1315, #1311)"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "fix",
+    "text": "live visitor decor sync for apartments, treehouses, and upper floors (#1314)"
+   },
    {
     "date": "2026-12-14",
     "kind": "fix",
@@ -2958,29 +2978,9 @@
     "date": "2026-12-14",
     "kind": "new",
     "text": "Add Calendar row and matching outline icon to the Modern Menu"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "fix",
-    "text": "Allow Alakol house roofs on home streets to hold dropped stacks (#1008)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "fix",
-    "text": "Stickless animals roam across most of the street (#1235)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "fix",
-    "text": "Seal hairlines between avatar clothing colour pieces (#1292)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "fix",
-    "text": "Route GPS footer buttons stay single-line and unclipped (#1249)"
    }
   ]
  },
- "tests": 2445,
+ "tests": 2451,
  "generatedAt": "2026-12-14"
 }

@@ -27,7 +27,7 @@ import {
   SEED_SHARE,
   SEED_STAGE_MS,
   SEED_TEND_IDS,
-} from '../public/js/hall-goals.js?v=da684eef';
+} from '../public/js/hall-goals.js?v=67f2a9ae';
 
 /** The pace window: an act's `pace` counts per this many ms (10 minutes). */
 export const PACE_MS = 10 * 60 * 1000;

@@ -35,16 +35,16 @@ import {
 } from '../public/js/tools.js?v=2c6214be';
 import { ITEM_CATALOG, addItem, createInventory, ensureItem, isToolItem, removeItem } from '../public/js/inventory.js?v=222eac99';
 import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=55ede889';
-import { layoutPack, unitPlaces } from '../public/js/pack-slots.js?v=82a13078';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=12d0ab28';
+import { layoutPack, unitPlaces } from '../public/js/pack-slots.js?v=cbb185c4';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=28a01fb5';
 import { VENDOR_PROFILES, vendorBuy, vendorSell } from '../public/js/vendor.js?v=bd4cee20';
-import { ensureResourceItems } from '../public/js/resource-nodes.js?v=b5ee277a';
+import { ensureResourceItems } from '../public/js/resource-nodes.js?v=096852cb';
 import {
   fireflyJarCounts,
   fireflyJarInUse,
   resourceNodesFeature,
   setFireflyJar,
-} from '../public/js/features/resource-nodes-feature.js?v=f79d82f6';
+} from '../public/js/features/resource-nodes-feature.js?v=c7449e63';
 import { toolBreakEvents } from '../public/js/quest-offers.js?v=a2a545cf';
 
 const root = join(import.meta.dirname, '..');

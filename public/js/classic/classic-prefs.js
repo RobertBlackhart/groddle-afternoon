@@ -35,7 +35,7 @@ import { ROUTE_PREF_CHOICES, ROUTE_PREF_LABEL, onRoutePrefChange, routePrefNow, 
 import { NIGHT_TINT_HINT, NIGHT_TINT_LABEL, nightTintOn, onNightTintChange, setNightTint } from '../night-tint.js?v=1dfc9c89';
 import { SKY_ORB_HINT, SKY_ORB_LABEL, onSkyOrbChange, setSkyOrb, skyOrbOn } from '../sky-orb-setting.js?v=8869fc68';
 import { NEED_BUBBLES_HINT, NEED_BUBBLES_LABEL, needBubblesOn, onNeedBubblesChange, setNeedBubbles } from '../need-bubbles.js?v=d619367f';
-import { STREET_MAP_HINT, STREET_MAP_LABEL, onStreetMapChange, setStreetMap, streetMapOn } from '../ui/street-minimap.js?v=ef7f209c';
+import { STREET_MAP_HINT, STREET_MAP_LABEL, onStreetMapChange, setStreetMap, streetMapOn } from '../ui/street-minimap.js?v=6433f2db';
 import { LITE_GRAPHICS_CHOICES, LITE_GRAPHICS_HINT, LITE_GRAPHICS_LABEL, liteGraphicsChoice, onLiteGraphicsChange, setLiteGraphics } from '../lite-memory.js?v=6519a96d';
 import {
   SAFE_GRAPHICS_HINT,

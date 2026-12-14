@@ -36,7 +36,7 @@
  *     pack), seasonTrophy, seasonPlaced.
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=0ec0e462';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=157db93c';
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=222eac99';
 import { getGameDayKey } from '../game-day.js?v=8e8f5691';
 import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=c5e454e8';
@@ -116,7 +116,7 @@ import { emblemCostFor } from '../shrines.js?v=c223e689';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=e6c257ae';
 import { payDrop } from './drops-feature.js?v=c972560b';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=f79d82f6';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=c7449e63';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {

@@ -48,19 +48,19 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=222eac99';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=b5640d01';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=085c1bc8';
 import { copyNote } from '../copy-picks.js?v=031b7b58';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=2d73b1fc';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=ccf213f5';
 import { pieceLabel } from '../furniture-upgrades.js?v=a54721fb';
 import { animateStyleImg } from '../furniture-anim-img.js?v=56c314c2';
 import { onLoaded, textureFromUrl } from '../textures.js?v=62457266';
-import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=82a13078';
+import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=cbb185c4';
 import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-data.js?v=800f664c';
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=2c6214be';
-import { draggedStack, takeDragged } from '../drag-stack.js?v=46a0c079';
+import { draggedStack, takeDragged } from '../drag-stack.js?v=74c43b85';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=0c7de22a';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=f00954b1';
-import { homesFeature } from './homes-feature.js?v=ca9d7b57';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=7d1f454a';
+import { homesFeature } from './homes-feature.js?v=c6b0e5bd';
 import { saveStore, savedThrough } from '../save-store.js?v=ea0f66d3';
 import {
   SDB_PRICE_MAX,
@@ -118,8 +118,8 @@ import {
   openPriceDialog,
   openStoreDialog,
   storageWindowKind,
-} from '../ui/storage-windows.js?v=a0cdad4c';
-import { sdbHoverLabel } from '../enter-chooser.js?v=d5cd5856';
+} from '../ui/storage-windows.js?v=04ade943';
+import { sdbHoverLabel } from '../enter-chooser.js?v=7d7c2b85';
 import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js?v=933fec04';
 import { anchorBottomCentre } from '../sprite-feet.js?v=98e3e44a';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';

@@ -16,10 +16,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=17257581';
 import { HERB_SEEDS } from '../public/js/item-transforms.js?v=8f50d2f6';
-import { FEATURES } from '../public/js/features/index.js?v=c33c0603';
+import { FEATURES } from '../public/js/features/index.js?v=0fa39df3';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
 import { sortPackRows } from '../public/js/pack-verb-order.js?v=aea7450a';
-import { verbRowKeys } from '../public/js/ui/verb-menu.js?v=c4efbb3b';
+import { verbRowKeys } from '../public/js/ui/verb-menu.js?v=dc6f6622';
 import { packRows } from './pack-rows-harness.js';
 
 const ROOT = join(import.meta.dirname, '..');

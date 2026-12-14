@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import * as M from '../public/js/making.js?v=cc4c95e1';
 import { createInventory } from '../public/js/inventory.js?v=222eac99';
-import { jobFuel, makeFuelView, tankOf } from '../public/js/home-machines.js?v=ffef777c';
+import { jobFuel, makeFuelView, tankOf } from '../public/js/home-machines.js?v=39991147';
 import { machineTank, tankFuel } from '../public/js/machine-rooms.js?v=9033ce20';
 
 const { canCraft, craftRecipe, ensureMakingItems, loadRecipeCatalogFromFile, toolRunsLeft, recipeBlockedLine } = M;

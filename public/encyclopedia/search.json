@@ -436,7 +436,7 @@
 {"s":"items","id":"furniture_loveseat","n":"Loveseat","st":"source","ic":"assets/sprites/icons/furniture_loveseat.webp","h":"encyclopedia/items/furniture_loveseat/"},
 {"s":"items","id":"furniture_mediumcabinet","n":"Medium Cabinet","st":"retired_original","ic":"","h":"encyclopedia/items/furniture_mediumcabinet/"},
 {"s":"items","id":"furniture_officechair","n":"Office Chair","st":"retired_original","ic":"","h":"encyclopedia/items/furniture_officechair/"},
-{"s":"items","id":"furniture_painting","n":"Painting","st":"retired_original","ic":"assets/sprites/icons/furniture_painting.webp","h":"encyclopedia/items/furniture_painting/"},
+{"s":"items","id":"furniture_painting","n":"Painting","st":"source","ic":"assets/sprites/icons/furniture_painting.webp","h":"encyclopedia/items/furniture_painting/"},
 {"s":"items","id":"furniture_roomdeco","n":"Room Decoration","st":"source","ic":"assets/sprites/icons/furniture_roomdeco.webp","h":"encyclopedia/items/furniture_roomdeco/"},
 {"s":"items","id":"furniture_rug","n":"Rug","st":"source","ic":"assets/sprites/icons/furniture_rug.webp","h":"encyclopedia/items/furniture_rug/"},
 {"s":"items","id":"furniture_shelf","n":"Shelf","st":"source","ic":"assets/sprites/icons/furniture_shelf.webp","h":"encyclopedia/items/furniture_shelf/"},

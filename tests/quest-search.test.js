@@ -23,8 +23,8 @@ import {
   QUEST_SEARCH_MIN,
   QUEST_SORT_KEY,
   QUEST_SORTS,
-} from '../public/js/ui/quest-sheet.js?v=15d7d5f8';
-import { makeVerbRow } from '../public/js/ui/verb-menu.js?v=c4efbb3b';
+} from '../public/js/ui/quest-sheet.js?v=b86d3272';
+import { makeVerbRow } from '../public/js/ui/verb-menu.js?v=dc6f6622';
 
 const pub = join(import.meta.dirname, '../public');
 const read = (p) => readFileSync(join(pub, p), 'utf8');

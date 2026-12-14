@@ -144,7 +144,7 @@ import {
   unitOrder,
   unitPlaces,
   unitRankAt,
-} from '../pack-slots.js?v=82a13078';
+} from '../pack-slots.js?v=cbb185c4';
 import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=2c6214be';
 import { createMinnAccount } from '../minn-account.js?v=16913e0d';
 import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=a93d53c4';
@@ -153,7 +153,7 @@ import { BAG_PACKING_FIXED, bagPacking, parseBagPacking } from '../bag-packing.j
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { BAG_LOOK_TEXT, bagLookView } from '../bag-look.js?v=933fec04';
-import { openListDialog } from '../ui/storage-windows.js?v=a0cdad4c';
+import { openListDialog } from '../ui/storage-windows.js?v=04ade943';
 import { ARRIVAL_NAME_MS, bagArrivals, noteArrivalLine } from '../pack-arrivals.js?v=1b996635';
 
 export const BAGS_FEATURE_ID = 'bags';

@@ -29,7 +29,7 @@ import {
   nearestFreeRx,
   placementCheck,
 } from '../public/js/home-cultivation.js?v=3a40bdcd';
-import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=aff8ab1c';
+import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=c103372c';
 import {
   FRINGE_CORE,
   FRINGE_GAP,
@@ -42,7 +42,7 @@ import {
   landscapeNearSpots,
   streetNearSkip,
   streetTrimSpots,
-} from '../public/js/features/homes-feature.js?v=ca9d7b57';
+} from '../public/js/features/homes-feature.js?v=c6b0e5bd';
 
 const read = (rel) => readFileSync(join(import.meta.dirname, '..', 'public', 'js', rel), 'utf8');
 const RICH = { level: 60, imagination: 1e9 };

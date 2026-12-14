@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   FILTERS, FILTER_PACKS, VINTAGE_TEXT, applyFilter, colorize, dither, filtersFor, noise, outline, toFloat,
-} from '../public/js/snap-filters.js?v=32315cf1';
+} from '../public/js/snap-filters.js?v=5723b041';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MAIN = join(root, '..', 'glitch-GameServerJS', 'main.js');

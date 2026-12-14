@@ -30,18 +30,18 @@ import { join } from 'node:path';
 import {
   CROP_SHAPES, DARKROOM_UPGRADE, canCrop, clampCrop, cleanRecipe, cropFromShares, cropMin, cropShares, darkroomChange, darkroomFilters,
   darkroomState, growCrop, isWhole, mayUseFilter, moveCrop, resizeCrop, sameRecipe, shapeCrop, shapeOf, shapeRatio, wholeCrop,
-} from '../public/js/snap-darkroom.js?v=62e0ff29';
-import { FILTER_PACKS } from '../public/js/snap-filters.js?v=32315cf1';
+} from '../public/js/snap-darkroom.js?v=efd3f4cc';
+import { FILTER_PACKS } from '../public/js/snap-filters.js?v=5723b041';
 import { SNAP_MIN_H, SNAP_MIN_W, isSnapUrl } from '../public/js/snaps.js?v=91c14a74';
 import {
   FIT_DEFAULT, FIT_ZOOM_MAX, SNAP_FRAME, SNAP_FRAME_CLASS, SNAP_FRAME_SIZES, SNAP_FRAME_SIZE_CREDITS, SNAP_FRAME_UPGRADES,
   cleanFit, coverScale, fitLayout, frameFit, panFit, snapFrameGeometry, snapFrameSize, zoomFit,
 } from '../public/js/snap-frame.js?v=74b8dfd1';
 import { FURNITURE_UPGRADES, listUpgrades, pieceLabel, upgradeVerb } from '../public/js/furniture-upgrades.js?v=a54721fb';
-import { furnitureSize, normalizeHomeDecorState, pieceArt } from '../public/js/home-decor.js?v=b5640d01';
-import { snapsFeature } from '../public/js/features/snaps-feature.js?v=57e4c975';
-import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=ca9d7b57';
-import { snapFrameFeature, CLASS_SNAP_FRAME_TARGET } from '../public/js/features/snap-frame-feature.js?v=da9095c3';
+import { furnitureSize, normalizeHomeDecorState, pieceArt } from '../public/js/home-decor.js?v=085c1bc8';
+import { snapsFeature } from '../public/js/features/snaps-feature.js?v=0f78beeb';
+import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=c6b0e5bd';
+import { snapFrameFeature, CLASS_SNAP_FRAME_TARGET } from '../public/js/features/snap-frame-feature.js?v=a05a300c';
 import { imageSize } from '../tools/image-size.mjs';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

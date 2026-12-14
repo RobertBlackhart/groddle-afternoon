@@ -65,7 +65,7 @@
  * they end with the room.
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=0ec0e462';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=157db93c';
 import { ensureQuestOfferState } from '../quest-offers.js?v=a2a545cf';
 import { MEDITATION_MUSIC, ORB_TOOL_SHEET } from '../meditation.js?v=5e214572';
 import { gainMetabolic, loseMood } from '../metabolics.js?v=48f784bf';

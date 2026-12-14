@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
 import { OFFLINE_LINE, RECONNECTING_LINE } from '../public/js/online-request.js?v=5fa7a635';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=a1205854';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=40c7c705';
 import { heliKittiesFeature } from '../public/js/features/heli-kitties-feature.js?v=dc9d02a7';
 import { crabsFeature } from '../public/js/features/crabs-feature.js?v=8fb99948';
 import { fireDragonFeature } from '../public/js/features/fire-dragon-feature.js?v=37c15153';

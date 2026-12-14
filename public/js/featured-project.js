@@ -17,7 +17,7 @@
  */
 
 import { projectReachable } from './open-roads.js?v=599eedb9';
-import { inWords } from './hall-goals.js?v=da684eef';
+import { inWords } from './hall-goals.js?v=67f2a9ae';
 
 export const FEATURED_TEXT = Object.freeze({
   tag: 'Featured',

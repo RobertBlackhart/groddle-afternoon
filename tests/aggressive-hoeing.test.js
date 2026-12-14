@@ -12,7 +12,7 @@ import { AGGRESSIVE_HOEING_VERBS, aggressiveHoeingVerb, clearPlot, createGarden,
 import { plotVerbs, resolveTendPackage } from '../public/js/patches.js?v=a3e1d6e9';
 import { createToolConditionState, setToolRemaining, getToolCondition } from '../public/js/tools.js?v=2c6214be';
 import { createInventory } from '../public/js/inventory.js?v=222eac99';
-import { getVerbsFor, runVerb } from '../public/content.js?v=1b5d4877';
+import { getVerbsFor, runVerb } from '../public/content.js?v=c4e618a7';
 import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=55ede889';
 import { aggressiveHoeingFeature as feature } from '../public/js/features/aggressive-hoeing-feature.js?v=a55c0d82';
 
