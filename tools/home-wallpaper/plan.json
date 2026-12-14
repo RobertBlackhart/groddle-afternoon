@@ -276,7 +276,7 @@
     "swatch": "seasand_swatch"
    },
    "sky_dark_floor": {
-    "left": "sky_dark_floor",
+    "left": "sky_dark_left",
     "main": "sky_dark_floor",
     "right": "sky_dark_floor",
     "swatch": "sky_dark_floor_swatch"
@@ -10407,6 +10407,30 @@
    ],
    "swf_sha": "510ff49bee22f178",
    "tiles": false
+  },
+  "sky_dark_left": {
+   "bundle": "home_wallpaper",
+   "bytes_2x": 5380,
+   "bytes_3x": 9956,
+   "err_2x": 2.92,
+   "err_3x": 2.58,
+   "frames": 1,
+   "gain_3x": 55.0,
+   "lossless_2x": false,
+   "lossless_3x": false,
+   "sealed": false,
+   "sha_2x": "368165b68e8cbf93",
+   "sha_3x": "5315fe1c17a3e711",
+   "size": [
+    150,
+    108
+   ],
+   "stage": [
+    150.0,
+    108.0
+   ],
+   "swf_sha": "04de1462fff0f117",
+   "tiles": true
   },
   "snow_leopard_skin_floor": {
    "bundle": "home_wallpaper",

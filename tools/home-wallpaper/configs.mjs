@@ -19,10 +19,14 @@ const GSJS = process.env.GLITCH_GSJS || join(process.env.HOME || '', 'Documents/
  * not in the SWF. darkstar_black_ceiling_left is missing, and homes_get_ceiling_sprite
  * (locations/inc_homes.js) only ever draws a ceiling's main / main_2.. pieces, so the ceiling is
  * whole without it. Test Greenhouse Ceiling stays hidden (a test asset).
+ * `set`: config fields that name the wrong piece, given the right one. sky_dark_floor's `left` is
+ * its plain tile in inc_data_homes.js, so a house's first floor segment ran its full width past the
+ * open left wall into the yard (#1287); the SWF holds the floor's cut left end as `sky_dark_left`
+ * (150 x 108, the same cut as every other floor's `*_floor_left`), which is what the config meant.
  */
 export const UNHIDDEN_FINISHES = Object.freeze({
   walls: Object.freeze({ blue_tiles: {}, darkstar_black: {}, club_light: {} }),
-  floors: Object.freeze({ darkstar_black_floor: {}, rook_forestfloor: {}, sky_dark_floor: {} }),
+  floors: Object.freeze({ darkstar_black_floor: {}, rook_forestfloor: {}, sky_dark_floor: Object.freeze({ set: Object.freeze({ left: 'sky_dark_left' }) }) }),
   ceilings: Object.freeze({ darkstar_black_ceiling: Object.freeze({ drop: Object.freeze(['left']) }), rook_forest: {} }),
 });
 
@@ -31,7 +35,7 @@ export function finishShown(kind, key, conf) {
   return conf?.is_visible === true || Object.hasOwn(UNHIDDEN_FINISHES[kind] || {}, key);
 }
 
-/** inc_data_homes.js configs, each with `shown` (finishShown) and the unhidden ones' drops applied. */
+/** inc_data_homes.js configs, each with `shown` (finishShown) and the unhidden ones' drops and sets applied. */
 export function homeConfigs() {
   const ctx = {};
   const src = readFileSync(join(GSJS, 'inc_data_homes.js'), 'utf8');
@@ -41,6 +45,7 @@ export function homeConfigs() {
     for (const [key, conf] of Object.entries(out[kind])) {
       conf.shown = finishShown(kind, key, conf);
       for (const field of UNHIDDEN_FINISHES[kind][key]?.drop || []) delete conf[field];
+      Object.assign(conf, UNHIDDEN_FINISHES[kind][key]?.set);
     }
   }
   return out;
