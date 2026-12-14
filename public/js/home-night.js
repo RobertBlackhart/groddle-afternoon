@@ -151,7 +151,10 @@ export function homeNightLevel(hour) {
 export function homeNightScope(street, { houseX, outsideX, houseY = 0, room = null, inside = null } = {}) {
   if (!street || street.ownLight) return null;
   const place = typeof street.homePlace === 'string' ? street.homePlace : null;
-  if (place === null) return String(street.hubId ?? '') === '108' ? { area: homeNightArea(), edge: -Infinity } : null;
+  if (place === null) {
+    if (inside?.hallway && inside?.area) return { area: homeNightArea(inside.area), edge: -Infinity, ...(inside.bounds ? { bounds: inside.bounds } : {}) };
+    return String(street.hubId ?? '') === '108' ? { area: homeNightArea(), edge: -Infinity } : null;
+  }
   if (place !== 'room' && place !== 'yard' && place !== 'balcony') return null;
   let edge = -Infinity;
   if (place !== 'room') {
