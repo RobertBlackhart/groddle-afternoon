@@ -632,8 +632,37 @@ async function readRemake(names, questOffered = () => false) {
   for (const [id, rocks] of cracked) push(harvests, id, { text: `Cracked out of ${orList([...new Set(rocks)].map(rockName))}` });
   // The Glitchmas Cracker (js/seasons.js CRACKER, features/seasons-feature.js popCracker rolls its table).
   for (const id of dropIds(seasons.CRACKER.table)) push(harvests, id, { text: `Sometimes pops out of ${rockName('glitchmas_cracker')} when someone helps you pull it` });
-  const soilIds = new Set([...tableIds(patches.SOIL_DROP_TABLES), ...Object.keys(patches.SOIL_ITEM_DEFS)]);
-  for (const id of soilIds) push(harvests, id, { text: 'Sometimes found while digging soil patches, with Soil Appreciation.' });
+  // Patches and Dark Patches (js/patches.js SOIL_SKILL_PACKAGES, SOIL_DROP_TABLES):
+  // digging gives Earth (and Loam from Soil Appreciation I); clearing a dead tree gives
+  // Planks; tending gives drops from Soil Appreciation III (small) and V (large, which
+  // nests musicblocks_brown for SB-1).
+  push(harvests, 'earth', { text: 'Dug from a Patch or Dark Patch', tools: ['shovel', 'ace_of_spades'] });
+  push(harvests, 'loam', { text: 'With Soil Appreciation I and up, sometimes dug from a Patch or Dark Patch', tools: ['shovel', 'ace_of_spades'] });
+  push(harvests, 'plank', { text: 'Cleared from a dead tree on a Patch', tools: ['hatchet', 'class_axe'] });
+  const smallTendIds = tableIds(patches.SOIL_DROP_TABLES.soil_appreciation_small);
+  const largeTendIds = tableIds(patches.SOIL_DROP_TABLES.soil_appreciation_large);
+  for (const id of smallTendIds) {
+    push(harvests, id, { text: 'With Soil Appreciation III and up, sometimes drops when tending a Patch or Dark Patch', tools: ['hoe', 'high_class_hoe'] });
+  }
+  for (const id of largeTendIds) {
+    if (smallTendIds.has(id) || id === 'musicblock_sb_secret_01') continue;
+    push(harvests, id, { text: 'With Soil Appreciation V, sometimes drops when tending a Patch or Dark Patch', tools: ['hoe', 'high_class_hoe'] });
+  }
+  if (largeTendIds.has('musicblock_sb_secret_01')) {
+    push(harvests, 'musicblock_sb_secret_01', {
+      text: 'Very rarely drops when tending a Patch or Dark Patch',
+      tools: ['hoe', 'high_class_hoe'],
+    });
+    push(harvests, 'musicblock_sb_secret_01', {
+      text: 'Requires Soil Appreciation V: it cannot drop at Soil Appreciation I to IV, and it does not drop from digging a patch with a Shovel.',
+    });
+    push(harvests, 'musicblock_sb_secret_01', {
+      text: 'How the roll works: each tend has a 10% chance to trigger the Soil Appreciation V drop table (12.5% with the Rubeweed buff, Luck of the Rube). Rolling 100 out of 0 to 100 (1 in 101) enters the hidden SB Musicblock Easter Egg table, and rolling 100 out of 0 to 100 (1 in 101) a second time drops Musicblock SB-1 instead of Musicblock BB-2.',
+    });
+    push(harvests, 'musicblock_sb_secret_01', {
+      text: 'Overall odds: 1 in 102,010 tends normally, or 1 in 81,608 tends with Rubeweed. Hoe vs. High-Class Hoe and Aggressive Hoeing do not change the drop chance.',
+    });
+  }
   for (const id of Object.keys(mining.PICK_TOOLS)) push(toolUses, id, { text: 'Mine rocks for chunks' });
   push(toolUses, 'smelter', { text: 'Smelt Chunks of Metal Rock into Plain Metal' });
   push(toolUses, 'ore_grinder', { text: 'Grind chunks of Beryl, Dullite and Sparkly into elements' });
