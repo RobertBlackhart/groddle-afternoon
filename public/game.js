@@ -1008,7 +1008,7 @@ import { climbBobY, ladderAnimState, ladderSwap } from './js/ladder-anim.js?v=57
 import { VECTOR_AVATAR } from './js/avatar-vector-sheets.js?v=79e10294';
 import { PLACEHOLDER_SHEETS, isPlaceholderPack, ownPackFor, washPlaceholderPixels, whenOwnLookReady } from './js/avatar-placeholder.js?v=ae5c39e4';
 import { createNpcGlitchKit } from './js/npc-glitch.js?v=184b17ad';
-import { bakeIdleSheet, bakeLook, bakeSheet, loadCatalog as loadAvatarCatalog, paintPreview as paintVectorPreview, prepareIdle, prepareLook, repaintSheet } from './js/avatar-compositor.js?v=06a57a14';
+import { avatarBakeScaleFor, bakeIdleSheet, bakeLook, bakeSheet, loadCatalog as loadAvatarCatalog, paintPreview as paintVectorPreview, prepareIdle, prepareLook, repaintSheet } from './js/avatar-compositor.js?v=06a57a14';
 import { LATE_SHEETS, anchorSheetFrames, createRetireQueue, ensureAnimSheets, ensureLateSheet, fillPackAnims, packComplete, redrawFrame, showsStandIn } from './js/avatar-pack.js?v=c95b0b6d';
 import { catalogItem, colourwaySwatches, lookKey, randomVectorFields, resolveLook, swatchBackground } from './js/avatar-looks.js?v=211a3e0f';
 import { ownPatchHoodie, patchHoodieLook } from './js/patch-hoodie.js?v=e7d132ae';
@@ -14908,11 +14908,11 @@ const VECTOR_BAKE_BUDGET_MS = 4;
  */
 const VECTOR_BAKE_ASKED_MS = 2000;
 
-/** Device pixels per art pixel decide the bake: 3x like js/sprite-hires.js, else 1x. */
+/** Device pixels per art pixel decide the bake: 1x (< 1.5), 2x (<= 2.25, matching HIRES_DECO_SCALE), else 3x. */
 function vectorBakeScale() {
   const dpr = artDpr();
   // The stage's zoom (g458: about 1:1 to 1680 px wide, then magnified), not the window over 960.
-  return dpr * Math.max(1, STAGE_SCALE) >= 1.5 ? 3 : 1;
+  return avatarBakeScaleFor(dpr, STAGE_SCALE);
 }
 
 function vectorDefaultPack(key) {
@@ -39730,7 +39730,7 @@ async function main() {
   // G448: street overlays with SVG frames draw at the renderer's density unless told otherwise.
   setOverlayResolution(() => app?.renderer?.resolution || 1);
   // Other Glitches: baked vector looks, 2x files on a sharp screen (js/npc-glitch.js).
-  npcGlitches = createNpcGlitchKit({ PIXI, ticker: app.ticker, stage: app.stage, hires: vectorBakeScale() === 3, canvas: app.canvas, idleWaitMs: IDLE_TIMING.waitMs });
+  npcGlitches = createNpcGlitchKit({ PIXI, ticker: app.ticker, stage: app.stage, hires: vectorBakeScale() > 1, canvas: app.canvas, idleWaitMs: IDLE_TIMING.waitMs });
   app.canvas.setAttribute('role', 'application');
   app.canvas.setAttribute('aria-label', 'Groddle game world');
   // RIGHTCLICK (R7): Enter or E opens the nearest thing's menu, and so do Shift+F10 and the Menu key.

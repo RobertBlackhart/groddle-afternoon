@@ -523,6 +523,19 @@ function standSoleRow(prep, stand) {
   return row;
 }
 
+/** Effective DPR x stage scale threshold matching HIRES_DECO_SCALE (2x bake up to 2.25, 3x above). */
+export const AVATAR_BAKE_2X_MAX = 2.25;
+
+/**
+ * Custom avatar bake tier from device pixel ratio and stage zoom:
+ * 1x below 1.5, 2x up to 2.25 (-55.6% VRAM on 1.5x-2x displays at native sharpness), 3x above 2.25.
+ */
+export function avatarBakeScaleFor(dpr, stageScale = 1) {
+  const eff = (Number(dpr) > 0 ? Number(dpr) : 1) * Math.max(1, Number(stageScale) || 1);
+  if (eff < 1.5) return 1;
+  return eff <= AVATAR_BAKE_2X_MAX ? 2 : 3;
+}
+
 /** Paint one sheet at `scale` into a new canvas. */
 export function paintSheet(prep, layout, scale, canvas = document.createElement('canvas')) {
   canvas.width = layout.cols * layout.fw * scale;
