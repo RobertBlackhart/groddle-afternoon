@@ -29,6 +29,9 @@ import { CHAT_MAX_CHARS } from './ui/chat-input.js?v=5c0cf06e';
 /** A conversation's id in the Social drawer: im:<player id>. */
 export const IM_PREFIX = 'im:';
 
+/** BroadcastChannel name for handing off "Send them an IM" from a profile page to an open game tab (#1298). */
+export const IM_HANDOFF_CHANNEL = 'groddle-im-handoff';
+
 export const IM_TEXT = Object.freeze({
   verb: 'IM', // InteractionMenuController.as:567
   tooltip: 'Chat with this person directly.', // :569
@@ -41,6 +44,9 @@ export const IM_TEXT = Object.freeze({
   empty: (name) => `Say hi to ${name}. Only the two of you see this.`,
   offline: (name) => `${name} is offline: they'll get it when they're back.`,
   notSent: 'You are offline, so that IM did not go.',
+  usage: 'Who do you want to IM? Try /im and their name.',
+  notFound: (name) => `No player named "${name}" was found.`,
+  lookupFailed: 'Could not look up that player right now. Try again in a moment.',
   someone: 'Someone',
 });
 
@@ -76,8 +82,7 @@ export function imPeer(id) {
   return Number.isInteger(n) && n > 0 ? n : 0;
 }
 
-/**
- * PURE: the IM a link asks for: a player's page on the site links "Send them an IM" (the client's
+/** PURE: the IM a link asks for: a player's page on the site links "Send them an IM" (the client's
  * PlayerInfoDialog.as 172-175) to /play/online/#im=<id>&name=<name>. null for anything else.
  */
 export function imLinkFrom(hash) {
@@ -86,6 +91,14 @@ export function imLinkFrom(hash) {
   let name = '';
   try { name = decodeURIComponent(m[2] || ''); } catch { name = ''; }
   return { id: Number(m[1]), name: cleanName(name) };
+}
+
+/** PURE (#1298): /im <name> (and /msg, /whisper) opens an IM conversation with a player by name. */
+export function imCommand(text) {
+  const m = /^\/(im|msg|whisper)(?:\s+([\s\S]*))?$/i.exec(String(text || '').trim());
+  if (!m) return null;
+  const name = cleanName(m[2] || '');
+  return name ? { kind: 'open', name } : { kind: 'usage' };
 }
 
 /** PURE: a name from the server or a list, one line, at most 40 characters. */

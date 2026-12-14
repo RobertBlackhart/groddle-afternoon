@@ -27,6 +27,7 @@
  */
 
 import {
+  IM_HANDOFF_CHANNEL,
   IM_SOUND,
   IM_SOUND_FAIL,
   IM_SOUND_NEW,
@@ -35,6 +36,7 @@ import {
   channelOpts,
   cleanName,
   drawerLine,
+  imCommand,
   imId,
   imLinkFrom,
   imPeer,
@@ -54,6 +56,7 @@ export const PLAYER_IM_FEATURE_ID = 'player-im';
 
 let session = null;
 let guard = false;
+let accountFactory = null;
 
 function el(tag, attrs = {}, text = '') {
   const node = document.createElement(tag);
@@ -110,16 +113,21 @@ function createSession(engine, client) {
   }
 
   let account = null;
+  function getAccount() {
+    account ??= accountFactory
+      ? accountFactory()
+      : createMinnAccount({ baseUri: document.baseURI, nonce: globalThis.GRODDLE_MP_BOOT?.nonce || '' });
+    return account;
+  }
   /** Brings in the conversation's lines before the oldest one shown (ChatHistory, the two players only). */
   async function earlier(id, button) {
     const c = convs.get(id);
     if (!c || button.disabled || typeof document === 'undefined') return;
-    account ??= createMinnAccount({ baseUri: document.baseURI, nonce: globalThis.GRODDLE_MP_BOOT?.nonce || '' });
     button.disabled = true;
     button.textContent = EARLIER_TEXT.loading;
     let r = null;
     try {
-      r = await account.imEarlier(id, oldestAt(c.lines) || Date.now() + 1);
+      r = await getAccount().imEarlier(id, oldestAt(c.lines) || Date.now() + 1);
     } catch {
       button.disabled = false;
       button.textContent = EARLIER_TEXT.more;
@@ -301,6 +309,92 @@ function createSession(engine, client) {
     note(`closed:${id}`);
   }
 
+  /** Match a character name against players on this street, buddies, or open IMs. */
+  function findLocalPlayer(name) {
+    const want = cleanName(name).toLowerCase();
+    if (!want) return null;
+    for (const p of client.players || []) {
+      const n = cleanName(p?.name);
+      if (n && n.toLowerCase() === want && Number(p?.id) > 0) return { id: Number(p.id), name: n };
+    }
+    for (const b of buddies()) {
+      const n = cleanName(b?.name);
+      if (n && n.toLowerCase() === want && Number(b?.id) > 0) return { id: Number(b.id), name: n };
+    }
+    for (const c of convs.values()) {
+      const n = cleanName(c.name);
+      if (n && n.toLowerCase() === want && c.id > 0) return { id: c.id, name: n };
+    }
+    return null;
+  }
+
+  /** #1298: /im <name> opens an IM conversation with any active player by name. */
+  async function openByName(rawName) {
+    const name = cleanName(rawName);
+    if (!name) return false;
+    if (name.toLowerCase() === cleanName(myName()).toLowerCase()) {
+      engine.playSound?.(IM_SOUND_FAIL, { volume: 0.4 });
+      engine.toast?.(refusalText('self', myName()), 2800);
+      note('no:self');
+      return true;
+    }
+    const local = findLocalPlayer(name);
+    if (local) return open(local.id, local.name);
+    let found = null;
+    try {
+      const r = await getAccount().findPlayer(name);
+      if (r?.player && Number(r.player.id) > 0) found = { id: Number(r.player.id), name: cleanName(r.player.name) || name };
+    } catch {
+      engine.playSound?.(IM_SOUND_FAIL, { volume: 0.4 });
+      engine.toast?.(IM_TEXT.lookupFailed, 2800);
+      note('lookup:failed');
+      return false;
+    }
+    if (!found) {
+      engine.playSound?.(IM_SOUND_FAIL, { volume: 0.4 });
+      engine.toast?.(IM_TEXT.notFound(name), 2800);
+      note('lookup:missing');
+      return false;
+    }
+    return open(found.id, found.name);
+  }
+
+  function command(text) {
+    const cmd = imCommand(text);
+    if (!cmd) return null;
+    if (cmd.kind === 'usage') {
+      engine.toast?.(IM_TEXT.usage, 3000);
+      note('cmd:usage');
+      return true;
+    }
+    openByName(cmd.name);
+    return true;
+  }
+
+  // #1298: Listen for "Send them an IM" handoffs from a player profile page so clicking it
+  // opens the IM thread right in this running game tab instead of opening a second game tab.
+  let handoff = null;
+  if (typeof globalThis.BroadcastChannel === 'function') {
+    try {
+      handoff = new globalThis.BroadcastChannel(IM_HANDOFF_CHANNEL);
+      handoff.unref?.();
+      handoff.onmessage = (ev) => {
+        const m = ev?.data;
+        if (!m || m.t !== 'im_open' || client.state !== 'online') return;
+        const id = Math.floor(Number(m.id));
+        if (!(id > 0) || id === me()) return;
+        const viewer = Math.floor(Number(m.viewer)) || 0;
+        if (viewer > 0 && me() > 0 && viewer !== me()) return;
+        if (open(id, String(m.name || ''), { focus: true })) {
+          try { handoff.postMessage({ t: 'im_ack', req: m.req, id, by: me() }); } catch { /* closed */ }
+          try { globalThis.focus?.(); } catch { /* ignored */ }
+        }
+      };
+    } catch {
+      handoff = null;
+    }
+  }
+
   // A line typed in a conversation goes to that player (before the game's own submit handler;
   // slash commands stay the game's).
   const dock = document.getElementById?.('local-chat-dock');
@@ -336,8 +430,14 @@ function createSession(engine, client) {
   return {
     client,
     open,
+    openByName,
+    command,
     send,
     close: closeConv,
+    dispose() {
+      try { handoff?.close(); } catch { /* closed */ }
+      handoff = null;
+    },
     convs: () => [...convs.values()].map((c) => ({ id: c.id, name: c.name, online: c.online, unread: c.unread, lines: c.lines.length })),
     /** Tells the server a conversation was read once the drawer has shown it (its count went to 0). */
     tick() {
@@ -421,5 +521,27 @@ export const playerImFeature = {
   /** Whether IMs are on (multiplayer with the realtime server): the Buddies rows show IM. */
   imReady(engine) {
     return ensure(engine) ? true : null;
+  },
+
+  /** #1298: /im <name> (and /msg, /whisper) opens an IM thread with any player by name. */
+  chatCommand(text, engine) {
+    if (engine?.mode !== 'multiplayer') return null;
+    const s = ensure(engine);
+    return s ? s.command(text) : null;
+  },
+
+  /** Tests: inject a fake Minn account for findPlayer / imEarlier. */
+  _setAccountFactory(fn) {
+    accountFactory = typeof fn === 'function' ? fn : null;
+  },
+
+  /** Tests: close BroadcastChannel and reset module session. */
+  _reset() {
+    session?.dispose?.();
+    session = null;
+    guard = false;
+    tickAt = -Infinity;
+    accountFactory = null;
+    if (globalThis.groddleIm) delete globalThis.groddleIm;
   },
 };

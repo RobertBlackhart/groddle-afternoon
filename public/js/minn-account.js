@@ -426,6 +426,11 @@ export function createMinnAccount(opts = {}) {
       return buddyCall('Loading earlier messages', `chat/ims/${Math.floor(Number(withId)) || 0}?before_at=${Math.max(0, Math.floor(Number(beforeAt)) || 0)}&limit=${limit}`);
     },
 
+    /** Exact case-insensitive character lookup for in-game /im <name> (ChatPeople::find): { player: { id, name } | null }. */
+    async findPlayer(name) {
+      return buddyCall('Looking up that player', `chat/people/find?name=${encodeURIComponent(String(name || '').trim())}`);
+    },
+
     /**
      * A channel line's thread as the site keeps it (ChatHistory, every reply): key global, help, trade or
      * group-<id>; { parent: Line|null, lines: [{ lid, id, name, text, at, web, r }] oldest first, now }.
