@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { reachStreet } from '../public/js/builder/reach-graph.js?v=b56b0b54';
+import { collectQuoin, createQuoinState } from '../public/js/quoins.js?v=fe52a97e';
 
 import {
   SUMMERS_DAY_ANNEX_BOWL,
@@ -34,6 +35,7 @@ import {
   SUMMERS_DAY_EXIT_PROMPT_MS,
   SUMMERS_DAY_MAIN_PRODUCTION_TSID,
   SUMMERS_DAY_QUEST_ID,
+  SUMMERS_DAY_QUOIN_LIMIT_NOTICE,
   SUMMERS_DAY_QURAZY_OFFSETS,
   SUMMERS_DAY_REPEAT_COOLDOWN_MS,
   SUMMERS_DAY_REPEAT_QUEST_ID,
@@ -49,11 +51,13 @@ import {
   finishSummersDay,
   markSummersDayOffered,
   summersDayObjective,
+  summersDayQuoinCapped,
+  summersDayQuoinLimitNotice,
   summersDayQurazyPoints,
   summersDayAnnexAtExit,
   summersDayAnnexStreet,
   summersDayStreetPoint,
-} from '../public/js/summers-day.js?v=74ea24e8';
+} from '../public/js/summers-day.js?v=bee956c1';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -428,4 +432,35 @@ test('client integration runs the real street, its HUD and deterministic QA', ()
   assert.match(html, /id="summers-day-hud"/);
   assert.match(html, /"game\.js\?v=[0-9a-f]{8}"/);
   assert.match(css, /\.summers-day-hud/);
+  assert.match(game, /if \(summersDayQuoinCapped\(quoinState\)\)/);
+  assert.match(game, /const quoin = collectQuoin\(quoinState, result\.type, pc, \{ amount: result\.benefit \}\);/);
+});
+
+test('Summer\'s Day Annex memory quoins respect and increment the daily quoin limit (#1323)', () => {
+  const run = createSummersDayRun({ now: 0 });
+  completeMain(run);
+  enterSummersDayBonus(run, 1000);
+
+  const qState = createQuoinState({ dailyLimit: 2, collectedToday: 1, multiplier: 2 });
+  assert.equal(summersDayQuoinCapped(qState), false);
+
+  const pc = { xp: 0, energy: 50, maxEnergy: 100, mood: 50, maxMood: 100, currants: 0 };
+  const pick = collectSummersDayBonusQuoin(run, 0, 1500, SUMMERS_DAY_BONUS_DOT_COUNT, { multiplier: qState.multiplier });
+  assert.equal(pick.ok, true);
+  assert.equal(pick.benefit, SUMMERS_DAY_ANNEX_PICKUPS[0].benefit);
+
+  const quoin = collectQuoin(qState, pick.type, pc, { amount: pick.benefit });
+  assert.equal(quoin.ok, true);
+  assert.equal(quoin.hitLimit, true);
+  assert.equal(qState.collectedToday, 2);
+  assert.equal(summersDayQuoinCapped(qState), true);
+
+  // Notice fires once per run, then stays quiet.
+  assert.equal(summersDayQuoinLimitNotice(run), SUMMERS_DAY_QUOIN_LIMIT_NOTICE);
+  assert.equal(summersDayQuoinLimitNotice(run), '');
+
+  // Attempting to collect another memory quoin at the daily limit is refused.
+  const refused = collectQuoin(qState, 'xp', pc, { amount: 2 });
+  assert.equal(refused.ok, false);
+  assert.equal(refused.reason, 'daily_limit');
 });

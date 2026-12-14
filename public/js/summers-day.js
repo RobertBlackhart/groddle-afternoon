@@ -416,6 +416,21 @@ export function enterSummersDayBonus(run, now = Date.now()) {
   return { ok: true, reason: 'entered_bonus', run };
 }
 
+export const SUMMERS_DAY_QUOIN_LIMIT_NOTICE =
+  "You've reached your limit on quoins for this game day, and memory quoins are quoins too. Any quoins you leave will wait for a visit on another game day.";
+
+/** Whether a Summer's Day Annex memory quoin is held back by today's daily quoin limit (items/quoin.js 159, 236-237). */
+export function summersDayQuoinCapped({ collectedToday = 0, dailyLimit = Infinity } = {}) {
+  return Number(collectedToday) >= Number(dailyLimit);
+}
+
+/** The notice for a refused memory quoin: once per run, then ''. */
+export function summersDayQuoinLimitNotice(run) {
+  if (!run || run.limitNoticeShown) return '';
+  run.limitNoticeShown = true;
+  return SUMMERS_DAY_QUOIN_LIMIT_NOTICE;
+}
+
 export function collectSummersDayBonusQuoin(
   run,
   index,
@@ -432,7 +447,8 @@ export function collectSummersDayBonusQuoin(
   // Each pickup pays its recorded kind (SUMMERS_DAY_ANNEX_PICKUPS), its benefit times the player's
   // quoin multiplier (items/quoin.js 171-174, #560); iMG adds to bonusImgEarned.
   const pick = SUMMERS_DAY_ANNEX_PICKUPS[i] || { type: 'xp', benefit: SUMMERS_DAY_BONUS_DOT_BENEFIT };
-  const amount = quoinPay(pick.benefit, multiplier);
+  const benefit = pick.benefit;
+  const amount = quoinPay(benefit, multiplier);
   if (pick.type === 'xp') {
     run.bonusImgEarned = Math.max(0, Number(run.bonusImgEarned) || 0) + amount;
   }
@@ -441,6 +457,7 @@ export function collectSummersDayBonusQuoin(
     reason: 'collected',
     index: i,
     type: pick.type,
+    benefit,
     amount,
     run,
   };

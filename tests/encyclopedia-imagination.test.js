@@ -75,7 +75,9 @@ describe('encyclopedia: Imagination upgrades', () => {
       assert.match(html, new RegExp(`src="\\.\\./\\.\\./\\.\\./assets/imagination/cards/${layer}\\.svg(?:\\?v=[0-9a-f]+)?"`), layer);
       assert.ok(existsSync(join(pub, 'assets/imagination/cards', `${layer}.svg`)), layer);
     }
-    assert.match(html, /<link rel="stylesheet" href="\.\.\/\.\.\/\.\.\/encyclopedia\/sections\.css[^"]*" \/>/);
+    assert.match(html, /<link rel="stylesheet" href="\.\.\/\.\.\/\.\.\/encyclopedia\/sections\.css\?v=[0-9a-f]{8}" \/>/);
+    assert.match(html, /<div class="cat-hero-frame ency-card-frame"><span class="ency-card-art ency-card-hero"/);
+    assert.match(read('encyclopedia/imagination/index.html'), /<link rel="stylesheet" href="\.\.\/\.\.\/encyclopedia\/sections\.css\?v=[0-9a-f]{8}" \/>/);
     assert.match(html, /<dt>100 to 129<\/dt><dd>20 iMG a point of energy; dealt as \+10 and 20<\/dd>/);
     assert.match(page('keepable_reshuffle'), /The price grows with your level/);
   });

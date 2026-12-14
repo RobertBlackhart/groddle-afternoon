@@ -178,14 +178,34 @@ export function restingStackYAt(platforms, x, y, { place = '', on = null, floats
   return stackRestY(platforms, x, y, solid) ?? y;
 }
 
-/** The surface at x nearest a reference y in either direction (spawning on the right floor). */
-export function nearestSurfaceY(platforms, x, refY, solid = isItemSolid) {
+/**
+ * #1321: maximum vertical snap (px) for a walking animal when following surfaces across frames.
+ * Large enough for street slopes and house/back-yard steps (60 px), small enough to stop a yard
+ * animal from teleporting vertically onto an elevated deck/story (e.g. Treehouse 960 -> 620).
+ */
+export const ANIMAL_SURFACE_REACH_PX = 120;
+
+/**
+ * The surface at x nearest a reference y in either direction (spawning on the right floor).
+ * Optional `maxDelta` (5th arg, or `{ solid, maxDelta }` as 4th arg) rejects surfaces farther than
+ * `maxDelta` px vertically from `refY` so walking animals never snap across stories (#1321).
+ */
+export function nearestSurfaceY(platforms, x, refY, solid = isItemSolid, maxDelta = Infinity) {
+  let check = solid;
+  let cap = maxDelta;
+  if (solid && typeof solid === 'object') {
+    check = solid.solid || isItemSolid;
+    cap = solid.maxDelta ?? Infinity;
+  }
+  const limit = Number.isFinite(Number(cap)) ? Math.max(0, Number(cap)) : Infinity;
   let best = null;
   for (const p of platforms || []) {
-    if (!solid(p)) continue;
+    if (!check(p)) continue;
     const py = platformYAt(p, x, 0);
     if (py == null) continue;
-    if (best == null || Math.abs(py - refY) < Math.abs(best - refY)) best = py;
+    const d = Math.abs(py - refY);
+    if (d > limit) continue;
+    if (best == null || d < Math.abs(best - refY)) best = py;
   }
   return best;
 }

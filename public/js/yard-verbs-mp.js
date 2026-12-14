@@ -38,7 +38,7 @@
  */
 
 import { withArticle } from './words.js?v=274023af';
-import { createAnimalState } from './animals.js?v=f4a253a4';
+import { createAnimalState } from './animals.js?v=26f6b712';
 import { petPiggy } from './animal-mood.js?v=c8cc8797';
 import { trantFruitCycle } from './trant-care.js?v=708f30ee';
 import { fruitCapacityAt, resetTrantDay } from './trants.js?v=cf0fe1a3';
@@ -46,7 +46,7 @@ import { ensureWoodTreeState, noteWoodCare } from './woodcutting.js?v=a598d045';
 import { GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_TIMERS, growTree, seedlingTimings } from './patches.js?v=a3e1d6e9';
 import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=8e8f5691';
 import { isNodeId, isRockId } from './yard-stock-mp.js?v=bb303620';
-import { STICK_ANIMAL } from './yard-wander.js?v=1b26b654';
+import { STICK_ANIMAL } from './yard-wander.js?v=7bf215a5';
 import { normalizeYardMachines } from './yard-fixtures-mp.js?v=779efe3d';
 import { capYardAnimals, yardClassCap } from './animal-crowding.js?v=4781766c';
 import { HOUSE_LOT_W, YARD_SEGMENT_W } from './home-cultivation.js?v=3a40bdcd';
@@ -261,7 +261,14 @@ export function normalizeYardView(answer) {
   const away = Object.hasOwn(PLACE_PREFIX, answer.place);
   const animals = capYardAnimals(answer.animals, away ? (classId) => yardClassCap(classId, { width: PLACE_HERD_WIDTH, ceiling: true }) : visitorHerdCap(plain(answer.cult)))
     .filter((a) => isAnimalId(a?.id) && ANIMAL_VERBS[a.classId] && Number.isFinite(Number(a.x)))
-    .map((a) => ({ id: a.id, classId: a.classId, x: Number(a.x), homeX: Number.isFinite(Number(a.homeX)) && a.homeX !== null ? Number(a.homeX) : Number(a.x), state: plain(a.state) || {} }));
+    .map((a) => ({
+      id: a.id,
+      classId: a.classId,
+      x: Number(a.x),
+      homeX: Number.isFinite(Number(a.homeX)) && a.homeX !== null ? Number(a.homeX) : Number(a.x),
+      ...(a.homeY != null && Number.isFinite(Number(a.homeY)) ? { homeY: Number(a.homeY) } : {}),
+      state: plain(a.state) || {},
+    }));
   // Ticket 99: the owner's placed Magic Sticks, so a visitor draws the animals' walks where the owner does.
   const sticks = (Array.isArray(answer.sticks) ? answer.sticks : [])
     .filter((k) => STICK_ANIMAL[k?.classTsid] && Number.isFinite(Number(k.x)))

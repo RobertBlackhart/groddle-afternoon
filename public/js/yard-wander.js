@@ -39,7 +39,7 @@
  */
 
 import { GAME_EPOCH_MS } from './game-day.js?v=8e8f5691';
-import { chickenPauseRoll, seededRandom } from './street-creatures.js?v=0da74341';
+import { chickenPauseRoll, seededRandom } from './street-creatures.js?v=625777c8';
 
 /** Speeds (px/s), pauses and windows per class. */
 export const YARD_WANDER = Object.freeze({
@@ -139,12 +139,17 @@ export function yardSeed(id, classId) {
 /**
  * The x window an animal wanders in: its stick's (x +/- distance), else across most of the street
  * (YARD_ROAM_EDGE from each end, npc_piggy.js 2623-2624; #1235), falling back to its spot's
- * (homeX + a seeded nudge, +/- YARD_RANGE) when worldW is unknown. Kept inside the street, shifted
- * rather than shrunk where a stick meets an end (npc_piggy.js parent_startMoving 2628-2655).
+ * (homeX + a seeded nudge, +/- YARD_RANGE) when worldW is unknown. Kept inside [worldLeft, worldW],
+ * shifted rather than shrunk where a stick meets an end (npc_piggy.js parent_startMoving 2628-2655).
+ * #1321: respects negative `worldLeft` (e.g. Treehouse yard at -1860..390) and `wall`.
  */
-export function yardWindow({ id = '', classId = '', homeX = 0, stick = null, worldW = 0, wall = null } = {}) {
-  const W = Number(worldW);
-  const maxX = W > 2 * YARD_EDGE ? W - YARD_EDGE : Infinity;
+export function yardWindow({ id = '', classId = '', homeX = 0, stick = null, worldLeft = 0, worldW = 0, wall = null } = {}) {
+  const L = Number.isFinite(Number(worldLeft)) ? Number(worldLeft) : 0;
+  const R = Number(worldW);
+  const span = R - L;
+  const known = Number.isFinite(R) && R > L && span > 2 * YARD_EDGE;
+  const minX = L + YARD_EDGE;
+  const maxX = known ? R - YARD_EDGE : Infinity;
   let left;
   let right;
   if (stick && Number.isFinite(Number(stick.x))) {
@@ -152,36 +157,80 @@ export function yardWindow({ id = '', classId = '', homeX = 0, stick = null, wor
     const range = Math.max(20, Number(stick.distance) || 250);
     left = center - range;
     right = center + range;
-  } else if (W > 2 * YARD_EDGE) {
-    const margin = Math.max(YARD_EDGE, Math.min(YARD_ROAM_EDGE, Math.floor((W - YARD_ROAM_EDGE) / 2)));
-    left = margin;
-    right = W - margin;
+  } else if (known) {
+    const margin = Math.max(YARD_EDGE, Math.min(YARD_ROAM_EDGE, Math.floor((span - YARD_ROAM_EDGE) / 2)));
+    left = L + margin;
+    right = R - margin;
   } else {
     const nudge = (seededRandom(yardSeed(id, classId) ^ 0x9e3779b9)() * 2 - 1) * YARD_NUDGE;
     const center = (Number(homeX) || 0) + nudge;
     left = center - YARD_RANGE;
     right = center + YARD_RANGE;
   }
-  if (right - left > maxX - YARD_EDGE) {
-    left = YARD_EDGE;
+  if (right - left > maxX - minX) {
+    left = minX;
     right = maxX;
-  } else if (left < YARD_EDGE) {
-    right += YARD_EDGE - left;
-    left = YARD_EDGE;
+  } else if (left < minX) {
+    right += minX - left;
+    left = minX;
   } else if (right > maxX) {
     left -= right - maxX;
     right = maxX;
   }
-  // G1225: an animal whose walk is in the back yard keeps to the yard's side of the house's wall.
+  // G1225 / #1321: an animal whose walk is in the yard/balcony keeps to the yard's side of the wall.
   // Its side is its stick's, else its own spot's (where it was released or hatched).
   const w = Number(wall);
   const side = stick && Number.isFinite(Number(stick.x)) ? Number(stick.x) : Number(homeX) || 0;
   if (wall != null && Number.isFinite(w) && side < w && right > w - YARD_WALL_GAP) {
     const over = right - (w - YARD_WALL_GAP);
     right -= over;
-    left = Math.max(YARD_EDGE, Math.min(left - over, right - 20));
+    left = Math.max(minX, Math.min(left - over, right - 20));
   }
   return { left: Math.round(left), right: Math.round(right) };
+}
+
+/**
+ * #1321: whether an animal belongs on the yard/balcony side of a split home scene (`bounds` from
+ * homes-feature homeAnimalBounds: { left, wall, yardFloorY, roomLeft? }). In an elevated split
+ * scene (hanging treehouse: deck at y=620, yard at y=960), an animal whose saved `homeY` is far
+ * from `yardFloorY` belongs on the upper deck (`roomLeft`), not the yard; otherwise `side < wall`
+ * (stick x or homeX) puts it on the yard side.
+ */
+export function animalOnYardSide({ homeX = 0, homeY = null, stick = null } = {}, bounds = null) {
+  if (!bounds || bounds.wall == null || !Number.isFinite(Number(bounds.wall))) return false;
+  const w = Number(bounds.wall);
+  const side = stick && Number.isFinite(Number(stick.x)) ? Number(stick.x) : Number(homeX) || 0;
+  if (
+    bounds.roomLeft != null
+    && homeY != null
+    && Number.isFinite(Number(homeY))
+    && bounds.yardFloorY != null
+    && Math.abs(Number(homeY) - Number(bounds.yardFloorY)) > 150
+  ) {
+    return false;
+  }
+  return side < w;
+}
+
+/**
+ * #1321: resolve `{ worldLeft, wall, yardSide, spawnRefY }` for an animal in a scene with optional
+ * `bounds` ({ left, wall, yardFloorY, roomLeft? }) and fallback `worldLeft` (engine.worldLeft).
+ * Shared by animal-husbandry-feature (owner) and yard-verbs-mp-feature (visitor) so both agree.
+ */
+export function resolveAnimalBounds(row = {}, { bounds = null, worldLeft = 0, stick = null } = {}) {
+  const baseLeft = bounds && Number.isFinite(Number(bounds.left)) ? Number(bounds.left) : (Number(worldLeft) || 0);
+  const savedY = row?.homeY != null && Number.isFinite(Number(row.homeY)) ? Number(row.homeY) : undefined;
+  if (!bounds) {
+    return { worldLeft: baseLeft, wall: null, yardSide: false, spawnRefY: savedY };
+  }
+  const yardSide = animalOnYardSide({ homeX: row?.homeX ?? row?.x, homeY: savedY ?? null, stick }, bounds);
+  const onElevatedRoom = !yardSide && bounds.roomLeft != null && Number.isFinite(Number(bounds.roomLeft));
+  const effLeft = onElevatedRoom ? Number(bounds.roomLeft) : baseLeft;
+  const effWall = onElevatedRoom ? null : (bounds.wall != null && Number.isFinite(Number(bounds.wall)) ? Number(bounds.wall) : null);
+  const spawnRefY = savedY !== undefined
+    ? savedY
+    : (yardSide && bounds.yardFloorY != null && Number.isFinite(Number(bounds.yardFloorY)) ? Number(bounds.yardFloorY) : undefined);
+  return { worldLeft: effLeft, wall: effWall, yardSide, spawnRefY };
 }
 
 function pauseRoll(classId, rng) {

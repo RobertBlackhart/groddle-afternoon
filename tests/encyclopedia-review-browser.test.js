@@ -71,15 +71,23 @@ describe('encyclopedia review: what the browser shows', { skip: !chromium && 'no
     } finally { await close(); }
   });
   it('B1: on a phone the hero picture stays inside its frame', async () => {
-    for (const path of ['/encyclopedia/items/apple/', '/encyclopedia/recipes/blender/', '/encyclopedia/people/npc_fox_ranger/', '/encyclopedia/stores/hardware/', '/encyclopedia/imagination/jump_triple_1/', '/encyclopedia/skills/ezcooking_1/']) {
+    for (const path of ['/encyclopedia/items/apple/', '/encyclopedia/recipes/blender/', '/encyclopedia/people/npc_fox_ranger/', '/encyclopedia/stores/hardware/', '/encyclopedia/imagination/jump_triple_1/', '/encyclopedia/imagination/jump_wall/', '/encyclopedia/imagination/mining_multitasking/', '/encyclopedia/imagination/map_search/', '/encyclopedia/skills/ezcooking_1/']) {
       const { page, close } = await h.page(path, { width: 390, height: 844 });
       try {
         const box = await page.evaluate(() => {
           const f = document.querySelector('.cat-hero-frame').getBoundingClientRect();
           const i = document.querySelector('.cat-hero-frame > :first-child').getBoundingClientRect();
-          return { f: [f.left, f.top, f.right, f.bottom], i: [i.left, i.top, i.right, i.bottom] };
+          const s = document.querySelector('.ency-jump')?.getBoundingClientRect() || null;
+          return {
+            f: [f.left, f.top, f.right, f.bottom],
+            i: [i.left, i.top, i.right, i.bottom],
+            sBottom: s ? s.bottom : null,
+            overflowX: document.documentElement.scrollWidth - window.innerWidth,
+          };
         });
         assert.ok(box.i[0] >= box.f[0] - 0.5 && box.i[1] >= box.f[1] - 0.5 && box.i[2] <= box.f[2] + 0.5 && box.i[3] <= box.f[3] + 0.5, `${path}: picture ${box.i.map(Math.round)} outside frame ${box.f.map(Math.round)}`);
+        if (box.sBottom !== null) assert.ok(box.sBottom <= box.f[1] + 0.5, `${path}: search box (${Math.round(box.sBottom)}) overlaps hero frame (${Math.round(box.f[1])})`);
+        assert.equal(box.overflowX, 0, `${path}: horizontal overflow ${box.overflowX} px`);
       } finally { await close(); }
     }
   });

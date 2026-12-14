@@ -120,10 +120,10 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=3a40b
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=c5e454e8';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=8283195e';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=9aa61818';
-import { butlerApi } from './butler-feature.js?v=afab6331';
+import { butlerApi } from './butler-feature.js?v=94c37fc4';
 import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=dc1b5670';
 import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=1c8a11ce';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=8f97a7ee';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=75ac9d47';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, fallCheck, fallCut, fallDone, landingX } from '../home-floor-holes.js?v=3d768959';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d9cb3c50';
@@ -205,9 +205,9 @@ import {
   placeLockedText,
 } from '../neighbours-mp.js?v=326cef69';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=0766f6d1';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=958e0838';
 import { takeDragged } from '../drag-stack.js?v=74c43b85';
-import { worldPoint } from './world-drop-feature.js?v=b23ea6cf';
+import { worldPoint } from './world-drop-feature.js?v=caf51994';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=cc617725';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { characterOf } from '../character-guard.js?v=510034a7';
@@ -592,8 +592,9 @@ function createSession(engine, client) {
     let x = arrive === 'door' && room === 'street' ? built.doorX + 70 : built.spawnX;
     // #523: Glitch's Tower exit is the chassis x,y (inc_homes.js 3097-3112 tower_set_exit).
     if (arrive === 'tower' && room === 'street' && Number.isFinite(visit.towerX)) x = visit.towerX;
-    // G668: summoned, beside the summoner (inc_teleportation.js:660, x + 20), inside the room.
-    if (at != null && Number.isFinite(Number(at))) x = Math.max(40, Math.min(built.width - 40, Math.round(Number(at))));
+    // G668 / #1321: summoned, beside the summoner (inc_teleportation.js:660, x + 20), respecting negative worldLeft (e.g. Treehouse yard).
+    const minX = (Number(built.background?.worldLeft) < 0 ? Number(built.background.worldLeft) : 0) + 40;
+    if (at != null && Number.isFinite(Number(at))) x = Math.max(minX, Math.min(built.width - 40, Math.round(Number(at))));
     // #1008 / #1009: out of a roof hatch, standing on the roof from the scene's first frame.
     const onRoof = typeof roofAt === 'function' ? roofAt(built) : null;
     if (onRoof) x = onRoof.x;
@@ -607,7 +608,7 @@ function createSession(engine, client) {
       platforms: built.platforms,
       // Lane treeyard: a treehouse's steps down to its yard (the built scene's climb walls), else none.
       walls: Array.isArray(built.walls) ? built.walls : [],
-      spawn: { x, y: onRoof ? onRoof.y : built.groundY },
+      spawn: { x, y: onRoof ? onRoof.y : (Number.isFinite(built.spawnYFor?.(x)) ? built.spawnYFor(x) : built.groundY) },
       returnTo: visit.returnTo,
       // #474: the visited home's own music, as at your own. #661: its street style now (the owner's
       // Change Style rebuilds this scene in place, G944), not the look it was bought in.

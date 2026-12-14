@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { YARD_EDGE, YARD_ROAM_EDGE, YARD_WALL_DX, YARD_WALL_GAP, wallBetween, yardWanderAt, yardWindow } from '../public/js/yard-wander.js?v=1b26b654';
+import { YARD_EDGE, YARD_ROAM_EDGE, YARD_WALL_DX, YARD_WALL_GAP, wallBetween, yardWanderAt, yardWindow } from '../public/js/yard-wander.js?v=7bf215a5';
 import { GAME_DIR } from '../tools/repos.mjs';
 
 const WALL = 750 + YARD_WALL_DX; // a 750 px back yard: the house starts at x 750
@@ -57,8 +57,10 @@ describe('the wall between the back yard and the house', () => {
   it('the house says where the wall is, the yard\'s walks and the Piggies\' food search heed it', () => {
     const read = (f) => readFileSync(join(GAME_DIR, f), 'utf8');
     const homes = read('public/js/features/homes-feature.js');
-    assert.match(homes, /homeAnimalWall\(engine\) \{\n\s+if \(!engine \|\| engine\.streetTsid !== HOME_INTERIOR_TSID \|\| !inHouse\(\)\) return null;\n\s+const x0 = roomX0\(\);\n\s+return x0 > 0 \? x0 \+ YARD_WALL_DX : null;/);
-    assert.match(read('public/js/features/animal-husbandry-feature.js'), /wall: engine\.query\?\.\('homeAnimalWall', engine\) \?\? null,/);
+    assert.match(homes, /homeAnimalWall\(engine\) \{\n\s+return homeAnimalBoundsFrom\(engine\)\?\.wall \?\? null;/);
+    assert.match(homes, /if \(tsid === HOME_INTERIOR_TSID\) \{\n\s+if \(!inHouseGround \|\| !\(houseX0 > 0\)\) return null;\n\s+return \{ left: 0, wall: houseX0 \+ YARD_WALL_DX, yardFloorY: BACK_YARD_GROUND_Y \};/);
+    assert.match(read('public/js/features/animal-husbandry-feature.js'), /engine\.query\?\.\('homeAnimalBounds', engine\) \?\? null/);
+    assert.match(read('public/js/features/animal-husbandry-feature.js'), /engine\.query\?\.\('homeAnimalWall', engine\) \?\? null/);
     const mood = read('public/js/features/animal-mood-feature.js');
     assert.match(mood, /function startSeek\(engine, r, food\) \{\n\s+if \(!food \|\| !reachable\(r\.target\.sprite, food\.x, food\.y, engine\)\) return false;/, 'every walk to food');
     assert.match(mood, /\.filter\(\(row\) => reachable\(spr, row\.x, row\.y, engine\)\)/, 'the twice-daily search');

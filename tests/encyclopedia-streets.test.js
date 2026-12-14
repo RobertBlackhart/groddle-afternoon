@@ -17,7 +17,7 @@ import { pathOf } from '../tools/encyclopedia/parts.mjs';
 import { waysFromStart } from '../tools/encyclopedia/streets.mjs';
 import { GSJS_GIVER_HOW, sourcesOf } from '../tools/encyclopedia/where-to-find.mjs';
 import { VENDOR_PROFILES, selectVendorProfile } from '../public/js/vendor.js?v=bd4cee20';
-import { ecologyForStreet, populationForStreet } from '../public/js/street-ecology.js?v=61419cb3';
+import { ecologyForStreet, populationForStreet } from '../public/js/street-ecology.js?v=be4276ac';
 import { closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../public/js/street-jobs.js?v=75f61e88';
 
 const spike = join(import.meta.dirname, '..');
@@ -154,7 +154,7 @@ describe('encyclopedia streets', () => {
       const html = pageOf(e.key);
       total += Buffer.byteLength(html);
       assert.ok(!/<style|style="/.test(html), `${e.name}: inline styles`);
-      assert.ok(html.includes('<link rel="stylesheet" href="../../../encyclopedia/streets.css" />'), e.name);
+      assert.match(html, /<link rel="stylesheet" href="\.\.\/\.\.\/\.\.\/encyclopedia\/streets\.css\?v=[0-9a-f]{8}" \/>/, e.name);
     }
     const avg = total / streets().length;
     // #749 on the card: the loading strip is drawn over its day sky (a small SVG, about 200 bytes more).

@@ -106,19 +106,19 @@
  */
 
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a3bf780d';
-import { nearestSurfaceY } from '../walk-surface.js?v=f5cfbda2';
+import { ANIMAL_SURFACE_REACH_PX, nearestSurfaceY } from '../walk-surface.js?v=d766de7d';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=c8548d71';
 import { isInHell } from '../hell.js?v=a9420662';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=cf0fe1a3';
-import { animalStatusLabel } from '../animals.js?v=f4a253a4';
+import { animalStatusLabel } from '../animals.js?v=26f6b712';
 import { LOCAL_STATES } from '../shared-quoins.js?v=393445d8';
 import { publicStreet } from '../shared-street.js?v=489cf03c';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=604806de';
 import { VERB_RESPONSE_POOLS } from '../verb-responses-data.js?v=0777b59b';
-import { captureVerbState, insideStickWindow, isFoodItem, itemLabel, herdHomeKey } from '../animal-husbandry.js?v=3d2beeb3';
-import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=30703565';
-import { ANIMAL_BODY, ANIMAL_PATROL, TREE_FOOTPRINT } from '../street-ecology.js?v=61419cb3';
+import { captureVerbState, insideStickWindow, isFoodItem, itemLabel, herdHomeKey } from '../animal-husbandry.js?v=c6c532b8';
+import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=bf7685e1';
+import { ANIMAL_BODY, ANIMAL_PATROL, TREE_FOOTPRINT } from '../street-ecology.js?v=be4276ac';
 import {
   CHECK_ON_REMOVE,
   CROWD_CLASSES,
@@ -164,7 +164,7 @@ import {
   satePiggy,
 } from '../animal-mood.js?v=c8cc8797';
 import { groundKey, ownGroundRows, pruneOwnGround } from '../ground-stacks.js?v=22792362';
-import { wallBetween } from '../yard-wander.js?v=1b26b654';
+import { wallBetween } from '../yard-wander.js?v=7bf215a5';
 
 export const ANIMAL_MOOD_FEATURE_ID = 'animal-mood';
 const YARD_TSID = 'RH_HOME_EXT';
@@ -747,7 +747,7 @@ function stepSeek(engine, r, dtMs) {
   setX(r, spr.x + dir * step);
   face(r, dir);
   if (isExtra(r.target)) {
-    const y = nearestSurfaceY(engine.platforms, spr.x, spr.y);
+    const y = nearestSurfaceY(engine.platforms, spr.x, spr.y, { maxDelta: ANIMAL_SURFACE_REACH_PX });
     if (Number.isFinite(y)) spr.y = y;
   }
 }
@@ -879,8 +879,16 @@ function crowdAnimals(engine, classId) {
  */
 export function crowdLimit(engine, classId) {
   const own = ownsPlace(engine);
+  const bounds = engine?.street?.bounds;
+  let width = streetWidth(bounds, engine?.worldW);
+  // #1321: scenes reaching left of x=0 (e.g. Treehouse yard: worldLeft=-1860, mapLeft=-1860) keep bounds.l=0
+  // for screen-space mapping; include their negative span so crowding width isn't under-reported.
+  if (!bounds || Number(bounds.l) === 0) {
+    const left = Number.isFinite(Number(engine?.worldLeft)) ? Number(engine.worldLeft) : Number(engine?.street?.mapLeft);
+    if (Number.isFinite(left) && left < 0) width += Math.abs(left);
+  }
   return sadnessMax(classId, {
-    width: streetWidth(engine?.street?.bounds, engine?.worldW),
+    width,
     pol: own,
     upgrades: own ? engine?.pc?.imaginationUpgrades || [] : [],
   });

@@ -36,10 +36,10 @@
  */
 
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a3bf780d';
-import { landingY, walkSurfaceY } from '../walk-surface.js?v=f5cfbda2';
-import { ANIMAL_PATROL } from '../street-ecology.js?v=61419cb3';
+import { landingY, walkSurfaceY } from '../walk-surface.js?v=d766de7d';
+import { ANIMAL_PATROL } from '../street-ecology.js?v=be4276ac';
 import { forcedRoll } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdSad } from './animal-mood-feature.js?v=d7efa856';
+import { animalCrowdSad } from './animal-mood-feature.js?v=3a6adf73';
 import {
   CHICKEN_CLASS,
   CHICKEN_HOP,
@@ -247,10 +247,18 @@ function stepFlights(engine, dtMs) {
       continue;
     }
     const f = rec.flight;
+    const bounds = engine.query?.('homeAnimalBounds', engine) ?? null;
+    const left = bounds && Number.isFinite(Number(bounds.left)) ? Number(bounds.left) : (Number(engine.worldLeft) || 0);
+    const minX = left + EDGE_INSET;
+    let maxX = Math.max(minX, (Number(engine.worldW) || 0) - EDGE_INSET);
+    const wall = bounds?.wall ?? engine.query?.('homeAnimalWall', engine) ?? null;
+    if (wall != null && Number.isFinite(Number(wall)) && rec.startX < Number(wall)) {
+      maxX = Math.max(minX, Math.min(maxX, Number(wall) - EDGE_INSET));
+    }
     const events = stepFlight(f, dtMs, {
       landY: (x, y) => landingY(engine.platforms, x, y),
-      minX: EDGE_INSET,
-      maxX: Math.max(EDGE_INSET, (Number(engine.worldW) || 0) - EDGE_INSET),
+      minX,
+      maxX,
     });
     if (f.phase === 'air' && f.y > rec.startY + LOST_DROP) {
       // No floor under it at all: back where it took off.

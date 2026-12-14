@@ -21,6 +21,22 @@
 .ency-card-hero {
   width: 132px;
 }
+/*
+ * An Imagination card's hero frame (tools/encyclopedia/imagination.mjs): tight around the
+ * 230/310 card, matching the Giants' portrait frame and the in-game Imagination panel.
+ */
+.cat-hero-frame.ency-card-frame {
+  width: 180px;
+  height: auto;
+  padding: 0;
+  overflow: hidden;
+  display: block;
+  border-radius: var(--radius);
+}
+.ency-card-frame .ency-card-hero {
+  width: 100%;
+  display: block;
+}
 
 /*
  * A Giant's portrait (tools/encyclopedia/giants.mjs): Tiny Speck's painting on its own
@@ -53,6 +69,7 @@
 @media (max-width: 520px) {
   /* The phone's 136 px frame holds 116 px: the card at that height (review B1: 132 px wide, it hung out). */
   .ency-card-hero { width: 86px; }
+  .cat-hero-frame.ency-card-frame { width: 112px; height: auto; padding: 0; }
   .cat-hero-frame.ency-giant-frame { width: 112px; height: auto; padding: 0; }
   .ency-tile-portrait { grid-template-rows: 100px auto 1fr; }
   .ency-tile-portrait .ency-tile-pic { width: 62px; height: 100px; }

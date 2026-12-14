@@ -18,7 +18,7 @@ import {
   petRowsKey,
   relayedVerb,
   visitorMay,
-} from '../public/js/quarter-pets-mp.js?v=f3e6eccf';
+} from '../public/js/quarter-pets-mp.js?v=1199c8bb';
 import { getGameDayKey } from '../public/js/game-day.js?v=8e8f5691';
 
 const BLOCK = 'GQRMM1100BLOCK1';
@@ -112,6 +112,45 @@ describe('released animals on a lot block: the rows the server keeps', () => {
     const msg = { owners: [{ id: 7, name: 'Ada', rows: [{ id: 'a1', class: 'npc_piggy', x: 10, homeX: 12, name: 'wilbur' }, { id: 'a2', class: 'npc_rook', x: 1 }] }, { id: 9, name: 'Me', rows: [{ id: 'a1', class: 'npc_piggy', x: 1 }] }] };
     assert.deepEqual(otherOwners(msg, 9), [{ id: 7, name: 'Ada', rows: [{ id: 'a1', classId: 'npc_piggy', x: 10, homeX: 12, name: 'wilbur' }] }]);
   });
+
+  it('keeps capitalized and G1207-punctuated names (and rejects HTML, control chars, punctuation-only, >32)', () => {
+    const valid = [
+      ['Sir Oinks', 'Sir Oinks'],
+      ['Mr. Piggy', 'Mr. Piggy'],
+      ["O'Malley", "O'Malley"],
+      ['O\u2019Malley', "O'Malley"],
+      ['El Jalapeno', 'El Jalapeno'],
+      ['Wil-bur', 'Wil-bur'],
+      ['  Dr. O\u2019Hare-Smythe  ', "Dr. O'Hare-Smythe"],
+      ['A'.repeat(32), 'A'.repeat(32)],
+    ];
+    for (const [raw, want] of valid) {
+      const own = ownPetRows({ animals: [piggy('a1', 100, raw)] });
+      assert.equal(own[0].name, want, `ownPetRows should keep ${JSON.stringify(raw)}`);
+      const seen = otherOwners({ owners: [{ id: 7, name: 'Ada', rows: [{ id: 'a1', class: 'npc_piggy', x: 100, homeX: 100, name: raw }] }] }, 9);
+      assert.equal(seen[0].rows[0].name, want, `otherOwners should keep ${JSON.stringify(raw)}`);
+    }
+
+    const rejected = [
+      '<b>hi</b>',
+      '<script>x</script>',
+      'Sir\nOinks',
+      'Sir\rOinks',
+      'Sir\tOinks',
+      'Sir\x00Oinks',
+      'Sir\x07Oinks',
+      "-'.",
+      '...',
+      '   ',
+      'A'.repeat(33),
+    ];
+    for (const bad of rejected) {
+      const own = ownPetRows({ animals: [piggy('a1', 100, bad)] });
+      assert.equal('name' in own[0], false, `ownPetRows should drop ${JSON.stringify(bad)}`);
+      const seen = otherOwners({ owners: [{ id: 7, name: 'Ada', rows: [{ id: 'a1', class: 'npc_piggy', x: 100, homeX: 100, name: bad }] }] }, 9);
+      assert.equal(seen[0].rows[0].name, '', `otherOwners should blank ${JSON.stringify(bad)}`);
+    }
+  });
 });
 
 describe('the migration: the save\'s animals reach the store once', () => {
@@ -197,6 +236,27 @@ describe('two players on the block see the same animals; two owners side by side
     cy.client.hear('pets', list); // arrives before the street is in
     cy.feature.onStreetEnter({}, cy.engine);
     assert.equal(cy.registered.length, 3);
+  });
+
+  it('visitors see capitalized and punctuated pet names on the block', async () => {
+    const cy = await game(3, 'Cy', { tag: 'named-g1207' });
+    cy.feature.onStreetEnter({}, cy.engine);
+    cy.client.hear('pets', {
+      street: BLOCK,
+      owners: [{
+        id: 1,
+        name: 'Ada',
+        rows: [
+          { id: 'a1', class: 'npc_piggy', x: 600, homeX: 600, name: 'Sir Oinks' },
+          { id: 'a2', class: 'npc_chicken', x: 700, homeX: 700, name: "O'Malley" },
+          { id: 'a3', class: 'npc_butterfly', x: 800, homeX: 800, name: 'Mr. Piggy' },
+        ],
+      }],
+    });
+    assert.deepEqual(
+      cy.registered.map((t) => t.label),
+      ['A Piggy Named Sir Oinks', "A Chicken Named O'Malley", 'A Butterfly Named Mr. Piggy'],
+    );
   });
 });
 

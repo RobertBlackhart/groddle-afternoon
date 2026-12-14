@@ -82,7 +82,7 @@ describe('at your feet: the dragged stack\'s own Drop', () => {
     const point = game.slice(game.indexOf('function packDropPoint('), game.indexOf('function dropPackItem('));
     assert.match(point, /const feet = Math\.round\(player\.y - 20\);/);
     assert.match(point, /const hit = landingSurface\(streetPlatforms, x, feet\);/);
-    assert.match(point, /return \{ x, y: hit \? hit\.y : Math\.round\(player\.y\), on: hit\?\.line\?\.furnitureId \?\? null \};/);
+    assert.match(point, /return \{ x, y: land \? land\.y : Math\.round\(player\.y\), on: land\?\.line\?\.furnitureId \?\? null \};/);
   });
 });
 

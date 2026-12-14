@@ -21,7 +21,7 @@
  * Words about the original game are Tiny Speck's (GSJS and their CC0 data);
  * words about the remake are ours.
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { siteNav } from '../changelog/build.mjs';
@@ -39,7 +39,7 @@ import { regionMoreStreets, regionStreetName, streetPage, streetRowsHtml, street
 import { storePage } from './stores.mjs';
 import { convWords, madeFromChain } from './made-from.mjs';
 import { otherWays } from '../catalog/build.mjs';
-import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=3f2f7b8f';
+import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=b5ab7f04';
 import { subwayPage } from './subway.mjs';
 import { MAP_PATH, MAP_TEXT, mapPages, regionMapFromEntry } from './map.mjs';
 import { LISTS_PATH, listEntry, listPage, listsIndex, streetLists } from './street-lists.mjs';
@@ -142,6 +142,18 @@ const FOOT = (p) => `  <footer class="foot">
     </div>
   </footer>`;
 
+const cssKeys = new Map();
+/** Cache-bust a section stylesheet under public/ by its content hash, matching tools/module-keys/build.mjs. */
+function cssLink(css) {
+  if (!css || css.includes('?v=')) return css;
+  const stamp = statSync(join(root, 'public', css)).mtimeMs;
+  const seen = cssKeys.get(css);
+  if (seen?.stamp === stamp) return seen.url;
+  const url = `${css}?v=${moduleKeyOf(css, root)}`;
+  cssKeys.set(css, { stamp, url });
+  return url;
+}
+
 // hook: a page whose own module loads game files (encyclopedia/map.js, encyclopedia/planner.js) gets js/data-versions.js and js/data-urls.js first, as script pages do.
 const shell = ({ p, title, description, body, script, css, module, hook }) => `<!doctype html>
 <html lang="en">
@@ -155,7 +167,7 @@ const shell = ({ p, title, description, body, script, css, module, hook }) => `<
   <link rel="stylesheet" href="${p}${sharedLink('site/site-nav.css', root)}" />
 ${script || hook ? mapTags(p) : ''}  <script src="${p}${sharedLink('site/theme.js', root)}"></script>
   <link rel="stylesheet" href="${p}${sharedLink('encyclopedia/items/catalog.css', root)}" />
-${css ? `  <link rel="stylesheet" href="${p}${css}" />\n` : ''}  <link rel="icon" href="${p}favicon.svg?v=arch" type="image/svg+xml" />
+${css ? `  <link rel="stylesheet" href="${p}${cssLink(css)}" />\n` : ''}  <link rel="icon" href="${p}favicon.svg?v=arch" type="image/svg+xml" />
   <link rel="icon" href="${p}favicon.ico?v=arch" sizes="32x32" />
   <link rel="apple-touch-icon" href="${p}apple-touch-icon.png?v=arch" />
 ${script ? `  <script type="module" src="${p}encyclopedia/encyclopedia.js?v=${moduleKeyOf('encyclopedia/encyclopedia.js', root)}"></script>\n` : ''}${module ? `  <script type="module" src="${p}${module}?v=${moduleKeyOf(module, root)}"></script>\n` : ''}</head>

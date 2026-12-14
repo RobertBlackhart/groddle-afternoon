@@ -66,11 +66,11 @@
 import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=157db93c';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a3bf780d';
-import { nearestSurfaceY, stackRestY } from '../walk-surface.js?v=f5cfbda2';
+import { ANIMAL_SURFACE_REACH_PX, nearestSurfaceY, stackRestY } from '../walk-surface.js?v=d766de7d';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=c8548d71';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=6fcd8355';
 import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=8e8f5691';
-import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=f4a253a4';
+import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=26f6b712';
 import { standOnFeet } from '../sprite-feet.js?v=98e3e44a';
 import {
   BABY_ANIMALS,
@@ -129,16 +129,16 @@ import {
   resetIncubation,
   stepHogtie,
   stickPlaceState,
-} from '../animal-husbandry.js?v=3d2beeb3';
-import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=0da74341';
-import { flightGroundFor } from '../street-ecology.js?v=61419cb3';
+} from '../animal-husbandry.js?v=c6c532b8';
+import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=625777c8';
+import { flightGroundFor } from '../street-ecology.js?v=be4276ac';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=62457266';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=d7efa856';
+import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=3a6adf73';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { followYardPath, freeYardSpot, holdYardWalk } from '../yard-wander.js?v=1b26b654';
+import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=7bf215a5';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=0e254d1d';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';
@@ -308,8 +308,9 @@ function incubationTiming(engine) {
     : { halfwayMs: INCUBATION.halfwayMs, completeMs: INCUBATION.completeMs };
 }
 
-function surfaceAt(engine, x, refY) {
-  return nearestSurfaceY(engine.platforms, x, refY ?? engine.player?.y ?? engine.groundY) ?? engine.player?.y ?? engine.groundY;
+function surfaceAt(engine, x, refY, opts) {
+  const y = refY ?? engine.player?.y ?? engine.groundY;
+  return nearestSurfaceY(engine.platforms, x, y, opts) ?? y;
 }
 
 /**
@@ -731,20 +732,41 @@ function pickSharedGuano(engine, pile) {
 
 // —— Extra animals (released, grown, seeded) ——————————————————————————————
 
+function animalBoundsFor(engine) {
+  const bounds = engine.query?.('homeAnimalBounds', engine) ?? null;
+  if (bounds) return bounds;
+  const fallback = {
+    left: Number(engine.worldLeft) || 0,
+    wall: engine.query?.('homeAnimalWall', engine) ?? null,
+  };
+  return fallback.wall != null ? fallback : null;
+}
+
 function addExtraAnimal(engine, classId, x, seedState = {}, tsid) {
   const s = tsid ? slot(engine, tsid) : slot(engine);
   s.seq += 1;
   // Ticket 99: its own spot near where it arrived, not on top of another of its class.
+  // #1321: respect negative worldLeft (e.g. Treehouse yard at -1860..390) and homeAnimalWall / homeAnimalBounds.
   const shown = !tsid || tsid === here(engine);
   const others = shown
     ? extras.filter((e) => e.row.classId === classId).map((e) => e.sprite?.x ?? e.row.x)
     : s.animals.filter((a) => a.classId === classId && !rowFloor(a)).map((a) => a.x);
-  const spot = freeYardSpot(x, others, { min: 60, max: Math.max(60, (engine.worldW || Infinity) - 60) });
+  const resolved = shown
+    ? resolveAnimalBounds({ x, homeX: x, homeY: engine.player?.y }, { bounds: animalBoundsFor(engine), worldLeft: engine.worldLeft })
+    : { worldLeft: 0, wall: null, yardSide: false, spawnRefY: undefined };
+  const min = resolved.worldLeft + 60;
+  let max = Math.max(min, (engine.worldW || Infinity) - 60);
+  if (resolved.yardSide && resolved.wall != null) {
+    max = Math.max(min, Math.min(max, resolved.wall - YARD_WALL_GAP));
+  }
+  const spot = freeYardSpot(x, others, { min, max });
+  const ground = shown ? surfaceAt(engine, spot, resolved.spawnRefY) : null;
   const row = {
     id: `a${s.seq}`,
     classId,
     x: spot,
     homeX: spot,
+    ...(Number.isFinite(ground) ? { homeY: Math.round(ground) } : {}),
     state: { ...createAnimalState(classId, seedState), careDay: getGameDayKey(now()) },
     // Set free upstairs, it stays on that floor (drawn there only).
     ...(shown ? floorTag(engine) : {}),
@@ -775,7 +797,13 @@ function buildExtraAnimal(engine, row) {
   spr.animationSpeed = row.classId === 'npc_butterfly' ? 0.25 : 0.13;
   spr.zIndex = itemZ(row.classId, row.classId === 'npc_butterfly' ? 5 : 2);
   spr.play();
-  const ground = surfaceAt(engine, row.x);
+  const resolved = resolveAnimalBounds(row, { bounds: animalBoundsFor(engine), worldLeft: engine.worldLeft, stick: stickFor(engine, row.classId) });
+  // #1321: rescue an animal from an older save that belonged in the yard (homeX < wall) but had wandered
+  // past the wall (e.g. a Treehouse yard Piggy that walked across x=390 onto the deck before homeAnimalWall existed).
+  if (resolved.yardSide && resolved.wall != null && row.x >= resolved.wall) {
+    row.x = Math.round(resolved.wall - YARD_WALL_GAP);
+  }
+  const ground = surfaceAt(engine, row.x, resolved.spawnRefY);
   spr.x = row.x;
   spr.y = row.classId === 'npc_butterfly' ? ground - 90 : ground;
   engine.entityLayer.addChild(spr);
@@ -837,14 +865,17 @@ function stickFor(engine, classId) {
 /** The walk of one of your animals (js/yard-wander.js): its id, class, spot and stick. */
 function extraWalk(engine, entity) {
   const { row } = entity;
+  const stick = stickFor(engine, row.classId);
+  const resolved = resolveAnimalBounds(row, { bounds: animalBoundsFor(engine), worldLeft: engine.worldLeft, stick });
   return {
     id: row.id,
     classId: row.classId,
     homeX: Number.isFinite(Number(row.homeX)) ? Number(row.homeX) : row.x,
-    stick: stickFor(engine, row.classId),
+    stick,
+    worldLeft: resolved.worldLeft,
     worldW: engine.worldW,
-    // G1225 (#647): in the house, the back yard's animals keep to the yard (homes-feature homeAnimalWall).
-    wall: engine.query?.('homeAnimalWall', engine) ?? null,
+    // G1225 (#647) / #1321: yard/balcony animals keep to their side of the wall (homes-feature homeAnimalBounds / homeAnimalWall).
+    wall: resolved.wall,
   };
 }
 
@@ -899,7 +930,12 @@ function stepExtra(engine, entity, dtMs) {
     nowMs: now(),
     dtMs,
     held,
-    groundAt: (x, y) => surfaceAt(engine, x, entity.row.classId === 'npc_butterfly' ? undefined : y),
+    groundAt: (x, y) => surfaceAt(
+      engine,
+      x,
+      entity.row.classId === 'npc_butterfly' ? undefined : y,
+      entity.row.classId === 'npc_butterfly' ? undefined : { maxDelta: ANIMAL_SURFACE_REACH_PX },
+    ),
   });
   if (chicken) {
     // Standing, it plays the original's idle states, looks at a player at it and sits on an egg
@@ -964,7 +1000,8 @@ function dropStarvedRemains(engine, x, refY) {
   // On the ground, as every stack rests on the line under it (game.js dropWorldStack).
   engine.dropWorldStack('meat', PIGGY_DEATH_DROPS.meat, meatX, surfaceAt(engine, meatX, refY));
   // A die() Plop has no seed_class: examining it gives plop.js's default, 1 Corn Seed (219-228).
-  const plopX = Math.max(30, Math.min((engine.worldW || Infinity) - 30, x + PIGGY_DEATH_DROPS.plopDx));
+  const left = Number(engine.worldLeft) || 0;
+  const plopX = Math.max(left + 30, Math.min((engine.worldW || Infinity) - 30, x + PIGGY_DEATH_DROPS.plopDx));
   dropPlop(engine, plopX, 'seed_corn', PIGGY_DEATH_DROPS.plop, { silent: true, refY });
 }
 
@@ -1745,7 +1782,8 @@ function nearest(engine, classId) {
 function standBeside(engine, target, dx = -60) {
   const p = engine.player;
   if (!p || !target?.sprite) return;
-  p.x = Math.max(40, Math.min(engine.worldW - 40, target.sprite.x + dx));
+  const left = Number(engine.worldLeft) || 0;
+  p.x = Math.max(left + 40, Math.min(engine.worldW - 40, target.sprite.x + dx));
   p.y = surfaceAt(engine, p.x, target.sprite.y);
   p.vx = 0;
   p.vy = 0;
@@ -1945,8 +1983,9 @@ function setupDemo(engine) {
       const add = Math.max(0, Math.min(60, exact != null ? Math.floor(Number(exact) || 0) - have : max - have + over));
       const px = engine.player?.x || 400;
       const span = Math.min(900, Math.max(300, add * 40));
+      const left = Number(engine.worldLeft) || 0;
       for (let i = 0; i < add; i += 1) {
-        const x = Math.max(60, Math.min(engine.worldW - 60, px - span / 2 + (span * (i + 0.5)) / Math.max(1, add)));
+        const x = Math.max(left + 60, Math.min(engine.worldW - 60, px - span / 2 + (span * (i + 0.5)) / Math.max(1, add)));
         addExtraAnimal(engine, cls, x);
       }
       lastAction = `crowd:${cls}:${have + add}/${max}`;

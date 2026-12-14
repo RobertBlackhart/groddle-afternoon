@@ -108,7 +108,7 @@ import { addItem, countItem, ensureItem, ITEM_CATALOG, removeItem } from '../inv
 import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=659c10fc';
 import { censusShort, stackCensus, wholeStacks } from '../whole-stack.js?v=cd8d3a6a';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
-import { hasFloorLineAt, restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=f5cfbda2';
+import { hasFloorLineAt, restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=d766de7d';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=2c6214be';
 import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=823143ae';
@@ -117,7 +117,7 @@ import { createCountChooser } from '../ui/count-chooser.js?v=b8570511';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=cbb185c4';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
-import { showWorldDropTip } from './world-drop-feature.js?v=b23ea6cf';
+import { showWorldDropTip } from './world-drop-feature.js?v=caf51994';
 import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=74c43b85';
 import { createCombobox } from '../combobox.js?v=d43209e8';
 import {
@@ -327,7 +327,7 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a3bf780d';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=81afe1a5';
 import { fadeInNewNear } from '../poof-fade.js?v=6286d972';
-import { projectApi } from './street-jobs-feature.js?v=4c46eda5';
+import { projectApi } from './street-jobs-feature.js?v=347cd46e';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=cc617725';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=1c8a11ce';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=dc1b5670';
@@ -335,10 +335,10 @@ import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_
 import { renderHomeLocation } from '../home-shot-render.js?v=c17ae781';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=44d29109';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
-import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=c98193a6';
+import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=dd6f39c8';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=a68c2f7b';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=c7449e63';
-import { patchesFeature, plotStill } from './patches-feature.js?v=b02d7ea8';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=70df47dc';
+import { patchesFeature, plotStill } from './patches-feature.js?v=1c4db583';
 import { depthZ } from '../item-bands.js?v=ef8603a4';
 import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=a3e1d6e9';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';
@@ -440,7 +440,7 @@ import { farLayerTint, gradientColourAt, starField } from '../sky-clock.js?v=71c
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLayoutStyle, houseLot, isLotHouse, lotHouse, normalizeHouse, houseLines, shownHouse } from '../home-house.js?v=474ad07e';
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=313c61fb';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=fca8ddbb';
-import { YARD_WALL_DX } from '../yard-wander.js?v=1b26b654';
+import { YARD_WALL_DX } from '../yard-wander.js?v=7bf215a5';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=3c200bdc';
 import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=fa9dc2dd';
 import { lookOwnOrb } from '../sky-orb.js?v=8ebd3aff';
@@ -448,7 +448,8 @@ import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentInsidePoly, apartmentShotFrame, apartmentFloorLines, apartmentWalls, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=dd4bbaf5';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=13edf216';
-import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=65c0918c';
+import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=65c0918c';
+import { readVisitScene } from '../neighbours-mp.js?v=326cef69';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
 import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=0e5f4a49';
 import { copyIcon } from '../books.js?v=068a65d0';
@@ -12468,6 +12469,7 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
         // Lane treeyard: the steps down to the yard (a visitor walks the yard too).
         walls: background.walls,
         spawnX: T.arriveX,
+        spawnYFor: (sx) => (!isGroundTreehouse(view?.treehouse?.style) && Number.isFinite(sx) && sx < treehouseLedge(GROUND_Y).endX ? T.yard.floorY : GROUND_Y),
         floor: 0,
         populate(eng) {
           const { PIXI } = eng;
@@ -15140,6 +15142,70 @@ async function decorateHouseRadio(engine) {
   return true;
 }
 
+/**
+ * G1225 (#647) / #1321: pure walkable animal bounds for split home scenes ({ left, wall, yardFloorY, roomLeft? }),
+ * or null outside one (Tower floors, upper house floors, home street, public streets).
+ * - House ground floor (`RH_HOME_INT` / `MPH_<id>_IN`): back yard 0..x0+8 at y=680.
+ * - Treehouse (`RH_HOME_TREE` / `MPH_<id>_TREE`): hanging yard -1860..390 at y=960 (elevated deck roomLeft=150),
+ *   Ground treehouse yard -1860..0 at y=620 (floor-level).
+ * - Apartment (`RH_HOME_APT` / `MPH_<id>_APT`): balcony 200..608 at y=650 (keeps animals off open air left of 200
+ *   and outside the apartment doorway wall).
+ */
+export function homeAnimalBoundsFor(tsid, { houseX0 = 0, inHouseGround = false, groundTreehouse = treehouseGroundHere() } = {}) {
+  if (tsid === HOME_INTERIOR_TSID) {
+    if (!inHouseGround || !(houseX0 > 0)) return null;
+    return { left: 0, wall: houseX0 + YARD_WALL_DX, yardFloorY: BACK_YARD_GROUND_Y };
+  }
+  if (tsid === TREEHOUSE_TSID) {
+    const Y = treehouseYard(groundTreehouse);
+    return {
+      left: Y.left,
+      wall: Y.right,
+      yardFloorY: Y.floorY,
+      ...(groundTreehouse ? {} : { roomLeft: TREEHOUSE.walkLeft }),
+    };
+  }
+  if (tsid === APARTMENT_TSID) {
+    return { left: APARTMENT.walkLeft, wall: APARTMENT.x0 + YARD_WALL_DX, yardFloorY: APARTMENT.balcony.y };
+  }
+  const visit = readVisitScene(tsid);
+  if (!visit) return null;
+  if (visit.room === 'treehouse') {
+    const Y = treehouseYard(groundTreehouse);
+    return {
+      left: Y.left,
+      wall: Y.right,
+      yardFloorY: Y.floorY,
+      ...(groundTreehouse ? {} : { roomLeft: TREEHOUSE.walkLeft }),
+    };
+  }
+  if (visit.room === 'apartment') {
+    return { left: APARTMENT.walkLeft, wall: APARTMENT.x0 + YARD_WALL_DX, yardFloorY: APARTMENT.balcony.y };
+  }
+  if (visit.room === 'interior' && visit.floor === 0 && houseX0 > 0) {
+    return { left: 0, wall: houseX0 + YARD_WALL_DX, yardFloorY: BACK_YARD_GROUND_Y };
+  }
+  return null;
+}
+
+/** G1225 (#647) / #1321: the world x of the animal barrier wall for `tsid`, or null. PURE. */
+export function homeAnimalWallFor(tsid, opts = {}) {
+  return homeAnimalBoundsFor(tsid, opts)?.wall ?? null;
+}
+
+function homeAnimalBoundsFrom(engine) {
+  if (!engine) return null;
+  const tsid = engine.streetTsid;
+  const houseX0 = tsid === HOME_INTERIOR_TSID
+    ? roomX0()
+    : Number(engine.query?.('homeVisitHere', engine)?.roomX) || 0;
+  return homeAnimalBoundsFor(tsid, {
+    houseX0,
+    inHouseGround: inHouse(),
+    groundTreehouse: treehouseGroundHere(),
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Feature
 // ---------------------------------------------------------------------------
@@ -16171,14 +16237,24 @@ export const homesFeature = {
   },
 
   /**
-   * G1225 (#647): the world x of the wall between the back yard and the house on its ground floor
-   * (inc_homes.js 1424-1431: the house's left end + 8, solid to animals from the yard), or null
-   * where there is none (a Tower floor, an upper floor, no back yard, anywhere else). js/yard-wander.js.
+   * G1225 (#647) / #1321: the world x of the wall between an outdoor yard/balcony and the indoor room
+   * (solid to animals coming from the yard side), or null where there is none (a Tower floor, an upper
+   * floor, no back yard, a public street):
+   * - House ground floor (`RH_HOME_INT` / `MPH_<owner>_IN`): house left end + YARD_WALL_DX (inc_homes.js 1424-1431).
+   * - Treehouse (`RH_HOME_TREE` / `MPH_<owner>_TREE`): yard right edge (`treehouseYard().right`: 390 at trunk
+   *   under a hanging deck, 0 at the doorway ramp of a Ground treehouse).
+   * - Apartment (`RH_HOME_APT` / `MPH_<owner>_APT`): doorway wall (`APARTMENT.x0 + YARD_WALL_DX`).
    */
   homeAnimalWall(engine) {
-    if (!engine || engine.streetTsid !== HOME_INTERIOR_TSID || !inHouse()) return null;
-    const x0 = roomX0();
-    return x0 > 0 ? x0 + YARD_WALL_DX : null;
+    return homeAnimalBoundsFrom(engine)?.wall ?? null;
+  },
+
+  /**
+   * #1321: full walkable bounds for animals in a split home scene ({ left, wall, yardFloorY, roomLeft? }),
+   * or null outside one (House ground floor, Treehouse, Apartment — own or visited).
+   */
+  homeAnimalBounds(engine) {
+    return homeAnimalBoundsFrom(engine);
   },
 
   /**

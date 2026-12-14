@@ -9,11 +9,11 @@ import './js/qa-roofs.js?v=aa6d02e6';
 // Treehouse QA (solo): ?qa=treehouse and its kin fill in a home and no quest offer (js/qa-treehouse.js).
 import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=c4e618a7';
+import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=134b0c1f';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=ffd6ee66';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=0f3aaf0e';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=aae1982b';
-import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=3f2f7b8f';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=348aa0e1';
+import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=b5ab7f04';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=7d7c2b85';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=4a16bf56';
@@ -236,11 +236,13 @@ import {
   summersDayNextCheckpoint,
   summersDayObjective,
   summersDayProgress,
+  summersDayQuoinCapped,
+  summersDayQuoinLimitNotice,
   summersDayQurazyPoints,
   summersDayAnnexAtExit,
   summersDayAnnexStreet,
   summersDayStreetPoint,
-} from './js/summers-day.js?v=74ea24e8';
+} from './js/summers-day.js?v=bee956c1';
 import {
   ROOK_AVATAR_HIT,
   ROOK_CRUSHERS,
@@ -587,8 +589,8 @@ import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/g
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
 import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=7c84d750';
-import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=f4a253a4';
-import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=f4a253a4';
+import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=26f6b712';
+import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=26f6b712';
 import {
   createDroppedItemState,
   parseDroppedItemState,
@@ -819,7 +821,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=47a6bbe0';
 import { loadStreetExt } from './js/street-ext.js?v=fcaea409';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=054caf0c';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=effb460b';
 import { startClimbLab } from './js/climb-lab-boot.js?v=9e397b11';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
@@ -843,8 +845,8 @@ import {
 } from './js/street-model.js?v=7d91398b';
 import { climberAtLadderTop, ladderTopSignpostFor, walkUpSignpostStreet } from './js/ladder-top-signposts.js?v=c055460a';
 import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
-import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=955c7651';
-import { tripStartSpot } from './js/trip-save.js?v=0d9533a9';
+import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=3032d886';
+import { tripStartSpot } from './js/trip-save.js?v=ce9e8ded';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=af2b10ed';
 import { hallDemo } from './js/hall-demo.js?v=c93b1137';
 import {
@@ -996,7 +998,7 @@ import {
 import { facingScaleX, facingFromVelocity } from './js/avatar.js?v=c4da73ea';
 import { turnedSeat } from './js/sit-lie.js?v=e0b14531';
 import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, DEMAND_SHEETS, IDLE_SHEETS, POSE_STATES, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, animForState, avatarAnimState, createIdleClock, crowdScaleX, idleSheetFor, poseSheetFor } from './js/avatar-anims.js?v=ac225e19';
-import { followFloorY, hasFloorLineAt, landingSurface, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=f5cfbda2';
+import { followFloorY, hasFloorLineAt, landingSurface, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=d766de7d';
 import { INTERIOR, floorBandOfY, isFloorDepthBag } from './js/home-decor.js?v=96f554d3';
 import { floatsWhereDropped } from './js/item-floats-data.js?v=9e0726de';
 import { holdCloseToFloor } from './js/slope-walk.js?v=719a3200';
@@ -1066,7 +1068,7 @@ import {
   createAnimalState,
   resetAnimalDay,
   animalStatusLabel,
-} from './js/animals.js?v=f4a253a4';
+} from './js/animals.js?v=26f6b712';
 import {
   ensureWoodTreeState,
   pickWoodTool,
@@ -1109,7 +1111,7 @@ import {
   learnFasterOpen,
   learnFasterSummary,
 } from './js/shrines.js?v=c223e689';
-import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=9ce5c248';
+import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=6db20666';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
 import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=705227fb';
 import {
@@ -1218,8 +1220,8 @@ import {
   gardenPlacementRequest,
   ROCK_SHAPE_WIDTHS,
   flightGroundFor,
-} from './js/street-ecology.js?v=61419cb3';
-import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=0da74341';
+} from './js/street-ecology.js?v=be4276ac';
+import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=625777c8';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=0e254d1d';
 import { chickenStillPose } from './js/chicken-idles.js?v=cdf5ab9c';
 import { itemOverlayStats } from './js/item-overlay.js?v=f95affd3';
@@ -1294,7 +1296,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=da36bfff';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=ec748825';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=879344c8';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=588c487e';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=9b502e57';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1330,7 +1332,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=a0d6a625';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=1fe6178e';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -17103,6 +17105,9 @@ const engine = {
   get encyclopediaReady() {
     return encyclopedia.ready;
   },
+  get worldLeft() {
+    return sceneWorldLeft();
+  },
   get worldW() {
     return WORLD_W;
   },
@@ -19706,7 +19711,8 @@ function arrivingToolPoints(classTsid, n, points, tags = null) {
  *   177-200).
  */
 function packDropPoint(classTsid) {
-  const edge = (x) => clamp(x, 24, Math.max(24, WORLD_W - 24));
+  const minX = sceneWorldLeft() + 24;
+  const edge = (x) => clamp(x, minX, Math.max(minX, WORLD_W - 24));
   const x = Math.round(edge(player.x));
   const feet = Math.round(player.y - 20);
   if (!player.onGround && floatsWhereDropped(classTsid)) return { x, y: feet, on: null };
@@ -21096,10 +21102,12 @@ const FOLLOW_PLACE_FADE_MS = 260;
  */
 function placeFollower(place, now) {
   const near = (x, y) => walkSurfaceY(streetPlatforms, x, y - 2, { up: 48, down: 48 }, isStandable);
-  let x = clamp(Number(place.x) || 0, 24, Math.max(24, WORLD_W - 24));
+  const minX = sceneWorldLeft() + 24;
+  const maxX = Math.max(minX, WORLD_W - 24);
+  let x = clamp(Number(place.x) || 0, minX, maxX);
   let y = near(x, Number(place.y) || 0);
   if (!Number.isFinite(y)) {
-    x = clamp(Number(place.leaderX ?? place.x) || 0, 24, Math.max(24, WORLD_W - 24));
+    x = clamp(Number(place.leaderX ?? place.x) || 0, minX, maxX);
     y = near(x, Number(place.leaderY ?? place.y) || 0);
   }
   player.x = x;
@@ -26041,6 +26049,12 @@ function updateSummersDay(dt) {
       q.y = q.baseY + Math.sin(q.phase) * 4;
       if (!summersDayAnnexReveal?.touched) continue;
       if (menuTarget || !quoinTouches(q, player.x, player.y, { scale: features.query('avatarBodyScale', engine) ?? 1, quoinScale: q.scale?.y || 1 })) continue;
+      // #1323: A Summer's Day Annex is a normal instance under the daily quoin limit (items/quoin.js 159, 236-237).
+      if (summersDayQuoinCapped(quoinState)) {
+        const notice = summersDayQuoinLimitNotice(summersDayRun);
+        if (notice) toast(notice, 6000);
+        continue;
+      }
       const result = collectSummersDayBonusQuoin(
         summersDayRun,
         entry.index,
@@ -26050,17 +26064,26 @@ function updateSummersDay(dt) {
         { multiplier: quoinState.multiplier }
       );
       if (!result.ok) continue;
+      const quoin = collectQuoin(quoinState, result.type, pc, { amount: result.benefit });
+      if (!quoin.ok) continue;
       entry.collected = true;
       // items/quoin.js 162-187: iMG takes the mood bonus, mood and currants add as they are.
-      const landed = creditQuoinStat(pc, result.type, result.amount);
+      const landed = quoin.actual;
       if (result.type === 'xp') summersDayRun.bonusImgEarned += landed - result.amount;
+      if (quoin.hitLimit) announceQuoinLimit(quoin.dailyLimit);
       const label = QUOIN_TYPES[result.type]?.label || 'iMG';
       const { x, y } = q;
       entityLayer.removeChild(q);
       playSfx('quoin', { volume: 0.48, rate: 1.08 });
-      floatText(x, y - 18, `+${landed} ${label}`, 0xeafcff);
-      pushActivity(`A memory quoin: +${landed} ${label}.`);
+      if (quoin.blocked) {
+        toast(quoin.blocked, 4000);
+        pushActivity(`A memory quoin gave no ${label}: ${quoin.blocked}`);
+      } else {
+        floatText(x, y - 18, `+${landed} ${label}`, 0xeafcff);
+        pushActivity(`A memory quoin: +${landed} ${label}.`);
+      }
       updateHud();
+      savePlayerState();
     }
     // The exit: climbing the ladder up into the roof leaves the memory (cYK 3:25).
     if (summersDayAnnexAtExit(player)) {

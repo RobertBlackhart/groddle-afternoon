@@ -124,7 +124,7 @@ function page(e, P, { info, d, uniqBy, kit }) {
   // G956: the skill times this card changes, its column marked (skill-times.mjs).
   const times = tablesForCard(e.id);
   const cost = u.options || /^keepable_(reshuffle|instant_resurrection)$/.test(e.id) ? 'varies' : `${fmt(u.cost)} iMG`;
-  return `${entryHead(e, P, { subline: esc(`Imagination upgrade · ${e.group}`), hero: cardArt(u, '../../../', 'ency-card-art ency-card-hero') })}
+  return `${entryHead(e, P, { subline: esc(`Imagination upgrade · ${e.group}`), hero: cardArt(u, '../../../', 'ency-card-art ency-card-hero'), frame: 'ency-card-frame' })}
   <main>
     <section class="band cat-original" aria-labelledby="orig-h">
       <div class="wrap">

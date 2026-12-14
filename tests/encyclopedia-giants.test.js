@@ -93,7 +93,7 @@ describe('encyclopedia: the Giants\' portraits', () => {
 
   it('the section list shows each portrait small, and the Icon stays the picture in search', () => {
     const index = read('encyclopedia/giants/index.html');
-    assert.match(index, /href="\.\.\/\.\.\/encyclopedia\/sections\.css"/);
+    assert.match(index, /href="\.\.\/\.\.\/encyclopedia\/sections\.css\?v=[0-9a-f]{8}"/);
     for (const id of IDS) {
       assert.match(index, new RegExp(`<a class="ency-tile ency-tile-portrait" href="\\.\\./\\.\\./encyclopedia/giants/${id}/"><span class="ency-tile-pic"><img class="ency-ic" src="\\.\\./\\.\\./assets/sprites/giant-portraits/${id}\\.webp\\?v=[0-9a-f]{8}" alt="" width="\\d+" height="120"`), id);
     }

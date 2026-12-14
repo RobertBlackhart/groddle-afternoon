@@ -105,14 +105,14 @@ import { performPlotVerb, plotArtPath, plotLabel, plotStatusLabel, plotVerbs } f
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=a598d045';
-import { animalStatusLabel } from '../animals.js?v=f4a253a4';
+import { animalStatusLabel } from '../animals.js?v=26f6b712';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=62457266';
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=3a40bdcd';
 import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=326cef69';
 import { savedThrough, saveStore } from '../save-store.js?v=ea0f66d3';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=8f97a7ee';
-import { holdYardAnimal } from './animal-husbandry-feature.js?v=ed4345e4';
-import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=b02d7ea8';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=75ac9d47';
+import { holdYardAnimal } from './animal-husbandry-feature.js?v=4a31a96a';
+import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=1c4db583';
 import {
   BACK_YARD_STREET,
   PLACE_PREFIX,
@@ -135,21 +135,21 @@ import {
   turnVisitorTreeDay,
   visitorAnimalState,
   visitorTreeState,
-} from '../yard-verbs-mp.js?v=1b62ed81';
+} from '../yard-verbs-mp.js?v=64e2de7b';
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { YARD_WALL_DX, followYardPath, holdYardWalk, stickForClass } from '../yard-wander.js?v=1b26b654';
+import { YARD_WALL_DX, YARD_WALL_GAP, followYardPath, holdYardWalk, resolveAnimalBounds, stickForClass } from '../yard-wander.js?v=7bf215a5';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=0e254d1d';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { countItem, removeItem } from '../inventory.js?v=222eac99';
 import { ROCK_CATALOG, rockStatusLabel, tickMineRock } from '../mining.js?v=5b4e3957';
 import { getResourceNodeDef, regrowDelayMs } from '../resource-nodes.js?v=096852cb';
 import { getGameDayKey } from '../game-day.js?v=8e8f5691';
-import { rockReady, treeReady } from '../street-objects.js?v=aaa9ac7a';
+import { rockReady, treeReady } from '../street-objects.js?v=0073b6e8';
 import { quoteTrantCare } from '../trant-care.js?v=708f30ee';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=604806de';
 import { piggyNibbleRefusal } from '../animal-mood.js?v=c8cc8797';
-import { resourceNodesFeature } from './resource-nodes-feature.js?v=c7449e63';
+import { resourceNodesFeature } from './resource-nodes-feature.js?v=70df47dc';
 import {
   ROCK_RESPAWN_MS,
   STOCK_NODE_VERBS,
@@ -160,7 +160,7 @@ import {
   visitorRock,
 } from '../yard-stock-mp.js?v=bb303620';
 import { standOnFeet } from '../sprite-feet.js?v=98e3e44a';
-import { nearestSurfaceY } from '../walk-surface.js?v=f5cfbda2';
+import { ANIMAL_SURFACE_REACH_PX, nearestSurfaceY } from '../walk-surface.js?v=d766de7d';
 import { answerWaitMs, offlineLine } from '../online-request.js?v=5fa7a635';
 import { askHome } from '../home-route.js?v=c847a705';
 
@@ -260,7 +260,10 @@ function createSession(engine, client) {
    * #1258: away from the home street an animal stands on the place's floors as the owner's page finds
    * them (animal-husbandry-feature surfaceAt: the nearest floor under it, from where it stands or you do).
    */
-  const surfaceAt = (x, refY) => nearestSurfaceY(engine.platforms, x, refY ?? engine.player?.y ?? groundY()) ?? engine.player?.y ?? groundY();
+  const surfaceAt = (x, refY, opts) => {
+    const y = refY ?? engine.player?.y ?? groundY();
+    return nearestSurfaceY(engine.platforms, x, y, opts) ?? y;
+  };
   /** An id as the server and site name it ("b:…" in the back yard). */
   const wireId = (id) => `${visit?.prefix || ''}${id}`;
 
@@ -479,8 +482,14 @@ function createSession(engine, client) {
   function drawAnimal(row) {
     const state = visitorAnimalState(row, visit.view.mine);
     const sprite = animalSprite(row.classId);
-    sprite.x = row.x;
-    const ground = visit.place === 'street' ? groundY() : surfaceAt(row.x);
+    const stick = stickForClass(visit.view.sticks, row.classId);
+    const resolved = resolveAnimalBounds(row, { bounds: visit.bounds, worldLeft: engine.worldLeft, stick });
+    let x = row.x;
+    if (resolved.yardSide && resolved.wall != null && x >= resolved.wall) {
+      x = Math.round(resolved.wall - YARD_WALL_GAP);
+    }
+    sprite.x = x;
+    const ground = visit.place === 'street' ? groundY() : surfaceAt(x, resolved.spawnRefY);
     sprite.y = row.classId === 'npc_butterfly' ? ground - 90 : ground;
     engine.entityLayer.addChild(sprite);
     const label = { npc_piggy: 'Piggy', npc_chicken: 'Chicken', npc_butterfly: 'Butterfly' }[row.classId];
@@ -493,8 +502,16 @@ function createSession(engine, client) {
       state,
       yardVisit: { kind: 'animal', id: row.id },
     });
-    // Ticket 99: its own walk, the one the owner's game draws (js/yard-wander.js: its id, spot and stick).
-    const walk = { id: row.id, classId: row.classId, homeX: row.homeX ?? row.x, stick: stickForClass(visit.view.sticks, row.classId), worldW: engine.worldW, wall: visit.wall };
+    // Ticket 99 / #1321: its own walk, the one the owner's game draws (js/yard-wander.js: its id, spot, stick, worldLeft and wall).
+    const walk = {
+      id: row.id,
+      classId: row.classId,
+      homeX: row.homeX ?? row.x,
+      stick,
+      worldLeft: resolved.worldLeft,
+      worldW: engine.worldW,
+      wall: resolved.wall,
+    };
     visit.animals.set(row.id, { id: row.id, classId: row.classId, state, sprite, target, walk, drive: { holdUntil: 0 }, snap: animalUses(row.classId, state) });
   }
 
@@ -502,9 +519,12 @@ function createSession(engine, client) {
     clearVisit();
     const place = Object.hasOwn(PLACE_PREFIX, view.place) ? view.place : 'street';
     const back = place === 'yard';
-    // G1225: in the house the back yard's animals keep to the yard, behind the wall at the house's left end.
+    // G1225 / #1321: in split home scenes (house back yard, treehouse yard, apartment balcony), animals keep to their side of the wall.
+    const queriedBounds = engine.query?.('homeAnimalBounds', engine) ?? null;
     const roomX = back ? Number(engine.query?.('homeVisitHere', engine)?.roomX) || 0 : 0;
-    visit = { owner: view.owner, name, tsid, view, place, prefix: PLACE_PREFIX[place] || '', groundY: back ? BACK_YARD_GROUND_Y : STREET_GROUND_Y, wall: roomX > 0 ? roomX + YARD_WALL_DX : null, idsKey: yardIdsKey(view), plots: new Map(), trees: new Map(), animals: new Map(), rocks: new Map(), nodes: new Map(), fixtures: [], fixturesKey: '' };
+    const fallbackWall = engine.query?.('homeAnimalWall', engine) ?? (roomX > 0 ? roomX + YARD_WALL_DX : null);
+    const bounds = queriedBounds || (fallbackWall != null ? { left: Number(engine.worldLeft) || 0, wall: fallbackWall, yardFloorY: back ? BACK_YARD_GROUND_Y : null } : null);
+    visit = { owner: view.owner, name, tsid, view, place, prefix: PLACE_PREFIX[place] || '', groundY: back ? BACK_YARD_GROUND_Y : STREET_GROUND_Y, wall: bounds?.wall ?? null, bounds, idsKey: yardIdsKey(view), plots: new Map(), trees: new Map(), animals: new Map(), rocks: new Map(), nodes: new Map(), fixtures: [], fixturesKey: '' };
     const hx = houseX(view);
     // #883: each row where the owner's game stands it (a stored rx its yard rules settle elsewhere).
     const shifts = yardRowShifts(view.cult?.items, yardState(view));
@@ -1390,8 +1410,14 @@ function createSession(engine, client) {
         nowMs,
         dtMs,
         held,
-        // #1258: away from the street, the place's floors as the owner's page finds them.
-        groundAt: visit.place === 'street' ? () => groundY() : (x, y) => surfaceAt(x, a.classId === 'npc_butterfly' ? undefined : y),
+        // #1258 / #1321: away from the street, the place's floors as the owner's page finds them, capped for walking animals.
+        groundAt: visit.place === 'street'
+          ? () => groundY()
+          : (x, y) => surfaceAt(
+            x,
+            a.classId === 'npc_butterfly' ? undefined : y,
+            a.classId === 'npc_butterfly' ? undefined : { maxDelta: ANIMAL_SURFACE_REACH_PX },
+          ),
       });
       if (chicken) {
         // The owner's page draws the same walk, so both see the same idle state at the same frame.
