@@ -110,16 +110,20 @@ export function skyFollowsClock(street, { interior = false, on = true } = {}) {
 
 /**
  * PURE: where the avatar stands in a home scene whose place is `scenePlace` (HOME_PLACES): the
- * house scene ('yard') is the back yard left of the house's edge `houseX` and the room from there
- * on, an apartment ('balcony') the balcony left of its room's `houseX` (#1044); `outsideX`, where a
- * scene's open air ends short of its room's x (the background's own `outsideX`), takes the place of
- * `houseX`. Any other place is itself. Null for a scene that is not a home.
+ * house scene ('yard') is the back yard left of the house's edge `houseX` or over its roof line
+ * `roofY` (#1300) and the room from there on, an apartment ('balcony') the balcony left of its
+ * room's `houseX` (#1044); `outsideX`, where a scene's open air ends short of its room's x (the
+ * background's own `outsideX`), takes the place of `houseX`. Any other place is itself. Null for
+ * a scene that is not a home.
  */
-export function homePlaceAt(scenePlace, { houseX, x, outsideX } = {}) {
+export function homePlaceAt(scenePlace, { houseX, x, y, outsideX, roofY } = {}) {
   if (typeof scenePlace !== 'string') return null;
   if (!SPLIT_PLACES.has(scenePlace)) return scenePlace;
   const edge = Number.isFinite(outsideX) ? outsideX : houseX;
-  return Number.isFinite(edge) && Number.isFinite(x) && x < edge ? scenePlace : 'room';
+  if (!Number.isFinite(edge)) return 'room';
+  if (Number.isFinite(x) && x < edge) return scenePlace;
+  if (Number.isFinite(roofY) && Number.isFinite(y) && y <= roofY) return scenePlace;
+  return 'room';
 }
 
 /**

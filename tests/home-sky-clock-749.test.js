@@ -186,7 +186,7 @@ describe('#749 at home: the game hands the home scenes to the clock sky', () => 
   });
   it('in the house the world tint follows where you stand (the yard outdoors, the room indoors)', () => {
     const apply = game.slice(game.indexOf('function applySkyClock('), game.indexOf('const ATMOSPHERE_EASE_MS'));
-    assert.match(apply, /homePlaceAt\(currentStreet\?\.homePlace, \{ houseX: view\.houseX, outsideX: view\.outsideX, x: player\?\.x \}\)/);
+    assert.match(apply, /homePlaceAt\(currentStreet\?\.homePlace, \{ houseX: view\.houseX, outsideX: view\.outsideX, roofY: view\.room\?\.roofY, x: player\?\.x, y: player\?\.y \}\)/);
     assert.match(apply, /skyClock\.place === place/);
   });
 });
