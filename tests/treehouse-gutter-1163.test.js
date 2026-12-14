@@ -57,16 +57,20 @@ describe('#1163 the treehouse yard has no gutter', () => {
     const scene = treehouseScene();
     const starts = range(-500, Y.right - 10, 20).map((x) => ({ x, y: Y.floorY }));
     const runs = sweepJumps(scene, { starts });
-    const through = runs.filter((r) => r.upThrough.includes('home-floor'));
+    const deckIds = ['treehouse-door-porch', 'treehouse-door-ramp', 'home-floor'];
+    const through = runs.filter((r) => r.upThrough.some((id) => deckIds.includes(id)));
     assert.deepEqual(
       through.slice(0, 5).map((r) => `from ${r.start.x} key ${r.dir} x${r.mult}: ended ${r.end.x},${r.end.y}`),
       [],
       `${through.length} of ${runs.length} yard runs came up through the deck into the room`,
     );
     // The way in stays the landing and its round door: off the landing onto the deck, and the deck back out.
-    const deck = scene.platforms.find((p) => p.id === 'home-floor');
-    assert.ok(deck.pcPerm === null && deck.pc_perm === null, 'solid both ways, as a house\'s attic floor');
-    const inward = walk(scene, { start: { x: -60, y: DECK }, dir: 1 });
+    for (const id of deckIds) {
+      const seg = scene.platforms.find((p) => p.id === id);
+      assert.ok(seg && seg.pcPerm === null && seg.pc_perm === null, `${id}: solid both ways, as a house's attic floor`);
+    }
+    const doorY = DECK + TREEHOUSE.back.doorDip;
+    const inward = walk(scene, { start: { x: -60, y: doorY }, dir: 1 });
     assert.ok(inward.x > 300 && inward.y === DECK, `the landing walks in through the round door (${inward.x},${inward.y})`);
     const out = walk(scene, { start: { x: 300, y: DECK }, dir: -1, frames: 120 });
     assert.ok(out.x < 0, `and the deck walks back out onto the landing (${out.x},${out.y})`);
@@ -83,11 +87,30 @@ describe('#1163 the treehouse yard has no gutter', () => {
     assert.equal(trunk.x, Y.right);
     assert.equal(trunk.y, DECK, 'from the deck line');
     assert.equal(trunk.y + trunk.h, Y.bottom, 'to the scene foot');
-    const right = walk(scene, { start: { x: 200, y: DECK }, dir: 1 });
-    assert.ok(right.x > Y.right + 100 && right.y === DECK, `the deck walks right over the trunk (${right.x},${right.y})`);
+    const doorY = DECK + TREEHOUSE.back.doorDip;
+    const right = walk(scene, { start: { x: 80, y: doorY }, dir: 1 });
+    assert.ok(right.x > Y.right + 100 && right.y === DECK, `the doorway porch walks right up onto the deck and over the trunk (${right.x},${right.y})`);
     const left = walk(scene, { start: { x: 700, y: DECK }, dir: -1 });
-    assert.ok(left.x < Y.right - 100 && left.y === DECK, `and back left (${left.x},${left.y})`);
+    assert.ok(left.x < TREEHOUSE.back.porchEnd && left.y === doorY, `and back left down onto the doorway porch (${left.x},${left.y})`);
     const yard = walk(scene, { start: { x: 100, y: Y.floorY }, dir: 1 });
     assert.ok(yard.x < Y.right && yard.x > Y.right - 5 && yard.y === Y.floorY, `the yard floor walks up to the trunk (${yard.x},${yard.y})`);
+  });
+
+  it('a Ground treehouse walks smoothly both ways across the doorway dip and ramp', () => {
+    setTreehouseGround(true);
+    try {
+      const groundScene = {
+        platforms: treehouseFloorLines(DECK, true),
+        barriers: treehouseYardWalls(DECK, true),
+        bounds: { l: 0, t: 0, r: TREEHOUSE.width, b: Y.bottom },
+        worldL: Y.left,
+      };
+      const intoRoom = walk(groundScene, { start: { x: -120, y: DECK }, dir: 1, frames: 150 });
+      assert.ok(intoRoom.x > TREEHOUSE.back.rampEnd && intoRoom.y === DECK, `walks from ground yard through doorway dip into room (${intoRoom.x},${intoRoom.y})`);
+      const outToYard = walk(groundScene, { start: { x: 420, y: DECK }, dir: -1, frames: 150 });
+      assert.ok(outToYard.x < TREEHOUSE.back.groundRampStart && outToYard.y === DECK, `walks from room down through doorway dip out into yard (${outToYard.x},${outToYard.y})`);
+    } finally {
+      setTreehouseGround(false);
+    }
   });
 });

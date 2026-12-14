@@ -388,7 +388,15 @@ export const TREEHOUSE = Object.freeze({
     wallX: 60,
     ledge: Object.freeze({ sprite: 'platform_branch_boards_01_g1', w: 596, h: 184, scale: 1.3, joinX: 0, joinFx: 0.45 }),
     stepX: -40,
-    door: Object.freeze({ x: 68, y: 626, w: 110, h: 200 }),
+    door: Object.freeze({ x: 68, y: 656, w: 110, h: 200 }),
+    /** Doorway porch dip below floorY: the art's left porch slab spans y 638..664 (mid 650) across the arched door. */
+    doorDip: 30,
+    /** World x where the flat doorway porch ends and ramps smoothly up onto the wider main deck. */
+    porchEnd: 220,
+    /** World x where the doorway ramp rejoins the main deck at floorY. */
+    rampEnd: 350,
+    /** Ground treehouse: world x where the yard floor begins sloping down into the doorway porch. */
+    groundRampStart: -40,
   }),
   /**
    * The far forest behind the yard (round 3's open air, kept as the backdrop): the sky fades into a haze,
@@ -724,14 +732,19 @@ export function treehouseInside(floorY = 620, steps = 96) {
  * PURE.
  */
 export function treehouseFloorLines(floorY = 620, ground = groundHere) {
+  const B = TREEHOUSE.back;
+  const doorY = floorY + B.doorDip;
   const L = treehouseLedge(floorY);
   const Y = treehouseYard(ground);
   const ledge = [];
-  // Lane treeq: a Ground treehouse has no landing: the yard's floor runs on into the room's.
+  // Lane treeq: a Ground treehouse has no landing: the yard's floor runs on into the room's, dipping onto the left door porch.
   if (ground) {
     return [
-      { id: 'home-floor', x1: 0, y1: floorY, x2: TREEHOUSE.width, y2: floorY, pc_perm: -1 },
-      { id: 'treehouse-yard-floor', x1: Y.left, y1: Y.floorY, x2: 0, y2: Y.floorY, pc_perm: -1, item_perm: -1 },
+      { id: 'treehouse-door-porch', x1: 0, y1: doorY, x2: B.porchEnd, y2: doorY, pc_perm: -1 },
+      { id: 'treehouse-door-ramp', x1: B.porchEnd, y1: doorY, x2: B.rampEnd, y2: floorY, pc_perm: -1 },
+      { id: 'home-floor', x1: B.rampEnd, y1: floorY, x2: TREEHOUSE.width, y2: floorY, pc_perm: -1 },
+      { id: 'treehouse-yard-ramp', x1: B.groundRampStart, y1: Y.floorY, x2: 0, y2: doorY, pc_perm: -1, item_perm: -1 },
+      { id: 'treehouse-yard-floor', x1: Y.left, y1: Y.floorY, x2: B.groundRampStart, y2: Y.floorY, pc_perm: -1, item_perm: -1 },
     ];
   }
   // Round 3/4: the back ledge along the branch boards' top, out past the round door; since lane treeyard
@@ -743,9 +756,13 @@ export function treehouseFloorLines(floorY = 620, ground = groundHere) {
   }
   // #1163 (Austin 2026-12-10: "Solid from below"): the deck holds from below too, as a house's attic floor,
   // so a jump from the yard under it stops at its underside: the way in is the landing and its round door.
+  // Across the left arched door (0..porchEnd) the walk line dips onto the doorway porch slab (doorY), then
+  // ramps smoothly up (porchEnd..rampEnd) onto the main deck at floorY.
   return [
     ...ledge,
-    { id: 'home-floor', x1: 0, y1: floorY, x2: TREEHOUSE.width, y2: floorY, pc_perm: null, pcPerm: null },
+    { id: 'treehouse-door-porch', x1: 0, y1: doorY, x2: B.porchEnd, y2: doorY, pc_perm: null, pcPerm: null },
+    { id: 'treehouse-door-ramp', x1: B.porchEnd, y1: doorY, x2: B.rampEnd, y2: floorY, pc_perm: null, pcPerm: null },
+    { id: 'home-floor', x1: B.rampEnd, y1: floorY, x2: TREEHOUSE.width, y2: floorY, pc_perm: null, pcPerm: null },
     { id: 'treehouse-yard-floor', x1: Y.left, y1: Y.floorY, x2: Y.right, y2: Y.floorY, pc_perm: -1, item_perm: -1 },
   ];
 }
@@ -825,14 +842,15 @@ export const TREEHOUSE_BOARDS_NATIVE_H = 184.2;
  */
 export function treehouseLedge(floorY = 620) {
   const L = TREEHOUSE.back.ledge;
+  const doorY = floorY + TREEHOUSE.back.doorDip;
   const w = Math.round(L.w * L.scale);
   const h = Math.round(L.h * L.scale);
   const k = (L.h / TREEHOUSE_BOARDS_NATIVE_H) * L.scale;
   const up = (fx) => Math.round((TREEHOUSE_PORCH_LINE.find(([f]) => f === fx)?.[1] || 0) * k);
   const x = Math.round(L.joinX - (L.joinFx - 0.5) * w);
-  const y = floorY + up(L.joinFx);
+  const y = doorY + up(L.joinFx);
   const line = TREEHOUSE_PORCH_LINE.filter(([fx]) => fx <= L.joinFx).map(([fx, u]) => ({ x: Math.round(x + (fx - 0.5) * w), y: y - Math.round(u * k) }));
-  if (line[line.length - 1].x !== 0) line.push({ x: 0, y: floorY });
+  if (line[line.length - 1].x !== 0) line.push({ x: 0, y: doorY });
   return { sprite: L.sprite, x, y, w, h, line, endX: line[0].x };
 }
 

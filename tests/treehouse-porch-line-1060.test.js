@@ -115,12 +115,13 @@ describe("#1060: the treehouse's back ledge stands on the same line, and its dro
   it('its line runs from the ragged end in to the deck, on the boards\' face, the deck\'s floor at the join', () => {
     const L = treehouseLedge(620);
     const S = TREEHOUSE.back.ledge;
+    const doorY = 620 + TREEHOUSE.back.doorDip;
     const k = (S.h / TREEHOUSE_BOARDS_NATIVE_H) * S.scale;
     assert.equal(L.line.at(-1).x, 0);
-    assert.equal(L.line.at(-1).y, 620);
+    assert.equal(L.line.at(-1).y, doorY);
     const used = TREEHOUSE_PORCH_LINE.filter(([fx]) => fx <= S.joinFx);
     used.forEach(([, up], i) => assert.ok(Math.abs(L.y - L.line[i].y - up * k) <= 1, `point ${i}`));
-    assert.ok(L.line.every((p) => p.y >= 618 && p.y - 620 <= 80), 'never over the deck, the ragged end at most 80 px down');
+    assert.ok(L.line.every((p) => p.y >= doorY - 2 && p.y - doorY <= 80), 'never over the doorway porch, the ragged end at most 80 px down');
     assert.equal(treehouseLedgeY(L.endX - 1), null, 'past the ragged end: nothing under you');
     // Lane treeyard: off the end you fall clear, down to the yard's floor (nothing else under the landing's end).
     const under = treehouseFloorLines(620).filter((l) => Math.min(l.x1, l.x2) <= L.endX - 50 && Math.max(l.x1, l.x2) >= L.endX - 50);

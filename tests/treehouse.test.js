@@ -708,8 +708,19 @@ describe('QA links (solo only)', () => {
 });
 describe('the room: walk lines, walls, the door out and furniture', () => {
   it('one deck at the house floor, walk limits inside the art, furniture between them', () => {
+    const B = TREEHOUSE.back;
+    const doorY = INTERIOR.floorY + B.doorDip;
     const lines = treehouseFloorLines(INTERIOR.floorY);
-    assert.deepEqual(lines.filter((l) => !l.id.startsWith('treehouse-back-ledge-') && l.id !== 'treehouse-yard-floor').map((l) => [l.id, l.x1, l.y1, l.x2, l.y2]), [['home-floor', 0, 620, TREEHOUSE.width, 620]]);
+    assert.deepEqual(
+      lines.filter((l) => !l.id.startsWith('treehouse-back-ledge-') && l.id !== 'treehouse-yard-floor').map((l) => [l.id, l.x1, l.y1, l.x2, l.y2]),
+      [
+        ['treehouse-door-porch', 0, doorY, B.porchEnd, doorY],
+        ['treehouse-door-ramp', B.porchEnd, doorY, B.rampEnd, INTERIOR.floorY],
+        ['home-floor', B.rampEnd, INTERIOR.floorY, TREEHOUSE.width, INTERIOR.floorY],
+      ],
+    );
+    // The doorway porch dips onto the art's left porch slab (world y 638 back edge to 664 front lip).
+    assert.ok(doorY > 638 && doorY < 664, `doorway porch ${doorY} sits on the porch slab (638..664)`);
     assert.ok(TREEHOUSE.walkLeft >= 0 && TREEHOUSE.walkRight <= TREEHOUSE.artW, 'walls inside the art');
     assert.ok(TREEHOUSE.door.x > TREEHOUSE.walkRight - 20 && TREEHOUSE.door.x < TREEHOUSE.artW, 'the door at the walk line\'s end');
     assert.ok(TREEHOUSE.arriveX > TREEHOUSE.walkLeft && TREEHOUSE.arriveX < TREEHOUSE.walkRight, 'in by the door, on the deck');
@@ -782,7 +793,7 @@ describe('the open back (round 3) and the garden yard (lane treeyard): the landi
     assert.ok(manifest.has(L.sprite));
     assert.equal(ledge[0].x1, L.endX);
     assert.ok(L.endX < B.wallX - 250, 'well out past the round wall');
-    assert.deepEqual([ledge.at(-1).x2, ledge.at(-1).y2], [0, 620], "joins the deck's floor at its end");
+    assert.deepEqual([ledge.at(-1).x2, ledge.at(-1).y2], [0, 620 + B.doorDip], "joins the doorway porch's floor at its end");
     for (let i = 1; i < ledge.length; i += 1) assert.equal(ledge[i].x1, ledge[i - 1].x2, 'one walk line, no gaps');
     for (const l of ledge) assert.ok(Math.abs(l.y2 - l.y1) <= 0.9 * Math.abs(l.x2 - l.x1), `${l.id}: walkable`);
     assert.ok(L.x - L.w / 2 < L.endX && L.x + L.w / 2 > 0, 'the boards drawn under the whole line');
@@ -872,7 +883,7 @@ describe('the open back (round 3) and the garden yard (lane treeyard): the landi
     hx.player = { x: TREEHOUSE.walkLeft, y: 620, vx: 0, vy: 0 };
     const scene = homesFeature.homeScene('interior', hx);
     const t = scene.spawnTargets();
-    assert.ok(Math.abs(t.backDoor.sprite.x - TREEHOUSE.walkLeft) < 100 && Math.abs(t.backDoor.sprite.y - 620) <= 10, 'the round door by the left end');
+    assert.ok(Math.abs(t.backDoor.sprite.x - TREEHOUSE.walkLeft) < 100 && Math.abs(t.backDoor.sprite.y - (620 + B.doorDip)) <= 10, 'the round door by the left end');
     assert.ok(Math.abs(t.door.sprite.x - TREEHOUSE.walkRight) < 100 && Math.abs(t.door.sprite.y - 620) <= 10, 'the door out by the right end');
     assert.ok(Math.abs(t.backDoor.sprite.x - 68) < 60, "over the art's round door (x 20-115)");
     assert.deepEqual(homesFeature.verbsFor(t.backDoor, hx).map((v) => v.id), ['treehouse_back']);
@@ -892,9 +903,12 @@ describe('the open back (round 3) and the garden yard (lane treeyard): the landi
     assert.equal(G.steps, null, 'no steps down a tree');
     assert.deepEqual(G.pieces.map((p) => [p.s, p.x, p.y - (G.floorY - Y.floorY)]), Y.pieces.map((p) => [p.s, p.x, p.y]), 'every piece raised with it');
     const lines = treehouseFloorLines(620, true);
-    assert.deepEqual(lines.map((l) => l.id), ['home-floor', 'treehouse-yard-floor'], 'no landing');
+    assert.deepEqual(lines.map((l) => l.id), ['treehouse-door-porch', 'treehouse-door-ramp', 'home-floor', 'treehouse-yard-ramp', 'treehouse-yard-floor'], 'no landing; dips cleanly onto the doorway porch');
     const yard = lines.find((l) => l.id === 'treehouse-yard-floor');
-    assert.deepEqual([yard.x1, yard.y1, yard.x2, yard.y2], [Y.left, 620, 0, 620], "one floor on into the room's");
+    assert.deepEqual([yard.x1, yard.y1, yard.x2, yard.y2], [Y.left, 620, B.groundRampStart, 620], 'flat yard up to the doorway approach');
+    const yardRamp = lines.find((l) => l.id === 'treehouse-yard-ramp');
+    assert.deepEqual([yardRamp.x1, yardRamp.y1, yardRamp.x2, yardRamp.y2], [B.groundRampStart, 620, 0, 620 + B.doorDip], 'dips from yard into doorway porch');
+    assert.ok(Math.abs(yardRamp.y2 - yardRamp.y1) <= 0.9 * Math.abs(yardRamp.x2 - yardRamp.x1), 'ground doorway approach is walkable');
     assert.deepEqual(treehouseYardWalls(620, true).map((w) => w.id), ['treehouse-yard-left', 'treehouse-right-wall'], 'no trunk under the deck');
     // Your treehouse is a Ground one: the scene, the round door, where you stand out there.
     assert.equal(await homesFeature.enterTreehouse({ street: 'GTRTS1100BLOCK1', x: -1283, label: 'Tii Street Treehouses' }, homeEngine()), true);
