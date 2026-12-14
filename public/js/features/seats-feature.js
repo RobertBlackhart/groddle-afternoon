@@ -290,7 +290,11 @@ function verbsFor(target, engine) {
   return rows;
 }
 
-function runVerb(target, verbId, engine) {
+/**
+ * A seat verb on a piece. `fromCommand`: /sit, /lie or /nap picked it (runSeatCommand), so the
+ * first sit's tip leaves out the /sit hint (lane hints: only a Sit you clicked names /sit).
+ */
+function runVerb(target, verbId, engine, { fromCommand = false } = {}) {
   const e = seatOf(target);
   if (!e) return false;
   if (verbId === STAND_VERB.id) {
@@ -327,7 +331,9 @@ function runVerb(target, verbId, engine) {
   liftOverFront(engine, e.row);
   if (!tipShown) {
     tipShown = true;
-    engine.toast?.(SIT_LIE_TEXT.standTip, 2600);
+    // Lane hints: a Sit you clicked also says /sit sits you anywhere (players asked how to sit with nothing to click).
+    const clickedSit = !fromCommand && v?.verb === 'sit';
+    engine.toast?.(clickedSit ? SIT_LIE_TEXT.sitAnywhereTip : SIT_LIE_TEXT.standTip, clickedSit ? 4200 : 2600);
   }
   return true;
 }
@@ -589,7 +595,7 @@ function runSeatCommand(verb, engine) {
   else if (plan.ground) out = { ok: sitOnGround(engine), how: 'ground', line: '' };
   else {
     const e = drawn.get(plan.seat);
-    runVerb(e?.target, plan.verbId, engine);
+    runVerb(e?.target, plan.verbId, engine, { fromCommand: true });
     const s = engine.playerSeat?.();
     out = { ok: Boolean(s && s.id === plan.seat), how: `seat:${plan.seat}`, line: '' };
   }

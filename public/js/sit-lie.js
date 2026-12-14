@@ -75,6 +75,11 @@ export const SEAT_VERBS = Object.freeze([
 
 export const SIT_LIE_TEXT = Object.freeze({
   standTip: 'Jump or walk off to get up.',
+  /**
+   * Lane hints (a player in live chat, 2026-12-13: how to sit where there is nothing to click): the
+   * first Sit on a seat you clicked also says /sit works anywhere (on the ground where you stand).
+   */
+  sitAnywhereTip: 'Jump or walk off to get up. Type /sit to sit anywhere.',
   /** Sit's tip while you sit (lane sitflip): Sit again turns you round. */
   turnTip: 'Face the other way',
   napMood: (n) => `A nice nap: +${n} mood`,

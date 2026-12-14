@@ -217,8 +217,9 @@ export function commandsGuide() {
     short: 'Chat commands',
     answer: 'Type a command at the start of a chat message, such as /home to go home or /stuck to get unstuck. Here is each one, and when it says no.',
     icon: 'item:bag_butler',
-    words: 'chat commands command slash commands slash help stuck unstuck sit lie nap stand',
-    queries: ['chat commands', 'slash commands', 'commands', 'unstuck'],
+    // Lane hints (live chat 2026-12-13, how to sit with nothing to click): "sit down" and "sit on the ground" find /sit here.
+    words: 'chat commands command slash commands slash help stuck unstuck sit sitting down ground floor anywhere lie nap stand',
+    queries: ['chat commands', 'slash commands', 'commands', 'unstuck', 'sit down', 'sit on the ground'],
     parts: [
       { h: 'How to use them', p: [
         'Start a chat message with the command and send it. It goes to the game, not to the street, so nobody else sees it.',
