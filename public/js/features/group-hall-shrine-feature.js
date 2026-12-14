@@ -86,12 +86,22 @@ function hallHere(engine) {
   return job && HALL_SHRINE_SPOTS[job] ? job : '';
 }
 
+const LOT_JOB_BY_BODY = new Map();
+for (const [job, row] of Object.entries(HALL_STREET_JOBS)) {
+  const body = String(row?.lot || '').slice(1);
+  if (body && HALL_SHRINE_SPOTS[job] && !LOT_JOB_BY_BODY.has(body)) LOT_JOB_BY_BODY.set(body, job);
+}
+let lastLotTsid = null;
+let lastLotJob = '';
+
 /** The hall job whose lot stands on the street here ('' elsewhere). */
 function lotHere(engine) {
-  const t = String(engine?.streetTsid || '').slice(1);
-  if (!t) return '';
-  for (const [job, row] of Object.entries(HALL_STREET_JOBS)) if (row.lot.slice(1) === t && HALL_SHRINE_SPOTS[job]) return job;
-  return '';
+  const tsid = engine?.streetTsid || '';
+  if (tsid === lastLotTsid) return lastLotJob;
+  lastLotTsid = tsid;
+  if (!tsid) return (lastLotJob = '');
+  const t = String(tsid).slice(1);
+  return (lastLotJob = (t ? LOT_JOB_BY_BODY.get(t) || '' : ''));
 }
 
 /** The owning group of hall `job` ({ id, name }), or null. */

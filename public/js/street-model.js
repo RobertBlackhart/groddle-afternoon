@@ -188,14 +188,26 @@ const barrierCache = new WeakMap();
  * pc_perm null or -1), fromRight the reverse (null or 1). pc_perm 0 is open.
  * @param {StreetData} street
  */
+const EMPTY_BARRIERS = Object.freeze([]);
+
 export function barriersScreen(street) {
-  if (!street || typeof street !== 'object') return [];
+  if (!street || typeof street !== 'object') return EMPTY_BARRIERS;
+  const raw = street.barriers;
+  if (!raw || raw.length === 0) return EMPTY_BARRIERS;
   // Location events and quest rooms open and close walls (pc_perm) at runtime.
-  const sig = (street.barriers || []).map((w) => w?.pc_perm).join(',');
   const cached = barrierCache.get(street);
-  if (cached && cached.sig === sig) return cached.list;
+  if (cached && cached.perms.length === raw.length) {
+    let same = true;
+    for (let i = 0; i < raw.length; i += 1) {
+      if (cached.perms[i] !== raw[i]?.pc_perm) { same = false; break; }
+    }
+    if (same) return cached.list;
+  }
+  const perms = new Array(raw.length);
   const out = [];
-  for (const w of street.barriers || []) {
+  for (let i = 0; i < raw.length; i += 1) {
+    const w = raw[i];
+    perms[i] = w?.pc_perm;
     if (!w || !Number.isFinite(w.h) || w.h === 0 || w.pc_perm === 0) continue;
     const top = worldToScreen(street, w.x, w.y);
     const bot = worldToScreen(street, w.x, w.y + w.h);
@@ -208,7 +220,7 @@ export function barriersScreen(street) {
       fromRight: w.pc_perm !== -1,
     });
   }
-  barrierCache.set(street, { sig, list: out });
+  barrierCache.set(street, { perms, list: out });
   return out;
 }
 
@@ -733,12 +745,34 @@ export const FRAME_DT_CAP = 2.5;
  * @param {number} [vy=0]
  * @param {number} [snap=12]
  */
+export function resolveGroundY(platforms, feetX, feetY, vy = 0, snap = 12) {
+  let found = false;
+  let bestY = Infinity;
+  // Plus a little for the surface's own slope between last frame's x and this one.
+  const reach = vy > 0 ? Math.max(snap, vy * FRAME_DT_CAP + 8) : snap;
+  for (let i = 0; i < platforms.length; i += 1) {
+    const p = platforms[i];
+    if (!isStandable(p)) continue;
+    const y = platformYAt(p, feetX);
+    if (y == null) continue;
+    // Only consider platforms at or below feet when falling / standing
+    if (vy >= 0 && feetY <= y + reach && feetY >= y - 40) {
+      if (y < bestY) {
+        bestY = y;
+        found = true;
+      }
+    }
+  }
+  return found ? bestY : null;
+}
+
 export function resolveGround(platforms, feetX, feetY, vy = 0, snap = 12) {
   let best = null;
   let bestY = Infinity;
   // Plus a little for the surface's own slope between last frame's x and this one.
   const reach = vy > 0 ? Math.max(snap, vy * FRAME_DT_CAP + 8) : snap;
-  for (const p of platforms) {
+  for (let i = 0; i < platforms.length; i += 1) {
+    const p = platforms[i];
     if (!isStandable(p)) continue;
     const y = platformYAt(p, feetX);
     if (y == null) continue;

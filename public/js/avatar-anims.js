@@ -227,13 +227,17 @@ export const ANIM_FPS = 30;
 export const LAND_LIMIT_PERC = 0.3;
 export const CLOSE_LIMIT_PERC = 0.3;
 
+const FRAME_REF_MAP = new Map();
+for (const [sheet, frames] of Object.entries(SHEET_FRAMES)) {
+  for (let index = 0; index < frames.length; index += 1) {
+    const fn = frames[index];
+    if (!FRAME_REF_MAP.has(fn)) FRAME_REF_MAP.set(fn, Object.freeze({ sheet, index }));
+  }
+}
+
 /** { sheet, index } for a swf frame number, or null. */
 export function frameRef(fn) {
-  for (const [sheet, frames] of Object.entries(SHEET_FRAMES)) {
-    const index = frames.indexOf(fn);
-    if (index >= 0) return { sheet, index };
-  }
-  return null;
+  return FRAME_REF_MAP.get(fn) || null;
 }
 
 /**

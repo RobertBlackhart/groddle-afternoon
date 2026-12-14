@@ -58,20 +58,28 @@ export function settleOnDevice(exact, previous, resolution = 1, dir = 0) {
  * previous frame's { rest, dir }. Returns { value, rest, dir }: `dir` is the direction of travel,
  * kept while resting so the layers snap the same way every resting frame.
  */
-export function easeCameraAxis(current, target, alpha, resolution = 1, last = { rest: false, dir: 0 }) {
+function writeAxis(out, value, rest, dir) {
+  if (!out) return { value, rest, dir };
+  out.value = value;
+  out.rest = rest;
+  out.dir = dir;
+  return out;
+}
+
+export function easeCameraAxis(current, target, alpha, resolution = 1, last = { rest: false, dir: 0 }, out = null) {
   const to = finite(target);
   const r = density(resolution);
-  if (!Number.isFinite(current)) return { value: snapToDevice(to, r), rest: true, dir: 0 };
+  if (!Number.isFinite(current)) return writeAxis(out, snapToDevice(to, r), true, 0);
   const dirKept = last?.dir > 0 ? 1 : last?.dir < 0 ? -1 : 0;
   if (last?.rest && Math.abs(to - current) < 1 / r - EPS) {
-    return { value: snapToDevice(current, r), rest: true, dir: dirKept };
+    return writeAxis(out, snapToDevice(current, r), true, dirKept);
   }
   const gap = to - current;
   const dir = gap > 0 ? 1 : gap < 0 ? -1 : dirKept;
   const share = Math.min(1, Math.max(0, finite(alpha)));
   const next = current + gap * share;
-  if (Math.abs(to - next) <= CAMERA_REST_DEVICE_PX / r) return { value: settleOnDevice(next, current, r, dir), rest: true, dir };
-  return { value: next, rest: false, dir };
+  if (Math.abs(to - next) <= CAMERA_REST_DEVICE_PX / r) return writeAxis(out, settleOnDevice(next, current, r, dir), true, dir);
+  return writeAxis(out, next, false, dir);
 }
 
 /**

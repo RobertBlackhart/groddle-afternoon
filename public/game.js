@@ -16789,6 +16789,24 @@ function avatarOnRoot() {
  * skips (their render and entityLayer.filters bounds walks).
  * `_force` is kept for the callers that frame another view (engine.viewAt); every pass is full.
  */
+/**
+ * Sleep looping AnimatedSprites while culled off-screen so PIXI.Ticker.shared stops ticking
+ * invisible creatures/avatars. Toggling autoUpdate detaches from Ticker.shared while keeping
+ * `playing` intact, so gameplay calls to play()/stop() while off-screen are respected on return.
+ */
+function setCulledAnimSleep(node, culled) {
+  if (!(node instanceof PIXI.AnimatedSprite)) return;
+  if (culled) {
+    if (node.loop && node.autoUpdate) {
+      node._cullSleptAnim = true;
+      node.autoUpdate = false;
+    }
+  } else if (node._cullSleptAnim) {
+    node._cullSleptAnim = false;
+    if (!node.destroyed) node.autoUpdate = true;
+  }
+}
+
 function cullEntities(camX, camY, vpW, vpH, _force = false) {
   if (!entityLayer || entityLayer.destroyed) return;
   const children = entityLayer.children;
@@ -16823,13 +16841,33 @@ function cullEntities(camX, camY, vpW, vpH, _force = false) {
         const py = child.y + piece.y;
         const off = px < x0 || px > x1 || py < y0 || py > y1;
         if (piece.culled !== off) piece.culled = off;
+        setCulledAnimSleep(piece, off);
       }
       continue;
     }
     const out = child.x < x0 || child.x > x1 || child.y < y0 || child.y > y1;
     if (child.culled !== out) child.culled = out;
+    setCulledAnimSleep(child, out);
   }
 }
+
+let homeContextCache = null;
+const homeContextKey = {
+  inHome: null,
+  room: '',
+  place: null,
+  owned: null,
+  style: '',
+  houseSrc: null,
+  houseCfg: null,
+  lotHouseSrc: null,
+  retSrc: null,
+  retLabel: '',
+  destTsid: '',
+  destLabel: '',
+  destHubName: '',
+  unread: -1,
+};
 
 const engine = {
   PIXI,
@@ -17933,25 +17971,81 @@ const engine = {
   /** #827: a quest's own street or room here (not a Ticket to Paradise, a Party Space, a race, Crowns or Mayhem). */
   questInstanceHere: () => (anyTransientInstance() && !paradiseIsInstanced()) || engine.instanceHold === 'quest-instances',
   homeContext() {
-    return {
-      inHome: homeIsInstanced(),
-      room: homeState.room || 'street',
-      // #865, R34: which place (homePlaceHere): 'street', 'house', 'tower', 'apartment' or null.
-      place: homePlaceHere(),
-      owned: homeState.owned === true,
-      style: homeState.style || 'meadow',
-      // G796: the house on the home street (a copy: engine.setHomeHouse changes it). Austin 2026-12-11: the
-      // Customize window's try while it is open (tryHomeHouse), shown only here.
-      house: (homeHouseTrial || homeState.house) ? { ...(homeHouseTrial || homeState.house), config: { ...(homeHouseTrial || homeState.house).config } } : null,
-      // Austin 2026-12-04/05: your Quarter lot's own house when it is your picked house style (Customize your house).
-      lotHouse: homeState.lotHouse ? { ...homeState.lotHouse } : null,
-      returnLabel: homeState.returnLocation?.label || '',
-      // G328: where the home's way back leads (a visit to someone's home from yours returns there).
-      returnLocation: homeState.returnLocation ? { ...homeState.returnLocation } : null,
-      // GATESIGN: where the signpost's Back to Ur leads (the remembered street, else your arrival street).
-      wayOut: (({ tsid, label, hubName }) => ({ tsid, label, hubName }))(homeReturnDestination()),
-      unread: unreadMailCount(mailboxState, Date.now()),
-    };
+    const inHome = homeIsInstanced();
+    const room = homeState.room || 'street';
+    // #865, R34: which place (homePlaceHere): 'street', 'house', 'tower', 'apartment' or null.
+    const place = inHome ? homePlaceHere() : null;
+    const owned = homeState.owned === true;
+    const style = homeState.style || 'meadow';
+    const houseSrc = homeHouseTrial || homeState.house || null;
+    const houseCfg = houseSrc?.config || null;
+    const lotHouseSrc = homeState.lotHouse || null;
+    const retSrc = homeState.returnLocation || null;
+    const retLabel = retSrc?.label || '';
+    const unread = unreadMailCount(mailboxState, Date.now());
+    const held = features.query('homeReturnTo', retSrc, engine);
+    const back = held?.tsid ? held : retSrc;
+    const destApt = back?.apartment || null;
+    const destTsid = destApt ? destApt.street : (back?.tsid || STREET_INDEX.default);
+    const destMeta = destApt ? null : STREET_INDEX.streets?.[destTsid];
+    const destLabel = destApt ? destApt.label : (back?.label || destMeta?.label || 'Groddle');
+    const destHubName = destApt ? (destApt.hall || back?.hubName || '') : (back?.hubName || destMeta?.hubName || '');
+    if (
+      homeContextCache &&
+      homeContextKey.inHome === inHome &&
+      homeContextKey.room === room &&
+      homeContextKey.place === place &&
+      homeContextKey.owned === owned &&
+      homeContextKey.style === style &&
+      homeContextKey.houseSrc === houseSrc &&
+      homeContextKey.houseCfg === houseCfg &&
+      homeContextKey.lotHouseSrc === lotHouseSrc &&
+      homeContextKey.retSrc === retSrc &&
+      homeContextKey.retLabel === retLabel &&
+      homeContextKey.destTsid === destTsid &&
+      homeContextKey.destLabel === destLabel &&
+      homeContextKey.destHubName === destHubName &&
+      homeContextKey.unread === unread
+    ) {
+      return homeContextCache;
+    }
+    homeContextKey.inHome = inHome;
+    homeContextKey.room = room;
+    homeContextKey.place = place;
+    homeContextKey.owned = owned;
+    homeContextKey.style = style;
+    homeContextKey.houseSrc = houseSrc;
+    homeContextKey.houseCfg = houseCfg;
+    homeContextKey.lotHouseSrc = lotHouseSrc;
+    homeContextKey.retSrc = retSrc;
+    homeContextKey.retLabel = retLabel;
+    homeContextKey.destTsid = destTsid;
+    homeContextKey.destLabel = destLabel;
+    homeContextKey.destHubName = destHubName;
+    homeContextKey.unread = unread;
+    // G796: the house on the home street (a copy: engine.setHomeHouse changes it). Austin 2026-12-11: the
+    // Customize window's try while it is open (tryHomeHouse), shown only here.
+    const house = houseSrc ? Object.freeze({ ...houseSrc, config: Object.freeze({ ...houseSrc.config }) }) : null;
+    // Austin 2026-12-04/05: your Quarter lot's own house when it is your picked house style (Customize your house).
+    const lotHouse = lotHouseSrc ? Object.freeze({ ...lotHouseSrc }) : null;
+    // G328: where the home's way back leads (a visit to someone's home from yours returns there).
+    const returnLocation = retSrc ? Object.freeze({ ...retSrc }) : null;
+    // GATESIGN: where the signpost's Back to Ur leads (the remembered street, else your arrival street).
+    const wayOut = Object.freeze({ tsid: destTsid, label: destLabel, hubName: destHubName });
+    homeContextCache = Object.freeze({
+      inHome,
+      room,
+      place,
+      owned,
+      style,
+      house,
+      lotHouse,
+      returnLabel: retLabel,
+      returnLocation,
+      wayOut,
+      unread,
+    });
+    return homeContextCache;
   },
   /** GATESIGN: the Imagination menus' Back to world ({ tsid, label, hubName, tip, art, go }), or null out in the world. */
   homeWayOut: () => homeWayOut(),
@@ -20293,9 +20387,13 @@ function quoinResultCopy(result) {
   return `+${amount}`;
 }
 
+const _resolveGroundOpts = { street: null, fallback: 0 };
+
 /** The floor under the feet (js/avatar-step.js avatarGround, shared with the level builder's validator). */
 function resolveGround(px, py) {
-  return avatarGround(streetPlatforms, px, py, player?.vy ?? 0, { street: currentStreet, fallback: GROUND_Y });
+  _resolveGroundOpts.street = currentStreet;
+  _resolveGroundOpts.fallback = GROUND_Y;
+  return avatarGround(streetPlatforms, px, py, player?.vy ?? 0, _resolveGroundOpts);
 }
 
 /** Pick spawn points along lower platforms. */
@@ -21319,11 +21417,13 @@ function soloChickenPause(c, dt) {
   return true;
 }
 
+const FOLLOW_FLOOR_OPTS = Object.freeze({ up: 24, down: 24 });
+
 // #494: along its floor from where it last stood, so a shared path's snap (followPath SNAP_PX) lands on the line.
 function followWalkFloor(spr, dt = 1) {
   const from = Number.isFinite(spr._floorX) ? spr._floorX : spr.x;
   spr._floorX = spr.x;
-  const y = followFloorY(streetPlatforms, from, spr.y, spr.x, { up: 24, down: 24 });
+  const y = followFloorY(streetPlatforms, from, spr.y, spr.x, FOLLOW_FLOOR_OPTS);
   // #497: a walker that lost its line (a jump along a sloped shared path, past the 24 px window) stands
   // on the nearest line instead of keeping its old height and walking inside the ground.
   if (!Number.isFinite(y)) {
@@ -21376,6 +21476,24 @@ function inEntityOrder(list) {
   return true;
 }
 
+const _stepAvatarOpts = {
+  dt: 0,
+  buff: null,
+  platforms: null,
+  barriers: null,
+  worldW: 0,
+  worldL: 0,
+  worldH: 0,
+  worldT: 0,
+  bodyScale: 1,
+  ceilings: true,
+  hold: null,
+  ground: null,
+};
+const _cameraHoldOpts = { playerY: 0, onGround: true, climbing: false };
+const _cameraPinOpts = { feetY: 0, pinFeetY: 0, worldHeight: 0, viewHeight: 0, topSlack: 0, feetMax: 0, headroom: 0, streetHeight: 0 };
+const _camDataLast = { camY: NaN, holdStill: null, streetH: NaN, locH: NaN, pyScreen: NaN, clearance: NaN };
+
 function physics(dt) {
   time += dt;
   if (paradiseIsInstanced()) {
@@ -21402,26 +21520,26 @@ function physics(dt) {
     player.pivot.y = climbBobY({ sheets: Boolean(player.anims), vy: player.vy, phase: player.walkPhase });
   } else {
     // js/avatar-step.js: the same frame the level builder's validator steps (spec 7.4).
-    stepAvatar(player, {
-      dt,
-      buff: combinedPhysics(),
-      platforms: streetPlatforms,
-      barriers: barriersScreen(currentStreet),
-      worldW: WORLD_W,
-      // #854: a scene reaching left of 0 (an apartment's open air past its balcony).
-      worldL: sceneWorldLeft(),
-      // The street's top and bottom (AvatarPhysicsHandler.as setAndBoundPositionOnSelf; report #194).
-      worldH: streetWorldH(),
-      // #1081: a one-floor house's roof stands feet over the scene's top.
-      worldT: sceneWorldTop(),
-      // The avatar's collision height (80 px) shrinks with a street's pc_scale.
-      bodyScale: features.query('avatarBodyScale', engine) ?? 1,
-      // Puzzle streets with reversible gravity run their own ceilings (features/puzzles-feature.js).
-      ceilings: features.query('ownsCeilings', engine) !== true,
-      // #1019: and their hold while gravity is turned over, in every sub-step.
-      hold: features.query('gutHold', engine),
-      ground: resolveGround,
-    });
+    const stepOpts = _stepAvatarOpts;
+    stepOpts.dt = dt;
+    stepOpts.buff = combinedPhysics();
+    stepOpts.platforms = streetPlatforms;
+    stepOpts.barriers = barriersScreen(currentStreet);
+    stepOpts.worldW = WORLD_W;
+    // #854: a scene reaching left of 0 (an apartment's open air past its balcony).
+    stepOpts.worldL = sceneWorldLeft();
+    // The street's top and bottom (AvatarPhysicsHandler.as setAndBoundPositionOnSelf; report #194).
+    stepOpts.worldH = streetWorldH();
+    // #1081: a one-floor house's roof stands feet over the scene's top.
+    stepOpts.worldT = sceneWorldTop();
+    // The avatar's collision height (80 px) shrinks with a street's pc_scale.
+    stepOpts.bodyScale = features.query('avatarBodyScale', engine) ?? 1;
+    // Puzzle streets with reversible gravity run their own ceilings (features/puzzles-feature.js).
+    stepOpts.ceilings = features.query('ownsCeilings', engine) !== true;
+    // #1019: and their hold while gravity is turned over, in every sub-step.
+    stepOpts.hold = features.query('gutHold', engine);
+    stepOpts.ground = resolveGround;
+    stepAvatar(player, stepOpts);
     // Foot-plant bob only if not using full walk sheet animation
     if (player.anims) {
       player.pivot.y = 0;
@@ -21536,6 +21654,7 @@ function physics(dt) {
   for (const q of quoins) {
     q.phase += 0.05 * dt;
     q.frameClock = advanceQuoinClock(q.frameClock, q.animationSpeed, dt, q.totalFrames);
+    if (q.culled) continue;
     const frame = Math.floor(q.frameClock);
     if (q.currentFrame !== frame) q.gotoAndStop(frame);
     // The 3x sheet draws at sub-pixel positions: no rounding, and the baked
@@ -21637,6 +21756,7 @@ function physics(dt) {
     const bodyScale = features.query('avatarBodyScale', engine) ?? 1;
     for (let i = quoins.length - 1; i >= 0; i--) {
       const q = quoins[i];
+      if (Math.abs(q.x - player.x) > 160 || Math.abs(q.y - player.y) > 220) continue;
       // Player reports 32 and 37: the body's box on the drawn coin (js/quoins.js quoinTouches): head height walking, a jump clears one.
       if (quoinTouches(q, player.x, player.y, { scale: bodyScale, quoinScale: q.scale?.y || 1 })) {
         // Multiplayer: a street quoin is the realtime server's to give (features/shared-quoins-feature.js).
@@ -21655,7 +21775,7 @@ function physics(dt) {
   // FEEL (js/camera-feel.js): one eased position per axis per frame that never turns back. The
   // world and every parallax layer slide exactly while it moves and land on device pixels at rest.
   const camRes = app?.renderer?.resolution || 1;
-  cameraRest.x = easeCameraAxis(camTarget, target, dampingAlpha(0.08, dt), camRes, cameraRest.x);
+  cameraRest.x = easeCameraAxis(camTarget, target, dampingAlpha(0.08, dt), camRes, cameraRest.x, cameraRest.x);
   camTarget = cameraRest.x.value;
   world.x = -camTarget;
   // Vertical follow for tall original streets
@@ -21671,14 +21791,28 @@ function physics(dt) {
   }
   // #808 keeps its look up under a house's upper floor.
   const holdStill = cameraHoldsStillY(bgLayer?.sourceWorldH, LOCATION_VIEW_H) && !(Number(bgLayer?.cameraTopReach) > 0);
-  cameraHoldY = cameraHoldFeetY(cameraHoldY, { playerY: player.y, onGround: player.onGround !== false, climbing: Boolean(climb.active) });
+  _cameraHoldOpts.playerY = player.y;
+  _cameraHoldOpts.onGround = player.onGround !== false;
+  _cameraHoldOpts.climbing = Boolean(climb.active);
+  cameraHoldY = cameraHoldFeetY(cameraHoldY, _cameraHoldOpts);
   // #946 (Austin's pick "pin"): there the camera keeps one height, as Glitch pinned it, as high as the
   // deepest floor allows with the feet over the phone's controls; it follows the floor stood on only
   // where the feet would go under the controls (or the head under the top bar).
   const pinned = holdStill && !cameraLook.y;
-  let targetY = pinned
-    ? cameraPinnedY({ feetY: cameraHoldY, pinFeetY: deepestReachableFloorY(), worldHeight: streetH, viewHeight: LOCATION_VIEW_H, topSlack: topLimit, feetMax: cameraHoldFeetMaxScreenY(), headroom: CAMERA_PIN_HEADROOM, streetHeight: bgLayer?.sourceWorldH })
-    : cameraTargetY((holdStill ? cameraHoldY : player.y) + cameraLook.y, streetH, LOCATION_VIEW_H, anchor, topLimit);
+  let targetY;
+  if (pinned) {
+    _cameraPinOpts.feetY = cameraHoldY;
+    _cameraPinOpts.pinFeetY = deepestReachableFloorY();
+    _cameraPinOpts.worldHeight = streetH;
+    _cameraPinOpts.viewHeight = LOCATION_VIEW_H;
+    _cameraPinOpts.topSlack = topLimit;
+    _cameraPinOpts.feetMax = cameraHoldFeetMaxScreenY();
+    _cameraPinOpts.headroom = CAMERA_PIN_HEADROOM;
+    _cameraPinOpts.streetHeight = bgLayer?.sourceWorldH;
+    targetY = cameraPinnedY(_cameraPinOpts);
+  } else {
+    targetY = cameraTargetY((holdStill ? cameraHoldY : player.y) + cameraLook.y, streetH, LOCATION_VIEW_H, anchor, topLimit);
+  }
   // #1060: on a phone, standing on a treehouse's porch, its name plank (under the porch's end) stays over the pack
   // row: the view shows lower, the head kept under the top bar. A computer's camera is as it was.
   if (TOUCH_PHONE && !cameraLook.y) {
@@ -21697,16 +21831,18 @@ function physics(dt) {
   if (camY === undefined || Number.isNaN(camY)) camY = targetY;
   cameraRest.y = homeFollow
     ? cameraAvgY.step(camY, targetY, dt / 60, camRes, cameraRest.y)
-    : easeCameraAxis(camY, targetY, dampingAlpha(0.12, dt), camRes, cameraRest.y);
+    : easeCameraAxis(camY, targetY, dampingAlpha(0.12, dt), camRes, cameraRest.y, cameraRest.y);
   camY = cameraRest.y.value;
   world.y = -camY;
   if (app?.canvas) {
-    setCanvasData('cameraY', camY.toFixed(2));
-    setCanvasData('cameraHold', holdStill ? '1' : '0');
-    setCanvasData('cameraWorldHeight', streetH.toFixed(2));
-    setCanvasData('locationViewportHeight', String(LOCATION_VIEW_H));
-    setCanvasData('playerScreenY', (player.y - camY).toFixed(2));
-    setCanvasData('groundClearance', (LOCATION_VIEW_H - (player.y - camY)).toFixed(2));
+    const pyScreen = player.y - camY;
+    const clearance = LOCATION_VIEW_H - pyScreen;
+    if (camY !== _camDataLast.camY) { _camDataLast.camY = camY; setCanvasData('cameraY', camY.toFixed(2)); }
+    if (holdStill !== _camDataLast.holdStill) { _camDataLast.holdStill = holdStill; setCanvasData('cameraHold', holdStill ? '1' : '0'); }
+    if (streetH !== _camDataLast.streetH) { _camDataLast.streetH = streetH; setCanvasData('cameraWorldHeight', streetH.toFixed(2)); }
+    if (LOCATION_VIEW_H !== _camDataLast.locH) { _camDataLast.locH = LOCATION_VIEW_H; setCanvasData('locationViewportHeight', String(LOCATION_VIEW_H)); }
+    if (pyScreen !== _camDataLast.pyScreen) { _camDataLast.pyScreen = pyScreen; setCanvasData('playerScreenY', pyScreen.toFixed(2)); }
+    if (clearance !== _camDataLast.clearance) { _camDataLast.clearance = clearance; setCanvasData('groundClearance', clearance.toFixed(2)); }
   }
 
   // #1276: HAS_MAIL at your home Mailbox starts and stops (js/mailbox-art.js).
@@ -29693,9 +29829,10 @@ function releasePackedIlmenskieJones() {
   return true;
 }
 
+const HOME_INSTANCED_TSIDS = new Set([HOME_STREET_TSID, HOME_INTERIOR_TSID, HOME_APARTMENT_TSID, HOME_TREEHOUSE_TSID]);
+
 function homeIsInstanced() {
-  return homeState.inHome === true &&
-    [HOME_STREET_TSID, HOME_INTERIOR_TSID, HOME_APARTMENT_TSID, HOME_TREEHOUSE_TSID].includes(currentStreetTsid);
+  return homeState.inHome === true && HOME_INSTANCED_TSIDS.has(currentStreetTsid);
 }
 
 /**
@@ -39542,9 +39679,41 @@ async function main() {
     },
   });
   runRenderProbe();
-  // QA: &maxfps=N holds the game to N frames a second (jump timing at a low frame rate).
-  const qaMaxFps = Number(new URLSearchParams(location.search).get('maxfps'));
-  if (qaMaxFps > 0) app.ticker.maxFPS = qaMaxFps;
+  // QA: &maxfps=N holds the game to N frames a second (jump timing at a low frame rate; 0 uncaps).
+  // Default 60 Hz cap keeps 120-240 Hz displays from running 2-4x GPU/CPU on 30 fps art / 60 Hz physics.
+  const qaMaxFpsRaw = new URLSearchParams(location.search).get('maxfps');
+  const qaMaxFps = qaMaxFpsRaw === null ? NaN : Number(qaMaxFpsRaw);
+  const DEFAULT_MAX_FPS = 60;
+  const targetMaxFps = qaMaxFpsRaw === '0' ? 0 : (qaMaxFps > 0 ? qaMaxFps : DEFAULT_MAX_FPS);
+  app.ticker.maxFPS = targetMaxFps;
+  if (PIXI.Ticker?.shared) PIXI.Ticker.shared.maxFPS = targetMaxFps;
+  // Hidden-tab power saving: stop rendering/animation tickers while the tab is hidden; WebSocket
+  // keepalive, played clock and wall-clock timers keep running on their own timers and resume cleanly.
+  let tickerPausedForHidden = false;
+  let sharedTickerPausedForHidden = false;
+  const syncVisibilityTicker = () => {
+    if (!app?.ticker) return;
+    if (document.hidden) {
+      if (app.ticker.started) {
+        app.ticker.stop();
+        tickerPausedForHidden = true;
+      }
+      if (PIXI.Ticker?.shared?.started) {
+        PIXI.Ticker.shared.stop();
+        sharedTickerPausedForHidden = true;
+      }
+    } else {
+      if (tickerPausedForHidden) {
+        tickerPausedForHidden = false;
+        app.ticker.start();
+      }
+      if (sharedTickerPausedForHidden) {
+        sharedTickerPausedForHidden = false;
+        PIXI.Ticker?.shared?.start?.();
+      }
+    }
+  };
+  document.addEventListener('visibilitychange', syncVisibilityTicker);
   // Ticket 21: street decos no street has drawn for a while leave the image cache (js/textures.js
   // releaseIdleImages), so a long session's decoded decos do not pile up (Safari's memory reload).
   setInterval(() => {

@@ -8,7 +8,7 @@
  * Units are px per frame at 60 fps (spec 2.3). A body is { x, y, vx, vy, onGround } with the feet
  * at x, y in screen space (the street's top-left origin, y down).
  */
-import { avatarHeadReach, barriersScreen, blockBarrierCrossing, blockFloorsReversed, blockSteepSides, buriedSignpostUnder, steepSideCrossed, headCeiling, isSteepSide, isStandable, lineEndWalled, platformYAt, resolveGround, worldToScreen } from './street-model.js?v=b305b14d';
+import { avatarHeadReach, barriersScreen, blockBarrierCrossing, blockFloorsReversed, blockSteepSides, buriedSignpostUnder, steepSideCrossed, headCeiling, isSteepSide, isStandable, lineEndWalled, platformYAt, resolveGroundY, worldToScreen } from './street-model.js?v=b305b14d';
 import { stickToSlope } from './slope-walk.js?v=16679310';
 import { pinToCeiling } from './gut-gravity.js?v=a4f3939b';
 
@@ -347,8 +347,8 @@ export function avatarGround(platforms, px, py, vy, { street = null, fallback = 
     if (kept.length !== platforms.length) platforms = kept;
   }
   if (platforms?.length) {
-    const hit = resolveGround(platforms, px, py, vy ?? 0, GROUND_SNAP);
-    if (hit) return hit.y;
+    const hitY = resolveGroundY(platforms, px, py, vy ?? 0, GROUND_SNAP);
+    if (hitY != null) return hitY;
     let best = null;
     let bestY = -Infinity;
     for (const p of platforms) {
@@ -418,6 +418,8 @@ export function avatarGround(platforms, px, py, vy, { street = null, fallback = 
  *   street's feature owns (`ceilings` false): { ceilings, height, state } (puzzles-feature gutHold,
  *   the reach graph's flipArc), in either gravity.
  */
+const _steepOpts = { grounded: false, steps: false, headSkip: null };
+
 export function stepAvatar(body, { dt = 1, buff = NORMAL_BUFF, platforms, barriers = [], worldW, worldL = 0, worldT = 0, worldH = 0, bodyScale = 1, ceilings = true, ground, hold = null }) {
   // On the floor before this frame's move (a jump in handleInput already left it).
   const wasGrounded = body.onGround === true;
@@ -465,7 +467,12 @@ export function stepAvatar(body, { dt = 1, buff = NORMAL_BUFF, platforms, barrie
   // corner of report #390) rather than meeting it as a side.
   const headSkip = flip?.state.pinned ? (p) => flip.ceilings.has(p.id) && !isStandable(p) : null;
   const steps = Boolean(flip);
-  const steep = blockSteepSides(platforms, prevX, prevY, body.x, body.y, sideHead, { grounded: wasGrounded && (buff.gravity ?? 1) > 0, steps, headSkip });
+  const steepOpts = _steepOpts;
+  steepOpts.grounded = wasGrounded && (buff.gravity ?? 1) > 0;
+  steepOpts.steps = steps;
+  steepOpts.headSkip = headSkip;
+  const steep = blockSteepSides(platforms, prevX, prevY, body.x, body.y, sideHead, steepOpts);
+  steepOpts.headSkip = null;
   if (steep) {
     body.x = steep.x;
     body.y = steep.y;
@@ -488,7 +495,7 @@ export function stepAvatar(body, { dt = 1, buff = NORMAL_BUFF, platforms, barrie
   const preFloorY = body.y;
   // #1083: a walk faster than the normal walk's frame follows the floor it walks up, so it climbs
   // every step the normal walk climbs (followWalkedFloor).
-  if (wasGrounded && !flip && !steep && body.vy >= 0 && (buff.gravity ?? 1) > 0) {
+  if (wasGrounded && !flip && !steep && body.vy >= 0 && (buff.gravity ?? 1) > 0 && Math.abs(body.x - prevX) > WALK_MAX) {
     const followed = followWalkedFloor(ground, prevX, prevY, body.x, body.vy, (x, y) => onSteepSide(platforms, x, y));
     if (followed?.side) {
       // At a steep side's foot: stopped there, as the normal walk is.

@@ -397,6 +397,8 @@ function createSession(engine) {
   let arrivals = 0;
   const log = [];
   let lookJson = '';
+  let lookAppRef = null;
+  let lookVecRef = null;
   let lookCheckAt = 0;
   /** An administrator's teleport under way: no join until the game is on the new street. */
   let teleporting = false;
@@ -936,19 +938,29 @@ function createSession(engine) {
       const street = sharedStreet(engine);
       if (street !== client.wanted) {
         if (street) {
-          lookJson = JSON.stringify(lookOf(engine));
+          lookAppRef = engine?.playerAppearance || null;
+          lookVecRef = lookAppRef?.vector || null;
+          const look = lookOf(engine);
+          lookJson = JSON.stringify(look);
           lookCheckAt = t + LOOK_CHECK_MS;
-          client.join({ street, ...poseOf(player), look: lookOf(engine) });
+          client.join({ street, ...poseOf(player), look });
         } else client.leave();
       } else if (street) {
         if (t >= lookCheckAt) {
           lookCheckAt = t + LOOK_CHECK_MS;
-          const now = JSON.stringify(lookOf(engine));
-          // #935: a new outfit goes to the street as a look (Glitch's avatar_update), never a leave and
-          // a join (everyone saw "left" then "is here", and a hall line place or a challenge went with it).
-          if (now !== lookJson) {
-            lookJson = now;
-            sendNewLook(client, street, poseOf(player), lookOf(engine));
+          const appRef = engine?.playerAppearance || null;
+          const vecRef = appRef?.vector || null;
+          if (appRef !== lookAppRef || vecRef !== lookVecRef) {
+            lookAppRef = appRef;
+            lookVecRef = vecRef;
+            const look = lookOf(engine);
+            const now = JSON.stringify(look);
+            // #935: a new outfit goes to the street as a look (Glitch's avatar_update), never a leave and
+            // a join (everyone saw "left" then "is here", and a hall line place or a challenge went with it).
+            if (now !== lookJson) {
+              lookJson = now;
+              sendNewLook(client, street, poseOf(player), look);
+            }
           }
         }
         client.move(poseOf(player));

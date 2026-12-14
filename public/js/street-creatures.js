@@ -929,15 +929,13 @@ export function flierRange(kind, worldW) {
   return [spec.edge, w - spec.edge];
 }
 
-const flierPlans = new Map();
+const flierPlansByKind = new Map();
+let flierPlanCount = 0;
 
-/**
- * One flier's round: { ms, speed, offset, legs } with legs { at, ms, x, h, tx, th } (h: px over the
- * floor, speed px/ms). Pure, cached per kind, seed and street width.
- */
-export function flierPlan({ kind = 'butterfly', seed = 1, worldW = 2000 } = {}) {
-  const key = `${kind}|${seed}|${worldW}`;
-  const hit = flierPlans.get(key);
+function getFlierPlan(kind, seed, worldW) {
+  let bySeed = flierPlansByKind.get(kind);
+  let byW = bySeed?.get(seed);
+  const hit = byW?.get(worldW);
   if (hit) return hit;
   const spec = FLY_WANDER[kind] || FLY_WANDER.butterfly;
   const rng = seededRandom(seed);
@@ -969,21 +967,44 @@ export function flierPlan({ kind = 'butterfly', seed = 1, worldW = 2000 } = {}) 
   }
   leg(x0, h0);
   const plan = Object.freeze({ ms: at, speed, offset: Math.floor(rng() * at), legs: Object.freeze(legs) });
-  if (flierPlans.size > 512) flierPlans.clear();
-  flierPlans.set(key, plan);
+  if (flierPlanCount > 512) {
+    flierPlansByKind.clear();
+    flierPlanCount = 0;
+    bySeed = undefined;
+    byW = undefined;
+  }
+  if (!bySeed) flierPlansByKind.set(kind, (bySeed = new Map()));
+  if (!byW) bySeed.set(seed, (byW = new Map()));
+  byW.set(worldW, plan);
+  flierPlanCount += 1;
   return plan;
+}
+
+/**
+ * One flier's round: { ms, speed, offset, legs } with legs { at, ms, x, h, tx, th } (h: px over the
+ * floor, speed px/ms). Pure, cached per kind, seed and street width.
+ */
+export function flierPlan({ kind = 'butterfly', seed = 1, worldW = 2000 } = {}) {
+  return getFlierPlan(kind, seed, worldW);
 }
 
 /**
  * A street Butterfly or Batterfly at path time t: { x, y, h, dir } (dir 1 heading right). `home` is
  * { kind, seed, worldW, floor, groundY }: floor is the street's flightFloor, groundY the floor's y
- * where a street has no lines.
+ * where a street has no lines. Optional `out` scratch object avoids per-frame allocations.
  */
-export function flierAt({ kind = 'butterfly', seed = 1, worldW = 2000, floor = null, groundY = 0 }, t) {
-  const plan = flierPlan({ kind, seed, worldW });
+export function flierAt(home, t, out = null) {
+  const kind = home.kind === undefined ? 'butterfly' : home.kind;
+  const seed = home.seed === undefined ? 1 : home.seed;
+  const worldW = home.worldW === undefined ? 2000 : home.worldW;
+  const floor = home.floor === undefined ? null : home.floor;
+  const groundY = home.groundY === undefined ? 0 : home.groundY;
+  const plan = getFlierPlan(kind, seed, worldW);
   const tc = plan.ms > 0 ? mod((Number(t) || 0) + plan.offset, plan.ms) : 0;
-  let leg = plan.legs[0];
-  for (const g of plan.legs) {
+  const legs = plan.legs;
+  let leg = legs[0];
+  for (let i = 0; i < legs.length; i += 1) {
+    const g = legs[i];
     if (g.at > tc) break;
     leg = g;
   }
@@ -991,7 +1012,16 @@ export function flierAt({ kind = 'butterfly', seed = 1, worldW = 2000, floor = n
   const x = leg.x + (leg.tx - leg.x) * u;
   const h = leg.h + (leg.th - leg.h) * u;
   const under = flightFloorAt(floor, x);
-  return { x, y: (under == null ? Number(groundY) || 0 : under) - h, h, dir: leg.tx >= leg.x ? 1 : -1 };
+  const y = (under == null ? Number(groundY) || 0 : under) - h;
+  const dir = leg.tx >= leg.x ? 1 : -1;
+  if (out) {
+    out.x = x;
+    out.y = y;
+    out.h = h;
+    out.dir = dir;
+    return out;
+  }
+  return { x, y, h, dir };
 }
 
 /**
