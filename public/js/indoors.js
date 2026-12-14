@@ -21,7 +21,10 @@
  * - streets under water (physics.setting.jetpack: Jal, Samudra);
  * - the hubs with no open sky (sky-clock.js NO_SKY_HUBS: the caverns, Uralia, the Deeps, quest rooms, party
  *   spaces, the Seams, the Vortex, inside a Giant, Jethimadh Tower Base, Naraka);
- * - caves by name (cave, cavern, grotto, tunnel, hollow), as animal-husbandry.js isBatterflyHabitat reads them.
+ * - caves by name (cave, cavern, grotto, tunnel, hollow), as animal-husbandry.js isBatterflyHabitat reads them;
+ * - caves by their art (#1289, js/underground-streets.js, built by tools/build-underground-streets.mjs from each
+ *   street's back layers: rock for a sky, a rock ceiling, or a dark backdrop walled with cave art). Blue Mountain
+ *   Bore and the Massadoe, Callopee, Pollokoo, Kajuu, Tahli and Salatu caverns have no cave word and no cave hub.
  *
  * Pure: no Pixi, no DOM. game.js engine.indoorReason() asks with the street on screen, its ecology row and
  * where the avatar stands in a split home scene; the weather preview's weatherPlace asks with the same.
@@ -31,6 +34,7 @@ import { HOME_PLACES, NO_SKY_HUBS } from './sky-clock.js?v=98daf61b';
 import { apartmentQuarterAt } from './quarter.js?v=0311cae8';
 import { isEnchantedForest } from './enchanted-forests.js?v=f280df86';
 import { isCarTsid, stationByTsid } from './subway.js?v=132d381e';
+import { UNDERGROUND_STREETS } from './underground-streets.js';
 
 /** The tsid of your own home street (js/homes.js HOME_STREET_TSID; kept here so this module stays light). */
 const HOME_STREET = 'RH_HOME_EXT';
@@ -61,6 +65,7 @@ export function indoorReason({ street = null, interior = false, place = null } =
   const hub = String(street.hubId ?? '');
   if (Object.prototype.hasOwnProperty.call(NO_SKY_HUBS, hub)) return NO_SKY_HUBS[hub];
   if (CAVE_NAME.test(String(street.label || '')) || CAVE_NAME.test(String(street.internalLabel || ''))) return 'a cave';
+  if (/^[GL]/.test(tsid) && Object.prototype.hasOwnProperty.call(UNDERGROUND_STREETS, `G${tsid.slice(1)}`)) return 'a cave (its art)';
   return null;
 }
 
