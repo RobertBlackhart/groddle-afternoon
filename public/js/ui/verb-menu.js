@@ -423,6 +423,10 @@ export function bindVerbMenu(el) {
     e.stopImmediatePropagation();
     setDetail(el, row);
     shake(el);
+    const CE = el.ownerDocument?.defaultView?.CustomEvent || globalThis.CustomEvent;
+    if (CE && typeof row.dispatchEvent === 'function') {
+      row.dispatchEvent(new CE('vm-refused', { bubbles: true, detail: { verb: row.dataset?.verb || '', reason: row.dataset?.vmReason || '' } }));
+    }
   }, true);
 }
 

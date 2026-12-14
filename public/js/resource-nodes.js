@@ -1290,6 +1290,19 @@ const WORN_TOOL_LINES = Object.freeze({
   ice_knob: "Nope! You need to fix your scraper up first. It's almost busted!",
 });
 
+/**
+ * #1295 (I481, Austin's call): Glitch's exact refusal stays on the Sloth ("I'm busy, you fool!" /
+ * "I'm not available right now."), paired with a clear follow-up hint pointing to the Knocker on the tree.
+ */
+export const SLOTH_KNOCKER_HINT = 'Use the Knocker on the tree to call the Sloth down for Snails.';
+
+/** PURE: follow-up Knocker hint for a refused Sloth Feed result (busy or hidden), or ''. */
+export function slothKnockerHint(result) {
+  if (!result || result.ok) return '';
+  if (result.classTsid && result.classTsid !== 'npc_sloth') return '';
+  return result.reason === 'busy' || result.reason === 'hidden' ? (result.hint || SLOTH_KNOCKER_HINT) : '';
+}
+
 function fail(reason, message, extra = {}) {
   return { ok: false, reason, message, msgs: [message], ...extra };
 }
@@ -1375,7 +1388,7 @@ function gateVerb(node, inv, pc, ctx = {}) {
       if (slothKnockAnswer(node, inv, now)) durationMs = 0;
     }
     if (verb.id === 'feed' && node.out) {
-      if (node.busyUntil && now < node.busyUntil) return fail('busy', "I'm busy, you fool!");
+      if (node.busyUntil && now < node.busyUntil) return fail('busy', "I'm busy, you fool!", { hint: SLOTH_KNOCKER_HINT });
       if (node.units < 1) return fail('full', "Sod off, I'm full!");
     }
   }
@@ -1403,7 +1416,7 @@ function gateVerb(node, inv, pc, ctx = {}) {
 
   // #649: a Sloth still up in its tree can be clicked, its Feed greyed (npc_sloth.js feed conditions
   // 215-229: no rod first, then any state but hanging down "I'm not available right now.").
-  if (def.classTsid === 'npc_sloth' && verb.id === 'feed' && !node.out) return fail('hidden', "I'm not available right now.");
+  if (def.classTsid === 'npc_sloth' && verb.id === 'feed' && !node.out) return fail('hidden', "I'm not available right now.", { hint: SLOTH_KNOCKER_HINT });
 
   // Tools (the dirt pile's shovel was checked first, above).
   let toolUsed = null;
@@ -1460,6 +1473,7 @@ export function resourceNodeVerbs(node, inv, pc, ctx = {}) {
       enabled: gate.ok,
       reason: gate.ok ? null : gate.reason,
       message: gate.ok ? '' : gate.message,
+      ...(gate.ok || !gate.hint ? {} : { hint: gate.hint }),
       durationMs: gate.ok ? gate.durationMs : verb.durationMs,
       costs: gate.ok ? gate.costs : { energy: verb.energy, mood: verb.mood, xp: verb.xp, toolWear: verb.toolWear },
       tool: gate.ok ? gate.toolUsed : null,

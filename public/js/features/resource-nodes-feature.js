@@ -92,7 +92,7 @@ import { slothTrees } from '../sloth-trees.js?v=775bef07';
 import { DEMO_SLOTH, SLOTH_GRIP, SLOTH_REACH, slothGeometry } from '../sloth-geometry.js?v=c1b4e6f3';
 import { avatarHitBox, boxesTouch } from '../reach.js?v=4a16bf56';
 import { loseEnergy } from '../metabolics.js?v=48f784bf';
-import { JAR_RULES, escapeTarget, jarAdd, jarEnd, jarOpenConditions, jarRelease, jarTick, openJar, thinReleased } from '../firefly-jar.js?v=5cc636e4';
+import { JAR_RULES, escapeTarget, jarAdd, jarEnd, jarOpenConditions, jarRelease, jarTick, openJar, thinReleased } from '../firefly-jar.js?v=0bb74150';
 import {
   DUST_TRAP_DROP_ITEM_DEFS,
   ORGANELLE_OVERLAY,
@@ -119,12 +119,13 @@ import {
   salmonReleaseConditions,
   salmonReleaseVerb,
   sheetFrameRect,
+  slothKnockerHint,
   starterResourceTools,
   swimmingSalmonCount,
   takeDueSnails,
   tickResourceNode,
   springDustTrapsOnArrival,
-} from '../resource-nodes.js?v=b5ee277a';
+} from '../resource-nodes.js?v=096852cb';
 import { frameTexture as sheetFrameTexture, loadKeptTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=62457266';
 import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=a2a545cf';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=ca499a4a';
@@ -526,6 +527,9 @@ let flySeq = 0;
 let releaseState = '';
 let releaseCount = 0;
 let releaseTimer = null;
+/** #1295 (I481): the Sloth whose verb menu was opened, so a click on disabled Feed can follow up with the Knocker hint. */
+let slothMenuEntity = null;
+let slothRefuseBound = false;
 
 /** path -> { base, bounds } once loaded; promises while loading. */
 const sheets = new Map();
@@ -1638,10 +1642,39 @@ export function announceSuperHarvest(engine, result) {
   return true;
 }
 
+/**
+ * #1295 (I481, Austin's call): when Feed on a Sloth is refused as busy or hidden, keep Glitch's exact
+ * refusal line on the Sloth itself and follow up with a clear Knocker hint in a toast and Activity.
+ * Returns true when the follow-up was shown.
+ */
+export function slothRefusedFeedback(engine, entity, result) {
+  if (!engine || !entity || entity.classTsid !== 'npc_sloth') return false;
+  const hint = slothKnockerHint(result);
+  if (!hint) return false;
+  if (entity.target && result.message) engine.say?.(entity.target, result.message, 3500, { exact: true });
+  engine.toast?.(hint, 4200);
+  engine.pushActivity?.(hint);
+  return true;
+}
+
+function bindSlothRefusal() {
+  if (slothRefuseBound || typeof document === 'undefined' || typeof document.addEventListener !== 'function') return;
+  slothRefuseBound = true;
+  document.addEventListener('vm-refused', (e) => {
+    if (e?.detail?.verb !== menuVerbId('feed')) return;
+    const engine = engineRef;
+    const entity = slothMenuEntity;
+    if (!engine || !entity || entity.classTsid !== 'npc_sloth' || !entities.includes(entity)) return;
+    const gate = resourceNodeVerbs(entity.node, engine.inv, engine.pc, verbContext(engine, entity)).find((v) => v.id === 'feed');
+    if (!gate || gate.enabled) return;
+    slothRefusedFeedback(engine, entity, { ok: false, classTsid: 'npc_sloth', reason: gate.reason, message: gate.message, hint: gate.hint });
+  });
+}
+
 function applyResult(engine, entity, result) {
   notePublishResult(result);
   if (!result.ok) {
-    engine.toast(result.message, 2400);
+    if (!slothRefusedFeedback(engine, entity, result)) engine.toast(result.message, 2400);
     publish(engine);
     return;
   }
@@ -2582,6 +2615,7 @@ export const resourceNodesFeature = {
 
   init(engine) {
     engineRef = engine;
+    bindSlothRefusal();
     ensureResourceItems();
     // QA routes (any *demo / *autoplay param) stay quiet unless they ask (&fireflyoffer=1), like the Magic Rock.
     const params = [...new URLSearchParams(globalThis.location?.search || '').keys()];
@@ -2662,6 +2696,7 @@ export const resourceNodesFeature = {
     entities = [];
     pendingItems = [];
     underSloth = null;
+    slothMenuEntity = null;
     demoEntity = null;
   },
 
@@ -2696,6 +2731,9 @@ export const resourceNodesFeature = {
     const entity = entityFor(target);
     if (!entity) return [];
     const ctx = verbContext(engine, entity);
+    if (entity.classTsid === 'npc_sloth' && target === entity.target) {
+      if (typeof document === 'undefined' || document.getElementById?.('verb-menu')?.hidden !== false) slothMenuEntity = entity;
+    }
     const rows = verbsForTarget(resourceNodeVerbs(entity.node, engine.inv, engine.pc, ctx), target === entity.knockerTarget).map((verb) => ({
       id: menuVerbId(verb.id),
       // A key of its own in the menu (keys_in_location: the Knocker's k).
@@ -2704,7 +2742,7 @@ export const resourceNodesFeature = {
       label: (engine.mode === 'multiplayer' && engine.query?.('sharedVerbLabel', target, verb.id, engine)) || verb.label,
       enabled: verb.enabled,
       tooltip: verbTooltip(verb),
-      reason: verb.enabled ? '' : verb.message,
+      reason: verb.enabled ? '' : (verb.hint ? `${verb.message} ${verb.hint}` : verb.message),
       durationMs: verb.enabled ? verb.durationMs : 0,
       energy: verb.costs?.energy || 0,
     }));
