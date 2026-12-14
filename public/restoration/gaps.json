@@ -39,7 +39,7 @@
     }
   },
   "counts": {
-    "fixing": 14,
+    "fixing": 13,
     "known": 30,
     "unreleased": 0,
     "fixed": 1155,
@@ -567,11 +567,6 @@
         {
           "id": "F618",
           "text": "Not every street end flagged by the latest sweep is reviewed yet, so some may still show a flat or bare strip past the end while the Social panel is folded to its rail. Organish Chute shows a black gap and a block past its end, and Abbasid Walkway shows its plain edge until it is swept again.",
-          "state": "fixing"
-        },
-        {
-          "id": "F673",
-          "text": "On wide screens the right end of Penumbra shows a mirrored edge instead of more of the street.",
           "state": "fixing"
         },
         {

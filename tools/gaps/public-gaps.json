@@ -11721,12 +11721,6 @@
       "show": "fixing",
       "text": "Thin light lines show between the colours of most clothing.",
       "report": 1292
-    },
-    {
-      "id": "F673",
-      "area": "Streets",
-      "show": "fixing",
-      "text": "On wide screens the right end of Penumbra shows a mirrored edge instead of more of the street."
     }
   ]
 }
