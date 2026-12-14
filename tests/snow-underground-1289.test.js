@@ -181,3 +181,26 @@ describe('#1289 caves have no open sky', () => {
     assert.ok(darkArt <= DARK_ART / 2, `open dark street cave art ${darkArt}`);
   });
 });
+
+describe('#1289 arriving starts the snow at the clock\'s level', () => {
+  it('between spells: no snow on arrival (it was the fullest spell, draining for a minute)', () => {
+    assert.equal(snowSpellAt(OUTDOOR_FOREST.hubId, REPORT_AT).level, 0, 'the Groddle region is between spells at the report');
+    const s = arriveAt(OUTDOOR_FOREST, REPORT_AT);
+    assert.equal(s.on, false);
+  });
+
+  it('mid-spell: the arrival level is the clock\'s level', () => {
+    let at = REPORT_AT;
+    while (!(snowSpellAt(OUTDOOR_FOREST.hubId, at).level > 0.2 && snowSpellAt(OUTDOOR_FOREST.hubId, at).level < 0.9)) at += 60000;
+    const clock = snowSpellAt(OUTDOOR_FOREST.hubId, at).level;
+    const s = arriveAt(OUTDOOR_FOREST, at);
+    assert.equal(s.on, true);
+    assert.equal(s.level, clock);
+  });
+
+  it('in a cave: no snow on arrival, whatever the clock', () => {
+    let at = REPORT_AT;
+    while (!(snowSpellAt(BORE.hubId, at).level > 0.5)) at += 60000;
+    assert.equal(arriveAt(BORE, at).on, false);
+  });
+});

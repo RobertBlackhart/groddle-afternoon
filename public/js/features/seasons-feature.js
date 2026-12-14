@@ -761,6 +761,17 @@ function snowDrained() {
   return !snow || snow.bands.every((b) => b.flakes.every((f) => !f.on));
 }
 
+/**
+ * Arriving on a street (spawnAll): the snow starts at the spell's level now, the level syncSnow keeps, and not at
+ * the fullest spell's (#1289: every arrival between spells showed a full snow that drained over a minute or so).
+ * Between spells none starts; syncSnow starts it when a spell comes.
+ */
+function arriveSnow(engine) {
+  if (!isOn('glitchmas') || !snowFalls(engine)) return;
+  const level = snowLevelNow(engine);
+  if (level > 0) startSnow(engine, level);
+}
+
 function startSnow(engine, level = 1) {
   clearSnow();
   const { PIXI } = engine;
@@ -861,6 +872,7 @@ function tickSnow(dtMs, engine) {
 /** Tests (tests/world-particles.test.js): the snow's own start, tick and clear, on a stub engine. */
 export const snowForTests = Object.freeze({
   start: (engine, level = 1) => startSnow(engine, level),
+  arrive: (engine) => arriveSnow(engine),
   tick: (dtMs, engine) => tickSnow(dtMs, engine),
   clear: () => clearSnow(),
   level: (level) => setSnowLevel(level),
@@ -946,7 +958,7 @@ function spawnAll(engine) {
     }
     if (isOn('glitchmas')) spawnCandyCanes(engine);
   }
-  if (isOn('glitchmas') && snowFalls(engine)) startSnow(engine);
+  arriveSnow(engine);
   for (const row of state.placed) if (row.tsid === engine.streetTsid) spawnPlaced(engine, row);
   previewAt(engine);
   publish(engine);
