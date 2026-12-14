@@ -137,9 +137,10 @@ describe('getting up and down, as the apartment balcony ledge (#854)', () => {
     }
   });
 
-  it('walking off either end of a roof is a fall to the street, and a stack let go up there lands on the street', () => {
+  it('walking off either end of a roof is a fall to the street; Alakol roofs on a home street hold dropped stacks, while block roofs and meadow roofs drop them to the street', () => {
     for (const [name, roofs] of cases) {
       const lines = [ground(), ...roofs];
+      const holdsOnHome = /^door_asset_alakol_/.test(name) && name.endsWith('on a home street');
       for (const roof of roofs) {
         for (const dir of [-1, 1]) {
           const body = walkOff(lines, roof, dir, G);
@@ -147,7 +148,13 @@ describe('getting up and down, as the apartment balcony ledge (#854)', () => {
           const landed = roofs.some((r) => r !== roof && Math.abs(body.y - r.y1) <= 1.5) ? walkOff(lines, roofs.find((r) => Math.abs(body.y - r.y1) <= 1.5), dir, G) : body;
           assert.ok(Math.abs(landed.y - G) <= 1.5, `${name} ${roof.id} ${dir}: fell to the street (y ${landed.y})`);
         }
-        assert.ok(Math.abs(settleStackY(lines, mid(roof), roof.y1 - 30) - G) <= 2, `${name}: the stack drops to the street`);
+        if (holdsOnHome) {
+          assert.equal(roof.item_perm, -1, `${name}: Alakol roof on a home street holds items`);
+          assert.ok(Math.abs(settleStackY(lines, mid(roof), roof.y1 - 30) - roof.y1) <= 2, `${name}: the stack rests on the roof`);
+        } else {
+          assert.equal(roof.item_perm, 0, `${name}: players only`);
+          assert.ok(Math.abs(settleStackY(lines, mid(roof), roof.y1 - 30) - G) <= 2, `${name}: the stack drops to the street`);
+        }
       }
     }
   });

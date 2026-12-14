@@ -135,12 +135,16 @@ describe('the home street: a house style kept carries what lay on the old house'
     assert.deepEqual(homes.carryHomeStreetRows(rows, from, house('creepy'), LAYOUT), []);
   });
 
-  it('a Quarter lot house roof keeps its rule: players only on a home street, so a stack let go there drops (#1008)', () => {
+  it('an Alakol lot house roof on a home street holds stacks (so switching to it carries them); a Meadow lot house stays players only', () => {
     const alakol = lotHouse('door_asset_alakol_1', false);
+    const meadow = lotHouse('door_asset_house_small_01', false);
     const from = house('creepy');
     const rows = holds(from).map((l, i) => ({ id: `s${i}`, classTsid: 'apple', count: 1, ...mid(l) }));
-    const moves = homes.carryHomeStreetRows(rows, from, alakol, LAYOUT);
-    assert.deepEqual(moves.map((m) => m.y), rows.map(() => G));
+    const toAlakol = homes.carryHomeStreetRows(rows, from, alakol, LAYOUT);
+    assert.equal(toAlakol.length, rows.length);
+    for (const m of toAlakol) assert.ok(onAny(alakol, m), `carried onto Alakol roof (${m.x}, ${m.y})`);
+    const toMeadow = homes.carryHomeStreetRows(rows, from, meadow, LAYOUT);
+    assert.deepEqual(toMeadow.map((m) => m.y), rows.map(() => G));
   });
 });
 

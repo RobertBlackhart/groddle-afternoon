@@ -34,7 +34,7 @@
 import { HOUSE_ART } from './home-house-art.js?v=404470df';
 import { HOUSE_FLAMES } from './home-house-flames.js?v=d86cc795';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
-import { LOT_HOUSE_CHASSIS, isLotHouseSprite, lotHouseArt, lotHouseName, lotHouseRoofLines } from './lot-houses.js?v=e9af4677';
+import { ALAKOL_HOUSES, LOT_HOUSE_CHASSIS, isLotHouseSprite, lotHouseArt, lotHouseName, lotHouseRoofLines } from './lot-houses.js?v=e9af4677';
 
 export { LOT_HOUSE_CHASSIS };
 
@@ -397,7 +397,9 @@ export function houseLines(house, x = 0, groundY = 0, { prefix = HOUSE_LINE_PREF
   if (h.chassis === LOT_HOUSE_CHASSIS) {
     const art = lotHouseArt(h.config?.sprite);
     if (!art) return [];
-    return lotHouseRoofLines(art.sprite, art.w, art.h, { x, y: groundY, mirrored: h.facingRight === true, prefix });
+    const lines = lotHouseRoofLines(art.sprite, art.w, art.h, { x, y: groundY, mirrored: h.facingRight === true, prefix });
+    // #1008 follow-up: Alakol roofs on a home street hold dropped stacks (and carry roof stacks across style changes).
+    return Object.hasOwn(ALAKOL_HOUSES, art.sprite) ? lines.map((l) => ({ ...l, item_perm: -1 })) : lines;
   }
   const up = HOUSE_STYLES[styleId(h.chassis)]?.upgradeId;
   const rows = up ? FURNITURE_PLATS[HOUSE_CHASSIS]?.upgrades?.[up] || [] : [];
