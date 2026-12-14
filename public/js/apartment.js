@@ -62,6 +62,8 @@ export const APARTMENT = Object.freeze({
   wallSegments: 7,
   /** #1315 (I484): transparent vector light fixture overlay (bulb + swagged wire + switch, extracted from apartment_room.swf). */
   lightFixture: Object.freeze({ piece: 'apt_light_fixture', x: 1060, y: 88, w: 476, h: 364 }),
+  /** #1315 (I484): transparent switch-down overlay shown when the apartment bulb is flipped off. */
+  switchOff: Object.freeze({ piece: 'apt_switch_off', x: 1508, y: 394, w: 28, h: 56 }),
   /** #1315 (I484): bare ceiling bulb (seg 3) and wall switch by the hall door (seg 6), world px. */
   bulb: Object.freeze({ x: 1075, y: 230 }),
   wallSwitch: Object.freeze({ x: 1521, y: 482, w: 36, h: 56 }),

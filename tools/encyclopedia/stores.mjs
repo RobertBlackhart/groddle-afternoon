@@ -87,7 +87,7 @@ export async function specialStores(d) {
   return [
     { key: 'furniture', label: furniture.label, iconItem: 'furniture_chair', buyMultiplier: furniture.buyMultiplier ?? 0.5, offers: offers(furniture.offers), desc: furniture.desc,
       subline: 'Store, in your own house', streets: [],
-      own: 'Nobody keeps this store. In your own house, open Decorate mode (Shift+D) and press Furniture Store at the bottom of the tray. It sells back what you sell it for half its price. The Snap Frame is Groddle’s own addition: Glitch sold it nowhere.',
+      own: 'Nobody keeps this store. In your own house, open Decorate mode (Shift+D) and press Furniture Store at the bottom of the tray. It sells back what you sell it for half its price. The Snap Frame and the Painting are Groddle’s own additions: Glitch sold neither anywhere.',
       where: 'In your own house, from Decorate mode. Not on any street.' },
     { key: 'fox_ranger', label: fox.label, keeper: 'npc_fox_ranger', buyMultiplier: fox.buyMultiplier, offers: offers(fox.offers), desc: fox.desc, streets: preserves,
       subline: 'Store, kept by the Fox Ranger', verb: 'Buy things',

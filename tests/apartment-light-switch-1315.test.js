@@ -21,10 +21,10 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 const hfSrc = readFileSync(fileURLToPath(new URL('../public/js/features/homes-feature.js', import.meta.url)), 'utf8');
 const homeNightSpec = hfSrc.match(/from '\.\.\/(home-night\.js[^']*)'/)?.[1] || 'home-night.js';
 const { APT_LOOK } = await import('../public/js/apartment-style.js?v=13edf216');
-const { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, apartmentDecorSeed } = await import('../public/js/apartment.js?v=4128f3f9');
-const { createHomeDecorState, normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=b5640d01');
+const { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, apartmentDecorSeed } = await import('../public/js/apartment.js?v=5e72e55b');
+const { createHomeDecorState, normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=085c1bc8');
 const { enableHomeNight } = await import(`../public/js/${homeNightSpec}`);
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=ca9d7b57');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=c6b0e5bd');
 
 after(() => {
   enableHomeNight(false);
@@ -84,14 +84,17 @@ describe('Report #1315 (I484): apartment wall light switch wired to ceiling bulb
     assert.equal(targets.lightSwitch.sprite.x, APARTMENT.wallSwitch.x);
     assert.equal(targets.lightSwitch.sprite.y, APARTMENT.wallSwitch.y);
     assert.equal(scene.background.bulbOn, true);
+    assert.equal(scene.background.switchOffSpr.visible, false, 'switch toggle is UP when light is on');
     assert.ok(scene.background.bulbBox.homeLight, 'marks ceiling bulb light when on');
 
-    // Transparent vector light fixture (bulb + wire + switch) overlays papered walls without plaster boxes.
+    // Transparent vector light fixture (bulb + wire + switch) and switch-off art ship at @2x/@3x.
     const labels = scene.background.shell.children.map((c) => c.label);
     assert.ok(labels.includes('apartment-light-fixture'), 'overlays transparent bulb+wire+switch fixture');
+    assert.ok(labels.includes('apartment-switch-off'), 'mounts physical switch-down sprite');
     const rootDir = join(import.meta.dirname, '..');
     for (const s of [2, 3]) {
       assert.ok(existsSync(join(rootDir, `public/assets/homes/apartment/${APARTMENT.lightFixture.piece}@${s}x.webp`)), `ships @${s}x transparent fixture`);
+      assert.ok(existsSync(join(rootDir, `public/assets/homes/apartment/${APARTMENT.switchOff.piece}@${s}x.webp`)), `ships @${s}x switch-off art`);
     }
 
     const vOff = homesFeature.verbsFor(targets.lightSwitch, eng);
@@ -100,6 +103,7 @@ describe('Report #1315 (I484): apartment wall light switch wired to ceiling bulb
 
     assert.equal(homesFeature.runVerb(targets.lightSwitch, 'apartment_light_toggle', eng), true);
     assert.equal(scene.background.bulbOn, false);
+    assert.equal(scene.background.switchOffSpr.visible, true, 'switch toggle flips DOWN when light is off');
     assert.equal(scene.background.bulbBox.homeLight, null, 'clears light emitter when switched off');
     assert.equal(eng._saves(), 1);
     assert.ok(eng._sounds.includes('UI_CLICK'));
@@ -108,6 +112,7 @@ describe('Report #1315 (I484): apartment wall light switch wired to ceiling bulb
     // Visitor scene sees bulb off when owner saved bulb: false.
     const visitOff = visitorHomeScene(eng, { owner: { id: 1, name: 'Test' }, homes: { apartment: { ...apartmentDecorSeed(), bulb: false, placed: [] } } }, 'apartment');
     assert.equal(visitOff.background.bulbOn, false);
+    assert.equal(visitOff.background.switchOffSpr.visible, true, 'visitor also sees switch flipped DOWN');
     assert.equal(visitOff.background.bulbBox.homeLight, null);
 
     // Flip back on.

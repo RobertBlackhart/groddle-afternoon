@@ -389,6 +389,8 @@ export function isBagClass(cls) {
 export function stackMaxOf(cls, catalog = null) {
   const known = STACKMAX.get(cls);
   if (known) return known;
+  // #1312 (I321/G683): items/furniture_painting.js sets stackmax = 1 without include/takeable.js.
+  if (cls === 'furniture_painting') return 1;
   const meta = Number(catalog?.[cls]?.stackMax);
   return Number.isFinite(meta) && meta >= 1 ? Math.floor(meta) : Infinity;
 }
@@ -468,7 +470,8 @@ function isToolClass(cls, opts) {
 /** A class the pack never slots (furniture and trophies live in hidden bags in the source). */
 export function takesNoSlot(cls) {
   // G982: Pot's Cornucopia is a trophy for the house too (js/home-trophies.js), made, not in the GSJS list.
-  return NO_SLOT_CLASSES.has(cls) || cls === 'pots_cornucopia';
+  // #1312 (I321/G683): Painting (items/furniture_painting.js, furniture_base) lives in furniture storage.
+  return NO_SLOT_CLASSES.has(cls) || cls === 'pots_cornucopia' || cls === 'furniture_painting';
 }
 
 /** element_base: an element (element_red.js and its three siblings). */

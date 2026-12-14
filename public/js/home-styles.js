@@ -77,11 +77,31 @@ export function styleSwitchCost(level) {
 }
 
 export function changeForLabel(cost) {
-  return `Change for ${Number(cost).toLocaleString('en-US')}i`;
+  const n = Number(cost) || 0;
+  return n <= 0 ? 'Switch (owned)' : `Change for ${n.toLocaleString('en-US')}i`;
 }
 
 export function confirmText(cost, what = 'street') {
-  return `Are you sure you want to change your ${what} style for ${Number(cost).toLocaleString('en-US')}i?`;
+  const n = Number(cost) || 0;
+  return n <= 0
+    ? `Switch your ${what} style? It is free since you already own it.`
+    : `Are you sure you want to change your ${what} style for ${n.toLocaleString('en-US')}i?`;
+}
+
+/** #1316 (I485): clean deduplicated list of owned built street or yard style keys (always includes current when built). PURE. */
+export function normalizeOwnedStyles(list, current = null, yard = false) {
+  const map = yard ? YARD_STYLE_BY_KEY : STREET_STYLE_BY_KEY;
+  const out = [];
+  const seen = new Set();
+  const add = (k) => {
+    if (typeof k === 'string' && map[k]?.built && !seen.has(k)) {
+      seen.add(k);
+      out.push(k);
+    }
+  };
+  if (Array.isArray(list)) for (const k of list) add(k);
+  add(current);
+  return out;
 }
 
 /** A saved street style, or the one the purchase look starts on. */
@@ -99,38 +119,45 @@ export function streetLook(key) {
  * houses_style_choices: every offered street style with is_current, plus the
  * cost. Styles whose art is lost are left out (`missing` lists them).
  */
-export function styleChoices(current, level) {
+export function styleChoices(current, level, owned = []) {
   const cost = styleSwitchCost(level);
+  const ownedSet = new Set(normalizeOwnedStyles(owned, current, false));
   return {
     cost,
     choices: EXTERIOR_STYLES.filter((row) => row.built).map((row) => ({
       key: row.key,
       label: row.label,
       isCurrent: row.key === current,
+      owned: ownedSet.has(row.key),
+      cost: ownedSet.has(row.key) ? 0 : cost,
       look: row.look,
     })),
     missing: EXTERIOR_STYLES.filter((row) => !row.built).map((row) => ({ key: row.key, label: row.label, reason: row.reason })),
   };
 }
 
-/** houses_style_set: check and charge; the caller stores the new style and rebuilds the street (or yard). */
-export function quoteStyleSwitch({ atHome = true, current, key, imagination = 0, level = 1, yard = false } = {}) {
-  const cost = styleSwitchCost(level);
-  if (!atHome) return { ok: false, error: 'not_at_home', cost, msg: STYLE_TEXT.notAtHome };
+/** houses_style_set: check and charge; owned styles (#1316, I485) switch back for 0 iMG. */
+export function quoteStyleSwitch({ atHome = true, current, key, imagination = 0, level = 1, yard = false, owned = [] } = {}) {
+  const ownedSet = new Set(normalizeOwnedStyles(owned, current, yard));
+  const isOwned = ownedSet.has(key);
+  const cost = isOwned ? 0 : styleSwitchCost(level);
+  if (!atHome) return { ok: false, error: 'not_at_home', cost, owned: isOwned, msg: STYLE_TEXT.notAtHome };
   const row = (yard ? YARD_STYLE_BY_KEY : STREET_STYLE_BY_KEY)[key];
-  if (!row || !row.built) return { ok: false, error: 'style_not_found', cost, msg: 'That style is not available.' };
-  if (key === current) return { ok: false, error: 'is_current', cost, msg: `That is already your ${yard ? 'yard' : 'street'} style.` };
-  if (Math.floor(Number(imagination) || 0) < cost) return { ok: false, error: 'not_enough_img', cost, msg: STYLE_TEXT.needImg };
-  return { ok: true, cost, key, label: row.label };
+  if (!row || !row.built) return { ok: false, error: 'style_not_found', cost, owned: isOwned, msg: 'That style is not available.' };
+  if (key === current) return { ok: false, error: 'is_current', cost, owned: isOwned, msg: `That is already your ${yard ? 'yard' : 'street'} style.` };
+  if (Math.floor(Number(imagination) || 0) < cost) return { ok: false, error: 'not_enough_img', cost, owned: isOwned, msg: STYLE_TEXT.needImg };
+  return { ok: true, cost, owned: isOwned, key, label: row.label };
 }
 
 export function switchStreetStyle(state, pc, key, opts = {}) {
-  const quote = quoteStyleSwitch({ ...opts, current: state.streetStyle, key, imagination: pc?.imagination, level: pc?.level });
+  const owned = normalizeOwnedStyles(opts.owned ?? state.ownedStreetStyles, state.streetStyle, false);
+  const quote = quoteStyleSwitch({ ...opts, current: state.streetStyle, key, imagination: pc?.imagination, level: pc?.level, owned });
   if (!quote.ok) return quote;
   pc.imagination = Math.floor(Number(pc.imagination) || 0) - quote.cost;
   const from = state.streetStyle;
   state.streetStyle = key;
-  return { ...quote, from };
+  state.ownedStreetStyles = normalizeOwnedStyles([...owned, from, key], key, false);
+  return { ...quote, from, ownedStreetStyles: state.ownedStreetStyles };
 }
 
 /**
@@ -151,14 +178,17 @@ export function yardLook(key) {
 }
 
 /** houses_style_choices inside the house: every yard style whose look is built. */
-export function yardStyleChoices(current, level) {
+export function yardStyleChoices(current, level, owned = []) {
   const cost = styleSwitchCost(level);
+  const ownedSet = new Set(normalizeOwnedStyles(owned, current, true));
   return {
     cost,
     choices: INTERIOR_STYLES.filter((row) => row.built).map((row) => ({
       key: row.key,
       label: row.label,
       isCurrent: row.key === current,
+      owned: ownedSet.has(row.key),
+      cost: ownedSet.has(row.key) ? 0 : cost,
       look: yardLook(row.key),
     })),
     missing: INTERIOR_STYLES.filter((row) => !row.built).map((row) => ({ key: row.key, label: row.label, reason: row.reason })),
@@ -166,10 +196,12 @@ export function yardStyleChoices(current, level) {
 }
 
 export function switchYardStyle(state, pc, key, opts = {}) {
-  const quote = quoteStyleSwitch({ ...opts, yard: true, current: state.yardStyle, key, imagination: pc?.imagination, level: pc?.level });
+  const owned = normalizeOwnedStyles(opts.owned ?? state.ownedYardStyles, state.yardStyle, true);
+  const quote = quoteStyleSwitch({ ...opts, yard: true, current: state.yardStyle, key, imagination: pc?.imagination, level: pc?.level, owned });
   if (!quote.ok) return quote;
   pc.imagination = Math.floor(Number(pc.imagination) || 0) - quote.cost;
   const from = state.yardStyle;
   state.yardStyle = key;
-  return { ...quote, from };
+  state.ownedYardStyles = normalizeOwnedStyles([...owned, from, key], key, true);
+  return { ...quote, from, ownedYardStyles: state.ownedYardStyles };
 }

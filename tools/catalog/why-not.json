@@ -7,7 +7,7 @@
     },
     "retired": {
       "label": "Retired in Glitch",
-      "count": 70
+      "count": 69
     },
     "gift": {
       "label": "A staff gift or event item",
@@ -148,7 +148,6 @@
     "furniture_lazychair": {"reason":"retired","inventory":"excluded","evidence":"items/catalog_tags.js:775 tags it deleted"},
     "furniture_mediumcabinet": {"reason":"retired","inventory":"excluded","evidence":"items/catalog_tags.js:776 tags it deleted"},
     "furniture_officechair": {"reason":"retired","inventory":"excluded","evidence":"items/catalog_tags.js:777 tags it deleted"},
-    "furniture_painting": {"reason":"retired","inventory":"excluded","evidence":"items/catalog_tags.js:778 tags it deleted"},
     "furniture_shortcabinet": {"reason":"retired","inventory":"excluded","evidence":"items/catalog_tags.js:779 tags it deleted"},
     "furniture_smallbackfloordeco": {"reason":"retired","inventory":"excluded","evidence":"items/catalog_tags.js:780 tags it deleted"},
     "furniture_smallfrontfloordeco": {"reason":"retired","inventory":"excluded","evidence":"items/catalog_tags.js:781 tags it deleted"},

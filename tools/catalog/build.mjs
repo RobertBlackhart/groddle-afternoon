@@ -497,12 +497,14 @@ async function readRemake(names, questOffered = () => false) {
     if (raceRuns.has(o.classTsid.replace(/^race_ticket_/, ''))) push(soldBy, o.classTsid, { key: 'race_ticket_dispenser', label: 'Race Ticket Dispenser', price: o.cost });
   }
 
-  // #1016: the Furniture Store, opened from Decoration Mode's tray (catalog_stores.js store 23, and the
-  // Snap Frame we added to it: features/homes-feature.js furnitureStoreProfile, js/snap-frame.js).
+  // #1016, #1312: the Furniture Store, opened from Decoration Mode's tray (catalog_stores.js store 23,
+  // plus the Snap Frame and Painting: features/homes-feature.js furnitureStoreProfile, js/snap-frame.js,
+  // js/furniture-painting.js).
   const { FURNITURE_STORE } = await import(js('homes-catalog.js'));
   const { SNAP_FRAME_OFFER } = await import(js('snap-frame.js'));
+  const { PAINTING_OFFER } = await import(js('furniture-painting.js'));
   vendors.push({ key: 'furniture', label: FURNITURE_STORE.label });
-  for (const o of [...FURNITURE_STORE.offers, SNAP_FRAME_OFFER]) push(soldBy, o.classTsid, { key: 'furniture', label: FURNITURE_STORE.label, price: o.cost });
+  for (const o of [...FURNITURE_STORE.offers, SNAP_FRAME_OFFER, PAINTING_OFFER]) push(soldBy, o.classTsid, { key: 'furniture', label: FURNITURE_STORE.label, price: o.cost });
 
   // #1060: the Extremely Rare Items Vendor (store 25, quest-rooms/penalty.js RARE_STORE): at night on Haqiq
   // Cedony, with the rare stock only he keeps there (js/rare-vendor.js RARE_VENDOR_OFFERS: the Stoot doll),

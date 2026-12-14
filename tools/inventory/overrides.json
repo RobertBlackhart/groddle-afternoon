@@ -2122,5 +2122,10 @@
   "item:bag_cabinet_crap_2_3": {
     "status": "missing",
     "reason": "in the code (js/old-house-storage.js), but nothing in the remake hands it out yet (Austin 2026-12-10: mark it, don't add a source)"
+  },
+  "item:furniture_painting": {
+    "status": "source",
+    "reason": "#1312 (I321): the Furniture Store in Decoration Mode sells it (js/furniture-painting.js PAINTING_OFFER, features/homes-feature.js furnitureStoreProfile). Tiny Speck tagged it deleted in items/catalog_tags.js:778, with base_cost 0, no store and no recipe in GSJS.",
+    "register": "G683"
   }
 }
