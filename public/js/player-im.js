@@ -43,6 +43,7 @@ export const IM_TEXT = Object.freeze({
   inputLabel: (name) => `IM ${name}`,
   empty: (name) => `Say hi to ${name}. Only the two of you see this.`,
   offline: (name) => `${name} is offline: they'll get it when they're back.`,
+  offlineRefusal: (name) => `${name} is offline. You can send them Mail or leave a message with their Butler.`,
   notSent: 'You are offline, so that IM did not go.',
   usage: 'Who do you want to IM? Try /im and their name.',
   notFound: (name) => `No player named "${name}" was found.`,
@@ -140,9 +141,11 @@ export function drawerLine(line, { me = 0, myName = 'You', name = '', withId = 0
 }
 
 /** PURE: what a refusal says in the conversation. */
-export function refusalText(reason, name, message = '') {
-  const fn = IM_REFUSALS[String(reason || '')];
+export function refusalText(reason, name, message = '', { buddy = true } = {}) {
+  const r = String(reason || '');
   const who = cleanName(name) || 'That player';
+  if (r === 'offline' && !buddy) return IM_TEXT.offlineRefusal(who);
+  const fn = IM_REFUSALS[r];
   return fn ? fn(who, message) : String(message || 'That IM did not go.');
 }
 

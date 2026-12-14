@@ -67,7 +67,7 @@ function el(tag, attrs = {}, text = '') {
 
 function createSession(engine, client) {
   const social = engine.social || null;
-  /** player id -> { id, name, online, lines: [server lines], unread (the server's), offlineSaid } */
+  /** player id -> { id, name, online, lines: [server lines], notes: [local notes], pending: [sent drafts], unread (the server's), offlineSaid } */
   const convs = new Map();
   const heads = new Map();
   /** talked_to counted this session (a group_count counts players, not lines). */
@@ -112,6 +112,13 @@ function createSession(engine, client) {
     return h;
   }
 
+  function pushNote(c, text) {
+    const entry = { note: true, text, at: Date.now() };
+    c.notes.push(entry);
+    while (c.notes.length > 20) c.notes.shift();
+    social?.push(imId(c.id), entry);
+  }
+
   let account = null;
   function getAccount() {
     account ??= accountFactory
@@ -131,7 +138,7 @@ function createSession(engine, client) {
     } catch {
       button.disabled = false;
       button.textContent = EARLIER_TEXT.more;
-      social?.push(imId(id), { note: true, text: EARLIER_TEXT.failed });
+      pushNote(c, EARLIER_TEXT.failed);
       return;
     }
     c.lines = mergeEarlierIms(c.lines, r?.lines);
@@ -141,13 +148,16 @@ function createSession(engine, client) {
     button.disabled = done;
     button.textContent = done ? EARLIER_TEXT.none : EARLIER_TEXT.more;
     engine.setData?.('imEarlier', `${id}:${c.lines.length}`);
-    social?.setLines(imId(id), linesFor(c));
+    // #1298: keep local system/refusal notes visible when older history loads (or is empty).
+    const existingNotes = (social?.lines?.(imId(id)) || []).filter((l) => l.note);
+    const notes = existingNotes.length ? existingNotes : c.notes;
+    social?.setLines(imId(id), [...linesFor(c), ...notes]);
   }
 
   function conv(id, name = '') {
     let c = convs.get(id);
     if (!c) {
-      c = { id, name: '', online: false, lines: [], unread: 0, offlineSaid: false };
+      c = { id, name: '', online: false, lines: [], notes: [], pending: [], unread: 0, offlineSaid: false };
       convs.set(id, c);
     }
     const n = cleanName(name);
@@ -199,7 +209,7 @@ function createSession(engine, client) {
       c.online = s.online;
       c.unread = s.unread;
       handOver(c);
-      social?.setLines(imId(c.id), linesFor(c));
+      social?.setLines(imId(c.id), c.notes.length ? [...linesFor(c), ...c.notes] : linesFor(c));
       threadsFor(c);
       social?.setUnread?.(imId(c.id), s.unread);
       if (s.unread && s.lines.some((l) => l.from === c.id)) countTalk(c.id);
@@ -241,9 +251,10 @@ function createSession(engine, client) {
     social?.push(imId(id), drawerLine(line, { me: me(), myName: myName(), name: c.name, withId: id }));
     countTalk(id);
     if (mine) {
+      if (c.pending.length) c.pending.shift();
       if (!c.online && !c.offlineSaid) {
         c.offlineSaid = true;
-        social?.push(imId(id), { note: true, text: IM_TEXT.offline(c.name) });
+        pushNote(c, IM_TEXT.offline(c.name));
       }
       if (c.online) c.offlineSaid = false;
       note(`sent:${id}`);
@@ -261,11 +272,15 @@ function createSession(engine, client) {
     const id = Math.floor(Number(msg?.with)) || 0;
     const reason = String(msg?.reason || '');
     const c = id > 0 ? conv(id) : null;
-    const text = refusalText(reason, c?.name || '', String(msg?.message || ''));
+    const buddy = id > 0 ? isBuddy(id) : true;
+    const text = refusalText(reason, c?.name || '', String(msg?.message || ''), { buddy });
+    // #1298: restore the refused message into the input box if it is currently empty so the player does not lose it.
+    const draft = c?.pending?.length ? c.pending.shift() : '';
+    if (draft && input && !input.value && imPeer(social?.showing) === id) input.value = draft;
     engine.playSound?.(IM_SOUND_FAIL, { volume: 0.4 });
     if (c && social) {
       handOver(c);
-      social.push(imId(id), { note: true, text });
+      pushNote(c, text);
     } else engine.toast?.(text, 2800);
     note(`no:${reason}`);
   }
@@ -294,10 +309,14 @@ function createSession(engine, client) {
   function send(id, text) {
     const t = String(text || '').replace(/\s+/g, ' ').trim();
     if (!t || !(id > 0)) return false;
+    const c = conv(id);
     if (client.state !== 'online' || !client.send('im_send', { to: id, text: t })) {
-      if (social) social.push(imId(id), { note: true, text: IM_TEXT.notSent });
+      if (input && !input.value && imPeer(social?.showing) === id) input.value = t;
+      if (social) pushNote(c, IM_TEXT.notSent);
       return true;
     }
+    c.pending.push(t);
+    while (c.pending.length > 5) c.pending.shift();
     return true;
   }
 
