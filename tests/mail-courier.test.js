@@ -505,7 +505,7 @@ describe('ticket 86: the Mail Dispatcher opens on a new letter, cleanly', () => 
 
   it('the inbox is not read under the letter, and no message shows as open while it is written', () => {
     const panel = fn(game, 'openMailboxPanel');
-    assert.match(panel, /mailboxComposeReplyTo = compose \? '__new_mail__' : null;\n\s+mailboxAt = atMailbox === true;\n\s+renderMailboxPanel\(\);/, 'the draft is set before the panel draws, so its reader (readMail) is skipped');
+    assert.match(panel, /mailboxComposeReplyTo = compose \? '__new_mail__' : null;\n\s+mailboxAt = atMailbox === true;\n\s+renderMailboxPanel\(\{ resetScroll: true \}\);/, 'the draft is set before the panel draws, so its reader (readMail) is skipped');
     assert.match(panel, /if \(compose\) renderMailboxCompose\(\);/);
     const list = fn(game, 'renderMailboxPanel');
     assert.match(list, /const open = message\.id === mailboxSelectedId && mailboxComposeReplyTo !== '__new_mail__';/);

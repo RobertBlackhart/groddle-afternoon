@@ -30395,26 +30395,38 @@ function renderMailboxReader(message) {
   reader.querySelector('[data-mail-reply]')?.addEventListener('click', () => {
     renderMailboxCompose(message.sender, message.id);
   });
-  reader.querySelector('[data-mail-archive]')?.addEventListener('click', () => {
-    archiveMail(mailboxState, message.id, !message.archived);
+  // #1294: a letter archived or deleted leaves the list where it was, as Glitch's did (MailReadUI.as
+  // 618-620, MailDialog.as removeStatus 267-268 showInbox(true), MailInboxUI.as show 119-123 keeps the
+  // scroller): no letter opens (or is marked read) in its place, and the focus is on the row that took
+  // its place, so the next one is a press away.
+  const leaveList = (change) => {
+    const at = mailboxRows().findIndex((row) => row.id === message.id);
+    change();
     mailboxSelectedId = null;
     savePlayerState();
     updateHomeChrome();
-    renderMailboxPanel();
+    renderMailboxPanel({ focusAt: at < 0 ? null : at });
+  };
+  reader.querySelector('[data-mail-archive]')?.addEventListener('click', () => {
+    leaveList(() => archiveMail(mailboxState, message.id, !message.archived));
   });
   reader.querySelector('[data-mail-delete]')?.addEventListener('click', () => {
-    deleteMail(mailboxState, message.id);
-    mailboxSelectedId = null;
-    savePlayerState();
-    updateHomeChrome();
-    renderMailboxPanel();
+    leaveList(() => deleteMail(mailboxState, message.id));
   });
   updateHomeChrome();
 }
 
-function renderMailboxPanel() {
+/**
+ * The mail window's list and the letter open beside it. #1294: the list keeps its scroll and the
+ * focused row when it is drawn again (a letter opened, archived or deleted, a sync); `focusAt` puts
+ * the focus on that row (the one that took a removed letter's place, or the last); `resetScroll`
+ * starts at the top (a new opening or another folder, MailInboxUI.as show(true)).
+ */
+function renderMailboxPanel({ focusAt = null, resetScroll = false } = {}) {
   const list = document.getElementById('mail-list');
   if (!list) return;
+  const scrollTop = resetScroll ? 0 : list.scrollTop;
+  const focusedId = list.contains(document.activeElement) ? document.activeElement.closest?.('.mail-row')?.dataset.mailId : null;
   document.querySelectorAll('[data-mail-folder]').forEach((button) => {
     const on = button.dataset.mailFolder === mailboxFolder;
     button.classList.toggle('active', on);
@@ -30429,9 +30441,9 @@ function renderMailboxPanel() {
     const unread = unreadMailCount(mailboxState, Date.now());
     mailMeta.textContent = `${rows.length} ${rows.length === 1 ? 'message' : 'messages'} here · ${unread} unread`;
   }
-  if (!rows.some((message) => message.id === mailboxSelectedId)) {
-    mailboxSelectedId = rows[0]?.id || null;
-  }
+  // #1294: no letter opens by itself (opening one marks it read): Glitch's window showed the list
+  // with nothing open (MailDialog.as showState 312-326), on opening and after a delete or archive.
+  if (!rows.some((message) => message.id === mailboxSelectedId)) mailboxSelectedId = null;
   list.innerHTML = rows.length ? '' : '<div class="mail-empty"><div>This folder is pleasingly empty.</div></div>';
   for (const message of rows) {
     const button = document.createElement('button');
@@ -30453,6 +30465,13 @@ function renderMailboxPanel() {
     });
     list.appendChild(button);
   }
+  list.scrollTop = scrollTop;
+  const drawn = [...list.querySelectorAll('.mail-row')];
+  const focusRow = focusAt != null
+    ? drawn[Math.min(focusAt, drawn.length - 1)]
+    : focusedId ? drawn.find((row) => row.dataset.mailId === focusedId) : null;
+  if (focusRow) focusRow.focus({ preventScroll: true });
+  else if (focusAt != null) document.querySelector('[data-mail-folder].active')?.focus({ preventScroll: true });
   if (!mailboxComposeReplyTo) {
     const selected = rows.find((message) => message.id === mailboxSelectedId) || null;
     renderMailboxReader(selected);
@@ -30479,7 +30498,7 @@ function openMailboxPanel({ anywhere = false, atMailbox = false, compose = false
   mailboxFolder = 'inbox';
   mailboxComposeReplyTo = compose ? '__new_mail__' : null;
   mailboxAt = atMailbox === true;
-  renderMailboxPanel();
+  renderMailboxPanel({ resetScroll: true });
   const panel = document.getElementById('mail-panel');
   if (panel) panel.hidden = false;
   if (compose) renderMailboxCompose();
@@ -41328,6 +41347,17 @@ async function main() {
   document.getElementById('mail-compose-btn')?.addEventListener('click', () => {
     renderMailboxCompose();
   });
+  // #1294: Up and Down (Home, End) step the focus through the letters without opening them; Enter opens one.
+  document.getElementById('mail-list')?.addEventListener('keydown', (event) => {
+    const rows = [...document.querySelectorAll('#mail-list .mail-row')];
+    const at = rows.indexOf(event.target?.closest?.('.mail-row'));
+    if (at < 0) return;
+    const next = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: rows.length - 1 }[event.key];
+    if (next == null) return;
+    event.preventDefault();
+    event.stopPropagation();
+    rows[Math.max(0, Math.min(rows.length - 1, next))].focus();
+  });
   // MPANELS: the folder tabs move with the arrow keys, Home and End (the tab follows focus).
   document.querySelector('#mail-panel .mail-tabs')?.addEventListener('keydown', (event) => {
     const tabs = [...document.querySelectorAll('[data-mail-folder]')];
@@ -41346,7 +41376,7 @@ async function main() {
       mailboxFolder = button.dataset.mailFolder || 'inbox';
       mailboxSelectedId = null;
       mailboxComposeReplyTo = null;
-      renderMailboxPanel();
+      renderMailboxPanel({ resetScroll: true });
     });
   });
   document.getElementById('quest-btn')?.addEventListener('click', () => {
