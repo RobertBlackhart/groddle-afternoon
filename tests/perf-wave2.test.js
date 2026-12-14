@@ -17,7 +17,7 @@ import { frameRef } from '../public/js/avatar-anims.js?v=ac225e19';
 import { flierAt, flierPlan } from '../public/js/street-creatures.js?v=bfd6f140';
 import { barriersScreen, resolveGround, resolveGroundY } from '../public/js/street-model.js?v=7d91398b';
 import { easeCameraAxis } from '../public/js/camera-feel.js?v=b4da5b89';
-import { bakeDoorGlowTexture, bakeSignArmGlowTexture, mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=0cd50aa9';
+import { bakeDoorGlowTexture, bakeSignArmGlowTexture, mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=8565e5bc';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
