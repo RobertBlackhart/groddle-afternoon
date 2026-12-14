@@ -110,9 +110,9 @@ import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textur
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=3a40bdcd';
 import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=a76a7aef';
 import { savedThrough, saveStore } from '../save-store.js?v=ea0f66d3';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=f7531fe3';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=aafe5e0c';
 import { holdYardAnimal } from './animal-husbandry-feature.js?v=efb3c010';
-import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=a7e050d3';
+import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=be8ac142';
 import {
   BACK_YARD_STREET,
   PLACE_PREFIX,
@@ -145,7 +145,7 @@ import { countItem, removeItem } from '../inventory.js?v=222eac99';
 import { ROCK_CATALOG, rockStatusLabel, tickMineRock } from '../mining.js?v=5b4e3957';
 import { getResourceNodeDef, regrowDelayMs } from '../resource-nodes.js?v=b5ee277a';
 import { getGameDayKey } from '../game-day.js?v=8e8f5691';
-import { rockReady, treeReady } from '../street-objects.js?v=d8da4f31';
+import { rockReady, treeReady } from '../street-objects.js?v=1be679ee';
 import { quoteTrantCare } from '../trant-care.js?v=708f30ee';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=604806de';
 import { piggyNibbleRefusal } from '../animal-mood.js?v=c8cc8797';

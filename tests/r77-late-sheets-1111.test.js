@@ -23,7 +23,7 @@ import { createPackedLoader } from '../public/js/packed-sheets.js?v=e779c204';
 import { resourceNodeStill } from '../public/js/features/resource-nodes-feature.js?v=47be286f';
 import { getResourceNodeDef, createResourceNode, resourceNodeFrame } from '../public/js/resource-nodes.js?v=b5ee277a';
 import { hiresSpriteUrl } from '../public/js/sprite-hires.js?v=a76117c0';
-import { patchesFeature, plotStill } from '../public/js/features/patches-feature.js?v=a7e050d3';
+import { patchesFeature, plotStill } from '../public/js/features/patches-feature.js?v=be8ac142';
 import { createPlot, soilSpritePaths } from '../public/js/patches.js?v=a3e1d6e9';
 
 const root = join(import.meta.dirname, '..');
