@@ -2852,135 +2852,135 @@
   ]
  },
  "release": {
-  "game": "0.107.0",
-  "deployed": "2026-12-13"
+  "game": "0.108.0",
+  "deployed": "2026-12-14"
  },
  "git": {
-  "commits": 6760,
+  "commits": 6873,
   "since": "2026-10-19",
   "recent": [
    {
+    "date": "2026-12-14",
+    "kind": "fix",
+    "text": "The editor's copy of the zone schema knows ownEnds too"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "fix",
+    "text": "Rocks, hills, horizons and trees on home streets and yards stand on their ground instead of hanging over the sky"
+   },
+   {
+    "date": "2026-12-13",
+    "kind": "fix",
+    "text": "Things on your house's roof and in its attic stay up there when you change its style or add a floor"
+   },
+   {
+    "date": "2026-12-13",
+    "kind": "fix",
+    "text": "Look portraits, upgrade card art, the Snap filter thumbnail and street ends recover from a failed first load"
+   },
+   {
+    "date": "2026-12-13",
+    "kind": "fix",
+    "text": "Playing decos start playing when their timeline or strip loads late"
+   },
+   {
+    "date": "2026-12-13",
+    "kind": "fix",
+    "text": "The /code laptop and apartment marks are drawn when their pictures load late"
+   },
+   {
+    "date": "2026-12-13",
+    "kind": "fix",
+    "text": "Things you pick up off the street wait for room in your pack"
+   },
+   {
+    "date": "2026-12-13",
+    "kind": "improve",
+    "text": "The letter row left in a deleted one's place shows the focus ring"
+   },
+   {
+    "date": "2026-12-13",
+    "kind": "fix",
+    "text": "An opened letter's unread dot and count change as it opens"
+   },
+   {
+    "date": "2026-12-13",
+    "kind": "fix",
+    "text": "Deleting a letter keeps your place in the mail list"
+   },
+   {
+    "date": "2026-12-13",
+    "kind": "fix",
+    "text": "Penumbra carries on past its right end again, its upper black bar too"
+   },
+   {
+    "date": "2026-12-13",
+    "kind": "fix",
+    "text": "The clock's tooltip no longer comes back over the Calendar or the hi sign board"
+   },
+   {
+    "date": "2026-12-13",
+    "kind": "improve",
+    "text": "The clock's tooltip and the Encyclopedia lead to the Calendar"
+   },
+   {
     "date": "2026-12-13",
     "kind": "improve",
-    "text": "The Compare page names group halls and mail among what Groddle players share"
-   },
-   {
-    "date": "2026-12-13",
-    "kind": "improve",
-    "text": "The restoration report lists Group halls and the other homes, and only news players can see"
+    "text": "The first Sit on a seat says /sit sits you anywhere"
    },
    {
     "date": "2026-12-13",
     "kind": "fix",
-    "text": "A new character climbs Umbra all the way to its top teleporter"
-   },
-   {
-    "date": "2026-12-13",
-    "kind": "new",
-    "text": "A group's administrator and officers can release a member's hall shop box"
+    "text": "Giant Icons placed together keep which one is in front as they bob"
    },
    {
     "date": "2026-12-13",
     "kind": "fix",
-    "text": "Emptying your hall shop box pays its takings into your purse"
-   },
-   {
-    "date": "2026-12-13",
-    "kind": "new",
-    "text": "Umbra's teleporters lead back to Seeyam Far and Gimbap Bop"
+    "text": "Arriving on a street starts the snow at the spell's level, not a full snow that drains away"
    },
    {
     "date": "2026-12-13",
     "kind": "fix",
-    "text": "A new character climbs Penumbra's steps and Umbra's way up to it"
+    "text": "Caves have no snow, rain, sun or moon: indoors reads a street's own art"
    },
    {
     "date": "2026-12-13",
     "kind": "fix",
-    "text": "Each Glitchmas joke reads as its own, and reading one uses it up for 10 XP"
+    "text": "The far blue mountain stands on its ground instead of a wedge hanging over the sky"
    },
    {
     "date": "2026-12-13",
     "kind": "fix",
-    "text": "Umbra and Penumbra's EXIT reads as a wooden sign and stands on your ledge"
+    "text": "The back yard's moon shows from the house's room too, instead of popping in at the door"
    },
    {
     "date": "2026-12-13",
     "kind": "fix",
-    "text": "A tap on the street gives the game the keyboard, and reports keep the last arrow"
+    "text": "Marble Floor is white marble again instead of near-black"
    },
    {
     "date": "2026-12-13",
     "kind": "fix",
-    "text": "The home page counts every skill you can learn"
+    "text": "Unfinished Flooring's swatch shows its grey concrete instead of a blank tile"
    },
    {
     "date": "2026-12-13",
     "kind": "fix",
-    "text": "Animals on a Treehouse block are seen by everyone there"
+    "text": "Starry Sky Floor stops at the open left wall instead of running into the yard"
    },
    {
     "date": "2026-12-13",
     "kind": "fix",
-    "text": "A hall shop box with takings waiting says whose it is"
+    "text": "The Roof Hatch sits in the ceiling instead of hanging below it"
    },
    {
     "date": "2026-12-13",
     "kind": "fix",
-    "text": "The chosen door button's white text comes from a design token"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "improve",
-    "text": "Snowed In's campfire flickers"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "Snowed In and Growing Stuff end at their side walls"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "new",
-    "text": "Each of your places has its own door: Open, Knock or Locked"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "improve",
-    "text": "Grass and daisies at the Meadow Library's foot"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "Hall pieces stand clear of each other on every hall"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "improve",
-    "text": "The Group Hall Library Annex is drawn at the hall's angle"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "The Charter no longer stands in front of the Library on two Groddle Meadow halls"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "fix",
-    "text": "Yard furniture keeps clear of the Magic Rock and a Craftybot's box"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "new",
-    "text": "Benches, lamps, plants and more can stand in your back yard: drop them there in Decoration Mode"
-   },
-   {
-    "date": "2026-12-12",
-    "kind": "improve",
-    "text": "The bamboo bench is no seat after all"
+    "text": "Jellisacs no longer sit in the middle of paths"
    }
   ]
  },
  "tests": 2425,
- "generatedAt": "2026-12-13"
+ "generatedAt": "2026-12-14"
 }
