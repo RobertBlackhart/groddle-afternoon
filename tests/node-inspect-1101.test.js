@@ -17,8 +17,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RESOURCE_NODE_CLASS_IDS, createResourceNode, resourceNodeInspectLine, resourceNodeLeft } from '../public/js/resource-nodes.js?v=096852cb';
-import { INSPECT_VERB, inspectVerb } from '../public/js/features/resource-nodes-feature.js?v=c7449e63';
-import { getVerbsFor, runVerb } from '../public/content.js?v=c4e618a7';
+import { INSPECT_VERB, inspectVerb } from '../public/js/features/resource-nodes-feature.js?v=70df47dc';
+import { getVerbsFor, runVerb } from '../public/content.js?v=134b0c1f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const node = (cls, units) => createResourceNode(cls, units == null ? {} : { units });
@@ -77,7 +77,7 @@ describe('the same Inspect on every node with a count', () => {
   });
 
   it('online it stays the player\'s own (only the catalog\'s verbs are the server\'s)', async () => {
-    const { sharedNodeVerb } = await import('../public/js/street-objects.js?v=aaa9ac7a');
+    const { sharedNodeVerb } = await import('../public/js/street-objects.js?v=0073b6e8');
     assert.equal(sharedNodeVerb('dirt_pile', 'dig'), true);
     assert.equal(sharedNodeVerb('dirt_pile', INSPECT_VERB), false);
   });

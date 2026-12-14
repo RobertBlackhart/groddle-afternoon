@@ -20,7 +20,7 @@ import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsSho
 import { platformsScreen } from '../public/js/street-model.js?v=7d91398b';
 import {
   ROCK_SEAT_MAX_PX, ROCK_SHAPE_WIDTHS, footOverAir, planStreetPlacements, seatOnFloor, setStreetEcologyCatalog,
-} from '../public/js/street-ecology.js?v=61419cb3';
+} from '../public/js/street-ecology.js?v=be4276ac';
 import { census, streetRows } from '../tools/node-floor-census.mjs';
 import { setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';

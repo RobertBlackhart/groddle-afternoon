@@ -73,7 +73,7 @@ import { nearWords } from '../encyclopedia/stores.mjs';
 import { plannerData, plannerJson } from './planner.mjs';
 import { plan as planFor, planHtml } from '../../public/encyclopedia/planner-core.js?v=56b3b2f2';
 import { howLinks } from '../encyclopedia/guides.mjs';
-import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=3f2f7b8f';
+import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=b5ab7f04';
 import { BALL_NANDU_NOTE, BALL_NANDU_OURS } from '../../public/js/small-items.js?v=55744f88';
 
 const here = dirname(fileURLToPath(import.meta.url));

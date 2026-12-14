@@ -9,8 +9,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { getVerbsFor } from '../public/content.js?v=c4e618a7';
-import { localPatchPlot, sharedTreeReady } from '../public/js/shared-patches.js?v=1abad17f';
+import { getVerbsFor } from '../public/content.js?v=134b0c1f';
+import { localPatchPlot, sharedTreeReady } from '../public/js/shared-patches.js?v=8995c393';
 
 const now = Date.now();
 const BUBBLE_LINE = 'You can only harvest from each tree 1 time per game day.';

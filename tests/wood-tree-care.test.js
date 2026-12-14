@@ -21,8 +21,8 @@ import {
   woodCareWait,
 } from '../public/js/woodcutting.js?v=a598d045';
 import { createToolConditionState } from '../public/js/tools.js?v=2c6214be';
-import { applyWoodState } from '../public/js/street-objects.js?v=aaa9ac7a';
-import { applyYardAct, treeActs, treeSnapshot, visitorTreeState } from '../public/js/yard-verbs-mp.js?v=1b62ed81';
+import { applyWoodState } from '../public/js/street-objects.js?v=0073b6e8';
+import { applyYardAct, treeActs, treeSnapshot, visitorTreeState } from '../public/js/yard-verbs-mp.js?v=64e2de7b';
 import { fertilizeTree } from '../public/js/powders.js?v=705227fb';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 

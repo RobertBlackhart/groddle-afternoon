@@ -53,8 +53,8 @@ import { getToolCondition } from '../tools.js?v=2c6214be';
 import { worldToScreen } from '../street-model.js?v=7d91398b';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=ca499a4a';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a3bf780d';
-import { followFloorY, nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=f5cfbda2';
-import { loadWildlifeCatalog, wildlifeCatalog, wildlifeFor } from '../wildlife.js?v=357551d9';
+import { followFloorY, nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=d766de7d';
+import { loadWildlifeCatalog, wildlifeCatalog, wildlifeFor } from '../wildlife.js?v=e144ba1a';
 import {
   FIBER_ID,
   FLEET_FOXER_ACHIEVEMENT,
@@ -87,9 +87,9 @@ import {
   rangerGreeting,
   splitConversation,
   stepFox,
-} from '../foxes.js?v=65d8f9bb';
-import { FOX_FLURRY_COUNTER, foxLegFrom, foxOnLeg, igniteBaitXs, normalizeBaits, normalizeFoxes, preserveOverCapacity, serverId } from '../foxes-mp.js?v=3fbcbcbf';
-import { clockOffset } from '../street-creatures.js?v=0da74341';
+} from '../foxes.js?v=6043c520';
+import { FOX_FLURRY_COUNTER, foxLegFrom, foxOnLeg, igniteBaitXs, normalizeBaits, normalizeFoxes, preserveOverCapacity, serverId } from '../foxes-mp.js?v=201b6938';
+import { clockOffset } from '../street-creatures.js?v=625777c8';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';

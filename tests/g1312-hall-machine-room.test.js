@@ -23,12 +23,12 @@ import { HALL_STREET_JOBS, hallEntry } from '../public/js/group-hall-street.js?v
 import { HALL_ROOM_TSIDS, HUT_DOOR, hallRoomEcology, hallRoomJob, hallRoomTsid } from '../public/js/group-hall-room.js?v=0122be10';
 import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=af2b10ed';
 import { MACHINE_ROOM_LAYOUTS, isMachineRoomTsid, machineRoomLayout } from '../public/js/machine-rooms.js?v=9033ce20';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=6fb7490f';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=7b77c071';
 import { groupHallStreetFeature as F, hallPlaceJob, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=c51c9660';
 import { doorDestination } from '../public/js/doors.js?v=051fa645';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { platformsScreen } from '../public/js/street-model.js?v=7d91398b';
-import { nearestSurfaceY } from '../public/js/walk-surface.js?v=f5cfbda2';
+import { nearestSurfaceY } from '../public/js/walk-surface.js?v=d766de7d';
 import { RECIPE_CATALOG, craftRecipe, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=cc4c95e1';
 import { boardsData } from '../tools/build-realtime-boards.mjs';
 

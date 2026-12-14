@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { APARTMENT, apartmentInsidePoly } from '../public/js/apartment.js?v=dd4bbaf5';
 import { apartmentRoom } from '../public/js/apartment-style.js?v=13edf216';
-import { snowOutdoorClip } from '../public/js/features/seasons-feature.js?v=8367afe7';
+import { snowOutdoorClip } from '../public/js/features/seasons-feature.js?v=533f4544';
 
 const root = join(import.meta.dirname, '..');
 

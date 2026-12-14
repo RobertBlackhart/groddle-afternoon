@@ -29,8 +29,8 @@ const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
 const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=dd4bbaf5');
-const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=8f97a7ee');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=cc498a51');
+const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=75ac9d47');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=ed69b8b7');
 const { normalizeMovingBox, unpackSpots } = await import('../public/js/old-house-storage.js?v=1f16f97c');
 const { createDroppedItemState, placeDroppedBag } = await import('../public/js/world-items.js?v=659c10fc');
 
