@@ -12,7 +12,8 @@
  *
  * Now: no letter opens by itself, the list keeps its scroll when it is drawn again, and after a Delete
  * or Archive the focus is on the row that took the letter's place (Up, Down, Home and End step the
- * focus through the rows, Enter opens one).
+ * focus through the rows, Enter opens one). A letter opened is read before its row and the unread count are drawn, so its dot and
+ * the count change as it opens (they waited for the next redraw).
  *
  * Browser part: 1687x967, solo, 8 letters (homedemo=owned, maildemo=auction, mailauctions=6), the list
  * cut to 220px so it scrolls; delete the last letter, then a middle one. Holds the browser lock. GRODDLE_SHOTS=<dir> for pictures.
@@ -41,6 +42,11 @@ describe('#1294 the mail list keeps its place (source)', () => {
     assert.doesNotMatch(panel, /mailboxSelectedId = rows\[0\]/);
     assert.match(panel, /if \(!rows\.some\(\(message\) => message\.id === mailboxSelectedId\)\) mailboxSelectedId = null;/);
     assert.match(panel, /list\.scrollTop = scrollTop;/, 'the scroll is kept when the list is drawn again');
+  });
+  it('the letter opened is read before the list and its unread count are drawn', () => {
+    const panel = fn(game, 'renderMailboxPanel');
+    const read = panel.indexOf('markMailRead(');
+    assert.ok(read > 0 && read < panel.indexOf('mailMeta.textContent') && read < panel.indexOf('for (const message of rows)'));
   });
   it('Delete and Archive leave the list at the removed letter\'s row', () => {
     const reader = fn(game, 'renderMailboxReader');
@@ -90,6 +96,7 @@ describe('#1294 deleting letters in the browser (1687x967, 8 letters)', { skip: 
         focus: rows.indexOf(document.activeElement),
         reader: document.getElementById('mail-reader').innerText,
         unreadCount: Number(document.getElementById('mail-unread-badge')?.textContent),
+        footer: Number(/(\d+) unread/.exec(document.getElementById('mail-meta')?.textContent || '')?.[1]),
       };
     });
 
@@ -98,6 +105,7 @@ describe('#1294 deleting letters in the browser (1687x967, 8 letters)', { skip: 
     assert.equal(s0.selected, -1, 'opening the window opens no letter');
     assert.match(s0.reader, /No message selected/);
     assert.equal(s0.unreadCount, 8, 'and marks none read');
+    assert.equal(s0.footer, 8);
 
     // The last letter, from the bottom of the list. The eight fit at this size, so the list is cut to
     // 220px to scroll as the player's longer inbox did (the trace's repro).
@@ -108,7 +116,8 @@ describe('#1294 deleting letters in the browser (1687x967, 8 letters)', { skip: 
     assert.equal(s1.focus, 7, 'its row keeps the focus when the list is drawn again');
     assert.ok(s1.scrollTop > 0 && s1.scrollTop === s1.scrollMax, `the list stays at the bottom (${s1.scrollTop}/${s1.scrollMax})`);
     assert.equal(s1.unreadCount, 7, 'only the opened letter is read');
-    assert.equal(s1.unread.slice(0, 7), '1111111');
+    assert.equal(s1.unread, '11111110', 'its dot goes as it opens, not at the next redraw');
+    assert.equal(s1.footer, 7, 'and the count under the list says so at once');
     if (shots) await page.screenshot({ path: join(shots, '1-last-open.png') });
 
     await page.click('#mail-reader [data-mail-delete]');
@@ -120,6 +129,7 @@ describe('#1294 deleting letters in the browser (1687x967, 8 letters)', { skip: 
     assert.match(s2.reader, /No message selected/);
     assert.equal(s2.unread, '1111111', 'the top letter is not marked read');
     assert.equal(s2.unreadCount, 7);
+    assert.equal(s2.footer, 7);
     assert.ok(s2.scrollTop > 0 && s2.scrollTop === s2.scrollMax, `the list is still at the bottom (${s2.scrollTop}/${s2.scrollMax})`);
     assert.equal(s2.focus, 6, 'the focus is on the new last row');
     if (shots) await page.screenshot({ path: join(shots, '2-after-delete-last.png') });
@@ -133,6 +143,8 @@ describe('#1294 deleting letters in the browser (1687x967, 8 letters)', { skip: 
     assert.equal(s3.selected, 3, 'Enter opens the focused letter');
     assert.equal(s3.focus, 3);
     assert.equal(s3.unreadCount, 6, 'that letter is read');
+    assert.equal(s3.unread, '1110111', 'its dot goes as it opens');
+    assert.equal(s3.footer, 6);
     await page.click('#mail-reader [data-mail-delete]');
     await page.waitForTimeout(200);
     const s4 = await state();
@@ -141,6 +153,7 @@ describe('#1294 deleting letters in the browser (1687x967, 8 letters)', { skip: 
     assert.equal(s4.selected, -1, 'nothing opens');
     assert.equal(s4.unread, '111111', 'nothing else is marked read');
     assert.equal(s4.unreadCount, 6);
+    assert.equal(s4.footer, 6);
     assert.equal(s4.focus, 3, 'the focus is on the row that took its place');
     assert.equal(s4.ids[3], s3.ids[4]);
     assert.equal(s4.scrollTop, Math.min(s3.scrollTop, s4.scrollMax), `the scroll is kept (${s3.scrollTop} -> ${s4.scrollTop})`);

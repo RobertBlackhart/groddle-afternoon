@@ -30327,6 +30327,15 @@ function renderPlayerMailCompose(reader, online, recipient = '', replyTo = null)
   form.querySelector(recipient || reply ? 'textarea' : 'input[name="recipient"]')?.focus({ preventScroll: true });
 }
 
+/** The letter opened is read (saved when that changed it); true when it was unread. */
+function markMailRead(message) {
+  if (!message || message.outgoing) return false;
+  const wasUnread = !message.read;
+  readMail(mailboxState, message.id, Date.now());
+  if (wasUnread) savePlayerState();
+  return wasUnread;
+}
+
 function renderMailboxReader(message) {
   const reader = document.getElementById('mail-reader');
   if (!reader) return;
@@ -30334,11 +30343,7 @@ function renderMailboxReader(message) {
     reader.innerHTML = '<div class="mail-empty"><div><strong>No message selected</strong><br/>Choose an envelope, or write a new one.</div></div>';
     return;
   }
-  if (!message.outgoing) {
-    const wasUnread = !message.read;
-    readMail(mailboxState, message.id, Date.now());
-    if (wasUnread) savePlayerState();
-  }
+  markMailRead(message);
   const attachment = mailAttachmentLabel(message);
   const canReceive = !message.outgoing && attachment && !message.attachmentsClaimed;
   // HOMES2: what the site holds in a letter waits for a mailbox; the button reads and writes anywhere.
@@ -30434,16 +30439,19 @@ function renderMailboxPanel({ focusAt = null, resetScroll = false } = {}) {
     button.setAttribute('aria-selected', on ? 'true' : 'false');
     button.tabIndex = on ? 0 : -1;
   });
-  const rows = mailboxRows();
+  let rows = mailboxRows();
+  // #1294: no letter opens by itself (opening one marks it read): Glitch's window showed the list
+  // with nothing open (MailDialog.as showState 312-326), on opening and after a delete or archive.
+  if (!rows.some((message) => message.id === mailboxSelectedId)) mailboxSelectedId = null;
+  // #1294: the letter being opened is read before its row and the count are drawn, so its dot and
+  // the unread count change as it opens (they waited for the next redraw).
+  if (!mailboxComposeReplyTo && markMailRead(rows.find((message) => message.id === mailboxSelectedId))) rows = mailboxRows();
   // MPANELS: the footer line: the folder's count and the unread.
   const mailMeta = document.getElementById('mail-meta');
   if (mailMeta) {
     const unread = unreadMailCount(mailboxState, Date.now());
     mailMeta.textContent = `${rows.length} ${rows.length === 1 ? 'message' : 'messages'} here · ${unread} unread`;
   }
-  // #1294: no letter opens by itself (opening one marks it read): Glitch's window showed the list
-  // with nothing open (MailDialog.as showState 312-326), on opening and after a delete or archive.
-  if (!rows.some((message) => message.id === mailboxSelectedId)) mailboxSelectedId = null;
   list.innerHTML = rows.length ? '' : '<div class="mail-empty"><div>This folder is pleasingly empty.</div></div>';
   for (const message of rows) {
     const button = document.createElement('button');
