@@ -22,7 +22,7 @@ import { FLOORS, RAINBOW_ART, radiantLayout, rainbowY, room as glareRoom } from 
 import { room as lightRoom } from '../public/js/quest-rooms/light-perspective.js?v=9a7cdf38';
 import { glitchLayerMatrix } from '../public/js/street-render.js?v=b4513a88';
 import { FLOOR_WASH, MOON, VOYAGE_DECOS, VOYAGE_FLOOR, VOYAGE_OWL, VOYAGE_STONE, VOYAGE_STUMP, VOYAGE_W, WASHING, WASHING_LINE, violetMatrix, voyageGroundPlan } from '../public/js/purple-journey-scene.js?v=76414b3d';
-import * as esq from '../public/js/quest-rooms/esquibeth.js?v=c2854036';
+import * as esq from '../public/js/quest-rooms/esquibeth.js?v=f2b112a3';
 import { ESQUIBETH_ART, ESQUIBETH_GLYPHS, ESQUIBETH_STAFFS } from '../public/js/quest-rooms/esquibeth-art.js?v=69de54da';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
