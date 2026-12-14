@@ -61,3 +61,154 @@ export async function artWhenItArrives(load, { gone = () => false, waits = RETRY
     await pause(waits[attempt]);
   }
 }
+
+/**
+ * R77 (#1284's siblings, lane texcache): the waits before art that failed is asked for again: the
+ * picture loads' own (RETRY_WAITS_MS: 1 s, 4 s, 16 s), then a minute, then every five minutes, so a
+ * file that is really missing costs a dozen requests an hour, not one a frame.
+ */
+export const KEPT_ART_WAITS_MS = Object.freeze([...RETRY_WAITS_MS, 60_000, 300_000]);
+
+function laterUnref(fn, ms) {
+  const t = setTimeout(fn, Math.max(0, Number(ms) || 0));
+  t?.unref?.();
+  return t;
+}
+
+/**
+ * R77: the one cache for art a module keeps by key (a URL, a class, a look): a deco's timeline, a
+ * drawn mark, a laptop's pictures. Each of these used to keep its first answer for the session, a
+ * failure too (`cache.set(url, load().catch(() => null))`), so art whose first fetch failed never
+ * appeared (#1284: a Patch stayed invisible). This cache never keeps a failure:
+ *
+ * - get(key, ...args): Promise of the art, or null when this try failed (the caller draws without
+ *   it, as before). A landed answer is kept; a try in flight is shared; a failure is not kept, and the next
+ *   get asks again once its wait (`waits`, the last one repeating) has passed since that failure, so
+ *   a missing file is not asked for on every frame. Never rejects.
+ * - whenArrives(key, fn, { alive }): fn(art) once, when the art lands (at once when it has). While
+ *   someone waits, the cache asks again by itself after each wait (`waits.length` times in a row at
+ *   most; a later get still asks), so a caller drawn without its art is drawn again when it comes.
+ *   `alive()` false drops the wait (the sprite it would draw on is gone). Returns a cancel function.
+ * - peek(key): the landed art or null. forget(key) / clear(): drop what is kept.
+ *
+ * `load(key, landed, ...args)` returns the art or a promise of it (args: the last get's for that
+ * key); a rejection or a `failed(value)` answer (null or undefined unless given) is a failure. `landed(art)` takes art that arrives later by itself
+ * (a picture's own retry, js/textures.js createKeptTextures).
+ */
+export function createKeptCache(load, { waits = KEPT_ART_WAITS_MS, failed = (v) => v == null, now = () => Date.now(), later = laterUnref } = {}) {
+  const kept = new Map();
+  const pending = new Map();
+  const misses = new Map();
+  const waiting = new Map();
+  const askArgs = new Map();
+  // clear() / forget(): a try already out then lands in nothing.
+  let gen = 0;
+  const waitAfter = (count) => waits[Math.min(Math.max(1, count), waits.length) - 1] ?? 0;
+
+  const live = (key) => {
+    const list = (waiting.get(key) || []).filter((w) => !w.done && w.alive() !== false);
+    if (list.length) waiting.set(key, list);
+    else waiting.delete(key);
+    return list;
+  };
+
+  const arrive = (key, value) => {
+    if (failed(value)) return;
+    kept.set(key, value);
+    misses.delete(key);
+    askArgs.delete(key);
+    for (const w of live(key)) {
+      w.done = true;
+      try {
+        w.fn(value);
+      } catch (err) {
+        // One caller's broken redraw does not keep the art from the others; it still surfaces.
+        queueMicrotask(() => {
+          throw err;
+        });
+      }
+    }
+    waiting.delete(key);
+  };
+
+  const selfAsk = (key) => {
+    const miss = misses.get(key);
+    if (!miss || miss.timer || miss.count > waits.length || !live(key).length) return;
+    miss.timer = later(() => {
+      miss.timer = null;
+      if (misses.get(key) === miss && live(key).length) get(key, ...(askArgs.get(key) || []));
+    }, waitAfter(miss.count));
+  };
+
+  function get(key, ...args) {
+    const mine = gen;
+    if (kept.has(key)) return Promise.resolve(kept.get(key));
+    if (pending.has(key)) return pending.get(key);
+    if (args.length) askArgs.set(key, args);
+    const was = misses.get(key);
+    if (was && now() - was.at < waitAfter(was.count)) return Promise.resolve(null);
+    const promise = Promise.resolve()
+      .then(() => load(key, (value) => mine === gen && arrive(key, value), ...(askArgs.get(key) || [])))
+      .then((value) => {
+        if (failed(value)) throw new Error('kept art: no answer');
+        return value;
+      })
+      .then(
+        (value) => {
+          if (pending.get(key) === promise) pending.delete(key);
+          if (mine === gen) arrive(key, value);
+          return value;
+        },
+        () => {
+          if (pending.get(key) === promise) pending.delete(key);
+          if (mine !== gen) return null;
+          if (kept.has(key)) return kept.get(key);
+          if (was?.timer) clearTimeout(was.timer);
+          misses.set(key, { count: (was?.count || 0) + 1, at: now(), timer: null });
+          selfAsk(key);
+          return null;
+        }
+      );
+    pending.set(key, promise);
+    return promise;
+  }
+
+  function whenArrives(key, fn, { alive = () => true } = {}) {
+    if (kept.has(key)) {
+      fn(kept.get(key));
+      return () => {};
+    }
+    const w = { fn, alive, done: false };
+    waiting.set(key, [...live(key), w]);
+    if (!pending.has(key)) selfAsk(key);
+    return () => {
+      w.done = true;
+    };
+  }
+
+  return {
+    get,
+    whenArrives,
+    peek: (key) => (kept.has(key) ? kept.get(key) : null),
+    has: (key) => kept.has(key),
+    /** QA and tests: failed tries since the art last landed. */
+    misses: (key) => misses.get(key)?.count || 0,
+    forget(key) {
+      gen += 1;
+      kept.delete(key);
+      pending.delete(key);
+      askArgs.delete(key);
+      if (misses.get(key)?.timer) clearTimeout(misses.get(key).timer);
+      misses.delete(key);
+    },
+    clear() {
+      for (const miss of misses.values()) if (miss.timer) clearTimeout(miss.timer);
+      gen += 1;
+      kept.clear();
+      pending.clear();
+      askArgs.clear();
+      misses.clear();
+      waiting.clear();
+    },
+  };
+}

@@ -23,15 +23,22 @@
  * state(), run().
  */
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { loadTexture } from '../textures.js?v=3876d3b4';
+import { createKeptTextures } from '../textures.js?v=3876d3b4';
 import { CODE_ART, CODE_FX, CODE_PLACE, CODE_TEXT, codeAllowed, codeFxAt, codeFxStep, codeGlowAlpha, codePlan, codeSeat, isCodeSeat } from '../code-mode.js?v=08eb5e14';
 
 export const CODE_MODE_ID = 'code-mode';
 const MINE = 'me';
 
-/** The art once loaded: { open, closed, glyphs: { file: texture }, bug }; null until then. */
+/**
+ * The art loaded so far: { open, closed, glyphs: { file: texture }, bug }, a picture null until it is
+ * in; null before the first ask. R77: a picture that failed is not kept as missing (the kept cache asks
+ * again after its wait, and onTick asks while any is out), so a laptop drawn without its lid or a
+ * glyph gets them when they land (stepView reads the art each frame).
+ */
 let art = null;
 let artLoading = null;
+const artFiles = createKeptTextures();
+const ART_FILES = [CODE_ART.laptopOpen, CODE_ART.laptopClosed, CODE_ART.bug, ...CODE_ART.glyphs];
 /** Laptops drawn now: key ('me' or a player id) -> view. */
 const views = new Map();
 let tipShown = false;
@@ -39,12 +46,18 @@ let fxCount = 0;
 let demoDone = false;
 let demoAt = 0;
 
+const artUrl = (f) => `${CODE_ART.dir}${f}`;
+
+/** Every picture in (nothing left to ask for). */
+function artWhole() {
+  return Boolean(art?.open && art.closed && art.bug) && CODE_ART.glyphs.every((f) => art.glyphs?.[f]);
+}
+
 function loadArt() {
-  if (art || artLoading) return artLoading;
-  const url = (f) => `${CODE_ART.dir}${f}`;
-  const files = [CODE_ART.laptopOpen, CODE_ART.laptopClosed, CODE_ART.bug, ...CODE_ART.glyphs];
-  artLoading = Promise.all(files.map((f) => Promise.resolve().then(() => loadTexture(url(f))).catch(() => null))).then((tex) => {
-    const by = Object.fromEntries(files.map((f, i) => [f, tex[i]]));
+  if (artLoading) return artLoading;
+  if (artWhole()) return Promise.resolve(art);
+  artLoading = Promise.all(ART_FILES.map((f) => artFiles.get(artUrl(f)))).then((tex) => {
+    const by = Object.fromEntries(ART_FILES.map((f, i) => [f, tex[i] || artFiles.peek(artUrl(f))]));
     art = { open: by[CODE_ART.laptopOpen], closed: by[CODE_ART.laptopClosed], bug: by[CODE_ART.bug], glyphs: by };
     return art;
   }).finally(() => { artLoading = null; });
@@ -247,7 +260,7 @@ export const codeModeFeature = {
 
   init(engine) {
     exposeQA('groddleCode', {
-      state: () => ({ mine: views.has(MINE), remotes: [...views.keys()].filter((k) => k !== MINE), fx: fxCount, art: Boolean(art), at: pageSpots() }),
+      state: () => ({ mine: views.has(MINE), remotes: [...views.keys()].filter((k) => k !== MINE), fx: fxCount, art: artWhole(), at: pageSpots() }),
       run: () => runCode(engine),
     });
   },
@@ -258,7 +271,7 @@ export const codeModeFeature = {
       engine.setData?.('codeMode', '');
       return;
     }
-    if (!art) loadArt();
+    if (!artWhole()) loadArt();
     const dt = Math.min(100, Math.max(0, Number(dtMs) || 0));
     syncMine(engine, dt);
     syncRemotes(engine, dt);

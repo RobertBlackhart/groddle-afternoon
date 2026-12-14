@@ -12,6 +12,7 @@
  * clean base and floors, the sign and the round-window door (APARTMENT_TOWER_RESTORED_LOOKS, `restored`).
  */
 import { RESTORED_PIECES, TOWER_RESTORES, restoredTowerPieces } from './apartment-tower-restore.js?v=0bea9f4e';
+import { createKeptCache } from './late-art.js?v=7bbbeb5f';
 
 const DECO_DIR = 'assets/decos/groddle/';
 
@@ -84,8 +85,16 @@ export function towerThumb(towerId, { w = 64, h = 52, restored = false } = {}) {
   return box;
 }
 
-/** Drawn marks by tower and height: one canvas each, drawn once (a Promise of the canvas, or null). */
-const MARKS = new Map();
+/**
+ * Drawn marks by tower, height, density and look: one canvas each, drawn once. R77: a mark whose decos
+ * failed to load is not kept as missing: it is drawn again after a wait (js/late-art.js createKeptCache),
+ * and a mark already on the street gets its picture when that lands.
+ */
+const MARKS = createKeptCache((key) => {
+  const [towerId, h, res, look] = key.split(':');
+  const restored = look === 'restored';
+  return drawMark(towerId, towerMarkSize(towerId, Number(h), { restored }), Number(res), restored);
+});
 
 /**
  * PURE: the mark's size for a tower at `h` px tall (the picture's own proportions): { w, h, k }, k the
@@ -113,13 +122,16 @@ export function towerMark(PIXI, towerId, { h = 40, res = 2, restored = false } =
   box._markH = size.h;
   if (typeof document === 'undefined' || typeof Image === 'undefined') return box;
   const key = `${towerId}:${h}:${res}:${restored ? 'restored' : 'ruin'}`;
-  if (!MARKS.has(key)) MARKS.set(key, drawMark(towerId, size, res, restored).catch(() => null));
-  MARKS.get(key).then((canvas) => {
-    if (!canvas || box.destroyed) return;
+  const show = (canvas) => {
+    if (!canvas || box.destroyed || box.children.length) return;
     const sprite = new PIXI.Sprite(PIXI.Texture.from(canvas));
     sprite.anchor?.set?.(0.5, 1);
     sprite.scale.set(1 / res);
     box.addChild(sprite);
+  };
+  MARKS.get(key).then((canvas) => {
+    if (canvas) show(canvas);
+    else MARKS.whenArrives(key, show, { alive: () => !box.destroyed });
   });
   return box;
 }

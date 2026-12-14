@@ -34,7 +34,9 @@
  *   after RETRY_WAIT_MS, so a house built once still fills in.
  * - R77 (#1111): a sheet a module keeps in a cache of its own is loaded with loadKeptTexture (or
  *   marked with keepRetrying): any failed load of it is asked for again by itself, and the module
- *   hears the picture land (onArrives) instead of keeping the failure as final.
+ *   hears the picture land (onArrives) instead of keeping the failure as final. A cache of several
+ *   pictures by URL is createKeptTextures (js/late-art.js createKeptCache: no failure kept, asked
+ *   again after a wait, whenArrives to draw it when it lands).
  */
 
 import { isLoadTimeout, loadTimeoutFor, retryUrl, RETRY_WAITS_MS, timeLimit } from './load-retry.js?v=477aa7a7';
@@ -42,6 +44,7 @@ import { createErrorOnce, reportPageError } from './feature-host.js?v=0f3aaf0e';
 import { onGpu as hasGpuCopy, queueUpload, uploadSource, whenUploadsDrained } from './upload-pump.js?v=93c3c2ff';
 import { DECODE_WORKER_URL } from './image-decode-worker.js?v=df699637';
 import { createByteLru } from './byte-lru.js?v=3c09d03e';
+import { createKeptCache } from './late-art.js?v=7bbbeb5f';
 
 /** @type {Map<string, any>} url -> TextureSource */
 const sources = new Map();
@@ -1045,6 +1048,17 @@ export function loadKeptTexture(url, opts = {}, late = null) {
       return null;
     }
   );
+}
+
+/**
+ * R77 (#1284's siblings): a module's own cache of pictures by URL that never keeps a failure
+ * (js/late-art.js createKeptCache over loadKeptTexture). get(url) answers the loaded Texture or null
+ * for this try; the next get after its wait asks again (the source's own retries and attempts, #662);
+ * whenArrives(url, fn) hears the picture land, by its own retry or anyone else's ask, so the caller
+ * can draw it then. `opts` are textureFromUrl's.
+ */
+export function createKeptTextures(opts = {}, cacheOpts = {}) {
+  return createKeptCache((url, landed) => loadKeptTexture(url, opts, landed), cacheOpts);
 }
 
 /**
