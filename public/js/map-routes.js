@@ -337,6 +337,7 @@ function normalizeRoute(route) {
   const destination = String(route.destination || '');
   if (!destination) return null;
   const path = Array.isArray(route.path) ? route.path.map(String).filter(Boolean) : null;
+  const prefer = route.prefer === 'shortest' || route.prefer === 'streets' ? route.prefer : '';
   return {
     destination,
     path: path && path.length ? path : null,
@@ -344,6 +345,7 @@ function normalizeRoute(route) {
     quest: route.quest ? String(route.quest) : '',
     setAt: Number(route.setAt) || 0,
     arrivedAt: Number(route.arrivedAt) || 0,
+    ...(prefer ? { prefer } : {}),
   };
 }
 
@@ -404,7 +406,7 @@ export function routeNeeds(graph, from, list, ways = {}, refused = null, label =
  * are named instead (routeNeeds: `gated`, `subway`, `doors`); `label` names the streets.
  * @returns {{ ok: boolean, state: object, route?: object, error?: string, gated?: boolean, subway?: boolean, doors?: object[] }}
  */
-export function planRoute(state, graph, { from, to, source = 'player', quest = '', inHome = false, locked = undefined, rides = null, refused = null, oneWay = null, startCut = null, onFoot = null, label = (t) => t, now = Date.now(), ...rest } = {}) {
+export function planRoute(state, graph, { from, to, source = 'player', quest = '', inHome = false, locked = undefined, rides = null, refused = null, oneWay = null, startCut = null, onFoot = null, prefer = '', label = (t) => t, now = Date.now(), ...rest } = {}) {
   const s = normalizeRouteState(state);
   if (inHome) return { ok: false, state: s, error: ROUTE_TEXT.fromHome };
   const list = (Array.isArray(to) ? to : [to]).filter(Boolean);
@@ -435,7 +437,7 @@ export function planRoute(state, graph, { from, to, source = 'player', quest = '
   // destination: the GPS says "Return to world for directions" until a street on
   // the graph finds the way (GpsUI moveMoveEnded asks again on every arrival).
   const destination = path ? path[path.length - 1] : graphKey(graph, list[0]) || String(list[0]);
-  const route = normalizeRoute({ destination, path: path && path.length > 1 ? path : null, source, quest, setAt: now });
+  const route = normalizeRoute({ destination, path: path && path.length > 1 ? path : null, source, quest, setAt: now, prefer });
   return { ok: true, state: { ...s, route, lastCleared: '' }, route };
 }
 

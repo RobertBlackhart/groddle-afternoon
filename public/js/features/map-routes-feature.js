@@ -114,7 +114,7 @@ import {
   subwayRides,
   tsidAliases,
 } from '../map-routes.js?v=1935d37f';
-import { ROUTE_PREF_STREETS, parseRoutePref, routePref } from '../route-pref.js?v=3db01881';
+import { ROUTE_PREF_CHOICES, ROUTE_PREF_SHORTEST, ROUTE_PREF_STREETS, parseRoutePref, routePref } from '../route-pref.js?v=3db01881';
 import { _useStreetGraph, loadStreetGraph, roadsFor, streetGraphLoaded, worldRoads } from '../street-graph.js?v=3ef25a3e';
 
 export const MAP_ROUTES_FEATURE_ID = 'map-routes';
@@ -165,20 +165,28 @@ function avoidFor(graph) {
   return avoid;
 }
 /**
+ * #1249 (I477, Austin 2026-12-14): the routing method for the active route: its own per-route
+ * override when toggled in the expanded route preview, else the player's Settings default.
+ */
+function effectiveRoutePref(route = state.route) {
+  const own = route?.prefer;
+  return own === ROUTE_PREF_SHORTEST || own === ROUTE_PREF_STREETS ? own : routePref.get();
+}
+/**
  * #1190 (ours, Austin 2026-12-11): Routes in Settings (js/route-pref.js). Streets only: every route
  * here (set, planned again on a new street, the vendor finder's find, the way into a region) keeps to
  * the streets when a way on foot gets there ({ avoid }: map-routes.js routeOnFoot), else is the
- * shortest; Shortest: null.
+ * shortest; Shortest: null. Pass `pref` to honour a per-route override (#1249).
  */
-function onFootFor(engine) {
-  return routePref.get() === ROUTE_PREF_STREETS ? { avoid: avoidFor(roads(engine)) } : null;
+function onFootFor(engine, pref = routePref.get()) {
+  return pref === ROUTE_PREF_STREETS ? { avoid: avoidFor(roads(engine)) } : null;
 }
 /**
  * #1190: Streets only, and the route left from `step` still rides or goes through a Moshi Moshi door
  * (no way on foot got there): the route card's one line says so (ROUTE_TEXT.notOnFoot).
  */
 function notOnFoot(engine, step) {
-  if (!state.route || routePref.get() !== ROUTE_PREF_STREETS || step?.status !== 'on') return false;
+  if (!state.route || effectiveRoutePref(state.route) !== ROUTE_PREF_STREETS || step?.status !== 'on') return false;
   const graph = roads(engine) || {};
   return offTheStreets(step.remaining || [], { graph, rides, avoid: avoidFor(graph) });
 }
@@ -383,7 +391,7 @@ function checkLanding(engine) {
   if (step.status !== 'on' || !step.next) return;
   const cut = cutHere(engine);
   if (!cut?.length || !cut.includes(graphKey(roads(engine) || {}, step.next) || step.next)) return;
-  const res = enterStreet(state, roads(engine) || {}, engine.streetTsid, { offWorld: offWorld(engine) || underground(engine), rides: ridesNow(engine), oneWay, startCut: cut, onFoot: onFootFor(engine) });
+  const res = enterStreet(state, roads(engine) || {}, engine.streetTsid, { offWorld: offWorld(engine) || underground(engine), rides: ridesNow(engine), oneWay, startCut: cut, onFoot: onFootFor(engine, effectiveRoutePref(state.route)) });
   state = res.state;
   engine.setData?.('routeLast', `landed:${res.events.join(',')}`);
   if (res.events.length) engine.save?.();
@@ -403,6 +411,8 @@ function setRoute(engine, opts = {}) {
   const door = opts.from ? '' : homeDoorStreet(engine);
   // #538: underground the route starts from the station's street (the train's last stop's), as legStep reads it.
   const from = opts.from || door || (offWorld(engine) ? '' : routeStreet(engine));
+  const ownPrefer = opts.prefer === ROUTE_PREF_SHORTEST || opts.prefer === ROUTE_PREF_STREETS ? opts.prefer : '';
+  const pref = ownPrefer || routePref.get();
   const res = planRoute(state, roads(engine) || {}, {
     from,
     to: opts.to,
@@ -416,8 +426,9 @@ function setRoute(engine, opts = {}) {
     oneWay,
     // From where you stand, when the route starts on the street you are on.
     startCut: opts.from && !sameStreet(opts.from, engine.streetTsid) ? null : cutHere(engine),
-    // #1190: Routes, Streets only (js/route-pref.js).
-    onFoot: onFootFor(engine),
+    // #1190: Routes, Streets only (js/route-pref.js); #1249: or this route's per-route toggle.
+    onFoot: onFootFor(engine, pref),
+    prefer: ownPrefer,
   });
   engine.setData?.('routeLast', res.ok ? `set:${res.route.source}` : res.error);
   if (!res.ok) return res;
@@ -513,7 +524,7 @@ function checkGate(engine) {
   const graph = roads(engine) || {};
   const again = gate ? path.some((t, i) => i > 0 && isRide(graph, rides, path[i - 1], t)) : was !== null;
   if (!again) return;
-  const res = setRoute(engine, { to: r.destination, source: r.source, quest: r.quest });
+  const res = setRoute(engine, { to: r.destination, source: r.source, quest: r.quest, prefer: r.prefer });
   engine.setData?.('routeGate', `${gate || 'open'}:${res.ok ? 'replanned' : res.subway ? 'subway-only' : 'kept'}`);
   if (res.ok || !res.subway) return;
   engine.toast?.(res.error, 6000);
@@ -534,6 +545,29 @@ function replanForPref(engine) {
   }
   engine.save?.();
   refresh(engine);
+}
+/**
+ * #1249 (I477, Austin 2026-12-14): switch the routing method for this individual route only,
+ * leaving the player's Settings default (routePref) unchanged.
+ */
+function setActiveRoutePref(engine, next) {
+  const r = state.route;
+  if (!r || r.arrivedAt) return { ok: false };
+  const pref = parseRoutePref(next);
+  if (effectiveRoutePref(r) === pref) return { ok: true, unchanged: true };
+  const own = pref === routePref.get() ? '' : pref;
+  if (streetGraphLoaded()) {
+    const res = setRoute(engine, { to: r.destination, source: r.source, quest: r.quest, prefer: own });
+    if (res.ok) return res;
+  }
+  const updated = { ...r };
+  if (own) updated.prefer = own;
+  else delete updated.prefer;
+  state = { ...state, route: updated };
+  engine.save?.();
+  refresh(engine);
+  redrawOpenMap(engine);
+  return { ok: true, route: updated };
 }
 routePref.onChange((_pref, why) => {
   if (why === 'set' && engineRef) replanForPref(engineRef);
@@ -1038,6 +1072,11 @@ function ensureStyle() {
 .route-gps.has-legs{max-width:min(340px,48%)}
 .route-gps-legs{grid-column:1/-1;min-width:0;margin:var(--sp-2) 0 0;padding:var(--sp-2) 0 0;border-top:1px solid var(--border);font:400 var(--fs-md)/var(--lh-snug) var(--font-ui);color:var(--text)}
 .route-gps-legs[hidden]{display:none}
+.route-gps-mode{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin:0 0 var(--sp-2);padding:2px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-sunken)}
+.route-gps-mode button{min-width:0;white-space:nowrap;padding:var(--sp-1) var(--sp-3);border:0;border-radius:calc(var(--radius-md) - 2px);background:transparent;color:var(--text-muted);font:var(--fw-bold) var(--fs-sm)/var(--lh-snug) var(--font-ui);cursor:pointer}
+.route-gps-mode button:hover{color:var(--c-green-43)}
+.route-gps-mode button[aria-pressed="true"]{background:var(--surface-bright);color:var(--c-green-43);box-shadow:0 1px 2px color-mix(in srgb, var(--c-black) 12%, transparent)}
+.route-gps-mode button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .route-gps-legs ol{margin:0;padding:0;list-style:none;max-height:min(16rem,45vh);overflow-y:auto;overscroll-behavior:contain}
 .route-gps-leg{display:grid;grid-template-columns:22px minmax(0,1fr);gap:var(--sp-4);align-items:start;padding:var(--sp-3) 0;border-top:1px solid var(--border)}
 .route-gps-leg:first-child{border-top:0}
@@ -1115,6 +1154,7 @@ function ensureGps(engine) {
   el.setAttribute('aria-label', 'Map route');
   // Austin 2026-12-11: the card's body is one button that opens the legs left (the remake's own); the
   // arrow and the × stay buttons of their own. The hops left are in words (chips and the total).
+  const modeButtons = ROUTE_PREF_CHOICES.map((c) => `<button type="button" data-route-mode="${esc(c.value)}" aria-pressed="false" title="${esc(`${c.hint} Changes this route only.`)}">${esc(c.label)}</button>`).join('');
   el.innerHTML = `<button type="button" class="route-gps-arrow" aria-label="Walk to the next signpost" title="Walk to the next signpost">${ARROW_SVG}</button>
     <button type="button" class="route-gps-text" aria-expanded="false" aria-controls="route-gps-legs" data-route-legs-toggle="">
       <span class="route-gps-words"><span class="route-gps-to"></span><span class="route-gps-next"></span>
@@ -1123,7 +1163,9 @@ function ensureGps(engine) {
       <span class="route-gps-total" data-route-hops="total" hidden><b></b><small></small></span>
     </button>
     <button type="button" class="route-gps-x" aria-label="Clear this route" title="Clear this route">×</button>
-    <div class="route-gps-legs" id="route-gps-legs" aria-live="off" hidden><ol aria-label="The route's legs"></ol>
+    <div class="route-gps-legs" id="route-gps-legs" aria-live="off" hidden>
+      <div class="route-gps-mode" role="group" aria-label="Routing method for this route" data-route-mode-toggle="">${modeButtons}</div>
+      <ol aria-label="The route's legs"></ol>
       <div class="route-gps-legs-foot"><button type="button" class="route-gps-map">Open the Map</button><button type="button" class="route-gps-fold" aria-label="Fold up the route's legs" title="Fold up">Fold up</button></div></div>`;
   host.appendChild(el);
   el.querySelector('.route-gps-x').addEventListener('click', () => {
@@ -1168,6 +1210,19 @@ function ensureGps(engine) {
       setLegsOpen(engine, false);
     });
   }
+  const modeBtns = [...el.querySelectorAll('.route-gps-mode button[data-route-mode]')];
+  for (const btn of modeBtns) {
+    let pointerDown = false;
+    btn.addEventListener('pointerdown', () => { pointerDown = true; });
+    btn.addEventListener('blur', () => { pointerDown = false; });
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') e.stopPropagation();
+    });
+    btn.addEventListener('click', () => {
+      setActiveRoutePref(engine, btn.dataset.routeMode);
+      if (pointerDown) btn.blur();
+    });
+  }
   el.querySelector('.route-gps-fold').addEventListener('click', () => {
     setLegsOpen(engine, false);
     body.focus();
@@ -1192,6 +1247,7 @@ function ensureGps(engine) {
     total: el.querySelector('.route-gps-total'),
     note: el.querySelector('.route-gps-note'),
     legs: el.querySelector('.route-gps-legs'),
+    modeBtns,
     legList: el.querySelector('.route-gps-legs ol'),
     hasLegs: false,
     angle: null,
@@ -1338,10 +1394,12 @@ function renderGps(engine, step) {
   // Austin 2026-12-11: the hops left change with the path (a route planned again), not only the words.
   // #1190: Streets only, and no way on foot gets there: one line says this is the shortest route.
   const note = notOnFoot(engine, step);
-  const key = `${text.to}|${text.next}|${text.arrived}|${Boolean(text.noArrow)}|${step?.status}|${(step?.remaining || []).join('>')}|${note}`;
+  const activePref = effectiveRoutePref(state.route);
+  const key = `${text.to}|${text.next}|${text.arrived}|${Boolean(text.noArrow)}|${step?.status}|${(step?.remaining || []).join('>')}|${note}|${activePref}`;
   g.el.hidden = false;
   if (key === lastHudKey) return;
   lastHudKey = key;
+  for (const btn of g.modeBtns || []) btn.setAttribute('aria-pressed', String(btn.dataset.routeMode === activePref));
   renderHops(engine, g, step);
   g.note.textContent = note ? ROUTE_TEXT.notOnFoot : '';
   g.note.hidden = !note;
@@ -1569,7 +1627,9 @@ function publish(engine, step = currentStep(engine)) {
   engine.setData('routeHops', now ? `${now.hops.streets}+${now.hops.rides}=${now.hops.total}` : '');
   engine.setData('routeLegs', now ? now.legs.map((l) => `${l.kind}:${l.kind === 'ride' ? l.stops ?? '' : l.hops}`).join(',') : '');
   // #1190: Routes (shortest|streets), and 1 while a Streets only route is the shortest (no way on foot).
+  // #1249: routeActivePref is the active route's own method (its per-route toggle, or the Settings default).
   engine.setData('routePref', routePref.get());
+  engine.setData('routeActivePref', r ? effectiveRoutePref(r) : '');
   engine.setData('routeNotOnFoot', notOnFoot(engine, step) ? '1' : '0');
 }
 
@@ -2005,6 +2065,7 @@ export const mapRoutesFeature = {
     if (action === 'next') return state.route ? currentStep(engine).next || '' : '';
     if (action === 'find') return findNearest(engine, opts || {});
     if (action === 'wayIn') return wayInto(engine, opts?.hubId);
+    if (action === 'setPref') return setActiveRoutePref(engine, opts?.prefer);
     if (action === 'clear') return dropRoute(engine, opts || {});
     if (action === 'set') {
       if (streetGraphLoaded()) return setRoute(engine, opts || {});
@@ -2028,7 +2089,7 @@ export const mapRoutesFeature = {
     const apply = () => {
       const from = state.route ? enterFrom(engine) : null;
       if (from) {
-        const res = enterStreet(state, roads(engine) || {}, from.tsid, { offWorld: from.offWorld, rides: ridesNow(engine), allRides: rides, oneWay, startCut: cutHere(engine), onFoot: onFootFor(engine) });
+        const res = enterStreet(state, roads(engine) || {}, from.tsid, { offWorld: from.offWorld, rides: ridesNow(engine), allRides: rides, oneWay, startCut: cutHere(engine), onFoot: onFootFor(engine, effectiveRoutePref(state.route)) });
         state = res.state;
         // #1018: a saved route to a street no road reaches (a player's Axis Denyde) went on load or here: Glitch's line, once.
         if (res.events.includes('unreachable')) engine.toast?.(ROUTE_TEXT.cantGetThere, 6000);
