@@ -330,7 +330,7 @@ import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_
 import { renderHomeLocation } from '../home-shot-render.js?v=e82aaec0';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=44d29109';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
-import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=00000000';
+import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=e6c8ad22';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=a68c2f7b';
 import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=aa95dcfa';
 import { patchesFeature, plotStill } from './patches-feature.js?v=47e0666a';
