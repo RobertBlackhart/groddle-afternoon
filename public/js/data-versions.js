@@ -7,8 +7,12 @@
     root: s && s.src ? new URL('../', s.src).href : '',
     epoch: '41afad3f',
     files: {
+      "assets/edge-review.json": "b52f5a49",
+      "assets/street-ext/GIFM2QAIQ1C31JV.json": "70f8ac86",
+      "assets/street-ext/index.json": "fa73cba9",
       "encyclopedia/facts/how.json": "8099623e",
       "encyclopedia/search.json": "1f122ca4",
+      "restoration/gaps.json": "5ceee215",
     },
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
