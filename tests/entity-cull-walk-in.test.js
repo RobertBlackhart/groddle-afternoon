@@ -35,15 +35,17 @@ class Container {
   }
 }
 class Sprite extends Container {}
+class AnimatedSprite extends Sprite {}
 
 /** game.js cullEntities with its globals stood in (the camera-gate state of 39215a8 declared too). */
 function makeCull() {
   const body = `
     let entityLayer = null, bgLayer = null, player = null;
     var entityCullLast = null, entityCullBg = null, entityCullCount = -1;
+    ${fnSource('setCulledAnimSleep')}
     ${fnSource('cullEntities')}
     return { set(s) { entityLayer = s.entityLayer; bgLayer = s.bgLayer; player = s.player; }, cullEntities };`;
-  return new Function('PIXI', body)({ Sprite });
+  return new Function('PIXI', body)({ Sprite, AnimatedSprite });
 }
 
 describe('neonfix: entities walking into a still view are drawn', () => {

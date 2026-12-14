@@ -80,8 +80,8 @@ describe('the stepper the game and the validator share (js/avatar-step.js)', () 
     const game = read('public/game.js');
     // assert.ok, not assert.match: a failing match would print the whole of game.js.
     assert.ok(/import \{ JUMP_SPEED, (?:MAX_TICK_FRAMES, )?WALK_MAX, avatarGround, (?:coastX, )?(?:frameSteps, )?stepAvatar, (?:steerAccel, )?(?:steerBody, )?(?:steerX, )?streetPhysicsExtras \} from '\.\/js\/avatar-step\.js\?v=[0-9a-f]{8}';/.test(game), 'imports js/avatar-step.js');
-    assert.ok(/stepAvatar\(player, \{\n\s+dt,\n\s+buff: combinedPhysics\(\),/.test(game), 'physics() steps through stepAvatar');
-    assert.ok(game.includes('return avatarGround(streetPlatforms, px, py, player?.vy ?? 0, { street: currentStreet, fallback: GROUND_Y });'), 'resolveGround is avatarGround');
+    assert.ok(/stepOpts\.dt = dt;[\s\S]{0,120}stepOpts\.buff = combinedPhysics\(\);[\s\S]{0,1500}stepAvatar\(player, stepOpts\);/.test(game), 'physics() steps through stepAvatar');
+    assert.ok(/_resolveGroundOpts\.street = currentStreet;[\s\S]{0,80}_resolveGroundOpts\.fallback = GROUND_Y;[\s\S]{0,80}return avatarGround\(streetPlatforms, px, py, player\?\.vy \?\? 0, _resolveGroundOpts\);/.test(game), 'resolveGround is avatarGround');
     assert.ok(!/function streetPhysicsFreeFall|const STREET_PHYSICS_TERMINAL_VY/.test(game), 'no second copy of the frame');
   });
 });

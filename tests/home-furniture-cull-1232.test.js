@@ -50,13 +50,15 @@ class Container {
   }
 }
 class Sprite extends Container {}
+class AnimatedSprite extends Sprite {}
 
 function makeCull() {
   const body = `
     let entityLayer = null, bgLayer = null, player = null;
+    ${fnSource(game, 'setCulledAnimSleep')}
     ${fnSource(game, 'cullEntities')}
     return { set(s) { entityLayer = s.entityLayer; player = s.player; }, cullEntities };`;
-  return new Function('PIXI', body)({ Sprite, Container });
+  return new Function('PIXI', body)({ Sprite, Container, AnimatedSprite });
 }
 
 /** homes-feature addFurnitureLayers, its engine stood in. */

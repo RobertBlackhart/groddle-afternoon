@@ -19,7 +19,7 @@ import {
   snapToDevice,
 } from '../public/js/camera-feel.js?v=b4da5b89';
 import { dampingAlpha } from '../public/js/movement.js?v=e06f4800';
-import { parallaxLayerOffset } from '../public/js/street-render.js?v=fa9246ed';
+import { parallaxLayerOffset } from '../public/js/street-render.js?v=a1ab77b4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');
@@ -212,8 +212,8 @@ describe('parallax layers while the avatar stops (Guillermo Gamera Way)', () => 
 
 describe('game.js wiring', () => {
   it('eases both camera axes with easeCameraAxis (and Glitch 10-frame average for homes Y), one position per frame, drawn as is', () => {
-    assert.match(game, /cameraRest\.x = easeCameraAxis\(camTarget, target, dampingAlpha\(0\.08, dt\), camRes, cameraRest\.x\)/);
-    assert.match(game, /cameraRest\.y = homeFollow\n\s*\? cameraAvgY\.step\(camY, targetY, dt \/ 60, camRes, cameraRest\.y\)\n\s*: easeCameraAxis\(camY, targetY, dampingAlpha\(0\.12, dt\), camRes, cameraRest\.y\);/);
+    assert.match(game, /cameraRest\.x = easeCameraAxis\(camTarget, target, dampingAlpha\(0\.08, dt\), camRes, cameraRest\.x(?:, cameraRest\.x)?\)/);
+    assert.match(game, /cameraRest\.y = homeFollow\n\s*\? cameraAvgY\.step\(camY, targetY, dt \/ 60, camRes, cameraRest\.y\)\n\s*: easeCameraAxis\(camY, targetY, dampingAlpha\(0\.12, dt\), camRes, cameraRest\.y(?:, cameraRest\.y)?\);/);
     assert.match(game, /camTarget = cameraRest\.x\.value;\n\s*world\.x = -camTarget;/);
     assert.match(game, /camY = cameraRest\.y\.value;\n\s*world\.y = -camY;/);
     assert.doesNotMatch(game, /camTarget \+= \(target - camTarget\)/);

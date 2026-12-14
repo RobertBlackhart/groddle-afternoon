@@ -9,7 +9,7 @@
  * looks differ: roped climbers walk the face, free climbers go hand over hand, back to the camera.
  *
  * Glitch never finished Mountaineering (GSJS players/inc_mountaineering.js, locations/mountains.js,
- * items/mountaineering_permit.js: a party-space race up a mountain against a rising freeze, with
+ * and a Mountaineering Permit item: a party-space race up a mountain against a rising freeze, with
  * cold and wind zones, never wired; register G145, idea I323). Nothing here is from it: the wall,
  * the ropes, the tiers and every number below are ours, an experiment to feel out.
  *
@@ -164,7 +164,7 @@ export function climbLabParams(search, { multiplayer = false } = {}) {
   const lookRaw = String(p.get('climblook') || 'auto').toLowerCase();
   const look = CLIMB_LOOKS.includes(lookRaw) ? lookRaw : 'auto';
   const at = String(p.get('climbat') || '').trim();
-  return { tier, look, at, panel: p.get('climbpanel') !== '0', autoplay: String(p.get('climbautoplay') || '') };
+  return { tier, look, at, panel: p.get('climbpanel') !== '0' };
 }
 
 // ---------------------------------------------------------------- the wall's profile

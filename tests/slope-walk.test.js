@@ -154,7 +154,7 @@ describe('holdCloseToFloor (AvatarAnimationState close_limit)', () => {
     const step = readFileSync(join(root, 'public/js/avatar-step.js'), 'utf8');
     assert.match(game, /import \{ holdCloseToFloor \} from '\.\/js\/slope-walk\.js\?v=[0-9a-f]{8}';/);
     assert.match(step, /import \{ stickToSlope \} from '\.\/slope-walk\.js\?v=[0-9a-f]{8}';/);
-    assert.match(game, /stepAvatar\(player, \{/);
+    assert.match(game, /stepAvatar\(player, (?:stepOpts|\{)/);
     // On the floor is read before this frame's fall (gutroof2 put #1019's gut-gravity notes between them).
     const body = step.slice(step.indexOf('export function stepAvatar('));
     const grounded = body.indexOf('const wasGrounded = body.onGround === true;');

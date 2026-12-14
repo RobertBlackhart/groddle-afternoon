@@ -107,17 +107,20 @@ describe('#1216 in the browser: the Glitch draws again after a GPU reset', { ski
       assert.ok(before.player > 0 && before.sheets.length > 0 && before.sheets.every((s) => s.alpha > 0), `the look is not painted to begin with: ${JSON.stringify(before)}`);
       const crop = (p) => ({ x: Math.max(0, p.x - 120), y: Math.max(0, p.y - 230), width: 240, height: 270 });
       if (shots) await page.screenshot({ path: join(shots, 'avatar-context-restore-1216-1-before.png'), clip: crop(before.page) });
-      // A GPU reset: the accelerated 2D canvases come back cleared, then the WebGL context is lost and restored.
+      // A GPU reset: clear accelerated 2D canvases and every baked look sheet canvas (which #1000 moved
+      // onto CPU-backed willReadFrequently contexts), then lose and restore the WebGL context.
       const wiped = await page.evaluate(() => {
-        let n = 0;
-        for (const c of window.__gpu2d) {
-          if (c.width * c.height < 256 * 256) continue;
+        const cleared = new Set();
+        const clearCanvas = (c) => {
+          if (!c || cleared.has(c) || c.width * c.height < 256 * 256) return;
+          cleared.add(c);
           const g = c.getContext('2d');
-          if (g.reset) g.reset();
-          else g.clearRect(0, 0, c.width, c.height);
-          n += 1;
-        }
-        return n;
+          if (g?.reset) g.reset();
+          else g?.clearRect(0, 0, c.width, c.height);
+        };
+        for (const c of window.__gpu2d) clearCanvas(c);
+        for (const bake of globalThis.__look().vectorBakes.values()) for (const base of bake.bases) clearCanvas(base.resource);
+        return cleared.size;
       });
       assert.ok(wiped >= before.sheets.length, `cleared ${wiped} canvases`);
       await page.evaluate(() => new Promise((resolve) => {

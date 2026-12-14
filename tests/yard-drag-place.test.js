@@ -24,7 +24,7 @@ import { after, before, describe, it } from 'node:test';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { BACK_YARD_GROUND_Y, CULTIVATION_PIN, YARD_DROP_EDGE, cultivationPin, yardDropSpot } from '../public/js/features/homes-feature.js?v=aafe5e0c';
+import { BACK_YARD_GROUND_Y, CULTIVATION_PIN, YARD_DROP_EDGE, cultivationPin, yardDropSpot } from '../public/js/features/homes-feature.js?v=08720dd2';
 
 import { createBackYardState, placementCheck } from '../public/js/home-cultivation.js?v=3a40bdcd';
 
@@ -56,11 +56,11 @@ describe('a stack let go over the back yard lands on its ground (pure)', () => {
   it('the pack drop, a moved stack and their markers all ask the yard first (source)', () => {
     const homes = read('public/js/features/homes-feature.js');
     // The yard first, then the walkable roof (if one-floor), then the attic floor, then the room's surfaces.
-    assert.match(homes, /function stackSpotAt\(p\) \{\n {2}return \(inHouse\(\) \? yardDropSpot\(p\.x, roomX0\(\)\) : null\) \|\|\n\s*\(houseFloorHere\(\) != null \? roofDropSpot\(.*\) \|\| atticDropSpot\(.*\) : null\) \|\|\n\s*stackSurfaceAt\(decor, p\.x, p\.y\);/);
+    assert.match(homes, /function stackSpotAt\(p(?:, \{ classTsid = '' \} = \{\})?\) \{[\s\S]{0,120}\n {2}return \(inHouse\(\) \? yardDropSpot\(p\.x, roomX0\(\)\) : null\) \|\|\n\s*\(houseFloorHere\(\) != null \? roofDropSpot\(.*\) \|\| atticDropSpot\(.*\) : null\) \|\|\n\s*stackSurfaceAt\(decor, p\.x, p\.y(?:, \{ floorBands \})?\);/);
     const pd = homes.slice(homes.indexOf('function packDropTarget('), homes.indexOf('function stackSpotAt('));
-    assert.match(pd, /return stackSpotAt\(p\);/);
+    assert.match(pd, /return stackSpotAt\(p(?:, \{ classTsid: what\?\.classTsid \|\| '' \})?\);/);
     const ms = homes.slice(homes.indexOf('function moveStack('), homes.indexOf('function shareOwnStack('));
-    assert.match(ms, /const target = stackSpotAt\(p\);/);
+    assert.match(ms, /const target = stackSpotAt\(/);
   });
 });
 

@@ -31,7 +31,7 @@ describe('buried signposts (Collision-triggered Teleporters)', () => {
     // The floor resolve lives in js/avatar-step.js (avatarGround), shared with the level builder.
     const step = readFileSync(join(root, 'public/js/avatar-step.js'), 'utf8');
     assert.match(step, /if \(best != null && py >= best - 80 && py <= best \+ UNDER_LINE_SLACK && !\(hole && py > best \+ 24\)\) return best;/);
-    assert.ok(game.includes('return avatarGround(streetPlatforms, px, py, player?.vy ?? 0, { street: currentStreet, fallback: GROUND_Y });'));
+    assert.match(game, /_resolveGroundOpts\.street = currentStreet;\n\s*_resolveGroundOpts\.fallback = GROUND_Y;\n\s*return avatarGround\(streetPlatforms, px, py, player\?\.vy \?\? 0, _resolveGroundOpts\);/);
     assert.match(game, /travelTo\(conn\.tsid, \{ label: conn\.label, arrive: conn\.arrive, via: 'door' \}\);/);
     assert.match(game, /run\('shrine walk by', updateShrineWalkBy\);\n\s*run\('buried signposts', updateBuriedSignposts\);/);
   });

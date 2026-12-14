@@ -44,10 +44,10 @@ import {
   walkAngleAt,
   walkRotation,
   wallLeanDeg,
-} from '../public/js/climb-lab.js?v=08d17a99';
+} from '../public/js/climb-lab.js?v=2383f756';
 import { GRAVITY, JUMP_SPEED, TERMINAL_VY, WALK_MAX } from '../public/js/avatar-step.js?v=9c30e618';
 import { ANIM_FPS, ANIMS } from '../public/js/avatar-anims.js?v=ac225e19';
-import { climbLabBounds, climbLabPlatforms, climbLabSpawn, climbLabStreet } from '../public/js/climb-lab-street.js?v=7013d6d4';
+import { climbLabBounds, climbLabPlatforms, climbLabSpawn, climbLabStreet } from '../public/js/climb-lab-street.js?v=f4b46efc';
 import { assertStreetGeometry, platformsScreen } from '../public/js/street-model.js?v=7d91398b';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -593,7 +593,7 @@ describe('the lab street', () => {
   });
 
   test('the address asks for it on a solo page only', () => {
-    assert.deepEqual(climbLabParams('?climblab=expert&climblook=walk'), { tier: 'expert', look: 'walk', at: '', panel: true, autoplay: '' });
+    assert.deepEqual(climbLabParams('?climblab=expert&climblook=walk'), { tier: 'expert', look: 'walk', at: '', panel: true });
     assert.equal(climbLabParams('?climblab=1').tier, 'novice');
     assert.equal(climbLabParams('?streetdemo=GA9Q9EQ5V4F33RE'), null);
     assert.equal(climbLabParams('?climblab=novice', { multiplayer: true }), null);

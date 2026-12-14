@@ -2856,9 +2856,14 @@
   "deployed": "2026-12-14"
  },
  "git": {
-  "commits": 6907,
+  "commits": 6916,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-14",
+    "kind": "fix",
+    "text": "Stop staff pet cat and wild Heli Kitties from jumping after pet"
+   },
    {
     "date": "2026-12-14",
     "kind": "fix",
@@ -2973,14 +2978,9 @@
     "date": "2026-12-14",
     "kind": "fix",
     "text": "The editor's copy of the zone schema knows ownEnds too"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "fix",
-    "text": "Rocks, hills, horizons and trees on home streets and yards stand on their ground instead of hanging over the sky"
    }
   ]
  },
- "tests": 2437,
+ "tests": 2439,
  "generatedAt": "2026-12-14"
 }

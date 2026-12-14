@@ -211,7 +211,7 @@ describe('Glitch CameraMan home vertical follow (+70 offset, 10-frame 30 fps ave
     assert.doesNotMatch(game, /upperFloorLeadY|UPPER_FLOOR_LEAD_DAMPING/);
     assert.equal('upperFloorLeadY' in movement, false, 'upperFloorLeadY removed from movement.js');
     assert.match(game, /cameraAvgY\.step\(camY, targetY, dt \/ 60, camRes, cameraRest\.y\)/);
-    assert.match(game, /easeCameraAxis\(camY, targetY, dampingAlpha\(0\.12, dt\), camRes, cameraRest\.y\)/);
+    assert.match(game, /easeCameraAxis\(camY, targetY, dampingAlpha\(0\.12, dt\), camRes, cameraRest\.y(?:, cameraRest\.y)?\)/);
     assert.match(game, /effectiveYCamOffset\(/);
     assert.match(homes, /root\.homeInterior = true;/);
     const lookFn = homes.slice(homes.indexOf('function interiorCameraLook('), homes.indexOf('function panDecorCamera('));

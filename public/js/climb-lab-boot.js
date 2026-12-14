@@ -4,8 +4,9 @@
  * only, as the level builder's play-tests are (street-loader registerDraftStreets: never in
  * assets/streets/index.json, a hub map, the Map or the online game). game.js starts there.
  */
-import { CLIMB_LAB_DATA_URL, climbLabParams } from './climb-lab.js?v=08d17a99';
-import { climbLabSpawn, climbLabStreet } from './climb-lab-street.js?v=7013d6d4';
+import { CLIMB_LAB_DATA_URL, climbLabParams } from './climb-lab.js?v=2383f756';
+import { climbLabSpawn, climbLabStreet } from './climb-lab-street.js?v=f4b46efc';
+import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { registerDraftStreets } from './street-loader.js?v=47a6bbe0';
 
 let labData = null;
@@ -25,7 +26,7 @@ export async function startClimbLab(search, { mode = 'solo', fetchJson = null } 
   if (!want) return null;
   let data;
   try {
-    data = fetchJson ? await fetchJson(CLIMB_LAB_DATA_URL) : await (await fetch(CLIMB_LAB_DATA_URL, { cache: 'no-cache' })).json();
+    data = fetchJson ? await fetchJson(CLIMB_LAB_DATA_URL) : await (await fetchRetry(CLIMB_LAB_DATA_URL, { cache: 'no-cache' })).json();
   } catch {
     return null;
   }

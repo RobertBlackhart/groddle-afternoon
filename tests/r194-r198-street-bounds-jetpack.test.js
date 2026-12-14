@@ -68,7 +68,7 @@ describe('report #194: the street\'s top and bottom (avatar-step.js streetTopBot
 
   it('game.js passes the street height to both of its steps', () => {
     assert.match(game, /function avatarStepOptions\(dt = 1\) \{[\s\S]{0,300}worldH: streetWorldH\(\),/);
-    assert.match(game, /stepAvatar\(player, \{[\s\S]{0,400}worldH: streetWorldH\(\),/);
+    assert.match(game, /stepOpts\.worldH = streetWorldH\(\);[\s\S]{0,1000}stepAvatar\(player, stepOpts\);/);
     assert.match(game, /function streetWorldH\(\) \{\s*const b = currentStreet\?\.bounds;/);
   });
 });
@@ -97,7 +97,7 @@ describe('reports #194/#198: /stuck and Fernucopia\'s whistle stand (puzzles-fea
     globalThis.PIXI = { Sprite, Container: Display, Graphics: Display, Text, Texture, ImageSource, Rectangle: class {} };
     globalThis.Image ||= class { set src(v) { this._s = v; } decode() { return Promise.resolve(); } };
     globalThis.fetch = async () => ({ json: async () => raw });
-    ({ puzzlesFeature: puzzles } = await import('../public/js/features/puzzles-feature.js?v=19385aa9'));
+    ({ puzzlesFeature: puzzles } = await import('../public/js/features/puzzles-feature.js?v=08e8c645'));
     ({ locationEventsFeature: events, locationEventsApi: eventsApi } = await import('../public/js/features/location-events-feature.js?v=22a01dae'));
   });
 

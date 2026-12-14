@@ -43,8 +43,8 @@ import {
   stepWall,
   tierTuning,
   topAnchor,
-} from '../climb-lab.js?v=08d17a99';
-import { climbLabSession } from '../climb-lab-boot.js?v=1d4edcbd';
+} from '../climb-lab.js?v=2383f756';
+import { climbLabSession } from '../climb-lab-boot.js?v=9e397b11';
 import { addItem, countItem, ensureItem } from '../inventory.js?v=222eac99';
 import { frameTexture, onArrives, textureFromUrl } from '../textures.js?v=62457266';
 
@@ -679,9 +679,9 @@ function mountPanel(engine) {
   style.textContent = '#climb-lab-panel .cl-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}'
     + '#climb-lab-panel .cl-row{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:3px 0}'
     + '#climb-lab-panel .cl-row input[type=range]{width:90px}#climb-lab-panel .cl-row b{min-width:34px;text-align:right}'
-    + '#climb-lab-panel button{font:inherit;padding:2px 6px;border-radius:6px;border:1px solid #b9ab95;background:#fff;cursor:pointer}'
-    + '#climb-lab-panel .cl-read{font:11px/1.3 ui-monospace,monospace;background:#efe8da;padding:4px;border-radius:6px;white-space:pre-wrap;margin:6px 0}'
-    + '#climb-lab-panel .cl-help{margin:4px 0 0;color:#6b5a4a}#climb-lab-panel.folded .cl-body{display:none}';
+    + '#climb-lab-panel button{font:inherit;padding:2px 6px;border-radius:6px;border:1px solid var(--border);background:var(--c-white);cursor:pointer}'
+    + '#climb-lab-panel .cl-read{font-family:var(--font-mono);font-size:var(--fs-xs);line-height:1.3;background:var(--c-cream-93);padding:4px;border-radius:6px;white-space:pre-wrap;margin:6px 0}'
+    + '#climb-lab-panel .cl-help{margin:4px 0 0;color:var(--text-muted)}#climb-lab-panel.folded .cl-body{display:none}';
   el.append(style);
   const body = document.createElement('div');
   el.append(body);
@@ -847,8 +847,8 @@ export const climbLabFeature = {
     // &climbpanel=0 leaves the panel off (clean frames for QA); the lab works the same without it.
     if (climbLabSession()?.params?.panel !== false) mountPanel(engine);
     qaApi(engine);
-    // A pack to start with: the novice brings a rope (Give gear in the panel adds the rest).
-    if (countItem(engine.inv, 'climb_rope') < 1) addItem(engine.inv, 'climb_rope', 1);
+    // A pack to start with: the novice brings its required rope (Give gear in the panel adds the rest).
+    for (const id of CLIMB_TUNING.novice.needs) if (countItem(engine.inv, id) < 1) addItem(engine.inv, id, 1);
     engine.refreshPack?.();
     const at = climbLabSession()?.params?.at;
     if (at) setTimeout(() => jumpTo(engine, at), 400);

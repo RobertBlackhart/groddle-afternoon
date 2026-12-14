@@ -69,9 +69,9 @@ const doc = {
 globalThis.PIXI = testPixi;
 globalThis.Image ??= class { set src(_) {} };
 globalThis.document = doc;
-const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=16f2fac4');
+const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=7dfa745d');
 const { closeHousePicker, housePickerOpen } = await import('../public/js/ui/house-picker.js?v=fca8ddbb');
-const { openHouseCustomize, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=aafe5e0c');
+const { openHouseCustomize, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=08720dd2');
 globalThis.window = { addEventListener() {}, removeEventListener() {}, matchMedia: () => ({ matches: false }) };
 after(() => {
   closeHousePicker();
@@ -238,7 +238,7 @@ describe('Customize: the owner\'s tries stay local until saved', () => {
 describe('Customize: game.js keeps the try out of every save', () => {
   const game = readFileSync(join(ROOT, 'public/game.js'), 'utf8');
   it('the home context shows the try; homeState.house (what saves carry) changes only in endHomeHouseTry', () => {
-    assert.match(game, /house: \(homeHouseTrial \|\| homeState\.house\) \? \{ \.\.\.\(homeHouseTrial \|\| homeState\.house\)/);
+    assert.match(game, /const houseSrc = homeHouseTrial \|\| homeState\.house \|\| null;/);
     assert.match(game, /tryHomeHouse\(house\) \{\n\s+const result = homeHouseTry\(homeState, house\);\n\s+if \(result\.ok\) homeHouseTrial = result\.house;\n\s+return result;/);
     const end = game.slice(game.indexOf('  endHomeHouseTry({ keep = true } = {}) {'));
     assert.match(end.slice(0, 600), /const result = setHomeHouse\(homeState, trial\);\n\s+if \(result\.ok\) savePlayerState\(\);/);

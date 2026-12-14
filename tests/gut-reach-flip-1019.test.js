@@ -74,7 +74,7 @@ describe('#1019 the reach model flips gravity on the gut tubes', () => {
     assert.match(src, /ceilings: def\.ceilings \? gutCeilingIds\(street\) : null/);
     assert.doesNotMatch(src, /pinToCeiling\(/, 'the feature no longer holds the head once a tick');
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
-    assert.equal(game.match(/hold: features\.query\('gutHold', engine\)/g)?.length, 2, 'physics() and avatarStepOptions');
+    assert.equal(game.match(/(?:hold:|stepOpts\.hold =) features\.query\('gutHold', engine\)/g)?.length, 2, 'physics() and avatarStepOptions');
     const step = readFileSync(join(root, 'public/js/avatar-step.js'), 'utf8');
     assert.match(step, /pinToCeiling\(state, body, hold\.height, platforms, hold\.ceilings, \{ reversed \}\)/);
     const reach = readFileSync(join(root, 'public/js/builder/reach-graph.js'), 'utf8');

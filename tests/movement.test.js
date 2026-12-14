@@ -318,7 +318,7 @@ test('cameraTargetY: a top slack lets the camera rise above the street top by th
   const game = fs.readFileSync(path.join(root, 'public/game.js'), 'utf8');
   // #808: the bound is cameraTopLimit, the slack plus what the scene draws above its top (a house's floor above).
   // #946: on a street no taller than the view the camera is pinned (cameraPinnedY, the same top bound).
-  assert.match(game, /const topLimit = cameraTopLimit\(\);\n[\s\S]{0,1400}?let targetY = pinned\n\s*\? cameraPinnedY\(\{[^}]*topSlack: topLimit[^}]*\}\)\n\s*: cameraTargetY\(\(holdStill \? cameraHoldY : player\.y\) \+ cameraLook\.y, streetH, LOCATION_VIEW_H, anchor, topLimit\);/);
+  assert.match(game, /const topLimit = cameraTopLimit\(\);\n[\s\S]{0,1400}?_cameraPinOpts\.topSlack = topLimit;[\s\S]{0,300}?targetY = cameraPinnedY\(_cameraPinOpts\);\n\s*\} else \{\n\s*targetY = cameraTargetY\(\(holdStill \? cameraHoldY : player\.y\) \+ cameraLook\.y, streetH, LOCATION_VIEW_H, anchor, topLimit\);/);
   assert.match(game, /function cameraTopLimit\(\) \{[^}]*return cameraTopSlack\(\) \+ /);
   const slack = game.slice(game.indexOf('function cameraTopSlack()'), game.indexOf('function measureTopHudCss()'));
   assert.match(slack, /if \(!TOUCH_PHONE \|\| !modernUi\(\) \|\| PINNED_VIEW_H > 0/, 'a phone in Modern only');
