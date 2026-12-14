@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { normalizeStreetJobState, phaseRequirements } from '../public/js/street-jobs.js?v=75f61e88';
 import { ITEM_GET_ANCHOR, JOB_ASK_TEXT, itemAskSubject, itemGetHref, showAskRule, workSkillMissing, workSkillNote } from '../public/js/street-job-asks.js?v=dd290689';
 
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=12e29eda';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=0a967334';
 import { createToolConditionState } from '../public/js/tools.js?v=2c6214be';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

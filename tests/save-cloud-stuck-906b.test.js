@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-const store = await import('../public/js/save-store.js?v=ca8ff928');
+const store = await import('../public/js/save-store.js?v=ea0f66d3');
 const boot = await import('../public/js/online-boot.js?fresh=save-cloud-906b');
 
 const words = (s) => (typeof boot.pillWords === 'function' ? boot.pillWords(s) : s === 'offline' ? 'Offline, retrying' : s);

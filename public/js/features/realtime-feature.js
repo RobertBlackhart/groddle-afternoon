@@ -59,13 +59,13 @@
  */
 
 import { chatBubbleText, putSlash } from '../ui/chat-input.js?v=5c0cf06e';
-import { createMinnAccount } from '../minn-account.js?v=b824e6d7';
+import { createMinnAccount } from '../minn-account.js?v=16913e0d';
 import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=25e14d6c';
 import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=ac225e19';
 import { redrawFrame } from '../avatar-pack.js?v=c6c364de';
 import { movedLine } from '../admin-teleport.js?v=c4d28509';
 import { ADMIN_TEXT, applyAdminGive, applyAdminRefill, showAdminMessage, showBooted } from '../admin-console-mp.js?v=779935a0';
-import { savedThrough, saveStore } from '../save-store.js?v=ca8ff928';
+import { savedThrough, saveStore } from '../save-store.js?v=ea0f66d3';
 import { createOwedBook } from '../owed-book.js?v=fbbefb52';
 import { STREET_INDEX } from '../street-loader.js?v=47a6bbe0';
 import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=16ecdbd2';

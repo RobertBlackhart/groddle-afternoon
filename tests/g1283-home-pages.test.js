@@ -29,9 +29,9 @@ import {
   FAILURE_BACKOFF_MS, HOME_REFRESH_MS, HOME_SETTLE_MS, HOME_STALE_DELAY_MS, RETRY_MS, TOWER_MAX, TOWER_MAX_BYTES, TOWER_QUALITIES, TOWER_SHOT_WIDTH,
   towerKeyOf, towerShotDue,
 } from '../public/js/profiles.js?v=18014ef3';
-import { createMinnAccount } from '../public/js/minn-account.js?v=b824e6d7';
+import { createMinnAccount } from '../public/js/minn-account.js?v=16913e0d';
 import { drawTower, markHomeStale, profilesFeature, profilesState, towerTick, uploadTower } from '../public/js/features/profiles-feature.js?fresh=g1283';
-import { renderHomeShot } from '../public/js/home-shot-render.js?v=aed3f169';
+import { renderHomeShot } from '../public/js/home-shot-render.js?v=c17ae781';
 import { PUBLIC_HIDE, publicHidden, withPublicView } from '../public/js/public-picture.js?v=1a0b03fa';
 import { GAME_DIR, HAS_SITE, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

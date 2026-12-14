@@ -29,7 +29,7 @@ import { doorDestination } from '../public/js/doors.js?v=051fa645';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { platformsScreen } from '../public/js/street-model.js?v=7d91398b';
 import { nearestSurfaceY } from '../public/js/walk-surface.js?v=f5cfbda2';
-import { RECIPE_CATALOG, craftRecipe, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=b9a63c0f';
+import { RECIPE_CATALOG, craftRecipe, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=cc4c95e1';
 import { boardsData } from '../tools/build-realtime-boards.mjs';
 
 // The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.

@@ -20,7 +20,7 @@ globalThis.document ??= { baseURI: 'https://groddle.localhost/', createElement: 
 globalThis.PIXI = new Proxy({ Container: Display, Graphics: Display, Sprite: Display, Text: Display, TilingSprite: Display, ImageSource: Display, Texture: Display }, { get: (t, k) => (k in t ? t[k] : fakePixi[k]) });
 globalThis.Image ??= class { set src(_) {} };
 
-const homes = await import('../public/js/features/homes-feature.js?v=7d658165');
+const homes = await import('../public/js/features/homes-feature.js?v=655ef888');
 const { roomPieces } = await import('../public/js/home-wallpaper.js?v=043a51d9');
 const { ROOF_TOP_STYLES } = await import('../public/js/house-roof-top.js?v=f4dee98d');
 const { PLAT_UNDER_ALLOWANCE, INTERIOR } = await import('../public/js/home-decor.js?v=18641ebc');

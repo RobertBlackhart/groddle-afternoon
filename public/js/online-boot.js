@@ -27,7 +27,7 @@
  * game (js/features/account-backup-feature.js) saves and comes back here.
  */
 
-import { createMinnAccountCore } from './minn-account-core.js?v=5f0dd4d6';
+import { createMinnAccountCore } from './minn-account-core.js?v=5fcec40d';
 import { EMAIL_LINK_COPY, FORM_COPY, characterNameProblem, emailLinkFrom, emailLinkOutcome, mountAccountForms, resetLinkFrom, verifyLinkFrom } from './account-forms.js?v=683e1475';
 import { claimCharacter, newWriterId, takeHandoff } from './save-claim.js?v=6f416e71';
 import { gateFor, quietSession, suspendedNow } from './online-session.js?v=6f1348c8';

@@ -35,13 +35,13 @@
  * QA: /play/ on groddle.localhost, Menu, Account; /play/online/, Menu, Sign out.
  */
 
-import { createMinnAccount } from '../minn-account.js?v=b824e6d7';
+import { createMinnAccount } from '../minn-account.js?v=16913e0d';
 import { mountAccountForms, mountAccountSettings, mountPresenceSetting } from '../account-forms.js?v=683e1475';
-import { createBrowserSaveStore, freezeSoloSaves, restoreSoloSave, saveStore, savedAtOf, soloSaveSnapshot, thawSoloSaves } from '../save-store.js?v=ca8ff928';
-import { formatGameDayLabel } from '../game-day.js?v=1d62b128';
+import { createBrowserSaveStore, freezeSoloSaves, restoreSoloSave, saveStore, savedAtOf, soloSaveSnapshot, thawSoloSaves } from '../save-store.js?v=ea0f66d3';
+import { formatGameDayLabel } from '../game-day.js?v=8e8f5691';
 import { multiplayerEntryUrl } from '../game-mode.js?v=1ecf2899';
-import { markContinued, quietSession } from '../online-boot.js?v=c99177f9';
-import { installCharacterSwitcher } from '../character-switcher.js?v=15e4c26b';
+import { markContinued, quietSession } from '../online-boot.js?v=2be6a1b6';
+import { installCharacterSwitcher } from '../character-switcher.js?v=ce92f146';
 import { mountChangeName } from '../change-name.js?v=4685ccda';
 
 /** Which slot a new backup goes to: the first empty one, else the oldest (which then needs a yes). */

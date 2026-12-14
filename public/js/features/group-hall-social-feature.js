@@ -54,7 +54,7 @@ import { stackMaxOf } from '../pack-slots.js?v=82a13078';
 import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=a0cdad4c';
 import { BAND_Z, WORLD_LABEL_Z } from '../item-bands.js?v=ef8603a4';
 import { HALL_MASCOT, LOT_SHOP_SIGN, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS, shopSignX } from '../group-hall-lot.js?v=af2b10ed';
-import { daylightState } from '../game-day.js?v=1d62b128';
+import { daylightState } from '../game-day.js?v=8e8f5691';
 import { HALL_STREET_JOBS, groupOwningHall, hallLabel, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=65d1a9e3';
 import {
   HALL_CABINET,
@@ -104,7 +104,7 @@ import {
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=0122be10';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=9a01cb6b';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=7d658165';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=655ef888';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=89a8ef1e';
 import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=c674cc27';
 import { loadStreetData } from '../street-loader.js?v=47a6bbe0';

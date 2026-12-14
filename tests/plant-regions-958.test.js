@@ -10,7 +10,7 @@ import { createQuestState } from '../public/js/quests.js?v=d3bbce4c';
 import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=a2a545cf';
 import {
   BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, CAN_PLANT_MAPPINGS, beanRegionsDoneLine, createPlot, performPlotVerb,
-} from '../public/js/patches.js?v=e21a5e15';
+} from '../public/js/patches.js?v=a3e1d6e9';
 import { FIREBOG_HUBS, IX_HUBS, URALIA_HUBS } from '../public/js/street-spirits.js?v=3f2f7b8f';
 
 const pub = (p) => fileURLToPath(new URL(`../public/${p}`, import.meta.url));

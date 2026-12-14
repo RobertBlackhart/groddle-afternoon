@@ -50,7 +50,7 @@ import {
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
 import { EARLIER_TEXT } from '../groups.js?v=b5bdddc2';
 import { imKey } from '../chat-reactions.js?v=e2534d9c';
-import { createMinnAccount } from '../minn-account.js?v=b824e6d7';
+import { createMinnAccount } from '../minn-account.js?v=16913e0d';
 
 export const PLAYER_IM_FEATURE_ID = 'player-im';
 

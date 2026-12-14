@@ -61,12 +61,12 @@ const {
   quoteYardExpansion,
   treeYardGarden,
 } = await import('../public/js/home-cultivation.js?v=3a40bdcd');
-const { homesFeature, treehouseGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=7d658165');
-const { resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=04197b0d');
-const { mayTendYard, normalizeTendActs, tendGardensFor } = await import('../public/js/neighbours-mp.js?v=23b024f1');
+const { homesFeature, treehouseGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=655ef888');
+const { resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=e6c2f938');
+const { mayTendYard, normalizeTendActs, tendGardensFor } = await import('../public/js/neighbours-mp.js?v=a76a7aef');
 const { visitGardenPlots, visitSceneKey } = await import('../public/js/home-live.js?v=60fcdfc3');
 const { createGarden } = await import('../public/js/garden.js?v=c5e454e8');
-const { createPlot, growTree } = await import('../public/js/patches.js?v=e21a5e15');
+const { createPlot, growTree } = await import('../public/js/patches.js?v=a3e1d6e9');
 
 const Y = TREEHOUSE.yard;
 const AT = { street: TREEHOUSE_BLOCKS[0].tsid, x: -650, label: 'Doon Way Treehouses' };

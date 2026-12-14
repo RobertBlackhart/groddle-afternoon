@@ -2856,9 +2856,14 @@
   "deployed": "2026-12-14"
  },
  "git": {
-  "commits": 6897,
+  "commits": 6899,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-14",
+    "kind": "fix",
+    "text": "Prevent concurrent save PUT pileups on slow links and abort timed-out reload handoffs"
+   },
    {
     "date": "2026-12-14",
     "kind": "new",
@@ -2973,11 +2978,6 @@
     "date": "2026-12-13",
     "kind": "fix",
     "text": "The /code laptop and apartment marks are drawn when their pictures load late"
-   },
-   {
-    "date": "2026-12-13",
-    "kind": "fix",
-    "text": "Things you pick up off the street wait for room in your pack"
    }
   ]
  },

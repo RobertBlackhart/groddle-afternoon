@@ -20,7 +20,7 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HALL_BOARD, hallBoardBlocks, hallBoardHit, hallBoardPlanned, hallBoardSpot } from '../public/js/group-hall-board.js?v=2f8a60ec';
+import { HALL_BOARD, hallBoardBlocks, hallBoardHit, hallBoardPlanned, hallBoardSpot } from '../public/js/group-hall-board.js?v=642311bd';
 import { HALL_STREET_JOBS, hallStreetEcology } from '../public/js/group-hall-street.js?v=65d1a9e3';
 import { HALL_LIBRARY, HALL_UPGRADE_TEXT, hallStreetAt, hallUpgradeCounts, hallUpgradeId } from '../public/js/group-hall-upgrades.js?v=89a8ef1e';
 import { HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=2b876cc9';
@@ -31,7 +31,7 @@ import { setHallFeatures } from '../public/js/group-hall-lot.js?v=af2b10ed';
 import { PLACEMENT_FOOTPRINTS, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=1110203e';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=7d91398b';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=12e29eda';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=0a967334';
 import { resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=c674cc27';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

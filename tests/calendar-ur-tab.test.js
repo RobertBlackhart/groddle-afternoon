@@ -9,8 +9,8 @@
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { DAY_NAMES, MONTH_LENGTHS, MONTH_NAMES, dametimeParts } from '../public/js/game-day.js?v=1d62b128';
-import { UR_HOLIDAYS, urDayOfYear, urHolidaysOn, urYear } from '../public/js/ur-calendar.js?v=5da6ef24';
+import { DAY_NAMES, MONTH_LENGTHS, MONTH_NAMES, dametimeParts } from '../public/js/game-day.js?v=8e8f5691';
+import { UR_HOLIDAYS, urDayOfYear, urHolidaysOn, urYear } from '../public/js/ur-calendar.js?v=1d26c0fc';
 import { page } from './social-fake-dom.js';
 
 const LA = 'America/Los_Angeles';
@@ -38,7 +38,7 @@ async function drawAt(at) {
   const { doc } = page();
   globalThis.document = doc;
   globalThis.window = { addEventListener() {}, removeEventListener() {} };
-  const mod = await import('../public/js/features/calendar-feature.js?v=4f5faffb');
+  const mod = await import('../public/js/features/calendar-feature.js?v=c8b88137');
   const engine = soloEngine();
   mod.closeCalendar(engine);
   mod.openCalendar(engine, { at, timeZone: LA });

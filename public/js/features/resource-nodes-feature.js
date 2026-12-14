@@ -81,7 +81,7 @@ import { ITEM_CATALOG, addItem, countItem } from '../inventory.js?v=222eac99';
 import { setToolRemaining, toolCopies } from '../tools.js?v=2c6214be';
 import { isItemFloor, platformYAt } from '../street-model.js?v=7d91398b';
 import { hiresSpriteUrl } from '../sprite-hires.js?v=a76117c0';
-import { rollResourceNodeDrop } from './drops-feature.js?v=bd1e704e';
+import { rollResourceNodeDrop } from './drops-feature.js?v=c972560b';
 import { peekToolChoice, takeToolChoice } from '../tool-choice.js?v=e0dcb60e';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { resourceNodeResponseKey, verbResponse } from '../verb-responses.js?v=97df8351';
@@ -92,7 +92,7 @@ import { slothTrees } from '../sloth-trees.js?v=775bef07';
 import { DEMO_SLOTH, SLOTH_GRIP, SLOTH_REACH, slothGeometry } from '../sloth-geometry.js?v=c1b4e6f3';
 import { avatarHitBox, boxesTouch } from '../reach.js?v=4a16bf56';
 import { loseEnergy } from '../metabolics.js?v=48f784bf';
-import { JAR_RULES, escapeTarget, jarAdd, jarEnd, jarOpenConditions, jarRelease, jarTick, openJar, thinReleased } from '../firefly-jar.js?v=08f5ec89';
+import { JAR_RULES, escapeTarget, jarAdd, jarEnd, jarOpenConditions, jarRelease, jarTick, openJar, thinReleased } from '../firefly-jar.js?v=5cc636e4';
 import {
   DUST_TRAP_DROP_ITEM_DEFS,
   ORGANELLE_OVERLAY,
@@ -124,7 +124,7 @@ import {
   takeDueSnails,
   tickResourceNode,
   springDustTrapsOnArrival,
-} from '../resource-nodes.js?v=cc81ba02';
+} from '../resource-nodes.js?v=b5ee277a';
 import { frameTexture as sheetFrameTexture, loadKeptTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=62457266';
 import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=a2a545cf';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=ca499a4a';
@@ -133,8 +133,8 @@ import { playItemOverlay } from '../item-overlay.js?v=d0ba610f';
 import { nodeToolOverlay, nodeToolSheet } from '../node-tools.js?v=47a93d54';
 import { vpSequence } from '../quest-rooms/vp-overlay.js?v=76dc2adb';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { salmonSwimAt } from '../street-creatures.js?v=bfd6f140';
-import { GAME_EPOCH_MS } from '../game-day.js?v=1d62b128';
+import { salmonSwimAt } from '../street-creatures.js?v=353b5896';
+import { GAME_EPOCH_MS } from '../game-day.js?v=8e8f5691';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre } from '../sprite-feet.js?v=b033fb79';
 

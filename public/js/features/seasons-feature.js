@@ -38,10 +38,10 @@
 
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=0ec0e462';
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=222eac99';
-import { getGameDayKey } from '../game-day.js?v=1d62b128';
+import { getGameDayKey } from '../game-day.js?v=8e8f5691';
 import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=c5e454e8';
 import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=c5e454e8';
-import { setSeasonalRecipeCheck } from '../making.js?v=b9a63c0f';
+import { setSeasonalRecipeCheck } from '../making.js?v=cc4c95e1';
 import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=2c6214be';
 import { cardAwaitsWords } from '../copy-tags.js?v=855a15c5';
 import {
@@ -70,7 +70,7 @@ import {
   signedByMe,
 } from '../glitchmas-cards.js?v=da519401';
 import { setCopyWait } from '../kept-with-you.js?v=62cbfd95';
-import { createMinnAccount } from '../minn-account.js?v=b824e6d7';
+import { createMinnAccount } from '../minn-account.js?v=16913e0d';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=b033fb79';
 
 /*
@@ -110,13 +110,13 @@ import { landingY, nearestSurfaceY } from '../walk-surface.js?v=f5cfbda2';
 import { isStandable } from '../street-model.js?v=7d91398b';
 import { indoorReason } from '../indoors.js?v=d4129a09';
 import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBandCounts, wrapParticle } from '../world-particles.js?v=fe800e0e';
-import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=ac58d716';
+import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=2779c308';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { emblemCostFor } from '../shrines.js?v=6b4882b8';
+import { emblemCostFor } from '../shrines.js?v=c223e689';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=e6c257ae';
-import { payDrop } from './drops-feature.js?v=bd1e704e';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=708292c5';
+import { payDrop } from './drops-feature.js?v=c972560b';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=47be286f';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {

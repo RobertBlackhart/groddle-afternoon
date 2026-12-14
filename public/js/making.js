@@ -35,7 +35,7 @@ import {
 } from './imagination-effects.js?v=0731ad34';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
 import { levelInfoForXp } from './progression.js?v=05ff0260';
-import { getGameDayKey } from './game-day.js?v=1d62b128';
+import { getGameDayKey } from './game-day.js?v=8e8f5691';
 import { loseEnergy, loseMood } from './metabolics.js?v=48f784bf';
 
 /**

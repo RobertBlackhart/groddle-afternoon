@@ -16,7 +16,7 @@ import '../tools/qa/playwright-env.mjs';
 
 import { MENU_ROWS, MODERN_MENU_ROWS, menuRowFor, modernMenuRowFor } from '../public/js/ui/topbar.js?v=e604f0d1';
 import { WINDOW_BUTTONS } from '../public/js/window-gate.js?v=f5b98430';
-import { CALENDAR_MENU, calendarFeature, closeCalendar } from '../public/js/features/calendar-feature.js?v=4f5faffb';
+import { CALENDAR_MENU, calendarFeature, closeCalendar } from '../public/js/features/calendar-feature.js?v=c8b88137';
 import { MENU, SET, check as iconCheck } from '../tools/menu-icons/build.mjs';
 import { page as fakePage } from './social-fake-dom.js';
 

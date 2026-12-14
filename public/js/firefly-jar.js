@@ -21,7 +21,7 @@
  *   "Whew! Whistlin' is hard work. You lose <ticks x 5> energy." (the source's count, as it wrote it).
  */
 
-import { FIREFLY_JAR_MAX, FIREFLY_WHISTLE_ACHIEVEMENT } from './resource-nodes.js?v=cc81ba02';
+import { FIREFLY_JAR_MAX, FIREFLY_WHISTLE_ACHIEVEMENT } from './resource-nodes.js?v=b5ee277a';
 
 export { FIREFLY_JAR_MAX, FIREFLY_WHISTLE_ACHIEVEMENT };
 

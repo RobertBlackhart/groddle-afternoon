@@ -24,8 +24,8 @@ import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { PATCH_HOODIE, ownPatchHoodie, patchHoodieLook, remotePatchHoodie, teamPreview, withPatchHoodie } from '../public/js/patch-hoodie.js?v=e7d132ae';
 import { expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=211a3e0f';
 import { articleBase } from '../public/js/avatar-compositor.js?v=358255fc';
-import { APPEARANCE_PRESETS, normalizeAppearance } from '../public/js/character-builder.js?v=1bd200d0';
-import { bootDataFrom } from '../public/js/online-boot.js?v=c99177f9';
+import { APPEARANCE_PRESETS, normalizeAppearance } from '../public/js/character-builder.js?v=2ab59ded';
+import { bootDataFrom } from '../public/js/online-boot.js?v=2be6a1b6';
 import { PRINT, buildArticle, pngSize } from '../tools/patch-hoodie/build.mjs';
 
 const root = join(import.meta.dirname, '..');

@@ -76,23 +76,23 @@
  *     slashLine (the last line shown).
  */
 
-import { BUTLER_STRINGS } from '../butler.js?v=6ea45df4';
-import { butlerApi } from './butler-feature.js?v=d53b12ca';
-import { hellFeature } from './hell-feature.js?v=89ff8bcb';
+import { BUTLER_STRINGS } from '../butler.js?v=9aa61818';
+import { butlerApi } from './butler-feature.js?v=4067ba8b';
+import { hellFeature } from './hell-feature.js?v=ccfbf461';
 import { locationEventsApi } from './location-events-feature.js?v=22a01dae';
-import { towerApi } from './home-tower-feature.js?v=6536f311';
+import { towerApi } from './home-tower-feature.js?v=ca8f0949';
 import { platformYAt, platformsScreen } from '../street-model.js?v=7d91398b';
 import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=404612d9';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
 import { codeAllowed } from '../code-mode.js?v=4c6c7027';
-import { minnUrls } from '../minn-account.js?v=b824e6d7';
-import { readVisitScene } from '../neighbours-mp.js?v=23b024f1';
-import { saveStore } from '../save-store.js?v=ca8ff928';
+import { minnUrls } from '../minn-account.js?v=16913e0d';
+import { readVisitScene } from '../neighbours-mp.js?v=a76a7aef';
+import { saveStore } from '../save-store.js?v=ea0f66d3';
 import { STREET_INDEX } from '../street-loader.js?v=47a6bbe0';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { STUCK_PICTURE, STUCK_REPORT, prepareStuckNote, trailPush } from '../stuck-report.js?v=0ce704bc';
-import { capturePicture, reportContext } from './bug-report-feature.js?v=06a16fa6';
-import { createReportsApi } from '../reports.js?v=4d1bce20';
+import { capturePicture, reportContext } from './bug-report-feature.js?v=901971aa';
+import { createReportsApi } from '../reports.js?v=c5102160';
 
 export const SLASH_COMMANDS_FEATURE_ID = 'slash-commands';
 
