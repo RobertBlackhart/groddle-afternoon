@@ -32,7 +32,7 @@ import {
   setStreetEcologyCatalog,
   streetReservedSpots,
 } from '../public/js/street-ecology.js?v=0ad17c18';
-import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=192abb35';
+import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=aa95dcfa';
 import { creatureRequests, plannedStreet, setCreatureEcology, streetEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 
 const root = join(import.meta.dirname, '..');

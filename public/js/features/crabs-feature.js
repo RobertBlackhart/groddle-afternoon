@@ -44,7 +44,7 @@
  * played. &crabautoplay=...,radioquest answers the offer with Deal!
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=f9679421';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a3bf780d';
 import { addItem, countItem, ensureItem, registerItemUse, removeItem } from '../inventory.js?v=222eac99';
 import { MUSICBLOCK_CATALOG, ensureMusicblockItems } from '../musicblocks.js?v=3587e3f2';
 import { gainMetabolic, loseMood, shiftMetabolic } from '../metabolics.js?v=48f784bf';
@@ -89,7 +89,7 @@ import {
   normalizeCrabMemory,
   playToday,
 } from '../crabs.js?v=73868cab';
-import { standOnFeet } from '../sprite-feet.js?v=7127706f';
+import { standOnFeet } from '../sprite-feet.js?v=b033fb79';
 import { placeCardBySpeaker, placeCardOverSpeaker } from '../speaker-card.js?v=1b69fa6e';
 import { measureLocationViewport } from '../familiar.js?v=3e8b85a8';
 

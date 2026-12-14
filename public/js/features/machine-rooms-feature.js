@@ -93,8 +93,8 @@ import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { getSkillCatalog } from '../content-catalogs.js?v=221fcd94';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
-import { textureFromUrl } from '../textures.js?v=3876d3b4';
-import { createSheetLoader } from '../sprite-sheets.js?v=f9679421';
+import { textureFromUrl } from '../textures.js?v=62457266';
+import { createSheetLoader } from '../sprite-sheets.js?v=a3bf780d';
 import {
   LOW_FUEL_BUBBLE_MS,
   LOW_FUEL_LINE,
@@ -104,9 +104,9 @@ import {
   machineFrame,
   machineSheetDef,
   roomMachineState,
-} from '../machine-art.js?v=7b39b91b';
+} from '../machine-art.js?v=c89f8335';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { standOnFeet } from '../sprite-feet.js?v=7127706f';
+import { standOnFeet } from '../sprite-feet.js?v=b033fb79';
 import { hallRoomJob } from '../group-hall-room.js?v=0122be10';
 
 export const MACHINE_ROOMS_FEATURE_ID = 'machine-rooms';

@@ -68,11 +68,11 @@
  * cameraEyeballSent, cameraSnapTaps (G1314: the phone's Snap button's taps).
  */
 
-import { textureFromUrl } from '../textures.js?v=3876d3b4';
-import { OVERLAY_BUBBLE_URL, OVERLAY_USES, overlayBubbleBox, playOverlay } from '../overlays.js?v=65ffca81';
+import { textureFromUrl } from '../textures.js?v=62457266';
+import { OVERLAY_BUBBLE_URL, OVERLAY_USES, overlayBubbleBox, playOverlay } from '../overlays.js?v=ca499a4a';
 import { SPEECH_BUBBLE_Z } from '../fx-z.js?v=913488da';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
-import { anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
+import { anchorBottomCentre } from '../sprite-feet.js?v=b033fb79';
 import { HOME_SHOT_COPY } from '../home-shot.js?v=05e1d7f1';
 import { holdAllowsCamera } from '../instance-holds.js?v=7ef78aff';
 

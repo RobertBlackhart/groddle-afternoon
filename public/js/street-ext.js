@@ -28,7 +28,7 @@
  * The streets narrower than some views are not extended at their ends there: they magnify to fill
  * the window (Austin 2026-12-03, as Glitch: js/location-view.js computerStage fillNarrow).
  */
-import { createKeptCache } from './late-art.js?v=7bbbeb5f';
+import { createKeptCache } from './late-art.js?v=4b9015ba';
 
 /** The data's shape; a file of another version is ignored (the street keeps its old edge). */
 export const STREET_EXT_FORMAT = 1;

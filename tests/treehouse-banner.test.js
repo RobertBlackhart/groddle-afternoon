@@ -57,7 +57,7 @@ after(() => {
 });
 
 const { TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=adc5e7a3');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline } = await import('../public/js/features/treehouse-feature.js?v=230c0bdc');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline } = await import('../public/js/features/treehouse-feature.js?v=2753eddb');
 const { LISTING_DAY_MS, LISTING_EPOCH_MS } = await import('../public/js/treehouse-listing.js?v=4e2b7eb7');
 
 const BLOCK = TREEHOUSE_BLOCKS[0].tsid;
@@ -113,7 +113,7 @@ async function onlineBlock(answer, me) {
   return { mp, handlers, emotes, looks, overlay: async (e) => { handlers.overlay?.({ e, id: 99 }); for (let i = 0; i < 4; i++) await settle(); } };
 }
 
-const { TREEHOUSE_PLANK, plankBanner } = await import('../public/js/treehouse-name-plank.js?v=18effa47');
+const { TREEHOUSE_PLANK, plankBanner } = await import('../public/js/treehouse-name-plank.js?v=f463b022');
 
 const WORDS = 'Happy Birthday, flask!';
 const block = (banner, extra = {}) => ({

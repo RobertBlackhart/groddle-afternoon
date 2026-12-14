@@ -15,8 +15,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizeHeldPuzzle, normalizePuzzleSave } from '../public/js/puzzle-triggers.js?v=7a6034de';
 import { normalizeHeldScene, normalizeSceneSave } from '../public/js/puzzle-scenes.js?v=5bb118a5';
-import { puzzlesFeature } from '../public/js/features/puzzles-feature.js?v=15b0a667';
-import { puzzleScenesFeature } from '../public/js/features/puzzle-scenes-feature.js?v=480cedfe';
+import { puzzlesFeature } from '../public/js/features/puzzles-feature.js?v=3486c4c8';
+import { puzzleScenesFeature } from '../public/js/features/puzzle-scenes-feature.js?v=8e326ce1';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');

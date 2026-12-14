@@ -55,7 +55,7 @@ globalThis.PIXI = {
   Texture: class { constructor(o) { Object.assign(this, o); this.orig = { width: 1, height: 1 }; } },
 };
 
-const { loadTrantLook, trantLook } = await import('../public/js/trant-looks.js?v=8121eb7d');
+const { loadTrantLook, trantLook } = await import('../public/js/trant-looks.js?v=5880e1e1');
 
 describe('neonfix: trant bitmaps are not closed under a draw', () => {
   it('a fruit tree whose atlas evicts its still from the cache still draws, and the still closes after', async () => {

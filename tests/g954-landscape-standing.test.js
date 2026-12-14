@@ -20,7 +20,7 @@ import { readFileSync } from 'node:fs';
 import { after, before, describe, it } from 'node:test';
 
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=aff8ab1c';
-import { ART_BASE_LIFT, BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape, landscapeGeometry, layerGround, stylePreviewLayout } from '../public/js/features/homes-feature.js?v=a0064a9d';
+import { ART_BASE_LIFT, BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape, landscapeGeometry, layerGround, stylePreviewLayout } from '../public/js/features/homes-feature.js?v=bf5c2049';
 import { decodePng } from '../tools/builder/art-image.mjs';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

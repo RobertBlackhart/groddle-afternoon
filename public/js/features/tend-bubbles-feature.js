@@ -35,9 +35,9 @@
  */
 
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { onLoaded, textureFromUrl } from '../textures.js?v=3876d3b4';
+import { onLoaded, textureFromUrl } from '../textures.js?v=62457266';
 import { itemIcon } from '../inventory.js?v=222eac99';
-import { displayTopOf } from '../overlay-art.js?v=03f6e4ae';
+import { displayTopOf } from '../overlay-art.js?v=c8548d71';
 import { TEND_BUBBLE_Z } from '../fx-z.js?v=913488da';
 import { CROWD_SAD_REASONS } from '../animal-crowding.js?v=194c54a6';
 import { PIGGY_LINES } from '../animal-mood.js?v=c8cc8797';
@@ -57,7 +57,7 @@ import {
   tendBubbleTextX,
   tendBubbleWidth,
 } from '../tend-status.js?v=38a12db3';
-import { homesFeature } from './homes-feature.js?v=a0064a9d';
+import { homesFeature } from './homes-feature.js?v=bf5c2049';
 
 export const TEND_BUBBLES_FEATURE_ID = 'tend-bubbles';
 

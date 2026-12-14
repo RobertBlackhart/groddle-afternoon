@@ -40,7 +40,7 @@
  */
 
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=0ec0e462';
-import { createMailboxSprite, mailboxLoader, showMailboxClip } from '../mailbox-art.js?v=8b6e1d8c';
+import { createMailboxSprite, mailboxLoader, showMailboxClip } from '../mailbox-art.js?v=bb6ebcf0';
 import { nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=f1db1fa2';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
@@ -129,18 +129,18 @@ import {
   recordVisit,
   visitorLetter,
 } from '../neighbours.js?v=13f35acd';
-import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=61d46b61';
+import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=e0f4e67c';
 import { homeMusicFile } from '../homes.js?v=f0f3a158';
 import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=e6c257ae';
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=b947a89f';
 import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=8419f4f3';
-import { textureFromUrl } from '../textures.js?v=3876d3b4';
-import { butlerApi } from './butler-feature.js?v=c3dfa5e0';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=60bb40a0';
+import { textureFromUrl } from '../textures.js?v=62457266';
+import { butlerApi } from './butler-feature.js?v=bba9cc6d';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=1f3cb8c3';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=27d31a3a';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=b033fb79';
 
 export const FURNITURE_FEATURE_ID = 'street-furniture';
 const PLAYER_ID = 'player';

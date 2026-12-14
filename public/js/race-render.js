@@ -9,9 +9,9 @@
  * updateParallax(camX, camY) for the far layers.
  */
 
-import { textureFromUrl } from './textures.js?v=3876d3b4';
-import { playSheetOverlay } from './overlay-art.js?v=03f6e4ae';
-import { anchorBottomCentre } from './sprite-feet.js?v=7127706f';
+import { textureFromUrl } from './textures.js?v=62457266';
+import { playSheetOverlay } from './overlay-art.js?v=c8548d71';
+import { anchorBottomCentre } from './sprite-feet.js?v=b033fb79';
 import { WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
 
 const DECO_DIR = 'assets/decos/groddle/';

@@ -21,9 +21,9 @@
  * and a timeline that fails to load all play the strip as before.
  */
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { createKeptCache } from './late-art.js?v=7bbbeb5f';
+import { createKeptCache } from './late-art.js?v=4b9015ba';
 import { VECTOR_DECOS } from './deco-vector-list.js?v=925dc5ab';
-import { clockFrame } from './deco-anim.js?v=fc107d1a';
+import { clockFrame } from './deco-anim.js?v=3d37552b';
 import { wantsHiresDecos } from './deco-hires.js?v=44d29109';
 
 export const VECTOR_BASE = 'assets/decos/vector/';

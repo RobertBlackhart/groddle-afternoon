@@ -26,11 +26,11 @@
 
 import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=c5e454e8';
 import { normalizeParcelBox, stackCopy } from './butler.js?v=6ea45df4';
-import { normalizeVisitGnomes } from './garden-gnome.js?v=d2810065';
-import { normalizeVisitIcons } from './giant-icons.js?v=2435074f';
+import { normalizeVisitGnomes } from './garden-gnome.js?v=8791eef3';
+import { normalizeVisitIcons } from './giant-icons.js?v=814702b2';
 import { GIFT_WRAPPED } from './gifts.js?v=420585ab';
 import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=b7ea60a8';
-import { housePlace, isHousePlace } from './home-floors.js?v=0d1d1c16';
+import { housePlace, isHousePlace } from './home-floors.js?v=12db4dc9';
 import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=775ee170';
 import { blockOf, lotHouseOf } from './quarter.js?v=0311cae8';
 import { isLotHouseSprite } from './lot-houses.js?v=e9af4677';

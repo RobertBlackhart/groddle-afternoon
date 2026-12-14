@@ -24,9 +24,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 
-import { homeNightAmbient, homeNightGrid, homeNightInside, homeNightScope, insideHomeNight, outsideInk } from '../public/js/home-night.js?v=3340dddb';
+import { homeNightAmbient, homeNightGrid, homeNightInside, homeNightScope, insideHomeNight, outsideInk } from '../public/js/home-night.js?v=7804d7f8';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=043a51d9';
-import { INTERIOR } from '../public/js/home-decor.js?v=6516420f';
+import { INTERIOR } from '../public/js/home-decor.js?v=863d256d';
 import { TREEHOUSE, TREEHOUSE_GROUND_DECK, TREEHOUSE_GROUND_FOOT_DY, treehouseInside, treehouseNightInside, treehouseRoof } from '../public/js/treehouse.js?v=adc5e7a3';
 import { APARTMENT } from '../public/js/apartment.js?v=775ee170';
 

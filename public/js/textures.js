@@ -44,7 +44,7 @@ import { createErrorOnce, reportPageError } from './feature-host.js?v=0f3aaf0e';
 import { onGpu as hasGpuCopy, queueUpload, uploadSource, whenUploadsDrained } from './upload-pump.js?v=93c3c2ff';
 import { DECODE_WORKER_URL } from './image-decode-worker.js?v=df699637';
 import { createByteLru } from './byte-lru.js?v=3c09d03e';
-import { createKeptCache } from './late-art.js?v=7bbbeb5f';
+import { createKeptCache } from './late-art.js?v=4b9015ba';
 
 /** @type {Map<string, any>} url -> TextureSource */
 const sources = new Map();

@@ -27,7 +27,7 @@ import { KITTY_MOTION, KITTY_PAUSE_CHOICES, KITTY_PET } from '../public/js/heli-
 import { CRAB_WALK } from '../public/js/crabs.js?v=73868cab';
 import { GAME_EPOCH_MS } from '../public/js/game-day.js?v=1d62b128';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=ddcd6a51';
-import { heliKittiesFeature } from '../public/js/features/heli-kitties-feature.js?v=2604a36e';
+import { heliKittiesFeature } from '../public/js/features/heli-kitties-feature.js?v=d6347793';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 // A floor from 0 to 1600 at y 800, a gap, then another from 1700 to 3000.

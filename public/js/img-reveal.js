@@ -22,7 +22,7 @@
  * features/imagination-feature.js decides when it shows. The Modern look is the CSS below
  * (tokens only); Classic's is the imgreveal block in css/classic.css.
  */
-import { createKeptCache } from './late-art.js?v=7bbbeb5f';
+import { createKeptCache } from './late-art.js?v=4b9015ba';
 
 /** ImaginationPurchaseUpgradeUI.as BT_LABELS 39-117, verbatim. */
 export const BT_LABELS = Object.freeze([

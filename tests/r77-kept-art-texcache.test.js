@@ -22,12 +22,12 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-import * as T from '../public/js/textures.js?v=3876d3b4';
-import { createKeptCache, KEPT_ART_WAITS_MS } from '../public/js/late-art.js?v=7bbbeb5f';
-import { CODE_ART, CODE_FX } from '../public/js/code-mode.js?v=247e578b';
-import { codeModeFeature, _resetCodeMode } from '../public/js/features/code-mode-feature.js?v=3fb7ea21';
-import { towerMark } from '../public/js/apartment-tower-look.js?v=85760879';
-import { attachAnim } from '../public/js/deco-anim.js?v=fc107d1a';
+import * as T from '../public/js/textures.js?v=62457266';
+import { createKeptCache, KEPT_ART_WAITS_MS } from '../public/js/late-art.js?v=4b9015ba';
+import { CODE_ART, CODE_FX } from '../public/js/code-mode.js?v=5b4be62c';
+import { codeModeFeature, _resetCodeMode } from '../public/js/features/code-mode-feature.js?v=5180b6bb';
+import { towerMark } from '../public/js/apartment-tower-look.js?v=828e0b75';
+import { attachAnim } from '../public/js/deco-anim.js?v=3d37552b';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

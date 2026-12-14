@@ -64,7 +64,7 @@ import {
   wineDrinkConditions,
 } from '../public/js/hell.js?v=09083bb9';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=222eac99';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=3b1434c8';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=c941cd1a';
 import { Display, fakePixi } from './fake-scene.js';
 import { GAME_DAY_MS, getGameDayKey, getGameDayStartMs } from '../public/js/game-day.js?v=1d62b128';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=221fcd94';

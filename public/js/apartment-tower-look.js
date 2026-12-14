@@ -12,7 +12,7 @@
  * clean base and floors, the sign and the round-window door (APARTMENT_TOWER_RESTORED_LOOKS, `restored`).
  */
 import { RESTORED_PIECES, TOWER_RESTORES, restoredTowerPieces } from './apartment-tower-restore.js?v=0bea9f4e';
-import { createKeptCache } from './late-art.js?v=7bbbeb5f';
+import { createKeptCache } from './late-art.js?v=4b9015ba';
 
 const DECO_DIR = 'assets/decos/groddle/';
 

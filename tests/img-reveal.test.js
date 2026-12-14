@@ -16,7 +16,7 @@ import {
   createLabelPicker,
   playAreaRect,
   revealContent,
-} from '../public/js/img-reveal.js?v=4356662d';
+} from '../public/js/img-reveal.js?v=72b4f344';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '..', 'public');

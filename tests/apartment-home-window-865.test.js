@@ -32,7 +32,7 @@ import {
   normalizeHomeState,
 } from '../public/js/homes.js?v=f0f3a158';
 import { SLASH_TEXT, slashPlan } from '../public/js/slash-commands.js?v=404612d9';
-import { towerLook } from '../public/js/apartment-tower-look.js?v=85760879';
+import { towerLook } from '../public/js/apartment-tower-look.js?v=828e0b75';
 
 const root = join(import.meta.dirname, '..');
 let chromium = null;

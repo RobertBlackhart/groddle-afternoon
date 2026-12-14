@@ -86,13 +86,13 @@ import { emblemCostFor } from '../shrines.js?v=c55ca837';
 import { GROWN_TREE_LABELS, trantsformPlotTree } from '../patches.js?v=e21a5e15';
 import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=e9b4ae91';
 import { isPoisoned } from '../tree-poison.js?v=13f8c3ce';
-import { furnitureSize } from '../home-decor.js?v=6516420f';
-import { playPotionBottle } from '../potion-bottle-fx.js?v=48d860b1';
-import { textureFromUrl, sourceFromUrl, frameTexture } from '../textures.js?v=3876d3b4';
+import { furnitureSize } from '../home-decor.js?v=863d256d';
+import { playPotionBottle } from '../potion-bottle-fx.js?v=81694981';
+import { textureFromUrl, sourceFromUrl, frameTexture } from '../textures.js?v=62457266';
 import { POTION_ART } from '../potion-art.js?v=9d731b38';
 import { levelInfoForXp, XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
-import { overlayOrStandIn } from '../overlay-stand-in.js?v=592dff82';
-import { playPoofIn, playSheetOverlay } from '../overlay-art.js?v=03f6e4ae';
+import { overlayOrStandIn } from '../overlay-stand-in.js?v=61f73a47';
+import { playPoofIn, playSheetOverlay } from '../overlay-art.js?v=c8548d71';
 import {
   ANIMAL_BABIES,
   KEY_NAMES,
@@ -147,15 +147,15 @@ import {
   usePotion,
 } from '../potions.js?v=4f4c996d';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=ecade42e';
-import { patchesFeature } from './patches-feature.js?v=14fca7bf';
-import { homesFeature } from './homes-feature.js?v=a0064a9d';
-import { streetTreeIndex } from './tree-death-feature.js?v=6d6ccd86';
-import { questRoomConverse } from './quest-instances-feature.js?v=a1c81f83';
+import { patchesFeature } from './patches-feature.js?v=47e0666a';
+import { homesFeature } from './homes-feature.js?v=bf5c2049';
+import { streetTreeIndex } from './tree-death-feature.js?v=6f207e8c';
+import { questRoomConverse } from './quest-instances-feature.js?v=a74f70a9';
 import { doorKeyOpensShort } from '../door-key-opens.js?v=4b86299e';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=2a52b5a5';
 import { copyTag, migrateClassTag, migrateClassValue, setCopyTag, toolCopies } from '../tools.js?v=2c6214be';
-import { anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
+import { anchorBottomCentre } from '../sprite-feet.js?v=b033fb79';
 import { answerWaitMs, offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 import { sharedStreet } from '../shared-street.js?v=489cf03c';
 

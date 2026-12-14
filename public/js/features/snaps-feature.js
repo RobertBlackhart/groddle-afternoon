@@ -74,7 +74,7 @@
 
 import { createMinnAccount } from '../minn-account.js?v=d01c4d58';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { createKeptCache } from '../late-art.js?v=7bbbeb5f';
+import { createKeptCache } from '../late-art.js?v=4b9015ba';
 import { worldCanvasFont } from '../world-text.js?v=965e337a';
 import { ITEM_CATALOG, countItem, ensureItem, itemIcon } from '../inventory.js?v=222eac99';
 import { STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=7ce163c8';
@@ -89,7 +89,7 @@ import {
   canCrop, cropFromShares, cropShares, darkroomChange, darkroomState, growCrop, isWhole, moveCrop, resizeCrop, shapeCrop, shapeOf, shapeRatio, wholeCrop,
 } from '../snap-darkroom.js?v=62e0ff29';
 import { HOME_SHOT_COPY, homeShotState } from '../home-shot.js?v=05e1d7f1';
-import { renderHomeLocation } from '../home-shot-render.js?v=6f804273';
+import { renderHomeLocation } from '../home-shot-render.js?v=e82aaec0';
 
 export const SNAPS_FEATURE_ID = 'snaps';
 const VERB = 'take_picture';

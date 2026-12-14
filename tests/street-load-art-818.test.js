@@ -18,8 +18,8 @@ import { join } from 'node:path';
 
 import { loadStreetArrivals } from '../public/js/street-arrival.js?v=9fa3b586';
 import { LoadTimeout } from '../public/js/load-retry.js?v=477aa7a7';
-import { loadStreetExt, resetStreetExtIndex, STREET_EXT_WAIT_MS } from '../public/js/street-ext.js?v=1da62dd4';
-import { artWhenItArrives, settledWithin } from '../public/js/late-art.js?v=7bbbeb5f';
+import { loadStreetExt, resetStreetExtIndex, STREET_EXT_WAIT_MS } from '../public/js/street-ext.js?v=fcaea409';
+import { artWhenItArrives, settledWithin } from '../public/js/late-art.js?v=4b9015ba';
 
 const root = join(import.meta.dirname, '..');
 let firefox = null;
