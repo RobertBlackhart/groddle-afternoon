@@ -16876,11 +16876,15 @@ const engine = {
   meteorSky: () => ({ look: skyClock.view === bgLayer && skyClock.on ? skyClock.look : null, layer: bgLayer?.meteorLayer?.() || null }),
   /**
    * SKY ORB (features/sky-orb-feature.js): the hour the sky shows, whether this view's sky follows the
-   * clock now (applySkyClock's `on`, never from the house's room), and the view's sky orb layer (made on ask).
+   * clock now (applySkyClock's `on`), the view's sky orb layer (made on ask) and `indoor`, why the view
+   * has no open sky (js/indoors.js indoorReason for the scene, not where the avatar stands: the house's
+   * back yard keeps its sky on screen from the room, so the moon stays over it there too, behind the
+   * house's walls, instead of popping in at the door; a house with no yard or a Tower floor is a room).
    */
   skyOrbSky: () => ({
     hour: daylightState(dametimeDisplayNow()).hour,
-    followsClock: skyClock.view === bgLayer && skyClock.on === true && skyClock.place !== 'room',
+    followsClock: skyClock.view === bgLayer && skyClock.on === true,
+    indoor: indoorReason({ street: currentStreet, interior: currentStreet ? streetEcologyEntry(currentStreet)?.interior === true : false }),
     layer: bgLayer?.skyOrbLayer?.() || null,
   }),
   /** SKY ORB QA panel: draw the clock (and the sky's look) again now, after the panel changed the pinned hour. */

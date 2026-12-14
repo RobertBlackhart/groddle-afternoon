@@ -215,8 +215,11 @@ function ensureBodies(engine, layer, options) {
 /** Where the place stands now (asked every ASK_MS by onTick). */
 function askSky(engine) {
   const s = engine.skyOrbSky?.() || {};
+  // The view's own answer when it gives one (game.js skyOrbSky: the scene, so the house's room shows the yard's
+  // moon), else where the avatar stands.
   let indoor = null;
-  try { indoor = typeof engine.indoorReason === 'function' ? engine.indoorReason() : null; } catch { indoor = null; }
+  if ('indoor' in s) indoor = s.indoor || null;
+  else try { indoor = typeof engine.indoorReason === 'function' ? engine.indoorReason() : null; } catch { indoor = null; }
   const street = engine.street || null;
   if (run.ownOrb.street !== street) run.ownOrb = { street, deco: streetOwnOrb(street) };
   run.sky = { hour: Number(s.hour) || 0, followsClock: s.followsClock === true, layer: s.layer || null, indoor };

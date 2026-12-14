@@ -1745,8 +1745,9 @@ function interiorBackground(engine, opts = {}) {
     root.skyLookNow = land.skyLookNow;
     root.meteorLayer = land.meteorLayer;
     // The sun and moon (features/sky-orb-feature.js) over the back yard as over the home street (Austin 2026-12-13:
-    // "back yards get the sun and moon too"), riding the yard style's farthest layer; never from the room (indoors),
-    // and never over a yard that paints its own moon (Uralia's: skyGradient.ownOrb).
+    // "back yards get the sun and moon too"), riding the yard style's farthest layer, seen from the room too as the
+    // yard's sky is (behind the house: game.js skyOrbSky asks the scene, not the avatar's side of the door), and
+    // never over a yard that paints its own moon (Uralia's: skyGradient.ownOrb).
     root.skyOrbLayer = land.skyOrbLayer;
   }
   // #749 at home: the house with its yard ('yard': the room from houseX on is indoors), or a Tower floor.

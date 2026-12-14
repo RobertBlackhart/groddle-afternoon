@@ -15,8 +15,8 @@
  *     also puts `skyOrbLayer` on the root, for the sun and moon (features/sky-orb-feature.js), with `streetW` its
  *     width, `horizonY` the world y where its field meets the hills (the arc spans the sky above it, not the ground
  *     under it) and `far` its farthest painted layer ({ f }: its parallax, farOrbLayer), which the body rides as a
- *     street's sky layer (sky-orb.js orbInSky), so it does not follow you along the street; the back yard's room
- *     is indoors (indoors.js), so none shows from there. An apartment's balcony and a treehouse's ledge and yard
+ *     street's sky layer (sky-orb.js orbInSky), so it does not follow you along the street; from the back yard's
+ *     room too, behind the house (its zIndex 0 over the layer's orbZ), as the yard's sky is. An apartment's balcony and a treehouse's ledge and yard
  *     are drawn without parallax (no far layer to ride), so they offer none.
  * game.js applySkyClock does the rest (the look once a game minute, the world tint, meteors).
  */

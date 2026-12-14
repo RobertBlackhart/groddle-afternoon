@@ -14,8 +14,9 @@
  * (game-day.js, the hour every client computes from Date.now()), nothing sent to or read from the server.
  *
  * Where: only where the sky follows the clock (sky-clock.js ownSkyReason null, NIGHT TINT on: so never a place
- * with its own light, a dark painted sky, a cave hub or a quest room), only with open sky over the avatar
- * (indoors.js indoorReason null, the answer the Glitchmas snow and the weather ask), and never on a street that
+ * with its own light, a dark painted sky, a cave hub or a quest room), only with open sky in the view (indoors.js
+ * indoorReason null for the scene, game.js skyOrbSky: the house's room shows its back yard's sky, so the yard's moon
+ * too, behind the house's walls), and never on a street that
  * paints its own sun or moon (streetOwnOrb; a home street's landscape too, lookOwnOrb): Glitch drew one body there,
  * so the street keeps its own and neither of ours comes, by day or by night. Drawn in the street's sky view, over the gradient and its stars,
  * behind every layer, so hills and trees cover it.
@@ -36,8 +37,9 @@
  *
  * The home street and a house's back yard (homes-feature.js drawLandscape, its clockSkyView: Austin 2026-12-13, "back
  * yards get the sun and moon too") and a neighbour's street from the Visiting Stone have it too, each riding its
- * landscape's farthest layer; a house's room (indoors), a treehouse and an apartment never do (their backgrounds have
- * no sky orb layer).
+ * landscape's farthest layer (the yard's seen from the house's room too, as its sky is: no pop at the door); a house
+ * with no yard, its upper floors, a Tower floor, a treehouse and an apartment never do (their backgrounds have no sky
+ * orb layer, and a room-only scene is indoors).
  *
  * QA flags, solo only (/play/online/ strips its query, and skyOrbOptions ignores them with `qa` false):
  * `skyorb=0|1` (off, or on whatever the setting says), `skyorbstyle=soft|classic|minimal`, `skyorbsize=s|m|l`,

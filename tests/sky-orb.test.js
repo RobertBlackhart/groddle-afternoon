@@ -560,9 +560,51 @@ describe('sky orb: its place follows the clock', () => {
     const yardPart = houseRoot.slice(0, houseRoot.indexOf("root.homePlace = opts.yard ? 'yard' : 'room';"));
     assert.match(yardPart, /root\.skyGradient = land\.skyGradient;/);
     assert.match(yardPart, /land\.update\(camX, camY, vpW, skyH, vpH\)/);
-    // In the house's room the place is indoors (no sun or moon from there), out in the yard it is not.
+    // Standing in the house's room the avatar is indoors (the snow and the weather ask that), out in the yard it is not;
+    // the sun and moon ask the scene instead (the next test).
     assert.match(indoorReason({ street: { tsid: 'RH_HOME_IN', hubId: 'home', homePlace: 'yard' }, place: 'room' }) || '', /room/);
     assert.equal(indoorReason({ street: { tsid: 'RH_HOME_IN', hubId: 'home', homePlace: 'yard' }, place: 'yard' }), null);
+  });
+
+  it('lane yardsky: from the house\'s room the yard\'s moon shows over the yard\'s sky, no pop at the door (Austin 2026-12-13)', () => {
+    // rel108 hid it while the avatar stood in the room (engine.indoorReason, the avatar's side of the door) though
+    // the yard and its night sky were on screen, then it popped in at the door. The view now answers for the scene:
+    // game.js skyOrbSky's `indoor` is indoorReason for the street on screen, never homePlaceAt's 'room'.
+    const game = readFileSync(join(root, 'public/game.js'), 'utf8');
+    const ask = game.slice(game.indexOf('  skyOrbSky: () => ({'), game.indexOf('  refreshDametime: () =>'));
+    assert.match(ask, /indoor: indoorReason\(\{ street: currentStreet, interior: [^}]*\}\),/);
+    assert.doesNotMatch(ask, /homePlaceAt|player\?\.x|skyClock\.place/, 'not where the avatar stands');
+    // The scene's answer: the house with its yard is open sky; a house with no yard, its upper floors and a Tower
+    // floor are a room (homes-feature interiorBackground homePlace 'room', and no sky orb layer either); a visit's
+    // house scene carries the same homePlace (neighbour-scene.js), so a visitor sees what the owner sees.
+    assert.equal(indoorReason({ street: { tsid: 'RH_HOME_IN', hubId: 'home', homePlace: 'yard' } }), null);
+    assert.equal(indoorReason({ street: { tsid: 'MPH_12_IN', hubId: 'home', homePlace: 'yard' } }), null);
+    assert.match(indoorReason({ street: { tsid: 'RH_HOME_IN', hubId: 'home', homePlace: 'room' } }) || '', /room/);
+    assert.match(indoorReason({ street: { tsid: 'MPH_12_T2', hubId: 'home', homePlace: 'room' } }) || '', /room/);
+    // The feature takes the view's answer over the avatar's: in the room at 22:00 the moon is drawn on the yard's layer.
+    const data = {};
+    const PIXI = fakePixi();
+    const layer = new PIXI.Container();
+    Object.assign(layer, { viewW: 1000, viewH: 528, camX: 432, streetW: 2600, layerX: -35, layerW: 1128 });
+    const engine = {
+      started: true,
+      PIXI,
+      param: params('skyorbstyle=minimal'),
+      skyOrbSky: () => ({ hour: 22, followsClock: true, indoor: null, layer }),
+      indoorReason: () => 'a home\'s room',
+      street: { tsid: 'RH_HOME_IN', hubId: 'home', homePlace: 'yard', layers: [] },
+      setData: (k, v) => { data[k] = v; },
+    };
+    skyOrbFeature.onTick(16, 0, engine);
+    assert.equal(data.skyOrb, 'on');
+    assert.match(data.skyOrbBodies, /^moon@/);
+    assert.equal(skyOrbRun().bodies.moon.visible, true);
+    assert.ok(layer.children.includes(skyOrbRun().bodies.moon), 'on the yard\'s layer, behind the house (zIndex 0 over -99.4)');
+    resetSkyOrbRun();
+    // A view that says indoors (a Tower floor) still hides it, whatever the avatar's place says.
+    const tower = { ...engine, skyOrbSky: () => ({ hour: 22, followsClock: true, indoor: 'a home\'s room', layer }), indoorReason: () => null };
+    skyOrbFeature.onTick(16, 0, tower);
+    assert.match(data.skyOrb, /^indoors: /);
   });
 
   it('the moon\'s phase, and each style\'s art (Tiny Speck decos where a look has one)', () => {
