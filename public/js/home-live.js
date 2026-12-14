@@ -23,17 +23,20 @@
  *   back yard (the house's ground floor), the treehouse and the apartment
  *   too, which HomeYard shows whoever stands there.
  * - home: the house and street look as Neighbours reads it (systems.home
- *   style and house, G796, the homes feature's decor, cultivations, back yard and styles, the
- *   Tower's look and floors; upper house floors are the owner's own, G153).
- *   Private counts (furniture storage) and what a
- *   cabinet holds are left out; so are the owner's own tallies (houseVisits,
- *   rockImgDay, magicRock).
- * - boxes: what each placed cabinet holds (contents), for an open
- *   key-holder's window (M33).
- * - The owner's own stacks in the house and on the Tower's floors (the save's
- *   droppedItems entry, which the site's Neighbours::stackRows reads; R50,
- *   G1224) count as "home": a stack the owner sets down or claims in
- *   Decoration Mode is seen, locked, by visitors there now.
+ *   style and house, G796, the homes feature's decor, upper house floors,
+ *   apartment, treehouse, cultivations, back yard and styles, and the
+ *   Tower's look and floors; R5 / #1314).
+ *   Private counts (furniture storage), the floor the owner stands on
+ *   (floors.at) and what a cabinet holds are left out; so are the owner's
+ *   own tallies (houseVisits, rockImgDay, magicRock).
+ * - boxes: what each placed cabinet holds (contents) across the house's
+ *   floors, Tower floors, apartment and treehouse, for an open key-holder's
+ *   window (M33, #1314).
+ * - The owner's own stacks in the house (all floors) and on the Tower's
+ *   floors (the save's droppedItems entry, which the site's
+ *   Neighbours::stackRows reads; R50, G1224, #1314) count as "home": a stack
+ *   the owner sets down or claims in Decoration Mode is seen, locked, by
+ *   visitors there now.
  * - Where the owner's Giant Icons and Garden Gnomes stand in the home (#1074:
  *   moved in Decoration Mode or by a drag; Neighbours::iconRows and gnomeRows
  *   read them from the save) counts as "home" too. An Icon's count is not in
@@ -79,8 +82,23 @@ function decorContents(decor) {
   return placed.filter((row) => Array.isArray(row?.contents)).map((row) => [row.id, row.contents]);
 }
 
-/** The places whose own stacks visitors see (the site's Neighbours::stackRows: the house, Tower floors 0-9). */
-export const HOME_LIVE_STACK_PLACES = Object.freeze(['RH_HOME_INT', ...Array.from({ length: 10 }, (_, f) => `RH_HOME_TOWER_${f}`)]);
+function floorsLook(floors) {
+  const f = obj(floors);
+  const upper = Array.isArray(f?.upper) ? f.upper.slice(0, 2) : [];
+  if (!upper.length) return null;
+  return {
+    upper: upper.map(decorLook),
+    links: Array.isArray(f.links) ? f.links.slice(0, 2) : [],
+  };
+}
+
+/** The places whose own stacks visitors see (the site's Neighbours::stackRows: the house's floors, Tower floors 0-9). */
+export const HOME_LIVE_STACK_PLACES = Object.freeze([
+  'RH_HOME_INT',
+  'RH_HOME_FLOOR_1',
+  'RH_HOME_FLOOR_2',
+  ...Array.from({ length: 10 }, (_, f) => `RH_HOME_TOWER_${f}`),
+]);
 
 /** The look of the owner's own stacks in those places (`places`: key -> rows, js/ground-stacks.js ownGroundRows). */
 function stackLook(places) {
@@ -120,6 +138,8 @@ export function homeLiveParts(save, stacks = null) {
   const herd = obj(sf['animal-husbandry']) || {};
   const tower = obj(features['home-tower']) || {};
   const towerDecor = Array.isArray(homes.towerDecor) ? homes.towerDecor : [];
+  const upperFloors = Array.isArray(obj(homes.floors)?.upper) ? homes.floors.upper.slice(0, 2) : [];
+  const floors = floorsLook(homes.floors);
   /** A herd's animals as visitors read them: without where each stands now (it walks). */
   const herdLook = (rows) => (Array.isArray(rows) ? rows : []).map((row) => {
     if (!obj(row)) return row;
@@ -153,13 +173,23 @@ export function homeLiveParts(save, stacks = null) {
       streetStyle: homes.streetStyle || '',
       yardStyle: homes.yardStyle || '',
       towerDecor: towerDecor.map(decorLook),
+      // Upper house floors (R5 / #1314: Neighbours.php homesSlice floors), without floors.at / pending.
+      ...(floors ? { floors } : {}),
       // The apartment (js/apartment.js), so a visitor in it sees each change.
       ...(obj(homes.apartment) ? { apartment: decorLook(homes.apartment) } : {}),
+      // The treehouse (js/treehouse.js, #1314), so a visitor in it sees each change.
+      ...(obj(homes.treehouse) ? { treehouse: decorLook(homes.treehouse) } : {}),
       tower: tower.built === true ? Object.fromEntries(TOWER_LOOK.filter((k) => k in tower).map((k) => [k, tower[k]])) : null,
       ...(stacks ? { stacks: stackLook(stacks) } : {}),
       placed: placedThingsLook(features),
     },
-    boxes: [decorContents(homes.decor), ...towerDecor.map(decorContents)],
+    boxes: {
+      decor: decorContents(homes.decor),
+      upper: [0, 1].map((i) => decorContents(upperFloors[i])),
+      tower: towerDecor.map(decorContents),
+      apartment: decorContents(homes.apartment),
+      treehouse: decorContents(homes.treehouse),
+    },
   };
 }
 
