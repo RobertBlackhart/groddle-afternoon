@@ -39,13 +39,49 @@ export const JOB_ASK_TEXT = Object.freeze({
 });
 
 /**
+ * #1310: the top banner and row-tap reason when a project board is waiting on a phase delay or
+ * street cooldown (`status.status === 'delayed' | 'cooldown'`), or null otherwise. Lets players
+ * preview what the next phase needs without mistaking the missing Contribute buttons for a bug.
+ * @param {{ status?: string, phase?: number, until?: number }} status
+ * @param {{ phaseCount?: number, delayText?: string, now?: number }} [ctx]
+ * @returns {{ title: string, detail: string, short: string, reason: string } | null}
+ */
+export function phaseDelayNotice(status, { phaseCount = 1, delayText = '', now = Date.now() } = {}) {
+  const kind = status?.status;
+  if (kind !== 'delayed' && kind !== 'cooldown') return null;
+  const until = Number(status?.until) || 0;
+  const mins = until > now ? Math.ceil((until - now) / 60000) : 1;
+  const wait = `${mins} minute${mins === 1 ? '' : 's'}`;
+  const totalPhases = Math.max(1, Number(phaseCount) || 1);
+  const phaseNum = Math.min(totalPhases, (Number(status?.phase) || 0) + 1);
+  const short = `opens in ${wait}`;
+  if (kind === 'cooldown') {
+    return {
+      title: `Next project opens in ${wait}.`,
+      detail: 'This street just finished a project. Preview what this one will need below. Contributions open when the timer finishes.',
+      short,
+      reason: `This street just finished a project. Contributions open in ${wait}.`,
+    };
+  }
+  const heading = totalPhases > 1 ? `Phase ${phaseNum} opens in ${wait}.` : `Phase opens in ${wait}.`;
+  const lead = String(delayText || '').trim() || 'The next phase is getting ready.';
+  return {
+    title: heading,
+    detail: `${lead} Preview what this phase will need below. Contributions open when the timer finishes.`,
+    short,
+    reason: `${heading} Contributions open then.`,
+  };
+}
+
+/**
  * #904 (R60): why an open project's ask can't take anything from you right now, for a tap on it, or ''
  * when it can (or is done). `ctx`: `{ open, unclaimed, have, left, busy, work: { ok, msg }, plural,
- * lockedText }` where `have` is what you hold (items or currants) and `left` what the step still needs.
+ * lockedText, delayReason }` where `have` is what you hold (items or currants) and `left` what the step still needs.
  */
 export function askOffReason(r, ctx = {}) {
   if (!r || r.done) return '';
   if (ctx.unclaimed) return ctx.lockedText || JOB_ASK_TEXT.whyLocked;
+  if (ctx.delayReason) return String(ctx.delayReason);
   if (!r.open) return JOB_ASK_TEXT.whyLocked;
   if (!ctx.open) return '';
   if (r.type === 'work') return ctx.work && !ctx.work.ok ? String(ctx.work.msg || '') : '';

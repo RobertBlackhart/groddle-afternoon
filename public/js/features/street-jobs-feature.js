@@ -66,7 +66,7 @@ import { getSkillCatalog } from '../content-catalogs.js?v=17257581';
 import { listRecipesProducing } from '../making.js?v=cc4c95e1';
 import { GIANTS } from '../shrines.js?v=c223e689';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=5a6b969b';
+import { teleportationFeature } from './teleportation-feature.js?v=b3ec4fec';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -168,13 +168,13 @@ import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=16913e0d';
 import { normalizeGroups } from '../groups.js?v=b5bdddc2';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=62457266';
-import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=282ac957';
+import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=ca14dff3';
 import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_OWNER_PLATE, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, walkFloorAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=af2b10ed';
 import { HALL_ART_BUILDINGS, HALL_LIBRARY, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun, hallUpgradeId } from '../group-hall-upgrades.js?v=89a8ef1e';
-import { hallDemo, hallDemoRows } from '../hall-demo.js?v=d5257f62';
+import { hallDemo, hallDemoRows } from '../hall-demo.js?v=c314ff60';
 import { HALL_STREET_TEXT, hallStreetOf, hallStreetJob, memberHallGroup } from '../group-hall-street.js?v=65d1a9e3';
-import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=1dd85b6b';
-import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=fabcd787';
+import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=5253d98a';
+import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=3929d8ce';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=44d29109';
 import { signWords } from '../deco-sign.js?v=9fc97969';
 import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=a20f8ae5';
@@ -183,14 +183,14 @@ import { SIGN_ARMS } from '../map-routes.js?v=39f90465';
 import { TELEPORTERS } from '../hidden-floors.js?v=32a69f2e';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
 import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=5643d5b8';
-import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=1a223a57';
+import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=2ea63291';
 import { SIDE_SHEET_IDS } from '../ui/panel-shell.js?v=f97ccdcb';
 import { giveTrophy, isTrophyDecor, trophyGotText, trophyOwned } from '../home-trophies.js?v=f41256c5';
-import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredOpenedToast, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=aeb7d44a';
-import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=95bf0bd3';
+import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredOpenedToast, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=d9d1331d';
+import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=c548edde';
 import { GEM_HINTS, isGem } from '../gem-hints.js?v=8de32660';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
-import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemAskWords, itemGetHref, itemMakeNote, phasePageSubject, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=dd290689';
+import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemAskWords, itemGetHref, itemMakeNote, phaseDelayNotice, phasePageSubject, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=4f32e275';
 import { applySoloScale, hopsFromStart, soloAmountsLine } from '../street-jobs-solo.js?v=fcc6da7e';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=98e3e44a';
 import { sitePageWhere } from '../site-pages.js?v=9b3049cf';
@@ -225,6 +225,8 @@ let flora = [];
 let work = null; // { jobId, rid, nextAt, units, energy, startedAt, toolSprite }
 let panel = null;
 let panelJobId = null;
+let panelDelayUntil = 0;
+let panelDelayMin = 0;
 let lastResult = '';
 let autoplay = { stage: '', timer: 0 };
 let demo = null; // { jobId, phase }
@@ -1704,16 +1706,16 @@ function finishJob(engine, jobId, out, solo) {
     };
   }
   teleportationFeature.grantScript(engine, arrivalFor(job));
+  // G1109 (Austin 2026-11-21): "You did {job_participation}% of the work" is the share of the whole
+  // project, each phase by its size (Glitch filled it from the last phase, quest.js expandText 261).
+  // The server names it (project_reward overall); an older message is weighed from its shares here.
+  const overall = out.overall != null
+    ? out.overall
+    : sharePercent(overallShare(job.phases.map((p) => {
+      const total = phaseBaseCost(catalog.classes?.[p.classTsid], 1);
+      return { mine: shared(jobId) ? (sharedShare(p) / 100) * total : total, total };
+    })));
   if (job.kind === 'street') {
-    // G1109 (Austin 2026-11-21): "You did {job_participation}% of the work" is the share of the whole
-    // project, each phase by its size (Glitch filled it from the last phase, quest.js expandText 261).
-    // The server names it (project_reward overall); an older message is weighed from its shares here.
-    const overall = out.overall != null
-      ? out.overall
-      : sharePercent(overallShare(job.phases.map((p) => {
-        const total = phaseBaseCost(catalog.classes?.[p.classTsid], 1);
-        return { mine: shared(jobId) ? (sharedShare(p) / 100) * total : total, total };
-      })));
     const { header, pages } = completionPages(def.completion, { location: job.label, participation: overall });
     const steps = pages.length ? pages : [{ text: `Hooray! The project ${job.title} has been completed!`, response: 'Continue' }];
     steps.push({ text: `Your contributions: ${contributions}`, response: 'Continue' });
@@ -1730,8 +1732,10 @@ function finishJob(engine, jobId, out, solo) {
   const option = out.option;
   // Lane apttower (ours): a restored tower is no archived upgrade tree; its own art stands (js/apartment-tower-restore.js).
   const made = Boolean(catalog.upgrades?.[job.street]?.made);
+  // #1310: multi-phase upgrade completion cards include G1109's overall share across phases, like street projects.
+  const overallLine = job.phases.length > 1 ? ` You did ${overall}% of the work overall.` : '';
   const steps = [
-    { text: `Hooray! The project ${job.title} has been completed! Your contributions: ${contributions}`, response: 'View Rewards' },
+    { text: `Hooray! The project ${job.title} has been completed!${overallLine} Your contributions: ${contributions}`, response: 'View Rewards' },
     { text: made ? `${option?.name || job.title}. ${option?.desc || ''} ${solo}`.trim() : `${job.label} is now ${option?.name || 'upgraded'}. ${option?.desc || ''}`, response: made ? 'OK' : 'Continue' },
   ];
   if (!made) steps.push(
@@ -2084,6 +2088,9 @@ const PANEL_CSS = `
 .sj-card{width:min(600px,94vw);background:radial-gradient(circle at 92% 0%,color-mix(in srgb, var(--c-gold-83b) 18%, transparent),transparent 36%),var(--surface-card)}
 .sj-kicker{font-size:var(--fs-sm);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c-gold-55);margin:0}
 .sj-desc{margin:var(--sp-1) 0 .55rem;padding-left:var(--sp-5);border-left:4px solid var(--c-gold-79);color:var(--c-grey-45);font-size:var(--fs-md)}
+.sj-delay{margin:var(--sp-2) 0 var(--sp-4);padding:.55rem var(--sp-5);border-radius:var(--radius-md);background:var(--c-cream-96c);border:1px solid var(--c-gold-79);border-left:4px solid var(--c-gold-70);color:var(--c-umber-30)}
+.sj-delay strong{display:block;font-size:var(--fs-md);color:var(--c-umber-30)}
+.sj-delay span{display:block;margin-top:.15rem;font-size:var(--fs-sm);color:var(--c-umber-41)}
 .sj-phase{display:flex;align-items:center;gap:var(--sp-4);margin:.2rem 0 .45rem;font-size:var(--fs-base);font-weight:700;color:var(--c-sand-39)}
 .sj-bar{flex:1;height:8px;border-radius:var(--radius-xs);background:var(--surface-sunken);overflow:hidden}
 .sj-bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--c-gold-79),var(--c-gold-87))}
@@ -2096,6 +2103,7 @@ const PANEL_CSS = `
 .sj-req small{display:block;font-size:var(--fs-sm);color:var(--c-sand-56)}
 .sj-req.is-done{opacity:.6}
 .sj-req.is-locked{opacity:.55;background:color-mix(in srgb, var(--surface-parchment) 80%, transparent)}
+.sj-req.is-delayed{opacity:.78;cursor:pointer}
 .sj-req .sj-acts{display:flex;gap:.3rem;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
 .sj-req button,.sj-options button,.sj-hall button{font:inherit;font-size:var(--fs-sm);font-weight:700;border-radius:var(--radius-md);border:1px solid var(--c-gold-78);background:var(--surface-bright);color:var(--c-umber-45);padding:.3rem .55rem;cursor:pointer;white-space:nowrap}
 .sj-req button.primary,.sj-hall button.primary{background:var(--c-gold-79);border-color:var(--c-gold-70);color:var(--c-umber-30)}
@@ -2168,6 +2176,7 @@ function ensurePanel() {
   panel.innerHTML = `<div class="glitch-modal-card sj-card" role="dialog" aria-modal="true" aria-labelledby="sj-title">
     <div class="glitch-modal-head"><div style="flex:1 1 auto"><p class="sj-kicker" data-sj-kicker></p><h2 id="sj-title" data-sj-title></h2></div>
     <button type="button" class="verb-menu-x" data-sj-close aria-label="Close">×</button></div>
+    <div class="sj-delay" data-sj-delay role="status" hidden></div>
     <p class="sj-desc" data-sj-desc></p>
     <div class="sj-options" data-sj-options hidden></div>
     <div class="sj-hall" data-sj-hall hidden></div>
@@ -2301,6 +2310,8 @@ function renderRewardsAndBoard(engine, jobId, job, def, row, status) {
 
 function closePanel() {
   if (panel) panel.hidden = true;
+  panelDelayUntil = 0;
+  panelDelayMin = 0;
   if (engineRef) publish(engineRef);
 }
 
@@ -2404,6 +2415,17 @@ function renderPanel(engine) {
   const away = job.kind === 'hallup' && !unbegun && status.status !== 'done' && status.status !== 'built' && !awayOk(engine, job);
   const unclaimed = (job.kind === 'hall' && !hall?.claimed && status.status !== 'done') || unbegun || away;
   const lockedText = unbegun ? HALL_UPGRADE_TEXT.locked : away ? HALL_UPGRADE_TEXT.atBoard : HALL_TEXT.locked;
+  // #1310: show phase delay/cooldown prominently at the top of the board dialog so players can preview the next phase.
+  const delayText = pcx.phase.delayText ? plainText(jobText(pcx.phase.delayText, { location: job.label })) : '';
+  const delayBanner = !unclaimed ? phaseDelayNotice(status, { phaseCount: job.phases.length, delayText }) : null;
+  const delayBox = q('[data-sj-delay]');
+  if (delayBox) {
+    delayBox.replaceChildren();
+    delayBox.hidden = !delayBanner;
+    if (delayBanner) delayBox.append(el('strong', {}, delayBanner.title), el('span', {}, delayBanner.detail));
+  }
+  panelDelayUntil = delayBanner && status.until ? Number(status.until) || 0 : 0;
+  panelDelayMin = panelDelayUntil ? phaseOpensInMins(panelDelayUntil) : 0;
   hallBox.hidden = job.kind !== 'hall' && !unbegun;
   if (job.kind === 'hall') renderHall(engine, hallBox, jobId, job, hall, status);
   else if (unbegun) renderUpgradeStart(engine, hallBox, jobId, job);
@@ -2439,7 +2461,7 @@ function renderPanel(engine) {
   rule.textContent = JOB_ASK_TEXT.rule;
   rule.hidden = !showAskRule(reqs, open);
   for (const r of reqs) {
-    const li = el('li', { class: `sj-req${r.done ? ' is-done' : ''}${!r.done && !r.open ? ' is-locked' : ''}`, dataset: { sjReq: r.id } });
+    const li = el('li', { class: `sj-req${r.done ? ' is-done' : ''}${!r.done && delayBanner ? ' is-delayed' : !r.done && !r.open ? ' is-locked' : ''}`, dataset: { sjReq: r.id } });
     const iconCls = r.type === 'currants' ? 'currant' : r.classId;
     const img = el('img', { src: r.type === 'currants' ? 'assets/sprites/street-jobs/pile_of_currants.webp' : itemIcon(iconCls), alt: '' });
     img.onerror = () => {
@@ -2459,6 +2481,7 @@ function renderPanel(engine) {
     if (r.type === 'item') meta.push(`you have ${countItem(engine.inv, r.classId)}`);
     if (r.type === 'work') meta.push(workStepCost(r));
     if (unclaimed) meta.push(lockedText);
+    else if (delayBanner && !r.done) meta.push(delayBanner.short);
     else if (!r.done && !r.open) meta.push('opens after the earlier steps');
     if (shared(jobId) && row.held?.[r.id]) meta.push(`${row.held[r.id]} being counted`);
     text.append(el('small', {}, meta.join(' · ')));
@@ -2481,7 +2504,7 @@ function renderPanel(engine) {
     // in the row (a live region), where before only a mouse's hover tooltip told it.
     const check = open && r.open && r.type === 'work' && !(work && work.jobId === jobId && work.rid === r.id) ? workCheck(state, catalog, jobId, r.id, ctx) : null;
     const have = r.type === 'item' ? countItem(engine.inv, r.classId) : r.type === 'currants' ? n0(engine.pc.currants) : 0;
-    const why = askOffReason(r, { open, unclaimed, have, left, busy: Boolean(mp?.giving), work: check, plural: itemLabel(r.classId, 2), lockedText });
+    const why = askOffReason(r, { open, unclaimed, have, left, busy: Boolean(mp?.giving), work: check, plural: itemLabel(r.classId, 2), lockedText, delayReason: delayBanner?.reason || '' });
     if (why) {
       li.setAttribute(WHY_HOST, '');
       markWhyRow(li, why);
@@ -2549,7 +2572,7 @@ function renderPanel(engine) {
   statusLine.textContent = {
     done: `Finished. ${{ street: job.kind === 'street' ? openWords(job, job.connecting.includes(engine.streetTsid) ? engine.streetTsid : job.connecting[0]).status : '', restore: `${job.label} is restored.` }[job.kind] || `${job.label} is upgraded.`}`,
     built: `${job.label} is already built.`,
-    delayed: `${pcx.phase.delayText || 'The next phase is getting ready.'} It opens in ${pluralize(status.until ? mins(status.until) : 1, 'minute')}.`,
+    delayed: `${delayText || 'The next phase is getting ready.'} It opens in ${pluralize(status.until ? mins(status.until) : 1, 'minute')}.`,
     cooldown: `This street just finished a project. The next one opens in ${pluralize(status.until ? mins(status.until) : 1, 'minute')}.`,
     active: `${soloAmountsLine(job) || `Solo amounts: 1/${SOLO_DIVISOR} of the original multiplayer totals.`}${work ? ` Working: ${work.units} units so far.` : ''}`,
     open: `${soloAmountsLine(job) || `Solo amounts: 1/${SOLO_DIVISOR} of the original multiplayer totals.`} Every contribution counts toward this phase.`,
@@ -4498,6 +4521,12 @@ export const streetJobsFeature = {
     }
     tickWork(engine, now);
     tickProjectsPack(engine, now);
+    if (panel && !panel.hidden && panelDelayUntil) {
+      const rowReady = state.jobs[panelJobId]?.readyAt;
+      const until = rowReady != null ? Math.min(panelDelayUntil, Number(rowReady) || 0) : panelDelayUntil;
+      const left = phaseOpensInMins(until, Date.now());
+      if (left !== panelDelayMin) renderPanel(engine);
+    }
     tickReload(engine);
     autoplayStep(engine, now);
     // Gap 4: the bubbles each frame (the countdown and the flip); the QA data every 5 s.
