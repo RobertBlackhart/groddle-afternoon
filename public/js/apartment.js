@@ -54,7 +54,12 @@ export const APARTMENT = Object.freeze({
   width: 1657,
   height: 65 + 727,
   x0: 600,
+  /** #1311: outer left edge of the stone wall in apartment_room.png (28 px left of x0 600). */
+  wallLeft: 572,
   wallSegments: 7,
+  /** #1315 (I484): baked bare ceiling bulb (seg 3) and wall switch by the hall door (seg 6), world px. */
+  bulb: Object.freeze({ x: 1076, y: 235, src: Object.freeze({ x: 1058, y: 92, w: 36, h: 94 }) }),
+  wallSwitch: Object.freeze({ x: 1519, y: 482, w: 36, h: 56, src: Object.freeze({ x: 1502, y: 340, w: 34, h: 104 }) }),
   /**
    * The balcony's floor: lower than the room's, in the dirt bed and on the stone path in front of its
    * wall (the art's y 585, between the wall's foot at 565 and the bed's front at 615), up a short step
@@ -227,6 +232,54 @@ export function apartmentDecorSeed() {
   return { layout: 'house', wallSegments: APARTMENT.wallSegments, starterKit: true, place: 'apartment' };
 }
 
+/** #1315 (I484): warm ceiling light emitted by the apartment's bare bulb when switched on (home-night.js markHomeLight). */
+export const APARTMENT_BULB_LIGHT = Object.freeze({
+  kind: 'lamp',
+  frame: 'art',
+  fx: 0.5,
+  fy: 0.5,
+  color: 0xffe098,
+  radius: 340,
+  strength: 0.92,
+  halo: 0.55,
+  flicker: false,
+  turns: false,
+  drop: 0.3,
+});
+
+/**
+ * #1311: apartment interior night-mask outline in world px. Starts at the outer stone wall (x 572) above
+ * the doorway arch, traces around the open balcony doorway and stone step so neither is sliced vertically
+ * at x 600, then covers the whole room across to its right extension. PURE.
+ */
+export function apartmentInsidePoly() {
+  const right = APARTMENT.width + APARTMENT.edgeW + 400;
+  const top = APARTMENT.sky.y0;
+  const bottom = APARTMENT.height;
+  return [
+    APARTMENT.wallLeft, top,
+    right, top,
+    right, bottom,
+    APARTMENT.wallLeft, bottom,
+    APARTMENT.wallLeft, 710,
+    604, 693,
+    618, 681,
+    628, 669,
+    640, 653,
+    676, 637,
+    686, 621,
+    684, 443,
+    680, 421,
+    674, 407,
+    666, 395,
+    656, 384,
+    642, 375,
+    624, 368,
+    600, 359,
+    APARTMENT.wallLeft, 359,
+  ];
+}
+
 /** The words (ours: Glitch's door had no menu, you walked through it, TSFrontController.as 3600-3607). */
 export const APARTMENT_ROOM_TEXT = Object.freeze({
   enterVerb: 'Enter your apartment',
@@ -234,6 +287,11 @@ export const APARTMENT_ROOM_TEXT = Object.freeze({
   doorLabel: 'Door',
   leaveVerb: 'Leave',
   leaveTip: (hall) => `Back to ${hall}`,
+  switchLabel: 'Light Switch',
+  switchOffVerb: 'Turn off',
+  switchOnVerb: 'Turn on',
+  switchOffTip: 'Switch the ceiling bulb off',
+  switchOnTip: 'Switch the ceiling bulb on',
   /** The nameplate and the loading card when no apartment name is known. */
   fallbackLabel: 'Your Apartment',
   visitLabel: (name) => `${name}'s Apartment`,

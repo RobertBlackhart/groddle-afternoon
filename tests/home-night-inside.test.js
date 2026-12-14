@@ -26,9 +26,9 @@ import vm from 'node:vm';
 
 import { homeNightAmbient, homeNightGrid, homeNightInside, homeNightScope, insideHomeNight, outsideInk } from '../public/js/home-night.js?v=7804d7f8';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=043a51d9';
-import { INTERIOR } from '../public/js/home-decor.js?v=18641ebc';
+import { INTERIOR } from '../public/js/home-decor.js?v=b5640d01';
 import { TREEHOUSE, TREEHOUSE_GROUND_DECK, TREEHOUSE_GROUND_FOOT_DY, treehouseInside, treehouseNightInside, treehouseRoof } from '../public/js/treehouse.js?v=65c0918c';
-import { APARTMENT } from '../public/js/apartment.js?v=237e16c4';
+import { APARTMENT } from '../public/js/apartment.js?v=099ec7a8';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -188,8 +188,8 @@ describe('homes at night: only the inside of a room darkens', () => {
   it('the apartment past its balcony: from the room on, down to its foot (the tower\'s wall under it is open air)', () => {
     const A = APARTMENT;
     const homes = read('public/js/features/homes-feature.js');
-    assert.match(homes, /root\.nightInside = \{ area: \{ l: A\.x0, b: A\.height \} \};/);
-    const scope = homeNightScope({ homePlace: 'balcony' }, { houseX: A.x0, inside: { area: { l: A.x0, b: A.height } } });
+    assert.match(homes, /root\.nightInside = \{ area: \{ l: A\.wallLeft, b: A\.height \}, polys: \[apartmentInsidePoly\(\)\] \};/);
+    const scope = homeNightScope({ homePlace: 'balcony' }, { houseX: A.x0, outsideX: A.wallLeft, inside: { area: { l: A.wallLeft, b: A.height } } });
     assert.equal(homeNightInside(scope, A.x0 - 50, INTERIOR.floorY), false, 'the balcony');
     assert.equal(homeNightInside(scope, A.x0 + 100, A.height + 100), false, 'under the room');
     assert.equal(homeNightInside(scope, A.x0 + 100, INTERIOR.floorY), true);

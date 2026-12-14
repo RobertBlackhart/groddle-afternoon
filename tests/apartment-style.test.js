@@ -29,12 +29,12 @@ globalThis.Image ??= class { set src(_) {} };
 const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const style = await import('../public/js/apartment-style.js?v=a6e62189');
+const style = await import('../public/js/apartment-style.js?v=13edf216');
 const { APT_STYLE, APT_LOOK, APT_PIECE_DIR, APT_DOOR, aptPieceCrops, aptStrips, aptY, apartmentRoom, aptSwatchUrl, isAptTexture } = style;
-const { APARTMENT, apartmentDecorSeed } = await import('../public/js/apartment.js?v=237e16c4');
-const { createHomeDecorState, listTextures, normalizeHomeDecorState, setHomeTexture, textureConfig } = await import('../public/js/home-decor.js?v=18641ebc');
+const { APARTMENT, apartmentDecorSeed } = await import('../public/js/apartment.js?v=099ec7a8');
+const { createHomeDecorState, listTextures, normalizeHomeDecorState, setHomeTexture, textureConfig } = await import('../public/js/home-decor.js?v=b5640d01');
 const { surfaceAt, wallTargetAt } = await import('../public/js/home-wallpaper.js?v=043a51d9');
-const { homesFeature, visitorHomeScene, decorTabsFor } = await import('../public/js/features/homes-feature.js?v=9bd2e935');
+const { homesFeature, visitorHomeScene, decorTabsFor } = await import('../public/js/features/homes-feature.js?v=e7af87a6');
 
 const root = join(import.meta.dirname, '..');
 const GT2 = 'GDOBRNDMU2V2Q34';
@@ -156,7 +156,7 @@ describe('the room rebuilt from segments on the art\'s bands (apartment-style.js
     const back = walls.find((p) => p.segment === 3);
     assert.deepEqual([Math.round(back.strips[0].y), Math.round(back.strips.at(-1).y + back.strips.at(-1).h)], [203, 563]);
     assert.ok(room.pieces.some((p) => p.piece === 'wallpaper_back_shadow_tile'));
-    assert.equal(room.pieces.filter((p) => p.layer === 'frame_v').length, 2);
+    assert.equal(room.pieces.filter((p) => p.layer === 'frame_v').length, 1);
     assert.ok(room.pieces.filter((p) => p.target === 'ceiling').every((p) => p.apt), 'the ceiling stays the art\'s');
     assert.equal(room.rightClosed, true);
     // One segment papered, the rest plaster.

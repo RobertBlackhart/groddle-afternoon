@@ -231,9 +231,9 @@ export function apartmentRoom(state) {
     if (i === 1) housePiece('shadow', 'wallpaper_back_shadow_left', x, SEG, 255, 300);
     if (i === n - 2) housePiece('shadow', 'wallpaper_back_shadow_right', x, SEG, 255, 300);
   }
-  // The end frames (inc_data_homes.js crosssection_endwall_groddle1) where an end is papered: Apt
-  // Suite's ends meet the art's own wall edge.
-  if (leftPapered) housePiece('frame_v', 'crosssection_endwall_groddle1', 0, 17, 188, 492, { frames: true, flip: true });
+  // The right end frame (inc_data_homes.js crosssection_endwall_groddle1) where the right end is papered.
+  // #1311: no left end timber post at x=600 — the stone doorway arch already frames the left wall, and a
+  // post at x=600 sat 28 px inside the outer wall and was chopped awkwardly by the door arch.
   if (rightPapered) housePiece('frame_v', 'crosssection_endwall_groddle1', width + 1 - 17, 17, 188, 492, { frames: true });
   const order = ['base', 'wall', 'shadow', 'frame_v'];
   const pieces = rows.map((row, i) => ({ row, i })).sort((a, b) => order.indexOf(a.row.layer) - order.indexOf(b.row.layer) || a.i - b.i).map(({ row }) => row);

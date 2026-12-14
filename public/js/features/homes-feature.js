@@ -111,7 +111,7 @@ import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround,
 import { hasFloorLineAt, restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=f5cfbda2';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=2c6214be';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=fb7f0747';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=2d73b1fc';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=6ffdfe97';
 import { createCountChooser } from '../ui/count-chooser.js?v=b8570511';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
@@ -178,7 +178,7 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=18641ebc';
+} from '../home-decor.js?v=b5640d01';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=f41256c5';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=1f16f97c';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
@@ -290,7 +290,7 @@ import {
   swapFurniture,
   swapTargetAt,
   toggleGrid,
-} from '../home-arrange.js?v=9a751263';
+} from '../home-arrange.js?v=41baa78d';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { FINE_TOUCH_TEACHES, STEWARD_TEACHES, hasFineTouch, hasSteward } from '../nudgery.js?v=721329e6';
 // Ours (Austin 2026-12-12, simplified Nudgery plan): Nudgery III, Steward's tools in Decorate (js/home-steward.js).
@@ -312,7 +312,7 @@ import {
   tiltFurniture,
   togglePick,
   useLayout,
-} from '../home-steward.js?v=5c26a7a6';
+} from '../home-steward.js?v=e4b2f611';
 import { drawArrangeGrid, drawArrangeGuides, nudgePad, isTouchUi } from '../home-arrange-ui.js?v=e6491a8d';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
@@ -324,20 +324,20 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=c8548d71';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a3bf780d';
-import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=a0f3625e';
+import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=81afe1a5';
 import { fadeInNewNear } from '../poof-fade.js?v=6286d972';
-import { projectApi } from './street-jobs-feature.js?v=592f1549';
+import { projectApi } from './street-jobs-feature.js?v=9f862bcd';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=cc617725';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=1c8a11ce';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=b25c15b5';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=c030ad5f';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=043a51d9';
 import { renderHomeLocation } from '../home-shot-render.js?v=c17ae781';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=44d29109';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=c98193a6';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=a68c2f7b';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=ce63f894';
-import { patchesFeature, plotStill } from './patches-feature.js?v=f06d0351';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=f79d82f6';
+import { patchesFeature, plotStill } from './patches-feature.js?v=3709e76e';
 import { depthZ } from '../item-bands.js?v=ef8603a4';
 import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=a3e1d6e9';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';
@@ -365,12 +365,12 @@ import { markHomeLight } from '../home-night.js?v=7804d7f8';
 import { LIGHT_TEXT, canUnderLight, hasUnderLight, lightPickerRows, mayTendLights, ownLightOf, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, setUnderLight } from '../home-lights.js?v=e846f069';
 import { FIREPLACE_TEXT, fireVerb, fireplaceGlowLevel, fireplaceLit, isFireplace, setFireplaceLit } from '../home-fireplace.js?v=d9ea6272';
 import { YARD_FIXED_CLASSES, YARD_MAX_PIECES, YARD_PIECE_TEXT, goesOutdoors, yardFixedSpans, indoorStyleOf, isYardPiece, yardPieceCount, yardRefusal, yardRefusalText, yardSpan, yardX } from '../home-campfire.js?v=2e76b26c';
-import { attachFireplaceFire } from '../fireplace-view.js?v=f5d95fc2';
+import { attachFireplaceFire } from '../fireplace-view.js?v=845a710c';
 import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurnitureAnimReducedMotion, tickFurnitureAnims } from '../furniture-anim.js?v=67069138';
 import { attachHouseFlames, houseFlamesState, tickHouseFlames } from '../house-flames.js?v=c0cbb411';
 import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=bdb23c9e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=950c8816';
-import { oneArmSignpost } from '../street-render.js?v=a1ab77b4';
+import { oneArmSignpost } from '../street-render.js?v=9de2c0d1';
 import { ROCK_CATALOG } from '../mining.js?v=5b4e3957';
 import { itemBaseCost } from '../vendor.js?v=bd4cee20';
 import {
@@ -429,9 +429,9 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=4bca163b';
+} from '../home-floors.js?v=d8fccb2c';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=1d7b2f9f';
+import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=98e3e44a';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { farLayerTint, gradientColourAt, starField } from '../sky-clock.js?v=71c400e9';
@@ -439,16 +439,16 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=313c61fb';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=fca8ddbb';
 import { YARD_WALL_DX } from '../yard-wander.js?v=1b26b654';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=8f60f58a';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=ffef777c';
 import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=fa9dc2dd';
 import { lookOwnOrb } from '../sky-orb.js?v=8ebd3aff';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentShotFrame, apartmentFloorLines, apartmentWalls, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=237e16c4';
-import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=a6e62189';
+import { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentInsidePoly, apartmentShotFrame, apartmentFloorLines, apartmentWalls, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=099ec7a8';
+import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=13edf216';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=65c0918c';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
-import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=2854efc6';
+import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=469920d1';
 import { copyIcon } from '../books.js?v=068a65d0';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -13107,8 +13107,9 @@ function apartmentBackground(engine, state) {
     },
   });
   // Past the art: the tower's own timber dark over the room (the floor above), at its right and under it.
+  // #1311: start over the outer stone wall (A.wallLeft 572), not x0 (600), so no sky notch peeks above the doorway.
   const outside = new PIXI.Graphics();
-  outside.rect(A.x0, A.sky.y0, A.width + 700 - A.x0, A.artTop + 2 - A.sky.y0).fill(HOME_OUTSIDE_FILL);
+  outside.rect(A.wallLeft, A.sky.y0, A.width + 700 - A.wallLeft, A.artTop + 2 - A.sky.y0).fill(HOME_OUTSIDE_FILL);
   outside.rect(A.width - 2, A.sky.y0, 700, A.height + 400 - A.sky.y0).fill(HOME_OUTSIDE_FILL);
   // #854: under the room the tower's wall drops away out of sight (from the balcony's stone end).
   outside.rect(0, A.height - 2, A.width + 700, A.air.depth + 400).fill(A.air.wall);
@@ -13164,12 +13165,15 @@ function apartmentBackground(engine, state) {
   root.marks = marks;
   root.house = house;
   root.houseX = A.x0;
-  // #1044: the balcony is out of doors, the room from houseX on indoors (js/sky-clock.js HOME_PLACES).
+  // #1311: align the outdoor/indoor edge with the outer stone wall (572) and mask around the balcony doorway
+  // arch & step so neither is sliced vertically at x=600 at dusk/night.
+  root.outsideX = A.wallLeft;
+  // #1044: the balcony is out of doors, the room from outsideX on indoors (js/sky-clock.js HOME_PLACES).
   root.homePlace = 'balcony';
   root.homeInterior = true;
-  // Homes at night (js/home-night.js homeNightScope): the room from houseX on, the tower's timber over it
-  // too (no sky there), down to the room's foot: the tower's wall under it is out in the open air.
-  root.nightInside = { area: { l: A.x0, b: A.height } };
+  // Homes at night (js/home-night.js homeNightScope): room interior bounded by apartmentInsidePoly (no vertical
+  // slice through the open balcony door or stone step), down to the room's foot.
+  root.nightInside = { area: { l: A.wallLeft, b: A.height }, polys: [apartmentInsidePoly()] };
   root.skyGradient = { top: hex6(A.sky.top), bottom: hex6(A.sky.bottom), ownStars: false };
   root.setSkyLook = clockSky.setSkyLook;
   root.skyLookNow = clockSky.skyLookNow;
@@ -13270,6 +13274,30 @@ function drawApartmentRoom(engine, root, shell, state) {
     past.rect(aroom.width, A.sky.y0, A.width - APT_ROOM.x0 - aroom.width + A.edgeW + 400, A.height + 400 - A.sky.y0).fill(HOME_OUTSIDE_FILL);
     shell.addChild(past);
   }
+  // #1315 (I484): keep the bare ceiling bulb (seg 3) and wall switch (seg 6) visible over papered walls,
+  // cut from apartment_room.png just like APT_DOOR, and mount the bulb's warm night-light emitter.
+  const wallKeys = Array.isArray(state?.walls) ? state.walls : [];
+  const cutOverlay = (label, srcRect) => {
+    const spr = new PIXI.Sprite(PIXI.Texture.EMPTY);
+    spr.label = label;
+    spr.x = srcRect.x - APT_ROOM.x0;
+    spr.y = srcRect.y + A.artTop;
+    const apply = () => {
+      const src = root.art?.texture?.source;
+      if (spr.destroyed || !src?.width || !PIXI.Rectangle) return;
+      const k = src.width / A.artW;
+      spr.texture = new PIXI.Texture({ source: src, frame: new PIXI.Rectangle(srcRect.x * k, srcRect.y * k, srcRect.w * k, srcRect.h * k) });
+      spr.width = srcRect.w;
+      spr.height = srcRect.h;
+    };
+    if (artSrc && isLoaded(artSrc)) apply();
+    else if (artSrc) onLoaded(artSrc, apply);
+    shell.addChild(spr);
+    return spr;
+  };
+  if (wallKeys[3] && !isAptTexture('wall', wallKeys[3])) cutOverlay('apartment-bulb-art', A.bulb.src);
+  if (wallKeys[6] && !isAptTexture('wall', wallKeys[6])) cutOverlay('apartment-switch-art', A.wallSwitch.src);
+  mountApartmentBulb(engine, root, shell, state?.bulb !== false);
   if (root.edge) root.edge.visible = !aroom.rightClosed;
   root.aptRoom = aroom;
   engine.setData?.('homeAptStyle', aroom.summary);
@@ -13283,6 +13311,57 @@ function drawApartmentRoom(engine, root, shell, state) {
     walkRight: A.walkRight - A.x0,
     apartment: true,
   };
+}
+
+/**
+ * #1315 (I484): the apartment's bare ceiling lightbulb emitter and glow sprite, mounted in `shell`
+ * at (APARTMENT.bulb.x - APT_ROOM.x0, APARTMENT.bulb.y) so both owner and visitor scenes show the
+ * same warm ceiling light when switched on and dark/off when flipped off.
+ */
+function mountApartmentBulb(engine, root, shell, initialOn = true) {
+  const { PIXI } = engine;
+  const A = APARTMENT;
+  const bx = A.bulb.x - APT_ROOM.x0;
+  const by = A.bulb.y;
+  const box = new PIXI.Container();
+  box.label = 'apartment-bulb-light';
+  box.eventMode = 'none';
+  box.x = bx;
+  box.y = by;
+  const halo = new PIXI.Graphics();
+  halo.circle(0, 0, 26).fill({ color: 0xffe49a, alpha: 0.28 });
+  halo.circle(0, 0, 12).fill({ color: 0xfff5cf, alpha: 0.65 });
+  halo.circle(0, 0, 6).fill({ color: 0xffffff, alpha: 0.92 });
+  const offGlass = new PIXI.Graphics();
+  offGlass.circle(0, 0, 7).fill({ color: 0x3b3d4a, alpha: 0.42 });
+  box.addChild(halo, offGlass);
+  shell.addChild(box);
+  const syncBulb = (on) => {
+    const lit = on !== false;
+    halo.visible = lit;
+    offGlass.visible = !lit;
+    box.homeLight = null;
+    if (lit) markHomeLight(PIXI, box, halo, 'apartment_bulb', '', { level: 1, light: APARTMENT_BULB_LIGHT });
+    root.bulbOn = lit;
+    engine.setData?.('homeAptBulb', lit ? 'on' : 'off');
+  };
+  root.bulbBox = box;
+  root.syncBulb = syncBulb;
+  syncBulb(initialOn);
+  return box;
+}
+
+/** #1315 (I484): clickable hit target over the apartment's painted wall light switch by the hall door. */
+function apartmentSwitchSprite(engine) {
+  const { PIXI } = engine;
+  const S = APARTMENT.wallSwitch;
+  const sw = new PIXI.Graphics();
+  sw.rect(-S.w / 2, -S.h / 2, S.w, S.h).fill({ color: 0xffffff, alpha: 0.001 });
+  sw.x = S.x;
+  sw.y = S.y;
+  sw.zIndex = 8;
+  sw.label = 'apartment-light-switch';
+  return sw;
 }
 
 /** The apartment's door back to the hall (js/apartment.js APARTMENT.door), a sprite at its place. */
@@ -13346,8 +13425,20 @@ function apartmentScene(engine) {
         sprite: door,
         state: { room: 'apartment' },
       });
+      // #1315 (I484): clickable light switch on the right wall wired to the ceiling bulb.
+      const sw = apartmentSwitchSprite(engine);
+      engine.entityLayer.addChild(sw);
+      const bulbOn = decor?.bulb !== false;
+      const switchTarget = engine.register({
+        classId: 'apartment_switch',
+        featureId: HOMES_FEATURE_ID,
+        label: APARTMENT_ROOM_TEXT.switchLabel,
+        subtitle: bulbOn ? APARTMENT_ROOM_TEXT.switchOffTip : APARTMENT_ROOM_TEXT.switchOnTip,
+        sprite: sw,
+        state: { room: 'apartment' },
+      });
       rockTarget = null;
-      return { door: target };
+      return { door: target, lightSwitch: switchTarget };
     },
     enter() {
       const layers = addFurnitureLayers(engine, A.x0);
@@ -15554,6 +15645,18 @@ export const homesFeature = {
     if (target?.classId === 'apartment_door') {
       return [{ id: 'apartment_leave', label: APARTMENT_ROOM_TEXT.leaveVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true, durationMs: 0 }];
     }
+    if (target?.classId === 'apartment_switch') {
+      const on = aptDecor?.bulb !== false;
+      return [{
+        id: 'apartment_light_toggle',
+        label: on ? APARTMENT_ROOM_TEXT.switchOffVerb : APARTMENT_ROOM_TEXT.switchOnVerb,
+        tooltip: on ? APARTMENT_ROOM_TEXT.switchOffTip : APARTMENT_ROOM_TEXT.switchOnTip,
+        enabled: true,
+        reason: '',
+        primary: true,
+        durationMs: 0,
+      }];
+    }
     if (target?.classId === 'treehouse_back_door') {
       return [{ id: 'treehouse_back', label: TREEHOUSE_TEXT.backVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true, durationMs: 0 }];
     }
@@ -15589,6 +15692,17 @@ export const homesFeature = {
       // The home's way back is the hall at your door (teleportHome's source).
       engine.playSound?.('DOOR_OPEN', { volume: 0.5 });
       engine.homeTravel?.('return');
+      return true;
+    }
+    if (target?.classId === 'apartment_switch' && verbId === 'apartment_light_toggle') {
+      // #1315 (I484): flip the apartment's bare ceiling lightbulb on/off and save (syncs live via #1314).
+      const d = apartmentDecor();
+      const next = d.bulb === false;
+      d.bulb = next;
+      scene?.background?.syncBulb?.(next);
+      target.subtitle = next ? APARTMENT_ROOM_TEXT.switchOffTip : APARTMENT_ROOM_TEXT.switchOnTip;
+      engine.playSound?.('UI_CLICK', { volume: 0.45 });
+      engine.save?.();
       return true;
     }
     if (target?.classId === DOOR_CLASS) return runDoorVerb(target, verbId, engine);

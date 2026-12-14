@@ -71,7 +71,7 @@ import {
 } from '../glitchmas-cards.js?v=da519401';
 import { setCopyWait } from '../kept-with-you.js?v=62cbfd95';
 import { createMinnAccount } from '../minn-account.js?v=16913e0d';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=1d7b2f9f';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=98e3e44a';
 
 /*
  * Each lit pumpkin's phrases are its own (pumpkin_lit_*.js this.phrases, 380-391, at most 3), kept
@@ -116,7 +116,7 @@ import { emblemCostFor } from '../shrines.js?v=c223e689';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=e6c257ae';
 import { payDrop } from './drops-feature.js?v=c972560b';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=ce63f894';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=f79d82f6';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {
@@ -338,6 +338,16 @@ export function snowFalls(engine) {
 }
 
 /**
+ * #1311: outdoor clip rectangle(s) for snow on split home scenes (apartment balcony, house back yard + roof,
+ * treehouse ledge), so snow falls strictly outdoors and never indoors while staying visible from inside.
+ */
+export function snowOutdoorClip(engine) {
+  if (!engine?.street) return null;
+  if (typeof engine.outdoorSnowClip === 'function') return engine.outdoorSnowClip();
+  return null;
+}
+
+/**
  * SNOW IN SPELLS (ours, Austin 2026-12-12: "It shouldn't always be on"; js/snow-spells.js): the level of the snow
  * over this street now, 0 to 1, from the shared game clock and the street's region, the same for everyone on it.
  * Solo QA: `?snow=on|off|<0-1>` (snowFlag).
@@ -357,7 +367,8 @@ function snowLevelNow(engine, now = Date.now()) {
  * the extra flakes fall out of view; at 0 the bands go once their last flake has. Indoors the snow goes at once.
  */
 function syncSnow(engine) {
-  const outdoors = isOn('glitchmas') && snowFalls(engine);
+  const clip = snowOutdoorClip(engine);
+  const outdoors = isOn('glitchmas') && (Boolean(clip) || snowFalls(engine));
   const level = outdoors ? snowLevelNow(engine) : 0;
   if (!outdoors) {
     if (!snow) return;
@@ -371,6 +382,7 @@ function syncSnow(engine) {
     publish(engine);
     return;
   }
+  syncSnowMask(engine, clip);
   setSnowLevel(level);
   if (level <= 0 && snowDrained()) {
     clearSnow();
@@ -588,7 +600,14 @@ function clearDecor(engine, pred = () => true) {
 
 function clearSnow() {
   for (const b of snow?.bands || []) {
-    if (!b.root.destroyed) b.root.destroy({ children: true });
+    if (!b.root.destroyed) {
+      b.root.mask = null;
+      b.root.destroy({ children: true });
+    }
+  }
+  if (snow?.mask && !snow.mask.destroyed) {
+    snow.mask.parent?.removeChild(snow.mask);
+    snow.mask.destroy();
   }
   snow = null;
 }
@@ -681,6 +700,45 @@ function snowSlotAnchor(world, entityLayer, slot) {
   return kids.find((c) => c.label === 'dametime-atmosphere') || null;
 }
 
+/** #1311: clip all 3 snow bands to the outdoor portion of split home scenes (balcony/yard/roof). */
+function syncSnowMask(engine, clip = snowOutdoorClip(engine)) {
+  if (!snow) return;
+  const world = engine?.entityLayer?.parent;
+  const key = clip && world ? `${clip.edge}|${clip.roofY ?? ''}|${clip.left}|${clip.right}|${clip.top}|${clip.bottom}` : '';
+  if (!key) {
+    if (snow.mask) {
+      for (const b of snow.bands) b.root.mask = null;
+      snow.mask.parent?.removeChild(snow.mask);
+      snow.mask.destroy?.();
+      snow.mask = null;
+      snow.maskKey = '';
+    }
+    return;
+  }
+  if (snow.mask && !snow.mask.destroyed && snow.maskKey === key) {
+    if (snow.mask.parent !== world) world.addChild(snow.mask);
+    for (const b of snow.bands) if (b.root.mask !== snow.mask) b.root.mask = snow.mask;
+    return;
+  }
+  if (snow.mask && !snow.mask.destroyed) {
+    snow.mask.parent?.removeChild(snow.mask);
+    snow.mask.destroy?.();
+  }
+  const { PIXI } = engine;
+  if (!PIXI?.Graphics) return;
+  const g = new PIXI.Graphics();
+  g.label = 'glitchmas-snow-outdoor-mask';
+  g.eventMode = 'none';
+  if (clip.edge > clip.left) g.rect(clip.left, clip.top, clip.edge - clip.left, clip.bottom - clip.top).fill(0xffffff);
+  if (Number.isFinite(clip.roofY) && clip.roofY > clip.top && clip.right > clip.edge) {
+    g.rect(clip.edge, clip.top, clip.right - clip.edge, clip.roofY - clip.top).fill(0xffffff);
+  }
+  world.addChild(g);
+  for (const b of snow.bands) b.root.mask = g;
+  snow.mask = g;
+  snow.maskKey = key;
+}
+
 /** Each band's container in its slot (cheap when already there: two index lookups). */
 function placeSnowBands(engine) {
   const entityLayer = engine.entityLayer;
@@ -699,6 +757,7 @@ function placeSnowBands(engine) {
     if (b.root.parent) b.root.parent.removeChild(b.root);
     world.addChildAt(b.root, world.getChildIndex(before));
   }
+  syncSnowMask(engine);
 }
 
 const snowHeight = (cam) => Math.max(Number(cam?.h) || 0, Number(cam?.viewH) || 0) || 408;
@@ -768,7 +827,7 @@ function snowDrained() {
  * Between spells none starts; syncSnow starts it when a spell comes.
  */
 function arriveSnow(engine) {
-  if (!isOn('glitchmas') || !snowFalls(engine)) return;
+  if (!isOn('glitchmas') || (!snowOutdoorClip(engine) && !snowFalls(engine))) return;
   const level = snowLevelNow(engine);
   if (level > 0) startSnow(engine, level);
 }

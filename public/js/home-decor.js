@@ -68,7 +68,7 @@ import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseT
 import { isBagClass, stackMaxOf } from './pack-slots.js?v=82a13078';
 import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=a93d53c4';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=d35651dc';
-import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=a6e62189';
+import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=13edf216';
 import { SNAP_FRAME_CLASS, cleanFit, cleanSnapId } from './snap-frame.js?v=74b8dfd1';
 import { copyLightSettings } from './home-lights.js?v=e846f069';
 import { copyFireSetting } from './home-fireplace.js?v=d9ea6272';
@@ -924,7 +924,11 @@ export function normalizeHomeDecorState(seed = {}) {
   const place = ['apartment', 'hall', 'library'].includes(seed?.place) ? seed.place : '';
   const fresh = place === 'apartment' && Number(seed?.look) !== APT_LOOK;
   if (place) out.place = place;
-  if (place === 'apartment') out.look = APT_LOOK;
+  if (place === 'apartment') {
+    out.look = APT_LOOK;
+    // #1315 (I484): apartment ceiling bulb wired to the wall switch (default on).
+    out.bulb = seed?.bulb === false ? false : true;
+  }
   for (const kind of TEXTURE_KINDS) {
     const key = fresh ? '' : cleanKey(seed?.[kind]);
     out[kind] = textureOk(kind, key, place) ? key : defaultTexture(kind, place);
