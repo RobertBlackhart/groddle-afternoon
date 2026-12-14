@@ -38,15 +38,15 @@ import {
   takeObjs,
   treeReady,
   treeSkill,
-} from '../public/js/street-objects.js?v=fe29a72b';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=1cc7f9b1';
-import { FEATURES } from '../public/js/features/index.js?v=58d04bb3';
+} from '../public/js/street-objects.js?v=c990dd80';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=6a07126d';
+import { FEATURES } from '../public/js/features/index.js?v=ab67aba6';
 import { createMineRock, mineRock } from '../public/js/mining.js?v=5b4e3957';
 import { createResourceNode } from '../public/js/resource-nodes.js?v=cc81ba02';
 import { createTrantState, fruitCapacityAt, setTrantTables } from '../public/js/trants.js?v=cf0fe1a3';
 import { placementRequests, ruleTables, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=7ce163c8';
-import { PLANNED_NODE_CAPS, measuredNodeSpots, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=ab2de5ce';
+import { PLANNED_NODE_CAPS, measuredNodeSpots, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=51e57013';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 import { ANSWER_WAIT_FALLBACK_MS } from '../public/js/online-request.js?v=5fa7a635';
 
@@ -551,7 +551,9 @@ describe('street objects: the server\'s layout', () => {
     const count = (rows, cls) => (rows || []).filter((r) => r[1] === cls).length;
     const row = (tsid) => eco.streets[tsid] || eco.streets[`L${tsid.slice(1)}`];
     assert.equal(count(data.streets.GHFA15VS0UC3ITS.nodes, 'ice_knob'), row('GHFA15VS0UC3ITS').counts.ice_knob);
-    assert.equal(count(data.streets.GTJ12E6VSFQ1V4E.nodes, 'jellisac'), row('GTJ12E6VSFQ1V4E').counts.jellisac);
+    // #1282: Fjarcke's file names 16 Jellisacs, its spots hold 14, none is planned on a floor.
+    assert.equal(row('GTJ12E6VSFQ1V4E').counts.jellisac, 16);
+    assert.equal(count(data.streets.GTJ12E6VSFQ1V4E.nodes, 'jellisac'), 14);
     assert.equal(count(data.streets.GA9154LI9R22R7A.rocks, 'rock_sparkly_1'), row('GA9154LI9R22R7A').counts.rock_sparkly_1);
     // A street with too few spots for its nodes (the planner runs out, not a cap) never had them.
     const short = [];

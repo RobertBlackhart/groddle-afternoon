@@ -53,7 +53,7 @@ import {
   measuredNodeSpots,
   PLANNED_NODE_CAPS,
   RESOURCE_NODE_CLASSES,
-} from '../public/js/street-ecology.js?v=ab2de5ce';
+} from '../public/js/street-ecology.js?v=51e57013';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(__dirname, '../public');
@@ -802,7 +802,9 @@ describe('street ecology resource counts', () => {
     const count = (list, cls) => list.filter((id) => id === cls).length;
     assert.equal(count(classes('GHFA15VS0UC3ITS').nodes, 'ice_knob'), labels(xml('LHFA15VS0UC3ITS'), 'Ice Nubbin'));
     assert.equal(labels(xml('LHFA15VS0UC3ITS'), 'Ice Nubbin'), 20);
-    assert.equal(count(classes('GTJ12E6VSFQ1V4E').nodes, 'jellisac'), labels(xml('LTJ12E6VSFQ1V4E'), 'Jellisac Growth'));
+    // #1282: Fjarcke's file names 16 Jellisacs; its spots hold 14 and none is planned on a floor.
+    assert.equal(labels(xml('LTJ12E6VSFQ1V4E'), 'Jellisac Growth'), 16);
+    assert.equal(count(classes('GTJ12E6VSFQ1V4E').nodes, 'jellisac'), 14);
     assert.equal(count(classes('GA9154LI9R22R7A').rocks, 'rock_sparkly_1'), labels(xml('LA9154LI9R22R7A'), 'Sparkly Rock'));
   });
 

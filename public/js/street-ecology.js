@@ -192,7 +192,10 @@ export const RESOURCE_NODE_CAPS = Object.freeze({
  */
 export const PLANNED_NODE_CAPS = Object.freeze({
   mortar_barnacle: 6,
-  jellisac: 4,
+  // #1282: none on a floor. Glitch hand-placed them (jellisac.js 298 obey_physics false), 168 of the 211
+  // measured in hollows in the ground, never on a path; the planned ones sat in the middle of walk lines.
+  // A street has the Jellisacs its measured and hole spots hold.
+  jellisac: 0,
   peat_1: 3,
 });
 

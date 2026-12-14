@@ -41,7 +41,7 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=ab2de5ce';
+} from '../public/js/street-ecology.js?v=51e57013';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=b305b14d';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=7ce163c8';
@@ -185,18 +185,14 @@ describe('G939: a planned Jellisac stands on flat floor, out from behind the fro
     assert.equal(STEADY_FLOOR_GROUPS['resource:jellisac'].maxSlope, 0.1);
   });
 
-  it('Quinmchary\'s eleventh is not behind the foreground curtain, nor Clam Calumny\'s inside the root pipe', async () => {
+  it('Quinmchary\'s eleventh and Clam Calumny\'s last two are not planned at all (#1282)', async () => {
+    // G939 moved them out from behind Quinmchary's curtain (1121, 715) and Clam Calumny's root pipe
+    // (1660, 565) onto flat floor; #1282 plans no Jellisac on a floor (they sat on the path), so a street
+    // has the ones its measured and hole spots hold. The rule above stays for any planner group that asks.
     const q = await planned(QUINMCHARY);
-    assert.equal(q.points.length, 1);
-    // Before: 1121, 715, behind the curtain (71% of the sack hidden in the contact sheet).
-    assert.equal(hiddenBehindFront({ x: 1121, y: 715 }, 'resource:jellisac', q.fronts), true);
-    assert.equal(hiddenBehindFront(q.points[0], 'resource:jellisac', q.fronts), false);
+    assert.equal(q.points.length, 0);
+    assert.equal(hiddenBehindFront({ x: 1121, y: 715 }, 'resource:jellisac', q.fronts), true, 'the curtain is still there');
     const c = await planned(CLAM_CALUMNY);
-    assert.equal(c.points.length, 2);
-    // Before: 1660, 565, inside ground_rootpipe2 on the foreground.
-    for (const p of c.points) {
-      assert.ok(Math.abs(p.x - 1660) > 60, `${p.x}`);
-      assert.equal(hiddenBehindFront(p, 'resource:jellisac', c.fronts), false);
-    }
+    assert.equal(c.points.length, 0);
   });
 });

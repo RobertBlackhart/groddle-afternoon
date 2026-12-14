@@ -26,9 +26,9 @@ import {
   measuredTreeSpots,
   populationForStreet,
   setStreetEcologyCatalog,
-} from '../public/js/street-ecology.js?v=ab2de5ce';
+} from '../public/js/street-ecology.js?v=51e57013';
 import { DIRT_PILE_PICTURE_SPOTS, PEAT_PICTURE_SPOTS, TREE_PICTURE_SPOTS } from '../public/js/node-picture-spots-data.js?v=36608622';
-import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=e7347961';
+import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=f38cc926';
 import { homeToFromPopulation } from '../public/js/exploration.js?v=77831ddc';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=7ce163c8';
 import { streetObjectLayout } from '../tools/build-realtime-objects.mjs';
@@ -115,6 +115,14 @@ const DRAWN_SHORT = Object.freeze({
   // Gate v0.105.0 (#1205 follow-up): the eighth stood behind the front rock inside the vent1 trigger box
   // with no clear floor left, so the planner leaves it out (street-ecology.js reseatHiddenNodes).
   'GUVVASOS2FC3J3Q npc_salmon': 'Vivara: the planner has room for 7 Salmon off the front rock and the vent',
+  // #1282: no Jellisac is planned on a floor (Glitch set them by hand, in hollows, never on a path), so a
+  // street has the ones its measured and hole spots hold.
+  'GA9CO2B02OA2BG0 jellisac': 'Valia Shede: spots for 1 of 2 Jellisacs',
+  'GTJ101FB0SO17JK jellisac': 'Quinmchary: spots for 10 of 11 Jellisacs',
+  'GTJ1024R2DQ1B5S jellisac': 'Clam Calumny: spots for 4 of 6 Jellisacs',
+  'GTJ102LVLDQ1NGH jellisac': 'Mullat: spots for 5 of 6 Jellisacs',
+  'GTJ10B0UHQQ172V jellisac': 'Nilpsama: spots for 2 of 3 Jellisacs',
+  'GTJ12E6VSFQ1V4E jellisac': 'Fjarcke: spots for 14 of 16 Jellisacs',
 });
 
 describe('every street draws as many nodes of each kind as its card counts (G1182 siblings)', () => {

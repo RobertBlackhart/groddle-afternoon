@@ -32,8 +32,8 @@ import {
   streetGardenBoxBeds,
   streetGardenBoxes,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=ab2de5ce';
-import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=e7347961';
+} from '../public/js/street-ecology.js?v=51e57013';
+import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=f38cc926';
 import { JELLISAC_SPOTS, PEAT_SPOTS } from '../public/js/node-spots-data.js?v=97d4281c';
 import { bedKind, createGarden, fitGardenToBed, plantPlot } from '../public/js/garden.js?v=c5e454e8';
 import { bedKey, parsePlotId } from '../public/js/shared-gardens.js?v=5c97a047';
@@ -132,7 +132,7 @@ describe('reports #249, #250: the ones the snaps do not show', () => {
     assert.deepEqual({ ...STEADY_FLOOR_GROUPS['resource:peat_1'] }, { maxSlope: 0.15, ledgeRun: 0, edgeDrop: 12 });
     // G939: a planned Jellisac on flat ground (0.1; was 0.25).
     assert.deepEqual({ ...STEADY_FLOOR_GROUPS['resource:jellisac'] }, { maxSlope: 0.1, ledgeRun: 240, edgeDrop: 12 });
-    assert.equal(PLANNED_NODE_CAPS.jellisac, 4);
+    assert.equal(PLANNED_NODE_CAPS.jellisac, 0); // #1282: none planned on a floor
     assert.equal(PLANNED_NODE_CAPS.peat_1, 3);
     assert.equal(PLANNED_NODE_CAPS.mortar_barnacle, 6);
   });
