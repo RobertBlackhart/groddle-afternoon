@@ -428,6 +428,82 @@ export function vicarsPeakEcology() {
   };
 }
 
+/* ------------------------------------------------------------------ */
+/* Street item spawners (#1319, I488)                                  */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Confirmed Glitch spawner spots on Vicar's Peak (report #1319, Austin 2026-12-14):
+ * - Bananas (stack of 3) on Tier 2 (y -575, world x -53, beside heights_face_rock_2): shown in three
+ *   independent 2012 full-street snaps (Cleops, John Explores Ur, Zoi; stacks of 3-4+ via ground merge).
+ * - Ix-style Braised Meat (count 1) on Tier 5 far left (y -1280, world x -648, left of the pine):
+ *   shown in all three full-street snaps and confirmed in the archived Glitch forum "Item spawning spots".
+ * Ordinary items/spawner.js timers (no ladder trigger in GSJS); spawn_interval was an unarchived
+ * instanceProp, so we respawn each spot after VICARS_PEAK_SPAWN_COOLDOWN_MS (10 minutes).
+ */
+export const VICARS_PEAK_SPAWN_COOLDOWN_MS = 10 * 60 * 1000;
+
+export const VICARS_PEAK_SPAWNS = Object.freeze([
+  Object.freeze({
+    id: 'vicars-peak-banana',
+    classTsid: 'banana',
+    count: 3,
+    tier: 't2',
+    x: -53,
+    y: TIERS[2].y,
+  }),
+  Object.freeze({
+    id: 'vicars-peak-braised-meat',
+    classTsid: 'ixstyle_braised_meat',
+    count: 1,
+    tier: 't5',
+    x: -648,
+    y: TIERS[5].y,
+  }),
+]);
+
+const SPAWN_BY_ID = new Map(VICARS_PEAK_SPAWNS.map((s) => [s.id, s]));
+
+/** Screen-space point (feet on the tier's walk line) for one spawner spot. */
+export function vicarsPeakSpawnPoint(spot) {
+  if (!spot) return null;
+  return { x: Math.round(spot.x - L), y: Math.round(spot.y - T) };
+}
+
+/** Save slice: `takenAt[id]` is the UTC ms timestamp when that spot was last picked up. */
+export function normalizeVicarsPeakSpawns(raw = {}) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const takenAt = {};
+  if (src.takenAt && typeof src.takenAt === 'object') {
+    for (const [id, ms] of Object.entries(src.takenAt)) {
+      const n = Math.floor(Number(ms));
+      if (SPAWN_BY_ID.has(id) && Number.isFinite(n) && n > 0) takenAt[id] = n;
+    }
+  }
+  return { takenAt };
+}
+
+/** True when the spot's item is currently sitting on its ledge (not on cooldown). */
+export function vicarsPeakSpawnPresent(state, id, now = Date.now()) {
+  if (!SPAWN_BY_ID.has(id)) return false;
+  const taken = Number(state?.takenAt?.[id]) || 0;
+  if (!(taken > 0)) return true;
+  return Number(now) - taken >= VICARS_PEAK_SPAWN_COOLDOWN_MS;
+}
+
+/** Pick up one spawner spot if present; records its cooldown timestamp. */
+export function takeVicarsPeakSpawn(state, id, now = Date.now()) {
+  const spot = SPAWN_BY_ID.get(id);
+  if (!spot) return { ok: false, reason: 'unknown', state: normalizeVicarsPeakSpawns(state) };
+  const cur = normalizeVicarsPeakSpawns(state);
+  if (!vicarsPeakSpawnPresent(cur, id, now)) {
+    return { ok: false, reason: 'cooldown', state: cur };
+  }
+  const at = Math.max(1, Math.floor(Number(now) || Date.now()));
+  const next = { takenAt: { ...cur.takenAt, [id]: at } };
+  return { ok: true, id: spot.id, classTsid: spot.classTsid, count: spot.count, state: next };
+}
+
 /** The index.json row. */
 export function vicarsPeakIndexEntry(street = vicarsPeakStreet()) {
   return {

@@ -24,13 +24,19 @@ import {
   TOP_DOOR,
   VICARS_PEAK_ARRIVE,
   VICARS_PEAK_POPULATION,
+  VICARS_PEAK_SPAWNS,
+  VICARS_PEAK_SPAWN_COOLDOWN_MS,
   VICARS_PEAK_TSID,
   isVicarsPeakTsid,
   ladderGeometry,
+  normalizeVicarsPeakSpawns,
+  takeVicarsPeakSpawn,
   vicarsPeakEcology,
-} from '../public/js/vicars-peak.js?v=62d77425';
-import { vicarsPeakFeature } from '../public/js/features/vicars-peak-feature.js?v=8c097266';
-import { FEATURES } from '../public/js/features/index.js?v=97a04437';
+  vicarsPeakSpawnPoint,
+  vicarsPeakSpawnPresent,
+} from '../public/js/vicars-peak.js?v=81830d8f';
+import { VICARS_PEAK_SPAWN_CLASS, vicarsPeakFeature } from '../public/js/features/vicars-peak-feature.js?v=d6662f84';
+import { FEATURES } from '../public/js/features/index.js?v=626bf56d';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');
@@ -230,6 +236,113 @@ describe("Vicar's Peak ecology", () => {
     const tierYs = new Set(TIERS.map((t) => t.y - T));
     for (const p of [...plan.groups.piggies, ...plan.groups.chickens, ...plan.groups.rocks, ...plan.groups.player]) {
       assert.ok(tierYs.has(Math.round(p.y)), `spot ${p.x},${p.y} on a ledge`);
+    }
+  });
+});
+
+describe("Vicar's Peak item spawners (#1319)", () => {
+  it('places Banana (x3 on Tier 2) and Ix-style Braised Meat (x1 on Tier 5) on valid walkable ledges', () => {
+    assert.equal(VICARS_PEAK_SPAWNS.length, 2);
+    const banana = VICARS_PEAK_SPAWNS.find((s) => s.classTsid === 'banana');
+    const meat = VICARS_PEAK_SPAWNS.find((s) => s.classTsid === 'ixstyle_braised_meat');
+    assert.ok(banana && meat);
+    assert.deepEqual([banana.count, banana.tier, banana.y], [3, 't2', TIERS[2].y]);
+    assert.deepEqual([meat.count, meat.tier, meat.y], [1, 't5', TIERS[5].y]);
+    for (const spot of VICARS_PEAK_SPAWNS) {
+      assert.ok(platformAt(spot.x, spot.y), `${spot.id} stands on a ledge walk line`);
+      const pt = vicarsPeakSpawnPoint(spot);
+      assert.deepEqual(pt, { x: Math.round(spot.x - L), y: Math.round(spot.y - T) });
+    }
+  });
+
+  it('tracks pickup cooldown and respawns after VICARS_PEAK_SPAWN_COOLDOWN_MS', () => {
+    const t0 = 1_000_000;
+    let st = normalizeVicarsPeakSpawns();
+    assert.equal(vicarsPeakSpawnPresent(st, 'vicars-peak-banana', t0), true);
+    assert.equal(vicarsPeakSpawnPresent(st, 'vicars-peak-braised-meat', t0), true);
+
+    const first = takeVicarsPeakSpawn(st, 'vicars-peak-banana', t0);
+    assert.equal(first.ok, true);
+    assert.deepEqual([first.classTsid, first.count], ['banana', 3]);
+    st = first.state;
+
+    assert.equal(vicarsPeakSpawnPresent(st, 'vicars-peak-banana', t0 + 1000), false);
+    assert.equal(takeVicarsPeakSpawn(st, 'vicars-peak-banana', t0 + 1000).ok, false);
+    assert.equal(vicarsPeakSpawnPresent(st, 'vicars-peak-braised-meat', t0 + 1000), true);
+
+    assert.equal(vicarsPeakSpawnPresent(st, 'vicars-peak-banana', t0 + VICARS_PEAK_SPAWN_COOLDOWN_MS), true);
+    const again = takeVicarsPeakSpawn(st, 'vicars-peak-banana', t0 + VICARS_PEAK_SPAWN_COOLDOWN_MS);
+    assert.equal(again.ok, true);
+    assert.equal(again.count, 3);
+  });
+
+  it('spawns both items in vicarsPeakFeature, picks them up into inv, and saves/restores cooldowns', () => {
+    const prevPixi = globalThis.PIXI;
+    const prevImage = globalThis.Image;
+    class FakeSource {
+      constructor({ resource } = {}) { this.resource = resource; this.width = 48; this.height = 48; this.pixelWidth = 48; this.pixelHeight = 48; this.destroyed = false; }
+      update() {}
+    }
+    class FakeTexture {
+      constructor({ source, label } = {}) { this.source = source || new FakeSource(); this.label = label; this.orig = { width: 48, height: 48 }; this.width = 48; this.height = 48; this.destroyed = false; }
+    }
+    class FakeSprite {
+      constructor() { this.anchor = { set() {} }; this.scale = { set() {} }; this.destroyed = false; }
+    }
+    globalThis.PIXI = { Texture: FakeTexture, ImageSource: FakeSource, TextureSource: FakeSource, Sprite: FakeSprite };
+    globalThis.Image = class { constructor() { this.naturalWidth = 48; this.naturalHeight = 48; } };
+    try {
+      vicarsPeakFeature.restore({});
+      const registered = [];
+      const removed = [];
+      const data = {};
+      const inv = {};
+      const engine = {
+        PIXI: globalThis.PIXI,
+        entityLayer: { addChild() {} },
+        inv,
+        player: { x: 700, y: 1065 },
+        transientInstance: () => false,
+        homeContext: () => ({ inHome: false }),
+        setData: (k, v) => { data[k] = v; },
+        register: (t) => { registered.push(t); return t; },
+        unregister: (t) => { removed.push(t); },
+        floatText: () => {},
+        playSound: () => {},
+        pushActivity: () => {},
+        refreshPack: () => {},
+        save: () => {},
+      };
+      vicarsPeakFeature.onStreetEnter(vp, engine);
+      assert.equal(registered.length, 2);
+      assert.equal(data.vicarsPeakSpawns, 'vicars-peak-banana:here,vicars-peak-braised-meat:here');
+
+      const bananaTarget = registered.find((t) => t.spawnClass === 'banana');
+      const meatTarget = registered.find((t) => t.spawnClass === 'ixstyle_braised_meat');
+      assert.equal(bananaTarget.classId, VICARS_PEAK_SPAWN_CLASS);
+      assert.equal(meatTarget.classId, VICARS_PEAK_SPAWN_CLASS);
+
+      const verbs = vicarsPeakFeature.verbsFor(bananaTarget, engine);
+      assert.equal(verbs.length, 1);
+      assert.equal(verbs[0].id, 'pickup');
+      assert.equal(verbs[0].enabled, true);
+
+      assert.equal(vicarsPeakFeature.runVerb(bananaTarget, 'pickup', engine), true);
+      assert.equal(inv.banana, 3);
+      assert.equal(removed.length, 1);
+      assert.equal(data.vicarsPeakSpawns, 'vicars-peak-banana:gone,vicars-peak-braised-meat:here');
+
+      assert.equal(vicarsPeakFeature.runVerb(meatTarget, 'pickup', engine), true);
+      assert.equal(inv.ixstyle_braised_meat, 1);
+      assert.equal(data.vicarsPeakSpawns, 'vicars-peak-banana:gone,vicars-peak-braised-meat:gone');
+
+      const saved = vicarsPeakFeature.save();
+      assert.ok(saved.takenAt['vicars-peak-banana'] > 0);
+      assert.ok(saved.takenAt['vicars-peak-braised-meat'] > 0);
+      vicarsPeakFeature.onStreetClear(engine);
+    } finally {
+      globalThis.PIXI = prevPixi;
+      globalThis.Image = prevImage;
     }
   });
 });
