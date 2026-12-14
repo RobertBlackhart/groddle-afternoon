@@ -65,6 +65,7 @@
  * they end with the room.
  */
 
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=0ec0e462';
 import { ensureQuestOfferState } from '../quest-offers.js?v=37307f49';
 import { MEDITATION_MUSIC, ORB_TOOL_SHEET } from '../meditation.js?v=5e214572';
 import { gainMetabolic, loseMood } from '../metabolics.js?v=48f784bf';
@@ -1488,6 +1489,7 @@ function enterInner(ctx) {
 
 function takeDrink(ctx) {
   if (ctx.data.drinkTaken) return;
+  if (packPickupRefused(ctx.engine, 'gurly_drink')) return;
   ctx.data.drinkTaken = true;
   const t = ctx.data.drink;
   ctx.give('gurly_drink', 1);
@@ -1804,7 +1806,7 @@ export const room = {
       const can = !d.talking && (ctx.quest(PART3).active() || ctx.quest(PART3_REPEAT).active());
       return [{ id: 'talk_to', label: 'Talk to', enabled: can, tooltip: 'Speak. With words' }];
     }
-    if (target === d.drink) return [{ id: 'pick_up', label: 'Pick up', enabled: !d.drinkTaken, tooltip: 'Put it in your pack' }];
+    if (target === d.drink) return [packPickupVerb(ctx.engine, 'gurly_drink', { id: 'pick_up', label: 'Pick up', enabled: !d.drinkTaken, tooltip: 'Put it in your pack' })];
     return [];
   },
 

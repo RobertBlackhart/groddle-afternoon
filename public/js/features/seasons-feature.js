@@ -36,6 +36,7 @@
  *     pack), seasonTrophy, seasonPlaced.
  */
 
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=0ec0e462';
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=222eac99';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=c5e454e8';
@@ -2188,7 +2189,7 @@ export const seasonsFeature = {
       ];
     }
     if (d.kind === 'placed') {
-      const rows = [{ id: 'pickup', label: 'Pick up', enabled: true, tooltip: 'Put it in your pack', durationMs: 0 }];
+      const rows = [packPickupVerb(engine, d.row.cls, { id: 'pickup', label: 'Pick up', enabled: true, tooltip: 'Put it in your pack', durationMs: 0 })];
       if (isLitPumpkin(d.row.cls)) rows.unshift({ id: 'teach', label: 'Teach', enabled: true, tooltip: 'Teach me a new phrase', durationMs: 0 });
       return rows;
     }
@@ -2229,6 +2230,7 @@ export const seasonsFeature = {
         return true;
       }
       if (verbId === 'pickup') {
+        if (packPickupRefused(engine, d.row.cls)) return true;
         state.placed = state.placed.filter((r) => r !== d.row);
         addItem(engine.inv, d.row.cls, 1);
         // It comes back with its own phrases (the copy that just arrived is the last).

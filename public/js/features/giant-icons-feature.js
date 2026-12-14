@@ -57,6 +57,7 @@
  *     iconOfferCollisions (walk-ins that offered instead of bestowing).
  */
 
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=0ec0e462';
 import { priceText } from '../price.js?v=35cd2331';
 import { addItem, countItem, ensureItem } from '../inventory.js?v=222eac99';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
@@ -112,7 +113,7 @@ import { createMinnAccount } from '../minn-account.js?v=d01c4d58';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=f0f3a158';
 import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=d2810065';
-import { homesFeature } from './homes-feature.js?v=40ce264a';
+import { homesFeature } from './homes-feature.js?v=a0064a9d';
 import { standOnFeet } from '../sprite-feet.js?v=7127706f';
 
 export const ICONS_FEATURE_ID = 'giant-icons';
@@ -633,6 +634,7 @@ function redrawHome(engine, here) {
 
 /** Pick up (canPickup: its owner, the verb or a drag onto the pack, #1074). */
 function pickUpView(engine, v) {
+  if (packPickupRefused(engine, GIANT_ICON_DATA[v.row.giant]?.iconClass)) return true;
   const res = pickUpIcon(state, engine.inv, v.key, v.row.id, { me: meId(engine) });
   if (res.ok) dropView(engine, v);
   say(engine, res.msg, res.ok);
@@ -1012,7 +1014,7 @@ export const giantIconsFeature = {
       }
     }
     // canPickup (icon.js 1-12): in a POL only its owner picks it up.
-    if (!v.visit) rows.push({ id: 'pickup', label: 'Pick up', enabled: true, tooltip: 'Put it in your pack', durationMs: 0 });
+    if (!v.visit) rows.push(packPickupVerb(engine, GIANT_ICON_DATA[v.row.giant]?.iconClass, { id: 'pickup', label: 'Pick up', enabled: true, tooltip: 'Put it in your pack', durationMs: 0 }));
     return rows;
   },
 

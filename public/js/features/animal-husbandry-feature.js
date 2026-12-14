@@ -63,6 +63,7 @@
  * yardStarved.
  */
 
+import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=0ec0e462';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=f9679421';
 import { nearestSurfaceY, stackRestY } from '../walk-surface.js?v=fa5ff992';
@@ -720,6 +721,7 @@ function syncSharedPiles(engine) {
 
 /** Pick up on a shared pile: the server decides who has it (sharedGuanoPicked brings it in). */
 function pickSharedGuano(engine, pile) {
+  if (packPickupRefused(engine, 'guano')) return;
   const b = batterflies.find((row) => row.key === pile.bkey);
   const asked = b ? engine.query?.('sharedGuanoPick', b.target, engine, pile.x) : null;
   if (asked !== true) syncSharedPiles(engine);
@@ -2046,7 +2048,10 @@ function setupDemo(engine) {
 // —— Verb handlers ——————————————————————————————————————————————————————
 
 function heliPick(engine, pile) {
-  const n = pile.kind === 'guano' ? pile.row.count : 1;
+  const want = pile.kind === 'guano' ? pile.row.count : 1;
+  if (packPickupRefused(engine, { cls: pile.kind, count: want })) return;
+  // takeable_pickup 84-93: a part that fits is taken, the rest of the pile stays down.
+  const n = Math.min(want, packPickupRoom(engine, { cls: pile.kind, count: want }));
   if (pile.kind === 'plop') {
     // The pack keeps each plop's hidden seeds in a FIFO beside the count.
     reconcilePackPlops(engine.inv);
@@ -2055,7 +2060,10 @@ function heliPick(engine, pile) {
   } else {
     engine.inv.guano = (engine.inv.guano || 0) + n;
   }
-  removePile(engine, pile);
+  if (n < want) {
+    pile.row.count = want - n;
+    buildPile(engine, 'guano', pile.row);
+  } else removePile(engine, pile);
   engine.floatText(engine.player.x, engine.player.y - 90, `+${n} ${itemLabel(pile.kind, n)}`, 0x7dcea0);
   engine.pushActivity(`You picked up ${n} ${itemLabel(pile.kind, n)}.`);
   emit(engine, `${pile.kind}:pickup`, n);
@@ -2116,6 +2124,7 @@ function collect(engine, entity) {
 }
 
 function pickupPlaced(engine, entity) {
+  if (packPickupRefused(engine, entity.row.classTsid)) return;
   const s = slot(engine);
   if (entity.kind === 'stick') s.sticks = s.sticks.filter((k) => k !== entity.row);
   else {
@@ -2382,18 +2391,18 @@ export const animalHusbandryFeature = {
         ...namingVerbs(BATTERFLY_ID, target.state || {}, namingCtx(engine)).map((v) => ({ ...v, durationMs: 0 })),
       ].sort((a, b) => a.sort - b.sort);
     }
-    if (cls === 'guano') return [{ id: 'pickup', label: 'pick up', sort: 55, tooltip: 'Put it in your pack', enabled: true, durationMs: 0 }];
+    if (cls === 'guano') return [packPickupVerb(engine, 'guano', { id: 'pickup', label: 'pick up', sort: 55, tooltip: 'Put it in your pack', enabled: true, durationMs: 0 })];
     if (cls === 'plop') {
       return [
         { id: 'examine', label: 'examine', sort: 54, tooltip: PLOP.examineTooltip, enabled: true, durationMs: 0 },
-        { id: 'pickup', label: 'pick up', sort: 55, tooltip: 'Put it in your pack', enabled: true, durationMs: 0 },
+        packPickupVerb(engine, 'plop', { id: 'pickup', label: 'pick up', sort: 55, tooltip: 'Put it in your pack', enabled: true, durationMs: 0 }),
         { id: 'sniff', label: 'sniff', sort: 53, tooltip: PLOP.sniffTooltip, enabled: true, energy: PLOP.sniffEnergy, durationMs: 0 },
         { id: 'taste', label: 'taste', sort: 52, tooltip: PLOP.tasteTooltip, enabled: true, durationMs: 0 },
       ].sort((a, b) => a.sort - b.sort);
     }
     if (MAGIC_STICKS[cls]) {
       const def = MAGIC_STICKS[cls];
-      const out = [{ id: 'pickup', label: 'pick up', sort: 55, tooltip: 'Put it in your pack', enabled: true, durationMs: 0 }];
+      const out = [packPickupVerb(engine, cls, { id: 'pickup', label: 'pick up', sort: 55, tooltip: 'Put it in your pack', enabled: true, durationMs: 0 })];
       if ((engine.pc.imaginationUpgrades || []).includes(def.upgrade)) {
         out.unshift({ id: 'change_radius', label: 'change radius', sort: 50, tooltip: def.radiusTooltip, enabled: true, durationMs: 0 });
       }
@@ -2427,7 +2436,7 @@ export const animalHusbandryFeature = {
           durationMs: 0,
         });
       }
-      out.push({ id: 'pickup', label: 'pick up', sort: 55, tooltip: 'Put it in your pack', enabled: true, durationMs: 0 });
+      out.push(packPickupVerb(engine, cls, { id: 'pickup', label: 'pick up', sort: 55, tooltip: 'Put it in your pack', enabled: true, durationMs: 0 }));
       return out;
     }
     return [];

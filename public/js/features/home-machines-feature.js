@@ -59,6 +59,7 @@
  * stands you at room x and sets it down.
  */
 
+import { packPickupFull, packPickupRefused } from '../pickup-room.js?v=0ec0e462';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import {
   HOME_MACHINES_ID,
@@ -102,6 +103,7 @@ import {
   tankOf,
   TAKEN_KEEP,
   apartAct,
+  standPickupClass,
   apartFrame,
   apartLabel,
   isAssembled,
@@ -112,7 +114,7 @@ import {
   isStandRow,
   partWhy,
   partDropMachine,
-} from '../home-machines.js?v=8745d463';
+} from '../home-machines.js?v=b5a94045';
 import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, PIT_STOP_NOT_COUNTED, PIT_STOP_QUEST, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=9033ce20';
 import { MACHINE_APART_SHEETS, MACHINE_ART_SHEETS, apartSheetDef, LOW_FUEL_BUBBLE_MS, LOW_FUEL_LINE, isLowFuel, machineFrame, machineFrameRect, machineSheetDef, roomMachineState } from '../machine-art.js?v=7b39b91b';
 import { ASSEMBLY_SKILL, FUEL_CELL, FUEL_PER_CELL, MACHINE_STAND, MAX_FUEL } from '../machines.js?v=82abbaa0';
@@ -128,7 +130,7 @@ import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { saveStore } from '../save-store.js?v=ca8ff928';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=3876d3b4';
 import { createSheetLoader } from '../sprite-sheets.js?v=f9679421';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=40ce264a';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=a0064a9d';
 import { payAltarBonus } from './machine-rooms-feature.js?v=2707f87c';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
@@ -786,6 +788,7 @@ function createSession(engine, client) {
   }
 
   function pickUp(m) {
+    if (packPickupRefused(engine, m.classTsid)) return;
     if (othersInside(m, me()) && engine.prompt) {
       engine.prompt({ modal: true, text: T.othersInside, choices: [{ label: 'Yes', value: true }, { label: 'No', value: false }], onChoice: (v) => { if (v === true) act('take', m, { force: true }); } });
       return;
@@ -800,6 +803,8 @@ function createSession(engine, client) {
    * Online the site does each act (HomeMachines::apart); solo, the slice.
    */
   function apart(m, verb) {
+    // R64: the folded stand only; a loose part's pick up never asked for room in Glitch (home-machines.js).
+    if (verb === 'pickup' && packPickupRefused(engine, standPickupClass(m))) return;
     const force = (verb === 'disassemble' || verb === 'disassemble_full') && isAssembled(m) && othersInside(m, me());
     if (force && engine.prompt) {
       engine.prompt({ modal: true, text: T.othersInsideApart, choices: [{ label: 'Yes', value: true }, { label: 'No', value: false }], onChoice: (v) => { if (v === true) act(verb, m, { force: true }); } });
@@ -1581,6 +1586,7 @@ function createSession(engine, client) {
         upgrades: upgrades(),
         energy: engine.pc?.energy ?? 0,
         count: (cls) => countItem(engine.inv, cls),
+        packFull: (cls) => packPickupFull(engine, cls),
       });
     },
     /** Add component's and Place's pack step (valid_items): the parts that go on next. */

@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 
 const { layoutPack, roomFor, PACK_COPY } = await import('../public/js/pack-slots.js?v=82a13078');
 const { NO_BAG_CLASSES } = await import('../public/js/pack-slots-data.js?v=800f664c');
-const { craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=3c656a19');
+const { craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=14bac4a9');
 
 // 16 top-level slots, all bags with room.
 const fullOfBags = () => ({ bag_bigger_pink: 8, bag_bigger_blue: 7, bag_toolbox_red: 1, cherry: 5, pick: 1 });
@@ -61,7 +61,8 @@ describe('#1280 the Crafty Bot needs a top-level pack slot', () => {
     const engine = engineWith(fullOfBags());
     craftybotFeature.runVerb({ classId: 'npc_crafty_bot' }, 'pickup', engine);
     assert.equal(engine.inv.npc_crafty_bot || 0, 0);
-    assert.deepEqual(engine.toasts, ['Your inventory is full!']);
+    // R64: the pick up itself says takeable_pickup's line (76-79), as every feature's pick up does (js/pickup-room.js).
+    assert.deepEqual(engine.toasts, ['Your bag is full!']);
     assert.equal(pickVerb(engine)?.id, 'pickup', 'still on the floor');
   });
 });

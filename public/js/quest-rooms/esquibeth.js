@@ -87,6 +87,7 @@
  *    never changes, as in Glitch.
  */
 
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=0ec0e462';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=3876d3b4';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
@@ -1469,6 +1470,8 @@ function openHollowExit(ctx) {
 async function pickUpConch(ctx) {
   const d = ctx.data;
   if (d.conchTaken || !d.revealed) return;
+  // conch.js verbs.pickup 74-77: takeable_pickup, so a full pack refuses it (it waits on the pedestal).
+  if (ctx.count('conch') === 0 && packPickupRefused(ctx.engine, 'conch')) return;
   d.conchTaken = true;
   if (d.conchTarget) ctx.unregister(d.conchTarget);
   if (d.conchSprite) d.conchSprite.visible = false;
@@ -1608,7 +1611,7 @@ export const room = {
         tooltip: `Or press ${n} by the glyph`,
       }));
     }
-    if (target === d.conchTarget) return [{ id: 'pickup', label: 'Pick up', enabled: true, tooltip: 'Pickup' }];
+    if (target === d.conchTarget) return [packPickupVerb(ctx.engine, 'conch', { id: 'pickup', label: 'Pick up', enabled: true, tooltip: 'Pickup' })];
     return [];
   },
 

@@ -40,6 +40,7 @@
  * towerRoomItems, towerRoomGarden, towerRoomLast.
  */
 
+import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=0ec0e462';
 import { addItem, countItem } from '../inventory.js?v=222eac99';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { DOOR_TEXT, doorKeyClass, insideBottomRect } from '../doors.js?v=051fa645';
@@ -212,9 +213,18 @@ function checkKey(engine, now) {
 /* ------------------------------------------------------------------ */
 
 const takenKey = (tsid, item) => `${tsid}:${item.id}`;
+/**
+ * R64: how many of an item are still down today. state.taken holds the day it was all taken, or
+ * "<day>|<n>" when only n fit in the pack (takeable_pickup 84-93: the rest stays down).
+ */
+function leftToday(item, mark, day) {
+  if (mark === day) return 0;
+  const [d, n] = String(mark || '').split('|');
+  return d === day && Number(n) > 0 ? Math.max(0, item.count - Number(n)) : item.count;
+}
 const itemsWaiting = () => itemRows.filter((r) => !r.picked).length;
 
-function drawItem(engine, street, item) {
+function drawItem(engine, street, item, count = item.count) {
   const { PIXI } = engine;
   const box = new PIXI.Container();
   const spr = new PIXI.Sprite(textureFromUrl(`assets/sprites/icons/${item.cls}.webp`));
@@ -229,26 +239,39 @@ function drawItem(engine, street, item) {
   const target = engine.register({
     classId: ITEM_CLASS,
     featureId: TOWER_ROOMS_FEATURE_ID,
-    label: item.count > 1 ? `${item.label} ×${item.count}` : item.label,
+    label: count > 1 ? `${item.label} ×${count}` : item.label,
     sprite: box,
     towerItem: item.id,
   });
-  const row = { item, target, sprite: box, picked: false };
+  const row = { item, count, target, sprite: box, picked: false };
   itemRows.push(row);
   return row;
 }
 
 function pickUp(engine, row) {
   if (!row || row.picked) return false;
-  row.picked = true;
   const { item } = row;
-  state.taken[takenKey(engine.streetTsid, item)] = today();
-  addItem(engine.inv, item.cls, item.count);
+  const want = { cls: item.cls, count: row.count };
+  if (packPickupRefused(engine, want)) return false;
+  const n = Math.min(row.count, packPickupRoom(engine, want));
+  const key = takenKey(engine.streetTsid, item);
+  addItem(engine.inv, item.cls, n);
+  engine.playSound?.('ITEM_PICKUP', { volume: 0.5 });
+  engine.pushActivity(`You picked up ${n > 1 ? `${n} ` : ''}${item.label}.`);
+  if (n < row.count) {
+    row.count -= n;
+    state.taken[key] = `${today()}|${item.count - row.count}`;
+    row.target.label = row.count > 1 ? `${item.label} ×${row.count}` : item.label;
+    engine.refreshPack();
+    engine.setData('towerRoomLast', `item:${item.cls}:${n}`);
+    engine.save();
+    return true;
+  }
+  row.picked = true;
+  state.taken[key] = today();
   engine.unregister(row.target);
   row.sprite.visible = false;
   engine.refreshPack();
-  engine.playSound?.('ITEM_PICKUP', { volume: 0.5 });
-  engine.pushActivity(`You picked up ${item.count > 1 ? `${item.count} ` : ''}${item.label}.`);
   engine.setData('towerRoomItems', itemsWaiting());
   engine.setData('towerRoomLast', `item:${item.cls}`);
   engine.save();
@@ -363,8 +386,8 @@ export const towerRoomsFeature = {
     }
     const day = today();
     for (const item of room.items || []) {
-      if (state.taken[takenKey(room.tsid, item)] === day) continue;
-      drawItem(engine, street, item);
+      const left = leftToday(item, state.taken[takenKey(room.tsid, item)], day);
+      if (left > 0) drawItem(engine, street, item, left);
     }
     engine.setData('towerRoomItems', itemsWaiting());
     if (!room.garden) engine.setData('towerRoomGarden', '');
@@ -376,9 +399,10 @@ export const towerRoomsFeature = {
     clear();
   },
 
-  verbsFor(target) {
+  verbsFor(target, engine) {
     if (target?.classId !== ITEM_CLASS) return null;
-    return [{ id: 'pickup', label: 'Pick up', sort: 55, tooltip: 'Put it in your pack', enabled: true, reason: '', durationMs: 0 }];
+    const row = itemRows.find((r) => r.target === target);
+    return [packPickupVerb(engine, row?.item.cls || '', { id: 'pickup', label: 'Pick up', sort: 55, tooltip: 'Put it in your pack', enabled: true, reason: '', durationMs: 0 })];
   },
 
   runVerb(target, verbId, engine) {

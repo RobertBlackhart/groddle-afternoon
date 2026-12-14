@@ -102,6 +102,7 @@
  *       (=restorehold stops on the proto, =restoreaward on the award)
  */
 
+import { packPickupFull } from '../pickup-room.js?v=0ec0e462';
 import { itemName as nameOfItem } from '../item-names.js?v=ffd6ee66';
 import { addItem, countItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=222eac99';
 import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=84bd3773';
@@ -433,7 +434,7 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=cb681d10';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=49d87b54';
 import { YARD_WALL_DX } from '../yard-wander.js?v=32e9d66a';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=8745d463';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=b5a94045';
 import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=6c42718b';
 import { lookOwnOrb } from '../sky-orb.js?v=8ebd3aff';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
@@ -10269,13 +10270,15 @@ function stackPop(engine) {
     return { key: `sc:${row.id}:${row.count}`, title: itemName(row), actions: [], extra: [stackCount.chooser.panel] };
   }
   closeStackCount(engine);
+  const full = packPickupFull(engine, { cls: row.classTsid, count: row.count, contents: row.contents });
   return {
-    key: `s:${row.id}:${row.count}:${row.x}:${row.y}`,
+    key: `s:${row.id}:${row.count}:${row.x}:${row.y}:${full ? 'full' : ''}`,
     title: itemName(row),
     sub: BUILDER_TEXT.stackHint,
     actions: [
       { label: 'Move', attrs: { 'data-home-stack': 'move' }, onClick: () => { stackCarry = { id: row.id }; syncFloating(engine, true); } },
-      { label: 'Pick up', attrs: { 'data-home-stack': 'pickup' }, onClick: () => askStackCount(engine, row) },
+      // R64: off with Glitch's line when the pack can't take any of it (the pick up itself refuses too).
+      { label: 'Pick up', disabled: Boolean(full), title: full, attrs: { 'data-home-stack': 'pickup' }, onClick: () => askStackCount(engine, row) },
     ],
     extra: [],
   };

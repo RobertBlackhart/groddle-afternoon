@@ -29,6 +29,7 @@
  * cubiBattleWins, cubiBattleLevel (the last level a win left).
  */
 
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=0ec0e462';
 import { addItem, countItem, removeItem } from '../inventory.js?v=222eac99';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { copyForVerb, copyTag, setCopyTag, takeToolCopy } from '../tools.js?v=2c6214be';
@@ -328,6 +329,7 @@ function startBattle(engine, classTsid, style, copy = null) {
 
 function pickUp(engine) {
   if (!mine) return false;
+  if (packPickupRefused(engine, mine.classTsid)) return true;
   if (isMp(engine)) {
     session?.client?.send('cubi_pickup', {});
     return true;
@@ -525,7 +527,7 @@ export const cubimalBattleFeature = {
     if (target?.classId !== 'cubimal_fighter') return null;
     const f = fighters.get(target.state?.fighterId);
     if (!f?.mine || f.state !== 'waiting') return [];
-    return [{ id: 'cubimal_battle_pickup', label: 'Pick up', tooltip: 'Put it in your pack', enabled: true, reason: '' }];
+    return [packPickupVerb(engine, f.classTsid, { id: 'cubimal_battle_pickup', label: 'Pick up', tooltip: 'Put it in your pack', enabled: true, reason: '' })];
   },
 
   runVerb(target, verbId, engine) {

@@ -60,7 +60,7 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } fr
 import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../tools.js?v=2c6214be';
 import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=b9a63c0f';
 import { listDroppedStacks } from '../world-items.js?v=84bd3773';
-import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=40ce264a';
+import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=a0064a9d';
 import { cabinetTake, isCabinetClass } from '../home-storage.js?v=94c06b47';
 import {
   CRAFTYBOT,
@@ -103,7 +103,7 @@ import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from 
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=03f6e4ae';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { PACK_COPY, roomFor } from '../pack-slots.js?v=82a13078';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=0ec0e462';
 import { countFromField, typedCount } from '../ui/count-chooser.js?v=b8570511';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=7127706f';
@@ -1160,22 +1160,12 @@ function finishOpen(engine) {
 
 /**
  * #1280: the bot is no_bag (npc_crafty_bot.js 3522-3526), so only a top-level pack slot takes it.
- * With none free Glitch refused the pick up, "Your inventory is full!" (takeable.js 47, 74-77);
- * here it went to the magic rock. The bags feature answers packRoom; '' when it fits.
+ * With none free Glitch refused the pick up (takeable.js 47, 74-77); here it went to the magic rock.
+ * R64: the room check every feature's pick up shares (js/pickup-room.js).
  */
-function pickUpRefusal(engine) {
-  const asked = engine?.query?.('packRoom', BOT, 1, engine);
-  const room = typeof asked === 'number' ? asked : roomFor(engine?.inv || {}, null, BOT, 1);
-  return room > 0 ? '' : PACK_COPY.pickupDisabled;
-}
-
 function pickUp(engine) {
   if (bot.where === 'pack') return;
-  const full = pickUpRefusal(engine);
-  if (full) {
-    engine.toast?.(full);
-    return;
-  }
+  if (packPickupRefused(engine, BOT)) return;
   act(engine, (world) => {
     bot.where = 'pack';
     addItem(engine.inv, BOT, 1);
@@ -1281,8 +1271,7 @@ function botVerbs(engine, inPack) {
     const why = dropRefusal(engine);
     verbs.push({ id: 'drop_bot', label: 'drop', enabled: !why, reason: why, tooltip: CRAFTYBOT_COPY.tooltips.drop, durationMs: 0 });
   } else {
-    const full = pickUpRefusal(engine);
-    verbs.push({ id: 'pickup', label: 'pick up', enabled: !full, reason: full, tooltip: CRAFTYBOT_COPY.tooltips.pickup, durationMs: 0 });
+    verbs.push(packPickupVerb(engine, BOT, { id: 'pickup', label: 'pick up', enabled: true, reason: '', tooltip: CRAFTYBOT_COPY.tooltips.pickup, durationMs: 0 }));
   }
   return verbs;
 }

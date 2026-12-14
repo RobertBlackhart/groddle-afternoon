@@ -21,6 +21,7 @@
  * you), gazetteDay (the day you last picked one up), gazetteCopies (the days of the copies in the pack).
  */
 
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=0ec0e462';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
 import { copyForVerb, copyTags, setCopyTag, takeToolCopy } from '../tools.js?v=2c6214be';
 import { openNoteView } from '../note-view.js?v=e6c257ae';
@@ -125,6 +126,10 @@ function pickUp(engine, now = Date.now()) {
     last = 'already';
     engine.toast?.(GAZETTE_TEXT.already, 3000);
     clearView(engine);
+    return publish(engine);
+  }
+  if (packPickupRefused(engine, GAZETTE_CLASS)) {
+    last = 'full';
     return publish(engine);
   }
   if (!giveCopy(engine, day)) return publish(engine);
@@ -296,9 +301,9 @@ export const gazetteFeature = {
     if ((view && view.day !== day) || (!view && here)) drawSpot(engine, now);
   },
 
-  verbsFor(target) {
+  verbsFor(target, engine) {
     if (target?.classId !== GAZETTE_SPOT_CLASS) return null;
-    return [{ id: 'gazette_pick', label: GAZETTE_TEXT.pickVerb, tooltip: GAZETTE_TEXT.pickTip, enabled: true, reason: '', primary: true, durationMs: 0, energy: 0 }];
+    return [packPickupVerb(engine, GAZETTE_CLASS, { id: 'gazette_pick', label: GAZETTE_TEXT.pickVerb, tooltip: GAZETTE_TEXT.pickTip, enabled: true, reason: '', primary: true, durationMs: 0, energy: 0 })];
   },
 
   runVerb(target, verbId, engine) {

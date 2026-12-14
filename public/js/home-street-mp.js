@@ -19,6 +19,7 @@
  * Solo never loads any of this.
  */
 
+import { packPickupRow } from './pickup-room.js?v=0ec0e462';
 import { priceText } from './price.js?v=35cd2331';
 import { possessive } from './neighbours-mp.js?v=c9bd04b6';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
@@ -265,8 +266,11 @@ export function noteSold(slice, op) {
   return true;
 }
 
-/** note_pole.js read_oneclick / read conditions: the owner reads with read, everyone else with one click. */
-export function poleVerbs({ owner = false, hasNote = false, notes = 0 } = {}) {
+/**
+ * note_pole.js read_oneclick / read conditions: the owner reads with read, everyone else with one click.
+ * packFull: the pick up's room check (js/pickup-room.js packPickupFull), '' when it fits.
+ */
+export function poleVerbs({ owner = false, hasNote = false, notes = 0, packFull = '' } = {}) {
   const T = HOME_STREET_TEXT;
   const read = { id: 'pole_read', label: T.readVerb, tooltip: T.readTip, enabled: hasNote, reason: hasNote ? '' : T.nothingPosted, primary: true };
   if (!owner) return [read];
@@ -274,7 +278,7 @@ export function poleVerbs({ owner = false, hasNote = false, notes = 0 } = {}) {
     read,
     { id: 'pole_post', label: T.postVerb, tooltip: T.postTip, enabled: notes > 0, reason: notes > 0 ? '' : T.noNotes },
     { id: 'pole_customize', label: T.customizeVerb, tooltip: T.customizeTip, enabled: true, reason: '' },
-    { id: 'pole_pickup', label: T.pickupVerb, tooltip: T.pickupTip, enabled: true, reason: '' },
+    packPickupRow(packFull, { id: 'pole_pickup', label: T.pickupVerb, tooltip: T.pickupTip, enabled: true, reason: '' }),
   ];
 }
 

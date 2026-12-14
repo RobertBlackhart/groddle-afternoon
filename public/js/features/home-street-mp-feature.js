@@ -54,6 +54,8 @@
  * here), hsPiles, hsRestores (shared restoration ids here), hsLast.
  */
 
+import { packPickupFull, packPickupRefused } from '../pickup-room.js?v=0ec0e462';
+import { NOTE_CLASS } from '../street-furniture.js?v=24211293';
 import { itemName } from '../item-names.js?v=ffd6ee66';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { priceText } from '../price.js?v=35cd2331';
@@ -69,16 +71,16 @@ import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=3876d3b4';
 import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=b4513a88';
-import { addQuarterArm } from './quarter-feature.js?v=2f178405';
+import { addQuarterArm } from './quarter-feature.js?v=a8c6162c';
 import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=0311cae8';
 import { towerMark } from '../apartment-tower-look.js?v=85760879';
 import { openNotePicker, openNoteView } from '../note-view.js?v=e6c257ae';
 import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=c9bd04b6';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=40ce264a';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=a0064a9d';
 import { BENCH_ART, towerApi } from './home-tower-feature.js?v=a40ab766';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=cc617725';
 import { projectApi } from './street-jobs-feature.js?v=a0c586e2';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=d3b784c1';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=9d5fdd9d';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -117,13 +119,16 @@ import {
   saleVerbs,
   signpostArms,
   signpostCandidates,
-} from '../home-street-mp.js?v=d5408aab';
+} from '../home-street-mp.js?v=35565eba';
 import { standOnFeet } from '../sprite-feet.js?v=7127706f';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=74b8dfd1';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { askHome } from '../home-route.js?v=c847a705';
 
 export { HOME_STREET_MP_ID };
+
+/** R64: a Note Pole comes back to the pack with the note posted on it, if any (giveCarriedNote). */
+const poleTake = (pole) => ({ cls: NOTE_POLE_CLASS, extra: pole?.note ? [{ cls: NOTE_CLASS, count: 1 }] : [] });
 
 const CLASS_SIGNPOST = 'mp_home_signpost';
 const CLASS_POLE = 'mp_note_pole';
@@ -996,7 +1001,7 @@ function createSession(engine, client) {
     if (target.classId === CLASS_POLE) {
       const e = [...drawn.poles.values()].find((p) => p.target === target);
       if (!e) return [];
-      return poleVerbs({ owner: w !== 'visit', hasNote: Boolean(e.pole.note), notes: w !== 'visit' ? writtenCarriedNotes(engine).length : 0 });
+      return poleVerbs({ owner: w !== 'visit', hasNote: Boolean(e.pole.note), notes: w !== 'visit' ? writtenCarriedNotes(engine).length : 0, packFull: w !== 'visit' ? packPickupFull(engine, poleTake(e.pole)) : '' });
     }
     if (target.classId === CLASS_SALE) {
       const e = drawn.sales.get(target.state?.uid);
@@ -1255,6 +1260,7 @@ function createSession(engine, client) {
 
   /** takeable pickup (note_pole.js canPickup: at home). The posted note comes back to the pack (ours: a pack item keeps no note). */
   function pickUpPole(pole) {
+    if (packPickupRefused(engine, poleTake(pole))) return;
     slice.poles = slice.poles.filter((p) => p.id !== pole.id);
     addItem(engine.inv, NOTE_POLE_CLASS, 1);
     if (pole.note) {

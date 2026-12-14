@@ -52,6 +52,7 @@
  * Solo is untouched.
  */
 
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=0ec0e462';
 import { itemName } from '../item-names.js?v=ffd6ee66';
 import { priceText } from '../price.js?v=35cd2331';
 import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG, itemIcon } from '../inventory.js?v=222eac99';
@@ -892,6 +893,7 @@ function pickUp(engine, row) {
     engine.say(row.target, row.group.respawns ? 'More on the way…' : 'All gone.', 2200);
     return;
   }
+  if (packPickupRefused(engine, row.group.classTsid)) return;
   addItem(engine.inv, row.group.classTsid, 1);
   if (row.group.respawns) row.takenAt.push(now);
   else {
@@ -1606,7 +1608,7 @@ export const partySpacesFeature = {
       case 'party_stack': {
         const row = stacks.find((r) => r.target === target);
         const n = row ? stackCount(row, Date.now()) : 0;
-        return [{ id: 'pick_up', label: 'Pick up', enabled: n > 0, reason: n > 0 ? '' : row?.group.respawns ? 'More on the way.' : 'All gone.', tooltip: 'Put it in your pack' }];
+        return [packPickupVerb(engine, row?.group.classTsid || '', { id: 'pick_up', label: 'Pick up', enabled: n > 0, reason: n > 0 ? '' : row?.group.respawns ? 'More on the way.' : 'All gone.', tooltip: 'Put it in your pack' })];
       }
       case 'party_guest':
         return [{ id: 'talk_to', label: 'Talk to', enabled: true, tooltip: 'Say hello' }];

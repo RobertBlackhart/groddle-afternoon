@@ -54,6 +54,7 @@
  * skips them); &newxpcard=<id> picks that card from an island hand.
  */
 
+import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=0ec0e462';
 import { itemName } from '../item-names.js?v=ffd6ee66';
 import {
   BAGS_NEEDED,
@@ -1106,6 +1107,20 @@ function ITEM_LABEL(classTsid) {
 
 function pickUp(engine, row) {
   if (!row || row.picked) return;
+  const want = { cls: row.classTsid, count: row.count };
+  if (packPickupRefused(engine, want)) return;
+  // takeable_pickup 84-93: a part that fits is taken, the rest stays down.
+  const n = Math.min(row.count, packPickupRoom(engine, want));
+  if (n < row.count) {
+    row.count -= n;
+    addItem(engine.inv, row.classTsid, n);
+    row.target.label = row.count > 1 ? `${ITEM_LABEL(row.classTsid)} ×${row.count}` : ITEM_LABEL(row.classTsid);
+    engine.refreshPack();
+    engine.playSound('ITEM_PICKUP', { volume: 0.5 });
+    engine.pushActivity(`You picked up ${countWords(n, itemName(row.classTsid), itemName(row.classTsid, 2))}.`);
+    engine.setData('newxpLast', `pickup:${row.id}:${n}`);
+    return;
+  }
   row.picked = true;
   addItem(engine.inv, row.classTsid, row.count);
   engine.unregister(row.target);
@@ -4706,9 +4721,9 @@ export const newxpFeature = {
     });
   },
 
-  verbsFor(target) {
+  verbsFor(target, engine) {
     switch (target?.classId) {
-      case 'newxp_item': return [{ id: 'pickup', label: 'Pick up', enabled: true, durationMs: 0 }];
+      case 'newxp_item': return [packPickupVerb(engine, run?.pickups.find((r) => r.target === target)?.classTsid || '', { id: 'pickup', label: 'Pick up', enabled: true, durationMs: 0 })];
       case 'newxp_egg_plant': return [{ id: 'harvest', label: 'Harvest', enabled: !run?.data.eggHarvested, reason: 'Nothing left to harvest', durationMs: 2000 }];
       case 'newxp_dustbunny': return [{ id: 'give_egg', label: 'Give Egg', enabled: true, durationMs: 0 }];
       case 'newxp_bag_vendor': return [{ id: 'buy', label: 'Buy', enabled: true, durationMs: 0 }];

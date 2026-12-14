@@ -34,6 +34,7 @@
  * funpicklePowers, funpickleAward, funpickleSneezes, funpickleOverlay.
  */
 
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=0ec0e462';
 import { itemName } from '../item-names.js?v=ffd6ee66';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
 import { ITEM_BASE_COSTS } from '../store-catalog.js?v=77427d57';
@@ -290,6 +291,7 @@ function startBounce(engine) {
 
 function pickUpFind(engine) {
   if (!st.placed) return false;
+  if (packPickupRefused(engine, FUNPICKLE)) return true;
   addItem(engine.inv, FUNPICKLE, 1);
   st.found = true;
   st.placed = null;
@@ -726,9 +728,9 @@ export const funpickleFeature = {
   verbsFor(target, engine) {
     if (target?.featureId !== FUNPICKLE_FEATURE_ID) return null;
     if (target.state?.kind === 'deployed') {
-      return [{ id: 'pickup', label: 'Pick up', tooltip: PICKUP_TOOLTIP, enabled: false, reason: IN_USE_REASON }];
+      return [packPickupVerb(engine, FUNPICKLE, { id: 'pickup', label: 'Pick up', tooltip: PICKUP_TOOLTIP, enabled: false, reason: IN_USE_REASON })];
     }
-    return [{ id: 'pickup', label: 'Pick up', tooltip: PICKUP_TOOLTIP, enabled: true }];
+    return [packPickupVerb(engine, FUNPICKLE, { id: 'pickup', label: 'Pick up', tooltip: PICKUP_TOOLTIP, enabled: true })];
   },
 
   runVerb(target, verbId, engine) {

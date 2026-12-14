@@ -23,12 +23,13 @@
  * teach(value). Canvas: gnomes (id@x:state:dir:phrases per gnome here, ';'), gnomePlace, gnomeLast.
  */
 import { addItem, countItem, removeItem } from '../inventory.js?v=222eac99';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=0ec0e462';
 import { readVisitScene } from '../neighbours-mp.js?v=c9bd04b6';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=3876d3b4';
 import { GNOME_ART, GNOME_ART_DIR } from '../garden-gnome-art.js?v=994b7c76';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=f0f3a158';
-import { homesFeature } from './homes-feature.js?v=40ce264a';
+import { homesFeature } from './homes-feature.js?v=a0064a9d';
 import {
   GNOME_CLASS,
   GNOME_PHRASE_MAX,
@@ -205,11 +206,7 @@ function placeFromPack(engine) {
 }
 
 function pickUp(engine, e) {
-  const room = engine.query?.('packRoom', GNOME_CLASS, 1, engine);
-  if (room !== null && room !== undefined && Number(room) < 1) {
-    engine.playSound?.('PACK_FULL', { volume: 0.6 });
-    engine.pushActivity?.(T.bagFull);
-    engine.toast?.(T.bagFull, 2600);
+  if (packPickupRefused(engine, GNOME_CLASS)) {
     act(engine, 'pickup:full');
     return true;
   }
@@ -410,7 +407,7 @@ export const gardenGnomeFeature = {
     drawnPlace = null;
   },
 
-  verbsFor(target) {
+  verbsFor(target, engine) {
     const e = drawn.get(target?.gnomeId);
     if (!e) return null;
     // Its owner's alone: Teach, Flip and Pick up are hidden from anyone else (state null in the source).
@@ -418,7 +415,7 @@ export const gardenGnomeFeature = {
     return [
       { id: 'teach', label: 'Teach', enabled: true, tooltip: T.teachTip },
       { id: 'flip', label: 'Flip', enabled: true, tooltip: T.flipTip },
-      { id: 'pickup', label: 'Pick up', enabled: true, tooltip: T.pickupTip },
+      packPickupVerb(engine || engineRef, GNOME_CLASS, { id: 'pickup', label: 'Pick up', enabled: true, tooltip: T.pickupTip }),
     ];
   },
 

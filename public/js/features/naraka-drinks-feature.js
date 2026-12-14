@@ -19,6 +19,7 @@
  * narakaDrinkLast (got:id | far:id | gone:id).
  */
 
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=0ec0e462';
 import { itemName } from '../item-names.js?v=ffd6ee66';
 import { addItem, ITEM_CATALOG } from '../inventory.js?v=222eac99';
 import { narakaStreet } from '../hell.js?v=09083bb9';
@@ -97,6 +98,7 @@ function spawn(engine, row, point) {
     // floor never hides it (game.js behindFloorFromPlayer); the reach itself is checked in verbsFor.
     reachAnywhere: true,
     narakaDrink: row.id,
+    drinkClass: row.classTsid,
     drinkPoint: point,
   });
   shown.set(row.id, target);
@@ -118,6 +120,10 @@ function pickUp(engine, target) {
   if (!inReach(engine, target)) {
     engine.toast?.(OUT_OF_REACH_LINE, 1800);
     publish(engine, `far:${id}`);
+    return;
+  }
+  if (packPickupRefused(engine, target.drinkClass)) {
+    publish(engine, `full:${id}`);
     return;
   }
   const out = takeNarakaDrink(state, id);
@@ -176,13 +182,13 @@ export const narakaDrinksFeature = {
     if (target?.classId !== NARAKA_DRINK_CLASS) return null;
     const near = engine?.player ? inReach(engine, target) : true;
     return [
-      {
+      packPickupVerb(engine, target.drinkClass, {
         id: 'pickup',
         label: 'pick up',
         tooltip: PICKUP_TIP,
         enabled: near,
         reason: near ? '' : OUT_OF_REACH_LINE,
-      },
+      }),
     ];
   },
 

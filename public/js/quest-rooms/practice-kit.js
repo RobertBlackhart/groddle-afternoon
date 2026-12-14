@@ -6,6 +6,7 @@
  * Used by js/quest-rooms/ez-cookin.js and soil-appreciation.js.
  */
 
+import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=0ec0e462';
 import { itemName as nameOfItem } from '../item-names.js?v=ffd6ee66';
 import { inPracticeBox, practiceScreen } from '../practice-streets.js?v=557238c1';
 import { standOnFeet } from '../sprite-feet.js?v=7127706f';
@@ -128,6 +129,19 @@ export function addPickup(ctx, tsid, row, { scale = 0.7 } = {}) {
 export function takePickup(ctx, id) {
   const pick = ctx.data.pickups?.[id];
   if (!pick || pick.taken) return false;
+  const want = { cls: pick.row.classTsid, count: pick.row.count };
+  if (packPickupRefused(ctx.engine, want)) return false;
+  // takeable_pickup 84-93: a part that fits is taken, the rest stays where it lay.
+  const n = Math.min(pick.row.count, packPickupRoom(ctx.engine, want));
+  if (n < pick.row.count) {
+    pick.row = { ...pick.row, count: pick.row.count - n };
+    ctx.give(pick.row.classTsid, n);
+    const name = pick.target.label.replace(/ ×\d+$/, '');
+    pick.target.label = pick.row.count > 1 ? `${name} ×${pick.row.count}` : name;
+    ctx.sound('ITEM_PICKUP', { volume: 0.5 });
+    ctx.activity(`You picked up ${n > 1 ? `${n} x ` : 'a '}${name}.`);
+    return true;
+  }
   pick.taken = true;
   ctx.give(pick.row.classTsid, pick.row.count);
   ctx.unregister(pick.target);
@@ -139,7 +153,7 @@ export function takePickup(ctx, id) {
 
 export const pickupVerbs = (ctx, target) => {
   const pick = ctx.data.pickups?.[target.practicePickup];
-  return pick && !pick.taken ? [{ id: 'pick_up', label: 'Pick up', enabled: true, tooltip: 'Into your pack' }] : [];
+  return pick && !pick.taken ? [packPickupVerb(ctx.engine, pick.row.classTsid, { id: 'pick_up', label: 'Pick up', enabled: true, tooltip: 'Into your pack' })] : [];
 };
 
 /**

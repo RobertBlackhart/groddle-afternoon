@@ -39,6 +39,7 @@
  * neighbourChore, neighbourLetters, furnitureLast.
  */
 
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=0ec0e462';
 import { createMailboxSprite, mailboxLoader, showMailboxClip } from '../mailbox-art.js?v=8b6e1d8c';
 import { nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=f1db1fa2';
@@ -134,8 +135,8 @@ import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteVie
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=b947a89f';
 import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=8419f4f3';
 import { textureFromUrl } from '../textures.js?v=3876d3b4';
-import { butlerApi } from './butler-feature.js?v=0f2ab9f1';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=7e39225b';
+import { butlerApi } from './butler-feature.js?v=c3dfa5e0';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=60bb40a0';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=27d31a3a';
@@ -845,7 +846,7 @@ function noteVerbs(engine, entity) {
   if (write) out.push(write);
   const copy = copyVerbFor(engine, row);
   if (copy) out.push(copy);
-  out.push({ id: 'pickup', label: 'Pick up', tooltip: 'Put it in your pack', enabled: true, reason: '' });
+  out.push(packPickupVerb(engine, NOTE_CLASS, { id: 'pickup', label: 'Pick up', tooltip: 'Put it in your pack', enabled: true, reason: '' }));
   return out;
 }
 
@@ -867,6 +868,7 @@ function runNoteVerb(engine, entity, verbId) {
   } else if (verbId === 'copy') {
     copyToPack(engine, row);
   } else if (verbId === 'pickup') {
+    if (packPickupRefused(engine, NOTE_CLASS)) return publish(engine, true);
     row.taken = true;
     addCarried(engine, row);
     engine.unregister(entity.target);

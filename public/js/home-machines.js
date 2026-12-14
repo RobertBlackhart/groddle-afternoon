@@ -97,6 +97,7 @@
  * Each row's place names its room ("mr:meadow", "mr:besara", "mr:forest").
  */
 
+import { packPickupRow } from './pickup-room.js?v=0ec0e462';
 import { itemName as nameOfItem } from './item-names.js?v=ffd6ee66';
 import {
   COLLECT_TOOLTIPS,
@@ -515,7 +516,8 @@ export const tankOf = (m) => machineTank({ condition: { [m.classTsid]: { remaini
  * Music) as a room machine's (machine-rooms roomMachineVerbs), plus Pick up
  * and the taking-apart verbs for the owner or a key-holder (apartVerbs).
  * ctx: { me, mayTake, learned, fuelCells, skillName, now, musicUpgrade, making (#247: a hand tool's job runs),
- *        upgrades, energy, busy (#781) }
+ *        upgrades, energy, busy (#781), packFull (R64: (classTsid) => the pick up's room refusal or '',
+ *        js/pickup-room.js packPickupFull) }
  */
 export function placedMachineVerbs(m, ctx = {}) {
   const me = String(ctx.me ?? 'you');
@@ -623,6 +625,10 @@ export function apartLabel(m) {
 
 const verbRow = (id, label, tooltip, reason, durationMs, sort) => ({ id, label, sort, tooltip, enabled: !reason, reason, durationMs });
 
+/** R64: the folded stand's Pick up brings it back (the room check's class); '' for anything else. */
+export const standPickupClass = (m) => (isStandRow(m) ? apartAct(m, 'pickup').part || '' : '');
+const partFull = (m, ctx) => ctx.packFull?.(standPickupClass(m)) || '';
+
 /**
  * The taking-apart verbs a placed row offers the owner or a key-holder (see APART above).
  * ctx: { me, now, mine, learned, upgrades, energy, busy }: busy, another act of yours on it under way.
@@ -639,9 +645,12 @@ export function apartVerbs(m, ctx = {}) {
   };
   if (isStandRow(m)) {
     if (apartStep(m.classTsid, m.step) === 1) return [verbRow('machine_disassemble', HOME_MACHINE_TEXT.disassembleVerb, HOME_MACHINE_TEXT.standDisassembleTip, reasonFor(APART_ENERGY), STAND_APART_MS, 53)];
-    return [verbRow('machine_part_pickup', HOME_MACHINE_TEXT.partVerb, HOME_MACHINE_TEXT.standPickupTip, reasonFor(PART_PICKUP_ENERGY), 0, 50)];
+    // The folded stand's pick up is takeable's (machine_stand.js 114-134): a full pack refuses it.
+    return [packPickupRow(partFull(m, ctx), verbRow('machine_part_pickup', HOME_MACHINE_TEXT.partVerb, HOME_MACHINE_TEXT.standPickupTip, reasonFor(PART_PICKUP_ENERGY), 0, 50))];
   }
   if (!isHomeMachineClass(m.classTsid)) return [];
+  // R64: no room check here, as Glitch: a loose part's pick up (machine_base verbs.pickup, fuelmaker.js
+  // 351-440) asked no isBagFull and gave the part by createItemFromSource (onUninstallPart 894-934).
   if (m.loose) return [verbRow('machine_part_pickup', HOME_MACHINE_TEXT.partVerb, HOME_MACHINE_TEXT.partTip, reasonFor(PART_PICKUP_ENERGY), 0, 53)];
   if (ctx.mine) return [];
   const upgrades = Array.isArray(ctx.upgrades) ? ctx.upgrades : [];
@@ -898,7 +907,7 @@ function pickupVerb(m, ctx) {
   if (!learned.includes(ASSEMBLY_SKILL)) reason = HOME_MACHINE_TEXT.engineering;
   else if (running) reason = m.job.user === ctx.me ? HOME_MACHINE_TEXT.stillRunning : HOME_MACHINE_TEXT.someoneElse;
   else if (ctx.mine) reason = HOME_MACHINE_TEXT.collectFirst;
-  return { id: 'machine_pickup', label: HOME_MACHINE_TEXT.pickupVerb, sort: 53, tooltip: HOME_MACHINE_TEXT.pickupTip, enabled: !reason, reason, durationMs: 0 };
+  return packPickupRow(ctx.packFull?.(m.classTsid) || '', { id: 'machine_pickup', label: HOME_MACHINE_TEXT.pickupVerb, sort: 53, tooltip: HOME_MACHINE_TEXT.pickupTip, enabled: !reason, reason, durationMs: 0 });
 }
 
 /** The subtitle under a placed machine. */
