@@ -117,7 +117,7 @@ import { createCountChooser } from '../ui/count-chooser.js?v=b8570511';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=82a13078';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
-import { showWorldDropTip } from './world-drop-feature.js?v=a59072ba';
+import { showWorldDropTip } from './world-drop-feature.js?v=0ecc82e1';
 import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=46a0c079';
 import { createCombobox } from '../combobox.js?v=d43209e8';
 import {
@@ -326,7 +326,7 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a3bf780d';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=a0f3625e';
 import { fadeInNewNear } from '../poof-fade.js?v=6286d972';
-import { projectApi } from './street-jobs-feature.js?v=b4e8fdb5';
+import { projectApi } from './street-jobs-feature.js?v=592f1549';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=cc617725';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=1c8a11ce';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=b25c15b5';
@@ -336,8 +336,8 @@ import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=c98193a6';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=a68c2f7b';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=95048769';
-import { patchesFeature, plotStill } from './patches-feature.js?v=dd353af5';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=ce63f894';
+import { patchesFeature, plotStill } from './patches-feature.js?v=f06d0351';
 import { depthZ } from '../item-bands.js?v=ef8603a4';
 import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=a3e1d6e9';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';
@@ -438,7 +438,7 @@ import { farLayerTint, gradientColourAt, starField } from '../sky-clock.js?v=71c
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLayoutStyle, houseLot, isLotHouse, lotHouse, normalizeHouse, houseLines, shownHouse } from '../home-house.js?v=474ad07e';
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=313c61fb';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=fca8ddbb';
-import { YARD_WALL_DX } from '../yard-wander.js?v=02d670fe';
+import { YARD_WALL_DX } from '../yard-wander.js?v=1b26b654';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=8f60f58a';
 import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=fa9dc2dd';
 import { lookOwnOrb } from '../sky-orb.js?v=8ebd3aff';
@@ -14729,8 +14729,10 @@ function floorShotContainer(engine, { floorDecor, x0 = 0, yard = false, construc
     decor = floorDecor;
     let room = null;
     // #808: the floor above seen from below has its shell drawn already (roomPieces `above`).
+    // #1304: still resolve room geometry for a house floor so shotGroundStacks includes
+    // home-attic-floor (y=153) and shared attic stacks stay in the attic instead of settling onto floor y=620.
     if (!withShell) {
-      // nothing: only what stands on that floor
+      if (houseFloor != null) room = shellRoom({ yard, construction }, engine);
     } else if (yard) {
       // The ground floor opens onto the back yard: its landscape shows through the way out, as in the scene.
       const bg = interiorBackground(engine, { yard: true });
