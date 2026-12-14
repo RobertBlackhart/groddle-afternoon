@@ -20,7 +20,8 @@ import { readFileSync } from 'node:fs';
 import { after, before, describe, it } from 'node:test';
 
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=aff8ab1c';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape, landscapeGeometry, layerGround, stylePreviewLayout } from '../public/js/features/homes-feature.js?v=2b3aa9fd';
+import { ART_BASE_LIFT, BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape, landscapeGeometry, layerGround, stylePreviewLayout } from '../public/js/features/homes-feature.js?v=42b2f209';
+import { decodePng } from '../tools/builder/art-image.mjs';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 /** A fake Graphics that keeps its rectangles' boxes. */
@@ -68,7 +69,8 @@ function floating({ key, look, groundY }, root) {
     const ground = lc.children.filter((c) => Array.isArray(c.homeLayoutFills) && c.boxes?.length).flatMap((g) => g.boxes);
     for (const item of layer.items || []) {
       if (item.hang || item.flipY || SKY.test(item.s)) continue;
-      const feet = item.y + (groundY - OLD_GROUND) - landscapeGeometry(look, groundY).rise;
+      // A slanted base stands its higher end over the picture's bottom (ART_BASE_LIFT): that end's feet.
+      const feet = item.y - (ART_BASE_LIFT[item.s] || 0) * item.scale + (groundY - OLD_GROUND) - landscapeGeometry(look, groundY).rise;
       if (feet >= fieldTop - 0.5) continue;
       const held = ground.some((b) => b.y <= feet + 0.5 && b.y + b.h >= fieldTop);
       if (!held) out.push(`${key} layer ${li} ${item.s}: feet ${Math.round(fieldTop - feet)} px above the field, nothing under`);
@@ -104,6 +106,35 @@ describe('home landscapes stand on their ground (G954)', () => {
     const bad = [];
     for (const row of all) bad.push(...floating(row, draw(row).root));
     assert.deepEqual(bad.slice(0, 12), []);
+  });
+
+  it('lane yardsky: the blue mountain\'s left foot stands on the ground, not over the sky (Austin 2026-12-13)', () => {
+    // Tiny Speck's mountain_blue_1 slopes up from the picture's bottom to its left foot; measured on the source art,
+    // that foot's lowest opaque pixel is ART_BASE_LIFT px over the bottom edge.
+    const png = decodePng(readFileSync(new URL('../assets-src/decos/groddle/mountain_blue_1.png', import.meta.url)));
+    const alpha = (x, y) => png.px[(y * png.w + x) * 4 + 3];
+    let x = 0;
+    while (x < png.w && ![...Array(png.h).keys()].some((y) => alpha(x, y) > 128)) x++;
+    let low = png.h - 1;
+    while (low > 0 && !(alpha(x, low) > 128)) low--;
+    assert.equal(ART_BASE_LIFT.mountain_blue_1, png.h - 1 - low);
+    // Every look that stands it (the default street, Heartfelt Heath, and its yard among them): the layer's ground
+    // reaches that foot, so no wedge of mountain hangs over the sky where the hills in front part (it did on live
+    // v0.107.0 and rel108: ground from y 470, the foot at 440).
+    const looksWith = looks().filter((row) => row.look.layers.some((l) => (l.items || []).some((i) => i.s === 'mountain_blue_1' && !i.hang)));
+    assert.ok(looksWith.length >= 20, `${looksWith.length}`);
+    assert.ok(looksWith.some((row) => row.key === 'meadow_ext_default_high') && looksWith.some((row) => row.key === 'yard:meadows_int_default__high'));
+    const bad = [];
+    for (const row of looksWith) {
+      for (const layer of row.look.layers) {
+        const ground = layerGround(row.look, layer);
+        for (const item of (layer.items || []).filter((i) => i.s === 'mountain_blue_1' && !i.hang && i.y < 586)) {
+          const foot = item.y - (png.h - 1 - low) * item.scale;
+          if (!ground || ground.y > foot + 0.01) bad.push(`${row.key}: ground ${ground?.y} under a foot at ${foot.toFixed(1)}`);
+        }
+      }
+    }
+    assert.deepEqual(bad, []);
   });
 
   it('no layer moves up or down with the view (phones upright and sideways, a desktop)', () => {

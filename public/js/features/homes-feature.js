@@ -2955,19 +2955,42 @@ function tintColor(color, tint) {
  * the air, Elated Green's hills over a pink strip. An upright phone frames the most of it, the
  * desktop crops less of it away, and the style's tile showed it too. Every home street is a clone
  * of a `*_high` template whose ground runs back to the tree line (FIELD_DEPTH), so each layer
- * gets that ground: a strip from its pieces' feet down to the field, the field's colour in the
- * layer's haze (its tint). Returns { y } in recipe units (the old 620 px street) and the colour,
+ * gets that ground: a strip from its pieces' feet (a slanted base's higher end: ART_BASE_LIFT) down
+ * to the field, the field's colour in the layer's haze (its tint). Returns { y } in recipe units (the old 620 px street) and the colour,
  * or null for a layer with nothing standing above the field (its pieces stand in it or hang).
  */
 export function layerGround(look, layer) {
   let top = null;
+  let topY = Infinity;
   for (const item of layer?.items || []) {
     if (item.hang || item.flipY || SKY_PIECE.test(item.s)) continue;
     if (!(item.y < RECIPE_FIELD_TOP)) continue;
-    if (!top || item.y < top.y) top = item;
+    const feet = item.y - artBaseLift(item);
+    if (!top || feet < topY) {
+      top = item;
+      topY = feet;
+    }
   }
   if (!top) return null;
-  return { y: top.y, color: tintColor(look.field, top.tint ?? layer.tint ?? null) };
+  return { y: topY, color: tintColor(look.field, top.tint ?? layer.tint ?? null) };
+}
+
+/**
+ * Lane yardsky: art px a standing piece's drawn base stands above its picture's bottom edge, at the base's
+ * higher end, for art whose base is a slanted ground line. Tiny Speck's mountain_blue_1 (1648 x 550) slopes from
+ * the picture's bottom at its middle up to y 478 at its left foot, 71 px over the edge; our recipes stand it at
+ * y 470 in the farthest layer of 20 home looks (the default street and yard among them), so where the hills in
+ * front part, a wedge of the mountain hung over the sky with its flat underside showing, about 30 px over the
+ * ground strip G954 drew from the picture's bottom (Austin 2026-12-13, a 2000 x 1320 window; live v0.107.0 too).
+ * The strip now starts at the base's higher end. Measured on assets-src/decos/groddle (tests/g954-landscape-standing.test.js
+ * measures it again).
+ */
+export const ART_BASE_LIFT = Object.freeze({ mountain_blue_1: 71 });
+
+/** A standing piece's base lift (ART_BASE_LIFT) in recipe px at its scale. */
+function artBaseLift(item) {
+  const lift = ART_BASE_LIFT[item?.s];
+  return lift ? lift * (Number(item.scale) || 0) : 0;
 }
 
 /**
