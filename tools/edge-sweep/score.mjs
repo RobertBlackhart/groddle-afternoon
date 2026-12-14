@@ -664,3 +664,26 @@ export function holeScore(a, b, sky, geo) {
 export const SLAB_MIN_W = 48;
 export const SLAB_MIN_H = 32;
 export const slabDefect = (slab) => Boolean(slab?.back && slab.back.w >= SLAB_MIN_W && slab.back.h >= SLAB_MIN_H && slab.back.area >= SLAB_MIN_W * SLAB_MIN_H);
+
+/**
+ * UPPER TIERS (#1297): on tall streets (H >= TALL_STREET_H) the ground-tier sweep stands near the
+ * bottom walk line and never frames upper ledges. Pure helper: distinct walkable upper-tier y heights
+ * (above `groundY - UPPER_TIER_MIN_ABOVE`, spaced at least `UPPER_TIER_GAP` px apart, preferring
+ * platforms reaching furthest right in each band).
+ */
+export const TALL_STREET_H = 1400;
+export const UPPER_TIER_MIN_ABOVE = 400;
+export const UPPER_TIER_GAP = 500;
+export function upperTierYs(plats, H, groundY) {
+  if (!(H >= TALL_STREET_H)) return [];
+  const walkable = (plats || [])
+    .filter((p) => p && p.pcPerm !== 1 && p.pcPerm !== 0 && Math.abs(p.x2 - p.x1) >= 1)
+    .map((p) => ({ xMax: Math.max(p.x1, p.x2), y: Math.round((p.y1 + p.y2) / 2) }))
+    .filter((p) => p.y >= 100 && p.y < groundY - UPPER_TIER_MIN_ABOVE);
+  walkable.sort((a, b) => b.xMax - a.xMax || a.y - b.y);
+  const tiers = [];
+  for (const p of walkable) {
+    if (tiers.every((t) => Math.abs(t - p.y) >= UPPER_TIER_GAP)) tiers.push(p.y);
+  }
+  return tiers.sort((a, b) => a - b);
+}

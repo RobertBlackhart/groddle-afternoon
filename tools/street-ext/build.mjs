@@ -652,6 +652,8 @@ export function cutJoinLift(pieces, lw, P, gy, fallback = 0, alphaOf = spriteAlp
 export const STRADDLE_RUN = 20;
 /** STRADDLE: rows are read every this many px. */
 export const STRADDLE_CELL = 2;
+/** UPPER STRADDLE (#1297): tall streets whose upper tiers sit above the ground-tier edge sweep. */
+export const UPPER_STRADDLE_H = 1400;
 /** COVER: a copy this much hidden in the street (its part that shows past the end) needs its cover along. */
 export const COVER_HIDDEN = 0.6;
 
@@ -828,6 +830,23 @@ export function straddleKeep(copies, own, lw, alphaOf = spriteAlpha, colourOf = 
     cross = cross.filter((_, i) => i !== worst);
   }
   return copies.filter((c) => !gone.has(c));
+}
+
+/**
+ * PURE (UPPER STRADDLE, #1297): on tall streets (H >= UPPER_STRADDLE_H), the edge sweep reads the
+ * bottom walk tier only, so upper-tier copies reaching back over the end clip (lw) into open air
+ * slipped past the gate and stood vertically sliced (Kaiya Kit's alakol_beach_1 ledge and tall
+ * siblings). Runs STRADDLE on copies strictly above the ground band (y1 < lgy - GROUND_BAND) while
+ * leaving every ground-tier copy, lift, and backstop untouched.
+ */
+export function upperStraddleKeep(copies, own, lw, lgy, alphaOf = spriteAlpha) {
+  const ceiling = lgy - GROUND_BAND;
+  const upper = copies.filter((c) => c.p.box.y1 + (c.y - c.p.at.y) < ceiling);
+  if (!upper.length) return copies;
+  const kept = new Set(straddleKeep(upper, own, lw, alphaOf));
+  if (kept.size === upper.length) return copies;
+  const upperSet = new Set(upper);
+  return copies.filter((c) => !upperSet.has(c) || kept.has(c));
 }
 
 /** PURE (COVER): the share of `box` under the union of `fronts` (boxes), on a 10 x 10 grid. */
@@ -1057,6 +1076,9 @@ export function buildExtension(street, { available = null, extW = STREET_EXT_W, 
       decos = straddleKeep(decos, all, lw, alphaOf, mend ? colourOf : null, seam ? SEAM_NEAR : 0);
       // COVER: what the street hides stays hidden.
       decos = coverKeep(decos, all, lw, cover ? alphaOf : null);
+    } else if (H >= UPPER_STRADDLE_H) {
+      // UPPER STRADDLE (#1297): no upper-tier copy sliced at the clip against open air on tall streets.
+      decos = upperStraddleKeep(decos, all, lw, lgy, alphaOf);
     }
     if (!decos.length) continue;
     if (cuts) cutLayers.push(layer.id);

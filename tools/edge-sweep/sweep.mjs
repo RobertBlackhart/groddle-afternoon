@@ -31,7 +31,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { edgeDefects, endClipX, knownFor, scoreEdge, slabDefect, slabScore } from './score.mjs';
+import { edgeDefects, endClipX, knownFor, scoreEdge, slabDefect, slabScore, upperTierYs } from './score.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const GAME = resolve(String(process.argv.find((a) => a.startsWith('--game='))?.slice(7) || ROOT));
@@ -174,7 +174,9 @@ function standAt(tsid, back = STAND_BACK[0]) {
   const street = JSON.parse(readFileSync(join(ROOT, 'public/assets/streets', `${tsid}.json`), 'utf8'));
   const W = street.bounds.r - street.bounds.l;
   const H = street.bounds.b - street.bounds.t;
-  return { W, x: W - back, y: R.edgeMirrorGroundY(platformsScreen(street), 'right', H) - 20 };
+  const plats = platformsScreen(street);
+  const groundY = R.edgeMirrorGroundY(plats, 'right', H);
+  return { W, H, x: W - back, y: groundY - 20, tiers: upperTierYs(plats, H, groundY) };
 }
 
 // --port: the lane's own port (lane rules); 0 picks a free one.
@@ -454,9 +456,52 @@ try {
               execFileSync('magick', ['png:-', '-crop', `${Math.round((vw - clipX) * dpr)}x${Math.round(vh * dpr)}+${Math.round(clipX * dpr)}+0`, '+repage', '-resize', `${vw - clipX}x${vh}!`, '-quality', '70', join(out, 'ends', `${st.tsid}.noback.jpg`)], { input: Buffer.from(backPng, 'base64') });
             } catch { /* the picture is a review aid only */ }
           }
+          // UPPER TIERS (#1297): with --upper, tall streets (H >= TALL_STREET_H) also score their upper tiers.
+          let upperTiers = null;
+          if (args.upper && at.tiers.length) {
+            upperTiers = [];
+            for (const tierY of at.tiers) {
+              if (noAvatar) await tab.evaluate(() => window.edgeSweepNoAvatar(false));
+              await tab.evaluate(([x, y]) => window.groddleQA.placeAvatar(x, y), [at.x, tierY - 20]);
+              await tab.waitForFunction(() => {
+                const f = window.groddleQA?.cameraFrame?.();
+                return f?.rest?.x && f?.rest?.y;
+              }, null, { timeout: 6_000 }).catch(() => {});
+              await tab.waitForTimeout(200);
+              if (noAvatar) await tab.evaluate(() => window.edgeSweepNoAvatar(true));
+              await tab.waitForTimeout(120);
+              const tPng = (await tab.screenshot()).toString('base64');
+              const tScore = await tab.evaluate(async ({ png, W, groundY, src }) => {
+                const scoreEdge = (0, eval)(src);
+                const f = window.groddleQA.cameraFrame();
+                const rect = document.querySelector('canvas').getBoundingClientRect();
+                const scale = rect.width / f.viewW;
+                const dpr = window.devicePixelRatio;
+                const toX = (x) => (rect.left + (x - f.camX) * scale) * dpr;
+                const toY = (y) => (rect.top + (y - f.camY) * scale) * dpr;
+                const img = new Image();
+                img.src = `data:image/png;base64,${png}`;
+                await img.decode();
+                const cv = new OffscreenCanvas(img.width, img.height);
+                const g = cv.getContext('2d');
+                g.drawImage(img, 0, 0);
+                const data = g.getImageData(0, 0, img.width, img.height);
+                return scoreEdge(data, {
+                  endX: toX(W),
+                  stripX1: rect.right * dpr - 1,
+                  y0: rect.top * dpr,
+                  y1: rect.bottom * dpr,
+                  ext: Boolean(window.groddleQA.streetExt?.()?.drawn),
+                  groundY: toY(groundY),
+                });
+              }, { png: tPng, W: at.W, groundY: tierY, src: scoreSrc });
+              await tab.screenshot({ path: join(out, 'ends', `${st.tsid}.tier${tierY}.jpg`), type: 'jpeg', quality: 70, scale: 'css', clip: { x: clipX, y: 0, width: vw - clipX, height: vh } });
+              upperTiers.push({ y: tierY, score: tScore });
+            }
+          }
           // The end's picture as scored (no avatar), then the avatar back.
           if (noAvatar) await tab.evaluate(() => window.edgeSweepNoAvatar(false));
-          scores[st.tsid] = { label: st.label, hub: st.hub, ...res, ...(noAvatar ? { noAvatar: true } : {}) };
+          scores[st.tsid] = { label: st.label, hub: st.hub, ...res, ...(upperTiers ? { upperTiers } : {}), ...(noAvatar ? { noAvatar: true } : {}) };
         } catch (e) {
           if (e === LATER) {
             todo.unshift(st);
