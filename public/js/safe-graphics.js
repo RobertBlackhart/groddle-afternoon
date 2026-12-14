@@ -48,6 +48,16 @@ export function resolveSafeGraphics({ stored = 'off', param = null } = {}) {
   return { active: mode === 'auto' || mode === 'on', mode };
 }
 
+/**
+ * PURE (#1000): whether the safe-graphics top banner should show at boot.
+ * Shows when safe mode started automatically after a graphics loss ('auto') or via ?safegfx=1 ('param'),
+ * never when the player explicitly turned it on or dismissed the auto banner ('on') so they are not
+ * nudged back into full graphics on every login.
+ */
+export function shouldShowSafeGraphicsBanner({ active = false, mode = 'off' } = {}) {
+  return Boolean(active) && (mode === 'auto' || mode === 'param');
+}
+
 export function loadSafeGraphics(storage) {
   try {
     return parseSafeGraphics(storage?.getItem(SAFE_GRAPHICS_STORAGE_KEY) ?? null);

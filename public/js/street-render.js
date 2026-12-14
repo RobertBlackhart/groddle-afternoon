@@ -4761,7 +4761,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
       const extColour = colourFilter(PIXI, layer.filters);
       if (extColour) ext.filters = [extColour];
       for (const deco of extList) placeDeco(deco, ext);
-      if (blur > 0 && opts.renderer) bakeBlurredLayer(ext, blur, extColour, blurState);
+      if (!safeMode && blur > 0 && opts.renderer) bakeBlurredLayer(ext, blur, extColour, blurState);
       else if (extColour && opts.renderer) bakeLayerColour(PIXI, opts.renderer, ext, extColour, recolourCache);
       ext.inFront = lc.inFront;
       const lw = parallax ? layer.w : W;

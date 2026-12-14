@@ -51,6 +51,7 @@ const CPU_CANVAS_FILES = [
   'public/js/features/spirit-loneliness-feature.js',
   'public/js/trant-looks.js',
   'public/js/apartment-tower-look.js',
+  'public/js/avatar-compositor.js',
 ];
 
 describe('#1000 no SVG-rasterising or big-texture 2D canvas is GPU-backed', () => {

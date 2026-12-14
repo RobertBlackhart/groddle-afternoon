@@ -167,6 +167,7 @@ describe('#1000 simple graphics in Chrome', { skip: !chromium && 'no Playwright'
           fallback: c.dataset.rendererFallback,
           choice: c.dataset.rendererChoice,
           simple: c.dataset.simpleGraphics,
+          lite: c.dataset.liteMemory,
           stored: localStorage.getItem('groddle.simpleGraphics'),
           offered: c.dataset.simpleGraphicsOffered,
           offerShown: Boolean(lost && !lost.hidden && lost.querySelector('.context-lost-simple') && !lost.querySelector('.context-lost-simple').hidden),
@@ -182,6 +183,7 @@ describe('#1000 simple graphics in Chrome', { skip: !chromium && 'no Playwright'
       await page.keyboard.up('ArrowRight');
       let s = await state();
       assert.equal(s.renderer, 'canvas');
+      assert.equal(s.lite, '1');
       assert.equal(s.fallback, '0');
       assert.equal(s.choice, 'param');
       assert.equal(s.simple, '0', 'a link, not the setting');
@@ -213,6 +215,7 @@ describe('#1000 simple graphics in Chrome', { skip: !chromium && 'no Playwright'
       assert.equal(s.renderer, 'canvas');
       assert.equal(s.choice, 'setting');
       assert.equal(s.simple, '1');
+      assert.equal(s.lite, '1');
       assert.equal(s.fallback, '0');
 
       // 4. Settings shows it on; off, then its reload, and the game is back on the graphics card.

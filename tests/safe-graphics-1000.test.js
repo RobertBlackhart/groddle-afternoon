@@ -169,15 +169,26 @@ describe('#1000 safe graphics mode state, caps and UI', () => {
     const manual = safe.mountSafeGraphicsBanner(doc2, { mode: 'on' });
     manual.show();
     assert.equal(doc2.gameRoot.children[0].children[1].textContent, safe.SAFE_GRAPHICS_MANUAL_TEXT);
+
+    assert.equal(safe.shouldShowSafeGraphicsBanner({ active: true, mode: 'auto' }), true);
+    assert.equal(safe.shouldShowSafeGraphicsBanner({ active: true, mode: 'param' }), true);
+    assert.equal(safe.shouldShowSafeGraphicsBanner({ active: true, mode: 'on' }), false, 'manual/dismissed safe graphics stays quiet on login');
+    assert.equal(safe.shouldShowSafeGraphicsBanner({ active: false, mode: 'off' }), false);
   });
 
   it('wired into game.js, street-render.js, Modern Settings and Classic Preferences', () => {
     const game = read('public/game.js');
     assert.match(game, /armSafeGraphicsAfterLoss\(\{ activeAtBoot: SAFE_GRAPHICS \}\)/);
     assert.match(game, /disarmSafeGraphicsOnRecover\(\)/);
-    assert.match(game, /safeMode: SAFE_GRAPHICS,/);
+    assert.match(game, /safeMode: SAFE_GRAPHICS \|\| CANVAS_CHOSEN,/);
+    assert.match(game, /safe: SAFE_GRAPHICS \|\| CANVAS_CHOSEN \}\);/);
+    assert.match(game, /shouldShowSafeGraphicsBanner\(SAFE_BOOT\)/);
+    assert.match(game, /if \(SAFE_BOOT\.mode === 'auto'\) setSafeGraphics\(true\);/);
     assert.match(game, /mountSafeGraphicsBanner\(/);
-    assert.match(read('public/js/street-render.js'), /const safeMode = Boolean\(opts\.safeMode\);/);
+    const sr = read('public/js/street-render.js');
+    assert.match(sr, /const safeMode = Boolean\(opts\.safeMode\);/);
+    assert.match(sr, /if \(!safeMode && blur > 0 && opts\.renderer\) bakeBlurredLayer\(lc,/);
+    assert.match(sr, /if \(!safeMode && blur > 0 && opts\.renderer\) bakeBlurredLayer\(ext,/);
     assert.match(read('public/js/ui/settings-window.js'), /data: \{ safeGraphicsControl: 'settings' \}/);
     assert.match(read('public/js/classic/classic-prefs.js'), /'data-safe-graphics-control': 'prefs'/);
   });

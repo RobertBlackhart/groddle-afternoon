@@ -47,6 +47,14 @@ function pathOf(src, id, i, d) {
 }
 
 /** Bitmap fills recoloured by a colour matrix (the skin texture), bounded LRU (24 MB). */
+/**
+ * #1000: a CPU-backed 2D context (willReadFrequently) so painting avatar sheets never races
+ * Chromium's Skia GPU process on cold startup (Intel D3D11 SharedContextState context loss).
+ */
+function cpu2d(canvas) {
+  return canvas.getContext('2d', { willReadFrequently: true }) || canvas.getContext('2d');
+}
+
 const TINT_CACHE_BUDGET = 24 * 1024 * 1024;
 const tintCache = new Map();
 let tintCacheBytes = 0;
@@ -62,7 +70,7 @@ function tintedBitmap(img, cm, key) {
   const c = document.createElement('canvas');
   c.width = img.width;
   c.height = img.height;
-  const g = c.getContext('2d', { willReadFrequently: true }) || c.getContext('2d');
+  const g = cpu2d(c);
   g.drawImage(img, 0, 0);
   const data = g.getImageData(0, 0, c.width, c.height);
   const px = data.data;
@@ -130,7 +138,7 @@ function paintBlended(ctx, group, sources, base, depth) {
   const h = y1 - y0;
   if (w <= 0 || h <= 0) return;
   const layer = layerCanvas(depth, w, h);
-  const lctx = layer.getContext('2d');
+  const lctx = cpu2d(layer);
   lctx.setTransform(1, 0, 0, 1, 0, 0);
   lctx.clearRect(0, 0, w, h);
   paintItems(lctx, group.items, sources, mul([1, 0, 0, 1, -x0, -y0], base), depth + 1);
@@ -512,7 +520,7 @@ function standSoleRow(prep, stand) {
     const c = document.createElement('canvas');
     c.width = w;
     c.height = h;
-    const ctx = c.getContext('2d', { willReadFrequently: true });
+    const ctx = cpu2d(c);
     paintItems(ctx, drawListFor(prep, 801), prep.sources, [1, 0, 0, 1, -left, -top]);
     const px = ctx.getImageData(0, 0, w, h).data;
     let bottom = -1;
@@ -540,7 +548,7 @@ export function avatarBakeScaleFor(dpr, stageScale = 1) {
 export function paintSheet(prep, layout, scale, canvas = document.createElement('canvas')) {
   canvas.width = layout.cols * layout.fw * scale;
   canvas.height = layout.rows * layout.fh * scale;
-  const ctx = canvas.getContext('2d');
+  const ctx = cpu2d(canvas);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   layout.frames.forEach((fn, k) => {
     const cx = (k % layout.cols) * layout.fw * scale;
@@ -563,7 +571,7 @@ export function paintSheet(prep, layout, scale, canvas = document.createElement(
 export async function paintSheetSpread(prep, layout, scale, { budgetMs = 4, canvas = document.createElement('canvas'), stats = null } = {}) {
   canvas.width = layout.cols * layout.fw * scale;
   canvas.height = layout.rows * layout.fh * scale;
-  const ctx = canvas.getContext('2d');
+  const ctx = cpu2d(canvas);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   let t0 = performance.now();
   for (let k = 0; k < layout.frames.length; k++) {
@@ -645,7 +653,7 @@ export function paintPreview(prep, canvas, swfFrame = 801, { pad = 6, flip = fal
   const w = canvas.width;
   const h = canvas.height;
   const s = Math.min((w - 2 * pad) / (b[2] - b[0]), (h - 2 * pad) / (b[3] - b[1]));
-  const ctx = canvas.getContext('2d');
+  const ctx = cpu2d(canvas);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, w, h);
   const tx = w / 2 - ((b[0] + b[2]) / 2) * s * (flip ? -1 : 1);
@@ -681,7 +689,7 @@ export async function bakeLook(prep, scale, { onSheet, budgetMs = 0, stats = nul
     const warm = document.createElement('canvas');
     warm.width = 1;
     warm.height = 1;
-    paintItems(warm.getContext('2d'), stand, prep.sources, [1, 0, 0, 1, 0, 0]);
+    paintItems(cpu2d(warm), stand, prep.sources, [1, 0, 0, 1, 0, 0]);
     const warmed = performance.now();
     await new Promise((r) => setTimeout(r, 0));
     const t2 = performance.now();

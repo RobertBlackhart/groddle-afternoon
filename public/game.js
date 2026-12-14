@@ -1302,7 +1302,7 @@ import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?
 import { installCanvasColourTint } from './js/canvas-colour-matrix.js?v=48383719';
 import { formatLossDiagnostics, watchGraphicsLoss } from './js/graphics-loss.js?v=356d8415';
 import { CONTEXT_LOST_TEXT, createContextLossWatch, markRendererFallbackShown, mountContextLostCard, rendererBackend, rendererFallbackDue, rendererFallbackHtml, RENDERER_FALLBACK_DELAY_MS, RENDERER_FALLBACK_MS, rendererFellBack, sessionStore } from './js/renderer-fallback.js?v=1476a0a0';
-import { armSafeGraphicsAfterLoss, disarmSafeGraphicsOnRecover, mountSafeGraphicsBanner, onSafeGraphicsChange, reloadWithSafeGraphicsPreference, resolveSafeGraphics, safeGraphicsMode, setSafeGraphics } from './js/safe-graphics.js?v=8a117bb6';
+import { armSafeGraphicsAfterLoss, disarmSafeGraphicsOnRecover, mountSafeGraphicsBanner, onSafeGraphicsChange, reloadWithSafeGraphicsPreference, resolveSafeGraphics, safeGraphicsMode, setSafeGraphics, shouldShowSafeGraphicsBanner } from './js/safe-graphics.js?v=8a117bb6';
 import { SIMPLE_GRAPHICS_OFFER_LABEL, SIMPLE_GRAPHICS_OFFER_TEXT, reloadWithRendererPreference, rendererChoice, setSimpleGraphics, simpleGraphicsOffer, simpleGraphicsOn } from './js/simple-graphics.js?v=578f2cc9';
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=737aa80a';
@@ -2575,10 +2575,10 @@ const RENDER_CAP = resolutionCap({ device: window.GRODDLE_DEVICE, density: new U
 // LITE GRAPHICS (2026-12-06): the same mode as a setting on any device, Off / On / Auto (Auto: the phone gate).
 // It applies at once: sheets loaded from then on, and every street trip after it (the wake goes in on first use).
 const liteParam = new URLSearchParams(location.search).get('lite');
-let LITE_MEMORY = liteMemory({ phone: TOUCH_PHONE, param: liteParam, pref: liteGraphicsChoice(), safe: SAFE_GRAPHICS });
+let LITE_MEMORY = liteMemory({ phone: TOUCH_PHONE, param: liteParam, pref: liteGraphicsChoice(), safe: SAFE_GRAPHICS || CANVAS_CHOSEN });
 setLazySheets(LITE_MEMORY);
 onLiteGraphicsChange((pref) => {
-  LITE_MEMORY = liteMemory({ phone: TOUCH_PHONE, param: liteParam, pref, safe: SAFE_GRAPHICS });
+  LITE_MEMORY = liteMemory({ phone: TOUCH_PHONE, param: liteParam, pref, safe: SAFE_GRAPHICS || CANVAS_CHOSEN });
   setLazySheets(LITE_MEMORY);
   if (LITE_MEMORY && app?.renderer) textureUrls.installLazyWake(app.renderer);
   if (app?.canvas) app.canvas.dataset.liteMemory = LITE_MEMORY ? '1' : '0';
@@ -31607,8 +31607,8 @@ async function enterStreet(tsid, opts = {}) {
     streetView: true,
     // #570: sign decos print their words (js/deco-sign.js), unless a feature prints this street's itself.
     signWords: !features.query('printsSignWords', data),
-    // #1000 safe graphics mode: skip sharp SVG copies, vector timelines and GPU blur-tile bakes.
-    safeMode: SAFE_GRAPHICS,
+    // #1000 safe & simple graphics: skip sharp SVG copies, vector timelines and GPU blur-tile bakes.
+    safeMode: SAFE_GRAPHICS || CANVAS_CHOSEN,
     // G663 (lite mode): a deco drawn within its usual file's texels never takes a big sharp copy.
     ...(LITE_MEMORY ? { liteScale: () => app?.renderer?.resolution || 1 } : {}),
   });
@@ -39649,13 +39649,17 @@ async function main() {
   // when the setting drew it with Canvas 2D (Settings' reload note compares it).
   app.canvas.dataset.rendererChoice = RENDERER_CHOICE.reason;
   app.canvas.dataset.simpleGraphics = CANVAS_CHOSEN && RENDERER_CHOICE.reason === 'setting' ? '1' : '0';
-  // #1000: if started in safe graphics mode, show a non-modal banner with a one-click restore button.
-  if (SAFE_GRAPHICS) {
+  // #1000: if started automatically in safe graphics mode (or ?safegfx=1), show a non-modal banner with a
+  // one-click restore button. Dismissing it keeps safe graphics on quietly ('on') for future logins.
+  if (shouldShowSafeGraphicsBanner(SAFE_BOOT)) {
     const safeBanner = mountSafeGraphicsBanner(document, {
       mode: SAFE_BOOT.mode,
       onRestore: () => {
         setSafeGraphics(false);
         reloadWithSafeGraphicsPreference(location);
+      },
+      onDismiss: () => {
+        if (SAFE_BOOT.mode === 'auto') setSafeGraphics(true);
       },
     });
     safeBanner.show();
