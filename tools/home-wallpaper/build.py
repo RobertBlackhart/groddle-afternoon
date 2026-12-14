@@ -11,7 +11,9 @@ The original client drew a house interior from three SWF bundles in tinyspeck/gl
 GameServerJS says which piece goes where (inc_data_homes.js configs, locations/inc_homes.js and
 locations/tower.js placed sizes). The client stretched each piece's SWF stage onto its placed
 w x h, so every piece is rendered once with FFDec (zoom 4) and resampled (Lanczos) onto 2x and
-3x its placed size. A correction to that render, recorded in the piece's plan row:
+3x its placed size. Two corrections to that render, each recorded in the piece's plan row:
+- `blends`: a blended child inside a blended sprite is drawn the way Flash drew it, where FFDec
+  draws it black (resolve_nested_blends; Marble Floor); a nested blend it cannot place refuses the build.
 - `underlay`: a bitmap the published SWF lost is drawn under the render from Tiny Speck's FLA in
   glitch-locations/source (UNDERLAYS; Unfinished Flooring's swatch).
 
@@ -31,7 +33,7 @@ Usage (python3.11 has numpy + Pillow; FFDec needs Java 21; cwebp 1.6; node for t
 Glitch-locations and GameServerJS are data only: SWFs are read by FFDec, configs are evaluated in an
 empty node vm, nothing from either is executed otherwise.
 """
-import argparse, csv, hashlib, json, os, re, shutil, subprocess, sys, time
+import argparse, csv, hashlib, json, os, re, shutil, struct, subprocess, sys, time
 
 import numpy as np
 from PIL import Image
@@ -242,6 +244,203 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+# ---------- blend modes FFDec draws wrong ----------
+
+BLEND_NAMES = {0: 'normal', 1: 'normal', 2: 'layer', 3: 'multiply', 4: 'screen', 5: 'lighten', 6: 'darken',
+               7: 'difference', 8: 'add', 9: 'subtract', 10: 'invert', 11: 'alpha', 12: 'erase', 13: 'overlay',
+               14: 'hardlight'}
+SHAPE_TAGS = (2, 22, 32, 83)
+
+
+def _filters_end(b, p):
+    """Offset just past a PlaceObject3 FILTERLIST starting at p."""
+    n = b[p]
+    p += 1
+    for _ in range(n):
+        fid = b[p]
+        p += 1
+        if fid == 0: p += 23                  # drop shadow
+        elif fid == 1: p += 9                 # blur
+        elif fid == 2: p += 15                # glow
+        elif fid == 3: p += 27                # bevel
+        elif fid in (4, 7): p += 1 + 5 * b[p] + 19   # gradient glow / bevel
+        elif fid == 5: p += 2 + 8 + 4 * b[p] * b[p + 1] + 4 + 1   # convolution
+        elif fid == 6: p += 80                # colour matrix
+        else: raise ValueError(f'filter {fid}')
+    return p
+
+
+def _place(b, code, q):
+    """A PlaceObject2 (26) / PlaceObject3 (70) whose data starts at q: depth, char, matrix
+    (a, b, c, d, tx, ty in px), clip depth, blend mode and the offset of the blend byte."""
+    f1 = b[q]
+    f2 = b[q + 1] if code == 70 else 0
+    p = q + (2 if code == 70 else 1)
+    rec = {'depth': struct.unpack_from('<H', b, p)[0], 'char': None, 'm': (1, 0, 0, 1, 0, 0),
+           'clip': None, 'blend': 'normal', 'blend_at': None, 'filters': bool(f2 & 0x01)}
+    p += 2
+    if code == 70 and (f2 & 0x08 or (f2 & 0x10 and f1 & 0x02)):
+        p = b.index(0, p) + 1
+    if f1 & 0x02:
+        rec['char'] = struct.unpack_from('<H', b, p)[0]
+        p += 2
+    if f1 & 0x04:
+        r = swfinfo._Bits(b, p)
+        sg = lambda n: (lambda v: v - (1 << n) if n and v >> (n - 1) else v)(r.u(n))
+        sx = sy = 1.0
+        r0 = r1 = 0.0
+        if r.u(1):
+            n = r.u(5); sx, sy = sg(n) / 65536, sg(n) / 65536
+        if r.u(1):
+            n = r.u(5); r0, r1 = sg(n) / 65536, sg(n) / 65536
+        n = r.u(5)
+        tx, ty = sg(n) / 20, sg(n) / 20
+        rec['m'] = (sx, r0, r1, sy, tx, ty)
+        p = r.end()
+    if f1 & 0x08:
+        r = swfinfo._Bits(b, p)
+        ha, hm, n = r.u(1), r.u(1), r.u(4)
+        r.u(4 * n * (ha + hm))
+        p = r.end()
+    if f1 & 0x10: p += 2
+    if f1 & 0x20: p = b.index(0, p) + 1
+    if f1 & 0x40:
+        rec['clip'] = struct.unpack_from('<H', b, p)[0]
+        p += 2
+    if code == 70:
+        if f2 & 0x01:
+            p = _filters_end(b, p)
+        if f2 & 0x02:
+            rec['blend'] = BLEND_NAMES.get(b[p], str(b[p]))
+            rec['blend_at'] = p
+    return rec
+
+
+def _rect(b, p):
+    nb = b[p] >> 3
+    r = swfinfo._Bits(b, p)
+    r.u(5)
+    v = []
+    for _ in range(4):
+        x = r.u(nb)
+        v.append((x - (1 << nb) if nb and x >> (nb - 1) else x) / 20)
+    return v[0], v[2], v[1], v[3]   # x0, y0, x1, y1
+
+
+def swf_display(body):
+    """(bounds {shape id: (x0, y0, x1, y1)}, sprites {sprite id: [placement]}, root [placement])
+    of an uncompressed SWF body (first frame only: the wallpaper pieces are one-frame SWFs)."""
+    bounds, sprites, root = {}, {}, []
+
+    def walk(start, end, into):
+        done = False
+        for code, q, ln in _top_tags(body, start, end):
+            if code in SHAPE_TAGS:
+                bounds[struct.unpack_from('<H', body, q)[0]] = _rect(body, q + 2)
+            elif code == 39:
+                kids = []
+                walk(q + 4, q + ln, kids)
+                sprites[struct.unpack_from('<H', body, q)[0]] = kids
+            elif code in (26, 70) and not done and body[q] & 0x02:
+                into.append(_place(body, code, q))
+            elif code == 1:
+                done = True
+
+    walk(swfinfo.rect_len(body) + 4, len(body), root)
+    return bounds, sprites, root
+
+
+def _top_tags(body, start, end):
+    """(code, data offset, length) of the tags in body[start:end], not descending into sprites."""
+    p = start
+    while p < end:
+        h = struct.unpack_from('<H', body, p)[0]
+        p += 2
+        code, ln = h >> 6, h & 0x3f
+        if ln == 0x3f:
+            ln = struct.unpack_from('<I', body, p)[0]
+            p += 4
+        yield code, p, ln
+        if code == 0:
+            return
+        p += ln
+
+
+def char_bounds(cid, bounds, sprites, seen=()):
+    """Bounding box of character `cid` (a shape, or a sprite's drawn children), None if unknown."""
+    if cid in bounds:
+        return bounds[cid]
+    if cid not in sprites or cid in seen:
+        return None
+    box = None
+    for k in sprites[cid]:
+        if k['clip']:
+            continue
+        kb = char_bounds(k['char'], bounds, sprites, seen + (cid,))
+        if kb is None:
+            return None
+        kb = _moved(kb, k['m'])
+        box = kb if box is None else (min(box[0], kb[0]), min(box[1], kb[1]), max(box[2], kb[2]), max(box[3], kb[3]))
+    return box
+
+
+def _overlap(p, q):
+    return min(p[2], q[2]) - max(p[0], q[0]) > 0.01 and min(p[3], q[3]) - max(p[1], q[1]) > 0.01
+
+
+def resolve_nested_blends(body):
+    """A sprite placed with a blend mode (multiply, overlay...) is drawn on its own transparent
+    layer first, then blended down as one. A child inside it that has a blend mode of its own
+    blends with that layer: where nothing of the layer is under the child yet (no earlier sibling
+    overlaps it), Flash blends against transparent and the child draws as it is (the blend mixes
+    in by the backdrop's alpha, which is 0). FFDec draws such a child black instead (overlay over
+    nothing), and the black then multiplies down: Marble Floor rendered near-black, a multiply
+    layer of overlay-blended marble bitmaps over the white marble base (marble_floor and
+    marble_floor_left, the only nested blends in home_wallpaper.swf).
+    Returns (patched body or None, notes): those children's blend set to normal, which is what
+    Flash drew. A blended child over an earlier sibling, or one with filters, is not handled:
+    SystemExit, so a new piece of that shape is never shipped from FFDec's guess."""
+    bounds, sprites, root = swf_display(body)
+    out = bytearray(body)
+    notes = []
+
+    def visit(places, owner):
+        for pl in places:
+            if pl['char'] not in sprites:
+                continue
+            kids = sprites[pl['char']]
+            if pl['blend'] not in ('normal', 'layer'):
+                fixed = []
+                for k in kids:
+                    if k['blend'] in ('normal', 'layer') or k['clip']:
+                        continue
+                    if k['filters']:
+                        raise SystemExit(f'{owner}: sprite {pl["char"]} ({pl["blend"]}) holds a {k["blend"]} child with filters')
+                    kb = char_bounds(k['char'], bounds, sprites)
+                    under = [s for s in kids if not s['clip'] and s['depth'] < k['depth']]
+                    for s in under:
+                        sb = char_bounds(s['char'], bounds, sprites)
+                        if kb is None or sb is None or _overlap(_moved(kb, k['m']), _moved(sb, s['m'])):
+                            raise SystemExit(f'{owner}: sprite {pl["char"]} ({pl["blend"]}) holds a {k["blend"]} child '
+                                             f'(char {k["char"]}) over another: a nested blend build.py does not handle')
+                    out[k['blend_at']] = 1
+                    fixed.append(k['blend'])
+                if fixed:
+                    notes.append(f'sprite {pl["char"]} ({pl["blend"]}): {len(fixed)} {"/".join(sorted(set(fixed)))} '
+                                 'children over its empty layer drawn normal')
+            visit(kids, owner)
+
+    visit(root, 'root')
+    return (bytes(out) if notes else None), notes
+
+
+def _moved(box, m):
+    a, b_, c, d, tx, ty = m
+    xs = [a * x + c * y + tx for x in (box[0], box[2]) for y in (box[1], box[3])]
+    ys = [b_ * x + d * y + ty for x in (box[0], box[2]) for y in (box[1], box[3])]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
 def run_ffdec(*args):
     r = ffdec.run(args, heap='4g', capture_output=True, text=True)
     return r.returncode
@@ -445,6 +644,13 @@ def build(args):
         meta['swf_sha'] = sha(data)[:16]
         meta['stage'] = swfinfo.read(path)['stage']
         meta['frames'] = swfinfo.read(path)['frames']
+        patched, notes = resolve_nested_blends(swfinfo.swf_body(path)[0])
+        if patched:
+            meta['blends'] = '; '.join(notes)
+            path = os.path.join(work, 'blends', piece + '.swf')
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            ver = open(bins[meta['bundle']][piece], 'rb').read()[3]
+            open(path, 'wb').write(b'FWS' + bytes([ver]) + struct.pack('<I', len(patched) + 8) + patched)
         if piece in UNDERLAYS:
             meta['underlay'] = underlay(piece)[1]
         old = plan['pieces'].get(piece)
@@ -452,7 +658,7 @@ def build(args):
             if old:
                 continue
         if not args.force and old and old.get('swf_sha') == meta['swf_sha'] and old.get('size') == meta['size'] \
-                and old.get('underlay') == meta.get('underlay') \
+                and old.get('blends') == meta.get('blends') and old.get('underlay') == meta.get('underlay') \
                 and os.path.exists(os.path.join(OUT, piece + '@2x.webp')):
             continue
         todo.append((piece, path))

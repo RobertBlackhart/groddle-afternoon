@@ -1,6 +1,11 @@
 /**
  * Home finishes look like their swatches (audit of every finish, 2026-12-13).
  *
+ * - Marble Floor (55 credits) shipped near-black: its SWF puts a multiply layer of overlay-blended
+ *   marble bitmaps over the white marble base. Flash blends a child against its layer's own
+ *   pixels, and the layer is empty under each band, so the bands draw as they are and multiply
+ *   down onto the marble; FFDec drew them black instead. tools/home-wallpaper/build.py
+ *   (resolve_nested_blends) draws them as Flash did and refuses any nested blend it cannot.
  * - Unfinished Flooring's swatch (the default floor) shipped fully transparent: the published SWF
  *   lost its bitmap, Tiny Speck's CC0 FLA keeps it (build.py UNDERLAYS).
  *
@@ -44,6 +49,11 @@ function look(piece) {
 
 const pieceOf = (value) => String(value).split(',')[0];
 
+// Largest channel gap between a floor piece's mean colour and its swatch's. Tiny Speck's own
+// shading keeps every other floor within 28 (Hellish Floor's left end); Marble Floor, shaded by its
+// multiply layer and gradient, sits near 31 and was 190 when it rendered black.
+const FLOOR_TOLERANCE = 40;
+
 describe('home finish art matches its swatch', () => {
   it('every swatch in the Decorate trays is drawn (over 90% opaque)', { skip }, () => {
     const blank = [];
@@ -60,7 +70,28 @@ describe('home finish art matches its swatch', () => {
     assert.deepEqual(blank, []);
   });
 
-  it('Unfinished Flooring has its concrete swatch', { skip }, () => {
+  it('every floor piece is close in colour to its swatch', { skip }, () => {
+    const far = [];
+    let checked = 0;
+    for (const [key, map] of Object.entries(WALLPAPER_MAPS.floors)) {
+      const swatch = look(pieceOf(map.swatch)).mean;
+      for (const [field, value] of Object.entries(map)) {
+        if (field !== 'left' && !field.startsWith('main')) continue;
+        const { mean } = look(pieceOf(value));
+        const gap = Math.max(...mean.map((v, c) => Math.abs(v - swatch[c])));
+        checked += 1;
+        if (gap > FLOOR_TOLERANCE) far.push(`${key} ${field} ${pieceOf(value)}: mean ${mean.map(Math.round)} vs swatch ${swatch.map(Math.round)}`);
+      }
+    }
+    assert.ok(checked >= 70, `${checked} floor pieces`);
+    assert.deepEqual(far, []);
+  });
+
+  it('Marble Floor is white marble, Unfinished Flooring has its concrete swatch', { skip }, () => {
+    for (const piece of ['marble_floor', 'marble_floor_left']) {
+      const { mean } = look(piece);
+      assert.ok(Math.min(...mean) > 180, `${piece}: mean ${mean.map(Math.round)}`);
+    }
     const swatch = look('starter_crappy_floor_swatch');
     assert.ok(swatch.opaque > 0.99, `starter_crappy_floor_swatch ${swatch.opaque}`);
     assert.ok(Math.min(...swatch.mean) > 150 && Math.max(...swatch.mean) < 230, `grey concrete: ${swatch.mean.map(Math.round)}`);
@@ -68,6 +99,11 @@ describe('home finish art matches its swatch', () => {
 
   it('the build plan records how each was made', () => {
     const plan = JSON.parse(readFileSync(join(root, 'tools/home-wallpaper/plan.json'), 'utf8'));
+    for (const piece of ['marble_floor', 'marble_floor_left']) {
+      assert.match(String(plan.pieces[piece].blends), /\(multiply\): 3 overlay children over its empty layer drawn normal/, piece);
+    }
+    // Only Marble Floor nests a blend in home_wallpaper.swf.
+    assert.deepEqual(Object.keys(plan.pieces).filter((p) => plan.pieces[p].blends).sort(), ['marble_floor', 'marble_floor_left']);
     assert.equal(plan.pieces.starter_crappy_floor_swatch.underlay, '84427c3b49751dd7');
   });
 });
