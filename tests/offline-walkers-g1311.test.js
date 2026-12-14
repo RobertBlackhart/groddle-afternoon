@@ -13,11 +13,11 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
 import { OFFLINE_LINE, RECONNECTING_LINE } from '../public/js/online-request.js?v=5fa7a635';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=ddcd6a51';
-import { heliKittiesFeature } from '../public/js/features/heli-kitties-feature.js?v=d6347793';
-import { crabsFeature } from '../public/js/features/crabs-feature.js?v=792004fd';
-import { fireDragonFeature } from '../public/js/features/fire-dragon-feature.js?v=074153a4';
-import { setWildlifeCatalog } from '../public/js/wildlife.js?v=f1db1fa2';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=4194de4c';
+import { heliKittiesFeature } from '../public/js/features/heli-kitties-feature.js?v=ddaec72d';
+import { crabsFeature } from '../public/js/features/crabs-feature.js?v=86fe1fa4';
+import { fireDragonFeature } from '../public/js/features/fire-dragon-feature.js?v=dfb23ac4';
+import { setWildlifeCatalog } from '../public/js/wildlife.js?v=ddf32ce4';
 import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=3587e3f2';
 import { createInventory } from '../public/js/inventory.js?v=222eac99';
 

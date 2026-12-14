@@ -19,7 +19,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { HIDDEN_EXITS } from '../public/js/hidden-exits.js?v=f05da19a';
-import { isStandable, platformsScreen, signpostNear } from '../public/js/street-model.js?v=b305b14d';
+import { isStandable, platformsScreen, signpostNear } from '../public/js/street-model.js?v=7d91398b';
 import { normalizePuzzleData, normalizePuzzleSave, stepTriggers, triggerHit } from '../public/js/puzzle-triggers.js?v=7a6034de';
 import { createEventRuntime, runLocationEvent } from '../public/js/location-events.js?v=38d93b15';
 import { endBoxes, otherWayOut, reachablePosts } from '../tools/hidden-exits/build.mjs';
@@ -187,10 +187,10 @@ describe('#997 Duodenal Browns played through the puzzle and location-event feat
     const PUB = join(ROOT, 'public');
     globalThis.fetch = async (url) => ({ ok: true, json: async () => (String(url).includes('puzzle-triggers') ? raw : JSON.parse(readFileSync(join(PUB, String(url).split('?')[0]), 'utf8'))) });
     if (typeof globalThis.window === 'undefined') globalThis.window = new EventTarget();
-    ({ puzzlesFeature: puzzles } = await import('../public/js/features/puzzles-feature.js?v=3486c4c8'));
-    ({ locationEventsFeature: events, locationEventsApi: api } = await import('../public/js/features/location-events-feature.js?v=f2727916'));
-    const { applyStreetIndex } = await import('../public/js/street-loader.js?v=7ce163c8');
-    ({ streetJobsFeature: jobs } = await import('../public/js/features/street-jobs-feature.js?v=76f116c9'));
+    ({ puzzlesFeature: puzzles } = await import('../public/js/features/puzzles-feature.js?v=19385aa9'));
+    ({ locationEventsFeature: events, locationEventsApi: api } = await import('../public/js/features/location-events-feature.js?v=22a01dae'));
+    const { applyStreetIndex } = await import('../public/js/street-loader.js?v=47a6bbe0');
+    ({ streetJobsFeature: jobs } = await import('../public/js/features/street-jobs-feature.js?v=dbd73db8'));
     applyStreetIndex(JSON.parse(readFileSync(join(PUB, 'assets/streets/index.json'), 'utf8')));
   });
 

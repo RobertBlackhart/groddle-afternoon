@@ -17,7 +17,7 @@
  * QA: window.groddleMakerDemo { notes: [words shown], api } beside the editor's groddleBuilderQA;
  * window.groddleMakerDemoSeed (set before the page loads) opens a whole map instead of the copy.
  */
-import { createDemoMapsApi, DEMO_WORDS } from './maker-demo-api.js?v=64f6b7a2';
+import { createDemoMapsApi, DEMO_WORDS } from './maker-demo-api.js?v=b732b8f5';
 
 /** The street the demo's map starts from: Hechey Track, where every new player first walks. */
 export const DEMO_STREET = Object.freeze({ tsid: 'GLI2V0UN7RD1T2J', title: 'Hechey Track Remix' });
@@ -120,7 +120,7 @@ async function boot() {
   try { Object.defineProperty(window, 'localStorage', { configurable: true, get: () => storage }); } catch { /* left as it is */ }
 
   await loadScript(PIXI_SRC);
-  const [{ DECO_TWINS }, { ensureStreetIndex }] = await Promise.all([import('../street-render.js?v=aa4d1033'), import('../street-loader.js?v=7ce163c8')]);
+  const [{ DECO_TWINS }, { ensureStreetIndex }] = await Promise.all([import('../street-render.js?v=bba65170'), import('../street-loader.js?v=47a6bbe0')]);
   const fetchJson = async (path) => {
     const r = await fetch(path);
     if (!r.ok) throw new Error(`${path}: ${r.status}`);
@@ -163,7 +163,7 @@ async function boot() {
   });
   watch.observe(root, { subtree: true, childList: true, characterData: true });
 
-  await import('./editor.js?v=f4e32551');
+  await import('./editor.js?v=a12f3ec7');
 }
 
 if (typeof document !== 'undefined' && document.querySelector) {

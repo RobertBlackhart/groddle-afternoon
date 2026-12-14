@@ -12,12 +12,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { AVATAR_BAKE_2X_MAX, avatarBakeScaleFor } from '../public/js/avatar-compositor.js?v=06a57a14';
-import { frameRef } from '../public/js/avatar-anims.js?v=d4df38a0';
-import { flierAt, flierPlan } from '../public/js/street-creatures.js?v=9d894af7';
-import { barriersScreen, resolveGround, resolveGroundY } from '../public/js/street-model.js?v=b305b14d';
-import { easeCameraAxis } from '../public/js/camera-feel.js?v=a05e704f';
-import { bakeDoorGlowTexture, bakeSignArmGlowTexture, mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=83d14132';
+import { AVATAR_BAKE_2X_MAX, avatarBakeScaleFor } from '../public/js/avatar-compositor.js?v=358255fc';
+import { frameRef } from '../public/js/avatar-anims.js?v=ac225e19';
+import { flierAt, flierPlan } from '../public/js/street-creatures.js?v=bfd6f140';
+import { barriersScreen, resolveGround, resolveGroundY } from '../public/js/street-model.js?v=7d91398b';
+import { easeCameraAxis } from '../public/js/camera-feel.js?v=b4da5b89';
+import { bakeDoorGlowTexture, bakeSignArmGlowTexture, mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=0cd50aa9';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

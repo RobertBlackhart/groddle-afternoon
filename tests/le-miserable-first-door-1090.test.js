@@ -14,8 +14,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NORMAL_BUFF, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=85ce767e';
-import { barriersScreen, platformsScreen, streetWidth, worldToScreen } from '../public/js/street-model.js?v=b305b14d';
+import { NORMAL_BUFF, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=9c30e618';
+import { barriersScreen, platformsScreen, streetWidth, worldToScreen } from '../public/js/street-model.js?v=7d91398b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));

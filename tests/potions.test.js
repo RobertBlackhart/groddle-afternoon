@@ -46,12 +46,12 @@ import {
   trantsformOutcome,
   usePotion,
 } from '../public/js/potions.js?v=4f4c996d';
-import { potionsFeature, usePotionNow, munchRug, shakeFavor } from '../public/js/features/potions-feature.js?v=bb3ea02a';
+import { potionsFeature, usePotionNow, munchRug, shakeFavor } from '../public/js/features/potions-feature.js?v=e0321a2e';
 import { BUFF_ICONS } from '../public/js/buff-triggers.js?v=e3eaf5d1';
 import { createPlot, growTree, tickPlot, trantsformPlotTree, normalizePlot } from '../public/js/patches.js?v=e21a5e15';
 import { POTION_ART } from '../public/js/potion-art.js?v=9d731b38';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=221fcd94';
-import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=53abf5bc';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=17257581';
+import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=ebbb37ff';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(here, '../public');

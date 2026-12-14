@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MUSICBLOCK_CATALOG, MUSICBLOCK_ENDGAME_GIFT, endgameGiftDue } from '../public/js/musicblocks.js?v=3587e3f2';
-import { musicblocksFeature, sendEndgameGift } from '../public/js/features/musicblocks-feature.js?v=fb401e2b';
+import { musicblocksFeature, sendEndgameGift } from '../public/js/features/musicblocks-feature.js?v=157c16fe';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const storage = await import('../public/js/home-storage.js?v=94c06b47');

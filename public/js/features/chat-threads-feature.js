@@ -27,9 +27,9 @@
  */
 import { THREAD_TEXT, replyFrame, siteKey, threadTarget } from '../chat-threads.js?v=aabb3252';
 import { chatLine, shownName } from '../groups.js?v=b5bdddc2';
-import { drawerLine, normalLine } from '../player-im.js?v=42a8822b';
+import { drawerLine, normalLine } from '../player-im.js?v=574e69e4';
 import { imKey, lineKey, normalReactions } from '../chat-reactions.js?v=e2534d9c';
-import { createMinnAccount } from '../minn-account.js?v=d01c4d58';
+import { createMinnAccount } from '../minn-account.js?v=b824e6d7';
 
 export const CHAT_THREADS_FEATURE_ID = 'chat-threads';
 

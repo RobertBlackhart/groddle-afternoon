@@ -6,8 +6,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { BOARD_ART, DOOR_CLEARANCE, clearOfDoors } from '../public/js/street-furniture.js?v=24211293';
-import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';
+import { BOARD_ART, DOOR_CLEARANCE, clearOfDoors } from '../public/js/street-furniture.js?v=790b166b';
+import { platformsScreen } from '../public/js/street-model.js?v=7d91398b';
 
 const towers = JSON.parse(readFileSync(new URL('../public/assets/streets/GA5134UPLRU29OH.json', import.meta.url), 'utf8'));
 

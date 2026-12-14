@@ -79,9 +79,9 @@
 import { itemCount } from '../item-names.js?v=ffd6ee66';
 import { ITEM_CATALOG, addItem, countItem } from '../inventory.js?v=222eac99';
 import { setToolRemaining, toolCopies } from '../tools.js?v=2c6214be';
-import { isItemFloor, platformYAt } from '../street-model.js?v=b305b14d';
+import { isItemFloor, platformYAt } from '../street-model.js?v=7d91398b';
 import { hiresSpriteUrl } from '../sprite-hires.js?v=a76117c0';
-import { rollResourceNodeDrop } from './drops-feature.js?v=f014df14';
+import { rollResourceNodeDrop } from './drops-feature.js?v=bd1e704e';
 import { peekToolChoice, takeToolChoice } from '../tool-choice.js?v=e0dcb60e';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { resourceNodeResponseKey, verbResponse } from '../verb-responses.js?v=97df8351';
@@ -126,14 +126,14 @@ import {
   springDustTrapsOnArrival,
 } from '../resource-nodes.js?v=cc81ba02';
 import { frameTexture as sheetFrameTexture, loadKeptTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=62457266';
-import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=37307f49';
+import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=a2a545cf';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=ca499a4a';
 import { OVERLAY_FADE, displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=c8548d71';
 import { playItemOverlay } from '../item-overlay.js?v=d0ba610f';
 import { nodeToolOverlay, nodeToolSheet } from '../node-tools.js?v=47a93d54';
 import { vpSequence } from '../quest-rooms/vp-overlay.js?v=76dc2adb';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { salmonSwimAt } from '../street-creatures.js?v=9d894af7';
+import { salmonSwimAt } from '../street-creatures.js?v=bfd6f140';
 import { GAME_EPOCH_MS } from '../game-day.js?v=1d62b128';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre } from '../sprite-feet.js?v=b033fb79';

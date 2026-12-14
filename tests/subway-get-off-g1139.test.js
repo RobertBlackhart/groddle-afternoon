@@ -16,7 +16,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { enterResult, tripWithRetry } from '../public/js/street-trip.js?v=4ec34cee';
 import { CAR_TSID, FARE, STATIONS, createRide, disembarkSpot, nextStation, rideTiming, stationById } from '../public/js/subway.js?v=132d381e';
-import { subwayFeature } from '../public/js/features/subway-feature.js?v=2893ea72';
+import { subwayFeature } from '../public/js/features/subway-feature.js?v=e3f0e20e';
 import { FakeEl, page } from './social-fake-dom.js';
 
 // The subway's cards build with appendChild (social-fake-dom has append).

@@ -8,8 +8,8 @@
  * Units are px per frame at 60 fps (spec 2.3). A body is { x, y, vx, vy, onGround } with the feet
  * at x, y in screen space (the street's top-left origin, y down).
  */
-import { avatarHeadReach, barriersScreen, blockBarrierCrossing, blockFloorsReversed, blockSteepSides, buriedSignpostUnder, steepSideCrossed, headCeiling, isSteepSide, isStandable, lineEndWalled, platformYAt, resolveGroundY, worldToScreen } from './street-model.js?v=b305b14d';
-import { stickToSlope } from './slope-walk.js?v=16679310';
+import { avatarHeadReach, barriersScreen, blockBarrierCrossing, blockFloorsReversed, blockSteepSides, buriedSignpostUnder, steepSideCrossed, headCeiling, isSteepSide, isStandable, lineEndWalled, platformYAt, resolveGroundY, worldToScreen } from './street-model.js?v=7d91398b';
+import { stickToSlope } from './slope-walk.js?v=719a3200';
 import { pinToCeiling } from './gut-gravity.js?v=a4f3939b';
 
 /*

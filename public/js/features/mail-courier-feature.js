@@ -94,8 +94,8 @@ import { itemName } from '../item-names.js?v=ffd6ee66';
 import { priceText } from '../price.js?v=35cd2331';
 import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=222eac99';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=62457266';
-import { questRoomConverse } from './quest-instances-feature.js?v=04f37ee7';
-import { hellFeature } from './hell-feature.js?v=c941cd1a';
+import { questRoomConverse } from './quest-instances-feature.js?v=9f315bab';
+import { hellFeature } from './hell-feature.js?v=89ff8bcb';
 import { DISPATCHER_ART, FROG_ART, MAIL_NPC_ART_DIR } from '../mail-npc-art.js?v=74ca5bd3';
 import { DISPATCHER_GAP, DISPATCHER_HALF, DISPATCHER_TEXT, SIGNPOST } from '../home-street-fixtures.js?v=db14c1f3';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=27d31a3a';
@@ -123,7 +123,7 @@ import {
   sendCarriedToMailbox,
   sendDueToMailbox,
 } from '../mail-courier.js?v=3fbfd1ae';
-import { AUCTION_SENDER, mailSubject, mailText } from '../auctions.js?v=242053aa';
+import { AUCTION_SENDER, mailSubject, mailText } from '../auctions.js?v=aef76062';
 import { formatStack } from '../gifts.js?v=420585ab';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 

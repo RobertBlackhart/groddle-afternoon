@@ -16,8 +16,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DOOR_LOCK_ART, doorLockArt } from '../public/js/door-lock-art.js?v=b16c096a';
 import { doorArt } from '../public/js/door-view.js?v=361256de';
-import { navigableSignposts } from '../public/js/street-model.js?v=b305b14d';
-import { applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=7ce163c8';
+import { navigableSignposts } from '../public/js/street-model.js?v=7d91398b';
+import { applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=47a6bbe0';
 import { TOWERS, TOWER_FLOORS, TOWER_NEAR_BASE, TOWER_STANDABLE, apartmentTowerLayout, towerFloorLayout, towerPropPlatforms, towerProps } from '../public/js/tower-floors.js?v=8126f02d';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -47,16 +47,16 @@
  *     error there (the site refuses it too), near one stays a warning.
  */
 import { compileSchema } from './schema-check.js?v=cc9d1af4';
-import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=93898b5e';
-import { platformsScreen, barriersScreen, isStandable, isSolidFromBelow, isItemFloor, assertStreetGeometry, avatarHeadReach, platformYAt, worldToScreen, streetWidth, streetHeight } from '../street-model.js?v=b305b14d';
-import { gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, shrinePlacementRequest, streetReservedSpots, treePlacementRequest } from '../street-ecology.js?v=0ad17c18';
-import { jumpApex } from '../avatar-step.js?v=85ce767e';
+import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=b56b0b54';
+import { platformsScreen, barriersScreen, isStandable, isSolidFromBelow, isItemFloor, assertStreetGeometry, avatarHeadReach, platformYAt, worldToScreen, streetWidth, streetHeight } from '../street-model.js?v=7d91398b';
+import { gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, shrinePlacementRequest, streetReservedSpots, treePlacementRequest } from '../street-ecology.js?v=1110203e';
+import { jumpApex } from '../avatar-step.js?v=9c30e618';
 import { PLAY_JUMP } from './play-jump.js?v=a55134ee';
 import { STY_RULES, styleFindings } from './style-rules.js?v=34ed7ed4';
-import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=995782f7';
+import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=af5cdb43';
 import { LICENCE_POLICY, provenanceProblems } from './new-art.js?v=e13c0169';
-import { postOffFloor, offFloorWords } from './posts.js?v=7e1e0da8';
-import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=337b924d';
+import { postOffFloor, offFloorWords } from './posts.js?v=148ade40';
+import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=98f68c1a';
 import { PLAYER_LIMITS } from './limits.js?v=f8eb9de1';
 import { PLAYER_ART_ORIGIN, isPlayerArt, playerArtProblems, mapArtUsage, artQuota, artQuotaWords } from './player-art.js?v=f7426e2d';
 import { hasBadWord } from '../word-filter.js?v=9a7a7ebb';

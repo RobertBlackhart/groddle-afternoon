@@ -9,10 +9,10 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertStreetGeometry } from '../public/js/street-model.js?v=b305b14d';
+import { assertStreetGeometry } from '../public/js/street-model.js?v=7d91398b';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=93898b5e';
-import { planStreetPlacements, populationForStreet } from '../public/js/street-ecology.js?v=0ad17c18';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=b56b0b54';
+import { planStreetPlacements, populationForStreet } from '../public/js/street-ecology.js?v=1110203e';
 import {
   BOTTOM_DOOR,
   LADDER_SPOTS,
@@ -30,7 +30,7 @@ import {
   vicarsPeakEcology,
 } from '../public/js/vicars-peak.js?v=62d77425';
 import { vicarsPeakFeature } from '../public/js/features/vicars-peak-feature.js?v=8c097266';
-import { FEATURES } from '../public/js/features/index.js?v=addd1057';
+import { FEATURES } from '../public/js/features/index.js?v=37397f38';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');

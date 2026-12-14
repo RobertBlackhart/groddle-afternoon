@@ -12,7 +12,7 @@
  * bod: 'body10', skull: 'skull10', face: 'face10', closeArm: '10', ... }.
  */
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { paintItems } from './avatar-compositor.js?v=06a57a14';
+import { paintItems } from './avatar-compositor.js?v=358255fc';
 
 export const BUTLER_RIG_URL = 'assets/butler-rig/butler.json';
 /** Backing pixels per world pixel for the in-game Butler. */

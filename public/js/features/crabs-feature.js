@@ -51,12 +51,12 @@ import { gainMetabolic, loseMood, shiftMetabolic } from '../metabolics.js?v=48f7
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { cleanQuestMarkup } from '../quests.js?v=87ab0f3e';
-import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=37307f49';
+import { cleanQuestMarkup } from '../quests.js?v=d3bbce4c';
+import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=a2a545cf';
 import { CRAB_TUNES_COUNTER, RADIO_QUEST_ID } from '../vine-radio.js?v=73986513';
-import { followPath } from '../street-creatures.js?v=9d894af7';
-import { followFloorY, walkSurfaceY } from '../walk-surface.js?v=fa5ff992';
-import { isStandable } from '../street-model.js?v=b305b14d';
+import { followPath } from '../street-creatures.js?v=bfd6f140';
+import { followFloorY, walkSurfaceY } from '../walk-surface.js?v=f5cfbda2';
+import { isStandable } from '../street-model.js?v=7d91398b';
 import {
   CRAB_CLASS,
   CRAB_COPY,

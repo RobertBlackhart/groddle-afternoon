@@ -4,7 +4,7 @@ import { EXTRA_PARADISE_COURSES, paradiseReward } from './paradise-courses.js?v=
 import { qrazyRewardForLevel, quoinPay, quoinTouches } from './quoins.js?v=fe52a97e';
 import { getGameDayKey } from './game-day.js?v=1d62b128';
 import { RADIAL_ARRIVAL_EVENTS, applyGeometryEffects, createRadialSession, radialFire } from './radial-heights.js?v=18419e0b';
-import { avatarHeadReach, barriersScreen, blockBarrierCrossing, headCeiling, isStandable, platformYAt, platformsScreen } from './street-model.js?v=b305b14d';
+import { avatarHeadReach, barriersScreen, blockBarrierCrossing, headCeiling, isStandable, platformYAt, platformsScreen } from './street-model.js?v=7d91398b';
 
 /**
  * Austin 2026-11-27 (Glitch's prompt, no timer): a course has no time limit. Four minutes after the

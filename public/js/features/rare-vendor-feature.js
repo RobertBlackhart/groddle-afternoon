@@ -28,8 +28,8 @@ import {
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { timestampForGameHour } from '../game-day.js?v=1d62b128';
 import { animated } from '../quest-rooms/kit.js?v=8e5bfca1';
-import { ensureRareItems, rareStoreProfile, VENDOR_Z } from '../quest-rooms/penalty.js?v=2b9ae986';
-import { landingY } from '../walk-surface.js?v=fa5ff992';
+import { ensureRareItems, rareStoreProfile, VENDOR_Z } from '../quest-rooms/penalty.js?v=238f8ed3';
+import { landingY } from '../walk-surface.js?v=f5cfbda2';
 
 export const RARE_VENDOR_FEATURE_ID = 'rare-vendor';
 

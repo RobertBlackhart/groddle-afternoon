@@ -22,8 +22,8 @@
  * the old top floor's floor, piled up at the same x).
  */
 
-import { isItemSolid, platformYAt } from './street-model.js?v=b305b14d';
-import { STACK_SINK_PX, settleStackY } from './walk-surface.js?v=fa5ff992';
+import { isItemSolid, platformYAt } from './street-model.js?v=7d91398b';
+import { STACK_SINK_PX, settleStackY } from './walk-surface.js?v=f5cfbda2';
 
 /** How far inside a line's end a stack set onto that end stands (px). */
 export const CARRY_END_INSET = 12;

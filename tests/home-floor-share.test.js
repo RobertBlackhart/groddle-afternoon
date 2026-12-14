@@ -29,7 +29,7 @@ import { FLOOR_PILE_MAX, createDroppedItemState, dropInventoryStack, likeStackAt
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=222eac99';
 import { layoutPack } from '../public/js/pack-slots.js?v=82a13078';
 import { TOOL_CONDITION_CATALOG, keepsOwnStack } from '../public/js/tools.js?v=2c6214be';
-import { KEPT_OWN } from '../public/js/drops-mp.js?v=b7ea60a8';
+import { KEPT_OWN } from '../public/js/drops-mp.js?v=7d5a8049';
 import { GAME_DIR } from '../tools/repos.mjs';
 
 const TABLE = { items: { honey: { max: 40 }, emblem_mab: { max: 1 }, gem_moonstone: { max: 3 } }, untradeable: {} };

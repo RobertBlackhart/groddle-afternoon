@@ -149,7 +149,7 @@ import {
   tutorialHold as tutorialHoldRule,
   tutorialHoldLine,
   tutorialPlace,
-} from '../newxp.js?v=f25543e2';
+} from '../newxp.js?v=31276f75';
 import { countWords } from '../words.js?v=274023af';
 import { ALWAYS_OPEN_WINDOWS } from '../window-gate.js?v=f5b98430';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
@@ -158,8 +158,8 @@ import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=3ef25a3e';
 import { soundForQuoin } from '../sound-moments.js?v=3c397ba9';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=03c4661a';
 import { EZ_COOKIN_TSID, EZ_FOOD, practiceScreen } from '../practice-streets.js?v=557238c1';
-import { assignQuest, completeQuest } from '../quests.js?v=87ab0f3e';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=37307f49';
+import { assignQuest, completeQuest } from '../quests.js?v=d3bbce4c';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=a2a545cf';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -170,16 +170,16 @@ import {
   replayOwnedCards,
   replaySkill,
   replayStage,
-} from '../newxp-replay.js?v=50806a16';
-import { getQuestCatalog } from '../content-catalogs.js?v=221fcd94';
-import { locationEventsApi } from './location-events-feature.js?v=f2727916';
+} from '../newxp-replay.js?v=6a926d45';
+import { getQuestCatalog } from '../content-catalogs.js?v=17257581';
+import { locationEventsApi } from './location-events-feature.js?v=22a01dae';
 import * as kit from '../quest-rooms/kit.js?v=8e5bfca1';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=62457266';
 import { upgradeSource } from '../sprite-hires.js?v=a76117c0';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=c8548d71';
-import { HOME_MACHINE } from '../home-ticket.js?v=3cc47f86';
-import { createAnimalState } from '../animals.js?v=dbe7e4a9';
+import { HOME_MACHINE } from '../home-ticket.js?v=99384943';
+import { createAnimalState } from '../animals.js?v=c0d111cf';
 import {
   AK_ANIMALS,
   AK_BUBBLE,

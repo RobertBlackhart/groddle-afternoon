@@ -110,7 +110,7 @@
  */
 import { colorizeAmounts } from '../notify-view.js?v=1490b452';
 import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=02ebacea';
-import { IM_VERB_ID } from '../player-im.js?v=42a8822b';
+import { IM_VERB_ID } from '../player-im.js?v=574e69e4';
 import { selectionCovers } from './context-guard.js?v=0f71ac17';
 import { appendLinkedText, linkifyTextNodes } from '../chat-links.js?v=58b6edd3';
 import { playerNameSlot } from '../name-colours.js?v=9819bb8a';

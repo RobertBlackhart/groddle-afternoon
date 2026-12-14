@@ -16,8 +16,8 @@ import { describe, it } from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=7ce163c8';
-import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=b305b14d';
+import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=47a6bbe0';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=7d91398b';
 import {
   FRONT_BOXES,
   STONE_SEEN_SHARE,
@@ -28,8 +28,8 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=0ad17c18';
-import { FURNITURE_GROUPS, stoneDeadEndZone } from '../public/js/street-furniture.js?v=24211293';
+} from '../public/js/street-ecology.js?v=1110203e';
+import { FURNITURE_GROUPS, stoneDeadEndZone } from '../public/js/street-furniture.js?v=790b166b';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 
 const root = join(import.meta.dirname, '..');

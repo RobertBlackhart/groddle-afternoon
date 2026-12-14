@@ -24,7 +24,7 @@ import { join } from 'node:path';
 import * as tf from '../public/js/tower-floors.js?v=8126f02d';
 import { apartmentQuarterField } from '../public/js/quarter.js?v=0311cae8';
 import { stageFor } from '../public/js/location-view.js?v=6ffdfe97';
-import { barriersScreen, blockBarrierCrossing, worldToScreen } from '../public/js/street-model.js?v=b305b14d';
+import { barriersScreen, blockBarrierCrossing, worldToScreen } from '../public/js/street-model.js?v=7d91398b';
 import { hallEndWalls } from '../public/js/rebuilt-rooms.js?v=b4dafbff';
 
 const root = join(import.meta.dirname, '..');

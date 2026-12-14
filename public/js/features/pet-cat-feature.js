@@ -17,15 +17,15 @@
  * QA: canvas data petCat (own|visit:name:state, '' when none here), petCatLast; window.groddlePetCat in
  * multiplayer: state(), verbs(), run(verb), name(value), reload().
  */
-import { createMinnAccount } from '../minn-account.js?v=d01c4d58';
+import { createMinnAccount } from '../minn-account.js?v=b824e6d7';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a3bf780d';
-import { followPath, kittyWalkAt, walkerSpan } from '../street-creatures.js?v=9d894af7';
-import { nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
+import { followPath, kittyWalkAt, walkerSpan } from '../street-creatures.js?v=bfd6f140';
+import { nearestSurfaceY } from '../walk-surface.js?v=f5cfbda2';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { KITTY_ID, KITTY_MOTION, KITTY_PET, createKitty, petKitty, rollScare, sanitizeKittyName } from '../heli-kitties.js?v=e4af4096';
-import { KITTY_SHEETS, openKittyNameCard, sharedKittyFloorY } from './heli-kitties-feature.js?v=d6347793';
+import { KITTY_SHEETS, openKittyNameCard, sharedKittyFloorY } from './heli-kitties-feature.js?v=ddaec72d';
 import {
   PET_CAT_FEATURE_ID,
   PET_CAT_NAME_WORD,

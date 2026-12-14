@@ -21,8 +21,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { streetWorld } from '../public/js/builder/reach-graph.js?v=93898b5e';
-import { JUMP_SPEED, stepAvatar } from '../public/js/avatar-step.js?v=85ce767e';
+import { streetWorld } from '../public/js/builder/reach-graph.js?v=b56b0b54';
+import { JUMP_SPEED, stepAvatar } from '../public/js/avatar-step.js?v=9c30e618';
 import { createEventRuntime, runLocationEvent } from '../public/js/location-events.js?v=38d93b15';
 import { normalizePuzzleData, stepTriggers, triggerHit } from '../public/js/puzzle-triggers.js?v=7a6034de';
 

@@ -13,10 +13,10 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { CLOSE_QUIET, PROBE_TIMEOUT_MS, QUIET_MS, createRealtimeClient } from '../public/js/realtime-client.js?v=02116dcf';
+import { CLOSE_QUIET, PROBE_TIMEOUT_MS, QUIET_MS, createRealtimeClient } from '../public/js/realtime-client.js?v=25e14d6c';
 import { PROBE_AFTER_MS, RECONNECTING_LINE, createOnlineRequests, waitLine } from '../public/js/online-request.js?v=5fa7a635';
-import { COPY } from '../public/js/street-objects.js?v=b725ee08';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=ddcd6a51';
+import { COPY } from '../public/js/street-objects.js?v=9ef0bd22';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=4194de4c';
 import { createTrantState } from '../public/js/trants.js?v=cf0fe1a3';
 
 const root = join(import.meta.dirname, '..');

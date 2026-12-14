@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CHAT_BUBBLE_CHARS, CHAT_MAX_CHARS, MAX_ROWS, bindChatInput, chatBubbleText, fitHeight, heldAtFocus, historyKey, keyWatch, oneLine, sendKey, strayRepeat } from '../public/js/ui/chat-input.js?v=5c0cf06e';
 import { FakeEl } from './social-fake-dom.js';
-import { MAX_CHAT } from '../public/js/realtime-client.js?v=02116dcf';
+import { MAX_CHAT } from '../public/js/realtime-client.js?v=25e14d6c';
 import { SERVER_DIR, SITE_DIR, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -248,7 +248,7 @@ describe('the chat box: wired', () => {
 
   it('#639: a line comes back as long as it went out, in every chat: channels, IM, party, Local', async () => {
     const { chatLine } = await import('../public/js/groups.js?v=b5bdddc2');
-    const { normalLine } = await import('../public/js/player-im.js?v=42a8822b');
+    const { normalLine } = await import('../public/js/player-im.js?v=574e69e4');
     const long = 'a'.repeat(CHAT_MAX_CHARS);
     assert.equal(chatLine({ id: 1, name: 'n', text: long }).text, long, 'Global, Help, Trade and group channels');
     assert.equal(normalLine({ id: 1, from: 2, text: long }).text, long, 'IM');

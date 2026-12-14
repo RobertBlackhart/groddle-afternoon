@@ -66,11 +66,11 @@
 import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=0ec0e462';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a3bf780d';
-import { nearestSurfaceY, stackRestY } from '../walk-surface.js?v=fa5ff992';
+import { nearestSurfaceY, stackRestY } from '../walk-surface.js?v=f5cfbda2';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=c8548d71';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=6fcd8355';
 import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=1d62b128';
-import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=dbe7e4a9';
+import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=c0d111cf';
 import { standOnFeet } from '../sprite-feet.js?v=b033fb79';
 import {
   BABY_ANIMALS,
@@ -129,16 +129,16 @@ import {
   resetIncubation,
   stepHogtie,
   stickPlaceState,
-} from '../animal-husbandry.js?v=3528cf71';
-import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=9d894af7';
-import { flightGroundFor } from '../street-ecology.js?v=0ad17c18';
+} from '../animal-husbandry.js?v=104526bc';
+import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=bfd6f140';
+import { flightGroundFor } from '../street-ecology.js?v=1110203e';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=62457266';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=29b858a3';
+import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=c318ec99';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { followYardPath, freeYardSpot, holdYardWalk } from '../yard-wander.js?v=65aa5cfe';
+import { followYardPath, freeYardSpot, holdYardWalk } from '../yard-wander.js?v=f95d2f16';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=0e254d1d';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';

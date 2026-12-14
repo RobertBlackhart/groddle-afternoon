@@ -29,8 +29,8 @@ import {
   upperStraddleKeep,
 } from '../tools/street-ext/build.mjs';
 import { TALL_STREET_H, UPPER_TIER_MIN_ABOVE, upperTierYs } from '../tools/edge-sweep/score.mjs';
-import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';
-import { edgeMirrorGroundY } from '../public/js/street-render.js?v=aa4d1033';
+import { platformsScreen } from '../public/js/street-model.js?v=7d91398b';
+import { edgeMirrorGroundY } from '../public/js/street-render.js?v=bba65170';
 
 const root = join(import.meta.dirname, '..');
 const json = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));

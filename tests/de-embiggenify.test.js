@@ -38,9 +38,9 @@ import {
   eestiStreetPoint,
   findSmallWorthless,
 } from '../public/js/de-embiggenify.js?v=e4e87b16';
-import { jumpApex, NORMAL_BUFF } from '../public/js/avatar-step.js?v=85ce767e';
+import { jumpApex, NORMAL_BUFF } from '../public/js/avatar-step.js?v=9c30e618';
 import { SOURCE_PHYSICS, triggerHit } from '../public/js/puzzle-triggers.js?v=7a6034de';
-import { barriersScreen, blockBarrierCrossing } from '../public/js/street-model.js?v=b305b14d';
+import { barriersScreen, blockBarrierCrossing } from '../public/js/street-model.js?v=7d91398b';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LOCATIONS = path.join(root, '../streets/mnt/stos/location_data');

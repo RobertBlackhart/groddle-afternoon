@@ -19,7 +19,7 @@ import {
 } from '../public/js/imagination-effects.js?v=0731ad34';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=03c4661a';
 import { REMAKE_STATUS_RULES, isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
-import { applyRewards } from '../public/js/quests.js?v=87ab0f3e';
+import { applyRewards } from '../public/js/quests.js?v=d3bbce4c';
 import { createInventory, countItem, ensureItem } from '../public/js/inventory.js?v=222eac99';
 import { createMineRock, miningProfile, mineRock, smeltMetalRocks } from '../public/js/mining.js?v=5b4e3957';
 import { craftRecipe, makingSkillAdjustments } from '../public/js/making.js?v=b9a63c0f';
@@ -28,9 +28,9 @@ import { quoteWoodTreeHarvest } from '../public/js/woodcutting.js?v=a598d045';
 import { resolveAnimalKinshipPackage } from '../public/js/animal-kinship.js?v=604806de';
 import { createGarden, getPlot, plantPlot, plotKey } from '../public/js/garden.js?v=c5e454e8';
 import { vendorBuy, vendorSell, vendorBuyUnitPrice } from '../public/js/vendor.js?v=bd4cee20';
-import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=6f3bb118';
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=221fcd94';
-import { createSkillState, getStudyStatus, pauseSkillStudy, startSkillStudy } from '../public/js/skills.js?v=bf4587f9';
+import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=14479591';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=17257581';
+import { createSkillState, getStudyStatus, pauseSkillStudy, startSkillStudy } from '../public/js/skills.js?v=1e9f9d46';
 
 const root = join(import.meta.dirname, '..', 'public');
 const ALL_AK = ['animalkinship_1', 'animalkinship_2', 'animalkinship_3', 'animalkinship_4', 'animalkinship_5', 'animalkinship_6', 'animalkinship_7'];

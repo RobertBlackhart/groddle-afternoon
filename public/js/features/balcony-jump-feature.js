@@ -35,7 +35,7 @@ import {
   towerOfFloor,
   towerStreetExit,
 } from '../balcony-jump.js?v=4112b759';
-import { loadStreetData, STREET_INDEX } from '../street-loader.js?v=7ce163c8';
+import { loadStreetData, STREET_INDEX } from '../street-loader.js?v=47a6bbe0';
 import { roofJumpStep } from '../rooftop.js?v=b2264ed0';
 
 /** The hand-over under way (the lobby read, the gate asked): { at }. */

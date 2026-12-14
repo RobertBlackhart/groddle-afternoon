@@ -14,7 +14,7 @@
  *  - catalog.json: what the character builder offers, colours from GSJS
  */
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { CORE_FRAMES, IDLE_FRAMES, SHEET_FRAMES } from './avatar-anims.js?v=aee748e3';
+import { CORE_FRAMES, IDLE_FRAMES, SHEET_FRAMES } from './avatar-anims.js?v=ac225e19';
 import { applyCM, drawListBounds, expandRig, transformBounds, frameDrawList, lookMatrices, mergeIdleArticle, mergeIdleRig, slotAssignments } from './avatar-rig.js?v=4bcbfc6e';
 import { expandCatalog } from './avatar-looks.js?v=211a3e0f';
 import { isPoseFrame, posedDrawList } from './avatar-poses.js?v=0d1f7bf8';

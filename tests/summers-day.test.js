@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=93898b5e';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=b56b0b54';
 
 import {
   SUMMERS_DAY_ANNEX_BOWL,

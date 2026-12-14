@@ -28,7 +28,7 @@
  */
 
 import { GREETING_LOCATIONS } from './exploration.js?v=77831ddc';
-import { GENTLE_ISLAND_TSIDS } from './newxp.js?v=f25543e2';
+import { GENTLE_ISLAND_TSIDS } from './newxp.js?v=31276f75';
 import { CONCH_CLASS, conchVerbsOpen } from './conch.js?v=846ffad2';
 
 /** The rare_item classes (parent_classes ["<class>", "rare_item", "takeable"]). */

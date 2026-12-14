@@ -20,8 +20,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { platformsScreen } from '../../public/js/street-model.js?v=b305b14d';
-import { PLACEMENT_FOOTPRINTS } from '../../public/js/street-ecology.js?v=0ad17c18';
+import { platformsScreen } from '../../public/js/street-model.js?v=7d91398b';
+import { PLACEMENT_FOOTPRINTS } from '../../public/js/street-ecology.js?v=1110203e';
 import { seatOnFloor } from './shrine-pictures.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');

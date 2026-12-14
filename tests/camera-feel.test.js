@@ -17,9 +17,9 @@ import {
   layerScreenDir,
   settleOnDevice,
   snapToDevice,
-} from '../public/js/camera-feel.js?v=c2df956e';
+} from '../public/js/camera-feel.js?v=b4da5b89';
 import { dampingAlpha } from '../public/js/movement.js?v=e06f4800';
-import { parallaxLayerOffset } from '../public/js/street-render.js?v=aa4d1033';
+import { parallaxLayerOffset } from '../public/js/street-render.js?v=bba65170';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

@@ -32,9 +32,9 @@
  * Sit again (the menu's Sit row, /sit) faces the Glitch the other way on the same spot, no getting
  * up (turnedSeat); the seat keeps the new facing. Lying down and napping keep their way round.
  */
-import { furnitureDef, furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=863d256d';
-import { POSE_STATES } from './avatar-anims.js?v=aee748e3';
-import { DECO_SEATS } from './deco-seats.js?v=288aa302';
+import { furnitureDef, furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=18641ebc';
+import { POSE_STATES } from './avatar-anims.js?v=ac225e19';
+import { DECO_SEATS } from './deco-seats.js?v=137cace9';
 
 /** The verbs each seat class offers, and the pose each takes. */
 export const SEAT_CLASSES = Object.freeze({

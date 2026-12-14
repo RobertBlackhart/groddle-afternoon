@@ -22,8 +22,8 @@ import { linkSegments } from '../public/js/chat-links.js?v=58b6edd3';
 import { NAMES_SHOWN, PICKER_COLUMNS, REACTIONS, pickerMove } from '../public/js/chat-reactions.js?v=e2534d9c';
 import { NOTICE_MAX, communityNoticeHtml, communityNoticesFrom, normalCommunityNotice } from '../public/js/community-notices.js?v=f676c372';
 import { EARLIER_MAX, WEB_TAG, chatLine, historyKey, mergeEarlier, oldestLid, shownName } from '../public/js/groups.js?v=b5bdddc2';
-import { mergeEarlierIms, oldestAt } from '../public/js/player-im.js?v=42a8822b';
-import { communityMpFeature, createCommunitySession } from '../public/js/features/community-mp-feature.js?v=5243bf70';
+import { mergeEarlierIms, oldestAt } from '../public/js/player-im.js?v=574e69e4';
+import { communityMpFeature, createCommunitySession } from '../public/js/features/community-mp-feature.js?v=74e0da6a';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(import.meta.dirname, '..');

@@ -16,11 +16,11 @@ import { fileURLToPath } from 'node:url';
 import { FakeEl } from './social-fake-dom.js';
 import { drawListBounds, expandRig, frameDrawList, lookMatrices, slotAssignments } from '../public/js/avatar-rig.js?v=4bcbfc6e';
 import { expandCatalog, resolveLook } from '../public/js/avatar-looks.js?v=211a3e0f';
-import { CORE_FRAMES } from '../public/js/avatar-anims.js?v=aee748e3';
+import { CORE_FRAMES } from '../public/js/avatar-anims.js?v=ac225e19';
 import {
   NONE_TYPES, TILE_FRAME, TILE_MIN_SPAN, TILE_PAGE, createTileArt, filterOptions, focusIn, itemsOf, pageCount, pageFor,
   pickPart, refocus, renderPartSwitch, renderPartTiles, tileFields, tileFrame, tileJob,
-} from '../public/js/avatar-tiles.js?v=40086ddf';
+} from '../public/js/avatar-tiles.js?v=668faad2';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

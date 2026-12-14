@@ -12,9 +12,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-const { INTERIOR, createHomeDecorState, placeFurniture, furniturePlatforms, furnitureSize } = await import('../public/js/home-decor.js?v=863d256d');
+const { INTERIOR, createHomeDecorState, placeFurniture, furniturePlatforms, furnitureSize } = await import('../public/js/home-decor.js?v=18641ebc');
 const { avatarHitBox, behindFloor, floorBetween } = await import('../public/js/reach.js?v=4a16bf56');
-const { avatarHeadReach } = await import('../public/js/street-model.js?v=b305b14d');
+const { avatarHeadReach } = await import('../public/js/street-model.js?v=7d91398b');
 const { walkOverGoals, verbRange } = await import('../public/js/walk-over.js?v=2e13eecb');
 const { HOUSE_STYLES, houseLines } = await import('../public/js/home-house.js?v=474ad07e');
 

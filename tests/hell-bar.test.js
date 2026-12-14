@@ -10,7 +10,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertStreetGeometry } from '../public/js/street-model.js?v=b305b14d';
+import { assertStreetGeometry } from '../public/js/street-model.js?v=7d91398b';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { canTeleport, createHellState, enforceHellOnEnter, HELL_BAR, HELL_BARTENDER, isInHell, noteNarakaVisit } from '../public/js/hell.js?v=09083bb9';
 import { HELL_BAR_FILES } from '../public/js/hell-bar-art.js?v=fc723c41';
@@ -40,8 +40,8 @@ import {
   talkStateFor,
 } from '../public/js/hell-bar.js?v=4cca6cb1';
 import { hellBarFeature } from '../public/js/features/hell-bar-feature.js?v=dbfb4ba4';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=c941cd1a';
-import { FEATURES } from '../public/js/features/index.js?v=addd1057';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=89ff8bcb';
+import { FEATURES } from '../public/js/features/index.js?v=37397f38';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');
