@@ -9,6 +9,8 @@
     files: {
       "assets/content/zone.schema.json": "c18412d9",
       "assets/edge-review.json": "b52f5a49",
+      "assets/homes/apartment/apt_light_fixture@2x.webp": "14199a54",
+      "assets/homes/apartment/apt_light_fixture@3x.webp": "a810a59d",
       "assets/lab/climb-lab.json": "16311b4f",
       "assets/page-art/sprites/icons/wood_tree@4x.webp": "dafcdbac",
       "assets/page-art/sprites/icons/wood_tree_enchanted@4x.webp": "6e04f970",

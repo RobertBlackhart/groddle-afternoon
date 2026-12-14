@@ -25,8 +25,8 @@ import {
   createVisitPassKeeper,
   normalizeHomeView,
   visitPassTtl,
-} from '../public/js/neighbours-mp.js?v=9923dc41';
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=1808a3e0';
+} from '../public/js/neighbours-mp.js?v=f00954b1';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=13a74e20';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

@@ -13,7 +13,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { mapGeometry, mapPictureHeight, snapshotStreetView, toMap } from '../public/js/ui/street-minimap.js?v=ef7f209c';
-import { APARTMENT } from '../public/js/apartment.js?v=099ec7a8';
+import { APARTMENT } from '../public/js/apartment.js?v=4128f3f9';
 import { TREEHOUSE } from '../public/js/treehouse.js?v=65c0918c';
 import { INTERIOR } from '../public/js/home-decor.js?v=b5640d01';
 

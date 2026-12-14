@@ -36,12 +36,12 @@ import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOU
 import { HOUSE_FLOOR_KEYS } from '../public/js/house-file.js?v=706868a1';
 import { HOME_LIVE_STACK_PLACES } from '../public/js/home-live.js?v=0d00d995';
 import { TOWER_HERD } from '../public/js/animal-husbandry.js?v=3d2beeb3';
-import { homeStreetFor } from '../public/js/neighbours-mp.js?v=9923dc41';
+import { homeStreetFor } from '../public/js/neighbours-mp.js?v=f00954b1';
 import { hallRoomTsid } from '../public/js/group-hall-social.js?v=f2a4b461';
 import { libraryTsid } from '../public/js/group-hall-library.js?v=e55caee6';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=65d1a9e3';
 import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=0122be10';
-import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=44f557fb';
+import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=015572c0';
 import { OWNED_STREETS } from '../public/js/location-events.js?v=38d93b15';
 import { QUARTERS } from '../public/js/quarter.js?v=0311cae8';
 import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=65c0918c';
