@@ -7,6 +7,7 @@
     root: s && s.src ? new URL('../', s.src).href : '',
     epoch: '41afad3f',
     files: {
+      "assets/content/zone.schema.json": "c18412d9",
       "assets/edge-review.json": "b52f5a49",
       "assets/street-ext/GIFM2QAIQ1C31JV.json": "70f8ac86",
       "assets/street-ext/index.json": "fa73cba9",
