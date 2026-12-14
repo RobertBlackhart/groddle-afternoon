@@ -329,6 +329,11 @@ describe('the game\'s chat kept for good, on the website and in the drawer (Chat
     const site = [{ id: 1, from: 7, text: 'new', at: 500 }, { id: 3, from: 9, text: 'old conv', at: 200 }, { id: 1, from: 7, text: 'older conv', at: 100 }];
     assert.deepEqual(mergeEarlierIms(have, site).map((l) => l.text), ['older conv', 'old conv', 'new']);
     assert.match(read('public/js/minn-account.js'), /`chat\/ims\/\$\{Math\.floor\(Number\(withId\)\) \|\| 0\}\?before_at=/);
+    if (!skipWithoutSite) {
+      const app = readFileSync(sitePath('community/chat-app.js'), 'utf8');
+      assert.match(app, /const lineKey = \(c, l\) => \(c\.kind === 'chan' \? l\.id : `\$\{l\.id\}:\$\{l\.at\}`\)/);
+      assert.match(app, /c\.lines\.set\(lineKey\(c, l\), l\)/);
+    }
   });
 });
 

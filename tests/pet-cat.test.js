@@ -312,6 +312,7 @@ describe('an owner and a visitor on the owner\'s home street', () => {
   it('a visitor pets it as a Heli Kitty, and the owner\'s copy curls up too', () => {
     const t = visitorCopy._state().entity.target;
     const pc = { ...visitor.pc };
+    const xBefore = visitorCopy._state().entity.kitty.x;
     visitorCopy.runVerb(t, 'pet', visitor);
     assert.equal(visitor.pc.energy, pc.energy - KITTY_PET.energy);
     assert.ok(visitor.pc.mood > pc.mood);
@@ -322,6 +323,17 @@ describe('an owner and a visitor on the owner\'s home street', () => {
     assert.equal(ownerCopy._state().entity.kitty.state, 'sleepStart');
     assert.equal(ownerCopy._state().lastAction, 'pet:seen');
     assert.match(visitor.data.petCat, /^visit:Mochi:sleep/);
+    // Advancing through the full 2.81 s sleep resumes smoothly from the same spot (no catch-up jump) on both screens.
+    for (let i = 0; i < 65; i += 1) {
+      clock += 50;
+      visitorCopy.onTick(50, 0, visitor);
+      ownerCopy.onTick(50, 0, owner);
+    }
+    const vAfter = visitorCopy._state().entity.kitty;
+    const oAfter = ownerCopy._state().entity.kitty;
+    assert.ok(vAfter.state !== 'sleep' && vAfter.state !== 'sleepStart', `woke up: ${vAfter.state}`);
+    assert.ok(Math.abs(vAfter.x - xBefore) < 35, `no wake-up jump after sleep: ${xBefore} -> ${vAfter.x}`);
+    assert.ok(Math.abs(vAfter.x - oAfter.x) < 1, `stays synced between owner and visitor: ${vAfter.x} vs ${oAfter.x}`);
   });
 
   it('comes back after a reload with its name (the site kept it)', async () => {

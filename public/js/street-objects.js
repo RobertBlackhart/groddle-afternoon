@@ -579,9 +579,11 @@ export function guanoPiles(copy) {
 }
 
 /** Take a single object's state (an obj_ok / obj_no answer). */
-export function takeObj(copy, s, now = Date.now()) {
+export function takeObj(copy, s, now = Date.now(), serverNow = 0) {
   if (!s || typeof s.id !== 'string' || !idKind(s.id) || !copy.snap) return false;
-  copy.objs.set(s.id, { state: s, at: now, off: copy.offset });
+  const srv = Number(serverNow) > 0 ? Number(serverNow) : 0;
+  if (srv > 0) copy.offset = clockOffset(copy.clock ||= [], srv, now);
+  copy.objs.set(s.id, { state: s, at: now, off: copy.offset, srv });
   return true;
 }
 
@@ -655,7 +657,7 @@ export function actMessage({ req, id, verb, perks = [], skill = '', on = '', c =
   if (verb === 'name') msg.name = String(name || '').slice(0, 32).replace(/[\u2018\u2019]/g, "'").replace(/[^a-z0-9 '.-]/gi, '');
   // G605: the Potion of Animal Youth poured, its place among the player's bottles (objects_uses.go copyOf).
   if (verb === 'youth' && Number.isInteger(k) && k >= 0 && k <= 255) msg.k = k;
-  if (verb === 'wait' && Number.isSafeInteger(Math.round(Number(at))) && Number(at) > 0) msg.at = Math.round(Number(at));
+  if ((verb === 'wait' || verb === 'pet' || verb === 'flatter' || verb === 'hug' || verb === 'insult' || verb === 'pinch') && Number.isSafeInteger(Math.round(Number(at))) && Number(at) > 0) msg.at = Math.round(Number(at));
   // A pickup of a Batterfly's Guano names the pile by where it lies (objects_guano.go pickGuano).
   if (verb === 'pickup' && x != null && Number.isFinite(Number(x))) msg.x = Number(x);
   return msg;

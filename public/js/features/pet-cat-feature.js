@@ -25,7 +25,7 @@ import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { KITTY_ID, KITTY_MOTION, KITTY_PET, createKitty, petKitty, rollScare, sanitizeKittyName } from '../heli-kitties.js?v=e4af4096';
-import { KITTY_SHEETS, openKittyNameCard, sharedKittyFloorY } from './heli-kitties-feature.js?v=fde34782';
+import { KITTY_SHEETS, openKittyNameCard, sharedKittyFloorY } from './heli-kitties-feature.js?v=2f51965b';
 import {
   PET_CAT_FEATURE_ID,
   PET_CAT_NAME_WORD,
@@ -77,7 +77,7 @@ function ensureOnline(engine) {
   const stop = client.on('overlay', (msg) => {
     if (!entity || !place) return;
     if (msg?.e === PET_CAT_WORD) {
-      sleepFor(entity);
+      sleepFor(entity, clockNow(engine));
       lastAction = 'pet:seen';
       publish(engine);
     } else if (msg?.e === PET_CAT_NAME_WORD && !place.own) {
@@ -154,7 +154,7 @@ function build(engine, p) {
     petCat: p.owner,
     state: {},
   });
-  entity = { kitty, sprite: spr, target, clip: '3appear', home, seed, appearUntil: Date.now() + KITTY_MOTION.appearMs, sleepUntil: 0, sleepStartUntil: 0, hopAt: 0, hopY: 0, colliding: false };
+  entity = { kitty, sprite: spr, target, clip: '3appear', home, seed, path: { lag: 0, holdEnd: 0 }, appearUntil: Date.now() + KITTY_MOTION.appearMs, sleepUntil: 0, sleepStartUntil: 0, hopAt: 0, hopY: 0, colliding: false };
   draw(entity);
 }
 
@@ -205,18 +205,35 @@ function look(engine) {
   publish(engine);
 }
 
-function sleepFor(e) {
-  const at = Date.now();
-  e.sleepStartUntil = at + KITTY_PET.sleepStartMs;
-  e.sleepUntil = at + KITTY_PET.totalMs;
+/** Hold the cat's walk clock still for ms from now so waking up resumes from the exact spot. */
+function holdPath(path, ms, now) {
+  if (!(ms > 0)) return;
+  const end = now + ms;
+  if (path.holdEnd > now) {
+    if (end <= path.holdEnd) return;
+    path.lag += end - path.holdEnd;
+  } else {
+    path.lag += ms;
+  }
+  path.holdEnd = end;
+}
+
+function sleepFor(e, now) {
+  e.sleepStartUntil = now + KITTY_PET.sleepStartMs;
+  e.sleepUntil = now + KITTY_PET.totalMs;
+  holdPath(e.path, KITTY_PET.totalMs, now);
 }
 
 function step(engine, e, dtMs) {
   const { kitty } = e;
   const at = Date.now();
-  const p = kittyWalkAt(e.home, clockNow(engine), e.seed);
-  const asleep = e.sleepUntil > at;
-  if (!asleep) {
+  const now = clockNow(engine);
+  const asleep = e.sleepUntil > now;
+  const atMenu = !asleep && engine.interactionTarget?.() === e.target;
+  if (atMenu) holdPath(e.path, Math.min(Math.max(0, Number(dtMs) || 0), 100), now);
+  const pathClock = Math.max(now, e.path.holdEnd) - e.path.lag;
+  const p = kittyWalkAt(e.home, pathClock, e.seed);
+  if (!asleep && !atMenu) {
     const fromX = kitty.x;
     kitty.x = followPath(kitty.x, p.x, Math.max(1, dtMs / (1000 / 60)), 1.4);
     const y = sharedKittyFloorY(engine.platforms, kitty.x, Number.isFinite(kitty.y) ? kitty.y : e.home.y0, fromX);
@@ -227,8 +244,11 @@ function step(engine, e, dtMs) {
   e.hopY = f >= 0 && f < 1 ? -Math.sin(Math.PI * f) * HOP_PX : 0;
   if (f >= 1) e.hopAt = 0;
   if (asleep) {
-    kitty.state = at < e.sleepStartUntil ? 'sleepStart' : 'sleep';
-    kitty.clip = at < e.sleepStartUntil ? '3sleepStart' : '3sleep';
+    kitty.state = now < e.sleepStartUntil ? 'sleepStart' : 'sleep';
+    kitty.clip = now < e.sleepStartUntil ? '3sleepStart' : '3sleep';
+  } else if (atMenu) {
+    kitty.state = 'pause';
+    kitty.clip = '3fly';
   } else {
     kitty.state = p.pose === 'walk' ? 'move' : 'pause';
     kitty.clip = e.appearUntil > at ? '3appear' : e.hopAt ? '3jump' : p.pose === 'walk' ? '3fly' : p.pose;
@@ -250,7 +270,7 @@ function bump(engine) {
   if (!entity || !pl || !engine.started) return;
   const k = entity.kitty;
   const touching = Math.abs(pl.x - k.x) <= 38 && pl.y >= k.y - 90 && pl.y <= k.y + 30;
-  if (touching && !entity.colliding && entity.sleepUntil <= Date.now() && rollScare(k, engine.learnedSkills)) {
+  if (touching && !entity.colliding && entity.sleepUntil <= clockNow(engine) && rollScare(k, engine.learnedSkills)) {
     entity.hopAt = Date.now();
     engine.say?.(entity.target, KITTY_MOTION.mewBubble, KITTY_MOTION.mewBubbleMs, { exact: true });
     engine.playSound?.('FLYING_KITTY_MEW', { volume: 0.5 });
@@ -266,7 +286,7 @@ function pet(engine) {
     engine.toast?.(result.msg, 1800);
     return;
   }
-  sleepFor(e);
+  sleepFor(e, clockNow(engine));
   // Everyone else on the street sees it curl up (the server relays the word to the street).
   online?.client?.emote?.(PET_CAT_WORD);
   engine.say?.(e.target, result.bubble, KITTY_PET.bubbleMs, { slugs: slugsFromEffects({ energy: result.energy, mood: result.mood, xp: result.xp }), exact: true });

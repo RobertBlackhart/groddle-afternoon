@@ -269,20 +269,27 @@ export function sharedKittyFloorY(platforms, x, y, fromX = x) {
 function stepShared(engine, entity, p, dtMs) {
   const { kitty } = entity;
   const at = Date.now();
-  const dt = Math.max(1, dtMs / (1000 / 60));
-  const fromX = kitty.x;
-  kitty.x = followPath(kitty.x, p.x, dt, 1.4);
-  const y = sharedKittyFloorY(engine.platforms, kitty.x, Number.isFinite(kitty.y) ? kitty.y : p.y0, Number.isFinite(fromX) ? fromX : kitty.x);
-  if (y != null) kitty.y = y;
-  kitty.dir = p.dir < 0 ? 'left' : 'right';
+  const asleep = entity.sleepUntil > at;
+  const atMenu = !asleep && engine.interactionTarget?.() === entity.target;
+  if (!asleep && !atMenu) {
+    const dt = Math.max(1, dtMs / (1000 / 60));
+    const fromX = kitty.x;
+    kitty.x = followPath(kitty.x, p.x, dt, 1.4);
+    const y = sharedKittyFloorY(engine.platforms, kitty.x, Number.isFinite(kitty.y) ? kitty.y : p.y0, Number.isFinite(fromX) ? fromX : kitty.x);
+    if (y != null) kitty.y = y;
+    kitty.dir = p.dir < 0 ? 'left' : 'right';
+  }
   kitty.flying = false;
   const f = entity.hopAt ? (at - entity.hopAt) / HOP_MS : 1;
   entity.hopY = f >= 0 && f < 1 ? -Math.sin(Math.PI * f) * HOP_PX : 0;
   if (f >= 1) entity.hopAt = 0;
   let clip;
-  if (entity.sleepUntil > at) {
+  if (asleep) {
     kitty.state = at < entity.sleepStartUntil ? 'sleepStart' : 'sleep';
     clip = at < entity.sleepStartUntil ? '3sleepStart' : '3sleep';
+  } else if (atMenu) {
+    kitty.state = 'pause';
+    clip = '3fly';
   } else {
     kitty.state = p.pose === 'walk' && !p.held ? 'move' : 'pause';
     if (entity.appearUntil > at) clip = '3appear';

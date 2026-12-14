@@ -26,8 +26,8 @@ import {
 import { KITTY_MOTION, KITTY_PAUSE_CHOICES, KITTY_PET } from '../public/js/heli-kitties.js?v=e4af4096';
 import { CRAB_WALK } from '../public/js/crabs.js?v=13104571';
 import { GAME_EPOCH_MS } from '../public/js/game-day.js?v=8e8f5691';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=99deb5b1';
-import { heliKittiesFeature } from '../public/js/features/heli-kitties-feature.js?v=fde34782';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=ddc2b687';
+import { heliKittiesFeature } from '../public/js/features/heli-kitties-feature.js?v=2f51965b';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 // A floor from 0 to 1600 at y 800, a gap, then another from 1700 to 3000.
@@ -192,16 +192,21 @@ describe('Heli Kitties and Crabs: the feature', () => {
     t.mock.timers.tick(800);
     streetObjectsFeature.onTick(16, 0, r.engine);
     assert.deepEqual(r.sent.filter((m) => m.verb === 'wait').map((m) => m.id), ['kitty:0', 'crab:0']);
-    // A pet here tells the server; someone else's is seen here.
+    // A pet here tells the server (carrying where this screen stopped it); someone else's is seen here.
     assert.equal(streetObjectsFeature.sharedWalkerVerb(r.kitty, 'pet', r.engine), true);
-    assert.deepEqual(r.sent.at(-1), { t: 'obj_act', req: r.sent.at(-1).req, id: 'kitty:0', verb: 'pet' });
+    const petSent = r.sent.at(-1);
+    assert.equal(petSent.t, 'obj_act');
+    assert.equal(petSent.id, 'kitty:0');
+    assert.equal(petSent.verb, 'pet');
+    assert.equal(petSent.at, now + 800);
     r.client.emit('msg:obj_ev', { t: 'obj_ev', street: 'GSTREET', id: 'crab:0', ev: 'hug', by: 9 });
     assert.deepEqual(r.seen, [['npc_crab', 'hug']]);
-    // Its held state comes with the server's hold.
-    r.client.emit('msg:objs', { t: 'objs', street: 'GSTREET', now: Date.now(), objs: [{ id: 'kitty:0', lag: 2810, hold: 2810 }] });
-    streetObjectsFeature.onTick(300, 0, r.engine);
+    // A delayed obj_ok with server "now" keeps pathTime frozen at the server's clock without jumping forward.
+    const serverNow = Date.now();
+    t.mock.timers.tick(900); // simulate 900 ms one-way jitter on obj_ok
+    r.client.emit('msg:obj_ok', { t: 'obj_ok', req: petSent.req, id: 'kitty:0', verb: 'pet', now: serverNow, obj: { id: 'kitty:0', lag: 2810, hold: 2810 } });
     assert.equal(r.kitty.sprite._walkerPath().held, true);
-    assert.equal(pathTime(r.kitty.sharedPath, Date.now(), 0) <= tp + 800, true);
+    assert.equal(pathTime(r.kitty.sharedPath, Date.now(), 0), tp + 800, 'delayed obj_ok must not jump pathTime forward');
   });
 
   it('an older server, or solo: they keep their own walk', () => {

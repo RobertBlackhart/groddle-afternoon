@@ -173,7 +173,7 @@ import {
   treeReady,
   treeSkill,
   waitingIds,
-} from '../street-objects.js?v=d8da4f31';
+} from '../street-objects.js?v=1be679ee';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, offlineLine, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
 import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=5b4e3957';
 import { countItem, removeItem } from '../inventory.js?v=222eac99';
@@ -1073,7 +1073,7 @@ function landAnswer(engine, msg, ok) {
   // R26: a late answer (past the wait) still finds its request and lands.
   const p = pending.take(msg.req);
   if (msg.obj) {
-    takeObj(copy, msg.obj, Date.now());
+    takeObj(copy, msg.obj, Date.now(), msg.now);
     dirty.add(String(msg.id || ''));
   }
   lastAnswer = `${msg.id}:${msg.verb}:${ok ? 'ok' : msg.code || 'no'}${p?.late ? ':late' : ''}`;
@@ -1651,7 +1651,8 @@ export const streetObjectsFeature = {
     const a = creatureOf(target);
     if (!a || (a.kind !== 'kitty' && a.kind !== 'crab' && a.kind !== 'dragon') || !shared(engine) || !copy.animals.has(a.id)) return null;
     reqSeq += 1;
-    if (!sendOut(reqSeq, { id: a.id, target, verbId: String(verb || ''), silent: true }, () => client.send('obj_act', actMessage({ req: reqSeq, id: a.id, verb: String(verb || '') })))) return null;
+    const at = waitSent.get(a.id)?.stop || serverPathClock(target.sharedPath, Date.now(), copy.offset);
+    if (!sendOut(reqSeq, { id: a.id, target, verbId: String(verb || ''), silent: true }, () => client.send('obj_act', actMessage({ req: reqSeq, id: a.id, verb: String(verb || ''), at })))) return null;
     return true;
   },
 
