@@ -10926,13 +10926,13 @@
   },
   "starter_crappy_floor_swatch": {
    "bundle": "home_wallpaper",
-   "bytes_2x": 148,
-   "err_2x": 0.0,
+   "bytes_2x": 520,
+   "err_2x": 2.19,
    "frames": 1,
-   "gain_3x": 1.0,
+   "gain_3x": 2.0,
    "lossless_2x": false,
    "sealed": false,
-   "sha_2x": "e56d6f39e8708365",
+   "sha_2x": "d5c25dfd46eb34ec",
    "size": [
     50,
     50
@@ -10942,7 +10942,8 @@
     50.0
    ],
    "swf_sha": "8355acb772ea46ca",
-   "tiles": false
+   "tiles": false,
+   "underlay": "84427c3b49751dd7"
   },
   "sweetpuple_stucco_left": {
    "bundle": "home_wallpaper",

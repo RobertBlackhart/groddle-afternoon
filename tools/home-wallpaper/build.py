@@ -11,7 +11,9 @@ The original client drew a house interior from three SWF bundles in tinyspeck/gl
 GameServerJS says which piece goes where (inc_data_homes.js configs, locations/inc_homes.js and
 locations/tower.js placed sizes). The client stretched each piece's SWF stage onto its placed
 w x h, so every piece is rendered once with FFDec (zoom 4) and resampled (Lanczos) onto 2x and
-3x its placed size.
+3x its placed size. A correction to that render, recorded in the piece's plan row:
+- `underlay`: a bitmap the published SWF lost is drawn under the render from Tiny Speck's FLA in
+  glitch-locations/source (UNDERLAYS; Unfinished Flooring's swatch).
 
 Outputs
 - public/assets/homes/wallpaper/<piece>@2x.webp, and <piece>@3x.webp where the 3x render adds
@@ -39,6 +41,8 @@ SPIKE = os.path.dirname(os.path.dirname(HERE))
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(SPIKE, 'tools', 'icon-hires'))
 import swfinfo  # noqa: E402
+sys.path.insert(0, os.path.join(SPIKE, 'tools', 'swf-bitmaps'))
+import bitmaps  # noqa: E402  (bitmaps._fla_entries reads an FLA's files from its zip local headers)
 
 PUBLIC = os.path.join(SPIKE, 'public')
 OUT = os.path.join(PUBLIC, 'assets', 'homes', 'wallpaper')
@@ -46,6 +50,7 @@ JS = os.path.join(PUBLIC, 'js', 'home-wallpaper-art.js')
 PLAN = os.path.join(HERE, 'plan.json')
 LOCATIONS = os.environ.get('GLITCH_LOCATIONS') or os.path.expanduser(
     '~/Documents/glitch-audit/research/audio-hunt/raw/glitch-locations/glitch-location-swfs')
+SOURCE = os.environ.get('GLITCH_LOCATIONS_SOURCE') or os.path.join(os.path.dirname(LOCATIONS), 'source')
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import ffdec  # noqa: E402  (tools/ffdec.py: the tools' one FFDec, Java and render setting)
 FFDEC = ffdec.FFDEC
@@ -57,6 +62,17 @@ SETTINGS = {
     'quality': 84,         # cwebp lossy quality (sharp_yuv, method 4, lossless alpha)
     'lossless_over': 4.5,  # mean premultiplied error (0-255) over visible pixels above which lossless is used
     'min_gain': 6.0,       # 3x render vs 2x upscaled: 99th percentile difference to ship the 3x file
+}
+
+# Bitmaps a published piece lost, from Tiny Speck's CC0 FLA in glitch-locations/source (FLA, library
+# file, sha256 of its bytes). Each is drawn under the SWF's own render, stretched to its stage.
+# starter_crappy_floor_swatch (Unfinished Flooring, the default floor): the SWF keeps the swatch's
+# mask and its shading gradient (FLA layer 3, 0 to 14% black), but the masked layer under them is
+# empty, so the swatch shipped fully transparent; the FLA's library still holds the 50 x 50 PNG
+# (externalFileCRC32 2199263596, the file as imported).
+UNDERLAYS = {
+    'starter_crappy_floor_swatch': ('wallpaper/starter_crappy_floor_swatch.fla', 'LIBRARY/starter_crappy_floor_swatch.png',
+                                    '84427c3b49751dd7eba8ace33531eec67c2741f45aee887ddfc32715d9dc0363'),
 }
 
 # Placed sizes (w, h) by config field: locations/inc_homes.js homes_rebuild_floor.
@@ -394,6 +410,18 @@ def render_all(work, todo):
     return found, [src, out]
 
 
+def underlay(piece):
+    """(PIL RGBA, sha16) of the FLA bitmap drawn under `piece`, or (None, None)."""
+    if piece not in UNDERLAYS:
+        return None, None
+    fla, name, want = UNDERLAYS[piece]
+    data = bitmaps._fla_entries(os.path.join(SOURCE, fla)).get(name)
+    if data is None or sha(data) != want:
+        raise SystemExit(f'{piece}: {name} in {fla} is missing or not the file UNDERLAYS names')
+    from io import BytesIO
+    return Image.open(BytesIO(data)).convert('RGBA'), want[:16]
+
+
 def build(args):
     cfg = gsjs_configs()
     pieces, maps = wanted_pieces(cfg)
@@ -417,11 +445,14 @@ def build(args):
         meta['swf_sha'] = sha(data)[:16]
         meta['stage'] = swfinfo.read(path)['stage']
         meta['frames'] = swfinfo.read(path)['frames']
+        if piece in UNDERLAYS:
+            meta['underlay'] = underlay(piece)[1]
         old = plan['pieces'].get(piece)
         if only and piece not in only:
             if old:
                 continue
         if not args.force and old and old.get('swf_sha') == meta['swf_sha'] and old.get('size') == meta['size'] \
+                and old.get('underlay') == meta.get('underlay') \
                 and os.path.exists(os.path.join(OUT, piece + '@2x.webp')):
             continue
         todo.append((piece, path))
@@ -444,6 +475,11 @@ def build(args):
             z = SETTINGS['zoom']
             sw, sh = meta['stage']
             box = (0, 0, min(render.width, round(sw * z)), min(render.height, round(sh * z)))
+            under, _ = underlay(piece)
+            if under is not None:
+                base = Image.new('RGBA', render.size)
+                base.paste(under.resize((round(sw * z), round(sh * z)), Image.LANCZOS), (0, 0))
+                render = Image.alpha_composite(base, render)
             w, h = meta['size']
             img2 = render.resize((w * 2, h * 2), Image.LANCZOS, box=box)
             img3 = render.resize((w * 3, h * 3), Image.LANCZOS, box=box)
