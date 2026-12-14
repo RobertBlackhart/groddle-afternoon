@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.107.0",
+  "release": "v0.108.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -39,10 +39,10 @@
     }
   },
   "counts": {
-    "fixing": 12,
+    "fixing": 14,
     "known": 30,
     "unreleased": 0,
-    "fixed": 1137,
+    "fixed": 1155,
     "lost": 6,
     "purpose": 18,
     "idea": 10
@@ -567,6 +567,11 @@
         {
           "id": "F618",
           "text": "Not every street end flagged by the latest sweep is reviewed yet, so some may still show a flat or bare strip past the end while the Social panel is folded to its rail. Organish Chute shows a black gap and a block past its end, and Abbasid Walkway shows its plain edge until it is swept again.",
+          "state": "fixing"
+        },
+        {
+          "id": "F673",
+          "text": "On wide screens the right end of Penumbra shows a mirrored edge instead of more of the street.",
           "state": "fixing"
         },
         {
@@ -1285,6 +1290,20 @@
           "version": "v0.106.0"
         },
         {
+          "id": "F654",
+          "text": "Glitchmas snow fell in caves and other underground streets.",
+          "report": 1289,
+          "state": "fixed",
+          "version": "v0.108.0"
+        },
+        {
+          "id": "F655",
+          "text": "Arriving on a street between snowfalls showed a burst of snow that slowly faded away.",
+          "report": 1289,
+          "state": "fixed",
+          "version": "v0.108.0"
+        },
+        {
           "id": "F525",
           "text": "At the far ends of a few streets, such as Bokkeum Habitat, Arkose Gabbro and Doora Dooms, a straight edge of the art still shows past the end while the Social panel is folded to its rail. Glitch drew nothing there to fill it.",
           "state": "lost"
@@ -1976,6 +1995,27 @@
           "text": "Books stayed with you: they could not be traded, dropped, given or mailed like other items.",
           "state": "fixed",
           "version": "v0.107.0"
+        },
+        {
+          "id": "F668",
+          "text": "A Crafty Bot could be picked up with no room in the pack and get stuck.",
+          "report": 1280,
+          "state": "fixed",
+          "version": "v0.108.0"
+        },
+        {
+          "id": "F669",
+          "text": "A Patch whose art failed to load stayed invisible.",
+          "report": 1284,
+          "state": "fixed",
+          "version": "v0.108.0"
+        },
+        {
+          "id": "F670",
+          "text": "A renamed bag dropped on the street was named only by its new name.",
+          "report": 1285,
+          "state": "fixed",
+          "version": "v0.108.0"
         },
         {
           "id": "G174",
@@ -3052,6 +3092,65 @@
           "version": "v0.106.1"
         },
         {
+          "id": "F656",
+          "text": "Giant Icons placed together in a house swapped which one was in front as they bobbed.",
+          "report": 1291,
+          "state": "fixed",
+          "version": "v0.108.0"
+        },
+        {
+          "id": "F657",
+          "text": "Marble Floor showed almost black instead of white marble.",
+          "state": "fixed",
+          "version": "v0.108.0"
+        },
+        {
+          "id": "F658",
+          "text": "Unfinished Flooring showed a blank picture in the Floors list.",
+          "state": "fixed",
+          "version": "v0.108.0"
+        },
+        {
+          "id": "F659",
+          "text": "Starry Sky Floor ran past the open left wall into the yard.",
+          "report": 1287,
+          "state": "fixed",
+          "version": "v0.108.0"
+        },
+        {
+          "id": "F660",
+          "text": "The Roof Hatch hung below the ceiling instead of sitting in it.",
+          "report": 1288,
+          "state": "fixed",
+          "version": "v0.108.0"
+        },
+        {
+          "id": "F661",
+          "text": "The moon over a back yard was hidden while you stood in the house, then popped in at the door.",
+          "state": "fixed",
+          "version": "v0.108.0"
+        },
+        {
+          "id": "F662",
+          "text": "On many home streets and yards a far blue mountain floated above the hills.",
+          "state": "fixed",
+          "version": "v0.108.0"
+        },
+        {
+          "id": "F663",
+          "text": "The home Mailbox no longer wobbled or chimed when mail was waiting.",
+          "report": 1276,
+          "state": "fixed",
+          "version": "v0.108.0"
+        },
+        {
+          "id": "F664",
+          "text": "Visitors came into a house by the back instead of the Front Door.",
+          "report": 1281,
+          "state": "fixed",
+          "version": "v0.108.0"
+        },
+        {
           "id": "G48",
           "text": "The name sign on a player tower and the lettering of its floor numbers have no free source, so they look different from Glitch.",
           "state": "lost"
@@ -3675,6 +3774,13 @@
           "report": 1217,
           "state": "fixed",
           "version": "v0.106.0"
+        },
+        {
+          "id": "F671",
+          "text": "A few Jellisacs sat in the middle of paths.",
+          "report": 1282,
+          "state": "fixed",
+          "version": "v0.108.0"
         }
       ]
     },
@@ -5783,6 +5889,13 @@
           "text": "Pressing jump very fast could carry you up into the air as if flying.",
           "state": "fixed",
           "version": "v0.95.0"
+        },
+        {
+          "id": "F667",
+          "text": "Arrow keys and the A and D keys stopped working in ticket rooms entered while decorating at home.",
+          "report": 1278,
+          "state": "fixed",
+          "version": "v0.108.0"
         }
       ]
     },
@@ -6100,6 +6213,13 @@
           "report": 1242,
           "state": "fixed",
           "version": "v0.107.0"
+        },
+        {
+          "id": "F666",
+          "text": "The camera bobbed up and down beside the Glitchmas tree and on roofs.",
+          "report": 1277,
+          "state": "fixed",
+          "version": "v0.108.0"
         }
       ]
     },
@@ -7289,6 +7409,12 @@
       "name": "Avatars",
       "items": [
         {
+          "id": "F672",
+          "text": "Thin light lines show between the colours of most clothing.",
+          "report": 1292,
+          "state": "fixing"
+        },
+        {
           "id": "G1144",
           "text": "Some clothing colour chips looked alike, hiding colourways such as the black Rook headpiece.",
           "state": "fixed",
@@ -7820,6 +7946,13 @@
           "text": "Joining a group from an invitation did not say which group it was, where its chat is, or how to leave.",
           "state": "fixed",
           "version": "v0.107.0"
+        },
+        {
+          "id": "F665",
+          "text": "On Waylon Way a group hall's name sign sank into the ground.",
+          "report": 1273,
+          "state": "fixed",
+          "version": "v0.108.0"
         }
       ]
     },

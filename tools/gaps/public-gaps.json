@@ -1260,7 +1260,7 @@
       "id": "G762",
       "area": "Quest rooms",
       "show": "fixing",
-      "text": "In Le Misérable II you could walk through the crawl-space doors before being shrunk.",
+      "text": "In Le Mis\u00e9rable II you could walk through the crawl-space doors before being shrunk.",
       "report": 340,
       "commits": [
         "game:181ca7d734"
@@ -2382,7 +2382,7 @@
       "id": "G900",
       "area": "Trees and gardens",
       "show": "fixing",
-      "text": "A super harvest showed its bonus as \"+2×\", which read like a multiplier.",
+      "text": "A super harvest showed its bonus as \"+2\u00d7\", which read like a multiplier.",
       "commits": [
         "game:b395ce8ff92"
       ]
@@ -6363,7 +6363,7 @@
     {
       "id": "F174",
       "area": "Vendors",
-      "text": "Prices were written differently from shop to shop instead of the number then ₡.",
+      "text": "Prices were written differently from shop to shop instead of the number then \u20a1.",
       "show": "fixing",
       "commits": [
         "game:599e0513dec",
@@ -10016,7 +10016,7 @@
       "id": "F504",
       "area": "Quest rooms",
       "show": "fixing",
-      "text": "In Le Misérable a Glitch who had not shrunk could pass the first crawl doorway.",
+      "text": "In Le Mis\u00e9rable a Glitch who had not shrunk could pass the first crawl doorway.",
       "report": 1090,
       "commits": [
         "game:c4594633181"
@@ -10685,7 +10685,7 @@
       "id": "F573",
       "area": "Quests",
       "show": "fixing",
-      "text": "During the “… And Ask Nothing in Return” Feat, harvesting lost a player's kindnesses and showed a Whoops line over and over.",
+      "text": "During the \u201c\u2026 And Ask Nothing in Return\u201d Feat, harvesting lost a player's kindnesses and showed a Whoops line over and over.",
       "commits": [
         "game:2950d067c23"
       ]
@@ -11537,6 +11537,196 @@
       "commits": [
         "site:f0d50e3"
       ]
+    },
+    {
+      "id": "F654",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "Glitchmas snow fell in caves and other underground streets.",
+      "report": 1289,
+      "commits": [
+        "game:0a7dec4e3d0"
+      ]
+    },
+    {
+      "id": "F655",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "Arriving on a street between snowfalls showed a burst of snow that slowly faded away.",
+      "report": 1289,
+      "commits": [
+        "game:81d9554b6f0"
+      ]
+    },
+    {
+      "id": "F656",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Giant Icons placed together in a house swapped which one was in front as they bobbed.",
+      "report": 1291,
+      "commits": [
+        "game:c86780d11d3"
+      ]
+    },
+    {
+      "id": "F657",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Marble Floor showed almost black instead of white marble.",
+      "commits": [
+        "game:b51ab77a38d"
+      ]
+    },
+    {
+      "id": "F658",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Unfinished Flooring showed a blank picture in the Floors list.",
+      "commits": [
+        "game:fed9e75c52b"
+      ]
+    },
+    {
+      "id": "F659",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Starry Sky Floor ran past the open left wall into the yard.",
+      "report": 1287,
+      "commits": [
+        "game:9c6b40b0c50"
+      ]
+    },
+    {
+      "id": "F660",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "The Roof Hatch hung below the ceiling instead of sitting in it.",
+      "report": 1288,
+      "commits": [
+        "game:ec322ee3b85"
+      ]
+    },
+    {
+      "id": "F661",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "The moon over a back yard was hidden while you stood in the house, then popped in at the door.",
+      "commits": [
+        "game:385fe425f39"
+      ]
+    },
+    {
+      "id": "F662",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "On many home streets and yards a far blue mountain floated above the hills.",
+      "commits": [
+        "game:5acfcdcdf4c"
+      ]
+    },
+    {
+      "id": "F663",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "The home Mailbox no longer wobbled or chimed when mail was waiting.",
+      "report": 1276,
+      "commits": [
+        "game:158c9b3a270"
+      ]
+    },
+    {
+      "id": "F664",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Visitors came into a house by the back instead of the Front Door.",
+      "report": 1281,
+      "commits": [
+        "game:8d955c6bb19"
+      ]
+    },
+    {
+      "id": "F665",
+      "area": "Groups",
+      "show": "fixing",
+      "text": "On Waylon Way a group hall's name sign sank into the ground.",
+      "report": 1273,
+      "commits": [
+        "game:3921425c2bf"
+      ]
+    },
+    {
+      "id": "F666",
+      "area": "Camera",
+      "show": "fixing",
+      "text": "The camera bobbed up and down beside the Glitchmas tree and on roofs.",
+      "report": 1277,
+      "commits": [
+        "game:ed1e58112d8"
+      ]
+    },
+    {
+      "id": "F667",
+      "area": "Controls",
+      "show": "fixing",
+      "text": "Arrow keys and the A and D keys stopped working in ticket rooms entered while decorating at home.",
+      "report": 1278,
+      "commits": [
+        "game:a0d984374bb"
+      ]
+    },
+    {
+      "id": "F668",
+      "area": "Items",
+      "show": "fixing",
+      "text": "A Crafty Bot could be picked up with no room in the pack and get stuck.",
+      "report": 1280,
+      "commits": [
+        "game:ba82b8800f6"
+      ]
+    },
+    {
+      "id": "F669",
+      "area": "Items",
+      "show": "fixing",
+      "text": "A Patch whose art failed to load stayed invisible.",
+      "report": 1284,
+      "commits": [
+        "game:e338ed6700c"
+      ]
+    },
+    {
+      "id": "F670",
+      "area": "Items",
+      "show": "fixing",
+      "text": "A renamed bag dropped on the street was named only by its new name.",
+      "report": 1285,
+      "commits": [
+        "game:4e006ccc78b"
+      ]
+    },
+    {
+      "id": "F671",
+      "area": "Animals",
+      "show": "fixing",
+      "text": "A few Jellisacs sat in the middle of paths.",
+      "report": 1282,
+      "commits": [
+        "game:06d51ccffa8",
+        "server:2ccee64"
+      ]
+    },
+    {
+      "id": "F672",
+      "area": "Avatars",
+      "show": "fixing",
+      "text": "Thin light lines show between the colours of most clothing.",
+      "report": 1292
+    },
+    {
+      "id": "F673",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "On wide screens the right end of Penumbra shows a mirrored edge instead of more of the street."
     }
   ]
 }

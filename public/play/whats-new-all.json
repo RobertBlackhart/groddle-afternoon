@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.108.0",
+      "date": "2026-12-13",
+      "lines": [
+        "Snap links in chat open as a card, and two players can pull a Glitchmas Cracker together online.",
+        "Visitors see the animals in back yards, treehouses and apartments, and a croak at home leaves a grave.",
+        "Hall shop boxes pay their takings into your purse, and officers can free a member's box.",
+        "Marble Floor is white again, the Roof Hatch sits in the ceiling, and mailboxes wobble when mail waits.",
+        "Fixes: caves stay free of snow, the moon stays put as you walk, Jellisacs keep off paths."
+      ]
+    },
+    {
       "version": "v0.107.0",
       "date": "2026-12-13",
       "lines": [
