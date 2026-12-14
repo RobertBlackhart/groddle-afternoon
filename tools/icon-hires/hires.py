@@ -1,6 +1,6 @@
 """Render 3x pack icons from tinyspeck/glitch-items SWFs (CC0) for a plan.
 
-    python3 -I tools/icon-hires/hires.py tools/icon-hires/plan.json WORKDIR [--write] [--reseed] [id ...]
+    python3 -I tools/icon-hires/hires.py tools/icon-hires/plan.json WORKDIR [--write] [--reseed] [--fresh-seed] [id ...]
     python3 -I tools/icon-hires/hires.py --list      # regenerate js/icon-hires.js
 
 A plan maps icon ids to their vector source (paths may start with ~):
@@ -9,11 +9,16 @@ A plan maps icon ids to their vector source (paths may start with ~):
     "npc_fox":           {"swf": ".../npc_fox.swf", "sprite": 151, "frame": "iconic"}
     "firefly_jar":       {"swf": ".../firefly_jar.swf", "swap": {"10": 8}}
     "npc_kitty_chicken": {"swf": ".../npc_kitty_chicken.swf", "sprite": 114, "flop": true}
+    "trant_bean":        {"swf": ".../trant_bean.swf", "sprite": 29, "frame": 10,
+                          "still": "public/assets/sprites/trants/frames/trant_bean_m10@3x.webp", "seed": true}
 - `frame`: a frame number or a scene / frame label (default 1), of the root
   timeline or of `sprite` (a DefineSprite character id; labels from swfinfo.py).
 - `swap`: PlaceObject character ids to replace before rendering, for items whose
   icon state is picked by code (see swfinfo.rewrite).
 - `flop`: mirror the render, for OGA icons drawn facing the other way.
+- `still`: repo-relative pre-rendered lossless @3x vector still from the same SWF
+  (e.g. tools/vector-sprites trant frames whose nested ActionScript states or SVG
+  blend modes are already resolved); `still_zoom` defaults to 3.
 
 Items with no 1x icon yet (register G174) name where it comes from:
     "rock_beryl_2": {"swf": ".../rock_beryl_2.swf", "frame": "iconic",
@@ -177,11 +182,15 @@ def record_bitmaps(written):
 
 
 def export(jobs, work, tag):
-    """jobs: [(id, job)] with job = {swf (rewritten), frame (number), zoom, sprite?} -> {id: png path}.
+    """jobs: [(id, job)] with job = {swf (rewritten), frame (number), zoom, sprite?} or {still, zoom} -> {id: png/webp path}.
     Root frames: one JVM per (zoom, frame) group. Sprites: one JVM each (FFDec exports every frame)."""
-    found, groups = {}, {}
-    jobs = [(i, {**j, 'swf': sharp_swf(i, j)}) for i, j in jobs]
+    found, groups, swf_jobs = {}, {}, []
     for i, j in jobs:
+        if j.get('still'):
+            found[i] = j['still']
+        else:
+            swf_jobs.append((i, {**j, 'swf': sharp_swf(i, j)}))
+    for i, j in swf_jobs:
         if j.get('sprite'):
             out = os.path.join(work, f'out-{tag}-sprite', i)
             ffdec('-zoom', j['zoom'], '-selectid', j['sprite'], '-format', 'sprite:png', '-export', 'sprite', out, j['swf'])
@@ -207,7 +216,7 @@ def export(jobs, work, tag):
     return found
 
 
-def run(plan_path, work, write, only, reseed=False):
+def run(plan_path, work, write, only, reseed=False, fresh_seed=False):
     plan = json.load(open(plan_path))
     if only:
         plan = {i: p for i, p in plan.items() if i in only}
@@ -216,6 +225,21 @@ def run(plan_path, work, write, only, reseed=False):
     jobs, report, ones = [], {}, {}
     for i, p in sorted(plan.items()):
         src = os.path.expanduser(p['swf'])
+        one = None if (fresh_seed and p.get('seed')) else one_x(i, p)
+        ones[i] = one
+        if p.get('still'):
+            still = os.path.join(SPIKE, p['still'])
+            if not os.path.exists(still):
+                report[i] = {'ok': False, 'why': f'missing still {p["still"]}'}
+                continue
+            if not one and not p.get('seed'):
+                report[i] = {'ok': False, 'why': 'no 1x icon: give the plan an `oga` PNG or `seed`'}
+                continue
+            zoom = p.get('still_zoom', 3)
+            jobs.append((i, {'still': still, 'zoom': zoom}))
+            report[i] = {'swf': src, 'still': p['still'], 'frame': p.get('frame', 1), 'sprite': p.get('sprite'), 'zoom': zoom,
+                         'one': 'shipped' if one and one.startswith(ICONS) else 'oga' if one else 'seed'}
+            continue
         info = swfinfo.read(src)
         frame = p.get('frame', 1)
         if not isinstance(frame, int):
@@ -224,7 +248,6 @@ def run(plan_path, work, write, only, reseed=False):
             if not frame:
                 report[i] = {'ok': False, 'why': f'no label {p["frame"]!r} in {os.path.basename(src)}'}
                 continue
-        one = ones[i] = one_x(i, p)
         if not one and not p.get('seed'):
             report[i] = {'ok': False, 'why': 'no 1x icon: give the plan an `oga` PNG or `seed`'}
             continue
@@ -242,6 +265,8 @@ def run(plan_path, work, write, only, reseed=False):
     # Art smaller than the 3x target (content smaller than the stage) goes again, bigger.
     again = []
     for i, j in jobs:
+        if j.get('still'):
+            continue
         r = renders.get(i) and box(renders[i])
         if not r or r[0] < 3 or r[1] < 3:
             continue
@@ -427,5 +452,5 @@ if __name__ == '__main__':
         rest = [a for a in args[3:] if a != '--write']
         moment(args[1], args[2], '--write' in args[3:], set(rest))
     else:
-        rest = [a for a in args[2:] if a not in ('--write', '--reseed')]
-        run(args[0], args[1], '--write' in args[2:], set(rest), '--reseed' in args[2:])
+        rest = [a for a in args[2:] if a not in ('--write', '--reseed', '--fresh-seed')]
+        run(args[0], args[1], '--write' in args[2:], set(rest), '--reseed' in args[2:], '--fresh-seed' in args[2:])

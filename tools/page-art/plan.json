@@ -6515,10 +6515,14 @@
   "frame": "iconic"
  },
  "assets/sprites/icons/wood_tree.webp": {
-  "swf": "~/Documents/glitch-audit/glitch-items/harvestable_resources/wood_tree/wood_tree.swf"
+  "swf": "~/Documents/glitch-audit/glitch-items/harvestable_resources/wood_tree/wood_tree.swf",
+  "sprite": 14,
+  "frame": 6
  },
  "assets/sprites/icons/wood_tree_enchanted.webp": {
-  "swf": "~/Documents/glitch-audit/glitch-items/harvestable_resources/wood_tree/wood_tree_enchanted/wood_tree_enchanted.swf"
+  "swf": "~/Documents/glitch-audit/glitch-items/harvestable_resources/wood_tree/wood_tree_enchanted/wood_tree_enchanted.swf",
+  "sprite": 26,
+  "frame": 6
  },
  "assets/sprites/icons/woodworker.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/tools/woodworker/woodworker.swf",

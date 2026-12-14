@@ -362,6 +362,8 @@
  },
  "dirt_pile": {
   "swf": "~/Documents/glitch-audit/glitch-items/harvestable_resources/dirt_pile/dirt_pile.swf",
+  "sprite": 23,
+  "frame": 11,
   "seed": true
  },
  "doll_ayn_rand": {
@@ -1056,6 +1058,8 @@
  },
  "paper_tree": {
   "swf": "~/Documents/glitch-audit/glitch-items/harvestable_resources/paper_tree/paper_tree.swf",
+  "sprite": 101,
+  "frame": 22,
   "seed": true
  },
  "paradise_ticket_abysmal_thrill": {
@@ -1550,6 +1554,9 @@
  },
  "trant_bean": {
   "swf": "~/Documents/glitch-audit/glitch-items/harvestable_resources/bean_tree/trant_bean.swf",
+  "sprite": 29,
+  "frame": 10,
+  "still": "public/assets/sprites/trants/frames/trant_bean_m10@3x.webp",
   "seed": true
  },
  "trant_bean_dead": {
@@ -1558,6 +1565,9 @@
  },
  "trant_bubble": {
   "swf": "~/Documents/glitch-audit/glitch-items/harvestable_resources/bubble_tree/trant_bubble.swf",
+  "sprite": 190,
+  "frame": 10,
+  "still": "public/assets/sprites/trants/frames/trant_bubble_m10@3x.webp",
   "seed": true
  },
  "trant_bubble_dead": {
@@ -1566,6 +1576,9 @@
  },
  "trant_egg": {
   "swf": "~/Documents/glitch-audit/glitch-items/harvestable_resources/egg_plant/trant_egg.swf",
+  "sprite": 22,
+  "frame": 10,
+  "still": "public/assets/sprites/trants/frames/trant_egg_m10@3x.webp",
   "seed": true
  },
  "trant_egg_dead": {
@@ -1575,6 +1588,9 @@
  },
  "trant_fruit": {
   "swf": "~/Documents/glitch-audit/glitch-items/harvestable_resources/fruit_tree/trant_fruit.swf",
+  "sprite": 71,
+  "frame": 1,
+  "still": "public/assets/sprites/trants/frames/trant_fruit_m10@3x.webp",
   "seed": true
  },
  "trant_fruit_dead": {
@@ -1583,6 +1599,9 @@
  },
  "trant_gas": {
   "swf": "~/Documents/glitch-audit/glitch-items/harvestable_resources/gas_plant/trant_gas.swf",
+  "sprite": 377,
+  "frame": 1,
+  "still": "public/assets/sprites/trants/frames/trant_gas_m10@3x.webp",
   "seed": true
  },
  "trant_gas_dead": {
@@ -1591,6 +1610,9 @@
  },
  "trant_spice": {
   "swf": "~/Documents/glitch-audit/glitch-items/harvestable_resources/spice_plant/trant_spice.swf",
+  "sprite": 185,
+  "frame": 1,
+  "still": "public/assets/sprites/trants/frames/trant_spice_m10@3x.webp",
   "seed": true
  },
  "trant_spice_dead": {
@@ -1689,10 +1711,14 @@
  },
  "wood_tree": {
   "swf": "~/Documents/glitch-audit/glitch-items/harvestable_resources/wood_tree/wood_tree.swf",
+  "sprite": 14,
+  "frame": 6,
   "seed": true
  },
  "wood_tree_enchanted": {
   "swf": "~/Documents/glitch-audit/glitch-items/harvestable_resources/wood_tree/wood_tree_enchanted/wood_tree_enchanted.swf",
+  "sprite": 26,
+  "frame": 6,
   "seed": true
  }
 }
