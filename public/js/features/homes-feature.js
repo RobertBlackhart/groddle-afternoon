@@ -2966,8 +2966,8 @@ export function layerGround(look, layer) {
   let topY = Infinity;
   for (const item of layer?.items || []) {
     if (item.hang || item.flipY || SKY_PIECE.test(item.s)) continue;
-    if (!(item.y < RECIPE_FIELD_TOP)) continue;
     const feet = item.y - artBaseLift(item);
+    if (!(feet < RECIPE_FIELD_TOP)) continue;
     if (!top || feet < topY) {
       top = item;
       topY = feet;
@@ -2978,21 +2978,25 @@ export function layerGround(look, layer) {
 }
 
 /**
- * Lane yardsky: art px a standing piece's drawn base stands above its picture's bottom edge, at the base's
- * higher end, for art whose base is a slanted ground line. Tiny Speck's mountain_blue_1 (1648 x 550) slopes from
- * the picture's bottom at its middle up to y 478 at its left foot, 71 px over the edge; our recipes stand it at
- * y 470 in the farthest layer of 20 home looks (the default street and yard among them), so where the hills in
- * front part, a wedge of the mountain hung over the sky with its flat underside showing, about 30 px over the
- * ground strip G954 drew from the picture's bottom (Austin 2026-12-13, a 2000 x 1320 window; live v0.107.0 too).
- * The strip now starts at the base's higher end. Measured on assets-src/decos/groddle (tests/g954-landscape-standing.test.js
- * measures it again).
+ * Lane yardsky, then lane raisedfoot: art px a standing piece's drawn base stands above its picture's bottom edge,
+ * at the base's higher end, for each piece whose base would otherwise show sky under it. Tiny Speck's mountain_blue_1
+ * (1648 x 550) slopes from the picture's bottom at its middle up to its left foot, 72 px over the edge, so where the
+ * hills in front part a wedge of the mountain hung over the sky (Austin 2026-12-13, a 2000 x 1320 window; live
+ * v0.107.0 too). The same held for 80-odd more: the Kajuu rocks' long tongues (cliff_cover_3, 124 px), the Firebog
+ * horizons' rounded ends (background_horizon_bottletrees_1, 69), the Coral and Bonzai cone mountains, the hills'
+ * rounded ends, and trees whose picture has empty rows under the trunk (tree_deciduous1, 31 to the trunk). The
+ * archived headers show all of them standing on ground that runs on behind them, so the way the styles compose them,
+ * not the art, left the sky showing. A base is the picture's lowest columns and the ground line out from them while it
+ * climbs at most 1 px a column (a slanted or rounded underside, not a branch or a canopy over the ground): its
+ * higher end is the value. Measured on the drawn art, public/assets/decos/groddle/<name>.webp
+ * (tests/g954-landscape-standing.test.js measures every recipe piece again and fails on any that floats).
  */
-export const ART_BASE_LIFT = Object.freeze({ mountain_blue_1: 71 });
+export const ART_BASE_LIFT = Object.freeze({ archway_x: 131, archway_y: 42, background: 7, background_horizon_bottletrees_1: 69, background_horizon_bottletrees_2: 63, background_horizon_no_bottletrees_1: 48, backhill1_green: 18, backhill2_green: 12, bck_hill_1: 5, bck_hill_12: 8, bck_hill_8: 9, bck_rock_22: 7, boat: 78, bottletree_body1: 108, bottletree_body2: 105, bottletree_body3: 96, bottletree_body4: 101, cave_background_hill_2: 98, cliff_cover_3: 124, cliff_cover_5: 95, cliff_face_mountaineering_01a_al1: 39, cliff_face_mountaineering_01b_al1: 43, cone_top_rock_01b_al1: 138, craggyMountain_background_01: 167, craggyMountain_background_02: 71, dirt_mound_1: 122, evenground_horizon: 52, evenground_mound_1: 90, gz_ai_cc_spires: 24, heights_bush_1: 5, heights_face_1: 53, heights_face_rock_2: 20, heights_mound_3: 45, heights_tree_bare_2: 35, heights_tree_bare_3: 36, heights_tree_bare_4: 42, hill_11: 35, k03_snowball_01: 14, land_l4_mesa_1: 24, legs_moss_4: 43, mountain_blue_1: 72, mountain_blue_trees_1: 121, mountain_bonsai_01b_al1: 9, mushroom_light_tree_2_maytang: 16, mushroom_light_tree_maytang: 14, pinehills_1: 19, pinehills_distant_1: 71, rock_rubble_01b_al1: 51, rock_snowy_1a_al1: 25, snow_drift_01b_al1: 21, stalagmite_2: 35, transition_hill_1: 44, tree_02: 64, tree_03: 24, tree_6: 13, tree_9_part1: 28, tree_acacia_1: 20, tree_acacia_2: 12, tree_acacia_3: 15, tree_acacia_4: 20, tree_bare_bunch_1: 74, tree_bare_thin_1: 28, tree_coniferous1: 48, tree_coniferous_1: 28, tree_coniferous_2: 21, tree_coniferous_3: 32, tree_coniferous_4: 29, tree_coniferous_fg_1: 73, tree_coniferous_fg_2: 57, tree_coniferous_fg_3: 82, tree_dark_1: 36, tree_dead_2: 54, tree_deciduous1: 39, tree_deciduous2: 22, tree_deciduous3: 21, tree_group_bg_4_maytang: 13, tree_pineCluster2: 12, tree_pineCluster3: 10, tree_pineCluster4: 18, underground_bogwillow: 8, wallpaper_tree_short_1: 17, zutto_hill_1: 74 });
 
-/** A standing piece's base lift (ART_BASE_LIFT) in recipe px at its scale. */
+/** A standing piece's base lift (ART_BASE_LIFT) in recipe px at its scale: the most of its alts' and its companion's (`beside`). */
 function artBaseLift(item) {
-  const lift = ART_BASE_LIFT[item?.s];
-  return lift ? lift * (Number(item.scale) || 0) : 0;
+  const rows = [item, ...(item?.alts || []), ...(item?.beside ? [item.beside] : [])];
+  return Math.max(0, ...rows.map((row) => (ART_BASE_LIFT[row?.s] || 0) * (Number(row?.scale ?? item.scale) || 0)));
 }
 
 /**

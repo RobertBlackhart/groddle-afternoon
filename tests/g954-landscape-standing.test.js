@@ -13,6 +13,9 @@
  * Pixi and checks that every standing piece has ground or field under its feet, that no layer's
  * height depends on the view (an upright and a sideways phone, a desktop), and lays out every
  * style's tile at phone and desktop heights.
+ * Lanes yardsky and raisedfoot (Austin 2026-12-13): a picture's base can stand over its bottom edge (a slanted or
+ * rounded underside, empty rows under a trunk), so every recipe piece's base is measured on its drawn art and must
+ * stand on ground (homes-feature.js ART_BASE_LIFT raises the layer's ground to it).
  * Run: node --test tests/g954-landscape-standing.test.js
  */
 import assert from 'node:assert/strict';
@@ -21,7 +24,7 @@ import { after, before, describe, it } from 'node:test';
 
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=aff8ab1c';
 import { ART_BASE_LIFT, BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape, landscapeGeometry, layerGround, stylePreviewLayout } from '../public/js/features/homes-feature.js?v=d62ac886';
-import { decodePng } from '../tools/builder/art-image.mjs';
+import { readImage } from '../tools/builder/art-image.mjs';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 /** A fake Graphics that keeps its rectangles' boxes. */
@@ -79,6 +82,48 @@ function floating({ key, look, groundY }, root) {
   return out;
 }
 
+/** What a recipe row draws: itself, each of its alts (one per position) and its companion (`beside`), at its y. */
+function drawnRows(item) {
+  return [item, ...(item.alts || []).map((alt) => ({ ...item, ...alt })), ...(item.beside ? [{ ...item, ...item.beside, scale: item.beside.scale ?? item.scale }] : [])];
+}
+
+const bases = new Map();
+/**
+ * A drawn deco's base, measured on public/assets/decos/groddle/<s>.webp: each column's foot (art px from the
+ * picture's bottom to its lowest opaque pixel), the lowest columns, and out from them while the foot climbs at
+ * most 1 px a column (a slanted or rounded underside; a branch or canopy over the ground jumps and stops it).
+ * { h, top (its higher end, ART_BASE_LIFT's value), feet (each distinct foot along it) }.
+ */
+function baseOf(s) {
+  if (bases.has(s)) return bases.get(s);
+  const img = readImage(new URL(`../public/assets/decos/groddle/${s}.webp`, import.meta.url).pathname);
+  const feet = new Array(img.w).fill(-1);
+  for (let x = 0; x < img.w; x++) {
+    for (let y = img.h - 1; y >= 0; y--) {
+      if (img.px[(y * img.w + x) * 4 + 3] > 128) {
+        feet[x] = img.h - 1 - y;
+        break;
+      }
+    }
+  }
+  const min = Math.min(...feet.filter((f) => f >= 0));
+  const base = new Set();
+  for (let x = 0; x < img.w; x++) if (feet[x] >= 0 && feet[x] <= min + 1) base.add(x);
+  for (const x0 of [...base]) {
+    for (const dir of [-1, 1]) {
+      let x = x0;
+      while (feet[x + dir] >= 0 && !base.has(x + dir) && Math.abs(feet[x + dir] - feet[x]) <= 1) {
+        x += dir;
+        base.add(x);
+      }
+    }
+  }
+  const along = [...new Set([...base].map((x) => feet[x]))];
+  const out = { h: img.h, top: Math.max(...along), feet: along };
+  bases.set(s, out);
+  return out;
+}
+
 describe('home landscapes stand on their ground (G954)', () => {
   const saved = {};
   before(() => {
@@ -108,33 +153,55 @@ describe('home landscapes stand on their ground (G954)', () => {
     assert.deepEqual(bad.slice(0, 12), []);
   });
 
-  it('lane yardsky: the blue mountain\'s left foot stands on the ground, not over the sky (Austin 2026-12-13)', () => {
-    // Tiny Speck's mountain_blue_1 slopes up from the picture's bottom to its left foot; measured on the source art,
-    // that foot's lowest opaque pixel is ART_BASE_LIFT px over the bottom edge.
-    const png = decodePng(readFileSync(new URL('../assets-src/decos/groddle/mountain_blue_1.png', import.meta.url)));
-    const alpha = (x, y) => png.px[(y * png.w + x) * 4 + 3];
-    let x = 0;
-    while (x < png.w && ![...Array(png.h).keys()].some((y) => alpha(x, y) > 128)) x++;
-    let low = png.h - 1;
-    while (low > 0 && !(alpha(x, low) > 128)) low--;
-    assert.equal(ART_BASE_LIFT.mountain_blue_1, png.h - 1 - low);
-    // Every look that stands it (the default street, Heartfelt Heath, and its yard among them): the layer's ground
-    // reaches that foot, so no wedge of mountain hangs over the sky where the hills in front part (it did on live
-    // v0.107.0 and rel108: ground from y 470, the foot at 440).
+  it('lanes yardsky and raisedfoot: every piece\'s measured base stands on ground, not over the sky (Austin 2026-12-13)', () => {
+    // The blue mountain's left foot hung 30 px over the sky on the default street and yard (live v0.107.0); the same
+    // held for 70-odd more pieces (the Kajuu rocks' tongues, the Firebog horizons' ends, the Coral and Bonzai cones,
+    // trees with empty rows under the trunk). Measured on the drawn art: each recipe piece's base (its lowest columns
+    // and the ground line out from them while it climbs at most 1 px a column) must stand on its own layer's ground,
+    // a nearer layer's, or the field, within 2 px, wherever the camera stands (other pieces never count).
+    const all = looks();
+    const pieces = new Set();
+    const bad = [];
+    for (const row of all) {
+      const { root } = draw(row);
+      const { fieldTop, rise } = landscapeGeometry(row.look, row.groundY);
+      const lcs = root.children.filter((c) => Number.isFinite(c.parallaxF) && c.zIndex > -99);
+      // Each layer's full-width fills (its ground strip, an opaque band) as [top, bottom].
+      const fills = lcs.map((lc) => lc.children.flatMap((g) => (Array.isArray(g.homeLayoutFills) ? g.homeLayoutFills : [])).filter((f) => (f[5] ?? 1) >= 0.9).map((f) => [f[1], f[1] + f[3]]));
+      row.look.layers.forEach((layer, li) => {
+        const spans = [...fills.slice(li).flat(), [fieldTop, Infinity]];
+        const onGround = (y) => spans.some(([top, bottom]) => top <= y + 2 && bottom > y);
+        for (const item of layer.items || []) {
+          for (const piece of drawnRows(item)) {
+            if (piece.hang || piece.flipY || SKY.test(piece.s)) continue;
+            pieces.add(piece.s);
+            const base = baseOf(piece.s);
+            const k = (piece.h * piece.scale) / base.h;
+            const y0 = piece.y + (row.groundY - OLD_GROUND) - rise;
+            const over = base.feet.filter((foot) => !onGround(y0 - foot * k));
+            if (over.length) bad.push(`${row.key} layer ${li} ${piece.s}: its base ${Math.max(...over)} art px up stands over the sky (ART_BASE_LIFT ${piece.s}: ${base.top})`);
+          }
+        }
+      });
+    }
+    assert.ok(pieces.size > 150, `${pieces.size}`);
+    assert.deepEqual(bad.slice(0, 12), []);
+  });
+
+  it('lanes yardsky and raisedfoot: each base lift is the one measured on the drawn art', () => {
+    const wrong = Object.entries(ART_BASE_LIFT).filter(([s, lift]) => baseOf(s).top !== lift).map(([s, lift]) => `${s}: ${lift}, measured ${baseOf(s).top}`);
+    assert.deepEqual(wrong, []);
+    // Tiny Speck's mountain_blue_1 slopes from the picture's bottom up to its left foot, 72 px over the edge; on every look
+    // that stands it (the default street, Heartfelt Heath, and its yard among them) the layer's ground reaches that foot.
+    assert.equal(ART_BASE_LIFT.mountain_blue_1, 72);
     const looksWith = looks().filter((row) => row.look.layers.some((l) => (l.items || []).some((i) => i.s === 'mountain_blue_1' && !i.hang)));
     assert.ok(looksWith.length >= 20, `${looksWith.length}`);
     assert.ok(looksWith.some((row) => row.key === 'meadow_ext_default_high') && looksWith.some((row) => row.key === 'yard:meadows_int_default__high'));
-    const bad = [];
     for (const row of looksWith) {
       for (const layer of row.look.layers) {
-        const ground = layerGround(row.look, layer);
-        for (const item of (layer.items || []).filter((i) => i.s === 'mountain_blue_1' && !i.hang && i.y < 586)) {
-          const foot = item.y - (png.h - 1 - low) * item.scale;
-          if (!ground || ground.y > foot + 0.01) bad.push(`${row.key}: ground ${ground?.y} under a foot at ${foot.toFixed(1)}`);
-        }
+        for (const item of (layer.items || []).filter((i) => i.s === 'mountain_blue_1' && !i.hang)) assert.ok(layerGround(row.look, layer).y <= item.y - 72 * item.scale + 0.01, row.key);
       }
     }
-    assert.deepEqual(bad, []);
   });
 
   it('no layer moves up or down with the view (phones upright and sideways, a desktop)', () => {
