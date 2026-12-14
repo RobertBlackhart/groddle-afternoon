@@ -553,6 +553,7 @@
 
         "reconstructed": { "type": "boolean", "description": "Feature-owned: a street the remake rebuilt by hand." },
         "endShade": { "anyOf": [{ "type": "boolean" }, { "type": "object", "properties": { "inside": { "type": "number", "minimum": 0 }, "ramp": { "type": "number", "minimum": 0 } }, "additionalProperties": false }], "description": "Feature-owned (#914, interim): past its ends the street fades to black instead of its edge mirror (street-render END SHADE); an object gives a room its own inside and ramp px (snowedge: Snowed In and Growing Stuff, ramp 0, endShadeFor)." },
+        "ownEnds": { "type": "boolean", "description": "Feature-owned (lane aptedge): the street's own decos run on past its ends (js/tower-floors.js endFillDecos), so street-render draws no edge mirror and no END SHADE there." },
         "why": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Feature-owned: sources for a rebuilt street." },
         "template": { "type": "string", "description": "Feature-owned." },
         "ownLight": { "type": "boolean", "description": "Feature-owned." },
