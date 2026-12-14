@@ -12,7 +12,8 @@
  *
  * Now: no letter opens by itself, the list keeps its scroll when it is drawn again, and after a Delete
  * or Archive the focus is on the row that took the letter's place (Up, Down, Home and End step the
- * focus through the rows, Enter opens one). A letter opened is read before its row and the unread count are drawn, so its dot and
+ * focus through the rows, Enter opens one). That row shows the focus ring after a mouse press too
+ * (.is-place). A letter opened is read before its row and the unread count are drawn, so its dot and
  * the count change as it opens (they waited for the next redraw).
  *
  * Browser part: 1687x967, solo, 8 letters (homedemo=owned, maildemo=auction, mailauctions=6), the list
@@ -47,6 +48,8 @@ describe('#1294 the mail list keeps its place (source)', () => {
     const panel = fn(game, 'renderMailboxPanel');
     const read = panel.indexOf('markMailRead(');
     assert.ok(read > 0 && read < panel.indexOf('mailMeta.textContent') && read < panel.indexOf('for (const message of rows)'));
+    const css = readFileSync(join(root, 'public/style.css'), 'utf8');
+    assert.match(css, /\.mail-row\.is-place:focus \{ outline: 2px solid var\(--focus\); outline-offset: -2px; \}/, 'the row left focused shows the ring');
   });
   it('Delete and Archive leave the list at the removed letter\'s row', () => {
     const reader = fn(game, 'renderMailboxReader');
@@ -97,6 +100,12 @@ describe('#1294 deleting letters in the browser (1687x967, 8 letters)', { skip: 
         reader: document.getElementById('mail-reader').innerText,
         unreadCount: Number(document.getElementById('mail-unread-badge')?.textContent),
         footer: Number(/(\d+) unread/.exec(document.getElementById('mail-meta')?.textContent || '')?.[1]),
+        ring: (() => {
+          const row = rows.includes(document.activeElement) ? document.activeElement : null;
+          if (!row) return '';
+          const cs = getComputedStyle(row);
+          return `${cs.outlineStyle} ${cs.outlineWidth}`;
+        })(),
       };
     });
 
@@ -121,7 +130,8 @@ describe('#1294 deleting letters in the browser (1687x967, 8 letters)', { skip: 
     if (shots) await page.screenshot({ path: join(shots, '1-last-open.png') });
 
     await page.click('#mail-reader [data-mail-delete]');
-    await page.waitForTimeout(200);
+    // Long enough for the save and the mail sync to draw the list again: the mark stays.
+    await page.waitForTimeout(1500);
     const s2 = await state();
     assert.equal(s2.n, 7);
     assert.ok(!s2.ids.includes(s1.ids[7]), 'the last letter is gone');
@@ -130,6 +140,16 @@ describe('#1294 deleting letters in the browser (1687x967, 8 letters)', { skip: 
     assert.equal(s2.unread, '1111111', 'the top letter is not marked read');
     assert.equal(s2.unreadCount, 7);
     assert.equal(s2.footer, 7);
+    assert.equal(s2.ring, 'solid 2px', 'the focused row shows the focus ring after a mouse press on Delete');
+    const modern = await page.evaluate(() => {
+      const was = document.documentElement.dataset.ui;
+      document.documentElement.dataset.ui = 'modern';
+      const cs = getComputedStyle(document.activeElement);
+      const ring = `${cs.outlineStyle} ${cs.outlineWidth}`;
+      if (was == null) delete document.documentElement.dataset.ui; else document.documentElement.dataset.ui = was;
+      return ring;
+    });
+    assert.equal(modern, 'solid 2px', 'in the Modern look too');
     assert.ok(s2.scrollTop > 0 && s2.scrollTop === s2.scrollMax, `the list is still at the bottom (${s2.scrollTop}/${s2.scrollMax})`);
     assert.equal(s2.focus, 6, 'the focus is on the new last row');
     if (shots) await page.screenshot({ path: join(shots, '2-after-delete-last.png') });
@@ -154,6 +174,7 @@ describe('#1294 deleting letters in the browser (1687x967, 8 letters)', { skip: 
     assert.equal(s4.unread, '111111', 'nothing else is marked read');
     assert.equal(s4.unreadCount, 6);
     assert.equal(s4.footer, 6);
+    assert.equal(s4.ring, 'solid 2px', 'the focused row is marked');
     assert.equal(s4.focus, 3, 'the focus is on the row that took its place');
     assert.equal(s4.ids[3], s3.ids[4]);
     assert.equal(s4.scrollTop, Math.min(s3.scrollTop, s4.scrollMax), `the scroll is kept (${s3.scrollTop} -> ${s4.scrollTop})`);

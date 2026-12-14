@@ -3714,6 +3714,8 @@ let homeDoorTarget = null;
 let homeReturnTarget = null;
 let mailboxFolder = 'inbox';
 let mailboxSelectedId = null;
+/** #1294: the letter row a Delete or Archive left the focus on (.is-place, until a letter is opened). */
+let mailboxPlaceId = null;
 /**
  * HOMES2 (Austin 2026-11-01: "Keep the button (Maybe a twist could be they
  * have to visit a mailbox to receive items sent via mail)"): whether the mail
@@ -30443,6 +30445,8 @@ function renderMailboxPanel({ focusAt = null, resetScroll = false } = {}) {
   // #1294: no letter opens by itself (opening one marks it read): Glitch's window showed the list
   // with nothing open (MailDialog.as showState 312-326), on opening and after a delete or archive.
   if (!rows.some((message) => message.id === mailboxSelectedId)) mailboxSelectedId = null;
+  // A letter opened ends the mark on the row a removed one left the focus on (.is-place, below).
+  if (mailboxSelectedId) mailboxPlaceId = null;
   // #1294: the letter being opened is read before its row and the count are drawn, so its dot and
   // the unread count change as it opens (they waited for the next redraw).
   if (!mailboxComposeReplyTo && markMailRead(rows.find((message) => message.id === mailboxSelectedId))) rows = mailboxRows();
@@ -30478,8 +30482,14 @@ function renderMailboxPanel({ focusAt = null, resetScroll = false } = {}) {
   const focusRow = focusAt != null
     ? drawn[Math.min(focusAt, drawn.length - 1)]
     : focusedId ? drawn.find((row) => row.dataset.mailId === focusedId) : null;
-  if (focusRow) focusRow.focus({ preventScroll: true });
-  else if (focusAt != null) document.querySelector('[data-mail-folder].active')?.focus({ preventScroll: true });
+  if (focusRow) {
+    // The row a removed letter left the focus on shows it, even after a mouse press (no :focus-visible
+    // then), and still when the list is drawn again (a save or sync); the ring is only there while it
+    // has the focus (.is-place:focus), and a letter opened ends it.
+    if (focusAt != null) mailboxPlaceId = focusRow.dataset.mailId;
+    if (focusRow.dataset.mailId === mailboxPlaceId) focusRow.classList.add('is-place');
+    focusRow.focus({ preventScroll: true });
+  } else if (focusAt != null) document.querySelector('[data-mail-folder].active')?.focus({ preventScroll: true });
   if (!mailboxComposeReplyTo) {
     const selected = rows.find((message) => message.id === mailboxSelectedId) || null;
     renderMailboxReader(selected);
@@ -30504,6 +30514,7 @@ function openMailboxPanel({ anywhere = false, atMailbox = false, compose = false
   closeMap();
   closePackPopover();
   mailboxFolder = 'inbox';
+  mailboxPlaceId = null;
   mailboxComposeReplyTo = compose ? '__new_mail__' : null;
   mailboxAt = atMailbox === true;
   renderMailboxPanel({ resetScroll: true });

@@ -10261,6 +10261,9 @@ button.home-place:focus-visible {
 .mail-row.is-selected {
   background: var(--surface-card);
 }
+/* #1294: after a Delete or Archive the focus is on the row that took the letter's place; it shows the
+   focus ring in both looks, though the press was the mouse's. */
+.mail-row.is-place:focus { outline: 2px solid var(--focus); outline-offset: -2px; }
 @media (hover: hover) {
   .mail-row:hover { background: var(--surface-card); }
 }
