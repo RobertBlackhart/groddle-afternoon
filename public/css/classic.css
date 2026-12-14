@@ -4579,7 +4579,7 @@
 :root[data-ui="classic"] #game-root .route-gps-leg-detail { color: var(--c-classic-text); font-size: calc(var(--fs-classic-count) * 1.1 * var(--cu-n, 1)); }
 :root[data-ui="classic"] #game-root .route-gps-leg-here { border-radius: calc(4 * var(--cu)); background: var(--c-classic-well); color: var(--c-classic-title); font: 700 calc(var(--fs-classic-count) * var(--cu-n, 1))/var(--lh-snug) var(--font-classic-body); }
 :root[data-ui="classic"] #game-root .route-gps-legs-foot { border-top-color: var(--c-classic-row-rule); }
-:root[data-ui="classic"] #game-root .route-gps-legs-foot button { border-radius: calc(4 * var(--cu)); border: 1px solid var(--c-classic-rule); background: var(--c-classic-well); color: var(--c-classic-link); font: 700 calc(var(--fs-classic-button) * var(--cu-n, 1)) var(--font-classic-body); }
+:root[data-ui="classic"] #game-root .route-gps-legs-foot button { padding: calc(3 * var(--cu)) calc(8 * var(--cu)); border-radius: calc(4 * var(--cu)); border: 1px solid var(--c-classic-rule); background: var(--c-classic-well); color: var(--c-classic-link); font: 700 calc(var(--fs-classic-button) * var(--cu-n, 1))/var(--lh-snug) var(--font-classic-body); }
 /* Preferences: the Street map switch in its own well under Night tint; Need bubbles nearby (#963) and
    the background sound switch in wells of their own under it. */
 :root[data-ui="classic"] .prefs-window .prefs-choice.prefs-street-map,

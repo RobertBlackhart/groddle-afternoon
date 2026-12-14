@@ -911,8 +911,8 @@ function ensureStyle() {
 .route-gps-leg.is-ride .route-gps-leg-title{color:var(--route-ride-ink)}
 .route-gps-leg-detail{display:block;font-size:var(--fs-sm);color:var(--text-muted);overflow-wrap:anywhere}
 .route-gps-leg-here{display:inline-block;margin-top:var(--sp-1);padding:0 var(--sp-3);border-radius:var(--radius-pill);background:var(--surface-sunken);color:var(--text);font:var(--fw-bold) var(--fs-xs)/var(--lh-snug) var(--font-ui)}
-.route-gps-legs-foot{display:flex;justify-content:flex-end;gap:var(--sp-3);padding-top:var(--sp-3);border-top:1px solid var(--border)}
-.route-gps-legs-foot button{font:var(--fw-bold) var(--fs-sm) var(--font-ui);padding:2px var(--sp-4);border-radius:var(--radius-md);border:1px solid var(--border-strong);background:var(--surface-bright);color:var(--c-green-43);cursor:pointer}
+.route-gps-legs-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:var(--sp-2) var(--sp-3);padding-top:var(--sp-3);border-top:1px solid var(--border)}
+.route-gps-legs-foot button{flex:none;white-space:nowrap;font:var(--fw-bold) var(--fs-sm)/var(--lh-snug) var(--font-ui);padding:var(--sp-2) var(--sp-4);border-radius:var(--radius-md);border:1px solid var(--border-strong);background:var(--surface-bright);color:var(--c-green-43);cursor:pointer}
 .route-gps-legs-foot button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 @media (max-width:440px){.route-gps-chip svg{display:none}.route-gps-chip{padding:1px var(--sp-3)}}
 @media (orientation:portrait){:root.phone-layout .route-gps.is-chip .route-gps-legs{display:none}}

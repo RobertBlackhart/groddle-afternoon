@@ -302,6 +302,29 @@ describe('the card in the browser', { skip: !chromium && 'no playwright' }, () =
       assert.match(r.legs[0], /^1Walk \d+ streets?.*you are here$/);
       assert.ok(!r.legs.slice(1).some((t) => t.includes('you are here')));
       assert.match(r.legs[kinds.findIndex((k) => k.startsWith('ride:'))], /Subway, \d+ stops?(Red|Blue) Line, /);
+      // #1249: footer buttons ("Open the Map", "Fold up") stay single-line and unclipped, even on a narrow card.
+      const footCheck = await desk.page.evaluate(() => {
+        const gps = document.getElementById('route-gps');
+        const measure = () => [...gps.querySelectorAll('.route-gps-legs-foot button')].map((b) => {
+          const range = document.createRange();
+          range.selectNodeContents(b);
+          return { text: b.textContent.trim(), lines: range.getClientRects().length, clipH: b.scrollHeight > b.clientHeight + 1, clipW: b.scrollWidth > b.clientWidth + 1 };
+        });
+        const normal = measure();
+        const prev = gps.style.width;
+        gps.style.width = '176px';
+        const narrow = measure();
+        gps.style.width = prev;
+        return { normal, narrow };
+      });
+      for (const list of [footCheck.normal, footCheck.narrow]) {
+        assert.equal(list.length, 2);
+        for (const b of list) {
+          assert.equal(b.lines, 1, `${b.text} wrapped to ${b.lines} lines`);
+          assert.equal(b.clipH, false, `${b.text} clipped vertically`);
+          assert.equal(b.clipW, false, `${b.text} clipped horizontally`);
+        }
+      }
       // Escape folds it, Enter opens it again (the body reached by the keyboard), Fold up folds it.
       await desk.page.keyboard.press('Escape');
       assert.equal((await read(desk.page)).expanded, 'false');

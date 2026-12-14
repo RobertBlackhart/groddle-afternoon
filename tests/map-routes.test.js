@@ -1510,4 +1510,12 @@ describe('#104: a long route on the Map stays one short line', () => {
     const classic = readFileSync(join(spike, 'public/css/classic.css'), 'utf8');
     assert.match(classic, /#map-panel \.map-route-stops \{ right: auto; left: 0;/, 'Classic keeps its zoom buttons clear');
   });
+
+  it('#1249: route GPS footer buttons stay single-line and unclipped in Modern and Classic', () => {
+    const feature = readFileSync(join(spike, 'public/js/features/map-routes-feature.js'), 'utf8');
+    assert.match(feature, /\.route-gps-legs-foot\{[^}]*flex-wrap:wrap;[^}]*align-items:center;/);
+    assert.match(feature, /\.route-gps-legs-foot button\{[^}]*flex:none;white-space:nowrap;font:var\(--fw-bold\) var\(--fs-sm\)\/var\(--lh-snug\) var\(--font-ui\);padding:var\(--sp-2\) var\(--sp-4\);/);
+    const classic = readFileSync(join(spike, 'public/css/classic.css'), 'utf8');
+    assert.match(classic, /:root\[data-ui="classic"\] #game-root \.route-gps-legs-foot button \{[^}]*padding: calc\(3 \* var\(--cu\)\) calc\(8 \* var\(--cu\)\);[^}]*\/var\(--lh-snug\) var\(--font-classic-body\);/);
+  });
 });
