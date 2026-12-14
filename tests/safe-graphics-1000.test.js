@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import * as safe from '../public/js/safe-graphics.js?v=8a117bb6';
+import * as safe from '../public/js/safe-graphics.js?v=e7912332';
 import { resolutionCap } from '../public/js/render-density.js?v=397356cb';
 import { liteMemory } from '../public/js/lite-memory.js?v=6519a96d';
 

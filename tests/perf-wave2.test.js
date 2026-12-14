@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { AVATAR_BAKE_2X_MAX, avatarBakeScaleFor } from '../public/js/avatar-compositor.js?v=358255fc';
+import { AVATAR_BAKE_2X_MAX, avatarBakeScaleFor } from '../public/js/avatar-compositor.js?v=cc1cf75c';
 import { frameRef } from '../public/js/avatar-anims.js?v=ac225e19';
 import { flierAt, flierPlan } from '../public/js/street-creatures.js?v=353b5896';
 import { barriersScreen, resolveGround, resolveGroundY } from '../public/js/street-model.js?v=7d91398b';

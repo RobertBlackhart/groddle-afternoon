@@ -15,7 +15,7 @@ import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=25e14d
 import { expandRig, mergeIdleRig, mergeIdleArticle, slotAssignments, lookMatrices } from '../public/js/avatar-rig.js?v=4bcbfc6e';
 import { CORE_FRAMES, IDLE_FRAMES } from '../public/js/avatar-anims.js?v=ac225e19';
 import { expandCatalog, resolveLook } from '../public/js/avatar-looks.js?v=211a3e0f';
-import { poseAnchor, sheetLayout } from '../public/js/avatar-compositor.js?v=358255fc';
+import { poseAnchor, sheetLayout } from '../public/js/avatar-compositor.js?v=cc1cf75c';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 import {
   LIE_LENGTH, NAP_DAY_CAP, NAP_EVERY_MS, SEAT_CLASSES, hasSeat, lineYAt, lyingPose, napStep, normalizeNapState, poseFor,
@@ -241,7 +241,7 @@ describe('getting up (game.js)', () => {
 });
 
 describe('the seats feature (features/seats-feature.js)', async () => {
-  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=8530c340');
+  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=62bb79d1');
   const index = src('public/js/features/index.js');
 
   function fakeEngine() {

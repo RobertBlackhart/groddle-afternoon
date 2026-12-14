@@ -46,7 +46,7 @@ import {
   reloadWithSafeGraphicsPreference,
   safeGraphicsOn,
   setSafeGraphics,
-} from '../safe-graphics.js?v=8a117bb6';
+} from '../safe-graphics.js?v=e7912332';
 import {
   SIMPLE_GRAPHICS_HINT,
   SIMPLE_GRAPHICS_LABEL,

@@ -13,7 +13,7 @@
  * (migrateAppearance).
  */
 import { normalizeVectorFields, vectorFieldsFromColors } from './avatar-looks.js?v=211a3e0f';
-import { installReimaginedTags } from './avatar-reimagined.js?v=53ad57dc';
+import { installReimaginedTags } from './avatar-reimagined.js?v=c899f94c';
 import { starterRowFields } from './avatar-starter.js?v=2ba02b11';
 import { saveStore } from './save-store.js?v=ea0f66d3';
 

@@ -24,7 +24,7 @@ import {
   groundBelowSpan,
   GROUND_BELOW_LIFT,
   skirtFadeColour,
-} from '../public/js/street-render.js?v=bba65170';
+} from '../public/js/street-render.js?v=fa9246ed';
 import { PHONE_HOME_MIN_VIEW_W, PHONE_PORTRAIT_MIN_VIEW_W, SHORT_SCENE_BAND, STAGE_EDGE_GAP_MS, STAGE_EDGE_MOVE, STAGE_EDGE_SETTLE_MS, STAGE_SKY_FADE, phoneStage, shortSceneBand, stageBandColour, stageEdgeColour, stageEdgeSampler, stageFor } from '../public/js/location-view.js?v=6ffdfe97';
 
 const here = dirname(fileURLToPath(import.meta.url));

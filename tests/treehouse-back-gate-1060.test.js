@@ -46,8 +46,8 @@ after(() => {
 
 const tree = await import('../public/js/treehouse.js?v=65c0918c');
 const { TREEHOUSE, TREEHOUSE_BLOCKS, TREEHOUSE_TEXT, treehouseFloorLines, treehouseSteps } = tree;
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=3e84ca34');
-const { resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=e6c2f938');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=f7531fe3');
+const { resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=2bd96d53');
 const { TREE_YARD_BED, createTreeYardState, placementCheck } = await import('../public/js/home-cultivation.js?v=3a40bdcd');
 
 const manifest = new Set(JSON.parse(readFileSync(join(root, 'public/assets/decos/manifest.json'), 'utf8')));

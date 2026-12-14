@@ -2856,9 +2856,14 @@
   "deployed": "2026-12-14"
  },
  "git": {
-  "commits": 6905,
+  "commits": 6907,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-14",
+    "kind": "fix",
+    "text": "harden cold-start Skia graphics and keep dismissed Safe graphics quiet (#1000)"
+   },
    {
     "date": "2026-12-14",
     "kind": "fix",
@@ -2973,11 +2978,6 @@
     "date": "2026-12-14",
     "kind": "fix",
     "text": "Rocks, hills, horizons and trees on home streets and yards stand on their ground instead of hanging over the sky"
-   },
-   {
-    "date": "2026-12-13",
-    "kind": "fix",
-    "text": "Things on your house's roof and in its attic stay up there when you change its style or add a floor"
    }
   ]
  },

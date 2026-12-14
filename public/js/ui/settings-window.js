@@ -28,7 +28,7 @@ import {
   SAFE_GRAPHICS_SHORT_HINT,
   reloadWithSafeGraphicsPreference,
   safeGraphics,
-} from '../safe-graphics.js?v=8a117bb6';
+} from '../safe-graphics.js?v=e7912332';
 import {
   SIMPLE_GRAPHICS_LABEL,
   SIMPLE_GRAPHICS_RELOAD_LABEL,

@@ -23,8 +23,8 @@ import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { PATCH_HOODIE, ownPatchHoodie, patchHoodieLook, remotePatchHoodie, teamPreview, withPatchHoodie } from '../public/js/patch-hoodie.js?v=e7d132ae';
 import { expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=211a3e0f';
-import { articleBase } from '../public/js/avatar-compositor.js?v=358255fc';
-import { APPEARANCE_PRESETS, normalizeAppearance } from '../public/js/character-builder.js?v=2ab59ded';
+import { articleBase } from '../public/js/avatar-compositor.js?v=cc1cf75c';
+import { APPEARANCE_PRESETS, normalizeAppearance } from '../public/js/character-builder.js?v=72657015';
 import { bootDataFrom } from '../public/js/online-boot.js?v=2be6a1b6';
 import { PRINT, buildArticle, pngSize } from '../tools/patch-hoodie/build.mjs';
 
