@@ -67,6 +67,7 @@ export const WINDOWS = {
   'js/features/street-minimap-feature.js': 'the minimap sheet',
   'js/note-view.js': 'a note: a form (Enter is a new line)',
   'js/quest-rooms/firefly-whistle.js': 'the whistle code: a form, Enter submits',
+  'js/ui/chat-snap-viewer.js': 'a Snap from a chat line, over the game (a picture viewer, as the album\'s)',
   'js/ui/encyclopedia-sheet.js': 'the site page viewer',
   'js/ui/find-sellers-window.js': 'Find sellers (a window)',
   'js/ui/imagination-hub.js': 'the Imagination hub (a window)',
