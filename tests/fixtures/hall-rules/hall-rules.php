@@ -97,8 +97,8 @@ try {
     $groups = $db->table(Groups::TABLE);
     $members = $db->table(Groups::MEMBERS);
     $halls = $db->table(LedgerHall::TABLE);
-    $group = static function (string $gname, int $by, array $join) use ($db, $groups, $members, $at, $now): int {
-        $db->execute("INSERT INTO {$groups} (name, name_key, description, mode, created_by, created_at) VALUES (?, ?, '', 'public', ?, ?)", [$gname, strtolower($gname), $by, $at($now - 5000)]);
+    $group = static function (string $gname, int $by, array $join, string $mode = 'public') use ($db, $groups, $members, $at, $now): int {
+        $db->execute("INSERT INTO {$groups} (name, name_key, description, mode, created_by, created_at) VALUES (?, ?, '', ?, ?, ?)", [$gname, strtolower($gname), $mode, $by, $at($now - 5000)]);
         $id = $db->insertId();
         $db->execute("INSERT INTO {$members} (group_id, user_id, role, joined_at) VALUES (?, ?, 'admin', ?)", [$id, $by, $at($now - 5000)]);
         foreach ($join as $i => $who) {
@@ -108,8 +108,10 @@ try {
     };
     $sun = $group('Sunday Club', ADA, [BEA]);  // its hall 692 is built
     $late = $group('Late Ones', CY, []);       // its hall 694 runs out of time
+    $priv = $group('Quiet Ones', ED, [], 'private'); // its hall 695 runs out of time: masked for non-members (#1308)
     $db->execute("INSERT INTO {$halls} (claim_id, job_id, group_id, claimer_id, currants, status, claimed_at, built_at) VALUES ('job-g-sun-1', '692', ?, ?, 200, 'built', ?, ?)", [$sun, ADA, $at($now - 3000), $at($now - 2000)]);
     $db->execute("INSERT INTO {$halls} (claim_id, job_id, group_id, claimer_id, currants, status, claimed_at) VALUES ('job-g-late-1', '694', ?, ?, 200, 'claimed', ?)", [$late, CY, $at($now - 3000)]);
+    $db->execute("INSERT INTO {$halls} (claim_id, job_id, group_id, claimer_id, currants, status, claimed_at) VALUES ('job-g-priv-1', '695', ?, ?, 200, 'claimed', ?)", [$priv, ED, $at($now - 3000)]);
 
     $caps = Capabilities::fromDb($db);
     $server = new Fake(['*' => static fn () => ['status' => 'ok', 'orphan' => true]]);
@@ -156,6 +158,16 @@ try {
     $out['back'] = $ledgerHall(['op' => 'back', 'id' => 'job-g-late-9', 'job' => '694', 'back' => [['user' => DI, 'items' => ['earth' => 2], 'currants' => 0]]]);
     $ledgerHall(['op' => 'back', 'id' => 'job-g-late-9', 'job' => '694', 'back' => [['user' => DI, 'items' => ['earth' => 2], 'currants' => 0]]]);
     $out['mailDiAfterBack'] = count($mail(DI));
+    $out['backTextsDi'] = array_values(array_unique(array_column($mail(DI), 'text')));
+    // #1308: an expired private group hall names the group for members, and masks it as "a private group" for non-members.
+    $privBack = [
+        ['user' => ED, 'items' => ['plank' => 2], 'currants' => 200],
+        ['user' => DI, 'items' => ['cherry' => 5], 'currants' => 0],
+    ];
+    $out['expirePrivate'] = $ledgerHall(['op' => 'expire', 'id' => 'job-g-priv-1', 'job' => '695', 'back' => $privBack]);
+    $out['mailPrivMember'] = $mail(ED);
+    $out['mailPrivOutsider'] = $db->rows('SELECT from_id, class_tsid, count, currants, status, text FROM ' . $db->table(LedgerMail::TABLE) . " WHERE to_id = ? AND class_tsid = 'cherry'", [DI]);
+    $out['privSubjects'] = array_values(array_unique(array_map($subject, array_merge($out['mailPrivMember'], $out['mailPrivOutsider']))));
     $out['refunds'] = $db->rows('SELECT refund_id, op, letters FROM ' . $db->table(LedgerHall::REFUNDS) . ' ORDER BY refund_id, op');
 
     // == 2. The last member leaves: the hall has no members (its row), the realtime server told ==
@@ -210,7 +222,8 @@ try {
     $out['releasedRow'] = $hallRow('job-g-sun-1')['status'];
     $letters = array_slice($mail(ADA), 0);
     $got = ['items' => [], 'currants' => 0, 'texts' => []];
-    foreach ($db->rows('SELECT class_tsid, count, currants, text FROM ' . $db->table(LedgerMail::TABLE) . ' WHERE to_id = ? AND text = ?', [ADA, LedgerHall::RELEASED_TEXT]) as $l) {
+    $releasedText = LedgerHall::releasedText('Sunday Club');
+    foreach ($db->rows('SELECT class_tsid, count, currants, text FROM ' . $db->table(LedgerMail::TABLE) . ' WHERE to_id = ? AND text = ?', [ADA, $releasedText]) as $l) {
         if ($l['class_tsid'] !== '') {
             $got['items'][$l['class_tsid']] = ($got['items'][$l['class_tsid']] ?? 0) + (int) $l['count'];
         }
@@ -218,16 +231,17 @@ try {
     }
     ksort($got['items']);
     $out['releasedMail'] = ['items' => $got['items'], 'currants' => $got['currants'], 'letters' => count($letters) - $mailAdaBefore];
-    $out['releasedBook'] = $db->row('SELECT class_tsid, count, tag FROM ' . $db->table(LedgerMail::TABLE) . " WHERE to_id = ? AND class_tsid = 'book'", [ADA]);
+    $out['releasedBook'] = $db->row('SELECT class_tsid, count, tag, text FROM ' . $db->table(LedgerMail::TABLE) . " WHERE to_id = ? AND class_tsid = 'book'", [ADA]);
     $out['bookRows'] = $db->rows("SELECT book_key, status, taker_id FROM {$books} ORDER BY book_key");
-    $out['releasedSubject'] = LedgerMail::subject(['from_id' => 0, 'text' => LedgerHall::RELEASED_TEXT]);
+    $out['releasedSubject'] = LedgerMail::subject(['from_id' => 0, 'text' => $releasedText]);
+    $out['releasedText'] = $releasedText;
     $out['releasedLeft'] = [
         'social' => (int) $db->value("SELECT COUNT(*) FROM {$social} WHERE group_id = ?", [$sun]),
         'boxes' => (int) $db->value('SELECT COUNT(*) FROM ' . $db->table(HallSocial::BOXES_TABLE) . ' WHERE group_id = ?', [$sun]),
         'pool' => (int) $db->value('SELECT COUNT(*) FROM ' . $db->table(HallExtras::POOL) . ' WHERE group_id = ?', [$sun]),
         'bank' => (int) $db->value('SELECT balance FROM ' . $db->table(HallExtras::TABLE) . ' WHERE group_id = ?', [$sun]),
     ];
-    $out['texts'] = [LedgerHall::BACK_TEXT, LedgerHall::RELEASED_TEXT];
+    $out['texts'] = [LedgerHall::BACK_TEXT, LedgerHall::backText('Late Ones'), LedgerHall::backText(LedgerHall::PRIVATE_GROUP), LedgerHall::RELEASED_TEXT, $releasedText];
 } catch (Throwable $e) {
     $out['error'] = get_class($e) . ': ' . $e->getMessage() . ' @' . $e->getFile() . ':' . $e->getLine();
 } finally {

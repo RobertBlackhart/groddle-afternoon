@@ -211,6 +211,8 @@ describe('hallident: the bank, the hopper and the crest (throwaway database)', {
     assert.deepEqual(given, { [ADA]: 2, [BEA]: 1, [ED]: 1 });
     assert.equal(body('runAgain').again, true);
     assert.deepEqual(r.runMail.map((m) => [m.to_id, m.class_tsid, m.count]), [[ADA, 'board', 2], [BEA, 'board', 1], [ED, 'board', 1]], 'one letter each, sent once');
+    assert.ok(r.runMail.every((m) => m.text === 'Your share of a batch from the hall hopper for Sunday Club.'));
+    assert.equal(r.runMailSubject, 'Your share from the hopper');
     assert.deepEqual(r.afterRun.pool, [{ user_id: ED, class_tsid: '@fuel', n: 46 }]);
   });
 

@@ -94,16 +94,17 @@ describe('G570: subjects on the game\'s own letters', () => {
 
   it('subjects are plain and short (no em-dash, no trademark)', () => {
     const all = [...Object.values(MAIL_SUBJECTS), ...['purchased', 'cancelled', 'expired'].map(mailSubject), PLAYER_MAIL_TEXT.returnedSubject,
-      'A special delivery', 'A gift from the Yeti', 'Mail on every street', 'Thank you', 'Your note', 'I stopped by', 'Your garden crops', 'Your Patch tree is shared', 'Your Patch Seedling is shared', 'Your Patch beans', 'Your things from the hall shop', 'Your apartment has moved'];
+      'A special delivery', 'A gift from the Yeti', 'Mail on every street', 'Thank you', 'Your note', 'I stopped by', 'Your garden crops', 'Your Patch tree is shared', 'Your Patch Seedling is shared', 'Your Patch beans', 'Your things from the hall shop', 'Your apartment has moved',
+      "Giant's Request reward", 'Your mystery seed harvest', 'Your share from the hopper', 'Back from a Group Hall', "Your Group Hall's things"];
     for (const s of all) {
-      assert.doesNotMatch(s, /—|Glitch/, s);
+      assert.doesNotMatch(s, /—|–|Glitch/, s);
       assert.ok(s.length <= 30, s);
     }
   });
 });
 
 describe('G570: the site titles its letters from nobody (src/LedgerMail.php subject)', { skip: !HAS_SITE ? 'no groddle-afternoon-site checkout' : !hasPhp ? 'no php' : false }, () => {
-  const php = (body) => JSON.parse(execFileSync(PHP, ['-r', `foreach (['Economy', 'LedgerMath', 'WordFilter', 'LedgerGift', 'LedgerMail', 'GardenPayout', 'PatchPayout', 'LedgerRefund', 'LedgerHall', 'SoonMove'] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\LedgerMail as M; use Groddle\\Minn\\GardenPayout as P; use Groddle\\Minn\\PatchPayout as Q; ${body}`]).toString());
+  const php = (body) => JSON.parse(execFileSync(PHP, ['-r', `foreach (['Economy', 'LedgerMath', 'WordFilter', 'LedgerGift', 'LedgerMail', 'GardenPayout', 'PatchPayout', 'LedgerRefund', 'LedgerHall', 'HallGoals', 'HallExtras', 'SoonMove'] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\LedgerMail as M; use Groddle\\Minn\\GardenPayout as P; use Groddle\\Minn\\PatchPayout as Q; use Groddle\\Minn\\LedgerHall as H; use Groddle\\Minn\\HallGoals as G; use Groddle\\Minn\\HallExtras as E; ${body}`]).toString());
 
   it('the gardens payout\'s crops are "Your garden crops"; a player\'s letter has no subject', () => {
     const out = php(`echo json_encode([
@@ -125,8 +126,43 @@ describe('G570: the site titles its letters from nobody (src/LedgerMail.php subj
     ]);`);
     // Messages audit: a Seedling winner's letter is about a Seedling; a letter to a deleted player names nobody.
     assert.deepEqual(patches, { refund: 'Your Patch beans', win: 'Your Patch tree is shared', seedling: 'Your Patch Seedling is shared', player: null, gone: 'Your letter came back: there is nobody at that address any more. Here are your things.' });
-    // Hall stage 1: a member who leaves a group gets their part of the hall's shop back by mail.
-    assert.equal(php(`echo json_encode(M::subject(['from_id' => 0, 'text' => M::HALL_LEFT_TEXT]));`), 'Your things from the hall shop');
+    // Hall stage 1 & #1308: all 7 Group Hall letters (both legacy unnamed and named forms) get descriptive subjects.
+    const halls = php(`echo json_encode([
+      'leftOld' => M::subject(['from_id' => 0, 'text' => M::HALL_LEFT_TEXT]),
+      'leftNamed' => M::subject(['from_id' => 0, 'text' => M::hallLeftText('Sunday Club')]),
+      'boxOld' => M::subject(['from_id' => 0, 'text' => M::HALL_BOX_RELEASED_TEXT]),
+      'boxNamed' => M::subject(['from_id' => 0, 'text' => M::hallBoxReleasedText('Sunday Club')]),
+      'backOld' => M::subject(['from_id' => 0, 'text' => H::BACK_TEXT]),
+      'backNamed' => M::subject(['from_id' => 0, 'text' => H::backText('Late Ones')]),
+      'backPriv' => M::subject(['from_id' => 0, 'text' => H::backText(H::PRIVATE_GROUP)]),
+      'relOld' => M::subject(['from_id' => 0, 'text' => H::RELEASED_TEXT]),
+      'relNamed' => M::subject(['from_id' => 0, 'text' => H::releasedText('Sunday Club')]),
+      'reqOld' => M::subject(['from_id' => 0, 'text' => G::MAIL_REQUEST]),
+      'reqNamed' => M::subject(['from_id' => 0, 'text' => G::mailText('cr-hgr-12-1-1', 'Sunday Club')]),
+      'seedOld' => M::subject(['from_id' => 0, 'text' => G::MAIL_SEED]),
+      'seedNamed' => M::subject(['from_id' => 0, 'text' => G::mailText('cr-hgs-12-1-1', 'Sunday Club')]),
+      'poolOld' => M::subject(['from_id' => 0, 'text' => E::POOL_MAIL]),
+      'poolNamed' => M::subject(['from_id' => 0, 'text' => E::poolMailText('Sunday Club')]),
+      'playerFake' => M::subject(['from_id' => 7, 'text' => E::poolMailText('Sunday Club')]),
+    ]);`);
+    assert.deepEqual(halls, {
+      leftOld: 'Your things from the hall shop',
+      leftNamed: 'Your things from the hall shop',
+      boxOld: 'Your things from the hall shop',
+      boxNamed: 'Your things from the hall shop',
+      backOld: 'Back from a Group Hall',
+      backNamed: 'Back from a Group Hall',
+      backPriv: 'Back from a Group Hall',
+      relOld: "Your Group Hall's things",
+      relNamed: "Your Group Hall's things",
+      reqOld: "Giant's Request reward",
+      reqNamed: "Giant's Request reward",
+      seedOld: 'Your mystery seed harvest',
+      seedNamed: 'Your mystery seed harvest',
+      poolOld: 'Your share from the hopper',
+      poolNamed: 'Your share from the hopper',
+      playerFake: null,
+    });
     // Austin 2026-12-12: an apartment moved up from a floor kept for something new (SoonMove) says so.
     assert.equal(php(`echo json_encode(M::subject(['from_id' => 0, 'text' => Groddle\\Minn\\SoonMove::text('Floor 1', 'Sabudana Drama Towers', 210)]));`), 'Your apartment has moved');
     const src = readFileSync(join(SITE_DIR, 'src/LedgerMail.php'), 'utf8');

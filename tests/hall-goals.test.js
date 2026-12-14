@@ -23,6 +23,7 @@ import { join } from 'node:path';
 
 import {
   GOAL_PLACES_BY_HAND,
+  HALL_GOALS_TEXT,
   REQUEST_ACTS,
   REQUEST_BY_ID,
   REQUEST_GIANTS,
@@ -47,14 +48,14 @@ import {
   seedShare,
   setHallGoals,
   stageTended,
-} from '../public/js/hall-goals.js?v=da684eef';
+} from '../public/js/hall-goals.js?v=67f2a9ae';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=8e8f5691';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=65d1a9e3';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=af2b10ed';
 import { ITEM_CATALOG, addItem, countItem } from '../public/js/inventory.js?v=222eac99';
-import { goalPlaces, hallGoalsFeature as feature, demoGoalsClient } from '../public/js/features/hall-goals-feature.js?v=919bcccb';
-import { setHallDemo } from '../public/js/hall-demo.js?v=d5257f62';
-import { FEATURES } from '../public/js/features/index.js?v=c33c0603';
+import { goalPlaces, hallGoalsFeature as feature, demoGoalsClient } from '../public/js/features/hall-goals-feature.js?v=0e2a695c';
+import { setHallDemo } from '../public/js/hall-demo.js?v=c314ff60';
+import { FEATURES } from '../public/js/features/index.js?v=0fa39df3';
 import { fakePixi } from './fake-scene.js';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { hallGoalsJson } from '../tools/build-realtime-hall-goals.mjs';
@@ -326,11 +327,46 @@ describe('hall goals: the feature', () => {
     c.emit('msg:hall_goal_reward', msg);
     await wait(5);
     assert.equal(engine.pc.giantFavor.ti, 25);
+    assert.ok(engine.log.includes("Request fulfilled! Tii's request for Zz Pals is done. A few things are on their way to your mailbox."), `expected group name in request reward toast, got ${JSON.stringify(engine.log)}`);
     assert.deepEqual(c.sent.filter((m) => m.t === 'hall_goal_ack').map((m) => m.id), ['hgr-12-3992-1', 'hgr-12-3992-1']);
     assert.deepEqual(feature.save(), { applied: ['hgr-12-3992-1'] });
     feature._reset();
     feature.restore({ applied: ['hgr-12-3992-1', 'junk'] }, engine);
     assert.deepEqual(feature.save(), { applied: ['hgr-12-3992-1'] });
+  });
+
+  it('#1308: remote hall goal toasts (grew, seed share, request reward) name the group and fall back cleanly', async () => {
+    setHallFeatures(true);
+    const engine = engineFor({ group: 12 });
+    const c = fakeClient();
+    feature._setClient(c, engine);
+    // 1. Seed grew toast names Zz Pals when stage advances.
+    c.emit('msg:hall_goals', answer({ canPlant: false, seed: { stage: 1, planted: 1, stageAt: 1, growAt: 0, helpers: 2, tends: {}, by: [] } }));
+    c.emit('msg:hall_goals', answer({ canPlant: false, seed: { stage: 2, planted: 1, stageAt: 2, growAt: 0, helpers: 2, tends: {}, by: [] } }));
+    assert.ok(engine.log.includes('The mystery seed for Zz Pals grew: a sapling.'), `expected named grew toast, got ${JSON.stringify(engine.log)}`);
+    // 2. Seed harvest share reward toast names Zz Pals.
+    c.emit('msg:hall_goal_reward', { t: 'hall_goal_reward', id: 'hgs-12-1000-1', group: 12, kind: 'seed', items: [{ c: 'cherry', n: 28 }] });
+    await wait(5);
+    assert.ok(engine.log.includes('Your share from Zz Pals: 28 Cherries, on the way by mail.'), `expected named share toast, got ${JSON.stringify(engine.log)}`);
+    // 3. Request reward toast names Zz Pals.
+    c.emit('msg:hall_goal_reward', { t: 'hall_goal_reward', id: 'hgr-12-3993-1', group: 12, kind: 'request', giant: 'zille', favor: 25, mood: 30, items: [{ c: 'plank', n: 6 }] });
+    await wait(5);
+    assert.ok(engine.log.includes("Request fulfilled! Zille's request for Zz Pals is done. A few things are on their way to your mailbox."), `expected named request toast, got ${JSON.stringify(engine.log)}`);
+    // 4. Unknown group id falls back to generic wording without dashes.
+    c.emit('msg:hall_goals', answer({ group: 99, canPlant: false, seed: { stage: 1, planted: 1, stageAt: 1, growAt: 0, helpers: 2, tends: {}, by: [] } }));
+    c.emit('msg:hall_goals', answer({ group: 99, canPlant: false, seed: { stage: 3, planted: 1, stageAt: 2, growAt: 0, helpers: 2, tends: {}, by: [] } }));
+    assert.ok(engine.log.includes('The mystery seed grew: a young tree.'), `expected fallback grew toast, got ${JSON.stringify(engine.log)}`);
+    c.emit('msg:hall_goal_reward', { t: 'hall_goal_reward', id: 'hgs-99-1000-1', group: 99, kind: 'seed', items: [{ c: 'bean_plain', n: 20 }] });
+    await wait(5);
+    assert.ok(engine.log.includes('Your share: 20 Beans, on the way by mail.'), `expected fallback share toast, got ${JSON.stringify(engine.log)}`);
+    c.emit('msg:hall_goal_reward', { t: 'hall_goal_reward', id: 'hgr-99-3993-1', group: 99, kind: 'request', giant: 'alph', favor: 25, mood: 30, items: [{ c: 'plank', n: 6 }] });
+    await wait(5);
+    assert.ok(engine.log.includes("Request fulfilled! Alph's request for your hall is done. A few things are on their way to your mailbox."), `expected fallback request toast, got ${JSON.stringify(engine.log)}`);
+    for (const s of [
+      HALL_GOALS_TEXT.grew(2, 'Zz Pals'),
+      HALL_GOALS_TEXT.share(28, 'Cherry', 'Cherries', 'Zz Pals'),
+      HALL_GOALS_TEXT.rewardBody('tii', 'Zz Pals'),
+    ]) assert.doesNotMatch(s, /[—–]/, s);
   });
 
   it('the seed offers each tend once a stage, then Harvest; the kind shows only when ready', () => {
@@ -433,7 +469,8 @@ describe('hall goals: the site', { skip: !HAS_SITE ? 'no site checkout' : !HAS_P
   it('LedgerCredits mails hall_goal credits with their letter; HallGoals shows only known fields', () => {
     const credits = readFileSync(join(SITE_DIR, 'src/LedgerCredits.php'), 'utf8');
     assert.match(credits, /'garden', 'hall_goal'\]/);
-    assert.match(credits, /HallGoals::mailText\(\$ev\['id'\]\)/);
+    assert.match(credits, /HallGoals::eventGroup\(\$ev\['id'\]\)/);
+    assert.match(credits, /HallGoals::mailText\(\$ev\['id'\], \$groupName\)/);
     const out = php(`${req(['HallGoals'])}
       use Groddle\\Minn\\HallGoals;
       echo json_encode([
@@ -442,6 +479,13 @@ describe('hall goals: the site', { skip: !HAS_SITE ? 'no site checkout' : !HAS_P
         HallGoals::shown(['status' => 'ok', 'job' => '692', 'fulfilled' => 3, 'req' => ['id' => 'zille_mine', 'giant' => 'zille', 'target' => 80, 'total' => 10, 'by' => [['id' => 1, 'name' => '<b>Ada</b>', 'n' => 10]], 'mine' => 4], 'seed' => ['stage' => 2, 'kind' => 'trant_gas', 'tends' => ['water' => [1]]], 'secret' => 1], 12),
         HallGoals::mailText('cr-hgs-12-1-1'),
         HallGoals::mailText('cr-hgr-12-1-1'),
+        HallGoals::mailText('cr-hgs-12-1-1', 'Sunday Club'),
+        HallGoals::mailText('cr-hgr-12-1-1', 'Sunday Club'),
+        HallGoals::eventGroup('cr-hgs-52-1765372144000-576'),
+        HallGoals::eventGroup('cr-hgr-12-3992-1'),
+        HallGoals::eventGroup('cr-q-12-1-1'),
+        HallGoals::subject(HallGoals::mailText('cr-hgs-12-1-1', 'Sunday Club')),
+        HallGoals::subject(HallGoals::mailText('cr-hgr-12-1-1', 'Sunday Club')),
       ]);`);
     assert.equal(out[0].on, false);
     assert.equal(out[1].hall, false);
@@ -452,6 +496,10 @@ describe('hall goals: the site', { skip: !HAS_SITE ? 'no site checkout' : !HAS_P
     assert.equal(out[2].seed.kind, 'trant_gas');
     assert.match(out[3], /mystery seed/);
     assert.match(out[4], /Giant's Request/);
+    assert.equal(out[5], 'Sunday Club harvested its mystery seed. Here is your share of what it grew. Thank you for tending it!');
+    assert.equal(out[6], "The Group Hall for Sunday Club fulfilled this week's Giant's Request. Thank you for helping! Here is a little something for the hall.");
+    assert.deepEqual([out[7], out[8], out[9]], [52, 12, 0]);
+    assert.deepEqual([out[10], out[11]], ['Your mystery seed harvest', "Giant's Request reward"]);
   });
 
   it('the group goals route is members only and off by default', () => {

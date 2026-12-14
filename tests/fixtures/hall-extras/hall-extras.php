@@ -326,7 +326,9 @@ try {
     $out['run'] = $pool(ED, 'run', ['op' => $run, 'machine' => 'woodworker', 'recipe' => 'board', 'qty' => 4]);
     $out['runAgain'] = $pool(ED, 'run', ['op' => $run, 'machine' => 'woodworker', 'recipe' => 'board', 'qty' => 4]);
     $out['afterRun'] = peek($db, $sun);
-    $out['runMail'] = $db->rows('SELECT to_id, class_tsid, count, text FROM ' . $db->table(LedgerMail::TABLE) . ' WHERE from_id = 0 AND text = ? ORDER BY to_id', [HallExtras::POOL_MAIL]);
+    $poolMail = HallExtras::poolMailText('Sunday Club');
+    $out['runMail'] = $db->rows('SELECT to_id, class_tsid, count, text FROM ' . $db->table(LedgerMail::TABLE) . ' WHERE from_id = 0 AND text = ? ORDER BY to_id', [$poolMail]);
+    $out['runMailSubject'] = LedgerMail::subject(['from_id' => 0, 'text' => $poolMail]);
     $out['modeMember'] = $x(BEA, Method::Put, "/groddle/v1/groups/{$g}/pool", 'modeRoute', [$g], ['mode' => 'cabinet']);
     $out['modeOfficer'] = $x(CY, Method::Put, "/groddle/v1/groups/{$g}/pool", 'modeRoute', [$g], ['mode' => 'cabinet']);
     $out['putMore'] = $pool(ADA, 'put', ['op' => $op('hpl'), 'class' => 'plank', 'n' => 8]);

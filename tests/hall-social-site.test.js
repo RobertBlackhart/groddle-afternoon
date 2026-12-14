@@ -335,6 +335,7 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     for (const uid of [1, 2]) assert.deepEqual(r.relBoxes[uid - 1], { uid, class: '', stock: 0, price: 0, selling: false, stocker: null, mine: false, pays: 'stocker' }, `box ${uid} free`);
     const mail = r.relMail.map((m) => [Number(m.to_id), m.class_tsid, Number(m.count), Number(m.currants), Number(m.from_id), m.status]);
     assert.deepEqual(mail, [[BEA, '', 0, 15, 0, 'sent'], [BEA, 'apple', 3, 0, 0, 'sent'], [CY, 'plum', 2, 0, 0, 'sent']], 'letters from the Post, as when a member leaves');
+    assert.equal(r.relMail[0].text, "An administrator or officer of Sunday Club released your box in the hall's shop, so it sent back what was still in it and the currants it took for you.");
     assert.equal(r.relSubject, 'Your things from the hall shop');
     assert.deepEqual(r.relOps.map((o) => [Number(o.actor_id), o.class_tsid, Number(o.n), Number(o.total)]), [[CY, 'apple', 3, 15], [ADA, 'plum', 2, 0]]);
     assert.deepEqual(r.relNotes.map((n) => [n.kind, n.text]), [
@@ -410,7 +411,8 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     const mail = r.leaveMail.map((m) => [m.class_tsid, Number(m.count), Number(m.currants), m.status]);
     assert.deepEqual(mail, [['', 0, 40, 'sent'], ['apple', 3, 0, 'sent']], 'a letter of apples and one of currants, from the Post');
     assert.ok(r.leaveMail.every((m) => Number(m.from_id) === 0 && Number(m.to_id) === BEA));
-    assert.match(r.leaveMail[0].text, /You left the group/);
+    assert.equal(r.leaveMail[0].text, "You left Sunday Club, so the hall's shop sent back what was still in your box and the currants it took for you.");
+    assert.equal(r.leaveSubject, 'Your things from the hall shop');
     assert.deepEqual(r.leaveBox, { uid: 2, class: '', stock: 0, price: 0, selling: false, stocker: null, mine: false, pays: 'stocker' }, 'the box is free');
     assert.equal(r.leaveNotes.length, 1, 'one line in the hall\'s activity');
     assert.equal(r.leaveNotes[0].text, "Zz Bea left the group, and what they had in the hall's shop went back to them by mail.");

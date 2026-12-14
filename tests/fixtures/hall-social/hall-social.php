@@ -443,8 +443,9 @@ try {
     $out['relAgain'] = $release(CY, 2, $relOp);
     $out['relAdmin'] = $release(ADA, 1, $op('hbr'));
     $out['relBoxes'] = $view(BEA, $sun)['body']['boxes'];
-    $out['relMail'] = $db->rows('SELECT from_id, to_id, class_tsid, count, currants, status, text FROM ' . $db->table(LedgerMail::TABLE) . ' WHERE text = ? ORDER BY to_id, class_tsid', [LedgerMail::HALL_BOX_RELEASED_TEXT]);
-    $out['relSubject'] = LedgerMail::subject(['from_id' => 0, 'text' => LedgerMail::HALL_BOX_RELEASED_TEXT]);
+    $relText = LedgerMail::hallBoxReleasedText('Sunday Club');
+    $out['relMail'] = $db->rows('SELECT from_id, to_id, class_tsid, count, currants, status, text FROM ' . $db->table(LedgerMail::TABLE) . ' WHERE text = ? ORDER BY to_id, class_tsid', [$relText]);
+    $out['relSubject'] = LedgerMail::subject(['from_id' => 0, 'text' => $relText]);
     $out['relOps'] = $db->rows('SELECT actor_id, kind, class_tsid, n, total FROM ' . $db->table(HallSocial::OPS) . " WHERE kind = 'release' ORDER BY class_tsid");
     $out['relNotes'] = array_values(array_map(static fn (array $c): array => $c['body'], array_filter(array_slice($calls(), $sentRel), static fn (array $c): bool => $c['call'] === 'hall_note')));
 
@@ -494,7 +495,9 @@ try {
     $sentBefore = count($calls());
     $leave = static fn (int $as) => $groupsAs($as, Method::Delete, "/groddle/v1/groups/{$sun}/members", 'leave', [(string) $sun]);
     $out['leaveBea'] = $leave(BEA);
-    $out['leaveMail'] = $db->rows('SELECT from_id, to_id, class_tsid, count, currants, status, text FROM ' . $db->table(LedgerMail::TABLE) . ' WHERE to_id = ? AND from_id = 0 AND text = ? ORDER BY class_tsid', [BEA, LedgerMail::HALL_LEFT_TEXT]);
+    $leftText = LedgerMail::hallLeftText('Sunday Club');
+    $out['leaveMail'] = $db->rows('SELECT from_id, to_id, class_tsid, count, currants, status, text FROM ' . $db->table(LedgerMail::TABLE) . ' WHERE to_id = ? AND from_id = 0 AND text = ? ORDER BY class_tsid', [BEA, $leftText]);
+    $out['leaveSubject'] = LedgerMail::subject(['from_id' => 0, 'text' => $leftText]);
     $out['leaveBox'] = $view(ADA, $sun)['body']['boxes'][1];
     $out['leaveNotes'] = array_values(array_map(static fn (array $c): array => $c['body'], array_filter(array_slice($calls(), $sentBefore), static fn (array $c): bool => $c['call'] === 'hall_note')));
     $out['leaveOps'] = $db->rows('SELECT actor_id, kind, n, total FROM ' . $db->table(HallSocial::OPS) . " WHERE kind = 'left'");

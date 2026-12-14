@@ -36,7 +36,7 @@ import { mountNoteView, closeNoteView } from '../note-view.js?v=e6c257ae';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { saveStore, savedThrough } from '../save-store.js?v=ea0f66d3';
 import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=65d1a9e3';
-import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=d5257f62';
+import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=c314ff60';
 import {
   GOAL_PLACES_BY_HAND,
   HALL_GOALS_TEXT,
@@ -63,7 +63,7 @@ import {
   setHallGoals,
   stageTended,
   tendsLeft,
-} from '../hall-goals.js?v=da684eef';
+} from '../hall-goals.js?v=67f2a9ae';
 
 export const HALL_GOALS_FEATURE_ID = 'hall-goals';
 const BOARD_CLASS = 'hall_request_board';
@@ -145,6 +145,19 @@ function hallGroups(engine) {
   return Array.isArray(list) ? list.filter((g) => g?.hall?.job && Number(g.id) > 0) : [];
 }
 
+/** A group's name from your group list (or the demo's), or '' when unknown (#1308). */
+function groupNameOf(engine, groupId) {
+  const id = Number(groupId) || 0;
+  if (!id) return '';
+  if (demo && id === HALL_DEMO_GROUP.id) return String(HALL_DEMO_GROUP.name || '').trim();
+  const list = engine?.query?.('myGroupList', engine);
+  if (Array.isArray(list)) {
+    const found = list.find((g) => Number(g?.id) === id);
+    if (found?.name) return String(found.name).trim();
+  }
+  return '';
+}
+
 /** Ask the server for each hall group's goals not yet asked on this connection. */
 function syncAll(engine) {
   if (!client || client.state !== 'online') return;
@@ -169,7 +182,7 @@ function heard(engine, msg) {
   const was = goals.get(id);
   const g = goalsFrom(msg);
   goals.set(id, g);
-  if (was?.seed && g.seed && g.seed.stage > was.seed.stage) tell(engine, HALL_GOALS_TEXT.grew(g.seed.stage));
+  if (was?.seed && g.seed && g.seed.stage > was.seed.stage) tell(engine, HALL_GOALS_TEXT.grew(g.seed.stage, groupNameOf(engine, id)));
   redraw(engine);
 }
 
@@ -247,12 +260,13 @@ async function reward(engine, msg) {
     if (favor && giant && typeof pc.addGiantFavor === 'function') pc.addGiantFavor(giant === 'tii' ? 'ti' : giant, favor);
   }
   applied = [...applied, id].slice(-APPLIED_KEEP);
+  const groupName = groupNameOf(engine, msg.group);
   if (msg.kind === 'seed') {
     const it = Array.isArray(msg.items) ? msg.items[0] : null;
     const kind = Object.values(SEED_KINDS).find((k) => k.fruit === it?.c);
-    if (it && kind) tell(engine, HALL_GOALS_TEXT.share(Number(it.n) || 0, kind.one, kind.many), 4200);
+    if (it && kind) tell(engine, HALL_GOALS_TEXT.share(Number(it.n) || 0, kind.one, kind.many, groupName), 4200);
   } else {
-    tell(engine, `${HALL_GOALS_TEXT.rewardTitle} ${HALL_GOALS_TEXT.rewardBody(giant)} ${HALL_GOALS_TEXT.rewardMail}`, 5200);
+    tell(engine, `${HALL_GOALS_TEXT.rewardTitle} ${HALL_GOALS_TEXT.rewardBody(giant, groupName)} ${HALL_GOALS_TEXT.rewardMail}`, 5200);
   }
   last = `reward:${id}`;
   publish(engine);

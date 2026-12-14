@@ -141,10 +141,19 @@ describe('hallrules: the site mails back once and frees a hall with no members (
     const got = (mail) => mail.map((m) => [m.class_tsid, m.count, m.currants, m.from_id, m.status]);
     assert.deepEqual(got(r.mailCy), [['', 0, 200, 0, 'sent'], ['hard_bubble', 2, 0, 0, 'sent'], ['plank', 4, 0, 0, 'sent']]);
     assert.deepEqual(got(r.mailDi), [['', 0, 33, 0, 'sent'], ['earth', 3, 0, 0, 'sent']], 'an outsider\'s too');
+    assert.ok(r.mailCy.every((m) => m.text === 'The Group Hall for Late Ones ran out of time before it was finished, so here is what you gave back.'));
+    assert.ok(r.mailDi.every((m) => m.text === 'The Group Hall for Late Ones ran out of time before it was finished, so here is what you gave back.'));
     assert.deepEqual(r.subjects, ['Back from a Group Hall']);
     assert.equal(r.mailDiAfterBack, 3, 'a late give back once, asked twice');
-    assert.deepEqual(r.refunds.map((x) => [x.op, x.letters]), [['expire', 5], ['back', 1]]);
-    for (const t of r.texts) assert.ok(t.length <= 300 && !t.includes('—'), t);
+    assert.ok(r.backTextsDi.includes('A Group Hall you put things into ran out of time before it was finished, so here is what you gave back.'), 'op back without a group falls back cleanly');
+    // #1308: expired private group hall names the group for members, masks it as "a private group" for non-members.
+    assert.equal(r.expirePrivate.body.status, 'settled');
+    assert.ok(r.mailPrivMember.length === 2 && r.mailPrivMember.every((m) => m.text === 'The Group Hall for Quiet Ones ran out of time before it was finished, so here is what you gave back.'));
+    assert.ok(r.mailPrivOutsider.length === 1 && r.mailPrivOutsider[0].text === 'The Group Hall for a private group ran out of time before it was finished, so here is what you gave back.');
+    assert.ok(!r.mailPrivOutsider[0].text.includes('Quiet Ones'), 'never leak private group name to non-members');
+    assert.deepEqual(r.privSubjects, ['Back from a Group Hall']);
+    assert.deepEqual(r.refunds.map((x) => [x.op, x.letters]), [['expire', 5], ['back', 1], ['expire', 3]]);
+    for (const t of r.texts) assert.ok(t.length <= 300 && !/[—–]/.test(t), t);
   });
 
   it('the last member leaving marks the hall (its row) with no members and tells the realtime server', () => {
@@ -176,6 +185,7 @@ describe('hallrules: the site mails back once and frees a hall with no members (
     assert.equal(r.releasedMail.letters, 9);
     // The book goes as its site key alone (books: a Book travels as {key}, its words read from the site), and is Ada's out.
     assert.deepEqual(JSON.parse(r.releasedBook.tag), { key: '00000000000000a1' });
+    assert.equal(r.releasedBook.text, 'The Group Hall for Sunday Club had no members for 7 days, so its lot is free for a new claim. Here is what was in it.');
     assert.deepEqual(r.bookRows.map((b) => [b.book_key, b.status, b.taker_id]), [['00000000000000a1', 'taken', ADA], ['00000000000000b2', 'taken', 931]], 'a book already out stays its taker\'s');
     assert.equal(r.releasedSubject, "Your Group Hall's things");
     assert.deepEqual(r.releasedLeft, { social: 0, boxes: 0, pool: 0, bank: 0 });
