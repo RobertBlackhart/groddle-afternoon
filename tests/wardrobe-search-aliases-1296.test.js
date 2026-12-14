@@ -1,0 +1,43 @@
+/**
+ * #1296: Wardrobe search aliases so searching "santa" or "glitchmas" finds Elven hat
+ * (which holds the four Glitchmas/Santa variants 1295, 1309, 1310, 1311) and other
+ * seasonal items whose names use alternate words.
+ *
+ * Run: node --test tests/wardrobe-search-aliases-1296.test.js
+ */
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { SEARCH_ALIASES, filterOptions } from '../public/js/avatar-tiles.js?v=40086ddf';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const catalog = JSON.parse(readFileSync(join(root, 'public/assets/avatar/catalog.json'), 'utf8'));
+
+describe('#1296: Wardrobe search aliases', () => {
+  const hats = [{ name: 'none', label: 'None' }, ...catalog.types.hat.map((a) => ({ name: a.name, label: a.label }))];
+  const shirts = [{ name: 'none', label: 'None' }, ...catalog.types.shirt.map((a) => ({ name: a.name, label: a.label }))];
+
+  it('searching "santa", "santa hat", "glitchmas", "christmas", "antlers", or "holly" surfaces Elven hat', () => {
+    assert.ok(Array.isArray(SEARCH_ALIASES.elven_boy_hat));
+    for (const q of ['santa', 'Santa Hat', 'glitchmas', 'christmas', 'antlers', 'holly']) {
+      const hits = filterOptions(hats, q).map((o) => o.name);
+      assert.ok(hits.includes('elven_boy_hat'), `query "${q}" should surface elven_boy_hat, got [${hits.join(', ')}]`);
+    }
+  });
+
+  it('searching "glitchmas" in shirts surfaces the Xmas / Candy cane sweaters', () => {
+    const hits = filterOptions(shirts, 'glitchmas').map((o) => o.name);
+    for (const cls of ['xmas_sweater', 'Candy_Cane_Sweater', 'Xmas_Tree_Sweater', 'Xmas_Yeti_Sweater', 'Xmas_RainPiggy_Sweater']) {
+      assert.ok(hits.includes(cls), `expected ${cls} in glitchmas shirt search`);
+    }
+  });
+
+  it('does not return None or break normal label/name matching', () => {
+    assert.deepEqual(filterOptions(hats, 'none'), []);
+    assert.ok(filterOptions(hats, 'Elven').some((o) => o.name === 'elven_boy_hat'));
+    assert.equal(filterOptions(hats, '').length, hats.length);
+  });
+});

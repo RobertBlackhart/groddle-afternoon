@@ -90,11 +90,39 @@ export function tileJob(vector, type, name, worn, catalog, px) {
 /** Pages for n tiles (at least one). */
 export const pageCount = (n, per = TILE_PAGE) => Math.max(1, Math.ceil(n / per));
 
-/** Options matching a search (label or article name), None kept only with no search. */
+/**
+ * Extra search terms for articles whose colourways or names players look for under another word
+ * (#1296: Elven hat holds the four Glitchmas/Santa variants 1295, 1309, 1310, 1311).
+ */
+export const SEARCH_ALIASES = Object.freeze({
+  elven_boy_hat: Object.freeze(['santa', 'santa hat', 'glitchmas', 'christmas', 'xmas', 'antlers', 'holly', 'holiday', 'elf']),
+  elven_boy_top: Object.freeze(['elf', 'santa', 'glitchmas', 'christmas', 'xmas', 'holiday']),
+  deer: Object.freeze(['reindeer', 'antlers', 'glitchmas', 'christmas']),
+  yeti: Object.freeze(['glitchmas', 'grichmas', 'christmas', 'winter']),
+  striped_tuque: Object.freeze(['beanie', 'toque', 'winter', 'knit']),
+  beanies_guy_hat: Object.freeze(['tuque', 'toque', 'winter', 'knit']),
+  xmas_sweater: Object.freeze(['glitchmas', 'christmas', 'holiday', 'winter']),
+  Candy_Cane_Sweater: Object.freeze(['glitchmas', 'christmas', 'xmas', 'holiday', 'winter']),
+  Xmas_RainPiggy_Sweater: Object.freeze(['glitchmas', 'christmas', 'holiday', 'winter', 'reindeer']),
+  Xmas_Tree_Sweater: Object.freeze(['glitchmas', 'christmas', 'holiday', 'winter']),
+  Xmas_Yeti_Sweater: Object.freeze(['glitchmas', 'grichmas', 'christmas', 'holiday', 'winter']),
+  snow_boots: Object.freeze(['winter', 'glitchmas', 'christmas']),
+  pumpkin_mask: Object.freeze(['halloween', 'zilloween', 'jack o lantern']),
+  evil: Object.freeze(['halloween', 'zilloween', 'demon', 'horns']),
+  dotd_mask: Object.freeze(['halloween', 'zilloween', 'skull']),
+  mexican_dead_hat: Object.freeze(['halloween', 'zilloween', 'skull']),
+});
+
+/** Options matching a search (label, article name, or alias), None kept only with no search. */
 export function filterOptions(options, q) {
   const s = String(q || '').trim().toLowerCase();
   if (!s) return options;
-  return options.filter((o) => o.name !== 'none' && (String(o.label || '').toLowerCase().includes(s) || String(o.name).toLowerCase().includes(s)));
+  return options.filter((o) => {
+    if (o.name === 'none') return false;
+    if (String(o.label || '').toLowerCase().includes(s) || String(o.name).toLowerCase().includes(s)) return true;
+    const aliases = SEARCH_ALIASES[o.name];
+    return Boolean(aliases && aliases.some((a) => a.includes(s)));
+  });
 }
 
 /**
