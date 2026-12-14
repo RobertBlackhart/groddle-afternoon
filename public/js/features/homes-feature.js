@@ -326,7 +326,7 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a3bf780d';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=81afe1a5';
 import { fadeInNewNear } from '../poof-fade.js?v=6286d972';
-import { projectApi } from './street-jobs-feature.js?v=9f862bcd';
+import { projectApi } from './street-jobs-feature.js?v=f86e6ad1';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=cc617725';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=1c8a11ce';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=c030ad5f';
@@ -444,7 +444,7 @@ import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?
 import { lookOwnOrb } from '../sky-orb.js?v=8ebd3aff';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentInsidePoly, apartmentShotFrame, apartmentFloorLines, apartmentWalls, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=099ec7a8';
+import { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentInsidePoly, apartmentShotFrame, apartmentFloorLines, apartmentWalls, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=4128f3f9';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=13edf216';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=65c0918c';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
@@ -13172,8 +13172,9 @@ function apartmentBackground(engine, state) {
   root.homePlace = 'balcony';
   root.homeInterior = true;
   // Homes at night (js/home-night.js homeNightScope): room interior bounded by apartmentInsidePoly (no vertical
-  // slice through the open balcony door or stone step), down to the room's foot.
-  root.nightInside = { area: { l: A.wallLeft, b: A.height }, polys: [apartmentInsidePoly()] };
+  // slice through the open balcony door or stone step, and stopping at roomTop/roomBottom so the exterior
+  // tower wall above the ceiling and below the floor cross-section beam stays outdoor night).
+  root.nightInside = { area: { l: A.wallLeft, t: A.roomTop, b: A.roomBottom }, polys: [apartmentInsidePoly()] };
   root.skyGradient = { top: hex6(A.sky.top), bottom: hex6(A.sky.bottom), ownStars: false };
   root.setSkyLook = clockSky.setSkyLook;
   root.skyLookNow = clockSky.skyLookNow;
@@ -13274,29 +13275,22 @@ function drawApartmentRoom(engine, root, shell, state) {
     past.rect(aroom.width, A.sky.y0, A.width - APT_ROOM.x0 - aroom.width + A.edgeW + 400, A.height + 400 - A.sky.y0).fill(HOME_OUTSIDE_FILL);
     shell.addChild(past);
   }
-  // #1315 (I484): keep the bare ceiling bulb (seg 3) and wall switch (seg 6) visible over papered walls,
-  // cut from apartment_room.png just like APT_DOOR, and mount the bulb's warm night-light emitter.
-  const wallKeys = Array.isArray(state?.walls) ? state.walls : [];
-  const cutOverlay = (label, srcRect) => {
-    const spr = new PIXI.Sprite(PIXI.Texture.EMPTY);
-    spr.label = label;
-    spr.x = srcRect.x - APT_ROOM.x0;
-    spr.y = srcRect.y + A.artTop;
-    const apply = () => {
-      const src = root.art?.texture?.source;
-      if (spr.destroyed || !src?.width || !PIXI.Rectangle) return;
-      const k = src.width / A.artW;
-      spr.texture = new PIXI.Texture({ source: src, frame: new PIXI.Rectangle(srcRect.x * k, srcRect.y * k, srcRect.w * k, srcRect.h * k) });
-      spr.width = srcRect.w;
-      spr.height = srcRect.h;
-    };
-    if (artSrc && isLoaded(artSrc)) apply();
-    else if (artSrc) onLoaded(artSrc, apply);
-    shell.addChild(spr);
-    return spr;
+  // #1315 (I484): transparent vector overlay of the bare ceiling bulb, swagged wire, and wall switch
+  // (extracted from apartment_room.swf), so custom wallpapers and ceilings show through cleanly.
+  const fx = A.lightFixture;
+  const fixture = new PIXI.Sprite(textureFromUrl(aptPieceUrl(fx.piece, hires)));
+  fixture.label = 'apartment-light-fixture';
+  fixture.eventMode = 'none';
+  fixture.x = fx.x - APT_ROOM.x0;
+  fixture.y = fx.y + A.artTop;
+  const fitFixture = () => {
+    if (fixture.destroyed) return;
+    fixture.width = fx.w;
+    fixture.height = fx.h;
   };
-  if (wallKeys[3] && !isAptTexture('wall', wallKeys[3])) cutOverlay('apartment-bulb-art', A.bulb.src);
-  if (wallKeys[6] && !isAptTexture('wall', wallKeys[6])) cutOverlay('apartment-switch-art', A.wallSwitch.src);
+  fitFixture();
+  if (fixture.texture?.source && !isLoaded(fixture.texture.source)) onLoaded(fixture.texture.source, fitFixture);
+  shell.addChild(fixture);
   mountApartmentBulb(engine, root, shell, state?.bulb !== false);
   if (root.edge) root.edge.visible = !aroom.rightClosed;
   root.aptRoom = aroom;
@@ -13333,7 +13327,7 @@ function mountApartmentBulb(engine, root, shell, initialOn = true) {
   halo.circle(0, 0, 12).fill({ color: 0xfff5cf, alpha: 0.65 });
   halo.circle(0, 0, 6).fill({ color: 0xffffff, alpha: 0.92 });
   const offGlass = new PIXI.Graphics();
-  offGlass.circle(0, 0, 7).fill({ color: 0x3b3d4a, alpha: 0.42 });
+  offGlass.ellipse(0, 0, 9, 13).fill({ color: 0x323648, alpha: 0.62 });
   box.addChild(halo, offGlass);
   shell.addChild(box);
   const syncBulb = (on) => {

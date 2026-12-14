@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
@@ -20,10 +21,10 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 const hfSrc = readFileSync(fileURLToPath(new URL('../public/js/features/homes-feature.js', import.meta.url)), 'utf8');
 const homeNightSpec = hfSrc.match(/from '\.\.\/(home-night\.js[^']*)'/)?.[1] || 'home-night.js';
 const { APT_LOOK } = await import('../public/js/apartment-style.js?v=13edf216');
-const { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, apartmentDecorSeed } = await import('../public/js/apartment.js?v=099ec7a8');
+const { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, apartmentDecorSeed } = await import('../public/js/apartment.js?v=4128f3f9');
 const { createHomeDecorState, normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=b5640d01');
 const { enableHomeNight } = await import(`../public/js/${homeNightSpec}`);
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=e7af87a6');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=ca9d7b57');
 
 after(() => {
   enableHomeNight(false);
@@ -85,10 +86,13 @@ describe('Report #1315 (I484): apartment wall light switch wired to ceiling bulb
     assert.equal(scene.background.bulbOn, true);
     assert.ok(scene.background.bulbBox.homeLight, 'marks ceiling bulb light when on');
 
-    // Papered seg 3 and seg 6 still overlay bulb & switch cut-outs from apartment_room.
+    // Transparent vector light fixture (bulb + wire + switch) overlays papered walls without plaster boxes.
     const labels = scene.background.shell.children.map((c) => c.label);
-    assert.ok(labels.includes('apartment-bulb-art'), 'overlays bulb over papered seg 3');
-    assert.ok(labels.includes('apartment-switch-art'), 'overlays switch over papered seg 6');
+    assert.ok(labels.includes('apartment-light-fixture'), 'overlays transparent bulb+wire+switch fixture');
+    const rootDir = join(import.meta.dirname, '..');
+    for (const s of [2, 3]) {
+      assert.ok(existsSync(join(rootDir, `public/assets/homes/apartment/${APARTMENT.lightFixture.piece}@${s}x.webp`)), `ships @${s}x transparent fixture`);
+    }
 
     const vOff = homesFeature.verbsFor(targets.lightSwitch, eng);
     assert.equal(vOff[0].id, 'apartment_light_toggle');

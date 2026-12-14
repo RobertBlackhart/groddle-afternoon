@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { APARTMENT, apartmentInsidePoly } from '../public/js/apartment.js?v=099ec7a8';
+import { APARTMENT, apartmentInsidePoly } from '../public/js/apartment.js?v=4128f3f9';
 import { apartmentRoom } from '../public/js/apartment-style.js?v=13edf216';
 import { snowOutdoorClip } from '../public/js/features/seasons-feature.js?v=81909c48';
 
@@ -16,14 +16,16 @@ describe('Report #1311: apartment doorway seams and masked outdoor-only snow', (
     assert.ok(frames[0].x > 0, 'right end frame sits at the right edge, not x=0 (world x=600)');
   });
 
-  it('apartmentInsidePoly starts at outer wall x=572 and traces around the doorway arch and step', () => {
+  it('apartmentInsidePoly starts at outer wall x=572, stays within roomTop..roomBottom, and traces around the doorway arch and step', () => {
     const poly = apartmentInsidePoly();
     assert.ok(Array.isArray(poly) && poly.length >= 20);
     assert.equal(poly[0], APARTMENT.wallLeft, 'starts at outer wall x=572');
-    // Arch peak point (686, 621) keeps doorway & step outside the indoor night polygon.
+    assert.equal(poly[1], APARTMENT.roomTop, 'starts at ceiling cross-section beam (below exterior top wall)');
+    // Arch peak point (686, 621) keeps doorway & step outside the indoor night polygon; never extends into tower wall below roomBottom.
     let hasArchRight = false;
     for (let i = 0; i < poly.length; i += 2) {
       if (poly[i] === 686 && poly[i + 1] === 621) hasArchRight = true;
+      assert.ok(poly[i + 1] >= APARTMENT.roomTop && poly[i + 1] <= APARTMENT.roomBottom, `y=${poly[i + 1]} stays inside room cross-section`);
     }
     assert.equal(hasArchRight, true, 'traces around balcony doorway threshold');
   });

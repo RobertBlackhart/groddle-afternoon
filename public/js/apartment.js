@@ -56,10 +56,15 @@ export const APARTMENT = Object.freeze({
   x0: 600,
   /** #1311: outer left edge of the stone wall in apartment_room.png (28 px left of x0 600). */
   wallLeft: 572,
+  /** #1311/#1315: room cross-section vertical bounds (world px; exterior grey tower wall sits above 99 and below 742). */
+  roomTop: 99,
+  roomBottom: 742,
   wallSegments: 7,
-  /** #1315 (I484): baked bare ceiling bulb (seg 3) and wall switch by the hall door (seg 6), world px. */
-  bulb: Object.freeze({ x: 1076, y: 235, src: Object.freeze({ x: 1058, y: 92, w: 36, h: 94 }) }),
-  wallSwitch: Object.freeze({ x: 1519, y: 482, w: 36, h: 56, src: Object.freeze({ x: 1502, y: 340, w: 34, h: 104 }) }),
+  /** #1315 (I484): transparent vector light fixture overlay (bulb + swagged wire + switch, extracted from apartment_room.swf). */
+  lightFixture: Object.freeze({ piece: 'apt_light_fixture', x: 1060, y: 88, w: 476, h: 364 }),
+  /** #1315 (I484): bare ceiling bulb (seg 3) and wall switch by the hall door (seg 6), world px. */
+  bulb: Object.freeze({ x: 1075, y: 230 }),
+  wallSwitch: Object.freeze({ x: 1521, y: 482, w: 36, h: 56 }),
   /**
    * The balcony's floor: lower than the room's, in the dirt bed and on the stone path in front of its
    * wall (the art's y 585, between the wall's foot at 565 and the bed's front at 615), up a short step
@@ -254,14 +259,14 @@ export const APARTMENT_BULB_LIGHT = Object.freeze({
  */
 export function apartmentInsidePoly() {
   const right = APARTMENT.width + APARTMENT.edgeW + 400;
-  const top = APARTMENT.sky.y0;
-  const bottom = APARTMENT.height;
+  const top = APARTMENT.roomTop;
+  const bottom = APARTMENT.roomBottom;
   return [
     APARTMENT.wallLeft, top,
     right, top,
     right, bottom,
-    APARTMENT.wallLeft, bottom,
-    APARTMENT.wallLeft, 710,
+    APARTMENT.x0, bottom,
+    APARTMENT.x0, 695,
     604, 693,
     618, 681,
     628, 669,

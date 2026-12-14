@@ -28,7 +28,7 @@ import { homeNightAmbient, homeNightGrid, homeNightInside, homeNightScope, insid
 import { roomPieces } from '../public/js/home-wallpaper.js?v=043a51d9';
 import { INTERIOR } from '../public/js/home-decor.js?v=b5640d01';
 import { TREEHOUSE, TREEHOUSE_GROUND_DECK, TREEHOUSE_GROUND_FOOT_DY, treehouseInside, treehouseNightInside, treehouseRoof } from '../public/js/treehouse.js?v=65c0918c';
-import { APARTMENT } from '../public/js/apartment.js?v=099ec7a8';
+import { APARTMENT } from '../public/js/apartment.js?v=4128f3f9';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -188,10 +188,11 @@ describe('homes at night: only the inside of a room darkens', () => {
   it('the apartment past its balcony: from the room on, down to its foot (the tower\'s wall under it is open air)', () => {
     const A = APARTMENT;
     const homes = read('public/js/features/homes-feature.js');
-    assert.match(homes, /root\.nightInside = \{ area: \{ l: A\.wallLeft, b: A\.height \}, polys: \[apartmentInsidePoly\(\)\] \};/);
-    const scope = homeNightScope({ homePlace: 'balcony' }, { houseX: A.x0, outsideX: A.wallLeft, inside: { area: { l: A.wallLeft, b: A.height } } });
+    assert.match(homes, /root\.nightInside = \{ area: \{ l: A\.wallLeft, t: A\.roomTop, b: A\.roomBottom \}, polys: \[apartmentInsidePoly\(\)\] \};/);
+    const scope = homeNightScope({ homePlace: 'balcony' }, { houseX: A.x0, outsideX: A.wallLeft, inside: { area: { l: A.wallLeft, t: A.roomTop, b: A.roomBottom } } });
     assert.equal(homeNightInside(scope, A.x0 - 50, INTERIOR.floorY), false, 'the balcony');
-    assert.equal(homeNightInside(scope, A.x0 + 100, A.height + 100), false, 'under the room');
+    assert.equal(homeNightInside(scope, A.x0 + 100, A.roomTop - 20), false, 'exterior wall above ceiling');
+    assert.equal(homeNightInside(scope, A.x0 + 100, A.roomBottom + 10), false, 'exterior wall under the floor beam');
     assert.equal(homeNightInside(scope, A.x0 + 100, INTERIOR.floorY), true);
   });
 
