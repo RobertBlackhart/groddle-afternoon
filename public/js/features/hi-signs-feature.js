@@ -910,6 +910,8 @@ function bindClock(engine) {
   clock.dataset.clickReleases = '';
   clock.setAttribute('tabindex', '0');
   clock.setAttribute('title', `${clock.getAttribute('title') || ''} (click for the ${BOARD_TEXT.title})`.trim());
+  // Lane hints: the top bar's tooltip (js/ui/topbar.js installTooltips, data-tip) names the Calendar it leads to.
+  clock.dataset.tip = BOARD_TEXT.clockTip;
   const toggle = () => setBoardOpen(engine, !board.open);
   clock.addEventListener('click', toggle);
   clock.addEventListener('keydown', (e) => {

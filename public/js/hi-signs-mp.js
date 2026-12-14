@@ -43,6 +43,13 @@ export const BOARD_TEXT = Object.freeze({
   desc: 'You can say a quick hi to people in Glitch by hitting the "5" key. Every game day in Glitch, you\'ll get a new "hi" sign. You can get one randomly assigned by saying hi before anyone says hi to you. If someone says hi to you first, you get their "hi" sign. The leaderboard below shows how many people have each sign today.',
   noneYet: "You don't have a daily hi sign yet!",
   noWinner: 'There was no winner yesterday!',
+  /**
+   * Lane hints (live chat 2026-12-13: a player could not find the holiday calendar; another found it by
+   * clicking the clock): Modern's tooltip on the online clock names what it opens, the Calendar first (its
+   * button is on this board). Solo the clock is the Calendar's own (js/calendar.js clockTip). Classic keeps
+   * the client's own words on its date block (DateTimeUI.as 62, js/classic/classic-topbar.js).
+   */
+  clockTip: 'Calendar, hi signs and daily limits',
 });
 
 function intOr(v, d = 0) {

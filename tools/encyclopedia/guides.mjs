@@ -1261,6 +1261,51 @@ export const GUIDES = [
    * changed or taken out there changes this page at the next build. Admin commands (/tp) are never on it.
    */
   commandsGuide(),
+  /*
+   * 10. The Calendar (lane hints: in live chat on 2026-12-13 a player could not find the holiday calendar; another found
+   * it by clicking the clock). Glitch: the clock's dialog had a Calendar button (glitch-client DateTimeDialog.as 131-160)
+   * and the Butler pointed at it (items/include/butler_hints.js:101). The remake: features/calendar-feature.js (solo the
+   * clock opens it), features/hi-signs-feature.js (online the clock opens the hi sign board, whose Calendar button opens
+   * it), js/classic/classic-topbar.js (Classic's date block passes its click on), js/calendar.js, js/ur-calendar.js.
+   */
+  {
+    slug: 'calendar',
+    question: 'Where is the calendar of events and holidays?',
+    short: 'The Calendar',
+    answer: 'Click the clock beside the street name at the top of the screen. Online it opens the hi sign board first: press its Calendar button.',
+    icon: 'item:glitchmas_present',
+    words: 'calendar calender holiday holidays event events dates date schedule when season seasons glitchmas zilloween feat feats clock',
+    queries: ['calendar', 'holiday calendar', 'events calendar', 'holidays', 'when is glitchmas'],
+    parts: [
+      { h: 'Opening it', steps: [
+        'Click the clock beside the street name at the top of the screen.',
+        'Online, the clock opens the hi sign board. Press the Calendar button at its top.',
+        'Playing solo, the clock opens the Calendar itself.',
+        'In the Classic interface, click the date and time.',
+      ] },
+      { h: 'What it shows', list: [
+        'The events on now and coming up, such as Glitchmas and Zilloween, with their dates and times in your own time zone.',
+        'The [[page:encyclopedia/feats/|Feats]]: online the Feat of each day, solo the day each Feat you finished opens again.',
+        'Glitchmas brings its own stock to the Toy Vendor, such as the [[item:glitchmas_cracker]] and the [[item:glitchmas_card]].',
+        'A month at a glance with today marked, and arrows for earlier and later months.',
+        "A second tab, Ur's calendar, with Ur's own months and the holidays Glitch had on them.",
+      ] },
+    ],
+    covers: () => ['quests:glitchmas2010'],
+    facts: [
+      { say: 'Click the clock beside the street name', ok: () => says('play/index.html', '<span id="street-name"', '<span id="dametime-clock"') && says('js/features/calendar-feature.js', "const clock = document.getElementById('dametime-clock');") },
+      { say: 'Online it opens the hi sign board first', ok: () => says('js/features/hi-signs-feature.js', "clock.dataset.hiBoard = '';", "const toggle = () => setBoardOpen(engine, !board.open);") },
+      { say: 'Press the Calendar button at its top', ok: () => says('js/features/hi-signs-feature.js', "el('button', 'hi-calendar', 'Calendar')", "new CustomEvent('groddle:calendar')") },
+      { say: 'the clock opens the Calendar itself', ok: () => says('js/features/calendar-feature.js', "engine?.mode === 'multiplayer') return;", "clock.dataset.calendar = '';") },
+      { say: 'In the Classic interface, click the date and time', ok: () => says('js/classic/classic-topbar.js', 'if (classic() && clockOpens(clock)) clock.click();') },
+      { say: 'such as Glitchmas and Zilloween', ok: () => says('js/seasons.js', 'zilloween: Object.freeze({ from:', 'glitchmas: Object.freeze({ from:') },
+      { say: 'in your own time zone', ok: () => says('js/calendar.js', "yourTime: 'Dates and times are in your own time zone.'") },
+      { say: 'online the Feat of each day, solo the day each Feat you finished opens again', ok: () => says('js/calendar.js', "featNow: \"Today's Feat\"", "soloDone: 'Opens again'") },
+      { say: 'arrows for earlier and later months', ok: () => says('js/calendar.js', "earlier: 'Earlier months'", "later: 'Later months'") },
+      { say: 'Glitchmas brings its own stock to the Toy Vendor', ok: () => says('js/features/seasons-feature.js', '/** Seasonal stock in and out of the Toy Vendor. */') && says('js/seasons.js', "classTsid: 'glitchmas_cracker', label: 'Glitchmas Cracker'", "classTsid: 'glitchmas_card', label: 'Glitchmas Card'") },
+      { say: "Ur's calendar", ok: () => says('js/ur-calendar.js', 'tabUr: "Ur\'s calendar"') },
+    ],
+  },
 ];
 
 const near = (a, b) => Math.abs(a - b) < 1e-9;
