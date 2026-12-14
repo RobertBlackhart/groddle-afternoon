@@ -34,7 +34,7 @@ import { HOME_PLACES, NO_SKY_HUBS } from './sky-clock.js?v=98daf61b';
 import { apartmentQuarterAt } from './quarter.js?v=0311cae8';
 import { isEnchantedForest } from './enchanted-forests.js?v=f280df86';
 import { isCarTsid, stationByTsid } from './subway.js?v=132d381e';
-import { UNDERGROUND_STREETS } from './underground-streets.js';
+import { UNDERGROUND_STREETS } from './underground-streets.js?v=c4371b63';
 
 /** The tsid of your own home street (js/homes.js HOME_STREET_TSID; kept here so this module stays light). */
 const HOME_STREET = 'RH_HOME_EXT';
