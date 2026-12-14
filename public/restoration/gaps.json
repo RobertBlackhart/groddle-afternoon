@@ -42,7 +42,7 @@
     "fixing": 13,
     "known": 30,
     "unreleased": 0,
-    "fixed": 1155,
+    "fixed": 1160,
     "lost": 6,
     "purpose": 18,
     "idea": 10
@@ -2013,6 +2013,12 @@
           "version": "v0.108.0"
         },
         {
+          "id": "F676",
+          "text": "Some things on the street could be picked up with a full pack, such as Note Poles, the Gazette and placed machines.",
+          "state": "fixed",
+          "version": "v0.108.0"
+        },
+        {
           "id": "G174",
           "text": "A few dozen items in the encyclopedia have no icon, because their art was never archived.",
           "state": "lost"
@@ -3142,6 +3148,12 @@
           "id": "F664",
           "text": "Visitors came into a house by the back instead of the Front Door.",
           "report": 1281,
+          "state": "fixed",
+          "version": "v0.108.0"
+        },
+        {
+          "id": "F675",
+          "text": "Things on a house's roof or in its attic fell off when the house style changed or a floor was added.",
           "state": "fixed",
           "version": "v0.108.0"
         },
@@ -7538,6 +7550,12 @@
           "report": 1216,
           "state": "fixed",
           "version": "v0.107.0"
+        },
+        {
+          "id": "F677",
+          "text": "A few pictures that failed to load the first time, like look portraits and playing decorations, never appeared.",
+          "state": "fixed",
+          "version": "v0.108.0"
         }
       ]
     },
@@ -7572,6 +7590,19 @@
           "text": "Teleportation Scripts, tools and many other items could not be attached to mail when the pack held lots of different things.",
           "state": "fixed",
           "version": "v0.59.0"
+        },
+        {
+          "id": "F673",
+          "text": "Deleting a letter jumped back to the top letter, opened it and marked it read.",
+          "report": 1294,
+          "state": "fixed",
+          "version": "v0.108.0"
+        },
+        {
+          "id": "F674",
+          "text": "An opened letter's unread dot and the unread count changed only after the next redraw.",
+          "state": "fixed",
+          "version": "v0.108.0"
         }
       ]
     },

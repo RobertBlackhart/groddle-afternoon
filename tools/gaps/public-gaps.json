@@ -11721,6 +11721,56 @@
       "show": "fixing",
       "text": "Thin light lines show between the colours of most clothing.",
       "report": 1292
+    },
+    {
+      "id": "F673",
+      "area": "Mail",
+      "show": "fixing",
+      "text": "Deleting a letter jumped back to the top letter, opened it and marked it read.",
+      "report": 1294,
+      "commits": [
+        "game:df29ed1f011"
+      ]
+    },
+    {
+      "id": "F674",
+      "area": "Mail",
+      "show": "fixing",
+      "text": "An opened letter's unread dot and the unread count changed only after the next redraw.",
+      "commits": [
+        "game:9b6b60421ef"
+      ]
+    },
+    {
+      "id": "F675",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Things on a house's roof or in its attic fell off when the house style changed or a floor was added.",
+      "commits": [
+        "game:0274aed8c55",
+        "server:e7677b1",
+        "site:4784b6e"
+      ]
+    },
+    {
+      "id": "F676",
+      "area": "Items",
+      "show": "fixing",
+      "text": "Some things on the street could be picked up with a full pack, such as Note Poles, the Gazette and placed machines.",
+      "commits": [
+        "game:1f12e3fc494"
+      ]
+    },
+    {
+      "id": "F677",
+      "area": "Graphics",
+      "show": "fixing",
+      "text": "A few pictures that failed to load the first time, like look portraits and playing decorations, never appeared.",
+      "commits": [
+        "game:87fda59f1e5",
+        "game:522844884fc",
+        "game:a6a79ffa6f8"
+      ]
     }
   ]
 }
