@@ -77,7 +77,7 @@ const {
 } = await import('../public/js/treehouse.js?v=65c0918c');
 const { HOME_PLACE_TEXT, HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=16ecdbd2');
 const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=6f7f2faf');
-const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=85fde6f3');
+const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=8f97a7ee');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=bb256f6a');
 const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=96f554d3');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=3731d873');
@@ -88,8 +88,8 @@ const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter
 const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=9d1bb8a4');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=7d91398b');
 const { HAS_SERVER, serverPath } = await import('../tools/repos.mjs');
-const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=249840d7');
-const { BALCONY_JUMP } = await import('../public/js/balcony-jump.js?v=63998018');
+const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=5dcac7c9');
+const { BALCONY_JUMP } = await import('../public/js/balcony-jump.js?v=7a8d8d60');
 const { QUARTERS } = await import('../public/js/quarter.js?v=0311cae8');
 
 const DOON = JSON.parse(readFileSync(join(root, 'public/assets/streets/GLIF37ASJFE1AVQ.json'), 'utf8'));

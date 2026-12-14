@@ -34,9 +34,9 @@ import {
 } from '../public/js/home-decor.js?v=96f554d3';
 import { hasFloorLineAt, restingStackYAt } from '../public/js/walk-surface.js?v=f5cfbda2';
 import { homeLiveParts, changedHomeKinds, homeLivePrints } from '../public/js/home-live.js?v=0d00d995';
-import { ownerStacksFor } from '../public/js/neighbours-mp.js?v=9e1aa4bb';
+import { ownerStacksFor } from '../public/js/neighbours-mp.js?v=326cef69';
 import { STACK_FIELDS } from '../public/js/home-arrange.js?v=bcbabc01';
-import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=85fde6f3';
+import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=8f97a7ee';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
