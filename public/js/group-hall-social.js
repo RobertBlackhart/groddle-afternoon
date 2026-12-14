@@ -966,3 +966,16 @@ export function grandOpeningDue({ job, group, doneAt } = {}, groups = [], seen =
   if ((seen instanceof Set ? seen : new Set(seen || [])).has(id)) return false;
   return (groups || []).some((g) => Number(g?.id) === Number(group.id));
 }
+
+/**
+ * PURE (#1298): after stocking a Group Hall shop box, open Set Price automatically when it started
+ * empty and unpriced (`price === 0`) and is now stocked with `price === 0`.
+ */
+export function shouldPromptShopPrice(before, after) {
+  if (!before || !after) return false;
+  const wasEmpty = !(Number(before.stock) > 0);
+  const wasUnpriced = !(Number(before.price) > 0);
+  const nowStocked = Boolean(after.cls || after.class) && Number(after.stock) > 0;
+  const stillUnpriced = !(Number(after.price) > 0);
+  return wasEmpty && wasUnpriced && nowStocked && stillUnpriced;
+}

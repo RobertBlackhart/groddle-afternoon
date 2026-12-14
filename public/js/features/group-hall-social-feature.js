@@ -97,6 +97,7 @@ import {
   shopBoxVerbs,
   shopBoxXs,
   shopRefuses,
+  shouldPromptShopPrice,
   cleanOpenings,
   grandOpeningDue,
 } from '../group-hall-social.js?v=a28fd3b1';
@@ -2028,18 +2029,25 @@ async function shopAct(engine, uid, verb) {
       say(engine, HALL_TEXT.shopNothing);
       return false;
     }
+    const beforeBox = { cls: b.cls, stock: b.stock, price: b.price };
     const stock = (cls) => openCountDialog({
       title: `How many ${pluralOf(cls)}?`, icon: iconOf(cls), label: labelOf(cls), max: countItem(engine.inv, cls), kind: 'storageDeposit', verb: HALL_TEXT.stock,
       onOk: async (n) => {
         const op = newOpId('hb');
+        let stocked = false;
         try {
           const a = await siteApi().stock(gid, uid, { op, class: cls, n });
           applyReceipt(engine, op, { [cls]: Number(a?.n) || n }, {});
           last = `stock:${uid}:${cls}:${a?.n}`;
+          stocked = true;
         } catch (err) {
           say(engine, err?.message || HALL_TEXT.offline);
         }
         await after();
+        // #1298: after stocking an empty, unpriced shop box, open Set Price so decorators don't forget to price it.
+        if (stocked && lotStreetJob(engine.streetTsid) === job && shouldPromptShopPrice(beforeBox, shopBox(uid))) {
+          shopAct(engine, uid, 'hall_price');
+        }
       },
     });
     if (items.length === 1) stock(items[0].cls);
