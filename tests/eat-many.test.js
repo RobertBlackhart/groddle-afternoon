@@ -211,7 +211,7 @@ describe('the pack card chooser', () => {
   });
 
   it('adds "Eat more" (a second level of the stack menu) beside "Eat one" and an "Eat how many?" panel', () => {
-    assert.match(game, /attrs: 'data-pack-eat-many', cls: 'pack-eat-more', label: `\$\{eatMany\.verb\} more`, next: true, tip: `Choose how many to/);
+    assert.match(game, /attrs: 'data-pack-eat-many', cls: 'pack-eat-more', label: `\$\{eatMany\.verb\} more`, sortAfter: true, next: true, tip: `Choose how many to/);
     assert.match(game, /\$\{escapeHtml\(eatMany\.verb\)\} how many \$\{escapeHtml\(eatMany\.plural\)\}\?/);
     assert.match(game, /data-pack-eat-choice="\$\{n\}" aria-pressed=/);
     // #832: Just One is the shared one-press button beside OK; the quick picks start past one.
