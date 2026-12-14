@@ -23,7 +23,7 @@ import {
   npcIdleTiming,
   npcLookFields,
 } from '../public/js/npc-glitch-looks.js?v=3cc70f62';
-import { NPC_GLITCH_HIRES, NPC_GLITCH_SHEETS } from '../public/js/npc-glitch-sheets.js?v=1163dc99';
+import { NPC_GLITCH_HIRES, NPC_GLITCH_SHEETS } from '../public/js/npc-glitch-sheets.js?v=3efdb3d0';
 import { IDLES_TO_RANDOM, SHEET_FRAMES } from '../public/js/avatar-anims.js?v=aee748e3';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -186,7 +186,7 @@ describe('NPC Glitch rig (js/npc-glitch.js)', () => {
     globalThis.PIXI = PIXI;
     globalThis.Image = FakeImage;
     globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ({ drawImage() {} }) }) };
-    K = await import('../public/js/npc-glitch.js?v=57d00ec8');
+    K = await import('../public/js/npc-glitch.js?v=184b17ad');
   });
   after(() => {
     for (const [k, v] of Object.entries(saved)) globalThis[k] = v;

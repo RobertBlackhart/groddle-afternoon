@@ -8,9 +8,9 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { STARGAZE, easeLook, stargazeGap, stargazeLookFor, stargazeStep } from '../public/js/rooftop.js?v=b2264ed0';
 import { QUARTER_HOUSES, lotHouseRoofLines } from '../public/js/lot-houses.js?v=e9af4677';
-import { rooftopFeature, rooftopRun, resetRooftop } from '../public/js/features/rooftop-feature.js?v=37f40c6c';
-import { meteorShowerFeature, meteorRun, resetMeteorRun } from '../public/js/features/meteor-shower-feature.js?v=60f7df27';
-import { FEATURES } from '../public/js/features/index.js?v=5e4290cc';
+import { rooftopFeature, rooftopRun, resetRooftop } from '../public/js/features/rooftop-feature.js?v=d8fbf36b';
+import { meteorShowerFeature, meteorRun, resetMeteorRun } from '../public/js/features/meteor-shower-feature.js?v=e6c2a006';
+import { FEATURES } from '../public/js/features/index.js?v=6537bbb1';
 
 const G = 870;
 const NIGHT = { stars: 1, day: false };

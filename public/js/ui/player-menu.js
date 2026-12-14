@@ -29,7 +29,7 @@
  * for the features). QA: canvas data contextMenu "player:<id>", playerMenu here|list.
  */
 
-import { PROFILE_PAGE_VERB } from '../profiles.js?v=1daccbb9';
+import { PROFILE_PAGE_VERB } from '../profiles.js?v=18014ef3';
 import { IM_VERB_ID } from '../player-im.js?v=42a8822b';
 import { BUDDY_VERBS } from '../buddies.js?v=1f136f8a';
 import { BUDDY_DESTINATION_VERB } from '../buddy-list.js?v=b418f3f2';

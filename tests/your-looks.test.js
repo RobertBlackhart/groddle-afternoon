@@ -11,9 +11,9 @@ import {
   normalizeYourLooks, noteWear, pastLooks, recordLook, removeLook, totalLine, wearLook,
 } from '../public/js/your-looks.js?v=0d354a05';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
-import { yourLooksFeature, YOUR_LOOKS_FEATURE_ID } from '../public/js/features/your-looks-feature.js?v=3d1796e8';
+import { yourLooksFeature, YOUR_LOOKS_FEATURE_ID } from '../public/js/features/your-looks-feature.js?v=14d674f5';
 import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=02c49e39';
-import { APPEARANCE_PRESETS } from '../public/js/character-builder.js?v=e2eaacb3';
+import { APPEARANCE_PRESETS } from '../public/js/character-builder.js?v=c3008c43';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => readFileSync(join(root, f), 'utf8');

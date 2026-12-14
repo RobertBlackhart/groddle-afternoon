@@ -20,7 +20,7 @@
  *     are drawn without parallax (no far layer to ride), so they offer none.
  * game.js applySkyClock does the rest (the look once a game minute, the world tint, meteors).
  */
-import { starField } from './sky-clock.js?v=98daf61b';
+import { starField } from './sky-clock.js?v=71c400e9';
 
 /**
  * PURE: a home landscape's farthest painted layer for the sun and moon to ride ({ f }: the smallest parallax among its

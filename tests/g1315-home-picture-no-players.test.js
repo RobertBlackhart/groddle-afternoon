@@ -24,9 +24,9 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { walkHomeScene } from '../public/js/home-layout-scene.js?v=79779a30';
-import { buildHomeLayout, homeLayoutKeyOf } from '../public/js/home-layout.js?v=c9209e4e';
-import { homeKeyOf, shortHash } from '../public/js/profiles.js?v=1daccbb9';
+import { walkHomeScene } from '../public/js/home-layout-scene.js?v=b0d0213e';
+import { buildHomeLayout, homeLayoutKeyOf } from '../public/js/home-layout.js?v=b4a1fa13';
+import { homeKeyOf, shortHash } from '../public/js/profiles.js?v=18014ef3';
 import { PUBLIC_HIDE } from '../public/js/public-picture.js?v=1a0b03fa';
 
 const root = join(import.meta.dirname, '..');

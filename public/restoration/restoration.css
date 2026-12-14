@@ -248,7 +248,7 @@ h3 { font-size: 22px; margin: 0 0 10px; }
      106 x 142, drawn at 3x): walk2x, swf frames 103-114, cells 0-11 at 30 fps. */
   width: 106px; height: 142px;
   margin: 0 0 -4px -13px;
-  background-image: url('../assets/sprites/avatar/vector/base@3x.webp?v=41afad3f');
+  background-image: url('../assets/sprites/avatar/vector/base@3x.webp?v=15e9858c');
   background-size: 848px 284px;
   animation: sheet-glitch 0.4s steps(1, end) infinite;
 }

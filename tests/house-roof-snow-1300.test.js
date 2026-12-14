@@ -13,9 +13,9 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 
-import { homePlaceAt } from '../public/js/sky-clock.js?v=98daf61b';
-import { indoorReason } from '../public/js/indoors.js?v=4fe930e4';
-import { snowFalls } from '../public/js/features/seasons-feature.js?v=426b6c65';
+import { homePlaceAt } from '../public/js/sky-clock.js?v=71c400e9';
+import { indoorReason } from '../public/js/indoors.js?v=d4129a09';
+import { snowFalls } from '../public/js/features/seasons-feature.js?v=df15453e';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=043a51d9';
 import { INTERIOR } from '../public/js/home-decor.js?v=863d256d';
 import { TREEHOUSE } from '../public/js/treehouse.js?v=adc5e7a3';

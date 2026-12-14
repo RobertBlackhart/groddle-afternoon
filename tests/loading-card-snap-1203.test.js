@@ -36,7 +36,7 @@ try { await import('../tools/qa/playwright-env.mjs'); chromium = (await import('
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
 // New with this change: before it, the assertions below fail on these imports.
 const fx = await import('../public/js/screen-fx.js?v=4a527aa2').catch(() => ({}));
-const sky = await import('../public/js/loading-sky.js?v=d1f70b26').catch(() => ({}));
+const sky = await import('../public/js/loading-sky.js?v=593dc8ab').catch(() => ({}));
 const pre = await import('../public/js/strip-prefetch.js?v=b39767e7').catch(() => ({}));
 
 /** Just enough of the card for runStreetTransition: the picture box, its <img> and the card. */

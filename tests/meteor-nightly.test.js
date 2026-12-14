@@ -20,10 +20,10 @@ import {
   mix32,
   nightlyMeteor,
   nightlyMeteorAt,
-} from '../public/js/meteor-shower.js?v=c430156e';
-import { meteorRun, meteorShowerFeature, resetMeteorRun, takeMeteorFrame } from '../public/js/features/meteor-shower-feature.js?v=60f7df27';
+} from '../public/js/meteor-shower.js?v=6714312c';
+import { meteorRun, meteorShowerFeature, resetMeteorRun, takeMeteorFrame } from '../public/js/features/meteor-shower-feature.js?v=e6c2a006';
 import { GAME_DAY_MS, GAME_EPOCH_MS, GAME_HOUR_MS, GAME_MINUTE_MS, dametimeParts } from '../public/js/game-day.js?v=1d62b128';
-import { skyLook } from '../public/js/sky-clock.js?v=98daf61b';
+import { skyLook } from '../public/js/sky-clock.js?v=71c400e9';
 import { HAS_SERVER, serverPath, skipWithoutServer } from '../tools/repos.mjs?v=00000000';
 
 const DAY = 38_700; // a game day in late 2026 (meteor_nightly_test.go meteorTestDay)

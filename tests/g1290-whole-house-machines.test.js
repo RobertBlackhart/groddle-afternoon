@@ -11,12 +11,12 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { homeMachinesFeature, homeShotMachineSprite } from '../public/js/features/home-machines-feature.js?v=33e6e6bf';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=0b7aa6da';
+import { homeMachinesFeature, homeShotMachineSprite } from '../public/js/features/home-machines-feature.js?v=7ae74333';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=a375ee72';
 import { MACHINE_ART_SHEETS } from '../public/js/machine-art-sheets.js?v=3d207dc3';
 import { INTERIOR, createHomeDecorState } from '../public/js/home-decor.js?v=863d256d';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=043a51d9';
-import { renderHomeLocation } from '../public/js/home-shot-render.js?v=e82aaec0';
+import { renderHomeLocation } from '../public/js/home-shot-render.js?v=aed3f169';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 class Obj {
