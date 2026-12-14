@@ -144,11 +144,26 @@ export function settleStackY(platforms, x, y, solid = isItemSolid) {
 }
 
 /**
+ * True when `platforms` has an item-solid floor line at `x` within `tolerance` px of `floorY`
+ * (used by I468 to confirm a floor-band bag or Gift Box stands inside a room rather than a yard).
+ */
+export function hasFloorLineAt(platforms, x, floorY, tolerance = 2, solid = isItemSolid) {
+  if (!Number.isFinite(Number(x)) || !Number.isFinite(Number(floorY))) return false;
+  for (const p of platforms || []) {
+    if (!solid(p)) continue;
+    const py = platformYAt(p, Number(x), 0);
+    if (py != null && Math.abs(py - Number(floorY)) <= tolerance) return true;
+  }
+  return false;
+}
+
+/**
  * R57: where game.js draws a stack saved at (x, y) (restingStackY). `place`:
  * - 'room': a house floor (with its back yard) or a Tower floor, the player's own or a visit's. A
  *   stack resting on a piece of furniture (`on`, a piece id: a shelf, a table, a seat) keeps the
- *   height its piece gives it (home-decor.js settleStacks; furniture tops are not lines); every other
- *   stack settles onto the floor under it (settleStackY).
+ *   height its piece gives it (home-decor.js settleStacks; furniture tops are not lines); a bag or
+ *   Gift Box placed on one of the room's four floor depth bands (`floorBand`, I468) keeps its band
+ *   height too; every other stack settles onto the floor under it (settleStackY).
  * - 'home-street': a home street (own or visited): settles onto its ground (settleStackY).
  * - anything else (a public street): falls to the line under it (stackRestY), else where it was put.
  * - #764 `floats` (a class with obey_physics false, js/item-floats-data.js): anywhere, it stays where
@@ -156,8 +171,8 @@ export function settleStackY(platforms, x, y, solid = isItemSolid) {
  *   only a stack obeying physics fall); one lying under every line at x still comes up onto the lowest
  *   line over it (underFloorRestY), as nothing could be dropped under a floor there.
  */
-export function restingStackYAt(platforms, x, y, { place = '', on = null, floats = false } = {}, solid = isItemSolid) {
-  if (place === 'room' && on != null) return y;
+export function restingStackYAt(platforms, x, y, { place = '', on = null, floats = false, floorBand = false } = {}, solid = isItemSolid) {
+  if (place === 'room' && (on != null || floorBand)) return y;
   if (floats) return underFloorRestY(platforms, x, y, solid) ?? y;
   if (place === 'room' || place === 'home-street') return settleStackY(platforms, x, y, solid) ?? y;
   return stackRestY(platforms, x, y, solid) ?? y;

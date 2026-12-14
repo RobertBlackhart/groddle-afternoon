@@ -995,7 +995,8 @@ import {
 import { facingScaleX, facingFromVelocity } from './js/avatar.js?v=c4da73ea';
 import { turnedSeat } from './js/sit-lie.js?v=02a20981';
 import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, DEMAND_SHEETS, IDLE_SHEETS, POSE_STATES, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, animForState, avatarAnimState, createIdleClock, crowdScaleX, idleSheetFor, poseSheetFor } from './js/avatar-anims.js?v=aee748e3';
-import { followFloorY, landingSurface, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=fa5ff992';
+import { followFloorY, hasFloorLineAt, landingSurface, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=fa5ff992';
+import { INTERIOR, floorBandOfY, isFloorDepthBag } from './js/home-decor.js?v=863d256d';
 import { floatsWhereDropped } from './js/item-floats-data.js?v=9e0726de';
 import { holdCloseToFloor } from './js/slope-walk.js?v=16679310';
 import { JUMP_SPEED, MAX_TICK_FRAMES, WALK_MAX, avatarGround, frameSteps, stepAvatar, steerBody, streetPhysicsExtras } from './js/avatar-step.js?v=85ce767e';
@@ -16837,6 +16838,20 @@ function cullEntities(camX, camY, vpW, vpH, _force = false) {
           if (piece.culled) piece.culled = false;
           continue;
         }
+        // I468: a floor-band stack slot inside a furniture holder culls each stack by its own world pos.
+        if (piece.cullPieces === true) {
+          if (piece.culled) piece.culled = false;
+          const subs = piece.children;
+          for (let k = 0; k < subs.length; k += 1) {
+            const sub = subs[k];
+            if (!sub || sub.destroyed || !sub.visible) continue;
+            const sx = child.x + piece.x + sub.x;
+            const sy = child.y + piece.y + sub.y;
+            const soff = sx < x0 || sx > x1 || sy < y0 || sy > y1;
+            if (sub.culled !== soff) sub.culled = soff;
+          }
+          continue;
+        }
         const px = child.x + piece.x;
         const py = child.y + piece.y;
         const off = px < x0 || px > x1 || py < y0 || py > y1;
@@ -19398,6 +19413,37 @@ function drawOwnStacksInto(tsid, layer) {
   return drawStacksInto(listDroppedStacks(droppedItemState, tsid), layer);
 }
 
+/**
+ * I468: add a dropped stack's sprite to `layer` (entityLayer or a whole-house shot's root).
+ * A bag or Gift Box standing on one of a house room's four floor depth bands (bookshelf, chair,
+ * front; rug/walk stays on `layer`) interleaves with floor furniture inside `home-furniture` or
+ * `home-furniture-front` via a zero-offset `home-stack-band` slot so `spr.x`/`spr.y` stay world px.
+ */
+function addDroppedStackSprite(layer, spr, stack) {
+  const band = stack?.on == null && isFloorDepthBag(stack?.classTsid) ? floorBandOfY(spr.y) : null;
+  spr.floorBand = band || '';
+  if (band && band !== 'rug') {
+    const furnLabel = band === 'front' ? 'home-furniture-front' : 'home-furniture';
+    const furn = Array.isArray(layer?.children) ? layer.children.find((c) => c?.label === furnLabel) : null;
+    if (furn && !furn.destroyed && spr.x >= (Number(furn.x) || 0)) {
+      let slot = furn.children.find((c) => c?.label === 'home-stack-band' && c._floorBand === band);
+      if (!slot) {
+        slot = new PIXI.Container();
+        slot.label = 'home-stack-band';
+        slot._floorBand = band;
+        slot.sortableChildren = true;
+        slot.cullPieces = true;
+        slot.x = -(Number(furn.x) || 0);
+        slot.zIndex = furn._bandSlots?.[band] ?? (band === 'bookshelf' ? -0.75 : band === 'chair' ? -0.5 : -0.25);
+        furn.addChild(slot);
+      }
+      slot.addChild(spr);
+      return;
+    }
+  }
+  layer.addChild(spr);
+}
+
 /** G1284 / #846: stacks (game.js dropped-stack rows: a save's own, or the shared ground's) drawn into `layer` where they lie, nothing registered. */
 function drawStacksInto(stacks, layer) {
   if (!layer || !Array.isArray(stacks)) return 0;
@@ -19408,7 +19454,7 @@ function drawStacksInto(stacks, layer) {
     spr.x = stack.x;
     spr.y = stack.y;
     spr.zIndex = itemZ(stack.classTsid, 12);
-    layer.addChild(spr);
+    addDroppedStackSprite(layer, spr, stack);
   }
   return stacks.length;
 }
@@ -19443,7 +19489,7 @@ function spawnDroppedItemStack(stack, mark = '') {
   // #285: a Still on the ground plays its own states (features/supply-feature.js dressDroppedStack).
   features.query('dressDroppedStack', spr, stack, engine);
 
-  entityLayer.addChild(spr);
+  addDroppedStackSprite(entityLayer, spr, stack);
   droppedItemSprites.push(spr);
   // A named bag goes by its own name (or its sort's, when the sort gave it), its class first on the
   // subtitle (items/bag_bigger.js getLabel 592-598).
@@ -19489,7 +19535,7 @@ function spawnDroppedItemStack(stack, mark = '') {
  * are not lines) keeps its height.
  */
 function restingStackY(x, y, stack = null) {
-  // #764: a class with obey_physics false stays where it was put, mid-air included (walk-surface.js).
+  if (homeStackPlace() === 'room' && stack?.on == null && isFloorDepthBag(stack?.classTsid) && floorBandOfY(y) != null && hasFloorLineAt(streetPlatforms, x, INTERIOR.floorY)) return y;
   return restingStackYAt(streetPlatforms, x, y, { place: homeStackPlace(), on: stack?.on ?? null, floats: floatsWhereDropped(stack?.classTsid) });
 }
 
@@ -19501,8 +19547,8 @@ function restingStackY(x, y, stack = null) {
 function homeStackPlace() {
   const tsid = String(currentStreetTsid || '');
   if (homeIsInstanced()) return tsid === HOME_STREET_TSID ? 'home-street' : 'room';
-  // An apartment visited (MPH_<id>_APT, js/apartment.js) is a room too.
-  const visit = /^MPH_\d+(_IN[12]?|_T\d+|_APT)?$/.exec(tsid);
+  // An apartment or treehouse visited (MPH_<id>_APT / _TREE) is a room too.
+  const visit = /^MPH_\d+(_IN[12]?|_T\d+|_APT|_TREE)?$/.exec(tsid);
   if (!visit) return '';
   return visit[1] ? 'room' : 'home-street';
 }
@@ -19521,8 +19567,13 @@ function refreshDroppedWorldItems() {
   const ids = new Set(droppedItemSprites.map((spr) => spr.worldItemId));
   interactables = interactables.filter((target) => !target.worldItemId && !ids.has(target.worldItemId));
   for (const spr of droppedItemSprites) {
-    if (spr?.parent) spr.parent.removeChild(spr);
+    const parent = spr?.parent;
+    if (parent) parent.removeChild(spr);
     spr?.destroy?.({ children: true });
+    if (parent?.label === 'home-stack-band' && !parent.children.length) {
+      parent.parent?.removeChild(parent);
+      parent.destroy?.();
+    }
   }
   droppedItemSprites = [];
   const streetStacks = listDroppedStacks(droppedItemState, droppedStacksTsid());

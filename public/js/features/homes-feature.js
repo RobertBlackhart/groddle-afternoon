@@ -108,7 +108,7 @@ import { addItem, countItem, ensureItem, ITEM_CATALOG, removeItem } from '../inv
 import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=84bd3773';
 import { censusShort, stackCensus, wholeStacks } from '../whole-stack.js?v=cd8d3a6a';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
-import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=fa5ff992';
+import { hasFloorLineAt, restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=fa5ff992';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=2c6214be';
 import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=34d1cfb7';
@@ -137,6 +137,8 @@ import {
   DISPLAY_TEXT,
   expandInterior,
   flipFurniture,
+  floorBandOfY,
+  floorBandSlots,
   furnishDemoRoom,
   floorRestY,
   fitYardPieces,
@@ -147,6 +149,8 @@ import {
   furnitureSize,
   grantStarterKit,
   interiorWidth,
+  isFloorBandStack,
+  isFloorDepthBag,
   isFurnitureLine,
   listPlaceable,
   listTextures,
@@ -1662,6 +1666,8 @@ export function settleStacksOntoFloor(rows, platforms, state = null, x0 = 0) {
     if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
     // Without the room's decor (a visit, a shared stack) a stack's piece is taken to be there.
     if (row.on != null && (!pieces || pieces.has(row.on))) continue;
+    // I468: a bag or Gift Box placed on one of the room's four floor depth bands keeps its band height.
+    if (row.on == null && isFloorBandStack(row, state ? { x0, roomW } : {}) && hasFloorLineAt(platforms, x, INTERIOR.floorY)) continue;
     const lostPiece = row.on != null;
     if (floatsWhereDropped(row.classTsid)) {
       const up = underFloorRestY(platforms, x, y);
@@ -4464,6 +4470,14 @@ function furnitureHolder(layers, item) {
   return furnitureDrawsInFront(item) && layers.front ? layers.front : layers.back;
 }
 
+/** I468: record the floor depth band z-slots on a room's furniture holders for `ordered = renderOrder(...)`. */
+function setBandSlots(layers, ordered) {
+  const slots = floorBandSlots(ordered);
+  if (layers?.back) layers.back._bandSlots = slots;
+  if (layers?.front) layers.front._bandSlots = slots;
+  return slots;
+}
+
 function renderFurniture(engine) {
   if (!scene?.furnitureLayer) return;
   // #1189: a piece out in the yard stands on the ground of the yard shown now, clear of what stands there.
@@ -4481,12 +4495,24 @@ function renderFurniture(engine) {
   }
   const { PIXI } = engine;
   const layers = { back: scene.furnitureLayer, front: scene.furnitureFrontLayer };
+  // I468: keep any floor-band stack slots alive across a furniture redraw and update their zIndex below.
+  const bandKeep = [];
   for (const layer of [layers.back, layers.front]) {
-    layer?.removeChildren().forEach((child) => child.destroy({ children: true }));
+    if (!layer) continue;
+    for (const child of [...layer.children]) {
+      if (child?.label === 'home-stack-band') {
+        layer.removeChild(child);
+        if (child.children.length) bandKeep.push(child);
+        else child.destroy?.();
+      }
+    }
+    layer.removeChildren().forEach((child) => child.destroy({ children: true }));
   }
   const here = houseFloorHere();
   const views = new Map();
-  renderOrder(decor).forEach((item, i) => {
+  const ordered = renderOrder(decor);
+  const slots = setBandSlots(layers, ordered);
+  ordered.forEach((item, i) => {
     // A Door between floors (or building one) is drawn by its own target (spawnDoorTargets).
     if (here != null && item.classTsid === DOOR_CLASS && doorRole(floors, here, item.id)) return;
     const view = furnitureView(PIXI, item);
@@ -4496,6 +4522,17 @@ function renderFurniture(engine) {
     views.set(item.id, view);
     furnitureHolder(layers, item).addChild(view);
   });
+  for (const slot of bandKeep) {
+    const band = slot._floorBand;
+    const host = band === 'front' ? layers.front : layers.back;
+    if (!host) {
+      slot.destroy?.({ children: true });
+      continue;
+    }
+    slot.x = -(Number(host.x) || 0);
+    slot.zIndex = slots[band] ?? slot.zIndex;
+    host.addChild(slot);
+  }
   scene.furnitureViews = views;
   // homelights: a lit Glitchmas Tree's lights draw in its view (glitchmas-keepsake-feature), so they go on the new one now.
   engine.query?.('homeFurnitureDrawn', engine);
@@ -4521,7 +4558,7 @@ function renderFurniture(engine) {
     furnitureHolder(layers, item).addChild(g);
     scene.furnPicked.push(g);
   }
-  engine.setData('homeFurnitureFront', layers.front ? layers.front.children.length : 0);
+  engine.setData('homeFurnitureFront', layers.front ? layers.front.children.filter((c) => c?.label !== 'home-stack-band').length : 0);
   scene.background?.redraw?.();
   // #772: the lines players stand on follow the pieces as they stand now.
   refreshFurnitureLines(scene.background?.platformsScreen, decor, roomX0());
@@ -9362,18 +9399,19 @@ function packDropTarget(engine, e, what = packDrag) {
   if (what?.machine) return { x: p.x, y: INTERIOR.floorY, on: null };
   // The back yard is part of the house's location (can_decorate held there too): a stack let go over it
   // lands on the yard's ground under the pointer, not on the house's nearest floor.
-  return stackSpotAt(p);
+  return stackSpotAt(p, { classTsid: what?.classTsid || '' });
 }
 
 /**
  * Where a stack set down at room point `p` rests: the back yard's ground under it (yardDropSpot), a
  * one-floor house's walkable roof (roofDropSpot), the attic's floor (atticDropSpot, a house floor),
- * else a shelf, table or the floor.
+ * else a shelf, table or the floor (I468: across the four floor depth bands for bags and Gift Boxes in Decorate).
  */
-function stackSpotAt(p) {
+function stackSpotAt(p, { classTsid = '' } = {}) {
+  const floorBands = mode === 'decorate' && isFloorDepthBag(classTsid);
   return (inHouse() ? yardDropSpot(p.x, roomX0()) : null) ||
     (houseFloorHere() != null ? roofDropSpot(p.x, p.y, scene?.background?.room, interiorWidth(decor)) || atticDropSpot(p.x, p.y, scene?.background?.room, interiorWidth(decor)) : null) ||
-    stackSurfaceAt(decor, p.x, p.y);
+    stackSurfaceAt(decor, p.x, p.y, { floorBands });
 }
 
 /** #1151: how far from a walkable roof's left end and right end (or closing feature's face) a stack set on it keeps. */
@@ -9807,8 +9845,11 @@ function roomStacks(engine) {
   // floor moved) is shown on it (game.js restingStackY draws it there, walk-surface.js restingStackYAt);
   // a move in Decoration Mode then sets it down where it is dragged to, as any other.
   const lines = scene?.background?.platformsScreen;
+  const x0 = roomX0();
+  const roomW = interiorWidth(decor);
   return groundStacks(engine).map((row) => {
     if (!row.shared || row.on != null) return row;
+    if (isFloorBandStack(row, { x0, roomW }) && hasFloorLineAt(lines, Number(row.x), INTERIOR.floorY)) return row;
     const y = Math.round(restingStackYAt(lines, Number(row.x), Number(row.y), { place: 'room', floats: floatsWhereDropped(row.classTsid) }));
     return !Number.isFinite(y) || y === row.y ? row : { ...row, y };
   });
@@ -9827,14 +9868,28 @@ function stackBox(row) {
   return { x: row.x - w / 2, y: row.y - h, w, h };
 }
 
-/** The stack under a world point (the last drawn first), or null. */
+/** The stack under a world point (front-most floor depth band, then last drawn first), or null. */
 function stackAt(engine, p) {
   const rows = roomStacks(engine);
+  const rankOf = (row) => {
+    if (!row || row.on != null || !isFloorDepthBag(row.classTsid)) return 2;
+    const b = floorBandOfY(row.y);
+    return b === 'bookshelf' ? 0 : b === 'chair' ? 1 : b === 'front' ? 3 : 2;
+  };
+  let best = null;
+  let bestRank = -1;
   for (let i = rows.length - 1; i >= 0; i -= 1) {
-    const b = stackBox(rows[i]);
-    if (p.x >= b.x - 6 && p.x <= b.x + b.w + 6 && p.y >= b.y - 6 && p.y <= b.y + b.h + 4) return rows[i];
+    const row = rows[i];
+    const b = stackBox(row);
+    if (p.x >= b.x - 6 && p.x <= b.x + b.w + 6 && p.y >= b.y - 6 && p.y <= b.y + b.h + 4) {
+      const rank = rankOf(row);
+      if (!best || rank > bestRank) {
+        best = row;
+        bestRank = rank;
+      }
+    }
   }
-  return null;
+  return best;
 }
 
 // --- #1074: things a feature set down in your own room (a Giant Icon, a Garden Gnome): one hook
@@ -10049,7 +10104,9 @@ function moveStack(engine, id, p) {
   const row = stackRow(engine, id);
   if (!row) return { ok: false, reason: 'gone' };
   closeStackCount(engine);
-  const target = stackSpotAt(p);
+  // I468: an x-only move keeps a floor-band bag or Gift Box's chosen depth band (matching #1148).
+  const keepBandY = p?.y == null && isFloorBandStack(row, { x0: roomX0(), roomW: interiorWidth(decor) }) ? row.y : p?.y;
+  const target = stackSpotAt(keepBandY != null ? { ...p, y: keepBandY } : p, { classTsid: row.classTsid });
   const into = moveJoins(engine, row, target);
   if (row.shared) return claimShared(engine, row, target, into);
   // On the floor the lock comes off (doModifyItem deletes house_lock and sets it again only on a
@@ -10317,9 +10374,11 @@ function moveStackDrag(engine, e) {
     }
   }
   document.getElementById('pack-bar')?.classList.toggle('is-drop-target', toPack);
-  const hit = drag.over === 'room' && row ? displayDropAt(engine, toRoom(worldPoint(engine, e)), row.classTsid) : null;
+  const rawP = worldPoint(engine, e);
+  const hit = drag.over === 'room' && row ? displayDropAt(engine, toRoom(rawP), row.classTsid) : null;
   drawDisplayTarget(engine, hit);
-  const target = drag.over === 'room' && row && !hit ? stackSpotAt(toRoom(worldPoint(engine, e))) : null;
+  const p = toRoom(grabbedPoint(rawP, drag ? { dx: drag.grabDx, dy: drag.grabDy } : null));
+  const target = drag.over === 'room' && row && !hit ? stackSpotAt(p, { classTsid: row.classTsid }) : null;
   // Over a like stack it joins (#593): the marker sits on that stack.
   const join = moveJoins(engine, row, target);
   drawPackMarker(engine, join ? { x: join.x - roomX0(), y: join.y } : target, row);
@@ -10340,10 +10399,11 @@ function endStackDrag(engine, e, cancelled) {
   if (cancelled || !was) return null;
   if (overPack(e.clientX, e.clientY)) return pickUpStack(engine, was.id);
   if (!overCanvas(e)) return null;
-  const p = toRoom(worldPoint(engine, e));
+  const rawP = worldPoint(engine, e);
   const row = stackRow(engine, was.id);
-  const hit = row ? displayDropAt(engine, p, row.classTsid) : null;
+  const hit = row ? displayDropAt(engine, toRoom(rawP), row.classTsid) : null;
   if (hit) return stackIntoBox(engine, was.id, hit);
+  const p = toRoom(grabbedPoint(rawP, was ? { dx: was.grabDx, dy: was.grabDy } : null));
   return moveStack(engine, was.id, p);
 }
 
@@ -10511,7 +10571,7 @@ function bindPointer(engine) {
     if (stackCarry && mode === 'decorate') {
       const row = stackRow(engine, stackCarry.id);
       const r = toRoom(p);
-      drawPackMarker(engine, row ? stackSpotAt(r) : null, row);
+      drawPackMarker(engine, row ? stackSpotAt(r, { classTsid: row.classTsid }) : null, row);
       return;
     }
     if (mode === 'decorate') setHover(engine, stackAt(engine, p) ? null : furnitureAt(toRoom(p))?.id ?? null);
@@ -10584,7 +10644,11 @@ function bindPointer(engine) {
         return;
       }
       if (press.kind === 'stack') {
-        drag = { source: 'stack', id: press.id, over: 'room' };
+        // I468: grab a floor-depth bag by where it was pressed, so dragging horizontally stays on its chosen band.
+        const row = stackRow(engine, press.id);
+        const grab = row && isFloorDepthBag(row.classTsid) ? worldPoint(engine, { clientX: press.x, clientY: press.y }) : null;
+        const grabOff = grab ? { dx: row.x - grab.x, dy: row.y - grab.y } : null;
+        drag = { source: 'stack', id: press.id, over: 'room', ...(grabOff ? { grabDx: grabOff.dx, grabDy: grabOff.dy } : {}) };
         setHover(engine, null);
         syncFloating(engine, true);
         moveStackDrag(engine, e);
@@ -12221,6 +12285,7 @@ function visitorUpperFloor(shim, v, floorNo, opts = {}) {
     populate(eng) {
       const { PIXI } = eng;
       const layers = addFurnitureLayers(eng, 0);
+      setBandSlots(layers, furniture);
       const pieces = [];
       furniture.forEach((item, i) => {
         if (stairs.has(item.id)) return;
@@ -12281,6 +12346,7 @@ export function hallRoomScene(engine, hallDecor = {}, { endDoors = true } = {}) 
       populate(eng) {
         const { PIXI } = eng;
         const layers = addFurnitureLayers(eng, 0);
+        setBandSlots(layers, furniture);
         const pieces = [];
         furniture.forEach((item, i) => {
           const box = furnitureView(PIXI, item);
@@ -12349,6 +12415,7 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
         populate(eng) {
           const { PIXI } = eng;
           const layers = addFurnitureLayers(eng, A.x0);
+          setBandSlots(layers, furniture);
           const pieces = [];
           furniture.forEach((item, i) => {
             const box = furnitureView(PIXI, item);
@@ -12387,6 +12454,7 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
         populate(eng) {
           const { PIXI } = eng;
           const layers = addFurnitureLayers(eng, T.x0);
+          setBandSlots(layers, furniture);
           const pieces = [];
           furniture.forEach((item, i) => {
             const box = furnitureView(PIXI, item);
@@ -12443,6 +12511,7 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
             furnitureHolder(layers, item).addChild(box);
             pieces.push({ item, box });
           });
+          setBandSlots(layers, furniture);
           const elevator = drawTowerElevator(eng, { floor, groundY: GROUND_Y });
           const exit = floor === 0 ? drawTowerExit(eng, { doorX: TOWER_GEO.exitX, groundY: GROUND_Y }) : null;
           const workbench = construction ? drawTowerBench(eng, { groundY: GROUND_Y }) : null;
@@ -12482,6 +12551,7 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
           const { PIXI } = eng;
           // The owner's ceiling pieces hang over every visitor, as in your own house (FG_FURN).
           const layers = addFurnitureLayers(eng, x0);
+          setBandSlots(layers, furniture);
           // HOMES3: each piece's box, so a sale can take it away (home-street-mp-feature).
           const pieces = [];
           furniture.forEach((item, i) => {
@@ -14677,13 +14747,17 @@ function floorShotContainer(engine, { floorDecor, x0 = 0, yard = false, construc
     const front = new PIXI.Container();
     back.sortableChildren = true;
     front.sortableChildren = true;
+    back.label = 'home-furniture';
+    front.label = 'home-furniture-front';
     back.x = x0;
     front.x = x0;
     back.zIndex = FURNITURE_Z;
     front.zIndex = FURNITURE_FRONT_Z;
     root.addChild(back, front);
     const layers = { back, front };
-    renderOrder(floorDecor).forEach((item, i) => {
+    const ordered = renderOrder(floorDecor);
+    setBandSlots(layers, ordered);
+    ordered.forEach((item, i) => {
       if (houseFloor != null && item.classTsid === DOOR_CLASS && doorRole(floors, houseFloor, item.id)) {
         const spr = new PIXI.Sprite(textureFromUrl(doorArtUrl(item, houseFloor)));
         anchorBottomCentre(spr, 'deco');

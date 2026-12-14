@@ -147,12 +147,65 @@ export function frontSink(row, set = row?.plat) {
 }
 /** The standing sets back to front: the order the source pushes the plats, which wins a tie. */
 const STANDING_ORDER = Object.freeze(['bookshelf', 'chair', 'rug', 'front']);
+/** The four floor depth bands, back to front, shared by floor furniture and floor-depth bags (I468). */
+export const FLOOR_DEPTH_BANDS = STANDING_ORDER;
 /** HandOfDecorator.as 102 plat_under_allowance: a plat this far over the pointer still counts as under it. */
 export const PLAT_UNDER_ALLOWANCE = 10;
 
 /** A standing set's plat line (world y). */
 export function platLineY(set) {
   return INTERIOR.floorY + PLAT_DEPTH[set];
+}
+
+/**
+ * Whether a dropped stack class may stand on any of the four floor depth bands (PLAT_DEPTH) in a
+ * house room (I468): pack bags (js/pack-slots.js isBagClass) and Gift Boxes (unwrapped and wrapped).
+ */
+export function isFloorDepthBag(classTsid) {
+  const cls = cleanKey(classTsid);
+  return isBagClass(cls) || cls === 'bag_gift_box' || cls === 'bag_gift_box_wrapped';
+}
+
+/**
+ * The floor depth band a pointer at world `y` snaps to (I468), using the same rule as floor
+ * furniture (standSetAt: nearest band under the point, PLAT_UNDER_ALLOWANCE above counts, back
+ * band on a tie). Non-finite `y` defaults to the walk line (`rug`).
+ */
+export function floorBandAtY(y, { floorY = INTERIOR.floorY } = {}) {
+  const py = Number(y);
+  if (y == null || !Number.isFinite(py)) return 'rug';
+  const lineOf = (set) => floorY + PLAT_DEPTH[set];
+  const nearest = (list) => list.reduce((best, set) => (Math.abs(lineOf(set) - py) < Math.abs(lineOf(best) - py) ? set : best));
+  const under = STANDING_ORDER.filter((set) => lineOf(set) > py - PLAT_UNDER_ALLOWANCE);
+  return nearest(under.length ? under : STANDING_ORDER);
+}
+
+/**
+ * The floor depth band a stored stack's `y` rests on (within `tolerance` px of `floorY + PLAT_DEPTH[set]`),
+ * or null when it does not lie on one of the four bands.
+ */
+export function floorBandOfY(y, { floorY = INTERIOR.floorY, tolerance = 2 } = {}) {
+  const py = Number(y);
+  if (y == null || !Number.isFinite(py)) return null;
+  const dy = py - floorY;
+  for (const set of STANDING_ORDER) {
+    if (Math.abs(dy - PLAT_DEPTH[set]) <= tolerance) return set;
+  }
+  return null;
+}
+
+/**
+ * Whether a stack row sits on one of a room's four floor depth bands (I468): a bag or Gift Box
+ * (`isFloorDepthBag`) with no furniture host (`on == null`) whose `y` matches a band over the room.
+ */
+export function isFloorBandStack(stack, { floorY = INTERIOR.floorY, x0 = null, roomW = null } = {}) {
+  if (!stack || stack.on != null || !isFloorDepthBag(stack.classTsid)) return false;
+  if (floorBandOfY(stack.y, { floorY }) == null) return false;
+  if (x0 != null && roomW != null) {
+    const rx = Number(stack.x) - Number(x0);
+    if (!Number.isFinite(rx) || rx < 0 || rx > Number(roomW)) return false;
+  }
+  return true;
 }
 
 /**
@@ -1073,7 +1126,7 @@ export function surfaceUnder(state, x, excludeId = null) {
  * x stays inside the room's placement span. Positions are room x and world y.
  * @returns {{ x: number, y: number, on: number|null }}
  */
-export function stackSurfaceAt(state, x, y, { give = 24, exclude = null, wallPieces = true, innerShelves = true } = {}) {
+export function stackSurfaceAt(state, x, y, { give = 24, exclude = null, wallPieces = true, innerShelves = true, floorBands = false } = {}) {
   const room = placementRoom(state);
   const px = Math.round(Math.max(room.start + 12, Math.min(room.end - 12, finite(x, room.start))));
   const py = finite(y, INTERIOR.floorY);
@@ -1115,6 +1168,10 @@ export function stackSurfaceAt(state, x, y, { give = 24, exclude = null, wallPie
   }
   const hit = inside || best;
   if (hit) return { x: hit.x, y: hit.y, on: hit.on };
+  if (floorBands) {
+    const plat = floorBandAtY(py);
+    return { x: px, y: platLineY(plat), on: null, plat };
+  }
   return { x: px, y: INTERIOR.floorY, on: null };
 }
 
@@ -1206,6 +1263,9 @@ export function settleStacks(state, rows, x0 = 0) {
     if (!Number.isFinite(rx) || !Number.isFinite(y)) continue;
     let on = Number.isInteger(stack.on) && lines.has(stack.on) ? stack.on : null;
     if (on == null && stack.on == null) {
+      // I468: a bag or Gift Box placed on a floor depth band stays on the floor instead of
+      // being adopted onto a nearby chair or table surface.
+      if (isFloorBandStack(stack, { x0, roomW: interiorWidth(state) })) continue;
       // A stack from before `on`: the piece under it, nearest its surface.
       let best = null;
       for (const row of state.placed || []) {
@@ -1899,6 +1959,36 @@ export const FRONT_FURNITURE_SLOTS = Object.freeze(['ceiling', 'front']);
 export function furnitureDrawsInFront(item) {
   if (FRONT_FURNITURE_SLOTS.includes(item?.slot)) return true;
   return item?.slot === 'floor' && !item.on && item.plat === 'front';
+}
+
+/**
+ * Band zIndex slots for floor-depth bags and Gift Boxes inside `home-furniture` (bookshelf, chair)
+ * and `home-furniture-front` (front), given `ordered = renderOrder(state)` where each piece `i`
+ * gets `zIndex = i` (I468). Riders inherit their root host's holder; fractional offsets keep
+ * `bookshelf` behind `chair` even with no chair furniture between them, and all under 9999.
+ */
+export function floorBandSlots(ordered = []) {
+  const rows = Array.isArray(ordered) ? ordered : [];
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const rootRank = (row) => {
+    let cur = row;
+    const seen = new Set();
+    while (cur?.on && byId.has(cur.on) && !seen.has(cur.id)) {
+      seen.add(cur.id);
+      cur = byId.get(cur.on);
+    }
+    return FURNITURE_HOLDERS.indexOf(furnitureHolderOf(cur));
+  };
+  let bookshelf = -1;
+  let chair = -1;
+  let front = -1;
+  rows.forEach((row, i) => {
+    const r = rootRank(row);
+    if (r <= 3) bookshelf = i;
+    if (r <= 4) chair = i;
+    if (r <= 5) front = i;
+  });
+  return { bookshelf: bookshelf + 0.25, chair: chair + 0.5, front: front + 0.75 };
 }
 
 /**
