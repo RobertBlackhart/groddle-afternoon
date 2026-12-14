@@ -201,6 +201,7 @@ describe('#668 index size', () => {
     assert.ok(total < 1_740_000, `facts ${total} bytes`);
     const zipped = gzipSync(Buffer.concat([read('search.json'), ...Object.values(data.facts).map(read)].map((s) => Buffer.from(s)))).length;
     // The treehouse quarters' block pages and the guide's lines (lane treeq, 2026-12-08) add about 250 bytes zipped, inside the 470 KB.
-    assert.ok(zipped < 477_000, `gzip ${zipped} bytes`);
+    // The calendar guide (lane hints) and SB-1's fuller drop details (6213d873af7), v0.108.0, took it to about 477.5 KB.
+    assert.ok(zipped < 478_000, `gzip ${zipped} bytes`);
   });
 });
