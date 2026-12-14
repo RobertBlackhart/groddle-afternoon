@@ -122,8 +122,9 @@ describe('held keys (report 23)', () => {
   });
 
   it('a right or middle click does nothing to the world (BootStrap.as 38-55)', () => {
-    // The canvas's pointerdown hands a press to worldPress (a phone's pinch may hold it first, js/touch-pinch.js).
-    assert.match(game, /app\.canvas\.addEventListener\('pointerdown', \(e\) => \{[\s\S]{0,120}worldPress\(e\);/);
+    // The canvas's pointerdown hands a press to worldPress (a phone's pinch may hold it first, js/touch-pinch.js;
+    // #1209: a trusted press takes the keyboard first when nothing has it).
+    assert.match(game, /app\.canvas\.addEventListener\('pointerdown', \(e\) => \{[\s\S]{0,320}worldPress\(e\);/);
     assert.match(game, /function worldPress\(e\) \{\n[^\n]*\n[\s\S]{0,300}if \(e\.pointerType === 'mouse' && e\.button !== 0\) return;/);
   });
 });

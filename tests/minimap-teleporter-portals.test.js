@@ -98,11 +98,12 @@ describe('walk-in teleporters as portal buttons on the street map (#645)', () =>
     assert.equal(hiddenFloorsFeature.minimapTeleporters(streetJson('GA5AAB0VNKR2VRN'), fakeEngine()), null);
   });
 
-  it('no button for a secret or a jump puzzle: the ways into the hidden floors, Koulato\'s hidden ladder; 19 of the 23 shown', () => {
+  it('no button for a secret or a jump puzzle: the ways into the hidden floors, Koulato\'s hidden ladder, Umbra\'s two; 19 of the 25 shown', () => {
     const shown = ALL.filter((t) => mapShowsTeleporter(streetJson(t.from), t)).map((t) => t.id);
     const hidden = ALL.map((t) => t.id).filter((id) => !shown.includes(id));
-    assert.deepEqual(hidden.sort(), ['goorsh_to_lost', 'ilmenskie_to_missing', 'koulato_cluster_to_ruta_asuncion', 'odena_to_forgotten']);
-    assert.equal(ALL.length, 23);
+    assert.deepEqual(hidden.sort(), ['goorsh_to_lost', 'ilmenskie_to_missing', 'koulato_cluster_to_ruta_asuncion', 'odena_to_forgotten', 'umbra_bottom_to_seeyam_far', 'umbra_top_to_gimbap_bop']);
+    // G887: Umbra's two teleporters out are marked secret (collision-teleporters.js), so the map gives them no button.
+    assert.equal(ALL.length, 25);
     assert.equal(shown.length, 19);
     // #1099: Axis Denyde's EXIT pit has no line under it: the street's bottom is its floor, and it is a way out.
     assert.ok(shown.includes('axis_denyde_exit_to_intate_treats'));
