@@ -1,14 +1,6 @@
 {
  "about": "Every lane not merged into main, so none is left behind by a release (tools/release/lanes-check.mjs; research/reports/audit-2026-12-11/stranded.md). Keyed by lane name: its branches are <lane>, <lane>-server and <lane>-site in the game, server and site repos. state running (in flight), held (approved work kept back: ruling and target, a vX.Y.Z or \"later\") or dropped (ruling and reason; the branch stays until someone deletes it). A branch younger than 21 days with real commits main has not got must have a row; a landed lane's row can go.",
  "lanes": {
-  "seam1114": {
-   "state": "running",
-   "since": "2026-12-11",
-   "branches": [
-    "game seam1114"
-   ],
-   "note": "Batches 6-7 landed 2026-12-11 (strandland). The worktree still holds six street-ext files never checked; land or drop them, then delete the branch."
-  },
   "ext4b": {
    "state": "dropped",
    "ruling": "Austin 12-04",
@@ -147,26 +139,72 @@
    ]
   },
   "playerfix": {
-   "state": "held",
-   "since": "2026-12-12",
+   "state": "dropped",
+   "ruling": "v0.107.0 (landed otherwise)",
+   "reason": "LANDED-OTHERWISE: #1223 (1a0b2e6c3d8), #1221 (e229dbc689d) and #1214 (3878bb2fd41) landed in v0.107.0; #1220 region-average estimate was superseded by 2012 loading-card data (a0574805c17 / server c5e5f5e)",
    "branches": [
     "game playerfix",
     "server playerfix"
-   ],
-   "ruling": "Austin 2026-12-12 (Calls Dec 12): hall shop words, Autumn Day hint, Naraka spawns, region averages; the next release",
-   "target": "v0.106.0",
-   "note": "#1223 #1221 #1214 #1220"
+   ]
   },
   "gfxfix": {
-   "state": "held",
-   "since": "2026-12-12",
+   "state": "dropped",
+   "ruling": "v0.107.0 (landed otherwise)",
+   "reason": "LANDED-OTHERWISE: #1215, #1216 (f2a20b53cbe), Nudgery II test and Glitchmas tree row all landed on main; only a stale MODULE KEYS commit remains on the branch",
    "branches": [
     "game gfxfix",
     "server gfxfix"
-   ],
-   "ruling": "Austin 2026-12-12 (Calls Dec 12): the tree's Map pin in the next release, with #1215 and #1216",
-   "target": "v0.106.0",
-   "note": "#1215 #1216, Glitchmas tree for everyone online, Nudgery II on player pages (its site half, Nudgery II on player pages, went into v0.105.0 through gatefixc)"
+   ]
+  },
+  "anim1220": {
+   "state": "dropped",
+   "ruling": "v0.107.0 (superseded)",
+   "reason": "SUPERSEDED: #1220 region-average estimate replaced by 2012 loading-card and picture data on main (a0574805c17 / server c5e5f5e)",
+   "branches": [
+    "game anim1220",
+    "server anim1220"
+   ]
+  },
+  "rel107": {
+   "state": "dropped",
+   "ruling": "v0.107.0 (landed otherwise)",
+   "reason": "LANDED-OTHERWISE: v0.107.0 integration branch; all commits landed on main (#1220 superseded by a0574805c17 / server c5e5f5e)",
+   "branches": [
+    "game rel107",
+    "server rel107"
+   ]
+  },
+  "climblab": {
+   "state": "dropped",
+   "ruling": "Austin 2026-12-14 (v0.109.0)",
+   "reason": "LANDED-OTHERWISE: Climb Lab feature, art pack and wall-frame jump fixes landed cleanly on main as ad001710fd7 without Dec 12 module-key churn",
+   "branches": [
+    "game climblab"
+   ]
+  },
+  "fix1213g": {
+   "state": "dropped",
+   "ruling": "v0.108.0 (landed otherwise)",
+   "reason": "LANDED-OTHERWISE: #1284 and #1285 landed in v0.108.0; only a stale keys/data rebuild commit remains on the branch",
+   "branches": [
+    "game fix1213g"
+   ]
+  },
+  "homelights": {
+   "state": "dropped",
+   "ruling": "v0.107.0 (landed otherwise)",
+   "reason": "LANDED-OTHERWISE: house Glitchmas Tree lights fix landed on main; only a stale MODULE KEYS commit remains on the branch",
+   "branches": [
+    "game homelights"
+   ]
+  },
+  "nudgery3": {
+   "state": "dropped",
+   "ruling": "v0.106.0 (landed otherwise)",
+   "reason": "LANDED-OTHERWISE: Nudgery III landed on main; only a stale MODULE KEYS commit remains on the branch",
+   "branches": [
+    "game nudgery3"
+   ]
   }
  }
 }
