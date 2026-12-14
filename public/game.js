@@ -1352,7 +1352,7 @@ import { markLeaving, packPicks, takeCopies } from './js/copy-picks.js?v=5cde18a
 import { createInstanceTripHold, holdKeepsBusy, leavePlaceHold } from './js/instance-holds.js?v=7ef78aff';
 import { createLoadTurns, createStreetMove, travelTurn } from './js/street-move.js?v=1c4431bf';
 import { TripHeld, enterResult, tripFailedLine, tripSound, tripWithRetry } from './js/street-trip.js?v=4ec34cee';
-import { STREET_ART_WAIT_MS, artWhenItArrives, settledWithin } from './js/late-art.js?v=7bbbeb5f';
+import { STREET_ART_WAIT_MS, artWhenItArrives, createKeptCache, settledWithin } from './js/late-art.js?v=7bbbeb5f';
 import { bootMapVisit } from './js/map-visit.js?v=a8296eb3';
 import { sceneLocationRecord, sceneWayBack } from './js/scene-reload.js?v=0ee7081b';
 // R14 (#879): the Achievements, Buffs and Feat windows draw their rows again only when what they show changed,
@@ -30759,21 +30759,18 @@ async function renderHomeScene(room = homeState.room || 'street', opts = {}) {
  * (G249: the client loaded pc.singles_url + '_172.png') and Your looks (ticket 59: the client's
  * AvatarLookUI drew singles_base + '_100.png', 100x144).
  */
-const lookPortraits = new Map();
+// R77: a portrait whose parts failed to load is not kept as missing; the next ask after a wait paints it again.
+const lookPortraits = createKeptCache((key, landed, look, size, pad) => prepareLook(look).then((prep) => {
+  const canvas = document.createElement('canvas');
+  canvas.width = size.w * 2;
+  canvas.height = size.h * 2;
+  return paintVectorPreview(prep, canvas, 801, { pad, flip: true }).toDataURL('image/png');
+}));
 async function lookPortraitUrl(vector, size = POL_OWNER_SIZE, pad = 12) {
   if (!avatarCatalog) avatarCatalog = await loadAvatarCatalog().catch(() => null);
   if (!avatarCatalog) return null;
   const look = resolveLook(vector && typeof vector === 'object' ? vector : {}, avatarCatalog);
-  const key = `${size.w}x${size.h}|${lookKey(look)}`;
-  if (!lookPortraits.has(key)) {
-    lookPortraits.set(key, prepareLook(look).then((prep) => {
-      const canvas = document.createElement('canvas');
-      canvas.width = size.w * 2;
-      canvas.height = size.h * 2;
-      return paintVectorPreview(prep, canvas, 801, { pad, flip: true }).toDataURL('image/png');
-    }).catch(() => null));
-  }
-  return lookPortraits.get(key);
+  return lookPortraits.get(`${size.w}x${size.h}|${pad}|${lookKey(look)}`, look, size, pad);
 }
 function ownerPortraitUrl() {
   return lookPortraitUrl(playerAppearance.vector);

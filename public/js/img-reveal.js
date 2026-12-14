@@ -22,6 +22,7 @@
  * features/imagination-feature.js decides when it shows. The Modern look is the CSS below
  * (tokens only); Classic's is the imgreveal block in css/classic.css.
  */
+import { createKeptCache } from './late-art.js?v=7bbbeb5f';
 
 /** ImaginationPurchaseUpgradeUI.as BT_LABELS 39-117, verbatim. */
 export const BT_LABELS = Object.freeze([
@@ -219,41 +220,36 @@ const CSS = `
 `;
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const boxCache = new Map();
-
 /**
  * Measure where a card art layer paints inside its 230 x 310 frame (the layers are whole-card
  * frames, and many hold an invisible full-frame shape, so the SVG's own bbox is the frame): the
- * art drawn once on a small canvas, its opaque pixels' box. Cached per url.
+ * art drawn once on a small canvas, its opaque pixels' box. Cached per url; R77: a picture that
+ * failed to load is not kept (js/late-art.js createKeptCache: measured again on a later reveal).
  */
-export function measureArt(doc, url) {
-  if (!url || !doc) return Promise.resolve(null);
-  if (boxCache.has(url)) return boxCache.get(url);
-  const p = new Promise((resolve) => {
+const boxCache = createKeptCache((url, landed, doc) => new Promise((resolve, reject) => {
+  const img = new (doc.defaultView?.Image || Image)();
+  img.decoding = 'async';
+  img.onerror = () => reject(new Error(`card art ${url}`));
+  img.onload = () => {
     try {
-      const img = new (doc.defaultView?.Image || Image)();
-      img.decoding = 'async';
-      img.onerror = () => resolve(null);
-      img.onload = () => {
-        try {
-          const { w, h } = CARD_FRAME;
-          const canvas = doc.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          const g = canvas.getContext('2d', { willReadFrequently: true });
-          g.drawImage(img, 0, 0, w, h);
-          resolve(opaqueBox(g.getImageData(0, 0, w, h).data, w, h));
-        } catch {
-          resolve(null);
-        }
-      };
-      img.src = url;
+      const { w, h } = CARD_FRAME;
+      const canvas = doc.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const g = canvas.getContext('2d', { willReadFrequently: true });
+      g.drawImage(img, 0, 0, w, h);
+      resolve(opaqueBox(g.getImageData(0, 0, w, h).data, w, h));
     } catch {
+      // Drawn but not readable: shown whole, as before (a box of null is kept).
       resolve(null);
     }
-  });
-  boxCache.set(url, p);
-  return p;
+  };
+  img.src = url;
+}), { failed: () => false });
+
+export function measureArt(doc, url) {
+  if (!url || !doc) return Promise.resolve(null);
+  return boxCache.get(url, doc);
 }
 
 /** The box of the pixels whose alpha passes `min` in RGBA data (null for none). */

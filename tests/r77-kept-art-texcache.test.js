@@ -19,6 +19,8 @@
  */
 import { after, before, describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
 
 import * as T from '../public/js/textures.js?v=3876d3b4';
 import { createKeptCache, KEPT_ART_WAITS_MS } from '../public/js/late-art.js?v=7bbbeb5f';
@@ -28,9 +30,165 @@ import { towerMark } from '../public/js/apartment-tower-look.js?v=85760879';
 import { attachAnim } from '../public/js/deco-anim.js?v=fc107d1a';
 import { Display, fakePixi } from './fake-scene.js';
 
+const root = join(import.meta.dirname, '..');
 const flush = async (n = 16) => {
   for (let i = 0; i < n; i += 1) await new Promise((r) => setImmediate(r));
 };
+
+/* ------------------------------------------------------------------ */
+/* The scan                                                            */
+/* ------------------------------------------------------------------ */
+
+/** A failure turned into a value: null, undefined, {} or false. */
+const FAILS_TO_VALUE = [
+  /\.catch\(\s*\(\s*\w*\s*\)\s*=>\s*(?:null|undefined|false|\{\s*\})\s*\)/,
+  /(?<![.\w])resolve\(\s*(?:null|undefined|false)?\s*\)/,
+  /\bcatch\s*(?:\(\s*\w*\s*\))?\s*\{\s*return\s+(?:null|undefined|false)\s*;?\s*\}/,
+  /\.then\([^;]*?,\s*\(\s*\w*\s*\)\s*=>\s*(?:null|undefined)\s*\)/,
+];
+const failsToValue = (text) => FAILS_TO_VALUE.some((re) => re.test(text));
+
+/** The balanced text from `i` up to the bracket that closes the one before it (or a `;` at depth 0). */
+function balanced(src, i, { stopAtSemicolon = false } = {}) {
+  let depth = 0;
+  let quote = null;
+  for (let j = i; j < src.length; j += 1) {
+    const c = src[j];
+    if (quote) {
+      if (c === '\\') j += 1;
+      else if (c === quote) quote = null;
+      continue;
+    }
+    if (c === "'" || c === '"' || c === '`') quote = c;
+    else if (c === '(' || c === '[' || c === '{') depth += 1;
+    else if (c === ')' || c === ']' || c === '}') {
+      if (depth === 0) return src.slice(i, j);
+      depth -= 1;
+    } else if (stopAtSemicolon && c === ';' && depth === 0) return src.slice(i, j);
+  }
+  return src.slice(i);
+}
+
+/** The expression a `const|let|var name =` before `at` holds, or ''. */
+function declared(src, name, at) {
+  const re = new RegExp(`(?:const|let|var)\\s+${name}\\s*=\\s*`, 'g');
+  let m;
+  let last = null;
+  while ((m = re.exec(src)) && m.index < at) last = m;
+  return last ? balanced(src, last.index + last[0].length, { stopAtSemicolon: true }) : '';
+}
+
+const lineOf = (src, i) => src.slice(0, i).split('\n').length;
+
+/** `src` with its comments blanked (lines kept), so a comment quoting the old shape is not a hit. */
+function code(src) {
+  return src.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' ')).replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
+}
+
+/**
+ * Caches in `src` that keep a failure for good. Each hit is "line: what". A cache that drops the
+ * failed entry again (`cache.delete(key)`, `slot = null`) is fine.
+ */
+export function keptFailures(text) {
+  const src = code(text);
+  const hits = [];
+  // 1. cache.set(key, <a load that turns its failure into null>), or an identifier declared so.
+  for (const m of src.matchAll(/(\w+)\.set\(/g)) {
+    const args = balanced(src, m.index + m[0].length);
+    const comma = args.indexOf(',');
+    if (comma < 0) continue;
+    let value = args.slice(comma + 1).trim();
+    if (/^\w+$/.test(value)) value = declared(src, value, m.index);
+    if (!value || !failsToValue(value)) continue;
+    // Dropped again on failure (in the value, or by the statements just before the set).
+    if (value.includes(`${m[1]}.delete(`) || src.slice(Math.max(0, m.index - 400), m.index).includes(`${m[1]}.delete(`)) continue;
+    // A module import: the browser's module map keeps a failed import(), so asking again does not help.
+    if (/\bimport\(/.test(value)) continue;
+    hits.push(`${lineOf(src, m.index)}: ${m[1]}.set keeps a failed load`);
+  }
+  // 2. slot ||= <a load that turns its failure into null> (the promise is kept, so its null is too).
+  for (const m of src.matchAll(/(?:^|[^.\w])(\w+)\s*(?:\|\||\?\?)=\s*/gm)) {
+    const expr = balanced(src, m.index + m[0].length, { stopAtSemicolon: true });
+    if (/^\s*await\b/.test(expr) || !failsToValue(expr) || /\bimport\(/.test(expr)) continue;
+    if (new RegExp(`\\b${m[1]}\\s*=\\s*(?:null|undefined)\\b`).test(expr)) continue;
+    hits.push(`${lineOf(src, m.index)}: ${m[1]} keeps a failed load`);
+  }
+  // 3. a module's variable set from Promise.all of a list's loads that each fail to null (code-mode's art
+  // held its nulls); an array of different loads, one of them optional, is not this.
+  const moduleLets = new Set([...src.matchAll(/^let\s+(\w+)\s*=/gm)].map((m) => m[1]));
+  for (const m of src.matchAll(/Promise\.all\(/g)) {
+    const members = balanced(src, m.index + m[0].length);
+    if (!/^\s*[\w.]+\.map\(/.test(members) || !failsToValue(members)) continue;
+    const rest = src.slice(m.index + m[0].length + members.length + 1);
+    const then = rest.match(/^\s*\.then\(/);
+    if (!then) continue;
+    const body = balanced(rest, then[0].length);
+    for (const name of moduleLets) {
+      if (new RegExp(`(?:^|[^.\\w])${name}\\s*=\\s*[^=]`).test(body)) hits.push(`${lineOf(src, m.index)}: ${name} keeps loads that failed`);
+    }
+  }
+  return hits;
+}
+
+function gameSources() {
+  const files = [join(root, 'public/game.js')];
+  const walk = (dir) => {
+    for (const f of readdirSync(dir)) {
+      const p = join(dir, f);
+      if (statSync(p).isDirectory()) {
+        if (f !== 'vendor') walk(p);
+      } else if (f.endsWith('.js')) files.push(p);
+    }
+  };
+  walk(join(root, 'public/js'));
+  return files;
+}
+
+describe('R77: no art cache keeps a failed load', () => {
+  it('the scan finds each shape that kept one (the code before this lane)', () => {
+    const shapes = {
+      'a Map of promises': "const data = new Map();\nexport function load(url) {\n  if (!data.has(url)) data.set(url, fetchRetry(url).then((res) => (res.ok ? res.json() : null)).catch(() => null));\n  return data.get(url);\n}",
+      'a drawn mark': "const MARKS = new Map();\nfunction mark(key) {\n  if (!MARKS.has(key)) MARKS.set(key, drawMark(key).catch(() => null));\n}",
+      'a promise held in a const': "const boxCache = new Map();\nfunction measure(url) {\n  const p = new Promise((resolve) => {\n    const img = new Image();\n    img.onerror = () => resolve(null);\n    img.src = url;\n  });\n  boxCache.set(url, p);\n  return p;\n}",
+      'one slot': "let thumbImage = null;\nfunction loadThumb() {\n  thumbImage ||= new Promise((resolve) => {\n    const img = new Image();\n    img.onerror = () => resolve(null);\n  });\n  return thumbImage;\n}",
+      'one slot, try and catch': "let indexLoad = null;\nasync function f() {\n  indexLoad ||= (async () => {\n    try {\n      return await (await fetch('x')).json();\n    } catch {\n      return null;\n    }\n  })();\n}",
+      'a set of loads': "let art = null;\nlet artLoading = null;\nfunction loadArt() {\n  if (art || artLoading) return artLoading;\n  artLoading = Promise.all(files.map((f) => loadTexture(f).catch(() => null))).then((tex) => {\n    art = { open: tex[0] };\n    return art;\n  }).finally(() => { artLoading = null; });\n}",
+    };
+    for (const [what, src] of Object.entries(shapes)) assert.equal(keptFailures(src).length, 1, what);
+    // Caches that drop a failure again pass.
+    const fine = [
+      "const scripts = new Map();\nfunction s(src) {\n  if (!scripts.has(src)) scripts.set(src, new Promise((resolve) => { tag.onerror = () => { scripts.delete(src); resolve(null); }; }));\n}",
+      "let tablePromise = null;\nfunction t() {\n  tablePromise ||= fetchFn(U).then((r) => r.json()).catch(() => null).then((table) => {\n    if (!table) tablePromise = null;\n    return table;\n  });\n}",
+      "let avatarCatalog = null;\nasync function a() {\n  if (!avatarCatalog) avatarCatalog = await loadAvatarCatalog().catch(() => null);\n}",
+      "const viewsLoading = new Map();\nviewsLoading.set(gid, loadView(gid).catch(() => {}).finally(() => viewsLoading.delete(gid)));",
+    ];
+    for (const src of fine) assert.deepEqual(keptFailures(src), [], src);
+  });
+
+  it('public/js and game.js: none', () => {
+    const hits = [];
+    for (const file of gameSources()) {
+      for (const hit of keptFailures(readFileSync(file, 'utf8'))) hits.push(`${relative(root, file)}:${hit}`);
+    }
+    assert.deepEqual(hits, [], 'use js/late-art.js createKeptCache (or js/textures.js createKeptTextures)');
+  });
+
+  it('the siblings are on the kept cache', () => {
+    const uses = {
+      'public/js/features/code-mode-feature.js': /createKeptTextures\(/,
+      'public/js/apartment-tower-look.js': /const MARKS = createKeptCache\(/,
+      'public/js/deco-anim.js': /const data = createKeptCache\(/,
+      'public/js/deco-vector.js': /const data = createKeptCache\(/,
+      'public/js/img-reveal.js': /const boxCache = createKeptCache\(/,
+      'public/js/features/snaps-feature.js': /const thumbImage = createKeptCache\(/,
+      'public/js/street-ext.js': /const indexLoad = createKeptCache\(/,
+      'public/game.js': /const lookPortraits = createKeptCache\(/,
+    };
+    for (const [file, re] of Object.entries(uses)) assert.match(readFileSync(join(root, file), 'utf8'), re, file);
+    // A playing deco's strip asks again by itself and plays when it lands (it waited on its first load only).
+    assert.doesNotMatch(readFileSync(join(root, 'public/js/deco-anim.js'), 'utf8'), /onFailed\(tex, \(\) => \{\}\)/);
+  });
+});
 
 /* ------------------------------------------------------------------ */
 /* createKeptCache                                                     */

@@ -28,6 +28,7 @@
  * The streets narrower than some views are not extended at their ends there: they magnify to fill
  * the window (Austin 2026-12-03, as Glitch: js/location-view.js computerStage fillNarrow).
  */
+import { createKeptCache } from './late-art.js?v=7bbbeb5f';
 
 /** The data's shape; a file of another version is ignored (the street keeps its old edge). */
 export const STREET_EXT_FORMAT = 1;
@@ -100,11 +101,18 @@ export function extFadeSpan(ext, streetW) {
   return { x0: W + w - fade, x1: W + w };
 }
 
-let indexLoad = null;
+/**
+ * The index, fetched once it answers. R77: a failed fetch is not kept for the session (every street
+ * then kept its old edge until a reload); a later street asks again after a wait (js/late-art.js).
+ */
+const indexLoad = createKeptCache(async (url, landed, fetchImpl) => {
+  const res = await fetchImpl(url);
+  return res.ok ? res.json() : null;
+});
 
 /** Tests: forget the loaded index. */
 export function resetStreetExtIndex() {
-  indexLoad = null;
+  indexLoad.clear();
 }
 
 /** #818: how long a street load waits on its extension's files before it goes on without them. */
@@ -126,15 +134,7 @@ function settledOrNull(promise, ms) {
 export async function loadStreetExt(street, fetchImpl = globalThis.fetch, { waitMs = STREET_EXT_WAIT_MS } = {}) {
   const tsid = street?.tsid;
   if (!tsid || typeof fetchImpl !== 'function') return null;
-  indexLoad ||= (async () => {
-    try {
-      const res = await fetchImpl(`${STREET_EXT_DIR}/index.json`);
-      return res.ok ? await res.json() : null;
-    } catch {
-      return null;
-    }
-  })();
-  const index = await settledOrNull(indexLoad, waitMs);
+  const index = await settledOrNull(indexLoad.get(`${STREET_EXT_DIR}/index.json`, fetchImpl), waitMs);
   if (!index?.streets?.[tsid]) return null;
   const ext = await settledOrNull((async () => {
     const res = await fetchImpl(`${STREET_EXT_DIR}/${tsid}.json`);

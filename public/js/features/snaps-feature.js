@@ -74,6 +74,7 @@
 
 import { createMinnAccount } from '../minn-account.js?v=d01c4d58';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
+import { createKeptCache } from '../late-art.js?v=7bbbeb5f';
 import { worldCanvasFont } from '../world-text.js?v=965e337a';
 import { ITEM_CATALOG, countItem, ensureItem, itemIcon } from '../inventory.js?v=222eac99';
 import { STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=7ce163c8';
@@ -363,16 +364,16 @@ function drawSnap(engine) {
 const FILTER_THUMB = 'assets/ui/snaps/filter-thumb.webp';
 /** FilterThumbnailView.as: the thumbnail is filtered at 300 px (FILTER_SCALEUP_DIMENSION), shown at 46. */
 const THUMB_WORK = 300;
-let thumbImage = null;
+/** R77: the thumbnail's picture, kept once in; a failed load is asked again on a later look (js/late-art.js). */
+const thumbImage = createKeptCache((url) => new Promise((resolve, reject) => {
+  const img = new Image();
+  img.onload = () => resolve(img);
+  img.onerror = () => reject(new Error(`filter thumbnail ${url}`));
+  img.src = url;
+}));
 
 function loadThumb() {
-  thumbImage ||= new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
-    img.src = FILTER_THUMB;
-  });
-  return thumbImage;
+  return thumbImage.get(FILTER_THUMB);
 }
 
 /** VintageFilter.as addBorder: the caption drawn on its 300x250 border bitmap. */
