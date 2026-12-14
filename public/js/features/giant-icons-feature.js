@@ -938,7 +938,13 @@ export const giantIconsFeature = {
     const p = engine.player;
     for (const v of views) {
       v.t += dtMs / 1000;
-      v.sprite.y = v.baseY - 3 - Math.sin(v.t * 1.6) * 3;
+      // The bob is ours (Glitch's Icons stood still): the picture lifts by its pivot, so the
+      // sprite's y, the key game.js sorts the entity layer by, stays at rest and Icons placed
+      // together keep their order (#1291). The hand-set hit box rides with the picture as before.
+      const lift = 3 + Math.sin(v.t * 1.6) * 3;
+      v.sprite.y = v.baseY;
+      v.sprite.pivot.y = lift / (v.sprite.scale?.y || 1);
+      v.sprite._worldHitBelow = -lift;
       if (!p) continue;
       // include/icon.js onPlayerCollision 565-575: a conversation offer comes
       // first and returns, so that collision bestows nothing (G214). The

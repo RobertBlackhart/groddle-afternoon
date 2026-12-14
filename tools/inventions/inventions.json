@@ -15536,6 +15536,22 @@
    "why": "The 2012 client sorted an itemstack's menu by sort_on (InteractionMenuController.as 1716), with drop at 52 near the top. #1263 sorted the pack menu by Glitch's sort_on; rows the remake adds (Put in a bag, Find Sellers, Create link for chat, Donate, Place in house) have no GSJS number, and Make, Drop and Sell sit in the card's footer.",
    "ruling": "Austin 2026-12-13 (calls page c): keep Drop at the bottom of pack menus",
    "rows": []
+  },
+  {
+   "id": "giant-icon-bob",
+   "title": "Placed Giant Icons bob gently, lifting 0-6 px over where they stand",
+   "kind": "visual",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/giant-icons-feature.js",
+     "symbol": "giantIconsFeature.onTick (the bob: sprite pivot.y and _worldHitBelow)"
+    }
+   ],
+   "why": "Glitch's placed Icons stood still (items/include/icon.js, static two-frame SWFs); the bob is ours. It moved the sprite's y, so Icons placed together swapped which was in front (#1291); it now lifts the picture by its pivot and the sort key stays at rest (tests/giant-icons-bob-order-1291.test.js).",
+   "ruling": "Austin 2026-12-14: keep the icon bob, fixed so icons keep their order",
+   "rows": [],
+   "noCompare": "a motion, not a picture: the Icon art is Tiny Speck's own, unchanged"
   }
  ]
 }

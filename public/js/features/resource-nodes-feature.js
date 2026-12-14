@@ -1035,7 +1035,7 @@ function placeSharedSalmon(entity, now) {
   view.dir = at.dir;
   view.offset = at.offset;
   view.sprite.x = entity.x + at.offset;
-  view.sprite.y = entity.y - view.depth + at.bob + 22;
+  bobSalmon(entity, at.bob);
 }
 
 function placeSalmon(entity, dtMs, engine = null) {
@@ -1075,7 +1075,19 @@ function placeSalmon(entity, dtMs, engine = null) {
     }
   }
   view.sprite.x = entity.x + view.offset;
-  view.sprite.y = entity.y - view.depth + Math.sin(view.t * 1.7 + view.phase) * 7 + 22;
+  bobSalmon(entity, Math.sin(view.t * 1.7 + view.phase) * 7);
+}
+
+/**
+ * #1291: the bob moves the fish inside its root, not the root, so the root's y (the key game.js
+ * sorts the entity layer by) stays put and Salmon at one depth keep their order. The hand-set hit
+ * box rides with the fish.
+ */
+function bobSalmon(entity, bob) {
+  const view = entity.view;
+  view.sprite.y = entity.y - view.depth + 22;
+  view.fish.y = -22 + bob;
+  view.sprite._worldHitBelow = bob;
 }
 
 function buildDustTrapView(engine, entity) {

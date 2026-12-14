@@ -712,6 +712,7 @@
     "ours: * The Groddle Gazette in the world (ours; rules, spots and words in js/gazette.js;": "treehouse-gazette"
   },
   "public/js/features/giant-icons-feature.js": {
+    "ours: // The bob is ours (Glitch's Icons stood still): the picture lifts": "giant-icon-bob",
     "ours: // ours: a placed Icon is kept in your own save, so": "ours-giant-icons",
     "ours: // ours: icon_place_conditions hid Place in someone": "icon-place-refusal-words"
   },
