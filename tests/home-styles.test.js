@@ -34,7 +34,7 @@ import {
   switchStreetStyle,
 } from '../public/js/home-styles.js?v=aff8ab1c';
 import { HOME_STYLES } from '../public/js/homes.js?v=f0f3a158';
-import { besideSpot, landscapeItemHalf, landscapeNearSpots } from '../public/js/features/homes-feature.js?v=fc69737e';
+import { besideSpot, landscapeItemHalf, landscapeNearSpots } from '../public/js/features/homes-feature.js?v=2b3aa9fd';
 import { templateNames, templatePair } from '../tools/home-styles/build.mjs';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');

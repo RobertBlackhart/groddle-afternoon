@@ -54,7 +54,7 @@ import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=65ffca81';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=f9679421';
 import { followFloorY, nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=fa5ff992';
-import { loadWildlifeCatalog, wildlifeCatalog, wildlifeFor } from '../wildlife.js?v=d8e2eba4';
+import { loadWildlifeCatalog, wildlifeCatalog, wildlifeFor } from '../wildlife.js?v=f1db1fa2';
 import {
   FIBER_ID,
   FLEET_FOXER_ACHIEVEMENT,
@@ -89,7 +89,7 @@ import {
   stepFox,
 } from '../foxes.js?v=224bdfdd';
 import { FOX_FLURRY_COUNTER, foxLegFrom, foxOnLeg, igniteBaitXs, normalizeBaits, normalizeFoxes, preserveOverCapacity, serverId } from '../foxes-mp.js?v=b5d55770';
-import { clockOffset } from '../street-creatures.js?v=da7703ee';
+import { clockOffset } from '../street-creatures.js?v=9d894af7';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
