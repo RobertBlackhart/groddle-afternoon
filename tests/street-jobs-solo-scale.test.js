@@ -11,7 +11,7 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { SKILLS_WAIVED, SOLO_CURVE, SOLO_PANEL_LINE, applySoloScale, hopsFromStart, soloAmountsLine, soloSkill, soloTerms } from '../public/js/street-jobs-solo.js?v=fcc6da7e';
+import { SKILLS_WAIVED, SOLO_CURVE, SOLO_PANEL_LINE, applySoloScale, hopsFromStart, soloAmountsLine, soloSkill, soloTerms } from '../public/js/street-jobs-solo.js?v=eac4df33';
 import {
   SOLO_DIVISOR,
   dropChancePercent,
@@ -25,11 +25,11 @@ import {
   settlePhase,
   soloNeed,
   workCheck,
-} from '../public/js/street-jobs.js?v=75f61e88';
+} from '../public/js/street-jobs.js?v=6cfeac34';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
-import { PROJECTS_TEXT } from '../public/js/projects-tracker.js?v=5643d5b8';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=eb1e4cdb';
-import { createToolConditionState } from '../public/js/tools.js?v=2c6214be';
+import { PROJECTS_TEXT } from '../public/js/projects-tracker.js?v=59ce7f0c';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=d440a3af';
+import { createToolConditionState } from '../public/js/tools.js?v=154f4859';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

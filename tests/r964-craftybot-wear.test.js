@@ -10,14 +10,14 @@ import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { getToolCondition } from '../public/js/tools.js?v=2c6214be';
+import { getToolCondition } from '../public/js/tools.js?v=154f4859';
 
 describe('#964 the Crafty Bot wears the tool it holds (npc_crafty_bot.js wearTool 3143-3186)', () => {
   let craftybotFeature;
   let homesFeature;
   before(async () => {
-    ({ craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=a4ebb3d3'));
-    ({ homesFeature } = await import('../public/js/features/homes-feature.js?v=cec4ea4a'));
+    ({ craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=eee4f4d9'));
+    ({ homesFeature } = await import('../public/js/features/homes-feature.js?v=1254a698'));
   });
   const fakeEngine = () => ({
     inv: { ore_grinder: 1 },

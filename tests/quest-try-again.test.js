@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=17257581';
 import { createQuestState } from '../public/js/quests.js?v=d3bbce4c';
-import { acceptOffer, markOffered, questStatus, tickQuestTimers } from '../public/js/quest-offers.js?v=a2a545cf';
+import { acceptOffer, markOffered, questStatus, tickQuestTimers } from '../public/js/quest-offers.js?v=56c19e5f';
 import {
   ALREADY_DOING_TIP,
   NO_STARTING_QUESTS_TIP,
@@ -31,8 +31,8 @@ import {
   showWaitingOffer,
   startBlockedReason,
   tryAgainBlockedTip,
-} from '../public/js/features/quest-offers-feature.js?v=c662ee03';
-import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=6da867c6';
+} from '../public/js/features/quest-offers-feature.js?v=1598ff11';
+import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=3beb455d';
 import { PARTY_SPACES, PARTY_TEXT } from '../public/js/party-spaces.js?v=af80fcd3';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');

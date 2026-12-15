@@ -29,11 +29,11 @@ import {
   specializeBag,
   stackUp,
   unitOrder,
-} from '../public/js/pack-slots.js?v=cbb185c4';
+} from '../public/js/pack-slots.js?v=730cc113';
 import { SORT_TAG_CLASSES } from '../public/js/pack-slots-data.js?v=800f664c';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=222eac99';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=a4fbfb83';
-import { createToolConditionState } from '../public/js/tools.js?v=2c6214be';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=80e7aa6e';
+import { createToolConditionState } from '../public/js/tools.js?v=154f4859';
 import { remakeStatus, isOfferedInRemake } from '../public/js/imagination-remake.js?v=99997003';
 
 const ROOT = join(import.meta.dirname, '..');

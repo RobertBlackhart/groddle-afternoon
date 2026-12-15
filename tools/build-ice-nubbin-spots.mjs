@@ -23,8 +23,8 @@ import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { iceMaskSprites, iceNubbinReach, iceNubbinWallSpots } from '../public/js/ice-nubbin-walls.js?v=5dc29a43';
-import { DECO_TWINS } from '../public/js/street-render.js?v=4bb966f2';
-import { ecologyForStreet, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=be4276ac';
+import { DECO_TWINS } from '../public/js/street-render.js?v=a269a04f';
+import { ecologyForStreet, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=c6805ad1';
 import { fixedPictureBoxes } from './build-barnacle-wall-spots.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

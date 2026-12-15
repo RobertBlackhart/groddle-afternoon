@@ -12,7 +12,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FRAME_DT_CAP, assertStreetGeometry, platformYAt, resolveGround } from '../public/js/street-model.js?v=7d91398b';
-import { insideBottomRect } from '../public/js/doors.js?v=051fa645';
+import { insideBottomRect } from '../public/js/doors.js?v=c68aff30';
 import {
   GREETERBOT,
   HALL_TSID,
@@ -31,9 +31,9 @@ import {
   midTowerRoomByTsid,
   midTowerRoomStreet,
 } from '../public/js/tower-mid-rooms.js?v=a550d8ac';
-import { greet, greeterAction, midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=2261edc8';
-import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=0e1639eb';
-import { populationForStreet } from '../public/js/street-ecology.js?v=be4276ac';
+import { greet, greeterAction, midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=f71106c6';
+import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=a85bf3cc';
+import { populationForStreet } from '../public/js/street-ecology.js?v=c6805ad1';
 import { reachStreet } from '../public/js/builder/reach-graph.js?v=77db0084';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -10,9 +10,9 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-const { layoutPack, roomFor, PACK_COPY } = await import('../public/js/pack-slots.js?v=cbb185c4');
+const { layoutPack, roomFor, PACK_COPY } = await import('../public/js/pack-slots.js?v=730cc113');
 const { NO_BAG_CLASSES } = await import('../public/js/pack-slots-data.js?v=800f664c');
-const { craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=a4ebb3d3');
+const { craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=eee4f4d9');
 
 // 16 top-level slots, all bags with room.
 const fullOfBags = () => ({ bag_bigger_pink: 8, bag_bigger_blue: 7, bag_toolbox_red: 1, cherry: 5, pick: 1 });

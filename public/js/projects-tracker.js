@@ -17,9 +17,9 @@
  */
 
 import { itemName as nameOfItem } from './item-names.js?v=ffd6ee66';
-import { jobDef, jobDivisor, jobStatus, phaseBaseCost, phaseClass, phaseName, phaseRequirements, workGear } from './street-jobs.js?v=75f61e88';
-import { keptOpen } from './open-roads.js?v=599eedb9';
-import { SOLO_PANEL_LINE } from './street-jobs-solo.js?v=fcc6da7e';
+import { jobDef, jobDivisor, jobStatus, phaseBaseCost, phaseClass, phaseName, phaseRequirements, workGear } from './street-jobs.js?v=6cfeac34';
+import { keptOpen } from './open-roads.js?v=6bee342a';
+import { SOLO_PANEL_LINE } from './street-jobs-solo.js?v=eac4df33';
 
 /** The projects the panel follows: a street's build or upgrade, and online a group hall. Homes' restorations stay their home's. */
 export const TRACKED_KINDS = Object.freeze(['street', 'upgrade', 'hall']);

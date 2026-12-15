@@ -54,33 +54,33 @@
  * here), hsPiles, hsRestores (shared restoration ids here), hsLast.
  */
 
-import { packPickupFull, packPickupRefused } from '../pickup-room.js?v=157db93c';
+import { packPickupFull, packPickupRefused } from '../pickup-room.js?v=1164e585';
 import { NOTE_CLASS } from '../street-furniture.js?v=790b166b';
 import { itemName } from '../item-names.js?v=ffd6ee66';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=222eac99';
-import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=cc4c95e1';
-import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=a51b105c';
-import { isStorageClass, storageHasContents } from '../home-storage.js?v=cbeeccdf';
+import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=ba574f04';
+import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=4da2abe3';
+import { isStorageClass, storageHasContents } from '../home-storage.js?v=82185125';
 import { pieceLabel } from '../furniture-upgrades.js?v=127fbcfb';
-import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=2c1e86d7';
+import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=0f8e1373';
 import { signpostX as fixtureSignpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=62457266';
-import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=4bb966f2';
-import { addQuarterArm } from './quarter-feature.js?v=0fb91b73';
+import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=a269a04f';
+import { addQuarterArm } from './quarter-feature.js?v=ec253319';
 import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=0311cae8';
 import { towerMark } from '../apartment-tower-look.js?v=46612f38';
 import { openNotePicker, openNoteView } from '../note-view.js?v=e6c257ae';
-import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=c7d9e6f5';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=cec4ea4a';
-import { BENCH_ART, towerApi } from './home-tower-feature.js?v=5c0a4be2';
-import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=cc617725';
-import { projectApi } from './street-jobs-feature.js?v=eb1e4cdb';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=ffb9dcfa';
+import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=38f44710';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=1254a698';
+import { BENCH_ART, towerApi } from './home-tower-feature.js?v=97e81766';
+import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=28f3658f';
+import { projectApi } from './street-jobs-feature.js?v=d440a3af';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=f5dfe652';
 import { saveStore, savedThrough } from '../save-store.js?v=ea0f66d3';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -119,7 +119,7 @@ import {
   saleVerbs,
   signpostArms,
   signpostCandidates,
-} from '../home-street-mp.js?v=0c74affd';
+} from '../home-street-mp.js?v=7320038f';
 import { standOnFeet } from '../sprite-feet.js?v=facad6ab';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=74b8dfd1';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';

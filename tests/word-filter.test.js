@@ -26,14 +26,14 @@ import { NAME_REFUSED, SYMBOLS, badSpans, filterText, grawlix, hasBadWord, isBad
 import { WORD_FILTER } from '../public/js/word-filter-list.js?v=20da9845';
 import { VECTORS, wordFilterOutputs } from '../tools/build-word-filter.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath, skipWithoutSite } from '../tools/repos.mjs';
-import { bagLabel } from '../public/js/bag-names.js?v=a93d53c4';
-import { BAG_DEFS, PACK_CAPACITY, layoutPack, normalizePrefs, ownBagLabel, renameBag } from '../public/js/pack-slots.js?v=cbb185c4';
+import { bagLabel } from '../public/js/bag-names.js?v=fb70e3f8';
+import { BAG_DEFS, PACK_CAPACITY, layoutPack, normalizePrefs, ownBagLabel, renameBag } from '../public/js/pack-slots.js?v=730cc113';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=222eac99';
-import { nameAnimal, namedAnimalLabel } from '../public/js/animal-husbandry.js?v=c6c532b8';
-import { kittyLabel, nameKitty } from '../public/js/heli-kitties.js?v=e4af4096';
-import { nameCubimal } from '../public/js/cubimals.js?v=8a68a561';
+import { nameAnimal, namedAnimalLabel } from '../public/js/animal-husbandry.js?v=b328bbf7';
+import { kittyLabel, nameKitty } from '../public/js/heli-kitties.js?v=b9f1b132';
+import { nameCubimal } from '../public/js/cubimals.js?v=83e3937a';
 import { createButlerState, renameButler, teachButler } from '../public/js/butler.js?v=9aa61818';
-import { cleanTowerName } from '../public/js/home-tower.js?v=cc617725';
+import { cleanTowerName } from '../public/js/home-tower.js?v=28f3658f';
 import { PENMANSHIP_SKILL, editNote, writePaperNote } from '../public/js/street-furniture.js?v=790b166b';
 import { MAIL_COMPANIONS, createMailboxState, sendMail } from '../public/js/mailbox.js?v=27d31a3a';
 import { teachPhrase } from '../public/js/seasons.js?v=72ea5d56';
@@ -42,7 +42,7 @@ import { sauceLabel, sauceStreetLine } from '../public/js/potions.js?v=4f4c996d'
 import { groupNameProblem } from '../public/js/groups.js?v=b5bdddc2';
 import { characterNameProblem } from '../public/js/account-forms.js?v=683e1475';
 import { HAS_PHP, PHP } from './php.js';
-import { signTag } from '../public/js/glitchmas-cards.js?v=da519401';
+import { signTag } from '../public/js/glitchmas-cards.js?v=9623e9d5';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');

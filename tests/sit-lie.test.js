@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { POSE_FRAMES, isPoseFrame, solvePose, posedDrawList } from '../public/js/avatar-poses.js?v=0d1f7bf8';
 import { ANIMS, DEMAND_SHEETS, POSE_SHEETS, POSE_STATES, SHEET_FRAMES, animForState, idleSheetFor, poseSheetFor } from '../public/js/avatar-anims.js?v=ac225e19';
 import { VECTOR_AVATAR } from '../public/js/avatar-vector-sheets.js?v=79e10294';
-import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=25e14d6c';
+import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=338512ac';
 import { expandRig, mergeIdleRig, mergeIdleArticle, slotAssignments, lookMatrices } from '../public/js/avatar-rig.js?v=4bcbfc6e';
 import { CORE_FRAMES, IDLE_FRAMES } from '../public/js/avatar-anims.js?v=ac225e19';
 import { expandCatalog, resolveLook } from '../public/js/avatar-looks.js?v=211a3e0f';
@@ -20,7 +20,7 @@ import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=24
 import {
   LIE_LENGTH, NAP_DAY_CAP, NAP_EVERY_MS, SEAT_CLASSES, hasSeat, lineYAt, lyingPose, napStep, normalizeNapState, poseFor,
   NO_PILLOW_BEDS, pillowFor, seatFor, seatLines, seatMoved, seatRun, seatVerbs,
-} from '../public/js/sit-lie.js?v=3feaafcc';
+} from '../public/js/sit-lie.js?v=8b99db1e';
 import { DECO_SEATS } from '../public/js/deco-seats.js?v=137cace9';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -241,7 +241,7 @@ describe('getting up (game.js)', () => {
 });
 
 describe('the seats feature (features/seats-feature.js)', async () => {
-  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=b623dc50');
+  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=03d9d6ac');
   const index = src('public/js/features/index.js');
 
   function fakeEngine() {

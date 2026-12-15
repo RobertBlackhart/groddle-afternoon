@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createInventory, countItem } from '../public/js/inventory.js?v=222eac99';
-import { SEED_CATALOG } from '../public/js/garden.js?v=c5e454e8';
+import { SEED_CATALOG } from '../public/js/garden.js?v=e91b4da7';
 import {
   HASHED_VENDOR_KEYS,
   VENDOR_PROFILES,
@@ -16,7 +16,7 @@ import {
   vendorBuy,
   vendorSell,
   vendorSellValue,
-} from '../public/js/vendor.js?v=bd4cee20';
+} from '../public/js/vendor.js?v=6377f256';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicDir = join(here, '../public');

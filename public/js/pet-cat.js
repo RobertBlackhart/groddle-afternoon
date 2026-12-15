@@ -20,7 +20,7 @@
  *   owner's game then says so on the street (PET_CAT_NAME_WORD) and every visitor reads it again. It shows
  *   as a named Heli Kitty's does: "A Heli Kitty Named <name>" (kittyLabel, the name through the word filter).
  */
-import { KITTY_LABEL, kittyLabel, sanitizeKittyName } from './heli-kitties.js?v=e4af4096';
+import { KITTY_LABEL, kittyLabel, sanitizeKittyName } from './heli-kitties.js?v=b9f1b132';
 
 export const PET_CAT_FEATURE_ID = 'pet-cat';
 

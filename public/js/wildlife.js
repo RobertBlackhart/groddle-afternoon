@@ -6,7 +6,7 @@
  */
 
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { getStreetEcologyCatalog, loadStreetEcologyCatalog } from './street-ecology.js?v=be4276ac';
+import { getStreetEcologyCatalog, loadStreetEcologyCatalog } from './street-ecology.js?v=c6805ad1';
 
 export const STREET_ECOLOGY_JSON = 'assets/content/street-ecology.json';
 

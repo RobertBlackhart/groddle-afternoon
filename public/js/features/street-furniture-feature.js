@@ -39,13 +39,13 @@
  * neighbourChore, neighbourLetters, furnitureLast.
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=157db93c';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=1164e585';
 import { createMailboxSprite, mailboxLoader, showMailboxClip } from '../mailbox-art.js?v=88fd783a';
 import { nearestSurfaceY } from '../walk-surface.js?v=d766de7d';
-import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=e144ba1a';
+import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=194285be';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
-import { canUseTool, copyForVerb, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=2c6214be';
-import { noteArrivedWords } from '../copy-tags.js?v=855a15c5';
+import { canUseTool, copyForVerb, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=154f4859';
+import { noteArrivedWords } from '../copy-tags.js?v=65211884';
 import { getGameDayKey } from '../game-day.js?v=8e8f5691';
 import { runStreetTransition } from '../screen-fx.js?v=c99ef410';
 import { STREET_VISITS_SLOT, loadingCardDetails, recordStreetEntry, streetLoadingVisit } from '../exploration.js?v=77831ddc';
@@ -135,8 +135,8 @@ import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteVie
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=35cc46a7';
 import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=3061e7e2';
 import { textureFromUrl } from '../textures.js?v=62457266';
-import { butlerApi } from './butler-feature.js?v=dc72dadd';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=bb25f986';
+import { butlerApi } from './butler-feature.js?v=622f26cd';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=2441c608';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=27d31a3a';

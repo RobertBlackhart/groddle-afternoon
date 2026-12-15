@@ -22,8 +22,8 @@ import {
   putOffOffer,
   questOfferCard,
   questStatus,
-} from '../public/js/quest-offers.js?v=a2a545cf';
-import { questOffersFeature, showWaitingOffer } from '../public/js/features/quest-offers-feature.js?v=c662ee03';
+} from '../public/js/quest-offers.js?v=56c19e5f';
+import { questOffersFeature, showWaitingOffer } from '../public/js/features/quest-offers-feature.js?v=1598ff11';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');

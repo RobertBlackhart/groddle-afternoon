@@ -16,7 +16,7 @@
  * (js/ui/featured-project.js).
  */
 
-import { projectReachable } from './open-roads.js?v=599eedb9';
+import { projectReachable } from './open-roads.js?v=6bee342a';
 import { inWords } from './hall-goals.js?v=67f2a9ae';
 
 export const FEATURED_TEXT = Object.freeze({

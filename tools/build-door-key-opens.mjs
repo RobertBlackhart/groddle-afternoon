@@ -26,8 +26,8 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { reachableStreets, streetGraph } from '../public/js/street-graph.js?v=3ef25a3e';
-import { freeWays } from '../public/js/open-roads.js?v=599eedb9';
+import { reachableStreets, streetGraph } from '../public/js/street-graph.js?v=ff2ae4b9';
+import { freeWays } from '../public/js/open-roads.js?v=6bee342a';
 import { HIDDEN_FLOOR_TSIDS, TELEPORTERS } from '../public/js/hidden-floors.js?v=32a69f2e';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { PARTY_SPACES } from '../public/js/party-spaces.js?v=af80fcd3';

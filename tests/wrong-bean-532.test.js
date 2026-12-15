@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SEASONED_BEANS, plantChoices, wrongBeanLine } from '../public/js/patches.js?v=a3e1d6e9';
+import { SEASONED_BEANS, plantChoices, wrongBeanLine } from '../public/js/patches.js?v=3c13baa6';
 
 const root = join(import.meta.dirname, '..');
 const gsjs = (f) => readFileSync(join(root, '..', 'glitch-GameServerJS', 'items', f), 'utf8');

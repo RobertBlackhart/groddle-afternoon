@@ -24,20 +24,20 @@ import {
   shakeDeltas,
   shakeElement,
   shakePouch,
-} from '../public/js/elemental-pouch.js?v=ca401704';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=a4fbfb83';
-import { runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=e2ab5d0b';
-import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=c00f0f1d';
-import { FEATURES } from '../public/js/features/index.js?v=2463783c';
+} from '../public/js/elemental-pouch.js?v=0cf896df';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=80e7aa6e';
+import { runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=ae343137';
+import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=8528150a';
+import { FEATURES } from '../public/js/features/index.js?v=7ab4c91c';
 import { ITEM_CATALOG, countItem, createInventory } from '../public/js/inventory.js?v=222eac99';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=77427d57';
-import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=bd4cee20';
+import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=6377f256';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=03c4661a';
 import { isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
 import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=837940bb';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=17257581';
 import { createQuestState } from '../public/js/quests.js?v=d3bbce4c';
-import { acceptOffer, pendingQuestOffers, syncItemRequirements, turnInQuest } from '../public/js/quest-offers.js?v=a2a545cf';
+import { acceptOffer, pendingQuestOffers, syncItemRequirements, turnInQuest } from '../public/js/quest-offers.js?v=56c19e5f';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = decodeURIComponent(new URL('../../glitch-GameServerJS', import.meta.url).pathname);

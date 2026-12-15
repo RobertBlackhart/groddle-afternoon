@@ -58,15 +58,15 @@ import { createMinnAccount } from '../minn-account.js?v=3da41bad';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=c4b9b0cc';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=62a06dcb';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=cec4ea4a';
-import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=4bb966f2';
-import { homeStreetLayout } from '../home-cultivation.js?v=2c1e86d7';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=1254a698';
+import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=a269a04f';
+import { homeStreetLayout } from '../home-cultivation.js?v=0f8e1373';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=47a6bbe0';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
-import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=f08f128c';
+import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=6d03a615';
 import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=5c46a4a1';
-import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=c7bd9b46';
+import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=fe80ae60';
 import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=de6fbbec';
 import { refreshHousePicker } from '../ui/house-picker.js?v=aefad180';
 import {
@@ -86,7 +86,7 @@ import {
   withLooks,
   HIDDEN_OWNER,
   ownerNameShown,
-} from '../quarter-lot-look.js?v=86265397';
+} from '../quarter-lot-look.js?v=5fae53c8';
 import {
   QUARTER_TEXT,
   blockLots,
@@ -121,7 +121,7 @@ import {
 } from '../quarter.js?v=0311cae8';
 import { isTreehouseBlock } from '../treehouse.js?v=9a1b67aa';
 import { homeSaleDialog } from '../home-sale.js?v=b4fb1334';
-import { buybackLine } from '../home-buyback.js?v=79abbbc2';
+import { buybackLine } from '../home-buyback.js?v=274f5daf';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';

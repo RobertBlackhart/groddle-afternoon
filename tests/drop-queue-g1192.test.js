@@ -8,7 +8,7 @@
  */
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { DROP_QUEUE_MAX, DROP_RATE, DROP_TEXT, bucketTake } from '../public/js/drops-mp.js?v=f3ceda0b';
+import { DROP_QUEUE_MAX, DROP_RATE, DROP_TEXT, bucketTake } from '../public/js/drops-mp.js?v=a0d94f81';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=dropqueue';
 
 const STREET = 'LIF102FDNU11314';

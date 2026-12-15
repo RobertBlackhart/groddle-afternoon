@@ -24,8 +24,8 @@ import { PACKED_SHEETS } from '../public/js/packed-sheets-data.js?v=192c6f15';
 import { packedCell, packedDurationMs, packedFrameAt } from '../public/js/packed-sheets.js?v=f7b788b0';
 import { KEEP_SHEETS, itemOverlayPlacement, pcOverlayPoint } from '../public/js/item-overlay.js?v=7458676e';
 import { POTIONS } from '../public/js/potions.js?v=4f4c996d';
-import { GARDEN_POTIONS } from '../public/js/master-garden.js?v=5f5383fd';
-import { TREE_ANTIDOTE, TREE_POISON } from '../public/js/tree-poison.js?v=13f8c3ce';
+import { GARDEN_POTIONS } from '../public/js/master-garden.js?v=10293ac7';
+import { TREE_ANTIDOTE, TREE_POISON } from '../public/js/tree-poison.js?v=1a16bf31';
 import { imageSize } from '../tools/image-size.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

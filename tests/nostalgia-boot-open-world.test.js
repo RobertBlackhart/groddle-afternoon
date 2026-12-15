@@ -20,15 +20,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { streetGraph } from '../public/js/street-graph.js?v=3ef25a3e';
-import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.js?v=599eedb9';
+import { streetGraph } from '../public/js/street-graph.js?v=ff2ae4b9';
+import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.js?v=6bee342a';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=32a69f2e';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=47a6bbe0';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=eb1e4cdb';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=d440a3af';
 import { STARTER_LANDING, openBootTarget } from '../public/js/ancestral-nostalgia.js?v=7c972d9f';
 import { NOSTALGIA_BOOT_STREETS } from '../public/js/ancestral-nostalgia-data.js?v=0adb9184';
-import { FEATURES } from '../public/js/features/index.js?v=2463783c';
+import { FEATURES } from '../public/js/features/index.js?v=7ab4c91c';
 import { createBuffState, applyBuff, hasBuff, removeBuff } from '../public/js/buffs.js?v=77071fb7';
 
 const root = join(import.meta.dirname, '..');

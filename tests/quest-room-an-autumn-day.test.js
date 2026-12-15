@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import * as kit from '../public/js/quest-rooms/kit.js?v=8e5bfca1';
 import { arrivalMusicFile } from '../public/js/ambient-music.js?v=7b78d503';
 import { QUEST_ROOMS, roomModulePath } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { questSceneTsid } from '../public/js/quest-instance.js?v=e483cf26';
+import { questSceneTsid } from '../public/js/quest-instance.js?v=4b4a6ed7';
 import {
   EXIT_PROMPT_MS,
   BODY_H,

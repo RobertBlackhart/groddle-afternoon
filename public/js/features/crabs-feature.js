@@ -52,9 +52,9 @@ import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { getGameDayKey } from '../game-day.js?v=8e8f5691';
 import { cleanQuestMarkup } from '../quests.js?v=d3bbce4c';
-import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=a2a545cf';
+import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=56c19e5f';
 import { CRAB_TUNES_COUNTER, RADIO_QUEST_ID } from '../vine-radio.js?v=73986513';
-import { followPath } from '../street-creatures.js?v=625777c8';
+import { followPath } from '../street-creatures.js?v=46e28717';
 import { followFloorY, walkSurfaceY } from '../walk-surface.js?v=d766de7d';
 import { isStandable } from '../street-model.js?v=7d91398b';
 import {

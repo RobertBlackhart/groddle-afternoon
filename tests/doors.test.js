@@ -28,7 +28,7 @@ import {
   keyDropDue,
   normalizeDoorState,
   visibleDoors,
-} from '../public/js/doors.js?v=051fa645';
+} from '../public/js/doors.js?v=c68aff30';
 import {
   barriersScreen,
   blockBarrierCrossing,

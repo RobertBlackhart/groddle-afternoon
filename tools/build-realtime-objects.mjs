@@ -94,31 +94,31 @@ import {
   rockSpawnPlan,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=be4276ac';
-import { ROCK_CATALOG } from '../public/js/mining.js?v=5b4e3957';
+} from '../public/js/street-ecology.js?v=c6805ad1';
+import { ROCK_CATALOG } from '../public/js/mining.js?v=cfbdcb80';
 import { MEGA_ROCK_CHANCE, MEGA_ROCK_CHUNKS } from '../public/js/imagination-effects.js?v=0731ad34';
 import { ROCK_RESPAWN_EXTRA_AFTER, ROCK_RESPAWN_EXTRA_MS, ROCK_RESPAWN_MS } from '../public/js/pace.js?v=c07dfbd8';
-import { RESOURCE_NODE_CATALOG, RESOURCE_SKILL_PACKAGES } from '../public/js/resource-nodes.js?v=096852cb';
+import { RESOURCE_NODE_CATALOG, RESOURCE_SKILL_PACKAGES } from '../public/js/resource-nodes.js?v=07c4b15a';
 import { ARBOROLOGY_HARVEST, TRANT_META } from '../public/js/trants.js?v=cf0fe1a3';
-import { TRANT_CARE_PACKAGES } from '../public/js/trant-care.js?v=708f30ee';
-import { WOOD_TREE_MATURITY_MAP } from '../public/js/woodcutting.js?v=a598d045';
-import { ANIMAL_KINSHIP_PACKAGES } from '../public/js/animal-kinship.js?v=604806de';
+import { TRANT_CARE_PACKAGES } from '../public/js/trant-care.js?v=3422f677';
+import { WOOD_TREE_MATURITY_MAP } from '../public/js/woodcutting.js?v=93059016';
+import { ANIMAL_KINSHIP_PACKAGES } from '../public/js/animal-kinship.js?v=0fea7bce';
 import { locationIsDepressing } from '../public/js/animal-mood.js?v=c8cc8797';
-import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=d088d054';
-import { soilCountsForStreet, soilPlacementGroups } from '../public/js/features/patches-feature.js?v=c65bb469';
-import { KITTY_GROUP, kittyPlacementGroups } from '../public/js/features/heli-kitties-feature.js?v=8adc2a90';
-import { BATTERFLY_GROUP, batterflyPlacementGroups } from '../public/js/features/animal-husbandry-feature.js?v=2e158e0e';
+import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=7d2edad4';
+import { soilCountsForStreet, soilPlacementGroups } from '../public/js/features/patches-feature.js?v=595b32c9';
+import { KITTY_GROUP, kittyPlacementGroups } from '../public/js/features/heli-kitties-feature.js?v=0b4e7737';
+import { BATTERFLY_GROUP, batterflyPlacementGroups } from '../public/js/features/animal-husbandry-feature.js?v=2cd23c27';
 import { hasRaceDispenser } from '../public/js/races.js?v=ab22a079';
-import { setWildlifeCatalog, wildlifeFor } from '../public/js/wildlife.js?v=e144ba1a';
+import { setWildlifeCatalog, wildlifeFor } from '../public/js/wildlife.js?v=194285be';
 import { boardSpotRow, furnitureFor, furniturePlacementGroups, stoneSpotRow } from '../public/js/street-furniture.js?v=790b166b';
-import { INCUBATION } from '../public/js/animal-husbandry.js?v=c6c532b8';
-import { SHARED_NODE_CLASSES, freshTreePlan, SERVER_NODE_VERBS } from '../public/js/street-objects.js?v=0073b6e8';
-import { PIGGY_TRIP } from '../public/js/street-creatures.js?v=625777c8';
+import { INCUBATION } from '../public/js/animal-husbandry.js?v=b328bbf7';
+import { SHARED_NODE_CLASSES, freshTreePlan, SERVER_NODE_VERBS } from '../public/js/street-objects.js?v=59b7d771';
+import { PIGGY_TRIP } from '../public/js/street-creatures.js?v=46e28717';
 import { CRAB_PLACEMENT_KEY, CRAB_WALK, crabPlacementGroups } from '../public/js/crabs.js?v=13104571';
-import { KITTY_PET } from '../public/js/heli-kitties.js?v=e4af4096';
+import { KITTY_PET } from '../public/js/heli-kitties.js?v=b9f1b132';
 import { FIRE_DRAGON_PLACEMENT_KEY, FIRE_DRAGON_WALK, fireDragonPlacementGroups } from '../public/js/fire-dragon.js?v=b7f3d751';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
-import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=75f61e88';
+import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=6cfeac34';
 import { hallStreetEcology, hallStreetJob } from '../public/js/group-hall-street.js?v=65d1a9e3';
 import { HALL_UPGRADES, hallStreetAt, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=89a8ef1e';
 import { partyEcologyEntry, partyExitSignpost, partySpaceForStreet } from '../public/js/party-spaces.js?v=af80fcd3';

@@ -38,7 +38,7 @@ import { newStreet, newStreetOps, newHub, nextHubId, mapWithStreet, mapWithoutSt
 import { arriveFor, newConnect, POST_W, POST_H, LADDER_W } from '../../public/js/builder/geometry-handles.js?v=f199a9b7';
 import { arrivalOps, settlePostOps, followPostOps } from '../../public/js/builder/posts.js?v=148ade40';
 import { platformsScreen, isStandable } from '../../public/js/street-model.js?v=7d91398b';
-import { DECO_TWINS } from '../../public/js/street-render.js?v=4bb966f2';
+import { DECO_TWINS } from '../../public/js/street-render.js?v=a269a04f';
 import { groundOps, floatingLines, FLOAT_REACH } from '../../public/js/builder/ground.js?v=98f68c1a';
 import { EFFECT_KINDS, EFFECT_DEFAULTS, EFFECT_LIMITS, RUMBLE_DEFAULTS, effectsCost, normaliseEmitter, rumbleShare } from '../../public/js/street-effects.js?v=af5cdb43';
 import { mapsSettings, createMapsClient } from './maps-client.mjs';
@@ -1193,7 +1193,7 @@ export async function run(argv, { env = process.env, fetchImpl = globalThis.fetc
       let report;
       let rev;
       if (local()) {
-        const { validateZone } = await import('../../public/js/builder/validate.js?v=cbaf922b');
+        const { validateZone } = await import('../../public/js/builder/validate.js?v=38ff39d6');
         const { loadValidatorContext } = await import('./validator-context.mjs');
         const zone = readJson(resolve(flags.file));
         rev = zone.rev;

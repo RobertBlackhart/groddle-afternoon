@@ -11,11 +11,11 @@ import { describe, it, before, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROUTE_TEXT, regionWayIn, subwayRides } from '../public/js/map-routes.js?v=39f90465';
-import { streetGraph } from '../public/js/street-graph.js?v=3ef25a3e';
-import { SUBWAY_STREETS, closedStreets, normalizeStreetJobState } from '../public/js/street-jobs.js?v=75f61e88';
+import { ROUTE_TEXT, regionWayIn, subwayRides } from '../public/js/map-routes.js?v=c60a4dd5';
+import { streetGraph } from '../public/js/street-graph.js?v=ff2ae4b9';
+import { SUBWAY_STREETS, closedStreets, normalizeStreetJobState } from '../public/js/street-jobs.js?v=6cfeac34';
 import { locationLinkTarget, renderQuestText } from '../public/js/quest-text.js?v=92213536';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=7097cd30';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=b33205de';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=47a6bbe0';
 

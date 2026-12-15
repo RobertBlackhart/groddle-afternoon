@@ -11,9 +11,9 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
 import { GENTLE_ISLAND, LEAVE_FLAG_DELAY_MS, leaveFlagStreet, normalizeNewxpSave } from '../public/js/newxp.js?v=31276f75';
-import { __newxpTest } from '../public/js/features/newxp-feature.js?v=4f39542e';
+import { __newxpTest } from '../public/js/features/newxp-feature.js?v=d86ccb51';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=17257581';
-import { acceptOffer } from '../public/js/quest-offers.js?v=a2a545cf';
+import { acceptOffer } from '../public/js/quest-offers.js?v=56c19e5f';
 import { createQuestState } from '../public/js/quests.js?v=d3bbce4c';
 
 const root = join(import.meta.dirname, '..');

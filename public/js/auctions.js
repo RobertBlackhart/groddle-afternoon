@@ -28,9 +28,9 @@
  */
 
 import { itemName as nameOfItem } from './item-names.js?v=ffd6ee66';
-import { formatStack } from './gifts.js?v=420585ab';
-import { cleanCopyTag } from './tools.js?v=2c6214be';
-import { noteArrivedWords } from './copy-tags.js?v=855a15c5';
+import { formatStack } from './gifts.js?v=b846501f';
+import { cleanCopyTag } from './tools.js?v=154f4859';
+import { noteArrivedWords } from './copy-tags.js?v=65211884';
 import { groundNoteReportable } from './ground-notes.js?v=3061e7e2';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 import { AUCTION_REFUSED } from './auction-refused-data.js?v=e1fa3ee9';

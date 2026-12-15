@@ -23,14 +23,14 @@ import {
   resetAchievementCounter,
   purchaseAchievementUpdates,
 } from '../public/js/achievements.js?v=ebbb37ff';
-import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=096852cb';
-import { createPlot, growTree, tickPlot } from '../public/js/patches.js?v=a3e1d6e9';
-import { noteWoodCare } from '../public/js/woodcutting.js?v=a598d045';
-import { slothsChewing } from '../public/js/features/resource-nodes-feature.js?v=d088d054';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=982d03b6';
-import { createToolConditionState } from '../public/js/tools.js?v=2c6214be';
+import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=07c4b15a';
+import { createPlot, growTree, tickPlot } from '../public/js/patches.js?v=3c13baa6';
+import { noteWoodCare } from '../public/js/woodcutting.js?v=93059016';
+import { slothsChewing } from '../public/js/features/resource-nodes-feature.js?v=7d2edad4';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=26a33f42';
+import { createToolConditionState } from '../public/js/tools.js?v=154f4859';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=17257581';
-import { normalizeAchievementSnapshot } from '../public/js/player-save.js?v=ef457f31';
+import { normalizeAchievementSnapshot } from '../public/js/player-save.js?v=1eb9a73e';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(here, '../public');

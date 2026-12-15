@@ -24,8 +24,8 @@
  * every path and compares.
  */
 
-import { cleanBagName } from './bag-names.js?v=a93d53c4';
-import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=855a15c5';
+import { cleanBagName } from './bag-names.js?v=fb70e3f8';
+import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=65211884';
 
 /** The fields a stack is (the rest is where it lies). */
 export const STACK_FIELDS = Object.freeze(['classTsid', 'count', 'points', 'tags', 'contents', 'name', 'sort', 'sortNamed']);

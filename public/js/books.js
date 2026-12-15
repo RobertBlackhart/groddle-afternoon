@@ -23,7 +23,7 @@
  * glitch-items or OGA item is a book.
  */
 
-import { BOOK_COVERS, BOOK_COVER_DEFAULT, BOOK_RULES, COPY_TAG_JSON_MAX, cleanBookCover, cleanBookStore } from './copy-tags.js?v=855a15c5';
+import { BOOK_COVERS, BOOK_COVER_DEFAULT, BOOK_RULES, COPY_TAG_JSON_MAX, cleanBookCover, cleanBookStore } from './copy-tags.js?v=65211884';
 import { NOTE_TEXT, PENMANSHIP_SKILL } from './street-furniture.js?v=790b166b';
 
 export const BOOK_CLASS = 'book';
