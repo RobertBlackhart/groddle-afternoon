@@ -85319,5 +85319,275 @@
   "sheet": "nap",
   "reference": false,
   "scoreKind": "ours: posed from the rig (js/avatar-poses.js), no reference"
+ },
+ "assets/sprites/kitties/tigger/kitty-appear.webp": {
+  "animal": "pet-cat-tigger",
+  "character": "pet-cat-tigger",
+  "source": "tools/vector-sprites/build-tigger.py",
+  "reference": false,
+  "swf": "inhabitants/heli_kitty/npc_kitty_chicken.swf",
+  "sprite": 114,
+  "label": "3appear",
+  "swfFrames": [
+   214,
+   260
+  ],
+  "cells": 47,
+  "fw": 136,
+  "fh": 115,
+  "mirror": true,
+  "offset3x": [
+   44,
+   45
+  ],
+  "silhouetteIoU": 0.9988,
+  "minFrameIoU": 0.9974,
+  "drift": [],
+  "status": "ok",
+  "hires": "assets/sprites/kitties/tigger/kitty-appear@3x.webp",
+  "bytes": 237152
+ },
+ "assets/sprites/kitties/tigger/kitty-fly.webp": {
+  "animal": "pet-cat-tigger",
+  "character": "pet-cat-tigger",
+  "source": "tools/vector-sprites/build-tigger.py",
+  "reference": false,
+  "swf": "inhabitants/heli_kitty/npc_kitty_chicken.swf",
+  "sprite": 114,
+  "label": "3fly",
+  "swfFrames": [
+   32,
+   51
+  ],
+  "cells": 20,
+  "fw": 136,
+  "fh": 115,
+  "mirror": true,
+  "offset3x": [
+   45,
+   45
+  ],
+  "silhouetteIoU": 0.9971,
+  "minFrameIoU": 0.9964,
+  "drift": [],
+  "status": "ok",
+  "hires": "assets/sprites/kitties/tigger/kitty-fly@3x.webp",
+  "bytes": 143490
+ },
+ "assets/sprites/kitties/tigger/kitty-sleepStart.webp": {
+  "animal": "pet-cat-tigger",
+  "character": "pet-cat-tigger",
+  "source": "tools/vector-sprites/build-tigger.py",
+  "reference": false,
+  "swf": "inhabitants/heli_kitty/npc_kitty_chicken.swf",
+  "sprite": 114,
+  "label": "3sleepStart",
+  "swfFrames": [
+   61,
+   86
+  ],
+  "cells": 26,
+  "fw": 136,
+  "fh": 115,
+  "mirror": true,
+  "offset3x": [
+   44,
+   45
+  ],
+  "silhouetteIoU": 0.9991,
+  "minFrameIoU": 0.9985,
+  "drift": [],
+  "status": "ok",
+  "hires": "assets/sprites/kitties/tigger/kitty-sleepStart@3x.webp",
+  "bytes": 160244
+ },
+ "assets/sprites/kitties/tigger/kitty-sleep.webp": {
+  "animal": "pet-cat-tigger",
+  "character": "pet-cat-tigger",
+  "source": "tools/vector-sprites/build-tigger.py",
+  "reference": false,
+  "swf": "inhabitants/heli_kitty/npc_kitty_chicken.swf",
+  "sprite": 114,
+  "label": "3sleep",
+  "swfFrames": [
+   87,
+   143
+  ],
+  "cells": 57,
+  "fw": 136,
+  "fh": 115,
+  "mirror": true,
+  "offset3x": [
+   44,
+   45
+  ],
+  "silhouetteIoU": 0.9993,
+  "minFrameIoU": 0.9988,
+  "drift": [],
+  "status": "ok",
+  "hires": "assets/sprites/kitties/tigger/kitty-sleep@3x.webp",
+  "bytes": 408000
+ },
+ "assets/sprites/kitties/tigger/kitty-blink.webp": {
+  "animal": "pet-cat-tigger",
+  "character": "pet-cat-tigger",
+  "source": "tools/vector-sprites/build-tigger.py",
+  "reference": false,
+  "swf": "inhabitants/heli_kitty/npc_kitty_chicken.swf",
+  "sprite": 114,
+  "label": "3blink",
+  "swfFrames": [
+   3,
+   7
+  ],
+  "cells": 5,
+  "fw": 136,
+  "fh": 115,
+  "mirror": true,
+  "offset3x": [
+   45,
+   45
+  ],
+  "silhouetteIoU": 0.9991,
+  "minFrameIoU": 0.9991,
+  "drift": [],
+  "status": "ok",
+  "hires": "assets/sprites/kitties/tigger/kitty-blink@3x.webp",
+  "bytes": 13354
+ },
+ "assets/sprites/kitties/tigger/kitty-happy.webp": {
+  "animal": "pet-cat-tigger",
+  "character": "pet-cat-tigger",
+  "source": "tools/vector-sprites/build-tigger.py",
+  "reference": false,
+  "swf": "inhabitants/heli_kitty/npc_kitty_chicken.swf",
+  "sprite": 114,
+  "label": "3happy",
+  "swfFrames": [
+   176,
+   213
+  ],
+  "cells": 38,
+  "fw": 136,
+  "fh": 115,
+  "mirror": true,
+  "offset3x": [
+   44,
+   45
+  ],
+  "silhouetteIoU": 0.999,
+  "minFrameIoU": 0.9984,
+  "drift": [],
+  "status": "ok",
+  "hires": "assets/sprites/kitties/tigger/kitty-happy@3x.webp",
+  "bytes": 294234
+ },
+ "assets/sprites/kitties/tigger/kitty-chew.webp": {
+  "animal": "pet-cat-tigger",
+  "character": "pet-cat-tigger",
+  "source": "tools/vector-sprites/build-tigger.py",
+  "reference": false,
+  "swf": "inhabitants/heli_kitty/npc_kitty_chicken.swf",
+  "sprite": 114,
+  "label": "3chew",
+  "swfFrames": [
+   144,
+   158
+  ],
+  "cells": 15,
+  "fw": 136,
+  "fh": 115,
+  "mirror": true,
+  "offset3x": [
+   44,
+   45
+  ],
+  "silhouetteIoU": 0.999,
+  "minFrameIoU": 0.9986,
+  "drift": [],
+  "status": "ok",
+  "hires": "assets/sprites/kitties/tigger/kitty-chew@3x.webp",
+  "bytes": 124962
+ },
+ "assets/sprites/kitties/tigger/kitty-jump.webp": {
+  "animal": "pet-cat-tigger",
+  "character": "pet-cat-tigger",
+  "source": "tools/vector-sprites/build-tigger.py",
+  "reference": false,
+  "swf": "inhabitants/heli_kitty/npc_kitty_chicken.swf",
+  "sprite": 114,
+  "label": "3jump",
+  "swfFrames": [
+   16,
+   31
+  ],
+  "cells": 16,
+  "fw": 136,
+  "fh": 115,
+  "mirror": true,
+  "offset3x": [
+   44,
+   45
+  ],
+  "silhouetteIoU": 0.9992,
+  "minFrameIoU": 0.9988,
+  "drift": [],
+  "status": "ok",
+  "hires": "assets/sprites/kitties/tigger/kitty-jump@3x.webp",
+  "bytes": 134068
+ },
+ "assets/sprites/kitties/tigger/kitty-hitBall.webp": {
+  "animal": "pet-cat-tigger",
+  "character": "pet-cat-tigger",
+  "source": "tools/vector-sprites/build-tigger.py",
+  "reference": false,
+  "swf": "inhabitants/heli_kitty/npc_kitty_chicken.swf",
+  "sprite": 114,
+  "label": "3hitBall",
+  "swfFrames": [
+   52,
+   60
+  ],
+  "cells": 9,
+  "fw": 136,
+  "fh": 115,
+  "mirror": true,
+  "offset3x": [
+   45,
+   45
+  ],
+  "silhouetteIoU": 0.9984,
+  "minFrameIoU": 0.9963,
+  "drift": [],
+  "status": "ok",
+  "hires": "assets/sprites/kitties/tigger/kitty-hitBall@3x.webp",
+  "bytes": 117718
+ },
+ "assets/sprites/kitties/tigger/kitty-disappear.webp": {
+  "animal": "pet-cat-tigger",
+  "character": "pet-cat-tigger",
+  "source": "tools/vector-sprites/build-tigger.py",
+  "reference": false,
+  "swf": "inhabitants/heli_kitty/npc_kitty_chicken.swf",
+  "sprite": 114,
+  "label": "3disappear",
+  "swfFrames": [
+   261,
+   287
+  ],
+  "cells": 27,
+  "fw": 136,
+  "fh": 115,
+  "mirror": true,
+  "offset3x": [
+   44,
+   45
+  ],
+  "silhouetteIoU": 0.9988,
+  "minFrameIoU": 0.9975,
+  "drift": [],
+  "status": "ok",
+  "hires": "assets/sprites/kitties/tigger/kitty-disappear@3x.webp",
+  "bytes": 157364
  }
 }

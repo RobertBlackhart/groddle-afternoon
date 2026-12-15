@@ -15,17 +15,18 @@
  * Solo, and anywhere but a home street, nothing here draws.
  *
  * QA: canvas data petCat (own|visit:name:state, '' when none here), petCatLast; window.groddlePetCat in
- * multiplayer: state(), verbs(), run(verb), name(value), reload().
+ * multiplayer (or ?petcatdemo=tigger in solo QA preview): state(), verbs(), run(verb), name(value),
+ * skin(value), reload().
  */
-import { createMinnAccount } from '../minn-account.js?v=d568a3ac';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a3bf780d';
+import { createMinnAccount } from '../minn-account.js?v=3da41bad';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=07724d8a';
 import { followPath, kittyWalkAt, walkerSpan } from '../street-creatures.js?v=625777c8';
 import { nearestSurfaceY } from '../walk-surface.js?v=d766de7d';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { KITTY_ID, KITTY_MOTION, KITTY_PET, createKitty, petKitty, rollScare, sanitizeKittyName } from '../heli-kitties.js?v=e4af4096';
-import { KITTY_SHEETS, openKittyNameCard, sharedKittyFloorY } from './heli-kitties-feature.js?v=2989d02d';
+import { KITTY_SHEETS, openKittyNameCard, sharedKittyFloorY } from './heli-kitties-feature.js?v=8adc2a90';
 import {
   PET_CAT_FEATURE_ID,
   PET_CAT_NAME_WORD,
@@ -38,7 +39,8 @@ import {
   petCatSeed,
   petCatSpotX,
   petCatVerbs,
-} from '../pet-cat.js?v=73d0ca2f';
+  sanitizePetCatSkin,
+} from '../pet-cat.js?v=290c37fd';
 
 const KITTY_SCALE = 0.86;
 const LOOP_CLIPS = new Set(['3fly', '3sleep', '3chew', '3jump']);
@@ -47,18 +49,44 @@ const HOP_PX = 60;
 /** How often the home street under the player is looked at again (the house moves when the street grows). */
 const LOOK_EVERY_MS = 500;
 
+const TIGGER_DIR = 'assets/sprites/kitties/tigger/';
+const tiggerSheet = (name, cols, frames, first = 0) => Object.freeze({ path: `${TIGGER_DIR}kitty-${name}.webp`, fw: 136, fh: 115, cols, frames, first });
+
+/** Pixel-aligned Tigger tortoiseshell sheets (136×115, same clip layout as KITTY_SHEETS). */
+export const TIGGER_KITTY_SHEETS = Object.freeze({
+  '3appear': tiggerSheet('appear', 7, 46, 1),
+  '3fly': tiggerSheet('fly', 7, 20),
+  '3sleepStart': tiggerSheet('sleepStart', 7, 26),
+  '3sleep': tiggerSheet('sleep', 7, 57),
+  '3blink': tiggerSheet('blink', 5, 5),
+  '3happy': tiggerSheet('happy', 7, 38),
+  '3chew': tiggerSheet('chew', 5, 15),
+  '3jump': tiggerSheet('jump', 6, 16),
+  '3hitBall': tiggerSheet('hitBall', 5, 9),
+  '3disappear': tiggerSheet('disappear', 7, 26),
+});
+
+export function sheetsFor(skin) {
+  return sanitizePetCatSkin(skin) === 'tigger' ? TIGGER_KITTY_SHEETS : KITTY_SHEETS;
+}
+
 let loader = null;
 let account = null;
 let online = null; // { client, stop }
 let place = null; // petCatPlace of the home street drawn for
-let cat = null; // { name } the site's
-let entity = null; // { kitty, sprite, target, clip, home, seed, ... }
+let cat = null; // { name, skin } the site's
+let entity = null; // { kitty, sprite, target, clip, skin, home, seed, ... }
 let asking = 0;
 let lookedAt = 0;
 let lastAction = '';
+let demoMode = false;
 
 function multiplayer(engine) {
   return engine?.mode === 'multiplayer';
+}
+
+function demoParam(engine) {
+  return String(engine?.param?.('petcatdemo') || '').trim().toLowerCase();
 }
 
 function accountFor() {
@@ -97,11 +125,12 @@ function clearCat(engine) {
   entity = null;
 }
 
-function setClip(e, clip) {
-  if (e.clip === clip || !e.sprite || e.sprite.destroyed) return;
+function setClip(e, clip, force = false) {
+  if ((!force && e.clip === clip) || !e.sprite || e.sprite.destroyed) return;
+  const sheets = sheetsFor(e.skin);
   let frames = [];
   try {
-    frames = loader.clip(KITTY_SHEETS[clip] || KITTY_SHEETS['3fly']);
+    frames = loader.clip(sheets[clip] || sheets['3fly']);
   } catch {
     // No picture to switch to yet (a sheet that cannot load): the clip shown holds and the next tick asks again.
   }
@@ -113,11 +142,32 @@ function setClip(e, clip) {
   e.sprite.gotoAndPlay(0);
 }
 
+/** Hot-swap the live sprite's sheets when the cat's coat changes. */
+function applySkin(e, nextSkin) {
+  const skin = sanitizePetCatSkin(nextSkin);
+  if (!e || e.skin === skin) return Promise.resolve();
+  e.skin = skin;
+  const sheets = sheetsFor(skin);
+  setClip(e, e.clip || '3fly', true);
+  return Promise.resolve()
+    .then(() => loader?.loadAll(Object.values(sheets)))
+    .catch(() => null)
+    .then(() => {
+      if (entity === e && e.skin === skin) setClip(e, e.clip || '3fly', true);
+    });
+}
+
 /** Its walk on this street: the run of floor from its spot beside the house (as a shared street kitty's). */
 function homeFor(engine, p) {
   const worldW = Number(engine.worldW) || 0;
-  const x0 = petCatSpotX(p.houseX, worldW);
-  const y0 = nearestSurfaceY(engine.platforms, x0, Number(engine.groundY) || 0) ?? (Number(engine.groundY) || 0);
+  const x0 = p.demo ? p.x0 : petCatSpotX(p.houseX, worldW);
+  const y0 = nearestSurfaceY(engine.platforms, x0, Number(p.demo ? p.y0 : engine.groundY) || 0) ?? (Number(engine.groundY) || 0);
+  if (p.demo) {
+    const span = walkerSpan(engine.platforms, x0, y0, { worldW, up: 40, down: 70, edge: KITTY_MOTION.edgeInset });
+    const l = Math.max(span.l, x0 - 200);
+    const r = Math.min(span.r, x0 + 200);
+    return { l: Math.min(l, x0), r: Math.max(r, x0), x0, y0, dir: -1 };
+  }
   const span = walkerSpan(engine.platforms, x0, y0, { worldW, up: 40, down: 70, edge: KITTY_MOTION.edgeInset });
   return { l: span.l, r: span.r, x0, y0, dir: -1 };
 }
@@ -133,14 +183,18 @@ function build(engine, p) {
   const home = homeFor(engine, p);
   const seed = petCatSeed(p.owner);
   const at = kittyWalkAt(home, clockNow(engine), seed);
-  const kitty = createKitty({ key: `cat:${p.owner}`, x: at.x, y: home.y0, name: cat?.name || '' });
-  const frames = loader.frames(KITTY_SHEETS['3appear']);
+  const startX = p.demo ? home.x0 : at.x;
+  const kitty = createKitty({ key: `cat:${p.owner}`, x: startX, y: home.y0, name: cat?.name || '' });
+  const skin = sanitizePetCatSkin(cat?.skin);
+  const sheets = sheetsFor(skin);
+  const startClip = p.demo ? '3fly' : '3appear';
+  const frames = loader.frames(sheets[startClip]);
   const spr = new PIXI.AnimatedSprite(frames.length ? frames : [PIXI.Texture.EMPTY]);
   spr.anchor.set(0.57, 0.92);
   spr.zIndex = itemZ(KITTY_ID, 3);
   spr._worldHitW = 62;
   spr._worldHitH = 92;
-  spr.loop = false;
+  spr.loop = LOOP_CLIPS.has(startClip);
   spr.animationSpeed = pixiSpeed(30);
   spr.play();
   engine.entityLayer.addChild(spr);
@@ -154,7 +208,22 @@ function build(engine, p) {
     petCat: p.owner,
     state: {},
   });
-  entity = { kitty, sprite: spr, target, clip: '3appear', home, seed, path: { lag: 0, holdEnd: 0 }, appearUntil: Date.now() + KITTY_MOTION.appearMs, sleepUntil: 0, sleepStartUntil: 0, hopAt: 0, hopY: 0, colliding: false };
+  entity = {
+    kitty,
+    sprite: spr,
+    target,
+    clip: startClip,
+    skin,
+    home,
+    seed,
+    path: { lag: 0, holdEnd: 0 },
+    appearUntil: p.demo ? 0 : Date.now() + KITTY_MOTION.appearMs,
+    sleepUntil: 0,
+    sleepStartUntil: 0,
+    hopAt: 0,
+    hopY: 0,
+    colliding: false,
+  };
   draw(entity);
 }
 
@@ -171,10 +240,12 @@ function ask(engine, p) {
       } else if (entity) {
         entity.kitty.name = cat.name;
         entity.target.label = petCatLabel(cat);
+        if (entity.skin !== cat.skin) applySkin(entity, cat.skin);
       } else {
         // Its sheets first; a sheet that cannot load still draws the cat (its clip asks again, setClip).
+        const sheets = sheetsFor(cat.skin);
         return Promise.resolve()
-          .then(() => loader.loadAll(Object.values(KITTY_SHEETS)))
+          .then(() => loader.loadAll(Object.values(sheets)))
           .catch(() => null)
           .then(() => {
             if (mine === asking && place?.key === p.key && cat && !entity) build(engine, p);
@@ -186,6 +257,31 @@ function ask(engine, p) {
     })
     .catch((err) => {
       if (mine === asking) lastAction = `error:${err?.status ?? ''}`;
+      publish(engine);
+    });
+}
+
+/** Solo QA preview (?petcatdemo=tigger|classic): spawns a local pet cat beside the player. */
+function setupDemo(engine) {
+  const raw = demoParam(engine);
+  if (!raw || multiplayer(engine)) return;
+  const pl = engine.player;
+  if (!pl) return;
+  const skin = raw === 'tigger' ? 'tigger' : '';
+  const x0 = Math.round(Math.min((Number(engine.worldW) || 1200) - 140, pl.x + 120));
+  const y0 = nearestSurfaceY(engine.platforms, x0, pl.y) ?? pl.y;
+  const p = { key: `demo:${skin}`, owner: 1, own: true, houseX: pl.x, x0, y0, demo: true };
+  clearCat(engine);
+  place = p;
+  cat = { name: skin === 'tigger' ? 'Tigger' : 'Whiskers', skin };
+  demoMode = true;
+  const mine = ++asking;
+  const sheets = sheetsFor(skin);
+  Promise.resolve()
+    .then(() => loader.loadAll(Object.values(sheets)))
+    .catch(() => null)
+    .then(() => {
+      if (mine === asking && place?.key === p.key && cat && !entity) build(engine, p);
       publish(engine);
     });
 }
@@ -311,23 +407,50 @@ async function nameCat(engine, value) {
     publish(engine);
     return false;
   }
-  let answer;
-  try {
-    answer = await accountFor().namePetCat(name);
-  } catch (err) {
-    engine.toast?.(err?.message || T.failed, 2600);
-    lastAction = `name:error:${err?.status ?? ''}`;
-    publish(engine);
-    return false;
+  let answer = null;
+  if (!p.demo) {
+    try {
+      answer = await accountFor().namePetCat(name);
+    } catch (err) {
+      engine.toast?.(err?.message || T.failed, 2600);
+      lastAction = `name:error:${err?.status ?? ''}`;
+      publish(engine);
+      return false;
+    }
   }
   if (place?.key !== p.key || !entity) return false;
-  cat = normalizePetCat(answer) || { name };
+  cat = normalizePetCat(answer) || { name, skin: sanitizePetCatSkin(cat?.skin) };
   entity.kitty.name = cat.name;
   entity.target.label = petCatLabel(cat);
   online?.client?.emote?.(PET_CAT_NAME_WORD);
   engine.say?.(entity.target, `And they shall call me "${filterText(cat.name)}"`, 5000, { exact: true });
   engine.pushActivity?.(T.named(filterText(cat.name)));
   lastAction = `named:${cat.name}`;
+  publish(engine);
+  return true;
+}
+
+/** The owner toggles or sets their cat's coat: through the site, then the street re-reads it. */
+async function skinCat(engine, value) {
+  const p = place;
+  if (!entity || !p?.own) return false;
+  const nextSkin = value === undefined ? (sanitizePetCatSkin(cat?.skin) === 'tigger' ? '' : 'tigger') : sanitizePetCatSkin(value);
+  let answer = null;
+  if (!p.demo) {
+    try {
+      answer = await accountFor().skinPetCat(nextSkin);
+    } catch (err) {
+      engine.toast?.(err?.message || T.skinFailed, 2600);
+      lastAction = `skin:error:${err?.status ?? ''}`;
+      publish(engine);
+      return false;
+    }
+  }
+  if (place?.key !== p.key || !entity) return false;
+  cat = normalizePetCat(answer) || { name: cat?.name || '', skin: nextSkin };
+  await applySkin(entity, cat.skin);
+  online?.client?.emote?.(PET_CAT_NAME_WORD);
+  lastAction = `skin:${cat.skin || 'classic'}`;
   publish(engine);
   return true;
 }
@@ -339,13 +462,29 @@ function publish(engine) {
 }
 
 function qa(engine) {
-  if (typeof window === 'undefined' || !multiplayer(engine)) return;
+  if (typeof window === 'undefined' || (!multiplayer(engine) && !demoParam(engine))) return;
   window.groddlePetCat = {
-    state: () => ({ place, cat, drawn: Boolean(entity), name: entity?.kitty.name ?? null, kittyState: entity?.kitty.state ?? null, x: entity ? Math.round(entity.kitty.x) : null, label: entity?.target.label ?? null, lastAction }),
+    state: () => ({
+      place,
+      cat,
+      drawn: Boolean(entity),
+      name: entity?.kitty.name ?? null,
+      skin: entity?.skin ?? null,
+      kittyState: entity?.kitty.state ?? null,
+      clip: entity?.clip ?? null,
+      x: entity ? Math.round(entity.kitty.x) : null,
+      label: entity?.target.label ?? null,
+      lastAction,
+    }),
     verbs: () => (entity ? petCatFeature.verbsFor(entity.target, engine) : []),
     run: (verb) => (entity ? petCatFeature.runVerb(entity.target, verb, engine) : false),
     name: (value) => nameCat(engine, value),
+    skin: (value) => skinCat(engine, value),
     reload: () => {
+      if (demoMode) {
+        setupDemo(engine);
+        return;
+      }
       place = null;
       look(engine);
     },
@@ -356,30 +495,38 @@ export const petCatFeature = {
   id: PET_CAT_FEATURE_ID,
 
   init(engine) {
-    if (!multiplayer(engine)) return;
+    if (!multiplayer(engine) && !demoParam(engine)) return;
     loader = createSheetLoader(engine.PIXI);
     qa(engine);
   },
 
   onStreetEnter(street, engine) {
-    if (!multiplayer(engine)) return;
-    lookedAt = 0;
-    look(engine);
+    if (multiplayer(engine)) {
+      lookedAt = 0;
+      look(engine);
+    } else if (demoParam(engine)) {
+      if (!loader) loader = createSheetLoader(engine.PIXI);
+      qa(engine);
+      setupDemo(engine);
+    }
   },
 
   onStreetClear(engine) {
     clearCat(engine);
     place = null;
     cat = null;
+    demoMode = false;
     asking += 1;
   },
 
   onTick(dtMs, now, engine) {
-    if (!multiplayer(engine) || !loader) return;
-    const t = Date.now();
-    if (t - lookedAt >= LOOK_EVERY_MS) {
-      lookedAt = t;
-      look(engine);
+    if (!loader || (!multiplayer(engine) && !demoMode)) return;
+    if (multiplayer(engine)) {
+      const t = Date.now();
+      if (t - lookedAt >= LOOK_EVERY_MS) {
+        lookedAt = t;
+        look(engine);
+      }
     }
     if (!entity) return;
     step(engine, entity, dtMs);
@@ -395,7 +542,7 @@ export const petCatFeature = {
   runVerb(target, verbId, engine) {
     if (!entity || target !== entity.target) return false;
     const own = place?.own === true;
-    // A visitor never names or renames it, whatever they know (ours: the owner's own pet).
+    // A visitor never names, renames, or re-skins it, whatever they know (ours: the owner's own pet).
     if (!petCatMayRun(verbId, { own })) {
       engine.toast?.(T.notYours, 2200);
       lastAction = `refused:${verbId}`;
@@ -403,6 +550,7 @@ export const petCatFeature = {
       return true;
     }
     if (verbId === 'pet') pet(engine);
+    else if (verbId === 'skin') skinCat(engine);
     else openKittyNameCard(verbId === 'name' ? 'Name Me!' : 'Rename Me!', entity.kitty.name || '', (value) => nameCat(engine, value));
     return true;
   },
@@ -419,6 +567,7 @@ export const petCatFeature = {
     place = null;
     cat = null;
     entity = null;
+    demoMode = false;
     asking = 0;
     lookedAt = 0;
     lastAction = '';
@@ -429,5 +578,9 @@ export const petCatFeature = {
   /** Tests: the Name Me! card answered with `value` (the card itself is heli-kitties-feature's). */
   _name(engine, value) {
     return nameCat(engine, value);
+  },
+  /** Tests: toggle or set the cat's coat. */
+  _skin(engine, value) {
+    return skinCat(engine, value);
   },
 };

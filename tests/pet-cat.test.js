@@ -25,6 +25,7 @@ import { KITTY_PET, kittyLabel, sanitizeKittyName } from '../public/js/heli-kitt
 import { OVERLAY_EMOTES } from '../public/js/realtime-client.js?v=25e14d6c';
 import {
   PET_CAT_NAME_WORD,
+  PET_CAT_SKINS,
   PET_CAT_TEXT,
   PET_CAT_WORD,
   normalizePetCat,
@@ -34,8 +35,10 @@ import {
   petCatSeed,
   petCatSpotX,
   petCatVerbs,
-} from '../public/js/pet-cat.js?v=73d0ca2f';
-import { petCatFeature as ownerCopy } from '../public/js/features/pet-cat-feature.js?fresh=owner';
+  sanitizePetCatSkin,
+} from '../public/js/pet-cat.js?v=290c37fd';
+import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=bf83002f';
+import { TIGGER_KITTY_SHEETS, petCatFeature as ownerCopy } from '../public/js/features/pet-cat-feature.js?fresh=owner';
 import { petCatFeature as visitorCopy } from '../public/js/features/pet-cat-feature.js?fresh=visitor';
 
 const root = join(import.meta.dirname, '..');
@@ -47,19 +50,22 @@ const settle = async () => {
 };
 
 describe('who may name it, and what the menu offers (js/pet-cat.js)', () => {
-  it('the owner names an unnamed cat and renames a named one, always, with no skill', () => {
-    assert.deepEqual(petCatVerbs(null, { own: true }).map((v) => [v.id, v.enabled]), [['pet', true], ['name', true]]);
-    assert.deepEqual(petCatVerbs({ name: 'Biscuit' }, { own: true }).map((v) => [v.id, v.enabled]), [['pet', true], ['rename', true]]);
-    assert.ok(petCatMayRun('name', { own: true }) && petCatMayRun('rename', { own: true }) && petCatMayRun('pet', { own: true }));
+  it('the owner names an unnamed cat, renames a named one, and may toggle the Tigger coat', () => {
+    assert.deepEqual(petCatVerbs(null, { own: true }).map((v) => [v.id, v.enabled]), [['pet', true], ['name', true], ['skin', true]]);
+    assert.deepEqual(petCatVerbs({ name: 'Biscuit' }, { own: true }).map((v) => [v.id, v.enabled]), [['pet', true], ['rename', true], ['skin', true]]);
+    assert.equal(petCatVerbs({ name: 'Biscuit', skin: '' }, { own: true }).find((v) => v.id === 'skin').label, 'tigger coat');
+    assert.equal(petCatVerbs({ name: 'Tigger', skin: 'tigger' }, { own: true }).find((v) => v.id === 'skin').label, 'classic coat');
+    assert.ok(petCatMayRun('name', { own: true }) && petCatMayRun('rename', { own: true }) && petCatMayRun('pet', { own: true }) && petCatMayRun('skin', { own: true }));
   });
 
-  it('a visitor may pet it, never name it: a named cat\'s Rename greyed out with the reason, no Name at all', () => {
+  it('a visitor may pet it, never name it or change its coat: a named cat\'s Rename greyed out, no Name or skin at all', () => {
     assert.deepEqual(petCatVerbs(null, { own: false }).map((v) => v.id), ['pet']);
+    assert.deepEqual(petCatVerbs({ name: 'Tigger', skin: 'tigger' }, { own: false }).map((v) => v.id), ['pet', 'rename']);
     const rename = petCatVerbs({ name: 'Biscuit' }, { own: false }).find((v) => v.id === 'rename');
     assert.equal(rename.enabled, false);
     assert.equal(rename.reason, PET_CAT_TEXT.notYours);
     assert.ok(petCatMayRun('pet', { own: false }));
-    assert.ok(!petCatMayRun('name', { own: false }) && !petCatMayRun('rename', { own: false }));
+    assert.ok(!petCatMayRun('name', { own: false }) && !petCatMayRun('rename', { own: false }) && !petCatMayRun('skin', { own: false }));
     assert.equal(petCatVerbs({ name: 'B' }, { own: false, flying: true })[0].enabled, false);
   });
 
@@ -70,11 +76,30 @@ describe('who may name it, and what the menu offers (js/pet-cat.js)', () => {
     assert.equal(petCatLabel({ name: 'fuck kitty' }), 'A Heli Kitty Named #!@$ kitty');
   });
 
-  it('the site\'s answer is cleaned as a Heli Kitty\'s name (sanitizeKittyName); none is null', () => {
+  it('the site\'s answer is cleaned as a Heli Kitty\'s name and skin; none is null', () => {
+    assert.deepEqual(PET_CAT_SKINS, ['', 'tigger']);
+    assert.equal(sanitizePetCatSkin('tigger'), 'tigger');
+    assert.equal(sanitizePetCatSkin(' TIGGER '), 'tigger');
+    assert.equal(sanitizePetCatSkin('calico'), '');
+    assert.equal(sanitizePetCatSkin(null), '');
     assert.equal(normalizePetCat({ cat: null }), null);
     assert.equal(normalizePetCat({}), null);
-    assert.deepEqual(normalizePetCat({ cat: { name: 'Mr. Whiskers <b>' } }), { name: 'Mr Whiskers b' });
+    assert.deepEqual(normalizePetCat({ cat: { name: 'Mr. Whiskers <b>' } }), { name: 'Mr Whiskers b', skin: '' });
+    assert.deepEqual(normalizePetCat({ cat: { name: 'Tigger', skin: 'tigger' } }), { name: 'Tigger', skin: 'tigger' });
+    assert.deepEqual(normalizePetCat({ cat: { name: 'Tigger', skin: 'unknown' } }), { name: 'Tigger', skin: '' });
     assert.equal(normalizePetCat({ cat: { name: 'x'.repeat(40) } }).name.length, 32);
+  });
+
+  it('all 10 Tigger @1x and @3x spritesheets exist on disk and are registered in HIRES_SPRITES', () => {
+    const sheets = Object.values(TIGGER_KITTY_SHEETS);
+    assert.equal(sheets.length, 10);
+    for (const s of sheets) {
+      const full1x = join(root, 'public', s.path);
+      const hires = HIRES_SPRITES.get(s.path);
+      assert.ok(existsSync(full1x), `missing 1x sheet: ${s.path}`);
+      assert.ok(hires, `not registered in HIRES_SPRITES: ${s.path}`);
+      assert.ok(existsSync(join(root, 'public', hires)), `missing 3x sheet: ${hires}`);
+    }
   });
 
   it('its spot is beside the house, on the street; one seed per owner', () => {
@@ -95,7 +120,7 @@ describe('who may name it, and what the menu offers (js/pet-cat.js)', () => {
 
 // —— The feature, an owner's game and a visitor's on one street ——
 const PIXI = { AnimatedSprite: Display, Texture: { EMPTY: {} } };
-const site = { cats: new Map(), asks: [], names: [] };
+const site = { cats: new Map(), asks: [], names: [], skins: [] };
 function fakeAccount(me) {
   return {
     async petCat(owner) {
@@ -106,7 +131,15 @@ function fakeAccount(me) {
     async namePetCat(name) {
       site.names.push([me, name]);
       if (!site.cats.has(me)) throw Object.assign(new Error('You do not have a pet cat.'), { status: 404 });
-      site.cats.set(me, { name: sanitizeKittyName(name) });
+      const prev = site.cats.get(me);
+      site.cats.set(me, { ...prev, name: sanitizeKittyName(name) });
+      return { cat: { ...site.cats.get(me) } };
+    },
+    async skinPetCat(skin) {
+      site.skins.push([me, skin]);
+      if (!site.cats.has(me)) throw Object.assign(new Error('You do not have a pet cat.'), { status: 404 });
+      const prev = site.cats.get(me);
+      site.cats.set(me, { ...prev, skin: sanitizePetCatSkin(skin) });
       return { cat: { ...site.cats.get(me) } };
     },
   };
@@ -282,7 +315,7 @@ describe('an owner and a visitor on the owner\'s home street', () => {
   it('the owner names it with no Animal Kinship V; the site keeps it and the visitor reads it again', async () => {
     assert.ok(!owner.learnedSkills.includes('animalkinship_5'));
     const verbs = ownerCopy.verbsFor(ownerCopy._state().entity.target, owner);
-    assert.deepEqual(verbs.map((v) => v.id), ['pet', 'name']);
+    assert.deepEqual(verbs.map((v) => v.id), ['pet', 'name', 'skin']);
     assert.equal(await ownerCopy._name(owner, 'Biscuit the 2nd!'), true);
     assert.deepEqual(site.cats.get(OWNER), { name: 'Biscuit the 2nd' });
     assert.equal(ownerCopy._state().entity.target.label, 'A Heli Kitty Named Biscuit the 2nd');
@@ -294,7 +327,30 @@ describe('an owner and a visitor on the owner\'s home street', () => {
     assert.equal(await ownerCopy._name(owner, 'Mochi'), true);
     await settle();
     assert.equal(visitorCopy._state().entity.kitty.name, 'Mochi');
-    assert.deepEqual(ownerCopy.verbsFor(ownerCopy._state().entity.target, owner).map((v) => v.id), ['pet', 'rename']);
+    assert.deepEqual(ownerCopy.verbsFor(ownerCopy._state().entity.target, owner).map((v) => v.id), ['pet', 'rename', 'skin']);
+  });
+
+  it('the owner flips to Tigger coat live and visitors re-fetch and see Tigger too; visitors cannot flip coat', async () => {
+    const ot = ownerCopy._state().entity.target;
+    const vt = visitorCopy._state().entity.target;
+    assert.equal(ownerCopy._state().entity.skin, '');
+    assert.equal(visitorCopy._state().entity.skin, '');
+    // Visitor cannot run skin verb
+    const skinsBefore = site.skins.length;
+    visitorCopy.runVerb(vt, 'skin', visitor);
+    assert.equal(site.skins.length, skinsBefore);
+    assert.equal(visitorCopy._state().lastAction, 'refused:skin');
+    // Owner flips to Tigger
+    assert.equal(await ownerCopy._skin(owner, 'tigger'), true);
+    assert.equal(ownerCopy._state().entity.skin, 'tigger');
+    assert.equal(ownerCopy.verbsFor(ot, owner).find((v) => v.id === 'skin').label, 'classic coat');
+    await settle();
+    assert.equal(visitorCopy._state().entity.skin, 'tigger');
+    // Flip back via runVerb toggle
+    ownerCopy.runVerb(ot, 'skin', owner);
+    await settle();
+    assert.equal(ownerCopy._state().entity.skin, '');
+    assert.equal(visitorCopy._state().entity.skin, '');
   });
 
   it('a visitor never names it, Animal Kinship V or not: Rename greyed out, and refused if run', () => {

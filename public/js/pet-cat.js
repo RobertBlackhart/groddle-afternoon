@@ -24,9 +24,18 @@ import { KITTY_LABEL, kittyLabel, sanitizeKittyName } from './heli-kitties.js?v=
 
 export const PET_CAT_FEATURE_ID = 'pet-cat';
 
+/** Supported pet cat coats: '' is Tiny Speck's classic grey tabby, 'tigger' is the tortoiseshell coat. */
+export const PET_CAT_SKINS = Object.freeze(['', 'tigger']);
+
+/** PURE: clean a pet cat skin id ('' for classic, 'tigger' for Tigger tortoiseshell). */
+export function sanitizePetCatSkin(value) {
+  const s = String(value ?? '').trim().toLowerCase();
+  return PET_CAT_SKINS.includes(s) ? s : '';
+}
+
 /** The emote word a pet sends on the street (realtime-client OVERLAY_EMOTES): the others' copies curl up. */
 export const PET_CAT_WORD = 'pet_cat';
-/** The emote word the owner's game sends after a rename: everyone else there reads the name again. */
+/** The emote word the owner's game sends after a rename or coat change: everyone else there reads the cat again. */
 export const PET_CAT_NAME_WORD = 'pet_cat_name';
 
 /** Its spot: this far right of the house (left when the street ends first), on the floor there. */
@@ -40,13 +49,14 @@ export const PET_CAT_TEXT = Object.freeze({
   renameTip: "Change your cat's name",
   named: (name) => `You named your cat "${name}".`,
   failed: 'The name did not save. Try again in a moment.',
+  skinFailed: 'The coat did not save. Try again in a moment.',
 });
 
 /** PURE: the site's answer (groddle/v1/pet-cat/<id>) as the cat, or null for none. */
 export function normalizePetCat(answer) {
   const cat = answer?.cat;
   if (!cat || typeof cat !== 'object') return null;
-  return { name: sanitizeKittyName(cat.name) };
+  return { name: sanitizeKittyName(cat.name), skin: sanitizePetCatSkin(cat.skin) };
 }
 
 /** PURE: the menu's title: "A Heli Kitty Named <name>", or "Heli Kitty" unnamed. */
@@ -56,20 +66,31 @@ export function petCatLabel(cat) {
 
 /**
  * PURE: the cat's verbs for the one at it. Pet for anyone (not while it is in the air); Name (unnamed) or
- * Rename (named) for its owner, always on, no skill asked; a visitor sees a named cat's Rename greyed out
- * with the reason and no Name at all (as a Heli Kitty you may not name: kittyVerbs).
+ * Rename (named) and the coat toggle ('skin') for its owner, always on, no skill asked; a visitor sees a
+ * named cat's Rename greyed out with the reason and never Name or coat toggle.
  */
 export function petCatVerbs(cat, { own = false, flying = false } = {}) {
   const verbs = [{ id: 'pet', label: 'pet', tooltip: 'Pet the kitty', enabled: !flying, reason: flying ? 'This kitty is up in the air.' : '', energy: 4 }];
-  if (own) verbs.push(cat?.name ? { id: 'rename', label: 'rename', tooltip: PET_CAT_TEXT.renameTip, enabled: true, reason: '' } : { id: 'name', label: 'name', tooltip: PET_CAT_TEXT.nameTip, enabled: true, reason: '' });
-  else if (cat?.name) verbs.push({ id: 'rename', label: 'rename', tooltip: "Change this kitty's name", enabled: false, reason: PET_CAT_TEXT.notYours });
+  if (own) {
+    verbs.push(cat?.name ? { id: 'rename', label: 'rename', tooltip: PET_CAT_TEXT.renameTip, enabled: true, reason: '' } : { id: 'name', label: 'name', tooltip: PET_CAT_TEXT.nameTip, enabled: true, reason: '' });
+    const tigger = sanitizePetCatSkin(cat?.skin) === 'tigger';
+    verbs.push({
+      id: 'skin',
+      label: tigger ? 'classic coat' : 'tigger coat',
+      tooltip: tigger ? 'Switch back to the classic grey tabby coat' : 'Switch to the Tigger tortoiseshell coat',
+      enabled: true,
+      reason: '',
+    });
+  } else if (cat?.name) {
+    verbs.push({ id: 'rename', label: 'rename', tooltip: "Change this kitty's name", enabled: false, reason: PET_CAT_TEXT.notYours });
+  }
   return verbs;
 }
 
-/** PURE: whether `verbId` is one the one at the cat may run (a visitor's rename or name never). */
+/** PURE: whether `verbId` is one the one at the cat may run (a visitor's rename, name or skin never). */
 export function petCatMayRun(verbId, { own = false } = {}) {
   if (verbId === 'pet') return true;
-  return own && (verbId === 'name' || verbId === 'rename');
+  return own && (verbId === 'name' || verbId === 'rename' || verbId === 'skin');
 }
 
 /** PURE: the seed every page rolls the cat's pauses from: its owner's id. */

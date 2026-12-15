@@ -289,9 +289,10 @@ export function createMinnAccount(opts = {}) {
     },
 
     /**
-     * The staff pet cat (groddle-afternoon-site src/PetCat.php): petCat(owner) answers { cat: { name } | null }
+     * The staff pet cat (groddle-afternoon-site src/PetCat.php): petCat(owner) answers { cat: { name, skin } | null }
      * (none unless the owner is an administrator who keeps one); namePetCat(name) names your own and answers
-     * { cat: { name } }, throwing with the site's words when you keep none or nothing is left of the name.
+     * { cat: { name, skin } }, throwing with the site's words when you keep none or nothing is left of the name;
+     * skinPetCat(skin) switches your cat's coat ('' or 'tigger') and answers { cat: { name, skin } }.
      */
     async petCat(owner) {
       return buddyCall('Loading the cat', `pet-cat/${Math.max(0, Math.floor(Number(owner) || 0))}`);
@@ -299,6 +300,10 @@ export function createMinnAccount(opts = {}) {
 
     async namePetCat(name) {
       return buddyCall('Naming your cat', 'pet-cat/name', { method: 'POST', body: { name: String(name || '') } });
+    },
+
+    async skinPetCat(skin) {
+      return buddyCall("Changing your cat's coat", 'pet-cat/skin', { method: 'POST', body: { skin: String(skin || '') } });
     },
 
     /**
