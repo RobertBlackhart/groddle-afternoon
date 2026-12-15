@@ -76,6 +76,7 @@ let mpWired = false;
 let qaStarted = false;
 let hashChecked = false;
 let selectedIdx = -1;
+let prepEditing = true;
 let undoStack = [];
 let redoStack = [];
 let activeTab = 'Ceiling';
@@ -1021,13 +1022,14 @@ function drawRoomDecor(engine) {
   const b = venueId === 'staff_room' ? EVENT_STAFF_BOUNDS : EVENT_HALL_BOUNDS;
   const floorY = (venueId === 'staff_room' ? INTERROGATION_FLOOR_Y : EVENT_HALL_FLOOR_Y) - b.t;
   const prepMode = ev.phase === 'prep' && isHost(engine, ev);
+  const showHandles = prepMode && prepEditing;
 
   // Draw all decor pieces
   const pieces = ev.decor?.pieces || [];
   pieces.forEach((row, idx) => {
     const def = EVENT_PIECES[row.piece];
     if (!def) return;
-    if (def.isGame === 'radio' && !prepMode) return;
+    if (def.isGame === 'radio' && !showHandles) return;
 
     const pos = piecePosition(def, row, venueId);
     const holder = new PIXI.Container();
@@ -1084,7 +1086,7 @@ function drawRoomDecor(engine) {
       }
     }
 
-    if (prepMode) {
+    if (showHandles) {
       const box = new PIXI.Graphics();
       const topY = pos.anchorY === 0 ? 0 : pos.anchorY === 0.5 ? -def.h / 2 : -def.h;
       const isSel = idx === selectedIdx;
@@ -1105,7 +1107,7 @@ function drawRoomDecor(engine) {
     roomLayer.addChild(holder);
     decorSprites.push({ holder, def, row, idx, baseX: pos.x });
 
-    if (!prepMode && (def.isGame === 'race' || def.isGame === 'crowns')) {
+    if (!showHandles && (def.isGame === 'race' || def.isGame === 'crowns')) {
       const gt = makeRoomHitbox(engine, PIXI, {
         classId: GAME_CLASS,
         label: def.label,
@@ -1297,13 +1299,24 @@ function openSwapCard(engine, idx) {
   document.body.append(swapCard);
 }
 
+function togglePrepEditing(engine, on = !prepEditing) {
+  prepEditing = Boolean(on);
+  if (!prepEditing) {
+    selectedIdx = -1;
+    closePopovers();
+  }
+  drawRoomDecor(engine);
+  renderTray(engine);
+  renderHud(engine);
+}
+
 function hideTray() {
   if (trayEl) trayEl.hidden = true;
 }
 
 function renderTray(engine) {
   if (typeof document === 'undefined') return;
-  const show = Boolean(activeEv && here(engine) && activeEv.phase === 'prep' && isHost(engine, activeEv));
+  const show = Boolean(activeEv && here(engine) && activeEv.phase === 'prep' && isHost(engine, activeEv) && prepEditing);
   if (!show) {
     hideTray();
     return;
@@ -1333,7 +1346,15 @@ function renderTray(engine) {
       text: t,
       onclick: () => { activeTab = t; renderTray(engine); },
     })),
-    el('span', { class: 'hev-tray-meta', text: `${count} of ${EVENT_MAX_DECOR} pieces · click a dashed spot to swap or move` }),
+    el('span', { class: 'hev-tray-meta', text: `${count} of ${EVENT_MAX_DECOR} pieces · click a spot to swap or move` }),
+    el('button', {
+      type: 'button',
+      class: 'hev-tray-tab',
+      'data-hev-hide-tray': '1',
+      title: 'Hide decor boxes and tray so you can walk around or drop items',
+      text: 'Hide UI',
+      onclick: () => togglePrepEditing(engine, false),
+    }),
   ]);
 
   const itemsWrap = el('div', { class: 'hev-tray-items' });
@@ -1817,15 +1838,24 @@ function renderHud(engine, now = Date.now()) {
   const ev = activeEv;
   if (ev.phase === 'prep' && isHost(engine, ev)) {
     const minsLeft = Math.max(1, Math.ceil(((ev.prepUntil || now) - now) / 60000));
-    const sig = `prep:${minsLeft}:${undoStack.length}:${redoStack.length}`;
+    const sig = `prep:${minsLeft}:${undoStack.length}:${redoStack.length}:${prepEditing ? 1 : 0}`;
     if (hud.sig === sig) return;
     hud.sig = sig;
     hud.bar.className = 'hev-pill';
     hud.bar.replaceChildren(
       el('strong', { text: HOST_EVENT_TEXT.prepBanner }),
       el('span', { class: 'hev-sub', text: HOST_EVENT_TEXT.prepSub(minsLeft) }),
-      el('button', { type: 'button', disabled: !undoStack.length, text: 'Undo', onclick: () => undoDecor(engine) }),
-      el('button', { type: 'button', disabled: !redoStack.length, text: 'Redo', onclick: () => redoDecor(engine) }),
+      el('button', {
+        type: 'button',
+        'data-hev-toggle-ui': '1',
+        title: prepEditing ? 'Hide decor boxes and tray to test the room or place items' : 'Show decor boxes and tray',
+        text: prepEditing ? 'Hide decor UI' : 'Decorate',
+        onclick: () => togglePrepEditing(engine),
+      }),
+      ...(prepEditing ? [
+        el('button', { type: 'button', disabled: !undoStack.length, text: 'Undo', onclick: () => undoDecor(engine) }),
+        el('button', { type: 'button', disabled: !redoStack.length, text: 'Redo', onclick: () => redoDecor(engine) }),
+      ] : []),
       el('button', { type: 'button', class: 'danger', text: 'Cancel event', onclick: () => triggerCancelEvent(engine) }),
       el('button', { type: 'button', class: 'primary', text: 'Send invites', onclick: () => triggerSendInvites(engine) }),
     );
@@ -2126,7 +2156,7 @@ export const hostEventFeature = {
   },
 
   partyRadio(engine) {
-    if (!here(engine) || !activeEv || activeEv.phase === 'prep') return null;
+    if (!here(engine) || !activeEv || (activeEv.phase === 'prep' && prepEditing)) return null;
     const radioPiece = (activeEv.decor?.pieces || []).find((p) => p.piece === 'house_radio');
     if (!radioPiece) return null;
     const b = activeEv.venue === 'staff_room' ? EVENT_STAFF_BOUNDS : EVENT_HALL_BOUNDS;
