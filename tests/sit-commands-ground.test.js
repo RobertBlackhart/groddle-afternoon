@@ -17,7 +17,7 @@ import { POSE_FRAMES, GROUND_SINK, groundRest, solvePose } from '../public/js/av
 import { ANIMS, POSE_STATES, SHEET_FRAMES, poseSheetFor } from '../public/js/avatar-anims.js?v=ac225e19';
 import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=25e14d6c';
 import { expandRig, mergeIdleRig } from '../public/js/avatar-rig.js?v=4bcbfc6e';
-import { SLASH_TEXT, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=404612d9';
+import { SLASH_TEXT, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=2bc68b9c';
 import { commandsGuide, guideCommands } from '../tools/encyclopedia/commands.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
