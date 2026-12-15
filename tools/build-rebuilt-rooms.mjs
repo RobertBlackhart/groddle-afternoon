@@ -101,7 +101,7 @@ import {
   interrogationStreet,
 } from '../public/js/interrogation-room.js?v=f621c3b9';
 import { BDAY_ARRIVE, BDAY_TSID, birthdayIndexEntry, birthdayStreet } from '../public/js/birthday-party.js?v=2505079e';
-import { TESTER_LAB_ARRIVE, TESTER_LAB_TSID, testerLabIndexEntry, testerLabStreet } from '../public/js/tester-lab.js?v=e5596d40';
+import { TESTER_LAB_ARRIVE, TESTER_LAB_TSID, testerLabIndexEntry, testerLabStreet } from '../public/js/tester-lab.js?v=1a28ad7b';
 import {
   EZ_COOKIN_TSID,
   PRACTICE_FLAMINGO,

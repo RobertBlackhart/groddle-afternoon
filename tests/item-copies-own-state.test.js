@@ -34,9 +34,9 @@ import {
   useToolCondition,
 } from '../public/js/tools.js?v=2c6214be';
 import { ITEM_CATALOG, addItem, createInventory, ensureItem, isToolItem, removeItem } from '../public/js/inventory.js?v=222eac99';
-import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=e9b8aa3b';
+import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=ef457f31';
 import { layoutPack, unitPlaces } from '../public/js/pack-slots.js?v=cbb185c4';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=28a01fb5';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=ff542dea';
 import { VENDOR_PROFILES, vendorBuy, vendorSell } from '../public/js/vendor.js?v=bd4cee20';
 import { ensureResourceItems } from '../public/js/resource-nodes.js?v=096852cb';
 import {

@@ -20,7 +20,7 @@
  *   player's game on another device.
  */
 
-import { REPORT_PICTURE, base64Size, pictureSize } from '../reports.js?v=c5102160';
+import { REPORT_PICTURE, base64Size, pictureSize } from '../reports.js?v=fd754f25';
 import { listMailboxMessages, mailSender, normalizeMailboxState } from '../mailbox.js?v=27d31a3a';
 import { addedYouOnly, normalizeList } from '../buddies.js?v=1f136f8a';
 import { letterRow, normalizePlayerMailSlice } from '../player-mail.js?v=41012f73';

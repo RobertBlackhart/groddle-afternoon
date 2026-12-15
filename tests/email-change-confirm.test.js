@@ -16,9 +16,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { createMinnAccountCore } from '../public/js/minn-account-core.js?v=5fcec40d';
+import { createMinnAccountCore } from '../public/js/minn-account-core.js?v=aa712f25';
 import { EMAIL_LINK_COPY, SETTINGS_COPY, emailLinkFrom, emailLinkOutcome, fillCopy, resetLinkFrom, verifyLinkFrom } from '../public/js/account-forms.js?v=683e1475';
-import { GATE_COPY } from '../public/js/online-boot.js?v=d79b8d1e';
+import { GATE_COPY } from '../public/js/online-boot.js?v=2a5e17f5';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 

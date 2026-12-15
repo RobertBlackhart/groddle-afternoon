@@ -14,8 +14,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
-import { REPORT_TEXT, appendReports, createReportsApi, listPath, sortReports } from '../public/js/reports.js?v=c5102160';
-import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=6a3d4118';
+import { REPORT_TEXT, appendReports, createReportsApi, listPath, sortReports } from '../public/js/reports.js?v=fd754f25';
+import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=df453d06';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 
 const root = join(import.meta.dirname, '..');

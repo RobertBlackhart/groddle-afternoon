@@ -27,15 +27,15 @@ import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { Display, fakePixi } from './fake-scene.js';
 import { HOME_PLAQUE, HOUSE_PLAQUES } from '../public/js/house-plaque-art.js?v=7610fb65';
-import { STAFF_PLAQUE, hasStaffPlaque, homePlaqueAt, ownStaffPlaque, ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../public/js/staff-plaque.js?v=313c61fb';
+import { STAFF_PLAQUE, hasStaffPlaque, homePlaqueAt, ownStaffPlaque, ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../public/js/staff-plaque.js?v=de6fbbec';
 import { QUARTER_HOUSES, lotHouseArt } from '../public/js/lot-houses.js?v=e9af4677';
 import { normalizeLots } from '../public/js/quarter.js?v=0311cae8';
-import { apartmentPlateWords } from '../public/js/apartment-name-plate.js?v=2b009918';
-import { normalizeHomeView } from '../public/js/neighbours-mp.js?v=7605decd';
-import { bootDataFrom } from '../public/js/online-boot.js?v=d79b8d1e';
-import { HOUSE_STYLE_IDS, composeHouse, houseBounds, lotHouse, randomHouseConfig } from '../public/js/home-house.js?v=474ad07e';
-import { houseContainer, visitorHomeState } from '../public/js/features/homes-feature.js?v=7f50e7dc';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=ee7223ff';
+import { apartmentPlateWords } from '../public/js/apartment-name-plate.js?v=c7bd9b46';
+import { normalizeHomeView } from '../public/js/neighbours-mp.js?v=c7d9e6f5';
+import { bootDataFrom } from '../public/js/online-boot.js?v=2a5e17f5';
+import { HOUSE_STYLE_IDS, composeHouse, houseBounds, lotHouse, randomHouseConfig } from '../public/js/home-house.js?v=62a06dcb';
+import { houseContainer, visitorHomeState } from '../public/js/features/homes-feature.js?v=f4a8ced5';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=cd9a0353';
 
 const root = join(import.meta.dirname, '..');
 const TSID = 'GQRMM1200BLOCK1'; // Marylpole Mount Quarter, 1200 block (Austin's lot 1205: door_asset_house_large_01)

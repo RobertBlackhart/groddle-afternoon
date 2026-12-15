@@ -33,8 +33,8 @@
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { anchorBottomCentre } from '../sprite-feet.js?v=98e3e44a';
 import { textureFromUrl } from '../textures.js?v=62457266';
-import { homesFeature } from './homes-feature.js?v=7f50e7dc';
-import { INTERIOR } from '../home-decor.js?v=96caa10d';
+import { homesFeature } from './homes-feature.js?v=f4a8ced5';
+import { INTERIOR } from '../home-decor.js?v=a51b105c';
 import { markHomeLight } from '../home-night.js?v=28a4a1b2';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';

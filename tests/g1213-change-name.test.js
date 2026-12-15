@@ -21,7 +21,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { SITE_DIR, serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { CHANGE_NAME_COPY, RENAME_COST, RENAME_DAYS, applyRename, mountChangeName, renameDate, renameProblem } from '../public/js/change-name.js?v=4685ccda';
-import { createMinnAccountCore } from '../public/js/minn-account-core.js?v=5fcec40d';
+import { createMinnAccountCore } from '../public/js/minn-account-core.js?v=aa712f25';
 import { createRealtimeClient } from '../public/js/realtime-client.js?v=25e14d6c';
 import { PHP } from './php.js';
 

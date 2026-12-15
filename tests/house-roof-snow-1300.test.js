@@ -15,10 +15,10 @@ import { join } from 'node:path';
 
 import { homePlaceAt } from '../public/js/sky-clock.js?v=71c400e9';
 import { indoorReason } from '../public/js/indoors.js?v=d4129a09';
-import { snowFalls } from '../public/js/features/seasons-feature.js?v=533f4544';
-import { roomPieces } from '../public/js/home-wallpaper.js?v=9128e201';
-import { INTERIOR } from '../public/js/home-decor.js?v=96caa10d';
-import { TREEHOUSE } from '../public/js/treehouse.js?v=65c0918c';
+import { snowFalls } from '../public/js/features/seasons-feature.js?v=7f74f306';
+import { roomPieces } from '../public/js/home-wallpaper.js?v=925f1836';
+import { INTERIOR } from '../public/js/home-decor.js?v=a51b105c';
+import { TREEHOUSE } from '../public/js/treehouse.js?v=9a1b67aa';
 
 const root = join(import.meta.dirname, '..');
 let chromium = null;

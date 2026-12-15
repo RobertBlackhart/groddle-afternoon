@@ -20,17 +20,17 @@ import {
   rockItems,
   soilKeyMap,
   yardSoilInput,
-} from '../public/js/features/homes-feature.js?v=7f50e7dc';
+} from '../public/js/features/homes-feature.js?v=f4a8ced5';
 import { patchesFeature, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=1c4db583';
 import { WALLPAPER_MAPS } from '../public/js/home-wallpaper-art.js?v=a8b5d165';
 import { HOME_TEXTURE_CONFIGS } from '../public/js/homes-catalog.js?v=de3498d9';
 import { SOIL_SPAWN_CAPS, canPlantBean } from '../public/js/patches.js?v=a3e1d6e9';
 import { TOWER_PART_CHOICES, TOWER_STYLES, composeTower, towerBounds } from '../public/js/home-tower.js?v=cc617725';
 import { MIN_GROUND_CLEARANCE, cameraTargetY, cameraWorldHeightForGround, yCamOffsetAnchor } from '../public/js/movement.js?v=e06f4800';
-import { INTERIOR } from '../public/js/home-decor.js?v=96caa10d';
+import { INTERIOR } from '../public/js/home-decor.js?v=a51b105c';
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=c103372c';
 import { gardenLayout, gardenStyle } from '../public/js/garden-view.js?v=3b210982';
-import { listCultivationClasses } from '../public/js/home-cultivation.js?v=9f99f2af';
+import { listCultivationClasses } from '../public/js/home-cultivation.js?v=2c1e86d7';
 
 const root = join(import.meta.dirname, '..', 'public');
 

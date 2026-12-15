@@ -12,11 +12,11 @@ import { describe, it } from 'node:test';
 import { CEILING_FRAME_Y, REACH_SPARE, ROOF_HATCH, TRIPLE_JUMP_RISE, houseHasFlatRoof, houseHatchX, roofHatchExit, towerHatchX, towerNeedsHatch, towerTopRise } from '../public/js/roof-hatch.js?v=1c8a11ce';
 import { TOWER_FLAT_TOPS, towerRoofLines } from '../public/js/home-tower.js?v=cc617725';
 import { LOT_HOUSE_CHASSIS, LOT_HOUSE_ROOFS, QUARTER_HOUSES } from '../public/js/lot-houses.js?v=e9af4677';
-import { houseLines } from '../public/js/home-house.js?v=474ad07e';
+import { houseLines } from '../public/js/home-house.js?v=62a06dcb';
 import { runArc } from '../public/js/builder/reach-graph.js?v=77db0084';
 import { NORMAL_BUFF, JUMP_SPEED } from '../public/js/avatar-step.js?v=9c30e618';
 import { UNREACHED_JUMP } from '../tools/ecology/build-unreached-floors.mjs';
-import { roomPieces } from '../public/js/home-wallpaper.js?v=9128e201';
+import { roomPieces } from '../public/js/home-wallpaper.js?v=925f1836';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const tower = (style, top, floors) => ({ built: true, style, floors, facingRight: true, config: { floor_top: top } });

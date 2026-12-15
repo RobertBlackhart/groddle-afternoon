@@ -32,19 +32,19 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
 import { streetsData } from './build-realtime-streets.mjs';
-import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=16ecdbd2';
-import { HOUSE_FLOOR_KEYS } from '../public/js/house-file.js?v=c2a7e985';
+import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=6e64b9ab';
+import { HOUSE_FLOOR_KEYS } from '../public/js/house-file.js?v=3cfd77ba';
 import { HOME_LIVE_STACK_PLACES } from '../public/js/home-live.js?v=0d00d995';
 import { TOWER_HERD } from '../public/js/animal-husbandry.js?v=c6c532b8';
-import { homeStreetFor } from '../public/js/neighbours-mp.js?v=7605decd';
-import { hallRoomTsid } from '../public/js/group-hall-social.js?v=cb665f24';
-import { libraryTsid } from '../public/js/group-hall-library.js?v=05af0980';
+import { homeStreetFor } from '../public/js/neighbours-mp.js?v=c7d9e6f5';
+import { hallRoomTsid } from '../public/js/group-hall-social.js?v=2ea81ea1';
+import { libraryTsid } from '../public/js/group-hall-library.js?v=dcda08f2';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=65d1a9e3';
 import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=0122be10';
-import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=d5e9ba63';
+import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=d4b9f7e0';
 import { OWNED_STREETS } from '../public/js/location-events.js?v=1a32b5fb';
 import { QUARTERS } from '../public/js/quarter.js?v=0311cae8';
-import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=65c0918c';
+import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=9a1b67aa';
 
 const outPath = serverPath('testdata', 'game-street-ids.json');
 
