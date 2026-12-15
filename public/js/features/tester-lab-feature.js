@@ -21,15 +21,17 @@ import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=ed5f7987';
 import { sceneAnim } from '../deco-anim.js?v=4a2182d2';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=3cf4e033';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=efdbd0cf';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=dde1398c';
 import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
 import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
 import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
-import { ownStaffPlaque } from '../staff-plaque.js?v=5a70489d';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=692bc129';
+import { ownStaffPlaque } from '../staff-plaque.js?v=c0194d61';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=5254d7e0';
+import { finderFlagOn, setFinderFlag } from '../finder.js?v=4db184a8';
+import { openFindMode } from './finder-feature.js?v=9674da48';
 import {
   TESTER_LAB_ARRIVE_SCREEN,
   TESTER_LAB_BOUNDS,
@@ -65,7 +67,7 @@ import {
   testerLabTier,
   testerLabTierInfo,
   testerLabUnlockedTier,
-} from '../tester-lab.js?v=41d27e63';
+} from '../tester-lab.js?v=46a396d3';
 
 export const TESTER_LAB_FEATURE_ID = 'tester-lab';
 const HOLD = 'tester_lab';
@@ -379,6 +381,13 @@ function buildHud(engine) {
   hostEvBtn.textContent = 'Host an Event';
   hostEvBtn.title = 'Open Host an Event (Lab Beta)';
   hostEvBtn.addEventListener('click', () => openHostEventPlan(engine));
+  const protoBtn = document.createElement('button');
+  protoBtn.type = 'button';
+  protoBtn.className = 'is-ghost';
+  protoBtn.dataset.tlabPrototypes = '1';
+  protoBtn.textContent = 'Prototypes';
+  protoBtn.title = 'Open Prototype Teleporter & Lab Feature Flags';
+  protoBtn.addEventListener('click', () => openTeleporterModal(engine));
   const clearanceBtn = document.createElement('button');
   clearanceBtn.type = 'button';
   clearanceBtn.className = 'is-ghost';
@@ -394,9 +403,9 @@ function buildHud(engine) {
     if (inWeirdRoom(engine)) returnFromWeirdRoom(engine);
     else leaveTesterLab(engine);
   });
-  bar.append(dot, img, title, tierBadge, gravBadge, hostEvBtn, clearanceBtn, leaveBtn);
+  bar.append(dot, img, title, tierBadge, gravBadge, hostEvBtn, protoBtn, clearanceBtn, leaveBtn);
   host.appendChild(bar);
-  hud = { bar, title, tierBadge, gravBadge, hostEvBtn, clearanceBtn, leaveBtn };
+  hud = { bar, title, tierBadge, gravBadge, hostEvBtn, protoBtn, clearanceBtn, leaveBtn };
 }
 
 function renderHud(engine, now = Date.now()) {
@@ -410,6 +419,7 @@ function renderHud(engine, now = Date.now()) {
     hud.tierBadge.hidden = true;
     hud.gravBadge.hidden = true;
     if (hud.hostEvBtn) hud.hostEvBtn.hidden = true;
+    if (hud.protoBtn) hud.protoBtn.hidden = true;
     hud.clearanceBtn.hidden = true;
     hud.leaveBtn.textContent = TESTER_LAB_TEXT.returnToLab;
     hud.leaveBtn.title = TESTER_LAB_TEXT.returnToLabTip;
@@ -419,6 +429,7 @@ function renderHud(engine, now = Date.now()) {
   const tier = testerLabTier(engine);
   const info = testerLabTierInfo(tier);
   if (hud.hostEvBtn) hud.hostEvBtn.hidden = false;
+  if (hud.protoBtn) hud.protoBtn.hidden = false;
   hud.clearanceBtn.hidden = false;
   hud.title.textContent = TESTER_LAB_LABEL;
   hud.tierBadge.hidden = !info;
@@ -562,6 +573,37 @@ export function openTeleporterModal(engine) {
           text: lnk.label,
         })),
       ].filter(Boolean);
+    } else if (p.action === 'resource-finder') {
+      const on = finderFlagOn();
+      actions = [
+        el('button', {
+          type: 'button',
+          class: `tlab-btn${on ? '' : ' primary'}`,
+          'data-tlab-finder-toggle': '1',
+          text: on ? 'Feature Flag: ON (Disable)' : 'Enable Resource Finder Flag',
+          onclick: () => {
+            const next = !finderFlagOn();
+            setFinderFlag(next);
+            engine.query?.('finderToggle', next, engine);
+            engine.toast?.(next ? 'Resource Finder enabled! Open the Map (M) and click Find.' : 'Resource Finder disabled.', 3400);
+            openTeleporterModal(engine);
+          },
+        }),
+        el('button', {
+          type: 'button',
+          class: 'tlab-btn primary',
+          'data-tlab-launch-finder': '1',
+          text: 'Open Resource Finder',
+          onclick: () => {
+            if (!finderFlagOn()) {
+              setFinderFlag(true);
+              engine.query?.('finderToggle', true, engine);
+            }
+            closeModal();
+            openFindMode(engine);
+          },
+        }),
+      ];
     } else if (Array.isArray(p.extraLinks) && p.extraLinks.length) {
       actions = p.extraLinks.map((lnk, i) => el('a', {
         class: `tlab-btn${i === 0 ? ' primary' : ''}`,

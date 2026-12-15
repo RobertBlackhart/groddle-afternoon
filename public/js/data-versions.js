@@ -7,8 +7,10 @@
     root: s && s.src ? new URL('../', s.src).href : '',
     epoch: '41afad3f',
     files: {
+      "assets/content/finder.json": "64f5d757",
       "assets/content/making-items.json": "d590c9c1",
       "assets/content/recipes.json": "0d269579",
+      "assets/content/signpost-graph.json": "cd56d872",
       "assets/content/trade-items.json": "851a4d03",
       "assets/content/zone.schema.json": "c18412d9",
       "assets/decos/door-plates/door_asset_bottletree_apartment__digit0@3x.webp": "43604a87",

@@ -33,6 +33,7 @@ export function createItemInfoWindow(deps = {}) {
   let opener = null;
   let keyHandler = null;
   let shownToken = 0;
+  let currentFinderHit = null;
   /** #861: called once when the window closes (the discovery card's place in the screen queue). */
   let sessionClose = null;
 
@@ -80,6 +81,17 @@ export function createItemInfoWindow(deps = {}) {
     }
     const piece = e.target.closest?.('[data-trophy-sound]');
     if (piece?.dataset.trophySound) deps.playSound?.(piece.dataset.trophySound);
+    const fDest = e.target.closest?.('[data-finder-dest]');
+    if (fDest && currentFinderHit?.nearest) {
+      deps.onFinderDest?.({ row: currentFinderHit.nearest, thing: currentFinderHit.thing });
+      return;
+    }
+    const fMap = e.target.closest?.('[data-finder-map]');
+    if (fMap && currentFinderHit?.thing) {
+      const thingId = currentFinderHit.thing.id;
+      close();
+      deps.onFinderMap?.({ thingId });
+    }
   }
 
   /**
@@ -207,9 +219,35 @@ export function createItemInfoWindow(deps = {}) {
       }));
       return;
     }
+    const renderFinderBlock = (hit) => {
+      if (!hit?.thing) return '';
+      const th = hit.thing;
+      const n = hit.nearest;
+      const line = n
+        ? `${th.verb} from <strong>${esc(th.name)}</strong>. The nearest is on <strong>${esc(n.label)}</strong> (${esc(n.hubName)}), ${n.hops === 0 ? 'right here' : `${n.hops} ${n.hops === 1 ? 'street' : 'streets'} away`}. ${hit.openCount} of ${hit.totalStreets} are open from here.`
+        : `${th.verb} from <strong>${esc(th.name)}</strong> (on ${hit.totalStreets} streets; none open from here yet).`;
+      return `<div class="item-info-finder" data-item-finder="1">
+        <strong class="rf-card-h">Where to find it</strong>
+        <p>${line}</p>
+        <div class="rf-card-actions">
+          ${n && !n.here ? '<button type="button" class="rf-btn primary" data-finder-dest="1">Set as Destination</button>' : ''}
+          <button type="button" class="rf-btn" data-finder-map="1">Show all on the Map</button>
+        </div>
+      </div>`;
+    };
     const show = (card) => {
-      const body = card ? `<div class="item-info-body"><p>${esc(card.body || ITEM_INFO_TEXT.noInfo)}</p>${card.opens ? `<p class="item-info-opens" data-key-opens>${esc(card.opens)}</p>` : ''}</div>${rowsHtml(card)}` : `<div class="item-info-body"><p>${ITEM_INFO_TEXT.noInfo}</p></div>`;
+      currentFinderHit = null;
+      const body = card ? `<div class="item-info-body"><p>${esc(card.body || ITEM_INFO_TEXT.noInfo)}</p>${card.opens ? `<p class="item-info-opens" data-key-opens>${esc(card.opens)}</p>` : ''}</div><div data-item-finder-slot></div>${rowsHtml(card)}` : `<div class="item-info-body"><p>${ITEM_INFO_TEXT.noInfo}</p></div>`;
       put(frame({ cls: entry.cls, kind: 'item', title: entry.title, side: `${pic}${deps.linkMarkup?.(entry.cls) || ''}`, main: body, discovery: entry.discovery }));
+      const fGot = deps.findItem?.(entry.cls);
+      const applyFinder = (hit) => {
+        if (token !== shownToken || !hit?.thing) return;
+        currentFinderHit = hit;
+        const slot = el.querySelector('[data-item-finder-slot]');
+        if (slot) slot.innerHTML = renderFinderBlock(hit);
+      };
+      if (fGot && typeof fGot.then === 'function') fGot.then(applyFinder, () => {});
+      else if (fGot) applyFinder(fGot);
     };
     const got = deps.card?.(entry.cls);
     if (got && typeof got.then === 'function') {

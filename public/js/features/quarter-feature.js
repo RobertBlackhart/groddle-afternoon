@@ -58,7 +58,7 @@ import { createMinnAccount } from '../minn-account.js?v=b167db87';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=740395db';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=62a06dcb';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=064ce9fe';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=f7134f78';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=76a4856d';
 import { homeStreetLayout } from '../home-cultivation.js?v=a561d823';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
@@ -66,8 +66,8 @@ import { loadStreetData } from '../street-loader.js?v=058d1dc0';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=60f4f313';
 import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=b0d870a1';
-import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=250d0d78';
-import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=5a70489d';
+import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=b5406e2a';
+import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=c0194d61';
 import { refreshHousePicker } from '../ui/house-picker.js?v=aefad180';
 import {
   LOT_LOOK_TEXT,
@@ -121,7 +121,7 @@ import {
 } from '../quarter.js?v=5a352176';
 import { isTreehouseBlock } from '../treehouse.js?v=b2eb401d';
 import { homeSaleDialog } from '../home-sale.js?v=b4fb1334';
-import { buybackLine } from '../home-buyback.js?v=71b1ff22';
+import { buybackLine } from '../home-buyback.js?v=11aab1a8';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';

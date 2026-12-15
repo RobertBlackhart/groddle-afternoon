@@ -462,6 +462,7 @@ function setRoute(engine, opts = {}) {
   engine.setData?.('routeLast', res.ok ? `set:${res.route.source}` : res.error);
   if (!res.ok) return res;
   state = res.state;
+  if (state.route && opts.findNote) state.route.findNote = String(opts.findNote);
   engine.save?.();
   refresh(engine);
   redrawOpenMap(engine);
@@ -1427,15 +1428,17 @@ function renderGps(engine, step) {
   const note = notOnFoot(engine, step);
   const activePref = effectiveRoutePref(state.route);
   const canToggle = hasAlternateRoute(engine, step);
-  const key = `${text.to}|${text.next}|${text.arrived}|${Boolean(text.noArrow)}|${step?.status}|${(step?.remaining || []).join('>')}|${note}|${activePref}|${canToggle}`;
+  const findNote = String(state.route?.findNote || '');
+  const noteText = note ? ROUTE_TEXT.notOnFoot : findNote;
+  const key = `${text.to}|${text.next}|${text.arrived}|${Boolean(text.noArrow)}|${step?.status}|${(step?.remaining || []).join('>')}|${noteText}|${activePref}|${canToggle}`;
   g.el.hidden = false;
   if (key === lastHudKey) return;
   lastHudKey = key;
   if (g.modeToggle) g.modeToggle.hidden = !canToggle;
   for (const btn of g.modeBtns || []) btn.setAttribute('aria-pressed', String(btn.dataset.routeMode === activePref));
   renderHops(engine, g, step);
-  g.note.textContent = note ? ROUTE_TEXT.notOnFoot : '';
-  g.note.hidden = !note;
+  g.note.textContent = noteText;
+  g.note.hidden = !noteText;
   g.to.textContent = text.to;
   g.next.textContent = text.next;
   g.next.classList.toggle('off', Boolean(text.offPath));

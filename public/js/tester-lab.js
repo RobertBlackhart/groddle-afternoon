@@ -163,6 +163,14 @@ export const TESTER_LAB_PROTOTYPES = Object.freeze([
     tag: 'Lab Beta',
   }),
   Object.freeze({
+    id: 'resource-finder',
+    name: 'Resource Finder',
+    desc: 'Search the Map for any rock, tree, animal, harvestable node, shrine, or vendor nearest you, with open vs being-built counts, map pins, and "Where to find it" on item cards. Behind a Lab-only feature flag.',
+    href: '/play/?autostart=1&fresh=1&questoffer=off&finder=1',
+    action: 'resource-finder',
+    tag: 'Lab Feature Flag',
+  }),
+  Object.freeze({
     id: 'climb-lab',
     name: 'Mountain Climbing Playground',
     desc: 'Try out the experimental rock wall climbing physics as your online character (your save stays untouched, and R files bug reports from your account).',

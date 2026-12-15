@@ -41,15 +41,15 @@ import { persist as persistTrade } from '../public/js/features/trade-feature.js?
 import { persist as persistFeat } from '../public/js/features/solo-feats-feature.js?v=8c5467c3';
 import { persist as persistMayhem } from '../public/js/features/mayhem-feature.js?v=4a4b76b3';
 import { mpPersist as persistCrowns } from '../public/js/features/crowns-feature.js?v=32fc44a7';
-import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=fc22246b';
-import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=7b828cb9';
-import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=b915df00';
+import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=dd30b845';
+import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=bf8e827c';
+import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=c3b10c00';
 import { persist as persistDrops } from '../public/js/features/drops-mp-feature.js?v=21a60b20';
 import { createOnlineRequests } from '../public/js/online-request.js?v=5fa7a635';
 import { AUDIO_MUTED_KEY } from '../public/js/audio-pref.js?v=683f27c8';
 import { STORAGE_KEY as APPEARANCE_KEY, APPEARANCE_PRESETS, appearanceToJson, loadAppearance, saveAppearance } from '../public/js/character-builder.js?v=72657015';
 import { getGameDayKey, getLastNewDayKey, getLastNewDayTs, resetGameDayClock, setLastNewDayTs } from '../public/js/game-day.js?v=8e8f5691';
-import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=958d43f5';
+import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=4ccd951c';
 import { HAS_PHP, PHP } from './php.js';
 
 const pub = join(import.meta.dirname, '..', 'public');

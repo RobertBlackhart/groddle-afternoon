@@ -1,0 +1,925 @@
+/**
+ * Resource Finder (Testers' Lab Beta, Groddle__Resource_Finder_design 2026-12-13):
+ * Gated strictly behind the Lab-only feature flag (finderEnabled(engine)):
+ * - Find button in the Map head + Map Find bar + live autocomplete dropdown
+ * - Results column (Open from here, Being built with Go to the board, No way from here)
+ * - Live count pins & NEAREST badge drawn onto the rendered Hub Map SVG
+ * - Route card note ("Metal Rock · 3 here") via mapRoute set { findNote }
+ * - Item Info card "Where to find it" hook + /find chat slash command
+ * - Modern, Classic (:root[data-ui="classic"]), and phone bottom-sheet layouts
+ *
+ * Never shown to players outside The Testers' Lab or when the Lab flag is off.
+ */
+
+import { roadsFor } from '../street-graph.js?v=ff2ae4b9';
+import { canMapTeleport } from '../teleportation.js?v=3d5b8aa9';
+import {
+  FINDER_DATA_URL,
+  FINDER_FEATURE_ID,
+  FINDER_TEXT,
+  finderEnabled,
+  finderForItem as pureFinderForItem,
+  rankFinderStreets,
+  searchFinder,
+  setFinderFlag,
+} from '../finder.js?v=4db184a8';
+
+let catalog = null;
+let catalogPromise = null;
+let activeThingId = null;
+let openOnly = true;
+let pickedTsid = null;
+let showCount = 5;
+let buildingExpanded = false;
+let unreachExpanded = false;
+let searchText = '';
+let dropdownOpen = false;
+let engineRef = null;
+let mapObserver = null;
+
+const STYLE = `
+.rf-head-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 11px; border-radius: 999px;
+  border: 1px solid var(--border, rgba(66, 56, 44, 0.2));
+  background: var(--surface, #fff); color: var(--text, #2b2333);
+  font: 700 13px/1.2 var(--font-ui, 'Nunito', sans-serif); cursor: pointer;
+}
+.rf-head-btn:hover { background: var(--surface-alt, #f4efe4); }
+.rf-head-btn.is-on { background: #6b45b8; border-color: #5632a0; color: #fff; }
+.rf-head-btn[hidden] { display: none; }
+
+.rf-bar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 8px 14px; background: #fcf8f0; color: #2b2333;
+  border-bottom: 1px solid rgba(90, 72, 128, 0.16);
+  font-family: var(--font-ui, 'Nunito', sans-serif); position: relative; z-index: 25;
+}
+.rf-bar[hidden] { display: none; }
+.rf-search-wrap { position: relative; flex: 1 1 220px; min-width: 180px; max-width: 340px; }
+.rf-search-input {
+  width: 100%; box-sizing: border-box; padding: 7px 12px; border-radius: 999px;
+  border: 1.5px solid rgba(90, 72, 128, 0.28); background: #fff; color: #2b2333;
+  font: 700 13px/1.2 var(--font-ui, 'Nunito', sans-serif);
+}
+.rf-search-input:focus { outline: 2px solid #7b54c9; border-color: #6b45b8; }
+.rf-dropdown {
+  position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 60;
+  background: #fffdf8; border-radius: 14px; border: 1px solid rgba(90, 72, 128, 0.24);
+  box-shadow: 0 14px 36px rgba(18, 12, 32, 0.26); overflow: hidden; max-height: 340px; overflow-y: auto;
+}
+.rf-drop-head {
+  padding: 6px 12px; font-size: 11px; font-weight: 800; letter-spacing: 0.05em;
+  text-transform: uppercase; color: #7a6f87; background: #f4eee2;
+}
+.rf-drop-row {
+  width: 100%; display: flex; align-items: center; gap: 9px; padding: 8px 12px;
+  border: 0; border-bottom: 1px solid rgba(90, 72, 128, 0.08); background: transparent;
+  text-align: left; cursor: pointer; font: inherit; color: #2b2333;
+}
+.rf-drop-row:hover { background: #f3edff; }
+.rf-drop-row img { width: 26px; height: 26px; object-fit: contain; flex: 0 0 26px; }
+.rf-drop-row strong { display: block; font-size: 13px; font-weight: 800; }
+.rf-drop-row small { display: block; font-size: 11.5px; color: #675d75; }
+.rf-drop-empty { padding: 10px 12px; font-size: 12.5px; color: #5b4f66; }
+
+.rf-active-info { display: flex; align-items: center; gap: 9px; flex: 1 1 200px; min-width: 0; }
+.rf-active-info img { width: 28px; height: 28px; object-fit: contain; flex: 0 0 28px; }
+.rf-active-info strong { display: block; font-size: 14px; font-weight: 900; line-height: 1.15; }
+.rf-active-info small { display: block; font-size: 11.5px; color: #675d75; }
+.rf-nearest-btn {
+  padding: 6px 13px; border-radius: 999px; border: 0; background: #6b45b8; color: #fff;
+  font: 800 12.5px/1.2 var(--font-ui, 'Nunito', sans-serif); cursor: pointer; white-space: nowrap;
+}
+.rf-nearest-btn:hover { background: #7b54c9; }
+.rf-toggle {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800;
+  color: #3f364b; cursor: pointer; user-select: none; white-space: nowrap;
+}
+.rf-x {
+  width: 28px; height: 28px; border-radius: 8px; border: 1px solid rgba(66, 56, 44, 0.22);
+  background: #fff; color: #3a3044; font-size: 18px; line-height: 1; cursor: pointer;
+}
+
+.rf-list {
+  position: absolute; left: 12px; top: 12px; bottom: 12px; width: 296px; z-index: 22;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: rgba(252, 248, 240, 0.97); color: #2b2333;
+  border-radius: 14px; border: 1px solid rgba(90, 72, 128, 0.22);
+  box-shadow: 0 12px 34px rgba(18, 12, 32, 0.25);
+  font-family: var(--font-ui, 'Nunito', sans-serif);
+}
+.rf-list[hidden] { display: none; }
+.rf-list-scroll { flex: 1; overflow-y: auto; padding: 10px 12px; }
+.rf-sec-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  margin: 8px 0 6px; font-size: 11px; font-weight: 900; letter-spacing: 0.05em;
+  text-transform: uppercase; color: #675d75;
+}
+.rf-sec-head:first-child { margin-top: 0; }
+.rf-sec-head button {
+  border: 0; background: none; color: #6b45b8; font: 800 11.5px var(--font-ui, sans-serif);
+  cursor: pointer; padding: 0;
+}
+.rf-count-pill {
+  padding: 1px 7px; border-radius: 999px; background: #ede6f8; color: #4d2f8f;
+  font-size: 11px; font-weight: 800;
+}
+.rf-row {
+  padding: 8px 9px; border-radius: 10px; border: 1px solid transparent;
+  cursor: pointer; transition: background 0.12s ease;
+}
+.rf-row:hover { background: #f4eee2; }
+.rf-row.is-picked { background: #f3edff; border-color: rgba(107, 69, 184, 0.35); }
+.rf-row-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.rf-row-name { font-size: 13.5px; font-weight: 800; color: #241c2c; }
+.rf-row-sub { font-size: 11.5px; color: #675d75; margin-top: 1px; }
+.rf-hop-chip {
+  flex: 0 0 auto; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;
+  background: #e6f4dc; color: #2d5a1c; white-space: nowrap;
+}
+.rf-hop-chip.is-build { background: #dfeffc; color: #1b538a; }
+.rf-hop-chip.is-here { background: #fff0a8; color: #5c4300; }
+.rf-nearest-tag {
+  display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 4px;
+  background: #ffe866; color: #4a3500; font-size: 10px; font-weight: 900; vertical-align: middle;
+}
+.rf-row-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.rf-btn {
+  padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(90, 72, 128, 0.24);
+  background: #fff; color: #2b2333; font: 800 11.5px/1.2 var(--font-ui, sans-serif); cursor: pointer;
+}
+.rf-btn.primary { background: #6b45b8; border-color: #5632a0; color: #fff; }
+.rf-btn:disabled { opacity: 0.5; cursor: default; }
+.rf-reason { margin-top: 4px; font-size: 11px; color: #7a6f87; }
+.rf-more-btn {
+  border: 0; background: none; color: #6b45b8; font: 800 12px var(--font-ui, sans-serif);
+  text-decoration: underline; cursor: pointer; padding: 6px 2px;
+}
+.rf-foot {
+  padding: 7px 12px; font-size: 11px; color: #766c82; border-top: 1px solid rgba(90, 72, 128, 0.12);
+  background: #f7f1e6;
+}
+.rf-empty-open {
+  padding: 9px 10px; border-radius: 10px; background: #fff5e6; color: #6b4510;
+  font-size: 12px; line-height: 1.4; margin-bottom: 8px;
+}
+
+/* Item Info card "Where to find it" block (Mockup 6) */
+.item-info-finder {
+  margin: 10px 0 12px; padding: 11px 13px; border-radius: 12px;
+  background: #eef6e8; border: 1px solid #c3dcb2; color: #22361a;
+  font-family: var(--font-ui, 'Nunito', sans-serif);
+}
+.item-info-finder strong.rf-card-h { display: block; font-size: 13px; font-weight: 900; margin-bottom: 3px; }
+.item-info-finder p { margin: 0 0 8px; font-size: 12.5px; line-height: 1.4; }
+.item-info-finder .rf-card-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+
+/* Classic skin overrides */
+:root[data-ui="classic"] .rf-bar, :root.ui-classic .rf-bar {
+  background: #e5e5e5; border-bottom: 1px solid #999; font-family: Arial, sans-serif;
+}
+:root[data-ui="classic"] .rf-list, :root.ui-classic .rf-list {
+  background: #f2f2f2; border: 2px solid #888; border-radius: 4px; font-family: Arial, sans-serif;
+}
+:root[data-ui="classic"] .rf-row-name, :root.ui-classic .rf-row-name { color: #1a5896; text-decoration: underline; }
+:root[data-ui="classic"] .rf-nearest-btn, :root.ui-classic .rf-nearest-btn,
+:root[data-ui="classic"] .rf-btn.primary, :root.ui-classic .rf-btn.primary {
+  background: #5b7f95; border-color: #3e5b6e; border-radius: 4px;
+}
+
+/* Phone bottom sheet */
+@media (max-width: 680px) {
+  .rf-list {
+    left: 6px; right: 6px; width: auto; top: auto; bottom: 6px; max-height: 46vh;
+  }
+  .rf-row-actions { flex-direction: column; }
+  .rf-row-actions .rf-btn { width: 100%; }
+}
+`;
+
+function ensureStyles() {
+  if (typeof document === 'undefined' || document.getElementById('resource-finder-style')) return;
+  const s = document.createElement('style');
+  s.id = 'resource-finder-style';
+  s.textContent = STYLE;
+  document.head.appendChild(s);
+}
+
+export async function ensureFinderCatalog() {
+  if (catalog) return catalog;
+  if (!catalogPromise) {
+    catalogPromise = fetch(FINDER_DATA_URL)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { catalog = d; return d; })
+      .catch(() => null);
+  }
+  return catalogPromise;
+}
+
+function getStreetIndex(engine) {
+  return engine?.streetIndex || globalThis.__streetIndex || null;
+}
+
+function currentStartTsid(engine) {
+  const spot = engine?.query?.('mapSpot', engine) || null;
+  return spot?.tsid || engine?.streetTsid || '';
+}
+
+function boardInfoFor(engine, tsid) {
+  const info = engine?.query?.('streetProjectBoard', tsid, engine);
+  if (info) return info;
+  return null;
+}
+
+function rankNow(engine, thingId) {
+  if (!catalog || !thingId) return null;
+  const graph = roadsFor(engine);
+  const fromTsid = currentStartTsid(engine);
+  const streetIndex = getStreetIndex(engine);
+  return rankFinderStreets(catalog, thingId, {
+    graph,
+    fromTsid,
+    streetIndex,
+    boardForStreet: (t) => boardInfoFor(engine, t),
+    visitedFn: (t) => (engine?.streetVisitsBefore?.(t) || 0) > 0,
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Map UI Injection & Find Mode Rendering                             */
+/* ------------------------------------------------------------------ */
+
+function mapPanel() {
+  return typeof document !== 'undefined' ? document.getElementById('map-panel') : null;
+}
+
+function ensureFindButton(engine) {
+  const panel = mapPanel();
+  if (!panel) return null;
+  ensureStyles();
+  let btn = panel.querySelector('[data-rf-head-btn]');
+  const on = finderEnabled(engine);
+  if (!btn) {
+    const head = panel.querySelector('.map-head');
+    if (!head) return null;
+    btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'rf-head-btn';
+    btn.dataset.rfHeadBtn = '1';
+    btn.title = 'Resource Finder (Testers\' Lab Beta)';
+    btn.innerHTML = '<span aria-hidden="true">🔍</span><span>Find</span>';
+    btn.addEventListener('click', () => {
+      if (activeThingId || dropdownOpen) {
+        if (!activeThingId && dropdownOpen) closeFindMode(engine);
+        else { dropdownOpen = true; renderFindUi(engine); panel.querySelector('.rf-search-input')?.focus(); }
+      } else {
+        openFindMode(engine);
+      }
+    });
+    const hubSelect = head.querySelector('#map-hub-select')?.closest('.combobox') || head.querySelector('#map-hub-select');
+    if (hubSelect && hubSelect.parentElement === head) head.insertBefore(btn, hubSelect);
+    else head.appendChild(btn);
+  }
+  btn.hidden = !on;
+  btn.classList.toggle('is-on', on && Boolean(activeThingId || dropdownOpen));
+  return btn;
+}
+
+function ensureFindContainers(engine) {
+  const panel = mapPanel();
+  if (!panel) return {};
+  const card = panel.querySelector('.map-card') || panel;
+  const canvas = document.getElementById('map-canvas');
+  let bar = panel.querySelector('[data-rf-bar]');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.className = 'rf-bar';
+    bar.dataset.rfBar = '1';
+    bar.hidden = true;
+    const head = panel.querySelector('.map-head');
+    if (head?.nextSibling) head.parentElement.insertBefore(bar, head.nextSibling);
+    else card.prepend(bar);
+  }
+  let list = panel.querySelector('[data-rf-list]');
+  if (!list && canvas) {
+    const wrap = canvas.parentElement || card;
+    if (getComputedStyle(wrap).position === 'static') wrap.style.position = 'relative';
+    list = document.createElement('aside');
+    list.className = 'rf-list';
+    list.dataset.rfList = '1';
+    list.hidden = true;
+    wrap.appendChild(list);
+  }
+  return { panel, bar, list, canvas };
+}
+
+function closeFindMode(engine) {
+  activeThingId = null;
+  pickedTsid = null;
+  dropdownOpen = false;
+  searchText = '';
+  const { bar, list } = ensureFindContainers(engine);
+  if (bar) bar.hidden = true;
+  if (list) list.hidden = true;
+  clearMapPins();
+  ensureFindButton(engine);
+}
+
+export async function openFindMode(engine, { thingId = null, query = '' } = {}) {
+  if (!finderEnabled(engine)) return false;
+  engineRef = engine;
+  await ensureFinderCatalog();
+  if (!mapPanel() || mapPanel().hidden) {
+    await engine.openMap?.();
+  }
+  let chosenThing = null;
+  if (thingId) {
+    chosenThing = thingId;
+  } else if (query) {
+    searchText = String(query);
+    const { hits } = searchFinder(catalog, searchText);
+    const top = hits[0];
+    if (top?.thing?.id) {
+      chosenThing = top.thing.id;
+    } else {
+      activeThingId = null;
+      dropdownOpen = true;
+    }
+  } else {
+    dropdownOpen = true;
+  }
+  ensureFindButton(engine);
+  if (chosenThing) {
+    selectFinderThing(engine, chosenThing);
+  } else {
+    renderFindUi(engine);
+  }
+  if (dropdownOpen) {
+    setTimeout(() => mapPanel()?.querySelector('.rf-search-input')?.focus(), 30);
+  }
+  return true;
+}
+
+function setDestinationForRow(engine, row, thing, isBoard = false) {
+  const destTsid = isBoard ? row.boardTsid : row.tsid;
+  if (!destTsid) return;
+  const findNote = isBoard ? `Project board for ${row.label}` : FINDER_TEXT.routeNote(thing, row.count);
+  const res = engine.query?.('mapRoute', 'set', { to: destTsid, source: 'player', findNote }, engine);
+  if (res?.ok !== false) {
+    const destName = isBoard ? (row.boardLabel || row.label) : row.label;
+    const line = isBoard
+      ? `Destination set: ${destName} (board for ${row.label}).`
+      : FINDER_TEXT.activitySet(destName, thing.name);
+    engine.toast?.(line, 3400);
+    engine.pushActivity?.(line);
+  }
+}
+
+function focusStreetOnMap(engine, row) {
+  if (!row?.tsid) return;
+  if (engine.openMap && row.hubId) {
+    engine.openMap(row.hubId, { find: row.tsid });
+    setTimeout(() => paintMapPins(engine), 120);
+    setTimeout(() => paintMapPins(engine), 380);
+  }
+}
+
+function selectFinderThing(engine, thingId) {
+  activeThingId = thingId;
+  dropdownOpen = false;
+  pickedTsid = null;
+  showCount = 5;
+  buildingExpanded = false;
+  unreachExpanded = false;
+  const ranked = renderFindUi(engine);
+  // If the currently viewed hub has no pins for this thing, jump the Map to the nearest matching hub.
+  const painted = document.querySelectorAll('#map-canvas svg .rf-pin').length;
+  if (!painted && ranked) {
+    const first = ranked.nearest || ranked.open[0] || ranked.building[0];
+    if (first?.hubId) focusStreetOnMap(engine, first);
+  }
+}
+
+function renderDropdown(engine, wrap) {
+  wrap.querySelector('.rf-dropdown')?.remove();
+  if (!dropdownOpen || !catalog) return;
+  const { hits, didYouMean } = searchFinder(catalog, searchText, { limit: 6 });
+  const drop = document.createElement('div');
+  drop.className = 'rf-dropdown';
+  drop.dataset.rfDropdown = '1';
+
+  const head = document.createElement('div');
+  head.className = 'rf-drop-head';
+  head.textContent = FINDER_TEXT.thingsGroup;
+  drop.appendChild(head);
+
+  if (!hits.length) {
+    const empty = document.createElement('div');
+    empty.className = 'rf-drop-empty';
+    empty.textContent = FINDER_TEXT.noMatch(searchText.trim(), didYouMean?.name);
+    if (didYouMean) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'rf-more-btn';
+      btn.style.display = 'block';
+      btn.textContent = `Find ${didYouMean.name}`;
+      btn.onclick = () => selectFinderThing(engine, didYouMean.id);
+      empty.appendChild(btn);
+    }
+    drop.appendChild(empty);
+  } else {
+    for (const h of hits) {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'rf-drop-row';
+      if (h.type === 'made') {
+        row.innerHTML = `<img src="${h.icon}" alt="" /><div><strong>${h.name} · Made</strong><small>Made, not found: ${h.how}${h.thing ? ` · Find ${h.thing.name} instead` : ''}</small></div>`;
+        row.onclick = () => {
+          if (h.thing) selectFinderThing(engine, h.thing.id);
+        };
+      } else if (h.type === 'item') {
+        row.innerHTML = `<img src="${h.icon}" alt="" /><div><strong>${h.itemName}</strong><small>${h.thing.verb} from ${h.thing.name} · on ${h.thing.streets.length} streets</small></div>`;
+        row.onclick = () => selectFinderThing(engine, h.thing.id);
+      } else {
+        const th = h.thing;
+        const givesTxt = th.gives?.length ? `${th.verb} for ${th.gives.map((g) => g.name).join(', ')} · ` : `${th.verb} · `;
+        row.innerHTML = `<img src="${th.icon}" alt="" /><div><strong>${th.name}</strong><small>${givesTxt}on ${th.streets.length} streets</small></div>`;
+        row.onclick = () => selectFinderThing(engine, th.id);
+      }
+      drop.appendChild(row);
+    }
+  }
+  wrap.appendChild(drop);
+}
+
+function renderFindUi(engine) {
+  if (!finderEnabled(engine)) return;
+  const { bar, list } = ensureFindContainers(engine);
+  if (!bar) return;
+  ensureFindButton(engine);
+
+  const showBar = Boolean(activeThingId || dropdownOpen);
+  bar.hidden = !showBar;
+  if (!showBar) {
+    if (list) list.hidden = true;
+    clearMapPins();
+    return;
+  }
+
+  const ranked = activeThingId ? rankNow(engine, activeThingId) : null;
+  bar.replaceChildren();
+
+  // Search box (always accessible in Find bar)
+  const searchWrap = document.createElement('div');
+  searchWrap.className = 'rf-search-wrap';
+  const input = document.createElement('input');
+  input.type = 'search';
+  input.className = 'rf-search-input';
+  input.placeholder = FINDER_TEXT.placeholder;
+  input.value = searchText;
+  input.setAttribute('aria-label', FINDER_TEXT.placeholder);
+  input.addEventListener('focus', () => { dropdownOpen = true; renderDropdown(engine, searchWrap); });
+  input.addEventListener('input', (e) => {
+    searchText = e.target.value;
+    dropdownOpen = true;
+    renderDropdown(engine, searchWrap);
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.stopPropagation(); closeFindMode(engine); }
+  });
+  searchWrap.appendChild(input);
+  bar.appendChild(searchWrap);
+  renderDropdown(engine, searchWrap);
+
+  if (ranked?.thing) {
+    const th = ranked.thing;
+    const info = document.createElement('div');
+    info.className = 'rf-active-info';
+    info.innerHTML = `<img src="${th.icon}" alt="" /><div><strong>${th.name}</strong><small>${FINDER_TEXT.summary(ranked.totalStreets, ranked.totalRegions, ranked.open.length)}</small></div>`;
+    bar.appendChild(info);
+
+    if (ranked.nearest) {
+      const nBtn = document.createElement('button');
+      nBtn.type = 'button';
+      nBtn.className = 'rf-nearest-btn';
+      nBtn.dataset.rfNearest = ranked.nearest.tsid;
+      nBtn.textContent = `Nearest: ${ranked.nearest.label} · ${FINDER_TEXT.hops(ranked.nearest.hops)}`;
+      nBtn.onclick = () => {
+        pickedTsid = ranked.nearest.tsid;
+        setDestinationForRow(engine, ranked.nearest, th, false);
+        focusStreetOnMap(engine, ranked.nearest);
+        renderFindUi(engine);
+      };
+      bar.appendChild(nBtn);
+    }
+
+    const tog = document.createElement('label');
+    tog.className = 'rf-toggle';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = openOnly;
+    cb.onchange = () => { openOnly = cb.checked; renderFindUi(engine); };
+    tog.append(cb, document.createTextNode(FINDER_TEXT.openOnly));
+    bar.appendChild(tog);
+  }
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'rf-x';
+  closeBtn.setAttribute('aria-label', 'Close Find mode');
+  closeBtn.textContent = '×';
+  closeBtn.onclick = () => closeFindMode(engine);
+  bar.appendChild(closeBtn);
+
+  // Results column
+  if (!list) return;
+  if (!ranked?.thing) {
+    list.hidden = true;
+    clearMapPins();
+    return;
+  }
+  list.hidden = false;
+  const scroll = document.createElement('div');
+  scroll.className = 'rf-list-scroll';
+  const th = ranked.thing;
+
+  // Section 1: Open from here
+  const openHead = document.createElement('div');
+  openHead.className = 'rf-sec-head';
+  openHead.innerHTML = `<span>${FINDER_TEXT.openSection} <span class="rf-count-pill">${ranked.open.length}</span></span>`;
+  scroll.appendChild(openHead);
+
+  if (!ranked.open.length) {
+    const firstBuild = ranked.building[0];
+    const empty = document.createElement('div');
+    empty.className = 'rf-empty-open';
+    empty.textContent = FINDER_TEXT.noneOpen(th, firstBuild?.blockerLabel || '');
+    if (firstBuild?.boardTsid) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rf-btn primary';
+      b.style.marginTop = '6px';
+      b.textContent = `Go to board on ${firstBuild.boardLabel || firstBuild.label}`;
+      b.onclick = () => setDestinationForRow(engine, firstBuild, th, true);
+      empty.appendChild(document.createElement('br'));
+      empty.appendChild(b);
+    }
+    scroll.appendChild(empty);
+    buildingExpanded = true;
+  } else {
+    const visible = ranked.open.slice(0, showCount);
+    visible.forEach((row, idx) => {
+      const isPicked = pickedTsid === row.tsid;
+      const el = document.createElement('div');
+      el.className = `rf-row${isPicked ? ' is-picked' : ''}`;
+      el.dataset.rfRow = row.tsid;
+      const badge = idx === 0 && !row.here ? `<span class="rf-nearest-tag">${FINDER_TEXT.nearestTag}</span>` : '';
+      const chipCls = row.here ? 'rf-hop-chip is-here' : 'rf-hop-chip';
+      el.innerHTML = `
+        <div class="rf-row-top">
+          <div>
+            <div class="rf-row-name">${row.label}${badge}</div>
+            <div class="rf-row-sub">${row.hubName} · ${FINDER_TEXT.countWord(th, row.count)}${row.visited ? ' · Visited' : ''}</div>
+          </div>
+          <span class="${chipCls}">${FINDER_TEXT.hops(row.hops)}</span>
+        </div>`;
+      el.onclick = (e) => {
+        if (e.target.closest('button')) return;
+        pickedTsid = isPicked ? null : row.tsid;
+        if (pickedTsid) focusStreetOnMap(engine, row);
+        renderFindUi(engine);
+      };
+
+      if (isPicked && !row.here) {
+        const acts = document.createElement('div');
+        acts.className = 'rf-row-actions';
+        const setBtn = document.createElement('button');
+        setBtn.type = 'button';
+        setBtn.className = 'rf-btn primary';
+        setBtn.textContent = FINDER_TEXT.setDest;
+        setBtn.onclick = () => setDestinationForRow(engine, row, th, false);
+        acts.appendChild(setBtn);
+
+        const tele = engine.player ? canMapTeleport?.({
+          tsid: row.tsid,
+          visited: row.visited,
+          level: engine.player.teleportLevel || 0,
+          energy: engine.player.energy || 0,
+          maxEnergy: engine.player.maxEnergy || 100,
+        }) : { ok: false, reason: 'You need Teleportation IV to teleport from the map.' };
+        const tBtn = document.createElement('button');
+        tBtn.type = 'button';
+        tBtn.className = 'rf-btn';
+        tBtn.textContent = FINDER_TEXT.teleportHere;
+        tBtn.disabled = !tele?.ok;
+        tBtn.onclick = () => engine.teleportToStreet?.(row.tsid);
+        acts.appendChild(tBtn);
+
+        const infoBtn = document.createElement('button');
+        infoBtn.type = 'button';
+        infoBtn.className = 'rf-btn';
+        infoBtn.textContent = FINDER_TEXT.getInfo;
+        infoBtn.onclick = () => engine.openEncyclopedia?.(`street:${row.tsid}`);
+        acts.appendChild(infoBtn);
+
+        el.appendChild(acts);
+        if (!tele?.ok && tele?.reason) {
+          const r = document.createElement('div');
+          r.className = 'rf-reason';
+          r.textContent = `Teleport Here: ${tele.reason}`;
+          el.appendChild(r);
+        }
+      }
+      scroll.appendChild(el);
+    });
+
+    if (ranked.open.length > showCount) {
+      const rem = ranked.open.length - showCount;
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'rf-more-btn';
+      more.textContent = FINDER_TEXT.showMore(Math.min(5, rem));
+      more.onclick = () => { showCount += 5; renderFindUi(engine); };
+      scroll.appendChild(more);
+    }
+  }
+
+  // Section 2: Being built
+  if ((!openOnly || !ranked.open.length) && ranked.building.length) {
+    const bHead = document.createElement('div');
+    bHead.className = 'rf-sec-head';
+    bHead.innerHTML = `<span>${FINDER_TEXT.buildingSection} <span class="rf-count-pill">${ranked.building.length}</span></span>`;
+    const toggleB = document.createElement('button');
+    toggleB.type = 'button';
+    toggleB.textContent = buildingExpanded ? 'Fold' : 'Show';
+    toggleB.onclick = () => { buildingExpanded = !buildingExpanded; renderFindUi(engine); };
+    bHead.appendChild(toggleB);
+    scroll.appendChild(bHead);
+
+    if (buildingExpanded) {
+      for (const row of ranked.building.slice(0, 12)) {
+        const el = document.createElement('div');
+        el.className = 'rf-row';
+        const sub = row.boardLabel
+          ? `Being built: help at its board on ${row.boardLabel}`
+          : 'Being built';
+        el.innerHTML = `
+          <div class="rf-row-top">
+            <div>
+              <div class="rf-row-name">${row.label}</div>
+              <div class="rf-row-sub">${row.hubName} · ${FINDER_TEXT.countWord(th, row.count)}</div>
+              <div class="rf-row-sub">${sub}</div>
+            </div>
+            ${row.hops != null ? `<span class="rf-hop-chip is-build">${FINDER_TEXT.onceBuilt(row.hops)}</span>` : ''}
+          </div>`;
+        if (row.boardTsid) {
+          const acts = document.createElement('div');
+          acts.className = 'rf-row-actions';
+          const gb = document.createElement('button');
+          gb.type = 'button';
+          gb.className = 'rf-btn';
+          gb.textContent = FINDER_TEXT.goToBoard;
+          gb.onclick = () => setDestinationForRow(engine, row, th, true);
+          acts.appendChild(gb);
+          el.appendChild(acts);
+        }
+        scroll.appendChild(el);
+      }
+    }
+  }
+
+  // Section 3: No way from here
+  if (!openOnly && ranked.unreachable.length) {
+    const uHead = document.createElement('div');
+    uHead.className = 'rf-sec-head';
+    uHead.innerHTML = `<span>${FINDER_TEXT.unreachableSection} <span class="rf-count-pill">${ranked.unreachable.length}</span></span>`;
+    const toggleU = document.createElement('button');
+    toggleU.type = 'button';
+    toggleU.textContent = unreachExpanded ? 'Fold' : 'Show';
+    toggleU.onclick = () => { unreachExpanded = !unreachExpanded; renderFindUi(engine); };
+    uHead.appendChild(toggleU);
+    scroll.appendChild(uHead);
+
+    if (unreachExpanded) {
+      for (const row of ranked.unreachable.slice(0, 10)) {
+        const el = document.createElement('div');
+        el.className = 'rf-row';
+        el.innerHTML = `<div class="rf-row-name">${row.label}</div><div class="rf-row-sub">${row.hubName} · ${FINDER_TEXT.countWord(th, row.count)}</div>`;
+        scroll.appendChild(el);
+      }
+    }
+  }
+
+  const foot = document.createElement('div');
+  foot.className = 'rf-foot';
+  const startLabel = getStreetIndex(engine)?.streets?.[currentStartTsid(engine)]?.label || 'here';
+  foot.textContent = `Nearest first, on foot from ${startLabel}. Counts are each street's own.`;
+
+  list.replaceChildren(scroll, foot);
+  paintMapPins(engine, ranked);
+  return ranked;
+}
+
+/* ------------------------------------------------------------------ */
+/* Live SVG Map Pins Overlay                                          */
+/* ------------------------------------------------------------------ */
+
+function clearMapPins() {
+  const svg = document.querySelector('#map-canvas svg');
+  if (!svg) return;
+  svg.querySelectorAll('.rf-pin-layer').forEach((n) => n.remove());
+  svg.classList.remove('rf-find-active');
+}
+
+function paintMapPins(engine, rankedIn = null) {
+  clearMapPins();
+  if (!activeThingId || !catalog) return;
+  const svg = document.querySelector('#map-canvas svg');
+  if (!svg) return;
+  const ranked = rankedIn || rankNow(engine, activeThingId);
+  if (!ranked?.thing) return;
+
+  const byTsid = new Map();
+  for (const r of ranked.open) byTsid.set(r.tsid, r);
+  if (!openOnly || !ranked.open.length) {
+    for (const r of ranked.building) byTsid.set(r.tsid, r);
+  }
+  const nearestTsid = ranked.nearest?.tsid || '';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const layer = document.createElementNS(NS, 'g');
+  layer.setAttribute('class', 'rf-pin-layer');
+  svg.classList.add('rf-find-active');
+
+  let painted = 0;
+  svg.querySelectorAll('.map-street[data-tsid]').forEach((stEl) => {
+    const tsid = String(stEl.dataset.tsid || '').replace(/^L/, 'G');
+    const row = byTsid.get(tsid);
+    if (!row) return;
+    let mx = NaN;
+    let my = NaN;
+    const line = stEl.querySelector('line');
+    if (line) {
+      mx = (Number(line.getAttribute('x1')) + Number(line.getAttribute('x2'))) / 2;
+      my = (Number(line.getAttribute('y1')) + Number(line.getAttribute('y2'))) / 2;
+    } else if (typeof stEl.getBBox === 'function') {
+      try {
+        const b = stEl.getBBox();
+        mx = b.x + b.width / 2;
+        my = b.y + b.height / 2;
+      } catch {}
+    }
+    if (!Number.isFinite(mx) || !Number.isFinite(my)) return;
+
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'rf-pin');
+    g.setAttribute('data-tsid', row.tsid);
+    g.setAttribute('transform', `translate(${Math.round(mx)}, ${Math.round(my)})`);
+    painted++;
+    g.style.cursor = 'pointer';
+    g.addEventListener('click', (e) => {
+      e.stopPropagation();
+      pickedTsid = row.tsid;
+      renderFindUi(engine);
+    });
+
+    const isOpen = row.status === 'open';
+    const pill = document.createElementNS(NS, 'rect');
+    pill.setAttribute('x', '-22');
+    pill.setAttribute('y', '-13');
+    pill.setAttribute('width', '44');
+    pill.setAttribute('height', '22');
+    pill.setAttribute('rx', '11');
+    pill.setAttribute('fill', isOpen ? '#fffdf5' : '#e6f2fc');
+    pill.setAttribute('stroke', isOpen ? '#f0c419' : '#5897d6');
+    pill.setAttribute('stroke-width', row.tsid === pickedTsid ? '3' : '2');
+    if (!isOpen) pill.setAttribute('opacity', '0.88');
+    g.appendChild(pill);
+
+    const img = document.createElementNS(NS, 'image');
+    img.setAttribute('href', ranked.thing.icon);
+    img.setAttribute('x', '-18');
+    img.setAttribute('y', '-10');
+    img.setAttribute('width', '16');
+    img.setAttribute('height', '16');
+    g.appendChild(img);
+
+    const txt = document.createElementNS(NS, 'text');
+    txt.setAttribute('x', '2');
+    txt.setAttribute('y', '2');
+    txt.setAttribute('font-size', '11');
+    txt.setAttribute('font-weight', '800');
+    txt.setAttribute('fill', isOpen ? '#2b2333' : '#1b538a');
+    txt.textContent = `×${row.count}`;
+    g.appendChild(txt);
+
+    if (row.tsid === nearestTsid) {
+      const badge = document.createElementNS(NS, 'rect');
+      badge.setAttribute('x', '-24');
+      badge.setAttribute('y', '-28');
+      badge.setAttribute('width', '48');
+      badge.setAttribute('height', '13');
+      badge.setAttribute('rx', '4');
+      badge.setAttribute('fill', '#ffe866');
+      g.appendChild(badge);
+      const btxt = document.createElementNS(NS, 'text');
+      btxt.setAttribute('x', '0');
+      btxt.setAttribute('y', '-18');
+      btxt.setAttribute('text-anchor', 'middle');
+      btxt.setAttribute('font-size', '8.5');
+      btxt.setAttribute('font-weight', '900');
+      btxt.setAttribute('fill', '#4a3500');
+      btxt.textContent = 'NEAREST';
+      g.appendChild(btxt);
+    }
+
+    layer.appendChild(g);
+  });
+
+  svg.appendChild(layer);
+}
+
+/* ------------------------------------------------------------------ */
+/* Observe Map Open / Region Switch                                   */
+/* ------------------------------------------------------------------ */
+
+function watchMap(engine) {
+  if (mapObserver || typeof MutationObserver === 'undefined') return;
+  const panel = mapPanel();
+  if (!panel) return;
+  mapObserver = new MutationObserver(() => {
+    ensureFindButton(engine);
+    if (!panel.hidden && finderEnabled(engine)) {
+      ensureFinderCatalog().then(() => {
+        if (activeThingId) paintMapPins(engine);
+      });
+    }
+  });
+  mapObserver.observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+  const canvas = document.getElementById('map-canvas');
+  if (canvas) {
+    const svgObs = new MutationObserver(() => {
+      if (activeThingId && finderEnabled(engine)) paintMapPins(engine);
+    });
+    svgObs.observe(canvas, { childList: true });
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Feature Export                                                     */
+/* ------------------------------------------------------------------ */
+
+export const finderFeature = {
+  id: FINDER_FEATURE_ID,
+
+  onTick(dtMs, now, engine) {
+    engineRef = engine;
+    if (engine.started) {
+      watchMap(engine);
+      ensureFindButton(engine);
+    }
+  },
+
+  /** Query: toggle Lab beta flag on/off from The Testers' Lab. */
+  finderToggle(on, engine) {
+    setFinderFlag(Boolean(on));
+    ensureFindButton(engine);
+    if (!on) closeFindMode(engine);
+    return finderEnabled(engine);
+  },
+
+  /** Query: open Map directly in Resource Finder mode. */
+  openFinder(opts, engine) {
+    return openFindMode(engine, opts || {});
+  },
+
+  /** Query: Item Info card "Where to find it" lookup (returns null when Lab flag is off). */
+  finderForItem(cls, engine) {
+    if (!finderEnabled(engine)) return null;
+    if (!catalog) {
+      return ensureFinderCatalog().then((cat) => {
+        if (!cat) return null;
+        return pureFinderForItem(cat, cls, {
+          graph: roadsFor(engine),
+          fromTsid: currentStartTsid(engine),
+          streetIndex: getStreetIndex(engine),
+          boardForStreet: (t) => boardInfoFor(engine, t),
+        });
+      });
+    }
+    return pureFinderForItem(catalog, cls, {
+      graph: roadsFor(engine),
+      fromTsid: currentStartTsid(engine),
+      streetIndex: getStreetIndex(engine),
+      boardForStreet: (t) => boardInfoFor(engine, t),
+    });
+  },
+
+  /** Query: set destination directly from an Item Info card's "Where to find it" block. */
+  finderSetDest(payload, engine) {
+    if (!finderEnabled(engine) || !payload?.row || !payload?.thing) return false;
+    setDestinationForRow(engine, payload.row, payload.thing, Boolean(payload.isBoard));
+    return true;
+  },
+};
