@@ -10,11 +10,11 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { SLOPE_STICK, holdCloseToFloor, stickToSlope } from '../public/js/slope-walk.js?v=719a3200';
-import { isStandable, platformYAt, platformsScreen, resolveGround } from '../public/js/street-model.js?v=7d91398b';
-import { NORMAL_BUFF, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=9c30e618';
+import { isStandable, platformYAt, platformsScreen, resolveGround } from '../public/js/street-model.js?v=dd61bc83';
+import { NORMAL_BUFF, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=1e864828';
 import { convertLocationXml } from '../public/js/location-xml.js?v=32377f99';
 import { avatarAnimState } from '../public/js/avatar-anims.js?v=ac225e19';
-import { landingY } from '../public/js/walk-surface.js?v=d766de7d';
+import { landingY } from '../public/js/walk-surface.js?v=141122f4';
 
 const root = join(import.meta.dirname, '..');
 const babySteppes = JSON.parse(readFileSync(join(root, 'public/assets/streets/GM416LNIKVLM1.json'), 'utf8'));

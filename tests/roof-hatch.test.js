@@ -13,8 +13,8 @@ import { CEILING_FRAME_Y, REACH_SPARE, ROOF_HATCH, TRIPLE_JUMP_RISE, houseHasFla
 import { TOWER_FLAT_TOPS, towerRoofLines } from '../public/js/home-tower.js?v=28f3658f';
 import { LOT_HOUSE_CHASSIS, LOT_HOUSE_ROOFS, QUARTER_HOUSES } from '../public/js/lot-houses.js?v=e9af4677';
 import { houseLines } from '../public/js/home-house.js?v=62a06dcb';
-import { runArc } from '../public/js/builder/reach-graph.js?v=77db0084';
-import { NORMAL_BUFF, JUMP_SPEED } from '../public/js/avatar-step.js?v=9c30e618';
+import { runArc } from '../public/js/builder/reach-graph.js?v=b6998a13';
+import { NORMAL_BUFF, JUMP_SPEED } from '../public/js/avatar-step.js?v=1e864828';
 import { UNREACHED_JUMP } from '../tools/ecology/build-unreached-floors.mjs';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=925f1836';
 

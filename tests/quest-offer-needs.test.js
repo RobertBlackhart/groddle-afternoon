@@ -17,11 +17,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { OFFER_NEEDS } from '../tools/quest-gates/table.mjs';
-import { getQuestCatalog, getSkillCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=17257581';
-import { createQuestState } from '../public/js/quests.js?v=d3bbce4c';
-import { ensureQuestOfferState, markOffered, nextQuestOffer, offerNeedsMet, pendingQuestOffers } from '../public/js/quest-offers.js?v=56c19e5f';
+import { getQuestCatalog, getSkillCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=bf02a4e1';
+import { createQuestState } from '../public/js/quests.js?v=6f6d40b6';
+import { ensureQuestOfferState, markOffered, nextQuestOffer, offerNeedsMet, pendingQuestOffers } from '../public/js/quest-offers.js?v=49f527a2';
 import { levelInfoForXp } from '../public/js/progression.js?v=05ff0260';
-import { canLearnSkill } from '../public/js/skills.js?v=1e9f9d46';
+import { canLearnSkill } from '../public/js/skills.js?v=e9a859a3';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RECIPES = (() => {

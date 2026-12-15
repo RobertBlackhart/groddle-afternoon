@@ -20,9 +20,9 @@
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { isBuriedSignpost, isStandable, platformsScreen, signpostNear, streetWidth } from '../../public/js/street-model.js?v=7d91398b';
-import { walkUpSignpostStreet } from '../../public/js/ladder-top-signposts.js?v=c055460a';
-import { STREET_END_FEET } from '../../public/js/avatar-step.js?v=9c30e618';
+import { isBuriedSignpost, isStandable, platformsScreen, signpostNear, streetWidth } from '../../public/js/street-model.js?v=dd61bc83';
+import { walkUpSignpostStreet } from '../../public/js/ladder-top-signposts.js?v=bc5ed1ec';
+import { STREET_END_FEET } from '../../public/js/avatar-step.js?v=1e864828';
 
 const root = join(import.meta.dirname, '..', '..');
 const xmlRoot = join(root, '..', 'streets', 'mnt', 'stos', 'location_data');

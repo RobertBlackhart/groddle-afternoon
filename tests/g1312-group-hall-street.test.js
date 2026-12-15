@@ -27,12 +27,12 @@ import {
   hallLabel,
   hallStreetEcology,
   hallStreetJob,
-} from '../public/js/group-hall-street.js?v=65d1a9e3';
+} from '../public/js/group-hall-street.js?v=2352ac47';
 import { OPEN_HALL_STREETS, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=af2b10ed';
-import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=96580fa5';
-import { enterHall, enterVerb, groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=2dd329b3';
+import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=5a9d11bc';
+import { enterHall, enterVerb, groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=8297c2d4';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { ladderTopDeck } from '../public/js/street-model.js?v=7d91398b';
+import { ladderTopDeck } from '../public/js/street-model.js?v=dd61bc83';
 
 // The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.
 setHallFeatures(true);
@@ -185,7 +185,7 @@ describe('the feature (features/group-hall-street-feature.js)', () => {
   });
 
   it('the lot\'s verb walks a member in beside the hall\'s signpost, named for the group', () => {
-    assert.deepEqual(enterVerb('Experimental Builder'), { id: 'enter', label: 'enter', enabled: true, tooltip: "Go into Experimental Builder's Group Hall", durationMs: 0 });
+    assert.deepEqual(enterVerb('Experimental Builder'), { id: 'enter', label: 'Enter Hall', enabled: true, tooltip: "Go into Experimental Builder's Group Hall", durationMs: 0 });
     assert.equal(enterHall(engine, '692'), true);
     assert.deepEqual(engine.trips, [[HALL, { label: "Experimental Builder's Group Hall", arrive: { ...ARCHIMEDES_HALL.inside }, via: 'door' }]]);
   });

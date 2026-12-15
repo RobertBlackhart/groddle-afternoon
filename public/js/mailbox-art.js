@@ -10,7 +10,7 @@
  */
 import { createSheetLoader, pixiSpeed } from './sprite-sheets.js?v=07724d8a';
 import { standOnFeet } from './sprite-feet.js?v=ed5f7987';
-import { MAILBOX_SHEETS, mailboxClip } from './street-furniture.js?v=790b166b';
+import { MAILBOX_SHEETS, mailboxClip } from './street-furniture.js?v=9cba582c';
 
 /** The wobble plays at 30 fps (the street's), so a has_mail loop is 73 / 30 s long. */
 export const MAILBOX_FPS = 30;

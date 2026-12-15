@@ -45,14 +45,14 @@ const {
   removeCultivation,
 } = await import('../public/js/home-cultivation.js?v=85f07fec');
 const { APARTMENT, APARTMENT_TSID } = await import('../public/js/apartment.js?v=94bb18a7');
-const { BALCONY_CULT_TEXT, REMOVE_TEXT, cultivateModel, soilKeyMap, homesFeature, apartmentGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=42aed59e');
+const { BALCONY_CULT_TEXT, REMOVE_TEXT, cultivateModel, soilKeyMap, homesFeature, apartmentGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=fa030c33');
 const { createGarden, harvestPlot, plotGivenBack, sowPlot, tickGarden, wetPlot } = await import('../public/js/garden.js?v=352e8321');
-const { mayTendBalcony } = await import('../public/js/neighbours-mp.js?v=0f0d8149');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=b29d6810');
+const { mayTendBalcony } = await import('../public/js/neighbours-mp.js?v=aa6ff5a7');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=fe18532e');
 const { BAND_Z, depthZ } = await import('../public/js/item-bands.js?v=ef8603a4');
 const { gardenPartZ } = await import('../public/js/garden-view.js?v=3b210982');
 const { balconySpotDepth } = await import('../public/js/home-cultivation.js?v=85f07fec');
-const { patchesFeature, plotStill } = await import('../public/js/features/patches-feature.js?v=fe3aa0ce');
+const { patchesFeature, plotStill } = await import('../public/js/features/patches-feature.js?v=094556b6');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

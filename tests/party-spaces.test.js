@@ -35,7 +35,7 @@ import {
   teleporterPhase,
 } from '../public/js/party-spaces.js?v=af80fcd3';
 import { OWNED_STREETS } from '../public/js/location-events.js?v=1a32b5fb';
-import { populationForStreet } from '../public/js/street-ecology.js?v=c6805ad1';
+import { populationForStreet } from '../public/js/street-ecology.js?v=5d3028b3';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicDir = join(here, '../public');
@@ -240,8 +240,8 @@ describe('party lifecycle (groups/party.js, party_atm.js)', () => {
 });
 
 describe('party spaces feature wiring', async () => {
-  const { partySpacesFeature } = await import('../public/js/features/party-spaces-feature.js?v=f331ffb3');
-  const { FEATURES } = await import('../public/js/features/index.js?v=04b8cc40');
+  const { partySpacesFeature } = await import('../public/js/features/party-spaces-feature.js?v=d374d353');
+  const { FEATURES } = await import('../public/js/features/index.js?v=fd8a30dd');
 
   it('is registered with the feature host', () => {
     assert.ok(FEATURES.some((f) => f.id === partySpacesFeature.id));

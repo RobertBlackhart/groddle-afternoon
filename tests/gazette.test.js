@@ -26,7 +26,7 @@ const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid.replace(/^L/, 'G')}.json`), 'utf8'));
 
 const { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay, hasTodaysGazette } = await import('../public/js/gazette.js?v=5885dd89');
-const { gazetteFeature, resetGazetteForTests, GAZETTE_SPOT_CLASS } = await import('../public/js/features/gazette-feature.js?v=7e3c02cc');
+const { gazetteFeature, resetGazetteForTests, GAZETTE_SPOT_CLASS } = await import('../public/js/features/gazette-feature.js?v=3a82ea44');
 const { LISTING_SEEDS, listingDayEnds, treehouseListing } = await import('../public/js/treehouse-listing.js?v=f09ea369');
 const { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, treehouseQuarterOf } = await import('../public/js/treehouse.js?v=b2eb401d');
 const { floorYAt } = await import('../public/js/treehouse-quarter.js?v=da15817e');
@@ -224,7 +224,7 @@ describe('the feature (features/gazette-feature.js)', () => {
     }
   });
 
-  it('the loading card tip: Doon Way and the treehouse blocks, naming the region, gone once you have a copy of any day', () => {
+  it('the loading card tip: Doon Way and the treehouse blocks, naming the region, ignores old copies (#1324) and clears once you hold today\'s copy', () => {
     const e = engineOn(null);
     gazetteFeature.init(e);
     const hub = gazetteSpot(gazetteDay(), LISTING_SEEDS.solo).hubName;
@@ -234,9 +234,15 @@ describe('the feature (features/gazette-feature.js)', () => {
     assert.equal(gazetteFeature.loadingCardTip('GA5101HF7F429V5', e), null);
     assert.equal(gazetteFeature.gazetteHint(e), hub);
     assert.equal(GAZETTE_TEXT.needPaper(hub), `Buying a treehouse takes a Groddle Gazette. Today's copy blew somewhere into ${hub}.`);
+    // #1324: an old copy still lets you buy a treehouse, but does NOT hide today's region hint.
     addItem(e.inv, GAZETTE_CLASS, 1);
     setCopyTag(e.toolState, GAZETTE_CLASS, 0, String(gazetteDay() - 5));
-    assert.equal(gazetteFeature.loadingCardTip(TREEHOUSE_BLOCKS[0].tsid, e), null, 'an old copy will do');
+    assert.equal(gazetteFeature.gazetteToday(e), true, 'an old copy still buys a treehouse');
+    assert.equal(gazetteFeature.loadingCardTip(TREEHOUSE_BLOCKS[0].tsid, e).text, GAZETTE_TEXT.cardTip(hub), 'old copy does not hide today\'s hint');
+    // Holding today's copy suppresses the loading card tip.
+    addItem(e.inv, GAZETTE_CLASS, 1);
+    setCopyTag(e.toolState, GAZETTE_CLASS, 1, String(gazetteDay()));
+    assert.equal(gazetteFeature.loadingCardTip(TREEHOUSE_BLOCKS[0].tsid, e), null, 'today\'s copy hides the tip');
   });
 
   it('online the spot is the online world\'s', () => {

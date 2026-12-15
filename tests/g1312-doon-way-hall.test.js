@@ -19,13 +19,13 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { DOON_LAYOUT, DOON_TEMPLATE_TSID, DOON_WAY_HALL, HALL_STREET_JOBS, hallStreetEcology, hallStreetJob } from '../public/js/group-hall-street.js?v=65d1a9e3';
+import { DOON_LAYOUT, DOON_TEMPLATE_TSID, DOON_WAY_HALL, HALL_STREET_JOBS, hallStreetEcology, hallStreetJob } from '../public/js/group-hall-street.js?v=2352ac47';
 import { LOT_CLASS, LOT_PLACEMENT, OWNED_TEXT, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=af2b10ed';
-import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=96580fa5';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=529b430b';
-import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=2dd329b3';
+import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=5a9d11bc';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=fbad26f5';
+import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=8297c2d4';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { ladderTopDeck } from '../public/js/street-model.js?v=7d91398b';
+import { ladderTopDeck } from '../public/js/street-model.js?v=dd61bc83';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 // The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.
@@ -225,14 +225,17 @@ describe('the lot on Doon Way, once a group owns the hall (multiplayer)', () => 
     assert.equal(lot.subtitle, HALL_TEXT.openStreet);
   });
 
-  it('a member uses the lot (reading their group\'s own name, #1129): its one verb is enter, and it walks them in beside the hall\'s signpost', () => {
+  it('a member uses the lot (reading their group\'s own name, #1129): Enter Hall is first with Enter Backyard right below it, and it walks them in beside the hall\'s signpost', () => {
     groups = [9, 5];
     list = [{ id: 9, name: 'Other Club' }, { id: 5, name: 'Quiet Owls' }];
     streetJobsFeature.onTick(16, Date.now(), engine);
     trips.length = 0;
     toasts.length = 0;
     const verbs = streetJobsFeature.verbsFor(target(), engine);
-    assert.deepEqual(verbs.map((v) => [v.id, v.label, v.tooltip, v.enabled]), [['enter', 'enter', "Go into Quiet Owls's Group Hall", true]]);
+    assert.deepEqual(verbs.map((v) => [v.id, v.label, v.tooltip, v.enabled]), [
+      ['enter', 'Enter Hall', "Go into Quiet Owls's Group Hall", true],
+      ['enter_backyard', 'Enter Backyard', "Go straight to the backyard of Quiet Owls's Group Hall", true],
+    ]);
     assert.equal(streetJobsFeature.runVerb(target(), 'enter', engine), true);
     assert.deepEqual(trips, [[HALL, { label: "Quiet Owls's Group Hall", arrive: { ...DOON_WAY_HALL.inside }, via: 'door' }]]);
     assert.ok(!toasts.includes(`${OWNED_TEXT.name('A Private Group')}. ${OWNED_TEXT.closed}`), toasts.join(' | '));

@@ -13,6 +13,7 @@
  */
 
 import { INTERROGATION_FLOOR_Y } from './interrogation-room.js?v=f621c3b9';
+import { physicsMultipliers } from './location-events.js?v=1a32b5fb';
 
 export const TESTER_LAB_TSID = 'GIFTESTERSLAB01';
 export const TESTER_LAB_SOURCE_TSID = 'LIFTESTERSLAB01';
@@ -342,6 +343,8 @@ export const TESTER_LAB_TEXT = Object.freeze({
   offline: 'Not connected. Try again in a moment.',
   noMapRoutes: 'The Lab has no map routes. Take the Exit Door or use Leave lab.',
   accessDenied: "The Testers' Lab is open to testers with over 25 report points.",
+  lowGravityStarted: 'Toxic Moon low gravity active for 15 seconds!',
+  lowGravityEnded: 'Gravity is back to normal in the Lab.',
 });
 
 /* ------------------------------------------------------------------ */
@@ -454,6 +457,27 @@ export function normalizeTesterLabState(raw) {
   if (raw?.architectPlaque === true) out.architectPlaque = true;
   return out;
 }
+
+/* ------------------------------------------------------------------ */
+/* #1340 / I494: DO NOT PRESS Toxic Moon Low Gravity (15 seconds)     */
+/* ------------------------------------------------------------------ */
+
+export const TESTER_LAB_LOW_GRAVITY_MS = 15_000;
+
+/**
+ * Exact Toxic Moon (GDOBUP8IR8E2IPH) physics setting delta:
+ * lunar gravity (346 vs 1190), floaty jump (-332 vs -570), gentle air control.
+ */
+export const TESTER_LAB_LOW_GRAVITY_SETTING = Object.freeze({
+  vx_max: 292,
+  gravity: 346,
+  vy_jump: -332,
+  vx_accel_add_in_air: 0.07,
+  friction_air: -0.158,
+  jetpack: false,
+});
+
+export const TESTER_LAB_LOW_GRAVITY_PHYSICS = Object.freeze(physicsMultipliers(TESTER_LAB_LOW_GRAVITY_SETTING));
 
 /* ------------------------------------------------------------------ */
 /* Tier 5 Off The Wall Jump Lab Toy (pure physics step)               */

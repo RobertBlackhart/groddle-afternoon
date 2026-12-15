@@ -21,7 +21,7 @@ import {
   completeQuest,
   getQuestProgress,
   QUEST_CATALOG,
-} from '../public/js/quests.js?v=d3bbce4c';
+} from '../public/js/quests.js?v=6f6d40b6';
 import {
   createInventory,
   addItem,
@@ -30,8 +30,8 @@ import {
   countItem,
   ITEM_CATALOG,
 } from '../public/js/inventory.js?v=222eac99';
-import { getVerbsFor, runVerb } from '../public/content.js?v=47d78a49';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=17257581';
+import { getVerbsFor, runVerb } from '../public/content.js?v=e2fccf14';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=bf02a4e1';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 before(async () => {

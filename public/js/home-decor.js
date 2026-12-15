@@ -57,7 +57,7 @@ import {
   HOME_LIMITS,
   HOME_TEXTURE_CONFIGS,
 } from './homes-catalog.js?v=de3498d9';
-import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=e809b382';
+import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=706fd4db';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SHELF_LINES } from './shelf-lines-data.js?v=2300f440';
@@ -73,7 +73,7 @@ import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-sty
 import { SNAP_FRAME_CLASS, cleanFit, cleanSnapId } from './snap-frame.js?v=74b8dfd1';
 import { copyLightSettings } from './home-lights.js?v=ac076ac8';
 import { copyFireSetting } from './home-fireplace.js?v=d9ea6272';
-import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=2e76b26c';
+import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=adbc48d5';
 
 export const SEGMENT_W = 150;
 /** Room geometry version stored with the house (2 = source 150 px segments). */
@@ -600,6 +600,7 @@ export function shelfClipAt(row, rx, y) {
  * the shelf.
  */
 export const FURNITURE_LINE_PREFIX = 'home-furniture-';
+export const FURNITURE_BARRIER_PREFIX = 'home-furniture-wall-';
 /**
  * The avatar's head reach (street-model.js avatarHeadReach at scale 1). In Glitch a rising head
  * stopped under the room's ceiling plat, 413 px over the walk line (inc_homes.js homes_rebuild_floor
@@ -612,12 +613,45 @@ export const FURNITURE_LINE_PREFIX = 'home-furniture-';
  */
 export const FURNITURE_HEADROOM = 111;
 
+/**
+ * #1346: clean geometry overrides for furniture styles whose archived Glitch plats are unfinished
+ * test slopes. Floor Hurdle (`furniture_roomdeco:402`, Lab Tier 1) had 3 sloped test lines (one
+ * 68.4 px long with slope 9.71 that triggered `isSteepSide` only when jumping right-to-left) and
+ * no solid barrier. Replace its plats with a single clean flat one-way top bar so jumping over it
+ * from either direction is smooth and you can stand on the bar.
+ */
+export const FURNITURE_PLAT_OVERRIDES = Object.freeze({
+  'furniture_roomdeco:402': Object.freeze([
+    Object.freeze([-18, -72, 58, -72, 0]),
+  ]),
+});
+
+/**
+ * #1346: solid vertical barriers for placed furniture styles (art-relative px facing right).
+ * Floor Hurdle (`furniture_roomdeco:402`) blocks horizontal walking from both left and right from
+ * the floor up to its top crossbar (`yTop: -72`), so players must jump over it while feet clearing
+ * the top bar pass smoothly in either direction.
+ */
+export const FURNITURE_BARRIERS = Object.freeze({
+  'furniture_roomdeco:402': Object.freeze([
+    Object.freeze({ x: 20, yTop: -72, pc_perm: null }),
+  ]),
+});
+
 /** One placed piece's lines, [x1, y1, x2, y2] from its art's bottom centre facing right (data rows). */
 export function piecePlatRows(classTsid, upgradeId = '') {
+  const id = cleanUpgradeId(classTsid, upgradeId);
+  const override = FURNITURE_PLAT_OVERRIDES[id ? `${classTsid}:${id}` : classTsid];
+  if (override) return override;
   const rows = FURNITURE_PLATS[classTsid];
   if (!rows) return [];
-  const id = cleanUpgradeId(classTsid, upgradeId);
   return (id ? rows.upgrades?.[id] : rows.base) || [];
+}
+
+/** One placed piece's solid vertical barrier rows, facing right. */
+export function pieceBarrierRows(classTsid, upgradeId = '') {
+  const id = cleanUpgradeId(classTsid, upgradeId);
+  return FURNITURE_BARRIERS[id ? `${classTsid}:${id}` : classTsid] || [];
 }
 
 /**
@@ -648,6 +682,48 @@ export function furniturePlatforms(state, x0 = 0) {
 /** A line furniturePlatforms made. */
 export function isFurnitureLine(line) {
   return String(line?.id || '').startsWith(FURNITURE_LINE_PREFIX);
+}
+
+/**
+ * PURE (#1346): every placed piece's vertical barriers in `state` (a room's decor) in world px,
+ * for `barriersScreen`: { id, x, y, h, pc_perm, item_perm, furnitureId }.
+ */
+export function furnitureBarriers(state, x0 = 0, floorY = INTERIOR.floorY) {
+  const out = [];
+  const minY = INTERIOR.ceilingY + FURNITURE_HEADROOM;
+  const baseFloor = Number.isFinite(Number(floorY)) ? Number(floorY) : INTERIOR.floorY;
+  for (const item of Array.isArray(state?.placed) ? state.placed : []) {
+    if (isYardPiece(item)) continue;
+    const rows = pieceBarrierRows(item.classTsid, item.upgradeId);
+    if (!rows.length) continue;
+    const s = pieceScale(item.classTsid, item.upgradeId);
+    const dir = item.facingRight === false ? -1 : 1;
+    const x = x0 + finite(item.x);
+    const y = finite(item.y, baseFloor);
+    rows.forEach((b, i) => {
+      const wx = Math.round(x + dir * finite(b.x) * s);
+      const top = Math.round(y + finite(b.yTop) * s);
+      if (top < minY) return;
+      const bot = b.yBot != null ? Math.round(y + finite(b.yBot) * s) : Math.max(Math.round(y), Math.round(baseFloor) + 30);
+      const h = bot - top;
+      if (h <= 0) return;
+      out.push({
+        id: `${FURNITURE_BARRIER_PREFIX}${item.id}-${i}`,
+        x: wx,
+        y: top,
+        h,
+        pc_perm: b.pc_perm ?? null,
+        item_perm: b.item_perm ?? null,
+        furnitureId: item.id,
+      });
+    });
+  }
+  return out;
+}
+
+/** A barrier furnitureBarriers made. */
+export function isFurnitureBarrier(barrier) {
+  return String(barrier?.id || '').startsWith(FURNITURE_BARRIER_PREFIX);
 }
 
 function finite(value, fallback = 0) {
@@ -1388,7 +1464,7 @@ export function snapPlacement(state, classTsid, at = {}, excludeId = null, upgra
   // yardSpan) stands on the yard's ground in its yard style (`upgradeId` of the result: a Fireplace's Camp Fire
   // Pit), clear of the yard's cultivations and its other pieces. One that stays indoors, or one more than the
   // yard holds, is refused there: the room's spot, with `yardRefused` ('indoor' or 'full') and its words.
-  if (at?.yard && overYard(at.yard, at.x)) {
+  if (at?.yard && overYard(at.yard, at.x, at.y)) {
     const refused = yardRefusal(state?.placed, classTsid, upgradeId, excludeId);
     if (!refused) {
       const style = yardStyleFor(classTsid, upgradeId);

@@ -26,7 +26,7 @@
  * Pure: no Pixi, no DOM.
  */
 
-import { YARD_FURNITURE } from './yard-furniture-data.js?v=76e04574';
+import { YARD_FURNITURE } from './yard-furniture-data.js?v=c608337d';
 
 /** The class whose every style may go out: it becomes its Camp Fire Pit there. */
 export const YARD_FIREPLACE = Object.freeze({ classTsid: 'furniture_fireplace', upgradeId: '720' });
@@ -63,10 +63,19 @@ export function outdoorStyle(classTsid, upgradeId = '') {
   return Boolean(styles) && styles.includes(String(upgradeId || ''));
 }
 
-/** PURE: the style a piece takes out in the yard (a Fireplace: its Camp Fire Pit; a listed style: its own), or null when it stays indoors. */
+/** PURE: the style a piece takes out in the yard (an outdoor-ready style keeps its own; an indoor Fireplace wears Camp Fire Pit 720), or null when it stays indoors. */
 export function yardStyleFor(classTsid, upgradeId = '') {
+  const id = String(upgradeId || '');
+  if (outdoorStyle(classTsid, id)) return id;
   if (classTsid === YARD_FIREPLACE.classTsid) return YARD_FIREPLACE.upgradeId;
-  return outdoorStyle(classTsid, upgradeId) ? String(upgradeId || '') : null;
+  return null;
+}
+
+/** PURE: does this placed yard piece's class have more than one outdoor-ready style to switch between outdoors? */
+export function canStyleOutdoors(row) {
+  if (!row) return false;
+  const styles = OUTDOOR_STYLES[row.classTsid];
+  return Boolean(styles) && styles.length > 1;
 }
 
 /** PURE: may this piece (class and style) go out to the yard? */
@@ -85,19 +94,32 @@ export function isYardPiece(row) {
  * ground and cultivations' world spans ({ x1, x2 }: home-cultivation cultivationSpans) and the room's world x0.
  * Null when it has no room for a piece.
  */
-export function yardSpan({ left, right, y, spans = [] } = {}, x0 = 0, edge = YARD_PIECE_EDGE) {
+export function yardSpan({ left, right, y, spans = [], splitX = null, splitY = null } = {}, x0 = 0, edge = YARD_PIECE_EDGE) {
   const l = Number(left) + edge - Number(x0);
   const r = Number(right) - edge - Number(x0);
   if (!Number.isFinite(l) || !Number.isFinite(r) || !Number.isFinite(Number(y)) || r - l < 2 * edge) return null;
   const blocked = (Array.isArray(spans) ? spans : [])
     .map((s) => ({ l: Math.round(Number(s?.x1) - Number(x0)), r: Math.round(Number(s?.x2) - Number(x0)) }))
     .filter((s) => Number.isFinite(s.l) && Number.isFinite(s.r) && s.r > s.l);
-  return { left: Math.round(l), right: Math.round(r), y: Math.round(Number(y)), blocked };
+  const out = { left: Math.round(l), right: Math.round(r), y: Math.round(Number(y)), blocked };
+  if (splitX != null && Number.isFinite(Number(splitX)) && splitY != null && Number.isFinite(Number(splitY))) {
+    out.splitX = Math.round(Number(splitX) - Number(x0));
+    out.splitY = Math.round(Number(splitY));
+  }
+  return out;
 }
 
-/** PURE: is room x `x` over the yard (left of its right end)? */
-export function overYard(yard, x) {
-  return Boolean(yard) && Number.isFinite(Number(x)) && Number(x) <= yard.right;
+/**
+ * PURE: is room point (x, y) over the yard? Left of `yard.right`, and when the yard extends under an elevated
+ * room (hanging treehouse porch zone: `splitX`..`right`), `y` must be down at or below `splitY` so dragging
+ * over the indoor deck above does not drop onto the yard ground below.
+ */
+export function overYard(yard, x, y = null) {
+  if (!yard || !Number.isFinite(Number(x)) || Number(x) > yard.right) return false;
+  if (Number.isFinite(yard.splitX) && Number.isFinite(yard.splitY) && Number(x) > yard.splitX) {
+    return y != null && Number.isFinite(Number(y)) && Number(y) >= yard.splitY;
+  }
+  return true;
 }
 
 /** The gap a piece keeps from a cultivation's ground (world px). */

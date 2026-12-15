@@ -18,15 +18,15 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { YARD_FURNITURE } from '../public/js/yard-furniture-data.js?v=76e04574';
+import { YARD_FURNITURE } from '../public/js/yard-furniture-data.js?v=c608337d';
 import {
   OUTDOOR_STYLES, YARD_FIREPLACE, YARD_MAX_PIECES, YARD_PIECE_GAP, YARD_PIECE_TEXT, goesOutdoors, isYardPiece, outdoorStyle,
   YARD_FIXED_CLASSES, wearIndoorStyle, wearYardStyle, yardFixedSpans, yardPieceCount, yardRefusal, yardRefusalText, yardSpan, yardStyleFor,
-} from '../public/js/home-campfire.js?v=2e76b26c';
+} from '../public/js/home-campfire.js?v=adbc48d5';
 import {
   fitYardPieces, furnitureDef, furnitureSize, listPlaceable, moveFurniture, normalizeHomeDecorState, pickUpFurniture, placeFurniture,
   snapPlacement, yardAround, yardRestY,
-} from '../public/js/home-decor.js?v=a3b598d9';
+} from '../public/js/home-decor.js?v=cb1fca1c';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 import { isStorageClass } from '../public/js/home-storage.js?v=5122eb5e';
 import { isTrophyCaseClass } from '../public/js/old-house-storage.js?v=6d03a615';
@@ -98,9 +98,12 @@ describe('#1189 the outdoor list (js/yard-furniture-data.js)', () => {
     }
   });
 
-  it('a Fireplace in any style goes out as its Camp Fire Pit; OUTDOOR_STYLES is the data by class', () => {
+  it('outdoor-ready Fireplaces keep their own style outdoors while indoor Fireplaces wear Camp Fire Pit; OUTDOOR_STYLES is the data by class', () => {
     assert.deepEqual(YARD_FIREPLACE, { classTsid: 'furniture_fireplace', upgradeId: PIT });
-    for (const id of ['', ...Object.keys(FURNITURE_UPGRADES.furniture_fireplace.upgrades)]) assert.equal(yardStyleFor('furniture_fireplace', id), PIT, id);
+    for (const id of ['', ...Object.keys(FURNITURE_UPGRADES.furniture_fireplace.upgrades)]) {
+      const want = outdoorStyle('furniture_fireplace', id) ? id : PIT;
+      assert.equal(yardStyleFor('furniture_fireplace', id), want, id);
+    }
     assert.equal(yardStyleFor('furniture_bench', LOG_BENCH), LOG_BENCH);
     assert.equal(yardStyleFor('furniture_bench', '361'), null);
     assert.deepEqual(OUTDOOR_STYLES.furniture_bench, Object.keys(YARD_FURNITURE.furniture_bench));

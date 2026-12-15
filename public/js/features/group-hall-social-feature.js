@@ -44,7 +44,9 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=222eac99';
-import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture, pieceScale } from '../home-decor.js?v=a3b598d9';
+import { flipFurniture, furnitureDef, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture, pieceScale } from '../home-decor.js?v=cb1fca1c';
+import { UPGRADE_TEXT, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=706fd4db';
+import { closeUpgradePicker, openUpgradePicker } from '../furniture-upgrade-picker.js?v=2eaec479';
 import { textureFromUrl } from '../textures.js?v=62457266';
 import { anchorBottomCentre } from '../sprite-feet.js?v=ed5f7987';
 import { pickFront } from '../pick.js?v=b0673386';
@@ -55,13 +57,16 @@ import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, op
 import { BAND_Z, WORLD_LABEL_Z } from '../item-bands.js?v=ef8603a4';
 import { HALL_MASCOT, LOT_SHOP_SIGN, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS, shopSignX } from '../group-hall-lot.js?v=af2b10ed';
 import { daylightState } from '../game-day.js?v=8e8f5691';
-import { HALL_STREET_JOBS, groupOwningHall, hallLabel, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=65d1a9e3';
+import { HALL_STREET_JOBS, groupOwningHall, hallLabel, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=2352ac47';
 import {
   HALL_CABINET,
+  hallCabinetPiece,
+  hallCabinetStyle,
   hallCabinetY,
   hallFixtureBounds,
   hallFixtureSpots,
   moveHallFixture,
+  setHallCabinetStyle,
   HALL_MACHINE_DOOR,
   ARCH_RETURN,
   hallMachineDoorX,
@@ -100,20 +105,20 @@ import {
   shouldPromptShopPrice,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=752a2c8b';
+} from '../group-hall-social.js?v=96e76d4d';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=0122be10';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=e9c52f63';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=42aed59e';
-import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=89a8ef1e';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=2dd329b3';
-import { loadStreetData } from '../street-loader.js?v=47a6bbe0';
-import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=469120a8';
-import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=ffa411a8';
-import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=7b49f25d';
-import { ARRANGE_TEXT, arrangeStorage, loadArrangePrefs } from '../home-arrange.js?v=dcce77b0';
+import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=240b1617';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=73cf235c';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=fa030c33';
+import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=3f460bc8';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=8297c2d4';
+import { loadStreetData } from '../street-loader.js?v=058d1dc0';
+import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=7efd9ecd';
+import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=867b159c';
+import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=4e835d07';
+import { ARRANGE_TEXT, arrangeStorage, loadArrangePrefs } from '../home-arrange.js?v=e7904f2c';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=721329e6';
-import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=f1fbd91b';
+import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=32c4539a';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
@@ -379,6 +384,7 @@ export function hallPlaceLeft({ roomJob = null, barShown = false, tsid = '' } = 
 
 /** The hall's room and bar put away after hallPlaceLeft. */
 function leftHallPlace(engine) {
+  closeCabinetStylePicker();
   room = null;
   closeDecorate();
   closeStorageWindow();
@@ -889,23 +895,33 @@ function spawnMachineDoor(engine, groundY, width) {
  * wall, its foot where a house's Cabinet stands (hallCabinetY: the bookshelf plat less the art's foot), drawn
  * with the room's doors behind the furniture and the avatars (HALL_CABINET.z); its click box is its art.
  * Lane hallfixtures: at its default spot, or where Decorate moved it (hallFixtureSpots).
+ * #1335 (I491): respects room.decor.cabinetStyle (or live preview while the style picker is open).
  */
-function spawnCabinet(engine, groundY) {
-  const art = pieceArt(CABINET_CLASS);
-  const spr = new engine.PIXI.Sprite(textureFromUrl(art.path));
-  anchorBottomCentre(spr, 'deco');
-  const size = furnitureDef(CABINET_CLASS) ? art : null;
+function applyCabinetSpriteLook(spr, groundY, style = '') {
+  if (!spr || spr.destroyed) return;
+  const art = pieceArt(CABINET_CLASS, style);
+  if (art?.path) spr.texture = textureFromUrl(art.path);
+  const size = furnitureSize(CABINET_CLASS, style);
   if (size?.w) {
     spr.width = size.w;
     spr.height = size.h;
   } else spr.scale.set(0.5);
+  spr.y = hallCabinetY(groundY, style);
+}
+
+function spawnCabinet(engine, groundY) {
+  const style = cabinetStylePreview != null ? cabinetStylePreview : hallCabinetStyle(room?.decor);
+  const art = pieceArt(CABINET_CLASS, style);
+  const spr = new engine.PIXI.Sprite(textureFromUrl(art.path));
+  anchorBottomCentre(spr, 'deco');
+  applyCabinetSpriteLook(spr, groundY, style);
   spr.x = hallFixtureSpots(room?.decor).cabinet;
-  spr.y = hallCabinetY(groundY);
   spr.zIndex = HALL_CABINET.z;
   spr.label = 'group-hall-cabinet';
-  // #1132: its click box is the art as drawn (142 x 187), not a hand-set 90 x 120 that left its upper doors dead.
+  // #1132: its click box is the art as drawn, not a hand-set 90 x 120 that left its upper doors dead.
   engine.entityLayer.addChild(spr);
-  return engine.register?.({ classId: CLASS_CABINET, featureId: GROUP_HALL_SOCIAL_FEATURE_ID, label: HALL_TEXT.cabinet, subtitle: HALL_TEXT.cabinetSub(room?.name), sprite: spr, state: { job: room?.job } }) || null;
+  const label = style ? pieceLabel({ classTsid: CABINET_CLASS, upgradeId: style }, HALL_TEXT.cabinet) : HALL_TEXT.cabinet;
+  return engine.register?.({ classId: CLASS_CABINET, featureId: GROUP_HALL_SOCIAL_FEATURE_ID, label, subtitle: HALL_TEXT.cabinetSub(room?.name), sprite: spr, state: { job: room?.job } }) || null;
 }
 
 /* The mascot (job 14 F, ?hallmascot=1 only): idles by the door, waves when clicked, sleeps at night. */
@@ -950,6 +966,7 @@ async function leaveRoom(engine, { toLot = false, text = '' } = {}) {
   const job = room?.job || hallRoomJob(engine.streetTsid);
   const hall = HALL_STREET_JOBS[job];
   const known = room?.front || null;
+  closeCabinetStylePicker();
   room = null;
   closeDecorate();
   closeStorageWindow();
@@ -969,6 +986,7 @@ async function leaveRoom(engine, { toLot = false, text = '' } = {}) {
 function toLot(engine) {
   const job = room?.job || hallRoomJob(engine.streetTsid);
   if (!HALL_STREET_JOBS[job]) return false;
+  closeCabinetStylePicker();
   room = null;
   closeDecorate();
   closeStorageWindow();
@@ -982,6 +1000,7 @@ function toLot(engine) {
 function toMachineRoom(engine) {
   const job = room?.job || hallRoomJob(engine.streetTsid);
   if (!HALL_STREET_JOBS[job]) return false;
+  closeCabinetStylePicker();
   room = null;
   closeDecorate();
   closeStorageWindow();
@@ -1050,7 +1069,7 @@ function hallFixtureHit(engine, point) {
   const spots = hallFixtureSpots(room.decor, room.width);
   for (const fx of ['vault', 'cabinet']) {
     if (!hallFixtureView(engine, fx)) continue;
-    const b = hallFixtureBounds(fx, spots[fx], room.groundY);
+    const b = hallFixtureBounds(fx, spots[fx], room.groundY, room.decor);
     if (point.x >= b.x && point.x <= b.x + b.w && point.y >= b.y && point.y <= b.y + b.h) return fx;
   }
   return '';
@@ -1517,7 +1536,12 @@ function renderDecorate(engine) {
   if (!decorWin || !room) return;
   const nodes = [el('h2', {}, HALL_TEXT.decorateTitle), el('p', { class: 'hall-hint' }, HALL_TEXT.decorateDragHint)];
   // Lane hallfixtures: the Hall Room's vault and cabinet move too (the Library's reading room has neither).
-  if (!room.lib) nodes.push(el('p', { class: 'hall-hint', 'data-hall-fixtures-hint': '' }, HALL_TEXT.decorateFixturesHint(Boolean(hallFixtureView(engine, 'vault')))));
+  if (!room.lib) {
+    nodes.push(el('p', { class: 'hall-hint', 'data-hall-fixtures-hint': '' }, HALL_TEXT.decorateFixturesHint(Boolean(hallFixtureView(engine, 'vault')))));
+    if (room.decorate) {
+      nodes.push(button(HALL_TEXT.cabinetStyleVerb, { 'data-hall-cabinet-style': '' }, () => openHallCabinetStyle(engine)));
+    }
+  }
   const x = el('button', { type: 'button', class: 'hall-x', 'aria-label': 'Close' }, '×');
   x.addEventListener('click', closeDecorate);
   nodes.push(x);
@@ -1642,8 +1666,10 @@ async function decorEdit(engine, fn, { placed = '', lifted = '' } = {}) {
     return false;
   }
   const copy = normalizeHomeDecorState(JSON.parse(JSON.stringify(room.decor)));
-  // Lane hallfixtures: the vault's and the cabinet's spots go with every change (the homes' state keeps no such key).
+  // Lane hallfixtures & #1335: the vault's and cabinet's spots and cabinet style go with every change.
   if (!room.lib && room.decor?.fixtures) copy.fixtures = { ...room.decor.fixtures };
+  if (!room.lib && room.decor?.cabinetStyle) copy.cabinetStyle = room.decor.cabinetStyle;
+  if (!room.lib && room.decor?.cabinetHistory?.length) copy.cabinetHistory = JSON.parse(JSON.stringify(room.decor.cabinetHistory));
   const res = fn(copy);
   if (!res?.ok) {
     if (res?.msg) say(engine, res.msg);
@@ -1660,6 +1686,8 @@ async function decorEdit(engine, fn, { placed = '', lifted = '' } = {}) {
   if (!room.decorate) {
     const was = normalizeHomeDecorState(JSON.parse(JSON.stringify(room.decor)));
     if (!room.lib && room.decor?.fixtures) was.fixtures = { ...room.decor.fixtures };
+    if (!room.lib && room.decor?.cabinetStyle) was.cabinetStyle = room.decor.cabinetStyle;
+    if (!room.lib && room.decor?.cabinetHistory?.length) was.cabinetHistory = JSON.parse(JSON.stringify(room.decor.cabinetHistory));
     const onto = arrangeOnlyChange(decorForSite(was), send) ? arrangeOnto(room.raw, send) : { ok: false };
     if (!onto.ok) {
       say(engine, room.raw?.placed && !room.raw?.fresh ? HALL_TEXT.arrangeOnly : HALL_TEXT.arrangeUnset);
@@ -1732,6 +1760,81 @@ async function decorChanged(engine, msg) {
 /* ------------------------------------------------------------------ */
 
 let cabWin = null;
+/** #1335 (I491): live preview upgradeId while the Group Hall Cabinet style picker is open (null when idle). */
+let cabinetStylePreview = null;
+let cabinetPickerOpen = false;
+
+function closeCabinetStylePicker() {
+  if (!cabinetPickerOpen) return;
+  cabinetPickerOpen = false;
+  cabinetStylePreview = null;
+  closeUpgradePicker(true);
+}
+
+/** #1335 (I491): open the standard furniture style picker for the Group Hall Cabinet (decorators only). */
+function openHallCabinetStyle(engine) {
+  if (!room || room.lib) return false;
+  if (!room.decorate) {
+    say(engine, HALL_TEXT.decorateNot);
+    return false;
+  }
+  closeStorageWindow();
+  const def = furnitureDef(CABINET_CLASS);
+  const piece = hallCabinetPiece(room.decor);
+  const ok = openUpgradePicker({
+    piece,
+    baseLabel: def.label,
+    baseArt: def.art.path,
+    currants: () => Number(engine.pc?.currants) || 0,
+    onPreview: (upgradeId) => {
+      cabinetStylePreview = upgradeId == null ? null : (upgradeId === '0' ? '' : upgradeId);
+      const spr = room?.targets?.cabinet?.sprite;
+      if (spr && Number.isFinite(room?.groundY)) {
+        applyCabinetSpriteLook(spr, room.groundY, cabinetStylePreview != null ? cabinetStylePreview : hallCabinetStyle(room.decor));
+      }
+    },
+    onSave: (upgradeId) => saveHallCabinetStyle(engine, upgradeId),
+    onClose: () => {
+      cabinetPickerOpen = false;
+      cabinetStylePreview = null;
+      const spr = room?.targets?.cabinet?.sprite;
+      if (spr && Number.isFinite(room?.groundY)) {
+        applyCabinetSpriteLook(spr, room.groundY, hallCabinetStyle(room.decor));
+      }
+    },
+  });
+  cabinetPickerOpen = Boolean(ok);
+  return ok;
+}
+
+/** #1335 (I491): save the chosen Group Hall Cabinet style through the hall's decor route. */
+async function saveHallCabinetStyle(engine, upgradeId) {
+  if (!room || room.lib || !room.decorate) {
+    say(engine, HALL_TEXT.decorateNot);
+    return false;
+  }
+  const purse = Number(engine.pc?.currants) || 0;
+  let result = null;
+  const ok = await decorEdit(engine, (s) => {
+    result = setHallCabinetStyle(s, upgradeId, { currants: purse });
+    return result;
+  });
+  cabinetStylePreview = null;
+  if (!ok || !result?.ok) return false;
+  if (result.cost > 0 && engine.pc) {
+    engine.pc.currants = Math.max(0, purse - result.cost);
+    engine.playSound?.('PURCHASE_ITEM', { volume: 0.55 });
+    say(engine, HALL_TEXT.cabinetStyledPaid(currantsText(result.cost), result.name), 3600);
+    engine.updateHud?.();
+    engine.save?.();
+  } else {
+    engine.playSound?.('ITEM_DROP', { volume: 0.4 });
+    say(engine, HALL_TEXT.cabinetStyled(result.name), 3000);
+  }
+  last = `cabinet-style:${result.upgradeId || '0'}`;
+  publish(engine);
+  return true;
+}
 
 function openCabinet(engine) {
   if (!room) return false;
@@ -1749,7 +1852,7 @@ function openCabinet(engine) {
     fitBody: true,
     clearOf: '#street-minimap',
     sub: `${HALL_TEXT.cabinetSub(room.name)}. ${HALL_TEXT.cabinetHow}`,
-    art: pieceArt(CABINET_CLASS)?.path || '',
+    art: pieceArt(CABINET_CLASS, hallCabinetStyle(room.decor))?.path || '',
     cols: d.cols,
     rowsDisplay: d.rowsDisplay,
     slots,
@@ -2471,7 +2574,13 @@ export const groupHallSocialFeature = {
     if (target.classId === CLASS_MASCOT) return [{ id: 'hall_mascot_wave', label: HALL_TEXT.mascotWave, enabled: true, tooltip: HALL_TEXT.mascotSub, durationMs: 0, primary: true }];
     if (target.classId === CLASS_CABINET) {
       const ok = Boolean(room?.member);
-      return [{ id: 'hall_cabinet_open', label: HALL_TEXT.openCabinet, enabled: ok && on, reason: ok ? (on ? '' : HALL_TEXT.offline) : HALL_TEXT.cabinetVisitor, tooltip: HALL_TEXT.cabinetSub(room?.name), durationMs: 0, primary: true }];
+      const verbs = [{ id: 'hall_cabinet_open', label: HALL_TEXT.openCabinet, enabled: ok && on, reason: ok ? (on ? '' : HALL_TEXT.offline) : HALL_TEXT.cabinetVisitor, tooltip: HALL_TEXT.cabinetSub(room?.name), durationMs: 0, primary: true }];
+      // #1335 (I491): decorators (founders, officers, and chosen decorators) can Change Style on the Group Hall Cabinet.
+      if (room?.decorate && !room.lib) {
+        const verb = upgradeVerb(hallCabinetPiece(room.decor));
+        if (verb) verbs.push({ id: 'hall_cabinet_style', label: UPGRADE_TEXT.verbChange, enabled: on, reason: on ? '' : HALL_TEXT.offline, tooltip: verb.tooltip, durationMs: 0 });
+      }
+      return verbs;
     }
     if (target.classId === CLASS_BOX) {
       const b = shopBox(target.state?.uid);
@@ -2505,7 +2614,10 @@ export const groupHallSocialFeature = {
       toMachineRoom(engine);
       return true;
     }
-    if (target.classId === CLASS_CABINET) return openCabinet(engine);
+    if (target.classId === CLASS_CABINET) {
+      if (verbId === 'hall_cabinet_style') return openHallCabinetStyle(engine);
+      return openCabinet(engine);
+    }
     if (target.classId === CLASS_BOX) {
       shopAct(engine, target.state?.uid, verbId);
       return true;
@@ -2735,7 +2847,7 @@ export const groupHallSocialFeature = {
 /** QA: the module's state as plain data. */
 export function hallSocialState() {
   const placed = hallRoomNorm()?.placed || [];
-  return { last, room: room ? { job: room.job, group: room.group, rev: room.rev, library: Boolean(room.lib), pieces: placed.length, placed: placed.map((p) => ({ id: p.id, classTsid: p.classTsid, x: p.x, y: p.y, plat: p.plat || '' })), banners: placed.filter((p) => p.classTsid === 'hall_furniture_banner').map((p) => p.x), member: room.member, decorate: room.decorate, wall: room.decor?.wall, floor: room.decor?.floor, fixtures: room.lib ? null : hallFixtureSpots(room.decor, room.width) } : null, shop: shop ? { job: shop.job, group: shop.group, decorate: shop.decorate, boxes: [...shop.boxes.values()] } : null, open: [...openHalls.values()] };
+  return { last, room: room ? { job: room.job, group: room.group, rev: room.rev, library: Boolean(room.lib), pieces: placed.length, placed: placed.map((p) => ({ id: p.id, classTsid: p.classTsid, x: p.x, y: p.y, plat: p.plat || '' })), banners: placed.filter((p) => p.classTsid === 'hall_furniture_banner').map((p) => p.x), member: room.member, decorate: room.decorate, wall: room.decor?.wall, floor: room.decor?.floor, fixtures: room.lib ? null : hallFixtureSpots(room.decor, room.width), cabinetStyle: room.lib ? '' : hallCabinetStyle(room.decor) } : null, shop: shop ? { job: shop.job, group: shop.group, decorate: shop.decorate, boxes: [...shop.boxes.values()] } : null, open: [...openHalls.values()] };
 }
 
 /** For QA and tests: the engine-bound helpers. */
@@ -2763,6 +2875,8 @@ export function hallSocialApi(engine) {
     texture: (kind, key) => decorEdit(engine, (s) => setHomeTexture(s, kind, key)),
     pickUp: (id) => decorEdit(engine, (s) => (placedItem(s, id) ? pickUpFurniture(s, id) : { ok: false })),
     cabinet: () => openCabinet(engine),
+    cabinetStyle: (upgradeId) => saveHallCabinetStyle(engine, upgradeId),
+    openCabinetStyle: () => openHallCabinetStyle(engine),
     put: (cls, n) => cabinetMove(engine, 'put', cls, n),
     take: (cls, n, slot = null) => cabinetMove(engine, 'take', cls, n, slot),
     open: () => openHouse(engine),
@@ -2835,6 +2949,7 @@ export function resetHallSocial() {
   clearHallHover();
   unbindHallDragRoot();
   hallDragEngine = null;
+  closeCabinetStylePicker();
   closeDecorate();
   last = '';
   bound = null;

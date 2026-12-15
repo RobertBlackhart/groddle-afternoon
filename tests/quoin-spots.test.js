@@ -17,7 +17,7 @@ import { describe, it } from 'node:test';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { streetHeight, streetWidth } from '../public/js/street-model.js?v=7d91398b';
+import { streetHeight, streetWidth } from '../public/js/street-model.js?v=dd61bc83';
 import {
   MEASURED_QUOIN_CLEARANCE,
   QUOIN_TYPES,
@@ -30,8 +30,8 @@ import {
 import { QUOIN_COIN_COUNTS, QUOIN_SPOTS } from '../public/js/quoin-spots-data.js?v=7c343cbc';
 import { PICTURE_QUOIN_SPOTS } from '../public/js/quoin-picture-spots-data.js?v=e7a976fa';
 import { streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';
-import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=47a6bbe0';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=c6805ad1';
+import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=058d1dc0';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=5d3028b3';
 
 const root = join(import.meta.dirname, '..');
 const read = (path) => JSON.parse(readFileSync(join(root, path), 'utf8'));

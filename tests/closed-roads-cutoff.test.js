@@ -13,7 +13,7 @@ import { join } from 'node:path';
 
 import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, noteArrival, normalizeStreetJobState, openWayHome, roadClosure, wayHomeTerms } from '../public/js/street-jobs.js?v=6cfeac34';
 import { routeGraph } from '../public/js/map-routes.js?v=c60a4dd5';
-import { TELEPORTERS } from '../public/js/hidden-floors.js?v=32a69f2e';
+import { TELEPORTERS } from '../public/js/hidden-floors.js?v=3fc2772d';
 import { WINTRY_PORTAL_TELEPORTERS, WINTRY_PLACE_TSID } from '../public/js/wintry-portal.js?v=1437deda';
 
 const root = join(import.meta.dirname, '..');

@@ -85,14 +85,14 @@ import {
   secondsToString,
   takeJobIngredients,
   tankFuel,
-} from '../machine-rooms.js?v=eda4ee10';
+} from '../machine-rooms.js?v=8fce8937';
 import { refuelMachine, MAX_FUEL } from '../machines.js?v=50e68ce6';
 import { DROP_ITEMS, applyDropResult, isEmptyDrop, rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { getSkillCatalog } from '../content-catalogs.js?v=17257581';
-import { worldToScreen } from '../street-model.js?v=7d91398b';
-import { nearestSurfaceY } from '../walk-surface.js?v=d766de7d';
+import { getSkillCatalog } from '../content-catalogs.js?v=bf02a4e1';
+import { worldToScreen } from '../street-model.js?v=dd61bc83';
+import { nearestSurfaceY } from '../walk-surface.js?v=141122f4';
 import { textureFromUrl } from '../textures.js?v=62457266';
 import { createSheetLoader } from '../sprite-sheets.js?v=07724d8a';
 import {
@@ -107,7 +107,7 @@ import {
 } from '../machine-art.js?v=1bd7a536';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { standOnFeet } from '../sprite-feet.js?v=ed5f7987';
-import { hallRoomJob } from '../group-hall-room.js?v=0122be10';
+import { hallRoomJob } from '../group-hall-room.js?v=240b1617';
 
 export const MACHINE_ROOMS_FEATURE_ID = 'machine-rooms';
 const MUSIC_CARD = 'metalmaking_music';

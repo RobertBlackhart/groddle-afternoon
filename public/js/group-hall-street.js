@@ -249,8 +249,12 @@ export const HALL_STREET_TEXT = Object.freeze({
   solo: 'Group Halls are in the online game.', // ours
   offline: "The hall can't be reached right now. Try again in a moment.", // ours
   checking: 'Checking your groups. Try again in a moment.', // ours
-  enter: 'enter', // ours (Glitch: the hall's signpost on the lot street)
+  enter: 'Enter Hall', // ours (Glitch: the hall's signpost on the lot street)
   enterTip: (group) => `Go into ${OWNED_TEXT.name(group)}`,
+  enterBackyard: 'Enter Backyard', // #1336 (I493): straight out to the hall street from the lot
+  enterBackyardTip: (group) => `Go straight to the backyard of ${OWNED_TEXT.name(group)}`,
+  enterLibrary: 'Enter Library', // straight into the hall's Library from the lot when built
+  enterLibraryTip: (group) => `Go into ${OWNED_TEXT.name(group)} Library`,
   // hallux #9: the lot's door for someone outside the group (ours).
   membersOnly: 'Members only (open house lets everyone in)',
   /** A finished hall's door while its group has it open to everyone (ours: inventions group-hall-lot-building). */

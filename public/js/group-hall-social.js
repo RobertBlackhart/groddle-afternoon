@@ -33,12 +33,13 @@
  * upgrades, who stocks the shop (the decorators) and the open house.
  */
 
-import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=65d1a9e3';
-import { HALL_ROOM_DOOR_ID, hallRoomJob as machineRoomJob } from './group-hall-room.js?v=0122be10';
+import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=2352ac47';
+import { HALL_ROOM_DOOR_ID, hallRoomJob as machineRoomJob } from './group-hall-room.js?v=240b1617';
 import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=af2b10ed';
 import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=79a83af8';
 import { HALL_END_DOOR_SPEC, hallEndDoorAt, hallEndWalls } from './group-hall-style.js?v=d0fdbcb9';
-import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDrawsInFront, furnitureSize, interiorWidth, placeFurniture, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=a3b598d9';
+import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, placeFurniture, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=cb1fca1c';
+import { applyUpgrade, cleanHistory, cleanUpgradeId } from './furniture-upgrades.js?v=706fd4db';
 import { footOf } from './sprite-feet.js?v=ed5f7987';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=77427d57';
 import { isTrophyDecor } from './home-trophies.js?v=f41256c5';
@@ -93,6 +94,11 @@ export function hallRoomDecor(raw) {
   // Lane hallfixtures: where the vault and the cabinet were moved to (hallFixtureSpots); the homes' state keeps no such key.
   const fixtures = cleanHallFixtures(d.fixtures);
   if (Object.keys(fixtures).length) room.fixtures = fixtures;
+  // #1335 (I491): the Group Hall Cabinet's chosen style and owned history (preserved across decor edits).
+  const cabinetStyle = cleanHallCabinetStyle(d.cabinetStyle);
+  if (cabinetStyle) room.cabinetStyle = cabinetStyle;
+  const cabinetHistory = cleanHistory(d.cabinetHistory);
+  if (cabinetHistory.length) room.cabinetHistory = cabinetHistory;
   return room;
 }
 
@@ -214,7 +220,41 @@ export const HALL_ROOM = Object.freeze({ arriveX: 210, inFront: 80 });
 export const HALL_CABINET = Object.freeze({ cls: 'bag_furniture_cabinet', set: 'bookshelf', z: 8 });
 
 /** PURE: the cabinet's foot (its art's bottom) in a Hall Room whose walk line is `groundY`: a house Cabinet's. */
-export const hallCabinetY = (groundY) => Math.round(Number(groundY) - INTERIOR.floorY + restY(HALL_CABINET.cls, HALL_CABINET.set));
+export const hallCabinetY = (groundY, upgradeId = '') => Math.round(Number(groundY) - INTERIOR.floorY + restY(HALL_CABINET.cls, HALL_CABINET.set, upgradeId));
+
+/** #1335 (I491): a Group Hall Cabinet's saved upgrade id ('' for plain, else one of bag_furniture_cabinet's styles). */
+export function cleanHallCabinetStyle(raw) {
+  return cleanUpgradeId(HALL_CABINET.cls, raw);
+}
+
+/** PURE: the Group Hall Cabinet's current upgrade id from `decor` ('' for plain). */
+export function hallCabinetStyle(decor = null) {
+  return cleanHallCabinetStyle(decor?.cabinetStyle);
+}
+
+/** PURE: a furniture-upgrades piece view of the Group Hall Cabinet for listUpgrades / openUpgradePicker / upgradeVerb. */
+export function hallCabinetPiece(decor = null) {
+  const upgradeId = hallCabinetStyle(decor);
+  const upgradeHistory = cleanHistory(decor?.cabinetHistory);
+  return { id: 'hall_cabinet', classTsid: HALL_CABINET.cls, ...(upgradeId ? { upgradeId } : {}), ...(upgradeHistory.length ? { upgradeHistory } : {}) };
+}
+
+/**
+ * PURE (#1335 / I491): apply a bag_furniture_cabinet style to a Group Hall's `decor`, recording ownership on
+ * `decor.cabinetHistory` so any paid style bought once stays free for the hall's decorators thereafter.
+ */
+export function setHallCabinetStyle(decor, upgradeId, { now = Date.now(), currants = 0, includeHidden = false, labTier = 0 } = {}) {
+  if (!decor || typeof decor !== 'object') return { ok: false, reason: 'invalid' };
+  const piece = hallCabinetPiece(decor);
+  const baseLabel = furnitureDef(HALL_CABINET.cls)?.label || HALL_TEXT.cabinet;
+  const res = applyUpgrade(piece, upgradeId, { now, baseLabel, currants, includeHidden, labTier });
+  if (!res.ok) return res;
+  if (piece.upgradeId) decor.cabinetStyle = piece.upgradeId;
+  else delete decor.cabinetStyle;
+  if (piece.upgradeHistory?.length) decor.cabinetHistory = piece.upgradeHistory;
+  else delete decor.cabinetHistory;
+  return { ...res, upgradeId: piece.upgradeId || '' };
+}
 
 /**
  * #1134 / #1168 (lane auditfix): the group's vault (features/hall-extras-feature.js) stands against the back
@@ -280,8 +320,8 @@ export const HALL_FIXTURE_GAP = Object.freeze({ wall: 36, apart: 20, keep: 12 })
 export const HALL_FIXTURE_X_MAX = 3000;
 
 /** PURE: half a fixture's drawn width (whole px). */
-export function hallFixtureHalf(id) {
-  return Math.ceil((id === 'vault' ? HALL_VAULT.w : furnitureSize(HALL_CABINET.cls).w || 0) / 2);
+export function hallFixtureHalf(id, decor = null) {
+  return Math.ceil((id === 'vault' ? HALL_VAULT.w : furnitureSize(HALL_CABINET.cls, hallCabinetStyle(decor)).w || 0) / 2);
 }
 
 /** PURE: the back wall's span in a Hall Room `width` px wide ({ l, r }, room px), by its end walls' look (`decor`). */
@@ -311,8 +351,8 @@ export function cleanHallFixtures(raw) {
 export function hallFixtureDefaults(width, decor = null) {
   const w = Number(width) || 1500;
   const { l } = hallBackWall(w, decor);
-  const v = hallFixtureHalf('vault');
-  const c = hallFixtureHalf('cabinet');
+  const v = hallFixtureHalf('vault', decor);
+  const c = hallFixtureHalf('cabinet', decor);
   // Kept legal (off the doors, clear of each other) in a room too short for the gaps.
   const vault = hallFixtureClampX('vault', l + HALL_FIXTURE_GAP.wall + v, { width: w, decor, want: false });
   const cabinet = hallFixtureClampX('cabinet', vault + v + HALL_FIXTURE_GAP.apart + c, { width: w, decor, other: { id: 'vault', x: vault }, want: false });
@@ -327,12 +367,12 @@ export function hallFixtureDefaults(width, decor = null) {
  */
 export function hallFixtureClampX(id, x, { width, decor = null, other = null, want: fallback = true } = {}) {
   const w = Number(width) || 1500;
-  const half = hallFixtureHalf(id);
+  const half = hallFixtureHalf(id, decor);
   const wall = hallBackWall(w, decor);
   const want = Number.isFinite(Number(x)) ? Number(x) : fallback ? hallFixtureDefaults(w, decor)[id] : wall.l + half;
   const blocks = hallRoomDoors(w, decor).map((d) => [d.x - d.w / 2 - DOOR_KEEP_CLEAR - half, d.x + d.w / 2 + DOOR_KEEP_CLEAR + half]);
   if (other && Number.isFinite(Number(other.x))) {
-    const reach = hallFixtureHalf(other.id) + HALL_FIXTURE_GAP.keep + half;
+    const reach = hallFixtureHalf(other.id, decor) + HALL_FIXTURE_GAP.keep + half;
     blocks.push([Number(other.x) - reach, Number(other.x) + reach]);
   }
   // The free stretches: the wall less each block (a block's own edge is free), in whole px.
@@ -379,10 +419,11 @@ export const hallCabinetX = (width, decor = null) => hallFixtureSpots(decor, wid
  * PURE: fixture `id`'s box in a Hall Room whose walk line is `groundY` ({ x, y, w, h }, room px, its art as
  * drawn), standing at `x`: what a Decorate drag picks it up by.
  */
-export function hallFixtureBounds(id, x, groundY) {
+export function hallFixtureBounds(id, x, groundY, decor = null) {
   if (id === 'vault') return { x: x - HALL_VAULT.w / 2, y: hallVaultY(groundY) - HALL_VAULT.h, w: HALL_VAULT.w, h: HALL_VAULT.h };
-  const { w, h } = furnitureSize(HALL_CABINET.cls);
-  return { x: x - w / 2, y: hallCabinetY(groundY) - h, w, h };
+  const style = hallCabinetStyle(decor);
+  const { w, h } = furnitureSize(HALL_CABINET.cls, style);
+  return { x: x - w / 2, y: hallCabinetY(groundY, style) - h, w, h };
 }
 
 /**
@@ -807,6 +848,9 @@ export const HALL_TEXT = Object.freeze({
   cabinetHow: 'Drag a stack from your pack onto a slot to put it in. Click a slot to take things out.',
   openCabinet: 'open',
   cabinetVisitor: 'The group cabinet is for the group\'s members.',
+  cabinetStyleVerb: 'Change cabinet style',
+  cabinetStyled: (name) => `The group cabinet is now a ${name}.`,
+  cabinetStyledPaid: (cost, name) => `You paid ${cost} for the ${name}.`,
   // Decorating (ours).
   decorate: 'Decorate',
   // Nudgery III, Steward (ours, js/nudgery.js): a member who may not decorate arranges what is here.

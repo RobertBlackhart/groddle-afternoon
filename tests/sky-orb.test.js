@@ -42,7 +42,7 @@ import { indoorReason } from '../public/js/indoors.js?v=98e5b32d';
 import { skyFollowsClock } from '../public/js/sky-clock.js?v=71c400e9';
 import { SKY_ORB_LABEL, createSkyOrbSetting, parseSkyOrb } from '../public/js/sky-orb-setting.js?v=8869fc68';
 import { clockSkyView, farOrbLayer } from '../public/js/sky-clock-view.js?v=fa9dc2dd';
-import { parallaxLayerOffset } from '../public/js/street-render.js?v=5d9cd785';
+import { parallaxLayerOffset } from '../public/js/street-render.js?v=76a4856d';
 import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=8827bbd2';
 
 const root = join(import.meta.dirname, '..');

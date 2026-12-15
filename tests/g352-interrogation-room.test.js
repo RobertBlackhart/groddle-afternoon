@@ -10,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { assertStreetGeometry, platformYAt } from '../public/js/street-model.js?v=7d91398b';
+import { assertStreetGeometry, platformYAt } from '../public/js/street-model.js?v=dd61bc83';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import {
   INTERROGATION_ARRIVE,

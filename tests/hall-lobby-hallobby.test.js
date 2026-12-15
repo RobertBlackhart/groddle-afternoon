@@ -56,17 +56,17 @@ import {
   hallRoomDoors,
   hallRoomSpawnX,
   hallRoomTsid,
-} from '../public/js/group-hall-social.js?v=752a2c8b';
-import { HALL_TEXT as LOT_WORDS } from '../public/js/street-jobs-mp.js?v=96580fa5';
-import { HALL_ROOM_DOOR_ID, hallRoomTsid as machineRoomTsid } from '../public/js/group-hall-room.js?v=0122be10';
+} from '../public/js/group-hall-social.js?v=96e76d4d';
+import { HALL_TEXT as LOT_WORDS } from '../public/js/street-jobs-mp.js?v=5a9d11bc';
+import { HALL_ROOM_DOOR_ID, hallRoomTsid as machineRoomTsid } from '../public/js/group-hall-room.js?v=240b1617';
 import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=af2b10ed';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=65d1a9e3';
-import { furnitureSize, normalizeHomeDecorState, pieceArt, placeFurniture, platLineY, restY, standingSets } from '../public/js/home-decor.js?v=a3b598d9';
-import { HALL_DEMO_SPOTS, hallDemo, setHallDemo } from '../public/js/hall-demo.js?v=e9c52f63';
-import { DEMO_DECOR, groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=11c6b41f';
-import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=2dd329b3';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=2352ac47';
+import { furnitureSize, normalizeHomeDecorState, pieceArt, placeFurniture, platLineY, restY, standingSets } from '../public/js/home-decor.js?v=cb1fca1c';
+import { HALL_DEMO_SPOTS, hallDemo, setHallDemo } from '../public/js/hall-demo.js?v=73cf235c';
+import { DEMO_DECOR, groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=3474b8d8';
+import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=8297c2d4';
 import { HALL_END_DOOR_SPEC, HALL_SIDE_WALL, HOUSE_END_DOOR_ART, hallEndDoorAt, hallEndWalls, hallSideWallFloorDy } from '../public/js/group-hall-style.js?v=d0fdbcb9';
-import { HALL_HUT_ART, hallHutAsHall, hallOwnBuildings } from '../public/js/group-hall-upgrades.js?v=89a8ef1e';
+import { HALL_HUT_ART, hallHutAsHall, hallOwnBuildings } from '../public/js/group-hall-upgrades.js?v=3f460bc8';
 import { doorSubtitle, doorTooltip } from '../public/js/doors.js?v=c68aff30';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';

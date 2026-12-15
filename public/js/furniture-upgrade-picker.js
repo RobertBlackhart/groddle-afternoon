@@ -25,7 +25,7 @@
  * applies the choice.
  */
 
-import { listHasPaid, listUpgrades, purseText, saveButtonText, UPGRADE_TEXT } from './furniture-upgrades.js?v=e809b382';
+import { listHasPaid, listUpgrades, purseText, saveButtonText, UPGRADE_TEXT } from './furniture-upgrades.js?v=706fd4db';
 import { animateStyleImg } from './furniture-anim-img.js?v=56c314c2';
 
 /** The in-place column's width (FurnUpgradeDialog.as 643-646: 572 - 250 - 10 - 20). */
@@ -144,7 +144,7 @@ export function upgradePickerState() {
  */
 export function openUpgradePicker(opts) {
   if (!ensureRoot()) return false;
-  const options = listUpgrades(opts.piece, opts.baseLabel, { includeHidden: Boolean(opts.includeHidden), labTier: Number(opts.labTier) || 0 });
+  const options = listUpgrades(opts.piece, opts.baseLabel, { includeHidden: Boolean(opts.includeHidden), labTier: Number(opts.labTier) || 0, filter: typeof opts.filter === 'function' ? opts.filter : null });
   current = { ...opts, options, chosen: options.find((row) => row.current) || null };
   render();
   root.hidden = false;

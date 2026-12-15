@@ -46,16 +46,16 @@
  * lot:<job> | built:<job>), groupHallLevel (how far the hall street's group has built it up).
  */
 
-import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallOwnerOf, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=65d1a9e3';
-import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=0122be10';
+import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallOwnerOf, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=2352ac47';
+import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=240b1617';
 import { hallFeatures, hallStreetName, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=af2b10ed';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=752a2c8b';
-import { hallHutAsHall, hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=89a8ef1e';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=96e76d4d';
+import { hallHutAsHall, hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=3f460bc8';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=62457266';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { HALL_DOOR_BOARD, HALL_PLAQUE, doorBoardFit, hallDoorSigns } from '../group-hall-upgrades.js?v=89a8ef1e';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=e9c52f63';
+import { HALL_DOOR_BOARD, HALL_PLAQUE, doorBoardFit, hallDoorSigns } from '../group-hall-upgrades.js?v=3f460bc8';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=73cf235c';
 
 export const GROUP_HALL_STREET_FEATURE_ID = 'group-hall-street';
 
@@ -140,9 +140,26 @@ function publish(engine) {
   engine.setData?.('groupHallLast', last);
 }
 
-/** The lot's verb once its hall has a street (street-jobs-feature verbsFor). */
+/** The lot's verbs once its hall has a street (street-jobs-feature verbsFor). */
 export function enterVerb(group) {
   return { id: 'enter', label: HALL_STREET_TEXT.enter, enabled: true, tooltip: HALL_STREET_TEXT.enterTip(group), durationMs: 0 };
+}
+
+/** #1336 (I493): the lot's backdoor verb, straight out to the hall street (its backyard). */
+export function enterBackyardVerb(group) {
+  return { id: 'enter_backyard', label: HALL_STREET_TEXT.enterBackyard, enabled: true, tooltip: HALL_STREET_TEXT.enterBackyardTip(group), durationMs: 0 };
+}
+
+/** The lot's Library verb, offered to members once the hall's Library is built. */
+export function enterLibraryVerb(group) {
+  return { id: 'enter_library', label: HALL_STREET_TEXT.enterLibrary, enabled: true, tooltip: HALL_STREET_TEXT.enterLibraryTip(group), durationMs: 0 };
+}
+
+function goToHallStreet(engine, job, hall) {
+  const owner = hallOwnerFor(engine, job);
+  const name = owner?.group?.name || engine.query?.('hallOpenName', job) || '';
+  engine.travel?.(hall.tsid, { label: hallLabel(name), arrive: { ...hall.inside }, via: 'door' });
+  return true;
 }
 
 /**
@@ -162,9 +179,25 @@ export function enterHall(engine, job) {
     return false;
   }
   if (engine.query?.('hallRoomEnter', String(job), engine) === true) return true;
-  const owner = hallOwnerFor(engine, job);
-  engine.travel?.(hall.tsid, { label: hallLabel(owner?.group?.name), arrive: { ...hall.inside }, via: 'door' });
-  return true;
+  return goToHallStreet(engine, job, hall);
+}
+
+/**
+ * #1336 (I493): straight into hall `job`'s outdoor street (the hall backyard) from its lot, bypassing
+ * the Hall Room lobby and arriving beside the hall's signpost back to the lot. Same access check as
+ * enterHall (members, or anyone during an open house).
+ */
+export function enterBackyard(engine, job) {
+  const hall = hallStreetOf(job);
+  if (!hall) return false;
+  const entry = hallEntryFor(engine, job);
+  if (!entry.ok) {
+    last = `refused:${entry.why}`;
+    publish(engine);
+    engine.toast?.(entry.text, 3600);
+    return false;
+  }
+  return goToHallStreet(engine, job, hall);
 }
 
 /**

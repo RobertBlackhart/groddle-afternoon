@@ -17,7 +17,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { FURNITURE_UPGRADES } from '../../public/js/furniture-upgrades-data.js?v=2441a970';
-import { pieceArt } from '../../public/js/home-decor.js?v=a3b598d9';
+import { pieceArt } from '../../public/js/home-decor.js?v=cb1fca1c';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PUBLIC = join(ROOT, 'public');

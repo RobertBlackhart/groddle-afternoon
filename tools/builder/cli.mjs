@@ -33,14 +33,14 @@ import { signKey, parseKey, parseEnv, configDir, canonicalQuery } from './sign.m
 import { catalog, searchDecos, styleProfile, styleProfiles } from './catalog.mjs';
 import { builderGuide } from './guide.mjs';
 import { applyOps, applyOp, nextDecoId, nextGeometryId, findGeometry, findDeco, GEOMETRY, OpError, OP_NAMES } from '../../public/js/builder/ops.js?v=27c7796f';
-import { forkStreet, forkGapList, forkOps, newTsid, libraryAsset, linkEdit, editsOn } from '../../public/js/builder/zone.js?v=3fb48f92';
-import { newStreet, newStreetOps, newHub, nextHubId, mapWithStreet, mapWithoutStreet, TEMPLATES, DEFAULT_MAP_COLOURS } from '../../public/js/builder/templates.js?v=4768ada8';
-import { arriveFor, newConnect, POST_W, POST_H, LADDER_W } from '../../public/js/builder/geometry-handles.js?v=f199a9b7';
-import { arrivalOps, settlePostOps, followPostOps } from '../../public/js/builder/posts.js?v=148ade40';
-import { platformsScreen, isStandable } from '../../public/js/street-model.js?v=7d91398b';
-import { DECO_TWINS } from '../../public/js/street-render.js?v=5d9cd785';
-import { groundOps, floatingLines, FLOAT_REACH } from '../../public/js/builder/ground.js?v=98f68c1a';
-import { EFFECT_KINDS, EFFECT_DEFAULTS, EFFECT_LIMITS, RUMBLE_DEFAULTS, effectsCost, normaliseEmitter, rumbleShare } from '../../public/js/street-effects.js?v=af5cdb43';
+import { forkStreet, forkGapList, forkOps, newTsid, libraryAsset, linkEdit, editsOn } from '../../public/js/builder/zone.js?v=1bf5987a';
+import { newStreet, newStreetOps, newHub, nextHubId, mapWithStreet, mapWithoutStreet, TEMPLATES, DEFAULT_MAP_COLOURS } from '../../public/js/builder/templates.js?v=5bfb8562';
+import { arriveFor, newConnect, POST_W, POST_H, LADDER_W } from '../../public/js/builder/geometry-handles.js?v=70878f82';
+import { arrivalOps, settlePostOps, followPostOps } from '../../public/js/builder/posts.js?v=bf74a952';
+import { platformsScreen, isStandable } from '../../public/js/street-model.js?v=dd61bc83';
+import { DECO_TWINS } from '../../public/js/street-render.js?v=76a4856d';
+import { groundOps, floatingLines, FLOAT_REACH } from '../../public/js/builder/ground.js?v=a7cb95b3';
+import { EFFECT_KINDS, EFFECT_DEFAULTS, EFFECT_LIMITS, RUMBLE_DEFAULTS, effectsCost, normaliseEmitter, rumbleShare } from '../../public/js/street-effects.js?v=5604765a';
 import { mapsSettings, createMapsClient } from './maps-client.mjs';
 import { runMaps, mapsTarget, rememberMap, rememberedMap, MAPS_HELP } from './cli-maps.mjs';
 
@@ -1193,7 +1193,7 @@ export async function run(argv, { env = process.env, fetchImpl = globalThis.fetc
       let report;
       let rev;
       if (local()) {
-        const { validateZone } = await import('../../public/js/builder/validate.js?v=38ff39d6');
+        const { validateZone } = await import('../../public/js/builder/validate.js?v=e23b7be9');
         const { loadValidatorContext } = await import('./validator-context.mjs');
         const zone = readJson(resolve(flags.file));
         rev = zone.rev;

@@ -53,8 +53,8 @@
  */
 
 import { addItem, removeItem, countItem } from '../inventory.js?v=222eac99';
-import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=56c19e5f';
-import { groundBeneath, isItemSolid, platformYAt, platformsScreen } from '../street-model.js?v=7d91398b';
+import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=49f527a2';
+import { groundBeneath, isItemSolid, platformYAt, platformsScreen } from '../street-model.js?v=dd61bc83';
 import { sheetFrames } from '../quest-rooms/kit.js?v=95ccafbe';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import {

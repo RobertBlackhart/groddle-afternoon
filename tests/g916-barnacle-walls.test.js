@@ -11,10 +11,10 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { isStandable, platformsScreen, streetWidth, streetHeight } from '../public/js/street-model.js?v=7d91398b';
-import { ecologyForStreet, measuredNodeSpots, measuredShrineSpot, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=c6805ad1';
-import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=cd73ec1b';
-import { BARNACLE_LIFTS, barnacleWallSpots } from '../public/js/barnacle-walls.js?v=f18fa6f9';
+import { isStandable, platformsScreen, streetWidth, streetHeight } from '../public/js/street-model.js?v=dd61bc83';
+import { ecologyForStreet, measuredNodeSpots, measuredShrineSpot, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=5d3028b3';
+import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=2aaaf0b5';
+import { BARNACLE_LIFTS, barnacleWallSpots } from '../public/js/barnacle-walls.js?v=07521b64';
 import { fixedPictureBoxes } from '../tools/build-barnacle-wall-spots.mjs';
 import { BARNACLE_WALL_SPOTS } from '../public/js/barnacle-wall-spots-data.js?v=757cdaef';
 

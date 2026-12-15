@@ -9,9 +9,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { tutorialWindowLocked } from '../public/js/newxp.js?v=31276f75';
+import { tutorialWindowLocked } from '../public/js/newxp.js?v=b4b98250';
 import { ALWAYS_OPEN_WINDOWS } from '../public/js/window-gate.js?v=f5b98430';
-import { HOME_PRACTICE_HUD, __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=7f2c7f09';
+import { HOME_PRACTICE_HUD, __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=bdb283f4';
 
 const root = join(import.meta.dirname, '..');
 const feature = readFileSync(join(root, 'public/js/features/newxp-feature.js'), 'utf8');

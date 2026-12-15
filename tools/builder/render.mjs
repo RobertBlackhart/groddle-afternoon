@@ -14,10 +14,10 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { GAME_DIR } from '../repos.mjs';
 import { openBrowser } from '../qa/browser.mjs';
-import { validateZone, placementRequests, hash16 } from '../../public/js/builder/validate.js?v=38ff39d6';
-import { planStreetPlacements, populationForStreet, streetReservedSpots } from '../../public/js/street-ecology.js?v=c6805ad1';
-import { platformsScreen, streetWidth } from '../../public/js/street-model.js?v=7d91398b';
-import { plannedSpots } from '../../public/js/builder/editor-zone.js?v=6500d757';
+import { validateZone, placementRequests, hash16 } from '../../public/js/builder/validate.js?v=e23b7be9';
+import { planStreetPlacements, populationForStreet, streetReservedSpots } from '../../public/js/street-ecology.js?v=5d3028b3';
+import { platformsScreen, streetWidth } from '../../public/js/street-model.js?v=dd61bc83';
+import { plannedSpots } from '../../public/js/builder/editor-zone.js?v=2d27f98c';
 
 /** Rules only a render makes (validateZone never does): new art the render could not carry. */
 export const RENDER_ONLY = Object.freeze(['AST-007']);

@@ -69,7 +69,7 @@ import { countItem, removeItem } from '../inventory.js?v=222eac99';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=62457266';
 import { standOnFeet } from '../sprite-feet.js?v=ed5f7987';
 import { vpSequence } from '../quest-rooms/vp-overlay.js?v=76dc2adb';
-import { GENTLE_ISLAND_TSIDS } from '../newxp.js?v=31276f75';
+import { GENTLE_ISLAND_TSIDS } from '../newxp.js?v=b4b98250';
 import { sharedStreet } from '../shared-street.js?v=fa289168';
 
 const GRAPE_SCALE = 0.8;

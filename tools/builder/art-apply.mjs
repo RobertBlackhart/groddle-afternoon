@@ -30,8 +30,8 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { applyOps } from '../../public/js/builder/ops.js?v=27c7796f';
-import { newHub, nextHubId } from '../../public/js/builder/templates.js?v=4768ada8';
-import { isStandable } from '../../public/js/street-model.js?v=7d91398b';
+import { newHub, nextHubId } from '../../public/js/builder/templates.js?v=5bfb8562';
+import { isStandable } from '../../public/js/street-model.js?v=dd61bc83';
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const round = (n) => Math.round(n);

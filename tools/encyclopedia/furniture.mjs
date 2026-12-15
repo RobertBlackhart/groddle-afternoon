@@ -24,9 +24,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   BONUS_CARDS, BONUS_UPGRADE_CHANCE, BONUS_UPGRADE_MAX_CREDITS, FURNITURE_UPGRADES, UPGRADE_TEXT, styleCurrants,
-} from '../../public/js/furniture-upgrades.js?v=e809b382';
+} from '../../public/js/furniture-upgrades.js?v=706fd4db';
 import { MADE_CASE, TROPHY_CASE_CLASSES, TROPHY_CASE_STYLES } from '../../public/js/trophy-case-styles.js?v=e411193a';
-import { furnitureDef } from '../../public/js/home-decor.js?v=a3b598d9';
+import { OLD_CABINET_CLASSES } from '../../public/js/cabinet-styles.js?v=48f7c71c';
+import { furnitureDef } from '../../public/js/home-decor.js?v=cb1fca1c';
 import { stylesOf, stylePrice } from '../catalog/styles.mjs';
 import { loadCosts } from '../catalog/costs.mjs';
 import { andList, esc, fmt, inRemake, orList, statusLabel } from './parts.mjs';
@@ -44,8 +45,8 @@ export const FURNITURE_TEXT = {
 
 /** A furniture class by its id: Tiny Speck's furniture_* and bag_furniture_* items. House bodies (chassis) change with the house's style, not here. */
 const isFurnitureId = (id) => /^(bag_)?furniture_/.test(id) && !/_chassis$/.test(id);
-/** The trophy cases a home comes with offer the made case's styles: they are shown once, under the made case. */
-const CLAIM_CASES = new Set(TROPHY_CASE_CLASSES.filter((c) => c !== MADE_CASE));
+/** The trophy cases and 2011 old-house cabinets a home comes with are not repeated as standalone gallery groups. */
+const CLAIM_CASES = new Set([...TROPHY_CASE_CLASSES.filter((c) => c !== MADE_CASE), ...OLD_CABINET_CLASSES]);
 
 /** The card the Bonus Furniture Upgrade roll needs for a recipe's skill (rollBonusUpgrade): null when it never rolls. */
 function bonusCards(skill) {

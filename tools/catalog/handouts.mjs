@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { COLLECTION_TROPHIES } from '../../public/js/collection-trophies.js?v=e45565a7';
-import { FIRST_SKILLS, PRACTICE_TOOLS } from '../../public/js/newxp.js?v=31276f75';
+import { FIRST_SKILLS, PRACTICE_TOOLS } from '../../public/js/newxp.js?v=b4b98250';
 
 const PUB = join(import.meta.dirname, '..', '..', 'public');
 const mod = (name) => import(join(PUB, 'js', name));

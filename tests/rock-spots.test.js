@@ -38,9 +38,9 @@ import {
   rockShapeFor,
   rockSpawnPlan,
   setStreetEcologyCatalog,
-} from '../public/js/street-ecology.js?v=c6805ad1';
+} from '../public/js/street-ecology.js?v=5d3028b3';
 import { PAPER_TREE_SPOTS, PEAT_SPOTS, ROCK_BERYL_SPOTS, ROCK_DULLITE_SPOTS, ROCK_METAL_SPOTS, ROCK_SPARKLY_SPOTS } from '../public/js/node-spots-data.js?v=97d4281c';
-import { platformsScreen } from '../public/js/street-model.js?v=7d91398b';
+import { platformsScreen } from '../public/js/street-model.js?v=dd61bc83';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

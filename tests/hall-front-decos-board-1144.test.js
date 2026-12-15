@@ -16,11 +16,11 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HALL_GROUND, HALL_PLACE_ROOM, HALL_TEMPLATE_HALLS, walkY } from '../public/js/group-hall-template.js?v=fca00d48';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=65d1a9e3';
-import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=ffa411a8';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=2352ac47';
+import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=867b159c';
 import { HALL_SHRINE_SPOTS } from '../public/js/group-hall-shrine.js?v=0a4f839c';
 import { GOAL_PLACES_BY_HAND, boardArt, goalPlacesFrom } from '../public/js/hall-goals.js?v=4ea5ac5d';
-import { HALL_BUILDINGS } from '../public/js/group-hall-upgrades.js?v=89a8ef1e';
+import { HALL_BUILDINGS } from '../public/js/group-hall-upgrades.js?v=3f460bc8';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));

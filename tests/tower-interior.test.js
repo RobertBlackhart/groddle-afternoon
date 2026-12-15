@@ -17,12 +17,12 @@ import {
   isInteriorHub,
   populationForStreet,
   setStreetEcologyCatalog,
-} from '../public/js/street-ecology.js?v=c6805ad1';
-import { applyIndexHub, loadStreetDataFromFs } from '../public/js/street-loader.js?v=47a6bbe0';
+} from '../public/js/street-ecology.js?v=5d3028b3';
+import { applyIndexHub, loadStreetDataFromFs } from '../public/js/street-loader.js?v=058d1dc0';
 import { TOWER_ROOMS, VENT } from '../public/js/tower-rooms.js?v=4f1f6af7';
 import { ALL_TOWER_ROOMS } from '../public/js/tower-challenge-rooms.js?v=e415c8ca';
 import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=05a741c6';
-import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=b380445b';
+import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=8cd6a7a2';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => JSON.parse(readFileSync(join(spike, rel), 'utf8'));

@@ -57,11 +57,11 @@
  * else" cheering it up, only makes sense alone. A multiplayer game (engine.mode) runs none of it.
  */
 
-import { STREET_INDEX } from '../street-loader.js?v=47a6bbe0';
-import { getStreetEcologyCatalog } from '../street-ecology.js?v=c6805ad1';
+import { STREET_INDEX } from '../street-loader.js?v=058d1dc0';
+import { getStreetEcologyCatalog } from '../street-ecology.js?v=5d3028b3';
 import { graphKey, tsidAliases } from '../map-routes.js?v=c60a4dd5';
 import { _useStreetGraph, loadStreetGraph, roadsFor, routeDistances, streetGraphLoaded } from '../street-graph.js?v=ff2ae4b9';
-import { STREET_SPIRIT_VARIANTS, portraitFit, portraitSheet, spiritForStreet } from '../street-spirits.js?v=b5ab7f04';
+import { STREET_SPIRIT_VARIANTS, portraitFit, portraitSheet, spiritForStreet } from '../street-spirits.js?v=f5568675';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { denseFrame, denseSprite } from '../sprite-dense.js?v=67101472';
 import { loadVectorFrames, overlayAlpha, overlayFrameAt, overlayLifeMs, overlayPlacement, trackOverlay } from '../overlay-art.js?v=c8548d71';

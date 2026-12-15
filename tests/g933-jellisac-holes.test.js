@@ -41,10 +41,10 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=c6805ad1';
-import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=7d91398b';
+} from '../public/js/street-ecology.js?v=5d3028b3';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=dd61bc83';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
-import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=47a6bbe0';
+import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=058d1dc0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

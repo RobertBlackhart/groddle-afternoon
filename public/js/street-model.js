@@ -194,20 +194,22 @@ export function barriersScreen(street) {
   if (!street || typeof street !== 'object') return EMPTY_BARRIERS;
   const raw = street.barriers;
   if (!raw || raw.length === 0) return EMPTY_BARRIERS;
-  // Location events and quest rooms open and close walls (pc_perm) at runtime.
+  // Location events, quest rooms, and placed furniture barriers (#1346) update walls at runtime.
   const cached = barrierCache.get(street);
-  if (cached && cached.perms.length === raw.length) {
+  if (cached && cached.raw === raw && cached.snap.length === raw.length) {
     let same = true;
     for (let i = 0; i < raw.length; i += 1) {
-      if (cached.perms[i] !== raw[i]?.pc_perm) { same = false; break; }
+      const w = raw[i];
+      const s = cached.snap[i];
+      if (!w || s.x !== w.x || s.y !== w.y || s.h !== w.h || s.pc_perm !== w.pc_perm) { same = false; break; }
     }
     if (same) return cached.list;
   }
-  const perms = new Array(raw.length);
+  const snap = new Array(raw.length);
   const out = [];
   for (let i = 0; i < raw.length; i += 1) {
     const w = raw[i];
-    perms[i] = w?.pc_perm;
+    snap[i] = w ? { x: w.x, y: w.y, h: w.h, pc_perm: w.pc_perm } : { x: NaN, y: NaN, h: NaN, pc_perm: undefined };
     if (!w || !Number.isFinite(w.h) || w.h === 0 || w.pc_perm === 0) continue;
     const top = worldToScreen(street, w.x, w.y);
     const bot = worldToScreen(street, w.x, w.y + w.h);
@@ -220,7 +222,7 @@ export function barriersScreen(street) {
       fromRight: w.pc_perm !== -1,
     });
   }
-  barrierCache.set(street, { perms, list: out });
+  barrierCache.set(street, { raw, snap, list: out });
   return out;
 }
 

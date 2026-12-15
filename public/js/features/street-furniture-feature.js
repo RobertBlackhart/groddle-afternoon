@@ -40,9 +40,9 @@
  */
 
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=d4132c4d';
-import { createMailboxSprite, mailboxLoader, showMailboxClip } from '../mailbox-art.js?v=834463ef';
-import { nearestSurfaceY } from '../walk-surface.js?v=d766de7d';
-import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=194285be';
+import { createMailboxSprite, mailboxLoader, showMailboxClip } from '../mailbox-art.js?v=709599b2';
+import { nearestSurfaceY } from '../walk-surface.js?v=141122f4';
+import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=5aa0e136';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
 import { canUseTool, copyForVerb, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=154f4859';
 import { noteArrivedWords } from '../copy-tags.js?v=65211884';
@@ -109,7 +109,7 @@ import {
   streetNoteSeeds,
   takePinnedNote,
   writePaperNote,
-} from '../street-furniture.js?v=790b166b';
+} from '../street-furniture.js?v=9cba582c';
 import {
   CHORES,
   NEIGHBOURS,
@@ -132,11 +132,11 @@ import {
 import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=e7cc4dba';
 import { homeMusicFile } from '../homes.js?v=2186f809';
 import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=e6c257ae';
-import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=35cc46a7';
-import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=3061e7e2';
+import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=47ea7a6d';
+import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=0a640a4f';
 import { textureFromUrl } from '../textures.js?v=62457266';
-import { butlerApi } from './butler-feature.js?v=014aa32b';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=0d0dddba';
+import { butlerApi } from './butler-feature.js?v=25f8e34d';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=ce7f45fd';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=27d31a3a';

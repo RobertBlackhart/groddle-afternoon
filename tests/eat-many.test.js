@@ -20,7 +20,7 @@ import {
   recordFoodEatMany,
 } from '../public/js/eat-many.js?v=83fc1932';
 import { CANDY_CLASSES, CANDY_DAILY_MAX, PIE_DAILY_MAX, SOURCE_LINES, dailyEatLimit, pieEatGate } from '../public/js/seasons.js?v=4b3efa31';
-import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=b380445b';
+import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=8cd6a7a2';
 import { getGameDayKey } from '../public/js/game-day.js?v=8e8f5691';
 import { createInventory, getItemUseInfo, registerItemUse, useItem, countItem } from '../public/js/inventory.js?v=222eac99';
 import { FOOD_VARIETY_UPGRADE, createFoodState, recordFoodEat } from '../public/js/food.js?v=06e8bbf3';

@@ -23,12 +23,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=529b430b';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=fbad26f5';
 import { HALL_STREETS, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_X, OWNED_TEXT, hallStreetName, lotOwner, ownedVerb, setHallFeatures } from '../public/js/group-hall-lot.js?v=af2b10ed';
 
 // The hall work is held back (HALL_FEATURES off, Austin 2026-12-08): these tests are of the work itself.
 setHallFeatures(true);
-import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=96580fa5';
+import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=5a9d11bc';
 import { hallOf, normalizeGroup, normalizeGroups } from '../public/js/groups.js?v=b5bdddc2';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
@@ -220,10 +220,13 @@ describe('the lot on the hall\'s street (multiplayer)', () => {
     emit({ t: 'project_world', now, built: { 692: { at: now - 1000, option: '' } }, rest: {} });
   });
 
-  it('G1312: its street is built, so the lot\'s one verb is enter (tests/g1312-group-hall-street.test.js), and it opens no project', () => {
+  it('G1312 / #1336: its street is built, so the lot\'s verbs are Enter Hall first and Enter Backyard second, and it opens no project', () => {
     const target = { classId: LOT_CLASS, featureId: 'street-jobs', sprite: new Display() };
     const verbs = streetJobsFeature.verbsFor(target, engine);
-    assert.deepEqual(verbs.map((v) => [v.id, v.label, v.tooltip, v.enabled]), [['enter', 'enter', "Go into Experimental Builder's Group Hall", true]]);
+    assert.deepEqual(verbs.map((v) => [v.id, v.label, v.tooltip, v.enabled]), [
+      ['enter', 'Enter Hall', "Go into Experimental Builder's Group Hall", true],
+      ['enter_backyard', 'Enter Backyard', "Go straight to the backyard of Experimental Builder's Group Hall", true],
+    ]);
     data.streetJobPanel = '';
     assert.equal(streetJobsFeature.runVerb(target, 'enter', engine), true);
     streetJobsFeature.onTick(16, Date.now(), engine);

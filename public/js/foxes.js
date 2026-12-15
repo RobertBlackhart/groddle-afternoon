@@ -20,7 +20,7 @@ import { canUseTool, useToolCondition } from './tools.js?v=154f4859';
 import { foxBrushingCard, scaledToolWear } from './imagination-effects.js?v=0731ad34';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
-import { landingY, nearestSurfaceY } from './walk-surface.js?v=d766de7d';
+import { landingY, nearestSurfaceY } from './walk-surface.js?v=141122f4';
 
 export const FOX_ID = 'npc_fox';
 export const FOX_RANGER_ID = 'npc_fox_ranger';

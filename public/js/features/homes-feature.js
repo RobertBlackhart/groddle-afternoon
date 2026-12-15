@@ -108,17 +108,17 @@ import { addItem, countItem, ensureItem, ITEM_CATALOG, removeItem } from '../inv
 import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=0a5cbf1d';
 import { censusShort, stackCensus, wholeStacks } from '../whole-stack.js?v=48366484';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
-import { hasFloorLineAt, restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=d766de7d';
+import { hasFloorLineAt, restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=141122f4';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=154f4859';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=6a3f68f6';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=25ebbba5';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=6ffdfe97';
 import { createCountChooser } from '../ui/count-chooser.js?v=b8570511';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=89cbfd4d';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
-import { showWorldDropTip } from './world-drop-feature.js?v=66dbd767';
-import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=8cce4d55';
+import { showWorldDropTip } from './world-drop-feature.js?v=d9ead7f9';
+import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=b153a13b';
 import { createCombobox } from '../combobox.js?v=d43209e8';
 import {
   CULTIVATION_CLASSES,
@@ -142,6 +142,7 @@ import {
   furnishDemoRoom,
   floorRestY,
   fitYardPieces,
+  furnitureBarriers,
   furnitureDef,
   furnitureDrawsInFront,
   furniturePlatforms,
@@ -151,6 +152,7 @@ import {
   interiorWidth,
   isFloorBandStack,
   isFloorDepthBag,
+  isFurnitureBarrier,
   isFurnitureLine,
   listPlaceable,
   listTextures,
@@ -179,15 +181,15 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=a3b598d9';
+} from '../home-decor.js?v=cb1fca1c';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=f41256c5';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=6d03a615';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../refrigerator.js?v=3e81a18f';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, FALL_THROUGH, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=3d768959';
-import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=e809b382';
+import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=706fd4db';
 import { LONG_PRESS_MS, LONG_PRESS_SLOP, ECHO_MS, createContextMenu } from '../ui/context-menu.js?v=fa5ba5ce';
-import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=cc72e88e';
+import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=2eaec479';
 import {
   BUILDER_TEXT,
   DRAG_DIST,
@@ -292,7 +294,7 @@ import {
   swapFurniture,
   swapTargetAt,
   toggleGrid,
-} from '../home-arrange.js?v=dcce77b0';
+} from '../home-arrange.js?v=e7904f2c';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { FINE_TOUCH_TEACHES, STEWARD_TEACHES, hasFineTouch, hasSteward } from '../nudgery.js?v=721329e6';
 // Ours (Austin 2026-12-12, simplified Nudgery plan): Nudgery III, Steward's tools in Decorate (js/home-steward.js).
@@ -314,7 +316,7 @@ import {
   tiltFurniture,
   togglePick,
   useLayout,
-} from '../home-steward.js?v=f1fbd91b';
+} from '../home-steward.js?v=32c4539a';
 import { drawArrangeGrid, drawArrangeGuides, nudgePad, isTouchUi } from '../home-arrange-ui.js?v=e6491a8d';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
@@ -327,20 +329,20 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=c8548d71';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=07724d8a';
-import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=834463ef';
+import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=709599b2';
 import { fadeInNewNear } from '../poof-fade.js?v=6286d972';
-import { projectApi } from './street-jobs-feature.js?v=529b430b';
+import { projectApi } from './street-jobs-feature.js?v=fbad26f5';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=28f3658f';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=e57949f2';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=87de8044';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=bbce1f30';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=925f1836';
 import { renderHomeLocation } from '../home-shot-render.js?v=5b362519';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=2340558d';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
-import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=dd6f39c8';
+import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=a8d2af54';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=a68c2f7b';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=cd73ec1b';
-import { patchesFeature, plotStill } from './patches-feature.js?v=fe3aa0ce';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=2aaaf0b5';
+import { patchesFeature, plotStill } from './patches-feature.js?v=094556b6';
 import { depthZ } from '../item-bands.js?v=ef8603a4';
 import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=3c13baa6';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';
@@ -368,13 +370,13 @@ import { attachLitFrame, hasLitFrame, setLampLit } from '../lamp-lit.js?v=a093e3
 import { markHomeLight } from '../home-night.js?v=28a4a1b2';
 import { LIGHT_TEXT, canUnderLight, hasUnderLight, lightPickerRows, mayTendLights, ownLightOf, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, setUnderLight } from '../home-lights.js?v=ac076ac8';
 import { FIREPLACE_TEXT, fireVerb, fireplaceGlowLevel, fireplaceLit, isFireplace, setFireplaceLit } from '../home-fireplace.js?v=d9ea6272';
-import { YARD_FIXED_CLASSES, YARD_MAX_PIECES, YARD_PIECE_TEXT, goesOutdoors, yardFixedSpans, indoorStyleOf, isYardPiece, yardPieceCount, yardRefusal, yardRefusalText, yardSpan, yardX } from '../home-campfire.js?v=2e76b26c';
+import { YARD_FIXED_CLASSES, YARD_MAX_PIECES, YARD_PIECE_TEXT, canStyleOutdoors, goesOutdoors, yardFixedSpans, indoorStyleOf, isYardPiece, outdoorStyle, overYard, yardPieceCount, yardRefusal, yardRefusalText, yardSpan, yardX } from '../home-campfire.js?v=adbc48d5';
 import { attachFireplaceFire } from '../fireplace-view.js?v=48dafbf3';
 import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurnitureAnimReducedMotion, tickFurnitureAnims } from '../furniture-anim.js?v=67069138';
 import { attachHouseFlames, houseFlamesState, tickHouseFlames } from '../house-flames.js?v=c0cbb411';
 import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=bdb23c9e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=950c8816';
-import { oneArmSignpost } from '../street-render.js?v=5d9cd785';
+import { oneArmSignpost } from '../street-render.js?v=76a4856d';
 import { ROCK_CATALOG } from '../mining.js?v=cfbdcb80';
 import { itemBaseCost } from '../vendor.js?v=0a5abaa6';
 import {
@@ -394,11 +396,11 @@ import {
   ROCK_VERB_IDS,
 } from '../magic-rock-home.js?v=11f070be';
 import { getGameDayKey } from '../game-day.js?v=8e8f5691';
-import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=dcac08f6';
+import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=d8f7de61';
 import { pickFront } from '../pick.js?v=b0673386';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor, effectiveYCamOffset } from '../movement.js?v=e06f4800';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=a64bdda6';
-import { payDrop } from './drops-feature.js?v=c972560b';
+import { payDrop } from './drops-feature.js?v=5a581a2b';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
 import { STORAGE_TEXT, homeHeldCounts, storagePickupLock } from '../home-storage.js?v=5122eb5e';
@@ -433,18 +435,18 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=f3f72d17';
+} from '../home-floors.js?v=99dee722';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=ed5f7987';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { farLayerTint, gradientColourAt, starField } from '../sky-clock.js?v=71c400e9';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLayoutStyle, houseLot, isLotHouse, labQuarterHouseAllowed, labQuarterHouseChoices, lotHouse, normalizeHouse, houseLines, shownHouse } from '../home-house.js?v=62a06dcb';
-import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=8ae2e75f';
-import { TESTER_LAB_FRAME_STYLES, testerLabUnlockedTier } from '../tester-lab.js?v=3c56effb';
+import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=1e3a9274';
+import { TESTER_LAB_FRAME_STYLES, testerLabUnlockedTier } from '../tester-lab.js?v=bea35533';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=aefad180';
-import { YARD_WALL_DX } from '../yard-wander.js?v=1e61892e';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=33932e04';
+import { YARD_WALL_DX } from '../yard-wander.js?v=be277d3a';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=2f111350';
 import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=fa9dc2dd';
 import { lookOwnOrb } from '../sky-orb.js?v=8ebd3aff';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
@@ -453,10 +455,10 @@ import { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, a
 import { FROUGHTFUL_VILLA_TSID, isBogApartmentStreet } from '../bog-apartments.js?v=6b7f2f96';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=b1d85ba4';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=b2eb401d';
-import { readVisitScene } from '../neighbours-mp.js?v=0f0d8149';
+import { readVisitScene } from '../neighbours-mp.js?v=aa6ff5a7';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
-import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=47bcb609';
-import { copyIcon } from '../books.js?v=0cee8629';
+import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=ab0a0f89';
+import { copyIcon } from '../books.js?v=777bd6db';
 
 export const HOMES_FEATURE_ID = 'homes';
 /** #1060: the treehouse yard's Back Gate (treehouseGateSprite). */
@@ -1045,9 +1047,13 @@ function furnitureYard() {
   if (inTreehouse()) {
     const Y = treehouseYard();
     const gate = treehouseBackGate();
-    const right = Y.right <= 0 ? Y.right : Math.min(Y.right, TREEHOUSE.back.wallX);
-    const ground = { left: gate.x + gate.half, right, y: Y.floorY };
-    return yardSpan({ ...ground, spans: [...yardCultSpans(treeYardCult()), ...yardThingSpans(ground)] }, TREEHOUSE.x0);
+    // #1333: unlock the full yard to Y.right (including the ~330 px under-deck porch area from wallX=60 to trunk=390
+    // on hanging treehouses), splitting vertically at mid-height so pointers over the deck still land indoors.
+    const ground = { left: gate.x + gate.half, right: Y.right, y: Y.floorY };
+    const split = !Y.floorLevel && Y.right > TREEHOUSE.back.wallX
+      ? { splitX: TREEHOUSE.back.wallX, splitY: Math.round((INTERIOR.floorY + Y.floorY) / 2) }
+      : {};
+    return yardSpan({ ...ground, ...split, spans: [...yardCultSpans(treeYardCult()), ...yardThingSpans(ground)] }, TREEHOUSE.x0);
   }
   if (inHouse() && roomX0() > 0) {
     const ground = { left: 0, right: roomX0() - YARD_DROP_EDGE, y: BACK_YARD_GROUND_Y };
@@ -1612,21 +1618,24 @@ export function houseRoofWalkTop(room) {
  * attic (inc_homes.js 627-633), so nobody in the back yard goes over the house into its attic, and the
  * frame post's wall 8 px in up to the ceiling (1409-1415). Hard both ways (pc_perm null).
  */
-export function houseBarriers(room, x0 = 0) {
-  if (!room?.leftOpen || !Number.isFinite(room.wallFoot) || !Number.isFinite(room.wallTop)) return [];
-  const ceilingY = Number.isFinite(room.ceilingY) ? room.ceilingY : INTERIOR.ceilingY;
-  const out = [
-    { id: 'home-outer-wall', x: x0, y: room.wallTop, h: room.wallFoot - room.wallTop, pc_perm: null, item_perm: null },
-    { id: 'home-frame-wall', x: x0 + (Number(room.postX) || 0), y: ceilingY, h: room.wallFoot - ceilingY, pc_perm: null, item_perm: null },
-  ];
-  // #1081: a roof top's closing feature (the Cottage's chimney, the Frog House's cupcake...) closes the roof's
-  // right end at its face, from the roof into the roof's body and up past any jump (players stand on the roof,
-  // never in the chimney).
-  const end = room.roofTop?.end;
-  if (Number.isFinite(end?.x) && Number.isFinite(room.roofY)) {
-    const y = room.roofY - ROOF_END_WALL_H;
-    out.push({ id: 'home-roof-end', x: x0 + end.x, y, h: room.roofY + ROOF_END_WALL_DEPTH - y, pc_perm: null, item_perm: null });
+export function houseBarriers(room, x0 = 0, state = null) {
+  const out = [];
+  if (room?.leftOpen && Number.isFinite(room.wallFoot) && Number.isFinite(room.wallTop)) {
+    const ceilingY = Number.isFinite(room.ceilingY) ? room.ceilingY : INTERIOR.ceilingY;
+    out.push(
+      { id: 'home-outer-wall', x: x0, y: room.wallTop, h: room.wallFoot - room.wallTop, pc_perm: null, item_perm: null },
+      { id: 'home-frame-wall', x: x0 + (Number(room.postX) || 0), y: ceilingY, h: room.wallFoot - ceilingY, pc_perm: null, item_perm: null },
+    );
+    // #1081: a roof top's closing feature (the Cottage's chimney, the Frog House's cupcake...) closes the roof's
+    // right end at its face, from the roof into the roof's body and up past any jump (players stand on the roof,
+    // never in the chimney).
+    const end = room.roofTop?.end;
+    if (Number.isFinite(end?.x) && Number.isFinite(room.roofY)) {
+      const y = room.roofY - ROOF_END_WALL_H;
+      out.push({ id: 'home-roof-end', x: x0 + end.x, y, h: room.roofY + ROOF_END_WALL_DEPTH - y, pc_perm: null, item_perm: null });
+    }
   }
+  if (state) out.push(...furnitureBarriers(state, x0));
   return out;
 }
 
@@ -1645,6 +1654,18 @@ export function refreshFurnitureLines(lines, state, x0 = 0) {
   lines.length = 0;
   lines.push(...keep, ...furniturePlatforms(state, x0));
   return lines;
+}
+
+/**
+ * #1346: rebuild placed furniture vertical barriers (e.g. Floor Hurdle) in place on the scene's
+ * barrier list so placing, moving, flipping, upgrading, or picking up a piece updates immediately.
+ */
+export function refreshFurnitureBarriers(barriers, state, x0 = 0, floorY = INTERIOR.floorY) {
+  if (!Array.isArray(barriers)) return barriers;
+  const keep = barriers.filter((b) => !isFurnitureBarrier(b));
+  barriers.length = 0;
+  barriers.push(...keep, ...furnitureBarriers(state, x0, floorY));
+  return barriers;
 }
 
 /**
@@ -1816,8 +1837,9 @@ function interiorBackground(engine, opts = {}) {
   // line 60 px under the room's floor, and that floor then lay between the avatar and everything set
   // on a shelf or a table, so a click on it said "Could not get close enough :(" (Austin 2026-11-01).
   root.platformsScreen = housePlatforms(room, x0, width, decor);
-  // #762: the walls that keep the back yard out of the attic (game.js puts them on the scene's street).
-  root.barriers = houseBarriers(room, x0);
+  // #762: the walls that keep the back yard out of the attic (game.js puts them on the scene's street),
+  // plus #1346 placed furniture barriers (e.g. Floor Hurdle).
+  root.barriers = houseBarriers(room, x0, decor);
   // #813 (1): a committed pattern swaps in once its pieces have loaded (roomRedraw).
   root.redraw = roomRedraw(
     () => shellTextures(engine, opts),
@@ -4592,8 +4614,9 @@ function renderFurniture(engine) {
   }
   engine.setData('homeFurnitureFront', layers.front ? layers.front.children.filter((c) => c?.label !== 'home-stack-band').length : 0);
   scene.background?.redraw?.();
-  // #772: the lines players stand on follow the pieces as they stand now.
+  // #772: the lines players stand on follow the pieces as they stand now; #1346: furniture barriers too.
   refreshFurnitureLines(scene.background?.platformsScreen, decor, roomX0());
+  refreshFurnitureBarriers(scene.background?.barriers, decor, roomX0(), scene.background?.apartment ? APARTMENT.floorY : GROUND_Y);
   // What was set on a piece rests on it as it stands now (moved, restyled, picked up or sold).
   settleRoomStacks(engine);
   drawStackSelection(engine);
@@ -6404,6 +6427,7 @@ function yardButtons(engine, item) {
 
 /** verbs.upgrade / verbs.change_style on a placed piece: opens the style picker. */
 function upgradeButtons(engine, item) {
+  if (isYardPiece(item) && !canStyleOutdoors(item)) return [];
   const verb = upgradeVerb(item);
   if (!verb) return [];
   const sale = houseFloorHere() === 0 ? engine.query?.('furnitureSaleLock', decor, item.id, engine) : null;
@@ -6422,19 +6446,22 @@ function upgradeButtons(engine, item) {
 function openUpgradeFor(engine, id) {
   const item = placedItem(decor, id);
   if (!item || !hasUpgrades(item.classTsid)) return false;
-  // #1189: out in the yard a Camp Fire Pit keeps its style (only it stands outdoors): bring it in to change it.
-  if (isYardPiece(item)) {
+  // #1189 / #1334: pieces in the yard may switch between their outdoor-ready styles; single-style ones must be brought inside.
+  const out = isYardPiece(item);
+  if (out && !canStyleOutdoors(item)) {
     engine.toast?.(YARD_PIECE_TEXT.styleOutside);
     return false;
   }
   const def = furnitureDef(item.classTsid);
   const labTier = testerLabUnlockedTier(engine);
+  const filter = out ? (row) => outdoorStyle(item.classTsid, row.id === '0' ? '' : row.id) : null;
   const ok = openUpgradePicker({
     piece: item,
     baseLabel: def.label,
     baseArt: def.art.path,
     includeHidden: labTier >= 1,
     labTier,
+    filter,
     // FURNSELL: paid styles are bought with currants; the picker reads the purse.
     currants: () => Number(engine.pc?.currants) || 0,
     onPreview: (upgradeId) => {
@@ -6495,7 +6522,7 @@ function frameUpgradePiece(engine, id) {
   const pair = (piece.right - piece.left) + DOCK_GAP + DOCK_W;
   const want = area.left + (area.right - area.left - pair) / 2;
   const dx = (piece.left - want) * perPx;
-  const span = roomSpan();
+  const span = panSpan();
   decorCamX = clampRoomX((decorCamX ?? engine.player?.x ?? 0) + dx, { left: span.left, right: span.right, view: engine.camera?.w || 960 });
   return true;
 }
@@ -6512,11 +6539,14 @@ function saveFurnitureUpgrade(engine, id, upgradeId) {
   if (!item) return null;
   const purse = Number(engine.pc?.currants) || 0;
   const labTier = testerLabUnlockedTier(engine);
+  const out = isYardPiece(item);
+  const filter = out ? (row) => outdoorStyle(item.classTsid, row.id === '0' ? '' : row.id) : null;
   const result = applyUpgrade(item, upgradeId, {
     baseLabel: furnitureDef(item.classTsid).label,
     currants: purse,
     includeHidden: labTier >= 1,
     labTier,
+    filter,
   });
   upgradePreview = null;
   if (!result.ok) {
@@ -6524,6 +6554,8 @@ function saveFurnitureUpgrade(engine, id, upgradeId) {
     renderFurniture(engine);
     return result;
   }
+  // #1334: explicitly picking an outdoor style replaces any remembered indoor fallback.
+  if (out) delete item.indoorStyle;
   if (result.cost > 0) {
     engine.pc.currants = Math.max(0, purse - result.cost);
     engine.playSound?.('PURCHASE_ITEM', { volume: 0.55 });
@@ -6536,8 +6568,9 @@ function saveFurnitureUpgrade(engine, id, upgradeId) {
   furnupLast = `${item.classTsid}:${item.upgradeId || 0}`;
   // #913: a new style stands where the old one stood: the corner map snaps it (once its art is in).
   resnapMiniMap(engine, 'upgrade');
-  // Tabletop decor follows the new top (the source nudges what stood on the old plats).
-  moveFurniture(decor, item.id, { x: item.x, y: item.y, plat: item.plat });
+  // Tabletop decor follows the new top (the source nudges what stood on the old plats); yard pieces stay outdoors on the yard ground.
+  const yard = out ? furnitureYard() : null;
+  moveFurniture(decor, item.id, yard ? { x: item.x, y: yard.y, yard } : { x: item.x, y: item.y, plat: item.plat });
   engine.playSound?.('ITEM_DROP', { volume: 0.4 });
   renderFurniture(engine);
   renderBar(engine);
@@ -8113,8 +8146,8 @@ function looseItemAt(engine, p) {
 
 /** The piece's verb for its style, or null: upgrade or change style, off while it is for sale (furniture_*.js 264, 334). */
 function pieceStyleRow(engine, item) {
-  // #1189: none out in the yard (openUpgradeFor).
-  if (isYardPiece(item)) return null;
+  // #1189 / #1334: outdoor pieces with multiple outdoor styles can restyle in place; single-style ones must be brought inside.
+  if (isYardPiece(item) && !canStyleOutdoors(item)) return null;
   const verb = upgradeVerb(item);
   if (!verb) return null;
   const sale = houseFloorHere() === 0 ? engine.query?.('furnitureSaleLock', decor, item.id, engine) : null;
@@ -8194,10 +8227,12 @@ function carryYardPiece(engine, id, out = true) {
   }
   const half = Math.ceil(furnitureSize(item.classTsid, item.upgradeId).w / 2);
   const me = engine.player ? engine.player.x - roomX0() : null;
+  const meY = engine.player?.y ?? null;
+  const meInYard = me != null && overYard(yard, me, meY);
   const x = out
-    ? yardX(yard, me != null && me <= yard.right ? me : yard.right, half)
-    : (me != null && me > yard.right ? me : -Infinity);
-  const res = moveFurniture(decor, id, out ? { x, yard } : { x });
+    ? yardX(yard, meInYard ? me : yard.right, half)
+    : (me != null && !meInYard ? me : -Infinity);
+  const res = moveFurniture(decor, id, out ? { x, y: yard.y, yard } : { x });
   if (!res.ok) {
     if (res.msg) engine.toast?.(res.msg);
     return res;
@@ -9210,9 +9245,10 @@ function moveKeyCarry(engine, [dx, dy], fast) {
   if (!keyCarry) return;
   const step = fast ? 60 : 15;
   keyCarry = { x: keyCarry.x + dx * step, y: keyCarry.y + dy * step };
-  const span = roomSpan();
+  const span = panSpan();
+  const maxY = inTreehouse() ? Math.max(INTERIOR.floorY, treehouseYard().floorY) : INTERIOR.floorY;
   keyCarry.x = Math.max(span.left, Math.min(span.right, keyCarry.x));
-  keyCarry.y = Math.max(INTERIOR.ceilingTop, Math.min(INTERIOR.floorY, keyCarry.y));
+  keyCarry.y = Math.max(INTERIOR.ceilingTop, Math.min(maxY, keyCarry.y));
   const w = engine.camera?.w || 960;
   const cx = decorCamX ?? engine.player?.x ?? 0;
   if (keyCarry.x < cx - w / 2 + 140) decorCamX = keyCarry.x + w / 2 - 140;
@@ -11288,9 +11324,9 @@ function tickDecorPan(engine, range, dtMs) {
   return true;
 }
 
-/** A Cultivate tray tile being dragged in the house (over its back yard). */
+/** A Cultivate tray tile being dragged in the house or treehouse (over its yard). */
 function yardTrayDrag() {
-  return mode === 'cultivate' && inHouse() && drag?.source === 'tray' && placing?.kind === 'cultivation';
+  return mode === 'cultivate' && (inHouse() || inTreehouse()) && drag?.source === 'tray' && placing?.kind === 'cultivation';
 }
 
 /** The back yard's ground, a little under it: what Decoration Mode keeps over its tray while the yard is in view. */
@@ -11308,6 +11344,31 @@ function decorFloorFront(engine) {
 }
 
 /**
+ * Vertical camera range for Decoration Mode: in a hanging treehouse, extend `hi` down to the yard floor
+ * (`treehouseYard().floorY + 24`) so players can pan vertically across the deck and yard alike (#1333).
+ */
+function decorVerticalRange(engine) {
+  const playerY = engine.player?.y ?? INTERIOR.floorY;
+  const ins = decorInsets(engine);
+  const view = engine.camera?.h || LOOK_VIEW_H;
+  const anchor = roomAnchor(engine);
+  const range = decorLook({ playerY, anchor, view, top: ins.top, bottom: ins.bottom, ceilingTop: INTERIOR.ceilingTop, floorFront: decorFloorFront(engine), atticTop: decorAtticTop() });
+  if (inTreehouse() && !treehouseYard().floorLevel) {
+    const yardFront = Math.max(INTERIOR.floorFront, treehouseYard().floorY + 24);
+    const yardRange = decorLook({ playerY, anchor, view, top: ins.top, bottom: ins.bottom, ceilingTop: INTERIOR.ceilingTop, floorFront: yardFront, atticTop: decorAtticTop() });
+    const camX = decorCamX ?? engine?.player?.x ?? 0;
+    const inYardView = playerY >= Math.round((INTERIOR.floorY + treehouseYard().floorY) / 2) || camX < TREEHOUSE.back.wallX;
+    return {
+      ceiling: range.ceiling,
+      floor: inYardView ? yardRange.floor : range.floor,
+      lo: Math.min(range.lo, yardRange.lo),
+      hi: Math.max(range.hi, yardRange.hi),
+    };
+  }
+  return range;
+}
+
+/**
  * What the view may scroll across: the house, and its back yard too (world x 0) in Decoration Mode, while a
  * Cultivate tile is dragged and while a pack stack is dragged in the house (review 2026-11-27: Decoration
  * Mode stopped at the house's wall, so the yard's stacks could not be reached, and a drag at the edge
@@ -11315,12 +11376,14 @@ function decorFloorFront(engine) {
  */
 function panSpan() {
   const span = roomSpan();
-  // #1189: a piece that may stand outdoors, carried in a room with a yard, reaches the yard too (outside Decorate as well).
+  // #1189 / #1333: a piece that may stand outdoors, carried in a room with a yard, reaches the yard too (outside Decorate as well).
   const fire = placing?.kind === 'furniture' && goesOutdoors(placing.classTsid, placing.upgradeId) && Boolean(furnitureYard());
-  const yard = inHouse() && roomX0() > 0 && (mode === 'decorate' || yardTrayDrag() || Boolean(placeDrag) || fire);
+  const yard = inHouse() && roomX0() > 0 && (mode === 'decorate' || yardTrayDrag() || Boolean(placeDrag) || fire || upgradePickerOpen());
   if (yard) return { left: 0, right: span.right };
-  // Your treehouse's yard: outside Decorate (the view follows you down there), or in it when the yard's ground is the room's floor (a Ground treehouse).
-  if (fire && inTreehouse() && (!mode || Math.abs(treehouseYard().floorY - INTERIOR.floorY) < 120)) return { left: treehouseCameraLeft(), right: span.right };
+  // #1333: your treehouse's full yard (both hanging and Ground treehouses) is reachable when decorating, cultivating,
+  // dragging a stack, carrying an outdoor piece, or styling a piece in the yard.
+  const treeYard = inTreehouse() && (mode === 'decorate' || mode === 'cultivate' || yardTrayDrag() || Boolean(placeDrag) || fire || upgradePickerOpen());
+  if (treeYard) return { left: treehouseCameraLeft(), right: span.right };
   return span;
 }
 
@@ -11363,8 +11426,7 @@ function interiorCameraLook(engine, dtMs) {
       updateGhost(engine);
     }
   } else {
-    const ins = decorInsets(engine);
-    const range = decorLook({ playerY, anchor, view, top: ins.top, bottom: ins.bottom, ceilingTop: INTERIOR.ceilingTop, floorFront: decorFloorFront(engine), atticTop: decorAtticTop() });
+    const range = decorVerticalRange(engine);
     tickDecorPan(engine, range, dtMs);
     const auto = ceilingInHand() ? range.ceiling : range.floor;
     wantY = decorPan != null ? Math.max(range.lo, Math.min(range.hi, decorPan)) : auto;
@@ -11393,9 +11455,7 @@ function panDecorCamera(engine, deltaX, deltaY, sideways = false) {
     decorCamX = clampRoomX((decorCamX ?? engine.player?.x ?? 0) + Math.sign(dx) * Math.min(80, Math.max(10, Math.abs(dx))), { left: span.left, right: span.right, view: engine.camera?.w || 960 });
   }
   if (dy) {
-    const playerY = engine.player?.y ?? INTERIOR.floorY;
-    const ins = decorInsets(engine);
-    const range = decorLook({ playerY, anchor: roomAnchor(engine), view: engine.camera?.h || LOOK_VIEW_H, top: ins.top, bottom: ins.bottom, ceilingTop: INTERIOR.ceilingTop, floorFront: decorFloorFront(engine), atticTop: decorAtticTop() });
+    const range = decorVerticalRange(engine);
     const from = decorPan ?? (ceilingInHand() ? range.ceiling : range.floor);
     decorPan = Math.max(range.lo, Math.min(range.hi, Math.round(from + Math.sign(dy) * Math.min(60, Math.max(10, Math.abs(dy))))));
   }
@@ -11421,8 +11481,7 @@ function dragDecorCamera(engine, press, e) {
   const span = panSpan();
   decorCamX = clampRoomX(want.x, { left: span.left, right: span.right, view: engine.camera?.w || 960 });
   if (want.y != null) {
-    const ins = decorInsets(engine);
-    const range = decorLook({ playerY: engine.player?.y ?? INTERIOR.floorY, anchor: roomAnchor(engine), view: engine.camera?.h || LOOK_VIEW_H, top: ins.top, bottom: ins.bottom, ceilingTop: INTERIOR.ceilingTop, floorFront: decorFloorFront(engine), atticTop: decorAtticTop() });
+    const range = decorVerticalRange(engine);
     const from = press.from.y ?? (ceilingInHand() ? range.ceiling : range.floor);
     decorPan = Math.max(range.lo, Math.min(range.hi, Math.round(from + want.y)));
   }
@@ -13317,8 +13376,8 @@ function apartmentBackground(engine, state, { bog = false } = {}) {
     ...shellLines({ ceilingY: INTERIOR.ceilingY }, A.x0, A.width),
     ...furniturePlatforms(state, A.x0),
   ];
-  // #1271: its walls for owner and guest alike (keepInsideWalls is the owner's own room only).
-  root.barriers = apartmentWalls();
+  // #1271: its walls for owner and guest alike (keepInsideWalls is the owner's own room only), plus #1346 furniture barriers.
+  root.barriers = [...apartmentWalls(), ...furnitureBarriers(state, A.x0, A.floorY)];
   // A new swatch, or a swatch's preview (HandOfDecorator startPreviewingSwatch), redraws the room's pieces.
   root.redraw = (preview = null) => {
     if (shell.destroyed) return false;
@@ -13986,7 +14045,7 @@ function treehouseBackground(engine, state) {
   root.stepPlanks = planks;
   root.stepTree = stepTree;
   root.yardGround = ground;
-  root.barriers = treehouseYardWalls(GROUND_Y);
+  root.barriers = [...treehouseYardWalls(GROUND_Y), ...furnitureBarriers(state, T.x0, GROUND_Y)];
   // No swatches here: nothing to redraw.
   root.redraw = () => false;
   root.treehouse = true;

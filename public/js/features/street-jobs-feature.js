@@ -51,22 +51,22 @@
 
 import { itemName } from '../item-names.js?v=ffd6ee66';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { ensureStreetIndex } from '../street-loader.js?v=47a6bbe0';
+import { ensureStreetIndex } from '../street-loader.js?v=058d1dc0';
 import { priceText } from '../price.js?v=35cd2331';
 import { pluralize } from '../words.js?v=274023af';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, packStamp, removeItem } from '../inventory.js?v=222eac99';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=154f4859';
-import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../street-ecology.js?v=c6805ad1';
-import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=43d28e89';
-import { floorRun } from '../street-spirits.js?v=b5ab7f04';
-import { worldToScreen } from '../street-model.js?v=7d91398b';
-import { signArmWidth } from '../street-render.js?v=5d9cd785';
+import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../street-ecology.js?v=5d3028b3';
+import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=d271f6a1';
+import { floorRun } from '../street-spirits.js?v=f5568675';
+import { worldToScreen } from '../street-model.js?v=dd61bc83';
+import { signArmWidth } from '../street-render.js?v=76a4856d';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { getSkillCatalog } from '../content-catalogs.js?v=17257581';
+import { getSkillCatalog } from '../content-catalogs.js?v=bf02a4e1';
 import { listRecipesProducing } from '../making.js?v=ba574f04';
-import { GIANTS } from '../shrines.js?v=c223e689';
+import { GIANTS } from '../shrines.js?v=9acfd900';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=cacdc6ac';
+import { teleportationFeature } from './teleportation-feature.js?v=0887c406';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -128,12 +128,12 @@ import {
 } from '../street-jobs.js?v=6cfeac34';
 import { gateTerms } from '../subway.js?v=132d381e';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=7701d0e4';
+import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=c007cfae';
 import { fewestClosures, loadStreetGraph, reachableStreets, roadJoins, streetGraph, worldRoads } from '../street-graph.js?v=ff2ae4b9';
 import { doorKeysHeld } from '../doors.js?v=c68aff30';
 import { openWorld } from '../open-roads.js?v=6bee342a';
 import { NEW_UR_PARTY, bitAt, burstBits } from '../new-ur-party.js?v=05952cd9';
-import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=17257581';
+import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=bf02a4e1';
 import { saveStore, savedThrough } from '../save-store.js?v=ea0f66d3';
 import {
   HALL_CLAIM_TEXT,
@@ -165,24 +165,24 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=96580fa5';
+} from '../street-jobs-mp.js?v=5a9d11bc';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=3da41bad';
 import { normalizeGroups } from '../groups.js?v=b5bdddc2';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=62457266';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=3b969c52';
 import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_OWNER_PLATE, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, walkFloorAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=af2b10ed';
-import { HALL_ART_BUILDINGS, HALL_LIBRARY, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun, hallUpgradeId } from '../group-hall-upgrades.js?v=89a8ef1e';
-import { hallDemo, hallDemoRows } from '../hall-demo.js?v=e9c52f63';
-import { HALL_STREET_TEXT, hallStreetOf, hallStreetJob, memberHallGroup } from '../group-hall-street.js?v=65d1a9e3';
-import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=b08279e5';
-import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=2dd329b3';
+import { HALL_ART_BUILDINGS, HALL_LIBRARY, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun, hallUpgradeId } from '../group-hall-upgrades.js?v=3f460bc8';
+import { hallDemo, hallDemoRows } from '../hall-demo.js?v=73cf235c';
+import { HALL_STREET_TEXT, hallStreetOf, hallStreetJob, memberHallGroup } from '../group-hall-street.js?v=2352ac47';
+import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=16545964';
+import { enterBackyard, enterBackyardVerb, enterHall, enterLibraryVerb, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=8297c2d4';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=2340558d';
 import { signWords } from '../deco-sign.js?v=9fc97969';
 import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=257aa4fa';
 import { WORLD_LABEL_Z, itemZ } from '../item-bands.js?v=ef8603a4';
 import { SIGN_ARMS } from '../map-routes.js?v=c60a4dd5';
-import { TELEPORTERS } from '../hidden-floors.js?v=32a69f2e';
+import { TELEPORTERS } from '../hidden-floors.js?v=3fc2772d';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
 import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=59ce7f0c';
 import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=05473cff';
@@ -1162,12 +1162,16 @@ function clearLot(engine) {
  * street when it has one (G1312, features/group-hall-street-feature.js enterHall: members only),
  * else says its street is not open yet (G1301).
  */
-function openLot(engine) {
+function openLot(engine, verbId = 'enter') {
   if (lot?.owner) {
     // hallrules: a hall with no members is shut until its lot is free.
     if (lot.orphan) engine.toast(`${OWNED_TEXT.orphan}. ${OWNED_TEXT.orphanFrees(orphanDays(lot.frees))}`, 3200);
-    else if (hallStreetOf(lot.jobId)) enterHall(engine, lot.jobId);
-    else engine.toast(`${OWNED_TEXT.name(lot.owner)}. ${OWNED_TEXT.closed}`, 3200);
+    else if (hallStreetOf(lot.jobId)) {
+      if (verbId === 'enter_backyard') enterBackyard(engine, lot.jobId);
+      else if (verbId === 'enter_library') {
+        if (engine.query?.('hallLibraryEnter', String(lot.jobId), engine) !== true) enterHall(engine, lot.jobId);
+      } else enterHall(engine, lot.jobId);
+    } else engine.toast(`${OWNED_TEXT.name(lot.owner)}. ${OWNED_TEXT.closed}`, 3200);
     return;
   }
   const head = lotHead(engine);
@@ -4723,15 +4727,26 @@ export const streetJobsFeature = {
       if (lot.orphan) return [{ ...ownedVerb({ group: lot.owner }), enabled: false, tooltip: `${OWNED_TEXT.orphan}. ${OWNED_TEXT.orphanFrees(orphanDays(lot.frees))}` }];
       // G1312: a hall with its street built is entered from its lot.
       if (!hallStreetOf(lot.jobId)) return [ownedVerb({ group: lot.owner })];
-      // An open house running: the door says so (anyone may go in for its last minutes).
+      // #1336 (I493): Enter Hall first, Enter Backyard right below it, and Enter Library when built (members only).
       const verb = enterVerb(lot.owner);
+      const backyard = hallFeatures() ? enterBackyardVerb(lot.owner) : null;
       const minutes = Number(engine.query?.('hallOpenMinutes', lot.jobId)) || 0;
-      if (minutes > 0) return [{ ...verb, tooltip: `${verb.tooltip}. ${HALL_STREET_TEXT.openHouse(minutes)}` }];
-      // hallux #9: someone outside the group sees the door shut, and why, instead of a refusal after.
       const gid = Number(state.jobs?.[lot.jobId]?.hall?.group?.id) || 0;
       const mine = engine.query?.('myGroupIds', engine);
-      if (gid && Array.isArray(mine) && !mine.some((g) => Number(g) === gid)) return [{ ...verb, enabled: false, tooltip: HALL_STREET_TEXT.membersOnly }];
-      return [verb];
+      const outsider = Boolean(gid && Array.isArray(mine) && !mine.some((g) => Number(g) === gid));
+      const library = hallFeatures() && !outsider && hallLibraryState(lot.jobId) === 'built' ? enterLibraryVerb(lot.owner) : null;
+      // An open house running: the door says so (anyone may go in for its last minutes).
+      if (minutes > 0) {
+        const openNote = HALL_STREET_TEXT.openHouse(minutes);
+        return [
+          { ...verb, tooltip: `${verb.tooltip}. ${openNote}` },
+          ...(backyard ? [{ ...backyard, tooltip: `${backyard.tooltip}. ${openNote}` }] : []),
+          ...(library ? [library] : []),
+        ];
+      }
+      // hallux #9: someone outside the group sees the door shut, and why, instead of a refusal after.
+      if (outsider) return [{ ...verb, enabled: false, tooltip: HALL_STREET_TEXT.membersOnly }];
+      return [verb, ...(backyard ? [backyard] : []), ...(library ? [library] : [])];
     }
     if (target.classId !== BOARD_CLASS || !catalog) return [];
     const head = boardHeadline(engine);
@@ -4740,7 +4755,7 @@ export const streetJobsFeature = {
 
   runVerb(target, verbId, engine) {
     if (target.classId === LOT_CLASS) {
-      openLot(engine);
+      openLot(engine, verbId);
       return true;
     }
     if (target.classId !== BOARD_CLASS) return false;

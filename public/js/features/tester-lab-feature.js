@@ -21,14 +21,14 @@ import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=ed5f7987';
 import { sceneAnim } from '../deco-anim.js?v=4a2182d2';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=e809b382';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=706fd4db';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=b1d85ba4';
 import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
 import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
 import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
-import { ownStaffPlaque } from '../staff-plaque.js?v=8ae2e75f';
+import { ownStaffPlaque } from '../staff-plaque.js?v=1e3a9274';
 import {
   TESTER_LAB_ARRIVE_SCREEN,
   TESTER_LAB_BOUNDS,
@@ -42,6 +42,8 @@ import {
   TESTER_LAB_KEEPSAKE_META,
   TESTER_LAB_LABEL,
   TESTER_LAB_LIGHTS,
+  TESTER_LAB_LOW_GRAVITY_MS,
+  TESTER_LAB_LOW_GRAVITY_PHYSICS,
   TESTER_LAB_MP_STREET,
   TESTER_LAB_PROTOTYPES,
   TESTER_LAB_RADIO_SPOT,
@@ -62,7 +64,7 @@ import {
   testerLabTier,
   testerLabTierInfo,
   testerLabUnlockedTier,
-} from '../tester-lab.js?v=3c56effb';
+} from '../tester-lab.js?v=bea35533';
 
 export const TESTER_LAB_FEATURE_ID = 'tester-lab';
 const HOLD = 'tester_lab';
@@ -109,9 +111,10 @@ let clearanceTarget = null;
 
 let flickerUntil = 0;
 let serverFlickerUntil = 0;
+let lowGravityUntil = 0;
 let animClock = 0;
 
-let hud = null; // { bar, title, tierBadge, clearanceBtn, leaveBtn }
+let hud = null; // { bar, title, tierBadge, gravBadge, clearanceBtn, leaveBtn }
 let modalHost = null;
 let activeModal = null; // { kind, engine }
 
@@ -162,8 +165,9 @@ function readEngineState(engine) {
   syncEngineState(engine);
 }
 
-function publish(engine) {
+function publish(engine, now = Date.now()) {
   const tier = testerLabTier(engine);
+  const gravRemMs = here(engine) ? Math.max(0, lowGravityUntil - now) : 0;
   engine?.setData?.('testerLab', here(engine) ? '1' : '');
   engine?.setData?.('testerLabTier', String(tier));
   engine?.setData?.('testerLabUnlockedTier', String(labState.unlockedTier));
@@ -172,6 +176,8 @@ function publish(engine) {
   engine?.setData?.('testerLabWallJump', labState.wallJumpLab ? '1' : '');
   engine?.setData?.('testerLabWeirdRoom', inWeirdRoom(engine) ? String(engine.streetTsid || '') : '');
   engine?.setData?.('testerLabButtons', String(buttonCount));
+  engine?.setData?.('testerLabLowGravity', gravRemMs > 0 ? '1' : '');
+  engine?.setData?.('testerLabLowGravityLeft', gravRemMs > 0 ? String(Math.ceil(gravRemMs / 1000)) : '0');
   engine?.setData?.('testerLabLast', last);
 }
 
@@ -199,6 +205,10 @@ const STYLE = `
 .tlab-hud .tlab-tier-pill {
   font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
   background: rgba(255, 209, 102, 0.18); color: #ffd97a; border: 1px solid rgba(255, 209, 102, 0.4);
+}
+.tlab-hud .tlab-grav-pill {
+  font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+  background: rgba(122, 232, 255, 0.18); color: #9beeff; border: 1px solid rgba(122, 232, 255, 0.45);
 }
 .tlab-hud button {
   border: 0; border-radius: 999px; padding: 4px 11px; font: inherit; font-size: 12px; cursor: pointer;
@@ -357,6 +367,10 @@ function buildHud(engine) {
   title.textContent = TESTER_LAB_LABEL;
   const tierBadge = document.createElement('span');
   tierBadge.className = 'tlab-tier-pill';
+  const gravBadge = document.createElement('span');
+  gravBadge.className = 'tlab-grav-pill';
+  gravBadge.hidden = true;
+  gravBadge.dataset.tlabLowGravity = '';
   const clearanceBtn = document.createElement('button');
   clearanceBtn.type = 'button';
   clearanceBtn.className = 'is-ghost';
@@ -372,12 +386,12 @@ function buildHud(engine) {
     if (inWeirdRoom(engine)) returnFromWeirdRoom(engine);
     else leaveTesterLab(engine);
   });
-  bar.append(dot, img, title, tierBadge, clearanceBtn, leaveBtn);
+  bar.append(dot, img, title, tierBadge, gravBadge, clearanceBtn, leaveBtn);
   host.appendChild(bar);
-  hud = { bar, title, tierBadge, clearanceBtn, leaveBtn };
+  hud = { bar, title, tierBadge, gravBadge, clearanceBtn, leaveBtn };
 }
 
-function renderHud(engine) {
+function renderHud(engine, now = Date.now()) {
   if (!hud) return;
   const insideLab = here(engine);
   const insideWeird = inWeirdRoom(engine);
@@ -386,6 +400,7 @@ function renderHud(engine) {
     const rm = TESTER_LAB_WEIRD_ROOMS.find((r) => r.tsid === engine?.streetTsid);
     hud.title.textContent = rm ? `Weird Door · ${rm.name}` : 'Weird Door';
     hud.tierBadge.hidden = true;
+    hud.gravBadge.hidden = true;
     hud.clearanceBtn.hidden = true;
     hud.leaveBtn.textContent = TESTER_LAB_TEXT.returnToLab;
     hud.leaveBtn.title = TESTER_LAB_TEXT.returnToLabTip;
@@ -397,6 +412,12 @@ function renderHud(engine) {
   hud.title.textContent = TESTER_LAB_LABEL;
   hud.tierBadge.hidden = !info;
   if (info) hud.tierBadge.textContent = `${info.short} ${info.label}`;
+  const gravRemMs = insideLab ? Math.max(0, lowGravityUntil - now) : 0;
+  hud.gravBadge.hidden = gravRemMs <= 0;
+  if (gravRemMs > 0) {
+    const label = `Low Gravity · ${Math.ceil(gravRemMs / 1000)}s`;
+    if (hud.gravBadge.textContent !== label) hud.gravBadge.textContent = label;
+  }
   hud.clearanceBtn.hidden = false;
   hud.leaveBtn.textContent = TESTER_LAB_TEXT.leave;
   hud.leaveBtn.title = TESTER_LAB_TEXT.leaveTip;
@@ -1106,7 +1127,20 @@ export function openClearanceModal(engine) {
 /* Button Gags & Server Reboot                                        */
 /* ------------------------------------------------------------------ */
 
-function pressRedButton(engine) {
+function activateLowGravity(engine, now = Date.now()) {
+  if (!here(engine)) return false;
+  lowGravityUntil = now + TESTER_LAB_LOW_GRAVITY_MS;
+  flickerUntil = Math.max(flickerUntil, now + 1400);
+  renderHud(engine, now);
+  publish(engine, now);
+  return true;
+}
+
+function clearLowGravity() {
+  lowGravityUntil = 0;
+}
+
+function pressRedButton(engine, now = Date.now()) {
   if (isMp(engine)) {
     const client = mp?.client || engine.query?.('realtimeClient');
     if (!client?.send || client.send('lab_button', {}) === false) {
@@ -1115,23 +1149,24 @@ function pressRedButton(engine) {
     return;
   }
   buttonCount += 1;
-  triggerButtonGag(engine, buttonCount, '');
+  triggerButtonGag(engine, buttonCount, '', now);
 }
 
-function triggerButtonGag(engine, count, who = '') {
+function triggerButtonGag(engine, count, who = '', now = Date.now()) {
   const n = Math.max(1, Number(count) || buttonCount || 1);
   buttonCount = n;
-  flickerUntil = Date.now() + 1400;
+  flickerUntil = now + 1400;
+  const lowGrav = activateLowGravity(engine, now);
   const gag = TESTER_LAB_BUTTON_GAGS[(n - 1) % TESTER_LAB_BUTTON_GAGS.length];
   const prefix = who ? `${who} pressed DO NOT PRESS (#${n}): ` : `DO NOT PRESS (#${n}): `;
-  const line = `${prefix}${gag}`;
+  const line = lowGrav ? `${prefix}${gag} ${TESTER_LAB_TEXT.lowGravityStarted}` : `${prefix}${gag}`;
   engine.playSound?.('ITEM_DROP', { volume: 0.55 });
   const at = screen(TESTER_LAB_STATIONS.button.x, TESTER_LAB_STATIONS.button.y);
-  engine.floatText?.(at.x, at.y - 36, `#${n}!`, 0xff7b7b);
+  engine.floatText?.(at.x, at.y - 36, lowGrav ? 'Low gravity! 15s' : `#${n}!`, lowGrav ? 0x9beeff : 0xff7b7b);
   engine.toast?.(line, 4400);
   engine.pushActivity?.(line);
   note(engine, `button:${n}`);
-  publish(engine);
+  publish(engine, now);
 }
 
 function rebootServer(engine) {
@@ -1760,6 +1795,7 @@ export async function enterWeirdRoom(engine, tsid) {
     return false;
   }
   closeModal();
+  clearLowGravity();
   weirdRoomFromLab = true;
   engine.instanceHold = null;
   note(engine, `weird:${tsid}`);
@@ -1784,6 +1820,7 @@ export async function leaveTesterLab(engine) {
   if (!engine || leaving) return false;
   leaving = true;
   weirdRoomFromLab = false;
+  clearLowGravity();
   closeModal();
   try {
     const back = returnTo || INTERROGATION_FALLBACK;
@@ -1843,7 +1880,7 @@ function ensureMp(engine) {
   });
 
   on('msg:lab_button', (msg) => {
-    triggerButtonGag(engine, msg?.buttonCount ?? buttonCount + 1, String(msg?.by || ''));
+    triggerButtonGag(engine, msg?.count ?? msg?.buttonCount ?? buttonCount + 1, String(msg?.by || ''));
   });
 
   on('msg:lab_server_reboot', (msg) => {
@@ -1948,6 +1985,7 @@ export const testerLabFeature = {
       note(engine, 'inside');
     } else {
       closeModal();
+      clearLowGravity();
       if (!isWeirdRoomTsid(street?.tsid)) weirdRoomFromLab = false;
       if (engine.instanceHold === HOLD) engine.instanceHold = null;
     }
@@ -1957,6 +1995,7 @@ export const testerLabFeature = {
 
   onSceneEnter(engine) {
     closeModal();
+    clearLowGravity();
     weirdRoomFromLab = false;
     if (engine.instanceHold === HOLD) engine.instanceHold = null;
     renderHud(engine);
@@ -1965,6 +2004,7 @@ export const testerLabFeature = {
 
   onStreetClear(engine) {
     closeModal();
+    clearLowGravity();
     clearViews(engine);
   },
 
@@ -1983,8 +2023,28 @@ export const testerLabFeature = {
   onTick(dtMs, now, engine) {
     if (isMp(engine) && engine.started) ensureMp(engine);
     startQa(engine);
-    if (here(engine)) tickEffects(dtMs, now);
-    renderHud(engine);
+    const t = Number.isFinite(Number(now)) ? Number(now) : Date.now();
+    if (lowGravityUntil > 0 && (!here(engine) || t >= lowGravityUntil)) {
+      const wasHere = here(engine);
+      clearLowGravity();
+      if (wasHere) {
+        engine.toast?.(TESTER_LAB_TEXT.lowGravityEnded, 2600);
+        engine.pushActivity?.(TESTER_LAB_TEXT.lowGravityEnded);
+        note(engine, 'low-gravity:off');
+        publish(engine, t);
+      }
+    }
+    if (here(engine)) tickEffects(dtMs, t);
+    renderHud(engine, t);
+  },
+
+  physics(engine, now = Date.now()) {
+    if (!here(engine) || !(lowGravityUntil > now)) return null;
+    return TESTER_LAB_LOW_GRAVITY_PHYSICS;
+  },
+
+  testerLabLowGravityStart(engine, now = Date.now()) {
+    return activateLowGravity(engine, now);
   },
 
   wallJumpAttempt(opts = {}, engine) {
@@ -2130,7 +2190,7 @@ export const testerLabFeature = {
 
   /** QA / tests. */
   _state() {
-    return { labState, returnTo, weirdRoomFromLab, buttonCount, radio, last };
+    return { labState, returnTo, weirdRoomFromLab, buttonCount, lowGravityUntil, radio, last };
   },
   _reset() {
     labState = normalizeTesterLabState();
@@ -2140,6 +2200,7 @@ export const testerLabFeature = {
     radioRecvAt = 0;
     radioTunedAt = 0;
     buttonCount = 0;
+    lowGravityUntil = 0;
     last = '';
     honorRollCache = null;
   },

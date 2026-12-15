@@ -51,8 +51,8 @@ import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES, quoinTouches } from '../quoins.
 import { frameTexture, holdSource, releaseTexture, sourceFromUrl } from '../textures.js?v=62457266';
 import { createOnscreenSharp, ktx2Loader, maxTextureSizeOf, rendererCompressedFormats, sharpAllowed, textureBytes } from '../onscreen-sharp.js?v=75b8a30d';
 import { playPoofIn } from '../overlay-art.js?v=c8548d71';
-import { STREET_INDEX } from '../street-loader.js?v=47a6bbe0';
-import { getAchievementCatalog } from '../content-catalogs.js?v=17257581';
+import { STREET_INDEX } from '../street-loader.js?v=058d1dc0';
+import { getAchievementCatalog } from '../content-catalogs.js?v=bf02a4e1';
 import { POTION_ART } from '../potion-art.js?v=9d731b38';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=ecade42e';
 import {
@@ -74,7 +74,7 @@ import {
   scionWords,
 } from '../purple-journey.js?v=5e078ed8';
 import { VOYAGE_FLOOR, VOYAGE_H, VOYAGE_OFFSET, VOYAGE_W, buildVoyageScene } from '../purple-journey-scene.js?v=47379bf7';
-import { homesFeature } from './homes-feature.js?v=42aed59e';
+import { homesFeature } from './homes-feature.js?v=fa030c33';
 
 export const PURPLE_FEATURE_ID = 'purple-journey';
 /** The scene's own TSID (the template is LNVV4OTMAUG2PQV). */

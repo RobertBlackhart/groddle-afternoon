@@ -44,8 +44,9 @@ import { TROPHY_CASE_UPGRADES } from './trophy-case-styles.js?v=e411193a';
 import { BOOKCASE_UPGRADES } from './bookcase-styles.js?v=fadfa8ba';
 import { SNAP_FRAME_UPGRADES } from './snap-frame.js?v=74b8dfd1';
 import { REFRIGERATOR_UPGRADES } from './refrigerator.js?v=3e81a18f';
+import { CABINET_STYLES_UPGRADES } from './cabinet-styles.js?v=48f7c71c';
 import { TESTER_LAB_EXTRA_FURNITURE_LIST } from './tester-lab-furniture-data.js?v=7bfddbb8';
-import { hiddenCatalogUpgradeTier } from './tester-lab.js?v=3c56effb';
+import { hiddenCatalogUpgradeTier } from './tester-lab.js?v=bea35533';
 
 /**
  * The 25 uncataloged CC0 Glitch furniture SWFs for The Testers' Lab Tiers 3 & 4, assigned numeric
@@ -95,6 +96,7 @@ export const FURNITURE_UPGRADES = mergeLabFurnitureUpgrades({
   ...BOOKCASE_UPGRADES,
   ...SNAP_FRAME_UPGRADES,
   ...REFRIGERATOR_UPGRADES,
+  ...CABINET_STYLES_UPGRADES,
 });
 
 export const UPGRADE_TEXT = Object.freeze({
@@ -250,12 +252,12 @@ export function upgradeVerb(piece) {
  * { id ('0' = base), label, credits, currants (its price, 0 when free or
  * owned), owned, current, paid (bought with currants), art, isNew, text }.
  */
-export function listUpgrades(piece, baseLabel = '', { includeHidden = false, labTier = 0 } = {}) {
+export function listUpgrades(piece, baseLabel = '', { includeHidden = false, labTier = 0, filter = null } = {}) {
   const def = FURNITURE_UPGRADES[piece?.classTsid];
   if (!def) return [];
   const effTier = Number(labTier) > 0 ? Math.floor(Number(labTier)) : (includeHidden ? 2 : 0);
   const current = cleanUpgradeId(piece.classTsid, piece.upgradeId) || '0';
-  const rows = [];
+  let rows = [];
   if (def.canRevert) {
     rows.push({ id: '0', label: baseLabel, credits: 0, art: null, isNew: false });
   }
@@ -263,14 +265,19 @@ export function listUpgrades(piece, baseLabel = '', { includeHidden = false, lab
     if (!row.art) continue;
     const reqTier = !row.visible ? (Number(row.labTier) || hiddenCatalogUpgradeTier(piece.classTsid, id) || 2) : 0;
     if (!row.visible && reqTier > effTier && id !== current) continue;
+    const isLabUnlocked = reqTier > 0;
     rows.push({
       id,
       label: row.name,
-      credits: row.credits,
+      // All Testers' Lab unlocked hidden styles (T1-T4) are free (0 currants); visible catalog styles keep their cost.
+      credits: isLabUnlocked ? 0 : row.credits,
       art: row.art,
       isNew: Boolean(row.isNew),
-      ...(!row.visible ? { labOnly: true, labTier: reqTier } : {}),
+      ...(isLabUnlocked ? { labOnly: true, labTier: reqTier } : {}),
     });
+  }
+  if (typeof filter === 'function') {
+    rows = rows.filter((row) => row.id === current || filter(row));
   }
   for (const row of rows) {
     row.owned = pieceOwns(piece, row.id);
@@ -305,7 +312,8 @@ export function saveButtonText(piece, option, { currants = 0 } = {}) {
   const current = cleanUpgradeId(piece?.classTsid, piece?.upgradeId) || '0';
   if (!option || option.id === current) return { text: UPGRADE_TEXT.pick, disabled: true };
   if (option.owned) return { text: UPGRADE_TEXT.change, disabled: false };
-  if (option.paid) {
+  const labFree = Boolean(option.labOnly || Number(option.labTier) > 0);
+  if (option.paid && !labFree) {
     const cost = option.currants || styleCurrants(option.credits);
     const text = `${UPGRADE_TEXT.change} for ${currantsText(cost)}`;
     if ((Number(currants) || 0) >= cost) return { text, disabled: false, cost };
@@ -322,8 +330,8 @@ export function saveButtonText(piece, option, { currants = 0 } = {}) {
  * there). Either way upgrade_history records it, so the piece owns it after.
  * @returns {{ ok: boolean, msg?: string, reason?: string, id?: string, name?: string, cost?: number }}
  */
-export function applyUpgrade(piece, id, { now = Date.now(), baseLabel = '', currants = 0, includeHidden = false, labTier = 0 } = {}) {
-  const option = listUpgrades(piece, baseLabel, { includeHidden, labTier }).find((row) => row.id === String(id));
+export function applyUpgrade(piece, id, { now = Date.now(), baseLabel = '', currants = 0, includeHidden = false, labTier = 0, filter = null } = {}) {
+  const option = listUpgrades(piece, baseLabel, { includeHidden, labTier, filter }).find((row) => row.id === String(id));
   if (!option) return { ok: false, reason: 'invalid', msg: UPGRADE_TEXT.invalid };
   const current = cleanUpgradeId(piece.classTsid, piece.upgradeId) || '0';
   if (option.id === current) return { ok: false, reason: 'already', msg: UPGRADE_TEXT.already };

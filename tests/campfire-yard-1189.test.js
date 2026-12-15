@@ -23,10 +23,10 @@ import { join } from 'node:path';
 import vm from 'node:vm';
 
 import { OUTDOOR_POOL } from '../public/js/home-night.js?v=28a4a1b2';
-import { OUTDOOR_STYLES, YARD_PIECE_TEXT, goesOutdoors, isYardPiece, overYard, yardSpan, yardStyleFor, yardX } from '../public/js/home-campfire.js?v=2e76b26c';
+import { OUTDOOR_STYLES, YARD_PIECE_TEXT, goesOutdoors, isYardPiece, overYard, yardSpan, yardStyleFor, yardX } from '../public/js/home-campfire.js?v=adbc48d5';
 import {
   fitYardPieces, furnitureSize, moveFurniture, normalizeHomeDecorState, placeFurniture, restLines, snapPlacement, yardRestY,
-} from '../public/js/home-decor.js?v=a3b598d9';
+} from '../public/js/home-decor.js?v=cb1fca1c';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 import { TREEHOUSE, treehouseBackGate, treehouseYard } from '../public/js/treehouse.js?v=b2eb401d';
 import { SITE_DIR, HAS_SITE } from '../tools/repos.mjs';
@@ -45,13 +45,18 @@ const treeYard = () => {
 const room = () => normalizeHomeDecorState({ layout: 'house', wallSegments: 8, starterKit: true, storage: { furniture_fireplace: 2, furniture_chair: 1 } });
 
 describe('#1189 the rule: the Camp Fire Pit is the Fireplace outdoors', () => {
-  it('the Camp Fire Pit (720) is the Fireplace style drawn for the open air; every Fireplace wears it out there (2026-12-13)', () => {
+  it('the Camp Fire Pit (720) and outdoor-ready Fireplaces keep their look outdoors; indoor Fireplaces wear 720 there (#1334)', () => {
     assert.equal(FURNITURE_UPGRADES.furniture_fireplace.upgrades[PIT].name, 'Camp Fire Pit');
     assert.equal(FURNITURE_UPGRADES.furniture_fireplace.upgrades[PIT].credits, 0, 'a free style of a Fireplace you own');
-    assert.deepEqual(OUTDOOR_STYLES.furniture_fireplace, [PIT], 'the Fireplace\'s one outdoor style');
+    assert.ok(OUTDOOR_STYLES.furniture_fireplace.includes(PIT), 'Camp Fire Pit is outdoor-ready');
     assert.equal(goesOutdoors('furniture_fireplace', PIT), true);
-    // Austin 2026-12-13 ("the campfire made simple"): any Fireplace goes out and becomes the Camp Fire Pit there.
-    for (const id of ['', '269', '413', '713', '719', '721']) {
+    // Outdoor-ready fireplace styles keep their own look in the yard (#1334).
+    for (const id of ['395', '413', '715', '716', '720', '721']) {
+      assert.equal(goesOutdoors('furniture_fireplace', id), true, id);
+      assert.equal(yardStyleFor('furniture_fireplace', id), id, id);
+    }
+    // Indoor-only fireplace styles wear the Camp Fire Pit (720) outdoors and restore indoors.
+    for (const id of ['', '269', '713', '714', '717', '719']) {
       assert.equal(goesOutdoors('furniture_fireplace', id), true, id);
       assert.equal(yardStyleFor('furniture_fireplace', id), PIT, id);
     }
@@ -190,7 +195,7 @@ describe('#1189 the game wires it', () => {
     assert.match(src, /\.\.\.pieceLightRows\(engine, item\), \.\.\.pieceYardRows\(engine, item\)/);
     assert.match(src, /if \(id === YARD_VERB\) return carryYardPiece\(engine, item\.id, !isYardPiece\(item\)\);/);
     assert.match(src, /markHomeLight\(PIXI, box, spr, item\.classTsid, upgradeId, \{ level: fireplaceGlowLevel\(item, lightLevel\), under, outdoor: isYardPiece\(item\) \}\);/);
-    assert.match(src, /function pieceStyleRow\(engine, item\) \{\n {2}\/\/ #1189[^\n]*\n {2}if \(isYardPiece\(item\)\) return null;/);
+    assert.match(src, /function pieceStyleRow\(engine, item\) \{\n {2}\/\/ #1189[^\n]*\n {2}if \(isYardPiece\(item\) && !canStyleOutdoors\(item\)\) return null;/);
   });
 });
 

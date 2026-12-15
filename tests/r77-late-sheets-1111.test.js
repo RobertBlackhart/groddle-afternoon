@@ -20,10 +20,10 @@ import { join } from 'node:path';
 import * as T from '../public/js/textures.js?v=62457266';
 import { createSheetLoader, setLazySheets } from '../public/js/sprite-sheets.js?v=07724d8a';
 import { createPackedLoader } from '../public/js/packed-sheets.js?v=f7b788b0';
-import { resourceNodeStill } from '../public/js/features/resource-nodes-feature.js?v=cd73ec1b';
+import { resourceNodeStill } from '../public/js/features/resource-nodes-feature.js?v=2aaaf0b5';
 import { getResourceNodeDef, createResourceNode, resourceNodeFrame } from '../public/js/resource-nodes.js?v=07c4b15a';
 import { hiresSpriteUrl } from '../public/js/sprite-hires.js?v=bf83002f';
-import { patchesFeature, plotStill } from '../public/js/features/patches-feature.js?v=fe3aa0ce';
+import { patchesFeature, plotStill } from '../public/js/features/patches-feature.js?v=094556b6';
 import { createPlot, soilSpritePaths } from '../public/js/patches.js?v=3c13baa6';
 
 const root = join(import.meta.dirname, '..');

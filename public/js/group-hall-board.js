@@ -9,14 +9,14 @@
  *
  * PURE: no engine, no DOM. Places are world px (the street's own coordinates, bounds l -3000).
  */
-import { HALL_STREET_JOBS, hallUpgradePins } from './group-hall-street.js?v=65d1a9e3';
-import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES } from './group-hall-books.js?v=ffa411a8';
-import { LIBRARY_ANNEX, libraryAnnexX } from './group-hall-library.js?v=469120a8';
+import { HALL_STREET_JOBS, hallUpgradePins } from './group-hall-street.js?v=2352ac47';
+import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES } from './group-hall-books.js?v=867b159c';
+import { LIBRARY_ANNEX, libraryAnnexX } from './group-hall-library.js?v=7efd9ecd';
 import { GOAL_PLACES_BY_HAND, SEED_KIND_IDS, SEED_PLOT_ART, SEED_READY, boardArt, goalPlacesFrom, seedArt } from './hall-goals.js?v=4ea5ac5d';
 import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_SPOTS } from './group-hall-shrine.js?v=0a4f839c';
 import { HALL_GROUND, walkY } from './group-hall-template.js?v=fca00d48';
-import { HALL_UPGRADES } from './group-hall-upgrades.js?v=89a8ef1e';
-import { ROCK_SHAPE_WIDTHS } from './street-ecology.js?v=c6805ad1';
+import { HALL_UPGRADES } from './group-hall-upgrades.js?v=3f460bc8';
+import { ROCK_SHAPE_WIDTHS } from './street-ecology.js?v=5d3028b3';
 
 /**
  * The board (Tiny Speck's sign_stake, 67 x 105; its hit box is 70 x 110), the room kept round it,

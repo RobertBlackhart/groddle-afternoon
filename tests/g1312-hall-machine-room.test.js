@@ -19,16 +19,16 @@ import { before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HALL_STREET_JOBS, hallEntry } from '../public/js/group-hall-street.js?v=65d1a9e3';
-import { HALL_ROOM_TSIDS, HUT_DOOR, hallRoomEcology, hallRoomJob, hallRoomTsid } from '../public/js/group-hall-room.js?v=0122be10';
+import { HALL_STREET_JOBS, hallEntry } from '../public/js/group-hall-street.js?v=2352ac47';
+import { HALL_ROOM_TSIDS, HUT_DOOR, hallRoomEcology, hallRoomJob, hallRoomTsid } from '../public/js/group-hall-room.js?v=240b1617';
 import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=af2b10ed';
-import { MACHINE_ROOM_LAYOUTS, isMachineRoomTsid, machineRoomLayout } from '../public/js/machine-rooms.js?v=eda4ee10';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=0655c9a4';
-import { groupHallStreetFeature as F, hallPlaceJob, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=2dd329b3';
+import { MACHINE_ROOM_LAYOUTS, isMachineRoomTsid, machineRoomLayout } from '../public/js/machine-rooms.js?v=8fce8937';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=7dcc29b5';
+import { groupHallStreetFeature as F, hallPlaceJob, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=8297c2d4';
 import { doorDestination } from '../public/js/doors.js?v=c68aff30';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { platformsScreen } from '../public/js/street-model.js?v=7d91398b';
-import { nearestSurfaceY } from '../public/js/walk-surface.js?v=d766de7d';
+import { platformsScreen } from '../public/js/street-model.js?v=dd61bc83';
+import { nearestSurfaceY } from '../public/js/walk-surface.js?v=141122f4';
 import { RECIPE_CATALOG, craftRecipe, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=ba574f04';
 import { boardsData } from '../tools/build-realtime-boards.mjs';
 

@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertStreetGeometry } from '../public/js/street-model.js?v=7d91398b';
+import { assertStreetGeometry } from '../public/js/street-model.js?v=dd61bc83';
 import {
   CLICK_ANYWHERE,
   HALL,
@@ -319,7 +319,7 @@ describe('Hall of Rejected Concepts: the Wall Buttons', () => {
       globalThis.PIXI = { Sprite: Obj, Container: Obj, AnimatedSprite: Anim, Rectangle, ImageSource: Source, Texture: class { constructor(o) { Object.assign(this, o); } } };
       globalThis.Image = class { set src(_u) {} decode() { return new Promise(() => {}); } };
       globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ({ drawImage() {} }) }) };
-      ({ midTowerFeature: feature } = await import('../public/js/features/mid-tower-feature.js?v=49a6e240'));
+      ({ midTowerFeature: feature } = await import('../public/js/features/mid-tower-feature.js?v=39db9993'));
     });
     after(() => {
       for (const [k, v] of Object.entries(saved)) globalThis[k] = v;

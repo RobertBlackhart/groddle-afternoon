@@ -20,11 +20,11 @@ import { join } from 'node:path';
 
 import { fakePixi } from './fake-scene.js';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=af2b10ed';
-import { hallRoomTsid } from '../public/js/group-hall-room.js?v=0122be10';
-import { HALL_TEXT } from '../public/js/group-hall-social.js?v=752a2c8b';
-import { groupHallShrineFeature as shrineFeature } from '../public/js/features/group-hall-shrine-feature.js?v=710d0a2e';
-import { groupHallSocialFeature as socialFeature, machineSignPlaqueSpot, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=11c6b41f';
-import { machineRoomsFeature, payAltarBonus } from '../public/js/features/machine-rooms-feature.js?v=0655c9a4';
+import { hallRoomTsid } from '../public/js/group-hall-room.js?v=240b1617';
+import { HALL_TEXT } from '../public/js/group-hall-social.js?v=96e76d4d';
+import { groupHallShrineFeature as shrineFeature } from '../public/js/features/group-hall-shrine-feature.js?v=c4add6e9';
+import { groupHallSocialFeature as socialFeature, machineSignPlaqueSpot, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=3474b8d8';
+import { machineRoomsFeature, payAltarBonus } from '../public/js/features/machine-rooms-feature.js?v=7dcc29b5';
 
 setHallFeatures(true);
 

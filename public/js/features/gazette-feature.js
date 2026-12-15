@@ -27,11 +27,11 @@ import { copyForVerb, copyTags, setCopyTag, takeToolCopy } from '../tools.js?v=1
 import { openNoteView } from '../note-view.js?v=e6c257ae';
 import { textureFromUrl } from '../textures.js?v=62457266';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { loadStreetData } from '../street-loader.js?v=47a6bbe0';
+import { loadStreetData } from '../street-loader.js?v=058d1dc0';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { LISTING_SEEDS, treehouseListing } from '../treehouse-listing.js?v=f09ea369';
 import { treehouseBlockOf, treehouseQuarterFrom } from '../treehouse.js?v=b2eb401d';
-import { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_ITEM, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay } from '../gazette.js?v=5885dd89';
+import { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_ITEM, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay, hasTodaysGazette } from '../gazette.js?v=5885dd89';
 
 export const GAZETTE_FEATURE_ID = 'gazette';
 export const GAZETTE_SPOT_CLASS = 'groddle_gazette_spot';
@@ -64,6 +64,12 @@ export function todaysSpot(engine, now = Date.now()) {
 function packDays(engine) {
   if (!engine?.inv || countItem(engine.inv, GAZETTE_CLASS) <= 0 || !engine.toolState) return [];
   return copyTags(engine.toolState, GAZETTE_CLASS).map((t) => gazetteTagDay(t));
+}
+
+/** Whether the pack holds a copy of today's Gazette (old/previous editions are ignored). */
+function hasTodaysCopy(engine, now = Date.now()) {
+  if (!engine?.inv || countItem(engine.inv, GAZETTE_CLASS) <= 0 || !engine.toolState) return false;
+  return hasTodaysGazette(copyTags(engine.toolState, GAZETTE_CLASS), gazetteDay(now));
 }
 
 function publish(engine) {
@@ -371,13 +377,14 @@ export const gazetteFeature = {
   },
 
   /**
-   * game.js: the loading card's tip line for a street (the quarters' parent streets and the treehouse blocks, without a
-   * copy): { text, icon }, the paper's own picture beside the words (idea I382: players looked for it not knowing
-   * what it looks like; js/screen-fx.js cardTip). The 3x file, drawn at twice the art's size by style.css .st-tip-ic.
+   * game.js: the loading card's tip line for a street (the quarters' parent streets and the treehouse blocks, while
+   * you do not hold today's copy): { text, icon }, the paper's own picture beside the words (idea I382: players looked
+   * for it not knowing what it looks like; js/screen-fx.js cardTip). The 3x file, drawn at twice the art's size by
+   * style.css .st-tip-ic. #1324: old/previous-edition copies in the pack do not suppress today's region hint.
    */
   loadingCardTip(tsid, engine) {
     if (!(treehouseQuarterFrom(tsid) || treehouseBlockOf(tsid))) return null;
-    if (gazetteFeature.gazetteToday(engine)) return null;
+    if (hasTodaysCopy(engine)) return null;
     return { text: GAZETTE_TEXT.cardTip(todaysSpot(engine).hubName), icon: GAZETTE_ART.hires };
   },
 };

@@ -13,14 +13,14 @@ import {
   planStreetPlacements,
   nearestPlacementGap,
   STREET_ECOLOGY_URL,
-} from '../public/js/street-ecology.js?v=c6805ad1';
+} from '../public/js/street-ecology.js?v=5d3028b3';
 import {
   platformsScreen,
   platformYAt,
   streetWidth,
   worldToScreen,
-} from '../public/js/street-model.js?v=7d91398b';
-import { giantForStreet } from '../public/js/shrines.js?v=c223e689';
+} from '../public/js/street-model.js?v=dd61bc83';
+import { giantForStreet } from '../public/js/shrines.js?v=9acfd900';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(__dirname, '../public');

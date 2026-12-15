@@ -17,12 +17,12 @@ import { before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { flierAt, flierPlan, flierSeed, flightFloor, flightFloorAt, flightFloorFor, floorUnder } from '../public/js/street-creatures.js?v=46e28717';
+import { flierAt, flierPlan, flierSeed, flightFloor, flightFloorAt, flightFloorFor, floorUnder } from '../public/js/street-creatures.js?v=8bb60566';
 import { setCreatureEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
-import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=47a6bbe0';
-import * as ecologyModule from '../public/js/street-ecology.js?v=c6805ad1';
-import { platformsScreen, streetWidth, isItemSolid } from '../public/js/street-model.js?v=7d91398b';
-import { stackRestY, landingY } from '../public/js/walk-surface.js?v=d766de7d';
+import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=058d1dc0';
+import * as ecologyModule from '../public/js/street-ecology.js?v=5d3028b3';
+import { platformsScreen, streetWidth, isItemSolid } from '../public/js/street-model.js?v=dd61bc83';
+import { stackRestY, landingY } from '../public/js/walk-surface.js?v=141122f4';
 
 const { setStreetEcologyCatalog } = ecologyModule;
 const root = join(import.meta.dirname, '..');

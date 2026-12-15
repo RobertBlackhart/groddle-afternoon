@@ -45,14 +45,14 @@ import { getGameDayKey } from '../game-day.js?v=8e8f5691';
 import { levelInfoForXp, XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=ecade42e';
 import { hasPouch, POUCH_CLASS } from '../elemental-pouch.js?v=0cf896df';
-import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=31276f75';
+import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=b4b98250';
 import { SKILLQUEST_AK_TSID } from '../skillquest-ak.js?v=397a9d19';
 import { getToolCondition, migrateClassValue, setToolRemaining, TOOL_CONDITION_CATALOG, toolCopies, useToolCondition } from '../tools.js?v=154f4859';
 import { copyChargesLeft, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=65b8faec';
-import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=b328bbf7';
+import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=b6fea227';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=07724d8a';
 import { sourceFromUrl, frameTexture } from '../textures.js?v=62457266';
-import { landingY, walkSurfaceY } from '../walk-surface.js?v=d766de7d';
+import { landingY, walkSurfaceY } from '../walk-surface.js?v=141122f4';
 import { overlayOrStandIn } from '../overlay-stand-in.js?v=61f73a47';
 import {
   BUNDLE_OF_JOY,
@@ -120,7 +120,7 @@ import {
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 import { standOnFeet } from '../sprite-feet.js?v=ed5f7987';
-import { TESTER_LAB_BUTTON_GAGS, TESTER_LAB_REBOOT_LINE } from '../tester-lab.js?v=3c56effb';
+import { TESTER_LAB_BUTTON_GAGS, TESTER_LAB_REBOOT_LINE, TESTER_LAB_TEXT, isTesterLabTsid } from '../tester-lab.js?v=bea35533';
 
 export const ITEM_VERBS_MORE_FEATURE_ID = 'item-verbs-more';
 
@@ -413,8 +413,13 @@ export function runMoreVerb(engine, classTsid, verbId, opts = {}) {
       engine.playSound?.('ITEM_DROP', { volume: 0.55 });
       const idx = Math.floor(r() * TESTER_LAB_BUTTON_GAGS.length) % TESTER_LAB_BUTTON_GAGS.length;
       const gag = TESTER_LAB_BUTTON_GAGS[idx] || TESTER_LAB_BUTTON_GAGS[0];
-      if (engine.player) engine.floatText?.(engine.player.x, engine.player.y - 96, 'DO NOT PRESS!', 0xff7b7b);
-      return finish(engine, classTsid, verbId, { ok: true, consume: 0, message: `DO NOT PRESS: ${gag}` });
+      const inLab = isTesterLabTsid(engine?.streetTsid);
+      const lowGrav = inLab && Boolean(engine.query?.('testerLabLowGravityStart', engine));
+      if (engine.player) {
+        engine.floatText?.(engine.player.x, engine.player.y - 96, lowGrav ? 'Low gravity! 15s' : 'DO NOT PRESS!', lowGrav ? 0x9beeff : 0xff7b7b);
+      }
+      const message = lowGrav ? `DO NOT PRESS: ${gag} ${TESTER_LAB_TEXT.lowGravityStarted}` : `DO NOT PRESS: ${gag}`;
+      return finish(engine, classTsid, verbId, { ok: true, consume: 0, message });
     }
     default:
       if (ELEMENT_CLASSES.includes(classTsid)) {

@@ -15,10 +15,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { assertStreetGeometry, buriedSignpostUnder, climbWallsWorld, isBuriedSignpost, worldToScreen } from '../public/js/street-model.js?v=7d91398b';
+import { assertStreetGeometry, buriedSignpostUnder, climbWallsWorld, isBuriedSignpost, worldToScreen } from '../public/js/street-model.js?v=dd61bc83';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { checkDoorEntry, doorDestination } from '../public/js/doors.js?v=c68aff30';
-import { ladderTopSignpostFor, ladderTopSignposts } from '../public/js/ladder-top-signposts.js?v=c055460a';
+import { ladderTopSignpostFor, ladderTopSignposts } from '../public/js/ladder-top-signposts.js?v=bc5ed1ec';
 import {
   ABBASID_WALKWAY_DOOR,
   ABBASID_WALKWAY_TSID,

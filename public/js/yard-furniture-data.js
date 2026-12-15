@@ -64,8 +64,18 @@ export const YARD_FURNITURE = Object.freeze({
     497: 'Forest Vines Side Table',
   }),
   furniture_fireplace: Object.freeze({
-    // Camp Fire Pit: stones round a fire under a log frame (every Fireplace becomes this out in the yard).
+    // Firebog Fireplace: a freestanding mud kiln dome with firewood stacked outside.
+    395: 'Firebog Fireplace',
+    // Solid Stone Fireplace: rough stacked stones forming an outdoor hearth.
+    413: 'Solid Stone Fireplace',
+    // Uralia Fireplace: a freestanding open-air Uralia hearth with leafy chimney.
+    715: 'Uralia Fireplace',
+    // Cozy Country Fire Oven: a freestanding brick outdoor fire oven.
+    716: 'Cozy Country Fire Oven',
+    // Camp Fire Pit: stones round a fire under a log frame (indoor-only Fireplaces wear this out in the yard).
     720: 'Camp Fire Pit',
+    // Foresty Fireplace: a woven forest branch hearth on flat stepping stones.
+    721: 'Foresty Fireplace',
   }),
   furniture_floorlamp: Object.freeze({
     // Orange Bonnet Mushroom Lamp: glowing mushrooms on a mossy stem.

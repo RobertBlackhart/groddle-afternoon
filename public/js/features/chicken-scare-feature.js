@@ -36,10 +36,10 @@
  */
 
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=07724d8a';
-import { landingY, walkSurfaceY } from '../walk-surface.js?v=d766de7d';
-import { ANIMAL_PATROL } from '../street-ecology.js?v=c6805ad1';
+import { landingY, walkSurfaceY } from '../walk-surface.js?v=141122f4';
+import { ANIMAL_PATROL } from '../street-ecology.js?v=5d3028b3';
 import { forcedRoll } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdSad } from './animal-mood-feature.js?v=4c3de4b4';
+import { animalCrowdSad } from './animal-mood-feature.js?v=aba12f86';
 import {
   CHICKEN_CLASS,
   CHICKEN_HOP,

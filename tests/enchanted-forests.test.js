@@ -10,8 +10,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertStreetGeometry, platformsScreen, platformYAt, worldToScreen } from '../public/js/street-model.js?v=7d91398b';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=77db0084';
+import { assertStreetGeometry, platformsScreen, platformYAt, worldToScreen } from '../public/js/street-model.js?v=dd61bc83';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=b6998a13';
 import {
   ENCHANTED_FORESTS,
   ENCHANTED_MUSIC,
@@ -41,9 +41,9 @@ import {
   quoteWoodTreeHarvest,
   woodTreeStatusLabel,
 } from '../public/js/woodcutting.js?v=93059016';
-import { isTreeTarget } from '../public/js/features/tree-death-feature.js?v=31df60e6';
-import { enchantedForestFeature, hollowTrees, treeScreenSpots } from '../public/js/features/enchanted-forest-feature.js?v=19bbeca6';
-import { FEATURES } from '../public/js/features/index.js?v=04b8cc40';
+import { isTreeTarget } from '../public/js/features/tree-death-feature.js?v=0da860a7';
+import { enchantedForestFeature, hollowTrees, treeScreenSpots } from '../public/js/features/enchanted-forest-feature.js?v=1fef6dca';
+import { FEATURES } from '../public/js/features/index.js?v=fd8a30dd';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streets = join(spike, 'public/assets/streets');

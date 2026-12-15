@@ -23,8 +23,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { FLOATING_CLASSES, floatsWhereDropped } from '../public/js/item-floats-data.js?v=9e0726de';
-import { restingStackYAt } from '../public/js/walk-surface.js?v=d766de7d';
-import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=42aed59e';
+import { restingStackYAt } from '../public/js/walk-surface.js?v=141122f4';
+import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=fa030c33';
 import { buildItemFloats } from '../tools/build-item-floats.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
