@@ -452,8 +452,8 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=c0194d61';
 import { TESTER_LAB_FRAME_STYLES, testerLabUnlockedTier } from '../tester-lab.js?v=46a396d3';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=aefad180';
-import { YARD_WALL_DX } from '../yard-wander.js?v=e30ca4df';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=35efcdf4';
+import { YARD_WALL_DX } from '../yard-wander.js?v=3de1f126';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=bf74331f';
 import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=fa9dc2dd';
 import { lookOwnOrb } from '../sky-orb.js?v=8ebd3aff';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
@@ -8242,7 +8242,7 @@ function endDrag(engine, e, { cancelled = false, overTray = false } = {}) {
 
 /** A finger holds this long before a piece lifts, so a slide or a tap never moves it (game.js setupPackDrops). */
 const LOOSE_HOLD_MS = 350;
-const LOOSE_HINT = 'Drag your furniture to move it. Right-click it to change its style.';
+const LOOSE_HINT = 'Drag your furniture to move it. Click a light to dim it, or right-click a piece to change its style.';
 let looseHintShown = false;
 let pieceMenu = null;
 let pieceMenuEcho = 0;
@@ -10965,7 +10965,16 @@ function bindPointer(engine) {
       if (!was.panning && e.type !== 'pointercancel' && stamping) tapStamp(engine, was.stamp);
       return;
     }
-    if (!was.dragging || !drag) return;
+    if (!was.dragging || !drag) {
+      // #1356: a plain left-click (without drag) on a placed light outside Decorate opens its dimmer.
+      if (was.loose && !was.dragging && e.type !== 'pointercancel' && !was.kind && !was.hasInteractable && looseRoom(engine)) {
+        const item = placedItem(decor, was.id);
+        if (item && ownLightOf(item) && mayTendLightsHere(engine)) {
+          openLightPicker(engine, item.id, { at: { x: e.clientX, y: e.clientY } });
+        }
+      }
+      return;
+    }
     if (drag.source === 'stack') {
       endStackDrag(engine, e, e.type === 'pointercancel');
       return;
@@ -11015,7 +11024,8 @@ function bindPointer(engine) {
       const item = looseItemAt(engine, p);
       if (!item) return;
       pointer = { ...p, inside: true };
-      press = { id: item.id, x: e.clientX, y: e.clientY, pointerId: e.pointerId, dragging: false, loose: true, touch: e.pointerType !== 'mouse' };
+      const hasInteractable = Boolean(engine.interactableAt?.(p.x, p.y));
+      press = { id: item.id, x: e.clientX, y: e.clientY, pointerId: e.pointerId, dragging: false, loose: true, hasInteractable, touch: e.pointerType !== 'mouse' };
       if (press.touch) {
         const mine = press;
         mine.timer = setTimeout(() => { mine.held = true; }, LOOSE_HOLD_MS);

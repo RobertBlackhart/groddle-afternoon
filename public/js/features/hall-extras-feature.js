@@ -19,10 +19,10 @@ import {
   CREST_COLOURS, CREST_SHAPES, CREST_SHAPE_LABELS, CREST_SYMBOLS, DEFAULT_CREST, EXTRAS_TEXT as T, FUEL, FUEL_CELL, FUEL_PER_CELL, POOL_RULE,
   crestSvg, crestSymbolLabel, crestSymbolUrl, crestUrls, drawCrest, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
   normalizeCrest, parseAmount, setHallExtras, cleanWhy,
-} from '../hall-extras.js?v=a4685a55';
+} from '../hall-extras.js?v=0d9f2bae';
 import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=ece192ab';
 import { hallOwnerOf } from '../group-hall-street.js?v=7c882f48';
-import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=710cfe25';
+import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=bded0ed4';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=222eac99';

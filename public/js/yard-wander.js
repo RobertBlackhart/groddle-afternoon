@@ -82,6 +82,8 @@ export function wallBetween(fromX, toX, wall) {
 export const YARD_LEGS = 12;
 /** The source's turn: the next place is at least this far on (npc_piggy.js 2675 x - 25, 2697 x + 25). */
 export const YARD_MIN_STEP = 25;
+/** #1354: cap each leg length for walking yard animals so they root/pause every few seconds like street animals instead of marching end-to-end. */
+export const YARD_MAX_LEG_PX = Object.freeze({ npc_piggy: 280, npc_chicken: 260 });
 /** After a player was at it, it stands this long before walking on (npc_piggy.js 682, 903: 5 s). */
 export const YARD_LINGER_MS = Object.freeze({ npc_piggy: 5000, npc_chicken: 2500, npc_butterfly: 1500 });
 /**
@@ -235,19 +237,24 @@ export function resolveAnimalBounds(row = {}, { bounds = null, worldLeft = 0, st
 
 function pauseRoll(classId, rng) {
   const spec = YARD_WANDER[classId] || YARD_WANDER.npc_piggy;
-  if (spec.pauses === 'chicken') return chickenPauseRoll(rng).holdMs;
+  if (spec.pauses === 'chicken') return chickenPauseRoll(rng);
   const roll = rng();
+  if (classId === 'npc_piggy') {
+    // npc_piggy.js onRooting 1140-1155: 30% look_screen (5s, keeps direction), 70% sniff (3s, turns around).
+    return roll < 0.3 ? { holdMs: 5000, pose: 'look', turn: false } : { holdMs: 3000, pose: 'sniff', turn: true };
+  }
   const row = spec.pauses.find((p) => roll < p[0]) || spec.pauses[spec.pauses.length - 1];
-  return row[1];
+  return { holdMs: row[1], pose: null, turn: true };
 }
 
 const planCache = new Map();
 
 /**
  * One animal's walk inside [left, right], as a round that repeats: YARD_LEGS legs, each to a random
- * place at least YARD_MIN_STEP on in its heading (turning round where there is no room) and a
- * pause (a flyer has none: it flies on), then back to where it began. Returns { ms, speed, offset, lift, segs } with segs
- * { at, ms, x, tx, pose: 'walk'|'stand' } (a Chicken's stand also has idle: its state) and speed in px/ms.
+ * place at least YARD_MIN_STEP on in its heading (turning round where there is no room, and capped to
+ * natural street-like leg lengths for walking animals) with the source's pauses (Piggy look/sniff,
+ * Chicken idle states), then back to where it began. Returns { ms, speed, offset, lift, segs } with
+ * segs { at, ms, x, tx, pose: 'walk'|'stand', idle? } and speed in px/ms.
  */
 export function yardPlan({ id = '', classId = 'npc_piggy', left = 0, right = 220 } = {}) {
   const key = `${classId}|${id}|${left}|${right}`;
@@ -261,30 +268,34 @@ export function yardPlan({ id = '', classId = 'npc_piggy', left = 0, right = 220
   const x0 = lo + rng() * (hi - lo);
   let dir = rng() < 0.5 ? -1 : 1;
   const lift = spec.lift ? spec.lift[0] + rng() * (spec.lift[1] - spec.lift[0]) : 0;
+  const maxLeg = YARD_MAX_LEG_PX[classId] || Infinity;
   const segs = [];
   let at = 0;
   let x = x0;
   for (let k = 0; k < YARD_LEGS; k += 1) {
     if (dir < 0 && x - YARD_MIN_STEP <= lo) dir = 1;
     else if (dir > 0 && x + YARD_MIN_STEP >= hi) dir = -1;
-    const tx = dir < 0
-      ? lo + rng() * Math.max(0, x - YARD_MIN_STEP - lo)
-      : x + YARD_MIN_STEP + rng() * Math.max(0, hi - x - YARD_MIN_STEP);
+    const avail = dir < 0 ? Math.max(0, x - YARD_MIN_STEP - lo) : Math.max(0, hi - x - YARD_MIN_STEP);
+    const span = Math.min(avail, Math.max(0, maxLeg - YARD_MIN_STEP));
+    const step = YARD_MIN_STEP + rng() * span;
+    const tx = dir < 0 ? x - step : x + step;
     const nx = Math.min(hi, Math.max(lo, tx));
     const walk = Math.abs(nx - x) / speed;
     segs.push({ at, ms: walk, x, tx: nx, pose: 'walk' });
     at += walk;
     x = nx;
+    let turn = true;
     if (spec.pauses) {
-      // A Chicken's pause keeps the state the same roll picked (npc_chicken.js pause_state_choices,
-      // js/chicken-idles.js); the numbers drawn, and so the walk, are what they were.
-      const roll = spec.pauses === 'chicken' ? chickenPauseRoll(rng) : null;
-      const hold = roll ? roll.holdMs : pauseRoll(classId, rng);
-      segs.push(roll ? { at, ms: hold, x, tx: x, pose: 'stand', idle: roll.pose } : { at, ms: hold, x, tx: x, pose: 'stand' });
+      const roll = pauseRoll(classId, rng);
+      const hold = roll.holdMs;
+      segs.push(roll.pose ? { at, ms: hold, x, tx: x, pose: 'stand', idle: roll.pose } : { at, ms: hold, x, tx: x, pose: 'stand' });
       at += hold;
+      // #1354: Piggies walk on the same way after look_screen and turn after sniffing (npc_piggy.js);
+      // Chickens randomly meander (~40% continue same way when there is room, ~60% turn).
+      if (classId === 'npc_piggy') turn = roll.turn !== false;
+      else if (classId === 'npc_chicken') turn = rng() < 0.6;
     }
-    // onPathing 1687-1692: at its place it turns round and sets off again.
-    dir = -dir;
+    if (turn) dir = -dir;
   }
   const back = Math.abs(x0 - x) / speed;
   segs.push({ at, ms: back, x, tx: x0, pose: 'walk' });

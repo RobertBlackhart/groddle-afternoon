@@ -160,13 +160,13 @@ function buildBody(PIXI, style, body, phase, size) {
   // copy added on top gives back the light it takes, so the moon still reads as the brightest thing in the sky.
   let lift = null;
   if (body === 'moon' && spec.lift) {
-    // A round moon takes a plain warm-white disc (its craters keep their contrast and the cheese moon does
-    // not turn lime under the navy); the crescent picture, not round, a copy of itself.
-    const round = !spec.art || spec.art === 'moon_asset_plain';
-    lift = round ? disc(PIXI, r * 0.97, 0xfff6e6) : face();
+    // #1358: lift illustrated moons with their own art rather than a flat white disc, so bright areas
+    // gain light while dark craters keep their contrast all night instead of washing out to plain white.
+    const useDisc = !spec.art;
+    lift = useDisc ? disc(PIXI, r * 0.97, 0xfff6e6) : face();
     lift.blendMode = 'add';
-    lift.alpha = spec.lift;
-    if (!round) lift.fitPx = spec.px;
+    lift.alpha = spec.art === 'moon_asset_plain' ? spec.lift * 0.6 : spec.lift;
+    if (!useDisc) lift.fitPx = spec.px;
     c.addChild(lift);
   }
   if (spec.masked) {

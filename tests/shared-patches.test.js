@@ -36,7 +36,7 @@ import {
 } from '../public/js/shared-patches.js?v=e0902d6a';
 import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=0166994c';
 import { patchesFeature, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=de06e4cb';
-import { FEATURES } from '../public/js/features/index.js?v=b1e0fee1';
+import { FEATURES } from '../public/js/features/index.js?v=14afeec7';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=64ac674a';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 

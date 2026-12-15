@@ -41,7 +41,7 @@ import {
 } from '../public/js/home-street-mp.js?v=481bc096';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../public/js/note-pole-art.js?v=2689e40e';
 import { isSharedJob } from '../public/js/street-jobs-mp.js?v=aabe06d8';
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=dd30b845';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=dbb2e78d';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

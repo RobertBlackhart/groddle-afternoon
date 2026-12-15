@@ -164,7 +164,7 @@ import {
   satePiggy,
 } from '../animal-mood.js?v=c8cc8797';
 import { groundKey, ownGroundRows, pruneOwnGround } from '../ground-stacks.js?v=22792362';
-import { wallBetween } from '../yard-wander.js?v=e30ca4df';
+import { wallBetween } from '../yard-wander.js?v=3de1f126';
 
 export const ANIMAL_MOOD_FEATURE_ID = 'animal-mood';
 const YARD_TSID = 'RH_HOME_EXT';
@@ -1721,14 +1721,27 @@ export const animalMoodFeature = {
     }
     const was = r.pathPose;
     r.pathPose = pose;
+    const spr = target?.sprite;
     if (pose === 'look') {
-      if (!playClip(engine, r, PIGGY_MOOD_SHEETS.lookScreen, { restore: false })) standStill(engine, r);
+      if (playClip(engine, r, PIGGY_MOOD_SHEETS.lookScreen, { restore: false })) {
+        if (spr) spr._piggyPathIdle = true;
+      } else {
+        if (spr) delete spr._piggyPathIdle;
+        standStill(engine, r);
+      }
     } else if (pose === 'sniff') {
-      if (!playClip(engine, r, PIGGY_MOOD_SHEETS.root, { restore: false })) standStill(engine, r);
+      if (playClip(engine, r, PIGGY_MOOD_SHEETS.root, { restore: false })) {
+        if (spr) spr._piggyPathIdle = true;
+      } else {
+        if (spr) delete spr._piggyPathIdle;
+        standStill(engine, r);
+      }
     } else if (pose === 'stand' || pose === 'eat') {
+      if (spr) delete spr._piggyPathIdle;
       // At its food (a server trip's pause) it stands, after any chew the server's "ate" played.
       standStill(engine, r);
     } else if (was) {
+      if (spr) delete spr._piggyPathIdle;
       walkAgain(engine, r);
     }
     return true;

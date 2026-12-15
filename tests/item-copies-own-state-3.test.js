@@ -37,7 +37,7 @@ import { normalizeListing } from '../public/js/auctions.js?v=1b06b2df';
 import { cabinetMove, cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=48442580';
 import { CUBIMAL_NAMING } from '../public/js/cubimals.js?v=83e3937a';
 import { FAVOR_GIANTS } from '../public/js/potions.js?v=4f4c996d';
-import { HOPPER_CEILING, STILL } from '../public/js/machines.js?v=d15948a1';
+import { HOPPER_CEILING, STILL } from '../public/js/machines.js?v=a97e0876';
 import { teachPhrase } from '../public/js/seasons.js?v=4b3efa31';
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=222eac99';
 import { HAS_PHP, PHP } from './php.js';

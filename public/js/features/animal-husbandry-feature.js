@@ -136,10 +136,10 @@ import { flightGroundFor } from '../street-ecology.js?v=64ac674a';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=62457266';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=89ab1a6e';
+import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=67606271';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=e30ca4df';
+import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=3de1f126';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=a448d503';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';
@@ -912,8 +912,10 @@ function stepExtra(engine, entity, dtMs) {
   // A player at this one (its menu, a verb, its own pet or nibble playing) holds it alone. A
   // Chicken's idle state also plays once, and is no hold (js/chicken-idle-art.js).
   const chicken = entity.row.classId === 'npc_chicken';
+  const piggy = entity.row.classId === 'npc_piggy';
   const acting = Boolean(engine.actingOn?.(entity.target));
-  const oneShot = !spr.loop && !(chicken && showsChickenIdle(spr, engine.textures));
+  const piggyIdle = piggy && Boolean(spr._piggyPathIdle);
+  const oneShot = !spr.loop && !(chicken && showsChickenIdle(spr, engine.textures)) && !piggyIdle;
   // A Chicken on an egg sits and stays put until the hatch (#924, R5: js/chicken-idles.js
   // chickenStillPose, the rule game.js's street Chickens follow too).
   const incubating = chicken && Boolean(entity.target.state?.incubatingEgg);
@@ -943,6 +945,12 @@ function stepExtra(engine, entity, dtMs) {
     // (npc_chicken.js pause_state_choices 1856-1865, onWaitStart 1630-1638, incubate 642-650;
     // js/chicken-idles.js).
     if (!oneShot) yardChickenPose(engine.PIXI, engine.textures, spr, at, still);
+  } else if (piggy) {
+    // #1354: play Tiny Speck's look_screen / sniff rooting clips on yard Piggies too (same as street Piggies).
+    const pose = at.moving ? 'walk' : (held ? 'stand' : (at.idle || 'stand'));
+    if (oneShot || !engine.query?.('piggyPathPose', entity.target, pose, engine)) {
+      setWalkPose(spr, at.moving, entity.row.classId);
+    }
   } else {
     setWalkPose(spr, at.moving, entity.row.classId);
   }

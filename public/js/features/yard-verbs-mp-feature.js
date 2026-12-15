@@ -111,8 +111,8 @@ import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textur
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=a561d823';
 import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=08e47f7e';
 import { savedThrough, saveStore } from '../save-store.js?v=ea0f66d3';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=f7134f78';
-import { holdYardAnimal } from './animal-husbandry-feature.js?v=e6b52717';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=845ccfcb';
+import { holdYardAnimal } from './animal-husbandry-feature.js?v=8c51a3a8';
 import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=de06e4cb';
 import {
   BACK_YARD_STREET,
@@ -136,10 +136,10 @@ import {
   turnVisitorTreeDay,
   visitorAnimalState,
   visitorTreeState,
-} from '../yard-verbs-mp.js?v=f3f64354';
+} from '../yard-verbs-mp.js?v=b858aeaf';
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { YARD_WALL_DX, YARD_WALL_GAP, followYardPath, holdYardWalk, resolveAnimalBounds, stickForClass } from '../yard-wander.js?v=e30ca4df';
+import { YARD_WALL_DX, YARD_WALL_GAP, followYardPath, holdYardWalk, resolveAnimalBounds, stickForClass } from '../yard-wander.js?v=3de1f126';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=a448d503';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { countItem, removeItem } from '../inventory.js?v=222eac99';
@@ -1403,8 +1403,10 @@ function createSession(engine, client) {
       // The visitor at this one (its menu, a verb, its pet or squeeze playing) holds it alone. A
       // Chicken's idle state also plays once, and is no hold (js/chicken-idle-art.js).
       const chicken = a.classId === 'npc_chicken';
+      const piggy = a.classId === 'npc_piggy';
       const acting = Boolean(engine.actingOn?.(a.target));
-      const oneShot = !spr.loop && !(chicken && showsChickenIdle(spr, engine.textures));
+      const piggyIdle = piggy && Boolean(spr._piggyPathIdle);
+      const oneShot = !spr.loop && !(chicken && showsChickenIdle(spr, engine.textures)) && !piggyIdle;
       // The one Chicken rule (R5, js/chicken-idles.js chickenStillPose): looks at the visitor, sits on an egg.
       const still = chicken ? chickenStillPose({ waitedOn: acting, incubating: Boolean(a.target?.state?.incubatingEgg) }) : null;
       const held = acting || oneShot || still != null;
@@ -1426,6 +1428,15 @@ function createSession(engine, client) {
       if (chicken) {
         // The owner's page draws the same walk, so both see the same idle state at the same frame.
         if (!oneShot) yardChickenPose(engine.PIXI, engine.textures, spr, at, still);
+      } else if (piggy) {
+        // #1354: visitors see yard Piggies sniff and look at the screen in sync with the owner.
+        const pose = at.moving ? 'walk' : (held ? 'stand' : (at.idle || 'stand'));
+        if (oneShot || !engine.query?.('piggyPathPose', a.target, pose, engine)) {
+          if (spr.loop) {
+            if (at.moving && !spr.playing) spr.play?.();
+            else if (!at.moving && spr.playing) spr.gotoAndStop?.(0);
+          }
+        }
       } else if (a.classId !== 'npc_butterfly' && spr.loop) {
         if (at.moving && !spr.playing) spr.play?.();
         else if (!at.moving && spr.playing) spr.gotoAndStop?.(0);

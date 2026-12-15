@@ -85,9 +85,10 @@ import {
   stillDistillTip,
   stillOnCollectStart,
   stillOnPickup,
+  stillStatusLine,
   stillStopsAt,
   stillWaitsToStart,
-} from '../machines.js?v=d15948a1';
+} from '../machines.js?v=a97e0876';
 import { STILL_ART_BOX, STILL_ART_CELL, stillArtFrame, stillArtState, stillSheetDef } from '../still-art.js?v=2eeb65ff';
 import { createSheetLoader } from '../sprite-sheets.js?v=07724d8a';
 import { HERB_SEEDS, ITEM_TRANSFORMS, listTransformVerbs, runTransform, transformVerbCount } from '../item-transforms.js?v=8f50d2f6';
@@ -913,6 +914,9 @@ export const supplyFeature = {
     const rec = groundRecord(engine, target.state.id);
     if (!rec) return null;
     const state = groundState(rec);
+    // #1355: show remaining Hooch count and time right under "Still" when clicked.
+    const status = stillStatusLine(state);
+    target.subtitle = status || 'Item';
     const busy = collecting?.key === groundKey(engine.dropTsid, rec.id);
     const out = verbs.map((v) => (v.id === 'pickup' && (busy || othersHome(engine))
       ? { ...v, enabled: false, reason: busy ? STILL_TEXT.collectingSelf : STILL_TEXT.stealing }

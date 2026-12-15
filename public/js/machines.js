@@ -468,6 +468,34 @@ export function stillIdleReason(state, now = Date.now()) {
   return state.hopper ? STILL_TEXT.needsMore : STILL_TEXT.empty;
 }
 
+/**
+ * #1355 (I499): short status line shown in the Still's click menu while distilling or holding Hooch,
+ * e.g. "Distilling: 2 Hooches done in 5 minutes".
+ */
+export function stillStatusLine(state, now = Date.now()) {
+  const copy = createStillState(state);
+  advanceStill(copy, now);
+  const hoochWord = (n) => (n === 1 ? 'Hooch' : 'Hooches');
+  const pending = Math.min(Math.floor(copy.hopper / STILL.hoochCost), Math.max(0, STILL.maxHooch - copy.hooch));
+  const stopsAt = stillStopsAt(copy);
+  if (pending > 0 && stopsAt) {
+    const remMs = Math.max(0, stopsAt - now);
+    const mins = remMs < 60_000
+      ? 'under a minute'
+      : (() => {
+        const m = Math.ceil(remMs / 60_000);
+        return m === 1 ? '1 minute' : `${m} minutes`;
+      })();
+    if (copy.hooch > 0) {
+      return `${copy.hooch} ${hoochWord(copy.hooch)} ready · Distilling ${pending} more (done in ${mins})`;
+    }
+    return `Distilling: ${pending} ${hoochWord(pending)} done in ${mins}`;
+  }
+  if (copy.hooch > 0) return `${copy.hooch} ${hoochWord(copy.hooch)} ready to collect`;
+  if (copy.hopper > 0) return 'Needs more Grain, Potatoes or Corn to start';
+  return '';
+}
+
 /** verbs.collect get_tooltip 120-126. */
 export function stillCollectTip(state) {
   return `Collect your ${state.hooch > 1 ? `${state.hooch} Hooches` : 'Hooch'}!`;
