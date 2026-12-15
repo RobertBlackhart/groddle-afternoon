@@ -11,7 +11,7 @@ import { after, before, describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=47a6bbe0';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=3f65c863';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=eb1e4cdb';
 import {
   DOOR_DRINK,
   DOOR_DRINK_COPY,
@@ -22,7 +22,7 @@ import {
   prunePortals,
   sharedDoor,
 } from '../public/js/door-drink.js?v=3e487ea2';
-import { doorDrinkFeature, completePour } from '../public/js/features/door-drink-feature.js?v=93dba711';
+import { doorDrinkFeature, completePour } from '../public/js/features/door-drink-feature.js?v=7aae6352';
 
 const A = 'GLI2V0UN7RD1T2J';
 const B = 'GCR10NQRPKJ16H6';

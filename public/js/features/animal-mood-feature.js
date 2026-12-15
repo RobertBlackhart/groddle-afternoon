@@ -105,7 +105,7 @@
  *   animalMoodRooting (Piggies rooting now), animalMoodLast (root:look | root:sniff).
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a3bf780d';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=07724d8a';
 import { ANIMAL_SURFACE_REACH_PX, nearestSurfaceY } from '../walk-surface.js?v=d766de7d';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=c8548d71';
 import { isInHell } from '../hell.js?v=a9420662';
@@ -117,7 +117,7 @@ import { publicStreet } from '../shared-street.js?v=fa289168';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=604806de';
 import { VERB_RESPONSE_POOLS } from '../verb-responses-data.js?v=0777b59b';
 import { captureVerbState, insideStickWindow, isFoodItem, itemLabel, herdHomeKey } from '../animal-husbandry.js?v=c6c532b8';
-import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=5fc39523';
+import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=f9d705cc';
 import { ANIMAL_BODY, ANIMAL_PATROL, TREE_FOOTPRINT } from '../street-ecology.js?v=be4276ac';
 import {
   CHECK_ON_REMOVE,

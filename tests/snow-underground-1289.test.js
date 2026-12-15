@@ -17,7 +17,7 @@ import { join } from 'node:path';
 import { indoorReason } from '../public/js/indoors.js?v=d4129a09';
 import { weatherPlace } from '../public/js/weather.js?v=19780795';
 import { snowSpellAt } from '../public/js/snow-spells.js?v=2779c308';
-import { snowFalls, seasonsFeature, snowState, snowForTests } from '../public/js/features/seasons-feature.js?v=7f74f306';
+import { snowFalls, seasonsFeature, snowState, snowForTests } from '../public/js/features/seasons-feature.js?v=785957d6';
 import { UNDERGROUND_STREETS } from '../public/js/underground-streets.js?v=c4371b63';
 import {
   CEILING,

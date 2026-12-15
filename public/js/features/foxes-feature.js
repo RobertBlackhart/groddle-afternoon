@@ -52,7 +52,7 @@ import { addItem, countItem, removeItem } from '../inventory.js?v=222eac99';
 import { getToolCondition } from '../tools.js?v=2c6214be';
 import { worldToScreen } from '../street-model.js?v=7d91398b';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=ca499a4a';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a3bf780d';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=07724d8a';
 import { followFloorY, nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=d766de7d';
 import { loadWildlifeCatalog, wildlifeCatalog, wildlifeFor } from '../wildlife.js?v=e144ba1a';
 import {

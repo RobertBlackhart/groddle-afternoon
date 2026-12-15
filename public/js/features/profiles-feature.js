@@ -79,7 +79,7 @@
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { createMinnAccount } from '../minn-account.js?v=d568a3ac';
+import { createMinnAccount } from '../minn-account.js?v=3da41bad';
 import { drawListFor, loadCatalog, paintItems, prepareLook } from '../avatar-compositor.js?v=cc1cf75c';
 import { drawListBounds } from '../avatar-rig.js?v=4bcbfc6e';
 import { lookKey, resolveLook } from '../avatar-looks.js?v=211a3e0f';
@@ -90,9 +90,9 @@ import {
   aboutCounter, profilePagePath, profilePageVerb, avatarKeyOf, base64Bytes, homeKeyOf, homeSizes, imageBase64, pngBase64, shouldUpload, staleRefreshDue, stillTransform,
   towerKeyOf, towerShotDue,
 } from '../profiles.js?v=18014ef3';
-import { homeLayoutJson, homeLayoutKeyOf, HOME_LAYOUT_LIMITS } from '../home-layout.js?v=897ef4e9';
-import { collectHomeLayout, homeFrameFor } from '../home-layout-scene.js?v=eb54b3bf';
-import { renderHomeLocation } from '../home-shot-render.js?v=479d501c';
+import { homeLayoutJson, homeLayoutKeyOf, HOME_LAYOUT_LIMITS } from '../home-layout.js?v=0ead2a76';
+import { collectHomeLayout, homeFrameFor } from '../home-layout-scene.js?v=b54552d7';
+import { renderHomeLocation } from '../home-shot-render.js?v=38020db6';
 import { withPublicView } from '../public-picture.js?v=1a0b03fa';
 import { openSitePage } from '../site-pages.js?v=9b3049cf';
 

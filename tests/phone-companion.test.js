@@ -17,7 +17,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import vm from 'node:vm';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
-import { createMinnAccount } from '../public/js/minn-account.js?v=d568a3ac';
+import { createMinnAccount } from '../public/js/minn-account.js?v=3da41bad';
 import { REPORT_PICTURE } from '../public/js/reports.js?v=fd754f25';
 import {
   DEVICE_KEY,

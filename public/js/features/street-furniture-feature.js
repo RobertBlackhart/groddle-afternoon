@@ -40,7 +40,7 @@
  */
 
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=157db93c';
-import { createMailboxSprite, mailboxLoader, showMailboxClip } from '../mailbox-art.js?v=81afe1a5';
+import { createMailboxSprite, mailboxLoader, showMailboxClip } from '../mailbox-art.js?v=88fd783a';
 import { nearestSurfaceY } from '../walk-surface.js?v=d766de7d';
 import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=e144ba1a';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
@@ -129,18 +129,18 @@ import {
   recordVisit,
   visitorLetter,
 } from '../neighbours.js?v=13f35acd';
-import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=b4914a10';
+import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=0ba59bd0';
 import { homeMusicFile } from '../homes.js?v=6e64b9ab';
 import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=e6c257ae';
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=35cc46a7';
 import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=3061e7e2';
 import { textureFromUrl } from '../textures.js?v=62457266';
-import { butlerApi } from './butler-feature.js?v=c7f0ccba';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=1ed03ec2';
+import { butlerApi } from './butler-feature.js?v=dc72dadd';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=bb25f986';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=27d31a3a';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=98e3e44a';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=facad6ab';
 
 export const FURNITURE_FEATURE_ID = 'street-furniture';
 const PLAYER_ID = 'player';

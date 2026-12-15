@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=5fc39523';
+import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=f9d705cc';
 import { MP_ROOK_TEXT } from '../public/js/rook-mp.js?v=a03f220d';
 import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=837940bb';
 

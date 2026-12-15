@@ -60,7 +60,7 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } fr
 import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../tools.js?v=2c6214be';
 import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=cc4c95e1';
 import { listDroppedStacks } from '../world-items.js?v=659c10fc';
-import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=f4a8ced5';
+import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=cec4ea4a';
 import { cabinetTake, isCabinetClass } from '../home-storage.js?v=cbeeccdf';
 import {
   CRAFTYBOT,
@@ -106,7 +106,7 @@ import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=157db93c';
 import { countFromField, typedCount } from '../ui/count-chooser.js?v=b8570511';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=98e3e44a';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=facad6ab';
 import { ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 
 export const CRAFTYBOT_FEATURE_ID = 'craftybot';

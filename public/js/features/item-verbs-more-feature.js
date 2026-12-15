@@ -50,7 +50,7 @@ import { SKILLQUEST_AK_TSID } from '../skillquest-ak.js?v=397a9d19';
 import { getToolCondition, migrateClassValue, setToolRemaining, TOOL_CONDITION_CATALOG, toolCopies, useToolCondition } from '../tools.js?v=2c6214be';
 import { copyChargesLeft, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=2a52b5a5';
 import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=c6c532b8';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a3bf780d';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=07724d8a';
 import { sourceFromUrl, frameTexture } from '../textures.js?v=62457266';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=d766de7d';
 import { overlayOrStandIn } from '../overlay-stand-in.js?v=61f73a47';
@@ -119,7 +119,7 @@ import {
 } from '../item-verbs-more.js?v=377f760a';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
-import { standOnFeet } from '../sprite-feet.js?v=98e3e44a';
+import { standOnFeet } from '../sprite-feet.js?v=facad6ab';
 import { TESTER_LAB_BUTTON_GAGS, TESTER_LAB_REBOOT_LINE } from '../tester-lab.js?v=1a28ad7b';
 
 export const ITEM_VERBS_MORE_FEATURE_ID = 'item-verbs-more';

@@ -79,7 +79,7 @@ describe('What it is for', () => {
     // online, against an item with no use at all (the verbs every item has, Find Sellers and the
     // chat link): a lane that adds a use fails here until uses.json says what it is for.
     const inventory = await import('../public/js/inventory.js?v=222eac99');
-    const { FEATURES } = await import('../public/js/features/index.js?v=dc4b9437');
+    const { FEATURES } = await import('../public/js/features/index.js?v=c0c18e70');
     const PROBE = 'zz_catalog_use_probe';
     inventory.ensureItem(PROBE, { label: 'Probe', baseCost: 10 });
     const verbsOf = (cls, mode) => {

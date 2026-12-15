@@ -109,12 +109,12 @@ import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { publicStreet } from '../shared-street.js?v=fa289168';
 import { insideProof, readVisitScene } from '../neighbours-mp.js?v=c7d9e6f5';
 import { isHousePlace } from '../home-floors.js?v=6773c001';
-import { createMinnAccount } from '../minn-account.js?v=d568a3ac';
+import { createMinnAccount } from '../minn-account.js?v=3da41bad';
 import { saveStore, savedThrough } from '../save-store.js?v=ea0f66d3';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=6e64b9ab';
 import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=9726a61e';
-import { homesFeature } from './homes-feature.js?v=f4a8ced5';
-import { standOnFeet } from '../sprite-feet.js?v=98e3e44a';
+import { homesFeature } from './homes-feature.js?v=cec4ea4a';
+import { standOnFeet } from '../sprite-feet.js?v=facad6ab';
 
 export const ICONS_FEATURE_ID = 'giant-icons';
 const WORLD_ART = (iconClass) => `assets/sprites/giant-icons/${iconClass}.webp`;

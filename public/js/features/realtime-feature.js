@@ -59,7 +59,7 @@
  */
 
 import { chatBubbleText, putSlash } from '../ui/chat-input.js?v=5c0cf06e';
-import { createMinnAccount } from '../minn-account.js?v=d568a3ac';
+import { createMinnAccount } from '../minn-account.js?v=3da41bad';
 import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=25e14d6c';
 import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=ac225e19';
 import { redrawFrame } from '../avatar-pack.js?v=c6c364de';
@@ -70,13 +70,13 @@ import { createOwedBook } from '../owed-book.js?v=fbbefb52';
 import { STREET_INDEX } from '../street-loader.js?v=47a6bbe0';
 import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=6e64b9ab';
 import { HALL_STREET_JOBS } from '../group-hall-street.js?v=65d1a9e3';
-import { hallRoomJob } from '../group-hall-social.js?v=2ea81ea1';
+import { hallRoomJob } from '../group-hall-social.js?v=262c0ba5';
 import { appendLinkedText } from '../chat-links.js?v=58b6edd3';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { playOverlay } from '../overlays.js?v=ca499a4a';
 import { sharedStreet } from '../shared-street.js?v=fa289168';
-import { anchorBottomCentre } from '../sprite-feet.js?v=98e3e44a';
+import { anchorBottomCentre } from '../sprite-feet.js?v=facad6ab';
 import { NAMEPLATE_STYLE } from '../world-text.js?v=965e337a';
 import { PUBLIC_HIDE } from '../public-picture.js?v=1a0b03fa';
 import { PLAY_HERE_STATES } from '../online-request.js?v=5fa7a635';

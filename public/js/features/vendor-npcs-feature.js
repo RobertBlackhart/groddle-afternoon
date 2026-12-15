@@ -35,7 +35,7 @@
  * vendorNpcLast, vendorNpcWalk (class:pose:facing:x:held). &vendorwalkfrom=<ms> starts each vendor that far into its round (screenshots).
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a3bf780d';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=07724d8a';
 import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=e144ba1a';
 import { VENDOR_PROFILES } from '../vendor.js?v=bd4cee20';
 import { addItem, countItem, removeItem } from '../inventory.js?v=222eac99';

@@ -62,9 +62,9 @@ import {
 import { LIBRARY_FURNITURE_CLASSES, LIBRARY_KIT, hallFurnitureItem } from '../public/js/group-hall-furniture.js?v=79a83af8';
 import { listTextures, setHomeTexture } from '../public/js/home-decor.js?v=a51b105c';
 import { hallPieceUrl, hallSwatchUrl, isHallPiece } from '../public/js/group-hall-style.js?v=d0fdbcb9';
-import { demoAccount, giveBook, hallBooksFeature, packBooks } from '../public/js/features/hall-books-feature.js?v=59d3c15d';
-import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=a278e27b';
-import { groupHallSocialFeature as S } from '../public/js/features/group-hall-social-feature.js?v=3e02c302';
+import { demoAccount, giveBook, hallBooksFeature, packBooks } from '../public/js/features/hall-books-feature.js?v=4fb74d75';
+import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=248102aa';
+import { groupHallSocialFeature as S } from '../public/js/features/group-hall-social-feature.js?v=79fce883';
 
 setHallFeatures(true);
 // The drawing code makes its textures through the page's Pixi (js/textures.js).

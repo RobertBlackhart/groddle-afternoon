@@ -31,10 +31,10 @@
  */
 
 import { OVERLAY_FADE, overlayAlpha, overlayLifeMs, trackOverlay } from './overlay-art.js?v=c8548d71';
-import { cutPackedFrames, packedFrameAt } from './packed-sheets.js?v=e779c204';
-import { upgradeSource } from './sprite-hires.js?v=a76117c0';
+import { cutPackedFrames, packedFrameAt } from './packed-sheets.js?v=f7b788b0';
+import { upgradeSource } from './sprite-hires.js?v=bf83002f';
 import { loadOwnTexture, loadTexture, releaseTexture, whenLoaded } from './textures.js?v=62457266';
-import { anchorBottomCentre } from './sprite-feet.js?v=98e3e44a';
+import { anchorBottomCentre } from './sprite-feet.js?v=facad6ab';
 
 /** Decoded sheets kept after their overlay ends. */
 export const KEEP_SHEETS = 2;

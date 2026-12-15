@@ -266,7 +266,7 @@ describe('R64 the features', () => {
   });
 
   it('the practice streets: greyed when full, and a part that fits is taken, the rest left down', async () => {
-    const { takePickup, pickupVerbs } = await import('../public/js/quest-rooms/practice-kit.js?v=fcd00075');
+    const { takePickup, pickupVerbs } = await import('../public/js/quest-rooms/practice-kit.js?v=bb94ef7f');
     const ctxFor = (engine, count) => {
       const row = { id: 'p1', classTsid: 'spicy_grog', count };
       const target = { practicePickup: 'p1', label: count > 1 ? `Spicy Grog ×${count}` : 'Spicy Grog' };

@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { QUIET_MS, SLEPT_MS, bindPageLifecycle, createRealtimeClient } from '../public/js/realtime-client.js?v=25e14d6c';
 import { ENDED_STATES } from '../public/js/online-request.js?v=5fa7a635';
-import { ASLEEP_TEXT, statusText } from '../public/js/features/realtime-feature.js?v=06514dd6';
+import { ASLEEP_TEXT, statusText } from '../public/js/features/realtime-feature.js?v=e0568419';
 import { SAVE_ALERT_COPY, saveAlertFor } from '../public/js/online-boot.js?v=2a5e17f5';
 import { SAVE_CHOICE_EVENT, createMultiplayerSaveStore } from '../public/js/save-store.js?v=ea0f66d3';
 
