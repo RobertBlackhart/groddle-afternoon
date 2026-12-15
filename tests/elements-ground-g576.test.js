@@ -16,7 +16,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PACK_COPY, roomFor } from '../public/js/pack-slots.js?v=89cbfd4d';
 import { getVerbsFor } from '../public/content.js?v=e6a38ca0';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=bf02a4e1';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3c169f41';
 import { itemVerbsMoreFeature, disperseGroundElements } from '../public/js/features/item-verbs-more-feature.js?v=0102a0a8';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

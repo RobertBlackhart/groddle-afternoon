@@ -27,17 +27,17 @@ import {
 } from '../public/js/elemental-pouch.js?v=0cf896df';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=cfbb9afa';
 import { runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=0102a0a8';
-import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=6113215e';
-import { FEATURES } from '../public/js/features/index.js?v=d735cbd4';
+import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=f6afe53e';
+import { FEATURES } from '../public/js/features/index.js?v=e4cbe70c';
 import { ITEM_CATALOG, countItem, createInventory } from '../public/js/inventory.js?v=222eac99';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=77427d57';
 import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=0a5abaa6';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=03c4661a';
 import { isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
-import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=a080f6d7';
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=bf02a4e1';
-import { createQuestState } from '../public/js/quests.js?v=6f6d40b6';
-import { acceptOffer, pendingQuestOffers, syncItemRequirements, turnInQuest } from '../public/js/quest-offers.js?v=49f527a2';
+import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=961d0a32';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=3c169f41';
+import { createQuestState } from '../public/js/quests.js?v=17970382';
+import { acceptOffer, pendingQuestOffers, syncItemRequirements, turnInQuest } from '../public/js/quest-offers.js?v=413e4efc';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = decodeURIComponent(new URL('../../glitch-GameServerJS', import.meta.url).pathname);

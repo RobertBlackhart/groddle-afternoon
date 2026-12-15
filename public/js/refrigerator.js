@@ -138,3 +138,96 @@ export const REFRIGERATOR_RECIPE = Object.freeze({
   learnt: 1,
   source: 'ours (#1329, I489, inventions refrigerator): shaped beside Tiny Speck\'s Cabinet (262) recipe with Ice and Metal Rods',
 });
+
+/**
+ * EZ Cooking II Familiar quest introducing the Refrigerator (ours, #1329 / I489; Austin 2026-12-15).
+ * Triggers when learning EZ Cooking II (and catches up for veterans who already have it), asking
+ * for 5 Ice plus two EZ Cooking II Knife & Board dishes (Simple Slaw and Fruit Salad), and rewards
+ * the player's first Refrigerator ready to place in Decorate. Additional Refrigerators stay
+ * craftable via REFRIGERATOR_RECIPE (Engineering I + Furnituremaking II).
+ */
+export const REFRIGERATOR_QUEST_ID = 'ezcooking_refrigerator';
+
+export const REFRIGERATOR_QUEST = Object.freeze({
+  classTsid: REFRIGERATOR_QUEST_ID,
+  title: 'Keep It Fresh',
+  desc: 'Collect 5 <a href="event:item|ice">Ice</a> and use your <a href="event:item|knife_and_board">Knife & Board</a> to make a <a href="event:item|simple_slaw">Simple Slaw</a> and a <a href="event:item|fruit_salad">Fruit Salad</a> to earn your very own Refrigerator.',
+  offer: 'Cooking up a storm, kid? Your pack is going to burst with leftovers at this rate.<split butt_txt="Where else do I put them?" />I have just the thing for a kitchen like yours. Grab 5 <a href="event:item|ice">Ice</a> and whip up a <a href="event:item|simple_slaw">Simple Slaw</a> and a <a href="event:item|fruit_salad">Fruit Salad</a> on your <a href="event:item|knife_and_board">Knife & Board</a>.<split butt_txt="Sounds refreshing!" />Bring those together and I will set you up with a real coldbox for your home.',
+  completion: 'Crisp, fresh, and chilled to perfection! Here is your very own Refrigerator. Open Decorate at home to place it in your kitchen, stash up to 64 stacks of food and drinks inside, and try Change Style to pick your favorite look.',
+  requirements: Object.freeze([
+    Object.freeze({
+      id: 'rfr1',
+      type: 'item',
+      name: 'rfr1',
+      num: 5,
+      classId: 'ice',
+      desc: 'Collect 5 Ice',
+      remove: true,
+    }),
+    Object.freeze({
+      id: 'rfr2',
+      type: 'make',
+      name: 'rfr2',
+      num: 1,
+      desc: 'Make a Simple Slaw',
+      recipeId: '1',
+      recipeName: 'Simple Slaw',
+      tool: 'knife_and_board',
+      outputClass: 'simple_slaw',
+      recipeKey: 'simple_slaw',
+    }),
+    Object.freeze({
+      id: 'rfr3',
+      type: 'make',
+      name: 'rfr3',
+      num: 1,
+      desc: 'Make a Fruit Salad',
+      recipeId: '13',
+      recipeName: 'Fruit Salad',
+      tool: 'knife_and_board',
+      outputClass: 'fruit_salad',
+      recipeKey: 'fruit_salad',
+    }),
+  ]),
+  rewards: Object.freeze({
+    xp: 200,
+    currants: 100,
+    energy: 25,
+    favor: Object.freeze({
+      0: Object.freeze({ giant: 'pot', points: 20 }),
+    }),
+    items: Object.freeze({
+      0: Object.freeze({ class_tsid: REFRIGERATOR_CLASS, label: 'Refrigerator', count: 1 }),
+    }),
+  }),
+  prereqQuests: Object.freeze([]),
+  isJob: false,
+  autoComplete: false,
+  isRepeatable: false,
+  isEmergency: false,
+  isMultiplayer: false,
+  hideQuestlog: false,
+  familiarTurnin: true,
+  silentComplete: false,
+  showAlert: false,
+  prerequisites: Object.freeze([
+    Object.freeze({ condition: 'has_skill', value: 'ezcooking_2', not: 0 }),
+  ]),
+  endNpcs: Object.freeze([]),
+  locations: Object.freeze([]),
+  instanced: false,
+  needsStart: false,
+  hasCanOffer: false,
+  offerTriggers: Object.freeze([
+    Object.freeze({ type: 'skill', skill: 'ezcooking_2' }),
+  ]),
+  offerNote: 'ours (#1329 / I489): offered on learning EZ Cooking II to introduce the Refrigerator',
+  solo: true,
+  ours: true,
+});
+
+/** Merge Keep It Fresh into the quest catalog without modifying Tiny Speck's quests.json. */
+export function withRefrigeratorQuest(catalog) {
+  if (!catalog || typeof catalog !== 'object' || catalog[REFRIGERATOR_QUEST_ID]) return catalog;
+  return { ...catalog, [REFRIGERATOR_QUEST_ID]: JSON.parse(JSON.stringify(REFRIGERATOR_QUEST)) };
+}

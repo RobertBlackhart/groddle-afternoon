@@ -17,6 +17,7 @@ import { withBetterLearning } from './better-learning.js?v=044ff9ff';
 import { withNudgery } from './nudgery.js?v=721329e6';
 import { withOursQuests } from './vine-radio.js?v=73986513';
 import { withReplayQuest } from './newxp-replay.js?v=0f8d039f';
+import { withRefrigeratorQuest } from './refrigerator.js?v=064b6f87';
 
 const CACHE = {
   quests: null,
@@ -51,7 +52,7 @@ export async function loadContentCatalogs(fetchImpl = globalThis.fetch && fetchR
       load('buffs'),
       load('meta').catch(() => null),
     ]);
-    CACHE.quests = withReplayQuest(withOursQuests(quests));
+    CACHE.quests = withRefrigeratorQuest(withReplayQuest(withOursQuests(quests)));
     CACHE.achievements = achievements;
     CACHE.skills = withBetterLearning(withNudgery(skills));
     CACHE.buffs = buffs;
@@ -76,7 +77,7 @@ export async function loadContentCatalogs(fetchImpl = globalThis.fetch && fetchR
 export async function loadContentCatalogsFromDir(dir) {
   const { readFile } = await import('node:fs/promises');
   const { join } = await import('node:path');
-  CACHE.quests = withReplayQuest(withOursQuests(JSON.parse(await readFile(join(dir, 'quests.json'), 'utf8'))));
+  CACHE.quests = withRefrigeratorQuest(withReplayQuest(withOursQuests(JSON.parse(await readFile(join(dir, 'quests.json'), 'utf8')))));
   CACHE.achievements = JSON.parse(await readFile(join(dir, 'achievements.json'), 'utf8'));
   CACHE.skills = withBetterLearning(withNudgery(JSON.parse(await readFile(join(dir, 'skills.json'), 'utf8'))));
   CACHE.buffs = JSON.parse(await readFile(join(dir, 'buffs.json'), 'utf8'));

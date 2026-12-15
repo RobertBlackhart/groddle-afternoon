@@ -57,15 +57,15 @@ import {
   HOME_LIMITS,
   HOME_TEXTURE_CONFIGS,
 } from './homes-catalog.js?v=de3498d9';
-import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=706fd4db';
+import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=4d7fb06c';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SHELF_LINES } from './shelf-lines-data.js?v=2300f440';
-import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=068ff1dc';
+import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=48442580';
 import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=154f4859';
 import { NO_BAG_CLASSES } from './pack-slots-data.js?v=378c801d';
 import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=60f4f313';
-import { REFRIGERATOR_CLASS, REFRIGERATOR_DECOR } from './refrigerator.js?v=3e81a18f';
+import { REFRIGERATOR_CLASS, REFRIGERATOR_DECOR } from './refrigerator.js?v=064b6f87';
 import { isBagClass, stackMaxOf } from './pack-slots.js?v=89cbfd4d';
 import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=fb70e3f8';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=6ec5a886';
@@ -628,13 +628,16 @@ export const FURNITURE_PLAT_OVERRIDES = Object.freeze({
 
 /**
  * #1346: solid vertical barriers for placed furniture styles (art-relative px facing right).
- * Floor Hurdle (`furniture_roomdeco:402`) blocks horizontal walking from both left and right from
- * the floor up to its top crossbar (`yTop: -72`), so players must jump over it while feet clearing
- * the top bar pass smoothly in either direction.
+ * Floor Hurdle (`furniture_roomdeco:402`) uses two outward-facing one-way barriers aligned with its
+ * outer left and right uprights (`x: -30` blocks walking right into the hurdle, `x: 64` blocks
+ * walking left into the hurdle, up to crossbar `yTop: -72`). Outward-facing walls keep the avatar
+ * cleanly outside the frame on both sides while still letting an avatar walk out if placed inside
+ * or landing short, and flipping mirrors both positions and `pc_perm` signs symmetrically.
  */
 export const FURNITURE_BARRIERS = Object.freeze({
   'furniture_roomdeco:402': Object.freeze([
-    Object.freeze({ x: 20, yTop: -72, pc_perm: null }),
+    Object.freeze({ x: -30, yTop: -72, pc_perm: -1 }),
+    Object.freeze({ x: 64, yTop: -72, pc_perm: 1 }),
   ]),
 });
 
@@ -747,7 +750,7 @@ export function furnitureBarriers(state, x0 = 0, floorY = INTERIOR.floorY) {
         x: wx,
         y: top,
         h,
-        pc_perm: b.pc_perm ?? null,
+        pc_perm: b.pc_perm == null ? null : dir * b.pc_perm,
         item_perm: b.item_perm ?? null,
         furnitureId: item.id,
       });

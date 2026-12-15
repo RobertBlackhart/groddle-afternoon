@@ -48,10 +48,10 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=222eac99';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=c8315cfa';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=082658c7';
 import { copyNote } from '../copy-picks.js?v=36821935';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=a17255ac';
-import { pieceLabel } from '../furniture-upgrades.js?v=706fd4db';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=f5dfa1e9';
+import { pieceLabel } from '../furniture-upgrades.js?v=4d7fb06c';
 import { animateStyleImg } from '../furniture-anim-img.js?v=56c314c2';
 import { isLoaded, onArrives, textureFromUrl } from '../textures.js?v=62457266';
 import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=89cbfd4d';
@@ -59,8 +59,8 @@ import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=154f4859';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=b153a13b';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=3d5b8aa9';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=8dd8587a';
-import { homesFeature } from './homes-feature.js?v=a88c92bb';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=c1ad2f93';
+import { homesFeature } from './homes-feature.js?v=909f8c7b';
 import { saveStore, savedThrough } from '../save-store.js?v=ea0f66d3';
 import {
   SDB_PRICE_MAX,
@@ -96,7 +96,7 @@ import {
   setSdbPrice,
   slotsUsed,
   takeDisplayStack,
-} from '../home-storage.js?v=068ff1dc';
+} from '../home-storage.js?v=48442580';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,

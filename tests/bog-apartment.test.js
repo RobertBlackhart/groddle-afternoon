@@ -67,8 +67,8 @@ const { fallenOffBalcony, towerOfFloor, towerStreetExit } = await import('../pub
 const { BALCONY_BED, balconySpotAt } = await import('../public/js/home-cultivation.js?v=85f07fec');
 const { HOUSE_FURNISHINGS, furnishingsFor, grantFurnishings } = await import('../public/js/old-house-storage.js?v=60f4f313');
 const { findClimbWallNear, ladderTopDeck } = await import('../public/js/street-model.js?v=dd61bc83');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=a88c92bb');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=ade91406');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=909f8c7b');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=9534927e');
 
 const root = join(import.meta.dirname, '..');
 const GT2 = 'GDOBRNDMU2V2Q34';

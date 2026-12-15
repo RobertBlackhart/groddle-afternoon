@@ -19,7 +19,7 @@ import {
   REFRIGERATOR_SLOTS,
   REFRIGERATOR_STYLES,
   REFRIGERATOR_UPGRADES,
-} from '../public/js/refrigerator.js?v=3e81a18f';
+} from '../public/js/refrigerator.js?v=064b6f87';
 import {
   CABINETS,
   STORAGE_TEXT,
@@ -32,14 +32,14 @@ import {
   isStorageClass,
   normalizeContents,
   storagePickupLock,
-} from '../public/js/home-storage.js?v=068ff1dc';
+} from '../public/js/home-storage.js?v=48442580';
 import {
   createHomeDecorState,
   furnitureDef,
   listPlaceable,
   placeFurniture,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=c8315cfa';
+} from '../public/js/home-decor.js?v=082658c7';
 import {
   BONUS_CARDS,
   FURNITURE_UPGRADES,
@@ -48,7 +48,7 @@ import {
   pieceLabel,
   rollBonusUpgrade,
   upgradeArt,
-} from '../public/js/furniture-upgrades.js?v=706fd4db';
+} from '../public/js/furniture-upgrades.js?v=4d7fb06c';
 import { takesNoSlot } from '../public/js/pack-slots.js?v=89cbfd4d';
 import { FRIDGE_FOOD_CLASSES } from '../public/js/pack-slots-data.js?v=378c801d';
 import { GLITCH_ONE_CLICK } from '../public/js/world-context-menu.js?v=09ac29ff';
@@ -208,5 +208,62 @@ describe('Refrigerator (I489 / #1329)', () => {
       assert.equal(sitePack.classes.board[1].includes('f'), false);
       assert.ok(FRIDGE_FOOD_CLASSES.size > 200);
     }
+  });
+
+  it('offers Keep It Fresh on EZ Cooking II and awards a placeable Refrigerator on completion', async () => {
+    const {
+      REFRIGERATOR_QUEST_ID,
+      REFRIGERATOR_QUEST,
+    } = await import('../public/js/refrigerator.js?v=064b6f87');
+    const { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } = await import('../public/js/content-catalogs.js?v=3c169f41');
+    const { createQuestState } = await import('../public/js/quests.js?v=17970382');
+    const {
+      acceptOffer,
+      pendingQuestOffers,
+      routeQuestEvent,
+      syncItemRequirements,
+      turnInQuest,
+    } = await import('../public/js/quest-offers.js?v=413e4efc');
+
+    resetContentCatalogs();
+    await loadContentCatalogsFromDir(join(PUB, 'assets/content'));
+    const cat = getQuestCatalog();
+    const def = cat[REFRIGERATOR_QUEST_ID];
+    assert.ok(def, 'ezcooking_refrigerator merged into quest catalog');
+    assert.equal(def.title, 'Keep It Fresh');
+    assert.equal(def.ours, true);
+    assert.doesNotMatch(`${def.title} ${def.desc} ${def.offer} ${def.completion}`, /[—–]/, 'no em/en-dashes in quest copy');
+
+    // Not offered before EZ Cooking II
+    const qs = createQuestState();
+    const before = pendingQuestOffers(qs, null, { skills: ['ezcooking_1'] }, cat);
+    assert.ok(!before.some((o) => o.classTsid === REFRIGERATOR_QUEST_ID));
+
+    // Offered once EZ Cooking II is learned (covers new learners and veterans alike)
+    const after = pendingQuestOffers(qs, null, { skills: ['ezcooking_1', 'ezcooking_2'] }, cat);
+    assert.ok(after.some((o) => o.classTsid === REFRIGERATOR_QUEST_ID));
+
+    // Accept, gather 5 Ice, make Simple Slaw and Fruit Salad
+    const inv = { ice: 7 };
+    const pc = { xp: 0, currants: 0, energy: 0, mood: 0, giantFavor: {} };
+    assert.equal(acceptOffer(qs, REFRIGERATOR_QUEST_ID, { inv, skills: ['ezcooking_2'] }, cat).ok, true);
+    syncItemRequirements(qs, inv, cat);
+    routeQuestEvent(qs, 'making_recipe:simple_slaw', 1, { catalog: cat });
+    routeQuestEvent(qs, 'making_recipe:fruit_salad', 1, { catalog: cat });
+
+    const done = turnInQuest(qs, REFRIGERATOR_QUEST_ID, pc, { inv, catalog: cat });
+    assert.equal(done.ok, true);
+    assert.equal(inv.ice, 2, '5 Ice consumed on turn-in');
+    assert.equal(inv[REFRIGERATOR_CLASS], 1, '1 Refrigerator granted into inventory');
+    assert.equal(pc.xp, REFRIGERATOR_QUEST.rewards.xp);
+    assert.equal(pc.currants, REFRIGERATOR_QUEST.rewards.currants);
+    assert.equal(pc.giantFavor.pot, 20);
+
+    // Awarded Refrigerator is immediately placeable from Decorate without touching storage first
+    const st = createHomeDecorState();
+    const placed = placeFurniture(st, inv, REFRIGERATOR_CLASS, { x: 400 });
+    assert.equal(placed.ok, true);
+    assert.equal(placed.from, 'pack');
+    assert.equal(inv[REFRIGERATOR_CLASS], 0);
   });
 });

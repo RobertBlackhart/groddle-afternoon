@@ -41,11 +41,11 @@ import {
   shopBoxLine,
   shopBoxVerbs,
   shopBoxXs,
-} from '../public/js/group-hall-social.js?v=8ff56dd6';
+} from '../public/js/group-hall-social.js?v=347ddcb8';
 import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=de13fe0c';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7c882f48';
-import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=9353d9a7';
-import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=ad074876';
+import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=720d52e9';
+import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=4c7e08ca';
 import { normalizeGroup } from '../public/js/groups.js?v=04865fac';
 import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=43936dec';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';

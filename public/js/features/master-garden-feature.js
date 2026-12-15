@@ -45,7 +45,7 @@ import {
   usePotion,
 } from '../master-garden.js?v=7e7d18ff';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
-import { payDrop } from './drops-feature.js?v=5a581a2b';
+import { payDrop } from './drops-feature.js?v=edb4f533';
 import { textureFromUrl } from '../textures.js?v=62457266';
 import { playPotionBottle } from '../potion-bottle-fx.js?v=21628270';
 import { copyFromLedger, keepsCopies, verbCopy } from '../copy-charges.js?v=65b8faec';

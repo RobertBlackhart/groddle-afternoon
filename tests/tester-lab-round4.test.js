@@ -60,14 +60,14 @@ const {
   piecePlatRows,
   placeFurniture,
   platLineY,
-} = await import('../public/js/home-decor.js?v=c8315cfa');
+} = await import('../public/js/home-decor.js?v=082658c7');
 const {
   houseBarriers,
   housePlatforms,
   refreshFurnitureBarriers,
   refreshFurnitureLines,
   visitorHomeScene,
-} = await import('../public/js/features/homes-feature.js?v=a88c92bb');
+} = await import('../public/js/features/homes-feature.js?v=909f8c7b');
 const { barriersScreen, isSteepSide } = await import('../public/js/street-model.js?v=dd61bc83');
 const { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=1e864828');
 const { physicsMultipliers } = await import('../public/js/location-events.js?v=1a32b5fb');
@@ -78,7 +78,7 @@ const {
   TESTER_LAB_TEXT,
   TESTER_LAB_TSID,
 } = await import('../public/js/tester-lab.js?v=bea35533');
-const { enterWeirdRoom, leaveTesterLab, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=a9527fdf');
+const { enterWeirdRoom, leaveTesterLab, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=849d11ca');
 const { itemVerbsMoreFeature, runMoreVerb } = await import('../public/js/features/item-verbs-more-feature.js?v=0102a0a8');
 const {
   FURNITURE_UPGRADES,
@@ -86,7 +86,7 @@ const {
   applyUpgrade,
   listUpgrades,
   saveButtonText,
-} = await import('../public/js/furniture-upgrades.js?v=706fd4db');
+} = await import('../public/js/furniture-upgrades.js?v=4d7fb06c');
 
 const root = join(import.meta.dirname, '..');
 const FLOOR = INTERIOR.floorY;
@@ -128,8 +128,8 @@ describe('Call 2 (#1346): Floor Hurdle (furniture_roomdeco:402) jumpable barrier
     assert.ok(x2 > x1, 'positive top span');
 
     const walls = pieceBarrierRows('furniture_roomdeco', '402');
-    assert.equal(walls.length, 1);
-    assert.equal(walls[0].pc_perm, null, 'blocks both left and right');
+    assert.equal(walls.length, 2);
+    assert.deepEqual(walls.map((w) => [w.x, w.pc_perm]), [[-30, -1], [64, 1]], 'two outward-facing outer barriers');
 
     const { st } = placeHurdle('front');
     const lines = furniturePlatforms(st, 0);
@@ -139,8 +139,13 @@ describe('Call 2 (#1346): Floor Hurdle (furniture_roomdeco:402) jumpable barrier
     assert.equal(isSteepSide(lines[0]), false, 'zero steep-slope lines');
 
     const barriers = furnitureBarriers(st, 0);
-    assert.equal(barriers.length, 1);
+    assert.equal(barriers.length, 2, 'two outward-facing outer barriers');
     assert.equal(isFurnitureBarrier(barriers[0]), true);
+    assert.equal(isFurnitureBarrier(barriers[1]), true);
+    assert.equal(barriers[0].x, 570, 'left outer barrier at pieceX - 30');
+    assert.equal(barriers[0].pc_perm, -1, 'left barrier blocks walking right');
+    assert.equal(barriers[1].x, 664, 'right outer barrier at pieceX + 64');
+    assert.equal(barriers[1].pc_perm, 1, 'right barrier blocks walking left');
     assert.equal(barriers[0].y, lines[0].y1, 'barrier top aligns with flat top bar');
     assert.ok(barriers[0].y + barriers[0].h >= FLOOR, 'barrier reaches down to floor');
   });
@@ -152,36 +157,50 @@ describe('Call 2 (#1346): Floor Hurdle (furniture_roomdeco:402) jumpable barrier
         const lines = housePlatforms(ROOM, 0, 1500, st);
         const barriers = houseBarriers(ROOM, 0, st);
         const street = makeRoomStreet(lines, barriers);
-        const [wall] = barriersScreen(street);
+        const walls = barriersScreen(street).slice().sort((a, b) => a.x - b.x);
+        const [leftWall, rightWall] = walls;
         const [top] = furniturePlatforms(st, 0);
-        assert.ok(wall && top);
+        assert.ok(leftWall && rightWall && top);
+        assert.equal(leftWall.fromLeft, true);
+        assert.equal(leftWall.fromRight, false);
+        assert.equal(rightWall.fromRight, true);
+        assert.equal(rightWall.fromLeft, false);
 
-        // Walk L -> R stops at barrier
+        // Walk L -> R stops cleanly outside left upright
         const wLR = { x: 400, y: FLOOR, vx: 0, vy: 0, onGround: true };
         stepMany(wLR, { lines, street, frames: 100, dir: 1 });
-        assert.ok(wLR.x <= wall.x, `walk L->R blocked at ${wLR.x} <= ${wall.x}`);
+        assert.ok(wLR.x <= leftWall.x, `walk L->R blocked at ${wLR.x} <= ${leftWall.x}`);
 
-        // Walk R -> L stops at barrier
+        // Walk R -> L stops cleanly outside right upright
         const wRL = { x: 850, y: FLOOR, vx: 0, vy: 0, onGround: true };
         stepMany(wRL, { lines, street, frames: 100, dir: -1 });
-        assert.ok(wRL.x >= wall.x, `walk R->L blocked at ${wRL.x} >= ${wall.x}`);
+        assert.ok(wRL.x >= rightWall.x, `walk R->L blocked at ${wRL.x} >= ${rightWall.x}`);
+
+        // An avatar starting inside the hurdle can walk freely out in either direction (never trapped)
+        const midInside = Math.round((leftWall.x + rightWall.x) / 2);
+        const escR = { x: midInside, y: FLOOR, vx: 0, vy: 0, onGround: true };
+        stepMany(escR, { lines, street, frames: 40, dir: 1 });
+        assert.ok(escR.x > rightWall.x + 20, `can walk out right from inside (x=${escR.x})`);
+        const escL = { x: midInside, y: FLOOR, vx: 0, vy: 0, onGround: true };
+        stepMany(escL, { lines, street, frames: 40, dir: -1 });
+        assert.ok(escL.x < leftWall.x - 20, `can walk out left from inside (x=${escL.x})`);
 
         // Running jump L -> R clears cleanly with zero hesitation
-        const jLR = { x: wall.x - 110, y: FLOOR, vx: WALK_MAX, vy: JUMP_SPEED, onGround: false };
+        const jLR = { x: leftWall.x - 110, y: FLOOR, vx: WALK_MAX, vy: JUMP_SPEED, onGround: false };
         const resLR = stepMany(jLR, { lines, street, frames: 90, dir: 1 });
-        assert.ok(jLR.x > top.x2 + 20, `jump L->R cleared hurdle (x=${jLR.x})`);
+        assert.ok(jLR.x > rightWall.x + 20, `jump L->R cleared hurdle (x=${jLR.x})`);
         assert.equal(resLR.stallFrames, 0, 'zero hesitation jumping L->R');
 
         // Running jump R -> L clears cleanly with zero hesitation
-        const jRL = { x: wall.x + 110, y: FLOOR, vx: -WALK_MAX, vy: JUMP_SPEED, onGround: false };
+        const jRL = { x: rightWall.x + 110, y: FLOOR, vx: -WALK_MAX, vy: JUMP_SPEED, onGround: false };
         const resRL = stepMany(jRL, { lines, street, frames: 90, dir: -1 });
-        assert.ok(jRL.x < top.x1 - 20, `jump R->L cleared hurdle (x=${jRL.x})`);
+        assert.ok(jRL.x < leftWall.x - 20, `jump R->L cleared hurdle (x=${jRL.x})`);
         assert.equal(resRL.stallFrames, 0, 'zero hesitation jumping R->L');
 
-        // Standing jump right against the bar clears cleanly
-        const sj = { x: wall.x - 1, y: FLOOR, vx: 0, vy: JUMP_SPEED, onGround: false };
+        // Standing jump right against the outer left bar clears cleanly
+        const sj = { x: leftWall.x - 1, y: FLOOR, vx: 0, vy: JUMP_SPEED, onGround: false };
         stepMany(sj, { lines, street, frames: 100, dir: 1 });
-        assert.ok(sj.x > top.x2 + 10, `standing jump cleared hurdle (x=${sj.x})`);
+        assert.ok(sj.x > rightWall.x + 10, `standing jump cleared hurdle (x=${sj.x})`);
 
         // Jump straight onto the top bar and stand on it
         const midX = Math.round((top.x1 + top.x2) / 2);
@@ -192,7 +211,7 @@ describe('Call 2 (#1346): Floor Hurdle (furniture_roomdeco:402) jumpable barrier
 
         // Walking across the bar top passes freely over the barrier in both directions
         stepMany(onTop, { lines, street, frames: 40, dir: 1 });
-        assert.ok(onTop.x > top.x2 + 10 && onTop.y === FLOOR, 'walked smoothly off the right end of the bar');
+        assert.ok(onTop.x > rightWall.x + 10 && onTop.y === FLOOR, 'walked smoothly off the right end of the bar');
       });
     }
   }
@@ -202,18 +221,17 @@ describe('Call 2 (#1346): Floor Hurdle (furniture_roomdeco:402) jumpable barrier
     const lines = housePlatforms(ROOM, 0, 1500, st);
     const barriers = houseBarriers(ROOM, 0, st);
     const street = makeRoomStreet(lines, barriers);
-    const [wall] = barriersScreen(street);
-    const [top] = furniturePlatforms(st, 0);
+    const [leftWall, rightWall] = barriersScreen(street).slice().sort((a, b) => a.x - b.x);
     const lowBuff = { ...NORMAL_BUFF, jump: 0.7105 };
 
-    const jLR = { x: wall.x - 95, y: FLOOR, vx: WALK_MAX, vy: JUMP_SPEED * 0.7105, onGround: false };
+    const jLR = { x: leftWall.x - 95, y: FLOOR, vx: WALK_MAX, vy: JUMP_SPEED * 0.7105, onGround: false };
     const rLR = stepMany(jLR, { lines, street, buff: lowBuff, frames: 90, dir: 1 });
-    assert.ok(jLR.x > top.x2 + 10);
+    assert.ok(jLR.x > rightWall.x + 10);
     assert.equal(rLR.stallFrames, 0);
 
-    const jRL = { x: wall.x + 95, y: FLOOR, vx: -WALK_MAX, vy: JUMP_SPEED * 0.7105, onGround: false };
+    const jRL = { x: rightWall.x + 95, y: FLOOR, vx: -WALK_MAX, vy: JUMP_SPEED * 0.7105, onGround: false };
     const rRL = stepMany(jRL, { lines, street, buff: lowBuff, frames: 90, dir: -1 });
-    assert.ok(jRL.x < top.x1 - 10);
+    assert.ok(jRL.x < leftWall.x - 10);
     assert.equal(rRL.stallFrames, 0);
   });
 
@@ -223,22 +241,26 @@ describe('Call 2 (#1346): Floor Hurdle (furniture_roomdeco:402) jumpable barrier
     const barriers = houseBarriers(ROOM, 0, st);
     const street = makeRoomStreet(lines, barriers);
 
-    const beforeX = barriersScreen(street)[0].x;
-    assert.equal(beforeX, 420);
+    assert.deepEqual(barriersScreen(street).map((w) => w.x), [370, 464]);
 
     // Move hurdle in place (same array length, same pc_perm) -> cache must reflect new x!
     moveFurniture(st, item.id, { x: 700, y: item.y, plat: 'front' });
     refreshFurnitureLines(lines, st, 0);
     refreshFurnitureBarriers(barriers, st, 0);
-    assert.equal(barriersScreen(street)[0].x, 720);
+    assert.deepEqual(barriersScreen(street).map((w) => w.x), [670, 764]);
 
-    // Flip hurdle -> barrier mirrors about x=700 to 680
+    // Flip hurdle -> barriers mirror about x=700 to [730 (fromRight), 636 (fromLeft)]
     flipFurniture(st, item.id);
     refreshFurnitureLines(lines, st, 0);
     refreshFurnitureBarriers(barriers, st, 0);
-    assert.equal(barriersScreen(street)[0].x, 680);
+    const flipped = barriersScreen(street);
+    assert.deepEqual(flipped.map((w) => w.x), [730, 636]);
+    assert.equal(flipped[0].fromRight, true);
+    assert.equal(flipped[0].fromLeft, false);
+    assert.equal(flipped[1].fromLeft, true);
+    assert.equal(flipped[1].fromRight, false);
 
-    // Pick up -> barrier removed cleanly
+    // Pick up -> barriers removed cleanly
     pickUpFurniture(st, item.id);
     refreshFurnitureLines(lines, st, 0);
     refreshFurnitureBarriers(barriers, st, 0);
@@ -279,8 +301,9 @@ describe('Call 2 (#1346): Floor Hurdle (furniture_roomdeco:402) jumpable barrier
     assert.equal(placed.ok, true);
     assert.equal(placed.item.yard, true);
     const barriers = furnitureBarriers(st, 1800, FLOOR);
-    assert.equal(barriers.length, 1);
-    assert.equal(barriers[0].x, 1800 + placed.item.x + 20);
+    assert.equal(barriers.length, 2);
+    assert.equal(barriers[0].x, 1800 + placed.item.x - 30);
+    assert.equal(barriers[1].x, 1800 + placed.item.x + 64);
     assert.ok(barriers[0].y + barriers[0].h >= 960, 'yard hurdle barrier reaches down to treehouse yard floor');
     const plats = furniturePlatforms(st, 1800);
     assert.equal(plats.length, 1);
@@ -311,8 +334,8 @@ describe('Call 2 (#1346): Floor Hurdle (furniture_roomdeco:402) jumpable barrier
     };
     const scene = visitorHomeScene(eng, view, 'interior');
     const hurdleWalls = (scene.background?.barriers || []).filter(isFurnitureBarrier);
-    assert.equal(hurdleWalls.length, 1);
-    assert.equal(hurdleWalls[0].pc_perm, null);
+    assert.equal(hurdleWalls.length, 2);
+    assert.deepEqual(hurdleWalls.map((w) => w.pc_perm), [-1, 1]);
   });
 });
 

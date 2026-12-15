@@ -54,7 +54,7 @@ import {
   testerLabFeature,
   toggleWallJumpLab,
   unlockEligibleStyles,
-} from '../public/js/features/tester-lab-feature.js?v=a9527fdf';
+} from '../public/js/features/tester-lab-feature.js?v=849d11ca';
 import { INTERROGATION_FLOOR_Y } from '../public/js/interrogation-room.js?v=f621c3b9';
 import {
   FURNITURE_UPGRADES,
@@ -62,7 +62,7 @@ import {
   applyUpgrade,
   cleanUpgradeId,
   listUpgrades,
-} from '../public/js/furniture-upgrades.js?v=706fd4db';
+} from '../public/js/furniture-upgrades.js?v=4d7fb06c';
 import { FURNITURE_UPGRADE_COUNTS } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 import {
   createHomeDecorState,
@@ -70,13 +70,13 @@ import {
   normalizeHomeDecorState,
   setHomeFrameStyle,
   setHomeTexture,
-} from '../public/js/home-decor.js?v=c8315cfa';
+} from '../public/js/home-decor.js?v=082658c7';
 import { pieceUrl, roomPieces } from '../public/js/home-wallpaper.js?v=925f1836';
 import { labQuarterHouseAllowed, labQuarterHouseChoices, shownHouse } from '../public/js/home-house.js?v=62a06dcb';
 import { createHomeState, normalizeLotHouse, setHomeLotHouse } from '../public/js/homes.js?v=2186f809';
 import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView } from '../public/js/staff-plaque.js?v=1e3a9274';
-import { codeAllowed } from '../public/js/code-mode.js?v=20e6fb6a';
-import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=63ec0e16';
+import { codeAllowed } from '../public/js/code-mode.js?v=9e6a18d8';
+import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=ba8bb798';
 import { bootDataFrom } from '../public/js/online-boot.js?v=2a5e17f5';
 import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=0102a0a8';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
