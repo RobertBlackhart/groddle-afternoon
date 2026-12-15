@@ -16,22 +16,23 @@
  */
 
 import { addItem, ensureItem } from '../inventory.js?v=222eac99';
+import { createMinnAccount } from '../minn-account.js?v=b167db87';
 import { textureFromUrl } from '../textures.js?v=62457266';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=ed5f7987';
 import { sceneAnim } from '../deco-anim.js?v=4a2182d2';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=efdbd0cf';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=6fd858ad';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=dde1398c';
 import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
 import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
 import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
-import { ownStaffPlaque } from '../staff-plaque.js?v=c0194d61';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=c12b0927';
-import { finderFlagOn, setFinderFlag } from '../finder.js?v=4db184a8';
-import { openFindMode } from './finder-feature.js?v=ed13526c';
+import { ownStaffPlaque } from '../staff-plaque.js?v=2cf5e928';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=8d394ef8';
+import { finderFlagOn, setFinderFlag } from '../finder.js?v=3fb92499';
+import { openFindMode } from './finder-feature.js?v=0d14c851';
 import {
   TESTER_LAB_ARRIVE_SCREEN,
   TESTER_LAB_BOUNDS,
@@ -67,7 +68,7 @@ import {
   testerLabTier,
   testerLabTierInfo,
   testerLabUnlockedTier,
-} from '../tester-lab.js?v=46a396d3';
+} from '../tester-lab.js?v=4f2cacce';
 
 export const TESTER_LAB_FEATURE_ID = 'tester-lab';
 const HOLD = 'tester_lab';
@@ -545,34 +546,49 @@ function buildTierProgressBanner(engine, actionNode = null) {
 /* Station Modals                                                     */
 /* ------------------------------------------------------------------ */
 
+let sharedLabAccount = null;
+
+function labAccount(engine) {
+  if (engine?.account) return engine.account;
+  if (!sharedLabAccount) {
+    const boot = globalThis.GRODDLE_MP_BOOT || {};
+    const baseUri = typeof document !== 'undefined' ? document.baseURI : '';
+    sharedLabAccount = createMinnAccount({ baseUri, nonce: boot.nonce || '' });
+  }
+  return sharedLabAccount;
+}
+
 export function openTeleporterModal(engine) {
   const tier = testerLabTier(engine);
   const weirdUnlocked = tier >= 4;
+  const isOnline = engine?.mode === 'multiplayer';
   const protoCards = TESTER_LAB_PROTOTYPES.map((p) => {
     let actions;
     if (p.action === 'host-event') {
-      actions = [
-        el('button', {
-          type: 'button',
-          class: 'tlab-btn primary',
-          'data-tlab-launch-host-event': '1',
-          text: engine?.mode === 'multiplayer' ? 'Host an Event (Live)' : 'Host an Event (Practice)',
-          onclick: () => { closeModal(); openHostEventPlan(engine); },
-        }),
-        engine?.mode === 'multiplayer' ? el('button', {
-          type: 'button',
-          class: 'tlab-btn',
-          text: 'Solo Practice',
-          onclick: () => { closeModal(); openHostEventPlan(engine, { solo: true }); },
-        }) : null,
-        ...(p.extraLinks || []).map((lnk) => el('a', {
-          class: 'tlab-btn',
-          href: lnk.href,
-          target: '_blank',
-          rel: 'noopener',
-          text: lnk.label,
-        })),
-      ].filter(Boolean);
+      actions = isOnline
+        ? [
+            el('button', {
+              type: 'button',
+              class: 'tlab-btn primary',
+              'data-tlab-launch-host-event': '1',
+              text: 'Host an Event',
+              onclick: () => { closeModal(); openHostEventPlan(engine); },
+            }),
+          ]
+        : [
+            el('a', {
+              class: 'tlab-btn primary',
+              href: '/play/online/',
+              text: 'Switch to Online Character',
+            }),
+            el('button', {
+              type: 'button',
+              class: 'tlab-btn',
+              'data-tlab-launch-host-event': '1',
+              text: 'Try Offline Preview',
+              onclick: () => { closeModal(); openHostEventPlan(engine); },
+            }),
+          ];
     } else if (p.action === 'resource-finder') {
       const on = finderFlagOn();
       actions = [
@@ -632,12 +648,13 @@ export function openTeleporterModal(engine) {
   });
 
   const liveEventsBox = el('div', { class: 'tlab-card-list', 'data-tlab-live-events': '1' }, [
-    el('p', { class: 'tlab-lead', text: engine?.mode === 'multiplayer' ? 'Checking live Lab events...' : 'Sign in online to see live tester events, or launch Solo Practice above.' }),
+    el('p', { class: 'tlab-lead', text: isOnline ? 'Checking live Lab events...' : 'Sign in on /play/online/ with your online character to host and join collaborative Lab events.' }),
   ]);
-  if (engine?.mode === 'multiplayer' && engine?.account?.openHostEvents) {
+  if (isOnline) {
+    const account = labAccount(engine);
     Promise.all([
-      engine.account.myHostEvent?.().catch(() => null),
-      engine.account.openHostEvents().catch(() => null),
+      account.myHostEvent?.().catch(() => null),
+      account.openHostEvents?.().catch(() => null),
     ]).then(([mine, openRes]) => {
       if (!liveEventsBox.isConnected) return;
       const nodes = [];

@@ -12,7 +12,7 @@ import {
   inspectPlayerSave,
   migratePlayerSave,
   serializePlayerSave,
-} from '../public/js/player-save.js?v=4ccd951c';
+} from '../public/js/player-save.js?v=6b29dcfd';
 import { UNREADABLE_SAVE_KEY, createSaveSync, keepUnreadableSave } from '../public/js/save-store.js?v=ea0f66d3';
 
 const memoryStorage = (seed = {}) => {

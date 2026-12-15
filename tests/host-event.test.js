@@ -30,7 +30,7 @@ import {
   validateEventPlan,
 } from '../public/js/host-event.js?v=0aad4c03';
 import { PLACE_HOLDS } from '../public/js/instance-holds.js?v=42271e32';
-import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=46a396d3';
+import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=4f2cacce';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -132,6 +132,17 @@ describe('Host an Event Testers Lab & street shell wiring', () => {
     assert.match(labSrc, /openHostEventPlan/);
     assert.match(labSrc, /data-tlab-host-event|dataset\.tlabHostEvent/);
     assert.match(labSrc, /What's On \(Lab Events\)/);
+    assert.match(labSrc, /createMinnAccount/);
+
+    const hostSrc = readFileSync(join(root, 'public/js/features/host-event-feature.js'), 'utf8');
+    assert.match(hostSrc, /createMinnAccount/);
+    assert.match(hostSrc, /realtimeClient/);
+    assert.doesNotMatch(hostSrc, /engine\.realtime\?\./);
+    assert.doesNotMatch(hostSrc, /engine\.account\./);
+
+    for (const p of TESTER_LAB_PROTOTYPES) {
+      assert.doesNotMatch(p.href || '', /eventdemo=|finder=1/, `prototype ${p.id} must not point at solo demo URLs`);
+    }
   });
 
   it('site defines groddle_events tables, LedgerSpend event why, and HostEvents REST controller', (t) => {

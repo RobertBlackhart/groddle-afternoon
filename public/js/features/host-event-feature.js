@@ -7,11 +7,12 @@
  */
 
 import { textureFromUrl } from '../textures.js?v=62457266';
+import { createMinnAccount } from '../minn-account.js?v=b167db87';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=ed5f7987';
 import { INTERROGATION_FALLBACK, INTERROGATION_FLOOR_Y } from '../interrogation-room.js?v=f621c3b9';
 import { PARTY_SPACES } from '../party-spaces.js?v=af80fcd3';
 import { normalizeRadio, radioSeekSec } from '../birthday-party.js?v=2505079e';
-import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=46a396d3';
+import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=4f2cacce';
 import {
   EVENT_ATM_OPTIONS,
   EVENT_FILL_OPTIONS,
@@ -323,20 +324,45 @@ function ensureStyles() {
   document.head.appendChild(s);
 }
 
+let sharedAccount = null;
+
+function acct(engine) {
+  if (engine?.account) return engine.account;
+  if (!sharedAccount) {
+    const boot = globalThis.GRODDLE_MP_BOOT || {};
+    const baseUri = typeof document !== 'undefined' ? document.baseURI : '';
+    sharedAccount = createMinnAccount({ baseUri, nonce: boot.nonce || '' });
+  }
+  return sharedAccount;
+}
+
+function rtClient(engine) {
+  return engine?.realtime || engine?.query?.('realtimeClient') || null;
+}
+
+function rtSend(engine, kind, payload = {}) {
+  const rt = rtClient(engine);
+  if (!rt?.send) return false;
+  return rt.send(kind, payload);
+}
+
 function isMp(engine) {
-  return engine?.mode === 'multiplayer' && Boolean(engine?.account);
+  return engine?.mode === 'multiplayer';
 }
 
 function myUserId(engine) {
-  return Number(engine?.player?.id || engine?.account?.session?.player?.id || 1);
+  const boot = globalThis.GRODDLE_MP_BOOT || {};
+  return Number(rtClient(engine)?.me?.id || boot.player?.id || engine?.player?.id || engine?.account?.session?.player?.id || 1);
 }
 
 function myPlayerName(engine) {
-  return String(engine?.player?.name || engine?.account?.session?.player?.name || 'Glitch');
+  const boot = globalThis.GRODDLE_MP_BOOT || {};
+  return String(rtClient(engine)?.me?.name || boot.player?.name || engine?.player?.name || engine?.account?.session?.player?.name || 'Glitch');
 }
 
 function isAdmin(engine) {
-  return Boolean(engine?.player?.isAdmin || engine?.account?.session?.player?.isAdmin);
+  const boot = globalThis.GRODDLE_MP_BOOT || {};
+  return Boolean(boot.admin === true || engine?.player?.isAdmin || engine?.player?.admin || engine?.account?.session?.player?.isAdmin);
 }
 
 function canHostNow(engine) {
@@ -647,7 +673,7 @@ export function openHostEventPlan(engine, opts = {}) {
                 startSoloPractice(engine, check.plan);
                 closeModal();
               } else {
-                const res = await engine.account.createHostEvent(check.plan);
+                const res = await acct(engine).createHostEvent(check.plan);
                 const ev = normalizeRemoteEvent(res.event);
                 activeEv = ev;
                 savedDraft = null;
@@ -818,7 +844,7 @@ export async function enterEventRoom(engine, ev) {
     : venue.id === 'party_hall' ? EVENT_HALL_ARRIVE
       : PARTY_SPACES[venue.id]?.exit || { x: 0, y: -120 };
   if (isMp(engine) && !ev.solo) {
-    engine.realtime?.send?.({ t: 'event_enter', id: ev.id, code: ev.code });
+    rtSend(engine, 'event_enter', { id: ev.id, code: ev.code });
   }
   await engine.enter?.(venue.streetTsid, {
     spawnX: arrive.x - b.l,
@@ -834,7 +860,7 @@ async function leaveEventRoom(engine, why = 'left') {
   closePopovers();
   hideTray();
   if (activeEv && isMp(engine) && !activeEv.solo) {
-    engine.realtime?.send?.({ t: 'event_leave', id: activeEv.id });
+    rtSend(engine, 'event_leave', { id: activeEv.id });
   }
   if (engine.instanceHold === HOLD) engine.instanceHold = null;
   const back = returnTo || INTERROGATION_FALLBACK;
@@ -1191,7 +1217,7 @@ async function commitDecor(engine) {
   renderHud(engine);
   if (isMp(engine) && !activeEv.solo && activeEv.phase === 'prep') {
     try {
-      await engine.account.updateHostEvent(activeEv.id, {
+      await acct(engine).updateHostEvent(activeEv.id, {
         title: activeEv.title,
         message: activeEv.message,
         decor: activeEv.decor,
@@ -1391,12 +1417,12 @@ async function triggerSendInvites(engine) {
     return;
   }
   try {
-    await engine.account.updateHostEvent(activeEv.id, {
+    await acct(engine).updateHostEvent(activeEv.id, {
       title: activeEv.title,
       message: activeEv.message,
       decor: activeEv.decor,
     });
-    const res = await engine.account.inviteHostEvent(activeEv.id, { invite: activeEv.invite });
+    const res = await acct(engine).inviteHostEvent(activeEv.id, { invite: activeEv.invite });
     if (res?.event) activeEv = normalizeRemoteEvent(res.event);
     else activeEv.phase = 'gathering';
     if (!activeEv.fillUntil) activeEv.fillUntil = Date.now() + activeEv.fillSeconds * 1000;
@@ -1419,7 +1445,7 @@ async function triggerCancelEvent(engine) {
     return;
   }
   try {
-    const res = await engine.account.cancelHostEvent(activeEv.id);
+    const res = await acct(engine).cancelHostEvent(activeEv.id);
     activeEv = null;
     const back = Number(res?.refunded || refundAmt);
     engine.toast?.(back > 0 ? `Event cancelled. Your ${back.toLocaleString('en-US')} currants are back.` : 'Event cancelled.', 4000);
@@ -1463,7 +1489,7 @@ function openHostLinkCard(engine, ev, globalQueuedUntil = 0) {
           text: 'Make a new link',
           onclick: async () => {
             try {
-              const r = await engine.account.rotateHostEventLink(ev.id);
+              const r = await acct(engine).rotateHostEventLink(ev.id);
               if (r?.code) {
                 ev.code = r.code;
                 input.value = eventShareUrl(ev.code, globalThis.location?.origin);
@@ -1537,7 +1563,7 @@ export function openGuestInviteCard(engine, card) {
           class: 'hev-btn',
           text: 'Count me in',
           onclick: () => {
-            engine.realtime?.send?.({ t: 'event_coming', id: card.id, on: true });
+            rtSend(engine, 'event_coming', { id: card.id, on: true });
             engine.toast?.(`Counted in for ${card.title}! We'll call you when the doors open.`, 3800);
             closeModal();
           },
@@ -1549,7 +1575,7 @@ export function openGuestInviteCard(engine, card) {
           onclick: async () => {
             closeModal();
             try {
-              const full = card.decor ? card : (await engine.account.hostEventByCode(card.code))?.event || card;
+              const full = card.decor ? card : (await acct(engine).hostEventByCode(card.code))?.event || card;
               enterEventRoom(engine, normalizeRemoteEvent(full));
             } catch (e) {
               engine.toast?.(String(e?.message || 'Could not join that event.'), 3600);
@@ -1610,7 +1636,7 @@ function openAtmModal(engine) {
           closeModal();
           renderHud(engine);
         } else {
-          engine.realtime?.send?.({ t: 'event_extend', id: activeEv.id, minutes: mins });
+          rtSend(engine, 'event_extend', { id: activeEv.id, minutes: mins });
           engine.toast?.(HOST_EVENT_TEXT.atmOk, 2600);
           closeModal();
         }
@@ -1650,14 +1676,14 @@ function toggleGuestPopover(engine) {
         class: 'hev-btn',
         style: 'padding:2px 8px;font-size:11px',
         text: g.cohost ? 'Co-host' : 'Co-host',
-        onclick: () => engine.realtime?.send?.({ t: 'event_cohost', id: ev.id, player: g.id }),
+        onclick: () => rtSend(engine, 'event_cohost', { id: ev.id, player: g.id }),
       }) : null,
       el('button', {
         type: 'button',
         class: 'hev-btn danger',
         style: 'padding:2px 8px;font-size:11px',
         text: 'Kick',
-        onclick: () => engine.realtime?.send?.({ t: 'event_kick', id: ev.id, player: g.id }),
+        onclick: () => rtSend(engine, 'event_kick', { id: ev.id, player: g.id }),
       }),
     ]) : null,
   ]));
@@ -1694,7 +1720,7 @@ function toggleGuestPopover(engine) {
         onclick: () => {
           const next = !ev.radio?.locked;
           ev.radio = { ...(ev.radio || {}), locked: next };
-          if (!ev.solo) engine.realtime?.send?.({ t: 'event_radio_lock', id: ev.id, locked: next });
+          if (!ev.solo) rtSend(engine, 'event_radio_lock', { id: ev.id, locked: next });
           closePopovers();
         },
       }),
@@ -1708,7 +1734,7 @@ function toggleGuestPopover(engine) {
           if (ev.solo) {
             handleEventOver(engine, { why: 'host_ended', title: ev.title });
           } else {
-            engine.realtime?.send?.({ t: 'event_end', id: ev.id });
+            rtSend(engine, 'event_end', { id: ev.id });
           }
         },
       }) : null,
@@ -1844,9 +1870,9 @@ function renderHud(engine, now = Date.now()) {
 /* ------------------------------------------------------------------ */
 
 function ensureMp(engine) {
-  if (mpWired || !isMp(engine) || !engine.realtime?.on) return;
+  const rt = rtClient(engine);
+  if (mpWired || !isMp(engine) || !rt?.on) return;
   mpWired = true;
-  const rt = engine.realtime;
 
   rt.on('msg:event_state', (msg) => {
     const next = normalizeRemoteEvent(msg?.event);
@@ -1898,6 +1924,10 @@ function ensureMp(engine) {
       radioRecvAt = Date.now();
     }
   });
+
+  rt.on('msg:event_radio_refused', (msg) => {
+    if (msg?.text) engine.toast?.(String(msg.text), 3000);
+  });
 }
 
 async function checkHashLink(engine) {
@@ -1907,7 +1937,7 @@ async function checkHashLink(engine) {
   hashChecked = true;
   if (!isMp(engine)) return;
   try {
-    const res = await engine.account.hostEventByCode(code);
+    const res = await acct(engine).hostEventByCode(code);
     if (res?.event) openGuestInviteCard(engine, res.event);
   } catch (err) {
     engine.toast?.(String(err?.message || 'That event link is no longer active.'), 3600);
@@ -2124,14 +2154,14 @@ export const hostEventFeature = {
     const pick = typeof next?.pick === 'string' && next.pick ? next.pick : r.pick;
     activeEv.radio = { ...r, on, pick, by: myPlayerName(engine), at: Date.now() };
     radioRecvAt = Date.now();
-    if (!activeEv.solo) engine.realtime?.send?.({ t: 'event_radio', id: activeEv.id, on, pick });
+    if (!activeEv.solo) rtSend(engine, 'event_radio', { id: activeEv.id, on, pick });
     return true;
   },
 
   partyRadioLock(locked, engine) {
     if (!here(engine) || !activeEv) return null;
     activeEv.radio = { ...(activeEv.radio || normalizeRadio()), locked: Boolean(locked) };
-    if (!activeEv.solo) engine.realtime?.send?.({ t: 'event_radio_lock', id: activeEv.id, locked: Boolean(locked) });
+    if (!activeEv.solo) rtSend(engine, 'event_radio_lock', { id: activeEv.id, locked: Boolean(locked) });
     return true;
   },
 

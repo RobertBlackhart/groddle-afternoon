@@ -22,7 +22,7 @@ import {
   rankFinderStreets,
   searchFinder,
   setFinderFlag,
-} from '../finder.js?v=4db184a8';
+} from '../finder.js?v=3fb92499';
 
 let catalog = null;
 let catalogPromise = null;

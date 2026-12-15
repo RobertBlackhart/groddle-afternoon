@@ -37,9 +37,9 @@ import {
   visitHouseRadio,
 } from '../public/js/house-radio.js?v=d9cb3c50';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=7b78d503';
-import { createHomeDecorState } from '../public/js/home-decor.js?v=ae42a0cc';
-import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=845ccfcb';
-import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=35b47aa1';
+import { createHomeDecorState } from '../public/js/home-decor.js?v=e3657767';
+import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=f7007668';
+import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=eb8a9dc0';
 import { RADIO_PANEL_ID } from '../public/js/vine-radio.js?v=73986513';
 import { page } from './social-fake-dom.js';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';

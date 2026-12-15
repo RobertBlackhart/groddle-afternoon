@@ -153,20 +153,16 @@ export const TESTER_LAB_PROTOTYPES = Object.freeze([
   Object.freeze({
     id: 'host-event',
     name: 'Host an Event',
-    desc: 'Build a one-time custom event room (Party Hall, Staff Room, or classic Glitch venue), decorate it in Prep mode, send a link or Global invite, and start automatically once enough guests join.',
-    href: '/play/?autostart=1&fresh=1&questoffer=off&eventdemo=plan',
+    desc: 'Build a live custom event room with your online character (Party Hall, Staff Room, or classic Glitch venue), decorate it in Prep mode, invite fellow testers, and start automatically once enough guests join.',
+    href: '/play/online/',
     action: 'host-event',
-    extraLinks: Object.freeze([
-      Object.freeze({ label: 'Solo Prep Preview', href: '/play/?autostart=1&fresh=1&questoffer=off&eventdemo=prep' }),
-      Object.freeze({ label: 'Classic UI Plan', href: '/play/?autostart=1&fresh=1&questoffer=off&eventdemo=plan&eventui=classic' }),
-    ]),
     tag: 'Lab Beta',
   }),
   Object.freeze({
     id: 'resource-finder',
     name: 'Resource Finder',
     desc: 'Search the Map for any rock, tree, animal, harvestable node, shrine, or vendor nearest you, with open vs being-built counts, map pins, and "Where to find it" on item cards. Behind a Lab-only feature flag.',
-    href: '/play/?autostart=1&fresh=1&questoffer=off&finder=1',
+    href: '/play/online/',
     action: 'resource-finder',
     tag: 'Lab Feature Flag',
   }),
