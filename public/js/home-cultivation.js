@@ -63,7 +63,7 @@
  *   `radio` (normalizeRadioState), kept when it is put away.
  */
 
-import { CULTIVATION_CLASSES, HOME_LIMITS } from './homes-catalog.js?v=de3498d9';
+import { CULTIVATION_CLASSES, HOME_LIMITS } from './homes-catalog.js?v=4c14cf75';
 import {
   TOWER_CHASSIS,
   TOWER_IMG_COST,
@@ -458,12 +458,14 @@ export function normalizeCultivationState(seed = {}) {
 
 /**
  * The balcony's state (BALCONY_BED): each thing in a spot of its own, kept to the spot's middle, and
- * only what the bed takes; a seed with no `items` (a new apartment, or one from before 2026-11-30)
- * starts with the template's 2 x 2 garden in the first spot. No expansions, no fixtures.
+ * only what the bed takes; a seed with no `items` (a new apartment) starts with the template's 2 x 2
+ * garden in the front spot (spots[1], { x: 236, y: 676 }) so adding a Patch / tree later lands in the
+ * rear spot (spots[0], { x: 300, y: 650 }) behind it. Already-saved balconies keep their saved spots.
+ * No expansions, no fixtures.
  */
 function normalizeBalconyState(seed = {}) {
   const fresh = !Array.isArray(seed?.items);
-  const rows = fresh ? [{ id: 1, protoClass: BALCONY_BED.first, rx: BALCONY_BED.spots[0].x, placedAt: 0, wear: 0 }] : seed.items;
+  const rows = fresh ? [{ id: 1, protoClass: BALCONY_BED.first, rx: BALCONY_BED.spots[1].x, placedAt: 0, wear: 0 }] : seed.items;
   const items = [];
   const seen = new Set();
   for (const row of rows) {

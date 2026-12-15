@@ -27,8 +27,8 @@ import {
 } from '../../public/js/furniture-upgrades.js?v=3984e060';
 import { MADE_CASE, TROPHY_CASE_CLASSES, TROPHY_CASE_STYLES } from '../../public/js/trophy-case-styles.js?v=e411193a';
 import { OLD_CABINET_CLASSES } from '../../public/js/cabinet-styles.js?v=48f7c71c';
-import { furnitureDef } from '../../public/js/home-decor.js?v=de7e975f';
-import { stylesOf, stylePrice } from '../catalog/styles.mjs';
+import { furnitureDef } from '../../public/js/home-decor.js?v=4c8b7fbd';
+import { styleLabBadge, stylePrice, stylesOf } from '../catalog/styles.mjs';
 import { loadCosts } from '../catalog/costs.mjs';
 import { andList, esc, fmt, inRemake, orList, statusLabel } from './parts.mjs';
 
@@ -152,12 +152,18 @@ function pieceHow(x, P, info, d) {
   return lines;
 }
 
-/** How its styles are reached: the picker, its prices, and the Bonus Furniture Upgrade roll. */
+/** How its styles are reached: the picker, its prices, Testers' Lab unlocks, and the Bonus Furniture Upgrade roll. */
 function stylesHow(x, P, info) {
   if (!x.styles.length) return [];
-  const free = x.styles.filter((s) => !s.currants).length;
-  const paid = x.styles.filter((s) => s.currants).map((s) => s.currants);
-  const price = [free ? `${fmt(free)} ${free === 1 ? 'is' : 'are'} free` : '', paid.length ? `${fmt(paid.length)} cost ${Math.min(...paid) === Math.max(...paid) ? fmt(paid[0]) : `${fmt(Math.min(...paid))} to ${fmt(Math.max(...paid))}`} currants` : ''].filter(Boolean);
+  const regular = x.styles.filter((s) => !s.labTier);
+  const lab = x.styles.filter((s) => s.labTier);
+  const free = regular.filter((s) => !s.currants).length;
+  const paid = regular.filter((s) => s.currants).map((s) => s.currants);
+  const price = [
+    free ? `${fmt(free)} ${free === 1 ? 'is' : 'are'} free` : '',
+    paid.length ? `${fmt(paid.length)} cost ${Math.min(...paid) === Math.max(...paid) ? fmt(paid[0]) : `${fmt(Math.min(...paid))} to ${fmt(Math.max(...paid))}`} currants` : '',
+    lab.length ? `${fmt(lab.length)} ${lab.length === 1 ? 'is' : 'are'} unlocked free in The Testers' Lab` : '',
+  ].filter(Boolean);
   // verbs.upgrade on a plain piece, verbs.change_style once it has a style (furniture-upgrades.js upgradeVerb); a trophy case starts in a style.
   const pick = x.id === MADE_CASE
     ? `in Decorate, ${UPGRADE_TEXT.verbChange} on a placed case picks its style.`
@@ -176,19 +182,23 @@ export function furniturePage(pieces, { P, p, d, info, entrySearch }) {
   const total = cardCount(pieces);
   const hereCount = pieces.reduce((n, x) => n + (x.here ? 1 + x.styles.length : 0) + x.variants.filter((v) => inRemake(v.status)).length, 0);
   const styleCount = pieces.reduce((n, x) => n + x.styles.length, 0);
-  const hidden = Object.entries(FURNITURE_UPGRADES).filter(([c]) => !CLAIM_CASES.has(c) && pieces.some((x) => x.id === c))
-    .reduce((n, [, def]) => n + Object.values(def.upgrades).filter((r) => !r.visible).length, 0);
+  const labCount = pieces.reduce((n, x) => n + x.styles.filter((s) => s.labTier).length, 0);
   const groups = pieces.map((x) => {
     const page = P.href(`item:${x.id}`);
     const cards = [
       // The plain piece as a room draws it (furnitureDef's art), at the styles' scale; else its icon.
       card({ href: page, pic: x.art ? styleImg(p, sharpArt(x.art)) : x.icon ? P.img(x.icon, 'ency-ic', 96) : '<span class="ency-ic cat-ph" aria-hidden="true"></span>', name: x.name, sub: x.here ? (x.styles.length ? 'the plain piece' : 'no styles') : `<span class="cat-st st-${esc(x.status)}">${esc(statusLabel(x.status))}</span>`, here: x.here, search: `${x.name} plain` }),
-      ...x.styles.map((s) => card({
-        href: styleHref(x, s, P, page), pic: styleImg(p, s.art), name: s.name, here: x.here,
-        sub: esc(s.currants ? stylePrice(s) : 'Free'),
-        extra: canRoll(x, s) ? ' <span class="ency-tile-sub furn-roll">can come free</span>' : '',
-        search: `${s.name} ${x.name}`,
-      })),
+      ...x.styles.map((s) => {
+        const labBadge = styleLabBadge(s);
+        return card({
+          href: styleHref(x, s, P, page), pic: styleImg(p, s.art), name: s.name, here: x.here,
+          sub: esc(s.currants ? stylePrice(s) : 'Free'),
+          extra: labBadge
+            ? ` <span class="ency-tile-sub furn-lab-badge">${esc(labBadge)}</span>`
+            : (canRoll(x, s) ? ' <span class="ency-tile-sub furn-roll">can come free</span>' : ''),
+          search: labBadge ? `${s.name} ${x.name} testers lab tier ${s.labTier}` : `${s.name} ${x.name}`,
+        });
+      }),
       ...x.variants.map((v) => card({ href: P.href(`item:${v.id}`), pic: v.icon ? P.img(v.icon, 'ency-ic', 96) : '<span class="ency-ic cat-ph" aria-hidden="true"></span>', name: v.name, sub: `<span class="cat-st st-${esc(v.status)}">${esc(statusLabel(v.status))}</span>`, here: inRemake(v.status), search: `${v.name} ${x.name}` })),
     ];
     const how = [...pieceHow(x, P, info, d), ...stylesHow(x, P, info)];
@@ -210,7 +220,7 @@ export function furniturePage(pieces, { P, p, d, info, entrySearch }) {
       </div>
       <h1>${esc(FURNITURE_TEXT.title)}</h1>
       <p class="lead">All ${fmt(pieces.length)} pieces of furniture and their ${fmt(styleCount)} styles, grouped by piece. Saw something you liked in someone’s home? Find it here, see which piece it is a style of, how to make or buy that piece, and what the style costs.</p>
-      <p class="cat-score"><strong>${fmt(hereCount)}</strong> of ${fmt(total)} are in Groddle. A style is chosen on a placed piece in Decorate; Tiny Speck hid ${fmt(hidden)} styles from the style picker, and they are left out here too.</p>
+      <p class="cat-score"><strong>${fmt(hereCount)}</strong> of ${fmt(total)} are in Groddle. A style is chosen on a placed piece in Decorate; ${fmt(labCount)} bonus styles are unlocked in The Testers' Lab and marked with their tier badge.</p>
     </div>
   </header>
 

@@ -44,14 +44,14 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=222eac99';
-import { flipFurniture, furnitureDef, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture, pieceScale } from '../home-decor.js?v=de7e975f';
+import { flipFurniture, furnitureDef, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture, pieceScale } from '../home-decor.js?v=4c8b7fbd';
 import { UPGRADE_TEXT, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=3984e060';
 import { closeUpgradePicker, openUpgradePicker } from '../furniture-upgrade-picker.js?v=6c3c6a8d';
 import { textureFromUrl } from '../textures.js?v=62457266';
 import { anchorBottomCentre } from '../sprite-feet.js?v=ed5f7987';
 import { pickFront } from '../pick.js?v=b0673386';
 import { TOOL_CONDITION_CATALOG } from '../tools.js?v=a93cc3f0';
-import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-storage.js?v=48442580';
+import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-storage.js?v=e86ffca2';
 import { stackMaxOf } from '../pack-slots.js?v=89cbfd4d';
 import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=04ade943';
 import { BAND_Z, WORLD_LABEL_Z } from '../item-bands.js?v=ef8603a4';
@@ -107,20 +107,20 @@ import {
   shouldPromptShopPrice,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=03533382';
+} from '../group-hall-social.js?v=5e02045a';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=12a73871';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=4d4987c2';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=c60ea29f';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=764db271';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=05f9dd1d';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=1969944b';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=b6c77a10';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=34cc856b';
 import { loadStreetData } from '../street-loader.js?v=058d1dc0';
-import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=984d77d1';
+import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=780c1771';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=fade3fc9';
-import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=27879fe3';
-import { ARRANGE_TEXT, arrangeStorage, loadArrangePrefs } from '../home-arrange.js?v=f4f73412';
+import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=d25674a1';
+import { ARRANGE_TEXT, arrangeStorage, loadArrangePrefs } from '../home-arrange.js?v=58c32964';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=721329e6';
-import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=3d9348cd';
+import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=d9e1d42f';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 

@@ -26,11 +26,11 @@
 
 import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=968192cc';
 import { normalizeParcelBox, stackCopy } from './butler.js?v=1453308a';
-import { normalizeVisitGnomes } from './garden-gnome.js?v=a9dbecb2';
-import { normalizeVisitIcons } from './giant-icons.js?v=8d5441b9';
+import { normalizeVisitGnomes } from './garden-gnome.js?v=5d82e378';
+import { normalizeVisitIcons } from './giant-icons.js?v=65de1b70';
 import { GIFT_WRAPPED } from './gifts.js?v=98c5f671';
 import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=c62d5515';
-import { housePlace, isHousePlace } from './home-floors.js?v=52c1cc04';
+import { housePlace, isHousePlace } from './home-floors.js?v=9b0200b7';
 import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=93718225';
 import { blockOf, lotHouseOf } from './quarter.js?v=5a352176';
 import { isLotHouseSprite } from './lot-houses.js?v=e9af4677';
@@ -922,7 +922,7 @@ export const VISITOR_BUTLER_TEXT = Object.freeze({
   leave: 'Leave it',
   cancel: 'Cancel',
   send: 'Leave message',
-  skip: 'No message',
+  skip: 'Send without note',
   // Ours: the owner hears at once (the source's Butler IMed an owner away from home).
   // giveGift's line (bag_butler.js accept_gift 1682-1683, butler_strings giftItem).
   giftItem: (item, owner) => `Here is your ${item} from ${owner}. I hope you enjoy it!`,

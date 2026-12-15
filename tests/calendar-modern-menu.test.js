@@ -14,7 +14,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import '../tools/qa/playwright-env.mjs';
 
-import { MENU_ROWS, MODERN_MENU_ROWS, menuRowFor, modernMenuRowFor } from '../public/js/ui/topbar.js?v=5ff48af1';
+import { MENU_ROWS, MODERN_MENU_ROWS, menuRowFor, modernMenuRowFor } from '../public/js/ui/topbar.js?v=e9902395';
 import { WINDOW_BUTTONS } from '../public/js/window-gate.js?v=f5b98430';
 import { CALENDAR_MENU, calendarFeature, closeCalendar } from '../public/js/features/calendar-feature.js?v=704bc345';
 import { MENU, SET, check as iconCheck } from '../tools/menu-icons/build.mjs';

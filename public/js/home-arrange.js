@@ -22,8 +22,8 @@
  * keys (inventions entry nudgery-2-fine-touch).
  */
 
-import { INTERIOR, furnitureDef, furnitureSize, moveFurniture, placedItem, placementRoom } from './home-decor.js?v=de7e975f';
-import { cultivationDef, footprint, placementCheck } from './home-cultivation.js?v=d111f958';
+import { INTERIOR, furnitureDef, furnitureSize, moveFurniture, placedItem, placementRoom } from './home-decor.js?v=4c8b7fbd';
+import { balconySpotAt, cultivationDef, footprint, isBalcony, placementCheck } from './home-cultivation.js?v=44f49f22';
 import { isYardPiece } from './home-campfire.js?v=930df63c';
 import { NUDGERY_1, NUDGERY_2, hasFineTouch } from './nudgery.js?v=721329e6';
 
@@ -319,13 +319,16 @@ export function swapFurniture(state, aId, bId, opts = {}) {
 /**
  * Swap two cultivations: each takes the other's place along the yard, if both still fit there by
  * placementCheck (a wide garden may not fit a Patch's place: refused with its usual words, and
- * nothing moves). Needs Nudgery I (to move them at all) and Nudgery II. In a full yard, where a
+ * nothing moves). Needs Nudgery I (to move them at all) and Nudgery II on streets and yards; on an
+ * apartment balcony (2 fixed spots, #1359) swapping is free for everyone. In a full yard, where a
  * nudge finds no room, a swap needs none.
  */
 export function swapCultivations(state, aId, bId, learnedSkills = [], { machines = [] } = {}) {
   const learned = Array.isArray(learnedSkills) ? learnedSkills : [];
-  if (!learned.includes(NUDGERY_1)) return { ok: false, reason: 'skill', msg: 'Nudging cultivated things takes the Nudgery skill.' };
-  if (!hasFineTouch(learned)) return { ok: false, reason: 'skill', msg: ARRANGE_TEXT.needsNudgery };
+  if (!isBalcony(state)) {
+    if (!learned.includes(NUDGERY_1)) return { ok: false, reason: 'skill', msg: 'Nudging cultivated things takes the Nudgery skill.' };
+    if (!hasFineTouch(learned)) return { ok: false, reason: 'skill', msg: ARRANGE_TEXT.needsNudgery };
+  }
   const items = Array.isArray(state?.items) ? state.items : [];
   const a = items.find((row) => row.id === Number(aId));
   const b = items.find((row) => row.id === Number(bId));
@@ -347,8 +350,14 @@ export function swapCultivations(state, aId, bId, learnedSkills = [], { machines
 
 /** The cultivation whose footprint is under rx (other than `excludeId`), or null. */
 export function cultivationUnder(state, rx, excludeId = null) {
+  const items = Array.isArray(state?.items) ? state.items : [];
+  if (isBalcony(state)) {
+    const spot = balconySpotAt(rx);
+    if (!spot) return null;
+    return items.find((row) => row.id !== excludeId && row.rx === spot.x) || null;
+  }
   let best = null;
-  for (const row of Array.isArray(state?.items) ? state.items : []) {
+  for (const row of items) {
     if (row.id === excludeId) continue;
     const d = Math.abs(row.rx - rx);
     if (d <= footprint(row.protoClass) && (!best || d < best.d)) best = { row, d };

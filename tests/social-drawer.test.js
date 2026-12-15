@@ -29,7 +29,7 @@ import {
   splitChat,
   withTimeLines,
   writeChoice,
-} from '../public/js/ui/social-drawer.js?v=159413fc';
+} from '../public/js/ui/social-drawer.js?v=57f80b06';
 import { createNotifier } from '../public/js/notify.js?v=a77b2188';
 import { resolveTokens } from './css-tokens.js';
 

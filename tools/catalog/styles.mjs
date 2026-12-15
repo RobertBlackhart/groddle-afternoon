@@ -1,7 +1,8 @@
 /**
- * Report #669: the styles a furniture item's page lists, each with its picture, name and price.
- * The rows come from js/furniture-upgrades.js listUpgrades, the list the style picker itself shows
- * (hidden catalog rows dropped, sorted by price then id), so the page and the picker never differ.
+ * Report #669 & #1366: the styles a furniture item's page lists, each with its picture, name and price.
+ * The rows come from js/furniture-upgrades.js listUpgrades({ classTsid }, '', { labTier: 4 }),
+ * showing every regular style in picker order followed by all Testers' Lab styles (Tiers 1 to 4)
+ * tagged with their Testers' Lab tier badge.
  * Prices are styleCurrants: a style's credits_cost at CURRANTS_PER_CREDIT (G358, lane FURNSELL).
  */
 import { listUpgrades, styleCurrants } from '../../public/js/furniture-upgrades.js?v=3984e060';
@@ -21,13 +22,25 @@ export const FURNITURE_PAGE = 'encyclopedia/furniture/';
 export const galleryAnchor = (classTsid) => (TROPHY_CASE_CLASSES.includes(classTsid) ? MADE_CASE : OLD_CABINET_CLASSES.includes(classTsid) ? 'bag_furniture_cabinet' : classTsid);
 
 /**
- * The styles of a class, without its plain piece: [{ id, name, credits, currants, art: { path, w, h } }].
- * [] for a class with no styles.
+ * The styles of a class, without its plain piece: [{ id, name, credits, currants, art: { path, w, h }, labTier? }].
+ * Regular styles come first in picker order (free, then credits, then id), followed by Testers' Lab styles
+ * (Tiers 1 to 4) sorted by tier then id. [] for a class with no styles.
  */
 export function stylesOf(classTsid) {
-  return listUpgrades({ classTsid }, '')
+  return listUpgrades({ classTsid }, '', { labTier: 4 })
     .filter((row) => row.id !== '0' && row.art)
-    .map((row) => ({ id: row.id, name: row.label, credits: row.credits, currants: styleCurrants(row.credits), art: sharpStyleArt(row.art) }));
+    .map((row) => ({
+      id: row.id,
+      name: row.label,
+      credits: row.credits,
+      currants: styleCurrants(row.credits),
+      art: sharpStyleArt(row.art),
+      ...(row.labTier ? { labTier: row.labTier } : {}),
+    }))
+    .sort((a, b) => Number(Boolean(a.labTier)) - Number(Boolean(b.labTier))
+      || (a.labTier || 0) - (b.labTier || 0)
+      || a.credits - b.credits
+      || Number(a.id) - Number(b.id));
 }
 
 /**
@@ -57,6 +70,11 @@ export function stylePrice(style) {
   return style.currants ? `${Number(style.currants).toLocaleString('en-US')} currants` : 'Free';
 }
 
+/** #1366: Testers' Lab tier badge text for a Lab-unlocked style, or '' for a regular style. */
+export function styleLabBadge(style) {
+  return style?.labTier ? `Testers' Lab · Tier ${style.labTier}` : '';
+}
+
 /**
  * The page's Styles section: one card per style (its anchor `style-<id>`), the picture drawn from
  * the style's own @3x file at no more than its 1x size. `p` is the path from the page to the site root.
@@ -65,9 +83,12 @@ export function stylePrice(style) {
 export function stylesSection(classTsid, { p = '', esc }) {
   const styles = stylesOf(classTsid);
   if (!styles.length) return '';
-  const lead = styles.some((s) => s.currants)
-    ? 'Every style Upgrade and Change Style offer in Decorate, at the price the style picker asks. A style bought once stays yours.'
-    : 'Every style Upgrade and Change Style offer in Decorate, all free.';
+  const regular = styles.filter((s) => !s.labTier);
+  const labCount = styles.length - regular.length;
+  const labNote = labCount ? ` Includes ${labCount} ${labCount === 1 ? 'style' : 'styles'} unlocked free in The Testers' Lab.` : '';
+  const lead = regular.some((s) => s.currants)
+    ? `Every style Upgrade and Change Style offer in Decorate, at the price the style picker asks. A style bought once stays yours.${labNote}`
+    : `Every style Upgrade and Change Style offer in Decorate, all free.${labNote}`;
   const card = (s) => {
     const box = 96;
     const scale = Math.min(1, box / Math.max(s.art.w, s.art.h));
@@ -80,7 +101,9 @@ export function stylesSection(classTsid, { p = '', esc }) {
     // #1060: a lamp's card shows it lit, as a room draws it (js/lamp-lit.js), once it is in view.
     const lit = !moves && s.art.lit?.path ? litAttrs(s.art.lit, box, esc) : '';
     const badge = moves ? '<span class="cat-play-badge">Moves</span>' : lit ? '<span class="cat-play-badge cat-lit-badge">Lit</span>' : '';
-    return `<li id="style-${esc(s.id)}"><span class="ency-tile cat-style${moves ? ' cat-style-moves' : ''}"><span class="ency-tile-pic"><img class="ency-ic" src="${p}${esc(s.art.path)}" alt="" width="${w}" height="${h}" loading="lazy" decoding="async"${anim}${lit} />${badge}</span> <span class="ency-tile-name">${esc(s.name)}</span> <span class="ency-tile-sub">${esc(stylePrice(s))}</span></span></li>`;
+    const labBadge = styleLabBadge(s);
+    const labHtml = labBadge ? ` <span class="ency-tile-sub furn-lab-badge">${esc(labBadge)}</span>` : '';
+    return `<li id="style-${esc(s.id)}"><span class="ency-tile cat-style${moves ? ' cat-style-moves' : ''}${labBadge ? ' cat-style-lab' : ''}"><span class="ency-tile-pic"><img class="ency-ic" src="${p}${esc(s.art.path)}" alt="" width="${w}" height="${h}" loading="lazy" decoding="async"${anim}${lit} />${badge}</span> <span class="ency-tile-name">${esc(s.name)}</span> <span class="ency-tile-sub">${esc(stylePrice(s))}</span>${labHtml}</span></li>`;
   };
   return `<h3 id="styles">Styles</h3>
           <p>${esc(lead)}</p>

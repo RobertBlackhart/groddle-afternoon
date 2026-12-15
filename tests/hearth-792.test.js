@@ -14,12 +14,12 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { surfaceFrom, surfaceTop } from '../tools/furniture-upgrades/build.mjs';
-import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=de3498d9';
+import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=4c14cf75';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 import { FURNITURE_PLATS } from '../public/js/furniture-plats-data.js?v=c15fdb7d';
 import {
   INTERIOR, createHomeDecorState, extraSurfaceLines, placeFurniture, restLines, settleStacks, stackSurfaceAt, surfaceHeight,
-} from '../public/js/home-decor.js?v=de7e975f';
+} from '../public/js/home-decor.js?v=4c8b7fbd';
 
 const GSJS = join(process.env.HOME || '', 'Documents/glitch-audit/glitch-GameServerJS');
 const FLOOR = INTERIOR.floorY;

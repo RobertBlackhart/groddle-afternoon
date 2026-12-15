@@ -128,6 +128,13 @@ import { htmlToText } from '../html-text.js?v=6bbf4d1f';
 import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=1f136f8a';
 
 export const SOCIAL_STORE_KEY = 'groddle-social-drawer';
+/** #1361 Option A: optional Focus follows mouse (Chat <-> Game) device preference, off by default. */
+export const FOCUS_FOLLOWS_MOUSE_STORAGE_KEY = 'groddle.focusFollowsMouse';
+export const FOCUS_FOLLOWS_MOUSE_EVENT = 'groddle:focus-follows-mouse';
+export const FOCUS_FOLLOWS_MOUSE_DEFAULT = false;
+export const FOCUS_FOLLOWS_MOUSE_LABEL = 'Focus follows mouse';
+export const FOCUS_FOLLOWS_MOUSE_HINT = 'Move the pointer over chat to type, or over the game to walk, without clicking.';
+export const FOCUS_FOLLOWS_MOUSE_SHORT_HINT = 'Point over chat to type, or over the game to walk.';
 /** The drawer opens by default at this window width and up (the mock's 1440 rule). */
 export const OPEN_MIN_WIDTH = 1440;
 /** A time line goes into the scrollback when this long has passed since the line before. */
@@ -400,6 +407,169 @@ function storageOf() {
   }
 }
 
+/** PURE (#1361): stored Focus follows mouse value as boolean; anything else is the default (false). */
+export function parseFocusFollowsMouse(v) {
+  if (v === 'on' || v === true || v === '1' || v === 'true') return true;
+  if (v === 'off' || v === false || v === '0' || v === 'false') return false;
+  return FOCUS_FOLLOWS_MOUSE_DEFAULT;
+}
+
+export function loadFocusFollowsMouse(storage) {
+  try {
+    return parseFocusFollowsMouse(storage?.getItem(FOCUS_FOLLOWS_MOUSE_STORAGE_KEY) ?? null);
+  } catch {
+    return FOCUS_FOLLOWS_MOUSE_DEFAULT;
+  }
+}
+
+export function saveFocusFollowsMouse(on, storage) {
+  try {
+    storage?.setItem(FOCUS_FOLLOWS_MOUSE_STORAGE_KEY, on ? 'on' : 'off');
+  } catch {
+    /* private window or blocked storage */
+  }
+}
+
+/**
+ * #1361: Focus follows mouse setting for one window (tests pass a fake storage).
+ * Off by default; set() persists to localStorage, notifies onChange listeners, and dispatches
+ * `groddle:focus-follows-mouse`.
+ */
+export function createFocusFollowsMouse({ win = globalThis, storage } = {}) {
+  const store = storage !== undefined ? storage : storageOf();
+  let on = loadFocusFollowsMouse(store);
+  const listeners = new Set();
+  return {
+    get: () => on,
+    set(v) {
+      const next = Boolean(v);
+      if (next === on) return on;
+      on = next;
+      saveFocusFollowsMouse(on, store);
+      for (const fn of [...listeners]) {
+        try { fn(on); } catch (err) { console.error(err); }
+      }
+      try {
+        if (typeof win?.CustomEvent === 'function') {
+          win.dispatchEvent(new win.CustomEvent(FOCUS_FOLLOWS_MOUSE_EVENT, { detail: { on } }));
+        }
+      } catch { /* no window events in tests */ }
+      return on;
+    },
+    onChange(fn) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+  };
+}
+
+const focusFollowsSetting = createFocusFollowsMouse();
+export const focusFollowsMouseOn = () => focusFollowsSetting.get();
+export const setFocusFollowsMouse = (on) => focusFollowsSetting.set(on);
+export const onFocusFollowsMouseChange = (fn) => focusFollowsSetting.onChange(fn);
+export const focusFollowsMouse = focusFollowsSetting;
+
+const CHAT_INPUT_SELECTOR = '#local-chat-input, .classic-lower-input';
+const OTHER_EDITABLE_SELECTOR = 'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]), textarea, select, [contenteditable="true"], [contenteditable=""]';
+const BLOCKING_OVERLAY_SELECTOR = 'dialog[open], [aria-modal="true"], [role="dialog"], .glitch-modal:not([hidden]), .ctx-menu:not([hidden]), #verb-menu:not([hidden]), #pack-popover:not([hidden]), .count-pop:not([hidden]), .player-menu:not([hidden])';
+
+/** PURE (#1361): whether `el` is a primary chat input (#local-chat-input or Classic .classic-lower-input). */
+export function isChatInputElement(el) {
+  if (!el) return false;
+  if (typeof el.matches === 'function') return el.matches(CHAT_INPUT_SELECTOR);
+  return el.id === 'local-chat-input' || Boolean(el.classList?.contains?.('classic-lower-input'));
+}
+
+function isNodeHidden(node, win = globalThis) {
+  let cur = node;
+  while (cur) {
+    if (cur.hidden) return true;
+    if (cur.style?.display === 'none' || cur.style?.visibility === 'hidden') return true;
+    if (cur.classList?.contains?.('hidden')) return true;
+    cur = cur.parentElement || null;
+  }
+  if (typeof win?.getComputedStyle === 'function' && node?.nodeType === 1) {
+    try {
+      const cs = win.getComputedStyle(node);
+      if (cs?.display === 'none' || cs?.visibility === 'hidden') return true;
+    } catch { /* ignore in tests */ }
+  }
+  return false;
+}
+
+/** #1361: true when any modal, dialog, context menu, or start/loading overlay is open in `doc`. */
+export function hasBlockingOverlay(doc = globalThis.document, win = doc?.defaultView || globalThis) {
+  if (!doc) return false;
+  if (doc.body?.classList?.contains?.('is-booting')) return true;
+  const start = doc.getElementById?.('overlay');
+  if (start && !start.hidden && !start.classList?.contains?.('hidden') && !isNodeHidden(start, win)) return true;
+  const nodes = doc.querySelectorAll?.(BLOCKING_OVERLAY_SELECTOR) || [];
+  for (const n of nodes) {
+    if (!isNodeHidden(n, win)) return true;
+  }
+  return false;
+}
+
+/** PURE (#1361): true when a pointerenter event must be ignored (touch input or active drag). */
+export function isIgnoredHoverEvent(e, { isDragging = null } = {}) {
+  if (e?.pointerType === 'touch') return true;
+  if (e && typeof e.buttons === 'number' && e.buttons !== 0) return true;
+  if (typeof isDragging === 'function' && isDragging()) return true;
+  return false;
+}
+
+/**
+ * #1361: pointer entered the game canvas. When Focus follows mouse is enabled (not touch/dragging,
+ * no modal/dialog/overlay open, and focus is currently in a chat input or body/root), blur an active
+ * chat input and focus `canvas`.
+ */
+export function handleCanvasHoverFocus(e, {
+  canvas,
+  doc = canvas?.ownerDocument || globalThis.document,
+  win = doc?.defaultView || globalThis,
+  enabled = focusFollowsMouseOn,
+  isBlocked = null,
+  isDragging = null,
+} = {}) {
+  if (!canvas || !enabled?.()) return false;
+  if (isIgnoredHoverEvent(e, { isDragging })) return false;
+  if (isBlocked?.() || hasBlockingOverlay(doc, win)) return false;
+  const active = doc?.activeElement || null;
+  if (active === canvas) return false;
+  const inChat = isChatInputElement(active);
+  const inBody = !active || active === doc?.body || active === doc?.documentElement;
+  if (!inChat && !inBody) return false;
+  if (inChat) active.blur?.();
+  canvas.focus?.({ preventScroll: true });
+  return true;
+}
+
+/**
+ * #1361: pointer entered a chat input container/pane. When Focus follows mouse is enabled (not
+ * touch/dragging, no modal/dialog/overlay open, chat input is visible and enabled, and focus is not
+ * in another non-chat editable field), focus `input` (preserving G563 heldAtFocus in bindChatInput).
+ */
+export function handleChatHoverFocus(e, {
+  input,
+  doc = input?.ownerDocument || globalThis.document,
+  win = doc?.defaultView || globalThis,
+  enabled = focusFollowsMouseOn,
+  isBlocked = null,
+  isDragging = null,
+  canFocus = null,
+} = {}) {
+  if (!input || !enabled?.()) return false;
+  if (isIgnoredHoverEvent(e, { isDragging })) return false;
+  if (isBlocked?.() || hasBlockingOverlay(doc, win)) return false;
+  if (canFocus && !canFocus()) return false;
+  if (input.disabled || isNodeHidden(input, win)) return false;
+  const active = doc?.activeElement || null;
+  if (active === input) return false;
+  if (active && !isChatInputElement(active) && typeof active.matches === 'function' && active.matches(OTHER_EDITABLE_SELECTOR)) return false;
+  input.focus?.({ preventScroll: true });
+  return true;
+}
+
 /**
  * Mounts the drawer on `dock` (#local-chat-dock) inside `root` (#game-root).
  * `notifier` is js/notify.js's; `mode` 'solo' or 'online'; `canChat()` says whether "/"
@@ -436,6 +606,7 @@ export function mountSocialDrawer({
   height = () => globalThis.innerHeight || 0,
   playerMenu = null,
   contextMenu = () => null,
+  isDragging = null,
 } = {}) {
   if (typeof document === 'undefined' || !root || !dock || !notifier) return null;
   const online = mode === 'online';
@@ -918,6 +1089,16 @@ export function mountSocialDrawer({
   panel.append(head, status, tablist, view, compose);
   dock.prepend(rail, panel);
   if (!online) status.hidden = true;
+  // #1361: optional Focus follows mouse (default OFF) focuses the visible chat input when the pointer enters the chat pane.
+  const onChatPaneHover = (e) => handleChatHoverFocus(e, {
+    input,
+    doc: document,
+    win: globalThis,
+    isDragging,
+    canFocus: () => canChat() && !compose.hidden && (open || Boolean(dock.closest?.('[data-ui="classic"]'))),
+  });
+  panel.addEventListener('pointerenter', onChatPaneHover);
+  compose.addEventListener('pointerenter', onChatPaneHover);
 
   // —— State ——
   /** #223: the Activity search: open or not, and what it holds. */
@@ -2307,6 +2488,8 @@ export function mountSocialDrawer({
     /** Back from a conversation to the Chats list. */
     back: (opts) => back(opts),
     isOpen: () => open,
+    canChat: () => Boolean(canChat()),
+    isDragging: () => Boolean(isDragging?.()),
     open: (opts = {}) => setOpen(true, { chosen: true, ...opts }),
     close: (opts = {}) => setOpen(false, { chosen: true, ...opts }),
     toggle: () => setOpen(!open, { chosen: true }),

@@ -47,6 +47,10 @@ export const FALL_CUT_PX = 96;
 export const FALL_SINK_PX = 40;
 /** ...or this long after the drop began, whichever is first (ms). */
 export const FALL_MAX_MS = 900;
+/** Timeout guard for a chained drop that starts at the ceiling (FALL_ARRIVE_ABOVE above the floor). */
+export const FALL_CHAIN_MAX_MS = 1800;
+/** #1364: hard cap on consecutive chained floor drops (more than any Tower's floors; prevents loops). */
+export const MAX_FALL_CHAIN = 12;
 /**
  * On the floor below you come in through its ceiling, feet this far over its walk line (px:
  * the walk line to the ceiling, INTERIOR.floorY - INTERIOR.ceilingY 413, less the avatar's head
@@ -90,13 +94,25 @@ export function holeUnder(holes, x) {
 }
 
 /**
- * Whether this frame drops you through a hole: the hole, or null. `floor` is the house floor you
- * are on (0 the ground floor; null on a Tower floor or outside), `x` and `prevX` your room x now
+ * Whether this frame drops you through a hole: the hole, or null. `floor` is the house or Tower floor
+ * you are on (0 the ground floor / Tower lobby; null outside), `x` and `prevX` your room x now
  * and last frame (prevX null on the first frame in a room), `vx` your speed.
  */
 export function fallCheck({ floor, editing = false, busy = false, onGround = false, prevX = null, x, vx = 0, holes }) {
   if (!(Number(floor) > 0) || editing || busy || !onGround) return null;
   if (!Number.isFinite(prevX) || !Number.isFinite(x) || Math.abs(x - prevX) < WALK_EPS || !(Math.abs(Number(vx) || 0) >= WALK_EPS)) return null;
+  return holeUnder(holes, x);
+}
+
+/**
+ * #1364: whether arriving from a fall above chains straight through a hole aligned directly under
+ * landing room `x` on this upper floor. Returns that hole, or null (ground floor / Tower lobby,
+ * editing, busy, or at MAX_FALL_CHAIN stops cleanly).
+ */
+export function chainFallCheck({ floor, editing = false, busy = false, x, holes, chainDepth = 0 }) {
+  if (!(Number(floor) > 0) || editing || busy) return null;
+  const depth = Number(chainDepth);
+  if (!Number.isFinite(depth) || depth < 0 || depth >= MAX_FALL_CHAIN) return null;
   return holeUnder(holes, x);
 }
 
@@ -126,8 +142,8 @@ export function fallCut(hole, at) {
 }
 
 /** Whether the fall has gone far enough to change floors. */
-export function fallDone({ feetY, floorY, elapsedMs }) {
-  return feetY >= floorY + FALL_SINK_PX || elapsedMs >= FALL_MAX_MS;
+export function fallDone({ feetY, floorY, elapsedMs, maxMs = FALL_MAX_MS }) {
+  return feetY >= floorY + FALL_SINK_PX || elapsedMs >= maxMs;
 }
 
 /** Where you land on the floor below: the same room x, kept inside the walls ([left, right] room x). */

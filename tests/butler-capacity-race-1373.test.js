@@ -9,8 +9,11 @@
  * - Game (`neighbours-mp.js` + `neighbours-mp-feature.js`):
  *   - `normalizeHomeView` preserves `packagesFull` / `messagesFull`.
  *   - `butlerVerbs()` disables `leavePackage` / `leaveMessage` when full with Glitch's reason.
- *   - `send()` holds `vb.busy = true` after `closeBox(false)` (and optional-cancel Escape/X) until
- *     `msg:butler_left` settles or refuses, eliminating the double-send race.
+ *   - #1373 Option A: Escape or X on the optional package note box cancels cleanly without sending,
+ *     leaves inventory untouched, clears `leaving` and `vb.busy`; explicit "Send without note"
+ *     button sends with `text: ''`.
+ *   - `send()` holds `vb.busy = true` after `closeBox(false)` until `msg:butler_left` settles or
+ *     refuses, eliminating the double-send race.
  *   - `msg:butler_left` clears `leaving` on refusal and updates full flags.
  *
  * Run: node --test tests/butler-capacity-race-1373.test.js
@@ -23,8 +26,8 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=01b510d7';
-import { VISITOR_BUTLER_TEXT as BT, normalizeHomeView } from '../public/js/neighbours-mp.js?v=d922a7bb';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=b7ee8408';
+import { VISITOR_BUTLER_TEXT as BT, normalizeHomeView } from '../public/js/neighbours-mp.js?v=6b3c8c8a';
 import { createInventory } from '../public/js/inventory.js?v=222eac99';
 import { FakeEl, Display, fakePixi } from './fake-scene.js';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
@@ -208,10 +211,14 @@ describe('#1373 client: butler full verbs, double-send busy lock, and refusal cl
     find('data-butler-leave').fire('click');
     assert.equal(prompts.length, 1);
     prompts[0].onChoice(true);
-    find('data-butler-skip').fire('click');
+    const skipBtn = find('data-butler-skip');
+    assert.ok(skipBtn, '"Send without note" button is shown beside the send button');
+    assert.equal(skipBtn.textContent, 'Send without note');
+    skipBtn.fire('click');
 
     // Immediately after sending (before msg:butler_left returns), vb.busy MUST remain true!
     assert.equal(sent.filter(([t]) => t === 'butler_leave').length, 1);
+    assert.equal(sent.find(([t]) => t === 'butler_leave')[1].text, '');
     assert.equal(session.butler.busy, true, 'vb.busy stays true while butler_leave is in flight');
     const verbsWhileBusy = Object.fromEntries(session.butlerVerbs().map((v) => [v.id, v]));
     assert.equal(verbsWhileBusy.mp_butler_leave_package.enabled, false);
@@ -231,6 +238,42 @@ describe('#1373 client: butler full verbs, double-send busy lock, and refusal cl
     assert.equal(verbsAfter.mp_butler_leave_message.enabled, false);
     assert.equal(verbsAfter.mp_butler_leave_message.reason, BT.messageFail);
     assert.equal(verbsAfter.mp_butler_leave_package.enabled, true);
+  });
+
+  it('#1373 Option A: Escape or X on the optional package note box cancels without sending or touching inventory', async () => {
+    currentView = makeView();
+    assert.equal(await session.visitHome(7), true);
+
+    // 1. Pressing Escape cancels cleanly.
+    assert.equal(session.runButler('mp_butler_leave_package'), true);
+    find('data-butler-leave').fire('click');
+    assert.equal(prompts.length, 1);
+    prompts[0].onChoice(true);
+    const shade = find('data-butler-shade');
+    assert.equal(shade.hidden, false, 'optional note box is open');
+    shade.fire('keydown', { key: 'Escape', stopPropagation() {} });
+
+    assert.equal(shade.hidden, true, 'note box closed on Escape');
+    assert.deepEqual(sent.filter(([t]) => t === 'butler_leave'), [], 'Escape does NOT send butler_leave');
+    assert.equal(engine.inv.apple, 5, 'inventory untouched on Escape');
+    assert.equal(session.butler.busy, false, 'vb.busy cleared on Escape');
+    assert.equal(said.at(-1), BT.packageNo);
+
+    // 2. Clicking the X close button also cancels cleanly.
+    assert.equal(session.runButler('mp_butler_leave_package'), true);
+    find('data-butler-leave').fire('click');
+    assert.equal(prompts.length, 2);
+    prompts[1].onChoice(true);
+    assert.equal(shade.hidden, false);
+    const closeBtn = body.all().find((e) => e.attrs['aria-label'] === 'Close' && e.attrs.class === 'keys-close');
+    assert.ok(closeBtn, 'X close button exists');
+    closeBtn.fire('click');
+
+    assert.equal(shade.hidden, true, 'note box closed on X click');
+    assert.deepEqual(sent.filter(([t]) => t === 'butler_leave'), [], 'X click does NOT send butler_leave');
+    assert.equal(engine.inv.apple, 5, 'inventory untouched on X click');
+    assert.equal(session.butler.busy, false, 'vb.busy cleared on X click');
+    assert.equal(said.at(-1), BT.packageNo);
   });
 
   it('clears leaving on msg:butler_left refusal', () => {

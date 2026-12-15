@@ -13,11 +13,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FURNITURE_UPGRADES as CATALOG_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades.js?v=3984e060';
-import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=de3498d9';
+import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=4c14cf75';
 import { SNAP_FRAME_UPGRADES } from '../public/js/snap-frame.js?v=74b8dfd1';
 import { REFRIGERATOR_UPGRADES } from '../public/js/refrigerator.js?v=064b6f87';
 import { MADE_CASE, TROPHY_CASE_STYLES, TROPHY_CASE_UPGRADES } from '../public/js/trophy-case-styles.js?v=e411193a';
-import { stylePrice, stylesOf } from '../tools/catalog/styles.mjs';
+import { hiddenCatalogUpgradeTier } from '../public/js/tester-lab.js?v=af7086e0';
+import { styleLabBadge, stylePrice, stylesOf } from '../tools/catalog/styles.mjs';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, 'public', p), 'utf8');
@@ -60,17 +61,34 @@ describe('I431: every piece of furniture and all its styles', () => {
     assert.match(page, new RegExp(`their ${n.toLocaleString('en-US')} styles`));
   });
 
-  it('leaves out the styles Tiny Speck hid from the picker, and says how many', () => {
-    let hidden = 0;
+  it('shows all 46 Testers\' Lab styles (21 hidden catalog Tiers 1-2 and 25 uncataloged Tiers 3-4) with tier badges', () => {
+    let labTotal = 0;
+    const byTier = { 1: 0, 2: 0, 3: 0, 4: 0 };
     for (const [cls, def] of Object.entries(FURNITURE_UPGRADES)) {
       for (const [id, row] of Object.entries(def.upgrades)) {
         if (row.visible) continue;
-        hidden += 1;
-        assert.ok(!page.includes(`/items/${cls}/#style-${id}"`), `${cls} ${id} is hidden`);
+        const tier = Number(row.labTier) || hiddenCatalogUpgradeTier(cls, id) || 0;
+        assert.ok(tier >= 1 && tier <= 4, `${cls} ${id} has Lab tier 1..4`);
+        labTotal += 1;
+        byTier[tier] += 1;
+        const badge = `Testers' Lab · Tier ${tier}`;
+        const href = `../../encyclopedia/items/${cls}/#style-${id}"`;
+        const found = cards.filter((c) => c.html.includes(`href="${href}`));
+        assert.equal(found.length, 1, `${cls} ${id} (${row.name}) on /encyclopedia/furniture/`);
+        assert.ok(found[0].html.includes(`<span class="ency-tile-sub furn-lab-badge">${badge}</span>`), `${cls} ${id}: gallery badge ${badge}`);
+        const itemPage = read(`encyclopedia/items/${cls}/index.html`);
+        const at = itemPage.indexOf(`<li id="style-${id}">`);
+        assert.ok(at > 0, `${cls} ${id} on item page`);
+        const li = itemPage.slice(at, itemPage.indexOf('</li>', at));
+        assert.ok(li.includes(`<span class="ency-tile-sub furn-lab-badge">${badge}</span>`), `${cls} ${id}: item page badge ${badge}`);
       }
     }
-    assert.ok(hidden > 0);
-    assert.match(page, new RegExp(`Tiny Speck hid ${hidden} styles from the style picker`));
+    assert.equal(labTotal, 46);
+    assert.equal(byTier[1] + byTier[2], 21, '21 hidden Tiny Speck catalog styles in Tiers 1 & 2');
+    assert.equal(byTier[3] + byTier[4], 25, '25 uncataloged Lab styles in Tiers 3 & 4');
+    assert.equal(styleLabBadge({ labTier: 3 }), "Testers' Lab · Tier 3");
+    assert.equal(styleLabBadge({ labTier: 0 }), '');
+    assert.match(page, new RegExp(`${labTotal} bonus styles are unlocked in The Testers' Lab`));
   });
 
   it('gives every piece a group: its plain piece first, how to get it, and the trophy cases once', () => {

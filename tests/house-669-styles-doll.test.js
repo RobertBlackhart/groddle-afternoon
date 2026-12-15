@@ -63,10 +63,17 @@ describe('#669 the styles Osprey looked for are in the style picker', () => {
 });
 
 describe('#669 every furniture page lists its styles (tools/catalog/styles.mjs)', () => {
-  it('stylesOf is the picker\'s list without the plain piece, priced as the picker prices', () => {
+  it('stylesOf is the picker\'s list without the plain piece, priced as the picker prices, plus Testers\' Lab styles', () => {
     for (const cls of Object.keys(FURNITURE_UPGRADES)) {
       const picker = listUpgrades({ classTsid: cls }, '').filter((r) => r.id !== '0' && r.art);
-      assert.deepEqual(stylesOf(cls).map((s) => s.id), picker.map((r) => r.id), cls);
+      const all = listUpgrades({ classTsid: cls }, '', { labTier: 4 })
+        .filter((r) => r.id !== '0' && r.art)
+        .sort((a, b) => Number(Boolean(a.labTier)) - Number(Boolean(b.labTier))
+          || (a.labTier || 0) - (b.labTier || 0)
+          || a.credits - b.credits
+          || Number(a.id) - Number(b.id));
+      assert.deepEqual(stylesOf(cls).filter((s) => !s.labTier).map((s) => s.id), picker.map((r) => r.id), cls);
+      assert.deepEqual(stylesOf(cls).map((s) => s.id), all.map((r) => r.id), cls);
       for (const s of stylesOf(cls)) assert.equal(s.currants, styleCurrants(s.credits));
     }
     assert.equal(stylePrice({ currants: 0 }), 'Free');

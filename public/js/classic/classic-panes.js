@@ -27,6 +27,7 @@
 import { uiState, onUiModeChange, readUiCache, writeUiCache } from './ui-mode.js?v=08d34674';
 import { classicArtUrl } from './classic-art.js?v=37201593';
 import { CHAT_MAX_CHARS, bindChatInput } from '../ui/chat-input.js?v=5c0cf06e';
+import { handleChatHoverFocus } from '../ui/social-drawer.js?v=57f80b06';
 import { pressLeavesKeys, reconcileChildren } from '../ui/keyed-nodes.js?v=9ab4de5c';
 
 /** The tabs that are the bottom pane, not a pane above it. */
@@ -171,6 +172,16 @@ export function installClassicPanes({ doc = globalThis.document, win = globalThi
   });
   // As the drawer's log: selecting words here leaves the arrow keys with the avatar.
   pressLeavesKeys(lowerLog, { doc });
+  // #1361: optional Focus follows mouse focuses the Classic lower pane's chat input on hover when visible.
+  const onLowerHover = (e) => handleChatHoverFocus(e, {
+    input: lowerInput,
+    doc,
+    win,
+    isDragging: () => Boolean(d.isDragging?.()),
+    canFocus: () => classic() && lower.style.display !== 'none' && (typeof d.canChat === 'function' ? d.canChat() : true),
+  });
+  lower.addEventListener('pointerenter', onLowerHover);
+  lowerForm.addEventListener('pointerenter', onLowerHover);
   lower.append(divider, lowerHead, lowerLog, lowerForm);
   dock.append(lower);
   added.push(lower);

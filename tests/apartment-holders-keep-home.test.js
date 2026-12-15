@@ -48,13 +48,13 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 
 const { normalizePlayerSave } = await import('../public/js/player-save.js?v=e3241451');
 const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=93718225');
-const { normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=de7e975f');
-const { BALCONY_BED } = await import('../public/js/home-cultivation.js?v=d111f958');
-const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=8ac3a80e');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=c60ea29f');
+const { normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=4c8b7fbd');
+const { BALCONY_BED } = await import('../public/js/home-cultivation.js?v=44f49f22');
+const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=741377fe');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=05f9dd1d');
 const { homeTowerFeature } = await import('../public/js/features/home-tower-feature.js?v=36da907f');
 const { createGarden } = await import('../public/js/garden.js?v=968192cc');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=269fa703');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=14f6528f');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;
@@ -310,8 +310,8 @@ describe('solo: through the apartment door, then home (the game\'s own features)
     assert.equal('storage' in r.homesInside.apartment, false, 'the apartment saves no storage of its own');
   });
 
-  it('the balcony has its default garden: Glitch\'s 2 x 2 bed in its first spot, bare', () => {
-    assert.deepEqual(r.apartment.balcony.map((i) => [i.protoClass, i.rx]), [['proto_crop_garden_small', BALCONY_BED.spots[0].x]]);
+  it('the balcony has its default garden: Glitch\'s 2 x 2 bed in its front spot, bare', () => {
+    assert.deepEqual(r.apartment.balcony.map((i) => [i.protoClass, i.rx]), [['proto_crop_garden_small', BALCONY_BED.spots[1].x]]);
     for (const g of Object.values(r.apartment.balconyGardens)) {
       for (const p of Object.values(g.plots)) assert.equal(p.state, 'clean');
     }

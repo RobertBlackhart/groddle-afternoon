@@ -780,7 +780,7 @@ export const FURNITURE_CATALOG = Object.freeze({
   "furniture_painting": {
     "classTsid": "furniture_painting",
     "label": "Painting",
-    "desc": "",
+    "desc": "Framed classic portrait. For Glitch's other 7 paintings, craft a Wall Decoration and use Change Style.",
     "baseCost": 0,
     "placementSet": [
       "wall"

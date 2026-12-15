@@ -10,9 +10,9 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { PAINTING_ART, PAINTING_CLASS, PAINTING_OFFER } from '../public/js/furniture-painting.js?v=51edf6f2';
+import { PAINTING_ART, PAINTING_CLASS, PAINTING_DESC, PAINTING_OFFER } from '../public/js/furniture-painting.js?v=7fcee232';
 import { SNAP_FRAME_OFFER } from '../public/js/snap-frame.js?v=74b8dfd1';
-import { FURNITURE_CATALOG, FURNITURE_STORE } from '../public/js/homes-catalog.js?v=de3498d9';
+import { FURNITURE_CATALOG, FURNITURE_STORE } from '../public/js/homes-catalog.js?v=4c14cf75';
 import {
   createHomeDecorState,
   flipFurniture,
@@ -20,11 +20,11 @@ import {
   pickUpFurniture,
   placeFurniture,
   snapPlacement,
-} from '../public/js/home-decor.js?v=de7e975f';
+} from '../public/js/home-decor.js?v=4c8b7fbd';
 import { furniturePane } from '../public/js/ui/home-builder.js?v=62ef89c1';
 import { layoutPack, stackMaxOf, takesNoSlot } from '../public/js/pack-slots.js?v=89cbfd4d';
 import { vendorBuy } from '../public/js/vendor.js?v=d97e6f86';
-import { HOUSE_FURNISHINGS } from '../public/js/old-house-storage.js?v=60f4f313';
+import { HOUSE_FURNISHINGS } from '../public/js/old-house-storage.js?v=1960a643';
 import { HIRES_ICONS } from '../public/js/icon-hires.js?v=20097cbb';
 import { buildCatalog, readInventory, staleOverrideNotes } from '../tools/catalog/build.mjs';
 import { loadWhyNot } from '../tools/catalog/why-not.mjs';
@@ -48,6 +48,11 @@ describe('#1312 (I321/G683): Painting (furniture_painting)', () => {
     const def = FURNITURE_CATALOG[PAINTING_CLASS];
     assert.ok(def, 'furniture_painting is in FURNITURE_CATALOG');
     assert.equal(def.label, 'Painting');
+    assert.equal(def.desc, PAINTING_DESC);
+    assert.equal(PAINTING_OFFER.desc, PAINTING_DESC);
+    assert.match(PAINTING_DESC, /Wall Decoration/);
+    assert.match(PAINTING_DESC, /Change Style/);
+    assert.doesNotMatch(PAINTING_DESC, /[—–]/, 'no em-dashes or en-dashes in Painting hint');
     assert.equal(def.slot, 'wall');
     assert.deepEqual(def.placementSet, ['wall']);
     assert.equal(def.canFlip, false);

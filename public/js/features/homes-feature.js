@@ -111,7 +111,7 @@ import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround,
 import { hasFloorLineAt, restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=141122f4';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=a93cc3f0';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=c99b5b6d';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=a77fc388';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=6ffdfe97';
 import { createCountChooser } from '../ui/count-chooser.js?v=b8570511';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
@@ -124,7 +124,7 @@ import {
   CULTIVATION_CLASSES,
   FURNITURE_CATALOG,
   FURNITURE_STORE,
-} from '../homes-catalog.js?v=de3498d9';
+} from '../homes-catalog.js?v=4c14cf75';
 import {
   INTERIOR,
   PLAT_UNDER_ALLOWANCE,
@@ -185,12 +185,12 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=de7e975f';
+} from '../home-decor.js?v=4c8b7fbd';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=f41256c5';
-import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=60f4f313';
+import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=1960a643';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../refrigerator.js?v=064b6f87';
-import { FALL_ARRIVE_ABOVE, cutFloorLines, FALL_THROUGH, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=3d768959';
+import { FALL_ARRIVE_ABOVE, FALL_CHAIN_MAX_MS, FALL_MAX_MS, cutFloorLines, FALL_THROUGH, chainFallCheck, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=5341105a';
 import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=3984e060';
 import { LONG_PRESS_MS, LONG_PRESS_SLOP, ECHO_MS, createContextMenu } from '../ui/context-menu.js?v=fa5ba5ce';
 import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=6c3c6a8d';
@@ -219,6 +219,7 @@ import {
   BALCONY_TEXT,
   BOG_CELLAR_BED,
   bogCellarGarden,
+  balconySpotAt,
   balconySpotDepth,
   balconySpotY,
   freeBalconySpots,
@@ -268,7 +269,7 @@ import {
   removeCultivation,
   removeDropTable,
   towerItem,
-} from '../home-cultivation.js?v=d111f958';
+} from '../home-cultivation.js?v=44f49f22';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 // Ours (Austin 2026-12-12, simplified Nudgery plan): undo, redo and the readout for everyone; the grid,
 // guides, nudging and swapping with Nudgery II (js/home-arrange.js, js/nudgery.js, js/home-arrange-ui.js).
@@ -302,7 +303,7 @@ import {
   swapFurniture,
   swapTargetAt,
   toggleGrid,
-} from '../home-arrange.js?v=f4f73412';
+} from '../home-arrange.js?v=58c32964';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { FINE_TOUCH_TEACHES, STEWARD_TEACHES, hasFineTouch, hasSteward } from '../nudgery.js?v=721329e6';
 // Ours (Austin 2026-12-12, simplified Nudgery plan): Nudgery III, Steward's tools in Decorate (js/home-steward.js).
@@ -324,12 +325,12 @@ import {
   tiltFurniture,
   togglePick,
   useLayout,
-} from '../home-steward.js?v=3d9348cd';
+} from '../home-steward.js?v=d9e1d42f';
 import { drawArrangeGrid, drawArrangeGuides, nudgePad, isTouchUi } from '../home-arrange-ui.js?v=e6491a8d';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
 import { SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, fitLayout, frameFit, framedSnapId, refreshFramedHolder, snapFrameGeometry } from '../snap-frame.js?v=74b8dfd1';
-import { PAINTING_OFFER } from '../furniture-painting.js?v=51edf6f2';
+import { PAINTING_OFFER } from '../furniture-painting.js?v=7fcee232';
 import { KEEPSAKE_CLASS, KEEPSAKE_ICON, KEEPSAKE_ITEM, KEEPSAKE_TEXT, STRING_CLASS, STRING_ITEM } from '../glitchmas-keepsake.js?v=d540a171';
 import { HALL_FURNITURE_CLASSES, LIBRARY_FURNITURE_CLASSES, hallFurnitureItem } from '../group-hall-furniture.js?v=79a83af8';
 import { HALL_SIDE_WALL, hallEndDoorAt, hallEndWalls, hallSwatchUrl, isHallPiece, lookPiecePrefix } from '../group-hall-style.js?v=d0fdbcb9';
@@ -339,12 +340,12 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=07724d8a';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=709599b2';
 import { fadeInNewNear } from '../poof-fade.js?v=6286d972';
-import { projectApi } from './street-jobs-feature.js?v=bfb25b09';
+import { projectApi } from './street-jobs-feature.js?v=78491da0';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=28f3658f';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=e57949f2';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=36da907f';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=925f1836';
-import { renderHomeLocation } from '../home-shot-render.js?v=a02a986e';
+import { renderHomeLocation } from '../home-shot-render.js?v=9e37a47f';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=2340558d';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=a8d2af54';
@@ -411,7 +412,7 @@ import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../lands
 import { payDrop } from './drops-feature.js?v=f95492b3';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
-import { STORAGE_TEXT, homeHeldCounts, storagePickupLock } from '../home-storage.js?v=48442580';
+import { STORAGE_TEXT, homeHeldCounts, storagePickupLock } from '../home-storage.js?v=e86ffca2';
 import {
   DOOR_CLASS,
   DOOR_JOB_PHASES,
@@ -443,7 +444,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=52c1cc04';
+} from '../home-floors.js?v=9b0200b7';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=ed5f7987';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -454,7 +455,7 @@ import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownS
 import { TESTER_LAB_FRAME_STYLES, testerLabUnlockedTier } from '../tester-lab.js?v=af7086e0';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=aefad180';
 import { YARD_WALL_DX } from '../yard-wander.js?v=77ae8787';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=f297ecd9';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=101a731f';
 import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=fb088973';
 import { lookOwnOrb } from '../sky-orb.js?v=8ebd3aff';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
@@ -477,9 +478,9 @@ import {
 } from '../bog-apartment.js?v=cb22e9a7';
 import { APT_DOOR, APT_LEFT_WALL_CLIP, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=dde1398c';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=b2eb401d';
-import { readVisitScene } from '../neighbours-mp.js?v=d922a7bb';
+import { readVisitScene } from '../neighbours-mp.js?v=6b3c8c8a';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
-import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=eb374165';
+import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=1f1dd926';
 import { copyIcon } from '../books.js?v=777bd6db';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -1001,6 +1002,14 @@ function houseFloorHere() {
   if (inHouse()) return 0;
   // #1064: an upper floor of the house names its floor (houseFloorScene); any other interior is not the house.
   if (scene?.room === 'interior' && scene.tower == null && Number(scene.houseFloor) > 0) return Number(scene.houseFloor);
+  return null;
+}
+
+/** #669 / #1364: upper floor you can fall through a hole from ({ kind: 'house'|'tower', floor }), else null. */
+function holeFloorHere() {
+  const house = houseFloorHere();
+  if (house > 0) return { kind: 'house', floor: house };
+  if (scene?.room === 'interior' && !scene.construction && Number(scene.tower) > 0) return { kind: 'tower', floor: Number(scene.tower) };
   return null;
 }
 
@@ -4979,8 +4988,15 @@ function drawCultivationMarkers(engine) {
 }
 
 function cultivationAt(x) {
-  let best = null;
   const st = activeCult();
+  if (isBalcony(st)) {
+    const spot = balconySpotAt(x - homeStreetLayout(st).houseX);
+    if (spot) {
+      const hit = st.items.find((item) => item.rx === spot.x);
+      if (hit) return hit;
+    }
+  }
+  let best = null;
   for (const item of st.items) {
     const d = Math.abs(cultivationWorldX(item, st) - x);
     if (d <= footprint(item.protoClass) && (!best || d < best.d)) best = { item, d };
@@ -5265,6 +5281,7 @@ function applyPour(engine, row, ds = null) {
   }
   engine.updateHud();
   engine.save();
+  publish(engine);
   engine.refreshHomeScene?.();
   return true;
 }
@@ -5978,6 +5995,7 @@ function applyYardStyle(engine, key) {
     : `Your yard is now ${result.label} (from your style library).`);
   engine.updateHud();
   engine.save();
+  publish(engine);
   engine.refreshHomeScene?.();
   publish(engine);
   return result;
@@ -6003,6 +6021,7 @@ function applyStreetStyle(engine, key) {
     : `Your street is now ${result.label} (from your style library).`);
   engine.updateHud();
   engine.save();
+  publish(engine);
   engine.refreshHomeScene?.();
   publish(engine);
   return result;
@@ -7018,12 +7037,14 @@ function cultivationPop(engine) {
   if (!item) return null;
   const def = cultivationDef(item.protoClass);
   const nudge = engine.learnedSkills.includes('nudgery_1');
+  const balconySwap = isBalcony(st) && st.items.length >= 2;
+  const canMove = nudge || balconySwap;
   const isTower = def.kind === 'tower';
   const wine = countItem(engine.inv, WOTD) > 0;
   const running = item.depleted && projectApi.inProgress(restoreJobId(item, st));
   const life = Math.round(lifespanMultiplier(item) * 100);
   const actions = [
-    { label: 'Nudge', disabled: !nudge, title: nudge ? 'Move it along the yard' : 'Needs the Nudgery skill', attrs: { 'data-home-action': 'nudge' }, onClick: () => { beginNudge(engine, item.id); carryBy = 'avatar'; pointer.inside = false; syncFloating(engine, true); ui?.builder?.place?.focus?.({ preventScroll: true }); } },
+    { label: balconySwap && !nudge ? 'Swap' : 'Nudge', disabled: !canMove, title: balconySwap && !nudge ? 'Swap spots with the other balcony planting' : nudge ? 'Move it along the yard' : 'Needs the Nudgery skill', attrs: { 'data-home-action': 'nudge' }, onClick: () => { beginNudge(engine, item.id); carryBy = 'avatar'; pointer.inside = false; syncFloating(engine, true); ui?.builder?.place?.focus?.({ preventScroll: true }); } },
     {
       label: 'Remove',
       disabled: item.endClass === TOWER_CHASSIS || running,
@@ -7826,6 +7847,7 @@ function placeAtPointer(engine, at) {
   destroyGhost();
   engine.updateHud();
   engine.save();
+  publish(engine);
   engine.refreshHomeScene?.();
   return result;
 }
@@ -7889,7 +7911,8 @@ function makeGhost(engine) {
       g.art = art;
     }
   } else {
-    const half = footprint(placing.protoClass);
+    const st = activeCult();
+    const half = isBalcony(st) ? BALCONY_BED.spots[0].half : footprint(placing.protoClass);
     const pad = new PIXI.Graphics();
     g.addChild(pad);
     g.pad = pad;
@@ -8057,18 +8080,18 @@ function updateGhost(engine) {
   const rawRx = Math.round(at.x - homeStreetLayout(st).houseX);
   const arranged = arrangeCultivationRx(engine, st, rawRx);
   const rx = arranged.swap ? arranged.swap.rx : arranged.rx;
-  arrangeLive = { lines: [], swapId: null, swapBox: null, cultLine: arranged.line };
+  arrangeLive = { lines: [], swapId: arranged.swap?.id ?? null, swapBox: null, cultLine: arranged.line };
   const fit = arranged.swap ? cultivationSwapFits(engine, st, arranged.swap) : placementCheck(st, placing.protoClass, rx, placing.moveId || null, { machines: yardMachinesFor(engine, st) });
   if (arranged.swap) {
-    const half = footprint(arranged.swap.protoClass);
+    const half = isBalcony(st) ? BALCONY_BED.spots[0].half : footprint(arranged.swap.protoClass);
     arrangeLive.swapBox = { x: cultivationWorldX(arranged.swap, st) - half, y: itemGroundY(st, arranged.swap) - 120, w: half * 2, h: 132 };
   }
   drawArrangeLive(engine);
   const ok = fit.ok;
   g.ok = ok;
-  // The balcony: what you carry shows in the middle of the free spot it would go in.
+  // The balcony: what you carry shows in the middle of the free spot it would go in (or the spot it would swap with).
   g.x = Number.isFinite(fit.spotX) ? fit.spotX + homeStreetLayout(st).houseX : rx + homeStreetLayout(st).houseX;
-  g.y = Number.isFinite(fit.spotX) ? itemGroundY(st, { rx: fit.spotX }) : yardGroundY(st);
+  g.y = Number.isFinite(fit.spotX) ? itemGroundY(st, { rx: fit.spotX }) : arranged.swap ? itemGroundY(st, arranged.swap) : yardGroundY(st);
   const edge = trayEdgeY(engine);
   const pin = cultivationPin(g.art?.height || 0, edge == null ? 0 : g.y - edge);
   // The pack marker's pale gold where it fits (drawPackMarker), red where not; a dark rim for the grass.
@@ -8196,7 +8219,7 @@ function moveDrag(engine, e) {
   const overTray = Boolean(ui?.builder?.trayHit(e.clientX, e.clientY));
   drag.over = overTray ? 'tray' : overCanvas(e) ? 'room' : null;
   // DecoratorBagUI: a placed piece dragged back over the bag is put away there.
-  const dropping = drag.source === 'room' && overTray;
+  const dropping = drag.source === 'room' && placing?.kind === 'furniture' && overTray;
   const tray = ui?.builder?.tray;
   if (tray && tray.classList.contains('is-drop-target') !== dropping) {
     tray.classList.toggle('is-drop-target', dropping);
@@ -8224,8 +8247,12 @@ function dragFitTip(e, engine) {
   if (drag && e && placing?.kind === 'furniture' && drag.over === 'room') return showWorldDropTip(yardGhost, true, e.clientX, e.clientY);
   if (!drag || !e || placing?.kind !== 'cultivation' || drag.over !== 'room') return showWorldDropTip('');
   const st = activeCult();
-  const fit = placementCheck(st, placing.protoClass, Math.round(pointer.x - homeStreetLayout(st).houseX), placing.moveId || null, { machines: yardMachinesFor(engine, st) });
-  showWorldDropTip(fit.ok ? '' : fit.msg || '', true, e.clientX, e.clientY);
+  const rawRx = Math.round(pointer.x - homeStreetLayout(st).houseX);
+  const arranged = arrangeCultivationRx(engine, st, rawRx);
+  const fit = arranged.swap
+    ? cultivationSwapFits(engine, st, arranged.swap)
+    : placementCheck(st, placing.protoClass, arranged.rx, placing.moveId || null, { machines: yardMachinesFor(engine, st) });
+  showWorldDropTip(arranged.swap && fit.ok ? '' : fit.ok ? '' : fit.msg || '', true, e.clientX, e.clientY);
 }
 
 function endDrag(engine, e, { cancelled = false, overTray = false } = {}) {
@@ -8803,11 +8830,20 @@ function arrangeFurnitureSpot(engine, spot) {
 
 /**
  * A carried cultivation's rx with the grid and guides (Nudgery II, not with Alt), and the cultivation a
- * drop would swap with (a nudged one let go over another). Returns { rx, line, swap }.
+ * drop would swap with (a nudged one let go over another; #1359: on apartment balconies, 2-slot swapping
+ * is free for everyone while still skipping grid/guides). Returns { rx, line, swap }.
  */
 function arrangeCultivationRx(engine, st, rx) {
   const out = { rx, line: null, swap: null };
-  if (!placing || placing.kind !== 'cultivation' || freeHand || !fineTouch(engine) || isBalcony(st)) return out;
+  if (!placing || placing.kind !== 'cultivation') return out;
+  if (isBalcony(st)) {
+    if (placing.moveId) {
+      const other = cultivationUnder(st, rx, placing.moveId);
+      if (other) out.swap = other;
+    }
+    return out;
+  }
+  if (freeHand || !fineTouch(engine)) return out;
   if (placing.moveId) {
     const other = cultivationUnder(st, rx, placing.moveId);
     if (other) {
@@ -10942,6 +10978,7 @@ function bindPointer(engine) {
         return;
       }
       if (press.kind === 'fixture') beginFixtureMove(engine, press.id);
+      else if (press.kind === 'cultivation') beginNudge(engine, press.id);
       else beginMove(engine, press.id, worldPoint(engine, { clientX: press.x, clientY: press.y }));
       if (!placing) {
         press = null;
@@ -11194,10 +11231,18 @@ function bindPointer(engine) {
         window.addEventListener('pointercancel', onPressUp, true);
       }
     } else {
+      const st = activeCult();
       const item = cultivationAt(p.x);
       selected = item ? { kind: 'cultivation', id: item.id } : null;
       drawCultivationMarkers(engine);
       renderBar(engine);
+      const canDragCult = item && e.button === 0 && (isBalcony(st) ? st.items.length >= 2 || engine.learnedSkills.includes('nudgery_1') : engine.learnedSkills.includes('nudgery_1'));
+      if (canDragCult) {
+        press = { kind: 'cultivation', id: item.id, x: e.clientX, y: e.clientY, pointerId: e.pointerId, dragging: false };
+        window.addEventListener('pointermove', onPressMove, true);
+        window.addEventListener('pointerup', onPressUp, true);
+        window.addEventListener('pointercancel', onPressUp, true);
+      }
     }
     publish(engine);
   }, true);
@@ -11892,7 +11937,7 @@ function floorDemo(engine) {
 let holeDemoDone = false;
 function holeDemo(engine) {
   const raw = String(engine.param('homeholedemo') || '');
-  if (!raw || holeDemoDone || !(houseFloorHere() > 0)) return;
+  if (!raw || holeDemoDone || !holeFloorHere()) return;
   holeDemoDone = true;
   const [style, at] = raw.split('@');
   const row = FALL_THROUGH.find((r) => String(r.upgradeId) === style);
@@ -12868,10 +12913,11 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
         background,
         platforms: background.platformsScreen,
         // tower_get_teleport_point (w - 150) from outside; the elevator (x 200) between floors.
-        // #1063: in from the Tower's top, under the top floor's hatch.
-        spawnX: opts.via === 'roof' ? towerRoofEntryX(v.tower, { floor, width }) : opts.via === 'elevator' ? TOWER_GEO.elevatorX + 70 : TOWER_GEO.arriveX,
+        // #1063: in from the Tower's top, under the top floor's hatch. #1364: through a floor hole at the same x.
+        spawnX: opts.via === 'hole' && arrivalX(opts.doorX) != null ? Math.max(80, Math.min(width - 80, Math.round(arrivalX(opts.doorX)))) : opts.via === 'roof' ? towerRoofEntryX(v.tower, { floor, width }) : opts.via === 'elevator' ? TOWER_GEO.elevatorX + 70 : TOWER_GEO.arriveX,
         floor,
         construction,
+        holes: !construction && floor > 0 ? floorHoles(floorDecorNow.placed, furnitureSize) : [],
         populate(eng) {
           const { PIXI } = eng;
           const layers = addFurnitureLayers(eng, 0);
@@ -13292,12 +13338,15 @@ function towerFloorScene(engine, floor) {
   const background = interiorBackground(engine, { construction, towerAbove });
   const width = interiorWidth(decor);
   const via = towerApi.takeFloorArrival();
+  const arriveX = floorArrivalX;
+  floorArrivalX = null;
   return {
     width,
     groundY: GROUND_Y,
     background,
     spawnFor(opts = {}) {
       if (opts.arrive === 'exact' && Number.isFinite(opts.spawnX)) return Math.max(80, Math.min(width - 80, opts.spawnX));
+      if (Number.isFinite(arriveX)) return Math.max(80, Math.min(width - 80, arriveX));
       // #1063: in from the Tower's top, under the top floor's hatch.
       if (via === 'roof') return towerRoofEntryX(towerApi.state(), { floor, width });
       if (homeX(engine) != null) return homeX(engine);
@@ -14866,18 +14915,57 @@ async function goToHouseFloor(engine, floor, x) {
   return true;
 }
 
-/** #669: the holes in the floor you stand on (room x), [] on the ground floor, a Tower floor or outside. */
+/** #1364: drop through a hole on a Tower upper floor to the floor below at the same x. */
+async function goToTowerFloor(engine, floor, x) {
+  const idx = Math.floor(Number(floor));
+  if (!Number.isInteger(idx) || idx < 0) return false;
+  floorArrivalX = Math.round(Number(x) || 0);
+  const ok = await towerApi.goToFloor(engine, idx, 'hole');
+  if (!ok) floorArrivalX = null;
+  return ok;
+}
+
+/** #669 / #1364: the holes in the floor you stand on (room x), [] on the ground floor, Tower lobby or outside. */
 function holesHere() {
-  const floor = houseFloorHere();
-  if (!floor) return [];
+  if (!holeFloorHere()) return [];
   return floorHoles(decor.placed, furnitureSize);
 }
 
+/** #669 / #1364: cut the current floor's walk line around `hole` and track the active drop. */
+function startHoleFall(engine, { kind, floor, hole, x, at, depth = 0, chained = false }) {
+  const room = scene?.background?.room;
+  const lines = scene?.background?.platformsScreen;
+  const p = engine?.player;
+  if (!lines || !p) return false;
+  const x0 = roomX0();
+  const cut = fallCut({ x1: x0 + hole.x1, x2: x0 + hole.x2 }, p.x);
+  holeFall = {
+    kind,
+    from: floor,
+    to: floor - 1,
+    depth,
+    chained,
+    // The room's inner walls as keepInsideWalls keeps them (every floor is as wide as the others).
+    walls: { left: (room?.innerLeft ?? 0) + 12, right: (room?.innerRight ?? interiorWidth(decor)) - 12 },
+    x: null,
+    at,
+    lines: lines.slice(),
+    entering: false,
+  };
+  lines.splice(0, lines.length, ...cutFloorLines(lines, cut.x1, cut.x2));
+  p.onGround = false;
+  holeLast = `${chained ? 'chaining' : 'falling'}:${kind === 'tower' ? 'tower:' : ''}${floor}@${Math.round(x)}`;
+  publish(engine);
+  return true;
+}
+
 /**
- * #669 (ours, Austin 2026-11-27): each frame in the house, walking onto a hole in an upper floor
+ * #669 / #1364 (ours): each frame in the house or Tower, walking onto a hole in an upper floor
  * (js/home-floor-holes.js FALL_THROUGH) cuts the walk line under you, so the avatar falls through
- * it with the game's own gravity; once the feet are under the floor, the floor below is entered as
- * a Door enters it (goToHouseFloor) and you come in through its ceiling at the same x, still falling.
+ * it with the game's own gravity; once the feet are under the floor, the floor below is entered
+ * (goToHouseFloor / goToTowerFloor) and you come in through its ceiling at the same x, still falling.
+ * If another fall-through rug sits aligned directly under the landing x, arriveFromFall chains straight
+ * through to the next floor down.
  */
 function stepHoleFall(engine, now) {
   const p = engine.player;
@@ -14889,31 +14977,33 @@ function stepHoleFall(engine, now) {
   }
   if (holeFall) {
     if (holeFall.entering) return;
-    if (!fallDone({ feetY: p.y, floorY: GROUND_Y, elapsedMs: now - holeFall.at })) return;
+    if (holeFall.at == null) holeFall.at = now;
+    if (!fallDone({ feetY: p.y, floorY: GROUND_Y, elapsedMs: now - holeFall.at, maxMs: holeFall.chained ? FALL_CHAIN_MAX_MS : FALL_MAX_MS })) return;
     holeFall.entering = true;
     const fall = holeFall;
     // Where the feet are now (you may have drifted a little in the air), kept inside the walls.
     fall.x = landingX(toRoom(p).x, fall.walls);
-    floorArrivalFall = { vy: Math.max(0, Number(p.vy) || 0) };
-    holeLast = `fell:${fall.from}->${fall.to}@${fall.x}`;
-    goToHouseFloor(engine, fall.to, fall.x).then((ok) => {
+    floorArrivalFall = { vy: Math.max(0, Number(p.vy) || 0), depth: (fall.depth || 0) + 1 };
+    holeLast = `fell:${fall.kind === 'tower' ? 'tower:' : ''}${fall.from}->${fall.to}@${fall.x}`;
+    const enterNext = fall.kind === 'tower' ? goToTowerFloor(engine, fall.to, fall.x) : goToHouseFloor(engine, fall.to, fall.x);
+    enterNext.then((ok) => {
       if (ok) return;
       // The floor below could not be entered: the floor closes again under you.
       floorArrivalFall = null;
-      holeLast = `failed:${fall.from}`;
+      holeLast = `failed:${fall.kind === 'tower' ? 'tower:' : ''}${fall.from}`;
       const lines = scene?.background?.platformsScreen;
       if (lines && fall.lines) lines.splice(0, lines.length, ...fall.lines);
       holeFall = null;
     });
     return;
   }
-  const floor = houseFloorHere();
+  const here = holeFloorHere();
   const x = toRoom(p).x;
   const prevX = holePrevX;
   holePrevX = x;
-  if (!floor) return;
+  if (!here) return;
   const hole = fallCheck({
-    floor,
+    floor: here.floor,
     editing: Boolean(mode || placing),
     busy: Boolean(engine.acting?.()),
     // #772: on the floor itself, not on a table or a bed standing over the hole.
@@ -14924,28 +15014,10 @@ function stepHoleFall(engine, now) {
     holes: holesHere(),
   });
   if (!hole) return;
-  const room = scene.background?.room;
-  const lines = scene.background?.platformsScreen;
-  if (!lines) return;
-  const x0 = roomX0();
-  const cut = fallCut({ x1: x0 + hole.x1, x2: x0 + hole.x2 }, p.x);
-  holeFall = {
-    from: floor,
-    to: floor - 1,
-    // The room's inner walls as keepInsideWalls keeps them (every floor is as wide as the others).
-    walls: { left: (room?.innerLeft ?? 0) + 12, right: (room?.innerRight ?? interiorWidth(decor)) - 12 },
-    x: null,
-    at: now,
-    lines: lines.slice(),
-    entering: false,
-  };
-  lines.splice(0, lines.length, ...cutFloorLines(lines, cut.x1, cut.x2));
-  p.onGround = false;
-  holeLast = `falling:${floor}@${Math.round(x)}`;
-  publish(engine);
+  startHoleFall(engine, { kind: here.kind, floor: here.floor, hole, x, at: now, depth: 0, chained: false });
 }
 
-/** #669: just in from a fall, the avatar comes in through the ceiling at its x and lands by gravity. */
+/** #669 / #1364: just in from a fall, the avatar comes in through the ceiling at its x and lands by gravity (or chains straight through an aligned hole). */
 function arriveFromFall(engine) {
   const fall = floorArrivalFall;
   floorArrivalFall = null;
@@ -14954,7 +15026,23 @@ function arriveFromFall(engine) {
   p.y = GROUND_Y - FALL_ARRIVE_ABOVE;
   p.vy = fall.vy;
   p.onGround = false;
+  holeScene = scene;
   holePrevX = null;
+  holeFall = null;
+  const here = holeFloorHere();
+  if (!here) return;
+  const x = toRoom(p).x;
+  const depth = Math.max(1, Math.floor(Number(fall.depth) || 1));
+  const hole = chainFallCheck({
+    floor: here.floor,
+    editing: Boolean(mode || placing),
+    busy: Boolean(engine.acting?.()),
+    x,
+    holes: holesHere(),
+    chainDepth: depth,
+  });
+  if (!hole) return;
+  startHoleFall(engine, { kind: here.kind, floor: here.floor, hole, x, at: null, depth, chained: true });
 }
 
 function doorVerbs(target, engine) {
@@ -15814,6 +15902,11 @@ export const homesFeature = {
     houseTryBase = null;
     houseFileFrom = typeof slice?.houseFile === 'string' && slice.houseFile ? slice.houseFile.slice(0, 2048) : null;
     floorArrivalX = null;
+    floorArrivalFall = null;
+    holeFall = null;
+    holeScene = null;
+    holePrevX = null;
+    holeLast = '';
     doorLast = '';
     aptDecor = slice?.apartment && typeof slice.apartment === 'object' ? normalizeHomeDecorState({ ...slice.apartment, ...apartmentDecorSeed() }) : null;
     aptCult = slice?.apartment?.balcony && typeof slice.apartment.balcony === 'object' ? createBalconyState(slice.apartment.balcony) : null;

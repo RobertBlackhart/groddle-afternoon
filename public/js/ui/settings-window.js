@@ -42,6 +42,7 @@ import { ROUTE_PREF_CHOICES, ROUTE_PREF_LABEL, routePref } from '../route-pref.j
 import { BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=d40d26b7';
 import { OTHER_MUSIC_LABEL } from '../other-music.js?v=f58af5e6';
 import { focusBack } from './focus-return.js?v=da190597';
+import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, focusFollowsMouse } from './social-drawer.js?v=57f80b06';
 
 export const SETTINGS_TITLE = 'Settings';
 
@@ -61,6 +62,7 @@ export const SETTINGS_HINTS = Object.freeze({
   needBubbles: 'What the nearest animals and trees need, without pointing.',
   streetMap: 'A small map in the corner. Shift+M.',
   zoomKeys: 'The - = and 0 keys zoom the world.',
+  focusFollowsMouse: FOCUS_FOLLOWS_MOUSE_SHORT_HINT,
   packing: Object.freeze({ tight: 'Empty slots move to the end.', fixed: 'Things stay where you put them, as in 2012.' }),
   routes: Object.freeze({ shortest: 'Takes the subway and the Moshi Moshi doors when quicker.', streets: 'For a stroll: no subway, no Moshi Moshi doors.' }),
   stick: 'Walk from wherever your thumb lands, low on the left.',
@@ -376,6 +378,13 @@ export function createSettingsWindow(doc, opts = {}) {
       const s = switchInput(doc, 'settings-zoom-keys-switch', label, opts.zoomKeys);
       draws.push(s.draw);
       box.append(settingRow(doc, { title: label, hint: SETTINGS_HINTS.zoomKeys, control: s.input, data: { zoomKeysControl: 'settings' } }));
+    }
+    // #1361 Option A: optional Focus follows mouse (Chat <-> Game), off by default, desktop only.
+    if (!phone) {
+      const setting = opts.focusFollowsMouse || focusFollowsMouse;
+      const s = switchInput(doc, 'settings-focus-follows-mouse', FOCUS_FOLLOWS_MOUSE_LABEL, setting);
+      draws.push(s.draw);
+      box.append(settingRow(doc, { title: FOCUS_FOLLOWS_MOUSE_LABEL, hint: SETTINGS_HINTS.focusFollowsMouse, control: s.input, data: { focusFollowsMouseControl: 'settings' } }));
     }
     if (phone) {
       // The stick's switch: the Menu's own (js/touch-controls.js keepFloatStickSwitch), pressed from here.

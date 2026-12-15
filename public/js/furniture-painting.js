@@ -17,7 +17,12 @@ export const PAINTING_CLASS = 'furniture_painting';
 export const PAINTING_ART = 'assets/sprites/furniture/furniture_painting.webp';
 
 /**
+ * Furniture Store and Item Info hint pointing players to Wall Decoration's 7 paintable styles (#1363).
+ */
+export const PAINTING_DESC = "Framed classic portrait. For Glitch's other 7 paintings, craft a Wall Decoration and use Change Style.";
+
+/**
  * Furniture Store offer (Decoration Mode). Priced at Wall Decoration's base_cost (350 currants),
  * matching SNAP_FRAME_OFFER (js/snap-frame.js). Store 23's FURNITURE_STORE.offers stays Tiny Speck's four.
  */
-export const PAINTING_OFFER = Object.freeze({ classTsid: PAINTING_CLASS, cost: 350 });
+export const PAINTING_OFFER = Object.freeze({ classTsid: PAINTING_CLASS, cost: 350, desc: PAINTING_DESC });

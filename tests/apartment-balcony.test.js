@@ -43,15 +43,15 @@ const {
   placementCheck,
   quoteYardExpansion,
   removeCultivation,
-} = await import('../public/js/home-cultivation.js?v=d111f958');
+} = await import('../public/js/home-cultivation.js?v=44f49f22');
 const { APARTMENT, APARTMENT_TSID } = await import('../public/js/apartment.js?v=93718225');
-const { BALCONY_CULT_TEXT, REMOVE_TEXT, cultivateModel, soilKeyMap, homesFeature, apartmentGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=c60ea29f');
+const { BALCONY_CULT_TEXT, REMOVE_TEXT, cultivateModel, soilKeyMap, homesFeature, apartmentGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=05f9dd1d');
 const { createGarden, harvestPlot, plotGivenBack, sowPlot, tickGarden, wetPlot } = await import('../public/js/garden.js?v=968192cc');
-const { mayTendBalcony } = await import('../public/js/neighbours-mp.js?v=d922a7bb');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=269fa703');
+const { mayTendBalcony } = await import('../public/js/neighbours-mp.js?v=6b3c8c8a');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=14f6528f');
 const { BAND_Z, depthZ } = await import('../public/js/item-bands.js?v=ef8603a4');
 const { gardenPartZ } = await import('../public/js/garden-view.js?v=3b210982');
-const { balconySpotDepth } = await import('../public/js/home-cultivation.js?v=d111f958');
+const { balconySpotDepth } = await import('../public/js/home-cultivation.js?v=44f49f22');
 const { patchesFeature, plotStill } = await import('../public/js/features/patches-feature.js?v=44e5ab97');
 
 after(() => {
@@ -133,7 +133,7 @@ describe('the balcony bed (pure: home-cultivation.js)', () => {
     assert.equal(isBalcony(st), true);
     assert.equal(BALCONY_BED.spots.length, 2);
     assert.equal(BALCONY_BED.gardenStyle, 'apartment_2');
-    assert.deepEqual(st.items.map((r) => [r.protoClass, r.rx]), [['proto_crop_garden_small', SPOT_A.x]]);
+    assert.deepEqual(st.items.map((r) => [r.protoClass, r.rx]), [['proto_crop_garden_small', SPOT_B.x]]);
     // Both spots lie on the balcony's dirt, left of its stone path, within the art.
     for (const s of BALCONY_BED.spots) assert.ok(s.x - s.half >= 60 && s.x + s.half <= APARTMENT.balcony.stepFrom, `spot ${s.x} on the bed`);
   });
@@ -157,8 +157,8 @@ describe('the balcony bed (pure: home-cultivation.js)', () => {
   it('draws each bed at its own spot\'s ground, for you and for a visitor', () => {
     const eng = homeEngine();
     enterApartment(eng);
-    assert.equal(homesFeature.cultivateAt('proto_patch', SPOT_B.x, eng).ok, true);
-    assert.equal(eng.gardens[0].opts.y, SPOT_A.y + 2);
+    assert.equal(homesFeature.cultivateAt('proto_patch', SPOT_A.x, eng).ok, true);
+    assert.equal(eng.gardens[0].opts.y, SPOT_B.y + 2);
     const view = {
       owner: { id: 7, name: 'Ada' },
       home: { owned: true, style: 'meadow' },
@@ -187,14 +187,14 @@ describe('the balcony bed (pure: home-cultivation.js)', () => {
   it('Cultivate sets a Patch (a tree grows in it) in the free spot, paying its iMG; then the bed is full', () => {
     const st = createBalconyState();
     const pc = rich();
-    const off = placementCheck(st, 'proto_patch', SPOT_A.x + 10);
+    const off = placementCheck(st, 'proto_patch', SPOT_B.x + 10);
     assert.equal(off.ok, false, 'the garden\'s spot is taken');
-    assert.equal(placementCheck(st, 'proto_rock_metal', SPOT_B.x).ok, false);
-    assert.equal(placementCheck(st, 'proto_crop_garden_medium', SPOT_B.x).ok, false, 'a medium garden does not fit the bed');
+    assert.equal(placementCheck(st, 'proto_rock_metal', SPOT_A.x).ok, false);
+    assert.equal(placementCheck(st, 'proto_crop_garden_medium', SPOT_A.x).ok, false, 'a medium garden does not fit the bed');
     assert.equal(placementCheck(st, 'proto_patch', 900).ok, false, 'not on the room floor');
-    const res = cultivate(st, pc, 'proto_patch', SPOT_B.x + 25, { now: 1, rng: () => 0 });
+    const res = cultivate(st, pc, 'proto_patch', SPOT_A.x + 25, { now: 1, rng: () => 0 });
     assert.equal(res.ok, true);
-    assert.equal(res.item.rx, SPOT_B.x, 'set in the middle of its spot');
+    assert.equal(res.item.rx, SPOT_A.x, 'set in the middle of its spot');
     assert.equal(pc.imagination, 1_000_000 - Math.round(1.15 * 400));
     const full = cultivationChoices(st, rich());
     assert.ok(full.every((r) => !r.canPlace && /balcony/i.test(r.reason)), 'no room left');
@@ -225,8 +225,8 @@ describe('the balcony in your apartment (homes-feature)', () => {
     assert.equal(g.opts.rows, 2);
     assert.equal(g.opts.gardenType, 'default');
     assert.equal(g.opts.detached, true);
-    assert.equal(g.opts.x, SPOT_A.x);
-    assert.equal(g.opts.y, SPOT_A.y + 2);
+    assert.equal(g.opts.x, SPOT_B.x);
+    assert.equal(g.opts.y, SPOT_B.y + 2);
     // Plant and water a plot, and it grows as any garden does.
     const plot = g.state.garden.plots['1-1'];
     const t0 = Date.now();
@@ -311,7 +311,7 @@ describe('the Cultivate shelf on the balcony', () => {
     let m = cultivateModel(eng);
     assert.equal(m.note, BALCONY_CULT_TEXT.note);
     assert.ok(m.tiles.every((t) => !t.disabled), 'one spot free');
-    assert.equal(homesFeature.cultivateAt('proto_patch', SPOT_B.x, eng).ok, true);
+    assert.equal(homesFeature.cultivateAt('proto_patch', SPOT_A.x, eng).ok, true);
     m = cultivateModel(eng);
     assert.equal(m.note, "Your balcony's bed is full. Remove something to grow something else.");
     assert.deepEqual(m.tiles.map((t) => [t.disabled, t.cost, t.title]), m.tiles.map(() => [true, 'Full', BALCONY_TEXT.full]));
@@ -334,7 +334,7 @@ describe('removing a balcony Patch with something growing in it', () => {
     const said = [];
     eng.scriptedDialogue = (d) => said.push(d.beats.map((b) => b.text).join(' '));
     enterApartment(eng);
-    assert.equal(homesFeature.cultivateAt('proto_patch', SPOT_B.x, eng).ok, true);
+    assert.equal(homesFeature.cultivateAt('proto_patch', SPOT_A.x, eng).ok, true);
     const st = homesFeature._state().aptCult;
     const patch = st.items.find((r) => r.protoClass === 'proto_patch');
     const key = soilKeyMap(st.items).get(patch.id)[0];
@@ -382,7 +382,7 @@ describe('giving up the apartment: the balcony goes back to its 2 x 2 garden, wh
     sowPlot(g.plots['1-1'], 'seed_spinach', t0); // seeds
     sowPlot(g.plots['2-1'], 'seed_onion', t0);
     g.plots['2-1'].state = 'crop'; // ripe
-    homesFeature.cultivateAt('proto_patch', SPOT_B.x, eng);
+    homesFeature.cultivateAt('proto_patch', SPOT_A.x, eng);
     const out = apartmentGiveBack(eng, { where: AT.label });
     assert.equal(out.plantings, 2, 'the garden and the Patch');
     const boxes = mbMod._movingBoxState().boxes;
@@ -399,7 +399,7 @@ describe('giving up the apartment: the balcony goes back to its 2 x 2 garden, wh
     const eng2 = homeEngine();
     homesFeature.restore({ ...homesFeature.save(), apartmentAt: AT }, eng2);
     enterApartment(eng2);
-    assert.deepEqual(homesFeature._state().aptCult.items.map((r) => [r.protoClass, r.rx]), [['proto_crop_garden_small', SPOT_A.x]]);
+    assert.deepEqual(homesFeature._state().aptCult.items.map((r) => [r.protoClass, r.rx]), [['proto_crop_garden_small', SPOT_B.x]]);
     assert.equal(eng2.gardens.length, 1);
     assert.ok(Object.values(eng2.gardens[0].state.garden.plots).every((p) => p.state === 'clean'), 'nothing sown');
   });
@@ -479,11 +479,12 @@ describe('the balcony bed in front draws over the one behind (item-bands.js dept
   it('the balcony draws each bed at its spot\'s depth: the garden and the Patch for you, and for a visitor', () => {
     const eng = homeEngine();
     enterApartment(eng);
-    assert.equal(homesFeature.cultivateAt('proto_patch', SPOT_B.x, eng).ok, true);
-    assert.deepEqual(eng.gardens[0].opts.depth, BACK, 'the garden in the first spot, behind');
+    assert.equal(homesFeature.cultivateAt('proto_patch', SPOT_A.x, eng).ok, true);
+    enterApartment(eng);
+    assert.deepEqual(eng.gardens.at(-1).opts.depth, FRONT, 'the garden in the front spot');
     const planned = patchesFeature._state().planned;
     assert.equal(planned.length, 1);
-    assert.deepEqual(planned[0].depth, FRONT, 'the Patch in the second spot, in front');
+    assert.deepEqual(planned[0].depth, BACK, 'the Patch in the rear spot, behind');
     const view = {
       owner: { id: 7, name: 'Ada' },
       home: { owned: true, style: 'meadow' },
