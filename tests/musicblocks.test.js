@@ -44,7 +44,7 @@ import {
   countItem,
   createInventory,
 } from '../public/js/inventory.js?v=222eac99';
-import { getVerbsFor } from '../public/content.js?v=d0b4d115';
+import { getVerbsFor } from '../public/content.js?v=47d78a49';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(here, '../public');

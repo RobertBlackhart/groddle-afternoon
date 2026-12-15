@@ -16,7 +16,7 @@ import {
   achievementConditionText,
   achievementConditionWordKey,
   isPlayerWords,
-} from '../public/js/achievements.js?v=ebbb37ff';
+} from '../public/js/achievements.js?v=52e128e5';
 import { ACHIEVEMENT_CONDITION_WORDS } from '../public/js/achievement-words.js?v=554a0963';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=222eac99';
 import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=17257581';

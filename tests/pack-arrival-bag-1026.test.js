@@ -18,10 +18,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { ITEM_CATALOG, addItem, ensureItem, isToolItem } from '../public/js/inventory.js?v=222eac99';
-import { PACK_CAPACITY, layoutPack, normalizePrefs } from '../public/js/pack-slots.js?v=23d94832';
+import { PACK_CAPACITY, layoutPack, normalizePrefs } from '../public/js/pack-slots.js?v=89cbfd4d';
 import { ARRIVAL_NAME_MS, BAG_LIT_MS, arrivalNote, bagArrivals, noteArrivalLine } from '../public/js/pack-arrivals.js?v=1b996635';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=d762db0b';
-import { DROP_TEXT } from '../public/js/drops-mp.js?v=9ba7488a';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=cfbb9afa';
+import { DROP_TEXT } from '../public/js/drops-mp.js?v=597196d9';
 import { completeLine } from '../public/js/trade.js?v=a7227dab';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

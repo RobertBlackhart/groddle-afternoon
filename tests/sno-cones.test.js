@@ -19,12 +19,12 @@ import {
   snoConeMelted,
   snoConeVerbLine,
 } from '../public/js/sno-cones.js?v=ee56fdb9';
-import { BEMOAN_VERB, snoConesFeature } from '../public/js/features/sno-cones-feature.js?v=905d8d6d';
+import { BEMOAN_VERB, snoConesFeature } from '../public/js/features/sno-cones-feature.js?v=23f45452';
 import {
   applyAchievementProgress,
   createAchievementState,
   seedAchievementNearCompletion,
-} from '../public/js/achievements.js?v=ebbb37ff';
+} from '../public/js/achievements.js?v=52e128e5';
 import { getGameDayKey } from '../public/js/game-day.js?v=8e8f5691';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=17257581';
 

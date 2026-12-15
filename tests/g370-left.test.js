@@ -33,7 +33,7 @@ import { BUFF_ICONS } from '../public/js/buff-triggers.js?v=e3eaf5d1';
 import { FEAT_BY_ID, UNWIRED_FEATS, WIRED_FEATS, featsInEpic } from '../public/js/solo-feats.js?v=a6222305';
 import { MP_ACTS, MP_ORDER, MP_PACE, mpGoals, reportFor } from '../public/js/feats-mp.js?v=29a8bb7f';
 import { featTable } from '../tools/build-realtime-feats.mjs';
-import { endComedian } from '../public/js/features/funpickle-feature.js?v=5f44c86b';
+import { endComedian } from '../public/js/features/funpickle-feature.js?v=e4da0217';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');

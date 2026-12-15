@@ -54,7 +54,7 @@
  * skips them); &newxpcard=<id> picks that card from an island hand.
  */
 
-import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=4053da3b';
+import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=d4132c4d';
 import { itemName } from '../item-names.js?v=ffd6ee66';
 import {
   BAGS_NEEDED,
@@ -199,7 +199,7 @@ import {
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { isPhoneDevice, phoneScreenFrame, safeAreaInsets, touchWords } from '../touch-controls.js?v=0bbc6974';
 import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=facad6ab';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=ed5f7987';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 
 export const NEWXP_FEATURE_ID = 'newxp';

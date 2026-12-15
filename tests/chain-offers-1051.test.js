@@ -10,14 +10,14 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { offerInRoom } from '../public/js/features/quest-instances-feature.js?v=fbcec6fd';
+import { offerInRoom } from '../public/js/features/quest-instances-feature.js?v=6cdc1e05';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=17257581';
 import { acceptOffer, normalizeQuestOfferState, questStatus, waitingOffers } from '../public/js/quest-offers.js?v=56c19e5f';
 import { createQuestState } from '../public/js/quests.js?v=d3bbce4c';
 import { ROOM_CHAIN_OFFERS, holdChainOffer, repairLostChainOffers } from '../public/js/chain-offers.js?v=dd90ecd4';
 import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { stageForQuest } from '../public/js/quest-rooms/gwendolyn.js?v=a5e0effb';
-import { cellStep } from '../public/js/quest-rooms/penalty.js?v=78bd5053';
+import { stageForQuest } from '../public/js/quest-rooms/gwendolyn.js?v=ad5e2a4d';
+import { cellStep } from '../public/js/quest-rooms/penalty.js?v=1bbe6b5e';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 

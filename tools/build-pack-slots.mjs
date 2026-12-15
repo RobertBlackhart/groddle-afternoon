@@ -37,13 +37,30 @@ export const OUT = join(root, 'public/js/pack-slots-data.js');
 /** The category tags the sort verbs specialize a bag for (bag_generic_gray.js 53-415). */
 export const SORT_TAGS = Object.freeze(['key', 'upgrade_card', 'compound', 'powder', 'earth', 'firebogproduct', 'advanced_resource', 'fiberarts', 'woodproduct', 'rock', 'metal', 'gem', 'herb', 'herb_seed', 'tincture', 'crop', 'seed', 'musicblock', 'emblem', 'drink', 'foodbonus', 'animalproduct', 'trantproduct']);
 
+/** Non-foods that inherit GSJS food parent (items/plank.js, *_bubble.js, egghunt_egg_*.js). */
+const FRIDGE_FOOD_EXCLUDED = new Set([
+  'plank',
+  'plain_bubble',
+  'blue_bubble',
+  'hard_bubble',
+  'tiny_bubble',
+  'egghunt_egg_1',
+  'egghunt_egg_2',
+  'egghunt_egg_3',
+  'egghunt_egg_4',
+  'egghunt_egg_5',
+]);
+
+/** Custom Groddle food/drink items without a GSJS file (pot-luck-feast.js, new-ur-party.js). */
+const FRIDGE_FOOD_EXTRA = ['harvest_stuffing', 'bubbly'];
+
 const flag = (text, name) => new RegExp(`^\\s*this\\.${name}\\s*=\\s*(1|true)\\s*;`, 'm').test(text);
 
 /** The generated module text for one GameServerJS checkout. */
 export function packSlotsSource(gsjs = GSJS) {
   const items = readItems(gsjs, readItemTags(gsjs));
   const stackmax = {};
-  const sets = { spice: [], compound: [], element: [], cubimal: [], tool: [], noBag: [], noSlot: [] };
+  const sets = { spice: [], compound: [], element: [], cubimal: [], tool: [], noBag: [], noSlot: [], fridgeFood: [] };
   const sortTags = Object.fromEntries(SORT_TAGS.map((t) => [t, []]));
   for (const it of items) {
     const text = readFileSync(join(gsjs, 'items', `${it.id}.js`), 'utf8');
@@ -58,10 +75,22 @@ export function packSlotsSource(gsjs = GSJS) {
     if (parents.includes('npc_cubimal_base')) sets.cubimal.push(it.id);
     if (it.tags.includes('tool')) sets.tool.push(it.id);
     if (it.tags.includes('no_bag')) sets.noBag.push(it.id);
+    if (
+      !FRIDGE_FOOD_EXCLUDED.has(it.id)
+      && (parents.includes('food')
+        || parents.includes('drink')
+        || it.tags.includes('food')
+        || it.tags.includes('drink')
+        || it.tags.includes('spice')
+        || it.tags.includes('cookie'))
+    ) {
+      sets.fridgeFood.push(it.id);
+    }
     for (const t of SORT_TAGS) if (it.tags.includes(t) && !it.tags.includes(`nobag_${t}`)) sortTags[t].push(it.id);
     const trophy = /^var is_trophy\s*=\s*true/m.test(text) || flag(text, 'is_trophy');
     if (trophy || parents.includes('furniture_base')) sets.noSlot.push(it.id);
   }
+  for (const id of FRIDGE_FOOD_EXTRA) if (!sets.fridgeFood.includes(id)) sets.fridgeFood.push(id);
   // Group the stackmax table by value so the module stays small.
   const byMax = {};
   for (const [id, max] of Object.entries(stackmax)) (byMax[max] ||= []).push(id);
@@ -90,6 +119,8 @@ export function packSlotsSource(gsjs = GSJS) {
     `export const NO_BAG_CLASSES = new Set(${JSON.stringify(sets.noBag.sort())});`,
     '/** Furniture and trophies: the source kept them in hidden bags, never in pack slots (items/bag.js:98-104). */',
     `export const NO_SLOT_CLASSES = new Set(${JSON.stringify(sets.noSlot.sort())});`,
+    '/** Food, drinks, produce, dairy, meat, spices and herbs accepted by the Refrigerator (I489 / #1329). */',
+    `export const FRIDGE_FOOD_CLASSES = new Set(${JSON.stringify(sets.fridgeFood.sort())});`,
     '',
     '/** Internal Sortitude: the classes each sort category takes (catalog_tags.js; bag.js:803-808 leaves out nobag_<tag>). */',
     'const SORT_TAG_GROUPS = {',

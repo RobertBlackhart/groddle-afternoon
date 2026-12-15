@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 import { GSJS_ITEMS, RULES, dropPickupReport, entryMatches, marksHold } from '../tools/items/drop-pickup-rules.mjs';
-import { NO_SLOT_CLASSES } from '../public/js/pack-slots-data.js?v=800f664c';
+import { NO_SLOT_CLASSES } from '../public/js/pack-slots-data.js?v=378c801d';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const skip = existsSync(GSJS_ITEMS) ? false : `needs tinyspeck's glitch-GameServerJS beside the game (${GSJS_ITEMS})`;
@@ -100,13 +100,13 @@ describe('every Glitch drop and pickup rule has an answer in the remake (R64)', 
 
 describe('the drop refusals this lane added (R64), as game.js asks them (packDropBlockReason)', () => {
   it('Hog-tied Piggy: Release is its way down (hogtied_piggy.js verbs.drop {state: null})', async () => {
-    const { animalHusbandryFeature } = await import('../public/js/features/animal-husbandry-feature.js?v=36ec805a');
+    const { animalHusbandryFeature } = await import('../public/js/features/animal-husbandry-feature.js?v=31e392a5');
     assert.equal(animalHusbandryFeature.packDropBlockReason('hogtied_piggy'), 'Use Release to set the Piggy down.');
     assert.equal(animalHusbandryFeature.packDropBlockReason('piglet'), null);
   });
 
   it('carved and lit pumpkins go down by Place; a plain one drops', async () => {
-    const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=1a87e533');
+    const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=b380445b');
     for (const cls of ['pumpkin_carved_1', 'pumpkin_carved_5', 'pumpkin_lit_1', 'pumpkin_lit_5']) {
       assert.equal(seasonsFeature.packDropBlockReason(cls), 'Use Place to set the pumpkin down.', cls);
     }
@@ -114,7 +114,7 @@ describe('the drop refusals this lane added (R64), as game.js asks them (packDro
   });
 
   it('Note Pole: Place is its way down (note_pole.js canDrop {ok: 0})', async () => {
-    const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=37b76e24');
+    const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=085d65bf');
     assert.equal(homeStreetMpFeature.packDropBlockReason('note_pole'), 'Use Place to set the Note Pole down.');
     assert.equal(homeStreetMpFeature.packDropBlockReason('note'), null);
   });

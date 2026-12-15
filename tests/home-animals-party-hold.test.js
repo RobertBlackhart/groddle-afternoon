@@ -23,8 +23,8 @@ import assert from 'node:assert/strict';
 
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
 import { startParty, PARTY_SPACES } from '../public/js/party-spaces.js?v=af80fcd3';
-import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=f7805f3f';
-import { animalMoodFeature, animalPlaceIsDepressing } from '../public/js/features/animal-mood-feature.js?v=989bd65f';
+import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=25b0938f';
+import { animalMoodFeature, animalPlaceIsDepressing } from '../public/js/features/animal-mood-feature.js?v=4c3de4b4';
 import { createAnimalState } from '../public/js/animals.js?v=50a5675d';
 
 const MOON = PARTY_SPACES.moon.streetTsid;

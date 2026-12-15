@@ -1580,11 +1580,11 @@ function newItemPage(n, ctx) {
           </ul>` : '';
   const based = n.basedOn ? `<h3>Drawn from</h3>
           ${P.tiles([P.tile(`item:${n.basedOn}`, { sub: 'Tiny Speck’s item, whose picture it shares' })])}` : '';
-  // #960: the looks Change Style gives it, each Tiny Speck's own piece, with its price.
+  // #960: the looks Change Style gives it (Trophy Case shares Tiny Speck's pieces; others use stylesSection).
   const styles = n.styles?.length ? `<h3>Styles</h3>
           <p>Change Style in Decorate dresses it as any of these. A style bought once stays yours.</p>
           <p><a href="${p}${FURNITURE_PAGE}#${esc(galleryAnchor(n.id))}">Every piece’s styles side by side</a>.</p>
-          ${P.tiles(n.styles.map((s) => P.tile(`item:${s.cls}`, { sub: s.currants ? `${fmt(s.currants)} currants` : 'Free' })))}` : '';
+          ${P.tiles(n.styles.map((s) => P.tile(`item:${s.cls}`, { sub: s.currants ? `${fmt(s.currants)} currants` : 'Free' })))}` : stylesSection(n.id, { p, esc });
   // #668: the "How do I…" guides that rely on it (guides.mjs covers: the Groddle Gazette's treehouse guide, idea I382).
   const how = howLinks(`item:${n.id}`, ency, p);
   const mates = ctx.newItems.filter((o) => o.entry === n.entry && o.id !== n.id);

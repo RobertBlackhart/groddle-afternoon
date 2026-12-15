@@ -27,7 +27,7 @@ import { WORD_FILTER } from '../public/js/word-filter-list.js?v=20da9845';
 import { VECTORS, wordFilterOutputs } from '../tools/build-word-filter.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { bagLabel } from '../public/js/bag-names.js?v=fb70e3f8';
-import { BAG_DEFS, PACK_CAPACITY, layoutPack, normalizePrefs, ownBagLabel, renameBag } from '../public/js/pack-slots.js?v=23d94832';
+import { BAG_DEFS, PACK_CAPACITY, layoutPack, normalizePrefs, ownBagLabel, renameBag } from '../public/js/pack-slots.js?v=89cbfd4d';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=222eac99';
 import { nameAnimal, namedAnimalLabel } from '../public/js/animal-husbandry.js?v=b328bbf7';
 import { kittyLabel, nameKitty } from '../public/js/heli-kitties.js?v=b9f1b132';

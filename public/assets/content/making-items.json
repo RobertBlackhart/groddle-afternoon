@@ -188,6 +188,19 @@
       "isTool": false,
       "source": "items/bag_furniture_cabinet.js"
     },
+    "bag_furniture_refrigerator": {
+      "label": "Refrigerator",
+      "namePlural": "Refrigerators",
+      "desc": "A roomy coldbox with 64 slots for food, drinks, and cooking ingredients. Keeps your kitchen staples neat and ready, and Change Style switches between five chilled looks.",
+      "baseCost": 2400,
+      "stackMax": 1,
+      "tags": [
+        "no_rube",
+        "furniture"
+      ],
+      "isTool": false,
+      "source": "ours (#1329, I489): js/refrigerator.js REFRIGERATOR_ITEM"
+    },
     "bag_furniture_sdb": {
       "label": "Storage Display Box",
       "namePlural": "Storage Display Boxes",

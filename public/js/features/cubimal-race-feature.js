@@ -103,7 +103,7 @@ import {
 import { cleanCopyTagOf } from '../copy-tags.js?v=65211884';
 import { packSlotFor } from '../pack-slot-qa.js?v=1d74bf2d';
 import { cubimalBattleLabel, cubimalBattleStats, cubimalTagName, cubimalTagWith } from '../cubimal-battle.js?v=21277139';
-import { standOnFeet } from '../sprite-feet.js?v=facad6ab';
+import { standOnFeet } from '../sprite-feet.js?v=ed5f7987';
 import { OBJECT_NAME_NEEDS_MSG, strippedNameNotice } from '../object-names.js?v=7bf96d88';
 
 export const CUBIMAL_RACE_FEATURE_ID = 'cubimal-race';

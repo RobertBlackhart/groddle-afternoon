@@ -12,8 +12,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FURNITURE_UPGRADES as CATALOG_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
+import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades.js?v=6e604c94';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=de3498d9';
 import { SNAP_FRAME_UPGRADES } from '../public/js/snap-frame.js?v=74b8dfd1';
+import { REFRIGERATOR_UPGRADES } from '../public/js/refrigerator.js?v=3e81a18f';
 import { MADE_CASE, TROPHY_CASE_STYLES, TROPHY_CASE_UPGRADES } from '../public/js/trophy-case-styles.js?v=e411193a';
 import { stylePrice, stylesOf } from '../tools/catalog/styles.mjs';
 
@@ -28,7 +30,7 @@ const group = (id) => groups.find((g) => g.id === id);
  * The pieces with styles: the catalog's furniture, the Snap Frame's sizes (I342, 2301ea6bd35: ours, styles of a
  * piece the catalog has none for) and the made Trophy Case (a home's own case offers the same styles).
  */
-const STYLED = [...Object.keys(CATALOG_UPGRADES), ...Object.keys(SNAP_FRAME_UPGRADES), MADE_CASE];
+const STYLED = [...Object.keys(CATALOG_UPGRADES), ...Object.keys(SNAP_FRAME_UPGRADES), ...Object.keys(REFRIGERATOR_UPGRADES), MADE_CASE];
 
 describe('I431: every piece of furniture and all its styles', () => {
   it('shows each style the picker offers exactly once, with its picture and its price', () => {
@@ -60,7 +62,7 @@ describe('I431: every piece of furniture and all its styles', () => {
 
   it('leaves out the styles Tiny Speck hid from the picker, and says how many', () => {
     let hidden = 0;
-    for (const [cls, def] of Object.entries(CATALOG_UPGRADES)) {
+    for (const [cls, def] of Object.entries(FURNITURE_UPGRADES)) {
       for (const [id, row] of Object.entries(def.upgrades)) {
         if (row.visible) continue;
         hidden += 1;

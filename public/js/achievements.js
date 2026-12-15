@@ -361,7 +361,7 @@ export function makingToolAchievementCounter(toolClassTsid) {
 }
 
 const FURNITURE_DECOS = Object.freeze(['furniture_roomdeco', 'furniture_ceilingdeco', 'furniture_walldeco', 'furniture_tabledeco']);
-const FURNITURE_CABINETS = Object.freeze(['bag_furniture_cabinet', 'bag_furniture_smallcabinet', 'bag_furniture_wallcabinet']);
+const FURNITURE_CABINETS = Object.freeze(['bag_furniture_cabinet', 'bag_furniture_smallcabinet', 'bag_furniture_wallcabinet', 'bag_furniture_refrigerator']);
 const FURNITURE_LAMPS = Object.freeze(['furniture_floorlamp', 'furniture_ceilinglamp', 'furniture_tablelamp', 'furniture_walllamp']);
 const FURNITURE_SEATS = Object.freeze(['furniture_stool', 'furniture_bench', 'furniture_sofa', 'furniture_armchair', 'furniture_chair', 'furniture_loveseat']);
 

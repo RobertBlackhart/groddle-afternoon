@@ -99,6 +99,7 @@ import { requireSite, sitePath } from './repos.mjs';
 import { tradeTable } from './build-realtime-trade.mjs';
 import { POT_LUCK_ITEMS } from '../public/js/pot-luck.js?v=e704c060';
 import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=e411193a';
+import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../public/js/refrigerator.js?v=3e81a18f';
 import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=77427d57';
 import { STUFFING, STUFFING_ITEM } from '../public/js/pot-luck-feast.js?v=971888be';
 import { obtainableItems } from './job-obtainable.mjs';
@@ -115,7 +116,7 @@ import { creditedMultiplayerQuests } from '../public/js/quests-mp.js?v=e697cec3'
 import { FURNITURE_STARTER_KIT } from '../public/js/homes-catalog.js?v=de3498d9';
 import { GIANTS } from '../public/js/shrines.js?v=c223e689';
 import { FOUR_LETTER_QUEST_ID } from '../public/js/four-letter-quest.js?v=9540cc6f';
-import { LEGALIZE_QUEST_ID } from '../public/js/legalize-it.js?v=aa5b6a11';
+import { LEGALIZE_QUEST_ID } from '../public/js/legalize-it.js?v=a01c6bad';
 import { GREEDY_STREET_SPIRIT_QUEST_ID, GREEDY_STREET_SPIRIT_REPEAT_ID } from '../public/js/greedy-street-spirit.js?v=b0ce2437';
 import { WINTER_WALK_QUEST_ID, WINTER_WALK_REPEAT_QUEST_ID } from '../public/js/winter-walk.js?v=2d2b2bac';
 import { SUMMERS_DAY_QUEST_ID, SUMMERS_DAY_REPEAT_QUEST_ID } from '../public/js/summers-day.js?v=bee956c1';
@@ -132,7 +133,7 @@ import { GIFT_BOX_OFFER } from '../public/js/gifts.js?v=b846501f';
 // #670: the classes a player keeps their own on shared ground (a note, a Still), which the site's house-floor move reads.
 // #927: the trades street scripts make with the player (Unnu Slight's dragon).
 import { streetRewardTransforms } from '../public/js/street-rewards.js?v=7fed7a86';
-import { KEPT_OWN } from '../public/js/drops-mp.js?v=9ba7488a';
+import { KEPT_OWN } from '../public/js/drops-mp.js?v=597196d9';
 import { BOOK_CLASS, BOOK_LIMITS } from '../public/js/books.js?v=0cee8629';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -204,7 +205,7 @@ export function unitValue(classTsid) {
   // A Book (ours, js/books.js; Austin 2026-12-12) has no price: a vendor never buys it (sellable false) and
   // nothing sells one. The ledger counts it as one Note, the least it is bound from (BOOK_BASE), so a gain
   // of one is cheap to the budget and never the fallback's 1,000 a Book read from Bookcase or pack.
-  const base = Number(ITEM_BASE_COSTS[classTsid] ?? POT_LUCK_ITEMS[classTsid]?.baseCost ?? (classTsid === STUFFING ? STUFFING_ITEM.baseCost : classTsid === MADE_CASE ? MADE_CASE_ITEM.baseCost : classTsid === BOOK_CLASS ? BOOK_BASE : 0)) || 0;
+  const base = Number(ITEM_BASE_COSTS[classTsid] ?? POT_LUCK_ITEMS[classTsid]?.baseCost ?? (classTsid === STUFFING ? STUFFING_ITEM.baseCost : classTsid === MADE_CASE ? MADE_CASE_ITEM.baseCost : classTsid === REFRIGERATOR_CLASS ? REFRIGERATOR_ITEM.baseCost : classTsid === BOOK_CLASS ? BOOK_BASE : 0)) || 0;
   return base > 0 ? Math.max(1, Math.round(base * BEST_HAGGLE)) : FALLBACK_VALUE;
 }
 

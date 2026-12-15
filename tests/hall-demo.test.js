@@ -27,10 +27,10 @@ import {
   hallDemoSite,
   hallLive,
   setHallDemo,
-} from '../public/js/hall-demo.js?v=b5b7bda9';
+} from '../public/js/hall-demo.js?v=af88efcf';
 import { mergeHalls, rowFromServer } from '../public/js/street-jobs-mp.js?v=96580fa5';
 import { hallUpgradeBegun } from '../public/js/group-hall-upgrades.js?v=89a8ef1e';
-import { oneClickChoice } from '../public/js/world-context-menu.js?v=347092d0';
+import { oneClickChoice } from '../public/js/world-context-menu.js?v=09ac29ff';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=65d1a9e3';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=af2b10ed';
 

@@ -132,12 +132,12 @@ import {
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=65b8faec';
 import { migrateClassValue } from '../tools.js?v=154f4859';
-import { playPotionBottle } from '../potion-bottle-fx.js?v=2436b053';
+import { playPotionBottle } from '../potion-bottle-fx.js?v=21628270';
 import { feedZone, placeRookBadge, unionBox } from '../rook-badge-place.js?v=e2bcbbaa';
 import { ROOK_STARS, stepStunStars, stunStarsState } from '../rook-stun-stars.js?v=62d5c3cb';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=62457266';
 import { publicStreet } from '../shared-street.js?v=fa289168';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=facad6ab';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=ed5f7987';
 import { makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 

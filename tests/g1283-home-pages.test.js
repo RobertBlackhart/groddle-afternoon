@@ -31,7 +31,7 @@ import {
 } from '../public/js/profiles.js?v=18014ef3';
 import { createMinnAccount } from '../public/js/minn-account.js?v=3da41bad';
 import { drawTower, markHomeStale, profilesFeature, profilesState, towerTick, uploadTower } from '../public/js/features/profiles-feature.js?fresh=g1283';
-import { renderHomeShot } from '../public/js/home-shot-render.js?v=98fddaad';
+import { renderHomeShot } from '../public/js/home-shot-render.js?v=5b362519';
 import { PUBLIC_HIDE, publicHidden, withPublicView } from '../public/js/public-picture.js?v=1a0b03fa';
 import { GAME_DIR, HAS_SITE, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

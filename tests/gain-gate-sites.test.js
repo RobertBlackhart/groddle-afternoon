@@ -22,11 +22,11 @@ import { runTransform } from '../public/js/item-transforms.js?v=8f50d2f6';
 import { applyTreePoison, performAntidotePour } from '../public/js/tree-poison.js?v=1a16bf31';
 import { createPlot, performPlotVerb } from '../public/js/patches.js?v=3c13baa6';
 import { doChore, neighbourById, normalizeNeighbourState } from '../public/js/neighbours.js?v=13f35acd';
-import { runVerb } from '../public/content.js?v=d0b4d115';
+import { runVerb } from '../public/content.js?v=47d78a49';
 import { applySetFree } from '../public/js/animal-set-free.js?v=6fcd8355';
 import { RESOURCE_SKILL_PACKAGES, createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=07c4b15a';
 import { room as topOfTree } from '../public/js/quest-rooms/top-of-tree.js?v=a9458e4e';
-import { room as esquibeth } from '../public/js/quest-rooms/esquibeth.js?v=98494c3e';
+import { room as esquibeth } from '../public/js/quest-rooms/esquibeth.js?v=950c331e';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

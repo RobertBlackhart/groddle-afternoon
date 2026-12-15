@@ -40,7 +40,7 @@
  * towerRoomItems, towerRoomGarden, towerRoomLast.
  */
 
-import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=4053da3b';
+import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=d4132c4d';
 import { addItem, countItem } from '../inventory.js?v=222eac99';
 import { getGameDayKey } from '../game-day.js?v=8e8f5691';
 import { DOOR_TEXT, doorKeyClass, insideBottomRect } from '../doors.js?v=c68aff30';
@@ -48,7 +48,7 @@ import { textureFromUrl } from '../textures.js?v=62457266';
 import { ROOM_15_TSID, TOWER_ROOM_HUB } from '../tower-rooms.js?v=4f1f6af7';
 import { anyTowerRoomByTsid as baseRoomByTsid } from '../tower-challenge-rooms.js?v=e415c8ca';
 import { midTowerRoomByTsid } from '../tower-mid-rooms.js?v=a550d8ac';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=facad6ab';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=ed5f7987';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 
 const anyTowerRoomByTsid = (tsid) => baseRoomByTsid(tsid) || midTowerRoomByTsid(tsid);

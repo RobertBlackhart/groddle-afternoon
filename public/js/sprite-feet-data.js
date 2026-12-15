@@ -264,6 +264,7 @@ export const SPRITE_FEET = Object.freeze({
   "assets/sprites/furniture/upgrades/bag_furniture_cabinet/669@3x.webp": [187,214,93.5,207.5],
   "assets/sprites/furniture/upgrades/bag_furniture_cabinet/689@3x.webp": [136,218,68,213],
   "assets/sprites/furniture/upgrades/bag_furniture_cabinet/702@3x.webp": [136,218,68,212.5],
+  "assets/sprites/furniture/upgrades/bag_furniture_refrigerator/9402.webp": [111,189,55.5,188],
   "assets/sprites/furniture/upgrades/bag_furniture_sdb/214@3x.webp": [67,75,33.5,59.5],
   "assets/sprites/furniture/upgrades/bag_furniture_sdb/215@3x.webp": [66,78,33,67.5],
   "assets/sprites/furniture/upgrades/bag_furniture_sdb/216@3x.webp": [67,75,33.5,60.5],

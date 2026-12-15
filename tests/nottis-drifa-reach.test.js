@@ -34,7 +34,7 @@ import { QUOIN_REACH_MOVES, quoinTouches } from '../public/js/quoins.js?v=fe52a9
 import { rockShapeSheet } from '../public/js/mining.js?v=cfbdcb80';
 import { getResourceNodeDef } from '../public/js/resource-nodes.js?v=07c4b15a';
 import { ecologyForStreet, planStreetPlacements, populationForStreet, rockSpawnPlan, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=c6805ad1';
-import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=68837cf2';
+import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=cd73ec1b';
 import { streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { placementRequests, streetEcology, streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';
 import { shippedArrivals } from '../tools/builder/calibrate.mjs';

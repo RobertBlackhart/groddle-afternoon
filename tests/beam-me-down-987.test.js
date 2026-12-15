@@ -48,9 +48,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
 const scenes = await import('../public/js/puzzle-scenes.js?v=5bb118a5');
 const { BEAM_ME_DOWN, beamAt, beamQuoins } = scenes;
-const { puzzleScenesFeature } = await import('../public/js/features/puzzle-scenes-feature.js?v=7c1b3edd');
-const { getVerbsFor } = await import('../public/content.js?v=d0b4d115');
-const { GLITCH_ONE_CLICK_DOORS, oneClickChoice } = await import('../public/js/world-context-menu.js?v=347092d0');
+const { puzzleScenesFeature } = await import('../public/js/features/puzzle-scenes-feature.js?v=f36d8220');
+const { getVerbsFor } = await import('../public/content.js?v=47d78a49');
+const { GLITCH_ONE_CLICK_DOORS, oneClickChoice } = await import('../public/js/world-context-menu.js?v=09ac29ff');
 
 function makeEngine() {
   const e = {

@@ -32,7 +32,7 @@
  */
 
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=ca499a4a';
-import { crownsMpTeleport, startCrowns } from './crowns-feature.js?v=b011a23e';
+import { crownsMpTeleport, startCrowns } from './crowns-feature.js?v=0c3b7058';
 
 export const GAME_TELEPORTER_FEATURE_ID = 'game-teleporter';
 export const GAME_TELEPORTER_CLASS = 'game_teleporter';

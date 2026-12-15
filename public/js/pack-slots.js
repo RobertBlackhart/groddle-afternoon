@@ -109,7 +109,7 @@ import {
   SPICE_CLASSES,
   STACKMAX,
   TOOL_CLASSES,
-} from './pack-slots-data.js?v=800f664c';
+} from './pack-slots-data.js?v=378c801d';
 import { bagLabel, canRenameBag, cleanBagName, renamedTo } from './bag-names.js?v=fb70e3f8';
 
 /** PC.as:48 pack_slots; items/bag.js:1. */
@@ -471,7 +471,8 @@ function isToolClass(cls, opts) {
 export function takesNoSlot(cls) {
   // G982: Pot's Cornucopia is a trophy for the house too (js/home-trophies.js), made, not in the GSJS list.
   // #1312 (I321/G683): Painting (items/furniture_painting.js, furniture_base) lives in furniture storage.
-  return NO_SLOT_CLASSES.has(cls) || cls === 'pots_cornucopia' || cls === 'furniture_painting';
+  // #1329 (I489): Refrigerator (js/refrigerator.js) is custom furniture and lives in furniture storage.
+  return NO_SLOT_CLASSES.has(cls) || cls === 'pots_cornucopia' || cls === 'furniture_painting' || cls === 'bag_furniture_refrigerator';
 }
 
 /** element_base: an element (element_red.js and its three siblings). */

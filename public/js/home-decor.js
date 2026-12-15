@@ -57,15 +57,16 @@ import {
   HOME_LIMITS,
   HOME_TEXTURE_CONFIGS,
 } from './homes-catalog.js?v=de3498d9';
-import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=127fbcfb';
+import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=6e604c94';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SHELF_LINES } from './shelf-lines-data.js?v=2300f440';
-import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=82185125';
+import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=5122eb5e';
 import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=154f4859';
-import { NO_BAG_CLASSES } from './pack-slots-data.js?v=800f664c';
+import { NO_BAG_CLASSES } from './pack-slots-data.js?v=378c801d';
 import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=6d03a615';
-import { isBagClass, stackMaxOf } from './pack-slots.js?v=23d94832';
+import { REFRIGERATOR_CLASS, REFRIGERATOR_DECOR } from './refrigerator.js?v=3e81a18f';
+import { isBagClass, stackMaxOf } from './pack-slots.js?v=89cbfd4d';
 import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=fb70e3f8';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=6ec5a886';
 import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=b1d85ba4';
@@ -285,6 +286,7 @@ const MAX_STORAGE_STACK = 999;
 export function furnitureDef(classTsid) {
   if (classTsid === HOUSE_RADIO_CLASS) return HOUSE_RADIO_DECOR;
   if (classTsid === KEEPSAKE_CLASS) return KEEPSAKE_DECOR; // G1375: the Glitchmas Tree keepsake (js/glitchmas-keepsake.js)
+  if (classTsid === REFRIGERATOR_CLASS) return REFRIGERATOR_DECOR; // #1329 / I489: Refrigerator (js/refrigerator.js)
   if (HALL_FURNITURE_DECOR[classTsid]) return HALL_FURNITURE_DECOR[classTsid]; // the Group Hall's own pieces (js/group-hall-furniture.js)
   if (LIBRARY_FURNITURE_DECOR[classTsid]) return LIBRARY_FURNITURE_DECOR[classTsid]; // the Library's (lane library408)
   return FURNITURE_CATALOG[classTsid] || (isTrophyDecor(classTsid) ? TROPHY_DECOR[classTsid] : null) || (isOldStorageDecor(classTsid) ? OLD_STORAGE_DECOR[classTsid] : null);
@@ -1081,7 +1083,7 @@ export function listPlaceable(state, inv = {}) {
   const out = [];
   // Trophies count from the one place that answers "which trophies do I own" (js/home-trophies.js, #876).
   const trophies = trophyHoldings({ storage: state.storage, inv });
-  for (const def of [...Object.values(FURNITURE_CATALOG), ...Object.values(TROPHY_DECOR), ...Object.values(OLD_STORAGE_DECOR), HOUSE_RADIO_DECOR, KEEPSAKE_DECOR, ...Object.values(HALL_FURNITURE_DECOR), ...Object.values(LIBRARY_FURNITURE_DECOR)]) {
+  for (const def of [...Object.values(FURNITURE_CATALOG), ...Object.values(TROPHY_DECOR), ...Object.values(OLD_STORAGE_DECOR), REFRIGERATOR_DECOR, HOUSE_RADIO_DECOR, KEEPSAKE_DECOR, ...Object.values(HALL_FURNITURE_DECOR), ...Object.values(LIBRARY_FURNITURE_DECOR)]) {
     const styles = storedStyles(state, def.classTsid);
     const trophy = isTrophyDecor(def.classTsid) ? trophies[def.classTsid] || { stored: 0, packed: 0 } : null;
     const stored = trophy ? trophy.stored : Math.max(0, (state.storage[def.classTsid] || 0) - styles.length);

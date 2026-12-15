@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { ROUTE_TEXT, createRouteState, isRide, planRoute, routeGraph, routeRides, subwayRides } from '../public/js/map-routes.js?v=c60a4dd5';
 import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=6cfeac34';
 import { DUBIOUS_BUFF, PAPERS_BADGE, TEXT, gateFor, gateRefusal, gateTerms } from '../public/js/subway.js?v=132d381e';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=b33205de';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=44f8c316';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=47a6bbe0';
 

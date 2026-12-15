@@ -28,6 +28,7 @@ import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MADE_CASE, MADE_CASE_ITEM, TROPHY_CASE_RECIPE } from './public/js/trophy-case-styles.js';
+import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM, REFRIGERATOR_RECIPE } from './public/js/refrigerator.js';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const GSJS =
@@ -546,6 +547,8 @@ export function buildCatalog(gsjs = GSJS) {
   for (const [key, row] of Object.entries(VERB_RECIPES)) catalog[key] = row;
   // #960 (ours): the made Trophy Case (js/trophy-case-styles.js), a Construction Tool recipe.
   catalog[MADE_CASE] = JSON.parse(JSON.stringify(TROPHY_CASE_RECIPE));
+  // #1329 / I489 (ours): the Refrigerator (js/refrigerator.js), a Construction Tool recipe.
+  catalog[REFRIGERATOR_CLASS] = JSON.parse(JSON.stringify(REFRIGERATOR_RECIPE));
 
   // Items: every recipe input/output + every included tool.
   const itemIds = new Set(INCLUDED_TOOLS);
@@ -557,6 +560,10 @@ export function buildCatalog(gsjs = GSJS) {
   for (const classTsid of [...itemIds].sort()) {
     if (classTsid === MADE_CASE) {
       items[classTsid] = { ...JSON.parse(JSON.stringify(MADE_CASE_ITEM)), isTool: false, source: 'ours (#960): js/trophy-case-styles.js MADE_CASE_ITEM' };
+      continue;
+    }
+    if (classTsid === REFRIGERATOR_CLASS) {
+      items[classTsid] = { ...JSON.parse(JSON.stringify(REFRIGERATOR_ITEM)), isTool: false, source: 'ours (#1329, I489): js/refrigerator.js REFRIGERATOR_ITEM' };
       continue;
     }
     const row = loadItem(classTsid, gsjs);

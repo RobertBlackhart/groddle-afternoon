@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildStreetView } from '../public/js/street-render.js?v=8d70bbab';
+import { buildStreetView } from '../public/js/street-render.js?v=5d9cd785';
 import {
   NO_SKY_HUBS,
   farLayerTint,

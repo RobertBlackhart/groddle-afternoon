@@ -74,6 +74,7 @@ import { NOTE_PICKUP_CLASSES } from '../public/js/ground-rules.js?v=1a4e6234';
 import { GREETING_LOCATIONS } from '../public/js/exploration.js?v=77831ddc';
 import { GENTLE_ISLAND_TSIDS } from '../public/js/newxp.js?v=31276f75';
 import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=e411193a';
+import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../public/js/refrigerator.js?v=3e81a18f';
 import { BOOK_CLASS, BOOK_ITEM } from '../public/js/books.js?v=0cee8629';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -148,6 +149,8 @@ export function tradeTable(gsjs = GSJS) {
   // #960 (ours): a made Trophy Case trades like any furniture; the case a claim gives (bag_trophycase_*,
   // tagged no_trade in GSJS and never in the pack) does not.
   tradeable[MADE_CASE] = { max: Math.max(1, Math.min(SLOT_MAX, MADE_CASE_ITEM.stackMax)), name: MADE_CASE_ITEM.label, plural: MADE_CASE_ITEM.namePlural };
+  // #1329 / I489 (ours): the Refrigerator trades like any furniture (js/refrigerator.js).
+  tradeable[REFRIGERATOR_CLASS] = { max: Math.max(1, Math.min(SLOT_MAX, REFRIGERATOR_ITEM.stackMax)), name: REFRIGERATOR_ITEM.label, plural: REFRIGERATOR_ITEM.namePlural };
   // Austin 2026-12-12 ("expand books to work everywhere like normal items", reversing #1201 #1207): a Book
   // (ours, js/books.js) trades, drops, mails and auctions like any pack item, its words carried as its site
   // key (js/copy-tags.js `book`).

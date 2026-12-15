@@ -27,12 +27,12 @@ import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/c
 import { createQuestState, getQuestProgress } from '../public/js/quests.js?v=d3bbce4c';
 import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=56c19e5f';
 import { ARMED_STEPS } from '../public/js/quest-armed.js?v=08dee976';
-import { HOME_MACHINE_TEXT, buildAct, buildChoices, normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=b3c0d36a';
+import { HOME_MACHINE_TEXT, buildAct, buildChoices, normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=e50be19b';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=26a33f42';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=cb83656d';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=2b01d9c4';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=62702c44';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=e0d5bffd';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=c67f3e16';
 import { addItem, countItem } from '../public/js/inventory.js?v=222eac99';
 import { createToolConditionState } from '../public/js/tools.js?v=154f4859';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';

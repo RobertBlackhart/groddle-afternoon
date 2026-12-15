@@ -48,19 +48,19 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=222eac99';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=e7702811';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=94ff555b';
 import { copyNote } from '../copy-picks.js?v=ab4815de';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=afd0a2a5';
-import { pieceLabel } from '../furniture-upgrades.js?v=127fbcfb';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=dd675585';
+import { pieceLabel } from '../furniture-upgrades.js?v=6e604c94';
 import { animateStyleImg } from '../furniture-anim-img.js?v=56c314c2';
 import { isLoaded, onArrives, textureFromUrl } from '../textures.js?v=62457266';
-import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=23d94832';
-import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-data.js?v=800f664c';
+import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=89cbfd4d';
+import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-data.js?v=378c801d';
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=154f4859';
-import { draggedStack, takeDragged } from '../drag-stack.js?v=f9a6b3dd';
+import { draggedStack, takeDragged } from '../drag-stack.js?v=8cce4d55';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=3d5b8aa9';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=67a63105';
-import { homesFeature } from './homes-feature.js?v=2b01d9c4';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=bee0b490';
+import { homesFeature } from './homes-feature.js?v=c67f3e16';
 import { saveStore, savedThrough } from '../save-store.js?v=ea0f66d3';
 import {
   SDB_PRICE_MAX,
@@ -79,6 +79,7 @@ import {
   addDisplayTags,
   displayTags,
   isCabinetClass,
+  isFoodOnlyCabinet,
   isSdbClass,
   isStorageClass,
   newOpId,
@@ -95,7 +96,7 @@ import {
   setSdbPrice,
   slotsUsed,
   takeDisplayStack,
-} from '../home-storage.js?v=82185125';
+} from '../home-storage.js?v=5122eb5e';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,
@@ -121,7 +122,7 @@ import {
 } from '../ui/storage-windows.js?v=04ade943';
 import { sdbHoverLabel } from '../enter-chooser.js?v=7d7c2b85';
 import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js?v=933fec04';
-import { anchorBottomCentre } from '../sprite-feet.js?v=facad6ab';
+import { anchorBottomCentre } from '../sprite-feet.js?v=ed5f7987';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { askHome } from '../home-route.js?v=c847a705';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
@@ -640,7 +641,7 @@ function cabinetTitle(row) {
 }
 
 function accepts(cls) {
-  const refused = cabinetRefusal(cls, metaOf(cls));
+  const refused = cabinetRefusal(cls, metaOf(cls), win?.cls);
   if (refused) return refused.msg;
   // #1094: what is inside a wrapped Gift Box is its owner's save's, not the site's counts.
   if (win?.owner && cls === GIFT_WRAPPED) return T.ownerBags;
@@ -665,9 +666,14 @@ function openCabinet(engine, uid, { owner = 0 } = {}) {
   const d = cabinetDef(row.classTsid);
   const slots = owner ? normalizeContents(row.classTsid, row.contents, stackmax) : (row.contents = normalizeContents(row.classTsid, row.contents, stackmax));
   win = { kind: 'cabinet', uid: row.id, owner, slots, cls: row.classTsid, handle: null };
+  const foodOnly = isFoodOnlyCabinet(row.classTsid);
+  const visitPlace = `${possessive(visit?.name || 'Someone')} ${visit?.apartment ? 'apartment' : visit?.treehouse ? 'treehouse' : 'house'}`;
+  const sub = owner
+    ? (foodOnly ? `${visitPlace} · ${T.fridgeSub}` : visitPlace)
+    : (foodOnly ? T.fridgeSlots(d.capacity) : T.slots(d.capacity));
   const handle = openCabinetWindow({
     title: cabinetTitle(row),
-    sub: owner ? `${possessive(visit?.name || 'Someone')} ${visit?.apartment ? 'apartment' : visit?.treehouse ? 'treehouse' : 'house'}` : T.slots(d.capacity),
+    sub,
     // The styled frame, as the title names it (CabinetDialog.as 276 draws the cabinet's own swf_url).
     art: pieceArt(row.classTsid, row.upgradeId)?.path || '',
     onArt: (img) => animateStyleImg(img, row.classTsid, row.upgradeId),

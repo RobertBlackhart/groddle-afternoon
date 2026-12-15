@@ -31,7 +31,7 @@ import {
   upgradeStatus,
 } from '../public/js/imagination.js?v=03c4661a';
 import { isOfferedInRemake, isOfferedOnline } from '../public/js/imagination-remake.js?v=99997003';
-import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=6a35cc9d';
+import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=72e9518e';
 import { NORMAL_BUFF, jumpApex } from '../public/js/avatar-step.js?v=9c30e618';
 import { reachStreet } from '../public/js/builder/reach-graph.js?v=77db0084';
 import { WINTER_WALK_START, WINTER_WALK_TSID } from '../public/js/winter-walk-streets.js?v=bd12ea10';

@@ -43,6 +43,7 @@ import { FURNITURE_UPGRADES as CATALOG_UPGRADES } from './furniture-upgrades-dat
 import { TROPHY_CASE_UPGRADES } from './trophy-case-styles.js?v=e411193a';
 import { BOOKCASE_UPGRADES } from './bookcase-styles.js?v=fadfa8ba';
 import { SNAP_FRAME_UPGRADES } from './snap-frame.js?v=74b8dfd1';
+import { REFRIGERATOR_UPGRADES } from './refrigerator.js?v=3e81a18f';
 import { TESTER_LAB_EXTRA_FURNITURE_LIST } from './tester-lab-furniture-data.js?v=7bfddbb8';
 import { hiddenCatalogUpgradeTier } from './tester-lab.js?v=1a28ad7b';
 
@@ -93,6 +94,7 @@ export const FURNITURE_UPGRADES = mergeLabFurnitureUpgrades({
   ...TROPHY_CASE_UPGRADES,
   ...BOOKCASE_UPGRADES,
   ...SNAP_FRAME_UPGRADES,
+  ...REFRIGERATOR_UPGRADES,
 });
 
 export const UPGRADE_TEXT = Object.freeze({

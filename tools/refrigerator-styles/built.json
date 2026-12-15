@@ -1,0 +1,190 @@
+{
+ "about": "Written by tools/refrigerator-styles/build.py. Do not edit: rerun it. inputs: the drop pictures and the tool; files: each output, its size in px and sha256; pieces: each style's drop picture, its alpha box there [x0, y0, x1, y1), its 1x size, its visible top in 1x px from the art's top edge, its foot offset, and its files.",
+ "inputs": {
+  "drop/A-retro-mint-refrigerator.png": "f7f5173be3db79cc7eee8066eccc2aafac123e4fc590d92c1d3e847fb74b9a59",
+  "drop/B-cottage-cream-refrigerator.png": "01ab01e3c1895d47a3ec540360e563924cf8840a9e0bb42a2f4146b27203058c",
+  "drop/C-wooden-oak-icebox.png": "ea8b6b9908271427ff36c4e96e406e571f12609f4dfacb6841ed53227265fcb5",
+  "drop/D-bottletree-coldbox.png": "79e1b5eec49f0424710b1d30fd2e6b1caf6e91d230b9e567bb977c70ccc0eced",
+  "drop/E-brass-pipe-coldbox.png": "d764450e533332278224e3d2fb11a31ea066d26eb913777f699034d44bdcae65",
+  "tool": "a2eb7821f5a7b71ea96c4aced19b77d2f64468a93405f62eb99a9bb4c2dfe458"
+ },
+ "files": {
+  "assets/sprites/furniture/bag_furniture_refrigerator.webp": {
+   "size": [
+    110,
+    187
+   ],
+   "sha256": "4ed0f0c322a69f69552451df73549cb09e157a1642116e80615e759269317ecd"
+  },
+  "assets/sprites/furniture/bag_furniture_refrigerator@3x.webp": {
+   "size": [
+    330,
+    561
+   ],
+   "sha256": "2c07ef044d892fbad8b67e268cc70e9b5f0c931a900ee02591bd928ae93d9ca8"
+  },
+  "assets/sprites/furniture/upgrades/bag_furniture_refrigerator/9401.webp": {
+   "size": [
+    116,
+    187
+   ],
+   "sha256": "e73c64373e96cb09dcadc25fab393c22c415ed43ebcc21123ab4389e3a5fcdd7"
+  },
+  "assets/sprites/furniture/upgrades/bag_furniture_refrigerator/9401@3x.webp": {
+   "size": [
+    348,
+    561
+   ],
+   "sha256": "a399d546445fb61a388168953a5244b716118b6dd03a6a6f6e551d2fc30d44c4"
+  },
+  "assets/sprites/furniture/upgrades/bag_furniture_refrigerator/9402.webp": {
+   "size": [
+    111,
+    189
+   ],
+   "sha256": "ad1e0b1b7bf1fff728dcc852735d5aeb7dc9858b2771f50547577ee66ccdaf71"
+  },
+  "assets/sprites/furniture/upgrades/bag_furniture_refrigerator/9402@3x.webp": {
+   "size": [
+    333,
+    567
+   ],
+   "sha256": "2c26fbdde48c4775dd6e6dee784a22d7ec81c971585dcc274be80aa96a299fdb"
+  },
+  "assets/sprites/furniture/upgrades/bag_furniture_refrigerator/9403.webp": {
+   "size": [
+    118,
+    187
+   ],
+   "sha256": "8f61a52aa39a94faf3c4138fd3f74ed67f37546c91cc4336066699212f8be946"
+  },
+  "assets/sprites/furniture/upgrades/bag_furniture_refrigerator/9403@3x.webp": {
+   "size": [
+    354,
+    561
+   ],
+   "sha256": "a908c066842f7d56f414aa57e974775bb9a4a71cc67d3d9c6bdd426b58f30054"
+  },
+  "assets/sprites/furniture/upgrades/bag_furniture_refrigerator/9404.webp": {
+   "size": [
+    130,
+    187
+   ],
+   "sha256": "3c6b239ffdf38484ff007d14ecd913e07d5eda615c94ef8238cf8a96cd5fc85a"
+  },
+  "assets/sprites/furniture/upgrades/bag_furniture_refrigerator/9404@3x.webp": {
+   "size": [
+    390,
+    561
+   ],
+   "sha256": "9e852956331dad59cc7f634e2a42114223a6c758ec5dd4a1609b8b7a0f538d5a"
+  },
+  "assets/sprites/icons/bag_furniture_refrigerator.webp": {
+   "size": [
+    28,
+    48
+   ],
+   "sha256": "650bb03741f46eae4c3775095b9ae1e71de7348b3ca5ed44a5bf755a308fc07a"
+  },
+  "assets/sprites/icons/bag_furniture_refrigerator@3x.webp": {
+   "size": [
+    84,
+    144
+   ],
+   "sha256": "b0af6ebc5cf1c73b876580fed6a92b4d3a69aa16dbc504b673b743fd1f2b1dce"
+  }
+ },
+ "pieces": {
+  "base": {
+   "drop": "drop/A-retro-mint-refrigerator.png",
+   "srcBox": [
+    636,
+    74,
+    2244,
+    2821
+   ],
+   "w": 110,
+   "h": 187,
+   "top": 0,
+   "foot": -18,
+   "iconSize": [
+    28,
+    48
+   ],
+   "files": [
+    "assets/sprites/furniture/bag_furniture_refrigerator.webp",
+    "assets/sprites/furniture/bag_furniture_refrigerator@3x.webp",
+    "assets/sprites/icons/bag_furniture_refrigerator.webp",
+    "assets/sprites/icons/bag_furniture_refrigerator@3x.webp"
+   ]
+  },
+  "9401": {
+   "drop": "drop/B-cottage-cream-refrigerator.png",
+   "srcBox": [
+    592,
+    81,
+    2288,
+    2820
+   ],
+   "w": 116,
+   "h": 187,
+   "top": 0,
+   "foot": -18,
+   "files": [
+    "assets/sprites/furniture/upgrades/bag_furniture_refrigerator/9401.webp",
+    "assets/sprites/furniture/upgrades/bag_furniture_refrigerator/9401@3x.webp"
+   ]
+  },
+  "9402": {
+   "drop": "drop/C-wooden-oak-icebox.png",
+   "srcBox": [
+    435,
+    0,
+    1618,
+    2020
+   ],
+   "w": 111,
+   "h": 189,
+   "top": 0,
+   "foot": -20,
+   "files": [
+    "assets/sprites/furniture/upgrades/bag_furniture_refrigerator/9402.webp",
+    "assets/sprites/furniture/upgrades/bag_furniture_refrigerator/9402@3x.webp"
+   ]
+  },
+  "9403": {
+   "drop": "drop/D-bottletree-coldbox.png",
+   "srcBox": [
+    386,
+    12,
+    1662,
+    2028
+   ],
+   "w": 118,
+   "h": 187,
+   "top": 0,
+   "foot": -18,
+   "files": [
+    "assets/sprites/furniture/upgrades/bag_furniture_refrigerator/9403.webp",
+    "assets/sprites/furniture/upgrades/bag_furniture_refrigerator/9403@3x.webp"
+   ]
+  },
+  "9404": {
+   "drop": "drop/E-brass-pipe-coldbox.png",
+   "srcBox": [
+    399,
+    112,
+    1686,
+    1967
+   ],
+   "w": 130,
+   "h": 187,
+   "top": 0,
+   "foot": -18,
+   "files": [
+    "assets/sprites/furniture/upgrades/bag_furniture_refrigerator/9404.webp",
+    "assets/sprites/furniture/upgrades/bag_furniture_refrigerator/9404@3x.webp"
+   ]
+  }
+ }
+}

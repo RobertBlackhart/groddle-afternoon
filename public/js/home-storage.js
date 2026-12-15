@@ -57,16 +57,20 @@ import { OLD_CABINET_DEFS, OLD_STORAGE_TEXT, caseHasTrophies, isOldSdbClass } fr
 import { canBeTraded } from './tradeable.js?v=8c7f307d';
 import { ITEM_CATALOG } from './inventory.js?v=222eac99';
 import { ITEM_PLURALS } from './item-plurals-data.js?v=62e96051';
+import { FRIDGE_FOOD_CLASSES } from './pack-slots-data.js?v=378c801d';
+import { REFRIGERATOR_CLASS, REFRIGERATOR_SLOTS } from './refrigerator.js?v=3e81a18f';
 
 /**
- * classProps width (cols), height (rows) and rows_display of each cabinet class: the 2012 four and the
- * 2011 houses' fourteen (items/bag_cabinet_*.js, the same open and canContain: js/old-house-storage.js).
+ * classProps width (cols), height (rows) and rows_display of each cabinet class: the 2012 four,
+ * the Refrigerator (#1329 / I489, 64 food-only slots), and the 2011 houses' fourteen
+ * (items/bag_cabinet_*.js, the same open and canContain: js/old-house-storage.js).
  */
 export const CABINETS = Object.freeze({
   bag_furniture_cabinet: Object.freeze({ cols: 4, rows: 8, rowsDisplay: 4 }),
   bag_furniture_smallcabinet: Object.freeze({ cols: 4, rows: 4, rowsDisplay: 4 }),
   bag_furniture_wallcabinet: Object.freeze({ cols: 3, rows: 3, rowsDisplay: 3 }),
   bag_furniture_largecabinet: Object.freeze({ cols: 2, rows: 3, rowsDisplay: 3 }),
+  [REFRIGERATOR_CLASS]: REFRIGERATOR_SLOTS,
   ...OLD_CABINET_DEFS,
 });
 
@@ -95,14 +99,18 @@ export const STORAGE_TEXT = Object.freeze({
   openTip: 'Inspect your storage', // bag_furniture_cabinet.js:303
   forSale: "You can't add items while it's for sale.", // :310, bag_furniture_sdb.js:672
   emptyCabinet: 'You must empty the cabinet first.', // :448
+  emptyFridge: 'You must empty the refrigerator first.', // ours (#1329 / I489)
   emptySdb: 'You must empty the SDB first.', // bag_furniture_sdb.js:871
   collectFirst: 'The currants must be collected from this SDB first.', // :881
   done: 'Done', // CabinetDialog.as:104
   moveHere: 'Move Here', // CabinetDialog.as:442
   cantGoIn: "That can't go in there.", // ours: the source's drop just fails
+  foodOnly: 'Only food and drinks can go in a refrigerator.', // ours (#1329 / I489)
   full: "I'm full!", // bag_furniture_sdb.js:738
   noRoom: "You don't have enough room for all of that!", // :542
   slots: (n) => `This cabinet has ${n} slots.`, // getDescExtras
+  fridgeSlots: (n) => `This refrigerator has ${n} slots for food and drinks.`, // ours (#1329 / I489)
+  fridgeSub: 'Food and drinks only', // ours (#1329 / I489)
   setSelling: 'set selling price',
   setSellingTip: "Start selling what's inside", // :228
   stopSelling: 'stop selling',
@@ -173,6 +181,16 @@ const cleanKey = (v) => String(v || '').replace(/[^a-z0-9_]/gi, '').slice(0, 64)
 
 export function isCabinetClass(cls) {
   return Object.prototype.hasOwnProperty.call(CABINETS, cls);
+}
+
+/** Whether a cabinet class only accepts food and drinks (I489 / #1329 Refrigerator). */
+export function isFoodOnlyCabinet(cls) {
+  return Boolean(CABINETS[cls]?.foodOnly);
+}
+
+/** Whether an item class is accepted inside a food-only refrigerator. */
+export function isFridgeFood(cls) {
+  return FRIDGE_FOOD_CLASSES.has(cleanKey(cls));
 }
 
 /** A Storage Display Box: the 2012 box or the old one (items/bag_sdb.js), which shows and keeps but never sells. */
@@ -344,10 +362,13 @@ export function slotsUsed(slots) {
  * Glitch's quest items go in (its canContain has no quest-item test); `held` is the line for one a quest
  * of it may still want from the pack (js/keepsakes.js questHoldReason).
  */
-export function cabinetRefusal(cls, meta = {}) {
+export function cabinetRefusal(cls, meta = {}, cabinetCls = '') {
   const c = cleanKey(cls);
   if (!c || c === 'contraband' || meta.element || meta.noSlot || meta.trophy || meta.blocked || meta.noBag) {
     return { reason: 'cant', msg: STORAGE_TEXT.cantGoIn };
+  }
+  if (isFoodOnlyCabinet(cabinetCls) && !isFridgeFood(c)) {
+    return { reason: 'food_only', msg: STORAGE_TEXT.foodOnly };
   }
   if (meta.held) return { reason: 'quest', msg: String(meta.held) };
   return null;
@@ -816,7 +837,9 @@ export function cabinetVerbs({ canOpen = false, forSale = false } = {}) {
 
 /** canPickup: a cabinet or box with things in it (or currants on it) stays put. Returns the words, or ''. */
 export function storagePickupLock(row, { income = 0 } = {}) {
-  if (isCabinetClass(row?.classTsid) && !cabinetEmpty(row)) return STORAGE_TEXT.emptyCabinet;
+  if (isCabinetClass(row?.classTsid) && !cabinetEmpty(row)) {
+    return isFoodOnlyCabinet(row.classTsid) ? STORAGE_TEXT.emptyFridge : STORAGE_TEXT.emptyCabinet;
+  }
   if (caseHasTrophies(row)) return OLD_STORAGE_TEXT.emptyCase;
   if (isSdbClass(row?.classTsid)) {
     if (row.display?.count > 0) return STORAGE_TEXT.emptySdb;

@@ -45,6 +45,7 @@ export const ONE_CLICK_VERBS = Object.freeze({ npc_mailbox: 'view_inbox' });
  */
 export const GLITCH_ONE_CLICK = Object.freeze({
   bag_furniture_cabinet: Object.freeze({ verb: 'cabinet_open', glitch: 'open' }),
+  bag_furniture_refrigerator: Object.freeze({ verb: 'cabinet_open', glitch: 'open' }),
   bag_furniture_smallcabinet: Object.freeze({ verb: 'cabinet_open', glitch: 'open' }),
   bag_furniture_wallcabinet: Object.freeze({ verb: 'cabinet_open', glitch: 'open' }),
   clickable_broadcaster: Object.freeze({ verb: 'click_broadcast', glitch: 'click_broadcast' }),

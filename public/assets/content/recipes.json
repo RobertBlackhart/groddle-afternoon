@@ -11889,5 +11889,51 @@
     "taskLimit": 10,
     "learnt": 1,
     "source": "ours (#960, inventions trophy-case-recipe): shaped as Tiny Speck's Wall Cabinet (264) and Shelf (265) recipes"
+  },
+  "bag_furniture_refrigerator": {
+    "id": "refrigerator",
+    "name": "Refrigerator",
+    "tool": "construction_tool",
+    "energyCost": 200,
+    "xpReward": 80,
+    "waitMs": 5000,
+    "inputs": [
+      {
+        "classTsid": "metal_post",
+        "qty": 2
+      },
+      {
+        "classTsid": "metal_rod",
+        "qty": 4
+      },
+      {
+        "classTsid": "board",
+        "qty": 10
+      },
+      {
+        "classTsid": "ice",
+        "qty": 10
+      },
+      {
+        "classTsid": "snail",
+        "qty": 20
+      }
+    ],
+    "outputs": [
+      {
+        "classTsid": "bag_furniture_refrigerator",
+        "qty": 1
+      }
+    ],
+    "skill": "engineering_1",
+    "skills": [
+      "engineering_1",
+      "furnituremaking_2"
+    ],
+    "achievements": [],
+    "toolWear": 2,
+    "taskLimit": 5,
+    "learnt": 1,
+    "source": "ours (#1329, I489, inventions refrigerator): shaped beside Tiny Speck's Cabinet (262) recipe with Ice and Metal Rods"
   }
 }
