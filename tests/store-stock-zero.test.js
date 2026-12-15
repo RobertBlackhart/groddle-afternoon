@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { createInventory, countItem, ITEM_CATALOG } from '../public/js/inventory.js?v=222eac99';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=77427d57';
-import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=6377f256';
+import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=0a5abaa6';
 import { rareStoreProfile, ensureRareItems } from '../public/js/quest-rooms/penalty.js?v=78bd5053';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

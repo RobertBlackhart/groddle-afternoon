@@ -28,12 +28,12 @@ import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=17257581';
 import { createQuestState } from '../public/js/quests.js?v=d3bbce4c';
 import { COUNTER_ROUTES, acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=56c19e5f';
-import { applyBuff, createBuffState } from '../public/js/buffs.js?v=77071fb7';
+import { applyBuff, createBuffState } from '../public/js/buffs.js?v=ed2dcea7';
 import { BUFF_ICONS } from '../public/js/buff-triggers.js?v=e3eaf5d1';
 import { FEAT_BY_ID, UNWIRED_FEATS, WIRED_FEATS, featsInEpic } from '../public/js/solo-feats.js?v=a6222305';
 import { MP_ACTS, MP_ORDER, MP_PACE, mpGoals, reportFor } from '../public/js/feats-mp.js?v=29a8bb7f';
 import { featTable } from '../tools/build-realtime-feats.mjs';
-import { endComedian } from '../public/js/features/funpickle-feature.js?v=277ddf51';
+import { endComedian } from '../public/js/features/funpickle-feature.js?v=5f44c86b';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');

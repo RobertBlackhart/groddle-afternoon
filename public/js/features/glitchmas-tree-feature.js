@@ -35,7 +35,7 @@
  * Canvas data: xmasTree (off|site|pine|trimmed|lit), xmasBulbs, xmasLights (on|off), xmasJob, xmasArt.
  */
 
-import { activeSeasons, parseSeasonDate, seasonYearKey } from '../seasons.js?v=72ea5d56';
+import { activeSeasons, parseSeasonDate, seasonYearKey } from '../seasons.js?v=4b3efa31';
 import { addItem, ensureItem } from '../inventory.js?v=222eac99';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=8e8f5691';
@@ -47,7 +47,7 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=facad6ab';
 import { textureFromUrl } from '../textures.js?v=62457266';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
-import { projectApi } from './street-jobs-feature.js?v=557811b1';
+import { projectApi } from './street-jobs-feature.js?v=69680fc8';
 import { fireworksUnder, viewport } from './spirit-loneliness-feature.js?v=1909fe1c';
 import {
   ART_FIT_W,
@@ -104,7 +104,7 @@ import {
   normalizeLighters,
   treeLookText,
   treeYear,
-} from '../glitchmas-tree.js?v=c82b3edf';
+} from '../glitchmas-tree.js?v=ba109f6b';
 
 export const GLITCHMAS_TREE_ID = 'glitchmas-tree';
 const STAGE_NAMES = ['site', 'pine', 'trimmed', 'lit'];
@@ -295,7 +295,7 @@ function watch(engine) {
  * The keepsake into the pack (and, for a lit tree, one count toward Tree Lighter) with its card, once a
  * season (`kept`). Online the server's owed message carries it; solo the lighting or the season's end.
  */
-function grantKeepsake(engine, { year, lit: wasLit, text = '' } = {}) {
+function grantKeepsake(engine, { year, lit: wasLit, badge = true, text = '' } = {}) {
   const y = String(year || '');
   if (!keepsakeDue({ helped: true, kept, year: y })) return false;
   kept = { ...kept, [y]: true };
@@ -306,7 +306,7 @@ function grantKeepsake(engine, { year, lit: wasLit, text = '' } = {}) {
     ensureItem(STRING_CLASS, { ...STRING_ITEM, tags: [...STRING_ITEM.tags] });
     addItem(engine.inv, STRING_CLASS, 1);
   }
-  if (wasLit) engine.achievement?.(TREE_BADGE_COUNTER, 1);
+  if (wasLit && badge !== false) engine.achievement?.(TREE_BADGE_COUNTER, 1);
   const body = `${text || (wasLit ? TREE_TEXT.keepsake : TREE_TEXT.keepsakeUnlit)}${wasLit ? ` ${TREE_TEXT.keepsakeString}` : ''}`;
   engine.pushActivity?.(body);
   engine.award?.({ kind: 'season', kicker: TREE_TEXT.kicker, title: TREE_TEXT.keepsakeTitle, body: `${body} ${wasLit ? TREE_TEXT.keepsakeStringWhere : TREE_TEXT.keepsakeWhere}`, iconUrl: KEEPSAKE_ITEM.icon, primaryLabel: 'OK' });
@@ -324,7 +324,7 @@ async function applyKeepsake(engine, msg) {
   keepsakeApplying.add(id);
   const year = String(msg?.season || treeYear(msg?.job));
   // A repeat (the server sends what is owed at every sync) is acked without a second keepsake.
-  grantKeepsake(engine, { year, lit: msg?.lit === true, text: String(msg?.text || '') });
+  grantKeepsake(engine, { year, lit: msg?.lit === true, badge: msg?.badge !== false, text: String(msg?.text || '') });
   let ok = true;
   try {
     ok = await savedThrough(saveStore);
@@ -1312,6 +1312,11 @@ export const glitchmasTreeFeature = {
       if (st.stage >= 3) {
         const due = admireDue(admiredDay, getGameDayKey(Date.now()));
         verbs.unshift({ id: 'admire', label: TREE_TEXT.admire, tooltip: due ? TREE_TEXT.admireTip(ADMIRE_MOOD) : TREE_TEXT.admiredAgain, sort: 5, enabled: true, primary: true, energy: 0, durationMs: 0 });
+        // #1331 (Austin 2026-12-15): anyone who missed the lighting can still take 1 free Glitchmas Tree + String of Lights.
+        const yr = treeYear(jobId || registered);
+        if (yr && keepsakeDue({ helped: true, kept, year: yr })) {
+          verbs.push({ id: 'claim_tree', label: TREE_TEXT.claim, tooltip: TREE_TEXT.claimTip, sort: 8, enabled: true, energy: 0, durationMs: 0 });
+        }
       }
       return verbs;
     }
@@ -1328,6 +1333,16 @@ export const glitchmasTreeFeature = {
       return true;
     }
     if (verbId === 'admire') return admire(engine), true;
+    if (verbId === 'claim_tree') {
+      const yr = treeYear(jobId || registered);
+      if (!yr || standing().stage < 3) return false;
+      if (multiplayer(engine)) {
+        liveClient(engine)?.send?.('project_tree_claim', {});
+      } else {
+        grantKeepsake(engine, { year: yr, lit: true, badge: false, text: TREE_TEXT.keepsakeVisitor });
+      }
+      return true;
+    }
     return false;
   },
 

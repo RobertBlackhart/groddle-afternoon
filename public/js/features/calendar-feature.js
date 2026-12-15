@@ -41,7 +41,7 @@ import {
   realMonth,
   urLine,
   weekdayNames,
-} from '../calendar.js?v=65c62639';
+} from '../calendar.js?v=3d894c15';
 import { FEAT_BY_ID } from '../solo-feats.js?v=a6222305';
 import { UR_CALENDAR_TEXT, urHolidaysOn, urNowLine, urWeekdayHeads, urYear, urYearAt } from '../ur-calendar.js?v=1d26c0fc';
 import { dailyLimitRowsFor, mountDailyLimits } from '../daily-limits.js?v=257665b5';

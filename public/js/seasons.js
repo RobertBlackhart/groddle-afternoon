@@ -540,6 +540,9 @@ export const SEASONAL_STOCK = Object.freeze({
     toys: Object.freeze([
       Object.freeze({ classTsid: 'glitchmas_cracker', label: 'Glitchmas Cracker', cost: 550 }),
       Object.freeze({ classTsid: 'glitchmas_card', label: 'Glitchmas Card', cost: 220 }),
+      // #1331 (Austin 2026-12-15): extra felt Glitchmas Trees and Strings of Lights during Glitchmas so players can decorate apartments and treehouses too.
+      Object.freeze({ classTsid: 'glitchmas_tree', label: 'Glitchmas Tree', cost: 1500 }),
+      Object.freeze({ classTsid: 'string_of_lights', label: 'String of Lights', cost: 250 }),
       // Austin 2026-12-09 (ours, inventions winter-wingding-pack-sale): the full Winter Wingding Party
       // Pack, which no Glitch store sold (catalog_stores.js has no row for it), at its base_cost
       // (items/party_pack_winter_wingding.js 16), shelved beside the Toy Vendor's other full packs.

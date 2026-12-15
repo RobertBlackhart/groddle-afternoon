@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as calendar from '../public/js/calendar.js?v=65c62639';
+import * as calendar from '../public/js/calendar.js?v=3d894c15';
 import {
   CALENDAR_TEXT,
   aboutWhen,
@@ -31,10 +31,10 @@ import {
   urLine,
   urMidnight,
   zoneMidnight,
-} from '../public/js/calendar.js?v=65c62639';
+} from '../public/js/calendar.js?v=3d894c15';
 import { GAME_DAY_MS, dametimeParts } from '../public/js/game-day.js?v=8e8f5691';
 import { RUN_MS, runAt } from '../public/js/feats-mp.js?v=29a8bb7f';
-import { calendarSeasons } from '../public/js/seasons.js?v=72ea5d56';
+import { calendarSeasons } from '../public/js/seasons.js?v=4b3efa31';
 import { page } from './social-fake-dom.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -174,7 +174,7 @@ describe('the window', () => {
       const { doc } = page();
       globalThis.document = doc;
       globalThis.window = { addEventListener() {}, removeEventListener() {} };
-      const { openCalendar, closeCalendar } = await import('../public/js/features/calendar-feature.js?v=c8b88137');
+      const { openCalendar, closeCalendar } = await import('../public/js/features/calendar-feature.js?v=766cfc43');
       const engine = { mode: 'multiplayer', query: (n) => (n === 'calendarFeats' ? { mode: 'world', run: null } : null), setData() {}, param: () => null };
       openCalendar(engine, { at: NOW, timeZone: 'America/Los_Angeles' });
       const box = doc.body.querySelector('.ur-calendar');

@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DROP_TABLES, DROP_ITEMS } from '../public/js/drop-tables-data.js?v=c51a6400';
 import { rollDropTable } from '../public/js/drop-tables.js?v=1ed0b596';
-import { CRACKER } from '../public/js/seasons.js?v=72ea5d56';
+import { CRACKER } from '../public/js/seasons.js?v=4b3efa31';
 import { PARTY_PACKS, PARTY_SPACES, isPartyPack, partyPackDurationSeconds } from '../public/js/party-spaces.js?v=af80fcd3';
 
 const here = dirname(fileURLToPath(import.meta.url));

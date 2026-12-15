@@ -14,7 +14,7 @@ import { imageSize } from '../tools/image-size.mjs';
 import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=bf83002f';
 import { HIRES_ICONS } from '../public/js/icon-hires.js?v=98d6b0b8';
 import { PACKED_SHEETS } from '../public/js/packed-sheets-data.js?v=192c6f15';
-import { SEASONS, SEASONAL_STOCK, SEASONAL_ITEMS, activeSeasons, calendarSeasons, daysLeft, parseSeasonDate, potLuckWindow, seasonalConversions, seasonalSources } from '../public/js/seasons.js?v=72ea5d56';
+import { SEASONS, SEASONAL_STOCK, SEASONAL_ITEMS, activeSeasons, calendarSeasons, daysLeft, parseSeasonDate, potLuckWindow, seasonalConversions, seasonalSources } from '../public/js/seasons.js?v=4b3efa31';
 import {
   CHICKEN_SHEETS,
   COSTUME_CLASSES,

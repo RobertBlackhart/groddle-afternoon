@@ -87,7 +87,7 @@
  *    never changes, as in Glitch.
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=1164e585';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=4053da3b';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=62457266';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';

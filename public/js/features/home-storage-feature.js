@@ -48,19 +48,19 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=222eac99';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=4da2abe3';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=e7702811';
 import { copyNote } from '../copy-picks.js?v=ab4815de';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=33978fad';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=afd0a2a5';
 import { pieceLabel } from '../furniture-upgrades.js?v=127fbcfb';
 import { animateStyleImg } from '../furniture-anim-img.js?v=56c314c2';
 import { onLoaded, textureFromUrl } from '../textures.js?v=62457266';
-import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=730cc113';
+import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=23d94832';
 import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-data.js?v=800f664c';
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=154f4859';
-import { draggedStack, takeDragged } from '../drag-stack.js?v=d14f5658';
+import { draggedStack, takeDragged } from '../drag-stack.js?v=f9a6b3dd';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=3d5b8aa9';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=1e96ad58';
-import { homesFeature } from './homes-feature.js?v=559362d1';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=67a63105';
+import { homesFeature } from './homes-feature.js?v=6660a3aa';
 import { saveStore, savedThrough } from '../save-store.js?v=ea0f66d3';
 import {
   SDB_PRICE_MAX,

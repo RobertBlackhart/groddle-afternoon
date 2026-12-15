@@ -54,7 +54,7 @@
  * skips them); &newxpcard=<id> picks that card from an island hand.
  */
 
-import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=1164e585';
+import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=4053da3b';
 import { itemName } from '../item-names.js?v=ffd6ee66';
 import {
   BAGS_NEEDED,

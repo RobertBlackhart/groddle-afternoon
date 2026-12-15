@@ -13,7 +13,7 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as dropsMp from '../public/js/drops-mp.js?v=a0d94f81';
+import * as dropsMp from '../public/js/drops-mp.js?v=9ba7488a';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=towerhint831';
 
 const { DROP_TEXT } = dropsMp;

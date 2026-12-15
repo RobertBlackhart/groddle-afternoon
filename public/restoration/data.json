@@ -2666,7 +2666,7 @@
     "facts": [
      {
       "label": "Shop",
-      "text": "The Toy Vendor sells Glitchmas Crackers (550 currants), Glitchmas Cards (220 currants) and Winter Wingding Party Packs (1000 currants). Pull a cracker with a nearby critter’s help for a joke or a fun fact; sign a card and mail it.",
+      "text": "The Toy Vendor sells Glitchmas Crackers (550 currants), Glitchmas Cards (220 currants), Glitchmas Trees (1500 currants), Strings of Lights (250 currants) and Winter Wingding Party Packs (1000 currants). Pull a cracker with a nearby critter’s help for a joke or a fun fact; sign a card and mail it.",
       "items": [
        {
         "id": "glitchmas_cracker",
@@ -2679,6 +2679,18 @@
         "name": "Glitchmas Card",
         "icon": "/assets/sprites/icons/glitchmas_card.webp",
         "icon3x": "/assets/sprites/icons/glitchmas_card@3x.webp"
+       },
+       {
+        "id": "glitchmas_tree",
+        "name": "Glitchmas Tree",
+        "icon": "/assets/sprites/made/glitchmas/glitchmas_tree_icon@3x.webp",
+        "icon3x": "/assets/sprites/made/glitchmas/glitchmas_tree_icon@3x.webp"
+       },
+       {
+        "id": "string_of_lights",
+        "name": "String of Lights",
+        "icon": "/assets/sprites/made/glitchmas/string_of_lights_icon@3x.webp",
+        "icon3x": "/assets/sprites/made/glitchmas/string_of_lights_icon@3x.webp"
        },
        {
         "id": "party_pack_winter_wingding",
@@ -2856,7 +2868,7 @@
   "deployed": "2026-12-14"
  },
  "git": {
-  "commits": 6953,
+  "commits": 6957,
   "since": "2026-10-19",
   "recent": [
    {
@@ -2981,6 +2993,6 @@
    }
   ]
  },
- "tests": 2459,
+ "tests": 2462,
  "generatedAt": "2026-12-14"
 }

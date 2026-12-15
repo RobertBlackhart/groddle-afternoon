@@ -34,12 +34,13 @@ import {
   SEASONAL_STOCK,
   SEASONS,
   SEASON_IDS,
-} from '../../public/js/seasons.js?v=72ea5d56';
+} from '../../public/js/seasons.js?v=4b3efa31';
 import { SEASON_DATA } from '../../public/js/seasons-data.js?v=b5174bc9';
-import { SEASONAL_SEEDS, seedSeasonLine, seedSeasons } from '../../public/js/garden.js?v=e91b4da7';
+import { SEASONAL_SEEDS, seedSeasonLine, seedSeasons } from '../../public/js/garden.js?v=352e8321';
 import { SEASONAL_RECIPES } from '../../public/js/making.js?v=ba574f04';
 import { SKILL_PACKAGES } from '../../public/js/skill-packages-data.js?v=cb4e9ab3';
 import { TRANT_META } from '../../public/js/trants.js?v=cf0fe1a3';
+import { KEEPSAKE_CLASS, KEEPSAKE_ICON, KEEPSAKE_TEXT, STRING_CLASS, STRING_ICON, STRING_TEXT } from '../../public/js/glitchmas-keepsake.js?v=d540a171';
 import { playHref } from './play-links.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -85,12 +86,23 @@ const PLAY = {
 };
 const play = (id) => playHref(PLAY[id] || `?autostart=1&fresh=1&resetgame=1&questoffer=off&season=${id}&seasondemo=1`);
 
+const EXTRA_ITEMS = {
+  [KEEPSAKE_CLASS]: { name: KEEPSAKE_TEXT.name, plural: KEEPSAKE_TEXT.namePlural, icon: KEEPSAKE_ICON },
+  [STRING_CLASS]: { name: STRING_TEXT.name, plural: STRING_TEXT.namePlural, icon: STRING_ICON },
+};
+
 const items = json('assets/content/making-items.json').items;
-const label = (id) => SEASON_DATA.items[id]?.label || items[id]?.label || id;
+const label = (id) => EXTRA_ITEMS[id]?.name || SEASON_DATA.items[id]?.label || items[id]?.label || id;
 const site = (path) => (existsSync(join(pub, path)) ? `/${path}` : null);
 
 /** An item as the card shows it: its name and CC0 icon (with the 3x render where there is one). */
 function item(id) {
+  const extra = EXTRA_ITEMS[id];
+  if (extra) {
+    const icon = site(extra.icon);
+    if (!icon) throw new Error(`seasons: no icon for ${id}`);
+    return { id, name: extra.name, icon, icon3x: icon };
+  }
   const icon = site(`assets/sprites/icons/${id}.webp`);
   if (!icon) throw new Error(`seasons: no icon for ${id}`);
   return { id, name: label(id), icon, icon3x: site(`assets/sprites/icons/${id}@3x.webp`) };
@@ -122,7 +134,7 @@ function facts(id) {
     const quest = SEASON_DATA.holidayQuest;
     const prize = quest.rewards.items.map((r) => r.classTsid);
     return [
-      { label: 'Shop', text: `The Toy Vendor sells ${list(toys.map((t) => `${t.label}s (${t.cost} currants)`))}. Pull a cracker with a nearby critter’s help for a joke or a fun fact; sign a card and mail it.`, items: toys.map((t) => item(t.classTsid)) },
+      { label: 'Shop', text: `The Toy Vendor sells ${list(toys.map((t) => `${EXTRA_ITEMS[t.classTsid]?.plural || `${t.label}s`} (${t.cost} currants)`))}. Pull a cracker with a nearby critter’s help for a joke or a fun fact; sign a card and mail it.`, items: toys.map((t) => item(t.classTsid)) },
       { label: 'Quest', text: `${quest.title}: ${quest.desc} The present holds a ${label('collectors_edition_2010_glitchmas_yeti')}.`, items: [...prize, 'collectors_edition_2010_glitchmas_yeti'].map(item) },
       { label: 'Nog', text: `Nog an ${label('egg_plain')} once a game day for ${NOG.xp} iMG. From December 24 the Glitchmas Yeti mails you a cracker.`, items: [item('egg_plain')] },
     ];

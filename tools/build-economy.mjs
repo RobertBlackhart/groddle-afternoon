@@ -109,7 +109,7 @@ import { XP_FOR_LEVEL, currantRewardForLevel } from '../public/js/progression.js
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=4a85e7fe';
 import { SPINDLE_TOOLS } from '../public/js/making.js?v=ba574f04';
 import { MACHINE_IDS } from '../public/js/machines.js?v=50e68ce6';
-import { GARDEN_SKILL_PACKAGES, SEED_CATALOG } from '../public/js/garden.js?v=e91b4da7';
+import { GARDEN_SKILL_PACKAGES, SEED_CATALOG } from '../public/js/garden.js?v=352e8321';
 import { SKILL_PACKAGES } from '../public/js/skill-packages-data.js?v=cb4e9ab3';
 import { creditedMultiplayerQuests } from '../public/js/quests-mp.js?v=e697cec3';
 import { FURNITURE_STARTER_KIT } from '../public/js/homes-catalog.js?v=de3498d9';
@@ -132,7 +132,7 @@ import { GIFT_BOX_OFFER } from '../public/js/gifts.js?v=b846501f';
 // #670: the classes a player keeps their own on shared ground (a note, a Still), which the site's house-floor move reads.
 // #927: the trades street scripts make with the player (Unnu Slight's dragon).
 import { streetRewardTransforms } from '../public/js/street-rewards.js?v=7fed7a86';
-import { KEPT_OWN } from '../public/js/drops-mp.js?v=a0d94f81';
+import { KEPT_OWN } from '../public/js/drops-mp.js?v=9ba7488a';
 import { BOOK_CLASS, BOOK_LIMITS } from '../public/js/books.js?v=0cee8629';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

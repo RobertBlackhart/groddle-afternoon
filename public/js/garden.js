@@ -21,7 +21,7 @@ import { gainMetabolic, loseEnergy, loseMood } from './metabolics.js?v=48f784bf'
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
 import { isCropGardenStreet } from './garden-beds.js?v=04d74264';
 import { superHarvestWords } from './words.js?v=274023af';
-import { SEASONS } from './seasons.js?v=72ea5d56';
+import { SEASONS } from './seasons.js?v=4b3efa31';
 
 /** @typedef {'clean'|'seeds'|'shoots'|'crop'|'dirty'} PlotState */
 

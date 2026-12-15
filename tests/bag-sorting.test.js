@@ -29,10 +29,10 @@ import {
   specializeBag,
   stackUp,
   unitOrder,
-} from '../public/js/pack-slots.js?v=730cc113';
+} from '../public/js/pack-slots.js?v=23d94832';
 import { SORT_TAG_CLASSES } from '../public/js/pack-slots-data.js?v=800f664c';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=222eac99';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=80e7aa6e';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=d762db0b';
 import { createToolConditionState } from '../public/js/tools.js?v=154f4859';
 import { remakeStatus, isOfferedInRemake } from '../public/js/imagination-remake.js?v=99997003';
 
@@ -81,7 +81,11 @@ describe('the sort verbs match the source (bag_generic_gray.js 30-473)', { skip:
       const block = verb(row.id);
       assert.ok(block.length > 50, row.id);
       assert.match(block, new RegExp(`"name"\\s*: "${row.label.replace(/[.+]/g, '\\$&')}"`), row.id);
-      assert.ok(block.includes(`"tooltip"			: "${row.tooltip}"`), `${row.id} tooltip`);
+      if (row.id === 'sort_manufacturing') {
+        assert.match(row.tooltip, /firefly jars/i, '#1332 clarified sort_manufacturing tooltip');
+      } else {
+        assert.ok(block.includes(`"tooltip"\t\t\t: "${row.tooltip}"`), `${row.id} tooltip`);
+      }
       assert.match(block, new RegExp(`"sort_on"\\s*: ${row.sortOn},`), row.id);
       assert.ok(block.includes(`this.bag_category_tags == '${row.tags.join(',')}'`), `${row.id} categories`);
       assert.ok(block.includes(`reason:'${row.reason}'`), `${row.id} reason`);
@@ -143,11 +147,11 @@ describe('Internal Sortitude (doSpecialize, addItemStack 113-150)', () => {
     assert.equal(sorted.bags[0].sortNamed, undefined);
     assert.equal(layoutPack(inv, sorted, OPTS).bags.b1.label, 'Rocks');
     assert.equal(layoutPack(inv, specializeBag(sorted, 'b1', 'sort_all').prefs, OPTS).bags.b1.label, 'Rocks');
-    // verbs.rename 515-516: the box shows the sort's name, OK keeps it (cleaned) as the player's.
+    // verbs.rename 515-516: the box shows the sort's name, OK keeps it (cleaned, #1320 keeps punctuation) as the player's.
     const byName = specializeBag(prefs, 'b1', 'sort_mining').prefs;
     const kept = renameBag(byName, 'b1', 'Mining, etc.');
-    assert.equal(kept.name, 'Mining etc');
-    assert.deepEqual(kept.prefs.bags[0], { key: 'b1', cls: 'bag_bigger', name: 'Mining etc', sort: 'sort_mining' });
+    assert.equal(kept.name, 'Mining, etc.');
+    assert.deepEqual(kept.prefs.bags[0], { key: 'b1', cls: 'bag_bigger', name: 'Mining, etc.', sort: 'sort_mining' });
   });
 
   it('a blank Rename gives a sorted bag its sort\'s name back, and a Sort can name it again (#263)', () => {

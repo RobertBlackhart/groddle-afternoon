@@ -34,7 +34,7 @@
  * funpicklePowers, funpickleAward, funpickleSneezes, funpickleOverlay.
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=1164e585';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=4053da3b';
 import { itemName } from '../item-names.js?v=ffd6ee66';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
 import { ITEM_BASE_COSTS } from '../store-catalog.js?v=77427d57';

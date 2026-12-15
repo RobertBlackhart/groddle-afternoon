@@ -65,7 +65,7 @@ import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, display
 import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=154f4859';
 import { NO_BAG_CLASSES } from './pack-slots-data.js?v=800f664c';
 import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=6d03a615';
-import { isBagClass, stackMaxOf } from './pack-slots.js?v=730cc113';
+import { isBagClass, stackMaxOf } from './pack-slots.js?v=23d94832';
 import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=fb70e3f8';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=6ec5a886';
 import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=b1d85ba4';

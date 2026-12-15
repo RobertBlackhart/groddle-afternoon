@@ -24,7 +24,7 @@
  */
 
 import { GAME_HOUR_MS } from './game-day.js?v=8e8f5691';
-import { seasonYearKey } from './seasons.js?v=72ea5d56';
+import { seasonYearKey } from './seasons.js?v=4b3efa31';
 
 export const TREE_SEASON = 'glitchmas';
 /** Groddle Forest Junction (assets/streets/GLI3272LOTD1B1F.json), the Harvest Table's spot. */
@@ -83,8 +83,12 @@ export const TREE_TEXT = Object.freeze({
   // Slice 2: the keepsake's card (the server's treeTextKeptLit / treeTextKeptUnlit), Admire, the Look's names.
   keepsakeTitle: 'A keepsake came with the post',
   keepsake: 'Thank you for helping light the Glitchmas Tree! A little felt Glitchmas Tree for your home came with the post.',
+  keepsakeVisitor: 'Happy Glitchmas! A little felt Glitchmas Tree for your home came with the post.',
   keepsakeUnlit: 'The Glitchmas Tree was packed away before it was lit, but thank you for helping! A little felt Glitchmas Tree for your home came with the post.',
   keepsakeWhere: 'It is in your pack: set it up at home in Decorate.',
+  // #1331 (Austin 2026-12-15): latecomers who missed the lighting can still take 1 free tree from the lit tree during Glitchmas.
+  claim: 'Take a Glitchmas Tree',
+  claimTip: 'Take home your own felt Glitchmas Tree and a String of Lights for this Glitchmas.',
   // Slice 3: a lit tree's helpers get a String of Lights with it.
   keepsakeString: 'A String of Lights came with it too, to wind round it.',
   hungName: (name) => `${name}'s ornament`,

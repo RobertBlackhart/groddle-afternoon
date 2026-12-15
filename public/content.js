@@ -40,7 +40,7 @@ import {
   GARDEN_FERTILIZE_MS,
   fertilizeCheck,
   fertilizePlot,
-} from './js/garden.js?v=e91b4da7';
+} from './js/garden.js?v=352e8321';
 import { firstWorkingTool, HOE_TOOLS, WATERING_CAN_TOOLS } from './js/tools.js?v=154f4859';
 import { miningGemHint } from './js/gem-hints.js?v=8de32660';
 import {
@@ -93,7 +93,7 @@ import { SET_FREE, setFreeVerbState } from './js/animal-set-free.js?v=6fcd8355';
 import { BUTTER_UP, SING_TO, butterUpVerbState, butterUpChicken, singToVerbState, singToButterfly } from './js/animal-flattery.js?v=fbaa1018';
 import { levelInfoForXp } from './js/progression.js?v=05ff0260';
 import { getGameDayKey } from './js/game-day.js?v=8e8f5691';
-import { PACK_COPY, isElementClass } from './js/pack-slots.js?v=730cc113';
+import { PACK_COPY, isElementClass } from './js/pack-slots.js?v=23d94832';
 import { hasPouch } from './js/elemental-pouch.js?v=0cf896df';
 import { ITEM_CATALOG, countItem } from './js/inventory.js?v=222eac99';
 import { slugsFromEffects } from './js/speech-slugs.js?v=2fb98575';

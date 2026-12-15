@@ -206,7 +206,7 @@ export const BAG_SORTS = Object.freeze([
   sortRow('sort_keys', 'Sort: Keys', 'Specialize this bag for keys', 'Keys', 'key', 'This bag is currently sorted by keys', 51),
   sortRow('sort_cards', 'Sort: Cards', 'Specialize this bag for upgrade cards', 'Cards', 'upgrade_card', 'This bag is currently sorted by cards', 52),
   sortRow('sort_alchemy', 'Sort: Alchemy', 'Specialize this bag for compounds and powders', 'Alchemy', 'compound,powder', 'This bag is currently sorted by alchemy goods', 53),
-  sortRow('sort_manufacturing', 'Sort: Manufacturing', 'Specialize this bag for ingredients and products of earth, cloth, fuel, wood and metal', 'Manufacturing', 'earth,firebogproduct,advanced_resource,fiberarts,woodproduct', 'This bag is currently sorted by manufacturing goods', 54),
+  sortRow('sort_manufacturing', 'Sort: Manufacturing', 'Specialize this bag for ingredients and products of earth, cloth, fuel, wood, metal and firefly jars', 'Manufacturing', 'earth,firebogproduct,advanced_resource,fiberarts,woodproduct', 'This bag is currently sorted by manufacturing goods', 54),
   sortRow('sort_mining', 'Sort: Mining, etc.', 'Specialize this bag for ore chunks, rock chunks and metal ingots', 'Mining, etc.', 'rock,metal,gem', 'This bag is currently sorted by mining goods', 55),
   sortRow('sort_herbs', 'Sort: Herbs, etc.', 'Specialize this bag for herbs, herb seeds and tinctures', 'Herbs, etc.', 'herb,herb_seed,tincture', 'This bag is currently sorted by herbs', 56),
   sortRow('sort_crops', 'Sort: Crops, etc.', 'Specialize this bag for crops and crop seeds', 'Crops, etc.', 'crop,seed', 'This bag is currently sorted by crops', 57),
