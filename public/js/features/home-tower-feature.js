@@ -51,10 +51,10 @@
 import { itemName } from '../item-names.js?v=ffd6ee66';
 import { playOverlay } from '../overlays.js?v=ca499a4a';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon } from '../inventory.js?v=222eac99';
-import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=2c6214be';
-import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=a2a545cf';
+import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=154f4859';
+import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=56c19e5f';
 import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=17257581';
-import { listRecipesProducing } from '../making.js?v=cc4c95e1';
+import { listRecipesProducing } from '../making.js?v=ba574f04';
 import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemGetHref, itemMakeNote, skillRankLabel } from '../street-job-asks.js?v=4f32e275';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
@@ -69,6 +69,7 @@ import {
   TOWER_GEO,
   TOWER_JOB,
   TOWER_JOBS,
+  TOWER_NAME_MAX,
   TOWER_PROTO,
   TOWER_SECRETS_GROUP,
   TOWER_SECRET_CURRANTS,
@@ -120,8 +121,9 @@ import {
   towerSecretText,
   towerSpotsFor,
   workCheck,
-} from '../home-tower.js?v=cc617725';
-import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=1c8a11ce';
+} from '../home-tower.js?v=28f3658f';
+import { OBJECT_NAME_NEEDS_MSG, sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';
+import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=e57949f2';
 import { textureFromUrl } from '../textures.js?v=62457266';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { pieceUrl } from '../home-wallpaper.js?v=925f1836';
@@ -1338,10 +1340,13 @@ function renderElevator(engine, q, body) {
   const input = el('input', { type: 'text', maxlength: '25', placeholder: 'Name this floor', value: tower.floorLabels[tower.floor] || '', 'aria-label': 'Floor name' });
   const save = el('button', { type: 'button' }, 'Rename floor');
   save.addEventListener('click', () => {
-    setFloorLabel(tower, tower.floor, input.value);
+    const check = sanitizeObjectName(input.value, { max: TOWER_NAME_MAX });
+    const res = setFloorLabel(tower, tower.floor, input.value);
     engine.save();
     renderPanel(engine);
     publish(engine, true);
+    if (check.stripped && res.label) engine.toast?.(strippedNameNotice(res.label), 3200);
+    else if (!check.ok && String(input.value || '').trim()) engine.toast?.(OBJECT_NAME_NEEDS_MSG, 2400);
   });
   row.append(input, save);
   body.append(row);
@@ -1455,8 +1460,11 @@ function renderCustomize(engine, q, body) {
   const input = el('input', { type: 'text', maxlength: '25', placeholder: 'Name your Tower (shown on its sign)', value: tower.name, 'aria-label': 'Tower name' });
   const save = el('button', { type: 'button', class: 'primary' }, 'Set name');
   save.addEventListener('click', () => {
+    const check = sanitizeObjectName(input.value, { max: TOWER_NAME_MAX });
     tower.name = cleanTowerName(input.value);
     applyCustomize(engine);
+    if (check.stripped && tower.name) engine.toast?.(strippedNameNotice(tower.name), 3200);
+    else if (!check.ok && String(input.value || '').trim()) engine.toast?.(OBJECT_NAME_NEEDS_MSG, 2400);
   });
   row.append(input, save);
   body.append(row);

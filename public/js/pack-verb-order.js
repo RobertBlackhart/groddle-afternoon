@@ -13,7 +13,8 @@
  *
  * Rows with no source verb keep a documented place:
  *   - `first: true` rows lead, in their order (the item's default verb, #781: the folded
- *     Machine Stand's Place before supply's Assemble a <machine>).
+ *     Machine Stand's Place before supply's Assemble a <machine>; and Repair on a worn
+ *     repairable tool so key 1 is always Repair regardless of lower sort_on verbs).
  *   - `sortAfter: true` rows stay right behind the row before them (Eat more behind Eat).
  *   - rows no GSJS verb names (Put in <bag>, Find Sellers, Create link for chat, Donate to
  *     Archaeological Museum, Place in house) follow the sorted rows, in their order.

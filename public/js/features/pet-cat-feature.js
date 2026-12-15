@@ -20,13 +20,14 @@
  */
 import { createMinnAccount } from '../minn-account.js?v=3da41bad';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=07724d8a';
-import { followPath, kittyWalkAt, walkerSpan } from '../street-creatures.js?v=625777c8';
+import { followPath, kittyWalkAt, walkerSpan } from '../street-creatures.js?v=46e28717';
 import { nearestSurfaceY } from '../walk-surface.js?v=d766de7d';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
+import { OBJECT_NAME_MAX, OBJECT_NAME_NEEDS_MSG, sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { KITTY_ID, KITTY_MOTION, KITTY_PET, createKitty, petKitty, rollScare, sanitizeKittyName } from '../heli-kitties.js?v=e4af4096';
-import { KITTY_SHEETS, openKittyNameCard, sharedKittyFloorY } from './heli-kitties-feature.js?v=8adc2a90';
+import { KITTY_ID, KITTY_MOTION, KITTY_PET, createKitty, petKitty, rollScare, sanitizeKittyName } from '../heli-kitties.js?v=b9f1b132';
+import { KITTY_SHEETS, openKittyNameCard, sharedKittyFloorY } from './heli-kitties-feature.js?v=0b4e7737';
 import {
   PET_CAT_FEATURE_ID,
   PET_CAT_NAME_WORD,
@@ -40,7 +41,7 @@ import {
   petCatSpotX,
   petCatVerbs,
   sanitizePetCatSkin,
-} from '../pet-cat.js?v=290c37fd';
+} from '../pet-cat.js?v=c393d734';
 
 const KITTY_SCALE = 0.86;
 const LOOP_CLIPS = new Set(['3fly', '3sleep', '3chew', '3jump']);
@@ -401,8 +402,10 @@ function pet(engine) {
 async function nameCat(engine, value) {
   const p = place;
   if (!entity || !p?.own) return false;
-  const name = sanitizeKittyName(value);
-  if (!name.trim() || name === entity.kitty.name) {
+  const cleaned = sanitizeObjectName(value, { max: OBJECT_NAME_MAX });
+  const name = cleaned.ok ? cleaned.name : '';
+  if (!name || name === entity.kitty.name) {
+    if (!name && String(value ?? '').trim()) engine.toast?.(OBJECT_NAME_NEEDS_MSG, 2400);
     lastAction = 'name:unchanged';
     publish(engine);
     return false;
@@ -424,6 +427,7 @@ async function nameCat(engine, value) {
   entity.target.label = petCatLabel(cat);
   online?.client?.emote?.(PET_CAT_NAME_WORD);
   engine.say?.(entity.target, `And they shall call me "${filterText(cat.name)}"`, 5000, { exact: true });
+  if (cleaned.stripped && cat.name) engine.toast?.(strippedNameNotice(filterText(cat.name)), 3200);
   engine.pushActivity?.(T.named(filterText(cat.name)));
   lastAction = `named:${cat.name}`;
   publish(engine);

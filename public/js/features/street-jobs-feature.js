@@ -55,18 +55,18 @@ import { ensureStreetIndex } from '../street-loader.js?v=47a6bbe0';
 import { priceText } from '../price.js?v=35cd2331';
 import { pluralize } from '../words.js?v=274023af';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, packStamp, removeItem } from '../inventory.js?v=222eac99';
-import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=2c6214be';
-import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../street-ecology.js?v=be4276ac';
-import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=78e55d05';
+import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=154f4859';
+import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../street-ecology.js?v=c6805ad1';
+import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=43d28e89';
 import { floorRun } from '../street-spirits.js?v=b5ab7f04';
 import { worldToScreen } from '../street-model.js?v=7d91398b';
-import { signArmWidth } from '../street-render.js?v=4bb966f2';
+import { signArmWidth } from '../street-render.js?v=a269a04f';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { getSkillCatalog } from '../content-catalogs.js?v=17257581';
-import { listRecipesProducing } from '../making.js?v=cc4c95e1';
+import { listRecipesProducing } from '../making.js?v=ba574f04';
 import { GIANTS } from '../shrines.js?v=c223e689';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=2c3c203e';
+import { teleportationFeature } from './teleportation-feature.js?v=8f1a204e';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -125,13 +125,13 @@ import {
   stepCountsText,
   jobRewardsText,
   streetOpenWords,
-} from '../street-jobs.js?v=75f61e88';
+} from '../street-jobs.js?v=6cfeac34';
 import { gateTerms } from '../subway.js?v=132d381e';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=eac8e2ae';
-import { fewestClosures, loadStreetGraph, reachableStreets, roadJoins, streetGraph, worldRoads } from '../street-graph.js?v=3ef25a3e';
-import { doorKeysHeld } from '../doors.js?v=051fa645';
-import { openWorld } from '../open-roads.js?v=599eedb9';
+import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=7701d0e4';
+import { fewestClosures, loadStreetGraph, reachableStreets, roadJoins, streetGraph, worldRoads } from '../street-graph.js?v=ff2ae4b9';
+import { doorKeysHeld } from '../doors.js?v=c68aff30';
+import { openWorld } from '../open-roads.js?v=6bee342a';
 import { NEW_UR_PARTY, bitAt, burstBits } from '../new-ur-party.js?v=05952cd9';
 import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=17257581';
 import { saveStore, savedThrough } from '../save-store.js?v=ea0f66d3';
@@ -158,40 +158,42 @@ import {
   remember,
   rewardParts,
   refusalFor,
+  reqCapHint,
+  reqCapInfo,
   rewardPlan,
   rowFromServer,
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=e0126998';
+} from '../street-jobs-mp.js?v=96580fa5';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=3da41bad';
 import { normalizeGroups } from '../groups.js?v=b5bdddc2';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=62457266';
-import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=ca14dff3';
+import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=7b29b8a2';
 import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_OWNER_PLATE, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, walkFloorAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=af2b10ed';
 import { HALL_ART_BUILDINGS, HALL_LIBRARY, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun, hallUpgradeId } from '../group-hall-upgrades.js?v=89a8ef1e';
-import { hallDemo, hallDemoRows } from '../hall-demo.js?v=c6bc5a1a';
+import { hallDemo, hallDemoRows } from '../hall-demo.js?v=687c7eb6';
 import { HALL_STREET_TEXT, hallStreetOf, hallStreetJob, memberHallGroup } from '../group-hall-street.js?v=65d1a9e3';
-import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=ddce9bed';
-import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=a3fbc34f';
+import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=9714d9de';
+import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=547ee265';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=44d29109';
 import { signWords } from '../deco-sign.js?v=9fc97969';
 import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=c1eee5e4';
 import { WORLD_LABEL_Z, itemZ } from '../item-bands.js?v=ef8603a4';
-import { SIGN_ARMS } from '../map-routes.js?v=39f90465';
+import { SIGN_ARMS } from '../map-routes.js?v=c60a4dd5';
 import { TELEPORTERS } from '../hidden-floors.js?v=32a69f2e';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
-import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=5643d5b8';
-import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=2ea63291';
+import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=59ce7f0c';
+import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=8ccb9742';
 import { SIDE_SHEET_IDS } from '../ui/panel-shell.js?v=f97ccdcb';
 import { giveTrophy, isTrophyDecor, trophyGotText, trophyOwned } from '../home-trophies.js?v=f41256c5';
-import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredOpenedToast, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=d9d1331d';
-import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=c548edde';
+import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredOpenedToast, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=2c2feb60';
+import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=b02490ca';
 import { GEM_HINTS, isGem } from '../gem-hints.js?v=8de32660';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
 import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemAskWords, itemGetHref, itemMakeNote, phaseDelayNotice, phasePageSubject, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=4f32e275';
-import { applySoloScale, hopsFromStart, soloAmountsLine } from '../street-jobs-solo.js?v=fcc6da7e';
+import { applySoloScale, hopsFromStart, soloAmountsLine } from '../street-jobs-solo.js?v=eac4df33';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=facad6ab';
 import { sitePageWhere } from '../site-pages.js?v=9b3049cf';
 import { streetUpgradePayload, upgradeChangedHere } from '../street-upgrade-screen.js?v=d7cf39a2';
@@ -1955,6 +1957,18 @@ function startWork(engine, jobId, rid, maxUnits = Infinity) {
     engine.toast(check.msg);
     return false;
   }
+  if (shared(jobId)) {
+    const capInfo = reqCapInfo(state.jobs[jobId], rid, Date.now());
+    if (capInfo) {
+      if (capInfo.capLeft <= 0) {
+        const msg = reqCapHint(capInfo, Date.now());
+        engine.toast(msg, 3200);
+        engine.pushActivity(msg);
+        return false;
+      }
+      maxUnits = Math.min(maxUnits, capInfo.capLeft);
+    }
+  }
   const fx = workToolFx(engine, check.tool, jobId);
   work = {
     jobId,
@@ -2148,6 +2162,8 @@ const PANEL_CSS = `
 .sj-qty input{width:4.2em;font:inherit;font-size:var(--fs-sm);padding:.2rem .25rem;border-radius:var(--radius-sm);border:1px solid var(--c-sand-83);background:var(--surface-bright);color:inherit;text-align:center}
 .sj-req .sj-qty button[data-sj-qty-step]{padding:.15rem .4rem;min-width:1.7em}
 .sj-req small.sj-but,.sj-req small.sj-make-why{color:var(--c-umber-45)}
+.sj-req small.sj-cap{color:var(--c-sand-51b)}
+.sj-req small.sj-cap.is-full{color:var(--c-umber-45);font-weight:700}
 .sj-req small.sj-skill.is-missing{font-weight:700;color:var(--c-umber-45)}
 .sj-req small.sj-skill.is-missing::before{content:"✕ "}
 .sj-note{margin:var(--sp-3) 0 0;font-size:var(--fs-sm);font-weight:700;color:var(--c-umber-45)}
@@ -2460,6 +2476,7 @@ function renderPanel(engine) {
   const rule = q('[data-sj-rule]');
   rule.textContent = JOB_ASK_TEXT.rule;
   rule.hidden = !showAskRule(reqs, open);
+  const now = Date.now();
   for (const r of reqs) {
     const li = el('li', { class: `sj-req${r.done ? ' is-done' : ''}${!r.done && delayBanner ? ' is-delayed' : !r.done && !r.open ? ' is-locked' : ''}`, dataset: { sjReq: r.id } });
     const iconCls = r.type === 'currants' ? 'currant' : r.classId;
@@ -2499,12 +2516,19 @@ function renderPanel(engine) {
     if (getLink) text.append(getLink);
     const acts = el('div', { class: 'sj-acts' });
     // JobDetailsUI.as 63-75, 131, 216: "How many?", from 1 to what you have and the step still needs, 1 to start, Max.
-    const left = Math.max(0, r.need - r.got - (shared(jobId) ? n0(row.held?.[r.id]) : 0));
+    const capInfo = shared(jobId) && !r.done ? reqCapInfo(row, r.id, now) : null;
+    const rawLeft = Math.max(0, r.need - r.got - (shared(jobId) ? n0(row.held?.[r.id]) : 0));
+    const left = capInfo ? Math.min(rawLeft, capInfo.capLeft) : rawLeft;
+    const capHint = open && r.open && capInfo && rawLeft > 0 ? reqCapHint(capInfo, now) : '';
+    const capFull = Boolean(capHint && capInfo.capLeft === 0);
+    if (capHint) text.append(el('small', { class: `sj-cap${capFull ? ' is-full' : ''}`, dataset: { sjCap: r.id } }, capHint));
     // #904 (R60): a step you can't give to (nothing to give, or it opens later) says why on a tap,
     // in the row (a live region), where before only a mouse's hover tooltip told it.
     const check = open && r.open && r.type === 'work' && !(work && work.jobId === jobId && work.rid === r.id) ? workCheck(state, catalog, jobId, r.id, ctx) : null;
     const have = r.type === 'item' ? countItem(engine.inv, r.classId) : r.type === 'currants' ? n0(engine.pc.currants) : 0;
-    const why = askOffReason(r, { open, unclaimed, have, left, busy: Boolean(mp?.giving), work: check, plural: itemLabel(r.classId, 2), lockedText, delayReason: delayBanner?.reason || '' });
+    const why = capFull
+      ? capHint
+      : askOffReason(r, { open, unclaimed, have, left: rawLeft, busy: Boolean(mp?.giving), work: check, plural: itemLabel(r.classId, 2), lockedText, delayReason: delayBanner?.reason || '' });
     if (why) {
       li.setAttribute(WHY_HOST, '');
       markWhyRow(li, why);
@@ -3399,7 +3423,16 @@ function mpGive(engine, jobId, what) {
   const req = reqs.find((r) => (money ? r.type === 'currants' : r.type === 'item' && r.classId === what.classId) && r.open && (!what.rid || r.id === what.rid));
   if (!req) return engine.toast(money ? 'No currants are needed right now.' : 'Nothing here needs that right now.'), false;
   const have = money ? n0(engine.pc.currants) : countItem(engine.inv, what.classId);
-  const n = Math.min(n0(money ? what.currants : what.n), have, req.need - req.got - n0(state.jobs[jobId]?.held?.[req.id]));
+  const row = state.jobs[jobId];
+  const rawLeft = req.need - req.got - n0(row?.held?.[req.id]);
+  const capInfo = reqCapInfo(row, req.id, Date.now());
+  if (capInfo && capInfo.capLeft <= 0) {
+    const msg = reqCapHint(capInfo, Date.now());
+    engine.toast(msg, 3200);
+    engine.pushActivity(msg);
+    return false;
+  }
+  const n = Math.min(n0(money ? what.currants : what.n), have, capInfo ? Math.min(rawLeft, capInfo.capLeft) : rawLeft);
   if (n <= 0) return engine.toast(money ? 'You do not have any currants to give.' : "You don't have any."), false;
   const payload = { job: wireOf(jobId), req: req.id, option: mpChoice[jobId] || '' };
   if (money) payload.currants = n;
@@ -3575,6 +3608,7 @@ function resolveDemo(engine) {
 function seedPhase(engine, jobId, { realWork }) {
   const reqs = phaseRequirements(state, catalog, jobId);
   let currants = 0;
+  const now = Date.now();
   for (const r of reqs) {
     if (r.done) continue;
     if (r.type === 'item') addItem(engine.inv, r.classId, r.need - r.got);

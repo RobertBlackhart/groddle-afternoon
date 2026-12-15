@@ -11,7 +11,7 @@
  * into its state.
  */
 
-import { phaseBaseCost } from './street-jobs.js?v=75f61e88';
+import { phaseBaseCost } from './street-jobs.js?v=6cfeac34';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
 import { hallFeatures } from './group-hall-lot.js?v=af2b10ed';
 import { hallUpgradeJobs } from './group-hall-upgrades.js?v=89a8ef1e';
@@ -335,6 +335,8 @@ export function rowFromServer(row, offset = 0) {
     for (const [k, n] of Object.entries(o && typeof o === 'object' ? o : {})) if (clean(k)) out[clean(k)] = whole(n);
     return out;
   };
+  const cap = counts(row?.cap);
+  const hasCap = Object.keys(cap).length > 0;
   return {
     phase: whole(row?.phase),
     got: counts(row?.got),
@@ -349,10 +351,53 @@ export function rowFromServer(row, offset = 0) {
     top: (Array.isArray(row?.top) ? row.top : []).slice(0, LEADERBOARD_SIZE).map((c) => ({ id: whole(c?.id), name: String(c?.name || UNNAMED_PLAYER).slice(0, 40), cost: whole(c?.cost) })),
     me: row?.me && typeof row.me === 'object' ? { position: whole(row.me.position), cost: whole(row.me.cost) } : null,
     count: whole(row?.count),
+    ...(hasCap ? { cap, capLeft: counts(row?.capLeft), capLiftsAt: localTime(row?.capLiftsAt, offset) } : {}),
     ...(row?.hall ? { hall: hallFromServer(row.hall, offset) } : {}),
     // A hall upgrade (projects.go kind hallup): started by the group's administrator or an officer (stage 1, Austin 2026-12-07).
     ...(typeof row?.begun === 'boolean' ? { begun: row.begun } : {}),
   };
+}
+
+/**
+ * Call #4: active per-player share cap for one requirement in the current phase, or null when no cap
+ * applies (uncapped project, small requirement, or the 12-hour window has elapsed).
+ * @returns {{ cap: number, capLeft: number, capLiftsAt: number } | null}
+ */
+export function reqCapInfo(row, reqId, now = Date.now()) {
+  if (!row?.cap || !reqId || !(reqId in row.cap)) return null;
+  const cap = whole(row.cap[reqId]);
+  if (cap <= 0) return null;
+  const capLiftsAt = whole(row.capLiftsAt);
+  if (capLiftsAt > 0 && now >= capLiftsAt) return null;
+  const capLeft = row.capLeft && reqId in row.capLeft ? whole(row.capLeft[reqId]) : cap;
+  return { cap, capLeft: Math.min(cap, capLeft), capLiftsAt };
+}
+
+/** Plain-English time remaining until a phase share cap lifts (no em-dashes or en-dashes). */
+export function capLiftWaitText(liftsAt, now = Date.now()) {
+  const ms = Math.max(0, Number(liftsAt || 0) - now);
+  if (ms <= 60_000) return '1 minute';
+  if (ms < 3_600_000) {
+    const mins = Math.ceil(ms / 60_000);
+    return `${mins} ${mins === 1 ? 'minute' : 'minutes'}`;
+  }
+  const hours = Math.ceil(ms / 3_600_000);
+  return `${hours} ${hours === 1 ? 'hour' : 'hours'}`;
+}
+
+/**
+ * Friendly hint line for a requirement with an active per-player phase share cap.
+ * Shows remaining share when capLeft > 0, or when the limit lifts when capLeft === 0.
+ */
+export function reqCapHint(info, now = Date.now()) {
+  if (!info || !(info.cap > 0)) return '';
+  if (info.capLeft <= 0) {
+    if (info.capLiftsAt > now) {
+      return `You have reached your share for this phase so others can join in. Limit lifts in ${capLiftWaitText(info.capLiftsAt, now)}.`;
+    }
+    return 'You have reached your share for this phase so others can join in.';
+  }
+  return `Your share this phase: ${info.capLeft.toLocaleString('en-US')} of ${info.cap.toLocaleString('en-US')} left.`;
 }
 
 /** project_world / project_built: finished projects and resting streets into the board's state. */

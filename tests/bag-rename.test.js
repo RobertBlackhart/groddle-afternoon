@@ -27,13 +27,13 @@ import {
   cleanBagName,
   renamedTo,
   BAG_RENAME_HINT,
-} from '../public/js/bag-names.js?v=a93d53c4';
-import { BAG_DEFS, PACK_CAPACITY, giveBag, layoutPack, moveStack, normalizePrefs, renameBag, takeBag } from '../public/js/pack-slots.js?v=cbb185c4';
+} from '../public/js/bag-names.js?v=fb70e3f8';
+import { BAG_DEFS, PACK_CAPACITY, giveBag, layoutPack, moveStack, normalizePrefs, renameBag, takeBag } from '../public/js/pack-slots.js?v=730cc113';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=222eac99';
-import { createDroppedItemState, dropInventoryStack, parseDroppedItemState, placeDroppedBag, serializeDroppedItemState } from '../public/js/world-items.js?v=659c10fc';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=a4fbfb83';
-import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=c00f0f1d';
-import { POUCH_CLASS } from '../public/js/elemental-pouch.js?v=ca401704';
+import { createDroppedItemState, dropInventoryStack, parseDroppedItemState, placeDroppedBag, serializeDroppedItemState } from '../public/js/world-items.js?v=8e1695c7';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=80e7aa6e';
+import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=8528150a';
+import { POUCH_CLASS } from '../public/js/elemental-pouch.js?v=0cf896df';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -77,12 +77,14 @@ function soloEngine(inv) {
 }
 
 describe('the rules (onInputBoxResponse 605-611)', () => {
-  it('keeps the first 32 characters, then only letters, digits and spaces', () => {
-    assert.equal(cleanBagName('Lunch-Box #1!'), 'LunchBox 1');
+  it('keeps unified NFC Unicode object names up to 32 characters', () => {
+    assert.equal(cleanBagName('Lunch-Box #1!'), 'Lunch-Box 1!');
     assert.equal(cleanBagName('x'.repeat(40)).length, BAG_NAME_MAX);
-    // Cut first, then cleaned (substr(0, 32) before replace): 31 letters and a dash, then more letters.
-    assert.equal(cleanBagName(`${'a'.repeat(31)}-bbbb`), 'a'.repeat(31));
-    assert.equal(cleanBagName('Ünïcode ok 9'), 'ncode ok 9');
+    assert.equal(cleanBagName(`${'a'.repeat(31)}@bbbb`), `${'a'.repeat(31)}b`);
+    assert.equal(cleanBagName('Ünïcode ok 9'), 'Ünïcode ok 9');
+    assert.equal(cleanBagName('El Jalapeño'), 'El Jalapeño');
+    assert.equal(cleanBagName('¡Hola, Señor Piña!'), '¡Hola, Señor Piña!');
+    assert.equal(cleanBagName('¡!?'), '');
     assert.equal(cleanBagName(null), '');
     assert.equal(cleanBagName('   '), '');
   });
@@ -146,16 +148,16 @@ describe('which bags have Rename (grep -ln "verbs.rename" items/bag*.js)', () =>
 describe('each bag has its own name (pack-slots.js)', () => {
   it('names one Bigger Bag and not the other; the label follows', () => {
     const { inv, prefs } = kit();
-    const res = renameBag(prefs, 'b2', 'Lunch-box!');
+    const res = renameBag(prefs, 'b2', 'Lunch-box! @#');
     assert.equal(res.ok, true);
-    assert.equal(res.name, 'Lunchbox');
+    assert.equal(res.name, 'Lunch-box!');
     const layout = layoutPack(inv, res.prefs, OPTS);
-    assert.equal(layout.bags.b2.label, 'Lunchbox');
+    assert.equal(layout.bags.b2.label, 'Lunch-box!');
     assert.equal(layout.bags.b2.className, 'Bigger Bag');
     assert.equal(layout.bags.b1.label, 'Bigger Bag');
     assert.equal(layout.bags.b1.name, '');
-    assert.equal(layout.pack.slots.find((s) => s.key === 'b2').name, 'Lunchbox');
-    assert.deepEqual(layout.prefs.bags.find((b) => b.key === 'b2'), { key: 'b2', cls: 'bag_bigger', name: 'Lunchbox' });
+    assert.equal(layout.pack.slots.find((s) => s.key === 'b2').name, 'Lunch-box!');
+    assert.deepEqual(layout.prefs.bags.find((b) => b.key === 'b2'), { key: 'b2', cls: 'bag_bigger', name: 'Lunch-box!' });
     assert.deepEqual(layout.prefs.bags.find((b) => b.key === 'b1'), { key: 'b1', cls: 'bag_bigger' });
   });
 
@@ -180,9 +182,9 @@ describe('each bag has its own name (pack-slots.js)', () => {
 
   it('the save cleans a name it is handed', () => {
     const p = normalizePrefs({ bags: [{ key: 'b1', cls: 'bag_bigger', name: '<b>Hi</b> there, friend and more letters than fit' }] });
-    // Cut to 32 first ('<b>Hi</b> there, friend and more'), then cleaned.
-    assert.equal(p.bags[0].name, 'bHib there friend and more');
+    assert.equal(p.bags[0].name, 'bHib there, friend and more lett');
     assert.equal(normalizePrefs({ bags: [{ key: 'b1', cls: 'bag_bigger', name: '!!' }] }).bags[0].name, undefined);
+    assert.equal(normalizePrefs({ bags: [{ key: 'b1', cls: 'bag_bigger', name: '¡!?' }] }).bags[0].name, undefined);
   });
 
   it('moving a bag along the pack row keeps its name', () => {

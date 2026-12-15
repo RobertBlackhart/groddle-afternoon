@@ -20,7 +20,7 @@ import { join } from 'node:path';
 
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
-import { OVERLAY_EMOTES } from '../public/js/realtime-client.js?v=25e14d6c';
+import { OVERLAY_EMOTES } from '../public/js/realtime-client.js?v=338512ac';
 import { NAME_REFUSED } from '../public/js/word-filter.js?v=9a7a7ebb';
 import { HOUSE_STYLES, houseLot } from '../public/js/home-house.js?v=62a06dcb';
 import {
@@ -36,8 +36,8 @@ import {
   lotMailboxAt,
   mailboxLine,
   normalizeLotLook,
-} from '../public/js/quarter-lot-look.js?v=86265397';
-import { QUARTER_HOUSE_LINE_PREFIX, quarterFeature, setLotHouseShown, setLotLook, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=0fb91b73';
+} from '../public/js/quarter-lot-look.js?v=5fae53c8';
+import { QUARTER_HOUSE_LINE_PREFIX, quarterFeature, setLotHouseShown, setLotLook, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=ec253319';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');
@@ -271,6 +271,14 @@ describe('#807 the name sign', () => {
 
   it('a filtered or overlong name is refused, as character names are, and the sign keeps its old name', () => {
     assert.equal(lotNameProblem('The Burrow'), null);
+    assert.equal(lotNameProblem('El Jalapeño'), null);
+    assert.equal(lotNameProblem('¡Hola, Señor Piña!'), null);
+    assert.equal(lotNameProblem('¿Qué tal?'), null);
+    assert.equal(lotNameProblem('Café-au-Lait'), null);
+    assert.equal(lotNameProblem('Dr. Milkshake'), null);
+    assert.equal(lotNameProblem("Mr. O'Malley"), null);
+    assert.equal(lotNameProblem('Mr. O\u2019Malley'), null);
+    assert.equal(lotNameProblem('¡!?'), LOT_LOOK_TEXT.badName, 'punctuation-only refused');
     assert.equal(lotNameProblem(''), null);
     assert.equal(lotNameProblem('shit shack'), NAME_REFUSED);
     assert.equal(lotNameProblem('x'.repeat(LOT_NAME_MAX + 1)), LOT_LOOK_TEXT.badName);
@@ -454,6 +462,11 @@ describe('#807 the site keeps the sign with the lot (src/Quarter.php)', { skip: 
     assert.equal(why('x'.repeat(LOT_NAME_MAX + 1)), LOT_LOOK_TEXT.badName);
     assert.equal(why('The — Burrow'), LOT_LOOK_TEXT.badName);
     assert.equal(why('Café du Bois'), null);
+    assert.equal(why('El Jalapeño'), null);
+    assert.equal(why('¡Hola, Señor Piña!'), null);
+    assert.equal(why('¿Qué tal?'), null);
+    assert.equal(why('Café-au-Lait'), null);
+    assert.equal(why('¡!?'), LOT_LOOK_TEXT.badName);
   });
 
   it('lookChange reads a change as the game sends it (an old look ignored), and front carries the house style', () => {

@@ -126,7 +126,7 @@ try {
     $out['actions'] = array_map(static fn (array $r): array => ['kind' => (string) $r['kind'], 'player' => (int) $r['player_user_id'], 'detail' => json_decode((string) $r['detail'], true)], $db->rows('SELECT * FROM ' . $db->table(AdminConsole::ACTIONS) . ' ORDER BY id'));
 
     // —— The sanitizer, as the game's sanitizeKittyName ——
-    $out['sanitize'] = array_map([PetCat::class, 'sanitize'], ['Tom & Jerry', '  spaced  ', str_repeat('x', 40), 'Café Noir', 'a<b>c', 42, null]);
+    $out['sanitize'] = array_map([PetCat::class, 'sanitize'], ['Tom & Jerry', '  spaced  ', str_repeat('x', 40), 'Café Noir', 'a<b>c', 'El Jalapeño', '¡Hola, Señor Piña!', '¿Qué tal?', "Mr. O\u{2019}Malley", '¡!?', 42, null]);
 
     // —— The routes' policies, as the engine's gate judges them (Engine::frontGate) ——
     $caps = Capabilities::fromDb($db);

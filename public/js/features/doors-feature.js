@@ -34,7 +34,7 @@
 
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
 import { getGameDayKey } from '../game-day.js?v=8e8f5691';
-import { loadDecoManifest } from '../street-render.js?v=4bb966f2';
+import { loadDecoManifest } from '../street-render.js?v=a269a04f';
 import {
   DOOR_KEYS,
   DOOR_KEY_BASE_COST,
@@ -50,8 +50,8 @@ import {
   keyDropDue,
   normalizeDoorState,
   visibleDoors,
-} from '../doors.js?v=051fa645';
-import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=24983bf1';
+} from '../doors.js?v=c68aff30';
+import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=3b88e6a0';
 import { anchorBottomCentre } from '../sprite-feet.js?v=facad6ab';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
@@ -62,10 +62,15 @@ const UNLOCK_MS = 700;
 
 let state = normalizeDoorState();
 let views = []; // { door, sprite, extras: [], target }
+let viewsSig = '';
 let generation = 0;
 let pending = null; // { at, door, dest, target }
 let demo = { stage: 'idle', at: 0 };
 let lastBoxCheck = 0;
+
+function doorsSignature(doors) {
+  return doors.map((d) => `${d.id || ''}:${doorTooltip(d)}:${d.destinations?.length || 0}`).join('|');
+}
 
 const hasKeyIn = (engine) => (classTsid) => countItem(engine.inv, classTsid) > 0;
 
@@ -131,12 +136,34 @@ function buildView(engine, door, available) {
 function clearViews(engine) {
   for (const view of views) {
     if (view.target) engine.unregister(view.target);
+    else if (view.sprite) {
+      if (view.sprite.parent) view.sprite.parent.removeChild(view.sprite);
+      if (!view.sprite.destroyed) view.sprite.destroy({ children: true });
+    }
     for (const child of view.extras) {
       if (child.parent) child.parent.removeChild(child);
       if (!child.destroyed) child.destroy();
     }
   }
   views = [];
+  viewsSig = '';
+}
+
+async function rebuildViews(street, engine) {
+  const mine = ++generation;
+  clearViews(engine);
+  const doors = visibleDoors(street);
+  const sig = doorsSignature(doors);
+  publish(engine);
+  if (!doors.length) {
+    viewsSig = sig;
+    return;
+  }
+  const available = await loadDecoManifest();
+  if (mine !== generation || engine.street !== street) return;
+  for (const door of doors) buildView(engine, door, available);
+  viewsSig = sig;
+  engine.setData('doorArt', views.map((v) => v.art).join(','));
 }
 
 /* ------------------------------------------------------------------ */
@@ -147,12 +174,12 @@ function refuse(engine, target, code, msg) {
   engine.setData('doorLast', code);
   engine.say(target, msg, 3200);
   engine.toast(msg);
-  return true;
+  return false;
 }
 
 function enterDoor(engine, target) {
   const door = target?.door;
-  if (!door || pending) return true;
+  if (!door || pending) return false;
   const dest = doorDestination(door, { last: state.lastRandom });
   // Same-street doors only move the avatar, so they keep working inside a
   // feature instance (Mazza'la Gala's five rooms in a party space).
@@ -344,22 +371,24 @@ export const doorsFeature = {
   },
 
   async onStreetEnter(street, engine) {
-    const mine = ++generation;
-    clearViews(engine);
     pending = null;
-    const doors = visibleDoors(street);
-    publish(engine);
     if (demo.stage === 'away' && street.tsid === engine.streetTsid && demoStreet(engine)) {
       const wanted = demoStreet(engine);
       if (engine.streetExists(wanted) && (street.tsid === wanted || street.tsid.slice(1) === wanted.slice(1))) {
         demo = { stage: 'place', at: Date.now() + 400 };
       }
     }
-    if (!doors.length) return;
-    const available = await loadDecoManifest();
-    if (mine !== generation || engine.street !== street) return;
-    for (const door of doors) buildView(engine, door, available);
-    engine.setData('doorArt', views.map((v) => v.art).join(','));
+    await rebuildViews(street, engine);
+  },
+
+  /** Rebuild door views/targets when street.doors changes after onStreetEnter (e.g. cold-loaded puzzle data, #1325). */
+  refreshDoors(street, engine) {
+    if (!street || !engine || engine.street !== street) return null;
+    const doors = visibleDoors(street);
+    const sig = doorsSignature(doors);
+    if (views.length === doors.length && viewsSig === sig) return false;
+    rebuildViews(street, engine);
+    return true;
   },
 
   onStreetClear(engine) {
@@ -392,13 +421,13 @@ export const doorsFeature = {
 
   runVerb(target, verbId, engine) {
     if (verbId !== 'enter') return false;
-    return enterDoor(engine, target);
+    enterDoor(engine, target);
+    return true;
   },
 
   /** Through one of this street's doors for another feature (the colour levels' Exit, #959). */
   doorEnter(target, engine) {
     if (!target?.door || target.featureId !== DOORS_FEATURE_ID) return null;
-    enterDoor(engine, target);
-    return true;
+    return enterDoor(engine, target);
   },
 };

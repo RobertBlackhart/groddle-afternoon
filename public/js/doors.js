@@ -133,7 +133,7 @@ export function doorDestination(door, { rng = Math.random, last = '' } = {}) {
 
 /** Hover / verb tooltip: the destination label, plus the owner like the client tip. */
 export function doorTooltip(door) {
-  const label = door?.destinations?.length ? DOOR_TEXT.unknown : door?.connect?.label || 'A door';
+  const label = door?.label || (door?.destinations?.length ? DOOR_TEXT.unknown : door?.connect?.label || 'A door');
   const owner = door?.owner_label;
   return owner && !label.includes(owner) ? `${label} · Owned by ${owner}` : label;
 }

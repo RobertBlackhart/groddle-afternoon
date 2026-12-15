@@ -130,6 +130,8 @@ let qaSpriteH = 0;
 let cardTrip = '';
 /** G911: a run held with a game.js instance for a party (not saved: the instance lives in the page). */
 let instanceHeld = null;
+/** #1325: lightweight Leave pill shown on NO_EXIT_PUZZLE_STREETS when #quest-instance-hud is hidden. */
+let leaveHud = null;
 
 function load() {
   if (data) return Promise.resolve(data);
@@ -159,12 +161,23 @@ const defFor = (tsid) => data?.[key(tsid)] || null;
  */
 function patchStreet(street) {
   const def = defFor(street?.tsid);
-  if (!def || !street) return;
+  if (!def || !street) return { doorsChanged: false };
   if (def.events) street.events = { ...(street.events || {}), ...def.events };
   // Amberlyza's exit door is switched off in the source data (report #184): the finish needs it.
-  showExitDoor(street, def);
+  const shown = showExitDoor(street, def);
   // #959: the four exits whose door leads to its own level lead to a random basement too.
-  exitDestinations(street, def);
+  const dests = exitDestinations(street, def);
+  // #1325: colour levels' exit door shows a clear Exit label instead of "An Unknown Destination".
+  let labeled = false;
+  if (def.exit?.door === true) {
+    const exitLabel = def.name ? `Exit ${def.name}` : 'Exit';
+    for (const door of street.doors || []) {
+      if (door && !door.hidden && door.label !== exitLabel) {
+        door.label = exitLabel;
+        labeled = true;
+      }
+    }
+  }
   // No floor past a line's end under a wall (js/avatar-step.js avatarGround; `lineEndsAtWallsWhy`).
   if (def.lineEndsAtWalls) street.lineEndsAtWalls = true;
   // Geometry a street's own events still name but the archive lost (`platforms`, source
@@ -188,6 +201,7 @@ function patchStreet(street) {
       mg.decos.push(row);
     }
   }
+  return { doorsChanged: Boolean(shown || dests > 0 || labeled) };
 }
 
 locationEventsApi.register({
@@ -315,6 +329,7 @@ function takeQuoins(engine) {
 /* ------------------------------------------------------------------ */
 
 function clearRun(engine) {
+  hideLeaveHud();
   if (!run) return;
   for (const spr of run.sprites) {
     if (spr.parent) spr.parent.removeChild(spr);
@@ -822,7 +837,17 @@ function complete(engine, { door = null } = {}) {
   if (door?.door?.destinations?.length) {
     save.returnTo = null;
     setTimeout(() => {
-      if (engine.query?.('doorEnter', door, engine) !== true && run?.def?.start) place(engine, run.def.start.x, run.def.start.y);
+      if (!run || run.tsid !== tsid || key(engine.streetTsid) !== tsid || run.exiting) return;
+      if (engine.query?.('doorEnter', door, engine) === true) {
+        run.exiting = true;
+        return;
+      }
+      const back = wayOut(engine, tsid);
+      if (back && key(back.tsid) !== tsid && engine.travelGate?.(back.tsid)?.ok !== false && noExitHere(engine)) {
+        leavePuzzle(engine);
+      } else {
+        engine.toast?.('Use the Exit door or Leave button to head back out.');
+      }
     }, 1200);
     return;
   }
@@ -940,6 +965,7 @@ async function leavePuzzle(engine, opts = {}) {
       save.returnTo = kept;
       return false;
     }
+    hideLeaveHud();
     engine.setData?.('puzzleLeft', key(to.tsid));
     engine.save?.();
     return true;
@@ -1077,6 +1103,7 @@ function publish(engine, now) {
   const r = save.returnTo;
   engine.setData('puzzleReturn', r ? `${r.tsid}>${r.card || ''}` : '');
   engine.setData('puzzleWayBack', wayBack(engine) ? '1' : '0');
+  syncLeaveHud(engine);
 }
 
 function demoStep(engine, now) {
@@ -1171,6 +1198,84 @@ function demoStep(engine, now) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Leave HUD (#1325)                                                   */
+/* ------------------------------------------------------------------ */
+
+const LEAVE_HUD_STYLE = `
+.puzzle-leave-hud{position:absolute;z-index:var(--z-quest-hud);top:66px;left:50%;transform:translateX(-50%);
+  display:inline-flex;align-items:center;padding:5px;max-width:calc(100% - 32px);
+  border:2px solid color-mix(in srgb, var(--c-white) 85%, transparent);border-radius:var(--radius-pill);
+  background:linear-gradient(180deg,color-mix(in srgb, var(--surface-bright) 95%, transparent),color-mix(in srgb, var(--surface-lilac) 95%, transparent));
+  box-shadow:0 8px 24px color-mix(in srgb, var(--c-sky-31) 26%, transparent),inset 0 0 0 1px color-mix(in srgb, var(--c-slate-76) 35%, transparent);
+  backdrop-filter:blur(7px);pointer-events:none;font-family:inherit}
+.puzzle-leave-hud[hidden]{display:none}
+.puzzle-leave-hud button{padding:5px 13px;font:inherit;font-size:var(--fs-sm);font-weight:800;color:var(--c-navy-40);
+  border:1px solid color-mix(in srgb, var(--c-slate-63) 45%, transparent);border-radius:var(--radius-pill);
+  background:var(--surface-bright);cursor:pointer;pointer-events:auto;white-space:nowrap}
+.puzzle-leave-hud button:hover{filter:brightness(0.97)}
+@media (max-width:640px){.puzzle-leave-hud{top:58px;padding:4px}.puzzle-leave-hud button{padding:4px 11px}}
+:root.phone-layout[data-ui="modern"] #game-root #puzzle-leave-hud{top:calc(2 * var(--hud-h) + var(--space-4) + var(--safe-t))}
+:root.phone-layout[data-ui="modern"][data-phone-sheet="map"] #game-root #puzzle-leave-hud{visibility:hidden}
+`;
+
+function questHudVisible() {
+  if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return false;
+  const qiHud = document.getElementById('quest-instance-hud');
+  return Boolean(qiHud && !qiHud.hidden);
+}
+
+function ensureLeaveHud(engine) {
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') return null;
+  if (leaveHud?.bar && (!document.getElementById || document.getElementById('puzzle-leave-hud') === leaveHud.bar)) {
+    leaveHud.engine = engine;
+    return leaveHud;
+  }
+  const host = document.getElementById?.('rook-woods-hud')?.parentElement
+    || document.getElementById?.('game-root')
+    || document.body;
+  if (!host || typeof host.appendChild !== 'function') return null;
+  if (document.head && typeof document.head.appendChild === 'function' && !document.getElementById?.('puzzle-leave-style')) {
+    const style = document.createElement('style');
+    style.id = 'puzzle-leave-style';
+    style.textContent = LEAVE_HUD_STYLE;
+    document.head.appendChild(style);
+  }
+  const bar = document.createElement('section');
+  bar.id = 'puzzle-leave-hud';
+  bar.className = 'puzzle-leave-hud';
+  bar.hidden = true;
+  bar.setAttribute?.('aria-live', 'polite');
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.setAttribute?.('data-puzzle-leave', '');
+  btn.addEventListener('click', () => {
+    if (leaveHud?.engine) leavePuzzle(leaveHud.engine);
+  });
+  bar.appendChild(btn);
+  host.appendChild(bar);
+  leaveHud = { bar, btn, engine };
+  return leaveHud;
+}
+
+function hideLeaveHud() {
+  if (leaveHud?.bar) leaveHud.bar.hidden = true;
+}
+
+function syncLeaveHud(engine) {
+  const stuck = engine ? noExitHere(engine) : null;
+  if (!stuck || questHudVisible()) {
+    hideLeaveHud();
+    return;
+  }
+  const ui = ensureLeaveHud(engine);
+  if (!ui) return;
+  ui.engine = engine;
+  ui.btn.textContent = PUZZLE_LEAVE_TEXT.button(stuck.title);
+  ui.btn.title = PUZZLE_LEAVE_TEXT.tip;
+  ui.bar.hidden = false;
+}
+
+/* ------------------------------------------------------------------ */
 /* Feature                                                             */
 /* ------------------------------------------------------------------ */
 
@@ -1215,6 +1320,7 @@ export const puzzlesFeature = {
       if (!engine.transientInstance()) save.returnTo = cardArrival(save.returnTo, key(tsid), data);
     };
     const setup = () => {
+      syncLeaveHud(engine);
       const def = defFor(tsid);
       if (!def || !runsHere(engine, def) || key(engine.streetTsid) !== key(tsid) || run) return;
       startRun(engine, street, def);
@@ -1223,6 +1329,7 @@ export const puzzlesFeature = {
       const back = wayBack(engine);
       if (back) engine.toast(CARD_RETURN_TEXT.toast(back.name), 5000);
     };
+    syncLeaveHud(engine);
     if (data) {
       settleReturn();
       setup();
@@ -1230,12 +1337,15 @@ export const puzzlesFeature = {
       load().then(() => {
         if (key(engine.streetTsid) !== key(tsid)) return;
         settleReturn();
-        // The street arrived before the trigger data: rerun its scripts strictly.
+        // The street arrived before the trigger data: patch doors/geometry and rerun scripts strictly.
         const def = defFor(tsid);
         if (!runsHere(engine, def)) return;
+        const patched = patchStreet(street);
         if (def?.events || (def?.strict && !locationEventsApi.strict())) {
-          patchStreet(street);
           locationEventsApi.restart(engine);
+        }
+        if (patched?.doorsChanged) {
+          engine.query?.('refreshDoors', street, engine);
         }
         setup();
       });
@@ -1286,11 +1396,20 @@ export const puzzlesFeature = {
 
   verbOverride(target, engine) {
     if (!run?.def?.exit?.door || target?.classId !== 'street_door') return null;
-    return [{ id: 'puzzle_exit', label: 'Exit', enabled: true, tooltip: 'Finish the puzzle street', durationMs: 0 }];
+    return [{ id: 'enter', label: 'Exit', enabled: true, tooltip: 'Finish the puzzle street', durationMs: 0 }];
   },
 
   runVerbOverride(target, verbId, engine) {
-    if (verbId !== 'puzzle_exit') return null;
+    if (!run?.def?.exit?.door || target?.classId !== 'street_door') return null;
+    if (verbId !== 'enter' && verbId !== 'puzzle_exit') return null;
+    if (run.complete) {
+      if (engine.query?.('doorEnter', target, engine) === true) {
+        run.exiting = true;
+      } else if (noExitHere(engine) && !target?.door?.destinations?.length) {
+        leavePuzzle(engine);
+      }
+      return true;
+    }
     complete(engine, { door: target });
     return true;
   },

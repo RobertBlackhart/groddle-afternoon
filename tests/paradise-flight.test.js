@@ -7,9 +7,11 @@ import { fileURLToPath } from 'node:url';
 import {
   PARADISE_COURSES,
   PARADISE_DAILY_LIMIT,
+  PARADISE_EXIT_ART,
   PARADISE_EXIT_PROMPT_MS,
   PARADISE_HELL_BLOCK,
   PARADISE_TICKET_EAT,
+  SLIP_N_SLIDE_IGLOO,
   CLOUD_RING_ART,
   cloudRingOpening,
   cloudRingPasses,
@@ -36,7 +38,7 @@ import {
   slipTerrainY,
   starlitMoonPlainAlpha,
   starlitRevealAlpha,
-} from '../public/js/paradise-flight.js?v=f6da0c43';
+} from '../public/js/paradise-flight.js?v=9e9e81b5';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(here, '..', 'public');
@@ -383,4 +385,21 @@ test('report 131: the sky runs on below every course', () => {
   // The camera shows at most the pack allowance plus the pack strip past the course: 132 + 132 px at most.
   assert.ok(below >= 600, 'more than any window shows');
   assert.doesNotMatch(game, /paradiseExit\.shut/); // G978: no SHUT boards
+});
+
+test('#1323: Slip N Slide igloo exit has a dark CC0 wooden door, Back to Ur cue, and onLoaded sizing guards', () => {
+  const art = PARADISE_EXIT_ART.slip_n_slide;
+  assert.equal(art, SLIP_N_SLIDE_IGLOO);
+  assert.equal(art.door.sprite, 'door_asset_apartment_hall_right');
+  assert.equal(art.sign.arm, 'Back to Ur');
+  assert.doesNotMatch(art.sign.arm, /[—–]/);
+  assert.equal(fs.existsSync(path.join(publicDir, `assets/decos/groddle/${art.door.sprite}.webp`)), true);
+  const game = fs.readFileSync(path.join(publicDir, 'game.js'), 'utf8');
+  const spawn = game.slice(game.indexOf('function spawnParadiseExit('), game.indexOf('function paradiseExitArch('));
+  assert.match(spawn, /if \(isLoaded\(texture\.source\)\) applySize\(\);\n\s+else onLoaded\(texture\.source, applySize, \{ owner: sprite \}\);/);
+  assert.match(spawn, /door\.label = 'paradise-exit-igloo-door';/);
+  assert.match(spawn, /oneArmSignpost\(PIXI, art\.sign\.arm, \{ left: false \}\)/);
+  assert.equal((spawn.match(/sizeExitSprite\(/g) || []).length, 3, 'door, igloo, and igloo inner door are all guarded');
+  const preload = game.slice(game.indexOf('async function loadParadiseVisualAssets('), game.indexOf('function cloudRingPickupPoints('));
+  assert.match(preload, /PARADISE_EXIT_ART\.slip_n_slide\.door\?\.sprite/);
 });

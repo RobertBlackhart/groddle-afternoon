@@ -13,6 +13,7 @@
 import { gainMetabolic, loseEnergy } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
 import { filterText } from './word-filter.js?v=9a7a7ebb';
+import { OBJECT_NAME_MAX, OBJECT_NAME_NEEDS_MSG, cleanObjectName, sanitizeObjectName } from './object-names.js?v=7bf96d88';
 export const KITTY_ID = 'npc_kitty_chicken';
 export const KITTY_LABEL = 'Heli Kitty';
 export const KITTY_PLURAL = 'Heli Kitties';
@@ -203,17 +204,19 @@ export function canNameKitty(kitty, { learned = [], playerId = 'player', nowS = 
   return { ok: false, reason: 'Someone named this kitty less than an hour ago.' };
 }
 
-/** onInputBoxResponse: 32 characters, letters, digits, and spaces only. */
+/** Unified NFC Unicode object naming rule (js/object-names.js; matched by site src/PetCat.php). */
 export function sanitizeKittyName(value) {
-  return String(value || '').substr(0, 32).replace(/[^a-z0-9 ]/gi, '');
+  return cleanObjectName(value, OBJECT_NAME_MAX);
 }
 
 /** Apply a name. Returns the bubble line or a refusal. */
 export function nameKitty(kitty, value, { learned = [], playerId = 'player', nowS = 0 } = {}) {
   const gate = canNameKitty(kitty, { learned, playerId, nowS });
   if (!gate.ok) return { ok: false, reason: gate.reason };
-  const name = sanitizeKittyName(value);
-  if (!name || name === kitty.name) return { ok: false, reason: 'unchanged' };
+  const cleaned = sanitizeObjectName(value, { max: OBJECT_NAME_MAX });
+  const name = cleaned.ok ? cleaned.name : '';
+  if (!name) return { ok: false, reason: String(value ?? '').trim() ? OBJECT_NAME_NEEDS_MSG : 'unchanged' };
+  if (name === kitty.name) return { ok: false, reason: 'unchanged' };
   const previous = kitty.name || '';
   kitty.name = name;
   kitty.namer = playerId;
@@ -221,6 +224,7 @@ export function nameKitty(kitty, value, { learned = [], playerId = 'player', now
   return {
     ok: true,
     name,
+    stripped: cleaned.stripped,
     previous,
     bubble: `And they shall call me "${filterText(name)}"`,
     counter: `animals_named:${KITTY_ID}`,

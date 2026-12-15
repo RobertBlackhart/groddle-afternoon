@@ -12,11 +12,13 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=17257581';
-import { FEATURES } from '../public/js/features/index.js?v=2463783c';
+import { FEATURES } from '../public/js/features/index.js?v=7ab4c91c';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
-import { packRowSortOn, sortPackRows, verbSortName, verbSortOn } from '../public/js/pack-verb-order.js?v=aea7450a';
+import { packRowSortOn, sortPackRows, verbSortName, verbSortOn } from '../public/js/pack-verb-order.js?v=00cf5b34';
+import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=154f4859';
+import { verbRowKeys } from '../public/js/ui/verb-menu.js?v=dc6f6622';
 import { VERB_SORT_BY_NAME } from '../public/js/verb-sort-data.js?v=bf7193bc';
-import { packRowsUnsorted } from './pack-rows-harness.js';
+import { packRows, packRowsUnsorted } from './pack-rows-harness.js';
 
 const ROOT = join(import.meta.dirname, '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS');
@@ -110,6 +112,22 @@ describe('the pack menu sorts by the source verb (#1263)', () => {
 
     it('every item\'s rows come out in sort_on order, Drop last', () => {
       assert.deepEqual(unordered, []);
+    });
+
+    it('every worn repairable tool pins Repair to rows[0] (key 1)', () => {
+      const repairable = Object.entries(TOOL_CONDITION_CATALOG)
+        .filter(([, def]) => !def.contents && !def.charges && def.repairable !== false)
+        .map(([cls]) => cls);
+      assert.ok(repairable.length >= 20, `${repairable.length} repairable tools`);
+      const wrong = [];
+      for (const cls of repairable) {
+        const rows = packRows(host, cls, { worn: true });
+        const keys = verbRowKeys(rows);
+        if (rows[0]?.label !== 'Repair' || keys[0] !== '1') {
+          wrong.push(`${cls}: ${rows.map((r, i) => `${keys[i]} ${r.label}`).join(', ')}`);
+        }
+      }
+      assert.deepEqual(wrong, []);
     });
   });
 });

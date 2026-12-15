@@ -144,10 +144,10 @@ import {
   unitOrder,
   unitPlaces,
   unitRankAt,
-} from '../pack-slots.js?v=cbb185c4';
-import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=2c6214be';
+} from '../pack-slots.js?v=730cc113';
+import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=154f4859';
 import { createMinnAccount } from '../minn-account.js?v=3da41bad';
-import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=a93d53c4';
+import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=fb70e3f8';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { BAG_PACKING_FIXED, bagPacking, parseBagPacking } from '../bag-packing.js?v=96fcfb56';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
@@ -155,6 +155,8 @@ import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { BAG_LOOK_TEXT, bagLookView } from '../bag-look.js?v=933fec04';
 import { openListDialog } from '../ui/storage-windows.js?v=04ade943';
 import { ARRIVAL_NAME_MS, bagArrivals, noteArrivalLine } from '../pack-arrivals.js?v=1b996635';
+import { filterText } from '../word-filter.js?v=9a7a7ebb';
+import { sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';
 
 export const BAGS_FEATURE_ID = 'bags';
 /** #870: the ground verb's id, and its place on the menu (before rename's sort_on 67). */
@@ -736,6 +738,7 @@ function firstBagKey(layout, cls) {
 /** onInputBoxResponse 605-611 for one bag in the pack. Returns the result of renameBag. */
 function applyBagName(engine, key, value) {
   const layout = layoutPack(engine.inv, slice.prefs, opts());
+  const check = sanitizeObjectName(value, { max: BAG_NAME_MAX });
   const res = renameBag(layout.prefs, key, value);
   if (!res.ok) return res;
   slice.prefs = normalizePrefs(res.prefs);
@@ -743,6 +746,7 @@ function applyBagName(engine, key, value) {
   if (res.changed) {
     engine.playSound?.('CLICK_SUCCESS', { volume: 0.45 });
     engine.save?.();
+    if (check.stripped && res.name) engine.toast?.(strippedNameNotice(filterText(res.name)), 3200);
   }
   publish(engine, reconcile(engine));
   engine.updateHud?.();
@@ -763,8 +767,6 @@ function askBagName(current, onName) {
     hint: BAG_RENAME_HINT,
     value: shown,
     maxChars: BAG_NAME_MAX,
-    // input_restrict 'A-Z a-z 0-9'.
-    restrict: /[^a-z0-9 ]/gi,
     onSubmit: (typed) => onName(shown && typed === shown ? current : typed),
   });
 }
@@ -785,6 +787,7 @@ function renameDroppedBag(target, engine, value) {
   const record = droppedRecord(target, engine);
   if (!record) return false;
   const before = `${record.name || ''}|${Boolean(record.sortNamed)}`;
+  const check = sanitizeObjectName(value, { max: BAG_NAME_MAX });
   const name = renamedTo(value);
   if (name) {
     record.name = name;
@@ -796,6 +799,7 @@ function renameDroppedBag(target, engine, value) {
   if (`${record.name || ''}|${Boolean(record.sortNamed)}` !== before) {
     engine.droppedItemsChanged?.();
     engine.setData?.('packLast', `renamed:ground:${name}`);
+    if (check.stripped && name) engine.toast?.(strippedNameNotice(filterText(name)), 3200);
   }
   return true;
 }

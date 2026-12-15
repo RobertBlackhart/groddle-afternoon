@@ -24,7 +24,7 @@ import {
   shrineFlatAt,
   streetReservedSpots,
   unreachedFloorsFor,
-} from '../public/js/street-ecology.js?v=be4276ac';
+} from '../public/js/street-ecology.js?v=c6805ad1';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=7d91398b';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 
@@ -93,8 +93,9 @@ describe('#1029 shrines stand on flat ground', () => {
     }
     assert.deepEqual(perched, []);
     // 2026-12-06: Mutta Maart (its free ground under a tree's art), Revdyo Rake (its Piggies walk it all),
-    // and four whose free ground is in a tree's room (Batre Yrarg's tree stood 18 px over its moved shrine).
-    assert.deepEqual(kept.sort(), ['Batre Yrarg', 'Larceny Ladder', 'Luump Yasa', 'Mutta Maart', 'Revdyo Rake', 'The Landing']);
+    // and five whose free ground is in a tree's room (Batre Yrarg's tree stood 18 px over its moved shrine;
+    // #1318 moved Telanga Tops' tree 0 off its overhead ledge onto the flat ground).
+    assert.deepEqual(kept.sort(), ['Batre Yrarg', 'Larceny Ladder', 'Luump Yasa', 'Mutta Maart', 'Revdyo Rake', 'Telanga Tops', 'The Landing']);
   });
 
   it('the planner moved the tilted and perched shrines and nothing else; with shrineGround off it plans them as before', () => {

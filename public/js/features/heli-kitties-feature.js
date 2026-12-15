@@ -40,10 +40,12 @@
  */
 
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
+import { filterText } from '../word-filter.js?v=9a7a7ebb';
+import { strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=07724d8a';
-import { followPath } from '../street-creatures.js?v=625777c8';
+import { followPath } from '../street-creatures.js?v=46e28717';
 import { followFloorY, landingY, nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=d766de7d';
-import { loadWildlifeCatalog, wildlifeCatalog, wildlifeFor } from '../wildlife.js?v=e144ba1a';
+import { loadWildlifeCatalog, wildlifeCatalog, wildlifeFor } from '../wildlife.js?v=194285be';
 import {
   KITTY_ID,
   KITTY_MOTION,
@@ -60,7 +62,7 @@ import {
   petKitty,
   rollScare,
   stepKitty,
-} from '../heli-kitties.js?v=e4af4096';
+} from '../heli-kitties.js?v=b9f1b132';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 
 export const KITTY_FEATURE_ID = 'heli-kitties';
@@ -313,6 +315,7 @@ function applyName(engine, entity, value) {
   s.names[entity.kitty.key] = { name: entity.kitty.name, namer: entity.kitty.namer, namedOn: entity.kitty.namedOn };
   entity.target.label = kittyLabel(entity.kitty);
   engine.say(entity.target, res.bubble, 5000, { exact: true });
+  if (res.stripped) engine.toast?.(strippedNameNotice(filterText(res.name)), 3200);
   engine.achievement(res.counter, 1);
   engine.pushActivity(`You named a Heli Kitty "${res.name}".`);
   lastAction = `named:${res.name}`;

@@ -62,7 +62,7 @@ import {
   towerSecretText,
   towerSpotsFor,
   workCheck,
-} from '../public/js/home-tower.js?v=cc617725';
+} from '../public/js/home-tower.js?v=28f3658f';
 import {
   countCultivations,
   createCultivationState,
@@ -71,7 +71,7 @@ import {
   cultivationCost,
   removeCultivation,
   towerItem,
-} from '../public/js/home-cultivation.js?v=2c1e86d7';
+} from '../public/js/home-cultivation.js?v=0f8e1373';
 
 const root = join(import.meta.dirname, '..', 'public');
 const GS = join(import.meta.dirname, '..', '..', 'glitch-GameServerJS');
@@ -217,9 +217,12 @@ describe('the Tower project', () => {
     assert.equal(expandCosts(tower).count, 0);
   });
 
-  it('names the tower and its floors with the client regex, 25 characters', () => {
-    // substr(0, 25) first, then the character filter.
-    assert.equal(cleanTowerName('My <Lovely> Tower!! of 2012 and more'), 'My Lovely Tower!! of 20');
+  it('names the tower and its floors under the unified NFC Unicode rule, 25 characters', () => {
+    assert.equal(cleanTowerName('My <Lovely> Tower!! of 2012 and more'), 'My Lovely Tower!! of 2012');
+    assert.equal(cleanTowerName('El Jalapeño 🌶️'), 'El Jalapeño');
+    assert.equal(cleanTowerName('¡Hola, Señor Piña!'), '¡Hola, Señor Piña!');
+    assert.equal(cleanTowerName('¿Qué tal?'), '¿Qué tal?');
+    assert.equal(cleanTowerName('¡!?'), '');
     const tower = normalizeTowerState({ built: true, floors: 3 });
     assert.equal(setFloorLabel(tower, 1, 'Library').ok, 1);
     assert.equal(elevatorStops(tower)[1].label, 'Library');

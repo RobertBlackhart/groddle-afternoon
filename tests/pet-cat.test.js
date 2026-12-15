@@ -21,8 +21,8 @@ import { join } from 'node:path';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { Display } from './fake-scene.js';
-import { KITTY_PET, kittyLabel, sanitizeKittyName } from '../public/js/heli-kitties.js?v=e4af4096';
-import { OVERLAY_EMOTES } from '../public/js/realtime-client.js?v=25e14d6c';
+import { KITTY_PET, kittyLabel, sanitizeKittyName } from '../public/js/heli-kitties.js?v=b9f1b132';
+import { OVERLAY_EMOTES } from '../public/js/realtime-client.js?v=338512ac';
 import {
   PET_CAT_NAME_WORD,
   PET_CAT_SKINS,
@@ -36,7 +36,7 @@ import {
   petCatSpotX,
   petCatVerbs,
   sanitizePetCatSkin,
-} from '../public/js/pet-cat.js?v=290c37fd';
+} from '../public/js/pet-cat.js?v=c393d734';
 import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=bf83002f';
 import { TIGGER_KITTY_SHEETS, petCatFeature as ownerCopy } from '../public/js/features/pet-cat-feature.js?fresh=owner';
 import { petCatFeature as visitorCopy } from '../public/js/features/pet-cat-feature.js?fresh=visitor';
@@ -84,7 +84,7 @@ describe('who may name it, and what the menu offers (js/pet-cat.js)', () => {
     assert.equal(sanitizePetCatSkin(null), '');
     assert.equal(normalizePetCat({ cat: null }), null);
     assert.equal(normalizePetCat({}), null);
-    assert.deepEqual(normalizePetCat({ cat: { name: 'Mr. Whiskers <b>' } }), { name: 'Mr Whiskers b', skin: '' });
+    assert.deepEqual(normalizePetCat({ cat: { name: 'Mr. Whiskers <b>' } }), { name: 'Mr. Whiskers b', skin: '' });
     assert.deepEqual(normalizePetCat({ cat: { name: 'Tigger', skin: 'tigger' } }), { name: 'Tigger', skin: 'tigger' });
     assert.deepEqual(normalizePetCat({ cat: { name: 'Tigger', skin: 'unknown' } }), { name: 'Tigger', skin: '' });
     assert.equal(normalizePetCat({ cat: { name: 'x'.repeat(40) } }).name.length, 32);
@@ -317,12 +317,12 @@ describe('an owner and a visitor on the owner\'s home street', () => {
     const verbs = ownerCopy.verbsFor(ownerCopy._state().entity.target, owner);
     assert.deepEqual(verbs.map((v) => v.id), ['pet', 'name', 'skin']);
     assert.equal(await ownerCopy._name(owner, 'Biscuit the 2nd!'), true);
-    assert.deepEqual(site.cats.get(OWNER), { name: 'Biscuit the 2nd' });
-    assert.equal(ownerCopy._state().entity.target.label, 'A Heli Kitty Named Biscuit the 2nd');
+    assert.deepEqual(site.cats.get(OWNER), { name: 'Biscuit the 2nd!' });
+    assert.equal(ownerCopy._state().entity.target.label, 'A Heli Kitty Named Biscuit the 2nd!');
     assert.ok(owner.client.sent.includes(PET_CAT_NAME_WORD));
     await settle();
-    assert.equal(visitorCopy._state().entity.kitty.name, 'Biscuit the 2nd');
-    assert.equal(visitorCopy._state().entity.target.label, 'A Heli Kitty Named Biscuit the 2nd');
+    assert.equal(visitorCopy._state().entity.kitty.name, 'Biscuit the 2nd!');
+    assert.equal(visitorCopy._state().entity.target.label, 'A Heli Kitty Named Biscuit the 2nd!');
     // And again, any time.
     assert.equal(await ownerCopy._name(owner, 'Mochi'), true);
     await settle();
@@ -474,12 +474,12 @@ describe('the site decides (src/PetCat.php), on a throwaway database', { skip: s
   });
 
   it('the owner names and renames it, cleaned as sanitizeKittyName; nothing left is refused and keeps the old name', () => {
-    assert.deepEqual(r.named, { name: 'Mr Whiskers the 3rd' });
+    assert.deepEqual(r.named, { name: 'Mr. Whiskers!! the 3rd' });
     assert.equal(r.long.name.length, 32);
     assert.deepEqual(r.renamed, { name: 'Biscuit' });
     assert.equal(r.empty.status, 422);
     assert.deepEqual(r.afterEmpty, { name: 'Biscuit' });
-    const inputs = ['Tom & Jerry', '  spaced  ', 'x'.repeat(40), 'Café Noir', 'a<b>c', 42, null];
+    const inputs = ['Tom & Jerry', '  spaced  ', 'x'.repeat(40), 'Café Noir', 'a<b>c', 'El Jalapeño', '¡Hola, Señor Piña!', '¿Qué tal?', 'Mr. O\u2019Malley', '¡!?', 42, null];
     assert.deepEqual(r.sanitize, inputs.map((v) => sanitizeKittyName(v)), 'the site cleans as the game does');
   });
 

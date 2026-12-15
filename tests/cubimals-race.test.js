@@ -33,13 +33,13 @@ import {
   rollCubimalRace,
   sanitizeCubimalName,
   setCubimalFree,
-} from '../public/js/cubimals.js?v=8a68a561';
+} from '../public/js/cubimals.js?v=83e3937a';
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=222eac99';
-import { bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=2c6214be';
+import { bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=154f4859';
 import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=ebbb37ff';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=17257581';
-import { FEATURES } from '../public/js/features/index.js?v=2463783c';
-import { cubimalRaceFeature, CUBIMAL_RACE_FEATURE_ID } from '../public/js/features/cubimal-race-feature.js?v=a6d2f715';
+import { FEATURES } from '../public/js/features/index.js?v=7ab4c91c';
+import { cubimalRaceFeature, CUBIMAL_RACE_FEATURE_ID } from '../public/js/features/cubimal-race-feature.js?v=55f405bc';
 import { holdKeepsBusy } from '../public/js/instance-holds.js?v=948e5bf6';
 import { FIRST_DRAW_SPRITES, HIRES_SPRITES } from '../public/js/sprite-hires.js?v=bf83002f';
 
@@ -239,8 +239,11 @@ describe('race art (OGA npc_cubimal_*__x1_race)', () => {
 });
 
 describe('Name / Rename (animal_naming.js)', () => {
-  it('sanitizes like onInputBoxResponse and answers with the source bubble', () => {
-    assert.equal(sanitizeCubimalName('Sprocket!! the 2nd ✓'), 'Sprocket the 2nd ');
+  it('sanitizes under the unified NFC Unicode rule and answers with the source bubble', () => {
+    assert.equal(sanitizeCubimalName('Sprocket!! the 2nd ✓'), 'Sprocket!! the 2nd');
+    assert.equal(sanitizeCubimalName('El Jalapeño 🌶️'), 'El Jalapeño');
+    assert.equal(sanitizeCubimalName('¡Hola, Señor Piña!'), '¡Hola, Señor Piña!');
+    assert.equal(sanitizeCubimalName('¡!?'), '');
     assert.equal(sanitizeCubimalName('x'.repeat(40)).length, 32);
     const names = {};
     assert.equal(cubimalNameVerb(names, 'npc_cubimal_chick').label, 'Name');

@@ -1667,16 +1667,19 @@ function canopyOf(point) {
   return { ...point, key: 'canopy', block: { l: point.x - w, r: point.x + w, t: point.y - TREE_CANOPY.h, b: point.y } };
 }
 /**
- * #892 (root R2): a planned Fruit Tree on Essec Zyte stood with its crown under a ledge players stand
- * on, so a player on the ledge was drawn in front of the crown (trees are background items under the
- * avatar, as in Glitch). Glitch set every tree down by hand, so none stood under a ledge; the archive
- * kept no position for this one and the planner chose it. A planned tree's crown keeps clear of every
- * standable line (street-model.js isStandable): `side` of TREE_CANOPY.w each side of the trunk (the
- * crown proper, not its tips), from `minUp` over the tree's feet (above its own floor) to `maxUp` (a
- * ledge at the crown's very top shows the avatar over it), wherever a player standing on the line
- * (`stand` px from either end, half an avatar) is inside that box.
+ * #892, #1318 (root R2): a planned Fruit Tree on Essec Zyte stood with its crown under a ledge players
+ * stand on, and two planned trees on Elysian Slope stood in front of rock-mound ledges so a player on
+ * the ledge had their feet drawn in front of the tree's crown (trees are background items under the
+ * avatar, as in Glitch's MiddleGroundRenderer). Glitch set every tree down by hand, so none stood
+ * under a ledge; the archive kept no position for these and the planner chose them. A planned tree's
+ * crown keeps clear of every standable line (street-model.js isStandable): `side` of TREE_CANOPY.w
+ * each side of the trunk (the crown proper, not its tips), from `minUp` over the tree's feet (above
+ * its own floor) up to `maxUp` (TREE_CANOPY.h + 10, 220 px: #1318 showed ledges 180-210 px up still
+ * put the avatar's feet in front of the top of the crown, plus a 10 px foot/margin clearance), along
+ * the whole line (`stand: 0`, so short chained mound segments like Elysian Slope's 46 px and 58 px
+ * ledges are not skipped).
  */
-export const TREE_CROWN_LEDGE = Object.freeze({ side: 0.4, minUp: 40, maxUp: TREE_CANOPY.h - 30, stand: 30 });
+export const TREE_CROWN_LEDGE = Object.freeze({ side: 0.4, minUp: 40, maxUp: TREE_CANOPY.h + 10, stand: 0 });
 
 /**
  * The standable line a tree at `spot` ({ x, y }, screen space) would have in its crown
@@ -1693,10 +1696,14 @@ export function crownLedge(platforms, spot) {
     const a = Math.max(l, lo + stand);
     const b = Math.min(r, hi - stand);
     if (a >= b) continue;
-    const mid = (a + b) / 2;
-    const y = p.y1 + ((p.y2 - p.y1) * (mid - p.x1)) / ((p.x2 - p.x1) || 1);
-    const up = spot.y - y;
-    if (up >= minUp && up <= maxUp) return { id: p.id ?? null, up: Math.round(up), run: Math.round(b - a) };
+    const dx = (p.x2 - p.x1) || 1;
+    const yAt = (x) => p.y1 + ((p.y2 - p.y1) * (x - p.x1)) / dx;
+    const upA = spot.y - yAt(a);
+    const upB = spot.y - yAt(b);
+    if (Math.max(upA, upB) >= minUp && Math.min(upA, upB) <= maxUp) {
+      const up = Math.max(minUp, Math.min(maxUp, (upA + upB) / 2));
+      return { id: p.id ?? null, up: Math.round(up), run: Math.round(b - a) };
+    }
   }
   return null;
 }

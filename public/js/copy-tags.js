@@ -83,6 +83,7 @@
  */
 import { SYMBOLS, filterText } from './word-filter.js?v=9a7a7ebb';
 import { decodeEntities } from './html-text.js?v=6bbf4d1f';
+import { OBJECT_NAME_ALLOWED, OBJECT_NAME_NEEDS } from './object-names.js?v=7bf96d88';
 
 export const COPY_TAG_RULES = Object.freeze({
   name: Object.freeze({ max: 32, levelMax: 99, xpMax: 1000000000 }),
@@ -158,13 +159,31 @@ export const COPY_TAG_CLASSES = Object.freeze({ plop: 'plop' });
 /** Spaces off both ends (only the ASCII space: tabs and line breaks are spaces by then; other languages trim alike). */
 const trimSpaces = (s) => s.replace(/^ +| +$/g, '');
 
-const NAME_KEEP = new Set(`abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ${SYMBOLS}`);
+const GRAWLIX_KEEP = new Set(SYMBOLS);
 
 function cleanNameText(value, rules) {
   if (typeof value !== 'string') return '';
+  const nfc = value.normalize('NFC').replace(/[\u2018\u2019]/g, "'");
   let s = '';
-  for (const c of value) if (NAME_KEEP.has(c)) s += c;
-  return trimSpaces(filterText(s.slice(0, rules.max)));
+  let inSpace = true;
+  for (const c of nfc) {
+    if (/\s/u.test(c)) {
+      if (!inSpace) {
+        s += ' ';
+        inSpace = true;
+      }
+      continue;
+    }
+    if (OBJECT_NAME_ALLOWED.test(c) || GRAWLIX_KEEP.has(c)) {
+      s += c;
+      inSpace = false;
+    }
+  }
+  const collapsed = trimSpaces(s);
+  const chars = [...collapsed];
+  const capped = trimSpaces(chars.length > rules.max ? chars.slice(0, rules.max).join('') : collapsed);
+  const out = trimSpaces(filterText(capped));
+  return OBJECT_NAME_NEEDS.test(out) || out.includes('#') ? out : '';
 }
 
 function cleanName(value, rules) {

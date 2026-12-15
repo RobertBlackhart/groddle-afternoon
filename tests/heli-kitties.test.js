@@ -22,13 +22,13 @@ import {
   sanitizeKittyName,
   scareChance,
   stepKitty,
-} from '../public/js/heli-kitties.js?v=e4af4096';
-import { KITTY_SHEETS, heliKittiesFeature, kittyPlacementGroups, sharedKittyFloorY } from '../public/js/features/heli-kitties-feature.js?v=8adc2a90';
+} from '../public/js/heli-kitties.js?v=b9f1b132';
+import { KITTY_SHEETS, heliKittiesFeature, kittyPlacementGroups, sharedKittyFloorY } from '../public/js/features/heli-kitties-feature.js?v=0b4e7737';
 import { platformsScreen } from '../public/js/street-model.js?v=7d91398b';
 import { walkSurfaceY } from '../public/js/walk-surface.js?v=d766de7d';
-import { foxesFeature } from '../public/js/features/foxes-feature.js?v=eaa71bef';
+import { foxesFeature } from '../public/js/features/foxes-feature.js?v=bb0e5afa';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
-import { setWildlifeCatalog } from '../public/js/wildlife.js?v=e144ba1a';
+import { setWildlifeCatalog } from '../public/js/wildlife.js?v=194285be';
 import { readFileSync } from 'node:fs';
 
 const flat = (y = 300) => ({ geo: { l: 0, r: 3000 }, groundY: y, surfaceY: () => y, landY: () => y });
@@ -140,10 +140,14 @@ describe('scares and flight', () => {
 });
 
 describe('naming', () => {
-  it('needs Animal Kinship V and keeps letters, digits, and spaces from the first 32 characters', () => {
+  it('needs Animal Kinship V and keeps unified NFC Unicode object names up to 32 characters', () => {
     const kitty = createKitty();
     assert.equal(canNameKitty(kitty, { learned: [] }).ok, false);
-    assert.equal(sanitizeKittyName('Mr. Whiskers!! the 3rd of a very long kitty line'), 'Mr Whiskers the 3rd of a very');
+    assert.equal(sanitizeKittyName('Mr. Whiskers!! the 3rd of a very long kitty line'), 'Mr. Whiskers!! the 3rd of a very');
+    assert.equal(sanitizeKittyName('El Jalapeño 🌶️'), 'El Jalapeño');
+    assert.equal(sanitizeKittyName('¡Hola, Señor Piña!'), '¡Hola, Señor Piña!');
+    assert.equal(sanitizeKittyName('¿Qué tal?'), '¿Qué tal?');
+    assert.equal(sanitizeKittyName('¡!?'), '');
     const r = nameKitty(kitty, 'Whirly', { learned: ['animalkinship_5'], playerId: 'p1', nowS: 1000 });
     assert.equal(r.bubble, 'And they shall call me "Whirly"');
     assert.equal(r.counter, 'animals_named:npc_kitty_chicken');
@@ -159,7 +163,7 @@ describe('naming', () => {
   });
 
   it('persists only clean names per street', () => {
-    const slot = normalizeKittySlot({ names: { 'kitty:0': { name: 'Whirly!', namer: 'player', namedOn: 5 }, bad: { name: 'x' }, 'kitty:1': { name: '' } } });
+    const slot = normalizeKittySlot({ names: { 'kitty:0': { name: 'Whirly @#', namer: 'player', namedOn: 5 }, bad: { name: 'x' }, 'kitty:1': { name: '' } } });
     assert.deepEqual(slot, { names: { 'kitty:0': { name: 'Whirly', namer: 'player', namedOn: 5 } } });
   });
 });

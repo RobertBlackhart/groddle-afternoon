@@ -38,6 +38,13 @@ import { itemName } from './item-names.js?v=ffd6ee66';
 import { ITEM_CATALOG, ensureItem, getItemUseInfo } from './inventory.js?v=222eac99';
 import { DROP_TABLES, applyDropResult, rollDropTable } from './drop-tables.js?v=1ed0b596';
 import { gainMetabolic, loseEnergy, loseMood } from './metabolics.js?v=48f784bf';
+import {
+  OBJECT_NAME_DROP,
+  OBJECT_NAME_NEEDS,
+  OBJECT_NAME_NEEDS_MSG,
+  OBJECT_NAME_RULE_CHARS,
+  sanitizeObjectName,
+} from './object-names.js?v=7bf96d88';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
 import { musicblockItemMeta } from './musicblocks.js?v=3e18f753';
 import { isEnchantedForest } from './enchanted-forests.js?v=f280df86';
@@ -46,7 +53,7 @@ import { isMissingFloorTsid } from './hidden-floors.js?v=32a69f2e';
 import { stationByTsid } from './subway.js?v=132d381e';
 import { ensurePiggyMood, piggyTwiceDailyTick, satePiggy } from './animal-mood.js?v=c8cc8797';
 import { isCrowdSad } from './animal-crowding.js?v=4781766c';
-import { ecologyForStreet } from './street-ecology.js?v=be4276ac';
+import { ecologyForStreet } from './street-ecology.js?v=c6805ad1';
 import { filterText } from './word-filter.js?v=9a7a7ebb';
 import { getGameDayKey } from './game-day.js?v=8e8f5691';
 
@@ -748,21 +755,20 @@ export const NAMEABLE_ANIMALS = Object.freeze({
 });
 
 /**
- * G1207 (Austin 2026-11-23, an invention: Glitch kept only a-z, 0-9 and spaces, animal_naming.js
- * onInputBoxResponse 41): an animal's name may also hold an apostrophe, a hyphen and a period
- * ("Dr. Oink", "Mr O'Hare", "Wil-bur"). A phone's curly apostrophe counts as the straight one. The
- * 32 characters stay Glitch's, and a name still needs a letter or a number (ANIMAL_NAME_NEEDS).
- * The realtime server cleans a street animal's name by the same rule (objects_pigs.go
- * sanitizeAnimalName).
+ * Unified NFC Unicode object naming rule (Report #1320 / I487, Option A; js/object-names.js):
+ * Unicode letters, Unicode numbers, spaces and ' - . , ! ? ¡ ¿; curly apostrophes normalized to
+ * straight `'`, whitespace collapsed and trimmed, capped at 32 characters, requiring at least one
+ * letter or number. The realtime server cleans street animals by the same rule (objects_pigs.go
+ * sanitizeAnimalName / object_names.go).
  */
-export const ANIMAL_NAME_DROP = /[^a-z0-9 '.-]/gi;
-export const ANIMAL_NAME_NEEDS = /[a-z0-9]/i;
+export const ANIMAL_NAME_DROP = OBJECT_NAME_DROP;
+export const ANIMAL_NAME_NEEDS = OBJECT_NAME_NEEDS;
 
 export function sanitizeAnimalName(value) {
-  return String(value ?? '').substr(0, NAMING.maxLength).replace(/[\u2018\u2019]/g, "'").replace(ANIMAL_NAME_DROP, '');
+  return sanitizeObjectName(value, { max: NAMING.maxLength }).name;
 }
 
-/** A name as it is saved: 32 characters, then letters, numbers, spaces and ' - . (G1207), then the word filter. */
+/** A name as it is saved: unified NFC Unicode rule (js/object-names.js), then the word filter. */
 export function animalNameAsSaved(value) {
   return filterText(sanitizeAnimalName(value));
 }
@@ -771,23 +777,24 @@ export function animalNameAsSaved(value) {
 export const NAMING_KIND_PLURALS = Object.freeze({ npc_piggy: 'Piggies', npc_chicken: 'Chickens', npc_butterfly: 'Butterflies', npc_batterfly: 'Batterflies' });
 
 /**
- * PURE (#604): the naming box's live hint while you type. The rule is 32 characters, then only
- * a-z, 0-9, spaces and ' - . (animal_naming.js onInputBoxResponse, widened by G1207), so a name
- * with other characters says so and shows what will be saved. { saved, ok, rule, savedLine }:
+ * PURE (#604, #1320): the naming box's live hint while you type. Uses the unified NFC Unicode
+ * object-name rule (js/object-names.js): up to 32 characters of Unicode letters, numbers, spaces
+ * and ' - . , ! ? ¡ ¿. { saved, ok, rule, savedLine }:
  * `ok` false when no letter or number would be left (OK is then off); `rule` the line about the
  * characters (only when some will be dropped); `savedLine` the name as it will be saved (only when
  * it differs from what was typed), or that nothing would be left.
  */
 export function animalNameHint(classId, typed) {
-  const raw = String(typed ?? '').substr(0, NAMING.maxLength);
-  const saved = animalNameAsSaved(raw);
-  const dropped = sanitizeAnimalName(raw) !== raw.replace(/[\u2018\u2019]/g, "'");
-  const ok = ANIMAL_NAME_NEEDS.test(saved);
+  const raw = String(typed ?? '');
+  const { name: cleaned, stripped, ok: cleanOk } = sanitizeObjectName(raw, { max: NAMING.maxLength });
+  const saved = cleanOk ? filterText(cleaned) : cleaned;
+  const ok = cleanOk && OBJECT_NAME_NEEDS.test(saved);
   const who = NAMING_KIND_PLURALS[classId] || 'Animals';
-  const rule = dropped ? `${who} only spell letters, numbers, spaces, apostrophes, hyphens and periods.` : '';
+  const rule = stripped ? `${who} only spell ${OBJECT_NAME_RULE_CHARS}.` : '';
+  const rawCollapsed = raw.normalize('NFC').replace(/\s+/gu, ' ').trim();
   let savedLine = '';
-  if (!ok && raw) savedLine = 'Nothing would be left to save.';
-  else if (ok && saved !== raw) savedLine = `Saved as: ${saved}`;
+  if (!ok && rawCollapsed) savedLine = 'Nothing would be left to save.';
+  else if (ok && (stripped || saved !== rawCollapsed)) savedLine = `Saved as: ${saved}`;
   return { saved, ok, rule, savedLine };
 }
 
@@ -814,8 +821,9 @@ export function namingVerbs(classId, state = {}, ctx = {}) {
 export function nameAnimal(classId, state, value, ctx = {}) {
   if (!canNameAnimal(state, ctx)) return { ok: false, reason: "You can't name this animal right now." };
   // The word filter (the remake's own addition, js/word-filter.js): a bad word is kept as a grawlix.
-  const name = animalNameAsSaved(value);
-  if (!ANIMAL_NAME_NEEDS.test(name)) return { ok: false, reason: 'Names need at least one letter or number.' };
+  const cleaned = sanitizeObjectName(value, { max: NAMING.maxLength });
+  const name = cleaned.ok ? filterText(cleaned.name) : '';
+  if (!ANIMAL_NAME_NEEDS.test(name)) return { ok: false, reason: OBJECT_NAME_NEEDS_MSG };
   if (name === state.userName) return { ok: false, reason: 'unchanged' };
   const previous = state.userName || '';
   state.userName = name;
@@ -824,6 +832,7 @@ export function nameAnimal(classId, state, value, ctx = {}) {
   return {
     ok: true,
     name,
+    stripped: cleaned.stripped,
     previous,
     bubble: `And they shall call me "${name}"`,
     counter: `animals_named:${classId}`,

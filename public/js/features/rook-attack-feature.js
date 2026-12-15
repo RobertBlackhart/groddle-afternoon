@@ -130,8 +130,8 @@ import {
   syncObjs,
 } from '../rook-mp.js?v=a03f220d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=2a52b5a5';
-import { migrateClassValue } from '../tools.js?v=2c6214be';
+import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=65b8faec';
+import { migrateClassValue } from '../tools.js?v=154f4859';
 import { playPotionBottle } from '../potion-bottle-fx.js?v=2436b053';
 import { feedZone, placeRookBadge, unionBox } from '../rook-badge-place.js?v=e2bcbbaa';
 import { ROOK_STARS, stepStunStars, stunStarsState } from '../rook-stun-stars.js?v=62d5c3cb';
@@ -1838,6 +1838,7 @@ function offerOptions(engine, giantId, keep = '') {
       label: meta.label || classTsid,
       icon: meta.icon,
       count: n,
+      minCount: 1,
       emblem,
       one: damageFor(1),
       all: damageFor(n),
@@ -1902,8 +1903,13 @@ function giveOffering(engine, target, o, n) {
     engine.toast(ROOK_TEXT.strikeNeedsPrime, 2000);
     return false;
   }
+  const clampedN = Math.max(1, Math.min(o.count, Math.floor(Number(n)) || 1));
+  if (o.damageFor(clampedN) <= 0) {
+    engine.toast(`Need at least ${o.minCount} of that to hurt the Rook.`, 2200);
+    return false;
+  }
   closeOfferPanel();
-  return strike(engine, target, o.classTsid, Math.max(1, Math.min(o.count, Math.floor(Number(n)) || 1)));
+  return strike(engine, target, o.classTsid, clampedN);
 }
 
 /**
@@ -1964,7 +1970,7 @@ function openOfferPanel(engine, target, { item = '' } = {}) {
     const dec = pop.querySelector('[data-rook-count-dec]');
     const inc = pop.querySelector('[data-rook-count-inc]');
     const max = pop.querySelector('[data-rook-count-max]');
-    if (dec) dec.disabled = n <= 1;
+    if (dec) dec.disabled = n <= o.minCount;
     if (inc) inc.disabled = n >= o.count;
     if (max) {
       if (n >= o.count) max.setAttribute('aria-pressed', 'true');
@@ -1973,17 +1979,25 @@ function openOfferPanel(engine, target, { item = '' } = {}) {
     const line = pop.querySelector('.count-pop-of');
     if (line) line.textContent = offerCountLine(o, n);
     const give = pop.querySelector('[data-rook-count-give]');
-    if (give) give.textContent = `Give ${n}`;
+    if (give) {
+      give.textContent = `Give ${n}`;
+      const zero = o.damageFor(n) <= 0;
+      if (zero) give.dataset.rookZero = '1';
+      else delete give.dataset.rookZero;
+      give.disabled = zero || offerPanel?.dataset.waiting === 'true' || wrap.dataset.waiting === 'true';
+    }
   };
   const setCount = (v) => {
     if (!chooser) return;
-    chooser.n = Math.max(1, Math.min(chooser.o.count, Math.floor(Number(v)) || 1));
+    const min = chooser.o.minCount;
+    chooser.n = Math.max(min, Math.min(chooser.o.count, Math.floor(Number(v)) || min));
     syncCount();
   };
   const openCount = (o, row) => {
     closeCount();
-    // #832: half the stack, by the shared How many rule (js/ui/count-chooser.js COUNT_STARTS rookOffer).
-    const n = countStart('rookOffer', o.count);
+    // #832: half the stack, by the shared How many rule (js/ui/count-chooser.js COUNT_STARTS rookOffer),
+    // never below the smallest count that deals damage (#1326).
+    const n = Math.max(o.minCount, countStart('rookOffer', o.count));
     const pop = document.createElement('li');
     pop.className = 'count-pop rook-offer-count';
     pop.dataset.rookCount = o.classTsid;
@@ -1992,7 +2006,7 @@ function openOfferPanel(engine, target, { item = '' } = {}) {
     pop.setAttribute('aria-label', `Strike with how many ${plural}?`);
     pop.style.cssText = 'padding:0.35rem 0 0.25rem 2.4rem';
     pop.innerHTML = `<p class="count-pop-title"></p>
-      ${countStepMarkup({ value: n, max: o.count, verb: 'Give', attrs: OFFER_COUNT_ATTRS })}
+      ${countStepMarkup({ value: n, min: o.minCount, max: o.count, verb: 'Give', attrs: OFFER_COUNT_ATTRS })}
       <output class="count-pop-of" aria-live="polite"></output>
       <div class="count-pop-actions">
         <span class="count-pop-esc mp-modern-only"><span class="kcap">Esc</span> back</span>
@@ -2002,6 +2016,12 @@ function openOfferPanel(engine, target, { item = '' } = {}) {
     pop.querySelector('.count-pop-title').textContent = `Strike with how many ${plural}?`;
     row.after(pop);
     chooser = { pop, o, n, row };
+    const countOne = pop.querySelector('[data-rook-count-one]');
+    if (countOne && o.one <= 0) {
+      countOne.disabled = true;
+      countOne.dataset.rookZero = '1';
+      countOne.title = `Need at least ${o.minCount} to hurt the Rook`;
+    }
     if (offerPanel?.dataset.waiting === 'true' || wrap.dataset.waiting === 'true') for (const b of pop.querySelectorAll('[data-rook-count-give], [data-rook-count-one]')) b.disabled = true;
     row.querySelector('[data-rook-some]')?.setAttribute('aria-expanded', 'true');
     syncCount();
@@ -2018,7 +2038,7 @@ function openOfferPanel(engine, target, { item = '' } = {}) {
       set: setCount,
       preview: (v) => {
         if (!chooser) return;
-        chooser.n = Math.max(1, Math.min(chooser.o.count, v));
+        chooser.n = Math.max(chooser.o.minCount, Math.min(chooser.o.count, v));
         syncCount({ typing: true });
       },
       confirm: (v) => giveOffering(engine, target, o, v),
@@ -2027,7 +2047,7 @@ function openOfferPanel(engine, target, { item = '' } = {}) {
     });
     pop.addEventListener('keydown', (e) => {
       if (e.target?.matches?.('[data-rook-count-num]')) return;
-      const next = countKeyValue(e.key, chooser?.n ?? n, o.count);
+      const next = countKeyValue(e.key, chooser?.n ?? n, o.count, o.minCount);
       if (isJustOneKey(e)) {
         e.preventDefault();
         e.stopPropagation();
@@ -2046,14 +2066,16 @@ function openOfferPanel(engine, target, { item = '' } = {}) {
     });
     // #666: the field opens with its number selected (a phone's Give button takes the focus instead).
     openCountField(pop.querySelector('[data-rook-count-num]'), pop.querySelector('[data-rook-count-give]'));
+    pop.scrollIntoView?.({ block: 'nearest' });
   };
   for (const o of options) {
     const li = document.createElement('li');
     li.className = 'rook-offer-row';
     li.dataset.rookOffer = o.classTsid;
     li.style.cssText = 'display:grid;grid-template-columns:32px 1fr auto auto auto;gap:0.45rem;align-items:center';
-    // 1 and All are the quick picks; How many asks for the rest of a stack of three or more (two is 1 or All).
-    const some = o.count > 2
+    // 1 and All are the quick picks; How many asks for the rest of a stack of three or more
+    // when at least one partial count < o.count deals damage (#1326).
+    const some = o.count > 2 && o.minCount < o.count
       ? `<button type="button" class="verb-choice" data-rook-some aria-expanded="false" style="${chip};border:1px solid #e4d9c4">How many?</button>`
       : '<span></span>';
     li.innerHTML = `<img alt="" width="28" height="28" style="object-fit:contain" />
@@ -2067,6 +2089,11 @@ function openOfferPanel(engine, target, { item = '' } = {}) {
     const all = li.querySelector('[data-rook-give="all"]');
     one.textContent = `1 · ${o.one}`;
     all.textContent = `All · ${o.all}`;
+    if (o.one <= 0) {
+      one.disabled = true;
+      one.dataset.rookZero = '1';
+      one.title = `Need at least ${o.minCount} to hurt the Rook`;
+    }
     one.addEventListener('click', () => giveOffering(engine, target, o, 1));
     all.addEventListener('click', () => giveOffering(engine, target, o, o.count));
     li.querySelector('[data-rook-some]')?.addEventListener('click', () => {
@@ -2086,13 +2113,16 @@ function openOfferPanel(engine, target, { item = '' } = {}) {
   // #926: a stack dragged onto the shrine (world-drop.js donate) opens on that stack: its How many, as
   // donate_to's requires_target_item_count asked for the dropped stack's count.
   const picked = item ? options.find((o) => o.classTsid === item) : null;
-  const pickedRow = picked ? list.querySelector(`[data-rook-offer="${CSS.escape(picked.classTsid)}"]`) : null;
-  if (picked && pickedRow && picked.count > 2) {
+  const escaped = picked ? (globalThis.CSS?.escape ? globalThis.CSS.escape(picked.classTsid) : picked.classTsid) : '';
+  const pickedRow = picked ? list.querySelector(`[data-rook-offer="${escaped}"]`) : null;
+  if (picked && pickedRow && picked.count > 2 && picked.minCount < picked.count) {
+    pickedRow.scrollIntoView?.({ block: 'nearest' });
     openCount(picked, pickedRow);
     return;
   }
+  if (picked && pickedRow) pickedRow.scrollIntoView?.({ block: 'nearest' });
   if (item && !picked) engine.toast(ROOK_TEXT.offerRefused, 2200);
-  requestAnimationFrame(() => (pickedRow?.querySelector('button.verb-choice') || wrap.querySelector('button.verb-choice'))?.focus());
+  requestAnimationFrame(() => (pickedRow?.querySelector('button.verb-choice:not([disabled])') || pickedRow?.querySelector('button.verb-choice') || wrap.querySelector('button.verb-choice:not([disabled])') || wrap.querySelector('button.verb-choice'))?.focus());
 }
 
 /**
@@ -2114,7 +2144,7 @@ function updateOfferPanel(engine) {
   offerPanel.dataset.waiting = String(waiting);
   const note = offerPanel.querySelector('.rook-offer-wait');
   if (note) note.hidden = !waiting;
-  for (const b of offerPanel.querySelectorAll('[data-rook-give], [data-rook-count-give], [data-rook-count-one]')) b.disabled = waiting;
+  for (const b of offerPanel.querySelectorAll('[data-rook-give], [data-rook-count-give], [data-rook-count-one]')) b.disabled = waiting || b.dataset.rookZero === '1';
   engine.setData('rookOfferPanel', waiting ? 'waiting' : 'open');
 }
 
@@ -2517,6 +2547,7 @@ function mpBind(engine) {
     const eng = engineRef || engine;
     if (msg?.message) eng.toast?.(String(msg.message), 2400);
     lastAction = `refused:${msg?.what || ''}:${msg?.code || ''}`;
+    if (mp && msg?.what === 'strike' && msg?.code !== 'recharging') mp.strikeAt = 0;
     // G605: the server would not let this dose start (three given or under way): the bar stops.
     if (msg?.what === 'revive_start' && eng.currentAction?.verbId === 'rook_revive') eng.cancelCurrentAction?.({ quiet: true });
   });
@@ -3125,9 +3156,12 @@ function mpOfferOptions(engine, giantId, keep = '') {
     const damageFor = (k) => mpStrikeDamage({ baseCost: base, count: k, emblem, primeBonus: bonus });
     const one = damageFor(1);
     // rook.go rookMaxCount: the server takes at most 999 of a stack in one offering.
-    const all = damageFor(Math.min(n, MP_OFFER_MAX));
+    const count = Math.min(n, MP_OFFER_MAX);
+    const all = damageFor(count);
     if (all <= 0) continue;
-    out.push({ classTsid, label: meta.label || classTsid, icon: meta.icon, count: Math.min(n, MP_OFFER_MAX), emblem, one, all, damageFor });
+    let minCount = emblem ? 1 : Math.min(count, Math.max(1, Math.ceil(10 / Math.max(1, base))));
+    while (minCount < count && damageFor(minCount) <= 0) minCount += 1;
+    out.push({ classTsid, label: meta.label || classTsid, icon: meta.icon, count, minCount, emblem, one, all, damageFor });
   }
   return topOfferings(out.sort((x, y) => y.all - x.all), keep);
 }

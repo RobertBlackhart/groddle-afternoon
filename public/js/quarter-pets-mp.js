@@ -30,9 +30,10 @@
  *   the animal's own state lives in the owner's save, out of a visitor's reach (tools/inventions).
  */
 
-import { createAnimalState, resetAnimalDay } from './animals.js?v=26f6b712';
-import { allowedVerbs } from './yard-verbs-mp.js?v=1c211dc3';
-import { ANIMAL_NAME_NEEDS, rowFloor } from './animal-husbandry.js?v=c6c532b8';
+import { createAnimalState, resetAnimalDay } from './animals.js?v=50a5675d';
+import { allowedVerbs } from './yard-verbs-mp.js?v=ed1e4254';
+import { rowFloor } from './animal-husbandry.js?v=b328bbf7';
+import { OBJECT_NAME_MAX, validObjectName } from './object-names.js?v=7bf96d88';
 import { QUARTER_BLOCKS, isQuarterTsid, quarterOfStreet } from './quarter.js?v=0311cae8';
 import { TREEHOUSE_BLOCKS, treehouseBlockOf } from './treehouse.js?v=9a1b67aa';
 
@@ -41,12 +42,9 @@ export const PET_CLASSES = Object.freeze(['npc_piggy', 'npc_chicken', 'npc_butte
 /** The server's caps (home_pets.go petsPerOwner, petIDRe, petNameRe). */
 export const PETS_PER_OWNER = 40;
 const PET_ID_RE = /^a\d{1,6}$/;
-/** Matches the game's G1207 animal naming rule (animal-husbandry.js ANIMAL_NAME_DROP, home_pets.go petNameRe). */
-const PET_NAME_RE = /^[A-Za-z0-9 '.-]{1,32}$/;
-
+/** Unified NFC Unicode object naming rule (js/object-names.js, home_pets.go). */
 function cleanPetName(raw) {
-  const name = String(raw || '').trim().replace(/[\u2018\u2019]/g, "'");
-  return PET_NAME_RE.test(name) && ANIMAL_NAME_NEEDS.test(name) ? name : '';
+  return validObjectName(raw, OBJECT_NAME_MAX);
 }
 /** The labels a visitor reads (animal-husbandry NAMEABLE_ANIMALS). */
 export const PET_LABELS = Object.freeze({ npc_piggy: 'Piggy', npc_chicken: 'Chicken', npc_butterfly: 'Butterfly' });

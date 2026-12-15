@@ -52,11 +52,11 @@ import {
   stepHogtie,
   stickPlaceState,
   takePlop,
-} from '../public/js/animal-husbandry.js?v=c6c532b8';
-import { animalStatusLabel, piggyFeedTip, pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount, listAnimalFeedOptions, createAnimalState } from '../public/js/animals.js?v=26f6b712';
-import { getVerbsFor, runVerb } from '../public/content.js?v=134b0c1f';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=be4276ac';
-import { animalHusbandryFeature, batterflyPlacementGroups, normalizeHusbandrySlot } from '../public/js/features/animal-husbandry-feature.js?v=2e158e0e';
+} from '../public/js/animal-husbandry.js?v=b328bbf7';
+import { animalStatusLabel, piggyFeedTip, pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount, listAnimalFeedOptions, createAnimalState } from '../public/js/animals.js?v=50a5675d';
+import { getVerbsFor, runVerb } from '../public/content.js?v=49f88757';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=c6805ad1';
+import { animalHusbandryFeature, batterflyPlacementGroups, normalizeHusbandrySlot } from '../public/js/features/animal-husbandry-feature.js?v=2cd23c27';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicDir = join(here, '../public');
@@ -345,33 +345,43 @@ describe('Incubation and baby animals (npc_chicken.js, chick/piglet/caterpillar.
 });
 
 describe('#604: the naming box says what a name drops, live', () => {
-  it('32 characters, then letters, numbers, spaces and (G1207, an invention) apostrophes, hyphens and periods', () => {
-    assert.equal(animalNameAsSaved('Dr. Oink!'), 'Dr. Oink');
+  it('32 characters, unified NFC Unicode letters, numbers, spaces and basic punctuation', () => {
+    assert.equal(animalNameAsSaved('Dr. Oink!'), 'Dr. Oink!');
     assert.equal(animalNameAsSaved("Mr O'Hare-Smythe"), "Mr O'Hare-Smythe");
     assert.equal(animalNameAsSaved('Mr O\u2019Hare'), "Mr O'Hare", 'a phone\'s curly apostrophe is the straight one');
     assert.equal(animalNameAsSaved('x'.repeat(40)).length, 32);
-    assert.equal(animalNameAsSaved('Café'), 'Caf', 'no other scripts');
-    assert.equal(animalNameAsSaved('Oink \u{1F437}'), 'Oink ', 'no emoji');
+    assert.equal(animalNameAsSaved('El Jalapeño'), 'El Jalapeño');
+    assert.equal(animalNameAsSaved('El Jalapen\u0303o'), 'El Jalapeño', 'decomposed diacritics NFC-normalized');
+    assert.equal(animalNameAsSaved('¡Hola, Señor Piña!'), '¡Hola, Señor Piña!');
+    assert.equal(animalNameAsSaved('¿Qué tal?'), '¿Qué tal?');
+    assert.equal(animalNameAsSaved('Café-au-Lait'), 'Café-au-Lait');
+    assert.equal(animalNameAsSaved('Oink \u{1F437}'), 'Oink', 'no emoji');
   });
   it('a clean name has no hint and OK is on', () => {
     assert.deepEqual(animalNameHint('npc_piggy', 'Wilbur'), { saved: 'Wilbur', ok: true, rule: '', savedLine: '' });
+    assert.deepEqual(animalNameHint('npc_piggy', 'El Jalapeño'), { saved: 'El Jalapeño', ok: true, rule: '', savedLine: '' });
+    assert.deepEqual(animalNameHint('npc_piggy', '¡Hola, Señor Piña!'), { saved: '¡Hola, Señor Piña!', ok: true, rule: '', savedLine: '' });
+    assert.deepEqual(animalNameHint('npc_piggy', '¿Qué tal?'), { saved: '¿Qué tal?', ok: true, rule: '', savedLine: '' });
   });
   it('dropped characters are named and the saved name shows', () => {
-    assert.deepEqual(animalNameHint('npc_piggy', 'Dr. Oink'), { saved: 'Dr. Oink', ok: true, rule: '', savedLine: '' });
-    const h = animalNameHint('npc_piggy', 'Dr. Oink!');
+    assert.deepEqual(animalNameHint('npc_piggy', 'Dr. Oink!'), { saved: 'Dr. Oink!', ok: true, rule: '', savedLine: '' });
+    const h = animalNameHint('npc_piggy', 'Dr. Oink @home');
     assert.equal(h.ok, true);
-    assert.equal(h.rule, 'Piggies only spell letters, numbers, spaces, apostrophes, hyphens and periods.');
-    assert.equal(h.savedLine, 'Saved as: Dr. Oink');
-    assert.equal(animalNameHint('npc_chicken', 'Dr Clucksalot!').rule, 'Chickens only spell letters, numbers, spaces, apostrophes, hyphens and periods.');
+    assert.equal(h.rule, "Piggies only spell letters, numbers, spaces and ' - . , ! ? ¡ ¿.");
+    assert.equal(h.savedLine, 'Saved as: Dr. Oink home');
+    assert.equal(animalNameHint('npc_chicken', 'Dr Clucksalot #1').rule, "Chickens only spell letters, numbers, spaces and ' - . , ! ? ¡ ¿.");
     const curly = animalNameHint('npc_piggy', 'O\u2019Hare');
     assert.deepEqual([curly.rule, curly.savedLine], ['', "Saved as: O'Hare"], 'a curly apostrophe is not dropped');
   });
   it('nothing left: OK is off, and the box says so', () => {
     const h = animalNameHint('npc_piggy', '+×÷=/_<>[])(*&^%$#@!-\'":;,?.');
     assert.equal(h.ok, false, 'no letter or number left');
-    assert.equal(h.saved, "-'.");
-    assert.equal(h.rule, 'Piggies only spell letters, numbers, spaces, apostrophes, hyphens and periods.');
+    assert.equal(h.saved, "!-',?.");
+    assert.equal(h.rule, "Piggies only spell letters, numbers, spaces and ' - . , ! ? ¡ ¿.");
     assert.equal(h.savedLine, 'Nothing would be left to save.');
+    const punctOnly = animalNameHint('npc_piggy', '¡!?');
+    assert.equal(punctOnly.ok, false, 'punctuation-only name rejected');
+    assert.equal(punctOnly.savedLine, 'Nothing would be left to save.');
     assert.deepEqual(animalNameHint('npc_piggy', ''), { saved: '', ok: false, rule: '', savedLine: '' });
   });
   it('the box wires it: a live hint under the field, OK off when nothing is left; plain words, no em dash', () => {
@@ -390,8 +400,9 @@ describe('Naming (animal_naming.js)', () => {
     const ctx = { learned: ['animalkinship_5'], playerId: 'player', nowS: 1000 };
     assert.equal(canNameAnimal({}, { ...ctx, learned: [] }), false);
     assert.equal(sanitizeAnimalName('Wil-bur! The 3rd ' + 'x'.repeat(40)).length <= 32, true);
-    assert.equal(sanitizeAnimalName('Wil-bur!'), 'Wil-bur');
+    assert.equal(sanitizeAnimalName('Wil-bur! @home'), 'Wil-bur! home');
     assert.equal(nameAnimal('npc_piggy', {}, "-'.", ctx).ok, false, 'a name needs a letter or a number');
+    assert.equal(nameAnimal('npc_piggy', {}, '¡!?', ctx).ok, false, 'punctuation-only is refused');
     const state = {};
     const res = nameAnimal('npc_piggy', state, 'Wilbur', ctx);
     assert.equal(res.ok, true);
@@ -610,7 +621,7 @@ describe('the incubating Chicken\'s halfway line (npc_chicken.js onIncubationHal
 
 describe('#336 (G753): no piggy capture limit anywhere the player owns', () => {
   it('ownsPlace: the house, both yards and the Tower (home instance, owned); not a visit, not a street', async () => {
-    const { ownsPlace } = await import('../public/js/features/animal-mood-feature.js?v=9679e48b');
+    const { ownsPlace } = await import('../public/js/features/animal-mood-feature.js?v=989bd65f');
     const at = (streetTsid, home) => ({ streetTsid, ...(home ? { homeContext: () => home } : {}) });
     assert.equal(ownsPlace(at('RH_HOME_INT', { inHome: true, owned: true, room: 'house' })), true, 'house and back yard');
     assert.equal(ownsPlace(at('RH_HOME_INT', { inHome: true, owned: true, room: 'tower' })), true, 'Tower');

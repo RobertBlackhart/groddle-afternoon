@@ -8,7 +8,8 @@
 import { getBuffItemInfo } from '../public/js/buffs.js?v=77071fb7';
 import { getItemUseInfo } from '../public/js/inventory.js?v=222eac99';
 import { listSkills } from '../public/js/skills.js?v=1e9f9d46';
-import { sortPackRows } from '../public/js/pack-verb-order.js?v=aea7450a';
+import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=154f4859';
+import { sortPackRows } from '../public/js/pack-verb-order.js?v=00cf5b34';
 
 const SKILLS = listSkills().map((s) => s.classTsid || s.id || s);
 
@@ -50,8 +51,8 @@ function featureVerbs(host, classTsid) {
   return [...out.filter((v) => v.first === true), ...out.filter((v) => v.first !== true)];
 }
 
-/** The unsorted rows (use row, feature verbs, Drop) as renderPackPopover pushes them. */
-export function packRowsUnsorted(host, classTsid) {
+/** The unsorted rows (use row, worn-tool Repair, feature verbs, Drop) as renderPackPopover pushes them. */
+export function packRowsUnsorted(host, classTsid, { worn = false, repairUnavailable = false } = {}) {
   const rows = [];
   // game.js getPackUseInfo: a feature's own use (packUseInfo), a buff item's, else the food or drink's.
   const engine = packEngine(classTsid);
@@ -65,6 +66,16 @@ export function packRowsUnsorted(host, classTsid) {
   if (!use && buff?.def) use = { verb: buff.verb };
   if (!use) use = getItemUseInfo(classTsid);
   if (use?.verb && (use.usable !== false || use.showDisabled)) rows.push({ label: `${use.verb} one`, sortVerb: use.verb, source: 'use' });
+  const toolDef = TOOL_CONDITION_CATALOG[classTsid];
+  if (worn && toolDef && !toolDef.contents && !toolDef.charges && toolDef.repairable !== false) {
+    rows.push({
+      label: repairUnavailable ? 'Repair (unavailable)' : 'Repair',
+      sortVerb: 'repair',
+      first: true,
+      disabled: repairUnavailable,
+      source: 'card',
+    });
+  }
   for (const v of featureVerbs(host, classTsid)) {
     rows.push({
       label: v.label,
@@ -78,6 +89,6 @@ export function packRowsUnsorted(host, classTsid) {
   return rows;
 }
 
-export function packRows(host, classTsid) {
-  return sortPackRows(classTsid, packRowsUnsorted(host, classTsid));
+export function packRows(host, classTsid, opts) {
+  return sortPackRows(classTsid, packRowsUnsorted(host, classTsid, opts));
 }

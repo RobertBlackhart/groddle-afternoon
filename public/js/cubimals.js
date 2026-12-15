@@ -14,6 +14,7 @@ import {
   removeItem,
 } from './inventory.js?v=222eac99';
 import { filterText } from './word-filter.js?v=9a7a7ebb';
+import { cleanObjectName, sanitizeObjectName } from './object-names.js?v=7bf96d88';
 
 export const CUBIMAL_PACKAGE_IDS = Object.freeze({
   1: 'cubimal_package',
@@ -429,9 +430,9 @@ export const CUBIMAL_NAMING = Object.freeze({
   renameTooltip: "Change this Cubimal's name",
 });
 
-/** onInputBoxResponse 41: value.substr(0, 32).replace(/[^a-z0-9 ]/gi, ''). */
+/** Unified NFC Unicode object naming rule (js/object-names.js). */
 export function sanitizeCubimalName(value) {
-  return String(value ?? '').substr(0, CUBIMAL_NAMING.maxLength).replace(/[^a-z0-9 ]/gi, '');
+  return cleanObjectName(value, CUBIMAL_NAMING.maxLength);
 }
 
 /**
@@ -455,13 +456,16 @@ export function cubimalNameBubble(name) {
 
 export function nameCubimal(names, classTsid, value) {
   if (!isCubimal(classTsid)) return { ok: false, reason: 'not_cubimal' };
-  const name = filterText(sanitizeCubimalName(value)); // the remake's own word filter (js/word-filter.js)
+  const cleaned = sanitizeObjectName(value, { max: CUBIMAL_NAMING.maxLength });
+  if (!cleaned.ok) return { ok: false, reason: 'empty' };
+  const name = filterText(cleaned.name); // the remake's own word filter (js/word-filter.js)
   const previous = names?.[classTsid] || '';
   if (!name || name === previous) return { ok: false, reason: name ? 'unchanged' : 'empty' };
   names[classTsid] = name;
   return {
     ok: true,
     name,
+    stripped: cleaned.stripped,
     previous,
     bubble: cubimalNameBubble(name),
     bubbleMs: 5_000,

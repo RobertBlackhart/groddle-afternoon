@@ -18,7 +18,7 @@ import {
   petRowsKey,
   relayedVerb,
   visitorMay,
-} from '../public/js/quarter-pets-mp.js?v=3400e995';
+} from '../public/js/quarter-pets-mp.js?v=970827eb';
 import { getGameDayKey } from '../public/js/game-day.js?v=8e8f5691';
 
 const BLOCK = 'GQRMM1100BLOCK1';
@@ -120,6 +120,13 @@ describe('released animals on a lot block: the rows the server keeps', () => {
       ["O'Malley", "O'Malley"],
       ['O\u2019Malley', "O'Malley"],
       ['El Jalapeno', 'El Jalapeno'],
+      ['El Jalapeño', 'El Jalapeño'],
+      ['El Jalapen\u0303o', 'El Jalapeño'],
+      ['¡Hola, Señor Piña!', '¡Hola, Señor Piña!'],
+      ['¿Qué tal?', '¿Qué tal?'],
+      ['Café-au-Lait', 'Café-au-Lait'],
+      ['Dr. Milkshake', 'Dr. Milkshake'],
+      ["Mr. O'Malley", "Mr. O'Malley"],
       ['Wil-bur', 'Wil-bur'],
       ['  Dr. O\u2019Hare-Smythe  ', "Dr. O'Hare-Smythe"],
       ['A'.repeat(32), 'A'.repeat(32)],
@@ -140,7 +147,9 @@ describe('released animals on a lot block: the rows the server keeps', () => {
       'Sir\x00Oinks',
       'Sir\x07Oinks',
       "-'.",
+      '¡!?',
       '...',
+      'Oink \u{1F437}',
       '   ',
       'A'.repeat(33),
     ];

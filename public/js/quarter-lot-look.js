@@ -21,6 +21,12 @@
  * reads the block again. Solo the choice is the quarter feature's save slice.
  */
 import { NAME_REFUSED, hasBadWord } from './word-filter.js?v=9a7a7ebb';
+import {
+  OBJECT_NAME_FULL,
+  OBJECT_NAME_NEEDS,
+  OBJECT_NAME_TYPING_RESTRICT,
+  normalizeObjectNameInput,
+} from './object-names.js?v=7bf96d88';
 
 /** The longest lot name (Austin's brief: about 24 characters). */
 export const LOT_NAME_MAX = 24;
@@ -82,10 +88,8 @@ export function lotMailboxAt(spot, house = null, streetW = Infinity) {
   return { x, side, box: [x - w / 2, x + w / 2], words: side === 'left' ? [inner - textW, inner] : [inner, inner + textW] };
 }
 
-/** A lot name may hold letters, numbers, spaces and simple punctuation, starting with a letter or number. */
-const NAME_CHARS = /^[\p{L}\p{N}][\p{L}\p{N} '.,!&?-]*$/u;
-/** Characters a lot name may not take as it is typed (the prompt's input_restrict). */
-export const LOT_NAME_RESTRICT = /[^\p{L}\p{N} '.,!&?-]/gu;
+/** Characters a lot name may not take as it is typed (the prompt's input_restrict; js/object-names.js). */
+export const LOT_NAME_RESTRICT = OBJECT_NAME_TYPING_RESTRICT;
 
 export const LOT_LOOK_TEXT = Object.freeze({
   nameVerb: 'Name this lot',
@@ -102,20 +106,20 @@ export const LOT_LOOK_TEXT = Object.freeze({
   unnamed: 'Your lot has no name now.',
   nameShown: 'Your name is on the sign now.',
   nameHidden: 'Your name is off the sign now.',
-  badName: `Lot names are up to ${LOT_NAME_MAX} letters, numbers, spaces and simple punctuation, starting with a letter or number.`,
+  badName: `Lot names are up to ${LOT_NAME_MAX} letters, numbers, spaces and simple punctuation, with at least one letter or number.`,
   refused: NAME_REFUSED,
 });
 
-/** PURE: a name as typed, its runs of spaces one space. */
+/** PURE: a name as typed, NFC-normalized with curly apostrophes straightened and runs of whitespace collapsed. */
 export function cleanLotName(raw) {
-  return String(raw ?? '').replace(/\s+/gu, ' ').trim();
+  return normalizeObjectNameInput(raw);
 }
 
 /** PURE: why a lot can't have this name (cleaned first), or null ('' clears the name). The site checks the same. */
 export function lotNameProblem(raw) {
   const name = cleanLotName(raw);
   if (!name) return null;
-  if ([...name].length > LOT_NAME_MAX || !NAME_CHARS.test(name)) return LOT_LOOK_TEXT.badName;
+  if ([...name].length > LOT_NAME_MAX || !OBJECT_NAME_FULL.test(name) || !OBJECT_NAME_NEEDS.test(name)) return LOT_LOOK_TEXT.badName;
   return hasBadWord(name) ? LOT_LOOK_TEXT.refused : null;
 }
 

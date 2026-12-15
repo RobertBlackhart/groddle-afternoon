@@ -75,7 +75,7 @@
  */
 
 import { addItem, countItem, removeItem } from '../inventory.js?v=222eac99';
-import { copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=2c6214be';
+import { copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=154f4859';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=07724d8a';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=d766de7d';
 import { playPoofIn, poofInAlpha } from '../overlay-art.js?v=c8548d71';
@@ -99,11 +99,12 @@ import {
   isCubimal,
   nameCubimal,
   rollCubimalRace,
-} from '../cubimals.js?v=8a68a561';
-import { cleanCopyTagOf } from '../copy-tags.js?v=855a15c5';
+} from '../cubimals.js?v=83e3937a';
+import { cleanCopyTagOf } from '../copy-tags.js?v=65211884';
 import { packSlotFor } from '../pack-slot-qa.js?v=1d74bf2d';
-import { cubimalBattleLabel, cubimalBattleStats, cubimalTagName, cubimalTagWith } from '../cubimal-battle.js?v=52644a12';
+import { cubimalBattleLabel, cubimalBattleStats, cubimalTagName, cubimalTagWith } from '../cubimal-battle.js?v=21277139';
 import { standOnFeet } from '../sprite-feet.js?v=facad6ab';
+import { OBJECT_NAME_NEEDS_MSG, strippedNameNotice } from '../object-names.js?v=7bf96d88';
 
 export const CUBIMAL_RACE_FEATURE_ID = 'cubimal-race';
 const DEMO_DEFAULT = 'npc_cubimal_chick';
@@ -594,13 +595,17 @@ function applyName(engine, classTsid, value, copy = null) {
   eng = engine;
   const at = engine.toolState ? copyForVerb(engine.toolState, classTsid, copy) : -1;
   const res = nameCubimal(namesOf(classTsid, at), classTsid, value);
-  if (!res.ok) return false;
+  if (!res.ok) {
+    if (res.reason === 'empty' && String(value ?? '').trim()) engine.toast?.(OBJECT_NAME_NEEDS_MSG, 2400);
+    return false;
+  }
   // The name only: a figure's battle level stays with it (js/cubimal-battle.js).
   if (at >= 0) setCopyTag(engine.toolState, classTsid, at, cubimalTagWith(copyTag(engine.toolState, classTsid, at), { name: res.name }));
   nameBubble = res.bubble;
   const player = engine.player;
   if (player) engine.say?.({ sprite: player, label: cubimalInfo(classTsid)?.label || '' }, res.bubble, res.bubbleMs);
   else engine.toast?.(res.bubble, res.bubbleMs);
+  if (res.stripped) engine.toast?.(strippedNameNotice(res.name), 3200);
   engine.achievement?.(res.counter, 1);
   tellNamed(engine, classTsid, res.name);
   // The pack card and slot tooltip read the name (itemDisplayName).

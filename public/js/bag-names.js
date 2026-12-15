@@ -46,6 +46,7 @@
  */
 
 import { filterText } from './word-filter.js?v=9a7a7ebb';
+import { cleanObjectName } from './object-names.js?v=7bf96d88';
 
 /** Every bag class in the source with verbs.rename (the grep above). */
 export const SOURCE_RENAMABLE_BAGS = Object.freeze([
@@ -80,10 +81,9 @@ export function canRenameBag(cls) {
   return RENAMABLE.has(String(cls || ''));
 }
 
-/** onInputBoxResponse 606: first 32 characters, then letters, digits and spaces only (ours: the ends trimmed). */
+/** Unified NFC Unicode object naming rule (js/object-names.js), trimmed and capped at BAG_NAME_MAX. */
 export function cleanBagName(value) {
-  if (value == null) return '';
-  return String(value).substr(0, BAG_NAME_MAX).replace(/[^a-z0-9 ]/gi, '').trim();
+  return cleanObjectName(value, BAG_NAME_MAX);
 }
 
 /**

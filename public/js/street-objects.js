@@ -33,14 +33,15 @@
  * keeps a dig crew (diggers) as a rock keeps miners.
  */
 
-import { MEGA_ROCK_LINE, ROCK_CATALOG, findWorkingPick, miningProfile, miningToolWear } from './mining.js?v=5b4e3957';
+import { MEGA_ROCK_LINE, ROCK_CATALOG, findWorkingPick, miningProfile, miningToolWear } from './mining.js?v=cfbdcb80';
 import { MINING_EXPERT_UPGRADES } from './imagination-effects.js?v=0731ad34';
 import { TRANT_META, canHarvestTrant, fruitCapacityAt, resolveArborologyPackage } from './trants.js?v=cf0fe1a3';
-import { highestLightGreenThumbRank, quoteTrantCare } from './trant-care.js?v=708f30ee';
-import { RESOURCE_NODE_ALIASES, RESOURCE_NODE_CATALOG, resolveResourceSkillPackage } from './resource-nodes.js?v=096852cb';
-import { highestAnimalKinshipRank } from './animal-kinship.js?v=604806de';
-import { applyAnimalName, applyCreatureState, clockOffset, pathFrom } from './street-creatures.js?v=625777c8';
+import { highestLightGreenThumbRank, quoteTrantCare } from './trant-care.js?v=3422f677';
+import { RESOURCE_NODE_ALIASES, RESOURCE_NODE_CATALOG, resolveResourceSkillPackage } from './resource-nodes.js?v=07c4b15a';
+import { highestAnimalKinshipRank } from './animal-kinship.js?v=0fea7bce';
+import { applyAnimalName, applyCreatureState, clockOffset, pathFrom } from './street-creatures.js?v=46e28717';
 import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=8e8f5691';
+import { OBJECT_NAME_MAX, sanitizeObjectName } from './object-names.js?v=7bf96d88';
 
 /** The resource-node classes whose stock is shared (the "N uses left, then regrows" nodes). */
 /**
@@ -652,9 +653,9 @@ export function actMessage({ req, id, verb, perks = [], skill = '', on = '', c =
     msg.n = Math.max(1, Math.min(9999, Math.floor(Number(n) || 1)));
   }
   // A wait: the path's clock (server ms minus lag) where this player's screen stopped the animal.
-  // A name for a street Piggy (objects_pigs.go namePig): at most 32 of a-z, 0-9, spaces and ' - .
-  // (G1207, js/animal-husbandry.js sanitizeAnimalName), the server checks again.
-  if (verb === 'name') msg.name = String(name || '').slice(0, 32).replace(/[\u2018\u2019]/g, "'").replace(/[^a-z0-9 '.-]/gi, '');
+  // A name for a street animal (objects_pigs.go nameAnimal): unified NFC Unicode rule
+  // (js/object-names.js sanitizeObjectName); the server checks again.
+  if (verb === 'name') msg.name = sanitizeObjectName(name || '', { max: OBJECT_NAME_MAX }).name;
   // G605: the Potion of Animal Youth poured, its place among the player's bottles (objects_uses.go copyOf).
   if (verb === 'youth' && Number.isInteger(k) && k >= 0 && k <= 255) msg.k = k;
   if ((verb === 'wait' || verb === 'pet' || verb === 'flatter' || verb === 'hug' || verb === 'insult' || verb === 'pinch') && Number.isSafeInteger(Math.round(Number(at))) && Number(at) > 0) msg.at = Math.round(Number(at));

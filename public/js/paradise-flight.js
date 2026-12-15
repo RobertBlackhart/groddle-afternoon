@@ -197,17 +197,22 @@ export function paradiseStarArt(point = {}) {
 }
 
 /**
- * Slip 'N Slide's way out (Austin 2026-12-13: "the down arrow implies you can just fall to exit").
+ * Slip 'N Slide's way out (Austin 2026-12-13: "the down arrow implies you can just fall to exit";
+ * #1323: place a contrasting dark wooden door inside the tunnel mouth and a clear Back to Ur sign
+ * beside it so players spot the exit immediately).
  * The template (LHFQVU11DR53IKB, config_prod.js 1322) was not archived, but every full-street snap
  * (research/eleven-snaps/Upgrade Cards: zoi, cleops, mackenzie) and the 2012 run 2_VoDg2icFw end on
  * an igloo at the street's right edge, its tunnel shut by a dark wooden door; the run walks up to the
  * door, the door glows (the client's DoorView glow, DoorView.as 118-147, StaticFilters tsSprite_GlowA
- * 0x53e5ff), and the next moment is "Entering Polenta Qado". No WAY HOME sign and no arrow: Glitch
- * drew none over a door. It is Tiny Speck's k03_igloo_01 (802 x 882, CC0), about 290 wide as the
- * snaps show it (the tunnel's left edge near 3497, the body cut off by the street's edge); the tunnel
- * is the door, its middle 19% across the picture. The wooden door in it has no CC0 picture.
+ * 0x53e5ff), and the next moment is "Entering Polenta Qado". It is Tiny Speck's k03_igloo_01
+ * (802 x 882, CC0), about 290 wide as the snaps show it (the tunnel's left edge near 3497, the body
+ * cut off by the street's edge); the tunnel is the door, its middle 19% across the picture. Inside
+ * the tunnel mouth sits Tiny Speck's dark arched wooden exit door (door_asset_apartment_hall_right,
+ * CC0), paired with a Back to Ur signpost standing on the snow to its left pointing at the door.
  * `foot` is the part of the picture's bottom edge that stands on the snow (slipLandmarkGroundY), and
- * `door` the box the Enter key and a click answer to, as a door's was (the tunnel mouth).
+ * `door` gives both the tunnel door hit box (w, h) that Enter and clicks answer to and the inner
+ * wooden door art placement relative to the igloo's bottom-centre (sprite, artW, artH, offsetX,
+ * offsetY).
  */
 export const SLIP_N_SLIDE_IGLOO = Object.freeze({
   kind: 'igloo',
@@ -216,7 +221,19 @@ export const SLIP_N_SLIDE_IGLOO = Object.freeze({
   h: 319,
   tunnelX: 0.19,
   foot: Object.freeze([0.066, 0.95]),
-  door: Object.freeze({ w: 100, h: 140 }),
+  door: Object.freeze({
+    sprite: 'door_asset_apartment_hall_right',
+    w: 100,
+    h: 140,
+    artW: 58,
+    artH: 106,
+    offsetX: -106,
+    offsetY: -5,
+  }),
+  sign: Object.freeze({
+    arm: 'Back to Ur',
+    offsetX: -72,
+  }),
 });
 
 /**

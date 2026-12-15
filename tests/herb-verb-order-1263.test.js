@@ -16,9 +16,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=17257581';
 import { HERB_SEEDS } from '../public/js/item-transforms.js?v=8f50d2f6';
-import { FEATURES } from '../public/js/features/index.js?v=2463783c';
+import { FEATURES } from '../public/js/features/index.js?v=7ab4c91c';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
-import { sortPackRows } from '../public/js/pack-verb-order.js?v=aea7450a';
+import { sortPackRows } from '../public/js/pack-verb-order.js?v=00cf5b34';
 import { verbRowKeys } from '../public/js/ui/verb-menu.js?v=dc6f6622';
 import { packRows } from './pack-rows-harness.js';
 
@@ -40,6 +40,7 @@ describe('#1263 every herb lists Shuck before Munch (herb_base sort_on 54 < 55)'
     assert.ok(sorted > body.lastIndexOf('rows.push('), 'after every row is in');
     assert.ok(sorted < body.indexOf('const keys = verbRowKeys(rows);'), 'before the keys');
     assert.match(body, /attrs: 'data-pack-use'[^\n]*sortVerb: useInfo\.verb/);
+    assert.match(body, /attrs: 'data-pack-repair',[\s\S]*?sortVerb: 'repair',[\s\S]*?first: true,/);
     assert.match(body, /attrs: 'data-pack-drop',\s*label: 'Drop',\s*sortTail: true/);
   });
 
@@ -60,5 +61,60 @@ describe('#1263 every herb lists Shuck before Munch (herb_base sort_on 54 < 55)'
     assert.deepEqual(milk, ['Shake', 'Sniff', 'Drink'].filter((l) => milk.includes(l)));
     assert.ok(milk.includes('Shake'));
     assert.deepEqual(sortPackRows('grain', [{ label: 'Eat one', sortVerb: 'Eat' }, { label: 'Bundle' }]).map((r) => r.label), ['Bundle', 'Eat one']);
+  });
+
+  describe('#1263 Option A: Repair is always key 1 on worn repairable tools', () => {
+    const WORN_TOOLS = [
+      'shovel',
+      'ace_of_spades',
+      'scraper',
+      'super_scraper',
+      'hatchet',
+      'class_axe',
+      'pick',
+      'fancy_pick',
+      'hoe',
+      'high_class_hoe',
+      'watering_can',
+      'irrigator_9000',
+      'tinkertool',
+      'frying_pan',
+    ];
+    for (const tool of WORN_TOOLS) {
+      it(`${tool}: worn tool pins Repair to rows[0] (key 1)`, () => {
+        const rows = packRows(host, tool, { worn: true });
+        const keys = verbRowKeys(rows);
+        assert.equal(rows[0]?.label, 'Repair', `${tool}: ${rows.map((r) => r.label).join(', ')}`);
+        assert.equal(keys[0], '1');
+      });
+    }
+
+    it('Repair stays key 1 even ahead of lower sort_on verbs (dig, clear, party scraping, aggressive hoeing) or when disabled', () => {
+      const shovel = sortPackRows('shovel', [
+        { label: 'dig' },
+        { label: 'harvest' },
+        { label: 'Repair', sortVerb: 'repair', first: true },
+        { label: 'Drop', sortTail: true },
+      ]);
+      assert.deepEqual(shovel.map((r) => r.label), ['Repair', 'dig', 'harvest', 'Drop']);
+      assert.equal(verbRowKeys(shovel)[0], '1');
+
+      const scraper = sortPackRows('scraper', [
+        { label: 'party scraping', sortOn: 50 },
+        { label: 'scrape' },
+        { label: 'Repair (unavailable)', sortVerb: 'repair', first: true, disabled: true },
+        { label: 'Drop', sortTail: true },
+      ]);
+      assert.deepEqual(scraper.map((r) => r.label), ['Repair (unavailable)', 'party scraping', 'scrape', 'Drop']);
+      assert.equal(verbRowKeys(scraper)[0], '1');
+
+      const hoe = sortPackRows('hoe', [
+        { label: 'Aggressive Hoeing On' },
+        { label: 'Repair', sortVerb: 'repair', first: true },
+        { label: 'Drop', sortTail: true },
+      ]);
+      assert.deepEqual(hoe.map((r) => r.label), ['Repair', 'Aggressive Hoeing On', 'Drop']);
+      assert.equal(verbRowKeys(hoe)[0], '1');
+    });
   });
 });

@@ -18,7 +18,7 @@ import {
   SLIP_SEAT_SINK,
   slipLandmarkGroundY,
   slipTerrainY,
-} from '../public/js/paradise-flight.js?v=f6da0c43';
+} from '../public/js/paradise-flight.js?v=9e9e81b5';
 import { GLITCH_ONE_CLICK_DOORS } from '../public/js/world-context-menu.js?v=347092d0';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../public');
@@ -82,6 +82,79 @@ describe("Slip 'N Slide's way out is the igloo door, taken as Glitch's doors wer
     const takes = tick.match(/leaveParadiseAtExit\(\)/g) || [];
     assert.equal(takes.length, 1);
     assert.match(tick, /if \(!ring && !pickup && leaveParadiseAtExit\(\)\) return;/);
+  });
+
+  it('#1323: places a contrasting dark CC0 wooden door in the igloo mouth and a Back to Ur signpost beside it', () => {
+    const art = PARADISE_EXIT_ART.slip_n_slide;
+    const exit = PARADISE_COURSES.slip_n_slide.exit;
+    assert.equal(art.door.sprite, 'door_asset_apartment_hall_right');
+    assert.ok(existsSync(join(ROOT, `assets/decos/groddle/${art.door.sprite}.webp`)), 'dark wooden door CC0 deco ships');
+    // The door fits cleanly inside the igloo tunnel mouth (cavity x 9..66, y 215..308 at 290x319).
+    const doorCenterInIglooX = art.w / 2 + art.door.offsetX;
+    assert.ok(doorCenterInIglooX - art.door.artW / 2 >= 8, 'door left stays inside tunnel arch');
+    assert.ok(doorCenterInIglooX + art.door.artW / 2 <= 70, 'door right stays inside tunnel arch');
+    assert.ok(art.door.artH >= 90 && art.door.artH <= 115, 'door height fills the tunnel arch cleanly');
+    assert.ok(art.door.offsetY <= 0 && art.door.offsetY >= -12, 'door bottom meets the tunnel floor');
+    // The Back to Ur signpost stands between the snow castle and the igloo, pointing right at the door.
+    assert.equal(art.sign.arm, 'Back to Ur');
+    assert.doesNotMatch(art.sign.arm, /[—–]/, 'no em-dash or en-dash in player copy');
+    const castle = SLIP_N_SLIDE_LANDMARKS.find((l) => l.id === 'way-home-castle');
+    const castleRight = castle.x + castle.width / 2;
+    const iglooLeft = exit.x - art.tunnelX * art.w;
+    const signX = exit.x + art.sign.offsetX;
+    assert.ok(signX > castleRight + 10 && signX < iglooLeft - 5, `signpost at ${signX} stands between castle (${castleRight}) and igloo (${iglooLeft})`);
+    const src = game();
+    const preload = fnBody(src, 'loadParadiseVisualAssets');
+    assert.match(preload, /PARADISE_EXIT_ART\.slip_n_slide\.door\?\.sprite/, 'preloads the dark wooden door');
+    assert.match(preload, /loadSignpostTextures\(PIXI\)/, 'preloads signpost textures');
+    const spawn = fnBody(src, 'spawnParadiseExit');
+    assert.match(spawn, /door\.label = 'paradise-exit-igloo-door';/);
+    assert.match(spawn, /oneArmSignpost\(PIXI, art\.sign\.arm, \{ left: false \}\)/);
+    assert.match(spawn, /label: art\?\.kind === 'signpost' \? art\.arm : art\?\.sign\?\.arm \|\| 'Exit'/);
+  });
+
+  it('#1323: guards texture sizing with isLoaded/onLoaded in spawnParadiseExit for both door and igloo', () => {
+    const src = game();
+    const spawn = fnBody(src, 'spawnParadiseExit');
+    assert.match(spawn, /if \(isLoaded\(texture\.source\)\) applySize\(\);\n\s+else onLoaded\(texture\.source, applySize, \{ owner: sprite \}\);/);
+    // Neither door nor igloo sets sprite.width directly outside sizeExitSprite.
+    assert.doesNotMatch(spawn, /\b(?:door|igloo)\.width\s*=/, 'sizing only happens inside the guarded helper');
+    // Both art.kind === 'door' (Starlit Night) and art.kind === 'igloo' (igloo + inner door) route through sizeExitSprite.
+    const calls = spawn.match(/sizeExitSprite\(/g) || [];
+    assert.equal(calls.length, 3, 'door, igloo, and igloo inner door all use the onLoaded sizing guard');
+    // Behavioral check on the sizing helper contract: unloaded sprite stays untouched until onLoaded fires, then updates size and hit box.
+    const callbacks = [];
+    const loadedSources = new Set();
+    const isLoaded = (source) => loadedSources.has(source);
+    const onLoaded = (source, fn, opts) => callbacks.push({ source, fn, opts });
+    const sizeExitSprite = (sprite, texture, w, h, after) => {
+      const applySize = () => {
+        sprite.width = w;
+        sprite.height = h;
+        after?.();
+      };
+      if (isLoaded(texture.source)) applySize();
+      else onLoaded(texture.source, applySize, { owner: sprite });
+    };
+    const root = { _worldHitW: 0, _worldHitH: 0 };
+    const sprite = { width: 1, height: 1 };
+    const tex = { source: { id: 'igloo-door' } };
+    const syncHit = () => {
+      root._worldHitW = SLIP_N_SLIDE_IGLOO.door.w;
+      root._worldHitH = SLIP_N_SLIDE_IGLOO.door.h;
+    };
+    syncHit();
+    sizeExitSprite(sprite, tex, SLIP_N_SLIDE_IGLOO.door.artW, SLIP_N_SLIDE_IGLOO.door.artH, syncHit);
+    assert.deepEqual([sprite.width, sprite.height], [1, 1], 'does not scale a 1x1 unloaded texture');
+    assert.deepEqual([root._worldHitW, root._worldHitH], [100, 140], 'hit box is valid before load');
+    assert.equal(callbacks.length, 1);
+    assert.equal(callbacks[0].opts.owner, sprite);
+    loadedSources.add(tex.source);
+    root._worldHitW = 0;
+    root._worldHitH = 0;
+    callbacks[0].fn();
+    assert.deepEqual([sprite.width, sprite.height], [SLIP_N_SLIDE_IGLOO.door.artW, SLIP_N_SLIDE_IGLOO.door.artH], 'sizes once loaded');
+    assert.deepEqual([root._worldHitW, root._worldHitH], [100, 140], 'refreshes hit box once loaded');
   });
 });
 

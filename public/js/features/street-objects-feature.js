@@ -135,6 +135,7 @@
  */
 
 import { dressVerbCostume } from '../pot-luck.js?v=e704c060';
+import { OBJECT_NAME_MAX, sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import {
   COPY,
   SHARED_NODE_CLASSES,
@@ -173,18 +174,18 @@ import {
   treeReady,
   treeSkill,
   waitingIds,
-} from '../street-objects.js?v=0073b6e8';
+} from '../street-objects.js?v=59b7d771';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, offlineLine, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
-import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=5b4e3957';
+import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=cfbdcb80';
 import { countItem, removeItem } from '../inventory.js?v=222eac99';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=cf0fe1a3';
-import { quoteWoodTreeHarvest } from '../woodcutting.js?v=a598d045';
-import { highestLightGreenThumbRank, quoteTrantCare } from '../trant-care.js?v=708f30ee';
-import { animalStatusLabel, pickerMaxCount } from '../animals.js?v=26f6b712';
-import { highestAnimalKinshipRank, quoteAnimalKinship } from '../animal-kinship.js?v=604806de';
+import { quoteWoodTreeHarvest } from '../woodcutting.js?v=93059016';
+import { highestLightGreenThumbRank, quoteTrantCare } from '../trant-care.js?v=3422f677';
+import { animalStatusLabel, pickerMaxCount } from '../animals.js?v=50a5675d';
+import { highestAnimalKinshipRank, quoteAnimalKinship } from '../animal-kinship.js?v=0fea7bce';
 import { CREW_NODES } from '../help-dig.js?v=7a854b00';
-import { animalPatrolRange, ANIMAL_BODY, flightGroundFor, TREE_FOOTPRINT } from '../street-ecology.js?v=be4276ac';
-import { INCUBATION, PIGGY_FEED, itemBaseCost, namedAnimalLabel, resetIncubation } from '../animal-husbandry.js?v=c6c532b8';
+import { animalPatrolRange, ANIMAL_BODY, flightGroundFor, TREE_FOOTPRINT } from '../street-ecology.js?v=c6805ad1';
+import { INCUBATION, PIGGY_FEED, itemBaseCost, namedAnimalLabel, resetIncubation } from '../animal-husbandry.js?v=b328bbf7';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import {
   applyCreatureState,
@@ -211,7 +212,7 @@ import {
   dragonWalkAt,
   kittyWalkAt,
   walkerSpan,
-} from '../street-creatures.js?v=625777c8';
+} from '../street-creatures.js?v=46e28717';
 
 export const STREET_OBJECTS_FEATURE_ID = 'street-objects';
 const RECONCILE_MS = 250;
@@ -1134,7 +1135,9 @@ function landAnswer(engine, msg, ok) {
       dirty.delete(obj.id);
       redraw(engine, obj);
     }
-    engine.query?.('sharedNameLanded', p.target, String(msg.name || ''), engine);
+    const landed = String(msg.name || '');
+    engine.query?.('sharedNameLanded', p.target, landed, engine);
+    if (p.stripped && landed) engine.toast?.(strippedNameNotice(landed), 3200);
     return;
   }
   // #930: a Firefly at this player's jar (sharedFireflyCatch), or one let out of it (sharedFireflyOut).
@@ -1395,7 +1398,8 @@ function askName(engine, target, value) {
   reqSeq += 1;
   // canName 6: the client says Animal Kinship V, as "ak6" for a nibble.
   const perks = (engine.learnedSkills || []).includes('animalkinship_5') ? ['ak5'] : [];
-  if (!sendOut(reqSeq, { id, target, verbId: 'name', naming: true }, () => c.send('obj_act', actMessage({ req: reqSeq, id, verb: 'name', perks, name: value })))) {
+  const stripped = sanitizeObjectName(value, { max: OBJECT_NAME_MAX }).stripped;
+  if (!sendOut(reqSeq, { id, target, verbId: 'name', naming: true, stripped }, () => c.send('obj_act', actMessage({ req: reqSeq, id, verb: 'name', perks, name: value })))) {
     engine.toast?.(waitLine(client, COPY.connecting), 2400);
     return true;
   }

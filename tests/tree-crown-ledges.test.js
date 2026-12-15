@@ -16,7 +16,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
-import * as ecology from '../public/js/street-ecology.js?v=be4276ac';
+import * as ecology from '../public/js/street-ecology.js?v=c6805ad1';
 import { isStandable } from '../public/js/street-model.js?v=7d91398b';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { streetPlans } from '../tools/canopy-placements.mjs';
@@ -24,10 +24,12 @@ import { streetPlans } from '../tools/canopy-placements.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ESSEC_ZYTE = 'GA5JI29VIMB2SDT';
 const LEDGE_892 = 'plat_1315847343203';
+const ELYSIAN_SLOPE = 'GLI33CQJ3UD1G5J';
 
-// The crown proper (0.4 of the 267 px canopy each side), from 40 px over the tree's feet to 30 px
-// under the crown's top, where a player standing on the line (30 px from its ends) is inside it.
-const CROWN = { half: 267 * 0.4, minUp: 40, maxUp: 210 - 30, stand: 30 };
+// The crown proper (0.4 of the 267 px canopy each side), from 40 px over the tree's feet up to
+// 220 px (full 210 px canopy height + 10 px foot clearance, #1318), along the whole standable line
+// (stand: 0 so short chained mound segments are not skipped).
+const CROWN = { half: 267 * 0.4, minUp: 40, maxUp: 210 + 10, stand: 0 };
 
 function ledgeInCrown(platforms, t) {
   for (const p of platforms) {
@@ -35,9 +37,11 @@ function ledgeInCrown(platforms, t) {
     const a = Math.max(t.x - CROWN.half, Math.min(p.x1, p.x2) + CROWN.stand);
     const b = Math.min(t.x + CROWN.half, Math.max(p.x1, p.x2) - CROWN.stand);
     if (a >= b) continue;
-    const mid = (a + b) / 2;
-    const up = t.y - (p.y1 + ((p.y2 - p.y1) * (mid - p.x1)) / ((p.x2 - p.x1) || 1));
-    if (up >= CROWN.minUp && up <= CROWN.maxUp) return p.id;
+    const dx = (p.x2 - p.x1) || 1;
+    const yAt = (x) => p.y1 + ((p.y2 - p.y1) * (x - p.x1)) / dx;
+    const upA = t.y - yAt(a);
+    const upB = t.y - yAt(b);
+    if (Math.max(upA, upB) >= CROWN.minUp && Math.min(upA, upB) <= CROWN.maxUp) return p.id;
   }
   return null;
 }
@@ -97,5 +101,72 @@ describe('#892: no planned tree stands with a ledge in its crown', () => {
     const plan = ecology.planStreetPlacements(platforms, [{ key: 'trees', count: 2, clearance: 135, fixed: [{ x: 450, y: 800, index: 0 }] }], { worldW: 2000, seed: 'pin', unreached: null, plainUnreached: null });
     assert.deepEqual([plan.groups.trees[0].x, plan.groups.trees[0].y], [450, 800]);
     assert.equal(ledgeInCrown(platforms, plan.groups.trees[1]), null);
+  });
+});
+
+describe('#1318: Elysian Slope and sibling streets clear elevated ledges behind canopies', () => {
+  it("Elysian Slope (GLI33CQJ3UD1G5J) moves both rock-mound trees (#2 and #4) off their ledges while keeping all 7 trees", () => {
+    const before = streetPlans(ELYSIAN_SLOPE, { crownLedges: false });
+    const beforeTrees = before.plans[0].plan.groups.trees;
+    assert.equal(beforeTrees.length, 7);
+    assert.ok(ledgeInCrown(before.platforms, beforeTrees[2]), 'tree #2 stood in front of short chained mound ledges');
+    assert.ok(ledgeInCrown(before.platforms, beforeTrees[4]), 'tree #4 stood in front of 186-201 px overhead mound ledges');
+
+    const after = streetPlans(ELYSIAN_SLOPE);
+    const { plan } = after.plans[0];
+    assert.equal(plan.groups.trees.length, 7, 'all 7 trees remain placed');
+    assert.deepEqual(plan.crownLeft, [], 'no tree left stuck under a ledge');
+    const movedIndices = plan.crownMoved.map((m) => m.index).sort((a, b) => a - b);
+    assert.deepEqual(movedIndices, [2, 4]);
+    for (const [i, t] of plan.groups.trees.entries()) {
+      assert.equal(ledgeInCrown(after.platforms, t), null, `tree ${i} clear of overhead ledges`);
+      assert.equal(ecology.crownLedge(after.platforms, t), null, `tree ${i} crownLedge null`);
+    }
+  });
+
+  it('sibling streets from the #1318 census clear elevated ledges behind planned trees and keep full counts', () => {
+    const siblings = [
+      'GA5FIJ2LMPB2FVN', // Cancrin Psam (53 px short ledge)
+      'GA5GILERBSB25H2', // Diami Quarry (189-202 px overhead ledges)
+      'GA5GTNUABUG2BP7', // Azifa Ayib (206 px overhead ledge)
+      'GA5H2M7G7UB24FO', // Mica Nephe (198 px overhead ledge)
+      'GA934IQQT8A26SV', // Gopra Byle (47 px + 50 px chained ledges)
+      'GA99VU1246A2VND', // Vilong Hari (209 px overhead ledge)
+      'GNV5MEDQOSH2DGS', // Sintin Sess (sloped 198-218 px ledge)
+    ];
+    for (const tsid of siblings) {
+      const before = streetPlans(tsid, { crownLedges: false });
+      const after = streetPlans(tsid);
+      assert.ok(before && after, tsid);
+      const { plan } = after.plans[0];
+      assert.equal(plan.groups.trees.length, before.plans[0].plan.groups.trees.length, `${tsid} keeps full tree count`);
+      assert.deepEqual(plan.crownLeft, [], `${tsid} has no crownLeft`);
+      for (const [i, t] of plan.groups.trees.entries()) {
+        if (t.fixed) continue;
+        assert.equal(ledgeInCrown(after.platforms, t), null, `${tsid} tree ${i} clear`);
+        assert.equal(ecology.crownLedge(after.platforms, t), null, `${tsid} tree ${i} crownLedge null`);
+      }
+    }
+  });
+
+  it('rejects both top-of-canopy (180-220 px) ledges and narrow (<60 px) ledge segments for planned trees', () => {
+    const platforms = [
+      { id: 'floor', x1: 0, y1: 800, x2: 2000, y2: 800 },
+      { id: 'high_top', x1: 300, y1: 600, x2: 500, y2: 600 }, // 200 px up (top of canopy)
+      { id: 'short_seg', x1: 900, y1: 640, x2: 946, y2: 640 }, // 46 px wide segment (160 px up)
+    ];
+    assert.equal(ecology.crownLedge(platforms, { x: 400, y: 800 })?.id, 'high_top');
+    assert.equal(ecology.crownLedge(platforms, { x: 920, y: 800 })?.id, 'short_seg');
+    assert.equal(ecology.crownLedge(platforms, { x: 1500, y: 800 }), null);
+
+    const plan = ecology.planStreetPlacements(
+      platforms,
+      [{ key: 'trees', count: 3, clearance: 135, fixed: [{ x: 400, y: 800, index: 0 }] }],
+      { worldW: 2000, seed: 'r1318', unreached: null, plainUnreached: null },
+    );
+    assert.deepEqual([plan.groups.trees[0].x, plan.groups.trees[0].y], [400, 800], 'fixed tree stays put');
+    for (const t of plan.groups.trees.slice(1)) {
+      assert.equal(ecology.crownLedge(platforms, t), null, 'planned tree avoids both ledges');
+    }
   });
 });
