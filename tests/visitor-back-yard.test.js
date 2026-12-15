@@ -35,9 +35,9 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { visitorHomeScene, visitorHomeState, yardDrawParts } = await import('../public/js/features/homes-feature.js?v=9c90150f');
+const { visitorHomeScene, visitorHomeState, yardDrawParts } = await import('../public/js/features/homes-feature.js?v=e5c1ea8a');
 const { CULTIVATION_CLASSES } = await import('../public/js/homes-catalog.js?v=de3498d9');
-const { homeStreetLayout } = await import('../public/js/home-cultivation.js?v=85f07fec');
+const { homeStreetLayout } = await import('../public/js/home-cultivation.js?v=a561d823');
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

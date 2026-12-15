@@ -34,7 +34,7 @@ import {
   jumpLanding,
   towerOfFloor,
   towerStreetExit,
-} from '../balcony-jump.js?v=7594007f';
+} from '../balcony-jump.js?v=bc325666';
 import { loadStreetData, STREET_INDEX } from '../street-loader.js?v=058d1dc0';
 import { roofJumpStep } from '../rooftop.js?v=b2264ed0';
 
@@ -173,7 +173,7 @@ export const balconyJumpFeature = {
     const p = engine.player;
     // In an apartment (yours, or a visit): its tower's way out read ahead; a fall past the balcony hands over.
     const hall = !falling ? engine.query?.('apartmentHallHere', engine) : null;
-    if (hall && p) {
+    if (hall && p && !isBogApartmentHere()) {
       const tower = towerOfFloor(hall);
       if (tower && !exits.has(tower.id) && !reading.has(tower.id)) {
         reading.add(tower.id);

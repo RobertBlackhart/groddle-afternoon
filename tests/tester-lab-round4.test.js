@@ -60,14 +60,14 @@ const {
   piecePlatRows,
   placeFurniture,
   platLineY,
-} = await import('../public/js/home-decor.js?v=082658c7');
+} = await import('../public/js/home-decor.js?v=2f1eaf40');
 const {
   houseBarriers,
   housePlatforms,
   refreshFurnitureBarriers,
   refreshFurnitureLines,
   visitorHomeScene,
-} = await import('../public/js/features/homes-feature.js?v=9c90150f');
+} = await import('../public/js/features/homes-feature.js?v=e5c1ea8a');
 const { barriersScreen, isSteepSide } = await import('../public/js/street-model.js?v=dd61bc83');
 const { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=1e864828');
 const { physicsMultipliers } = await import('../public/js/location-events.js?v=1a32b5fb');

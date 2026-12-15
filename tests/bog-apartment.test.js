@@ -1,8 +1,10 @@
 /**
- * Froughtful Villa Bog Apartment interior (#1324 / I496):
- * Bottletree Pod + Underground Root-Cellar layout, ladder connectivity, balcony jump preservation,
- * root-cellar cultivation mapping, Bottletree starter storage, owner dispatch, &homeapt=bog preview,
- * visitor scene parity, and CC0 deco asset existence.
+ * Froughtful Villa Bog Apartment interiors (#1324 / I496):
+ * all 3 authentic underground submarine-windowed Shimla Mirch layouts ('twin', 'stacked', 'grand'),
+ * floor-matched defaults + Decorate Layout switcher persistence, zero outdoor balcony/sky,
+ * foreground floor-hole masks for every ladder hole, open multi-plot underground root-cellar
+ * cultivation (BOG_CELLAR, NO fixed firebog_planter_box_2x3), Bottletree starter storage,
+ * QA preview query params (&homeapt=bog|bog1|bog2|bog3 &bogstyle=), visitor parity, and CC0 deco check.
  *
  * Run: node --test tests/bog-apartment.test.js
  */
@@ -50,31 +52,52 @@ const {
 const { FROUGHTFUL_FEN_TSID, FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=6b7f2f96');
 const {
   BOG_APARTMENT,
+  BOG_APARTMENT_STYLES,
   BOG_APARTMENT_TEXT,
   BOG_DECO_SPRITES,
+  BOG_STYLE_META,
   bogApartmentClimbWalls,
   bogApartmentFloorLines,
   bogApartmentInsidePolys,
-  bogApartmentLedgeLines,
-  bogApartmentLedgeY,
   bogApartmentOutside,
   bogApartmentShotFrame,
   bogApartmentWalls,
-  bogCellarRxForWorldX,
-  bogCellarSpotForRx,
-} = await import('../public/js/bog-apartment.js?v=ce42fb84');
-const { fallenOffBalcony, towerOfFloor, towerStreetExit } = await import('../public/js/balcony-jump.js?v=7594007f');
-const { BALCONY_BED, balconySpotAt } = await import('../public/js/home-cultivation.js?v=85f07fec');
+  bogCellarLadderX,
+  bogStyleSpec,
+  defaultBogStyleForLot,
+  resolveBogStyle,
+  setActiveBogStyle,
+} = await import('../public/js/bog-apartment.js?v=32c326bf');
+const { fallenOffBalcony, towerOfFloor, towerStreetExit } = await import('../public/js/balcony-jump.js?v=bc325666');
+const {
+  BOG_CELLAR,
+  BOG_CELLAR_BED,
+  BOG_CELLAR_TEXT,
+  bogCellarGarden,
+  createBogCellarState,
+  cultivate,
+  cultivationChoices,
+  isBogCellar,
+  normalizeCultivationState,
+  placementCheck,
+  quoteYardExpansion,
+  removeCultivation,
+} = await import('../public/js/home-cultivation.js?v=a561d823');
+const {
+  normalizeHomeDecorState,
+  setBogApartmentLayout,
+} = await import('../public/js/home-decor.js?v=2f1eaf40');
 const { HOUSE_FURNISHINGS, furnishingsFor, grantFurnishings } = await import('../public/js/old-house-storage.js?v=60f4f313');
 const { findClimbWallNear, ladderTopDeck } = await import('../public/js/street-model.js?v=dd61bc83');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=9c90150f');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=c9c93947');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=e5c1ea8a');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=8a7012f8');
 
 const root = join(import.meta.dirname, '..');
 const GT2 = 'GDOBRNDMU2V2Q34';
 
 after(() => {
   setBogApartment(false);
+  setActiveBogStyle('twin');
   if (docBefore === undefined) delete globalThis.document;
   else globalThis.document = docBefore;
 });
@@ -90,17 +113,21 @@ function homeEngine({ params = {} } = {}) {
   const registered = [];
   const gardens = [];
   const data = {};
+  let saves = 0;
+  let refreshes = 0;
   const base = {
     PIXI: testPixi,
     entityLayer: new Display(),
     fxLayer: new Display(),
     param: (k) => (k in params ? params[k] : null),
-    save() {},
+    save() { saves += 1; },
+    refreshHomeScene() { refreshes += 1; },
     setData: (k, v) => { data[k] = v; },
     toast() {},
     playSound() {},
     pushActivity() {},
     inv: {},
+    pc: { level: 60, imagination: 1_000_000 },
     player: { x: BOG_APARTMENT.arriveX, y: BOG_APARTMENT.floorY },
     homeContext: () => ({ inHome: true, owned: true, room: 'interior', style: 'firebog' }),
     homeOwned: () => true,
@@ -113,13 +140,18 @@ function homeEngine({ params = {} } = {}) {
     registered,
     gardens,
     data,
+    get saves() { return saves; },
+    get refreshes() { return refreshes; },
   };
   return new Proxy(base, { get: (t, k) => (k in t ? t[k] : typeof k === 'symbol' ? undefined : chain) });
 }
 
-describe('Froughtful Villa Bog Apartment assets and copy', () => {
-  it('references only existing CC0 deco sprites in public/assets/decos/groddle/', () => {
-    assert.ok(BOG_DECO_SPRITES.length >= 20, 'rich Bottletree pod + root-cellar sprite set');
+describe('Froughtful Villa Bog Apartment CC0 assets, copy, and zero-planter/zero-balcony rules', () => {
+  it('references only existing CC0 deco sprites in public/assets/decos/groddle/ with NO fixed firebog_planter_box_2x3', () => {
+    assert.ok(BOG_DECO_SPRITES.length >= 25, 'rich submarine pod + root-cellar sprite set across all 3 styles');
+    assert.equal(BOG_DECO_SPRITES.includes('firebog_planter_box_2x3'), false, 'no fixed firebog_planter_box_2x3');
+    assert.equal(BOG_DECO_SPRITES.includes('ground_rail_1'), false, 'no outdoor balcony deck/rail sprite');
+    assert.equal(BOG_DECO_SPRITES.includes('background_horizon_bottletrees_2'), false, 'no outdoor horizon sky');
     for (const sprite of BOG_DECO_SPRITES) {
       const webp = join(root, 'public/assets/decos/groddle', `${sprite}.webp`);
       assert.equal(existsSync(webp), true, `missing deco asset: ${sprite}.webp`);
@@ -133,14 +165,21 @@ describe('Froughtful Villa Bog Apartment assets and copy', () => {
       BOG_APARTMENT_TEXT.switchOnTip,
       BOG_APARTMENT_TEXT.decorateNote,
       BOG_APARTMENT_TEXT.styleTip,
+      BOG_APARTMENT_TEXT.layoutNote,
       BOG_APARTMENT_TEXT.cult.strip,
       BOG_APARTMENT_TEXT.cult.choose,
       BOG_APARTMENT_TEXT.cult.carry,
       BOG_APARTMENT_TEXT.cult.note,
-      BOG_APARTMENT_TEXT.cult.full,
-      BOG_APARTMENT_TEXT.cult.fullCost,
       BOG_APARTMENT_TEXT.cult.placed('Patch', 100),
       BOG_APARTMENT_TEXT.cult.removed('Patch'),
+      BOG_CELLAR_TEXT.expand,
+      BOG_CELLAR_TEXT.ladder,
+      BOG_CELLAR_TEXT.edge,
+      ...BOG_APARTMENT_STYLES.flatMap((id) => [
+        BOG_STYLE_META[id].name,
+        BOG_STYLE_META[id].shortName,
+        BOG_STYLE_META[id].desc,
+      ]),
     ];
     for (const line of texts) {
       assert.equal(/[—–]/.test(line), false, `dash found in copy: ${line}`);
@@ -148,105 +187,158 @@ describe('Froughtful Villa Bog Apartment assets and copy', () => {
   });
 });
 
-describe('Bog Apartment geometry, ladder connectivity, and balcony jump', () => {
-  it('provides continuous upstairs balcony + two-pod floor and subterranean root-cellar floor', () => {
-    const lines = bogApartmentFloorLines();
-    assert.deepEqual(
-      lines.map((l) => [l.id, l.y1, l.y2]),
-      [
-        ['bog-apt-balcony', 650, 650],
-        ['bog-apt-step', 650, 642],
-        ['home-floor', 642, 642],
-        ['bog-apt-cellar', 1080, 1080],
-      ],
-    );
-    const up = lines.find((l) => l.id === 'home-floor');
-    const cellar = lines.find((l) => l.id === 'bog-apt-cellar');
-    assert.ok(up.x1 <= BOG_APARTMENT.ladder.x && up.x2 >= BOG_APARTMENT.walkRight, 'upstairs floor spans ladder and exit pod');
-    assert.ok(cellar.x1 <= BOG_APARTMENT.ladder.x && cellar.x2 >= BOG_APARTMENT.cellar.spots[1].x, 'cellar floor spans ladder and cultivation plots');
-    assert.equal(up.pc_perm, -1, 'one-way floor lets the ladder pass cleanly through the floor hole');
+describe('All 3 Bog Apartment styles: geometry, ladders, floor-hole masks, and lot defaults', () => {
+  it('maps Floor 1 -> twin, Floor 2 -> stacked, Floor 3 -> grand and resolves override > saved > lot > twin', () => {
+    assert.deepEqual(BOG_APARTMENT_STYLES, ['twin', 'stacked', 'grand']);
+    assert.equal(defaultBogStyleForLot(101), 'twin');
+    assert.equal(defaultBogStyleForLot(199), 'twin');
+    assert.equal(defaultBogStyleForLot(201), 'stacked');
+    assert.equal(defaultBogStyleForLot(250), 'stacked');
+    assert.equal(defaultBogStyleForLot(301), 'grand');
+    assert.equal(defaultBogStyleForLot(303), 'grand');
+    assert.equal(defaultBogStyleForLot(null), 'twin');
+
+    assert.equal(resolveBogStyle({}, { lot: 101 }), 'twin');
+    assert.equal(resolveBogStyle({}, { lot: 205 }), 'stacked');
+    assert.equal(resolveBogStyle({}, { lot: 303 }), 'grand');
+    assert.equal(resolveBogStyle({ bogLayout: 'stacked' }, { lot: 101 }), 'stacked');
+    assert.equal(resolveBogStyle({ bogLayout: 'stacked' }, { lot: 101 }, 'grand'), 'grand');
+    assert.equal(resolveBogStyle({}, { lot: 101 }, 'bog2'), 'stacked');
+    assert.equal(resolveBogStyle({}, { lot: 101 }, 'bog3'), 'grand');
   });
 
-  it('connects upstairs Pod 1 to the underground root cellar via a real climbable ladder', () => {
-    const walls = bogApartmentClimbWalls();
-    assert.equal(walls.length, 1);
-    const lad = walls[0];
-    assert.equal(lad.x, BOG_APARTMENT.ladder.x);
-    assert.equal(lad.yTop, BOG_APARTMENT.floorY);
-    assert.equal(lad.yBot, BOG_APARTMENT.cellar.floorY);
+  it('persists bogLayout via setBogApartmentLayout and normalizeHomeDecorState', () => {
+    const state = normalizeHomeDecorState({ place: 'apartment', starterKit: true });
+    assert.equal(state.bogLayout, undefined);
+    const res1 = setBogApartmentLayout(state, 'stacked');
+    assert.equal(res1.ok, true);
+    assert.equal(state.bogLayout, 'stacked');
+    assert.equal(setBogApartmentLayout(state, 'stacked').reason, 'same');
+    assert.equal(setBogApartmentLayout(state, 'bogus').ok, false);
 
-    // Grabbable from upstairs pod floor (pressing Down) AND from cellar floor (pressing Up).
-    const hitTop = findClimbWallNear(walls, lad.x, BOG_APARTMENT.floorY);
-    const hitBot = findClimbWallNear(walls, lad.x, BOG_APARTMENT.cellar.floorY);
-    assert.ok(hitTop, 'ladder reachable from upstairs pod floor');
-    assert.ok(hitBot, 'ladder reachable from subterranean root-cellar floor');
-
-    // Climbing to the top steps cleanly onto the upstairs pod floor.
-    const deckY = ladderTopDeck(bogApartmentFloorLines(), lad.x, lad.yTop, lad.yBot);
-    assert.equal(deckY, BOG_APARTMENT.floorY, 'climbing up hands off onto upstairs pod floor');
+    const roundTrip = normalizeHomeDecorState(state);
+    assert.equal(roundTrip.bogLayout, 'stacked');
+    assert.equal(setBogApartmentLayout(roundTrip, 'grand').ok, true);
+    assert.equal(normalizeHomeDecorState(roundTrip).bogLayout, 'grand');
   });
 
-  it('keeps walls solid without blocking balcony ledge jumps or upstairs balcony walking', () => {
-    const barriers = bogApartmentWalls();
-    const balcEnd = barriers.find((b) => b.id === 'bog-apt-balcony-end');
-    const cellarLeft = barriers.find((b) => b.id === 'bog-apt-cellar-left');
-    const rightWall = barriers.find((b) => b.id === 'bog-apt-right-wall');
-    assert.ok(balcEnd && cellarLeft && rightWall);
-    assert.equal(balcEnd.x, BOG_APARTMENT.walkLeft - 1);
-    assert.ok(balcEnd.y >= Math.floor(bogApartmentLedgeY(balcEnd.x)), 'balcony end sits below the railing ledge so player can jump over');
-    assert.ok(cellarLeft.y > BOG_APARTMENT.balcony.y, 'cellar left wall starts beneath the balcony deck');
-    assert.equal(rightWall.x, BOG_APARTMENT.walkRight + 1);
-    assert.equal(bogApartmentLedgeLines().length, BOG_APARTMENT.ledge.length - 1);
-    assert.equal(BOG_APARTMENT.ledge[0][0], 126, 'ledge starts cleanly at the drawn timber railing end (no mid-air walk path)');
+  it('verifies platforms, solid outer walls, climbable ladders, and ladderTopDeck across ALL 3 styles', () => {
+    assert.equal(BOG_APARTMENT.width, 1440);
+    assert.equal(BOG_APARTMENT.height, 960);
+    assert.deepEqual(bogApartmentShotFrame(), { x: 0, y: 0, w: 1440, h: 960 });
+
+    const expectedLadderCounts = { twin: 1, stacked: 2, grand: 2 };
+    for (const style of BOG_APARTMENT_STYLES) {
+      const spec = bogStyleSpec(style);
+      const floors = bogApartmentFloorLines(style);
+      const walls = bogApartmentWalls(style);
+      const ladders = bogApartmentClimbWalls(style);
+
+      assert.equal(ladders.length, expectedLadderCounts[style], `${style}: expected ladder count`);
+      const cellar = floors.find((f) => f.id === 'bog-apt-cellar');
+      assert.ok(cellar, `${style}: cellar floor present`);
+      assert.equal(cellar.y1, 855);
+      assert.equal(cellar.x1, 70);
+      assert.equal(cellar.x2, 1370);
+
+      // Outer cavern left & right walls enclose 70..1370 cleanly.
+      assert.ok(walls.some((w) => w.id === 'bog-cellar-left'), `${style}: outer left wall`);
+      assert.ok(walls.some((w) => w.id === 'bog-cellar-right'), `${style}: outer right wall`);
+
+      // Every ladder is grabbable at both top & bottom and steps cleanly onto its top deck!
+      for (const lad of ladders) {
+        const hitTop = findClimbWallNear(ladders, lad.x, lad.yTop);
+        const hitBot = findClimbWallNear(ladders, lad.x, lad.yBot);
+        assert.ok(hitTop && hitTop.wall.id === lad.id, `${style}/${lad.id}: grabbable from top floor`);
+        assert.ok(hitBot && hitBot.wall.id === lad.id, `${style}/${lad.id}: grabbable from bottom floor`);
+        const deckY = ladderTopDeck(floors, lad.x, lad.yTop, lad.yBot);
+        assert.equal(deckY, lad.yTop, `${style}/${lad.id}: climbing hands off onto top deck`);
+      }
+
+      // Night interior polygons cover every pod plus the root cavern.
+      assert.equal(bogApartmentInsidePolys(style).length, spec.pods.length + 1);
+    }
+
+    // Style-specific architectural features
+    assert.ok(bogApartmentFloorLines('twin').some((f) => f.id === 'bog-twin-steps' && f.y1 === 394 && f.y2 === 496));
+    assert.ok(bogApartmentFloorLines('twin').some((f) => f.id === 'bog-twin-mid-plat' && f.y1 === 716));
+    const stackedPlats = bogApartmentFloorLines('stacked').filter((f) => f.id.startsWith('bog-stacked-plat-')).map((f) => f.y1);
+    assert.deepEqual(stackedPlats, [532, 652, 728], 'stacked cavern has 3 jumpable terraced cave platforms');
+    assert.ok(bogApartmentFloorLines('grand').some((f) => f.id === 'bog-grand-threshold' && f.y1 === 294 && f.y2 === 304));
+    assert.ok(bogStyleSpec('grand').porthole, 'grand layout has signature submarine porthole window on ladder shaft');
   });
 
-  it('preserves balcony jump to Froughtful Fen without falsely ejecting players in the root cellar', () => {
+  it('has NO outdoor balcony and never triggers balcony-jump from inside Froughtful Villa', () => {
     setBogApartment(true, BOG_APARTMENT.height);
     assert.equal(isBogApartmentHere(), true);
+    assert.equal(bogApartmentOutside({ x: 70, y: 855 }), false);
+    assert.equal(bogApartmentOutside({ x: -20, y: 900 }), false);
+    assert.equal(fallenOffBalcony({ x: 50, y: 855 }), false);
+    assert.equal(fallenOffBalcony({ x: -20, y: 1200 }), false);
+    assert.equal(apartmentBelowRoom({ x: 720, y: 855 }), false);
+    assert.equal(apartmentBelowRoom({ x: 720, y: BOG_APARTMENT.height + 20 }), true);
 
-    // Standing or gardening in the subterranean root cellar MUST NOT trigger balcony ejection!
-    assert.equal(apartmentBelowRoom({ x: 1020, y: BOG_APARTMENT.cellar.floorY }), false);
-    assert.equal(fallenOffBalcony({ x: 1020, y: BOG_APARTMENT.cellar.floorY }), false);
-    assert.equal(fallenOffBalcony({ x: BOG_APARTMENT.ladder.x, y: BOG_APARTMENT.cellar.floorY }), false);
-
-    // Jumping off the left end of the wooden balcony deck (x < 120) or off the outer railing (x < 8)
-    // stays outside even past cellar.topY (700) and triggers Froughtful Fen handoff at handoffY (960)!
-    assert.equal(bogApartmentOutside({ x: 80, y: 760 }), true);
-    assert.equal(bogApartmentOutside({ x: -20, y: 700 }), true);
-    assert.equal(fallenOffBalcony({ x: 80, y: APARTMENT.air.handoffY }), true);
-    assert.equal(fallenOffBalcony({ x: -20, y: APARTMENT.air.handoffY }), true);
-
-    // Falling past the bottom of the entire Bog Apartment triggers below-room guard.
-    assert.equal(apartmentBelowRoom({ x: 1020, y: BOG_APARTMENT.height + 20 }), true);
-
-    // Froughtful Villa resolves its balcony jump street exit to Froughtful Fen.
+    // Keep towerOfFloor('GQF0100000001') untouched for tests/apartment-balcony-jump.test.js.
     const tower = towerOfFloor(FROUGHTFUL_VILLA_TSID);
     assert.ok(tower);
     const villa = JSON.parse(readFileSync(join(root, `public/assets/streets/${FROUGHTFUL_VILLA_TSID}.json`), 'utf8'));
-    const exit = towerStreetExit(villa, tower);
-    assert.equal(exit?.tsid, FROUGHTFUL_FEN_TSID);
+    assert.equal(towerStreetExit(villa, tower)?.tsid, FROUGHTFUL_FEN_TSID);
 
-    // Resetting restores standard apartment height guard.
     setBogApartment(false);
     assert.equal(apartmentBelowRoom({ x: 500, y: APARTMENT.height + 10 }), true);
   });
+});
 
-  it('maps root-cellar cultivation spots cleanly to canonical BALCONY_BED coordinates', () => {
-    const s0 = bogCellarSpotForRx(BALCONY_BED.spots[0].x);
-    const s1 = bogCellarSpotForRx(BALCONY_BED.spots[1].x);
-    assert.ok(s0 && s1);
-    assert.equal(s0.y, BOG_APARTMENT.cellar.floorY);
-    assert.equal(s1.y, BOG_APARTMENT.cellar.floorY);
-    assert.equal(s0.planter, true);
-    assert.equal(s1.planter, false);
-    assert.equal(bogCellarRxForWorldX(s0.x), BALCONY_BED.spots[0].x);
-    assert.equal(bogCellarRxForWorldX(s1.x), BALCONY_BED.spots[1].x);
-    assert.equal(balconySpotAt(bogCellarRxForWorldX(s0.x))?.x, BALCONY_BED.spots[0].x);
-    assert.equal(balconySpotAt(bogCellarRxForWorldX(200)), null, 'spots outside the cellar beds are rejected');
+describe('Open multi-plot underground root-cellar cultivation (BOG_CELLAR)', () => {
+  it('starts with 1 bare-soil Crop Garden and 2 Patches clear of every style ladder, and supports 5+ cultivations freely', () => {
+    const cellar = createBogCellarState();
+    assert.equal(isBogCellar(cellar), true);
+    assert.equal(cellar.yard, BOG_CELLAR);
+    assert.equal(cellar.items.length, 3, 'starter layout: 1 bare-soil garden + 2 patches');
+    assert.equal(bogCellarGarden(cellar, cellar.items[0])?.style, 'none', 'starter garden sits bare in underground earth');
 
-    const frame = bogApartmentShotFrame();
-    assert.deepEqual(frame, { x: 0, y: 0, w: BOG_APARTMENT.width, h: BOG_APARTMENT.height });
-    assert.equal(bogApartmentInsidePolys().length, 3, 'two upstairs pods plus subterranean root cellar');
+    // Choices include Patches, Gardens, Dirt Piles, Peat Bogs, Rocks, etc., and NEVER Tower.
+    const choices = cultivationChoices(cellar, { level: 60, imagination: 1_000_000 });
+    assert.ok(choices.some((c) => c.protoClass === 'proto_patch'));
+    assert.ok(choices.some((c) => c.protoClass === 'proto_crop_garden_medium'));
+    assert.ok(choices.some((c) => c.protoClass === 'proto_herb_garden_small'));
+    assert.ok(choices.some((c) => c.protoClass === 'proto_dirt_pile'));
+    assert.ok(choices.some((c) => c.protoClass === 'proto_peat'));
+    assert.ok(choices.some((c) => c.protoClass === 'proto_dullite_rock'));
+    assert.equal(choices.some((c) => c.kind === 'tower'), false, 'no Tower underground');
+
+    // Cannot expand root cellar.
+    assert.equal(quoteYardExpansion(cellar, { imagination: 1_000_000 }).ok, false);
+
+    // Ladder foot clearance is enforced for every style (340, 700, 1240).
+    for (const style of BOG_APARTMENT_STYLES) {
+      setActiveBogStyle(style);
+      const lx = bogCellarLadderX(style);
+      const onLadder = placementCheck(cellar, 'proto_dullite_rock', lx);
+      assert.equal(onLadder.ok, false, `${style}: rejects cultivation on ladder foot x=${lx}`);
+      assert.equal(onLadder.msg, BOG_CELLAR_TEXT.ladder);
+    }
+
+    // Place 5+ cultivations freely across the wide cellar floor!
+    setActiveBogStyle('stacked'); // ladderX = 700
+    const pc = { level: 60, imagination: 1_000_000 };
+    const r1 = cultivate(cellar, pc, 'proto_dirt_pile', 160, { rng: () => 0 });
+    assert.equal(r1.ok, true, `place #4 dirt pile: ${r1.msg}`);
+    const r2 = cultivate(cellar, pc, 'proto_dullite_rock', 340, { rng: () => 0 });
+    assert.equal(r2.ok, true, `place #5 rock: ${r2.msg}`);
+    const r3 = cultivate(cellar, pc, 'proto_dullite_rock', 1284, { rng: () => 0 });
+    assert.equal(r3.ok, true, `place #6 rock: ${r3.msg}`);
+    assert.equal(cellar.items.length, 6, 'holds 6 cultivations simultaneously');
+
+    // Round-trip through normalizeCultivationState preserves all items and yard kind.
+    const restored = normalizeCultivationState(JSON.parse(JSON.stringify(cellar)));
+    assert.equal(isBogCellar(restored), true);
+    assert.equal(restored.items.length, 6);
+    assert.deepEqual(restored.items.map((r) => r.rx), cellar.items.map((r) => r.rx));
+
+    // Removal works cleanly.
+    assert.equal(removeCultivation(restored, r3.item.id).ok, true);
+    assert.equal(restored.items.length, 5);
   });
 });
 
@@ -262,61 +354,105 @@ describe('Froughtful Villa Bottletree starter storage (old-house-storage.js)', (
   });
 });
 
-describe('Owner dispatch, &homeapt=bog preview, and visitor parity', () => {
-  it('dispatches Froughtful Villa apartments to bogApartmentScene with pods, ladder, light switch, and cellar garden', () => {
+describe('Owner dispatch across all 3 styles, Decorate Layout tab, save/restore, and visitor parity', () => {
+  it('dispatches all 3 floors to twin / stacked / grand with foreground hole masks on EVERY floor hole', () => {
+    const cases = [
+      { lot: 101, style: 'twin', holes: 1, hasPorthole: false },
+      { lot: 201, style: 'stacked', holes: 2, hasPorthole: false },
+      { lot: 303, style: 'grand', holes: 2, hasPorthole: true },
+    ];
+    for (const c of cases) {
+      const eng = homeEngine();
+      homesFeature.restore(
+        { apartmentAt: { street: FROUGHTFUL_VILLA_TSID, lot: c.lot, label: `${c.lot} Froughtful Villa Apartments`, hall: 'Froughtful Villa Apartments' } },
+        eng,
+      );
+      const built = homesFeature.homeScene('interior', eng);
+      assert.equal(built.tsid, APARTMENT_TSID);
+      assert.equal(built.apartment, true);
+      assert.equal(built.bogApartment, true);
+      assert.equal(built.bogStyle, c.style, `lot ${c.lot} defaults to ${c.style}`);
+      assert.equal(built.width, 1440);
+      assert.equal(built.background.worldH, 960);
+      assert.equal(built.background.worldLeft, 0);
+      assert.equal(built.background.bogStyle, c.style);
+      assert.equal(built.background.walls.length, c.holes);
+
+      const bgLabels = collectLabels(built.background);
+      assert.ok(bgLabels.includes('bog-earth-surround'), 'pitch-black Bottletree earth surround');
+      assert.ok(bgLabels.includes('bog-root-cellar'), 'subterranean root cellar drawn');
+      assert.equal(bgLabels.includes('bog-cellar-planter'), false, 'no fixed firebog_planter_box_2x3');
+      assert.equal(bgLabels.includes('bog-apartment-sky'), false, 'no outdoor sky');
+      assert.equal(bgLabels.includes('bog-balcony'), false, 'no outdoor balcony');
+      assert.ok(bgLabels.includes('bog-ladder-hole-back'), 'hole back in bgLayer');
+      assert.equal(bgLabels.includes('bog-ladder-hole-cover'), false, 'hole cover NOT in bgLayer');
+
+      built.spawnTargets();
+      built.enter();
+      assert.equal(eng.data.homeApartmentKind, 'bog');
+      assert.equal(eng.data.homeBogStyle, c.style);
+
+      // Foreground floor-hole overlay in entityLayer above climbing avatar (zIndex > 50) covers EVERY hole!
+      const holeFg = eng.entityLayer.children.find((ch) => ch.label === 'bog-ladder-hole-foreground');
+      assert.ok(holeFg, `${c.style}: foreground hole overlay mounted`);
+      assert.ok(holeFg.zIndex > 50, `${c.style}: zIndex above climbing avatar`);
+      const fgLabels = collectLabels(holeFg);
+      const covers = fgLabels.filter((l) => l.startsWith('bog-ladder-hole-cover'));
+      const aprons = fgLabels.filter((l) => l.startsWith('bog-ladder-hole-apron'));
+      assert.equal(covers.length, c.holes, `${c.style}: every floor hole has a foreground cover`);
+      assert.equal(aprons.length, c.holes, `${c.style}: every floor hole has a foreground apron`);
+      assert.equal(fgLabels.includes('bog-porthole-frame'), c.hasPorthole, `${c.style}: porthole presence`);
+
+      // Door & switch work in every style.
+      const door = eng.registered.find((t) => t.classId === 'apartment_door');
+      const sw = eng.registered.find((t) => t.classId === 'apartment_switch');
+      assert.ok(door && sw);
+      assert.equal(built.background.bulbOn, true);
+      homesFeature.runVerb(sw, 'apartment_light_toggle', eng);
+      assert.equal(built.background.bulbOn, false);
+      homesFeature.runVerb(sw, 'apartment_light_toggle', eng);
+      assert.equal(built.background.bulbOn, true);
+
+      // Starter root-cellar bare-soil garden spawns at BOG_CELLAR_BED.groundY (855).
+      assert.equal(eng.gardens.length, 1);
+      assert.equal(eng.gardens[0].x, BOG_CELLAR_BED.garden.rx);
+      assert.equal(eng.gardens[0].y, BOG_CELLAR_BED.groundY + 2);
+      assert.equal(eng.gardens[0].style, 'none');
+
+      // Change Style live redraw succeeds cleanly.
+      assert.equal(built.background.redraw(), true);
+    }
+  });
+
+  it('persists bogLayout and bogCellar separately from tower balcony in save/restore', () => {
     const eng = homeEngine();
     homesFeature.restore(
-      { apartmentAt: { street: FROUGHTFUL_VILLA_TSID, lot: 303, label: '303 Froughtful Villa Apartments', hall: 'Froughtful Villa Apartments' } },
+      {
+        apartmentAt: { street: FROUGHTFUL_VILLA_TSID, lot: 101, label: '101 Froughtful Villa Apartments', hall: 'Froughtful Villa Apartments' },
+        apartment: {
+          bogLayout: 'grand',
+          balcony: { yard: 'balcony', items: [{ id: 1, protoClass: 'proto_patch', rx: 300 }] },
+          bogCellar: {
+            yard: BOG_CELLAR,
+            items: [
+              { id: 1, protoClass: 'proto_crop_garden_small', rx: 520 },
+              { id: 2, protoClass: 'proto_patch', rx: 855 },
+              { id: 3, protoClass: 'proto_dullite_rock', rx: 220 },
+            ],
+          },
+        },
+      },
       eng,
     );
     const built = homesFeature.homeScene('interior', eng);
-    assert.equal(built.tsid, APARTMENT_TSID);
-    assert.equal(built.apartment, true);
-    assert.equal(built.bogApartment, true);
-    assert.equal(built.width, BOG_APARTMENT.width);
-    assert.equal(built.groundY, BOG_APARTMENT.floorY);
-    assert.equal(built.background.bogApartment, true);
-    assert.equal(built.background.walls.length, 1, 'climbable ladder wall mounted on background');
-    assert.equal(built.background.walls[0].id, BOG_APARTMENT.ladder.id);
-
-    const labels = collectLabels(built.background);
-    assert.ok(labels.includes('bog-pod-bg-main'), 'Pod 1 background drawn');
-    assert.ok(labels.includes('bog-pod-bg-alcove'), 'Pod 2 background drawn');
-    assert.ok(labels.includes('bog-root-cellar'), 'Root cellar drawn');
-    assert.ok(labels.includes('bog-cellar-planter'), 'Firebog planter box drawn');
-    assert.ok(labels.includes('bog-ladder-hole-back'), 'Ladder floor hole back drawn in background');
-    assert.equal(labels.includes('bog-ladder-hole-cover'), false, 'Ladder floor hole front lip is NOT behind the climber');
-
+    assert.equal(built.bogStyle, 'grand', 'saved bogLayout overrides floor 1 default');
     built.spawnTargets();
     built.enter();
-    assert.equal(eng.data.homeApartmentKind, 'bog');
 
-    const holeFg = eng.entityLayer.children.find((c) => c.label === 'bog-ladder-hole-foreground');
-    assert.ok(holeFg, 'Ladder floor hole foreground overlay mounted in entityLayer');
-    assert.ok(holeFg.zIndex > 50, 'Foreground floor-hole overlay draws in front of climbing avatar');
-    const fgLabels = collectLabels(holeFg);
-    assert.ok(fgLabels.includes('bog-ladder-hole-cover'), 'Front rim cover mounted in foreground');
-    assert.ok(fgLabels.includes('bog-ladder-hole-apron'), 'Pod underside apron mask mounted in foreground');
-
-    const door = eng.registered.find((t) => t.classId === 'apartment_door');
-    const sw = eng.registered.find((t) => t.classId === 'apartment_switch');
-    assert.ok(door, 'Bottletree exit door target registered');
-    assert.equal(door.sprite.label, 'bog-apartment-door');
-    assert.ok(sw, 'Pod lantern switch registered');
-    assert.equal(built.background.bulbOn, true);
-    homesFeature.runVerb(sw, 'apartment_light_toggle', eng);
-    assert.equal(built.background.bulbOn, false, 'light switch toggles pod lanterns off');
-    homesFeature.runVerb(sw, 'apartment_light_toggle', eng);
-    assert.equal(built.background.bulbOn, true, 'light switch toggles pod lanterns back on');
-
-    // Default balcony/cellar garden spawns down in the root cellar at Spot 0 (x = 1020, y = 1080 + 2).
-    assert.equal(eng.gardens.length, 1);
-    assert.equal(eng.gardens[0].x, BOG_APARTMENT.cellar.spots[0].x);
-    assert.equal(eng.gardens[0].y, BOG_APARTMENT.cellar.spots[0].y + 2);
-    assert.equal(eng.gardens[0].style, 'none', 'Spot 0 garden sits bare inside the Firebog wooden planter box');
-
-    // Change Style live redraw succeeds cleanly without throwing.
-    assert.equal(built.background.redraw(), true);
+    const saved = homesFeature.save();
+    assert.equal(saved.apartment.bogLayout, 'grand');
+    assert.equal(saved.apartment.balcony.items.length, 1, 'tower balcony preserved untouched');
+    assert.equal(saved.apartment.bogCellar.items.length, 3, 'bog root cellar saved independently');
   });
 
   it('keeps Gregarious Towers apartments on the classic stone tower interior', () => {
@@ -335,18 +471,25 @@ describe('Owner dispatch, &homeapt=bog preview, and visitor parity', () => {
     assert.equal(isBogApartmentHere(), false);
   });
 
-  it('supports &homeapt=bog preview query param', () => {
-    // Reset aptDemoDone indirectly by testing on a fresh restore where aptAt is unset and param homeapt=bog.
-    // Note: aptDemoDone is module-scoped in homes-feature.js, so if already consumed this verifies aptAt dispatch.
-    const eng = homeEngine({ params: { homeapt: 'bog' } });
+  it('supports &homeapt=bog2 and &bogstyle= preview query params', () => {
+    const eng = homeEngine({ params: { homeapt: 'bog2' } });
     homesFeature.restore({}, eng);
     const built = homesFeature.homeScene('interior', eng);
     assert.equal(built.tsid, APARTMENT_TSID);
     assert.equal(built.bogApartment, true);
-    assert.equal(built.label, '303 Froughtful Villa Apartments');
+    assert.equal(built.bogStyle, 'stacked');
+    assert.equal(built.label, '201 Froughtful Villa Apartments');
+
+    const engOverride = homeEngine({ params: { bogstyle: 'grand' } });
+    homesFeature.restore(
+      { apartmentAt: { street: FROUGHTFUL_VILLA_TSID, lot: 101, label: '101 Froughtful Villa Apartments', hall: 'Froughtful Villa Apartments' } },
+      engOverride,
+    );
+    const overridden = homesFeature.homeScene('interior', engOverride);
+    assert.equal(overridden.bogStyle, 'grand');
   });
 
-  it('renders identical Bog Apartment scene, ladder, and root-cellar garden for visitors', () => {
+  it('renders identical chosen Bog Apartment layout, ladders, hole masks, and root cellar for visitors', () => {
     const view = {
       owner: { id: 42, name: 'Boggy' },
       home: { owned: true, style: 'firebog' },
@@ -354,29 +497,39 @@ describe('Owner dispatch, &homeapt=bog preview, and visitor parity', () => {
         decor: { placed: [] },
         cult: { items: [] },
         apartment: {
+          bogLayout: 'stacked',
           placed: [{ id: 1, classTsid: 'bag_cabinet_bottletree_3_3', slot: 'floor', x: 350, y: 620, facingRight: true, z: 1, on: null }],
+          bogCellar: {
+            yard: BOG_CELLAR,
+            items: [
+              { id: 1, protoClass: 'proto_crop_garden_small', rx: 520 },
+              { id: 2, protoClass: 'proto_herb_garden_small', rx: 220 },
+              { id: 3, protoClass: 'proto_patch', rx: 855 },
+              { id: 4, protoClass: 'proto_dullite_rock', rx: 1085 },
+            ],
+          },
         },
       },
       key: true,
       insideApartment: true,
     };
     const eng = homeEngine();
-    // Visitor entering from Froughtful Villa hallway passes opts.apartmentStreet = FROUGHTFUL_VILLA_TSID.
-    const built = visitorHomeScene(eng, view, 'apartment', { apartmentStreet: FROUGHTFUL_VILLA_TSID });
+    const built = visitorHomeScene(eng, view, 'apartment', { apartmentStreet: FROUGHTFUL_VILLA_TSID, lot: 101 });
     assert.equal(built.bogApartment, true);
-    assert.equal(built.width, BOG_APARTMENT.width);
-    assert.equal(built.spawnX, BOG_APARTMENT.arriveX);
-    assert.equal(built.walls.length, 1, 'visitor gets the climbable ladder down to the root cellar');
-    assert.equal(built.walls[0].id, BOG_APARTMENT.ladder.id);
+    assert.equal(built.bogStyle, 'stacked', 'visitor sees owner chosen bogLayout');
+    assert.equal(built.width, 1440);
+    assert.equal(built.spawnX, bogStyleSpec('stacked').arriveX);
+    assert.equal(built.walls.length, 2, 'visitor gets both climbable ladders');
     assert.equal(isBogApartmentHere(), true);
 
     const spots = built.populate(eng);
     assert.equal(spots.exit.label, 'bog-apartment-door');
-    assert.equal(spots.roomX, BOG_APARTMENT.x0);
+    assert.equal(spots.roomX, bogStyleSpec('stacked').x0);
     assert.deepEqual(spots.pieces.map((p) => p.item.classTsid), ['bag_cabinet_bottletree_3_3']);
-    assert.equal(eng.gardens.length, 1);
-    assert.equal(eng.gardens[0].x, BOG_APARTMENT.cellar.spots[0].x);
-    assert.equal(eng.gardens[0].y, BOG_APARTMENT.cellar.spots[0].y + 2);
+    assert.equal(eng.gardens.length, 2, 'visitor sees both underground gardens');
+    assert.equal(eng.gardens[0].x, 520);
+    assert.equal(eng.gardens[0].y, 857);
+    assert.equal(eng.gardens[1].x, 220);
 
     // Visiting a regular tower apartment still uses classic stone apartment.
     const towerEng = homeEngine();
@@ -441,8 +594,8 @@ describe('Owner dispatch, &homeapt=bog preview, and visitor parity', () => {
       assert.equal(scenes.length, 1);
       assert.equal(scenes[0].tsid, 'MPH_42_APT');
       assert.equal(scenes[0].background.bogApartment, true);
-      assert.equal(scenes[0].walls.length, 1, 'visitor scene receives climbable cellar ladder');
-      assert.equal(scenes[0].walls[0].id, BOG_APARTMENT.ladder.id);
+      assert.equal(scenes[0].background.bogStyle, 'grand', 'lot 303 door resolves floor 3 Grand 3-Pod default');
+      assert.equal(scenes[0].walls.length, 2, 'visitor scene receives both climbable ladders');
     } finally {
       globalThis.fetch = saved.fetch;
       if (saved.boot === undefined) delete globalThis.GRODDLE_MP_BOOT;

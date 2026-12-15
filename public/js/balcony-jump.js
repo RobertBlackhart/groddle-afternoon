@@ -82,6 +82,6 @@ export function jumpLanding(exit, drop = BALCONY_JUMP.drop) {
  */
 export function fallenOffBalcony(p) {
   if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return false;
-  const dropEdgeX = isBogApartmentHere() ? APARTMENT.balcony.floorFrom : APARTMENT.ledge[0][0];
-  return (p.x < dropEdgeX && p.y >= APARTMENT.air.handoffY) || apartmentBelowRoom(p);
+  if (isBogApartmentHere()) return false;
+  return (p.x < APARTMENT.ledge[0][0] && p.y >= APARTMENT.air.handoffY) || apartmentBelowRoom(p);
 }

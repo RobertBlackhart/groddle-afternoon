@@ -92,6 +92,7 @@ import {
 import { RADIO_HALF, RADIO_OUT_KEY, RADIO_STATE_KEY, normalizeRadioState } from './vine-radio.js?v=73986513';
 import { gardenHalfWidth } from './garden-view.js?v=3b210982';
 import { TREEHOUSE, treehouseBackGate, treehouseGroundHere } from './treehouse.js?v=b2eb401d';
+import { BOG_APARTMENT, bogCellarLadderX } from './bog-apartment.js?v=32c326bf';
 
 export const YARD_SEGMENT_W = 150;
 /** The house, porch and mailbox stand on a fixed lot between the yards. */
@@ -263,6 +264,80 @@ export const TREE_YARD_TEXT = Object.freeze({
   room: 'That is under your treehouse. Set it down in the yard.',
 });
 
+/**
+ * Froughtful Villa Bog Apartment subterranean root cellar (#1324 / I496; js/bog-apartment.js).
+ * Patterned directly on TREE_YARD: free-form multi-plot underground cultivation across the wide
+ * cavern floor (minRx 130..maxRx 1310, groundY 855) taking everything except the Tower, with a
+ * starter bare-soil Crop Garden and two Patches positioned clear of the cellar ladder in all 3
+ * Bog Apartment layouts.
+ */
+export const BOG_CELLAR = 'bog_cellar';
+export const BOG_CELLAR_BED = Object.freeze({
+  minRx: BOG_APARTMENT.cellar.minRx, // 130
+  maxRx: BOG_APARTMENT.cellar.maxRx, // 1310
+  groundY: BOG_APARTMENT.cellar.floorY, // 855
+  ladderHalf: 36,
+  garden: Object.freeze({ id: 1, protoClass: 'proto_crop_garden_small', rx: 540, cols: 2, rows: 2, style: 'none' }),
+  patches: Object.freeze([
+    Object.freeze({ id: 2, protoClass: 'proto_patch', rx: 855 }),
+    Object.freeze({ id: 3, protoClass: 'proto_patch', rx: 1085 }),
+  ]),
+});
+
+export function isBogCellar(state) {
+  return state?.yard === BOG_CELLAR;
+}
+
+/**
+ * The starting bare-soil root-cellar garden (id 1, style 'none') while it stands, else null.
+ */
+export function bogCellarGarden(state, item) {
+  const g = BOG_CELLAR_BED.garden;
+  return isBogCellar(state) && Number(item?.id) === g.id && item?.protoClass === g.protoClass ? g : null;
+}
+
+/**
+ * The Froughtful Villa root cellar's state: a seed's own items (normalized as any yard's);
+ * a fresh seed starts with 1 bare-soil Crop Garden and 2 Patches across the cavern floor. PURE.
+ */
+export function createBogCellarState(seed = {}) {
+  const fresh = !Array.isArray(seed?.items);
+  const rows = fresh
+    ? [BOG_CELLAR_BED.garden, ...BOG_CELLAR_BED.patches].map((f) => ({ id: f.id, protoClass: f.protoClass, rx: f.rx, placedAt: 0, wear: 0 }))
+    : seed.items;
+  const items = [];
+  const seen = new Set();
+  for (const row of rows) {
+    const item = normalizeItem(row);
+    if (!item || seen.has(item.id) || cultivationDef(item.protoClass)?.kind === 'tower') continue;
+    seen.add(item.id);
+    items.push(item);
+  }
+  const keep = new Set(items.map((r) => String(r.id)));
+  const gardens = {};
+  if (seed?.gardens && typeof seed.gardens === 'object' && !Array.isArray(seed.gardens)) {
+    for (const [id, g] of Object.entries(seed.gardens)) if (keep.has(id) && g && typeof g === 'object') gardens[id] = JSON.parse(JSON.stringify(g));
+  }
+  const state = {
+    yard: BOG_CELLAR,
+    items,
+    nextId: Math.max(items.reduce((m, r) => Math.max(m, r.id), 0) + 1, Math.floor(finite(seed?.nextId, 1)), fresh ? 4 : 1),
+    yardLeft: 0,
+    yardRight: 0,
+    gardens,
+    timesRestored: Math.max(0, Math.floor(finite(seed?.timesRestored, 0))),
+  };
+  settleGardens(state);
+  return state;
+}
+
+/** The root cellar's words (no em-dashes or en-dashes). */
+export const BOG_CELLAR_TEXT = Object.freeze({
+  expand: 'Your root cellar fills the full width of the cavern.',
+  ladder: 'Keep the foot of the ladder clear.',
+  edge: 'Not enough root cellar floor there.',
+});
+
 /** quest.js doJobEffects: setMaxWearMultiplier(multiplier + 0.05) per restore. */
 export const LIFESPAN_STEP = 0.05;
 /** include/cultivation.js setMaxWearMultiplier: capped at 2.0. */
@@ -337,6 +412,7 @@ export function isBackYard(state) {
 export function normalizeCultivationState(seed = {}) {
   if (seed?.yard === BALCONY) return normalizeBalconyState(seed);
   if (seed?.yard === TREE_YARD) return createTreeYardState(seed);
+  if (seed?.yard === BOG_CELLAR) return createBogCellarState(seed);
   const back = seed?.yard === BACK_YARD;
   const items = [];
   const seen = new Set();
@@ -458,7 +534,7 @@ export function createBackYardState(seed = {}) {
 /** Yard segments on each side of the house lot (the back yard: all on the left). */
 export function yardSegments(state) {
   if (isBackYard(state)) return { left: HOME_LIMITS.START_BACKYARD_SEGMENTS + (state.yardLeft || 0), right: 0 };
-  if (isBalcony(state) || isTreeYard(state)) return { left: 0, right: 0 };
+  if (isBalcony(state) || isTreeYard(state) || isBogCellar(state)) return { left: 0, right: 0 };
   return {
     left: HOME_LIMITS.START_FRONTYARD_LEFT_SEGMENTS + (state?.yardLeft || 0),
     right: HOME_LIMITS.START_FRONTYARD_RIGHT_SEGMENTS + (state?.yardRight || 0),
@@ -471,6 +547,10 @@ export function yardSegments(state) {
  * left end (source x 0), so `rx` is the source x and every spot is left of it.
  */
 export function homeStreetLayout(state) {
+  if (isBogCellar(state)) {
+    const C = BOG_APARTMENT.cellar;
+    return { width: BOG_APARTMENT.width, houseX: 0, lotLeft: C.left, lotRight: C.right, minRx: BOG_CELLAR_BED.minRx, maxRx: BOG_CELLAR_BED.maxRx };
+  }
   if (isTreeYard(state)) {
     // The treehouse yard: rx is the world x (TREEHOUSE.yard, left of the room's x 0).
     const Y = TREEHOUSE.yard; // Lane treeq: the Ground yard's x are the same (only its height differs)
@@ -535,7 +615,7 @@ export function cultivationChoices(state, pc = {}) {
   const balcony = isBalcony(state);
   // cultivation_get_available: no Tower choice once one is cultivated or built, and none off the street (38: !is_public).
   // The balcony: only what fits its bed (BALCONY_BED.choices).
-  return listCultivationClasses().filter((def) => (balcony ? BALCONY_BED.choices.includes(def.protoClass) : def.kind !== 'tower' || (!towerItem(state) && !isBackYard(state) && !isTreeYard(state)))).map((def) => {
+  return listCultivationClasses().filter((def) => (balcony ? BALCONY_BED.choices.includes(def.protoClass) : def.kind !== 'tower' || (!towerItem(state) && !isBackYard(state) && !isTreeYard(state) && !isBogCellar(state)))).map((def) => {
     const cost = cultivationCost(state, def.protoClass);
     const level = Math.floor(finite(pc.level, 1));
     const img = Math.floor(finite(pc.imagination, 0));
@@ -621,11 +701,12 @@ export function groundFixtures(layout, state = null, { moved = true } = {}) {
  * cultivation clear only of things with a placement width, which a machine has
  * not, ContiguousPlatformLineSet.as 125).
  */
-export function placementCheck(state, protoClass, rx, excludeId = null, { dispatcher = true, machines = [] } = {}) {
+export function placementCheck(state, protoClass, rx, excludeId = null, { dispatcher = true, machines = [], ladderX = null } = {}) {
   const def = cultivationDef(protoClass);
   if (!def) return { ok: false, reason: 'unknown' };
   if (isBalcony(state)) return balconyCheck(state, def, rx, excludeId);
   if (isTreeYard(state)) return treeYardCheck(state, def, rx, excludeId);
+  if (isBogCellar(state)) return bogCellarCheck(state, def, rx, excludeId, { ladderX });
   const layout = homeStreetLayout(state);
   const half = footprint(protoClass);
   const x = Math.round(finite(rx, 0));
@@ -679,6 +760,28 @@ function treeYardCheck(state, def, rx, excludeId) {
   // Lane treeq: a Ground treehouse's yard has no steps down to it.
   if (!treehouseGroundHere() && Math.abs(x - TREE_YARD_BED.stepsX) < half + TREE_YARD_BED.stepsHalf) return { ok: false, reason: 'door', msg: TREE_YARD_TEXT.steps };
   if (Math.abs(x - TREE_YARD_BED.gateX) < half + TREE_YARD_BED.gateHalf) return { ok: false, reason: 'door', msg: TREE_YARD_TEXT.gate };
+  for (const other of state.items) {
+    if (other.id === excludeId) continue;
+    if (Math.abs(other.rx - x) < half + footprint(other.protoClass)) {
+      return { ok: false, reason: 'overlap', msg: `Too close to your ${cultivationDef(other.protoClass).label}.` };
+    }
+  }
+  return { ok: true };
+}
+
+/** placementCheck in the Froughtful Villa root cellar: inside minRx..maxRx, clear of the cellar ladder foot, clear of other cultivations. */
+function bogCellarCheck(state, def, rx, excludeId, { ladderX = null } = {}) {
+  if (def.kind === 'tower') return { ok: false, reason: 'full', msg: "You can't place any more of those." };
+  const layout = homeStreetLayout(state);
+  const half = footprint(def.protoClass);
+  const x = Math.round(finite(rx, 0));
+  const minX = Math.max(layout.minRx, layout.lotLeft + half);
+  const maxX = Math.min(layout.maxRx, layout.lotRight - half);
+  if (x < minX || x > maxX) return { ok: false, reason: 'edge', msg: BOG_CELLAR_TEXT.edge };
+  const lx = ladderX != null && Number.isFinite(Number(ladderX)) ? Number(ladderX) : bogCellarLadderX();
+  if (Number.isFinite(lx) && Math.abs(x - lx) < half + BOG_CELLAR_BED.ladderHalf) {
+    return { ok: false, reason: 'door', msg: BOG_CELLAR_TEXT.ladder };
+  }
   for (const other of state.items) {
     if (other.id === excludeId) continue;
     if (Math.abs(other.rx - x) < half + footprint(other.protoClass)) {
@@ -742,7 +845,7 @@ export function fixtureObstacles(state, id, { excludeId = null, at = {} } = {}) 
  * art (G796) and could land on a saved garden; an unmoved Mailbox steps aside like a moved one.
  */
 export function fixtureRx(state, id, { excludeId = null, at = {} } = {}) {
-  if (isBackYard(state) || isBalcony(state) || isTreeYard(state) || !MOVABLE_FIXTURES[id]) return null;
+  if (isBackYard(state) || isBalcony(state) || isTreeYard(state) || isBogCellar(state) || !MOVABLE_FIXTURES[id]) return null;
   if (id === 'dispatcher' && dispatcherAway(state)) return null;
   if (id === 'radio' && !radioOut(state)) return null;
   const layout = homeStreetLayout(state);
@@ -768,7 +871,7 @@ export function dispatcherRx(state, { excludeId = null, at = {} } = {}) {
  * is put out again. False when there is nothing to put away (a back yard, or already away).
  */
 export function putAwayDispatcher(state) {
-  if (!state || isBackYard(state) || isTreeYard(state) || dispatcherAway(state)) return false;
+  if (!state || isBackYard(state) || isTreeYard(state) || isBogCellar(state) || dispatcherAway(state)) return false;
   state[DISPATCHER_AWAY_KEY] = true;
   return true;
 }
@@ -780,7 +883,7 @@ export function putAwayDispatcher(state) {
  * { ok: false } when it is not away.
  */
 export function putOutDispatcher(state, { at = {} } = {}) {
-  if (!state || isBackYard(state) || isTreeYard(state) || !dispatcherAway(state)) return { ok: false };
+  if (!state || isBackYard(state) || isTreeYard(state) || isBogCellar(state) || !dispatcherAway(state)) return { ok: false };
   delete state[DISPATCHER_AWAY_KEY];
   const key = MOVABLE_FIXTURES.dispatcher.key;
   const saved = savedFixtureRx(state, 'dispatcher');
@@ -798,7 +901,7 @@ export function putOutDispatcher(state, { at = {} } = {}) {
  * out again. False when there is nothing to put away.
  */
 export function putAwayRadio(state) {
-  if (!state || isBackYard(state) || isTreeYard(state) || !radioOut(state)) return false;
+  if (!state || isBackYard(state) || isTreeYard(state) || isBogCellar(state) || !radioOut(state)) return false;
   delete state[RADIO_OUT_KEY];
   return true;
 }
@@ -809,7 +912,7 @@ export function putAwayRadio(state) {
  * { ok, kept, rx } (rx: x from the house's centre), or { ok: false } when it is already out.
  */
 export function putOutRadio(state, { at = {} } = {}) {
-  if (!state || isBackYard(state) || isTreeYard(state) || radioOut(state)) return { ok: false };
+  if (!state || isBackYard(state) || isTreeYard(state) || isBogCellar(state) || radioOut(state)) return { ok: false };
   state[RADIO_OUT_KEY] = true;
   const key = MOVABLE_FIXTURES.radio.key;
   const saved = savedFixtureRx(state, 'radio');
@@ -829,7 +932,7 @@ export function radioState(state) {
 
 /** G1245: keep a new music choice with the street (an empty one saves nothing). */
 export function setRadioState(state, next) {
-  if (!state || isBackYard(state) || isTreeYard(state)) return null;
+  if (!state || isBackYard(state) || isTreeYard(state) || isBogCellar(state)) return null;
   const radio = normalizeRadioState(next);
   if (radio.pick || radio.on) state[RADIO_STATE_KEY] = radio;
   else delete state[RADIO_STATE_KEY];
@@ -863,8 +966,8 @@ export function cultivate(state, pc, protoClass, rx, opts = {}) {
     return { ok: false, reason: 'img', msg: "You don't have enough imagination." };
   }
   // Austin 2026-12-05: no count per yard (inc_cultivation.js cultivation_purchase 113-117 counts none): the ground decides (placementCheck).
-  if (def.kind === 'tower' && (towerItem(state) || isBackYard(state) || isTreeYard(state))) return { ok: false, reason: 'full', msg: "You can't place any more of those." };
-  const fit = placementCheck(state, protoClass, rx, null, { machines: opts.machines });
+  if (def.kind === 'tower' && (towerItem(state) || isBackYard(state) || isTreeYard(state) || isBogCellar(state))) return { ok: false, reason: 'full', msg: "You can't place any more of those." };
+  const fit = placementCheck(state, protoClass, rx, null, { machines: opts.machines, ladderX: opts.ladderX });
   if (!fit.ok) return fit;
   // The balcony: in the middle of its spot.
   if (Number.isFinite(fit.spotX)) rx = fit.spotX;
@@ -925,13 +1028,13 @@ export function removeCultivation(state, id) {
 }
 
 /** Nudge (move) a cultivation: cultivation_start can_nudge_cultivations needs Nudgery 1. */
-export function nudgeCultivation(state, id, rx, learnedSkills = [], { machines = [] } = {}) {
+export function nudgeCultivation(state, id, rx, learnedSkills = [], { machines = [], ladderX = null } = {}) {
   const item = state.items.find((row) => row.id === Number(id));
   if (!item) return { ok: false, reason: 'missing' };
   if (!learnedSkills.includes(NUDGE_SKILL)) {
     return { ok: false, reason: 'skill', msg: 'Nudging cultivated things takes the Nudgery skill.' };
   }
-  const fit = placementCheck(state, item.protoClass, rx, item.id, { machines });
+  const fit = placementCheck(state, item.protoClass, rx, item.id, { machines, ladderX });
   if (!fit.ok) return fit;
   item.rx = Number.isFinite(fit.spotX) ? fit.spotX : Math.round(finite(rx, item.rx));
   return { ok: true, item };
@@ -1002,7 +1105,7 @@ export function depleteCultivation(state, id, opts = {}) {
 
 /** The proto's project id (items/proto_*.js setJobData 'proto-'+tsid); the back yard's have their own. */
 export function restoreJobId(item, state = null) {
-  return `home-proto-${isBackYard(state) ? 'back-' : isBalcony(state) ? 'apt-' : isTreeYard(state) ? 'tree-' : ''}${item.id}-${item.cycle || 1}`;
+  return `home-proto-${isBackYard(state) ? 'back-' : isBalcony(state) ? 'apt-' : isTreeYard(state) ? 'tree-' : isBogCellar(state) ? 'bog-' : ''}${item.id}-${item.cycle || 1}`;
 }
 
 /** Reward multiplier the restore pays (quest.js: spirit.getMaxWearMultiplier()). */
@@ -1064,6 +1167,7 @@ export function quoteYardExpansion(state, pc = {}, side = 'right') {
   // The balcony is the size of its art.
   if (isBalcony(state)) return { side, cost: 0, count: 0, countLeft: 0, countRight: 0, ok: false, reason: 'balcony', msg: BALCONY_TEXT.expand };
   if (isTreeYard(state)) return { side, cost: 0, count: 0, countLeft: 0, countRight: 0, ok: false, reason: 'treehouse', msg: TREE_YARD_TEXT.expand };
+  if (isBogCellar(state)) return { side, cost: 0, count: 0, countLeft: 0, countRight: 0, ok: false, reason: 'bog_cellar', msg: BOG_CELLAR_TEXT.expand };
   const seg = yardSegments(state);
   if (isBackYard(state)) {
     const costs = HOME_LIMITS.BACKYARD_EXPAND_COSTS;

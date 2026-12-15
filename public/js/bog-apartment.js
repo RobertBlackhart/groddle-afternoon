@@ -1,234 +1,594 @@
 /**
- * Froughtful Villa Bog Apartment interior (Shimla Mirch / Firebog, #1324 / I496):
- * two connected rounded wooden Bottletree pods upstairs opening onto a Firebog canopy
- * balcony on the left (preserving the balcony jump back to Froughtful Fen), linked by
- * a real climbable ladder through a floor hole down into a subterranean root-cellar garden.
+ * Froughtful Villa Bog Apartment interiors (Shimla Mirch / Firebog, #1324 / I496):
+ * all 3 authentic underground "submarine" windowed Bottletree pod layouts framed in
+ * pitch-black earth (ZERO outdoor sky or balcony), matched to the 3 floors of Froughtful
+ * Villa by default and switchable freely by the owner in Decorate's Layout tab:
  *
- * Built entirely from Tiny Speck's CC0 Firebog/Shimla Mirch interior sprites in
- * `assets/decos/groddle/` (`room_background4` + `room_frame4`, `room_background1` +
- * `room_frame1`, `door_asset_interior1`, `window_blue`, `window_brown`, `window_charm`,
- * `window_stick`, `lantern`, `ladder_interior_4steps`, `ladder_int_hole_back/cover`,
- * `back_cave_texture`, `background_wallpaper_dirt_01`, `underground_bogwillow*`,
- * `hang_branch1..4`, `vine_rope`, `ground_generic_1..3`, `firebog_planter_box_2x3`).
+ * - Style 1 ('twin', Floor 1 default): Twin-Pod Bottletree (matching Int_sm_small_02.jpg)
+ * - Style 2 ('stacked', Floor 2 default): Stacked 2-Story + Terraced Root Cavern (LCR17JPON8S1OR7 / Int_sm_med_01.jpg)
+ * - Style 3 ('grand', Floor 3 default): Grand 3-Pod Multi-Level with ladder shaft porthole (Int_sm_med_02.jpg)
  *
- * Pure geometry and layout helpers plus Pixi scene builders (`bogApartmentBackground`,
- * `bogApartmentScene`) used by both `features/homes-feature.js` (owner) and
- * `visitorHomeScene` / `features/neighbours-mp-feature.js` (visitors).
+ * Built entirely from Tiny Speck's CC0 Firebog/Shimla Mirch sprites in `assets/decos/groddle/`.
+ * Downstairs in every style opens onto a wide subterranean root-cellar cavern (`y = 855`)
+ * supporting free-form multi-plot underground cultivation (`home-cultivation.js` BOG_CELLAR).
  */
 
 import {
-  APARTMENT,
   APARTMENT_ROOM_TEXT,
   APARTMENT_TSID,
-  skyBands,
 } from './apartment.js?v=b0d870a1';
 
+export const BOG_APARTMENT_STYLES = Object.freeze(['twin', 'stacked', 'grand']);
+
+/** Metadata and swatch previews for the Decorate Layout tab (no em-dashes or en-dashes). */
+export const BOG_STYLE_META = Object.freeze({
+  twin: Object.freeze({
+    id: 'twin',
+    name: 'Twin-Pod Bottletree',
+    shortName: 'Twin-Pod',
+    floor: 1,
+    desc: 'Two linked Bottletree pods joined by wooden stump steps, with a floor ladder descending to a wide underground root cellar.',
+    preview: 'linear-gradient(180deg, #1b1610 0%, #5b3a1a 48%, #261c12 100%)',
+  }),
+  stacked: Object.freeze({
+    id: 'stacked',
+    name: 'Stacked Cavern',
+    shortName: 'Stacked Cavern',
+    floor: 2,
+    desc: 'Two stacked Bottletree pods on the left overlooking a tall subterranean root cavern with jumpable terraced stone ledges.',
+    preview: 'linear-gradient(90deg, #523418 0%, #523418 52%, #1d2614 52%, #2c381c 100%)',
+  }),
+  grand: Object.freeze({
+    id: 'grand',
+    name: 'Grand 3-Pod',
+    shortName: 'Grand 3-Pod',
+    floor: 3,
+    desc: 'Three rounded Bottletree pods tucked inside dark earth, joined by an inner ladder and a tall cellar shaft with a porthole view.',
+    preview: 'linear-gradient(135deg, #5b3a1a 0%, #241b12 45%, #5b3a1a 60%, #1c1610 100%)',
+  }),
+});
+
+/** Default Bog Apartment style for a Froughtful Villa lot number (Floor 1 -> twin, Floor 2 -> stacked, Floor 3 -> grand). PURE. */
+export function defaultBogStyleForLot(lot) {
+  const n = Math.floor(Number(lot));
+  if (n >= 300 && n < 400) return 'grand';
+  if (n >= 200 && n < 300) return 'stacked';
+  return 'twin';
+}
+
+function cleanBogStyleOverride(raw) {
+  const s = String(raw || '').trim().toLowerCase();
+  if (!s) return null;
+  if (s === 'twin' || s === 'bog1' || s === '1') return 'twin';
+  if (s === 'stacked' || s === 'bog2' || s === '2') return 'stacked';
+  if (s === 'grand' || s === 'bog3' || s === '3') return 'grand';
+  return null;
+}
+
 /**
- * Full coordinate spec of the Froughtful Villa Bog Apartment (screen px = world px).
- *
- * Upstairs layout:
- * - Left Bottletree canopy balcony: x 0..520, walkable deck at y = 650 (APARTMENT.balcony.y),
- *   climbable railing ledge along APARTMENT.ledge (x 8..505, y 585..512) so jumping off
- *   past x < 8 drops into open Firebog air and hands over to Froughtful Fen via balcony-jump.
- * - Main living pod (Pod 1, room_background4 + room_frame4): interior x 504..1256,
- *   wall-to-floor seam at y = 574, floor front edge at y = 679, walkable floor at y = 642.
- * - Exit alcove pod (Pod 2, room_background1 + room_frame1): interior x 1154..1648,
- *   joined smoothly to Pod 1 at the exact same floor seam (574) and front edge (679).
- * - Room furniture origin x0 = 560, wallSegments = 7 (placement span room 150..900 = world 710..1460),
- *   spanning both upstairs pods cleanly while leaving room for the ladder hole (x 642) and exit door (x 1525).
- *
- * Downstairs layout:
- * - Subterranean root cellar: x 480..1580, ceiling under pods at y = 700, walkable dirt floor at y = 1080.
- * - Climbable wooden ladder through floor hole at x = 642 connecting y = 642 to y = 1080.
- * - Two spacious cultivation spots on the cellar floor (x 1020 framed by firebog_planter_box_2x3,
- *   and x 1360 open cellar soil), mapped to BALCONY_BED canonical rx values (300 and 236) for full
- *   save, server, Moving Box, and multiplayer-tending compatibility.
+ * Resolve which Bog Apartment style to show:
+ * 1. Explicit QA override (&bogstyle=twin|stacked|grand or &homeapt=bog1|bog2|bog3)
+ * 2. Owner's saved choice (decor.bogLayout)
+ * 3. Floor default from aptAt.lot (Floor 1 -> twin, Floor 2 -> stacked, Floor 3 -> grand)
+ * 4. Fallback: 'twin'
+ * PURE.
+ */
+export function resolveBogStyle(decor = null, aptAt = null, override = null) {
+  const ov = cleanBogStyleOverride(override);
+  if (ov) return ov;
+  if (BOG_APARTMENT_STYLES.includes(decor?.bogLayout)) return decor.bogLayout;
+  if (aptAt && Number.isFinite(Number(aptAt.lot)) && Number(aptAt.lot) > 0) {
+    return defaultBogStyleForLot(aptAt.lot);
+  }
+  return 'twin';
+}
+
+const WORLD_W = 1440;
+const WORLD_H = 960;
+const CELLAR_FLOOR_Y = 855;
+const CELLAR_LEFT = 70;
+const CELLAR_RIGHT = 1370;
+const EARTH_COLOR = 0x0a0806;
+const POD_FRAME_DARK = 0x2a2419;
+const POD_FRAME_EDGE = 0x1c1710;
+const INTERIOR_FLOOR_Y = 620;
+
+/** Shared subterranean root-cellar floor slabs and ambient bottom silhouettes. */
+const SHARED_CELLAR_GROUND = Object.freeze([
+  Object.freeze({ sprite: 'ground_generic_3', x: 720, y: 974, w: 1320, h: 178, tint: 0x6b5239, alpha: 1 }),
+  Object.freeze({ sprite: 'ground_generic_2', x: 420, y: 966, w: 640, h: 136, tint: 0x5c452f, alpha: 0.72 }),
+  Object.freeze({ sprite: 'ground_generic_1', x: 1080, y: 970, w: 540, h: 144, tint: 0x5c452f, alpha: 0.72 }),
+]);
+
+const SHARED_CELLAR_PLANTS = Object.freeze([
+  Object.freeze({ sprite: 'underground_plant_green_1', x: 165, y: 842, w: 36, h: 50 }),
+  Object.freeze({ sprite: 'underground_plant_green_1', x: 415, y: 842, w: 36, h: 50 }),
+  Object.freeze({ sprite: 'underground_plant_green_1', x: 665, y: 842, w: 36, h: 50 }),
+  Object.freeze({ sprite: 'underground_plant_green_1', x: 915, y: 842, w: 36, h: 50 }),
+  Object.freeze({ sprite: 'underground_plant_green_1', x: 1165, y: 842, w: 36, h: 50 }),
+]);
+
+const SHARED_BOTTOM_STALAGMITES = Object.freeze([
+  Object.freeze({ sprite: 'stalagmite_1', x: 140, y: 966, w: 46, h: 48 }),
+  Object.freeze({ sprite: 'stalagmite_2', x: 255, y: 966, w: 50, h: 52 }),
+  Object.freeze({ sprite: 'stalagmite_1', x: 375, y: 966, w: 44, h: 46 }),
+  Object.freeze({ sprite: 'stalagmite_2', x: 495, y: 966, w: 52, h: 54 }),
+  Object.freeze({ sprite: 'stalagmite_1', x: 615, y: 966, w: 46, h: 48 }),
+  Object.freeze({ sprite: 'stalagmite_2', x: 735, y: 966, w: 50, h: 52 }),
+  Object.freeze({ sprite: 'stalagmite_1', x: 855, y: 966, w: 44, h: 46 }),
+  Object.freeze({ sprite: 'stalagmite_2', x: 975, y: 966, w: 52, h: 54 }),
+  Object.freeze({ sprite: 'stalagmite_1', x: 1095, y: 966, w: 46, h: 48 }),
+  Object.freeze({ sprite: 'stalagmite_2', x: 1215, y: 966, w: 50, h: 52 }),
+  Object.freeze({ sprite: 'stalagmite_1', x: 1320, y: 966, w: 44, h: 46 }),
+]);
+
+/** Full coordinate & architectural specs for all 3 Bog Apartment layouts (screen px = world px). */
+const STYLES = Object.freeze({
+  /**
+   * Style 1 ('twin', Floor 1 default): Twin-Pod Bottletree (Int_sm_small_02.jpg)
+   * - Left small submarine pod (x 140..590, y 95..450, floorY 394) with floor-hole ladder at x = 340
+   *   passing through a foreground hole mask past a mid-cave landing (y = 716) to the root cellar (y = 855).
+   * - Connected via wooden stump stairs (wood_steps_1, x 525..665) to the wide right submarine pod
+   *   (x 535..1315, y 135..555, floorY 496) with arched door flanked by wood posts, wall shelf, red rug,
+   *   hanging charm, lantern, and wall switch.
+   */
+  twin: Object.freeze({
+    id: 'twin',
+    floorY: 496,
+    arriveX: 925,
+    x0: 400, // centers 7-segment placement span (room 150..900 -> world 550..1300) cleanly on right pod
+    y0: 496 - INTERIOR_FLOOR_Y, // -124
+    cellarLadderX: 340,
+    cellarMask: Object.freeze({ x: 68, y: 470, w: 1304, h: 490, r: 58 }),
+    pods: Object.freeze([
+      Object.freeze({
+        id: 'left',
+        bg: 'room_background1',
+        frame: 'room_frame1a',
+        x: 140,
+        y: 95,
+        w: 450,
+        h: 355,
+        floorY: 394,
+        inner: Object.freeze({ x: 192, y: 156, w: 346, h: 256, r: 72 }),
+        decor: Object.freeze([]),
+      }),
+      Object.freeze({
+        id: 'right',
+        bg: 'room_background4',
+        frame: 'room_frame4a',
+        x: 535,
+        y: 135,
+        w: 780,
+        h: 420,
+        floorY: 496,
+        inner: Object.freeze({ x: 586, y: 176, w: 678, h: 344, r: 96 }),
+        decor: Object.freeze([
+          Object.freeze({ sprite: 'wood_steps_1', x: 620, y: 514, w: 172, h: 80, zIndex: 1, label: 'bog-wood-steps', clipToPod: true }),
+          Object.freeze({ sprite: 'post_wood_1', x: 822, y: 506, w: 46, h: 218, zIndex: 2, label: 'bog-post-left' }),
+          Object.freeze({ sprite: 'post_wood_1', x: 1028, y: 506, w: 46, h: 218, flip: true, zIndex: 2, label: 'bog-post-right' }),
+          Object.freeze({ sprite: 'wall_shelf1', x: 925, y: 286, w: 226, h: 22, zIndex: 3, label: 'bog-wall-shelf' }),
+          Object.freeze({ sprite: 'rug_red', x: 925, y: 522, w: 162, h: 36, zIndex: 2, label: 'bog-rug-red' }),
+          Object.freeze({ sprite: 'window_charm', x: 735, y: 280, w: 72, h: 48, zIndex: 3, label: 'bog-window-charm' }),
+        ]),
+      }),
+    ]),
+    door: Object.freeze({ sprite: 'door_asset_interior1', x: 925, y: 494, w: 124, h: 180 }),
+    wallSwitch: Object.freeze({ x: 1074, y: 414, w: 36, h: 56 }),
+    lanterns: Object.freeze([
+      Object.freeze({ id: 'right', sprite: 'lantern', x: 1164, y: 312, w: 40, h: 82, bulbY: 292 }),
+    ]),
+    ladders: Object.freeze([
+      Object.freeze({
+        id: 'bog-twin-ladder',
+        x: 340,
+        yTop: 394,
+        yBot: CELLAR_FLOOR_Y,
+        w: 58,
+        holeBack: Object.freeze({ sprite: 'ladder_int_hole_back', x: 340, y: 398, w: 118, h: 30 }),
+        holeCover: Object.freeze({ sprite: 'ladder_int_hole_cover', x: 340, y: 426, w: 122, h: 56 }),
+        holeApron: Object.freeze({ x: 298, y: 418, w: 84, h: 38 }),
+        segments: Object.freeze([
+          Object.freeze({ sprite: 'ladder_interior_2steps', x: 340, y: 418, w: 58, h: 78 }),
+          Object.freeze({ sprite: 'ladder_interior_4steps', x: 340, y: 574, w: 58, h: 158 }),
+          Object.freeze({ sprite: 'ladder_interior_4steps', x: 340, y: 730, w: 58, h: 158 }),
+          Object.freeze({ sprite: 'ladder_interior_4steps', x: 340, y: 862, w: 58, h: 158 }),
+        ]),
+      }),
+    ]),
+    porthole: null,
+    cavePlats: Object.freeze([
+      Object.freeze({ id: 'bog-twin-mid-plat', sprite: 'underground_plat_2', x: 340, y: 766, w: 228, h: 72, x1: 230, x2: 450, floorY: 716 }),
+    ]),
+    bottletreeTrunk: null,
+    mounds: Object.freeze([
+      Object.freeze({ sprite: 'tree_base_root_2', x: 372, y: 850, w: 230, h: 170 }),
+      Object.freeze({ sprite: 'tree_base_root_1', x: 810, y: 850, w: 300, h: 215 }),
+      Object.freeze({ sprite: 'tree_base_root_3', x: 1165, y: 850, w: 265, h: 155 }),
+    ]),
+    ceilingSilhouettes: Object.freeze([
+      Object.freeze({ sprite: 'hanging_braches1', x: 160, y: 615, w: 240, h: 175, flip: false }),
+      Object.freeze({ sprite: 'underground_stalagtite', x: 365, y: 588, w: 215, h: 130, flip: false }),
+      Object.freeze({ sprite: 'hanging_braches1', x: 545, y: 615, w: 235, h: 170, flip: true }),
+      Object.freeze({ sprite: 'underground_stalagtite', x: 760, y: 605, w: 210, h: 120, flip: true }),
+      Object.freeze({ sprite: 'hanging_braches1', x: 965, y: 615, w: 230, h: 165, flip: false }),
+      Object.freeze({ sprite: 'underground_stalagtite', x: 1190, y: 598, w: 225, h: 132, flip: false }),
+    ]),
+    foliage: Object.freeze([
+      Object.freeze({ sprite: 'underground_bogwillow', x: 222, y: 672, w: 146, h: 150, flip: false }),
+      Object.freeze({ sprite: 'vine_rope', x: 266, y: 684, w: 16, h: 195, flip: false }),
+      Object.freeze({ sprite: 'vine_rope', x: 456, y: 684, w: 16, h: 195, flip: false }),
+      Object.freeze({ sprite: 'underground_bogwillow', x: 556, y: 674, w: 150, h: 154, flip: true }),
+      Object.freeze({ sprite: 'vine_rope', x: 646, y: 684, w: 16, h: 195, flip: false }),
+      Object.freeze({ sprite: 'roots_ug_3', x: 742, y: 652, w: 58, h: 168, flip: false }),
+      Object.freeze({ sprite: 'vine_rope', x: 836, y: 684, w: 16, h: 195, flip: false }),
+      Object.freeze({ sprite: 'underground_bogwillow', x: 898, y: 670, w: 144, h: 148, flip: false }),
+      Object.freeze({ sprite: 'vine_rope', x: 1026, y: 684, w: 16, h: 195, flip: false }),
+      Object.freeze({ sprite: 'roots_ug_3', x: 1122, y: 650, w: 56, h: 162, flip: true }),
+      Object.freeze({ sprite: 'underground_bogwillow', x: 1218, y: 672, w: 148, h: 152, flip: true }),
+    ]),
+    floors: Object.freeze([
+      Object.freeze({ id: 'bog-twin-left', x1: 192, y1: 394, x2: 525, y2: 394, pc_perm: -1, item_perm: -1 }),
+      Object.freeze({ id: 'bog-twin-steps', x1: 525, y1: 394, x2: 665, y2: 496, pc_perm: -1, item_perm: -1 }),
+      Object.freeze({ id: 'home-floor', x1: 665, y1: 496, x2: 1264, y2: 496, pc_perm: -1, item_perm: -1 }),
+      Object.freeze({ id: 'bog-twin-mid-plat', x1: 230, y1: 716, x2: 450, y2: 716, pc_perm: -1, item_perm: -1 }),
+      Object.freeze({ id: 'bog-apt-cellar', x1: CELLAR_LEFT, y1: CELLAR_FLOOR_Y, x2: CELLAR_RIGHT, y2: CELLAR_FLOOR_Y, pc_perm: -1, item_perm: -1 }),
+    ]),
+    ceilings: Object.freeze([
+      Object.freeze({ id: 'bog-twin-left-ceil', x1: 190, y1: 156, x2: 538, y2: 156, pc_perm: 1, item_perm: 0 }),
+      Object.freeze({ id: 'bog-twin-right-ceil', x1: 586, y1: 176, x2: 1266, y2: 176, pc_perm: 1, item_perm: 0 }),
+    ]),
+    walls: Object.freeze([
+      Object.freeze({ id: 'bog-twin-left-wall', x: 190, y: 95, h: 355, pc_perm: null, item_perm: null }),
+      Object.freeze({ id: 'bog-twin-right-wall', x: 1266, y: 135, h: 420, pc_perm: null, item_perm: null }),
+      Object.freeze({ id: 'bog-cellar-left', x: CELLAR_LEFT - 2, y: 0, h: WORLD_H, pc_perm: null, item_perm: null }),
+      Object.freeze({ id: 'bog-cellar-right', x: CELLAR_RIGHT + 2, y: 0, h: WORLD_H, pc_perm: null, item_perm: null }),
+    ]),
+  }),
+
+  /**
+   * Style 2 ('stacked', Floor 2 default): Stacked 2-Story + Terraced Root Cavern (LCR17JPON8S1OR7 / Int_sm_med_01.jpg)
+   * - Upper submarine pod (x 145..825, y 22..342, floorY 294) linked by ladder at x = 670 down to...
+   * - Lower submarine pod (x 90..790, y 320..660, floorY 612) with door, green rug, charm, lantern, wall switch,
+   *   and second floor-hole ladder at x = 700 descending into the wide root cavern (y = 855).
+   * - Right side (x 790..1380): tall open Bottletree root cavern with bottletree_body2 trunk column and
+   *   3 jumpable terraced cave platforms (underground_plat_1/2/3 at y = 532, 652, 728).
+   */
+  stacked: Object.freeze({
+    id: 'stacked',
+    floorY: 612,
+    arriveX: 460,
+    x0: -85, // centers 7-segment placement span (room 150..900 -> world 65..815) cleanly on lower pod
+    y0: 612 - INTERIOR_FLOOR_Y, // -8
+    cellarLadderX: 700,
+    cellarMask: Object.freeze({ x: 68, y: 318, w: 1304, h: 642, r: 58 }),
+    pods: Object.freeze([
+      Object.freeze({
+        id: 'upper',
+        bg: 'room_background4',
+        frame: 'room_frame4a',
+        x: 145,
+        y: 22,
+        w: 680,
+        h: 320,
+        floorY: 294,
+        inner: Object.freeze({ x: 192, y: 54, w: 586, h: 256, r: 84 }),
+        decor: Object.freeze([
+          Object.freeze({ sprite: 'wall_shelf1', x: 470, y: 178, w: 224, h: 22, zIndex: 2, label: 'bog-wall-shelf-upper' }),
+        ]),
+      }),
+      Object.freeze({
+        id: 'lower',
+        bg: 'room_background4',
+        frame: 'room_frame4a',
+        x: 90,
+        y: 320,
+        w: 700,
+        h: 340,
+        floorY: 612,
+        inner: Object.freeze({ x: 138, y: 354, w: 604, h: 274, r: 88 }),
+        decor: Object.freeze([
+          Object.freeze({ sprite: 'rug_green', x: 460, y: 636, w: 162, h: 36, zIndex: 2, label: 'bog-rug-green' }),
+          Object.freeze({ sprite: 'window_charm', x: 256, y: 452, w: 72, h: 48, zIndex: 3, label: 'bog-window-charm' }),
+        ]),
+      }),
+    ]),
+    door: Object.freeze({ sprite: 'door_asset_interior1', x: 460, y: 608, w: 124, h: 178 }),
+    wallSwitch: Object.freeze({ x: 562, y: 526, w: 36, h: 56 }),
+    lanterns: Object.freeze([
+      Object.freeze({ id: 'upper', sprite: 'lantern', x: 312, y: 146, w: 38, h: 78, bulbY: 128 }),
+      Object.freeze({ id: 'lower', sprite: 'lantern', x: 342, y: 466, w: 38, h: 78, bulbY: 446 }),
+    ]),
+    ladders: Object.freeze([
+      Object.freeze({
+        id: 'bog-stacked-ladder-upper',
+        x: 670,
+        yTop: 294,
+        yBot: 612,
+        w: 58,
+        holeBack: Object.freeze({ sprite: 'ladder_int_hole_back', x: 670, y: 298, w: 112, h: 28 }),
+        holeCover: Object.freeze({ sprite: 'ladder_int_hole_cover', x: 670, y: 326, w: 116, h: 52 }),
+        holeApron: Object.freeze({ x: 628, y: 318, w: 84, h: 34 }),
+        segments: Object.freeze([
+          Object.freeze({ sprite: 'ladder_interior_2steps', x: 670, y: 320, w: 58, h: 78 }),
+          Object.freeze({ sprite: 'ladder_interior_4steps', x: 670, y: 472, w: 58, h: 158 }),
+          Object.freeze({ sprite: 'ladder_interior_4steps', x: 670, y: 616, w: 58, h: 158 }),
+        ]),
+      }),
+      Object.freeze({
+        id: 'bog-stacked-ladder-lower',
+        x: 700,
+        yTop: 612,
+        yBot: CELLAR_FLOOR_Y,
+        w: 58,
+        holeBack: Object.freeze({ sprite: 'ladder_int_hole_back', x: 700, y: 616, w: 112, h: 28 }),
+        holeCover: Object.freeze({ sprite: 'ladder_int_hole_cover', x: 700, y: 644, w: 116, h: 52 }),
+        holeApron: Object.freeze({ x: 658, y: 636, w: 84, h: 34 }),
+        segments: Object.freeze([
+          Object.freeze({ sprite: 'ladder_interior_4steps', x: 700, y: 760, w: 58, h: 158 }),
+          Object.freeze({ sprite: 'ladder_interior_2steps', x: 700, y: 862, w: 58, h: 108 }),
+        ]),
+      }),
+    ]),
+    porthole: null,
+    cavePlats: Object.freeze([
+      Object.freeze({ id: 'bog-stacked-plat-1', sprite: 'underground_plat_1', x: 960, y: 588, w: 250, h: 104, x1: 835, x2: 1085, floorY: 532 }),
+      Object.freeze({ id: 'bog-stacked-plat-2', sprite: 'underground_plat_2', x: 1118, y: 702, w: 256, h: 80, x1: 990, x2: 1245, floorY: 652 }),
+      Object.freeze({ id: 'bog-stacked-plat-3', sprite: 'underground_plat_3', x: 820, y: 786, w: 268, h: 108, x1: 685, x2: 955, floorY: 728 }),
+    ]),
+    bottletreeTrunk: Object.freeze({ sprite: 'bottletree_body2', x: 1175, y: 782, w: 218, h: 420 }),
+    mounds: Object.freeze([
+      Object.freeze({ sprite: 'tree_base_root_1', x: 455, y: 850, w: 260, h: 185 }),
+      Object.freeze({ sprite: 'tree_base_root_3', x: 985, y: 850, w: 270, h: 165 }),
+    ]),
+    ceilingSilhouettes: Object.freeze([
+      Object.freeze({ sprite: 'hanging_braches1', x: 140, y: 455, w: 210, h: 165, flip: false }),
+      Object.freeze({ sprite: 'hanging_braches1', x: 855, y: 448, w: 250, h: 175, flip: false }),
+      Object.freeze({ sprite: 'underground_stalagtite', x: 1030, y: 430, w: 230, h: 140, flip: false }),
+      Object.freeze({ sprite: 'hanging_braches1', x: 1205, y: 442, w: 245, h: 170, flip: true }),
+    ]),
+    foliage: Object.freeze([
+      Object.freeze({ sprite: 'vine_rope', x: 824, y: 525, w: 16, h: 195, flip: false }),
+      Object.freeze({ sprite: 'underground_bogwillow', x: 896, y: 504, w: 148, h: 152, flip: false }),
+      Object.freeze({ sprite: 'roots_ug_3', x: 936, y: 472, w: 58, h: 168, flip: false }),
+      Object.freeze({ sprite: 'vine_rope', x: 1014, y: 515, w: 16, h: 190, flip: false }),
+      Object.freeze({ sprite: 'roots_ug_3', x: 1110, y: 470, w: 56, h: 164, flip: true }),
+      Object.freeze({ sprite: 'underground_bogwillow', x: 1205, y: 518, w: 152, h: 156, flip: true }),
+      Object.freeze({ sprite: 'roots_ug_3', x: 1308, y: 486, w: 58, h: 170, flip: false }),
+    ]),
+    floors: Object.freeze([
+      Object.freeze({ id: 'bog-stacked-upper', x1: 192, y1: 294, x2: 778, y2: 294, pc_perm: -1, item_perm: -1 }),
+      Object.freeze({ id: 'home-floor', x1: 138, y1: 612, x2: 742, y2: 612, pc_perm: -1, item_perm: -1 }),
+      Object.freeze({ id: 'bog-stacked-plat-1', x1: 835, y1: 532, x2: 1085, y2: 532, pc_perm: -1, item_perm: -1 }),
+      Object.freeze({ id: 'bog-stacked-plat-2', x1: 990, y1: 652, x2: 1245, y2: 652, pc_perm: -1, item_perm: -1 }),
+      Object.freeze({ id: 'bog-stacked-plat-3', x1: 685, y1: 728, x2: 955, y2: 728, pc_perm: -1, item_perm: -1 }),
+      Object.freeze({ id: 'bog-apt-cellar', x1: CELLAR_LEFT, y1: CELLAR_FLOOR_Y, x2: CELLAR_RIGHT, y2: CELLAR_FLOOR_Y, pc_perm: -1, item_perm: -1 }),
+    ]),
+    ceilings: Object.freeze([
+      Object.freeze({ id: 'bog-stacked-upper-ceil', x1: 190, y1: 54, x2: 780, y2: 54, pc_perm: 1, item_perm: 0 }),
+      // Split lower-pod ceiling cleanly around the upper ladder hole at x = 670 so climbing never bumps the ceiling.
+      Object.freeze({ id: 'bog-stacked-lower-ceil-l', x1: 136, y1: 354, x2: 618, y2: 354, pc_perm: 1, item_perm: 0 }),
+    ]),
+    walls: Object.freeze([
+      Object.freeze({ id: 'bog-stacked-upper-left', x: 190, y: 22, h: 320, pc_perm: null, item_perm: null }),
+      Object.freeze({ id: 'bog-stacked-upper-right', x: 780, y: 22, h: 320, pc_perm: null, item_perm: null }),
+      Object.freeze({ id: 'bog-stacked-lower-left', x: 136, y: 320, h: 340, pc_perm: null, item_perm: null }),
+      Object.freeze({ id: 'bog-stacked-lower-right', x: 744, y: 320, h: 336, pc_perm: null, item_perm: null }),
+      Object.freeze({ id: 'bog-cellar-left', x: CELLAR_LEFT - 2, y: 0, h: WORLD_H, pc_perm: null, item_perm: null }),
+      Object.freeze({ id: 'bog-cellar-right', x: CELLAR_RIGHT + 2, y: 0, h: WORLD_H, pc_perm: null, item_perm: null }),
+    ]),
+  }),
+
+  /**
+   * Style 3 ('grand', Floor 3 default): Grand 3-Pod Multi-Level (Int_sm_med_02.jpg)
+   * - Upper-left small pod (x 265..655, y 42..337, floorY 294) with window_charm and floor-hole ladder at x = 455
+   *   down to lower-left wide pod (x 75..755, y 315..630, floorY 588) with blue rug and lantern.
+   * - Upper-right wide pod (x 635..1355, y 30..350, floorY 304) joined seamlessly to upper-left pod across
+   *   x = 615..670 (294 -> 304), holding exit door, wall shelf, green rug, wall switch, and the right-side
+   *   tall ladder shaft (x = 1240, y = 304..855) framed by the miniature submarine porthole window at (1181, 412)!
+   */
+  grand: Object.freeze({
+    id: 'grand',
+    floorY: 304,
+    arriveX: 1005,
+    x0: 470, // centers 7-segment placement span (room 150..900 -> world 620..1370) cleanly on upper-right entrance pod
+    y0: 304 - INTERIOR_FLOOR_Y, // -316
+    cellarLadderX: 1240,
+    cellarMask: Object.freeze({ x: 68, y: 490, w: 1304, h: 470, r: 58 }),
+    pods: Object.freeze([
+      Object.freeze({
+        id: 'upperLeft',
+        bg: 'room_background1',
+        frame: 'room_frame1a',
+        x: 265,
+        y: 42,
+        w: 390,
+        h: 295,
+        floorY: 294,
+        inner: Object.freeze({ x: 312, y: 84, w: 296, h: 224, r: 66 }),
+        decor: Object.freeze([
+          Object.freeze({ sprite: 'window_charm', x: 455, y: 170, w: 68, h: 46, zIndex: 2, label: 'bog-window-charm' }),
+        ]),
+      }),
+      Object.freeze({
+        id: 'lowerLeft',
+        bg: 'room_background4',
+        frame: 'room_frame4a',
+        x: 75,
+        y: 315,
+        w: 680,
+        h: 315,
+        floorY: 588,
+        inner: Object.freeze({ x: 122, y: 348, w: 586, h: 254, r: 84 }),
+        decor: Object.freeze([
+          Object.freeze({ sprite: 'rug_blue', x: 356, y: 612, w: 158, h: 35, zIndex: 2, label: 'bog-rug-blue' }),
+        ]),
+      }),
+      Object.freeze({
+        id: 'upperRight',
+        bg: 'room_background4',
+        frame: 'room_frame4a',
+        x: 635,
+        y: 30,
+        w: 720,
+        h: 320,
+        floorY: 304,
+        inner: Object.freeze({ x: 682, y: 62, w: 626, h: 256, r: 86 }),
+        decor: Object.freeze([
+          Object.freeze({ sprite: 'wall_shelf1', x: 796, y: 172, w: 196, h: 20, zIndex: 2, label: 'bog-wall-shelf' }),
+          Object.freeze({ sprite: 'rug_green', x: 1005, y: 328, w: 160, h: 35, zIndex: 2, label: 'bog-rug-green' }),
+        ]),
+      }),
+    ]),
+    door: Object.freeze({ sprite: 'door_asset_interior1', x: 1005, y: 300, w: 124, h: 178 }),
+    wallSwitch: Object.freeze({ x: 1110, y: 222, w: 36, h: 56 }),
+    lanterns: Object.freeze([
+      Object.freeze({ id: 'lowerLeft', sprite: 'lantern', x: 540, y: 462, w: 38, h: 78, bulbY: 444 }),
+      // Subtle ambient ceiling glow in upper-right entrance pod tied to the same wall switch (no extra sprite needed).
+      Object.freeze({ id: 'upperRight', sprite: null, x: 1005, y: 122, w: 0, h: 0, bulbY: 122 }),
+    ]),
+    ladders: Object.freeze([
+      Object.freeze({
+        id: 'bog-grand-ladder-left',
+        x: 455,
+        yTop: 294,
+        yBot: 588,
+        w: 58,
+        holeBack: Object.freeze({ sprite: 'ladder_int_hole_back', x: 455, y: 298, w: 112, h: 28 }),
+        holeCover: Object.freeze({ sprite: 'ladder_int_hole_cover', x: 455, y: 324, w: 116, h: 50 }),
+        holeApron: Object.freeze({ x: 414, y: 316, w: 82, h: 30 }),
+        segments: Object.freeze([
+          Object.freeze({ sprite: 'ladder_interior_4steps', x: 455, y: 472, w: 58, h: 158 }),
+          Object.freeze({ sprite: 'ladder_interior_4steps', x: 455, y: 596, w: 58, h: 158 }),
+        ]),
+      }),
+      Object.freeze({
+        id: 'bog-grand-ladder-right',
+        x: 1240,
+        yTop: 304,
+        yBot: CELLAR_FLOOR_Y,
+        w: 58,
+        holeBack: Object.freeze({ sprite: 'ladder_int_hole_back', x: 1240, y: 308, w: 112, h: 28 }),
+        holeCover: Object.freeze({ sprite: 'ladder_int_hole_cover', x: 1240, y: 334, w: 116, h: 52 }),
+        holeApron: Object.freeze({ x: 1198, y: 326, w: 84, h: 32 }),
+        segments: Object.freeze([
+          Object.freeze({ sprite: 'ladder_interior_2steps', x: 1240, y: 328, w: 58, h: 78 }),
+          Object.freeze({ sprite: 'ladder_interior_4steps', x: 1240, y: 484, w: 58, h: 158 }),
+          Object.freeze({ sprite: 'ladder_interior_4steps', x: 1240, y: 640, w: 58, h: 158 }),
+          Object.freeze({ sprite: 'ladder_interior_4steps', x: 1240, y: 796, w: 58, h: 158 }),
+          Object.freeze({ sprite: 'ladder_interior_2steps', x: 1240, y: 862, w: 58, h: 86 }),
+        ]),
+      }),
+    ]),
+    /** Signature miniature submarine porthole window framing the tall right ladder shaft. */
+    porthole: Object.freeze({ sprite: 'room_frame1a', x: 1181, y: 412, w: 118, h: 96 }),
+    cavePlats: Object.freeze([]),
+    bottletreeTrunk: null,
+    mounds: Object.freeze([
+      Object.freeze({ sprite: 'tree_base_root_2', x: 420, y: 850, w: 235, h: 165 }),
+      Object.freeze({ sprite: 'tree_base_root_1', x: 865, y: 850, w: 280, h: 210 }),
+      Object.freeze({ sprite: 'tree_base_root_3', x: 1180, y: 850, w: 230, h: 155 }),
+    ]),
+    ceilingSilhouettes: Object.freeze([
+      Object.freeze({ sprite: 'hanging_braches1', x: 825, y: 635, w: 245, h: 175, flip: false }),
+      Object.freeze({ sprite: 'underground_stalagtite', x: 1015, y: 618, w: 230, h: 140, flip: false }),
+      Object.freeze({ sprite: 'hanging_braches1', x: 1190, y: 635, w: 240, h: 170, flip: true }),
+    ]),
+    foliage: Object.freeze([
+      Object.freeze({ sprite: 'underground_bogwillow', x: 210, y: 716, w: 146, h: 150, flip: false }),
+      Object.freeze({ sprite: 'vine_rope', x: 256, y: 726, w: 16, h: 190, flip: false }),
+      Object.freeze({ sprite: 'roots_ug_3', x: 350, y: 696, w: 54, h: 158, flip: false }),
+      Object.freeze({ sprite: 'vine_rope', x: 444, y: 726, w: 16, h: 190, flip: false }),
+      Object.freeze({ sprite: 'underground_bogwillow', x: 560, y: 716, w: 144, h: 148, flip: true }),
+      Object.freeze({ sprite: 'vine_rope', x: 636, y: 726, w: 16, h: 190, flip: false }),
+      Object.freeze({ sprite: 'roots_ug_3', x: 742, y: 682, w: 58, h: 168, flip: false }),
+      Object.freeze({ sprite: 'vine_rope', x: 824, y: 720, w: 16, h: 192, flip: false }),
+      Object.freeze({ sprite: 'underground_bogwillow', x: 892, y: 716, w: 150, h: 154, flip: false }),
+      Object.freeze({ sprite: 'roots_ug_3', x: 932, y: 680, w: 56, h: 162, flip: true }),
+      Object.freeze({ sprite: 'vine_rope', x: 1012, y: 720, w: 16, h: 192, flip: false }),
+      Object.freeze({ sprite: 'roots_ug_3', x: 1122, y: 684, w: 58, h: 168, flip: false }),
+      Object.freeze({ sprite: 'underground_bogwillow', x: 1210, y: 714, w: 148, h: 152, flip: true }),
+      Object.freeze({ sprite: 'roots_ug_3', x: 1310, y: 690, w: 56, h: 162, flip: true }),
+    ]),
+    floors: Object.freeze([
+      Object.freeze({ id: 'bog-grand-upper-left', x1: 312, y1: 294, x2: 615, y2: 294, pc_perm: -1, item_perm: -1 }),
+      Object.freeze({ id: 'bog-grand-threshold', x1: 615, y1: 294, x2: 670, y2: 304, pc_perm: -1, item_perm: -1 }),
+      Object.freeze({ id: 'home-floor', x1: 670, y1: 304, x2: 1308, y2: 304, pc_perm: -1, item_perm: -1 }),
+      Object.freeze({ id: 'bog-grand-lower-left', x1: 122, y1: 588, x2: 708, y2: 588, pc_perm: -1, item_perm: -1 }),
+      Object.freeze({ id: 'bog-apt-cellar', x1: CELLAR_LEFT, y1: CELLAR_FLOOR_Y, x2: CELLAR_RIGHT, y2: CELLAR_FLOOR_Y, pc_perm: -1, item_perm: -1 }),
+    ]),
+    ceilings: Object.freeze([
+      Object.freeze({ id: 'bog-grand-ul-ceil', x1: 310, y1: 84, x2: 615, y2: 84, pc_perm: 1, item_perm: 0 }),
+      Object.freeze({ id: 'bog-grand-ur-ceil', x1: 680, y1: 62, x2: 1310, y2: 62, pc_perm: 1, item_perm: 0 }),
+      // Split lower-left ceiling cleanly around the inner ladder hole at x = 455 so climbing never bumps the ceiling.
+      Object.freeze({ id: 'bog-grand-ll-ceil-l', x1: 120, y1: 348, x2: 405, y2: 348, pc_perm: 1, item_perm: 0 }),
+      Object.freeze({ id: 'bog-grand-ll-ceil-r', x1: 505, y1: 348, x2: 710, y2: 348, pc_perm: 1, item_perm: 0 }),
+    ]),
+    walls: Object.freeze([
+      Object.freeze({ id: 'bog-grand-ul-left', x: 310, y: 42, h: 295, pc_perm: null, item_perm: null }),
+      Object.freeze({ id: 'bog-grand-ur-right', x: 1310, y: 30, h: 320, pc_perm: null, item_perm: null }),
+      Object.freeze({ id: 'bog-grand-ll-left', x: 120, y: 315, h: 315, pc_perm: null, item_perm: null }),
+      Object.freeze({ id: 'bog-grand-ll-right', x: 710, y: 315, h: 315, pc_perm: null, item_perm: null }),
+      Object.freeze({ id: 'bog-cellar-left', x: CELLAR_LEFT - 2, y: 0, h: WORLD_H, pc_perm: null, item_perm: null }),
+      Object.freeze({ id: 'bog-cellar-right', x: CELLAR_RIGHT + 2, y: 0, h: WORLD_H, pc_perm: null, item_perm: null }),
+    ]),
+  }),
+});
+
+/** Look up the full geometry & visual spec for a Bog Apartment style ('twin' | 'stacked' | 'grand'). PURE. */
+export function bogStyleSpec(style = 'twin') {
+  return STYLES[style] || STYLES.twin;
+}
+
+// Active style state for ladder-foot cultivation checks (mirrors treehouseGroundHere in treehouse.js).
+let activeBogStyle = 'twin';
+
+/** Set the currently displayed Froughtful Villa Bog Apartment style. */
+export function setActiveBogStyle(style) {
+  activeBogStyle = BOG_APARTMENT_STYLES.includes(style) ? style : 'twin';
+  return activeBogStyle;
+}
+
+/** Currently displayed Froughtful Villa Bog Apartment style ('twin' | 'stacked' | 'grand'). */
+export function activeBogStyleNow() {
+  return activeBogStyle;
+}
+
+/** World X of the cellar ladder foot for `style` (defaults to the active Bog Apartment style). PURE. */
+export function bogCellarLadderX(style = activeBogStyle) {
+  return bogStyleSpec(style).cellarLadderX;
+}
+
+/**
+ * Top-level Froughtful Villa Bog Apartment spec (shared canvas bounds + subterranean cellar + all 3 styles).
  */
 export const BOG_APARTMENT = Object.freeze({
-  width: 1680,
-  height: 1260,
-  x0: 560,
-  wallLeft: 504,
+  width: WORLD_W,
+  height: WORLD_H,
   wallSegments: 7,
-  floorY: APARTMENT.floorY, // 642
-  walkLeft: 148, // outer left edge of the wooden balcony deck (jump over the railing to drop to Froughtful Fen)
-  walkRight: 1580,
-  arriveX: 1455,
-  roomTop: 218,
-  roomBottom: 696,
-  floorSeamY: 574,
-  floorFrontY: 679,
-  edgeW: 320,
-
-  /** Balcony porch matching APARTMENT.balcony & APARTMENT.ledge for seamless Froughtful Fen jump. */
-  balcony: Object.freeze({
-    y: APARTMENT.balcony.y, // 650
-    stepFrom: 515,
-    stepTo: 565,
-    floorFrom: 120,
-    deckSprite: 'ground_rail_1',
-    railSprite: 'ground_rail_1',
-  }),
-
-  /** Balcony railing ledge matching the drawn timber railing (x 126..505); stepping left past x < 126 drops immediately into open Firebog air. */
-  ledge: Object.freeze([
-    Object.freeze([126, 569]),
-    Object.freeze([150, 566]),
-    Object.freeze([300, 541]),
-    Object.freeze([420, 522]),
-    Object.freeze([505, 512]),
-  ]),
-
-  air: Object.freeze({
-    left: APARTMENT.air.left, // -640
-    depth: 340,
-    handoffY: APARTMENT.air.handoffY, // 960
-    wall: APARTMENT.bog.wall,
-    wallDark: APARTMENT.bog.wallDark,
-    forestDeep: APARTMENT.bog.forestDeep,
-    pineRows: Object.freeze(
-      [620, 740, 880, 1040, 1220, 1420].map((y, i) =>
-        Object.freeze({ y, tint: [0xe6e6e6, 0xd2d2d2, 0xbebebe, 0xaaaaaa, 0x949494, 0x808080][i] }),
-      ),
-    ),
-  }),
-
-  sky: Object.freeze({
-    top: APARTMENT.bog.skyTop,
-    bottom: APARTMENT.bog.skyBottom,
-    x0: -700,
-    x1: 2100,
-    y0: -500,
-    y1: 1650,
-  }),
-
-  horizon: Object.freeze({
-    hills: APARTMENT.bog.hills,
-    trees: APARTMENT.bog.trees,
-    rowSprite: APARTMENT.bog.rowSprite,
-  }),
-
-  /** Two rounded wooden Bottletree pods upstairs, aligned to the same floor seam (574) and front edge (679). */
-  pods: Object.freeze([
-    Object.freeze({
-      id: 'main',
-      bg: 'room_background4',
-      frame: 'room_frame4',
-      x: 450,
-      y: 218,
-      w: 860,
-      h: 500,
-      frameW: 854,
-      frameH: 493,
-      inner: Object.freeze({ x: 504, y: 257, w: 752, h: 422, r: 108 }),
-    }),
-    Object.freeze({
-      id: 'alcove',
-      bg: 'room_background1',
-      frame: 'room_frame1',
-      x: 1085,
-      y: 242,
-      w: 633,
-      h: 497,
-      frameW: 624,
-      frameH: 495,
-      inner: Object.freeze({ x: 1154, y: 302, w: 494, h: 377, r: 96 }),
-    }),
-  ]),
-
-  /** Warm rounded windows and hanging charms inside the Bottletree pods. */
-  windows: Object.freeze([
-    Object.freeze({ sprite: 'window_blue', x: 785, y: 404, w: 94, h: 94 }),
-    Object.freeze({ sprite: 'window_charm', x: 785, y: 376, w: 84, h: 56 }),
-    Object.freeze({ sprite: 'window_blue', x: 1035, y: 404, w: 94, h: 94 }),
-    Object.freeze({ sprite: 'window_stick', x: 1035, y: 355, w: 96, h: 16 }),
-    Object.freeze({ sprite: 'window_brown', x: 1320, y: 432, w: 88, h: 88 }),
-    Object.freeze({ sprite: 'window_charm', x: 1320, y: 404, w: 78, h: 52 }),
-  ]),
-
-  /** Hanging Shimla Mirch lanterns (toggled by the wall switch) and warm cellar glow. */
-  lanterns: Object.freeze([
-    Object.freeze({ id: 'pod1', sprite: 'lantern', x: 910, y: 318, w: 46, h: 94, bulbY: 342 }),
-    Object.freeze({ id: 'pod2', sprite: 'lantern', x: 1442, y: 332, w: 42, h: 86, bulbY: 354 }),
-  ]),
-
-  /** Wall switch mounted beside the exit door in Pod 2. */
-  wallSwitch: Object.freeze({ x: 1432, y: 492, w: 36, h: 56 }),
-
-  /** Arched wooden Bottletree exit door back to Froughtful Villa Apartments hall. */
-  door: Object.freeze({
-    sprite: 'door_asset_interior1',
-    x: 1524,
-    y: 636,
-    w: 122,
-    h: 178,
-  }),
-
-  /** Climbable ladder and floor hole descending from Pod 1 into the subterranean root cellar. */
-  ladder: Object.freeze({
-    id: 'bog-cellar-ladder',
-    x: 642,
-    yTop: APARTMENT.floorY, // 642
-    yBot: 1080,
-    w: 62,
-    holeBack: Object.freeze({ sprite: 'ladder_int_hole_back', x: 642, y: 646, w: 128, h: 32 }),
-    holeCover: Object.freeze({ sprite: 'ladder_int_hole_cover', x: 642, y: 682, w: 136, h: 60 }),
-    /** Dark pod-floor thickness mask (drawn in front of the climbing avatar below holeCover down to the cellar ceiling). */
-    holeApron: Object.freeze({ x: 604, y: 668, w: 76, h: 42 }),
-    segments: Object.freeze([
-      Object.freeze({ sprite: 'ladder_interior_2steps', x: 642, y: 668, w: 62, h: 84 }),
-      Object.freeze({ sprite: 'ladder_interior_4steps', x: 642, y: 834, w: 62, h: 170 }),
-      Object.freeze({ sprite: 'ladder_interior_4steps', x: 642, y: 998, w: 62, h: 170 }),
-      Object.freeze({ sprite: 'ladder_interior_2steps', x: 642, y: 1082, w: 62, h: 84 }),
-    ]),
-  }),
-
-  /** Underground Root-Cellar Garden directly beneath the two Bottletree pods. */
+  earthColor: EARTH_COLOR,
+  walkLeft: CELLAR_LEFT,
+  walkRight: CELLAR_RIGHT,
+  // Defaults from Style 1 ('twin')
+  x0: STYLES.twin.x0,
+  y0: STYLES.twin.y0,
+  floorY: STYLES.twin.floorY,
+  arriveX: STYLES.twin.arriveX,
   cellar: Object.freeze({
-    topY: 700,
-    floorY: 1080,
-    left: 480,
-    right: 1580,
-    bottom: 1260,
-    caveBg: Object.freeze({ sprite: 'back_cave_texture', x: 1040, y: 1260, w: 1240, h: 560 }),
-    dirtWall: Object.freeze({ sprite: 'background_wallpaper_dirt_01', x: 1040, y: 1136, w: 1180, h: 446 }),
-    /** Hanging roots, vines, and glowing bioluminescent bogwillow clusters across the cellar ceiling. */
-    roots: Object.freeze([
-      Object.freeze({ sprite: 'hang_branch1', x: 530, y: 920, w: 72, h: 238, flip: false }),
-      Object.freeze({ sprite: 'underground_bogwillow_1', x: 580, y: 862, w: 84, h: 146, flip: false }),
-      Object.freeze({ sprite: 'vine_rope', x: 735, y: 930, w: 22, h: 245, flip: false }),
-      Object.freeze({ sprite: 'hang_branch2', x: 790, y: 882, w: 58, h: 182, flip: true }),
-      Object.freeze({ sprite: 'underground_bogwillow', x: 880, y: 896, w: 172, h: 174, flip: false }),
-      Object.freeze({ sprite: 'hang_branch3', x: 1010, y: 904, w: 66, h: 214, flip: false }),
-      Object.freeze({ sprite: 'underground_bogwillow_2', x: 1110, y: 866, w: 68, h: 142, flip: false }),
-      Object.freeze({ sprite: 'hang_branch4', x: 1210, y: 888, w: 58, h: 180, flip: false }),
-      Object.freeze({ sprite: 'underground_bogwillow_3', x: 1300, y: 874, w: 82, h: 142, flip: true }),
-      Object.freeze({ sprite: 'underground_bogwillow', x: 1420, y: 890, w: 164, h: 166, flip: true }),
-      Object.freeze({ sprite: 'hang_branch1', x: 1525, y: 924, w: 70, h: 230, flip: true }),
-      Object.freeze({ sprite: 'vine_rope', x: 1485, y: 942, w: 20, h: 248, flip: false }),
-    ]),
-    /** Earthen ground slabs aligned so their flat walkable top sits right at floorY (1080). */
-    ground: Object.freeze([
-      Object.freeze({ sprite: 'ground_generic_3', x: 1030, y: 1228, w: 1160, h: 188 }),
-      Object.freeze({ sprite: 'ground_generic_2', x: 740, y: 1212, w: 560, h: 146 }),
-      Object.freeze({ sprite: 'ground_generic_1', x: 1420, y: 1244, w: 380, h: 168 }),
-    ]),
-    /** Raised Firebog wooden planter box framing Cultivation Spot 0 (matches 2011 Shimla Mirch renders). */
-    planter: Object.freeze({
-      sprite: 'firebog_planter_box_2x3',
-      x: 1020,
-      y: 1110,
-      w: 320,
-      h: 73,
-    }),
-    /** Soft ambient light pool under the cellar hanging roots. */
-    lightPool: Object.freeze({ sprite: 'firebog_light_pool', x: 1120, y: 1122, w: 560, h: 126 }),
-    /** Two root-cellar cultivation plots mapped to BALCONY_BED canonical rx (300 and 236). */
-    spots: Object.freeze([
-      Object.freeze({ rx: 300, x: 1020, y: 1080, half: 130, planter: true }),
-      Object.freeze({ rx: 236, x: 1360, y: 1080, half: 130, planter: false }),
-    ]),
+    topY: 470,
+    floorY: CELLAR_FLOOR_Y,
+    left: CELLAR_LEFT,
+    right: CELLAR_RIGHT,
+    bottom: WORLD_H,
+    minRx: 130,
+    maxRx: 1310,
+    caveBg: Object.freeze({ sprite: 'back_cave_texture', x: 720, y: 960, w: 1340, h: 640 }),
+    dirtWall: Object.freeze({ sprite: 'background_wallpaper_dirt_01', x: 720, y: 900, w: 1320, h: 460 }),
+    ground: SHARED_CELLAR_GROUND,
+    plants: SHARED_CELLAR_PLANTS,
+    stalagmites: SHARED_BOTTOM_STALAGMITES,
   }),
+  styles: STYLES,
 });
 
 /** Warm amber ceiling lantern light emitted inside the Bottletree pods when switched on. */
@@ -253,8 +613,8 @@ export const BOG_CELLAR_LIGHT = Object.freeze({
   fx: 0.5,
   fy: 0.5,
   color: 0xc8e882,
-  radius: 420,
-  strength: 0.62,
+  radius: 460,
+  strength: 0.64,
   halo: 0.3,
   flicker: false,
   turns: false,
@@ -266,137 +626,85 @@ export const BOG_APARTMENT_TEXT = Object.freeze({
   switchLabel: 'Pod Lantern Switch',
   switchOffTip: 'Switch the pod lanterns off',
   switchOnTip: 'Switch the pod lanterns on',
-  decorateNote: 'Set out your furniture across both Bottletree pods, place outdoor pieces in the root cellar below, or restyle the pod walls and floor.',
-  styleTip: 'Change the walls and floor inside your Bottletree pods',
+  decorateNote: 'Set out your furniture inside your Bottletree pods, switch pod layouts in the Layout tab, or restyle the walls and floor.',
+  styleTip: 'Change the walls, floor, or pod layout inside your Bottletree apartment',
+  layoutNote: 'Switch freely between all three Bottletree apartment layouts. Your furniture and root cellar stay with you.',
   cult: Object.freeze({
     strip: 'Things to grow in your root cellar',
-    choose: 'Choose one to see where it fits in your root cellar.',
-    carry: 'Climb down the ladder or point to a free spot in the root cellar, then Place it. Esc cancels.',
-    note: 'Your root cellar has room for two plots. A tree grows in a Patch. Each one costs a little more than the last.',
-    full: 'Your root cellar is full. Remove something to grow something else.',
-    fullCost: 'Full',
+    choose: 'Choose something to cultivate across the open underground earth in your root cellar.',
+    carry: 'Climb down the ladder or point to an open spot on the root cellar floor, then Place it. Esc cancels.',
+    note: 'Grow Patches, gardens, rocks, dirt piles, peat bogs, and trees freely across your underground root cellar. Each one costs a little more than the last.',
     placed: (label, cost) => `You imagined a ${label} into your root cellar for ${cost.toLocaleString()} iMG.`,
     removed: (label) => `You removed the ${label} from your root cellar.`,
   }),
 });
 
-/** Every deco sprite filename referenced by the Bog Apartment scene (without extension). */
+/** Every deco sprite filename referenced across ALL 3 Bog Apartment styles (without extension). */
 export const BOG_DECO_SPRITES = Object.freeze([
   ...new Set([
-    BOG_APARTMENT.balcony.deckSprite,
-    BOG_APARTMENT.balcony.railSprite,
-    ...BOG_APARTMENT.horizon.hills.map((h) => h.sprite),
-    ...BOG_APARTMENT.horizon.trees.map((t) => t.sprite),
-    BOG_APARTMENT.horizon.rowSprite,
-    ...BOG_APARTMENT.pods.flatMap((p) => [p.bg, p.frame]),
-    ...BOG_APARTMENT.windows.map((w) => w.sprite),
-    ...BOG_APARTMENT.lanterns.map((l) => l.sprite),
-    BOG_APARTMENT.door.sprite,
-    BOG_APARTMENT.ladder.holeBack.sprite,
-    BOG_APARTMENT.ladder.holeCover.sprite,
-    ...BOG_APARTMENT.ladder.segments.map((s) => s.sprite),
     BOG_APARTMENT.cellar.caveBg.sprite,
     BOG_APARTMENT.cellar.dirtWall.sprite,
-    ...BOG_APARTMENT.cellar.roots.map((r) => r.sprite),
     ...BOG_APARTMENT.cellar.ground.map((g) => g.sprite),
-    BOG_APARTMENT.cellar.planter.sprite,
-    BOG_APARTMENT.cellar.lightPool.sprite,
+    ...BOG_APARTMENT.cellar.plants.map((p) => p.sprite),
+    ...BOG_APARTMENT.cellar.stalagmites.map((s) => s.sprite),
+    ...BOG_APARTMENT_STYLES.flatMap((id) => {
+      const s = STYLES[id];
+      return [
+        ...s.pods.flatMap((p) => [p.bg, p.frame, ...p.decor.map((d) => d.sprite)]),
+        s.door.sprite,
+        ...s.lanterns.map((l) => l.sprite).filter(Boolean),
+        ...s.ladders.flatMap((lad) => [lad.holeBack.sprite, lad.holeCover.sprite, ...lad.segments.map((seg) => seg.sprite)]),
+        ...(s.porthole ? [s.porthole.sprite] : []),
+        ...s.cavePlats.map((cp) => cp.sprite),
+        ...(s.bottletreeTrunk ? [s.bottletreeTrunk.sprite] : []),
+        ...s.mounds.map((m) => m.sprite),
+        ...s.ceilingSilhouettes.map((c) => c.sprite),
+        ...s.foliage.map((f) => f.sprite),
+      ];
+    }),
   ]),
 ]);
 
-/**
- * Walkable floor platforms (screen = world):
- * - Left canopy balcony at y = 650 (x 120..515)
- * - Gentle threshold step up into Pod 1 (x 515..565, y 650..642)
- * - Continuous upstairs Bottletree pod floor across Pod 1 and Pod 2 (x 565..1640, y = 642, pc_perm -1 so ladder passes through)
- * - Subterranean Root-Cellar floor (x 480..1580, y = 1080)
- * PURE.
- */
-export function bogApartmentFloorLines(floorY = BOG_APARTMENT.floorY) {
-  const B = BOG_APARTMENT.balcony;
-  const C = BOG_APARTMENT.cellar;
-  return [
-    { id: 'bog-apt-balcony', x1: B.floorFrom, y1: B.y, x2: B.stepFrom, y2: B.y, pc_perm: -1, item_perm: -1 },
-    { id: 'bog-apt-step', x1: B.stepFrom, y1: B.y, x2: B.stepTo, y2: floorY, pc_perm: -1, item_perm: -1 },
-    { id: 'home-floor', x1: B.stepTo, y1: floorY, x2: BOG_APARTMENT.width, y2: floorY, pc_perm: -1, item_perm: -1 },
-    { id: 'bog-apt-cellar', x1: C.left, y1: C.floorY, x2: C.right, y2: C.floorY, pc_perm: -1, item_perm: -1 },
-  ];
+/** Walkable floor platforms (pods, stump stairs, terraced cave platforms, root-cellar floor) for `style`. PURE. */
+export function bogApartmentFloorLines(style = activeBogStyle) {
+  const s = bogStyleSpec(typeof style === 'string' ? style : activeBogStyle);
+  return s.floors.map((l) => ({ ...l }));
 }
 
-/** Climbable ledge lines along the outer balcony railing (matches APARTMENT.ledge for balcony-jump). PURE. */
-export function bogApartmentLedgeLines() {
-  const L = BOG_APARTMENT.ledge;
-  const out = [];
-  for (let i = 1; i < L.length; i += 1) {
-    out.push({
-      id: `bog-apt-ledge-${i}`,
-      x1: L[i - 1][0],
-      y1: L[i - 1][1],
-      x2: L[i][0],
-      y2: L[i][1],
-      pc_perm: -1,
-      item_perm: -1,
-    });
-  }
-  return out;
+/** One-way ceiling lines above each pod (split around ladder shafts so climbing never bumps). PURE. */
+export function bogApartmentCeilingLines(style = activeBogStyle) {
+  const s = bogStyleSpec(typeof style === 'string' ? style : activeBogStyle);
+  return s.ceilings.map((l) => ({ ...l }));
 }
 
-/** Height of the balcony railing ledge at world x, or null outside its span. PURE. */
-export function bogApartmentLedgeY(x) {
-  const L = BOG_APARTMENT.ledge;
-  if (!(x >= L[0][0] && x <= L[L.length - 1][0])) return null;
-  for (let i = 1; i < L.length; i += 1) {
-    const [x1, y1] = L[i - 1];
-    const [x2, y2] = L[i];
-    if (x <= x2) return y1 + ((y2 - y1) * (x - x1)) / (x2 - x1);
-  }
-  return null;
+/** Solid boundary walls keeping the avatar cleanly inside the pods and subterranean root cavern. PURE. */
+export function bogApartmentWalls(style = activeBogStyle) {
+  const s = bogStyleSpec(typeof style === 'string' ? style : activeBogStyle);
+  return s.walls.map((w) => ({ ...w }));
 }
 
-/**
- * Solid boundary walls (barriers) for owner and guest alike:
- * - Balcony outer end wall at walkLeft - 1 from ledge down into open air (lets you jump over onto ledge)
- * - Root cellar left earth wall at cellar.left from cellar.topY down (never blocks upstairs balcony)
- * - Right outer wall closing both Pod 2 and the Root Cellar
- * PURE.
- */
-export function bogApartmentWalls() {
-  const A = BOG_APARTMENT;
-  const C = A.cellar;
-  const lx = A.walkLeft - 1;
-  const top = Math.ceil(bogApartmentLedgeY(lx));
-  const bottom = A.height + A.air.depth;
-  return [
-    { id: 'bog-apt-balcony-end', x: lx, y: top, h: bottom - top, pc_perm: null, item_perm: null },
-    { id: 'bog-apt-cellar-left', x: C.left - 1, y: C.topY, h: bottom - C.topY, pc_perm: null, item_perm: null },
-    { id: 'bog-apt-right-wall', x: A.walkRight + 1, y: 0, h: bottom, pc_perm: null, item_perm: null },
-  ];
+/** Climbable ladder walls for `style` (connecting pods and descending into the root cellar). PURE. */
+export function bogApartmentClimbWalls(style = activeBogStyle) {
+  const s = bogStyleSpec(typeof style === 'string' ? style : activeBogStyle);
+  return s.ladders.map((l) => ({ id: l.id, x: l.x, yTop: l.yTop, yBot: l.yBot }));
 }
 
-/** Climbable ladder wall connecting upstairs Pod 1 floor to the subterranean Root Cellar floor. PURE. */
-export function bogApartmentClimbWalls() {
-  const L = BOG_APARTMENT.ladder;
-  return [{ id: L.id, x: L.x, yTop: L.yTop, yBot: L.yBot }];
-}
-
-/** True when player feet have fallen below the entire Bog Apartment (below the root cellar floor). PURE. */
+/** True only if feet somehow fell below the entire underground cavern (y > 960). PURE. */
 export function bogApartmentBelowRoom(p) {
   return Boolean(p) && Number.isFinite(p.x) && Number.isFinite(p.y) && p.y > BOG_APARTMENT.height;
 }
 
-/** True when player is out on the left balcony railing/ledge or falling past the wooden balcony deck into Firebog air. PURE. */
-export function bogApartmentOutside(p) {
-  if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return false;
-  if (p.x < BOG_APARTMENT.balcony.floorFrom) return true;
-  return p.x < 520 && p.y < BOG_APARTMENT.balcony.y - 24;
+/** Froughtful Villa Bog Apartments are completely enclosed underground (no outdoor balcony). PURE. */
+export function bogApartmentOutside() {
+  return false;
 }
 
-/** Left camera bound: open Firebog air when out on/off the balcony ledge, else 0. PURE. */
-export function bogApartmentCameraLeft(p) {
-  return bogApartmentOutside(p) ? BOG_APARTMENT.air.left : 0;
+/** Left camera bound is always 0 (enclosed subterranean Bottletree cavern). PURE. */
+export function bogApartmentCameraLeft() {
+  return 0;
 }
 
-/** Whole-home photo frame for the Bog Apartment (both pods + balcony + root cellar). PURE. */
+/** Whole-home photo frame for the Bog Apartment (1440 x 960). PURE. */
 export function bogApartmentShotFrame() {
   return { x: 0, y: 0, w: BOG_APARTMENT.width, h: BOG_APARTMENT.height };
 }
@@ -425,63 +733,26 @@ export function roundedRectPoly(x, y, w, h, r, steps = 6) {
   return pts;
 }
 
-/** Interior polygons for night lighting (both upstairs pods + the subterranean root cellar). PURE. */
-export function bogApartmentInsidePolys() {
-  const A = BOG_APARTMENT;
-  const C = A.cellar;
+/** Interior polygons for night lighting (every submarine pod plus the subterranean root cavern). PURE. */
+export function bogApartmentInsidePolys(style = activeBogStyle) {
+  const s = bogStyleSpec(typeof style === 'string' ? style : activeBogStyle);
+  const m = s.cellarMask;
   return [
-    ...A.pods.map((p) => roundedRectPoly(p.inner.x, p.inner.y, p.inner.w, p.inner.h, p.inner.r)),
-    [C.left - 16, C.topY, C.right + 40, C.topY, C.right + 40, C.bottom, C.left - 16, C.bottom],
+    ...s.pods.map((p) => roundedRectPoly(p.inner.x, p.inner.y, p.inner.w, p.inner.h, p.inner.r)),
+    roundedRectPoly(m.x, m.y, m.w, m.h, m.r),
   ];
-}
-
-/**
- * Look up the root-cellar cultivation spot corresponding to a canonical BALCONY_BED rx (300 or 236).
- * Returns { rx, x, y, half, planter } or null. PURE.
- */
-export function bogCellarSpotForRx(rx) {
-  const v = Math.round(Number(rx));
-  if (!Number.isFinite(v)) return null;
-  const exact = BOG_APARTMENT.cellar.spots.find((s) => s.rx === v);
-  if (exact) return exact;
-  // Support BALCONY_BED half-width tolerance (60 px) around canonical rx.
-  let best = null;
-  let bestD = Infinity;
-  for (const s of BOG_APARTMENT.cellar.spots) {
-    const d = Math.abs(v - s.rx);
-    if (d <= 60 && d < bestD) {
-      bestD = d;
-      best = s;
-    }
-  }
-  return best;
-}
-
-/**
- * Map a world X pointer/avatar coordinate in the Root Cellar back to the canonical BALCONY_BED rx
- * (300 or 236) if inside one of the two cellar spots, else returns a sentinel outside BALCONY_BED
- * so placementCheck cleanly rejects spots outside the cellar plots. PURE.
- */
-export function bogCellarRxForWorldX(worldX) {
-  const x = Math.round(Number(worldX));
-  if (!Number.isFinite(x)) return -9999;
-  let best = null;
-  let bestD = Infinity;
-  for (const s of BOG_APARTMENT.cellar.spots) {
-    const d = Math.abs(x - s.x);
-    if (d <= s.half && d < bestD) {
-      bestD = d;
-      best = s;
-    }
-  }
-  return best ? best.rx : -9999;
 }
 
 /* ------------------------------------------------------------------ */
 /* Pixi scene builders (owner & visitor parity)                       */
 /* ------------------------------------------------------------------ */
 
-function makeDecoSprite(PIXI, url, { x = 0, y = 0, w = 0, h = 0, anchorX = 0.5, anchorY = 1, flip = false, tint = 0xffffff, alpha = 1, zIndex = 0, label = '' }, { textureFromUrl, isLoaded, onLoaded }) {
+function makeDecoSprite(
+  PIXI,
+  url,
+  { x = 0, y = 0, w = 0, h = 0, anchorX = 0.5, anchorY = 1, flip = false, tint = 0xffffff, alpha = 1, zIndex = 0, label = '' },
+  { textureFromUrl, isLoaded, onLoaded },
+) {
   const spr = new PIXI.Sprite(textureFromUrl(url));
   spr.anchor?.set?.(anchorX, anchorY);
   const fit = () => {
@@ -502,13 +773,12 @@ function makeDecoSprite(PIXI, url, { x = 0, y = 0, w = 0, h = 0, anchorX = 0.5, 
 }
 
 /**
- * Draw custom Change Style wallpapers/floors neatly clipped inside the two curved Bottletree pods
- * when the player selects non-default swatches; default Apt Suite swatches reveal the native
- * Bottletree wood planks (`room_background4` and `room_background1`) completely untouched.
+ * Draw custom Change Style wallpapers/floors neatly clipped inside every submarine pod
+ * when the player picks non-default swatches; default Apt Suite swatches leave the native
+ * Bottletree wood planks (`room_background4` / `room_background1`) completely untouched.
  */
-function drawBogPodStyles(engine, root, shell, state, deps) {
+function drawBogPodStyles(engine, root, shell, state, deps, spec) {
   const { PIXI } = engine;
-  const A = BOG_APARTMENT;
   const {
     apartmentRoom,
     apartmentPieceView,
@@ -521,22 +791,25 @@ function drawBogPodStyles(engine, root, shell, state, deps) {
   const aroom = apartmentRoom(state);
   const hires = wantsHiresPieces(engine);
 
-  // Only overlay custom non-default swatch pieces (leaving the authentic Bottletree wood visible on default).
   const customPieces = (aroom.pieces || []).filter((row) => !row.apt);
   if (customPieces.length) {
-    const styled = new PIXI.Container();
-    styled.label = 'bog-pod-style-overlay';
-    styled.zIndex = 0;
-    const mask = new PIXI.Graphics();
-    for (const pod of A.pods) {
-      mask.poly(roundedRectPoly(pod.inner.x - A.x0, pod.inner.y, pod.inner.w, pod.inner.h, pod.inner.r)).fill(0xffffff);
+    for (const pod of spec.pods) {
+      const podStyled = new PIXI.Container();
+      podStyled.label = `bog-pod-style-${pod.id}`;
+      podStyled.zIndex = 0;
+      const podCenterX = pod.inner.x + pod.inner.w / 2;
+      // Align 7-segment apartmentRoom (span 0..1050, center 525, floorY 620) onto this pod's center and floor.
+      podStyled.x = Math.round(podCenterX - 525) - spec.x0;
+      podStyled.y = Math.round(pod.floorY - INTERIOR.floorY) - spec.y0;
+      const mask = new PIXI.Graphics();
+      mask.poly(roundedRectPoly(pod.inner.x - spec.x0, pod.inner.y - spec.y0, pod.inner.w, pod.inner.h, pod.inner.r)).fill(0xffffff);
+      podStyled.mask = mask;
+      for (const row of customPieces) podStyled.addChild(apartmentPieceView(engine, row, hires));
+      shell.addChild(podStyled, mask);
     }
-    styled.mask = mask;
-    for (const row of customPieces) styled.addChild(apartmentPieceView(engine, row, hires));
-    shell.addChild(styled, mask);
   }
 
-  mountBogLights(engine, root, shell, state?.bulb !== false, { markHomeLight });
+  mountBogLights(engine, root, shell, state?.bulb !== false, { markHomeLight }, spec);
   root.aptRoom = aroom;
   engine.setData?.('homeAptStyle', aroom.summary);
   return {
@@ -545,61 +818,63 @@ function drawBogPodStyles(engine, root, shell, state, deps) {
     walls: aroom.walls,
     floor: aroom.floor,
     ceiling: aroom.ceiling,
-    walkLeft: A.walkLeft - A.x0,
-    walkRight: A.walkRight - A.x0,
+    walkLeft: BOG_APARTMENT.walkLeft - spec.x0,
+    walkRight: BOG_APARTMENT.walkRight - spec.x0,
     apartment: true,
     bogApartment: true,
+    bogStyle: spec.id,
   };
 }
 
-/** Mount the switchable warm pod lanterns and soft root-cellar bioluminescence. */
-function mountBogLights(engine, root, shell, initialOn, { markHomeLight }) {
+/** Mount switchable warm pod lanterns, wooden wall switch plate, and soft root-cellar bioluminescence. */
+function mountBogLights(engine, root, shell, initialOn, { markHomeLight }, spec) {
   const { PIXI } = engine;
-  const A = BOG_APARTMENT;
   const bulbBoxes = [];
-  const halos = [];
   const offOverlays = [];
 
-  for (const l of A.lanterns) {
+  for (const l of spec.lanterns) {
     const box = new PIXI.Container();
     box.label = `bog-lantern-light-${l.id}`;
     box.eventMode = 'none';
-    box.x = l.x - A.x0;
-    box.y = l.bulbY;
+    box.x = l.x - spec.x0;
+    box.y = l.bulbY - spec.y0;
     box.zIndex = 6;
     const halo = new PIXI.Graphics();
-    halo.circle(0, 0, 44).fill({ color: 0xffd782, alpha: 0.08 });
-    halo.circle(0, 0, 28).fill({ color: 0xffe49e, alpha: 0.14 });
-    halo.circle(0, 0, 14).fill({ color: 0xfff2c2, alpha: 0.28 });
+    if (l.sprite) {
+      halo.circle(0, 0, 44).fill({ color: 0xffd782, alpha: 0.08 });
+      halo.circle(0, 0, 28).fill({ color: 0xffe49e, alpha: 0.14 });
+      halo.circle(0, 0, 14).fill({ color: 0xfff2c2, alpha: 0.26 });
+    } else {
+      halo.circle(0, 0, 14).fill({ color: 0xffd782, alpha: 0.001 });
+    }
     const offDim = new PIXI.Graphics();
-    offDim.roundRect(-10, -14, 20, 26, 4).fill({ color: 0x1b1610, alpha: 0.58 });
+    if (l.sprite) offDim.roundRect(-10, -14, 20, 26, 4).fill({ color: 0x1b1610, alpha: 0.58 });
     box.addChild(halo, offDim);
     shell.addChild(box);
     bulbBoxes.push({ box, halo, id: l.id });
-    halos.push(halo);
     offOverlays.push(offDim);
   }
 
-  // Subtle ambient cellar glow from the glowing bogwillow roots (always softly lit so plants stay legible at night).
+  // Subtle ambient bioluminescent glow in the root cellar so underground cultivations stay legible at night.
   const cellarGlow = new PIXI.Container();
   cellarGlow.label = 'bog-cellar-glow';
   cellarGlow.eventMode = 'none';
-  cellarGlow.x = A.cellar.planter.x - A.x0;
-  cellarGlow.y = A.cellar.topY + 180;
+  cellarGlow.x = 720 - spec.x0;
+  cellarGlow.y = 700 - spec.y0;
   cellarGlow.zIndex = 6;
   const cellarHalo = new PIXI.Graphics();
-  cellarHalo.circle(0, 0, 18).fill({ color: 0xc8e882, alpha: 0.14 });
+  cellarHalo.circle(0, 0, 18).fill({ color: 0xc8e882, alpha: 0.001 });
   cellarGlow.addChild(cellarHalo);
   markHomeLight(PIXI, cellarGlow, cellarHalo, 'bog_cellar_glow', '', { level: 1, light: BOG_CELLAR_LIGHT });
   shell.addChild(cellarGlow);
 
-  // Wooden wall switch plate beside the exit door (visual indicator flips up/down).
-  const S = A.wallSwitch;
+  // Wooden wall switch plate beside the exit door (flips visually up/down).
+  const S = spec.wallSwitch;
   const swPlate = new PIXI.Container();
   swPlate.label = 'bog-switch-plate';
   swPlate.eventMode = 'none';
-  swPlate.x = S.x - A.x0;
-  swPlate.y = S.y;
+  swPlate.x = S.x - spec.x0;
+  swPlate.y = S.y - spec.y0;
   swPlate.zIndex = 6;
   const backing = new PIXI.Graphics();
   backing.roundRect(-12, -20, 24, 40, 6).fill(0x52341b).stroke({ width: 2, color: 0x2a180a });
@@ -631,9 +906,9 @@ function mountBogLights(engine, root, shell, initialOn, { markHomeLight }) {
 }
 
 /** The arched Bottletree exit door sprite back to Froughtful Villa Apartments hallway. */
-export function bogApartmentDoorSprite(engine, { textureFromUrl, decoUrl, anchorBottomCentre, isLoaded, onLoaded }) {
+export function bogApartmentDoorSprite(engine, { textureFromUrl, decoUrl, anchorBottomCentre, isLoaded, onLoaded }, style = activeBogStyle) {
   const { PIXI } = engine;
-  const D = BOG_APARTMENT.door;
+  const D = bogStyleSpec(style).door;
   const door = new PIXI.Sprite(textureFromUrl(decoUrl(D.sprite)));
   anchorBottomCentre(door, 'deco');
   const fit = () => {
@@ -652,43 +927,70 @@ export function bogApartmentDoorSprite(engine, { textureFromUrl, decoUrl, anchor
 
 /**
  * Foreground floor-hole overlay mounted in entityLayer above the climbing avatar (zIndex = 85):
- * draws the curved front rim (`ladder_int_hole_cover`) plus the dark Bottletree pod underside
- * slab right below it so the avatar disappears cleanly THROUGH the hole instead of over it,
- * while staying strictly below the upstairs walk line (`y = 642`) so walking past never clips shoes.
+ * mounts EVERY floor hole's `ladder_int_hole_cover` + dark pod-floor underside apron for `style`
+ * (and Style 3's miniature submarine porthole rim framing the right ladder shaft) so the climbing
+ * avatar ALWAYS passes cleanly THROUGH every floor hole, never over it.
  */
-export function bogApartmentHoleForeground(engine, { textureFromUrl, decoUrl, isLoaded, onLoaded }) {
+export function bogApartmentHoleForeground(engine, { textureFromUrl, decoUrl, isLoaded, onLoaded }, style = activeBogStyle) {
   const { PIXI } = engine;
-  const lad = BOG_APARTMENT.ladder;
-  const ap = lad.holeApron;
+  const spec = bogStyleSpec(style);
+  const texDeps = { textureFromUrl, isLoaded, onLoaded };
   const fg = new PIXI.Container();
   fg.sortableChildren = true;
   fg.zIndex = 85;
   fg.label = 'bog-ladder-hole-foreground';
 
-  const apron = new PIXI.Graphics();
-  apron.label = 'bog-ladder-hole-apron';
-  apron.zIndex = 0;
-  // Dark wood pod-floor underside slab hiding the ladder and climber between the hole lip and the cellar ceiling.
-  apron.roundRect(ap.x, ap.y, ap.w, ap.h, 6).fill(0x262015);
-  apron.rect(ap.x, ap.y + ap.h - 9, ap.w, 9).fill(0x1b160e);
-  fg.addChild(apron);
+  spec.ladders.forEach((lad, i) => {
+    const ap = lad.holeApron;
+    const apron = new PIXI.Graphics();
+    apron.label = i === 0 ? 'bog-ladder-hole-apron' : `bog-ladder-hole-apron-${i}`;
+    apron.zIndex = 0;
+    apron.roundRect(ap.x, ap.y, ap.w, ap.h, 6).fill(POD_FRAME_DARK);
+    apron.rect(ap.x, ap.y + ap.h - 8, ap.w, 8).fill(POD_FRAME_EDGE);
+    fg.addChild(apron);
 
-  const cover = makeDecoSprite(PIXI, decoUrl(lad.holeCover.sprite), {
-    x: lad.holeCover.x,
-    y: lad.holeCover.y,
-    w: lad.holeCover.w,
-    h: lad.holeCover.h,
-    zIndex: 1,
-    label: 'bog-ladder-hole-cover',
-  }, { textureFromUrl, isLoaded, onLoaded });
-  fg.addChild(cover);
+    const cover = makeDecoSprite(
+      PIXI,
+      decoUrl(lad.holeCover.sprite),
+      {
+        x: lad.holeCover.x,
+        y: lad.holeCover.y,
+        w: lad.holeCover.w,
+        h: lad.holeCover.h,
+        zIndex: 1,
+        label: i === 0 ? 'bog-ladder-hole-cover' : `bog-ladder-hole-cover-${i}`,
+      },
+      texDeps,
+    );
+    fg.addChild(cover);
+  });
+
+  if (spec.porthole) {
+    const P = spec.porthole;
+    fg.addChild(
+      makeDecoSprite(
+        PIXI,
+        decoUrl(P.sprite),
+        {
+          x: P.x + P.w / 2,
+          y: P.y + P.h,
+          w: P.w,
+          h: P.h,
+          zIndex: 2,
+          label: 'bog-porthole-frame',
+        },
+        texDeps,
+      ),
+    );
+  }
+
   return fg;
 }
 
 /** Clickable hit target over the wooden Bottletree pod lantern switch. */
-export function bogApartmentSwitchSprite(engine) {
+export function bogApartmentSwitchSprite(engine, style = activeBogStyle) {
   const { PIXI } = engine;
-  const S = BOG_APARTMENT.wallSwitch;
+  const S = bogStyleSpec(style).wallSwitch;
   const sw = new PIXI.Graphics();
   sw.rect(-S.w / 2, -S.h / 2, S.w, S.h).fill({ color: 0xffffff, alpha: 0.001 });
   sw.x = S.x;
@@ -700,409 +1002,470 @@ export function bogApartmentSwitchSprite(engine) {
 
 /**
  * Build the complete Pixi backdrop container for the Froughtful Villa Bog Apartment
- * (used identically for the owner and for visitors).
+ * (used identically for the owner and for visitors across all 3 styles).
  */
-export function bogApartmentBackground(engine, state, deps) {
+export function bogApartmentBackground(engine, state, deps, style = null) {
   const { PIXI } = engine;
-  const A = BOG_APARTMENT;
-  const C = A.cellar;
+  const resolved = BOG_APARTMENT_STYLES.includes(style) ? style : resolveBogStyle(state, deps?.aptAt || null, deps?.bogOverride || null);
+  setActiveBogStyle(resolved);
+  const spec = bogStyleSpec(resolved);
+  const C = BOG_APARTMENT.cellar;
   const {
     textureFromUrl,
     decoUrl,
     isLoaded,
     onLoaded,
-    clockSkyView,
-    farLayerTint,
-    gradientColourAt,
-    multiplyColour,
-    hex6,
-    shellLines,
     furniturePlatforms,
     furnitureBarriers,
     drawStampMarks,
-    INTERIOR,
-    HOME_OUTSIDE_FILL,
-    HOME_OUTSIDE_SKY,
     PHONE_HOME_MIN_VIEW_W,
-    APT_SKY_Z,
   } = deps;
   const texDeps = { textureFromUrl, isLoaded, onLoaded };
 
   const root = new PIXI.Container();
   root.sortableChildren = true;
-  root.label = 'bog-apartment-root';
+  root.label = `bog-apartment-root-${resolved}`;
 
-  // 1. Firebog / Shimla Mirch exterior sky, bottletree horizon, and open-air fall depth on the left.
-  const back = new PIXI.Container();
-  back.zIndex = -10;
-  back.sortableChildren = true;
-  const sky = new PIXI.Graphics();
-  sky.label = 'bog-apartment-sky';
-  sky.zIndex = APT_SKY_Z.sky;
-  const skyX0 = Math.min(A.sky.x0, A.air.left - 120);
-  const skyY1 = Math.max(A.sky.y1, A.height + A.air.depth + 200);
-  const horizonY = 540;
-  const paintSky = (look) => {
-    sky.clear();
-    const bands = look
-      ? skyBands(0, 0, A.sky.y0, horizonY).map((band, i, all) => ({
-        ...band,
-        color: gradientColourAt(look.stops, look.at, all.length > 1 ? i / (all.length - 1) : 0),
-      }))
-      : skyBands(A.sky.top, A.sky.bottom, A.sky.y0, horizonY);
-    for (const band of bands) sky.rect(skyX0, band.y, A.sky.x1 - skyX0, band.h).fill(band.color);
-    sky.rect(skyX0, horizonY, A.sky.x1 - skyX0, skyY1 - horizonY).fill(look ? look.stops[2] : A.sky.bottom);
-  };
-  paintSky(null);
-  back.addChild(sky);
+  // 1. Pitch-black subterranean Bottletree earth surround (ZERO outdoor sky or balcony).
+  const earth = new PIXI.Graphics();
+  earth.label = 'bog-earth-surround';
+  earth.zIndex = -10;
+  earth.rect(-600, -400, WORLD_W + 1200, WORLD_H + 900).fill(EARTH_COLOR);
+  root.addChild(earth);
 
-  const far = [];
-  const trackFar = (sprite, depth, base = 0xffffff) => {
-    const row = { sprite, depth, base, apply: (t) => { if (!sprite.destroyed) sprite.tint = multiplyColour(base, t); } };
-    far.push(row);
-    return sprite;
-  };
-  for (const h of A.horizon.hills) {
-    back.addChild(trackFar(makeDecoSprite(PIXI, decoUrl(h.sprite), { x: h.x, y: h.y, w: h.w, h: h.h, zIndex: APT_SKY_Z.mountains, label: 'bog-horizon-hill' }, texDeps), 1));
-  }
-  const deep = new PIXI.Graphics();
-  deep.rect(skyX0, 538, A.sky.x1 - skyX0, skyY1 - 538).fill(A.air.forestDeep);
-  deep.zIndex = APT_SKY_Z.forest;
-  back.addChild(deep);
-  far.push({ sprite: deep, depth: 0.6, base: 0xffffff, apply: (t) => { if (!deep.destroyed) deep.tint = t; } });
-  for (const row of A.air.pineRows) {
-    for (let x = skyX0 + 80; x < 540; x += 260) {
-      back.addChild(trackFar(makeDecoSprite(PIXI, decoUrl(A.horizon.rowSprite), { x, y: row.y, w: 290, h: 235, tint: row.tint, zIndex: APT_SKY_Z.forest }, texDeps), 0.48, row.tint));
-    }
-  }
-  for (const t of A.horizon.trees) {
-    back.addChild(trackFar(makeDecoSprite(PIXI, decoUrl(t.sprite), { x: t.x, y: t.y, w: t.w, h: t.h, zIndex: APT_SKY_Z.forest }, texDeps), 0.35));
-  }
+  // 2. Subterranean Root-Cellar Cavern (rounded earth opening, cave wall, mounds, roots, terraced platforms, ground).
+  const cellarWrap = new PIXI.Container();
+  cellarWrap.label = 'bog-root-cellar';
+  cellarWrap.sortableChildren = true;
+  cellarWrap.zIndex = -1;
 
-  const clockSky = clockSkyView(PIXI, back, {
-    starZ: APT_SKY_Z.stars,
-    meteorZ: APT_SKY_Z.meteors,
-    paint: paintSky,
-    tint: (look) => {
-      for (const piece of far) piece.apply(look ? farLayerTint(look.art, piece.depth) : 0xffffff);
-    },
-  });
+  const cellarInner = new PIXI.Container();
+  cellarInner.sortableChildren = true;
+  const m = spec.cellarMask;
+  const cellarMask = new PIXI.Graphics();
+  cellarMask.poly(roundedRectPoly(m.x, m.y, m.w, m.h, m.r)).fill(0xffffff);
+  cellarInner.mask = cellarMask;
+  cellarWrap.addChild(cellarInner, cellarMask);
 
-  // Solid hollow Bottletree shell behind the pods & cellar (zIndex APT_SKY_Z.wall = -97, cleanly above sky/stars/forest).
-  const treeShell = new PIXI.Graphics();
-  treeShell.label = 'bog-bottletree-shell';
-  treeShell.zIndex = APT_SKY_Z.wall;
-  // Curved outer Bottletree trunk mass enveloping both pods and descending cleanly into the subterranean earth.
-  treeShell.roundRect(452, 186, A.width + 900 - 452, skyY1 - 186, 130).fill(0x16110b);
-  treeShell.rect(580, A.sky.y0, A.width + 900 - 580, 320 - A.sky.y0).fill(0x16110b);
-  // Subtle Bottletree bark silhouette edge along the outer left trunk drop beneath the balcony (x 436..478).
-  treeShell.rect(436, 650, 44, skyY1 - 650).fill(A.air.wall);
-  for (let y = 700; y < skyY1 - 40; y += 84) {
-    treeShell.rect(436, y, 44, 6).fill(A.air.wallDark);
-  }
-  back.addChild(treeShell);
-  root.addChild(back);
-
-  // 2. Left Bottletree Canopy Balcony (wood deck at y=650 + rising timber railing along APARTMENT.ledge).
-  const balconyLayer = new PIXI.Container();
-  balconyLayer.label = 'bog-balcony';
-  balconyLayer.zIndex = -2;
-  // Support knees beneath the branch porch deck.
-  const supports = new PIXI.Graphics();
-  supports.poly([442, 666, 210, 666, 442, 770]).fill(0x3a2512).stroke({ width: 3, color: 0x24160a });
-  supports.rect(142, 646, 22, 44).fill(0x3a2512);
-  supports.rect(310, 646, 22, 48).fill(0x3a2512);
-  // Balcony timber railing posts & rail tracing APARTMENT.ledge (climbable / jumpable quick-exit edge).
-  const L = A.ledge;
-  for (let i = 0; i < L.length; i += 1) {
-    const [lx, ly] = L[i];
-    if (lx < 120) continue;
-    supports.rect(lx - 7, ly, 14, Math.max(24, A.balcony.y - ly + 10)).fill(0x4e341c).stroke({ width: 2, color: 0x2a1a0d });
-  }
-  for (let i = 1; i < L.length; i += 1) {
-    const [x1, y1] = L[i - 1];
-    const [x2, y2] = L[i];
-    if (x2 < 120) continue;
-    const sx = Math.max(126, x1);
-    const sy = sx === x1 ? y1 : y1 + ((y2 - y1) * (sx - x1)) / (x2 - x1);
-    supports.poly([sx - 4, sy - 4, x2 + 4, y2 - 4, x2 + 4, y2 + 12, sx - 4, sy + 12]).fill(0x6d4a29).stroke({ width: 2, color: 0x2f1d0e });
-  }
-  balconyLayer.addChild(supports);
-  // Horizontal wooden balcony floor planks aligned right under y = 650.
-  balconyLayer.addChild(
-    makeDecoSprite(PIXI, decoUrl(A.balcony.deckSprite), {
-      x: 345,
-      y: A.balcony.y + 42,
-      w: 446,
-      h: 52,
-      zIndex: 1,
-      label: 'bog-balcony-deck',
-    }, texDeps),
-  );
-  root.addChild(balconyLayer);
-
-  // 3. Subterranean Root-Cellar Garden (underneath the upstairs pods, y = 700..1260).
-  const cellarLayer = new PIXI.Container();
-  cellarLayer.label = 'bog-root-cellar';
-  cellarLayer.sortableChildren = true;
-  cellarLayer.zIndex = -1;
-
-  cellarLayer.addChild(
-    makeDecoSprite(PIXI, decoUrl(C.caveBg.sprite), {
-      x: C.caveBg.x,
-      y: C.caveBg.y,
-      w: C.caveBg.w,
-      h: C.caveBg.h,
-      zIndex: 0,
-      label: 'bog-cellar-cave',
-    }, texDeps),
-    makeDecoSprite(PIXI, decoUrl(C.dirtWall.sprite), {
-      x: C.dirtWall.x,
-      y: C.dirtWall.y,
-      w: C.dirtWall.w,
-      h: C.dirtWall.h,
-      alpha: 0.88,
-      zIndex: 1,
-      label: 'bog-cellar-dirt-wall',
-    }, texDeps),
+  cellarInner.addChild(
+    makeDecoSprite(
+      PIXI,
+      decoUrl(C.caveBg.sprite),
+      {
+        x: C.caveBg.x,
+        y: C.caveBg.y,
+        w: C.caveBg.w,
+        h: C.caveBg.h,
+        tint: 0x76614a,
+        zIndex: 0,
+        label: 'bog-cellar-cave',
+      },
+      texDeps,
+    ),
+    makeDecoSprite(
+      PIXI,
+      decoUrl(C.dirtWall.sprite),
+      {
+        x: C.dirtWall.x,
+        y: C.dirtWall.y,
+        w: C.dirtWall.w,
+        h: C.dirtWall.h,
+        tint: 0x5c4630,
+        alpha: 0.48,
+        zIndex: 1,
+        label: 'bog-cellar-dirt-wall',
+      },
+      texDeps,
+    ),
   );
 
-  // Hanging branches, vines, and bioluminescent bogwillow roots draping down from the pod undersides.
-  for (const r of C.roots) {
-    cellarLayer.addChild(
-      makeDecoSprite(PIXI, decoUrl(r.sprite), {
-        x: r.x,
-        y: r.y,
-        w: r.w,
-        h: r.h,
-        flip: r.flip,
-        zIndex: 2,
-        label: `bog-cellar-root-${r.sprite}`,
-      }, texDeps),
+  // Style 2: tall curved Bottletree trunk column inside the right cavern.
+  if (spec.bottletreeTrunk) {
+    const T = spec.bottletreeTrunk;
+    cellarInner.addChild(
+      makeDecoSprite(
+        PIXI,
+        decoUrl(T.sprite),
+        {
+          x: T.x,
+          y: T.y,
+          w: T.w,
+          h: T.h,
+          tint: 0x8c5a26,
+          zIndex: 2,
+          label: 'bog-cavern-bottletree',
+        },
+        texDeps,
+      ),
     );
   }
 
-  // Soft warm/green light pool on the subterranean cellar floor.
-  cellarLayer.addChild(
-    makeDecoSprite(PIXI, decoUrl(C.lightPool.sprite), {
-      x: C.lightPool.x,
-      y: C.lightPool.y,
-      w: C.lightPool.w,
-      h: C.lightPool.h,
-      alpha: 0.45,
-      zIndex: 3,
-      label: 'bog-cellar-light-pool',
-    }, texDeps),
-  );
+  // Earthy tree-base root mounds rising behind the subterranean dirt floor.
+  for (let i = 0; i < spec.mounds.length; i += 1) {
+    const md = spec.mounds[i];
+    cellarInner.addChild(
+      makeDecoSprite(
+        PIXI,
+        decoUrl(md.sprite),
+        {
+          x: md.x,
+          y: md.y,
+          w: md.w,
+          h: md.h,
+          tint: 0x8a6d30,
+          zIndex: 3,
+          label: `bog-cellar-mound-${i}`,
+        },
+        texDeps,
+      ),
+    );
+  }
 
-  // Walkable subterranean earthen floor slabs (flat top surface aligned with cellar.floorY = 1080).
+  // Dark ceiling silhouettes (tangled branches & stalactites framing the cavern roof).
+  for (let i = 0; i < spec.ceilingSilhouettes.length; i += 1) {
+    const cs = spec.ceilingSilhouettes[i];
+    cellarInner.addChild(
+      makeDecoSprite(
+        PIXI,
+        decoUrl(cs.sprite),
+        {
+          x: cs.x,
+          y: cs.y,
+          w: cs.w,
+          h: cs.h,
+          flip: cs.flip,
+          tint: 0x0d0a07,
+          zIndex: 4,
+          label: `bog-cellar-ceil-${i}`,
+        },
+        texDeps,
+      ),
+    );
+  }
+
+  // Glowing bioluminescent bogwillow clusters, hanging roots, and vine ropes.
+  for (let i = 0; i < spec.foliage.length; i += 1) {
+    const f = spec.foliage[i];
+    cellarInner.addChild(
+      makeDecoSprite(
+        PIXI,
+        decoUrl(f.sprite),
+        {
+          x: f.x,
+          y: f.y,
+          w: f.w,
+          h: f.h,
+          flip: f.flip,
+          zIndex: 5,
+          label: `bog-cellar-foliage-${f.sprite}-${i}`,
+        },
+        texDeps,
+      ),
+    );
+  }
+
+  // Jumpable terraced subterranean cave platforms (behind ladder segments).
+  for (const cp of spec.cavePlats) {
+    cellarInner.addChild(
+      makeDecoSprite(
+        PIXI,
+        decoUrl(cp.sprite),
+        {
+          x: cp.x,
+          y: cp.y,
+          w: cp.w,
+          h: cp.h,
+          zIndex: 6,
+          label: cp.id,
+        },
+        texDeps,
+      ),
+    );
+  }
+
+  // Walkable subterranean earthen floor slabs (flat walkable surface at y = 855).
   for (const g of C.ground) {
-    cellarLayer.addChild(
-      makeDecoSprite(PIXI, decoUrl(g.sprite), {
-        x: g.x,
-        y: g.y,
-        w: g.w,
-        h: g.h,
-        zIndex: 4,
-        label: `bog-cellar-ground-${g.sprite}`,
-      }, texDeps),
+    cellarInner.addChild(
+      makeDecoSprite(
+        PIXI,
+        decoUrl(g.sprite),
+        {
+          x: g.x,
+          y: g.y,
+          w: g.w,
+          h: g.h,
+          tint: g.tint,
+          alpha: g.alpha,
+          zIndex: 7,
+          label: `bog-cellar-ground-${g.sprite}`,
+        },
+        texDeps,
+      ),
     );
   }
 
-  // Raised wooden Firebog planter box framing Cultivation Spot 0 (x = 1020).
-  cellarLayer.addChild(
-    makeDecoSprite(PIXI, decoUrl(C.planter.sprite), {
-      x: C.planter.x,
-      y: C.planter.y,
-      w: C.planter.w,
-      h: C.planter.h,
-      zIndex: 5,
-      label: 'bog-cellar-planter',
-    }, texDeps),
-  );
+  // Ambient subterranean green sprouts tucked along the back soil edge (behind cultivation line).
+  for (let i = 0; i < C.plants.length; i += 1) {
+    const pl = C.plants[i];
+    cellarInner.addChild(
+      makeDecoSprite(
+        PIXI,
+        decoUrl(pl.sprite),
+        {
+          x: pl.x,
+          y: pl.y,
+          w: pl.w,
+          h: pl.h,
+          zIndex: 8,
+          label: `bog-cellar-plant-${i}`,
+        },
+        texDeps,
+      ),
+    );
+  }
 
-  // Deep subterranean earth skirt below the walkable slabs so no seam ever shows.
-  const cellarBase = new PIXI.Graphics();
-  cellarBase.rect(456, 1185, A.width + 600 - 456, A.air.depth + 260).fill(0x16110b);
-  cellarBase.zIndex = 6;
-  cellarLayer.addChild(cellarBase);
-  root.addChild(cellarLayer);
+  // Dark bottom stalagmite silhouette tips framing the bottom cavern edge.
+  for (let i = 0; i < C.stalagmites.length; i += 1) {
+    const st = C.stalagmites[i];
+    cellarInner.addChild(
+      makeDecoSprite(
+        PIXI,
+        decoUrl(st.sprite),
+        {
+          x: st.x,
+          y: st.y,
+          w: st.w,
+          h: st.h,
+          tint: EARTH_COLOR,
+          zIndex: 9,
+          label: `bog-cellar-stalagmite-${i}`,
+        },
+        texDeps,
+      ),
+    );
+  }
 
-  // 4. Upstairs Bottletree Pods (warm curved wood backgrounds).
+  root.addChild(cellarWrap);
+
+  // 3. Submarine Bottletree Pods (warm curved wood interiors).
   const podsBack = new PIXI.Container();
   podsBack.label = 'bog-pods-back';
+  podsBack.sortableChildren = true;
   podsBack.zIndex = 0;
-  for (const pod of A.pods) {
+  spec.pods.forEach((pod, idx) => {
     podsBack.addChild(
-      makeDecoSprite(PIXI, decoUrl(pod.bg), {
-        x: pod.x + pod.w / 2,
-        y: pod.y + pod.h,
-        w: pod.w,
-        h: pod.h,
-        label: `bog-pod-bg-${pod.id}`,
-      }, texDeps),
+      makeDecoSprite(
+        PIXI,
+        decoUrl(pod.bg),
+        {
+          x: pod.x + pod.w / 2,
+          y: pod.y + pod.h,
+          w: pod.w,
+          h: pod.h,
+          zIndex: idx * 2,
+          label: `bog-pod-bg-${pod.id}`,
+        },
+        texDeps,
+      ),
     );
-  }
+    // In Style 1 ('twin'), left pod frame sits cleanly behind the overlapping right pod background.
+    if (resolved === 'twin' && idx === 0) {
+      podsBack.addChild(
+        makeDecoSprite(
+          PIXI,
+          decoUrl(pod.frame),
+          {
+            x: pod.x + pod.w / 2,
+            y: pod.y + pod.h,
+            w: pod.w,
+            h: pod.h,
+            zIndex: idx * 2 + 1,
+            label: `bog-pod-frame-${pod.id}`,
+          },
+          texDeps,
+        ),
+      );
+    }
+  });
   root.addChild(podsBack);
 
-  // 5. Room style overlay + Decorate marks container (in room x from A.x0).
+  // 4. Custom Change Style overlay + lights + Decorate stamp marks container (in room x/y from spec.x0, spec.y0).
   const house = new PIXI.Container();
-  house.x = A.x0;
+  house.x = spec.x0;
+  house.y = spec.y0;
   house.zIndex = 1;
   const shell = new PIXI.Container();
   const marks = new PIXI.Graphics();
   house.addChild(shell, marks);
   root.addChild(house);
 
-  // 6. Pod architectural details drawn cleanly over custom wall/floor overlays:
-  //    rounded pod frames, open archway between Pod 1 & Pod 2, left balcony doorway arch,
-  //    windows + charms, hanging lanterns, and the climbable wooden ladder + floor hole!
+  // 5. Pod architectural decor (stump stairs, posts, shelves, rugs, charms, lanterns),
+  //    rounded submarine pod frames, ladder hole backs, and climbable ladder segments.
   const podsFront = new PIXI.Container();
   podsFront.label = 'bog-pods-details';
   podsFront.sortableChildren = true;
   podsFront.zIndex = 2;
 
-  // Rounded dark wood frames around both pods.
-  for (const pod of A.pods) {
+  // Interior pod decor sits cleanly inside the rounded pod frames.
+  for (const pod of spec.pods) {
+    for (const d of pod.decor) {
+      const spr = makeDecoSprite(
+        PIXI,
+        decoUrl(d.sprite),
+        {
+          x: d.x,
+          y: d.y,
+          w: d.w,
+          h: d.h,
+          flip: Boolean(d.flip),
+          zIndex: d.zIndex || 2,
+          label: d.label,
+        },
+        texDeps,
+      );
+      if (d.clipToPod) {
+        const clip = new PIXI.Graphics();
+        clip.poly(roundedRectPoly(pod.inner.x - 16, pod.inner.y - 12, pod.inner.w + 32, pod.inner.h + 24, pod.inner.r)).fill(0xffffff);
+        spr.mask = clip;
+        podsFront.addChild(clip);
+      }
+      podsFront.addChild(spr);
+    }
+  }
+
+  // Hanging Shimla Mirch lanterns.
+  for (const l of spec.lanterns) {
+    if (!l.sprite) continue;
     podsFront.addChild(
-      makeDecoSprite(PIXI, decoUrl(pod.frame), {
-        x: pod.x + pod.w / 2,
-        y: pod.y + pod.h - (pod.h - pod.frameH) / 2,
-        w: pod.frameW,
-        h: pod.frameH,
-        zIndex: 1,
-        label: `bog-pod-frame-${pod.id}`,
-      }, texDeps),
+      makeDecoSprite(
+        PIXI,
+        decoUrl(l.sprite),
+        {
+          x: l.x,
+          y: l.y + l.h / 2,
+          w: l.w,
+          h: l.h,
+          zIndex: 3,
+          label: `bog-lantern-${l.id}`,
+        },
+        texDeps,
+      ),
     );
   }
 
-  // Open interior wood passage connecting Pod 1 and Pod 2 so the avatar walks seamlessly between pods.
-  const passage = new PIXI.Graphics();
-  passage.label = 'bog-pod-passage';
-  passage.zIndex = 2;
-  // Curved Bottletree doorway arch across the seam (x 1138..1254, matching pod wall wood & floor olive).
-  passage.roundRect(1138, 424, 116, 158, 56).fill(0x553616);
-  passage.rect(1138, A.floorSeamY, 116, A.floorFrontY - A.floorSeamY - 12).fill(0x282315);
-  // Subtle wood-trim arch rim (fresh subpath via moveTo so no stray stroke connects from the rect).
-  passage.moveTo(1138, 480).arc(1196, 480, 58, Math.PI, 0).stroke({ width: 7, color: 0x261d11 });
-  // Left open doorway cut out onto the canopy balcony (flush with balcony deck y=650).
-  passage.roundRect(472, 434, 58, 218, 28).fill({ color: 0x999238, alpha: 0.24 });
-  passage.moveTo(472, 462).arc(501, 462, 29, Math.PI, 0).stroke({ width: 7, color: 0x2a2013 });
-  podsFront.addChild(passage);
-
-  // Windows and hanging Firebog charms on the pod back walls.
-  for (const win of A.windows) {
+  // Rounded dark submarine pod frames (`room_frame1a` / `room_frame4a`).
+  spec.pods.forEach((pod, idx) => {
+    if (resolved === 'twin' && idx === 0) return; // already layered cleanly behind right pod in podsBack
     podsFront.addChild(
-      makeDecoSprite(PIXI, decoUrl(win.sprite), {
-        x: win.x,
-        y: win.y + win.h / 2,
-        w: win.w,
-        h: win.h,
-        zIndex: 3,
-        label: `bog-window-${win.sprite}`,
-      }, texDeps),
+      makeDecoSprite(
+        PIXI,
+        decoUrl(pod.frame),
+        {
+          x: pod.x + pod.w / 2,
+          y: pod.y + pod.h,
+          w: pod.w,
+          h: pod.h,
+          zIndex: 4 + idx,
+          label: `bog-pod-frame-${pod.id}`,
+        },
+        texDeps,
+      ),
     );
-  }
+  });
 
-  // Hanging Shimla Mirch pod lanterns.
-  for (const l of A.lanterns) {
-    podsFront.addChild(
-      makeDecoSprite(PIXI, decoUrl(l.sprite), {
-        x: l.x,
-        y: l.y + l.h / 2,
-        w: l.w,
-        h: l.h,
-        zIndex: 4,
-        label: `bog-lantern-${l.id}`,
-      }, texDeps),
-    );
-  }
-
-  // Floor hole back rim and wooden ladder rungs in bgLayer; front lip cover + pod underside mask
+  // Ladder floor-hole back rims and wooden ladder rungs in bgLayer; front lip covers + pod underside aprons
   // are mounted in entityLayer above the climbing avatar via bogApartmentHoleForeground().
-  const lad = A.ladder;
-  podsFront.addChild(
-    makeDecoSprite(PIXI, decoUrl(lad.holeBack.sprite), {
-      x: lad.holeBack.x,
-      y: lad.holeBack.y,
-      w: lad.holeBack.w,
-      h: lad.holeBack.h,
-      zIndex: 4,
-      label: 'bog-ladder-hole-back',
-    }, texDeps),
-  );
-  for (let i = 0; i < lad.segments.length; i += 1) {
-    const seg = lad.segments[i];
+  spec.ladders.forEach((lad, lIdx) => {
     podsFront.addChild(
-      makeDecoSprite(PIXI, decoUrl(seg.sprite), {
-        x: seg.x,
-        y: seg.y,
-        w: seg.w,
-        h: seg.h,
-        zIndex: 5,
-        label: `bog-ladder-seg-${i}`,
-      }, texDeps),
+      makeDecoSprite(
+        PIXI,
+        decoUrl(lad.holeBack.sprite),
+        {
+          x: lad.holeBack.x,
+          y: lad.holeBack.y,
+          w: lad.holeBack.w,
+          h: lad.holeBack.h,
+          zIndex: 8,
+          label: lIdx === 0 ? 'bog-ladder-hole-back' : `bog-ladder-hole-back-${lIdx}`,
+        },
+        texDeps,
+      ),
     );
-  }
+    lad.segments.forEach((seg, sIdx) => {
+      podsFront.addChild(
+        makeDecoSprite(
+          PIXI,
+          decoUrl(seg.sprite),
+          {
+            x: seg.x,
+            y: seg.y,
+            w: seg.w,
+            h: seg.h,
+            zIndex: 9,
+            label: `bog-ladder-seg-${lIdx}-${sIdx}`,
+          },
+          texDeps,
+        ),
+      );
+    });
+  });
 
   root.addChild(podsFront);
 
   // Render pod styles & lights into `shell`.
-  const room = drawBogPodStyles(engine, root, shell, state, deps);
+  const room = drawBogPodStyles(engine, root, shell, state, deps, spec);
+
+  const shiftLines = (lines) => (spec.y0 ? lines.map((l) => ({ ...l, y1: l.y1 + spec.y0, y2: l.y2 + spec.y0 })) : lines);
+  const shiftBarriers = (bars) => (spec.y0 ? bars.map((b) => ({ ...b, y: b.y + spec.y0 })) : bars);
 
   root.room = room;
   root.shell = shell;
   root.marks = marks;
   root.house = house;
-  root.houseX = A.x0;
-  root.outsideX = A.wallLeft;
-  root.homePlace = 'balcony';
+  root.houseX = spec.x0;
+  root.houseY = spec.y0;
+  root.outsideX = 0;
+  root.homePlace = 'bog_cellar';
   root.homeInterior = true;
   root.nightInside = {
-    area: { l: A.wallLeft, t: A.roomTop, b: C.bottom },
-    polys: bogApartmentInsidePolys(),
+    area: { l: 0, t: 0, b: WORLD_H },
+    polys: bogApartmentInsidePolys(resolved),
   };
-  root.skyGradient = { top: hex6(A.sky.top), bottom: hex6(A.sky.bottom), ownStars: false };
-  root.setSkyLook = clockSky.setSkyLook;
-  root.skyLookNow = clockSky.skyLookNow;
-  root.meteorLayer = clockSky.meteorLayer;
-  root.updateParallax = (camX, camY, vpW, vpH, skyH = vpH) => clockSky.place(camX, camY, vpW, skyH);
-  root.skyTop = HOME_OUTSIDE_SKY;
-
-  root.worldH = A.height + A.air.depth;
-  root.worldLeft = A.air.left;
-  let out = false;
-  root.cameraLeftFor = (p) => {
-    out = bogApartmentOutside(p);
-    return bogApartmentCameraLeft(p);
-  };
-  Object.defineProperty(root, 'sourceWorldH', { get: () => (out ? undefined : A.height), configurable: true });
+  root.setSkyLook = () => {};
+  root.skyLookNow = () => null;
+  root.updateParallax = () => {};
+  root.worldH = WORLD_H;
+  root.worldLeft = 0;
+  root.cameraLeftFor = () => 0;
+  root.sourceWorldH = WORLD_H;
   root.phoneMinViewW = PHONE_HOME_MIN_VIEW_W;
 
   root.platformsScreen = [
-    ...bogApartmentFloorLines(A.floorY),
-    ...bogApartmentLedgeLines(),
-    ...shellLines({ ceilingY: INTERIOR.ceilingY }, A.x0, A.width),
-    ...furniturePlatforms(state, A.x0),
+    ...bogApartmentFloorLines(resolved),
+    ...bogApartmentCeilingLines(resolved),
+    ...shiftLines(furniturePlatforms(state, spec.x0)),
   ];
-  root.walls = bogApartmentClimbWalls();
-  root.barriers = [...bogApartmentWalls(), ...furnitureBarriers(state, A.x0, A.floorY)];
+  root.walls = bogApartmentClimbWalls(resolved);
+  root.barriers = [
+    ...bogApartmentWalls(resolved),
+    ...shiftBarriers(furnitureBarriers(state, spec.x0, spec.floorY)),
+  ];
   root.redraw = (preview = null) => {
     if (shell.destroyed) return false;
-    root.room = drawBogPodStyles(engine, root, shell, preview || state, deps);
+    root.room = drawBogPodStyles(engine, root, shell, preview || state, deps, spec);
     drawStampMarks(engine);
     return true;
   };
   root.apartment = true;
   root.bogApartment = true;
-  // Keep HOME_OUTSIDE_FILL referenced for external sky margins if needed.
-  root.outsideFill = HOME_OUTSIDE_FILL;
+  root.bogStyle = resolved;
+  root.outsideFill = EARTH_COLOR;
   return root;
 }
 
 /**
  * Build the owner's Froughtful Villa Bog Apartment scene (dispatched from homes-feature.js
- * when entering a claimed Froughtful Villa apartment or previewing with `&homeapt=bog`).
+ * when entering a claimed Froughtful Villa apartment or previewing with `&homeapt=bog|bog1|bog2|bog3`).
  */
 export function bogApartmentScene(engine, deps) {
   const {
@@ -1117,36 +1480,41 @@ export function bogApartmentScene(engine, deps) {
     addFurnitureLayers,
     renderFurniture,
     spawnCultivations,
-    balconyCult,
+    bogCellarCult,
     afterEnter,
+    bogOverride = null,
   } = deps;
-  const A = BOG_APARTMENT;
-  const background = bogApartmentBackground(engine, decor, deps);
+  const bogStyle = resolveBogStyle(decor, aptAt, bogOverride);
+  setActiveBogStyle(bogStyle);
+  const spec = bogStyleSpec(bogStyle);
+  const background = bogApartmentBackground(engine, decor, deps, bogStyle);
   let liveScene = null;
 
   return {
     tsid: APARTMENT_TSID,
     label: aptAt?.label || APARTMENT_ROOM_TEXT.fallbackLabel,
     hubName: aptAt?.hall || '',
-    width: A.width,
-    groundY: A.floorY,
+    width: BOG_APARTMENT.width,
+    groundY: spec.floorY,
     background,
     apartment: true,
     bogApartment: true,
+    bogStyle,
     spawnFor(opts = {}) {
       if (opts.arrive === 'exact' && Number.isFinite(opts.spawnX)) {
-        return Math.max(A.walkLeft, Math.min(A.walkRight, opts.spawnX));
+        return Math.max(BOG_APARTMENT.walkLeft, Math.min(BOG_APARTMENT.walkRight, opts.spawnX));
       }
       if (homeX(engine) != null) {
-        return Math.max(A.walkLeft, Math.min(A.walkRight, A.x0 + homeX(engine)));
+        return Math.max(BOG_APARTMENT.walkLeft, Math.min(BOG_APARTMENT.walkRight, spec.x0 + homeX(engine)));
       }
-      return A.arriveX;
+      return spec.arriveX;
     },
     spawnTargets() {
       liveScene = {
         room: 'interior',
         apartment: true,
         bogApartment: true,
+        bogStyle,
         background,
         furnitureLayer: null,
         furnitureFrontLayer: null,
@@ -1157,20 +1525,20 @@ export function bogApartmentScene(engine, deps) {
       resetLastWallX();
       setAptLive(true);
 
-      const door = bogApartmentDoorSprite(engine, deps);
+      const door = bogApartmentDoorSprite(engine, deps, bogStyle);
       engine.entityLayer.addChild(door);
-      // Foreground floor-hole lip & underside slab so the climbing avatar passes cleanly THROUGH the hole.
-      engine.entityLayer.addChild(bogApartmentHoleForeground(engine, deps));
+      // Foreground floor-hole covers & dark pod underside aprons so climbing avatars pass THROUGH every hole.
+      engine.entityLayer.addChild(bogApartmentHoleForeground(engine, deps, bogStyle));
       const target = engine.register({
         classId: 'apartment_door',
         featureId: HOMES_FEATURE_ID,
         label: APARTMENT_ROOM_TEXT.doorLabel,
         subtitle: APARTMENT_ROOM_TEXT.leaveTip(aptAt?.hall || aptAt?.label || 'Froughtful Villa Apartments'),
         sprite: door,
-        state: { room: 'apartment', bogApartment: true },
+        state: { room: 'apartment', bogApartment: true, bogStyle },
       });
 
-      const sw = bogApartmentSwitchSprite(engine);
+      const sw = bogApartmentSwitchSprite(engine, bogStyle);
       engine.entityLayer.addChild(sw);
       const bulbOn = decor?.bulb !== false;
       const switchTarget = engine.register({
@@ -1179,22 +1547,24 @@ export function bogApartmentScene(engine, deps) {
         label: BOG_APARTMENT_TEXT.switchLabel,
         subtitle: bulbOn ? BOG_APARTMENT_TEXT.switchOffTip : BOG_APARTMENT_TEXT.switchOnTip,
         sprite: sw,
-        state: { room: 'apartment', bogApartment: true },
+        state: { room: 'apartment', bogApartment: true, bogStyle },
       });
 
       clearRockTarget();
       return { door: target, lightSwitch: switchTarget };
     },
     enter() {
-      const layers = addFurnitureLayers(engine, A.x0);
+      const layers = addFurnitureLayers(engine, spec.x0, spec.y0);
       liveScene.furnitureLayer = layers.back;
       liveScene.furnitureFrontLayer = layers.front;
       renderFurniture(engine);
-      spawnCultivations(engine, balconyCult());
+      const cellar = bogCellarCult();
+      spawnCultivations(engine, cellar);
       afterEnter(engine);
       engine.setData?.('homeApartment', aptAt ? `${aptAt.street}:${aptAt.lot}` : 'in');
       engine.setData?.('homeApartmentKind', 'bog');
-      engine.setData?.('homeBalcony', balconyCult().items.map((r) => `${r.protoClass.replace('proto_', '')}@${r.rx}`).join(','));
+      engine.setData?.('homeBogStyle', bogStyle);
+      engine.setData?.('homeBogCellar', cellar.items.map((r) => `${r.protoClass.replace('proto_', '')}@${r.rx}`).join(','));
     },
   };
 }

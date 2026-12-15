@@ -828,6 +828,23 @@ export function listTextures(kind, { place = '', includeLab = false, labTier = 0
 /** Valid interior cross-section frame styles on a house room (Tier 3 unlocks andra & firebog). */
 export const DECOR_FRAME_STYLES = Object.freeze(['groddle', 'andra', 'firebog']);
 
+/** Valid Froughtful Villa Bog Apartment interior layouts (#1324 / I496). */
+export const BOG_APARTMENT_LAYOUTS = Object.freeze(['twin', 'stacked', 'grand']);
+
+/** Switch the owner's Froughtful Villa Bog Apartment layout ('twin' | 'stacked' | 'grand'). */
+export function setBogApartmentLayout(state, layout) {
+  if (!state || state.place !== 'apartment') {
+    return { ok: false, reason: 'not_apartment', msg: 'Bottletree apartment layouts apply to apartment rooms.' };
+  }
+  const key = String(layout || '').trim().toLowerCase();
+  if (!BOG_APARTMENT_LAYOUTS.includes(key)) {
+    return { ok: false, reason: 'unknown', msg: 'Unknown Bottletree apartment layout.' };
+  }
+  if (state.bogLayout === key) return { ok: false, reason: 'same', bogLayout: key };
+  state.bogLayout = key;
+  return { ok: true, bogLayout: key };
+}
+
 export function setHomeFrameStyle(state, style, { labTier = 0 } = {}) {
   if (!state || state.layout === 'tower' || state.place) return { ok: false, reason: 'not_house', msg: 'Interior frame styles apply to house rooms.' };
   const key = String(style || '').trim().toLowerCase();
@@ -1079,6 +1096,8 @@ export function normalizeHomeDecorState(seed = {}) {
     out.look = APT_LOOK;
     // #1315 (I484): apartment ceiling bulb wired to the wall switch (default on).
     out.bulb = seed?.bulb === false ? false : true;
+    // #1324 (I496): Froughtful Villa Bog Apartment interior layout choice ('twin' | 'stacked' | 'grand').
+    if (BOG_APARTMENT_LAYOUTS.includes(seed?.bogLayout)) out.bogLayout = seed.bogLayout;
   }
   if (!place && out.layout === 'house' && (seed?.frameStyle === 'andra' || seed?.frameStyle === 'firebog')) {
     out.frameStyle = seed.frameStyle;

@@ -21,9 +21,9 @@
  * or knocked off the line it stands on, nothing moves.
  */
 
-import { LAYOUT_NAME_MAX, LAYOUT_SLOTS, TILT_MAX, TILT_STEP, cleanLayoutName, cleanTilt, furnitureDef, furnitureSize, moveFurniture, normalizeLayouts, placedItem, snapPlacement } from './home-decor.js?v=082658c7';
+import { LAYOUT_NAME_MAX, LAYOUT_SLOTS, TILT_MAX, TILT_STEP, cleanLayoutName, cleanTilt, furnitureDef, furnitureSize, moveFurniture, normalizeLayouts, placedItem, snapPlacement } from './home-decor.js?v=2f1eaf40';
 import { isYardPiece } from './home-campfire.js?v=930df63c';
-import { FURNITURE_FIELDS, applySnapshot, snapshotRows } from './home-arrange.js?v=9b77482b';
+import { FURNITURE_FIELDS, applySnapshot, snapshotRows } from './home-arrange.js?v=c2cbab66';
 import { STEWARD_TEACHES } from './nudgery.js?v=721329e6';
 
 export { LAYOUT_NAME_MAX, LAYOUT_SLOTS, TILT_MAX, TILT_STEP, cleanTilt, normalizeLayouts };

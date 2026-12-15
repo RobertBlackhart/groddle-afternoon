@@ -76,7 +76,7 @@
 
 import { HOME_LIMITS } from './homes-catalog.js?v=de3498d9';
 import { HOUSE_RADIO_CLASS } from './house-radio.js?v=d9cb3c50';
-import { cultivationDef, listCultivationClasses } from './home-cultivation.js?v=85f07fec';
+import { cultivationDef, listCultivationClasses } from './home-cultivation.js?v=a561d823';
 import {
   INTERIOR,
   furnitureDef,
@@ -88,7 +88,7 @@ import {
   surfaceHeight,
   textureConfig,
   wallSlots,
-} from './home-decor.js?v=082658c7';
+} from './home-decor.js?v=2f1eaf40';
 import { cleanUpgradeId } from './furniture-upgrades.js?v=4d7fb06c';
 import { CABINETS, SDB_CLASS, SDB_COUNT_MAX, isCabinetClass, normalizeContents } from './home-storage.js?v=48442580';
 import { MACHINE_LABELS } from './machine-rooms.js?v=2d0999ab';
