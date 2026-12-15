@@ -24,7 +24,7 @@ import {
   shareReason,
 } from '../public/js/drops-mp.js?v=597196d9';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=36ae80ba';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=cd8a04f1';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=23d3f730';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

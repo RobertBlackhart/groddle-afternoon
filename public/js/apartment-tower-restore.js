@@ -473,6 +473,31 @@ export function applyTowerLobbyLook(street, restored) {
   return restored ? 'restored' : 'ruin';
 }
 
+/** Last-seen restored towers on multiplayer (localStorage memo, so a reload draws the clean tower on frame 1). */
+export const APT_RESTORED_MEMO_KEY = 'groddle.aptTowersRestored.v1';
+
+/** PURE: read the remembered set of restored tower ids from storage. */
+export function readRestoredMemo(storage) {
+  const out = new Set();
+  if (!storage?.getItem) return out;
+  try {
+    const raw = JSON.parse(storage.getItem(APT_RESTORED_MEMO_KEY) || '[]');
+    if (Array.isArray(raw)) {
+      for (const id of raw) if (TOWER_RESTORES[String(id)]) out.add(String(id));
+    }
+  } catch { /* ignore corrupt memo */ }
+  return out;
+}
+
+/** PURE: write the remembered set of restored tower ids to storage. */
+export function writeRestoredMemo(storage, ids) {
+  if (!storage?.setItem) return;
+  try {
+    const clean = [...new Set([...(ids || [])].map(String).filter((id) => TOWER_RESTORES[id]))].sort();
+    storage.setItem(APT_RESTORED_MEMO_KEY, JSON.stringify(clean));
+  } catch { /* quota or private mode */ }
+}
+
 /**
  * The QA switch (solo only, never saved): `?aptrestored=` all | 1 | gregarious | sabudana | a list, or none.
  * Returns the set of tower ids shown restored, or null for no override.

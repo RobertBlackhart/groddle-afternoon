@@ -22,6 +22,7 @@ import { HAS_PHP, PHP } from './php.js';
 import { after, before, describe, it } from 'node:test';
 import {
   APT_RESTORE_OPTION,
+  APT_RESTORED_MEMO_KEY,
   APT_TOWER_PROJECTS_SOLO,
   RESTORED_PIECES,
   TOWER_RESTORES,
@@ -30,15 +31,17 @@ import {
   applyTowerStreetLook,
   mergeTowerRestores,
   qaRestoredTowers,
+  readRestoredMemo,
   restoreForLobby,
   restoreForStreet,
   restoredTowerPieces,
+  writeRestoredMemo,
   onTowerProjects,
   setTowerProjects,
   towerProjectOn,
   towerProjectsFromPage,
   towerProjectsOn,
-} from '../public/js/apartment-tower-restore.js?v=638a2d3d';
+} from '../public/js/apartment-tower-restore.js?v=fde20a3f';
 import {
   appliedUpgrade,
   jobStatus,
@@ -50,12 +53,12 @@ import {
   upgradeFeatures,
   upgradeOption,
 } from '../public/js/street-jobs.js?v=6cfeac34';
-import { towerLook } from '../public/js/apartment-tower-look.js?v=c2bca466';
+import { towerLook } from '../public/js/apartment-tower-look.js?v=e7fefd1c';
 import { TOWERS } from '../public/js/tower-floors.js?v=8126f02d';
 import { applyWorld } from '../public/js/street-jobs-mp.js?v=96580fa5';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { obtainableItems } from '../tools/job-obtainable.mjs';
-import { apartmentTowerRestoreFeature } from '../public/js/features/apartment-tower-restore-feature.js?v=d93175d5';
+import { apartmentTowerRestoreFeature } from '../public/js/features/apartment-tower-restore-feature.js?v=213deefd';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
@@ -420,6 +423,73 @@ describe('the feature (features/apartment-tower-restore-feature.js), switched on
     assert.match(src('public/js/features/home-street-mp-feature.js'), /restored: engine\.query\?\.\('apartmentTowerRestored', apt\.tower\) === true/);
     const inv = read('tools/inventions/inventions.json').entries.find((e) => e.id === 'apt-tower-restore');
     assert.equal(inv.ruling, 'Austin 2026-12-12: make restoring the tower a street project');
+  });
+
+  it('draws the restored tower on frame 1 without flashing ruin (late realtimeClient bind + boot memo + project_world merge)', () => {
+    setTowerProjects([]);
+    let client = null;
+    const listeners = {};
+    const makeClient = (aptTowers) => ({
+      me: { aptTowers },
+      on(ev, fn) { (listeners[ev] ||= []).push(fn); },
+    });
+    const data = {};
+    const entered = [];
+    const engine = {
+      mode: 'multiplayer',
+      streetTsid: TOWER_RESTORES.gregarious.street,
+      player: { x: 1600, y: 800 },
+      param: () => null,
+      query: (hook) => (hook === 'realtimeClient' ? client : hook === 'streetUpgradeOn' ? APT_RESTORE_OPTION : null),
+      setData: (k, v) => { data[k] = v; },
+      enter: async (tsid) => { entered.push(tsid); return true; },
+    };
+    apartmentTowerRestoreFeature.init(engine);
+    client = makeClient(['gregarious']);
+    const s = street(TOWER_RESTORES.gregarious.street);
+    apartmentTowerRestoreFeature.prepareStreet(s, engine);
+    apartmentTowerRestoreFeature.onStreetEnter(s, engine);
+    assert.equal(towerProjectOn('gregarious'), true, 'prepareStreet bound realtimeClient and read c.me.aptTowers');
+    assert.equal(mg(s).decos.some((d) => d.sprite === 'apartment_exterior'), true, 'restored tower drawn on frame 1');
+    assert.equal(mg(s).decos.some((d) => /^abandoned_apt_/.test(d.sprite)), false, 'no ruin decos on frame 1');
+    assert.equal(data.aptTower, 'gregarious:restored');
+    assert.equal(apartmentTowerRestoreFeature.apartmentTowerShownRestored(TOWER_RESTORES.gregarious.street), true);
+    assert.equal(entered.length, 0, 'no flash rebuild needed');
+
+    const mem = new Map();
+    const fakeStorage = {
+      getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+      setItem: (k, v) => mem.set(k, String(v)),
+    };
+    writeRestoredMemo(fakeStorage, new Set(['gregarious', 'bogus']));
+    assert.deepEqual([...readRestoredMemo(fakeStorage)], ['gregarious']);
+    const prevLs = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: fakeStorage });
+    try {
+      setTowerProjects([]);
+      const bootClient = { me: null, on(ev, fn) { (listeners[ev] ||= []).push(fn); } };
+      const bootEngine = {
+        mode: 'multiplayer',
+        streetTsid: TOWER_RESTORES.gregarious.street,
+        param: () => null,
+        query: (hook) => (hook === 'realtimeClient' ? bootClient : null),
+        setData: (k, v) => { data[k] = v; },
+      };
+      apartmentTowerRestoreFeature.init(bootEngine);
+      const s2 = street(TOWER_RESTORES.gregarious.street);
+      apartmentTowerRestoreFeature.prepareStreet(s2, bootEngine);
+      assert.equal(mg(s2).decos.some((d) => d.sprite === 'apartment_exterior'), true, 'boot memo draws restored tower before hello/project_world');
+      assert.equal(apartmentTowerRestoreFeature.apartmentTowerShownRestored(TOWER_RESTORES.gregarious.street), true);
+    } finally {
+      if (prevLs) Object.defineProperty(globalThis, 'localStorage', prevLs);
+      else delete globalThis.localStorage;
+      setTowerProjects(ALL);
+    }
+
+    const jobsSrc = readFileSync(join(root, 'public/js/features/street-jobs-feature.js'), 'utf8');
+    assert.match(jobsSrc, /if \(Array\.isArray\(client\.me\?\.aptTowers\)\) setTowerProjects\(client\.me\.aptTowers\);[\s\S]*mergeTowerRestores\(catalog\)[\s\S]*applyWorld\(state, catalog, msg, offset\)/);
+    assert.match(jobsSrc, /apartmentTowerShownRestored/);
+    assert.ok(APT_RESTORED_MEMO_KEY);
   });
 });
 

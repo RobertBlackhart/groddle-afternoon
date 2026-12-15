@@ -197,7 +197,7 @@ import { applySoloScale, hopsFromStart, soloAmountsLine } from '../street-jobs-s
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=ed5f7987';
 import { sitePageWhere } from '../site-pages.js?v=9b3049cf';
 import { streetUpgradePayload, upgradeChangedHere } from '../street-upgrade-screen.js?v=d7cf39a2';
-import { mergeTowerRestores, onTowerProjects, restoreForJob, towerBoardSpot } from '../apartment-tower-restore.js?v=638a2d3d';
+import { mergeTowerRestores, onTowerProjects, restoreForJob, setTowerProjects, towerBoardSpot } from '../apartment-tower-restore.js?v=fde20a3f';
 
 export const STREET_JOBS_FEATURE_ID = 'street-jobs';
 const BOARD_CLASS = 'street_job_board';
@@ -1649,6 +1649,9 @@ function rebuildIfUpgraded(engine) {
   standing.upgrade = now;
   // Built while unknown, and nothing stands: it was built right (the archived street).
   if (was === now || (was == null && now === '')) return;
+  // Lane apttower: if the tower street was already drawn in its restored look from the boot memo,
+  // skip the redundant reload once project_world confirms it is restored.
+  if (was == null && now === 'restored' && engine?.query?.('apartmentTowerShownRestored', standing.tsid) === true) return;
   // StreetUpgradeView: an upgrade finished here by others while you stand on the street shows its screen
   // (inc_upgrades.js upgrades_move_players moved every player on it with change_type 'upgrade').
   pendingReload ||= { tsid: standing.tsid, x: engine.player?.x, y: engine.player?.y, quiet: true, upgraded: upgradeChangedHere(was, now) };
@@ -3082,9 +3085,12 @@ function createMp(engine, client) {
 
   client.on('msg:project_world', (msg) => {
     clock(msg);
+    // Ensure switched-on apartment towers from hello are merged into catalog BEFORE applyWorld filters built rows.
+    if (Array.isArray(client.me?.aptTowers)) setTowerProjects(client.me.aptTowers);
+    const towersChanged = mergeTowerRestores(catalog);
     // The hall upgrades join the board once the hello has turned the hall work on (it comes after the
     // catalog); a street that gained one is entered again so its board and giver stand.
-    if (mergeHalls(catalog) && worldKnown && !arrivalOwed) arrivalOwed = generation;
+    if ((mergeHalls(catalog) || towersChanged) && worldKnown && !arrivalOwed) arrivalOwed = generation;
     applyWorld(state, catalog, msg, offset);
     worldKnown = true;
     // #520: the street entered before the server's answer arrives now.

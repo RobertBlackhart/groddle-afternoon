@@ -36,7 +36,7 @@ import { hasFloorLineAt, restingStackYAt } from '../public/js/walk-surface.js?v=
 import { homeLiveParts, changedHomeKinds, homeLivePrints } from '../public/js/home-live.js?v=0d00d995';
 import { ownerStacksFor } from '../public/js/neighbours-mp.js?v=0f0d8149';
 import { STACK_FIELDS } from '../public/js/home-arrange.js?v=dcce77b0';
-import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=b46db8ff';
+import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=42aed59e';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

@@ -26,19 +26,36 @@ import {
   applyTowerStreetLook,
   isRestoredOption,
   qaRestoredTowers,
+  readRestoredMemo,
   restoreForLobby,
   restoreForStreet,
   setTowerProjects,
   towerProjectOn,
-} from '../apartment-tower-restore.js?v=638a2d3d';
+  writeRestoredMemo,
+} from '../apartment-tower-restore.js?v=fde20a3f';
 
 export const APT_TOWER_RESTORE_FEATURE_ID = 'apartment-tower-restore';
 
 const CHECK_MS = 1000;
 let engineRef = null;
-let shown = null; // { tsid, tower, restored, lobby }
+let shown = null; // { tsid, tower, restored, lobby, known, on }
 let checkAt = 0;
 let bound = null;
+let helloSeen = false;
+
+function memoStorage() {
+  try { return globalThis.localStorage || null; } catch { return null; }
+}
+
+function updateRestoredMemo(towerId, restored) {
+  const store = memoStorage();
+  if (!store) return;
+  const set = readRestoredMemo(store);
+  const had = set.has(towerId);
+  if (restored) set.add(towerId);
+  else set.delete(towerId);
+  if (set.has(towerId) !== had) writeRestoredMemo(store, set);
+}
 
 /** Online: the realtime server's hello says which towers' projects an administrator started (apt_towers.go), and a start is told to all. */
 function bind(engine) {
@@ -46,10 +63,18 @@ function bind(engine) {
   const c = engine.query?.('realtimeClient') || null;
   if (!c || bound === c) return;
   bound = c;
-  const follow = (me) => setTowerProjects(Array.isArray(me?.aptTowers) ? me.aptTowers : []);
+  const follow = (me) => {
+    helloSeen = true;
+    setTowerProjects(Array.isArray(me?.aptTowers) ? me.aptTowers : []);
+    checkAt = 0;
+  };
   c.on('hello', follow);
   // An administrator started a tower (the console's Apartment towers card): everyone online hears it.
-  c.on('msg:apt_towers', (msg) => setTowerProjects(Array.isArray(msg?.on) ? msg.on.map(String) : []));
+  c.on('msg:apt_towers', (msg) => {
+    helloSeen = true;
+    setTowerProjects(Array.isArray(msg?.on) ? msg.on.map(String) : []);
+    checkAt = 0;
+  });
   if (c.me) follow(c.me); // a hello that came before this feature bound
 }
 
@@ -62,11 +87,25 @@ function qaOverride(engine) {
 function restoredNow(engine, restore) {
   const qa = qaOverride(engine);
   if (qa) return qa.has(restore.tower);
+  bind(engine);
+  // Online before the realtime server's hello arrives (when a client exists): wait before declaring ruin.
+  if (engine?.mode === 'multiplayer' && bound && !helloSeen) return null;
   // Switched off: the ruin, whatever the world's word (as before the lane).
-  if (!towerProjectOn(restore.tower)) return false;
+  if (!towerProjectOn(restore.tower)) {
+    if (engine?.mode === 'multiplayer' && helloSeen) updateRestoredMemo(restore.tower, false);
+    return false;
+  }
   const on = engine?.query?.('streetUpgradeOn', restore.street);
   if (on == null) return null;
-  return isRestoredOption(on);
+  const restored = isRestoredOption(on);
+  if (engine?.mode === 'multiplayer' && helloSeen) updateRestoredMemo(restore.tower, restored);
+  return restored;
+}
+
+/** Boot hint online while hello/project_world are still in flight: last-seen restored state for this tower. */
+function restoredBootHint(engine, restore) {
+  if (engine?.mode !== 'multiplayer') return false;
+  return readRestoredMemo(memoStorage()).has(restore.tower);
 }
 
 /**
@@ -83,18 +122,21 @@ export const apartmentTowerRestoreFeature = {
 
   init(engine) {
     engineRef = engine;
+    bound = null;
+    helloSeen = false;
     bind(engine);
   },
 
   prepareStreet(street, engine) {
     engineRef = engine || engineRef;
+    bind(engineRef);
     shown = null;
     const onStreet = restoreForStreet(street?.tsid);
     const inLobby = onStreet ? null : restoreForLobby(street?.tsid);
     const restore = onStreet || inLobby;
     if (!restore) return;
     const known = restoredNow(engineRef, restore);
-    const restored = known === true;
+    const restored = known === true || (known == null && restoredBootHint(engineRef, restore));
     if (onStreet) applyTowerStreetLook(street, restored);
     else applyTowerLobbyLook(street, restored);
     shown = { tsid: street.tsid, tower: restore.tower, restored, lobby: Boolean(inLobby), known: known != null, on: towerProjectOn(restore.tower) };
@@ -107,29 +149,42 @@ export const apartmentTowerRestoreFeature = {
   },
 
   onTick(_dt, now, engine) {
+    // Bind as soon as realtimeFeature registers realtimeClient (features/index.js inits this feature before realtime).
+    bind(engine);
     if (!shown || now < checkAt) return;
     checkAt = now + CHECK_MS;
-    bind(engine);
     if (engine.streetTsid !== shown.tsid || engine.busy?.()) return;
     // A finish here reloads the lobby itself once its award closes (street-jobs-feature tickReload).
     if (typeof document !== 'undefined' && document.querySelector('#award-screen:not([hidden])')) return;
     const restore = TOWER_RESTORES[shown.tower];
     const on = towerProjectOn(shown.tower);
     const known = restoredNow(engine, restore);
-    // The switch changed (its board comes or goes), or in the lobby the world's word changed its look (the tower
-    // street's own is rebuilt by the street-jobs feature): build the place again where you stand, once.
-    const switched = on !== shown.on;
-    const relook = shown.lobby && known != null && known !== shown.restored;
-    if (!switched && !relook) return;
+    // Rebuild if the switch changed (board comes or goes), or if the authoritative look differs from what was drawn.
+    const switched = on !== shown.on && (!shown.restored || known !== true);
+    const relook = known != null && known !== shown.restored;
+    if (!switched && !relook) {
+      shown.on = on;
+      if (known != null) shown.known = true;
+      return;
+    }
     shown.on = on;
-    if (known != null) shown.restored = known;
+    if (known != null) {
+      shown.restored = known;
+      shown.known = true;
+    }
     rebuildHere(engine, shown);
+  },
+
+  /** Whether this feature already built `tsid` in its restored look (lets street-jobs skip a redundant boot reload). */
+  apartmentTowerShownRestored(tsid) {
+    return Boolean(shown && shown.tsid === String(tsid || '') && shown.restored);
   },
 
   /** The Home window's tower picture and the apartment mark: is this tower (js/tower-floors.js id) restored? */
   apartmentTowerRestored(towerId) {
     const restore = TOWER_RESTORES[String(towerId || '')];
     if (!restore) return null;
-    return restoredNow(engineRef, restore) === true;
+    const known = restoredNow(engineRef, restore);
+    return known === true || (known == null && restoredBootHint(engineRef, restore));
   },
 };

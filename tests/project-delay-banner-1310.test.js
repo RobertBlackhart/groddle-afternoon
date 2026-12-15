@@ -19,13 +19,13 @@ import {
   TOWER_RESTORES,
   mergeTowerRestores,
   setTowerProjects,
-} from '../public/js/apartment-tower-restore.js?v=638a2d3d';
+} from '../public/js/apartment-tower-restore.js?v=fde20a3f';
 import {
   phaseBaseCost,
   phaseRequirements,
   sharePercent,
 } from '../public/js/street-jobs.js?v=6cfeac34';
-import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=2b670fc1';
+import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=529b430b';
 import { createToolConditionState } from '../public/js/tools.js?v=154f4859';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
