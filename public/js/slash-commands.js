@@ -167,6 +167,7 @@ export const REMAKE_COMMANDS = Object.freeze({
   '/lie': 'Lie down on the nearest sofa or bed in reach.',
   '/nap': 'Nap on the nearest bed in reach.',
   '/stand': 'Get up.',
+  '/clothing': 'Switch to a saved clothing set without changing your face, hair, or skin (/clothing 1, /clothing save [name], or /clothing to list; /outfit also works).',
 });
 
 /**
@@ -216,6 +217,7 @@ export const COMMAND_HELP = Object.freeze([
   Object.freeze(['/lie', 'Lie down on a sofa or bed near you']),
   Object.freeze(['/nap', 'Take a nap on a bed near you']),
   Object.freeze(['/stand', 'Get up again']),
+  Object.freeze(['/clothing', 'Switch saved outfits (/clothing 1, or /clothing to list)']),
 ]);
 
 /** The commands players are shown: COMMAND_HELP without /hall while the hall work is held back (HALL_FEATURES). */
@@ -434,6 +436,12 @@ export function slashPlan(text, ctx = {}) {
       if (ctx.dead) return { command, say: SLASH_TEXT.dead };
       if (ctx.busy) return { command, say: SLASH_TEXT.busy };
       return { command, code: true };
+    }
+    case '/clothing':
+    case '/outfit': {
+      if (ctx.dead) return { command, say: SLASH_TEXT.dead };
+      if (ctx.busy) return { command, say: SLASH_TEXT.busy };
+      return { command, clothing: true };
     }
     case '/stuck': {
       if (ctx.dead) return { command, say: STUCK_TEXT.dead };

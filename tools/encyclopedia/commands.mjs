@@ -32,7 +32,7 @@ import {
   commandHelp,
   isCommandHelp,
   slashPlan,
-} from '../../public/js/slash-commands.js?v=404612d9';
+} from '../../public/js/slash-commands.js?v=2bc68b9c';
 import { GROUND_POSE, REST_ENERGY, SIT_LIE_TEXT, seatCommand } from '../../public/js/sit-lie.js?v=3feaafcc';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -192,6 +192,16 @@ export const COMMAND_MORE = Object.freeze({
       { say: 'Halls with an open house are on that list too', ok: () => says('js/slash-commands.js', 'the halls open to everyone are listed too') },
     ],
   },
+  '/clothing': {
+    p: [
+      'Type /clothing on its own to list your saved outfits, /clothing 1 (or a saved name) to change into one, or /clothing save [name] to save what you are wearing. /outfit works the same way.',
+      'Only your clothes change (hat, coat, shirt, dress, skirt, pants, and shoes). Your current face, hair, and skin stay as they are. Manage your saved outfits anytime in the Character builder (L).',
+    ],
+    facts: [
+      { say: '/outfit works the same way', ok: () => plan('/outfit', {})?.clothing === true && says('js/clothing-sets.js', 'clothing|outfit') },
+      { say: 'Only your clothes change', ok: () => says('js/clothing-sets.js', "['hat', 'coat', 'shirt', 'pants', 'dress', 'skirt', 'shoes']") },
+    ],
+  },
 });
 
 /** The commands the page shows: the game's list as players see it, never an administrator's. */
@@ -218,8 +228,8 @@ export function commandsGuide() {
     answer: 'Type a command at the start of a chat message, such as /home to go home or /stuck to get unstuck. Here is each one, and when it says no.',
     icon: 'item:bag_butler',
     // Lane hints (live chat 2026-12-13, how to sit with nothing to click): "sit down" and "sit on the ground" find /sit here.
-    words: 'chat commands command slash commands slash help stuck unstuck sit sitting down ground floor anywhere lie nap stand',
-    queries: ['chat commands', 'slash commands', 'commands', 'unstuck', 'sit down', 'sit on the ground'],
+    words: 'chat commands command slash commands slash help stuck unstuck sit sitting down ground floor anywhere lie nap stand clothing outfit outfits wardrobe',
+    queries: ['chat commands', 'slash commands', 'commands', 'unstuck', 'sit down', 'sit on the ground', 'clothing', 'outfit'],
     parts: [
       { h: 'How to use them', p: [
         'Start a chat message with the command and send it. It goes to the game, not to the street, so nobody else sees it.',

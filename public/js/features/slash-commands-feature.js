@@ -82,7 +82,7 @@ import { hellFeature } from './hell-feature.js?v=dddfcc05';
 import { locationEventsApi } from './location-events-feature.js?v=804b2ce9';
 import { towerApi } from './home-tower-feature.js?v=5c0a4be2';
 import { platformYAt, platformsScreen } from '../street-model.js?v=7d91398b';
-import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=404612d9';
+import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=2bc68b9c';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
 import { codeAllowed } from '../code-mode.js?v=e320fa2f';
 import { minnUrls } from '../minn-account.js?v=3da41bad';
@@ -547,6 +547,16 @@ export function runSlashCommand(engine, text, { typed = true } = {}) {
     const out = engine.query?.('codeCommand', engine);
     if (out?.line) activity(engine, out.line);
     last = `${plan.command}:${out ? (out.ok ? out.how : 'refused') : 'none'}`;
+  } else if (plan.clothing) {
+    // Saved clothing sets (features/clothing-sets-feature.js clothingCommand): /clothing and /outfit.
+    const out = engine.query?.('clothingCommand', text, engine);
+    if (out?.lines) {
+      showLocalLines(engine, out.lines);
+      lastLine = out.lines[0] || '';
+    } else if (out?.line) {
+      activity(engine, out.line);
+    }
+    last = `${plan.command}:${out ? (out.ok ? out.how : (out.how || 'refused')) : 'none'}`;
   } else if (plan.butler) {
     last = `${plan.command}:butler`;
     const rest = String(text || '').trim().replace(/^\/butler\b\s*/i, '');
