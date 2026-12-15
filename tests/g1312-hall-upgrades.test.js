@@ -24,7 +24,7 @@ import { isSharedJob, mergeHalls } from '../public/js/street-jobs-mp.js?v=aabe06
 import { jobStatus, normalizeStreetJobState } from '../public/js/street-jobs.js?v=6cfeac34';
 import { HALL_GARDEN_STREETS, isSharedGardenStreet } from '../public/js/shared-gardens.js?v=d2aa24f3';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=92064932';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=5c4df6f8';
 import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=ad074876';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

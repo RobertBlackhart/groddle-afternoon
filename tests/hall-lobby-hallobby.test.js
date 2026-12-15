@@ -63,7 +63,7 @@ import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.j
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7c882f48';
 import { furnitureSize, normalizeHomeDecorState, pieceArt, placeFurniture, platLineY, restY, standingSets } from '../public/js/home-decor.js?v=c8315cfa';
 import { HALL_DEMO_SPOTS, hallDemo, setHallDemo } from '../public/js/hall-demo.js?v=86a5ad6b';
-import { DEMO_DECOR, groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=aa9041ec';
+import { DEMO_DECOR, groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=9353d9a7';
 import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=ad074876';
 import { HALL_END_DOOR_SPEC, HALL_SIDE_WALL, HOUSE_END_DOOR_ART, hallEndDoorAt, hallEndWalls, hallSideWallFloorDy } from '../public/js/group-hall-style.js?v=d0fdbcb9';
 import { HALL_HUT_ART, hallHutAsHall, hallOwnBuildings } from '../public/js/group-hall-upgrades.js?v=1969944b';

@@ -32,7 +32,7 @@ import {
   setTowerProjects,
   towerProjectOn,
   writeRestoredMemo,
-} from '../apartment-tower-restore.js?v=fde20a3f';
+} from '../apartment-tower-restore.js?v=57550ca8';
 
 export const APT_TOWER_RESTORE_FEATURE_ID = 'apartment-tower-restore';
 

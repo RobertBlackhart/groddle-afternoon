@@ -64,7 +64,7 @@ import { routeGraph } from '../public/js/street-graph.js?v=ff2ae4b9';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=3fc2772d';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { hallUpgradeJobs } from '../public/js/group-hall-upgrades.js?v=1969944b';
-import { TOWER_RESTORES, TOWER_RESTORE_CLASSES, towerRestoreJob, towerRestoreUpgrade } from '../public/js/apartment-tower-restore.js?v=fde20a3f';
+import { TOWER_RESTORES, TOWER_RESTORE_CLASSES, towerRestoreJob, towerRestoreUpgrade } from '../public/js/apartment-tower-restore.js?v=57550ca8';
 import { TREE_CLASSES, TREE_STREET, treeJob } from '../public/js/glitchmas-tree.js?v=ba109f6b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -152,7 +152,7 @@ export function projectTable(catalog = JSON.parse(readFileSync(CATALOG, 'utf8'))
   const madeUpgrades = {};
   for (const r of Object.values(TOWER_RESTORES)) {
     if (catalog.jobs?.[r.jobId]) continue;
-    keep.push([r.jobId, towerRestoreJob(r), TOWER_RESTORE_CLASSES, [r.street, r.lobby]]);
+    keep.push([r.jobId, towerRestoreJob(r, { online: true }), TOWER_RESTORE_CLASSES, [r.street, r.lobby]]);
     madeUpgrades[r.street] = towerRestoreUpgrade(r);
   }
   keep.sort(([a], [b]) => (Number(a) - Number(b)) || a.localeCompare(b));

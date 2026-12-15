@@ -213,16 +213,28 @@ export const TOWER_RESTORE_CLASSES = Object.freeze({
     work('rat15', '2', 2, ['construction_tool'], null, 400, 11, 9, 1, 'hang', 'hung', 'Hang the new front door'),
   ]),
 });
-/** The phases in order, with Glitch's ten minutes between street-building phases (delay_seconds 600). */
+/** The phases in order, with Glitch's ten minutes between street-building phases (delay_seconds 600) in solo. */
 export const TOWER_RESTORE_PHASES = Object.freeze([
   Object.freeze({ classTsid: 'job_apt_tower_restore_1', order: 1, delaySeconds: 0, label: 'Clear Out the Tower' }),
   Object.freeze({ classTsid: 'job_apt_tower_restore_2', order: 2, delaySeconds: 600, label: 'Mend the Walls' }),
   Object.freeze({ classTsid: 'job_apt_tower_restore_3', order: 3, delaySeconds: 600, label: 'Hang the Doors and Windows' }),
 ]);
 
+/**
+ * Online pacing for community tower restorations (Austin 2026-12-15):
+ * - divisor 10 (5x larger than SOLO_DIVISOR 50) so whole-building asks aren't cleared in 1-2 clicks;
+ * - 8 hours (28,800 s) between phases so players across timezones can join across 1-2 days.
+ * Solo stays at SOLO_DIVISOR / 10-minute delays so an offline player is never stuck waiting.
+ */
+export const TOWER_RESTORE_ONLINE_DIVISOR = 10;
+export const TOWER_RESTORE_ONLINE_DELAY_SECONDS = 8 * 60 * 60;
+
+const isMultiplayerPage = () => globalThis?.GRODDLE_MODE === 'multiplayer';
+
 /** The project for one tower: a street upgrade of its street, offered there and in its lobby. */
-export function towerRestoreJob(restore) {
+export function towerRestoreJob(restore, opts = {}) {
   const r = typeof restore === 'string' ? TOWER_RESTORES[restore] : restore;
+  const online = opts?.online ?? isMultiplayerPage();
   return {
     kind: 'upgrade',
     street: r.street,
@@ -231,7 +243,11 @@ export function towerRestoreJob(restore) {
     hubId: r.hubId,
     title: `Restore ${r.label}`,
     desc: `We don't need to be living in such conditions. Our apartments need a cleanup! They've been neglected these past 14 years. Clear out the rubble, mend the walls and hang new doors and windows to help bring ${r.label} back like new.`,
-    phases: TOWER_RESTORE_PHASES.map((p) => ({ ...p })),
+    phases: TOWER_RESTORE_PHASES.map((p, i) => ({
+      ...p,
+      ...(online && i > 0 ? { delaySeconds: TOWER_RESTORE_ONLINE_DELAY_SECONDS } : {}),
+    })),
+    ...(online ? { divisor: TOWER_RESTORE_ONLINE_DIVISOR } : {}),
     made: APT_RESTORE_MADE,
     tower: r.tower,
     kindLabel: 'Tower Restoration',
@@ -323,7 +339,7 @@ setTowerProjects(towerProjectsFromPage());
  * byStreet, upgrades) and take the others out; `on` defaults to the switch. As often as asked; returns whether it
  * changed anything. Each is offered on its tower's street and in its lobby (both boards are the one project).
  */
-export function mergeTowerRestores(catalog, on = towerProjectsOn()) {
+export function mergeTowerRestores(catalog, on = towerProjectsOn(), opts = {}) {
   if (!catalog || typeof catalog !== 'object') return false;
   catalog.jobs ||= {};
   catalog.classes ||= {};
@@ -336,7 +352,7 @@ export function mergeTowerRestores(catalog, on = towerProjectsOn()) {
   for (const r of Object.values(TOWER_RESTORES)) {
     if (want.has(r.tower) && !merged.has(r.tower)) {
       for (const p of TOWER_RESTORE_PHASES) if (!catalog.classes[p.classTsid]) catalog.classes[p.classTsid] = JSON.parse(JSON.stringify(TOWER_RESTORE_CLASSES[p.classTsid]));
-      catalog.jobs[r.jobId] = towerRestoreJob(r);
+      catalog.jobs[r.jobId] = towerRestoreJob(r, opts);
       if (!catalog.upgrades[r.street]) catalog.upgrades[r.street] = towerRestoreUpgrade(r);
       for (const tsid of [r.street, r.lobby]) {
         const list = (catalog.byStreet[tsid] ||= []);

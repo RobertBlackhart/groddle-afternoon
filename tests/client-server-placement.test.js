@@ -24,7 +24,7 @@ import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsSho
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=dd61bc83';
 import { ecologyForStreet, estimatedAnimalRequests, gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, rockSpawnPlan, setStreetEcologyCatalog, shrinePlacementRequest, streetGardenBoxBeds, streetReservedSpots, treePlacementRequest } from '../public/js/street-ecology.js?v=64ac674a';
 import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=a23616dd';
-import { FEATURES } from '../public/js/features/index.js?v=70d044d4';
+import { FEATURES } from '../public/js/features/index.js?v=d735cbd4';
 import { streetGardenBeds } from '../public/js/garden.js?v=352e8321';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { partySpaceForStreet } from '../public/js/party-spaces.js?v=af80fcd3';

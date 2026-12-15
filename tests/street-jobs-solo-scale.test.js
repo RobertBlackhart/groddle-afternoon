@@ -28,7 +28,7 @@ import {
 } from '../public/js/street-jobs.js?v=6cfeac34';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { PROJECTS_TEXT } from '../public/js/projects-tracker.js?v=59ce7f0c';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=92064932';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=5c4df6f8';
 import { createToolConditionState } from '../public/js/tools.js?v=154f4859';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
@@ -280,7 +280,7 @@ describe('online is untouched', () => {
     const want = projectTable(rawCatalog());
     const cat = applySoloScale(applySoloScale(rawCatalog(), HOPS, true), HOPS, false);
     assert.deepEqual(projectTable(cat), want);
-    for (const row of Object.values(want.jobs)) if (row.kind !== 'hall') assert.equal(row.divisor, SOLO_DIVISOR);
+    for (const row of Object.values(want.jobs)) if (row.kind !== 'hall' && !row.tower) assert.equal(row.divisor, SOLO_DIVISOR);
   });
 
   describe('the feature puts the terms on in solo only', () => {

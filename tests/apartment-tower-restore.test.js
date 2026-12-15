@@ -27,6 +27,8 @@ import {
   RESTORED_PIECES,
   TOWER_RESTORES,
   TOWER_RESTORE_CLASSES,
+  TOWER_RESTORE_ONLINE_DELAY_SECONDS,
+  TOWER_RESTORE_ONLINE_DIVISOR,
   applyTowerLobbyLook,
   applyTowerStreetLook,
   mergeTowerRestores,
@@ -41,7 +43,7 @@ import {
   towerProjectOn,
   towerProjectsFromPage,
   towerProjectsOn,
-} from '../public/js/apartment-tower-restore.js?v=fde20a3f';
+} from '../public/js/apartment-tower-restore.js?v=57550ca8';
 import {
   appliedUpgrade,
   jobStatus,
@@ -53,12 +55,12 @@ import {
   upgradeFeatures,
   upgradeOption,
 } from '../public/js/street-jobs.js?v=6cfeac34';
-import { towerLook } from '../public/js/apartment-tower-look.js?v=e7fefd1c';
+import { towerLook } from '../public/js/apartment-tower-look.js?v=c8afc30c';
 import { TOWERS } from '../public/js/tower-floors.js?v=8126f02d';
 import { applyWorld } from '../public/js/street-jobs-mp.js?v=aabe06d8';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { obtainableItems } from '../tools/job-obtainable.mjs';
-import { apartmentTowerRestoreFeature } from '../public/js/features/apartment-tower-restore-feature.js?v=213deefd';
+import { apartmentTowerRestoreFeature } from '../public/js/features/apartment-tower-restore-feature.js?v=b22d7c0c';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
@@ -136,7 +138,22 @@ describe('switch control (Gregarious Towers open solo; Sabudana Drama dormant un
 
   it('the server learns its towers from the table, and the game hears the hello', () => {
     const t = projectTable(freshCatalog());
-    for (const r of Object.values(TOWER_RESTORES)) assert.equal(t.jobs[r.jobId].tower, r.tower);
+    for (const r of Object.values(TOWER_RESTORES)) {
+      assert.equal(t.jobs[r.jobId].tower, r.tower);
+      assert.equal(t.jobs[r.jobId].divisor, TOWER_RESTORE_ONLINE_DIVISOR);
+      assert.deepEqual(t.jobs[r.jobId].phases.map((p) => p.delay), [0, TOWER_RESTORE_ONLINE_DELAY_SECONDS, TOWER_RESTORE_ONLINE_DELAY_SECONDS]);
+    }
+    const onlineCat = freshCatalog();
+    mergeTowerRestores(onlineCat, ALL, { online: true });
+    for (const r of Object.values(TOWER_RESTORES)) {
+      const job = onlineCat.jobs[r.jobId];
+      assert.equal(job.divisor, 10);
+      assert.deepEqual(job.phases.map((p) => p.delaySeconds), [0, 28800, 28800]);
+      const reqs = Object.fromEntries(phaseRequirements(normalizeStreetJobState({ initialized: true }), onlineCat, r.jobId, 0).map((q) => [q.id, q.need]));
+      assert.equal(reqs.rat1, 60);
+      assert.equal(reqs.rat2, 100);
+      assert.equal(reqs.rat5, 6);
+    }
     const src = (p) => readFileSync(join(root, p), 'utf8');
     assert.match(src('public/js/realtime-client.js'), /aptTowers: Array\.isArray\(msg\.aptTowers\)/);
     assert.match(src('public/js/features/apartment-tower-restore-feature.js'), /c\.on\('hello', follow\)/);
@@ -269,11 +286,12 @@ describe('the restoration projects (js/apartment-tower-restore.js)', () => {
       assert.equal(row.kind, 'upgrade');
       assert.deepEqual(row.offer, [r.street, r.lobby].sort());
       assert.deepEqual(row.options, [APT_RESTORE_OPTION]);
-      assert.equal(row.divisor, 50);
+      assert.equal(row.divisor, TOWER_RESTORE_ONLINE_DIVISOR);
+      assert.deepEqual(row.phases.map((p) => p.delay), [0, TOWER_RESTORE_ONLINE_DELAY_SECONDS, TOWER_RESTORE_ONLINE_DELAY_SECONDS]);
       assert.ok(!row.built, 'starts as the ruin');
-      for (const p of row.phases) assert.ok(t.classes[`${p.c}/50`], p.c);
+      for (const p of row.phases) assert.ok(t.classes[`${p.c}/${TOWER_RESTORE_ONLINE_DIVISOR}`], p.c);
     }
-    assert.equal(t.classes['job_apt_tower_restore_1/50'].reqs.find((q) => q.id === 'rat2').need, 20);
+    assert.equal(t.classes[`job_apt_tower_restore_1/${TOWER_RESTORE_ONLINE_DIVISOR}`].reqs.find((q) => q.id === 'rat2').need, 100);
   });
 });
 
