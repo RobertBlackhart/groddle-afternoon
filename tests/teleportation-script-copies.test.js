@@ -45,7 +45,7 @@ import {
   scriptTitle,
   useScript,
 } from '../public/js/teleportation.js?v=3d5b8aa9';
-import { teleportationFeature as feature } from '../public/js/features/teleportation-feature.js?v=8f1a204e';
+import { teleportationFeature as feature } from '../public/js/features/teleportation-feature.js?v=6986abf9';
 import { cleanContents, createDroppedItemState, dropInventoryStack, pickupDroppedStack, placeDroppedBag } from '../public/js/world-items.js?v=8e1695c7';
 import { cabinetPut, cabinetTake, cleanHeldList, normalizeContents } from '../public/js/home-storage.js?v=82185125';
 import { normalizeGroundStack, normalizeItem } from '../public/js/drops-mp.js?v=a0d94f81';

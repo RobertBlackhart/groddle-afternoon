@@ -17,11 +17,11 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import '../public/js/features/index.js?v=7ab4c91c'; // the item catalog
+import '../public/js/features/index.js?v=2bf52de9'; // the item catalog
 import { ITEM_CATALOG, ensureItem } from '../public/js/inventory.js?v=222eac99';
-import { metaOf } from '../public/js/features/home-storage-feature.js?v=fb90a291';
+import { metaOf } from '../public/js/features/home-storage-feature.js?v=18865ff1';
 import { STORAGE_TEXT, cabinetPut, cabinetRefusal, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=82185125';
-import { ITEMS as JUJU_ITEMS } from '../public/js/quest-rooms/juju-camp.js?v=dae95c02';
+import { ITEMS as JUJU_ITEMS } from '../public/js/quest-rooms/juju-camp.js?v=1c7144a8';
 import { QUEST_ITEM_HOLDS, questHoldReason } from '../public/js/keepsakes.js?v=0e2e7d11';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=17257581';
 import { createQuestState } from '../public/js/quests.js?v=d3bbce4c';

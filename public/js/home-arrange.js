@@ -23,7 +23,7 @@
  */
 
 import { INTERIOR, furnitureDef, furnitureSize, moveFurniture, placedItem, placementRoom } from './home-decor.js?v=4da2abe3';
-import { cultivationDef, footprint, placementCheck } from './home-cultivation.js?v=0f8e1373';
+import { cultivationDef, footprint, placementCheck } from './home-cultivation.js?v=85f07fec';
 import { isYardPiece } from './home-campfire.js?v=2e76b26c';
 import { NUDGERY_1, NUDGERY_2, hasFineTouch } from './nudgery.js?v=721329e6';
 

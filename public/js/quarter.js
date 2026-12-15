@@ -69,10 +69,17 @@
  */
 
 import { TOWERS, towerFloorDoorSpots } from './tower-floors.js?v=8126f02d';
-import { doorPlateDigits } from './door-plate-art.js?v=5bedd30a';
-import { doorSaleArt } from './door-sign-art.js?v=3731d873';
+import { DOOR_PLATES, doorPlateDigits } from './door-plate-art.js?v=65132bed';
+import { doorSaleArt } from './door-sign-art.js?v=4d1e9a2f';
 import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, lotHouseName } from './lot-houses.js?v=e9af4677';
 import { QUARTER_LOT_HOUSES } from './quarter-lot-houses.js?v=61c9a363';
+import {
+  BOTTLETREE_APARTMENT_DOOR,
+  FROUGHTFUL_FEN_TSID,
+  FROUGHTFUL_VILLA_SPOTS,
+  FROUGHTFUL_VILLA_TEMPLATE_TSID,
+  FROUGHTFUL_VILLA_TSID,
+} from './bog-apartments.js?v=6b7f2f96';
 
 /**
  * Apartments (Austin 2026-11-29, his four picks): two of the five abandoned towers (js/tower-floors.js,
@@ -406,6 +413,33 @@ export const QUARTERS = Object.freeze([
   // Austin 2026-12-12: Sabudana's floor 1 is kept for a coffee shop, so it shows Coming soon (nobody ever bought there).
   apartmentQuarter({ id: 'SD', tower: 'sabudana', soon: [1] }),
   apartmentQuarter({ id: 'GT', tower: 'gregarious' }),
+  // Bog Apartments (Austin 2026-12-15, #1324 / #1328): Froughtful Villa Apartments in Shimla Mirch, a single-street
+  // hollow Bottletree built from Tiny Speck's archived SM Apartment 01 template (GCR18H2DTFS17FB), entered from
+  // Froughtful Fen's left Bottletree balcony.
+  Object.freeze({
+    id: 'FV',
+    name: 'Froughtful Villa Apartments',
+    style: 'apartment',
+    single: true,
+    tower: 'froughtful',
+    parent: FROUGHTFUL_FEN_TSID,
+    parentLabel: 'Froughtful Fen',
+    hubId: '63',
+    hubName: 'Shimla Mirch',
+    had: 'Froughtful Villa Apartments was a hollow Bottletree apartment building off Froughtful Fen in Shimla Mirch',
+    pol: APARTMENT_POL,
+    door: BOTTLETREE_APARTMENT_DOOR,
+    blocks: Object.freeze([
+      Object.freeze({
+        tsid: FROUGHTFUL_VILLA_TSID,
+        quarter: 'FV',
+        x: 1,
+        y: 1,
+        template: FROUGHTFUL_VILLA_TEMPLATE_TSID,
+        spots: FROUGHTFUL_VILLA_SPOTS,
+      }),
+    ]),
+  }),
 ]);
 
 /** Every block of every quarter, in the list's order (the server and site name none). */
@@ -588,8 +622,9 @@ export function lotLabel(lot, name = QUARTER.name) {
 /** The first block's lot numbers on its doors: 1105 .. 1195. */
 export const QUARTER_LOTS = Object.freeze(QUARTER_LOT_NUMBERS.map((n) => lotNumber(n)));
 
-/** A block's lot numbers (1205 .. 1295 for the 1200 block; 210 .. 240, 260 .. 290 for an apartment floor 2). */
+/** A block's lot numbers (1205 .. 1295 for the 1200 block; 210 .. 240, 260 .. 290 for an apartment floor 2; explicit spots for single-street Bog Apartments). */
 export function blockLots(block) {
+  if (Array.isArray(block?.spots)) return block.spots.map((s) => s.lot);
   const style = QUARTERS.find((q) => q.id === block?.quarter)?.style || 'normal';
   return (block.nums || QUARTER_LOT_NUMBERS).map((n) => lotNumber(n, block.x, block.y, style));
 }
@@ -893,6 +928,10 @@ export function quarterLots(template, block = QUARTER_BLOCKS[0]) {
  */
 export function apartmentLots(block) {
   const q = quarterOfBlock(block);
+  if (q?.single && Array.isArray(block?.spots)) {
+    const door = q.door || BOTTLETREE_APARTMENT_DOOR;
+    return block.spots.map((s) => ({ lot: s.lot, x: s.x, y: s.y, ground: s.ground, sprite: door.sprite, w: door.w, h: door.h }));
+  }
   const t = TOWERS.find((x) => x.id === q?.tower);
   const f = t?.floors.find((x) => x.n === block.y);
   if (!f) throw new Error(`${block?.tsid} is no apartment floor`);
@@ -907,27 +946,30 @@ export function apartmentLots(block) {
  * with its `sign` hidden: an owned door), the same door with its For Sale plaque over it
  * (`apt_sale_<lot>`, door-signs' For Sale file: features/quarter-feature.js hides it once the
  * apartment is claimed), and the number in the door's own digits on its plate (`apt_digit_<lot>_<i>`,
- * door-plates' files laid out as showNumber did). z: the doors 50.., the For Sale doors 62.., the
- * digits 74.. (the props in front of the wall start at 90).
+ * door-plates' files laid out as showNumber did). z: the doors zBase.., the For Sale doors zBase+12.., the
+ * digits zBase+24.. (default zBase 50; Bog Apartments pass zBase 14).
  */
-export function apartmentDoorDecos(at, k, { soon = false } = {}) {
-  const sx = at.w / APARTMENT_DOOR_STAGE.w;
-  const sy = at.h / APARTMENT_DOOR_STAGE.h;
+export function apartmentDoorDecos(at, k, { soon = false, zBase = 50 } = {}) {
+  const stage = DOOR_PLATES[at.sprite]?.stage;
+  const stageW = stage ? stage[0] : APARTMENT_DOOR_STAGE.w;
+  const stageH = stage ? stage[1] : APARTMENT_DOOR_STAGE.h;
+  const sx = at.w / stageW;
+  const sy = at.h / stageH;
   const left = at.x - at.w / 2;
   const top = at.y - at.h;
   const r = (v) => Math.round(v * 10) / 10;
   const sale = doorSaleArt(at.sprite);
   if (!sale) throw new Error(`${at.sprite} has no For Sale art (tools/deco-pipeline/door-signs.py)`);
   const out = [
-    { sprite: at.sprite, x: at.x, y: at.y, w: at.w, h: at.h, z: 50 + k, r: 0, id: `apt_door_${at.lot}` },
+    { sprite: at.sprite, x: at.x, y: at.y, w: at.w, h: at.h, z: zBase + k, r: 0, id: `apt_door_${at.lot}` },
     // A floor kept for something new (Austin 2026-12-12): no For Sale plaque; Tiny Speck's taped Coming Soon note
     // (jethimadh_tower_sign_comingsoon, CC0, as Jethimadh's tower streets tape it up) where the plaque hangs.
     soon
-      ? { sprite: SOON_NOTE.sprite, x: r(at.x + SOON_NOTE.dx * sx), y: r(top + SOON_NOTE.bottom * sy), w: SOON_NOTE.w, h: SOON_NOTE.h, z: 62 + k, r: 0, id: `apt_soon_${at.lot}` }
-      : { sprite: `${at.sprite}__forsale`, src: sale, x: at.x, y: at.y, w: at.w, h: at.h, z: 62 + k, r: 0, id: `apt_sale_${at.lot}` },
+      ? { sprite: SOON_NOTE.sprite, x: r(at.x + SOON_NOTE.dx * sx), y: r(top + SOON_NOTE.bottom * sy), w: SOON_NOTE.w, h: SOON_NOTE.h, z: zBase + 12 + k, r: 0, id: `apt_soon_${at.lot}` }
+      : { sprite: `${at.sprite}__forsale`, src: sale, x: at.x, y: at.y, w: at.w, h: at.h, z: zBase + 12 + k, r: 0, id: `apt_sale_${at.lot}` },
   ];
   for (const [i, g] of doorPlateDigits(at.sprite, at.lot).entries()) {
-    out.push({ sprite: `${at.sprite}__digit${g.digit}`, src: g.file, x: r(left + (g.x + g.w / 2) * sx), y: r(top + (g.y + g.h) * sy), w: r(g.w * sx), h: r(g.h * sy), z: 74 + k, r: 0, id: `apt_digit_${at.lot}_${i}` });
+    out.push({ sprite: `${at.sprite}__digit${g.digit}`, src: g.file, x: r(left + (g.x + g.w / 2) * sx), y: r(top + (g.y + g.h) * sy), w: r(g.w * sx), h: r(g.h * sy), z: zBase + 24 + k, r: 0, id: `apt_digit_${at.lot}_${i}` });
   }
   return out;
 }
@@ -940,7 +982,7 @@ export function apartmentQuarterField(floorTsid) {
   const block = blockOf(floorTsid);
   const q = quarterOfBlock(block);
   if (!block || q?.style !== 'apartment') return null;
-  return { ...quarterInfo(q), block: { x: block.x, y: block.y }, parent: q.parent, ...quarterPriceField(q), ...(block.soon ? { soon: true } : {}), lots: apartmentLots(block) };
+  return { ...quarterInfo(q), block: { x: block.x, y: block.y }, parent: q.parent, ...quarterPriceField(q), ...(q.single ? { single: true } : {}), ...(block.soon ? { soon: true } : {}), lots: apartmentLots(block) };
 }
 
 /** A block's price as its street JSON carries it: { price, pol } (the pol type cited, QUARTER_POL / APARTMENT_POL). */

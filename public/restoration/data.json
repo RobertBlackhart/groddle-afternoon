@@ -93,7 +93,7 @@
    "group": "world",
    "name": "Original streets",
    "status": "source",
-   "blurb": "All 1,422 archived streets with their real geometry, layered art, parallax, colour grading and signposts.",
+   "blurb": "All 1,423 archived streets with their real geometry, layered art, parallax, colour grading and signposts.",
    "multiplayer": null,
    "spot": "signpost",
    "evidence": [
@@ -2378,7 +2378,7 @@
   }
  },
  "streets": {
-  "imported": 1422,
+  "imported": 1423,
   "onMaps": 3295,
   "onMapsImported": 1368,
   "hubs": 60
@@ -2856,9 +2856,79 @@
   "deployed": "2026-12-14"
  },
  "git": {
-  "commits": 6930,
+  "commits": 6953,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-14",
+    "kind": "fix",
+    "text": "03:05 bug fixes (#1325, #1326, #1327) and approved calls (#1263, #1323A, #1318, #1320, project cap)"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "new",
+    "text": "Saved outfits (clothing-only sets) and /clothing slash command"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "new",
+    "text": "Custom Tigger tortoiseshell skin for the Staff Pet Cat"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "new",
+    "text": "Wire full 5-tier Testers' Lab ladder (26/100/250/500/1000 pts)"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "new",
+    "text": "Restore Vicar's Peak Banana and Ix-style Braised Meat spawners (#1319, I488)"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "new",
+    "text": "Build The Testers' Lab (>25 pt dark-room lab, extra styles, prototypes, toys, and keepsakes)"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "fix",
+    "text": "Treehouse yard bounds, Encyclopedia card frames, Summer's Day quoin limit, and home pet names (#1317, #1320, #1321, #1323)"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "improve",
+    "text": "ground the apartment doorway and interior walk path"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "new",
+    "text": "extend ceiling lights and wall switch to live apartment hallways (#1315)"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "new",
+    "text": "enable Painting, add home style library, guard floor drops, and animate apartment switch (#1312, #1316, #1305, #1315)"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "improve",
+    "text": "keep exact Sloth busy speech and follow up with Knocker hint (#1295)"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "improve",
+    "text": "show top phase-delay banner and multi-phase upgrade overall share (#1310)"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "new",
+    "text": "restore Glitch Buzzed and Smashed Snap blur filter (#1307)"
+   },
+   {
+    "date": "2026-12-14",
+    "kind": "improve",
+    "text": "name the group in Group Hall goals toasts and verify hall mail subjects (#1308)"
+   },
    {
     "date": "2026-12-14",
     "kind": "fix",
@@ -2908,79 +2978,9 @@
     "date": "2026-12-14",
     "kind": "improve",
     "text": "Hide per-route Shortest / Streets only toggle when both routes match (#1249)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "new",
-    "text": "Open Gregarious Towers cleanup project in solo and add 14-year cleanup note"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "fix",
-    "text": "Prevent concurrent save PUT pileups on slow links and abort timed-out reload handoffs"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "new",
-    "text": "Add per-route Shortest / Streets only toggle in expanded route preview (#1249)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "fix",
-    "text": "Dip the treehouse walk path onto the left doorway porch"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "new",
-    "text": "Move bags and gift boxes forward and back on house floors (I468)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "fix",
-    "text": "Stop street extensions slicing copied upper-tier ledges at the clip edge (#1297)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "improve",
-    "text": "Add 2x custom avatar bake tier for DPR <= 2.25 (Wave 2.2a)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "improve",
-    "text": "Bake static GPS door and signpost route glows into single textures (Wave 2.3)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "improve",
-    "text": "Cut idle GC churn, sleep off-screen animations, cap 60 Hz and pause hidden tabs (Wave 2.5)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "new",
-    "text": "Add Wardrobe search aliases for Santa, Glitchmas, and seasonal items (#1296)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "new",
-    "text": "Auto-open Set Price after stocking an empty unpriced Group Hall shop box (#1298)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "fix",
-    "text": "Restore refused IM drafts and keep local notes on Earlier messages (#1298)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "new",
-    "text": "Hand off profile IM links via BroadcastChannel and add /im command (#1298)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "new",
-    "text": "Add Calendar row and matching outline icon to the Modern Menu"
    }
   ]
  },
- "tests": 2451,
+ "tests": 2459,
  "generatedAt": "2026-12-14"
 }

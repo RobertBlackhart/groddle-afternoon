@@ -12,7 +12,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FELT } from '../../public/js/quest-rooms/color-unblocking.js?v=d45f5918';
+import { FELT } from '../../public/js/quest-rooms/color-unblocking.js?v=fc676f26';
 import { WRIZZARDS_NEEDED } from '../../public/js/quest-rooms/rube-yard.js?v=7bdbb83a';
 import { SEEKER_SHINY_HINT } from '../../public/js/item-transforms.js?v=8f50d2f6';
 import { QUEST_ROOMS } from '../../public/js/quest-rooms/catalog.js?v=c1d5dc9c';

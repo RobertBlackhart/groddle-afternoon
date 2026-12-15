@@ -101,6 +101,17 @@ import {
   interrogationStreet,
 } from '../public/js/interrogation-room.js?v=f621c3b9';
 import { BDAY_ARRIVE, BDAY_TSID, birthdayIndexEntry, birthdayStreet } from '../public/js/birthday-party.js?v=2505079e';
+import {
+  BOG_DOOR_Z_BASE,
+  FROUGHTFUL_FEN_ENTRY,
+  FROUGHTFUL_FEN_TSID,
+  FROUGHTFUL_VILLA_ARRIVE,
+  FROUGHTFUL_VILLA_TEMPLATE_TSID,
+  FROUGHTFUL_VILLA_TSID,
+  froughtfulFenEntry,
+  froughtfulVillaIndexEntry,
+  froughtfulVillaStreet,
+} from '../public/js/bog-apartments.js?v=6b7f2f96';
 import { TESTER_LAB_ARRIVE, TESTER_LAB_TSID, testerLabIndexEntry, testerLabStreet } from '../public/js/tester-lab.js?v=1a28ad7b';
 import {
   EZ_COOKIN_TSID,
@@ -115,13 +126,15 @@ import {
 import {
   QUARTERS,
   QUARTER_PARENT_SIGN_ID,
+  apartmentDoorDecos,
+  apartmentQuarterField,
   composeBlockBase,
   groundYAt,
   quarterIndexEntry,
   quarterLotHousesFrom,
   quarterSignpost,
   quarterStreet,
-} from '../public/js/quarter.js?v=0311cae8';
+} from '../public/js/quarter.js?v=5a352176';
 import { HALL_STREET_JOBS, groupHallIndexEntry, groupHallStreet } from '../public/js/group-hall-street.js?v=65d1a9e3';
 import { HALL_ROOM_ARRIVE, HALL_ROOM_TEMPLATE_TSID, HUT_DOOR, HUT_DOOR_STEP, hallRoomIndexEntry, hallRoomStreet, hutDoor } from '../public/js/group-hall-room.js?v=0122be10';
 import { composeTemplateStreet, walkY } from '../public/js/group-hall-template.js?v=fca00d48';
@@ -388,6 +401,30 @@ for (const quarter of QUARTERS) {
   parent.signposts = [...parent.signposts.filter((p) => p.id !== QUARTER_PARENT_SIGN_ID), sign];
   parent.stats.signpostCount = parent.signposts.length;
   put(`${quarter.parent}.json`, `${JSON.stringify(parent)}\n`);
+}
+
+// Bog Apartments (Austin 2026-12-15, #1324 / #1328): Froughtful Villa Apartments in Shimla Mirch (GQF0100000001),
+// built from Tiny Speck's archived SM Apartment 01 template (GCR18H2DTFS17FB), entered from Froughtful Fen's
+// left Bottletree balcony (GTJ103U2KJK1BLG).
+{
+  const fen = read(`${FROUGHTFUL_FEN_TSID}.json`);
+  const fenArrive = arrivalInTarget(fen, FROUGHTFUL_FEN_ENTRY.door.x, FROUGHTFUL_FEN_ENTRY.door.y - 4);
+  if (!fenArrive?.snapped) throw new Error('no floor on Froughtful Fen left Bottletree balcony');
+  const template = read(`${FROUGHTFUL_VILLA_TEMPLATE_TSID}.json`);
+  const quarter = apartmentQuarterField(FROUGHTFUL_VILLA_TSID);
+  if (!quarter) throw new Error(`no apartment quarter for ${FROUGHTFUL_VILLA_TSID}`);
+  const doorDecos = quarter.lots.flatMap((at, k) => apartmentDoorDecos(at, k, { zBase: BOG_DOOR_Z_BASE }));
+  const villa = froughtfulVillaStreet(template, { fenArrive: { x: fenArrive.x, y: fenArrive.y }, quarter, doorDecos });
+  const villaArrive = arrivalInTarget(villa, FROUGHTFUL_VILLA_ARRIVE.x, FROUGHTFUL_VILLA_ARRIVE.y - 4);
+  if (!villaArrive?.snapped) throw new Error('no floor inside Froughtful Villa Apartments');
+  for (const spot of quarter.lots) {
+    const at = arrivalInTarget(villa, spot.x, spot.ground - 4);
+    if (!at?.snapped) throw new Error(`no floor at Froughtful Villa Apartments ${spot.lot}`);
+  }
+  put(`${FROUGHTFUL_VILLA_TSID}.json`, `${JSON.stringify(villa)}\n`);
+  indexRow(FROUGHTFUL_VILLA_TSID, froughtfulVillaIndexEntry(villa));
+  const fenOut = froughtfulFenEntry(fen, { villaArrive: { x: villaArrive.x, y: villaArrive.y } });
+  put(`${FROUGHTFUL_FEN_TSID}.json`, `${JSON.stringify(fenOut)}\n`);
 }
 
 // G1312: the built Group Halls (Archimedes Acres's, job 692; Doon Way's, job 697; the eight laid from a

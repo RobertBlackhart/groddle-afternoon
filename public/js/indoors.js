@@ -31,7 +31,7 @@
  */
 
 import { HOME_PLACES, NO_SKY_HUBS } from './sky-clock.js?v=71c400e9';
-import { apartmentQuarterAt } from './quarter.js?v=0311cae8';
+import { apartmentQuarterAt } from './quarter.js?v=5a352176';
 import { isEnchantedForest } from './enchanted-forests.js?v=f280df86';
 import { isCarTsid, stationByTsid } from './subway.js?v=132d381e';
 import { UNDERGROUND_STREETS } from './underground-streets.js?v=c4371b63';

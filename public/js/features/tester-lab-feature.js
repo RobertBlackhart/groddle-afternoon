@@ -18,7 +18,7 @@
 import { addItem, ensureItem } from '../inventory.js?v=222eac99';
 import { textureFromUrl } from '../textures.js?v=62457266';
 import { standOnFeet } from '../sprite-feet.js?v=facad6ab';
-import { sceneAnim } from '../deco-anim.js?v=3d37552b';
+import { sceneAnim } from '../deco-anim.js?v=4a2182d2';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
 import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=127fbcfb';

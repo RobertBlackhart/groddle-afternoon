@@ -16,7 +16,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DOOR_SALE_ART, doorSaleArt } from '../public/js/door-sign-art.js?v=3731d873';
+import { DOOR_SALE_ART, doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
 import { NEIGHBOURS } from '../public/js/neighbours.js?v=13f35acd';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');

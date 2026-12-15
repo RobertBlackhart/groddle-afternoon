@@ -257,7 +257,7 @@ import {
   removeCultivation,
   removeDropTable,
   towerItem,
-} from '../home-cultivation.js?v=0f8e1373';
+} from '../home-cultivation.js?v=85f07fec';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 // Ours (Austin 2026-12-12, simplified Nudgery plan): undo, redo and the readout for everyone; the grid,
 // guides, nudging and swapping with Nudgery II (js/home-arrange.js, js/nudgery.js, js/home-arrange-ui.js).
@@ -291,7 +291,7 @@ import {
   swapFurniture,
   swapTargetAt,
   toggleGrid,
-} from '../home-arrange.js?v=20ad8c22';
+} from '../home-arrange.js?v=e364ef4e';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { FINE_TOUCH_TEACHES, STEWARD_TEACHES, hasFineTouch, hasSteward } from '../nudgery.js?v=721329e6';
 // Ours (Austin 2026-12-12, simplified Nudgery plan): Nudgery III, Steward's tools in Decorate (js/home-steward.js).
@@ -313,7 +313,7 @@ import {
   tiltFurniture,
   togglePick,
   useLayout,
-} from '../home-steward.js?v=b869cf2e';
+} from '../home-steward.js?v=6df59e46';
 import { drawArrangeGrid, drawArrangeGuides, nudgePad, isTouchUi } from '../home-arrange-ui.js?v=e6491a8d';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
@@ -328,13 +328,13 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=07724d8a';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=88fd783a';
 import { fadeInNewNear } from '../poof-fade.js?v=6286d972';
-import { projectApi } from './street-jobs-feature.js?v=d440a3af';
+import { projectApi } from './street-jobs-feature.js?v=87f2b26c';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=28f3658f';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=e57949f2';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=97e81766';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=a9fe97ec';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=925f1836';
 import { renderHomeLocation } from '../home-shot-render.js?v=98fddaad';
-import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=44d29109';
+import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=2340558d';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=dd6f39c8';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=a68c2f7b';
@@ -373,7 +373,7 @@ import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurni
 import { attachHouseFlames, houseFlamesState, tickHouseFlames } from '../house-flames.js?v=c0cbb411';
 import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=bdb23c9e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=950c8816';
-import { oneArmSignpost } from '../street-render.js?v=a269a04f';
+import { oneArmSignpost } from '../street-render.js?v=8d70bbab';
 import { ROCK_CATALOG } from '../mining.js?v=cfbdcb80';
 import { itemBaseCost } from '../vendor.js?v=6377f256';
 import {
@@ -393,7 +393,7 @@ import {
   ROCK_VERB_IDS,
 } from '../magic-rock-home.js?v=11f070be';
 import { getGameDayKey } from '../game-day.js?v=8e8f5691';
-import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=9be75713';
+import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=dcac08f6';
 import { pickFront } from '../pick.js?v=b0673386';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor, effectiveYCamOffset } from '../movement.js?v=e06f4800';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=a64bdda6';
@@ -443,15 +443,16 @@ import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownS
 import { TESTER_LAB_FRAME_STYLES, testerLabUnlockedTier } from '../tester-lab.js?v=1a28ad7b';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=aefad180';
 import { YARD_WALL_DX } from '../yard-wander.js?v=1e61892e';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=ef12908f';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=7362da00';
 import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=fa9dc2dd';
 import { lookOwnOrb } from '../sky-orb.js?v=8ebd3aff';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentInsidePoly, apartmentShotFrame, apartmentFloorLines, apartmentWalls, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=5c46a4a1';
+import { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentInsidePoly, apartmentShotFrame, apartmentFloorLines, apartmentWalls, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=e6239575';
+import { isBogApartmentStreet } from '../bog-apartments.js?v=6b7f2f96';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=b1d85ba4';
-import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=9a1b67aa';
-import { readVisitScene } from '../neighbours-mp.js?v=38f44710';
+import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=b2eb401d';
+import { readVisitScene } from '../neighbours-mp.js?v=9c169d12';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
 import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=274f5daf';
 import { copyIcon } from '../books.js?v=0cee8629';
@@ -12501,7 +12502,7 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
     // The owner's apartment (js/apartment.js), as they keep it: display only, its door back to the hall.
     return withOwnersHome({ ...v, decor: v.apartment }, () => {
       const A = APARTMENT;
-      const background = apartmentBackground(shim, v.apartment);
+      const background = apartmentBackground(shim, v.apartment, { bog: isBogApartmentStreet(view?.apartment?.street) });
       const furniture = renderOrder(v.apartment).map((item) => ({ ...item }));
       return {
         width: A.width,
@@ -13120,9 +13121,10 @@ const TREE_TRUNK_DEPTH = 0.2;
  * `room` is the house room the decor's geometry is laid out in (roomPieces), never drawn: the art
  * paints the apartment's own walls and floor, and keeps `walkLeft` / `walkRight` (keepInsideWalls).
  */
-function apartmentBackground(engine, state) {
+function apartmentBackground(engine, state, { bog = false } = {}) {
   const { PIXI } = engine;
   const A = APARTMENT;
+  const B = bog ? A.bog : null;
   const root = new PIXI.Container();
   root.sortableChildren = true;
   const back = new PIXI.Container();
@@ -13136,46 +13138,56 @@ function apartmentBackground(engine, state) {
   // #854: the sky reaches out over the open air past the balcony and down past the room's bottom.
   const skyX0 = Math.min(A.sky.x0, A.air.left - 120);
   const skyY1 = Math.max(A.sky.y1, A.height + A.air.depth + 200);
+  const dayTop = B ? B.skyTop : A.sky.top;
+  const dayBottom = B ? B.skyBottom : A.sky.bottom;
   // #1044: the clock's look (three stops) over the same span, or the render's own two colours by day.
   const paintSky = (look) => {
     sky.clear();
     const bands = look
       ? skyBands(0, 0, A.sky.y0, A.mountain.y).map((band, i, all) => ({ ...band, color: gradientColourAt(look.stops, look.at, all.length > 1 ? i / (all.length - 1) : 0) }))
-      : skyBands(A.sky.top, A.sky.bottom, A.sky.y0, A.mountain.y);
+      : skyBands(dayTop, dayBottom, A.sky.y0, A.mountain.y);
     for (const band of bands) sky.rect(skyX0, band.y, A.sky.x1 - skyX0, band.h).fill(band.color);
-    sky.rect(skyX0, A.mountain.y, A.sky.x1 - skyX0, skyY1 - A.mountain.y).fill(look ? look.stops[2] : A.sky.bottom);
+    sky.rect(skyX0, A.mountain.y, A.sky.x1 - skyX0, skyY1 - A.mountain.y).fill(look ? look.stops[2] : dayBottom);
   };
   paintSky(null);
   back.addChild(sky);
   // #1044: the far pieces the clock's look tints by depth (farLayerTint), each with its own colour.
   const far = [];
-  // blur_mountain_01 is a black silhouette the streets recolour (their layer matrix); here one small
-  // matrix makes it the render's blue-grey mountain (its alpha kept; offsets in 0..1, as street-render.js).
-  const mountain = (P) => {
-    const hill = decoSprite(PIXI, { s: P.sprite, w: P.w, h: P.h, scale: 1 }, P.x, P.y);
-    hill.zIndex = APT_SKY_Z.mountains;
-    if (PIXI.ColorMatrixFilter) {
-      const f = new PIXI.ColorMatrixFilter();
-      const recolour = (color) => {
-        const c = (shift) => ((color >> shift) & 0xff) / 255;
-        f.matrix = [0, 0, 0, 0, c(16), 0, 0, 0, 0, c(8), 0, 0, 0, 0, c(0), 0, 0, 0, 1, 0];
-      };
-      recolour(P.color);
-      hill.filters = [f];
-      // The matrix sets the colour outright (a sprite tint would not show): the tint goes into it.
-      far.push({ depth: 1, apply: (t) => recolour(multiplyColour(P.color, t)) });
-    } else {
+  if (B) {
+    for (const H of B.hills) {
+      const hill = decoSprite(PIXI, { s: H.sprite, w: H.w, h: H.h, scale: 1 }, H.x, H.y);
+      hill.zIndex = APT_SKY_Z.mountains;
       far.push({ depth: 1, apply: (t) => { hill.tint = t; } });
+      back.addChild(hill);
     }
-    back.addChild(hill);
-  };
-  mountain(A.mountain);
-  // #854: the far mountain carried on over the open air, the same recolour.
-  mountain(A.airMountain);
-  // #854: under the pines the forest runs on far below (the pines' own green), so a fall past the
-  // balcony drops toward the treetops.
+  } else {
+    // blur_mountain_01 is a black silhouette the streets recolour (their layer matrix); here one small
+    // matrix makes it the render's blue-grey mountain (its alpha kept; offsets in 0..1, as street-render.js).
+    const mountain = (P) => {
+      const hill = decoSprite(PIXI, { s: P.sprite, w: P.w, h: P.h, scale: 1 }, P.x, P.y);
+      hill.zIndex = APT_SKY_Z.mountains;
+      if (PIXI.ColorMatrixFilter) {
+        const f = new PIXI.ColorMatrixFilter();
+        const recolour = (color) => {
+          const c = (shift) => ((color >> shift) & 0xff) / 255;
+          f.matrix = [0, 0, 0, 0, c(16), 0, 0, 0, 0, c(8), 0, 0, 0, 0, c(0), 0, 0, 0, 1, 0];
+        };
+        recolour(P.color);
+        hill.filters = [f];
+        // The matrix sets the colour outright (a sprite tint would not show): the tint goes into it.
+        far.push({ depth: 1, apply: (t) => recolour(multiplyColour(P.color, t)) });
+      } else {
+        far.push({ depth: 1, apply: (t) => { hill.tint = t; } });
+      }
+      back.addChild(hill);
+    };
+    mountain(A.mountain);
+    // #854: the far mountain carried on over the open air, the same recolour.
+    mountain(A.airMountain);
+  }
+  // #854: under the pines/bog trees the ground runs on far below, so a fall past the balcony drops toward the treetops.
   const forest = new PIXI.Graphics();
-  forest.rect(skyX0, 538, A.sky.x1 - skyX0, skyY1 - 538).fill(A.air.forestDeep);
+  forest.rect(skyX0, 538, A.sky.x1 - skyX0, skyY1 - 538).fill(B ? B.forestDeep : A.air.forestDeep);
   forest.label = 'apartment-air-forest';
   forest.zIndex = APT_SKY_Z.forest;
   far.push({ depth: APT_FOREST_DEPTH, apply: (t) => { forest.tint = t; } });
@@ -13185,13 +13197,13 @@ function apartmentBackground(engine, state) {
     far.push({ depth, apply: (t) => { spr.tint = multiplyColour(base, t); } });
     back.addChild(spr);
   };
-  // Rows of the same pines further down, each a little darker, so the forest falls away below you.
+  // Rows of the same trees further down, each a little darker, so the horizon falls away below you.
   A.air.pineRows.forEach((row, i) => {
     for (let x = skyX0 + (i % 2 ? 190 : 0); x < A.sky.x1 + 230; x += 380) {
-      tinted(decoSprite(PIXI, { s: 'forestShape_pine', w: 460, h: 190, scale: 1, tint: row.tint }, x, row.y), row.tint, APT_FOREST_DEPTH);
+      tinted(decoSprite(PIXI, { s: B ? B.rowSprite : 'forestShape_pine', w: B ? 320 : 460, h: B ? 220 : 190, scale: 1, tint: row.tint }, x, row.y), row.tint, APT_FOREST_DEPTH);
     }
   });
-  for (const P of [...A.airPines, ...A.pines]) tinted(decoSprite(PIXI, { s: P.sprite, w: P.w, h: P.h, scale: 1 }, P.x, P.y), 0xffffff, APT_PINE_DEPTH);
+  for (const P of (B ? B.trees : [...A.airPines, ...A.pines])) tinted(decoSprite(PIXI, { s: P.sprite, w: P.w, h: P.h, scale: 1 }, P.x, P.y), 0xffffff, APT_PINE_DEPTH);
   // #1044 (ours, inventions day-night-skies): the balcony's sky follows the clock as a back yard's
   // does, seen from the balcony or the room: the stars over the sky, meteors in front of the far
   // mountains and behind the pines, the pieces tinted by depth. The room itself stays indoors
@@ -13209,9 +13221,9 @@ function apartmentBackground(engine, state) {
   const outside = new PIXI.Graphics();
   outside.rect(A.wallLeft, A.sky.y0, A.width + 700 - A.wallLeft, A.artTop + 2 - A.sky.y0).fill(HOME_OUTSIDE_FILL);
   outside.rect(A.width - 2, A.sky.y0, 700, A.height + 400 - A.sky.y0).fill(HOME_OUTSIDE_FILL);
-  // #854: under the room the tower's wall drops away out of sight (from the balcony's stone end).
-  outside.rect(0, A.height - 2, A.width + 700, A.air.depth + 400).fill(A.air.wall);
-  for (let y = A.height + 60; y < A.height + A.air.depth + 300; y += 90) outside.rect(0, y, A.width + 700, 6).fill(A.air.wallDark);
+  // #854: under the room the tower/bottletree wall drops away out of sight (from the balcony's stone end).
+  outside.rect(0, A.height - 2, A.width + 700, A.air.depth + 400).fill(B ? B.wall : A.air.wall);
+  for (let y = A.height + 60; y < A.height + A.air.depth + 300; y += 90) outside.rect(0, y, A.width + 700, 6).fill(B ? B.wallDark : A.air.wallDark);
   outside.label = 'apartment-tower-wall';
   outside.zIndex = APT_SKY_Z.wall;
   back.addChild(outside);
@@ -13504,7 +13516,8 @@ function apartmentDoorSprite(engine) {
  */
 function apartmentScene(engine) {
   decor = apartmentDecor();
-  const background = apartmentBackground(engine, decor);
+  const aptStreet = aptAt?.street || engine.query?.('apartmentShortcut', engine)?.street || '';
+  const background = apartmentBackground(engine, decor, { bog: isBogApartmentStreet(aptStreet) });
   const A = APARTMENT;
   return {
     tsid: APARTMENT_TSID,

@@ -156,6 +156,32 @@
    "src_sha": "824ba3b767905e03",
    "swf_sha": "94baeb5b66c85686"
   },
+  "door_asset_bottletree_apartment": {
+   "forsale": "door_asset_bottletree_apartment__forsale@1.5x.webp",
+   "forsale_bytes": 26858,
+   "forsale_lossless": false,
+   "forsale_sha": "5190885ef23373b2",
+   "nosign_sha": "6f36a3f7ed72bc79",
+   "offset": [
+    0,
+    0
+   ],
+   "plain_sha": "0a38a493cbc393ac",
+   "rest_diff": 1.191,
+   "sign_box": [
+    88,
+    201,
+    212,
+    285
+   ],
+   "sign_diff": 87.58,
+   "size2": [
+    297,
+    352
+   ],
+   "src_sha": "9e39f7c695f1242d",
+   "swf_sha": "b7e7e13c7c9caf2b"
+  },
   "door_asset_house_large_01": {
    "forsale": "door_asset_house_large_01__forsale.webp",
    "forsale_bytes": 62940,
@@ -548,16 +574,16 @@
   },
   "door_asset_treehouse_01": {
    "forsale": "door_asset_treehouse_01__forsale@1.5x.webp",
-   "forsale_bytes": 98504,
+   "forsale_bytes": 98088,
    "forsale_lossless": false,
-   "forsale_sha": "682420498c101a78",
+   "forsale_sha": "221173ed506d68d5",
    "nosign_sha": "2ac90df6bf0c048b",
    "offset": [
     0,
     0
    ],
    "plain_sha": "a6afd485a6a05357",
-   "rest_diff": 1.414,
+   "rest_diff": 1.412,
    "sign_box": [
     410,
     173,

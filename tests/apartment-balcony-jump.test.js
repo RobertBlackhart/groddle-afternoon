@@ -35,14 +35,14 @@ const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));
 const read = (p) => readFileSync(join(root, 'public', p), 'utf8');
 
-const { APARTMENT, apartmentCameraLeft, apartmentFloorLines, apartmentLedgeLines, apartmentLedgeY, apartmentOutside } = await import('../public/js/apartment.js?v=5c46a4a1');
+const { APARTMENT, apartmentCameraLeft, apartmentFloorLines, apartmentLedgeLines, apartmentLedgeY, apartmentOutside } = await import('../public/js/apartment.js?v=e6239575');
 const { TOWERS } = await import('../public/js/tower-floors.js?v=8126f02d');
-const { QUARTERS } = await import('../public/js/quarter.js?v=0311cae8');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=1254a698');
+const { QUARTERS } = await import('../public/js/quarter.js?v=5a352176');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=86a90686');
 const { applyStreetIndex } = await import('../public/js/street-loader.js?v=47a6bbe0');
 const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=9c30e618');
-const jump = await import('../public/js/balcony-jump.js?v=c5a1ccc8');
-const { balconyJumpFeature, _balconyJumpState, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=5341d822');
+const jump = await import('../public/js/balcony-jump.js?v=4e4576e2');
+const { balconyJumpFeature, _balconyJumpState, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=ac1cbb36');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;
@@ -51,7 +51,7 @@ after(() => {
 
 const GT2 = 'GDOBRNDMU2V2Q34'; // Gregarious Towers, floor 2
 const SD2 = 'GNV6ECKIS2V26JU'; // Sabudana Drama Towers, floor 2 (floor 1 is kept for a coffee shop and sells nothing, Austin 2026-12-12)
-const OPEN = QUARTERS.filter((q) => q.style === 'apartment').map((q) => TOWERS.find((t) => t.id === q.tower));
+const OPEN = QUARTERS.filter((q) => q.style === 'apartment').map((q) => TOWERS.find((t) => t.id === q.tower) || jump.towerOfFloor(q.blocks[0].tsid));
 const A = APARTMENT;
 /** High Jumper I (x0.907, 116 px): the jump most players have from the tutorial; High Jumper II is x1. */
 const HIGH_JUMPER_1 = 0.907;
@@ -135,14 +135,19 @@ const tick = (engine) => balconyJumpFeature.onTick(16, Date.now(), engine);
 beforeEach(() => _resetBalconyJump());
 
 describe('#854 where the fall lands: the tower\'s own street, at its lobby door\'s arrival point', () => {
-  it('found from each open tower\'s lobby door out (Gregarious Grange 4513, 940; Sabudana Drama 4000, 866)', () => {
-    const want = { gregarious: { tsid: 'GLI32G3NUTD100I', label: 'Gregarious Grange', x: 4513, y: 940 }, sabudana: { tsid: 'GHV2SQS7ENA25BL', label: 'Sabudana Drama', x: 4000, y: 866 } };
+  it('found from each open tower\'s lobby door out (Gregarious Grange 4513, 940; Sabudana Drama 4000, 866; Froughtful Fen 1222, 409)', () => {
+    const want = {
+      gregarious: { tsid: 'GLI32G3NUTD100I', label: 'Gregarious Grange', x: 4513, y: 940 },
+      sabudana: { tsid: 'GHV2SQS7ENA25BL', label: 'Sabudana Drama', x: 4000, y: 866 },
+      froughtful: { tsid: 'GTJ103U2KJK1BLG', label: 'Froughtful Fen', x: 1222, y: 409 },
+    };
     for (const t of OPEN) {
       const exit = jump.towerStreetExit(street(t.lobby), t);
       assert.deepEqual(exit, want[t.id], t.id);
-      assert.notEqual(exit.tsid.slice(1), t.basement.slice(1));
+      if (t.basement) assert.notEqual(exit.tsid.slice(1), t.basement.slice(1));
       for (const f of t.floors) assert.equal(jump.towerOfFloor(f.tsid)?.id, t.id);
     }
+    assert.equal(jump.towerOfFloor('GQF0100000001')?.id, 'froughtful');
     assert.equal(jump.towerOfFloor('GLI32G3NUTD100I'), null, 'a street is no floor');
   });
 

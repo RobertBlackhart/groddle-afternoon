@@ -108,7 +108,7 @@ function takePumpkin(engine, cls, copy) {
 }
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=d766de7d';
 import { isStandable } from '../street-model.js?v=7d91398b';
-import { indoorReason } from '../indoors.js?v=d4129a09';
+import { indoorReason } from '../indoors.js?v=98e5b32d';
 import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBandCounts, wrapParticle } from '../world-particles.js?v=fe800e0e';
 import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=2779c308';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';

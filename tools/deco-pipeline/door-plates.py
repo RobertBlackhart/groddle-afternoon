@@ -34,12 +34,14 @@ PLAN = os.path.join(HERE, 'door-plates.json')
 JS = os.path.join(build.PUBLIC, 'js', 'door-plate-art.js')
 VERSION = 1
 ZOOM = 3
-GAP = 2       # showNumber: _loc7_ = 2
-DIGIT_Y = 0   # frame1: this.digit_y = 0
+GAP = 2       # showNumber: _loc7_ = 2 / digit_padd = 2
+DIGIT_Y = 0   # frame1: this.digit_y = 0 (default)
+# Per-deco digit_y from each deco's MainTimeline.frame1 ActionScript (door_asset_bottletree_apartment: this.digit_y = 20).
+DIGIT_Y_FOR = {'door_asset_bottletree_apartment': 20}
 TWIPS = 20
 # The decos the game numbers. The meadow houses and the lift (signpost_asset_elevator) have a plate and
 # digits too; they are left out until something numbers them.
-NUMBERED = ('door_asset_apartment_pol',)
+NUMBERED = ('door_asset_apartment_pol', 'door_asset_bottletree_apartment')
 
 
 def file_name(deco, n):
@@ -110,7 +112,7 @@ def read_swf_xml(path):
     return tree, root, tags, defs, classes
 
 
-def geometry(defs, tags, classes, stage):
+def geometry(defs, tags, classes, stage, digit_y=DIGIT_Y):
     """The plate's rectangle and each digit's bounds, stage px; None when the deco lacks them."""
     plate = next((p for p in tags if p.get('type', '').startswith('PlaceObject') and p.get('name') == 'plate'), None)
     if plate is None or any(f'digit_{n}' not in classes for n in range(10)):
@@ -127,7 +129,7 @@ def geometry(defs, tags, classes, stage):
         'plate': [round(tx / TWIPS, 2), round(ty / TWIPS, 2), round((pb[2] - pb[0]) / TWIPS, 2), round((pb[3] - pb[1]) / TWIPS, 2)],
         'plateBounds': [round(v / TWIPS, 2) for v in (pb[0] - tx, pb[1] - ty)],
         'gap': GAP,
-        'digitY': DIGIT_Y,
+        'digitY': digit_y,
         # Per digit: [x, y, w, h] of its bounds from its own origin.
         'digits': digits,
     }
@@ -231,7 +233,7 @@ def cmd_build(args):
         full = os.path.join(d, 'full.xml')
         build.ffdec('-swf2xml', swf, full)
         tree, root, tags, defs, classes = read_swf_xml(full)
-        geo = geometry(defs, tags, classes, deco_plan[deco]['stage'])
+        geo = geometry(defs, tags, classes, deco_plan[deco]['stage'], DIGIT_Y_FOR.get(deco, DIGIT_Y))
         if not geo:
             print(f'{deco}: a plate but no digit_0..digit_9; skipped')
             continue

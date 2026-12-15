@@ -15,8 +15,9 @@
  * opened later lands at its own door: the avatar starts `drop` px above it and falls onto the street's
  * floor (tests/apartment-balcony-jump.test.js checks no other floor lies in between).
  */
-import { APARTMENT, apartmentBelowRoom } from './apartment.js?v=5c46a4a1';
+import { APARTMENT, apartmentBelowRoom } from './apartment.js?v=e6239575';
 import { towerFloorFor } from './tower-floors.js?v=8126f02d';
+import { blockOf, quarterOfBlock } from './quarter.js?v=5a352176';
 
 export const BALCONY_JUMP_FEATURE_ID = 'balcony-jump';
 
@@ -33,9 +34,16 @@ export const BALCONY_JUMP_TEXT = Object.freeze({
 /** Where a fall held by a travel block (a game under way, Hell) puts you back: the balcony's floor, by the bed's end. */
 export const BALCONY_SAFE = Object.freeze({ x: APARTMENT.walkLeft + 40, y: APARTMENT.balcony.y });
 
-/** The tower an apartment floor (`floorTsid`, either prefix) belongs to, or null. PURE. */
+/** The tower (or single-street Bottletree apartment building) an apartment hall (`floorTsid`, either prefix) belongs to, or null. PURE. */
 export function towerOfFloor(floorTsid) {
-  return towerFloorFor(floorTsid)?.tower || null;
+  const t = towerFloorFor(floorTsid)?.tower;
+  if (t) return t;
+  const block = blockOf(floorTsid);
+  const q = quarterOfBlock(block);
+  if (q?.style === 'apartment' && q.single) {
+    return { id: q.tower || q.id, lobby: block.tsid, floors: [] };
+  }
+  return null;
 }
 
 const sameTsid = (a, b) => Boolean(a && b) && String(a).slice(1) === String(b).slice(1);

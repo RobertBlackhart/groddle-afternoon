@@ -34,7 +34,7 @@
  */
 
 /** The scene the game builds for your own apartment (game.js renderHomeScene; js/homes.js). */
-import { HOME_APARTMENT_TSID } from './homes.js?v=6e64b9ab';
+import { HOME_APARTMENT_TSID } from './homes.js?v=2186f809';
 
 export const APARTMENT_TSID = HOME_APARTMENT_TSID;
 
@@ -126,6 +126,25 @@ export const APARTMENT = Object.freeze({
     Object.freeze({ sprite: 'forestShape_pine', x: -500, y: 552, w: 460, h: 190 }),
     Object.freeze({ sprite: 'forestShape_pine', x: -180, y: 548, w: 460, h: 190 }),
   ]),
+  /** Shimla Mirch / Firebog balcony view for Froughtful Villa Apartments (GTJ103U2KJK1BLG gradient & CC0 Firebog horizon). */
+  bog: Object.freeze({
+    skyTop: 0x858200,
+    skyBottom: 0xc2bc5e,
+    wall: 0x4d341c,
+    wallDark: 0x3a2512,
+    forestDeep: 0x2e2e06,
+    hills: Object.freeze([
+      Object.freeze({ sprite: 'background_horizon_bottletrees_2', x: 240, y: 542, w: 920, h: 340 }),
+      Object.freeze({ sprite: 'background_horizon_bottletrees_2', x: -460, y: 546, w: 860, h: 320 }),
+    ]),
+    trees: Object.freeze([
+      Object.freeze({ sprite: 'background_bottletree_silhouette', x: -480, y: 560, w: 300, h: 240 }),
+      Object.freeze({ sprite: 'background_bottletree_1', x: -160, y: 562, w: 280, h: 250 }),
+      Object.freeze({ sprite: 'background_bottletree_2', x: 165, y: 558, w: 280, h: 240 }),
+      Object.freeze({ sprite: 'background_bottletree_silhouette', x: 470, y: 564, w: 300, h: 240 }),
+    ]),
+    rowSprite: 'background_bottletree_silhouette',
+  }),
 });
 
 /**

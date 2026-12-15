@@ -39,18 +39,18 @@ import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } 
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
 import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=c223e689';
 import { esc } from './parts.mjs';
-import { APARTMENT_SLOTS, APARTMENT_TEXT, HOME_KINDS, blockLabel, QUARTERS, QUARTER_TEXT, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=0311cae8';
-import { HOME_STYLES } from '../../public/js/homes.js?v=6e64b9ab';
-import { HOME_MACHINE, HOME_TICKET_CLASS } from '../../public/js/home-ticket.js?v=9be75713';
+import { APARTMENT_SLOTS, APARTMENT_TEXT, HOME_KINDS, blockLabel, QUARTERS, QUARTER_TEXT, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=5a352176';
+import { HOME_STYLES } from '../../public/js/homes.js?v=2186f809';
+import { HOME_MACHINE, HOME_TICKET_CLASS } from '../../public/js/home-ticket.js?v=dcac08f6';
 import { STYLE_TEXT, styleSwitchCost } from '../../public/js/home-styles.js?v=c103372c';
 import { HOUSE_STYLE_IDS } from '../../public/js/home-house.js?v=62a06dcb';
 import { TOWER_CONFIG, TOWER_EXPANDER, TOWER_IMG_COST, TOWER_JOBS, TOWER_MIN_LEVEL, TOWER_STYLES, BUILD_A_TOWER } from '../../public/js/home-tower.js?v=28f3658f';
 import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=274f5daf';
 import { HOUSE_FURNISHINGS } from '../../public/js/old-house-storage.js?v=6d03a615';
 import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=b4fb1334';
-import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=9a1b67aa';
-import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=5f39f6e4';
-import { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=f041467c';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=b2eb401d';
+import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=f09ea369';
+import { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=5885dd89';
 import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=af2b10ed';
 import { CONTRIBUTION_BADGES, SOLO_DIVISOR, STREET_JOB_COOLDOWN_MS, TROPHY_FAMILIES, soloNeed } from '../../public/js/street-jobs.js?v=6cfeac34';
 import { SOLO_CURVE, SOLO_PANEL_LINE } from '../../public/js/street-jobs-solo.js?v=eac4df33';
@@ -124,12 +124,15 @@ const hallStreetOf = (id) => HALLS.jobs[id] && HALL_STREETS[id]?.name;
 const n0 = (n) => Number(n).toLocaleString('en-US');
 const lotQuarters = QUARTERS.filter((q) => q.style !== 'apartment');
 const aptQuarters = QUARTERS.filter((q) => q.style === 'apartment');
+const towerAptQuarters = aptQuarters.filter((q) => !q.single);
+const singleAptQuarters = aptQuarters.filter((q) => q.single);
 const lotPrice = one(lotQuarters.map((q) => q.pol.price));
 const aptPrice = one(aptQuarters.map((q) => q.pol.price));
 const orList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} or ${xs[xs.length - 1]}`);
 const andWords = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 const quarterWhere = (list) => orList(list.map((q) => `[[streets:${slugOf(q.parentLabel)}]] (${q.hubName})`));
-const aptFloors = aptQuarters.map((q) => `${q.parentLabel} has ${words[q.blocks.length]} floors`);
+const aptFloors = towerAptQuarters.map((q) => `${q.parentLabel} has ${words[q.blocks.length]} floors`);
+const bogAptDoors = singleAptQuarters.reduce((n, q) => n + (q.blocks[0]?.spots?.length || 0), 0);
 const plural = (cls, n) => (n === 1 ? `[[item:${cls}]]` : `[[item:${cls}|${(PLURALS[cls] || `${cls}s`)}]]`);
 const PLURALS = { grade_aa_earth_block: 'Urth Blocks', snail: 'snails', girder: 'girders', wall_segment: 'wall segments', general_building_permit: 'General Building Permits' };
 /** One bucket of the Tower's project, in words: "bring 20 [[..]], 1 [[..]] and 200 [[..]], then work with a [[shovel]]". */
@@ -567,7 +570,7 @@ export const GUIDES = [
         'A lot is not a second house: its front leads to your home street, and your house shows on it.',
       ] },
       { h: 'An apartment', steps: [
-        `Go to ${quarterWhere(aptQuarters)} and ride the lift to a floor. ${aptFloors.join(', and ')}, with ${words[APARTMENT_SLOTS.length]} doors on each.`,
+        `Go to ${quarterWhere(towerAptQuarters)} and ride the lift to a floor (${aptFloors.join(', and ')}, with ${words[APARTMENT_SLOTS.length]} doors on each), or climb the Bottletree on ${quarterWhere(singleAptQuarters)} to enter Froughtful Villa Apartments (${words[bogAptDoors]} doors inside).`,
         `Click a door that is for sale and choose Buy this apartment, for ${n0(aptPrice)} currants.`,
         'Behind the door is a room of your own to decorate, with a balcony and a garden bed. Your furniture storage is the same as your house\'s.',
       ] },
@@ -609,8 +612,9 @@ export const GUIDES = [
       { say: 'Buy this lot', ok: () => QUARTER_TEXT.claimVerb === 'Buy this lot' },
       { say: `${n0(lotPrice)} currants`, ok: () => lotPrice === 4000 },
       { say: 'its front leads to your home street, and your house shows on it', ok: () => says('js/quarter.js', "A claimed lot leads to its owner's home street through the visit") && /shows on this lot and on your home street/.test(QUARTER_TEXT.houseTip) },
-      { say: quarterWhere(aptQuarters), ok: () => aptQuarters.length === 2 },
-      { say: aptFloors.join(', and '), ok: () => aptQuarters.every((q) => q.blocks.length >= 3) },
+      { say: quarterWhere(towerAptQuarters), ok: () => towerAptQuarters.length === 2 },
+      { say: aptFloors.join(', and '), ok: () => towerAptQuarters.every((q) => q.blocks.length >= 3) },
+      { say: quarterWhere(singleAptQuarters), ok: () => singleAptQuarters.length === 1 && bogAptDoors === 10 },
       { say: `${words[APARTMENT_SLOTS.length]} doors on each`, ok: () => APARTMENT_SLOTS.length === 8 },
       { say: 'Buy this apartment', ok: () => APARTMENT_TEXT.claimVerb === 'Buy this apartment' },
       { say: `${n0(aptPrice)} currants`, ok: () => aptPrice === 1500 },

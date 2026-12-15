@@ -30,6 +30,15 @@ export const APARTMENT_TOWER_LOOKS = Object.freeze({
     Object.freeze({ file: 'abandoned_apt_extension_1', x: 1175, y: -750, w: 623, h: 380 }),
     Object.freeze({ file: 'door_asset_abandoned_apt_1', x: 1148, y: -174, w: 120, h: 179 }),
   ]),
+  // Froughtful Villa Apartments (Shimla Mirch, Froughtful Fen's left Bottletree, Austin 2026-12-15):
+  // drawn from Tiny Speck's CC0 Firebog Bottletree pieces as Froughtful Fen stands it.
+  froughtful: Object.freeze([
+    Object.freeze({ file: 'legs_back_set2', x: -1810, y: -245, w: 609, h: 404 }),
+    Object.freeze({ file: 'bottletree_body3', x: -1814, y: -416, w: 723, h: 460 }),
+    Object.freeze({ file: 'walkway_2', x: -1826, y: -398, w: 669, h: 119 }),
+    Object.freeze({ file: 'sign_apartment_shimla', x: -1940, y: -478, w: 136, h: 74 }),
+    Object.freeze({ file: 'door_asset_bottletree_centered', x: -1778, y: -441, w: 158, h: 187 }),
+  ]),
 });
 
 /** A restored tower's pieces, back to front, from its street's restored look (js/apartment-tower-restore.js). */

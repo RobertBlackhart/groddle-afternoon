@@ -252,6 +252,15 @@ SCENE_DECOS.update({
     'treehouse_interior_01':'the treehouse room: the round log room, its deck and the shelf under it (js/treehouse.js)',
     'door_asset_treehouse_interior': 'the treehouse room\'s door out (js/treehouse.js)',
 })
+# Shimla Mirch Bottletree Apartments (Austin 2026-12-15, #1324 / #1328): Froughtful Villa Apartments
+# (built from Tiny Speck's archived SM Apartment 01 template GCR18H2DTFS17FB) uses Tiny Speck's
+# bottletree apartment door (source/firebog/door_asset_bottletree_apartment.swf, with its stitched For
+# Sale `sign` and tree-ring number `plate` with digit_0..digit_9) and Shimla Mirch wooden apartment sign
+# (source/firebog/sign_apartment_shimla.swf) on Froughtful Fen.
+SCENE_DECOS.update({
+    'door_asset_bottletree_apartment': 'the bottletree apartment door in Froughtful Villa Apartments (js/quarter.js)',
+    'sign_apartment_shimla': 'the Shimla Mirch wooden apartment signboard on Froughtful Fen (js/quarter.js)',
+})
 
 
 def sha(path):

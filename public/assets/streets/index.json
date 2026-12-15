@@ -13716,6 +13716,14 @@
       "platforms": 1,
       "decos": 14,
       "reconstructed": true
+    },
+    "GQF0100000001": {
+      "tsid": "GQF0100000001",
+      "label": "Froughtful Villa Apartments",
+      "hubId": "63",
+      "hubName": "Shimla Mirch",
+      "noMap": true,
+      "file": "assets/streets/GQF0100000001.json"
     }
   }
 }
