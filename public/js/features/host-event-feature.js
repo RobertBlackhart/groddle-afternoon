@@ -464,7 +464,9 @@ export function openHostEventPlan(engine, opts = {}) {
     solo: Boolean(opts.solo || !isMp(engine)),
     busy: false,
     error: '',
+    existing: (!opts.solo && isMp(engine) && activeEv && !activeEv.solo && isHost(engine, activeEv) && ['prep', 'queued', 'gathering', 'running'].includes(activeEv.phase)) ? activeEv : null,
   };
+  let closed = false;
 
   function rerender() {
     const styleObj = EVENT_STYLE_MAP[state.style] || EVENT_STYLE_MAP.birthday;
@@ -655,7 +657,7 @@ export function openHostEventPlan(engine, opts = {}) {
         el('button', {
           type: 'button',
           class: 'hev-btn primary',
-          disabled: state.busy,
+          disabled: state.busy || Boolean(state.existing),
           'data-hev-submit': '1',
           text: state.busy ? 'Setting up...' : state.solo ? 'Start practice & decorate room' : (free ? 'Get the room ready' : 'Pay and get the room ready'),
           onclick: async () => {
@@ -672,18 +674,29 @@ export function openHostEventPlan(engine, opts = {}) {
             try {
               if (state.solo) {
                 startSoloPractice(engine, check.plan);
+                closed = true;
                 closeModal();
               } else {
                 const res = await acct(engine).createHostEvent(check.plan);
                 const ev = normalizeRemoteEvent(res.event);
                 activeEv = ev;
                 savedDraft = null;
+                closed = true;
                 closeModal();
                 enterEventRoom(engine, ev);
               }
             } catch (err) {
               state.busy = false;
               state.error = String(err?.message || 'Could not create the event right now.');
+              if (!state.solo && /active event/i.test(state.error)) {
+                acct(engine).myHostEvent?.().then((mine) => {
+                  if (!closed && mine?.active) {
+                    state.existing = normalizeRemoteEvent(mine.active);
+                    state.error = '';
+                    rerender();
+                  }
+                }).catch(() => {});
+              }
               rerender();
             }
           },
@@ -691,16 +704,75 @@ export function openHostEventPlan(engine, opts = {}) {
       ]),
     ]);
 
+    const existingBanner = state.existing ? el('div', {
+      'data-hev-active-banner': '1',
+      style: 'display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding:12px 14px;border-radius:12px;background:#f3edff;border:1.5px solid #6b45b8;color:#2b2333',
+    }, [
+      el('div', {}, [
+        el('div', { style: 'font-size:13.5px;font-weight:900', text: `You already have an active event: ${state.existing.title}` }),
+        el('div', { style: 'font-size:12px;color:#5a4d6b;margin-top:2px', text: `Status: ${state.existing.phase}. Jump back in to decorate or invite guests, or cancel it to start a new one.` }),
+      ]),
+      el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' }, [
+        el('button', {
+          type: 'button',
+          class: 'hev-btn primary',
+          'data-hev-return-room': '1',
+          text: 'Return to room',
+          onclick: () => {
+            const ev = state.existing;
+            closed = true;
+            closeModal();
+            enterEventRoom(engine, ev);
+          },
+        }),
+        ['prep', 'queued', 'gathering'].includes(state.existing.phase) ? el('button', {
+          type: 'button',
+          class: 'hev-btn danger',
+          'data-hev-cancel-existing': '1',
+          disabled: state.busy,
+          text: 'Cancel event',
+          onclick: async () => {
+            state.busy = true;
+            rerender();
+            try {
+              const res = await acct(engine).cancelHostEvent(state.existing.id);
+              const back = Number(res?.refunded || 0);
+              if (activeEv?.id === state.existing.id) activeEv = null;
+              state.existing = null;
+              state.error = '';
+              engine.toast?.(back > 0 ? `Event cancelled. Your ${back.toLocaleString('en-US')} currants are back.` : 'Event cancelled.', 3600);
+            } catch (e) {
+              state.error = String(e?.message || 'Could not cancel that event right now.');
+            }
+            state.busy = false;
+            rerender();
+          },
+        }) : null,
+      ]),
+    ]) : null;
+
     openModal(engine, {
       title: HOST_EVENT_TEXT.planTitle,
       subtitle: HOST_EVENT_TEXT.planLead,
       icon: 'assets/sprites/icons/party_pack_mazzala_gala@3x.webp',
-      body: el('div', { class: 'hev-plan-grid' }, [leftCol, rightCol]),
+      body: el('div', {}, [
+        existingBanner,
+        el('div', { class: 'hev-plan-grid' }, [leftCol, rightCol]),
+      ]),
       footer: foot,
     });
   }
 
   rerender();
+
+  if (!state.solo && !state.existing) {
+    acct(engine).myHostEvent?.().then((mine) => {
+      if (!closed && activeModal && mine?.active) {
+        state.existing = normalizeRemoteEvent(mine.active);
+        rerender();
+      }
+    }).catch(() => {});
+  }
 }
 
 function openStylePicker(engine, state, onBack) {
