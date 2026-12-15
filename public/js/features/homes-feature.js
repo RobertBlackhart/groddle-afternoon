@@ -455,7 +455,7 @@ import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentInsidePoly, apartmentShotFrame, apartmentFloorLines, apartmentWalls, apartmentLedgeLines, apartmentOutside, isBogApartmentHere, normalizeApartmentAt, setBogApartment, skyBands } from '../apartment.js?v=b0d870a1';
 import { FROUGHTFUL_VILLA_TSID, isBogApartmentStreet } from '../bog-apartments.js?v=6b7f2f96';
-import { BOG_APARTMENT, BOG_APARTMENT_TEXT, bogApartmentBackground, bogApartmentDoorSprite, bogApartmentScene, bogApartmentShotFrame, bogCellarRxForWorldX, bogCellarSpotForRx } from '../bog-apartment.js?v=8022c61f';
+import { BOG_APARTMENT, BOG_APARTMENT_TEXT, bogApartmentBackground, bogApartmentDoorSprite, bogApartmentHoleForeground, bogApartmentOutside, bogApartmentScene, bogApartmentShotFrame, bogCellarRxForWorldX, bogCellarSpotForRx } from '../bog-apartment.js?v=af015c4e';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=b1d85ba4';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=b2eb401d';
 import { readVisitScene } from '../neighbours-mp.js?v=c1ad2f93';
@@ -11596,11 +11596,12 @@ function keepInsideWalls(engine) {
     }
   }
   // Your apartment (js/apartment.js / js/bog-apartment.js): its balcony's end to its side wall's foot (room x).
-  const inCellar = room.bogApartment === true && p.y > BOG_APARTMENT.cellar.topY;
+  // Only clamp to the root cellar when actually inside the cellar's horizontal span (never while falling off the left balcony).
+  const inCellar = room.bogApartment === true && p.y > BOG_APARTMENT.cellar.topY && p.x >= BOG_APARTMENT.cellar.left - 24;
   const lo = inCellar ? BOG_APARTMENT.cellar.left : Number.isFinite(room.walkLeft) ? x0 + room.walkLeft : room.leftOpen ? 12 : x0 + room.innerLeft + 12;
   const hi = inCellar ? BOG_APARTMENT.cellar.right : Number.isFinite(room.walkRight) ? x0 + room.walkRight : x0 + room.innerRight - 12;
   // #854: out on the balcony's ledge or past it (the open air) no wall holds you.
-  const out = (!inCellar && room.apartment === true && apartmentOutside(p)) || room.backOpen === true;
+  const out = (!inCellar && room.apartment === true && (room.bogApartment ? bogApartmentOutside(p) : apartmentOutside(p))) || room.backOpen === true;
   if (p.x < lo && !out) {
     p.x = lo;
     if (p.vx < 0) p.vx = 0;
@@ -12656,6 +12657,7 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
             });
             const exit = bogApartmentDoorSprite(eng, deps);
             eng.entityLayer.addChild(exit);
+            eng.entityLayer.addChild(bogApartmentHoleForeground(eng, deps));
             const gardens = drawVisitorYard(eng, v.aptBalcony, B.cellar.floorY, 0, { drawn: opts.drawn, bogCellar: true });
             return { exit, gardens, pieces, roomX: B.x0 };
           },

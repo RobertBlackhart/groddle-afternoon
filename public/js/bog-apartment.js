@@ -51,7 +51,7 @@ export const BOG_APARTMENT = Object.freeze({
   wallLeft: 504,
   wallSegments: 7,
   floorY: APARTMENT.floorY, // 642
-  walkLeft: APARTMENT.walkLeft, // 200 (balcony outer end)
+  walkLeft: 148, // outer left edge of the wooden balcony deck (jump over the railing to drop to Froughtful Fen)
   walkRight: 1580,
   arriveX: 1455,
   roomTop: 218,
@@ -164,8 +164,10 @@ export const BOG_APARTMENT = Object.freeze({
     yTop: APARTMENT.floorY, // 642
     yBot: 1080,
     w: 62,
-    holeBack: Object.freeze({ sprite: 'ladder_int_hole_back', x: 642, y: 648, w: 128, h: 32 }),
-    holeCover: Object.freeze({ sprite: 'ladder_int_hole_cover', x: 642, y: 672, w: 136, h: 58 }),
+    holeBack: Object.freeze({ sprite: 'ladder_int_hole_back', x: 642, y: 646, w: 128, h: 32 }),
+    holeCover: Object.freeze({ sprite: 'ladder_int_hole_cover', x: 642, y: 682, w: 136, h: 60 }),
+    /** Dark pod-floor thickness mask (drawn in front of the climbing avatar below holeCover down to the cellar ceiling). */
+    holeApron: Object.freeze({ x: 604, y: 668, w: 76, h: 42 }),
     segments: Object.freeze([
       Object.freeze({ sprite: 'ladder_interior_2steps', x: 642, y: 668, w: 62, h: 84 }),
       Object.freeze({ sprite: 'ladder_interior_4steps', x: 642, y: 834, w: 62, h: 170 }),
@@ -375,10 +377,10 @@ export function bogApartmentBelowRoom(p) {
   return Boolean(p) && Number.isFinite(p.x) && Number.isFinite(p.y) && p.y > BOG_APARTMENT.height;
 }
 
-/** True when player is out on the left balcony ledge or falling in the open air past it. PURE. */
+/** True when player is out on the left balcony railing/ledge or falling past the wooden balcony deck into Firebog air. PURE. */
 export function bogApartmentOutside(p) {
   if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return false;
-  if (p.x < BOG_APARTMENT.ledge[0][0]) return true;
+  if (p.x < BOG_APARTMENT.balcony.floorFrom) return true;
   return p.x < 520 && p.y < BOG_APARTMENT.balcony.y - 24;
 }
 
@@ -641,6 +643,41 @@ export function bogApartmentDoorSprite(engine, { textureFromUrl, decoUrl, anchor
   return door;
 }
 
+/**
+ * Foreground floor-hole overlay mounted in entityLayer above the climbing avatar (zIndex = 85):
+ * draws the curved front rim (`ladder_int_hole_cover`) plus the dark Bottletree pod underside
+ * slab right below it so the avatar disappears cleanly THROUGH the hole instead of over it,
+ * while staying strictly below the upstairs walk line (`y = 642`) so walking past never clips shoes.
+ */
+export function bogApartmentHoleForeground(engine, { textureFromUrl, decoUrl, isLoaded, onLoaded }) {
+  const { PIXI } = engine;
+  const lad = BOG_APARTMENT.ladder;
+  const ap = lad.holeApron;
+  const fg = new PIXI.Container();
+  fg.sortableChildren = true;
+  fg.zIndex = 85;
+  fg.label = 'bog-ladder-hole-foreground';
+
+  const apron = new PIXI.Graphics();
+  apron.label = 'bog-ladder-hole-apron';
+  apron.zIndex = 0;
+  // Dark wood pod-floor underside slab hiding the ladder and climber between the hole lip and the cellar ceiling.
+  apron.roundRect(ap.x, ap.y, ap.w, ap.h, 6).fill(0x262015);
+  apron.rect(ap.x, ap.y + ap.h - 9, ap.w, 9).fill(0x1b160e);
+  fg.addChild(apron);
+
+  const cover = makeDecoSprite(PIXI, decoUrl(lad.holeCover.sprite), {
+    x: lad.holeCover.x,
+    y: lad.holeCover.y,
+    w: lad.holeCover.w,
+    h: lad.holeCover.h,
+    zIndex: 1,
+    label: 'bog-ladder-hole-cover',
+  }, { textureFromUrl, isLoaded, onLoaded });
+  fg.addChild(cover);
+  return fg;
+}
+
 /** Clickable hit target over the wooden Bottletree pod lantern switch. */
 export function bogApartmentSwitchSprite(engine) {
   const { PIXI } = engine;
@@ -766,20 +803,22 @@ export function bogApartmentBackground(engine, state, deps) {
   // Support knees beneath the branch porch deck.
   const supports = new PIXI.Graphics();
   supports.poly([442, 666, 210, 666, 442, 770]).fill(0x3a2512).stroke({ width: 3, color: 0x24160a });
-  supports.rect(184, 646, 24, 44).fill(0x3a2512);
-  supports.rect(320, 646, 22, 48).fill(0x3a2512);
-  // Dark stone/wood end-cap wall left of the balcony deck (visually explains walkLeft = 200, ledge hops over it).
-  supports.roundRect(140, 560, 60, 118, 12).fill(0x4a3119).stroke({ width: 3, color: 0x26170b });
-  // Balcony timber railing posts & rail tracing APARTMENT.ledge (so the climbable ledge is clearly visible art!).
+  supports.rect(142, 646, 22, 44).fill(0x3a2512);
+  supports.rect(310, 646, 22, 48).fill(0x3a2512);
+  // Balcony timber railing posts & rail tracing APARTMENT.ledge (climbable / jumpable quick-exit edge).
   const L = A.ledge;
   for (let i = 0; i < L.length; i += 1) {
     const [lx, ly] = L[i];
+    if (lx < 120) continue;
     supports.rect(lx - 7, ly, 14, Math.max(24, A.balcony.y - ly + 10)).fill(0x4e341c).stroke({ width: 2, color: 0x2a1a0d });
   }
   for (let i = 1; i < L.length; i += 1) {
     const [x1, y1] = L[i - 1];
     const [x2, y2] = L[i];
-    supports.poly([x1 - 4, y1 - 4, x2 + 4, y2 - 4, x2 + 4, y2 + 12, x1 - 4, y1 + 12]).fill(0x6d4a29).stroke({ width: 2, color: 0x2f1d0e });
+    if (x2 < 120) continue;
+    const sx = Math.max(126, x1);
+    const sy = sx === x1 ? y1 : y1 + ((y2 - y1) * (sx - x1)) / (x2 - x1);
+    supports.poly([sx - 4, sy - 4, x2 + 4, y2 - 4, x2 + 4, y2 + 12, sx - 4, sy + 12]).fill(0x6d4a29).stroke({ width: 2, color: 0x2f1d0e });
   }
   balconyLayer.addChild(supports);
   // Horizontal wooden balcony floor planks aligned right under y = 650.
@@ -972,7 +1011,8 @@ export function bogApartmentBackground(engine, state, deps) {
     );
   }
 
-  // Floor hole (back rim behind ladder, wooden ladder rungs down to the root cellar, front lip cover in front).
+  // Floor hole back rim and wooden ladder rungs in bgLayer; front lip cover + pod underside mask
+  // are mounted in entityLayer above the climbing avatar via bogApartmentHoleForeground().
   const lad = A.ladder;
   podsFront.addChild(
     makeDecoSprite(PIXI, decoUrl(lad.holeBack.sprite), {
@@ -997,16 +1037,6 @@ export function bogApartmentBackground(engine, state, deps) {
       }, texDeps),
     );
   }
-  podsFront.addChild(
-    makeDecoSprite(PIXI, decoUrl(lad.holeCover.sprite), {
-      x: lad.holeCover.x,
-      y: lad.holeCover.y,
-      w: lad.holeCover.w,
-      h: lad.holeCover.h,
-      zIndex: 6,
-      label: 'bog-ladder-hole-cover',
-    }, texDeps),
-  );
 
   root.addChild(podsFront);
 
@@ -1122,6 +1152,8 @@ export function bogApartmentScene(engine, deps) {
 
       const door = bogApartmentDoorSprite(engine, deps);
       engine.entityLayer.addChild(door);
+      // Foreground floor-hole lip & underside slab so the climbing avatar passes cleanly THROUGH the hole.
+      engine.entityLayer.addChild(bogApartmentHoleForeground(engine, deps));
       const target = engine.register({
         classId: 'apartment_door',
         featureId: HOMES_FEATURE_ID,

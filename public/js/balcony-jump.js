@@ -15,7 +15,7 @@
  * opened later lands at its own door: the avatar starts `drop` px above it and falls onto the street's
  * floor (tests/apartment-balcony-jump.test.js checks no other floor lies in between).
  */
-import { APARTMENT, apartmentBelowRoom } from './apartment.js?v=b0d870a1';
+import { APARTMENT, apartmentBelowRoom, isBogApartmentHere } from './apartment.js?v=b0d870a1';
 import { towerFloorFor } from './tower-floors.js?v=8126f02d';
 import { blockOf, quarterOfBlock } from './quarter.js?v=5a352176';
 
@@ -82,5 +82,6 @@ export function jumpLanding(exit, drop = BALCONY_JUMP.drop) {
  */
 export function fallenOffBalcony(p) {
   if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return false;
-  return (p.x < APARTMENT.ledge[0][0] && p.y >= APARTMENT.air.handoffY) || apartmentBelowRoom(p);
+  const dropEdgeX = isBogApartmentHere() ? APARTMENT.balcony.floorFrom : APARTMENT.ledge[0][0];
+  return (p.x < dropEdgeX && p.y >= APARTMENT.air.handoffY) || apartmentBelowRoom(p);
 }

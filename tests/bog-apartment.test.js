@@ -62,13 +62,13 @@ const {
   bogApartmentWalls,
   bogCellarRxForWorldX,
   bogCellarSpotForRx,
-} = await import('../public/js/bog-apartment.js?v=8022c61f');
-const { fallenOffBalcony, towerOfFloor, towerStreetExit } = await import('../public/js/balcony-jump.js?v=115377f3');
+} = await import('../public/js/bog-apartment.js?v=af015c4e');
+const { fallenOffBalcony, towerOfFloor, towerStreetExit } = await import('../public/js/balcony-jump.js?v=7594007f');
 const { BALCONY_BED, balconySpotAt } = await import('../public/js/home-cultivation.js?v=85f07fec');
 const { HOUSE_FURNISHINGS, furnishingsFor, grantFurnishings } = await import('../public/js/old-house-storage.js?v=60f4f313');
 const { findClimbWallNear, ladderTopDeck } = await import('../public/js/street-model.js?v=dd61bc83');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=909f8c7b');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=9534927e');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=aae4c6fb');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=be9ea773');
 
 const root = join(import.meta.dirname, '..');
 const GT2 = 'GDOBRNDMU2V2Q34';
@@ -208,8 +208,11 @@ describe('Bog Apartment geometry, ladder connectivity, and balcony jump', () => 
     assert.equal(fallenOffBalcony({ x: 1020, y: BOG_APARTMENT.cellar.floorY }), false);
     assert.equal(fallenOffBalcony({ x: BOG_APARTMENT.ladder.x, y: BOG_APARTMENT.cellar.floorY }), false);
 
-    // Jumping off the outer left canopy balcony (x < 8) and falling past handoffY DOES trigger Froughtful Fen handoff!
+    // Jumping off the left end of the wooden balcony deck (x < 120) or off the outer railing (x < 8)
+    // stays outside even past cellar.topY (700) and triggers Froughtful Fen handoff at handoffY (960)!
+    assert.equal(bogApartmentOutside({ x: 80, y: 760 }), true);
     assert.equal(bogApartmentOutside({ x: -20, y: 700 }), true);
+    assert.equal(fallenOffBalcony({ x: 80, y: APARTMENT.air.handoffY }), true);
     assert.equal(fallenOffBalcony({ x: -20, y: APARTMENT.air.handoffY }), true);
 
     // Falling past the bottom of the entire Bog Apartment triggers below-room guard.
@@ -280,12 +283,19 @@ describe('Owner dispatch, &homeapt=bog preview, and visitor parity', () => {
     assert.ok(labels.includes('bog-pod-bg-alcove'), 'Pod 2 background drawn');
     assert.ok(labels.includes('bog-root-cellar'), 'Root cellar drawn');
     assert.ok(labels.includes('bog-cellar-planter'), 'Firebog planter box drawn');
-    assert.ok(labels.includes('bog-ladder-hole-back'), 'Ladder floor hole back drawn');
-    assert.ok(labels.includes('bog-ladder-hole-cover'), 'Ladder floor hole cover drawn');
+    assert.ok(labels.includes('bog-ladder-hole-back'), 'Ladder floor hole back drawn in background');
+    assert.equal(labels.includes('bog-ladder-hole-cover'), false, 'Ladder floor hole front lip is NOT behind the climber');
 
     built.spawnTargets();
     built.enter();
     assert.equal(eng.data.homeApartmentKind, 'bog');
+
+    const holeFg = eng.entityLayer.children.find((c) => c.label === 'bog-ladder-hole-foreground');
+    assert.ok(holeFg, 'Ladder floor hole foreground overlay mounted in entityLayer');
+    assert.ok(holeFg.zIndex > 50, 'Foreground floor-hole overlay draws in front of climbing avatar');
+    const fgLabels = collectLabels(holeFg);
+    assert.ok(fgLabels.includes('bog-ladder-hole-cover'), 'Front rim cover mounted in foreground');
+    assert.ok(fgLabels.includes('bog-ladder-hole-apron'), 'Pod underside apron mask mounted in foreground');
 
     const door = eng.registered.find((t) => t.classId === 'apartment_door');
     const sw = eng.registered.find((t) => t.classId === 'apartment_switch');

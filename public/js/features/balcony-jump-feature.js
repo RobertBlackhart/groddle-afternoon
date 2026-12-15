@@ -25,7 +25,7 @@
  * balconyJumpTo ("<tsid>:<x>,<y>"); &balconyjumpdemo=1 inside an apartment (&homedemo=interior&homeapt=1)
  * stands you on the ledge's outer end and steps you off it.
  */
-import { APARTMENT, apartmentLedgeY } from '../apartment.js?v=b0d870a1';
+import { APARTMENT, apartmentLedgeY, isBogApartmentHere } from '../apartment.js?v=b0d870a1';
 import {
   BALCONY_JUMP_FEATURE_ID,
   BALCONY_JUMP_TEXT,
@@ -34,7 +34,7 @@ import {
   jumpLanding,
   towerOfFloor,
   towerStreetExit,
-} from '../balcony-jump.js?v=115377f3';
+} from '../balcony-jump.js?v=7594007f';
 import { loadStreetData, STREET_INDEX } from '../street-loader.js?v=058d1dc0';
 import { roofJumpStep } from '../rooftop.js?v=b2264ed0';
 
@@ -198,7 +198,8 @@ export const balconyJumpFeature = {
         const x = APARTMENT.ledge[0][0] + 14;
         Object.assign(p, { x, y: apartmentLedgeY(x), vx: -3, vy: 0, onGround: true });
       }
-      if (!pending && p.x < APARTMENT.ledge[0][0] && !p.onGround) engine.setData?.('balconyJump', 'falling-air');
+      const dropEdgeX = isBogApartmentHere() ? APARTMENT.balcony.floorFrom : APARTMENT.ledge[0][0];
+      if (!pending && p.x < dropEdgeX && !p.onGround) engine.setData?.('balconyJump', 'falling-air');
       if (!pending && fallenOffBalcony(p)) handOff(engine, hall);
       return;
     }
