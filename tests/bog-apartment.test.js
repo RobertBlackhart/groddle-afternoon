@@ -62,13 +62,13 @@ const {
   bogApartmentWalls,
   bogCellarRxForWorldX,
   bogCellarSpotForRx,
-} = await import('../public/js/bog-apartment.js?v=af015c4e');
+} = await import('../public/js/bog-apartment.js?v=ce42fb84');
 const { fallenOffBalcony, towerOfFloor, towerStreetExit } = await import('../public/js/balcony-jump.js?v=7594007f');
 const { BALCONY_BED, balconySpotAt } = await import('../public/js/home-cultivation.js?v=85f07fec');
 const { HOUSE_FURNISHINGS, furnishingsFor, grantFurnishings } = await import('../public/js/old-house-storage.js?v=60f4f313');
 const { findClimbWallNear, ladderTopDeck } = await import('../public/js/street-model.js?v=dd61bc83');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=aae4c6fb');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=be9ea773');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=9c90150f');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=c9c93947');
 
 const root = join(import.meta.dirname, '..');
 const GT2 = 'GDOBRNDMU2V2Q34';
@@ -196,7 +196,8 @@ describe('Bog Apartment geometry, ladder connectivity, and balcony jump', () => 
     assert.ok(balcEnd.y >= Math.floor(bogApartmentLedgeY(balcEnd.x)), 'balcony end sits below the railing ledge so player can jump over');
     assert.ok(cellarLeft.y > BOG_APARTMENT.balcony.y, 'cellar left wall starts beneath the balcony deck');
     assert.equal(rightWall.x, BOG_APARTMENT.walkRight + 1);
-    assert.equal(bogApartmentLedgeLines().length, APARTMENT.ledge.length - 1);
+    assert.equal(bogApartmentLedgeLines().length, BOG_APARTMENT.ledge.length - 1);
+    assert.equal(BOG_APARTMENT.ledge[0][0], 126, 'ledge starts cleanly at the drawn timber railing end (no mid-air walk path)');
   });
 
   it('preserves balcony jump to Froughtful Fen without falsely ejecting players in the root cellar', () => {

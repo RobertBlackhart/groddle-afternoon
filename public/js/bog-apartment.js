@@ -70,7 +70,14 @@ export const BOG_APARTMENT = Object.freeze({
     railSprite: 'ground_rail_1',
   }),
 
-  ledge: APARTMENT.ledge,
+  /** Balcony railing ledge matching the drawn timber railing (x 126..505); stepping left past x < 126 drops immediately into open Firebog air. */
+  ledge: Object.freeze([
+    Object.freeze([126, 569]),
+    Object.freeze([150, 566]),
+    Object.freeze([300, 541]),
+    Object.freeze([420, 522]),
+    Object.freeze([505, 512]),
+  ]),
 
   air: Object.freeze({
     left: APARTMENT.air.left, // -640
