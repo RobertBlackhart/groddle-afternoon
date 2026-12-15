@@ -107,7 +107,7 @@ import { locationIsDepressing } from '../public/js/animal-mood.js?v=c8cc8797';
 import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=a35275c5';
 import { soilCountsForStreet, soilPlacementGroups } from '../public/js/features/patches-feature.js?v=de06e4cb';
 import { KITTY_GROUP, kittyPlacementGroups } from '../public/js/features/heli-kitties-feature.js?v=1a9b1a53';
-import { BATTERFLY_GROUP, batterflyPlacementGroups } from '../public/js/features/animal-husbandry-feature.js?v=8c51a3a8';
+import { BATTERFLY_GROUP, batterflyPlacementGroups } from '../public/js/features/animal-husbandry-feature.js?v=5150a789';
 import { hasRaceDispenser } from '../public/js/races.js?v=ab22a079';
 import { setWildlifeCatalog, wildlifeFor } from '../public/js/wildlife.js?v=0f940fd6';
 import { boardSpotRow, furnitureFor, furniturePlacementGroups, stoneSpotRow } from '../public/js/street-furniture.js?v=9cba582c';
@@ -121,7 +121,7 @@ import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=6cfeac34';
 import { hallStreetEcology, hallStreetJob } from '../public/js/group-hall-street.js?v=7c882f48';
 import { HALL_UPGRADES, hallStreetAt, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=1969944b';
-import { partyEcologyEntry, partyExitSignpost, partySpaceForStreet } from '../public/js/party-spaces.js?v=af80fcd3';
+import { partyEcologyEntry, partyExitSignpost, partySpaceForStreet } from '../public/js/party-spaces.js?v=b3a31fcf';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');

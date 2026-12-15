@@ -24,7 +24,7 @@ import {
 import { PACKED_SHEETS } from '../public/js/packed-sheets-data.js?v=192c6f15';
 import { packedCell, packedDurationMs, packedFrameAt, packedRect } from '../public/js/packed-sheets.js?v=f7b788b0';
 import { CHICKEN_PAUSE, chickenPlan, chickenSeed, chickenWalkAt } from '../public/js/street-creatures.js?v=ca53d514';
-import { yardPlan, yardWanderAt, followYardPath } from '../public/js/yard-wander.js?v=3de1f126';
+import { yardPlan, yardWanderAt, followYardPath } from '../public/js/yard-wander.js?v=9d67e3c3';
 import { imageSize } from '../tools/image-size.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -226,7 +226,7 @@ describe('where a Chicken shows them', () => {
       assert.equal(g.ms, CHICKEN_PAUSE.choices.find(([, s]) => s === g.idle)[0]);
     }
     const pig = yardPlan({ id: 'a3', classId: 'npc_piggy', left: 400, right: 620 });
-    assert.ok(pig.segs.every((g) => g.idle === undefined), 'a Piggy has none');
+    assert.ok(pig.segs.every((g) => g.idle === undefined || ['look', 'sniff'].includes(g.idle)), 'a Piggy only rolls its own look/sniff idles (#1354)');
     // On the path, standing: followYardPath hands the state on.
     const animal = { id: 'a3', classId: 'npc_chicken', homeX: 500, worldW: 3000 };
     let seen = null;
@@ -258,7 +258,7 @@ describe('where a Chicken shows them', () => {
   it('your own and a visited yard\'s: an idle is no hold, a one-shot still is, and both go through one function', () => {
     for (const f of ['animal-husbandry-feature.js', 'yard-verbs-mp-feature.js']) {
       const src = read(`js/features/${f}`);
-      assert.match(src, /const oneShot = !spr\.loop && !\(chicken && showsChickenIdle\(spr, engine\.textures\)\);/, f);
+      assert.match(src, /const oneShot = !spr\.loop && !\(chicken && showsChickenIdle\(spr, engine\.textures\)\) && !piggyIdle;/, f);
       assert.match(src, /if \(!oneShot\) yardChickenPose\(engine\.PIXI, engine\.textures, spr, at, /, f);
     }
     const art = read('js/chicken-idle-art.js');

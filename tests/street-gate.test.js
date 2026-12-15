@@ -16,8 +16,8 @@ import { streetIdsData } from '../tools/build-realtime-street-ids.mjs';
 import { PRIVATE_STREETS } from '../public/js/private-streets.js?v=e0a38930';
 import { ROOM_STREETS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { createRealtimeClient } from '../public/js/realtime-client.js?v=338512ac';
-import { streetRefused } from '../public/js/features/realtime-feature.js?v=564a21a6';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=f7007668';
+import { streetRefused } from '../public/js/features/realtime-feature.js?v=86198197';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=56767d68';
 import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=2186f809';
 import { STREET_INDEX } from '../public/js/street-loader.js?v=058d1dc0';
 
@@ -29,7 +29,7 @@ describe('the streets the realtime server lets a game stand on (streetgate.go)',
   it("holds the game's whole street index, and refuses only the places the game never shares", () => {
     const index = JSON.parse(readFileSync(join(root, 'public/assets/streets/index.json'), 'utf8'));
     assert.equal(data.streets.length, Object.keys(index.streets).length);
-    assert.deepEqual(refusedCounts(data), { template: 41, quest: 5, held: 0 });
+    assert.deepEqual(refusedCounts(data), { template: 44, quest: 5, held: 0 });
     for (const t of PRIVATE_STREETS) assert.equal(data.refused[t], 'template', t);
     for (const list of Object.values(ROOM_STREETS)) for (const t of list) assert.equal(data.refused[t], 'quest', t);
     assert.equal(data.refused.GHFQOLEIHN63P27, 'template', 'a Paradise course is held as an instance');

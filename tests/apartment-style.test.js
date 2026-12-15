@@ -32,9 +32,9 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 const style = await import('../public/js/apartment-style.js?v=dde1398c');
 const { APT_STYLE, APT_LOOK, APT_PIECE_DIR, APT_DOOR, aptPieceCrops, aptStrips, aptY, apartmentRoom, aptSwatchUrl, isAptTexture } = style;
 const { APARTMENT, apartmentDecorSeed } = await import('../public/js/apartment.js?v=b0d870a1');
-const { createHomeDecorState, listTextures, normalizeHomeDecorState, setHomeTexture, textureConfig } = await import('../public/js/home-decor.js?v=e3657767');
+const { createHomeDecorState, listTextures, normalizeHomeDecorState, setHomeTexture, textureConfig } = await import('../public/js/home-decor.js?v=662315c3');
 const { surfaceAt, wallTargetAt } = await import('../public/js/home-wallpaper.js?v=925f1836');
-const { homesFeature, visitorHomeScene, decorTabsFor } = await import('../public/js/features/homes-feature.js?v=f7007668');
+const { homesFeature, visitorHomeScene, decorTabsFor } = await import('../public/js/features/homes-feature.js?v=56767d68');
 
 const root = join(import.meta.dirname, '..');
 const GT2 = 'GDOBRNDMU2V2Q34';
@@ -100,8 +100,8 @@ describe('the apartment keeps a style of its own (home-decor.js, place apartment
       assert.ok(!textureConfig(kind, APT_STYLE[kind]).costCredits, 'free');
     }
     const houseDecor = createHomeDecorState({});
-    assert.equal(setHomeTexture(houseDecor, 'wall', APT_STYLE.wall).ok, false, 'Apt Suite plaster is the apartment\'s');
-    assert.equal(normalizeHomeDecorState({ wall: APT_STYLE.wall, floor: APT_STYLE.floor }).wall, 'grey_unfinished');
+    assert.equal(setHomeTexture(houseDecor, 'wall', APT_STYLE.wall).ok, false, 'Apt Suite plaster is the apartment\'s without Tier 4 Lab unlock');
+    assert.equal(normalizeHomeDecorState({ wall: APT_STYLE.wall, floor: APT_STYLE.floor }).wall, APT_STYLE.wall, 'saved Tier 4 cross-place Apt Suite persists on load');
     const apt = createHomeDecorState(apartmentDecorSeed());
     assert.equal(setHomeTexture(apt, 'wall', 'red_brick', { segment: 3 }).ok, true);
     assert.equal(setHomeTexture(apt, 'floor', 'woodpanel').ok, true);

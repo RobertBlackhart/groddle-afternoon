@@ -4,9 +4,10 @@
  * (hidden catalog rows dropped, sorted by price then id), so the page and the picker never differ.
  * Prices are styleCurrants: a style's credits_cost at CURRANTS_PER_CREDIT (G358, lane FURNSELL).
  */
-import { listUpgrades, styleCurrants } from '../../public/js/furniture-upgrades.js?v=6fd858ad';
+import { listUpgrades, styleCurrants } from '../../public/js/furniture-upgrades.js?v=3984e060';
 import { FURNITURE_ANIM } from '../../public/js/furniture-anim-data.js?v=bdb23c9e';
 import { MADE_CASE, TROPHY_CASE_CLASSES } from '../../public/js/trophy-case-styles.js?v=e411193a';
+import { OLD_CABINET_CLASSES } from '../../public/js/cabinet-styles.js?v=48f7c71c';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,8 +17,8 @@ const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'public
 /** I431: the Encyclopedia's furniture styles page (tools/encyclopedia/furniture.mjs), every piece's styles side by side. */
 export const FURNITURE_PAGE = 'encyclopedia/furniture/';
 
-/** A class's group on that page: its own, or the made Trophy Case's for a case a home comes with (they offer the same styles). */
-export const galleryAnchor = (classTsid) => (TROPHY_CASE_CLASSES.includes(classTsid) ? MADE_CASE : classTsid);
+/** A class's group on that page: its own, or the made Trophy Case's / Cabinet's for pieces a home comes with. */
+export const galleryAnchor = (classTsid) => (TROPHY_CASE_CLASSES.includes(classTsid) ? MADE_CASE : OLD_CABINET_CLASSES.includes(classTsid) ? 'bag_furniture_cabinet' : classTsid);
 
 /**
  * The styles of a class, without its plain piece: [{ id, name, credits, currants, art: { path, w, h } }].

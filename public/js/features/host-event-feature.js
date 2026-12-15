@@ -6,13 +6,14 @@
  * Wired into The Testers' Lab (never exposed in public main menu or What's New during beta).
  */
 
-import { textureFromUrl } from '../textures.js?v=62457266';
+import { onLoaded, textureFromUrl } from '../textures.js?v=62457266';
+import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { createMinnAccount } from '../minn-account.js?v=b167db87';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=ed5f7987';
 import { INTERROGATION_FALLBACK, INTERROGATION_FLOOR_Y } from '../interrogation-room.js?v=f621c3b9';
-import { PARTY_SPACES } from '../party-spaces.js?v=af80fcd3';
+import { PARTY_SPACES } from '../party-spaces.js?v=b3a31fcf';
 import { normalizeRadio, radioSeekSec } from '../birthday-party.js?v=2505079e';
-import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=4f2cacce';
+import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=af7086e0';
 import {
   EVENT_ATM_OPTIONS,
   EVENT_FILL_OPTIONS,
@@ -53,7 +54,7 @@ import {
   normalizeEventDecor,
   piecesForSlot,
   validateEventPlan,
-} from '../host-event.js?v=0aad4c03';
+} from '../host-event.js?v=a21b750e';
 
 const HOLD = 'host_event';
 const DOOR_CLASS = 'host_event_door';
@@ -919,12 +920,17 @@ export async function enterEventRoom(engine, ev) {
   if (isMp(engine) && !ev.solo) {
     rtSend(engine, 'event_enter', { id: ev.id, code: ev.code });
   }
-  await engine.enter?.(venue.streetTsid, {
+  const entered = await engine.enter?.(venue.streetTsid, {
     spawnX: arrive.x - b.l,
     spawnY: arrive.y - b.t,
     bypassFeatureGates: true,
     teleport: true,
   });
+  if (entered === false) {
+    if (engine.instanceHold === HOLD) engine.instanceHold = null;
+    return false;
+  }
+  return true;
 }
 
 async function leaveEventRoom(engine, why = 'left') {
@@ -940,9 +946,10 @@ async function leaveEventRoom(engine, why = 'left') {
   const spot = Number.isFinite(back.x) && Number.isFinite(back.y) ? { spawnX: back.x, spawnY: back.y } : {};
   let arrived = await engine.enter?.(back.tsid, { ...spot, bypassFeatureGates: true, teleport: true });
   if (arrived === false && back.tsid !== INTERROGATION_FALLBACK.tsid) {
-    await engine.enter?.(INTERROGATION_FALLBACK.tsid, { bypassFeatureGates: true, teleport: true });
+    arrived = await engine.enter?.(INTERROGATION_FALLBACK.tsid, { bypassFeatureGates: true, teleport: true });
   }
   setTimeout(() => { leaving = false; }, 500);
+  if (arrived === false) return false;
   if (why === 'left') engine.toast?.('Left the event. You can come right back while it is running.', 3200);
 }
 
@@ -1069,8 +1076,8 @@ function fitEventSprite(sp, tex, maxW, maxH) {
     }
   };
   apply();
-  if ((tex.width || 0) <= 2 && tex.source?.once) {
-    tex.source.once('update', apply);
+  if ((tex.width || 0) <= 2) {
+    onLoaded(tex, apply);
   }
 }
 
@@ -1118,7 +1125,7 @@ function drawRoomDecor(engine) {
       const txt = new PIXI.Text({
         text: ev.title || 'Event',
         style: {
-          fontFamily: 'Nunito, sans-serif',
+          fontFamily: WORLD_FONT_FAMILY,
           fontSize: 28,
           fontWeight: '900',
           fill: '#fff6d8',
@@ -1133,7 +1140,7 @@ function drawRoomDecor(engine) {
         const sub = new PIXI.Text({
           text: ev.message,
           style: {
-            fontFamily: 'Nunito, sans-serif',
+            fontFamily: WORLD_FONT_FAMILY,
             fontSize: 15,
             fontWeight: '700',
             fill: '#f4e8ff',
@@ -1248,7 +1255,7 @@ function spawnSoloPracticeGuests(engine, PIXI, floorY, b) {
     const lbl = new PIXI.Text({
       text: g.name,
       style: {
-        fontFamily: 'Nunito, sans-serif',
+        fontFamily: WORLD_FONT_FAMILY,
         fontSize: 13,
         fontWeight: '800',
         fill: '#ffffff',

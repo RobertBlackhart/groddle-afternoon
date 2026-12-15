@@ -20,8 +20,8 @@ import {
   rankFinderStreets,
   searchFinder,
   setFinderFlag,
-} from '../public/js/finder.js?v=3fb92499';
-import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=4f2cacce';
+} from '../public/js/finder.js?v=2dae9aa5';
+import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=af7086e0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');

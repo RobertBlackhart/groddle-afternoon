@@ -14,7 +14,7 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
-import { createEventRuntime, runLocationEvent } from '../public/js/location-events.js?v=1a32b5fb';
+import { createEventRuntime, runLocationEvent } from '../public/js/location-events.js?v=3f810281';
 import {
   STREET_REWARDS,
   UNNU_SLIGHT_TSID,
@@ -26,7 +26,7 @@ import {
   streetRewardFor,
   streetRewardTransforms,
 } from '../public/js/street-rewards.js?v=7fed7a86';
-import { runStreetReward, streetRewardsFeature } from '../public/js/features/street-rewards-feature.js?v=d12e31d4';
+import { runStreetReward, streetRewardsFeature } from '../public/js/features/street-rewards-feature.js?v=0cb91277';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

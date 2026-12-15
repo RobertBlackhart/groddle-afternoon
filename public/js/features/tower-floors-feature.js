@@ -311,7 +311,7 @@ export const towerFloorsFeature = {
   runVerb(target, verbId, engine) {
     if (target?.classId !== 'apartment_hall_switch' || verbId !== 'hall_light_toggle') return false;
     syncHallLights(engine, !hallLightsOn);
-    engine.playSound?.('UI_CLICK', { volume: 0.4 });
+    engine.playSound?.('CLICK_SUCCESS', { volume: 0.4 });
     return true;
   },
 

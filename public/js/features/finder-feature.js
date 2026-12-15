@@ -11,6 +11,8 @@
  * Never shown to players outside The Testers' Lab or when the Lab flag is off.
  */
 
+import { fetchRetry } from '../load-retry.js?v=477aa7a7';
+import { energyMax } from '../metabolics.js?v=48f784bf';
 import { roadsFor } from '../street-graph.js?v=ff2ae4b9';
 import { canMapTeleport } from '../teleportation.js?v=3d5b8aa9';
 import {
@@ -22,7 +24,7 @@ import {
   rankFinderStreets,
   searchFinder,
   setFinderFlag,
-} from '../finder.js?v=3fb92499';
+} from '../finder.js?v=2dae9aa5';
 
 let catalog = null;
 let catalogPromise = null;
@@ -47,7 +49,7 @@ const STYLE = `
   font: 700 13px/1.2 var(--font-ui, 'Nunito', sans-serif); cursor: pointer;
   white-space: nowrap;
 }
-.rf-head-btn:hover { background: var(--surface-alt, #f4efe4); }
+.rf-head-btn:hover { background: var(--surface-lilac); }
 .rf-head-btn.is-on { background: #6b45b8; border-color: #5632a0; color: #fff; }
 .rf-head-btn[hidden] { display: none !important; }
 
@@ -233,7 +235,7 @@ function ensureStyles() {
 export async function ensureFinderCatalog() {
   if (catalog) return catalog;
   if (!catalogPromise) {
-    catalogPromise = fetch(FINDER_DATA_URL)
+    catalogPromise = fetchRetry(FINDER_DATA_URL)
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => { catalog = d; return d; })
       .catch(() => null);
@@ -719,7 +721,7 @@ function renderFindUi(engine) {
           visited: row.visited,
           level: engine.player.teleportLevel || 0,
           energy: engine.player.energy || 0,
-          maxEnergy: engine.player.maxEnergy || 100,
+          maxEnergy: energyMax(engine.player),
         }) : { ok: false, reason: 'You need Teleportation IV to teleport from the map.' };
         const tBtn = document.createElement('button');
         tBtn.type = 'button';

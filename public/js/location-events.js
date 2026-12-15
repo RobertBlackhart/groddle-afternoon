@@ -79,6 +79,7 @@ export const OWNED_STREETS = Object.freeze({
   GNVD57N9ERF3TNH: 'greedy-street-spirit',
   GIFH2AKJ5I735SV: 'winter-walk', GIFNNTRK1073PQ6: 'winter-walk',
   GIFTESTERSLAB01: 'tester-lab',
+  GIEVENTHALL0001: 'host-event', GIEVENTSTAFF001: 'host-event',
 });
 
 export function streetOwner(tsid) {

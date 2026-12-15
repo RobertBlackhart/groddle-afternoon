@@ -6,7 +6,7 @@
  */
 
 import { closedNow, routeDistances, streetGraph } from './street-graph.js?v=ff2ae4b9';
-import { testerLabAllowed } from './tester-lab.js?v=4f2cacce';
+import { testerLabAllowed } from './tester-lab.js?v=af7086e0';
 
 export const FINDER_FEATURE_ID = 'resource-finder';
 export const FINDER_FLAG_KEY = 'groddle_lab_finder_flag';

@@ -18,8 +18,8 @@ import {
   paradiseSourcePoints,
   paradiseSpawnFeet,
   radialStartPenOpens,
-} from '../public/js/paradise-flight.js?v=2566954b';
-import { RADIAL_FLITTERBUG_EVENTS, applyGeometryEffects, createRadialSession, radialFire } from '../public/js/radial-heights.js?v=c6621c29';
+} from '../public/js/paradise-flight.js?v=e914682e';
+import { RADIAL_FLITTERBUG_EVENTS, applyGeometryEffects, createRadialSession, radialFire } from '../public/js/radial-heights.js?v=69555d3b';
 import { platformYAt } from '../public/js/street-model.js?v=dd61bc83';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');

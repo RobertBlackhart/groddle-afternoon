@@ -25,10 +25,10 @@ import {
   treeArt,
 } from '../public/js/glitchmas-tree.js?v=ba109f6b';
 import { KEEPSAKE_ART, KEEPSAKE_CLASS, KEEPSAKE_ICON, KEEPSAKE_ITEM, KEEPSAKE_TEXT, STRING_BULB_ART, STRING_CLASS, STRING_COLOURS, STRING_ITEM, STRING_SPOTS, STRING_TEXT, keepsakeStrung } from '../public/js/glitchmas-keepsake.js?v=d540a171';
-import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=e3657767';
+import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=662315c3';
 import { ITEM_CATALOG, countItem, ensureItem } from '../public/js/inventory.js?v=222eac99';
-import { VERB_PACK_STRING, glitchmasKeepsakeFeature } from '../public/js/features/glitchmas-keepsake-feature.js?v=7cb08fcf';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=f7007668';
+import { VERB_PACK_STRING, glitchmasKeepsakeFeature } from '../public/js/features/glitchmas-keepsake-feature.js?v=2f98c24f';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=56767d68';
 import { tradeRefusal } from '../public/js/tradeable.js?v=8c7f307d';
 
 const root = join(import.meta.dirname, '..');
@@ -240,7 +240,7 @@ describe('the String of Lights from the pack (lights1212)', () => {
     assert.equal(place.tooltip, KEEPSAKE_TEXT.placeTip);
     assert.deepEqual(homesFeature.packVerbs(KEEPSAKE_CLASS, { inv: {} }), [], 'none without one');
     const src = readFileSync(pub('js/features/homes-feature.js'), 'utf8');
-    assert.match(src, /FURNITURE_CATALOG\[classTsid\] \|\| classTsid === MADE_CASE \|\| classTsid === KEEPSAKE_CLASS\) \|\| scene\?\.room !== 'interior'/, 'runPackVerb takes it');
+    assert.match(src, /FURNITURE_CATALOG\[classTsid\] \|\| classTsid === MADE_CASE \|\| classTsid === REFRIGERATOR_CLASS \|\| classTsid === KEEPSAKE_CLASS\) \|\| scene\?\.room !== 'interior'/, 'runPackVerb takes it');
     assert.match(src, /row\.classTsid === KEEPSAKE_CLASS \? KEEPSAKE_ICON : `assets\/sprites\/icons\//, 'no icons/glitchmas_tree.webp: its own icon');
     assert.equal(existsSync(pub('assets/sprites/icons/glitchmas_tree.webp')), false);
     assert.ok(existsSync(pub(KEEPSAKE_ICON)));

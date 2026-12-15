@@ -29,10 +29,10 @@ const body = new FakeEl('body');
 const menu = new FakeEl('div');
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body, getElementById: (id) => (id === 'more-list' ? menu : null), querySelector: () => null };
 
-const nmp = await import('../public/js/neighbours-mp.js?v=725b5a4a');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=1728e1ac');
+const nmp = await import('../public/js/neighbours-mp.js?v=e5d2647e');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=1ab41323');
 const { APARTMENT_BOX_UID_BASE, boxPlaceOf, boxSiteUid } = await import('../public/js/home-storage.js?v=48442580');
-const { towerLoadingMusic } = await import('../public/js/features/tower-floors-feature.js?v=481aeeac');
+const { towerLoadingMusic } = await import('../public/js/features/tower-floors-feature.js?v=1e491088');
 const { TOWERS } = await import('../public/js/tower-floors.js?v=8126f02d');
 const { QUARTERS } = await import('../public/js/quarter.js?v=5a352176');
 
@@ -263,7 +263,7 @@ describe('apartment keys online (features/neighbours-mp-feature.js)', () => {
 describe('the lift plays its music between every floor of an apartment tower', () => {
   it('ELEVATOR_MUSIC on every lift move between the lobby and the floors, and floor to floor (groups/quarter.js 765, 777)', () => {
     const want = 'assets/audio/ambient/elevator_music_1344997334.mp3';
-    const apt = QUARTERS.filter((q) => q.style === 'apartment').map((q) => TOWERS.find((t) => t.id === q.tower));
+    const apt = QUARTERS.filter((q) => q.style === 'apartment' && TOWERS.some((t) => t.id === q.tower)).map((q) => TOWERS.find((t) => t.id === q.tower));
     assert.deepEqual(apt.map((t) => t.id).sort(), ['gregarious', 'sabudana']);
     let moves = 0;
     for (const t of apt) {
@@ -281,7 +281,7 @@ describe('the lift plays its music between every floor of an apartment tower', (
   });
 
   it('the apartment lobbies are hidden on the map, as Glitch\'s (location.js 4124-4140 is_apartment_lobby)', () => {
-    for (const q of QUARTERS.filter((x) => x.style === 'apartment')) {
+    for (const q of QUARTERS.filter((x) => x.style === 'apartment' && TOWERS.some((t) => t.id === x.tower))) {
       const t = TOWERS.find((x) => x.id === q.tower);
       const hub = JSON.parse(read(`public/assets/maps/hubs/hub-${t.hub.hubId}.json`));
       const rows = [];

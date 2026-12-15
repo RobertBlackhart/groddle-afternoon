@@ -44,6 +44,7 @@ const ALLOWED = Object.freeze({
   'b transcendentalradiation_radiate_to_five_people r175': 'Online: one radiance that reaches 5 players: focusing_orb.js 1139, 1299 quests_set_flag',
   'b teleportation_teleport_with_followers r335': 'Online: one teleport with 3 followers: inc_teleportation.js 1055 quests_set_flag',
   'b meditative_arts_with_friends r438': 'Online: one meditation with 10 others (the count is ours, quests-mp.js MEDITATE_TOGETHER_HINT)',
+  'd ezcooking_refrigerator': 'Remake-native reward item bag_furniture_refrigerator (js/refrigerator.js, #1329 / I489), not from Tiny Speck\'s GSJS item archive',
 });
 
 /** Quests held back until a road opens (tests/quest-reach.test.js names the same six). */
@@ -66,7 +67,7 @@ before(async () => {
 
 describe('the quest audit', () => {
   it('checks every quest a player can be offered or given', () => {
-    assert.equal(result.total, 447, 'quests.json, our Tunes for Crabs and Back to Gentle Island');
+    assert.equal(result.total, 448, 'quests.json, our Tunes for Crabs, Back to Gentle Island, and Keep It Fresh');
     assert.ok(result.checked.length >= 200, `${result.checked.length} checked`);
     assert.deepEqual(Object.keys(result.heldBack).sort(), HELD_BACK);
   });

@@ -8,7 +8,7 @@
  */
 
 import { INTERROGATION_FLOOR_Y } from './interrogation-room.js?v=f621c3b9';
-import { PARTY_SPACES } from './party-spaces.js?v=af80fcd3';
+import { PARTY_SPACES } from './party-spaces.js?v=b3a31fcf';
 
 export const HOST_EVENT_FEATURE_ID = 'host-event';
 export const EVENT_STAFF_TSID = 'GIEVENTSTAFF001';

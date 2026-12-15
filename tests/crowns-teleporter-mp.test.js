@@ -226,6 +226,6 @@ describe('the site\'s spend route takes the teleporter\'s 50 (LedgerSpend.php)',
       ]);`;
     const out = JSON.parse(execFileSync(PHP, ['-r', code]).toString());
     assert.deepEqual(out, { price: 50, fifty: true, more: false, items: false, op: true, mine: true, party: false, atm: false });
-    assert.match(readFileSync(sitePath('src/LedgerSpend.php'), 'utf8'), /private const WHY = \['party_pack', 'party_atm', 'game_teleporter', 'feat_donation', 'hall_request'\];/);
+    assert.match(readFileSync(sitePath('src/LedgerSpend.php'), 'utf8'), /private const WHY = \['party_pack', 'party_atm', 'game_teleporter', 'feat_donation', 'hall_request', 'event', 'event_atm'\];/);
   });
 });

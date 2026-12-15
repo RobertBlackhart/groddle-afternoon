@@ -39,8 +39,8 @@ import { TOWERS, towerFloorDoorSpots } from '../public/js/tower-floors.js?v=8126
 import { doorPlateDigits, DOOR_PLATES } from '../public/js/door-plate-art.js?v=65132bed';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
 import { polCardTitle } from '../public/js/screen-fx.js?v=074c03c2';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=ae60b049';
-import { towerLoadingMusic } from '../public/js/features/tower-floors-feature.js?v=481aeeac';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=1c34cfb4';
+import { towerLoadingMusic } from '../public/js/features/tower-floors-feature.js?v=1e491088';
 import { Display, fakePixi } from './fake-scene.js';
 import { signpostArmRows } from '../public/js/world-context-menu.js?v=09ac29ff';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
@@ -55,15 +55,15 @@ const OPEN = ['sabudana', 'gregarious'];
 const CLOSED = ['hauki', 'egret', 'hakusan'];
 
 describe('apartment quarters (data)', () => {
-  it('two towers open, the other three stay abandoned', () => {
+  it('two towers and Froughtful Villa open, the other three towers stay abandoned', () => {
     const apt = QUARTERS.filter((q) => q.style === 'apartment');
-    assert.deepEqual(apt.map((q) => q.tower), OPEN);
-    assert.deepEqual(apt.map((q) => q.name), ['Sabudana Drama Towers', 'Gregarious Towers']);
+    assert.deepEqual(apt.map((q) => q.tower), [...OPEN, 'froughtful']);
+    assert.deepEqual(apt.map((q) => q.name), ['Sabudana Drama Towers', 'Gregarious Towers', 'Froughtful Villa Apartments']);
     for (const id of CLOSED) assert.ok(!QUARTERS.some((q) => q.tower === id), `${id} stays abandoned`);
-    // Every floor of an open tower is a block; 7 floors x 8 doors.
+    // 7 elevator floors x 8 doors (56) + Froughtful Villa bog hall (10 doors) = 66.
     const blocks = apt.flatMap((q) => q.blocks);
-    assert.equal(blocks.length, 7);
-    assert.equal(blocks.flatMap(blockLots).length, 56);
+    assert.equal(blocks.length, 8);
+    assert.equal(blocks.flatMap(blockLots).length, 66);
   });
 
   it('door numbers: floor then the hall marker, tens, the lift\'s 50 left out (Louise Pasture Villa: 110-140, 160-190)', () => {
@@ -99,10 +99,11 @@ describe('apartment quarters (data)', () => {
         for (const at of s.quarter.lots) {
           const door = decos.find((d) => d.id === `apt_door_${at.lot}`);
           const sale = decos.find((d) => d.id === `apt_sale_${at.lot}`);
-          assert.equal(door?.sprite, 'door_asset_apartment_pol');
+          const wantDoor = q.tower === 'froughtful' ? 'door_asset_bottletree_apartment' : 'door_asset_apartment_pol';
+          assert.equal(door?.sprite, wantDoor);
           // A floor kept for something new (Austin 2026-12-12) has no For Sale plaque: its describe below.
           if (b.soon) assert.equal(sale, undefined, `${s.label} ${at.lot}: no plaque`);
-          else assert.equal(sale?.src, doorSaleArt('door_asset_apartment_pol'));
+          else assert.equal(sale?.src, doorSaleArt(wantDoor));
           assert.equal(decos.filter((d) => String(d.id || '').startsWith(`apt_digit_${at.lot}_`)).length, 3, 'three digits on the plate');
           // The door's front is clear: no crate, barrel, post or plank stands in front of it.
           const blocking = decos.filter((d) => ['crate_1', 'crate_2', 'barrel_1', 'wood_cover_middleplus', 'beam_wood_vertical_1', 'cubicle_cabinet_stack', 'nailed_board_single'].includes(d.sprite)
@@ -145,7 +146,7 @@ describe('apartment quarters (data)', () => {
   });
 
   it('every open floor is the clean 2011 hall: no derelict dressing, the plaster bays, four windows, the rug', () => {
-    for (const q of QUARTERS.filter((x) => x.style === 'apartment')) {
+    for (const q of QUARTERS.filter((x) => x.style === 'apartment' && OPEN.includes(x.tower))) {
       for (const b of q.blocks) {
         const s = street(b.tsid);
         const mid = s.layers.find((l) => l.name === 'middleground');
@@ -437,8 +438,8 @@ describe('Sabudana Drama Towers\' floor 1 is kept for a coffee shop: Coming soon
     assert.equal(street(SD2).quarter.soon, undefined, 'floor 2 sells as before');
     assert.deepEqual(s.quarter.lots.map((l) => l.lot), [110, 120, 130, 140, 160, 170, 180, 190]);
     assert.equal(s.why.soon.includes('Coming Soon'), true);
-    // Still 7 floors and 56 doors (the data test above): the floor is not gated, nobody's save loses a door.
-    assert.equal(blocks.flatMap(blockLots).length, 56);
+    // 7 elevator floors (56 doors) + Froughtful Villa (10 doors) = 66: the floor is not gated, nobody's save loses a door.
+    assert.equal(blocks.flatMap(blockLots).length, 66);
   });
 
   it('every door wears Tiny Speck\'s taped Coming Soon note where the For Sale plaque hung, clear of its number plate', () => {

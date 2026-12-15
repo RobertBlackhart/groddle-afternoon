@@ -14,9 +14,9 @@ import { join } from 'node:path';
 import { UMBRA_TSID, SEEYAM_FAR_TSID, GIMBAP_BOP_TSID, collisionTeleportersOn, TELEPORTER_CENSUS } from '../public/js/collision-teleporters.js?v=323c8309';
 import { walkInTeleportersOn, mapShowsTeleporter } from '../public/js/features/hidden-floors-feature.js?v=6b6ceca9';
 import { inTeleporter } from '../public/js/hidden-floors.js?v=3fc2772d';
-import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=b6998a13';
+import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=863fc624';
 import { resolveGround } from '../public/js/street-model.js?v=dd61bc83';
-import { buildReachGraph } from '../public/js/builder/reach-graph.js?v=b6998a13';
+import { buildReachGraph } from '../public/js/builder/reach-graph.js?v=863fc624';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const street = (tsid) => JSON.parse(readFileSync(join(pub, 'assets/streets', `${tsid}.json`), 'utf8'));

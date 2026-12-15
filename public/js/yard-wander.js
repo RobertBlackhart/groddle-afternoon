@@ -269,10 +269,13 @@ export function yardPlan({ id = '', classId = 'npc_piggy', left = 0, right = 220
   let dir = rng() < 0.5 ? -1 : 1;
   const lift = spec.lift ? spec.lift[0] + rng() * (spec.lift[1] - spec.lift[0]) : 0;
   const maxLeg = YARD_MAX_LEG_PX[classId] || Infinity;
+  const legs = Number.isFinite(maxLeg) && hi - lo > maxLeg * 3
+    ? Math.max(YARD_LEGS, Math.min(60, Math.round((hi - lo) / 55)))
+    : YARD_LEGS;
   const segs = [];
   let at = 0;
   let x = x0;
-  for (let k = 0; k < YARD_LEGS; k += 1) {
+  for (let k = 0; k < legs; k += 1) {
     if (dir < 0 && x - YARD_MIN_STEP <= lo) dir = 1;
     else if (dir > 0 && x + YARD_MIN_STEP >= hi) dir = -1;
     const avail = dir < 0 ? Math.max(0, x - YARD_MIN_STEP - lo) : Math.max(0, hi - x - YARD_MIN_STEP);
@@ -290,10 +293,9 @@ export function yardPlan({ id = '', classId = 'npc_piggy', left = 0, right = 220
       const hold = roll.holdMs;
       segs.push(roll.pose ? { at, ms: hold, x, tx: x, pose: 'stand', idle: roll.pose } : { at, ms: hold, x, tx: x, pose: 'stand' });
       at += hold;
-      // #1354: Piggies walk on the same way after look_screen and turn after sniffing (npc_piggy.js);
-      // Chickens randomly meander (~40% continue same way when there is room, ~60% turn).
-      if (classId === 'npc_piggy') turn = roll.turn !== false;
-      else if (classId === 'npc_chicken') turn = rng() < 0.6;
+      // #1354 + #1235: keep short natural legs with pauses while letting animals meander across wide yards.
+      if (classId === 'npc_piggy') turn = roll.turn === false ? false : (hi - lo > maxLeg * 3 ? rng() < 0.25 : true);
+      else if (classId === 'npc_chicken') turn = rng() < (hi - lo > maxLeg * 3 ? 0.35 : 0.6);
     }
     if (turn) dir = -dir;
   }

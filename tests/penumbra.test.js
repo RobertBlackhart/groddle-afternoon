@@ -23,7 +23,7 @@ import {
   windowOrbs,
 } from '../public/js/penumbra.js?v=e1992949';
 import { autoplaySteps, normalizePuzzleData, quoinsInReach, stepTriggers } from '../public/js/puzzle-triggers.js?v=7a6034de';
-import { createEventRuntime, dueEventTimers, runLocationEvent } from '../public/js/location-events.js?v=1a32b5fb';
+import { createEventRuntime, dueEventTimers, runLocationEvent } from '../public/js/location-events.js?v=3f810281';
 import { collectQuoin, createQuoinState } from '../public/js/quoins.js?v=fe52a97e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

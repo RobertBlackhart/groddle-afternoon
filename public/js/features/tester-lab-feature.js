@@ -16,23 +16,25 @@
  */
 
 import { addItem, ensureItem } from '../inventory.js?v=222eac99';
+import { fetchRetry } from '../load-retry.js?v=477aa7a7';
+import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { createMinnAccount } from '../minn-account.js?v=b167db87';
 import { textureFromUrl } from '../textures.js?v=62457266';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=ed5f7987';
 import { sceneAnim } from '../deco-anim.js?v=4a2182d2';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=6fd858ad';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=3984e060';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=dde1398c';
 import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
 import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
 import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
-import { ownStaffPlaque } from '../staff-plaque.js?v=2cf5e928';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=cfe2de69';
-import { finderFlagOn, setFinderFlag } from '../finder.js?v=3fb92499';
-import { openFindMode } from './finder-feature.js?v=0d14c851';
+import { ownStaffPlaque } from '../staff-plaque.js?v=fece47c1';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=2c03799f';
+import { finderFlagOn, setFinderFlag } from '../finder.js?v=2dae9aa5';
+import { openFindMode } from './finder-feature.js?v=c985ae2f';
 import {
   TESTER_LAB_ARRIVE_SCREEN,
   TESTER_LAB_BOUNDS,
@@ -68,7 +70,7 @@ import {
   testerLabTier,
   testerLabTierInfo,
   testerLabUnlockedTier,
-} from '../tester-lab.js?v=4f2cacce';
+} from '../tester-lab.js?v=af7086e0';
 
 export const TESTER_LAB_FEATURE_ID = 'tester-lab';
 const HOLD = 'tester_lab';
@@ -1107,7 +1109,7 @@ async function fetchHonorRoll(engine) {
   honorRollLoading = true;
   try {
     const url = `${apiBaseFromBoot()}tester-lab/honor-roll`;
-    const res = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
+    const res = await fetchRetry(url, { credentials: 'same-origin', cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     const raw = Array.isArray(data?.architects) ? data.architects : Array.isArray(data?.entries) ? data.entries : [];
@@ -1138,7 +1140,7 @@ export async function toggleArchitectPlaque(engine, next) {
       const url = `${apiBaseFromBoot()}tester-lab/plaque`;
       const headers = { 'Content-Type': 'application/json' };
       if (globalThis.GRODDLE_MP_BOOT?.nonce) headers['X-WP-Nonce'] = globalThis.GRODDLE_MP_BOOT.nonce;
-      const res = await fetch(url, {
+      const res = await fetchRetry(url, {
         method: 'POST',
         credentials: 'same-origin',
         headers,
@@ -1779,21 +1781,21 @@ function spawnLabProps(engine) {
     if (PIXI.Text) {
       const heading = new PIXI.Text({
         text: 'HALL OF TESTERS',
-        style: { fontFamily: 'system-ui, sans-serif', fontSize: 10, fontWeight: '800', fill: 0xffd97a, letterSpacing: 0.6 },
+        style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 10, fontWeight: '800', fill: 0xffd97a, letterSpacing: 0.6 },
       });
       heading.anchor?.set?.(0.5, 0.5);
       heading.y = -15;
       heading.resolution = 2;
       const tierLine = new PIXI.Text({
         text: tierInfo ? `${tierInfo.short} · ${tierInfo.label}` : 'CLEARANCE BOARD',
-        style: { fontFamily: 'system-ui, sans-serif', fontSize: 9.5, fontWeight: '700', fill: 0xe6f1ff },
+        style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 9.5, fontWeight: '700', fill: 0xe6f1ff },
       });
       tierLine.anchor?.set?.(0.5, 0.5);
       tierLine.y = 4;
       tierLine.resolution = 2;
       const subLine = new PIXI.Text({
         text: 'Click to inspect',
-        style: { fontFamily: 'system-ui, sans-serif', fontSize: 8, fontWeight: '600', fill: 0x95b8e3 },
+        style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 8, fontWeight: '600', fill: 0x95b8e3 },
       });
       subLine.anchor?.set?.(0.5, 0.5);
       subLine.y = 19;
