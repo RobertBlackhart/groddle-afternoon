@@ -19,7 +19,7 @@ import {
   ensureItem,
   registerItemUse,
 } from './inventory.js?v=222eac99';
-import { GRINDER_TOOLS, TOOL_CONDITION_CATALOG, brokenToolIcon, canUseTool, firstWorkingTool, isWearTool, pickToolCopies, setToolRemaining, toolCopies, toolCopyInUse, useToolCondition } from './tools.js?v=154f4859';
+import { GRINDER_TOOLS, TOOL_CONDITION_CATALOG, brokenToolIcon, canUseTool, firstWorkingTool, isWearTool, pickToolCopies, setToolRemaining, toolCopies, toolCopyInUse, useToolCondition } from './tools.js?v=a93cc3f0';
 import { getSkillPackageOverride, highestSkillLevel, skillPackageDetails } from './skill-packages.js?v=bfb87281';
 import {
   adjustedTaskLimit,
@@ -1132,7 +1132,13 @@ export function recipeToolChosen(inv, recipe, opts = {}, wear = 1) {
   if (!toolId || opts.stationTool === toolId) return toolId;
   const asked = opts.useTool;
   if (asked && toolOptions(toolId).includes(asked) && countItem(inv, asked) >= 1) {
-    if (opts.useToolPinned || !opts.toolState || canUseTool(opts.toolState, asked, wear).ok) return asked;
+    if (opts.useToolPinned) return asked;
+    // #1352: an unpinned family tile (e.g. Make window's Grinder tile) prefers the best working
+    // stand-in (Grand Ol' Grinder before Grinder), falling back cleanly when broken or absent.
+    if (asked === toolId && TOOL_STAND_INS[toolId]) {
+      return firstWorkingTool(opts.toolState, inv, toolOptions(toolId), wear).tool || asked;
+    }
+    if (!opts.toolState || canUseTool(opts.toolState, asked, wear).ok) return asked;
     // None of the family works: the asked one stays, so the refusal names the tool the player chose.
     return firstWorkingTool(opts.toolState, inv, toolOptions(toolId), wear).tool || asked;
   }

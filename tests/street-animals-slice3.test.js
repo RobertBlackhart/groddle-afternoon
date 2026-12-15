@@ -14,11 +14,11 @@ import { readFileSync } from 'node:fs';
 
 import { DRAGON_PLAN_MOVES, SALMON_SWIM, creatureOf, dragonPlan, dragonWalkAt, salmonSwimAt } from '../public/js/street-creatures.js?v=ca53d514';
 import { FIRE_DRAGON_WALK } from '../public/js/fire-dragon.js?v=b7f3d751';
-import { foxLegFrom, foxOnLeg } from '../public/js/foxes-mp.js?v=e49ba126';
-import { FOX_TIMING } from '../public/js/foxes.js?v=51691a02';
-import { SHARED_NODE_CLASSES, applyNodeState, freshenNode, sharedNodeVerb } from '../public/js/street-objects.js?v=1e03e4ee';
-import { createResourceNode } from '../public/js/resource-nodes.js?v=07c4b15a';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=cd16f824';
+import { foxLegFrom, foxOnLeg } from '../public/js/foxes-mp.js?v=d718906a';
+import { FOX_TIMING } from '../public/js/foxes.js?v=2bf508dd';
+import { SHARED_NODE_CLASSES, applyNodeState, freshenNode, sharedNodeVerb } from '../public/js/street-objects.js?v=863b0b40';
+import { createResourceNode } from '../public/js/resource-nodes.js?v=f7942fcd';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=a420ef03';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 describe('a shared Salmon', () => {

@@ -30,11 +30,11 @@ import {
   rollCrack,
   stackMaxFor,
 } from '../public/js/artifacts.js?v=46fed8a9';
-import { artifactsFeature, finishCrack } from '../public/js/features/artifacts-feature.js?v=fc7da991';
-import { FEATURES } from '../public/js/features/index.js?v=e942dfbe';
+import { artifactsFeature, finishCrack } from '../public/js/features/artifacts-feature.js?v=3874d5e6';
+import { FEATURES } from '../public/js/features/index.js?v=ac7efb71';
 import { DROP_ITEMS, DROP_TABLES, rollDropTable } from '../public/js/drop-tables.js?v=1ed0b596';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=222eac99';
-import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=154f4859';
+import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=a93cc3f0';
 import { HIRES_ICONS } from '../public/js/icon-hires.js?v=20097cbb';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

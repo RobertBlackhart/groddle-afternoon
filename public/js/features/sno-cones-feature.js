@@ -24,7 +24,7 @@
 
 import { addItem, countItem, removeItem } from '../inventory.js?v=222eac99';
 import { getGameDayKey } from '../game-day.js?v=8e8f5691';
-import { listDroppedStacks } from '../world-items.js?v=0a5cbf1d';
+import { listDroppedStacks } from '../world-items.js?v=a70209f5';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
 import {
   SNO_CONES,

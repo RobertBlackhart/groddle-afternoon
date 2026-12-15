@@ -20,8 +20,8 @@ import {
   loadRecipeCatalogFromFile,
   recipeBlockedLine,
   recipeInputHave,
-} from '../public/js/making.js?v=ba574f04';
-import { bindToolInventory, createToolConditionState, setToolRemaining, toolCopies } from '../public/js/tools.js?v=154f4859';
+} from '../public/js/making.js?v=26136ba8';
+import { bindToolInventory, createToolConditionState, setToolRemaining, toolCopies } from '../public/js/tools.js?v=a93cc3f0';
 import { economyTransforms } from '../tools/build-economy.mjs';
 
 const root = join(import.meta.dirname, '..');

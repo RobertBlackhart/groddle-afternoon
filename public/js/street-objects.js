@@ -33,12 +33,12 @@
  * keeps a dig crew (diggers) as a rock keeps miners.
  */
 
-import { MEGA_ROCK_LINE, ROCK_CATALOG, findWorkingPick, miningProfile, miningToolWear } from './mining.js?v=cfbdcb80';
+import { MEGA_ROCK_LINE, ROCK_CATALOG, findWorkingPick, miningProfile, miningToolWear } from './mining.js?v=45ec9806';
 import { MINING_EXPERT_UPGRADES } from './imagination-effects.js?v=0731ad34';
 import { TRANT_META, canHarvestTrant, fruitCapacityAt, resolveArborologyPackage } from './trants.js?v=cf0fe1a3';
-import { highestLightGreenThumbRank, quoteTrantCare } from './trant-care.js?v=3422f677';
-import { RESOURCE_NODE_ALIASES, RESOURCE_NODE_CATALOG, resolveResourceSkillPackage } from './resource-nodes.js?v=07c4b15a';
-import { highestAnimalKinshipRank } from './animal-kinship.js?v=0fea7bce';
+import { highestLightGreenThumbRank, quoteTrantCare } from './trant-care.js?v=69b1144d';
+import { RESOURCE_NODE_ALIASES, RESOURCE_NODE_CATALOG, resolveResourceSkillPackage } from './resource-nodes.js?v=f7942fcd';
+import { highestAnimalKinshipRank } from './animal-kinship.js?v=c8f1eb93';
 import { applyAnimalName, applyCreatureState, clockOffset, pathFrom } from './street-creatures.js?v=ca53d514';
 import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=8e8f5691';
 import { OBJECT_NAME_MAX, sanitizeObjectName } from './object-names.js?v=7bf96d88';

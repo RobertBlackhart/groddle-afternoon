@@ -75,7 +75,7 @@ import {
   ensureItem,
   ITEM_CATALOG,
 } from './inventory.js?v=222eac99';
-import { TOOL_CONDITION_CATALOG, canUseTool, toolCopyInUse, useToolCondition } from './tools.js?v=154f4859';
+import { TOOL_CONDITION_CATALOG, canUseTool, toolCopyInUse, useToolCondition } from './tools.js?v=a93cc3f0';
 import { getGameDayKey } from './game-day.js?v=8e8f5691';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
 import { gainMetabolic, loseEnergy, loseMood } from './metabolics.js?v=48f784bf';
@@ -1256,10 +1256,11 @@ function findTool(verb, inv, toolState, wear, ctx = {}) {
   let units;
   const named = ctx.tool && verb.tools.includes(ctx.tool) && countItem(inv, ctx.tool) >= 1 ? ctx.tool : null;
   if (named) units = [{ cls: named, copy: Number.isInteger(ctx.toolCopy) ? ctx.toolCopy : null }];
-  else if (verb.tools.every((id) => PACK_ORDER_TOOLS.has(id)) && Array.isArray(ctx.toolOrder) && ctx.toolOrder.some((u) => owned.includes(u?.cls))) {
-    // The class first in pack order; its copy is the most worn working one (#972), not the first.
-    units = [...new Set(ctx.toolOrder.filter((u) => owned.includes(u?.cls)).map((u) => u.cls))].map((cls) => ({ cls, copy: null }));
-  } else units = owned.map((cls) => ({ cls, copy: null }));
+  else {
+    // #1352: always prefer the upgraded tool in verb.tools order (Ace of Spades before Shovel,
+    // Super Scraper before Scraper) unless the player explicitly dragged/chose a specific tool.
+    units = owned.map((cls) => ({ cls, copy: null }));
+  }
   if (!toolState) return { tool: units[0].cls, copy: units[0].copy, owned: true };
   for (const u of units) {
     let copy = u.copy;

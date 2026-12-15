@@ -11,14 +11,14 @@
 import { describe, it, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=07c4b15a';
-import { bindToolInventory, createToolConditionState, setToolRemaining, toolCopies } from '../public/js/tools.js?v=154f4859';
+import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=f7942fcd';
+import { bindToolInventory, createToolConditionState, setToolRemaining, toolCopies } from '../public/js/tools.js?v=a93cc3f0';
 import { WORLD_DROP_RULES, dropFor } from '../public/js/world-drop.js?v=1e5a6cfc';
 import { CHOICE_MS, chooseTool, clearToolChoice, peekToolChoice, takeToolChoice } from '../public/js/tool-choice.js?v=e0dcb60e';
 import { PACK_TOOL_TEXT, nodesFor, packToolButtons, packToolCondition, planPackToolVerb } from '../public/js/pack-tool-verbs.js?v=479afbd9';
-import { packToolOrder } from '../public/js/features/resource-nodes-feature.js?v=2483497d';
+import { packToolOrder } from '../public/js/features/resource-nodes-feature.js?v=a35275c5';
 import { CREW_NODES, CREW_VERBS, HELP_SCRAPE_LABEL, helpScrapeMessage } from '../public/js/help-dig.js?v=7a854b00';
-import { nodePerks } from '../public/js/street-objects.js?v=1e03e4ee';
+import { nodePerks } from '../public/js/street-objects.js?v=863b0b40';
 
 const NOW = 1_700_000_000_000;
 const ctx = (extra = {}) => ({ now: NOW, dayKey: 'd1', rng: () => 0.5, ...extra });
@@ -68,12 +68,15 @@ describe('a node finds its tool as the source handlers did', () => {
     assert.deepEqual(toolCopies(tools, 'scraper').map((c) => c.remaining), [50, 49]);
   });
 
-  it('Shovel or Ace of Spades: the first working one in pack order (peat_1.js 345-351)', () => {
+  it('#1352: Ace of Spades beats Shovel even when Shovel sits earlier in pack order (and falls back when broken)', () => {
     const { inv, tools } = kit({ shovel: 1, ace_of_spades: 1 });
     const node = createResourceNode('peat_1');
     const order = [{ cls: 'shovel', copy: 0 }, { cls: 'ace_of_spades', copy: 0 }];
     const r = harvestResourceNode(node, inv, { energy: 50 }, ctx({ toolState: tools, toolOrder: order }));
-    assert.equal(r.toolUsed, 'shovel');
+    assert.equal(r.toolUsed, 'ace_of_spades');
+    setToolRemaining(tools, 'ace_of_spades', 0);
+    const r2 = harvestResourceNode(createResourceNode('peat_1'), inv, { energy: 50 }, ctx({ toolState: tools, toolOrder: order }));
+    assert.equal(r2.toolUsed, 'shovel');
   });
 
   it('#972: a worn shovel takes its last dig and breaks; a broken one is no shovel', () => {

@@ -20,7 +20,7 @@ import {
   wisdomPool,
 } from '../public/js/animal-flattery.js?v=fbaa1018';
 import { setMetabolicGainGate } from '../public/js/metabolics.js?v=48f784bf';
-import { getVerbsFor, runVerb } from '../public/content.js?v=e6a38ca0';
+import { getVerbsFor, runVerb } from '../public/content.js?v=4e9d904c';
 import { getGameDayKey } from '../public/js/game-day.js?v=8e8f5691';
 
 const here = dirname(fileURLToPath(import.meta.url));

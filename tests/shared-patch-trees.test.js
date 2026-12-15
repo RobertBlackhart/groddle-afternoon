@@ -27,17 +27,17 @@ import {
   sharedTreeReady,
   sharedTreeSkill,
   TRANTSFORM_VERB,
-} from '../public/js/shared-patches.js?v=eec35616';
-import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=975f6c98';
-import { patchesFeature } from '../public/js/features/patches-feature.js?v=68239b67';
-import { treeDeathFeature, decorateTreeVerbs } from '../public/js/features/tree-death-feature.js?v=1ba20e5f';
-import { potionsFeature } from '../public/js/features/potions-feature.js?v=54e67530';
-import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=86e0e912';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=cd16f824';
+} from '../public/js/shared-patches.js?v=e0902d6a';
+import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=0166994c';
+import { patchesFeature } from '../public/js/features/patches-feature.js?v=de06e4cb';
+import { treeDeathFeature, decorateTreeVerbs } from '../public/js/features/tree-death-feature.js?v=34ff3518';
+import { potionsFeature } from '../public/js/features/potions-feature.js?v=e92db972';
+import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=42a5e17e';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=a420ef03';
 import { rookKeyFor } from '../public/js/rook-attack.js?v=7cc71548';
 import { rookedFromServer, syncKeys } from '../public/js/rook-mp.js?v=a03f220d';
-import { runVerb } from '../public/content.js?v=e6a38ca0';
-import { isPoisoned, POISON_DURATION_MS, TREE_ANTIDOTE, TREE_POISON } from '../public/js/tree-poison.js?v=1a16bf31';
+import { runVerb } from '../public/content.js?v=4e9d904c';
+import { isPoisoned, POISON_DURATION_MS, TREE_ANTIDOTE, TREE_POISON } from '../public/js/tree-poison.js?v=1a3e141c';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=64ac674a';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

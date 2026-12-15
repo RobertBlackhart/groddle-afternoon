@@ -20,8 +20,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createAnimalState } from '../public/js/animals.js?v=a6238bc0';
-import { PIGGY_ROOTING, animalMoodFeature, piggyRootDelayMs } from '../public/js/features/animal-mood-feature.js?v=16d1fa3e';
+import { createAnimalState } from '../public/js/animals.js?v=fec5fcb5';
+import { PIGGY_ROOTING, animalMoodFeature, piggyRootDelayMs } from '../public/js/features/animal-mood-feature.js?v=89ab1a6e';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=dd61bc83';
 import {
   ANIMAL_BODY,

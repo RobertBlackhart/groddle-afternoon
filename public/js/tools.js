@@ -244,8 +244,7 @@ function newPoints(def) {
  * - Watering cans: include/garden.js:125-130 and include/trants.js:117-121
  *   water with a working Irrigator 9000 first, then a Watering Can.
  * - Grinders: dullite.js:108,126 and barnacle.js:108,119 crush with either
- *   (findFirst in pack order; the remake tries the plain Grinder first, the
- *   order the source's own conditions name them).
+ *   (#1352: prefer Grand Ol' Grinder over plain Grinder when both are in the pack).
  */
 export const HOE_TOOLS = Object.freeze(['high_class_hoe', 'hoe']);
 
@@ -267,7 +266,7 @@ export const BROKEN_TOOL_ICONS = Object.freeze(new Set([
 export function brokenToolIcon(classTsid) {
   return BROKEN_TOOL_ICONS.has(classTsid) ? `assets/sprites/icons/${classTsid}_broken.webp` : null;
 }
-export const GRINDER_TOOLS = Object.freeze(['ore_grinder', 'grand_ol_grinder']);
+export const GRINDER_TOOLS = Object.freeze(['grand_ol_grinder', 'ore_grinder']);
 export const WATERING_CAN_TOOLS = Object.freeze(['irrigator_9000', 'watering_can']);
 
 /**

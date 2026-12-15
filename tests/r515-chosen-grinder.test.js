@@ -22,8 +22,8 @@ import {
   recipeToolChosen,
   setRecipeCatalog,
   verbBatchWornLine,
-} from '../public/js/making.js?v=ba574f04';
-import { createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=154f4859';
+} from '../public/js/making.js?v=26136ba8';
+import { createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=a93cc3f0';
 
 const root = join(import.meta.dirname, '..');
 setRecipeCatalog(JSON.parse(readFileSync(join(root, 'public/assets/content/recipes.json'), 'utf8')));
@@ -41,19 +41,19 @@ function setup() {
 describe('#515 the Grinder you clicked does the crushing', () => {
   it('the asked tool is the one worn, when it makes the recipe and the pack holds it', () => {
     const { inv, opts } = setup();
-    assert.equal(recipeToolChosen(inv, CRUSH, opts, 1), 'ore_grinder', 'no asked tool: the first that can take a unit, as before');
+    assert.equal(recipeToolChosen(inv, CRUSH, opts, 1), 'grand_ol_grinder', '#1352: no asked tool prefers the upgraded Grand Ol\' Grinder');
     assert.equal(recipeToolChosen(inv, CRUSH, { ...opts, useTool: 'grand_ol_grinder' }, 1), 'grand_ol_grinder');
-    assert.equal(recipeToolChosen(inv, CRUSH, { ...opts, useTool: 'ore_grinder' }, 1), 'ore_grinder');
-    assert.equal(recipeToolChosen(inv, CRUSH, { ...opts, useTool: 'smelter' }, 1), 'ore_grinder', 'a tool that does not make it is ignored');
+    assert.equal(recipeToolChosen(inv, CRUSH, { ...opts, useTool: 'ore_grinder', useToolPinned: true }, 1), 'ore_grinder');
+    assert.equal(recipeToolChosen(inv, CRUSH, { ...opts, useTool: 'smelter' }, 1), 'grand_ol_grinder', 'a tool that does not make it is ignored');
     assert.equal(recipeToolChosen({ ...inv, grand_ol_grinder: 0 }, CRUSH, { ...opts, useTool: 'grand_ol_grinder' }, 1), 'ore_grinder', 'nor one not in the pack');
     assert.equal(recipeToolChosen(inv, CRUSH, { ...opts, stationTool: 'ore_grinder', useTool: 'grand_ol_grinder' }, 1), 'ore_grinder', 'a machine at its station is itself');
   });
 
   it('a 300 Dullite crush on the Grand Ol\' Grinder is not refused for the worn Grinder', () => {
     const { inv, opts } = setup();
-    assert.equal(verbBatchWornLine(inv, CRUSH, 300, opts), VERB_WORN_LINES.ore_grinder, 'the old pick: the 5-use Grinder');
+    assert.equal(verbBatchWornLine(inv, CRUSH, 300, opts), null, '#1352: default pick is now the 500-use Grand Ol\' Grinder');
     assert.equal(verbBatchWornLine(inv, CRUSH, 300, { ...opts, useTool: 'grand_ol_grinder' }), null, '500 uses take 100');
-    assert.equal(verbBatchWornLine(inv, CRUSH, 300, { ...opts, useTool: 'ore_grinder' }), VERB_WORN_LINES.ore_grinder, 'the Grinder clicked: its own limit');
+    assert.equal(verbBatchWornLine(inv, CRUSH, 300, { ...opts, useTool: 'ore_grinder', useToolPinned: true }), VERB_WORN_LINES.ore_grinder, 'the Grinder clicked: its own limit');
   });
 
   it('the run wears the Grand Ol\' Grinder, not the Grinder', () => {

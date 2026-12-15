@@ -61,8 +61,8 @@
  */
 
 import { itemName as nameOfItem } from './item-names.js?v=ffd6ee66';
-import { cleanCopyTag } from './tools.js?v=154f4859';
-import { pileMaxOf } from './world-items.js?v=0a5cbf1d';
+import { cleanCopyTag } from './tools.js?v=a93cc3f0';
+import { pileMaxOf } from './world-items.js?v=a70209f5';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 import { keptLine } from './kept-with-you.js?v=62cbfd95';
 import { GIANT_ICON_DATA } from './giant-icons-data.js?v=5026b09c';

@@ -29,13 +29,13 @@ import {
   piggyTwiceDailyTick,
   piggyWalkSpeed,
 } from '../public/js/animal-mood.js?v=c8cc8797';
-import { createAnimalState, animalStatusLabel, resetAnimalDay } from '../public/js/animals.js?v=a6238bc0';
-import { performAnimalKinship } from '../public/js/animal-kinship.js?v=0fea7bce';
+import { createAnimalState, animalStatusLabel, resetAnimalDay } from '../public/js/animals.js?v=fec5fcb5';
+import { performAnimalKinship } from '../public/js/animal-kinship.js?v=c8f1eb93';
 import { advanceYard, capturePiggy, captureVerbState, feedPiggyStack, normalizeHusbandryPack } from '../public/js/animal-husbandry.js?v=942b67de';
-import { getVerbsFor, runVerb } from '../public/content.js?v=e6a38ca0';
-import { animalMoodFeature, describeAnimalPlace } from '../public/js/features/animal-mood-feature.js?v=16d1fa3e';
+import { getVerbsFor, runVerb } from '../public/content.js?v=4e9d904c';
+import { animalMoodFeature, describeAnimalPlace } from '../public/js/features/animal-mood-feature.js?v=89ab1a6e';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
-import { animalHusbandryFeature, deathRollFor, normalizeHusbandrySlot } from '../public/js/features/animal-husbandry-feature.js?v=9f33535a';
+import { animalHusbandryFeature, deathRollFor, normalizeHusbandrySlot } from '../public/js/features/animal-husbandry-feature.js?v=e6b52717';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const GSJS = join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS/items');

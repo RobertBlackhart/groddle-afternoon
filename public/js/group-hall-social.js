@@ -38,7 +38,7 @@ import { HALL_ROOM_DOOR_ID, hallRoomJob as machineRoomJob } from './group-hall-r
 import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=de13fe0c';
 import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=79a83af8';
 import { HALL_END_DOOR_SPEC, hallEndDoorAt, hallEndWalls } from './group-hall-style.js?v=d0fdbcb9';
-import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, placeFurniture, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=2f1eaf40';
+import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, placeFurniture, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=0787e187';
 import { applyUpgrade, cleanHistory, cleanUpgradeId } from './furniture-upgrades.js?v=4d7fb06c';
 import { footOf } from './sprite-feet.js?v=ed5f7987';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=77427d57';
@@ -97,6 +97,8 @@ export function hallRoomDecor(raw) {
   // #1335 (I491): the Group Hall Cabinet's chosen style and owned history (preserved across decor edits).
   const cabinetStyle = cleanHallCabinetStyle(d.cabinetStyle);
   if (cabinetStyle) room.cabinetStyle = cabinetStyle;
+  const vaultStyle = cleanHallVaultStyle(d.vaultStyle);
+  if (vaultStyle) room.vaultStyle = vaultStyle;
   const cabinetHistory = cleanHistory(d.cabinetHistory);
   if (cabinetHistory.length) room.cabinetHistory = cabinetHistory;
   return room;
@@ -271,6 +273,89 @@ export const HALL_VAULT = Object.freeze({
   art: 'assets/sprites/made/group-hall/hall_vault_closed@3x.webp',
   open: 'assets/sprites/made/group-hall/hall_vault_open@3x.webp',
 });
+
+/**
+ * #1333 / #1335 (I491, Grok Bot Job 33): selectable Group Hall Vault styles (default riveted iron + 5 bespoke looks).
+ * Each entry provides closed/open @3x art and 1x game size sharing a bottom-left aligned canvas.
+ */
+export const HALL_VAULT_STYLES = Object.freeze([
+  Object.freeze({
+    id: '',
+    label: 'Riveted Iron Vault',
+    art: HALL_VAULT.art,
+    open: HALL_VAULT.open,
+    w: HALL_VAULT.w,
+    h: HALL_VAULT.h,
+  }),
+  Object.freeze({
+    id: 'guild',
+    label: 'Guild Iron-Bound Vault',
+    art: 'assets/sprites/made/group-hall/hall_vault_guild_closed@3x.webp',
+    open: 'assets/sprites/made/group-hall/hall_vault_guild_open@3x.webp',
+    w: 126,
+    h: 150,
+  }),
+  Object.freeze({
+    id: 'timber',
+    label: 'Cozy Timber & Brass Vault',
+    art: 'assets/sprites/made/group-hall/hall_vault_timber_closed@3x.webp',
+    open: 'assets/sprites/made/group-hall/hall_vault_timber_open@3x.webp',
+    w: 130,
+    h: 150,
+  }),
+  Object.freeze({
+    id: 'copper',
+    label: 'Steampunk Copper Vault',
+    art: 'assets/sprites/made/group-hall/hall_vault_copper_closed@3x.webp',
+    open: 'assets/sprites/made/group-hall/hall_vault_copper_open@3x.webp',
+    w: 145,
+    h: 150,
+  }),
+  Object.freeze({
+    id: 'stone',
+    label: 'Mossy Ancient Stone Vault',
+    art: 'assets/sprites/made/group-hall/hall_vault_stone_closed@3x.webp',
+    open: 'assets/sprites/made/group-hall/hall_vault_stone_open@3x.webp',
+    w: 140,
+    h: 150,
+  }),
+  Object.freeze({
+    id: 'gilded',
+    label: 'Ornate Gilded Treasury Vault',
+    art: 'assets/sprites/made/group-hall/hall_vault_gilded_closed@3x.webp',
+    open: 'assets/sprites/made/group-hall/hall_vault_gilded_open@3x.webp',
+    w: 138,
+    h: 150,
+  }),
+]);
+
+const HALL_VAULT_STYLE_MAP = Object.freeze(Object.fromEntries(HALL_VAULT_STYLES.map((s) => [s.id, s])));
+
+/** PURE: normalize a saved Group Hall Vault style id ('' for default Riveted Iron). */
+export function cleanHallVaultStyle(raw) {
+  const s = typeof raw === 'string' ? raw.trim() : '';
+  return s && Object.hasOwn(HALL_VAULT_STYLE_MAP, s) ? s : '';
+}
+
+/** PURE: read the Group Hall Vault's style id from `decor` ('' for default). */
+export function hallVaultStyle(decor = null) {
+  return cleanHallVaultStyle(decor?.vaultStyle);
+}
+
+/** PURE: look up the closed/open art and size for a Group Hall Vault style id. */
+export function hallVaultArt(styleId = '') {
+  return HALL_VAULT_STYLE_MAP[cleanHallVaultStyle(styleId)] || HALL_VAULT_STYLES[0];
+}
+
+/** PURE: apply a Group Hall Vault style id onto a Group Hall's `decor` object. */
+export function setHallVaultStyle(decor, styleId) {
+  if (!decor || typeof decor !== 'object') return { ok: false, reason: 'invalid' };
+  const id = cleanHallVaultStyle(styleId);
+  const info = hallVaultArt(id);
+  if (id) decor.vaultStyle = id;
+  else delete decor.vaultStyle;
+  return { ok: true, styleId: id, name: info.label };
+}
 
 /** PURE: how many px of an art's drawn box lie under its feet: blank rows, measured from its alpha (js/sprite-feet-data.js). */
 const blankUnderFeet = (url, w, h) => Math.round(h - footOf(url, { width: w, height: h }).y * h);
@@ -851,6 +936,8 @@ export const HALL_TEXT = Object.freeze({
   cabinetStyleVerb: 'Change cabinet style',
   cabinetStyled: (name) => `The group cabinet is now a ${name}.`,
   cabinetStyledPaid: (cost, name) => `You paid ${cost} for the ${name}.`,
+  vaultStyleVerb: 'Change vault style',
+  vaultStyled: (name) => `The group vault is now a ${name}.`,
   // Decorating (ours).
   decorate: 'Decorate',
   // Nudgery III, Steward (ours, js/nudgery.js): a member who may not decorate arranges what is here.

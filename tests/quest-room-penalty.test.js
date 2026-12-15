@@ -40,7 +40,7 @@ import {
   cellStep,
   hasWorkingTool,
   room,
-} from '../public/js/quest-rooms/penalty.js?v=c184f80a';
+} from '../public/js/quest-rooms/penalty.js?v=5353e411';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS');
@@ -55,7 +55,7 @@ describe('Smuggle the Smuggler source', () => {
     // The runtime's shared prompt asks it, and again 2 * 60 after each No thanks.
     assert.equal(room.exitPromptMs, EXIT_PROMPT_MS);
     assert.equal(typeof room.stuckPromptReady, 'function');
-    assert.deepEqual(TOOLS, ['shovel', 'ace_of_spades']);
+    assert.deepEqual(TOOLS, ['ace_of_spades', 'shovel']);
     const quests = JSON.parse(readFileSync(join(root, 'public/assets/content/quests.json'), 'utf8'));
     const q = quests.quests || quests;
     assert.deepEqual(q[PART_2].requirements.map((r) => r.name), [DIG_COUNTER]);

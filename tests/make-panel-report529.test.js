@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { markFormState, restoreFormState } from '../public/js/features/bug-report-feature.js?v=e722f377';
+import { markFormState, restoreFormState } from '../public/js/features/bug-report-feature.js?v=25455a90';
 import { renderProbeLine } from '../public/js/render-probe.js?v=b8bc631d';
 
 const root = join(import.meta.dirname, '..');

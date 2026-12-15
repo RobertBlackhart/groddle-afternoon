@@ -39,10 +39,10 @@
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=d4132c4d';
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=222eac99';
 import { getGameDayKey } from '../game-day.js?v=8e8f5691';
-import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=352e8321';
-import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=352e8321';
-import { setSeasonalRecipeCheck } from '../making.js?v=ba574f04';
-import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=154f4859';
+import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=968192cc';
+import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=968192cc';
+import { setSeasonalRecipeCheck } from '../making.js?v=26136ba8';
+import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=a93cc3f0';
 import { cardAwaitsWords } from '../copy-tags.js?v=65211884';
 import {
   CARD_CLASS,
@@ -116,7 +116,7 @@ import { emblemCostFor } from '../shrines.js?v=530a7fc7';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=e6c257ae';
 import { payDrop } from './drops-feature.js?v=edb4f533';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=2483497d';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=a35275c5';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {
@@ -1074,7 +1074,7 @@ function startCarve(engine) {
   });
   if (!check.ok) return say(engine, check.msg, false), true;
   if (countItem(engine.inv, 'pumpkin') < 1) return say(engine, 'You need a Pumpkin to carve.', false), true;
-  const pick = hasWorkingTool(engine, 'pick') ? 'pick' : 'fancy_pick';
+  const pick = hasWorkingTool(engine, 'fancy_pick') ? 'fancy_pick' : 'pick';
   const fast = engine.param?.('seasonautoplay') ? 0.35 : 1;
   carving = { step: 0, until: Date.now() + CARVE.stepMs[0] * fast, fast, tool: pick, toolSprite: null };
   showToolOverHead(engine, pick);

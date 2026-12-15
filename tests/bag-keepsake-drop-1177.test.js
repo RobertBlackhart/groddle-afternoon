@@ -21,7 +21,7 @@ import { keepsakeReason } from '../public/js/keepsakes.js?v=0e2e7d11';
 import { PACK_COPY, isElementClass } from '../public/js/pack-slots.js?v=89cbfd4d';
 import { tradeRefusal } from '../public/js/tradeable.js?v=8c7f307d';
 import { KEEPSAKE_CLASS, KEEPSAKE_ITEM } from '../public/js/glitchmas-keepsake.js?v=d540a171';
-import { CONTRABAND as CONTRABAND_CLASS, CONTRABAND_ITEM } from '../public/js/smuggling.js?v=2fde7da3';
+import { CONTRABAND as CONTRABAND_CLASS, CONTRABAND_ITEM } from '../public/js/smuggling.js?v=0c9a3870';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(ROOT, 'public/game.js'), 'utf8');

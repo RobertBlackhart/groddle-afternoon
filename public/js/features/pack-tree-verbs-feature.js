@@ -22,7 +22,7 @@
  */
 
 import { countItem } from '../inventory.js?v=222eac99';
-import { getToolCondition } from '../tools.js?v=154f4859';
+import { getToolCondition } from '../tools.js?v=a93cc3f0';
 import {
   PACK_TREE_REACH,
   deadTreeSide,
@@ -111,7 +111,7 @@ export const packTreeVerbsFeature = {
     if (!autoplayAt || now < autoplayAt) return;
     autoplayAt = 0;
     const verb = String(engine.param?.('packtreeautoplay') || '');
-    const tool = countItem(engine.inv, 'hatchet') > 0 ? 'hatchet' : 'class_axe';
+    const tool = countItem(engine.inv, 'class_axe') > 0 ? 'class_axe' : 'hatchet';
     publish(engine, packTreeButtons(tool, conditionsFor(engine, tool)));
     runPackTreeVerb(engine, tool, verb);
   },

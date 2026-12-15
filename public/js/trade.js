@@ -20,7 +20,7 @@
  */
 
 import { itemName as nameOfItem } from './item-names.js?v=ffd6ee66';
-import { cleanCopyTag } from './tools.js?v=154f4859';
+import { cleanCopyTag } from './tools.js?v=a93cc3f0';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 import { keptLine } from './kept-with-you.js?v=62cbfd95';

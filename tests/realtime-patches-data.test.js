@@ -19,7 +19,7 @@ import {
   createPlot,
   maturityGrowChance,
   tickPlot,
-} from '../public/js/patches.js?v=3c13baa6';
+} from '../public/js/patches.js?v=d62aea2a';
 import { createTrantState } from '../public/js/trants.js?v=cf0fe1a3';
 import { PATCH_PILOT, SITE_OUT, sharedPatchStreets, treeStreets } from '../tools/build-realtime-patches.mjs';
 import { HAS_SITE, serverPath, skipWithoutServer } from '../tools/repos.mjs';

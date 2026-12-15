@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { MEET_MORE, checkMeetMore } from '../tools/encyclopedia/where-to-meet.mjs';
 import { CRAB_STREETS } from '../public/js/crabs.js?v=13104571';
-import { SMUGGLER_STREETS } from '../public/js/smuggling.js?v=2fde7da3';
+import { SMUGGLER_STREETS } from '../public/js/smuggling.js?v=0c9a3870';
 
 const enc = join(import.meta.dirname, '..', 'public', 'encyclopedia');
 const ANIMALS = ['npc_cactus', 'npc_crab', 'npc_deimaginator', 'npc_dustbunny', 'npc_flamingo', 'npc_fox', 'npc_juju_bandit', 'npc_squid'];

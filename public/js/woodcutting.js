@@ -10,7 +10,7 @@
  * stack where `class_tsid == 'hatchet' || class_tsid == 'class_axe'`.
  */
 
-import { canUseTool, useToolCondition } from './tools.js?v=154f4859';
+import { canUseTool, useToolCondition } from './tools.js?v=a93cc3f0';
 import { woodHarvestOverrides } from './imagination-effects.js?v=0731ad34';
 import { ENCHANTED_WOOD_TREE } from './enchanted-forests.js?v=f280df86';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
@@ -18,7 +18,7 @@ import { loseEnergy } from './metabolics.js?v=48f784bf';
 export const WOOD_TREE_SOURCE = 'tinyspeck/glitch-GameServerJS CC0';
 
 /** wood_tree.js:673 is_hatchet, in the order the remake looks for them. */
-export const WOOD_TOOLS = Object.freeze(['hatchet', 'class_axe']);
+export const WOOD_TOOLS = Object.freeze(['class_axe', 'hatchet']);
 const WOOD_TOOL_LABELS = Object.freeze({ hatchet: 'Hatchet', class_axe: 'Class Axe' });
 
 export function woodToolLabel(tool) {

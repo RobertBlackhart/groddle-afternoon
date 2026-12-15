@@ -28,7 +28,7 @@ import {
   loadRecipeCatalogFromFile,
   recipeToolFor,
   recipeToolInUse,
-} from '../public/js/making.js?v=ba574f04';
+} from '../public/js/making.js?v=26136ba8';
 import { ITEM_CATALOG, countItem, createInventory, isToolItem } from '../public/js/inventory.js?v=222eac99';
 import {
   GRINDER_TOOLS,
@@ -39,14 +39,14 @@ import {
   firstWorkingTool,
   getToolCondition,
   setToolRemaining,
-} from '../public/js/tools.js?v=154f4859';
-import { crushOre } from '../public/js/mining.js?v=cfbdcb80';
-import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=0a5cbf1d';
+} from '../public/js/tools.js?v=a93cc3f0';
+import { crushOre } from '../public/js/mining.js?v=45ec9806';
+import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=a70209f5';
 import { MAKE_TOOL_SHEETS } from '../public/js/make-tool-sheets.js?v=6f758e09';
-import { clearPlot, createGarden, getPlot, hasHoe, hasWateringCan, plantPlot, waterPlot } from '../public/js/garden.js?v=352e8321';
-import { performTrantCare, quoteTrantCare } from '../public/js/trant-care.js?v=3422f677';
+import { clearPlot, createGarden, getPlot, hasHoe, hasWateringCan, plantPlot, waterPlot } from '../public/js/garden.js?v=968192cc';
+import { performTrantCare, quoteTrantCare } from '../public/js/trant-care.js?v=69b1144d';
 import { createTrantState, setTrantTables } from '../public/js/trants.js?v=cf0fe1a3';
-import { createPlot, performPlotVerb, plotVerbs } from '../public/js/patches.js?v=3c13baa6';
+import { createPlot, performPlotVerb, plotVerbs } from '../public/js/patches.js?v=d62aea2a';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');
@@ -141,8 +141,8 @@ describe('recipes 219 and 220 (catalog_recipes.js 4515-4555)', () => {
 });
 
 describe("Grand Ol' Grinder crushes like a Grinder", () => {
-  it('stands in for ore_grinder in the Make panel', () => {
-    assert.deepEqual(GRINDER_TOOLS, ['ore_grinder', 'grand_ol_grinder']);
+  it('stands in for ore_grinder in the Make panel and goes first (#1352)', () => {
+    assert.deepEqual(GRINDER_TOOLS, ['grand_ol_grinder', 'ore_grinder']);
     assert.equal(recipeToolFor('grand_ol_grinder'), 'ore_grinder');
     assert.equal(TOOL_CATALOG.grand_ol_grinder.label, "Grand Ol' Grinder");
     const inv = createInventory({ grand_ol_grinder: 1 });
@@ -166,27 +166,27 @@ describe("Grand Ol' Grinder crushes like a Grinder", () => {
     assert.equal(countItem(inv, 'element_red'), 5);
   });
 
-  it('a broken Grinder hands the work to the Grand Ol’ Grinder', () => {
+  it('prefers the Grand Ol’ Grinder, and a broken Grand Ol’ Grinder hands work to the Grinder (#1352)', () => {
     const inv = createInventory({ ore_grinder: 1, grand_ol_grinder: 1, bag_elemental_pouch: 1, dullite: 2 });
     const toolState = createToolConditionState();
     const pc = { energy: 100, imagination: 0, xp: 0 };
     const first = craftRecipe(inv, pc, 'crush_dullite', { learned: ['refining_1'], toolState });
-    assert.equal(first.toolUse.classTsid, 'ore_grinder');
-    setToolRemaining(toolState, 'ore_grinder', 0);
-    assert.equal(recipeToolInUse(inv, 'ore_grinder', toolState, 2), 'grand_ol_grinder');
+    assert.equal(first.toolUse.classTsid, 'grand_ol_grinder');
+    setToolRemaining(toolState, 'grand_ol_grinder', 0);
+    assert.equal(recipeToolInUse(inv, 'ore_grinder', toolState, 2), 'ore_grinder');
     const second = craftRecipe(inv, pc, 'crush_dullite', { learned: ['refining_1'], toolState });
     assert.equal(second.ok, true);
-    assert.equal(second.toolUse.classTsid, 'grand_ol_grinder');
+    assert.equal(second.toolUse.classTsid, 'ore_grinder');
   });
 
-  it('both broken: the refusal names the Grinder', () => {
+  it('both broken: the refusal names the Grand Ol’ Grinder first', () => {
     const inv = createInventory({ ore_grinder: 1, grand_ol_grinder: 1, dullite: 1 });
     const toolState = createToolConditionState();
     setToolRemaining(toolState, 'ore_grinder', 0);
     setToolRemaining(toolState, 'grand_ol_grinder', 0);
     const check = canCraft(inv, RECIPE_CATALOG.crush_dullite, { learned: ['refining_1'], toolState });
     assert.equal(check.reason, 'broken_tool');
-    assert.equal(check.tool, 'ore_grinder');
+    assert.equal(check.tool, 'grand_ol_grinder');
   });
 
   it('mining.js crushOre takes either grinder', () => {
@@ -361,9 +361,10 @@ describe('G183: isToolItem and the Grand Ol\' Grinder animation', () => {
     assert.deepEqual([(bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1], [83 * 50 * (s.density || 1), 79 * (s.density || 1)]);
   });
 
-  it('recipeToolInUse names the Grand Ol\' Grinder only when it is the grinder at work', () => {
+  it('recipeToolInUse prefers the Grand Ol\' Grinder when both are carried (#1352)', () => {
     const toolState = createToolConditionState();
-    assert.equal(recipeToolInUse(createInventory({ ore_grinder: 1, grand_ol_grinder: 1 }), 'ore_grinder', toolState, 1), 'ore_grinder');
+    assert.equal(recipeToolInUse(createInventory({ ore_grinder: 1, grand_ol_grinder: 1 }), 'ore_grinder', toolState, 1), 'grand_ol_grinder');
+    assert.equal(recipeToolInUse(createInventory({ ore_grinder: 1 }), 'ore_grinder', toolState, 1), 'ore_grinder');
     assert.equal(recipeToolInUse(createInventory({ grand_ol_grinder: 1 }), 'ore_grinder', toolState, 1), 'grand_ol_grinder');
   });
 });

@@ -148,9 +148,18 @@ export const APT_DOOR = Object.freeze({
   src: Object.freeze({ x: 590, y: 280, w: 110, h: 380 }),
   poly: Object.freeze([
     590, 359, 600, 359, 624, 368, 642, 375, 656, 384, 666, 395, 674, 407, 680, 421, 684, 443,
-    686, 621, 676, 637, 640, 653, 628, 669, 618, 681, 604, 693, 590, 705,
+    685, 621, 672, 636, 657, 652, 641, 665, 624, 680, 610, 692, 596, 705, 590, 708,
   ]),
 });
+
+/**
+ * #1350: Room-coordinate clip polygon for the left end wall (segment 0) and its shadow so a custom
+ * wallpaper's lower-left diagonal baseboard never protrudes across the open doorway floor below the
+ * stone door reveal (room x < 85, world y > 621).
+ */
+export const APT_LEFT_WALL_CLIP = Object.freeze([
+  0, 132, 167, 132, 167, 708, 85, 708, 85, 621, 0, 621,
+]);
 
 function split(value) {
   const [piece, flag] = String(value || '').split(',');
@@ -223,7 +232,7 @@ export function apartmentRoom(state) {
       if (right) rightPapered = true;
       else leftPapered = true;
       housePiece('wall', hash[field], right ? x - END_SEAM : x, SEG + END_SEAM, 205, 458, { segment: i });
-      housePiece('shadow', 'wallpaper_end_shadow', right ? x + 1 : x + 17, 133, 205, 458, { flip: !right });
+      housePiece('shadow', 'wallpaper_end_shadow', right ? x + 1 : x + 17, 133, 205, 458, { flip: !right, segment: i });
       continue;
     }
     housePiece('wall', hash[field], x, SEG, 255, 300, { segment: i });

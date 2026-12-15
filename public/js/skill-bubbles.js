@@ -41,14 +41,14 @@ import { SPEECH_BUBBLE_Z } from './fx-z.js?v=913488da';
 import { playItemOverlay } from './item-overlay.js?v=679c74bb';
 import { jobWorkToolSheet } from './job-work-fx.js?v=257aa4fa';
 import { MAKE_TOOL_SHEETS } from './make-tool-sheets.js?v=6f758e09';
-import { ROCK_CATALOG } from './mining.js?v=cfbdcb80';
+import { ROCK_CATALOG } from './mining.js?v=45ec9806';
 import { PICK_SHEETS, nodeToolSheet } from './node-tools.js?v=47a93d54';
 import { MUSICBLOCK_CATALOG } from './musicblocks.js?v=3e18f753';
 import { PACKED_SHEETS } from './packed-sheets-data.js?v=192c6f15';
 import { potionBottleClasses, potionBottleSheet } from './potion-bottles.js?v=17925871';
 import { powderShakerSheet } from './powder-shakers.js?v=fcd18855';
 import { WOTD_TOOL } from './wine-pour-fx.js?v=364e22d2';
-import { firstWorkingTool } from './tools.js?v=154f4859';
+import { firstWorkingTool } from './tools.js?v=a93cc3f0';
 import { anchorBottomCentre } from './sprite-feet.js?v=ed5f7987';
 
 /** inc_skill_packages.js 294-305: the bubble the others see. */
@@ -117,9 +117,9 @@ export const SKILL_TOOL_PACKAGES = Object.freeze({
   dig_patch: { pkgs: ['dig_patch'], on: each(['patch', 'patch_dark'], ['dig']), tools: SHOVELS, src: 'items/patch.js 196, patch_dark.js 196' },
   // patch.js 393-402: a High-Class Hoe first (js/tools.js HOE_TOOLS).
   soil_appreciation: { pkgs: ['soil_appreciation'], on: each(['patch', 'patch_dark'], ['tend']), tools: ['high_class_hoe', 'hoe'], src: 'items/patch.js 435, patch_dark.js 435' },
-  dead_trant_clearing: { pkgs: ['dead_trant_clearing'], on: each(DEAD_TRANTS, ['clear']), tools: ['hatchet', 'class_axe'], src: 'items/trant_bean_dead.js 132 (and the other five)' },
+  dead_trant_clearing: { pkgs: ['dead_trant_clearing'], on: each(DEAD_TRANTS, ['clear']), tools: ['class_axe', 'hatchet'], src: 'items/trant_bean_dead.js 132 (and the other five)' },
   // js/woodcutting.js WOOD_TOOLS.
-  wood_tree_harvest: { pkgs: ['wood_tree_harvest'], on: { wood_tree: ['harvest'] }, tools: ['hatchet', 'class_axe'], src: 'items/wood_tree.js 702' },
+  wood_tree_harvest: { pkgs: ['wood_tree_harvest'], on: { wood_tree: ['harvest'] }, tools: ['class_axe', 'hatchet'], src: 'items/wood_tree.js 702' },
   // include/trants.js 117-121, paper_tree.js 645-656: an Irrigator 9000 first.
   watering: {
     pkgs: ['light_green_thumb_water', 'wood_tree_water', 'paper_tree_water'],

@@ -177,7 +177,7 @@ function el(doc, tag, attrs = {}, text = '') {
  *   setData?: (k: string, v: string) => void, bake?: (pic: object, rings: object[]) => Promise<object|null> }} opts
  *   setData: the rows' menu's QA data (canvas data contextMenu, reportMenu). bake: G808's rings drawn into a picture (js/ui/picture-marks.js bakeMarks).
  */
-export function mountReportsSheet({ doc = globalThis.document, host, api, context = () => ({}), capture = () => null, takePicture: takeOnPurpose = null, onState = () => {}, toast = () => {}, opener = () => null, now = () => Date.now(), pictureWait = PICTURE_WAIT_MS, uiIdle = UI_IDLE_MS, setData = () => {}, convert = (file) => convertPicture(file, { doc }), bake = (pic, rings) => bakeMarks(pic, rings, { doc }) } = {}) {
+export function mountReportsSheet({ doc = globalThis.document, host, api, context = () => ({}), capture = () => null, takePicture: takeOnPurpose = null, testerLab = null, onState = () => {}, toast = () => {}, opener = () => null, now = () => Date.now(), pictureWait = PICTURE_WAIT_MS, uiIdle = UI_IDLE_MS, setData = () => {}, convert = (file) => convertPicture(file, { doc }), bake = (pic, rings) => bakeMarks(pic, rings, { doc }) } = {}) {
   let state = 'closed';
   let view = 'list';
   let tickets = [];
@@ -284,8 +284,22 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
   // #744: the next page of the list, after it (shown while the site has more).
   const olderBtn = e('button', { type: 'button', class: 'reports-btn is-quiet reports-older', hidden: true, 'data-reports-older': '' }, T.older);
   olderBtn.addEventListener('click', () => loadOlder());
+  // #1353: one-click entry to The Testers' Lab right inside Reports for eligible testers (> 25 points).
+  const labBanner = e('div', { class: 'reports-lab-banner', hidden: true, 'data-reports-tester-lab': '' });
+  const labWords = e('div', { class: 'reports-lab-words' });
+  const labTitle = e('strong', { class: 'reports-lab-title' }, "The Testers' Lab");
+  const labSub = e('span', { class: 'reports-lab-sub' }, '');
+  labWords.append(labTitle, labSub);
+  const labGo = e('button', { type: 'button', class: 'reports-btn reports-lab-go', 'data-reports-tester-lab-enter': '' }, 'Enter');
+  labGo.addEventListener('click', () => {
+    const info = typeof testerLab === 'function' ? testerLab() : null;
+    if (!info?.allowed || info.here) return;
+    close();
+    info.enter?.();
+  });
+  labBanner.append(labWords, labGo);
   tabPanel.append(filter, list, empty, noMatch, tabEmpty, olderBtn);
-  listView.append(tabs, tabPanel);
+  listView.append(labBanner, tabs, tabPanel);
   // A thread.
   const threadView = e('section', { class: 'reports-view reports-thread-view', 'data-reports-thread-view': '', hidden: true });
   const threadHead = e('div', { class: 'reports-thread-head' });
@@ -447,6 +461,18 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
   }
 
   function drawList() {
+    if (typeof testerLab === 'function') {
+      const info = testerLab();
+      if (info?.allowed) {
+        labTitle.textContent = info.label || "The Testers' Lab";
+        labSub.textContent = info.sub || 'Also in Your places (X)';
+        labGo.textContent = info.here ? 'You are here' : 'Enter';
+        labGo.disabled = Boolean(info.here);
+        labBanner.hidden = false;
+      } else {
+        labBanner.hidden = true;
+      }
+    }
     filter.hidden = tickets.length < REPORT_FILTER_MIN && !filter.value;
     const q = filter.hidden ? '' : filter.value.trim();
     const shown = shownTickets();

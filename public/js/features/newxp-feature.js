@@ -159,7 +159,7 @@ import { soundForQuoin } from '../sound-moments.js?v=3c397ba9';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=03c4661a';
 import { EZ_COOKIN_TSID, EZ_FOOD, practiceScreen } from '../practice-streets.js?v=557238c1';
 import { assignQuest, completeQuest } from '../quests.js?v=17970382';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=413e4efc';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=84785c49';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -179,7 +179,7 @@ import { upgradeSource } from '../sprite-hires.js?v=bf83002f';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=c8548d71';
 import { HOME_MACHINE } from '../home-ticket.js?v=d8f7de61';
-import { createAnimalState } from '../animals.js?v=a6238bc0';
+import { createAnimalState } from '../animals.js?v=fec5fcb5';
 import {
   AK_ANIMALS,
   AK_BUBBLE,

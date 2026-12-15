@@ -31,7 +31,7 @@
  * groddle1.swf decos; their placement is read off the Snap.
  */
 
-import { createPlot, performPlotVerb, plotArtPath, plotVerbs, soilResponse } from '../patches.js?v=3c13baa6';
+import { createPlot, performPlotVerb, plotArtPath, plotVerbs, soilResponse } from '../patches.js?v=d62aea2a';
 import { getQuestCatalog } from '../content-catalogs.js?v=3c169f41';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { onLoaded, textureFromUrl } from '../textures.js?v=62457266';
@@ -43,7 +43,7 @@ export const PART_1 = 'smuggle_the_smuggler_part1';
 export const PART_2 = 'smuggle_the_smuggler_part2';
 export const PART_3 = 'smuggle_the_smuggler_part3';
 /** source: part1 onStarted tools; patch.js dig needs either, working. */
-export const TOOLS = Object.freeze(['shovel', 'ace_of_spades']);
+export const TOOLS = Object.freeze(['ace_of_spades', 'shovel']);
 /** source: smuggle_the_smuggler_part1.js onStarted exit_delay 2*60 -> instances_show_exit_prompt (the runtime asks it). */
 export const EXIT_PROMPT_MS = 2 * 60 * 1000;
 /** players/inc_instances.js 330 (quest-instance.js STUCK_PROMPT_TEXT). */

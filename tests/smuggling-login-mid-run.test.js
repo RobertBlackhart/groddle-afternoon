@@ -12,10 +12,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { CONTRABAND, SMUGGLING_QUEST } from '../public/js/smuggling.js?v=2fde7da3';
+import { CONTRABAND, SMUGGLING_QUEST } from '../public/js/smuggling.js?v=0c9a3870';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=058d1dc0';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=e62fe647';
-import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=a4e3bd37';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=ee419635';
+import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=c434caae';
 import { createInventory, addItem } from '../public/js/inventory.js?v=222eac99';
 
 const PUB = join(import.meta.dirname, '..', 'public');

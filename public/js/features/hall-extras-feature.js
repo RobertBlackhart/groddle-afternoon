@@ -19,20 +19,20 @@ import {
   CREST_COLOURS, CREST_SHAPES, CREST_SHAPE_LABELS, CREST_SYMBOLS, DEFAULT_CREST, EXTRAS_TEXT as T, FUEL, FUEL_CELL, FUEL_PER_CELL, POOL_RULE,
   crestSvg, crestSymbolLabel, crestSymbolUrl, crestUrls, drawCrest, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
   normalizeCrest, parseAmount, setHallExtras, cleanWhy,
-} from '../hall-extras.js?v=cc72e2a4';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=cb9ddbe1';
+} from '../hall-extras.js?v=a4685a55';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=43c1af74';
 import { hallOwnerOf } from '../group-hall-street.js?v=7c882f48';
-import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=df181cbb';
+import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=90622ee6';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=222eac99';
-import { RECIPE_CATALOG } from '../making.js?v=ba574f04';
+import { RECIPE_CATALOG } from '../making.js?v=26136ba8';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=62457266';
 import { anchorBottomCentre } from '../sprite-feet.js?v=ed5f7987';
 import { worldToScreen } from '../street-model.js?v=dd61bc83';
 import { nearestSurfaceY } from '../walk-surface.js?v=141122f4';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=12a73871';
-import { hallSocialJob, HALL_VAULT, hallVaultX, hallVaultY } from '../group-hall-social.js?v=66bd7cd2';
+import { HALL_TEXT, HALL_VAULT, HALL_VAULT_STYLES, hallSocialJob, hallVaultArt, hallVaultStyle, hallVaultX, hallVaultY } from '../group-hall-social.js?v=bb51d7be';
 import { BANNER_CREST } from '../group-hall-furniture.js?v=79a83af8';
 import { setChatAvatarHook } from '../ui/social-drawer.js?v=159413fc';
 
@@ -383,22 +383,107 @@ function closeWin(engine) {
   syncVault(engine);
 }
 
-/** The vault stands open while its bank's window is open (job 14 B). */
-function syncVault(engine) {
+/** The vault stands open while its bank's window is open (job 14 B + job 33 styles). */
+let vaultStylePicker = null;
+let vaultStylePreview = null;
+
+function closeVaultStylePicker(engine, { restore = true } = {}) {
+  if (!vaultStylePicker) return;
+  vaultStylePicker.remove();
+  vaultStylePicker = null;
+  vaultStylePreview = null;
+  if (restore) syncVault(engine, { force: true });
+}
+
+function vaultArtForNow() {
+  const id = vaultStylePreview != null ? vaultStylePreview : (vault?.style || '');
+  return hallVaultArt(id);
+}
+
+function openVaultStylePicker(engine) {
+  if (!vault?.spr || vault.spr.destroyed || typeof document === 'undefined') return false;
+  if (!engine.query?.('hallCanDecorate', engine)) {
+    say(engine, HALL_TEXT.decorateNot);
+    return false;
+  }
+  closeWin(engine);
+  closeVaultStylePicker(engine, { restore: false });
+  const saved = vault.style || '';
+  let picked = saved;
+  vaultStylePreview = picked;
+
+  const box = el('section', { class: 'hx-win hx-vault-style', role: 'dialog', 'aria-label': HALL_TEXT.vaultStyleVerb, 'data-hx-vault-style-picker': '' });
+  const closeBtn = btn('×', { class: 'hx-x', 'aria-label': 'Close' }, () => closeVaultStylePicker(engine));
+  const title = el('h2', {}, HALL_TEXT.vaultStyleVerb);
+  const sub = el('p', { class: 'hx-sub' }, 'Choose a look for your group bank vault. Free for hall decorators.');
+  const grid = el('div', { class: 'hx-vault-grid', style: 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 14px;' });
+  const cards = new Map();
+  const mark = () => {
+    for (const [id, node] of cards) {
+      const active = id === picked;
+      node.setAttribute('aria-pressed', String(active));
+      node.style.borderColor = active ? 'var(--accent, #2e6b5b)' : 'var(--border, #d8d1be)';
+      node.style.background = active ? 'var(--accent-soft, #e8f3ef)' : 'var(--surface-bright, #fffdf6)';
+    }
+  };
+  for (const st of HALL_VAULT_STYLES) {
+    const card = el('button', {
+      type: 'button',
+      class: 'hx-vault-card',
+      'data-hx-vault-style': st.id || 'default',
+      style: 'display:grid;place-items:center;gap:6px;padding:10px 8px;border:2px solid var(--border, #d8d1be);border-radius:10px;background:var(--surface-bright, #fffdf6);cursor:pointer;text-align:center;',
+    });
+    const img = el('img', { src: st.art, alt: '', width: '72', height: '77', style: 'object-fit:contain;pointer-events:none;' });
+    const lbl = el('span', { style: 'font-size:12px;font-weight:700;color:var(--text, #222);line-height:1.25;' }, st.label);
+    card.append(img, lbl);
+    card.addEventListener('click', () => {
+      picked = st.id;
+      vaultStylePreview = picked;
+      syncVault(engine, { force: true });
+      mark();
+    });
+    cards.set(st.id, card);
+    grid.append(card);
+  }
+  mark();
+  const acts = el('div', { style: 'display:flex;justify-content:flex-end;gap:8px;' });
+  const cancelBtn = btn('Cancel', { class: 'hx-btn' }, () => closeVaultStylePicker(engine));
+  const saveBtn = btn('Save style', { class: 'hx-btn hx-primary', 'data-hx-vault-style-save': '' }, async () => {
+    saveBtn.disabled = true;
+    const ok = await engine.query?.('hallSaveVaultStyle', picked, engine);
+    if (ok) {
+      if (vault) vault.style = picked;
+      closeVaultStylePicker(engine, { restore: false });
+      syncVault(engine, { force: true });
+    } else {
+      saveBtn.disabled = false;
+    }
+  });
+  acts.append(cancelBtn, saveBtn);
+  box.append(closeBtn, title, sub, grid, acts);
+  document.body.append(box);
+  vaultStylePicker = box;
+  return true;
+}
+
+function syncVault(engine, { force = false } = {}) {
   if (!vault?.spr || vault.spr.destroyed) return;
   const open = Boolean(win && win.tab === 'bank' && (!vault.gid || win.gid === vault.gid));
-  if (vault.open === open) return;
+  const art = vaultArtForNow();
+  if (!force && vault.open === open && vault.drawnStyle === art.id) return;
   vault.open = open;
+  vault.drawnStyle = art.id;
   const spr = vault.spr;
-  spr.texture = textureFromUrl(open ? VAULT_ART.open : VAULT_ART.url);
+  spr.texture = textureFromUrl(open ? art.open : art.art);
   const size = () => {
     if (spr.destroyed) return;
-    spr.width = VAULT_ART.w;
-    spr.height = VAULT_ART.h;
+    spr.width = art.w;
+    spr.height = art.h;
   };
   size();
   if (spr.texture?.source && !isLoaded(spr.texture.source)) onLoaded(spr.texture.source, size);
   engine?.setData?.('hallVault', open ? 'open' : 'closed');
+  engine?.setData?.('hallVaultStyle', art.id || 'default');
 }
 
 async function reload(engine) {
@@ -970,6 +1055,7 @@ export const hallExtrasFeature = {
   },
 
   onStreetClear() {
+    closeVaultStylePicker(engine, { restore: false });
     vault = null;
     hopper = null;
     signs.length = 0;
@@ -990,11 +1076,18 @@ export const hallExtrasFeature = {
     if (target.classId !== CLASS_VAULT && target.classId !== CLASS_HOPPER) return null;
     const on = online(engine);
     const vaultish = target.classId === CLASS_VAULT;
-    return [{ id: vaultish ? 'hx_vault_open' : 'hx_hopper_open', label: vaultish ? T.openVault : T.openHopper, enabled: on, reason: on ? '' : T.offline, tooltip: vaultish ? T.vault : T.hopperSub, durationMs: 0, primary: true }];
+    const out = [{ id: vaultish ? 'hx_vault_open' : 'hx_hopper_open', label: vaultish ? T.openVault : T.openHopper, enabled: on, reason: on ? '' : T.offline, tooltip: vaultish ? T.vault : T.hopperSub, durationMs: 0, primary: true }];
+    if (vaultish && engine.query?.('hallCanDecorate', engine)) {
+      out.push({ id: 'hx_vault_style', label: HALL_TEXT.vaultStyleVerb, enabled: on, reason: on ? '' : T.offline, tooltip: 'Pick a style for the group vault', durationMs: 0 });
+    }
+    return out;
   },
 
   runVerb(target, verbId, engine) {
-    if (target.classId === CLASS_VAULT) return openGroupWindow(engine, target.state?.gid || vault?.gid, 'bank');
+    if (target.classId === CLASS_VAULT) {
+      if (verbId === 'hx_vault_style') return openVaultStylePicker(engine);
+      return openGroupWindow(engine, target.state?.gid || vault?.gid, 'bank');
+    }
     if (target.classId === CLASS_HOPPER) {
       const gid = hopper?.gid || groupOfJob(engine, target.state?.job);
       return gid ? openGroupWindow(engine, gid, 'hopper') : false;
@@ -1030,10 +1123,26 @@ export const hallExtrasFeature = {
     const gid = Number(group) || groupOfJob(engine, job);
     // #1129: the group's crest on the room's Hall Banners.
     bannerCrests(engine, gid, pieces);
-    vault = { job, gid, open: null, ...spawnThing(engine, VAULT_ART, hallVaultX(width, decor), hallVaultY(groundY), CLASS_VAULT, T.vault, T.vaultSub(views.get(gid)?.group?.name || 'The group'), { job, gid }) };
+    const styleId = hallVaultStyle(decor);
+    const art = hallVaultArt(styleId);
+    const spec = { ...VAULT_ART, url: art.art, open: art.open, w: art.w, h: art.h };
+    vault = { job, gid, open: null, style: styleId, drawnStyle: null, ...spawnThing(engine, spec, hallVaultX(width, decor), hallVaultY(groundY), CLASS_VAULT, T.vault, T.vaultSub(views.get(gid)?.group?.name || 'The group'), { job, gid }) };
     vault.spr.zIndex = HALL_VAULT.z;
-    syncVault(engine);
+    syncVault(engine, { force: true });
     return null;
+  },
+
+  /** #1333 / #1335 (Job 33): open the Group Hall Vault style picker (also callable from Decorate). */
+  openHallVaultStyle(engine) {
+    return openVaultStylePicker(engine);
+  },
+
+  /** #1333 / #1335 (Job 33): sync the Group Hall Vault sprite when its saved style changes. */
+  hallVaultStyleChanged(styleId, engine) {
+    if (!vault) return null;
+    vault.style = hallVaultStyle({ vaultStyle: styleId });
+    syncVault(engine, { force: true });
+    return true;
   },
 
   /** Lane hallfixtures: the vault's sprite in the Hall Room, for Decorate's drag (group-hall-social-feature), or null. */

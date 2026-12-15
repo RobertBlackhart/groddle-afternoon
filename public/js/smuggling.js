@@ -42,7 +42,7 @@ export const DEIMAGINATOR_CLASS = 'npc_deimaginator';
 export const CARRY_BUFF = 'dont_get_caught';
 /** quests/smuggle_the_smuggler_part1.js: the imprisoned-friend line the Smuggler offers. */
 export const STS_PART1 = 'smuggle_the_smuggler_part1';
-export const STS_TOOLS = Object.freeze(['shovel', 'ace_of_spades']);
+export const STS_TOOLS = Object.freeze(['ace_of_spades', 'shovel']);
 
 /** npc_smuggler.js onPlayerCollision / giveAppearForPlayer / timers. */
 export const SMUGGLER = Object.freeze({

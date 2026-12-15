@@ -13,8 +13,8 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGarden } from '../public/js/garden.js?v=352e8321';
-import { getVerbsFor } from '../public/content.js?v=e6a38ca0';
+import { createGarden } from '../public/js/garden.js?v=968192cc';
+import { getVerbsFor } from '../public/content.js?v=4e9d904c';
 import { createInventory } from '../public/js/inventory.js?v=222eac99';
 import { gardenHitBoxes, gardenLayout, gardenStyle, nearestPlotIndex } from '../public/js/garden-view.js?v=3b210982';
 import { pickByRectangle, pickTarget } from '../public/js/pick.js?v=b0673386';

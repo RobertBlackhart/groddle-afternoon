@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { POWDER_SHAKE, powderShakerSheet } from '../public/js/powder-shakers.js?v=fcd18855';
-import { POWDERS } from '../public/js/powders.js?v=a296ec00';
+import { POWDERS } from '../public/js/powders.js?v=27946c53';
 import { PACKED_SHEETS } from '../public/js/packed-sheets-data.js?v=192c6f15';
 import { packedCell, packedDurationMs, packedFrameAt } from '../public/js/packed-sheets.js?v=f7b788b0';
 import { itemOverlayPlacement } from '../public/js/item-overlay.js?v=679c74bb';

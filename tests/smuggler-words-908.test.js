@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { it } from 'node:test';
-import { SMUGGLER } from '../public/js/smuggling.js?v=2fde7da3';
+import { SMUGGLER } from '../public/js/smuggling.js?v=0c9a3870';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 

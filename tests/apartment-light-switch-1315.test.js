@@ -20,11 +20,11 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 
 const hfSrc = readFileSync(fileURLToPath(new URL('../public/js/features/homes-feature.js', import.meta.url)), 'utf8');
 const homeNightSpec = hfSrc.match(/from '\.\.\/(home-night\.js[^']*)'/)?.[1] || 'home-night.js';
-const { APT_LOOK } = await import('../public/js/apartment-style.js?v=b1d85ba4');
+const { APT_LOOK } = await import('../public/js/apartment-style.js?v=dde1398c');
 const { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, apartmentDecorSeed } = await import('../public/js/apartment.js?v=b0d870a1');
-const { createHomeDecorState, normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=2f1eaf40');
+const { createHomeDecorState, normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=0787e187');
 const { enableHomeNight } = await import(`../public/js/${homeNightSpec}`);
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=97e75923');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=1920748d');
 
 after(() => {
   enableHomeNight(false);

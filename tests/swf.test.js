@@ -25,8 +25,8 @@ import {
   wrangleMessage,
 } from '../public/js/swf.js?v=6dd72036';
 import { swfFeature } from '../public/js/features/swf-feature.js?v=4b734fbb';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=3b48b94d';
-import { FEATURES } from '../public/js/features/index.js?v=e942dfbe';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=ce3cc240';
+import { FEATURES } from '../public/js/features/index.js?v=ac7efb71';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=222eac99';
 import { DROP_ITEMS, DROP_TABLES } from '../public/js/drop-tables-data.js?v=c51a6400';
 

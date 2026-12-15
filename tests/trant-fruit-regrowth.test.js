@@ -17,16 +17,16 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { performTrantCare, trantFruitCycle } from '../public/js/trant-care.js?v=3422f677';
+import { performTrantCare, trantFruitCycle } from '../public/js/trant-care.js?v=69b1144d';
 import {
   createTrantState,
   fruitCapacityAt,
   fruitProductionAt,
   setTrantTables,
 } from '../public/js/trants.js?v=cf0fe1a3';
-import { fertilizeTree } from '../public/js/powders.js?v=a296ec00';
-import { createPlot, growTree, resetPlotDay, reviveDeadTree } from '../public/js/patches.js?v=3c13baa6';
-import { createToolConditionState } from '../public/js/tools.js?v=154f4859';
+import { fertilizeTree } from '../public/js/powders.js?v=27946c53';
+import { createPlot, growTree, resetPlotDay, reviveDeadTree } from '../public/js/patches.js?v=d62aea2a';
+import { createToolConditionState } from '../public/js/tools.js?v=a93cc3f0';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const publicDir = path.join(root, 'public');

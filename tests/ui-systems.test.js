@@ -20,7 +20,7 @@ import {
   isToolItem,
   getItemUseInfo,
 } from '../public/js/inventory.js?v=222eac99';
-import { starterToolsInventory, ensureMakingItems } from '../public/js/making.js?v=ba574f04';
+import { starterToolsInventory, ensureMakingItems } from '../public/js/making.js?v=26136ba8';
 import {
   createQuestState,
   assignQuest,
@@ -42,7 +42,7 @@ import {
   listBuyOffers,
   listSellOffers,
   createVendorSellQuote,
-} from '../public/js/vendor.js?v=0a5abaa6';
+} from '../public/js/vendor.js?v=d97e6f86';
 import {
   buildMapGraph,
   buildHubMapView,

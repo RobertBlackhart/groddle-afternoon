@@ -21,7 +21,7 @@
 
 import { packPickupRow } from './pickup-room.js?v=d4132c4d';
 import { priceText } from './price.js?v=35cd2331';
-import { possessive } from './neighbours-mp.js?v=76ce1fbd';
+import { possessive } from './neighbours-mp.js?v=c592a8ca';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 
 export const HOME_STREET_MP_ID = 'home-street-mp';

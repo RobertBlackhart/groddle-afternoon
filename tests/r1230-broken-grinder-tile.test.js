@@ -20,8 +20,8 @@ import {
   recipeBlockedLine,
   recipeToolChosen,
   setRecipeCatalog,
-} from '../public/js/making.js?v=ba574f04';
-import { createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=154f4859';
+} from '../public/js/making.js?v=26136ba8';
+import { createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=a93cc3f0';
 
 const root = join(import.meta.dirname, '..');
 setRecipeCatalog(JSON.parse(readFileSync(join(root, 'public/assets/content/recipes.json'), 'utf8')));
@@ -61,10 +61,11 @@ describe('#1230 a broken Grinder does not block the Grinder tile', () => {
     assert.ok(getToolCondition(toolState, 'grand_ol_grinder').remaining < 500, "the Grand Ol' Grinder took the wear");
   });
 
-  it('a working Grinder on its own tile is still the one used', () => {
+  it('#1352: on the family tile, a working Grand Ol\' Grinder is preferred over a working Grinder; pack card still pins Grinder', () => {
     const { inv, toolState, opts } = setup();
     setToolRemaining(toolState, 'ore_grinder', 5);
-    assert.equal(recipeToolChosen(inv, CRUSH, { ...opts, useTool: 'ore_grinder' }, 1), 'ore_grinder');
+    assert.equal(recipeToolChosen(inv, CRUSH, { ...opts, useTool: 'ore_grinder' }, 1), 'grand_ol_grinder');
+    assert.equal(recipeToolChosen(inv, CRUSH, { ...opts, useTool: 'ore_grinder', useToolPinned: true }, 1), 'ore_grinder');
   });
 
   it('with both broken, the tile still names the Grinder', () => {

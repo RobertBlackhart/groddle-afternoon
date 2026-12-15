@@ -84,12 +84,13 @@
 
 import { bagTrailLine } from '../bag-trail.js?v=fe9c0e14';
 import { createReportsApi, REPORT_PICTURE, REPORT_TEXT, UNREAD_POLL_MS, base64Size, isPictureKey, pictureSize, reportFromHash } from '../reports.js?v=fd754f25';
-import { mountReportsSheet } from '../ui/reports-sheet.js?v=df453d06';
+import { mountReportsSheet } from '../ui/reports-sheet.js?v=3639e230';
 import { PICTURE_TEXT } from '../report-pictures.js?v=3edf8b53';
 import { canvasTransparent } from '../render-probe.js?v=b8bc631d';
 import { marksLine, startBaitCheck } from '../extension-marks.js?v=36c70f4b';
 import { imageFailureLine } from '../textures.js?v=62457266';
 import { mapVisit } from '../map-visit.js?v=8002921f';
+import { TESTER_LAB_LABEL, isTesterLabTsid, testerLabAllowed, testerLabPlaceSubtitle } from '../tester-lab.js?v=bea35533';
 
 export const BUG_REPORT_FEATURE_ID = 'bug-report';
 
@@ -1044,6 +1045,12 @@ const STYLE = `
 [data-ui="modern"] #bug-report-panel .reports-tab-dot { min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: var(--radius-pill); background: var(--danger); color: var(--text-inverse); font-size: var(--fs-2xs); font-weight: var(--fw-heavy); line-height: 16px; text-align: center; }
 [data-ui="modern"] #bug-report-panel .reports-tabpanel { display: flex; flex-direction: column; gap: var(--space-2); min-height: 0; }
 [data-ui="modern"] #bug-report-panel .reports-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
+#bug-report-panel .reports-lab-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; padding: 8px 12px; border: 1px solid var(--border, #d8d1be); border-radius: 10px; background: var(--surface-parchment, #f5f0e1); }
+#bug-report-panel .reports-lab-banner[hidden] { display: none; }
+#bug-report-panel .reports-lab-words { display: grid; gap: 2px; min-width: 0; }
+#bug-report-panel .reports-lab-title { font-size: 13px; color: var(--text, #222); }
+#bug-report-panel .reports-lab-sub { font-size: 12px; color: var(--text-muted, #666); }
+#bug-report-panel .reports-lab-go { flex: none; padding: 5px 12px; font-size: 12px; }
 [data-ui="modern"] #bug-report-panel .reports-row-btn { display: grid; gap: 2px; width: 100%; margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-m); background: var(--surface-raised); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 [data-ui="modern"] #bug-report-panel .reports-row-btn:hover { background: var(--surface-hover); }
 [data-ui="modern"] #bug-report-panel .reports-row[data-unread] .reports-row-btn { border-color: var(--accent); }
@@ -1291,6 +1298,18 @@ function createSession(engine, errors) {
     capture: ({ ui = false, world = null } = {}) => (ui ? capturePictureWithUi(engine, document, REPORT_PICTURE, world?.frame) : capturePicture(engine)),
     // G791: Take a picture under the reply box: the bar over the game until the player takes it.
     takePicture: (handlers) => openShutter(handlers),
+    // #1353: surface The Testers' Lab right inside Reports for eligible testers (> 25 report points).
+    testerLab: () => {
+      if (!testerLabAllowed(engine)) return null;
+      const sub = testerLabPlaceSubtitle(engine);
+      return {
+        allowed: true,
+        label: TESTER_LAB_LABEL,
+        sub: `${sub ? `${sub} · ` : ''}Also in Your places (X)`,
+        here: isTesterLabTsid(engine.street?.tsid),
+        enter: () => engine.query?.('enterTesterLab', engine),
+      };
+    },
     toast: (t, ms) => engine.toast?.(t, ms),
     opener: () => btn,
     // REPORTSMENU: the rows' menu (js/ui/report-row-menu.js) names itself in the canvas data.

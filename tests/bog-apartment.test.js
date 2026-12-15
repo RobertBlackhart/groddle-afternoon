@@ -86,11 +86,11 @@ const {
 const {
   normalizeHomeDecorState,
   setBogApartmentLayout,
-} = await import('../public/js/home-decor.js?v=2f1eaf40');
+} = await import('../public/js/home-decor.js?v=0787e187');
 const { HOUSE_FURNISHINGS, furnishingsFor, grantFurnishings } = await import('../public/js/old-house-storage.js?v=60f4f313');
 const { findClimbWallNear, ladderTopDeck } = await import('../public/js/street-model.js?v=dd61bc83');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=97e75923');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=ab7eea25');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=1920748d');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=ded55cb9');
 
 const root = join(import.meta.dirname, '..');
 const GT2 = 'GDOBRNDMU2V2Q34';
