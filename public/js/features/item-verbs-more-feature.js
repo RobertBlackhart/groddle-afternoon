@@ -120,6 +120,7 @@ import {
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 import { standOnFeet } from '../sprite-feet.js?v=98e3e44a';
+import { TESTER_LAB_BUTTON_GAGS, TESTER_LAB_REBOOT_LINE } from '../tester-lab.js?v=1a28ad7b';
 
 export const ITEM_VERBS_MORE_FEATURE_ID = 'item-verbs-more';
 
@@ -331,6 +332,10 @@ function buttonsFor(classTsid, engine) {
       const b = defectRaceButton({ racing: Boolean(defect) });
       return b ? [b] : [];
     }
+    case 'gameserver':
+      return [{ id: 'reboot', label: 'Reboot', tooltip: 'Reboot gs4:443 (non-destructive keepsake)', enabled: true, reason: '', primary: true }];
+    case 'depression_button':
+      return [{ id: 'press', label: 'Press', tooltip: 'Seriously, do not press this button', enabled: true, reason: '', primary: true }];
     default:
       if (ELEMENT_CLASSES.includes(classTsid)) return [disperseButton()];
       if (trophySmash(classTsid)) return [smashButton(classTsid, { hasPouch: hasPouch(engine.inv) })];
@@ -399,6 +404,18 @@ export function runMoreVerb(engine, classTsid, verbId, opts = {}) {
       return unleash(engine);
     case 'npc_cubimal_factorydefect_chick':
       return startDefectRace(engine, opts);
+    case 'gameserver': {
+      engine.playSound?.('UI_TOGGLE', { volume: 0.55 });
+      if (engine.player) engine.floatText?.(engine.player.x, engine.player.y - 96, 'gs4:443 rebooting...', 0x80e8ff);
+      return finish(engine, classTsid, verbId, { ok: true, consume: 0, message: TESTER_LAB_REBOOT_LINE });
+    }
+    case 'depression_button': {
+      engine.playSound?.('ITEM_DROP', { volume: 0.55 });
+      const idx = Math.floor(r() * TESTER_LAB_BUTTON_GAGS.length) % TESTER_LAB_BUTTON_GAGS.length;
+      const gag = TESTER_LAB_BUTTON_GAGS[idx] || TESTER_LAB_BUTTON_GAGS[0];
+      if (engine.player) engine.floatText?.(engine.player.x, engine.player.y - 96, 'DO NOT PRESS!', 0xff7b7b);
+      return finish(engine, classTsid, verbId, { ok: true, consume: 0, message: `DO NOT PRESS: ${gag}` });
+    }
     default:
       if (ELEMENT_CLASSES.includes(classTsid)) {
         const count = countItem(engine.inv, classTsid);

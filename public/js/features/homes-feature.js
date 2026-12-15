@@ -111,7 +111,7 @@ import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround,
 import { hasFloorLineAt, restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=d766de7d';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=2c6214be';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=16a88a44';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=ff74bc7a';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=6ffdfe97';
 import { createCountChooser } from '../ui/count-chooser.js?v=b8570511';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
@@ -174,18 +174,19 @@ import {
   shelfClipAt,
   stackSurfaceAt,
   dropSurfaceAt,
+  setHomeFrameStyle,
   surfaceHeight,
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=96caa10d';
+} from '../home-decor.js?v=a51b105c';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=f41256c5';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=f08f128c';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, FALL_THROUGH, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=3d768959';
-import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=00304ffb';
+import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=127fbcfb';
 import { LONG_PRESS_MS, LONG_PRESS_SLOP, ECHO_MS, createContextMenu } from '../ui/context-menu.js?v=fa5ba5ce';
-import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=4d11c0cd';
+import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=1477bdb1';
 import {
   BUILDER_TEXT,
   DRAG_DIST,
@@ -256,7 +257,7 @@ import {
   removeCultivation,
   removeDropTable,
   towerItem,
-} from '../home-cultivation.js?v=9f99f2af';
+} from '../home-cultivation.js?v=2c1e86d7';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 // Ours (Austin 2026-12-12, simplified Nudgery plan): undo, redo and the readout for everyone; the grid,
 // guides, nudging and swapping with Nudgery II (js/home-arrange.js, js/nudgery.js, js/home-arrange-ui.js).
@@ -290,7 +291,7 @@ import {
   swapFurniture,
   swapTargetAt,
   toggleGrid,
-} from '../home-arrange.js?v=732e43cf';
+} from '../home-arrange.js?v=3d5be268';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { FINE_TOUCH_TEACHES, STEWARD_TEACHES, hasFineTouch, hasSteward } from '../nudgery.js?v=721329e6';
 // Ours (Austin 2026-12-12, simplified Nudgery plan): Nudgery III, Steward's tools in Decorate (js/home-steward.js).
@@ -312,7 +313,7 @@ import {
   tiltFurniture,
   togglePick,
   useLayout,
-} from '../home-steward.js?v=97980ddd';
+} from '../home-steward.js?v=3c75afe1';
 import { drawArrangeGrid, drawArrangeGuides, nudgePad, isTouchUi } from '../home-arrange-ui.js?v=e6491a8d';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
@@ -327,11 +328,11 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a3bf780d';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=81afe1a5';
 import { fadeInNewNear } from '../poof-fade.js?v=6286d972';
-import { projectApi } from './street-jobs-feature.js?v=02ebe69e';
+import { projectApi } from './street-jobs-feature.js?v=3f65c863';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=cc617725';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=1c8a11ce';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=48f76874';
-import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=9128e201';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=412fd197';
+import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=925f1836';
 import { renderHomeLocation } from '../home-shot-render.js?v=479d501c';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=44d29109';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
@@ -392,7 +393,7 @@ import {
   ROCK_VERB_IDS,
 } from '../magic-rock-home.js?v=11f070be';
 import { getGameDayKey } from '../game-day.js?v=8e8f5691';
-import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=99384943';
+import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=9be75713';
 import { pickFront } from '../pick.js?v=b0673386';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor, effectiveYCamOffset } from '../movement.js?v=e06f4800';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=a64bdda6';
@@ -431,27 +432,28 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=2d90215a';
+} from '../home-floors.js?v=6773c001';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=98e3e44a';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { farLayerTint, gradientColourAt, starField } from '../sky-clock.js?v=71c400e9';
-import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLayoutStyle, houseLot, isLotHouse, lotHouse, normalizeHouse, houseLines, shownHouse } from '../home-house.js?v=474ad07e';
-import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=313c61fb';
-import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=fca8ddbb';
+import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLayoutStyle, houseLot, isLotHouse, labQuarterHouseAllowed, labQuarterHouseChoices, lotHouse, normalizeHouse, houseLines, shownHouse } from '../home-house.js?v=62a06dcb';
+import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=de6fbbec';
+import { TESTER_LAB_FRAME_STYLES, testerLabUnlockedTier } from '../tester-lab.js?v=1a28ad7b';
+import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=aefad180';
 import { YARD_WALL_DX } from '../yard-wander.js?v=7bf215a5';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=fc64ae17';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=79b291c4';
 import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=fa9dc2dd';
 import { lookOwnOrb } from '../sky-orb.js?v=8ebd3aff';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentInsidePoly, apartmentShotFrame, apartmentFloorLines, apartmentWalls, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=dd4bbaf5';
-import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=b51d77d4';
-import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=65c0918c';
-import { readVisitScene } from '../neighbours-mp.js?v=7605decd';
+import { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentInsidePoly, apartmentShotFrame, apartmentFloorLines, apartmentWalls, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=5c46a4a1';
+import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=b1d85ba4';
+import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=9a1b67aa';
+import { readVisitScene } from '../neighbours-mp.js?v=c7d9e6f5';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
-import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=d3f2d75c';
+import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=79abbbc2';
 import { copyIcon } from '../books.js?v=068a65d0';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -3216,7 +3218,7 @@ export function drawLandscape(engine, root, style, seed, { width, groundY, lift,
  * I440 (ours, Austin 2026-12-11): a Firebog House's flames are pieces of their own behind its cut
  * branches, moving (js/house-flames.js: flicker, glow and embers; still under reduced motion).
  */
-export function houseContainer(PIXI, house, { staff = false } = {}) {
+export function houseContainer(PIXI, house, { staff = false, architect = false } = {}) {
   const box = new PIXI.Container();
   let lot = null;
   const ops = [];
@@ -3248,27 +3250,30 @@ export function houseContainer(PIXI, house, { staff = false } = {}) {
   }
   attachHouseFlames(PIXI, box);
   // The Staff plaque (js/staff-plaque.js): an administrator's Quarter lot house (a deco with a plaque) says Staff on it.
-  const at = staff && lot ? staffPlaqueAt(house.config?.sprite, lot.w, lot.h, lot.scaleX < 0) : null;
+  // Tier 5 Architect of Ur plaque shows in warm gold/brass when enabled and never clobbers Staff.
+  const showArchitect = !staff && architect === true;
+  const at = (staff || showArchitect) && lot ? staffPlaqueAt(house.config?.sprite, lot.w, lot.h, lot.scaleX < 0) : null;
   if (at) {
-    const plaque = staffPlaqueView(PIXI, at);
-    plaque.houseLayer = 'staff';
+    const plaque = staffPlaqueView(PIXI, at, { architect: showArchitect });
+    plaque.houseLayer = showArchitect ? 'architect' : 'staff';
     box.addChild(plaque);
-    box.staffPlaque = plaque;
+    if (showArchitect) box.architectPlaque = plaque;
+    else box.staffPlaque = plaque;
   }
-  // A chassis house has no plaque of its own: an administrator's has the small one by its door, Staff on it
-  // (ours, Austin 2026-12-04). #1020 (Austin 2026-12-05: "Staff houses only"): a player's house has none, as in Glitch.
-  const home = lot || !staff ? null : homePlaqueAt(ops);
+  // A chassis house has no plaque of its own: an administrator's (or Tier 5 Architect's) has the small one by its door.
+  const home = lot || (!staff && !showArchitect) ? null : homePlaqueAt(ops);
   if (home) {
-    const plaque = homePlaqueView(PIXI, home, { staff, texture: textureFromUrl(HOME_PLAQUE_URL) });
+    const plaque = homePlaqueView(PIXI, home, { staff, architect: showArchitect, texture: textureFromUrl(HOME_PLAQUE_URL) });
     plaque.houseLayer = 'plaque';
     box.addChild(plaque);
     box.homePlaque = plaque;
     if (plaque.staff) box.staffPlaque = plaque.staff;
+    if (plaque.architect) box.architectPlaque = plaque.architect;
   }
   return box;
 }
 
-function streetBackground(engine, styleKey, houseStyle = 'cottage', { staff = false } = {}) {
+function streetBackground(engine, styleKey, houseStyle = 'cottage', { staff = false, architect = false } = {}) {
   const { PIXI } = engine;
   const style = streetLook(styleKey);
   const seed = style.seed || styleKey;
@@ -3293,7 +3298,7 @@ function streetBackground(engine, styleKey, houseStyle = 'cottage', { staff = fa
 
   // G796: the house, its foot on the lot's middle (the chassis on the street's door).
   const h = houseOf(houseStyle);
-  const house = houseContainer(PIXI, h, { staff });
+  const house = houseContainer(PIXI, h, { staff, architect });
   house.x = layout.houseX;
   house.y = STREET_GROUND_Y;
   house.zIndex = -20;
@@ -3910,6 +3915,23 @@ export function openHouseCustomize(engine, { away = null } = {}) {
       homePictureStale(engine, 'house');
       changed();
     }),
+    // Tier 5 Architect of Ur: select Quarter / POL house exteriors without needing a Quarter lot.
+    labLotCards: () => {
+      if (!labQuarterHouseAllowed(testerLabUnlockedTier(engine))) return [];
+      const cur = engine.homeContext?.()?.lotHouse;
+      const curSprite = cur?.lab === true ? cur.sprite : '';
+      return labQuarterHouseChoices().map((c) => ({ ...c, on: curSprite === c.sprite }));
+    },
+    setLabLotHouse: (sprite) => {
+      if (sprite && !labQuarterHouseAllowed(testerLabUnlockedTier(engine))) return false;
+      engine.setHomeLotHouse?.(sprite ? { lab: true, sprite } : null);
+      publishHouse(engine);
+      lookAtHouse(engine);
+      refreshHousePicker();
+      homePictureStale(engine, 'house');
+      changed();
+      return true;
+    },
     onClose: ({ discard = false } = {}) => {
       const away = houseAway;
       endHouseTry(engine, was, { keep: !discard });
@@ -6003,9 +6025,14 @@ export function decorTabsFor() {
   return DECOR_TABS;
 }
 
-function decorTabs() {
+function decorTabs(engine = null) {
   // Your treehouse: its walls, floor and ceiling are its art's (no swatches; Glitch's old houses had no Decorate at all).
-  return inTreehouse() ? decorTabsFor().filter(([id]) => id === 'pack' || id === 'furniture') : decorTabsFor();
+  if (inTreehouse()) return decorTabsFor().filter(([id]) => id === 'pack' || id === 'furniture');
+  const base = decorTabsFor();
+  if (!inApartment() && !inTower() && testerLabUnlockedTier(engine) >= 3) {
+    return [...base, ['frame', 'Frames']];
+  }
+  return base;
 }
 
 /** The banner's buttons while decorating: DecorateToolbarUI Expand / Un-expand, the Tower's floors, the store. */
@@ -6079,7 +6106,7 @@ function towerAddFloorNote() {
 }
 
 function decorateModel(engine) {
-  const tabs = decorTabs();
+  const tabs = decorTabs(engine);
   const tabId = tabs.some(([id]) => id === tab) ? tab : 'furniture';
   const model = {
     mode: 'decorate',
@@ -6124,7 +6151,44 @@ function decorateModel(engine) {
     };
   }
   if (tabId === 'furniture') return { ...model, ...furnitureTray(engine) };
+  if (tabId === 'frame') return { ...model, ...frameTray(engine) };
   return { ...model, ...swatchTray(engine, tabId) };
+}
+
+/** Tier 3 Testers' Lab: house cross-section interior frame picker (Groddle, Andra Cavern, Firebog Boghouse). */
+function frameTray(engine) {
+  const current = decor?.frameStyle || 'groddle';
+  const labTier = testerLabUnlockedTier(engine);
+  const tiles = TESTER_LAB_FRAME_STYLES.map((f) => ({
+    kind: 'swatch',
+    swatch: f.preview,
+    label: f.name,
+    on: current === f.id,
+    title: f.desc,
+    attrs: { 'data-frame-style': f.id },
+    onActivate: () => {
+      const res = setHomeFrameStyle(decor, f.id, { labTier });
+      if (!res.ok) {
+        if (res.msg) engine.toast?.(res.msg, 2600);
+        return;
+      }
+      engine.playSound?.('UI_TOGGLE', { volume: 0.45 });
+      engine.pushActivity?.(`You changed your interior frame to ${f.name}.`);
+      scene?.background?.redraw?.(null, { drawn: () => resnapMiniMap(engine, 'frame') });
+      renderBar(engine);
+      publish(engine);
+      engine.save?.();
+    },
+  }));
+  return {
+    stripLabel: 'Interior frames',
+    stripKey: 'frame',
+    groups: [{ heading: 'Cross-Section Frames (Lab Tier 3)', tiles }],
+    filters: [],
+    filter: 'all',
+    filtersLabel: 'Interior frames',
+    note: 'Pick an unreleased cross-section frame style for this house room (Groddle, Andra Cavern, or Firebog Boghouse).',
+  };
 }
 
 /** The furniture bag: every piece you can place (storage, then the pack), its filter row and counts. */
@@ -6218,7 +6282,8 @@ function swatchTray(engine, kind) {
     : `Pick a swatch, then click the ${kind}.`;
   // Ticket 53: the categories are the original's filter buttons under the strip (SwatchBagUI), in
   // plain horizontal words; All keeps each category's name before its swatches, read across too.
-  const all = listTextures(kind, { place: decor.place, includeLab: Boolean(engine?.testerLabState?.stylesUnlocked) });
+  const labTier = testerLabUnlockedTier(engine);
+  const all = listTextures(kind, { place: decor.place, includeLab: labTier >= 1, labTier });
   const filters = swatchFilters(all);
   let filter = swatchFilter[kind] || 'all';
   if (!filters.some((f) => f.id === filter)) filter = 'all';
@@ -6359,11 +6424,13 @@ function openUpgradeFor(engine, id) {
     return false;
   }
   const def = furnitureDef(item.classTsid);
+  const labTier = testerLabUnlockedTier(engine);
   const ok = openUpgradePicker({
     piece: item,
     baseLabel: def.label,
     baseArt: def.art.path,
-    includeHidden: Boolean(engine?.testerLabState?.stylesUnlocked),
+    includeHidden: labTier >= 1,
+    labTier,
     // FURNSELL: paid styles are bought with currants; the picker reads the purse.
     currants: () => Number(engine.pc?.currants) || 0,
     onPreview: (upgradeId) => {
@@ -6440,10 +6507,12 @@ function saveFurnitureUpgrade(engine, id, upgradeId) {
   const item = placedItem(decor, id);
   if (!item) return null;
   const purse = Number(engine.pc?.currants) || 0;
+  const labTier = testerLabUnlockedTier(engine);
   const result = applyUpgrade(item, upgradeId, {
     baseLabel: furnitureDef(item.classTsid).label,
     currants: purse,
-    includeHidden: Boolean(engine?.testerLabState?.stylesUnlocked),
+    includeHidden: labTier >= 1,
+    labTier,
   });
   upgradePreview = null;
   if (!result.ok) {
@@ -7004,7 +7073,8 @@ export function swatchLine(kind, result) {
 }
 
 function applySwatch(engine, kind, key, opts = {}) {
-  const result = setHomeTexture(decor, kind, key, { ...opts, includeLab: Boolean(engine?.testerLabState?.stylesUnlocked) });
+  const labTier = testerLabUnlockedTier(engine);
+  const result = setHomeTexture(decor, kind, key, { ...opts, includeLab: labTier >= 1, labTier });
   if (!result.ok) return result;
   engine.playSound?.('UI_TOGGLE', { volume: 0.45 });
   engine.pushActivity(swatchLine(kind, result));
@@ -9200,9 +9270,11 @@ function redrawPreview(engine) {
   if (!bg?.redraw) return;
   if (stamping && stampHover) {
     const preview = { ...decor, walls: [...(decor.walls || [])] };
+    const labTier = testerLabUnlockedTier(engine);
     const res = setHomeTexture(preview, stamping.kind, stamping.key, {
       ...(stampHover.kind === 'wall' && stampHover.center ? { segment: stampHover.segment } : {}),
-      includeLab: Boolean(engine?.testerLabState?.stylesUnlocked),
+      includeLab: labTier >= 1,
+      labTier,
     });
     bg.redraw(res.ok ? preview : null);
     engine.setData('homeSwatchPreview', res.ok ? `${stamping.kind}:${stamping.key}${res.segment != null ? `@${res.segment}` : ''}` : '');
@@ -14720,7 +14792,7 @@ function homeScene(room, engine) {
   // G796: the house as it stands (a save from before it moves to its style's original).
   // Austin 2026-12-04/05: your Quarter lot's house when it is your picked house style (shownOwnHouse).
   // The Staff plaque (js/staff-plaque.js): online, the site says your own houses say Staff (groddle/v1/me).
-  const background = streetBackground(engine, shownStreetStyle(engine), engine.homeContext?.().house ? shownOwnHouse(engine) : style, { staff: ownStaffPlaque(engine) });
+  const background = streetBackground(engine, shownStreetStyle(engine), engine.homeContext?.().house ? shownOwnHouse(engine) : style, { staff: ownStaffPlaque(engine), architect: ownArchitectPlaque(engine) });
   const layout = homeStreetLayout(cult);
   // Lane roofkeep: what lay on the house before it changed lies on it now (before the street settles them).
   layHomeStacks(engine);

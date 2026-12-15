@@ -57,7 +57,7 @@ import {
   HOME_LIMITS,
   HOME_TEXTURE_CONFIGS,
 } from './homes-catalog.js?v=de3498d9';
-import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=00304ffb';
+import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=127fbcfb';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SHELF_LINES } from './shelf-lines-data.js?v=2300f440';
@@ -68,7 +68,7 @@ import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseT
 import { isBagClass, stackMaxOf } from './pack-slots.js?v=cbb185c4';
 import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=a93d53c4';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=6ec5a886';
-import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=b51d77d4';
+import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=b1d85ba4';
 import { SNAP_FRAME_CLASS, cleanFit, cleanSnapId } from './snap-frame.js?v=74b8dfd1';
 import { copyLightSettings } from './home-lights.js?v=ac076ac8';
 import { copyFireSetting } from './home-fireplace.js?v=d9ea6272';
@@ -660,13 +660,18 @@ function cleanKey(value) {
 /**
  * Whether `key` is a swatch of `kind` for a room in `place`: the house's swatches anywhere, and in
  * your apartment ('apartment') its own Apt Suite ones too (js/apartment-style.js; inventions:
- * apartment-room-styles). A house never takes the apartment's.
+ * apartment-room-styles). Tier 4 testers (`labTier >= 4`) may also apply Apartment Suite, Group Hall,
+ * and Library swatches inside their own House (`place === ''` or `place === 'house'`).
  */
-function textureOk(kind, key, place = '', { includeLab = false } = {}) {
+function textureOk(kind, key, place = '', { includeLab = false, labTier = 0 } = {}) {
+  const effTier = Number(labTier) > 0 ? Math.floor(Number(labTier)) : (includeLab ? 1 : 0);
   if (place === 'apartment' && isAptTexture(kind, key)) return true;
   if (place === 'hall' && isHallTexture(kind, key)) return true;
+  if ((!place || place === 'house') && effTier >= 4) {
+    if (isAptTexture(kind, key) || isHallTexture(kind, key) || isLibraryTexture(kind, key)) return true;
+  }
   const row = HOME_TEXTURE_CONFIGS[TEXTURE_CONFIG_KEY[kind]]?.[key];
-  const homeOk = Boolean(row && (includeLab || !row.labOnly));
+  const homeOk = Boolean(row && (effTier >= 1 || !row.labOnly));
   // The Library's room (lane library408): its own wall and ceiling only; its floor, its own or the homes'.
   if (place === 'library') return isLibraryTexture(kind, key) || (kind === 'floor' && homeOk);
   return homeOk;
@@ -685,12 +690,40 @@ export function textureCategory(row) {
 }
 
 /** The swatches of `kind` in a room in `place`: in your apartment its own Apt Suite one first, then the house's. */
-export function listTextures(kind, { place = '', includeLab = false } = {}) {
-  const all = Object.values(HOME_TEXTURE_CONFIGS[TEXTURE_CONFIG_KEY[kind]] || {}).filter((row) => includeLab || !row.labOnly);
+export function listTextures(kind, { place = '', includeLab = false, labTier = 0 } = {}) {
+  const effTier = Number(labTier) > 0 ? Math.floor(Number(labTier)) : (includeLab ? 1 : 0);
+  const all = Object.values(HOME_TEXTURE_CONFIGS[TEXTURE_CONFIG_KEY[kind]] || {}).filter((row) => effTier >= 1 || !row.labOnly);
   const sorted = all.sort((a, b) => textureCategory(a).localeCompare(textureCategory(b)) || a.name.localeCompare(b.name));
   if (place === 'hall') return [...Object.values(HALL_TEXTURES[TEXTURE_CONFIG_KEY[kind]] || {}), ...sorted];
   if (place === 'library') return [...Object.values(LIBRARY_TEXTURES[TEXTURE_CONFIG_KEY[kind]] || {}), ...(kind === 'floor' ? sorted : [])];
-  return place === 'apartment' ? [...Object.values(APT_TEXTURES[TEXTURE_CONFIG_KEY[kind]] || {}), ...sorted] : sorted;
+  if (place === 'apartment') return [...Object.values(APT_TEXTURES[TEXTURE_CONFIG_KEY[kind]] || {}), ...sorted];
+  if (effTier >= 4) {
+    const cross = [
+      ...Object.values(APT_TEXTURES[TEXTURE_CONFIG_KEY[kind]] || {}).map((r) => ({ ...r, category: r.category || 'Apartment Suite', labOnly: true, labTier: 4 })),
+      ...Object.values(HALL_TEXTURES[TEXTURE_CONFIG_KEY[kind]] || {}).map((r) => ({ ...r, category: r.category || 'Group Hall', labOnly: true, labTier: 4 })),
+      ...Object.values(LIBRARY_TEXTURES[TEXTURE_CONFIG_KEY[kind]] || {}).map((r) => ({ ...r, category: r.category || 'Library', labOnly: true, labTier: 4 })),
+    ];
+    const seen = new Set(sorted.map((r) => r.key));
+    return [...sorted, ...cross.filter((r) => !seen.has(r.key))];
+  }
+  return sorted;
+}
+
+/** Valid interior cross-section frame styles on a house room (Tier 3 unlocks andra & firebog). */
+export const DECOR_FRAME_STYLES = Object.freeze(['groddle', 'andra', 'firebog']);
+
+export function setHomeFrameStyle(state, style, { labTier = 0 } = {}) {
+  if (!state || state.layout === 'tower' || state.place) return { ok: false, reason: 'not_house', msg: 'Interior frame styles apply to house rooms.' };
+  const key = String(style || '').trim().toLowerCase();
+  if (!DECOR_FRAME_STYLES.includes(key)) return { ok: false, reason: 'unknown', msg: 'Unknown frame style.' };
+  if (key !== 'groddle' && (Number(labTier) || 0) < 3) {
+    return { ok: false, reason: 'locked', msg: 'Andra and Firebog interior frames unlock at Tester Tier 3 (250+ pts).' };
+  }
+  const current = state.frameStyle || 'groddle';
+  if (current === key) return { ok: false, reason: 'same' };
+  if (key === 'groddle') delete state.frameStyle;
+  else state.frameStyle = key;
+  return { ok: true, frameStyle: key };
 }
 
 export function defaultTexture(kind, place = '') {
@@ -931,12 +964,15 @@ export function normalizeHomeDecorState(seed = {}) {
     // #1315 (I484): apartment ceiling bulb wired to the wall switch (default on).
     out.bulb = seed?.bulb === false ? false : true;
   }
+  if (!place && out.layout === 'house' && (seed?.frameStyle === 'andra' || seed?.frameStyle === 'firebog')) {
+    out.frameStyle = seed.frameStyle;
+  }
   for (const kind of TEXTURE_KINDS) {
     const key = fresh ? '' : cleanKey(seed?.[kind]);
-    out[kind] = textureOk(kind, key, place, { includeLab: true }) ? key : defaultTexture(kind, place);
+    out[kind] = textureOk(kind, key, place, { includeLab: true, labTier: 5 }) ? key : defaultTexture(kind, place);
   }
   const slots = wallSlots(out);
-  let walls = (Array.isArray(seed?.walls) && !fresh ? seed.walls : []).slice(0, 64).map((key) => (textureOk('wall', cleanKey(key), place, { includeLab: true }) ? cleanKey(key) : out.wall));
+  let walls = (Array.isArray(seed?.walls) && !fresh ? seed.walls : []).slice(0, 64).map((key) => (textureOk('wall', cleanKey(key), place, { includeLab: true, labTier: 5 }) ? cleanKey(key) : out.wall));
   if (!walls.length) walls = Array(slots).fill(out.wall);
   // Like homes_extend / homes_unexpand: segments come and go before the right end cap.
   while (walls.length < slots) walls.splice(walls.length - 1, 0, walls[Math.max(0, walls.length - 2)]);
@@ -1604,9 +1640,9 @@ export function pickUpFurniture(state, id) {
  * wall segment (the client's HandOfDecorator: dropping a swatch in the middle of
  * a segment papers that segment, anywhere else on the wall papers the room).
  */
-export function setHomeTexture(state, kind, key, { segment = null, includeLab = false } = {}) {
+export function setHomeTexture(state, kind, key, { segment = null, includeLab = false, labTier = 0 } = {}) {
   if (!TEXTURE_KINDS.includes(kind)) return { ok: false, reason: 'bad_kind' };
-  if (!textureOk(kind, key, state?.place, { includeLab })) return { ok: false, reason: 'unknown', msg: 'That swatch is not available.' };
+  if (!textureOk(kind, key, state?.place, { includeLab, labTier })) return { ok: false, reason: 'unknown', msg: 'That swatch is not available.' };
   const name = textureConfig(kind, key).name;
   if (kind === 'wall') {
     const slots = wallSlots(state);

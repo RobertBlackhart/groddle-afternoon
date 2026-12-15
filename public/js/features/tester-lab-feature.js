@@ -1,15 +1,18 @@
 /**
  * The Testers' Lab (ours): permanent gated dark-room hangout for testers (> 25 report points)
- * and administrators. Pure data/rules/layout live in js/tester-lab.js.
+ * and administrators, featuring the 5-Tier Tester Progression Ladder (>25, 100, 250, 500, 1000 pts).
+ * Pure data/rules/layout live in js/tester-lab.js.
  *
  * - Draws the dark-room light pools, animated decos (Teleporter_Beam, bureaucratic_hall_tv_1_animated,
- *   bureaucrat_farmgame), and all 6 interactive stations grounded on TESTER_LAB_FLOOR_Y.
+ *   bureaucrat_farmgame), and all 7 interactive stations (Exit Door, Prototype Teleporter / Weird Door,
+ *   Blueprint Workbench, Coding Laptop, DO NOT PRESS Button, gs4 Server Rack, Keepsakes Shelf, and
+ *   Hall of Testers & Clearance Board).
  * - Held under instance hold 'tester_lab' (in PLACE_HOLDS: Camera Mode Snaps, chat, sitting,
  *   /code, and emotes work inside the lab; map travel uses the Exit Door or HUD Leave lab).
  * - Online multiplayer shares LAB_TESTERS via realtimeStreet(), syncing keepsakes, button gags,
- *   gs4 reboots, and the shared House Radio (vine-radio-feature.js partyRadio mode).
+ *   gs4 reboots, and the shared House Radio (vine-radio-feature.js partyRadio mode + Tier 5 lock).
  *
- * QA (solo): /play/?autostart=1&fresh=1&questoffer=off&qa=testerlab
+ * QA (solo): /play/?autostart=1&fresh=1&questoffer=off&qa=testerlab[&labtier=1..5]
  */
 
 import { addItem, ensureItem } from '../inventory.js?v=222eac99';
@@ -18,9 +21,14 @@ import { standOnFeet } from '../sprite-feet.js?v=98e3e44a';
 import { sceneAnim } from '../deco-anim.js?v=3d37552b';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES } from '../furniture-upgrades.js?v=00304ffb';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=127fbcfb';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
+import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=b1d85ba4';
+import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
+import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
+import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
+import { ownStaffPlaque } from '../staff-plaque.js?v=de6fbbec';
 import {
   TESTER_LAB_ARRIVE_SCREEN,
   TESTER_LAB_BOUNDS,
@@ -28,6 +36,7 @@ import {
   TESTER_LAB_CEILING_STYLE,
   TESTER_LAB_DOOR,
   TESTER_LAB_FLOOR_Y,
+  TESTER_LAB_FRAME_STYLES,
   TESTER_LAB_HIDDEN_GROUPS,
   TESTER_LAB_KEEPSAKES,
   TESTER_LAB_KEEPSAKE_META,
@@ -40,12 +49,20 @@ import {
   TESTER_LAB_STATIONS,
   TESTER_LAB_TEXT,
   TESTER_LAB_TSID,
+  TESTER_LAB_WEIRD_ROOMS,
+  TESTER_TIERS,
   isTesterLabTsid,
+  isWeirdRoomTsid,
+  labWallJumpStep,
   normalizeTesterLabState,
   testerLabAllowed,
   testerLabEcology,
+  testerLabNextTier,
   testerLabPreview,
-} from '../tester-lab.js?v=e5596d40';
+  testerLabTier,
+  testerLabTierInfo,
+  testerLabUnlockedTier,
+} from '../tester-lab.js?v=1a28ad7b';
 
 export const TESTER_LAB_FEATURE_ID = 'tester-lab';
 const HOLD = 'tester_lab';
@@ -57,11 +74,13 @@ const LAPTOP_CLASS = 'tester_lab_laptop';
 const BUTTON_CLASS = 'tester_lab_button';
 const SERVER_CLASS = 'tester_lab_server';
 const KEEPSAKES_CLASS = 'tester_lab_keepsakes';
+const CLEARANCE_CLASS = 'tester_lab_clearance';
 
 const DARK_SCALE = 4;
 const DARK = 'rgba(4, 7, 13, 0.91)';
 
 let returnTo = null;
+let weirdRoomFromLab = false;
 let labState = normalizeTesterLabState();
 let radio = normalizeRadio();
 let radioRecvAt = 0;
@@ -72,55 +91,86 @@ let qaStarted = false;
 let leaving = false;
 let mp = null; // { client, unsub }
 
+let honorRollCache = null; // { fetchedAt, entries: [{ name, points, tier }], error?: string }
+let honorRollLoading = false;
+let plaqueBusy = false;
+
 let views = [];
 let targets = [];
 let darknessSpr = null;
 let demonGlow = null;
 let serverGlow = null;
 let buttonGlow = null;
+let clearanceGlow = null;
 let keepsakeSprites = {}; // { [id]: sprite }
 let workbenchTarget = null;
 let keepsakesTarget = null;
+let clearanceTarget = null;
 
 let flickerUntil = 0;
 let serverFlickerUntil = 0;
 let animClock = 0;
 
-let hud = null; // { bar, btn }
+let hud = null; // { bar, title, tierBadge, clearanceBtn, leaveBtn }
 let modalHost = null;
 let activeModal = null; // { kind, engine }
 
 const isMp = (engine) => engine?.mode === 'multiplayer';
 const here = (engine) => isTesterLabTsid(engine?.streetTsid);
+const inWeirdRoom = (engine) => weirdRoomFromLab && isWeirdRoomTsid(engine?.streetTsid);
 const screen = (x, y) => ({ x: x - TESTER_LAB_BOUNDS.l, y: y - TESTER_LAB_BOUNDS.t });
+
+function playerPoints(engine) {
+  if (isMp(engine)) return Math.max(0, Math.floor(Number(globalThis.GRODDLE_MP_BOOT?.testerPoints) || 0));
+  const t = testerLabTier(engine);
+  return testerLabTierInfo(t)?.min || 0;
+}
+
+function architectPlaqueEnabled(engine) {
+  if (isMp(engine)) return globalThis.GRODDLE_MP_BOOT?.architectPlaque === true;
+  return labState.architectPlaque === true;
+}
 
 function syncEngineState(engine) {
   if (!engine) return;
+  const next = {
+    unlockedTier: labState.unlockedTier,
+    stylesUnlocked: labState.stylesUnlocked,
+    keepsakes: [...labState.keepsakes],
+    wallJumpLab: labState.wallJumpLab,
+    ...(labState.architectPlaque ? { architectPlaque: true } : {}),
+  };
   if (engine.testerLabState && typeof engine.testerLabState === 'object') {
-    engine.testerLabState.stylesUnlocked = labState.stylesUnlocked;
-    engine.testerLabState.keepsakes = [...labState.keepsakes];
+    for (const k of Object.keys(engine.testerLabState)) delete engine.testerLabState[k];
+    Object.assign(engine.testerLabState, next);
   } else {
-    engine.testerLabState = {
-      stylesUnlocked: labState.stylesUnlocked,
-      keepsakes: [...labState.keepsakes],
-    };
+    engine.testerLabState = next;
   }
 }
 
 function readEngineState(engine) {
   if (!engine?.testerLabState) return;
+  const st = engine.testerLabState;
   const merged = normalizeTesterLabState({
-    stylesUnlocked: labState.stylesUnlocked || engine.testerLabState.stylesUnlocked,
-    keepsakes: [...labState.keepsakes, ...(engine.testerLabState.keepsakes || [])],
+    unlockedTier: Math.max(labState.unlockedTier, Number(st.unlockedTier) || 0),
+    stylesUnlocked: labState.stylesUnlocked || st.stylesUnlocked === true,
+    keepsakes: [...labState.keepsakes, ...(st.keepsakes || [])],
+    wallJumpLab: labState.wallJumpLab || st.wallJumpLab === true,
+    architectPlaque: labState.architectPlaque || st.architectPlaque === true,
   });
   labState = merged;
   syncEngineState(engine);
 }
 
 function publish(engine) {
+  const tier = testerLabTier(engine);
   engine?.setData?.('testerLab', here(engine) ? '1' : '');
+  engine?.setData?.('testerLabTier', String(tier));
+  engine?.setData?.('testerLabUnlockedTier', String(labState.unlockedTier));
   engine?.setData?.('testerLabStyles', labState.stylesUnlocked ? '1' : '');
   engine?.setData?.('testerLabKeepsakes', labState.keepsakes.join(','));
+  engine?.setData?.('testerLabWallJump', labState.wallJumpLab ? '1' : '');
+  engine?.setData?.('testerLabWeirdRoom', inWeirdRoom(engine) ? String(engine.streetTsid || '') : '');
   engine?.setData?.('testerLabButtons', String(buttonCount));
   engine?.setData?.('testerLabLast', last);
 }
@@ -137,18 +187,26 @@ function note(engine, text) {
 const STYLE = `
 .tlab-hud {
   position: absolute; z-index: calc(var(--z-notice) + 4); top: 56px; left: 16px;
-  display: flex; align-items: center; gap: 10px; padding: 5px 8px 5px 12px; border-radius: 999px;
+  display: flex; align-items: center; gap: 7px; padding: 4px 7px 4px 10px; border-radius: 999px;
   color: #eaf2ff; background: rgba(16, 23, 35, 0.94);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), inset 0 0 0 1.5px rgba(114, 178, 255, 0.35);
-  font-family: var(--font-ui, system-ui, sans-serif); font-weight: 800; font-size: 13px; white-space: nowrap;
+  font-family: var(--font-ui, system-ui, sans-serif); font-weight: 800; font-size: 12.5px; white-space: nowrap;
 }
 .tlab-hud[hidden] { display: none; }
 .tlab-hud img { width: 22px; height: 22px; object-fit: contain; }
 .tlab-hud .tlab-dot { width: 8px; height: 8px; border-radius: 50%; background: #5be3a4; box-shadow: 0 0 8px #5be3a4; }
+.tlab-hud .tlab-tier-pill {
+  font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+  background: rgba(255, 209, 102, 0.18); color: #ffd97a; border: 1px solid rgba(255, 209, 102, 0.4);
+}
 .tlab-hud button {
-  border: 0; border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 12px; cursor: pointer;
+  border: 0; border-radius: 999px; padding: 4px 11px; font: inherit; font-size: 12px; cursor: pointer;
   color: #0e1622; background: #8cc8ff; font-weight: 800;
 }
+.tlab-hud button.is-ghost {
+  background: rgba(140, 200, 255, 0.16); color: #dceeff; border: 1px solid rgba(140, 200, 255, 0.35);
+}
+.tlab-hud button.is-ghost:hover { background: rgba(140, 200, 255, 0.28); }
 .tlab-hud button:hover { background: #add9ff; }
 
 .tlab-backdrop {
@@ -158,13 +216,13 @@ const STYLE = `
 }
 .tlab-backdrop[hidden] { display: none; }
 .tlab-dialog {
-  width: min(760px, 100%); max-height: min(84vh, 720px); display: flex; flex-direction: column;
+  width: min(820px, 100%); max-height: min(86vh, 760px); display: flex; flex-direction: column;
   background: #141c29; color: #ebf2ff; border-radius: 16px;
   border: 1px solid rgba(130, 176, 235, 0.28);
   box-shadow: 0 22px 60px rgba(0, 0, 0, 0.6);
   font-family: var(--font-ui, system-ui, sans-serif); overflow: hidden;
 }
-.tlab-dialog.is-narrow { width: min(540px, 100%); }
+.tlab-dialog.is-narrow { width: min(580px, 100%); }
 .tlab-head {
   display: flex; align-items: center; gap: 12px; padding: 14px 18px;
   background: linear-gradient(180deg, #1b2638, #141c29);
@@ -180,18 +238,31 @@ const STYLE = `
 .tlab-body { padding: 16px 18px; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
 .tlab-lead { margin: 0; font-size: 13.5px; line-height: 1.5; color: #b9cae3; }
 
+.tlab-progress-box {
+  display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 12px;
+  background: linear-gradient(135deg, #1a273c, #162031);
+  border: 1px solid rgba(120, 185, 255, 0.3);
+}
+.tlab-progress-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.tlab-progress-track { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.09); overflow: hidden; }
+.tlab-progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #4aa3ff, #ffd97a); transition: width 0.25s ease; }
+
 .tlab-card-list { display: flex; flex-direction: column; gap: 10px; }
 .tlab-card {
   display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 12px;
   background: #1b2535; border: 1px solid rgba(130, 176, 235, 0.18);
 }
-.tlab-card-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tlab-card.is-weird { background: linear-gradient(135deg, #1e1934, #172033); border-color: rgba(173, 134, 255, 0.35); }
+.tlab-card-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .tlab-card h3 { margin: 0; font-size: 15.5px; color: #fff; }
 .tlab-tag {
   font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
   background: rgba(91, 227, 164, 0.15); color: #7af0ba; border: 1px solid rgba(91, 227, 164, 0.35);
 }
 .tlab-tag.is-gold { background: rgba(255, 209, 102, 0.14); color: #ffd97a; border-color: rgba(255, 209, 102, 0.36); }
+.tlab-tag.is-blue { background: rgba(74, 163, 255, 0.16); color: #9ad0ff; border-color: rgba(74, 163, 255, 0.38); }
+.tlab-tag.is-purple { background: rgba(178, 134, 255, 0.18); color: #d5bcff; border-color: rgba(178, 134, 255, 0.42); }
+.tlab-tag.is-locked { background: rgba(255, 255, 255, 0.06); color: #9fb0c9; border-color: rgba(255, 255, 255, 0.16); }
 .tlab-card p { margin: 0; font-size: 13px; line-height: 1.45; color: #b7c7df; }
 .tlab-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
 .tlab-btn {
@@ -202,35 +273,60 @@ const STYLE = `
 .tlab-btn:hover:not(:disabled) { background: #2c415e; border-color: rgba(140, 200, 255, 0.6); }
 .tlab-btn.primary { background: #4aa3ff; border-color: #6ab5ff; color: #081320; font-weight: 800; }
 .tlab-btn.primary:hover:not(:disabled) { background: #6cb6ff; }
+.tlab-btn.is-gold { background: #f0c257; border-color: #ffd97a; color: #1b1202; font-weight: 800; }
+.tlab-btn.is-gold:hover:not(:disabled) { background: #ffd26e; }
 .tlab-btn:disabled { opacity: 0.55; cursor: default; }
 
-.tlab-unlock-bar {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-  padding: 12px 14px; border-radius: 12px; background: #1c283b; border: 1px solid rgba(120, 185, 255, 0.28);
+.tlab-tier-block {
+  display: flex; flex-direction: column; gap: 10px; padding: 13px 14px; border-radius: 12px;
+  background: #182233; border: 1px solid rgba(130, 176, 235, 0.22);
 }
-.tlab-group { display: flex; flex-direction: column; gap: 8px; }
-.tlab-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.tlab-group h3 { margin: 0; font-size: 14px; color: #dceaff; }
-.tlab-group small { font-size: 12px; color: #8ea5c7; }
+.tlab-tier-block.is-locked { opacity: 0.78; border-style: dashed; }
+.tlab-tier-block.is-t5 { border-color: rgba(255, 209, 102, 0.45); background: linear-gradient(180deg, #212433, #171f2e); }
+.tlab-tier-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.tlab-tier-head h3 { margin: 0; font-size: 15px; color: #fff; }
+
+.tlab-group { display: flex; flex-direction: column; gap: 6px; }
+.tlab-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.tlab-group h4 { margin: 0; font-size: 13px; color: #cfe2ff; }
+.tlab-group small { font-size: 11.5px; color: #8ea5c7; }
 .tlab-style-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); gap: 8px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(114px, 1fr)); gap: 7px;
 }
 .tlab-style-tile {
-  display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 6px;
-  border-radius: 10px; background: #101723; border: 1px solid rgba(130, 176, 235, 0.14);
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 7px 6px;
+  border-radius: 9px; background: #101723; border: 1px solid rgba(130, 176, 235, 0.14);
   text-align: center;
 }
-.tlab-style-tile img { width: 58px; height: 58px; object-fit: contain; }
-.tlab-style-tile span { font-size: 11.5px; line-height: 1.25; color: #d5e4fa; font-weight: 600; }
+.tlab-style-tile img { width: 54px; height: 54px; object-fit: contain; }
+.tlab-style-tile span { font-size: 11px; line-height: 1.2; color: #d5e4fa; font-weight: 600; }
 
 .tlab-keepsake-row {
   display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 12px;
   background: #1b2535; border: 1px solid rgba(130, 176, 235, 0.2);
 }
+.tlab-keepsake-row.is-locked { opacity: 0.72; }
 .tlab-keepsake-row img { width: 52px; height: 52px; object-fit: contain; flex: 0 0 52px; }
 .tlab-keepsake-info { flex: 1; display: flex; flex-direction: column; gap: 4px; }
 .tlab-keepsake-info strong { font-size: 14.5px; color: #fff; }
 .tlab-keepsake-info p { margin: 0; font-size: 12.5px; color: #b5c5dd; line-height: 1.4; }
+
+.tlab-honor-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px;
+}
+.tlab-honor-entry {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 12px; border-radius: 10px; background: #121a28; border: 1px solid rgba(255, 209, 102, 0.3);
+}
+.tlab-honor-entry strong { font-size: 13px; color: #ffe7a8; }
+.tlab-honor-entry span { font-size: 12px; color: #b7c8e0; font-weight: 700; }
+
+.tlab-toggle-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 11px 14px; border-radius: 11px; background: #121a28; border: 1px solid rgba(130, 176, 235, 0.2);
+}
+.tlab-toggle-row strong { display: block; font-size: 13.5px; color: #f4f8ff; }
+.tlab-toggle-row small { display: block; font-size: 12px; color: #9eb3d1; line-height: 1.35; }
 `;
 
 function ensureStyles() {
@@ -258,20 +354,52 @@ function buildHud(engine) {
   img.src = 'assets/sprites/furniture/upgrades/furniture_tabledeco/139@3x.webp';
   const title = document.createElement('span');
   title.textContent = TESTER_LAB_LABEL;
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.dataset.tlabLeave = '';
-  btn.textContent = TESTER_LAB_TEXT.leave;
-  btn.title = TESTER_LAB_TEXT.leaveTip;
-  btn.addEventListener('click', () => leaveTesterLab(engine));
-  bar.append(dot, img, title, btn);
+  const tierBadge = document.createElement('span');
+  tierBadge.className = 'tlab-tier-pill';
+  const clearanceBtn = document.createElement('button');
+  clearanceBtn.type = 'button';
+  clearanceBtn.className = 'is-ghost';
+  clearanceBtn.dataset.tlabClearance = '';
+  clearanceBtn.textContent = 'Clearance';
+  clearanceBtn.addEventListener('click', () => openClearanceModal(engine));
+  const leaveBtn = document.createElement('button');
+  leaveBtn.type = 'button';
+  leaveBtn.dataset.tlabLeave = '';
+  leaveBtn.textContent = TESTER_LAB_TEXT.leave;
+  leaveBtn.title = TESTER_LAB_TEXT.leaveTip;
+  leaveBtn.addEventListener('click', () => {
+    if (inWeirdRoom(engine)) returnFromWeirdRoom(engine);
+    else leaveTesterLab(engine);
+  });
+  bar.append(dot, img, title, tierBadge, clearanceBtn, leaveBtn);
   host.appendChild(bar);
-  hud = { bar, btn };
+  hud = { bar, title, tierBadge, clearanceBtn, leaveBtn };
 }
 
 function renderHud(engine) {
   if (!hud) return;
-  hud.bar.hidden = !here(engine);
+  const insideLab = here(engine);
+  const insideWeird = inWeirdRoom(engine);
+  hud.bar.hidden = !insideLab && !insideWeird;
+  if (insideWeird) {
+    const rm = TESTER_LAB_WEIRD_ROOMS.find((r) => r.tsid === engine?.streetTsid);
+    hud.title.textContent = rm ? `Weird Door · ${rm.name}` : 'Weird Door';
+    hud.tierBadge.hidden = true;
+    hud.clearanceBtn.hidden = true;
+    hud.leaveBtn.textContent = TESTER_LAB_TEXT.returnToLab;
+    hud.leaveBtn.title = TESTER_LAB_TEXT.returnToLabTip;
+    hud.leaveBtn.dataset.tlabReturnLab = '1';
+    return;
+  }
+  const tier = testerLabTier(engine);
+  const info = testerLabTierInfo(tier);
+  hud.title.textContent = TESTER_LAB_LABEL;
+  hud.tierBadge.hidden = !info;
+  if (info) hud.tierBadge.textContent = `${info.short} ${info.label}`;
+  hud.clearanceBtn.hidden = false;
+  hud.leaveBtn.textContent = TESTER_LAB_TEXT.leave;
+  hud.leaveBtn.title = TESTER_LAB_TEXT.leaveTip;
+  delete hud.leaveBtn.dataset.tlabReturnLab;
 }
 
 function ensureModalHost() {
@@ -346,12 +474,37 @@ function openDialog(kind, engine, { title, icon, narrow = false }, contentNodes)
   closeBtn.focus?.({ preventScroll: true });
 }
 
+function buildTierProgressBanner(engine, actionNode = null) {
+  const tier = testerLabTier(engine);
+  const info = testerLabTierInfo(tier);
+  const pts = playerPoints(engine);
+  const next = testerLabNextTier(pts);
+  const pct = tier >= 5 || !next ? 100 : Math.round(next.progress * 100);
+  const progressText = tier >= 5 || !next
+    ? 'Max tier reached: Architect of Ur (1,000+ pts)'
+    : `${pts.toLocaleString('en-US')} / ${next.min.toLocaleString('en-US')} pts (${next.needed.toLocaleString('en-US')} pts to ${next.short} ${next.label})`;
+  return el('div', { class: 'tlab-progress-box', 'data-tlab-progress': String(tier) }, [
+    el('div', { class: 'tlab-progress-top' }, [
+      el('div', { class: 'tlab-card-row' }, [
+        el('span', { class: `tlab-tag${tier >= 5 ? ' is-gold' : ' is-blue'}`, text: info ? `${info.short} · ${info.label}` : 'Tester' }),
+        el('span', { class: 'tlab-lead', text: progressText }),
+      ]),
+      actionNode,
+    ]),
+    el('div', { class: 'tlab-progress-track', role: 'progressbar', 'aria-valuenow': String(pct), 'aria-valuemin': '0', 'aria-valuemax': '100' }, [
+      el('div', { class: 'tlab-progress-fill', style: `width:${pct}%` }),
+    ]),
+  ]);
+}
+
 /* ------------------------------------------------------------------ */
 /* Station Modals                                                     */
 /* ------------------------------------------------------------------ */
 
-function openTeleporterModal(engine) {
-  const cards = TESTER_LAB_PROTOTYPES.map((p) => {
+export function openTeleporterModal(engine) {
+  const tier = testerLabTier(engine);
+  const weirdUnlocked = tier >= 4;
+  const protoCards = TESTER_LAB_PROTOTYPES.map((p) => {
     const actions = Array.isArray(p.extraLinks) && p.extraLinks.length
       ? p.extraLinks.map((lnk, i) => el('a', {
         class: `tlab-btn${i === 0 ? ' primary' : ''}`,
@@ -376,95 +529,253 @@ function openTeleporterModal(engine) {
       el('div', { class: 'tlab-actions' }, actions),
     ]);
   });
+
+  const weirdCards = TESTER_LAB_WEIRD_ROOMS.map((rm) => el('div', { class: 'tlab-card is-weird', 'data-weird-room': rm.tsid }, [
+    el('div', { class: 'tlab-card-row' }, [
+      el('h3', { text: rm.name }),
+      el('span', { class: `tlab-tag ${weirdUnlocked ? 'is-purple' : 'is-locked'}`, text: weirdUnlocked ? 'Tier 4 Ready' : 'Unlocks at Tier 4 (500+ pts)' }),
+    ]),
+    el('p', { text: rm.desc }),
+    el('div', { class: 'tlab-actions' }, [
+      el('button', {
+        type: 'button',
+        class: `tlab-btn${weirdUnlocked ? ' primary' : ''}`,
+        disabled: !weirdUnlocked,
+        'data-tlab-weird-go': rm.tsid,
+        text: weirdUnlocked ? `Step into ${rm.name}` : 'Locked (500+ pts)',
+        onclick: () => enterWeirdRoom(engine, rm.tsid),
+      }),
+    ]),
+  ]));
+
   openDialog('teleporter', engine, {
-    title: 'Prototype Teleporter',
+    title: 'Prototype Teleporter & Weird Door',
     icon: 'assets/decos/groddle/Teleporter_Base.webp',
-    narrow: true,
   }, [
-    el('p', { class: 'tlab-lead', text: 'Jump straight into unreleased experiments and tester tools. Links open in a new tab so your session in the Lab stays put.' }),
-    el('div', { class: 'tlab-card-list' }, cards),
+    el('p', { class: 'tlab-lead', text: 'Jump into unreleased experiments or, at Tier 4 (Chief Debugger), step through the Weird Door into four unlinked Glitch mystery rooms.' }),
+    el('section', { class: 'tlab-group' }, [
+      el('div', { class: 'tlab-group-head' }, [
+        el('h4', { text: 'Experimental Playgrounds' }),
+        el('small', { text: 'Opens in a new tab so your session in the Lab stays put.' }),
+      ]),
+      el('div', { class: 'tlab-card-list' }, protoCards),
+    ]),
+    el('section', { class: 'tlab-group', 'data-tlab-weird-section': '1' }, [
+      el('div', { class: 'tlab-group-head' }, [
+        el('h4', { text: 'Weird Door · Unlinked Mystery Rooms (Tier 4 · 500+ pts)' }),
+        el('small', { text: 'Zero-inbound rooms preserved from Glitch. Use Return to Lab to come right back.' }),
+      ]),
+      el('div', { class: 'tlab-card-list' }, weirdCards),
+    ]),
   ]);
   note(engine, 'modal:teleporter');
 }
 
-function unlockExtraStyles(engine) {
-  if (labState.stylesUnlocked) return;
-  labState = normalizeTesterLabState({ ...labState, stylesUnlocked: true });
+export function unlockEligibleStyles(engine) {
+  readEngineState(engine);
+  const tier = testerLabTier(engine);
+  if (tier < 1) return false;
+  if (labState.unlockedTier >= tier && labState.stylesUnlocked) return false;
+  const nextTier = Math.max(labState.unlockedTier, tier);
+  labState = normalizeTesterLabState({ ...labState, unlockedTier: nextTier, stylesUnlocked: true });
   syncEngineState(engine);
+  const msg = TESTER_LAB_TEXT.unlockedToast(nextTier);
   engine.playSound?.('LEVEL_UP', { volume: 0.45 });
-  engine.toast?.(TESTER_LAB_TEXT.unlockedToast, 4600);
-  engine.pushActivity?.(TESTER_LAB_TEXT.unlockedToast);
+  engine.toast?.(msg, 4600);
+  engine.pushActivity?.(msg);
   engine.save?.();
-  if (workbenchTarget) workbenchTarget.subtitle = '21 styles + greenhouse ceiling unlocked';
-  note(engine, 'styles-unlocked');
+  if (workbenchTarget) workbenchTarget.subtitle = `Unlocked through Tier ${nextTier} (${testerLabTierInfo(nextTier)?.label || ''})`;
+  note(engine, `styles-unlocked:t${nextTier}`);
   publish(engine);
   if (activeModal?.kind === 'workbench') openWorkbenchModal(engine);
+  return true;
 }
 
-function openWorkbenchModal(engine) {
-  readEngineState(engine);
-  const unlocked = labState.stylesUnlocked;
-  const statusBar = el('div', { class: 'tlab-unlock-bar' }, [
-    unlocked
-      ? el('div', { class: 'tlab-card-row' }, [
-        el('span', { class: 'tlab-tag', text: 'Unlocked' }),
-        el('span', { class: 'tlab-lead', text: 'All 21 hidden furniture styles and Test Greenhouse Ceiling are active in your home Decorate picker.' }),
-      ])
-      : el('span', { class: 'tlab-lead', text: 'Unlock 21 hidden Glitch furniture styles and the unreleased Test Greenhouse Ceiling for your home Decorate picker.' }),
-    unlocked
-      ? null
-      : el('button', {
-        type: 'button',
-        class: 'tlab-btn primary',
-        'data-tlab-unlock-styles': '1',
-        text: 'Unlock All Extra Styles',
-        onclick: () => unlockExtraStyles(engine),
-      }),
+function makeStyleTile(src, name, attrs = {}) {
+  return el('div', { class: 'tlab-style-tile', ...attrs }, [
+    src ? el('img', { src, alt: name, loading: 'lazy' }) : null,
+    el('span', { text: name }),
   ]);
+}
 
-  const sections = TESTER_LAB_HIDDEN_GROUPS.map((grp) => {
-    const tiles = grp.items.map(({ classTsid, id }) => {
-      const row = FURNITURE_UPGRADES[classTsid]?.upgrades?.[id];
-      const name = String(row?.name || `${classTsid} #${id}`).trim();
-      const src = row?.art?.path || '';
-      return el('div', { class: 'tlab-style-tile', 'data-lab-style': `${classTsid}:${id}` }, [
-        src ? el('img', { src, alt: name, loading: 'lazy' }) : null,
-        el('span', { text: name }),
-      ]);
-    });
-    return el('section', { class: 'tlab-group' }, [
+export function openWorkbenchModal(engine) {
+  readEngineState(engine);
+  const liveTier = testerLabTier(engine);
+  const unlockedTier = testerLabUnlockedTier(engine);
+  const canUnlockMore = liveTier > unlockedTier;
+
+  const unlockBtn = canUnlockMore
+    ? el('button', {
+      type: 'button',
+      class: 'tlab-btn primary',
+      'data-tlab-unlock-styles': '1',
+      text: unlockedTier > 0 ? `Unlock Tier ${unlockedTier + 1}-${liveTier} Rewards` : `Unlock Tier 1${liveTier > 1 ? `-${liveTier}` : ''} Rewards`,
+      onclick: () => unlockEligibleStyles(engine),
+    })
+    : el('span', { class: 'tlab-tag', text: unlockedTier > 0 ? `Unlocked through T${unlockedTier}` : 'Preview' });
+
+  const tierStatusTag = (tierNum, minPts) => {
+    if (unlockedTier >= tierNum) return el('span', { class: 'tlab-tag', text: 'Unlocked' });
+    if (liveTier >= tierNum) return el('span', { class: 'tlab-tag is-blue', text: 'Ready to unlock' });
+    return el('span', { class: 'tlab-tag is-locked', text: `Unlocks at ${minPts.toLocaleString('en-US')} pts` });
+  };
+
+  const renderHiddenGroups = (tierNum) => TESTER_LAB_HIDDEN_GROUPS
+    .filter((g) => g.tier === tierNum)
+    .map((grp) => el('div', { class: 'tlab-group' }, [
       el('div', { class: 'tlab-group-head' }, [
-        el('h3', { text: grp.title }),
+        el('h4', { text: grp.title }),
         el('small', { text: grp.subtitle }),
       ]),
-      el('div', { class: 'tlab-style-grid' }, tiles),
-    ]);
-  });
+      el('div', { class: 'tlab-style-grid' }, grp.items.map(({ classTsid, id }) => {
+        const row = FURNITURE_UPGRADES[classTsid]?.upgrades?.[id];
+        const name = String(row?.name || `${classTsid} #${id}`).trim();
+        return makeStyleTile(row?.art?.path || '', name, { 'data-lab-style': `${classTsid}:${id}` });
+      })),
+    ]));
 
-  // Add Test Greenhouse Ceiling section
-  sections.push(el('section', { class: 'tlab-group' }, [
-    el('div', { class: 'tlab-group-head' }, [
-      el('h3', { text: 'Bonus Ceiling Finish' }),
-      el('small', { text: 'Extracted from home_wallpaper.swf for tester homes.' }),
+  const renderExtraLabPack = (tierNum, title, subtitle) => {
+    const items = TESTER_LAB_EXTRA_UPGRADES.filter((e) => e.tier === tierNum);
+    return el('div', { class: 'tlab-group' }, [
+      el('div', { class: 'tlab-group-head' }, [
+        el('h4', { text: title }),
+        el('small', { text: subtitle }),
+      ]),
+      el('div', { class: 'tlab-style-grid' }, items.map((entry) => makeStyleTile(
+        entry.art?.path || '',
+        entry.name,
+        { 'data-lab-extra': entry.upgradeId },
+      ))),
+    ]);
+  };
+
+  // Tier 1 block: 10 hidden furniture + Test Greenhouse Ceiling
+  const t1Block = el('section', { class: `tlab-tier-block${liveTier < 1 ? ' is-locked' : ''}`, 'data-tlab-tier-block': '1' }, [
+    el('div', { class: 'tlab-tier-head' }, [
+      el('h3', { text: 'Tier 1 · Field Tester (26+ pts)' }),
+      tierStatusTag(1, 26),
     ]),
-    el('div', { class: 'tlab-style-grid' }, [
-      el('div', { class: 'tlab-style-tile', 'data-lab-ceiling': TESTER_LAB_CEILING_STYLE.key }, [
-        el('img', { src: TESTER_LAB_CEILING_STYLE.swatch, alt: TESTER_LAB_CEILING_STYLE.name, loading: 'lazy' }),
-        el('span', { text: TESTER_LAB_CEILING_STYLE.name }),
+    ...renderHiddenGroups(1),
+    el('div', { class: 'tlab-group' }, [
+      el('div', { class: 'tlab-group-head' }, [
+        el('h4', { text: 'Bonus Ceiling Finish' }),
+        el('small', { text: 'Extracted from home_wallpaper.swf for tester homes.' }),
+      ]),
+      el('div', { class: 'tlab-style-grid' }, [
+        makeStyleTile(TESTER_LAB_CEILING_STYLE.swatch, TESTER_LAB_CEILING_STYLE.name, { 'data-lab-ceiling': TESTER_LAB_CEILING_STYLE.key }),
       ]),
     ]),
-  ]));
+  ]);
+
+  // Tier 2 block: 11 hidden furniture
+  const t2Block = el('section', { class: `tlab-tier-block${liveTier < 2 ? ' is-locked' : ''}`, 'data-tlab-tier-block': '2' }, [
+    el('div', { class: 'tlab-tier-head' }, [
+      el('h3', { text: 'Tier 2 · Lab Technician (100+ pts)' }),
+      tierStatusTag(2, 100),
+    ]),
+    ...renderHiddenGroups(2),
+  ]);
+
+  // Tier 3 block: 16 extracted CC0 furniture + Andra & Firebog interior frames
+  const t3Frames = TESTER_LAB_FRAME_STYLES.filter((f) => f.tier === 3);
+  const t3Block = el('section', { class: `tlab-tier-block${liveTier < 3 ? ' is-locked' : ''}`, 'data-tlab-tier-block': '3' }, [
+    el('div', { class: 'tlab-tier-head' }, [
+      el('h3', { text: 'Tier 3 · Lead Investigator (250+ pts)' }),
+      tierStatusTag(3, 250),
+    ]),
+    renderExtraLabPack(3, '16 Unreleased CC0 Furniture Styles', '11 Giant Wall Crests, 3 Diorama Display Boxes, Thought Bubble Wall Cabinet & Mangosteen Lamp.'),
+    el('div', { class: 'tlab-group' }, [
+      el('div', { class: 'tlab-group-head' }, [
+        el('h4', { text: 'House Interior Cross-Section Frames' }),
+        el('small', { text: 'Switchable from the Frames tab inside House Decoration Mode.' }),
+      ]),
+      el('div', { class: 'tlab-style-grid' }, t3Frames.map((f) => makeStyleTile(f.preview, f.name, { 'data-lab-frame': f.id }))),
+    ]),
+  ]);
+
+  // Tier 4 block: 9 extracted CC0 furniture + Cross-Place Interior Finishes
+  const crossSwatches = [
+    ...Object.values(APT_TEXTURES.walls || {}).map((r) => ({ name: r.name, src: aptSwatchUrl('wall', r.key) })),
+    ...Object.values(APT_TEXTURES.floors || {}).map((r) => ({ name: r.name, src: aptSwatchUrl('floor', r.key) })),
+    ...Object.values(HALL_TEXTURES.walls || {}).map((r) => ({ name: r.name, src: hallSwatchUrl('wall', r.key) })),
+    ...Object.values(HALL_TEXTURES.floors || {}).map((r) => ({ name: r.name, src: hallSwatchUrl('floor', r.key) })),
+    ...Object.values(LIBRARY_TEXTURES.walls || {}).map((r) => ({ name: r.name, src: hallSwatchUrl('wall', r.key) })),
+    ...Object.values(LIBRARY_TEXTURES.ceilings || {}).map((r) => ({ name: r.name, src: hallSwatchUrl('ceiling', r.key) })),
+  ];
+  const t4Block = el('section', { class: `tlab-tier-block${liveTier < 4 ? ' is-locked' : ''}`, 'data-tlab-tier-block': '4' }, [
+    el('div', { class: 'tlab-tier-head' }, [
+      el('h3', { text: 'Tier 4 · Chief Debugger (500+ pts)' }),
+      tierStatusTag(4, 500),
+    ]),
+    renderExtraLabPack(4, '9 Rare Unreleased CC0 Furniture Styles', 'Treasure Chests, Antique Trunk, Golden & Spotlight Pedestals, Pig & Tea Tables, Fire Egg, Eggplant Cabinet.'),
+    el('div', { class: 'tlab-group' }, [
+      el('div', { class: 'tlab-group-head' }, [
+        el('h4', { text: 'Cross-Place Interior Finishes & Weird Door' }),
+        el('small', { text: 'Use Apartment Suite, Group Hall, and Library wallpapers, floors, and ceilings inside your own House.' }),
+      ]),
+      el('div', { class: 'tlab-style-grid' }, crossSwatches.map((s) => makeStyleTile(s.src, s.name, { 'data-lab-cross': s.name }))),
+    ]),
+  ]);
+
+  // Tier 5 block: Quarter House Exteriors + Architect of Ur perks
+  const qPreview = labQuarterHouseChoices().filter((c, i) => i < 5 || c.sprite.includes('large_01') || c.sprite.includes('medium_01') || c.sprite.includes('small_01'));
+  const t5Block = el('section', { class: `tlab-tier-block is-t5${liveTier < 5 ? ' is-locked' : ''}`, 'data-tlab-tier-block': '5' }, [
+    el('div', { class: 'tlab-tier-head' }, [
+      el('h3', { text: 'Tier 5 · Architect of Ur (1,000+ pts)' }),
+      tierStatusTag(5, 1000),
+    ]),
+    el('div', { class: 'tlab-group' }, [
+      el('div', { class: 'tlab-group-head' }, [
+        el('h4', { text: 'Exclusive Quarter / POL House Exteriors' }),
+        el('small', { text: 'Select any Meadow or Alakol Quarter house exterior in Customize your house without owning a lot.' }),
+      ]),
+      el('div', { class: 'tlab-style-grid' }, qPreview.map((c) => {
+        const art = lotHouseArt(c.sprite);
+        return makeStyleTile(art?.img || '', c.name, { 'data-lab-quarter-house': c.sprite });
+      })),
+    ]),
+    el('p', { class: 'tlab-lead', text: 'Also unlocks the toggleable gold "Architect of Ur" House Plaque, Hall of Testers Honor Roll listing, Lab Radio Lock, and Off The Wall Jump Lab Toy.' }),
+  ]);
 
   openDialog('workbench', engine, {
-    title: 'Extra Decoration Styles',
+    title: 'Blueprint Workbench · 5-Tier Progression',
     icon: 'assets/sprites/furniture/upgrades/furniture_tabledeco/139@3x.webp',
-  }, [statusBar, ...sections]);
+  }, [
+    buildTierProgressBanner(engine, unlockBtn),
+    t1Block,
+    t2Block,
+    t3Block,
+    t4Block,
+    t5Block,
+  ]);
   note(engine, 'modal:workbench');
 }
 
-function openLaptopModal(engine) {
+export function toggleWallJumpLab(engine, next) {
+  readEngineState(engine);
+  if (testerLabTier(engine) < 5) {
+    engine.toast?.('Off The Wall Jump unlocks at Tier 5 (Architect of Ur, 1,000+ pts).', 2800);
+    return false;
+  }
+  const want = next == null ? !labState.wallJumpLab : Boolean(next);
+  labState = normalizeTesterLabState({ ...labState, wallJumpLab: want });
+  syncEngineState(engine);
+  engine.playSound?.('UI_TOGGLE', { volume: 0.45 });
+  engine.toast?.(want ? 'Off The Wall Jump enabled inside The Testers\' Lab! Jump against either Lab wall.' : 'Off The Wall Jump turned off.', 3200);
+  engine.save?.();
+  note(engine, `walljump:${want ? 'on' : 'off'}`);
+  publish(engine);
+  if (activeModal?.kind === 'laptop') openLaptopModal(engine);
+  else if (activeModal?.kind === 'clearance') openClearanceModal(engine);
+  return true;
+}
+
+export function openLaptopModal(engine) {
+  readEngineState(engine);
+  const tier = testerLabTier(engine);
+  const t5 = tier >= 5;
   openDialog('laptop', engine, {
-    title: 'Coding Desk (/code)',
+    title: 'Coding Desk (/code & Lab Physics)',
     icon: 'assets/sprites/code-mode/laptop_open.png',
     narrow: true,
   }, [
@@ -472,7 +783,7 @@ function openLaptopModal(engine) {
     el('div', { class: 'tlab-card' }, [
       el('div', { class: 'tlab-card-row' }, [
         el('h3', { text: 'Try /code right now' }),
-        el('span', { class: 'tlab-tag', text: 'Unlocked' }),
+        el('span', { class: 'tlab-tag', text: 'Tier 1 Unlocked' }),
       ]),
       el('p', { text: 'Sit down right here in the Lab with your laptop open. Walk, jump, or run /code again to pack it away.' }),
       el('div', { class: 'tlab-actions' }, [
@@ -489,25 +800,50 @@ function openLaptopModal(engine) {
         }),
       ]),
     ]),
+    el('div', { class: 'tlab-card' }, [
+      el('div', { class: 'tlab-card-row' }, [
+        el('h3', { text: 'Off The Wall Jump (Lab Only)' }),
+        el('span', { class: `tlab-tag ${t5 ? 'is-gold' : 'is-locked'}`, text: t5 ? (labState.wallJumpLab ? 'Active' : 'Tier 5 Ready') : 'Unlocks at Tier 5 (1,000+ pts)' }),
+      ]),
+      el('p', { text: 'While enabled inside The Testers\' Lab, jumping against the left or right wall kicks you off in the opposite direction with a crisp jump arc.' }),
+      el('div', { class: 'tlab-actions' }, [
+        el('button', {
+          type: 'button',
+          class: `tlab-btn${t5 ? (labState.wallJumpLab ? ' is-gold' : ' primary') : ''}`,
+          disabled: !t5,
+          'data-tlab-walljump-toggle': '1',
+          text: !t5 ? 'Locked (1,000+ pts)' : (labState.wallJumpLab ? 'Turn Off Wall Jump' : 'Enable Off The Wall Jump'),
+          onclick: () => toggleWallJumpLab(engine),
+        }),
+      ]),
+    ]),
   ]);
   note(engine, 'modal:laptop');
 }
 
-function claimKeepsake(engine, id) {
-  if (!TESTER_LAB_KEEPSAKES.includes(id)) return;
+export function claimKeepsake(engine, id) {
+  if (!TESTER_LAB_KEEPSAKES.includes(id)) return false;
   readEngineState(engine);
+  const meta = TESTER_LAB_KEEPSAKE_META[id];
+  const tier = testerLabTier(engine);
+  if (meta && tier < meta.tier) {
+    engine.toast?.(TESTER_LAB_TEXT.keepsakeLocked(meta.tier, meta.minPoints), 2800);
+    return false;
+  }
   if (labState.keepsakes.includes(id)) {
     engine.toast?.(TESTER_LAB_TEXT.keepsakeAlready, 2600);
-    return;
+    return false;
   }
   if (isMp(engine)) {
     const client = mp?.client || engine.query?.('realtimeClient');
     if (!client?.send || client.send('lab_keepsake', { c: id }) === false) {
       engine.toast?.(TESTER_LAB_TEXT.offline, 2600);
+      return false;
     }
-    return;
+    return true;
   }
   grantKeepsakeLocal(engine, id);
+  return true;
 }
 
 function grantKeepsakeLocal(engine, id) {
@@ -531,39 +867,238 @@ function grantKeepsakeLocal(engine, id) {
   if (activeModal?.kind === 'keepsakes') openKeepsakesModal(engine);
 }
 
-function openKeepsakesModal(engine) {
+export function openKeepsakesModal(engine) {
   readEngineState(engine);
+  const tier = testerLabTier(engine);
   const rows = TESTER_LAB_KEEPSAKES.map((id) => {
     const meta = TESTER_LAB_KEEPSAKE_META[id];
     const claimed = labState.keepsakes.includes(id);
-    return el('div', { class: 'tlab-keepsake-row', 'data-keepsake': id }, [
+    const locked = tier < meta.tier;
+    const btnText = claimed ? 'Claimed' : locked ? `Tier ${meta.tier} (${meta.minPoints}+ pts)` : 'Claim';
+    return el('div', { class: `tlab-keepsake-row${locked ? ' is-locked' : ''}`, 'data-keepsake': id }, [
       el('img', { src: meta.icon, alt: meta.name }),
       el('div', { class: 'tlab-keepsake-info' }, [
         el('div', { class: 'tlab-card-row' }, [
           el('strong', { text: meta.name }),
-          el('span', { class: 'tlab-tag is-gold', text: 'Untradeable keepsake' }),
+          el('span', { class: `tlab-tag ${locked ? 'is-locked' : 'is-gold'}`, text: `Tier ${meta.tier} · ${meta.minPoints}+ pts` }),
         ]),
         el('p', { text: meta.desc }),
       ]),
       el('button', {
         type: 'button',
-        class: `tlab-btn${claimed ? '' : ' primary'}`,
-        disabled: claimed,
+        class: `tlab-btn${!claimed && !locked ? ' primary' : ''}`,
+        disabled: claimed || locked,
         'data-tlab-claim': id,
-        text: claimed ? 'Claimed' : 'Claim',
+        text: btnText,
         onclick: () => claimKeepsake(engine, id),
       }),
     ]);
   });
   openDialog('keepsakes', engine, {
-    title: 'Tester Keepsakes',
+    title: 'Tester Keepsakes Shelf (Tiers 1-4)',
     icon: 'assets/sprites/icons/artifact_goggles@3x.webp',
     narrow: true,
   }, [
-    el('p', { class: 'tlab-lead', text: 'Every tester in the Lab may claim one of each untradeable keepsake for their pack.' }),
+    el('p', { class: 'tlab-lead', text: 'Claim one untradeable keepsake for each Tester Tier you reach. Tier 3 (Game Server) and Tier 4 (Depression Button) are usable pocket toys anywhere in Ur.' }),
     el('div', { class: 'tlab-card-list' }, rows),
   ]);
   note(engine, 'modal:keepsakes');
+}
+
+/* ------------------------------------------------------------------ */
+/* Hall of Testers & Clearance Board (Honor Roll + Tier 5 Perks)      */
+/* ------------------------------------------------------------------ */
+
+function apiBaseFromBoot() {
+  const saveUrl = String(globalThis.GRODDLE_MP_BOOT?.saveUrl || '');
+  if (saveUrl && /\/save$/i.test(saveUrl)) return saveUrl.replace(/\/save$/i, '/');
+  return '/wp-json/groddle/v1/';
+}
+
+async function fetchHonorRoll(engine) {
+  if (!isMp(engine)) {
+    const name = globalThis.GRODDLE_MP_BOOT?.player?.name || engine?.pc?.name || 'You (Solo QA)';
+    const tier = testerLabTier(engine);
+    return {
+      entries: tier >= 5 ? [{ name, points: 1000, tier: 5 }] : [],
+      solo: true,
+    };
+  }
+  const now = Date.now();
+  if (honorRollCache && now - honorRollCache.fetchedAt < 60_000) return honorRollCache;
+  if (honorRollLoading) return honorRollCache || { entries: [], loading: true };
+  honorRollLoading = true;
+  try {
+    const url = `${apiBaseFromBoot()}tester-lab/honor-roll`;
+    const res = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const raw = Array.isArray(data?.architects) ? data.architects : Array.isArray(data?.entries) ? data.entries : [];
+    const entries = raw
+      .filter((r) => r && typeof r.name === 'string' && r.name)
+      .map((r) => ({ name: r.name, points: Math.max(0, Math.floor(Number(r.points) || 0)), tier: Number(r.tier) || 5 }));
+    honorRollCache = { fetchedAt: Date.now(), entries };
+    return honorRollCache;
+  } catch {
+    honorRollCache = { fetchedAt: Date.now(), entries: [], offline: true };
+    return honorRollCache;
+  } finally {
+    honorRollLoading = false;
+  }
+}
+
+export async function toggleArchitectPlaque(engine, next) {
+  readEngineState(engine);
+  if (testerLabTier(engine) < 5) {
+    engine.toast?.('The Architect of Ur house plaque unlocks at Tier 5 (1,000+ pts).', 2800);
+    return false;
+  }
+  if (plaqueBusy) return false;
+  const want = next == null ? !architectPlaqueEnabled(engine) : Boolean(next);
+  if (isMp(engine)) {
+    plaqueBusy = true;
+    try {
+      const url = `${apiBaseFromBoot()}tester-lab/plaque`;
+      const headers = { 'Content-Type': 'application/json' };
+      if (globalThis.GRODDLE_MP_BOOT?.nonce) headers['X-WP-Nonce'] = globalThis.GRODDLE_MP_BOOT.nonce;
+      const res = await fetch(url, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers,
+        body: JSON.stringify({ enabled: want }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json().catch(() => ({}));
+      const enabled = data?.architectPlaque === true || data?.enabled === true || (data?.architectPlaque == null && data?.enabled == null && want);
+      if (globalThis.GRODDLE_MP_BOOT && typeof globalThis.GRODDLE_MP_BOOT === 'object') {
+        globalThis.GRODDLE_MP_BOOT.architectPlaque = enabled;
+      }
+      labState = normalizeTesterLabState({ ...labState, architectPlaque: enabled });
+      syncEngineState(engine);
+      engine.playSound?.('UI_TOGGLE', { volume: 0.45 });
+      engine.toast?.(enabled ? 'Architect of Ur house plaque enabled on your home exterior!' : 'Architect of Ur house plaque hidden.', 3200);
+      note(engine, `plaque:${enabled ? 'on' : 'off'}`);
+      publish(engine);
+      if (activeModal?.kind === 'clearance') openClearanceModal(engine);
+      return true;
+    } catch {
+      engine.toast?.(TESTER_LAB_TEXT.offline, 2600);
+      return false;
+    } finally {
+      plaqueBusy = false;
+    }
+  }
+  labState = normalizeTesterLabState({ ...labState, architectPlaque: want });
+  syncEngineState(engine);
+  engine.playSound?.('UI_TOGGLE', { volume: 0.45 });
+  engine.toast?.(want ? 'Architect of Ur house plaque enabled (Solo QA)!' : 'Architect of Ur house plaque hidden.', 3000);
+  engine.save?.();
+  note(engine, `plaque:${want ? 'on' : 'off'}`);
+  publish(engine);
+  if (activeModal?.kind === 'clearance') openClearanceModal(engine);
+  return true;
+}
+
+export function openClearanceModal(engine) {
+  readEngineState(engine);
+  const tier = testerLabTier(engine);
+  const t5 = tier >= 5;
+  const hasStaff = ownStaffPlaque(engine);
+  const plaqueOn = architectPlaqueEnabled(engine);
+
+  const honorBox = el('div', { class: 'tlab-card', 'data-tlab-honor-roll': '1' }, [
+    el('div', { class: 'tlab-card-row' }, [
+      el('h3', { text: 'Hall of Testers · Architects of Ur (1,000+ pts)' }),
+      el('span', { class: 'tlab-tag is-gold', text: 'Tier 5 Honor Roll' }),
+    ]),
+    el('p', { class: 'tlab-lead', text: 'Loading Honor Roll...' }),
+  ]);
+
+  const fillHonor = (res) => {
+    if (!honorBox.isConnected) return;
+    const head = honorBox.firstChild;
+    const list = Array.isArray(res?.entries) ? res.entries : [];
+    const content = list.length
+      ? el('div', { class: 'tlab-honor-list' }, list.map((row) => el('div', { class: 'tlab-honor-entry' }, [
+        el('strong', { text: row.name }),
+        el('span', { text: `${row.points.toLocaleString('en-US')} pts` }),
+      ])))
+      : el('p', { text: res?.offline ? 'Honor Roll is currently unreachable offline. Check back when connected!' : 'No Architects of Ur recorded yet. Reach 1,000 report points to be the first on the plaque!' });
+    honorBox.replaceChildren(head, content);
+  };
+
+  fetchHonorRoll(engine).then(fillHonor);
+
+  const ladderRows = TESTER_TIERS.map((row) => {
+    const reached = tier >= row.tier;
+    return el('span', {
+      class: `tlab-tag ${reached ? (row.tier === 5 ? 'is-gold' : '') : 'is-locked'}`,
+      text: `${row.short} ${row.label} (${row.badge})`,
+    });
+  });
+
+  const perksCard = el('div', { class: 'tlab-card', 'data-tlab-t5-perks': '1' }, [
+    el('div', { class: 'tlab-card-row' }, [
+      el('h3', { text: 'Tier 5 Architect of Ur Controls' }),
+      el('span', { class: `tlab-tag ${t5 ? 'is-gold' : 'is-locked'}`, text: t5 ? 'Unlocked' : 'Unlocks at 1,000+ pts' }),
+    ]),
+    el('div', { class: 'tlab-toggle-row' }, [
+      el('div', {}, [
+        el('strong', { text: '"Architect of Ur" House Plaque' }),
+        el('small', { text: hasStaff ? 'Your Staff plaque takes priority and will not be overwritten.' : 'Displays a warm gold/brass "Architect of Ur" plaque on your home exterior.' }),
+      ]),
+      el('button', {
+        type: 'button',
+        class: `tlab-btn${t5 ? (plaqueOn ? ' is-gold' : ' primary') : ''}`,
+        disabled: !t5 || plaqueBusy,
+        'data-tlab-plaque-toggle': '1',
+        text: !t5 ? 'Locked' : plaqueOn ? 'Plaque On' : 'Enable Plaque',
+        onclick: () => toggleArchitectPlaque(engine),
+      }),
+    ]),
+    el('div', { class: 'tlab-toggle-row' }, [
+      el('div', {}, [
+        el('strong', { text: 'Off The Wall Jump (Lab Only)' }),
+        el('small', { text: 'Kick off the left and right walls inside The Testers\' Lab when jumping midair.' }),
+      ]),
+      el('button', {
+        type: 'button',
+        class: `tlab-btn${t5 ? (labState.wallJumpLab ? ' is-gold' : ' primary') : ''}`,
+        disabled: !t5,
+        'data-tlab-walljump-toggle': '1',
+        text: !t5 ? 'Locked' : labState.wallJumpLab ? 'Wall Jump On' : 'Enable Wall Jump',
+        onclick: () => toggleWallJumpLab(engine),
+      }),
+    ]),
+    el('div', { class: 'tlab-toggle-row' }, [
+      el('div', {}, [
+        el('strong', { text: 'Lab Radio Lock' }),
+        el('small', { text: radio.locked ? `Radio is currently locked${radio.locked_by ? ` by ${radio.locked_by}` : ''}.` : 'Tier 5 Architects & Admins may lock/unlock the shared Lab Radio.' }),
+      ]),
+      el('button', {
+        type: 'button',
+        class: `tlab-btn${t5 ? (radio.locked ? ' is-gold' : '') : ''}`,
+        disabled: !t5,
+        'data-tlab-radio-lock': '1',
+        text: !t5 ? 'Locked' : radio.locked ? 'Unlock Radio' : 'Lock Radio',
+        onclick: () => {
+          lockLabRadio(engine, !radio.locked);
+          openClearanceModal(engine);
+        },
+      }),
+    ]),
+  ]);
+
+  openDialog('clearance', engine, {
+    title: 'Hall of Testers & Clearance Board',
+    icon: 'assets/sprites/icons/artifact_roll_of_blueprints@3x.webp',
+  }, [
+    buildTierProgressBanner(engine),
+    el('div', { class: 'tlab-card-row' }, ladderRows),
+    honorBox,
+    perksCard,
+  ]);
+  note(engine, 'modal:clearance');
 }
 
 /* ------------------------------------------------------------------ */
@@ -629,8 +1164,9 @@ function radioLabelOf(pick) {
   return radioPlaylist(pick, { config: getAmbientMusicConfig() })?.label || 'music';
 }
 
-function isLabRadioKeeper(engine) {
-  return globalThis.GRODDLE_MP_BOOT?.admin === true || !isMp(engine);
+export function isLabRadioKeeper(engine) {
+  if (globalThis.GRODDLE_MP_BOOT?.admin === true) return true;
+  return testerLabTier(engine) >= 5;
 }
 
 function setLabRadio(engine, next) {
@@ -846,6 +1382,8 @@ function drawDarkness(engine) {
 function spawnLabProps(engine) {
   const { PIXI } = engine;
   const y = TESTER_LAB_FLOOR_Y;
+  const unlockedTier = testerLabUnlockedTier(engine);
+  const liveTier = testerLabTier(engine);
 
   // 1. Exit Door hitbox (x = -530)
   addStationHitbox(engine, {
@@ -859,7 +1397,7 @@ function spawnLabProps(engine) {
     zIndex: 25,
   });
 
-  // 2. Prototype Teleporter (x = -350): animated Teleporter_Beam aligned with Teleporter_Base
+  // 2. Prototype Teleporter & Tier 4 Weird Door (x = -350)
   {
     const at = screen(-350, y + 12);
     const beam = sceneAnim(PIXI, 'Teleporter_Beam', at.x, at.y, { scale: 0.34, ax: 0.5, ay: 1 });
@@ -873,7 +1411,7 @@ function spawnLabProps(engine) {
     addStationHitbox(engine, {
       classId: TELEPORTER_CLASS,
       label: TESTER_LAB_TEXT.teleporter,
-      subtitle: TESTER_LAB_TEXT.teleporterSub,
+      subtitle: liveTier >= 4 ? 'Prototypes + Weird Door unlocked' : TESTER_LAB_TEXT.teleporterSub,
       wx: -350,
       wy: y,
       w: 145,
@@ -883,14 +1421,11 @@ function spawnLabProps(engine) {
     });
   }
 
-  // 3. Blueprint Workbench & Extra Styles (x = -125)
+  // 3. Blueprint Workbench & 5-Tier Extra Styles (x = -125)
   {
-    // Lab Counter (258@3x: 337x84 @1x, foot -22, platY 38 -> top is 60px above art bottom; at 0.65x -> 219x55, top 39px above bottom)
     addProp(engine, 'assets/sprites/furniture/upgrades/furniture_counter/258@3x.webp', -125, y + 8, 219, 55, 8, { label: 'tlab-counter' });
     const topY = y - 31;
-    // Vintage Egg ][ Computer on left-center of counter
     addProp(engine, 'assets/sprites/furniture/upgrades/furniture_tabledeco/139@3x.webp', -172, topY, 48, 56, 10, { label: 'tlab-egg-pc' });
-    // Scattered TEST Blocko bricks (373/374/375) on counter right
     addProp(engine, 'assets/sprites/furniture/upgrades/furniture_tabledeco/373@3x.webp', -88, topY, 30, 21, 10, { label: 'tlab-blocko-blue' });
     addProp(engine, 'assets/sprites/furniture/upgrades/furniture_tabledeco/374@3x.webp', -58, topY, 30, 21, 11, { label: 'tlab-blocko-red' });
     addProp(engine, 'assets/sprites/furniture/upgrades/furniture_tabledeco/375@3x.webp', -73, topY - 15, 30, 21, 12, { label: 'tlab-blocko-yellow' });
@@ -898,7 +1433,7 @@ function spawnLabProps(engine) {
     const { target } = addStationHitbox(engine, {
       classId: WORKBENCH_CLASS,
       label: TESTER_LAB_TEXT.workbench,
-      subtitle: labState.stylesUnlocked ? '21 styles + greenhouse ceiling unlocked' : TESTER_LAB_TEXT.workbenchSub,
+      subtitle: unlockedTier > 0 ? `Unlocked through Tier ${unlockedTier} (${testerLabTierInfo(unlockedTier)?.label || ''})` : TESTER_LAB_TEXT.workbenchSub,
       wx: -125,
       wy: y + 4,
       w: 224,
@@ -911,7 +1446,6 @@ function spawnLabProps(engine) {
 
   // 4. Coding & Dev Desk (x = +85)
   {
-    // Animated bureaucratic TV mounted above the cubicle partition
     const tvAt = screen(85, y - 208);
     const tv = sceneAnim(PIXI, 'bureaucratic_hall_tv_1_animated', tvAt.x, tvAt.y, { scale: 0.35, ax: 0.5, ay: 1 });
     tv.zIndex = 6;
@@ -921,9 +1455,7 @@ function spawnLabProps(engine) {
     views.push(tv);
 
     const deskTop = y - 68;
-    // Open Coding Laptop
     addProp(engine, 'assets/sprites/code-mode/laptop_open.png', 62, deskTop + 2, 46, 40, 11, { label: 'tlab-laptop' });
-    // Animated bureaucrat_farmgame monitor on desk center
     const monAt = screen(106, deskTop + 8);
     const mon = sceneAnim(PIXI, 'bureaucrat_farmgame', monAt.x, monAt.y, { scale: 0.28, ax: 0.5, ay: 1 });
     mon.zIndex = 10;
@@ -932,10 +1464,8 @@ function spawnLabProps(engine) {
     engine.entityLayer.addChild(mon);
     views.push(mon);
 
-    // Retrofitted CRT Monitor SDB beside the desk
     addProp(engine, 'assets/sprites/furniture/upgrades/bag_furniture_sdb/234@3x.webp', 202, y + 6, 58, 63, 9, { label: 'tlab-crt-sdb' });
 
-    // Coding Laptop interactive hitbox
     addStationHitbox(engine, {
       classId: LAPTOP_CLASS,
       label: TESTER_LAB_TEXT.laptop,
@@ -948,7 +1478,6 @@ function spawnLabProps(engine) {
       chooserIcon: 'assets/sprites/code-mode/laptop_open.png',
     });
 
-    // Red DO NOT PRESS depression_button (x = +146)
     const btnPos = TESTER_LAB_STATIONS.button;
     const bAt = screen(btnPos.x, btnPos.y);
     buttonGlow = new PIXI.Graphics()
@@ -978,11 +1507,9 @@ function spawnLabProps(engine) {
 
   // 5. gs4 Game Server Rack (x = +315)
   {
-    // Wall LCDs above the rack
     addProp(engine, 'assets/sprites/furniture/upgrades/furniture_walldeco/191@3x.webp', 274, y - 122, 96, 55, 7, { label: 'tlab-lcd-cyano' });
     addProp(engine, 'assets/sprites/furniture/upgrades/furniture_walldeco/192@3x.webp', 368, y - 124, 76, 48, 7, { label: 'tlab-lcd-radar' });
 
-    // Server ambient glow (flashes on reboot)
     const sAt = screen(312, y - 48);
     serverGlow = new PIXI.Graphics()
       .ellipse(0, 0, 56, 62)
@@ -994,16 +1521,13 @@ function spawnLabProps(engine) {
     engine.entityLayer.addChild(serverGlow);
     views.push(serverGlow);
 
-    // Sci-Fi Industrial SDB + gameserver rack unit seated flush on top
     addProp(engine, 'assets/sprites/furniture/upgrades/bag_furniture_sdb/548@3x.webp', 312, y + 8, 64, 85, 9, { label: 'tlab-scifi-sdb' });
     addProp(engine, 'assets/sprites/icons/gameserver@3x.webp', 312, y - 52, 64, 24, 11, { label: 'tlab-gameserver' });
 
-    // Half-built disassembled machines (single cropped frame idx 2 from each 5-frame horizontal sheet)
     addCroppedProp(engine, 'assets/sprites/machines/blockmaker-apart.webp', { fw: 136, fh: 135, idx: 2 }, 252, y + 2, 66, 8, { label: 'tlab-blockmaker-apart' });
     addCroppedProp(engine, 'assets/sprites/machines/fuelmaker-apart.webp', { fw: 118, fh: 155, idx: 2 }, 368, y + 2, 74, 8, { label: 'tlab-fuelmaker-apart' });
     addCroppedProp(engine, 'assets/sprites/machines/metalmaker-apart.webp', { fw: 128, fh: 157, idx: 2 }, 468, y + 2, 68, 8, { label: 'tlab-metalmaker-apart' });
 
-    // MaintenanceBot M-64 standing guard beside the rack
     addProp(engine, 'assets/sprites/encyclopedia/npc_maintenance_bot.webp', 416, y + 2, 56, 66, 11, { label: 'tlab-maint-bot' });
 
     addStationHitbox(engine, {
@@ -1019,20 +1543,18 @@ function spawnLabProps(engine) {
     });
   }
 
-  // 6. Tester Keepsakes Shelf (x = +500)
+  // 6. Tester Keepsakes Shelf (x = +500) — all 4 per-tier keepsakes
   {
-    // Industrial Shelf (148@3x: 239x65 @1x, foot 14, platY 43 -> surface 29px above bottom; at 0.72x -> 172x47, surface 21px above bottom)
     const shelfBottomY = y - 78;
     const shelfSurfaceY = shelfBottomY - 21;
     addProp(engine, 'assets/sprites/furniture/upgrades/furniture_shelf/148@3x.webp', 500, shelfBottomY, 172, 47, 8, { label: 'tlab-keepsake-shelf' });
-    // Distinct CC0 lab props on the shelf beside the Jar of Pickled Egg Heads
-    addProp(engine, 'assets/sprites/furniture/upgrades/furniture_tabledeco/346@3x.webp', 435, shelfSurfaceY, 32, 38, 10, { label: 'tlab-pickled-eggs' });
+    addProp(engine, 'assets/sprites/furniture/upgrades/furniture_tabledeco/346@3x.webp', 428, shelfSurfaceY, 26, 32, 10, { label: 'tlab-pickled-eggs' });
     keepsakeSprites = {
-      artifact_roll_of_blueprints: addProp(engine, 'assets/decos/groddle/rolled_up_paper.webp', 479, shelfSurfaceY + 2, 48, 19, 11, { label: 'tlab-ks-blueprints' }),
-      artifact_goggles: addProp(engine, 'assets/sprites/icons/tinkertool@3x.webp', 520, shelfSurfaceY, 36, 30, 11, { label: 'tlab-ks-goggles' }),
+      artifact_roll_of_blueprints: addProp(engine, 'assets/decos/groddle/rolled_up_paper.webp', 462, shelfSurfaceY + 2, 38, 16, 11, { label: 'tlab-ks-blueprints' }),
+      artifact_goggles: addProp(engine, 'assets/sprites/icons/tinkertool@3x.webp', 498, shelfSurfaceY + 1, 30, 26, 11, { label: 'tlab-ks-goggles' }),
+      gameserver: addProp(engine, 'assets/sprites/icons/gameserver@3x.webp', 532, shelfSurfaceY + 2, 34, 18, 11, { label: 'tlab-ks-gameserver' }),
+      depression_button: addProp(engine, 'assets/sprites/icons/depression_button@3x.webp', 564, shelfSurfaceY + 2, 26, 14, 11, { label: 'tlab-ks-button' }),
     };
-    addProp(engine, 'assets/sprites/icons/beaker@3x.webp', 551, shelfSurfaceY, 24, 32, 10, { label: 'tlab-beaker' });
-    addProp(engine, 'assets/sprites/icons/test_tube@3x.webp', 571, shelfSurfaceY, 20, 22, 11, { label: 'tlab-test-tube' });
 
     const { target } = addStationHitbox(engine, {
       classId: KEEPSAKES_CLASS,
@@ -1047,6 +1569,61 @@ function spawnLabProps(engine) {
     });
     keepsakesTarget = target;
     refreshKeepsakeProps();
+  }
+
+  // 7. Hall of Testers & Clearance Board on the painting frame above the Keepsakes Shelf (x = +505, y = floorY - 185)
+  {
+    const tierInfo = testerLabTierInfo(liveTier);
+    const cAt = screen(TESTER_LAB_STATIONS.clearance.x, TESTER_LAB_STATIONS.clearance.y - 58);
+    clearanceGlow = new PIXI.Container();
+    clearanceGlow.x = cAt.x;
+    clearanceGlow.y = cAt.y;
+    clearanceGlow.zIndex = 8;
+    clearanceGlow.eventMode = 'none';
+    const plateBg = new PIXI.Graphics()
+      .roundRect(-58, -36, 116, 70, 5)
+      .fill({ color: 0x182235, alpha: 0.72 })
+      .stroke({ color: 0xffd97a, width: 1.5, alpha: 0.55 });
+    clearanceGlow.addChild(plateBg);
+    if (PIXI.Text) {
+      const heading = new PIXI.Text({
+        text: 'HALL OF TESTERS',
+        style: { fontFamily: 'system-ui, sans-serif', fontSize: 10, fontWeight: '800', fill: 0xffd97a, letterSpacing: 0.6 },
+      });
+      heading.anchor?.set?.(0.5, 0.5);
+      heading.y = -15;
+      heading.resolution = 2;
+      const tierLine = new PIXI.Text({
+        text: tierInfo ? `${tierInfo.short} · ${tierInfo.label}` : 'CLEARANCE BOARD',
+        style: { fontFamily: 'system-ui, sans-serif', fontSize: 9.5, fontWeight: '700', fill: 0xe6f1ff },
+      });
+      tierLine.anchor?.set?.(0.5, 0.5);
+      tierLine.y = 4;
+      tierLine.resolution = 2;
+      const subLine = new PIXI.Text({
+        text: 'Click to inspect',
+        style: { fontFamily: 'system-ui, sans-serif', fontSize: 8, fontWeight: '600', fill: 0x95b8e3 },
+      });
+      subLine.anchor?.set?.(0.5, 0.5);
+      subLine.y = 19;
+      subLine.resolution = 2;
+      clearanceGlow.addChild(heading, tierLine, subLine);
+    }
+    engine.entityLayer.addChild(clearanceGlow);
+    views.push(clearanceGlow);
+
+    const { target } = addStationHitbox(engine, {
+      classId: CLEARANCE_CLASS,
+      label: TESTER_LAB_TEXT.clearanceBoard,
+      subtitle: tierInfo ? `${tierInfo.short} ${tierInfo.label} · Honor Roll & Perks` : TESTER_LAB_TEXT.clearanceSub,
+      wx: TESTER_LAB_STATIONS.clearance.x,
+      wy: TESTER_LAB_STATIONS.clearance.y,
+      w: 146,
+      h: 110,
+      zIndex: 27,
+      chooserIcon: 'assets/sprites/icons/artifact_roll_of_blueprints@3x.webp',
+    });
+    clearanceTarget = target;
   }
 
   // Crimson demon glow in the far right corner (pops when pressing DO NOT PRESS)
@@ -1074,7 +1651,7 @@ function refreshKeepsakeProps() {
   }
   if (keepsakesTarget) {
     const allClaimed = TESTER_LAB_KEEPSAKES.every((id) => labState.keepsakes.includes(id));
-    keepsakesTarget.subtitle = allClaimed ? 'All keepsakes claimed' : TESTER_LAB_TEXT.keepsakesSub;
+    keepsakesTarget.subtitle = allClaimed ? 'All 4 keepsakes claimed' : TESTER_LAB_TEXT.keepsakesSub;
   }
 }
 
@@ -1082,6 +1659,9 @@ function tickEffects(dtMs, now) {
   animClock += dtMs / 1000;
   if (buttonGlow && !buttonGlow.destroyed) {
     buttonGlow.alpha = 0.65 + Math.sin(animClock * 3.1) * 0.35;
+  }
+  if (clearanceGlow && !clearanceGlow.destroyed) {
+    clearanceGlow.alpha = 0.72 + Math.sin(animClock * 1.4) * 0.22;
   }
   if (darknessSpr && !darknessSpr.destroyed) {
     if (now < flickerUntil) {
@@ -1113,11 +1693,13 @@ function clearViews(engine) {
   targets = [];
   workbenchTarget = null;
   keepsakesTarget = null;
+  clearanceTarget = null;
   keepsakeSprites = {};
   darknessSpr = null;
   demonGlow = null;
   serverGlow = null;
   buttonGlow = null;
+  clearanceGlow = null;
   for (const v of views) {
     if (v.destroyed) continue;
     v.parent?.removeChild(v);
@@ -1128,11 +1710,11 @@ function clearViews(engine) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Coming & Going                                                     */
+/* Coming & Going (+ Tier 4 Weird Door)                               */
 /* ------------------------------------------------------------------ */
 
 function keepWayBack(engine) {
-  if (here(engine) || !engine.street || engine.inScene?.()) return;
+  if (here(engine) || isWeirdRoomTsid(engine?.streetTsid) || !engine.street || engine.inScene?.()) return;
   returnTo = {
     tsid: engine.streetTsid,
     label: engine.street?.label || '',
@@ -1150,6 +1732,7 @@ export async function enterTesterLab(engine) {
   }
   if (here(engine)) return true;
   keepWayBack(engine);
+  weirdRoomFromLab = false;
   engine.instanceHold = HOLD;
   engine.save?.();
   note(engine, 'entering');
@@ -1168,9 +1751,38 @@ export async function enterTesterLab(engine) {
   return true;
 }
 
+export async function enterWeirdRoom(engine, tsid) {
+  if (!engine || !isWeirdRoomTsid(tsid)) return false;
+  if (testerLabTier(engine) < 4) {
+    engine.toast?.(TESTER_LAB_TEXT.weirdDoorLocked, 3200);
+    note(engine, 'weird:denied');
+    return false;
+  }
+  closeModal();
+  weirdRoomFromLab = true;
+  engine.instanceHold = null;
+  note(engine, `weird:${tsid}`);
+  const entered = await engine.enter(tsid, { bypassFeatureGates: true, teleport: true });
+  if (entered === false) {
+    weirdRoomFromLab = false;
+    note(engine, 'weird:failed');
+    return false;
+  }
+  renderHud(engine);
+  publish(engine);
+  return true;
+}
+
+export async function returnFromWeirdRoom(engine) {
+  if (!engine) return false;
+  weirdRoomFromLab = false;
+  return enterTesterLab(engine);
+}
+
 export async function leaveTesterLab(engine) {
   if (!engine || leaving) return false;
   leaving = true;
+  weirdRoomFromLab = false;
   closeModal();
   try {
     const back = returnTo || INTERROGATION_FALLBACK;
@@ -1273,16 +1885,22 @@ export const testerLabFeature = {
 
   save() {
     return {
+      unlockedTier: labState.unlockedTier,
       stylesUnlocked: labState.stylesUnlocked,
       keepsakes: [...labState.keepsakes],
+      wallJumpLab: labState.wallJumpLab,
+      ...(labState.architectPlaque ? { architectPlaque: true } : {}),
       ...(returnTo ? { returnTo } : {}),
     };
   },
 
   restore(slice, engine) {
     labState = normalizeTesterLabState({
+      unlockedTier: Math.max(Number(slice?.unlockedTier) || 0, Number(engine?.testerLabState?.unlockedTier) || 0),
       stylesUnlocked: slice?.stylesUnlocked || engine?.testerLabState?.stylesUnlocked,
       keepsakes: [...(slice?.keepsakes || []), ...(engine?.testerLabState?.keepsakes || [])],
+      wallJumpLab: slice?.wallJumpLab === true || engine?.testerLabState?.wallJumpLab === true,
+      architectPlaque: slice?.architectPlaque === true || engine?.testerLabState?.architectPlaque === true,
     });
     const back = slice?.returnTo;
     returnTo = back && typeof back.tsid === 'string' && /^[A-Z0-9_]{3,40}$/.test(back.tsid) && !isTesterLabTsid(back.tsid)
@@ -1311,6 +1929,7 @@ export const testerLabFeature = {
     readEngineState(engine);
     buildHud(engine);
     if (isTesterLabTsid(street?.tsid)) {
+      weirdRoomFromLab = false;
       if (!testerLabAllowed(engine)) {
         engine.instanceHold = null;
         setTimeout(() => leaveTesterLab(engine), 250);
@@ -1328,6 +1947,7 @@ export const testerLabFeature = {
       note(engine, 'inside');
     } else {
       closeModal();
+      if (!isWeirdRoomTsid(street?.tsid)) weirdRoomFromLab = false;
       if (engine.instanceHold === HOLD) engine.instanceHold = null;
     }
     renderHud(engine);
@@ -1336,6 +1956,7 @@ export const testerLabFeature = {
 
   onSceneEnter(engine) {
     closeModal();
+    weirdRoomFromLab = false;
     if (engine.instanceHold === HOLD) engine.instanceHold = null;
     renderHud(engine);
     publish(engine);
@@ -1365,6 +1986,26 @@ export const testerLabFeature = {
     renderHud(engine);
   },
 
+  wallJumpAttempt(opts = {}, engine) {
+    if (!here(engine) || !engine?.player) return null;
+    readEngineState(engine);
+    const tier = testerLabTier(engine);
+    const worldX = Number(engine.player.x) + TESTER_LAB_BOUNDS.l;
+    const kick = labWallJumpStep({
+      worldX,
+      onGround: engine.player.onGround !== false,
+      wallJumpLab: labState.wallJumpLab,
+      tier,
+      jumpVelocity: opts.jumpVelocity,
+    });
+    if (kick?.ok) {
+      engine.floatText?.(engine.player.x, engine.player.y - 68, 'Wall kick!', 0x9ad0ff);
+      note(engine, `walljump:${kick.side}`);
+      publish(engine);
+    }
+    return kick;
+  },
+
   verbsFor(target) {
     switch (target?.classId) {
       case DOOR_CLASS:
@@ -1381,6 +2022,8 @@ export const testerLabFeature = {
         return [{ id: 'reboot', label: 'Reboot gs4', primary: true, enabled: true, tooltip: TESTER_LAB_TEXT.serverRackSub, durationMs: 0 }];
       case KEEPSAKES_CLASS:
         return [{ id: 'open', label: 'Inspect Keepsakes', primary: true, enabled: true, tooltip: TESTER_LAB_TEXT.keepsakesSub, durationMs: 0 }];
+      case CLEARANCE_CLASS:
+        return [{ id: 'open', label: 'Open Clearance Board', primary: true, enabled: true, tooltip: TESTER_LAB_TEXT.clearanceSub, durationMs: 0 }];
       default:
         return null;
     }
@@ -1409,6 +2052,9 @@ export const testerLabFeature = {
       case KEEPSAKES_CLASS:
         if (verbId === 'open') openKeepsakesModal(engine);
         return true;
+      case CLEARANCE_CLASS:
+        if (verbId === 'open') openClearanceModal(engine);
+        return true;
       default:
         return false;
     }
@@ -1420,6 +2066,14 @@ export const testerLabFeature = {
 
   leaveTesterLab(engine) {
     return leaveTesterLab(engine);
+  },
+
+  enterWeirdRoom(tsid, engine) {
+    return enterWeirdRoom(engine, tsid);
+  },
+
+  returnFromWeirdRoom(engine) {
+    return returnFromWeirdRoom(engine);
   },
 
   deadEndRun(engine) {
@@ -1475,6 +2129,17 @@ export const testerLabFeature = {
 
   /** QA / tests. */
   _state() {
-    return { labState, returnTo, buttonCount, radio, last };
+    return { labState, returnTo, weirdRoomFromLab, buttonCount, radio, last };
+  },
+  _reset() {
+    labState = normalizeTesterLabState();
+    returnTo = null;
+    weirdRoomFromLab = false;
+    radio = normalizeRadio();
+    radioRecvAt = 0;
+    radioTunedAt = 0;
+    buttonCount = 0;
+    last = '';
+    honorRollCache = null;
   },
 };

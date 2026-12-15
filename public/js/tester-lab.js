@@ -1,6 +1,7 @@
 /**
  * The Testers' Lab (ours): a permanent gated dark-room hangout for testers with > 25 report points
- * or administrators. Pure rules, copy, layout coordinates, and street JSON builder (no Pixi, no DOM).
+ * or administrators, structured as a 5-Tier Tester Progression Ladder (>25, 100, 250, 500, 1000 pts).
+ * Pure rules, copy, layout coordinates, and street JSON builder (no Pixi, no DOM).
  *
  * - tools/build-rebuilt-rooms.mjs writes public/assets/streets/GIFTESTERSLAB01.json and its index row
  *   (not listed on any public hub map).
@@ -8,7 +9,7 @@
  *   modals, and online websocket hooks.
  * - Online multiplayer maps GIFTESTERSLAB01 to LAB_TESTERS (shared among eligible testers).
  *
- * QA (solo): /play/?autostart=1&fresh=1&questoffer=off&qa=testerlab
+ * QA (solo): /play/?autostart=1&fresh=1&questoffer=off&qa=testerlab[&labtier=1..5]
  */
 
 import { INTERROGATION_FLOOR_Y } from './interrogation-room.js?v=f621c3b9';
@@ -19,25 +20,132 @@ export const TESTER_LAB_MP_STREET = 'LAB_TESTERS';
 export const TESTER_LAB_LABEL = "The Testers' Lab";
 export const TESTER_LAB_MIN_POINTS = 25;
 
+/* ------------------------------------------------------------------ */
+/* 5-Tier Tester Progression Ladder                                   */
+/* ------------------------------------------------------------------ */
+
+export const TESTER_TIERS = Object.freeze([
+  Object.freeze({ tier: 1, min: 26, label: 'Field Tester', short: 'T1', badge: '26+ pts' }),
+  Object.freeze({ tier: 2, min: 100, label: 'Lab Technician', short: 'T2', badge: '100+ pts' }),
+  Object.freeze({ tier: 3, min: 250, label: 'Lead Investigator', short: 'T3', badge: '250+ pts' }),
+  Object.freeze({ tier: 4, min: 500, label: 'Chief Debugger', short: 'T4', badge: '500+ pts' }),
+  Object.freeze({ tier: 5, min: 1000, label: 'Architect of Ur', short: 'T5', badge: '1,000+ pts' }),
+]);
+
+/** Highest tier 1..5 for a point count (5 if isAdmin), or 0 below 26 pts. */
+export function testerTierForPoints(points, isAdmin = false) {
+  if (isAdmin === true) return 5;
+  const pts = Math.max(0, Math.floor(Number(points) || 0));
+  let best = 0;
+  for (const row of TESTER_TIERS) {
+    if (pts >= row.min) best = row.tier;
+  }
+  return best;
+}
+
+/** Tier metadata row for tier 1..5, or null. */
+export function testerLabTierInfo(tier) {
+  const t = Math.floor(Number(tier) || 0);
+  return TESTER_TIERS.find((row) => row.tier === t) || null;
+}
+
+/** Next tier metadata + points needed + normalized progress 0..1, or null when already at Tier 5 (1,000+ pts). */
+export function testerLabNextTier(points) {
+  const pts = Math.max(0, Math.floor(Number(points) || 0));
+  let prevMin = 0;
+  for (const row of TESTER_TIERS) {
+    if (pts < row.min) {
+      const span = Math.max(1, row.min - prevMin);
+      return {
+        ...row,
+        next: row,
+        points: pts,
+        needed: row.min - pts,
+        progress: Math.max(0, Math.min(1, (pts - prevMin) / span)),
+      };
+    }
+    prevMin = row.min;
+  }
+  return null;
+}
+
+/* ------------------------------------------------------------------ */
+/* Per-Tier Keepsakes (Tiers 1 - 4)                                   */
+/* ------------------------------------------------------------------ */
+
 export const TESTER_LAB_KEEPSAKES = Object.freeze([
   'artifact_roll_of_blueprints',
   'artifact_goggles',
+  'gameserver',
+  'depression_button',
 ]);
 
 export const TESTER_LAB_KEEPSAKE_META = Object.freeze({
   artifact_roll_of_blueprints: Object.freeze({
     id: 'artifact_roll_of_blueprints',
+    tier: 1,
+    minPoints: 26,
     name: 'Roll of Blueprints for a Prototype Something',
-    desc: 'An untradeable keepsake from The Testers\' Lab. Crisp schematic lines for a contraption nobody has quite finished building.',
+    desc: 'Tier 1 untradeable keepsake. Crisp schematic lines for a contraption nobody has quite finished building.',
     icon: 'assets/sprites/icons/artifact_roll_of_blueprints@3x.webp',
   }),
   artifact_goggles: Object.freeze({
     id: 'artifact_goggles',
+    tier: 2,
+    minPoints: 100,
     name: 'Oversized Brass-Rimmed Protective Goggles',
-    desc: 'An untradeable keepsake from The Testers\' Lab. Essential eye protection when rebooting gs4 or poking experimental physics.',
+    desc: 'Tier 2 untradeable keepsake. Essential eye protection when rebooting gs4 or poking experimental physics.',
     icon: 'assets/sprites/icons/artifact_goggles@3x.webp',
   }),
+  gameserver: Object.freeze({
+    id: 'gameserver',
+    tier: 3,
+    minPoints: 250,
+    name: 'Game Server',
+    desc: 'Tier 3 pocket toy keepsake ("gs4"). Reboot it right from your pack anywhere in Ur for a ghostly server warning.',
+    icon: 'assets/sprites/icons/gameserver@3x.webp',
+  }),
+  depression_button: Object.freeze({
+    id: 'depression_button',
+    tier: 4,
+    minPoints: 500,
+    name: 'Depression Button',
+    desc: 'Tier 4 pocket toy keepsake. Press it from your pack anywhere in Ur to trigger a harmless dev gag.',
+    icon: 'assets/sprites/icons/depression_button@3x.webp',
+  }),
 });
+
+/* ------------------------------------------------------------------ */
+/* Weird Door Mystery Rooms (Tier 4: 500+ pts)                        */
+/* ------------------------------------------------------------------ */
+
+export const TESTER_LAB_WEIRD_ROOMS = Object.freeze([
+  Object.freeze({
+    tsid: 'GNV1T7PCUM53T25',
+    name: 'Institute of Ocular Testing',
+    desc: 'An eerie, unlinked optical calibration chamber with zero public map routes.',
+  }),
+  Object.freeze({
+    tsid: 'GA9L33D5CNE3I0J',
+    name: 'Hall of Rejected Concepts',
+    desc: 'Where Tiny Speck tucked away ideas too strange for the main streets of Ur.',
+  }),
+  Object.freeze({
+    tsid: 'GA96OS42D6F3M9P',
+    name: 'Piano Party',
+    desc: 'A hidden musical room with no signposts leading in from anywhere.',
+  }),
+  Object.freeze({
+    tsid: 'GIFPV9EMLT72DP4',
+    name: 'unnnn',
+    desc: 'A cryptic, unlinked mystery room drifting off the quiet edge of Ur.',
+  }),
+]);
+
+export function isWeirdRoomTsid(tsid) {
+  const s = String(tsid || '');
+  return TESTER_LAB_WEIRD_ROOMS.some((r) => r.tsid === s);
+}
 
 /** Extensible catalog of unreleased/experimental features testers can launch from the Prototype Teleporter. */
 export const TESTER_LAB_PROTOTYPES = Object.freeze([
@@ -80,37 +188,47 @@ export const TESTER_LAB_BUTTON_GAGS = Object.freeze([
 
 export const TESTER_LAB_REBOOT_LINE = "You hear a ghostly 'gs4:443 is going down in 10 sec' and the server blinks back online!";
 
-/** Grouping of the 21 hidden Glitch furniture styles for the Blueprint Workbench dialog. */
+/**
+ * Required tier (1 or 2) for each of the 21 hidden Glitch catalog furniture upgrades.
+ * Tier 1 (10 styles): 6 TEST Blocko blocks, 2 Test Sofas, Pyramid, Floor Hurdle.
+ * Tier 2 (11 styles): 6 rare hidden styles + 5 Ro0k Nest pieces.
+ */
+export const TESTER_LAB_HIDDEN_TIER = Object.freeze({
+  // Tier 1 (10 styles)
+  'furniture_tabledeco:373': 1,
+  'furniture_tabledeco:374': 1,
+  'furniture_tabledeco:375': 1,
+  'furniture_tabledeco:376': 1,
+  'furniture_tabledeco:377': 1,
+  'furniture_tabledeco:378': 1,
+  'furniture_sofa:406': 1,
+  'furniture_sofa:577': 1,
+  'furniture_roomdeco:312': 1,
+  'furniture_roomdeco:402': 1,
+  // Tier 2 (11 styles)
+  'furniture_ceilingdeco:189': 2,
+  'furniture_chair:5': 2,
+  'furniture_roomdeco:205': 2,
+  'furniture_rug:412': 2,
+  'furniture_tabledeco:204': 2,
+  'furniture_walldeco:636': 2,
+  'furniture_bed:106': 2,
+  'furniture_chair:110': 2,
+  'furniture_coffeetable:107': 2,
+  'furniture_sidetable:115': 2,
+  'furniture_walllamp:125': 2,
+});
+
+/** Required tier (1 or 2) for a hidden catalog furniture upgrade, or 0 if not in the 21 hidden set. */
+export function hiddenCatalogUpgradeTier(classTsid, id) {
+  return TESTER_LAB_HIDDEN_TIER[`${classTsid}:${String(id)}`] || 0;
+}
+
+/** Grouping of the 21 hidden Glitch furniture styles (Tier 1 & Tier 2) for the Blueprint Workbench dialog. */
 export const TESTER_LAB_HIDDEN_GROUPS = Object.freeze([
   Object.freeze({
-    id: 'rare',
-    title: 'Rare Hidden Styles',
-    subtitle: '8 hidden catalog styles kept out of regular home shops.',
-    items: Object.freeze([
-      Object.freeze({ classTsid: 'furniture_ceilingdeco', id: '189' }),
-      Object.freeze({ classTsid: 'furniture_chair', id: '5' }),
-      Object.freeze({ classTsid: 'furniture_roomdeco', id: '205' }),
-      Object.freeze({ classTsid: 'furniture_roomdeco', id: '312' }),
-      Object.freeze({ classTsid: 'furniture_roomdeco', id: '402' }),
-      Object.freeze({ classTsid: 'furniture_rug', id: '412' }),
-      Object.freeze({ classTsid: 'furniture_tabledeco', id: '204' }),
-      Object.freeze({ classTsid: 'furniture_walldeco', id: '636' }),
-    ]),
-  }),
-  Object.freeze({
-    id: 'rook',
-    title: 'Ro0k Nest Styles',
-    subtitle: '5 shadowy Ro0k Nest pieces recovered from the catalog.',
-    items: Object.freeze([
-      Object.freeze({ classTsid: 'furniture_bed', id: '106' }),
-      Object.freeze({ classTsid: 'furniture_chair', id: '110' }),
-      Object.freeze({ classTsid: 'furniture_coffeetable', id: '107' }),
-      Object.freeze({ classTsid: 'furniture_sidetable', id: '115' }),
-      Object.freeze({ classTsid: 'furniture_walllamp', id: '125' }),
-    ]),
-  }),
-  Object.freeze({
     id: 'blocko',
+    tier: 1,
     title: 'TEST Blocko Blocks',
     subtitle: '6 developer test blocks for tabletop building.',
     items: Object.freeze([
@@ -124,20 +242,75 @@ export const TESTER_LAB_HIDDEN_GROUPS = Object.freeze([
   }),
   Object.freeze({
     id: 'sofas',
-    title: 'Test Sofas',
-    subtitle: '2 unreleased test sofas from the furniture workshop.',
+    tier: 1,
+    title: 'Test Sofas & Obstacles',
+    subtitle: '2 unreleased test sofas plus Pyramid and Floor Hurdle.',
     items: Object.freeze([
       Object.freeze({ classTsid: 'furniture_sofa', id: '406' }),
       Object.freeze({ classTsid: 'furniture_sofa', id: '577' }),
+      Object.freeze({ classTsid: 'furniture_roomdeco', id: '312' }),
+      Object.freeze({ classTsid: 'furniture_roomdeco', id: '402' }),
+    ]),
+  }),
+  Object.freeze({
+    id: 'rare',
+    tier: 2,
+    title: 'Rare Hidden Styles',
+    subtitle: '6 hidden catalog styles kept out of regular home shops.',
+    items: Object.freeze([
+      Object.freeze({ classTsid: 'furniture_ceilingdeco', id: '189' }),
+      Object.freeze({ classTsid: 'furniture_chair', id: '5' }),
+      Object.freeze({ classTsid: 'furniture_roomdeco', id: '205' }),
+      Object.freeze({ classTsid: 'furniture_rug', id: '412' }),
+      Object.freeze({ classTsid: 'furniture_tabledeco', id: '204' }),
+      Object.freeze({ classTsid: 'furniture_walldeco', id: '636' }),
+    ]),
+  }),
+  Object.freeze({
+    id: 'rook',
+    tier: 2,
+    title: 'Ro0k Nest Styles',
+    subtitle: '5 shadowy Ro0k Nest pieces recovered from the catalog.',
+    items: Object.freeze([
+      Object.freeze({ classTsid: 'furniture_bed', id: '106' }),
+      Object.freeze({ classTsid: 'furniture_chair', id: '110' }),
+      Object.freeze({ classTsid: 'furniture_coffeetable', id: '107' }),
+      Object.freeze({ classTsid: 'furniture_sidetable', id: '115' }),
+      Object.freeze({ classTsid: 'furniture_walllamp', id: '125' }),
     ]),
   }),
 ]);
 
 export const TESTER_LAB_CEILING_STYLE = Object.freeze({
   key: 'test_greenhouse_ceiling',
+  tier: 1,
   name: 'Test Greenhouse Ceiling',
   swatch: 'assets/homes/wallpaper/test_greenhouse_ceiling_swatch@2x.webp',
 });
+
+export const TESTER_LAB_FRAME_STYLES = Object.freeze([
+  Object.freeze({
+    id: 'groddle',
+    tier: 0,
+    name: 'Groddle Frame (Default)',
+    desc: 'Standard wooden cross-section beams.',
+    preview: 'assets/homes/wallpaper/crosssection_horizontal_1500px_groddle1@2x.webp',
+  }),
+  Object.freeze({
+    id: 'andra',
+    tier: 3,
+    name: 'Andra Cavern Frame',
+    desc: 'Unreleased rocky cavern interior cross-section frame from Glitch.',
+    preview: 'assets/homes/frames/andra/crosssection_top_horizontal_150px_andra1@2x.webp',
+  }),
+  Object.freeze({
+    id: 'firebog',
+    tier: 3,
+    name: 'Firebog Boghouse Frame',
+    desc: 'Unreleased organic boghouse interior cross-section frame from Glitch.',
+    preview: 'assets/homes/frames/firebog/crosssection_top_horizontal_500px_firebog1@2x.webp',
+  }),
+]);
 
 export const TESTER_LAB_TEXT = Object.freeze({
   arrived: "Welcome to The Testers' Lab. Thanks for helping keep Ur stitched together.",
@@ -145,28 +318,34 @@ export const TESTER_LAB_TEXT = Object.freeze({
   doorSub: 'Return to Ur',
   leave: 'Leave lab',
   leaveTip: 'Return to where you came from',
+  returnToLab: 'Return to Lab',
+  returnToLabTip: "Step back into The Testers' Lab",
   teleporter: 'Prototype Teleporter',
-  teleporterSub: 'Experimental features & test arenas',
+  teleporterSub: 'Experiments & Tier 4 Weird Door',
   workbench: 'Blueprint Workbench',
-  workbenchSub: 'Unlock hidden home decoration styles',
+  workbenchSub: '5-Tier decoration & house unlocks',
   laptop: 'Coding Laptop',
-  laptopSub: 'Try /code anywhere in Ur',
+  laptopSub: 'Try /code & Lab physics toys',
   button: 'DO NOT PRESS',
   buttonSub: 'Seriously, do not press this button',
   serverRack: 'gs4 Game Server Rack',
   serverRackSub: 'Reboot gs4:443',
   keepsakesShelf: 'Tester Keepsakes Shelf',
-  keepsakesSub: 'Claim your tester keepsakes',
-  unlockedToast: 'Unlocked 21 hidden furniture styles and Test Greenhouse Ceiling for your home Decorate picker!',
+  keepsakesSub: 'Claim per-tier keepsakes (T1-T4)',
+  clearanceBoard: 'Hall of Testers & Clearance Board',
+  clearanceSub: 'Your tier, Honor Roll & Tier 5 perks',
+  unlockedToast: (tier) => `Unlocked Tier ${tier} (${testerLabTierInfo(tier)?.label || `T${tier}`}) decoration styles for your home!`,
   keepsakeClaimed: (name) => `You claimed ${name}!`,
   keepsakeAlready: 'You already claimed this keepsake.',
+  keepsakeLocked: (tier, pts) => `Unlocks at Tier ${tier} (${pts}+ pts).`,
+  weirdDoorLocked: 'The Weird Door unlocks at Tier 4 (Chief Debugger, 500+ pts).',
   offline: 'Not connected. Try again in a moment.',
   noMapRoutes: 'The Lab has no map routes. Take the Exit Door or use Leave lab.',
   accessDenied: "The Testers' Lab is open to testers with over 25 report points.",
 });
 
 /* ------------------------------------------------------------------ */
-/* Gate helpers (pure)                                                */
+/* Gate & Tier helpers (pure)                                         */
 /* ------------------------------------------------------------------ */
 
 /** True solo when the URL carries ?qa=testerlab (or opts.search). Never true online. */
@@ -182,22 +361,74 @@ export function testerLabPreview(engine, opts = {}) {
   }
 }
 
+/** Solo QA ?labtier=1..5 override (defaults to 5 when ?qa=testerlab is active). */
+export function testerLabPreviewTier(engine, opts = {}) {
+  if (!testerLabPreview(engine, opts)) return 0;
+  let raw = engine?.param?.('labtier');
+  if (raw == null || raw === '') {
+    const search = opts.search ?? globalThis.location?.search ?? '';
+    if (search) {
+      try {
+        raw = new URLSearchParams(search).get('labtier');
+      } catch {
+        raw = null;
+      }
+    }
+  }
+  const n = Math.floor(Number(raw));
+  return Number.isInteger(n) && n >= 1 && n <= 5 ? n : 5;
+}
+
+/**
+ * Live Tester Tier (0..5):
+ * - Online: boot.admin === true -> 5; else max(boot.testerTier, testerTierForPoints(boot.testerPoints), boot.testerLab ? 1 : 0).
+ * - Solo: ?qa=testerlab defaults to 5, or &labtier=1..5.
+ */
+export function testerLabTier(engine, boot = globalThis.GRODDLE_MP_BOOT, opts = {}) {
+  if (engine?.mode === 'multiplayer') {
+    if (boot?.admin === true) return 5;
+    const fromServer = Math.max(0, Math.min(5, Math.floor(Number(boot?.testerTier) || 0)));
+    const fromPts = testerTierForPoints(Number(boot?.testerPoints) || 0, false);
+    const fromFlag = boot?.testerLab === true ? 1 : 0;
+    return Math.max(fromServer, fromPts, fromFlag);
+  }
+  return testerLabPreviewTier(engine, opts);
+}
+
 /**
  * Pure gate for entering The Testers' Lab and seeing its card in Your places:
- * - Online: boot.testerLab === true || boot.admin === true || Number(boot.testerPoints) > 25.
+ * - Online: boot.testerLab === true || boot.admin === true || Number(boot.testerPoints) > 25 || Number(boot.testerTier) >= 1.
  * - Solo: testerLabPreview(engine, opts) (?qa=testerlab).
  */
 export function testerLabAllowed(engine, boot = globalThis.GRODDLE_MP_BOOT, opts = {}) {
-  if (engine?.mode === 'multiplayer') {
-    if (boot?.testerLab === true || boot?.admin === true) return true;
-    return (Number(boot?.testerPoints) || 0) > TESTER_LAB_MIN_POINTS;
-  }
-  return testerLabPreview(engine, opts);
+  return testerLabTier(engine, boot, opts) >= 1;
 }
 
-/** Whether this player has unlocked the 21 hidden furniture styles & Test Greenhouse Ceiling. */
+/** Effective unlocked Lab decoration tier (0..5), migrating legacy stylesUnlocked: true -> tier >= 1. */
+export function testerLabUnlockedTier(engine) {
+  const st = engine?.testerLabState || engine?.pc?.testerLab || null;
+  if (!st || typeof st !== 'object') return 0;
+  const raw = Math.max(0, Math.min(5, Math.floor(Number(st.unlockedTier) || 0)));
+  return st.stylesUnlocked === true ? Math.max(1, raw) : raw;
+}
+
+/** Whether this player has unlocked at least Tier 1 hidden furniture styles & Test Greenhouse Ceiling. */
 export function testerLabStylesUnlocked(engine) {
-  return engine?.testerLabState?.stylesUnlocked === true || engine?.pc?.testerLab?.stylesUnlocked === true;
+  return testerLabUnlockedTier(engine) >= 1;
+}
+
+/** Subtitle shown on the "Your places" card for The Testers' Lab. */
+export function testerLabPlaceSubtitle(engine, boot = globalThis.GRODDLE_MP_BOOT, opts = {}) {
+  const tier = testerLabTier(engine, boot, opts);
+  const info = testerLabTierInfo(tier);
+  if (!info) return 'Secret lab · >25 pts';
+  if (engine?.mode === 'multiplayer') {
+    const pts = Math.max(0, Math.floor(Number(boot?.testerPoints) || 0));
+    if (boot?.admin === true && pts < info.min) return `${info.label} · Admin`;
+    if (pts > 0) return `${info.label} · ${pts.toLocaleString('en-US')} pts`;
+    return `${info.label} · ${info.short}`;
+  }
+  return `${info.label} · ${info.short} QA`;
 }
 
 /** Matches GIFTESTERSLAB01, LIFTESTERSLAB01, or the multiplayer room LAB_TESTERS. */
@@ -206,14 +437,46 @@ export function isTesterLabTsid(tsid) {
   return s === TESTER_LAB_TSID || s === TESTER_LAB_SOURCE_TSID || s === TESTER_LAB_MP_STREET;
 }
 
-/** Clean persisted testerLabState slice: { stylesUnlocked: bool, keepsakes: string[] }. */
+/**
+ * Clean persisted testerLabState slice:
+ * { unlockedTier: 0..5, stylesUnlocked: bool, keepsakes: string[], wallJumpLab: bool, architectPlaque?: bool }.
+ */
 export function normalizeTesterLabState(raw) {
-  const stylesUnlocked = raw?.stylesUnlocked === true;
+  const rawTier = Math.max(0, Math.min(5, Math.floor(Number(raw?.unlockedTier) || 0)));
+  const unlockedTier = raw?.stylesUnlocked === true ? Math.max(1, rawTier) : rawTier;
+  const stylesUnlocked = unlockedTier >= 1;
   const allowed = new Set(TESTER_LAB_KEEPSAKES);
   const keepsakes = Array.isArray(raw?.keepsakes)
     ? [...new Set(raw.keepsakes.map(String).filter((k) => allowed.has(k)))]
     : [];
-  return { stylesUnlocked, keepsakes };
+  const wallJumpLab = raw?.wallJumpLab === true;
+  const out = { unlockedTier, stylesUnlocked, keepsakes, wallJumpLab };
+  if (raw?.architectPlaque === true) out.architectPlaque = true;
+  return out;
+}
+
+/* ------------------------------------------------------------------ */
+/* Tier 5 Off The Wall Jump Lab Toy (pure physics step)               */
+/* ------------------------------------------------------------------ */
+
+export const TESTER_LAB_WALL_JUMP_MARGIN = 12;
+
+/**
+ * PURE: Tier 5 wall-jump kick inside The Testers' Lab.
+ * Returns { ok: true, side: 'left'|'right', vx, vy, facing } when airborne within 12px of a Lab wall, else null.
+ */
+export function labWallJumpStep({ worldX, onGround = false, wallJumpLab = false, tier = 0, jumpVelocity = 12.2 } = {}) {
+  if (tier < 5 || wallJumpLab !== true || onGround) return null;
+  const x = Number(worldX);
+  if (!Number.isFinite(x)) return null;
+  const vy = -Math.max(8, Math.abs(Number(jumpVelocity) || 12.2) * 0.96);
+  if (x <= TESTER_LAB_WALLS.l + TESTER_LAB_WALL_JUMP_MARGIN) {
+    return { ok: true, side: 'left', vx: 6.4, vy, facing: 1 };
+  }
+  if (x >= TESTER_LAB_WALLS.r - TESTER_LAB_WALL_JUMP_MARGIN) {
+    return { ok: true, side: 'right', vx: -6.4, vy, facing: -1 };
+  }
+  return null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -248,6 +511,7 @@ export const TESTER_LAB_STATIONS = Object.freeze({
   button: Object.freeze({ x: 146, y: TESTER_LAB_FLOOR_Y - 68 }),
   serverRack: Object.freeze({ x: 315, y: TESTER_LAB_FLOOR_Y }),
   keepsakes: Object.freeze({ x: 500, y: TESTER_LAB_FLOOR_Y }),
+  clearance: Object.freeze({ x: 505, y: TESTER_LAB_FLOOR_Y - 185 }),
 });
 
 /** Where the shared Lab House Radio sits (left side of the Coding & Dev Desk). */
@@ -269,8 +533,8 @@ export const TESTER_LAB_LIGHTS = Object.freeze([
   Object.freeze({ x: 85, y: TESTER_LAB_FLOOR_Y - 145, rx: 255, ry: 245, a: 0 }),
   // Center-right pool: gs4 Server Rack
   Object.freeze({ x: 315, y: TESTER_LAB_FLOOR_Y - 140, rx: 240, ry: 235, a: 0.03 }),
-  // Right pool: Keepsakes Shelf (dimmer toward the Flash Crasher Demon corner)
-  Object.freeze({ x: 500, y: TESTER_LAB_FLOOR_Y - 130, rx: 195, ry: 205, a: 0.14 }),
+  // Right pool: Keepsakes Shelf & Clearance Board (dimmer toward the Flash Crasher Demon corner)
+  Object.freeze({ x: 500, y: TESTER_LAB_FLOOR_Y - 160, rx: 210, ry: 235, a: 0.12 }),
   // Soft floor strip so avatars and prop feet stay grounded across the room
   Object.freeze({ x: -10, y: TESTER_LAB_FLOOR_Y + 8, rx: 640, ry: 85, a: 0.42 }),
 ]);
@@ -294,7 +558,7 @@ function backdropDecos() {
     // Blueprint posters on the back wall
     deco('newxpblack_choosestreetstyle_blueprint_meadow', local(-125, y - 115).x, local(-125, y - 115).y, 175, 156, 2),
     deco('newxpblack_choosestreetstyle_blueprint_firebog', local(315, y - 140).x, local(315, y - 140).y, 160, 142, 3),
-    // Placeholder painting frame over the keepsakes shelf
+    // Hall of Testers & Clearance Board frame over the keepsakes shelf
     deco('rook_hall_placeholder_painting_frame', local(505, y - 185).x, local(505, y - 185).y, 142, 108, 6),
   ];
 }

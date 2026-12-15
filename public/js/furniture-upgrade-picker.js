@@ -25,7 +25,7 @@
  * applies the choice.
  */
 
-import { listHasPaid, listUpgrades, purseText, saveButtonText, UPGRADE_TEXT } from './furniture-upgrades.js?v=00304ffb';
+import { listHasPaid, listUpgrades, purseText, saveButtonText, UPGRADE_TEXT } from './furniture-upgrades.js?v=127fbcfb';
 import { animateStyleImg } from './furniture-anim-img.js?v=56c314c2';
 
 /** The in-place column's width (FurnUpgradeDialog.as 643-646: 572 - 250 - 10 - 20). */
@@ -144,7 +144,7 @@ export function upgradePickerState() {
  */
 export function openUpgradePicker(opts) {
   if (!ensureRoot()) return false;
-  const options = listUpgrades(opts.piece, opts.baseLabel, { includeHidden: Boolean(opts.includeHidden) });
+  const options = listUpgrades(opts.piece, opts.baseLabel, { includeHidden: Boolean(opts.includeHidden), labTier: Number(opts.labTier) || 0 });
   current = { ...opts, options, chosen: options.find((row) => row.current) || null };
   render();
   root.hidden = false;
@@ -260,7 +260,7 @@ function render() {
     onclick: () => chooseUpgrade(option.id),
   }, [
     option.isNew ? el('span', { class: 'fu-new', text: 'NEW' }) : null,
-    option.labOnly ? el('span', { class: 'fu-lab', text: 'Lab' }) : null,
+    option.labOnly ? el('span', { class: 'fu-lab', text: option.labTier ? `Lab T${option.labTier}` : 'Lab' }) : null,
     el('img', { ...artImgAttrs(artPath(option)), alt: '', loading: 'lazy' }),
     el('span', { class: 'fu-label', text: option.label }),
     el('span', { class: 'fu-price', text: option.text }),

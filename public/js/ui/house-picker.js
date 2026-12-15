@@ -30,7 +30,7 @@ import {
   randomHouseConfig,
   setHouseStyle,
   stepHouseConfig,
-} from '../home-house.js?v=474ad07e';
+} from '../home-house.js?v=62a06dcb';
 import { CHASSIS_ICONS } from '../chassis-icons.js?v=1a19ac08';
 
 export const HOUSE_PICKER_TEXT = Object.freeze({
@@ -121,6 +121,10 @@ const CSS = `
 .house-picker [data-hp-flip]>i{width:20px;height:16px}
 .house-picker [data-hp-random]>i{width:18px;height:14px}
 .house-picker .hp-note{margin:0;font-size:var(--fs-sm);color:var(--text-muted)}
+.house-picker .hp-lab-section{display:flex;flex-direction:column;gap:var(--sp-2);padding-top:var(--sp-2);border-top:1px solid var(--border)}
+.house-picker .hp-lab-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2)}
+.house-picker .hp-lab-head b{font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:.05em;color:#8a5d00}
+.house-picker .hp-lab-badge{font-size:var(--fs-2xs);font-weight:700;padding:1px 6px;border-radius:999px;background:#fff2cc;color:#7a5200;border:1px solid #e0be62}
 .house-picker .hp-actions{display:flex;flex:none;justify-content:flex-end;gap:var(--sp-3)}
 .house-picker .hp-actions .hp-save{background:var(--accent);border-color:var(--accent);color:var(--text-inverse)}
 .house-picker .hp-actions button:disabled{opacity:.45;cursor:not-allowed}
@@ -279,28 +283,35 @@ function render() {
   const house = normalizeHouse(opts.getHouse());
   styleParts.set(house.chassis, { ...house.config });
   const lot = opts.lotCard?.() || null;
-  const model = housePickerModel(house, lot);
+  const labLots = Array.isArray(opts.labLotCards?.()) ? opts.labLotCards() : [];
+  const activeLabLot = labLots.find((c) => c.on) || null;
+  const effectiveLot = lot?.on ? lot : activeLabLot ? { sprite: activeLabLot.sprite, name: activeLabLot.name, label: 'Architect of Ur', on: true } : lot;
+  const model = housePickerModel(house, effectiveLot);
   panel.querySelector('[data-hp-kicker]').textContent = model.kicker;
   const body = panel.querySelector('[data-hp-body]');
   body.replaceChildren();
   // ChassisPickerUI: every style, each pictured facing the way your house does.
   const grid = el('div', { class: 'hp-styles', role: 'group', 'aria-label': 'House styles' });
   const pick = (choice) => {
-    const act = housePickerChoose(choice, house, lot);
-    if (act.lotHouse != null) opts?.setLotHouse?.(act.lotHouse);
+    const act = housePickerChoose(choice, house, effectiveLot);
+    if (choice !== 'lot' && activeLabLot) opts?.setLabLotHouse?.(null);
+    if (act.lotHouse != null && !activeLabLot) opts?.setLotHouse?.(act.lotHouse);
     if (act.style) {
       const next = { ...house };
       setHouseStyle(next, act.style);
       const kept = styleParts.get(act.style);
       if (kept) next.config = { ...kept };
       change(next, 'style');
-    } else if (act.lotHouse != null) render();
+    } else if (act.lotHouse != null || activeLabLot) render();
   };
   // Austin 2026-12-04: your Quarter lot's own house, first (only with a lot).
-  if (model.lotCard) {
-    const b = el('button', { type: 'button', class: 'hp-style hp-style-lot', 'aria-pressed': model.lotCard.pressed ? 'true' : 'false', title: model.lotCard.tip, dataset: { hpStyle: 'lot' } });
-    b.append(houseThumb(lotHouse(model.lotCard.sprite)), el('span', {}, model.lotCard.name));
-    b.addEventListener('click', () => pick('lot'));
+  if (lot?.sprite) {
+    const b = el('button', { type: 'button', class: 'hp-style hp-style-lot', 'aria-pressed': lot.on ? 'true' : 'false', title: HOUSE_PICKER_TEXT.lotTip(lot.label), dataset: { hpStyle: 'lot' } });
+    b.append(houseThumb(lotHouse(lot.sprite)), el('span', {}, lot.name));
+    b.addEventListener('click', () => {
+      if (activeLabLot) opts?.setLabLotHouse?.(null);
+      pick('lot');
+    });
     grid.append(b);
   }
   for (const id of HOUSE_STYLE_IDS) {
@@ -311,6 +322,23 @@ function render() {
     grid.append(b);
   }
   body.append(grid);
+  if (labLots.length) {
+    const sec = el('div', { class: 'hp-lab-section', dataset: { hpLabLots: '1' } });
+    const head = el('div', { class: 'hp-lab-head' });
+    head.append(el('b', {}, 'Quarter Exteriors'), el('span', { class: 'hp-lab-badge' }, 'Lab T5'));
+    const labGrid = el('div', { class: 'hp-styles', role: 'group', 'aria-label': 'Architect of Ur Quarter exteriors' });
+    for (const c of labLots) {
+      const b = el('button', { type: 'button', class: 'hp-style hp-style-lab-lot', 'aria-pressed': c.on ? 'true' : 'false', title: `${c.name} (Tier 5 Architect of Ur exterior)`, dataset: { hpLabLot: c.sprite } });
+      b.append(houseThumb(lotHouse(c.sprite, house.facingRight)), el('span', {}, c.name));
+      b.addEventListener('click', () => {
+        if (lot?.on) opts?.setLotHouse?.(false);
+        opts?.setLabLotHouse?.(c.sprite);
+      });
+      labGrid.append(b);
+    }
+    sec.append(head, labGrid);
+    body.append(sec);
+  }
   const rows = el('div', { class: 'hp-rows', dataset: { hpRows: model.lotOn ? 'lot' : house.chassis } });
   for (const row of model.rows) {
     const cur = house.config[row.key];

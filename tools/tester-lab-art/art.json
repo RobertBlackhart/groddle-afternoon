@@ -1,0 +1,205 @@
+{
+ "lab_crest_alph": {
+  "w": 54,
+  "h": 86,
+  "sha": "0b3ab31bac6f1973",
+  "foot": 1,
+  "cx": 1,
+  "bitmaps": 1
+ },
+ "lab_crest_cosma": {
+  "w": 72,
+  "h": 80,
+  "sha": "7a84658cefe46f9c",
+  "foot": 1,
+  "cx": 0,
+  "bitmaps": 1
+ },
+ "lab_crest_friendly": {
+  "w": 75,
+  "h": 81,
+  "sha": "d0bf1e785f38e84d",
+  "foot": 2,
+  "cx": -2,
+  "bitmaps": 1
+ },
+ "lab_crest_grendaline": {
+  "w": 58,
+  "h": 88,
+  "sha": "34d6a8eae6474839",
+  "foot": 1,
+  "cx": 1,
+  "bitmaps": 1
+ },
+ "lab_crest_humbaba": {
+  "w": 68,
+  "h": 78,
+  "sha": "deafc572e7e4cc9c",
+  "foot": 1,
+  "cx": 1,
+  "bitmaps": 1
+ },
+ "lab_crest_lem": {
+  "w": 64,
+  "h": 76,
+  "sha": "66a72b54b7a1fe2b",
+  "foot": 4,
+  "cx": -1,
+  "bitmaps": 1
+ },
+ "lab_crest_mab": {
+  "w": 59,
+  "h": 80,
+  "sha": "a20ee3abed7461c3",
+  "foot": 1,
+  "cx": 1,
+  "bitmaps": 1
+ },
+ "lab_crest_pot": {
+  "w": 78,
+  "h": 74,
+  "sha": "ebc1cffd7cea4986",
+  "foot": 3,
+  "cx": 0,
+  "bitmaps": 1
+ },
+ "lab_crest_spriggan": {
+  "w": 54,
+  "h": 81,
+  "sha": "8caf6ca832b5e7ae",
+  "foot": 1,
+  "cx": 1,
+  "bitmaps": 1
+ },
+ "lab_crest_tii": {
+  "w": 116,
+  "h": 124,
+  "sha": "567f420c77a19211",
+  "foot": 1,
+  "cx": 0,
+  "bitmaps": 1
+ },
+ "lab_crest_zille": {
+  "w": 62,
+  "h": 75,
+  "sha": "613795d9d0b61468",
+  "foot": 1,
+  "cx": 1,
+  "bitmaps": 1
+ },
+ "lab_sdb_diorama_blue": {
+  "w": 61,
+  "h": 74,
+  "sha": "bf983095b274cdad",
+  "foot": -14,
+  "cx": 1
+ },
+ "lab_sdb_diorama_grey": {
+  "w": 61,
+  "h": 74,
+  "sha": "ee488181b8e669e6",
+  "foot": -14,
+  "cx": 0
+ },
+ "lab_sdb_diorama_white": {
+  "w": 61,
+  "h": 74,
+  "sha": "25adb1d73b9222bd",
+  "foot": -14,
+  "cx": 2
+ },
+ "lab_cab_thought_bubble": {
+  "w": 147,
+  "h": 153,
+  "sha": "1024260b267abc28",
+  "foot": 5,
+  "cx": -7
+ },
+ "lab_lamp_mangosteen": {
+  "w": 62,
+  "h": 96,
+  "sha": "a85b89d622b440b3",
+  "foot": -94,
+  "cx": -2
+ },
+ "lab_chest_treasure": {
+  "w": 195,
+  "h": 81,
+  "sha": "9d96821a10071418",
+  "foot": -21,
+  "cx": 0,
+  "top": 5
+ },
+ "lab_chest_pig": {
+  "w": 151,
+  "h": 70,
+  "sha": "befc4aa7c46ad3cb",
+  "foot": -23,
+  "cx": 0,
+  "top": 5
+ },
+ "lab_trunk_antique": {
+  "w": 209,
+  "h": 79,
+  "sha": "2bdd5bde7204665e",
+  "foot": -27,
+  "cx": -1,
+  "bitmaps": 1,
+  "top": 1
+ },
+ "lab_pedestal_golden": {
+  "w": 61,
+  "h": 67,
+  "sha": "122d113bbaf4c6df",
+  "foot": -22,
+  "cx": 0,
+  "bitmaps": 1,
+  "top": 0
+ },
+ "lab_pedestal_spotlight": {
+  "w": 67,
+  "h": 79,
+  "sha": "c5ef218a188487df",
+  "foot": 0,
+  "cx": 0,
+  "top": 0,
+  "lit": {
+   "w": 93,
+   "h": 172,
+   "x": -12,
+   "y": -92
+  }
+ },
+ "lab_table_pig": {
+  "w": 110,
+  "h": 75,
+  "sha": "d80490c7da1b5e78",
+  "foot": -23,
+  "cx": 0,
+  "top": 0
+ },
+ "lab_table_tea": {
+  "w": 120,
+  "h": 91,
+  "sha": "c1c9a817b1511ead",
+  "foot": -17,
+  "cx": -8,
+  "top": 4
+ },
+ "lab_deco_fire_egg": {
+  "w": 83,
+  "h": 100,
+  "sha": "87b22b15d83140a8",
+  "foot": -3,
+  "cx": 0,
+  "bitmaps": 1
+ },
+ "lab_cab_eggplant": {
+  "w": 147,
+  "h": 192,
+  "sha": "406bdf7a914121d6",
+  "foot": -29,
+  "cx": -10,
+  "top": 22
+ }
+}

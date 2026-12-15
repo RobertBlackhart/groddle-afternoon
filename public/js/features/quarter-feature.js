@@ -54,21 +54,21 @@ import { doorSaleArt } from '../door-sign-art.js?v=3731d873';
 import { lotHouseName, lotHouseRoofLines } from '../lot-houses.js?v=e9af4677';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=62457266';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { createMinnAccount } from '../minn-account.js?v=16913e0d';
+import { createMinnAccount } from '../minn-account.js?v=d568a3ac';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=4729e803';
-import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=474ad07e';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=7f50e7dc';
+import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=c4b9b0cc';
+import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=62a06dcb';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=f4a8ced5';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=9de2c0d1';
-import { homeStreetLayout } from '../home-cultivation.js?v=9f99f2af';
+import { homeStreetLayout } from '../home-cultivation.js?v=2c1e86d7';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=47a6bbe0';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=f08f128c';
-import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=dd4bbaf5';
-import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=2b009918';
-import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=313c61fb';
-import { refreshHousePicker } from '../ui/house-picker.js?v=fca8ddbb';
+import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=5c46a4a1';
+import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=c7bd9b46';
+import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=de6fbbec';
+import { refreshHousePicker } from '../ui/house-picker.js?v=aefad180';
 import {
   LOT_LOOK_TEXT,
   LOT_NAME_MAX,
@@ -119,9 +119,9 @@ import {
   lotPrice,
   sellBack,
 } from '../quarter.js?v=0311cae8';
-import { isTreehouseBlock } from '../treehouse.js?v=65c0918c';
+import { isTreehouseBlock } from '../treehouse.js?v=9a1b67aa';
 import { homeSaleDialog } from '../home-sale.js?v=b4fb1334';
-import { buybackLine } from '../home-buyback.js?v=d3f2d75c';
+import { buybackLine } from '../home-buyback.js?v=79abbbc2';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -1162,6 +1162,7 @@ export function lotHouseWanted(engine) {
 function syncLotHouse(engine) {
   const want = lotHouseWanted(engine);
   if (want === undefined || engine.homeContext?.()?.owned !== true) return;
+  if (want === null && engine.homeContext?.()?.lotHouse?.lab === true) return;
   engine.setHomeLotHouse?.(want);
 }
 

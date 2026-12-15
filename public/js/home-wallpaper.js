@@ -22,7 +22,66 @@ import { WALLPAPER_MAPS, WALLPAPER_PIECES } from './home-wallpaper-art.js?v=a8b5
 import { ROOF_TOP, isRoofTopPiece, roofTopRows, roofTopUrl } from './house-roof-top.js?v=f4dee98d';
 
 export const PIECE_DIR = 'assets/homes/wallpaper/';
+export const FRAME_DIR = 'assets/homes/frames/';
 export const SEG = 150;
+export const HOUSE_FRAME_STYLES = Object.freeze(['groddle', 'andra', 'firebog']);
+
+export const ANDRA_FRAME = Object.freeze({
+  id: 'andra',
+  frameHeight: 53,
+  hzTop: 'crosssection_top_horizontal_150px_andra1',
+  hzBtm: 'crosssection_bottom_horizontal_150px_andra1',
+  hzW: 150,
+  hzH: 56,
+  end: 'crosssection_endwall_andra1',
+  endW: 150,
+  endH: 564,
+  openEnd: 'crosssection_divider_end_andra1',
+  openEndW: 150,
+  openEndH: 281,
+});
+
+export const FIREBOG_FRAME = Object.freeze({
+  id: 'firebog',
+  frameHeight: 56,
+  hzTop: 'crosssection_top_horizontal_500px_firebog1',
+  hzBtm: 'crosssection_bottom_horizontal_500px_firebog1',
+  hzW: 500,
+  hzH: 56,
+  end: 'crosssection_endwall_firebog1',
+  endW: 152,
+  endH: 570,
+  openEnd: 'crosssection_divider_end_firebog1',
+  openEndW: 110,
+  openEndH: 284,
+});
+
+export const LAB_FRAME_PIECES = Object.freeze({
+  crosssection_bottom_horizontal_150px_andra1: 'andra',
+  crosssection_bottom_horizontal_500px_andra1: 'andra',
+  crosssection_top_horizontal_150px_andra1: 'andra',
+  crosssection_top_horizontal_500px_andra1: 'andra',
+  crosssection_endwall_andra1: 'andra',
+  crosssection_divider_andra1: 'andra',
+  crosssection_divider_end_andra1: 'andra',
+  crosssection_bottom_horizontal_500px_firebog1: 'firebog',
+  crosssection_top_horizontal_500px_firebog1: 'firebog',
+  crosssection_endwall_firebog1: 'firebog',
+  crosssection_divider_firebog1: 'firebog',
+  crosssection_divider_end_firebog1: 'firebog',
+});
+
+const APT_PIECE_DIR = 'assets/homes/apartment/';
+const isAptPiece = (piece) => /^apt_suite_(wall|floor|ceiling)_(\d+|swatch)$/.test(String(piece || ''));
+const aptPieceIndex = (i, n) => (i <= 0 ? 0 : i >= n - 1 ? 6 : 1 + ((i - 1) % 5));
+const crossPlaceLook = (kind, key) => {
+  const hall = lookPiecePrefix(kind, key);
+  if (hall) return { prefix: hall, apt: false };
+  if (key === 'apt_suite' || key === 'apt_suite_floor' || key === 'apt_suite_ceiling') {
+    return { prefix: 'apt_suite', apt: true };
+  }
+  return null;
+};
 /** inc_data_homes.js homes_interior_frames.groddle (every production interior uses it). */
 export const GRODDLE_FRAME = Object.freeze({
   frameHeight: 17,
@@ -74,14 +133,16 @@ export const LAYERS = Object.freeze(['base', 'wall', 'shadow', 'frame_h', 'frame
 const KIND_KEY = { wall: 'walls', floor: 'floors', ceiling: 'ceilings' };
 
 export function hasPiece(piece) {
-  return Boolean(WALLPAPER_PIECES[piece]);
+  return Boolean(WALLPAPER_PIECES[piece] || LAB_FRAME_PIECES[piece] || isAptPiece(piece));
 }
 
 /** File for a piece: the 3x render where one ships and the screen wants it, else 2x (a roof top's: js/house-roof-top.js). */
 export function pieceUrl(piece, hires = false) {
   // A Group Hall room's own pieces (js/group-hall-style.js), cut from its backdrop at 2x.
   if (isHallPiece(piece)) return hallPieceUrl(piece);
+  if (isAptPiece(piece)) return `${APT_PIECE_DIR}${piece}@${hires && !/_swatch$/.test(piece) ? 3 : 2}x.webp`;
   if (isRoofTopPiece(piece)) return roofTopUrl(piece, hires);
+  if (LAB_FRAME_PIECES[piece]) return `${FRAME_DIR}${LAB_FRAME_PIECES[piece]}/${piece}@2x.webp`;
   const has3x = WALLPAPER_PIECES[piece]?.[2] === 1;
   return `${PIECE_DIR}${piece}@${hires && has3x ? 3 : 2}x.webp`;
 }
@@ -192,6 +253,7 @@ export function roomPieces(state, { floorY = 620, construction = false, leftOpen
 
 function housePieces(state, W, leftOpen = false, above = null, roof = null) {
   const F = GRODDLE_FRAME;
+  const customFrame = state?.frameStyle === 'andra' ? ANDRA_FRAME : state?.frameStyle === 'firebog' ? FIREBOG_FRAME : null;
   const walls = state.walls?.length ? state.walls : Array(state.wallSegments || 7).fill(state.wall);
   const n = walls.length;
   const width = n * SEG;
@@ -199,25 +261,27 @@ function housePieces(state, W, leftOpen = false, above = null, roof = null) {
   const floorBottom = W + 43;
   const wallBottom = W - 65;
   const ceilBottom = W - 365;
+  const ceilTop = ceilBottom - 63;
   const out = [];
   const floorHash = textureHash('floor', state.floor);
   const ceilHash = textureHash('ceiling', state.ceiling);
   // A Group Hall room's own look (js/group-hall-style.js): each segment its cut of the backdrop, which
   // has its own light and shade (no shadow pieces over it).
   // The Library's room (lane library408) has its own cut pieces the same way (lookPiecePrefix).
-  const hallFloor = lookPiecePrefix('floor', state.floor);
-  const hallCeil = lookPiecePrefix('ceiling', state.ceiling);
+  const floorLook = crossPlaceLook('floor', state.floor);
+  const ceilLook = crossPlaceLook('ceiling', state.ceiling);
   // base: floor and ceiling pieces, then their shadows
   for (let i = 0; i < n; i += 1) {
-    const k = hallPieceIndex(i, n);
-    add(out, 'base', hallFloor ? `${hallFloor}_floor_${k}` : split(floorSprite(i, floorHash)).piece, SEG * i, floorBottom, SEG, 108, { target: 'floor' });
-    add(out, 'base', hallCeil ? `${hallCeil}_ceiling_${k}` : split(ceilingSprite(i, ceilHash)).piece, SEG * i, ceilBottom, SEG, 63, { target: 'ceiling' });
+    const fk = floorLook ? (floorLook.apt ? aptPieceIndex(i, n) : hallPieceIndex(i, n)) : 0;
+    const ck = ceilLook ? (ceilLook.apt ? aptPieceIndex(i, n) : hallPieceIndex(i, n)) : 0;
+    add(out, 'base', floorLook ? `${floorLook.prefix}_floor_${fk}` : split(floorSprite(i, floorHash)).piece, SEG * i, floorBottom, SEG, 108, { target: 'floor' });
+    add(out, 'base', ceilLook ? `${ceilLook.prefix}_ceiling_${ck}` : split(ceilingSprite(i, ceilHash)).piece, SEG * i, ceilBottom, SEG, 63, { target: 'ceiling' });
   }
-  if (!hallCeil) {
+  if (!ceilLook) {
     add(out, 'base', 'ceiling_shadow_left', 0, ceilBottom, 300, 50);
     add(out, 'base', 'ceiling_shadow_left', width - 300, ceilBottom, 300, 50, { flip: true });
   }
-  if (!hallFloor) {
+  if (!floorLook) {
     add(out, 'base', 'floor_shadow_left_open', 0, floorBottom, 300, 108);
     add(out, 'base', 'floor_shadow_right', width - 300, floorBottom, 300, 108);
   }
@@ -226,15 +290,19 @@ function housePieces(state, W, leftOpen = false, above = null, roof = null) {
   for (let i = 0; i < n; i += 1) {
     const x = SEG * i;
     const field = houseWallField(walls, i);
-    const look = lookPiecePrefix('wall', walls[i]);
+    const look = crossPlaceLook('wall', walls[i]);
     if (look) {
-      const k = hallPieceIndex(i, n);
+      const k = look.apt ? aptPieceIndex(i, n) : hallPieceIndex(i, n);
       if (field === 'left' || field === 'right') {
-        add(out, 'wall', `${look}_wall_${k}`, x, floorBottom, SEG, 458, { segment: i });
+        add(out, 'wall', `${look.prefix}_wall_${k}`, x, floorBottom, SEG, 458, { segment: i });
         wallTargets.push({ segment: i, x, y: floorBottom - 458, w: SEG, h: 458 });
-        add(out, 'frame_v', F.end, field === 'left' ? x : x + 151 - F.endW, B, F.endW, F.endH, { flip: field === 'left' });
+        if (customFrame) {
+          add(out, 'frame_v', customFrame.end, field === 'left' ? 0 : width - customFrame.endW, floorBottom + customFrame.frameHeight, customFrame.endW, customFrame.endH, { flip: field === 'left' });
+        } else {
+          add(out, 'frame_v', F.end, field === 'left' ? x : x + 151 - F.endW, B, F.endW, F.endH, { flip: field === 'left' });
+        }
       } else {
-        add(out, 'wall', `${look}_wall_${k}`, x, wallBottom, SEG, 300, { segment: i });
+        add(out, 'wall', `${look.prefix}_wall_${k}`, x, wallBottom, SEG, 300, { segment: i });
         wallTargets.push({ segment: i, x, y: wallBottom - 300, w: SEG, h: 300 });
       }
       continue;
@@ -248,7 +316,11 @@ function housePieces(state, W, leftOpen = false, above = null, roof = null) {
       add(out, 'wall', open.piece, x, bottom, SEG + END_SEAM, 393, { flip: open.flip, segment: i });
       wallTargets.push({ segment: i, x, y: bottom - 393, w: SEG, h: 393 });
       add(out, 'shadow', 'wallpaper_divider_shadow', x + 18, bottom, 133, 393);
-      add(out, 'frame_v', F.openEnd, x + 1, B - (F.frameHeight + F.openEndY), F.openEndW, F.openEndH);
+      if (customFrame) {
+        add(out, 'frame_v', customFrame.openEnd, 0, ceilTop - customFrame.frameHeight + customFrame.openEndH, customFrame.openEndW, customFrame.openEndH);
+      } else {
+        add(out, 'frame_v', F.openEnd, x + 1, B - (F.frameHeight + F.openEndY), F.openEndW, F.openEndH);
+      }
       continue;
     }
     const { piece, flip } = split(hash[field]);
@@ -257,10 +329,18 @@ function housePieces(state, W, leftOpen = false, above = null, roof = null) {
       wallTargets.push({ segment: i, x, y: floorBottom - 458, w: SEG, h: 458 });
       if (field === 'left') {
         add(out, 'shadow', 'wallpaper_end_shadow', x + 17, floorBottom, 133, 458, { flip: true });
-        add(out, 'frame_v', F.end, x, B, F.endW, F.endH, { flip: true });
+        if (customFrame) {
+          add(out, 'frame_v', customFrame.end, 0, floorBottom + customFrame.frameHeight, customFrame.endW, customFrame.endH, { flip: true });
+        } else {
+          add(out, 'frame_v', F.end, x, B, F.endW, F.endH, { flip: true });
+        }
       } else {
         add(out, 'shadow', 'wallpaper_end_shadow', x + 1, floorBottom, 133, 458);
-        add(out, 'frame_v', F.end, x + 151 - F.endW, B, F.endW, F.endH);
+        if (customFrame) {
+          add(out, 'frame_v', customFrame.end, width - customFrame.endW, floorBottom + customFrame.frameHeight, customFrame.endW, customFrame.endH);
+        } else {
+          add(out, 'frame_v', F.end, x + 151 - F.endW, B, F.endW, F.endH);
+        }
       }
       continue;
     }
@@ -271,8 +351,14 @@ function housePieces(state, W, leftOpen = false, above = null, roof = null) {
     if (i === n - 2) add(out, 'shadow', 'wallpaper_back_shadow_right', x, wallBottom, SEG, 300);
   }
   // frame_h: the cross-section under the floor and over the ceiling (one floor = the top floor)
-  add(out, 'frame_h', F.hz, 0, B, width, F.frameHeight, { tile: F.hzW });
-  add(out, 'frame_h', F.hz, 0, B - 458 - F.frameHeight, width, F.frameHeight, { tile: F.hzW });
+  if (customFrame) {
+    const overlap = Math.max(0, customFrame.hzH - customFrame.frameHeight);
+    add(out, 'frame_h', customFrame.hzBtm, 0, floorBottom + customFrame.frameHeight, width, customFrame.hzH, { tile: customFrame.hzW });
+    add(out, 'frame_h', customFrame.hzTop, 0, ceilTop + overlap, width, customFrame.hzH, { tile: customFrame.hzW });
+  } else {
+    add(out, 'frame_h', F.hz, 0, B, width, F.frameHeight, { tile: F.hzW });
+    add(out, 'frame_h', F.hz, 0, B - 458 - F.frameHeight, width, F.frameHeight, { tile: F.hzW });
+  }
   // The attic over the top frame of the top floor only (homes_rebuild_attic, called once over
   // bounds[bounds.length-1], inc_homes.js 588-590); the basement under the floor (_basement).
   // #762: over a lower floor, the floor above as the stacked house showed it (homes_get_floor_bounds:

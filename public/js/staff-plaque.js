@@ -26,8 +26,9 @@
  *   tall as the digits were, with a light edge under it as the digits' raised highlight, shrunk to fit.
  */
 import { HOME_PLAQUE, HOUSE_PLAQUES } from './house-plaque-art.js?v=7610fb65';
-import { houseBounds } from './home-house.js?v=474ad07e';
+import { houseBounds } from './home-house.js?v=62a06dcb';
 import { WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
+import { testerLabTier } from './tester-lab.js?v=1a28ad7b';
 
 /** The word, and what the plaque draws it with. */
 export const STAFF_PLAQUE = Object.freeze({
@@ -50,6 +51,18 @@ export const STAFF_PLAQUE = Object.freeze({
   homeGap: 10,
 });
 
+/** Tier 5 Testers' Lab ("Architect of Ur") toggleable warm gold/brass house plaque (never clobbers Staff). */
+export const ARCHITECT_PLAQUE = Object.freeze({
+  word: 'Architect of Ur',
+  fill: 0xf4cf6b,
+  edge: 0x3b2606,
+  edgeAlpha: 0.85,
+  darkFill: 0x6b4700,
+  darkEdge: 0xfff0c2,
+  darkEdgeAlpha: 0.72,
+  plateTint: 0xffe4a1,
+});
+
 /** House decos whose plaque is a wooden board: the word drawn light (ours). */
 const LIGHT_WORD = /^door_asset_house_small_/;
 
@@ -64,6 +77,17 @@ export function ownerIsStaff(row) {
  */
 export function ownStaffPlaque(engine, boot = globalThis.GRODDLE_MP_BOOT) {
   return engine?.mode === 'multiplayer' && boot?.staffPlaque === true;
+}
+
+/**
+ * PURE: whether your own house shows the Tier 5 "Architect of Ur" plaque (never clobbers Staff Plaque).
+ * Online: boot.architectPlaque === true (or toggled via POST /groddle/v1/tester-lab/plaque).
+ * Solo QA: ?qa=testerlab (tier >= 5) with testerLabState.architectPlaque === true.
+ */
+export function ownArchitectPlaque(engine, boot = globalThis.GRODDLE_MP_BOOT) {
+  if (ownStaffPlaque(engine, boot)) return false;
+  if (engine?.mode === 'multiplayer') return boot?.architectPlaque === true;
+  return engine?.testerLabState?.architectPlaque === true && testerLabTier(engine, boot) >= 5;
 }
 
 /** PURE: a colour '#rrggbb' as a number. */
@@ -141,7 +165,7 @@ export function homePlaqueAt(ops) {
  * The home plaque (Pixi): the plate sprite at `at` (homePlaqueAt) from `texture` (the caller's loader for
  * HOME_PLAQUE.url), and Staff on it when `staff`. `homePlaque` marks it; `.staff` is the word's view or null.
  */
-export function homePlaqueView(PIXI, at, { staff = false, texture = null } = {}) {
+export function homePlaqueView(PIXI, at, { staff = false, architect = false, texture = null } = {}) {
   const box = new PIXI.Container();
   box.homePlaque = true;
   box.eventMode = 'none';
@@ -151,10 +175,13 @@ export function homePlaqueView(PIXI, at, { staff = false, texture = null } = {})
   plate.y = at.y;
   plate.width = at.w;
   plate.height = at.h;
+  if (!staff && architect) plate.tint = ARCHITECT_PLAQUE.plateTint;
   box.addChild(plate);
   box.plate = plate;
   box.staff = staff ? staffPlaqueView(PIXI, at.word) : null;
+  box.architect = !staff && architect ? staffPlaqueView(PIXI, at.word, { architect: true }) : null;
   if (box.staff) box.addChild(box.staff);
+  else if (box.architect) box.addChild(box.architect);
   return box;
 }
 
@@ -170,22 +197,34 @@ export function hasStaffPlaque(sprite) {
  * The word on a plaque (Pixi): a container at `at` (staffPlaqueAt, foot-relative: the caller adds the foot)
  * with the light edge and the ink, shrunk to its room. `staffPlaque` and `words` mark it for QA and tests.
  */
-export function staffPlaqueView(PIXI, at) {
+export function staffPlaqueView(PIXI, at, { architect = false } = {}) {
   const box = new PIXI.Container();
-  box.staffPlaque = true;
-  box.words = STAFF_PLAQUE.word;
+  const isArch = architect === true;
+  const word = isArch ? ARCHITECT_PLAQUE.word : STAFF_PLAQUE.word;
+  if (isArch) box.architectPlaque = true;
+  else box.staffPlaque = true;
+  box.words = word;
   box.eventMode = 'none';
   const text = (fill) => {
-    const t = new PIXI.Text({ text: STAFF_PLAQUE.word, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: at.fontSize, fontWeight: '800', fill } });
+    const t = new PIXI.Text({ text: word, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: at.fontSize, fontWeight: '800', fill } });
     t.resolution = STAFF_PLAQUE.resolution;
     t.anchor?.set?.(0.5, 0.5);
     t.eventMode = 'none';
     return t;
   };
-  const edge = text(at.light ? STAFF_PLAQUE.lightEdge : STAFF_PLAQUE.edge);
-  edge.alpha = at.light ? STAFF_PLAQUE.lightEdgeAlpha : STAFF_PLAQUE.edgeAlpha;
-  const ink = text(at.light ? STAFF_PLAQUE.light : at.ink);
-  const room = at.w * STAFF_PLAQUE.room;
+  const edgeColor = isArch
+    ? (at.light ? ARCHITECT_PLAQUE.edge : ARCHITECT_PLAQUE.darkEdge)
+    : (at.light ? STAFF_PLAQUE.lightEdge : STAFF_PLAQUE.edge);
+  const edgeAlpha = isArch
+    ? (at.light ? ARCHITECT_PLAQUE.edgeAlpha : ARCHITECT_PLAQUE.darkEdgeAlpha)
+    : (at.light ? STAFF_PLAQUE.lightEdgeAlpha : STAFF_PLAQUE.edgeAlpha);
+  const inkColor = isArch
+    ? (at.light ? ARCHITECT_PLAQUE.fill : ARCHITECT_PLAQUE.darkFill)
+    : (at.light ? STAFF_PLAQUE.light : at.ink);
+  const edge = text(edgeColor);
+  edge.alpha = edgeAlpha;
+  const ink = text(inkColor);
+  const room = at.w * (isArch ? 0.9 : STAFF_PLAQUE.room);
   const tw = Number(ink.width) || 0;
   const k = tw > room && tw > 0 ? room / tw : 1;
   for (const t of [edge, ink]) t.scale?.set?.(k);

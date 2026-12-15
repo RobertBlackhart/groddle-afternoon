@@ -34,7 +34,7 @@
 import { HOUSE_ART } from './home-house-art.js?v=404470df';
 import { HOUSE_FLAMES } from './home-house-flames.js?v=d86cc795';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
-import { ALAKOL_HOUSES, LOT_HOUSE_CHASSIS, isLotHouseSprite, lotHouseArt, lotHouseName, lotHouseRoofLines } from './lot-houses.js?v=e9af4677';
+import { ALAKOL_HOUSES, LOT_HOUSE_CHASSIS, MEADOW_HOUSES, QUARTER_HOUSES, isLotHouseSprite, lotHouseArt, lotHouseName, lotHouseRoofLines } from './lot-houses.js?v=e9af4677';
 
 export { LOT_HOUSE_CHASSIS };
 
@@ -110,9 +110,41 @@ export function lotHouse(sprite, facingRight = false) {
   return isLotHouseSprite(sprite) ? { chassis: LOT_HOUSE_CHASSIS, config: { sprite }, facingRight: facingRight === true } : null;
 }
 
-/**
- * The house a home street shows: its owner's lot's house when it is their picked style (`lotHouse`,
- * { street, lot, sprite }: homes.js normalizeLotHouse), else the home's own Glitch house.
+/** Tier 5 Testers' Lab (Architect of Ur): Quarter / POL house exteriors selectable without holding a lot. */
+export const LAB_QUARTER_HOUSE_TIER = 5;
+
+export function labQuarterHouseAllowed(labTier = 0) {
+  return (Number(labTier) || 0) >= LAB_QUARTER_HOUSE_TIER;
+}
+
+/** Curated & complete Quarter house exterior choices (Alakol + Meadow) for Tier 5 testers. */
+export function labQuarterHouseChoices() {
+  const out = [];
+  let idx = 1;
+  for (const sprite of Object.keys(ALAKOL_HOUSES)) {
+    out.push(Object.freeze({ sprite, group: 'Alakol', name: `Alakol House ${idx}`, baseName: 'Alakol House' }));
+    idx += 1;
+  }
+  const meadowLabels = [
+    ['door_asset_house_large_', 'Large Meadow'],
+    ['door_asset_house_medium_', 'Medium Meadow'],
+    ['door_asset_house_small_', 'Small Meadow'],
+  ];
+  for (const sprite of Object.keys(MEADOW_HOUSES)) {
+    const m = meadowLabels.find(([p]) => sprite.startsWith(p));
+    const num = sprite.slice(-2).replace(/^0/, '');
+    out.push(Object.freeze({
+      sprite,
+      group: 'Meadow',
+      name: m ? `${m[1]} ${num}` : lotHouseName(sprite),
+      baseName: 'Meadow House',
+    }));
+  }
+  return out;
+}
+
+/** The house a home street shows: its owner's lot's house when it is their picked style (`lotHouse`,
+ * { street, lot, sprite } or Tier 5 lab { lab: true, sprite }: homes.js normalizeLotHouse), else the home's own Glitch house.
  */
 export function shownHouse(house, lot = null, homeStyle = 'meadow') {
   const h = normalizeHouse(house, homeStyle);

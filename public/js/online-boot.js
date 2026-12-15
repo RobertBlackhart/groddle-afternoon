@@ -27,7 +27,7 @@
  * game (js/features/account-backup-feature.js) saves and comes back here.
  */
 
-import { createMinnAccountCore } from './minn-account-core.js?v=5fcec40d';
+import { createMinnAccountCore } from './minn-account-core.js?v=aa712f25';
 import { EMAIL_LINK_COPY, FORM_COPY, characterNameProblem, emailLinkFrom, emailLinkOutcome, mountAccountForms, resetLinkFrom, verifyLinkFrom } from './account-forms.js?v=683e1475';
 import { claimCharacter, newWriterId, takeHandoff } from './save-claim.js?v=6f416e71';
 import { gateFor, quietSession, suspendedNow } from './online-session.js?v=6f1348c8';
@@ -388,6 +388,8 @@ export function bootDataFrom({ account, session, save, writer = '' }) {
     ...(session.team === true ? { team: true } : {}),
     ...(session.testerLab === true ? { testerLab: true } : {}),
     ...(Number.isFinite(Number(session.testerPoints)) ? { testerPoints: Number(session.testerPoints) } : {}),
+    ...(Number.isFinite(Number(session.testerTier)) ? { testerTier: Math.max(0, Math.min(5, Math.floor(Number(session.testerTier)))) } : {}),
+    ...(session.architectPlaque === true ? { architectPlaque: true } : {}),
   };
 }
 

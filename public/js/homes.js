@@ -18,7 +18,8 @@
  * their home (`owned` is read as before).
  */
 
-import { isLotHouse, normalizeHouse } from './home-house.js?v=474ad07e';
+import { isLotHouse, normalizeHouse } from './home-house.js?v=62a06dcb';
+import { isLotHouseSprite } from './lot-houses.js?v=e9af4677';
 import { blockOf, lotHouseOf } from './quarter.js?v=0311cae8';
 import { HUB_DEFAULT_MUSIC } from './ambient-music.js?v=7b78d503';
 
@@ -232,6 +233,9 @@ export function endHomeVisit(state) {
  */
 export function normalizeLotHouse(row) {
   if (!row || typeof row !== 'object') return null;
+  if (row.lab === true && isLotHouseSprite(row.sprite)) {
+    return { lab: true, sprite: row.sprite };
+  }
   const street = typeof row.street === 'string' ? row.street : '';
   const lot = Math.floor(Number(row.lot));
   const sprite = Number.isInteger(lot) ? lotHouseOf(street, lot) : '';

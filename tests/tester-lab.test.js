@@ -1,6 +1,9 @@
 /**
- * The Testers' Lab: gate rules, dark-room street JSON, 21 hidden furniture styles + Test Greenhouse
- * Ceiling unlock, /code access for 25+ pt testers, Your places wiring, and feature hooks.
+ * The Testers' Lab: 5-Tier Tester Progression Ladder (>25, 100, 250, 500, 1000 pts),
+ * dark-room street JSON, tiered hidden & extracted CC0 furniture styles (10/21/37/46),
+ * Test Greenhouse Ceiling (T1), Andra & Firebog frames (T3), Cross-Place Finishes (T4),
+ * Quarter House Exteriors & Architect of Ur Plaque (T5), per-tier keepsakes (T1-T4),
+ * pocket toy verbs (gameserver & depression_button), Weird Door (T4), Radio Lock & Wall Jump (T5).
  *
  * Run: node --test tests/tester-lab.test.js
  */
@@ -15,8 +18,10 @@ import {
   TESTER_LAB_BUTTON_GAGS,
   TESTER_LAB_DOOR,
   TESTER_LAB_FLOOR_Y,
+  TESTER_LAB_FRAME_STYLES,
   TESTER_LAB_HIDDEN_GROUPS,
   TESTER_LAB_KEEPSAKES,
+  TESTER_LAB_KEEPSAKE_META,
   TESTER_LAB_LABEL,
   TESTER_LAB_MIN_POINTS,
   TESTER_LAB_MP_STREET,
@@ -24,39 +29,144 @@ import {
   TESTER_LAB_REBOOT_LINE,
   TESTER_LAB_TSID,
   TESTER_LAB_WALLS,
+  TESTER_LAB_WEIRD_ROOMS,
+  TESTER_TIERS,
   isTesterLabTsid,
+  isWeirdRoomTsid,
+  labWallJumpStep,
   normalizeTesterLabState,
   testerLabAllowed,
+  testerLabNextTier,
+  testerLabPlaceSubtitle,
   testerLabPreview,
   testerLabStreet,
   testerLabStylesUnlocked,
-} from '../public/js/tester-lab.js?v=e5596d40';
-import { testerLabFeature } from '../public/js/features/tester-lab-feature.js?v=b195bba9';
+  testerLabTier,
+  testerLabTierInfo,
+  testerLabUnlockedTier,
+  testerTierForPoints,
+} from '../public/js/tester-lab.js?v=1a28ad7b';
+import {
+  claimKeepsake,
+  enterWeirdRoom,
+  isLabRadioKeeper,
+  returnFromWeirdRoom,
+  testerLabFeature,
+  toggleWallJumpLab,
+  unlockEligibleStyles,
+} from '../public/js/features/tester-lab-feature.js?v=125464e8';
 import { INTERROGATION_FLOOR_Y } from '../public/js/interrogation-room.js?v=f621c3b9';
-import { FURNITURE_UPGRADES, applyUpgrade, listUpgrades } from '../public/js/furniture-upgrades.js?v=00304ffb';
-import { createHomeDecorState, listTextures, setHomeTexture } from '../public/js/home-decor.js?v=96caa10d';
-import { codeAllowed } from '../public/js/code-mode.js?v=be346d79';
-import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=e9b8aa3b';
+import {
+  FURNITURE_UPGRADES,
+  TESTER_LAB_EXTRA_UPGRADES,
+  applyUpgrade,
+  cleanUpgradeId,
+  listUpgrades,
+} from '../public/js/furniture-upgrades.js?v=127fbcfb';
+import { FURNITURE_UPGRADE_COUNTS } from '../public/js/furniture-upgrades-data.js?v=2441a970';
+import {
+  createHomeDecorState,
+  listTextures,
+  normalizeHomeDecorState,
+  setHomeFrameStyle,
+  setHomeTexture,
+} from '../public/js/home-decor.js?v=a51b105c';
+import { pieceUrl, roomPieces } from '../public/js/home-wallpaper.js?v=925f1836';
+import { labQuarterHouseAllowed, labQuarterHouseChoices, shownHouse } from '../public/js/home-house.js?v=62a06dcb';
+import { createHomeState, normalizeLotHouse, setHomeLotHouse } from '../public/js/homes.js?v=6e64b9ab';
+import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView } from '../public/js/staff-plaque.js?v=de6fbbec';
+import { codeAllowed } from '../public/js/code-mode.js?v=e320fa2f';
+import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=ef457f31';
+import { bootDataFrom } from '../public/js/online-boot.js?v=2a5e17f5';
+import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=a83d978b';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 import { joinableStreet } from '../public/js/shared-street.js?v=fa289168';
 
 const root = join(import.meta.dirname, '..');
 
-describe("The Testers' Lab: gate & constants", () => {
-  it('testerLabAllowed checks testerLab, admin, >25 testerPoints online, and ?qa=testerlab solo', () => {
+function countUnlockedHiddenUpgrades(opts) {
+  let count = 0;
+  for (const [cls, def] of Object.entries(FURNITURE_UPGRADES)) {
+    const piece = { id: 1, classTsid: cls, upgradeId: '', upgradeHistory: [] };
+    const list = listUpgrades(piece, cls, opts);
+    for (const [id, row] of Object.entries(def.upgrades)) {
+      if (!row.art || row.visible) continue;
+      if (list.some((o) => o.id === id)) count += 1;
+    }
+  }
+  return count;
+}
+
+describe("The Testers' Lab: 5-Tier Ladder & gate helpers", () => {
+  it('testerTierForPoints maps >25, 100, 250, 500, 1000 points and admin -> 5', () => {
+    assert.equal(TESTER_TIERS.length, 5);
+    assert.equal(testerTierForPoints(0), 0);
+    assert.equal(testerTierForPoints(25), 0);
+    assert.equal(testerTierForPoints(26), 1);
+    assert.equal(testerTierForPoints(99), 1);
+    assert.equal(testerTierForPoints(100), 2);
+    assert.equal(testerTierForPoints(249), 2);
+    assert.equal(testerTierForPoints(250), 3);
+    assert.equal(testerTierForPoints(499), 3);
+    assert.equal(testerTierForPoints(500), 4);
+    assert.equal(testerTierForPoints(999), 4);
+    assert.equal(testerTierForPoints(1000), 5);
+    assert.equal(testerTierForPoints(2500), 5);
+    assert.equal(testerTierForPoints(0, true), 5);
+    assert.equal(testerLabTierInfo(1)?.label, 'Field Tester');
+    assert.equal(testerLabTierInfo(5)?.label, 'Architect of Ur');
+    assert.equal(testerLabTierInfo(0), null);
+  });
+
+  it('testerLabNextTier calculates points needed and progress accurately', () => {
+    const n0 = testerLabNextTier(10);
+    assert.equal(n0.tier, 1);
+    assert.equal(n0.needed, 16);
+    const n1 = testerLabNextTier(63);
+    assert.equal(n1.tier, 2);
+    assert.equal(n1.needed, 37);
+    assert.ok(n1.progress > 0.4 && n1.progress < 0.6);
+    const n4 = testerLabNextTier(750);
+    assert.equal(n4.tier, 5);
+    assert.equal(n4.needed, 250);
+    assert.equal(n4.progress, 0.5);
+    assert.equal(testerLabNextTier(1000), null);
+  });
+
+  it('testerLabTier & testerLabAllowed handle online boot flags and solo ?qa=testerlab&labtier=1..5', () => {
     const mp = { mode: 'multiplayer' };
     assert.equal(testerLabAllowed(mp, { testerLab: true }), true);
-    assert.equal(testerLabAllowed(mp, { admin: true }), true);
-    assert.equal(testerLabAllowed(mp, { testerPoints: 26 }), true);
+    assert.equal(testerLabTier(mp, { testerLab: true }), 1);
+    assert.equal(testerLabTier(mp, { admin: true }), 5);
+    assert.equal(testerLabTier(mp, { testerPoints: 26 }), 1);
+    assert.equal(testerLabTier(mp, { testerPoints: 250 }), 3);
+    assert.equal(testerLabTier(mp, { testerTier: 4 }), 4);
     assert.equal(testerLabAllowed(mp, { testerPoints: 25 }), false);
     assert.equal(testerLabAllowed(mp, { testerPoints: 0 }), false);
-    assert.equal(testerLabAllowed(mp, { testerLab: false, admin: false }), false);
     assert.equal(testerLabAllowed(mp, {}), false);
 
-    assert.equal(testerLabAllowed({ mode: 'solo', param: (k) => (k === 'qa' ? 'testerlab' : null) }), true);
-    assert.equal(testerLabAllowed({ mode: 'solo' }, undefined, { search: '?qa=testerlab' }), true);
+    // Solo QA defaults to Tier 5, respects &labtier=1..5
+    assert.equal(testerLabTier({ mode: 'solo' }, undefined, { search: '?qa=testerlab' }), 5);
+    assert.equal(testerLabTier({ mode: 'solo' }, undefined, { search: '?qa=testerlab&labtier=1' }), 1);
+    assert.equal(testerLabTier({ mode: 'solo' }, undefined, { search: '?qa=testerlab&labtier=3' }), 3);
+    assert.equal(testerLabTier({ mode: 'solo', param: (k) => (k === 'qa' ? 'testerlab' : k === 'labtier' ? '2' : null) }), 2);
     assert.equal(testerLabAllowed({ mode: 'solo', param: () => null }, undefined, { search: '' }), false);
     assert.equal(testerLabPreview({ mode: 'multiplayer', param: () => 'testerlab' }, { search: '?qa=testerlab' }), false);
+
+    assert.match(testerLabPlaceSubtitle(mp, { testerPoints: 42 }), /Field Tester · 42 pts/);
+    assert.match(testerLabPlaceSubtitle(mp, { testerPoints: 1200 }), /Architect of Ur · 1,200 pts/);
+  });
+
+  it('online-boot bootDataFrom forwards testerTier and architectPlaque', () => {
+    const boot = bootDataFrom({
+      account: { urls: { api: '/wp-json/groddle/v1/', nonce: '/nonce' }, nonce: 'abc' },
+      session: { player: { id: 7, name: 'Ada' }, testerLab: true, testerPoints: 1100, testerTier: 5, architectPlaque: true },
+      save: { version: 1, data: { kind: 'groddle-multiplayer', format: 1, entries: {} } },
+    });
+    assert.equal(boot.testerLab, true);
+    assert.equal(boot.testerPoints, 1100);
+    assert.equal(boot.testerTier, 5);
+    assert.equal(boot.architectPlaque, true);
   });
 
   it('isTesterLabTsid matches GIFTESTERSLAB01, LIFTESTERSLAB01, and LAB_TESTERS', () => {
@@ -70,21 +180,41 @@ describe("The Testers' Lab: gate & constants", () => {
     assert.equal(joinableStreet('LAB_TESTERS'), true);
   });
 
-  it('gags, prototypes, keepsakes, and reboot copy meet requirements (no em/en dashes)', () => {
+  it('gags, prototypes, 4 keepsakes, and reboot copy meet requirements (no em/en dashes)', () => {
     assert.ok(TESTER_LAB_BUTTON_GAGS.length >= 8);
     for (const gag of TESTER_LAB_BUTTON_GAGS) {
       assert.doesNotMatch(gag, /[—–]/, `gag must not contain em/en dashes: ${gag}`);
     }
     assert.equal(TESTER_LAB_REBOOT_LINE, "You hear a ghostly 'gs4:443 is going down in 10 sec' and the server blinks back online!");
-    assert.deepEqual([...TESTER_LAB_KEEPSAKES], ['artifact_roll_of_blueprints', 'artifact_goggles']);
+    assert.deepEqual([...TESTER_LAB_KEEPSAKES], [
+      'artifact_roll_of_blueprints',
+      'artifact_goggles',
+      'gameserver',
+      'depression_button',
+    ]);
+    assert.deepEqual(TESTER_LAB_KEEPSAKES.map((k) => TESTER_LAB_KEEPSAKE_META[k].tier), [1, 2, 3, 4]);
     assert.ok(TESTER_LAB_PROTOTYPES.some((p) => p.id === 'climb-lab' && p.extraLinks?.length === 3));
     assert.ok(TESTER_LAB_PROTOTYPES.some((p) => p.id === 'map-maker' && p.href === '/maps/make/'));
   });
 
-  it('testerLabStylesUnlocked checks engine.testerLabState.stylesUnlocked', () => {
+  it('testerLabUnlockedTier & normalizeTesterLabState migrate legacy stylesUnlocked cleanly', () => {
+    assert.equal(testerLabUnlockedTier({}), 0);
     assert.equal(testerLabStylesUnlocked({}), false);
-    assert.equal(testerLabStylesUnlocked({ testerLabState: { stylesUnlocked: false } }), false);
+    assert.equal(testerLabUnlockedTier({ testerLabState: { stylesUnlocked: true } }), 1);
     assert.equal(testerLabStylesUnlocked({ testerLabState: { stylesUnlocked: true } }), true);
+    assert.equal(testerLabUnlockedTier({ testerLabState: { unlockedTier: 4 } }), 4);
+    assert.deepEqual(normalizeTesterLabState({ stylesUnlocked: true }), {
+      unlockedTier: 1,
+      stylesUnlocked: true,
+      keepsakes: [],
+      wallJumpLab: false,
+    });
+    assert.deepEqual(normalizeTesterLabState({ unlockedTier: 5, wallJumpLab: true, keepsakes: ['gameserver', 'bogus'] }), {
+      unlockedTier: 5,
+      stylesUnlocked: true,
+      keepsakes: ['gameserver'],
+      wallJumpLab: true,
+    });
   });
 });
 
@@ -134,49 +264,301 @@ describe("The Testers' Lab: dark-room street JSON", () => {
   });
 });
 
-describe('21 hidden furniture styles + Test Greenhouse Ceiling unlock', () => {
-  it('listUpgrades hides all 21 hidden styles by default and exposes all 21 when includeHidden is true', () => {
-    let defaultHiddenShown = 0;
-    let unlockedHiddenShown = 0;
-    const unlockedIds = [];
-    for (const [cls, def] of Object.entries(FURNITURE_UPGRADES)) {
-      const piece = { id: 1, classTsid: cls, upgradeId: '', upgradeHistory: [] };
-      const plain = listUpgrades(piece, cls);
-      const full = listUpgrades(piece, cls, { includeHidden: true });
-      for (const [id, row] of Object.entries(def.upgrades)) {
-        if (!row.art || row.visible) continue;
-        if (plain.some((o) => o.id === id)) defaultHiddenShown += 1;
-        const found = full.find((o) => o.id === id);
-        if (found) {
-          unlockedHiddenShown += 1;
-          assert.equal(found.labOnly, true, `${cls}:${id} flagged labOnly`);
-          unlockedIds.push(`${cls}:${id}`);
-        }
-      }
+describe('Tiered Furniture Unlocks (10 / 21 / 37 / 46) & 9301-9325 CC0 pieces', () => {
+  it('keeps FURNITURE_UPGRADE_COUNTS snapshot untouched while exposing 9301-9325 dynamically', () => {
+    assert.deepEqual(
+      { ...FURNITURE_UPGRADE_COUNTS },
+      { classes: 29, upgrades: 597, free: 115, paid: 482, hidden: 21, withArt: 597 },
+    );
+    assert.equal(TESTER_LAB_EXTRA_UPGRADES.length, 25);
+    assert.equal(TESTER_LAB_EXTRA_UPGRADES[0].upgradeId, '9301');
+    assert.equal(TESTER_LAB_EXTRA_UPGRADES[24].upgradeId, '9325');
+    for (const row of TESTER_LAB_EXTRA_UPGRADES) {
+      assert.equal(cleanUpgradeId(row.cls, row.upgradeId), row.upgradeId);
+      assert.ok(existsSync(join(root, 'public', row.art.path)), `art exists: ${row.art.path}`);
     }
-    assert.equal(defaultHiddenShown, 0, 'all 21 stay hidden when includeHidden is false');
-    assert.equal(unlockedHiddenShown, 21, 'all 21 appear when includeHidden is true');
+  });
+
+  it('unlocks exact cumulative furniture counts per tier: T0=0, T1=10, T2=21, T3=37, T4=46 (and includeHidden=true -> 21)', () => {
+    assert.equal(countUnlockedHiddenUpgrades({}), 0);
+    assert.equal(countUnlockedHiddenUpgrades({ labTier: 1 }), 10);
+    assert.equal(countUnlockedHiddenUpgrades({ labTier: 2 }), 21);
+    assert.equal(countUnlockedHiddenUpgrades({ includeHidden: true }), 21);
+    assert.equal(countUnlockedHiddenUpgrades({ labTier: 3 }), 37);
+    assert.equal(countUnlockedHiddenUpgrades({ labTier: 4 }), 46);
+    assert.equal(countUnlockedHiddenUpgrades({ labTier: 5 }), 46);
 
     const groupedCount = TESTER_LAB_HIDDEN_GROUPS.reduce((n, g) => n + g.items.length, 0);
-    assert.equal(groupedCount, 21, 'workbench groups cover all 21 hidden styles');
+    assert.equal(groupedCount, 21, 'workbench hidden groups cover all 21 hidden catalog styles');
   });
 
-  it('applyUpgrade refuses hidden styles without includeHidden and applies them with includeHidden', () => {
-    const piece = { id: 1, classTsid: 'furniture_tabledeco', upgradeId: '', upgradeHistory: [] };
-    assert.equal(applyUpgrade(piece, '373', { baseLabel: 'Table Deco', currants: 0 }).ok, false);
-    const res = applyUpgrade(piece, '373', { baseLabel: 'Table Deco', currants: 0, includeHidden: true });
-    assert.equal(res.ok, true);
-    assert.equal(piece.upgradeId, '373');
-  });
+  it('applyUpgrade enforces required tier for T1, T2, T3 (9301), and T4 (9317)', () => {
+    const blocko = { id: 1, classTsid: 'furniture_tabledeco', upgradeId: '', upgradeHistory: [] };
+    assert.equal(applyUpgrade(blocko, '373', { baseLabel: 'Table Deco' }).ok, false);
+    assert.equal(applyUpgrade(blocko, '373', { baseLabel: 'Table Deco', labTier: 1 }).ok, true);
+    assert.equal(blocko.upgradeId, '373');
 
-  it('Test Greenhouse Ceiling is hidden & refused unless includeLab is true', () => {
+    const cactus = { id: 2, classTsid: 'furniture_chair', upgradeId: '', upgradeHistory: [] };
+    assert.equal(applyUpgrade(cactus, '5', { baseLabel: 'Chair', currants: 100000, labTier: 1 }).ok, false);
+    assert.equal(applyUpgrade(cactus, '5', { baseLabel: 'Chair', currants: 100000, labTier: 2 }).ok, true);
+
+    const alphCrest = { id: 3, classTsid: 'furniture_walldeco', upgradeId: '', upgradeHistory: [] };
+    assert.equal(applyUpgrade(alphCrest, '9301', { baseLabel: 'Wall Deco', labTier: 2 }).ok, false);
+    assert.equal(applyUpgrade(alphCrest, '9301', { baseLabel: 'Wall Deco', labTier: 3 }).ok, true);
+    assert.equal(alphCrest.upgradeId, '9301');
+
+    const chest = { id: 4, classTsid: 'bag_furniture_smallcabinet', upgradeId: '', upgradeHistory: [] };
+    assert.equal(applyUpgrade(chest, '9317', { baseLabel: 'Small Cabinet', labTier: 3 }).ok, false);
+    assert.equal(applyUpgrade(chest, '9317', { baseLabel: 'Small Cabinet', labTier: 4 }).ok, true);
+    assert.equal(chest.upgradeId, '9317');
+  });
+});
+
+describe('T1 Ceiling, T3 Frames, T4 Cross-Place Finishes, T5 Quarter Houses & Architect Plaque', () => {
+  it('Tier 1 unlocks Test Greenhouse Ceiling', () => {
     assert.equal(listTextures('ceiling').some((t) => t.key === 'test_greenhouse_ceiling'), false);
-    assert.equal(listTextures('ceiling', { includeLab: true }).some((t) => t.key === 'test_greenhouse_ceiling'), true);
+    assert.equal(listTextures('ceiling', { labTier: 1 }).some((t) => t.key === 'test_greenhouse_ceiling'), true);
     const state = createHomeDecorState();
     assert.equal(setHomeTexture(state, 'ceiling', 'test_greenhouse_ceiling').ok, false);
-    const ok = setHomeTexture(state, 'ceiling', 'test_greenhouse_ceiling', { includeLab: true });
+    const ok = setHomeTexture(state, 'ceiling', 'test_greenhouse_ceiling', { labTier: 1 });
     assert.equal(ok.ok, true);
     assert.equal(state.ceiling, 'test_greenhouse_ceiling');
+  });
+
+  it('Tier 3 unlocks Andra & Firebog house interior frames with verified 2x WebP assets', () => {
+    const state = createHomeDecorState();
+    assert.equal(setHomeFrameStyle(state, 'andra', { labTier: 2 }).ok, false);
+    assert.equal(setHomeFrameStyle(state, 'andra', { labTier: 3 }).ok, true);
+    assert.equal(state.frameStyle, 'andra');
+    const andraRoom = roomPieces(state, { leftOpen: true });
+    assert.ok(andraRoom.pieces.some((p) => p.piece === 'crosssection_top_horizontal_150px_andra1'));
+    assert.ok(andraRoom.pieces.some((p) => p.piece === 'crosssection_endwall_andra1'));
+    assert.ok(andraRoom.pieces.some((p) => p.piece === 'crosssection_divider_end_andra1'));
+    // Graceful Groddle fallback for attic/ground
+    assert.ok(andraRoom.pieces.some((p) => p.piece === 'attic_tile'));
+    assert.ok(andraRoom.pieces.some((p) => p.piece === 'crosssection_ground_tile_groddle1'));
+
+    assert.equal(setHomeFrameStyle(state, 'firebog', { labTier: 3 }).ok, true);
+    const firebogRoom = roomPieces(state, { leftOpen: true });
+    assert.ok(firebogRoom.pieces.some((p) => p.piece === 'crosssection_top_horizontal_500px_firebog1'));
+    assert.ok(firebogRoom.pieces.some((p) => p.piece === 'crosssection_endwall_firebog1'));
+
+    // Every Andra & Firebog frame piece URL exists on disk
+    for (const p of [...andraRoom.pieces, ...firebogRoom.pieces]) {
+      if (p.piece.includes('andra1') || p.piece.includes('firebog1')) {
+        const url = pieceUrl(p.piece);
+        assert.match(url, /^assets\/homes\/frames\/(andra|firebog)\//);
+        assert.ok(existsSync(join(root, 'public', url)), `frame asset exists: ${url}`);
+      }
+    }
+    for (const f of TESTER_LAB_FRAME_STYLES) {
+      assert.ok(existsSync(join(root, 'public', f.preview)), `preview exists: ${f.preview}`);
+    }
+
+    // Saved house decor keeps frameStyle across normalizeHomeDecorState
+    const saved = normalizeHomeDecorState({ frameStyle: 'andra' });
+    assert.equal(saved.frameStyle, 'andra');
+  });
+
+  it('Tier 4 unlocks Cross-Place Interior Finishes (Apartment Suite, Group Hall, Library) in Houses', () => {
+    assert.equal(listTextures('wall', { labTier: 3 }).some((t) => t.key === 'apt_suite'), false);
+    const t4Walls = listTextures('wall', { labTier: 4 });
+    assert.ok(t4Walls.some((t) => t.key === 'apt_suite'), 'Apt Suite wall in T4 house list');
+    assert.ok(t4Walls.some((t) => t.key === 'hall_room'), 'Group Hall wall in T4 house list');
+    assert.ok(t4Walls.some((t) => t.key === 'library_room'), 'Library wall in T4 house list');
+
+    const state = createHomeDecorState();
+    assert.equal(setHomeTexture(state, 'wall', 'apt_suite', { labTier: 3 }).ok, false);
+    assert.equal(setHomeTexture(state, 'wall', 'apt_suite', { labTier: 4 }).ok, true);
+    assert.equal(setHomeTexture(state, 'floor', 'hall_room_floor', { labTier: 4 }).ok, true);
+    assert.equal(setHomeTexture(state, 'ceiling', 'library_room_ceiling', { labTier: 4 }).ok, true);
+
+    // Persists cleanly on reload / visitor normalization and resolves real pieces
+    const reloaded = normalizeHomeDecorState(state);
+    assert.equal(reloaded.wall, 'apt_suite');
+    assert.equal(reloaded.floor, 'hall_room_floor');
+    assert.equal(reloaded.ceiling, 'library_room_ceiling');
+    const room = roomPieces(reloaded);
+    assert.ok(room.pieces.some((p) => p.piece === 'apt_suite_wall_1'));
+    assert.ok(room.pieces.some((p) => p.piece === 'hall_room_floor_1'));
+    assert.ok(room.pieces.some((p) => p.piece === 'library_room_ceiling_1'));
+    assert.match(pieceUrl('apt_suite_wall_1'), /^assets\/homes\/apartment\/apt_suite_wall_1@2x\.webp$/);
+  });
+
+  it('Tier 5 unlocks Quarter House Exteriors without a lot and toggleable Architect of Ur Plaque (never clobbering Staff)', () => {
+    assert.equal(labQuarterHouseAllowed(4), false);
+    assert.equal(labQuarterHouseAllowed(5), true);
+    const choices = labQuarterHouseChoices();
+    assert.equal(choices.length, 20, '5 Alakol + 15 Meadow Quarter houses');
+
+    const home = createHomeState({ owned: true, style: 'meadow' });
+    assert.deepEqual(normalizeLotHouse({ lab: true, sprite: 'door_asset_alakol_1' }), { lab: true, sprite: 'door_asset_alakol_1' });
+    assert.equal(normalizeLotHouse({ lab: true, sprite: 'bogus_sprite' }), null);
+    const setRes = setHomeLotHouse(home, { lab: true, sprite: 'door_asset_alakol_1' });
+    assert.equal(setRes.ok, true);
+    const shown = shownHouse(home.house, home.lotHouse, home.style);
+    assert.equal(shown.chassis, 'lot');
+    assert.equal(shown.config.sprite, 'door_asset_alakol_1');
+
+    // Architect of Ur plaque checks + Staff precedence
+    const mp = { mode: 'multiplayer' };
+    assert.equal(ownArchitectPlaque(mp, { architectPlaque: true }), true);
+    assert.equal(ownArchitectPlaque(mp, { architectPlaque: false }), false);
+    assert.equal(ownStaffPlaque(mp, { staffPlaque: true, architectPlaque: true }), true);
+    assert.equal(ownArchitectPlaque(mp, { staffPlaque: true, architectPlaque: true }), false, 'Staff always wins over Architect plaque');
+
+    // Pixi view helper draws "Architect of Ur"
+    const fakePixi = {
+      Container: class { constructor() { this.children = []; } addChild(...c) { this.children.push(...c); } },
+      Text: class { constructor(o) { this.text = o.text; this.width = 40; this.scale = { set() {} }; } },
+    };
+    const v = staffPlaqueView(fakePixi, { x: 0, y: 0, w: 60, h: 16, fontSize: 12, ink: 0x222222, light: false }, { architect: true });
+    assert.equal(v.architectPlaque, true);
+    assert.equal(v.words, ARCHITECT_PLAQUE.word);
+  });
+});
+
+describe('Per-Tier Keepsakes (T1-T4), Pocket Toys, Weird Door (T4), Radio Lock & Wall Jump (T5)', () => {
+  it('enforces per-tier keepsake claims (T1-T4)', () => {
+    testerLabFeature._reset();
+    const mkEngine = (tier) => ({
+      mode: 'solo',
+      param: (k) => (k === 'qa' ? 'testerlab' : k === 'labtier' ? String(tier) : null),
+      inv: {},
+      testerLabState: normalizeTesterLabState(),
+      toast() {},
+      pushActivity() {},
+      playSound() {},
+      refreshPack() {},
+      save() {},
+    });
+
+    const e1 = mkEngine(1);
+    assert.equal(claimKeepsake(e1, 'artifact_roll_of_blueprints'), true);
+    assert.equal(e1.inv.artifact_roll_of_blueprints, 1);
+    assert.equal(claimKeepsake(e1, 'artifact_goggles'), false);
+    assert.equal(claimKeepsake(e1, 'gameserver'), false);
+    assert.equal(claimKeepsake(e1, 'depression_button'), false);
+
+    const e4 = mkEngine(4);
+    assert.equal(claimKeepsake(e4, 'artifact_goggles'), true);
+    assert.equal(claimKeepsake(e4, 'gameserver'), true);
+    assert.equal(claimKeepsake(e4, 'depression_button'), true);
+    assert.equal(e4.inv.gameserver, 1);
+    assert.equal(e4.inv.depression_button, 1);
+  });
+
+  it('gameserver (Reboot) and depression_button (Press) work anywhere in Ur without consuming the keepsake', () => {
+    itemVerbsMoreFeature._reset();
+    const toasts = [];
+    const engine = {
+      inv: { gameserver: 1, depression_button: 1 },
+      pc: { xp: 100, mood: 80, energy: 80 },
+      player: { x: 400, y: 500 },
+      toast(msg) { toasts.push(msg); },
+      pushActivity() {},
+      playSound() {},
+      floatText() {},
+      updateHud() {},
+      refreshPack() {},
+      save() {},
+      achievement() {},
+    };
+    const gsVerbs = itemVerbsMoreFeature.packVerbs('gameserver', engine);
+    assert.equal(gsVerbs[0]?.id, 'reboot');
+    assert.equal(gsVerbs[0]?.label, 'Reboot');
+    const r1 = runMoreVerb(engine, 'gameserver', 'reboot');
+    assert.equal(r1.ok, true);
+    assert.equal(r1.message, TESTER_LAB_REBOOT_LINE);
+    assert.equal(engine.inv.gameserver, 1, 'gameserver is non-destructive');
+
+    const btnVerbs = itemVerbsMoreFeature.packVerbs('depression_button', engine);
+    assert.equal(btnVerbs[0]?.id, 'press');
+    assert.equal(btnVerbs[0]?.label, 'Press');
+    const r2 = runMoreVerb(engine, 'depression_button', 'press', { rng: () => 0 });
+    assert.equal(r2.ok, true);
+    assert.ok(r2.message.includes(TESTER_LAB_BUTTON_GAGS[0]));
+    assert.equal(engine.inv.depression_button, 1, 'depression_button is non-destructive');
+    assert.equal(toasts.length, 2);
+  });
+
+  it('Weird Door (T4) lists all 4 unlinked mystery rooms (all JSONs shipped), gates below T4, and returns to Lab', async () => {
+    testerLabFeature._reset();
+    assert.equal(TESTER_LAB_WEIRD_ROOMS.length, 4);
+    for (const rm of TESTER_LAB_WEIRD_ROOMS) {
+      assert.equal(isWeirdRoomTsid(rm.tsid), true);
+      assert.ok(existsSync(join(root, 'public/assets/streets', `${rm.tsid}.json`)), `weird room JSON exists: ${rm.tsid}`);
+    }
+    const entered = [];
+    const mkEngine = (tier) => ({
+      mode: 'solo',
+      streetTsid: TESTER_LAB_TSID,
+      param: (k) => (k === 'qa' ? 'testerlab' : k === 'labtier' ? String(tier) : null),
+      toast() {},
+      setData() {},
+      save() {},
+      async enter(tsid) {
+        entered.push(tsid);
+        this.streetTsid = tsid;
+        return true;
+      },
+    });
+    const e3 = mkEngine(3);
+    assert.equal(await enterWeirdRoom(e3, 'GNV1T7PCUM53T25'), false);
+
+    const e4 = mkEngine(4);
+    assert.equal(await enterWeirdRoom(e4, 'GNV1T7PCUM53T25'), true);
+    assert.equal(e4.streetTsid, 'GNV1T7PCUM53T25');
+    assert.equal(await returnFromWeirdRoom(e4), true);
+    assert.equal(e4.streetTsid, TESTER_LAB_TSID);
+    assert.deepEqual(entered, ['GNV1T7PCUM53T25', TESTER_LAB_TSID]);
+  });
+
+  it('Tier 5 unlocks Lab Radio Lock and Off The Wall Jump inside The Testers Lab', () => {
+    testerLabFeature._reset();
+    const e4 = { mode: 'solo', streetTsid: TESTER_LAB_TSID, param: (k) => (k === 'qa' ? 'testerlab' : k === 'labtier' ? '4' : null) };
+    const e5 = {
+      mode: 'solo',
+      streetTsid: TESTER_LAB_TSID,
+      param: (k) => (k === 'qa' ? 'testerlab' : k === 'labtier' ? '5' : null),
+      testerLabState: normalizeTesterLabState(),
+      player: { x: TESTER_LAB_WALLS.l - TESTER_LAB_BOUNDS.l + 4, y: 800, onGround: false },
+      toast() {},
+      playSound() {},
+      floatText() {},
+      save() {},
+      setData() {},
+    };
+    assert.equal(isLabRadioKeeper(e4), false);
+    assert.equal(isLabRadioKeeper(e5), true);
+    assert.equal(testerLabFeature.partyRadioLock(true, e4), null);
+    assert.equal(testerLabFeature.partyRadioLock(true, e5), true);
+    assert.equal(testerLabFeature._state().radio.locked, true);
+
+    // Wall jump pure helper & feature hook
+    assert.equal(labWallJumpStep({ worldX: TESTER_LAB_WALLS.l + 4, onGround: false, wallJumpLab: true, tier: 4 }), null);
+    assert.equal(labWallJumpStep({ worldX: TESTER_LAB_WALLS.l + 4, onGround: true, wallJumpLab: true, tier: 5 }), null);
+    assert.equal(labWallJumpStep({ worldX: 0, onGround: false, wallJumpLab: true, tier: 5 }), null);
+    const kickL = labWallJumpStep({ worldX: TESTER_LAB_WALLS.l + 4, onGround: false, wallJumpLab: true, tier: 5 });
+    assert.equal(kickL.ok, true);
+    assert.equal(kickL.side, 'left');
+    assert.ok(kickL.vx > 0 && kickL.vy < 0);
+    const kickR = labWallJumpStep({ worldX: TESTER_LAB_WALLS.r - 4, onGround: false, wallJumpLab: true, tier: 5 });
+    assert.equal(kickR.ok, true);
+    assert.equal(kickR.side, 'right');
+    assert.ok(kickR.vx < 0 && kickR.vy < 0);
+
+    // Off until toggled on in T5
+    assert.equal(testerLabFeature.wallJumpAttempt({ jumpVelocity: 12 }, e5), null);
+    assert.equal(toggleWallJumpLab(e5, true), true);
+    const liveKick = testerLabFeature.wallJumpAttempt({ jumpVelocity: 12 }, e5);
+    assert.equal(liveKick?.ok, true);
+    assert.equal(liveKick?.side, 'left');
+
+    // Unlock eligible styles advances unlockedTier to 5
+    assert.equal(unlockEligibleStyles(e5), true);
+    assert.equal(e5.testerLabState.unlockedTier, 5);
+    assert.equal(e5.testerLabState.stylesUnlocked, true);
   });
 });
 
@@ -189,23 +571,35 @@ describe('/code access & Home panel / save wiring', () => {
     assert.equal(codeAllowed({ mode: 'solo', param: (k) => (k === 'qa' ? 'testerlab' : null) }), true);
   });
 
-  it('game.js wires the testerlab card in renderHomePanel and persists testerLabState', () => {
+  it('game.js wires the testerlab card with live tier subtitle and persists 5-tier testerLabState', () => {
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
     assert.match(game, /if \(testerLabAllowed\(engine\)\)/);
     assert.match(game, /id: 'testerlab'/);
+    assert.match(game, /sub: testerLabPlaceSubtitle\(engine\)/);
     assert.match(game, /pic: 'testerlab'/);
     assert.match(game, /action: 'testerlab'/);
     assert.match(game, /slot\.dataset\.homePlacePic === 'testerlab'/);
     assert.match(game, /action === 'testerlab'\) features\.query\('enterTesterLab', engine\)/);
     assert.match(game, /testerLab: testerLabState/);
+    assert.match(game, /wallJumpAttempt/);
 
     const save = createPlayerSave({
-      systems: { testerLab: { stylesUnlocked: true, keepsakes: ['artifact_goggles', 'bogus_item'] } },
+      systems: { testerLab: { unlockedTier: 4, wallJumpLab: true, keepsakes: ['artifact_goggles', 'gameserver', 'bogus_item'] } },
     });
-    assert.deepEqual(save.systems.testerLab, { stylesUnlocked: true, keepsakes: ['artifact_goggles'] });
+    assert.deepEqual(save.systems.testerLab, {
+      unlockedTier: 4,
+      stylesUnlocked: true,
+      keepsakes: ['artifact_goggles', 'gameserver'],
+      wallJumpLab: true,
+    });
     const restored = normalizeTesterLabState();
     restorePlayerSave(save, {}, {}, { testerLab: restored });
-    assert.deepEqual(restored, { stylesUnlocked: true, keepsakes: ['artifact_goggles'] });
+    assert.deepEqual(restored, {
+      unlockedTier: 4,
+      stylesUnlocked: true,
+      keepsakes: ['artifact_goggles', 'gameserver'],
+      wallJumpLab: true,
+    });
   });
 
   it('testerLabFeature reports realtimeStreet LAB_TESTERS, cameraHoldAllowed, snapPlaceHere, and partyRadio', () => {

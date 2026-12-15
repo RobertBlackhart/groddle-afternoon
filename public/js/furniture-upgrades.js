@@ -43,13 +43,57 @@ import { FURNITURE_UPGRADES as CATALOG_UPGRADES } from './furniture-upgrades-dat
 import { TROPHY_CASE_UPGRADES } from './trophy-case-styles.js?v=e411193a';
 import { BOOKCASE_UPGRADES } from './bookcase-styles.js?v=fadfa8ba';
 import { SNAP_FRAME_UPGRADES } from './snap-frame.js?v=74b8dfd1';
+import { TESTER_LAB_EXTRA_FURNITURE_LIST } from './tester-lab-furniture-data.js?v=7bfddbb8';
+import { hiddenCatalogUpgradeTier } from './tester-lab.js?v=1a28ad7b';
+
+/**
+ * The 25 uncataloged CC0 Glitch furniture SWFs for The Testers' Lab Tiers 3 & 4, assigned numeric
+ * upgrade IDs 9301-9325 (past catalog 1-721, trophy cases 9001-9008, bookcases 9101-9105, snap frames 9201-9203).
+ */
+export const TESTER_LAB_UPGRADE_ID_START = 9301;
+export const TESTER_LAB_EXTRA_UPGRADES = Object.freeze(TESTER_LAB_EXTRA_FURNITURE_LIST.map((entry, idx) => Object.freeze({
+  ...entry,
+  upgradeId: String(TESTER_LAB_UPGRADE_ID_START + idx),
+})));
+
+function mergeLabFurnitureUpgrades(base) {
+  const out = { ...base };
+  const byClass = new Map();
+  for (const row of TESTER_LAB_EXTRA_UPGRADES) {
+    if (!byClass.has(row.cls)) byClass.set(row.cls, []);
+    byClass.get(row.cls).push(row);
+  }
+  for (const [cls, extras] of byClass.entries()) {
+    const existing = out[cls] || { canRevert: true, upgrades: {} };
+    const upgrades = { ...existing.upgrades };
+    for (const entry of extras) {
+      upgrades[entry.upgradeId] = Object.freeze({
+        name: entry.name,
+        credits: 0,
+        visible: false,
+        labTier: entry.tier,
+        labKey: entry.id,
+        art: entry.art,
+      });
+    }
+    out[cls] = Object.freeze({ ...existing, upgrades: Object.freeze(upgrades) });
+  }
+  return Object.freeze(out);
+}
 
 /**
  * The catalog's upgrades, the trophy cases' styles (#960, ours: js/trophy-case-styles.js) and the
  * Bookcase's made styles (I410, ours: js/bookcase-styles.js, beside the catalog's Warped Wooden
- * Bookcase) and the Snap Frame's sizes (I342, ours: js/snap-frame.js SNAP_FRAME_UPGRADES), so each changes its style through the same picker, prices and history as any furniture.
+ * Bookcase), the Snap Frame's sizes (I342, ours: js/snap-frame.js SNAP_FRAME_UPGRADES), and The
+ * Testers' Lab Tiers 3 & 4 extracted CC0 styles (9301-9325), so each changes its style through
+ * the same picker, prices and history as any furniture.
  */
-export const FURNITURE_UPGRADES = Object.freeze({ ...CATALOG_UPGRADES, ...TROPHY_CASE_UPGRADES, ...BOOKCASE_UPGRADES, ...SNAP_FRAME_UPGRADES });
+export const FURNITURE_UPGRADES = mergeLabFurnitureUpgrades({
+  ...CATALOG_UPGRADES,
+  ...TROPHY_CASE_UPGRADES,
+  ...BOOKCASE_UPGRADES,
+  ...SNAP_FRAME_UPGRADES,
+});
 
 export const UPGRADE_TEXT = Object.freeze({
   verbUpgrade: 'Upgrade',
@@ -204,9 +248,10 @@ export function upgradeVerb(piece) {
  * { id ('0' = base), label, credits, currants (its price, 0 when free or
  * owned), owned, current, paid (bought with currants), art, isNew, text }.
  */
-export function listUpgrades(piece, baseLabel = '', { includeHidden = false } = {}) {
+export function listUpgrades(piece, baseLabel = '', { includeHidden = false, labTier = 0 } = {}) {
   const def = FURNITURE_UPGRADES[piece?.classTsid];
   if (!def) return [];
+  const effTier = Number(labTier) > 0 ? Math.floor(Number(labTier)) : (includeHidden ? 2 : 0);
   const current = cleanUpgradeId(piece.classTsid, piece.upgradeId) || '0';
   const rows = [];
   if (def.canRevert) {
@@ -214,8 +259,16 @@ export function listUpgrades(piece, baseLabel = '', { includeHidden = false } = 
   }
   for (const [id, row] of Object.entries(def.upgrades)) {
     if (!row.art) continue;
-    if (!row.visible && !includeHidden && id !== current) continue;
-    rows.push({ id, label: row.name, credits: row.credits, art: row.art, isNew: Boolean(row.isNew), ...(!row.visible ? { labOnly: true } : {}) });
+    const reqTier = !row.visible ? (Number(row.labTier) || hiddenCatalogUpgradeTier(piece.classTsid, id) || 2) : 0;
+    if (!row.visible && reqTier > effTier && id !== current) continue;
+    rows.push({
+      id,
+      label: row.name,
+      credits: row.credits,
+      art: row.art,
+      isNew: Boolean(row.isNew),
+      ...(!row.visible ? { labOnly: true, labTier: reqTier } : {}),
+    });
   }
   for (const row of rows) {
     row.owned = pieceOwns(piece, row.id);
@@ -267,8 +320,8 @@ export function saveButtonText(piece, option, { currants = 0 } = {}) {
  * there). Either way upgrade_history records it, so the piece owns it after.
  * @returns {{ ok: boolean, msg?: string, reason?: string, id?: string, name?: string, cost?: number }}
  */
-export function applyUpgrade(piece, id, { now = Date.now(), baseLabel = '', currants = 0, includeHidden = false } = {}) {
-  const option = listUpgrades(piece, baseLabel, { includeHidden }).find((row) => row.id === String(id));
+export function applyUpgrade(piece, id, { now = Date.now(), baseLabel = '', currants = 0, includeHidden = false, labTier = 0 } = {}) {
+  const option = listUpgrades(piece, baseLabel, { includeHidden, labTier }).find((row) => row.id === String(id));
   if (!option) return { ok: false, reason: 'invalid', msg: UPGRADE_TEXT.invalid };
   const current = cleanUpgradeId(piece.classTsid, piece.upgradeId) || '0';
   if (option.id === current) return { ok: false, reason: 'already', msg: UPGRADE_TEXT.already };
