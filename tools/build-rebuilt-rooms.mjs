@@ -112,7 +112,17 @@ import {
   froughtfulVillaIndexEntry,
   froughtfulVillaStreet,
 } from '../public/js/bog-apartments.js?v=6b7f2f96';
-import { TESTER_LAB_ARRIVE, TESTER_LAB_TSID, testerLabIndexEntry, testerLabStreet } from '../public/js/tester-lab.js?v=bea35533';
+import { TESTER_LAB_ARRIVE, TESTER_LAB_TSID, testerLabIndexEntry, testerLabStreet } from '../public/js/tester-lab.js?v=41d27e63';
+import {
+  EVENT_HALL_ARRIVE,
+  EVENT_HALL_TSID,
+  EVENT_STAFF_ARRIVE,
+  EVENT_STAFF_TSID,
+  eventHallIndexEntry,
+  eventHallStreet,
+  eventStaffIndexEntry,
+  eventStaffStreet,
+} from '../public/js/host-event.js?v=a4ba795b';
 import {
   EZ_COOKIN_TSID,
   PRACTICE_FLAMINGO,
@@ -349,6 +359,18 @@ function indexRow(tsid, row) {
   if (!at?.snapped) throw new Error("no floor under The Testers' Lab arrival");
   put(`${TESTER_LAB_TSID}.json`, `${JSON.stringify(room)}\n`);
   indexRow(TESTER_LAB_TSID, testerLabIndexEntry(room));
+}
+
+// Host an Event (Testers' Lab Beta): Staff Room & Party Hall shells (unlisted).
+for (const [tsid, arrive, build, row] of [
+  [EVENT_STAFF_TSID, EVENT_STAFF_ARRIVE, eventStaffStreet, eventStaffIndexEntry],
+  [EVENT_HALL_TSID, EVENT_HALL_ARRIVE, eventHallStreet, eventHallIndexEntry],
+]) {
+  const room = build();
+  const at = arrivalInTarget(room, arrive.x, arrive.y - 4);
+  if (!at?.snapped) throw new Error(`no floor under Host an Event room ${tsid} arrival`);
+  put(`${tsid}.json`, `${JSON.stringify(room)}\n`);
+  indexRow(tsid, row(room));
 }
 
 // The practice streets: closed streets, the start (123, -958) falling onto the lane.

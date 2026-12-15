@@ -146,7 +146,7 @@ import {
   unitRankAt,
 } from '../pack-slots.js?v=89cbfd4d';
 import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=a93cc3f0';
-import { createMinnAccount } from '../minn-account.js?v=09ac7b5b';
+import { createMinnAccount } from '../minn-account.js?v=b167db87';
 import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=fb70e3f8';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { BAG_PACKING_FIXED, bagPacking, parseBagPacking } from '../bag-packing.js?v=96fcfb56';

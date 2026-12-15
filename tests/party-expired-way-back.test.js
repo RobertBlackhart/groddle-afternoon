@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { PARTY_SPACES, normalizePartyRecord, startParty } from '../public/js/party-spaces.js?v=af80fcd3';
-import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=5be9000b';
+import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=d05494b2';
 import { INTERROGATION_FALLBACK } from '../public/js/interrogation-room.js?v=f621c3b9';
 
 const root = join(import.meta.dirname, '..');

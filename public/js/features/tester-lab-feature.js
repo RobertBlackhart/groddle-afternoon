@@ -21,14 +21,15 @@ import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=ed5f7987';
 import { sceneAnim } from '../deco-anim.js?v=4a2182d2';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=4d7fb06c';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=3cf4e033';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=dde1398c';
 import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
 import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
 import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
-import { ownStaffPlaque } from '../staff-plaque.js?v=1e3a9274';
+import { ownStaffPlaque } from '../staff-plaque.js?v=5a70489d';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=692bc129';
 import {
   TESTER_LAB_ARRIVE_SCREEN,
   TESTER_LAB_BOUNDS,
@@ -64,7 +65,7 @@ import {
   testerLabTier,
   testerLabTierInfo,
   testerLabUnlockedTier,
-} from '../tester-lab.js?v=bea35533';
+} from '../tester-lab.js?v=41d27e63';
 
 export const TESTER_LAB_FEATURE_ID = 'tester-lab';
 const HOLD = 'tester_lab';
@@ -371,6 +372,13 @@ function buildHud(engine) {
   gravBadge.className = 'tlab-grav-pill';
   gravBadge.hidden = true;
   gravBadge.dataset.tlabLowGravity = '';
+  const hostEvBtn = document.createElement('button');
+  hostEvBtn.type = 'button';
+  hostEvBtn.className = 'is-ghost';
+  hostEvBtn.dataset.tlabHostEvent = '1';
+  hostEvBtn.textContent = 'Host an Event';
+  hostEvBtn.title = 'Open Host an Event (Lab Beta)';
+  hostEvBtn.addEventListener('click', () => openHostEventPlan(engine));
   const clearanceBtn = document.createElement('button');
   clearanceBtn.type = 'button';
   clearanceBtn.className = 'is-ghost';
@@ -386,9 +394,9 @@ function buildHud(engine) {
     if (inWeirdRoom(engine)) returnFromWeirdRoom(engine);
     else leaveTesterLab(engine);
   });
-  bar.append(dot, img, title, tierBadge, gravBadge, clearanceBtn, leaveBtn);
+  bar.append(dot, img, title, tierBadge, gravBadge, hostEvBtn, clearanceBtn, leaveBtn);
   host.appendChild(bar);
-  hud = { bar, title, tierBadge, gravBadge, clearanceBtn, leaveBtn };
+  hud = { bar, title, tierBadge, gravBadge, hostEvBtn, clearanceBtn, leaveBtn };
 }
 
 function renderHud(engine, now = Date.now()) {
@@ -401,6 +409,7 @@ function renderHud(engine, now = Date.now()) {
     hud.title.textContent = rm ? `Weird Door · ${rm.name}` : 'Weird Door';
     hud.tierBadge.hidden = true;
     hud.gravBadge.hidden = true;
+    if (hud.hostEvBtn) hud.hostEvBtn.hidden = true;
     hud.clearanceBtn.hidden = true;
     hud.leaveBtn.textContent = TESTER_LAB_TEXT.returnToLab;
     hud.leaveBtn.title = TESTER_LAB_TEXT.returnToLabTip;
@@ -409,6 +418,8 @@ function renderHud(engine, now = Date.now()) {
   }
   const tier = testerLabTier(engine);
   const info = testerLabTierInfo(tier);
+  if (hud.hostEvBtn) hud.hostEvBtn.hidden = false;
+  hud.clearanceBtn.hidden = false;
   hud.title.textContent = TESTER_LAB_LABEL;
   hud.tierBadge.hidden = !info;
   if (info) hud.tierBadge.textContent = `${info.short} ${info.label}`;
@@ -527,21 +538,47 @@ export function openTeleporterModal(engine) {
   const tier = testerLabTier(engine);
   const weirdUnlocked = tier >= 4;
   const protoCards = TESTER_LAB_PROTOTYPES.map((p) => {
-    const actions = Array.isArray(p.extraLinks) && p.extraLinks.length
-      ? p.extraLinks.map((lnk, i) => el('a', {
+    let actions;
+    if (p.action === 'host-event') {
+      actions = [
+        el('button', {
+          type: 'button',
+          class: 'tlab-btn primary',
+          'data-tlab-launch-host-event': '1',
+          text: engine?.mode === 'multiplayer' ? 'Host an Event (Live)' : 'Host an Event (Practice)',
+          onclick: () => { closeModal(); openHostEventPlan(engine); },
+        }),
+        engine?.mode === 'multiplayer' ? el('button', {
+          type: 'button',
+          class: 'tlab-btn',
+          text: 'Solo Practice',
+          onclick: () => { closeModal(); openHostEventPlan(engine, { solo: true }); },
+        }) : null,
+        ...(p.extraLinks || []).map((lnk) => el('a', {
+          class: 'tlab-btn',
+          href: lnk.href,
+          target: '_blank',
+          rel: 'noopener',
+          text: lnk.label,
+        })),
+      ].filter(Boolean);
+    } else if (Array.isArray(p.extraLinks) && p.extraLinks.length) {
+      actions = p.extraLinks.map((lnk, i) => el('a', {
         class: `tlab-btn${i === 0 ? ' primary' : ''}`,
         href: lnk.href,
         target: '_blank',
         rel: 'noopener',
         text: lnk.label,
-      }))
-      : [el('a', {
+      }));
+    } else {
+      actions = [el('a', {
         class: 'tlab-btn primary',
         href: p.href,
         target: '_blank',
         rel: 'noopener',
         text: `Launch ${p.name}`,
       })];
+    }
     return el('div', { class: 'tlab-card', 'data-proto-id': p.id }, [
       el('div', { class: 'tlab-card-row' }, [
         el('h3', { text: p.name }),
@@ -551,6 +588,58 @@ export function openTeleporterModal(engine) {
       el('div', { class: 'tlab-actions' }, actions),
     ]);
   });
+
+  const liveEventsBox = el('div', { class: 'tlab-card-list', 'data-tlab-live-events': '1' }, [
+    el('p', { class: 'tlab-lead', text: engine?.mode === 'multiplayer' ? 'Checking live Lab events...' : 'Sign in online to see live tester events, or launch Solo Practice above.' }),
+  ]);
+  if (engine?.mode === 'multiplayer' && engine?.account?.openHostEvents) {
+    Promise.all([
+      engine.account.myHostEvent?.().catch(() => null),
+      engine.account.openHostEvents().catch(() => null),
+    ]).then(([mine, openRes]) => {
+      if (!liveEventsBox.isConnected) return;
+      const nodes = [];
+      if (mine?.active) {
+        const a = mine.active;
+        nodes.push(el('div', { class: 'tlab-card' }, [
+          el('div', { class: 'tlab-card-row' }, [
+            el('h3', { text: `Your event: ${a.title}` }),
+            el('span', { class: 'tlab-tag is-gold', text: a.phase }),
+          ]),
+          el('div', { class: 'tlab-actions' }, [
+            el('button', {
+              type: 'button',
+              class: 'tlab-btn primary',
+              text: 'Return to room',
+              onclick: () => { closeModal(); enterEventRoom(engine, a); },
+            }),
+          ]),
+        ]));
+      }
+      for (const ev of (openRes?.events || [])) {
+        if (mine?.active && ev.id === mine.active.id) continue;
+        nodes.push(el('div', { class: 'tlab-card' }, [
+          el('div', { class: 'tlab-card-row' }, [
+            el('h3', { text: ev.title }),
+            el('span', { class: 'tlab-tag is-blue', text: `${ev.phase} · by ${ev.hostName}` }),
+          ]),
+          ev.message ? el('p', { text: ev.message }) : null,
+          el('div', { class: 'tlab-actions' }, [
+            el('button', {
+              type: 'button',
+              class: 'tlab-btn primary',
+              text: 'View invite',
+              onclick: () => { closeModal(); openGuestInviteCard(engine, ev); },
+            }),
+          ]),
+        ]));
+      }
+      if (!nodes.length) {
+        nodes.push(el('p', { class: 'tlab-lead', text: 'No open Lab events running right now. Start one above!' }));
+      }
+      liveEventsBox.replaceChildren(...nodes);
+    });
+  }
 
   const weirdCards = TESTER_LAB_WEIRD_ROOMS.map((rm) => el('div', { class: 'tlab-card is-weird', 'data-weird-room': rm.tsid }, [
     el('div', { class: 'tlab-card-row' }, [
@@ -581,6 +670,13 @@ export function openTeleporterModal(engine) {
         el('small', { text: 'Opens in a new tab so your session in the Lab stays put.' }),
       ]),
       el('div', { class: 'tlab-card-list' }, protoCards),
+    ]),
+    el('section', { class: 'tlab-group' }, [
+      el('div', { class: 'tlab-group-head' }, [
+        el('h4', { text: "What's On (Lab Events)" }),
+        el('small', { text: 'Live events hosted from The Testers\' Lab.' }),
+      ]),
+      liveEventsBox,
     ]),
     el('section', { class: 'tlab-group', 'data-tlab-weird-section': '1' }, [
       el('div', { class: 'tlab-group-head' }, [

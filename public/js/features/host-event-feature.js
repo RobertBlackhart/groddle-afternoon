@@ -1,0 +1,2142 @@
+/**
+ * Host an Event (Testers' Lab Beta): full client UI, room renderer (Staff Room & Party Hall),
+ * Prep mode decorate tray + slot swapper, Gather/Waiting/Running pills, Guest List, Party ATM,
+ * Invite Cards (#event=<code>), Solo Practice mode, and QA routes (?eventdemo=...).
+ *
+ * Wired into The Testers' Lab (never exposed in public main menu or What's New during beta).
+ */
+
+import { textureFromUrl } from '../textures.js?v=62457266';
+import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=ed5f7987';
+import { INTERROGATION_FALLBACK, INTERROGATION_FLOOR_Y } from '../interrogation-room.js?v=f621c3b9';
+import { PARTY_SPACES } from '../party-spaces.js?v=af80fcd3';
+import { normalizeRadio, radioSeekSec } from '../birthday-party.js?v=2505079e';
+import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=41d27e63';
+import {
+  EVENT_ATM_OPTIONS,
+  EVENT_FILL_OPTIONS,
+  EVENT_HALL_ARRIVE,
+  EVENT_HALL_BOUNDS,
+  EVENT_HALL_FLOOR_Y,
+  EVENT_HALL_SWATCHES,
+  EVENT_HALL_TSID,
+  EVENT_KINDS,
+  EVENT_KIND_MAP,
+  EVENT_LENGTH_OPTIONS,
+  EVENT_MAX_DECOR,
+  EVENT_MAX_TOTAL_MINUTES,
+  EVENT_MIN_GUESTS_MAX,
+  EVENT_MIN_GUESTS_MIN,
+  EVENT_PIECES,
+  EVENT_PREP_HOLD_MS,
+  EVENT_SLOTS,
+  EVENT_SLOT_MAP,
+  EVENT_STAFF_ARRIVE,
+  EVENT_STAFF_BOUNDS,
+  EVENT_STAFF_TSID,
+  EVENT_STYLES,
+  EVENT_STYLE_MAP,
+  EVENT_TRAY_TABS,
+  EVENT_VENUES,
+  HOST_EVENT_FEATURE_ID,
+  HOST_EVENT_TEXT,
+  cleanEventText,
+  defaultEventTitle,
+  eventAtmCost,
+  eventCodeFromHash,
+  eventCost,
+  eventGuestCounts,
+  eventShareUrl,
+  formatEventCountdown,
+  isHostEventStreetTsid,
+  normalizeEventDecor,
+  piecesForSlot,
+  validateEventPlan,
+} from '../host-event.js?v=a4ba795b';
+
+const HOLD = 'host_event';
+const DOOR_CLASS = 'host_event_door';
+const ATM_CLASS = 'host_event_atm';
+const GAME_CLASS = 'host_event_game';
+const GUEST_CLASS = 'host_event_guest';
+
+const PRACTICE_GUESTS = Object.freeze([
+  { id: 9001, name: 'Amp', x: -160, line: 'This room looks great!' },
+  { id: 9002, name: 'Bumbishfish', x: 60, line: 'Love the setup in here!' },
+  { id: 9003, name: 'Lily Linguistic', x: 210, line: 'Such a cozy vibe!' },
+  { id: 9004, name: 'Juju Bandit', x: 340, line: 'Best event in Ur!' },
+]);
+
+let activeEv = null; // live or solo practice event object
+let savedDraft = null; // saved plan & decor on unfilled for "Try again"
+let returnTo = null;
+let leaving = false;
+let mpWired = false;
+let qaStarted = false;
+let hashChecked = false;
+let selectedIdx = -1;
+let undoStack = [];
+let redoStack = [];
+let activeTab = 'Ceiling';
+let radioRecvAt = 0;
+
+let roomLayer = null;
+let decorSprites = [];
+let slotOverlays = [];
+let atmTarget = null;
+let doorTarget = null;
+let gameTargets = [];
+let practiceGuests = [];
+let hud = null;
+let activeModal = null;
+let swapCard = null;
+let guestPopover = null;
+let trayEl = null;
+
+const STYLE = `
+.hev-pill {
+  position: fixed; top: 54px; left: 50%; transform: translateX(-50%);
+  z-index: calc(var(--z-hud, 900) + 14);
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
+  padding: 7px 14px; border-radius: 999px;
+  background: rgba(252, 248, 240, 0.96); color: #2b2333;
+  border: 1px solid rgba(114, 92, 152, 0.28);
+  box-shadow: 0 8px 26px rgba(24, 16, 40, 0.22);
+  font-family: 'Nunito', var(--font-ui, system-ui, sans-serif); font-size: 13px; font-weight: 700;
+  max-width: calc(100vw - 24px);
+}
+.hev-pill[hidden] { display: none; }
+.hev-pill.is-warning { background: #fff1f0; border-color: #d94141; color: #7a1414; }
+.hev-pill .hev-clock {
+  padding: 2px 9px; border-radius: 999px; background: #2b2333; color: #ffd97a;
+  font-variant-numeric: tabular-nums; font-weight: 800; font-size: 12.5px;
+}
+.hev-pill.is-warning .hev-clock { background: #c92a2a; color: #fff; }
+.hev-pill .hev-sub { font-size: 12px; font-weight: 600; color: #635870; }
+.hev-pill button {
+  border: 1px solid rgba(90, 72, 128, 0.25); background: #fff; color: #2b2333;
+  border-radius: 999px; padding: 4px 11px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.hev-pill button:hover:not(:disabled) { background: #f2ecf9; }
+.hev-pill button:disabled { opacity: 0.45; cursor: default; }
+.hev-pill button.primary { background: #6b45b8; border-color: #5b37a3; color: #fff; }
+.hev-pill button.primary:hover { background: #7b54c9; }
+.hev-pill button.danger { color: #b52626; border-color: rgba(181, 38, 38, 0.35); }
+.hev-pill button.danger:hover { background: #ffeded; }
+
+.hev-backdrop {
+  position: fixed; inset: 0; z-index: calc(var(--z-modal, 2000) + 18);
+  background: rgba(16, 12, 24, 0.62); backdrop-filter: blur(3px);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.hev-dialog {
+  width: min(860px, 100%); max-height: min(90vh, 780px);
+  display: flex; flex-direction: column; overflow: hidden;
+  background: #fcf8f0; color: #2b2333; border-radius: 18px;
+  border: 1px solid rgba(114, 92, 152, 0.25);
+  box-shadow: 0 24px 64px rgba(14, 10, 26, 0.45);
+  font-family: 'Nunito', var(--font-ui, system-ui, sans-serif);
+}
+.hev-dialog.is-narrow { width: min(500px, 100%); }
+:root.ui-classic .hev-dialog, .hev-dialog.is-classic {
+  background: #f5efe0; border: 3px solid #6b533b; border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+.hev-head {
+  display: flex; align-items: center; gap: 12px; padding: 14px 18px;
+  border-bottom: 1px solid rgba(114, 92, 152, 0.14);
+}
+.hev-head img { width: 34px; height: 34px; object-fit: contain; }
+.hev-head-txt { flex: 1; min-width: 0; }
+.hev-head h2 { margin: 0; font-size: 19px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+.hev-head p { margin: 2px 0 0; font-size: 13px; color: #635870; }
+.hev-badge {
+  font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+  background: #ebe2ff; color: #5632a8; border: 1px solid #d1bffa;
+}
+.hev-close {
+  border: 1px solid rgba(43, 35, 51, 0.16); background: #fff; color: #3a3044;
+  width: 30px; height: 30px; border-radius: 999px; font-size: 19px; line-height: 1; cursor: pointer;
+}
+.hev-body { padding: 16px 18px; overflow: auto; flex: 1; }
+.hev-plan-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 18px; }
+@media (max-width: 720px) {
+  .hev-plan-grid { grid-template-columns: 1fr; }
+  .hev-backdrop { padding: 0; align-items: flex-end; }
+  .hev-dialog { border-radius: 18px 18px 0 0; max-height: 92vh; }
+}
+.hev-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.hev-label-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; font-weight: 800; color: #3d3348; }
+.hev-label-row small { font-weight: 600; color: #7a6f87; font-size: 11.5px; }
+.hev-input {
+  width: 100%; box-sizing: border-box; padding: 8px 11px; border-radius: 10px;
+  border: 1px solid rgba(90, 72, 128, 0.24); background: #fff; color: #2b2333;
+  font: inherit; font-size: 13.5px; font-weight: 600;
+}
+.hev-input:focus { outline: 2px solid #7b54c9; border-color: #6b45b8; }
+.hev-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+.hev-kind-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
+  border-radius: 999px; border: 1.5px solid rgba(90, 72, 128, 0.2);
+  background: #fff; color: #2b2333; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
+}
+.hev-kind-btn img { width: 18px; height: 18px; object-fit: contain; }
+.hev-kind-btn.is-on { border-color: #6b45b8; background: #efe9ff; color: #4a2894; }
+.hev-note {
+  padding: 10px 12px; border-radius: 11px; background: #f2ebe0; color: #5b4f66;
+  font-size: 12px; line-height: 1.45;
+}
+.hev-style-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.hev-style-card {
+  display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 12px;
+  border: 2px solid rgba(90, 72, 128, 0.16); background: #fff; text-align: left; cursor: pointer;
+}
+.hev-style-card.is-on { border-color: #6b45b8; background: #f5f0ff; }
+.hev-style-thumb {
+  height: 58px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.hev-style-thumb img { max-height: 50px; max-width: 90%; object-fit: contain; }
+.hev-style-card strong { font-size: 12.5px; color: #2b2333; }
+.hev-style-card small { font-size: 11px; color: #6e637a; }
+.hev-length-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+.hev-opt-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px;
+  border-radius: 11px; border: 1.5px solid rgba(90, 72, 128, 0.2); background: #fff;
+  color: #2b2333; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
+}
+.hev-opt-btn small { font-size: 11px; color: #6e637a; font-weight: 700; }
+.hev-opt-btn.is-on { border-color: #6b45b8; background: #efe9ff; color: #4a2894; }
+.hev-stepper { display: inline-flex; align-items: center; gap: 10px; }
+.hev-stepper button {
+  width: 30px; height: 30px; border-radius: 999px; border: 1.5px solid rgba(90, 72, 128, 0.24);
+  background: #fff; font: inherit; font-size: 16px; font-weight: 900; cursor: pointer;
+}
+.hev-stepper strong { min-width: 24px; text-align: center; font-size: 16px; }
+.hev-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hev-radio-card {
+  display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 12px;
+  border: 1.5px solid rgba(90, 72, 128, 0.2); background: #fff; text-align: left; cursor: pointer;
+}
+.hev-radio-card.is-on { border-color: #6b45b8; background: #f3eeff; }
+.hev-radio-card strong { font-size: 13px; color: #2b2333; }
+.hev-radio-card small { font-size: 11.5px; color: #6b6078; line-height: 1.35; }
+.hev-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 12px 18px; border-top: 1px solid rgba(114, 92, 152, 0.14); background: #f7f1e5;
+}
+.hev-foot-total { font-size: 14px; font-weight: 800; color: #2b2333; }
+.hev-foot-actions { display: flex; gap: 8px; }
+.hev-btn {
+  padding: 8px 16px; border-radius: 999px; border: 1.5px solid rgba(90, 72, 128, 0.24);
+  background: #fff; color: #2b2333; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.hev-btn:hover:not(:disabled) { background: #f0eaf7; }
+.hev-btn.primary { background: #6b45b8; border-color: #5b37a3; color: #fff; }
+.hev-btn.primary:hover:not(:disabled) { background: #7b54c9; }
+.hev-btn.danger { background: #fff; border-color: #d64545; color: #b52626; }
+.hev-btn:disabled { opacity: 0.5; cursor: default; }
+.hev-link-btn { background: none; border: 0; color: #6b45b8; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; text-decoration: underline; padding: 0; }
+.hev-err { margin-top: 8px; padding: 8px 11px; border-radius: 9px; background: #ffecec; color: #9c1f1f; font-size: 12.5px; font-weight: 700; }
+
+.hev-all-styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; }
+
+.hev-tray {
+  position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+  z-index: calc(var(--z-hud, 900) + 15);
+  width: min(920px, calc(100vw - 24px));
+  background: rgba(252, 248, 240, 0.97); color: #2b2333;
+  border-radius: 16px; border: 1px solid rgba(114, 92, 152, 0.28);
+  box-shadow: 0 14px 40px rgba(16, 12, 28, 0.34);
+  font-family: 'Nunito', var(--font-ui, system-ui, sans-serif);
+  padding: 10px 14px;
+}
+.hev-tray[hidden] { display: none; }
+.hev-tray-tabs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.hev-tray-tab {
+  border: 0; background: transparent; color: #5b4f68; padding: 4px 10px; border-radius: 999px;
+  font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
+}
+.hev-tray-tab.is-on { background: #6b45b8; color: #fff; }
+.hev-tray-meta { margin-left: auto; font-size: 11.5px; color: #6e637a; font-weight: 700; }
+.hev-tray-items { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.hev-piece-tile {
+  flex: 0 0 88px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 7px 6px; border-radius: 11px; border: 1.5px solid rgba(90, 72, 128, 0.18);
+  background: #fff; cursor: pointer; text-align: center;
+}
+.hev-piece-tile:hover { border-color: #6b45b8; background: #f6f2ff; }
+.hev-piece-tile img { width: 44px; height: 44px; object-fit: contain; }
+.hev-piece-tile span { font-size: 11px; font-weight: 700; color: #2b2333; line-height: 1.2; }
+
+.hev-swap-card {
+  position: fixed; right: 20px; top: 118px; z-index: calc(var(--z-hud, 900) + 17);
+  width: min(360px, calc(100vw - 24px)); max-height: 62vh; overflow: auto;
+  background: #fcf8f0; color: #2b2333; border-radius: 16px;
+  border: 1px solid rgba(114, 92, 152, 0.28);
+  box-shadow: 0 18px 46px rgba(16, 12, 28, 0.36);
+  padding: 13px 15px; font-family: 'Nunito', var(--font-ui, system-ui, sans-serif);
+}
+.hev-swap-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
+.hev-popover {
+  position: fixed; top: 102px; left: 50%; transform: translateX(-50%);
+  z-index: calc(var(--z-hud, 900) + 17);
+  width: min(340px, calc(100vw - 24px)); max-height: 60vh; overflow: auto;
+  background: #fcf8f0; color: #2b2333; border-radius: 16px;
+  border: 1px solid rgba(114, 92, 152, 0.28);
+  box-shadow: 0 16px 42px rgba(16, 12, 28, 0.32);
+  padding: 13px 15px; font-family: 'Nunito', var(--font-ui, system-ui, sans-serif);
+}
+.hev-guest-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 0; border-bottom: 1px solid rgba(90, 72, 128, 0.1); font-size: 13px;
+}
+.hev-guest-row:last-child { border-bottom: 0; }
+.hev-prog-track { height: 8px; border-radius: 999px; background: #e6deef; overflow: hidden; margin: 8px 0; }
+.hev-prog-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6b45b8, #3fa96b); transition: width 0.25s ease; }
+.hev-copy-row { display: flex; gap: 6px; align-items: center; margin: 8px 0; }
+.hev-copy-row input { flex: 1; font-size: 12px; }
+`;
+
+function el(tag, attrs = {}, children = []) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'text') n.textContent = String(v);
+    else if (k === 'class') n.className = String(v);
+    else if (k.startsWith('on') && typeof v === 'function') n.addEventListener(k.slice(2), v);
+    else if (k === 'disabled') n.disabled = Boolean(v);
+    else n.setAttribute(k, String(v));
+  }
+  for (const c of Array.isArray(children) ? children : [children]) {
+    if (c == null) continue;
+    n.append(typeof c === 'string' ? document.createTextNode(c) : c);
+  }
+  return n;
+}
+
+function ensureStyles() {
+  if (typeof document === 'undefined' || document.getElementById('host-event-feature-style')) return;
+  const s = document.createElement('style');
+  s.id = 'host-event-feature-style';
+  s.textContent = STYLE;
+  document.head.appendChild(s);
+}
+
+function isMp(engine) {
+  return engine?.mode === 'multiplayer' && Boolean(engine?.account);
+}
+
+function myUserId(engine) {
+  return Number(engine?.player?.id || engine?.account?.session?.player?.id || 1);
+}
+
+function myPlayerName(engine) {
+  return String(engine?.player?.name || engine?.account?.session?.player?.name || 'Glitch');
+}
+
+function isAdmin(engine) {
+  return Boolean(engine?.player?.isAdmin || engine?.account?.session?.player?.isAdmin);
+}
+
+function canHostNow(engine) {
+  if (!isMp(engine)) return true;
+  return testerLabAllowed(engine) || isAdmin(engine);
+}
+
+function isClassicUi(engine) {
+  if (typeof document === 'undefined') return false;
+  if (String(engine?.param?.('eventui') || '') === 'classic') return true;
+  return document.documentElement.classList.contains('ui-classic');
+}
+
+function isPhoneViewport() {
+  return typeof window !== 'undefined' && window.innerWidth <= 680;
+}
+
+function here(engine) {
+  if (!activeEv) return false;
+  const venue = EVENT_VENUES[activeEv.venue] || EVENT_VENUES.party_hall;
+  return engine?.streetTsid === venue.streetTsid;
+}
+
+function isHost(engine, ev = activeEv) {
+  if (!ev) return false;
+  if (ev.solo) return true;
+  return Number(ev.hostId) === myUserId(engine) || isAdmin(engine);
+}
+
+function isCohost(engine, ev = activeEv) {
+  if (!ev) return false;
+  return Number(ev.cohostId || 0) > 0 && Number(ev.cohostId) === myUserId(engine);
+}
+
+function closeModal() {
+  if (activeModal?.backdrop) activeModal.backdrop.remove();
+  activeModal = null;
+}
+
+function closePopovers() {
+  if (swapCard) { swapCard.remove(); swapCard = null; }
+  if (guestPopover) { guestPopover.remove(); guestPopover = null; }
+}
+
+function openModal(engine, { title, subtitle = '', icon = '', narrow = false, badge = HOST_EVENT_TEXT.labTag, body, footer }) {
+  ensureStyles();
+  closeModal();
+  const backdrop = el('div', { class: 'hev-backdrop', 'data-hev-modal': '1' });
+  const dialog = el('div', {
+    class: `hev-dialog${narrow ? ' is-narrow' : ''}${isClassicUi(engine) ? ' is-classic' : ''}`,
+    role: 'dialog',
+    'aria-modal': 'true',
+  });
+  const head = el('div', { class: 'hev-head' }, [
+    icon ? el('img', { src: icon, alt: '' }) : null,
+    el('div', { class: 'hev-head-txt' }, [
+      el('h2', {}, [
+        el('span', { text: title }),
+        badge ? el('span', { class: 'hev-badge', text: badge }) : null,
+      ]),
+      subtitle ? el('p', { text: subtitle }) : null,
+    ]),
+    el('button', { type: 'button', class: 'hev-close', 'aria-label': 'Close', text: '×', onclick: () => closeModal() }),
+  ]);
+  const bodyWrap = el('div', { class: 'hev-body' }, body);
+  dialog.append(head, bodyWrap);
+  if (footer) dialog.append(footer);
+  backdrop.append(dialog);
+  backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeModal(); });
+  document.body.append(backdrop);
+  activeModal = { backdrop, dialog };
+  return activeModal;
+}
+
+/* ------------------------------------------------------------------ */
+/* Plan Window + Full Style Picker                                    */
+/* ------------------------------------------------------------------ */
+
+export function openHostEventPlan(engine, opts = {}) {
+  if (!canHostNow(engine)) {
+    engine?.toast?.("Host an Event is in Testers' Lab Beta (requires over 25 report points).", 3600);
+    return;
+  }
+  const hostName = myPlayerName(engine);
+  const seed = opts.draft || savedDraft || {};
+  const state = {
+    kind: seed.kind || 'birthday',
+    title: seed.title || defaultEventTitle(seed.kind || 'birthday', hostName, seed.honoreeName || hostName),
+    titleTouched: Boolean(seed.title),
+    honoreeName: seed.honoreeName || hostName,
+    message: seed.message || '',
+    style: seed.style || EVENT_KIND_MAP[seed.kind || 'birthday'].defaultStyle,
+    lengthMinutes: seed.lengthMinutes || 30,
+    minGuests: seed.minGuests || 3,
+    fillMinutes: seed.fillMinutes || 15,
+    invite: seed.invite || 'everyone',
+    decor: seed.decor || null,
+    solo: Boolean(opts.solo || !isMp(engine)),
+    busy: false,
+    error: '',
+  };
+
+  function rerender() {
+    const styleObj = EVENT_STYLE_MAP[state.style] || EVENT_STYLE_MAP.birthday;
+    const venue = EVENT_VENUES[styleObj.venue] || EVENT_VENUES.party_hall;
+    const free = !state.solo && isAdmin(engine);
+    const total = eventCost(state.style, state.lengthMinutes, { free });
+    const balance = Math.max(0, Math.floor(Number(engine?.player?.currants ?? engine?.pc?.currants ?? 0)));
+
+    const kindPills = el('div', { class: 'hev-pills' }, EVENT_KINDS.map((k) => el('button', {
+      type: 'button',
+      class: `hev-kind-btn${state.kind === k.id ? ' is-on' : ''}`,
+      'data-hev-kind': k.id,
+      onclick: () => {
+        state.kind = k.id;
+        state.style = k.defaultStyle;
+        state.decor = null;
+        if (!state.titleTouched) state.title = defaultEventTitle(k.id, hostName, state.honoreeName);
+        rerender();
+      },
+    }, [el('img', { src: k.icon, alt: '' }), el('span', { text: k.label })])));
+
+    const titleInput = el('input', {
+      type: 'text',
+      class: 'hev-input',
+      maxlength: '40',
+      value: state.title,
+      'data-hev-title': '1',
+      oninput: (e) => {
+        state.title = e.target.value;
+        state.titleTouched = true;
+        titleCount.textContent = `${state.title.length} of 40`;
+      },
+    });
+    const titleCount = el('small', { text: `${state.title.length} of 40` });
+
+    const honoreeField = EVENT_KIND_MAP[state.kind]?.asksHonoree
+      ? el('div', { class: 'hev-field' }, [
+        el('div', { class: 'hev-label-row' }, [el('span', { text: 'Whose birthday?' })]),
+        el('input', {
+          type: 'text',
+          class: 'hev-input',
+          maxlength: '32',
+          value: state.honoreeName,
+          oninput: (e) => {
+            state.honoreeName = e.target.value;
+            if (!state.titleTouched) {
+              state.title = defaultEventTitle(state.kind, hostName, state.honoreeName);
+              titleInput.value = state.title;
+              titleCount.textContent = `${state.title.length} of 40`;
+            }
+          },
+        }),
+      ])
+      : null;
+
+    const msgInput = el('input', {
+      type: 'text',
+      class: 'hev-input',
+      maxlength: '140',
+      placeholder: 'Cake at the long table. Bring a friend!',
+      value: state.message,
+      oninput: (e) => { state.message = e.target.value; },
+    });
+
+    const quickIds = ['birthday', 'disco', 'garden'];
+    if (!quickIds.includes(state.style)) quickIds[2] = state.style;
+    const styleStrip = el('div', { class: 'hev-style-strip' }, quickIds.map((sid) => {
+      const s = EVENT_STYLE_MAP[sid];
+      const v = EVENT_VENUES[s.venue];
+      return el('button', {
+        type: 'button',
+        class: `hev-style-card${state.style === sid ? ' is-on' : ''}`,
+        'data-hev-style': sid,
+        onclick: () => { state.style = sid; state.decor = null; rerender(); },
+      }, [
+        el('div', { class: 'hev-style-thumb', style: `background:${s.accent}` }, [el('img', { src: s.thumb, alt: s.label })]),
+        el('strong', { text: s.label }),
+        el('small', { text: `${v.label} · up to ${v.capacity}` }),
+      ]);
+    }));
+
+    const lengthGrid = el('div', { class: 'hev-length-grid' }, EVENT_LENGTH_OPTIONS.map((mins) => {
+      const c = eventCost(state.style, mins, { free });
+      const lbl = mins >= 60 ? `${mins / 60} hour${mins > 60 ? 's' : ''}` : `${mins} min`;
+      return el('button', {
+        type: 'button',
+        class: `hev-opt-btn${state.lengthMinutes === mins ? ' is-on' : ''}`,
+        'data-hev-len': String(mins),
+        onclick: () => { state.lengthMinutes = mins; rerender(); },
+      }, [
+        el('span', { text: lbl }),
+        el('small', { text: free ? 'Free' : `${c.toLocaleString('en-US')} c` }),
+      ]);
+    }));
+
+    const maxGuests = Math.min(EVENT_MIN_GUESTS_MAX, Math.max(1, venue.capacity - 1));
+    state.minGuests = Math.max(EVENT_MIN_GUESTS_MIN, Math.min(maxGuests, state.minGuests));
+    const guestStepper = el('div', { class: 'hev-stepper' }, [
+      el('button', { type: 'button', text: '−', onclick: () => { state.minGuests = Math.max(1, state.minGuests - 1); rerender(); } }),
+      el('strong', { text: String(state.minGuests) }),
+      el('button', { type: 'button', text: '+', onclick: () => { state.minGuests = Math.min(maxGuests, state.minGuests + 1); rerender(); } }),
+      el('span', { style: 'font-size:12px;color:#6e637a', text: 'not counting you' }),
+    ]);
+
+    const fillRow = el('div', { class: 'hev-pills' }, EVENT_FILL_OPTIONS.map((m) => el('button', {
+      type: 'button',
+      class: `hev-kind-btn${state.fillMinutes === m ? ' is-on' : ''}`,
+      text: `${m} min`,
+      onclick: () => { state.fillMinutes = m; rerender(); },
+    })));
+
+    const inviteCards = el('div', { class: 'hev-two' }, [
+      el('button', {
+        type: 'button',
+        class: `hev-radio-card${state.invite === 'everyone' ? ' is-on' : ''}`,
+        onclick: () => { state.invite = 'everyone'; rerender(); },
+      }, [
+        el('strong', { text: 'Everyone' }),
+        el('small', { text: "A line on Global, a card in What's on, and a shareable link" }),
+      ]),
+      el('button', {
+        type: 'button',
+        class: `hev-radio-card${state.invite === 'link' ? ' is-on' : ''}`,
+        onclick: () => { state.invite = 'link'; rerender(); },
+      }, [
+        el('strong', { text: 'Only people with the link' }),
+        el('small', { text: 'Share it in IMs, groups, or with fellow testers' }),
+      ]),
+    ]);
+
+    const leftCol = el('div', {}, [
+      el('div', { class: 'hev-field' }, [
+        el('div', { class: 'hev-label-row' }, [el('span', { text: 'What kind of event?' })]),
+        kindPills,
+      ]),
+      el('div', { class: 'hev-field' }, [
+        el('div', { class: 'hev-label-row' }, [el('span', { text: 'Name' }), titleCount]),
+        titleInput,
+      ]),
+      honoreeField,
+      el('div', { class: 'hev-field' }, [
+        el('div', { class: 'hev-label-row' }, [el('span', { text: 'Message on the invite' }), el('small', { text: 'optional' })]),
+        msgInput,
+      ]),
+      el('div', { class: 'hev-note', text: state.solo ? HOST_EVENT_TEXT.soloPracticeNote : HOST_EVENT_TEXT.unfilledNote }),
+      state.error ? el('div', { class: 'hev-err', text: state.error }) : null,
+    ]);
+
+    const rightCol = el('div', {}, [
+      el('div', { class: 'hev-field' }, [
+        el('div', { class: 'hev-label-row' }, [
+          el('span', { text: 'Style' }),
+          el('button', { type: 'button', class: 'hev-link-btn', text: `See all ${EVENT_STYLES.length} styles`, onclick: () => openStylePicker(engine, state, rerender) }),
+        ]),
+        styleStrip,
+      ]),
+      el('div', { class: 'hev-field' }, [
+        el('div', { class: 'hev-label-row' }, [el('span', { text: 'How long?' }), venue.quoinVenue ? el('small', { text: 'Quoin venue (1.5x)' }) : null]),
+        lengthGrid,
+      ]),
+      el('div', { class: 'hev-two' }, [
+        el('div', { class: 'hev-field' }, [
+          el('div', { class: 'hev-label-row' }, [el('span', { text: 'Guests needed to start' })]),
+          guestStepper,
+        ]),
+        el('div', { class: 'hev-field' }, [
+          el('div', { class: 'hev-label-row' }, [el('span', { text: 'Time to fill' })]),
+          fillRow,
+        ]),
+      ]),
+      el('div', { class: 'hev-field' }, [
+        el('div', { class: 'hev-label-row' }, [el('span', { text: 'Start' })]),
+        el('div', { class: 'hev-pills' }, [
+          el('button', { type: 'button', class: 'hev-kind-btn is-on', text: 'As soon as it fills' }),
+          el('button', { type: 'button', class: 'hev-kind-btn', disabled: true, text: 'At a set time · soon' }),
+        ]),
+      ]),
+      el('div', { class: 'hev-field' }, [
+        el('div', { class: 'hev-label-row' }, [el('span', { text: "Who's invited?" })]),
+        inviteCards,
+      ]),
+    ]);
+
+    const foot = el('div', { class: 'hev-foot' }, [
+      el('div', { class: 'hev-foot-total', text: free ? 'Total: Free (Admin)' : `Total: ${total.toLocaleString('en-US')} currants · You have ${balance.toLocaleString('en-US')}` }),
+      el('div', { class: 'hev-foot-actions' }, [
+        el('button', { type: 'button', class: 'hev-btn', text: 'Cancel', onclick: () => closeModal() }),
+        el('button', {
+          type: 'button',
+          class: 'hev-btn primary',
+          disabled: state.busy,
+          'data-hev-submit': '1',
+          text: state.busy ? 'Setting up...' : state.solo ? 'Start practice & decorate room' : (free ? 'Get the room ready' : 'Pay and get the room ready'),
+          onclick: async () => {
+            const check = validateEventPlan(state, { free });
+            if (!check.ok) { state.error = check.error; rerender(); return; }
+            if (!free && balance < check.plan.cost) {
+              state.error = `You need ${check.plan.cost.toLocaleString('en-US')} currants (you have ${balance.toLocaleString('en-US')}).`;
+              rerender();
+              return;
+            }
+            state.busy = true;
+            state.error = '';
+            rerender();
+            try {
+              if (state.solo) {
+                startSoloPractice(engine, check.plan);
+                closeModal();
+              } else {
+                const res = await engine.account.createHostEvent(check.plan);
+                const ev = normalizeRemoteEvent(res.event);
+                activeEv = ev;
+                savedDraft = null;
+                closeModal();
+                enterEventRoom(engine, ev);
+              }
+            } catch (err) {
+              state.busy = false;
+              state.error = String(err?.message || 'Could not create the event right now.');
+              rerender();
+            }
+          },
+        }),
+      ]),
+    ]);
+
+    openModal(engine, {
+      title: HOST_EVENT_TEXT.planTitle,
+      subtitle: HOST_EVENT_TEXT.planLead,
+      icon: 'assets/sprites/icons/party_pack_mazzala_gala@3x.webp',
+      body: el('div', { class: 'hev-plan-grid' }, [leftCol, rightCol]),
+      footer: foot,
+    });
+  }
+
+  rerender();
+}
+
+function openStylePicker(engine, state, onBack) {
+  let picked = state.style;
+  function draw() {
+    const cards = EVENT_STYLES.map((s) => {
+      const v = EVENT_VENUES[s.venue];
+      return el('button', {
+        type: 'button',
+        class: `hev-style-card${picked === s.id ? ' is-on' : ''}`,
+        onclick: () => { picked = s.id; draw(); },
+      }, [
+        el('div', { class: 'hev-style-thumb', style: `background:${s.accent}` }, [el('img', { src: s.thumb, alt: s.label })]),
+        el('strong', { text: s.label }),
+        el('small', { text: `${v.label} · up to ${v.capacity}${v.quoinVenue ? ' · 1.5x' : ''}` }),
+        el('small', { style: 'margin-top:3px;line-height:1.3', text: s.summary }),
+      ]);
+    });
+    openModal(engine, {
+      title: 'Choose a room style',
+      subtitle: 'Six customisable rooms plus all eight classic Glitch party spaces.',
+      icon: EVENT_STYLE_MAP[picked]?.thumb,
+      body: el('div', { class: 'hev-all-styles' }, cards),
+      footer: el('div', { class: 'hev-foot' }, [
+        el('div', { class: 'hev-foot-total', text: `${EVENT_STYLE_MAP[picked]?.label || ''} · ${EVENT_VENUES[EVENT_STYLE_MAP[picked]?.venue]?.label || ''}` }),
+        el('div', { class: 'hev-foot-actions' }, [
+          el('button', { type: 'button', class: 'hev-btn', text: 'Back', onclick: () => onBack() }),
+          el('button', {
+            type: 'button',
+            class: 'hev-btn primary',
+            text: 'Use this style',
+            onclick: () => {
+              state.style = picked;
+              state.decor = null;
+              onBack();
+            },
+          }),
+        ]),
+      ]),
+    });
+  }
+  draw();
+}
+
+/* ------------------------------------------------------------------ */
+/* Event State Normalization & Solo Practice                          */
+/* ------------------------------------------------------------------ */
+
+function normalizeRemoteEvent(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const styleId = EVENT_STYLE_MAP[raw.style] ? raw.style : 'birthday';
+  const style = EVENT_STYLE_MAP[styleId];
+  const venue = EVENT_VENUES[raw.venue] ? raw.venue : style.venue;
+  return {
+    id: Number(raw.id || 0),
+    code: String(raw.code || '').toUpperCase(),
+    street: String(raw.street || ''),
+    hostId: Number(raw.hostId || 0),
+    hostName: String(raw.hostName || 'Glitch'),
+    honoreeName: String(raw.honoreeName || ''),
+    kind: String(raw.kind || 'together'),
+    title: String(raw.title || 'Event'),
+    message: String(raw.message || ''),
+    style: styleId,
+    venue,
+    capacity: Number(raw.capacity || EVENT_VENUES[venue]?.capacity || 30),
+    minGuests: Number(raw.minGuests || raw.need || 3),
+    lengthSeconds: Number(raw.lengthSeconds || 1800),
+    addedSeconds: Number(raw.addedSeconds || 0),
+    fillSeconds: Number(raw.fillSeconds || 900),
+    invite: raw.invite === 'link' ? 'link' : 'everyone',
+    phase: String(raw.phase || 'prep'),
+    cost: Number(raw.cost || 0),
+    cohostId: Number(raw.cohostId || 0),
+    guests: Array.isArray(raw.guests) ? raw.guests : [],
+    coming: Array.isArray(raw.coming) ? raw.coming : [],
+    decor: normalizeEventDecor(raw.decor, styleId),
+    prepUntil: Number(raw.prepUntil || (Date.now() + EVENT_PREP_HOLD_MS)),
+    fillUntil: Number(raw.fillUntil || 0),
+    startedAt: Number(raw.startedAt || 0),
+    endsAt: Number(raw.endsAt || 0),
+    radio: normalizeRadio(raw.radio),
+    solo: Boolean(raw.solo),
+  };
+}
+
+function startSoloPractice(engine, plan) {
+  if (engine?.pc && plan.cost > 0) {
+    engine.pc.currants = Math.max(0, Number(engine.pc.currants || 0) - plan.cost);
+  }
+  const now = Date.now();
+  activeEv = normalizeRemoteEvent({
+    id: Math.floor(now / 1000),
+    code: 'SOLO' + String(now).slice(-4),
+    street: `PARTY_EV_SOLO_${String(now).slice(-6)}`,
+    hostId: myUserId(engine),
+    hostName: myPlayerName(engine),
+    honoreeName: plan.honoreeName,
+    kind: plan.kind,
+    title: plan.title,
+    message: plan.message,
+    style: plan.style,
+    venue: plan.venue,
+    capacity: plan.capacity,
+    minGuests: plan.minGuests,
+    lengthSeconds: plan.lengthMinutes * 60,
+    fillSeconds: plan.fillMinutes * 60,
+    invite: plan.invite,
+    phase: 'prep',
+    cost: plan.cost,
+    decor: plan.decor,
+    prepUntil: now + EVENT_PREP_HOLD_MS,
+    guests: [{ id: myUserId(engine), name: myPlayerName(engine), host: true }],
+    coming: [],
+    solo: true,
+  });
+  undoStack = [];
+  redoStack = [];
+  enterEventRoom(engine, activeEv);
+}
+
+/* ------------------------------------------------------------------ */
+/* Entering / Leaving Event Rooms                                     */
+/* ------------------------------------------------------------------ */
+
+function rememberReturn(engine) {
+  if (here(engine) || !engine?.streetTsid) return;
+  returnTo = {
+    tsid: engine.streetTsid,
+    x: Math.round(engine.player?.x || 0),
+    y: Math.round(engine.player?.y || 0),
+  };
+}
+
+export async function enterEventRoom(engine, ev) {
+  if (!ev) return;
+  activeEv = ev;
+  rememberReturn(engine);
+  const venue = EVENT_VENUES[ev.venue] || EVENT_VENUES.party_hall;
+  const b = venue.id === 'staff_room' ? EVENT_STAFF_BOUNDS : venue.id === 'party_hall' ? EVENT_HALL_BOUNDS : PARTY_SPACES[venue.id]?.bounds || { l: 0, t: 0 };
+  const arrive = venue.id === 'staff_room' ? EVENT_STAFF_ARRIVE
+    : venue.id === 'party_hall' ? EVENT_HALL_ARRIVE
+      : PARTY_SPACES[venue.id]?.exit || { x: 0, y: -120 };
+  if (isMp(engine) && !ev.solo) {
+    engine.realtime?.send?.({ t: 'event_enter', id: ev.id, code: ev.code });
+  }
+  await engine.enter?.(venue.streetTsid, {
+    spawnX: arrive.x - b.l,
+    spawnY: arrive.y - b.t,
+    bypassFeatureGates: true,
+    teleport: true,
+  });
+}
+
+async function leaveEventRoom(engine, why = 'left') {
+  if (leaving) return;
+  leaving = true;
+  closePopovers();
+  hideTray();
+  if (activeEv && isMp(engine) && !activeEv.solo) {
+    engine.realtime?.send?.({ t: 'event_leave', id: activeEv.id });
+  }
+  if (engine.instanceHold === HOLD) engine.instanceHold = null;
+  const back = returnTo || INTERROGATION_FALLBACK;
+  const spot = Number.isFinite(back.x) && Number.isFinite(back.y) ? { spawnX: back.x, spawnY: back.y } : {};
+  let arrived = await engine.enter?.(back.tsid, { ...spot, bypassFeatureGates: true, teleport: true });
+  if (arrived === false && back.tsid !== INTERROGATION_FALLBACK.tsid) {
+    await engine.enter?.(INTERROGATION_FALLBACK.tsid, { bypassFeatureGates: true, teleport: true });
+  }
+  setTimeout(() => { leaving = false; }, 500);
+  if (why === 'left') engine.toast?.('Left the event. You can come right back while it is running.', 3200);
+}
+
+/* ------------------------------------------------------------------ */
+/* Room Shell, CC0 Decor Rendering & Prep Slot Swapper                */
+/* ------------------------------------------------------------------ */
+
+function clearRoomViews(engine) {
+  if (roomLayer) {
+    roomLayer.parent?.removeChild(roomLayer);
+    roomLayer.destroy?.({ children: true });
+    roomLayer = null;
+  }
+  decorSprites = [];
+  slotOverlays = [];
+  if (atmTarget) { engine?.unregister?.(atmTarget); atmTarget = null; }
+  if (doorTarget) { engine?.unregister?.(doorTarget); doorTarget = null; }
+  for (const t of gameTargets) engine?.unregister?.(t);
+  gameTargets = [];
+  for (const g of practiceGuests) {
+    if (g.target) engine?.unregister?.(g.target);
+    g.view?.parent?.removeChild(g.view);
+  }
+  practiceGuests = [];
+  closePopovers();
+}
+
+function piecePosition(pieceDef, row, venueId) {
+  const b = venueId === 'staff_room' ? EVENT_STAFF_BOUNDS : EVENT_HALL_BOUNDS;
+  const floorY = venueId === 'staff_room' ? INTERROGATION_FLOOR_Y : EVENT_HALL_FLOOR_Y;
+  const sx = row.x - b.l;
+  const floorSY = floorY - b.t;
+  const ceilingTopSY = venueId === 'staff_room' ? floorSY - 540 : floorSY - 430;
+  switch (row.slot) {
+    case 'ceiling_center':
+    case 'ceiling_side':
+      return { x: sx, y: ceilingTopSY, anchorY: 0, z: 40 };
+    case 'banner':
+      return { x: sx, y: floorSY - 320, anchorY: 0.5, z: 18 };
+    case 'wall':
+      return { x: sx, y: floorSY - 210, anchorY: 0.5, z: 22 };
+    case 'floor':
+      return { x: sx, y: pieceDef.isRug ? floorSY + 10 : floorSY, anchorY: 1, z: pieceDef.isRug ? 12 : 30 };
+    case 'table':
+      return { x: sx, y: floorSY, anchorY: 1, z: 26 };
+    case 'tabletop':
+      return { x: sx, y: floorSY - 84, anchorY: 1, z: 32 };
+    case 'seat':
+      return { x: sx, y: floorSY + 2, anchorY: 1, z: 28 };
+    case 'game':
+      return { x: sx, y: floorSY, anchorY: 1, z: 34 };
+    default:
+      return { x: sx, y: floorSY, anchorY: 1, z: 25 };
+  }
+}
+
+function drawRoomShell(engine, PIXI, ev) {
+  const venueId = ev.venue;
+  const b = venueId === 'staff_room' ? EVENT_STAFF_BOUNDS : EVENT_HALL_BOUNDS;
+  const W = b.r - b.l;
+  const H = b.b - b.t;
+  const floorY = (venueId === 'staff_room' ? INTERROGATION_FLOOR_Y : EVENT_HALL_FLOOR_Y) - b.t;
+
+  const bg = new PIXI.Graphics();
+  bg.zIndex = 1;
+  if (venueId === 'party_hall') {
+    const sw = ev.decor?.swatches || { wall: 'cream_stripes', floor: 'oak_planks', ceiling: 'warm_plaster' };
+    const wallMeta = EVENT_HALL_SWATCHES.wall.find((s) => s.id === sw.wall) || EVENT_HALL_SWATCHES.wall[1];
+    const floorMeta = EVENT_HALL_SWATCHES.floor.find((s) => s.id === sw.floor) || EVENT_HALL_SWATCHES.floor[2];
+    const ceilMeta = EVENT_HALL_SWATCHES.ceiling.find((s) => s.id === sw.ceiling) || EVENT_HALL_SWATCHES.ceiling[1];
+
+    const wallTop = floorY - 435;
+    bg.rect(0, 0, W, H).fill({ color: 0x0c0f16, alpha: 1 });
+    bg.rect(44, wallTop - 48, W - 88, 52).fill({ color: ceilMeta.color, alpha: 1 });
+    bg.rect(44, wallTop, W - 88, floorY - wallTop).fill({ color: wallMeta.color, alpha: 1 });
+    for (let x = 44; x < W - 44; x += 150) {
+      bg.rect(x, wallTop, 74, floorY - wallTop).fill({ color: wallMeta.accent, alpha: 0.42 });
+    }
+    bg.rect(44, floorY - 22, W - 88, 22).fill({ color: 0x2a201b, alpha: 0.65 });
+    bg.rect(44, floorY, W - 88, 74).fill({ color: floorMeta.color, alpha: 1 });
+    for (let x = 44; x < W - 44; x += 90) {
+      bg.rect(x, floorY, 2, 74).fill({ color: floorMeta.plank, alpha: 0.5 });
+    }
+    bg.rect(44, wallTop - 48, W - 88, floorY - wallTop + 122).stroke({ color: 0x3b2c22, width: 12, alpha: 1 });
+  } else if (venueId === 'staff_room') {
+    bg.rect(24, floorY - 480, W - 48, 480).fill({ color: 0x1b1524, alpha: 0.85 });
+    bg.rect(24, floorY, W - 48, 66).fill({ color: 0x2d211b, alpha: 1 });
+    bg.ellipse(W / 2, floorY - 220, 340, 220).fill({ color: 0xffd280, alpha: 0.08 });
+  }
+  roomLayer.addChild(bg);
+}
+
+function makeRoomHitbox(engine, PIXI, { classId, label, subtitle, x, y, w, h, state = null }) {
+  const box = new PIXI.Container();
+  box.x = x;
+  box.y = y;
+  box.zIndex = 48;
+  box._worldHitW = w;
+  box._worldHitH = h;
+  box.hitArea = new PIXI.Rectangle(-w / 2, -h, w, h);
+  box.eventMode = 'static';
+  box.cursor = 'pointer';
+  roomLayer.addChild(box);
+  return engine.register?.({
+    classId,
+    featureId: HOST_EVENT_FEATURE_ID,
+    label,
+    subtitle,
+    sprite: box,
+    ...(state ? { state } : {}),
+  }) || null;
+}
+
+function drawRoomDecor(engine) {
+  const PIXI = engine?.PIXI || globalThis.PIXI;
+  const parent = engine?.entityLayer;
+  if (!PIXI || !parent || !activeEv || !here(engine)) return;
+  clearRoomViews(engine);
+
+  roomLayer = new PIXI.Container();
+  roomLayer.sortableChildren = true;
+  roomLayer.zIndex = 2;
+  parent.addChild(roomLayer);
+
+  const ev = activeEv;
+  const venueId = ev.venue;
+  if (venueId === 'staff_room' || venueId === 'party_hall') {
+    drawRoomShell(engine, PIXI, ev);
+  }
+
+  const b = venueId === 'staff_room' ? EVENT_STAFF_BOUNDS : EVENT_HALL_BOUNDS;
+  const floorY = (venueId === 'staff_room' ? INTERROGATION_FLOOR_Y : EVENT_HALL_FLOOR_Y) - b.t;
+  const prepMode = ev.phase === 'prep' && isHost(engine, ev);
+
+  // Draw all decor pieces
+  const pieces = ev.decor?.pieces || [];
+  pieces.forEach((row, idx) => {
+    const def = EVENT_PIECES[row.piece];
+    if (!def) return;
+    if (def.isGame === 'radio' && !prepMode) return;
+
+    const pos = piecePosition(def, row, venueId);
+    const holder = new PIXI.Container();
+    holder.x = pos.x;
+    holder.y = pos.y;
+    holder.zIndex = pos.z;
+
+    if (def.isSign) {
+      const sp = new PIXI.Sprite(textureFromUrl(def.art));
+      sp.anchor.set(0.5, 0.5);
+      sp.width = def.w;
+      sp.height = def.h;
+      holder.addChild(sp);
+      const txt = new PIXI.Text({
+        text: ev.title || 'Event',
+        style: {
+          fontFamily: 'Nunito, sans-serif',
+          fontSize: 28,
+          fontWeight: '900',
+          fill: '#fff6d8',
+          stroke: { color: '#3a2212', width: 5 },
+          align: 'center',
+        },
+      });
+      txt.anchor.set(0.5, 0.5);
+      txt.y = -4;
+      holder.addChild(txt);
+      if (ev.message) {
+        const sub = new PIXI.Text({
+          text: ev.message,
+          style: {
+            fontFamily: 'Nunito, sans-serif',
+            fontSize: 15,
+            fontWeight: '700',
+            fill: '#f4e8ff',
+            stroke: { color: '#160f24', width: 4 },
+            align: 'center',
+          },
+        });
+        sub.anchor.set(0.5, 0);
+        sub.y = def.h / 2 + 6;
+        holder.addChild(sub);
+      }
+    } else {
+      const sp = new PIXI.Sprite(textureFromUrl(def.art));
+      sp.anchor.set(0.5, pos.anchorY);
+      sp.width = def.w;
+      sp.height = def.h;
+      holder.addChild(sp);
+      if (def.id === 'disco_ball') {
+        const glow = new PIXI.Graphics();
+        glow.circle(0, def.h * 0.72, 78).fill({ color: 0xa4e2ff, alpha: 0.14 });
+        holder.addChildAt(glow, 0);
+      }
+    }
+
+    if (prepMode) {
+      const box = new PIXI.Graphics();
+      const topY = pos.anchorY === 0 ? 0 : pos.anchorY === 0.5 ? -def.h / 2 : -def.h;
+      const isSel = idx === selectedIdx;
+      box.roundRect(-def.w / 2 - 6, topY - 4, def.w + 12, def.h + 8, 10)
+        .fill({ color: 0xffd97a, alpha: isSel ? 0.14 : 0.04 })
+        .stroke({ color: isSel ? 0xffd97a : 0xffe8a3, width: isSel ? 3 : 2, alpha: isSel ? 0.98 : 0.65 });
+      holder.addChild(box);
+      holder.eventMode = 'static';
+      holder.cursor = 'pointer';
+      holder.on('pointertap', () => {
+        selectedIdx = idx;
+        drawRoomDecor(engine);
+        openSwapCard(engine, idx);
+      });
+      slotOverlays.push(holder);
+    }
+
+    roomLayer.addChild(holder);
+    decorSprites.push({ holder, def, row, idx, baseX: pos.x });
+
+    if (!prepMode && (def.isGame === 'race' || def.isGame === 'crowns')) {
+      const gt = makeRoomHitbox(engine, PIXI, {
+        classId: GAME_CLASS,
+        label: def.label,
+        subtitle: def.desc,
+        x: pos.x,
+        y: pos.y,
+        w: def.w,
+        h: def.h,
+        state: { game: def.isGame },
+      });
+      if (gt) gameTargets.push(gt);
+    }
+  });
+
+  // Exit door target
+  const doorX = (venueId === 'staff_room' ? -380 : -740) - b.l;
+  doorTarget = makeRoomHitbox(engine, PIXI, {
+    classId: DOOR_CLASS,
+    label: 'Exit Door',
+    subtitle: 'Leave event',
+    x: doorX,
+    y: floorY,
+    w: 112,
+    h: 222,
+  });
+
+  // Party ATM near the door (for Staff Room & Party Hall)
+  if (venueId === 'staff_room' || venueId === 'party_hall') {
+    const atmX = doorX + 128;
+    const atmSp = new PIXI.Sprite(textureFromUrl('assets/sprites/parties/party_atm@3x.webp'));
+    anchorBottomCentre(atmSp, 'deco');
+    atmSp.width = 90;
+    atmSp.height = 126;
+    atmSp.x = atmX;
+    atmSp.y = floorY;
+    atmSp.zIndex = 36;
+    roomLayer.addChild(atmSp);
+    atmTarget = makeRoomHitbox(engine, PIXI, {
+      classId: ATM_CLASS,
+      label: HOST_EVENT_TEXT.atmTitle,
+      subtitle: ev.phase === 'running' ? 'Extend the party timer' : 'Opens once the party starts',
+      x: atmX,
+      y: floorY,
+      w: 90,
+      h: 126,
+    });
+  }
+
+  if (ev.solo && (ev.phase === 'gathering' || ev.phase === 'running')) {
+    spawnSoloPracticeGuests(engine, PIXI, floorY, b);
+  }
+}
+
+function spawnSoloPracticeGuests(engine, PIXI, floorY, b) {
+  const count = activeEv.phase === 'running' ? Math.min(PRACTICE_GUESTS.length, Math.max(activeEv.minGuests, 3)) : Math.max(0, (activeEv.guests?.length || 1) - 1);
+  for (let i = 0; i < count; i++) {
+    const g = PRACTICE_GUESTS[i];
+    if (!g) break;
+    const sp = new PIXI.Sprite(textureFromUrl('assets/sprites/icons/cubimal_batterfly@3x.webp'));
+    anchorBottomCentre(sp, 'deco');
+    sp.width = 64;
+    sp.height = 64;
+    sp.x = g.x - b.l;
+    sp.y = floorY;
+    sp.zIndex = 45;
+    const lbl = new PIXI.Text({
+      text: g.name,
+      style: {
+        fontFamily: 'Nunito, sans-serif',
+        fontSize: 13,
+        fontWeight: '800',
+        fill: '#ffffff',
+        stroke: { color: '#161122', width: 4 },
+      },
+    });
+    lbl.anchor.set(0.5, 0);
+    lbl.y = 4;
+    sp.addChild(lbl);
+    roomLayer.addChild(sp);
+    const target = makeRoomHitbox(engine, PIXI, {
+      classId: GUEST_CLASS,
+      label: g.name,
+      subtitle: 'Practice guest',
+      x: sp.x,
+      y: floorY,
+      w: 64,
+      h: 72,
+      state: { line: g.line },
+    });
+    practiceGuests.push({ ...g, view: sp, target });
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Prep Mode: Undo/Redo, Party Kit Tray & Slot Swap Card              */
+/* ------------------------------------------------------------------ */
+
+function pushUndo() {
+  if (!activeEv) return;
+  undoStack.push(JSON.stringify(activeEv.decor));
+  if (undoStack.length > 30) undoStack.shift();
+  redoStack = [];
+}
+
+async function commitDecor(engine) {
+  if (!activeEv) return;
+  drawRoomDecor(engine);
+  renderTray(engine);
+  renderHud(engine);
+  if (isMp(engine) && !activeEv.solo && activeEv.phase === 'prep') {
+    try {
+      await engine.account.updateHostEvent(activeEv.id, {
+        title: activeEv.title,
+        message: activeEv.message,
+        decor: activeEv.decor,
+      });
+    } catch { /* non-blocking during drag/swap */ }
+  }
+}
+
+function undoDecor(engine) {
+  if (!undoStack.length || !activeEv) return;
+  redoStack.push(JSON.stringify(activeEv.decor));
+  activeEv.decor = JSON.parse(undoStack.pop());
+  selectedIdx = -1;
+  closePopovers();
+  commitDecor(engine);
+}
+
+function redoDecor(engine) {
+  if (!redoStack.length || !activeEv) return;
+  undoStack.push(JSON.stringify(activeEv.decor));
+  activeEv.decor = JSON.parse(redoStack.pop());
+  selectedIdx = -1;
+  closePopovers();
+  commitDecor(engine);
+}
+
+function openSwapCard(engine, idx) {
+  closePopovers();
+  if (!activeEv || activeEv.phase !== 'prep') return;
+  const row = activeEv.decor?.pieces?.[idx];
+  if (!row) return;
+  const slotDef = EVENT_SLOT_MAP[row.slot];
+  const curDef = EVENT_PIECES[row.piece];
+  const choices = piecesForSlot(row.slot);
+
+  swapCard = el('div', { class: 'hev-swap-card', 'data-hev-swap': row.slot }, [
+    el('div', { class: 'hev-label-row' }, [
+      el('span', { style: 'text-transform:uppercase;letter-spacing:0.04em;color:#6b45b8', text: `${slotDef?.tab || ''} · ${slotDef?.label || ''}` }),
+      el('button', { type: 'button', class: 'hev-close', text: '×', onclick: () => { selectedIdx = -1; closePopovers(); drawRoomDecor(engine); } }),
+    ]),
+    el('strong', { style: 'font-size:16px;display:block;margin-top:2px', text: curDef?.label || '' }),
+    el('p', { style: 'margin:2px 0 6px;font-size:12px;color:#635870', text: curDef?.desc || '' }),
+    el('div', { class: 'hev-swap-grid' }, choices.map((c) => el('button', {
+      type: 'button',
+      class: 'hev-piece-tile',
+      style: c.id === row.piece ? 'border-color:#6b45b8;background:#efe9ff' : '',
+      onclick: () => {
+        pushUndo();
+        activeEv.decor.pieces[idx] = { ...row, piece: c.id };
+        commitDecor(engine);
+        openSwapCard(engine, idx);
+      },
+    }, [
+      el('img', { src: c.art, alt: c.label }),
+      el('span', { text: c.label }),
+    ]))),
+    el('div', { class: 'hev-pills', style: 'justify-content:space-between;margin-top:8px' }, [
+      el('div', { class: 'hev-pills' }, [
+        el('button', { type: 'button', class: 'hev-btn', style: 'padding:5px 10px', text: '← Move', onclick: () => { pushUndo(); row.x -= 40; commitDecor(engine); } }),
+        el('button', { type: 'button', class: 'hev-btn', style: 'padding:5px 10px', text: 'Move →', onclick: () => { pushUndo(); row.x += 40; commitDecor(engine); } }),
+      ]),
+      el('button', {
+        type: 'button',
+        class: 'hev-btn danger',
+        style: 'padding:5px 10px',
+        text: 'Remove',
+        onclick: () => {
+          pushUndo();
+          activeEv.decor.pieces.splice(idx, 1);
+          selectedIdx = -1;
+          closePopovers();
+          commitDecor(engine);
+        },
+      }),
+    ]),
+  ]);
+  document.body.append(swapCard);
+}
+
+function hideTray() {
+  if (trayEl) trayEl.hidden = true;
+}
+
+function renderTray(engine) {
+  if (typeof document === 'undefined') return;
+  const show = Boolean(activeEv && here(engine) && activeEv.phase === 'prep' && isHost(engine, activeEv));
+  if (!show) {
+    hideTray();
+    return;
+  }
+  ensureStyles();
+  if (!trayEl || !trayEl.isConnected) {
+    trayEl = el('section', { class: 'hev-tray', 'data-hev-tray': '1' });
+    document.body.append(trayEl);
+  }
+  trayEl.hidden = false;
+
+  if (isPhoneViewport()) {
+    trayEl.replaceChildren(
+      el('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap' }, [
+        el('span', { style: 'font-size:12.5px;font-weight:700', text: HOST_EVENT_TEXT.prepPhoneNote }),
+        el('button', { type: 'button', class: 'hev-btn primary', text: 'Send invites', onclick: () => triggerSendInvites(engine) }),
+      ])
+    );
+    return;
+  }
+
+  const count = activeEv.decor?.pieces?.length || 0;
+  const tabs = el('div', { class: 'hev-tray-tabs' }, [
+    ...EVENT_TRAY_TABS.map((t) => el('button', {
+      type: 'button',
+      class: `hev-tray-tab${activeTab === t ? ' is-on' : ''}`,
+      text: t,
+      onclick: () => { activeTab = t; renderTray(engine); },
+    })),
+    el('span', { class: 'hev-tray-meta', text: `${count} of ${EVENT_MAX_DECOR} pieces · click a dashed spot to swap or move` }),
+  ]);
+
+  const itemsWrap = el('div', { class: 'hev-tray-items' });
+  if (activeTab === 'Style') {
+    if (activeEv.venue === 'party_hall' && activeEv.decor?.swatches) {
+      for (const group of ['wall', 'floor', 'ceiling']) {
+        for (const sw of EVENT_HALL_SWATCHES[group]) {
+          const on = activeEv.decor.swatches[group] === sw.id;
+          itemsWrap.append(el('button', {
+            type: 'button',
+            class: 'hev-piece-tile',
+            style: on ? 'border-color:#6b45b8;background:#efe9ff' : '',
+            onclick: () => {
+              pushUndo();
+              activeEv.decor.swatches[group] = sw.id;
+              commitDecor(engine);
+            },
+          }, [
+            el('div', { style: `width:40px;height:40px;border-radius:8px;background:#${sw.color.toString(16).padStart(6, '0')};border:1px solid rgba(0,0,0,0.2)` }),
+            el('span', { text: `${group[0].toUpperCase() + group.slice(1)}: ${sw.label}` }),
+          ]));
+        }
+      }
+    } else {
+      itemsWrap.append(el('span', { style: 'font-size:12.5px;color:#635870;padding:8px', text: 'Switch Ceiling, Banner, Tables, Walls, Floor, Seats, or Games tabs to customize every slot.' }));
+    }
+  } else {
+    const matchingSlots = EVENT_SLOTS.filter((s) => s.tab === activeTab).map((s) => s.id);
+    const seen = new Set();
+    for (const sid of matchingSlots) {
+      for (const p of piecesForSlot(sid)) {
+        if (seen.has(p.id)) continue;
+        seen.add(p.id);
+        itemsWrap.append(el('button', {
+          type: 'button',
+          class: 'hev-piece-tile',
+          onclick: () => {
+            if (!activeEv) return;
+            const list = activeEv.decor.pieces;
+            const slotId = matchingSlots.includes(p.slot) ? p.slot : sid;
+            const slotDef = EVENT_SLOT_MAP[slotId];
+            pushUndo();
+            const existing = list.map((r, i) => (r.slot === slotId ? i : -1)).filter((i) => i >= 0);
+            if (slotDef.max === 1 && existing.length >= 1) {
+              list[existing[0]] = { ...list[existing[0]], piece: p.id };
+              selectedIdx = existing[0];
+            } else if (existing.length < slotDef.max && list.length < EVENT_MAX_DECOR) {
+              const offset = ((existing.length % 2 === 0 ? 1 : -1) * Math.ceil(existing.length / 2)) * 140;
+              list.push({ slot: slotId, piece: p.id, x: offset });
+              selectedIdx = list.length - 1;
+            } else {
+              engine.toast?.(`Maximum ${slotDef.max} ${slotDef.label.toLowerCase()} reached. Click one in the room to swap or remove it.`, 3000);
+              return;
+            }
+            commitDecor(engine);
+          },
+        }, [
+          el('img', { src: p.art, alt: p.label }),
+          el('span', { text: p.label }),
+        ]));
+      }
+    }
+  }
+  trayEl.replaceChildren(tabs, itemsWrap);
+}
+
+/* ------------------------------------------------------------------ */
+/* Invite, Cancel, Guest List, Party ATM, Moment Cards                */
+/* ------------------------------------------------------------------ */
+
+async function triggerSendInvites(engine) {
+  if (!activeEv || activeEv.phase !== 'prep') return;
+  closePopovers();
+  hideTray();
+  if (activeEv.solo) {
+    activeEv.phase = 'gathering';
+    activeEv.fillUntil = Date.now() + activeEv.fillSeconds * 1000;
+    drawRoomDecor(engine);
+    renderHud(engine);
+    openHostLinkCard(engine, activeEv);
+    return;
+  }
+  try {
+    await engine.account.updateHostEvent(activeEv.id, {
+      title: activeEv.title,
+      message: activeEv.message,
+      decor: activeEv.decor,
+    });
+    const res = await engine.account.inviteHostEvent(activeEv.id, { invite: activeEv.invite });
+    if (res?.event) activeEv = normalizeRemoteEvent(res.event);
+    else activeEv.phase = 'gathering';
+    if (!activeEv.fillUntil) activeEv.fillUntil = Date.now() + activeEv.fillSeconds * 1000;
+    drawRoomDecor(engine);
+    renderHud(engine);
+    openHostLinkCard(engine, activeEv, res?.globalQueuedUntil || 0);
+  } catch (err) {
+    engine.toast?.(String(err?.message || 'Could not send invites right now.'), 4000);
+  }
+}
+
+async function triggerCancelEvent(engine) {
+  if (!activeEv) return;
+  const refundAmt = activeEv.cost || 0;
+  if (activeEv.solo) {
+    if (engine?.pc && refundAmt > 0) engine.pc.currants = Number(engine.pc.currants || 0) + refundAmt;
+    activeEv = null;
+    engine.toast?.(refundAmt > 0 ? `Event cancelled. Your ${refundAmt.toLocaleString('en-US')} currants are back.` : 'Event cancelled.', 3600);
+    leaveEventRoom(engine, 'cancelled');
+    return;
+  }
+  try {
+    const res = await engine.account.cancelHostEvent(activeEv.id);
+    activeEv = null;
+    const back = Number(res?.refunded || refundAmt);
+    engine.toast?.(back > 0 ? `Event cancelled. Your ${back.toLocaleString('en-US')} currants are back.` : 'Event cancelled.', 4000);
+    leaveEventRoom(engine, 'cancelled');
+  } catch (err) {
+    engine.toast?.(String(err?.message || 'Could not cancel this event.'), 3600);
+  }
+}
+
+function openHostLinkCard(engine, ev, globalQueuedUntil = 0) {
+  const url = eventShareUrl(ev.code, globalThis.location?.origin || 'https://groddleafternoon.com');
+  const input = el('input', { type: 'text', class: 'hev-input', readonly: 'readonly', value: url });
+  const queueNote = globalQueuedUntil > Date.now()
+    ? `Global is busy; your Global invite card will post at ${new Date(globalQueuedUntil).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`
+    : ev.invite === 'everyone'
+      ? "Sent to Global Chat and listed in What's On."
+      : 'Link-only event: share this link in IMs, groups, or with fellow testers.';
+
+  openModal(engine, {
+    title: 'Invites sent!',
+    subtitle: `${ev.title} · waiting for ${ev.minGuests} guest${ev.minGuests === 1 ? '' : 's'}`,
+    icon: EVENT_STYLE_MAP[ev.style]?.thumb,
+    narrow: true,
+    body: el('div', {}, [
+      el('div', { class: 'hev-note', text: queueNote }),
+      el('div', { class: 'hev-copy-row' }, [
+        input,
+        el('button', {
+          type: 'button',
+          class: 'hev-btn primary',
+          text: 'Copy link',
+          onclick: async () => {
+            try { await navigator.clipboard?.writeText(url); engine.toast?.('Invite link copied!', 2200); } catch { input.select(); }
+          },
+        }),
+      ]),
+      el('div', { class: 'hev-pills', style: 'margin-top:10px' }, [
+        !ev.solo ? el('button', {
+          type: 'button',
+          class: 'hev-btn',
+          text: 'Make a new link',
+          onclick: async () => {
+            try {
+              const r = await engine.account.rotateHostEventLink(ev.id);
+              if (r?.code) {
+                ev.code = r.code;
+                input.value = eventShareUrl(ev.code, globalThis.location?.origin);
+                engine.toast?.('New link created. The old link is now turned off.', 3000);
+              }
+            } catch (e) { engine.toast?.(String(e?.message || 'Could not make a new link.'), 3000); }
+          },
+        }) : null,
+        ev.solo ? el('button', {
+          type: 'button',
+          class: 'hev-btn primary',
+          text: 'Simulate guests arriving',
+          onclick: () => {
+            closeModal();
+            simulateSoloFill(engine);
+          },
+        }) : null,
+      ]),
+    ]),
+    footer: el('div', { class: 'hev-foot' }, [
+      el('button', { type: 'button', class: 'hev-btn danger', text: 'Cancel event (full refund)', onclick: () => { closeModal(); triggerCancelEvent(engine); } }),
+      el('button', { type: 'button', class: 'hev-btn primary', text: 'Wait in the room', onclick: () => closeModal() }),
+    ]),
+  });
+}
+
+function simulateSoloFill(engine) {
+  if (!activeEv || !activeEv.solo || activeEv.phase !== 'gathering') return;
+  const need = activeEv.minGuests;
+  activeEv.guests = [
+    { id: myUserId(engine), name: myPlayerName(engine), host: true },
+    ...PRACTICE_GUESTS.slice(0, Math.min(PRACTICE_GUESTS.length, Math.max(need, 3))).map((g) => ({ id: g.id, name: g.name })),
+  ];
+  activeEv.phase = 'running';
+  activeEv.startedAt = Date.now();
+  activeEv.endsAt = Date.now() + activeEv.lengthSeconds * 1000;
+  drawRoomDecor(engine);
+  renderHud(engine);
+  openDoorsOpenCard(engine, activeEv);
+}
+
+export function openGuestInviteCard(engine, card) {
+  if (!card) return;
+  const style = EVENT_STYLE_MAP[card.style] || EVENT_STYLE_MAP.birthday;
+  const need = Math.max(1, Number(card.need || card.minGuests || 1));
+  const have = Math.max(0, Number(card.have || 0));
+  const pct = Math.min(100, Math.round((have / need) * 100));
+  const leftMs = card.phase === 'running'
+    ? Math.max(0, Number(card.endsAt || 0) - Date.now())
+    : Math.max(0, Number(card.fillUntil || 0) - Date.now());
+  const statusLine = card.phase === 'running'
+    ? `Party running · ${formatEventCountdown(leftMs)} left`
+    : `${have} of ${need} so far · ${formatEventCountdown(leftMs)} left to fill`;
+
+  openModal(engine, {
+    title: card.title || 'Event invite',
+    subtitle: `Hosted by ${card.hostName || 'Glitch'} · ${style.label}`,
+    icon: style.thumb,
+    narrow: true,
+    body: el('div', {}, [
+      card.message ? el('p', { style: 'margin:0 0 10px;font-size:14px;font-weight:700', text: card.message }) : null,
+      el('div', { style: 'font-size:13px;font-weight:800;color:#4a2894', text: statusLine }),
+      card.phase !== 'running' ? el('div', { class: 'hev-prog-track' }, [el('div', { class: 'hev-prog-fill', style: `width:${pct}%` })]) : null,
+      el('div', { class: 'hev-note', text: card.phase === 'running' ? 'Doors are open! Join right now for free (re-entry is always free while it runs).' : 'Join now to wait inside the room, or click Count me in to stay put until the doors open.' }),
+    ]),
+    footer: el('div', { class: 'hev-foot' }, [
+      el('button', { type: 'button', class: 'hev-btn', text: 'Not now', onclick: () => closeModal() }),
+      el('div', { class: 'hev-foot-actions' }, [
+        card.phase === 'gathering' ? el('button', {
+          type: 'button',
+          class: 'hev-btn',
+          text: 'Count me in',
+          onclick: () => {
+            engine.realtime?.send?.({ t: 'event_coming', id: card.id, on: true });
+            engine.toast?.(`Counted in for ${card.title}! We'll call you when the doors open.`, 3800);
+            closeModal();
+          },
+        }) : null,
+        el('button', {
+          type: 'button',
+          class: 'hev-btn primary',
+          text: 'Join now',
+          onclick: async () => {
+            closeModal();
+            try {
+              const full = card.decor ? card : (await engine.account.hostEventByCode(card.code))?.event || card;
+              enterEventRoom(engine, normalizeRemoteEvent(full));
+            } catch (e) {
+              engine.toast?.(String(e?.message || 'Could not join that event.'), 3600);
+            }
+          },
+        }),
+      ]),
+    ]),
+  });
+}
+
+function openDoorsOpenCard(engine, ev) {
+  const inside = here(engine);
+  openModal(engine, {
+    title: HOST_EVENT_TEXT.doorsOpenTitle,
+    subtitle: ev.title,
+    icon: EVENT_STYLE_MAP[ev.style]?.thumb,
+    narrow: true,
+    body: el('p', { style: 'margin:0;font-size:14px;line-height:1.5', text: HOST_EVENT_TEXT.doorsOpenSub }),
+    footer: el('div', { class: 'hev-foot' }, [
+      el('div', {}),
+      el('div', { class: 'hev-foot-actions' }, inside
+        ? [el('button', { type: 'button', class: 'hev-btn primary', text: 'Let us party!', onclick: () => closeModal() })]
+        : [
+          el('button', { type: 'button', class: 'hev-btn', text: 'Later', onclick: () => closeModal() }),
+          el('button', { type: 'button', class: 'hev-btn primary', text: 'Go now', onclick: () => { closeModal(); enterEventRoom(engine, ev); } }),
+        ]),
+    ]),
+  });
+}
+
+function openAtmModal(engine) {
+  if (!activeEv || activeEv.phase !== 'running') {
+    engine.toast?.('The Party ATM opens once the event starts.', 2800);
+    return;
+  }
+  const leftMs = Math.max(0, (activeEv.endsAt || 0) - Date.now());
+  const balance = Math.max(0, Math.floor(Number(engine?.player?.currants ?? engine?.pc?.currants ?? 0)));
+  const totalSec = (activeEv.lengthSeconds || 0) + (activeEv.addedSeconds || 0);
+  const atMax = totalSec >= EVENT_MAX_TOTAL_MINUTES * 60;
+
+  const btns = EVENT_ATM_OPTIONS.map((mins) => {
+    const cost = eventAtmCost(activeEv.style, mins);
+    const overCap = totalSec + mins * 60 > EVENT_MAX_TOTAL_MINUTES * 60;
+    return el('button', {
+      type: 'button',
+      class: 'hev-btn primary',
+      disabled: atMax || overCap,
+      style: 'width:100%;margin-bottom:8px',
+      text: `+${mins} min for ${cost.toLocaleString('en-US')} currants`,
+      onclick: () => {
+        if (activeEv.solo) {
+          if (engine?.pc && balance < cost) { engine.toast?.("You don't have enough currants to do that.", 3000); return; }
+          if (engine?.pc) engine.pc.currants = balance - cost;
+          activeEv.addedSeconds = (activeEv.addedSeconds || 0) + mins * 60;
+          activeEv.endsAt = (activeEv.endsAt || Date.now()) + mins * 60 * 1000;
+          engine.toast?.(HOST_EVENT_TEXT.atmOk, 2600);
+          closeModal();
+          renderHud(engine);
+        } else {
+          engine.realtime?.send?.({ t: 'event_extend', id: activeEv.id, minutes: mins });
+          engine.toast?.(HOST_EVENT_TEXT.atmOk, 2600);
+          closeModal();
+        }
+      },
+    });
+  });
+
+  openModal(engine, {
+    title: HOST_EVENT_TEXT.atmTitle,
+    subtitle: `${formatEventCountdown(leftMs)} left · you have ${balance.toLocaleString('en-US')} currants`,
+    icon: 'assets/sprites/icons/party_atm@3x.webp',
+    narrow: true,
+    body: el('div', { style: 'text-align:center' }, [
+      el('p', { style: 'margin:0 0 12px;font-weight:800;font-size:15px', text: atMax ? HOST_EVENT_TEXT.atmMax : HOST_EVENT_TEXT.atmQuestion }),
+      ...btns,
+      el('p', { style: 'margin:8px 0 0;font-size:12px;color:#635870', text: HOST_EVENT_TEXT.atmNote }),
+    ]),
+    footer: el('div', { class: 'hev-foot' }, [
+      el('div', {}),
+      el('button', { type: 'button', class: 'hev-btn', text: 'No, thanks', onclick: () => closeModal() }),
+    ]),
+  });
+}
+
+function toggleGuestPopover(engine) {
+  if (guestPopover) { guestPopover.remove(); guestPopover = null; return; }
+  if (!activeEv) return;
+  closePopovers();
+  const ev = activeEv;
+  const hostNow = isHost(engine, ev);
+  const cohostNow = isCohost(engine, ev);
+  const rows = (ev.guests || []).map((g) => el('div', { class: 'hev-guest-row' }, [
+    el('span', { text: `${g.name}${g.host ? ' (Host)' : g.cohost ? ' (Co-host)' : ''}` }),
+    (hostNow || cohostNow) && !g.host && !ev.solo ? el('div', { class: 'hev-pills' }, [
+      hostNow ? el('button', {
+        type: 'button',
+        class: 'hev-btn',
+        style: 'padding:2px 8px;font-size:11px',
+        text: g.cohost ? 'Co-host' : 'Co-host',
+        onclick: () => engine.realtime?.send?.({ t: 'event_cohost', id: ev.id, player: g.id }),
+      }) : null,
+      el('button', {
+        type: 'button',
+        class: 'hev-btn danger',
+        style: 'padding:2px 8px;font-size:11px',
+        text: 'Kick',
+        onclick: () => engine.realtime?.send?.({ t: 'event_kick', id: ev.id, player: g.id }),
+      }),
+    ]) : null,
+  ]));
+  const comingRows = (ev.coming || []).map((g) => el('div', { class: 'hev-guest-row' }, [
+    el('span', { text: g.name }),
+    el('small', { style: 'color:#6b45b8;font-weight:800', text: 'Coming' }),
+  ]));
+
+  guestPopover = el('div', { class: 'hev-popover' }, [
+    el('div', { class: 'hev-label-row' }, [
+      el('span', { text: `GUEST LIST · ${rows.length} in the room` }),
+      el('button', { type: 'button', class: 'hev-close', text: '×', onclick: () => closePopovers() }),
+    ]),
+    ...rows,
+    comingRows.length ? el('div', { style: 'margin-top:8px;font-size:11.5px;font-weight:800;color:#6e637a', text: 'COUNTED IN' }) : null,
+    ...comingRows,
+    (hostNow || cohostNow) ? el('div', { class: 'hev-pills', style: 'margin-top:10px;padding-top:8px;border-top:1px solid rgba(90,72,128,0.14)' }, [
+      el('button', {
+        type: 'button',
+        class: 'hev-btn',
+        style: 'padding:4px 10px;font-size:11.5px',
+        text: 'Copy link',
+        onclick: () => {
+          const url = eventShareUrl(ev.code, globalThis.location?.origin);
+          navigator.clipboard?.writeText(url).catch(() => {});
+          engine.toast?.('Invite link copied!', 2000);
+        },
+      }),
+      el('button', {
+        type: 'button',
+        class: 'hev-btn',
+        style: 'padding:4px 10px;font-size:11.5px',
+        text: ev.radio?.locked ? 'Unlock radio' : 'Lock radio',
+        onclick: () => {
+          const next = !ev.radio?.locked;
+          ev.radio = { ...(ev.radio || {}), locked: next };
+          if (!ev.solo) engine.realtime?.send?.({ t: 'event_radio_lock', id: ev.id, locked: next });
+          closePopovers();
+        },
+      }),
+      hostNow ? el('button', {
+        type: 'button',
+        class: 'hev-btn danger',
+        style: 'padding:4px 10px;font-size:11.5px',
+        text: 'End early',
+        onclick: () => {
+          closePopovers();
+          if (ev.solo) {
+            handleEventOver(engine, { why: 'host_ended', title: ev.title });
+          } else {
+            engine.realtime?.send?.({ t: 'event_end', id: ev.id });
+          }
+        },
+      }) : null,
+    ]) : null,
+  ]);
+  document.body.append(guestPopover);
+}
+
+function handleEventOver(engine, msg) {
+  const prev = activeEv;
+  const why = String(msg?.why || 'ended');
+  if (why === 'unfilled' && prev && isHost(engine, prev)) {
+    savedDraft = {
+      kind: prev.kind,
+      title: prev.title,
+      honoreeName: prev.honoreeName,
+      message: prev.message,
+      style: prev.style,
+      lengthMinutes: Math.round((prev.lengthSeconds || 1800) / 60),
+      minGuests: prev.minGuests,
+      fillMinutes: Math.round((prev.fillSeconds || 900) / 60),
+      invite: prev.invite,
+      decor: prev.decor,
+    };
+  }
+  const wasInside = here(engine);
+  activeEv = null;
+  closePopovers();
+  hideTray();
+  renderHud(engine);
+  if (wasInside) leaveEventRoom(engine, why);
+
+  const bodyText = why === 'unfilled'
+    ? HOST_EVENT_TEXT.overUnfilled(Number(msg?.cost || prev?.cost || 0))
+    : why === 'host_ended' ? HOST_EVENT_TEXT.overHostEnded
+      : why === 'closed' ? HOST_EVENT_TEXT.overClosed
+        : why === 'kicked' ? HOST_EVENT_TEXT.kickedRefusal
+          : HOST_EVENT_TEXT.overEnded;
+
+  openModal(engine, {
+    title: why === 'unfilled' ? 'Not enough guests this time' : HOST_EVENT_TEXT.overTitle,
+    subtitle: String(msg?.title || prev?.title || ''),
+    icon: EVENT_STYLE_MAP[msg?.style || prev?.style]?.thumb,
+    narrow: true,
+    body: el('p', { style: 'margin:0;font-size:14px;line-height:1.5', text: bodyText }),
+    footer: el('div', { class: 'hev-foot' }, [
+      el('div', {}),
+      el('div', { class: 'hev-foot-actions' }, [
+        why === 'unfilled' && savedDraft ? el('button', {
+          type: 'button',
+          class: 'hev-btn primary',
+          text: 'Try again',
+          onclick: () => { closeModal(); openHostEventPlan(engine, { draft: savedDraft }); },
+        }) : null,
+        el('button', { type: 'button', class: 'hev-btn', text: 'OK', onclick: () => closeModal() }),
+      ]),
+    ]),
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* HUD Pill                                                           */
+/* ------------------------------------------------------------------ */
+
+function buildHud() {
+  if (hud?.bar?.isConnected || typeof document === 'undefined') return;
+  ensureStyles();
+  const host = document.getElementById('hog-haul-hud')?.parentElement || document.body;
+  const bar = el('section', { id: 'host-event-hud', class: 'hev-pill', hidden: 'hidden', 'aria-live': 'polite' });
+  host.append(bar);
+  hud = { bar, sig: '' };
+}
+
+function renderHud(engine, now = Date.now()) {
+  if (!hud?.bar) return;
+  const show = Boolean(activeEv && here(engine));
+  hud.bar.hidden = !show;
+  if (!show) return;
+
+  const ev = activeEv;
+  if (ev.phase === 'prep' && isHost(engine, ev)) {
+    const minsLeft = Math.max(1, Math.ceil(((ev.prepUntil || now) - now) / 60000));
+    const sig = `prep:${minsLeft}:${undoStack.length}:${redoStack.length}`;
+    if (hud.sig === sig) return;
+    hud.sig = sig;
+    hud.bar.className = 'hev-pill';
+    hud.bar.replaceChildren(
+      el('strong', { text: HOST_EVENT_TEXT.prepBanner }),
+      el('span', { class: 'hev-sub', text: HOST_EVENT_TEXT.prepSub(minsLeft) }),
+      el('button', { type: 'button', disabled: !undoStack.length, text: 'Undo', onclick: () => undoDecor(engine) }),
+      el('button', { type: 'button', disabled: !redoStack.length, text: 'Redo', onclick: () => redoDecor(engine) }),
+      el('button', { type: 'button', class: 'danger', text: 'Cancel event', onclick: () => triggerCancelEvent(engine) }),
+      el('button', { type: 'button', class: 'primary', text: 'Send invites', onclick: () => triggerSendInvites(engine) }),
+    );
+    return;
+  }
+
+  if (ev.phase === 'gathering' || ev.phase === 'queued') {
+    const counts = eventGuestCounts(ev);
+    const leftMs = Math.max(0, (ev.fillUntil || now) - now);
+    const mmss = formatEventCountdown(leftMs);
+    const sig = `gather:${counts.have}/${counts.need}:${mmss}:${ev.solo}`;
+    if (hud.sig === sig) return;
+    hud.sig = sig;
+    hud.bar.className = 'hev-pill';
+    hud.bar.replaceChildren(
+      el('span', { text: HOST_EVENT_TEXT.waitingPill(counts.have, counts.need, mmss) }),
+      el('button', { type: 'button', text: `${ev.guests?.length || 1} here`, onclick: () => toggleGuestPopover(engine) }),
+      isHost(engine, ev) ? el('button', { type: 'button', text: 'Link', onclick: () => openHostLinkCard(engine, ev) }) : null,
+      ev.solo ? el('button', { type: 'button', class: 'primary', text: 'Simulate fill', onclick: () => simulateSoloFill(engine) }) : null,
+      el('button', { type: 'button', text: 'Leave', onclick: () => leaveEventRoom(engine) }),
+    );
+    return;
+  }
+
+  const leftMs = Math.max(0, (ev.endsAt || now) - now);
+  const mmss = formatEventCountdown(leftMs);
+  const warn = leftMs > 0 && leftMs <= 300000;
+  const sig = `run:${ev.title}:${mmss}:${ev.guests?.length || 1}:${warn}`;
+  if (hud.sig === sig) return;
+  hud.sig = sig;
+  hud.bar.className = `hev-pill${warn ? ' is-warning' : ''}`;
+  hud.bar.replaceChildren(
+    el('strong', { text: ev.title }),
+    el('span', { class: 'hev-clock', text: mmss }),
+    el('button', { type: 'button', text: `${ev.guests?.length || 1} here`, onclick: () => toggleGuestPopover(engine) }),
+    el('button', { type: 'button', class: 'primary', text: 'Leave', onclick: () => leaveEventRoom(engine) }),
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Multiplayer Wiring, Hash Deep Link & QA Demo Routes                */
+/* ------------------------------------------------------------------ */
+
+function ensureMp(engine) {
+  if (mpWired || !isMp(engine) || !engine.realtime?.on) return;
+  mpWired = true;
+  const rt = engine.realtime;
+
+  rt.on('msg:event_state', (msg) => {
+    const next = normalizeRemoteEvent(msg?.event);
+    if (!next) return;
+    activeEv = next;
+    radioRecvAt = Date.now();
+    if (here(engine)) {
+      drawRoomDecor(engine);
+      renderTray(engine);
+    }
+    renderHud(engine);
+  });
+
+  rt.on('msg:event_invite', (msg) => {
+    if (!msg?.event || engine.inTutorial) return;
+    engine.pushActivity?.(`${msg.event.hostName} invited everyone to ${msg.event.title}!`);
+  });
+
+  rt.on('msg:event_doors', (msg) => {
+    const next = normalizeRemoteEvent(msg?.event);
+    if (next) activeEv = next;
+    if (activeEv) {
+      if (here(engine)) drawRoomDecor(engine);
+      openDoorsOpenCard(engine, activeEv);
+    }
+  });
+
+  rt.on('msg:event_warning', (msg) => {
+    const secs = Number(msg?.seconds || 60);
+    engine.toast?.(secs <= 60 ? HOST_EVENT_TEXT.warning1 : HOST_EVENT_TEXT.warning5, 5000);
+  });
+
+  rt.on('msg:event_over', (msg) => {
+    handleEventOver(engine, msg);
+  });
+
+  rt.on('msg:event_refunded', (msg) => {
+    const c = Number(msg?.currants || 0);
+    if (c > 0) engine.toast?.(`Refunded ${c.toLocaleString('en-US')} currants.`, 4000);
+  });
+
+  rt.on('msg:event_refused', (msg) => {
+    if (msg?.text) engine.toast?.(String(msg.text), 3800);
+  });
+
+  rt.on('msg:event_radio', (msg) => {
+    if (activeEv && msg?.radio) {
+      activeEv.radio = normalizeRadio(msg.radio);
+      radioRecvAt = Date.now();
+    }
+  });
+}
+
+async function checkHashLink(engine) {
+  if (hashChecked || typeof location === 'undefined') return;
+  const code = eventCodeFromHash(location.hash);
+  if (!code) return;
+  hashChecked = true;
+  if (!isMp(engine)) return;
+  try {
+    const res = await engine.account.hostEventByCode(code);
+    if (res?.event) openGuestInviteCard(engine, res.event);
+  } catch (err) {
+    engine.toast?.(String(err?.message || 'That event link is no longer active.'), 3600);
+  }
+}
+
+function startQaDemo(engine) {
+  if (qaStarted || isMp(engine)) return;
+  const demo = String(engine?.param?.('eventdemo') || '').toLowerCase();
+  if (!demo) return;
+  qaStarted = true;
+  const plan = validateEventPlan({ kind: 'dance', style: 'disco', title: "Flask's disco night", message: 'Spinning Disco Ball live!', minGuests: 3, lengthMinutes: 30 }).plan;
+  if (demo === 'plan') {
+    openHostEventPlan(engine, { solo: true });
+  } else if (demo === 'style') {
+    openHostEventPlan(engine, { solo: true });
+    setTimeout(() => document.querySelector('.hev-link-btn')?.click(), 60);
+  } else if (demo === 'prep') {
+    startSoloPractice(engine, plan);
+  } else if (demo === 'gather' || demo === 'lobby') {
+    startSoloPractice(engine, plan);
+    setTimeout(() => {
+      if (activeEv) {
+        activeEv.phase = 'gathering';
+        activeEv.fillUntil = Date.now() + 680000;
+        drawRoomDecor(engine);
+        renderTray(engine);
+        renderHud(engine);
+      }
+    }, 350);
+  } else if (demo === 'doors' || demo === 'running' || demo === 'warning') {
+    startSoloPractice(engine, plan);
+    setTimeout(() => {
+      if (activeEv) {
+        simulateSoloFill(engine);
+        if (demo === 'warning') activeEv.endsAt = Date.now() + 240000;
+        if (demo !== 'doors') closeModal();
+        renderHud(engine);
+      }
+    }, 350);
+  } else if (demo === 'over' || demo === 'unfilled') {
+    startSoloPractice(engine, plan);
+    setTimeout(() => handleEventOver(engine, { why: demo === 'unfilled' ? 'unfilled' : 'ended', title: plan.title, cost: plan.cost, style: plan.style }), 450);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Feature Export                                                     */
+/* ------------------------------------------------------------------ */
+
+export const hostEventFeature = {
+  id: HOST_EVENT_FEATURE_ID,
+
+  onStreetEnter(street, engine) {
+    buildHud();
+    if (here(engine) && activeEv) {
+      engine.instanceHold = HOLD;
+      drawRoomDecor(engine);
+      renderTray(engine);
+      renderHud(engine);
+    } else {
+      if (engine.instanceHold === HOLD) engine.instanceHold = null;
+      hideTray();
+      renderHud(engine);
+    }
+  },
+
+  onSceneEnter(engine) {
+    if (engine.instanceHold === HOLD) engine.instanceHold = null;
+    hideTray();
+    renderHud(engine);
+  },
+
+  onStreetClear(engine) {
+    clearRoomViews(engine);
+    hideTray();
+  },
+
+  ecologyOverride(street) {
+    if (!isHostEventStreetTsid(street?.tsid)) return null;
+    return {
+      label: activeEv?.title || 'Event Room',
+      sourceTsid: street.tsid,
+      counts: {},
+      interior: true,
+      interiorWhy: 'a closed room indoors (Host an Event)',
+      quoins: 0,
+      spawners: 0,
+      apples: 0,
+      musicblocks: 0,
+      companions: false,
+      reconstructed: true,
+    };
+  },
+
+  travelGate(tsid, engine, meta = {}) {
+    if (tsid === engine.streetTsid) return null;
+    if (isHostEventStreetTsid(tsid)) {
+      if (meta.bypassFeatureGates) return null;
+      return activeEv ? null : { ok: false, msg: 'That event room is private.' };
+    }
+    if (here(engine) && activeEv && !leaving) {
+      return { ok: false, msg: HOST_EVENT_TEXT.noMapRoutes };
+    }
+    return null;
+  },
+
+  onTick(dtMs, now, engine) {
+    if (isMp(engine) && engine.started) {
+      ensureMp(engine);
+      checkHashLink(engine);
+    }
+    if (engine.started) startQaDemo(engine);
+    if (here(engine) && activeEv) {
+      // Gentle disco ball shimmer & sway for animated ceiling pieces
+      const t = now * 0.002;
+      for (const item of decorSprites) {
+        if (item.def.id === 'disco_ball') {
+          item.holder.rotation = Math.sin(t) * 0.04;
+        } else if (item.def.animated) {
+          item.holder.rotation = Math.sin(t * 0.8 + item.idx) * 0.03;
+        }
+      }
+      if (activeEv.solo && activeEv.phase === 'running' && activeEv.endsAt > 0 && now >= activeEv.endsAt) {
+        handleEventOver(engine, { why: 'ended', title: activeEv.title, style: activeEv.style });
+      }
+      renderHud(engine, now);
+    }
+  },
+
+  verbsFor(target) {
+    switch (target?.classId) {
+      case DOOR_CLASS:
+        return [{ id: 'leave', label: 'Leave event', primary: true, enabled: true, tooltip: 'Return to where you came from' }];
+      case ATM_CLASS:
+        return [{
+          id: 'extend',
+          label: 'Extend party',
+          primary: true,
+          enabled: activeEv?.phase === 'running',
+          reason: activeEv?.phase === 'running' ? '' : 'Opens once the event starts.',
+          tooltip: 'Add +10 or +30 minutes to the event clock',
+        }];
+      case GAME_CLASS:
+        return [{ id: 'play', label: target.state?.game === 'race' ? 'Start a Race' : 'Launch Crowns / Mayhem', primary: true, enabled: activeEv?.phase === 'running', reason: activeEv?.phase === 'running' ? '' : 'Opens once the event starts.' }];
+      case GUEST_CLASS:
+        return [{ id: 'talk', label: 'Talk to', primary: true, enabled: true }];
+      default:
+        return null;
+    }
+  },
+
+  runVerb(target, verbId, engine) {
+    switch (target?.classId) {
+      case DOOR_CLASS:
+        if (verbId === 'leave') leaveEventRoom(engine);
+        return true;
+      case ATM_CLASS:
+        if (verbId === 'extend') openAtmModal(engine);
+        return true;
+      case GAME_CLASS:
+        if (verbId === 'play') {
+          engine.toast?.(target.state?.game === 'race'
+            ? 'Race Ticket Dispenser ready! Use any Race Ticket from your pack to start a race here.'
+            : 'Crown Game Teleporter ready! Start Game of Crowns or Math Mayhem right from this room.', 4000);
+        }
+        return true;
+      case GUEST_CLASS:
+        engine.say?.(target, target.state?.line || 'Great event!', 3000);
+        return true;
+      default:
+        return false;
+    }
+  },
+
+  deadEndRun(engine) {
+    return here(engine) ? 'host_event' : null;
+  },
+
+  noStartingQuests(engine) {
+    return here(engine) ? true : null;
+  },
+
+  realtimeStreet(engine) {
+    return here(engine) && activeEv && !activeEv.solo && activeEv.street ? activeEv.street : null;
+  },
+
+  partyRadio(engine) {
+    if (!here(engine) || !activeEv || activeEv.phase === 'prep') return null;
+    const radioPiece = (activeEv.decor?.pieces || []).find((p) => p.piece === 'house_radio');
+    if (!radioPiece) return null;
+    const b = activeEv.venue === 'staff_room' ? EVENT_STAFF_BOUNDS : EVENT_HALL_BOUNDS;
+    const floorY = (activeEv.venue === 'staff_room' ? INTERROGATION_FLOOR_Y : EVENT_HALL_FLOOR_Y) - b.t;
+    const r = activeEv.radio || normalizeRadio();
+    const keeper = isHost(engine, activeEv) || isCohost(engine, activeEv);
+    return {
+      mode: 'party',
+      state: { on: r.on, pick: r.pick, blocks: [] },
+      x: radioPiece.x - b.l,
+      y: floorY,
+      scale: 0.72,
+      radio: r,
+      keeper,
+      may: !r.locked || keeper,
+      seek: radioSeekSec(r, radioRecvAt),
+      name: activeEv.title,
+    };
+  },
+
+  partyRadioSet(next, engine) {
+    if (!here(engine) || !activeEv) return null;
+    const r = activeEv.radio || normalizeRadio();
+    const on = Boolean(next?.on);
+    const pick = typeof next?.pick === 'string' && next.pick ? next.pick : r.pick;
+    activeEv.radio = { ...r, on, pick, by: myPlayerName(engine), at: Date.now() };
+    radioRecvAt = Date.now();
+    if (!activeEv.solo) engine.realtime?.send?.({ t: 'event_radio', id: activeEv.id, on, pick });
+    return true;
+  },
+
+  partyRadioLock(locked, engine) {
+    if (!here(engine) || !activeEv) return null;
+    activeEv.radio = { ...(activeEv.radio || normalizeRadio()), locked: Boolean(locked) };
+    if (!activeEv.solo) engine.realtime?.send?.({ t: 'event_radio_lock', id: activeEv.id, locked: Boolean(locked) });
+    return true;
+  },
+
+  cameraHoldAllowed(engine) {
+    return here(engine) && engine?.instanceHold === HOLD ? true : null;
+  },
+
+  snapPlaceHere(engine) {
+    return here(engine) && activeEv ? { place: 'host_event', label: activeEv.title } : null;
+  },
+
+  /* Queries exposed to The Testers' Lab */
+  openHostEventPlan(engine, opts) {
+    openHostEventPlan(engine, opts);
+    return true;
+  },
+
+  openHostEventCard(engine, card) {
+    openGuestInviteCard(engine, card);
+    return true;
+  },
+
+  activeHostEvent() {
+    return activeEv;
+  },
+};

@@ -725,5 +725,31 @@ export function createMinnAccount(opts = {}) {
     async reportSnap(owner, id, why = '') {
       return buddyCall('Reporting that snap', `snaps/${Math.floor(Number(owner) || 0)}/${Math.floor(Number(id) || 0)}/report`, { method: 'POST', body: { why } });
     },
+
+    /* Host an Event (Testers' Lab Beta, src/HostEvents.php). */
+    async createHostEvent(payload) {
+      return buddyCall('Creating your event', 'events', { method: 'POST', body: payload });
+    },
+    async updateHostEvent(id, payload) {
+      return buddyCall('Saving room decor', `events/${Math.floor(Number(id) || 0)}`, { method: 'PATCH', body: payload });
+    },
+    async inviteHostEvent(id, payload = {}) {
+      return buddyCall('Sending invites', `events/${Math.floor(Number(id) || 0)}/invite`, { method: 'POST', body: payload });
+    },
+    async cancelHostEvent(id) {
+      return buddyCall('Cancelling event', `events/${Math.floor(Number(id) || 0)}/cancel`, { method: 'POST', body: {} });
+    },
+    async rotateHostEventLink(id) {
+      return buddyCall('Making a new invite link', `events/${Math.floor(Number(id) || 0)}/link`, { method: 'POST', body: {} });
+    },
+    async myHostEvent() {
+      return buddyCall('Checking your event', 'events/mine');
+    },
+    async openHostEvents() {
+      return buddyCall('Checking open events', 'events/open');
+    },
+    async hostEventByCode(code) {
+      return buddyCall('Loading event invite', `events/code/${encodeURIComponent(String(code || '').toUpperCase())}`);
+    },
   });
 }

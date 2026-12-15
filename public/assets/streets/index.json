@@ -13724,6 +13724,24 @@
       "hubName": "Shimla Mirch",
       "noMap": true,
       "file": "assets/streets/GQF0100000001.json"
+    },
+    "GIEVENTSTAFF001": {
+      "label": "Event Room",
+      "file": "assets/streets/GIEVENTSTAFF001.json",
+      "hubId": "67",
+      "hubName": "",
+      "platforms": 1,
+      "decos": 1,
+      "reconstructed": true
+    },
+    "GIEVENTHALL0001": {
+      "label": "Party Hall",
+      "file": "assets/streets/GIEVENTHALL0001.json",
+      "hubId": "67",
+      "hubName": "",
+      "platforms": 1,
+      "decos": 1,
+      "reconstructed": true
     }
   }
 }

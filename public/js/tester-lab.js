@@ -151,6 +151,18 @@ export function isWeirdRoomTsid(tsid) {
 /** Extensible catalog of unreleased/experimental features testers can launch from the Prototype Teleporter. */
 export const TESTER_LAB_PROTOTYPES = Object.freeze([
   Object.freeze({
+    id: 'host-event',
+    name: 'Host an Event',
+    desc: 'Build a one-time custom event room (Party Hall, Staff Room, or classic Glitch venue), decorate it in Prep mode, send a link or Global invite, and start automatically once enough guests join.',
+    href: '/play/?autostart=1&fresh=1&questoffer=off&eventdemo=plan',
+    action: 'host-event',
+    extraLinks: Object.freeze([
+      Object.freeze({ label: 'Solo Prep Preview', href: '/play/?autostart=1&fresh=1&questoffer=off&eventdemo=prep' }),
+      Object.freeze({ label: 'Classic UI Plan', href: '/play/?autostart=1&fresh=1&questoffer=off&eventdemo=plan&eventui=classic' }),
+    ]),
+    tag: 'Lab Beta',
+  }),
+  Object.freeze({
     id: 'climb-lab',
     name: 'Mountain Climbing Playground',
     desc: 'Try out the experimental rock wall climbing physics as your online character (your save stays untouched, and R files bug reports from your account).',

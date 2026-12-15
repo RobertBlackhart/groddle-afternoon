@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { LIBRARY_FURNITURE_DECOR } from '../public/js/group-hall-furniture.js?v=79a83af8';
-import { SEAT_CLASSES, hasSeat, seatFor, seatVerbs } from '../public/js/sit-lie.js?v=7d1b9911';
+import { SEAT_CLASSES, hasSeat, seatFor, seatVerbs } from '../public/js/sit-lie.js?v=0a64b944';
 
 const CHAIR = 'library_furniture_armchair';
 

@@ -20,7 +20,7 @@ import { HOME_LAYOUT_LIMITS, HOME_STREET_LIMITS, HOME_STREET_VERSION, buildHomeL
 import { walkHomeScene } from '../public/js/home-layout-scene.js?v=be65f9bb';
 import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=de3498d9';
 import { HOUSE_LOT_W, YARD_SEGMENT_W } from '../public/js/home-cultivation.js?v=a561d823';
-import { CAMERA_RANGE } from '../public/js/features/camera-mode-feature.js?v=e07d8313';
+import { CAMERA_RANGE } from '../public/js/features/camera-mode-feature.js?v=2b53a955';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 

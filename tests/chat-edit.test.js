@@ -17,11 +17,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { EDIT_TEXT, applyLineEdit, cleanEditText, editableChannel, formatRevisionTime, mayEdit } from '../public/js/chat-edit.js?v=45b36cb9';
-import { createMinnAccount } from '../public/js/minn-account.js?v=09ac7b5b';
+import { createMinnAccount } from '../public/js/minn-account.js?v=b167db87';
 import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=159413fc';
 import { createNotifier } from '../public/js/notify.js?v=a77b2188';
 import { chatLine } from '../public/js/groups.js?v=98b8933d';
-import { replyLine } from '../public/js/features/chat-threads-feature.js?v=7a038ec9';
+import { replyLine } from '../public/js/features/chat-threads-feature.js?v=5990adcc';
 import { memoryStore, page } from './social-fake-dom.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
