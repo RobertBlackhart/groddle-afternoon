@@ -33,14 +33,14 @@ import { requireServer, serverPath } from './repos.mjs';
 
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=058d1dc0';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=dd61bc83';
-import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetGardenBoxBeds, streetReservedSpots } from '../public/js/street-ecology.js?v=5d3028b3';
+import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetGardenBoxBeds, streetReservedSpots } from '../public/js/street-ecology.js?v=64ac674a';
 import { GARDEN_FERTILIZE_PERC, GARDEN_SPEEDUP, GARDEN_WATER_MS, LEGACY_GARDEN, SEED_CATALOG, legacyGrowMs, seedFitsGarden, streetGardenBeds, GARDEN_HOUR_MS } from '../public/js/garden.js?v=352e8321';
-import { GARDEN_LOCK_MS, SHARED_GARDEN_STREETS } from '../public/js/shared-gardens.js?v=60c686d1';
+import { GARDEN_LOCK_MS, SHARED_GARDEN_STREETS } from '../public/js/shared-gardens.js?v=d2aa24f3';
 import { GARDEN_POTIONS, POTION_USES } from '../public/js/master-garden.js?v=7e7d18ff';
 import { placementRequests } from './build-realtime-objects.mjs';
-import { HALL_GARDEN_STREETS } from '../public/js/shared-gardens.js?v=60c686d1';
-import { hallStreetEcology } from '../public/js/group-hall-street.js?v=2352ac47';
-import { hallStreetAt, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=3f460bc8';
+import { HALL_GARDEN_STREETS } from '../public/js/shared-gardens.js?v=d2aa24f3';
+import { hallStreetEcology } from '../public/js/group-hall-street.js?v=7c882f48';
+import { hallStreetAt, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=1969944b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');

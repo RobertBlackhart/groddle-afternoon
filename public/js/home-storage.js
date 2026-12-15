@@ -53,7 +53,7 @@
 
 import { priceText } from './price.js?v=35cd2331';
 import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=65211884';
-import { OLD_CABINET_DEFS, OLD_STORAGE_TEXT, caseHasTrophies, isOldSdbClass } from './old-house-storage.js?v=6d03a615';
+import { OLD_CABINET_DEFS, OLD_STORAGE_TEXT, caseHasTrophies, isOldSdbClass } from './old-house-storage.js?v=60f4f313';
 import { canBeTraded } from './tradeable.js?v=8c7f307d';
 import { ITEM_CATALOG } from './inventory.js?v=222eac99';
 import { ITEM_PLURALS } from './item-plurals-data.js?v=62e96051';

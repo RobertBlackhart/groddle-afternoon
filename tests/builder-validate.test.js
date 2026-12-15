@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { validateZone, RULES, COMMUNITY_RULES, hash16, healOps, plainApex, badWords, zoneArrivals } from '../public/js/builder/validate.js?v=e23b7be9';
+import { validateZone, RULES, COMMUNITY_RULES, hash16, healOps, plainApex, badWords, zoneArrivals } from '../public/js/builder/validate.js?v=aafc1a78';
 import { streetWorld, jumpArc, jumpArcs, reachStreet } from '../public/js/builder/reach-graph.js?v=b6998a13';
 import { GRAVITY, stepAvatar, avatarGround, steerBody, coastX, NORMAL_BUFF } from '../public/js/avatar-step.js?v=1e864828';
 import { platformsScreen } from '../public/js/street-model.js?v=dd61bc83';

@@ -12,11 +12,11 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildArrivals, render } from '../tools/build-street-arrivals.mjs';
-import { arrivalsFor, defaultArrival, loadStreetArrivals, STREET_ARRIVALS_URL } from '../public/js/street-arrival.js?v=427b38ef';
+import { arrivalsFor, defaultArrival, loadStreetArrivals, STREET_ARRIVALS_URL } from '../public/js/street-arrival.js?v=c26d6a95';
 import { applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=058d1dc0';
 import { platformYAt, platformsScreen, streetWidth } from '../public/js/street-model.js?v=dd61bc83';
-import { planStreetPlacements, streetReservedSpots } from '../public/js/street-ecology.js?v=5d3028b3';
-import { newxpFeature, pickOpenExit } from '../public/js/features/newxp-feature.js?v=bdb283f4';
+import { planStreetPlacements, streetReservedSpots } from '../public/js/street-ecology.js?v=64ac674a';
+import { newxpFeature, pickOpenExit } from '../public/js/features/newxp-feature.js?v=da4cdfd2';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

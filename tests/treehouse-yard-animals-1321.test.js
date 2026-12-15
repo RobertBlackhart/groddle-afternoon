@@ -32,7 +32,7 @@ after(() => {
   else globalThis.document = docBefore;
 });
 
-const { APARTMENT, APARTMENT_TSID } = await import('../public/js/apartment.js?v=94bb18a7');
+const { APARTMENT, APARTMENT_TSID } = await import('../public/js/apartment.js?v=b0d870a1');
 const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=2186f809');
 const { TREEHOUSE, TREEHOUSE_GROUND_YARD, TREEHOUSE_TSID, treehouseFloorLines } = await import('../public/js/treehouse.js?v=b2eb401d');
 const { ANIMAL_SURFACE_REACH_PX, nearestSurfaceY } = await import('../public/js/walk-surface.js?v=141122f4');
@@ -44,12 +44,12 @@ const {
   resolveAnimalBounds,
   yardWanderAt,
   yardWindow,
-} = await import('../public/js/yard-wander.js?v=be277d3a');
-const { homeAnimalBoundsFor, homeAnimalWallFor } = await import('../public/js/features/homes-feature.js?v=39b291c8');
-const { animalHusbandryFeature } = await import('../public/js/features/animal-husbandry-feature.js?v=1fec1525');
+} = await import('../public/js/yard-wander.js?v=e30ca4df');
+const { homeAnimalBoundsFor, homeAnimalWallFor } = await import('../public/js/features/homes-feature.js?v=cd54793e');
+const { animalHusbandryFeature } = await import('../public/js/features/animal-husbandry-feature.js?v=8fcbb43a');
 const { setLazySheets } = await import('../public/js/sprite-sheets.js?v=07724d8a');
-const { crowdLimit } = await import('../public/js/features/animal-mood-feature.js?v=aba12f86');
-const { normalizeYardView } = await import('../public/js/yard-verbs-mp.js?v=bb2b9099');
+const { crowdLimit } = await import('../public/js/features/animal-mood-feature.js?v=a50f9447');
+const { normalizeYardView } = await import('../public/js/yard-verbs-mp.js?v=e2ca4f0d');
 
 const read = (rel) => readFileSync(join(GAME_DIR, rel), 'utf8');
 const skipSite = !HAS_SITE ? 'no groddle-afternoon-site checkout' : !HAS_PHP ? 'no php' : false;

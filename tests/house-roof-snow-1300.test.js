@@ -14,10 +14,10 @@ import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 
 import { homePlaceAt } from '../public/js/sky-clock.js?v=71c400e9';
-import { indoorReason } from '../public/js/indoors.js?v=98e5b32d';
-import { snowFalls } from '../public/js/features/seasons-feature.js?v=8cd6a7a2';
+import { indoorReason } from '../public/js/indoors.js?v=3d7e3514';
+import { snowFalls } from '../public/js/features/seasons-feature.js?v=d0f54e84';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=925f1836';
-import { INTERIOR } from '../public/js/home-decor.js?v=60580bdd';
+import { INTERIOR } from '../public/js/home-decor.js?v=c8315cfa';
 import { TREEHOUSE } from '../public/js/treehouse.js?v=b2eb401d';
 
 const root = join(import.meta.dirname, '..');

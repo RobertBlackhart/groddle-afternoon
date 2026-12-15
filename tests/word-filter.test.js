@@ -29,7 +29,7 @@ import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath, skipWithoutSite }
 import { bagLabel } from '../public/js/bag-names.js?v=fb70e3f8';
 import { BAG_DEFS, PACK_CAPACITY, layoutPack, normalizePrefs, ownBagLabel, renameBag } from '../public/js/pack-slots.js?v=89cbfd4d';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=222eac99';
-import { nameAnimal, namedAnimalLabel } from '../public/js/animal-husbandry.js?v=b6fea227';
+import { nameAnimal, namedAnimalLabel } from '../public/js/animal-husbandry.js?v=942b67de';
 import { kittyLabel, nameKitty } from '../public/js/heli-kitties.js?v=b9f1b132';
 import { nameCubimal } from '../public/js/cubimals.js?v=83e3937a';
 import { createButlerState, renameButler, teachButler } from '../public/js/butler.js?v=9aa61818';
@@ -39,7 +39,7 @@ import { MAIL_COMPANIONS, createMailboxState, sendMail } from '../public/js/mail
 import { teachPhrase } from '../public/js/seasons.js?v=4b3efa31';
 import { cleanCaption } from '../public/js/snaps.js?v=91c14a74';
 import { sauceLabel, sauceStreetLine } from '../public/js/potions.js?v=4f4c996d';
-import { groupNameProblem } from '../public/js/groups.js?v=b5bdddc2';
+import { groupNameProblem } from '../public/js/groups.js?v=04865fac';
 import { characterNameProblem } from '../public/js/account-forms.js?v=683e1475';
 import { HAS_PHP, PHP } from './php.js';
 import { signTag } from '../public/js/glitchmas-cards.js?v=9623e9d5';

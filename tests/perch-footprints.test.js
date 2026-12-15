@@ -29,10 +29,10 @@ import {
   streetReservedSpots,
   measuredTreeSpots,
   measuredWoodTreeSpots,
-} from '../public/js/street-ecology.js?v=5d3028b3';
+} from '../public/js/street-ecology.js?v=64ac674a';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { SHRINE_SHEETS } from '../public/js/shrine-variants.js?v=8c329365';
-import { adoptedPlan } from '../public/js/features/patches-feature.js?v=094556b6';
+import { adoptedPlan } from '../public/js/features/patches-feature.js?v=68239b67';
 import { createPlot } from '../public/js/patches.js?v=3c13baa6';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 

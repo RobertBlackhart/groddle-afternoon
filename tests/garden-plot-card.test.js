@@ -17,7 +17,7 @@ import {
   plotGrowthFraction,
 } from '../public/js/garden-plot-card.js?v=8eafefc5';
 import { GARDEN_WATER_MS, createGarden, plotClickAction, plotStageMs } from '../public/js/garden.js?v=352e8321';
-import { getVerbsFor } from '../public/content.js?v=e2fccf14';
+import { getVerbsFor } from '../public/content.js?v=e6a38ca0';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const NOW = 10_000_000;

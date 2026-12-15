@@ -205,12 +205,28 @@ export function apartmentWalls() {
   ];
 }
 
+// #1324 (I496): active Froughtful Villa Bog Apartment flag so apartmentBelowRoom() respects
+// the deeper subterranean root-cellar floor without falsely triggering balcony-jump ejection.
+let bogHere = false;
+let bogHeight = APARTMENT.height;
+
+/** Mark whether the apartment shown now is a Froughtful Villa Bog Apartment (with root cellar height `height`). */
+export function setBogApartment(on, height = 1260) {
+  bogHere = on === true;
+  bogHeight = bogHere && Number.isFinite(height) ? height : APARTMENT.height;
+  return bogHere;
+}
+
+/** True when the apartment shown now is a Froughtful Villa Bog Apartment. */
+export const isBogApartmentHere = () => bogHere;
+
 /**
- * #1271: under the room (feet below its art's bottom, A.height), where no floor of it reaches: out of the
- * apartment, as a fall past the balcony is (js/balcony-jump.js fallenOffBalcony). PURE.
+ * #1271: under the room (feet below its art's bottom, A.height, or the bog root cellar's bottom), where no floor
+ * of it reaches: out of the apartment, as a fall past the balcony is (js/balcony-jump.js fallenOffBalcony). PURE.
  */
 export function apartmentBelowRoom(p) {
-  return Boolean(p) && Number.isFinite(p.x) && Number.isFinite(p.y) && p.y > APARTMENT.height;
+  const limit = bogHere ? bogHeight : APARTMENT.height;
+  return Boolean(p) && Number.isFinite(p.x) && Number.isFinite(p.y) && p.y > limit;
 }
 
 /**

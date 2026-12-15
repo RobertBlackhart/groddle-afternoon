@@ -108,7 +108,7 @@ function takePumpkin(engine, cls, copy) {
 }
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=141122f4';
 import { isStandable } from '../street-model.js?v=dd61bc83';
-import { indoorReason } from '../indoors.js?v=98e5b32d';
+import { indoorReason } from '../indoors.js?v=3d7e3514';
 import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBandCounts, wrapParticle } from '../world-particles.js?v=fe800e0e';
 import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=2779c308';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
@@ -116,7 +116,7 @@ import { emblemCostFor } from '../shrines.js?v=9acfd900';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=e6c257ae';
 import { payDrop } from './drops-feature.js?v=5a581a2b';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=2aaaf0b5';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=a23616dd';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {
@@ -348,12 +348,25 @@ export function snowOutdoorClip(engine) {
 }
 
 /**
+ * #1349: hub id for Glitchmas snow spells (snowSpellAt). Your own home (RH_HOME_*, hubId 'home')
+ * and any visited player home (MPH_*, NB_HOME_*, or any scene carrying `homePlace`, hubId 'scene')
+ * all resolve to 'home' so homeowner and visitors see the exact same snow spell.
+ */
+export function snowHubFor(street) {
+  if (!street) return '';
+  if (typeof street.homePlace === 'string' && street.homePlace) return 'home';
+  const tsid = String(street.tsid || '');
+  if (/^(RH_HOME_|MPH_\d+|NB_HOME_)/.test(tsid)) return 'home';
+  return street.hubId ?? '';
+}
+
+/**
  * SNOW IN SPELLS (ours, Austin 2026-12-12: "It shouldn't always be on"; js/snow-spells.js): the level of the snow
  * over this street now, 0 to 1, from the shared game clock and the street's region, the same for everyone on it.
  * Solo QA: `?snow=on|off|<0-1>` (snowFlag).
  */
 function snowLevelNow(engine, now = Date.now()) {
-  const at = snowSpellAt(engine?.street?.hubId, now);
+  const at = snowSpellAt(snowHubFor(engine?.street), now);
   const flag = engine?.mode === 'multiplayer' ? null : snowFlag(engine?.param?.('snow'));
   const level = snowLevelWith(at.level, flag);
   engine?.setData?.('seasonSnowLevel', level.toFixed(2));

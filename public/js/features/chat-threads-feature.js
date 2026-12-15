@@ -26,7 +26,7 @@
  * QA: canvas data threadLast (the last thing that happened); window.groddleThreads.
  */
 import { THREAD_TEXT, replyFrame, siteKey, threadTarget } from '../chat-threads.js?v=aabb3252';
-import { chatLine, shownName } from '../groups.js?v=b5bdddc2';
+import { chatLine, shownName } from '../groups.js?v=04865fac';
 import { drawerLine, normalLine } from '../player-im.js?v=574e69e4';
 import { imKey, lineKey, normalReactions } from '../chat-reactions.js?v=e2534d9c';
 import { createMinnAccount } from '../minn-account.js?v=3da41bad';

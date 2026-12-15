@@ -35,11 +35,11 @@
  */
 
 import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_SPOTS, HALL_SHRINE_TEXT, cleanVoteNoticeOff, daisPlacement, emblemIcon, giantName, hasPerk, plinthVerbs, shrineRows, shrineSub, shrineView, voteNoticeDue, voteNoticeKey, voteNoticeOff } from '../group-hall-shrine.js?v=0a4f839c';
-import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=9bfb9dd3';
-import { hallDemo, hallDemoGroups } from '../hall-demo.js?v=134d5feb';
-import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=2352ac47';
-import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=240b1617';
-import { floorYAt, hallFeatures } from '../group-hall-lot.js?v=af2b10ed';
+import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=2ca2d427';
+import { hallDemo, hallDemoGroups } from '../hall-demo.js?v=86a5ad6b';
+import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=7c882f48';
+import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=12a73871';
+import { floorYAt, hallFeatures } from '../group-hall-lot.js?v=de13fe0c';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=62457266';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';

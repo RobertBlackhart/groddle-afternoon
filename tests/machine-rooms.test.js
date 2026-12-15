@@ -39,7 +39,7 @@ import {
   renderX,
   roomMachineVerbs,
   tankFuel,
-} from '../public/js/machine-rooms.js?v=8fce8937';
+} from '../public/js/machine-rooms.js?v=2d0999ab';
 import { FOREST_MACHINE_ROOM_HELD, FOREST_MACHINE_ROOM_TSID } from '../public/js/forest-machine-room.js?v=5f7e4589';
 import { FRESH_FUEL, MAX_FUEL, refuelMachine } from '../public/js/machines.js?v=50e68ce6';
 import { DROP_TABLES, applyDropResult, rollDropTable } from '../public/js/drop-tables.js?v=1ed0b596';
@@ -50,7 +50,7 @@ import { fixedFurniturePoints, furniturePlacementGroups } from '../public/js/str
 import { worldToScreen } from '../public/js/street-model.js?v=dd61bc83';
 import { nearestSurfaceY } from '../public/js/walk-surface.js?v=141122f4';
 import { platformsScreen } from '../public/js/street-model.js?v=dd61bc83';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=7dcc29b5';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=e965cd6c';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(spike, '../glitch-GameServerJS');

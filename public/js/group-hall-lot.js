@@ -195,6 +195,184 @@ export function lotBuildingTop(building) {
 export const LOT_NAME_SIGN = Object.freeze({ url: 'assets/sprites/made/group-hall/hall_name_sign_post@3x.webp', art: Object.freeze({ w: 294, h: 230 }), scale: 0.8, w: 235, h: 184, gap: 8, signClass: 'deco_sign_vag_mud', text: Object.freeze({ x: 71, y: 96, w: 156, h: 32 }) });
 
 /**
+ * #1336 (I493): directional multi-arm road signpost mounted inside the existing carved lot sign's
+ * footprint (LOT_NAME_SIGN, 235 x 184, so lotFit needs no 4th footprint). The carved top board
+ * carries the group's name (y -184..-66); wooden directional arrow arms sprout dynamically on a
+ * centre timber rail in the open bay beneath it (zoneTop..zoneBottom), scaling cleanly for 1, 2,
+ * 3 or more built annexes without overlapping or overflowing the lot sign area.
+ */
+export const LOT_SIGNPOST = Object.freeze({
+  maxW: LOT_NAME_SIGN.w - 8,
+  halfW: Math.floor((LOT_NAME_SIGN.w - 8) / 2),
+  zoneTop: -66,
+  zoneBottom: -5,
+  postW: 10,
+  minArmW: 78,
+  maxArmW: 110,
+  arrowTip: 12,
+  maxArmH: 22,
+  minArmH: 10,
+  maxArms: 5,
+  maxLabelChars: 16,
+  palette: Object.freeze({
+    postFill: 0x5d3d20,
+    postShade: 0x452b14,
+    postStroke: 0x331d0c,
+    armFill: 0x6b4524,
+    armBevel: 0x875b33,
+    armShade: 0x523318,
+    armStroke: 0x36200d,
+    nail: 0xd8b473,
+    textFill: 0xfdf6e6,
+    textStroke: 0x2e1b0b,
+  }),
+});
+
+/** Standard built-in destinations that can sprout arms on a Group Hall lot signpost. */
+export const LOT_SIGNPOST_DESTINATIONS = Object.freeze({
+  hall: Object.freeze({ id: 'hall', label: 'Hall', verbId: 'enter', kind: 'hall' }),
+  backyard: Object.freeze({ id: 'backyard', label: 'Backyard', verbId: 'enter_backyard', kind: 'annex' }),
+  library: Object.freeze({ id: 'library', label: 'Library', verbId: 'enter_library', kind: 'annex' }),
+});
+
+/**
+ * PURE (#1336): formats a directional signpost arm label: trims whitespace, removes em-dashes and
+ * en-dashes so no player-facing copy contains them, and truncates cleanly with ASCII "...".
+ */
+export function formatSignpostArmLabel(label, maxChars = LOT_SIGNPOST.maxLabelChars) {
+  const limit = Math.max(4, Math.floor(Number(maxChars) || LOT_SIGNPOST.maxLabelChars));
+  const clean = String(label || '').replace(/[\u2014\u2013]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!clean) return '';
+  if (clean.length <= limit) return clean;
+  return `${clean.slice(0, Math.max(1, limit - 3)).trimEnd()}...`;
+}
+
+/**
+ * PURE (#1336): builds the ordered list of directional signpost destinations for a built Group Hall
+ * lot (Hall, optional Backyard, optional Library, plus any future annexes passed in `annexes`).
+ */
+export function lotSignpostDestinations({ hall = true, backyard = false, library = false, annexes = [] } = {}) {
+  const out = [];
+  const seen = new Set();
+  const push = (entry) => {
+    if (!entry) return;
+    const id = String(entry.id || '').trim();
+    const label = formatSignpostArmLabel(entry.label || id);
+    if (!id || !label || seen.has(id)) return;
+    seen.add(id);
+    out.push(Object.freeze({
+      id,
+      label,
+      rawLabel: String(entry.label || id).trim(),
+      verbId: String(entry.verbId || `enter_${id}`),
+      kind: entry.kind === 'hall' ? 'hall' : 'annex',
+      ...(entry.dir === 1 || entry.dir === -1 ? { dir: entry.dir } : {}),
+    }));
+  };
+  if (hall) push(LOT_SIGNPOST_DESTINATIONS.hall);
+  if (backyard) push(LOT_SIGNPOST_DESTINATIONS.backyard);
+  if (library) push(LOT_SIGNPOST_DESTINATIONS.library);
+  for (const extra of Array.isArray(annexes) ? annexes : []) {
+    if (!extra || extra.built === false) continue;
+    push(extra);
+  }
+  return Object.freeze(out);
+}
+
+/** PURE (#1336): canonical sync key for a signpost's active arms (triggers redraw when an annex finishes). */
+export function lotSignpostKey(destinations) {
+  return (Array.isArray(destinations) ? destinations : []).map((d) => `${d?.id || ''}:${d?.label || ''}`).join('|');
+}
+
+/**
+ * PURE (#1336): computes the directional multi-arm signpost layout inside LOT_NAME_SIGN's footprint.
+ * Arms alternate pointing left/right starting with `side` (toward the hall building), scale cleanly
+ * for 1, 2, 3 or more destinations, never overlap each other, and never overflow LOT_SIGNPOST bounds.
+ */
+export function lotSignpostLayout(destinations = [], { side = 1 } = {}) {
+  const bounds = Object.freeze({
+    l: -LOT_SIGNPOST.halfW,
+    r: LOT_SIGNPOST.halfW,
+    t: LOT_SIGNPOST.zoneTop,
+    b: LOT_SIGNPOST.zoneBottom,
+    w: LOT_SIGNPOST.maxW,
+    h: LOT_SIGNPOST.zoneBottom - LOT_SIGNPOST.zoneTop,
+  });
+  const list = (Array.isArray(destinations) ? destinations : [])
+    .filter((d) => d && String(d.id || '').trim() && formatSignpostArmLabel(d.label || d.id))
+    .slice(0, LOT_SIGNPOST.maxArms);
+  const n = list.length;
+  if (!n) return Object.freeze({ count: 0, bounds, post: null, arms: Object.freeze([]) });
+
+  const zoneH = bounds.h;
+  const gap = n <= 2 ? 5 : n === 3 ? 3 : n === 4 ? 2 : 1;
+  const maxFitH = Math.floor((zoneH - gap * (n - 1)) / n);
+  const idealH = n === 1 ? 22 : n === 2 ? 20 : n === 3 ? 17 : maxFitH;
+  const armH = Math.max(LOT_SIGNPOST.minArmH, Math.min(LOT_SIGNPOST.maxArmH, idealH, maxFitH));
+  const stackH = n * armH + (n - 1) * gap;
+  const startTop = Math.round(LOT_SIGNPOST.zoneTop + (zoneH - stackH) / 2);
+  const baseDir = side < 0 ? -1 : 1;
+  const overlap = Math.floor(LOT_SIGNPOST.postW / 2);
+  const tip = Math.min(LOT_SIGNPOST.arrowTip, Math.max(8, Math.round(armH * 0.65)));
+  const fontSize = armH >= 20 ? 11 : armH >= 16 ? 10 : armH >= 13 ? 9 : 8;
+
+  const arms = list.map((dest, i) => {
+    const label = formatSignpostArmLabel(dest.label || dest.id);
+    const dir = dest.dir === 1 || dest.dir === -1 ? dest.dir : (i % 2 === 0 ? baseDir : -baseDir);
+    const w = Math.max(LOT_SIGNPOST.minArmW, Math.min(LOT_SIGNPOST.maxArmW, Math.round(30 + label.length * 6.4)));
+    const top = startTop + i * (armH + gap);
+    const bottom = top + armH;
+    const y = (top + bottom) / 2;
+    const left = dir > 0 ? -overlap : overlap - w;
+    const right = dir > 0 ? w - overlap : overlap;
+    const textX = dir > 0 ? (left + (right - tip)) / 2 : ((left + tip) + right) / 2;
+    const textMaxW = Math.max(24, w - tip - 10);
+    const tiltDeg = n <= 2 ? (dir > 0 ? -1.2 : 1.2) : n === 3 ? (dir > 0 ? -0.5 : 0.5) : 0;
+    const tiltRad = (tiltDeg * Math.PI) / 180;
+    return Object.freeze({
+      index: i,
+      id: String(dest.id),
+      label,
+      rawLabel: String(dest.rawLabel || dest.label || dest.id),
+      verbId: String(dest.verbId || `enter_${dest.id}`),
+      kind: dest.kind === 'hall' ? 'hall' : 'annex',
+      dir,
+      w,
+      h: armH,
+      x: 0,
+      y,
+      top,
+      bottom,
+      left,
+      right,
+      tip,
+      textX,
+      textMaxW,
+      fontSize,
+      tiltDeg,
+      tiltRad,
+    });
+  });
+
+  const post = Object.freeze({
+    x: -Math.floor(LOT_SIGNPOST.postW / 2),
+    y: LOT_SIGNPOST.zoneTop,
+    w: LOT_SIGNPOST.postW,
+    h: zoneH,
+  });
+  return Object.freeze({ count: n, bounds, post, arms: Object.freeze(arms) });
+}
+
+/** PURE (#1336): hit-tests sign-local coordinates (localX, localY) against a signpost layout's arms. */
+export function lotSignpostHitArm(layout, localX, localY) {
+  if (!layout?.arms?.length || !Number.isFinite(localX) || !Number.isFinite(localY)) return null;
+  for (const arm of layout.arms) {
+    if (localX >= arm.left && localX <= arm.right && localY >= arm.top && localY <= arm.bottom) return arm;
+  }
+  return null;
+}
+
+/**
  * The building for hall level `level` (0, 1 or 2) at its placed size on the lot: { ...art, scale, pw, ph }.
  * `own` is a hall's own art for that level instead (its region's, js/group-hall-upgrades.js
  * hallOwnBuildings: FOREST_HALL_BUILDINGS or MEADOW_HALL_BUILDINGS, `src` its file, the rest as

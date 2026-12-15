@@ -2810,7 +2810,7 @@ export function planStreetPlacements(
     // nodes' boxes, measuredNodeCovers, and the planned ones' art, nodeArt): Konka Brink's planned
     // Visiting Stone stood on a measured Mortar Barnacle.
     const furniture = FURNITURE_FRONT_KEYS.includes(request.key);
-    const clickFixtures = art ? [...fixtures.filter((f) => isClickFixture(f) || (furniture && /^node:/.test(f.key || ''))), ...(furniture ? nodeArt : [])] : [];
+    const clickFixtures = art ? [...fixtures.filter((f) => isClickFixture(f) || (furniture && /^(node|ladder):/.test(f.key || ''))), ...(furniture ? nodeArt : [])] : [];
     // The fixture each spot would cover for this request (null: clear); the arrival covers nothing.
     const covers = new Map();
     // G1061: the spots a CANOPY_RANK_ONLY group would take in a crown and nothing else: still roomy floor.
@@ -2846,7 +2846,12 @@ export function planStreetPlacements(
       // the art's boxes cover every spot there, to the one its drawn art leaves seen (frontArtShare).
       // A street with no dead end the planner finds (stoneDeadEndZone null) keeps the rule above.
       const inZone = request.key === 'furnitureStone' && zone ? (c) => !zoneMiss(c) : null;
-      fits.set(request.key, { fit, loose, inZone, miss: (c) => Math.ceil(zoneMiss(c) / 400), pool });
+      // #1347: planned street furniture keeps off elevated perches while ground spots exist when reseating
+      // off front art (Pasha's Place mailbox jumped from ground into a tree branch/trunk perch).
+      const isPerch = furniture && footprint > 0 && !perching
+        ? (c) => (c.under || 0) >= footprint && !(deck && (c.run || 0) >= DECK_RUN_PX)
+        : null;
+      fits.set(request.key, { fit, loose, inZone, isPerch, miss: (c) => Math.ceil(zoneMiss(c) / 400), pool });
     }
     // The tier a spot ranks in for this group (lower first), `nearest` its crowding (the planner's score
     // term: its distance to the nearest taken spot over both clearances). The loop below and the
@@ -3421,25 +3426,27 @@ function reseatHiddenNodes({ groups, occupied, candidates, used, fronts, fits, k
   if (!fronts.length) return moved;
   for (const key of keys) {
     if (!fits.has(key)) continue;
-    const { fit, loose, inZone, miss, pool } = fits.get(key);
+    const { fit, loose, inZone, isPerch, miss, pool } = fits.get(key);
     for (const [index, point] of (groups[key] || []).entries()) {
       if (point.fixed || !hiddenBehindFront(point, key, fronts)) continue;
       // The nearest spot clear of every other thing's clearance, else the nearest at half of it (the
       // planner too seats a node in a crowded spot when no clear one is left). Furniture (`loose`,
-      // FURNITURE_FRONT_KEYS) ranks its zone first, then takes a more crowded spot (the roomiest) too.
+      // FURNITURE_FRONT_KEYS) ranks its zone first, prefers ground over elevated perches (#1347),
+      // then takes a more crowded spot (the roomiest) too.
       let best = null;
-      let bestRank = [Infinity, Infinity, Infinity];
-      const better = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+      let bestRank = [Infinity, Infinity, Infinity, Infinity];
+      const better = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2] || (a[3] || 0) - (b[3] || 0);
       // #581: a seated group's spots as it would stand on them (planStreetPlacements `pool`).
       for (const c of pool || candidates) {
         const d = Math.abs(c.x - point.x) + Math.abs(c.y - point.y);
-        if (d >= bestRank[2] && bestRank[0] === 0 && bestRank[1] === 0) continue;
+        if (d >= bestRank[3] && bestRank[0] === 0 && bestRank[1] === 0 && bestRank[2] === 0) continue;
         if (!fit(c) || (inZone && !inZone(c)) || hiddenBehindFront(c, key, fronts)) continue;
         let near = Infinity;
         for (const o of occupied) if (o !== point) near = Math.min(near, scaledDistance(c, o) / Math.max(1, point.clearance + o.clearance));
         const tier = near >= 1 ? 0 : near >= 0.5 ? 1 : 2;
         if (tier === 2 && !loose) continue;
-        const rank = [loose ? miss(c) : 0, tier, tier === 2 ? -near : d];
+        const perch = isPerch?.(c) ? 1 : 0;
+        const rank = [loose ? miss(c) : 0, perch, tier, tier === 2 ? -near : d];
         if (better(rank, bestRank) >= 0) continue;
         best = c;
         bestRank = rank;

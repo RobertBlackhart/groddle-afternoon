@@ -29,7 +29,7 @@
  * hall left out of OPEN_HALL_STREETS has no street, so no upgrade.
  */
 
-import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=2352ac47';
+import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=7c882f48';
 
 /** The upgrades in the order they are built (each needs the one before). */
 export const HALL_UPGRADES = Object.freeze([

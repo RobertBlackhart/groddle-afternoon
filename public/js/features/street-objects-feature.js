@@ -174,18 +174,18 @@ import {
   treeReady,
   treeSkill,
   waitingIds,
-} from '../street-objects.js?v=d67b7ca1';
+} from '../street-objects.js?v=1e03e4ee';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, offlineLine, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
 import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=cfbdcb80';
 import { countItem, removeItem } from '../inventory.js?v=222eac99';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import { quoteWoodTreeHarvest } from '../woodcutting.js?v=93059016';
 import { highestLightGreenThumbRank, quoteTrantCare } from '../trant-care.js?v=3422f677';
-import { animalStatusLabel, pickerMaxCount } from '../animals.js?v=f061a0f5';
+import { animalStatusLabel, pickerMaxCount } from '../animals.js?v=a6238bc0';
 import { highestAnimalKinshipRank, quoteAnimalKinship } from '../animal-kinship.js?v=0fea7bce';
 import { CREW_NODES } from '../help-dig.js?v=7a854b00';
-import { animalPatrolRange, ANIMAL_BODY, flightGroundFor, TREE_FOOTPRINT } from '../street-ecology.js?v=5d3028b3';
-import { INCUBATION, PIGGY_FEED, itemBaseCost, namedAnimalLabel, resetIncubation } from '../animal-husbandry.js?v=b6fea227';
+import { animalPatrolRange, ANIMAL_BODY, flightGroundFor, TREE_FOOTPRINT } from '../street-ecology.js?v=64ac674a';
+import { INCUBATION, PIGGY_FEED, itemBaseCost, namedAnimalLabel, resetIncubation } from '../animal-husbandry.js?v=942b67de';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import {
   applyCreatureState,
@@ -212,7 +212,7 @@ import {
   dragonWalkAt,
   kittyWalkAt,
   walkerSpan,
-} from '../street-creatures.js?v=8bb60566';
+} from '../street-creatures.js?v=ca53d514';
 
 export const STREET_OBJECTS_FEATURE_ID = 'street-objects';
 const RECONCILE_MS = 250;
@@ -274,6 +274,7 @@ function reset() {
   seen = new WeakMap();
   dirty.clear();
   dirtyAll = false;
+  waitSent.clear();
 }
 
 function publish(engine, shared = null) {
@@ -621,13 +622,44 @@ function setPath(engine, obj) {
  * jump around").
  */
 const WAIT_EVERY_MS = 700;
+/** Shared street animal kinds whose path pauses while a player interacts or a verb is in flight. */
+const ANIMAL_KINDS = new Set(['pig', 'chicken', 'butterfly', 'batterfly', 'kitty', 'crab', 'dragon']);
 /** The animals this screen holds, by id: { at: last wait sent, stop: the path's clock it stopped at }. */
 let waitSent = new Map();
+
+/** A non-silent in-flight verb on a shared street animal (excluding ground Guano pickup). */
+function isPendingAnimal(p) {
+  return Boolean(p && p.target && !p.silent && p.verbId !== 'pickup' && ANIMAL_KINDS.has(idKind(p.id)));
+}
+
+/**
+ * The path clock where this screen stopped a shared animal (for obj_act "at"): the stop already
+ * held by waitAtCreature while the menu/action was open, else (for an instant verb in the live
+ * engine) the animal's path clock now, recorded in waitSent so wait heartbeats keep it.
+ */
+function animalStopAt(engine, id, target) {
+  const w = waitSent.get(id);
+  if (w?.stop > 0) return w.stop;
+  if (typeof engine?.interactionTarget !== 'function') return 0;
+  if (!target?.sharedPath || !(target.sprite?._path || target.sprite?._walkerPath)) return 0;
+  const stop = serverPathClock(target.sharedPath, Date.now(), copy.offset);
+  if (stop > 0) {
+    waitSent.set(id, { at: 0, stop });
+    return stop;
+  }
+  return 0;
+}
+
 function waitAtCreature(engine, c, wall) {
   if (c.state !== 'online' || !copy.creatures) return;
-  // The one a player is at, and any Heli Kitty or Crab its feature holds here (a Crab listening to
-  // a tune through its headphones: crabs-feature sets target.sharedHold), held for everyone.
-  const held = [engine.interactionTarget?.(), ...(engine.interactables || []).filter((x) => x?.sharedHold === true)];
+  // The one a player is at, any street animal with a shared verb in flight (keeping w.stop alive
+  // across the obj_ok round trip), and any Heli Kitty or Crab its feature holds here (a Crab
+  // listening to a tune through its headphones: crabs-feature sets target.sharedHold).
+  const pendingTargets = [];
+  for (const p of pending.values()) {
+    if (isPendingAnimal(p)) pendingTargets.push(p.target);
+  }
+  const held = [engine.interactionTarget?.(), ...pendingTargets, ...(engine.interactables || []).filter((x) => x?.sharedHold === true)];
   const now = new Set();
   for (const t of held) {
     if (!t) continue;
@@ -1033,17 +1065,17 @@ function sharedVerbOn(engine, target, verbId) {
   return null;
 }
 
-function applyKnown(obj, s) {
+function applyKnown(obj, s, srv = 0) {
   const now = Date.now();
   if (obj.kind === 'rock') applyRockState(obj.rock, s, now);
   else if (obj.kind === 'node') applyNodeState(obj.node, s, now);
   else if (obj.kind === 'wood') applyWoodState(obj.state, s, now);
   else if (obj.kind === 'pig') {
     applyPigState(obj.state, s, now, { me: client?.me?.id || 0 });
-    if (copy.pigPaths && obj.target) obj.target.sharedPath = pathFrom(s, now, copy.offset);
+    if (copy.pigPaths && obj.target) obj.target.sharedPath = pathFrom(s, now, copy.offset, srv);
   } else if (obj.kind === 'chicken' || obj.kind === 'butterfly' || obj.kind === 'batterfly') {
     applyCreatureState(obj.classId, obj.state, s, { me: client?.me?.id || 0, now });
-    if (obj.target) obj.target.sharedPath = pathFrom(s, now, copy.offset);
+    if (obj.target) obj.target.sharedPath = pathFrom(s, now, copy.offset, srv);
   } else applyTreeState(obj.state, s, now);
 }
 
@@ -1130,7 +1162,7 @@ function landAnswer(engine, msg, ok) {
     const obj = localObjects(engine).find((row) => row.id === msg.id && row.target === p.target);
     if (obj) {
       const s = stateFor(copy, obj.id, Date.now());
-      if (s) applyKnown(obj, s);
+      if (s) applyKnown(obj, s, copy.objs.get(obj.id)?.srv || 0);
       seen.set(stateKey(obj), copy.version);
       dirty.delete(obj.id);
       redraw(engine, obj);
@@ -1200,7 +1232,7 @@ function landAnswer(engine, msg, ok) {
   }
   // Then the server's word on what is left.
   const s = stateFor(copy, obj.id, Date.now());
-  if (s) applyKnown(obj, s);
+  if (s) applyKnown(obj, s, copy.objs.get(obj.id)?.srv || 0);
   seen.set(stateKey(obj), copy.version);
   dirty.delete(obj.id);
   redraw(engine, obj);
@@ -1300,7 +1332,8 @@ function ask(engine, target, verbId) {
     }
   }
   reqSeq += 1;
-  if (!sendOut(reqSeq, { id: verb.id, target, verbId }, () => c.send('obj_act', actMessage({ req: reqSeq, id: verb.id, verb: verb.wire || verbId, perks: verb.perks, skill: verb.skill, c: verb.c, n: verb.n })))) {
+  const at = animalStopAt(engine, verb.id, target);
+  if (!sendOut(reqSeq, { id: verb.id, target, verbId }, () => c.send('obj_act', actMessage({ req: reqSeq, id: verb.id, verb: verb.wire || verbId, perks: verb.perks, skill: verb.skill, c: verb.c, n: verb.n, at })))) {
     engine.toast?.(waitLine(client, COPY.connecting), 2400);
     return true;
   }
@@ -1399,7 +1432,8 @@ function askName(engine, target, value) {
   // canName 6: the client says Animal Kinship V, as "ak6" for a nibble.
   const perks = (engine.learnedSkills || []).includes('animalkinship_5') ? ['ak5'] : [];
   const stripped = sanitizeObjectName(value, { max: OBJECT_NAME_MAX }).stripped;
-  if (!sendOut(reqSeq, { id, target, verbId: 'name', naming: true, stripped }, () => c.send('obj_act', actMessage({ req: reqSeq, id, verb: 'name', perks, name: value })))) {
+  const at = animalStopAt(engine, id, target);
+  if (!sendOut(reqSeq, { id, target, verbId: 'name', naming: true, stripped }, () => c.send('obj_act', actMessage({ req: reqSeq, id, verb: 'name', perks, name: value, at })))) {
     engine.toast?.(waitLine(client, COPY.connecting), 2400);
     return true;
   }
@@ -1496,6 +1530,19 @@ export const streetObjectsFeature = {
   /** game.js beginVerbAction: a verb on an object still waiting on the server, or now refused, does not swing (#214). */
   verbRefusedNow(target, verbId, engine) {
     return refusedNow(engine, target, verbId);
+  },
+
+  /**
+   * True while a shared verb on this street animal (target or sprite) waits on the server's answer:
+   * keeps the animal paused locally (game.js, animal-husbandry-feature.js) between currentAction
+   * clearing and obj_ok / obj_no landing.
+   */
+  sharedAnimalPending(target, engine) {
+    if (engine?.mode !== 'multiplayer' || !target || !pending.size) return null;
+    for (const p of pending.values()) {
+      if (isPendingAnimal(p) && (p.target === target || p.target?.sprite === target)) return true;
+    }
+    return null;
   },
 
   /** game.js executeVerb: a shared verb asks the server before it lands. */

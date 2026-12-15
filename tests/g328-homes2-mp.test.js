@@ -39,13 +39,13 @@ import {
   tendAct,
   tendCounters,
   tendedText,
-} from '../public/js/neighbours-mp.js?v=0fc00873';
+} from '../public/js/neighbours-mp.js?v=8dd8587a';
 import { createButlerState, giveGiftTo, newestVisit, nextHandover, normalizeButlerState, packagesAndMessagesForOwner, recordVisitor, setGift, visitorsReport } from '../public/js/butler.js?v=9aa61818';
 import { GARDEN_SPEEDUP, SEED_CATALOG as GARDEN_SEEDS, createGarden, tickGarden } from '../public/js/garden.js?v=352e8321';
-import { butlerApi } from '../public/js/features/butler-feature.js?v=aaaee60f';
+import { butlerApi } from '../public/js/features/butler-feature.js?v=d28ab0e9';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=bf02a4e1';
 import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=49f527a2';
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=56f14481';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=cc6c3dec';
 import { createMinnAccount } from '../public/js/minn-account.js?v=3da41bad';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

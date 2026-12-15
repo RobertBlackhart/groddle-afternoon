@@ -39,7 +39,7 @@ import { TRANT_META, canHarvestTrant, fruitCapacityAt, resolveArborologyPackage 
 import { highestLightGreenThumbRank, quoteTrantCare } from './trant-care.js?v=3422f677';
 import { RESOURCE_NODE_ALIASES, RESOURCE_NODE_CATALOG, resolveResourceSkillPackage } from './resource-nodes.js?v=07c4b15a';
 import { highestAnimalKinshipRank } from './animal-kinship.js?v=0fea7bce';
-import { applyAnimalName, applyCreatureState, clockOffset, pathFrom } from './street-creatures.js?v=8bb60566';
+import { applyAnimalName, applyCreatureState, clockOffset, pathFrom } from './street-creatures.js?v=ca53d514';
 import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=8e8f5691';
 import { OBJECT_NAME_MAX, sanitizeObjectName } from './object-names.js?v=7bf96d88';
 
@@ -640,6 +640,12 @@ export function reconcile(obj, copy, now = Date.now()) {
   return true;
 }
 
+/** Verbs whose obj_act carries `at` (the path clock where this screen stopped the animal). */
+const AT_VERBS = new Set([
+  'wait', 'squeeze', 'massage', 'milk', 'incubate', 'feed', 'pet', 'nibble',
+  'dress', 'name', 'flatter', 'hug', 'insult', 'pinch',
+]);
+
 /** An obj_act message, validated the way the server will. */
 export function actMessage({ req, id, verb, perks = [], skill = '', on = '', c = '', n = 0, at = 0, name = '', k = null, x = null }) {
   const msg = { req: Math.max(1, Math.floor(Number(req) || 1)), id: String(id || ''), verb: String(verb || '') };
@@ -652,13 +658,13 @@ export function actMessage({ req, id, verb, perks = [], skill = '', on = '', c =
     msg.c = c;
     msg.n = Math.max(1, Math.min(9999, Math.floor(Number(n) || 1)));
   }
-  // A wait: the path's clock (server ms minus lag) where this player's screen stopped the animal.
+  // A wait or animal verb: the path's clock (server ms minus lag) where this player's screen stopped the animal.
   // A name for a street animal (objects_pigs.go nameAnimal): unified NFC Unicode rule
   // (js/object-names.js sanitizeObjectName); the server checks again.
   if (verb === 'name') msg.name = sanitizeObjectName(name || '', { max: OBJECT_NAME_MAX }).name;
   // G605: the Potion of Animal Youth poured, its place among the player's bottles (objects_uses.go copyOf).
   if (verb === 'youth' && Number.isInteger(k) && k >= 0 && k <= 255) msg.k = k;
-  if ((verb === 'wait' || verb === 'pet' || verb === 'flatter' || verb === 'hug' || verb === 'insult' || verb === 'pinch') && Number.isSafeInteger(Math.round(Number(at))) && Number(at) > 0) msg.at = Math.round(Number(at));
+  if (AT_VERBS.has(verb) && Number.isSafeInteger(Math.round(Number(at))) && Number(at) > 0) msg.at = Math.round(Number(at));
   // A pickup of a Batterfly's Guano names the pile by where it lies (objects_guano.go pickGuano).
   if (verb === 'pickup' && x != null && Number.isFinite(Number(x))) msg.x = Number(x);
   return msg;

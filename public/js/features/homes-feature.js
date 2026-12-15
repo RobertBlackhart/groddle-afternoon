@@ -111,13 +111,13 @@ import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround,
 import { hasFloorLineAt, restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=141122f4';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=154f4859';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=b6f6dcd8';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=a17255ac';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=6ffdfe97';
 import { createCountChooser } from '../ui/count-chooser.js?v=b8570511';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=89cbfd4d';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
-import { showWorldDropTip } from './world-drop-feature.js?v=d9ead7f9';
+import { showWorldDropTip } from './world-drop-feature.js?v=8c1edb92';
 import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=b153a13b';
 import { createCombobox } from '../combobox.js?v=d43209e8';
 import {
@@ -183,9 +183,9 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=60580bdd';
+} from '../home-decor.js?v=c8315cfa';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=f41256c5';
-import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=6d03a615';
+import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=60f4f313';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../refrigerator.js?v=3e81a18f';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, FALL_THROUGH, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=3d768959';
@@ -296,7 +296,7 @@ import {
   swapFurniture,
   swapTargetAt,
   toggleGrid,
-} from '../home-arrange.js?v=0d48467b';
+} from '../home-arrange.js?v=16004af1';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { FINE_TOUCH_TEACHES, STEWARD_TEACHES, hasFineTouch, hasSteward } from '../nudgery.js?v=721329e6';
 // Ours (Austin 2026-12-12, simplified Nudgery plan): Nudgery III, Steward's tools in Decorate (js/home-steward.js).
@@ -318,7 +318,7 @@ import {
   tiltFurniture,
   togglePick,
   useLayout,
-} from '../home-steward.js?v=c799bb1d';
+} from '../home-steward.js?v=87429e67';
 import { drawArrangeGrid, drawArrangeGuides, nudgePad, isTouchUi } from '../home-arrange-ui.js?v=e6491a8d';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
@@ -333,7 +333,7 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=07724d8a';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=709599b2';
 import { fadeInNewNear } from '../poof-fade.js?v=6286d972';
-import { projectApi } from './street-jobs-feature.js?v=50b9ba8e';
+import { projectApi } from './street-jobs-feature.js?v=92064932';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=28f3658f';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=e57949f2';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=bbce1f30';
@@ -343,8 +343,8 @@ import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=a8d2af54';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=a68c2f7b';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=2aaaf0b5';
-import { patchesFeature, plotStill } from './patches-feature.js?v=094556b6';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=a23616dd';
+import { patchesFeature, plotStill } from './patches-feature.js?v=68239b67';
 import { depthZ } from '../item-bands.js?v=ef8603a4';
 import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=3c13baa6';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';
@@ -405,7 +405,7 @@ import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../lands
 import { payDrop } from './drops-feature.js?v=5a581a2b';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
-import { STORAGE_TEXT, homeHeldCounts, storagePickupLock } from '../home-storage.js?v=5122eb5e';
+import { STORAGE_TEXT, homeHeldCounts, storagePickupLock } from '../home-storage.js?v=068ff1dc';
 import {
   DOOR_CLASS,
   DOOR_JOB_PHASES,
@@ -437,7 +437,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=731051b1';
+} from '../home-floors.js?v=5501ee1d';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=ed5f7987';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -447,19 +447,20 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=1e3a9274';
 import { TESTER_LAB_FRAME_STYLES, testerLabUnlockedTier } from '../tester-lab.js?v=bea35533';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=aefad180';
-import { YARD_WALL_DX } from '../yard-wander.js?v=be277d3a';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=dd026dd4';
+import { YARD_WALL_DX } from '../yard-wander.js?v=e30ca4df';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=03df4322';
 import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=fa9dc2dd';
 import { lookOwnOrb } from '../sky-orb.js?v=8ebd3aff';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentInsidePoly, apartmentShotFrame, apartmentFloorLines, apartmentWalls, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=94bb18a7';
+import { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentInsidePoly, apartmentShotFrame, apartmentFloorLines, apartmentWalls, apartmentLedgeLines, apartmentOutside, isBogApartmentHere, normalizeApartmentAt, setBogApartment, skyBands } from '../apartment.js?v=b0d870a1';
 import { FROUGHTFUL_VILLA_TSID, isBogApartmentStreet } from '../bog-apartments.js?v=6b7f2f96';
+import { BOG_APARTMENT, BOG_APARTMENT_TEXT, bogApartmentBackground, bogApartmentDoorSprite, bogApartmentScene, bogApartmentShotFrame, bogCellarRxForWorldX, bogCellarSpotForRx } from '../bog-apartment.js?v=8022c61f';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=b1d85ba4';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=b2eb401d';
-import { readVisitScene } from '../neighbours-mp.js?v=0fc00873';
+import { readVisitScene } from '../neighbours-mp.js?v=8dd8587a';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
-import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=cbe54c5b';
+import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=48fcbc0f';
 import { copyIcon } from '../books.js?v=777bd6db';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -969,6 +970,11 @@ function inApartment() {
   return scene?.room === 'interior' && scene.apartment === true;
 }
 
+/** Your Froughtful Villa Bog Apartment (js/bog-apartment.js), shown now. */
+function inBogApartment() {
+  return inApartment() && scene?.background?.bogApartment === true;
+}
+
 /** The house floor shown now: 0 the ground floor, null on a Tower floor, in your apartment or treehouse, or outside. */
 function houseFloorHere() {
   if (inHouse()) return 0;
@@ -1002,22 +1008,24 @@ function yardTsid(state = activeCult()) {
   return isBackYard(state) ? HOME_INTERIOR_TSID : HOME_STREET_TSID;
 }
 
-/** The ground a cultivation stands on: on the balcony its spot's (BALCONY_BED spots' y), else the yard's. */
+/** The ground a cultivation stands on: on the balcony its spot's (BALCONY_BED spots' y), in a bog root cellar its floor, else the yard's. */
 function itemGroundY(st, item) {
-  return isBalcony(st) ? balconySpotY(item?.rx) : yardGroundY(st);
+  if (isBalcony(st)) return inBogApartment() ? (bogCellarSpotForRx(item?.rx)?.y ?? BOG_APARTMENT.cellar.floorY) : balconySpotY(item?.rx);
+  return yardGroundY(st);
 }
 
 /**
  * How near the viewer a cultivation stands (item-bands.js depthZ): on the balcony its spot's depth, so
  * the bed in front draws over the one behind (a tree in a front Patch over the garden, at every stage);
- * a yard's cultivations stand on one line (null).
+ * a yard's or bog root cellar's cultivations stand on one line (null).
  */
 function itemDepth(st, item) {
-  return isBalcony(st) ? balconySpotDepth(item?.rx) : null;
+  if (isBalcony(st)) return inBogApartment() ? null : balconySpotDepth(item?.rx);
+  return null;
 }
 
 function yardGroundY(state = activeCult()) {
-  if (isBalcony(state)) return BALCONY_BED.groundY;
+  if (isBalcony(state)) return inBogApartment() ? BOG_APARTMENT.cellar.floorY : BALCONY_BED.groundY;
   if (isTreeYard(state)) return treehouseYard().floorY;
   return isBackYard(state) ? BACK_YARD_GROUND_Y : STREET_GROUND_Y;
 }
@@ -1056,6 +1064,16 @@ function furnitureYard() {
       ? { splitX: TREEHOUSE.back.wallX, splitY: Math.round((INTERIOR.floorY + Y.floorY) / 2) }
       : {};
     return yardSpan({ ...ground, ...split, spans: [...yardCultSpans(treeYardCult()), ...yardThingSpans(ground)] }, TREEHOUSE.x0);
+  }
+  if (inBogApartment()) {
+    const C = BOG_APARTMENT.cellar;
+    const cellarSpans = (balconyCult()?.items || []).map((row) => {
+      const spot = bogCellarSpotForRx(row.rx);
+      if (!spot) return null;
+      const half = footprint(row.protoClass);
+      return { x1: spot.x - half, x2: spot.x + half };
+    }).filter(Boolean);
+    return yardSpan({ left: C.left, right: C.right, y: C.floorY, splitX: -1000, splitY: C.topY, spans: cellarSpans }, BOG_APARTMENT.x0);
   }
   if (inHouse() && roomX0() > 0) {
     const ground = { left: 0, right: roomX0() - YARD_DROP_EDGE, y: BACK_YARD_GROUND_Y };
@@ -4683,6 +4701,10 @@ function standPodArt(spr, art) {
 }
 
 function cultivationWorldX(item, state = activeCult()) {
+  if (isBalcony(state) && inBogApartment()) {
+    const spot = bogCellarSpotForRx(item?.rx);
+    if (spot) return spot.x;
+  }
   return homeStreetLayout(state).houseX + item.rx;
 }
 
@@ -4799,8 +4821,9 @@ function spawnCultivations(engine, st = activeCult()) {
       label: def.label.replace(/^S\. |^M\. |^L\. /, ''),
       garden: st.gardens[item.id] || null,
       detached: true,
-      // The balcony's gardens sit in Tiny Speck's apartment bed (garden_new.js style apartment_2).
-      ...(isBalcony(st) ? { style: BALCONY_BED.gardenStyle } : {}),
+      // The balcony's gardens sit in Tiny Speck's apartment bed (garden_new.js style apartment_2);
+      // in the Froughtful Villa root cellar, Spot 0 sits inside the raised Firebog wooden planter box (style none).
+      ...(isBalcony(st) ? { style: inBogApartment() && bogCellarSpotForRx(item.rx)?.planter ? 'none' : BALCONY_BED.gardenStyle } : {}),
       // Lane treeyard: the treehouse yard's garden is the render's, 4 x 3 bare plots (style none).
       ...(treeYardGarden(st, item) ? (({ cols, rows, style }) => ({ cols, rows, style }))(treeYardGarden(st, item)) : {}),
     });
@@ -4862,8 +4885,8 @@ function drawCultivationMarkers(engine) {
   for (const item of st.items) {
     const x = cultivationWorldX(item, st);
     const Y = itemGroundY(st, item);
-    // The balcony: each pad its spot in the bed (BALCONY_BED), not the yard's footprint.
-    const half = isBalcony(st) ? BALCONY_BED.spots[0].half : footprint(item.protoClass);
+    // The balcony: each pad its spot in the bed (BALCONY_BED), or the root-cellar plot in Froughtful Villa.
+    const half = isBalcony(st) ? (inBogApartment() ? (bogCellarSpotForRx(item.rx)?.half ?? 110) : BALCONY_BED.spots[0].half) : footprint(item.protoClass);
     const sel = selected?.kind === 'cultivation' && selected.id === item.id;
     const pad = new PIXI.Graphics();
     pad.roundRect(x - half, Y - 4, half * 2, 14, 7).fill({ color: sel ? 0xffd76a : 0xffffff, alpha: sel ? 0.28 : 0.14 });
@@ -4940,7 +4963,7 @@ function uncultivate(engine, id) {
   if (!result?.ok) return result;
   if (gone?.depleted) projectApi.unregister(restoreJobId(gone, st), { dropRow: true });
   if (selected?.kind === 'cultivation' && selected.id === Number(id)) selected = null;
-  engine.pushActivity(isBalcony(st) ? BALCONY_CULT_TEXT.removed(result.label) : `You removed the ${result.label} from your yard.`);
+  engine.pushActivity(isBalcony(st) ? (inBogApartment() ? BOG_APARTMENT_TEXT.cult.removed(result.label) : BALCONY_CULT_TEXT.removed(result.label)) : `You removed the ${result.label} from your yard.`);
   // A worn-out one gives back its materials (proto onRemoved: pc.runDropTable('cult_remove_*')), into the
   // pack as any drop is; online the save write carries them to the ledger like other drops (payDrop).
   const table = removeDropTable(gone);
@@ -6043,7 +6066,7 @@ function renderModes(engine) {
         // Decorate on the Walls tab, the house's swatches and its own (js/apartment-style.js).
         // Lane treeyard: your treehouse: Cultivate its yard.
         ...(inTreehouse() ? [yardButtons[0]] : []),
-        ...(inApartment() ? [yardButtons[0], el('button', { type: 'button', id: 'homes-apt-style-btn', text: STYLE_TEXT.button, title: APARTMENT_ROOM_TEXT.styleTip, onclick: () => { tab = 'wall'; setMode(engine, 'decorate'); } })] : []),
+        ...(inApartment() ? [yardButtons[0], el('button', { type: 'button', id: 'homes-apt-style-btn', text: STYLE_TEXT.button, title: inBogApartment() ? BOG_APARTMENT_TEXT.styleTip : APARTMENT_ROOM_TEXT.styleTip, onclick: () => { tab = 'wall'; setMode(engine, 'decorate'); } })] : []),
       ]
       : [...yardButtons, ...(nudged ? [el('p', { class: 'homes-nudge', id: 'homes-cultivate-nudge', role: 'status', text: cultivateNudge.text })] : [])])
   );
@@ -6166,7 +6189,7 @@ function decorateModel(engine) {
     mode: 'decorate',
     title: BUILDER_TEXT.decorateTitle,
     // The Pack tab's hint line says how things go down and come back up (Austin 2026-11-01).
-    hint: tab === 'pack' ? BUILDER_TEXT.packHint : inTower() ? `${towerApi.floorTitle()} · ${BUILDER_TEXT.decorateHint}` : inApartment() ? APARTMENT_ROOM_TEXT.decorateNote : inTreehouse() ? TREEHOUSE_TEXT.decorateNote : BUILDER_TEXT.decorateHint,
+    hint: tab === 'pack' ? BUILDER_TEXT.packHint : inTower() ? `${towerApi.floorTitle()} · ${BUILDER_TEXT.decorateHint}` : inBogApartment() ? BOG_APARTMENT_TEXT.decorateNote : inApartment() ? APARTMENT_ROOM_TEXT.decorateNote : inTreehouse() ? TREEHOUSE_TEXT.decorateNote : BUILDER_TEXT.decorateHint,
     closeLabel: 'Leave Decoration Mode',
     onClose: () => setMode(engine, null),
     bannerActions: [...decorateBannerActions(engine), ...arrangeBannerActions(engine)],
@@ -6794,6 +6817,7 @@ export function cultivateModel(engine) {
   // Lane treeyard: the treehouse yard is a private yard as the back yard is (its words), with no Expand.
   const back = isBackYard(st) || isTreeYard(st);
   const balcony = isBalcony(st);
+  const aptCultText = inBogApartment() ? BOG_APARTMENT_TEXT.cult : BALCONY_CULT_TEXT;
   const choices = cultivationChoices(st, engine.pc);
   const balconyFull = balcony && !freeBalconySpots(st).length;
   const model = {
@@ -6809,15 +6833,15 @@ export function cultivateModel(engine) {
     bannerNote: arrangeNote(engine),
     bannerNoteClass: 'hb-arrange-note',
     trayLabel: 'Cultivation tray',
-    stripLabel: balcony ? BALCONY_CULT_TEXT.strip : back ? 'Things to grow in your yard' : 'Things to grow on your street',
+    stripLabel: balcony ? aptCultText.strip : back ? 'Things to grow in your yard' : 'Things to grow on your street',
     stripKey: `cult:${balcony ? 'balcony' : back ? 'yard' : 'street'}`,
     // magic_rock.js howto_cultivate: "anything you cultivate on your home street will be usable by visitors; anything in your yard is private."
     aside: {
-      text: placing?.kind === 'cultivation' ? (balcony ? BALCONY_CULT_TEXT.carry : 'Walk or point to where it goes, then Place it. Esc cancels.') : balcony ? BALCONY_CULT_TEXT.choose : cultChooseText(back),
+      text: placing?.kind === 'cultivation' ? (balcony ? aptCultText.carry : 'Walk or point to where it goes, then Place it. Esc cancels.') : balcony ? aptCultText.choose : cultChooseText(back),
       balance: `You have ◉ ${Math.floor(engine.pc.imagination || 0).toLocaleString('en-US')} iMG`,
     },
     note: balcony
-      ? balconyFull ? BALCONY_CULT_TEXT.full : BALCONY_CULT_TEXT.note
+      ? balconyFull ? aptCultText.full : aptCultText.note
       : back
         ? 'Anything in your yard is private. Each one costs a little more than the last.'
         : 'Anything on your street can be used by visitors. Each one costs a little more than the last.',
@@ -7671,7 +7695,9 @@ function placeAtPointer(engine, at) {
   }
   const st = activeCult();
   // ARRANGE: the grid and guides (Nudgery II) move it; a nudged one let go over another swaps with it.
-  const arranged = arrangeCultivationRx(engine, st, Math.round(at.x - homeStreetLayout(st).houseX));
+  // Froughtful Villa root cellar: map cellar world X to canonical BALCONY_BED rx (300 or 236).
+  const rawRx = isBalcony(st) && inBogApartment() ? bogCellarRxForWorldX(at.x) : Math.round(at.x - homeStreetLayout(st).houseX);
+  const arranged = arrangeCultivationRx(engine, st, rawRx);
   const rx = arranged.rx;
   const arrangeStart = placing.moveId ? captureArrange(engine, 'cultivation') : null;
   let result;
@@ -7684,7 +7710,7 @@ function placeAtPointer(engine, at) {
   } else {
     result = cultivate(st, engine.pc, placing.protoClass, rx, { machines: yardMachinesFor(engine, st) });
     if (result.ok) {
-      engine.pushActivity(isBalcony(st) ? BALCONY_CULT_TEXT.placed(result.label, result.cost) : `You imagined a ${result.label} into your yard for ${result.cost.toLocaleString()} iMG.`);
+      engine.pushActivity(isBalcony(st) ? (inBogApartment() ? BOG_APARTMENT_TEXT.cult.placed(result.label, result.cost) : BALCONY_CULT_TEXT.placed(result.label, result.cost)) : `You imagined a ${result.label} into your yard for ${result.cost.toLocaleString()} iMG.`);
       if (cultivationDef(result.item.protoClass)?.kind === 'tower') towerApi.onCultivated(engine, result.item);
       engine.floatText?.(at.x, yardGroundY(st) - 120, `-${result.cost} iMG`, 0xb38cff);
     }
@@ -7932,20 +7958,28 @@ function updateGhost(engine) {
   }
   const st = activeCult();
   // ARRANGE: the grid and guides (Nudgery II); a nudged one over another shows the swap, red where it won't fit.
-  const arranged = arrangeCultivationRx(engine, st, Math.round(at.x - homeStreetLayout(st).houseX));
+  const bogCellar = isBalcony(st) && inBogApartment();
+  const rawRx = bogCellar ? bogCellarRxForWorldX(at.x) : Math.round(at.x - homeStreetLayout(st).houseX);
+  const arranged = arrangeCultivationRx(engine, st, rawRx);
   const rx = arranged.swap ? arranged.swap.rx : arranged.rx;
   arrangeLive = { lines: [], swapId: null, swapBox: null, cultLine: arranged.line };
   const fit = arranged.swap ? cultivationSwapFits(engine, st, arranged.swap) : placementCheck(st, placing.protoClass, rx, placing.moveId || null, { machines: yardMachinesFor(engine, st) });
   if (arranged.swap) {
     const half = footprint(arranged.swap.protoClass);
-    arrangeLive.swapBox = { x: homeStreetLayout(st).houseX + arranged.swap.rx - half, y: itemGroundY(st, arranged.swap) - 120, w: half * 2, h: 132 };
+    arrangeLive.swapBox = { x: cultivationWorldX(arranged.swap, st) - half, y: itemGroundY(st, arranged.swap) - 120, w: half * 2, h: 132 };
   }
   drawArrangeLive(engine);
   const ok = fit.ok;
   g.ok = ok;
-  // The balcony: what you carry shows in the middle of the free spot it would go in.
-  g.x = Number.isFinite(fit.spotX) ? fit.spotX + homeStreetLayout(st).houseX : rx + homeStreetLayout(st).houseX;
-  g.y = Number.isFinite(fit.spotX) ? itemGroundY(st, { rx: fit.spotX }) : yardGroundY(st);
+  // The balcony (or bog root cellar): what you carry shows in the middle of the free spot it would go in.
+  if (bogCellar) {
+    const spot = Number.isFinite(fit.spotX) ? bogCellarSpotForRx(fit.spotX) : null;
+    g.x = spot ? spot.x : Math.max(BOG_APARTMENT.cellar.left, Math.min(BOG_APARTMENT.cellar.right, Math.round(at.x)));
+    g.y = spot ? spot.y : BOG_APARTMENT.cellar.floorY;
+  } else {
+    g.x = Number.isFinite(fit.spotX) ? fit.spotX + homeStreetLayout(st).houseX : rx + homeStreetLayout(st).houseX;
+    g.y = Number.isFinite(fit.spotX) ? itemGroundY(st, { rx: fit.spotX }) : yardGroundY(st);
+  }
   const edge = trayEdgeY(engine);
   const pin = cultivationPin(g.art?.height || 0, edge == null ? 0 : g.y - edge);
   // The pack marker's pale gold where it fits (drawPackMarker), red where not; a dark rim for the grass.
@@ -11561,11 +11595,12 @@ function keepInsideWalls(engine) {
       p.vx = 0;
     }
   }
-  // Your apartment (js/apartment.js): its balcony's end to its side wall's foot (room x).
-  const lo = Number.isFinite(room.walkLeft) ? x0 + room.walkLeft : room.leftOpen ? 12 : x0 + room.innerLeft + 12;
-  const hi = Number.isFinite(room.walkRight) ? x0 + room.walkRight : x0 + room.innerRight - 12;
+  // Your apartment (js/apartment.js / js/bog-apartment.js): its balcony's end to its side wall's foot (room x).
+  const inCellar = room.bogApartment === true && p.y > BOG_APARTMENT.cellar.topY;
+  const lo = inCellar ? BOG_APARTMENT.cellar.left : Number.isFinite(room.walkLeft) ? x0 + room.walkLeft : room.leftOpen ? 12 : x0 + room.innerLeft + 12;
+  const hi = inCellar ? BOG_APARTMENT.cellar.right : Number.isFinite(room.walkRight) ? x0 + room.walkRight : x0 + room.innerRight - 12;
   // #854: out on the balcony's ledge or past it (the open air) no wall holds you.
-  const out = (room.apartment === true && apartmentOutside(p)) || room.backOpen === true;
+  const out = (!inCellar && room.apartment === true && apartmentOutside(p)) || room.backOpen === true;
   if (p.x < lo && !out) {
     p.x = lo;
     if (p.vx < 0) p.vx = 0;
@@ -12349,10 +12384,11 @@ function drawVisitorYard(engine, st, groundY, houseX, opts = {}) {
   const soilKeys = soilKeyMap(st.items);
   for (const p of yardDrawParts(st.items, now)) {
     const { item, def } = p;
-    const x = houseX + item.rx;
-    // The balcony: each thing on its own spot's ground (BALCONY_BED), the bed in front over the one behind.
-    const gy = isBalcony(st) ? balconySpotY(item.rx) : groundY;
-    const depth = itemDepth(st, item);
+    const cellarSpot = opts.bogCellar && isBalcony(st) ? bogCellarSpotForRx(item.rx) : null;
+    const x = cellarSpot ? cellarSpot.x : houseX + item.rx;
+    // The balcony (or bog root cellar): each thing on its own spot's ground.
+    const gy = cellarSpot ? cellarSpot.y : isBalcony(st) ? balconySpotY(item.rx) : groundY;
+    const depth = cellarSpot ? null : itemDepth(st, item);
     let shown = null;
     if (p.part === 'tower') {
       if (!opts.tower) continue;
@@ -12384,7 +12420,7 @@ function drawVisitorYard(engine, st, groundY, houseX, opts = {}) {
         label: def.label.replace(/^S\. |^M\. |^L\. /, ''),
         garden,
         detached: true,
-        ...(isBalcony(st) ? { style: BALCONY_BED.gardenStyle } : {}),
+        ...(isBalcony(st) ? { style: cellarSpot?.planter ? 'none' : BALCONY_BED.gardenStyle } : {}),
         ...(treeYardGarden(st, item) ? (({ cols, rows, style }) => ({ cols, rows, style }))(treeYardGarden(st, item)) : {}),
       });
       if (shown) targets.push(shown);
@@ -12588,10 +12624,48 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
     homeContext: { value: () => ({ inHome: false, room, owned: true, style: v.style, house: v.house, returnLabel: opts.returnLabel || '', unread: 0 }) },
   });
   if (room === 'apartment') {
+    const bog = isBogApartmentStreet(view?.apartment?.street || opts?.apartmentStreet);
+    setBogApartment(bog, BOG_APARTMENT.height);
+    if (bog) {
+      // The owner's Froughtful Villa Bog Apartment (js/bog-apartment.js): Bottletree pods, ladder, and root cellar.
+      return withOwnersHome({ ...v, decor: v.apartment }, () => {
+        const B = BOG_APARTMENT;
+        const deps = bogApartmentDeps();
+        const background = bogApartmentBackground(shim, v.apartment, deps);
+        const furniture = renderOrder(v.apartment).map((item) => ({ ...item }));
+        return {
+          width: B.width,
+          height: background.worldH,
+          groundY: B.floorY,
+          background,
+          platforms: background.platformsScreen,
+          walls: background.walls,
+          spawnX: B.arriveX,
+          floor: 0,
+          bogApartment: true,
+          populate(eng) {
+            const { PIXI } = eng;
+            const layers = addFurnitureLayers(eng, B.x0);
+            setBandSlots(layers, furniture);
+            const pieces = [];
+            furniture.forEach((item, i) => {
+              const box = furnitureView(PIXI, item);
+              box.zIndex = i;
+              furnitureHolder(layers, item).addChild(box);
+              pieces.push({ item, box });
+            });
+            const exit = bogApartmentDoorSprite(eng, deps);
+            eng.entityLayer.addChild(exit);
+            const gardens = drawVisitorYard(eng, v.aptBalcony, B.cellar.floorY, 0, { drawn: opts.drawn, bogCellar: true });
+            return { exit, gardens, pieces, roomX: B.x0 };
+          },
+        };
+      });
+    }
     // The owner's apartment (js/apartment.js), as they keep it: display only, its door back to the hall.
     return withOwnersHome({ ...v, decor: v.apartment }, () => {
       const A = APARTMENT;
-      const background = apartmentBackground(shim, v.apartment, { bog: isBogApartmentStreet(view?.apartment?.street) });
+      const background = apartmentBackground(shim, v.apartment, { bog: false });
       const furniture = renderOrder(v.apartment).map((item) => ({ ...item }));
       return {
         width: A.width,
@@ -12621,6 +12695,7 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
       };
     });
   }
+  setBogApartment(false);
   if (room === 'treehouse') {
     // The owner's treehouse (js/treehouse.js, 2026-12-06), as they keep it: display only, its door back to the
     // block's porch, its back ledge open (a fall lands under the lot: features/balcony-jump-feature.js).
@@ -13603,10 +13678,60 @@ function apartmentDoorSprite(engine) {
  * Expand); its door back to the hall you came from (Leave: the
  * home's way back, homeState.returnLocation, is the hall at your door).
  */
+/** Shared dependencies passed to js/bog-apartment.js builders (keeps bog-apartment.js free of circular imports). */
+function bogApartmentDeps() {
+  return {
+    textureFromUrl,
+    decoUrl,
+    anchorBottomCentre,
+    isLoaded,
+    onLoaded,
+    clockSkyView,
+    farLayerTint,
+    gradientColourAt,
+    multiplyColour,
+    hex6,
+    shellLines,
+    furniturePlatforms,
+    furnitureBarriers,
+    drawStampMarks,
+    apartmentRoom,
+    apartmentPieceView,
+    wantsHiresPieces,
+    roomPieces,
+    markHomeLight,
+    INTERIOR,
+    HOME_OUTSIDE_FILL,
+    HOME_OUTSIDE_SKY,
+    PHONE_HOME_MIN_VIEW_W,
+    APT_SKY_Z,
+  };
+}
+
 function apartmentScene(engine) {
   decor = apartmentDecor();
   const aptStreet = aptAt?.street || engine.query?.('apartmentShortcut', engine)?.street || '';
-  const background = apartmentBackground(engine, decor, { bog: isBogApartmentStreet(aptStreet) });
+  const bog = isBogApartmentStreet(aptStreet);
+  setBogApartment(bog, BOG_APARTMENT.height);
+  if (bog) {
+    return bogApartmentScene(engine, {
+      ...bogApartmentDeps(),
+      aptAt,
+      decor,
+      homeX,
+      HOMES_FEATURE_ID,
+      setScene: (s) => { scene = s; },
+      resetLastWallX: () => { lastWallX = null; },
+      setAptLive: (v) => { aptLive = v; },
+      clearRockTarget: () => { rockTarget = null; },
+      addFurnitureLayers,
+      renderFurniture,
+      spawnCultivations,
+      balconyCult,
+      afterEnter,
+    });
+  }
+  const background = apartmentBackground(engine, decor, { bog: false });
   const A = APARTMENT;
   return {
     tsid: APARTMENT_TSID,
@@ -14781,6 +14906,7 @@ function homeScene(room, engine) {
   if (room !== 'interior') {
     aptAt = null;
     aptLive = false;
+    setBogApartment(false);
     // Your treehouse (js/treehouse.js) likewise: its door brought you in (enterTreehouse).
     treeAt = null;
     treeLive = false;
@@ -14816,11 +14942,13 @@ function homeScene(room, engine) {
     return apartmentScene(engine);
   }
   if (room === 'interior' && treeAt) {
+    setBogApartment(false);
     towerApi.clearFloor();
     floors.at = 0;
     floorArrivalX = null;
     return treehouseScene(engine);
   }
+  setBogApartment(false);
   const floor = room === 'interior' ? towerApi.currentFloor() : null;
   countHouseVisit(engine, floor != null ? 'tower' : room === 'interior' ? 'house' : 'street');
   if (floor != null) return towerFloorScene(engine, floor);
@@ -15156,7 +15284,7 @@ export function homeShotSource(engine, kind = null) {
   // #1240: the treehouse (room, landing, steps, yard) and the apartment (room, balcony) are each one
   // place drawn live, only from inside it (they were drawn as the house's floors, none of them live).
   if (want === 'treehouse') return here === 'treehouse' ? { kind: 'treehouse', frame: treehouseShotFrame() } : null;
-  if (want === 'apartment') return here === 'apartment' ? { kind: 'apartment', frame: apartmentShotFrame() } : null;
+  if (want === 'apartment') return here === 'apartment' ? { kind: 'apartment', frame: inBogApartment() ? bogApartmentShotFrame() : apartmentShotFrame() } : null;
   if (want === 'tower') {
     const t = towerApi.state?.();
     if (!t?.built) return null;
@@ -15336,7 +15464,7 @@ async function decorateHouseRadio(engine) {
  * - Apartment (`RH_HOME_APT` / `MPH_<id>_APT`): balcony 200..608 at y=650 (keeps animals off open air left of 200
  *   and outside the apartment doorway wall).
  */
-export function homeAnimalBoundsFor(tsid, { houseX0 = 0, inHouseGround = false, groundTreehouse = treehouseGroundHere() } = {}) {
+export function homeAnimalBoundsFor(tsid, { houseX0 = 0, inHouseGround = false, groundTreehouse = treehouseGroundHere(), bogApartment = isBogApartmentHere() } = {}) {
   if (tsid === HOME_INTERIOR_TSID) {
     if (!inHouseGround || !(houseX0 > 0)) return null;
     return { left: 0, wall: houseX0 + YARD_WALL_DX, yardFloorY: BACK_YARD_GROUND_Y };
@@ -15351,7 +15479,9 @@ export function homeAnimalBoundsFor(tsid, { houseX0 = 0, inHouseGround = false, 
     };
   }
   if (tsid === APARTMENT_TSID) {
-    return { left: APARTMENT.walkLeft, wall: APARTMENT.x0 + YARD_WALL_DX, yardFloorY: APARTMENT.balcony.y };
+    return bogApartment
+      ? { left: BOG_APARTMENT.walkLeft, wall: BOG_APARTMENT.x0 + YARD_WALL_DX, yardFloorY: BOG_APARTMENT.balcony.y }
+      : { left: APARTMENT.walkLeft, wall: APARTMENT.x0 + YARD_WALL_DX, yardFloorY: APARTMENT.balcony.y };
   }
   const visit = readVisitScene(tsid);
   if (!visit) return null;
@@ -15365,7 +15495,9 @@ export function homeAnimalBoundsFor(tsid, { houseX0 = 0, inHouseGround = false, 
     };
   }
   if (visit.room === 'apartment') {
-    return { left: APARTMENT.walkLeft, wall: APARTMENT.x0 + YARD_WALL_DX, yardFloorY: APARTMENT.balcony.y };
+    return bogApartment
+      ? { left: BOG_APARTMENT.walkLeft, wall: BOG_APARTMENT.x0 + YARD_WALL_DX, yardFloorY: BOG_APARTMENT.balcony.y }
+      : { left: APARTMENT.walkLeft, wall: APARTMENT.x0 + YARD_WALL_DX, yardFloorY: APARTMENT.balcony.y };
   }
   if (visit.room === 'interior' && visit.floor === 0 && houseX0 > 0) {
     return { left: 0, wall: houseX0 + YARD_WALL_DX, yardFloorY: BACK_YARD_GROUND_Y };
@@ -15388,6 +15520,7 @@ function homeAnimalBoundsFrom(engine) {
     houseX0,
     inHouseGround: inHouse(),
     groundTreehouse: treehouseGroundHere(),
+    bogApartment: isBogApartmentHere(),
   });
 }
 
@@ -15692,6 +15825,7 @@ export const homesFeature = {
   leaveApartmentForHome() {
     aptAt = null;
     aptLive = false;
+    setBogApartment(false);
   },
 
   /** #865: back into your apartment from home (game.js backToApartment): its 'interior' is the apartment again. */
@@ -15777,6 +15911,7 @@ export const homesFeature = {
       if (aptLive) {
         aptAt = null;
         aptLive = false;
+        setBogApartment(false);
       }
       // Out by your treehouse's door: no longer in it.
       if (treeLive) {
@@ -15929,10 +16064,13 @@ export const homesFeature = {
     }
     if (target?.classId === 'apartment_switch') {
       const on = aptDecor?.bulb !== false;
+      const bog = inBogApartment();
       return [{
         id: 'apartment_light_toggle',
         label: on ? APARTMENT_ROOM_TEXT.switchOffVerb : APARTMENT_ROOM_TEXT.switchOnVerb,
-        tooltip: on ? APARTMENT_ROOM_TEXT.switchOffTip : APARTMENT_ROOM_TEXT.switchOnTip,
+        tooltip: on
+          ? (bog ? BOG_APARTMENT_TEXT.switchOffTip : APARTMENT_ROOM_TEXT.switchOffTip)
+          : (bog ? BOG_APARTMENT_TEXT.switchOnTip : APARTMENT_ROOM_TEXT.switchOnTip),
         enabled: true,
         reason: '',
         primary: true,
@@ -15977,12 +16115,15 @@ export const homesFeature = {
       return true;
     }
     if (target?.classId === 'apartment_switch' && verbId === 'apartment_light_toggle') {
-      // #1315 (I484): flip the apartment's bare ceiling lightbulb on/off and save (syncs live via #1314).
+      // #1315 (I484): flip the apartment's ceiling bulb / pod lanterns on/off and save (syncs live via #1314).
       const d = apartmentDecor();
       const next = d.bulb === false;
       d.bulb = next;
       scene?.background?.syncBulb?.(next);
-      target.subtitle = next ? APARTMENT_ROOM_TEXT.switchOffTip : APARTMENT_ROOM_TEXT.switchOnTip;
+      const bog = inBogApartment();
+      target.subtitle = next
+        ? (bog ? BOG_APARTMENT_TEXT.switchOffTip : APARTMENT_ROOM_TEXT.switchOffTip)
+        : (bog ? BOG_APARTMENT_TEXT.switchOnTip : APARTMENT_ROOM_TEXT.switchOnTip);
       engine.playSound?.('UI_CLICK', { volume: 0.45 });
       engine.save?.();
       return true;

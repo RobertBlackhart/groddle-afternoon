@@ -23,7 +23,7 @@ import {
   skyPhaseWeights,
   starField,
 } from '../public/js/sky-clock.js?v=71c400e9';
-import { ecologyForStreet, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=5d3028b3';
+import { ecologyForStreet, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=64ac674a';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (rel) => readFileSync(join(here, '..', rel), 'utf8');

@@ -31,10 +31,10 @@
  */
 
 import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
-import { HALL_MOMENT_LIVE } from './group-hall-social.js?v=10fe6688';
+import { HALL_MOMENT_LIVE } from './group-hall-social.js?v=8ff56dd6';
 import { LIBRARY_KIT } from './group-hall-furniture.js?v=79a83af8';
-import { arrangeOnlyChange } from './home-steward.js?v=c799bb1d';
-import { HALL_STREET_JOBS } from './group-hall-street.js?v=2352ac47';
+import { arrangeOnlyChange } from './home-steward.js?v=87429e67';
+import { HALL_STREET_JOBS } from './group-hall-street.js?v=7c882f48';
 import { HALL_SHRINE_SPOTS } from './group-hall-shrine.js?v=0a4f839c';
 
 /** The demo's hall: Archimedes Acres's (692) unless &halljob= names another built hall (lane libfind). Live: setHallDemo changes it. */

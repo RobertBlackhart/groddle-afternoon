@@ -338,6 +338,8 @@ export const HOUSE_FURNISHINGS = Object.freeze({
   II: Object.freeze(['bag_trophycase_alakol', 'bag_cabinet_alakol_4_4']),
   SD: Object.freeze(['bag_trophycase_crap', 'bag_cabinet_crap_3_3']),
   GT: Object.freeze(['bag_trophycase_crap', 'bag_cabinet_crap_3_3']),
+  // Froughtful Villa Apartments (Shimla Mirch, #1324): Bottletree apartments came with Bottletree storage.
+  FV: Object.freeze(['bag_trophycase_bottletree', 'bag_cabinet_bottletree_3_3']),
 });
 
 export function furnishingsFor(quarterId) {

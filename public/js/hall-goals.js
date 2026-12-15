@@ -29,7 +29,7 @@
 
 import { GAME_DAY_MS, GAME_EPOCH_MS, GAME_YEAR_MS } from './game-day.js?v=8e8f5691';
 import { GIANT_NAMES } from './giant-names.js?v=0e295891';
-import { hallFeatures } from './group-hall-lot.js?v=af2b10ed';
+import { hallFeatures } from './group-hall-lot.js?v=de13fe0c';
 
 /* ------------------------------------------------------------------ */
 /* The switch                                                          */

@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SITE_DIR, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=2352ac47';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7c882f48';
 import { TOWER_RESTORES } from '../public/js/apartment-tower-restore.js?v=fde20a3f';
 import {
   APPLIED_KEEP,
@@ -33,7 +33,7 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../public/js/street-jobs-mp.js?v=5a9d11bc';
+} from '../public/js/street-jobs-mp.js?v=aabe06d8';
 import {
   isJobBuilt,
   jobStatus,
@@ -295,7 +295,7 @@ describe('the site ledger counts project records (src/LedgerMath.php)', () => {
 
 describe('ticket 190: the final card of a shared project names your share', () => {
   it('contributedKey is the key markContributed records', async () => {
-    const { contributedKey } = await import('../public/js/street-jobs-mp.js?v=5a9d11bc');
+    const { contributedKey } = await import('../public/js/street-jobs-mp.js?v=aabe06d8');
     const state = { phasesContributed: [] };
     markContributed(state, 'job-g-123', 'job_street_baq_12');
     assert.deepEqual(state.phasesContributed, [contributedKey('job-g-123', 'job_street_baq_12')]);

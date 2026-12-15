@@ -14,7 +14,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { reachStreet, reachRoutes, runUpSpeed, jumpArc, streetWorld, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, REACH_LIMITS } from '../public/js/builder/reach-graph.js?v=b6998a13';
-import { validateShippedStreet } from '../public/js/builder/validate.js?v=e23b7be9';
+import { validateShippedStreet } from '../public/js/builder/validate.js?v=aafc1a78';
 import { NORMAL_BUFF, WALK_MAX } from '../public/js/avatar-step.js?v=1e864828';
 import { run, connectOps, floorAt, newArtFilterNote } from '../tools/builder/cli.mjs';
 import { createWorker, staleFiles } from '../tools/builder/worker.mjs';

@@ -24,10 +24,10 @@ import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/c
 import { createQuestState, getQuestProgress } from '../public/js/quests.js?v=6f6d40b6';
 import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=49f527a2';
 import { ARMED_STEPS } from '../public/js/quest-armed.js?v=08dee976';
-import { PIT_STOP_HINT, PIT_STOP_NOT_COUNTED } from '../public/js/machine-rooms.js?v=8fce8937';
+import { PIT_STOP_HINT, PIT_STOP_NOT_COUNTED } from '../public/js/machine-rooms.js?v=2d0999ab';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=62702c44';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=949832f6';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=39b291c8';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=1affda03';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=cd54793e';
 import { addItem } from '../public/js/inventory.js?v=222eac99';
 import { createToolConditionState } from '../public/js/tools.js?v=154f4859';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';

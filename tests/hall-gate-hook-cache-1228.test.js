@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 
 import { createFeatureHost, featureHooksChanged } from '../public/js/feature-host.js?v=0f3aaf0e';
-import { hallFeatures, hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=af2b10ed';
+import { hallFeatures, hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=de13fe0c';
 
 const startedOn = hallFeatures();
 after(() => setHallFeatures(startedOn));

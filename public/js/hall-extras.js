@@ -21,7 +21,7 @@
  */
 
 import { itemCount } from './item-names.js?v=ffd6ee66';
-import { MACHINE_LABELS, MACHINE_SKILLS } from './machine-rooms.js?v=8fce8937';
+import { MACHINE_LABELS, MACHINE_SKILLS } from './machine-rooms.js?v=2d0999ab';
 
 /* ------------------------------------------------------------------ */
 /* The switch                                                          */

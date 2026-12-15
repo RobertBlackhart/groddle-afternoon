@@ -15,7 +15,7 @@ import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { createFeatureHost, featureHooksChanged } from '../public/js/feature-host.js?v=0f3aaf0e';
-import { hallFeatures, hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=af2b10ed';
+import { hallFeatures, hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=de13fe0c';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const startedOn = hallFeatures();

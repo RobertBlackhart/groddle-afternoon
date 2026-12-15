@@ -12,7 +12,7 @@ import { describe, it } from 'node:test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { createRequire } from 'node:module';
-import { cancelChoice, isDismissChoice, DISMISS_LABEL } from '../public/js/features/quest-instances-feature.js?v=92080898';
+import { cancelChoice, isDismissChoice, DISMISS_LABEL } from '../public/js/features/quest-instances-feature.js?v=2d3af8d1';
 
 const root = join(import.meta.dirname, '..');
 const acorn = createRequire(import.meta.url)('acorn');

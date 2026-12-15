@@ -33,12 +33,14 @@
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { anchorBottomCentre } from '../sprite-feet.js?v=ed5f7987';
 import { textureFromUrl } from '../textures.js?v=62457266';
-import { homesFeature } from './homes-feature.js?v=39b291c8';
-import { INTERIOR } from '../home-decor.js?v=60580bdd';
+import { homesFeature } from './homes-feature.js?v=cd54793e';
+import { INTERIOR } from '../home-decor.js?v=c8315cfa';
 import { markHomeLight } from '../home-night.js?v=28a4a1b2';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { KEEPSAKE_ART, KEEPSAKE_CLASS, KEEPSAKE_GLOW, KEEPSAKE_ITEM, KEEPSAKE_LIGHTS, KEEPSAKE_STAR, KEEPSAKE_TEXT as T, STRING_BULB, STRING_BULB_ART, STRING_CLASS, STRING_COLOURS, STRING_ITEM, STRING_SPOTS, STRING_TEXT, keepsakeLit, keepsakeStrung, keepsakeTwinkle } from '../glitchmas-keepsake.js?v=d540a171';
+import { TREE_BADGE, TREE_BADGE_COUNTER, TREE_SEASON } from '../glitchmas-tree.js?v=ba109f6b';
+import { activeSeasons, parseSeasonDate } from '../seasons.js?v=4b3efa31';
 
 export const GLITCHMAS_KEEPSAKE_ID = 'glitchmas-keepsake';
 export const CLASS_KEEPSAKE_TARGET = 'glitchmas_keepsake';
@@ -248,12 +250,39 @@ function setStrung(engine, uid, on) {
   return true;
 }
 
+function isGlitchmasNow(engine) {
+  const viaSeason = engine?.query?.('seasonOn', TREE_SEASON, engine);
+  if (typeof viaSeason === 'boolean') {
+    if (viaSeason) return true;
+    // Online review servers can run Glitchmas on their own clock even outside real dates.
+    if (engine?.query?.('glitchmasTreeLine', engine)) return true;
+    return false;
+  }
+  const at = parseSeasonDate(engine?.param?.('seasondate')) ?? Date.now();
+  return activeSeasons(at, { override: engine?.param?.('season') || '' }).ids.includes(TREE_SEASON);
+}
+
+/**
+ * #1348 (Option A): latecomers who missed the town tree lighting can still earn the Tree Lighter
+ * badge during Glitchmas by lighting their own home Glitchmas Tree keepsake. Guarded so players
+ * who already earned it (from the town tree or an earlier keepsake lighting) never double-increment.
+ */
+export function maybeAwardTreeLighter(engine) {
+  if (!engine || typeof engine.achievement !== 'function') return false;
+  if (!isGlitchmasNow(engine)) return false;
+  const unlocked = Array.isArray(engine.unlockedAchievements) ? engine.unlockedAchievements : [];
+  if (unlocked.includes(TREE_BADGE)) return false;
+  engine.achievement(TREE_BADGE_COUNTER, 1);
+  return true;
+}
+
 /** Light up or out your tree `uid`; saves the house. */
 function setLit(engine, uid, on) {
   const row = ownRow(engine, uid);
   if (!row) return false;
   if (on) row.lit = true;
   else delete row.lit;
+  if (on) maybeAwardTreeLighter(engine);
   engine.save?.();
   engine.playSound?.('CLICK_SUCCESS');
   engine.pushActivity?.(on ? T.litLine : T.outLine);

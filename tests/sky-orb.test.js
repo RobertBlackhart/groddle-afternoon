@@ -38,7 +38,7 @@ import {
 import { EXTERIOR_STYLES, INTERIOR_STYLES } from '../public/js/home-styles-data.js?v=04ec2420';
 import { yardLook } from '../public/js/home-styles.js?v=c103372c';
 import { SCENE_STYLES } from '../public/js/features/neighbour-scene.js?v=e7cc4dba';
-import { indoorReason } from '../public/js/indoors.js?v=98e5b32d';
+import { indoorReason } from '../public/js/indoors.js?v=3d7e3514';
 import { skyFollowsClock } from '../public/js/sky-clock.js?v=71c400e9';
 import { SKY_ORB_LABEL, createSkyOrbSetting, parseSkyOrb } from '../public/js/sky-orb-setting.js?v=8869fc68';
 import { clockSkyView, farOrbLayer } from '../public/js/sky-clock-view.js?v=fa9dc2dd';
