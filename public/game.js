@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=4e9d904c';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=ffd6ee66';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=0f3aaf0e';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=b65145fe';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=f66519bf';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=f5568675';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=7d7c2b85';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -53,6 +53,7 @@ import { locationLinkTarget, questRequirementText, renderQuestText, withQuestMar
 // G267: the world-verb quest counters skip offer-system quests; old saves drop the boot Moloko quest.
 import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=dd3fe8e3';
 import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=84785c49';
+import { REFRIGERATOR_QUEST_ID } from './js/refrigerator.js?v=064b6f87';
 import { repairLostChainOffers } from './js/chain-offers.js?v=38362bb3';
 import { DROP_HIDDEN, keepsakeReason } from './js/keepsakes.js?v=0e2e7d11';
 import { keptLine, tradeRefusal } from './js/tradeable.js?v=8c7f307d';
@@ -40739,6 +40740,30 @@ async function main() {
     questState.completed = questState.completed.filter((id) => id !== greedyQuestId);
     delete questState.active[greedyQuestId];
     assignQuest(questState, greedyQuestId, { ignorePrereq: greedyDemoRepeat });
+  } else if (
+    questDemo === 'fridge' ||
+    questDemo === 'refrigerator' ||
+    questDemo === 'keep_it_fresh' ||
+    questDemo === 'keep-it-fresh' ||
+    questDemo === REFRIGERATOR_QUEST_ID
+  ) {
+    grantSkill(skillState, 'ezcooking_1', true);
+    grantSkill(skillState, 'ezcooking_2', true);
+    questState.completed = questState.completed.filter((id) => id !== REFRIGERATOR_QUEST_ID);
+    delete questState.active[REFRIGERATOR_QUEST_ID];
+    if (questState.offers) {
+      delete questState.offers.offered?.[REFRIGERATOR_QUEST_ID];
+      delete questState.offers.putOff?.[REFRIGERATOR_QUEST_ID];
+    }
+    inv.knife_and_board = Math.max(1, inv.knife_and_board || 0);
+    if (!canUseTool(toolState, 'knife_and_board', 1).ok) setToolRemaining(toolState, 'knife_and_board', 100);
+    inv.ice = Math.max(5, inv.ice || 0);
+    inv.cabbage = Math.max(1, inv.cabbage || 0);
+    inv.corn = Math.max(1, inv.corn || 0);
+    inv.bean_plain = Math.max(5, inv.bean_plain || 0);
+    inv.apple = Math.max(1, inv.apple || 0);
+    inv.bunch_of_grapes = Math.max(1, inv.bunch_of_grapes || 0);
+    inv.banana = Math.max(1, inv.banana || 0);
   }
   try {
     // G1208 (#590): the first street is a trip like any other (js/street-move.js): a trip the game

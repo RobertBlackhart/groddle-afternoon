@@ -7,7 +7,7 @@
 import { questFlagsFeature } from './quest-flags-feature.js?v=17c6ef48';
 import { hellFeature } from './hell-feature.js?v=8ce0fb45';
 import { resourceNodesFeature } from './resource-nodes-feature.js?v=a35275c5';
-import { questOffersFeature } from './quest-offers-feature.js?v=ae88014b';
+import { questOffersFeature } from './quest-offers-feature.js?v=7062eb8e';
 import { meditationFeature } from './meditation-feature.js?v=6a8402dc';
 import { teleportationFeature } from './teleportation-feature.js?v=c91e7b76';
 import { racesFeature } from './races-feature.js?v=13c6cd93';

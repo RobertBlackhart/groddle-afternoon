@@ -746,7 +746,7 @@ function runDemo(engine, mode) {
     engine.save();
     engine.updateHud?.();
     syncWaiting(engine);
-    if (kind === 'card') setTimeout(() => showWaitingOffer(engine, { openPanel: true }), 1200);
+    if (kind === 'card') setTimeout(() => showWaitingOffer(engine, { openPanel: true, classTsid: id }), 1200);
     else if (typeof document !== 'undefined' && document.getElementById('quest-panel')?.hidden) {
       setTimeout(() => document.getElementById('quest-btn')?.click(), 600);
     }
