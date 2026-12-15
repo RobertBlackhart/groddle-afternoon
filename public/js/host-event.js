@@ -201,7 +201,7 @@ export const EVENT_TRAY_TABS = Object.freeze([
  */
 export const EVENT_PIECES = Object.freeze({
   // Ceiling centrepiece
-  hanging_bulb: Object.freeze({ id: 'hanging_bulb', slot: 'ceiling_center', alsoSlots: ['ceiling_side'], label: 'Hanging bulb', desc: 'A warm hanging light bulb.', art: 'assets/decos/groddle/hanging_lightbulb.webp', w: 54, h: 170, anchorY: 0 }),
+  hanging_bulb: Object.freeze({ id: 'hanging_bulb', slot: 'ceiling_center', alsoSlots: ['ceiling_side'], label: 'Hanging bulb', desc: 'A warm hanging light bulb.', art: 'assets/decos/groddle/hanging_lightbulb@2.75x.webp', w: 28, h: 175, anchorY: 0 }),
   disco_ball: Object.freeze({ id: 'disco_ball', slot: 'ceiling_center', label: 'Disco Ball', desc: 'Turns slowly and throws spots of light at night.', art: 'assets/sprites/furniture/upgrades/furniture_ceilingdeco/190@3x.webp', furClass: 'furniture_ceilingdeco', furId: '190', animated: true, w: 96, h: 148, anchorY: 0 }),
   bunting_flags: Object.freeze({ id: 'bunting_flags', slot: 'ceiling_center', label: 'Bunting Flags', desc: 'Happy bunting flags strung overhead.', art: 'assets/sprites/furniture/upgrades/furniture_ceilingdeco/458@3x.webp', w: 280, h: 92, anchorY: 0 }),
   giant_flags_1: Object.freeze({ id: 'giant_flags_1', slot: 'ceiling_center', label: 'Giant Flags', desc: 'Festive pennants for the Giants.', art: 'assets/sprites/furniture/upgrades/furniture_ceilingdeco/473@3x.webp', w: 280, h: 100, anchorY: 0 }),
@@ -219,11 +219,11 @@ export const EVENT_PIECES = Object.freeze({
   stage_spotlight_ceil: Object.freeze({ id: 'stage_spotlight_ceil', slot: 'ceiling_center', alsoSlots: ['ceiling_side'], label: 'Stage Spotlight', desc: 'Ceiling stage spotlight.', art: 'assets/sprites/furniture/upgrades/furniture_ceilinglamp/596@3x.webp', w: 92, h: 92, anchorY: 0 }),
 
   // Ceiling sides
-  firebog_lantern: Object.freeze({ id: 'firebog_lantern', slot: 'ceiling_side', label: 'Firebog lantern', desc: 'Warm hanging lantern.', art: 'assets/decos/groddle/lantern.webp', w: 68, h: 128, anchorY: 0 }),
+  firebog_lantern: Object.freeze({ id: 'firebog_lantern', slot: 'ceiling_side', label: 'Firebog lantern', desc: 'Warm hanging lantern.', art: 'assets/decos/groddle/lantern@4x.webp', w: 64, h: 130, anchorY: 0 }),
   jethimadh_lantern: Object.freeze({ id: 'jethimadh_lantern', slot: 'ceiling_side', label: 'Jethimadh lantern', desc: 'Tall glowing lantern.', art: 'assets/decos/groddle/jethimadh_int_lantern_1.webp', w: 72, h: 135, anchorY: 0 }),
 
   // Banner
-  plank_banner: Object.freeze({ id: 'plank_banner', slot: 'banner', label: 'Plank Sign Banner', desc: 'Prints your event name right across the wall.', art: 'assets/decos/groddle/groddle_sign_blank_plank.webp', w: 540, h: 120, isSign: true }),
+  plank_banner: Object.freeze({ id: 'plank_banner', slot: 'banner', label: 'Plank Sign Banner', desc: 'Prints your event name right across the wall.', art: 'assets/decos/groddle/groddle_sign_blank_plank@2.75x.webp', w: 540, h: 120, isSign: true }),
   party_sign: Object.freeze({ id: 'party_sign', slot: 'banner', label: 'Party Sign', desc: 'Bright Party wall sign.', art: 'assets/sprites/furniture/upgrades/furniture_walldeco/605@3x.webp', w: 220, h: 110 }),
   neon_music: Object.freeze({ id: 'neon_music', slot: 'banner', label: 'Neon Music Notes', desc: 'Glowing neon music notes.', art: 'assets/sprites/furniture/upgrades/furniture_walldeco/612@3x.webp', w: 180, h: 120 }),
   neon_martini: Object.freeze({ id: 'neon_martini', slot: 'banner', label: 'Neon Martini Sign', desc: 'Glowing lounge sign.', art: 'assets/sprites/furniture/upgrades/furniture_walldeco/609@3x.webp', w: 145, h: 135 }),
@@ -275,7 +275,7 @@ export const EVENT_PIECES = Object.freeze({
   // Games & music
   house_radio: Object.freeze({ id: 'house_radio', slot: 'game', label: 'House Radio', desc: 'Shared party music player. Host and co-host can lock it.', art: 'assets/sprites/furniture/furniture_house_radio@3x.webp', w: 74, h: 82, isGame: 'radio' }),
   race_dispenser: Object.freeze({ id: 'race_dispenser', slot: 'game', label: 'Race Ticket Dispenser', desc: 'Start ticket races right from the event room.', art: 'assets/sprites/races/race_ticket_dispenser@3x.webp', w: 86, h: 138, isGame: 'race' }),
-  crown_teleporter: Object.freeze({ id: 'crown_teleporter', slot: 'game', label: 'Crown Game Teleporter', desc: 'Launch Game of Crowns or Math Mayhem from the room.', art: 'assets/decos/groddle/crown_game_teleporter.webp', w: 120, h: 170, isGame: 'crowns' }),
+  crown_teleporter: Object.freeze({ id: 'crown_teleporter', slot: 'game', label: 'Crown Game Teleporter', desc: 'Launch Game of Crowns or Math Mayhem from the room.', art: 'assets/decos/groddle/crown_game_teleporter@1.5x.webp', w: 120, h: 170, isGame: 'crowns' }),
 });
 
 /** Return all pieces eligible for a slot id. */

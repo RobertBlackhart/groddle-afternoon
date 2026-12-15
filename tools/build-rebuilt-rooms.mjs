@@ -122,7 +122,7 @@ import {
   eventHallStreet,
   eventStaffIndexEntry,
   eventStaffStreet,
-} from '../public/js/host-event.js?v=a4ba795b';
+} from '../public/js/host-event.js?v=0aad4c03';
 import {
   EZ_COOKIN_TSID,
   PRACTICE_FLAMINGO,

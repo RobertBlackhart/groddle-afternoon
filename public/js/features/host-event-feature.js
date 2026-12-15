@@ -52,7 +52,7 @@ import {
   normalizeEventDecor,
   piecesForSlot,
   validateEventPlan,
-} from '../host-event.js?v=a4ba795b';
+} from '../host-event.js?v=0aad4c03';
 
 const HOLD = 'host_event';
 const DOOR_CLASS = 'host_event_door';
@@ -242,7 +242,7 @@ const STYLE = `
 .hev-all-styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; }
 
 .hev-tray {
-  position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+  position: fixed; left: 50%; bottom: calc(var(--pack-live-height, 108px) + 10px); transform: translateX(-50%);
   z-index: calc(var(--z-hud, 900) + 15);
   width: min(920px, calc(100vw - 24px));
   background: rgba(252, 248, 240, 0.97); color: #2b2333;
@@ -957,6 +957,24 @@ function makeRoomHitbox(engine, PIXI, { classId, label, subtitle, x, y, w, h, st
   }) || null;
 }
 
+function fitEventSprite(sp, tex, maxW, maxH) {
+  const apply = () => {
+    const nw = tex.width || 0;
+    const nh = tex.height || 0;
+    if (nw > 2 && nh > 2) {
+      const s = Math.min(maxW / nw, maxH / nh);
+      sp.scale.set(s, s);
+    } else {
+      sp.width = maxW;
+      sp.height = maxH;
+    }
+  };
+  apply();
+  if ((tex.width || 0) <= 2 && tex.source?.once) {
+    tex.source.once('update', apply);
+  }
+}
+
 function drawRoomDecor(engine) {
   const PIXI = engine?.PIXI || globalThis.PIXI;
   const parent = engine?.entityLayer;
@@ -992,10 +1010,10 @@ function drawRoomDecor(engine) {
     holder.zIndex = pos.z;
 
     if (def.isSign) {
-      const sp = new PIXI.Sprite(textureFromUrl(def.art));
+      const tex = textureFromUrl(def.art);
+      const sp = new PIXI.Sprite(tex);
       sp.anchor.set(0.5, 0.5);
-      sp.width = def.w;
-      sp.height = def.h;
+      fitEventSprite(sp, tex, def.w, def.h);
       holder.addChild(sp);
       const txt = new PIXI.Text({
         text: ev.title || 'Event',
@@ -1028,10 +1046,10 @@ function drawRoomDecor(engine) {
         holder.addChild(sub);
       }
     } else {
-      const sp = new PIXI.Sprite(textureFromUrl(def.art));
+      const tex = textureFromUrl(def.art);
+      const sp = new PIXI.Sprite(tex);
       sp.anchor.set(0.5, pos.anchorY);
-      sp.width = def.w;
-      sp.height = def.h;
+      fitEventSprite(sp, tex, def.w, def.h);
       holder.addChild(sp);
       if (def.id === 'disco_ball') {
         const glow = new PIXI.Graphics();
