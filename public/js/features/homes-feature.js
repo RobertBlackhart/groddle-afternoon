@@ -449,7 +449,7 @@ import { lookOwnOrb } from '../sky-orb.js?v=8ebd3aff';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentInsidePoly, apartmentShotFrame, apartmentFloorLines, apartmentWalls, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=e6239575';
-import { isBogApartmentStreet } from '../bog-apartments.js?v=6b7f2f96';
+import { FROUGHTFUL_VILLA_TSID, isBogApartmentStreet } from '../bog-apartments.js?v=6b7f2f96';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=b1d85ba4';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=b2eb401d';
 import { readVisitScene } from '../neighbours-mp.js?v=9c169d12';
@@ -14701,7 +14701,10 @@ function homeScene(room, engine) {
   // spot and opens Cultivate.
   if (room === 'interior' && !aptAt && !aptDemoDone && engine.param?.('homeapt')) {
     aptDemoDone = true;
-    aptAt = normalizeApartmentAt({ street: 'GDOBRNDMU2V2Q34', lot: 240, label: '240 Gregarious Towers', hall: 'Gregarious Towers, floor 2' });
+    const bogDemo = /^(?:bog|froughtful)$/i.test(String(engine.param('homeapt') || ''));
+    aptAt = normalizeApartmentAt(bogDemo
+      ? { street: FROUGHTFUL_VILLA_TSID, lot: 303, label: '303 Froughtful Villa Apartments', hall: 'Froughtful Villa Apartments' }
+      : { street: 'GDOBRNDMU2V2Q34', lot: 240, label: '240 Gregarious Towers', hall: 'Gregarious Towers, floor 2' });
     // QA &homeaptstyle=<wall>,<floor>,<ceiling> (any may be empty; &homeaptseg=<n> papers that segment only):
     // the apartment's style (js/apartment-style.js, #854), as Decorate's swatch tabs set it.
     const look = String(engine.param('homeaptstyle') || '').split(',');

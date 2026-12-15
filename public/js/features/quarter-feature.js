@@ -58,7 +58,7 @@ import { createMinnAccount } from '../minn-account.js?v=3da41bad';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=740395db';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=62a06dcb';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=e4c4749d';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=8caac550';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=8d70bbab';
 import { homeStreetLayout } from '../home-cultivation.js?v=85f07fec';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
@@ -1378,8 +1378,11 @@ function myApartment(engine) {
  * the Home window and the Map show it as yours (its picture, its shortcut). A fresh game (init) or a save (restore).
  */
 function holdQaApartment(engine) {
-  // QA &homeaptpaid=<n>: what it cost (#1123: the sale question's Sell for N currants).
-  if (!multiplayer(engine) && engine?.param?.('homeapt') && !slice.apartment.lot) slice = { ...slice, apartment: { street: 'GDOBRNDMU2V2Q34', lot: 240, paid: Math.max(0, Math.floor(Number(engine.param('homeaptpaid')) || 0)) } };
+  // QA &homeaptpaid=<n>: what it cost (#1123: the sale question's Sell for N currants); &homeapt=bog holds 303 Froughtful Villa Apartments.
+  const bogDemo = /^(?:bog|froughtful)$/i.test(String(engine?.param?.('homeapt') || ''));
+  if (!multiplayer(engine) && engine?.param?.('homeapt') && !slice.apartment.lot) {
+    slice = { ...slice, apartment: { street: bogDemo ? 'GQF0100000001' : 'GDOBRNDMU2V2Q34', lot: bogDemo ? 303 : 240, paid: Math.max(0, Math.floor(Number(engine.param('homeaptpaid')) || 0)) } };
+  }
 }
 
 /** The button, once you have a home street (as Teleport home) and hold an apartment: away or at home. */
