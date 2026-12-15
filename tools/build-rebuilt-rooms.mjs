@@ -112,7 +112,7 @@ import {
   froughtfulVillaIndexEntry,
   froughtfulVillaStreet,
 } from '../public/js/bog-apartments.js?v=6b7f2f96';
-import { TESTER_LAB_ARRIVE, TESTER_LAB_TSID, testerLabIndexEntry, testerLabStreet } from '../public/js/tester-lab.js?v=1a28ad7b';
+import { TESTER_LAB_ARRIVE, TESTER_LAB_TSID, testerLabIndexEntry, testerLabStreet } from '../public/js/tester-lab.js?v=3c56effb';
 import {
   EZ_COOKIN_TSID,
   PRACTICE_FLAMINGO,

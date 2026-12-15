@@ -40,6 +40,19 @@ const MODE_ENTRY = `  <!--
       if (mode !== 'multiplayer') return;
       var loc = w.location;
       if (!loc.search) return;
+      // Climb lab links opened under /play/online/?climblab=... hand off to /play/?climblab=...&as=online
+      // so testers play as their signed-in online character with bug reporting while keeping their save untouched.
+      if (/(?:^|[?&])climblab(?:=|&|$)/i.test(loc.search)) {
+        var kept = [];
+        var parts = loc.search.slice(1).split('&');
+        for (var i = 0; i < parts.length; i++) {
+          var kv = parts[i];
+          if (/^(?:climblab|climblook|climbat|climbpanel)(?:=|$)/i.test(kv)) kept.push(kv);
+        }
+        kept.push('as=online');
+        loc.replace('../?' + kept.join('&') + loc.hash);
+        return;
+      }
       var clean = loc.pathname + loc.hash;
       try {
         w.history.replaceState(w.history.state, '', clean);

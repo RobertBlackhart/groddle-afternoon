@@ -89,8 +89,14 @@ import { PICTURE_TEXT } from '../report-pictures.js?v=3edf8b53';
 import { canvasTransparent } from '../render-probe.js?v=b8bc631d';
 import { marksLine, startBaitCheck } from '../extension-marks.js?v=36c70f4b';
 import { imageFailureLine } from '../textures.js?v=62457266';
+import { mapVisit } from '../map-visit.js?v=8002921f';
 
 export const BUG_REPORT_FEATURE_ID = 'bug-report';
+
+/** Whether this page has a signed-in online account to file Reports from (multiplayer or an as=online visit). */
+export function canUseOnlineReports(engine) {
+  return engine?.mode === 'multiplayer' || Boolean(mapVisit());
+}
 
 /** Ticket 62: the key that opens the Reports sheet (game.js keydown; the client had none). */
 export const REPORT_KEY = 'R';
@@ -337,6 +343,14 @@ export function reportContext(engine, errors = [], env = globalThis, bait = null
   // `panels`, a key the site keeps, as rt does.
   let upd = '';
   try { upd = String(engine?.query?.('updateState', engine) || '').slice(0, 120); } catch { upd = ''; }
+  let visitLine = '';
+  try {
+    const v = mapVisit();
+    const cl = env?.groddleClimbLab?.state?.();
+    if (cl) visitLine = `climblab:${cl.tier}/${cl.look}/${cl.mode}${v ? ` (as ${v.name})` : ''}`;
+    else if (v) visitLine = `visit:${v.kind}:${v.map} (as ${v.name})`;
+  } catch { visitLine = ''; }
+  if (visitLine) panels = [visitLine, panels].filter(Boolean).join(', ');
   panels = [rt, upd, panels].filter(Boolean).join(', ').slice(0, 300);
   // G844 (#393): the boot render-texture probe, the GPU's name and limits (js/render-probe.js).
   let gpu = '';
@@ -1245,7 +1259,7 @@ export function badgeFor(n) {
 
 function createSession(engine, errors) {
   const boot = globalThis.GRODDLE_MP_BOOT || {};
-  const api = createReportsApi({ baseUri: document.baseURI, nonce: boot.nonce || '' });
+  const api = createReportsApi({ baseUri: document.baseURI, nonce: boot.nonce || mapVisit()?.nonce || '' });
 
   const style = el('style', { id: 'bug-report-css' });
   style.textContent = STYLE;
@@ -1450,14 +1464,23 @@ export const bugReportFeature = {
   id: BUG_REPORT_FEATURE_ID,
 
   init(engine) {
-    if (engine?.mode !== 'multiplayer') return;
+    if (!canUseOnlineReports(engine)) return;
     listen();
   },
 
   onTick(dtMs, now, engine) {
-    if (!soloLink && engine?.mode === 'solo' && engine.started && typeof document !== 'undefined') soloLink = mountSoloBugsLink();
-    if (session || engine?.mode !== 'multiplayer' || !engine.started || typeof document === 'undefined') return;
-    session = createSession(engine, pageErrors);
-    globalThis.groddleBugReport = session;
+    if (!engine?.started || typeof document === 'undefined') return;
+    if (canUseOnlineReports(engine)) {
+      if (session) return;
+      listen();
+      if (soloLink) {
+        soloLink.remove();
+        soloLink = null;
+      }
+      session = createSession(engine, pageErrors);
+      globalThis.groddleBugReport = session;
+      return;
+    }
+    if (!soloLink && engine?.mode === 'solo') soloLink = mountSoloBugsLink();
   },
 };

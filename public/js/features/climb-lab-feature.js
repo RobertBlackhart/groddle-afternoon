@@ -46,6 +46,7 @@ import {
   topAnchor,
 } from '../climb-lab.js?v=2383f756';
 import { climbLabSession } from '../climb-lab-boot.js?v=9e397b11';
+import { mapVisit } from '../map-visit.js?v=8002921f';
 import { addItem, countItem, ensureItem } from '../inventory.js?v=222eac99';
 import { frameTexture, onArrives, textureFromUrl } from '../textures.js?v=62457266';
 
@@ -631,9 +632,13 @@ function panelHtml() {
     const v = path.split('.').reduce((o, k) => o?.[k], st.tuning);
     return `<label class="cl-row"><span>${label}</span><input type="range" data-cl-tune="${path}" min="${min}" max="${max}" step="${step}" value="${v}"><b data-cl-val="${path}">${v}</b></label>`;
   };
+  const visit = mapVisit();
+  const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const who = visit ? `<p class="cl-who">Playing as <b>${esc(visit.name)}</b> · press R to report a bug</p>` : '';
   return `
   <div class="cl-head"><b>Climb lab</b><button type="button" data-cl="fold" title="Fold">-</button></div>
   <div class="cl-body">
+    ${who}
     <label class="cl-row"><span>Tier</span><select data-cl="tier">${CLIMB_TIERS.map((x) => opt(x, st.tier, x[0].toUpperCase() + x.slice(1))).join('')}</select></label>
     <label class="cl-row"><span>Look</span><select data-cl="look">${opt('auto', st.lookPick, 'Auto (tier)')}${opt('walk', st.lookPick, 'Wall-walk (roped)')}${opt('free', st.lookPick, 'Free climb')}</select></label>
     <label class="cl-row"><span>Overhangs need a rope</span><input type="checkbox" data-cl="ohrope"${st.overhangNeedsRope ? ' checked' : ''}></label>
@@ -672,12 +677,13 @@ function mountPanel(engine) {
   el.id = 'climb-lab-panel';
   el.setAttribute('aria-label', 'Climb lab');
   el.style.cssText = [
-    'position:fixed', 'right:10px', 'top:64px', 'z-index:30', 'width:250px', 'max-height:calc(100vh - 140px)', 'overflow:auto',
+    'position:fixed', 'left:12px', 'top:64px', 'z-index:30', 'width:250px', 'max-height:calc(100vh - 140px)', 'overflow:auto',
     'background:rgba(251,248,240,0.94)', 'color:#3f2f24', 'border-radius:12px', 'padding:8px 10px',
     'font:12px/1.35 Nunito,system-ui,sans-serif', 'box-shadow:0 2px 10px rgba(0,0,0,0.25)',
   ].join(';');
   const style = document.createElement('style');
   style.textContent = '#climb-lab-panel .cl-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}'
+    + '#climb-lab-panel .cl-who{margin:0 0 6px;padding:4px 6px;border-radius:6px;background:rgba(60,107,53,0.1);color:#2d4a28}'
     + '#climb-lab-panel .cl-row{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:3px 0}'
     + '#climb-lab-panel .cl-row input[type=range]{width:90px}#climb-lab-panel .cl-row b{min-width:34px;text-align:right}'
     + '#climb-lab-panel button{font:inherit;padding:2px 6px;border-radius:6px;border:1px solid var(--border);background:var(--c-white);cursor:pointer}'

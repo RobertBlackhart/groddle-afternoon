@@ -73,9 +73,17 @@
   }
 
   if (lab) {
-    const want = { autostart: '1', fresh: '1', resetgame: '1', questoffer: 'off', seasonnotice: 'off', qurazy: 'off', hstip: '0', prompt: 'off' };
+    const asOnline = params.get('as') === 'online';
+    const want = asOnline
+      ? { autostart: '1', questoffer: 'off', seasonnotice: 'off', qurazy: 'off', hstip: '0', prompt: 'off' }
+      : { autostart: '1', fresh: '1', resetgame: '1', questoffer: 'off', seasonnotice: 'off', qurazy: 'off', hstip: '0', prompt: 'off' };
     let changed = false;
     for (const [k, v] of Object.entries(want)) if (!params.has(k)) { params.set(k, v); changed = true; }
+    if (asOnline && (params.has('fresh') || params.has('resetgame'))) {
+      params.delete('fresh');
+      params.delete('resetgame');
+      changed = true;
+    }
     if (changed) {
       try { history.replaceState(history.state, '', `${location.pathname}?${params}${location.hash}`); } catch { /* the page keeps its own link */ }
     }
@@ -164,7 +172,8 @@
     const note = document.createElement('div');
     note.id = 'practice-badge';
     note.setAttribute('role', 'status');
-    note.textContent = mapPlay && params.get('as') === 'online' ? 'Visit · your character is untouched'
+    note.textContent = lab && params.get('as') === 'online' ? 'Climb lab · your character is untouched'
+      : mapPlay && params.get('as') === 'online' ? 'Visit · your character is untouched'
       : edge ? 'Edge review · your saved game is untouched'
       : lab ? 'Climb lab · your saved game is untouched'
       : preview ? 'Preview · your saved game is untouched' : 'Practice copy · your saved game is untouched';

@@ -51,6 +51,11 @@ const MAP_ID = /^[a-z][a-z0-9-]{2,47}$/;
 export function mapVisitParams(search) {
   const p = search instanceof URLSearchParams ? search : new URLSearchParams(String(search || ''));
   if (p.get('as') !== 'online' || p.has('draft')) return null;
+  if (p.has('climblab') && !p.has('mapdraft') && !p.has('map')) {
+    const raw = String(p.get('climblab') || '').toLowerCase();
+    const tier = raw === 'intermediate' || raw === 'expert' ? raw : 'novice';
+    return { kind: 'climblab', map: tier };
+  }
   const kind = p.has('mapdraft') ? 'mapdraft' : p.has('map') ? 'map' : '';
   if (!kind) return null;
   const map = String(p.get(kind) || '');
@@ -142,7 +147,7 @@ export async function readOnlineCharacter({ baseUri, fetch: fetchFn = globalThis
   const entries = visitEntries(save.data);
   if (!entries) return { ok: false, why: 'no-character' };
   const player = { id: Number(me.data.player.id) || 0, name: String(me.data.player.name || '').trim() || 'your character' };
-  return { ok: true, player, version: Number(save.data?.version) || 0, updatedAt: save.data?.updatedAt ?? null, entries };
+  return { ok: true, player, version: Number(save.data?.version) || 0, updatedAt: save.data?.updatedAt ?? null, entries, nonce };
 }
 
 let visit = null;
@@ -227,15 +232,16 @@ export async function bootMapVisit({ win = globalThis, doc = globalThis.document
   if (!want) return null;
   const refuse = (why) => {
     win.document?.documentElement?.setAttribute?.('data-map-visit', `refused:${why}`);
+    const onlineHref = new URL('play/online/', doc?.baseURI || win.location.href).pathname;
     showVisitRefusal(doc, {
       why,
       freshHref: freshPlayHref(win.location.href),
-      backHref: visitBackHref(doc?.referrer, win.location.origin),
-      signInHref: new URL('play/online/', doc?.baseURI || win.location.href).pathname,
+      backHref: want.kind === 'climblab' ? onlineHref : visitBackHref(doc?.referrer, win.location.origin),
+      signInHref: onlineHref,
     });
     return new Promise(() => {});
   };
-  // Only into a map play's own practice store (js/practice-mode.js): never over the browser's solo save.
+  // Only into a map/lab play's own practice store (js/practice-mode.js): never over the browser's solo save.
   if (win.GRODDLE_MODE === 'multiplayer' || win.groddlePractice !== true) return refuse('apart');
   const got = await readOnlineCharacter({ baseUri: doc?.baseURI || win.location.href, ...(fetchFn ? { fetch: fetchFn } : {}) });
   if (!got.ok) return refuse(got.why);
@@ -244,7 +250,7 @@ export async function bootMapVisit({ win = globalThis, doc = globalThis.document
   } catch {
     return refuse('apart');
   }
-  visit = Object.freeze({ kind: want.kind, map: want.map, name: got.player.name, id: got.player.id, version: got.version });
+  visit = Object.freeze({ kind: want.kind, map: want.map, name: got.player.name, id: got.player.id, version: got.version, nonce: got.nonce || '' });
   win.document?.documentElement?.setAttribute?.('data-map-visit', 'on');
   return visit;
 }

@@ -152,12 +152,12 @@ export const TESTER_LAB_PROTOTYPES = Object.freeze([
   Object.freeze({
     id: 'climb-lab',
     name: 'Mountain Climbing Playground',
-    desc: 'Try out the experimental rock wall climbing physics (Novice, Intermediate, and Expert tiers).',
-    href: '/play/?climblab=novice',
+    desc: 'Try out the experimental rock wall climbing physics as your online character (your save stays untouched, and R files bug reports from your account).',
+    href: '/play/?climblab=novice&as=online',
     extraLinks: Object.freeze([
-      Object.freeze({ label: 'Novice', href: '/play/?climblab=novice' }),
-      Object.freeze({ label: 'Intermediate', href: '/play/?climblab=intermediate' }),
-      Object.freeze({ label: 'Expert', href: '/play/?climblab=expert' }),
+      Object.freeze({ label: 'Novice', href: '/play/?climblab=novice&as=online' }),
+      Object.freeze({ label: 'Intermediate', href: '/play/?climblab=intermediate&as=online' }),
+      Object.freeze({ label: 'Expert', href: '/play/?climblab=expert&as=online' }),
     ]),
     tag: 'In development',
   }),
