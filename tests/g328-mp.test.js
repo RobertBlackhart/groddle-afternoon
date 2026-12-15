@@ -35,9 +35,9 @@ import {
   visitSceneTsid,
 } from '../public/js/neighbours-mp.js?v=9c169d12';
 import { createMinnAccount } from '../public/js/minn-account.js?v=3da41bad';
-import { homesFeature, visitorHomeScene, visitorHomeState } from '../public/js/features/homes-feature.js?v=86a90686';
-import { neighboursMpApi, neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=971aebad';
-import { FEATURES } from '../public/js/features/index.js?v=2bf52de9';
+import { homesFeature, visitorHomeScene, visitorHomeState } from '../public/js/features/homes-feature.js?v=e4c4749d';
+import { neighboursMpApi, neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=69b64fe2';
+import { FEATURES } from '../public/js/features/index.js?v=ef8d0de2';
 import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=5e7787ac';
 import { normalizeNewxpSave } from '../public/js/newxp.js?v=31276f75';
 import { YARD_STYLE_BY_KEY, streetLook, yardLook, yardStyleFor } from '../public/js/home-styles.js?v=c103372c';

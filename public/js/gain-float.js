@@ -46,6 +46,17 @@ export function gainFloatSinks(words) {
 }
 
 /**
+ * #1330: keep world-space floating text (firefly jar counts, harvest gains) inside the visible
+ * viewport below the top HUD bar when the player stands near the very top of a street. PURE.
+ */
+export function clampFloatY(y, { camY = 0, hudCss = 0, stageScale = 1, pad = 24 } = {}) {
+  const scale = Number.isFinite(stageScale) && stageScale > 0 ? stageScale : 1;
+  const hud = Math.max(66, Number.isFinite(hudCss) ? hudCss : 0);
+  const minY = (Number.isFinite(camY) ? camY : 0) + hud / scale + pad;
+  return Math.max(minY, y);
+}
+
+/**
  * One amount `t` seconds after it was raised: `scale` (0 to 1), `y` (px from where it was raised,
  * up is negative), `alpha`, and `done` once it is gone.
  *  - sink: a loss, moving down instead of up.

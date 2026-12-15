@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=49f88757';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=ffd6ee66';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=0f3aaf0e';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=2bf52de9';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=ef8d0de2';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=b5ab7f04';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=7d7c2b85';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -586,7 +586,7 @@ import { PACK_COPY, bagLineLabel, bagSortIcon, bagSortText, isBagClass, isElemen
 import { fillNewDayRecap } from './js/new-day-recap-view.js?v=540e959d';
 import { beginDrag, currentDrag, endDrag, endTouchLifts, installDropRegistry, packStackOf, registerDropTarget, touchLift } from './js/drop-targets.js?v=1d3855c2';
 import { FLOAT_TEXT_Z, SPEECH_BUBBLE_Z } from './js/fx-z.js?v=913488da';
-import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/gain-float.js?v=caf16853';
+import { GAIN_FLOAT, GAIN_FLOAT_MS, clampFloatY, gainFloatPose, gainFloatSinks } from './js/gain-float.js?v=de17139d';
 import { hasPouch } from './js/elemental-pouch.js?v=0cf896df';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
 import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=7c84d750';
@@ -1298,7 +1298,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=22993bbc';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=65224518';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=879344c8';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=30dbb63d';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=c09cba0c';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1334,7 +1334,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=ec4c1248';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=ad648c08';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -11397,19 +11397,30 @@ function recentFloatText(text, ms) {
 const FLOAT_ICON_SCALE = 0.7;
 const FLOAT_ICON_W = 30;
 
+function floatTextMinY(y) {
+  return clampFloatY(y, { camY: Number.isFinite(camY) ? camY : 0, hudCss: cameraTopHudCss, stageScale: STAGE_SCALE });
+}
+
 function floatText(x, y, text, color = 0xfff4d6, opts = {}) {
   const words = wholeStatAmounts(text);
   const now = performance.now();
   const key = floatKey(words);
+  const replaceKey = opts.replaceKey ? String(opts.replaceKey) : '';
   while (recentFloats.length && now - recentFloats[0].t > GAIN_FLOAT_MS) recentFloats.shift();
-  // The caller's own float of an amount the avatar just floated replaces that one.
+  // The caller's own float of an amount the avatar just floated replaces that one;
+  // #1330: a keyed counter (like Glitch's firefly jar announce_counter) replaces its previous number in place.
   for (const f of recentFloats) {
-    if (f.key !== key || now - f.t > 300 || !f.sprite?._autoGain || f.sprite.destroyed) continue;
+    if (!f.sprite || f.sprite.destroyed) continue;
+    const replaceMatch = replaceKey && f.replaceKey === replaceKey;
+    const autoMatch = f.key === key && now - f.t <= 300 && f.sprite._autoGain;
+    if (!replaceMatch && !autoMatch) continue;
     f.sprite.parent?.removeChild(f.sprite);
     f.sprite.destroy();
   }
-  // Amounts stay up 2.4 s, so a new one sits a line above any still showing near it.
-  const placed = stackFloat(recentFloats.filter((f) => f.sprite && !f.sprite.destroyed && f.sprite.parent), x, y, now, { ms: GAIN_FLOAT_MS });
+  // Amounts stay up 2.4 s, so a new one sits a line above any still showing near it (unless replacing in place).
+  const live = recentFloats.filter((f) => f.sprite && !f.sprite.destroyed && f.sprite.parent);
+  const rawY = replaceKey ? y : stackFloat(live, x, y, now, { ms: GAIN_FLOAT_MS });
+  const placed = floatTextMinY(rawY);
   const t = new PIXI.Text({ text: words, style: {
     fontFamily: WORLD_FONT_FAMILY,
     fontSize: GAIN_FLOAT.text,
@@ -11440,7 +11451,7 @@ function floatText(x, y, text, color = 0xfff4d6, opts = {}) {
   // Ticket 245: over a speech balloon (js/fx-z.js), which used to hide the words.
   float.zIndex = FLOAT_TEXT_Z;
   fxLayer.addChild(float);
-  recentFloats.push({ x, y: placed, t: now, key, sprite: float });
+  recentFloats.push({ x, y: placed, t: now, key, replaceKey, sprite: float });
   // QA: the words of the last float (a sweep watches the attribute for every one).
   setCanvasData('floatLast', words);
   return float;
@@ -21846,7 +21857,7 @@ function physics(dt) {
       g.t += dt / 60;
       const pose = gainFloatPose(g.t, g);
       t.scale.set(pose.scale);
-      t.y = g.y + pose.y;
+      t.y = floatTextMinY(g.y + pose.y);
       t.alpha = pose.alpha;
       if (pose.done) fxLayer.removeChild(t);
       continue;
