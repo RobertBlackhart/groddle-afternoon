@@ -17,8 +17,8 @@ import { textureFromUrl } from '../textures.js?v=62457266';
 import { sharpRoomDeco } from '../deco-hires.js?v=2340558d';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=a64bdda6';
 import { anchorBottomCentre } from '../sprite-feet.js?v=ed5f7987';
-import { farLayerTint } from '../sky-clock.js?v=71c400e9';
-import { clockSkyView, farOrbLayer } from '../sky-clock-view.js?v=fa9dc2dd';
+import { farLayerTint } from '../sky-clock.js?v=f3bea57b';
+import { clockSkyView, farOrbLayer } from '../sky-clock-view.js?v=fb088973';
 import { lookOwnOrb } from '../sky-orb.js?v=8ebd3aff';
 
 const DECO = 'assets/decos/groddle/';

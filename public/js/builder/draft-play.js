@@ -51,12 +51,12 @@ import { streetWithEdits, editsOn } from './zone.js?v=1bf5987a';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=64ac674a';
 import { createBuilderApi } from './api.js?v=c91d917f';
 import { installNewArt } from './new-art.js?v=e13c0169';
-import { loadDecoManifest } from '../street-render.js?v=76a4856d';
+import { loadDecoManifest } from '../street-render.js?v=1bf776d5';
 import * as textureUrls from '../textures.js?v=62457266';
 import { setCommunityMap } from '../community-map.js?v=b19fffb9';
 import { isPlayerArtName, playerArtUrl } from './player-art.js?v=f7426e2d';
 import { setPlayJump } from './play-jump.js?v=a55134ee';
-import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=8002921f';
+import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=7766e1a4';
 import { voteButton, voteOffer } from '../map-vote.js?v=097c4987';
 
 export const DRAFT_REFUSED = 'That draft is not available.';

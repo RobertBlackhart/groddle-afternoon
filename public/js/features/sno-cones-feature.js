@@ -23,7 +23,7 @@
  */
 
 import { addItem, countItem, removeItem } from '../inventory.js?v=222eac99';
-import { getGameDayKey } from '../game-day.js?v=8e8f5691';
+import { getGameDayKey } from '../game-day.js?v=3dd2317b';
 import { listDroppedStacks } from '../world-items.js?v=a70209f5';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
 import {

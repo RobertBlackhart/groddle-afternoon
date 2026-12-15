@@ -36,8 +36,8 @@ import {
   lotMailboxAt,
   mailboxLine,
   normalizeLotLook,
-} from '../public/js/quarter-lot-look.js?v=5fae53c8';
-import { QUARTER_HOUSE_LINE_PREFIX, quarterFeature, setLotHouseShown, setLotLook, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=1c34cfb4';
+} from '../public/js/quarter-lot-look.js?v=21eb55b1';
+import { QUARTER_HOUSE_LINE_PREFIX, quarterFeature, setLotHouseShown, setLotLook, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=8ac3a80e';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');
@@ -258,6 +258,81 @@ describe('#807 the name sign', () => {
         }
       }
     }
+  });
+
+  it('#1368: all 6 blocks (3 Meadow + 3 Alakol), across pairwise house looks: the mailbox never overlaps an adjacent neighbour\'s house facade and stays inside the street', () => {
+    const looks = [['plain', null], ...Object.keys(HOUSE_STYLES).flatMap((id) => [false, true].map((f) => [`${id}${f ? ' (facing right)' : ''}`, houseLot(id, {}, f).bounds]))];
+    const overlaps = (a, b) => a[1] > b[0] && a[0] < b[1];
+    const blocks = [
+      'GQRMM1100BLOCK1', 'GQRMM1200BLOCK1', 'GQRME1100BLOCK1',
+      'GQRII1100BLOCK1', 'GQRII1200BLOCK1', 'GQRII1300BLOCK1',
+    ];
+    for (const tsid of blocks) {
+      const street = JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));
+      const B = street.bounds;
+      const W = B.r - B.l;
+      const sorted = street.quarter.lots.map((at) => ({ ...at, x: at.x - B.l })).sort((a, b) => a.x - b.x);
+      const fpOf = (spot, hb) => (hb ? { l: hb.l, r: hb.r } : { l: -spot.w / 2, r: spot.w / 2 });
+      const absOf = (spot, hb) => {
+        const fp = fpOf(spot, hb);
+        return { l: spot.x + fp.l, r: spot.x + fp.r };
+      };
+      for (let i = 0; i < sorted.length; i += 1) {
+        const spot = sorted[i];
+        const prev = sorted[i - 1] || null;
+        const next = sorted[i + 1] || null;
+        for (const [look, hb] of looks) {
+          const fp = fpOf(spot, hb);
+          const ownBox = [spot.x + fp.l, spot.x + fp.r];
+          // Check every pairwise neighbour look on left (with right plain) and right (with left plain), plus symmetric pairs.
+          for (const [nLook, nhb] of looks) {
+            const pairs = [
+              [prev ? absOf(prev, nhb) : null, next ? absOf(next, null) : null, `prev=${nLook}`],
+              [prev ? absOf(prev, null) : null, next ? absOf(next, nhb) : null, `next=${nLook}`],
+              [prev ? absOf(prev, nhb) : null, next ? absOf(next, nhb) : null, `both=${nLook}`],
+            ];
+            for (const [leftN, rightN, tag] of pairs) {
+              const m = lotMailboxAt(spot, fp, W, { left: leftN, right: rightN });
+              const span = [Math.min(m.box[0], m.words[0]), Math.max(m.box[1], m.words[1])];
+              const where = `${tsid} ${spot.lot} (${look}, ${tag}): mailbox ${m.box}, words ${m.words}`;
+              assert.ok(span[0] >= 0 && span[1] <= W, `${where} inside the street (${W})`);
+              if (leftN) assert.ok(!overlaps(m.box, [leftN.l, leftN.r]), `${where} clear of left neighbour [${leftN.l}, ${leftN.r}]`);
+              if (rightN) assert.ok(!overlaps(m.box, [rightN.l, rightN.r]), `${where} clear of right neighbour [${rightN.l}, ${rightN.r}]`);
+              // When either side fits both the mailbox width in the gap and its words inside the street, it stays outside its own house too.
+              const openL = ownBox[0] - (leftN ? leftN.r : 8);
+              const openR = (rightN ? rightN.l : W - 8) - ownBox[1];
+              const leftRoomOk = openL >= LOT_MAILBOX.w + 2 && ownBox[0] - LOT_MAILBOX.gap - LOT_MAILBOX.textW >= 8;
+              const rightRoomOk = openR >= LOT_MAILBOX.w + 2 && ownBox[1] + LOT_MAILBOX.gap + LOT_MAILBOX.textW <= W - 8;
+              if (leftRoomOk || rightRoomOk) {
+                assert.ok(!overlaps(m.box, ownBox), `${where} outside its own house ${ownBox}`);
+              }
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it('#1368: quarterFeature draw passes adjacent neighbour footprints so a claimed lot\'s mailbox flips/clamps clear of a wide left neighbour chassis house', () => {
+    // Lot 1215 with a Firebog House next to lot 1205 with a Shipwreck House facing right:
+    // without neighbour awareness, lot 1215's left mailbox would overlap lot 1205's house.
+    const spotLeft = spotOf(1205);
+    const spotRight = spotOf(1215);
+    const B = block.bounds;
+    const W = B.r - B.l;
+    const sxL = spotLeft.x - B.l;
+    const sxR = spotRight.x - B.l;
+    const shipR = houseLot('shipwreck', {}, true).bounds;
+    const fireL = houseLot('firebog', {}, false).bounds;
+    const naive = lotMailboxAt({ ...spotRight, x: sxR }, fireL, W);
+    assert.ok(naive.box[0] < sxL + shipR.r, 'naive left mailbox overlapped left neighbour Shipwreck house');
+    const fixed = lotMailboxAt({ ...spotRight, x: sxR }, fireL, W, {
+      left: { l: sxL + shipR.l, r: sxL + shipR.r },
+      right: null,
+    });
+    assert.equal(fixed.side, 'right', 'flips to open right side clear of left neighbour');
+    assert.ok(fixed.box[0] >= sxR + fireL.r, 'outside its own Firebog house');
+    assert.ok(fixed.box[0] >= sxL + shipR.r, 'clear of left neighbour Shipwreck house');
   });
 
   it('the mailbox\'s words are two short lines, each cut cleanly', () => {

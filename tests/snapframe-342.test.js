@@ -38,10 +38,10 @@ import {
   cleanFit, coverScale, fitLayout, frameFit, panFit, snapFrameGeometry, snapFrameSize, zoomFit,
 } from '../public/js/snap-frame.js?v=74b8dfd1';
 import { FURNITURE_UPGRADES, listUpgrades, pieceLabel, upgradeVerb } from '../public/js/furniture-upgrades.js?v=3984e060';
-import { furnitureSize, normalizeHomeDecorState, pieceArt } from '../public/js/home-decor.js?v=662315c3';
-import { snapsFeature } from '../public/js/features/snaps-feature.js?v=576e51fc';
-import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=56767d68';
-import { snapFrameFeature, CLASS_SNAP_FRAME_TARGET } from '../public/js/features/snap-frame-feature.js?v=719dbcec';
+import { furnitureSize, normalizeHomeDecorState, pieceArt } from '../public/js/home-decor.js?v=de7e975f';
+import { snapsFeature } from '../public/js/features/snaps-feature.js?v=b263e4c4';
+import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=c60ea29f';
+import { snapFrameFeature, CLASS_SNAP_FRAME_TARGET } from '../public/js/features/snap-frame-feature.js?v=e57e23e3';
 import { imageSize } from '../tools/image-size.mjs';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

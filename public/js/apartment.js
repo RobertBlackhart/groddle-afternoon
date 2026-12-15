@@ -84,8 +84,13 @@ export const APARTMENT = Object.freeze({
    */
   walkLeft: 200,
   walkRight: 1592,
-  /** The way back to the hall: the render's narrow door in the right side wall (guessed place). */
-  door: Object.freeze({ sprite: 'door_asset_apartment_room_interior', x: 1590, y: 655, w: 86, h: 257 }),
+  /**
+   * The way back to the hall: the render's narrow door in the right side wall.
+   * #1370: measured on apartment_room.webp (artTop 65) + door_asset_apartment_room_interior.webp
+   * (172x514 @2x -> 86x257 @1x): the door's lowest pixel (right bottom corner at wx 1627) sits
+   * flush on the painted baseboard-to-floor seam at world y 682 (was 655, floating 27 px above).
+   */
+  door: Object.freeze({ sprite: 'door_asset_apartment_room_interior', x: 1590, y: 682, w: 86, h: 257 }),
   /** Where you stand coming in: beside that door. */
   arriveX: 1520,
   /**

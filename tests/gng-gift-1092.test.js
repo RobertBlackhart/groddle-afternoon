@@ -12,8 +12,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MUSICBLOCK_CATALOG, MUSICBLOCK_ENDGAME_GIFT, endgameGiftDue } from '../public/js/musicblocks.js?v=3e18f753';
-import { musicblocksFeature, sendEndgameGift } from '../public/js/features/musicblocks-feature.js?v=07035ecd';
+import { MUSICBLOCK_CATALOG, MUSICBLOCK_ENDGAME_GIFT, endgameGiftDue } from '../public/js/musicblocks.js?v=f2361463';
+import { musicblocksFeature, sendEndgameGift } from '../public/js/features/musicblocks-feature.js?v=b42a4cea';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const storage = await import('../public/js/home-storage.js?v=48442580');

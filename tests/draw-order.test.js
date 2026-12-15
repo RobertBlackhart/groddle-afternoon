@@ -21,8 +21,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { remoteAvatarZ } from '../public/js/features/realtime-feature.js?v=86198197';
-import { FRONT_FURNITURE_SLOTS, furnitureDrawsInFront } from '../public/js/home-decor.js?v=662315c3';
+import { remoteAvatarZ } from '../public/js/features/realtime-feature.js?v=31164c35';
+import { FRONT_FURNITURE_SLOTS, furnitureDrawsInFront } from '../public/js/home-decor.js?v=de7e975f';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=de3498d9';
 import { typingElsewhere } from '../public/js/screen-fx.js?v=074c03c2';
 import { SCREEN_SELECTOR, WINDOW_SELECTOR, isTopWindow, stackZ } from '../public/js/window-stack.js?v=f9167166';
@@ -149,7 +149,7 @@ describe('ceiling furniture hangs over the avatars (FG_FURN)', () => {
     assert.match(homes, /back: make\(FURNITURE_Z, 'home-furniture'\), front: make\(FURNITURE_FRONT_Z, 'home-furniture-front'\)/);
     // Your rooms (house, upper floors, tower floors, your apartment, your treehouse) and a neighbour's (visitorHomeScene) all split.
     assert.equal([...homes.matchAll(/scene\.furnitureFrontLayer = layers\.front;/g)].length, 5);
-    assert.match(homes, /export function visitorHomeScene[\s\S]{0,9000}const layers = addFurnitureLayers\(eng, x0\);[\s\S]{0,700}furnitureHolder\(layers, item\)\.addChild\(box\);/);
+    assert.match(homes, /export function visitorHomeScene[\s\S]{0,12000}const layers = addFurnitureLayers\(eng, x0\);[\s\S]{0,700}furnitureHolder\(layers, item\)\.addChild\(box\);/);
     // A visitor on a floor of the owner's Tower (MPVISIT) splits the same way.
     assert.match(homes, /if \(room === 'tower'\) \{[\s\S]{0,2200}const layers = addFurnitureLayers\(eng, 0\);[\s\S]{0,200}furnitureHolder\(layers, item\)\.addChild\(box\);/);
     // A press finds the hanging piece first.

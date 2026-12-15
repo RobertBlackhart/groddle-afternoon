@@ -44,7 +44,7 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=222eac99';
-import { flipFurniture, furnitureDef, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture, pieceScale } from '../home-decor.js?v=662315c3';
+import { flipFurniture, furnitureDef, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture, pieceScale } from '../home-decor.js?v=de7e975f';
 import { UPGRADE_TEXT, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=3984e060';
 import { closeUpgradePicker, openUpgradePicker } from '../furniture-upgrade-picker.js?v=6c3c6a8d';
 import { textureFromUrl } from '../textures.js?v=62457266';
@@ -56,7 +56,7 @@ import { stackMaxOf } from '../pack-slots.js?v=89cbfd4d';
 import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=04ade943';
 import { BAND_Z, WORLD_LABEL_Z } from '../item-bands.js?v=ef8603a4';
 import { HALL_MASCOT, LOT_SHOP_SIGN, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS, shopSignX } from '../group-hall-lot.js?v=de13fe0c';
-import { daylightState } from '../game-day.js?v=8e8f5691';
+import { daylightState } from '../game-day.js?v=3dd2317b';
 import { HALL_STREET_JOBS, groupOwningHall, hallLabel, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=7c882f48';
 import {
   HALL_CABINET,
@@ -107,20 +107,20 @@ import {
   shouldPromptShopPrice,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=716f1ec8';
+} from '../group-hall-social.js?v=03533382';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=12a73871';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=c74f0916';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=56767d68';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=4d4987c2';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=c60ea29f';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=1969944b';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=5658d2c6';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=b6c77a10';
 import { loadStreetData } from '../street-loader.js?v=058d1dc0';
-import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=8f8e05ce';
+import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=984d77d1';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=fade3fc9';
-import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=347073da';
-import { ARRANGE_TEXT, arrangeStorage, loadArrangePrefs } from '../home-arrange.js?v=043a9c56';
+import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=27879fe3';
+import { ARRANGE_TEXT, arrangeStorage, loadArrangePrefs } from '../home-arrange.js?v=f4f73412';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=721329e6';
-import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=df5e833c';
+import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=3d9348cd';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 

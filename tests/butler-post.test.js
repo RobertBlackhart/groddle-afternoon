@@ -9,11 +9,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { BUTLER, butlerPostRx, createButler, createButlerState, normalizeButlerState } from '../public/js/butler.js?v=9aa61818';
+import { BUTLER, butlerPostRx, createButler, createButlerState, normalizeButlerState } from '../public/js/butler.js?v=1453308a';
 import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=de3498d9';
-import { createCultivationState, homeStreetLayout } from '../public/js/home-cultivation.js?v=a561d823';
+import { createCultivationState, homeStreetLayout } from '../public/js/home-cultivation.js?v=d111f958';
 import { BUTLER_BOX, STREET_ROCK } from '../public/js/home-street-fixtures.js?v=db14c1f3';
-import { HOUSE_STYLE_KEYS, houseDoorway } from '../public/js/features/homes-feature.js?v=56767d68';
+import { HOUSE_STYLE_KEYS, houseDoorway } from '../public/js/features/homes-feature.js?v=c60ea29f';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(ROOT, 'public', 'js', rel), 'utf8');

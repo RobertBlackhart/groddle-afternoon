@@ -92,7 +92,7 @@ import {
 import { RADIO_HALF, RADIO_OUT_KEY, RADIO_STATE_KEY, normalizeRadioState } from './vine-radio.js?v=73986513';
 import { gardenHalfWidth } from './garden-view.js?v=3b210982';
 import { TREEHOUSE, treehouseBackGate, treehouseGroundHere } from './treehouse.js?v=b2eb401d';
-import { BOG_APARTMENT, bogCellarLadderX } from './bog-apartment.js?v=32c326bf';
+import { BOG_APARTMENT, bogCellarLadderX } from './bog-apartment.js?v=cb22e9a7';
 
 export const YARD_SEGMENT_W = 150;
 /** The house, porch and mailbox stand on a fixed lot between the yards. */

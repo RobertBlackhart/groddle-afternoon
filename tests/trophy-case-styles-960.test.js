@@ -24,7 +24,7 @@ import {
 } from '../public/js/trophy-case-styles.js?v=e411193a';
 import { applyUpgrade, listUpgrades, saveButtonText, upgradeVerb } from '../public/js/furniture-upgrades.js?v=3984e060';
 import { OLD_STORAGE_DECOR, OLD_TROPHY_CASES, caseSlots, caseTrophySpot, isTrophyCaseClass, casePut } from '../public/js/old-house-storage.js?v=60f4f313';
-import { furnitureSize, normalizeHomeDecorState, pickUpFurniture, placeFurniture } from '../public/js/home-decor.js?v=662315c3';
+import { furnitureSize, normalizeHomeDecorState, pickUpFurniture, placeFurniture } from '../public/js/home-decor.js?v=de7e975f';
 import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=bf83002f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -228,7 +228,7 @@ describe('#960 the made Trophy Case', () => {
   });
 
   it('a house file sets down four cases at most, across its floors (debug import)', async () => {
-    const { buildHouse, validateHouseFile } = await import('../public/js/house-file.js?v=81699d22');
+    const { buildHouse, validateHouseFile } = await import('../public/js/house-file.js?v=d8a3a28d');
     const raw = { format: 'groddle-house', version: 1, segments: 20, floors: [
       { pieces: [300, 700, 1100].map((x) => ({ class: MADE_CASE, x, y: 300 })) },
       { pieces: [400, 900].map((x) => ({ class: 'bag_trophycase_crap', x, y: 300 })) },

@@ -30,17 +30,17 @@
  * where the avatar stands in a split home scene; the weather preview's weatherPlace asks with the same.
  */
 
-import { HOME_PLACES, NO_SKY_HUBS } from './sky-clock.js?v=71c400e9';
+import { CAVE_NAME, HOME_PLACES, NO_SKY_HUBS } from './sky-clock.js?v=f3bea57b';
 import { apartmentQuarterAt } from './quarter.js?v=5a352176';
 import { isEnchantedForest } from './enchanted-forests.js?v=f280df86';
 import { isCarTsid, stationByTsid } from './subway.js?v=132d381e';
-import { UNDERGROUND_STREETS } from './underground-streets.js?v=c4371b63';
+import { UNDERGROUND_STREETS } from './underground-streets.js?v=403e352a';
 
 /** The tsid of your own home street (js/homes.js HOME_STREET_TSID; kept here so this module stays light). */
 const HOME_STREET = 'RH_HOME_EXT';
 
-/** Street names that read as a cave (animal-husbandry.js isBatterflyHabitat's words). */
-export const CAVE_NAME = /(cave|cavern|grotto|tunnel|hollow)/i;
+/** Street names that read as a cave (animal-husbandry.js isBatterflyHabitat's words; re-exported from sky-clock.js). */
+export { CAVE_NAME };
 
 /**
  * PURE: why the place has no open sky over the player, or null when it is out of doors.

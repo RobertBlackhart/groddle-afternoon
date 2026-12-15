@@ -94,6 +94,7 @@ export const UNDERGROUND_STREETS = Object.freeze({
   GIFJBNJ589E2BNK: 'cave ceiling',
   GIFK06CR2JC2K51: 'cave ceiling',
   GIFKPQEDFG722M5: 'cave ceiling',
+  GLI4HC7IO2E1U31: 'rock sky',
   GLIE7307LTG11T2: 'rock sky',
   GNV9O6NVFCD2SFS: 'dark rock',
   GNVCJKCAHCD2660: 'cave ceiling',

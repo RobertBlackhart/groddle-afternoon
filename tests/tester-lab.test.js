@@ -70,15 +70,15 @@ import {
   normalizeHomeDecorState,
   setHomeFrameStyle,
   setHomeTexture,
-} from '../public/js/home-decor.js?v=662315c3';
+} from '../public/js/home-decor.js?v=de7e975f';
 import { pieceUrl, roomPieces } from '../public/js/home-wallpaper.js?v=925f1836';
 import { labQuarterHouseAllowed, labQuarterHouseChoices, shownHouse } from '../public/js/home-house.js?v=62a06dcb';
 import { createHomeState, normalizeLotHouse, setHomeLotHouse } from '../public/js/homes.js?v=2186f809';
 import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView } from '../public/js/staff-plaque.js?v=fece47c1';
-import { codeAllowed } from '../public/js/code-mode.js?v=b0db88d0';
-import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=1357d6a8';
+import { codeAllowed } from '../public/js/code-mode.js?v=2fb483cb';
+import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=e3241451';
 import { bootDataFrom } from '../public/js/online-boot.js?v=2a5e17f5';
-import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=ecb83acb';
+import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=37670acb';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 import { joinableStreet } from '../public/js/shared-street.js?v=fa289168';
 

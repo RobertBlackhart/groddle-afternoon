@@ -16,7 +16,7 @@
 import {
   APARTMENT_ROOM_TEXT,
   APARTMENT_TSID,
-} from './apartment.js?v=b0d870a1';
+} from './apartment.js?v=93718225';
 
 export const BOG_APARTMENT_STYLES = Object.freeze(['twin', 'stacked', 'grand']);
 
@@ -538,6 +538,31 @@ const STYLES = Object.freeze({
 /** Look up the full geometry & visual spec for a Bog Apartment style ('twin' | 'stacked' | 'grand'). PURE. */
 export function bogStyleSpec(style = 'twin') {
   return STYLES[style] || STYLES.twin;
+}
+
+/**
+ * #1375: the active Bog pod's furniture placement bounds in room coordinates (relative to spec.x0 / spec.y0),
+ * plus its exit door rect so migrated or layout-switched furniture stays inside the pod walls/ceiling and
+ * never floats across the doorway. PURE.
+ */
+export function bogFurnitureBounds(style = 'twin') {
+  const spec = bogStyleSpec(style);
+  const pod = spec.pods.find((p) => p.floorY === spec.floorY && spec.door.x >= p.x && spec.door.x <= p.x + p.w)
+    || spec.pods.find((p) => p.floorY === spec.floorY)
+    || spec.pods[0];
+  const padX = 8;
+  const left = Math.round(pod.inner.x - spec.x0) + padX;
+  const right = Math.round(pod.inner.x + pod.inner.w - spec.x0) - padX;
+  const ceilingY = Math.round(pod.inner.y - spec.y0);
+  const floorY = INTERIOR_FLOOR_Y;
+  const D = spec.door;
+  const door = {
+    left: Math.round(D.x - D.w / 2 - spec.x0),
+    right: Math.round(D.x + D.w / 2 - spec.x0),
+    top: Math.round(D.y - D.h - spec.y0),
+    bottom: Math.round(D.y - spec.y0),
+  };
+  return { style: spec.id, x0: spec.x0, y0: spec.y0, left, right, ceilingY, floorY, door };
 }
 
 // Active style state for ladder-foot cultivation checks (mirrors treehouseGroundHere in treehouse.js).

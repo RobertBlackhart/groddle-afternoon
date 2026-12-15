@@ -69,8 +69,8 @@ import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=07724d8a';
 import { ANIMAL_SURFACE_REACH_PX, nearestSurfaceY, stackRestY } from '../walk-surface.js?v=141122f4';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=c8548d71';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=6fcd8355';
-import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=8e8f5691';
-import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=fec5fcb5';
+import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=3dd2317b';
+import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=6f3adade';
 import { standOnFeet } from '../sprite-feet.js?v=ed5f7987';
 import { strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import {
@@ -130,16 +130,16 @@ import {
   resetIncubation,
   stepHogtie,
   stickPlaceState,
-} from '../animal-husbandry.js?v=942b67de';
-import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=ca53d514';
+} from '../animal-husbandry.js?v=84647af6';
+import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=1f2b5462';
 import { flightGroundFor } from '../street-ecology.js?v=64ac674a';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=62457266';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=64188a8c';
+import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=04bf7fce';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=9d67e3c3';
+import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=77ae8787';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=a448d503';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';

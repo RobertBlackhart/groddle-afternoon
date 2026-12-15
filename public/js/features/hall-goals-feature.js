@@ -34,9 +34,9 @@ import { floorYAt } from '../group-hall-lot.js?v=de13fe0c';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { mountNoteView, closeNoteView } from '../note-view.js?v=e6c257ae';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { saveStore, savedThrough } from '../save-store.js?v=ea0f66d3';
+import { saveStore, savedThrough } from '../save-store.js?v=83e19ad4';
 import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=7c882f48';
-import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=c74f0916';
+import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=4d4987c2';
 import {
   GOAL_PLACES_BY_HAND,
   HALL_GOALS_TEXT,
@@ -63,7 +63,7 @@ import {
   setHallGoals,
   stageTended,
   tendsLeft,
-} from '../hall-goals.js?v=53aed593';
+} from '../hall-goals.js?v=bb6ef63d';
 
 export const HALL_GOALS_FEATURE_ID = 'hall-goals';
 const BOARD_CLASS = 'hall_request_board';

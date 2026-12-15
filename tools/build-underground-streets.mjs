@@ -38,7 +38,6 @@ export const DARK_ART = 0.05;
 
 /** Cave mouths: rock roof over part of the street, open sky over the rest (#1289 trace); snow still falls. */
 export const MOUTHS = Object.freeze({
-  GLI4HC7IO2E1U31: 'Switchback (Groddle Forest)',
   GHFET4I773D2OUU: 'Awasa Wash (Pollokoo)',
   GHFHR6S923D2RL9: 'ZilZiil Zeal (Pollokoo)',
   GA5S22147DH2QGH: 'Abesh Litcha (Massadoe)',

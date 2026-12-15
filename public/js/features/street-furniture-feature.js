@@ -46,7 +46,7 @@ import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=0f940fd6'
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
 import { canUseTool, copyForVerb, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=a93cc3f0';
 import { noteArrivedWords } from '../copy-tags.js?v=65211884';
-import { getGameDayKey } from '../game-day.js?v=8e8f5691';
+import { getGameDayKey } from '../game-day.js?v=3dd2317b';
 import { runStreetTransition } from '../screen-fx.js?v=074c03c2';
 import { STREET_VISITS_SLOT, loadingCardDetails, recordStreetEntry, streetLoadingVisit } from '../exploration.js?v=77831ddc';
 import {
@@ -129,14 +129,14 @@ import {
   recordVisit,
   visitorLetter,
 } from '../neighbours.js?v=13f35acd';
-import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=e7cc4dba';
+import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=d97052ea';
 import { homeMusicFile } from '../homes.js?v=2186f809';
 import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=e6c257ae';
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=47ea7a6d';
 import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=0a640a4f';
 import { textureFromUrl } from '../textures.js?v=62457266';
-import { butlerApi } from './butler-feature.js?v=f0ba03f8';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=1ab41323';
+import { butlerApi } from './butler-feature.js?v=200018c8';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=01b510d7';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=27d31a3a';

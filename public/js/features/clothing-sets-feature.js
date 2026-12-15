@@ -34,7 +34,7 @@ import {
   renameClothingSet,
   saveClothingSet,
 } from '../clothing-sets.js?v=c9a9ad2a';
-import { APPEARANCE_PRESETS } from '../character-builder.js?v=72657015';
+import { APPEARANCE_PRESETS } from '../character-builder.js?v=9ebd7d0d';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 
 export const CLOTHING_SETS_FEATURE_ID = 'clothing-sets';

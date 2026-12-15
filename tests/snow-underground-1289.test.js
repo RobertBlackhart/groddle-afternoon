@@ -14,11 +14,12 @@ import { after, describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { indoorReason } from '../public/js/indoors.js?v=3d7e3514';
-import { weatherPlace } from '../public/js/weather.js?v=4cf066dc';
-import { snowSpellAt } from '../public/js/snow-spells.js?v=2779c308';
-import { snowFalls, seasonsFeature, snowState, snowForTests } from '../public/js/features/seasons-feature.js?v=a6eb0134';
-import { UNDERGROUND_STREETS } from '../public/js/underground-streets.js?v=c4371b63';
+import { indoorReason } from '../public/js/indoors.js?v=e4b274ba';
+import { CAVE_NAME, ownSkyReason, skyFollowsClock } from '../public/js/sky-clock.js?v=f3bea57b';
+import { weatherPlace } from '../public/js/weather.js?v=da7c78bb';
+import { snowSpellAt } from '../public/js/snow-spells.js?v=3e55bd4c';
+import { snowFalls, seasonsFeature, snowState, snowForTests } from '../public/js/features/seasons-feature.js?v=1b470515';
+import { UNDERGROUND_STREETS } from '../public/js/underground-streets.js?v=403e352a';
 import {
   CEILING,
   DARK,
@@ -53,7 +54,7 @@ const NEWLY_INDOORS = Object.freeze([
   'GDOFAE74UCD29PD', 'GDOISPPQICD27RQ', 'GDOM6B78RCD26TA', 'GDONE5453DD2DHS', 'GDOOD6S77DD228S', 'GDOOF07GRCD2MAP',
   'GDOQRJELVCD285H', 'GDOTQ8JCOCD20TU', 'GDOVRMU9SCD2ASN', 'GDOVUDD84DD2U4U', 'GNV9O6NVFCD2SFS', 'GNVCJKCAHCD2660',
   // Groddle Forest
-  'GLIE7307LTG11T2',
+  'GLI4HC7IO2E1U31', 'GLIE7307LTG11T2',
   // Kajuu
   'GHV15B8HEQ32SN0', 'GHV15C8IEQ322UG', 'GHV15D5LEQ325BE', 'GHV17T973F42GEP', 'GHV1PHOQH442RKT', 'GHV4AC2C3C42172',
   'GHV4U1QMFC42NBP', 'GHV51JE5JC42VP2',
@@ -202,5 +203,55 @@ describe('#1289 arriving starts the snow at the clock\'s level', () => {
     let at = REPORT_AT;
     while (!(snowSpellAt(BORE.hubId, at).level > 0.5)) at += 60000;
     assert.equal(arriveAt(BORE, at).on, false);
+  });
+});
+
+describe('#1371 underground caves (including Switchback) suppress snow, night sky clock, stars, and meteors', () => {
+  const SWITCHBACK = readStreet('GLI4HC7IO2E1U31');
+
+  it('Switchback is no longer a cave mouth: no snow, no rain, and ownSkyReason suppresses night sky / meteors', () => {
+    assert.equal(Object.prototype.hasOwnProperty.call(MOUTHS, 'GLI4HC7IO2E1U31'), false);
+    assert.equal(UNDERGROUND_STREETS.GLI4HC7IO2E1U31, 'rock sky');
+    assert.equal(indoorReason({ street: SWITCHBACK, interior: false }), 'a cave (its art)');
+    assert.equal(snowFalls(engineOn(SWITCHBACK)), false);
+    assert.equal(ownSkyReason(SWITCHBACK), 'a cave (its art)');
+    assert.equal(skyFollowsClock(SWITCHBACK), false);
+  });
+
+  it('representative underground caves (art-detected and name-detected) all keep their own sky', () => {
+    const caves = [
+      ['GLI4HC7IO2E1U31', 'Switchback (Groddle Forest, cave ceiling)'],
+      ['GLIE7307LTG11T2', 'Blue Mountain Bore (Groddle Forest, rock sky)'],
+      ['GA51A5VM3K62P49', 'Annam Angst (Andra, cave ceiling)'],
+      ['GA5DVVGJQQ5237U', 'Firdaus Finds (Andra, cave ceiling)'],
+      ['GA93B4PV0I82IH7', 'Nowaa Holler (Muufo, cave ceiling)'],
+      ['GHFRISNV5NI2580', 'Jee Guru (Tahli, cave ceiling)'],
+      ['GHV15D5LEQ325BE', 'Sambara Stack (Kajuu, cave ceiling)'],
+      ['GIFC768I7UG2F88', 'Guraibe Gran (Vantalu, cave ceiling)'],
+      ['GLI11B92BD71UJA', 'Lapulapu Caverns (name: Caverns)'],
+      ['GCR1664750O1D23', 'Twickenrill Grotto (name: Grotto)'],
+      ['GLIFINFQT8G13OU', 'Undermine Hollows (name: Hollows)'],
+      ['GA5FMLBNS31300N', 'Nemo Sana (internal cave name)'],
+    ];
+    for (const [tsid, label] of caves) {
+      const s = readStreet(tsid);
+      assert.notEqual(ownSkyReason(s, { interior: eco[tsid]?.interior === true }), null, `${tsid} (${label}) should keep own sky`);
+      assert.equal(skyFollowsClock(s, { interior: eco[tsid]?.interior === true }), false, `${tsid} (${label}) should not follow clock`);
+    }
+  });
+
+  it('every underground street (UNDERGROUND_STREETS or CAVE_NAME) suppresses skyFollowsClock, while outdoor streets still follow it', () => {
+    for (const f of readdirSync(streetsDir)) {
+      if (!f.endsWith('.json') || f === 'index.json') continue;
+      const s = JSON.parse(readFileSync(join(streetsDir, f), 'utf8'));
+      const tsid = String(s.tsid || '');
+      const isCave = Boolean(UNDERGROUND_STREETS[tsid])
+        || CAVE_NAME.test(String(s.label || ''))
+        || CAVE_NAME.test(String(s.internalLabel || ''));
+      if (!isCave) continue;
+      assert.equal(skyFollowsClock(s, { interior: eco[tsid]?.interior === true }), false, `${tsid} (${s.label})`);
+    }
+    assert.equal(ownSkyReason(OUTDOOR_FOREST), null);
+    assert.equal(skyFollowsClock(OUTDOOR_FOREST), true);
   });
 });

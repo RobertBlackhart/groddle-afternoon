@@ -1119,8 +1119,8 @@
     "mpHow": "In multiplayer, when a visitor buys furniture you put up for sale at home, the currants wait in a pile where the piece stood. Collect it to get them."
   },
   "item:gameserver": {
-    "status": "excluded",
-    "reason": "a 2010 collectible (players/player.js:1652 collectible_item_classes beside the 2010 Glitchmas Yeti) with no source anywhere in GSJS",
+    "status": "source",
+    "reason": "#1366 (R5): obtainable online in The Testers' Lab at Tier 3 (Lead Investigator, 250+ report points), claimed from the Tester Keepsakes Shelf (js/tester-lab.js TESTER_LAB_KEEPSAKE_META, js/features/tester-lab-feature.js claimKeepsake; Reboot verb in js/features/item-verbs-more-feature.js). In Glitch it was a 2010 collectible (players/player.js:1652 collectible_item_classes beside the 2010 Glitchmas Yeti) with no source anywhere in GSJS",
     "register": "G125"
   },
   "item:tree_poison": {
@@ -2127,5 +2127,17 @@
     "status": "source",
     "reason": "#1312 (I321): the Furniture Store in Decoration Mode sells it (js/furniture-painting.js PAINTING_OFFER, features/homes-feature.js furnitureStoreProfile). Tiny Speck tagged it deleted in items/catalog_tags.js:778, with base_cost 0, no store and no recipe in GSJS.",
     "register": "G683"
+  },
+  "item:artifact_roll_of_blueprints": {
+    "status": "source",
+    "reason": "#1366 (R5): obtainable online in The Testers' Lab at Tier 1 (Field Tester, 26+ report points), claimed from the Tester Keepsakes Shelf (js/tester-lab.js TESTER_LAB_KEEPSAKE_META, js/features/tester-lab-feature.js claimKeepsake)."
+  },
+  "item:artifact_goggles": {
+    "status": "source",
+    "reason": "#1366 (R5): obtainable online in The Testers' Lab at Tier 2 (Lab Technician, 100+ report points), claimed from the Tester Keepsakes Shelf (js/tester-lab.js TESTER_LAB_KEEPSAKE_META, js/features/tester-lab-feature.js claimKeepsake)."
+  },
+  "item:depression_button": {
+    "status": "source",
+    "reason": "#1366 (R5): obtainable online in The Testers' Lab at Tier 4 (Chief Debugger, 500+ report points), claimed from the Tester Keepsakes Shelf (js/tester-lab.js TESTER_LAB_KEEPSAKE_META, js/features/tester-lab-feature.js claimKeepsake; Press verb in js/features/item-verbs-more-feature.js)."
   }
 }

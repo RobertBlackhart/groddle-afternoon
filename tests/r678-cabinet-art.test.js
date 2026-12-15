@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FURNITURE_UPGRADES, pieceLabel } from '../public/js/furniture-upgrades.js?v=3984e060';
-import { furnitureDef, pieceArt } from '../public/js/home-decor.js?v=662315c3';
+import { furnitureDef, pieceArt } from '../public/js/home-decor.js?v=de7e975f';
 
 const src = readFileSync(join(import.meta.dirname, '../public/js/features/home-storage-feature.js'), 'utf8');
 

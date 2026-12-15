@@ -27,7 +27,7 @@
  */
 
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
-import { getGameDayKey } from '../game-day.js?v=8e8f5691';
+import { getGameDayKey } from '../game-day.js?v=3dd2317b';
 import { quoinDailyLimitFor } from '../quoins.js?v=fe52a97e';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
 import {
@@ -59,7 +59,7 @@ import { brainCapacityRescale, skillTimeFactor } from '../imagination-effects.js
 import { betterLearningDiscount } from '../better-learning.js?v=044ff9ff';
 import { rescaleStudiesForLearningModifier } from '../skills.js?v=caf77fc0';
 import { isOfferedInRemake, isOfferedOnline, remakeStatus } from '../imagination-remake.js?v=99997003';
-import { hellFeature } from './hell-feature.js?v=8ce0fb45';
+import { hellFeature } from './hell-feature.js?v=199847a6';
 import { CARD_ZOOM_MS, createImgReveal, createLabelPicker, measureArt, playAreaRect, revealContent } from '../img-reveal.js?v=72b4f344';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { cardBadgeLine, lockedBadgeCards } from '../upgrade-badge-locks.js?v=2e6a5c5c';

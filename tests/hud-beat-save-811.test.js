@@ -9,10 +9,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createPlayerSave, serializePlayerSave, stringifyCreatedSave } from '../public/js/player-save.js?v=1357d6a8';
+import { createPlayerSave, serializePlayerSave, stringifyCreatedSave } from '../public/js/player-save.js?v=e3241451';
 import { SAVE_MIN_GAP_MS, SAVE_SAFETY_MS, SAVE_SOON_MS, createSavePace } from '../public/js/save-pace.js?v=219464d3';
 import { createPackRow } from '../public/js/ui/pack-row.js?v=7c84d750';
-import { createMultiplayerSaveStore } from '../public/js/save-store.js?v=ea0f66d3';
+import { createMultiplayerSaveStore } from '../public/js/save-store.js?v=83e19ad4';
 
 const src = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 const account = readFileSync(new URL('../public/js/features/account-backup-feature.js', import.meta.url), 'utf8');

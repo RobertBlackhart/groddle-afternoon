@@ -231,6 +231,7 @@ export function createSaveSync({
   character = 0,
   confirmedAt = null,
   payload,
+  beforeFlush = null,
   fetch: fetchFn = globalThis.fetch?.bind(globalThis),
   timers = { setTimeout: globalThis.setTimeout.bind(globalThis), clearTimeout: globalThis.clearTimeout.bind(globalThis) },
   now = () => Date.now(),
@@ -449,33 +450,44 @@ export function createSaveSync({
   function flush({ keepalive = false } = {}) {
     if (!fetchFn || SAVE_STOPPED.includes(state) || reloading) return inFlight || Promise.resolve(state);
     if (inFlight) {
-      if (keepalive && dirty && !takingOver) {
-        // The page is going away mid-write: always leave the newest copy in the tab handoff so a
-        // reload delivers it, and send at most one bounded keepalive copy beside the slow write
-        // when it fits under KEEPALIVE_LIMIT (never stack duplicate non-keepalive uploads on top of
-        // an active write on slow connections or repeated tab switches).
-        const text = body();
-        try { onFinal(text); } catch { /* the page is going */ }
-        if (text.length <= KEEPALIVE_LIMIT && !sidecarInFlight) {
-          let ctrl = null;
-          try { ctrl = typeof AbortController === 'function' ? new AbortController() : null; } catch { ctrl = null; }
-          const entry = { ctrl, stop: () => { try { ctrl?.abort(); } catch { /* gone */ } } };
-          sidecarInFlight = entry;
-          const st = unref(timers.setTimeout(() => entry.stop(), writeTimeoutMs));
-          try {
-            Promise.resolve(put(text, true, ctrl?.signal || null, { skipFinal: true }))
-              .catch(() => {})
-              .finally(() => {
-                timers.clearTimeout(st);
-                if (sidecarInFlight === entry) sidecarInFlight = null;
-              });
-          } catch {
-            timers.clearTimeout(st);
-            if (sidecarInFlight === entry) sidecarInFlight = null;
+      if (keepalive && !takingOver) {
+        // #1360 (R95): flush any savePace-deferred playerState before building a keepalive snapshot.
+        if (typeof beforeFlush === 'function') {
+          try { beforeFlush(); } catch { /* the store writes what it has */ }
+        }
+        if (dirty) {
+          // The page is going away mid-write: always leave the newest copy in the tab handoff so a
+          // reload delivers it, and send at most one bounded keepalive copy beside the slow write
+          // when it fits under KEEPALIVE_LIMIT (never stack duplicate non-keepalive uploads on top of
+          // an active write on slow connections or repeated tab switches).
+          const text = body();
+          try { onFinal(text); } catch { /* the page is going */ }
+          if (text.length <= KEEPALIVE_LIMIT && !sidecarInFlight) {
+            let ctrl = null;
+            try { ctrl = typeof AbortController === 'function' ? new AbortController() : null; } catch { ctrl = null; }
+            const entry = { ctrl, stop: () => { try { ctrl?.abort(); } catch { /* gone */ } } };
+            sidecarInFlight = entry;
+            const st = unref(timers.setTimeout(() => entry.stop(), writeTimeoutMs));
+            try {
+              Promise.resolve(put(text, true, ctrl?.signal || null, { skipFinal: true }))
+                .catch(() => {})
+                .finally(() => {
+                  timers.clearTimeout(st);
+                  if (sidecarInFlight === entry) sidecarInFlight = null;
+                });
+            } catch {
+              timers.clearTimeout(st);
+              if (sidecarInFlight === entry) sidecarInFlight = null;
+            }
           }
         }
       }
       return inFlight;
+    }
+    // #1360 (R95): settle deferred entries (e.g. savePace / savePlayerState) BEFORE checking dirty or
+    // building payload() so PUT /groddle/v1/save can never send a torn multi-entry snapshot.
+    if (typeof beforeFlush === 'function') {
+      try { beforeFlush(); } catch { /* the store writes what it has */ }
     }
     if (!dirty && !takingOver) return Promise.resolve(state);
     clear();
@@ -617,7 +629,7 @@ export function createSaveSync({
     clear();
     try {
       await inFlight;
-      if (dirty && !SAVE_STOPPED.includes(state)) await flush();
+      if (!SAVE_STOPPED.includes(state)) await flush();
     } catch { /* offline: the other window loads what the site has */ }
     yielding = false;
     if (!SAVE_STOPPED.includes(state)) {
@@ -750,6 +762,22 @@ export function createMultiplayerSaveStore(opts = {}) {
   // G737: every write names this page's build; the site keeps it with the save (SaveShape build).
   const build = cleanBuild('build' in opts ? opts.build : pageBuild(scope?.document));
   const timers = opts.timers || { setTimeout: globalThis.setTimeout.bind(globalThis), clearTimeout: globalThis.clearTimeout.bind(globalThis) };
+  // #811 / #1360 (R95): the game builds its save when something changed, a little after (game.js
+  // savePace), so before ANY write goes out (debounced flush, explicit flush, hidden, closed, or
+  // another tab taking the character) it asks the game to set everything now (whenLeaving).
+  const leaving = [];
+  let settling = false;
+  const settle = () => {
+    if (settling) return;
+    settling = true;
+    try {
+      for (const fn of leaving) {
+        try { fn(); } catch { /* the store writes what it has */ }
+      }
+    } finally {
+      settling = false;
+    }
+  };
   const sync = createSaveSync({
     url: boot.saveUrl,
     nonce: boot.nonce || '',
@@ -759,6 +787,7 @@ export function createMultiplayerSaveStore(opts = {}) {
     character: boot.player?.id,
     confirmedAt: typeof boot.updatedAt === 'string' ? boot.updatedAt : null,
     payload: () => ({ kind: MULTIPLAYER_SAVE_KIND, format: SAVE_FORMAT, ...(build ? { build } : {}), entries: Object.fromEntries(entries) }),
+    beforeFlush: settle,
     fetch: opts.fetch ?? scope?.fetch?.bind(scope),
     timers,
     now: opts.now,
@@ -775,20 +804,10 @@ export function createMultiplayerSaveStore(opts = {}) {
       else scope?.location?.reload?.();
     },
   });
-  // #811: the game builds its save when something changed, a little after (game.js savePace), so
-  // before this page writes for the last time (hidden, closed, another tab taking the character) it
-  // asks the game to set everything now (whenLeaving).
-  const leaving = [];
-  const settle = () => {
-    for (const fn of leaving) {
-      try { fn(); } catch { /* the store writes what it has */ }
-    }
-  };
   if (typeof scope?.addEventListener === 'function') {
-    scope.addEventListener('pagehide', () => { settle(); sync.flush({ keepalive: true }); });
+    scope.addEventListener('pagehide', () => { sync.flush({ keepalive: true }); });
     scope.document?.addEventListener?.('visibilitychange', () => {
       if (scope.document.visibilityState === 'hidden') {
-        settle();
         sync.flush({ keepalive: true });
       } else if (scope.document.visibilityState === 'visible') {
         // #906: back in view: a write left hanging while hidden goes again now.
@@ -809,7 +828,7 @@ export function createMultiplayerSaveStore(opts = {}) {
   // G1202: the newer spot goes into the stored save too.
   if (tabSpot) sync.changed();
   // Another tab of this browser opening the same character asks this one to save and stand down first.
-  const claims = listenForClaims({ scope, player: boot.player?.id, writer, onClaim: () => { settle(); return sync.yieldTo(); } });
+  const claims = listenForClaims({ scope, player: boot.player?.id, writer, onClaim: () => sync.yieldTo() });
   const check = (name) => {
     keyFor(name);
     return name;

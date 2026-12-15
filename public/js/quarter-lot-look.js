@@ -71,19 +71,61 @@ export function mailboxLine(text, max = LOT_MAILBOX.lineMax) {
  * PURE: where lot `spot`'s mailbox stands (street screen space): beside the drawn house's footprint
  * (`house`: { l, r } from the lot's foot, the deco's +-w/2 or a chassis house's houseLot bounds),
  * `gap` clear of it, on its left: every meadow house's For Sale board stands at its own left (the left
- * 0-31% of the deco), so a mailbox on the right would stand by the next lot's board. On the right only
- * where the street's start leaves no room on the left. { x (the mailbox's middle), side, box: [l, r],
- * words: [l, r] }: the words reach away from the house, from the mailbox's inner edge.
+ * 0-31% of the deco), so a mailbox on the right would stand by the next lot's board. Flips to the right
+ * when the street's start or an adjacent left neighbour's house (`neighbours.left`) leaves no room on
+ * the left (and the right has room), and clamps inside the open gap so it never overlaps a neighbour's
+ * house facade (#1368, including wide chassis houses and Alakol blocks). { x (the mailbox's middle),
+ * side, box: [l, r], words: [l, r] }: the words reach away from the house, from the mailbox's inner edge.
  */
-export function lotMailboxAt(spot, house = null, streetW = Infinity) {
+export function lotMailboxAt(spot, house = null, streetW = Infinity, neighbours = null) {
   const half = (Number(spot?.w) || 400) / 2;
   const hl = Number.isFinite(house?.l) ? house.l : -half;
   const hr = Number.isFinite(house?.r) ? house.r : half;
   const { w, gap, textW } = LOT_MAILBOX;
   const sx = Number(spot?.x) || 0;
-  const leftX = Math.round(sx + hl - gap - w / 2);
-  const side = leftX + w / 2 - textW >= 8 || sx + hr + gap + textW > streetW - 8 ? 'left' : 'right';
-  const x = side === 'left' ? leftX : Math.round(sx + hr + gap + w / 2);
+  const houseL = sx + hl;
+  const houseR = sx + hr;
+  const rawLeft = Array.isArray(neighbours?.left) ? neighbours.left[1] : neighbours?.left?.r;
+  const rawRight = Array.isArray(neighbours?.right) ? neighbours.right[0] : neighbours?.right?.l;
+  const leftR = Number.isFinite(rawLeft) ? rawLeft : -Infinity;
+  const rightL = Number.isFinite(rawRight) ? rawRight : Infinity;
+
+  const leftIdeal = Math.round(houseL - gap - w / 2);
+  const rightIdeal = Math.round(houseR + gap + w / 2);
+  const leftClamped = Number.isFinite(leftR) ? Math.max(leftIdeal, Math.ceil(leftR + w / 2)) : leftIdeal;
+  const rightClamped = Number.isFinite(rightL) ? Math.min(rightIdeal, Math.floor(rightL - w / 2)) : rightIdeal;
+
+  const leftFitsGap = !Number.isFinite(leftR) || leftClamped + w / 2 <= houseL;
+  const leftFitsStreet = leftClamped + w / 2 - textW >= 8 && leftClamped + w / 2 <= streetW - 8;
+  const rightFitsGap = !Number.isFinite(rightL) || rightClamped - w / 2 >= houseR;
+  const rightFitsStreet = rightClamped - w / 2 + textW <= streetW - 8 && rightClamped - w / 2 >= 8;
+
+  let side;
+  if (leftFitsGap && leftFitsStreet) {
+    side = 'left';
+  } else if (rightFitsGap && rightFitsStreet) {
+    side = 'right';
+  } else if (!leftFitsStreet && rightFitsStreet) {
+    side = 'right';
+  } else if (!rightFitsStreet && leftFitsStreet) {
+    side = 'left';
+  } else {
+    // Neither gap fits a full mailbox width cleanly: pick the wider gap (prefer left on tie) and stay clear of the neighbour.
+    const gapL = houseL - Math.max(8, leftR);
+    const gapR = Math.min(streetW - 8, rightL) - houseR;
+    side = gapR > gapL ? 'right' : 'left';
+  }
+
+  let x;
+  if (side === 'left') {
+    x = leftClamped;
+    if (x + w / 2 - textW < 8) x = Math.ceil(8 + textW - w / 2);
+    if (x + w / 2 > streetW - 8) x = Math.floor(streetW - 8 - w / 2);
+  } else {
+    x = rightClamped;
+    if (x - w / 2 + textW > streetW - 8) x = Math.floor(streetW - 8 - textW + w / 2);
+    if (x - w / 2 < 8) x = Math.ceil(8 + w / 2);
+  }
   const inner = side === 'left' ? x + w / 2 : x - w / 2;
   return { x, side, box: [x - w / 2, x + w / 2], words: side === 'left' ? [inner - textW, inner] : [inner, inner + textW] };
 }

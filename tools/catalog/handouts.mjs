@@ -15,6 +15,7 @@ import { join } from 'node:path';
 
 import { COLLECTION_TROPHIES } from '../../public/js/collection-trophies.js?v=e45565a7';
 import { FIRST_SKILLS, PRACTICE_TOOLS } from '../../public/js/newxp.js?v=b4b98250';
+import { TESTER_LAB_KEEPSAKES, TESTER_LAB_KEEPSAKE_META, testerLabTierInfo } from '../../public/js/tester-lab.js?v=af7086e0';
 
 const PUB = join(import.meta.dirname, '..', '..', 'public');
 const mod = (name) => import(join(PUB, 'js', name));
@@ -296,6 +297,21 @@ const HANDOUTS = [
     mark: 'giveTrophy(engine, plan.trophy, 1)',
     text: () => `Given when you earn the badge “${String(BADGES[badge]?.name || badge).trim()}”: it waits with your furniture.`,
   })),
+  // #1366 (R5): The Testers' Lab keepsakes (Tiers 1 to 4: js/tester-lab.js TESTER_LAB_KEEPSAKE_META,
+  // js/features/tester-lab-feature.js claimKeepsake), claimed online from the Tester Keepsakes Shelf.
+  ...TESTER_LAB_KEEPSAKES.map((id) => {
+    const meta = TESTER_LAB_KEEPSAKE_META[id];
+    const tier = testerLabTierInfo(meta.tier);
+    const tierLabel = tier
+      ? `Tier ${tier.tier} (${tier.label}, ${meta.minPoints.toLocaleString('en-US')}+ report points)`
+      : `Tier ${meta.tier} (${meta.minPoints.toLocaleString('en-US')}+ report points)`;
+    return {
+      items: [id],
+      site: 'js/features/tester-lab-feature.js',
+      mark: 'export function claimKeepsake(engine, id)',
+      text: () => `Claimed online from the Tester Keepsakes Shelf in The Testers' Lab once you reach ${tierLabel}.`,
+    };
+  }),
 ];
 
 /**

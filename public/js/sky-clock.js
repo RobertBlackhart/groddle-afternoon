@@ -28,6 +28,8 @@
  * at most once a game minute (applySkyClock).
  */
 
+import { UNDERGROUND_STREETS } from './underground-streets.js?v=403e352a';
+
 /** Hubs that are not open sky, whatever their streets' gradients say (hub ids, inc_data_maps_prod.js). */
 export const NO_SKY_HUBS = Object.freeze({
   40: 'Naraka (the underworld)',
@@ -56,6 +58,9 @@ const SPLIT_PLACES = new Set(['yard', 'balcony']);
 
 /** A sky whose two colours average under this luma (0..255) is already dark: it keeps its own colours. */
 export const DARK_SKY_LUMA = 80;
+
+/** Street names that read as a cave (animal-husbandry.js isBatterflyHabitat's words; shared with indoors.js). */
+export const CAVE_NAME = /(cave|cavern|grotto|tunnel|hollow)/i;
 
 const hexInt = (v) => {
   const s = String(v ?? '').replace(/^(#|0x)/i, '');
@@ -95,6 +100,10 @@ export function ownSkyReason(street, { interior = false } = {}) {
     const hub = String(street.hubId ?? '');
     if (!/^\d+$/.test(hub)) return 'not a street of a region';
     if (Object.prototype.hasOwnProperty.call(NO_SKY_HUBS, hub)) return NO_SKY_HUBS[hub];
+    // #1371: underground caves (by name or back-layer cave art) have no open sky (no night clock, stars or meteors).
+    if (CAVE_NAME.test(String(street.label || '')) || CAVE_NAME.test(String(street.internalLabel || ''))) return 'a cave';
+    const tsid = String(street.tsid || '');
+    if (/^[GL]/.test(tsid) && Object.prototype.hasOwnProperty.call(UNDERGROUND_STREETS, `G${tsid.slice(1)}`)) return 'a cave (its art)';
   }
   const top = hexInt(street.gradient?.top);
   const bottom = hexInt(street.gradient?.bottom);

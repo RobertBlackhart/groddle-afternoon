@@ -70,6 +70,7 @@ export const SCREEN_GATES = Object.freeze([
 export const REMAKE_SCREEN_GATES = Object.freeze([
   ['panel', 'panel open'],
   ['dialog', 'dialog open'],
+  ['foxBait', 'fox bait active'],
 ]);
 
 /**
@@ -87,20 +88,61 @@ export function screenQueueHold(state = {}, { requiresFocus = true } = {}) {
   return '';
 }
 
+const gateWaiters = new Set();
+let pokeScheduled = false;
+
+/**
+ * #1374 (R8): ask every screen currently waiting on its 1 s retry timer to recheck its gates right
+ * away once the current synchronous turn finishes (so chained dialogs stay ahead of queued
+ * discovery cards, while a closed dialog opens the next queued card immediately instead of up to
+ * SCREEN_RETRY_MS later mid-walk).
+ */
+export function pokeScreenQueue() {
+  if (pokeScheduled || !gateWaiters.size) return;
+  pokeScheduled = true;
+  queueMicrotask(() => {
+    pokeScheduled = false;
+    for (const recheck of [...gateWaiters]) recheck();
+  });
+}
+
 /**
  * Resolves once `probe()` (a fresh gate snapshot) holds nothing: it looks at
  * once (500 ms after the last screen closed, when that was just now), then
- * every second. `onHold(why)` reports each wait (QA data).
+ * every second (or right away on `pokeScreenQueue()`). `onHold(why)` reports
+ * each wait (QA data).
  */
 export function waitForScreenGates(probe, {
   requiresFocus = true,
   closedAt = -Infinity,
   now = () => globalThis.performance?.now?.() ?? Date.now(),
-  setTimer = (fn, ms) => setTimeout(fn, ms),
+  setTimer = null,
+  clearTimer = null,
   onHold = null,
 } = {}) {
+  const useDefaultTimer = !setTimer;
+  const schedule = setTimer || ((fn, ms) => setTimeout(fn, ms));
+  const cancel = clearTimer || (useDefaultTimer ? (id) => clearTimeout(id) : null);
   return new Promise((resolve) => {
+    let settled = false;
+    let timerId = null;
+    let timerToken = 0;
+
+    const recheck = () => {
+      if (settled) return;
+      gateWaiters.delete(recheck);
+      if (timerId != null) {
+        try { cancel?.(timerId); } catch {}
+        timerId = null;
+      }
+      timerToken += 1;
+      check();
+    };
+
     const check = () => {
+      if (settled) return;
+      gateWaiters.delete(recheck);
+      timerId = null;
       let why = '';
       try {
         why = screenQueueHold(probe() || {}, { requiresFocus });
@@ -108,12 +150,29 @@ export function waitForScreenGates(probe, {
         why = '';
       }
       onHold?.(why);
-      if (!why) resolve();
-      else setTimer(check, SCREEN_RETRY_MS);
+      if (!why) {
+        settled = true;
+        resolve();
+        return;
+      }
+      const token = ++timerToken;
+      gateWaiters.add(recheck);
+      timerId = schedule(() => {
+        if (settled || token !== timerToken) return;
+        check();
+      }, SCREEN_RETRY_MS);
     };
+
     const sinceClose = now() - closedAt;
-    if (sinceClose < SCREEN_CLOSED_RETRY_MS) setTimer(check, SCREEN_CLOSED_RETRY_MS - sinceClose);
-    else check();
+    if (sinceClose < SCREEN_CLOSED_RETRY_MS) {
+      const token = ++timerToken;
+      timerId = schedule(() => {
+        if (settled || token !== timerToken) return;
+        check();
+      }, SCREEN_CLOSED_RETRY_MS - sinceClose);
+    } else {
+      check();
+    }
   });
 }
 

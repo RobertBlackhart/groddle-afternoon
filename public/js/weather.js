@@ -17,11 +17,11 @@
  * a screen gets. js/weather-view.js draws them.
  */
 
-import { GAME_EPOCH_MS, GAME_HOUR_MS } from './game-day.js?v=8e8f5691';
+import { GAME_EPOCH_MS, GAME_HOUR_MS } from './game-day.js?v=3dd2317b';
 import { WEATHER_REGIONS, weatherRegionOf } from './weather-regions.js?v=79b2bdb3';
 import { hashString, seededRandom } from './seeded-roll.js?v=ed1273c2';
-import { ownSkyReason } from './sky-clock.js?v=71c400e9';
-import { indoorReason } from './indoors.js?v=3d7e3514';
+import { ownSkyReason } from './sky-clock.js?v=f3bea57b';
+import { indoorReason } from './indoors.js?v=e4b274ba';
 
 /**
  * Each preset: particle layers (`rain`, `snow`, `ember`), a fog overlay, tints and flashes.

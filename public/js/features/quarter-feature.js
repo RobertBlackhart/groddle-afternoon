@@ -58,15 +58,15 @@ import { createMinnAccount } from '../minn-account.js?v=b167db87';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=740395db';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=62a06dcb';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=56767d68';
-import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=76a4856d';
-import { homeStreetLayout } from '../home-cultivation.js?v=a561d823';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=c60ea29f';
+import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=1bf776d5';
+import { homeStreetLayout } from '../home-cultivation.js?v=d111f958';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=058d1dc0';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=60f4f313';
-import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=b0d870a1';
-import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=169ded65';
+import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=93718225';
+import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=02e0beb8';
 import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=fece47c1';
 import { refreshHousePicker } from '../ui/house-picker.js?v=aefad180';
 import {
@@ -86,7 +86,7 @@ import {
   withLooks,
   HIDDEN_OWNER,
   ownerNameShown,
-} from '../quarter-lot-look.js?v=5fae53c8';
+} from '../quarter-lot-look.js?v=21eb55b1';
 import {
   QUARTER_TEXT,
   blockLots,
@@ -120,8 +120,8 @@ import {
   sellBack,
 } from '../quarter.js?v=5a352176';
 import { isTreehouseBlock } from '../treehouse.js?v=b2eb401d';
-import { homeSaleDialog } from '../home-sale.js?v=b4fb1334';
-import { buybackLine } from '../home-buyback.js?v=249b6e13';
+import { homeSaleDialog } from '../home-sale.js?v=e8fb1f5d';
+import { buybackLine } from '../home-buyback.js?v=eb374165';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -389,25 +389,25 @@ export function lotArt(spot, row, pending = false) {
   return sale || `${DECO_BASE}${spot?.sprite}.png`;
 }
 
-function lotView(engine, at) {
+function lotView(engine, at, neighbours = null, pre = null) {
   const { PIXI } = engine;
   // The lots are in world space; the entity layer is in screen space (x - bounds.l, y - bounds.t), as doors are.
   const B = engine.street?.bounds || { l: 0, t: 0 };
-  const spot = { ...at, x: at.x - B.l, y: at.y - B.t };
-  const unknown = ownersPending(engine);
-  const row = unknown ? null : lots.get(spot.lot) || null;
+  const spot = pre?.spot || { ...at, x: at.x - B.l, y: at.y - B.t };
+  const unknown = pre ? pre.unknown : ownersPending(engine);
+  const row = pre ? pre.row : unknown ? null : lots.get(spot.lot) || null;
   // One value for the picture and the lines (#790, #807).
-  const own = drawnHouse(spot, row);
+  const own = pre?.own || drawnHouse(spot, row);
   let art;
   let top = spot.h;
   let plateX = spot.x;
   let plateY = null;
   // #807: the drawn house's footprint from the lot's foot, for its mailbox (lotMailboxAt).
-  let footprint = { l: -spot.w / 2, r: spot.w / 2 };
+  let footprint = pre?.footprint || { l: -spot.w / 2, r: spot.w / 2 };
   if (own.house) {
     // The owner's house, its plaque saying Staff for an administrator (js/staff-plaque.js).
     art = houseContainer(PIXI, own.house, { staff: ownerIsStaff(row) });
-    const hl = houseLot(own.house.chassis, own.house.config, own.house.facingRight);
+    const hl = pre?.hl || houseLot(own.house.chassis, own.house.config, own.house.facingRight);
     const b = hl.bounds;
     top = Math.round(-b.t);
     footprint = { l: b.l, r: b.r };
@@ -458,9 +458,9 @@ function lotView(engine, at) {
     staff.zIndex = PLATE_Z;
     engine.entityLayer.addChild(staff);
   }
-  // #807: the name sign, for a claimed lot with words to show.
+  // #807/#1368: the name sign, for a claimed lot with words to show, kept clear of adjacent neighbours' houses.
   const words = mailboxWords(row);
-  const sign = words.length ? lotSign(PIXI, spot, words, footprint, (Number(B.r) || Infinity) - (Number(B.l) || 0)) : null;
+  const sign = words.length ? lotSign(PIXI, spot, words, footprint, (Number(B.r) || Infinity) - (Number(B.l) || 0), neighbours) : null;
   if (sign) engine.entityLayer.addChild(sign);
   const view = { spot: at, row, art, plate, sign, staff, staffWhere: staff || art?.staffPlaque?.staffPlaque === true ? 'plaque' : '', target: null };
   const lotWords = row ? normalizeLotLook(row).name : '';
@@ -581,8 +581,8 @@ function doorsKey(engine) {
  * lines cut to fit (mailboxWords), reaching away from the house. Austin 2026-11-29: the wide wooden
  * sign blocked too much of the house.
  */
-function lotSign(PIXI, spot, lines, house, streetW = Infinity) {
-  const at = lotMailboxAt(spot, house, streetW);
+function lotSign(PIXI, spot, lines, house, streetW = Infinity, neighbours = null) {
+  const at = lotMailboxAt(spot, house, streetW, neighbours);
   const box = new PIXI.Container();
   box.quarterSign = true;
   box.eventMode = 'none';
@@ -631,7 +631,30 @@ function draw(engine) {
   if (!street?.quarter || !isQuarterTsid(street.tsid)) return;
   houseLinesNow = [];
   const apartment = isApartmentStreet(street.tsid);
-  for (const spot of street.quarter.lots || []) (apartment ? apartmentView : lotView)(engine, spot);
+  if (apartment) {
+    for (const spot of street.quarter.lots || []) apartmentView(engine, spot);
+  } else {
+    // #1368: compute every lot's drawn house footprint first so each mailbox clears adjacent neighbours' facades.
+    const B = street.bounds || { l: 0, t: 0 };
+    const unknown = ownersPending(engine);
+    const entries = (street.quarter.lots || []).map((at) => {
+      const spot = { ...at, x: at.x - B.l, y: at.y - B.t };
+      const row = unknown ? null : lots.get(spot.lot) || null;
+      const own = drawnHouse(spot, row);
+      const hl = own.house ? houseLot(own.house.chassis, own.house.config, own.house.facingRight) : null;
+      const footprint = hl ? { l: hl.bounds.l, r: hl.bounds.r } : { l: -spot.w / 2, r: spot.w / 2 };
+      return { at, spot, unknown, row, own, hl, footprint, abs: { l: spot.x + footprint.l, r: spot.x + footprint.r } };
+    });
+    const byX = [...entries].sort((a, b) => a.spot.x - b.spot.x);
+    const neighboursOf = new Map();
+    byX.forEach((entry, i) => {
+      neighboursOf.set(entry.spot.lot, {
+        left: i > 0 ? byX[i - 1].abs : null,
+        right: i + 1 < byX.length ? byX[i + 1].abs : null,
+      });
+    });
+    for (const entry of entries) lotView(engine, entry.at, neighboursOf.get(entry.spot.lot), entry);
+  }
   setHouseLines(engine, houseLinesNow);
   houseLinesNow = [];
   if (apartment) {

@@ -116,22 +116,22 @@ import { runStreetTransition } from '../screen-fx.js?v=074c03c2';
 import { STREET_INDEX } from '../street-loader.js?v=058d1dc0';
 import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from '../inventory.js?v=222eac99';
 import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '../copy-picks.js?v=5bc57ae6';
-import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=a561d823';
+import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=d111f958';
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=968192cc';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=8283195e';
-import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=9aa61818';
-import { butlerApi } from './butler-feature.js?v=f0ba03f8';
-import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=bf43e777';
+import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=1453308a';
+import { butlerApi } from './butler-feature.js?v=200018c8';
+import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=36da907f';
 import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=e57949f2';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=56767d68';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=c60ea29f';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, fallCheck, fallCut, fallDone, landingX } from '../home-floor-holes.js?v=3d768959';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d9cb3c50';
 import { homeMusicFile } from '../homes.js?v=2186f809';
-import { APARTMENT_ROOM_TEXT, APARTMENT_TSID, isBogApartmentHere, setBogApartment } from '../apartment.js?v=b0d870a1';
+import { APARTMENT_ROOM_TEXT, APARTMENT_TSID, isBogApartmentHere, setBogApartment } from '../apartment.js?v=93718225';
 import { isBogApartmentStreet } from '../bog-apartments.js?v=6b7f2f96';
 import { TREEHOUSE_TEXT, TREEHOUSE_TSID } from '../treehouse.js?v=b2eb401d';
-import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=5fae53c8';
+import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=21eb55b1';
 import { streetStyleFor } from '../home-styles.js?v=c103372c';
 import { visitGardenPlots, visitSceneKey } from '../home-live.js?v=0d00d995';
 import {
@@ -204,11 +204,11 @@ import {
   rememberInside,
   normalizePlaceAccess,
   placeLockedText,
-} from '../neighbours-mp.js?v=e5d2647e';
+} from '../neighbours-mp.js?v=d922a7bb';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=57bdeb50';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=65fa15b3';
 import { takeDragged } from '../drag-stack.js?v=a4cdb2f3';
-import { worldPoint } from './world-drop-feature.js?v=483de2f9';
+import { worldPoint } from './world-drop-feature.js?v=dded38e0';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=28f3658f';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { characterOf } from '../character-guard.js?v=510034a7';
@@ -783,6 +783,11 @@ function createSession(engine, client) {
       const same = !rebuild && visitSceneKey(view) === visitSceneKey(visit.view);
       visit.view = view;
       visit.key = visit.key || view.key === true;
+      visit.butler = answerButler(view);
+      if (vb && visit.butler) {
+        vb.full = visit.butler.packagesFull ? BT.packageFail : '';
+        vb.messagesFull = visit.butler.messagesFull ? BT.messageFail : '';
+      }
       // G1190: the owner's own stacks as the site read them now.
       engine.redrawDroppedStacks?.();
       if (same) applyGardens(view);
@@ -1180,7 +1185,14 @@ function createSession(engine, client) {
   function answerButler(view) {
     const b = view?.butler;
     // info: the owner's leave info line (bag_butler.js this.info), when the site sends it; butlerInfoText filters it.
-    return b?.owned === true ? { name: String(b.name || '').slice(0, 19) || 'Butler', parts: normalizeButlerParts(b.parts), post: Number.isFinite(Number(b.post)) && b.post !== null ? Number(b.post) : null, info: typeof b.info === 'string' ? b.info.slice(0, BUTLER.INFO_MAX) : '' } : null;
+    return b?.owned === true ? {
+      name: String(b.name || '').slice(0, 19) || 'Butler',
+      parts: normalizeButlerParts(b.parts),
+      post: Number.isFinite(Number(b.post)) && b.post !== null ? Number(b.post) : null,
+      info: typeof b.info === 'string' ? b.info.slice(0, BUTLER.INFO_MAX) : '',
+      packagesFull: b.packagesFull === true,
+      messagesFull: b.messagesFull === true,
+    } : null;
   }
 
   function spawnVisitorButler(groundY) {
@@ -1195,7 +1207,19 @@ function createSession(engine, client) {
     box.x = x;
     box.y = (Number(groundY) || engine.groundY || 0) + 2;
     engine.entityLayer.addChild(box);
-    const me2 = { box, sprite: null, painter: null, source: null, target: null, t: 0, greeted: false, busy: false, full: '', name: b.name };
+    const me2 = {
+      box,
+      sprite: null,
+      painter: null,
+      source: null,
+      target: null,
+      t: 0,
+      greeted: false,
+      busy: false,
+      full: b.packagesFull ? BT.packageFail : '',
+      messagesFull: b.messagesFull ? BT.messageFail : '',
+      name: b.name,
+    };
     vb = me2;
     const paint = (rig) => {
       if (vb !== me2 || box.destroyed || !rig) return;
@@ -1286,8 +1310,8 @@ function createSession(engine, client) {
     engine.setData?.('butlerBox', 'closed');
     const c = boxCancel;
     boxCancel = null;
-    if (cancelled && c) c();
     if (vb) vb.busy = false;
+    if (cancelled && c) c();
   }
 
   function openBox(title, build, onCancel) {
@@ -1394,6 +1418,7 @@ function createSession(engine, client) {
    */
   function leavePackage(drop = null) {
     if (!visit?.butler || vb?.busy) return;
+    if (vb?.full) return butlerSay(vb.full);
     const all = giftableStacks();
     const ofClass = drop ? all.filter((st) => st.c === drop.cls) : all;
     // A copy dragged (js/butler-drop.js passes its place among the class's copies) is that copy's choice.
@@ -1490,6 +1515,7 @@ function createSession(engine, client) {
 
   function leaveMessage() {
     if (!visit?.butler || vb?.busy) return;
+    if (vb?.messagesFull) return butlerSay(vb.messagesFull);
     vb.busy = true;
     butlerSay(BT.messageResponse);
     messageBox(BT.messageResponse, (text) => send({ text }));
@@ -1497,10 +1523,14 @@ function createSession(engine, client) {
 
   function send({ item = null, text = '', owner = visit?.owner }) {
     if (!visit || visit.owner !== owner) {
+      leaving = null;
       if (vb) vb.busy = false;
       return;
     }
+    // #1373: hold vb.busy until msg:butler_left settles/refuses so closeBox(false) does not open a double-send window.
+    if (vb) vb.busy = true;
     if (!client.send('butler_leave', { owner: visit.owner, item, text })) {
+      leaving = null;
       if (vb) vb.busy = false;
       notice(T.offline, 3000);
     }
@@ -2448,11 +2478,19 @@ function createSession(engine, client) {
   // Slice 2: the Butler's answer to me as a visitor; parcels and tending for me as the owner.
   client.on('msg:butler_left', (msg) => {
     if (vb) vb.busy = false;
-    if (!visit || Number(msg.owner) !== visit.owner) return;
+    if (!visit || Number(msg.owner) !== visit.owner) {
+      leaving = null;
+      return;
+    }
     const item = msg.item && typeof msg.item === 'object' ? { c: String(msg.item.c || ''), n: Math.max(0, Math.floor(Number(msg.item.n) || 0)) } : null;
     if (msg.status !== 'settled') {
-      // G972: a Butler that said it is full refuses a drag in red from then on this visit (bag_butler.js 1032-1036).
-      if (vb && msg.why === 'full' && msg.item) vb.full = String(msg.text || BT.packageFail);
+      leaving = null;
+      // G972 / #1373: a Butler that said it is full disables the verb and refuses a drag in red from then on this visit (bag_butler.js 1032-1036).
+      if (vb && msg.why === 'full') {
+        if (msg.text === BT.messageFail) vb.messagesFull = BT.messageFail;
+        else if (msg.item) vb.full = String(msg.text || BT.packageFail);
+        else vb.messagesFull = String(msg.text || BT.messageFail);
+      }
       butlerSay(String(msg.text || BT.packageFail));
       return;
     }
@@ -2838,10 +2876,12 @@ function createSession(engine, client) {
     butlerVerbs() {
       if (!vb || !visit) return [];
       const busy = vb.busy ? BT.interactFail : '';
+      const pkgReason = busy || vb.full || '';
+      const msgReason = busy || vb.messagesFull || '';
       return [
         { ...BV.talk, enabled: true, reason: '' },
-        { ...BV.leavePackage, enabled: !busy, reason: busy },
-        { ...BV.leaveMessage, enabled: !busy, reason: busy },
+        { ...BV.leavePackage, enabled: !pkgReason, reason: pkgReason },
+        { ...BV.leaveMessage, enabled: !msgReason, reason: msgReason },
         { ...BV.info, tooltip: BUTLER_INFO.visitorVerb.tooltip(visit?.name || 'the owner'), enabled: !busy, reason: busy },
       ];
     },

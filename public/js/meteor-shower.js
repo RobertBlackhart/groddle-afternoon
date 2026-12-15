@@ -41,7 +41,7 @@
  * soft glowing head, added to the sky's light; the lone star adds its sparkle and its train. Pure apart from drawMeteorStreaks, which draws into a Pixi Graphics it is given.
  */
 
-import { starRandom } from './sky-clock.js?v=71c400e9';
+import { starRandom } from './sky-clock.js?v=f3bea57b';
 
 export const METEOR = Object.freeze({
   /** A shower's length (the server picks it in this range: meteor.go meteorShowerMin, meteorShowerMax). */

@@ -28,11 +28,11 @@
  */
 
 import { addItem, countItem, ensureItem, registerItemUse, removeItem } from '../inventory.js?v=222eac99';
-import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=26136ba8';
+import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=b384c559';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { parseSeasonDate, urDate } from '../seasons.js?v=4b3efa31';
-import { hatsOn, sparklyBatterflies } from '../new-ur.js?v=b039ad2d';
+import { hatsOn, sparklyBatterflies } from '../new-ur.js?v=b4b8dc2b';
 import {
   BUBBLY,
   BUBBLY_DRINK,

@@ -49,7 +49,26 @@ describe('items not in Groddle', () => {
         assert.ok(!search.entries.some((x) => x.s === 'items' && x.id === id), `${id} is in search.json`);
       }
     }
-    assert.ok(paged > 190, `only ${paged} items not in Groddle have pages`);
+    assert.ok(paged > 180, `only ${paged} items not in Groddle have pages`);
+  });
+
+  it('#1366: the four Testers Lab keepsakes are in Groddle, not marked Not in Groddle', () => {
+    const keepsakes = [
+      ['artifact_roll_of_blueprints', /Tier 1 \(Field Tester, 26\+ report points\)/],
+      ['artifact_goggles', /Tier 2 \(Lab Technician, 100\+ report points\)/],
+      ['gameserver', /Tier 3 \(Lead Investigator, 250\+ report points\)/],
+      ['depression_button', /Tier 4 \(Chief Debugger, 500\+ report points\)/],
+    ];
+    for (const [id, tierRe] of keepsakes) {
+      assert.equal(whyNot[id], undefined, `${id} should not be in why-not.json`);
+      const entry = data.items.find((i) => i.id === id);
+      assert.equal(entry?.status, 'source', `${id} is in the remake`);
+      const html = page(id);
+      assert.ok(!html.includes('<span class="cat-out">Not in Groddle</span>'), `${id} is not marked Not in Groddle`);
+      assert.match(html, /<span class="pill st-source">In the remake<\/span>/, `${id} shows In the remake pill`);
+      assert.match(html, /Claimed online from the Tester Keepsakes Shelf in The Testers(?:'|&#39;) Lab/, `${id} explains how to claim it`);
+      assert.match(html, tierRe, `${id} names its tier and point threshold`);
+    }
   });
 
   it('reads each reason from GSJS evidence, with a path', { skip: skipWithoutInventory }, () => {

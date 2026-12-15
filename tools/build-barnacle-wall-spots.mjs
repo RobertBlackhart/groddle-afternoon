@@ -33,7 +33,7 @@ import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BARNACLE_VARIANT_FACES, RULE_VARIANTS, barnacleMaskSprites, barnacleWallSpots } from '../public/js/barnacle-walls.js?v=07521b64';
-import { DECO_TWINS } from '../public/js/street-render.js?v=76a4856d';
+import { DECO_TWINS } from '../public/js/street-render.js?v=1bf776d5';
 import { nudgedBarnacleSpots } from '../public/js/barnacle-nudges.js?v=159f11bf';
 import {
   ecologyForStreet,

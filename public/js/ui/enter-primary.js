@@ -213,24 +213,40 @@ export function armEnterCard(el, now = Date.now()) {
   el?.setAttribute?.(ENTER_ARMED_AT, String(now));
 }
 
+/** True while a card armed by armEnterCard is still inside its ENTER_ARM_MS opening window. */
+export function isEnterCardArming(el, now = Date.now()) {
+  const armed = Number(el?.getAttribute?.(ENTER_ARMED_AT) || 0);
+  return Boolean(armed && now - armed >= 0 && now - armed < ENTER_ARM_MS);
+}
+
 /**
  * Presses the topmost card's primary button for this key event. Returns 'pressed', 'held' (the card
  * is the key's, but it was too soon after it opened: nothing pressed, and the key goes no further) or
  * '' (not the card's key: the game and the page go on as before).
  */
 export function enterPrimaryAction(event, { doc = globalThis.document, now = Date.now() } = {}) {
+  const card = topEnterCard(doc);
+  const arming = isEnterCardArming(card, now);
+  // #1374: a held Spacebar auto-repeats (key-repeat.js lets Space through); while a newly opened
+  // card is still arming, hold repeat Space on a focused control inside the card too so browser
+  // Spacebar button activation cannot bypass ENTER_ARM_MS.
+  if (arming && event?.repeat && (event.type == null || event.type === 'keydown') &&
+      !event.isComposing && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey &&
+      !typingIn(event.target) && (event.key === ' ' || event.key === 'Spacebar')) {
+    const active = doc.activeElement?.closest?.(CONTROL);
+    if (active && card.contains(active)) return 'held';
+  }
   const kind = enterPrimaryKey(event);
   if (!kind) return '';
-  const card = topEnterCard(doc);
   const button = highlightedChoice(card, doc);
   if (!button) return '';
   const active = doc.activeElement?.closest?.(CONTROL);
   // A focused control in the card answers for itself, unless it is one of the choices (then it is the
-  // highlighted one, and this presses it: one press per key, held or not).
-  if (active && active !== button && card.contains(active)) return '';
-  if (kind === 'space' && otherChoice(card, button)) return '';
-  const armed = Number(card.getAttribute?.(ENTER_ARMED_AT) || 0);
-  if (armed && now - armed >= 0 && now - armed < ENTER_ARM_MS) return 'held';
+  // highlighted one, and this presses it: one press per key, held or not). While arming, hold
+  // Enter/Space on focused controls inside the card so native button activation respects ENTER_ARM_MS.
+  if (active && active !== button && card.contains(active)) return arming ? 'held' : '';
+  if (kind === 'space' && otherChoice(card, button)) return arming && active === button ? 'held' : '';
+  if (arming) return 'held';
   return 'pressed';
 }
 

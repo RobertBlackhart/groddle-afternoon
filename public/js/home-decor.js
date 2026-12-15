@@ -74,6 +74,7 @@ import { SNAP_FRAME_CLASS, cleanFit, cleanSnapId } from './snap-frame.js?v=74b8d
 import { copyLightSettings } from './home-lights.js?v=ac076ac8';
 import { copyFireSetting } from './home-fireplace.js?v=d9ea6272';
 import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=930df63c';
+import { bogFurnitureBounds } from './bog-apartment.js?v=cb22e9a7';
 
 export const SEGMENT_W = 150;
 /** Room geometry version stored with the house (2 = source 150 px segments). */
@@ -377,12 +378,6 @@ export const REST_INSET = 2;
 export const STYLE_SURFACE_EXCEPTIONS = Object.freeze({
   'furniture_roomdeco:312': 'Pyramid: hidden (visible false), never sold',
   'furniture_roomdeco:402': 'Floor Hurdle: hidden (visible false), never sold',
-  'furniture_tabledeco:373': 'TEST Blocko Blue: a test style',
-  'furniture_tabledeco:374': 'TEST Blocko Red: a test style',
-  'furniture_tabledeco:375': 'TEST Blocko Yellow: a test style',
-  'furniture_tabledeco:376': 'TEST Blocko Wide Red: a test style',
-  'furniture_tabledeco:377': 'TEST Blocko Wide Blue: a test style',
-  'furniture_tabledeco:378': 'TEST Blocko Green: a test style',
 });
 
 /** Whether Glitch gave this style (not the class) a plat that holds things (platform_item_perm -1). */
@@ -652,29 +647,52 @@ export const FURNITURE_DYNAMIC_DEPTH = Object.freeze({
   'furniture_roomdeco:402': Object.freeze({ splitX: 20, topY: -72 }),
 });
 
-/** True when a placed piece dynamically switches between back and front furniture layers. */
+/**
+ * True when a placed piece dynamically switches between back and front furniture layers:
+ * oblique pieces in FURNITURE_DYNAMIC_DEPTH (#1346) and standable floor pieces on the front
+ * plat (#1362, so standing on their top plat draws the piece behind the avatar's feet).
+ */
 export function hasDynamicFurnitureDepth(item) {
   if (!item) return false;
   const id = cleanUpgradeId(item.classTsid, item.upgradeId);
-  return Boolean(FURNITURE_DYNAMIC_DEPTH[id ? `${item.classTsid}:${id}` : item.classTsid]);
+  if (FURNITURE_DYNAMIC_DEPTH[id ? `${item.classTsid}:${id}` : item.classTsid]) return true;
+  return item.slot === 'floor' && furnitureDrawsInFront(item) && piecePlatRows(item.classTsid, item.upgradeId).length > 0;
 }
 
 /**
- * PURE (#1346): whether a dynamic-depth piece should draw in the front furniture layer (over the
- * avatar) for an avatar at `(playerX, playerY)` in room world space (room starting at `x0`).
+ * PURE (#1346/#1362): whether a dynamic-depth piece should draw in the front furniture layer (over the
+ * avatar) for an avatar at `(playerX, playerY)` in room space (room starting at `x0`).
  * Returns `null` for pieces without dynamic depth (caller falls back to `furnitureDrawsInFront`).
  */
 export function furnitureDepthFront(item, playerX, playerY, x0 = 0, floorY = INTERIOR.floorY) {
-  if (!item) return null;
+  if (!item || !Number.isFinite(playerX) || !Number.isFinite(playerY)) return null;
   const id = cleanUpgradeId(item.classTsid, item.upgradeId);
   const spec = FURNITURE_DYNAMIC_DEPTH[id ? `${item.classTsid}:${id}` : item.classTsid];
-  if (!spec || !Number.isFinite(playerX) || !Number.isFinite(playerY)) return null;
   const s = pieceScale(item.classTsid, item.upgradeId);
   const dir = item.facingRight === false ? -1 : 1;
-  const splitX = x0 + finite(item.x) + dir * spec.splitX * s;
-  const topY = finite(item.y, floorY) + spec.topY * s;
-  if (playerY <= topY + 6) return false;
-  return dir === 1 ? playerX <= splitX : playerX >= splitX;
+  if (spec) {
+    const splitX = x0 + finite(item.x) + dir * spec.splitX * s;
+    const topY = finite(item.y, floorY) + spec.topY * s;
+    if (playerY <= topY + 6) return false;
+    return dir === 1 ? playerX <= splitX : playerX >= splitX;
+  }
+  if (item.slot !== 'floor' || !furnitureDrawsInFront(item)) return null;
+  const rows = piecePlatRows(item.classTsid, item.upgradeId);
+  if (!rows.length) return null;
+  const ix = x0 + finite(item.x);
+  const iy = finite(item.y, floorY);
+  for (const [ax1, ay1, ax2, ay2] of rows) {
+    let x1 = ix + dir * ax1 * s;
+    let y1 = iy + ay1 * s;
+    let x2 = ix + dir * ax2 * s;
+    let y2 = iy + ay2 * s;
+    if (x1 > x2) [x1, y1, x2, y2] = [x2, y2, x1, y1];
+    if (playerX < x1 - 16 || playerX > x2 + 16) continue;
+    const t = x2 > x1 ? Math.max(0, Math.min(1, (playerX - x1) / (x2 - x1))) : 0;
+    const platY = y1 + (y2 - y1) * t;
+    if (playerY <= platY + 6) return false;
+  }
+  return true;
 }
 
 /** One placed piece's lines, [x1, y1, x2, y2] from its art's bottom centre facing right (data rows). */
@@ -831,6 +849,94 @@ export const DECOR_FRAME_STYLES = Object.freeze(['groddle', 'andra', 'firebog'])
 /** Valid Froughtful Villa Bog Apartment interior layouts (#1324 / I496). */
 export const BOG_APARTMENT_LAYOUTS = Object.freeze(['twin', 'stacked', 'grand']);
 
+/**
+ * #1375 (R57): clamp and re-settle placed pieces inside the active Froughtful Villa Bog Apartment
+ * pod's inner bounds & ceiling and clear its exit doorway (`spec.door`), while preserving every
+ * placement that already fits cleanly. Tabletop/stacked riders move with their host. Mutates
+ * `state.placed` in place and returns how many pieces moved. PURE.
+ */
+export function fitBogApartmentFurniture(state, style = state?.bogLayout) {
+  if (!state || !Array.isArray(state.placed) || !state.placed.length) return 0;
+  const bounds = bogFurnitureBounds(BOG_APARTMENT_LAYOUTS.includes(style) ? style : 'twin');
+  const byId = new Map(state.placed.map((row) => [row.id, row]));
+  const hosts = state.placed.filter((row) => !row.on || !byId.has(row.on));
+  const moved = new Map();
+  let count = 0;
+  const doorPad = 4;
+  const doorCenter = (bounds.door.left + bounds.door.right) / 2;
+
+  for (const row of hosts) {
+    if (isYardPiece(row)) continue;
+    const before = { x: row.x, y: row.y };
+    const { w, h } = furnitureSize(row.classTsid, row.upgradeId);
+    const half = Math.ceil(w / 2);
+
+    // 1. Vertical clamp to active pod's ceiling & wall bounds.
+    if (row.slot === 'ceiling') {
+      row.y = bounds.ceilingY;
+    } else if (row.slot === 'wall') {
+      const maxY = bounds.floorY - INTERIOR.wallMarginBottom;
+      const minY = Math.min(maxY, bounds.ceilingY + h + 6);
+      row.y = Math.round(Math.max(minY, Math.min(maxY, finite(row.y, maxY))));
+    }
+
+    // 2. Horizontal clamp inside the pod's rounded inner walls.
+    const minX = bounds.left + half;
+    const maxX = bounds.right - half;
+    let x = minX <= maxX
+      ? Math.round(Math.max(minX, Math.min(maxX, finite(row.x, (bounds.left + bounds.right) / 2))))
+      : Math.round((bounds.left + bounds.right) / 2);
+
+    // 3. Clear the pod's exit doorway if this piece's bounding box intersects it.
+    const top = row.slot === 'ceiling' ? row.y : row.y - h;
+    const bottom = row.slot === 'ceiling' ? row.y + h : row.y;
+    const hitsDoorY = bottom > bounds.door.top && top < bounds.door.bottom;
+    const hitsDoorX = x + half > bounds.door.left && x - half < bounds.door.right;
+    if (hitsDoorY && hitsDoorX) {
+      const leftSpot = Math.floor(bounds.door.left - doorPad - half);
+      const rightSpot = Math.ceil(bounds.door.right + doorPad + half);
+      const leftOk = leftSpot >= minX;
+      const rightOk = rightSpot <= maxX;
+      if (leftOk && rightOk) {
+        const dL = Math.abs(x - leftSpot);
+        const dR = Math.abs(x - rightSpot);
+        x = dL < dR || (dL === dR && x <= doorCenter) ? leftSpot : rightSpot;
+      } else if (leftOk) {
+        x = leftSpot;
+      } else if (rightOk) {
+        x = rightSpot;
+      } else if (minX <= maxX) {
+        // Piece wider than either side margin: push to whichever side gives more clearance.
+        const roomL = bounds.door.left - bounds.left;
+        const roomR = bounds.right - bounds.door.right;
+        x = roomR > roomL ? maxX : minX;
+      }
+    }
+
+    row.x = x;
+    const dx = row.x - before.x;
+    const dy = row.y - before.y;
+    moved.set(row.id, { dx, dy });
+    if (dx || dy) count += 1;
+  }
+
+  // Riders (tabletop decor, stacked blocks) follow their host.
+  let progress = true;
+  while (progress) {
+    progress = false;
+    for (const row of state.placed) {
+      if (!row.on || moved.has(row.id) || !moved.has(row.on)) continue;
+      const d = moved.get(row.on);
+      row.x += d.dx;
+      row.y += d.dy;
+      moved.set(row.id, d);
+      if (d.dx || d.dy) count += 1;
+      progress = true;
+    }
+  }
+  return count;
+}
+
 /** Switch the owner's Froughtful Villa Bog Apartment layout ('twin' | 'stacked' | 'grand'). */
 export function setBogApartmentLayout(state, layout) {
   if (!state || state.place !== 'apartment') {
@@ -842,7 +948,8 @@ export function setBogApartmentLayout(state, layout) {
   }
   if (state.bogLayout === key) return { ok: false, reason: 'same', bogLayout: key };
   state.bogLayout = key;
-  return { ok: true, bogLayout: key };
+  const moved = fitBogApartmentFurniture(state, key);
+  return { ok: true, bogLayout: key, moved };
 }
 
 export function setHomeFrameStyle(state, style, { labTier = 0 } = {}) {
@@ -1114,6 +1221,7 @@ export function normalizeHomeDecorState(seed = {}) {
   if (walls.length > slots) walls = [...walls.slice(0, slots - 1), walls[walls.length - 1]];
   out.walls = walls;
   fitPlacements(out, Number(seed?.geo) === DECOR_GEO ? null : seed);
+  if (out.place === 'apartment' && out.bogLayout) fitBogApartmentFurniture(out, out.bogLayout);
   return out;
 }
 
@@ -1162,14 +1270,17 @@ function fitPlacements(state, legacy) {
     if (!frontSink(row, set)) delete row.sink;
     moved.set(row.id, { dx: row.x - before.x, dy: row.y - before.y });
   }
-  // Tabletop decor follows its host.
-  for (let pass = 0; pass < 4; pass += 1) {
+  // Tabletop decor and stacked blocks follow their host (arbitrary stack depth).
+  let progress = true;
+  while (progress) {
+    progress = false;
     for (const row of state.placed) {
       if (!row.on || moved.has(row.id) || !moved.has(row.on)) continue;
       const d = moved.get(row.on);
       row.x += d.dx;
       row.y += d.dy;
       moved.set(row.id, d);
+      progress = true;
     }
   }
   return width;
@@ -1277,9 +1388,10 @@ function horizontalClamp(state, classTsid, x, upgradeId = '', set = null) {
 
 /** The surface-bearing piece under x (for tabletop decor), topmost first. */
 export function surfaceUnder(state, x, excludeId = null) {
+  const skip = excludeId != null ? new Set([Number(excludeId), ...riders(state, excludeId).map((row) => row.id)]) : null;
   let best = null;
   for (const row of state.placed) {
-    if (row.id === excludeId || row.slot === 'wall' || row.slot === 'ceiling' || row.slot === 'rug' || isYardPiece(row)) continue;
+    if (skip?.has(row.id) || row.slot === 'wall' || row.slot === 'ceiling' || row.slot === 'rug' || isYardPiece(row)) continue;
     const h = surfaceHeight(row.classTsid, row.upgradeId);
     if (!h) continue;
     const half = furnitureSize(row.classTsid, row.upgradeId).w / 2 - 6;
@@ -2132,9 +2244,14 @@ export function renderOrder(state) {
  */
 export const FRONT_FURNITURE_SLOTS = Object.freeze(['ceiling', 'front']);
 
-/** True when a placed piece draws over the avatars (FG_FURN): a ceiling piece, or one on the front plat. */
+/**
+ * True when a placed piece draws over the avatars (FG_FURN): a ceiling piece, or a special
+ * floor piece on the front plat. #1362: PLACED_NORMALLY items (furniture_tabledeco,
+ * furniture_tablelamp — Glitch's !is_special_furniture) never draw in FG_FURN over the avatar.
+ */
 export function furnitureDrawsInFront(item) {
   if (FRONT_FURNITURE_SLOTS.includes(item?.slot)) return true;
+  if (PLACED_NORMALLY.includes(item?.classTsid)) return false;
   return item?.slot === 'floor' && !item.on && item.plat === 'front';
 }
 

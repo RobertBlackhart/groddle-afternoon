@@ -34,8 +34,8 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { atticDropSpot, housePlatforms, houseBarriers, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=56767d68');
-const { INTERIOR, FURNITURE_HEADROOM, createHomeDecorState, furniturePlatforms, placeFurniture } = await import('../public/js/home-decor.js?v=662315c3');
+const { atticDropSpot, housePlatforms, houseBarriers, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=c60ea29f');
+const { INTERIOR, FURNITURE_HEADROOM, createHomeDecorState, furniturePlatforms, placeFurniture } = await import('../public/js/home-decor.js?v=de7e975f');
 const { roomPieces } = await import('../public/js/home-wallpaper.js?v=925f1836');
 const { NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=1e864828');
 const { avatarHeadReach, barriersScreen } = await import('../public/js/street-model.js?v=dd61bc83');
@@ -107,7 +107,7 @@ describe('#762: the house has Glitch\'s ceiling, attic floor and walls', () => {
     assert.ok(ceiling.x1 < x0 && ceiling.x2 === width, 'the ceiling from the outer wall to the room\'s end');
     assert.ok(attic.x1 > x0 + 4 && attic.x2 === width, 'the attic floor from the frame post: no foot outside the wall finds it');
     assert.ok(attic.y1 < ceiling.y1, 'over the ceiling');
-    assert.equal(houseBarriers(room, x0).length, 2, 'the outer wall and the frame post\'s');
+    assert.deepEqual(houseBarriers(room, x0).map((b) => b.id), ['home-outer-wall', 'home-frame-wall', 'home-right-wall'], 'the outer wall, frame post, and closed right end wall');
   });
 
   it('levitating from the floor anywhere in the room, the head stops under the ceiling (fails on v0.80.0)', () => {
@@ -191,8 +191,8 @@ describe('#762: the house has Glitch\'s ceiling, attic floor and walls', () => {
     const scene = visitorHomeScene(engine, view, 'interior');
     assert.ok(scene.platforms.some((l) => l.id === 'home-ceiling'));
     assert.ok(scene.platforms.some((l) => l.id === 'home-attic-floor'));
-    // #1081: and, on a one-floor house with its style's roof top (the Cottage's here), the roof's end at the chimney.
-    assert.deepEqual(scene.background.barriers.map((w) => w.id), ['home-outer-wall', 'home-frame-wall', 'home-roof-end']);
+    // #1081/#1369: on a one-floor house with its style's roof top (the Cottage's here), the roof's end at the chimney plus the closed right end wall.
+    assert.deepEqual(scene.background.barriers.map((w) => w.id), ['home-outer-wall', 'home-frame-wall', 'home-roof-end', 'home-right-wall']);
   });
 
   it('game.js gives a home scene\'s and a visit scene\'s street its walls (stepAvatar reads barriersScreen(currentStreet))', () => {

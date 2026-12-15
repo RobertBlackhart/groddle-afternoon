@@ -49,6 +49,13 @@
    "grep: the class appears only in js/artifacts.js and assets/content/trade-items.json (tradeable online), no quest or other use"
   ]
  },
+ "artifact_goggles": {
+  "none": "An untradeable keepsake from The Testers' Lab: it has no pack verb of its own, and vendors won’t buy it.",
+  "evidence": [
+   "public/js/tester-lab.js:93-100 TESTER_LAB_KEEPSAKE_META artifact_goggles (Tier 2, 100+ pts untradeable keepsake)",
+   "public/js/features/tester-lab-feature.js:1003-1047 claimKeepsake grants it once from the Tester Keepsakes Shelf; no pack verb"
+  ]
+ },
  "artifact_magical_pendant": {
   "none": "A keepsake: the finished artifact has no use of its own, and vendors and shrines won’t take it. Making it counts toward the artifact collecting badges.",
   "evidence": [
@@ -147,6 +154,13 @@
    "public/js/features/artifacts-feature.js:395-396 packVerbs: only petrified rocks get a verb (Crack)",
    "public/js/artifacts.js:87 ARTIFACT_TAGS collectible, artifact, no_rube, no_donate",
    "grep: the class appears only in js/artifacts.js and assets/content/trade-items.json (tradeable online), no quest or other use"
+  ]
+ },
+ "artifact_roll_of_blueprints": {
+  "none": "An untradeable keepsake from The Testers' Lab: it has no pack verb of its own, and vendors won’t buy it.",
+  "evidence": [
+   "public/js/tester-lab.js:85-92 TESTER_LAB_KEEPSAKE_META artifact_roll_of_blueprints (Tier 1, 26+ pts untradeable keepsake)",
+   "public/js/features/tester-lab-feature.js:1003-1047 claimKeepsake grants it once from the Tester Keepsakes Shelf; no pack verb"
   ]
  },
  "artifact_torn_manuscript": {
@@ -529,6 +543,16 @@
    "public/js/quest-rooms/catalog.js:149-153 stale_but_necessary offered on item_use cup_of_water"
   ]
  },
+ "depression_button": {
+  "lines": [
+   "Press it from your pack anywhere in Ur to trigger a harmless gag without using it up.",
+   "Pressing it inside The Testers' Lab also turns on low gravity for 15 seconds."
+  ],
+  "evidence": [
+   "public/js/features/item-verbs-more-feature.js:337-338, 412-423 Press pack verb (consume: 0, gag toast; triggers testerLabLowGravityStart inside The Testers' Lab)",
+   "public/js/tester-lab.js:109-116, 481 TESTER_LAB_KEEPSAKE_META depression_button, TESTER_LAB_LOW_GRAVITY_MS 15000"
+  ]
+ },
  "dice": {
   "lines": [
    "Roll them to see two dice tumble above your head.",
@@ -862,6 +886,15 @@
   "evidence": [
    "public/js/features/crowns-feature.js:243-247, 501 the crown sprite over its holder (locked / unlocked art)",
    "public/js/game-of-crowns.js:1-18, 26, 31 rules, CROWNS_WIN_MS 60000, CROWNS_WIN_REWARD"
+  ]
+ },
+ "gameserver": {
+  "lines": [
+   "Reboot it from your pack anywhere in Ur to hear a ghostly server warning without using it up."
+  ],
+  "evidence": [
+   "public/js/features/item-verbs-more-feature.js:335-336, 407-411 Reboot pack verb (consume: 0, TESTER_LAB_REBOOT_LINE)",
+   "public/js/tester-lab.js:101-108, 206 TESTER_LAB_KEEPSAKE_META gameserver, TESTER_LAB_REBOOT_LINE"
   ]
  },
  "gameshow_ticket": {

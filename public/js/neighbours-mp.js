@@ -25,13 +25,13 @@
  */
 
 import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=968192cc';
-import { normalizeParcelBox, stackCopy } from './butler.js?v=9aa61818';
-import { normalizeVisitGnomes } from './garden-gnome.js?v=adeae3ae';
-import { normalizeVisitIcons } from './giant-icons.js?v=19a846cc';
+import { normalizeParcelBox, stackCopy } from './butler.js?v=1453308a';
+import { normalizeVisitGnomes } from './garden-gnome.js?v=a9dbecb2';
+import { normalizeVisitIcons } from './giant-icons.js?v=8d5441b9';
 import { GIFT_WRAPPED } from './gifts.js?v=98c5f671';
 import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=c62d5515';
-import { housePlace, isHousePlace } from './home-floors.js?v=54fcdcbb';
-import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=b0d870a1';
+import { housePlace, isHousePlace } from './home-floors.js?v=52c1cc04';
+import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=93718225';
 import { blockOf, lotHouseOf } from './quarter.js?v=5a352176';
 import { isLotHouseSprite } from './lot-houses.js?v=e9af4677';
 import { cleanCopyTag } from './tools.js?v=a93cc3f0';
@@ -664,7 +664,16 @@ export function normalizeHomeView(answer) {
     // G1190: what the owner keeps in their own save in the house and on the Tower floors (Neighbours::stackRows).
     stacks: normalizeOwnerStacks(answer.stacks),
     // Slice 2: the owner's Butler as it looks (Neighbours::butlerView), or null; `info` is its owner's leave info line (141 characters, bag_butler.js 3419).
-    butler: answer.butler?.owned === true ? { owned: true, name: String(answer.butler.name || '').slice(0, 19), parts: answer.butler.parts && typeof answer.butler.parts === 'object' ? answer.butler.parts : {}, post: Number.isFinite(Number(answer.butler.post)) && answer.butler.post !== null ? Math.round(Number(answer.butler.post)) : null, info: typeof answer.butler.info === 'string' ? answer.butler.info.slice(0, 141) : '' } : null,
+    // #1373: packagesFull / messagesFull reflect ButlerParcels::room() so full verbs grey out on arrival.
+    butler: answer.butler?.owned === true ? {
+      owned: true,
+      name: String(answer.butler.name || '').slice(0, 19),
+      parts: answer.butler.parts && typeof answer.butler.parts === 'object' ? answer.butler.parts : {},
+      post: Number.isFinite(Number(answer.butler.post)) && answer.butler.post !== null ? Math.round(Number(answer.butler.post)) : null,
+      info: typeof answer.butler.info === 'string' ? answer.butler.info.slice(0, 141) : '',
+      ...(answer.butler.packagesFull === true ? { packagesFull: true } : {}),
+      ...(answer.butler.messagesFull === true ? { messagesFull: true } : {}),
+    } : null,
   };
 }
 

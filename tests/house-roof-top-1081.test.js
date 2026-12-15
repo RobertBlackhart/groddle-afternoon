@@ -31,8 +31,8 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { HOUSE_ROOF_CAMERA_REACH, houseBarriers, housePlatforms, houseRoofCameraReach, houseRoofWalkTop, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=56767d68');
-const { INTERIOR, createHomeDecorState } = await import('../public/js/home-decor.js?v=662315c3');
+const { HOUSE_ROOF_CAMERA_REACH, houseBarriers, housePlatforms, houseRoofCameraReach, houseRoofWalkTop, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=c60ea29f');
+const { INTERIOR, createHomeDecorState } = await import('../public/js/home-decor.js?v=de7e975f');
 const { roomPieces, pieceUrl, HOUSE_ROOF_INSET, LAYERS } = await import('../public/js/home-wallpaper.js?v=925f1836');
 const { ROOF_TOP, ROOF_TOP_STYLES, isRoofTopPiece, roofTopRows, roofTopStyle, roofTopUrl } = await import('../public/js/house-roof-top.js?v=f4dee98d');
 const { ROOF_TOP_ART } = await import('../public/js/house-roof-top-art.js?v=b3646164');
@@ -195,7 +195,7 @@ describe('#1081 roof tops: on the house', () => {
     assert.equal(p.room.roofTop, undefined);
     assert.equal(roofOf(p.lines).y1, p.room.top + HOUSE_ROOF_INSET);
     assert.equal(houseRoofCameraReach(p.room), HOUSE_ROOF_CAMERA_REACH);
-    assert.deepEqual(houseBarriers(p.room, p.x0).map((b) => b.id), ['home-outer-wall', 'home-frame-wall']);
+    assert.deepEqual(houseBarriers(p.room, p.x0).map((b) => b.id), ['home-outer-wall', 'home-frame-wall', 'home-right-wall']);
     assert.equal(roofTopRows(null, 7, 0), null);
     assert.equal(roofTopRows('cottage', 1, 0), null);
   });

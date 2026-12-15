@@ -31,7 +31,7 @@ import {
   NOTICE_MAX_MS,
 } from '../public/js/notify.js?v=a77b2188';
 import { readMs } from '../public/js/read-time.js?v=3151fb1a';
-import { REMAKE_SCREEN_GATES, SCREEN_GATES, screenQueueHold, waitForScreenGates } from '../public/js/screen-queue.js?v=40222620';
+import { REMAKE_SCREEN_GATES, SCREEN_GATES, screenQueueHold, waitForScreenGates } from '../public/js/screen-queue.js?v=b4a77e6b';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');
@@ -364,10 +364,11 @@ describe('the Activity log', () => {
 
 describe('big moments wait behind dialogs and panels (screen queue)', () => {
   it('the remake gates come after the client gates', () => {
-    assert.deepEqual(REMAKE_SCREEN_GATES.map(([k]) => k), ['panel', 'dialog']);
-    assert.equal(SCREEN_GATES.some(([k]) => k === 'panel' || k === 'dialog'), false);
+    assert.deepEqual(REMAKE_SCREEN_GATES.map(([k]) => k), ['panel', 'dialog', 'foxBait']);
+    assert.equal(SCREEN_GATES.some(([k]) => k === 'panel' || k === 'dialog' || k === 'foxBait'), false);
     assert.equal(screenQueueHold({ panel: true }), 'panel open');
     assert.equal(screenQueueHold({ dialog: true }), 'dialog open');
+    assert.equal(screenQueueHold({ foxBait: true }), 'fox bait active');
     assert.equal(screenQueueHold({ choicesDialog: true, dialog: true }), 'ChoicesDialog');
     assert.equal(screenQueueHold({}), '');
   });

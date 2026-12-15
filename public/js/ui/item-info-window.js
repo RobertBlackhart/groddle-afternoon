@@ -16,7 +16,7 @@
 import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=e57b47fb';
 import { DISCOVERY_TEXT } from '../item-discovery.js?v=879344c8';
 import { statIconUrl } from '../stat-icons.js?v=bda12122';
-import { armEnterCard } from './enter-primary.js?v=c64a7a1a';
+import { armEnterCard, isEnterCardArming } from './enter-primary.js?v=722c81f9';
 import { vendorLinkKey, vendorLinkTip } from '../vendor-links.js?v=a21aa838';
 import { artFit, sharpestArtUrl } from '../sharp-art.js?v=13d743f5';
 
@@ -54,6 +54,9 @@ export function createItemInfoWindow(deps = {}) {
 
   function onClick(e) {
     if (e.target === root) {
+      // #1374 (R8): arm backdrop clicks for ENTER_ARM_MS (300 ms) so a stray click right as a
+      // queued discovery card opens does not instantly dismiss it.
+      if (isEnterCardArming(root)) return;
       close();
       return;
     }

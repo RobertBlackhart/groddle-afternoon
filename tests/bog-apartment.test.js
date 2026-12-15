@@ -48,7 +48,7 @@ const {
   apartmentBelowRoom,
   isBogApartmentHere,
   setBogApartment,
-} = await import('../public/js/apartment.js?v=b0d870a1');
+} = await import('../public/js/apartment.js?v=93718225');
 const { FROUGHTFUL_FEN_TSID, FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=6b7f2f96');
 const {
   BOG_APARTMENT,
@@ -63,12 +63,13 @@ const {
   bogApartmentShotFrame,
   bogApartmentWalls,
   bogCellarLadderX,
+  bogFurnitureBounds,
   bogStyleSpec,
   defaultBogStyleForLot,
   resolveBogStyle,
   setActiveBogStyle,
-} = await import('../public/js/bog-apartment.js?v=32c326bf');
-const { fallenOffBalcony, towerOfFloor, towerStreetExit } = await import('../public/js/balcony-jump.js?v=bc325666');
+} = await import('../public/js/bog-apartment.js?v=cb22e9a7');
+const { fallenOffBalcony, towerOfFloor, towerStreetExit } = await import('../public/js/balcony-jump.js?v=4a649ff7');
 const {
   BOG_CELLAR,
   BOG_CELLAR_BED,
@@ -82,15 +83,19 @@ const {
   placementCheck,
   quoteYardExpansion,
   removeCultivation,
-} = await import('../public/js/home-cultivation.js?v=a561d823');
+} = await import('../public/js/home-cultivation.js?v=d111f958');
 const {
+  INTERIOR,
+  fitBogApartmentFurniture,
+  furnitureSize,
   normalizeHomeDecorState,
+  placeFurniture,
   setBogApartmentLayout,
-} = await import('../public/js/home-decor.js?v=662315c3');
+} = await import('../public/js/home-decor.js?v=de7e975f');
 const { HOUSE_FURNISHINGS, furnishingsFor, grantFurnishings } = await import('../public/js/old-house-storage.js?v=60f4f313');
 const { findClimbWallNear, ladderTopDeck } = await import('../public/js/street-model.js?v=dd61bc83');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=56767d68');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=1ab41323');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=c60ea29f');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=01b510d7');
 
 const root = join(import.meta.dirname, '..');
 const GT2 = 'GDOBRNDMU2V2Q34';
@@ -601,6 +606,162 @@ describe('Owner dispatch across all 3 styles, Decorate Layout tab, save/restore,
       if (saved.boot === undefined) delete globalThis.GRODDLE_MP_BOOT;
       else globalThis.GRODDLE_MP_BOOT = saved.boot;
       setBogApartment(false);
+    }
+  });
+});
+
+describe('#1375 (R57): fitBogApartmentFurniture clamps migrated/layout-switched furniture inside pod & clears doorway', () => {
+  function assertFitsPod(state, style) {
+    const b = bogFurnitureBounds(style);
+    const byId = new Map(state.placed.map((r) => [r.id, r]));
+    for (const row of state.placed) {
+      if (row.on && byId.has(row.on)) continue;
+      const { w, h } = furnitureSize(row.classTsid, row.upgradeId);
+      const half = Math.ceil(w / 2);
+      assert.ok(row.x - half >= b.left - 1 && row.x + half <= b.right + 1, `${style} ${row.classTsid}: x=${row.x} ± ${half} inside [${b.left}, ${b.right}]`);
+      if (row.slot === 'ceiling') {
+        assert.equal(row.y, b.ceilingY, `${style} ${row.classTsid}: ceiling hangs at pod ceiling ${b.ceilingY}`);
+      }
+      if (row.slot === 'wall') {
+        assert.ok(row.y - h >= b.ceilingY, `${style} ${row.classTsid}: wall piece top ${row.y - h} below pod ceiling ${b.ceilingY}`);
+      }
+      const top = row.slot === 'ceiling' ? row.y : row.y - h;
+      const bottom = row.slot === 'ceiling' ? row.y + h : row.y;
+      const hitsY = bottom > b.door.top && top < b.door.bottom;
+      const hitsX = row.x + half > b.door.left && row.x - half < b.door.right;
+      assert.equal(hitsY && hitsX, false, `${style} ${row.classTsid} at (${row.x}, ${row.y}) must not overlap doorway ${JSON.stringify(b.door)}`);
+    }
+  }
+
+  for (const style of BOG_APARTMENT_STYLES) {
+    it(`${style}: migrated standard-apartment furniture (ceiling, wall, doorway table + rider, edge pieces) settles inside pod and clears spec.door`, () => {
+      const b = bogFurnitureBounds(style);
+      const doorMidX = Math.round((b.door.left + b.door.right) / 2);
+      const state = normalizeHomeDecorState({
+        place: 'apartment',
+        starterKit: true,
+        storage: {
+          furniture_ceilinglamp: 1,
+          furniture_painting: 1,
+          furniture_table: 1,
+          furniture_tablelamp: 1,
+          furniture_chair: 2,
+        },
+      });
+      const ceil = placeFurniture(state, {}, 'furniture_ceilinglamp', { x: doorMidX }).item;
+      const wall = placeFurniture(state, {}, 'furniture_painting', { x: doorMidX, y: 290 }).item;
+      const table = placeFurniture(state, {}, 'furniture_table', { x: doorMidX }).item;
+      const lamp = placeFurniture(state, {}, 'furniture_tablelamp', { x: doorMidX }).item;
+      assert.equal(lamp.on, table.id, 'table lamp rides on the table');
+      const leftEdge = placeFurniture(state, {}, 'furniture_chair', { x: 160 }).item;
+      const rightEdge = placeFurniture(state, {}, 'furniture_chair', { x: 890 }).item;
+      const dxLampBefore = lamp.x - table.x;
+      const dyLampBefore = lamp.y - table.y;
+
+      assert.equal(ceil.y, INTERIOR.ceilingY, 'starts at standard house ceiling before migration');
+      const moved = fitBogApartmentFurniture(state, style);
+      assert.ok(moved >= 4, `${style}: moved out-of-bounds / doorway pieces (${moved})`);
+      assertFitsPod(state, style);
+      assert.equal(lamp.x - table.x, dxLampBefore, `${style}: rider keeps x offset on moved host`);
+      assert.equal(lamp.y - table.y, dyLampBefore, `${style}: rider keeps y offset on moved host`);
+      assert.ok(leftEdge.x > 160, `${style}: left edge chair pulled inside pod`);
+      assert.ok(rightEdge.x < 890, `${style}: right edge chair pulled inside pod`);
+      assert.ok(wall.y > 290, `${style}: wall painting lowered under pod ceiling`);
+    });
+  }
+
+  it('preserves user placements that already fit cleanly inside the active pod and clear the door', () => {
+    for (const style of BOG_APARTMENT_STYLES) {
+      const b = bogFurnitureBounds(style);
+      const state = normalizeHomeDecorState({
+        place: 'apartment',
+        starterKit: true,
+        bogLayout: style,
+        storage: { furniture_chair: 2, furniture_painting: 1, furniture_ceilinglamp: 1 },
+      });
+      const leftChair = placeFurniture(state, {}, 'furniture_chair', { x: b.left + 80 }).item;
+      const rightChair = placeFurniture(state, {}, 'furniture_chair', { x: b.right - 80 }).item;
+      const wall = placeFurniture(state, {}, 'furniture_painting', { x: b.left + 90, y: b.floorY - 40 }).item;
+      const ceil = placeFurniture(state, {}, 'furniture_ceilinglamp', { x: b.left + 90 }).item;
+      // Set ceiling lamp to pod's own ceiling height as a valid placement.
+      ceil.y = b.ceilingY;
+      const before = state.placed.map((r) => ({ id: r.id, x: r.x, y: r.y }));
+      const moved = fitBogApartmentFurniture(state, style);
+      assert.equal(moved, 0, `${style}: valid placements must stay untouched`);
+      assert.deepEqual(state.placed.map((r) => ({ id: r.id, x: r.x, y: r.y })), before);
+      assert.ok(leftChair && rightChair && wall);
+    }
+  });
+
+  it('setBogApartmentLayout invokes fitBogApartmentFurniture across twin -> stacked -> grand -> twin and round-trips through normalizeHomeDecorState', () => {
+    const state = normalizeHomeDecorState({
+      place: 'apartment',
+      starterKit: true,
+      storage: { furniture_ceilinglamp: 1, furniture_table: 1, furniture_chair: 1 },
+    });
+    placeFurniture(state, {}, 'furniture_ceilinglamp', { x: 525 });
+    placeFurniture(state, {}, 'furniture_table', { x: 525 });
+    placeFurniture(state, {}, 'furniture_chair', { x: 870 });
+
+    for (const next of ['twin', 'stacked', 'grand', 'twin']) {
+      const res = setBogApartmentLayout(state, next);
+      assert.equal(res.ok, true, `switch to ${next}`);
+      assertFitsPod(state, next);
+      const reloaded = normalizeHomeDecorState(state);
+      assert.equal(reloaded.bogLayout, next);
+      assertFitsPod(reloaded, next);
+    }
+  });
+
+  it('owner bogApartmentScene and visitorHomeScene both fit migrated furniture on load', () => {
+    const engine = homeEngine();
+    homesFeature.restore(
+      {
+        apartmentAt: { street: FROUGHTFUL_VILLA_TSID, lot: 201, label: '201 Froughtful Villa', hall: 'Froughtful Villa, floor 2' },
+        apartment: {
+          place: 'apartment',
+          starterKit: true,
+          placed: [
+            { id: 1, classTsid: 'furniture_ceilinglamp', slot: 'ceiling', x: 525, y: 207, facingRight: true, z: 1, on: null },
+            { id: 2, classTsid: 'furniture_table', slot: 'floor', x: 525, y: 590, facingRight: true, z: 2, on: null, plat: 'chair' },
+          ],
+        },
+      },
+      engine,
+    );
+    const built = homesFeature.homeScene('interior', engine);
+    assert.equal(built.bogStyle, 'stacked');
+    const saved = homesFeature.save();
+    assertFitsPod(saved.apartment, 'stacked');
+
+    const vBuilt = visitorHomeScene(
+      engine,
+      {
+        owner: { id: 9, name: 'Ada' },
+        apartment: { street: FROUGHTFUL_VILLA_TSID, lot: 303 },
+        homes: {
+          apartment: {
+            place: 'apartment',
+            starterKit: true,
+            placed: [
+              { id: 1, classTsid: 'furniture_ceilinglamp', slot: 'ceiling', x: 535, y: 207, facingRight: true, z: 1, on: null },
+              { id: 2, classTsid: 'furniture_table', slot: 'floor', x: 535, y: 590, facingRight: true, z: 2, on: null, plat: 'chair' },
+            ],
+          },
+        },
+      },
+      'apartment',
+    );
+    assert.equal(vBuilt.bogStyle, 'grand');
+    const pop = vBuilt.populate(engine);
+    const bGrand = bogFurnitureBounds('grand');
+    for (const { item } of pop.pieces) {
+      const { w, h } = furnitureSize(item.classTsid, item.upgradeId);
+      const half = Math.ceil(w / 2);
+      const top = item.slot === 'ceiling' ? item.y : item.y - h;
+      const bottom = item.slot === 'ceiling' ? item.y + h : item.y;
+      assert.equal(bottom > bGrand.door.top && top < bGrand.door.bottom && item.x + half > bGrand.door.left && item.x - half < bGrand.door.right, false, 'visitor bog piece clears doorway');
+      if (item.slot === 'ceiling') assert.equal(item.y, bGrand.ceilingY, 'visitor bog ceiling piece sits at pod ceiling');
     }
   });
 });

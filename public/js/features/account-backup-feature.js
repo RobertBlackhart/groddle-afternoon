@@ -37,8 +37,8 @@
 
 import { createMinnAccount } from '../minn-account.js?v=b167db87';
 import { mountAccountForms, mountAccountSettings, mountPresenceSetting } from '../account-forms.js?v=683e1475';
-import { createBrowserSaveStore, freezeSoloSaves, restoreSoloSave, saveStore, savedAtOf, soloSaveSnapshot, thawSoloSaves } from '../save-store.js?v=ea0f66d3';
-import { formatGameDayLabel } from '../game-day.js?v=8e8f5691';
+import { createBrowserSaveStore, freezeSoloSaves, restoreSoloSave, saveStore, savedAtOf, soloSaveSnapshot, thawSoloSaves } from '../save-store.js?v=83e19ad4';
+import { formatGameDayLabel } from '../game-day.js?v=3dd2317b';
 import { multiplayerEntryUrl } from '../game-mode.js?v=1ecf2899';
 import { markContinued, quietSession } from '../online-boot.js?v=2a5e17f5';
 import { installCharacterSwitcher } from '../character-switcher.js?v=d58d32f0';

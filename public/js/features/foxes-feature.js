@@ -89,7 +89,7 @@ import {
   stepFox,
 } from '../foxes.js?v=2bf508dd';
 import { FOX_FLURRY_COUNTER, foxLegFrom, foxOnLeg, igniteBaitXs, normalizeBaits, normalizeFoxes, preserveOverCapacity, serverId } from '../foxes-mp.js?v=d718906a';
-import { clockOffset } from '../street-creatures.js?v=ca53d514';
+import { clockOffset } from '../street-creatures.js?v=1f2b5462';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
@@ -1229,12 +1229,34 @@ function publish(engine, force = false) {
   if (mp) engine.setData('foxMp', `${mp.foxes.size}:${mp.baits.size}`);
 }
 
+/**
+ * #1374 (R8): read-only check for screen-queue's `foxBait` gate. True when the player is on a
+ * preserve with active fox bait (lit, falling, or on the ground) or active foxes live on the
+ * preserve, so full-screen awards wait until the hunt / Fleet Foxer window finishes.
+ */
+export function hasActiveFoxBait() {
+  if (!preserve) return false;
+  if (baits.length > 0 || pendingDrops.length > 0 || pendingSpawnAt > 0 || foxes.length > 0) return true;
+  if (mp) {
+    if (mp.baits.size > 0 || (mp.refundAt > 0 && Date.now() < mp.refundAt)) return true;
+    for (const id of mp.foxes.keys()) {
+      if (!mp.departed.has(id)) return true;
+    }
+  }
+  return false;
+}
+
 // ---------------------------------------------------------------------------
 // Feature
 // ---------------------------------------------------------------------------
 
 export const foxesFeature = {
   id: FOX_FEATURE_ID,
+
+  /** #1374 (R8): read-only query hook for game.js screenGateState() (`foxBait` gate). */
+  hasActiveFoxBait() {
+    return hasActiveFoxBait();
+  },
 
   init(engine) {
     ensureFoxItems();

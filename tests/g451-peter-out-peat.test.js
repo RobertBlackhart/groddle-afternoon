@@ -13,8 +13,8 @@ import { PEAT_ANSWER_GRACE_MS, PEAT_EVENT, PEAT_FOR_MS, PEAT_FULL, PEAT_QUEST, P
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3c169f41';
 import { MULTIPLAYER_QUESTS, creditedMultiplayerQuests } from '../public/js/quests-mp.js?v=e697cec3';
 import { ensureQuestOfferState, tickQuestTimers } from '../public/js/quest-offers.js?v=84785c49';
-import { peatQuestMpFeature } from '../public/js/features/peat-quest-mp-feature.js?v=b97c3712';
-import { FEATURES } from '../public/js/features/index.js?v=05c7ad15';
+import { peatQuestMpFeature } from '../public/js/features/peat-quest-mp-feature.js?v=acad3898';
+import { FEATURES } from '../public/js/features/index.js?v=32f2cb0e';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

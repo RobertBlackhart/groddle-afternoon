@@ -3,7 +3,7 @@
   "reasons": {
     "unfinished": {
       "label": "Unfinished in Glitch",
-      "count": 116
+      "count": 105
     },
     "retired": {
       "label": "Retired in Glitch",
@@ -11,7 +11,7 @@
     },
     "gift": {
       "label": "A staff gift or event item",
-      "count": 2
+      "count": 1
     },
     "staff_tool": {
       "label": "A staff or admin tool",
@@ -57,7 +57,6 @@
     "artifact_ear_trumpet": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/artifact_ear_trumpet.js: an artifact of the unfinished artifact collection (no recipe, drop table or vendor gives any); nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
     "artifact_ebony_teaspoon": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/artifact_ebony_teaspoon.js: an artifact of the unfinished artifact collection (no recipe, drop table or vendor gives any); nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
     "artifact_fan": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/artifact_fan.js: an artifact of the unfinished artifact collection (no recipe, drop table or vendor gives any); nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
-    "artifact_goggles": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/artifact_goggles.js: an artifact of the unfinished artifact collection (no recipe, drop table or vendor gives any); nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
     "artifact_gold_butter_knife": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/artifact_gold_butter_knife.js: an artifact of the unfinished artifact collection (no recipe, drop table or vendor gives any); nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
     "artifact_handbag_clasp": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/artifact_handbag_clasp.js: an artifact of the unfinished artifact collection (no recipe, drop table or vendor gives any); nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
     "artifact_heart_shaped_lump": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/artifact_heart_shaped_lump.js: an artifact of the unfinished artifact collection (no recipe, drop table or vendor gives any); nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
@@ -68,7 +67,6 @@
     "artifact_nose_of_wool": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/artifact_nose_of_wool.js: an artifact of the unfinished artifact collection (no recipe, drop table or vendor gives any); nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
     "artifact_paper_bag": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/artifact_paper_bag.js: an artifact of the unfinished artifact collection (no recipe, drop table or vendor gives any); nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
     "artifact_plastic_spoon": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/artifact_plastic_spoon.js: an artifact of the unfinished artifact collection (no recipe, drop table or vendor gives any); nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
-    "artifact_roll_of_blueprints": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/artifact_roll_of_blueprints.js: an artifact of the unfinished artifact collection (no recipe, drop table or vendor gives any); nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
     "artifact_scarf": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/artifact_scarf.js: an artifact of the unfinished artifact collection (no recipe, drop table or vendor gives any); nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
     "artifact_scrap_of_head_polishing_cloth": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/artifact_scrap_of_head_polishing_cloth.js: an artifact of the unfinished artifact collection (no recipe, drop table or vendor gives any); nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
     "artifact_see_through_bottle": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/artifact_see_through_bottle.js: an artifact of the unfinished artifact collection (no recipe, drop table or vendor gives any); nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
@@ -85,15 +83,7 @@
     "artifact_twenty_nine_cornered_hat": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/artifact_twenty_nine_cornered_hat.js: an artifact of the unfinished artifact collection (no recipe, drop table or vendor gives any); nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
     "bag": {"reason":"not_item","inventory":"excluded","evidence":"base container class that every bag_* item inherits (common.js make_bag); judged through its subclasses"},
     "bag_cabinet_barrel": {"reason":"retired","inventory":"excluded","evidence":"items/catalog_tags.js:742 tags it deleted"},
-    "bag_cabinet_bottletree_3_3": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/bag_cabinet_bottletree_3_3.js: nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
     "bag_cabinet_crap_2_3": {"reason":"not_yet","inventory":"missing","evidence":"tools/inventory/overrides.json item:bag_cabinet_crap_2_3: in the code (js/old-house-storage.js), but nothing in the remake hands it out yet (Austin 2026-12-10: mark it, don't add a source)"},
-    "bag_cabinet_fancy_4_4": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/bag_cabinet_fancy_4_4.js: nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
-    "bag_cabinet_heights_3_3": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/bag_cabinet_heights_3_3.js: nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
-    "bag_cabinet_nice_3_4": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/bag_cabinet_nice_3_4.js: nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
-    "bag_cabinet_nice_4_4": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/bag_cabinet_nice_4_4.js: nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
-    "bag_cabinet_ok_2_3": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/bag_cabinet_ok_2_3.js: nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
-    "bag_cabinet_ok_3_4": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/bag_cabinet_ok_3_4.js: nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
-    "bag_cabinet_ok_4_4": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/bag_cabinet_ok_4_4.js: nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
     "bag_escrow": {"reason":"online","inventory":"multiplayer","evidence":"tools/inventory/overrides.json item:bag_escrow: multiplayer (game 1fa394e5, server 89a0cde, game 3b2faba2, server dfe78b2, site 82e0574): a hidden bag the player never sees: the trade hold (trade.go keeps both offers, the site's ledger settles) and the wrapped gift box (groddle_gifts) are its escrow between real players"},
     "bag_furniture": {"reason":"not_item","inventory":"excluded","evidence":"internal container: players/inc_furniture.js:46 makes one per player to store furniture; the remake keeps furniture storage in features/homes-feature.js"},
     "bag_furniture_largecabinet": {"reason":"retired","inventory":"excluded","evidence":"items/catalog_tags.js:743 tags it deleted"},
@@ -131,7 +121,6 @@
     "cteb": {"reason":"not_item","inventory":"excluded","evidence":"items/cteb.js:7 is_hidden = true (\"Used to run location events on collision\")"},
     "ctgc": {"reason":"not_item","inventory":"excluded","evidence":"items/ctgc.js:7 is_hidden = true (\"Used to change geo elements on collision (like changing perms on plats and walls)\")"},
     "dcpu16": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/dcpu16.js: nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
-    "depression_button": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/depression_button.js: nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
     "dusty_stick": {"reason":"gift","inventory":"excluded","evidence":"staff gift: its description is 'A special gift to commemorate the Great Item Loss of early 2012'; nothing in GSJS creates it, the only copy sits on the staff WIP street LDOU1UON87E3K2T","event":"the Great Item Loss of early 2012"},
     "fireworks": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/fireworks.js: nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
     "fox_permit": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"never created: the Fox Ranger sells the licence as a badge (npc_fox_ranger.js:305-310 takes 500 currants tagged type 'fox_permit' and grants fox_brushing_license); nothing makes the item"},
@@ -158,7 +147,6 @@
     "furniture_walldecor": {"reason":"retired","inventory":"excluded","evidence":"items/catalog_tags.js:786 tags it deleted"},
     "furniture_window": {"reason":"retired","inventory":"excluded","evidence":"items/catalog_tags.js:787 tags it deleted"},
     "game_teleporter": {"reason":"staff_tool","inventory":"excluded","evidence":"admin tool: locations/inc_admin.js:664 lists it among things to clean up; the one placed copy is on 'The forgotten floor' LDOOSA8V29J24I3 (WIP)"},
-    "gameserver": {"reason":"gift","inventory":"excluded","evidence":"a 2010 collectible (players/player.js:1652 collectible_item_classes beside the 2010 Glitchmas Yeti) with no source anywhere in GSJS","event":"a 2010 collectible"},
     "garden": {"reason":"not_item","inventory":"excluded","evidence":"public/assets/content/street-ecology.json: it stands on 59 archived streets, a street fixture the remake builds itself"},
     "garden_new": {"reason":"not_item","inventory":"excluded","evidence":"public/assets/content/street-ecology.json: its class garden stands on 59 archived streets, a street fixture the remake builds itself"},
     "gol_sign": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/gol_sign.js: nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},

@@ -19,15 +19,17 @@ import { fileURLToPath } from 'node:url';
 import { SLUG_STYLES, speechSlugList } from '../public/js/speech-slugs.js?v=2fb98575';
 import {
   NEW_DAY_MESSAGES,
+  REMAKE_SCREEN_GATES,
   SCREEN_CLOSED_RETRY_MS,
   SCREEN_GATES,
   SCREEN_RETRY_MS,
   chatBubbleShowMs,
   newDayBubble,
+  pokeScreenQueue,
   screenQueueHold,
   shuffleNewDayMessages,
   waitForScreenGates,
-} from '../public/js/screen-queue.js?v=40222620';
+} from '../public/js/screen-queue.js?v=b4a77e6b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(root, 'public');
@@ -156,6 +158,37 @@ describe('the gates (TSFrontController.as tryShowScreenViewFromQ)', () => {
     await c.advance(1);
     await Promise.resolve();
     assert.equal(done, true);
+  });
+
+  it('#1374: foxBait gate holds queued screens, and pokeScreenQueue rechecks immediately after a dialog closes', async () => {
+    assert.ok(REMAKE_SCREEN_GATES.some(([k]) => k === 'foxBait'), 'foxBait is in REMAKE_SCREEN_GATES');
+    assert.equal(screenQueueHold({ foxBait: true }), 'fox bait active');
+    assert.equal(screenQueueHold({ choicesDialog: true, foxBait: true }), 'ChoicesDialog');
+
+    const c = clock();
+    const state = { choicesDialog: true };
+    const seen = [];
+    let done = false;
+    waitForScreenGates(() => state, { now: c.now, setTimer: c.setTimer, onHold: (w) => seen.push(w) }).then(() => { done = true; });
+    await Promise.resolve();
+    assert.deepEqual(seen, ['ChoicesDialog']);
+    assert.equal(done, false);
+
+    // Chained dialog: dialog closes then reopens synchronously in the same turn -> stays held.
+    state.choicesDialog = false;
+    pokeScreenQueue();
+    state.choicesDialog = true;
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.equal(done, false, 'chained dialog re-opened synchronously keeps the queue held');
+
+    // Final dialog closes -> pokeScreenQueue resolves immediately without waiting 1000 ms.
+    state.choicesDialog = false;
+    pokeScreenQueue();
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.equal(done, true, 'resolves right away on poke without waiting SCREEN_RETRY_MS');
+    assert.equal(seen.at(-1), '');
   });
 });
 

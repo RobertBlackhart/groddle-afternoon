@@ -37,7 +37,7 @@ import {
   treeNotices,
   treeScale,
   treeStage,
-} from '../public/js/glitchmas-tree.js?v=ba109f6b';
+} from '../public/js/glitchmas-tree.js?v=ff885970';
 import {
   contributeItems,
   jobStatus,
@@ -46,7 +46,7 @@ import {
   phaseRequirements,
   settlePhase,
 } from '../public/js/street-jobs.js?v=6cfeac34';
-import { GAME_HOUR_MS } from '../public/js/game-day.js?v=8e8f5691';
+import { GAME_HOUR_MS } from '../public/js/game-day.js?v=3dd2317b';
 
 /** A wall time in Pacific (Ur's calendar, America/Los_Angeles; December and January are PST, UTC-8). */
 const pst = (y, m, d, h = 0, min = 0) => Date.UTC(y, m - 1, d, h + 8, min);
