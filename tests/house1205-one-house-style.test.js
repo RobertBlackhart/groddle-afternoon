@@ -26,7 +26,7 @@ import { createHomeState, setHomeLotHouse } from '../public/js/homes.js?v=2186f8
 import { lotHouseOf, normalizeLots } from '../public/js/quarter.js?v=5a352176';
 import { withLooks } from '../public/js/quarter-lot-look.js?v=5fae53c8';
 import { housePickerModel } from '../public/js/ui/house-picker.js?v=aefad180';
-import { drawnHouse, quarterFeature, quarterHouseCard, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=6c1c4f41';
+import { drawnHouse, quarterFeature, quarterHouseCard, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=20fe19ff';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

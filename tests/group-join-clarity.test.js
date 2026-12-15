@@ -12,9 +12,9 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=29552348';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=159413fc';
 import { createNotifier } from '../public/js/notify.js?v=a77b2188';
-import { GROUP_TEXT, INVITE_CARD_DESCRIPTION_MAX, JOINED_MS, inviteCardParts } from '../public/js/groups.js?v=04865fac';
+import { GROUP_TEXT, INVITE_CARD_DESCRIPTION_MAX, JOINED_MS, inviteCardParts } from '../public/js/groups.js?v=98b8933d';
 
 const GROUP = (id, name, more = {}) => ({ id, name, description: '', mode: 'public', members: 3, role: 'member', ...more });
 const site = {

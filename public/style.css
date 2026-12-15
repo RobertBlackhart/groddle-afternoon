@@ -11714,6 +11714,99 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 .line-delete:focus-visible { opacity: 1; outline: 2px solid var(--focus); outline-offset: 1px; }
 @media (hover: none) { .line-delete { opacity: 0.7; } }
 @media (prefers-reduced-motion: reduce) { .line-delete { transition: none; } }
+/* EDITING (js/chat-edit.js, the drawer): author's own lines get an Edit button beside Reply;
+   any edited line shows a clickable "(edited)" tag whose revision history card is open to all viewers. */
+.line-edit {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 1.8em;
+  height: 1.3em;
+  margin-left: var(--sp-2);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-bright);
+  color: var(--text-muted);
+  vertical-align: -0.25em;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 0.12s ease;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.line-edit svg { width: 1.05em; height: 1.05em; }
+.social-msg.can-edit:hover > .line-edit, .social-msg.can-edit:focus-within > .line-edit { opacity: 1; }
+.line-edit:hover { border-color: var(--border-strong); color: var(--accent); }
+.line-edit:focus-visible { opacity: 1; outline: 2px solid var(--focus); outline-offset: 1px; }
+@media (hover: none) { .line-edit { opacity: 0.7; } }
+@media (prefers-reduced-motion: reduce) { .line-edit { transition: none; } }
+.line-edited {
+  display: inline;
+  margin-left: var(--sp-1);
+  padding: 0 var(--sp-1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  text-decoration: underline dotted transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.line-edited:hover, .line-edited:focus-visible { color: var(--accent); text-decoration-color: currentColor; }
+.line-edited:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.line-edit-form {
+  display: grid;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+  padding: var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-bright);
+}
+.line-edit-input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.line-edit-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.line-edit-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.line-edit-save { border-color: var(--accent); color: var(--accent); font-weight: var(--fw-bold); }
+.line-edit-err { font-size: var(--fs-sm); color: var(--danger); }
+.line-revisions {
+  margin-top: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-parchment);
+  font-size: var(--fs-sm);
+}
+.line-revisions-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-2); color: var(--text-muted); }
+.line-revisions-close {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 1.2em;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 var(--sp-1);
+}
+.line-revisions-close:hover { color: var(--text); }
+.line-revisions-list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-2); }
+.line-rev-item { padding-left: var(--sp-2); border-left: 2px solid var(--border-strong); }
+.line-rev-item.is-current { border-left-color: var(--accent); }
+.line-rev-meta { font-size: 0.9em; color: var(--text-muted); }
+.line-rev-text { color: var(--text); overflow-wrap: anywhere; }
+.line-revisions-note { color: var(--text-muted); font-style: italic; }
 .social-act {
   display: grid;
   gap: var(--sp-1);

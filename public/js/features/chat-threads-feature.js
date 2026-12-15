@@ -25,11 +25,12 @@
  *
  * QA: canvas data threadLast (the last thing that happened); window.groddleThreads.
  */
+import { applyLineEdit } from '../chat-edit.js?v=45b36cb9';
 import { THREAD_TEXT, replyFrame, siteKey, threadTarget } from '../chat-threads.js?v=aabb3252';
-import { chatLine, shownName } from '../groups.js?v=04865fac';
+import { chatLine, shownName } from '../groups.js?v=98b8933d';
 import { drawerLine, normalLine } from '../player-im.js?v=574e69e4';
 import { imKey, lineKey, normalReactions } from '../chat-reactions.js?v=e2534d9c';
-import { createMinnAccount } from '../minn-account.js?v=3da41bad';
+import { createMinnAccount } from '../minn-account.js?v=09ac7b5b';
 
 export const CHAT_THREADS_FEATURE_ID = 'chat-threads';
 
@@ -39,7 +40,16 @@ let session = null;
 export function replyLine(raw, { me = 0, hidden = () => false } = {}) {
   const l = chatLine(raw);
   if (!l || (l.id !== me && hidden(l.id))) return null;
-  return { name: shownName(l), text: l.text, mine: l.id === me, at: l.at || Date.now(), playerId: l.id, rk: lineKey(l.lid) };
+  return {
+    name: shownName(l),
+    text: l.text,
+    mine: l.id === me,
+    at: l.at || Date.now(),
+    playerId: l.id,
+    rk: lineKey(l.lid),
+    edited: l.edited || 0,
+    revisions: l.revisions || null,
+  };
 }
 
 /**
@@ -177,6 +187,28 @@ function createSession(engine, client) {
       }
     } else if (th.current?.tk === lineKey(lid)) th.close();
     note(`deleted:${lineKey(lid)}`);
+  });
+  client.on('msg:chat_edited', (m) => {
+    const lid = Math.floor(Number(m?.lid)) || 0;
+    const parent = Math.floor(Number(m?.parent)) || 0;
+    const text = String(m?.text || '');
+    if (!lid || !text) return;
+    const patch = { lid, text, edited: Number(m?.edited) || Date.now(), revisions: Array.isArray(m?.revisions) ? m.revisions : null };
+    if (parent) {
+      const tk = lineKey(parent);
+      const st = th.get(tk);
+      if (st) {
+        const next = applyLineEdit(st.replies, patch);
+        if (next !== st.replies) th.setReplies(tk, next, { loaded: st.loaded });
+      }
+    } else {
+      const st = th.get(lineKey(lid));
+      if (st?.parent) {
+        st.parent = { ...st.parent, text, edited: patch.edited, ...(patch.revisions ? { revisions: patch.revisions } : {}) };
+        if (th.current?.tk === lineKey(lid)) th.setReplies(lineKey(lid), st.replies, { loaded: st.loaded });
+      }
+    }
+    note(`edited:${lineKey(lid)}`);
   });
   client.on('error', ({ code, message, parent, old }) => {
     // R5: too fast (channels.go allow): the words of a reply waiting on the server come back.

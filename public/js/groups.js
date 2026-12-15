@@ -373,7 +373,16 @@ export function chatLine(m) {
   if (!id || !text) return null;
   // lid: the line's id for reactions (the server's reactions.go), 0 without one.
   // web: said on the website's /chat/ (groddle-afternoon-server webchat.go); shown as "(web)" after the name.
-  return { id, name: str(m?.name, 32) || UNNAMED_PLAYER, text, at: Number(m?.at) || 0, lid: Math.max(0, Math.floor(Number(m?.lid)) || 0), web: m?.web === true };
+  return {
+    id,
+    name: str(m?.name, 32) || UNNAMED_PLAYER,
+    text,
+    at: Number(m?.at) || 0,
+    lid: Math.max(0, Math.floor(Number(m?.lid)) || 0),
+    web: m?.web === true,
+    edited: Math.max(0, Math.floor(Number(m?.edited)) || 0),
+    revisions: Array.isArray(m?.revisions) ? m.revisions : null,
+  };
 }
 
 /** The tag after the name of a line said on the website. */

@@ -202,7 +202,7 @@ describe('players can find the halls (#8)', async () => {
 });
 
 describe('an invitation waits for an answer', async () => {
-  const { GROUP_TEXT } = await import('../public/js/groups.js?v=04865fac');
+  const { GROUP_TEXT } = await import('../public/js/groups.js?v=98b8933d');
   it('a card with See invitation opens Groups', () => {
     const f = src('js/features/groups-feature.js');
     assert.match(f, /choices: \[\{ label: GROUP_TEXT\.inviteLater, value: false \}, \{ label: GROUP_TEXT\.seeInvite, value: true \}\]/);
@@ -212,7 +212,7 @@ describe('an invitation waits for an answer', async () => {
 });
 
 describe('hall windows hold the New Quest card, and the lot\'s sign says the open house\'s time', async () => {
-  const { groupHallSocialFeature: F } = await import('../public/js/features/group-hall-social-feature.js?v=4fdf109a');
+  const { groupHallSocialFeature: F } = await import('../public/js/features/group-hall-social-feature.js?v=12b44c27');
   const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=aabe06d8');
   it('holds while a hall window shows', () => {
     const shown = { getClientRects: () => [1] };

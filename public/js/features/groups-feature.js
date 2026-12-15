@@ -71,7 +71,7 @@
 
 import { openSitePage, sitePageWhere } from '../site-pages.js?v=9b3049cf';
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
-import { createMinnAccount } from '../minn-account.js?v=3da41bad';
+import { createMinnAccount } from '../minn-account.js?v=09ac7b5b';
 import { saveStore } from '../save-store.js?v=ea0f66d3';
 import {
   CHANNELS,
@@ -112,11 +112,12 @@ import {
   shownName,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=04865fac';
+} from '../groups.js?v=98b8933d';
 import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=de13fe0c';
 import { appendLinkedText } from '../chat-links.js?v=58b6edd3';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';
 import { DELETE_TEXT, deletableChannel, lineLidOf, mayDelete } from '../chat-delete.js?v=6263fc0c';
+import { EDIT_TEXT, applyLineEdit, editableChannel, mayEdit } from '../chat-edit.js?v=45b36cb9';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { avatarOf } from '../ui/buddy-face.js?v=cb11f179';
 
@@ -274,7 +275,9 @@ function createSession(engine, client) {
   const heads = new Map();
   // RIGHTCLICK: the sender's id goes with the line, so their name opens their menu (js/ui/player-menu.js).
   // REACTIONS: a line's reaction key from its id (js/chat-reactions.js).
-  const drawerLine = (line) => (line.note ? { note: true, text: line.text } : { name: shownName(line), text: line.text, mine: line.id === userId(), at: line.at, playerId: line.id, rk: reactKey(line.lid) });
+  const drawerLine = (line) => (line.note
+    ? { note: true, text: line.text }
+    : { name: shownName(line), text: line.text, mine: line.id === userId(), at: line.at, playerId: line.id, rk: reactKey(line.lid), edited: line.edited || 0, revisions: line.revisions || null });
   function headFor(channel) {
     let h = heads.get(channel);
     if (!h) {
@@ -329,6 +332,55 @@ function createSession(engine, client) {
           social.setLines(chatId, chat.lines.map(drawerLine));
         }
         return true;
+      },
+    });
+  }
+  // Live chat editability with revision history viewable by all viewers.
+  if (social?.editing) {
+    social.editing.connect({
+      can: (chatId, line) => mayEdit({ chatId, line }),
+      async save(chatId, line, text) {
+        const key = editableChannel(chatId);
+        const lid = lineLidOf(line?.rk);
+        if (!key || !lid) return { ok: false, message: EDIT_TEXT.failed };
+        let r;
+        try {
+          r = await account.editChannelLine(key, lid, text);
+        } catch (err) {
+          engine.setData?.('groupsEditAsked', `${chatId}:${lid}:refused`);
+          return { ok: false, message: err?.message || EDIT_TEXT.failed };
+        }
+        engine.setData?.('groupsEditAsked', `${chatId}:${lid}:ok`);
+        const patch = {
+          lid,
+          text: String(r?.text || text),
+          edited: Number(r?.edited) || Date.now(),
+          revisions: Array.isArray(r?.revisions) ? r.revisions : null,
+        };
+        const parent = Math.floor(Number(r?.parent)) || 0;
+        if (parent > 0) {
+          const tk = reactKey(parent);
+          const st = social.threads?.get?.(tk);
+          if (st) {
+            const next = applyLineEdit(st.replies, patch);
+            if (next !== st.replies) social.threads.setReplies(tk, next, { loaded: st.loaded });
+          }
+        } else {
+          const chat = chats.get(chatId);
+          const next = chat ? applyLineEdit(chat.lines, patch) : null;
+          if (next && next !== chat.lines) {
+            chat.lines = next;
+            if (chatId === tab) renderBox();
+            social.setLines(chatId, chat.lines.map(drawerLine));
+          }
+        }
+        return { ok: true, ...patch };
+      },
+      async revisions(chatId, line) {
+        const key = editableChannel(chatId);
+        const lid = lineLidOf(line?.rk);
+        if (!key || !lid) return null;
+        return account.chatLineRevisions(key, lid);
       },
     });
   }
@@ -1570,6 +1622,23 @@ function createSession(engine, client) {
     if (kept === chat.lines) return;
     chat.lines = kept;
     engine.setData?.('groupsDeleted', `${ch}:${Math.floor(Number(msg.lid))}`);
+    if (ch === tab) renderBox();
+    social?.setLines(ch, chat.lines.map(drawerLine));
+  });
+  client.on('msg:chat_edited', (msg) => {
+    const ch = String(msg.channel || '');
+    const chat = chats.get(ch);
+    // A thread reply is handled by chat-threads-feature.
+    if (!chat || Number(msg.parent) > 0) return;
+    const next = applyLineEdit(chat.lines, {
+      lid: msg.lid,
+      text: msg.text,
+      edited: msg.edited,
+      revisions: Array.isArray(msg.revisions) ? msg.revisions : null,
+    });
+    if (next === chat.lines) return;
+    chat.lines = next;
+    engine.setData?.('groupsEdited', `${ch}:${Math.floor(Number(msg.lid))}`);
     if (ch === tab) renderBox();
     social?.setLines(ch, chat.lines.map(drawerLine));
   });

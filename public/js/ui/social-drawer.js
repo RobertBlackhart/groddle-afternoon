@@ -123,6 +123,7 @@ import { buddyFaceUrl } from '../buddy-list.js?v=b418f3f2';
 import { avatarOf, createBuddyFaces } from './buddy-face.js?v=cb11f179';
 import { WHOS_HERE_TEXT, streetOthers, whosHereView } from '../whos-here.js?v=82e3aca7';
 import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deleteConfirmRows } from '../chat-delete.js?v=6263fc0c';
+import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=45b36cb9';
 import { htmlToText } from '../html-text.js?v=6bbf4d1f';
 import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=1f136f8a';
 
@@ -213,6 +214,7 @@ const ICONS = {
   channel: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 3.5h10v7h-5l-3 2.5v-2.5h-2z"/><path d="M14.5 7.5h3v7h-1.5v2.5l-3-2.5h-4v-2"/></svg>',
   chats: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg>',
   thread: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4.5h10v6.5H8l-3 2.5V11H3z"/><path d="M15 8h2v6.5h-1.5V17l-3-2.5H10"/></svg>',
+  edit: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.8 3.6a1.8 1.8 0 0 1 2.6 2.6l-9 9-3.6.9.9-3.6 9.1-8.9z"/><path d="m11.8 5.6 2.6 2.6"/></svg>',
   trash: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h12M8 6V4.5h4V6M5.5 6l.8 10h7.4l.8-10M8.5 9v4.5M11.5 9v4.5"/></svg>',
   back: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m7.5 3-3 3 3 3"/></svg>',
   buddies: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="9" cy="7" r="3"/><path d="M3.5 16.5c.6-3 2.8-4.7 5.5-4.7 1.2 0 2.3.3 3.2 1M15 11.5v5M12.5 14h5"/></svg>',
@@ -546,6 +548,187 @@ export function mountSocialDrawer({
     if (!set.size) threadRows.delete(tk);
     return n;
   }
+  // EDITING: live chat editability (author edits own lines; all viewers inspect revision history).
+  let editor = null;
+  const editParts = new WeakMap();
+  const revParts = new WeakMap();
+  const editable = (chatId, line) => Boolean(online && editor && chatId && line?.rk && !line.note && !line.sep && editor.can?.(chatId, line));
+  function decorateEdit(row, line, chatId) {
+    // 1. "(edited)" revision history trigger: available to ALL viewers on any edited line.
+    const revBtn = row.querySelector?.('[data-line-revisions]');
+    if (revBtn && online && editor?.revisions) {
+      let rp = revParts.get(row);
+      if (!rp || rp.btn !== revBtn) {
+        revBtn.addEventListener('pointerdown', (e) => {
+          if (e.button === 0) e.preventDefault?.();
+        });
+        revBtn.addEventListener('click', () => {
+          const cur = revParts.get(row);
+          if (cur) toggleRevisions(row, cur.btn, cur.chatId, cur.line);
+        });
+        rp = { btn: revBtn };
+        revParts.set(row, rp);
+      }
+      rp.chatId = chatId;
+      rp.line = line;
+    }
+    // 2. Edit pencil button: only on the author's own editable lines.
+    let p = editParts.get(row);
+    if (!editable(chatId, line)) {
+      if (p) {
+        p.btn.remove();
+        editParts.delete(row);
+        row.classList.toggle('can-edit', false);
+      }
+      return;
+    }
+    if (!p || p.rk !== String(line.rk)) {
+      p?.btn.remove();
+      const btn = el('button', { type: 'button', class: 'line-edit', 'data-line-edit': String(line.rk), 'aria-label': EDIT_TEXT.buttonLabel, title: EDIT_TEXT.button });
+      btn.innerHTML = ICONS.edit;
+      btn.addEventListener('pointerdown', (e) => {
+        if (e.button === 0) e.preventDefault?.();
+      });
+      btn.addEventListener('click', () => openEdit(row));
+      p = { rk: String(line.rk), btn };
+      editParts.set(row, p);
+      row.classList.add('can-edit');
+    }
+    p.chatId = chatId;
+    p.line = line;
+    const after = row.querySelector?.('[data-thread-reply]') || row.querySelector?.('[data-react-add]');
+    if (after) {
+      if (after.nextSibling !== p.btn) row.insertBefore(p.btn, after.nextSibling ?? null);
+    } else if (p.btn.parentElement !== row) row.append(p.btn);
+  }
+  function openEdit(row) {
+    const p = editParts.get(row);
+    if (!p || !editor?.save) return false;
+    if (row.querySelector?.('[data-line-edit-form]')) return true;
+    const { chatId, line } = p;
+    const formEl = el('form', { class: 'line-edit-form', 'data-line-edit-form': String(line.rk) });
+    const field = el('input', { class: 'line-edit-input', type: 'text', maxlength: '1000', value: String(line.text || ''), 'aria-label': EDIT_TEXT.inputLabel });
+    const acts = el('div', { class: 'line-edit-acts' });
+    const saveBtn = el('button', { type: 'submit', class: 'social-chip line-edit-save' }, EDIT_TEXT.save);
+    const cancelBtn = el('button', { type: 'button', class: 'social-chip line-edit-cancel' }, EDIT_TEXT.cancel);
+    const errEl = el('span', { class: 'line-edit-err', role: 'alert', hidden: true });
+    const close = () => {
+      formEl.remove();
+      row.classList.toggle('is-editing', false);
+    };
+    cancelBtn.addEventListener('click', close);
+    field.addEventListener('keydown', (e) => {
+      e.stopPropagation?.();
+      if (e.key === 'Escape') {
+        e.preventDefault?.();
+        close();
+      }
+    });
+    field.addEventListener('keyup', (e) => e.stopPropagation?.());
+    formEl.addEventListener('submit', async (e) => {
+      e.preventDefault?.();
+      const next = cleanEditText(field.value);
+      if (!next) {
+        errEl.textContent = EDIT_TEXT.blank;
+        errEl.hidden = false;
+        return;
+      }
+      if (next === cleanEditText(line.text)) {
+        close();
+        return;
+      }
+      errEl.hidden = true;
+      saveBtn.disabled = true;
+      field.disabled = true;
+      let res;
+      try {
+        res = await editor.save(chatId, line, next);
+      } catch (err) {
+        res = { ok: false, message: err?.message || EDIT_TEXT.failed };
+      }
+      if (formEl.isConnected === false) return;
+      if (!res?.ok) {
+        saveBtn.disabled = false;
+        field.disabled = false;
+        errEl.textContent = res?.message || EDIT_TEXT.failed;
+        errEl.hidden = false;
+        return;
+      }
+      close();
+    });
+    acts.append(saveBtn, cancelBtn, errEl);
+    formEl.append(field, acts);
+    row.classList.add('is-editing');
+    row.append(formEl);
+    field.focus?.();
+    field.setSelectionRange?.(field.value.length, field.value.length);
+    return true;
+  }
+  async function toggleRevisions(row, btn, chatId, line) {
+    if (!row || !editor?.revisions) return false;
+    const existing = row.querySelector?.('[data-line-revisions-box]');
+    if (existing) {
+      existing.remove();
+      btn?.setAttribute('aria-expanded', 'false');
+      return false;
+    }
+    const box = el('div', { class: 'line-revisions', 'data-line-revisions-box': String(line.rk) });
+    const head = el('div', { class: 'line-revisions-head' });
+    head.append(el('strong', {}, EDIT_TEXT.revisionsTitle));
+    const closeBtn = el('button', { type: 'button', class: 'line-revisions-close', 'aria-label': EDIT_TEXT.closeRevisions }, '×');
+    closeBtn.addEventListener('click', () => {
+      box.remove();
+      btn?.setAttribute('aria-expanded', 'false');
+    });
+    head.append(closeBtn);
+    const listEl = el('ol', { class: 'line-revisions-list' });
+    listEl.append(el('li', { class: 'line-revisions-note' }, EDIT_TEXT.loading));
+    box.append(head, listEl);
+    row.append(box);
+    btn?.setAttribute('aria-expanded', 'true');
+    const paint = (revs, currentText, currentAt) => {
+      listEl.replaceChildren();
+      if (!revs.length) {
+        listEl.append(el('li', { class: 'line-revisions-note' }, EDIT_TEXT.empty));
+        return;
+      }
+      revs.forEach((rev, i) => {
+        const item = el('li', { class: 'line-rev-item' });
+        const when = formatRevisionTime(rev.at);
+        item.append(
+          el('div', { class: 'line-rev-meta' }, `${i === 0 ? EDIT_TEXT.original : EDIT_TEXT.editStep(i)}${when ? ` · ${when}` : ''}`),
+          el('div', { class: 'line-rev-text' }, String(rev.text || '')),
+        );
+        listEl.append(item);
+      });
+      const curItem = el('li', { class: 'line-rev-item is-current' });
+      const curWhen = formatRevisionTime(currentAt);
+      curItem.append(
+        el('div', { class: 'line-rev-meta' }, `${EDIT_TEXT.current}${curWhen ? ` · ${curWhen}` : ''}`),
+        el('div', { class: 'line-rev-text' }, String(currentText || '')),
+      );
+      listEl.append(curItem);
+    };
+    let res = null;
+    let failedMsg = '';
+    try {
+      res = await editor.revisions(chatId, line);
+    } catch (err) {
+      failedMsg = err?.message || EDIT_TEXT.failed;
+    }
+    if (box.isConnected === false) return true;
+    if (Array.isArray(res?.revisions) && res.revisions.length > 0) {
+      paint(res.revisions, res.current?.text ?? line.text, res.current?.at ?? line.edited);
+    } else if (Array.isArray(line?.revisions) && line.revisions.length > 0) {
+      paint(line.revisions, line.text, line.edited);
+    } else if (failedMsg) {
+      listEl.replaceChildren(el('li', { class: 'line-revisions-note' }, failedMsg));
+    } else {
+      paint([], line.text, line.edited);
+    }
+    return true;
+  }
+
   // MODERATION: the moderator once a feature connects one (an administrator's game only); row -> its Delete line button.
   let moderator = null;
   const deleteParts = new WeakMap();
@@ -579,8 +762,8 @@ export function mountSocialDrawer({
     }
     p.chatId = chatId;
     p.line = line;
-    // After the reply button (else the reaction button), before the chips and the replies' count.
-    const after = row.querySelector?.('[data-thread-reply]') || row.querySelector?.('[data-react-add]');
+    // After the edit button (else reply button, else reaction button), before the chips and the replies' count.
+    const after = row.querySelector?.('[data-line-edit]') || row.querySelector?.('[data-thread-reply]') || row.querySelector?.('[data-react-add]');
     if (after) {
       if (after.nextSibling !== p.btn) row.insertBefore(p.btn, after.nextSibling ?? null);
     } else if (p.btn.parentElement !== row) row.append(p.btn);
@@ -619,6 +802,7 @@ export function mountSocialDrawer({
   const decorateRow = (node, line, chatId = '', modChat = chatId) => {
     if (reactUI && line?.rk && !line.note && !line.sep) reactUI.decorate(node, line);
     if (chatId) decorateThread(node, line, chatId);
+    if (modChat || editParts.has(node) || revParts.has(node)) decorateEdit(node, line, modChat);
     if (modChat || deleteParts.has(node)) decorateDelete(node, line, modChat);
     return node;
   };
@@ -1059,6 +1243,17 @@ export function mountSocialDrawer({
     p.append(who, document.createTextNode(' '));
     // LINKS (js/chat-links.js): the addresses in what was said are links (text nodes only).
     appendLinkedText(p, String(line.text ?? ''), { doc: document });
+    if (line.edited > 0 && line.rk) {
+      const ed = el('button', {
+        type: 'button',
+        class: 'line-edited',
+        'data-line-revisions': String(line.rk),
+        'aria-expanded': 'false',
+        'aria-label': EDIT_TEXT.revisionsLabel,
+        title: EDIT_TEXT.revisionsLabel,
+      }, EDIT_TEXT.editedTag);
+      p.append(document.createTextNode(' '), ed);
+    }
     return p;
   }
 
@@ -1070,7 +1265,7 @@ export function mountSocialDrawer({
     if (!c) caches.set(name, (c = createNodeCache()));
     return c;
   }
-  const lineKey = (id, l) => JSON.stringify(['l', id, l.at, l.playerId, l.mine, l.feat, l.note, l.name, l.text]);
+  const lineKey = (id, l) => JSON.stringify(['l', id, l.at, l.playerId, l.mine, l.feat, l.note, l.name, l.text, l.edited || 0]);
   const entryKey = (e) => JSON.stringify(['a', e.id ?? 0, e.kind, e.text, e.html || '', e.count || 1, e.at]);
 
   /**
@@ -1435,7 +1630,7 @@ export function mountSocialDrawer({
       const v = node.getAttribute?.(a);
       if (v !== null && v !== undefined) return `[${a}="${esc(v)}"]`;
     }
-    for (const a of ['data-thread-open', 'data-thread-reply', 'data-line-delete']) {
+    for (const a of ['data-thread-open', 'data-thread-reply', 'data-line-edit', 'data-line-revisions', 'data-line-delete']) {
       const v = node.getAttribute?.(a);
       if (v !== null && v !== undefined) return `[${a}="${esc(v)}"]`;
     }
@@ -1538,6 +1733,9 @@ export function mountSocialDrawer({
       reply: Boolean(line.reply),
       // REACTIONS: the line's reaction key ('' for a line nobody can react to).
       rk: line.note ? '' : String(line.rk || ''),
+      // EDITING: timestamp of last edit (ms, 0 if never edited) and any cached revisions.
+      edited: Math.max(0, Math.floor(Number(line.edited)) || 0),
+      revisions: Array.isArray(line.revisions) ? line.revisions : null,
     };
   }
 
@@ -2332,6 +2530,24 @@ export function mountSocialDrawer({
       },
       /** Opens a drawn row's confirm menu (QA and the keys); false without its button. */
       confirm: (row, opts) => confirmDelete(row, deleteParts.get(row)?.btn, opts),
+    } : null,
+    /**
+     * EDITING: online only (null solo). connect({ can(chat, line) -> bool, save(chat, line, text), revisions(chat, line) }):
+     * author gets inline Edit button; all viewers get clickable "(edited)" revision history card.
+     */
+    editing: online ? {
+      connect(e) {
+        editor = e && typeof e.can === 'function' && typeof e.save === 'function' && typeof e.revisions === 'function' ? e : null;
+        render();
+      },
+      get connected() {
+        return Boolean(editor);
+      },
+      openEdit: (row) => openEdit(row),
+      toggleRevisions: (row) => {
+        const rp = revParts.get(row);
+        return rp ? toggleRevisions(row, rp.btn, rp.chatId, rp.line) : Promise.resolve(false);
+      },
     } : null,
     /**
      * A moderator's purge (chat_purged): every line `test(line, chatId)` says yes to

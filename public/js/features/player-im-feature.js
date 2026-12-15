@@ -48,9 +48,9 @@ import {
   refusalText,
 } from '../player-im.js?v=574e69e4';
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
-import { EARLIER_TEXT } from '../groups.js?v=04865fac';
+import { EARLIER_TEXT } from '../groups.js?v=98b8933d';
 import { imKey } from '../chat-reactions.js?v=e2534d9c';
-import { createMinnAccount } from '../minn-account.js?v=3da41bad';
+import { createMinnAccount } from '../minn-account.js?v=09ac7b5b';
 
 export const PLAYER_IM_FEATURE_ID = 'player-im';
 

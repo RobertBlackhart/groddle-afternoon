@@ -34,8 +34,8 @@ import { apartmentPlateWords } from '../public/js/apartment-name-plate.js?v=9b72
 import { normalizeHomeView } from '../public/js/neighbours-mp.js?v=76ce1fbd';
 import { bootDataFrom } from '../public/js/online-boot.js?v=2a5e17f5';
 import { HOUSE_STYLE_IDS, composeHouse, houseBounds, lotHouse, randomHouseConfig } from '../public/js/home-house.js?v=62a06dcb';
-import { houseContainer, visitorHomeState } from '../public/js/features/homes-feature.js?v=e5c1ea8a';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=6c1c4f41';
+import { houseContainer, visitorHomeState } from '../public/js/features/homes-feature.js?v=97e75923';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=20fe19ff';
 
 const root = join(import.meta.dirname, '..');
 const TSID = 'GQRMM1200BLOCK1'; // Marylpole Mount Quarter, 1200 block (Austin's lot 1205: door_asset_house_large_01)

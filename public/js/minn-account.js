@@ -453,6 +453,22 @@ export function createMinnAccount(opts = {}) {
       return buddyCall('Deleting the line', `chat/channels/${encodeURIComponent(key)}/lines/${Math.max(0, Math.floor(Number(lid)) || 0)}`, { method: 'DELETE' });
     },
 
+    /**
+     * Author edits one of their own channel/group lines (or thread replies) (ChatHistory::editLine):
+     * { status: 'edited', lid, parent, text, edited, revisions, live }.
+     */
+    async editChannelLine(key, lid, text) {
+      return buddyCall('Saving your edit', `chat/channels/${encodeURIComponent(key)}/lines/${Math.max(0, Math.floor(Number(lid)) || 0)}/edit`, { method: 'POST', body: { text: String(text ?? '') } });
+    },
+
+    /**
+     * Edit history of a channel/group line (or thread reply), viewable by all readers (ChatHistory::revisions):
+     * { lid, parent, author, at, edited, current: { text, at }, revisions: [{ text, at, replacedAt }] }.
+     */
+    async chatLineRevisions(key, lid) {
+      return buddyCall('Loading edit history', `chat/channels/${encodeURIComponent(key)}/lines/${Math.max(0, Math.floor(Number(lid)) || 0)}/revisions`);
+    },
+
     /** An IM line's thread (the two players only): { lines: [{ id, from, text, at, r, parent }] oldest first, blocked }. */
     async imThread(withId, lineId) {
       return buddyCall('Loading the replies', `chat/ims/${Math.floor(Number(withId)) || 0}/threads/${Math.max(0, Math.floor(Number(lineId)) || 0)}`);
