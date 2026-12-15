@@ -34,28 +34,34 @@ let buildingExpanded = false;
 let unreachExpanded = false;
 let searchText = '';
 let dropdownOpen = false;
+let listCollapsed = false;
 let engineRef = null;
 let mapObserver = null;
 
 const STYLE = `
 .rf-head-btn {
-  display: inline-flex; align-items: center; gap: 5px;
+  display: inline-flex; align-items: center; gap: 5px; flex: none;
   padding: 5px 11px; border-radius: 999px;
   border: 1px solid var(--border, rgba(66, 56, 44, 0.2));
   background: var(--surface, #fff); color: var(--text, #2b2333);
   font: 700 13px/1.2 var(--font-ui, 'Nunito', sans-serif); cursor: pointer;
+  white-space: nowrap;
 }
 .rf-head-btn:hover { background: var(--surface-alt, #f4efe4); }
 .rf-head-btn.is-on { background: #6b45b8; border-color: #5632a0; color: #fff; }
-.rf-head-btn[hidden] { display: none; }
+.rf-head-btn[hidden] { display: none !important; }
 
+#map-panel .map-card.map-hub > .rf-bar,
 .rf-bar {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  padding: 8px 14px; background: #fcf8f0; color: #2b2333;
-  border-bottom: 1px solid rgba(90, 72, 128, 0.16);
-  font-family: var(--font-ui, 'Nunito', sans-serif); position: relative; z-index: 25;
+  flex: 0 0 auto !important; min-height: auto !important; overflow: visible !important;
+  margin: 0 0 6px; padding: 8px 12px; border-radius: 12px;
+  background: #fcf8f0; color: #2b2333;
+  border: 1px solid rgba(90, 72, 128, 0.18);
+  font-family: var(--font-ui, 'Nunito', sans-serif); position: relative; z-index: 30;
 }
-.rf-bar[hidden] { display: none; }
+#map-panel .map-card.map-hub > .rf-bar[hidden],
+.rf-bar[hidden] { display: none !important; }
 .rf-search-wrap { position: relative; flex: 1 1 220px; min-width: 180px; max-width: 340px; }
 .rf-search-input {
   width: 100%; box-sizing: border-box; padding: 7px 12px; border-radius: 999px;
@@ -64,9 +70,10 @@ const STYLE = `
 }
 .rf-search-input:focus { outline: 2px solid #7b54c9; border-color: #6b45b8; }
 .rf-dropdown {
-  position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 60;
-  background: #fffdf8; border-radius: 14px; border: 1px solid rgba(90, 72, 128, 0.24);
-  box-shadow: 0 14px 36px rgba(18, 12, 32, 0.26); overflow: hidden; max-height: 340px; overflow-y: auto;
+  position: fixed; z-index: 9999; box-sizing: border-box;
+  background: #fffdf8; border-radius: 14px; border: 1px solid rgba(90, 72, 128, 0.28);
+  box-shadow: 0 16px 40px rgba(18, 12, 32, 0.3); overflow-y: auto; overflow-x: hidden;
+  font-family: var(--font-ui, 'Nunito', sans-serif);
 }
 .rf-drop-head {
   padding: 6px 12px; font-size: 11px; font-weight: 800; letter-spacing: 0.05em;
@@ -101,15 +108,32 @@ const STYLE = `
   background: #fff; color: #3a3044; font-size: 18px; line-height: 1; cursor: pointer;
 }
 
+#map-panel .map-card.map-hub > .rf-list,
 .rf-list {
-  position: absolute; left: 12px; top: 12px; bottom: 12px; width: 296px; z-index: 22;
-  display: flex; flex-direction: column; overflow: hidden;
-  background: rgba(252, 248, 240, 0.97); color: #2b2333;
-  border-radius: 14px; border: 1px solid rgba(90, 72, 128, 0.22);
-  box-shadow: 0 12px 34px rgba(18, 12, 32, 0.25);
+  position: absolute; left: 12px; top: 12px; width: 258px; z-index: 26;
+  flex: none !important; min-height: 0 !important;
+  display: flex; flex-direction: column; overflow: hidden !important;
+  background: rgba(252, 248, 240, 0.96); color: #2b2333;
+  border-radius: 14px; border: 1px solid rgba(90, 72, 128, 0.24);
+  box-shadow: 0 12px 34px rgba(18, 12, 32, 0.28);
   font-family: var(--font-ui, 'Nunito', sans-serif);
 }
-.rf-list[hidden] { display: none; }
+#map-panel .map-card.map-hub > .rf-list.is-collapsed,
+.rf-list.is-collapsed {
+  width: auto !important; height: auto !important; border-radius: 999px;
+}
+.rf-list-pill-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
+  border: 0; background: transparent; color: #2b2333; cursor: pointer;
+  font: 800 12px/1.2 var(--font-ui, 'Nunito', sans-serif);
+}
+.rf-list-collapse {
+  border: 0; background: transparent; color: #675d75; cursor: pointer;
+  font: 800 12px/1 var(--font-ui, 'Nunito', sans-serif); padding: 2px 5px; border-radius: 6px;
+}
+.rf-list-collapse:hover { background: rgba(90, 72, 128, 0.12); color: #2b2333; }
+#map-panel .map-card.map-hub > .rf-list[hidden],
+.rf-list[hidden] { display: none !important; }
 .rf-list-scroll { flex: 1; overflow-y: auto; padding: 10px 12px; }
 .rf-sec-head {
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
@@ -277,8 +301,10 @@ function ensureFindButton(engine) {
         openFindMode(engine);
       }
     });
-    const hubSelect = head.querySelector('#map-hub-select')?.closest('.combobox') || head.querySelector('#map-hub-select');
-    if (hubSelect && hubSelect.parentElement === head) head.insertBefore(btn, hubSelect);
+    const hubPicker = head.querySelector('.map-hub-picker')
+      || head.querySelector('#map-hub-select')?.closest('.combobox')
+      || head.querySelector('#map-close');
+    if (hubPicker && hubPicker.parentElement === head) head.insertBefore(btn, hubPicker);
     else head.appendChild(btn);
   }
   btn.hidden = !on;
@@ -314,16 +340,74 @@ function ensureFindContainers(engine) {
   return { panel, bar, list, canvas };
 }
 
+function clearDropdown() {
+  document.querySelectorAll('.rf-dropdown[data-rf-dropdown]').forEach((n) => n.remove());
+}
+
+function positionListOverCanvas(list, canvas) {
+  if (!list || list.hidden || !canvas) return;
+  if (window.innerWidth <= 680) {
+    list.style.top = '';
+    list.style.left = '';
+    list.style.height = '';
+    return;
+  }
+  const top = Math.max(12, canvas.offsetTop + 10);
+  const left = Math.max(12, canvas.offsetLeft + 10);
+  list.style.top = `${Math.round(top)}px`;
+  list.style.left = `${Math.round(left)}px`;
+  if (listCollapsed) {
+    list.style.height = '';
+    return;
+  }
+  const h = canvas.offsetHeight > 40 ? Math.max(180, canvas.offsetHeight - 20) : 340;
+  list.style.height = `${Math.round(h)}px`;
+}
+
+function refitMapSoon() {
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => {
+      try { window.dispatchEvent(new Event('resize')); } catch {}
+      const panel = mapPanel();
+      const list = panel?.querySelector('[data-rf-list]');
+      const canvas = document.getElementById('map-canvas');
+      if (list && !list.hidden && canvas) positionListOverCanvas(list, canvas);
+      const input = panel?.querySelector('.rf-search-input');
+      const drop = document.querySelector('.rf-dropdown[data-rf-dropdown]');
+      if (input && drop) positionDropdownToInput(drop, input);
+    });
+  }
+}
+
+function positionDropdownToInput(drop, input) {
+  if (!drop || !input) return;
+  const r = input.getBoundingClientRect();
+  if (!r.width && !r.height) return;
+  const vw = window.innerWidth || 1280;
+  const vh = window.innerHeight || 800;
+  const w = Math.min(Math.max(r.width, 320), vw - 24);
+  const left = Math.max(12, Math.min(r.left, vw - w - 12));
+  const top = r.bottom + 5;
+  const maxH = Math.max(140, Math.min(360, vh - top - 16));
+  drop.style.left = `${Math.round(left)}px`;
+  drop.style.top = `${Math.round(top)}px`;
+  drop.style.width = `${Math.round(w)}px`;
+  drop.style.maxHeight = `${Math.round(maxH)}px`;
+}
+
 function closeFindMode(engine) {
   activeThingId = null;
   pickedTsid = null;
   dropdownOpen = false;
   searchText = '';
+  clearDropdown();
   const { bar, list } = ensureFindContainers(engine);
+  const wasVisible = Boolean(bar && !bar.hidden);
   if (bar) bar.hidden = true;
   if (list) list.hidden = true;
   clearMapPins();
   ensureFindButton(engine);
+  if (wasVisible) refitMapSoon();
 }
 
 export async function openFindMode(engine, { thingId = null, query = '' } = {}) {
@@ -389,6 +473,7 @@ function selectFinderThing(engine, thingId) {
   activeThingId = thingId;
   dropdownOpen = false;
   pickedTsid = null;
+  listCollapsed = false;
   showCount = 5;
   buildingExpanded = false;
   unreachExpanded = false;
@@ -402,8 +487,11 @@ function selectFinderThing(engine, thingId) {
 }
 
 function renderDropdown(engine, wrap) {
-  wrap.querySelector('.rf-dropdown')?.remove();
+  clearDropdown();
   if (!dropdownOpen || !catalog) return;
+  const input = wrap?.querySelector('.rf-search-input');
+  const panel = mapPanel();
+  if (!input || !panel || panel.hidden) return;
   const { hits, didYouMean } = searchFinder(catalog, searchText, { limit: 6 });
   const drop = document.createElement('div');
   drop.className = 'rf-dropdown';
@@ -450,20 +538,24 @@ function renderDropdown(engine, wrap) {
       drop.appendChild(row);
     }
   }
-  wrap.appendChild(drop);
+  panel.appendChild(drop);
+  positionDropdownToInput(drop, input);
 }
 
 function renderFindUi(engine) {
   if (!finderEnabled(engine)) return;
-  const { bar, list } = ensureFindContainers(engine);
+  const { bar, list, canvas } = ensureFindContainers(engine);
   if (!bar) return;
   ensureFindButton(engine);
 
+  const wasBarHidden = bar.hidden;
   const showBar = Boolean(activeThingId || dropdownOpen);
   bar.hidden = !showBar;
   if (!showBar) {
+    clearDropdown();
     if (list) list.hidden = true;
     clearMapPins();
+    if (!wasBarHidden) refitMapSoon();
     return;
   }
 
@@ -490,7 +582,9 @@ function renderFindUi(engine) {
   });
   searchWrap.appendChild(input);
   bar.appendChild(searchWrap);
+  // Position dropdown after bar lays out (and immediately so sync queries/tests see it).
   renderDropdown(engine, searchWrap);
+  if (wasBarHidden) refitMapSoon();
 
   if (ranked?.thing) {
     const th = ranked.thing;
@@ -540,6 +634,18 @@ function renderFindUi(engine) {
     return;
   }
   list.hidden = false;
+  list.classList.toggle('is-collapsed', listCollapsed);
+  if (listCollapsed) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'rf-list-pill-btn';
+    btn.textContent = `Results (${ranked.open.length}) ▸`;
+    btn.onclick = () => { listCollapsed = false; renderFindUi(engine); };
+    list.replaceChildren(btn);
+    positionListOverCanvas(list, canvas);
+    paintMapPins(engine, ranked);
+    return ranked;
+  }
   const scroll = document.createElement('div');
   scroll.className = 'rf-list-scroll';
   const th = ranked.thing;
@@ -548,6 +654,13 @@ function renderFindUi(engine) {
   const openHead = document.createElement('div');
   openHead.className = 'rf-sec-head';
   openHead.innerHTML = `<span>${FINDER_TEXT.openSection} <span class="rf-count-pill">${ranked.open.length}</span></span>`;
+  const hideBtn = document.createElement('button');
+  hideBtn.type = 'button';
+  hideBtn.className = 'rf-list-collapse';
+  hideBtn.title = 'Hide list to view the map';
+  hideBtn.textContent = 'Hide ◂';
+  hideBtn.onclick = () => { listCollapsed = true; renderFindUi(engine); };
+  openHead.appendChild(hideBtn);
   scroll.appendChild(openHead);
 
   if (!ranked.open.length) {
@@ -717,7 +830,9 @@ function renderFindUi(engine) {
   foot.textContent = `Nearest first, on foot from ${startLabel}. Counts are each street's own.`;
 
   list.replaceChildren(scroll, foot);
+  positionListOverCanvas(list, canvas);
   paintMapPins(engine, ranked);
+  refitMapSoon();
   return ranked;
 }
 
@@ -850,17 +965,46 @@ function watchMap(engine) {
   if (!panel) return;
   mapObserver = new MutationObserver(() => {
     ensureFindButton(engine);
-    if (!panel.hidden && finderEnabled(engine)) {
+    if (panel.hidden) {
+      clearDropdown();
+      return;
+    }
+    if (finderEnabled(engine)) {
       ensureFinderCatalog().then(() => {
-        if (activeThingId) paintMapPins(engine);
+        if (activeThingId) {
+          paintMapPins(engine);
+          const list = panel.querySelector('[data-rf-list]');
+          const canvas = document.getElementById('map-canvas');
+          if (list && !list.hidden && canvas) positionListOverCanvas(list, canvas);
+        }
       });
     }
   });
   mapObserver.observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+  document.addEventListener('pointerdown', (e) => {
+    if (!dropdownOpen) return;
+    const t = e.target;
+    if (t?.closest?.('.rf-search-wrap, .rf-dropdown, [data-rf-head-btn]')) return;
+    dropdownOpen = false;
+    clearDropdown();
+    if (!activeThingId) closeFindMode(engine);
+  });
+  window.addEventListener('resize', () => {
+    const list = panel.querySelector('[data-rf-list]');
+    const canvas = document.getElementById('map-canvas');
+    if (list && !list.hidden && canvas) positionListOverCanvas(list, canvas);
+    const input = panel.querySelector('.rf-search-input');
+    const drop = document.querySelector('.rf-dropdown[data-rf-dropdown]');
+    if (input && drop) positionDropdownToInput(drop, input);
+  });
   const canvas = document.getElementById('map-canvas');
   if (canvas) {
     const svgObs = new MutationObserver(() => {
-      if (activeThingId && finderEnabled(engine)) paintMapPins(engine);
+      if (activeThingId && finderEnabled(engine)) {
+        paintMapPins(engine);
+        const list = panel.querySelector('[data-rf-list]');
+        if (list && !list.hidden) positionListOverCanvas(list, canvas);
+      }
     });
     svgObs.observe(canvas, { childList: true });
   }

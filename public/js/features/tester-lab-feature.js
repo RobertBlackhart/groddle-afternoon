@@ -31,7 +31,7 @@ import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
 import { ownStaffPlaque } from '../staff-plaque.js?v=c0194d61';
 import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=5254d7e0';
 import { finderFlagOn, setFinderFlag } from '../finder.js?v=4db184a8';
-import { openFindMode } from './finder-feature.js?v=9674da48';
+import { openFindMode } from './finder-feature.js?v=ed13526c';
 import {
   TESTER_LAB_ARRIVE_SCREEN,
   TESTER_LAB_BOUNDS,

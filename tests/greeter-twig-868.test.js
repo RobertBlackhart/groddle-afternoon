@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=222eac99';
-import '../public/js/features/index.js?v=c72f09a9';
+import '../public/js/features/index.js?v=7effe3e8';
 import { findSellersFeature } from '../public/js/features/find-sellers-feature.js?v=51364511';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=ac744a5c';
 import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=6b3d2ada';
