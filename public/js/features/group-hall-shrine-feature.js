@@ -35,9 +35,10 @@
  */
 
 import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_SPOTS, HALL_SHRINE_TEXT, cleanVoteNoticeOff, daisPlacement, emblemIcon, giantName, hasPerk, plinthVerbs, shrineRows, shrineSub, shrineView, voteNoticeDue, voteNoticeKey, voteNoticeOff } from '../group-hall-shrine.js?v=0a4f839c';
-import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=02c8ca4e';
-import { hallDemo, hallDemoGroups } from '../hall-demo.js?v=758eeff8';
+import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=fb5ce723';
+import { hallDemo, hallDemoGroups } from '../hall-demo.js?v=b5b7bda9';
 import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=65d1a9e3';
+import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=0122be10';
 import { floorYAt, hallFeatures } from '../group-hall-lot.js?v=af2b10ed';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=62457266';
@@ -84,6 +85,17 @@ const online = (engine) => engine?.mode === 'multiplayer';
 function hallHere(engine) {
   const job = hallStreetJob(engine?.streetTsid);
   return job && HALL_SHRINE_SPOTS[job] ? job : '';
+}
+
+/** The hall job whose Community Machine Room this is ('' elsewhere), so reloading or visiting there syncs the 5K bonus perk. */
+function machineRoomHere(engine) {
+  const job = machineRoomJob(engine?.streetTsid);
+  return job && HALL_SHRINE_SPOTS[job] ? job : '';
+}
+
+/** Any hall location that needs the group's shrine view synced (hall street, lot street, or Machine Room). */
+function syncJobHere(engine) {
+  return hallHere(engine) || lotHere(engine) || machineRoomHere(engine);
 }
 
 const LOT_JOB_BY_BODY = new Map();
@@ -352,7 +364,7 @@ function askCrest(engine, job, dais, at) {
 }
 
 function publish(engine) {
-  const job = hallHere(engine) || lotHere(engine);
+  const job = syncJobHere(engine);
   const v = job ? views.get(job) : null;
   engine?.setData?.('hallShrine', hallHere(engine));
   engine?.setData?.('hallShrineGiant', v?.giant || '');
@@ -775,7 +787,7 @@ export const groupHallShrineFeature = {
     clearPlinth(engine);
     streetHere = street || null;
     if (online(engine)) bind(engine);
-    const job = hallHere(engine) || lotHere(engine);
+    const job = syncJobHere(engine);
     if (job) sync(engine, job);
     publish(engine);
   },
@@ -786,7 +798,7 @@ export const groupHallShrineFeature = {
       // QA (local hosts and solo only, js/qa-gate.js): what the shrine knows here.
       exposeQA('groddleHallShrine', {
         state: () => {
-          const job = hallHere(engine) || lotHere(engine);
+          const job = syncJobHere(engine);
           const shrine = engine.entityLayer?.children?.find((c) => c?._hallDais);
           const crest = engine.entityLayer?.children?.filter((c) => c?.label === 'hall-sign-crest').map((c) => [Math.round(c.x), Math.round(c.y), Math.round(c.height), c.zIndex, c.visible]);
           return { job, here: hallHere(engine), view: views.get(job) || null, owner: ownerOf(engine, job), member: myGroupRow(engine, job), synced, last, blessedDay, dais: shrine ? { crest: shrine._hallDaisCrest === true, zIndex: shrine._hallDais.zIndex, signs: crest } : null };
@@ -798,7 +810,7 @@ export const groupHallShrineFeature = {
       // Online the hall work turns on with the server's hello, after the street was entered: ask
       // once the socket is up on each street (and again on a new socket).
       const c = client(engine);
-      const job = hallHere(engine) || lotHere(engine);
+      const job = syncJobHere(engine);
       const key = `${engine.streetTsid}|${c?.id ?? ''}`;
       if (job && c?.state === 'online' && synced !== key) {
         synced = key;

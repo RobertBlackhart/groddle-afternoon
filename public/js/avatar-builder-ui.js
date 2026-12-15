@@ -138,19 +138,62 @@ export function renderStarterPicker(box, { fields, onChange, rng = Math.random }
   box.appendChild(wrap);
 }
 
+/** #1000: coalesce rapid face-slider drags so tile canvases do not rebuild on every pixel move. */
+export const FACE_DIM_COALESCE_MS = 80;
+const faceDimControllers = new WeakMap();
+
 /**
  * Size / Height / Width per feature (Vanity's DimsPane.as): a range for each
  * FACE_DIMS setting, grouped by part. Built once into `root`, then each call
  * sets the values from `face`. Heights run inverted (VanityModel ranges were
  * set max-first for them, DimsPane.as 119-123): more is higher on the face.
  * @param {HTMLElement} root  #avatar-dims
- * @param {{ face?: object, onChange: (key: string, value: number) => void }} opts
+ * @param {{ face?: object, onChange: (key: string, value: number) => void, debounceMs?: number, now?: () => number }} opts
  */
-export function renderFaceDims(root, { face = {}, onChange }) {
+export function renderFaceDims(root, { face = {}, onChange, debounceMs = FACE_DIM_COALESCE_MS, now = () => Date.now() }) {
   if (!root.dataset.ready) {
     root.dataset.ready = '1';
     root.setAttribute('role', 'group');
     root.setAttribute('aria-label', 'Face shape');
+    const ctrl = {
+      onChange,
+      debounceMs,
+      now,
+      lastEmit: -Infinity,
+      timer: 0,
+      flushing: false,
+      pending: new Map(),
+    };
+    const emit = (key, val) => {
+      ctrl.lastEmit = ctrl.now();
+      ctrl.flushing = true;
+      try { ctrl.onChange(key, val); } finally { ctrl.flushing = false; }
+    };
+    const flush = () => {
+      if (ctrl.timer) { clearTimeout(ctrl.timer); ctrl.timer = 0; }
+      if (!ctrl.pending.size) return;
+      const entries = [...ctrl.pending.entries()];
+      ctrl.pending.clear();
+      for (const [k, v] of entries) emit(k, v);
+    };
+    const schedule = (key, val) => {
+      const ms = Math.max(0, Number(ctrl.debounceMs) || 0);
+      if (!ms) { emit(key, val); return; }
+      const elapsed = ctrl.now() - ctrl.lastEmit;
+      if (!ctrl.timer && elapsed >= ms) {
+        emit(key, val);
+        return;
+      }
+      ctrl.pending.set(key, val);
+      if (!ctrl.timer) {
+        ctrl.timer = setTimeout(flush, Math.max(1, ms - Math.max(0, elapsed)));
+      }
+    };
+    ctrl.cancel = () => {
+      if (ctrl.timer) { clearTimeout(ctrl.timer); ctrl.timer = 0; }
+      ctrl.pending.clear();
+    };
+    faceDimControllers.set(root, ctrl);
     for (const group of FACE_DIMS) {
       const part = el('div', 'avatar-dims-part');
       part.dataset.part = group.part;
@@ -167,7 +210,13 @@ export function renderFaceDims(root, { face = {}, onChange }) {
         input.setAttribute('aria-label', `${group.label} ${d.label.toLowerCase()}`);
         input.addEventListener('input', () => {
           const n = Number(input.value);
-          onChange(d.key, invert ? -n : n);
+          schedule(d.key, invert ? -n : n);
+        });
+        input.addEventListener('change', () => {
+          if (!ctrl.pending.size) return;
+          const n = Number(input.value);
+          ctrl.pending.set(d.key, invert ? -n : n);
+          flush();
         });
         label.append(input, el('span', 'avatar-dim-label', d.label));
         sliders.appendChild(label);
@@ -175,9 +224,17 @@ export function renderFaceDims(root, { face = {}, onChange }) {
       part.append(sliders, el('span', 'avatar-dims-name', group.label));
       root.appendChild(part);
     }
+  } else {
+    const ctrl = faceDimControllers.get(root);
+    if (ctrl) {
+      if (onChange) ctrl.onChange = onChange;
+      if (!ctrl.flushing) ctrl.cancel();
+    }
   }
+  const activeCtrl = faceDimControllers.get(root);
   for (const group of FACE_DIMS) {
     for (const d of group.settings) {
+      if (activeCtrl?.pending.has(d.key)) continue;
       const input = root.querySelector(`[data-dim="${d.key}"]`);
       if (!input) continue;
       const n = Number(face?.[d.key]);

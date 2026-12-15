@@ -23,6 +23,7 @@ import {
   CLIMB_LAB_TSID,
   CLIMB_LOOKS,
   CLIMB_TIERS,
+  CLIMB_TUNING,
   climbAnimState,
   climbLook,
   climbTuning,

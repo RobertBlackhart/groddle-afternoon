@@ -186,13 +186,14 @@ function note(engine, text) {
 
 const STYLE = `
 .tlab-hud {
-  position: absolute; z-index: calc(var(--z-notice) + 4); top: 56px; left: 16px;
+  position: absolute; z-index: var(--z-hud); top: calc(var(--safe-t, 0px) + 58px); left: 50%; transform: translateX(-50%);
   display: flex; align-items: center; gap: 7px; padding: 4px 7px 4px 10px; border-radius: 999px;
   color: #eaf2ff; background: rgba(16, 23, 35, 0.94);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), inset 0 0 0 1.5px rgba(114, 178, 255, 0.35);
   font-family: var(--font-ui, system-ui, sans-serif); font-weight: 800; font-size: 12.5px; white-space: nowrap;
 }
 .tlab-hud[hidden] { display: none; }
+:root.camera-mode-on .tlab-hud { display: none; }
 .tlab-hud img { width: 22px; height: 22px; object-fit: contain; }
 .tlab-hud .tlab-dot { width: 8px; height: 8px; border-radius: 50%; background: #5be3a4; box-shadow: 0 0 8px #5be3a4; }
 .tlab-hud .tlab-tier-pill {

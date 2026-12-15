@@ -859,6 +859,8 @@ export const HALL_TEXT = Object.freeze({
   decorateNotShort: "Decorating: ask the group's administrator or an officer",
   // hallux: the machine room's sign, in words, once a visit.
   machineBonus: 'Machines in this room sometimes make a little extra: a Fuel Cell or an Urth Block made here can come with a bonus.',
+  machineBonusShrine: 'Machines in this room sometimes make a little extra: your group shrine adds a second bonus roll on every finished job (2x bonus chance).',
+  machineSignShrine: 'SHRINE 5K BONUS: +10% (2x ROLLS)',
   closeHouse: 'Close the hall',
   openNow: (min) => `Open house: ${min} ${min === 1 ? 'minute' : 'minutes'} left`,
   announce: (group) => `The ${String(group || '').trim() || 'group'} hall is open: come visit!`,

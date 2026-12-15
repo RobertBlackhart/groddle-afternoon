@@ -38,11 +38,11 @@ const read = (p) => readFileSync(join(root, 'public', p), 'utf8');
 const { APARTMENT, apartmentCameraLeft, apartmentFloorLines, apartmentLedgeLines, apartmentLedgeY, apartmentOutside } = await import('../public/js/apartment.js?v=94bb18a7');
 const { TOWERS } = await import('../public/js/tower-floors.js?v=8126f02d');
 const { QUARTERS } = await import('../public/js/quarter.js?v=5a352176');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=6660a3aa');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=2b01d9c4');
 const { applyStreetIndex } = await import('../public/js/street-loader.js?v=47a6bbe0');
 const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=9c30e618');
 const jump = await import('../public/js/balcony-jump.js?v=64589bfa');
-const { balconyJumpFeature, _balconyJumpState, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=e2215d4e');
+const { balconyJumpFeature, _balconyJumpState, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=970f6ecc');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;
@@ -288,7 +288,7 @@ describe('#854 the fall hands over to the street', () => {
     tick(engine);
     await waitFor(() => engine.log.enters.length);
     assert.deepEqual(engine.log.gates, [['GLI32G3NUTD100I', { via: 'door' }]], 'the usual blocks, as a door out');
-    assert.deepEqual(engine.log.enters, [['GLI32G3NUTD100I', { spawnX: 4513, spawnY: 940 - jump.BALCONY_JUMP.drop }]]);
+    assert.deepEqual(engine.log.enters, [['GLI32G3NUTD100I', { spawnX: 4513, spawnY: 940 - jump.BALCONY_JUMP.drop, useTransition: false }]]);
     assert.equal(engine.log.sounds[0], 'SIGNPOST_TRAVEL');
     // Under the loading card: held at the top of the street's drop.
     Object.assign(engine.player, { x: 1, y: 900, vy: 5, onGround: true });
@@ -312,7 +312,7 @@ describe('#854 the fall hands over to the street', () => {
     Object.assign(again.player, { x: -30, y: A.air.handoffY + 4, vy: 8, onGround: false });
     tick(again);
     await waitFor(() => again.log.enters.length);
-    assert.deepEqual(again.log.enters, [['GHV2SQS7ENA25BL', { spawnX: 4000, spawnY: 866 - jump.BALCONY_JUMP.drop }]]);
+    assert.deepEqual(again.log.enters, [['GHV2SQS7ENA25BL', { spawnX: 4000, spawnY: 866 - jump.BALCONY_JUMP.drop, useTransition: false }]]);
     balconyJumpFeature.onStreetEnter({ tsid: 'GHV2SQS7ENA25BL' }, again);
     again.player.onGround = true;
     tick(again);
@@ -347,8 +347,33 @@ describe('#854 the fall hands over to the street', () => {
     Object.assign(engine.player, { x: -30, y: A.air.handoffY + 4, vy: 8, onGround: false });
     tick(engine);
     await waitFor(() => engine.log.visits.length);
-    assert.deepEqual(engine.log.visits, [{ tsid: 'GLI32G3NUTD100I', x: 4513, y: 940 - jump.BALCONY_JUMP.drop }]);
+    assert.deepEqual(engine.log.visits, [{ tsid: 'GLI32G3NUTD100I', x: 4513, y: 940 - jump.BALCONY_JUMP.drop, useTransition: false }]);
     assert.deepEqual(engine.log.enters, [], 'the visit takes the trip (it ends the visit)');
+  });
+
+  it('#1344 skips the multi-second loading card hold and prefetches the landing street from the balcony', async () => {
+    const fetched = [];
+    const origFetch = globalThis.fetch;
+    globalThis.fetch = async (url, ...rest) => {
+      fetched.push(String(url));
+      return origFetch(url, ...rest);
+    };
+    try {
+      const froughtfulFloor = 'GQF0100000001';
+      const engine = fallEngine({ hall: froughtfulFloor });
+      tick(engine);
+      await waitFor(() => _balconyJumpState().exits.has('froughtful'));
+      await waitFor(() => fetched.some((u) => u.includes('GTJ103U2KJK1BLG')));
+      Object.assign(engine.player, { x: -30, y: A.air.handoffY + 4, vy: 8, onGround: false });
+      tick(engine);
+      await waitFor(() => engine.log.enters.length);
+      assert.equal(engine.log.enters[0][0], 'GTJ103U2KJK1BLG');
+      assert.equal(engine.log.enters[0][1].useTransition, false, 'owner jump skips loading card');
+      const neighbours = read('js/features/neighbours-mp-feature.js');
+      assert.match(neighbours, /if \(to\?\.useTransition === false\) opts\.useTransition = false;/, 'visitor jump forwards useTransition: false');
+    } finally {
+      globalThis.fetch = origFetch;
+    }
   });
 
   it('QA: &balconyjumpdemo=1 stands you on the ledge\'s outer end and steps you off it', () => {

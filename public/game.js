@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=d0b4d115';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=ffd6ee66';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=0f3aaf0e';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=b00ad834';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=1d6737da';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=b5ab7f04';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=7d7c2b85';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -849,7 +849,7 @@ import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
 import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=56de6b9e';
 import { tripStartSpot } from './js/trip-save.js?v=a0b36f19';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=af2b10ed';
-import { hallDemo } from './js/hall-demo.js?v=758eeff8';
+import { hallDemo } from './js/hall-demo.js?v=b5b7bda9';
 import {
   buildStreetView,
   glitchLayerMatrix,
@@ -1027,8 +1027,8 @@ import {
   PRESET_GROUPS,
   appearanceCacheKey,
 } from './js/character-builder.js?v=72657015';
-import { clearPresetActive, leavingDialogOpen, renderEmoteTests, renderFaceDims, renderPresetGroups, renderStarterPicker, showLeavingDialog } from './js/avatar-builder-ui.js?v=05945d37';
-import { NONE_TYPES, createTileArt, focusIn, pickPart, refocus, renderPartSwitch, renderPartTiles, tileJob } from './js/avatar-tiles.js?v=c7a38e99';
+import { clearPresetActive, leavingDialogOpen, renderEmoteTests, renderFaceDims, renderPresetGroups, renderStarterPicker, showLeavingDialog } from './js/avatar-builder-ui.js?v=58cf7c3a';
+import { NONE_TYPES, TILE_CACHE_MAX, TILE_CACHE_MAX_LITE, createTileArt, focusIn, pickPart, refocus, renderPartSwitch, renderPartTiles, tileJob } from './js/avatar-tiles.js?v=7cdfd9ae';
 import {
   loadAmbientMusicConfig,
   resolveAmbientTheme,
@@ -1271,9 +1271,9 @@ import { createMusicNext, MUSIC_KEEP_MAX } from './js/music-next.js?v=5281ff08';
 import { contextNeedsResume, createAudioResumer } from './js/audio-resume.js?v=440d0096';
 import { backgroundSound, backgroundSoundOn } from './js/background-sound.js?v=d40d26b7';
 import { bubbleMs } from './js/read-time.js?v=3151fb1a';
-import { mountNotifyView } from './js/notify-view.js?v=1490b452';
+import { mountNotifyView } from './js/notify-view.js?v=f2fc8f28';
 import { PLAY_HERE_STATES } from './js/online-request.js?v=5fa7a635';
-import { mountSocialDrawer } from './js/ui/social-drawer.js?v=13085d3b';
+import { mountSocialDrawer } from './js/ui/social-drawer.js?v=29552348';
 import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=40e16bf4';
 import { mountPhoneHi } from './js/ui/phone-hi.js?v=1e7428d7';
 import { bindChatLinks, setGameLinkLabels } from './js/chat-links.js?v=58b6edd3';
@@ -1298,7 +1298,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=48140014';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=49b96cea';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=879344c8';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=82ddc53a';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=24800d24';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1334,7 +1334,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=b5e1eb88';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=fbcec6fd';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -2587,6 +2587,7 @@ onLiteGraphicsChange((pref) => {
   setLazySheets(LITE_MEMORY);
   if (LITE_MEMORY && app?.renderer) textureUrls.installLazyWake(app.renderer);
   if (app?.canvas) app.canvas.dataset.liteMemory = LITE_MEMORY ? '1' : '0';
+  avatarTileArt?.setMax?.(SAFE_GRAPHICS || CANVAS_CHOSEN || LITE_MEMORY ? TILE_CACHE_MAX_LITE : TILE_CACHE_MAX);
 });
 /**
  * #1045 (R59e): on a computer in Firefox, pictures decode off the main thread and fill in a few MB a
@@ -15252,6 +15253,37 @@ function swapPlayerPack(pack) {
 }
 
 // —— Character builder UI ——
+let tickerPausedForAvatar = false;
+let sharedTickerPausedForAvatar = false;
+/**
+ * #1000: in Safe/Simple (Canvas 2D) mode, pause Pixi's stage ticker while the opaque Wardrobe
+ * modal covers the street so the Canvas 2D renderer is not burning CPU/GPU at 60 fps behind it.
+ * Always resumes immediately when #avatar-panel closes (unless the browser tab itself is hidden).
+ */
+function syncAvatarTickerPause() {
+  if (!app?.ticker) return;
+  const pause = Boolean((SAFE_GRAPHICS || CANVAS_CHOSEN) && isAvatarOpen());
+  if (pause) {
+    if (app.ticker.started) {
+      app.ticker.stop();
+      tickerPausedForAvatar = true;
+    }
+    if (PIXI.Ticker?.shared?.started) {
+      PIXI.Ticker.shared.stop();
+      sharedTickerPausedForAvatar = true;
+    }
+  } else {
+    if (tickerPausedForAvatar && !document.hidden) {
+      tickerPausedForAvatar = false;
+      app.ticker.start();
+    }
+    if (sharedTickerPausedForAvatar && !document.hidden) {
+      sharedTickerPausedForAvatar = false;
+      PIXI.Ticker?.shared?.start?.();
+    }
+  }
+}
+
 function isAvatarOpen() {
   const p = document.getElementById('avatar-panel');
   return p && !p.hidden;
@@ -15271,6 +15303,7 @@ function openAvatarPanel() {
   const panel = document.getElementById('avatar-panel');
   if (!panel) return;
   panel.hidden = false;
+  syncAvatarTickerPause();
   renderAvatarBuilder();
   paintAvatarPreview();
 }
@@ -15279,6 +15312,7 @@ function closeAvatarPanel() {
   const panel = document.getElementById('avatar-panel');
   const wasOpen = Boolean(panel && !panel.hidden);
   if (panel) panel.hidden = true;
+  syncAvatarTickerPause();
   stopAvatarPreviewLoop();
   avatarPreviewEmote = null;
   const leaving = panel?.querySelector('.avatar-leaving');
@@ -15539,10 +15573,13 @@ function renderStyleChips(box, type, title, { titled = true } = {}) {
   const options = NONE_TYPES.includes(type) ? [{ name: 'none', label: 'None' }, ...items] : items;
   const state = vectorChipState.get(type) || {};
   vectorChipState.set(type, state);
-  avatarTileArt ||= createTileArt();
+  const tileCap = SAFE_GRAPHICS || CANVAS_CHOSEN || LITE_MEMORY ? TILE_CACHE_MAX_LITE : TILE_CACHE_MAX;
+  if (!avatarTileArt) avatarTileArt = createTileArt({ max: tileCap });
+  else if (avatarTileArt.max !== tileCap) avatarTileArt.setMax(tileCap);
   const vector = playerAppearance.vector || {};
   const catalog = avatarCatalog;
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  // #1000: honour Safe/Simple/Lite resolution cap via artDpr() instead of raw DPR.
+  const dpr = Math.min(LITE_MEMORY ? 1 : 2, artDpr());
   renderPartTiles(box, {
     type,
     title,
@@ -15586,6 +15623,7 @@ function renderStyleChips(box, type, title, { titled = true } = {}) {
 // —— Builder preview ——
 let avatarPreviewRun = 0;
 let avatarPreviewTimer = 0;
+let avatarPreviewKick = null;
 /** An emote test playing in the preview (Vanity.as doAnimation): { anim, frames, i, idle }. */
 let avatarPreviewEmote = null;
 
@@ -15599,10 +15637,13 @@ function playAvatarPreviewEmote(anim) {
   avatarPreviewEmote = { anim, frames, i: 0, idle: frames.some((fn) => !CORE_FRAMES.includes(fn)) };
   const canvas = document.getElementById('avatar-preview');
   if (canvas) canvas.dataset.previewEmote = anim;
+  // #1000: wake the static preview timer for this emote only in Safe/Simple/Lite mode.
+  avatarPreviewKick?.();
 }
 
 function stopAvatarPreviewLoop() {
   avatarPreviewRun += 1;
+  avatarPreviewKick = null;
   if (avatarPreviewTimer) clearInterval(avatarPreviewTimer);
   avatarPreviewTimer = 0;
 }
@@ -15611,12 +15652,15 @@ function stopAvatarPreviewLoop() {
 async function paintVectorAvatarPreview(canvas) {
   stopAvatarPreviewLoop();
   const run = avatarPreviewRun;
-  const dpr = Math.min(3, window.devicePixelRatio || 1);
-  // style.css sizes the preview box; fill it at device pixels.
+  // #1000: honour Safe/Simple/Lite resolution cap via artDpr() instead of raw DPR up to 3x.
+  const dpr = Math.min(LITE_MEMORY ? 1 : 2, artDpr());
+  // style.css sizes the preview box; fill it at device pixels without reallocating unchanged dimensions.
   const cssW = canvas.clientWidth || 140;
   const cssH = canvas.clientHeight || 200;
-  canvas.width = Math.round(cssW * dpr);
-  canvas.height = Math.round(cssH * dpr);
+  const targetW = Math.round(cssW * dpr);
+  const targetH = Math.round(cssH * dpr);
+  if (canvas.width !== targetW) canvas.width = targetW;
+  if (canvas.height !== targetH) canvas.height = targetH;
   if (!avatarCatalog) avatarCatalog = await loadAvatarCatalog().catch(() => null);
   if (!avatarCatalog || run !== avatarPreviewRun) return;
   let prep;
@@ -15628,15 +15672,26 @@ async function paintVectorAvatarPreview(canvas) {
   }
   if (run !== avatarPreviewRun) return;
   const frames = ANIMS.walk2x;
+  // #1000: in Safe/Simple/Lite mode (or reduced motion), render a clean static idle frame on change
+  // instead of re-rasterizing the full vector look continuously at 15 fps; emotes still animate on click.
+  const staticPreview = SAFE_GRAPHICS || CANVAS_CHOSEN || LITE_MEMORY || !avatarPreviewWalking;
   let i = 0;
   let tick = 0;
   const paint = (fn) => {
     paintVectorPreview(prep, canvas, fn, { pad: 8 * dpr, boundsFrame: 801 });
     canvas.dataset.previewFrame = String(fn);
   };
+  const startTimer = () => {
+    if (run !== avatarPreviewRun || avatarPreviewTimer) return;
+    avatarPreviewTimer = setInterval(step, 1000 / 30);
+  };
+  const stopTimer = () => {
+    if (avatarPreviewTimer) clearInterval(avatarPreviewTimer);
+    avatarPreviewTimer = 0;
+  };
   // 30 ticks a second: an emote test paints each one, the walk every other (15 fps, as before).
   const step = () => {
-    if (run !== avatarPreviewRun) return;
+    if (run !== avatarPreviewRun) { stopTimer(); return; }
     const emote = avatarPreviewEmote;
     if (emote) {
       if (emote.idle && !prep.idleReady) {
@@ -15648,7 +15703,16 @@ async function paintVectorAvatarPreview(canvas) {
       if (emote.i >= emote.frames.length) {
         avatarPreviewEmote = null;
         delete canvas.dataset.previewEmote;
+        if (staticPreview) {
+          paint(801);
+          stopTimer();
+        }
       }
+      return;
+    }
+    if (staticPreview) {
+      paint(801);
+      stopTimer();
       return;
     }
     tick += 1;
@@ -15656,8 +15720,13 @@ async function paintVectorAvatarPreview(canvas) {
     paint(avatarPreviewWalking ? frames[i % frames.length] : 801);
     i += 1;
   };
+  avatarPreviewKick = () => {
+    if (run !== avatarPreviewRun) return;
+    step();
+    if (!staticPreview || avatarPreviewEmote) startTimer();
+  };
   step();
-  avatarPreviewTimer = setInterval(step, 1000 / 30);
+  if (!staticPreview || avatarPreviewEmote) startTimer();
 }
 /** The preview walks unless reduced motion is asked for. */
 const avatarPreviewWalking = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -31133,17 +31202,24 @@ async function renderHomeScene(room = homeState.room || 'street', opts = {}) {
  * AvatarLookUI drew singles_base + '_100.png', 100x144).
  */
 // R77: a portrait whose parts failed to load is not kept as missing; the next ask after a wait paints it again.
-const lookPortraits = createKeptCache((key, landed, look, size, pad) => prepareLook(look).then((prep) => {
+const lookPortraits = createKeptCache((key, landed, look, size, pad, dpr = 2) => prepareLook(look).then((prep) => {
   const canvas = document.createElement('canvas');
-  canvas.width = size.w * 2;
-  canvas.height = size.h * 2;
-  return paintVectorPreview(prep, canvas, 801, { pad, flip: true }).toDataURL('image/png');
+  canvas.width = Math.max(1, Math.round(size.w * dpr));
+  canvas.height = Math.max(1, Math.round(size.h * dpr));
+  const scaledPad = Math.round(pad * (dpr / 2));
+  const url = paintVectorPreview(prep, canvas, 801, { pad: scaledPad, flip: true }).toDataURL('image/png');
+  // #1000: release offscreen backing store immediately after PNG encoding.
+  canvas.width = 0;
+  canvas.height = 0;
+  return url;
 }));
 async function lookPortraitUrl(vector, size = POL_OWNER_SIZE, pad = 12) {
   if (!avatarCatalog) avatarCatalog = await loadAvatarCatalog().catch(() => null);
   if (!avatarCatalog) return null;
   const look = resolveLook(vector && typeof vector === 'object' ? vector : {}, avatarCatalog);
-  return lookPortraits.get(`${size.w}x${size.h}|${pad}|${lookKey(look)}`, look, size, pad);
+  // #1000: respect Safe/Simple/Lite resolution cap via artDpr() instead of always churning 2x PNGs.
+  const dpr = Math.min(SAFE_GRAPHICS || CANVAS_CHOSEN || LITE_MEMORY ? 1 : 2, Math.max(1, artDpr()));
+  return lookPortraits.get(`${size.w}x${size.h}@${dpr}|${pad}|${lookKey(look)}`, look, size, pad, dpr);
 }
 function ownerPortraitUrl() {
   return lookPortraitUrl(playerAppearance.vector);
@@ -31543,6 +31619,11 @@ function clearWorldEntities({ keepWindows = false, arriving = false } = {}) {
   if (!keepWindows) standFromSeat('travel');
   // A home room rebuilt in place (decorating) is no move: its windows stay.
   if (!keepWindows) closeStreetBoundWindows();
+  // #1000: a street change while Wardrobe is open closes it cleanly and resumes the stage ticker.
+  if (!keepWindows) {
+    if (isAvatarOpen()) closeAvatarPanel();
+    else syncAvatarTickerPause();
+  }
   // Player report 23: a new street starts with no key held (a real one comes back on its next repeat).
   heldKeys.releaseAll('street');
   // #679 (Austin 2026-11-25): a held stick stops at the new street; its finger re-pressed the keys each frame.
@@ -39938,12 +40019,21 @@ async function main() {
         sharedTickerPausedForHidden = true;
       }
     } else {
+      const heldForAvatar = Boolean((SAFE_GRAPHICS || CANVAS_CHOSEN) && isAvatarOpen());
       if (tickerPausedForHidden) {
         tickerPausedForHidden = false;
+        if (heldForAvatar) tickerPausedForAvatar = true;
+        else app.ticker.start();
+      } else if (!heldForAvatar && tickerPausedForAvatar) {
+        tickerPausedForAvatar = false;
         app.ticker.start();
       }
       if (sharedTickerPausedForHidden) {
         sharedTickerPausedForHidden = false;
+        if (heldForAvatar) sharedTickerPausedForAvatar = true;
+        else PIXI.Ticker?.shared?.start?.();
+      } else if (!heldForAvatar && sharedTickerPausedForAvatar) {
+        sharedTickerPausedForAvatar = false;
         PIXI.Ticker?.shared?.start?.();
       }
     }

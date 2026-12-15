@@ -333,7 +333,7 @@
       "encyclopedia/search.json": "473c9456",
       "play/whats-new-all.json": "7f3e987c",
       "play/whats-new.json": "4c430914",
-      "restoration/gaps.json": "e750f075",
+      "restoration/gaps.json": "bdc9b5a8",
     },
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

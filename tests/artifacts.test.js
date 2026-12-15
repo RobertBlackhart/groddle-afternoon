@@ -31,7 +31,7 @@ import {
   stackMaxFor,
 } from '../public/js/artifacts.js?v=46fed8a9';
 import { artifactsFeature, finishCrack } from '../public/js/features/artifacts-feature.js?v=fc7da991';
-import { FEATURES } from '../public/js/features/index.js?v=b00ad834';
+import { FEATURES } from '../public/js/features/index.js?v=1d6737da';
 import { DROP_ITEMS, DROP_TABLES, rollDropTable } from '../public/js/drop-tables.js?v=1ed0b596';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=222eac99';
 import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=154f4859';

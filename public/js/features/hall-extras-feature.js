@@ -20,9 +20,9 @@ import {
   crestSvg, crestSymbolLabel, crestSymbolUrl, crestUrls, drawCrest, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
   normalizeCrest, parseAmount, setHallExtras, cleanWhy,
 } from '../hall-extras.js?v=bfc8eaa2';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=758eeff8';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=b5b7bda9';
 import { hallOwnerOf } from '../group-hall-street.js?v=65d1a9e3';
-import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=ef980962';
+import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=7bb13acb';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=222eac99';
@@ -32,9 +32,9 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=facad6ab';
 import { worldToScreen } from '../street-model.js?v=7d91398b';
 import { nearestSurfaceY } from '../walk-surface.js?v=d766de7d';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=0122be10';
-import { hallSocialJob, HALL_VAULT, hallVaultX, hallVaultY } from '../group-hall-social.js?v=b4fdde04';
+import { hallSocialJob, HALL_VAULT, hallVaultX, hallVaultY } from '../group-hall-social.js?v=3bb8a22c';
 import { BANNER_CREST } from '../group-hall-furniture.js?v=79a83af8';
-import { setChatAvatarHook } from '../ui/social-drawer.js?v=13085d3b';
+import { setChatAvatarHook } from '../ui/social-drawer.js?v=29552348';
 
 export const HALL_EXTRAS_FEATURE_ID = 'hall-extras';
 
@@ -229,9 +229,19 @@ function wantCrests(engine, ids, then = null) {
 
 const CSS = `
 /* hallux re-walk: over the People window it opens from (js/ui/social-window.js .sw-shade, z-dialog + 4). */
-.hx-win { position: fixed; z-index: calc(var(--z-dialog) + 6); left: 50%; transform: translateX(-50%); top: calc(max(140px, 17vh) + var(--safe-t, 0px)); width: min(460px, calc(100vw - 24px));
-  max-height: calc(100vh - max(140px, 17vh) - var(--safe-t, 0px) - var(--pack-live-height, 112px) - 8px); overflow: auto;
+.hx-win { position: fixed; z-index: calc(var(--z-dialog) + 6); box-sizing: border-box; left: 50%; transform: translateX(-50%); top: calc(max(140px, 17vh) + var(--safe-t, 0px)); width: min(460px, calc(100vw - 24px));
+  max-height: calc(100vh - max(140px, 17vh) - var(--safe-t, 0px) - var(--pack-live-height, 112px) - 8px);
+  max-height: calc(100dvh - max(140px, 17vh) - var(--safe-t, 0px) - var(--pack-live-height, 112px) - 8px); overflow: auto;
   background: var(--surface-card); color: var(--text); border-radius: var(--radius-2xl); box-shadow: var(--shadow-3); padding: var(--sp-5) var(--sp-6); font: 600 var(--fs-sm) var(--font-ui); }
+@media (max-height: 520px) {
+  .hx-win { top: calc(max(52px, 8vh) + var(--safe-t, 0px));
+    max-height: calc(100vh - max(52px, 8vh) - var(--safe-t, 0px) - var(--pack-live-height, 76px) - 8px);
+    max-height: calc(100dvh - max(52px, 8vh) - var(--safe-t, 0px) - var(--pack-live-height, 76px) - 8px);
+    padding: var(--sp-3) var(--sp-5); }
+  .hx-win h2 { margin-bottom: var(--sp-2); }
+  .hx-win .hx-tabs { margin-bottom: var(--sp-2); }
+  .hx-win .hx-x { top: var(--sp-2); }
+}
 .hx-win h2 { margin: 0 0 var(--sp-3); font-size: var(--fs-lg); display: flex; align-items: center; gap: var(--sp-3); }
 .hx-win h3 { margin: var(--sp-4) 0 var(--sp-2); font-size: var(--fs-md); }
 .hx-win p { margin: 0 0 var(--sp-3); }
@@ -261,12 +271,13 @@ const CSS = `
 .hx-win .hx-sym { width: 30px; height: 30px; display: block; object-fit: contain; }
 .hx-win .hx-preview { display: flex; justify-content: center; margin: 0 0 var(--sp-3); }
 .hx-card { position: relative; width: 358px; height: 220px; margin: 0 auto; background: no-repeat 0 0 / 358px 220px; color: var(--c-brown-32); }
-@media (max-width: 400px) { .hx-card { zoom: 0.86; } }
+@media (max-width: 430px) { .hx-card { zoom: 0.86; } }
 .hx-card > * { position: absolute; box-sizing: border-box; }
 .hx-card-photo { object-fit: contain; object-position: center bottom; padding: var(--sp-1); }
 .hx-card-crest { display: flex; align-items: center; justify-content: center; }
-.hx-card-plate { display: flex; align-items: center; justify-content: center; padding: 0 var(--sp-3); font-weight: 800; font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hx-card-plate.is-title { font-weight: 600; font-size: var(--fs-xs); }
+.hx-card-plate { display: flex; align-items: center; justify-content: center; padding: 0 12px; font-weight: 800; font-size: var(--fs-sm); overflow: hidden; }
+.hx-card-plate.is-title { font-weight: 600; font-size: 10px; }
+.hx-card-plate-txt { display: block; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hx-card-since { display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 500; font-size: var(--fs-xs); line-height: 1.1; opacity: 0.8; }
 /* hallux #4: the group's row gains a full-width strip under its name (the window's own buttons, wrapping). */
 .sw-row > .hx-strip { grid-column: 2 / -1; display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; margin: 0 0 var(--sp-2); padding: var(--sp-3) var(--sp-5); border-radius: var(--radius-lg); background: var(--surface-raised); border: 1px solid var(--border); font-size: var(--fs-sm); }
@@ -335,7 +346,7 @@ export function openGroupWindow(engine, gid, tab = 'bank') {
   ensureCss();
   win?.node?.remove();
   win = { gid: Number(gid), tab, say: '', tone: '', draft: null, busy: false, node: el('div', { class: 'hx-win', role: 'dialog', 'aria-label': T.bank, 'data-hall-extras': String(gid) }) };
-  document.body.append(win.node);
+  (document.getElementById('game-root') || document.body).append(win.node);
   win.engine = engine;
   if (!escBound) {
     globalThis.addEventListener?.('keydown', escWin, true);
@@ -708,8 +719,12 @@ function cardNodes(engine, v) {
   const cn = crest ? crestNode(crest, 54, v.group?.name) : null;
   if (cn) ring.append(cn);
   const group = v.group?.name || '';
-  const name = at(el('span', { class: 'hx-card-plate', 'data-hx-card-name': '' }, c.name || ''), CARD_ART.plates[0]);
-  const title = at(el('span', { class: 'hx-card-plate is-title', 'data-hx-card-title': '' }, [c.title, group].filter(Boolean).join(', ')), CARD_ART.plates[1]);
+  const nameText = c.name || '';
+  const titleText = [c.title, group].filter(Boolean).join(', ');
+  const name = at(el('span', { class: 'hx-card-plate', 'data-hx-card-name': '', title: nameText || undefined }), CARD_ART.plates[0]);
+  name.append(el('span', { class: 'hx-card-plate-txt' }, nameText));
+  const title = at(el('span', { class: 'hx-card-plate is-title', 'data-hx-card-title': '', title: titleText || undefined }), CARD_ART.plates[1]);
+  title.append(el('span', { class: 'hx-card-plate-txt' }, titleText));
   const since = at(el('span', { class: 'hx-card-since', 'data-hx-card-since': '' }, sinceText(c.since) ? `${T.cardMember} ${sinceText(c.since)}` : ''), CARD_ART.since);
   card.append(img, ring, name, title, since);
   return [card];

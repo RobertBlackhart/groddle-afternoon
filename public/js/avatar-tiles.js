@@ -30,6 +30,8 @@ import { lookKey, resolveLook } from './avatar-looks.js?v=211a3e0f';
 export const TILE_PAGE = 12;
 /** Finished tile pictures kept for redraws. */
 export const TILE_CACHE_MAX = 180;
+/** Smaller tile cache cap in Safe/Simple/Lite mode (#1000) to bound offscreen canvas backing stores. */
+export const TILE_CACHE_MAX_LITE = 48;
 /** The standing frame the mirror shows at rest. */
 export const TILE_FRAME = 801;
 /**
@@ -163,6 +165,19 @@ export function tileFrame(partBounds, lookBounds, type) {
   return [cx - span / 2, cy - span / 2, span];
 }
 
+/**
+ * #1000: a CPU-backed 2D context (willReadFrequently) so painting or blitting avatar tiles
+ * never spins up GPU-accelerated Skia 2D contexts that trip Intel D3D11 resets.
+ */
+function cpu2d(canvas) {
+  return canvas.getContext('2d', { willReadFrequently: true }) || canvas.getContext('2d');
+}
+
+function releaseCanvas(canvas) {
+  if (!canvas) return;
+  try { canvas.width = 0; canvas.height = 0; } catch { /* stub or read-only */ }
+}
+
 /** Paint a prepared look into a square canvas, framed on its `name` part. */
 export function paintTile(prep, canvas, type, name) {
   const items = drawListFor(prep, TILE_FRAME);
@@ -170,7 +185,7 @@ export function paintTile(prep, canvas, type, name) {
   const [x, y, span] = tileFrame(part, part ? null : drawListBounds(items, prep.shapeOf), type);
   const w = canvas.width;
   const s = w / span;
-  const ctx = canvas.getContext('2d');
+  const ctx = cpu2d(canvas);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, w, canvas.height);
   paintItems(ctx, items, prep.sources, [s, 0, 0, s, -x * s, -y * s]);
@@ -191,7 +206,8 @@ export function createTileArt({
   makeCanvas = (px) => Object.assign(document.createElement('canvas'), { width: px, height: px }),
   budgetMs = 6,
   concurrency = 3,
-  max = TILE_CACHE_MAX,
+  lite = false,
+  max = lite ? TILE_CACHE_MAX_LITE : TILE_CACHE_MAX,
   onError = (err) => console.warn('avatar tile failed', err),
 } = {}) {
   const done = new Map(); // key -> canvas, oldest first
@@ -199,28 +215,38 @@ export function createTileArt({
   const waiting = []; // { canvas, job } still to prepare
   const ready = []; // { canvas, job, prep } to paint
   const pending = new Map(); // key -> [canvas...] asked while it was being made
+  let cap = Math.max(0, Number(max) || 0);
   let preparing = 0;
   let pumping = false;
   const stats = { painted: 0, hits: 0, longestMs: 0, frames: 0 };
 
   const live = (canvas) => canvas && canvas.isConnected !== false;
   const blit = (canvas, src, state) => {
-    if (canvas.width !== src.width) { canvas.width = src.width; canvas.height = src.height; }
-    const ctx = canvas.getContext('2d');
+    if (canvas.width !== src.width || canvas.height !== src.height) { canvas.width = src.width; canvas.height = src.height; }
+    const ctx = cpu2d(canvas);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(src, 0, 0);
     if (canvas.dataset) canvas.dataset.art = state;
   };
-  const keep = (job, pic) => {
-    done.delete(job.key);
-    done.set(job.key, pic);
-    last.set(job.family, pic);
-    while (done.size > max) {
+  const trim = () => {
+    while (done.size > cap) {
       const [k, old] = done.entries().next().value;
       done.delete(k);
       for (const [f, p] of last) if (p === old) last.delete(f);
+      releaseCanvas(old);
     }
+  };
+  const keep = (job, pic) => {
+    const prev = done.get(job.key);
+    if (prev && prev !== pic) {
+      for (const [f, p] of last) if (p === prev) last.delete(f);
+      releaseCanvas(prev);
+    }
+    done.delete(job.key);
+    done.set(job.key, pic);
+    last.set(job.family, pic);
+    trim();
   };
   const settle = (key, fn) => {
     const list = pending.get(key) || [];
@@ -292,8 +318,16 @@ export function createTileArt({
     },
     /** Pictures kept (for tests and the QA hook). */
     get size() { return done.size; },
+    get max() { return cap; },
+    setMax(nextMax) { cap = Math.max(0, Number(nextMax) || 0); trim(); },
     has: (key) => done.has(key),
-    clear() { done.clear(); last.clear(); },
+    clear() {
+      const released = new Set();
+      for (const pic of done.values()) { released.add(pic); releaseCanvas(pic); }
+      for (const pic of last.values()) if (!released.has(pic)) releaseCanvas(pic);
+      done.clear();
+      last.clear();
+    },
   };
 }
 
@@ -367,6 +401,7 @@ export function renderPartTiles(box, { type, title, options, worn, state, onPick
     list = filterOptions(options, state.q);
     const pages = pageCount(list.length, per);
     const page = pageFor(state, list, worn, per);
+    for (const c of row.querySelectorAll?.('canvas') || []) releaseCanvas(c);
     row.innerHTML = '';
     const shown = list.slice(page * per, page * per + per);
     shown.forEach((o, i) => {

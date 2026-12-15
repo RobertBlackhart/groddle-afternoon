@@ -100,17 +100,17 @@ import {
   shouldPromptShopPrice,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=b4fdde04';
+} from '../group-hall-social.js?v=3bb8a22c';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=0122be10';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=758eeff8';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=6660a3aa';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=b5b7bda9';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=2b01d9c4';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=89a8ef1e';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=220ee471';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=490dcbae';
 import { loadStreetData } from '../street-loader.js?v=47a6bbe0';
 import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=f687f87f';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=ffa411a8';
-import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=d3815e2e';
+import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=28f1d4ac';
 import { ARRANGE_TEXT, arrangeStorage, loadArrangePrefs } from '../home-arrange.js?v=da60ab8d';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=721329e6';
 import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=5cbb8710';
@@ -2269,6 +2269,102 @@ function renderBarDemo(engine, job, owner) {
  * rode on into the hall room (the way through) over the Decorate window, so it is said once a session.
  */
 const machineBonusSaid = new Set();
+const machineShrineBonusSaid = new Set();
+let machineRoomStreet = null;
+let machineSignPlaque = null;
+
+/**
+ * Where the Shrine 5K bonus plaque sits over the static `sign_community_machine_room` wall sign in a
+ * Group Hall Machine Room, cleanly covering the bottom plank's "+5% BONUS" line between the rivets.
+ */
+export function machineSignPlaqueSpot(street) {
+  const b = street?.bounds || { l: -700, t: -700 };
+  let sign = null;
+  for (const l of street?.layers || []) {
+    for (const d of l?.decos || []) {
+      if (d?.sprite === 'sign_community_machine_room') { sign = d; break; }
+    }
+    if (sign) break;
+  }
+  const x = (sign ? Number(sign.x) : -24) - (Number(b.l) || 0);
+  const yBottom = (sign ? Number(sign.y) : -305) - (Number(b.t) || 0);
+  const signW = sign ? Number(sign.w) || 417 : 417;
+  const signH = sign ? Number(sign.h) || 118 : 118;
+  return {
+    x: Math.round(x),
+    y: Math.round(yBottom - signH * 0.265),
+    w: Math.round(signW * 0.82),
+    h: Math.round(signH * 0.24),
+  };
+}
+
+function machineBonusInfo(engine, job) {
+  const shrine = Boolean(job) && engine.query?.('hallShrinePerk', 'bonus', job) === true;
+  return { shrine, text: shrine ? HALL_TEXT.machineBonusShrine : HALL_TEXT.machineBonus };
+}
+
+function clearMachineSignPlaque() {
+  if (machineSignPlaque && !machineSignPlaque.destroyed) machineSignPlaque.destroy({ children: true });
+  machineSignPlaque = null;
+}
+
+function drawMachineSignPlaque(engine, tsid) {
+  if (!engine?.PIXI || !engine?.entityLayer) return;
+  clearMachineSignPlaque();
+  const { PIXI } = engine;
+  const spot = machineSignPlaqueSpot(machineRoomStreet);
+  const box = new PIXI.Container();
+  box.label = 'hall-machine-shrine-plaque';
+  box.x = spot.x;
+  box.y = spot.y;
+  box.zIndex = 2;
+  box.eventMode = 'none';
+  box._tsid = tsid;
+
+  const bg = new PIXI.Graphics();
+  bg.roundRect(-spot.w / 2, -spot.h / 2, spot.w, spot.h, 5)
+    .fill({ color: 0x4b3419, alpha: 0.98 })
+    .stroke({ color: 0xd4a448, width: 2 });
+  bg.circle(-spot.w / 2 + 10, 0, 2.5).fill({ color: 0xe6be63 });
+  bg.circle(spot.w / 2 - 10, 0, 2.5).fill({ color: 0xe6be63 });
+
+  const label = makeWorldLabel(PIXI, {
+    text: HALL_TEXT.machineSignShrine,
+    style: {
+      fontFamily: WORLD_FONT_FAMILY,
+      fontSize: 13,
+      fontWeight: '800',
+      fill: 0xfff3cc,
+      align: 'center',
+      letterSpacing: 0.4,
+      stroke: { color: 0x2a1a08, width: 3 },
+    },
+  });
+  label.anchor?.set?.(0.5, 0.5);
+  label.x = 0;
+  label.y = 0;
+
+  box.addChild(bg, label);
+  engine.entityLayer.addChild(box);
+  machineSignPlaque = box;
+}
+
+function syncMachineSign(engine) {
+  const tsid = engine?.streetTsid || '';
+  const job = machineRoomJob(tsid);
+  const active = Boolean(job) && engine.query?.('hallShrinePerk', 'bonus', job) === true;
+  if (!active) {
+    clearMachineSignPlaque();
+    return;
+  }
+  if (!machineShrineBonusSaid.has(tsid)) {
+    machineShrineBonusSaid.add(tsid);
+    machineBonusSaid.add(tsid);
+    say(engine, HALL_TEXT.machineBonusShrine, 3600);
+  }
+  if (machineSignPlaque && !machineSignPlaque.destroyed && machineSignPlaque._tsid === tsid) return;
+  drawMachineSignPlaque(engine, tsid);
+}
 
 export const groupHallSocialFeature = {
   id: GROUP_HALL_SOCIAL_FEATURE_ID,
@@ -2282,12 +2378,16 @@ export const groupHallSocialFeature = {
       room = null;
       closeDecorate();
     }
+    machineRoomStreet = machineRoomJob(tsid) ? (street || null) : null;
+    clearMachineSignPlaque();
     // hallux: the machine room's "+5% bonus" sign in words, once a visit.
     if (machineRoomJob(tsid) && !machineBonusSaid.has(tsid)) {
       machineBonusSaid.add(tsid);
-      engine.pushActivity?.(HALL_TEXT.machineBonus);
-      say(engine, HALL_TEXT.machineBonus, 3600);
+      const { shrine, text } = machineBonusInfo(engine, machineRoomJob(tsid));
+      if (shrine) machineShrineBonusSaid.add(tsid);
+      say(engine, text, 3600);
     }
+    if (machineRoomJob(tsid)) syncMachineSign(engine);
     // The hall demo (js/hall-demo.js): its open house, as the server tells a new socket.
     if (demoPage(engine)) for (const o of hallDemoOpen()) openHalls.set(o.job, o);
     renderBar(engine);
@@ -2308,6 +2408,8 @@ export const groupHallSocialFeature = {
   onStreetClear() {
     cancelHallDrag();
     clearHallHover();
+    clearMachineSignPlaque();
+    machineRoomStreet = null;
     if (shop) shop.views = [];
     shop = null;
     mascot = null;
@@ -2325,6 +2427,7 @@ export const groupHallSocialFeature = {
     }
     if (demoPage(engine) && engine.started !== false) runHallDemo(engine);
     bind(engine);
+    if (machineRoomJob(engine.streetTsid)) syncMachineSign(engine);
     if (hallPlaceLeft({ roomJob: room?.job || null, barShown: Boolean(bar && !bar.hidden), tsid: engine.streetTsid })) leftHallPlace(engine);
     // The shop waits for the lot to be placed and its owner known (the street's projects come from the server).
     const lotJob = lotStreetJob(engine.streetTsid);
@@ -2741,4 +2844,8 @@ export function resetHallSocial() {
   shop = null;
   waiting.clear();
   decorBusy = false;
+  machineBonusSaid.clear();
+  machineShrineBonusSaid.clear();
+  clearMachineSignPlaque();
+  machineRoomStreet = null;
 }

@@ -46,6 +46,8 @@ let falling = null;
 const exits = new Map();
 /** Towers whose lobby is being read ahead. */
 const reading = new Set();
+/** Destination streets prefetched while standing on the apartment balcony (#1344). */
+const prefetched = new Set();
 /** The first fall found (saved): the quiet line once. */
 let found = false;
 /** The first jump off a roof (saved): its quiet line once. */
@@ -129,11 +131,11 @@ export async function handOff(engine, hall, { landing: find = null, safe = BALCO
   // Held at the top of the street's drop while the loading card shows, so the fall is seen once the street is.
   falling = { tsid: landing.tsid, at: 0, held: true, x: landing.spawnX, y: landing.spawnY };
   engine.setData?.('balconyJump', 'out');
-  const to = { tsid: landing.tsid, x: landing.spawnX, y: landing.spawnY };
+  const to = { tsid: landing.tsid, x: landing.spawnX, y: landing.spawnY, useTransition: false };
   const visit = engine.query?.('apartmentVisitLeave', to, engine);
   let ok = visit;
   if (visit != null) ok = await visit;
-  else ok = await engine.enter(landing.tsid, { spawnX: landing.spawnX, spawnY: landing.spawnY });
+  else ok = await engine.enter(landing.tsid, { spawnX: landing.spawnX, spawnY: landing.spawnY, useTransition: false });
   if (ok === false) {
     falling = null;
     engine.setData?.('balconyJump', 'refused:trip');
@@ -175,7 +177,20 @@ export const balconyJumpFeature = {
       const tower = towerOfFloor(hall);
       if (tower && !exits.has(tower.id) && !reading.has(tower.id)) {
         reading.add(tower.id);
-        landingFor(hall).finally(() => reading.delete(tower.id));
+        landingFor(hall)
+          .then((land) => {
+            if (land?.tsid && !prefetched.has(land.tsid)) {
+              prefetched.add(land.tsid);
+              loadStreetData(land.tsid).catch(() => prefetched.delete(land.tsid));
+            }
+          })
+          .finally(() => reading.delete(tower.id));
+      } else if (tower && exits.has(tower.id)) {
+        const dest = exits.get(tower.id)?.tsid;
+        if (dest && !prefetched.has(dest)) {
+          prefetched.add(dest);
+          loadStreetData(dest).catch(() => prefetched.delete(dest));
+        }
       }
       // QA: &balconyjumpdemo=1 stands you on the ledge's outer end and steps you off it.
       if (!demoDone && engine.param?.('balconyjumpdemo')) {
@@ -229,5 +244,6 @@ export function _resetBalconyJump() {
   roofWatch = null;
   exits.clear();
   reading.clear();
+  prefetched.clear();
   demoDone = false;
 }

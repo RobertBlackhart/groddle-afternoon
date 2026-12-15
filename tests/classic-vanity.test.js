@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { FakeEl } from './social-fake-dom.js';
 import { FACE_DIMS, normalizeVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=211a3e0f';
 import { ANIMS, CORE_FRAMES } from '../public/js/avatar-anims.js?v=ac225e19';
-import { EMOTE_TESTS, LEAVING_TEXT, leavingDialogOpen, renderEmoteTests, renderFaceDims, showLeavingDialog } from '../public/js/avatar-builder-ui.js?v=05945d37';
+import { EMOTE_TESTS, LEAVING_TEXT, leavingDialogOpen, renderEmoteTests, renderFaceDims, showLeavingDialog } from '../public/js/avatar-builder-ui.js?v=58cf7c3a';
 import { appearanceToJson, loadAppearance, migrateAppearance, normalizeAppearance, saveAppearance } from '../public/js/character-builder.js?v=72657015';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

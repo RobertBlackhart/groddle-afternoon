@@ -124,14 +124,14 @@ import { markLeaving, takeCopies } from '../copy-picks.js?v=ab4815de';
 import { RECIPE_CATALOG } from '../making.js?v=ba574f04';
 import { getSkillCatalog } from '../content-catalogs.js?v=17257581';
 import { createBackYardState, homeStreetLayout, normalizeCultivationState, cultivationDef, footprint } from '../home-cultivation.js?v=85f07fec';
-import { lookOf, poseOf } from './realtime-feature.js?v=b4d96ad3';
+import { lookOf, poseOf } from './realtime-feature.js?v=493f1d27';
 import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=67a63105';
 import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { saveStore } from '../save-store.js?v=ea0f66d3';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=62457266';
 import { createSheetLoader } from '../sprite-sheets.js?v=07724d8a';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=6660a3aa';
-import { payAltarBonus } from './machine-rooms-feature.js?v=0946601d';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=2b01d9c4';
+import { payAltarBonus } from './machine-rooms-feature.js?v=dd2421de';
 import { worldToScreen } from '../street-model.js?v=7d91398b';
 import { nearestSurfaceY } from '../walk-surface.js?v=d766de7d';
 import { standOnFeet } from '../sprite-feet.js?v=facad6ab';
@@ -697,7 +697,7 @@ function createSession(engine, client) {
       if (e?.target) engine.say?.(e.target, CALL_PLAYER_LINES[Math.floor(Math.random() * CALL_PLAYER_LINES.length)], 3000);
       else engine.toast?.(`${machineLabel(job.classTsid)}: ${line}`, 4200);
       // onMakingComplete: a machine in a machine room rolls the Altar bonus for its maker (isInCraftingAltar).
-      if (placeIsAltar(job.place) && res.made > 0) payAltarBonus(engine, job.classTsid, recipe?.id ?? '', res.made);
+      if (placeIsAltar(job.place) && res.made > 0) payAltarBonus(engine, job.classTsid, recipe?.id ?? '', res.made, job.place);
       // The site settles it (the owner's share too) when anyone next looks: ask now.
       if (mp && job.machine) {
         if (home && machines.has(job.machine) && (home.kind === 'room' || Number(home.owner) === job.owner)) act('check', machines.get(job.machine));

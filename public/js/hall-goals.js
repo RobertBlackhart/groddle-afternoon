@@ -363,7 +363,7 @@ export const HALL_GOALS_TEXT = Object.freeze({
   tended: (verb) => `You ${verb} the mystery seed.`,
   tendedAlready: (verb) => `You already ${verb} it at this stage. Someone else can.`,
   stageNeeds: (left, helpers) => `It still needs: ${left.join(', ')}${helpers > 1 ? ` (from at least ${helpers} different members)` : ''}.`,
-  stageWait: (when) => `It's had all it needs for now and will grow ${when}.`,
+  stageWait: (when) => `It's had all it needs for now and will grow ${when} (real time).`,
   grew: (stage, group = '') => `${group ? `The mystery seed for ${group}` : 'The mystery seed'} grew: ${stageWord(stage)}.`,
   harvest: 'Harvest',
   harvested: (label) => `The ${label} is harvested! Everyone who tended it gets a share.`,

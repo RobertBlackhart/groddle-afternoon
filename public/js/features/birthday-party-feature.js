@@ -138,7 +138,7 @@ function publish(engine, force = false) {
 /* ------------------------------------------------------------------ */
 
 const STYLE = `
-.bday-hud { position: absolute; z-index: calc(var(--z-notice) + 4); top: 52px; left: 50%; transform: translateX(-50%);
+.bday-hud { position: absolute; z-index: var(--z-hud); top: 52px; left: 50%; transform: translateX(-50%);
   display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-4); border-radius: var(--radius-pill);
   color: var(--c-brown-28); background: color-mix(in srgb, var(--c-cream-97) 95%, transparent);
   box-shadow: 0 4px 16px color-mix(in srgb, var(--c-black) 35%, transparent), inset 0 0 0 2px var(--c-gold-85);

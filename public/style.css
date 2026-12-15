@@ -14709,7 +14709,7 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
   [data-ui="modern"] #quest-pins .quest-pins-toggle svg { transition: none; }
 }
 /* A quest room's HUD (centred over the world) centres in the width an open side sheet leaves. */
-[data-ui="modern"] #game-root[data-sheet] :is(.four-letter-hud, .legalize-hud, .greedy-street-hud, .winter-walk-hud, .rook-woods-hud, .rook-museum-hud, .de-embiggenify-hud, .paradise-flight-hud, .hog-haul-hud) { left: calc(50% + var(--inset-l, 0px) / 2); }
+[data-ui="modern"] #game-root[data-sheet] :is(.four-letter-hud, .legalize-hud, .greedy-street-hud, .winter-walk-hud, .rook-woods-hud, .rook-museum-hud, .de-embiggenify-hud, .paradise-flight-hud, .hog-haul-hud, #tester-lab-hud, .party-hud, .bday-hud) { left: calc(50% + var(--inset-l, 0px) / 2); }
 /* —— end VERBS —— */
 
 /* —— MPANELS —— (phase 2, Warm paper: Feat, the vendors, Upgrades, Snaps, Home, Mail and the How many

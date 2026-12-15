@@ -291,10 +291,10 @@ function stopSounds() {
  * group hall's own machine room whose group's shrine has the bonus perk (lane hallshrine, ours:
  * features/group-hall-shrine-feature.js hallShrinePerk), a second roll of the same table.
  */
-function altarBonus(engine, classTsid, recipeId, made) {
+function altarBonus(engine, classTsid, recipeId, made, room = engine?.streetTsid) {
   const table = made > 0 ? altarBonusTable(classTsid, recipeId) : null;
   if (!table) return;
-  const hall = hallRoomJob(engine.streetTsid);
+  const hall = hallRoomJob(room);
   const rolls = hall && engine.query?.('hallShrinePerk', 'bonus', hall) === true ? 2 : 1;
   for (let i = 0; i < rolls; i += 1) altarRoll(engine, table);
 }
@@ -330,8 +330,8 @@ function altarRoll(engine, table) {
  * (isInCraftingAltar, fuelmaker.js 1197-1199): a player's own machine set
  * down there (home-machines-feature) rolls it as the room's machines do.
  */
-export function payAltarBonus(engine, classTsid, recipeId, made) {
-  altarBonus(engine, classTsid, recipeId, made);
+export function payAltarBonus(engine, classTsid, recipeId, made, room = engine?.streetTsid) {
+  altarBonus(engine, classTsid, recipeId, made, room);
   publish(engine);
 }
 
@@ -369,7 +369,7 @@ function finishJob(engine, id) {
     lowFuelNext[id] = now() + LOW_FUEL_REPEAT_MS;
     if (m) engine.say?.(m.target, LOW_FUEL_LINE, LOW_FUEL_BUBBLE_MS);
   }
-  altarBonus(engine, job.classTsid, job.recipeId, res.made);
+  altarBonus(engine, job.classTsid, job.recipeId, res.made, job.room);
   if (m) m.target.subtitle = subtitle(m);
   syncSounds(engine);
   engine.updateHud?.();

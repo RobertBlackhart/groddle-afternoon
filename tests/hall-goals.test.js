@@ -39,6 +39,7 @@ import {
   goalsFrom,
   hallGoalsFromPage,
   hallGoalsOn,
+  inWords,
   pickRequest,
   requestAsk,
   requestTarget,
@@ -48,14 +49,14 @@ import {
   seedShare,
   setHallGoals,
   stageTended,
-} from '../public/js/hall-goals.js?v=67f2a9ae';
+} from '../public/js/hall-goals.js?v=4ea5ac5d';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=8e8f5691';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=65d1a9e3';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=af2b10ed';
 import { ITEM_CATALOG, addItem, countItem } from '../public/js/inventory.js?v=222eac99';
-import { goalPlaces, hallGoalsFeature as feature, demoGoalsClient } from '../public/js/features/hall-goals-feature.js?v=fc85f825';
-import { setHallDemo } from '../public/js/hall-demo.js?v=758eeff8';
-import { FEATURES } from '../public/js/features/index.js?v=b00ad834';
+import { goalPlaces, hallGoalsFeature as feature, demoGoalsClient } from '../public/js/features/hall-goals-feature.js?v=019a2224';
+import { setHallDemo } from '../public/js/hall-demo.js?v=b5b7bda9';
+import { FEATURES } from '../public/js/features/index.js?v=1d6737da';
 import { fakePixi } from './fake-scene.js';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { hallGoalsJson } from '../tools/build-realtime-hall-goals.mjs';
@@ -167,6 +168,12 @@ describe('hall goals: the rules (js/hall-goals.js)', () => {
     assert.equal(g.seed.kind, '');
     assert.deepEqual(g.seed.tends.water, [1]);
     assert.equal(goalsFrom({ req: { id: 'not_a_request' } }).req, null);
+  });
+
+  it('#1337: Mystery Seed stageWait clarifies growth wait is real time, with no em/en-dashes', () => {
+    const line = HALL_GOALS_TEXT.stageWait(inWords(3 * 60 * 60 * 1000));
+    assert.equal(line, "It's had all it needs for now and will grow in 3 hours (real time).");
+    assert.doesNotMatch(line, /[—–]/);
   });
 });
 

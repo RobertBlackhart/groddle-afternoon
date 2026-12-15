@@ -240,8 +240,8 @@ describe('party lifecycle (groups/party.js, party_atm.js)', () => {
 });
 
 describe('party spaces feature wiring', async () => {
-  const { partySpacesFeature } = await import('../public/js/features/party-spaces-feature.js?v=2ff610fe');
-  const { FEATURES } = await import('../public/js/features/index.js?v=b00ad834');
+  const { partySpacesFeature } = await import('../public/js/features/party-spaces-feature.js?v=f7805f3f');
+  const { FEATURES } = await import('../public/js/features/index.js?v=1d6737da');
 
   it('is registered with the feature host', () => {
     assert.ok(FEATURES.some((f) => f.id === partySpacesFeature.id));
@@ -276,7 +276,7 @@ describe('party spaces feature wiring', async () => {
 
   it('R41 (G1083, #576): a Party Space is a place, not busy; travel out stays frozen', async () => {
     const { PLACE_HOLDS, holdKeepsBusy } = await import('../public/js/instance-holds.js?v=948e5bf6');
-    assert.deepEqual([...PLACE_HOLDS], ['party', 'birthday']);
+    assert.deepEqual([...PLACE_HOLDS], ['party', 'birthday', 'tester_lab']);
     assert.equal(holdKeepsBusy(null), false);
     assert.equal(holdKeepsBusy('party'), false, 'standing in a party is not busy');
     assert.equal(holdKeepsBusy('party', { leaving: true }), true, 'leaving it for a quest room still waits');
