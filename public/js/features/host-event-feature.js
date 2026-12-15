@@ -1544,6 +1544,12 @@ async function triggerCancelEvent(engine) {
     engine.toast?.(back > 0 ? `Event cancelled. Your ${back.toLocaleString('en-US')} currants are back.` : 'Event cancelled.', 4000);
     leaveEventRoom(engine, 'cancelled');
   } catch (err) {
+    if (Number(err?.status) === 404) {
+      activeEv = null;
+      engine.toast?.('That event is no longer active.', 3200);
+      leaveEventRoom(engine, 'cancelled');
+      return;
+    }
     engine.toast?.(String(err?.message || 'Could not cancel this event.'), 3600);
   }
 }
@@ -1979,6 +1985,7 @@ function ensureMp(engine) {
   rt.on('msg:event_state', (msg) => {
     const next = normalizeRemoteEvent(msg?.event);
     if (!next) return;
+    if (activeEv && next.id !== activeEv.id && here(engine)) return;
     activeEv = next;
     radioRecvAt = Date.now();
     if (here(engine)) {
