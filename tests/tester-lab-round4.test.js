@@ -60,14 +60,14 @@ const {
   piecePlatRows,
   placeFurniture,
   platLineY,
-} = await import('../public/js/home-decor.js?v=ab23214b');
+} = await import('../public/js/home-decor.js?v=60580bdd');
 const {
   houseBarriers,
   housePlatforms,
   refreshFurnitureBarriers,
   refreshFurnitureLines,
   visitorHomeScene,
-} = await import('../public/js/features/homes-feature.js?v=724b81af');
+} = await import('../public/js/features/homes-feature.js?v=39b291c8');
 const { barriersScreen, isSteepSide } = await import('../public/js/street-model.js?v=dd61bc83');
 const { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=1e864828');
 const { physicsMultipliers } = await import('../public/js/location-events.js?v=1a32b5fb');
@@ -266,6 +266,30 @@ describe('Call 2 (#1346): Floor Hurdle (furniture_roomdeco:402) jumpable barrier
     const plain = placeFurniture(st2, {}, 'furniture_roomdeco', { x: 400 }).item;
     assert.equal(hasDynamicFurnitureDepth(plain), false);
     assert.equal(furnitureDepthFront(plain, 400, FLOOR, 0), null);
+  });
+
+  it('Floor Hurdle is an outdoor-ready yard item with working barrier, top bar, and 3D depth in house & treehouse yards', async () => {
+    const { goesOutdoors, outdoorStyle, yardSpan } = await import('../public/js/home-campfire.js?v=930df63c');
+    assert.equal(outdoorStyle('furniture_roomdeco', '402'), true);
+    assert.equal(goesOutdoors('furniture_roomdeco', '402'), true);
+    // Hanging treehouse yard at y=960 (below INTERIOR.floorY=620), x0=1800
+    const yard = yardSpan({ left: 0, right: 1700, y: 960 }, 1800);
+    const st = createHomeDecorState({ storage: { furniture_roomdeco: 1 }, styles: { furniture_roomdeco: [{ upgradeId: '402' }] } });
+    const placed = placeFurniture(st, {}, 'furniture_roomdeco', { x: -500, y: 960, yard }, { from: 'storage', upgradeId: '402' });
+    assert.equal(placed.ok, true);
+    assert.equal(placed.item.yard, true);
+    const barriers = furnitureBarriers(st, 1800, FLOOR);
+    assert.equal(barriers.length, 1);
+    assert.equal(barriers[0].x, 1800 + placed.item.x + 20);
+    assert.ok(barriers[0].y + barriers[0].h >= 960, 'yard hurdle barrier reaches down to treehouse yard floor');
+    const plats = furniturePlatforms(st, 1800);
+    assert.equal(plats.length, 1);
+    assert.equal(plats[0].y1, placed.item.y - 72);
+    assert.equal(hasDynamicFurnitureDepth(placed.item), true);
+    const splitX = 1800 + placed.item.x + 20;
+    assert.equal(furnitureDepthFront(placed.item, splitX - 1, 960, 1800), true);
+    assert.equal(furnitureDepthFront(placed.item, splitX + 1, 960, 1800), false);
+    assert.equal(furnitureDepthFront(placed.item, splitX, placed.item.y - 72, 1800), false);
   });
 
   it('visitorHomeScene carries the owner\'s Floor Hurdle barrier and flat top platform', () => {

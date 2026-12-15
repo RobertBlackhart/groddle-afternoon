@@ -38,9 +38,9 @@ import {
   unpackSpots,
 } from '../public/js/old-house-storage.js?v=6d03a615';
 import { CABINETS, STORAGE_TEXT, cabinetDef, cabinetRefusal, isSdbClass, normalizeContents, sdbSelling, sdbVerbs, storagePickupLock } from '../public/js/home-storage.js?v=5122eb5e';
-import { createHomeDecorState, displayDeposit, furnitureDef, listPlaceable, normalizeHomeDecorState } from '../public/js/home-decor.js?v=ab23214b';
+import { createHomeDecorState, displayDeposit, furnitureDef, listPlaceable, normalizeHomeDecorState } from '../public/js/home-decor.js?v=60580bdd';
 import { QUARTERS } from '../public/js/quarter.js?v=5a352176';
-import { quarterFeature, _quarterAnswered, _resetQuarter } from '../public/js/features/quarter-feature.js?v=b480f55a';
+import { quarterFeature, _quarterAnswered, _resetQuarter } from '../public/js/features/quarter-feature.js?v=e9c0616c';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_SITE, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

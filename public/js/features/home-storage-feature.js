@@ -48,9 +48,9 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=222eac99';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=ab23214b';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=60580bdd';
 import { copyNote } from '../copy-picks.js?v=36821935';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=01df0271';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=b6f6dcd8';
 import { pieceLabel } from '../furniture-upgrades.js?v=706fd4db';
 import { animateStyleImg } from '../furniture-anim-img.js?v=56c314c2';
 import { isLoaded, onArrives, textureFromUrl } from '../textures.js?v=62457266';
@@ -59,8 +59,8 @@ import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=154f4859';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=b153a13b';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=3d5b8aa9';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=b3877e39';
-import { homesFeature } from './homes-feature.js?v=724b81af';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=0fc00873';
+import { homesFeature } from './homes-feature.js?v=39b291c8';
 import { saveStore, savedThrough } from '../save-store.js?v=ea0f66d3';
 import {
   SDB_PRICE_MAX,

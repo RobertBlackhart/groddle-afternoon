@@ -21,9 +21,9 @@ import { join } from 'node:path';
 import { fakePixi } from './fake-scene.js';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=af2b10ed';
 import { hallRoomTsid } from '../public/js/group-hall-room.js?v=240b1617';
-import { HALL_TEXT } from '../public/js/group-hall-social.js?v=baefceca';
-import { groupHallShrineFeature as shrineFeature } from '../public/js/features/group-hall-shrine-feature.js?v=f16e3e97';
-import { groupHallSocialFeature as socialFeature, machineSignPlaqueSpot, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=da1e0588';
+import { HALL_TEXT } from '../public/js/group-hall-social.js?v=10fe6688';
+import { groupHallShrineFeature as shrineFeature } from '../public/js/features/group-hall-shrine-feature.js?v=001d56ff';
+import { groupHallSocialFeature as socialFeature, machineSignPlaqueSpot, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=ace0655e';
 import { machineRoomsFeature, payAltarBonus } from '../public/js/features/machine-rooms-feature.js?v=7dcc29b5';
 
 setHallFeatures(true);

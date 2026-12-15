@@ -25,7 +25,7 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 
-import { YARD_FURNITURE } from '../public/js/yard-furniture-data.js?v=c608337d';
+import { YARD_FURNITURE } from '../public/js/yard-furniture-data.js?v=875a71cd';
 import {
   OUTDOOR_STYLES,
   YARD_FIREPLACE,
@@ -38,7 +38,7 @@ import {
   wearYardStyle,
   yardSpan,
   yardStyleFor,
-} from '../public/js/home-campfire.js?v=adbc48d5';
+} from '../public/js/home-campfire.js?v=930df63c';
 import {
   INTERIOR,
   fitYardPieces,
@@ -52,7 +52,7 @@ import {
   snapPlacement,
   surfaceHeight,
   yardRestY,
-} from '../public/js/home-decor.js?v=ab23214b';
+} from '../public/js/home-decor.js?v=60580bdd';
 import {
   FURNITURE_UPGRADES,
   applyUpgrade,
@@ -80,8 +80,8 @@ import {
   hallFixtureBounds,
   hallRoomDecor,
   setHallCabinetStyle,
-} from '../public/js/group-hall-social.js?v=baefceca';
-import { arrangeOnlyChange } from '../public/js/home-steward.js?v=f1f1cd65';
+} from '../public/js/group-hall-social.js?v=10fe6688';
+import { arrangeOnlyChange } from '../public/js/home-steward.js?v=c799bb1d';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
 

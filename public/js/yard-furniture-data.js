@@ -124,5 +124,7 @@ export const YARD_FURNITURE = Object.freeze({
     640: 'Grounded Uralia Creatures',
     // Firebog Fishing Poles: fishing poles leaning on their stand.
     333: 'Firebog Fishing Poles',
+    // Floor Hurdle: a jumpable track-and-field hurdle (Lab Tier 1).
+    402: 'Floor Hurdle',
   }),
 });

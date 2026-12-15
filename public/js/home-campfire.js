@@ -26,7 +26,7 @@
  * Pure: no Pixi, no DOM.
  */
 
-import { YARD_FURNITURE } from './yard-furniture-data.js?v=c608337d';
+import { YARD_FURNITURE } from './yard-furniture-data.js?v=875a71cd';
 
 /** The class whose every style may go out: it becomes its Camp Fire Pit there. */
 export const YARD_FIREPLACE = Object.freeze({ classTsid: 'furniture_fireplace', upgradeId: '720' });

@@ -73,7 +73,7 @@ import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-sty
 import { SNAP_FRAME_CLASS, cleanFit, cleanSnapId } from './snap-frame.js?v=74b8dfd1';
 import { copyLightSettings } from './home-lights.js?v=ac076ac8';
 import { copyFireSetting } from './home-fireplace.js?v=d9ea6272';
-import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=adbc48d5';
+import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=930df63c';
 
 export const SEGMENT_W = 150;
 /** Room geometry version stored with the house (2 = source 150 px segments). */
@@ -651,7 +651,7 @@ export const FURNITURE_DYNAMIC_DEPTH = Object.freeze({
 
 /** True when a placed piece dynamically switches between back and front furniture layers. */
 export function hasDynamicFurnitureDepth(item) {
-  if (!item || isYardPiece(item)) return false;
+  if (!item) return false;
   const id = cleanUpgradeId(item.classTsid, item.upgradeId);
   return Boolean(FURNITURE_DYNAMIC_DEPTH[id ? `${item.classTsid}:${id}` : item.classTsid]);
 }
@@ -662,7 +662,7 @@ export function hasDynamicFurnitureDepth(item) {
  * Returns `null` for pieces without dynamic depth (caller falls back to `furnitureDrawsInFront`).
  */
 export function furnitureDepthFront(item, playerX, playerY, x0 = 0, floorY = INTERIOR.floorY) {
-  if (!item || isYardPiece(item)) return null;
+  if (!item) return null;
   const id = cleanUpgradeId(item.classTsid, item.upgradeId);
   const spec = FURNITURE_DYNAMIC_DEPTH[id ? `${item.classTsid}:${id}` : item.classTsid];
   if (!spec || !Number.isFinite(playerX) || !Number.isFinite(playerY)) return null;
@@ -729,7 +729,6 @@ export function furnitureBarriers(state, x0 = 0, floorY = INTERIOR.floorY) {
   const minY = INTERIOR.ceilingY + FURNITURE_HEADROOM;
   const baseFloor = Number.isFinite(Number(floorY)) ? Number(floorY) : INTERIOR.floorY;
   for (const item of Array.isArray(state?.placed) ? state.placed : []) {
-    if (isYardPiece(item)) continue;
     const rows = pieceBarrierRows(item.classTsid, item.upgradeId);
     if (!rows.length) continue;
     const s = pieceScale(item.classTsid, item.upgradeId);
@@ -740,7 +739,7 @@ export function furnitureBarriers(state, x0 = 0, floorY = INTERIOR.floorY) {
       const wx = Math.round(x + dir * finite(b.x) * s);
       const top = Math.round(y + finite(b.yTop) * s);
       if (top < minY) return;
-      const bot = b.yBot != null ? Math.round(y + finite(b.yBot) * s) : Math.max(Math.round(y), Math.round(baseFloor) + 30);
+      const bot = b.yBot != null ? Math.round(y + finite(b.yBot) * s) : Math.max(Math.round(y) + 30, Math.round(baseFloor) + 30);
       const h = bot - top;
       if (h <= 0) return;
       out.push({

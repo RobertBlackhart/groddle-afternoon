@@ -18,15 +18,15 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { YARD_FURNITURE } from '../public/js/yard-furniture-data.js?v=c608337d';
+import { YARD_FURNITURE } from '../public/js/yard-furniture-data.js?v=875a71cd';
 import {
   OUTDOOR_STYLES, YARD_FIREPLACE, YARD_MAX_PIECES, YARD_PIECE_GAP, YARD_PIECE_TEXT, goesOutdoors, isYardPiece, outdoorStyle,
   YARD_FIXED_CLASSES, wearIndoorStyle, wearYardStyle, yardFixedSpans, yardPieceCount, yardRefusal, yardRefusalText, yardSpan, yardStyleFor,
-} from '../public/js/home-campfire.js?v=adbc48d5';
+} from '../public/js/home-campfire.js?v=930df63c';
 import {
   fitYardPieces, furnitureDef, furnitureSize, listPlaceable, moveFurniture, normalizeHomeDecorState, pickUpFurniture, placeFurniture,
   snapPlacement, yardAround, yardRestY,
-} from '../public/js/home-decor.js?v=ab23214b';
+} from '../public/js/home-decor.js?v=60580bdd';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 import { isStorageClass } from '../public/js/home-storage.js?v=5122eb5e';
 import { isTrophyCaseClass } from '../public/js/old-house-storage.js?v=6d03a615';
