@@ -41,8 +41,8 @@
   "counts": {
     "fixing": 12,
     "known": 30,
-    "unreleased": 0,
-    "fixed": 1180,
+    "unreleased": 4,
+    "fixed": 1176,
     "lost": 6,
     "purpose": 18,
     "idea": 10
@@ -1335,6 +1335,18 @@
           "state": "known"
         },
         {
+          "id": "F695",
+          "text": "Firefly jar counters could clip above the top bar near the top of tall streets, and ledges behind trees could clip player feet.",
+          "report": 1330,
+          "state": "unreleased"
+        },
+        {
+          "id": "F696",
+          "text": "Rook shrine donations could refuse partial offerings, and accented letters in pet, bag or room names were stripped.",
+          "report": 1326,
+          "state": "unreleased"
+        },
+        {
           "id": "G680",
           "text": "A few items have no picture of their own when dropped on the ground yet.",
           "state": "fixed",
@@ -1421,20 +1433,6 @@
           "report": 1193,
           "state": "fixed",
           "version": "v0.104.0"
-        },
-        {
-          "id": "F695",
-          "text": "Firefly jar counters could clip above the top bar near the top of tall streets, and ledges behind trees could clip player feet.",
-          "report": 1330,
-          "state": "fixed",
-          "version": "v0.110.0"
-        },
-        {
-          "id": "F696",
-          "text": "Rook shrine donations could refuse partial offerings, and accented letters in pet, bag or room names were stripped.",
-          "report": 1326,
-          "state": "fixed",
-          "version": "v0.110.0"
         }
       ]
     },
@@ -2095,6 +2093,12 @@
           "id": "G1343",
           "text": "Houses on quarter lots have no porch or steps to stand on, because the original quarter layouts are lost.",
           "state": "known"
+        },
+        {
+          "id": "F691",
+          "text": "Visitors in apartments, treehouses and upper house floors did not see live furniture changes until they left and came back.",
+          "report": 1314,
+          "state": "unreleased"
         },
         {
           "id": "G640",
@@ -3233,13 +3237,6 @@
           "version": "v0.109.0"
         },
         {
-          "id": "F691",
-          "text": "Visitors in apartments, treehouses and upper house floors did not see live furniture changes until they left and came back.",
-          "report": 1314,
-          "state": "fixed",
-          "version": "v0.110.0"
-        },
-        {
           "id": "F692",
           "text": "Shared attic item stacks could appear in the room below, and apartment doorways showed seams or indoor snow.",
           "report": 1304,
@@ -3595,6 +3592,12 @@
       "name": "Animals",
       "items": [
         {
+          "id": "F693",
+          "text": "Heli Kitties, crabs and Fire Dragons could walk onto narrow pillars and perches, and treehouse yard animals could stray past the yard floor.",
+          "report": 1309,
+          "state": "unreleased"
+        },
+        {
           "id": "G642",
           "text": "Chickens squawk and flutter off when you walk into them.",
           "state": "fixed",
@@ -3883,13 +3886,6 @@
           "text": "Petting a Heli Kitty or staff pet cat could make it jump right afterward.",
           "state": "fixed",
           "version": "v0.109.0"
-        },
-        {
-          "id": "F693",
-          "text": "Heli Kitties, crabs and Fire Dragons could walk onto narrow pillars and perches, and treehouse yard animals could stray past the yard floor.",
-          "report": 1309,
-          "state": "fixed",
-          "version": "v0.110.0"
         }
       ]
     },

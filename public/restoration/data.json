@@ -2864,13 +2864,18 @@
   ]
  },
  "release": {
-  "game": "0.109.0",
-  "deployed": "2026-12-14"
+  "game": "0.110.0",
+  "deployed": "2026-12-15"
  },
  "git": {
-  "commits": 6957,
+  "commits": 6960,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-14",
+    "kind": "new",
+    "text": "Glitchmas Tree latecomer claim, Toy Vendor seasonal trees, and Sort: Manufacturing firefly jar tooltip (#1331, #1332)"
+   },
    {
     "date": "2026-12-14",
     "kind": "fix",
@@ -2985,14 +2990,9 @@
     "date": "2026-12-14",
     "kind": "fix",
     "text": "let house visitors fall through upper-floor holes (#1303)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "improve",
-    "text": "Hide per-route Shortest / Streets only toggle when both routes match (#1249)"
    }
   ]
  },
  "tests": 2462,
- "generatedAt": "2026-12-14"
+ "generatedAt": "2026-12-15"
 }
