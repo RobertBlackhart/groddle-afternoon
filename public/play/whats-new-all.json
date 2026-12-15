@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.110.0",
+      "date": "2026-12-15",
+      "lines": [
+        "Froughtful Villa Apartments opens in Shimla Mirch with 10 Bottletree units and a bog balcony view.",
+        "Save clothing-only outfits in the Wardrobe and swap them anytime from chat with /clothing.",
+        "The Testers' Lab opens for testers with over 25 points, featuring a 5-tier ladder of styles and keepsakes.",
+        "Apartments get working light switches, ceiling lamps, Painting, and free swapping between owned styles.",
+        "Claim a free Glitchmas Tree at the lit town tree or buy extras from the Toy Vendor, plus 20+ bug fixes."
+      ]
+    },
+    {
       "version": "v0.109.0",
       "date": "2026-12-14",
       "lines": [

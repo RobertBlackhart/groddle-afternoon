@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.109.0",
+  "release": "v0.110.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -41,8 +41,8 @@
   "counts": {
     "fixing": 12,
     "known": 30,
-    "unreleased": 2,
-    "fixed": 1172,
+    "unreleased": 0,
+    "fixed": 1180,
     "lost": 6,
     "purpose": 18,
     "idea": 10
@@ -558,6 +558,13 @@
           "text": "During the “… And Ask Nothing in Return” Feat, harvesting lost a player's kindnesses and showed a Whoops line over and over.",
           "state": "fixed",
           "version": "v0.103.0"
+        },
+        {
+          "id": "F694",
+          "text": "Fernucopia and underground puzzle rooms could stay sealed after switches were triggered, and Slip N Slide had no Back to Ur exit.",
+          "report": 1325,
+          "state": "fixed",
+          "version": "v0.110.0"
         }
       ]
     },
@@ -1414,6 +1421,20 @@
           "report": 1193,
           "state": "fixed",
           "version": "v0.104.0"
+        },
+        {
+          "id": "F695",
+          "text": "Firefly jar counters could clip above the top bar near the top of tall streets, and ledges behind trees could clip player feet.",
+          "report": 1330,
+          "state": "fixed",
+          "version": "v0.110.0"
+        },
+        {
+          "id": "F696",
+          "text": "Rook shrine donations could refuse partial offerings, and accented letters in pet, bag or room names were stripped.",
+          "report": 1326,
+          "state": "fixed",
+          "version": "v0.110.0"
         }
       ]
     },
@@ -3212,6 +3233,20 @@
           "version": "v0.109.0"
         },
         {
+          "id": "F691",
+          "text": "Visitors in apartments, treehouses and upper house floors did not see live furniture changes until they left and came back.",
+          "report": 1314,
+          "state": "fixed",
+          "version": "v0.110.0"
+        },
+        {
+          "id": "F692",
+          "text": "Shared attic item stacks could appear in the room below, and apartment doorways showed seams or indoor snow.",
+          "report": 1304,
+          "state": "fixed",
+          "version": "v0.110.0"
+        },
+        {
           "id": "G48",
           "text": "The name sign on a player tower and the lettering of its floor numbers have no free source, so they look different from Glitch.",
           "state": "lost"
@@ -3560,11 +3595,6 @@
       "name": "Animals",
       "items": [
         {
-          "id": "F690",
-          "text": "Petting a Heli Kitty or staff pet cat could make it jump right afterward.",
-          "state": "unreleased"
-        },
-        {
           "id": "G642",
           "text": "Chickens squawk and flutter off when you walk into them.",
           "state": "fixed",
@@ -3847,6 +3877,19 @@
           "report": 1282,
           "state": "fixed",
           "version": "v0.108.0"
+        },
+        {
+          "id": "F690",
+          "text": "Petting a Heli Kitty or staff pet cat could make it jump right afterward.",
+          "state": "fixed",
+          "version": "v0.109.0"
+        },
+        {
+          "id": "F693",
+          "text": "Heli Kitties, crabs and Fire Dragons could walk onto narrow pillars and perches, and treehouse yard animals could stray past the yard floor.",
+          "report": 1309,
+          "state": "fixed",
+          "version": "v0.110.0"
         }
       ]
     },
@@ -6794,11 +6837,6 @@
       "name": "Chat",
       "items": [
         {
-          "id": "F689",
-          "text": "Newer instant messages on the web chat page could be hidden behind older messages after an idle gap.",
-          "state": "unreleased"
-        },
-        {
           "id": "G1025",
           "text": "A reply to an older chat line could be refused after a server restart, and the typed words were lost.",
           "state": "fixed",
@@ -6858,6 +6896,12 @@
           "id": "F683",
           "text": "A refused instant message lost what had been typed, and loading earlier messages dropped local notes.",
           "report": 1298,
+          "state": "fixed",
+          "version": "v0.109.0"
+        },
+        {
+          "id": "F689",
+          "text": "Newer instant messages on the web chat page could be hidden behind older messages after an idle gap.",
           "state": "fixed",
           "version": "v0.109.0"
         }

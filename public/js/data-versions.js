@@ -331,9 +331,9 @@
       "encyclopedia/items/planner.json": "8fd25fc2",
       "encyclopedia/map/streets.json": "bae7fe40",
       "encyclopedia/search.json": "473c9456",
-      "play/whats-new-all.json": "ba2f739d",
-      "play/whats-new.json": "82d23721",
-      "restoration/gaps.json": "6985f7a7",
+      "play/whats-new-all.json": "7f3e987c",
+      "play/whats-new.json": "4c430914",
+      "restoration/gaps.json": "e750f075",
     },
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
