@@ -111,7 +111,7 @@ import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround,
 import { hasFloorLineAt, restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=141122f4';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=154f4859';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=25ebbba5';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=01df0271';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=6ffdfe97';
 import { createCountChooser } from '../ui/count-chooser.js?v=b8570511';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
@@ -143,6 +143,8 @@ import {
   floorRestY,
   fitYardPieces,
   furnitureBarriers,
+  furnitureDepthFront,
+  hasDynamicFurnitureDepth,
   furnitureDef,
   furnitureDrawsInFront,
   furniturePlatforms,
@@ -181,7 +183,7 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=cb1fca1c';
+} from '../home-decor.js?v=ab23214b';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=f41256c5';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=6d03a615';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
@@ -294,7 +296,7 @@ import {
   swapFurniture,
   swapTargetAt,
   toggleGrid,
-} from '../home-arrange.js?v=e7904f2c';
+} from '../home-arrange.js?v=5229d962';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { FINE_TOUCH_TEACHES, STEWARD_TEACHES, hasFineTouch, hasSteward } from '../nudgery.js?v=721329e6';
 // Ours (Austin 2026-12-12, simplified Nudgery plan): Nudgery III, Steward's tools in Decorate (js/home-steward.js).
@@ -316,7 +318,7 @@ import {
   tiltFurniture,
   togglePick,
   useLayout,
-} from '../home-steward.js?v=32c4539a';
+} from '../home-steward.js?v=f1f1cd65';
 import { drawArrangeGrid, drawArrangeGuides, nudgePad, isTouchUi } from '../home-arrange-ui.js?v=e6491a8d';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
@@ -331,7 +333,7 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=07724d8a';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=709599b2';
 import { fadeInNewNear } from '../poof-fade.js?v=6286d972';
-import { projectApi } from './street-jobs-feature.js?v=fbad26f5';
+import { projectApi } from './street-jobs-feature.js?v=ebaac77c';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=28f3658f';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=e57949f2';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=bbce1f30';
@@ -435,7 +437,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=99dee722';
+} from '../home-floors.js?v=858caee9';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=ed5f7987';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -446,7 +448,7 @@ import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownS
 import { TESTER_LAB_FRAME_STYLES, testerLabUnlockedTier } from '../tester-lab.js?v=bea35533';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=aefad180';
 import { YARD_WALL_DX } from '../yard-wander.js?v=be277d3a';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=2f111350';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=e7a76cf9';
 import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=fa9dc2dd';
 import { lookOwnOrb } from '../sky-orb.js?v=8ebd3aff';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
@@ -455,9 +457,9 @@ import { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, a
 import { FROUGHTFUL_VILLA_TSID, isBogApartmentStreet } from '../bog-apartments.js?v=6b7f2f96';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=b1d85ba4';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=b2eb401d';
-import { readVisitScene } from '../neighbours-mp.js?v=aa6ff5a7';
+import { readVisitScene } from '../neighbours-mp.js?v=b3877e39';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
-import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=ab0a0f89';
+import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=ffc3e3dc';
 import { copyIcon } from '../books.js?v=777bd6db';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -4500,6 +4502,29 @@ function paintFramedSnap(PIXI, holder, pic) {
 }
 
 /**
+ * #1346: flip oblique dynamic-depth pieces (e.g. Floor Hurdle) between the front and back
+ * furniture layers so the player stands behind the bar on one side and in front of it on the other.
+ */
+function syncDynamicFurnitureDepth(engine) {
+  const items = scene?.dynamicDepthItems;
+  if (!items?.length || !scene.furnitureLayer || !scene.furnitureFrontLayer) return;
+  const p = engine?.player;
+  const px = Number(p?.x);
+  const py = Number(p?.y);
+  const x0 = roomX0();
+  const floorY = scene.background?.apartment ? APARTMENT.floorY : GROUND_Y;
+  for (const item of items) {
+    const view = scene.furnitureViews?.get(item.id);
+    if (!view || view.destroyed) continue;
+    const front = mode === 'decorate'
+      ? furnitureDrawsInFront(item)
+      : (furnitureDepthFront(item, px, py, x0, floorY) ?? furnitureDrawsInFront(item));
+    const target = front ? scene.furnitureFrontLayer : scene.furnitureLayer;
+    if (view.parent !== target) target.addChild(view);
+  }
+}
+
+/**
  * The room's two furniture holders in the entity layer: `back` under the avatars (wall, rug and
  * floor pieces) and `front` over them (ceiling pieces, FG_FURN), both in room x from `x`.
  */
@@ -4588,6 +4613,7 @@ function renderFurniture(engine) {
     host.addChild(slot);
   }
   scene.furnitureViews = views;
+  scene.dynamicDepthItems = ordered.filter((item) => views.has(item.id) && hasDynamicFurnitureDepth(item));
   // homelights: a lit Glitchmas Tree's lights draw in its view (glitchmas-keepsake-feature), so they go on the new one now.
   engine.query?.('homeFurnitureDrawn', engine);
   refreshDoorTargets(engine);
@@ -4617,6 +4643,7 @@ function renderFurniture(engine) {
   // #772: the lines players stand on follow the pieces as they stand now; #1346: furniture barriers too.
   refreshFurnitureLines(scene.background?.platformsScreen, decor, roomX0());
   refreshFurnitureBarriers(scene.background?.barriers, decor, roomX0(), scene.background?.apartment ? APARTMENT.floorY : GROUND_Y);
+  syncDynamicFurnitureDepth(engine);
   // What was set on a piece rests on it as it stands now (moved, restyled, picked up or sold).
   settleRoomStacks(engine);
   drawStackSelection(engine);
@@ -15860,6 +15887,7 @@ export const homesFeature = {
       if (inHouse()) wearFromNodes(engine, now);
       keepInsideWalls(engine);
       stepHoleFall(engine, now);
+      syncDynamicFurnitureDepth(engine);
       interiorCameraLook(engine, dtMs);
     }
     if (mode) {

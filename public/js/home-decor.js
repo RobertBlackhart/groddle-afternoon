@@ -638,6 +638,42 @@ export const FURNITURE_BARRIERS = Object.freeze({
   ]),
 });
 
+/**
+ * #1346: oblique floor pieces whose depth relative to the avatar flips across their barrier plane.
+ * Floor Hurdle (`furniture_roomdeco:402`) leans from front-left to back-right when facing right:
+ * approaching from the left (behind the angled bar) draws the hurdle in front of the avatar, while
+ * approaching from the right (in front of the angled bar) or standing/jumping over the bar draws
+ * the avatar in front of the hurdle. Flipping mirrors the plane cleanly.
+ */
+export const FURNITURE_DYNAMIC_DEPTH = Object.freeze({
+  'furniture_roomdeco:402': Object.freeze({ splitX: 20, topY: -72 }),
+});
+
+/** True when a placed piece dynamically switches between back and front furniture layers. */
+export function hasDynamicFurnitureDepth(item) {
+  if (!item || isYardPiece(item)) return false;
+  const id = cleanUpgradeId(item.classTsid, item.upgradeId);
+  return Boolean(FURNITURE_DYNAMIC_DEPTH[id ? `${item.classTsid}:${id}` : item.classTsid]);
+}
+
+/**
+ * PURE (#1346): whether a dynamic-depth piece should draw in the front furniture layer (over the
+ * avatar) for an avatar at `(playerX, playerY)` in room world space (room starting at `x0`).
+ * Returns `null` for pieces without dynamic depth (caller falls back to `furnitureDrawsInFront`).
+ */
+export function furnitureDepthFront(item, playerX, playerY, x0 = 0, floorY = INTERIOR.floorY) {
+  if (!item || isYardPiece(item)) return null;
+  const id = cleanUpgradeId(item.classTsid, item.upgradeId);
+  const spec = FURNITURE_DYNAMIC_DEPTH[id ? `${item.classTsid}:${id}` : item.classTsid];
+  if (!spec || !Number.isFinite(playerX) || !Number.isFinite(playerY)) return null;
+  const s = pieceScale(item.classTsid, item.upgradeId);
+  const dir = item.facingRight === false ? -1 : 1;
+  const splitX = x0 + finite(item.x) + dir * spec.splitX * s;
+  const topY = finite(item.y, floorY) + spec.topY * s;
+  if (playerY <= topY + 6) return false;
+  return dir === 1 ? playerX <= splitX : playerX >= splitX;
+}
+
 /** One placed piece's lines, [x1, y1, x2, y2] from its art's bottom centre facing right (data rows). */
 export function piecePlatRows(classTsid, upgradeId = '') {
   const id = cleanUpgradeId(classTsid, upgradeId);

@@ -20,7 +20,7 @@ import {
   snapPlacement,
   stackSurfaceAt,
   INTERIOR,
-} from '../public/js/home-decor.js?v=cb1fca1c';
+} from '../public/js/home-decor.js?v=ab23214b';
 import { FURNITURE_PLATS } from '../public/js/furniture-plats-data.js?v=c15fdb7d';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=de3498d9';

@@ -50,7 +50,9 @@ const {
   createHomeDecorState,
   flipFurniture,
   furnitureBarriers,
+  furnitureDepthFront,
   furniturePlatforms,
+  hasDynamicFurnitureDepth,
   isFurnitureBarrier,
   moveFurniture,
   pickUpFurniture,
@@ -58,14 +60,14 @@ const {
   piecePlatRows,
   placeFurniture,
   platLineY,
-} = await import('../public/js/home-decor.js?v=cb1fca1c');
+} = await import('../public/js/home-decor.js?v=ab23214b');
 const {
   houseBarriers,
   housePlatforms,
   refreshFurnitureBarriers,
   refreshFurnitureLines,
   visitorHomeScene,
-} = await import('../public/js/features/homes-feature.js?v=fa030c33');
+} = await import('../public/js/features/homes-feature.js?v=724b81af');
 const { barriersScreen, isSteepSide } = await import('../public/js/street-model.js?v=dd61bc83');
 const { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=1e864828');
 const { physicsMultipliers } = await import('../public/js/location-events.js?v=1a32b5fb');
@@ -241,6 +243,29 @@ describe('Call 2 (#1346): Floor Hurdle (furniture_roomdeco:402) jumpable barrier
     refreshFurnitureLines(lines, st, 0);
     refreshFurnitureBarriers(barriers, st, 0);
     assert.equal(barriersScreen(street).length, 0);
+  });
+
+  it('Floor Hurdle dynamically flips depth across its bar: behind on left, in front on right or above, mirrored when flipped', () => {
+    const { item } = placeHurdle('front', { x: 600, facingRight: true });
+    assert.equal(hasDynamicFurnitureDepth(item), true);
+    const barY = item.y - 72;
+    // Facing right (splitX = 620): left/behind -> hurdle draws in front; right/camera-facing -> avatar draws in front
+    assert.equal(furnitureDepthFront(item, 619, FLOOR, 0), true);
+    assert.equal(furnitureDepthFront(item, 620, FLOOR, 0), true);
+    assert.equal(furnitureDepthFront(item, 621, FLOOR, 0), false);
+    // Standing on top or jumping over the bar -> avatar draws in front
+    assert.equal(furnitureDepthFront(item, 600, barY, 0), false);
+    assert.equal(furnitureDepthFront(item, 600, barY - 20, 0), false);
+    // Flipped facing left (splitX = 580): right/behind -> front; left/camera-facing -> back
+    const { item: flipped } = placeHurdle('front', { x: 600, facingRight: false });
+    assert.equal(furnitureDepthFront(flipped, 581, FLOOR, 0), true);
+    assert.equal(furnitureDepthFront(flipped, 579, FLOOR, 0), false);
+    assert.equal(furnitureDepthFront(flipped, 600, barY, 0), false);
+    // Plain piece without dynamic depth returns null
+    const st2 = createHomeDecorState({ storage: { furniture_roomdeco: 1 } });
+    const plain = placeFurniture(st2, {}, 'furniture_roomdeco', { x: 400 }).item;
+    assert.equal(hasDynamicFurnitureDepth(plain), false);
+    assert.equal(furnitureDepthFront(plain, 400, FLOOR, 0), null);
   });
 
   it('visitorHomeScene carries the owner\'s Floor Hurdle barrier and flat top platform', () => {

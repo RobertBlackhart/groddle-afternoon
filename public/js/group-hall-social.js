@@ -38,7 +38,7 @@ import { HALL_ROOM_DOOR_ID, hallRoomJob as machineRoomJob } from './group-hall-r
 import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=af2b10ed';
 import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=79a83af8';
 import { HALL_END_DOOR_SPEC, hallEndDoorAt, hallEndWalls } from './group-hall-style.js?v=d0fdbcb9';
-import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, placeFurniture, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=cb1fca1c';
+import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, placeFurniture, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=ab23214b';
 import { applyUpgrade, cleanHistory, cleanUpgradeId } from './furniture-upgrades.js?v=706fd4db';
 import { footOf } from './sprite-feet.js?v=ed5f7987';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=77427d57';
