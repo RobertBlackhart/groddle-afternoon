@@ -352,13 +352,13 @@ function showRoom(engine, info) {
 }
 
 /** The shelves as the site has them now: each bay's Books, names and counts. */
-async function readShelves(engine) {
+async function readShelves(engine, { catalog = false } = {}) {
   const job = lib?.job;
   const acc = account(engine);
   if (!job || !acc) return null;
   let data;
   try {
-    data = await acc.hallLibrary(job);
+    data = await acc.hallLibrary(job, { catalog });
   } catch (err) {
     say(engine, err?.message || LIBRARY_TEXT.failed);
     return null;
@@ -436,6 +436,7 @@ const CATALOG_CSS = `
 .note-view .catalog-info strong { font-size: var(--fs-lg); color: var(--c-sand-33); overflow-wrap: anywhere; }
 .note-view .catalog-meta { font-size: var(--fs-sm); color: var(--c-gold-59); font-style: italic; overflow-wrap: anywhere; }
 .note-view .catalog-blurb { font-size: var(--fs-sm); color: var(--c-sand-44b); overflow-wrap: anywhere; }
+.note-view .catalog-snippet { color: var(--c-sand-33); font-weight: 600; }
 .note-view .catalog-loc { display: inline-block; width: fit-content; font-size: var(--fs-xs, 12px); font-weight: 700; color: var(--c-umber-48b); background: var(--c-cream-91); border-radius: var(--radius-sm); padding: 2px 7px; margin-top: 2px; }
 .note-view .catalog-actions { display: flex; gap: var(--sp-2); align-items: center; margin-left: auto; flex: none; }
 .note-view .catalog-actions button { font: inherit; font-size: var(--fs-sm); border: 1px solid var(--c-gold-83); border-radius: var(--radius-md); padding: var(--sp-2) var(--sp-4); background: var(--surface-bright); color: var(--c-sand-33); cursor: pointer; }
@@ -466,7 +467,7 @@ function domEl(tag, attrs = {}, text = '') {
  */
 async function openCardCatalog(engine) {
   if (!lib || !cardCatalogEnabled(engine) || typeof document === 'undefined') return false;
-  const data = await readShelves(engine);
+  const data = await readShelves(engine, { catalog: true });
   if (!data || !lib) return false;
   ensureCatalogStyle();
   const groupName = lib.rows?.group?.name || lib.name;
@@ -559,14 +560,19 @@ async function openCardCatalog(engine) {
       if (entry.by) metaParts.push(`by ${entry.by}`);
       if (entry.pages) metaParts.push(HALL_BOOKS_TEXT.pages(entry.pages));
       if (metaParts.length) info.appendChild(domEl('span', { className: 'catalog-meta' }, metaParts.join(' · ')));
-      if (entry.blurb) info.appendChild(domEl('span', { className: 'catalog-blurb', 'data-catalog-blurb': entry.key }, entry.blurb));
+      if (entry.matchSnippet) {
+        const snippetText = entry.matchPage ? `Page ${entry.matchPage}: ${entry.matchSnippet}` : entry.matchSnippet;
+        info.appendChild(domEl('span', { className: 'catalog-blurb catalog-snippet', 'data-catalog-snippet': entry.key, 'data-catalog-match-page': String(entry.matchPage || 0) }, snippetText));
+      } else if (entry.blurb) {
+        info.appendChild(domEl('span', { className: 'catalog-blurb', 'data-catalog-blurb': entry.key }, entry.blurb));
+      }
       info.appendChild(domEl('span', { className: 'catalog-loc', 'data-catalog-loc': entry.key }, entry.location));
       main.appendChild(info);
       row.appendChild(main);
 
       const actions = domEl('div', { className: 'catalog-actions' });
       const readBtn = domEl('button', { type: 'button', className: 'is-primary', 'data-catalog-read': entry.key }, CARD_CATALOG_TEXT.read);
-      readBtn.addEventListener('click', () => readShelved(engine, entry.key));
+      readBtn.addEventListener('click', () => readShelved(engine, entry.key, { at: entry.matchPage || 0 }));
       const bayBtn = domEl('button', { type: 'button', 'data-catalog-open-bay': `${entry.bay}:${entry.key}` }, CARD_CATALOG_TEXT.inspectBay);
       bayBtn.addEventListener('click', () => openBay(engine, entry.bay));
       actions.appendChild(readBtn);
@@ -614,10 +620,10 @@ async function openBay(engine, bay, { note = '' } = {}) {
   return true;
 }
 
-async function readShelved(engine, key) {
+async function readShelved(engine, key, { at = 0 } = {}) {
   try {
     const book = bookFromSite(await account(engine).hallBook(key), Number(engine.query?.('realtimeClient')?.me?.id) || 0);
-    if (book) readBook(engine, book, { onClose: null });
+    if (book) readBook(engine, book, { at, onClose: null });
   } catch (err) {
     say(engine, err?.message || LIBRARY_TEXT.failed);
   }

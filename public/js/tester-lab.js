@@ -169,7 +169,7 @@ export const TESTER_LAB_PROTOTYPES = Object.freeze([
   Object.freeze({
     id: 'library-card-catalog',
     name: 'Group Library Card Catalog',
-    desc: 'Click any Group Library Card Catalog to search every book shelved in that Library by title, author, excerpt, or bay, and jump straight to reading it. Behind a Lab-only feature flag.',
+    desc: 'Click any Group Library Card Catalog to search every book shelved in that Library by title, author, page headings, text, or bay, and jump straight to reading it. Behind a Lab-only feature flag.',
     href: '/play/online/',
     action: 'library-card-catalog',
     tag: 'Lab Feature Flag',

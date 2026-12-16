@@ -6,7 +6,7 @@
  *
  * - Style 1 ('twin', Floor 1 default): Twin-Pod Bottletree (matching Int_sm_small_02.jpg)
  * - Style 2 ('stacked', Floor 2 default): Stacked 2-Story + Terraced Root Cavern (LCR17JPON8S1OR7 / Int_sm_med_01.jpg)
- * - Style 3 ('grand', Floor 3 default): Grand 3-Pod Multi-Level with ladder shaft porthole (Int_sm_med_02.jpg)
+ * - Style 3 ('grand', Floor 3 default): Grand 3-Pod Multi-Level (Int_sm_med_02.jpg)
  *
  * Built entirely from Tiny Speck's CC0 Firebog/Shimla Mirch sprites in `assets/decos/groddle/`.
  * Downstairs in every style opens onto a wide subterranean root-cellar cavern (`y = 855`)
@@ -43,7 +43,7 @@ export const BOG_STYLE_META = Object.freeze({
     name: 'Grand 3-Pod',
     shortName: 'Grand 3-Pod',
     floor: 3,
-    desc: 'Three rounded Bottletree pods tucked inside dark earth, joined by an inner ladder and a tall cellar shaft with a porthole view.',
+    desc: 'Three rounded Bottletree pods tucked inside dark earth, joined by an inner ladder and a tall ladder shaft down to the root cellar.',
     preview: 'linear-gradient(135deg, #5b3a1a 0%, #241b12 45%, #5b3a1a 60%, #1c1610 100%)',
   }),
 });
@@ -393,7 +393,7 @@ const STYLES = Object.freeze({
    *   down to lower-left wide pod (x 75..755, y 315..630, floorY 588) with blue rug and lantern.
    * - Upper-right wide pod (x 635..1355, y 30..350, floorY 304) joined seamlessly to upper-left pod across
    *   x = 615..670 (294 -> 304), holding exit door, wall shelf, green rug, wall switch, and the right-side
-   *   tall ladder shaft (x = 1240, y = 304..855) framed by the miniature submarine porthole window at (1181, 412)!
+   *   tall ladder shaft (x = 1240, y = 304..855) descending to the subterranean root cellar.
    */
   grand: Object.freeze({
     id: 'grand',
@@ -491,8 +491,7 @@ const STYLES = Object.freeze({
         ]),
       }),
     ]),
-    /** Signature miniature submarine porthole window framing the tall right ladder shaft. */
-    porthole: Object.freeze({ sprite: 'room_frame1a', x: 1181, y: 412, w: 118, h: 96 }),
+    porthole: null,
     cavePlats: Object.freeze([]),
     bottletreeTrunk: null,
     mounds: Object.freeze([
@@ -1095,8 +1094,7 @@ export function bogApartmentDoorSprite(engine, { textureFromUrl, decoUrl, anchor
  *   frame which stays in podsBack behind the overlapping right pod wood wall) in foreground above avatars,
  *   matching original Glitch GCR18H2DTFS17FB.json (z = 3).
  * - mounts EVERY floor hole's `ladder_int_hole_cover` + dark pod-floor underside apron for `style`
- *   (and Style 3's miniature submarine porthole rim framing the right ladder shaft) above the pod frames
- *   so the climbing avatar ALWAYS passes cleanly THROUGH every floor hole, never over it.
+ *   above the pod frames so the climbing avatar ALWAYS passes cleanly THROUGH every floor hole, never over it.
  */
 export function bogApartmentHoleForeground(engine, { textureFromUrl, decoUrl, isLoaded, onLoaded }, style = activeBogStyle) {
   const { PIXI } = engine;

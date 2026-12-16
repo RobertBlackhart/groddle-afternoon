@@ -593,8 +593,8 @@ export function createMinnAccount(opts = {}) {
      * card its bay; shelveHallBook takes { bay } (1-3; 2 and 3 once the Library is built);
      * nameHallBay(job, bay, name) (the administrator or an officer) answers { bays }.
      */
-    async hallLibrary(job) {
-      return buddyCall('Opening the bookcase', `hall-library/${encodeURIComponent(String(job))}`);
+    async hallLibrary(job, { catalog = false } = {}) {
+      return buddyCall('Opening the bookcase', `hall-library/${encodeURIComponent(String(job))}${catalog ? '?catalog=1' : ''}`);
     },
 
     async hallBook(key) {

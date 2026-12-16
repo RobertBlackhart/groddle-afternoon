@@ -27,7 +27,8 @@ function ownRows(engine) {
   const st = homesFeature._state?.();
   if (st?.scene?.room !== 'interior' || st.scene.construction || st.mode) return null;
   const roomX = st.scene?.background?.houseX || 0;
-  return (st.decor?.placed || []).filter((p) => isTrophyDecor(p.classTsid)).map((p) => ({ row: p, x: roomX + Number(p.x), y: Number(p.y) }));
+  const roomY = st.scene?.background?.houseY || 0;
+  return (st.decor?.placed || []).filter((p) => isTrophyDecor(p.classTsid)).map((p) => ({ row: p, x: roomX + Number(p.x), y: roomY + Number(p.y) }));
 }
 
 function clear(engine) {

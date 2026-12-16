@@ -158,6 +158,8 @@ export function libraryRows(data = {}) {
     pages: Math.max(0, Math.floor(Number(b.pages) || 0)),
     // #1385: short first-line blurb for the Card Catalog ('' when omitted by older payloads).
     blurb: String(b.blurb || '').trim(),
+    // #1422: full page headings & bodies when requested with ?catalog=1 for Card Catalog search.
+    pageTexts: Array.isArray(b.pageTexts) ? b.pageTexts.map((p) => ({ title: String(p?.title || ''), body: String(p?.body || '') })) : [],
     shelvedBy: person(b.shelvedBy),
     // I428: its cover colour (the site keeps it; blue when none).
     cover: bookCover(b.cover),

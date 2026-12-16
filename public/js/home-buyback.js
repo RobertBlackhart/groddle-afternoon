@@ -59,11 +59,10 @@ function keptPiece(row) {
   if (typeof row.plat === 'string' && row.plat) out.plat = cleanKey(row.plat);
   if (typeof row.upgradeId === 'string' && row.upgradeId) out.upgradeId = cleanKey(row.upgradeId);
   // The piece's own settings (js/home-decor.js normalizePlaced checks each again when the room loads):
-  // a Snap Frame's snap, a keepsake's lights, a Storage Display Box's price. What a piece holds is not
-  // kept (it went into the Moving Box).
+  // a Snap Frame's snap, a keepsake's lit state, a Storage Display Box's price. What a piece holds (and
+  // a Glitchmas Tree's String of Lights) is not kept (it went into the Moving Box).
   if (typeof row.snap === 'string' && row.snap) out.snap = String(row.snap).slice(0, 64);
   if (row.lit === true) out.lit = true;
-  if (row.strung === true) out.strung = true;
   copyLightSettings(row, out);
   // #1173: a Fireplace's fire, lit or out.
   copyFireSetting(row, out);
@@ -199,7 +198,6 @@ export function restoreBuybackRoom(room, kept) {
       item.z = p.z;
       if (p.snap) item.snap = p.snap;
       if (p.lit) item.lit = true;
-      if (p.strung) item.strung = true;
       copyLightSettings(p, item);
       copyFireSetting(p, item);
       if (p.price) item.price = p.price;

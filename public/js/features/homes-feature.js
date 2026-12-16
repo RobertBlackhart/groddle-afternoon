@@ -182,6 +182,7 @@ import {
   screenAngleLabel,
   SEGMENT_W,
   restackFurniture,
+  riders,
   setHomeTexture,
   setQuietDecor,
   snapPlacement,
@@ -7712,9 +7713,19 @@ function runFurnitureAction(engine, action, arg) {
     // Ticket 51 (bag_furniture_sdb.js canPickup 872): a box with currants on it (online, the site's) stays put too.
     const income = houseFloorHere() === 0 && placedItem(decor, id)?.classTsid === 'bag_furniture_sdb' ? Number(engine.query?.('storagePickupIncome', id, engine)) || 0 : 0;
     const held = income > 0 ? storagePickupLock(placedItem(decor, id), { income }) : '';
-    result = door && !door.ok ? { ok: false, reason: 'door', msg: door.msg }
-      : typeof sale === 'string' && sale ? { ok: false, reason: 'sale', msg: sale }
-        : held ? { ok: false, reason: 'not_empty', msg: held } : pickUpFurniture(decor, id);
+    // #1425: picking up a strung Glitchmas Tree returns its String of Lights to the pack; refuse if the pack has no room.
+    const rootPiece = placedItem(decor, id);
+    const strungCount = rootPiece
+      ? [rootPiece, ...riders(decor, id)].filter((row) => row.classTsid === KEEPSAKE_CLASS && row.strung === true).length
+      : 0;
+    const lightsRoom = strungCount > 0 ? engine.query?.('packRoom', STRING_CLASS, strungCount, engine) : Infinity;
+    if (strungCount > 0 && Number.isFinite(lightsRoom) && lightsRoom < strungCount && !(door && !door.ok) && !(typeof sale === 'string' && sale) && !held) {
+      result = { ok: false, reason: 'pack', msg: 'Your pack is full. Make room for the String of Lights before picking up the Glitchmas Tree.' };
+    } else {
+      result = door && !door.ok ? { ok: false, reason: 'door', msg: door.msg }
+        : typeof sale === 'string' && sale ? { ok: false, reason: 'sale', msg: sale }
+          : held ? { ok: false, reason: 'not_empty', msg: held } : pickUpFurniture(decor, id);
+    }
     if (result.ok && door?.role === 'pending') {
       // A Door picked up before its project started takes the project with it.
       const jobId = doorJobId(floors);
@@ -7724,8 +7735,22 @@ function runFurnitureAction(engine, action, arg) {
       setTimeout(() => engine.refreshHomeScene?.(), 0);
     }
     if (result.ok) {
+      if (result.strings > 0) {
+        ensureItem(STRING_CLASS, { ...STRING_ITEM, tags: [...STRING_ITEM.tags] });
+        addItem(engine.inv, STRING_CLASS, result.strings);
+        engine.refreshPack?.();
+        engine.updateHud?.();
+      }
       selected = null;
-      engine.pushActivity(`You picked up the ${result.pieces.map((p) => pieceLabel(p, furnitureDef(p.classTsid).label)).join(', ')}. It went into your furniture storage.`);
+      const pickedNames = result.pieces.map((p) => pieceLabel(p, furnitureDef(p.classTsid).label)).join(', ');
+      if (result.strings > 0) {
+        const lightsLabel = result.strings === 1 ? 'the String of Lights' : `${result.strings} Strings of Lights`;
+        const msg = `You picked up the ${pickedNames} and returned ${lightsLabel} to your pack.`;
+        engine.pushActivity(msg);
+        engine.toast?.(msg);
+      } else {
+        engine.pushActivity(`You picked up the ${pickedNames}. It went into your furniture storage.`);
+      }
     }
   } else if (action === 'deposit') {
     const n = engine.inv[arg] || 1;
@@ -14746,9 +14771,15 @@ function liftApartmentDecor(state, copy = wholeStacks) {
       stacks.push(...copy([row.display]));
       stackCensus([row.display], leaving);
     }
+    if (row.classTsid === KEEPSAKE_CLASS && row.strung === true) {
+      const stringStack = { classTsid: STRING_CLASS, count: 1 };
+      stacks.push(...copy([stringStack]));
+      stackCensus([stringStack], leaving);
+    }
     for (const t of Array.isArray(row.trophies) ? row.trophies : []) if (t) trophies[t] = (trophies[t] || 0) + 1;
     delete row.contents;
     delete row.display;
+    delete row.strung;
     delete row.trophies;
   }
   let pieces = 0;
@@ -17484,6 +17515,12 @@ export const homesFeature = {
   /** QA / tests. */
   _state() {
     return { buyback, decor, houseDecor, towerDecor, aptDecor, aptAt, aptCult, bogCult, treeDecor, treeCult, treeAt, floors, cult, backCult, yardStyle, savedHouseX, savedStreetHouseX, rockFlags, rockTarget, mode, placing, selected, scene, houseVisits };
+  },
+  _runFurnitureAction(engine, action, arg) {
+    return runFurnitureAction(engine, action, arg);
+  },
+  _setMode(engine, next) {
+    setMode(engine, next);
   },
 
   /**

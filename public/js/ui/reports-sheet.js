@@ -208,6 +208,8 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
   // The pictures still to start once the form has painted.
   let queued = new Set();
   let round = 0;
+  // #1423: whether a new-report draft is active (cleared on Send or Back).
+  let draftNew = false;
   // Ticket 73: the wait for a pause in typing before the picture with the UI is drawn.
   let idleTimer = null;
   // The preview's addresses this report (blob: URLs of its pictures, so Open in a new tab works), by picture.
@@ -717,6 +719,13 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
   /** Every picture still waiting anywhere (their previews and rings stay). */
   const allWaiting = () => [...held, ...loose, ...[...formPics.values()].flat()];
 
+  /** #1423: whether the new report has work to keep (marks, words, or its own waiting pictures; not loose ones). */
+  function hasNewDraft() {
+    if (!draftNew || (!shots.ui && !shots.world)) return false;
+    const savedHeld = formKey === 'new' ? held.length : (formPics.get('new')?.length || 0);
+    return marks.count(shots.ui) > 0 || marks.count(shots.world) > 0 || text.value.trim() !== '' || savedHeld > 0;
+  }
+
   /** R75: the form shown changed: its own pictures back, the last one's put by, and any loose ones join it. */
   function useForm(key) {
     if (key !== formKey) {
@@ -820,6 +829,12 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
     if (!takeOnPurpose || state !== 'open') return;
     // The words typed so far stay in their boxes (neither is cleared until it is sent).
     const back = view === 'thread' && ticket ? ticket.id : 0;
+    // #1423: leaving for another shot with only the world picture ready: drop the pending UI overlay
+    // so returning from another room does not composite the new room's DOM over the old room's canvas.
+    if (view === 'new' && queued.has('ui') && shots.world && !shots.ui) {
+      queued.delete('ui');
+      wantUi = false;
+    }
     // R75: the picture joins the form the window comes back to.
     takingFor = formKey;
     close();
@@ -1096,6 +1111,7 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
 
   /** A new report's pictures: the world at once (a quick copy of the canvas); the UI one after a pause in typing, or at Send. */
   function newPictures() {
+    draftNew = true;
     round += 1;
     stopIdle();
     marks.keepOnly(allWaiting());
@@ -1150,10 +1166,12 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
     }
     say('');
     if (which === 'new') {
+      // #1423: check before show('new') so loose Shift+R pictures do not mark an empty form as a draft.
+      const keepDraft = keep || hasNewDraft();
       show('new');
       sendBtn.disabled = false;
-      // Back from Take a picture: the form's own picture stays as it was (a new one only for a new form).
-      if (keep && round > 0) { drawPicture(); idleUi(); } else newPictures();
+      // Back from Take a picture or resuming an active draft: keep the form's own picture and marks.
+      if (keepDraft && round > 0) { drawPicture(); idleUi(); } else newPictures();
       setTimeout(() => text.focus(), 0);
     } else {
       show('list');
@@ -1189,6 +1207,19 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
     closePicture();
     // R75: going Back closes the form, and its pictures go with it.
     if (formKey && held.length) hold(null);
+    // #1423: backing out of a new report discards its draft picture, marks and pending capture.
+    if (view === 'new') {
+      draftNew = false;
+      shot = null;
+      leadPic = null;
+      round += 1;
+      stopIdle();
+      marks.keepOnly(allWaiting());
+      releasePreview();
+      shots = { ui: null, world: null };
+      jobs = { ui: null, world: null };
+      queued = new Set();
+    }
     show('list');
     drawList();
     say(listMeta());
@@ -1236,7 +1267,9 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
       const sentWords = kept.length ? partWords(r, urls.length, kept.length) : (without ? (urls.length > 1 ? P.sentWithout : T.sentNoPicture) : T.sent) + stillWaiting;
       if (held.length && !without) hold(null);
       if (kept.length && r?.id) formPics.set(`reply:${r.id}`, kept);
+      draftNew = false;
       shot = null;
+      leadPic = null;
       round += 1;
       stopIdle();
       marks.keepOnly(allWaiting());
@@ -1647,6 +1680,7 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
     get room() { return room(); },
     get state() { return state; },
     get view() { return view; },
+    get hasDraft() { return hasNewDraft(); },
     get unread() { return unread; },
     /** REPORTSMENU: a row's menu (QA): open(id, { at, keys }), close(), ticket(). */
     rowMenu,

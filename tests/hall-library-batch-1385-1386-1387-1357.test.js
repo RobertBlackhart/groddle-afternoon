@@ -63,10 +63,12 @@ import {
   buildCardCatalogIndex,
   cardCatalogEnabled,
   cardCatalogFlagOn,
+  matchSnippet,
   searchCardCatalog,
   setCardCatalogFlag,
   shelfRowForIndex,
 } from '../public/js/library-card-catalog.js?v=362d76ef';
+import { libraryRows } from '../public/js/group-hall-books.js?v=c0f0b4cd';
 import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=ffc4509b';
 import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=b33239c3';
 import { demoAccount } from '../public/js/features/hall-books-feature.js?v=614a6261';
@@ -231,6 +233,7 @@ describe('#1357: Hall tabletop items, Hopper hint, and Member Notes on Bulletin 
     globalThis.PIXI = fakePixi;
     globalThis.window = { addEventListener() {}, removeEventListener() {} };
     globalThis.document = {
+      baseURI: 'http://localhost/',
       createElement: (tag) => {
         const el = new FakeEl(tag);
         made.push(el);
@@ -427,6 +430,7 @@ describe('#1385: Local Group Library Card Catalog behind Testers\' Lab feature f
     const made = [];
     globalThis.PIXI = fakePixi;
     globalThis.document = {
+      baseURI: 'http://localhost/',
       createElement: (tag) => {
         const el = new FakeEl(tag);
         made.push(el);
@@ -504,13 +508,237 @@ describe('#1385: Local Group Library Card Catalog behind Testers\' Lab feature f
       globalThis.PIXI = savedPixi;
     }
   });
+
+  it('#1422: indexes and searches all book page headings and body text, ranking headings above body and returning snippets + page numbers', () => {
+    const constitutionPages = [
+      { title: 'Preamble', body: 'We the members of the Greater Groddle Historical Society gather to preserve Ur.' },
+      { title: 'ARTICLE 2. MEMBERSHIP', body: 'Any citizen of Groddle may apply for membership.' },
+      { title: 'ARTICLE 3. DUES', body: 'Annual dues are paid in currants at the Hall.' },
+      { title: 'ARTICLE 4. ORGANIZATION', body: 'The society shall be governed by a council of five archivists.' },
+      { title: 'ARTICLE 5. AMENDMENTS', body: 'Amendments to these bylaws require a two-thirds vote of all active archivists present.' },
+    ];
+    const commentaryPages = [
+      { title: 'Introduction', body: 'A brief review of local club charters.' },
+      { title: 'Commentary', body: 'Many societies model their council after the Article 4 organization rules in Groddle.' },
+    ];
+
+    // libraryRows preserves pageTexts when present and defaults to [] when absent.
+    const normalized = libraryRows({
+      group: { id: 9, name: 'Greater Groddle Historical Society' },
+      capacity: 60,
+      books: [
+        {
+          key: '0000000000000010',
+          title: 'Constitution of the Greater Groddle Historical Society',
+          authors: [{ id: 2, name: 'Mabbie Grendel' }],
+          pages: constitutionPages.length,
+          blurb: constitutionPages[0].body,
+          pageTexts: constitutionPages,
+          bay: 1,
+          cover: 'navy',
+        },
+        {
+          key: '0000000000000011',
+          title: 'A Commentary on Club Charters',
+          authors: [{ id: 3, name: 'Tinker Pot' }],
+          pages: commentaryPages.length,
+          blurb: commentaryPages[0].body,
+          pageTexts: commentaryPages,
+          bay: 2,
+          cover: 'forest',
+        },
+        {
+          key: '0000000000000012',
+          title: 'Legacy Book Without PageTexts',
+          authors: [{ id: 3, name: 'Tinker Pot' }],
+          pages: 1,
+          blurb: 'Older cached payload.',
+          bay: 1,
+        },
+      ],
+    });
+    assert.equal(normalized.books[0].pageTexts.length, 5);
+    assert.equal(normalized.books[2].pageTexts.length, 0);
+
+    const bays = [
+      { bay: 1, name: 'Charters', label: 'Charters', count: 2 },
+      { bay: 2, name: 'Essays', label: 'Essays', count: 1 },
+    ];
+    const index = buildCardCatalogIndex(normalized, bays);
+    assert.equal(index[0].pageTexts[3].page, 4);
+    assert.equal(index[0].pageTexts[3].title, 'ARTICLE 4. ORGANIZATION');
+
+    // Also supports raw `pages` array fallback when passed directly in tests.
+    const rawFallbackIndex = buildCardCatalogIndex({
+      books: [{ key: '0000000000000019', title: 'Raw Pages Book', by: 'Ada', pages: constitutionPages, bay: 1 }],
+    }, bays);
+    assert.equal(rawFallbackIndex[0].pageTexts.length, 5);
+    assert.equal(rawFallbackIndex[0].pages, 5);
+
+    // Search with exact punctuation/casing: heading match (Constitution, rank 4) beats body-only match (Commentary, rank 5) despite alphabetical order!
+    const exactRes = searchCardCatalog(index, 'ARTICLE 4. ORGANIZATION');
+    assert.equal(exactRes.length, 2);
+    assert.equal(exactRes[0].key, '0000000000000010', 'Heading match ranks ahead of body-only match');
+    assert.equal(exactRes[0].matchPage, 4);
+    assert.ok(exactRes[0].matchSnippet.includes('ARTICLE 4. ORGANIZATION'));
+    assert.equal(exactRes[1].key, '0000000000000011');
+    assert.equal(exactRes[1].matchPage, 2);
+    assert.ok(exactRes[1].matchSnippet.includes('Article 4 organization'));
+
+    // Case-insensitive and punctuation-free search matches identically.
+    const looseRes = searchCardCatalog(index, 'article 4 organization');
+    assert.equal(looseRes[0].key, '0000000000000010');
+    assert.equal(looseRes[0].matchPage, 4);
+    assert.ok(looseRes[0].matchSnippet.includes('ARTICLE 4. ORGANIZATION'));
+
+    // Page 5 body clause search returns matchPage 5 and body snippet.
+    const bodyRes = searchCardCatalog(index, 'two-thirds vote');
+    assert.equal(bodyRes.length, 1);
+    assert.equal(bodyRes[0].key, '0000000000000010');
+    assert.equal(bodyRes[0].matchPage, 5);
+    assert.ok(bodyRes[0].matchSnippet.includes('two-thirds vote'));
+
+    // matchSnippet trims long lines around the match within maxChars and returns null when absent.
+    const longEntry = {
+      pageTexts: [{
+        page: 3,
+        title: 'Long Chapter',
+        body: `${'Background preamble words here. '.repeat(8)}Special clause: ARTICLE 4. ORGANIZATION applies to every guild member.`,
+      }],
+    };
+    const trimmed = matchSnippet(longEntry, 'ARTICLE 4. ORGANIZATION', 70);
+    assert.ok(trimmed);
+    assert.equal(trimmed.page, 3);
+    assert.ok(trimmed.text.length <= 70, `snippet capped at 70 chars (got ${trimmed.text.length})`);
+    assert.ok(trimmed.text.includes('ARTICLE 4. ORGANIZATION'));
+    assert.equal(matchSnippet(longEntry, 'unmatched phrase'), null);
+  });
+
+  it('#1422: Card Catalog modal passes { catalog: true }, renders Page N snippet, and clicking Read jumps directly to the matching page', async () => {
+    const savedDoc = globalThis.document;
+    const savedPixi = globalThis.PIXI;
+    const made = [];
+    globalThis.PIXI = fakePixi;
+    globalThis.document = {
+      baseURI: 'http://localhost/',
+      createElement: (tag) => {
+        const el = new FakeEl(tag);
+        made.push(el);
+        return el;
+      },
+      getElementById: () => null,
+      querySelector: () => null,
+      head: { appendChild() {}, append() {} },
+      body: { appendChild() {}, append() {} },
+      addEventListener() {},
+      removeEventListener() {},
+    };
+    try {
+      globalThis.GRODDLE_MP_BOOT = { testerLab: true, testerPoints: 150, admin: false };
+      setCardCatalogFlag(true);
+      const author = { id: 2, name: 'Mabbie Grendel' };
+      const constitutionPages = [
+        { title: 'Preamble', body: 'We the members of the Greater Groddle Historical Society gather to preserve Ur.', author },
+        { title: 'ARTICLE 2. MEMBERSHIP', body: 'Membership is open to all Groddle citizens.', author },
+        { title: 'ARTICLE 3. DUES', body: 'Dues are paid in currants.', author },
+        { title: 'ARTICLE 4. ORGANIZATION', body: 'The society shall be governed by a council of five archivists.', author },
+        { title: 'ARTICLE 5. AMENDMENTS', body: 'Amendments require a two-thirds vote.', author },
+      ];
+      const bookKey = '0000000000000042';
+      const hallLibraryCalls = [];
+      const acc = {
+        async hallLibrary(job, opts = {}) {
+          hallLibraryCalls.push({ job, opts });
+          const withText = Boolean(opts?.catalog);
+          return {
+            group: { id: 9, name: 'Greater Groddle Historical Society' },
+            admin: false,
+            officer: false,
+            capacity: 60,
+            bays: [{ bay: 1, name: 'Charters', count: 1 }, { bay: 2, name: '', count: 0 }, { bay: 3, name: '', count: 0 }],
+            books: [{
+              key: bookKey,
+              title: 'Constitution of the Greater Groddle Historical Society',
+              authors: [author],
+              pages: constitutionPages.length,
+              blurb: constitutionPages[0].body,
+              shelvedBy: author,
+              cover: 'navy',
+              bay: 1,
+              ...(withText ? { pageTexts: constitutionPages.map((p) => ({ title: p.title, body: p.body })) } : {}),
+            }],
+            log: [],
+          };
+        },
+        async hallBook(key) {
+          assert.equal(key, bookKey);
+          return {
+            key: bookKey,
+            title: 'Constitution of the Greater Groddle Historical Society',
+            authors: [author],
+            pages: constitutionPages,
+            shelvedBy: author,
+            cover: 'navy',
+            bay: 1,
+          };
+        },
+      };
+      const engine = {
+        mode: 'multiplayer',
+        PIXI: fakePixi,
+        entityLayer: new Display(),
+        streetTsid: 'HALLLIB_692',
+        param: () => '',
+        setData() {},
+        toast() {},
+        register: (t) => t,
+        unregister() {},
+        query: (hook) => (hook === 'hallBooksAccount' ? acc : null),
+      };
+
+      hallLibraryFeature._reset();
+      hallLibraryFeature.hallLibraryShown({ job: '692', group: 9, name: 'Greater Groddle Historical Society', background: null }, engine);
+      await new Promise((r) => setTimeout(r, 15));
+
+      const opened = await hallLibraryFeature._api(engine).openCardCatalog();
+      assert.equal(opened, true);
+      assert.equal(hallLibraryCalls.at(-1)?.opts?.catalog, true, 'openCardCatalog passes { catalog: true } to hallLibrary');
+
+      const modal = made.find((n) => n.attrs['data-hall-card-catalog'] === '692');
+      assert.ok(modal);
+      const input = modal.all().find((n) => n.attrs['data-catalog-search'] === '');
+      input.value = 'ARTICLE 4. ORGANIZATION';
+      input.fire('input');
+
+      const snippetEl = modal.all().find((n) => n.attrs['data-catalog-snippet'] === bookKey);
+      assert.ok(snippetEl, 'Matching page snippet element rendered');
+      assert.equal(snippetEl.textContent, 'Page 4: ARTICLE 4. ORGANIZATION');
+
+      // Clicking Read opens the book reader directly to leaf 4 (Page 4)!
+      const readBtn = modal.all().find((n) => n.attrs['data-catalog-read'] === bookKey);
+      assert.ok(readBtn);
+      readBtn.fire('click');
+      await new Promise((r) => setTimeout(r, 25));
+
+      const reader = made.find((n) => n.dataset?.bookLeaf === '4');
+      assert.ok(reader, 'Book reader opened directly to Page 4 (leaf index 4)');
+      assert.ok(reader.all().some((n) => n.textContent === 'ARTICLE 4. ORGANIZATION'), 'Page 4 heading displayed in reader');
+
+      closeNoteView({ silent: true });
+      hallLibraryFeature._reset();
+    } finally {
+      globalThis.document = savedDoc;
+      globalThis.PIXI = savedPixi;
+    }
+  });
 });
 
-describe('PHP pure checks (HallSocial::cleanBoardNote & HallLibrary::blurb)', () => {
-  it('validates HallSocial::cleanBoardNote and HallLibrary::blurb in PHP', { skip: !HAS_SITE && 'no site checkout' }, () => {
+describe('PHP pure checks (HallSocial::cleanBoardNote & HallLibrary::blurb / pageTexts / card)', () => {
+  it('validates HallSocial::cleanBoardNote, HallLibrary::blurb, HallLibrary::pageTexts, and HallLibrary::card in PHP', { skip: !HAS_SITE && 'no site checkout' }, () => {
     const script = `<?php
 require ${JSON.stringify(join(SITE_DIR, 'src/WordFilter.php'))};
 require ${JSON.stringify(join(SITE_DIR, 'src/LedgerGift.php'))};
+require ${JSON.stringify(join(SITE_DIR, 'src/SaveShape.php'))};
 require ${JSON.stringify(join(SITE_DIR, 'src/HallSocial.php'))};
 require ${JSON.stringify(join(SITE_DIR, 'src/HallLibrary.php'))};
 use Groddle\\Minn\\HallSocial;
@@ -524,6 +752,40 @@ $pages = json_encode([['title' => 'Ch 1', 'body' => "\\n  First line of story.\\
 assert(HallLibrary::blurb($pages) === "First line of story.");
 assert(HallLibrary::blurb(json_encode([['title' => 'Fallback Title', 'body' => '']])) === "Fallback Title");
 assert(mb_strlen(HallLibrary::blurb(json_encode([['title' => 'T', 'body' => str_repeat('x', 200)]]))) === 120);
+
+// #1422: pageTexts slices to HallLibrary::PAGES (10) and extracts title + body.
+$twelve = [];
+for ($i = 1; $i <= 12; $i++) {
+    $twelve[] = ['title' => "ARTICLE {$i}. SECTION", 'body' => "Body of page {$i}", 'author' => 2];
+}
+$pt = HallLibrary::pageTexts(json_encode($twelve));
+assert(count($pt) === HallLibrary::PAGES);
+assert($pt[3] === ['title' => 'ARTICLE 4. SECTION', 'body' => 'Body of page 4']);
+assert(HallLibrary::pageTexts('not-json') === []);
+assert(HallLibrary::pageTexts([['title' => 'Only Heading']]) === [['title' => 'Only Heading', 'body' => '']]);
+
+// #1422: card($r, $names, $withText) includes pageTexts iff $withText === true.
+$row = [
+    'book_key' => '0000000000000042',
+    'title' => 'Constitution of the Greater Groddle Historical Society',
+    'authors' => '2',
+    'page_count' => 10,
+    'pages' => json_encode($twelve),
+    'poster_id' => 2,
+    'shelved_at' => '2026-12-16 12:00:00',
+    'cover' => 'navy',
+    'bay' => 1,
+];
+$names = [2 => 'Mabbie Grendel'];
+$cardPlain = HallLibrary::card($row, $names, false);
+assert(!array_key_exists('pageTexts', $cardPlain));
+assert($cardPlain['title'] === 'Constitution of the Greater Groddle Historical Society');
+assert($cardPlain['blurb'] === 'Body of page 1');
+
+$cardCatalog = HallLibrary::card($row, $names, true);
+assert(array_key_exists('pageTexts', $cardCatalog));
+assert(count($cardCatalog['pageTexts']) === HallLibrary::PAGES);
+assert($cardCatalog['pageTexts'][3]['title'] === 'ARTICLE 4. SECTION');
 echo "OK";
 `;
     const out = execFileSync(PHP, ['-d', 'zend.assertions=1', '-d', 'assert.exception=1'], { input: script, encoding: 'utf8' });

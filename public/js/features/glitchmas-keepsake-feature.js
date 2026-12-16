@@ -91,7 +91,7 @@ function treesHere(engine) {
     .map((row) => {
       const view = views?.get(row.id);
       if (!view || view.destroyed) return null;
-      return { row, view, x: (view.parent?.x || 0) + view.x, y: view.y };
+      return { row, view, x: (view.parent?.x || 0) + view.x, y: (view.parent?.y || 0) + view.y };
     })
     .filter(Boolean);
 }
@@ -120,7 +120,7 @@ function hallTreesHere(engine) {
   if (!h) return [];
   return (h.pieces || [])
     .filter((p) => p?.item?.classTsid === KEEPSAKE_CLASS && p.box && !p.box.destroyed)
-    .map(({ item, box }) => ({ row: item, view: box, x: (box.parent?.x || 0) + box.x, y: box.y }));
+    .map(({ item, box }) => ({ row: item, view: box, x: (box.parent?.x || 0) + box.x, y: (box.parent?.y || 0) + box.y }));
 }
 
 /** The lit keepsakes of the house you visit, on show here. */
@@ -128,7 +128,7 @@ function visitTreesHere(engine) {
   if (!visit || visit.tsid !== engine?.streetTsid) return [];
   return (visit.pieces || [])
     .filter((p) => (keepsakeLit(p?.item) || keepsakeStrung(p?.item)) && p.box && !p.box.destroyed)
-    .map(({ item, box }) => ({ row: item, view: box, x: (box.parent?.x || 0) + box.x, y: box.y }));
+    .map(({ item, box }) => ({ row: item, view: box, x: (box.parent?.x || 0) + box.x, y: (box.parent?.y || 0) + box.y }));
 }
 
 function clearDrawn(engine) {
@@ -425,7 +425,8 @@ export function packStringPlan(engine) {
     const free = trees.filter(({ row }) => !keepsakeStrung(row));
     if (!free.length) return { why: 'strung' };
     const px = Number(engine.player?.x) || 0;
-    return { tree: free.reduce((a, b) => (Math.abs(b.x - px) < Math.abs(a.x - px) ? b : a)) };
+    const py = Number(engine.player?.y) || 0;
+    return { tree: free.reduce((a, b) => (Math.hypot(b.x - px, b.y - py) < Math.hypot(a.x - px, a.y - py) ? b : a)) };
   }
   const h = activeHall(engine);
   if (h) {
@@ -436,7 +437,8 @@ export function packStringPlan(engine) {
     const free = trees.filter(({ row }) => !keepsakeStrung(row));
     if (!free.length) return { why: 'strung' };
     const px = Number(engine.player?.x) || 0;
-    return { tree: free.reduce((a, b) => (Math.abs(b.x - px) < Math.abs(a.x - px) ? b : a)), hall: true };
+    const py = Number(engine.player?.y) || 0;
+    return { tree: free.reduce((a, b) => (Math.hypot(b.x - px, b.y - py) < Math.hypot(a.x - px, a.y - py) ? b : a)), hall: true };
   }
   const st = homesFeature._state?.();
   const placed = st?.decor?.placed || [];

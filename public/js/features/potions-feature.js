@@ -1292,11 +1292,11 @@ function homeRugs() {
   try {
     s = homesFeature._state?.();
   } catch {
-    return { rugs: [], layerX: 0, views: null };
+    return { rugs: [], layerX: 0, layerY: 0, views: null };
   }
-  if (!s?.scene || s.scene.room !== 'interior' || s.mode === 'decorate') return { rugs: [], layerX: 0, views: null };
+  if (!s?.scene || s.scene.room !== 'interior' || s.mode === 'decorate') return { rugs: [], layerX: 0, layerY: 0, views: null };
   const rugs = (s.decor?.placed || []).filter((row) => row.classTsid === RUG_MUNCH.classTsid);
-  return { rugs, layerX: Number(s.scene.furnitureLayer?.x) || 0, views: s.scene.furnitureViews || null };
+  return { rugs, layerX: Number(s.scene.furnitureLayer?.x) || 0, layerY: Number(s.scene.furnitureLayer?.y) || 0, views: s.scene.furnitureViews || null };
 }
 
 function dropRugTargets(engine) {
@@ -1311,9 +1311,16 @@ function rugWorldX(row, layerX, views) {
   return layerX + row.x;
 }
 
+/** The drawn Rug's world y: its view in the furniture layer, or the layer's y plus its room y. */
+function rugWorldY(row, layerY, views) {
+  const view = views?.get?.(row.id);
+  if (view && !view.destroyed && view.parent) return (Number(view.parent.y) || 0) + view.y;
+  return layerY + row.y;
+}
+
 function syncRugs(engine) {
-  const { rugs, layerX, views } = homeRugs();
-  const key = `${Math.round(layerX)}|` + rugs.map((r) => `${r.id}@${Math.round(r.x)},${Math.round(r.y)}`).join(';');
+  const { rugs, layerX, layerY, views } = homeRugs();
+  const key = `${Math.round(layerX)},${Math.round(layerY)}|` + rugs.map((r) => `${r.id}@${Math.round(r.x)},${Math.round(r.y)}`).join(';');
   if (key === syncRugs.key && rugTargets.every((t) => t.sprite && !t.sprite.destroyed)) return;
   syncRugs.key = key;
   dropRugTargets(engine);
@@ -1326,7 +1333,7 @@ function syncRugs(engine) {
     const spr = new PIXI.Sprite(PIXI.Texture.EMPTY);
     anchorBottomCentre(spr, 'shape');
     spr.x = rugWorldX(row, layerX, views);
-    spr.y = row.y;
+    spr.y = rugWorldY(row, layerY, views);
     spr._worldHitW = w;
     spr._worldHitH = Math.max(h, 40);
     spr.rimArt = () => homesFeature._state?.()?.scene?.furnitureViews?.get(row.id)?.art || null;

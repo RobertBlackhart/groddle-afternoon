@@ -163,11 +163,11 @@ describe('#1414 (b): Bog Apartment dark pod joining walls/frames render in foreg
   const cases = [
     { style: 'twin', lot: 101, fgFrames: ['bog-pod-frame-right'], bgFrames: ['bog-pod-frame-left'], hasPorthole: false },
     { style: 'stacked', lot: 201, fgFrames: ['bog-pod-frame-upper', 'bog-pod-frame-lower'], bgFrames: [], hasPorthole: false },
-    { style: 'grand', lot: 303, fgFrames: ['bog-pod-frame-upperLeft', 'bog-pod-frame-lowerLeft', 'bog-pod-frame-upperRight'], bgFrames: [], hasPorthole: true },
+    { style: 'grand', lot: 303, fgFrames: ['bog-pod-frame-upperLeft', 'bog-pod-frame-lowerLeft', 'bog-pod-frame-upperRight'], bgFrames: [], hasPorthole: false },
   ];
 
   for (const c of cases) {
-    it(`${c.style}: mounts foreground pod frames at zIndex 0 under aprons (5), covers (6), porthole (7) with pointer pass-through for owner and visitor`, () => {
+    it(`${c.style}: mounts foreground pod frames at zIndex 0 under aprons (5) and covers (6) with no floating porthole and pointer pass-through for owner and visitor`, () => {
       // 1. Owner scene
       const ownerEng = homeEngine();
       homesFeature.restore(

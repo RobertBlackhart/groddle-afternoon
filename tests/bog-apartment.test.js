@@ -283,7 +283,7 @@ describe('All 3 Bog Apartment styles: geometry, ladders, floor-hole masks, and l
     const stackedPlats = bogApartmentFloorLines('stacked').filter((f) => f.id.startsWith('bog-stacked-plat-')).map((f) => f.y1);
     assert.deepEqual(stackedPlats, [532, 652, 728], 'stacked cavern has 3 jumpable terraced cave platforms');
     assert.ok(bogApartmentFloorLines('grand').some((f) => f.id === 'bog-grand-threshold' && f.y1 === 294 && f.y2 === 304));
-    assert.ok(bogStyleSpec('grand').porthole, 'grand layout has signature submarine porthole window on ladder shaft');
+    assert.equal(bogStyleSpec('grand').porthole, null, 'grand layout has no floating porthole frame over the cellar ladder shaft');
   });
 
   it('has NO outdoor balcony and never triggers balcony-jump from inside Froughtful Villa', () => {
@@ -377,7 +377,7 @@ describe('Owner dispatch across all 3 styles, Decorate Layout tab, save/restore,
     const cases = [
       { lot: 101, style: 'twin', walls: 1, holes: 1, hasPorthole: false },
       { lot: 201, style: 'stacked', walls: 1, holes: 2, hasPorthole: false },
-      { lot: 303, style: 'grand', walls: 2, holes: 2, hasPorthole: true },
+      { lot: 303, style: 'grand', walls: 2, holes: 2, hasPorthole: false },
     ];
     for (const c of cases) {
       const eng = homeEngine();

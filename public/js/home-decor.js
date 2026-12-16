@@ -2218,7 +2218,13 @@ export function pickUpFurniture(state, id) {
       state.styles[row.classTsid] = styles;
     }
   }
-  return { ok: true, lifted: lifted.map((row) => row.classTsid), pieces: lifted.map((row) => ({ classTsid: row.classTsid, upgradeId: row.upgradeId || '' })) };
+  const strings = lifted.filter((row) => row.classTsid === KEEPSAKE_CLASS && row.strung === true).length;
+  return {
+    ok: true,
+    lifted: lifted.map((row) => row.classTsid),
+    pieces: lifted.map((row) => ({ classTsid: row.classTsid, upgradeId: row.upgradeId || '', ...(row.strung === true ? { strung: true } : {}) })),
+    strings,
+  };
 }
 
 /**

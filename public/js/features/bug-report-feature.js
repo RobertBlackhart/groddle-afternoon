@@ -1411,7 +1411,18 @@ function createSession(engine, errors) {
 
   // The shell's centred size, like Mail: it hands focus back to the icon when it closes.
   engine.panelShell?.add?.({ id: 'bug-report-panel', kind: 'center', close: () => sheet.close() });
-  btn.addEventListener('click', () => (sheet.state === 'closed' ? sheet.open('list') : sheet.close()));
+  btn.addEventListener('click', () => {
+    if (shutter) {
+      shutter.cancel();
+      return;
+    }
+    if (sheet.state === 'closed') {
+      if (sheet.hasDraft && sheet.view === 'new') sheet.open('new', { keep: true });
+      else sheet.open('list');
+      return;
+    }
+    sheet.close();
+  });
 
 
   async function poll() {
@@ -1436,7 +1447,7 @@ function createSession(engine, errors) {
   openLinked();
   globalThis.addEventListener?.('hashchange', openLinked);
 
-  return { ...sheet, takeNow, holdNow, get shutter() { return Boolean(shutter); }, get held() { return sheet.held; }, get pictures() { return sheet.pictures; }, get room() { return sheet.room; }, stop: () => { clearInterval(timer); }, get state() { return sheet.state; }, get view() { return sheet.view; }, get unread() { return sheet.unread; } };
+  return { ...sheet, takeNow, holdNow, get shutter() { return Boolean(shutter); }, get held() { return sheet.held; }, get pictures() { return sheet.pictures; }, get room() { return sheet.room; }, stop: () => { clearInterval(timer); }, get state() { return sheet.state; }, get view() { return sheet.view; }, get hasDraft() { return sheet.hasDraft; }, get unread() { return sheet.unread; } };
 }
 
 /** G879: the community Support board, on the live site (Austin 2026-11-30: Support, not Bugs). */

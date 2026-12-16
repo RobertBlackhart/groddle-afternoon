@@ -700,7 +700,7 @@ export function demoAccount({ groupName = 'Zz Historical Society', me = { id: 1,
   ];
   const log = [{ what: 'shelved', title: 'Field Notes on Moss', who: people[3], at: '2026-12-01T10:00:00Z' }, { what: 'shelved', title: 'A History of Groddle', who: people[2], at: '2026-12-01T09:00:00Z' }];
   const titles = { 2: 'Provost', 3: 'Archivist' };
-  const card = (b) => ({
+  const card = (b, withText = false) => ({
     key: b.key,
     title: b.title,
     authors: [...new Map(b.pages.map((p) => [p.author.id, p.author])).values()],
@@ -709,6 +709,7 @@ export function demoAccount({ groupName = 'Zz Historical Society', me = { id: 1,
     shelvedBy: b.shelvedBy,
     cover: b.cover || 'blue',
     bay: b.bay || 1,
+    ...(withText ? { pageTexts: b.pages.map((p) => ({ title: p.title || '', body: p.body || '' })) } : {}),
   });
   // Lane library408: the Library's three bays of sixty (the Bookcase's Books are the first), named by officers.
   const bayNames = { 1: '', 2: '', 3: '' };
@@ -723,8 +724,9 @@ export function demoAccount({ groupName = 'Zz Historical Society', me = { id: 1,
   });
   return {
     groupName,
-    async hallLibrary() {
-      return { group: { id: 9, name: groupName }, admin: false, officer, capacity: 60, books: books.filter((b) => !b.out).map(card), log, bays: bays() };
+    async hallLibrary(_job, opts = {}) {
+      const withText = Boolean(opts?.catalog);
+      return { group: { id: 9, name: groupName }, admin: false, officer, capacity: 60, books: books.filter((b) => !b.out).map((b) => card(b, withText)), log, bays: bays() };
     },
     async nameHallBay(_job, bay, name = '') {
       if (!officer) throw Object.assign(new Error("Only the group's administrator and officers can name the bays."), { status: 403 });

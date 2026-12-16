@@ -140,6 +140,18 @@ const CLASS_LIB_EXIT = 'group_hall_library_exit';
  */
 const hallRoomJob = (tsid) => clubRoomJob(tsid) || libraryJob(tsid);
 const CABINET_CLASS = 'bag_furniture_cabinet';
+/** #1425 (TEXT_HALLS_OWN): lights strung on a Group Hall tree belong to the hall, so it cannot be put away while strung. */
+const HALL_STRUNG_PICKUP_MSG = 'Lights strung on a Group Hall tree belong to the hall, so this Glitchmas Tree cannot be put away.';
+
+function hallPickUpFurniture(s, id) {
+  const item = placedItem(s, id);
+  if (!item) return { ok: false, reason: 'missing' };
+  const lift = [item, ...riders(s, item.id)];
+  if (lift.some((r) => r.classTsid === 'glitchmas_tree' && r.strung === true)) {
+    return { ok: false, reason: 'strung', msg: HALL_STRUNG_PICKUP_MSG };
+  }
+  return pickUpFurniture(s, id);
+}
 
 // Online, or the solo hall demo (js/hall-demo.js): its stand-ins answer for the site and the server.
 const mp = (engine) => hallLive(engine);
@@ -1848,13 +1860,14 @@ function renderDecorate(engine) {
     for (const row of placed.slice(0, 40)) {
       const li = el('li', { 'data-hall-piece': String(row.id) });
       const styleVerb = !only ? upgradeVerb(row) : null;
+      const strungLock = row.classTsid === 'glitchmas_tree' && row.strung === true;
       li.append(Object.assign(el('img', { alt: '' }), { src: iconOf(row.classTsid) }), el('span', {}, pieceLabel(row, labelOf(row.classTsid))),
         button(HALL_TEXT.moveHere, { 'data-hall-move': String(row.id) }, () => arrangeFor(engine).tracked((s) => moveFurniture(s, row.id, { x: Number(engine.player?.x) || row.x, y: row.y, plat: row.plat }), [row.id])),
         button(HALL_TEXT.flip, { 'data-hall-flip': String(row.id) }, () => arrangeFor(engine).tracked((s) => flipFurniture(s, row.id), [row.id])),
         button(HALL_TEXT.bringForward, { 'data-hall-forward': String(row.id), title: HALL_TEXT.bringForwardTip }, () => arrangeFor(engine).tracked((s) => restackFurniture(s, row.id, false), [row.id])),
         button(HALL_TEXT.sendBack, { 'data-hall-back': String(row.id), title: HALL_TEXT.sendBackTip }, () => arrangeFor(engine).tracked((s) => restackFurniture(s, row.id, true), [row.id])),
         ...(styleVerb ? [button(UPGRADE_TEXT.verbChange, { 'data-hall-style': String(row.id), title: styleVerb.tooltip }, () => openHallPieceStyle(engine, row.id))] : []),
-        ...(only ? [] : [button(HALL_TEXT.pickUp, { 'data-hall-pickup': String(row.id) }, () => decorEdit(engine, (s) => pickUpFurniture(s, row.id), { lifted: row.classTsid }))]));
+        ...(only ? [] : [button(HALL_TEXT.pickUp, { 'data-hall-pickup': String(row.id), ...(strungLock ? { disabled: true, title: HALL_STRUNG_PICKUP_MSG } : {}) }, () => decorEdit(engine, (s) => hallPickUpFurniture(s, row.id), { lifted: row.classTsid }))]));
       ul.append(li);
     }
     nodes.push(ul);
@@ -3274,7 +3287,7 @@ export function hallSocialApi(engine) {
       return arr.state();
     },
     texture: (kind, key) => decorEdit(engine, (s) => setHomeTexture(s, kind, key)),
-    pickUp: (id) => decorEdit(engine, (s) => (placedItem(s, id) ? pickUpFurniture(s, id) : { ok: false })),
+    pickUp: (id) => decorEdit(engine, (s) => hallPickUpFurniture(s, id)),
     cabinet: () => openCabinet(engine),
     cabinetStyle: (upgradeId) => saveHallCabinetStyle(engine, upgradeId),
     openCabinetStyle: () => openHallCabinetStyle(engine),
