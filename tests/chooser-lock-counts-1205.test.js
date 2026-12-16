@@ -124,7 +124,7 @@ describe('CHOOSERLOCK reads the verb menu\'s own list', () => {
   it('the pill uses the verb menu\'s lock icon and the counts are read once, when the chooser opens', () => {
     assert.match(chooser, /import \{ LOCK_ICON \} from '\.\/ui\/verb-menu\.js/);
     assert.match(chooser, /chip\.innerHTML = LOCK_ICON;/);
-    const show = chooser.slice(chooser.indexOf('function show(list)'), chooser.indexOf('function close('));
+    const show = chooser.slice(chooser.indexOf('function show(list'), chooser.indexOf('function close('));
     assert.match(show, /verbLockCounts\(opts\.verbsFor\(choice\)\)/);
   });
 });

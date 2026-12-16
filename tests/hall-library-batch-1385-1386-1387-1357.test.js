@@ -68,8 +68,8 @@ import {
   shelfRowForIndex,
 } from '../public/js/library-card-catalog.js?v=8adf958a';
 import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=eaac9523';
-import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=28748ab8';
-import { demoAccount } from '../public/js/features/hall-books-feature.js?v=aa5fdb50';
+import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=54e8c758';
+import { demoAccount } from '../public/js/features/hall-books-feature.js?v=482f8eee';
 import { closeNoteView } from '../public/js/note-view.js?v=e6c257ae';
 
 const SITE_DIR = '/home/austin/Documents/glitch-audit/groddle-afternoon-site';

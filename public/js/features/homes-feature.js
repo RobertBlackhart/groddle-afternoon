@@ -6511,14 +6511,14 @@ function decorTabs(engine = null) {
 
 /** The banner's buttons while decorating: DecorateToolbarUI Expand / Un-expand, the Tower's floors, the store. */
 function decorateBannerActions(engine) {
-  // #1342 (I495): standard apartments offer the one-time 500c electrical contractor upgrade to conceal the bare ceiling bulb & wire,
+  // #1342 (I495): standard apartments offer the one-time 500-currant electrical contractor upgrade to conceal the bare ceiling bulb & wire,
   // unlocking a free hide/show toggle anytime in Apartment Customize/Decorate.
   if (inApartment() && !inBogApartment()) {
     const owned = decor?.electricalWorkOwned === true;
     const hidden = decor?.bareBulbHidden === true;
     if (!owned) {
       return [{
-        label: `Remove Stock Bulb (${APT_ELECTRICAL_WORK_COST}c)`,
+        label: `Remove Stock Bulb (${currantsText(APT_ELECTRICAL_WORK_COST)})`,
         title: `Electrical Work: pay ${APT_ELECTRICAL_WORK_COST} currants once to remove the stock dangling bulb, wire, and wall switch, unlocking a free toggle anytime.`,
         attrs: { 'data-apt-electrical': 'buy' },
         onClick: () => buyApartmentElectricalWorkFor(engine),
@@ -8964,7 +8964,7 @@ function syncApartmentSwitchTarget(engine) {
   });
 }
 
-/** #1342 (I495): pay 500c once for Conceal Bare Bulb (Electrical Work) in a standard apartment. */
+/** #1342 (I495): pay 500 currants once for Conceal Bare Bulb (Electrical Work) in a standard apartment. */
 function buyApartmentElectricalWorkFor(engine) {
   if (!inApartment() || inBogApartment()) {
     return { ok: false, reason: 'not_apartment', msg: 'Conceal Bare Bulb applies to standard apartments.' };

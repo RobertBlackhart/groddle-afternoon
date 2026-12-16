@@ -32,7 +32,7 @@ import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-st
 import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
 import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
 import { ownStaffPlaque } from '../staff-plaque.js?v=78b7fcbc';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=0b94b530';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=f3011cf3';
 import { finderFlagOn, setFinderFlag } from '../finder.js?v=fdb2f88d';
 import { openFindMode } from './finder-feature.js?v=52456324';
 import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=8adf958a';
@@ -231,7 +231,7 @@ const STYLE = `
 .tlab-backdrop {
   position: fixed; inset: 0; z-index: calc(var(--z-modal) + 12);
   background: color-mix(in srgb, var(--c-navy-15) 72%, transparent); backdrop-filter: blur(3px);
-  display: flex; align-items: center; justify-content: center; padding: 18px;
+  display: flex; align-items: center; justify-content: center; padding: calc(18px + var(--safe-t)) 18px 18px;
 }
 .tlab-backdrop[hidden] { display: none; }
 .tlab-dialog {
@@ -756,7 +756,7 @@ export function openTeleporterModal(engine) {
     el('section', { class: 'tlab-group' }, [
       el('div', { class: 'tlab-group-head' }, [
         el('h4', { text: 'Experimental Playgrounds' }),
-        el('small', { text: 'Opens in a new tab so your session in the Lab stays put.' }),
+        el('small', { text: 'Opens separately so your session in the Lab stays put.' }),
       ]),
       el('div', { class: 'tlab-card-list' }, protoCards),
     ]),

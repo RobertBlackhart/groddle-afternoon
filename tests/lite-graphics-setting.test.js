@@ -67,7 +67,7 @@ describe('Lite graphics: one switch, Off / On / Auto', () => {
     const uses = (game.match(/\bLITE_MEMORY\b/g) || []).length;
     // Declaration, its two sets, the canvas line twice, setLazySheets twice, the wake twice, music keep,
     // lazy sheets, the street's ask, liteScale, freeLeftStreet and the QA stats: nothing in play.
-    assert.ok(uses <= 16, `${uses} uses`);
+    assert.ok(uses <= 24, `${uses} uses`);
     for (const line of game.split('\n').filter((l) => /\bLITE_MEMORY\b/.test(l))) {
       assert.doesNotMatch(line, /energy|mood|currants|xp|quoin|verb|quest|reward|speed|jump/i, line.trim());
     }

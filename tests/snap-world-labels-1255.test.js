@@ -49,6 +49,7 @@ const KEPT = Object.freeze({
   'js/features/home-street-mp-feature.js': [1, 'a price tag (Glitch\'s furn_price_tag)'],
   'js/features/home-tower-feature.js': [3, 'the tower sign and the lift marks painted on the column'],
   'js/features/homes-feature.js': [1, 'the empty snap frame\'s matte words'],
+  'js/features/host-event-feature.js': [3, 'the hosted event room banner title, subtitle and sign art'],
   'js/features/mayhem-feature.js': [1, 'the round\'s disc over each player'],
   'js/features/newxp-feature.js': [1, 'sign faces'],
   'js/features/party-spaces-feature.js': [3, 'the party ATM\'s screen, a stack count badge, guest Glitches\' names (nameplates)'],
@@ -61,8 +62,9 @@ const KEPT = Object.freeze({
   'js/features/realtime-feature.js': [1, 'other players\' nameplates'],
   'js/features/rebuilt-rooms-feature.js': [2, 'the practice street\'s EXIT word and the Winter Walk caption (in the source snaps)'],
   'js/features/rook-attack-feature.js': [8, 'the rook attack\'s own screen (clock, phase, stun, armour, feed, its headline and the orb\'s count)'],
-  'js/features/street-jobs-feature.js': [2, 'the lot name plank\'s words'],
+  'js/features/street-jobs-feature.js': [3, 'the lot name plank and street project sign words'],
   'js/features/tend-bubbles-feature.js': [1, 'a tend bubble\'s count (an action indicator)'],
+  'js/features/tester-lab-feature.js': [3, 'the Testers Lab station plaques, sign art and clearance board'],
   'js/features/tower-floors-feature.js': [1, 'the floor number painted on the wall'],
   'js/features/tower-rooms-feature.js': [2, 'plaque and sign words'],
   'js/features/vine-radio-feature.js': [2, 'the music notes it plays'],
@@ -199,8 +201,8 @@ describe('#1255: a Snap at Groddle Forest Junction leaves out the tree\'s and th
     await page.goto(`http://127.0.0.1:${server.address().port}/play/?${QUERY}`, { waitUntil: 'load' });
     await page.waitForFunction(() => !document.body.classList.contains('is-booting') && window.groddleSnaps?.snap && window.groddleQA?.worldLabels
       && globalThis.groddleTree?.boardLabel?.()?.text, null, { timeout: 60_000 });
-    // The tree lit (stage 5), the street entered again for it.
-    await page.evaluate(() => { globalThis.groddleTree.stage(5); globalThis.groddleTree.go(); });
+    // Stage 4 (still being decorated so #1405 keeps the project sign visible; stage 5 hides it once finished).
+    await page.evaluate(() => { globalThis.groddleTree.stage(4); globalThis.groddleTree.go(); });
     await page.waitForTimeout(800);
     await page.waitForFunction(() => !document.body.classList.contains('is-booting') && globalThis.groddleTree?.boardLabel?.()?.text
       && window.groddleQA.snapshot().interactables.some((o) => /Vendor$/.test(o.label)), null, { timeout: 30_000 });

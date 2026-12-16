@@ -98,7 +98,7 @@ let trayEl = null;
 
 const STYLE = `
 .hev-pill {
-  position: fixed; top: 54px; left: 50%; transform: translateX(-50%);
+  position: fixed; top: calc(54px + var(--safe-t)); left: 50%; transform: translateX(-50%);
   z-index: calc(var(--z-hud) + 14);
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
   padding: 7px 14px; border-radius: 999px;
@@ -130,7 +130,7 @@ const STYLE = `
 .hev-backdrop {
   position: fixed; inset: 0; z-index: calc(var(--z-modal) + 18);
   background: color-mix(in srgb, var(--c-mauve-18) 62%, transparent); backdrop-filter: blur(3px);
-  display: flex; align-items: center; justify-content: center; padding: 16px;
+  display: flex; align-items: center; justify-content: center; padding: calc(16px + var(--safe-t)) 16px 16px;
 }
 .hev-dialog {
   width: min(860px, 100%); max-height: min(90vh, 780px);
@@ -273,7 +273,7 @@ const STYLE = `
 .hev-piece-tile span { font-size: var(--fs-xs); font-weight: 700; color: var(--c-mauve-27); line-height: 1.2; }
 
 .hev-swap-card {
-  position: fixed; right: 20px; top: 118px; z-index: calc(var(--z-hud) + 17);
+  position: fixed; right: 20px; top: calc(118px + var(--safe-t)); z-index: calc(var(--z-hud) + 17);
   width: min(360px, calc(100vw - 24px)); max-height: 62vh; overflow: auto;
   background: var(--surface-card); color: var(--c-mauve-27); border-radius: 16px;
   border: 1px solid color-mix(in srgb, var(--c-violet-55b) 28%, transparent);
@@ -282,7 +282,7 @@ const STYLE = `
 }
 .hev-swap-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
 .hev-popover {
-  position: fixed; top: 102px; left: 50%; transform: translateX(-50%);
+  position: fixed; top: calc(102px + var(--safe-t)); left: 50%; transform: translateX(-50%);
   z-index: calc(var(--z-hud) + 17);
   width: min(340px, calc(100vw - 24px)); max-height: 60vh; overflow: auto;
   background: var(--surface-card); color: var(--c-mauve-27); border-radius: 16px;
