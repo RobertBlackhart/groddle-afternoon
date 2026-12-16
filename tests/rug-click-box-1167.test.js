@@ -10,12 +10,12 @@ import { before, describe, it } from 'node:test';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3c169f41';
-import { potionsFeature } from '../public/js/features/potions-feature.js?v=92fc118d';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=100f7819';
+import { potionsFeature } from '../public/js/features/potions-feature.js?v=cf8a9005';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=9059c6ca';
 import { APARTMENT } from '../public/js/apartment.js?v=93718225';
 import { furnitureSize } from '../public/js/home-decor.js?v=5042d44c';
 import { TREEHOUSE } from '../public/js/treehouse.js?v=b2eb401d';
-import { pickTarget } from '../public/js/pick.js?v=b0673386';
+import { pickTarget } from '../public/js/pick.js?v=f901d1ee';
 
 const publicRoot = join(dirname(fileURLToPath(import.meta.url)), '../public');
 before(async () => { await loadContentCatalogsFromDir(join(publicRoot, 'assets/content')); });

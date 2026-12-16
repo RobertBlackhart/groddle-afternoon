@@ -14,8 +14,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { AVATAR_HIT_BOX, playerClickBox } from '../public/js/reach.js?v=4a16bf56';
-import { orderChoices, buildEnterChoices } from '../public/js/enter-chooser.js?v=7d7c2b85';
-import { pickTarget, spriteWorldHitBox } from '../public/js/pick.js?v=b0673386';
+import { orderChoices, buildEnterChoices } from '../public/js/enter-chooser.js?v=9bf2e6cc';
+import { pickTarget, spriteWorldHitBox } from '../public/js/pick.js?v=f901d1ee';
 
 const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 const party = readFileSync(new URL('../public/js/features/party-feature.js', import.meta.url), 'utf8');

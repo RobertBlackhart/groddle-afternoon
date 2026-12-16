@@ -152,6 +152,62 @@ export function planEnter(choices) {
 }
 
 /**
+ * True when a target's verb menu has no active work verbs left open: either every
+ * enabled row is passive `inspect` (with at least one other verb locked, e.g. a
+ * freshly scraped Ice Nubbin or Barnacle) or nothing at all is enabled.
+ */
+export function onlyInspectOpen(verbs) {
+  if (!Array.isArray(verbs) || verbs.length === 0) return false;
+  const enabled = verbs.filter((v) => v && v.enabled);
+  if (enabled.length === 0) return true;
+  return verbs.length > enabled.length && enabled.every((v) => String(v.id || '').toLowerCase() === 'inspect');
+}
+
+/**
+ * Track consecutive passive-inspect attempts on the sticky stand-still target.
+ * Running a real work verb (scrape, mine, pet, etc.) resets the count to 0 so
+ * chaining work verbs (scrape -> scrape, pet -> nibble) stays sticky; inspecting
+ * increments the count so the 2nd attempt yields to the selection window.
+ */
+export function nextRecentInspectAttempts({ prevTarget = null, target = null, verbId = '', prevAttempts = 0 } = {}) {
+  const isInspect = String(verbId || '').toLowerCase() === 'inspect';
+  if (target !== prevTarget) return isInspect ? 1 : 0;
+  return isInspect ? Math.max(0, Number(prevAttempts) || 0) + 1 : 0;
+}
+
+/**
+ * Whether pressing Enter/Act on the sticky `recentInteractionTarget` should
+ * yield to the selection window instead of looping forever on an inspect-only
+ * depleted node (e.g. Barnacles / Ice Nubbins): yields on the 2nd attempt
+ * whenever at least one other interactable is in reach.
+ */
+export function shouldYieldRecentToChooser({ inspectAttempts = 0, verbs = null, choices = [] } = {}) {
+  return Array.isArray(choices) && choices.length > 1 && (Number(inspectAttempts) || 0) >= 1 && onlyInspectOpen(verbs);
+}
+
+/**
+ * Which tile the chooser focuses first. Normally 0 (Glitch's order). When opened
+ * by yielding from an exhausted sticky target (`avoidTarget`), pre-focuses the
+ * first other target that has non-inspect work open (or any other target) so
+ * pressing Enter right away moves smoothly to the fresh sibling node.
+ */
+export function chooserStartIndex(list, counts = [], { avoidTarget = null } = {}) {
+  if (!avoidTarget || !Array.isArray(list) || list.length <= 1) return 0;
+  const isAvoid = (c) => c && (c.target === avoidTarget || c.open === avoidTarget);
+  for (let i = 0; i < list.length; i++) {
+    if (isAvoid(list[i])) continue;
+    const own = counts[i];
+    if (!own) return i;
+    const hasWork = own.open.some((label) => String(label || '').toLowerCase() !== 'inspect');
+    if (hasWork) return i;
+  }
+  for (let i = 0; i < list.length; i++) {
+    if (!isAvoid(list[i])) return i;
+  }
+  return 0;
+}
+
+/**
  * G217: the Enter hint chip's words. The client drew no words here: every
  * thing in reach glows (MiddleGroundRenderer.as _findInteractionSprites
  * 1091-1130) and Enter asks which. So with several in reach the chip says
@@ -782,7 +838,7 @@ export function createEnterChooser(opts) {
     });
   }
 
-  function show(list) {
+  function show(list, showOpts = {}) {
     build();
     choices = [...list, { kind: 'cancel', classId: '', label: 'Cancel' }];
     counts = choices.map((choice) => {
@@ -794,7 +850,8 @@ export function createEnterChooser(opts) {
       }
     });
     setData('enterChooserLocks', counts.slice(0, -1).map((c) => (c ? `${c.locked.length}/${c.total}` : '-')).join(','));
-    index = 0;
+    const start = chooserStartIndex(list, counts, showOpts);
+    index = start;
     render(choices);
     root.hidden = false;
     open = true;
@@ -802,9 +859,9 @@ export function createEnterChooser(opts) {
     setData('enterChooser', 'open');
     setData('enterChooserChoices', list.map((c) => c.classId || c.kind).join(','));
     setData('enterChooserChosen', '');
-    writeLine(0);
+    writeLine(start);
     // Defer focus so the Enter that opened the chooser does not also choose.
-    win.requestAnimationFrame(() => { if (open) focus(0); });
+    win.requestAnimationFrame(() => { if (open) focus(start); });
   }
 
   function close(result = 'closed') {

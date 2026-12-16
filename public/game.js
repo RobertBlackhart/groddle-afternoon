@@ -12,9 +12,9 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=727a824f';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=ffd6ee66';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=0f3aaf0e';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=332a68e7';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=a52e9202';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=f5568675';
-import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=7d7c2b85';
+import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=9bf2e6cc';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=4a16bf56';
 import { createVogOverlay } from './js/vog-overlay.js?v=6c2f0811';
@@ -796,7 +796,7 @@ import {
 import { TAP_MS as PLOT_CARD_TAP_MS, PLOT_CARD_MOUSE_IDLE_MS, createPlotCard, plotCardInfo, plotCardPlace } from './js/garden-plot-card.js?v=81f32b87';
 import { GARDEN_SCALE, PLOT_H as GARDEN_PLOT_H, PLOT_W as GARDEN_PLOT_W, gardenFrame, gardenHitBoxes, gardenLayout, gardenPartZ, gardenStyle, plotPieces } from './js/garden-view.js?v=3b210982';
 import { nearestPlotIndex } from './js/garden-view.js?v=3b210982';
-import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats, drawPath, drawOrderCompare, deadArtSpots } from './js/pick.js?v=b0673386';
+import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats, drawPath, drawOrderCompare, deadArtSpots } from './js/pick.js?v=f901d1ee';
 import {
   ROCK_CATALOG,
   ROCK_SHAPE_SHEETS,
@@ -1300,7 +1300,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=50b64d17';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=e57b47fb';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=879344c8';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=2962fa80';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=cc1980ff';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1336,7 +1336,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=efcc1ef1';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=34b041e7';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -3666,6 +3666,8 @@ let feedPickerFromMenu = null;
 /** Keep keyboard interaction on the just-used entity through short overlap ambiguity. */
 let recentInteractionTarget = null;
 let recentInteractionUntil = 0;
+let recentInspectAttempts = 0;
+let pendingInteractionVerbId = '';
 
 /**
  * Ours (inventions stand-still-target): the target a verb just ran on is the one Enter (the phone's Act)
@@ -3675,8 +3677,16 @@ let recentInteractionUntil = 0;
  */
 function rememberInteractionTarget(target) {
   if (!target?.sprite || target.sprite.destroyed) return;
+  const prevTarget = recentInteractionTarget;
   recentInteractionTarget = target;
   recentInteractionUntil = Date.now() + 6000;
+  recentInspectAttempts = nextRecentInspectAttempts({
+    prevTarget,
+    target,
+    verbId: pendingInteractionVerbId,
+    prevAttempts: recentInspectAttempts,
+  });
+  pendingInteractionVerbId = '';
   if (app?.canvas) app.canvas.dataset.recentInteractionTarget = target.classId || '';
 }
 /** @type {(ReturnType<typeof createTimedAction> & { target?: any, verbLabel?: string })|null} */
@@ -12897,6 +12907,7 @@ function executeVerb(target, verbId) {
 }
 
 function runVerbFinish(target, verbId) {
+  pendingInteractionVerbId = verbId || '';
   // Legalize It's steps on the station's stairs and the street's hall door.
   const legalizeStep = legalizeRealTarget(target);
   if (legalizeStep) {
@@ -13592,6 +13603,9 @@ function openMenuOrDoor(target) {
       return;
     }
   }
+  if (target === recentInteractionTarget && onlyInspectOpen(menuVerbsFor(target))) {
+    recentInspectAttempts += 1;
+  }
   openVerbMenu(target);
 }
 
@@ -13612,6 +13626,29 @@ function tryOpenNearestMenu({ nearestFirst = false } = {}) {
   const held = enterHeldBy();
   if (app?.canvas) app.canvas.dataset.enterHeld = held || '';
   if (held) return;
+  // On a depleted harvestable (Barnacle, Ice Nubbin, etc.) where only Inspect remains open,
+  // yield to the selection window on the 2nd attempt instead of looping endlessly on Inspect.
+  let yieldedTarget = null;
+  if (
+    !nearestFirst &&
+    !ENTER_CHOOSER_OFF &&
+    recentInteractionTarget?.sprite &&
+    !recentInteractionTarget.sprite.destroyed &&
+    Date.now() < recentInteractionUntil &&
+    withinReach(recentInteractionTarget, 160)
+  ) {
+    const choices = enterChoicesHere();
+    if (shouldYieldRecentToChooser({
+      inspectAttempts: recentInspectAttempts,
+      verbs: menuVerbsFor(recentInteractionTarget),
+      choices,
+    })) {
+      yieldedTarget = recentInteractionTarget;
+      recentInteractionTarget = null;
+      recentInteractionUntil = 0;
+      recentInspectAttempts = 0;
+    }
+  }
   // The original interaction cadence often chains verbs (pet → nibble). Large
   // trant hit boxes can overlap small animals, so keep E on the entity just
   // used until the player moves away or deliberately moves the pointer.
@@ -13625,7 +13662,7 @@ function tryOpenNearestMenu({ nearestFirst = false } = {}) {
     return;
   }
   // Prefer hovered target when player is roughly near it
-  if (hoverTarget?.sprite && !hoverTarget.sprite.destroyed && withinReach(hoverTarget, 160)) {
+  if (hoverTarget?.sprite && !hoverTarget.sprite.destroyed && hoverTarget !== yieldedTarget && withinReach(hoverTarget, 160)) {
     openMenuOrDoor(hoverTarget);
     return;
   }
@@ -13635,7 +13672,7 @@ function tryOpenNearestMenu({ nearestFirst = false } = {}) {
   if (!nearestFirst && !ENTER_CHOOSER_OFF) {
     const plan = planEnter(enterChoicesHere());
     if (plan.mode === 'chooser') {
-      enterChooserUi().open(plan.choices);
+      enterChooserUi().open(plan.choices, yieldedTarget ? { avoidTarget: yieldedTarget } : undefined);
       return;
     }
     if (plan.mode === 'single' && plan.choice.kind === 'signpost') {
@@ -21350,6 +21387,7 @@ function forgetInteractionFocus() {
   recentInteractionTarget = null;
   recentInteractionUntil = 0;
   if (hoverTarget && !gardenTend) clearHoverGlow();
+  recentInspectAttempts = 0;
 }
 
 /**
@@ -22968,6 +23006,7 @@ function clearHogHaulHoverTarget(target) {
   if (recentInteractionTarget === target) {
     recentInteractionTarget = null;
     recentInteractionUntil = 0;
+    recentInspectAttempts = 0;
   }
 }
 
@@ -31671,6 +31710,7 @@ function clearWorldEntities({ keepWindows = false, arriving = false } = {}) {
   clearSignpostBoardHover();
   recentInteractionTarget = null;
   recentInteractionUntil = 0;
+  recentInspectAttempts = 0;
   clearSpeechBubbles();
   for (const spr of [...entityLayer.children]) {
     if (spr === player) continue;
@@ -42199,6 +42239,7 @@ async function main() {
     if (!e || !state.started || menuTarget || isMapOpen() || isScreenFxBlocking()) return;
     recentInteractionTarget = null;
     recentInteractionUntil = 0;
+    recentInspectAttempts = 0;
     const bounds = getCanvasRect();
     if (!bounds?.width || !bounds.height) return;
     const wx = (e.clientX - bounds.left) * (VIEW_W / bounds.width) + camTarget;

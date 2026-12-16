@@ -14,9 +14,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { dress, streetSpiritsFeature } from '../public/js/features/street-spirits-feature.js?v=be95bc34';
+import { dress, streetSpiritsFeature } from '../public/js/features/street-spirits-feature.js?v=47c2a210';
 import { spiritCell, spiritForStreet } from '../public/js/street-spirits.js?v=f5568675';
-import { rimArtParts } from '../public/js/enter-chooser.js?v=7d7c2b85';
+import { rimArtParts } from '../public/js/enter-chooser.js?v=9bf2e6cc';
 
 const ROOT = join(import.meta.dirname, '..');
 const game = readFileSync(join(ROOT, 'public/game.js'), 'utf8');
@@ -90,7 +90,7 @@ describe('#757: a Street Spirit glowing before its art loads is dressed as one s
   });
 
   it('the rim made on the stand-in is stale after dressing and is made again on the spirit', async () => {
-    const { rimsTraceParts } = await import('../public/js/enter-chooser.js?v=7d7c2b85');
+    const { rimsTraceParts } = await import('../public/js/enter-chooser.js?v=9bf2e6cc');
     assert.equal(typeof rimsTraceParts, 'function');
     const { g, body } = standIn();
     const glow = rim(body);
