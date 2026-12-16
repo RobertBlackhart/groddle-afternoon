@@ -16,11 +16,12 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
-import { EDIT_TEXT, applyLineEdit, cleanEditText, editableChannel, formatRevisionTime, mayEdit } from '../public/js/chat-edit.js?v=45b36cb9';
+import { EDIT_TEXT, applyLineEdit, cleanEditText, editableChannel, editableIm, formatRevisionTime, imLineIdOf, mayEdit } from '../public/js/chat-edit.js?v=45b36cb9';
 import { createMinnAccount } from '../public/js/minn-account.js?v=b167db87';
 import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=57f80b06';
 import { createNotifier } from '../public/js/notify.js?v=a77b2188';
 import { chatLine } from '../public/js/groups.js?v=98b8933d';
+import { drawerLine as imDrawerLine, normalLine as imNormalLine } from '../public/js/player-im.js?v=574e69e4';
 import { replyLine } from '../public/js/features/chat-threads-feature.js?v=5990adcc';
 import { memoryStore, page } from './social-fake-dom.js';
 
@@ -29,23 +30,34 @@ const DASH = /[—–]/;
 const BASE = 'https://groddle.localhost/';
 
 describe('live chat editing rules (js/chat-edit.js)', () => {
-  it('only the author may edit kept lines in channels and groups; never Local, party, IMs, notes, or others', () => {
+  it('only the author may edit kept lines in channels, groups, and IMs; never Local, party, notes, or others', () => {
     const mine = { name: 'Ada', text: 'typo', mine: true, rk: 'l:42' };
     const theirs = { name: 'Bo', text: 'typo', mine: false, rk: 'l:43' };
+    const myIm = { name: 'Ada', text: 'im typo', mine: true, rk: 'im:7:3' };
+    const theirIm = { name: 'Bo', text: 'im typo', mine: false, rk: 'im:7:4' };
     for (const chatId of ['global', 'help', 'trade', 'greeters', 'group:12']) {
       assert.equal(mayEdit({ chatId, line: mine }), true, chatId);
       assert.equal(mayEdit({ chatId, line: theirs }), false, `${chatId} other player`);
     }
-    for (const chatId of ['local', 'party', 'im:7', 'butler', 'activity', '']) {
+    assert.equal(mayEdit({ chatId: 'im:7', line: myIm }), true, 'own IM line');
+    assert.equal(mayEdit({ chatId: 'im:7', line: theirIm }), false, 'other player IM line');
+    assert.equal(mayEdit({ chatId: 'im:7', line: mine }), false, 'channel key in IM chat');
+    for (const chatId of ['local', 'party', 'butler', 'activity', '']) {
       assert.equal(mayEdit({ chatId, line: mine }), false, chatId);
+      assert.equal(mayEdit({ chatId, line: myIm }), false, `${chatId} im line`);
     }
     assert.equal(mayEdit({ chatId: 'global', line: { ...mine, rk: '' } }), false, 'no lid');
-    assert.equal(mayEdit({ chatId: 'global', line: { ...mine, rk: 'im:7:3' } }), false, 'IM key');
+    assert.equal(mayEdit({ chatId: 'global', line: { ...mine, rk: 'im:7:3' } }), false, 'IM key in channel');
     assert.equal(mayEdit({ chatId: 'global', line: { ...mine, note: true } }), false, 'note');
+    assert.equal(mayEdit({ chatId: 'im:7', line: { ...myIm, note: true } }), false, 'IM note');
     assert.equal(editableChannel('global'), 'global');
     assert.equal(editableChannel('group:42'), 'group-42');
     assert.equal(editableChannel('greeters'), 'greeters');
     assert.equal(editableChannel('local'), '');
+    assert.equal(editableIm('im:7'), 7);
+    assert.equal(editableIm('global'), 0);
+    assert.equal(imLineIdOf('im:7:12'), 12);
+    assert.equal(imLineIdOf('l:12'), 0);
   });
 
   it('cleanEditText, applyLineEdit, formatRevisionTime, and copy contain no em/en-dashes', () => {
@@ -72,7 +84,7 @@ describe('live chat editing rules (js/chat-edit.js)', () => {
     }
   });
 
-  it('chatLine and replyLine preserve edited timestamps and cached revisions', () => {
+  it('chatLine, replyLine, and IM lines preserve edited timestamps and cached revisions', () => {
     const rev = [{ text: 'old', at: 1000, replacedAt: 2000 }];
     const cl = chatLine({ id: 7, name: 'Ada', text: 'new', at: 1000, lid: 55, edited: 2000, revisions: rev });
     assert.equal(cl.edited, 2000);
@@ -80,6 +92,17 @@ describe('live chat editing rules (js/chat-edit.js)', () => {
     const rl = replyLine({ id: 7, name: 'Ada', text: 'new', at: 1000, lid: 56, edited: 2500, revisions: rev }, { me: 7 });
     assert.equal(rl.edited, 2500);
     assert.deepEqual(rl.revisions, rev);
+    const il = imNormalLine({ id: 9, from: 7, text: 'new im', at: 1000, edited: 3000, revisions: rev });
+    assert.equal(il.edited, 3000);
+    assert.deepEqual(il.revisions, rev);
+    const dl = imDrawerLine(il, { me: 7, myName: 'You', name: 'Bo', withId: 9 });
+    assert.equal(dl.edited, 3000);
+    assert.deepEqual(dl.revisions, rev);
+    assert.equal(dl.rk, 'im:9:9');
+    const updatedIm = applyLineEdit([il], { id: 9, text: 'newer im', edited: 4000, revisions: [...rev, { text: 'new im', at: 3000, replacedAt: 4000 }] });
+    assert.equal(updatedIm[0].text, 'newer im');
+    assert.equal(updatedIm[0].edited, 4000);
+    assert.equal(updatedIm[0].revisions.length, 2);
   });
 });
 
@@ -101,9 +124,15 @@ describe('site REST client for editing and revisions (js/minn-account.js)', () =
     assert.equal(edited.text, 'fixed');
     const revs = await acc.chatLineRevisions('group-9', 12);
     assert.equal(revs.revisions[0].text, 'typo');
+    const imEdited = await acc.editImLine(7, 4, 'fixed im', 1700000000000);
+    assert.equal(imEdited.text, 'fixed');
+    const imRevs = await acc.imLineRevisions(7, 4, 1700000000000);
+    assert.equal(imRevs.revisions[0].text, 'typo');
     assert.deepEqual(calls, [
       [`${BASE}wp-json/groddle/v1/chat/channels/group-9/lines/12/edit`, 'POST', 'abcdef0123', JSON.stringify({ text: 'fixed' })],
       [`${BASE}wp-json/groddle/v1/chat/channels/group-9/lines/12/revisions`, 'GET', 'abcdef0123', null],
+      [`${BASE}wp-json/groddle/v1/chat/ims/7/lines/4/edit`, 'POST', 'abcdef0123', JSON.stringify({ text: 'fixed im', at: 1700000000000 })],
+      [`${BASE}wp-json/groddle/v1/chat/ims/7/lines/4/revisions?at=1700000000000`, 'GET', 'abcdef0123', null],
     ]);
   });
 });
@@ -201,17 +230,59 @@ describe('Social drawer edit button and viewer-visible revision history (js/ui/s
     assert.ok(box, 'revision history card opened');
     const texts = box.querySelectorAll('.line-rev-text').map((n) => n.textContent);
     assert.deepEqual(texts, ['auto cucumber', 'aeghor fixed']);
+
+    // Multi-connector editing: an IM editor works alongside channels without clobbering them.
+    r.drawer.channel('im:9', { label: 'Bo', section: 'private', threads: true });
+    r.drawer.push('im:9', { name: 'You', text: 'im typo', mine: true, playerId: 0, at, rk: 'im:9:1' });
+    r.drawer.push('im:9', { name: 'Bo', text: 'bo fixed', mine: false, playerId: 9, at: at + 1000, rk: 'im:9:2', edited: at + 4000 });
+    const imEdits = [];
+    const imRevCalls = [];
+    r.drawer.editing.connect({
+      key: 'im',
+      owns: (chatId) => editableIm(chatId) > 0,
+      can: (chatId, line) => mayEdit({ chatId, line }),
+      async save(chatId, line, text) {
+        imEdits.push([chatId, line.rk, text]);
+        return { ok: true, text, edited: at + 8000 };
+      },
+      async revisions(chatId, line) {
+        imRevCalls.push([chatId, line.rk]);
+        return {
+          line: 2,
+          current: { text: 'bo fixed', at: at + 4000 },
+          revisions: [{ text: 'bo orig', at: at + 1000, replacedAt: at + 4000 }],
+        };
+      },
+    });
+    r.drawer.select('im:9');
+    const imBtns = r.log().querySelectorAll('[data-line-edit]');
+    assert.equal(imBtns.length, 1);
+    assert.equal(imBtns[0].getAttribute('data-line-edit'), 'im:9:1');
+    const imOwnRow = r.rows()[0];
+    assert.equal(r.drawer.editing.openEdit(imOwnRow), true);
+    const imForm = imOwnRow.querySelector('[data-line-edit-form]');
+    imForm.querySelector('.line-edit-input').value = 'im fixed';
+    imForm.dispatch('submit', { preventDefault: () => {} });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.deepEqual(imEdits, [['im:9', 'im:9:1', 'im fixed']]);
+    const imOtherRow = r.rows()[1];
+    await r.drawer.editing.toggleRevisions(imOtherRow);
+    assert.deepEqual(imRevCalls, [['im:9', 'im:9:2']]);
+    const imRevTexts = imOtherRow.querySelector('[data-line-revisions-box]').querySelectorAll('.line-rev-text').map((n) => n.textContent);
+    assert.deepEqual(imRevTexts, ['bo orig', 'bo fixed']);
   });
 });
 
 describe('website /chat/ pure edit rules (groddle-afternoon-site community/chat-pure.js)', () => {
-  it('editableKey covers channels & groups, lineRows exposes Edit line & View edit history', { skip: skipWithoutSite }, async () => {
+  it('editableKey covers channels & groups, editableIm covers IMs, and lineRows exposes Edit & View edit history', { skip: skipWithoutSite }, async () => {
     const mod = await import(pathToFileURL(sitePath('community/chat-pure.js')).href);
     assert.equal(mod.editableKey('chan:global'), 'global');
     assert.equal(mod.editableKey('chan:help'), 'help');
     assert.equal(mod.editableKey('chan:trade'), 'trade');
     assert.equal(mod.editableKey('chan:group-12'), 'group-12');
     assert.equal(mod.editableKey('im:7'), '');
+    assert.equal(mod.editableIm('im:7'), 7);
+    assert.equal(mod.editableIm('chan:global'), 0);
     const ids = mod.lineRows({ mine: true, edit: true, edited: true }).map((r) => r.id);
     assert.ok(ids.includes('edit'));
     assert.ok(ids.includes('revisions'));

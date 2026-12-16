@@ -475,6 +475,28 @@ export function createMinnAccount(opts = {}) {
     },
 
     /**
+     * Author edits one of their own IM lines (or IM thread replies) (ChatHistory::editImLine):
+     * { status: 'edited', with, line, parent, text, edited, revisions, live }.
+     */
+    async editImLine(withId, lineId, text, at = 0) {
+      const atMs = Math.max(0, Math.floor(Number(at)) || 0);
+      return buddyCall('Saving your edit', `chat/ims/${Math.floor(Number(withId)) || 0}/lines/${Math.max(0, Math.floor(Number(lineId)) || 0)}/edit`, {
+        method: 'POST',
+        body: { text: String(text ?? ''), ...(atMs > 0 ? { at: atMs } : {}) },
+      });
+    },
+
+    /**
+     * Edit history of an IM line (or IM thread reply), strictly for its two participants (ChatHistory::imRevisions):
+     * { line, parent, from, at, edited, current: { text, at }, revisions: [{ text, at, replacedAt }] }.
+     */
+    async imLineRevisions(withId, lineId, at = 0) {
+      const atMs = Math.max(0, Math.floor(Number(at)) || 0);
+      const q = atMs > 0 ? `?at=${atMs}` : '';
+      return buddyCall('Loading edit history', `chat/ims/${Math.floor(Number(withId)) || 0}/lines/${Math.max(0, Math.floor(Number(lineId)) || 0)}/revisions${q}`);
+    },
+
+    /**
      * The Community boards' notices the game's Activity has not shown (groddle-afternoon-site
      * src/Community.php, POST community/notices/game): { notices: [{ id, kind, count, from, thread, url, at, text }] };
      * each comes once.

@@ -719,15 +719,28 @@ export function mountSocialDrawer({
     if (!set.size) threadRows.delete(tk);
     return n;
   }
-  // EDITING: live chat editability (author edits own lines; all viewers inspect revision history).
-  let editor = null;
+  // EDITING: live chat & IM editability (author edits own lines; readers inspect revision history).
+  const editors = new Map();
   const editParts = new WeakMap();
   const revParts = new WeakMap();
-  const editable = (chatId, line) => Boolean(online && editor && chatId && line?.rk && !line.note && !line.sep && editor.can?.(chatId, line));
+  const editorFor = (chatId, line) => {
+    let fallback = null;
+    for (const ed of editors.values()) {
+      if (typeof ed.owns === 'function') {
+        if (ed.owns(chatId, line)) return ed;
+      } else if (!fallback) fallback = ed;
+    }
+    return fallback;
+  };
+  const editable = (chatId, line) => {
+    const ed = online && chatId && line?.rk && !line.note && !line.sep ? editorFor(chatId, line) : null;
+    return Boolean(ed && ed.can?.(chatId, line));
+  };
   function decorateEdit(row, line, chatId) {
     // 1. "(edited)" revision history trigger: available to ALL viewers on any edited line.
     const revBtn = row.querySelector?.('[data-line-revisions]');
-    if (revBtn && online && editor?.revisions) {
+    const revEd = online ? editorFor(chatId, line) : null;
+    if (revBtn && revEd?.revisions) {
       let rp = revParts.get(row);
       if (!rp || rp.btn !== revBtn) {
         revBtn.addEventListener('pointerdown', (e) => {
@@ -774,7 +787,8 @@ export function mountSocialDrawer({
   }
   function openEdit(row) {
     const p = editParts.get(row);
-    if (!p || !editor?.save) return false;
+    const ed = p ? editorFor(p.chatId, p.line) : null;
+    if (!p || !ed?.save) return false;
     if (row.querySelector?.('[data-line-edit-form]')) return true;
     const { chatId, line } = p;
     const formEl = el('form', { class: 'line-edit-form', 'data-line-edit-form': String(line.rk) });
@@ -813,7 +827,7 @@ export function mountSocialDrawer({
       field.disabled = true;
       let res;
       try {
-        res = await editor.save(chatId, line, next);
+        res = await ed.save(chatId, line, next);
       } catch (err) {
         res = { ok: false, message: err?.message || EDIT_TEXT.failed };
       }
@@ -836,7 +850,8 @@ export function mountSocialDrawer({
     return true;
   }
   async function toggleRevisions(row, btn, chatId, line) {
-    if (!row || !editor?.revisions) return false;
+    const ed = editorFor(chatId, line);
+    if (!row || !ed?.revisions) return false;
     const existing = row.querySelector?.('[data-line-revisions-box]');
     if (existing) {
       existing.remove();
@@ -883,7 +898,7 @@ export function mountSocialDrawer({
     let res = null;
     let failedMsg = '';
     try {
-      res = await editor.revisions(chatId, line);
+      res = await ed.revisions(chatId, line);
     } catch (err) {
       failedMsg = err?.message || EDIT_TEXT.failed;
     }
@@ -2720,11 +2735,15 @@ export function mountSocialDrawer({
      */
     editing: online ? {
       connect(e) {
-        editor = e && typeof e.can === 'function' && typeof e.save === 'function' && typeof e.revisions === 'function' ? e : null;
+        if (!e) {
+          editors.delete('default');
+        } else if (typeof e.can === 'function' && typeof e.save === 'function' && typeof e.revisions === 'function') {
+          editors.set(String(e.key || 'default'), e);
+        }
         render();
       },
       get connected() {
-        return Boolean(editor);
+        return editors.size > 0;
       },
       openEdit: (row) => openEdit(row),
       toggleRevisions: (row) => {

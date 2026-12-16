@@ -50,6 +50,7 @@ import {
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
 import { EARLIER_TEXT } from '../groups.js?v=98b8933d';
 import { imKey } from '../chat-reactions.js?v=e2534d9c';
+import { EDIT_TEXT, applyLineEdit, editableIm, imLineIdOf, mayEdit } from '../chat-edit.js?v=45b36cb9';
 import { createMinnAccount } from '../minn-account.js?v=b167db87';
 
 export const PLAYER_IM_FEATURE_ID = 'player-im';
@@ -285,6 +286,95 @@ function createSession(engine, client) {
     note(`no:${reason}`);
   }
 
+  /** Applies an IM line edit (from im_edited or our own POST .../edit) to conversation memory, drawer, and open thread. */
+  function applyImPatch(withId, patch, parent = 0) {
+    const id = Math.floor(Number(withId)) || 0;
+    const lineId = Math.floor(Number(patch?.id || patch?.lid)) || 0;
+    if (!(id > 0) || !(lineId > 0) || !patch?.text) return;
+    const c = convs.get(id);
+    if (c) {
+      const next = applyLineEdit(c.lines, { id: lineId, text: patch.text, edited: patch.edited, revisions: patch.revisions });
+      if (next !== c.lines) {
+        c.lines = next;
+        if (!(parent > 0)) {
+          const existingNotes = (social?.lines?.(imId(id)) || []).filter((l) => l.note);
+          const notes = existingNotes.length ? existingNotes : c.notes;
+          social?.setLines(imId(id), notes.length ? [...linesFor(c), ...notes] : linesFor(c));
+        }
+      }
+    }
+    const th = social?.threads;
+    if (!th) return;
+    if (parent > 0) {
+      const tk = imKey(id, parent);
+      const st = th.get?.(tk);
+      if (st) {
+        const next = applyLineEdit(st.replies, { id: lineId, text: patch.text, edited: patch.edited, revisions: patch.revisions });
+        if (next !== st.replies) th.setReplies(tk, next, { loaded: st.loaded });
+      }
+    } else {
+      const tk = imKey(id, lineId);
+      const st = th.get?.(tk);
+      if (st?.parent) {
+        st.parent = { ...st.parent, text: patch.text, edited: patch.edited, ...(Array.isArray(patch.revisions) ? { revisions: patch.revisions } : {}) };
+        if (th.current?.tk === tk) th.setReplies(tk, st.replies, { loaded: st.loaded });
+      }
+    }
+  }
+
+  /** im_edited: live author edit on a line or thread reply in an IM conversation. */
+  function onEdited(msg) {
+    const id = Math.floor(Number(msg?.with?.id || msg?.with));
+    const lineId = Math.floor(Number(msg?.line)) || 0;
+    const text = String(msg?.text || '');
+    if (!(id > 0) || !(lineId > 0) || !text || hidden(id)) return;
+    const parent = Math.floor(Number(msg?.parent)) || 0;
+    applyImPatch(id, {
+      id: lineId,
+      text,
+      edited: Number(msg?.edited) || Date.now(),
+      revisions: Array.isArray(msg?.revisions) ? msg.revisions : null,
+    }, parent);
+    note(`edited:${id}:${lineId}`);
+  }
+
+  // Live IM editability with revision history strictly for the conversation's two participants.
+  if (social?.editing) {
+    social.editing.connect({
+      key: 'im',
+      owns: (chatId) => editableIm(chatId) > 0,
+      can: (chatId, line) => mayEdit({ chatId, line }),
+      async save(chatId, line, text) {
+        const peer = editableIm(chatId);
+        const lineId = imLineIdOf(line?.rk);
+        if (!peer || !lineId) return { ok: false, message: EDIT_TEXT.failed };
+        let r;
+        try {
+          r = await getAccount().editImLine(peer, lineId, text, Number(line?.at) || 0);
+        } catch (err) {
+          engine.setData?.('imEditAsked', `${peer}:${lineId}:refused`);
+          return { ok: false, message: err?.message || EDIT_TEXT.failed };
+        }
+        engine.setData?.('imEditAsked', `${peer}:${lineId}:ok`);
+        const patch = {
+          id: lineId,
+          text: String(r?.text || text),
+          edited: Number(r?.edited) || Date.now(),
+          revisions: Array.isArray(r?.revisions) ? r.revisions : null,
+        };
+        const parent = Math.floor(Number(r?.parent)) || 0;
+        applyImPatch(peer, patch, parent);
+        return { ok: true, ...patch };
+      },
+      async revisions(chatId, line) {
+        const peer = editableIm(chatId);
+        const lineId = imLineIdOf(line?.rk);
+        if (!peer || !lineId) return null;
+        return getAccount().imLineRevisions(peer, lineId, Number(line?.at) || 0);
+      },
+    });
+  }
+
   /** Opens the conversation with a player in the drawer, with the keyboard in its input. */
   function open(id, name = '', { focus = true } = {}) {
     id = Math.floor(Number(id));
@@ -435,6 +525,7 @@ function createSession(engine, client) {
   });
   client.on('msg:im_state', onState);
   client.on('msg:im', onLine);
+  client.on('msg:im_edited', onEdited);
   client.on('msg:im_no', onRefused);
   // MODERATION (js/chat-purge.js): a moderator's purge (moderation.go chat_purged). No IM is ever reported.
   client.on('msg:chat_purged', (msg) => {

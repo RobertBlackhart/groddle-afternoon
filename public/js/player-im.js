@@ -116,7 +116,9 @@ export function normalLine(l) {
   // r: the line's reactions as the server keeps them (features/chat-reactions-feature.js reads them).
   // parent: the line whose thread this replies in (threads; the conversation's own log leaves it out); th: the site's count of a line's replies.
   const parent = Math.floor(Number(l?.parent)) || 0;
-  return { id, from, text, at: Number(l?.at) || 0, ...(Array.isArray(l?.r) ? { r: l.r } : {}), ...(parent > 0 ? { parent } : {}), ...(l?.th ? { th: l.th } : {}) };
+  const edited = Math.floor(Number(l?.edited)) || 0;
+  const revisions = Array.isArray(l?.revisions) ? l.revisions : null;
+  return { id, from, text, at: Number(l?.at) || 0, ...(edited > 0 ? { edited } : {}), ...(revisions ? { revisions } : {}), ...(Array.isArray(l?.r) ? { r: l.r } : {}), ...(parent > 0 ? { parent } : {}), ...(l?.th ? { th: l.th } : {}) };
 }
 
 /** PURE: the conversations of an im_state: [{ id, name, online, lines, unread }], bad ones left out. */
@@ -137,7 +139,17 @@ export function drawerLine(line, { me = 0, myName = 'You', name = '', withId = 0
   // RIGHTCLICK: the other player's id, so their name in the conversation opens their menu.
   // REACTIONS: the line's key, the other player and its id in the conversation (js/chat-reactions.js).
   const other = Number(withId) || (mine ? 0 : Number(line.from)) || 0;
-  return { name: mine ? myName : name || IM_TEXT.someone, text: line.text, mine, at: line.at || Date.now(), playerId: mine ? 0 : Number(line.from) || 0, rk: imKey(other, line.id) };
+  const edited = Math.floor(Number(line.edited)) || 0;
+  return {
+    name: mine ? myName : name || IM_TEXT.someone,
+    text: line.text,
+    mine,
+    at: line.at || Date.now(),
+    ...(edited > 0 ? { edited } : {}),
+    ...(Array.isArray(line.revisions) ? { revisions: line.revisions } : {}),
+    playerId: mine ? 0 : Number(line.from) || 0,
+    rk: imKey(other, line.id),
+  };
 }
 
 /** PURE: what a refusal says in the conversation. */

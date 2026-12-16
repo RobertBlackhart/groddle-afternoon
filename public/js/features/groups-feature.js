@@ -338,6 +338,8 @@ function createSession(engine, client) {
   // Live chat editability with revision history viewable by all viewers.
   if (social?.editing) {
     social.editing.connect({
+      key: 'channels',
+      owns: (chatId) => editableChannel(chatId) !== '',
       can: (chatId, line) => mayEdit({ chatId, line }),
       async save(chatId, line, text) {
         const key = editableChannel(chatId);

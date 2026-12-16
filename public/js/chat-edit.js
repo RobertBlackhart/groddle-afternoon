@@ -2,15 +2,16 @@
  * Live chat message editing with revision history viewable by all viewers.
  *
  * - Who can edit: the message author, on any kept line (or thread reply) in Global Chat,
- *   Live Help, Trade Channel, Greeters, or a player group's chat. Never Local, party, or notes.
- * - Who can view edit history: every signed-in viewer who may read that channel or group.
+ *   Live Help, Trade Channel, Greeters, a player group's chat, or an IM conversation. Never Local, party, or notes.
+ * - Who can view edit history: every signed-in viewer who may read that channel, group, or IM (IMs: strictly the two participants).
  * - How: clicking the Edit button opens an inline edit form in the Social drawer; saving calls
- *   POST /groddle/v1/chat/channels/<key>/lines/<lid>/edit (groddle-afternoon-site ChatHistory::editLine),
- *   which records the prior text in groddle_chat_line_revisions and notifies the realtime server
- *   (groddle-afternoon-server chatedit.go chat_edit) to broadcast chat_edited live to everyone.
+ *   POST /groddle/v1/chat/channels/<key>/lines/<lid>/edit (ChatHistory::editLine) or
+ *   POST /groddle/v1/chat/ims/<with>/lines/<line>/edit (ChatHistory::editImLine),
+ *   recording the prior text and notifying the realtime server to broadcast chat_edited / im_edited live.
  *   Clicking "(edited)" on any edited line opens its edit history card (GET .../revisions).
  */
 import { lineLidOf } from './chat-delete.js?v=6263fc0c';
+import { parseKey } from './chat-reactions.js?v=e2534d9c';
 import { CHAT_MAX_CHARS } from './ui/chat-input.js?v=5c0cf06e';
 
 /** Plain copy (no em-dashes or en-dashes). */
@@ -42,9 +43,24 @@ export function editableChannel(chatId) {
   return m ? `group-${m[1]}` : '';
 }
 
-/** PURE: whether the drawer draws an Edit button on a line: editable channel, author's own kept line. */
+/** PURE: the peer player id for an editable IM drawer conversation ('im:<id>'), or 0. */
+export function editableIm(chatId) {
+  const m = /^im:([1-9]\d{0,18})$/.exec(String(chatId || ''));
+  return m ? Number(m[1]) : 0;
+}
+
+/** PURE: an IM line's numeric id from its reaction key ("im:<with>:<id>"), else 0. */
+export function imLineIdOf(rk) {
+  const k = parseKey(rk);
+  return k?.kind === 'im' && k.line > 0 ? k.line : 0;
+}
+
+/** PURE: whether the drawer draws an Edit button on a line: editable channel or IM, author's own kept line. */
 export function mayEdit({ chatId = '', line = null } = {}) {
-  return editableChannel(chatId) !== '' && Boolean(line) && line.mine === true && !line.note && !line.sep && lineLidOf(line.rk) > 0;
+  if (!line || line.mine !== true || line.note || line.sep) return false;
+  if (editableChannel(chatId) !== '' && lineLidOf(line.rk) > 0) return true;
+  if (editableIm(chatId) > 0 && imLineIdOf(line.rk) > 0) return true;
+  return false;
 }
 
 /** PURE: normalizes edited chat text the same way the server's cleanChat does. */
@@ -53,14 +69,14 @@ export function cleanEditText(raw) {
 }
 
 /**
- * PURE: returns a new lines array with the matching lid's text, edited timestamp, and revisions updated;
- * returns the same array reference if the lid is not present.
+ * PURE: returns a new lines array with the matching lid/id's text, edited timestamp, and revisions updated;
+ * returns the same array reference if the line is not present.
  */
-export function applyLineEdit(lines, { lid = 0, text = '', edited = 0, revisions = null } = {}) {
-  const n = Math.floor(Number(lid)) || 0;
+export function applyLineEdit(lines, { lid = 0, id = 0, text = '', edited = 0, revisions = null } = {}) {
+  const n = Math.floor(Number(lid || id)) || 0;
   const nextText = String(text || '');
   if (!n || !nextText || !Array.isArray(lines)) return lines;
-  const idx = lines.findIndex((l) => (Math.floor(Number(l?.lid)) || lineLidOf(l?.rk)) === n);
+  const idx = lines.findIndex((l) => (Math.floor(Number(l?.lid)) || Math.floor(Number(l?.id)) || lineLidOf(l?.rk) || imLineIdOf(l?.rk)) === n);
   if (idx < 0) return lines;
   const cur = lines[idx];
   const updated = {
