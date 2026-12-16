@@ -15072,6 +15072,18 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
   [data-ui="modern"] #imagination-panel .img-hand { gap: var(--sp-3); padding: var(--space-3) var(--space-2); }
 }
 [data-ui="modern"] #imagination-panel .img-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+[data-ui="modern"] #imagination-panel .img-card.pinned .img-face { box-shadow: 0 0 0 2.5px var(--accent), var(--shadow-2); }
+[data-ui="modern"] #imagination-panel .img-card-action { border: 1px solid var(--border-strong); background: var(--surface-raised); color: var(--text); font-size: var(--fs-xs); font-weight: var(--fw-heavy); }
+[data-ui="modern"] #imagination-panel .img-card-action:hover { border-color: var(--accent); background: var(--surface-hover); color: var(--text); }
+[data-ui="modern"] #imagination-panel .img-card-action:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+[data-ui="modern"] #imagination-panel .img-card-action[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
+[data-ui="modern"] #imagination-panel .img-card-action[aria-pressed="true"]:hover { background: var(--accent-hover); color: var(--accent-text); }
+[data-ui="modern"] #imagination-panel .img-hidden { border: 1px solid var(--border); background: var(--surface-raised); color: var(--text-muted); font-size: var(--fs-s); }
+[data-ui="modern"] #imagination-panel .img-hidden summary { color: var(--text); font-weight: var(--fw-heavy); }
+[data-ui="modern"] #imagination-panel .img-hidden li { background: var(--surface-sunken); }
+[data-ui="modern"] #imagination-panel .img-hidden li b { color: var(--text); }
+[data-ui="modern"] #imagination-panel .img-unhide { border: 1px solid var(--border-strong); background: var(--surface-raised); color: var(--text); font-weight: var(--fw-heavy); }
+[data-ui="modern"] #imagination-panel .img-unhide:hover { border-color: var(--accent); background: var(--surface-hover); filter: none; }
 [data-ui="modern"] #imagination-panel .img-help { margin: var(--space-2) 0 0; color: var(--text-muted); font-size: var(--fs-s); }
 /* #828: the cards waiting on badges, under the hand. */
 [data-ui="modern"] #imagination-panel .img-locks { margin: var(--space-2) 0 var(--space-3); color: var(--text-muted); font-size: var(--fs-s); }
