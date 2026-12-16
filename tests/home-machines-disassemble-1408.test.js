@@ -23,7 +23,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=fa9f3dbe';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=3ce5676e';
 import { createToolConditionState } from '../public/js/tools.js?v=a93cc3f0';
 import { createQuestState } from '../public/js/quests.js?v=6e6666bc';
 import { countItem } from '../public/js/inventory.js?v=222eac99';
@@ -418,6 +418,72 @@ describe('#1408 (2a & 2b): HomeMachines::backing and snapshotLegacy on MariaDB',
         // Place one metalmaker taken out of cabinet before save flush: legacyOnce fires and disassembly returns all 4 parts!
         $p3 = $act(['op' => $op(), 'owner' => $u3, 'actor' => $u3, 'place' => 'street', 'verb' => 'place', 'class' => 'metalmaker', 'rx' => 300, 'fuel' => 50]);
         $out['p3Apart'] = (object) $apart($u3, $p3['machine']['id']);
+
+        // N3 (#1408): Pick up a placed machine whole (status = 'taken') -> save BEFORE HomeMachines::mine() ->
+        // verify 0 earning budget is drained and BUILT is banked ONCE (not 2), even after HomeMachines::mine() runs!
+        $u4 = 10;
+        $store($u4, $baseState(['metalmaker' => 1]));
+        Ledger::atomically($db, fn () => $ledger->lock($u4, $now));
+        $db->execute('UPDATE ' . $db->table(Ledger::TABLE) . ' SET budget = 10000, budget_at = ? WHERE user_id = ?', [$now, $u4]);
+        foreach ($mparts as $c => $n) {
+          $db->execute("INSERT INTO {$ct} (user_id, kind, ref, n, at) VALUES (?, 'built', ?, ?, ?)", [$u4, 'm:metalmaker|' . $c, $n, gmdate('Y-m-d H:i:s', $now)]);
+        }
+        $db->execute("INSERT INTO {$ct} (user_id, kind, ref, n, at) VALUES (?, 'builtn', 'base', 1, ?), (?, 'builtn', 'm:metalmaker', 1, ?), (?, 'builtn', 'house', 7, ?), (?, 'builtn', 'floors', 1, ?)",
+          [$u4, gmdate('Y-m-d H:i:s', $now), $u4, gmdate('Y-m-d H:i:s', $now), $u4, gmdate('Y-m-d H:i:s', $now), $u4, gmdate('Y-m-d H:i:s', $now)]);
+        $db->execute("INSERT INTO {$ct} (user_id, kind, ref, n, at) VALUES (?, 'base', 'base', 1, ?), (?, 'mark', 'base', 1, ?), (?, 'mark', 'base905', 1, ?), (?, 'level', 'level', 1, ?)",
+          [$u4, gmdate('Y-m-d H:i:s', $now), $u4, gmdate('Y-m-d H:i:s', $now), $u4, gmdate('Y-m-d H:i:s', $now), $u4, gmdate('Y-m-d H:i:s', $now)]);
+        // 1. Place the backed metalmaker on the home street (consumes BUILT -> 0) and flush save without it.
+        $p4 = $act(['op' => $op(), 'owner' => $u4, 'actor' => $u4, 'place' => 'street', 'verb' => 'place', 'class' => 'metalmaker', 'rx' => 300, 'fuel' => 50]);
+        $afterPlaceState = $baseState([], ['home-machines' => ['placed' => [$p4['machine']['id']], 'taken' => []]]);
+        Ledger::atomically($db, fn () => $ledger->write($u4, ['playerState' => json_encode($afterPlaceState)], $now + 1));
+        $store($u4, $afterPlaceState);
+        // 2. Pick it up whole (sets groddle_home_machines.status = 'taken').
+        $takeOp = $op();
+        $t4 = $act(['op' => $takeOp, 'owner' => $u4, 'actor' => $u4, 'place' => 'street', 'verb' => 'take', 'id' => $p4['machine']['id']]);
+        // 3. Client adds machine to inventory + takeOp to slice.taken and saves BEFORE HomeMachines::mine()!
+        $afterTakeState = $baseState(['metalmaker' => 1], ['home-machines' => ['placed' => [], 'taken' => [$takeOp]]]);
+        $budgetBeforeSave = (float) $ledger->peek($u4)['budget'];
+        $w4 = Ledger::atomically($db, fn () => $ledger->write($u4, ['playerState' => json_encode($afterTakeState)], $now + 2));
+        $store($u4, $afterTakeState);
+        $budgetAfterSave = (float) $ledger->peek($u4)['budget'];
+        $builtAfterSave = array_column($db->rows("SELECT ref, n FROM {$ct} WHERE user_id = ? AND kind = 'built' ORDER BY ref", [$u4]), 'n', 'ref');
+        // 4. Now HomeMachines::mine() runs as it normally does on the next sync.
+        $mineReq = new Request(Method::Get, HomeMachines::ROUTE, [], [], [], '', true, 'groddle.test');
+        $mineRes = (new HomeMachines($seams($u4, $mineReq)))->mine($mineReq);
+        $builtAfterMine = array_column($db->rows("SELECT ref, n FROM {$ct} WHERE user_id = ? AND kind = 'built' ORDER BY ref", [$u4]), 'n', 'ref');
+        // 5. Finally, player disassembles the picked-up metalmaker in pack: all 4 parts return with 0 budget drained!
+        $afterDisState = $baseState($mparts, ['home-machines' => ['placed' => [], 'taken' => [$takeOp]]]);
+        $w4Dis = Ledger::atomically($db, fn () => $ledger->write($u4, ['playerState' => json_encode($afterDisState)], $now + 3));
+        $out['n3'] = [
+          'takeStatus' => $t4['status'],
+          'budgetBefore' => $budgetBeforeSave,
+          'budgetAfter' => $budgetAfterSave,
+          'clampedAfterSave' => $w4['clamped'],
+          'builtAfterSave' => $builtAfterSave,
+          'mineHttp' => $mineRes->status,
+          'mineBody' => json_decode($mineRes->body, true),
+          'builtAfterMine' => $builtAfterMine,
+          'disClamped' => $w4Dis['clamped'],
+          'disLedger' => (object) $ledger->peek($u4)['items'],
+          'budgetAfterDis' => (float) $ledger->peek($u4)['budget'],
+        ];
+
+        // N3 edge case: Pick up an UNBACKED machine whole -> save BEFORE mine() -> 0 budget drained & BUILT stays 0!
+        $u5 = 11;
+        $store($u5, $baseState([]));
+        Ledger::atomically($db, fn () => $ledger->lock($u5, $now));
+        $db->execute('UPDATE ' . $db->table(Ledger::TABLE) . ' SET budget = 10000, budget_at = ? WHERE user_id = ?', [$now, $u5]);
+        $db->execute("INSERT INTO {$ct} (user_id, kind, ref, n, at) VALUES (?, 'builtn', 'base', 1, ?), (?, 'builtn', 'house', 7, ?), (?, 'builtn', 'floors', 1, ?), (?, 'base', 'base', 1, ?), (?, 'mark', 'base', 1, ?), (?, 'mark', 'base905', 1, ?), (?, 'level', 'level', 1, ?)",
+          [$u5, gmdate('Y-m-d H:i:s', $now), $u5, gmdate('Y-m-d H:i:s', $now), $u5, gmdate('Y-m-d H:i:s', $now), $u5, gmdate('Y-m-d H:i:s', $now), $u5, gmdate('Y-m-d H:i:s', $now), $u5, gmdate('Y-m-d H:i:s', $now), $u5, gmdate('Y-m-d H:i:s', $now)]);
+        $p5 = $act(['op' => $op(), 'owner' => $u5, 'actor' => $u5, 'place' => 'street', 'verb' => 'place', 'class' => 'metalmaker', 'rx' => 300, 'fuel' => 50]);
+        $takeOp5 = $op();
+        $act(['op' => $takeOp5, 'owner' => $u5, 'actor' => $u5, 'place' => 'street', 'verb' => 'take', 'id' => $p5['machine']['id']]);
+        $afterTake5 = $baseState(['metalmaker' => 1], ['home-machines' => ['placed' => [], 'taken' => [$takeOp5]]]);
+        Ledger::atomically($db, fn () => $ledger->write($u5, ['playerState' => json_encode($afterTake5)], $now + 2));
+        $out['n3Unbacked'] = [
+          'budgetAfter' => (float) $ledger->peek($u5)['budget'],
+          'built' => (object) array_column($db->rows("SELECT ref, n FROM {$ct} WHERE user_id = ? AND kind = 'built' ORDER BY ref", [$u5]), 'n', 'ref'),
+        ];
       } catch (Throwable $e) {
         $out['error'] = get_class($e) . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine();
       } finally {
@@ -452,6 +518,31 @@ describe('#1408 (2a & 2b): HomeMachines::backing and snapshotLegacy on MariaDB',
   it('2b: snapshotLegacy counts machines in cabinets, SDBs, Moving Boxes and dropped bags, and legacyOnce backs them', () => {
     assert.deepEqual(r.legacy9, { '*': 0, fuelmaker: 2, metalmaker: 2 });
     assert.deepEqual(r.p3Apart, mset);
+  });
+
+  it('N3 (#1408): picking up a placed machine whole and saving before HomeMachines::mine drains 0 budget and banks BUILT exactly once', () => {
+    const n3 = r.n3;
+    const expectedBuilt = {
+      'm:metalmaker|blockmaker_engine': 1,
+      'm:metalmaker|machine_stand': 1,
+      'm:metalmaker|metalmaker_mechanism': 1,
+      'm:metalmaker|metalmaker_tooler': 1,
+    };
+    assert.equal(n3.takeStatus, 'settled');
+    assert.equal(n3.budgetBefore, 10000);
+    assert.equal(n3.budgetAfter, 10000, '0 earning budget drained when saving picked-up machine before mine()');
+    assert.deepEqual(n3.builtAfterSave, expectedBuilt, 'BUILT banked exactly once on save');
+    assert.equal(n3.mineHttp, 200);
+    assert.deepEqual(n3.mineBody.taken, [], 'taken row already settled and deleted');
+    assert.deepEqual(n3.builtAfterMine, expectedBuilt, 'HomeMachines::mine() does NOT double-bank BUILT to 2');
+    assert.deepEqual(n3.disClamped, { items: [], currants: 0 });
+    assert.deepEqual(n3.disLedger, mset, 'disassembling in pack returns all 4 parts');
+    assert.equal(n3.budgetAfterDis, 10000, 'disassembly spends 0 budget');
+  });
+
+  it('N3 (#1408): picking up an unbacked machine whole and saving drains 0 budget and keeps BUILT at 0', () => {
+    assert.equal(r.n3Unbacked.budgetAfter, 10000);
+    assert.deepEqual(r.n3Unbacked.built, {});
   });
 });
 

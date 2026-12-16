@@ -71,14 +71,14 @@
  * 'deco_stool_wooden_ghtest') and groddleSeats.command('sit').
  */
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { furnitureDef, furnitureDrawsInFront, furnitureSize, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=fbe0b69f';
-import { pieceLabel } from '../furniture-upgrades.js?v=daad7a72';
-import { possessive, readVisitScene } from '../neighbours-mp.js?v=e24ca353';
+import { furnitureDef, furnitureDrawsInFront, furnitureSize, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=eb8c94b7';
+import { pieceLabel } from '../furniture-upgrades.js?v=e2bdb4df';
+import { possessive, readVisitScene } from '../neighbours-mp.js?v=952fe402';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=3dd2317b';
-import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, poseFor, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, sittingPose, tablesInFrontOfSeat } from '../sit-lie.js?v=2a72759a';
+import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, poseFor, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, sittingPose, tablesInFrontOfSeat } from '../sit-lie.js?v=995562a5';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=ac225e19';
-import { homesFeature } from './homes-feature.js?v=80df24ad';
+import { homesFeature } from './homes-feature.js?v=fdc92db8';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
 import { CAR_BOUNDS, CAR_FLOOR, SUBWAY_LINE, carBenches, isCarTsid } from '../subway.js?v=132d381e';
 import { DECO_SEATS, streetDecoSeats } from '../deco-seats.js?v=e0c4b37e';

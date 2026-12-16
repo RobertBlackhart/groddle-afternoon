@@ -462,16 +462,21 @@ export function testerLabAllowed(engine, boot = globalThis.GRODDLE_MP_BOOT, opts
 }
 
 /** Effective unlocked Lab decoration tier (0..5), migrating legacy stylesUnlocked: true -> tier >= 1. */
-export function testerLabUnlockedTier(engine) {
+export function testerLabUnlockedTier(engine, boot = globalThis.GRODDLE_MP_BOOT) {
   const st = engine?.testerLabState || engine?.pc?.testerLab || null;
   if (!st || typeof st !== 'object') return 0;
   const raw = Math.max(0, Math.min(5, Math.floor(Number(st.unlockedTier) || 0)));
-  return st.stylesUnlocked === true ? Math.max(1, raw) : raw;
+  const savedTier = st.stylesUnlocked === true ? Math.max(1, raw) : raw;
+  // M7: in multiplayer, clamp saved unlockedTier to the server-authenticated tier so a forged save cannot unlock higher tiers.
+  if (engine?.mode === 'multiplayer') {
+    return Math.min(savedTier, testerLabTier(engine, boot));
+  }
+  return savedTier;
 }
 
 /** Whether this player has unlocked at least Tier 1 hidden furniture styles & Test Greenhouse Ceiling. */
-export function testerLabStylesUnlocked(engine) {
-  return testerLabUnlockedTier(engine) >= 1;
+export function testerLabStylesUnlocked(engine, boot = globalThis.GRODDLE_MP_BOOT) {
+  return testerLabUnlockedTier(engine, boot) >= 1;
 }
 
 /** Subtitle shown on the "Your places" card for The Testers' Lab. */

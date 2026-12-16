@@ -99,7 +99,7 @@ import { requireSite, sitePath } from './repos.mjs';
 import { tradeTable } from './build-realtime-trade.mjs';
 import { POT_LUCK_ITEMS } from '../public/js/pot-luck.js?v=e704c060';
 import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=e411193a';
-import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../public/js/refrigerator.js?v=ded2cfc6';
+import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM, withRefrigeratorQuest } from '../public/js/refrigerator.js?v=ded2cfc6';
 import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=77427d57';
 import { STUFFING, STUFFING_ITEM } from '../public/js/pot-luck-feast.js?v=971888be';
 import { obtainableItems } from './job-obtainable.mjs';
@@ -114,7 +114,7 @@ import { GARDEN_SKILL_PACKAGES, SEED_CATALOG } from '../public/js/garden.js?v=8d
 import { SKILL_PACKAGES } from '../public/js/skill-packages-data.js?v=cb4e9ab3';
 import { creditedMultiplayerQuests } from '../public/js/quests-mp.js?v=e697cec3';
 import { FURNITURE_STARTER_KIT } from '../public/js/homes-catalog.js?v=4c14cf75';
-import { GIANTS } from '../public/js/shrines.js?v=d09bf6f1';
+import { GIANTS } from '../public/js/shrines.js?v=aa0f8f41';
 import { FOUR_LETTER_QUEST_ID } from '../public/js/four-letter-quest.js?v=9540cc6f';
 import { LEGALIZE_QUEST_ID } from '../public/js/legalize-it.js?v=9cce5d2c';
 import { GREEDY_STREET_SPIRIT_QUEST_ID, GREEDY_STREET_SPIRIT_REPEAT_ID } from '../public/js/greedy-street-spirit.js?v=b0ce2437';
@@ -332,7 +332,7 @@ export function economyCredits(tradeable) {
   };
   const quests = {};
   const onlineQuests = new Set(creditedMultiplayerQuests());
-  const questDefs = content('quests.json');
+  const questDefs = withRefrigeratorQuest(content('quests.json'));
   for (const id of Object.keys(questDefs).sort()) {
     const def = questDefs[id];
     // js/quest-offers.js questOfferIndex: street jobs (paid by the Job Board, and in multiplayer

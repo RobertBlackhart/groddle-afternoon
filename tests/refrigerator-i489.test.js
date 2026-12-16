@@ -39,7 +39,7 @@ import {
   listPlaceable,
   placeFurniture,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=fbe0b69f';
+} from '../public/js/home-decor.js?v=eb8c94b7';
 import {
   BONUS_CARDS,
   FURNITURE_UPGRADES,
@@ -48,7 +48,7 @@ import {
   pieceLabel,
   rollBonusUpgrade,
   upgradeArt,
-} from '../public/js/furniture-upgrades.js?v=daad7a72';
+} from '../public/js/furniture-upgrades.js?v=e2bdb4df';
 import { takesNoSlot } from '../public/js/pack-slots.js?v=15dbf226';
 import { FRIDGE_FOOD_CLASSES } from '../public/js/pack-slots-data.js?v=378c801d';
 import { OWN_ONE_CLICK } from '../public/js/world-context-menu.js?v=af0b2215';
@@ -279,5 +279,15 @@ describe('Refrigerator (I489 / #1329)', () => {
     assert.ok(questPage.includes('encyclopedia/items/bag_furniture_refrigerator/'), 'quest page links Refrigerator reward');
     assert.ok(skillPage.includes('encyclopedia/quests/ezcooking_refrigerator/'), 'EZ Cooking II skill page lists Keep It Fresh');
     assert.ok(itemPage.includes('encyclopedia/quests/ezcooking_refrigerator/'), 'Refrigerator item page links Keep It Fresh');
+  });
+
+  it('L1: includes ezcooking_refrigerator (100 currants + 1 Refrigerator) in economyCredits', async () => {
+    const { economyCredits } = await import('../tools/build-economy.mjs');
+    const { tradeTable } = await import('../tools/build-realtime-trade.mjs');
+    const credits = economyCredits(new Set(Object.keys(tradeTable().items)));
+    assert.deepEqual(credits.quests.ezcooking_refrigerator, {
+      c: 100,
+      i: { [REFRIGERATOR_CLASS]: 1 },
+    });
   });
 });

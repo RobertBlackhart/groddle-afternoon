@@ -40,8 +40,8 @@ import { mountAccountForms, mountAccountSettings, mountPresenceSetting } from '.
 import { createBrowserSaveStore, freezeSoloSaves, restoreSoloSave, saveStore, savedAtOf, soloSaveSnapshot, thawSoloSaves } from '../save-store.js?v=83e19ad4';
 import { formatGameDayLabel } from '../game-day.js?v=3dd2317b';
 import { multiplayerEntryUrl } from '../game-mode.js?v=1ecf2899';
-import { markContinued, quietSession } from '../online-boot.js?v=2a5e17f5';
-import { installCharacterSwitcher } from '../character-switcher.js?v=d58d32f0';
+import { markContinued, quietSession } from '../online-boot.js?v=c950f008';
+import { installCharacterSwitcher } from '../character-switcher.js?v=3dc59c80';
 import { mountChangeName } from '../change-name.js?v=4685ccda';
 
 /** Which slot a new backup goes to: the first empty one, else the oldest (which then needs a yes). */

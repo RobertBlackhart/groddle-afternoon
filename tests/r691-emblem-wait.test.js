@@ -81,8 +81,11 @@ describe('#691: a day of 8 shrine claims (the player\'s, read on live)', { skip 
     assert.deepEqual(t.rows.filter(([kind]) => kind === 'waitday'), [['waitday', 'gameshow_ticket', 2]], JSON.stringify(t.rows));
   });
 
-  it('the site no longer has an emblem count', () => {
-    assert.doesNotMatch(readFileSync(join(SITE_DIR, 'src/LedgerMath.php'), 'utf8'), /EMBLEM_DAILY|EMBLEM_WAIT/);
+  it('C1: EMBLEM_DAILY covers a full day of honest shrine claims (>= 11) with no EMBLEM_WAIT', () => {
+    const src = readFileSync(join(SITE_DIR, 'src/LedgerMath.php'), 'utf8');
+    const daily = Number(/const EMBLEM_DAILY = (\d+);/.exec(src)?.[1] || 0);
+    assert.ok(daily >= 11 && daily <= 50, `expected bounded EMBLEM_DAILY >= 11, got ${daily}`);
+    assert.doesNotMatch(src, /EMBLEM_WAIT/);
   });
 
   it('a class that no longer waits gets its row back to 0, an unchanged one gets none', () => {

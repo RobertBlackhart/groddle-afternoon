@@ -37,13 +37,13 @@ import {
   skillSpeedInfo,
   spendEmblemOnStudy,
   spendFavorOnStudy,
-} from '../public/js/shrines.js?v=d09bf6f1';
-import { emblemUnlockSkillFor } from '../public/js/skill-tree.js?v=12b69702';
-import { studyGiantsLine } from '../public/js/skills-panel.js?v=87bd9aa2';
+} from '../public/js/shrines.js?v=aa0f8f41';
+import { emblemUnlockSkillFor } from '../public/js/skill-tree.js?v=e2fdca87';
+import { studyGiantsLine } from '../public/js/skills-panel.js?v=cf7653fd';
 import { EMITTED_EVENTS, routeQuestEvent, acceptOffer, requirementRoute } from '../public/js/quest-offers.js?v=6294aaf6';
 import { createQuestState } from '../public/js/quests.js?v=6e6666bc';
 import { getQuestCatalog } from '../public/js/content-catalogs.js?v=4f5bc60e';
-import { normalizeShrineState } from '../public/js/shrines.js?v=d09bf6f1';
+import { normalizeShrineState } from '../public/js/shrines.js?v=aa0f8f41';
 
 const root = join(import.meta.dirname, '..', 'public');
 

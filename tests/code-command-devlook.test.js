@@ -17,11 +17,11 @@ import { join } from 'node:path';
 
 import { Display, fakePixi } from './fake-scene.js';
 import { COMMAND_HELP, SLASH_TEXT, TEAM_COMMANDS, commandHelpLines, slashPlan, unknownLine } from '../public/js/slash-commands.js?v=ef01202e';
-import { CODE_ART, CODE_FX, CODE_SEAT_ID, codeAllowed, codeFxAt, codeFxStep, codeGlowAlpha, codePlan, codeSeat, isCodeSeat } from '../public/js/code-mode.js?v=341bb3ce';
-import { GROUND_POSE, SIT_LIE_TEXT } from '../public/js/sit-lie.js?v=2a72759a';
-import { codeModeFeature, _resetCodeMode, _setCodeArt } from '../public/js/features/code-mode-feature.js?v=b2cd315f';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=8eb96680';
-import { slashContext } from '../public/js/features/slash-commands-feature.js?v=4b8d0893';
+import { CODE_ART, CODE_FX, CODE_SEAT_ID, codeAllowed, codeFxAt, codeFxStep, codeGlowAlpha, codePlan, codeSeat, isCodeSeat } from '../public/js/code-mode.js?v=2eba8ee2';
+import { GROUND_POSE, SIT_LIE_TEXT } from '../public/js/sit-lie.js?v=995562a5';
+import { codeModeFeature, _resetCodeMode, _setCodeArt } from '../public/js/features/code-mode-feature.js?v=b64ec740';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=7a20b58d';
+import { slashContext } from '../public/js/features/slash-commands-feature.js?v=902c694a';
 import { ADMIN_ONLY, guideCommands } from '../tools/encyclopedia/commands.mjs';
 
 const root = join(import.meta.dirname, '..');

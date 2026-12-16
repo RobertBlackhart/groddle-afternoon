@@ -23,6 +23,7 @@
 import { itemName } from '../item-names.js?v=ffd6ee66';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, ensureItem } from '../inventory.js?v=222eac99';
+import { saveStore } from '../save-store.js?v=83e19ad4';
 import { getGameDayKey } from '../game-day.js?v=3dd2317b';
 import { hellFeature } from './hell-feature.js?v=ed8209d8';
 import { RUBE_OFFER_RANGE_PX, RUBE_PACE, rubeBeside, rubeNav, rubePath, rubeSpawnSpot } from '../rube-path.js?v=5e984ef3';
@@ -751,7 +752,13 @@ export const rubeFeature = {
     // Rube Lure buff: tryRubeLure every 5 s until he comes.
     if (state.lureActive && !rube && now >= lureAt && catalog) {
       lureAt = now + RUBE_LURE_TICK_MS;
-      if (streetCanHostRube(streetCtx(engine)) && spawnRube(engine, { summoned: true })) state.lureActive = false;
+      if (streetCanHostRube(streetCtx(engine)) && spawnRube(engine, { summoned: true })) {
+        state.lureActive = false;
+        // H4: persist lureActive=false right away so F5 after Offer 5/5 cannot respawn a free summoned Rube.
+        engine.save?.({ flush: true });
+        try { saveStore?.flush?.()?.catch?.(() => {}); } catch { /* store unavailable */ }
+        publish(engine);
+      }
     }
     if (!rube) return;
     const spr = rube.sprite;

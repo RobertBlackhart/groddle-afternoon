@@ -152,7 +152,7 @@ function makeHallHarness({
     toast(msg) { log.push(`toast:${msg}`); },
     updateHud() { log.push('hud'); },
     refreshPack() { log.push('pack'); },
-    save() { log.push('save'); },
+    save(opts) { log.push(opts?.flush ? 'save:flush' : 'save'); },
     query(name, ...args) {
       if (name === 'hallDecorateEdit') {
         const fn = typeof args[0] === 'function' ? args[0] : args[1];
@@ -284,7 +284,7 @@ describe('#1409 Group Hall Glitchmas Tree', () => {
     } finally { h.cleanup(); }
   });
 
-  it('strings and unstrings lights through hallDecorateEdit, mutating pack ONLY after save succeeds', async () => {
+  it('strings lights through hallDecorateEdit, flushes save, and never offers Take the lights down in Group Halls (TEXT_HALLS_OWN)', async () => {
     const h = makeHallHarness({
       trees: [{ id: 10, x: 500, lit: false, strung: false }],
       decorate: true,
@@ -299,18 +299,25 @@ describe('#1409 Group Hall Glitchmas Tree', () => {
       assert.equal(keepsakeStrung(h.decor.placed[0]), true);
       assert.equal(countItem(h.engine.inv, STRING_CLASS), 0, 'String of Lights consumed after hall save');
       assert.ok(h.pieces[0].box.children.some((c) => c.label === 'keepsake-string'));
+      assert.ok(h.log.includes('save:flush'), 'stringing a hall tree immediately flushes player save');
 
       const verbsStrung = glitchmasKeepsakeFeature.verbsFor(h.targets[0], h.engine);
-      assert.ok(verbsStrung.some((v) => v.id === 'keepsake_string_off' && v.enabled === true));
+      assert.equal(verbsStrung.some((v) => v.id === 'keepsake_string_off'), false, 'Take the lights down is NOT offered in Group Halls');
+      assert.ok(verbsStrung.some((v) => v.id === 'keepsake_light_up' && v.enabled === true), 'Light up remains offered');
 
-      glitchmasKeepsakeFeature.runVerb(h.targets[0], 'keepsake_string_off', h.engine);
+      // Direct runVerb(keepsake_string_off) is refused in Group Halls too (prevents no_trade transfer/minting)
+      const unstrung = glitchmasKeepsakeFeature.runVerb(h.targets[0], 'keepsake_string_off', h.engine);
+      assert.equal(unstrung, false);
       await new Promise((r) => setTimeout(r, 0));
-      assert.equal(keepsakeStrung(h.decor.placed[0]), false);
-      assert.equal(countItem(h.engine.inv, STRING_CLASS), 1, 'String of Lights returned after hall save');
+      assert.equal(keepsakeStrung(h.decor.placed[0]), true, 'hall tree stays strung');
+      assert.equal(countItem(h.engine.inv, STRING_CLASS), 0, 'no String of Lights returned from Group Hall');
+
+      const featSrc = readFileSync(join(root, 'public/js/features/glitchmas-keepsake-feature.js'), 'utf8');
+      assert.match(featSrc, /saveStore\?\.flush\?\.\(\)/, 'flushes multiplayer saveStore after stringing hall tree');
     } finally { h.cleanup(); }
   });
 
-  it('does NOT consume or return String of Lights when hallDecorateEdit fails', async () => {
+  it('does NOT consume String of Lights when hallDecorateEdit fails', async () => {
     const hFailOn = makeHallHarness({
       trees: [{ id: 10, x: 500, lit: false, strung: false }],
       decorate: true,
@@ -324,19 +331,6 @@ describe('#1409 Group Hall Glitchmas Tree', () => {
       assert.equal(countItem(hFailOn.engine.inv, STRING_CLASS), 1, 'pack unchanged on failed string');
       assert.equal(hFailOn.log.length, 0, 'no success sound/activity on failure');
     } finally { hFailOn.cleanup(); }
-
-    const hFailOff = makeHallHarness({
-      trees: [{ id: 10, x: 500, lit: true, strung: true }],
-      decorate: true,
-      strings: 0,
-      editResult: { ok: false, reason: 'Conflict' },
-    });
-    try {
-      glitchmasKeepsakeFeature.runVerb(hFailOff.targets[0], 'keepsake_string_off', hFailOff.engine);
-      await new Promise((r) => setTimeout(r, 0));
-      assert.equal(keepsakeStrung(hFailOff.decor.placed[0]), true);
-      assert.equal(countItem(hFailOff.engine.inv, STRING_CLASS), 0, 'pack unchanged on failed unstring');
-    } finally { hFailOff.cleanup(); }
   });
 
   it('non-decorators see disabled verbs with a clear reason and cannot mutate the hall tree', async () => {

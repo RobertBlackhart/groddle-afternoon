@@ -7,7 +7,7 @@
 
 import { getGameDayKey } from './game-day.js?v=3dd2317b';
 import { closedNow, routeDistances, streetGraph } from './street-graph.js?v=ff2ae4b9';
-import { testerLabAllowed } from './tester-lab.js?v=eaac9523';
+import { testerLabAllowed } from './tester-lab.js?v=ffc4509b';
 
 export const FINDER_FEATURE_ID = 'resource-finder';
 export const FINDER_FLAG_KEY = 'groddle_lab_finder_flag';

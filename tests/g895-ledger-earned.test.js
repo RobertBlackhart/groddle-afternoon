@@ -36,6 +36,7 @@ function php(op, args) {
 }
 
 const constant = (name) => (skip ? 0 : Number(new RegExp(`const ${name} = (\\d+);`).exec(readFileSync(join(SITE_DIR, 'src/LedgerMath.php'), 'utf8'))?.[1]));
+const EMBLEM_DAILY = constant('EMBLEM_DAILY');
 const TICKET_DAILY = constant('TICKET_DAILY');
 const TICKET_WAIT = constant('TICKET_WAIT');
 
@@ -75,7 +76,7 @@ describe('G895: the ledger credits a shrine\'s emblems from the save\'s shrine r
     assert.deepEqual(r.reconciled.clamped, counts());
     assert.deepEqual(r.after.items, { emblem_lem: 4 });
     assert.deepEqual(rowsOf(r, 'mark'), [['mark', 'emblem:lem', 4]]);
-    assert.deepEqual(rowsOf(r, 'markday'), [], 'no day\'s count for emblems (G1299)');
+    assert.deepEqual(rowsOf(r, 'markday'), [['markday', 'emblem', 1]], 'counts toward EMBLEM_DAILY (C1)');
     assert.deepEqual(r.credits.detail.earned, { emblem_lem: 1 });
   });
 
@@ -86,16 +87,18 @@ describe('G895: the ledger credits a shrine\'s emblems from the save\'s shrine r
     assert.deepEqual(rowsOf(r, 'mark'), []);
   });
 
-  it('G1299: as many emblems as the record gained stand, with no daily count and none waiting', () => {
-    // Glitch (items/emblem_alph.js) had no limit; only the record bounds them (a pile past it goes, above).
+  it('C1: a forged pile of emblems is bounded by EMBLEM_DAILY with none waiting, and the rest is clamped', () => {
     const credited = creditedFrom([['mark', 'base', 1], ['markday', 'emblem', 4]]);
+    const left = EMBLEM_DAILY - 4;
     const pile = 500;
     const r = php('check', [counts(), credited, save({ inv: { emblem_zille: pile, emblem_lem: 9 }, emblems: { zille: pile, lem: 9 } }), 0]);
-    assert.deepEqual(r.after.items, { emblem_lem: 9, emblem_zille: pile });
-    assert.deepEqual(r.held.items, {}, 'nothing waits');
-    assert.deepEqual(r.reconciled.clamped, counts());
+    const keptLem = Math.min(9, left);
+    const keptZille = Math.max(0, left - keptLem);
+    assert.deepEqual(r.after.items, { ...(keptLem ? { emblem_lem: keptLem } : {}), ...(keptZille ? { emblem_zille: keptZille } : {}) });
+    assert.deepEqual(r.held.items, {}, 'nothing waits past EMBLEM_DAILY');
+    assert.deepEqual(r.reconciled.clamped, counts({ ...(9 - keptLem ? { emblem_lem: 9 - keptLem } : {}), emblem_zille: pile - keptZille }));
     assert.deepEqual(rowsOf(r, 'mark'), [['mark', 'emblem:lem', 9], ['mark', 'emblem:zille', pile]]);
-    assert.deepEqual(rowsOf(r, 'markday'), []);
+    assert.deepEqual(rowsOf(r, 'markday'), [['markday', 'emblem', EMBLEM_DAILY]]);
     assert.deepEqual(rowsOf(r, 'waitday'), []);
   });
 

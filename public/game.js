@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=2886100d';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=ffd6ee66';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=0f3aaf0e';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=321b180e';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=cf750682';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=f5568675';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=9bf2e6cc';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -528,9 +528,9 @@ import {
   canLearnSkill,
   listLearnedSkills,
 } from './js/skills.js?v=caf919cb';
-import { skillTitle, skillTreeCounts, skillTreeEntry, spendEmblemForSkill, studyPillName } from './js/skill-tree.js?v=12b69702';
+import { skillTitle, skillTreeCounts, skillTreeEntry, spendEmblemForSkill, studyPillName } from './js/skill-tree.js?v=e2fdca87';
 import { CARD_ART_LAYERS } from './js/imagination-data.js?v=4a85e7fe';
-import { renderSkillTreePanel, focusSkillInPanel } from './js/skills-panel.js?v=87bd9aa2';
+import { renderSkillTreePanel, focusSkillInPanel } from './js/skills-panel.js?v=cf7653fd';
 import {
   createBuffState,
   applyBuff,
@@ -614,7 +614,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=47de14d5';
+} from './js/player-save.js?v=bb5d1d5b';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -646,7 +646,7 @@ import { houseLabel, shownHouse } from './js/home-house.js?v=62a06dcb';
 import { houseThumb } from './js/ui/house-picker.js?v=abdc7b26';
 import { towerThumb } from './js/apartment-tower-look.js?v=c8afc30c';
 import { firstPlaceCard, runHomePlaceKey } from './js/ui/home-places-keys.js?v=2291a1c1';
-import { placeDoorMarkup } from './js/neighbours-mp.js?v=e24ca353';
+import { placeDoorMarkup } from './js/neighbours-mp.js?v=952fe402';
 import { pcLabel, setPcLabelSource } from './js/pc-label.js?v=d54da634';
 import {
   MAIL_COMPANIONS,
@@ -751,7 +751,7 @@ import {
   pluralizeItem,
 } from './js/making.js?v=b384c559';
 import { loadMakeCanMakeOnly, loadMakeShowUnknown, saveMakeCanMakeOnly, saveMakeShowUnknown } from './js/make-filter-pref.js?v=ee5a0290';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=1037a247';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=8d43e210';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=a99b248e';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=4a20e1e5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
@@ -827,7 +827,7 @@ import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=74
 import { startClimbLab } from './js/climb-lab-boot.js?v=caac4a72';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
-import { bootHouseFile } from './js/house-file-loader.js?v=35eafc2f';
+import { bootHouseFile } from './js/house-file-loader.js?v=61b94384';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -850,7 +850,7 @@ import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
 import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=c26d6a95';
 import { tripStartSpot } from './js/trip-save.js?v=b3934043';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=de13fe0c';
-import { hallDemo } from './js/hall-demo.js?v=ad88dd1d';
+import { hallDemo } from './js/hall-demo.js?v=303f8954';
 import {
   buildStreetView,
   glitchLayerMatrix,
@@ -998,10 +998,10 @@ import {
   planSignpostTravel,
 } from './js/travel.js?v=7fd6e363';
 import { facingScaleX, facingFromVelocity } from './js/avatar.js?v=c4da73ea';
-import { turnedSeat } from './js/sit-lie.js?v=2a72759a';
+import { turnedSeat } from './js/sit-lie.js?v=995562a5';
 import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, DEMAND_SHEETS, IDLE_SHEETS, POSE_STATES, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, animForState, avatarAnimState, createIdleClock, crowdScaleX, idleSheetFor, poseSheetFor } from './js/avatar-anims.js?v=ac225e19';
 import { followFloorY, hasFloorLineAt, landingSurface, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=141122f4';
-import { INTERIOR, floorBandOfY, isFloorDepthBag } from './js/home-decor.js?v=fbe0b69f';
+import { INTERIOR, floorBandOfY, isFloorDepthBag } from './js/home-decor.js?v=eb8c94b7';
 import { floatsWhereDropped } from './js/item-floats-data.js?v=9e0726de';
 import { holdCloseToFloor } from './js/slope-walk.js?v=719a3200';
 import { JUMP_SPEED, MAX_TICK_FRAMES, WALK_MAX, avatarGround, frameSteps, stepAvatar, steerBody, streetPhysicsExtras } from './js/avatar-step.js?v=1e864828';
@@ -1018,7 +1018,7 @@ import { avatarBakeScaleFor, bakeIdleSheet, bakeLook, bakeSheet, loadCatalog as 
 import { LATE_SHEETS, anchorSheetFrames, createRetireQueue, ensureAnimSheets, ensureLateSheet, fillPackAnims, packComplete, redrawFrame, showsStandIn } from './js/avatar-pack.js?v=c6c364de';
 import { catalogItem, colourwaySwatches, lookKey, randomVectorFields, resolveLook, swatchBackground } from './js/avatar-looks.js?v=211a3e0f';
 import { ownPatchHoodie, patchHoodieLook } from './js/patch-hoodie.js?v=e7d132ae';
-import { TESTER_LAB_LABEL, isTesterLabTsid, normalizeTesterLabState, testerLabAllowed, testerLabPlaceSubtitle } from './js/tester-lab.js?v=eaac9523';
+import { TESTER_LAB_LABEL, isTesterLabTsid, normalizeTesterLabState, testerLabAllowed, testerLabPlaceSubtitle } from './js/tester-lab.js?v=ffc4509b';
 import {
   createDefaultAppearance,
   loadAppearance,
@@ -1113,7 +1113,7 @@ import {
   formatSpeedUpTime,
   learnFasterOpen,
   learnFasterSummary,
-} from './js/shrines.js?v=d09bf6f1';
+} from './js/shrines.js?v=aa0f8f41';
 import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=8c329365';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
 import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=27946c53';
@@ -1300,7 +1300,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=1c5c92b9';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=e3b8ebd5';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=879344c8';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=4e2ff9f5';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=3671aba4';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1315,7 +1315,7 @@ import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=737aa80a';
 import { createKeyTrail, streetPressTakesFocus } from './js/key-trail.js?v=09255be6';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=af0b2215';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=4828a407';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=d25c2e4b';
 import * as textureUrls from './js/textures.js?v=06e21c1e';
 import { forgetTexture, frameTexture, isFailed, isLoaded, loadKeptTexture, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=06e21c1e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=950c8816';
@@ -1336,7 +1336,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=95c21365';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=49942d3e';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -1352,7 +1352,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=ca538952'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=aceb338a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=6cd7beea';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=9a54a9fc';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=6fd04698';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=9e428fa4';
@@ -4390,6 +4390,7 @@ const DAMETIME_DEMO_HOURS = {
  */
 let cachedSearchRaw = null;
 let cachedSearchParams = null;
+const EMPTY_QA_PARAMS = new URLSearchParams();
 function searchParams() {
   const raw = location.search;
   if (raw !== cachedSearchRaw) {
@@ -4397,6 +4398,13 @@ function searchParams() {
     cachedSearchParams = new URLSearchParams(raw);
   }
   return cachedSearchParams;
+}
+/** H5: gate all QA/demo URL parameter reads behind qaHandlesAllowed() (solo, or online on localhost). */
+function qaSearchParams() {
+  return qaHandlesAllowed() ? searchParams() : EMPTY_QA_PARAMS;
+}
+function qaParam(name) {
+  return qaHandlesAllowed() ? searchParams().get(name) : null;
 }
 
 function dametimeDisplayNow() {
@@ -4408,7 +4416,7 @@ function dametimeDisplayNow() {
     const pin = pinnedClock(orbHour);
     return timestampForGameHour(Date.now(), pin.hour, pin.minute);
   }
-  const demo = searchParams().get('timedemo');
+  const demo = qaParam('timedemo');
   const hour = DAMETIME_DEMO_HOURS[String(demo || '').toLowerCase()];
   return Number.isFinite(hour)
     ? timestampForGameHour(Date.now(), hour, 30)
@@ -4549,7 +4557,7 @@ const homeNight = createHomeNightFlag();
 enableHomeNight(homeNight.get());
 let homeNightView = null;
 const homeNightClock = { at: -Infinity, hour: 12 };
-const homeNightParams = new URLSearchParams(location.search);
+const homeNightParams = qaSearchParams();
 /** QA: &homenightlite=1 the phone's cheap version on any device; &homenightreduced=1 reduced motion; &homenightlights=0 the dark alone. */
 const HOME_NIGHT_LITE_QA = homeNightParams.get('homenightlite') === '1';
 const HOME_NIGHT_NO_LIGHTS_QA = homeNightParams.get('homenightlights') === '0';
@@ -5442,7 +5450,7 @@ function movingOverlayUi() {
 }
 
 /** QA: &movingslow=<ms> holds every trip that long before its card, so the Moving line shows. */
-const MOVING_SLOW_MS = Math.max(0, Math.min(10_000, Number(new URLSearchParams(location.search).get('movingslow')) || 0));
+const MOVING_SLOW_MS = Math.max(0, Math.min(10_000, Number(qaParam('movingslow')) || 0));
 
 /**
  * Glitch's slow-move line (NetController.as showMovingOverlay 456-477, cancelled as loading starts,
@@ -6831,7 +6839,7 @@ function renderPackPopover(classTsid, anchor = null) {
   if (isEmotionalBear) settleLeftGreedyStreetSpirit();
   const bearReminisceQuote = isEmotionalBear
     ? canOfferGreedyRepeat(questState, Date.now(), {
-        bypassCooldown: String(new URLSearchParams(location.search).get('questdemo') || '').startsWith('greedy'),
+        bypassCooldown: String(qaParam('questdemo') || '').startsWith('greedy'),
       })
     : null;
   const bearReminisceRow = isEmotionalBear
@@ -9202,7 +9210,7 @@ function cubimalFound(classTsid) {
 
 /** Open one source-weighted Cubimal box and celebrate the clean recovered figure. */
 function openPackedCubimalBox(classTsid) {
-  const params = new URLSearchParams(location.search);
+  const params = qaHandlesAllowed() ? new URLSearchParams(location.search) : EMPTY_QA_PARAMS;
   const requestedRoll = Number(params.get('cubimalroll'));
   const roll = params.has('cubimalroll') && Number.isFinite(requestedRoll)
     ? requestedRoll
@@ -9262,7 +9270,7 @@ function setPackedCubimalFree(classTsid, opts = {}) {
   ) {
     return false;
   }
-  const params = new URLSearchParams(location.search);
+  const params = qaHandlesAllowed() ? new URLSearchParams(location.search) : EMPTY_QA_PARAMS;
   const requestedRoll = Number(params.get('cubimalfreeroll'));
   const responseRoll = Number.isFinite(opts.responseRoll) ? opts.responseRoll : params.has('cubimalfreeroll') && Number.isFinite(requestedRoll)
     ? requestedRoll
@@ -9361,7 +9369,7 @@ async function loadAudio() {
   await loadAmbientMusicConfig('assets/content/ambient-music.json?v=streetmusic-4');
   // Each library plays in this session's shuffled order (SoundMaster.as 509-515);
   // &musicshuffle=off keeps every set in its library order (QA).
-  if (new URLSearchParams(location.search).get('musicshuffle') === 'off') setAmbientShuffle(() => 0);
+  if (qaParam('musicshuffle') === 'off') setAmbientShuffle(() => 0);
   // Street music streams when a street needs it (setAmbientForStreet), so nothing is fetched here:
   // the libraries are 330 MB of Tiny Speck's recordings, and the game used to download and decode
   // every ambient track before it started.
@@ -9398,7 +9406,7 @@ const PRELOAD_SOUND_KEYS = [
 
 /** SFX bus level: ?sfxvol=0..1, else DEFAULT_SFX_VOLUME. */
 function sfxVolumeSetting() {
-  const param = new URLSearchParams(location.search).get('sfxvol');
+  const param = qaParam('sfxvol');
   const value = param === null ? Number.NaN : Number(param);
   return Number.isFinite(value) ? clamp(value, 0, 1) : DEFAULT_SFX_VOLUME;
 }
@@ -10105,7 +10113,7 @@ function makePromptChip() {
 
 const settlePromptChange = createPromptSettler(180);
 // QA `&prompt=off`: no Enter hint over the street (the home page's screenshots, tools/landing/shots.mjs).
-const PROMPT_OFF = new URLSearchParams(location.search).get('prompt') === 'off';
+const PROMPT_OFF = qaParam('prompt') === 'off';
 
 /** Show this frame's hint once it has settled (js/prompt-settle.js). */
 function settlePrompt(want, now) {
@@ -11383,7 +11391,7 @@ function animateSpeechSlugs(row) {
         { transform: at(to, A.endScale), offset: 1 },
       ], { duration: total, fill: 'forwards' });
       // QA: &slugfx=hold freezes the first amount at its 3x peak, before it flies.
-      if (i === 0 && new URLSearchParams(location.search).get('slugfx') === 'hold') {
+      if (i === 0 && qaParam('slugfx') === 'hold') {
         anim.pause();
         anim.currentTime = A.flyAtMs - 20;
         if (app?.canvas) app.canvas.dataset.slugFlightHold = slug.type;
@@ -13041,9 +13049,9 @@ function runVerbFinish(target, verbId) {
     return;
   }
   const baseVerb = String(verbId || '').split(':')[0];
-  const animalRollParam = new URLSearchParams(location.search).get('animalroll');
+  const animalRollParam = qaSearchParams().get('animalroll');
   const animalRoll = animalRollParam === null ? Number.NaN : Number(animalRollParam);
-  const harvestRollParam = new URLSearchParams(location.search).get('harvestroll');
+  const harvestRollParam = qaParam('harvestroll');
   const harvestRoll = harvestRollParam === null ? Number.NaN : Number(harvestRollParam);
   const forcedRoll = baseVerb === 'harvest' && Number.isFinite(harvestRoll)
     ? harvestRoll
@@ -13386,7 +13394,7 @@ function runVerbFinish(target, verbId) {
 }
 
 /** G206 QA: &enterchooser=nearest keeps the old nearest-first Enter (no chooser). */
-const ENTER_CHOOSER_OFF = new URLSearchParams(location.search).get('enterchooser') === 'nearest';
+const ENTER_CHOOSER_OFF = qaParam('enterchooser') === 'nearest';
 let enterChooser = null;
 
 /** Everything Enter reaches (LocationInputHandler._beginInteractionAfterEnterKey). */
@@ -14354,7 +14362,7 @@ function spawnSpinningWheel({ now = Date.now(), ticket = null } = {}) {
 
 function handleStootDollTarget(target, verbId, { context = 'world', animate = true } = {}) {
   if (verbId !== 'pull_string') return;
-  const params = new URLSearchParams(location.search);
+  const params = qaSearchParams();
   const requestedIndex = params.has('stootquote')
     ? Math.max(0, Math.min(42, Math.floor(Number(params.get('stootquote')) || 0)))
     : null;
@@ -14434,7 +14442,7 @@ function handleSpinningWheelTarget(target, verbId) {
     toast('Your Gameshow Ticket is gone, so the wheel will not spin.');
     return;
   }
-  const params = new URLSearchParams(location.search);
+  const params = qaSearchParams();
   const colorName = String(params.get('wheelcolor') || '').toLowerCase();
   const forcedColorRoll =
     colorName === 'green' ? 0.1 : colorName === 'white' ? 0.5 : colorName === 'red' ? 0.9 : Number.NaN;
@@ -14484,8 +14492,8 @@ function updateSpinningWheel() {
     spinningWheelPrompted = true;
     showSpeechBubble(target, {
       speaker: 'Spinning Wheel',
-      text: spinMeResponse(new URLSearchParams(location.search).has('wheelpromptroll')
-        ? Number(new URLSearchParams(location.search).get('wheelpromptroll'))
+      text: spinMeResponse(qaParam('wheelpromptroll') !== null
+        ? Number(qaParam('wheelpromptroll'))
         : Math.random()),
       durationMs: 4_800,
     });
@@ -14742,7 +14750,7 @@ const COMPANIONS_STORAGE_KEY = 'companions';
 function localCompanionsEnabled() {
   // G320: they stand in for other players, so a multiplayer game (real players) never has them.
   if (GAME_MODE === 'multiplayer') return false;
-  const params = new URLSearchParams(location.search);
+  const params = qaSearchParams();
   const requested = params.get('companions');
   if (requested === '1' || requested === '0') {
     try { saveStore.set(COMPANIONS_STORAGE_KEY, requested); } catch { /* storage unavailable */ }
@@ -16037,7 +16045,7 @@ const STANDING_STATES = new Set(['stand', 'idle0', 'idle1', 'idle2', 'idle3', 'i
  * 20 s); &idledemo=idle0..idle4 also forces that random idle; &idledemo=afk
  * goes AFK after 3 s. Other *demo / *autoplay routes never go AFK.
  */
-const IDLE_QA = new URLSearchParams(location.search).get('idledemo');
+const IDLE_QA = qaParam('idledemo');
 const IDLE_TIMING = IDLE_QA
   ? { waitMs: 4000, idleMs: RANDOM_IDLE_MS, leadMs: 2000, afkMs: IDLE_QA === 'afk' ? 3000 : 20000, standPreloadMs: 500 }
   : { waitMs: RANDOM_IDLE_WAIT_MS, idleMs: RANDOM_IDLE_MS, leadMs: 3000, afkMs: AFK_TIMEOUT_MS, standPreloadMs: 2000 };
@@ -16047,7 +16055,7 @@ const idleClock = createIdleClock({
   leadMs: IDLE_TIMING.leadMs,
   ...(/^idle[0-4]$/.test(IDLE_QA || '') ? { pick: () => IDLE_QA } : {}),
 });
-const AFK_QA_OFF = !IDLE_QA && [...new URLSearchParams(location.search).keys()].some((k) => /(demo|autoplay)$/.test(k));
+const AFK_QA_OFF = !IDLE_QA && [...qaSearchParams().keys()].some((k) => /(demo|autoplay)$/.test(k));
 /** pc.afk and AvatarController's afkTimer (last key or click). */
 const afkState = { afk: false, since: 0, lastInputAt: Date.now(), wakeUntil: 0 };
 
@@ -17915,7 +17923,7 @@ const engine = {
     setCanvasData(key, value);
   },
   param(name) {
-    return searchParams().get(name);
+    return qaParam(name);
   },
   /** The target of the verb finishing now (executeVerb), or null: features/pot-luck-feature.js reads the squeezed Chicken. */
   verbTarget: () => finishingVerb?.target || null,
@@ -19764,7 +19772,7 @@ function homeStackPlace() {
 }
 
 /** QA (js/home-stack-marks.js): &homemarks=demo shows the Decoration Mode marks in solo. */
-const HOME_MARKS_DEMO = new URLSearchParams(location.search).get('homemarks') === 'demo';
+const HOME_MARKS_DEMO = qaParam('homemarks') === 'demo';
 
 /** G226: where this place's dropped stacks are kept (homes-feature dropTsid: a Tower floor's own key). */
 function droppedStacksTsid() {
@@ -20475,7 +20483,7 @@ function naturalQuoinPlan(count, points = []) {
   points.forEach((spot, i) => {
     if (QUOIN_TYPES[spot?.type]) plan[i] = spot.type;
   });
-  const params = new URLSearchParams(location.search);
+  const params = qaSearchParams();
   const demoType = params.get('quoindemo');
   if (demoType !== null) plan[0] = QUOIN_TYPES[demoType] ? demoType : 'currants';
   // G227: a forced class sets spot 0's type too (quoin.js 321-650).
@@ -20486,7 +20494,7 @@ function naturalQuoinPlan(count, points = []) {
 
 /** The class a natural quoin spot is (QA: &quoinclass=<class_name> for spot 0, e.g. "fast tiny currants"). */
 function naturalQuoinClass(index, typeId) {
-  const forced = new URLSearchParams(location.search).get('quoinclass');
+  const forced = qaParam('quoinclass');
   if (index === 0 && forced) return forced;
   const own = naturalQuoins.points[index]?.quoinClass;
   if (own && quoinClassType(own) === typeId) return own;
@@ -22662,7 +22670,7 @@ function hogHaulBlocksInput() {
 }
 
 function hogHaulRivalTimesFromUrl() {
-  const params = new URLSearchParams(location.search);
+  const params = qaSearchParams();
   const raw = String(params.get('rivalscoreseconds') || '').trim();
   if (raw) {
     const values = raw
@@ -22910,7 +22918,7 @@ function setupHogHaulWorld() {
   );
   let baitPoints = racePlacement.groups.raceBaits || [];
   let pigPoints = racePlacement.groups.racePiggies || [];
-  if (new URLSearchParams(location.search).get('raceassist') === '1') {
+  if (qaParam('raceassist') === '1') {
     const offsets = [-250, 250, -420];
     baitPoints = offsets.map((offset) => {
       const x = clamp(penPoint.x + offset, 60, WORLD_W - 60);
@@ -22993,7 +23001,7 @@ async function startHogHaulRace(opts = {}) {
     renderHogHaulHud();
     pushActivity('The Great Hog Haul: grab bait, catch a Piggy, and race it back to the pen.');
     if (
-      new URLSearchParams(location.search).get('racedemo') === '1' ||
+      qaParam('racedemo') === '1' ||
       opts.autoReady === true
     ) {
       setTimeout(beginHogHaulCountdown, 120);
@@ -23204,7 +23212,7 @@ function updateHogHaul(deltaMs) {
   }
   if (hogHaulState.status === 'running' && now - hogHaulLastCollisionAt >= 220) {
     if (
-      new URLSearchParams(location.search).get('raceautoplay') === '1' &&
+      qaParam('raceautoplay') === '1' &&
       now >= hogHaulAutoNextAt
     ) {
       const target = hogHaulState.carryingPig
@@ -23324,7 +23332,7 @@ function roomStuckHost() {
     setData: (k, v) => {
       if (app?.canvas) app.canvas.dataset[k] = v;
     },
-    param: (k) => new URLSearchParams(location.search).get(k),
+    param: (k) => qaParam(k),
   });
 }
 
@@ -23665,7 +23673,7 @@ function updateFourLetterQuest() {
     }
   }
 
-  if (new URLSearchParams(location.search).get('letterautoplay') !== '1') return;
+  if (qaParam('letterautoplay') !== '1') return;
   if (now < (fourLetterState._autoNextAt || 0)) return;
   fourLetterState._autoNextAt = now + 260;
   if (isQuestDialogueOpen()) {
@@ -24034,7 +24042,7 @@ async function legalizeEnterStreet(tsid, spot) {
 /** The quest's own place: the loading card (the client's "Entering ..."), then the scene. */
 async function legalizeSceneTransition(label, setup) {
   const el = document.getElementById('screen-transition');
-  if (!el || new URLSearchParams(location.search).get('legalizefx') === '0') {
+  if (!el || qaParam('legalizefx') === '0') {
     setup();
     return;
   }
@@ -24484,7 +24492,7 @@ function updateLegalizeIt() {
   }
   // The waiting area, Please Wait and the calls are the hall's own visit (features/bureaucratic-halls-feature.js).
   const autoplayMode =
-    new URLSearchParams(location.search).get('legalizeautoplay') || '';
+    qaParam('legalizeautoplay') || '';
   const autoplay = ['1', 'hall', 'purchase'].includes(autoplayMode);
   if (!autoplay || now < legalizeAutoNextAt) return;
   legalizeAutoNextAt = now + 180;
@@ -24966,7 +24974,7 @@ async function returnFromGreedyStreetSpirit({ abandon = false } = {}) {
       toast("Wasn't that sweet? Breakfast: +4 Waffles.", 4200);
     } else {
       toast("What a wonderful story. Find a Piggy to wrap this up.", 4200);
-      if (new URLSearchParams(location.search).get('greedyautoplay') === '1') {
+      if (qaParam('greedyautoplay') === '1') {
         const piggy = interactables.find((entry) => entry.classId === 'npc_piggy');
         if (piggy) handleGreedyStreetPiggy(piggy);
       }
@@ -25094,7 +25102,7 @@ function updateGreedyStreetSpirit() {
   const now = Date.now();
   stepGreedyStreetBoxes(now);
   if (!greedyStreetIsInstanced() || greedyStreetTransitionBusy) return;
-  const autoplay = new URLSearchParams(location.search).get('greedyautoplay');
+  const autoplay = new URLSearchParams(qaHandlesAllowed() ? location.search : '').get('greedyautoplay');
   if (autoplay === '1' && now >= greedyStreetAutoNextAt) {
     greedyStreetAutoNextAt = now + 190;
     if (isQuestDialogueOpen()) {
@@ -25331,7 +25339,7 @@ function setupWinterWalkStage(stage) {
   spawnWinterPortal(stage);
   const route = winterRouteCandidates(stage);
   const routeStart = route[0] || samplePlatformPoints(1)[0] || { x: 100, y: GROUND_Y };
-  const preview = new URLSearchParams(location.search).get('winterpreview');
+  const preview = qaParam('winterpreview');
   const portalSpot = winterWalkPortal?.sprite;
   const start =
     preview === 'portal' && portalSpot
@@ -25640,7 +25648,7 @@ function updateWinterWalk(dt) {
     handleWinterPortal(winterWalkPortal, 'enter');
     return;
   }
-  const autoplay = new URLSearchParams(location.search).get('winterautoplay');
+  const autoplay = qaParam('winterautoplay');
   const autoplayStages = {
     surface: ['surface'],
     haven: ['surface', 'haven'],
@@ -26298,7 +26306,7 @@ function updateSummersDay(dt) {
       return;
     }
   }
-  const autoplay = new URLSearchParams(location.search).get('summerautoplay');
+  const autoplay = qaParam('summerautoplay');
   const autoplayActive =
     autoplay === '1' ||
     (['main', 'water', 'bonus'].includes(autoplay) && summersDayRun.stage === 'main');
@@ -26900,7 +26908,7 @@ function updateRookWoods(dt) {
     entry.sprite._lastPhase = position.phase;
   }
 
-  const autoplay = new URLSearchParams(location.search).get('rookautoplay') === '1';
+  const autoplay = qaParam('rookautoplay') === '1';
   if (
     !knocked &&
     !autoplay &&
@@ -27557,7 +27565,7 @@ function confirmLeaveRookMuseum() {
 
 function updateRookMuseum() {
   if (!rookMuseumIsInstanced() || rookMuseumTransitionBusy) return;
-  const autoplay = new URLSearchParams(location.search).get('rookmuseumautoplay') === '1';
+  const autoplay = qaParam('rookmuseumautoplay') === '1';
   const now = Date.now();
   if (autoplay && now >= rookMuseumAutoNextAt) {
     rookMuseumAutoNextAt = now + 90;
@@ -28045,7 +28053,7 @@ function updateDeEmbiggenify() {
   const now = Date.now();
   // The archived myles_is_great box creates the object (deEmbiggenifyMoment); the Pickup
   // verb on the glint stays as an accessible fallback.
-  const autoplayMode = new URLSearchParams(location.search).get('eestiautoplay') || '';
+  const autoplayMode = qaParam('eestiautoplay') || '';
   const autoplay = ['1', 'hairball', 'search', 'found'].includes(autoplayMode);
   if (autoplay && now >= deEmbiggenifyAutoNextAt) {
     deEmbiggenifyAutoNextAt = now + 90;
@@ -28086,7 +28094,7 @@ function paradiseCourseHost() {
     player,
     keys,
     bgLayer,
-    preview: new URLSearchParams(location.search).get('paradisepreview') || '',
+    preview: qaParam('paradisepreview') || '',
     consumeJump: () => {
       const queued = hasQueuedJump(jumpState, movementNow());
       if (queued) clearJumpQueue(jumpState);
@@ -28345,7 +28353,7 @@ function buildRadialBackground(root, course) {
   moon.zIndex = -3;
   moon._sourceStreetTsid = course.sourceStreetTsid;
   // G1119: the scripts hide it on arrival and master_check fades it in; the moon preview keeps it.
-  moon._preview = new URLSearchParams(location.search).get('paradisepreview') === 'moon';
+  moon._preview = qaParam('paradisepreview') === 'moon';
   root.addChild(moon);
   root.paradiseRadialMoon = moon;
   root.paradiseDecos.set('moon_asset_smile_1339642021284', moon);
@@ -29063,23 +29071,23 @@ function setupParadiseCourse(course, sourcePoints, geometry = null) {
     const spawnFeet = paradiseSpawnFeet(course, streetPlatforms);
     const previewRing =
       course.id === 'cloud_rings' &&
-      new URLSearchParams(location.search).get('paradisepreview') === 'ring'
+      qaParam('paradisepreview') === 'ring'
         ? paradiseRings[0]
         : null;
     const previewMoon =
       course.id === 'radial_heights' &&
-      new URLSearchParams(location.search).get('paradisepreview') === 'moon';
+      qaParam('paradisepreview') === 'moon';
     const starlitPreview =
       course.id === 'starlit_night'
-        ? new URLSearchParams(location.search).get('paradisepreview')
+        ? qaParam('paradisepreview')
         : '';
     const previewStarlitMoon = starlitPreview === 'moon' || starlitPreview === 'smile';
     const previewFinish =
       course.id === 'slip_n_slide' &&
-      new URLSearchParams(location.search).get('paradisepreview') === 'finish';
+      qaParam('paradisepreview') === 'finish';
     // QA (slipslide): &paradisepreview=cabin stands left of the second log cabin (SLIP_N_SLIDE_LANDMARKS),
     // =door in the igloo's tunnel door (SLIP_N_SLIDE_IGLOO).
-    const slipPreview = course.id === 'slip_n_slide' ? new URLSearchParams(location.search).get('paradisepreview') : '';
+    const slipPreview = course.id === 'slip_n_slide' ? qaParam('paradisepreview') : '';
     const previewCabin = slipPreview === 'cabin' || slipPreview === 'door';
     player.x = previewRing
       ? previewRing.sprite.x - 330
@@ -29127,7 +29135,7 @@ function setupParadiseCourse(course, sourcePoints, geometry = null) {
     if (previewCabin && app?.canvas) app.canvas.dataset.paradisePreview = `slip-${slipPreview}`;
     if (course.art) {
       paradiseCourseRuntime.enter(paradiseCourseHost(), course);
-      const preview = new URLSearchParams(location.search).get('paradisepreview');
+      const preview = qaParam('paradisepreview');
       if (preview && app?.canvas) app.canvas.dataset.paradisePreview = `${course.id}-${preview}`;
     }
   }
@@ -29509,15 +29517,15 @@ function handleParadiseFlightInput() {
   if (!paradiseIsInstanced() || !player) return;
   const previewRing =
     paradiseCourse()?.id === 'cloud_rings' &&
-    new URLSearchParams(location.search).get('paradisepreview') === 'ring'
+    qaParam('paradisepreview') === 'ring'
       ? paradiseRings[0]
       : null;
   const previewMoon =
     paradiseCourse()?.id === 'radial_heights' &&
-    new URLSearchParams(location.search).get('paradisepreview') === 'moon';
+    qaParam('paradisepreview') === 'moon';
   const starlitPreview =
     paradiseCourse()?.id === 'starlit_night'
-      ? new URLSearchParams(location.search).get('paradisepreview')
+      ? qaParam('paradisepreview')
       : '';
   const previewStarlitMoon = starlitPreview === 'moon' || starlitPreview === 'smile';
   if (previewRing?.sprite?.parent) {
@@ -29578,7 +29586,7 @@ function paradiseSlidePhysics(dt) {
   if (!paradiseIsInstanced() || paradiseCourse()?.movement !== 'slide' || !player) return;
   const course = paradiseCourse();
   // QA: the finish and cabin previews hold the avatar where they stood it.
-  const previewHoldX = { finish: 3160, cabin: 1760, door: course.exit.x }[new URLSearchParams(location.search).get('paradisepreview')];
+  const previewHoldX = { finish: 3160, cabin: 1760, door: course.exit.x }[qaParam('paradisepreview')];
   if (previewHoldX) {
     player.x = previewHoldX;
     player.y = slipTerrainY(player.x);
@@ -29820,7 +29828,7 @@ function updateParadiseFlight(dt) {
   if (!paradiseIsInstanced() || paradiseTransitionBusy) return;
   const now = Date.now();
   const course = paradiseCourse();
-  const autoplay = new URLSearchParams(location.search).get('paradiseautoplay');
+  const autoplay = qaParam('paradiseautoplay');
   const autoplayActive = autoplay === '1' || autoplay === course.id;
   if (course.id === 'starlit_night') {
     for (const star of paradiseBackdropStars) {
@@ -29916,7 +29924,7 @@ function updateParadiseFlight(dt) {
 
 function updateIlmenskieAutoplay() {
   // jonesautoplay=1 leaves by Map; =pit drops into the EXIT pit instead (#1099), its teleporter's way out.
-  const autoMode = new URLSearchParams(location.search).get('jonesautoplay');
+  const autoMode = qaParam('jonesautoplay');
   if (autoMode !== '1' && autoMode !== 'pit') return;
   if (!questState.active?.[ILMENSKIE_QUEST_ID] || ilmenskieAutoBusy) return;
   const now = Date.now();
@@ -32014,7 +32022,7 @@ async function enterStreet(tsid, opts = {}) {
   if (isVendorOpen()) closeVendor();
   activeVendor = selectVendorProfile(
     currentStreetTsid,
-    new URLSearchParams(location.search).get('vendor') || '',
+    qaParam('vendor') || '',
     {
       rocks: currentStreetPopulation.rockClasses.length,
       store: STREET_INDEX.streets?.[currentStreetTsid]?.store,
@@ -33364,7 +33372,7 @@ async function openMap(hubId, { find = '', focus = '', view: pickedView = '' } =
         return;
       }
       // QA routes that hop by Map keep the old free travel (&maptravel=free).
-      if (new URLSearchParams(location.search).get('maptravel') === 'free') {
+      if (qaParam('maptravel') === 'free') {
         closeMap();
         travelTo(plan.toTsid, { label: plan.label || label });
         return;
@@ -34165,7 +34173,7 @@ function canOfferStoryQuest(classTsid) {
     return canOfferGreedyFirst(questState, pc).ok && !greedyStreetIsInstanced();
   }
   if (classTsid === GREEDY_STREET_SPIRIT_REPEAT_ID) {
-    const demo = String(new URLSearchParams(location.search).get('questdemo') || '');
+    const demo = String(qaParam('questdemo') || '');
     return canOfferGreedyRepeat(questState, Date.now(), {
       bypassCooldown: demo.startsWith('greedy'),
     }).ok && !greedyStreetIsInstanced();
@@ -34174,7 +34182,7 @@ function canOfferStoryQuest(classTsid) {
     classTsid === SUMMERS_DAY_QUEST_ID ||
     classTsid === SUMMERS_DAY_REPEAT_QUEST_ID
   ) {
-    const demo = String(new URLSearchParams(location.search).get('questdemo') || '');
+    const demo = String(qaParam('questdemo') || '');
     return canOfferSummersDay(questState, {
       repeat: classTsid === SUMMERS_DAY_REPEAT_QUEST_ID,
       bypassCooldown: demo.startsWith('summer'),
@@ -34201,7 +34209,7 @@ function canOfferStoryQuest(classTsid) {
   }
   if (classTsid === WINTER_WALK_QUEST_ID || classTsid === WINTER_WALK_REPEAT_QUEST_ID) {
     // Live report 2026-10-30 #7: the source's prerequisites and hour waits (js/winter-walk.js canOfferWinterWalk).
-    const demo = String(new URLSearchParams(location.search).get('questdemo') || '');
+    const demo = String(qaParam('questdemo') || '');
     return canOfferWinterWalk(questState, {
       repeat: classTsid === WINTER_WALK_REPEAT_QUEST_ID,
       level: pc.level,
@@ -39333,7 +39341,7 @@ function spawnGarden(opts = {}) {
  */
 if (isSolo(GAME_MODE)) {
   try {
-    if (new URLSearchParams(location.search).get('gardenqa')) {
+    if (qaParam('gardenqa')) {
       window.groddleGardenQA = {
         skip(ms) {
           const by = Math.max(0, Number(ms) || 0);
@@ -39374,7 +39382,7 @@ if (isSolo(GAME_MODE)) {
  */
 const GARDEN_STATES_QA = (() => {
   try {
-    const q = new URLSearchParams(location.search);
+    const q = qaSearchParams();
     return q.get('gardenstates') ? { depleted: q.get('gardendepleted') === '1' } : null;
   } catch {
     return null;
@@ -39526,7 +39534,7 @@ function spawnMineRocks(typesOverride = null, placements = null) {
   if (!entityLayer) return;
   ensureMiningItems();
   const rockDemo = String(
-    new URLSearchParams(location.search).get('rockdemo') || ''
+    (qaHandlesAllowed() ? new URLSearchParams(location.search).get('rockdemo') : null) || ''
   ).toLowerCase();
   const demoClasses = {
     metal: 'rock_metal_1',
@@ -40009,7 +40017,7 @@ async function main() {
   // restores the WebGL context, the street's colour bakes and blur tiles are baked again, and
   // (G1166) its edge mirrors and ground skirt drawn again (street-render.js dropBakes).
   // QA: &uploadguard=1 turns it on anywhere, &uploadguard=0 turns it off.
-  const uploadGuardParam = new URLSearchParams(location.search).get('uploadguard');
+  const uploadGuardParam = qaParam('uploadguard');
   uploadGuard = textureUrls.shouldGuardImageUploads({ phone: TOUCH_PHONE, param: uploadGuardParam, userAgent: navigator?.userAgent, renderer: app.renderer })
     ? textureUrls.guardImageUploads(app.renderer)
     : null;
@@ -40114,7 +40122,7 @@ async function main() {
   runRenderProbe();
   // QA: &maxfps=N holds the game to N frames a second (jump timing at a low frame rate; 0 uncaps).
   // Default 60 Hz cap keeps 120-240 Hz displays from running 2-4x GPU/CPU on 30 fps art / 60 Hz physics.
-  const qaMaxFpsRaw = new URLSearchParams(location.search).get('maxfps');
+  const qaMaxFpsRaw = qaParam('maxfps');
   const qaMaxFps = qaMaxFpsRaw === null ? NaN : Number(qaMaxFpsRaw);
   const DEFAULT_MAX_FPS = 60;
   const targetMaxFps = qaMaxFpsRaw === '0' ? 0 : (qaMaxFps > 0 ? qaMaxFps : DEFAULT_MAX_FPS);
@@ -40183,7 +40191,7 @@ async function main() {
     },
     render: () => app.render(),
     cover: createCanvasCover(app.canvas),
-    split: splitStageResize({ ua: navigator.userAgent, param: new URLSearchParams(location.search).get('resizesplit') }),
+    split: splitStageResize({ ua: navigator.userAgent, param: qaParam('resizesplit') }),
     initial: { w: app.screen.width, h: app.screen.height, res: app.renderer.resolution },
   });
   app.canvas.dataset.resizeSplit = stageSizer.split ? '1' : '0';
@@ -40340,7 +40348,7 @@ async function main() {
   bootStep('world');
   await Promise.all([bootStreetIndexP, bootStreetEcologyP]);
   bootStep('street');
-  const bootParams = new URLSearchParams(location.search);
+  const bootParams = qaSearchParams();
   // LEVEL BUILDER play-test (js/builder/draft-play.js): ?draft=<id>&street=<key> registers the
   // draft's streets and starts on one, as ?streetdemo= would (always a practice copy). A player's
   // own map plays the same way from ?mapdraft=<id> (community maps, solo only, travel sealed).
@@ -42641,7 +42649,7 @@ async function main() {
       if (!isAvatarOpen()) releaseStartLookHold();
     }
     // New day if 4 real hours elapsed (or ?newday=1 for a demo fire)
-    const params = new URLSearchParams(location.search);
+    const params = qaSearchParams();
     const wheelAutoplay = params.get('wheelautoplay');
     if (params.get('stootdollpackautoplay') === '1') {
       setTimeout(() => pullPackedStootDoll(), 350);
@@ -42769,14 +42777,14 @@ async function main() {
   watchPanelSounds(document, playSound, soundForPanel);
   watchButtonClicks(document, playSound);
   // QA: ?sound=1 starts unmuted (browsers still resume audio on the first gesture).
-  if (new URLSearchParams(location.search).get('sound') === '1') {
+  if (qaParam('sound') === '1') {
     state.muted = false;
     applyMute();
     window.groddleSound = { play: playSound, stats: () => audio.board?.stats, resolve: (k) => audio.board?.resolve(k) };
   }
   // Read-only snapshot for tools/playtest.mjs: where things are, nothing more.
   // QA: ?emotiondemo=happy|angry|surprise|hit1|hit2 replays it on the Glitch sheets every 4 s.
-  const emotionDemo = new URLSearchParams(location.search).get('emotiondemo');
+  const emotionDemo = qaParam('emotiondemo');
   if (emotionDemo) {
     const play = () => (/^hit[12]$/.test(emotionDemo) ? engine.playHit(emotionDemo, 1500) : engine.playEmotion(emotionDemo));
     setTimeout(play, 1500);
@@ -43375,7 +43383,7 @@ async function main() {
     },
   };
   window.groddleQA = qaHandlesAllowed() ? fullQA : pickReadOnly(fullQA, READ_ONLY_QA);
-  if (new URLSearchParams(location.search).has('soundtest')) {
+  if (qaSearchParams().has('soundtest')) {
     import('./js/sound-test.js?v=1f77f6ed').then((m) => m.openSoundTest({ document, playSound, board: () => audio.board, unmute: async () => {
       state.muted = false;
       if (contextNeedsResume(audio.ctx?.state)) {
@@ -43461,17 +43469,17 @@ async function main() {
     });
   }
   // Garden talkback QA (js/garden-talk-qa.js): ?gardentalkdemo=herb|crop.
-  if (new URLSearchParams(location.search).has('gardentalkdemo')) {
-    import('./js/garden-talk-qa.js?v=c6724e94').then((m) => m.runGardenTalkDemo({ engine, executeVerb, params: new URLSearchParams(location.search) }));
+  if (qaSearchParams().has('gardentalkdemo')) {
+    import('./js/garden-talk-qa.js?v=c6724e94').then((m) => m.runGardenTalkDemo({ engine, executeVerb, params: qaSearchParams() }));
   }
   // MEMQA (ticket 21, Safari's memory reload in Naraka): ?memqa=1 lets a probe walk streets through the
   // real street trip (tools/qa/street-memory.mjs). Solo pages only: online pages drop their params.
-  if (new URLSearchParams(location.search).has('memqa')) {
+  if (qaSearchParams().has('memqa')) {
     fullQA.travel = (tsid) => enterStreetWithTransition(tsid);
   }
   // Loading card QA (js/loading-card-qa.js): ?loadcarddemo=<tsid>[,<tsid>].
-  if (new URLSearchParams(location.search).has('loadcarddemo')) {
-    import('./js/loading-card-qa.js?v=d0a932da').then((m) => m.runLoadingCardDemo({ engine, travel: (tsid) => enterStreetWithTransition(tsid), params: new URLSearchParams(location.search) }));
+  if (qaSearchParams().has('loadcarddemo')) {
+    import('./js/loading-card-qa.js?v=d0a932da').then((m) => m.runLoadingCardDemo({ engine, travel: (tsid) => enterStreetWithTransition(tsid), params: qaSearchParams() }));
   }
   // EDGE REVIEW (js/edge-review-qa.js, lane edgeview): ?edgereview=1, a solo practice copy that walks
   // every street's ends with the Social drawer open (js/practice-mode.js fills in the rest of the link).

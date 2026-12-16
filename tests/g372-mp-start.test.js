@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { resolveTokens } from './css-tokens.js';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { quietSession } from '../public/js/online-boot.js?v=2a5e17f5';
+import { quietSession } from '../public/js/online-boot.js?v=c950f008';
 import { createMinnAccount } from '../public/js/minn-account.js?v=072b56b0';
 import { buildOnlinePage, ONLINE_BOOT_SRC } from '../tools/play-online/build.mjs';
 

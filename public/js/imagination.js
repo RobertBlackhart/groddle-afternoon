@@ -99,7 +99,7 @@ export function createImaginationState() {
     brainCapacity: BRAIN_CAPACITY_DEFAULT,
     energyTankBonus: 0,
     starterGranted: false,
-    // I503: pin 1 card across reshuffles and hide unwanted cards reversibly.
+    // I503: pin 1 card across reshuffles (hide option removed: hiddenUpgradeIds always normalizes to []).
     pinnedUpgradeId: null,
     hiddenUpgradeIds: [],
     // A new character starts at the current version (no free High Jumper cards).
@@ -149,14 +149,10 @@ export function normalizeImaginationState(raw) {
   );
   base.energyTankBonus = Math.max(0, Math.floor(finite(raw.energyTankBonus)));
   base.starterGranted = raw.starterGranted === true;
-  const hiddenSet = new Set();
-  for (const id of Array.isArray(raw.hiddenUpgradeIds) ? raw.hiddenUpgradeIds : []) {
-    const key = String(id || '');
-    if (IMAGINATION_UPGRADES[key]) hiddenSet.add(key);
-  }
-  base.hiddenUpgradeIds = [...hiddenSet];
+  // Hide option removed: always reset hiddenUpgradeIds so legacy saves immediately restore all cards.
+  base.hiddenUpgradeIds = [];
   const pinned = raw.pinnedUpgradeId == null ? null : String(raw.pinnedUpgradeId);
-  base.pinnedUpgradeId = pinned && IMAGINATION_UPGRADES[pinned] && !hiddenSet.has(pinned) ? pinned : null;
+  base.pinnedUpgradeId = pinned && IMAGINATION_UPGRADES[pinned] ? pinned : null;
   return base;
 }
 
@@ -282,9 +278,7 @@ function optionRows(id, u, ctx) {
 /** imagination_get_deck: every eligible card × its deal chance. */
 export function buildDeck(ctx = {}) {
   const deck = [];
-  const hidden = asSet(ctx.hidden);
   for (const [id, u] of Object.entries(IMAGINATION_UPGRADES)) {
-    if (hidden.has(id)) continue;
     if (typeof ctx.offerable === 'function' && !ctx.offerable(id)) continue;
     if (!upgradeStatus(id, ctx).can_learn) continue;
     if (u.options) {
@@ -318,7 +312,6 @@ function handHas(hand, id) {
  */
 export function dealHand(state, ctx = {}, rng = Math.random) {
   const hand = state.hand;
-  const hidden = asSet(state.hiddenUpgradeIds);
   for (let i = 0; i < HAND_SIZE; i += 1) {
     const card = hand[i];
     if (!card || !IMAGINATION_UPGRADES[card.class_tsid]) hand[i] = null;
@@ -328,13 +321,11 @@ export function dealHand(state, ctx = {}, rng = Math.random) {
     else if (card.class_tsid === 'brain_capacity' && finite(ctx.brainCapacity, BRAIN_CAPACITY_DEFAULT) >= BRAIN_CAPACITY_LIMIT) hand[i] = null;
     else if (card.class_tsid === 'quoin_multiplier' && finite(ctx.quoinMultiplier, 1) >= QUOIN_MULTIPLIER_LIMIT) hand[i] = null;
   }
-  // Keep cards marked hidden in their current hand slots until a real re-deal so hiding cannot farm free cards.
-  if (state.pinnedUpgradeId && (hidden.has(state.pinnedUpgradeId) || !handHas(hand, state.pinnedUpgradeId))) {
+  if (state.pinnedUpgradeId && !handHas(hand, state.pinnedUpgradeId)) {
     state.pinnedUpgradeId = null;
   }
   if (hand.every(Boolean)) return hand;
-  const deckCtx = hidden.size ? { ...ctx, hidden } : ctx;
-  for (const card of shuffle(buildDeck(deckCtx), rng)) {
+  for (const card of shuffle(buildDeck(ctx), rng)) {
     if (IMAGINATION_UPGRADES[card.class_tsid].max_uses && handHas(hand, card.class_tsid)) continue;
     const slot = hand.findIndex((c) => !c);
     if (slot === -1) break;
@@ -402,10 +393,6 @@ export function grantUpgrade(state, owned, id, { amount = 0, cost = 0, now = Dat
   if (!owned.includes(id)) owned.push(id);
   state.counts[id] = (state.counts[id] || 0) + 1;
   state.purchasedAt[id] = now;
-  if (u.max_uses && Array.isArray(state.hiddenUpgradeIds)) {
-    const idx = state.hiddenUpgradeIds.indexOf(id);
-    if (idx !== -1) state.hiddenUpgradeIds.splice(idx, 1);
-  }
   const effect = grantEffect(id, amount);
   if (effect.brainCapacity) {
     state.brainCapacity = Math.min(BRAIN_CAPACITY_LIMIT, state.brainCapacity + effect.brainCapacity);
@@ -428,7 +415,6 @@ export function purchaseCard(state, owned, wallet, slot, ctx = {}, { rng = Math.
   if (!card) return { ok: false, reason: 'That card is not in your hand.' };
   const u = IMAGINATION_UPGRADES[card.class_tsid];
   if (!u) return { ok: false, reason: 'That upgrade does not exist.' };
-  if (asSet(state.hiddenUpgradeIds).has(card.class_tsid)) return { ok: false, reason: 'Restore this card before buying it.' };
   if (u.max_uses && owned.includes(card.class_tsid)) return { ok: false, reason: 'You already have that upgrade.' };
   if (finite(wallet.imagination) < card.cost) return { ok: false, reason: 'Not enough imagination!' };
   const text = cardText(card, ctx);
@@ -469,8 +455,7 @@ export function reshuffleHand(state, ctx = {}, { dayKey = '', free = true, rng =
   if (free) state.shuffledDay = String(dayKey);
   state.shuffles += 1;
   // I503: keep a pinned card in its slot when reshuffling the remaining slots.
-  const hidden = asSet(state.hiddenUpgradeIds);
-  const pinnedSlot = state.pinnedUpgradeId && !hidden.has(state.pinnedUpgradeId)
+  const pinnedSlot = state.pinnedUpgradeId
     ? state.hand.findIndex((c) => c && c.class_tsid === state.pinnedUpgradeId)
     : -1;
   const pinnedCard = pinnedSlot >= 0 ? state.hand[pinnedSlot] : null;
@@ -496,50 +481,12 @@ export function togglePinCard(state, slot) {
   const card = state?.hand?.[slot];
   if (!card || !IMAGINATION_UPGRADES[card.class_tsid]) return { ok: false, reason: 'That card is not in your hand.' };
   const id = card.class_tsid;
-  if (asSet(state.hiddenUpgradeIds).has(id)) return { ok: false, reason: 'Restore this card before pinning it.' };
   if (state.pinnedUpgradeId === id) {
     state.pinnedUpgradeId = null;
     return { ok: true, pinned: false, id };
   }
   state.pinnedUpgradeId = id;
   return { ok: true, pinned: true, id };
-}
-
-/** I503: reversibly mark a dealt card hidden so future deals skip it without revealing a replacement card. */
-export function hideUpgradeCard(state, slot) {
-  const card = state?.hand?.[slot];
-  if (!card || !IMAGINATION_UPGRADES[card.class_tsid]) return { ok: false, reason: 'That card is not in your hand.' };
-  const id = card.class_tsid;
-  if (!Array.isArray(state.hiddenUpgradeIds)) state.hiddenUpgradeIds = [];
-  if (!state.hiddenUpgradeIds.includes(id)) state.hiddenUpgradeIds.push(id);
-  if (state.pinnedUpgradeId === id) state.pinnedUpgradeId = null;
-  return { ok: true, id, card };
-}
-
-/** I503: restore a previously hidden upgrade card (un-hides in place if still in hand, or returns it to future deals). */
-export function unhideUpgradeCard(state, id, ctx = {}, { rng = Math.random } = {}) {
-  if (!Array.isArray(state?.hiddenUpgradeIds)) return { ok: false, reason: 'That card is not hidden.' };
-  const idx = state.hiddenUpgradeIds.indexOf(id);
-  if (idx === -1) return { ok: false, reason: 'That card is not hidden.' };
-  state.hiddenUpgradeIds.splice(idx, 1);
-  const inHand = state.hand.some((c) => c?.class_tsid === id);
-  if (!inHand && !state.hand.some(Boolean)) dealHand(state, ctx, rng);
-  return { ok: true, id, inHand };
-}
-
-/** I503: metadata rows for cards currently in the Hidden cards drawer. */
-export function hiddenUpgradeList(state, ctx = {}) {
-  const owned = asSet(ctx.owned);
-  return (Array.isArray(state?.hiddenUpgradeIds) ? state.hiddenUpgradeIds : [])
-    .filter((id) => {
-      const u = IMAGINATION_UPGRADES[id];
-      return Boolean(u) && !(u.max_uses && owned.has(id));
-    })
-    .map((id) => {
-      const u = IMAGINATION_UPGRADES[id];
-      const eligible = Boolean(upgradeStatus(id, ctx)?.can_learn);
-      return { id, name: upgradeDisplayName(id), desc: u.desc, config: u.config, kind: upgradeKind(u), eligible };
-    });
 }
 
 /**

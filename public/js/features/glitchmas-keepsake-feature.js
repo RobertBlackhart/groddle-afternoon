@@ -33,10 +33,11 @@
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { anchorBottomCentre } from '../sprite-feet.js?v=9e428fa4';
 import { textureFromUrl } from '../textures.js?v=06e21c1e';
-import { homesFeature } from './homes-feature.js?v=80df24ad';
-import { INTERIOR } from '../home-decor.js?v=fbe0b69f';
+import { homesFeature } from './homes-feature.js?v=fdc92db8';
+import { INTERIOR } from '../home-decor.js?v=eb8c94b7';
 import { markHomeLight } from '../home-night.js?v=0c7652c4';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
+import { saveStore } from '../save-store.js?v=83e19ad4';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { KEEPSAKE_ART, KEEPSAKE_CLASS, KEEPSAKE_GLOW, KEEPSAKE_ITEM, KEEPSAKE_LIGHTS, KEEPSAKE_STAR, KEEPSAKE_TEXT as T, STRING_BULB, STRING_BULB_ART, STRING_CLASS, STRING_COLOURS, STRING_ITEM, STRING_SPOTS, STRING_TEXT, keepsakeLit, keepsakeStrung, keepsakeTwinkle } from '../glitchmas-keepsake.js?v=d540a171';
 import { TREE_BADGE, TREE_BADGE_COUNTER, TREE_SEASON } from '../glitchmas-tree.js?v=9f5c6d5a';
@@ -353,8 +354,9 @@ function setLit(engine, uid, on) {
   return true;
 }
 
-/** #1409: wind or take down a String of Lights on a Group Hall's tree; changes pack only after hall save succeeds. */
+/** #1409 (N2 / TEXT_HALLS_OWN): wind a String of Lights on a Group Hall's tree; once strung it belongs to the hall (no unstringing) and flushes save right after hall save succeeds. */
 async function setHallStrung(engine, uid, on) {
+  if (!on) return false;
   const h = activeHall(engine);
   if (!h) return false;
   if (!h.decorate) {
@@ -363,27 +365,22 @@ async function setHallStrung(engine, uid, on) {
   }
   const id = Number(uid);
   const row = hallRow(engine, id);
-  if (!row || keepsakeStrung(row) === on) return false;
-  if (on && countItem(engine.inv, STRING_CLASS) < 1) return false;
+  if (!row || keepsakeStrung(row)) return false;
+  if (countItem(engine.inv, STRING_CLASS) < 1) return false;
   const res = await engine.query?.('hallDecorateEdit', (s) => {
     const target = (s?.placed || []).find((p) => p.id === id && p.classTsid === KEEPSAKE_CLASS);
-    if (!target || keepsakeStrung(target) === on) return { ok: false };
-    if (on) target.strung = true;
-    else delete target.strung;
+    if (!target || keepsakeStrung(target)) return { ok: false };
+    target.strung = true;
     return { ok: true };
   }, engine);
   if (!res?.ok) return false;
-  if (on) {
-    if (countItem(engine.inv, STRING_CLASS) >= 1) removeItem(engine.inv, STRING_CLASS, 1);
-  } else {
-    ensureItem(STRING_CLASS, { ...STRING_ITEM, tags: [...STRING_ITEM.tags] });
-    addItem(engine.inv, STRING_CLASS, 1);
-  }
+  if (countItem(engine.inv, STRING_CLASS) >= 1) removeItem(engine.inv, STRING_CLASS, 1);
   engine.updateHud?.();
   engine.refreshPack?.();
-  engine.save?.();
+  engine.save?.({ flush: true });
+  try { saveStore?.flush?.()?.catch?.(() => {}); } catch { /* store unavailable */ }
   engine.playSound?.('CLICK_SUCCESS');
-  engine.pushActivity?.(on ? T.strungLine : T.unstrungLine);
+  engine.pushActivity?.(T.strungLine);
   redraw(engine, true);
   return true;
 }
@@ -570,8 +567,10 @@ export const glitchmasKeepsakeFeature = {
       const verbs = [on
         ? { id: VERB_OFF, label: T.lightsOut, tooltip: can ? T.lightsOutTip : reason, enabled: can, reason, primary: true, durationMs: 0 }
         : { id: VERB_ON, label: T.lightUp, tooltip: can ? T.lightUpTip : reason, enabled: can, reason, primary: true, durationMs: 0 }];
-      if (keepsakeStrung(row)) verbs.push({ id: VERB_UNSTRING, label: T.stringOff, tooltip: can ? T.stringOffTip : reason, enabled: can, reason, durationMs: 0 });
-      else if (countItem(engine.inv, STRING_CLASS) > 0) verbs.push({ id: VERB_STRING, label: T.stringOn, tooltip: can ? T.stringOnTip : reason, enabled: can, reason, durationMs: 0 });
+      // N2 (TEXT_HALLS_OWN): lights strung on a Group Hall tree belong to the hall (no Take the lights down).
+      if (!keepsakeStrung(row) && countItem(engine.inv, STRING_CLASS) > 0) {
+        verbs.push({ id: VERB_STRING, label: T.stringOn, tooltip: can ? T.stringOnTip : reason, enabled: can, reason, durationMs: 0 });
+      }
       return verbs;
     }
     const row = ownRow(engine, target?.state?.uid);
@@ -617,8 +616,12 @@ export const glitchmasKeepsakeFeature = {
     if (target?.classId !== CLASS_KEEPSAKE_TARGET) return false;
     const isHall = Boolean(target?.state?.hall);
     if (verbId === VERB_STRING || verbId === VERB_UNSTRING) {
-      if (isHall) setHallStrung(engine, target?.state?.uid, verbId === VERB_STRING);
-      else setStrung(engine, target?.state?.uid, verbId === VERB_STRING);
+      if (isHall) {
+        if (verbId === VERB_UNSTRING) return false;
+        setHallStrung(engine, target?.state?.uid, true);
+      } else {
+        setStrung(engine, target?.state?.uid, verbId === VERB_STRING);
+      }
       return true;
     }
     if (verbId !== VERB_ON && verbId !== VERB_OFF) return false;

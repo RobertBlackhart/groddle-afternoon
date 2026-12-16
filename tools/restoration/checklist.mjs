@@ -29,7 +29,7 @@
 
 import { readFileSync } from 'node:fs';
 import { loadContentCatalogsFromDir } from '../../public/js/content-catalogs.js?v=4f5bc60e';
-import { skillAuditTable } from '../../public/js/skill-tree.js?v=12b69702';
+import { skillAuditTable } from '../../public/js/skill-tree.js?v=e2fdca87';
 import { CONVERSATIONS } from '../../public/js/conversations-data.js?v=f11b7e02';
 import { MUSICBLOCK_CATALOG } from '../../public/js/musicblocks.js?v=f2361463';
 import { SELL_BACK } from '../../public/js/quarter.js?v=5a352176';

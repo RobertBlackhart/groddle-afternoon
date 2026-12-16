@@ -45,7 +45,7 @@ import {
   testerLabTierInfo,
   testerLabUnlockedTier,
   testerTierForPoints,
-} from '../public/js/tester-lab.js?v=eaac9523';
+} from '../public/js/tester-lab.js?v=ffc4509b';
 import {
   claimKeepsake,
   enterWeirdRoom,
@@ -54,7 +54,7 @@ import {
   testerLabFeature,
   toggleWallJumpLab,
   unlockEligibleStyles,
-} from '../public/js/features/tester-lab-feature.js?v=76bfced4';
+} from '../public/js/features/tester-lab-feature.js?v=ad2d16ec';
 import { INTERROGATION_FLOOR_Y } from '../public/js/interrogation-room.js?v=f621c3b9';
 import {
   FURNITURE_UPGRADES,
@@ -62,7 +62,7 @@ import {
   applyUpgrade,
   cleanUpgradeId,
   listUpgrades,
-} from '../public/js/furniture-upgrades.js?v=daad7a72';
+} from '../public/js/furniture-upgrades.js?v=e2bdb4df';
 import { FURNITURE_UPGRADE_COUNTS } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 import {
   createHomeDecorState,
@@ -70,15 +70,15 @@ import {
   normalizeHomeDecorState,
   setHomeFrameStyle,
   setHomeTexture,
-} from '../public/js/home-decor.js?v=fbe0b69f';
+} from '../public/js/home-decor.js?v=eb8c94b7';
 import { pieceUrl, roomPieces } from '../public/js/home-wallpaper.js?v=925f1836';
 import { labQuarterHouseAllowed, labQuarterHouseChoices, shownHouse } from '../public/js/home-house.js?v=62a06dcb';
 import { createHomeState, normalizeLotHouse, setHomeLotHouse } from '../public/js/homes.js?v=2186f809';
-import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView } from '../public/js/staff-plaque.js?v=78b7fcbc';
-import { codeAllowed } from '../public/js/code-mode.js?v=341bb3ce';
-import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=47de14d5';
-import { bootDataFrom } from '../public/js/online-boot.js?v=2a5e17f5';
-import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=9dda67c2';
+import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView } from '../public/js/staff-plaque.js?v=f54bbd7b';
+import { codeAllowed } from '../public/js/code-mode.js?v=2eba8ee2';
+import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=bb5d1d5b';
+import { bootDataFrom } from '../public/js/online-boot.js?v=c950f008';
+import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=53e4bb81';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 import { joinableStreet } from '../public/js/shared-street.js?v=fa289168';
 
@@ -215,6 +215,28 @@ describe("The Testers' Lab: 5-Tier Ladder & gate helpers", () => {
       keepsakes: ['gameserver'],
       wallJumpLab: true,
     });
+  });
+
+  it('M7: testerLabUnlockedTier clamps saved unlockedTier to server-authenticated tier in multiplayer', () => {
+    // Non-tester forging unlockedTier: 5 or stylesUnlocked: true in multiplayer gets clamped to 0
+    const forgedZero = { mode: 'multiplayer', testerLabState: { unlockedTier: 5, stylesUnlocked: true } };
+    assert.equal(testerLabUnlockedTier(forgedZero, { testerTier: 0, testerPoints: 0 }), 0);
+    assert.equal(testerLabStylesUnlocked(forgedZero, { testerTier: 0, testerPoints: 0 }), false);
+
+    // Tier 2 tester forging unlockedTier: 5 gets clamped to 2
+    const forgedHigher = { mode: 'multiplayer', testerLabState: { unlockedTier: 5, stylesUnlocked: true } };
+    assert.equal(testerLabUnlockedTier(forgedHigher, { testerTier: 2, testerPoints: 120 }), 2);
+    assert.equal(testerLabStylesUnlocked(forgedHigher, { testerTier: 2, testerPoints: 120 }), true);
+
+    // Legit Tier 4 tester who only unlocked Tier 2 keeps 2 (min of saved and server tier)
+    const legitLower = { mode: 'multiplayer', testerLabState: { unlockedTier: 2, stylesUnlocked: true } };
+    assert.equal(testerLabUnlockedTier(legitLower, { testerTier: 4, testerPoints: 600 }), 2);
+
+    // Admin keeps full Tier 5 when unlocked
+    assert.equal(testerLabUnlockedTier(forgedZero, { admin: true }), 5);
+
+    // Solo stays unclamped by MP boot data
+    assert.equal(testerLabUnlockedTier({ mode: 'solo', testerLabState: { unlockedTier: 5 } }, {}), 5);
   });
 });
 

@@ -31,6 +31,7 @@ import { createMinnAccountCore } from './minn-account-core.js?v=aa712f25';
 import { EMAIL_LINK_COPY, FORM_COPY, characterNameProblem, emailLinkFrom, emailLinkOutcome, mountAccountForms, resetLinkFrom, verifyLinkFrom } from './account-forms.js?v=683e1475';
 import { claimCharacter, newWriterId, takeHandoff } from './save-claim.js?v=6f416e71';
 import { gateFor, quietSession, suspendedNow } from './online-session.js?v=6f1348c8';
+import { isLocalHost } from './qa-gate.js?v=f4e2cd82';
 
 // The gate's session check lives in js/online-session.js, so the phone companion loads it without this card.
 export { gateFor, quietSession, suspendedNow };
@@ -909,6 +910,24 @@ export function holdWeatherOff(scope = globalThis) {
   return scope.GRODDLE_WEATHER;
 }
 
+/**
+ * H5: re-strip location.search right before loading game.js on live multiplayer
+ * (non-local hosts), closing the window where history.replaceState could add QA
+ * query params after #mode-entry ran while the sign-in gate was open.
+ */
+export function stripOnlineSearch(scope = globalThis) {
+  const loc = scope?.location;
+  if (!loc?.search) return false;
+  if (isLocalHost(loc.hostname)) return false;
+  const clean = `${loc.pathname || ''}${loc.hash || ''}`;
+  try {
+    scope.history?.replaceState?.(scope.history.state, '', clean);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Loads the signed-in player's save, then the game. */
 async function enter(gate, script, account, session, onSignedIn) {
   let save;
@@ -932,6 +951,7 @@ async function enter(gate, script, account, session, onSignedIn) {
   mountSavePill(session.player);
   // The reset key is spent once signed in: it leaves the address bar too.
   if (location.hash === '#new' || location.hash.startsWith('#reset=') || location.hash.startsWith('#verify=')) history.replaceState(history.state, '', location.pathname);
+  stripOnlineSearch(window);
   holdWeatherOff(window);
   const game = document.createElement('script');
   game.type = 'module';
