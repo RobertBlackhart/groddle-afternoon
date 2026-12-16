@@ -18,7 +18,7 @@ const notify = readFileSync(join(root, 'public/js/notify-view.js'), 'utf8');
 describe('G862: a refused buy says why inside the shop on a phone', () => {
   it('the Buy click keeps the refusal for the item and tab, and still raises the notice', () => {
     assert.match(game, /vendorRefusal = r\.ok \? null : \{ tsid: vendorSelected, tab: vendorTab, text: String\(r\.msgs\[0\] \|\| ''\) \};\n\s*toast\(r\.msgs\[0\]\);/);
-    assert.match(game, /\? \{ ok: false, reason: 'pack_full', msgs: \[PACK_COPY\.buyNone\] \}/);
+    assert.match(game, /\? \{ ok: false, reason: 'pack_full', msgs: \[features\.query\('packFullMessage', vendorSelected, 'buy', engine\) \|\| PACK_COPY\.buyNone\] \}/);
   });
   it('the pop draws it as an alert, escaped; a count change, another item or the shelf clears it', () => {
     assert.match(game, /\$\{vendorRefusal \? `\n\s*<p class="vendor-refusal" role="alert">\$\{escapeHtml\(vendorRefusal\.text\)\}<\/p>` : ''\}/);

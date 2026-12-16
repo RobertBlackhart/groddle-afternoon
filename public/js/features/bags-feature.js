@@ -134,6 +134,7 @@ import {
   isBagClass as isBag,
   moveStack,
   normalizePrefs,
+  packFullMessage,
   packIntoBags,
   renameBag,
   roomFor,
@@ -840,7 +841,8 @@ function pickupRoom(target, verbs, engine) {
     ? bagsFeature.packBagRoom(cls, contents, engine)
     : roomFor(engine?.inv || {}, slice.prefs, cls, 1, opts()) > 0;
   if (fits) return null;
-  return verbs.map((v) => (v?.id === 'pickup' ? { ...v, enabled: false, reason: PACK_COPY.pickupDisabled } : v));
+  const reason = packFullMessage(engine?.inv || {}, slice.prefs, cls, opts(), 'pickupDisabled');
+  return verbs.map((v) => (v?.id === 'pickup' ? { ...v, enabled: false, reason } : v));
 }
 
 /** A sort's plain name on the Sort level: "Mining, etc." for the source's "Sort: Mining, etc.". */
@@ -1089,6 +1091,10 @@ export const bagsFeature = {
 
   packRoom(classTsid, count, engine) {
     return roomFor(engine?.inv || {}, slice.prefs, String(classTsid || ''), count, opts());
+  },
+
+  packFullMessage(classTsid, kind = 'buy', engine) {
+    return packFullMessage(engine?.inv || {}, slice.prefs, String(classTsid || ''), opts(), kind);
   },
 
   /** #1027: the new slots `count` more of a class fill (pack-slots.js slotsFilled; the vendor's Buy button). */

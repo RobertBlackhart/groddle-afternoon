@@ -347,6 +347,9 @@ export const PACK_COPY = Object.freeze({
   bagLeaving: 'That bag is already on its way down.',
   /** inc_stores.js:170-173. */
   buyNone: "You can't buy that -- there's no more room in your inventory!",
+  /** Clear refusal when a main-pack-only item (Gift Box, bag, no_bag) has no free top-level slot while bags still have room. */
+  buyMainPackFull: (why) => `You can't buy that. ${why}, so you need an empty slot in your main pack bar.`,
+  pickupMainPackFull: (why) => `${why}. Free a slot in your main pack bar.`,
   /** inc_stores.js:179-181. */
   buyPartial: (n) => ` And ${n} didn't fit in your inventory, so you weren't charged for them.`,
   /** inc_rewards.js:80-84 rewards_store. */
@@ -371,6 +374,7 @@ export const PACK_COPY = Object.freeze({
   options: 'Options',
   // Our own short words where the client only refused the drop without a line.
   bagInBag: "A bag can't go in a bag.",
+  giftBoxInBag: "Gift Boxes can't go inside bags.",
   wontHold: (label) => `${label} can't hold that.`,
   noRoom: (label) => `There's no room in ${label}.`,
   // Elements on the ground (#139). The source hid Drop and Pick up (element_red.js 143-149, canDrop and
@@ -383,6 +387,39 @@ export const PACK_COPY = Object.freeze({
 
 export function isBagClass(cls) {
   return Object.prototype.hasOwnProperty.call(BAG_DEFS, cls);
+}
+
+/** True when a slotted class can only sit in the 16-slot main pack bar, never inside a bag. */
+export function mainPackOnly(cls) {
+  const c = String(cls || '');
+  if (!c || takesNoSlot(c) || ELEMENT_CLASSES.has(c)) return false;
+  return isBagClass(c) || /^bag_/.test(c) || NO_BAG_CLASSES.has(c);
+}
+
+function mainPackOnlyReason(cls) {
+  if (cls === 'bag_gift_box' || cls === 'bag_gift_box_wrapped') return "Gift Boxes can't go inside bags";
+  if (isBagClass(cls) || /^bag_/.test(cls)) return "Bags can't go inside other bags";
+  return "That can't go inside a bag";
+}
+
+/**
+ * Why `cls` did not fit (roomFor === 0): when `cls` can only sit in the 16-slot main pack bar
+ * (Gift Boxes, bags, no_bag items) and the player still has empty slots inside their bags, explain
+ * why instead of the generic "inventory is full" line. Otherwise keep Glitch's standard copy.
+ */
+export function packFullMessage(inv, prefs, cls, opts = {}, kind = 'buy') {
+  const fallback = kind === 'buy'
+    ? PACK_COPY.buyNone
+    : kind === 'pickupDisabled'
+      ? PACK_COPY.pickupDisabled
+      : PACK_COPY.pickupFull;
+  const c = String(cls || '');
+  if (!mainPackOnly(c)) return fallback;
+  const layout = layoutPack(inv, prefs, opts);
+  const bagHasRoom = Object.values(layout.bags || {}).some((b) => b.used < b.capacity);
+  if (layout.free > 0 || !bagHasRoom) return fallback;
+  const why = mainPackOnlyReason(c);
+  return kind === 'buy' ? PACK_COPY.buyMainPackFull(why) : PACK_COPY.pickupMainPackFull(why);
 }
 
 /** Stack size for a class: GSJS stackmax, else the remake catalog's, else one slot whatever the count. */
@@ -1068,7 +1105,12 @@ export function moveStack(inv, prefs, from, to, opts = {}) {
     // PackDisplayManager.as:675 and :708: a bag only ever sits in the root row.
     if (destKey !== 'pack') return { ok: false, reason: PACK_COPY.bagInBag, prefs: layout.prefs };
   } else if (destKey !== 'pack') {
-    if (!bagAccepts(BAG_DEFS[dest.cls], slot.cls, opts)) return { ok: false, reason: PACK_COPY.wontHold(dest.label), prefs: layout.prefs };
+    if (!bagAccepts(BAG_DEFS[dest.cls], slot.cls, opts)) {
+      const reason = slot.cls === 'bag_gift_box' || slot.cls === 'bag_gift_box_wrapped'
+        ? PACK_COPY.giftBoxInBag
+        : PACK_COPY.wontHold(dest.label);
+      return { ok: false, reason, prefs: layout.prefs };
+    }
   } else if (src !== layout.pack && !packAccepts(slot.cls)) {
     return { ok: false, reason: PACK_COPY.wontHold('Your pack'), prefs: layout.prefs };
   }

@@ -15,7 +15,9 @@ import {
   PACK_COPY,
   bagAccepts,
   layoutPack,
+  mainPackOnly,
   moveStack,
+  packFullMessage,
   packIntoBags,
   roomFor,
   splitStacks,
@@ -239,6 +241,53 @@ describe('bags feature', () => {
     assert.equal(out[0].enabled, false);
     assert.equal(out[0].reason, 'Your inventory is full!');
     assert.equal(bagsFeature.decorateVerbs({ classId: 'dropped_item', state: { classTsid: 'zz_single_3', count: 1 } }, verbs, e), null, 'a stack that tops up still fits');
+  });
+
+  it('main-pack-only refusals explain why when inner bags still have free slots (Gift Boxes & bags)', () => {
+    const sixteenBags = { bag_bigger: 16 };
+    assert.equal(mainPackOnly('bag_gift_box'), true);
+    assert.equal(mainPackOnly('bag_gift_box_wrapped'), true);
+    assert.equal(mainPackOnly('bag_bigger'), true);
+    assert.equal(mainPackOnly('apple'), false);
+    assert.equal(roomFor(sixteenBags, null, 'bag_gift_box', 1), 0);
+
+    // Buying Gift Box or bag with 16 bags in main row (empty inner slots) explains main pack bar requirement.
+    assert.equal(
+      packFullMessage(sixteenBags, null, 'bag_gift_box', {}, 'buy'),
+      "You can't buy that. Gift Boxes can't go inside bags, so you need an empty slot in your main pack bar.",
+    );
+    assert.equal(
+      packFullMessage(sixteenBags, null, 'bag_bigger', {}, 'buy'),
+      "You can't buy that. Bags can't go inside other bags, so you need an empty slot in your main pack bar.",
+    );
+
+    // Picking up Gift Box with 16 bags in main row explains main pack bar requirement.
+    const e = engineFor('multiplayer', sixteenBags);
+    bagsFeature.restore({ v: 1, migrated: true }, e);
+    bagsFeature.packLayout(e);
+    const verbs = [{ id: 'pickup', label: 'pick up', enabled: true }];
+    const out = bagsFeature.decorateVerbs({ classId: 'dropped_item', state: { classTsid: 'bag_gift_box', count: 1 } }, verbs, e);
+    assert.equal(out[0].enabled, false);
+    assert.equal(out[0].reason, "Gift Boxes can't go inside bags. Free a slot in your main pack bar.");
+    assert.equal(
+      bagsFeature.packFullMessage('bag_gift_box', 'buy', e),
+      "You can't buy that. Gift Boxes can't go inside bags, so you need an empty slot in your main pack bar.",
+    );
+
+    // When every bag is ALSO completely full (genuinely 0 free slots anywhere), keep Glitch's generic full copy.
+    const allFull = { bag_generic: 16, ...singles(160) };
+    assert.equal(packFullMessage(allFull, null, 'bag_gift_box', {}, 'buy'), PACK_COPY.buyNone);
+
+    // Regular items keep Glitch's generic full copy.
+    assert.equal(packFullMessage(singles(16), null, 'apple', {}, 'buy'), PACK_COPY.buyNone);
+
+    // Dragging a Gift Box into a bag says Gift Boxes can't go inside bags.
+    const dragInv = { bag_bigger: 1, bag_gift_box: 1 };
+    const dragLayout = layoutPack(dragInv);
+    const boxIdx = dragLayout.pack.slots.findIndex((s) => s.cls === 'bag_gift_box');
+    const res = moveStack(dragInv, dragLayout.prefs, { container: 'pack', index: boxIdx }, { bag: 'b1' });
+    assert.equal(res.ok, false);
+    assert.equal(res.reason, "Gift Boxes can't go inside bags.");
   });
 
   it('save and restore keep the arrangement and the open bag', () => {

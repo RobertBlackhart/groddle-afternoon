@@ -20013,7 +20013,7 @@ function dropWholeStack(classTsid, at, { decor = false, on = null, beforeRemove 
 function pickupWholeStack(target) {
   const cls = target?.state?.classTsid;
   if (features.query('packRoom', cls, 1, engine) === 0) {
-    refusePickup(PACK_COPY.pickupFull);
+    refusePickup(features.query('packFullMessage', cls, 'pickupFull', engine) || PACK_COPY.pickupFull);
     return false;
   }
   const id = target?.state?.id || target?.worldItemId;
@@ -20212,10 +20212,11 @@ function pickupDroppedBag(target) {
   const cls = target?.state?.classTsid;
   const contents = target?.state?.contents || [];
   if (!features.query('packBagRoom', cls, contents, engine)) {
+    const fullLine = features.query('packFullMessage', cls, 'pickupFull', engine) || PACK_COPY.pickupFull;
     playSound('PACK_FULL', { volume: 0.6 });
-    toast(PACK_COPY.pickupFull);
-    pushActivity(PACK_COPY.pickupFull);
-    if (app?.canvas) app.canvas.dataset.packLast = PACK_COPY.pickupFull;
+    toast(fullLine);
+    pushActivity(fullLine);
+    if (app?.canvas) app.canvas.dataset.packLast = fullLine;
     return false;
   }
   const id = target?.state?.id || target?.worldItemId;
@@ -20233,7 +20234,7 @@ function pickupDroppedBag(target) {
     // It didn't fit after all: it stays where it was.
     (droppedItemState.streets[tsid] ||= []).push(record);
     playSound('PACK_FULL', { volume: 0.6 });
-    toast(PACK_COPY.pickupFull);
+    toast(features.query('packFullMessage', record.classTsid, 'pickupFull', engine) || PACK_COPY.pickupFull);
     refreshDroppedWorldItems();
     return false;
   }
@@ -20360,7 +20361,7 @@ function pickupDroppedWorldItem(target, requested = Infinity) {
   const wantCount = Math.min(stackCount, Math.max(1, Math.floor(Number(requested)) || stackCount));
   const room = wantClass ? features.query('packRoom', wantClass, wantCount, engine) : null;
   if (room === 0 || (element && room == null)) {
-    refusePickup(element ? PACK_COPY.elementPouchFull : PACK_COPY.pickupFull);
+    refusePickup(element ? PACK_COPY.elementPouchFull : (features.query('packFullMessage', wantClass, 'pickupFull', engine) || PACK_COPY.pickupFull));
     return false;
   }
   // A shared stack (drops-mp-feature): only what was asked and fits goes; the rest stays for everyone.
@@ -38654,7 +38655,7 @@ function renderVendorList() {
       }
       if (!r) {
         r = isBuy && fit === 0
-          ? { ok: false, reason: 'pack_full', msgs: [PACK_COPY.buyNone] }
+          ? { ok: false, reason: 'pack_full', msgs: [features.query('packFullMessage', vendorSelected, 'buy', engine) || PACK_COPY.buyNone] }
           : isBuy
             ? vendorBuy(pc, inv, activeVendor.offers, vendorSelected, want)
             : sellToVendor(vendorSelected, vendorQty);

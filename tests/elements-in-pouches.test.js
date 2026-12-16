@@ -214,6 +214,6 @@ describe('every source', () => {
     assert.match(pick(target(RED), { [POUCH]: 1 }).tooltip, /in your Elemental Pouch$/);
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
     assert.match(game, /if \(element && !hasPouch\(inv\)\) \{\s*refusePickup\(PACK_COPY\.elementNoPouch\);/);
-    assert.match(game, /refusePickup\(element \? PACK_COPY\.elementPouchFull : PACK_COPY\.pickupFull\);/);
+    assert.match(game, /refusePickup\(element \? PACK_COPY\.elementPouchFull : \(features\.query\('packFullMessage', wantClass, 'pickupFull', engine\) \|\| PACK_COPY\.pickupFull\)\);/);
   });
 });
