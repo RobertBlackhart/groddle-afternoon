@@ -65,7 +65,7 @@
 
 import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=173e988a';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=7962eb74';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8d5feeb8';
 import { ANIMAL_SURFACE_REACH_PX, nearestSurfaceY, stackRestY, underFloorRestY } from '../walk-surface.js?v=141122f4';
 import { isItemSolid } from '../street-model.js?v=dd61bc83';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=6fff2c54';
@@ -137,14 +137,14 @@ import { flightGroundFor } from '../street-ecology.js?v=64ac674a';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=06e21c1e';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=b50d0c20';
+import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=70023200';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=0e64789b';
-import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=6f22c8a7';
+import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=20fd5f59';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';
-import { createPackedLoader } from '../packed-sheets.js?v=d512f8ca';
+import { createPackedLoader } from '../packed-sheets.js?v=ff131ad7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { ownGroundPlaces, ownGroundRows, pruneOwnGround, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
 

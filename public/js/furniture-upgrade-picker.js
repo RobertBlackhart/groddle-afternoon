@@ -27,6 +27,7 @@
 
 import { listHasPaid, listUpgrades, purseText, saveButtonText, UPGRADE_TEXT } from './furniture-upgrades.js?v=41690d17';
 import { animateStyleImg } from './furniture-anim-img.js?v=56c314c2';
+import { hiresSpriteUrl } from './sprite-hires.js?v=b4e0fc73';
 
 /** The in-place column's width (FurnUpgradeDialog.as 643-646: 572 - 250 - 10 - 20). */
 export const DOCK_W = 292;
@@ -225,8 +226,12 @@ export function saveUpgrade() {
   return true;
 }
 
+function pickerArtUrl(path) {
+  return (path && hiresSpriteUrl(path)) || path || '';
+}
+
 function artPath(option) {
-  return option.art?.path || current.baseArt || '';
+  return pickerArtUrl(option.art?.path || current.baseArt || '');
 }
 
 /**
@@ -247,7 +252,7 @@ function render() {
     el('h3', { text: UPGRADE_TEXT.title }),
     el('button', { type: 'button', class: 'fu-close', 'aria-label': 'Close', text: '×', onclick: () => closeUpgradePicker(true) }),
   ]);
-  const previewImg = el('img', { ...artImgAttrs(chosen ? artPath(chosen) : current.baseArt || '', 2), alt: '' });
+  const previewImg = el('img', { ...artImgAttrs(chosen ? artPath(chosen) : pickerArtUrl(current.baseArt || ''), 2), alt: '' });
   const preview = el('div', { class: 'fu-prev' }, [
     el('div', { class: 'fu-box' }, [previewImg]),
     el('strong', { text: chosen?.label || current.baseLabel }),

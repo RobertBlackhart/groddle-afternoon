@@ -19,7 +19,7 @@
  * Canvas: fireDragons, fireDragonLast, fireDragonPos, fireDragonMode.
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=7962eb74';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8d5feeb8';
 import { shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=3dd2317b';
 import { followPath } from '../street-creatures.js?v=f975e3e2';

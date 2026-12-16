@@ -205,7 +205,7 @@ import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../refrigerator.js?v=ded2
 import { FALL_ARRIVE_ABOVE, FALL_CHAIN_MAX_MS, FALL_MAX_MS, cutFloorLines, FALL_THROUGH, chainFallCheck, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=5341105a';
 import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=41690d17';
 import { LONG_PRESS_MS, LONG_PRESS_SLOP, ECHO_MS, createContextMenu } from '../ui/context-menu.js?v=fa5ba5ce';
-import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=ebb75e1e';
+import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=0eab3305';
 import {
   BUILDER_TEXT,
   DRAG_DIST,
@@ -349,21 +349,21 @@ import { HALL_SIDE_WALL, hallEndDoorAt, hallEndWalls, hallSwatchUrl, isHallPiece
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEXT, houseRadioBuyCheck, houseRadioCount, houseRadioPlaceRefusal, houseRadioPlaced, normalizeHouseRadio, SAME_AS_STREET as HOUSE_RADIO_SAME } from '../house-radio.js?v=d9cb3c50';
 import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=6fff2c54';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=7962eb74';
-import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=5010ce1c';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8d5feeb8';
+import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=eb0a6dce';
 import { fadeInNewNear } from '../poof-fade.js?v=bb7cd1ee';
 import { projectApi } from './street-jobs-feature.js?v=f7ad3459';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=28f3658f';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=0f32f099';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=4f13a92f';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=925f1836';
-import { renderHomeLocation } from '../home-shot-render.js?v=133525ba';
+import { renderHomeLocation } from '../home-shot-render.js?v=9c185b9c';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=2340558d';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=a8d2af54';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=a68c2f7b';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=f0af71aa';
-import { patchesFeature, plotStill } from './patches-feature.js?v=928e3f9a';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=29e731f5';
+import { patchesFeature, plotStill } from './patches-feature.js?v=a28a9bbd';
 import { depthZ } from '../item-bands.js?v=ef8603a4';
 import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=b2a7a50d';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';

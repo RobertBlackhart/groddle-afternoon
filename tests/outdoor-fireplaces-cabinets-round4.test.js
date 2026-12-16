@@ -21,11 +21,12 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 
 import { YARD_FURNITURE } from '../public/js/yard-furniture-data.js?v=875a71cd';
+import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=b4e0fc73';
 import {
   OUTDOOR_STYLES,
   YARD_FIREPLACE,
@@ -378,6 +379,15 @@ describe('Call 6 Part A (#1333 / I490): Change Style for 2011 old cabinets (cabi
     assert.equal(CABINETS[row.classTsid].cols * CABINETS[row.classTsid].rows, 32);
     assert.equal(row.contents.length, 32);
     assert.equal(surfaceHeight(row.classTsid, row.upgradeId), OLD_CABINETS.bag_cabinet_barrel.surface);
+  });
+
+  it('ships @3x vector sprites on disk and in HIRES_SPRITES for all 14 2011 cabinets', () => {
+    for (const cls of OLD_CABINET_CLASSES) {
+      const base = OLD_CABINETS[cls].art.path;
+      const hires = HIRES_SPRITES.get(base);
+      assert.equal(hires, base.replace('.webp', '@3x.webp'), `${cls} mapped in HIRES_SPRITES`);
+      assert.equal(existsSync(join(process.cwd(), 'public', hires)), true, `${hires} exists on disk`);
+    }
   });
 });
 

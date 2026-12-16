@@ -111,9 +111,9 @@ import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textur
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=43b4b1aa';
 import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=a3675322';
 import { savedThrough, saveStore } from '../save-store.js?v=83e19ad4';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=aa340113';
-import { holdYardAnimal } from './animal-husbandry-feature.js?v=85165916';
-import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=928e3f9a';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=8bff25d1';
+import { holdYardAnimal } from './animal-husbandry-feature.js?v=dc4e9e98';
+import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=a28a9bbd';
 import {
   BACK_YARD_STREET,
   PLACE_PREFIX,
@@ -140,7 +140,7 @@ import {
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { YARD_WALL_DX, YARD_WALL_GAP, followYardPath, holdYardWalk, resolveAnimalBounds, stickForClass } from '../yard-wander.js?v=0e64789b';
-import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=6f22c8a7';
+import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=20fd5f59';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { countItem, removeItem } from '../inventory.js?v=222eac99';
 import { ROCK_CATALOG, rockStatusLabel, tickMineRock } from '../mining.js?v=99dd8efa';
@@ -150,7 +150,7 @@ import { rockReady, treeReady } from '../street-objects.js?v=9aa13cdc';
 import { quoteTrantCare } from '../trant-care.js?v=69b1144d';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=c8f1eb93';
 import { piggyNibbleRefusal } from '../animal-mood.js?v=c8cc8797';
-import { resourceNodesFeature } from './resource-nodes-feature.js?v=f0af71aa';
+import { resourceNodesFeature } from './resource-nodes-feature.js?v=29e731f5';
 import {
   ROCK_RESPAWN_MS,
   STOCK_NODE_VERBS,

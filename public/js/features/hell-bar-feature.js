@@ -30,7 +30,7 @@
 
 import { addItem, countItem, removeItem } from '../inventory.js?v=222eac99';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=06e21c1e';
-import { pixiSpeed } from '../sprite-sheets.js?v=7962eb74';
+import { pixiSpeed } from '../sprite-sheets.js?v=8d5feeb8';
 import { ensureHellItems, HELL_BARTENDER, HELL_SPRITES } from '../hell.js?v=ba96bfd3';
 import { questFlagsFeature } from './quest-flags-feature.js?v=17c6ef48';
 import {

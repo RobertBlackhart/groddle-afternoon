@@ -31,8 +31,8 @@
  */
 
 import { OVERLAY_FADE, overlayAlpha, overlayLifeMs, trackOverlay } from './overlay-art.js?v=6fff2c54';
-import { cutPackedFrames, packedFrameAt } from './packed-sheets.js?v=d512f8ca';
-import { upgradeSource } from './sprite-hires.js?v=b984a401';
+import { cutPackedFrames, packedFrameAt } from './packed-sheets.js?v=ff131ad7';
+import { upgradeSource } from './sprite-hires.js?v=b4e0fc73';
 import { loadOwnTexture, loadTexture, releaseTexture, whenLoaded } from './textures.js?v=06e21c1e';
 import { anchorBottomCentre } from './sprite-feet.js?v=9e428fa4';
 

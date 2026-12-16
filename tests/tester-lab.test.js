@@ -78,7 +78,7 @@ import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView }
 import { codeAllowed } from '../public/js/code-mode.js?v=416ce7d2';
 import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=8dc0408a';
 import { bootDataFrom } from '../public/js/online-boot.js?v=2a5e17f5';
-import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=a4ecf626';
+import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=7b09e31e';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 import { joinableStreet } from '../public/js/shared-street.js?v=fa289168';
 

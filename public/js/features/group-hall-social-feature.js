@@ -46,7 +46,7 @@ import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=222eac99';
 import { flipFurniture, furnitureDef, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, pieceScale } from '../home-decor.js?v=a8779099';
 import { UPGRADE_TEXT, applyUpgrade, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=41690d17';
-import { closeUpgradePicker, openUpgradePicker } from '../furniture-upgrade-picker.js?v=ebb75e1e';
+import { closeUpgradePicker, openUpgradePicker } from '../furniture-upgrade-picker.js?v=0eab3305';
 import { textureFromUrl } from '../textures.js?v=06e21c1e';
 import { anchorBottomCentre } from '../sprite-feet.js?v=9e428fa4';
 import { pickFront } from '../pick.js?v=f901d1ee';
@@ -111,7 +111,7 @@ import {
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=12a73871';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=1d98881e';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=aa340113';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=8bff25d1';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=1969944b';
 import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=6b983c35';
 import { loadStreetData } from '../street-loader.js?v=058d1dc0';

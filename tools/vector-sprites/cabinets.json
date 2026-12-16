@@ -1,0 +1,244 @@
+{
+ "about": "The fourteen 2011 old-house cabinets (js/old-house-storage.js, styles in js/cabinet-styles.js) drawn in a room at 2-3 backing px per world px: each cabinet's own CC0 SWF in glitch-items (furniture/bag_cabinet_<style>), root timeline frame 1 on a padded stage, placed against its OGA x1 frame as trophy-cases.json and the 2012 base pieces in stills.json are. Run: node tools/vector-sprites/build.mjs --manifest tools/vector-sprites/cabinets.json",
+ "firstDraw": true,
+ "jobs": [
+  {
+   "name": "bag_cabinet_crap_2_3",
+   "swf": "furniture/bag_cabinet_crap_2_3/bag_cabinet_crap_2_3.swf",
+   "sprite": 0,
+   "padStage": 1,
+   "sheets": [
+    {
+     "path": "assets/sprites/furniture/bag_cabinet_crap_2_3.webp",
+     "fw": 104,
+     "fh": 191,
+     "cols": 1,
+     "frames": 1,
+     "swfStart": 1,
+     "swfCount": 1
+    }
+   ]
+  },
+  {
+   "name": "bag_cabinet_crap_3_3",
+   "swf": "furniture/bag_cabinet_crap_3_3/bag_cabinet_crap_3_3.swf",
+   "sprite": 0,
+   "padStage": 1,
+   "sheets": [
+    {
+     "path": "assets/sprites/furniture/bag_cabinet_crap_3_3.webp",
+     "fw": 195,
+     "fh": 190,
+     "cols": 1,
+     "frames": 1,
+     "swfStart": 1,
+     "swfCount": 1
+    }
+   ]
+  },
+  {
+   "name": "bag_cabinet_ok_2_3",
+   "swf": "furniture/bag_cabinet_ok_2_3/bag_cabinet_ok_2_3.swf",
+   "sprite": 0,
+   "padStage": 1,
+   "sheets": [
+    {
+     "path": "assets/sprites/furniture/bag_cabinet_ok_2_3.webp",
+     "fw": 99,
+     "fh": 170,
+     "cols": 1,
+     "frames": 1,
+     "swfStart": 1,
+     "swfCount": 1
+    }
+   ]
+  },
+  {
+   "name": "bag_cabinet_ok_3_3",
+   "swf": "furniture/bag_cabinet_ok_3_3/bag_cabinet_ok_3_3.swf",
+   "sprite": 0,
+   "padStage": 1,
+   "sheets": [
+    {
+     "path": "assets/sprites/furniture/bag_cabinet_ok_3_3.webp",
+     "fw": 187,
+     "fh": 171,
+     "cols": 1,
+     "frames": 1,
+     "swfStart": 1,
+     "swfCount": 1
+    }
+   ]
+  },
+  {
+   "name": "bag_cabinet_ok_3_4",
+   "swf": "furniture/bag_cabinet_ok_3_4/bag_cabinet_ok_3_4.swf",
+   "sprite": 0,
+   "padStage": 1,
+   "sheets": [
+    {
+     "path": "assets/sprites/furniture/bag_cabinet_ok_3_4.webp",
+     "fw": 186,
+     "fh": 227,
+     "cols": 1,
+     "frames": 1,
+     "swfStart": 1,
+     "swfCount": 1
+    }
+   ]
+  },
+  {
+   "name": "bag_cabinet_ok_4_4",
+   "swf": "furniture/bag_cabinet_ok_4_4/bag_cabinet_ok_4_4.swf",
+   "sprite": 0,
+   "padStage": 1,
+   "sheets": [
+    {
+     "path": "assets/sprites/furniture/bag_cabinet_ok_4_4.webp",
+     "fw": 251,
+     "fh": 228,
+     "cols": 1,
+     "frames": 1,
+     "swfStart": 1,
+     "swfCount": 1
+    }
+   ]
+  },
+  {
+   "name": "bag_cabinet_nice_3_4",
+   "swf": "furniture/bag_cabinet_nice_3_4/bag_cabinet_nice_3_4.swf",
+   "sprite": 0,
+   "padStage": 1,
+   "sheets": [
+    {
+     "path": "assets/sprites/furniture/bag_cabinet_nice_3_4.webp",
+     "fw": 193,
+     "fh": 258,
+     "cols": 1,
+     "frames": 1,
+     "swfStart": 1,
+     "swfCount": 1
+    }
+   ]
+  },
+  {
+   "name": "bag_cabinet_nice_4_4",
+   "swf": "furniture/bag_cabinet_nice_4_4/bag_cabinet_nice_4_4.swf",
+   "sprite": 0,
+   "padStage": 1,
+   "sheets": [
+    {
+     "path": "assets/sprites/furniture/bag_cabinet_nice_4_4.webp",
+     "fw": 267,
+     "fh": 272,
+     "cols": 1,
+     "frames": 1,
+     "swfStart": 1,
+     "swfCount": 1
+    }
+   ]
+  },
+  {
+   "name": "bag_cabinet_fancy_4_4",
+   "swf": "furniture/bag_cabinet_fancy_4_4/bag_cabinet_fancy_4_4.swf",
+   "sprite": 0,
+   "padStage": 1,
+   "sheets": [
+    {
+     "path": "assets/sprites/furniture/bag_cabinet_fancy_4_4.webp",
+     "fw": 214,
+     "fh": 265,
+     "cols": 1,
+     "frames": 1,
+     "swfStart": 1,
+     "swfCount": 1
+    }
+   ]
+  },
+  {
+   "name": "bag_cabinet_alakol_4_4",
+   "swf": "furniture/bag_cabinet_alakol_4_4/bag_cabinet_alakol_4_4.swf",
+   "sprite": 0,
+   "padStage": 1,
+   "sheets": [
+    {
+     "path": "assets/sprites/furniture/bag_cabinet_alakol_4_4.webp",
+     "fw": 211,
+     "fh": 251,
+     "cols": 1,
+     "frames": 1,
+     "swfStart": 1,
+     "swfCount": 1
+    }
+   ]
+  },
+  {
+   "name": "bag_cabinet_bottletree_3_3",
+   "swf": "furniture/bag_cabinet_bottletree_3_3/bag_cabinet_bottletree_3_3.swf",
+   "sprite": 0,
+   "padStage": 1,
+   "sheets": [
+    {
+     "path": "assets/sprites/furniture/bag_cabinet_bottletree_3_3.webp",
+     "fw": 174,
+     "fh": 208,
+     "cols": 1,
+     "frames": 1,
+     "swfStart": 1,
+     "swfCount": 1
+    }
+   ]
+  },
+  {
+   "name": "bag_cabinet_heights_3_3",
+   "swf": "furniture/bag_cabinet_heights_3_3/bag_cabinet_heights_3_3.swf",
+   "sprite": 0,
+   "padStage": 1,
+   "sheets": [
+    {
+     "path": "assets/sprites/furniture/bag_cabinet_heights_3_3.webp",
+     "fw": 172,
+     "fh": 187,
+     "cols": 1,
+     "frames": 1,
+     "swfStart": 1,
+     "swfCount": 1
+    }
+   ]
+  },
+  {
+   "name": "bag_cabinet_treehouse_3_3",
+   "swf": "furniture/bag_cabinet_treehouse_3_3/bag_cabinet_treehouse_3_3.swf",
+   "sprite": 0,
+   "padStage": 1,
+   "sheets": [
+    {
+     "path": "assets/sprites/furniture/bag_cabinet_treehouse_3_3.webp",
+     "fw": 188,
+     "fh": 195,
+     "cols": 1,
+     "frames": 1,
+     "swfStart": 1,
+     "swfCount": 1
+    }
+   ]
+  },
+  {
+   "name": "bag_cabinet_barrel",
+   "swf": "furniture/bag_cabinet_barrel/bag_cabinet_barrel.swf",
+   "sprite": 0,
+   "padStage": 1,
+   "sheets": [
+    {
+     "path": "assets/sprites/furniture/bag_cabinet_barrel.webp",
+     "fw": 60,
+     "fh": 70,
+     "cols": 1,
+     "frames": 1,
+     "swfStart": 1,
+     "swfCount": 1
+    }
+   ]
+  }
+ ]
+}

@@ -67,7 +67,7 @@ before(async () => {
   globalThis.Image = FakeImage;
   globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ({ drawImage() {} }) }) };
   T = await import('../public/js/textures.js?v=06e21c1e');
-  SS = await import('../public/js/sprite-sheets.js?v=7962eb74');
+  SS = await import('../public/js/sprite-sheets.js?v=8d5feeb8');
 });
 after(() => {
   for (const [k, v] of Object.entries(saved)) globalThis[k] = v;

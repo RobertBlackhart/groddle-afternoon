@@ -116,7 +116,7 @@ import { emblemCostFor } from '../shrines.js?v=64859fa5';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=593979c4';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=e6c257ae';
 import { payDrop } from './drops-feature.js?v=a1891f4a';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=f0af71aa';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=29e731f5';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {

@@ -85589,5 +85589,454 @@
   "status": "ok",
   "hires": "assets/sprites/kitties/tigger/kitty-disappear@3x.webp",
   "bytes": 157364
+ },
+ "assets/sprites/furniture/bag_cabinet_crap_2_3.webp": {
+  "animal": "bag_cabinet_crap_2_3",
+  "swf": "furniture/bag_cabinet_crap_2_3/bag_cabinet_crap_2_3.swf",
+  "sprite": 0,
+  "label": null,
+  "swfFrames": [
+   1,
+   1
+  ],
+  "swfLabelFrames": 1,
+  "cells": 1,
+  "fw": 104,
+  "fh": 191,
+  "mirror": false,
+  "shift": 0,
+  "offset3x": [
+   -993,
+   -1029
+  ],
+  "score": 0.9907,
+  "minFrame": 0.9907,
+  "faintFrames": 0,
+  "faintMin": 1,
+  "drift": [],
+  "status": "ok",
+  "hires": "assets/sprites/furniture/bag_cabinet_crap_2_3@3x.webp",
+  "bytes": 38806,
+  "firstDraw": true,
+  "frameScores": [
+   0.9907
+  ]
+ },
+ "assets/sprites/furniture/bag_cabinet_crap_3_3.webp": {
+  "animal": "bag_cabinet_crap_3_3",
+  "swf": "furniture/bag_cabinet_crap_3_3/bag_cabinet_crap_3_3.swf",
+  "sprite": 0,
+  "label": null,
+  "swfFrames": [
+   1,
+   1
+  ],
+  "swfLabelFrames": 1,
+  "cells": 1,
+  "fw": 195,
+  "fh": 190,
+  "mirror": false,
+  "shift": 0,
+  "offset3x": [
+   -1099,
+   -1057
+  ],
+  "score": 0.9922,
+  "minFrame": 0.9922,
+  "faintFrames": 0,
+  "faintMin": 1,
+  "drift": [],
+  "status": "ok",
+  "hires": "assets/sprites/furniture/bag_cabinet_crap_3_3@3x.webp",
+  "bytes": 52388,
+  "firstDraw": true,
+  "frameScores": [
+   0.9922
+  ]
+ },
+ "assets/sprites/furniture/bag_cabinet_ok_2_3.webp": {
+  "animal": "bag_cabinet_ok_2_3",
+  "swf": "furniture/bag_cabinet_ok_2_3/bag_cabinet_ok_2_3.swf",
+  "sprite": 0,
+  "label": null,
+  "swfFrames": [
+   1,
+   1
+  ],
+  "swfLabelFrames": 1,
+  "cells": 1,
+  "fw": 99,
+  "fh": 170,
+  "mirror": false,
+  "shift": 0,
+  "offset3x": [
+   -757,
+   -966
+  ],
+  "score": 0.9955,
+  "minFrame": 0.9955,
+  "faintFrames": 0,
+  "faintMin": 1,
+  "drift": [],
+  "status": "ok",
+  "hires": "assets/sprites/furniture/bag_cabinet_ok_2_3@3x.webp",
+  "bytes": 26520,
+  "firstDraw": true,
+  "frameScores": [
+   0.9955
+  ]
+ },
+ "assets/sprites/furniture/bag_cabinet_ok_3_3.webp": {
+  "animal": "bag_cabinet_ok_3_3",
+  "swf": "furniture/bag_cabinet_ok_3_3/bag_cabinet_ok_3_3.swf",
+  "sprite": 0,
+  "label": null,
+  "swfFrames": [
+   1,
+   1
+  ],
+  "swfLabelFrames": 1,
+  "cells": 1,
+  "fw": 187,
+  "fh": 171,
+  "mirror": false,
+  "shift": 0,
+  "offset3x": [
+   -1024,
+   -962
+  ],
+  "score": 0.9926,
+  "minFrame": 0.9926,
+  "faintFrames": 0,
+  "faintMin": 1,
+  "drift": [],
+  "status": "ok",
+  "hires": "assets/sprites/furniture/bag_cabinet_ok_3_3@3x.webp",
+  "bytes": 35934,
+  "firstDraw": true,
+  "frameScores": [
+   0.9926
+  ]
+ },
+ "assets/sprites/furniture/bag_cabinet_ok_3_4.webp": {
+  "animal": "bag_cabinet_ok_3_4",
+  "swf": "furniture/bag_cabinet_ok_3_4/bag_cabinet_ok_3_4.swf",
+  "sprite": 0,
+  "label": null,
+  "swfFrames": [
+   1,
+   1
+  ],
+  "swfLabelFrames": 1,
+  "cells": 1,
+  "fw": 186,
+  "fh": 227,
+  "mirror": false,
+  "shift": 0,
+  "offset3x": [
+   -996,
+   -1263
+  ],
+  "score": 0.9934,
+  "minFrame": 0.9934,
+  "faintFrames": 0,
+  "faintMin": 1,
+  "drift": [],
+  "status": "ok",
+  "hires": "assets/sprites/furniture/bag_cabinet_ok_3_4@3x.webp",
+  "bytes": 42460,
+  "firstDraw": true,
+  "frameScores": [
+   0.9934
+  ]
+ },
+ "assets/sprites/furniture/bag_cabinet_ok_4_4.webp": {
+  "animal": "bag_cabinet_ok_4_4",
+  "swf": "furniture/bag_cabinet_ok_4_4/bag_cabinet_ok_4_4.swf",
+  "sprite": 0,
+  "label": null,
+  "swfFrames": [
+   1,
+   1
+  ],
+  "swfLabelFrames": 1,
+  "cells": 1,
+  "fw": 251,
+  "fh": 228,
+  "mirror": false,
+  "shift": 0,
+  "offset3x": [
+   -1404,
+   -1269
+  ],
+  "score": 0.9961,
+  "minFrame": 0.9961,
+  "faintFrames": 0,
+  "faintMin": 1,
+  "drift": [],
+  "status": "ok",
+  "hires": "assets/sprites/furniture/bag_cabinet_ok_4_4@3x.webp",
+  "bytes": 54408,
+  "firstDraw": true,
+  "frameScores": [
+   0.9961
+  ]
+ },
+ "assets/sprites/furniture/bag_cabinet_nice_3_4.webp": {
+  "animal": "bag_cabinet_nice_3_4",
+  "swf": "furniture/bag_cabinet_nice_3_4/bag_cabinet_nice_3_4.swf",
+  "sprite": 0,
+  "label": null,
+  "swfFrames": [
+   1,
+   1
+  ],
+  "swfLabelFrames": 1,
+  "cells": 1,
+  "fw": 193,
+  "fh": 258,
+  "mirror": false,
+  "shift": 0,
+  "offset3x": [
+   -963,
+   -1437
+  ],
+  "score": 0.9944,
+  "minFrame": 0.9944,
+  "faintFrames": 0,
+  "faintMin": 1,
+  "drift": [],
+  "status": "ok",
+  "hires": "assets/sprites/furniture/bag_cabinet_nice_3_4@3x.webp",
+  "bytes": 39748,
+  "firstDraw": true,
+  "frameScores": [
+   0.9944
+  ]
+ },
+ "assets/sprites/furniture/bag_cabinet_nice_4_4.webp": {
+  "animal": "bag_cabinet_nice_4_4",
+  "swf": "furniture/bag_cabinet_nice_4_4/bag_cabinet_nice_4_4.swf",
+  "sprite": 0,
+  "label": null,
+  "swfFrames": [
+   1,
+   1
+  ],
+  "swfLabelFrames": 1,
+  "cells": 1,
+  "fw": 267,
+  "fh": 272,
+  "mirror": false,
+  "shift": 0,
+  "offset3x": [
+   -1333,
+   -1511
+  ],
+  "score": 0.9969,
+  "minFrame": 0.9969,
+  "faintFrames": 0,
+  "faintMin": 1,
+  "drift": [],
+  "status": "ok",
+  "hires": "assets/sprites/furniture/bag_cabinet_nice_4_4@3x.webp",
+  "bytes": 46936,
+  "firstDraw": true,
+  "frameScores": [
+   0.9969
+  ]
+ },
+ "assets/sprites/furniture/bag_cabinet_fancy_4_4.webp": {
+  "animal": "bag_cabinet_fancy_4_4",
+  "swf": "furniture/bag_cabinet_fancy_4_4/bag_cabinet_fancy_4_4.swf",
+  "sprite": 0,
+  "label": null,
+  "swfFrames": [
+   1,
+   1
+  ],
+  "swfLabelFrames": 1,
+  "cells": 1,
+  "fw": 214,
+  "fh": 265,
+  "mirror": false,
+  "shift": 0,
+  "offset3x": [
+   -1545,
+   -1472
+  ],
+  "score": 0.9976,
+  "minFrame": 0.9976,
+  "faintFrames": 0,
+  "faintMin": 1,
+  "drift": [],
+  "status": "ok",
+  "hires": "assets/sprites/furniture/bag_cabinet_fancy_4_4@3x.webp",
+  "bytes": 24710,
+  "firstDraw": true,
+  "frameScores": [
+   0.9976
+  ]
+ },
+ "assets/sprites/furniture/bag_cabinet_alakol_4_4.webp": {
+  "animal": "bag_cabinet_alakol_4_4",
+  "swf": "furniture/bag_cabinet_alakol_4_4/bag_cabinet_alakol_4_4.swf",
+  "sprite": 0,
+  "label": null,
+  "swfFrames": [
+   1,
+   1
+  ],
+  "swfLabelFrames": 1,
+  "cells": 1,
+  "fw": 211,
+  "fh": 251,
+  "mirror": false,
+  "shift": 0,
+  "offset3x": [
+   -1554,
+   -1511
+  ],
+  "score": 0.9981,
+  "minFrame": 0.9981,
+  "faintFrames": 0,
+  "faintMin": 1,
+  "drift": [],
+  "status": "ok",
+  "hires": "assets/sprites/furniture/bag_cabinet_alakol_4_4@3x.webp",
+  "bytes": 7082,
+  "firstDraw": true,
+  "frameScores": [
+   0.9981
+  ]
+ },
+ "assets/sprites/furniture/bag_cabinet_bottletree_3_3.webp": {
+  "animal": "bag_cabinet_bottletree_3_3",
+  "swf": "furniture/bag_cabinet_bottletree_3_3/bag_cabinet_bottletree_3_3.swf",
+  "sprite": 0,
+  "label": null,
+  "swfFrames": [
+   1,
+   1
+  ],
+  "swfLabelFrames": 1,
+  "cells": 1,
+  "fw": 174,
+  "fh": 208,
+  "mirror": false,
+  "shift": 0,
+  "offset3x": [
+   -1778,
+   -1384
+  ],
+  "score": 0.9953,
+  "minFrame": 0.9953,
+  "faintFrames": 0,
+  "faintMin": 1,
+  "drift": [],
+  "status": "ok",
+  "hires": "assets/sprites/furniture/bag_cabinet_bottletree_3_3@3x.webp",
+  "bytes": 157244,
+  "bitmaps": 1,
+  "firstDraw": true,
+  "frameScores": [
+   0.9953
+  ]
+ },
+ "assets/sprites/furniture/bag_cabinet_heights_3_3.webp": {
+  "animal": "bag_cabinet_heights_3_3",
+  "swf": "furniture/bag_cabinet_heights_3_3/bag_cabinet_heights_3_3.swf",
+  "sprite": 0,
+  "label": null,
+  "swfFrames": [
+   1,
+   1
+  ],
+  "swfLabelFrames": 1,
+  "cells": 1,
+  "fw": 172,
+  "fh": 187,
+  "mirror": false,
+  "shift": 0,
+  "offset3x": [
+   -1099,
+   -1177
+  ],
+  "score": 0.9952,
+  "minFrame": 0.9952,
+  "faintFrames": 0,
+  "faintMin": 1,
+  "drift": [],
+  "status": "ok",
+  "hires": "assets/sprites/furniture/bag_cabinet_heights_3_3@3x.webp",
+  "bytes": 61854,
+  "firstDraw": true,
+  "frameScores": [
+   0.9952
+  ]
+ },
+ "assets/sprites/furniture/bag_cabinet_treehouse_3_3.webp": {
+  "animal": "bag_cabinet_treehouse_3_3",
+  "swf": "furniture/bag_cabinet_treehouse_3_3/bag_cabinet_treehouse_3_3.swf",
+  "sprite": 0,
+  "label": null,
+  "swfFrames": [
+   1,
+   1
+  ],
+  "swfLabelFrames": 1,
+  "cells": 1,
+  "fw": 188,
+  "fh": 195,
+  "mirror": false,
+  "shift": 0,
+  "offset3x": [
+   -1087,
+   -1139
+  ],
+  "score": 0.9934,
+  "minFrame": 0.9934,
+  "faintFrames": 0,
+  "faintMin": 1,
+  "drift": [],
+  "status": "ok",
+  "hires": "assets/sprites/furniture/bag_cabinet_treehouse_3_3@3x.webp",
+  "bytes": 83964,
+  "firstDraw": true,
+  "frameScores": [
+   0.9934
+  ]
+ },
+ "assets/sprites/furniture/bag_cabinet_barrel.webp": {
+  "animal": "bag_cabinet_barrel",
+  "swf": "furniture/bag_cabinet_barrel/bag_cabinet_barrel.swf",
+  "sprite": 0,
+  "label": null,
+  "swfFrames": [
+   1,
+   1
+  ],
+  "swfLabelFrames": 1,
+  "cells": 1,
+  "fw": 60,
+  "fh": 70,
+  "mirror": false,
+  "shift": 0,
+  "offset3x": [
+   -179,
+   -207
+  ],
+  "score": 0.9925,
+  "minFrame": 0.9925,
+  "faintFrames": 0,
+  "faintMin": 1,
+  "drift": [],
+  "status": "ok",
+  "hires": "assets/sprites/furniture/bag_cabinet_barrel@3x.webp",
+  "bytes": 18904,
+  "firstDraw": true,
+  "frameScores": [
+   0.9925
+  ]
  }
 }
