@@ -123,7 +123,7 @@ import {
   workCheck,
 } from '../home-tower.js?v=28f3658f';
 import { OBJECT_NAME_NEEDS_MSG, sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';
-import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=e57949f2';
+import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, roofHatchUrl, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=0f32f099';
 import { textureFromUrl } from '../textures.js?v=62457266';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { pieceUrl } from '../home-wallpaper.js?v=925f1836';
@@ -393,9 +393,10 @@ export function drawTowerElevator(engine, { floor, groundY }) {
  * top floor's ceiling (Tiny Speck's ladder_int_hole_cover, no ladder) at room x `x`, its reach box running
  * down to ROOF_HATCH.reachTo over the floor so a player under it has it in reach. Returns the sprite.
  */
-export function drawRoofHatch(engine, { x, groundY }) {
+export function drawRoofHatch(engine, { x, groundY, ceiling = '' }) {
   const { PIXI } = engine;
-  const hatch = new PIXI.Sprite(textureFromUrl(`assets/decos/groddle/${ROOF_HATCH.sprite}.png`));
+  const hires = (engine?.app?.renderer?.resolution || 1) > 1.5;
+  const hatch = new PIXI.Sprite(textureFromUrl(roofHatchUrl(ceiling, hires)));
   anchorBottomCentre(hatch, 'deco');
   hatch.width = ROOF_HATCH.w;
   hatch.height = ROOF_HATCH.h;
@@ -411,9 +412,9 @@ export function drawRoofHatch(engine, { x, groundY }) {
 }
 
 /** The top floor's hatch of a Tower too tall to jump onto (roof-hatch.js towerHatchX), for its owner's floor and a visitor's; or null. */
-export function drawTowerHatch(engine, { tower: state, floor, construction = false, width = 1178, groundY }) {
+export function drawTowerHatch(engine, { tower: state, floor, construction = false, width = 1178, groundY, ceiling = '' }) {
   const x = towerHatchX(state, { floor, width, construction });
-  return x == null ? null : drawRoofHatch(engine, { x, groundY });
+  return x == null ? null : drawRoofHatch(engine, { x, groundY, ceiling });
 }
 
 /** PURE-ish: where climbing out of the Tower stands you on the home street: its top line, at the hatch (the middle). */

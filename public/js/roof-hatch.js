@@ -23,27 +23,32 @@ export const REACH_SPARE = 8;
 export const CEILING_FRAME_Y = 205;
 
 /**
- * The hatch: Tiny Speck's ceiling hole (ladder_int_hole_cover, Firebog), small, no ladder, on the top floor's
- * ceiling, its bottom `y` px down the floor's world. #1288: it hangs from the ceiling frame's line (205 in every
- * house and Tower room: home-wallpaper.js frame_h, the ceiling strip under it 205-255), its art's own top edge
- * (`artTop`, the share of the picture above its first opaque row: 47 of 140 rows) on that line; at 262 it sat at
- * the strip's back edge and, on a starry or flat ceiling that shows no strip, hung mid-wall. The reach box runs down to
- * `reachTo` px over the floor, so a player standing under it has it in reach (game.js interactReach: Enter
- * takes what is under 100 px off). In a house it keeps `clear` px from a Door, the front door and a ceiling
- * piece, and `endGap` from the room's ends.
+ * The hatch (Art Job 34, Austin 2026-12-16): slim flush-mounted wooden ceiling hatch (`roof_hatch_wood`)
+ * or conservatory skylight hatch (`roof_hatch_glass` on `test_greenhouse_ceiling`), replacing the chunky
+ * Firebog pit cover. Its top edge (`artTop: 0`) sits flush on the ceiling frame line (`CEILING_FRAME_Y = 205`),
+ * with `y = 223` and `h = 18` so it stays sleek and unobtrusive inside the 205-255 ceiling strip.
+ * The reach box runs down to `reachTo` px over the floor, so a player standing under it has it in reach.
  */
 export const ROOF_HATCH = Object.freeze({
-  sprite: 'ladder_int_hole_cover',
-  w: 96,
-  h: 47,
-  y: 236,
-  artTop: 47 / 140,
+  sprite: 'roof_hatch_wood',
+  glassSprite: 'roof_hatch_glass',
+  assetDir: 'assets/homes',
+  w: 100,
+  h: 18,
+  y: 223,
+  artTop: 0,
   reachTo: 100,
   /** The way out lands this far in from a roof line's ends. */
   edge: 30,
   clear: 110,
   endGap: 150,
 });
+
+/** Asset URL for the slim roof hatch matching the room's ceiling (`test_greenhouse_ceiling` uses glass skylight). */
+export function roofHatchUrl(ceiling = '', hires = false) {
+  const name = ceiling === 'test_greenhouse_ceiling' ? ROOF_HATCH.glassSprite : ROOF_HATCH.sprite;
+  return `${ROOF_HATCH.assetDir}/${name}${hires ? '@3x' : ''}.webp`;
+}
 
 export const ROOF_HATCH_TEXT = Object.freeze({
   label: 'Roof Hatch',

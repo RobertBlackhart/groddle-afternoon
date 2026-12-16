@@ -94,8 +94,8 @@ const {
 } = await import('../public/js/home-decor.js?v=54fd1b23');
 const { HOUSE_FURNISHINGS, furnishingsFor, grantFurnishings } = await import('../public/js/old-house-storage.js?v=1960a643');
 const { findClimbWallNear, ladderTopDeck } = await import('../public/js/street-model.js?v=dd61bc83');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=898baac8');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=0983e7f5');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=8648306f');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=cbb79157');
 
 const root = join(import.meta.dirname, '..');
 const GT2 = 'GDOBRNDMU2V2Q34';

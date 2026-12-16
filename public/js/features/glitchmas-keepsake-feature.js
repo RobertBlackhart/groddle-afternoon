@@ -33,7 +33,7 @@
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { anchorBottomCentre } from '../sprite-feet.js?v=ed5f7987';
 import { textureFromUrl } from '../textures.js?v=62457266';
-import { homesFeature } from './homes-feature.js?v=898baac8';
+import { homesFeature } from './homes-feature.js?v=8648306f';
 import { INTERIOR } from '../home-decor.js?v=54fd1b23';
 import { markHomeLight } from '../home-night.js?v=8aad388c';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';

@@ -7,7 +7,7 @@ import { describe, it } from 'node:test';
 import { QA_ROOFS, expandQaRoofs } from '../public/js/qa-roofs.js?v=aa6d02e6';
 import { blockOf, lotHouseOf } from '../public/js/quarter.js?v=5a352176';
 import { towerRoofLines } from '../public/js/home-tower.js?v=28f3658f';
-import { towerNeedsHatch } from '../public/js/roof-hatch.js?v=e57949f2';
+import { towerNeedsHatch } from '../public/js/roof-hatch.js?v=0f32f099';
 import { LOT_HOUSE_ROOFS } from '../public/js/lot-houses.js?v=e9af4677';
 
 describe('?qa=roofs', () => {

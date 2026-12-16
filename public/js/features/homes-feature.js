@@ -354,8 +354,8 @@ import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=709599
 import { fadeInNewNear } from '../poof-fade.js?v=6286d972';
 import { projectApi } from './street-jobs-feature.js?v=0aa00310';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=28f3658f';
-import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=e57949f2';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=609f620b';
+import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=0f32f099';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=fe4ad512';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=925f1836';
 import { renderHomeLocation } from '../home-shot-render.js?v=9e37a47f';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=2340558d';
@@ -7666,6 +7666,7 @@ function applySwatch(engine, kind, key, opts = {}) {
   const labTier = testerLabUnlockedTier(engine);
   const result = setHomeTexture(decor, kind, key, { ...opts, includeLab: labTier >= 1, labTier });
   if (!result.ok) return result;
+  if (kind === 'ceiling') syncHouseRoofHatchTexture(engine);
   engine.playSound?.('UI_TOGGLE', { volume: 0.45 });
   engine.pushActivity(swatchLine(kind, result));
   // #913: the corner map snaps the room again once the new pattern has drawn (HandOfDecorator.as
@@ -12696,6 +12697,7 @@ function demoSetup(engine) {
     if (engine.param('homegreenhousedemo')) {
       setHomeTexture(decor, 'ceiling', 'test_greenhouse_ceiling', { includeLab: true, labTier: 5 });
       scene?.background?.redraw?.();
+      syncHouseRoofHatchTexture(engine);
       renderBar(engine);
     }
     // QA (#1380 / I510): &homescreendemo=1 places room divider screens (Flat, Angled Left, Angled Right) + Portrait Snap Frame.
@@ -13201,7 +13203,7 @@ function visitorUpperFloor(shim, v, floorNo, opts = {}) {
       const doors = withOwnersHome(v, () => drawVisitorDoors(eng, floorDecorNow, stairs, floorNo, 0));
       // #1008: the roof hatch on the top floor of the owner's flat-roofed house.
       const hatchX = houseHatchRoomX(v.house, { floor: floorNo, floors: 1 + v.floors.upper.length, decorState: floorDecorNow });
-      const hatch = hatchX == null ? null : drawRoofHatch(eng, { x: hatchX, groundY: GROUND_Y });
+      const hatch = hatchX == null ? null : drawRoofHatch(eng, { x: hatchX, groundY: GROUND_Y, ceiling: floorDecorNow?.ceiling || '' });
       return { door: null, doors, gardens: [], pieces, hatch, roomX: 0 };
     },
   };
@@ -13488,7 +13490,7 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
           const exit = floor === 0 ? drawTowerExit(eng, { doorX: TOWER_GEO.exitX, groundY: GROUND_Y }) : null;
           const workbench = construction ? drawTowerBench(eng, { groundY: GROUND_Y }) : null;
           // #1009: the top floor's roof hatch, when the owner's flat top is out of a jump's reach.
-          const hatch = drawTowerHatch(eng, { tower: v.tower, floor, construction, width, groundY: GROUND_Y });
+          const hatch = drawTowerHatch(eng, { tower: v.tower, floor, construction, width, groundY: GROUND_Y, ceiling: floorDecorNow?.ceiling || '' });
           return { elevator, exit, workbench, hatch, gardens: [], pieces, roomX: 0 };
         },
       };
@@ -13547,7 +13549,7 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
           // #1008: the roof hatch, when the owner's house is flat-roofed and this is its top floor; #1081: any
           // one-floor house's (drawn with the room, before the yard).
           const hatchX = houseHatchRoomX(v.house, { floor: 0, floors: 1 + v.floors.upper.length, decorState: v.decor });
-          const hatch = hatchX == null ? null : drawRoofHatch(eng, { x: x0 + hatchX, groundY: GROUND_Y });
+          const hatch = hatchX == null ? null : drawRoofHatch(eng, { x: x0 + hatchX, groundY: GROUND_Y, ceiling: v.decor?.ceiling || '' });
           // G1018: for a viewer who may act in it (the site's answer says so: backYardLive), its rocks, nodes
           // and Patches are yard-verbs-mp-feature's, to use, drawn once there; anyone who only looks gets stills.
           const gardens = drawVisitorYard(eng, yard, BACK_YARD_GROUND_Y, homeStreetLayout(yard).houseX, { live: view.backYardLive === true, drawn: opts.drawn });
@@ -15947,13 +15949,22 @@ function houseHatchRoomX(house, { floor, floors, decorState }) {
  * #1008 (Austin 2026-12-05; ours, inventions roof-hatch): the small hatch in the ceiling of your flat-roofed
  * house's top floor (a one-floor house's ground floor), its way out onto the house's own roof on the street.
  */
+function syncHouseRoofHatchTexture(engine) {
+  const spr = scene?.hatchSprite;
+  if (!spr || spr.destroyed) return;
+  const hires = (engine?.app?.renderer?.resolution || 1) > 1.5;
+  spr.texture = textureFromUrl(roofHatchUrl(decor?.ceiling || '', hires));
+}
+
 function houseRoofHatch(engine) {
   let x = null;
   const floor = houseFloorHere();
   if (floor != null) x = houseHatchRoomX(shownOwnHouse(engine), { floor, floors: floorCount(floors), decorState: decor });
   engine.setData?.('houseHatch', x == null ? '' : String(Math.round(roomX0() + x)));
+  if (scene) scene.hatchSprite = null;
   if (x == null) return;
-  const sprite = drawRoofHatch(engine, { x: roomX0() + x, groundY: GROUND_Y });
+  const sprite = drawRoofHatch(engine, { x: roomX0() + x, groundY: GROUND_Y, ceiling: decor?.ceiling || '' });
+  if (scene) scene.hatchSprite = sprite;
   engine.register({ classId: HOUSE_HATCH_CLASS, featureId: HOMES_FEATURE_ID, label: ROOF_HATCH_TEXT.label, subtitle: ROOF_HATCH_TEXT.house, sprite, state: {} });
 }
 
