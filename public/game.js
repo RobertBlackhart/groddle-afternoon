@@ -40431,7 +40431,7 @@ async function main() {
   const previewStreetBoot = Boolean(
     draftStart?.tsid
     || climbLabStart?.tsid
-    || (!homeDemo && !houseFileBoot?.entered && (bootParams.has('streetdemo') || bootParams.get('qa') === 'testerlab')),
+    || (!homeDemo && !houseFileBoot?.entered && (bootParams.has('streetdemo') || bootParams.has('halldemo') || bootParams.get('qa') === 'testerlab')),
   );
   if (previewStreetBoot && homeState.inHome) homeState.inHome = false;
   // #906: a spot saved after the player state that says out of home wins (G1202's tab spot, or a
