@@ -71,8 +71,8 @@ import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=eaac9523';
 import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=54e8c758';
 import { demoAccount } from '../public/js/features/hall-books-feature.js?v=482f8eee';
 import { closeNoteView } from '../public/js/note-view.js?v=e6c257ae';
+import { SITE_DIR } from '../tools/repos.mjs';
 
-const SITE_DIR = '/home/austin/Documents/glitch-audit/groddle-afternoon-site';
 const HAS_SITE = existsSync(join(SITE_DIR, 'src/HallSocial.php'));
 const PHP = '/usr/bin/php';
 
