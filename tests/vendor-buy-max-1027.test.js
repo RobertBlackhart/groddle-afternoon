@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { VENDOR_MAX_BUY, vendorBuyMax } from '../public/js/vendor.js?v=c31aec8d';
+import { VENDOR_MAX_BUY, vendorBuyMax } from '../public/js/vendor.js?v=23405647';
 import { roomFor, slotsFilled, stackMaxOf } from '../public/js/pack-slots.js?v=15dbf226';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=cd53df50';
 import { priceText } from '../public/js/price.js?v=35cd2331';

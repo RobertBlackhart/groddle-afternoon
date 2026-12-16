@@ -19,7 +19,7 @@ import {
   visitSceneKey,
 } from '../public/js/home-live.js?v=0d00d995';
 import { createHomeLive, homeLiveFeature } from '../public/js/features/home-live-feature.js?v=75780c1f';
-import { YARD_ACT_HOLD_MS, YARD_LINGER_MS, followYardPath, holdYardWalk } from '../public/js/yard-wander.js?v=77ae8787';
+import { YARD_ACT_HOLD_MS, YARD_LINGER_MS, followYardPath, holdYardWalk } from '../public/js/yard-wander.js?v=0e64789b';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

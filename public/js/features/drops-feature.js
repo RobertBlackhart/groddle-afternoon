@@ -47,7 +47,7 @@ import {
   rollDropTable,
   rollPackageDrop,
   tableItemOdds,
-} from '../drop-tables.js?v=1ed0b596';
+} from '../drop-tables.js?v=593979c4';
 
 export const DROPS_FEATURE_ID = 'drops';
 const BATCH_GAP_MS = 4000;

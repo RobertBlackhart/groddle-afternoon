@@ -22,10 +22,11 @@
  */
 
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { textureFromUrl } from '../textures.js?v=62457266';
+import { textureFromUrl } from '../textures.js?v=06e21c1e';
 import { dametimeParts } from '../game-day.js?v=3dd2317b';
 import { onSkyOrbChange, skyOrbOn } from '../sky-orb-setting.js?v=8869fc68';
 import {
+  ORB_DEPTH,
   SKY_ORB_PHASES,
   SKY_ORB_SIZES,
   SKY_ORB_STYLES,
@@ -36,7 +37,7 @@ import {
   skyOrbReason,
   skyOrbsAt,
   streetOwnOrb,
-} from '../sky-orb.js?v=8ebd3aff';
+} from '../sky-orb.js?v=884b61b0';
 
 export const SKY_ORB_FEATURE_ID = 'sky-orb';
 
@@ -55,7 +56,7 @@ const run = {
   up: [], // skyOrbsAt(hour), asked with the place
   at: { sun: null, moon: null }, // each body's arc place from `up`, or null while it is down
   out: { sun: { x: 0, y: 0 }, moon: { x: 0, y: 0 } }, // orbInSky's answer, kept per body
-  skyIn: { layerX: 0, layerY: 0, layerW: 0, layerH: 0, vpW: 0, vpH: 0, camX: 0, streetW: 0, depth: 'layer' },
+  skyIn: { layerX: 0, layerY: 0, layerW: 0, layerH: 0, horizonY: 0, skyBandH: 0, vpW: 0, vpH: 0, camX: 0, streetW: 0, depth: ORB_DEPTH },
   reason: 'off',
   last: '',
   panel: null,
@@ -257,11 +258,13 @@ function readLayer(layer) {
   k.layerY = layer.layerY || 0;
   k.layerW = layer.layerW || 0;
   k.layerH = layer.layerH || 0;
+  k.horizonY = layer.horizonY || 0;
+  k.skyBandH = layer.skyBandH || 0;
   k.vpW = w;
   k.vpH = h;
   k.camX = layer.camX || 0;
   k.streetW = layer.streetW || 0;
-  k.depth = run.options?.depth ?? 'layer';
+  k.depth = run.options?.depth ?? ORB_DEPTH;
   return true;
 }
 

@@ -21,6 +21,21 @@
  * game.js applySkyClock does the rest (the look once a game minute, the world tint, meteors).
  */
 import { starField } from './sky-clock.js?v=f3bea57b';
+import { ORB_SKY_H } from './sky-orb.js?v=884b61b0';
+
+/** Static offset (world px) above a home landscape's fieldTop (`horizonY`) where the distant hills' horizon sits. */
+export const HOME_HORIZON_LIFT = 140;
+
+/**
+ * PURE (#1402): static world-Y horizon for a home/yard/neighbour landscape from its `fieldTop` (`horizonY`).
+ * Distant hills stand up from `fieldTop`, so lifting by `HOME_HORIZON_LIFT` puts rise/set behind the distant
+ * mountains and the noon peak cleanly in open sky, completely independent of `camY` (0 px jump-bob).
+ */
+export function homeSkyHorizon(horizonY) {
+  const y = Number(horizonY) || 0;
+  if (!(y > 0)) return 0;
+  return y > HOME_HORIZON_LIFT ? y - HOME_HORIZON_LIFT : y;
+}
 
 /**
  * PURE: a home landscape's farthest painted layer for the sun and moon to ride ({ f }: the smallest parallax among its
@@ -75,14 +90,28 @@ export function clockSkyView(PIXI, parent, { paint = () => {}, tint = () => {}, 
     return meteors;
   };
   // SKY ORB (js/sky-orb.js): a layer pinned to the view as the stars are; the feature reads its view size, the
-  // camera, the street's width and where the landscape's farthest layer stands (`far`: layerX, layerW; no layer
-  // height, so the arc's height is measured from the view, orbSkyHeight). No `far`: layerW 0, the view itself.
+  // camera, the street's width, and its static world-Y horizon (`horizonY` / `skyBandH`, with `layerY = -camY` so
+  // jumping moves the orb by 0 px in world space). `far` is still exposed for `?skyorbdepth=layer` QA inspection.
+  const skyHorizon = homeSkyHorizon(horizonY);
+  const skyBandH = skyHorizon > 0 ? ORB_SKY_H : 0;
   const skyOrbLayer = () => {
     if (!orbs) {
       orbs = new PIXI.Container();
       orbs.label = 'sky-orbs';
       orbs.zIndex = orbZ;
-      Object.assign(orbs, { viewW: 0, viewH: 0, camX: 0, camY: 0, layerX: 0, layerY: 0, layerW: 0, layerH: 0, streetW });
+      Object.assign(orbs, {
+        viewW: 0,
+        viewH: 0,
+        camX: 0,
+        camY: 0,
+        layerX: 0,
+        layerY: 0,
+        layerW: 0,
+        layerH: 0,
+        horizonY: skyHorizon,
+        skyBandH,
+        streetW,
+      });
       parent.addChild(orbs);
     }
     return orbs;
@@ -107,18 +136,18 @@ export function clockSkyView(PIXI, parent, { paint = () => {}, tint = () => {}, 
   const place = (camX, camY, vpW, skyH, vpH = skyH) => {
     if (meteors) Object.assign(meteors, { x: camX, y: camY, viewW: vpW, viewH: skyH });
     if (orbs) {
-      // viewH: the height the arc spans (orbInSky's vpH). A street's is its location view's; a home landscape's view
-      // shows the field and the soil under the sky, so its arc spans the sky down to the field's top (horizonY),
-      // never less than SKY_ORB_MIN_SKY of the view.
+      // #1402: anchor to a static world-Y band above static `skyHorizon` (`layerY = -camY`), never scaling viewH
+      // by `horizonY - camY`, so changing `camY` (jumping) changes the orb's world Y by 0 px.
       orbs.x = camX;
       orbs.y = camY;
       orbs.viewW = vpW;
-      orbs.viewH = orbSkyHeight(horizonY, camY, vpH);
+      orbs.viewH = vpH;
       orbs.camX = camX;
       orbs.camY = camY;
-      // The farthest layer's left end in the view: a landscape layer sits at camX * (1 - f) in the world (homes-feature
-      // updateParallax), so in the view at -camX * f.
-      // Its width: as much of it as the camera reaches from one end of the street to the other.
+      orbs.layerY = skyHorizon > 0 ? -camY : 0;
+      orbs.horizonY = skyHorizon;
+      orbs.skyBandH = skyBandH;
+      // Kept for `?skyorbdepth=layer` QA mode: the farthest layer's left end and span in the view.
       if (far && far.f >= 0 && streetW > 0) {
         orbs.layerX = -camX * far.f;
         orbs.layerW = Math.max(vpW, streetW * far.f + vpW * (1 - far.f));

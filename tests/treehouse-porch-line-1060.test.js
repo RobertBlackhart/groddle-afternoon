@@ -15,7 +15,7 @@ import { join } from 'node:path';
 const root = join(import.meta.dirname, '..');
 const { TREEHOUSE, TREEHOUSE_BLOCKS, TREEHOUSE_BOARDS_NATIVE_H, TREEHOUSE_PORCH_LINE, treehouseFloorLines, treehouseLedge, treehouseLedgeY } = await import('../public/js/treehouse.js?v=b2eb401d');
 const { PORCH_DOOR_FOOT, PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, quarterLotLayouts } = await import('../public/js/treehouse-quarter.js?v=da15817e');
-const { TREEHOUSE_PLANK, plankAt } = await import('../public/js/treehouse-name-plank.js?v=f463b022');
+const { TREEHOUSE_PLANK, plankAt } = await import('../public/js/treehouse-name-plank.js?v=a8701386');
 const { LOCATION_XML, measureAll, measureLocation } = await import('../tools/build-treehouse-porch-line.mjs');
 
 const QUARTER = JSON.parse(readFileSync(join(root, 'public/assets/streets', `${TREEHOUSE_BLOCKS[0].tsid}.json`), 'utf8'));

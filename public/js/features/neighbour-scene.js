@@ -13,13 +13,13 @@
  */
 
 import { NEIGHBOUR_SCENE, hash01, neighbourLayout } from '../neighbours.js?v=13f35acd';
-import { textureFromUrl } from '../textures.js?v=62457266';
+import { textureFromUrl } from '../textures.js?v=06e21c1e';
 import { sharpRoomDeco } from '../deco-hires.js?v=2340558d';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=a64bdda6';
-import { anchorBottomCentre } from '../sprite-feet.js?v=ed5f7987';
+import { anchorBottomCentre } from '../sprite-feet.js?v=9e428fa4';
 import { farLayerTint } from '../sky-clock.js?v=f3bea57b';
-import { clockSkyView, farOrbLayer } from '../sky-clock-view.js?v=fb088973';
-import { lookOwnOrb } from '../sky-orb.js?v=8ebd3aff';
+import { clockSkyView, farOrbLayer } from '../sky-clock-view.js?v=739fbdfb';
+import { lookOwnOrb } from '../sky-orb.js?v=884b61b0';
 
 const DECO = 'assets/decos/groddle/';
 /** The widest view the parallax layers must cover (js/landscape-reach.js). */

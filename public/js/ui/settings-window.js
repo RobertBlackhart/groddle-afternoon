@@ -36,7 +36,7 @@ import {
   SIMPLE_GRAPHICS_SHORT_HINT,
   reloadWithRendererPreference,
   simpleGraphics,
-} from '../simple-graphics.js?v=578f2cc9';
+} from '../simple-graphics.js?v=9c6b54b6';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL } from '../bag-packing.js?v=96fcfb56';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_LABEL, routePref } from '../route-pref.js?v=3db01881';
 import { BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=d40d26b7';

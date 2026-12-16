@@ -12,21 +12,22 @@ import {
   pickConnection,
 } from './street-model.js?v=dd61bc83';
 import { availableStreetTsids } from './street-loader.js?v=058d1dc0';
-import { frameTexture, isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=62457266';
+import { frameTexture, isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=06e21c1e';
 import { admitSharp, decoUrl, FAR_SLACKS, isSharpDeco, maxTextureSizeOf, sharpDeco, NEW_DECOS } from './deco-hires.js?v=2340558d';
 import { LADDER_TILE_Z, ladderTilePieces } from './ladder-tiling.js?v=4f9e07fa';
-import { attachAnim, isAnimatedDeco, setAnimSource, setDecoTexture, syncAnim } from './deco-anim.js?v=4a2182d2';
-import { createVectorClips, vectorRenderer, wantsVector } from './deco-vector.js?v=74fdebd4';
+import { attachAnim, isAnimatedDeco, setAnimSource, setDecoTexture, syncAnim } from './deco-anim.js?v=1fb115f6';
+import { createVectorClips, vectorRenderer, wantsVector } from './deco-vector.js?v=26f081a1';
 import { drawnLayerOffset, layerScreenDir } from './camera-feel.js?v=b4da5b89';
 import { ensureDepthStencil, readbackPixels } from './render-probe.js?v=b8bc631d';
 import { QUAD_SPAN, quadSpans, wideRect } from './wide-quads.js?v=f34556e6';
-import { anchorBottomCentre } from './sprite-feet.js?v=ed5f7987';
+import { anchorBottomCentre } from './sprite-feet.js?v=9e428fa4';
 import { blurFix, blurredDecoCanvas } from './deco-blur.js?v=4f5d88ea';
 import { signWords } from './deco-sign.js?v=9fc97969';
 import { loadWorldFont, makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
-import { buildDoorSprite } from './door-view.js?v=f4135cdf';
+import { buildDoorSprite } from './door-view.js?v=fd4aefd8';
 import { visibleDoors } from './doors.js?v=c68aff30';
 import { farLayerTint, gradientColourAt, starField } from './sky-clock.js?v=f3bea57b';
+import { ORB_SKY_H, streetSkyHorizon } from './sky-orb.js?v=884b61b0';
 import { extCutsLayer, extDecosFor, extFadeSpan, STREET_EXT_W } from './street-ext.js?v=fcaea409';
 import { edgeReachCap } from './edge-reach-caps.js?v=8088107e';
 import { repaintOnRestore } from './canvas-restore.js?v=8da7a52e';
@@ -4962,9 +4963,13 @@ export function buildStreetView(street, PIXI, opts = {}) {
     return skyMeteors;
   };
   // SKY ORB (js/sky-orb.js, features/sky-orb-feature.js): a layer on the view as the stars are, for the sun and
-  // moon, told each frame where the camera and the farthest painted layer (skyLc) stand in the view (orbInSky).
-  // Over the gradient and its stars, behind every street layer, so hills and trees cover it. Made only when the
-  // feature asks for it: with the sun and moon turned off nothing is added.
+  // moon, told each frame where the camera, the farthest painted layer (skyLc), and the street's static horizon
+  // stand in the view (orbInSky). Over the gradient and its stars, behind every street layer, so hills and trees
+  // cover it. Made only when the feature asks for it: with the sun and moon turned off nothing is added.
+  const skyLayerH = skyLc ? skyLc.parallaxLayer.h : sourceH;
+  const skyLayerLocal = Boolean(skyLc) || /^T_/.test(String(skyLayer?.id || ''));
+  const skyHorizonY = streetSkyHorizon(skyLayer, skyLayerH, { local: skyLayerLocal, topOffset: street.bounds?.t || 0 });
+  const skyBandH = Math.min(skyLayerH, ORB_SKY_H);
   let skyOrbs = null;
   /** The sky orb's layer (made on first ask), its 0,0 the view's top-left; null with no sky. */
   root.skyOrbLayer = () => {
@@ -4972,7 +4977,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
     if (!skyOrbs) {
       skyOrbs = new PIXI.Container();
       skyOrbs.label = 'sky-orbs';
-      Object.assign(skyOrbs, { viewW: 0, viewH: 0, camX: 0, camY: 0, layerX: 0, layerY: 0, layerW: 0, layerH: 0 });
+      Object.assign(skyOrbs, { viewW: 0, viewH: 0, camX: 0, camY: 0, layerX: 0, layerY: 0, layerW: 0, layerH: 0, horizonY: skyHorizonY, skyBandH });
       skyView.addChildAt(skyOrbs, skyView.children.indexOf(skyStars || skyParts.gradient) + 1);
     }
     return skyOrbs;
@@ -5020,6 +5025,8 @@ export function buildStreetView(street, PIXI, opts = {}) {
         layerY: far.y - camY,
         layerW: far.w,
         layerH: far.h,
+        horizonY: skyHorizonY,
+        skyBandH,
         streetW: W,
       });
     }

@@ -17,7 +17,7 @@ import {
   overlayLifeMs,
   overlayPlacement,
   sheetCell,
-} from '../public/js/overlay-art.js?v=c8548d71';
+} from '../public/js/overlay-art.js?v=6fff2c54';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=4f5bc60e';
 import { DRINK_TICKS, applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=3ad987e3';
 import { MOOD_XP_SOURCES } from '../public/js/mood-xp.js?v=e311b45c';

@@ -11,7 +11,7 @@
 
 import { countItem } from '../inventory.js?v=222eac99';
 import { getToolCondition } from '../tools.js?v=a93cc3f0';
-import { ROCK_CATALOG, knowsMining } from '../mining.js?v=45ec9806';
+import { ROCK_CATALOG, knowsMining } from '../mining.js?v=99dd8efa';
 import { chooseTool } from '../tool-choice.js?v=e0dcb60e';
 import {
   findCloseTarget,

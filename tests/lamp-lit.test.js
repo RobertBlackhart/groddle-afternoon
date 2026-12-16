@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import vm from 'node:vm';
 import { readImage } from '../tools/builder/art-image.mjs';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
-import { furnitureSize, pieceArt, pieceScale, placedScale } from '../public/js/home-decor.js?v=02425ca5';
+import { furnitureSize, pieceArt, pieceScale, placedScale } from '../public/js/home-decor.js?v=a8779099';
 import { pickFront } from '../public/js/pick.js?v=f901d1ee';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -185,7 +185,7 @@ describe('#1060: js/lamp-lit.js in a room', () => {
       }
       get src() { return this._src; }
     };
-    L = await import('../public/js/lamp-lit.js?v=a093e3a0');
+    L = await import('../public/js/lamp-lit.js?v=ae4fc263');
   });
 
   /** Where a point of the lamp (unlit picture px u, v, k times larger in the lit frame) lands in the box, through a sprite of size w x h with its lit offset. */

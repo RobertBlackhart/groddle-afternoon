@@ -56,7 +56,7 @@ import {
   reloadWithRendererPreference,
   setSimpleGraphics,
   simpleGraphicsOn,
-} from '../simple-graphics.js?v=578f2cc9';
+} from '../simple-graphics.js?v=9c6b54b6';
 import { BACKGROUND_SOUND_HINT, BACKGROUND_SOUND_LABEL, backgroundSoundOn, onBackgroundSoundChange, setBackgroundSound } from '../background-sound.js?v=d40d26b7';
 import { focusBack } from '../ui/focus-return.js?v=da190597';
 import { FOCUS_FOLLOWS_MOUSE_HINT, FOCUS_FOLLOWS_MOUSE_LABEL, focusFollowsMouseOn, onFocusFollowsMouseChange, setFocusFollowsMouse } from '../ui/social-drawer.js?v=8b04a687';

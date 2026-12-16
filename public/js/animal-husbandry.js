@@ -36,7 +36,7 @@
 
 import { itemName } from './item-names.js?v=ffd6ee66';
 import { ITEM_CATALOG, ensureItem, getItemUseInfo } from './inventory.js?v=222eac99';
-import { DROP_TABLES, applyDropResult, rollDropTable } from './drop-tables.js?v=1ed0b596';
+import { DROP_TABLES, applyDropResult, rollDropTable } from './drop-tables.js?v=593979c4';
 import { gainMetabolic, loseEnergy, loseMood } from './metabolics.js?v=48f784bf';
 import {
   OBJECT_NAME_DROP,

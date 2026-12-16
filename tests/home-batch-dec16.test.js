@@ -51,17 +51,19 @@ globalThis.document = {
 const {
   BOG_APARTMENT,
   BOG_APARTMENT_STYLES,
+  bogAllPodBounds,
   bogApartmentCeilingLines,
   bogApartmentClimbWalls,
   bogApartmentInsidePolys,
   bogFurnitureBounds,
+  bogNearestPod,
   bogStyleSpec,
   setActiveBogStyle,
-} = await import('../public/js/bog-apartment.js?v=c2921c75');
+} = await import('../public/js/bog-apartment.js?v=86329d8e');
 const { FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=6b7f2f96');
 const { APARTMENT_TSID, setBogApartment } = await import('../public/js/apartment.js?v=9ad0c112');
-const { homeNightScope, lightFor } = await import('../public/js/home-night.js?v=8aad388c');
-const { LIGHT_TEXT, isLampFurniture, pieceLightLevel, togglePieceLight } = await import('../public/js/home-lights.js?v=66bbf637');
+const { homeNightScope, lightFor } = await import('../public/js/home-night.js?v=0c7652c4');
+const { LIGHT_TEXT, isLampFurniture, pieceLightLevel, togglePieceLight } = await import('../public/js/home-lights.js?v=e4539ebe');
 const { overYard, yardSpan } = await import('../public/js/home-campfire.js?v=930df63c');
 const {
   SNAP_FRAME_CLASS,
@@ -93,14 +95,14 @@ const {
   snapPlacement,
   toggleApartmentBareBulb,
   toggleSnapFrameOrientation,
-} = await import('../public/js/home-decor.js?v=02425ca5');
+} = await import('../public/js/home-decor.js?v=a8779099');
 const { findClimbWallNear } = await import('../public/js/street-model.js?v=dd61bc83');
 const {
   greenhouseSkyPalette,
   homesFeature,
   isGreenhouseCeiling,
   visitorHomeScene,
-} = await import('../public/js/features/homes-feature.js?v=f0b338a0');
+} = await import('../public/js/features/homes-feature.js?v=aa340113');
 
 after(() => {
   setBogApartment(false);
@@ -190,12 +192,26 @@ describe('1. #1375 Stacked Bog Apartment follow-up fixes', () => {
       assert.equal(rugSpan.left, b.left, `${style}: rug does not get negative inset into earth`);
       assert.equal(rugSpan.right, b.right);
 
-      const farLeft = snapPlacement(state, 'furniture_chair', { x: 150, y: podFloorRoomY, yard });
+      const farLeft = snapPlacement(state, 'furniture_chair', { x: -500, y: podFloorRoomY, yard });
       const farRight = snapPlacement(state, 'furniture_chair', { x: 900, y: podFloorRoomY, yard });
       const half = Math.ceil(furnitureSize('furniture_chair').w / 2);
-      assert.equal(farLeft.yardRefused, undefined, `${style}: indoor chair in lower pod is NOT refused as outdoor`);
-      assert.ok(farLeft.x - half >= b.left, `${style}: far left chair stays inside pod left wall`);
-      assert.ok(farRight.x + half <= b.right, `${style}: far right chair stays inside pod right wall`);
+      const leftPod = bogNearestPod(style, -500, podFloorRoomY);
+      const rightPod = bogNearestPod(style, 900, podFloorRoomY);
+      assert.equal(farLeft.yardRefused, undefined, `${style}: indoor chair is NOT refused as outdoor`);
+      assert.ok(farLeft.x - half >= leftPod.left && farLeft.x + half <= leftPod.right, `${style}: far left chair stays inside pod ${leftPod.podId}`);
+      assert.ok(farRight.x - half >= rightPod.left && farRight.x + half <= rightPod.right, `${style}: far right chair stays inside pod ${rightPod.podId}`);
+
+      // Every pod in this layout snaps indoors, never refused as outdoor, and keeps glitchmas_tree inside pod bounds!
+      for (const pod of bogAllPodBounds(style)) {
+        const cx = Math.round((pod.left + pod.right) / 2);
+        const snapChair = snapPlacement(state, 'furniture_chair', { x: cx, y: pod.floorY, yard });
+        assert.equal(snapChair.yardRefused, undefined, `${style}/${pod.podId}: chair is indoors`);
+        assert.ok(snapChair.x - half >= pod.left && snapChair.x + half <= pod.right, `${style}/${pod.podId}: chair stays inside pod`);
+        const snapTree = snapPlacement(state, 'glitchmas_tree', { x: cx, y: pod.floorY - 40, yard });
+        const treeHalf = Math.ceil(furnitureSize('glitchmas_tree').w / 2);
+        assert.equal(snapTree.yardRefused, undefined, `${style}/${pod.podId}: glitchmas_tree is indoors`);
+        assert.ok(snapTree.x - treeHalf >= pod.left && snapTree.x + treeHalf <= pod.right, `${style}/${pod.podId}: glitchmas_tree stays inside pod`);
+      }
 
       const ceil = snapPlacement(state, 'furniture_ceilinglamp', { x: 500 });
       assert.equal(ceil.y, b.ceilingY, `${style}: ceiling lamp hangs at pod ceiling`);

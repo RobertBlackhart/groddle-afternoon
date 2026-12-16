@@ -24,11 +24,11 @@ import {
   swfVerbs,
   wrangleMessage,
 } from '../public/js/swf.js?v=6dd72036';
-import { swfFeature } from '../public/js/features/swf-feature.js?v=4b734fbb';
+import { swfFeature } from '../public/js/features/swf-feature.js?v=7a22e2af';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=cd53df50';
-import { FEATURES } from '../public/js/features/index.js?v=71543479';
+import { FEATURES } from '../public/js/features/index.js?v=2d0ed3bd';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=222eac99';
-import { DROP_ITEMS, DROP_TABLES } from '../public/js/drop-tables-data.js?v=c51a6400';
+import { DROP_ITEMS, DROP_TABLES } from '../public/js/drop-tables-data.js?v=c696dc0a';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
@@ -294,7 +294,7 @@ describe('Game (items/game_box.js)', () => {
 
 describe('G311: a move takes play_glitch down (cancelAllOverlaysWeCan 193-215)', () => {
   it('the pc_overlay goes with the street and is not sent again; the play still pays', async () => {
-    const { cancelAllOverlays, liveOverlayCount } = await import('../public/js/overlay-art.js?v=c8548d71');
+    const { cancelAllOverlays, liveOverlayCount } = await import('../public/js/overlay-art.js?v=6fff2c54');
     cancelAllOverlays();
     swfFeature._reset();
     const engine = fakeEngine(); // no Pixi layer: the announcement is tracked all the same

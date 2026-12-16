@@ -30,7 +30,7 @@ import {
   validateEventPlan,
 } from '../public/js/host-event.js?v=a21b750e';
 import { PLACE_HOLDS } from '../public/js/instance-holds.js?v=42271e32';
-import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=1151fc06';
+import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=0a09c84a';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

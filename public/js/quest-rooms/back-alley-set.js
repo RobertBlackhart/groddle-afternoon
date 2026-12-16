@@ -17,8 +17,8 @@
  * Shady Bureaucrat sheets.
  */
 
-import * as kit from './kit.js?v=95ccafbe';
-import { textureFromUrl } from '../textures.js?v=62457266';
+import * as kit from './kit.js?v=8839cbca';
+import { textureFromUrl } from '../textures.js?v=06e21c1e';
 import { BACK_ALLEY_FILES } from './back-alley-art.js?v=08af5d4f';
 
 const ART = 'assets/sprites/quest-rooms/back_alley/';

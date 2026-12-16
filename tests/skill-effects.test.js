@@ -20,7 +20,7 @@ import {
   mineRock,
   createMineRock,
   crushOre,
-} from '../public/js/mining.js?v=45ec9806';
+} from '../public/js/mining.js?v=99dd8efa';
 import {
   createGarden,
   gardenActionProfile,

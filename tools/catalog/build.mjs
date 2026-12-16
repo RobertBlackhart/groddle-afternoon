@@ -198,6 +198,8 @@ function readExtras(text) {
 export const ABSENT_SYSTEM_VERB = /teleportation token/i;
 export const ITEM_TEXT_OVERRIDES = Object.freeze({
   teleportation_script: [['as long as you have a Teleportation Token or the energy to pay', 'as long as you have the energy to pay']],
+  // #1399 (Austin 2026-12-16, Option B): fix original "Aquire" typo in Bead of Nyanite Necklace.
+  artifact_necklace_amazonite_piece: [['Aquire 17 of them', 'Acquire 17 of them']],
 });
 /**
  * A note from the archive under "In the remake", where players read the item's page: facts about

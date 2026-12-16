@@ -61,6 +61,16 @@ for (const [id, table] of Object.entries(raw)) {
   tables[id] = { name: table.name || id, rows };
 }
 
+const DESC_OVERRIDES = Object.freeze({
+  // #1399 (Austin 2026-12-16, Option B): fix original "Aquire" typo in Bead of Nyanite Necklace.
+  artifact_necklace_amazonite_piece: [['Aquire 17 of them', 'Acquire 17 of them']],
+});
+const applyDescOverrides = (id, desc) => {
+  let out = desc;
+  for (const [from, to] of DESC_OVERRIDES[id] || []) out = out.split(from).join(to);
+  return out;
+};
+
 const items = {};
 for (const id of [...itemIds].sort()) {
   const file = join(GSJS, 'items', `${id}.js`);
@@ -69,7 +79,7 @@ for (const id of [...itemIds].sort()) {
     label: strVar(src, 'label') || id,
     single: strVar(src, 'name_single') || strVar(src, 'label') || id,
     plural: strVar(src, 'name_plural') || `${strVar(src, 'label') || id}s`,
-    desc: strVar(src, 'description'),
+    desc: applyDescOverrides(id, strVar(src, 'description')),
     baseCost: Number(src.match(/^var base_cost = ([0-9.]+);/m)?.[1] || 0),
     art: existsSync(join(ICONS, `${id}.webp`)),
   };

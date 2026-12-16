@@ -553,28 +553,154 @@ export function bogStyleSpec(style = 'twin') {
 }
 
 /**
- * #1375: the active Bog pod's furniture placement bounds in room coordinates (relative to spec.x0 / spec.y0),
- * plus its exit door rect so migrated or layout-switched furniture stays inside the pod walls/ceiling and
- * never floats across the doorway. PURE.
+ * #1395: per-pod furniture placement bounds in room-relative coordinates (x - spec.x0, y - spec.y0)
+ * for EVERY pod in `style` ('twin': 2 pods, 'stacked': 2 pods, 'grand': 3 pods), including each
+ * pod's exit doorway rect (if that pod holds spec.door) and floor-hole ladder X (if any). PURE.
  */
-export function bogFurnitureBounds(style = 'twin') {
+export function bogAllPodBounds(style = 'twin') {
   const spec = bogStyleSpec(style);
-  const pod = spec.pods.find((p) => p.floorY === spec.floorY && spec.door.x >= p.x && spec.door.x <= p.x + p.w)
+  const entrancePod = spec.pods.find((p) => p.floorY === spec.floorY && spec.door.x >= p.x && spec.door.x <= p.x + p.w)
     || spec.pods.find((p) => p.floorY === spec.floorY)
     || spec.pods[0];
   const padX = 8;
-  const left = Math.round(pod.inner.x - spec.x0) + padX;
-  const right = Math.round(pod.inner.x + pod.inner.w - spec.x0) - padX;
-  const ceilingY = Math.round(pod.inner.y - spec.y0);
-  const floorY = INTERIOR_FLOOR_Y;
   const D = spec.door;
-  const door = {
-    left: Math.round(D.x - D.w / 2 - spec.x0),
-    right: Math.round(D.x + D.w / 2 - spec.x0),
-    top: Math.round(D.y - D.h - spec.y0),
-    bottom: Math.round(D.y - spec.y0),
-  };
-  return { style: spec.id, x0: spec.x0, y0: spec.y0, left, right, ceilingY, floorY, door };
+  return spec.pods.map((pod) => {
+    const left = Math.round(pod.inner.x - spec.x0) + padX;
+    const right = Math.round(pod.inner.x + pod.inner.w - spec.x0) - padX;
+    const roomCeilingY = Math.round(pod.inner.y - spec.y0);
+    const roomFloorY = Math.round(pod.floorY - spec.y0);
+    const hasDoor = D.x >= pod.x && D.x <= pod.x + pod.w && D.y >= pod.y && D.y <= pod.y + pod.h;
+    const door = hasDoor
+      ? {
+          left: Math.round(D.x - D.w / 2 - spec.x0),
+          right: Math.round(D.x + D.w / 2 - spec.x0),
+          top: Math.round(D.y - D.h - spec.y0),
+          bottom: Math.round(D.y - spec.y0),
+        }
+      : null;
+    const ladder = spec.ladders.find(
+      (l) => l.x >= pod.inner.x && l.x <= pod.inner.x + pod.inner.w && pod.floorY >= l.yTop - 4 && pod.floorY <= l.yBot + 4,
+    ) || null;
+    const ladderX = ladder ? Math.round(ladder.x - spec.x0) : null;
+    const ladderHalf = ladder ? Math.ceil((ladder.w || 58) / 2) : 0;
+    return {
+      style: spec.id,
+      podId: pod.id,
+      entrance: pod === entrancePod,
+      x0: spec.x0,
+      y0: spec.y0,
+      left,
+      right,
+      width: right - left,
+      floorY: roomFloorY,
+      ceilingY: roomCeilingY,
+      roomFloorY,
+      roomCeilingY,
+      worldFloorY: pod.floorY,
+      worldCeilingY: pod.inner.y,
+      door,
+      ladderX,
+      ladderHalf,
+    };
+  });
+}
+
+/**
+ * #1375: the entrance Bog pod's furniture placement bounds in room coordinates (relative to spec.x0 / spec.y0),
+ * plus its exit door rect so callers asking for the entrance pod keep exact compatibility. PURE.
+ */
+export function bogFurnitureBounds(style = 'twin') {
+  const pods = bogAllPodBounds(style);
+  return pods.find((p) => p.entrance) || pods[0];
+}
+
+/**
+ * #1395: the pod whose inner bounds contain room-relative point `(rx, ry)`, or null when outside
+ * every pod (e.g. in dark earth or the subterranean cellar). PURE.
+ */
+export function bogPodAt(style = 'twin', rx = null, ry = null) {
+  const hasX = rx != null && Number.isFinite(Number(rx));
+  if (!hasX) return null;
+  const x = Number(rx);
+  const hasY = ry != null && Number.isFinite(Number(ry));
+  const pods = bogAllPodBounds(style);
+  const padX = 8;
+  if (hasY) {
+    const y = Number(ry);
+    return pods.find(
+      (p) => x >= p.left - padX && x <= p.right + padX && y >= p.ceilingY && y <= p.floorY + 32,
+    ) || null;
+  }
+  const hits = pods.filter((p) => x >= p.left - padX && x <= p.right + padX);
+  if (!hits.length) return null;
+  return hits.find((p) => p.entrance) || hits[0];
+}
+
+/**
+ * #1395: the pod that room-relative point `(rx, ry)` belongs to: exact inner-bounds hit first
+ * (`bogPodAt`), else the nearest pod by clamped box distance (tie-broken by pod center distance
+ * and entrance pod). With no coordinates, returns the entrance pod. PURE.
+ */
+export function bogNearestPod(style = 'twin', rx = null, ry = null) {
+  const pods = bogAllPodBounds(style);
+  const entrance = pods.find((p) => p.entrance) || pods[0];
+  const hasX = rx != null && Number.isFinite(Number(rx));
+  const hasY = ry != null && Number.isFinite(Number(ry));
+  if (!hasX && !hasY) return entrance;
+  const exact = bogPodAt(style, rx, ry);
+  if (exact) return exact;
+  if (hasX && !hasY) {
+    const x = Number(rx);
+    let best = entrance;
+    let bestScore = Infinity;
+    for (const p of pods) {
+      const dx = x < p.left ? p.left - x : x > p.right ? x - p.right : 0;
+      const cx = (p.left + p.right) / 2;
+      const score = dx * 1e6 + (p.entrance ? 0 : 1e4) + Math.abs(p.floorY - INTERIOR_FLOOR_Y) * 10 + Math.abs(x - cx) * 1e-3;
+      if (score < bestScore) {
+        bestScore = score;
+        best = p;
+      }
+    }
+    return best;
+  }
+  if (!hasX && hasY) {
+    const y = Number(ry);
+    let best = entrance;
+    let bestScore = Infinity;
+    for (const p of pods) {
+      const dy = y < p.ceilingY ? p.ceilingY - y : y > p.floorY ? y - p.floorY : 0;
+      const cy = (p.ceilingY + p.floorY) / 2;
+      const score = dy * 1e6 + (p.entrance ? 0 : 1e4) + Math.abs(y - cy) * 1e-3;
+      if (score < bestScore) {
+        bestScore = score;
+        best = p;
+      }
+    }
+    return best;
+  }
+  const x = Number(rx);
+  const y = Number(ry);
+  let best = entrance;
+  let bestBoxD2 = Infinity;
+  let bestCenterD2 = Infinity;
+  for (const p of pods) {
+    const dx = x < p.left ? p.left - x : x > p.right ? x - p.right : 0;
+    const dy = y < p.ceilingY ? p.ceilingY - y : y > p.floorY ? y - p.floorY : 0;
+    const boxD2 = dx * dx + dy * dy;
+    const cx = (p.left + p.right) / 2;
+    const cy = (p.ceilingY + p.floorY) / 2;
+    const centerD2 = (x - cx) * (x - cx) + (y - cy) * (y - cy);
+    if (
+      boxD2 < bestBoxD2
+      || (boxD2 === bestBoxD2 && (centerD2 < bestCenterD2 || (centerD2 === bestCenterD2 && p.entrance && !best.entrance)))
+    ) {
+      bestBoxD2 = boxD2;
+      bestCenterD2 = centerD2;
+      best = p;
+    }
+  }
+  return best;
 }
 
 // Active style state for ladder-foot cultivation checks (mirrors treehouseGroundHere in treehouse.js).
@@ -1496,12 +1622,12 @@ export function bogApartmentBackground(engine, state, deps, style = null) {
   root.platformsScreen = [
     ...bogApartmentFloorLines(resolved),
     ...bogApartmentCeilingLines(resolved),
-    ...shiftLines(furniturePlatforms(state, spec.x0)),
+    ...shiftLines(furniturePlatforms(state, spec.x0, { bogStyle: resolved })),
   ];
   root.walls = bogApartmentClimbWalls(resolved);
   root.barriers = [
     ...bogApartmentWalls(resolved),
-    ...shiftBarriers(furnitureBarriers(state, spec.x0, spec.floorY)),
+    ...shiftBarriers(furnitureBarriers(state, spec.x0, spec.floorY, { bogStyle: resolved })),
   ];
   root.redraw = (preview = null) => {
     if (shell.destroyed) return false;

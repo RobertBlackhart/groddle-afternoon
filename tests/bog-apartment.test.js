@@ -56,6 +56,7 @@ const {
   BOG_APARTMENT_TEXT,
   BOG_DECO_SPRITES,
   BOG_STYLE_META,
+  bogAllPodBounds,
   bogApartmentClimbWalls,
   bogApartmentFloorLines,
   bogApartmentInsidePolys,
@@ -64,11 +65,13 @@ const {
   bogApartmentWalls,
   bogCellarLadderX,
   bogFurnitureBounds,
+  bogNearestPod,
+  bogPodAt,
   bogStyleSpec,
   defaultBogStyleForLot,
   resolveBogStyle,
   setActiveBogStyle,
-} = await import('../public/js/bog-apartment.js?v=c2921c75');
+} = await import('../public/js/bog-apartment.js?v=86329d8e');
 const { fallenOffBalcony, towerOfFloor, towerStreetExit } = await import('../public/js/balcony-jump.js?v=b11b22e9');
 const {
   BOG_CELLAR,
@@ -83,22 +86,25 @@ const {
   placementCheck,
   quoteYardExpansion,
   removeCultivation,
-} = await import('../public/js/home-cultivation.js?v=82c10582');
+} = await import('../public/js/home-cultivation.js?v=43b4b1aa');
 const {
   INTERIOR,
   fitBogApartmentFurniture,
+  furniturePlatforms,
   furnitureSize,
+  moveFurniture,
   normalizeHomeDecorState,
   placeFurniture,
   placementRoom,
   setBogApartmentLayout,
-} = await import('../public/js/home-decor.js?v=02425ca5');
-const { gridFurnitureSpot } = await import('../public/js/home-arrange.js?v=d524ae6b');
-const { drawArrangeGuides } = await import('../public/js/home-arrange-ui.js?v=aa74f66c');
+  snapPlacement,
+} = await import('../public/js/home-decor.js?v=a8779099');
+const { gridFurnitureSpot, nudgeFurniture } = await import('../public/js/home-arrange.js?v=7d220fb5');
+const { drawArrangeGuides } = await import('../public/js/home-arrange-ui.js?v=8d82e666');
 const { HOUSE_FURNISHINGS, furnishingsFor, grantFurnishings } = await import('../public/js/old-house-storage.js?v=1960a643');
 const { findClimbWallNear, ladderTopDeck } = await import('../public/js/street-model.js?v=dd61bc83');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=f0b338a0');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=8b7a5069');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=aa340113');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=536d1442');
 
 const root = join(import.meta.dirname, '..');
 const GT2 = 'GDOBRNDMU2V2Q34';
@@ -615,24 +621,27 @@ describe('Owner dispatch across all 3 styles, Decorate Layout tab, save/restore,
 
 describe('#1375 (R57): fitBogApartmentFurniture clamps migrated/layout-switched furniture inside pod & clears doorway', () => {
   function assertFitsPod(state, style) {
-    const b = bogFurnitureBounds(style);
     const byId = new Map(state.placed.map((r) => [r.id, r]));
     for (const row of state.placed) {
       if (row.on && byId.has(row.on)) continue;
+      const b = bogPodAt(style, row.x, row.y) || bogNearestPod(style, row.x, row.y);
       const { w, h } = furnitureSize(row.classTsid, row.upgradeId);
       const half = Math.ceil(w / 2);
-      assert.ok(row.x - half >= b.left - 1 && row.x + half <= b.right + 1, `${style} ${row.classTsid}: x=${row.x} ± ${half} inside [${b.left}, ${b.right}]`);
+      assert.ok(row.x - half >= b.left - 1 && row.x + half <= b.right + 1, `${style}/${b.podId} ${row.classTsid}: x=${row.x} ± ${half} inside [${b.left}, ${b.right}]`);
       if (row.slot === 'ceiling') {
-        assert.equal(row.y, b.ceilingY, `${style} ${row.classTsid}: ceiling hangs at pod ceiling ${b.ceilingY}`);
+        assert.equal(row.y, b.ceilingY, `${style}/${b.podId} ${row.classTsid}: ceiling hangs at pod ceiling ${b.ceilingY}`);
       }
       if (row.slot === 'wall') {
-        assert.ok(row.y - h >= b.ceilingY, `${style} ${row.classTsid}: wall piece top ${row.y - h} below pod ceiling ${b.ceilingY}`);
+        assert.ok(row.y - h >= b.ceilingY, `${style}/${b.podId} ${row.classTsid}: wall piece top ${row.y - h} below pod ceiling ${b.ceilingY}`);
+        assert.ok(row.y <= b.floorY - INTERIOR.wallMarginBottom, `${style}/${b.podId} ${row.classTsid}: wall piece above pod floor`);
       }
-      const top = row.slot === 'ceiling' ? row.y : row.y - h;
-      const bottom = row.slot === 'ceiling' ? row.y + h : row.y;
-      const hitsY = bottom > b.door.top && top < b.door.bottom;
-      const hitsX = row.x + half > b.door.left && row.x - half < b.door.right;
-      assert.equal(hitsY && hitsX, false, `${style} ${row.classTsid} at (${row.x}, ${row.y}) must not overlap doorway ${JSON.stringify(b.door)}`);
+      if (b.door) {
+        const top = row.slot === 'ceiling' ? row.y : row.y - h;
+        const bottom = row.slot === 'ceiling' ? row.y + h : row.y;
+        const hitsY = bottom > b.door.top && top < b.door.bottom;
+        const hitsX = row.x + half > b.door.left && row.x - half < b.door.right;
+        assert.equal(hitsY && hitsX, false, `${style}/${b.podId} ${row.classTsid} at (${row.x}, ${row.y}) must not overlap doorway ${JSON.stringify(b.door)}`);
+      }
     }
   }
 
@@ -820,8 +829,8 @@ describe('#1403: Bog Apartment grand & stacked door floor seating and flanking p
   });
 });
 
-describe('#1395: Bog Apartment Decorate grid bounds and swapBox/guide vertical alignment', () => {
-  it('draws Decorate grid strictly inside the active Bog pod inner bounds across all 3 floor defaults (without explicit bogLayout)', () => {
+describe('#1395: Multi-Pod Decorating across ALL pods of Bog Apartments (grid, placement, tall items, clearance, parity)', () => {
+  it('draws per-pod Decorate grids inside EVERY pod of twin (2), stacked (2), and grand (3) without spilling into earth', () => {
     class RecordingGraphics extends Display {
       constructor() {
         super();
@@ -847,6 +856,11 @@ describe('#1395: Bog Apartment Decorate grid bounds and swapBox/guide vertical a
     };
 
     try {
+      const expectedPodIds = {
+        twin: ['left', 'right'],
+        stacked: ['upper', 'lower'],
+        grand: ['upperLeft', 'lowerLeft', 'upperRight'],
+      };
       for (const [lot, style] of [[101, 'twin'], [201, 'stacked'], [303, 'grand']]) {
         const eng = homeEngine();
         eng.PIXI = recPixi;
@@ -869,25 +883,37 @@ describe('#1395: Bog Apartment Decorate grid bounds and swapBox/guide vertical a
         }
         assert.ok(grid, `${style}: arrange-grid drawn in Decorate mode`);
 
-        const b = bogFurnitureBounds(style);
-        const expectedLeft = b.left + b.x0;
-        const expectedRight = b.right + b.x0;
-        const expectedTop = b.ceilingY + b.y0;
-        const expectedBottom = b.floorY + b.y0;
+        const pods = bogAllPodBounds(style);
+        assert.deepEqual(pods.map((p) => p.podId), expectedPodIds[style], `${style}: expected pods`);
+        assert.equal(grid.regions?.length, pods.length, `${style}: draws one grid region per pod`);
+        assert.deepEqual(grid.regions.map((r) => r.podId), expectedPodIds[style], `${style}: regions cover every pod`);
 
-        // Every drawn line stays within the active pod's inner bounds (plus 1px drop-shade offset).
-        assert.ok(grid.moves.length > 0 && grid.lines.length > 0, `${style}: grid drew segments`);
-        const allPts = [...grid.moves, ...grid.lines];
-        const minX = Math.min(...allPts.map(([x]) => x));
-        const maxX = Math.max(...allPts.map(([x]) => x));
-        const minY = Math.min(...allPts.map(([, y]) => y));
-        const maxY = Math.max(...allPts.map(([, y]) => y));
+        // Verify every region matches its pod's exact world bounds.
+        for (let i = 0; i < pods.length; i += 1) {
+          const pod = pods[i];
+          const reg = grid.regions[i];
+          assert.equal(reg.left, pod.left + pod.x0, `${style}/${pod.podId}: left`);
+          assert.equal(reg.right, pod.right + pod.x0, `${style}/${pod.podId}: right`);
+          assert.equal(reg.top, pod.ceilingY + pod.y0, `${style}/${pod.podId}: top`);
+          assert.equal(reg.bottom, pod.floorY + pod.y0, `${style}/${pod.podId}: bottom`);
+          assert.ok(reg.xs.length >= 2 && reg.ys.length >= 2, `${style}/${pod.podId}: non-empty grid lines`);
+        }
 
-        assert.equal(minX, expectedLeft, `${style}: grid left matches pod inner left`);
-        assert.ok(maxX <= expectedRight + 1, `${style}: grid right ${maxX} inside pod right ${expectedRight + 1}`);
-        assert.equal(minY, expectedTop, `${style}: grid top matches pod inner ceiling`);
-        assert.ok(maxY <= expectedBottom + 1, `${style}: grid bottom ${maxY} inside pod floor ${expectedBottom + 1}`);
-        assert.ok(maxY < 660, `${style}: grid never leaks to standard INTERIOR.floorFront (663)`);
+        // Every drawn segment stays strictly inside ONE of the pods (never spills into dark earth!).
+        assert.equal(grid.moves.length, grid.lines.length);
+        assert.ok(grid.moves.length > 0, `${style}: drew grid segments`);
+        const podRects = pods.map((p) => ({
+          l: p.left + p.x0,
+          r: p.right + p.x0 + 1,
+          t: p.ceilingY + p.y0,
+          b: p.floorY + p.y0 + 1,
+        }));
+        for (let i = 0; i < grid.moves.length; i += 1) {
+          const [x1, y1] = grid.moves[i];
+          const [x2, y2] = grid.lines[i];
+          const insideAnyPod = podRects.some((r) => x1 >= r.l && x1 <= r.r && x2 >= r.l && x2 <= r.r && y1 >= r.t && y1 <= r.b && y2 >= r.t && y2 <= r.b);
+          assert.equal(insideAnyPod, true, `${style}: segment (${x1},${y1})->(${x2},${y2}) stays inside a pod (never in dark earth)`);
+        }
       }
     } finally {
       if (prevStorage === undefined) delete globalThis.localStorage;
@@ -895,12 +921,263 @@ describe('#1395: Bog Apartment Decorate grid bounds and swapBox/guide vertical a
     }
   });
 
-  it('gridFurnitureSpot resolves bogStyle without explicit decor.bogLayout, and drawArrangeGuides shifts lines & swapBox by y0', () => {
+  it('bogAllPodBounds, bogPodAt, and bogNearestPod map coordinates cleanly across all pods of twin, stacked, and grand', () => {
+    for (const style of BOG_APARTMENT_STYLES) {
+      const spec = bogStyleSpec(style);
+      const pods = bogAllPodBounds(style);
+      assert.equal(pods.length, spec.pods.length, `${style}: one bounds row per pod`);
+      const entrance = bogFurnitureBounds(style);
+      assert.equal(pods.filter((p) => p.entrance).length, 1, `${style}: exactly one entrance pod`);
+      assert.equal(pods.find((p) => p.entrance).podId, entrance.podId);
+      assert.equal(pods.filter((p) => p.door).length, 1, `${style}: exactly one pod holds spec.door`);
+
+      for (const pod of pods) {
+        assert.equal(pod.floorY, pod.roomFloorY);
+        assert.equal(pod.ceilingY, pod.roomCeilingY);
+        assert.equal(pod.width, pod.right - pod.left);
+        assert.equal(pod.floorY + pod.y0, pod.worldFloorY);
+        assert.equal(pod.ceilingY + pod.y0, pod.worldCeilingY);
+        const cx = Math.round((pod.left + pod.right) / 2);
+        const cy = Math.round((pod.ceilingY + pod.floorY) / 2);
+        assert.equal(bogPodAt(style, cx, cy)?.podId, pod.podId, `${style}/${pod.podId}: center resolves via bogPodAt`);
+        assert.equal(bogNearestPod(style, cx, cy)?.podId, pod.podId, `${style}/${pod.podId}: center resolves via bogNearestPod`);
+      }
+      // Point deep in cellar earth is outside bogPodAt.
+      assert.equal(bogPodAt(style, 500, 950 - spec.y0), null, `${style}: cellar earth is outside all pods`);
+    }
+    // Verify specific non-entrance pod floor world heights & ladders:
+    const twinLeft = bogAllPodBounds('twin').find((p) => p.podId === 'left');
+    assert.equal(twinLeft.worldFloorY, 394);
+    assert.equal(twinLeft.ladderX, 340 - bogStyleSpec('twin').x0);
+    assert.equal(twinLeft.door, null);
+
+    const stackedUpper = bogAllPodBounds('stacked').find((p) => p.podId === 'upper');
+    assert.equal(stackedUpper.worldFloorY, 294);
+    assert.equal(stackedUpper.ladderX, 680 - bogStyleSpec('stacked').x0);
+    assert.equal(stackedUpper.door, null);
+
+    const grandUL = bogAllPodBounds('grand').find((p) => p.podId === 'upperLeft');
+    const grandLL = bogAllPodBounds('grand').find((p) => p.podId === 'lowerLeft');
+    const grandUR = bogAllPodBounds('grand').find((p) => p.podId === 'upperRight');
+    assert.equal(grandUL.worldFloorY, 294);
+    assert.equal(grandLL.worldFloorY, 588);
+    assert.equal(grandUR.worldFloorY, 304);
+    assert.equal(grandUL.ladderX, 455 - bogStyleSpec('grand').x0);
+    assert.equal(grandLL.ladderX, 455 - bogStyleSpec('grand').x0);
+    assert.equal(grandUR.ladderX, 1240 - bogStyleSpec('grand').x0);
+  });
+
+  it('places floor, wall, ceiling, rug, tabletop, and tall glitchmas_tree in EVERY pod of twin, stacked, and grand with door/ladder clearance', () => {
+    for (const style of BOG_APARTMENT_STYLES) {
+      const pods = bogAllPodBounds(style);
+      const state = normalizeHomeDecorState({
+        place: 'apartment',
+        bogLayout: style,
+        starterKit: true,
+        storage: {
+          furniture_chair: 10,
+          furniture_table: 10,
+          furniture_tablelamp: 10,
+          furniture_painting: 10,
+          furniture_ceilinglamp: 10,
+          furniture_rug: 10,
+          glitchmas_tree: 10,
+          bag_cabinet_bottletree_3_3: 10,
+        },
+      });
+
+      for (const pod of pods) {
+        const cx = Math.round((pod.left + pod.right) / 2);
+        const midY = Math.round((pod.ceilingY + pod.floorY) / 2);
+
+        // 1. Floor chair (dropped directly onto ladder or door -> nudged clear when possible!)
+        const targetX = pod.door ? Math.round((pod.door.left + pod.door.right) / 2) : (pod.ladderX ?? cx);
+        const chair = placeFurniture(state, {}, 'furniture_chair', { x: targetX, y: pod.floorY - 25 }).item;
+        const chairHalf = Math.ceil(furnitureSize('furniture_chair').w / 2);
+        assert.ok(chair.x - chairHalf >= pod.left && chair.x + chairHalf <= pod.right, `${style}/${pod.podId}: chair inside pod X`);
+        assert.ok(chair.y >= pod.ceilingY && chair.y <= pod.floorY + 25, `${style}/${pod.podId}: chair seated on pod floor`);
+        if (pod.door) {
+          assert.equal(chair.x + chairHalf > pod.door.left && chair.x - chairHalf < pod.door.right, false, `${style}/${pod.podId}: chair clears door`);
+        }
+        if (pod.ladderX != null) {
+          const lHalf = pod.ladderHalf || 29;
+          assert.equal(chair.x + chairHalf > pod.ladderX - lHalf && chair.x - chairHalf < pod.ladderX + lHalf, false, `${style}/${pod.podId}: chair clears ladder hole`);
+        }
+
+        // 2. Wall painting
+        const wall = placeFurniture(state, {}, 'furniture_painting', { x: cx, y: midY }).item;
+        const wallSz = furnitureSize('furniture_painting');
+        const wallHalf = Math.ceil(wallSz.w / 2);
+        assert.ok(wall.x - wallHalf >= pod.left && wall.x + wallHalf <= pod.right, `${style}/${pod.podId}: wall painting inside pod X`);
+        assert.ok(wall.y - wallSz.h >= pod.ceilingY, `${style}/${pod.podId}: wall painting below pod ceiling`);
+        assert.ok(wall.y <= pod.floorY - INTERIOR.wallMarginBottom, `${style}/${pod.podId}: wall painting above pod floor`);
+
+        // 3. Ceiling lamp
+        const ceil = placeFurniture(state, {}, 'furniture_ceilinglamp', { x: cx, y: pod.ceilingY + 20 }).item;
+        assert.equal(ceil.y, pod.ceilingY, `${style}/${pod.podId}: ceiling lamp hangs at pod ceiling ${pod.ceilingY}`);
+        const ceilHalf = Math.ceil(furnitureSize('furniture_ceilinglamp').w / 2);
+        assert.ok(ceil.x - ceilHalf >= pod.left && ceil.x + ceilHalf <= pod.right, `${style}/${pod.podId}: ceiling lamp inside pod X`);
+
+        // 4. Rug
+        const rug = placeFurniture(state, {}, 'furniture_rug', { x: pod.left + 120, y: pod.floorY }).item;
+        assert.equal(Math.round(rug.y - pod.floorY), 24, `${style}/${pod.podId}: rug sits flush on this pod floor`);
+
+        // 5. Tall floor item: glitchmas_tree (h = 243) fits comfortably inside EVERY pod & clears door!
+        const tree = placeFurniture(state, {}, 'glitchmas_tree', { x: cx, y: pod.floorY - 60 }).item;
+        const treeSz = furnitureSize('glitchmas_tree');
+        const treeHalf = Math.ceil(treeSz.w / 2);
+        assert.equal(treeSz.h, 243);
+        assert.ok(tree.x - treeHalf >= pod.left && tree.x + treeHalf <= pod.right, `${style}/${pod.podId}: glitchmas_tree inside pod X`);
+        assert.ok(tree.y <= pod.floorY + 24 && tree.y >= pod.floorY - 70, `${style}/${pod.podId}: glitchmas_tree stands on pod floor`);
+        if (pod.floorY + 20 - pod.ceilingY >= treeSz.h) {
+          assert.ok(tree.y - treeSz.h >= pod.ceilingY, `${style}/${pod.podId}: glitchmas_tree top fits under pod ceiling`);
+        }
+        if (pod.door) {
+          assert.equal(tree.x + treeHalf > pod.door.left && tree.x - treeHalf < pod.door.right, false, `${style}/${pod.podId}: glitchmas_tree clears door`);
+        }
+
+        // 6. Tall Bottletree cabinet (h = 208, bookshelf-only) fits under EVERY pod ceiling!
+        const cab = placeFurniture(state, {}, 'bag_cabinet_bottletree_3_3', { x: pod.left + 100, y: pod.floorY - 40 }).item;
+        const cabSz = furnitureSize('bag_cabinet_bottletree_3_3');
+        assert.ok(cab.y - cabSz.h >= pod.ceilingY, `${style}/${pod.podId}: tall cabinet fits under pod ceiling`);
+      }
+
+      // Idempotency: fitBogApartmentFurniture preserves EVERY valid multi-pod placement untouched!
+      const before = state.placed.map((r) => ({ id: r.id, x: r.x, y: r.y, plat: r.plat }));
+      assert.equal(fitBogApartmentFurniture(state, style), 0, `${style}: fitBogApartmentFurniture preserves all multi-pod placements`);
+      assert.deepEqual(state.placed.map((r) => ({ id: r.id, x: r.x, y: r.y, plat: r.plat })), before);
+
+      // Save/restore round-trip via normalizeHomeDecorState preserves EVERY pod's pieces at exact coords!
+      const restored = normalizeHomeDecorState(JSON.parse(JSON.stringify(state)));
+      assert.deepEqual(restored.placed.map((r) => ({ id: r.id, x: r.x, y: r.y, plat: r.plat })), before, `${style}: save/restore preserves all multi-pod pieces`);
+    }
+  });
+
+  it('supports tabletop riders, nudging, furniturePlatforms, and owner/visitor parity across stacked upper pod and grand lowerLeft pod', () => {
+    // Stacked upper + lower pods at the same X: tabletop lamp lands on the upper table (not lower!) and platforms are built for upper pod!
+    const state = normalizeHomeDecorState({
+      place: 'apartment',
+      bogLayout: 'stacked',
+      starterKit: true,
+      storage: { furniture_table: 2, furniture_tablelamp: 2, furniture_chair: 2 },
+    });
+    const [upper, lower] = bogAllPodBounds('stacked');
+    const lowerTable = placeFurniture(state, {}, 'furniture_table', { x: 400, y: lower.floorY - 20 }).item;
+    const upperTable = placeFurniture(state, {}, 'furniture_table', { x: 400, y: upper.floorY - 20 }).item;
+    assert.ok(upperTable.y < 320 && lowerTable.y > 580, 'upper and lower tables stand on their own pod floors');
+
+    const upperLamp = placeFurniture(state, {}, 'furniture_tablelamp', { x: upperTable.x, y: upperTable.y - 60 }).item;
+    assert.equal(upperLamp.on, upperTable.id, 'table lamp in stacked upper pod rests on upper table');
+    assert.ok(upperLamp.y < upperTable.y, 'upper lamp sits atop upper table');
+
+    // furniturePlatforms generates standable platforms for BOTH upper pod and lower pod tables!
+    const specStacked = bogStyleSpec('stacked');
+    const plats = furniturePlatforms(state, specStacked.x0, { bogStyle: 'stacked' });
+    assert.ok(plats.some((l) => l.furnitureId === upperTable.id), 'stacked upper pod table gets standable furniturePlatforms');
+    assert.ok(plats.some((l) => l.furnitureId === lowerTable.id), 'stacked lower pod table gets standable furniturePlatforms');
+
+    // Nudging an upper-pod chair stays in the upper pod (never teleports downstairs!).
+    const upperChair = placeFurniture(state, {}, 'furniture_chair', { x: 520, y: upper.floorY - 20 }).item;
+    const chairYBefore = upperChair.y;
+    const nudged = nudgeFurniture(state, upperChair.id, [1, 0], 5, { bogStyle: 'stacked' });
+    assert.equal(nudged.ok, true);
+    assert.equal(upperChair.y, chairYBefore, 'nudging upper-pod chair keeps it on upper pod floor');
+    assert.equal(upperChair.x, 525);
+
+    // Move an upper-pod chair x-only via moveFurniture: stays in upper pod!
+    assert.equal(moveFurniture(state, upperChair.id, { x: 540 }).ok, true);
+    assert.equal(upperChair.y, chairYBefore, 'x-only moveFurniture stays in upper pod');
+
+    // Layout-switch survival: stacked -> grand -> twin -> stacked never drops any piece and always keeps every piece inside a valid pod!
+    const totalCount = state.placed.length;
+    for (const next of ['grand', 'twin', 'stacked']) {
+      assert.equal(setBogApartmentLayout(state, next).ok, true);
+      assert.equal(state.placed.length, totalCount, `layout switch to ${next} preserves all pieces`);
+      for (const row of state.placed) {
+        if (row.on) continue;
+        const p = bogPodAt(next, row.x, row.y) || bogNearestPod(next, row.x, row.y);
+        const half = Math.ceil(furnitureSize(row.classTsid, row.upgradeId).w / 2);
+        assert.ok(row.x - half >= p.left - 1 && row.x + half <= p.right + 1, `after switch to ${next}, piece stays inside pod ${p.podId}`);
+      }
+    }
+
+    // Owner bogApartmentScene and visitorHomeScene render multi-pod placed furniture at the EXACT SAME world coordinates!
+    const multiState = normalizeHomeDecorState({
+      place: 'apartment',
+      bogLayout: 'grand',
+      starterKit: true,
+      storage: { furniture_chair: 3, glitchmas_tree: 1, furniture_painting: 1, furniture_ceilinglamp: 1 },
+    });
+    const [gUL, gLL, gUR] = bogAllPodBounds('grand');
+    const cUL = placeFurniture(multiState, {}, 'furniture_chair', { x: gUL.left + 50, y: gUL.floorY - 20 }).item;
+    const cLL = placeFurniture(multiState, {}, 'furniture_chair', { x: gLL.left + 80, y: gLL.floorY - 20 }).item;
+    const tUR = placeFurniture(multiState, {}, 'glitchmas_tree', { x: gUR.left + 90, y: gUR.floorY - 40 }).item;
+    const pLL = placeFurniture(multiState, {}, 'furniture_painting', { x: gLL.right - 90, y: gLL.floorY - 90 }).item;
+    const lUL = placeFurniture(multiState, {}, 'furniture_ceilinglamp', { x: gUL.right - 60, y: gUL.ceilingY }).item;
+
+    const ownerEng = homeEngine();
+    homesFeature.restore(
+      {
+        apartmentAt: { street: FROUGHTFUL_VILLA_TSID, lot: 303, label: '303 Froughtful Villa Apartments', hall: 'Froughtful Villa Apartments' },
+        apartment: JSON.parse(JSON.stringify(multiState)),
+      },
+      ownerEng,
+    );
+    const ownerScene = homesFeature.homeScene('interior', ownerEng);
+    ownerScene.spawnTargets();
+    ownerScene.enter();
+    const ownerViews = homesFeature._state().scene.furnitureViews;
+    const grandSpec = bogStyleSpec('grand');
+
+    const visEng = homeEngine();
+    const visScene = visitorHomeScene(
+      visEng,
+      {
+        owner: { id: 99, name: 'PodOwner' },
+        apartment: { street: FROUGHTFUL_VILLA_TSID, lot: 303 },
+        homes: { apartment: JSON.parse(JSON.stringify(multiState)) },
+      },
+      'apartment',
+    );
+    const visPop = visScene.populate(visEng);
+    assert.equal(visPop.roomX, grandSpec.x0);
+    assert.equal(visPop.roomY, grandSpec.y0);
+    assert.equal(visPop.pieces.length, multiState.placed.length);
+
+    for (const orig of [cUL, cLL, tUR, pLL, lUL]) {
+      const ov = ownerViews.get(orig.id);
+      const vv = visPop.pieces.find((p) => p.item.id === orig.id);
+      assert.ok(ov && vv, `piece ${orig.classTsid} rendered in both owner and visitor scenes`);
+      assert.equal(ov.x, orig.x, `owner x matches stored x for ${orig.classTsid}`);
+      assert.equal(ov.y, orig.y, `owner y matches stored y for ${orig.classTsid}`);
+      assert.equal(vv.box.x, ov.x, `visitor x matches owner x for ${orig.classTsid}`);
+      assert.equal(vv.box.y, ov.y, `visitor y matches owner y for ${orig.classTsid}`);
+    }
+    // Verify world floor alignment for lowerLeft chair (worldFloorY = 588) and upperLeft ceiling lamp (worldCeilingY = 84).
+    assert.equal(lUL.y + grandSpec.y0, 84, 'grand upperLeft ceiling lamp sits at world ceiling y = 84');
+    assert.ok(cLL.y + grandSpec.y0 >= 550 && cLL.y + grandSpec.y0 <= 590, 'grand lowerLeft chair sits on lowerLeft floor (world y ~ 588)');
+  });
+
+  it('gridFurnitureSpot resolves per-pod bogStyle origins (including non-entrance pods) without explicit decor.bogLayout, and drawArrangeGuides shifts lines & swapBox by y0', () => {
     const state = normalizeHomeDecorState({ place: 'apartment', starterKit: true });
     assert.equal(state.bogLayout, undefined);
     const grandRoom = placementRoom(state, 'grand');
     const snapped = gridFurnitureSpot(state, 'furniture_chair', { x: grandRoom.start + 13, y: 620, bogStyle: 'grand' }, 20);
-    assert.equal(snapped.x, grandRoom.start + 20, 'snaps against grand pod start instead of default 150');
+    assert.equal(snapped.x, grandRoom.start + 20, 'snaps against grand entrance pod start instead of default 150');
+
+    // Non-entrance pods snap against their own pod left & wall base!
+    const stackedUpper = bogAllPodBounds('stacked').find((p) => p.podId === 'upper');
+    const snappedUpper = gridFurnitureSpot(state, 'furniture_painting', { x: stackedUpper.left + 14, y: stackedUpper.floorY - 22 - 33, bogStyle: 'stacked' }, 20);
+    assert.equal(snappedUpper.x, stackedUpper.left + 20, 'stacked upper pod snaps X to upper pod start');
+    assert.equal(snappedUpper.y, stackedUpper.floorY - 22 - 40, 'stacked upper pod wall snaps Y to upper pod wall base');
+
+    const twinLeft = bogAllPodBounds('twin').find((p) => p.podId === 'left');
+    const snappedTwinLeft = gridFurnitureSpot(state, 'furniture_chair', { x: twinLeft.left + 14, y: twinLeft.floorY, bogStyle: 'twin' }, 25);
+    assert.equal(snappedTwinLeft.x, twinLeft.left + 25, 'twin left pod snaps X to left pod start');
+
+    const grandLL = bogAllPodBounds('grand').find((p) => p.podId === 'lowerLeft');
+    const snappedGrandLL = gridFurnitureSpot(state, 'furniture_chair', { x: grandLL.left + 38, y: grandLL.floorY, bogStyle: 'grand' }, 25);
+    assert.equal(snappedGrandLL.x, grandLL.left + 50, 'grand lowerLeft pod snaps X to lowerLeft pod start');
 
     class RecordingGraphics extends Display {
       constructor() {
@@ -935,9 +1212,10 @@ describe('#1395: Bog Apartment Decorate grid bounds and swapBox/guide vertical a
     assert.equal(g.rects[0].x, 300 + spec.x0 - 6);
     assert.equal(g.rects[0].y, 520 + spec.y0 - 6, 'swapBox y aligned with roomY0()');
 
-    // Source check: homes-feature.js passes bogStyle to placementRoom and adds roomY0() to swapBox.y.
+    // Source check: homes-feature.js passes bogStyle to placementRoom, uses bogAllPodBounds for per-pod grids, and adds roomY0() to swapBox.y.
     const homesSrc = readFileSync(join(root, 'public/js/features/homes-feature.js'), 'utf8');
     assert.match(homesSrc, /placementRoom\(decor,\s*bogStyle\)/, 'drawArrangeGridNow passes bogStyle to placementRoom');
+    assert.match(homesSrc, /bogAllPodBounds\(bogStyle\)/, 'drawArrangeGridNow builds per-pod grids across all pods');
     assert.match(homesSrc, /y:\s*sb\.y \+ \(swapRow \? roomY0\(\) : 0\)/, 'drawArrangeLive adds roomY0() to swapBox.y');
   });
 });

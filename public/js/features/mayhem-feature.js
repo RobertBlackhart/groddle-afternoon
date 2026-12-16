@@ -47,11 +47,11 @@ import {
 } from '../math-mayhem.js?v=9c703611';
 import { platformYNear } from '../location-navigation.js?v=e9221d85';
 import { hasRaceDispenser } from '../races.js?v=ab22a079';
-import { OVERLAY_USES, locationRect, playCountdownArt, playWindowOverlay } from '../overlays.js?v=ca499a4a';
-import { textureFromUrl } from '../textures.js?v=62457266';
+import { OVERLAY_USES, locationRect, playCountdownArt, playWindowOverlay } from '../overlays.js?v=3f0ec1dd';
+import { textureFromUrl } from '../textures.js?v=06e21c1e';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { saveStore, savedThrough } from '../save-store.js?v=83e19ad4';
-import { standOnFeet } from '../sprite-feet.js?v=ed5f7987';
+import { standOnFeet } from '../sprite-feet.js?v=9e428fa4';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 
 /** G738: whether this page may carry the Mayhem QA levers. */

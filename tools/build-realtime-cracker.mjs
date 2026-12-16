@@ -17,7 +17,7 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
 
-import { DROP_TABLES } from '../public/js/drop-tables-data.js?v=c51a6400';
+import { DROP_TABLES } from '../public/js/drop-tables-data.js?v=c696dc0a';
 
 const outPath = serverPath('data', 'cracker.json');
 

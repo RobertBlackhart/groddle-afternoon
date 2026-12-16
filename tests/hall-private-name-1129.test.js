@@ -14,8 +14,8 @@ import { join } from 'node:path';
 
 import { memberHallGroup } from '../public/js/group-hall-street.js?v=7c882f48';
 import { LOT_CLASS, LOT_PLACEMENT, setHallFeatures } from '../public/js/group-hall-lot.js?v=de13fe0c';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=89e95ee0';
-import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=f0c6365c';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=f7ad3459';
+import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=6b983c35';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 setHallFeatures(true);

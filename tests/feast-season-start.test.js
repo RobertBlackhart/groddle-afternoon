@@ -37,10 +37,10 @@ globalThis.PIXI = PIXI;
 // Icons never arrive here: the list reads the table, not the drawn sprites.
 globalThis.Image = class { constructor() { this.naturalWidth = 40; this.naturalHeight = 40; } };
 
-const { installPixiFixes } = await import('../public/js/pixi-fixes.js?v=9e4a2959');
+const { installPixiFixes } = await import('../public/js/pixi-fixes.js?v=8f894e2f');
 installPixiFixes(PIXI);
 const { TABLE_STREET } = await import('../public/js/pot-luck-feast.js?v=971888be');
-const { potLuckFeastFeature } = await import('../public/js/features/pot-luck-feast-feature.js?v=3a12849c');
+const { potLuckFeastFeature } = await import('../public/js/features/pot-luck-feast-feature.js?v=b6a175f9');
 
 let date = '2026-11-21';
 const data = {};

@@ -22,8 +22,8 @@
  * keys (inventions entry nudgery-2-fine-touch).
  */
 
-import { INTERIOR, furnitureDef, furnitureSize, moveFurniture, placedItem, placementRoom } from './home-decor.js?v=02425ca5';
-import { balconySpotAt, cultivationDef, footprint, isBalcony, placementCheck } from './home-cultivation.js?v=82c10582';
+import { INTERIOR, furnitureDef, furnitureSize, moveFurniture, placedItem, placementRoom } from './home-decor.js?v=a8779099';
+import { balconySpotAt, cultivationDef, footprint, isBalcony, placementCheck } from './home-cultivation.js?v=43b4b1aa';
 import { isYardPiece } from './home-campfire.js?v=930df63c';
 import { NUDGERY_1, NUDGERY_2, hasFineTouch } from './nudgery.js?v=721329e6';
 
@@ -166,8 +166,12 @@ export const WALL_BASE_Y = INTERIOR.floorY - INTERIOR.wallMarginBottom;
  */
 export function gridFurnitureSpot(state, classTsid, spot, step) {
   if (!(step > 0) || !spot) return spot;
-  const out = { ...spot, x: snapToGrid(spot.x, step, placementRoom(state, spot?.bogStyle || null).start) };
-  if (furnitureDef(classTsid)?.slot === 'wall' && Number.isFinite(Number(spot.y))) out.y = snapToGrid(spot.y, step, WALL_BASE_Y);
+  const room = placementRoom(state, spot?.bogStyle || null, spot);
+  const out = { ...spot, x: snapToGrid(spot.x, step, room.start) };
+  if (furnitureDef(classTsid)?.slot === 'wall' && Number.isFinite(Number(spot.y))) {
+    const wallBaseY = room.bog && Number.isFinite(room.floorY) ? room.floorY - INTERIOR.wallMarginBottom : WALL_BASE_Y;
+    out.y = snapToGrid(spot.y, step, wallBaseY);
+  }
   return out;
 }
 
@@ -255,11 +259,12 @@ export function furnitureNudgeTarget(row, [dx, dy], dist) {
  * Nudge a placed piece: moveFurniture (snapPlacement's rules) to the nudged spot. Refused when it
  * would not move at all (against a wall, or a floor piece nudged up), with { ok: false, reason: 'edge' }.
  */
-export function nudgeFurniture(state, id, dir, dist) {
+export function nudgeFurniture(state, id, dir, dist, opts = null) {
   const row = placedItem(state, id);
   if (!row) return { ok: false, reason: 'missing' };
   const at = furnitureNudgeTarget(row, dir, dist);
   if (!at) return { ok: false, reason: 'axis' };
+  if (opts?.bogStyle) at.bogStyle = opts.bogStyle;
   const was = { x: row.x, y: row.y };
   const res = moveFurniture(state, id, at);
   if (!res.ok) return res;
@@ -524,13 +529,15 @@ const PLAT_WORDS = Object.freeze({ bookshelf: 'by the wall', chair: 'middle row'
  * lowest (a wall piece over WALL_BASE_Y; a piece on another, over that piece's foot; on the floor 0).
  * `host`: the row it rests on, if any. Returns { along, up, text }.
  */
-export function furnitureReadout(state, row, host = null, hostLabel = '') {
+export function furnitureReadout(state, row, host = null, hostLabel = '', opts = null) {
   if (!row) return null;
-  const along = Math.round(row.x - placementRoom(state).start);
+  const room = placementRoom(state, opts?.bogStyle || null, row);
+  const along = Math.round(row.x - room.start);
   if (isYardPiece(row)) return { along, up: 0, text: `${along} px along, out in the yard` };
   if (row.slot === 'ceiling') return { along, up: 0, text: `${along} px along, hanging from the ceiling` };
   if (row.slot === 'wall') {
-    const up = Math.round(WALL_BASE_Y - row.y);
+    const wallBaseY = room.bog && Number.isFinite(room.floorY) ? room.floorY - INTERIOR.wallMarginBottom : WALL_BASE_Y;
+    const up = Math.round(wallBaseY - row.y);
     return { along, up, text: `${along} px along, ${up} px up the wall` };
   }
   if (host) {

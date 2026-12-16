@@ -11,9 +11,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BUTLER, butlerPostRx, createButler, createButlerState, normalizeButlerState } from '../public/js/butler.js?v=caca16d7';
 import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=4c14cf75';
-import { createCultivationState, homeStreetLayout } from '../public/js/home-cultivation.js?v=82c10582';
+import { createCultivationState, homeStreetLayout } from '../public/js/home-cultivation.js?v=43b4b1aa';
 import { BUTLER_BOX, STREET_ROCK } from '../public/js/home-street-fixtures.js?v=db14c1f3';
-import { HOUSE_STYLE_KEYS, houseDoorway } from '../public/js/features/homes-feature.js?v=f0b338a0';
+import { HOUSE_STYLE_KEYS, houseDoorway } from '../public/js/features/homes-feature.js?v=aa340113';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(ROOT, 'public', 'js', rel), 'utf8');

@@ -31,6 +31,10 @@ export const SIMPLE_GRAPHICS_OFFER_TEXT = 'Still losing graphics? Simple graphic
 export const SIMPLE_GRAPHICS_OFFER_LABEL = 'Use simple graphics';
 export const SIMPLE_GRAPHICS_RELOAD_NOTE = 'Reload the page to apply.';
 export const SIMPLE_GRAPHICS_RELOAD_LABEL = 'Reload now';
+export const RENDER_PROBE_SIMPLE_TITLE = 'Graphics issue detected';
+export const RENDER_PROBE_SIMPLE_TEXT = 'Your graphics driver could not draw off-screen graphics. If the street looks blank, pink, or frozen, switch to Simple Graphics and reload.';
+export const RENDER_PROBE_SIMPLE_LABEL = 'Switch to Simple Graphics';
+export const RENDER_PROBE_SIMPLE_DISMISS = 'Dismiss';
 
 /** The renderers a page may ask Pixi for. */
 export const RENDERER_CHOICES = Object.freeze(['webgl', 'webgpu', 'canvas']);
@@ -61,6 +65,21 @@ export function simpleGraphicsOffer({ backend = 'webgl', simpleOn = false, safeA
   if (backend === 'canvas' || simpleOn) return false;
   if (!stuck) return false;
   return Boolean(safeAtBoot) || Number(losses) >= 2;
+}
+
+/**
+ * PURE (#1400): should the boot render-probe banner offer Simple Graphics?
+ * True when the renderer is not already Canvas 2D (and simple graphics is off) and the render
+ * probe failed both stencil and plain targets (`!probe.ok && !probe.plain`), or WebGL reported
+ * `maxTexture === 0` (broken driver / dead context at boot).
+ */
+export function shouldOfferSimpleForRenderProbe({ probe = null, backend = 'webgl', simpleOn = false } = {}) {
+  if (backend === 'canvas' || simpleOn) return false;
+  if (!probe || typeof probe !== 'object') return false;
+  if (probe.ok === false && probe.plain === false) return true;
+  const isWebgl = probe.api === 'webgl' || probe.api === 'webgl2' || backend === 'webgl';
+  if (isWebgl && probe.maxTexture === 0) return true;
+  return false;
 }
 
 export function loadSimpleGraphics(storage) {
@@ -134,4 +153,92 @@ export function reloadWithRendererPreference(loc = globalThis.location) {
     }
   } catch { /* non-URL location in tests */ }
   loc.reload?.();
+}
+
+const RENDER_PROBE_BANNER_CSS = `
+#render-probe-simple-banner {
+  position: fixed; top: calc(var(--hud-h, 48px) + var(--space-3, 12px) + var(--safe-t, 0px)); left: 50%; transform: translateX(-50%); z-index: calc(var(--z-dialog, 1200) + 2);
+  display: grid; grid-template-columns: 1fr auto; gap: var(--space-1, 4px) var(--space-3, 12px); align-items: center;
+  width: min(34rem, calc(100vw - 2 * var(--space-3, 12px))); padding: var(--space-3, 12px) var(--space-4, 16px);
+  border: 2px solid var(--status-warn, #d99b26); border-radius: var(--radius-l, 14px);
+  background: var(--surface-raised, #1d2635); color: var(--text, #edf2fb);
+  box-shadow: var(--shadow-3, 0 12px 32px rgba(0, 0, 0, 0.45));
+  font: var(--fw-regular, 400) var(--fs-base, 14px)/var(--lh-normal, 1.4) var(--font-ui, system-ui, sans-serif);
+}
+#render-probe-simple-banner[hidden] { display: none; }
+#render-probe-simple-banner h2 { grid-column: 1; margin: 0; font-size: var(--fs-lg, 16px); font-weight: var(--fw-heavy, 800); color: var(--text-heading, #fff); }
+#render-probe-simple-banner p { grid-column: 1; margin: 0; color: var(--text-muted, #c4d2e8); }
+#render-probe-simple-banner .render-probe-simple-actions { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: var(--space-2, 8px); }
+#render-probe-simple-banner .render-probe-simple-btn {
+  min-height: var(--hit, 36px); padding: 0 var(--space-3, 12px); border: 0; border-radius: var(--radius-pill, 999px);
+  background: var(--accent, #4aa3ff); color: var(--accent-text, #09131f); font: inherit; font-weight: var(--fw-heavy, 800); cursor: pointer;
+}
+#render-probe-simple-banner .render-probe-simple-btn:hover { background: var(--accent-hover, #6ab5ff); }
+#render-probe-simple-banner .render-probe-simple-dismiss {
+  min-height: var(--hit, 36px); padding: 0 var(--space-3, 12px); border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.25)); border-radius: var(--radius-pill, 999px);
+  background: var(--surface-card, rgba(255, 255, 255, 0.08)); color: var(--text, #edf2fb); font: inherit; font-weight: var(--fw-bold, 700); cursor: pointer;
+}
+#render-probe-simple-banner .render-probe-simple-dismiss:hover { background: var(--surface-hover, rgba(255, 255, 255, 0.14)); }
+:root.touch-phone #render-probe-simple-banner { grid-template-columns: 1fr; top: calc(2 * var(--hud-h, 48px) + var(--space-2, 8px) + var(--safe-t, 0px)); }
+:root.touch-phone #render-probe-simple-banner .render-probe-simple-actions { grid-column: 1; grid-row: auto; justify-self: start; }
+`;
+
+/**
+ * #1400: dismissible non-modal banner shown when the boot render probe reports broken off-screen
+ * rendering (`rt failed (plain failed)` or `maxTexture === 0`), offering a one-click switch to
+ * Simple Graphics (Canvas 2D) so players on broken WebGL drivers are not stranded.
+ * Returns { show(), hide(), isShown(), isDismissed() }.
+ */
+export function mountRenderProbeSimpleBanner(doc = globalThis.document, { onSimple = () => {}, onDismiss = () => {} } = {}) {
+  let box = null;
+  let dismissed = false;
+  return {
+    show() {
+      if (dismissed || !doc?.body) return;
+      if (!box) {
+        if (doc.head && !doc.getElementById?.('render-probe-simple-style')) {
+          const style = doc.createElement('style');
+          style.id = 'render-probe-simple-style';
+          style.textContent = RENDER_PROBE_BANNER_CSS;
+          doc.head.append(style);
+        }
+        box = doc.createElement('section');
+        box.id = 'render-probe-simple-banner';
+        box.className = 'render-probe-simple-banner';
+        box.setAttribute('role', 'status');
+        box.setAttribute('aria-labelledby', 'render-probe-simple-title');
+        const title = doc.createElement('h2');
+        title.id = 'render-probe-simple-title';
+        title.textContent = RENDER_PROBE_SIMPLE_TITLE;
+        const body = doc.createElement('p');
+        body.className = 'render-probe-simple-text';
+        body.textContent = RENDER_PROBE_SIMPLE_TEXT;
+        const actions = doc.createElement('div');
+        actions.className = 'render-probe-simple-actions';
+        const useBtn = doc.createElement('button');
+        useBtn.type = 'button';
+        useBtn.className = 'save-trouble-btn render-probe-simple-btn';
+        useBtn.textContent = RENDER_PROBE_SIMPLE_LABEL;
+        useBtn.addEventListener('click', () => onSimple());
+        const dismissBtn = doc.createElement('button');
+        dismissBtn.type = 'button';
+        dismissBtn.className = 'render-probe-simple-dismiss';
+        dismissBtn.textContent = RENDER_PROBE_SIMPLE_DISMISS;
+        dismissBtn.addEventListener('click', () => {
+          dismissed = true;
+          box.hidden = true;
+          onDismiss();
+        });
+        actions.append(useBtn, dismissBtn);
+        box.replaceChildren(title, body, actions);
+        (doc.getElementById?.('game-root') || doc.body).append(box);
+      }
+      box.hidden = false;
+    },
+    hide() {
+      if (box) box.hidden = true;
+    },
+    isShown: () => Boolean(box && !box.hidden),
+    isDismissed: () => dismissed,
+  };
 }

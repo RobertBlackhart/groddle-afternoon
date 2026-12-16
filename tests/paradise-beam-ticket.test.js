@@ -24,7 +24,7 @@ import {
   quoteParadiseTicket,
 } from '../public/js/paradise-flight.js?v=99d1fe23';
 import { createInventory, addItem, countItem } from '../public/js/inventory.js?v=222eac99';
-import { puzzleScenesFeature } from '../public/js/features/puzzle-scenes-feature.js?v=3e34b7a3';
+import { puzzleScenesFeature } from '../public/js/features/puzzle-scenes-feature.js?v=e38e3bec';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TICKET = 'paradise_ticket_beam_me_down';

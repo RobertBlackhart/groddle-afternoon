@@ -36,7 +36,7 @@ import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../makin
 import { activeSeasons, parseSeasonDate, potLuckWindow, seasonYearKey } from '../seasons.js?v=400c1b61';
 import { shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=141122f4';
-import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=62457266';
+import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=06e21c1e';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { SEED_CATALOG } from '../garden.js?v=8db95ac1';

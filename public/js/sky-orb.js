@@ -21,30 +21,26 @@
  * so the street keeps its own and neither of ours comes, by day or by night. Drawn in the street's sky view, over the gradient and its stars,
  * behind every layer, so hills and trees cover it.
  *
- * In the world, not on the screen (Austin 2026-12-12: "effects follow the players but that doesn't make logical
- * sense. I shouldn't be able to move the weather or the sun/moon"; at a fiftieth of the camera's travel it read
- * as pinned to the glass). It sits on the street's farthest painted layer, the one its sky gradient is painted
- * on (street-render.js skyLc, Glitch's first LayerRenderer), and scrolls exactly as that layer does: walking
- * along the street moves it across the view like the distant scenery, and the camera going up or down moves it
- * too (orbInSky). Its clock path is kept in that layer's coordinates: over its time in the sky it crosses the
- * layer from the east end (left, where it rises) to the west end (right, where it sets), so where it stands
- * depends on the hour and on where on the street you are; on a long street it is out of view from some parts
- * of it for part of the day, as a far hill is. Its height is measured up from the layer's bottom in layer px too
- * (ORB_SKY_H), so its place is the street's, not the window's: everyone on a street at the same hour sees it over
- * the same part of the street, at any window size or world zoom (Austin 2026-12-13: "Many folks are noticing the
- * moon seems to follow them around": v0.107.0 shipped the slow depth of its own, ORB_DEPTH, a tenth to a fifth of
- * the camera's travel, which read as following you; the layer is the default again, `skyorbdepth=auto` the old one).
+ * In the world, not on the screen (Austin 2026-12-12, unified model #1394 / #1402 / #1265):
+ * - Vertical: anchored to a static per-street or per-landscape horizon (`horizonY`, computed once from the
+ *   farthest painted layer's land/water decos on public streets via `streetSkyHorizon`, or from the landscape's
+ *   static horizon on home streets, back yards, and neighbour streets), rising by a fixed sky band (`ORB_SKY_H`)
+ *   into the open sky above the mountains/water and setting behind them, never below them. Never clamped against
+ *   the viewport top (`camY`), so jumping moves the sun/moon by 0 px in world space.
+ * - Horizontal: one consistent gentle celestial drift (`ORB_DEPTH = 0.28`) across both public streets and home
+ *   yards, strictly slower than the farthest public-street hills so it drifts smoothly without sticking to your
+ *   head (old home `f = 0.08`) or vanishing after two screens (old public-street `layer` `f = 0.65-1.0`).
  *
  * The home street and a house's back yard (homes-feature.js drawLandscape, its clockSkyView: Austin 2026-12-13, "back
- * yards get the sun and moon too") and a neighbour's street from the Visiting Stone have it too, each riding its
- * landscape's farthest layer (the yard's seen from the house's room too, as its sky is: no pop at the door); a house
- * with no yard, its upper floors, a Tower floor, a treehouse and an apartment never do (their backgrounds have no sky
- * orb layer, and a room-only scene is indoors).
+ * yards get the sun and moon too") and a neighbour's street from the Visiting Stone have it too, using the same
+ * static horizon-anchored vertical band and gentle celestial horizontal drift (the yard's seen from the house's room
+ * too, as its sky is: no pop at the door); a house with no yard, its upper floors, a Tower floor, a treehouse and an
+ * apartment never do (their backgrounds have no sky orb layer, and a room-only scene is indoors).
  *
  * QA flags, solo only (/play/online/ strips its query, and skyOrbOptions ignores them with `qa` false):
  * `skyorb=0|1` (off, or on whatever the setting says), `skyorbstyle=soft|classic|minimal`, `skyorbsize=s|m|l`,
  * `skyorbtime=<0-24>` (pins the game hour the sky shows: game.js dametimeDisplayNow), `skyorbmoon=full|half|crescent`
- * (else the game day's phase, moonPhaseForDay), `skyorbdepth=layer|auto|<0-1>`, `skyorbpanel=1` (a small panel to
+ * (else the game day's phase, moonPhaseForDay), `skyorbdepth=<0-1>|layer|auto`, `skyorbpanel=1` (a small panel to
  * change them live).
  *
  * Pure: numbers and strings only. features/sky-orb-feature.js draws it.
@@ -137,44 +133,101 @@ export function skyOrbOptions(get, { setting = true, qa = true } = {}) {
 }
 
 /**
- * `skyorbdepth=auto` only (v0.107.0's default, retired 2026-12-13: players saw it follow them): how much of the
- * camera's travel the sun or moon moves against, sideways, at a slow depth of its own. The default rides the street's
- * farthest painted layer instead (`layer`, about 0.8 of the camera's travel on most streets), as a painted moon does.
+ * Unified gentle celestial horizontal drift (#1265 / #1402): how much of the camera's horizontal travel the sun or
+ * moon drifts against, consistently across both public streets and home yards. Strictly slower than public streets'
+ * farthest hills (0.45-1.0) so mountains pass in front of the orb, and fast enough to feel grounded in the world
+ * without sticking to the player's head (old home f = 0.08) or vanishing after two screens.
  */
-export const ORB_DEPTH = 0.2;
+export const ORB_DEPTH = 0.28;
 
 /**
- * The height of the band the arc spans on a street's farthest painted layer, in layer px up from its bottom (capped at
- * the layer's own height, so it never goes over the street's top): about a laptop's location view (a 1352 x 802
- * window shows 1000 x 461 world px), between the shortest view (location-view.js VIEW_FLOOR_H 408) and the tallest
- * (VIEW_CEIL_H 720), so with the camera on the ground the arc stands about where the view-height arc stood and its top
- * stays in view on a short one. A fixed band, not the view's height, keeps the body's place the street's own whatever
- * the window or zoom.
+ * The height of the fixed sky band used to scale the orb's arc lift above the static horizon (`horizonY`), in layer
+ * or world px: `(ORB_ARC.horizon - ORB_ARC.peak) * ORB_SKY_H` (~182 px) from horizon to noon/midnight peak. Fixed
+ * rather than viewport-derived so the orb's world Y stays static across window resizes, zoom changes, and jumps.
  */
 export const ORB_SKY_H = 480;
 
 /**
- * The most the depth carries it across a whole street, as a share of the view's width: on a long street seen through
- * a narrow view (Northwest Passage, 6000 px, a phone's 560 px view) a fixed 0.2 moved it 540 px from the middle to an
- * end, off the screen. So a long street's depth is the smaller one that spends only this share across its length.
+ * Minimum padding (layer px) from a street sky layer's top and bottom edges when clamping `streetSkyHorizon`,
+ * keeping the orb arc cleanly inside the sky layer.
+ */
+export const ORB_HORIZON_PAD = 40;
+
+/** Sprite-name pattern for sky-only air decos (clouds, stars, rays, rainbows, sky panels) ignored by `streetSkyHorizon`. */
+const SKY_AIR_DECO_RE = /cloud|sky|star|mist|fog|haze|glow|ray|shaft|sun|moon|bird|rainbow|aurora|light_beam|gradient|backdrop/i;
+
+/**
+ * PURE (#1394): compute a static per-street `horizonY` (in the sky layer's 0..layerH coordinates) once from the
+ * layer's non-cloud/non-sky land and water decos. Anchors the orb's rise/set horizon to the upper edge of distant
+ * mountains, hills, and water so the orb arc always runs in the open sky above them and sets behind them, never
+ * below them.
+ *
+ * When a street's far layer carries tall silhouette backdrops (trees or cliffs extending from near the top of the
+ * layer down into the lower band), lifts the horizon toward the band top capped by both `medBot` and
+ * `medTop + arcLift` so the noon peak stays at or above `medTop` and visible from ground level. With no land/water
+ * decos, falls back to the classic band baseline (`layerH - (1 - ORB_ARC.horizon) * band`).
+ */
+export function streetSkyHorizon(skyLayer, layerH, { local = true, topOffset = 0 } = {}) {
+  const lh = Number(layerH) || Number(skyLayer?.h) || 0;
+  if (!(lh > 0)) return 0;
+  const band = Math.min(lh, ORB_SKY_H);
+  const arcLift = (ORB_ARC.horizon - ORB_ARC.peak) * band;
+  const fallback = lh - (1 - ORB_ARC.horizon) * band;
+  const yOff = local ? 0 : -(Number(topOffset) || 0);
+  const tops = [];
+  const bots = [];
+  for (const d of skyLayer?.decos || []) {
+    if (!d || d.hidden) continue;
+    if (SKY_AIR_DECO_RE.test(String(d.sprite || ''))) continue;
+    const h = Math.max(0, Number(d.h) || 0);
+    const w = Math.max(0, Number(d.w) || 0);
+    if (!(h > 0 || w > 0)) continue;
+    const bot = (Number(d.y) || 0) + yOff;
+    const top = bot - h;
+    if (bot <= 0 || top >= lh) continue;
+    tops.push(top);
+    bots.push(bot);
+  }
+  if (!tops.length) return fallback;
+  tops.sort((a, b) => a - b);
+  bots.sort((a, b) => a - b);
+  const medTop = tops[Math.floor(tops.length / 2)];
+  const medBot = bots[Math.floor(bots.length / 2)];
+  let raw = medTop;
+  const bandTop = lh - band;
+  if (raw < bandTop && medBot > bandTop) {
+    raw = Math.min(medBot, bandTop, medTop + arcLift);
+  }
+  const pad = Math.min(ORB_HORIZON_PAD, lh * 0.1);
+  const minH = Math.min(lh, arcLift + pad);
+  const maxH = Math.max(minH, lh - pad);
+  return Math.min(maxH, Math.max(minH, raw));
+}
+
+/**
+ * `?skyorbdepth=auto` QA mode only: caps horizontal drift across a whole street to this share of the view's width.
  */
 export const ORB_SPAN = 0.4;
 
-/** PURE: the depth used on a street `streetW` wide seen through a view `vpW` wide, for a depth flag value. */
+/** PURE: the horizontal drift depth used on a street `streetW` wide seen through a view `vpW` wide, for a depth flag value. */
 export function orbDepthFor(depth, streetW, vpW) {
   if (depth === 'layer') return 'layer';
-  if (typeof depth === 'number') return depth;
-  const run = Number(streetW) - Number(vpW);
-  if (!(run > 0) || !(vpW > 0)) return ORB_DEPTH;
-  return Math.min(ORB_DEPTH, (ORB_SPAN * vpW) / run);
+  if (typeof depth === 'number' && Number.isFinite(depth)) return depth;
+  if (depth === 'auto') {
+    const run = Number(streetW) - Number(vpW);
+    if (!(run > 0) || !(vpW > 0)) return ORB_DEPTH;
+    return Math.min(ORB_DEPTH, (ORB_SPAN * vpW) / run);
+  }
+  return ORB_DEPTH;
 }
 
-/** PURE: the depth flag's text: 'layer' (ride the farthest painted layer, the default), a number 0 to 1, or 'auto' (orbDepthFor). */
+/** PURE: the depth flag's value: `ORB_DEPTH` (default gentle celestial drift), a number 0 to 1, 'layer', or 'auto'. */
 export function skyOrbDepth(text) {
   const s = String(text ?? '').trim().toLowerCase();
+  if (s === 'layer') return 'layer';
   if (s === 'auto') return 'auto';
   if (/^(0(\.\d+)?|1(\.0+)?|\.\d+)$/.test(s)) return Number(s);
-  return 'layer';
+  return ORB_DEPTH;
 }
 
 /** PURE: a pinned game hour (0 to 24, fractions allowed: 6.5 is 6:30) from the flag's text, or null. */
@@ -238,34 +291,58 @@ export function skyOrbsAt(hour) {
 }
 
 /**
- * PURE: where a body at arc place `at` ({ x, y } from skyOrbsAt) stands in the view, in view px: on the street's
- * farthest painted layer, whose top-left is at layerX, layerY in the view this frame and which is layerW x layerH
- * (street-render.js puts these on the sky orb layer each frame; a home landscape's farthest layer, sky-clock-view.js,
- * gives only its x and width). Across the layer's width by `at.x`; up from the layer's bottom by (1 - at.y) of
- * ORB_SKY_H (no layer height: of the view's). So the body moves on screen exactly as that layer does: the layer's
- * own parallax, both ways, and its place in the layer is the same for every player at the same hour. No layer
- * (0 x 0): the view itself, as a fallback. `out`, when given, is filled and returned (the feature keeps one per
- * body, so a frame makes no garbage).
+ * PURE: where a body at arc place `at` ({ x, y } from skyOrbsAt) stands in the view, in view px.
+ *
+ * Vertical (#1394, #1402): when `horizonY > 0`, anchored to the static horizon in layer/world coordinates
+ * (`layerY + horizonY - (ORB_ARC.horizon - at.y) * band`), rising above `horizonY` in open sky and setting at
+ * `horizonY` behind distant mountains/water. Never clamped relative to `vpH` or `camY`, so jumping produces
+ * 0 px of vertical world-space bob. Without `horizonY`, falls back to `layerH` bottom or `vpH`.
+ *
+ * Horizontal (#1265, #1402): uses one consistent gentle celestial drift (`ORB_DEPTH = 0.28` by default) centered
+ * at mid-street so walking shifts the orb smoothly against the camera across both public streets and home yards.
+ * QA `?skyorbdepth=layer` still rides the farthest layer (`layerX + at.x * layerW`); `?skyorbdepth=auto` caps drift
+ * across long narrow streets. `out`, when given, is filled and returned (zero per-frame allocations).
  */
-export function orbInSky(at, { layerX = 0, layerY = 0, layerW = 0, layerH = 0, vpW = 0, vpH = 0, camX = 0, streetW = 0, depth = 'layer' } = {}, out = null) {
+export function orbInSky(
+  at,
+  {
+    layerX = 0,
+    layerY = 0,
+    layerW = 0,
+    layerH = 0,
+    horizonY = 0,
+    skyBandH = 0,
+    vpW = 0,
+    vpH = 0,
+    camX = 0,
+    streetW = 0,
+    depth = ORB_DEPTH,
+  } = {},
+  out = null,
+) {
   depth = orbDepthFor(depth, streetW, vpW);
-  const w = layerW > 0 ? layerW : vpW;
-  const h = layerH > 0 ? layerH : vpH;
-  const x0 = layerW > 0 ? layerX : 0;
-  const y0 = layerH > 0 ? layerY : 0;
-  const band = depth === 'layer' && layerH > 0 ? Math.min(layerH, ORB_SKY_H) : vpH;
-  const y = y0 + h - (1 - (Number(at?.y) || 0)) * band;
+  const ax = Number(at?.x) || 0;
+  const ay = Number(at?.y) || 0;
   const o = out || {};
-  // Never up under the top bar: on a tall upright phone view the arc's top would reach it.
-  o.y = Math.max(y, ORB_TOP * vpH);
+
+  if (Number.isFinite(horizonY) && horizonY > 0) {
+    const band = skyBandH > 0 ? skyBandH : (layerH > 0 ? Math.min(layerH, ORB_SKY_H) : ORB_SKY_H);
+    o.y = (Number(layerY) || 0) + horizonY - (ORB_ARC.horizon - ay) * band;
+  } else if (layerH > 0) {
+    const band = skyBandH > 0 ? skyBandH : Math.min(layerH, ORB_SKY_H);
+    o.y = (Number(layerY) || 0) + layerH - (1 - ay) * band;
+  } else {
+    o.y = ay * vpH;
+  }
+
   if (depth === 'layer') {
-    o.x = x0 + (Number(at?.x) || 0) * w;
+    const w = layerW > 0 ? layerW : vpW;
+    const x0 = layerW > 0 ? layerX : 0;
+    o.x = x0 + ax * w;
     return o;
   }
-  // Its own depth: across the view by the hour with the camera at the street's middle, and against the camera's
-  // travel from there by `depth`, so walking moves it the other way, slowly, like something very far off.
   const mid = streetW > vpW ? (streetW - vpW) / 2 : 0;
-  o.x = (Number(at?.x) || 0) * vpW - ((Number(camX) || 0) - mid) * (Number(depth) || 0);
+  o.x = ax * vpW - ((Number(camX) || 0) - mid) * (Number(depth) || 0);
   return o;
 }
 

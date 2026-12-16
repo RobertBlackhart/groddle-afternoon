@@ -36,11 +36,11 @@
  *  5. The crab, and the door.
  */
 
-import { COLORS, JUMP_RISE, lastCheckpoint, makeSwitch, pushOutOfSolids, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=40c8e6e8';
+import { COLORS, JUMP_RISE, lastCheckpoint, makeSwitch, pushOutOfSolids, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=d99a83fb';
 import { COLOR_UNBLOCKING_FILES } from '../color-unblocking-art.js?v=ea2b7e7f';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { textureFromUrl } from '../textures.js?v=62457266';
-import { anchorBottomCentre } from '../sprite-feet.js?v=ed5f7987';
+import { textureFromUrl } from '../textures.js?v=06e21c1e';
+import { anchorBottomCentre } from '../sprite-feet.js?v=9e428fa4';
 
 const W = 3700;
 const H = 1040;

@@ -44,11 +44,11 @@ after(() => {
 });
 
 const { TREEHOUSE, TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=b2eb401d');
-const { maxWear } = await import('../public/js/home-cultivation.js?v=82c10582');
-const { homesFeature, patchItemForPlot, patchUseWear, PATCH_DIG_WEAR } = await import('../public/js/features/homes-feature.js?v=f0b338a0');
-const { resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=18e7a3c5');
+const { maxWear } = await import('../public/js/home-cultivation.js?v=43b4b1aa');
+const { homesFeature, patchItemForPlot, patchUseWear, PATCH_DIG_WEAR } = await import('../public/js/features/homes-feature.js?v=aa340113');
+const { resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=5c61277d');
 const { patchTreeYield } = await import('../public/js/patches.js?v=b2a7a50d');
-const { itemBaseCost } = await import('../public/js/vendor.js?v=c31aec8d');
+const { itemBaseCost } = await import('../public/js/vendor.js?v=23405647');
 const { createGarden } = await import('../public/js/garden.js?v=8db95ac1');
 
 const Y = TREEHOUSE.yard;

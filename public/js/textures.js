@@ -1334,15 +1334,50 @@ const UPLOAD_GUARD = Symbol('groddleUploadGuard');
 export const UPLOAD_RETRIES = 3;
 
 /**
+ * PURE (#1400): read the WebGL renderer string when available so desktop/tablet Apple GPU drivers
+ * can be detected alongside WebKit UAs without relying on TOUCH_PHONE alone.
+ */
+function glRendererLabel(renderer) {
+  const gl = renderer?.gl;
+  if (!gl || typeof gl.getParameter !== 'function') return '';
+  let name = '';
+  try { name = String(gl.getParameter(gl.RENDERER) || ''); } catch { name = ''; }
+  if (!name || /^WebKit WebGL$/i.test(name)) {
+    try {
+      const ext = gl.getExtension?.('WEBGL_debug_renderer_info');
+      if (ext) name = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || name);
+    } catch { /* not exposed */ }
+  }
+  return name;
+}
+
+/**
+ * PURE (#312, #1400): whether `guardImageUploads` should be active for this session.
+ * Enabled on phones, on WebKit browsers (Safari / iPadOS / macOS WebKit), and on Apple GPU WebGL
+ * drivers off phones so failed texture uploads retry instead of sticking as blank/black boxes.
+ * `?uploadguard=1` forces it on; `?uploadguard=0` forces it off.
+ */
+export function shouldGuardImageUploads({ phone = false, param = null, userAgent = '', renderer = null, glRenderer = '' } = {}) {
+  if (param === '1') return true;
+  if (param === '0') return false;
+  if (phone) return true;
+  const ua = String(userAgent || '');
+  const isWebKit = /AppleWebKit/i.test(ua) && !/Chrome|Chromium|CriOS|Edg|FxiOS|OPR|OPiOS|Android/i.test(ua);
+  if (isWebKit) return true;
+  const gpu = String(glRenderer || glRendererLabel(renderer) || '');
+  return /Apple GPU|Apple M\d|ANGLE \(Apple\b/i.test(gpu);
+}
+
+/**
  * #312 (G708): on an iPhone two rocks drew as opaque black boxes the size of their frame. WebGL
  * samples a texture that never got its pixels as opaque black (an incomplete texture), and Pixi
  * never sends an image again once it has tried. A long phone session runs the GPU close to the
  * memory WebKit allows (G663), so an upload can fail with OUT_OF_MEMORY: the rock sheets were the
  * newest art (Yan Jaggery had just opened), so the first to be uploaded after the memory ran out.
  * This checks each image upload's GL error and, on one, frees what Pixi's texture GC can and
- * unloads the source, so its next draw uploads it again (UPLOAD_RETRIES at most). getError waits
- * for the GPU, so the game turns it on for phones only. Returns the stats object (checked, failed,
- * retried, gaveUp), or null when the renderer is not WebGL.
+ * unloads the source, so its next draw uploads it again (UPLOAD_RETRIES at most). #1400: also
+ * enabled on WebKit / Apple GPU off phones (shouldGuardImageUploads). Returns the stats object
+ * (checked, failed, retried, gaveUp), or null when the renderer is not WebGL.
  */
 export function guardImageUploads(renderer, { retries = UPLOAD_RETRIES, later = (fn) => setTimeout(fn, 0) } = {}) {
   const sys = renderer?.texture;

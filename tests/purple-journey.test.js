@@ -29,8 +29,8 @@ import {
   scionFact,
   scionWords,
 } from '../public/js/purple-journey.js?v=5e078ed8';
-import { VOYAGE_FLOOR, VOYAGE_OFFSET } from '../public/js/purple-journey-scene.js?v=47379bf7';
-import { purpleJourneyFeature } from '../public/js/features/purple-journey-feature.js?v=97c45fda';
+import { VOYAGE_FLOOR, VOYAGE_OFFSET } from '../public/js/purple-journey-scene.js?v=2c7190d1';
+import { purpleJourneyFeature } from '../public/js/features/purple-journey-feature.js?v=3cd19ce7';
 import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=bf528fbc';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4f5bc60e';
 

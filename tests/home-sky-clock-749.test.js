@@ -22,7 +22,7 @@ import { after, before, describe, it } from 'node:test';
 
 import { homePlaceAt, ownSkyReason, skyFollowsClock, skyLook } from '../public/js/sky-clock.js?v=f3bea57b';
 import { streetLook, yardLook } from '../public/js/home-styles.js?v=c103372c';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape } from '../public/js/features/homes-feature.js?v=f0b338a0';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape } from '../public/js/features/homes-feature.js?v=aa340113';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -169,7 +169,7 @@ describe('#749 at home: the game hands the home scenes to the clock sky', () => 
     assert.match(street, /root\.setSkyLook = land\.setSkyLook;/);
     const inside = homes.slice(homes.indexOf('function interiorBackground('), homes.indexOf('function interiorBackground(') + 4000);
     assert.match(inside, /root\.homePlace = opts\.yard \? 'yard' : 'room';/);
-    assert.match(inside, /root\.setSkyLook = land\.setSkyLook;/);
+    assert.match(inside, /root\.setSkyLook =[\s\S]{0,120}land\.setSkyLook/);
   });
   it('your home and a visited one (enterScene) carry the place and the sky onto the street', () => {
     // The whole function (a fixed length broke when treeyard's yard floor and map edge grew it).

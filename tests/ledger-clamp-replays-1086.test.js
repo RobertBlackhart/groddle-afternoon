@@ -20,7 +20,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, before, describe, it } from 'node:test';
 import { addItem, countItem } from '../public/js/inventory.js?v=222eac99';
-import { tradeFeature } from '../public/js/features/trade-feature.js?v=601ec26d';
+import { tradeFeature } from '../public/js/features/trade-feature.js?v=f3edb44d';
 
 const TRADE_TABLE = { items: {}, untradeable: {} };
 const CAP = 5;

@@ -23,7 +23,7 @@
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { createKeptCache } from './late-art.js?v=4b9015ba';
 import { VECTOR_DECOS } from './deco-vector-list.js?v=925dc5ab';
-import { clockFrame } from './deco-anim.js?v=4a2182d2';
+import { clockFrame } from './deco-anim.js?v=1fb115f6';
 import { wantsHiresDecos } from './deco-hires.js?v=2340558d';
 
 export const VECTOR_BASE = 'assets/decos/vector/';

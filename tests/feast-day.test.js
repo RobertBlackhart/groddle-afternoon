@@ -34,7 +34,7 @@ class FakeImage {
 const PIXI = loadPixi();
 globalThis.PIXI = PIXI;
 globalThis.Image = FakeImage;
-const { installPixiFixes } = await import('../public/js/pixi-fixes.js?v=9e4a2959');
+const { installPixiFixes } = await import('../public/js/pixi-fixes.js?v=8f894e2f');
 installPixiFixes(PIXI);
 
 const {
@@ -53,7 +53,7 @@ const {
   thanksgivingDay,
 } = await import('../public/js/feast-day.js?v=1d72b8dc');
 const { HARVEST_DISHES, createTableState, layOffering, packAway, TABLE_STREET } = await import('../public/js/pot-luck-feast.js?v=971888be');
-const { feastDayFeature } = await import('../public/js/features/feast-day-feature.js?v=1a4bbfb6');
+const { feastDayFeature } = await import('../public/js/features/feast-day-feature.js?v=118256ed');
 
 const at = (y, m, d, h = 12) => Date.UTC(y, m - 1, d, h + 8); // Pacific standard time
 const fixed = (v) => () => v;

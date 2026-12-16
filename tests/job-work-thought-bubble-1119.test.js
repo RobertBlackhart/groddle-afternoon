@@ -12,8 +12,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
-import * as fx from '../public/js/job-work-fx.js?v=257aa4fa';
-import { OVERLAY_BUBBLE_URL, overlayBubbleBox } from '../public/js/overlays.js?v=ca499a4a';
+import * as fx from '../public/js/job-work-fx.js?v=11842fc3';
+import { OVERLAY_BUBBLE_URL, overlayBubbleBox } from '../public/js/overlays.js?v=3f0ec1dd';
 
 const pub = join(import.meta.dirname, '../public');
 const read = (f) => readFileSync(join(pub, f), 'utf8');

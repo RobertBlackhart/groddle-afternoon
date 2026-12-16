@@ -10,9 +10,9 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { CULT_REMOVE_TABLES, removeDropTable } from '../public/js/home-cultivation.js?v=82c10582';
+import { CULT_REMOVE_TABLES, removeDropTable } from '../public/js/home-cultivation.js?v=43b4b1aa';
 import { CULTIVATION_CLASSES } from '../public/js/homes-catalog.js?v=4c14cf75';
-import { DROP_TABLES, rollDropTable } from '../public/js/drop-tables.js?v=1ed0b596';
+import { DROP_TABLES, rollDropTable } from '../public/js/drop-tables.js?v=593979c4';
 
 const root = join(import.meta.dirname, '..');
 const gsjs = join(root, '..', 'glitch-GameServerJS', 'items');

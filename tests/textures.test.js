@@ -55,7 +55,7 @@ before(async () => {
   globalThis.PIXI = { ImageSource, Texture };
   globalThis.Image = FakeImage;
   globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ({ drawImage() {} }) }) };
-  T = await import('../public/js/textures.js?v=62457266');
+  T = await import('../public/js/textures.js?v=06e21c1e');
 });
 after(() => {
   for (const [k, v] of Object.entries(saved)) globalThis[k] = v;
@@ -230,7 +230,7 @@ describe('#312 (G708): a failed image upload is sent again (guardImageUploads)',
     const { readFileSync } = await import('node:fs');
     const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
     const render = readFileSync(new URL('../public/js/street-render.js', import.meta.url), 'utf8');
-    assert.match(game, /uploadGuard = uploadGuardParam === '1' \|\| \(TOUCH_PHONE && uploadGuardParam !== '0'\) \? textureUrls\.guardImageUploads\(app\.renderer\) : null;/);
+    assert.match(game, /uploadGuard = textureUrls\.shouldGuardImageUploads\(\{ phone: TOUCH_PHONE, param: uploadGuardParam, userAgent: navigator\?\.userAgent, renderer: app\.renderer \}\)\s*\?\s*textureUrls\.guardImageUploads\(app\.renderer\)\s*:\s*null;/);
     // #1000: every backend's restore (js/graphics-loss.js watchGraphicsLoss), WebGL's included.
     assert.match(game, /onRestored: \(\) => \{[\s\S]{0,600}bgLayer\?\.dropBakes\?\.\(\)/);
     // Every colour bake and blur tile is forgotten, the next cull bakes what is near again.

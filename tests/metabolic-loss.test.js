@@ -27,7 +27,7 @@ import { applyVerbReward, getVerbReward } from '../public/js/verb-rewards.js?v=1
 import { createInventory, countItem } from '../public/js/inventory.js?v=222eac99';
 import { startAssembly, startDisassembly } from '../public/js/machines.js?v=a97e0876';
 import { createToolConditionState, repairToolCondition, setToolRemaining } from '../public/js/tools.js?v=a93cc3f0';
-import { smeltMetalRocks } from '../public/js/mining.js?v=45ec9806';
+import { smeltMetalRocks } from '../public/js/mining.js?v=99dd8efa';
 import { craftRecipe } from '../public/js/making.js?v=b384c559';
 import { doChore, neighbourById, normalizeNeighbourState } from '../public/js/neighbours.js?v=13f35acd';
 

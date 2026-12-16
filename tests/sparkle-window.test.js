@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { OVERLAY_USES, windowOverlayFit, windowPlacement } from '../public/js/overlays.js?v=ca499a4a';
+import { OVERLAY_USES, windowOverlayFit, windowPlacement } from '../public/js/overlays.js?v=3f0ec1dd';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(root, '../glitch-GameServerJS');

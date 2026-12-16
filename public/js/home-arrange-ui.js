@@ -28,20 +28,30 @@ function dispose(g) {
 
 /**
  * The grid: vertical lines at each `xs` from `top` to `bottom`, and horizontal lines at each `ys`
- * from `left` to `right` (world px), in `layer` at `z`. Replaces `prev`; null when there is nothing.
+ * from `left` to `right` (world px), in `layer` at `z`. Accepts optional `regions` (an array of
+ * per-pod `{ xs, ys, top, bottom, left, right, podId? }` rects for multi-pod Bog Apartments) so
+ * each pod gets its own crisp grid without spilling into earth. Replaces `prev`; null when empty.
  */
-export function drawArrangeGrid(PIXI, layer, prev, { xs = [], ys = [], top = 0, bottom = 0, left = 0, right = 0, z = 11 } = {}) {
+export function drawArrangeGrid(PIXI, layer, prev, { xs = [], ys = [], top = 0, bottom = 0, left = 0, right = 0, regions = null, z = 11 } = {}) {
   dispose(prev);
-  if (!PIXI?.Graphics || !layer || (!xs.length && !ys.length)) return null;
+  const list = Array.isArray(regions)
+    ? regions.filter((r) => r && ((r.xs && r.xs.length) || (r.ys && r.ys.length)))
+    : (xs.length || ys.length ? [{ xs, ys, top, bottom, left, right }] : []);
+  if (!PIXI?.Graphics || !layer || !list.length) return null;
   const g = new PIXI.Graphics();
   g.zIndex = z;
   g.label = 'arrange-grid';
-  for (const x of xs) g.moveTo(x + 1, top).lineTo(x + 1, bottom);
-  for (const y of ys) g.moveTo(left, y + 1).lineTo(right, y + 1);
+  for (const r of list) {
+    for (const x of r.xs || []) g.moveTo(x + 1, r.top).lineTo(x + 1, r.bottom);
+    for (const y of r.ys || []) g.moveTo(r.left, y + 1).lineTo(r.right, y + 1);
+  }
   g.stroke({ width: 1, color: ARRANGE_DRAW.gridShade, alpha: ARRANGE_DRAW.gridShadeAlpha });
-  for (const x of xs) g.moveTo(x, top).lineTo(x, bottom);
-  for (const y of ys) g.moveTo(left, y).lineTo(right, y);
+  for (const r of list) {
+    for (const x of r.xs || []) g.moveTo(x, r.top).lineTo(x, r.bottom);
+    for (const y of r.ys || []) g.moveTo(r.left, y).lineTo(r.right, y);
+  }
   g.stroke({ width: 1, color: ARRANGE_DRAW.gridColor, alpha: ARRANGE_DRAW.gridAlpha });
+  if (Array.isArray(regions)) g.regions = list;
   layer.addChild(g);
   return g;
 }

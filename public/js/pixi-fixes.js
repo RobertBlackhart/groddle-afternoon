@@ -139,11 +139,35 @@ export function guardDestroyedSources(PIXI, renderer, { onDestroyed = null } = {
 }
 
 /**
+ * #1400 (R54): after a render throws mid-frame (e.g. Pixi 8.23's updateElement null crash inside
+ * a filtered layer or render pass), clear any dangling render-target / filter / uniform stacks so
+ * subsequent frames draw cleanly instead of staying frozen on corrupted state.
+ */
+export function resetRenderState(renderer) {
+  if (!renderer) return;
+  try { renderer.renderTarget?.resetState?.(); } catch { /* best-effort recovery */ }
+  try {
+    if (Array.isArray(renderer.renderTarget?._renderTargetStack)) renderer.renderTarget._renderTargetStack.length = 0;
+  } catch { /* ignore */ }
+  try { renderer.filter?.reset?.(); } catch { /* best-effort recovery */ }
+  try {
+    if (renderer.filter && typeof renderer.filter._filterStackIndex === 'number' && renderer.filter._filterStackIndex > 0) {
+      renderer.filter._filterStackIndex = 0;
+      if ('_activeFilterData' in renderer.filter) renderer.filter._activeFilterData = null;
+    }
+  } catch { /* ignore */ }
+  try { renderer.globalUniforms?.reset?.(); } catch { /* ignore */ }
+  try { renderer.resetState?.(); } catch { /* ignore */ }
+}
+
+/**
  * #577/#578 (R30): Pixi's render is a ticker listener (TickerPlugin adds Application.render at
  * UPDATE_PRIORITY.LOW), and the Ticker asks for the next frame only after its listeners return
  * (Ticker._tick), so one throw in a render stopped the whole game for good, movement and all, while
  * the HUD around it went on. The render now runs in a guard (`guard(fn)`, game.js's frame stage
  * "render": reported once, by name) at the same priority, so a bad frame is one bad frame.
+ * #1400 (R54): when render throws, reset dangling render-target/filter stacks before rethrowing so
+ * the next frame renders cleanly instead of freezing.
  * @param {any} PIXI
  * @param {any} app a Pixi 8 Application
  * @param {(fn: () => void) => void} guard runs fn and keeps its throw
@@ -155,7 +179,14 @@ export function guardTickerRender(PIXI, app, guard) {
   if (app.groddleRenderGuard) return true;
   const render = app.render;
   ticker.remove(render, app);
-  const guarded = () => guard(() => render.call(app));
+  const guarded = () => guard(() => {
+    try {
+      render.call(app);
+    } catch (err) {
+      resetRenderState(app.renderer);
+      throw err;
+    }
+  });
   ticker.add(guarded, null, PIXI?.UPDATE_PRIORITY?.LOW ?? -25);
   app.groddleRenderGuard = guarded;
   return true;

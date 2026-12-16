@@ -71,7 +71,7 @@ import {
 } from '../glitchmas-cards.js?v=9623e9d5';
 import { setCopyWait } from '../kept-with-you.js?v=62cbfd95';
 import { createMinnAccount } from '../minn-account.js?v=072b56b0';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=ed5f7987';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=9e428fa4';
 
 /*
  * Each lit pumpkin's phrases are its own (pumpkin_lit_*.js this.phrases, 380-391, at most 3), kept
@@ -113,10 +113,10 @@ import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBan
 import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=3e55bd4c';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { emblemCostFor } from '../shrines.js?v=64859fa5';
-import { createDropResult, rollDropTable } from '../drop-tables.js?v=1ed0b596';
+import { createDropResult, rollDropTable } from '../drop-tables.js?v=593979c4';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=e6c257ae';
-import { payDrop } from './drops-feature.js?v=dfccb38a';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=392f8ff2';
+import { payDrop } from './drops-feature.js?v=a1891f4a';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=f0af71aa';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {
@@ -173,8 +173,8 @@ import {
   yetiMailDue,
   yetiQuote,
 } from '../seasons.js?v=400c1b61';
-import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=62457266';
-import { playOverlay } from '../overlays.js?v=ca499a4a';
+import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=06e21c1e';
+import { playOverlay } from '../overlays.js?v=3f0ec1dd';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=27d31a3a';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';

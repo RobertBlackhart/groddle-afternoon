@@ -11,7 +11,7 @@ import {
   nextDialogue,
   formatSpokenLine,
 } from '../public/js/dialogue.js?v=fcfed1af';
-import { runVerb } from '../public/content.js?v=1d6d4bc3';
+import { runVerb } from '../public/content.js?v=2886100d';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

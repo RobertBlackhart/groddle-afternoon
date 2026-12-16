@@ -19,23 +19,23 @@ import { addItem, ensureItem } from '../inventory.js?v=222eac99';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { createMinnAccount } from '../minn-account.js?v=072b56b0';
-import { textureFromUrl } from '../textures.js?v=62457266';
-import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=ed5f7987';
-import { sceneAnim } from '../deco-anim.js?v=4a2182d2';
+import { textureFromUrl } from '../textures.js?v=06e21c1e';
+import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=9e428fa4';
+import { sceneAnim } from '../deco-anim.js?v=1fb115f6';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=e58e53c3';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=41690d17';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=dde1398c';
 import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
 import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
 import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
-import { ownStaffPlaque } from '../staff-plaque.js?v=a434d137';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=5343b33f';
-import { finderFlagOn, setFinderFlag } from '../finder.js?v=5cc17b30';
-import { openFindMode } from './finder-feature.js?v=0673ec46';
-import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=43b840a5';
+import { ownStaffPlaque } from '../staff-plaque.js?v=c65a1568';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=a0f047f0';
+import { finderFlagOn, setFinderFlag } from '../finder.js?v=802cc79a';
+import { openFindMode } from './finder-feature.js?v=02cea355';
+import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=46861f53';
 import {
   TESTER_LAB_ARRIVE_SCREEN,
   TESTER_LAB_BOUNDS,
@@ -44,6 +44,7 @@ import {
   TESTER_LAB_DOOR,
   TESTER_LAB_FLOOR_Y,
   TESTER_LAB_FRAME_STYLES,
+  TESTER_LAB_GUIDE,
   TESTER_LAB_HIDDEN_GROUPS,
   TESTER_LAB_KEEPSAKES,
   TESTER_LAB_KEEPSAKE_META,
@@ -71,7 +72,7 @@ import {
   testerLabTier,
   testerLabTierInfo,
   testerLabUnlockedTier,
-} from '../tester-lab.js?v=1151fc06';
+} from '../tester-lab.js?v=0a09c84a';
 
 export const TESTER_LAB_FEATURE_ID = 'tester-lab';
 const HOLD = 'tester_lab';
@@ -398,6 +399,13 @@ function buildHud(engine) {
   clearanceBtn.dataset.tlabClearance = '';
   clearanceBtn.textContent = 'Clearance';
   clearanceBtn.addEventListener('click', () => openClearanceModal(engine));
+  const guideBtn = document.createElement('button');
+  guideBtn.type = 'button';
+  guideBtn.className = 'is-ghost';
+  guideBtn.dataset.tlabGuide = '1';
+  guideBtn.textContent = TESTER_LAB_TEXT.guide;
+  guideBtn.title = TESTER_LAB_TEXT.guideTip;
+  guideBtn.addEventListener('click', () => openGuideModal(engine));
   const leaveBtn = document.createElement('button');
   leaveBtn.type = 'button';
   leaveBtn.dataset.tlabLeave = '';
@@ -407,9 +415,9 @@ function buildHud(engine) {
     if (inWeirdRoom(engine)) returnFromWeirdRoom(engine);
     else leaveTesterLab(engine);
   });
-  bar.append(dot, img, title, tierBadge, gravBadge, hostEvBtn, protoBtn, clearanceBtn, leaveBtn);
+  bar.append(dot, img, title, tierBadge, gravBadge, hostEvBtn, protoBtn, clearanceBtn, guideBtn, leaveBtn);
   host.appendChild(bar);
-  hud = { bar, title, tierBadge, gravBadge, hostEvBtn, protoBtn, clearanceBtn, leaveBtn };
+  hud = { bar, title, tierBadge, gravBadge, hostEvBtn, protoBtn, clearanceBtn, guideBtn, leaveBtn };
 }
 
 function renderHud(engine, now = Date.now()) {
@@ -425,6 +433,7 @@ function renderHud(engine, now = Date.now()) {
     if (hud.hostEvBtn) hud.hostEvBtn.hidden = true;
     if (hud.protoBtn) hud.protoBtn.hidden = true;
     hud.clearanceBtn.hidden = true;
+    if (hud.guideBtn) hud.guideBtn.hidden = true;
     hud.leaveBtn.textContent = TESTER_LAB_TEXT.returnToLab;
     hud.leaveBtn.title = TESTER_LAB_TEXT.returnToLabTip;
     hud.leaveBtn.dataset.tlabReturnLab = '1';
@@ -435,6 +444,7 @@ function renderHud(engine, now = Date.now()) {
   if (hud.hostEvBtn) hud.hostEvBtn.hidden = false;
   if (hud.protoBtn) hud.protoBtn.hidden = false;
   hud.clearanceBtn.hidden = false;
+  if (hud.guideBtn) hud.guideBtn.hidden = false;
   hud.title.textContent = TESTER_LAB_LABEL;
   hud.tierBadge.hidden = !info;
   if (info) hud.tierBadge.textContent = `${info.short} ${info.label}`;
@@ -766,6 +776,38 @@ export function openTeleporterModal(engine) {
     ]),
   ]);
   note(engine, 'modal:teleporter');
+}
+
+export function openGuideModal(engine) {
+  const cards = TESTER_LAB_GUIDE.sections.map((sec, idx) => el('div', {
+    class: 'tlab-card',
+    'data-tlab-guide-section': sec.id,
+  }, [
+    el('div', { class: 'tlab-card-row' }, [
+      el('span', { class: 'tlab-tag is-blue', text: String(idx + 1) }),
+      el('h3', { text: sec.heading }),
+    ]),
+    el('p', { text: sec.body }),
+  ]));
+
+  openDialog('guide', engine, {
+    title: TESTER_LAB_GUIDE.title,
+    icon: 'assets/sprites/icons/artifact_roll_of_blueprints@3x.webp',
+    narrow: true,
+  }, [
+    el('p', { class: 'tlab-lead', text: TESTER_LAB_GUIDE.lead }),
+    el('div', { class: 'tlab-card-list' }, cards),
+    el('div', { class: 'tlab-actions' }, [
+      el('button', {
+        type: 'button',
+        class: 'tlab-btn primary',
+        'data-tlab-guide-close': '1',
+        text: 'Got it',
+        onclick: () => closeModal(),
+      }),
+    ]),
+  ]);
+  note(engine, 'modal:guide');
 }
 
 export function unlockEligibleStyles(engine) {

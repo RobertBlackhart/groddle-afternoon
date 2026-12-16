@@ -343,6 +343,8 @@ export const TESTER_LAB_TEXT = Object.freeze({
   doorSub: 'Return to Ur',
   leave: 'Leave lab',
   leaveTip: 'Return to where you came from',
+  guide: 'Lab Guide',
+  guideTip: "Quick guide to how The Testers' Lab works",
   returnToLab: 'Return to Lab',
   returnToLabTip: "Step back into The Testers' Lab",
   teleporter: 'Prototype Teleporter',
@@ -369,6 +371,34 @@ export const TESTER_LAB_TEXT = Object.freeze({
   accessDenied: "The Testers' Lab is open to testers with over 25 report points.",
   lowGravityStarted: 'Toxic Moon low gravity active for 15 seconds!',
   lowGravityEnded: 'Gravity is back to normal in the Lab.',
+});
+
+/** Plain-language quick guide shown from the Lab Guide button in the Lab top banner (I516). */
+export const TESTER_LAB_GUIDE = Object.freeze({
+  title: "How The Testers' Lab Works",
+  lead: "Welcome to The Testers' Lab. Here is a quick guide to unlocking Lab rewards, trying prototypes, and exploring safely.",
+  sections: Object.freeze([
+    Object.freeze({
+      id: 'clearance-tiers',
+      heading: 'Clearance Tiers',
+      body: 'Earning points on the Tester Leaderboard unlocks Clearance Tiers (over 25 points to enter for Tier 1, plus Tier 2 at 100 pts, Tier 3 at 250 pts, Tier 4 at 500 pts, and Tier 5 at 1,000 pts) with exclusive Lab furniture, styles, and keepsakes.',
+    }),
+    Object.freeze({
+      id: 'blueprints-styles',
+      heading: 'Blueprints & Styles',
+      body: 'Unlocked Lab wallpapers, ceilings, house frames, and furniture styles appear automatically inside Home Decorate (Walls, Floors, Ceilings, Frames) and Change Style on matching pieces. You do not need to craft blueprints separately.',
+    }),
+    Object.freeze({
+      id: 'prototype-teleporter',
+      heading: 'Prototype Teleporter',
+      body: 'Use the Prototype Teleporter to try upcoming features (Climb Lab, Resource Finder, Host an Event, Group Library Card Catalog) and report bugs directly from your online character.',
+    }),
+    Object.freeze({
+      id: 'keepsakes-buttons',
+      heading: "Testers' Keepsakes & Buttons",
+      body: 'Lab keepsakes and experiments (like the DO NOT PRESS button) are safe to try and will not break your save.',
+    }),
+  ]),
 });
 
 /* ------------------------------------------------------------------ */

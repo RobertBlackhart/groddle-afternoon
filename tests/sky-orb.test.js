@@ -30,20 +30,21 @@ import {
   skyOrbReason,
   skyOrbsAt,
   streetOwnOrb,
+  streetSkyHorizon,
   lookOwnOrb,
   OWN_ORB_DECOS,
   ORB_SKY_H,
   ORB_TOP,
-} from '../public/js/sky-orb.js?v=8ebd3aff';
+} from '../public/js/sky-orb.js?v=884b61b0';
 import { EXTERIOR_STYLES, INTERIOR_STYLES } from '../public/js/home-styles-data.js?v=04ec2420';
 import { yardLook } from '../public/js/home-styles.js?v=c103372c';
-import { SCENE_STYLES } from '../public/js/features/neighbour-scene.js?v=d97052ea';
+import { SCENE_STYLES } from '../public/js/features/neighbour-scene.js?v=b952f636';
 import { indoorReason } from '../public/js/indoors.js?v=e4b274ba';
 import { skyFollowsClock } from '../public/js/sky-clock.js?v=f3bea57b';
 import { SKY_ORB_LABEL, createSkyOrbSetting, parseSkyOrb } from '../public/js/sky-orb-setting.js?v=8869fc68';
-import { clockSkyView, farOrbLayer } from '../public/js/sky-clock-view.js?v=fb088973';
-import { parallaxLayerOffset } from '../public/js/street-render.js?v=1bf776d5';
-import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=ede4fa2c';
+import { clockSkyView, farOrbLayer, homeSkyHorizon } from '../public/js/sky-clock-view.js?v=739fbdfb';
+import { parallaxLayerOffset, skyGradientLayerIndex } from '../public/js/street-render.js?v=62fc60ae';
+import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=afb7a61d';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));
@@ -95,7 +96,7 @@ describe('sky orb: on by default, the setting and ?skyorb=0 turn it off', () => 
   afterEach(() => resetSkyOrbRun());
 
   it('no flag gives the look everyone sees; ?skyorb=0 (solo) or the setting off gives none', () => {
-    const look = { style: 'classic', size: 'm', phase: null, hour: null, panel: false, depth: 'layer' };
+    const look = { style: 'classic', size: 'm', phase: null, hour: null, panel: false, depth: ORB_DEPTH };
     assert.deepEqual(skyOrbOptions(params('')), look);
     assert.deepEqual(skyOrbOptions(params('skyorb=')), look);
     assert.equal(skyOrbOptions(params('skyorb=0')), null);
@@ -110,9 +111,9 @@ describe('sky orb: on by default, the setting and ?skyorb=0 turn it off', () => 
   it('each QA variant reads in solo; online every flag is ignored', () => {
     const q = 'skyorb=1&skyorbstyle=minimal&skyorbsize=l&skyorbmoon=crescent&skyorbtime=19.5&skyorbpanel=1&skyorbdepth=layer';
     assert.deepEqual(skyOrbOptions(params(q)), { style: 'minimal', size: 'l', phase: 'crescent', hour: 19.5, panel: true, depth: 'layer' });
-    assert.deepEqual(skyOrbOptions(params('skyorb=1&skyorbstyle=neon&skyorbsize=xl&skyorbmoon=gibbous&skyorbtime=noon')), { style: 'classic', size: 'm', phase: null, hour: null, panel: false, depth: 'layer' });
+    assert.deepEqual(skyOrbOptions(params('skyorb=1&skyorbstyle=neon&skyorbsize=xl&skyorbmoon=gibbous&skyorbtime=noon')), { style: 'classic', size: 'm', phase: null, hour: null, panel: false, depth: ORB_DEPTH });
     // Online: the defaults, never a pinned hour; ?skyorb=0 does not turn it off there, the setting does.
-    assert.deepEqual(skyOrbOptions(params(q), { qa: false }), { style: 'classic', size: 'm', phase: null, hour: null, panel: false, depth: 'layer' });
+    assert.deepEqual(skyOrbOptions(params(q), { qa: false }), { style: 'classic', size: 'm', phase: null, hour: null, panel: false, depth: ORB_DEPTH });
     assert.deepEqual(skyOrbOptions(params('skyorb=0'), { qa: false })?.style, 'classic');
     assert.equal(skyOrbOptions(params('skyorb=1'), { qa: false, setting: false }), null);
   });
@@ -167,11 +168,11 @@ describe('sky orb: on by default, the setting and ?skyorb=0 turn it off', () => 
     const online = fakeEngine({ mode: 'multiplayer', q: 'skyorb=0&skyorbtime=0&skyorbstyle=minimal', sky: { hour: 13, followsClock: false, layer } });
     skyOrbFeature.onTick(16, 0, online.engine);
     assert.equal(online.data.skyOrb, 'the sky keeps its own light');
-    assert.deepEqual(skyOrbRun().options, { style: 'classic', size: 'm', phase: null, hour: null, panel: false, depth: 'layer' });
+    assert.deepEqual(skyOrbRun().options, { style: 'classic', size: 'm', phase: null, hour: null, panel: false, depth: ORB_DEPTH });
   });
 
   it('a frame between asks only moves the bodies with the camera, into kept objects (no garbage)', () => {
-    const layer = Object.assign(new (fakePixi().Container)(), { viewW: 1000, viewH: 600, camX: 0, streetW: 3000, layerX: 0, layerW: 2600, layerH: 0 });
+    const layer = Object.assign(new (fakePixi().Container)(), { viewW: 1000, viewH: 600, camX: 0, streetW: 3000, layerX: 0, layerW: 2600, layerH: 0, horizonY: 560, skyBandH: ORB_SKY_H });
     const { engine } = fakeEngine({ q: 'skyorbstyle=minimal', sky: { hour: 13, followsClock: true, layer } });
     engine.PIXI = fakePixi();
     skyOrbFeature.onTick(16, 0, engine);
@@ -180,11 +181,11 @@ describe('sky orb: on by default, the setting and ?skyorb=0 turn it off', () => 
     const out = run.out.sun;
     const x0 = run.bodies.sun.x;
     layer.camX = 500;
-    layer.layerX = -400; // the sky layer's slide for that walk: (2600 - 1000) / (3000 - 1000) of it
+    layer.layerX = -400;
     skyOrbFeature.onTick(16, 0, engine);
     assert.equal(run.shown, shown, 'the QA list is not rebuilt each frame');
     assert.equal(run.out.sun, out);
-    assert.equal(run.bodies.sun.x, x0 - 400, 'walking 500 px moves it with its sky layer');
+    assert.equal(run.bodies.sun.x, x0 - Math.round(500 * ORB_DEPTH), 'walking 500 px drifts by ORB_DEPTH');
   });
 
   it('the Settings switch turned off hides it on the next frame', () => {
@@ -247,13 +248,18 @@ describe('sky orb: only outdoors under a sky that follows the clock', () => {
     assert.deepEqual([layer.x, layer.y, layer.viewW, layer.viewH, layer.camX, layer.streetW, layer.layerW], [300, 40, 1000, 600, 300, 2400, 0]);
     const at = orbInSky({ x: 0.5, y: 0.3 }, { vpW: layer.viewW, vpH: layer.viewH, camX: layer.camX, streetW: layer.streetW });
     assert.ok(at.x > 0 && at.x < 1000 && Math.abs(at.y - 180) < 1e-9, JSON.stringify(at));
-    // A home landscape: the arc spans the sky above its field (horizonY), not the soil the view shows under it.
+    // A home landscape: static world-Y horizon (independent of camY), never scaled by horizonY - camY (#1402).
     const home = clockSkyView(fakePixi(), new (fakePixi().Container)(), { streetW: 2400, horizonY: 700 });
     const hl = home.skyOrbLayer();
     home.place(0, 300, 1280, 800, 800);
-    assert.equal(hl.viewH, 400);
-    home.place(0, 600, 1280, 800, 800);
-    assert.equal(hl.viewH, 800 * 0.35, 'never less than a third of the view or so');
+    assert.equal(hl.viewH, 800);
+    assert.equal(hl.horizonY, homeSkyHorizon(700));
+    assert.equal(hl.layerY, -300);
+    const wy0 = hl.y + orbInSky({ x: 0.5, y: 0.22 }, { layerY: hl.layerY, horizonY: hl.horizonY, skyBandH: hl.skyBandH, vpW: hl.viewW, vpH: hl.viewH }).y;
+    home.place(0, 150, 1280, 800, 800);
+    assert.equal(hl.layerY, -150);
+    const wy1 = hl.y + orbInSky({ x: 0.5, y: 0.22 }, { layerY: hl.layerY, horizonY: hl.horizonY, skyBandH: hl.skyBandH, vpW: hl.viewW, vpH: hl.viewH }).y;
+    assert.ok(Math.abs(wy1 - wy0) < 1e-9, 'jumping (camY changing by -150 px) changes world Y by 0 px');
   });
 
   it('a place with its own light keeps it (ownLight: quest rooms, Giants\' memories)', () => {
@@ -394,7 +400,7 @@ describe('sky orb: its place follows the clock', () => {
     assert.match(game, /const orbHour = GAME_MODE === 'multiplayer' \? null : skyOrbHour\(searchParams\(\)\.get\('skyorbtime'\)\);\n\s+if \(orbHour !== null\)/);
   });
 
-  it('rides the farthest painted layer: it scrolls as that layer does, both ways (Austin 2026-12-12)', () => {
+  it('?skyorbdepth=layer still rides the farthest painted layer for QA, without clamping Y to camY', () => {
     // Yokel Yarn 4: a 6000 x 1000 street, its sky layer 5160 x 1000, seen through a 1000 x 600 view.
     const layer = { w: 5160, h: 1000 };
     const street = { w: 6000, h: 1000 };
@@ -402,7 +408,7 @@ describe('sky orb: its place follows the clock', () => {
     // The layer's slide (street-render.js parallaxLayerOffset): its left edge in view px for a camera at camX, camY.
     const layerAt = (camX, camY) => ({
       layerX: -(camX / (street.w - vp.w)) * (layer.w - vp.w),
-      layerY: (camY / (street.h - vp.h)) * (vp.h - layer.h) - 0,
+      layerY: (camY / (street.h - vp.h)) * (vp.h - layer.h),
     });
     const noon = sun((SUN_HOURS.rise + SUN_HOURS.set) / 2);
     const place = (camX, camY) => orbInSky(noon, { ...layerAt(camX, camY), layerW: layer.w, layerH: layer.h, vpW: vp.w, vpH: vp.h, depth: 'layer' });
@@ -412,25 +418,24 @@ describe('sky orb: its place follows the clock', () => {
     const b = place(2500, 400);
     assert.ok(Math.abs(b.x - a.x + 500 * k) < 1e-9, `${a.x} -> ${b.x}`);
     assert.ok(k > 0.5, 'far more than the old fiftieth');
-    // The camera going up 100 px moves it down with the layer (a body low enough to stay clear of the top bar).
+    // The camera going up 100 px moves it down with the layer (never clamped against ORB_TOP * vpH).
     const low = sun(8.5);
     const placeLow = (camX, camY) => orbInSky(low, { ...layerAt(camX, camY), layerW: layer.w, layerH: layer.h, vpW: vp.w, vpH: vp.h, depth: 'layer' });
     const c = placeLow(2000, 300);
     assert.ok(Math.abs(c.y - placeLow(2000, 400).y - 100 * ((layer.h - vp.h) / (street.h - vp.h))) < 1e-9);
-    // With the camera on the ground (the street's bottom) the arc stands up from the view's bottom by ORB_SKY_H.
-    assert.ok(Math.abs(placeLow(2000, street.h - vp.h).y - (vp.h - (1 - low.y) * ORB_SKY_H)) < 1e-9);
-    // Over its day it crosses the layer from the east end to the west end, so it is off view from parts of a long street.
+    // Over its day with depth='layer' it crosses the layer from east to west.
     const morning = orbInSky(sun(7), { ...layerAt(0, 400), layerW: layer.w, layerH: layer.h, vpW: vp.w, vpH: vp.h, depth: 'layer' });
     const evening = orbInSky(sun(19.5), { ...layerAt(0, 400), layerW: layer.w, layerH: layer.h, vpW: vp.w, vpH: vp.h, depth: 'layer' });
     assert.ok(morning.x > 0 && morning.x < vp.w, 'the morning sun over the street\'s east (left) end');
     assert.ok(evening.x > vp.w, 'the evening sun out of view from the east end');
-    // No layer: the view itself.
+    // No layer and no horizon: the view itself.
     assert.deepEqual(orbInSky({ x: 0.5, y: 0.25 }, { vpW: 800, vpH: 400 }), { x: 400, y: 100 });
-    // Never up under the top bar: a body high on a tall view stops at ORB_TOP of it.
-    assert.equal(orbInSky({ x: 0.5, y: 0.22 }, { layerY: -900, layerH: 1000, layerW: 1000, vpW: 400, vpH: 900, depth: 'layer' }).y, 0.17 * 900);
+    // Never clamped against ORB_TOP * vpH (which dragged the orb with camY on jumps, #1402).
+    const highView = orbInSky({ x: 0.5, y: 0.22 }, { layerY: -900, layerH: 1000, layerW: 1000, vpW: 400, vpH: 900, depth: 'layer' });
+    assert.ok(highView.y < ORB_TOP * 900, 'unclamped so camY cannot drag it vertically');
   });
 
-  it('?skyorbdepth=auto keeps v0.107.0\'s slow depth of its own: in view mid-street, drifting a fifth of a walk the other way', () => {
+  it('default horizontal drift is one consistent gentle celestial pace (ORB_DEPTH = 0.28) across streets and home yards (#1265, #1402)', () => {
     const street = { w: 6000 };
     const vp = { w: 400, h: 700 };
     const opts = (camX) => ({ vpW: vp.w, vpH: vp.h, camX, streetW: street.w, depth: ORB_DEPTH });
@@ -439,15 +444,16 @@ describe('sky orb: its place follows the clock', () => {
     assert.equal(orbInSky(at, opts(mid)).x, 0.3 * vp.w);
     const walked = orbInSky(at, opts(mid + 500)).x - orbInSky(at, opts(mid)).x;
     assert.ok(Math.abs(walked + 500 * ORB_DEPTH) < 1e-9, `walk 500 moved it ${walked}`);
-    assert.equal(ORB_DEPTH, 0.2);
+    assert.ok(ORB_DEPTH >= 0.25 && ORB_DEPTH <= 0.30, `ORB_DEPTH ${ORB_DEPTH} in 0.25..0.30`);
+    assert.equal(ORB_DEPTH, 0.28);
     assert.equal(skyOrbDepth('layer'), 'layer');
     assert.equal(skyOrbDepth('0.35'), 0.35);
     assert.equal(skyOrbDepth('auto'), 'auto');
-    assert.equal(skyOrbDepth('far'), 'layer');
-    assert.equal(skyOrbDepth(''), 'layer', 'the default rides the far layer');
+    assert.equal(skyOrbDepth('far'), ORB_DEPTH);
+    assert.equal(skyOrbDepth(''), ORB_DEPTH, 'the default uses the unified gentle celestial drift');
   });
 
-  it('on a long street through a narrow view the depth shrinks so it stays near the screen (Northwest Passage on a phone)', () => {
+  it('on a long street through a narrow view ?skyorbdepth=auto shrinks drift so it stays near the screen (Northwest Passage on a phone)', () => {
     const vpW = 560;
     const streetW = 6000;
     const k = orbDepthFor('auto', streetW, vpW);
@@ -462,65 +468,68 @@ describe('sky orb: its place follows the clock', () => {
     assert.equal(orbDepthFor(0.35, streetW, vpW), 0.35);
   });
 
-  it('it does not follow you: walking 1000 px moves it by the sky layer\'s parallax, and everyone sees it over the same part of the street (Austin 2026-12-13)', () => {
-    // "Many folks are noticing the moon seems to follow them around": v0.107.0's default depth moved it a tenth of a walk.
-    assert.equal(skyOrbOptions(params('')).depth, 'layer');
-    assert.equal(skyOrbOptions(params('skyorbdepth=auto'), { qa: false }).depth, 'layer', 'online ignores the flag');
-    // Yokel Yarn 4, its real sky layer, through two windows: a laptop (1352 x 741 world px) and a phone at another zoom.
+  it('unified celestial drift on public streets: strictly slower than far hills and consistent across windows (#1265, #1402)', () => {
+    assert.equal(skyOrbOptions(params('')).depth, ORB_DEPTH);
+    assert.equal(skyOrbOptions(params('skyorbdepth=auto'), { qa: false }).depth, ORB_DEPTH, 'online ignores the flag');
+    // Yokel Yarn 4: real sky layer (5160 x 1000 on 6000 x 1000 street).
     const s = street('GA512SK50J52F8M');
-    const sky = [...s.layers].sort((a, b) => a.z - b.z)[0];
+    const sky = s.layers[skyGradientLayerIndex(s.layers)];
     const W = s.bounds.r - s.bounds.l;
     const H = s.bounds.b - s.bounds.t;
+    const horizonY = streetSkyHorizon(sky, sky.h);
     const midnight = moon(0);
-    const seen = (camX, vpW, vpH, reach = 0) => {
-      const camY = H - vpH;
-      const lay = parallaxLayerOffset({ w: sky.w, h: sky.h }, camX, camY, vpW, vpH, W, H, NaN, reach);
+    const seen = (camX, camY, vpW, vpH) => {
+      const lay = parallaxLayerOffset({ w: sky.w, h: sky.h }, camX, camY, vpW, vpH, W, H);
       const layerX = lay.x - camX;
       const layerY = lay.y - camY;
-      const at = orbInSky(midnight, { layerX, layerY, layerW: sky.w, layerH: sky.h, vpW, vpH, camX, streetW: W });
-      return { x: at.x, y: at.y, inLayer: { x: at.x - layerX, y: at.y - layerY } };
+      const at = orbInSky(midnight, { layerX, layerY, layerW: sky.w, layerH: sky.h, horizonY, vpW, vpH, camX, streetW: W });
+      return { x: at.x, y: at.y, worldY: camY + at.y };
     };
-    const a = seen(1000, 1352, 741);
-    const b = seen(2000, 1352, 741);
-    const k = (sky.w - 1352) / (W - 1352);
-    assert.ok(Math.abs((a.x - b.x) - 1000 * k) < 1e-6, `moved ${a.x - b.x}, the layer ${1000 * k}`);
-    assert.ok(a.x - b.x > 700, 'far from following: most of the walk');
-    // Two players at the same hour: the same place on the street's sky layer, whatever their window or zoom.
-    const phone = seen(1500, 560, 900);
-    assert.deepEqual(phone.inLayer, a.inLayer);
-    assert.equal(a.inLayer.x, midnight.x * sky.w);
-    assert.ok(a.inLayer.y > 0 && a.inLayer.y < sky.h, 'inside the layer, under the street\'s top');
-    // The Social drawer's reach moves the layer; the body stays on it (no jump against the painted sky).
-    const drawer = seen(4000, 1352, 741, 340);
-    assert.deepEqual(drawer.inLayer, seen(4000, 1352, 741).inLayer);
-    // A tall street: the band sits on the layer's bottom, never above the layer's top (Ambu Jal, 1800 tall).
+    const a = seen(1000, H - 741, 1352, 741);
+    const b = seen(2000, H - 741, 1352, 741);
+    const farK = (sky.w - 1352) / (W - 1352);
+    assert.ok(Math.abs((a.x - b.x) - 1000 * ORB_DEPTH) < 1e-6, `moved ${a.x - b.x}, expected ${1000 * ORB_DEPTH}`);
+    assert.ok(ORB_DEPTH < farK, `celestial drift ${ORB_DEPTH} strictly slower than far hills ${farK.toFixed(3)}`);
+    // Static world Y across window sizes and jumps.
+    const phone = seen(1500, H - 900, 560, 900);
+    assert.ok(Math.abs(phone.worldY - a.worldY) < 1e-9, 'same world Y on phone and desktop');
+    const jumped = seen(1000, H - 741 - 150, 1352, 741);
+    assert.ok(Math.abs(jumped.worldY - a.worldY) < 1e-9, 'jumping (-150 px camY) changes public street orb world Y by 0 px');
+    // A tall street: horizon-anchored arc stays inside the sky layer.
     const tall = street('GUV174V0QUB3JT4');
-    const tallSky = [...tall.layers].sort((l, m) => l.z - m.z)[0];
-    const up = orbInSky(sun(13), { layerX: 0, layerY: 0, layerW: tallSky.w, layerH: tallSky.h, vpW: 1352, vpH: 741 });
-    assert.ok(up.y > tallSky.h - ORB_SKY_H && up.y < tallSky.h, `${up.y}`);
-    // A short layer keeps the band inside it.
-    assert.ok(orbInSky({ x: 0.5, y: 0.22 }, { layerX: 0, layerY: 300, layerW: 1000, layerH: 400, vpW: 1000, vpH: 700 }).y >= Math.max(300, ORB_TOP * 700));
+    const tallSky = tall.layers[skyGradientLayerIndex(tall.layers)];
+    const tallHorizon = streetSkyHorizon(tallSky, tallSky.h);
+    const up = orbInSky(sun(13), { layerX: 0, layerY: 0, layerW: tallSky.w, layerH: tallSky.h, horizonY: tallHorizon, vpW: 1352, vpH: 741 });
+    assert.ok(up.y > 0 && up.y < tallSky.h, `${up.y}`);
   });
 
-  it('a home street rides its landscape\'s farthest layer too, not the view', () => {
+  it('a home street uses the same gentle celestial drift (0.28) and zero jump-bobbing (#1265, #1402)', () => {
     assert.deepEqual(farOrbLayer([{ f: 0.2 }, { f: 0.03 }, { f: 0.5 }]), { f: 0.03 });
     assert.equal(farOrbLayer([]), null);
-    const view = clockSkyView(fakePixi(), new (fakePixi().Container)(), { streetW: 3000, horizonY: 700, far: { f: 0.1 } });
+    const view = clockSkyView(fakePixi(), new (fakePixi().Container)(), { streetW: 3000, horizonY: 740, far: { f: 0.08 } });
     const layer = view.skyOrbLayer();
-    const at = { x: 0.5, y: 0.3 };
-    view.place(0, 300, 1352, 802, 741);
-    const x0 = orbInSky(at, { layerX: layer.layerX, layerW: layer.layerW, vpW: layer.viewW, vpH: layer.viewH, camX: layer.camX, streetW: layer.streetW }).x;
-    view.place(1000, 300, 1352, 802, 741);
-    const x1 = orbInSky(at, { layerX: layer.layerX, layerW: layer.layerW, vpW: layer.viewW, vpH: layer.viewH, camX: layer.camX, streetW: layer.streetW }).x;
-    assert.ok(Math.abs(x0 - x1 - 100) < 1e-9, `walk 1000 moved it ${x0 - x1}`);
-    assert.equal(layer.layerW, 3000 * 0.1 + 1352 * 0.9);
+    const at = sun(13);
+    const read = (camX, camY, vpH = 741) => {
+      view.place(camX, camY, 1352, 802, vpH);
+      const p = orbInSky(at, { layerX: layer.layerX, layerY: layer.layerY, layerW: layer.layerW, layerH: layer.layerH, horizonY: layer.horizonY, skyBandH: layer.skyBandH, vpW: layer.viewW, vpH: layer.viewH, camX: layer.camX, streetW: layer.streetW });
+      return { x: p.x, y: p.y, worldY: layer.y + p.y };
+    };
+    const p0 = read(0, 231);
+    const p1 = read(1000, 231);
+    assert.ok(Math.abs((p0.x - p1.x) - 1000 * ORB_DEPTH) < 1e-9, `walk 1000 moved it ${p0.x - p1.x}`);
+    // Jumping (-150 px camY) changes world Y by 0 px!
+    const jump = read(0, 231 - 150);
+    assert.ok(Math.abs(jump.worldY - p0.worldY) < 1e-9, 'home street jump (-150 px camY) changes orb world Y by 0 px');
+    const resize = read(0, 372, 600);
+    assert.ok(Math.abs(resize.worldY - p0.worldY) < 1e-9, 'viewport height change changes orb world Y by 0 px');
+    assert.equal(layer.layerW, 3000 * 0.08 + 1352 * 0.92);
     const homes = readFileSync(join(root, 'public/js/features/homes-feature.js'), 'utf8');
     assert.match(homes, /far: farOrbLayer\(style\.layers\),/);
     const neighbour = readFileSync(join(root, 'public/js/features/neighbour-scene.js'), 'utf8');
     assert.match(neighbour, /far: farOrbLayer\(style\.layers\),/);
   });
 
-  it('a back yard has it, riding its style\'s farthest layer; a yard that paints its own moon keeps it (Austin 2026-12-13)', () => {
+  it('a back yard uses the same gentle celestial drift (0.28) and zero jump-bobbing; a yard with its own moon keeps it (#1265, #1402)', () => {
     // Every yard style (houses_style_set inside the house): where ours shows, and why not where it does not.
     const hex6 = (n) => n.toString(16).padStart(6, '0');
     const outcome = {};
@@ -531,21 +540,22 @@ describe('sky orb: its place follows the clock', () => {
       const kind = why === null ? 'ours' : /paints its own/.test(why) ? 'painted' : /keeps its own light/.test(why) && !skyFollowsClock(yard) ? 'own sky' : why;
       (outcome[kind] ||= []).push(row.key);
       if (why !== null) continue;
-      // It rides the yard's farthest layer: a walk moves it on screen exactly as that layer's pieces move
-      // (drawLandscape: a layer at camX * (1 - f) in the world), never with the avatar.
       const far = farOrbLayer(look.layers);
       assert.ok(far && far.f === Math.min(...look.layers.map((l) => l.f)), row.key);
-      const view = clockSkyView(fakePixi(), new (fakePixi().Container)(), { streetW: 2200, horizonY: 600, far });
+      const view = clockSkyView(fakePixi(), new (fakePixi().Container)(), { streetW: 2200, horizonY: 550, far });
       const layer = view.skyOrbLayer();
-      const at = { x: 0.4, y: 0.3 };
-      const seen = (camX) => {
-        view.place(camX, 200, 1352, 802, 741);
-        return orbInSky(at, { layerX: layer.layerX, layerW: layer.layerW, vpW: layer.viewW, vpH: layer.viewH, camX: layer.camX, streetW: layer.streetW }).x;
+      const at = sun(13);
+      const seen = (camX, camY = 200) => {
+        view.place(camX, camY, 1352, 802, 741);
+        const p = orbInSky(at, { layerX: layer.layerX, layerY: layer.layerY, layerW: layer.layerW, layerH: layer.layerH, horizonY: layer.horizonY, skyBandH: layer.skyBandH, vpW: layer.viewW, vpH: layer.viewH, camX: layer.camX, streetW: layer.streetW });
+        return { x: p.x, worldY: layer.y + p.y };
       };
-      const pieceOnScreen = (camX) => camX * (1 - far.f) - camX;
-      const moved = seen(0) - seen(600);
-      assert.ok(Math.abs(moved - (pieceOnScreen(0) - pieceOnScreen(600))) < 1e-9, `${row.key}: a 600 px walk moved it ${moved}`);
-      assert.ok(moved > 0 && moved < 600 * 0.11, `${row.key}: far off, it barely drifts (${moved})`);
+      const a = seen(0, 200);
+      const b = seen(600, 200);
+      const moved = a.x - b.x;
+      assert.ok(Math.abs(moved - 600 * ORB_DEPTH) < 1e-9, `${row.key}: a 600 px walk moved it ${moved}`);
+      const jumped = seen(0, 50);
+      assert.ok(Math.abs(jumped.worldY - a.worldY) < 1e-9, `${row.key}: jumping (-150 px camY) changes world Y by 0 px`);
     }
     assert.deepEqual(outcome.painted, ['uralia_int_2_hor_high'], 'Uralia\'s yard paints the crescent `moon`');
     assert.equal(outcome.ours.length, 25, outcome.ours.join(' '));
@@ -564,6 +574,95 @@ describe('sky orb: its place follows the clock', () => {
     // the sun and moon ask the scene instead (the next test).
     assert.match(indoorReason({ street: { tsid: 'RH_HOME_IN', hubId: 'home', homePlace: 'yard' }, place: 'room' }) || '', /room/);
     assert.equal(indoorReason({ street: { tsid: 'RH_HOME_IN', hubId: 'home', homePlace: 'yard' }, place: 'yard' }), null);
+  });
+
+  it('#1394: Gimja Preserve (GNVVEB4M8DT2JUB) and all public streets keep noon/afternoon sun above far mountains and water', () => {
+    const gimja = street('GNVVEB4M8DT2JUB');
+    const gimjaSky = gimja.layers[skyGradientLayerIndex(gimja.layers)];
+    const gimjaH = streetSkyHorizon(gimjaSky, gimjaSky.h);
+    // Gimja Preserve's mountains (mountain_blue_1) and lake (groddle_light_pool) sit at y = 453..728.
+    const gimjaNoon = orbInSky(sun(13), { layerY: 0, layerH: gimjaSky.h, horizonY: gimjaH, vpW: 1352, vpH: 741 });
+    const gimjaAfternoon = orbInSky(sun(15.5), { layerY: 0, layerH: gimjaSky.h, horizonY: gimjaH, vpW: 1352, vpH: 741 });
+    const gimjaSet = orbInSky(sun(SUN_HOURS.set), { layerY: 0, layerH: gimjaSky.h, horizonY: gimjaH, vpW: 1352, vpH: 741 });
+    assert.ok(gimjaNoon.y < 453, `Gimja noon sun (${gimjaNoon.y.toFixed(1)}) must be above lake/mountains top (453)`);
+    assert.ok(gimjaAfternoon.y < 453, `Gimja afternoon sun (${gimjaAfternoon.y.toFixed(1)}) must be above lake/mountains top (453)`);
+    assert.ok(gimjaSet.y >= 453 && gimjaSet.y <= 728, `Gimja setting sun (${gimjaSet.y.toFixed(1)}) sets behind mountains/water (453..728), never below them`);
+
+    // Sweep every sky-eligible public street in the archive.
+    const AIR_RE = /cloud|sky|star|mist|fog|haze|glow|ray|shaft|sun|moon|bird|rainbow|aurora|light_beam|gradient|backdrop/i;
+    const dir = join(root, 'public/assets/streets');
+    let checked = 0;
+    for (const f of readdirSync(dir).filter((n) => /^G\w+\.json$/.test(n))) {
+      const s = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+      if (!skyFollowsClock(s) || indoorReason({ street: s }) || streetOwnOrb(s)) continue;
+      const sky = s.layers[skyGradientLayerIndex(s.layers)];
+      if (!sky) continue;
+      const H = s.bounds.b - s.bounds.t;
+      const lh = sky.h || H;
+      const isMg = sky.name === 'middleground' || sky.z === 0;
+      const local = !isMg || /^T_/.test(String(sky.id || ''));
+      const yOff = local ? 0 : -(s.bounds?.t || 0);
+      const land = (sky.decos || [])
+        .filter((d) => !d.hidden && !AIR_RE.test(d.sprite || '') && (Number(d.h) > 0 || Number(d.w) > 0))
+        .map((d) => ({ top: (Number(d.y) || 0) + yOff - Math.max(0, Number(d.h) || 0), bot: (Number(d.y) || 0) + yOff }))
+        .filter((d) => d.bot > 0 && d.top < lh);
+      if (!land.length) continue;
+      checked++;
+      const tops = land.map((d) => d.top).sort((a, b) => a - b);
+      const bots = land.map((d) => d.bot).sort((a, b) => a - b);
+      const medTop = tops[Math.floor(tops.length / 2)];
+      const medBot = bots[Math.floor(bots.length / 2)];
+      const maxBot = bots[bots.length - 1];
+      const horizonY = streetSkyHorizon(sky, lh, { local, topOffset: s.bounds?.t || 0 });
+      const noonY = orbInSky(sun(13), { layerY: 0, layerH: lh, horizonY, vpW: 1352, vpH: 741 }).y;
+      const afternoonY = orbInSky(sun(15), { layerY: 0, layerH: lh, horizonY, vpW: 1352, vpH: 741 }).y;
+      const setY = orbInSky(sun(SUN_HOURS.set), { layerY: 0, layerH: lh, horizonY, vpW: 1352, vpH: 741 }).y;
+      assert.ok(noonY <= medBot + 1e-6, `${f}: noon sun (${noonY.toFixed(1)}) below median land bottom (${medBot})`);
+      assert.ok(afternoonY <= medBot + 1e-6, `${f}: afternoon sun (${afternoonY.toFixed(1)}) below median land bottom (${medBot})`);
+      if (medTop >= 40) {
+        assert.ok(noonY <= medTop + 1e-6, `${f}: noon sun (${noonY.toFixed(1)}) below median land top (${medTop})`);
+      }
+      assert.ok(setY <= maxBot + 1e-6, `${f}: setting sun (${setY.toFixed(1)}) below lowest land/water (${maxBot})`);
+    }
+    assert.ok(checked > 900, `swept ${checked} public streets with far land/water decos`);
+    // street-render.js computes static streetSkyHorizon once per street and passes horizonY + skyBandH to skyOrbs.
+    const sr = readFileSync(join(root, 'public/js/street-render.js'), 'utf8');
+    assert.match(sr, /const skyHorizonY = streetSkyHorizon\(/);
+    assert.match(sr, /horizonY: skyHorizonY,\n\s+skyBandH,/);
+  });
+
+  it('#1402: jumping (camY changing by -150 px) moves orb world Y by 0 px on home street, back yard, neighbour street, and Gimja Preserve', () => {
+    const hours = [7, 10, 13, 16, 19, 23];
+    // 1. Home street (horizonY = 740), Back yard (horizonY = 550), Neighbour street (horizonY = 586).
+    for (const [label, horizonY, baseCamY] of [['home street', 740, 231], ['back yard', 550, 120], ['neighbour street', 586, 80]]) {
+      const view = clockSkyView(fakePixi(), new (fakePixi().Container)(), { streetW: 2600, horizonY, far: { f: 0.08 } });
+      const layer = view.skyOrbLayer();
+      for (const h of hours) {
+        const at = skyOrbsAt(h)[0];
+        view.place(400, baseCamY, 1352, 802, 741);
+        const yBefore = layer.y + orbInSky(at, { layerX: layer.layerX, layerY: layer.layerY, layerW: layer.layerW, layerH: layer.layerH, horizonY: layer.horizonY, skyBandH: layer.skyBandH, vpW: layer.viewW, vpH: layer.viewH, camX: layer.camX, streetW: layer.streetW }).y;
+        view.place(400, baseCamY - 150, 1352, 802, 741);
+        const yAfter = layer.y + orbInSky(at, { layerX: layer.layerX, layerY: layer.layerY, layerW: layer.layerW, layerH: layer.layerH, horizonY: layer.horizonY, skyBandH: layer.skyBandH, vpW: layer.viewW, vpH: layer.viewH, camX: layer.camX, streetW: layer.streetW }).y;
+        assert.ok(Math.abs(yAfter - yBefore) < 1e-9, `${label} at hour ${h}: expected 0 px jump-bob, got ${yAfter - yBefore}`);
+      }
+    }
+    // 2. Public street (Gimja Preserve: sky.h === H === 1000).
+    const gimja = street('GNVVEB4M8DT2JUB');
+    const sky = gimja.layers[skyGradientLayerIndex(gimja.layers)];
+    const W = gimja.bounds.r - gimja.bounds.l;
+    const H = gimja.bounds.b - gimja.bounds.t;
+    const horizonY = streetSkyHorizon(sky, sky.h);
+    const skyBandH = Math.min(sky.h, ORB_SKY_H);
+    for (const h of hours) {
+      const at = skyOrbsAt(h)[0];
+      const worldYAt = (camY) => {
+        const lay = parallaxLayerOffset({ w: sky.w, h: sky.h }, 1200, camY, 1352, 741, W, H);
+        return camY + orbInSky(at, { layerX: lay.x - 1200, layerY: lay.y - camY, layerW: sky.w, layerH: sky.h, horizonY, skyBandH, vpW: 1352, vpH: 741, camX: 1200, streetW: W }).y;
+      };
+      const yBefore = worldYAt(259);
+      const yAfter = worldYAt(259 - 150);
+      assert.ok(Math.abs(yAfter - yBefore) < 1e-9, `Gimja Preserve at hour ${h}: expected 0 px jump-bob, got ${yAfter - yBefore}`);
+    }
   });
 
   it('lane yardsky: from the house\'s room the yard\'s moon shows over the yard\'s sky, no pop at the door (Austin 2026-12-13)', () => {

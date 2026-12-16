@@ -49,7 +49,7 @@
  */
 
 import { itemName } from '../item-names.js?v=ffd6ee66';
-import { playOverlay } from '../overlays.js?v=ca499a4a';
+import { playOverlay } from '../overlays.js?v=3f0ec1dd';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon } from '../inventory.js?v=222eac99';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=a93cc3f0';
 import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=6294aaf6';
@@ -124,14 +124,14 @@ import {
 } from '../home-tower.js?v=28f3658f';
 import { OBJECT_NAME_NEEDS_MSG, sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, roofHatchUrl, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=0f32f099';
-import { textureFromUrl } from '../textures.js?v=62457266';
+import { textureFromUrl } from '../textures.js?v=06e21c1e';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { pieceUrl } from '../home-wallpaper.js?v=925f1836';
 import { wantsHiresDecos } from '../deco-hires.js?v=2340558d';
 import { WOTD_TEXT } from '../wine-pour.js?v=6daa23a7';
 import { bindCountField, countFromField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, syncCountStep } from '../ui/count-chooser.js?v=b8570511';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=ed5f7987';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=9e428fa4';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { CHASSIS_ICONS } from '../chassis-icons.js?v=1a19ac08';
 import { sitePageWhere } from '../site-pages.js?v=9b3049cf';

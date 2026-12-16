@@ -48,7 +48,7 @@ import {
 import { climbLabSession } from '../climb-lab-boot.js?v=caac4a72';
 import { mapVisit } from '../map-visit.js?v=7766e1a4';
 import { addItem, countItem, ensureItem } from '../inventory.js?v=222eac99';
-import { frameTexture, onArrives, textureFromUrl } from '../textures.js?v=62457266';
+import { frameTexture, onArrives, textureFromUrl } from '../textures.js?v=06e21c1e';
 
 const ART = 'assets/sprites/made/climb-lab/';
 const art = (id) => `${ART}${id}@3x.webp`;

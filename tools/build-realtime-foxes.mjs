@@ -34,7 +34,7 @@ import { requireServer, serverPath } from './repos.mjs';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=058d1dc0';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=dd61bc83';
 import { frontDecoCovers } from '../public/js/street-ecology.js?v=64ac674a';
-import { entranceScreenX, entranceScreenY } from '../public/js/features/foxes-feature.js?v=9cf64694';
+import { entranceScreenX, entranceScreenY } from '../public/js/features/foxes-feature.js?v=03e3efde';
 import { preserveLayout } from '../public/js/foxes.js?v=fe49f2cc';
 import { FOX_TEXT, FOX_TIMING } from '../public/js/foxes.js?v=fe49f2cc';
 import { FOX_LEAVE_MS, FOX_PLAYERS_PER_FOX } from '../public/js/foxes-mp.js?v=b9740133';

@@ -38,8 +38,8 @@
  *   packVerbNet, packVerbDefect.
  */
 
-import { displayTopOf } from '../overlay-art.js?v=c8548d71';
-import { OVERLAY_USES, playOverlay } from '../overlays.js?v=ca499a4a';
+import { displayTopOf } from '../overlay-art.js?v=6fff2c54';
+import { OVERLAY_USES, playOverlay } from '../overlays.js?v=3f0ec1dd';
 import { addItem, countItem, removeItem } from '../inventory.js?v=222eac99';
 import { getGameDayKey } from '../game-day.js?v=3dd2317b';
 import { levelInfoForXp, XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
@@ -49,11 +49,11 @@ import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=b4b98250';
 import { SKILLQUEST_AK_TSID } from '../skillquest-ak.js?v=397a9d19';
 import { getToolCondition, migrateClassValue, setToolRemaining, TOOL_CONDITION_CATALOG, toolCopies, useToolCondition } from '../tools.js?v=a93cc3f0';
 import { copyChargesLeft, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=4a4efcf3';
-import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=84647af6';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=07724d8a';
-import { sourceFromUrl, frameTexture } from '../textures.js?v=62457266';
+import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=f039bdfa';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=7962eb74';
+import { sourceFromUrl, frameTexture } from '../textures.js?v=06e21c1e';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=141122f4';
-import { overlayOrStandIn } from '../overlay-stand-in.js?v=61f73a47';
+import { overlayOrStandIn } from '../overlay-stand-in.js?v=d63d65bf';
 import {
   BUNDLE_OF_JOY,
   BUTTERFLY_NET,
@@ -119,8 +119,8 @@ import {
 } from '../item-verbs-more.js?v=377f760a';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
-import { standOnFeet } from '../sprite-feet.js?v=ed5f7987';
-import { TESTER_LAB_BUTTON_GAGS, TESTER_LAB_REBOOT_LINE, TESTER_LAB_TEXT, isTesterLabTsid } from '../tester-lab.js?v=1151fc06';
+import { standOnFeet } from '../sprite-feet.js?v=9e428fa4';
+import { TESTER_LAB_BUTTON_GAGS, TESTER_LAB_REBOOT_LINE, TESTER_LAB_TEXT, isTesterLabTsid } from '../tester-lab.js?v=0a09c84a';
 
 export const ITEM_VERBS_MORE_FEATURE_ID = 'item-verbs-more';
 

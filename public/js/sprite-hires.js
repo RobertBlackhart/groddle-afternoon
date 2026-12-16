@@ -7,7 +7,7 @@
  * reads resolution 3 from the `@3x` name, so frame rectangles stay in 1x units.
  */
 
-import { configureHires } from './sprite-hires-runtime.js?v=4136c49f';
+import { configureHires } from './sprite-hires-runtime.js?v=f6bb2d9d';
 
 // The runtime (density by drawn size, uploads spread over frames, preloads) is hand-written there.
 export {
@@ -24,7 +24,7 @@ export {
   sourceSheet,
   upgradeSource,
   watchDrawnScale,
-} from './sprite-hires-runtime.js?v=4136c49f';
+} from './sprite-hires-runtime.js?v=f6bb2d9d';
 
 export const HIRES_SPRITES = new Map([
   ["assets/sprites/animals/butterfly_milker.webp", "assets/sprites/animals/butterfly_milker@3x.webp"],

@@ -18,9 +18,9 @@
  */
 
 import { MAKE_TOOL_SHEETS } from './make-tool-sheets.js?v=6f758e09';
-import { OVERLAY_BUBBLE_URL, overlayBubbleBox } from './overlays.js?v=ca499a4a';
-import { anchorBottomCentre } from './sprite-feet.js?v=ed5f7987';
-import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from './textures.js?v=62457266';
+import { OVERLAY_BUBBLE_URL, overlayBubbleBox } from './overlays.js?v=3f0ec1dd';
+import { anchorBottomCentre } from './sprite-feet.js?v=9e428fa4';
+import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from './textures.js?v=06e21c1e';
 import { ORB_TOOL_SHEET } from './meditation.js?v=5e214572';
 import { SOUND_ALIASES, SOUND_FILES } from './sound-keys.js?v=ba985f6d';
 

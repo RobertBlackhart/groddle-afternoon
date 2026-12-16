@@ -25,11 +25,11 @@ import {
 } from '../public/js/machines.js?v=a97e0876';
 import { runTransform, listTransformVerbs, transformCountMax, transformEdges, transformVerbCount } from '../public/js/item-transforms.js?v=8f50d2f6';
 import { RECIPE_CATALOG, craftRecipe, loadRecipeCatalogFromFile } from '../public/js/making.js?v=b384c559';
-import { VENDOR_PROFILES } from '../public/js/vendor.js?v=c31aec8d';
+import { VENDOR_PROFILES } from '../public/js/vendor.js?v=23405647';
 import { SEED_CATALOG } from '../public/js/garden.js?v=8db95ac1';
 import { obtainableItems } from '../tools/job-obtainable.mjs';
 import { supplyReport } from '../tools/supply-report.mjs';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=76e65f9f';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=1586f855';
 
 const SPIKE = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const ENGINEER = ['engineering_1'];

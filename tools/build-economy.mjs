@@ -103,7 +103,7 @@ import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../public/js/refrigerator
 import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=77427d57';
 import { STUFFING, STUFFING_ITEM } from '../public/js/pot-luck-feast.js?v=971888be';
 import { obtainableItems } from './job-obtainable.mjs';
-import { DROP_TABLES } from '../public/js/drop-tables-data.js?v=c51a6400';
+import { DROP_TABLES } from '../public/js/drop-tables-data.js?v=c696dc0a';
 import { CUBIMAL_PACKAGE_IDS, CUBIMAL_SERIES } from '../public/js/cubimals.js?v=83e3937a';
 import { ARTIFACT_MAP, ARTIFACT_NECKLACES } from '../public/js/artifacts.js?v=46fed8a9';
 import { XP_FOR_LEVEL, currantRewardForLevel } from '../public/js/progression.js?v=05ff0260';

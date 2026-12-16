@@ -80,8 +80,8 @@ import { itemCount } from '../item-names.js?v=ffd6ee66';
 import { ITEM_CATALOG, addItem, countItem } from '../inventory.js?v=222eac99';
 import { setToolRemaining, toolCopies } from '../tools.js?v=a93cc3f0';
 import { isItemFloor, platformYAt } from '../street-model.js?v=dd61bc83';
-import { hiresSpriteUrl } from '../sprite-hires.js?v=bf83002f';
-import { rollResourceNodeDrop } from './drops-feature.js?v=dfccb38a';
+import { hiresSpriteUrl } from '../sprite-hires.js?v=b984a401';
+import { rollResourceNodeDrop } from './drops-feature.js?v=a1891f4a';
 import { peekToolChoice, takeToolChoice } from '../tool-choice.js?v=e0dcb60e';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { resourceNodeResponseKey, verbResponse } from '../verb-responses.js?v=97df8351';
@@ -126,18 +126,18 @@ import {
   tickResourceNode,
   springDustTrapsOnArrival,
 } from '../resource-nodes.js?v=02c0c149';
-import { frameTexture as sheetFrameTexture, loadKeptTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=62457266';
+import { frameTexture as sheetFrameTexture, loadKeptTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=06e21c1e';
 import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=6294aaf6';
-import { OVERLAY_USES, playOverlay } from '../overlays.js?v=ca499a4a';
-import { OVERLAY_FADE, displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=c8548d71';
-import { playItemOverlay } from '../item-overlay.js?v=679c74bb';
+import { OVERLAY_USES, playOverlay } from '../overlays.js?v=3f0ec1dd';
+import { OVERLAY_FADE, displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=6fff2c54';
+import { playItemOverlay } from '../item-overlay.js?v=f32b12d2';
 import { nodeToolOverlay, nodeToolSheet } from '../node-tools.js?v=47a93d54';
-import { vpSequence } from '../quest-rooms/vp-overlay.js?v=76dc2adb';
+import { vpSequence } from '../quest-rooms/vp-overlay.js?v=dfb424b5';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { salmonSwimAt } from '../street-creatures.js?v=1f2b5462';
+import { salmonSwimAt } from '../street-creatures.js?v=f975e3e2';
 import { GAME_EPOCH_MS } from '../game-day.js?v=3dd2317b';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { anchorBottomCentre } from '../sprite-feet.js?v=ed5f7987';
+import { anchorBottomCentre } from '../sprite-feet.js?v=9e428fa4';
 
 export const RESOURCE_FEATURE_ID = 'resource-nodes';
 export const RESOURCE_GROUP_PREFIX = 'resource:';

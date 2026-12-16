@@ -9,12 +9,13 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STREET_FIXES, applyStreetFixes, streetFixFor } from '../public/js/street-fixes.js?v=ec61843c';
+import { STREET_FIXES, applyStreetFixes, streetFixDecos, streetFixFor, streetFixLadders } from '../public/js/street-fixes.js?v=b6764a40';
+import { ladderTopDeck, platformsScreen, wallsScreen } from '../public/js/street-model.js?v=dd61bc83';
 import { LADDER_GAP_FIXES } from '../public/js/ladder-gap-fixes.js?v=6da8a701';
 import { findLadderGaps, LADDER_ART, LADDER_PIECE } from '../tools/ladder-gaps.mjs';
 import { vineTiles } from '../public/js/tower-rooms.js?v=4f1f6af7';
-import { STREET_FIXES_FEATURE_ID, streetFixesFeature } from '../public/js/features/street-fixes-feature.js?v=06e9f5a2';
-import { FEATURES } from '../public/js/features/index.js?v=71543479';
+import { STREET_FIXES_FEATURE_ID, streetFixesFeature } from '../public/js/features/street-fixes-feature.js?v=87a012ab';
+import { FEATURES } from '../public/js/features/index.js?v=2d0ed3bd';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const street = (tsid) => JSON.parse(readFileSync(join(pub, 'assets/streets', `${tsid}.json`), 'utf8'));
@@ -23,18 +24,28 @@ const middle = (s) => s.layers.find((l) => l.id === 'middleground');
 const span = (d) => [d.y - d.h, d.y];
 
 describe('the fixes table', () => {
-  it('every fix names a shipped street, says why, and adds only decos whose art ships', () => {
+  it('every fix names a shipped street, says why, and adds only decos whose art ships or patches existing ladders', () => {
     for (const [tsid, fix] of Object.entries(STREET_FIXES)) {
       assert.ok(existsSync(join(pub, 'assets/streets', `${tsid}.json`)), tsid);
       assert.ok(fix.why && fix.why.length > 20, `${tsid} why`);
-      assert.ok(fix.decos.length > 0, `${tsid} decos`);
+      const decos = fix.decos || [];
+      const ladders = fix.ladders || [];
+      assert.ok(decos.length > 0 || ladders.length > 0, `${tsid} decos or ladders`);
       const ids = new Set();
-      for (const d of fix.decos) {
+      for (const d of decos) {
         assert.match(d.id, /^fix_g\d+_/, `${tsid} deco ids name their register row`);
         assert.ok(!ids.has(d.id), d.id);
         ids.add(d.id);
         assert.ok(existsSync(join(pub, 'assets/decos/groddle', `${d.sprite}.webp`)), `${d.sprite} art`);
         for (const k of ['x', 'y', 'w', 'h', 'z', 'r']) assert.ok(Number.isFinite(d[k]), `${d.id} ${k}`);
+      }
+      const s = street(tsid);
+      const ladIds = new Set();
+      for (const l of ladders) {
+        assert.ok(l.id && !ladIds.has(l.id), `${tsid} unique ladder id`);
+        ladIds.add(l.id);
+        assert.ok(s.ladders.some((sl) => sl.id === l.id), `${tsid} ladder ${l.id} exists in street`);
+        assert.ok(['x', 'y', 'w', 'h'].some((k) => Number.isFinite(l[k])), `${tsid} ladder ${l.id} has numeric override`);
       }
     }
     assert.equal(streetFixFor('NOPE'), null);
@@ -44,13 +55,42 @@ describe('the fixes table', () => {
     for (const tsid of Object.keys(STREET_FIXES)) {
       const s = street(tsid);
       const before = middle(s).decos.length;
+      const fixDecos = STREET_FIXES[tsid].decos || [];
+      const fixLadders = STREET_FIXES[tsid].ladders || [];
       assert.ok(!middle(s).decos.some((d) => String(d.id || '').startsWith('fix_')), `${tsid} file holds no fix`);
-      assert.equal(applyStreetFixes(s), STREET_FIXES[tsid].decos.length);
+      assert.equal(applyStreetFixes(s), fixDecos.length + fixLadders.length);
       assert.equal(applyStreetFixes(s), 0, 'not twice');
-      assert.equal(middle(s).decos.length, before + STREET_FIXES[tsid].decos.length);
+      assert.equal(middle(s).decos.length, before + fixDecos.length);
     }
     assert.equal(applyStreetFixes({ tsid: 'GTJ102GGGJK1VDO', layers: [] }), 0);
     assert.equal(applyStreetFixes(null), 0);
+  });
+});
+
+describe('Cebarkul hanging vine ladder (report #1401)', () => {
+  const TSID = 'GIF12PMQ5121D68';
+  const LADDER_ID = 'ladder_1332910180960';
+
+  it('extends ladder_1332910180960 from h 70 to h 256 at load so climbing reaches the floating island deck', () => {
+    const s = street(TSID);
+    const raw = s.ladders.find((l) => l.id === LADDER_ID);
+    assert.ok(raw, 'source ladder exists');
+    assert.equal(raw.h, 70, 'source street JSON stays untouched');
+    assert.equal(streetFixLadders(TSID).length, 1);
+
+    assert.equal(applyStreetFixes(s), 1);
+    assert.equal(raw.h, 256);
+    assert.equal(raw.y - raw.h, -545, 'ladder top reaches floating island pl1266767856551 at y = -545');
+    assert.equal(applyStreetFixes(s), 0, 'idempotent on second call');
+
+    const walls = wallsScreen(s);
+    const wall = walls.find((w) => w.id === LADDER_ID);
+    assert.ok(wall, 'patched ladder appears in wallsScreen');
+    const plats = platformsScreen(s);
+    const deck = ladderTopDeck(plats, wall.x, wall.yTop, wall.yBot);
+    assert.ok(deck != null, 'ladderTopDeck finds the floating island deck at wall.yTop');
+    // Screen y = world y - bounds.t = -545 - (-1000) = 455
+    assert.equal(deck, 455);
   });
 });
 
@@ -131,8 +171,10 @@ describe('the missing steps of loose-piece ladders (#381, G826, tools/ladder-gap
       const s = JSON.parse(readFileSync(join(pub, 'assets/streets', f), 'utf8'));
       if (findLadderGaps(s).length) withGaps += 1;
       const before = middle(s)?.decos?.length ?? 0;
+      const expectedDecos = streetFixDecos(s.tsid).length;
       const added = applyStreetFixes(s);
-      if (middle(s)) assert.equal(middle(s).decos.length, before + added);
+      if (middle(s)) assert.equal(middle(s).decos.length, before + expectedDecos);
+      assert.equal(added, expectedDecos + streetFixLadders(s.tsid).length);
       assert.deepEqual(findLadderGaps(s).map((g) => `${g.ladder.id} ${Math.round(g.top)}..${Math.round(g.bottom)}`), [], s.tsid);
     }
     assert.ok(withGaps >= 20, String(withGaps));

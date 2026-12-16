@@ -15,9 +15,9 @@
 
 import { FIREPLACE_FIRE } from './fireplace-fire-data.js?v=5a1c203d';
 import { TABLE_FIRE, fireSpot } from './home-fireplace.js?v=d9ea6272';
-import { attachFurnitureAnim, furnitureAnim } from './furniture-anim.js?v=67069138';
-import { anchorBottomCentre } from './sprite-feet.js?v=ed5f7987';
-import { frameTexture, isLoaded, onLoaded, textureFromUrl } from './textures.js?v=62457266';
+import { attachFurnitureAnim, furnitureAnim } from './furniture-anim.js?v=1cb467a1';
+import { anchorBottomCentre } from './sprite-feet.js?v=9e428fa4';
+import { frameTexture, isLoaded, onLoaded, textureFromUrl } from './textures.js?v=06e21c1e';
 
 /** Over the art and its own loop (furniture-anim adds that layer later). */
 const FIRE_Z = 5;

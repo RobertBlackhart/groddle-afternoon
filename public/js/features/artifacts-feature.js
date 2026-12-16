@@ -42,9 +42,9 @@
 
 import { itemName } from '../item-names.js?v=ffd6ee66';
 import { addItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=222eac99';
-import { DROP_ITEMS, rollDropTable } from '../drop-tables.js?v=1ed0b596';
+import { DROP_ITEMS, rollDropTable } from '../drop-tables.js?v=593979c4';
 import { canUseTool, useToolCondition, TOOL_CONDITION_CATALOG } from '../tools.js?v=a93cc3f0';
-import { OVERLAY_USES, playOverlay } from '../overlays.js?v=ca499a4a';
+import { OVERLAY_USES, playOverlay } from '../overlays.js?v=3f0ec1dd';
 import {
   ALL_ARTIFACT_CLASSES,
   ARRIVE_DELAY_MS,
