@@ -10200,7 +10200,7 @@ button.home-place:focus-visible {
 
 .home-place-door {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr) minmax(0, 1.15fr);
   border: 2px solid var(--c-gold-83);
   border-radius: var(--radius-2xl);
   overflow: hidden;
@@ -10210,14 +10210,16 @@ button.home-place:focus-visible {
 .home-door-opt {
   min-width: 0;
   margin: 0;
-  padding: var(--sp-2) 2px;
+  padding: var(--sp-2) var(--sp-1);
   border: 0;
   border-left: 1px solid var(--c-gold-83);
   background: transparent;
   color: var(--c-mauve-39);
   font: inherit;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-xs);
   font-weight: 700;
+  line-height: var(--lh-tight);
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -15201,12 +15203,11 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
   animation: ui-sheet-center-in var(--motion-med) var(--ease-out);
 }
 [data-ui="modern"] #home-panel .home-card { width: min(520px, 100%); }
-/* Lane treehome1206 (three homes): wider with three places or more, so the cards stand in one row. */
-[data-ui="modern"] #home-panel .home-card:has(.home-places[data-places="3"]),
-[data-ui="modern"] #home-panel .home-card:has(.home-places[data-places="4"]),
-[data-ui="modern"] #home-panel .home-card:has(.home-places[data-places="5"]) { width: min(700px, 100%); }
-@media (max-width: 560px) {
-  .home-places { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+/* Lane treehome1206 (three homes) + 6+ places fix: wider with three places or more, so cards and Open/Knock/Locked controls have room. */
+[data-ui="modern"] #home-panel .home-card:has(.home-places:not([data-places="1"]):not([data-places="2"])) { width: min(780px, 100%); }
+@media (max-width: 680px) {
+  [data-ui="modern"] #home-panel .home-card:has(.home-places:not([data-places="1"]):not([data-places="2"])) .home-places,
+  .home-places { grid-template-columns: repeat(auto-fit, minmax(156px, 1fr)); }
 }
 [data-ui="modern"] #mail-panel .mail-card { width: min(900px, 100%); }
 [data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-head, .mail-head) { flex: none; flex-wrap: nowrap; justify-content: flex-start; min-height: 0; border-bottom: 0; }
@@ -15269,7 +15270,7 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 [data-ui="modern"] #home-panel .home-place-go { color: var(--accent); font-size: var(--fs-s); font-weight: var(--fw-heavy); }
 [data-ui="modern"] #home-panel .home-place.is-here .home-place-go { color: var(--text-muted); }
 [data-ui="modern"] #home-panel .home-place-door { border: 1px solid var(--border-strong); border-radius: var(--radius-m); background: var(--surface-raised); }
-[data-ui="modern"] #home-panel .home-door-opt { padding: var(--space-1) 2px; border-left-color: var(--border-strong); color: var(--text); font-size: var(--fs-s); font-weight: var(--fw-heavy); }
+[data-ui="modern"] #home-panel .home-door-opt { padding: var(--space-1) 3px; border-left-color: var(--border-strong); color: var(--text); font-size: var(--fs-xs); font-weight: var(--fw-heavy); line-height: var(--lh-tight); white-space: nowrap; }
 [data-ui="modern"] #home-panel .home-door-opt:first-child { border-left: 0; }
 [data-ui="modern"] #home-panel .home-door-opt.is-on { background: var(--accent); color: var(--accent-text); }
 [data-ui="modern"] #home-panel .home-door-opt:not(.is-on):hover { background: var(--surface-hover); outline: 0; }
