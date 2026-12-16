@@ -60,7 +60,7 @@
 
 import { chatBubbleText, putSlash } from '../ui/chat-input.js?v=5c0cf06e';
 import { createMinnAccount } from '../minn-account.js?v=b167db87';
-import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=338512ac';
+import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=9d06ea00';
 import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=ac225e19';
 import { redrawFrame } from '../avatar-pack.js?v=c6c364de';
 import { movedLine } from '../admin-teleport.js?v=c4d28509';
@@ -70,7 +70,7 @@ import { createOwedBook } from '../owed-book.js?v=fbbefb52';
 import { STREET_INDEX } from '../street-loader.js?v=058d1dc0';
 import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=2186f809';
 import { HALL_STREET_JOBS } from '../group-hall-street.js?v=7c882f48';
-import { hallRoomJob } from '../group-hall-social.js?v=5e02045a';
+import { hallRoomJob } from '../group-hall-social.js?v=b31f6759';
 import { appendLinkedText } from '../chat-links.js?v=58b6edd3';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
@@ -967,6 +967,13 @@ function createSession(engine) {
       }
       drawRemotes(t);
     },
+    /** #1384 (TSMainView.as:548 stopAvatar(..., and_send_movexy=true)): flush pose now, bypassing MOVE_EVERY_MS. */
+    flushMove(player = engine.player) {
+      if (teleporting || !player) return false;
+      const street = sharedStreet(engine);
+      if (!street || street !== client.wanted) return false;
+      return client.move(poseOf(player), { force: true });
+    },
     /** game.js sayLocalChat: the player said a line in Local chat. */
     said(text) {
       if (client.chat(text)) return;
@@ -1067,6 +1074,11 @@ export const realtimeFeature = {
    */
   realtimeClient() {
     return session?.client || null;
+  },
+
+  /** #1384 (TSMainView.as:548 stopAvatar(..., and_send_movexy=true)): flush the player's current pose immediately. */
+  realtimeFlushMove(engine) {
+    return session ? session.flushMove(engine?.player) : null;
   },
 
   /** Speech bubbles keep off these players' heads (game.js positionSpeechBubble). */

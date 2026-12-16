@@ -119,11 +119,11 @@ import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '..
 import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=44f49f22';
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=968192cc';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=8283195e';
-import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=1453308a';
-import { butlerApi } from './butler-feature.js?v=b9207cd1';
+import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=caca16d7';
+import { butlerApi } from './butler-feature.js?v=b6a08b81';
 import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=36da907f';
 import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=e57949f2';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=05f9dd1d';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=100f7819';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, fallCheck, fallCut, fallDone, landingX } from '../home-floor-holes.js?v=5341105a';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d9cb3c50';
@@ -204,9 +204,9 @@ import {
   rememberInside,
   normalizePlaceAccess,
   placeLockedText,
-} from '../neighbours-mp.js?v=6b3c8c8a';
+} from '../neighbours-mp.js?v=070c0a7d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=985f6354';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=e426cdba';
 import { takeDragged } from '../drag-stack.js?v=a4cdb2f3';
 import { worldPoint } from './world-drop-feature.js?v=dded38e0';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=28f3658f';
@@ -1673,6 +1673,10 @@ function createSession(engine, client) {
   }
 
   butlerApi.setGiftHook?.({
+    /** #1381: refresh the owner's live visitor gift stock from ButlerGifts.php. */
+    refresh() {
+      return stockReady || loadStock();
+    },
     /** onLeaveVisitorGift through the site: the stack leaves my ledger into the Butler's stock (once per give). */
     async give(eng, { c, n, keep, r = null, t = null }) {
       if (stockReady) await stockReady.catch(() => {});

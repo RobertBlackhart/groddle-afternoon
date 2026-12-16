@@ -30,7 +30,7 @@ import { starField } from '../sky-clock.js?v=f3bea57b';
 import { HALL_BOOK_PLACES, hallBooksJob, libraryRows } from '../group-hall-books.js?v=fade3fc9';
 import { bookCover, bookFromSite, shelvePayload } from '../books.js?v=777bd6db';
 import { closeBookView, openBookPicker, openBookcaseView } from '../book-view.js?v=18259a9e';
-import { hallLive } from '../hall-demo.js?v=764db271';
+import { hallLive } from '../hall-demo.js?v=76bb0b29';
 import { hallOwnerOf } from '../group-hall-street.js?v=7c882f48';
 import {
   LIBRARY_BAY_CAPACITY,
@@ -52,14 +52,20 @@ import {
   librarySkyAt,
   mayNameBays,
   shelfBookUrl,
-} from '../group-hall-library.js?v=780c1771';
-import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=5db900ea';
+} from '../group-hall-library.js?v=1b161905';
+import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=d5d126f2';
 
 export const HALL_LIBRARY_FEATURE_ID = 'hall-library';
 const CLASS_ANNEX_DOOR = 'hall_library_annex_door';
 const CLASS_BAY = 'hall_library_bay';
-/** The bays' shelves and names: behind the furniture (homes-feature's holders, 12 and up) and the avatars. */
+/** The bays' shelves and hit boxes: behind the furniture (homes-feature's holders, 12 and up) and the avatars. */
 const SHELF_Z = 7;
+/**
+ * #1378: bay names draw above the furniture holders (12, 90) and seated avatars (50, 91, 91.5),
+ * below drag ghosts (95), so moving the Reading Table or other pieces never hides a bay's label
+ * (matching home-night.js, which already lifts them over the room at night).
+ */
+export const BAY_LABEL_Z = 92;
 
 let street = null; // { job, state, root, target, x, y, bounds }
 let lib = null; // { job, group, name, data, bays, shelves: Map(bay -> container), labels, targets, sky }
@@ -250,7 +256,7 @@ function showRoom(engine, info) {
     label.anchor?.set(0.5, 0.5);
     label.x = B.outer[0] + B.outer[2] / 2;
     label.y = B.outer[1] + B.outer[3] + LIBRARY_BAY_LABEL.dy;
-    label.zIndex = SHELF_Z;
+    label.zIndex = BAY_LABEL_Z;
     label.eventMode = 'none';
     label.label = `hall-library-bay-${B.bay}-name`;
     lib.labels.push(label);

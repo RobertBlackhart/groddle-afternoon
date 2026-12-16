@@ -24,10 +24,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as walk from '../public/js/walk-surface.js?v=141122f4';
-import * as homes from '../public/js/features/homes-feature.js?v=05f9dd1d';
-import { createHomeDecorState, INTERIOR, interiorWidth, surfaceHeight } from '../public/js/home-decor.js?v=4c8b7fbd';
+import * as homes from '../public/js/features/homes-feature.js?v=100f7819';
+import { createHomeDecorState, INTERIOR, interiorWidth, surfaceHeight } from '../public/js/home-decor.js?v=5042d44c';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=925f1836';
-import { normalizeHomeView, ownerStacksFor } from '../public/js/neighbours-mp.js?v=6b3c8c8a';
+import { normalizeHomeView, ownerStacksFor } from '../public/js/neighbours-mp.js?v=070c0a7d';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

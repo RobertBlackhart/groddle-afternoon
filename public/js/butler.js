@@ -237,13 +237,14 @@ export const BUTLER_STRINGS = Object.freeze({
 export const BUTLER_INTRO = (name = 'friend') => `Thank you. I am very happy to be here with you, ${name}. I look forward to being of service.`;
 export const BUTLER_INTRO_REPLY = 'Welcome!';
 
-/** conversation_run_after_greeting_owner: the talk-to menu, in source order. */
+/** conversation_run_after_greeting_owner: the talk-to menu, in source order (#1381 adds visitor gifts). */
 export const BUTLER_SERVICE = Object.freeze({
   text: 'How can I be of service?',
   choices: Object.freeze([
     Object.freeze({ value: 'mailbox', txt: 'Access my mailbox!' }),
     Object.freeze({ value: 'messages', txt: 'Give me my messages!' }),
     Object.freeze({ value: 'packages', txt: 'Give me my packages!' }),
+    Object.freeze({ value: 'visitor_gifts', txt: 'Check my visitor gifts.' }),
     Object.freeze({ value: 'chat', txt: 'I just wanna chat.' }),
     Object.freeze({ value: 'nothing', txt: "I don't need anything." }),
     Object.freeze({ value: 'teach', txt: 'I have something to teach you.' }),
@@ -941,6 +942,17 @@ export function giveGiftTo(state, visitorId) {
     state.gifts = {};
   }
   return given;
+}
+
+/**
+ * #1381 (R60): plain-words report of what visitor gifts the Butler holds now (or that none are left).
+ */
+export function visitorGiftsReport(state, { names = itemCount } = {}) {
+  const g = state?.gift;
+  if (g && g.classTsid && g.count > 0) {
+    return `Right now I have ${names(g.classTsid, g.count)} left to give to visitors.`;
+  }
+  return "I don't have any gifts left to give to visitors.";
 }
 
 /** getVisitors: who came since the last time you asked (names in arrival order). */

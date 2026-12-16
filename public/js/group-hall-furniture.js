@@ -15,7 +15,7 @@
 
 const DIR = 'assets/sprites/made/group-hall';
 
-const piece = (key, label, desc, w, h, extra = {}) => Object.freeze({
+const piece = (key, label, desc, w, h, { foot = 0, ...extra } = {}) => Object.freeze({
   classTsid: `hall_furniture_${key}`,
   label,
   desc,
@@ -24,7 +24,7 @@ const piece = (key, label, desc, w, h, extra = {}) => Object.freeze({
   slot: 'floor',
   tabletop: false,
   canFlip: true,
-  art: Object.freeze({ path: `${DIR}/hall_furniture_${key}@3x.webp`, w, h, foot: 0 }),
+  art: Object.freeze({ path: `${DIR}/hall_furniture_${key}@3x.webp`, w, h, foot }),
   noTrade: true,
   hall: true,
   source: 'ours: Grok Bot, GPT Image 2.6 Sunburst via T3 Canvas, 2026-12-07, CC0 1.0 (tools/hall-art/build.py)',
@@ -67,9 +67,9 @@ export const HALL_FURNITURE_KIT = Object.freeze(Object.fromEntries(HALL_FURNITUR
  * its own storage (LIBRARY_KIT; the site's HallSocial::LIBRARY_KIT seeds the same), set out on the floor
  * (js/group-hall-library.js libraryRoomStarter). They are the Library's: never traded, sold or mailed.
  */
-const libPiece = (key, label, desc, w, h, extra = {}) => piece(key, label, desc, w, h, {
+const libPiece = (key, label, desc, w, h, { foot = 0, ...extra } = {}) => piece(key, label, desc, w, h, {
   classTsid: `library_furniture_${key}`,
-  art: Object.freeze({ path: `${DIR}/library_furniture_${key}@3x.webp`, w, h, foot: 0 }),
+  art: Object.freeze({ path: `${DIR}/library_furniture_${key}@3x.webp`, w, h, foot }),
   library: true,
   source: 'ours: Grok Bot, job 27 (B1-B5) and job 28 (the globe), 2026-12-10/11, CC0 1.0 (tools/hall-library-art/build.py)',
   ...extra,
@@ -81,7 +81,8 @@ export const LIBRARY_FURNITURE_DECOR = Object.freeze(Object.fromEntries([
   libPiece('lamp', 'Reading Lamp', 'A brass lamp with a green glass shade.', 75, 99),
   libPiece('ladder', 'Library Ladder', 'A ladder for the top shelves. Mind the third rung.', 70, 159),
   libPiece('card_catalog', 'Card Catalog', 'Little drawers of little cards, one for every book, more or less.', 120, 126),
-  libPiece('globe', 'Library Globe', 'A globe of a world nobody has quite finished mapping.', 66, 135),
+  // #1378 (R12): tripod front leg touches art bottom while rear left/right legs end 6.3 px above it; foot -7 lands the rear legs on the floor instead of hovering on the back wall.
+  libPiece('globe', 'Library Globe', 'A globe of a world nobody has quite finished mapping.', 66, 135, { foot: -7 }),
 ].map((row) => [row.classTsid, row])));
 
 export const LIBRARY_FURNITURE_CLASSES = Object.freeze(Object.keys(LIBRARY_FURNITURE_DECOR));

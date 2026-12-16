@@ -79,7 +79,7 @@
 import { itemName as nameOfItem } from '../item-names.js?v=ffd6ee66';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackItemSlots, removeItem } from '../inventory.js?v=222eac99';
 import { homeStreetLayout, towerItem } from '../home-cultivation.js?v=44f49f22';
-import { homesFeature } from './homes-feature.js?v=05f9dd1d';
+import { homesFeature } from './homes-feature.js?v=100f7819';
 import { towerApi } from './home-tower-feature.js?v=36da907f';
 import { levelInfoForXp } from '../progression.js?v=05ff0260';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=62457266';
@@ -150,15 +150,16 @@ import {
   stepButlerPart,
   takeVisitorDelivery,
   teachButler,
+  visitorGiftsReport,
   visitorsReport,
-} from '../butler.js?v=1453308a';
+} from '../butler.js?v=caca16d7';
 import { BIRTHDAY_LINES, BIRTHDAY_REPLIES, buddyOnUrDay, whenMs } from '../ur-birthday.js?v=8994270d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { STREET_INDEX } from '../street-loader.js?v=058d1dc0';
 import { holdMs, longReadMs } from '../read-time.js?v=3151fb1a';
 import { createItemPicker } from '../ui/item-picker.js?v=3f3721f5';
 import { countStart } from '../ui/count-chooser.js?v=b8570511';
-import { registerOwnButlerDrop } from '../butler-drop.js?v=985f6354';
+import { registerOwnButlerDrop } from '../butler-drop.js?v=e426cdba';
 import { takeDragged } from '../drag-stack.js?v=a4cdb2f3';
 import { worldPoint } from './world-drop-feature.js?v=dded38e0';
 import { standOnFeet } from '../sprite-feet.js?v=ed5f7987';
@@ -1332,6 +1333,12 @@ function butlerVerbs(engine) {
         : { id: 'visitors', label: 'who visited?', tooltip: 'Find out who visited your street', enabled: false, reason: 'There have been no visitors since the last time you asked.' };
     })(),
     { id: 'give', label: 'give', tooltip: st.gift ? butlerText('visitorGiftTooltip', { param: itemName(st.gift.classTsid, st.gift.count) }) : 'Leave a gift for your visitors', enabled: true },
+    {
+      id: 'visitor_gifts',
+      label: st.gift && st.gift.count > 0 ? `visitor gifts (${st.gift.count})` : 'visitor gifts',
+      tooltip: st.gift && st.gift.count > 0 ? `Current visitor gift: ${itemName(st.gift.classTsid, st.gift.count)}` : 'Check what gifts the Butler has left for visitors',
+      enabled: true,
+    },
     // leave info (verbs.record_info, sort_on 75, just before name's 76): multiplayer only, where visitors read it.
     ...(engine.mode === 'multiplayer' ? [{ ...BUTLER_INFO.ownerVerb, enabled: true }] : []),
     { id: 'name', label: 'name', tooltip: "Change the Butler's name", enabled: true },
@@ -1364,6 +1371,7 @@ function runButlerVerb(engine, id) {
     case 'retrieve_packages': return retrieve(engine, 'packages');
     case 'visitors': return whoVisited(engine);
     case 'give': return giveMenu(engine);
+    case 'visitor_gifts': return visitorGifts(engine);
     case 'record_info': return leaveInfo(engine);
     case 'name': return nameMenu(engine);
     case 'customize': return customize(engine);
@@ -1393,6 +1401,7 @@ function talkTo(engine) {
         return accessMailbox(engine);
       }
       if (value === 'messages' || value === 'packages') return retrieve(engine, value);
+      if (value === 'visitor_gifts') return visitorGifts(engine, { dialog: true });
       if (value === 'chat') return joke(engine);
       if (value === 'teach') return teachMenu(engine);
       return closeDialog(engine);
@@ -1576,6 +1585,30 @@ function whoVisited(engine) {
     engine.pushActivity?.(`${butlerName(st)}: ${report.output}`);
     line(engine, 'visitors', report.output, 'Thanks!');
   }
+}
+
+/**
+ * #1381 (R60): tell the owner what visitor gifts are left (refreshing online stock from
+ * ButlerGifts.php when available so the count reflects recent visitors).
+ */
+function visitorGifts(engine, { dialog: useDialog = false } = {}) {
+  const deliver = () => {
+    const text = visitorGiftsReport(st, { names: itemName });
+    if (useDialog) {
+      lastMsg = text;
+      engine.pushActivity?.(`${butlerName(st)}: ${text}`);
+      if (dialog && !dialogState) return text;
+      line(engine, 'visitor_gifts', text, 'Thanks!');
+      return text;
+    }
+    say(engine, text, 4000, { activity: true });
+    if (view?.butler && reactionAllowedLoose()) oneOff(engine, 'talk');
+    return text;
+  };
+  if (engine.mode === 'multiplayer' && typeof giftHook?.refresh === 'function') {
+    return Promise.resolve().then(() => giftHook.refresh(engine)).catch(() => {}).then(deliver);
+  }
+  return deliver();
 }
 
 /** verbs.name: "Rename Me!" / "My new name:" (19 characters). */

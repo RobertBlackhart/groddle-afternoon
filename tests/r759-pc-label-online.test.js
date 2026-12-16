@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, it } from 'node:test';
 
 import { SOLO_PC_LABEL, currentPcLabel, pcLabel, setPcLabelSource } from '../public/js/pc-label.js?v=d54da634';
-import { BUTLER_INTRO } from '../public/js/butler.js?v=1453308a';
+import { BUTLER_INTRO } from '../public/js/butler.js?v=caca16d7';
 import { butlerHiResponse } from '../public/js/hi-signs.js?v=cabff8cb';
 import { JUJU_TEXT, jujuLine } from '../public/js/juju-bandits.js?v=c350ebba';
 import { FOX_RANGER_TEXT, fillName } from '../public/js/foxes.js?v=2bf508dd';

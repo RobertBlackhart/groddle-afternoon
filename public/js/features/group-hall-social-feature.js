@@ -44,7 +44,7 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=222eac99';
-import { flipFurniture, furnitureDef, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture, pieceScale } from '../home-decor.js?v=4c8b7fbd';
+import { flipFurniture, furnitureDef, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restackFurniture, setHomeTexture, pieceScale } from '../home-decor.js?v=5042d44c';
 import { UPGRADE_TEXT, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=3984e060';
 import { closeUpgradePicker, openUpgradePicker } from '../furniture-upgrade-picker.js?v=6c3c6a8d';
 import { textureFromUrl } from '../textures.js?v=62457266';
@@ -107,20 +107,20 @@ import {
   shouldPromptShopPrice,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=5e02045a';
+} from '../group-hall-social.js?v=b31f6759';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=12a73871';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=764db271';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=05f9dd1d';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=76bb0b29';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=100f7819';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=1969944b';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=34cc856b';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=dff7d047';
 import { loadStreetData } from '../street-loader.js?v=058d1dc0';
-import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=780c1771';
+import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=1b161905';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=fade3fc9';
-import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=d25674a1';
-import { ARRANGE_TEXT, arrangeStorage, loadArrangePrefs } from '../home-arrange.js?v=58c32964';
+import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=c7c254f4';
+import { ARRANGE_TEXT, arrangeStorage, loadArrangePrefs } from '../home-arrange.js?v=cd1b4afc';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=721329e6';
-import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=d9e1d42f';
+import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=66c56960';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
@@ -340,9 +340,9 @@ body:has(.hst-win, .hall-deco, .sw-shade:not([hidden])) .hall-bar { visibility: 
 .hall-deco .hall-hint { margin: 0 0 var(--sp-3); color: var(--text-muted); }
 .hall-deco h3 { margin: var(--sp-4) 0 var(--sp-2); font-size: var(--fs-md); }
 .hall-deco ul { list-style: none; margin: 0; padding: 0; }
-.hall-deco li { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-1) 0; }
+.hall-deco li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-1) 0; }
 .hall-deco li img { width: 32px; height: 32px; object-fit: contain; }
-.hall-deco li span { flex: 1; }
+.hall-deco li span { flex: 1 1 120px; }
 .hall-deco select { max-width: 60%; font: inherit; }
 .hall-deco .hall-note { color: var(--text-muted); }
 .hall-deco .hall-arrange { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
@@ -794,6 +794,7 @@ function showLibrary(engine, { x = null, quiet = false } = {}) {
   const spots = built.populate(engine);
   room.targets = { exit: spawnLibraryExit(engine, built.groundY) };
   room.pieces = spots?.pieces || [];
+  room.syncDepth = spots?.syncDepth || null;
   // features/hall-library-feature.js: the bays' books and names, the windows' sky. Lane hallseats: the seats.
   engine.query?.('hallLibraryShown', { job: room.job, group: room.group, name: room.name, groundY: built.groundY, width: built.width, background: built.background }, engine);
   engine.query?.('hallRoomShown', { job: room.job, group: room.group, name: room.name, groundY: built.groundY, doorX: LIBRARY_EXIT.x, width: built.width, decor: room.decor, pieces: room.pieces, library: true, decorating: () => Boolean(decorWin) }, engine);
@@ -852,6 +853,7 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
   // Lane hallseats: features/seats-feature.js puts Sit on the room's seats from these pieces, for everyone
   // in the room (its name for their subtitle), and holds them while the Decorate window is open.
   engine.query?.('hallRoomShown', { job: room.job, group: room.group, name: room.name, groundY: built.groundY, doorX: built.doorX, width: built.width, decor: room.decor, pieces: room.pieces, decorating: () => Boolean(decorWin) }, engine);
+  room.syncDepth = spots?.syncDepth || null;
   mascot = hallMascotChoice().on ? spawnMascot(engine, built.groundY, built.doorX) : null;
   // Lane hallfixtures: what Decorate's drag of the vault and the cabinet measures by.
   room.groundY = built.groundY;
@@ -1611,6 +1613,8 @@ function renderDecorate(engine) {
       li.append(Object.assign(el('img', { alt: '' }), { src: iconOf(row.classTsid) }), el('span', {}, labelOf(row.classTsid)),
         button(HALL_TEXT.moveHere, { 'data-hall-move': String(row.id) }, () => arrangeFor(engine).tracked((s) => moveFurniture(s, row.id, { x: Number(engine.player?.x) || row.x, y: row.y, plat: row.plat }), [row.id])),
         button(HALL_TEXT.flip, { 'data-hall-flip': String(row.id) }, () => arrangeFor(engine).tracked((s) => flipFurniture(s, row.id), [row.id])),
+        button(HALL_TEXT.bringForward, { 'data-hall-forward': String(row.id), title: HALL_TEXT.bringForwardTip }, () => arrangeFor(engine).tracked((s) => restackFurniture(s, row.id, false), [row.id])),
+        button(HALL_TEXT.sendBack, { 'data-hall-back': String(row.id), title: HALL_TEXT.sendBackTip }, () => arrangeFor(engine).tracked((s) => restackFurniture(s, row.id, true), [row.id])),
         ...(only ? [] : [button(HALL_TEXT.pickUp, { 'data-hall-pickup': String(row.id) }, () => decorEdit(engine, (s) => pickUpFurniture(s, row.id), { lifted: row.classTsid }))]));
       ul.append(li);
     }
@@ -2547,6 +2551,7 @@ export const groupHallSocialFeature = {
 
   onTick(dtMs, now, engine) {
     if (mascot) tickMascot(engine, mascot, performance.now());
+    if (room?.syncDepth && hallRoomJob(engine.streetTsid) === room.job) room.syncDepth(engine, Boolean(decorWin));
     if (decorWin && now - (groupHallSocialFeature._decoAt || 0) > 400) {
       groupHallSocialFeature._decoAt = now;
       placeDecorWin(engine);
@@ -2889,7 +2894,7 @@ export const groupHallSocialFeature = {
 /** QA: the module's state as plain data. */
 export function hallSocialState() {
   const placed = hallRoomNorm()?.placed || [];
-  return { last, room: room ? { job: room.job, group: room.group, rev: room.rev, library: Boolean(room.lib), pieces: placed.length, placed: placed.map((p) => ({ id: p.id, classTsid: p.classTsid, x: p.x, y: p.y, plat: p.plat || '' })), banners: placed.filter((p) => p.classTsid === 'hall_furniture_banner').map((p) => p.x), member: room.member, decorate: room.decorate, wall: room.decor?.wall, floor: room.decor?.floor, fixtures: room.lib ? null : hallFixtureSpots(room.decor, room.width), cabinetStyle: room.lib ? '' : hallCabinetStyle(room.decor), vaultStyle: room.lib ? '' : hallVaultStyle(room.decor) } : null, shop: shop ? { job: shop.job, group: shop.group, decorate: shop.decorate, boxes: [...shop.boxes.values()] } : null, open: [...openHalls.values()] };
+  return { last, room: room ? { job: room.job, group: room.group, rev: room.rev, library: Boolean(room.lib), pieces: placed.length, placed: placed.map((p) => ({ id: p.id, classTsid: p.classTsid, x: p.x, y: p.y, plat: p.plat || '', z: p.z })), banners: placed.filter((p) => p.classTsid === 'hall_furniture_banner').map((p) => p.x), member: room.member, decorate: room.decorate, wall: room.decor?.wall, floor: room.decor?.floor, fixtures: room.lib ? null : hallFixtureSpots(room.decor, room.width), cabinetStyle: room.lib ? '' : hallCabinetStyle(room.decor), vaultStyle: room.lib ? '' : hallVaultStyle(room.decor) } : null, shop: shop ? { job: shop.job, group: shop.group, decorate: shop.decorate, boxes: [...shop.boxes.values()] } : null, open: [...openHalls.values()] };
 }
 
 /** For QA and tests: the engine-bound helpers. */
@@ -2903,6 +2908,9 @@ export function hallSocialApi(engine) {
     place: (cls, at) => decorPlace(engine, cls, at),
     placeStored: (cls, at) => decorPlaceStored(engine, cls, at),
     move: (id, at) => decorEdit(engine, (s) => moveFurniture(s, id, at)),
+    restack: (id, back = false) => arrangeFor(engine).tracked((s) => restackFurniture(s, id, Boolean(back)), [id]),
+    bringForward: (id) => arrangeFor(engine).tracked((s) => restackFurniture(s, id, false), [id]),
+    sendBack: (id) => arrangeFor(engine).tracked((s) => restackFurniture(s, id, true), [id]),
     // Lane hallfixtures: the drag's own save, for QA and tests ('vault' or 'cabinet', room x).
     moveFixture: (fx, x) => decorEdit(engine, (s) => moveHallFixture(s, fx, x)),
     // Lane nudgery2: 'undo', 'redo', 'select' (a piece id or 'fx:vault'), 'nudge' ([dx, dy], fast), 'state'.

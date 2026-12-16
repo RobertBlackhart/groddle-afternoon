@@ -650,6 +650,38 @@ export function createRealtimeClient({
     };
   }
 
+  function sendMove({ x, y, dir = 1, anim = 'stand', force = false }, { force: forceOpt = false } = {}) {
+    if (!want) return false;
+    const m = { x: round1(x), y: round1(y), dir: dir < 0 ? -1 : 1, anim: encodeAnim(anim) };
+    want.x = m.x;
+    want.y = m.y;
+    want.dir = m.dir;
+    want.anim = m.anim;
+    if (state !== 'online') return false;
+    if (sameMove(m, lastMove)) {
+      if (moveTimer != null) cancel?.(moveTimer);
+      moveTimer = null;
+      pendingMove = null;
+      return false;
+    }
+    const immediate = Boolean(force || forceOpt);
+    const wait = lastMoveAt + MOVE_EVERY_MS - now();
+    if (immediate || (wait <= 0 && moveTimer == null)) {
+      if (moveTimer != null) cancel?.(moveTimer);
+      moveTimer = null;
+      pendingMove = null;
+      if (send({ t: 'move', ...m })) {
+        lastMove = m;
+        lastMoveAt = now();
+        return true;
+      }
+      return false;
+    }
+    pendingMove = m;
+    if (moveTimer == null) moveTimer = later(flushMove, Math.max(0, wait));
+    return false;
+  }
+
   function flushMove() {
     moveTimer = null;
     const m = pendingMove;
@@ -816,30 +848,31 @@ export function createRealtimeClient({
     /**
      * Where the player is now; call it every frame. Sends only changes, at
      * most every MOVE_EVERY_MS, and always the last one (a trailing send).
+     * Pass `force: true` (or `{ force: true }` as the second arg) to flush
+     * immediately, bypassing MOVE_EVERY_MS (#1384, TSMainView.as:548 stopAvatar).
      */
-    move({ x, y, dir = 1, anim = 'stand' }) {
-      if (!want) return false;
-      const m = { x: round1(x), y: round1(y), dir: dir < 0 ? -1 : 1, anim: encodeAnim(anim) };
-      want.x = m.x;
-      want.y = m.y;
-      want.dir = m.dir;
-      want.anim = m.anim;
-      if (state !== 'online') return false;
-      if (sameMove(m, lastMove)) {
-        pendingMove = null;
-        return false;
+    move(pose, opts) {
+      return sendMove(pose, opts);
+    },
+
+    /**
+     * #1384 (TSMainView.as:548 stopAvatar(..., and_send_movexy=true)): send a pose
+     * (or any queued throttled move) immediately without waiting for MOVE_EVERY_MS.
+     */
+    flushMove(pose = null) {
+      if (!want || state !== 'online') return false;
+      if (pose) return sendMove(pose, { force: true });
+      if (!pendingMove) return false;
+      if (moveTimer != null) cancel?.(moveTimer);
+      moveTimer = null;
+      const m = pendingMove;
+      pendingMove = null;
+      if (sameMove(m, lastMove)) return false;
+      if (send({ t: 'move', ...m })) {
+        lastMove = m;
+        lastMoveAt = now();
+        return true;
       }
-      const wait = lastMoveAt + MOVE_EVERY_MS - now();
-      if (wait <= 0 && moveTimer == null) {
-        if (send({ t: 'move', ...m })) {
-          lastMove = m;
-          lastMoveAt = now();
-          return true;
-        }
-        return false;
-      }
-      pendingMove = m;
-      if (moveTimer == null) moveTimer = later(flushMove, Math.max(0, wait));
       return false;
     },
 

@@ -70,12 +70,12 @@ import {
   normalizeHomeDecorState,
   setHomeFrameStyle,
   setHomeTexture,
-} from '../public/js/home-decor.js?v=4c8b7fbd';
+} from '../public/js/home-decor.js?v=5042d44c';
 import { pieceUrl, roomPieces } from '../public/js/home-wallpaper.js?v=925f1836';
 import { labQuarterHouseAllowed, labQuarterHouseChoices, shownHouse } from '../public/js/home-house.js?v=62a06dcb';
 import { createHomeState, normalizeLotHouse, setHomeLotHouse } from '../public/js/homes.js?v=2186f809';
 import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView } from '../public/js/staff-plaque.js?v=fece47c1';
-import { codeAllowed } from '../public/js/code-mode.js?v=077bb376';
+import { codeAllowed } from '../public/js/code-mode.js?v=8bce4d3c';
 import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=e3241451';
 import { bootDataFrom } from '../public/js/online-boot.js?v=2a5e17f5';
 import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=37670acb';

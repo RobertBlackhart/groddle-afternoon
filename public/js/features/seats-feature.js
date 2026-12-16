@@ -71,14 +71,14 @@
  * 'deco_stool_wooden_ghtest') and groddleSeats.command('sit').
  */
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { furnitureDef, furnitureDrawsInFront, furnitureSize, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=4c8b7fbd';
+import { furnitureDef, furnitureDrawsInFront, furnitureSize, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=5042d44c';
 import { pieceLabel } from '../furniture-upgrades.js?v=3984e060';
-import { possessive, readVisitScene } from '../neighbours-mp.js?v=6b3c8c8a';
+import { possessive, readVisitScene } from '../neighbours-mp.js?v=070c0a7d';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=3dd2317b';
-import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, poseFor, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, sittingPose } from '../sit-lie.js?v=d686344c';
+import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, poseFor, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, sittingPose, tablesInFrontOfSeat } from '../sit-lie.js?v=93938a5d';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=ac225e19';
-import { homesFeature } from './homes-feature.js?v=05f9dd1d';
+import { homesFeature } from './homes-feature.js?v=100f7819';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
 import { CAR_BOUNDS, CAR_FLOOR, SUBWAY_LINE, carBenches, isCarTsid } from '../subway.js?v=132d381e';
 import { DECO_SEATS, streetDecoSeats } from '../deco-seats.js?v=e0c4b37e';
@@ -329,6 +329,7 @@ function runVerb(target, verbId, engine, { fromCommand = false } = {}) {
     return true;
   }
   liftOverFront(engine, e.row);
+  syncSeatedTables(engine);
   if (!tipShown) {
     tipShown = true;
     // Lane hints: a Sit you clicked also says /sit sits you anywhere (players asked how to sit with nothing to click).
@@ -355,6 +356,114 @@ function dropFromFront(engine) {
   if (liftedFrom == null) return;
   if (engine?.player && !engine.player.destroyed && engine.player.zIndex === OVER_FRONT_Z) engine.player.zIndex = liftedFrom;
   liftedFrom = null;
+}
+
+/**
+ * #1377: when seated on a bench/chair behind a table (e.g. Hall Bench on bookshelf/chair behind a
+ * Hall Table or Table on chair/front, or front seat behind a front table), layer the occluding
+ * table (and its tabletop riders) in front of the seated avatar; restore it when standing up.
+ */
+const OVER_SEATED_TABLE_Z = 91.5;
+const liftedTables = new Map(); // id -> { box, home }
+let seatTableFront = null;
+
+function dropLiftedTables() {
+  for (const { box, home } of liftedTables.values()) {
+    if (box && !box.destroyed && home && !home.destroyed && box.parent !== home) home.addChild(box);
+  }
+  liftedTables.clear();
+  if (seatTableFront && !seatTableFront.destroyed) {
+    seatTableFront.removeChildren?.();
+    seatTableFront.destroy?.({ children: false });
+  }
+  seatTableFront = null;
+}
+
+function roomFurniture(engine) {
+  const w = where(engine);
+  if (w === 'own') {
+    const st = homesFeature._state?.();
+    if (!st?.scene || st.mode) return null;
+    const views = st.scene.furnitureViews;
+    if (!views) return null;
+    return {
+      placed: st.decor?.placed || [],
+      viewOf: (id) => views.get(id) || views.get(Number(id)) || null,
+      back: st.scene.furnitureLayer || null,
+      front: st.scene.furnitureFrontLayer || null,
+      x0: st.scene.background?.houseX || 0,
+    };
+  }
+  const list = w === 'hall' ? (hall?.decorating?.() ? null : hall?.pieces) : w === 'visit' ? visit?.pieces : null;
+  if (!Array.isArray(list) || !list.length) return null;
+  const kids = engine?.entityLayer?.children || [];
+  const back = kids.find((c) => c && !c.destroyed && c.label === 'home-furniture') || null;
+  const front = kids.find((c) => c && !c.destroyed && c.label === 'home-furniture-front') || null;
+  const byId = new Map();
+  const placed = [];
+  for (const p of list) {
+    if (!p?.item) continue;
+    placed.push(p.item);
+    if (p.box) byId.set(p.item.id, p.box);
+  }
+  return { placed, viewOf: (id) => byId.get(id) || null, back, front, x0: w === 'visit' ? visit.roomX || 0 : 0 };
+}
+
+function syncSeatedTables(engine) {
+  const s = engine.playerSeat?.();
+  const room = s && sitting && s.id === sitting.key ? roomFurniture(engine) : null;
+  if (!room || !room.front || room.front.destroyed) {
+    dropLiftedTables();
+    return;
+  }
+  const { allIds } = tablesInFrontOfSeat(sitting.row, room.placed, { seatedX: s.x, x0: room.x0 });
+  if (!allIds.size) {
+    dropLiftedTables();
+    return;
+  }
+  const overFront = (Number(engine.player?.zIndex) || 0) >= (Number(room.front.zIndex) || 90);
+  let target = room.front;
+  if (overFront) {
+    if (!seatTableFront || seatTableFront.destroyed || seatTableFront.parent !== engine.entityLayer) {
+      if (seatTableFront && !seatTableFront.destroyed) {
+        seatTableFront.removeChildren?.();
+        seatTableFront.destroy?.({ children: false });
+      }
+      seatTableFront = new engine.PIXI.Container();
+      seatTableFront.label = 'seat-front-tables';
+      seatTableFront.sortableChildren = true;
+      seatTableFront.zIndex = OVER_SEATED_TABLE_Z;
+      seatTableFront.cullPieces = true;
+      engine.entityLayer.addChild(seatTableFront);
+    }
+    seatTableFront.x = room.front.x || 0;
+    seatTableFront.y = room.front.y || 0;
+    target = seatTableFront;
+  } else if (seatTableFront && !seatTableFront.destroyed) {
+    for (const { box, home } of liftedTables.values()) {
+      if (box && !box.destroyed && box.parent === seatTableFront && home && !home.destroyed) home.addChild(box);
+    }
+    seatTableFront.removeChildren?.();
+    seatTableFront.destroy?.({ children: false });
+    seatTableFront = null;
+  }
+  for (const [id, entry] of [...liftedTables.entries()]) {
+    if (allIds.has(id) && entry.box && !entry.box.destroyed) continue;
+    liftedTables.delete(id);
+    if (entry.box && !entry.box.destroyed && entry.home && !entry.home.destroyed && entry.box.parent !== entry.home) {
+      entry.home.addChild(entry.box);
+    }
+  }
+  for (const id of allIds) {
+    const box = room.viewOf(id);
+    if (!box || box.destroyed || box.parent === target) continue;
+    if (!liftedTables.has(id)) {
+      const item = room.placed.find((r) => r.id === id);
+      const home = furnitureDrawsInFront(item) ? room.front : (room.back || box.parent);
+      liftedTables.set(id, { box, home });
+    }
+    target.addChild(box);
+  }
 }
 
 /** The piece you sit on, as it stands now (null: gone from here). */
@@ -809,6 +918,7 @@ export const seatsFeature = {
       }
     } else if (!s) sitting = null;
     if (!sitting) dropFromFront(engine);
+    syncSeatedTables(engine);
     syncSeatCopies(engine);
     // The nap: a little mood back, only napping on a bed.
     const seatNow = engine.playerSeat?.();
@@ -832,6 +942,7 @@ export const seatsFeature = {
   seatChanged(info, engine) {
     if (!info?.active && info?.how) engine.setData?.('napMood', String(nap.got));
     if (!info?.active) dropFromFront(engine);
+    syncSeatedTables(engine);
     syncSeatCopies(engine);
     sendSeat(engine);
     return null;
@@ -839,6 +950,7 @@ export const seatsFeature = {
 
   onStreetClear(engine) {
     dropFromFront(engine);
+    dropLiftedTables();
     clearSeatCopies();
     clearDrawn(engine);
     drawnKey = '';
@@ -852,6 +964,7 @@ export const seatsFeature = {
 
   /** Lane hallseats: group-hall-social-feature drew a Hall Room (again, after a decor change): its pieces. */
   hallRoomShown(info, engine) {
+    dropLiftedTables();
     hall = info && Array.isArray(info.pieces) && engine?.streetTsid
       ? { tsid: engine.streetTsid, job: String(info.job || ''), name: String(info.name || ''), pieces: info.pieces, decorating: typeof info.decorating === 'function' ? info.decorating : null, shownAt: (hall?.shownAt || 0) + 1 }
       : null;
@@ -861,6 +974,7 @@ export const seatsFeature = {
 
   /** home-street-mp-feature (and neighbours-mp-feature): a visit scene was built; its pieces are the visit's. */
   homeStorageVisit(info, engine) {
+    dropLiftedTables();
     if (engine?.mode !== 'multiplayer' || !info?.spots || info.construction === true) {
       visit = null;
       return null;

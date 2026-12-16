@@ -26,7 +26,7 @@ import {
   skillToolClass,
   skillToolFor,
 } from '../public/js/skill-bubbles.js?v=334c37ba';
-import { SKILL_BUBBLE_WORD } from '../public/js/realtime-client.js?v=338512ac';
+import { SKILL_BUBBLE_WORD } from '../public/js/realtime-client.js?v=9d06ea00';
 import { onSkillBubble, skillBubblesFeature } from '../public/js/features/skill-bubbles-feature.js?v=46a79f92';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

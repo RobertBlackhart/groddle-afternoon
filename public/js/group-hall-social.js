@@ -36,9 +36,9 @@
 import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=7c882f48';
 import { HALL_ROOM_DOOR_ID, hallRoomJob as machineRoomJob } from './group-hall-room.js?v=12a73871';
 import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=de13fe0c';
-import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=79a83af8';
+import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=1147f4ee';
 import { HALL_END_DOOR_SPEC, hallEndDoorAt, hallEndWalls } from './group-hall-style.js?v=d0fdbcb9';
-import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, placeFurniture, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=4c8b7fbd';
+import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, placeFurniture, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=5042d44c';
 import { applyUpgrade, cleanHistory, cleanUpgradeId } from './furniture-upgrades.js?v=3984e060';
 import { footOf } from './sprite-feet.js?v=ed5f7987';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=77427d57';
@@ -967,6 +967,10 @@ export const HALL_TEXT = Object.freeze({
   decorateWalls: 'Walls, floor and ceiling',
   moveHere: 'Move here',
   flip: 'Flip',
+  bringForward: 'Forward',
+  bringForwardTip: 'Bring forward',
+  sendBack: 'Back',
+  sendBackTip: 'Send back',
   pickUp: 'Put away',
   apply: 'Use',
   placed: (label) => `You placed the ${label} in the hall.`,

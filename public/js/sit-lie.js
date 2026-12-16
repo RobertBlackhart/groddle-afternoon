@@ -32,7 +32,7 @@
  * Sit again (the menu's Sit row, /sit) faces the Glitch the other way on the same spot, no getting
  * up (turnedSeat); the seat keeps the new facing. Lying down and napping keep their way round.
  */
-import { furnitureDef, furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=4c8b7fbd';
+import { FURNITURE_HOLDERS, furnitureDef, furnitureHolderOf, furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=5042d44c';
 import { POSE_STATES } from './avatar-anims.js?v=ac225e19';
 import { DECO_SEATS } from './deco-seats.js?v=e0c4b37e';
 
@@ -379,6 +379,89 @@ export function seatCommand(verb, ctx = {}) {
   }
   if (near.length) return { say: SIT_LIE_TEXT.taken };
   return { say: verb === 'nap' ? SIT_LIE_TEXT.nothingToNap : SIT_LIE_TEXT.nothingToLie };
+}
+
+/**
+ * #1377: table-like floor pieces a player can sit behind on a bench or chair. When one stands in
+ * front of the seat (further forward plat, greater y on the same plat, or higher z on the same y)
+ * and overlaps horizontally, features/seats-feature.js layers the table (and its tabletop riders)
+ * in front of the seated avatar instead of letting the sitter's legs dangle over the tabletop.
+ */
+export const TABLE_CLASSES = Object.freeze([
+  'hall_furniture_table',
+  'library_furniture_table',
+  'furniture_table',
+  'furniture_coffeetable',
+  'furniture_sidetable',
+  'furniture_desk',
+  'furniture_counter',
+]);
+
+/** PURE (#1377): whether `classTsid` is a floor table a seated avatar can sit behind. */
+export function isTableClass(classTsid) {
+  return TABLE_CLASSES.includes(String(classTsid || ''));
+}
+
+/**
+ * PURE (#1377): whether placed `table` stands in front of `seat` (and, when `seatedX` is given,
+ * overlaps the sitter's body at `seatedX` in world px for a room starting at `x0`).
+ */
+export function tableInFrontOfSeat(table, seat, { seatedX = null, x0 = 0, padX = 24 } = {}) {
+  if (!table || !seat || table.id === seat.id || table.on != null) return false;
+  if (!isTableClass(table.classTsid)) return false;
+  const def = furnitureDef(table.classTsid);
+  if (def?.slot !== 'floor') return false;
+  const tw = furnitureSize(table.classTsid, table.upgradeId).w;
+  const sw = furnitureSize(seat.classTsid, seat.upgradeId).w;
+  if (!tw || !sw) return false;
+  const tx = Number(table.x);
+  const sx = Number(seat.x);
+  if (!Number.isFinite(tx) || !Number.isFinite(sx)) return false;
+  const tLeft = tx - tw / 2;
+  const tRight = tx + tw / 2;
+  const sLeft = sx - sw / 2;
+  const sRight = sx + sw / 2;
+  if (!(tLeft < sRight && sLeft < tRight)) return false;
+  if (seatedX != null && Number.isFinite(Number(seatedX))) {
+    const px = Number(seatedX) - (Number(x0) || 0);
+    if (!(tLeft < px + padX && px - padX < tRight)) return false;
+  }
+  const tRank = FURNITURE_HOLDERS.indexOf(furnitureHolderOf(table));
+  const sRank = FURNITURE_HOLDERS.indexOf(furnitureHolderOf(seat));
+  if (tRank !== sRank) return tRank > sRank;
+  const ty = Number(table.y);
+  const sy = Number(seat.y);
+  if (Number.isFinite(ty) && Number.isFinite(sy) && ty !== sy) return ty > sy;
+  const dz = (Number(table.z) || 0) - (Number(seat.z) || 0);
+  if (dz !== 0) return dz > 0;
+  return (Number(table.id) || 0) > (Number(seat.id) || 0);
+}
+
+/**
+ * PURE (#1377): placed tables (and any tabletop riders resting on them) standing in front of `seat`.
+ * Returns `{ tableIds: Set<number>, allIds: Set<number> }`.
+ */
+export function tablesInFrontOfSeat(seat, placed = [], opts = {}) {
+  const rows = Array.isArray(placed) ? placed : [];
+  const tableIds = new Set();
+  if (!seat) return { tableIds, allIds: new Set() };
+  for (const row of rows) {
+    if (tableInFrontOfSeat(row, seat, opts)) tableIds.add(row.id);
+  }
+  const allIds = new Set(tableIds);
+  if (tableIds.size) {
+    let added = true;
+    while (added) {
+      added = false;
+      for (const row of rows) {
+        if (row?.on != null && allIds.has(row.on) && !allIds.has(row.id)) {
+          allIds.add(row.id);
+          added = true;
+        }
+      }
+    }
+  }
+  return { tableIds, allIds };
 }
 
 /**
