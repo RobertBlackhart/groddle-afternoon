@@ -15800,7 +15800,7 @@ function homeScene(room, engine) {
   // QA &homeapt=1 (with &homedemo=interior): inside an apartment (240 Gregarious Towers) once, its
   // balcony's bed included; &homeapt=balcony (or =herb) also seeds a Patch (an herb garden) in its free
   // spot and opens Cultivate.
-  if (room === 'interior' && !aptAt && !aptDemoDone && engine.param?.('homeapt')) {
+  if (room === 'interior' && !aptDemoDone && engine.param?.('homeapt')) {
     aptDemoDone = true;
     const homeAptParam = String(engine.param('homeapt') || '').trim().toLowerCase();
     const bogMatch = homeAptParam.match(/^(?:bog([123])?|froughtful)$/);
@@ -15809,6 +15809,9 @@ function homeScene(room, engine) {
     aptAt = normalizeApartmentAt(bogDemo
       ? { street: FROUGHTFUL_VILLA_TSID, lot: bogLot, label: `${bogLot} Froughtful Villa Apartments`, hall: 'Froughtful Villa Apartments' }
       : { street: 'GDOBRNDMU2V2Q34', lot: 240, label: '240 Gregarious Towers', hall: 'Gregarious Towers, floor 2' });
+    if (bogDemo && bogMatch?.[1] && !engine.param?.('bogstyle')) {
+      setBogApartmentLayout(apartmentDecor(), bogMatch[1] === '2' ? 'stacked' : bogMatch[1] === '3' ? 'grand' : 'twin');
+    }
     // QA &homeaptstyle=<wall>,<floor>,<ceiling> (any may be empty; &homeaptseg=<n> papers that segment only):
     // the apartment's style (js/apartment-style.js, #854), as Decorate's swatch tabs set it.
     const look = String(engine.param('homeaptstyle') || '').split(',');

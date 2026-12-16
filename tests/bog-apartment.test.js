@@ -103,8 +103,8 @@ const { gridFurnitureSpot, nudgeFurniture } = await import('../public/js/home-ar
 const { drawArrangeGuides } = await import('../public/js/home-arrange-ui.js?v=8d82e666');
 const { HOUSE_FURNISHINGS, furnishingsFor, grantFurnishings } = await import('../public/js/old-house-storage.js?v=1960a643');
 const { findClimbWallNear, ladderTopDeck } = await import('../public/js/street-model.js?v=dd61bc83');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=8bff25d1');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=5b0c6799');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=cb32c3e8');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=ce1a2d7c');
 
 const root = join(import.meta.dirname, '..');
 const GT2 = 'GDOBRNDMU2V2Q34';

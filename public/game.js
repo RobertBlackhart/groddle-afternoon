@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=2886100d';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=ffd6ee66';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=0f3aaf0e';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=4fadcd15';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=eed27100';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=f5568675';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=9bf2e6cc';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1300,7 +1300,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=1c5c92b9';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=e3b8ebd5';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=879344c8';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=dc36f4a9';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=1ca1ff2e';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1336,7 +1336,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=fa565956';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=35c77d2a';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -40426,10 +40426,14 @@ async function main() {
     imagineHome,
     hadSave: Boolean(savedPlayerState),
   });
-  // A community map or builder draft play starts on its own street, even when the save it was
-  // seeded from (a visit's online character, js/map-visit.js) was inside the house: no home
-  // resume, and this practice copy is out of the house.
-  if ((draftStart?.tsid || climbLabStart?.tsid) && homeState.inHome) homeState.inHome = false;
+  // A community map, builder draft, street preview, or Testers' Lab QA play starts on its own street,
+  // even when the save it was seeded from was inside the house/apartment: no home resume.
+  const previewStreetBoot = Boolean(
+    draftStart?.tsid
+    || climbLabStart?.tsid
+    || (!homeDemo && !houseFileBoot?.entered && (bootParams.has('streetdemo') || bootParams.get('qa') === 'testerlab')),
+  );
+  if (previewStreetBoot && homeState.inHome) homeState.inHome = false;
   // #906: a spot saved after the player state that says out of home wins (G1202's tab spot, or a
   // location write that landed when the player state's did not): the player walked out, so no house.
   if (homeState.inHome && !bootParams.has('fresh') && leftHomeSince(loadPlayerLocation(), savedAtOf({ playerState: storedPlayerSave }))) homeState.inHome = false;
@@ -40642,7 +40646,7 @@ async function main() {
   // Ticket 67: a reload whose way back is your home (a race or a quest room left from your
   // house, Naraka after dying there) resumes in it; a home is no street, so savedLoc can't hold it.
   const bootHomeTsid = (featureStart || (bootParams.has('fresh') ? null : loadPlayerLocation()))?.tsid;
-  const resumeHomeAt = homeState.owned && !resumeHomeAtBoot && !draftStart?.tsid && !climbLabStart?.tsid && isHomePlaceTsid(bootHomeTsid) ? bootHomeTsid : null;
+  const resumeHomeAt = homeState.owned && !resumeHomeAtBoot && !previewStreetBoot && isHomePlaceTsid(bootHomeTsid) ? bootHomeTsid : null;
   const stootDemoTsid = bootParams.has('stootdemo')
     ? resolveIndexTsid(STOOT_MEMORIAL_STREET_ID)
     : null;

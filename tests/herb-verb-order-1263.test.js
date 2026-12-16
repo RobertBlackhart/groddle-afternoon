@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4f5bc60e';
 import { HERB_SEEDS } from '../public/js/item-transforms.js?v=8f50d2f6';
-import { FEATURES } from '../public/js/features/index.js?v=4fadcd15';
+import { FEATURES } from '../public/js/features/index.js?v=eed27100';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
 import { sortPackRows } from '../public/js/pack-verb-order.js?v=00cf5b34';
 import { verbRowKeys } from '../public/js/ui/verb-menu.js?v=dc6f6622';
