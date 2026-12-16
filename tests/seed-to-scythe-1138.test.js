@@ -7,10 +7,10 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=3c169f41';
-import { createQuestState } from '../public/js/quests.js?v=17970382';
-import { acceptOffer, homeTreesGrown, SEED_TO_SCYTHE } from '../public/js/quest-offers.js?v=112fa544';
-import { homeTreePlace, onOwnYard, ownYardPlace, questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=d38c619a';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=4f5bc60e';
+import { createQuestState } from '../public/js/quests.js?v=6e6666bc';
+import { acceptOffer, homeTreesGrown, SEED_TO_SCYTHE } from '../public/js/quest-offers.js?v=6294aaf6';
+import { homeTreePlace, onOwnYard, ownYardPlace, questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=cbfa11f0';
 import { createPlot, growTree, normalizePlot, tickPlot } from '../public/js/patches.js?v=b2a7a50d';
 import { prepareStreetPlots } from '../public/js/features/patches-feature.js?v=44e5ab97';
 import { noteWoodCare } from '../public/js/woodcutting.js?v=ca8a5301';

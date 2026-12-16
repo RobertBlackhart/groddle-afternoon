@@ -43,7 +43,7 @@ import { FURNITURE_UPGRADES as CATALOG_UPGRADES } from './furniture-upgrades-dat
 import { TROPHY_CASE_UPGRADES } from './trophy-case-styles.js?v=e411193a';
 import { BOOKCASE_UPGRADES } from './bookcase-styles.js?v=fadfa8ba';
 import { SNAP_FRAME_UPGRADES } from './snap-frame.js?v=79433c2f';
-import { REFRIGERATOR_UPGRADES } from './refrigerator.js?v=064b6f87';
+import { REFRIGERATOR_UPGRADES } from './refrigerator.js?v=ded2cfc6';
 import { CABINET_STYLES_UPGRADES } from './cabinet-styles.js?v=48f7c71c';
 import { TESTER_LAB_EXTRA_FURNITURE_LIST } from './tester-lab-furniture-data.js?v=7bfddbb8';
 import { hiddenCatalogUpgradeTier } from './tester-lab.js?v=1151fc06';

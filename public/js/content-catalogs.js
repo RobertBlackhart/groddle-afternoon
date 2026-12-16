@@ -17,7 +17,7 @@ import { withBetterLearning } from './better-learning.js?v=044ff9ff';
 import { withNudgery } from './nudgery.js?v=721329e6';
 import { withOursQuests } from './vine-radio.js?v=73986513';
 import { withReplayQuest } from './newxp-replay.js?v=0f8d039f';
-import { withRefrigeratorQuest } from './refrigerator.js?v=064b6f87';
+import { withRefrigeratorQuest } from './refrigerator.js?v=ded2cfc6';
 
 const CACHE = {
   quests: null,

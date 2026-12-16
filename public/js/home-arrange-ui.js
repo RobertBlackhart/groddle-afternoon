@@ -47,18 +47,18 @@ export function drawArrangeGrid(PIXI, layer, prev, { xs = [], ys = [], top = 0, 
 }
 
 /**
- * The guides (home-arrange.js alignGuide lines, room px, moved by `x0` into world x) and the outline
+ * The guides (home-arrange.js alignGuide lines, room px, moved by `x0`/`y0` into world coords) and the outline
  * of a piece a drop would swap with (`swapBox`: { x, y, w, h } world px).
  */
-export function drawArrangeGuides(PIXI, layer, prev, { lines = [], x0 = 0, swapBox = null, z = 96 } = {}) {
+export function drawArrangeGuides(PIXI, layer, prev, { lines = [], x0 = 0, y0 = 0, swapBox = null, z = 96 } = {}) {
   dispose(prev);
   if (!PIXI?.Graphics || !layer || (!lines.length && !swapBox)) return null;
   const g = new PIXI.Graphics();
   g.zIndex = z;
   g.label = 'arrange-guides';
   for (const l of lines) {
-    if (l.axis === 'x') g.moveTo(l.at + x0, l.from - 12).lineTo(l.at + x0, l.to + 12);
-    else g.moveTo(l.from + x0 - 12, l.at).lineTo(l.to + x0 + 12, l.at);
+    if (l.axis === 'x') g.moveTo(l.at + x0, l.from + y0 - 12).lineTo(l.at + x0, l.to + y0 + 12);
+    else g.moveTo(l.from + x0 - 12, l.at + y0).lineTo(l.to + x0 + 12, l.at + y0);
   }
   if (lines.length) g.stroke({ width: 2, color: ARRANGE_DRAW.guideColor, alpha: ARRANGE_DRAW.guideAlpha });
   if (swapBox) {

@@ -15,8 +15,8 @@ import {
   createAchievementState,
   groupLabelCount,
   makingOutputAchievementCounters,
-} from '../public/js/achievements.js?v=0d83124f';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3c169f41';
+} from '../public/js/achievements.js?v=bf528fbc';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4f5bc60e';
 
 before(async () => { await loadContentCatalogsFromDir(join(import.meta.dirname, '../public/assets/content')); });
 

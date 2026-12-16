@@ -16,8 +16,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { page } from './social-fake-dom.js';
 import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=814b8919';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=5f3cda9b';
-import { auctionsFeature } from '../public/js/features/auctions-feature.js?v=ef868fd1';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=ce3e0d09';
+import { auctionsFeature } from '../public/js/features/auctions-feature.js?v=cf098518';
 
 const src = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');
 const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));
@@ -257,8 +257,9 @@ describe('the People window and the Auctions window (js/ui/social-window.js)', (
     assert.ok(one(panel, '.sw-tools [data-groups-find] [data-groups-q]'), 'Find Groups is the tab\'s search box');
     assert.match(one(panel, '.sw-tools [data-groups-make-open]').textContent, /Make a group/);
     const heads = all(panel, '.sw-sh').map((h) => h.textContent.replace(/\s+/g, ' ').trim());
-    assert.equal(heads[0], 'Chat channels', 'the channels are the first, short section');
-    assert.ok(heads.includes('Your groups 2 of 20') && heads.includes('Invitations 1') && heads.includes('Public groups 2'), heads.join('|'));
+    assert.equal(heads[0], 'Invitations 1', 'pending invitations render first at the top (#1406)');
+    assert.equal(heads[1], 'Chat channels', 'the channels follow right after pending invitations');
+    assert.ok(heads.includes('Your groups 2 of 20') && heads.includes('Public groups 2'), heads.join('|'));
     assert.ok(one(panel, '[data-channel-open="trade"]').classList.contains('is-primary'), 'Open is filled');
     assert.ok(one(panel, '[data-channel="global"]'));
     const bean = one(panel, '[data-groups-mine] [data-group="7"]');

@@ -168,6 +168,8 @@ const STYLE = `
 .grp-panel .grp-desc { display: block; margin-bottom: 1px; }
 :root:not([data-ui="classic"]) .grp-panel .grp-desc { color: var(--text); }
 .grp-officer-line { margin: 0 0 var(--sp-2); color: var(--text-muted); font-size: var(--fs-xs); line-height: var(--lh-snug); }
+#groups-btn .menu-row-count { margin-left: auto; }
+[data-ui="classic"] .more-list #groups-btn .menu-row-count { display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--radius-pill); background: var(--danger); color: var(--c-white); font-size: var(--fs-2xs); font-weight: 700; line-height: 1; }
 `;
 
 function el(tag, attrs = {}, text = '') {
@@ -509,8 +511,13 @@ function createSession(engine, client) {
   pw.onHide(() => engine.setData?.('groupsPanel', 'closed'));
   const menu = document.getElementById?.('more-list');
   let menuBtn = null;
+  let menuCount = null;
   if (menu) {
-    menuBtn = el('button', { id: 'groups-btn', type: 'button', class: 'chrome-btn', title: 'Groups and chat channels' }, GROUP_TEXT.title);
+    menuBtn = el('button', { id: 'groups-btn', type: 'button', class: 'chrome-btn', title: 'Groups and chat channels' });
+    menuBtn.append(document.createTextNode(GROUP_TEXT.title));
+    // #1406: red pill badge inside #groups-btn matching #menu-mail-btn's .menu-row-count pattern.
+    menuCount = el('span', { class: 'menu-row-count', hidden: true, 'aria-hidden': 'true', 'data-groups-menu-count': '' });
+    menuBtn.append(menuCount);
     menuBtn.addEventListener('click', () => openPanel());
     const before = document.getElementById?.('signout-btn');
     if (before && before.parentElement === menu) menu.insertBefore(menuBtn, before);
@@ -575,12 +582,22 @@ function createSession(engine, client) {
     engine.setData?.('groupsOpen', [...chats.keys()].filter((c) => allowed?.open.has(c)).join(','));
     engine.setData?.('groupsUnread', [...chats.entries()].filter(([, c]) => c.unread).map(([k, c]) => `${k}:${c.unread}`).join(','));
     engine.setData?.('groupsLastSaid', lastSaid);
-    if (menuBtn) menuBtn.textContent = list?.invites.length ? `${GROUP_TEXT.title} (${list.invites.length})` : GROUP_TEXT.title;
     const invites = list?.invites.length || 0;
+    const invitesNote = invites ? GROUP_TEXT.invitesWaiting(invites) : '';
+    if (menuBtn && menuCount) {
+      menuCount.hidden = !invites;
+      menuCount.textContent = invites ? String(Math.min(invites, 99)) : '';
+      menuBtn.setAttribute?.('aria-label', invites ? `${GROUP_TEXT.title}, ${invitesNote}` : GROUP_TEXT.title);
+    }
     if (moreCount) {
       moreCount.hidden = !invites;
       moreCount.textContent = invites ? String(Math.min(invites, 99)) : '';
-      moreBtn.setAttribute?.('aria-label', invites ? `${moreLabel}, ${GROUP_TEXT.invitesWaiting(invites)}` : moreLabel);
+      if (moreBtn.dataset) {
+        if (invitesNote) moreBtn.dataset.invitesLabel = invitesNote;
+        else delete moreBtn.dataset.invitesLabel;
+      }
+      const baseLabel = moreBtn.dataset?.menuBaseLabel || moreLabel;
+      moreBtn.setAttribute?.('aria-label', invitesNote ? `${baseLabel}, ${invitesNote}` : baseLabel);
     }
     engine.setData?.('groupsInvites', String(invites));
     engine.setData?.('groupsMuted', [...kept.muted].filter((c) => chats.has(c)).join(','));
@@ -1427,7 +1444,14 @@ function createSession(engine, client) {
   function panelNodes() {
     const nodes = [];
     if (list) nodes.push(makeCard());
-    // Chat channels: the first, short section (Glitch listed them with the groups).
+    // #1406: pending invitations come first so Join/Decline is immediately visible without scrolling.
+    if (list?.invites.length) {
+      nodes.push(...sectionOf('invites', GROUP_TEXT.invitations, list.invites.length, list.invites.map((g) => groupRow(g, [
+        button('Join', { 'data-group-accept': String(g.id) }, () => join(g.id), { primary: true }),
+        button('Decline', { 'data-group-decline': String(g.id) }, () => decline(g)),
+      ], { chips: [swChip(g.mode === 'private' ? GROUP_TEXT.private : GROUP_TEXT.public)], describe: true })), { 'data-groups-invites': '' }));
+    }
+    // Chat channels: the short section (Glitch listed them with the groups).
     nodes.push(...sectionOf('channels', GROUP_TEXT.channels, null, channelRows(), { 'data-groups-channels': '' }));
     if (!list) {
       nodes.push(swEmpty('people', loading ? 'Loading…' : GROUP_TEXT.failed, ''));
@@ -1437,12 +1461,6 @@ function createSession(engine, client) {
       nodes.push(...sectionOf('mine', GROUP_TEXT.yours, `0 of ${list.max}`, []));
       nodes.push(swEmpty('people', GROUP_TEXT.emptyMineTitle, GROUP_TEXT.emptyMineLine, hallGuideLink(), { 'data-groups-none': '' }));
     } else nodes.push(...sectionOf('mine', GROUP_TEXT.yours, `${list.groups.length} of ${list.max}`, list.groups.map(myGroupRow), { 'data-groups-mine': '' }));
-    if (list.invites.length) {
-      nodes.push(...sectionOf('invites', GROUP_TEXT.invitations, list.invites.length, list.invites.map((g) => groupRow(g, [
-        button('Join', { 'data-group-accept': String(g.id) }, () => join(g.id), { primary: true }),
-        button('Decline', { 'data-group-decline': String(g.id) }, () => decline(g)),
-      ], { chips: [swChip(g.mode === 'private' ? GROUP_TEXT.private : GROUP_TEXT.public)], describe: true })), { 'data-groups-invites': '' }));
-    }
     // Find Groups: what the search box at the top found (public groups by name).
     if (search.busy && !search.groups) nodes.push(swEmpty('search', 'Looking…', ''));
     else if (search.groups) {

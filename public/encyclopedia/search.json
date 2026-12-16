@@ -1307,6 +1307,7 @@
 {"s":"quests","id":"tutorial_reinforcement","n":"A Little Tutorial Reinforcement","g":"Other quests","st":"retired_original","ic":"assets/ui/quest-book.webp","h":"encyclopedia/quests/tutorial_reinforcement/"},
 {"s":"quests","id":"get_first_tool","n":"Tooling Around","g":"Other quests","st":"retired_original","ic":"assets/ui/quest-book.webp","h":"encyclopedia/quests/get_first_tool/"},
 {"s":"quests","id":"glitchmas2010","n":"A Holiday Thing","g":"Other quests","st":"source","ic":"assets/ui/quest-book.webp","h":"encyclopedia/quests/glitchmas2010/"},
+{"s":"quests","id":"ezcooking_refrigerator","n":"Keep It Fresh","g":"Skill quests","st":"source","ic":"assets/ui/quest-book.webp","h":"encyclopedia/quests/ezcooking_refrigerator/"},
 {"s":"skills","id":"alchemy_1","n":"Alchemy I","g":"Alchemy","st":"source","ic":"assets/imagination/cards/art_skill_alchemy.svg","cr":0,"h":"encyclopedia/skills/alchemy_1/"},
 {"s":"skills","id":"alchemy_2","n":"Alchemy II","g":"Alchemy","st":"source","ic":"assets/imagination/cards/art_skill_alchemy.svg","cr":0,"h":"encyclopedia/skills/alchemy_2/"},
 {"s":"skills","id":"animalhusbandry_1","n":"Animal Husbandry","g":"Animals","st":"source","ic":"assets/imagination/cards/art_skill_animalhusbandry.svg","cr":0,"h":"encyclopedia/skills/animalhusbandry_1/"},

@@ -16,10 +16,10 @@ import {
   achievementConditionText,
   achievementConditionWordKey,
   isPlayerWords,
-} from '../public/js/achievements.js?v=0d83124f';
+} from '../public/js/achievements.js?v=bf528fbc';
 import { ACHIEVEMENT_CONDITION_WORDS } from '../public/js/achievement-words.js?v=554a0963';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=222eac99';
-import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3c169f41';
+import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4f5bc60e';
 
 const publicRoot = join(dirname(fileURLToPath(import.meta.url)), '../public');
 

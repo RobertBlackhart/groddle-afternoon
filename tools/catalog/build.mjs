@@ -55,7 +55,7 @@ import { streetsWithIt } from '../encyclopedia/streets.mjs';
 import { entrySearch, fillTooltip, foodEatTooltip, inRemake, makeParts, sep, statusLabel, verbRow } from '../encyclopedia/parts.mjs';
 import { neverReleased, neverReleasedNote, neverReleasedTag } from '../encyclopedia/never-released.mjs';
 import { WHY_NOT, hasPage, loadWhyNot, shownStatus } from './why-not.mjs';
-import { UNSHIPPED_QUESTS, questStatusOf } from '../encyclopedia/unshipped-quests.mjs';
+import { REMAKE_QUESTS, UNSHIPPED_QUESTS, questStatusOf } from '../encyclopedia/unshipped-quests.mjs';
 import { loadCosts } from './costs.mjs';
 import { loadHero } from './hero.mjs';
 import { pageArt, srcsetAttrs } from '../page-art/index.mjs';
@@ -552,7 +552,8 @@ async function readRemake(names, questOffered = () => false) {
     push(given, id, { text: `Comes with your first home, when that is ${homes.join(' or ')}.`, from: 'js/old-house-storage.js HOUSE_FURNISHINGS' });
   }
   // Quests the game offers: what you are handed on taking one (giveItems) and its item rewards.
-  const quests = content('quests.json');
+  const { withRefrigeratorQuest } = await import(js('refrigerator.js'));
+  const quests = withRefrigeratorQuest(content('quests.json'));
   for (const [id, q] of Object.entries(quests)) {
     if (!questOffered(id)) continue;
     const title = `“${String(q.title || id).trim()}”`;
@@ -842,7 +843,8 @@ export async function buildCatalog({ inventory = readInventory(), evidence = rea
   const usesFor = await loadUses(root);
   // #912: items made for Groddle, from the inventions register's kept entries (tools/encyclopedia/new-items.mjs).
   const newItems = await loadNewItems(root, { isGsjsItem: (id) => existsSync(join(GSJS, 'items', `${id}.js`)) });
-  const quests = content('quests.json');
+  const { withRefrigeratorQuest } = await import(js('refrigerator.js'));
+  const quests = withRefrigeratorQuest(content('quests.json'));
   const gsjsName = (id) => names.get(id)?.name || (existsSync(join(GSJS, 'items', `${id}.js`)) ? readGsjsItem(id).name : '');
   const { byItem: handouts, problems } = await loadHandouts({ nameOf: gsjsName, quests, offered: questOffered, skillName: remake.skillName });
   problems.push(...problems0);
@@ -976,6 +978,7 @@ export function readQuestStatus(path = INVENTORY_DB) {
     const status = new Map(db.prepare("SELECT id, status FROM entities WHERE kind = 'quest'").all().map((r) => [r.id, r.status]));
     // The encyclopedia's own record of the quests Tiny Speck never shipped wins (unshipped-quests.mjs).
     for (const id of Object.keys(UNSHIPPED_QUESTS)) status.set(id, questStatusOf(id, status.get(id)));
+    for (const id of Object.keys(REMAKE_QUESTS)) status.set(id, questStatusOf(id, status.get(id)));
     return status;
   } finally {
     db.close();
@@ -1563,9 +1566,12 @@ function newItemPage(n, ctx) {
     ];
     return P.recipeRow({ ...n.recipe, name: '' }, { id: `recipe-${n.recipe.id}`, skills: c.skills, chips });
   })() : '';
+  const questLink = n.quest?.classTsid && ency.entries.has(`quests:${n.quest.classTsid}`)
+    ? `<a href="${P.href(`quests:${n.quest.classTsid}`)}">${esc(n.quest.title)}</a>`
+    : n.quest ? esc(n.quest.title) : '';
   const ways = [
     // Not "the quest “…”": that names one of Tiny Speck's quests (tests/catalog-how-to-get-1021.test.js); this one is ours.
-    ...(n.quest ? [`The reward for ${esc(n.quest.title)}, a quest ${n.quest.kicker ? `the ${esc(n.quest.kicker)} offers` : 'of the remake'}.`] : []),
+    ...(n.quest ? [`The reward for ${questLink}, a quest ${n.quest.kicker ? `the ${esc(n.quest.kicker)} offers` : 'of the remake'}.`] : []),
     ...n.sources.map(esc),
     ...(n.how ? [esc(n.how)] : []),
   ];

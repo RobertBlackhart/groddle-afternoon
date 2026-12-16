@@ -12,9 +12,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BUFF_ITEM_CATALOG, PACK_BUFF_ITEMS, listBuffItemsInPack } from '../public/js/buffs.js?v=50f8364d';
+import { BUFF_ITEM_CATALOG, PACK_BUFF_ITEMS, listBuffItemsInPack } from '../public/js/buffs.js?v=3ad987e3';
 import { CONSUME_BUFFS, GANDLEVERY_MUNCH, SYSTEM_BUFF_ITEMS } from '../public/js/buff-triggers.js?v=e3eaf5d1';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3c169f41';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4f5bc60e';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '../public');

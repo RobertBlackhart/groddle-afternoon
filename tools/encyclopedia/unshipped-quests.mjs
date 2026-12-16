@@ -134,5 +134,10 @@ export function unshippedChip(u) {
   return '';
 }
 
-/** A quest's status: this list's, else the inventory's. */
-export const questStatusOf = (id, inventoryStatus) => UNSHIPPED_QUESTS[id]?.status || inventoryStatus;
+/** Quests made for Groddle (not in Tiny Speck's GSJS or inventory.sqlite). */
+export const REMAKE_QUESTS = Object.freeze({
+  ezcooking_refrigerator: Object.freeze({ status: 'source' }),
+});
+
+/** A quest's status: this list's, else a remake quest's, else the inventory's. */
+export const questStatusOf = (id, inventoryStatus) => UNSHIPPED_QUESTS[id]?.status || REMAKE_QUESTS[id]?.status || inventoryStatus;

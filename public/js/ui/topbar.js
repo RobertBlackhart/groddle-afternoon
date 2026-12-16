@@ -1295,6 +1295,20 @@ function installNarrowRows(doc) {
  * A thin ring round the Menu button shows the study's progress (game.js data-progress on the
  * study pill). Rows click the bar's own buttons, so the game's handlers stay one.
  */
+/**
+ * #1406: keep any pending group-invitation note attached to #more-btn's aria-label when
+ * installPhoneRows syncs the study progress label.
+ */
+export function moreButtonAriaLabel(baseTip, more) {
+  let invitesNote = more?.dataset?.invitesLabel || '';
+  if (!invitesNote && more) {
+    const badge = more.querySelector?.('[data-groups-invites-count]');
+    const n = badge && !badge.hidden ? Number(badge.textContent) : 0;
+    if (n > 0) invitesNote = `${n} group ${n === 1 ? 'invitation' : 'invitations'} waiting`;
+  }
+  return invitesNote ? `${baseTip}, ${invitesNote}` : baseTip;
+}
+
 function installPhoneRows(doc) {
   const list = doc.getElementById('more-list');
   const now = list?.querySelector('[data-menu-group="now"]');
@@ -1350,7 +1364,9 @@ function installPhoneRows(doc) {
     if (showRing) ring.querySelector('.msr-fill').setAttribute('stroke-dasharray', ringDash(share));
     if (showRing) more.dataset.studyRing = '';
     else delete more.dataset.studyRing;
-    const tip = learning ? `Menu. Learning ${chip.dataset.tip || 'a skill'}, ${chip.querySelector('.study-chip-short')?.textContent || ''} left` : 'Menu';
+    const baseTip = learning ? `Menu. Learning ${chip.dataset.tip || 'a skill'}, ${chip.querySelector('.study-chip-short')?.textContent || ''} left` : 'Menu';
+    if (more.dataset) more.dataset.menuBaseLabel = baseTip;
+    const tip = moreButtonAriaLabel(baseTip, more);
     if (more.getAttribute('aria-label') !== tip) more.setAttribute('aria-label', tip);
   };
   sync();

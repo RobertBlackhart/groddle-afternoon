@@ -32,11 +32,12 @@ import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
 
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=058d1dc0';
-import { streetWidth } from '../public/js/street-model.js?v=dd61bc83';
-import { entranceScreenX } from '../public/js/features/foxes-feature.js?v=bbb3e3f8';
-import { preserveLayout } from '../public/js/foxes.js?v=2bf508dd';
-import { FOX_TEXT, FOX_TIMING } from '../public/js/foxes.js?v=2bf508dd';
-import { FOX_LEAVE_MS, FOX_PLAYERS_PER_FOX } from '../public/js/foxes-mp.js?v=d718906a';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=dd61bc83';
+import { frontDecoCovers } from '../public/js/street-ecology.js?v=64ac674a';
+import { entranceScreenX, entranceScreenY } from '../public/js/features/foxes-feature.js?v=9cf64694';
+import { preserveLayout } from '../public/js/foxes.js?v=fe49f2cc';
+import { FOX_TEXT, FOX_TIMING } from '../public/js/foxes.js?v=fe49f2cc';
+import { FOX_LEAVE_MS, FOX_PLAYERS_PER_FOX } from '../public/js/foxes-mp.js?v=b9740133';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outPath = serverPath('data', 'foxes.json');
@@ -100,8 +101,11 @@ export async function foxLayouts() {
     }
     const worldW = streetWidth(street);
     const entranceX = entranceScreenX(street, worldW);
+    const entranceY = entranceScreenY(street);
+    const platforms = platformsScreen(street);
+    const fronts = frontDecoCovers(street);
     const seed = [...String(tsid)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-    const layout = preserveLayout({ worldW, entranceX, markerCount: Number(eco.wildlife?.[tsid]?.fox_stop_marker) || 0, seed });
+    const layout = preserveLayout({ worldW, entranceX, entranceY, markerCount: Number(eco.wildlife?.[tsid]?.fox_stop_marker) || 0, seed, platforms, fronts });
     out[tsid] = { w: worldW, markers: layout.markers, ranger: layout.rangerX, spawner: layout.spawnerX };
   }
   return out;

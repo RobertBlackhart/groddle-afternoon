@@ -210,6 +210,7 @@ export const REFRIGERATOR_QUEST = Object.freeze({
   familiarTurnin: true,
   silentComplete: false,
   showAlert: false,
+  offerFirst: true,
   prerequisites: Object.freeze([
     Object.freeze({ condition: 'has_skill', value: 'ezcooking_2', not: 0 }),
   ]),

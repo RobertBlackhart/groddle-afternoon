@@ -271,3 +271,144 @@ describe('the lights and the notices', () => {
     }
   });
 });
+
+describe('#1405 finished Glitchmas Tree hides project sign and Help with verb', () => {
+  it('hides boardSprite/labelBox, unregisters board, falls back hooks.target to look, and removes Help with at stage >= 3 (and restores on QA reset < 3)', async () => {
+    const { projectApi } = await import('../public/js/features/street-jobs-feature.js?v=89e95ee0');
+    const { glitchmasTreeFeature } = await import('../public/js/features/glitchmas-tree-feature.js?v=d112f671');
+    const saved = {};
+    for (const k of ['catalog', 'register', 'unregister', 'status', 'percent', 'row', 'open', 'ready']) saved[k] = projectApi[k];
+    const savedDoc = globalThis.document;
+    const savedWin = globalThis.window;
+    const savedPixi = globalThis.PIXI;
+    const savedImg = globalThis.Image;
+
+    let stageStatus = { status: 'active', phase: 0 };
+    let registeredHooks = null;
+    projectApi.catalog = () => ({ jobs: {}, classes: {} });
+    projectApi.ready = () => Promise.resolve();
+    projectApi.register = (_id, _job, h) => { registeredHooks = h; return true; };
+    projectApi.unregister = () => {};
+    projectApi.status = () => stageStatus;
+    projectApi.percent = () => (stageStatus.status === 'done' ? 1 : 0.25);
+    projectApi.row = () => ({ got: {}, total: 0 });
+    projectApi.open = () => {};
+
+    class FakeObj {
+      constructor() {
+        this.children = [];
+        this.visible = true;
+        this.destroyed = false;
+        this.x = 0;
+        this.y = 0;
+        this.alpha = 1;
+        this.rotation = 0;
+        this.zIndex = 0;
+        this.anchor = { set: () => {} };
+        this.scale = { set: () => {} };
+      }
+      addChild(...kids) { for (const k of kids) { if (k) { k.parent = this; this.children.push(k); } } return kids[0]; }
+      removeChild(k) { const i = this.children.indexOf(k); if (i >= 0) this.children.splice(i, 1); }
+      destroy() { this.destroyed = true; }
+      on() {}
+      clear() { return this; }
+      moveTo() { return this; }
+      lineTo() { return this; }
+      ellipse() { return this; }
+      fill() { return this; }
+      stroke() { return this; }
+    }
+    class FakeText extends FakeObj {
+      constructor(opts = {}) { super(); this.text = opts.text ?? ''; }
+    }
+    class FakeImageSource { constructor() { this.update = () => {}; this.unload = () => {}; } }
+    class FakeTexture { constructor(opts) { this.source = opts?.source || new FakeImageSource(); } static EMPTY = {}; static WHITE = {}; static from() { return new FakeTexture(); } }
+    class FakeImage { constructor() { this.complete = false; } addEventListener() {} }
+    const PIXI = { Container: FakeObj, Sprite: FakeObj, Graphics: FakeObj, Text: FakeText, Texture: FakeTexture, ImageSource: FakeImageSource, Assets: { load: () => Promise.resolve({}) } };
+
+    const registeredTargets = new Set();
+    const entityLayer = new FakeObj();
+    const fxLayer = new FakeObj();
+    const engine = {
+      mode: 'solo',
+      started: true,
+      streetTsid: TREE_STREET,
+      street: { tsid: TREE_STREET, bounds: { l: -3000, r: 3000, t: -1000, b: 0 } },
+      platforms: [{ x1: 0, y1: 900, x2: 6000, y2: 900 }],
+      PIXI,
+      entityLayer,
+      fxLayer,
+      player: { x: 2000, y: 900 },
+      inv: {},
+      pc: { mood: 100, maxMood: 100 },
+      param: (k) => (k === 'seasondate' ? '2026-12-18' : ''),
+      register: (t) => { registeredTargets.add(t); return t; },
+      unregister: (t) => { registeredTargets.delete(t); },
+      setData: () => {},
+      query: () => null,
+      toast: () => {},
+      pushActivity: () => {},
+      refreshPack: () => {},
+      save: () => {},
+    };
+
+    try {
+      globalThis.PIXI = PIXI;
+      globalThis.Image = FakeImage;
+      globalThis.window = { location: { search: '?seasondate=2026-12-18' } };
+      globalThis.document = { querySelector: () => null, getElementById: () => null, createElement: () => ({ getContext: () => null }), documentElement: { classList: { contains: () => false } } };
+
+      glitchmasTreeFeature.init(engine);
+      glitchmasTreeFeature.onStreetEnter(engine.street, engine);
+
+      const findTarget = (id) => [...registeredTargets].find((t) => t.classId === id);
+      const boardAt0 = findTarget('glitchmas_tree_board');
+      const lookTarget = findTarget('glitchmas_tree');
+      const labelBox = fxLayer.children.find((c) => c.label === 'xmas-board-label');
+      assert.ok(boardAt0, 'board target is registered at stage 0');
+      assert.ok(lookTarget, 'tree look target is registered');
+      assert.ok(labelBox, 'labelBox is in fxLayer');
+      assert.equal(boardAt0.sprite.visible, true, 'boardSprite visible at stage 0');
+      assert.equal(labelBox.visible, true, 'labelBox visible at stage 0');
+      assert.equal(registeredHooks.target(), boardAt0, 'hooks.target points at board while unfinished');
+      assert.ok(glitchmasTreeFeature.verbsFor(lookTarget, engine).some((v) => v.id === 'open' && v.label === TREE_TEXT.contribute), 'Help with verb present at stage 0');
+
+      // Transition to stage 3 (lit / finished)
+      stageStatus = { status: 'done', phase: 2 };
+      glitchmasTreeFeature.onTick(16, 100, engine);
+
+      assert.equal(findTarget('glitchmas_tree_board'), undefined, 'board target is unregistered at stage >= 3');
+      assert.equal(boardAt0.sprite.visible, false, 'boardSprite hidden at stage >= 3');
+      assert.equal(labelBox.visible, false, 'labelBox hidden at stage >= 3');
+      assert.equal(registeredHooks.target(), lookTarget, 'hooks.target falls back to tree look target when board is removed');
+      const litVerbs = glitchmasTreeFeature.verbsFor(lookTarget, engine);
+      assert.equal(litVerbs.some((v) => v.id === 'open'), false, 'Help with verb omitted once tree is lit');
+      assert.ok(litVerbs.some((v) => v.id === 'look'), 'Look verb remains');
+      assert.ok(litVerbs.some((v) => v.id === 'admire'), 'Admire verb present when lit');
+      assert.equal(glitchmasTreeFeature.verbsFor(boardAt0, engine), null, 'stale board target returns no verbs');
+
+      // QA reset back to stage 0 re-registers board and restores Help with verb
+      stageStatus = { status: 'active', phase: 0 };
+      glitchmasTreeFeature.onTick(16, 200, engine);
+
+      const boardRestored = findTarget('glitchmas_tree_board');
+      assert.ok(boardRestored, 'board target re-registered when stage drops back < 3');
+      assert.equal(boardRestored.sprite.visible, true, 'boardSprite visible again');
+      assert.equal(labelBox.visible, true, 'labelBox visible again');
+      assert.equal(registeredHooks.target(), boardRestored, 'hooks.target points at restored board');
+      assert.ok(glitchmasTreeFeature.verbsFor(lookTarget, engine).some((v) => v.id === 'open'), 'Help with verb restored');
+
+      glitchmasTreeFeature.onStreetLeave?.(engine);
+    } finally {
+      for (const [k, v] of Object.entries(saved)) projectApi[k] = v;
+      if (savedDoc === undefined) delete globalThis.document;
+      else globalThis.document = savedDoc;
+      if (savedWin === undefined) delete globalThis.window;
+      else globalThis.window = savedWin;
+      if (savedPixi === undefined) delete globalThis.PIXI;
+      else globalThis.PIXI = savedPixi;
+      if (savedImg === undefined) delete globalThis.Image;
+      else globalThis.Image = savedImg;
+    }
+  });
+});

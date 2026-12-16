@@ -35,8 +35,9 @@ import {
   writeMemory,
 } from '../public/js/groups.js?v=98b8933d';
 import { createMinnAccount } from '../public/js/minn-account.js?v=072b56b0';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=5f3cda9b';
-import { FEATURES } from '../public/js/features/index.js?v=aec9af23';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=ce3e0d09';
+import { FEATURES } from '../public/js/features/index.js?v=71543479';
+import { moreButtonAriaLabel } from '../public/js/ui/topbar.js?v=2856885c';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -363,7 +364,13 @@ describe('groups feature (js/features/groups-feature.js)', () => {
     assert.ok(s);
     assert.deepEqual(client.take('groups_watch'), [{ t: 'groups_watch', token: 'gtok.sig' }]);
     assert.equal(engine.data.groupsCount, '2');
-    assert.equal(menu.find('id', 'groups-btn').textContent, 'Groups (1)', 'an invitation shows on the Menu item');
+    const groupsBtn = menu.find('id', 'groups-btn');
+    const menuCount = groupsBtn.find('data-groups-menu-count');
+    assert.ok(menuCount, 'groups-btn carries a .menu-row-count pill badge (#1406)');
+    assert.equal(menuCount.attrs.class, 'menu-row-count');
+    assert.equal(menuCount.hidden, false);
+    assert.equal(menuCount.textContent, '1');
+    assert.equal(groupsBtn.attrs['aria-label'], 'Groups, 1 group invitation waiting');
     // The server's word: the chats are opened on this socket, a group no longer in the list is dropped.
     client.msg({ t: 'groups_status', groups: [7, 12], channels: ['global', 'help'], newbie: true, open: [] });
     assert.deepEqual(client.take('channel_join'), [{ t: 'channel_join', channel: 'global' }]);
@@ -471,6 +478,11 @@ describe('groups feature (js/features/groups-feature.js)', () => {
     assert.ok(viaMore(panel, '7', 'data-group-leave'), 'Leave group is in the row\'s ... menu');
     panel.find('data-group-more', '7').click();
     assert.ok(panel.find('data-group-accept', '9'), 'the invitation to Nine');
+    const allNodes = panel.all();
+    const invIdx = allNodes.indexOf(panel.find('data-groups-invites'));
+    const chanIdx = allNodes.indexOf(panel.find('data-groups-channels'));
+    const mineIdx = allNodes.indexOf(panel.find('data-groups-mine'));
+    assert.ok(invIdx >= 0 && chanIdx > invIdx && mineIdx > invIdx, 'Invitations render at the top of the Groups panel above Chat channels and Your groups (#1406)');
     assert.ok(panel.find('data-groups-make'));
     assert.match(panel.text(), /Your groups/);
     assert.match(panel.text(), /1 of 20/);
@@ -705,6 +717,31 @@ describe('Trade Channelling in multiplayer (imagination-feature)', () => {
     assert.equal(isOfferedOnline('trade_channel'), true);
     const data = read('public/js/imagination-data.js');
     assert.match(data, /"trade_channel": \{\n  "name": "Trade Channelling"/);
+  });
+  it('#1406: installPhoneRows preserves #more-btn group invite aria-label', () => {
+    assert.equal(moreButtonAriaLabel('Menu', { dataset: {} }), 'Menu');
+    assert.equal(
+      moreButtonAriaLabel('Menu', { dataset: { invitesLabel: '1 group invitation waiting' } }),
+      'Menu, 1 group invitation waiting',
+    );
+    assert.equal(
+      moreButtonAriaLabel('Menu. Learning Cooking, 1:20 left', { dataset: { invitesLabel: '2 group invitations waiting' } }),
+      'Menu. Learning Cooking, 1:20 left, 2 group invitations waiting',
+    );
+    assert.equal(
+      moreButtonAriaLabel('Menu', {
+        dataset: {},
+        querySelector: () => ({ hidden: false, textContent: '1' }),
+      }),
+      'Menu, 1 group invitation waiting',
+    );
+    assert.equal(
+      moreButtonAriaLabel('Menu', {
+        dataset: {},
+        querySelector: () => ({ hidden: true, textContent: '' }),
+      }),
+      'Menu',
+    );
   });
 });
 

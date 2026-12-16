@@ -20,7 +20,9 @@ import { canUseTool, useToolCondition } from './tools.js?v=a93cc3f0';
 import { foxBrushingCard, scaledToolWear } from './imagination-effects.js?v=0731ad34';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
-import { landingY, nearestSurfaceY } from './walk-surface.js?v=141122f4';
+import { isStandable } from './street-model.js?v=dd61bc83';
+import { frontArtShare } from './street-ecology.js?v=64ac674a';
+import { followFloorY, landingY, nearestSurfaceY } from './walk-surface.js?v=141122f4';
 
 export const FOX_ID = 'npc_fox';
 export const FOX_RANGER_ID = 'npc_fox_ranger';
@@ -614,18 +616,64 @@ export function insideSign(facing) {
   return facing === 'left' ? 1 : -1;
 }
 
+/** Drawn Fox Ranger box (62 x 105 cell at RANGER_SCALE 1.3) and max foreground occlusion share (#1398). */
+export const RANGER_BOX = Object.freeze({ w: 81, h: 137 });
+export const RANGER_CLEAR_SHARE = 0.15;
+
+/**
+ * #1398: search outward from `baseX` along the standable entrance walk line so the Fox Ranger
+ * does not stand behind foreground trees/decos (frontArtShare <= RANGER_CLEAR_SHARE, preferring
+ * 0% occlusion when a clear spot is just past the edge, or the minimum foreground occlusion if
+ * none is <= RANGER_CLEAR_SHARE).
+ */
+export function clearRangerX({ worldW, entranceX, entranceY = null, inside, baseX, platforms = null, fronts = null }) {
+  if (!fronts?.length) return baseX;
+  const refY = Number.isFinite(entranceY) ? entranceY : 0;
+  const yAt = (x) => {
+    if (!platforms?.length) return refY;
+    return followFloorY(platforms, entranceX, refY, x, { up: 40, down: 70, step: 8 }, isStandable);
+  };
+  const baseY = yAt(baseX) ?? nearestSurfaceY(platforms, baseX, refY) ?? refY;
+  const baseShare = frontArtShare({ x: baseX, y: baseY }, RANGER_BOX.w, RANGER_BOX.h, fronts);
+  if (baseShare <= RANGER_CLEAR_SHARE) return baseX;
+
+  const lo = Math.max(160, inside > 0 ? entranceX + 120 : entranceX - 900);
+  const hi = Math.min(worldW - 160, inside > 0 ? entranceX + 900 : entranceX - 120);
+  let minSpot = { x: baseX, share: baseShare, d: 0 };
+  let firstClear = null;
+  let firstZero = null;
+  for (let d = 16; d <= 900; d += 16) {
+    const cands = [Math.round(baseX + inside * d), Math.round(baseX - inside * d)].filter((x) => x >= lo && x <= hi);
+    for (const x of cands) {
+      const y = yAt(x);
+      if (y == null) continue;
+      const share = frontArtShare({ x, y }, RANGER_BOX.w, RANGER_BOX.h, fronts);
+      if (share < minSpot.share) minSpot = { x, share, d };
+      if (share <= RANGER_CLEAR_SHARE && !firstClear) firstClear = { x, share, d };
+      if (share === 0 && !firstZero) firstZero = { x, share, d };
+    }
+    if (firstZero) break;
+  }
+  if (firstZero && (!firstClear || firstZero.d - firstClear.d <= 80)) return firstZero.x;
+  return (firstClear || minSpot).x;
+}
+
 /**
  * Lay out a preserve from its one entrance signpost: the Ranger stands just
- * inside the entrance facing it, the fox spawner sits on the lower platform
- * a little further in, and the archived Fox Stop Markers spread across the
- * rest of the street. The archive keeps marker counts but not their item
- * coordinates, so the spread is an even, deterministic reconstruction.
- * @param {{ worldW: number, entranceX: number, markerCount: number, seed?: number }} p
+ * inside the entrance facing it (shifted along the standable entrance floor if
+ * foreground decos would occlude them, #1398), the fox spawner sits on the
+ * lower platform a little further in, and the archived Fox Stop Markers spread
+ * across the rest of the street. The archive keeps marker counts but not their
+ * item coordinates, so the spread is an even, deterministic reconstruction.
+ * @param {{ worldW: number, entranceX: number, entranceY?: number|null, markerCount: number, seed?: number, platforms?: any[]|null, fronts?: any[]|null }} p
  */
-export function preserveLayout({ worldW, entranceX, markerCount, seed = 0 }) {
+export function preserveLayout({ worldW, entranceX, entranceY = null, markerCount, seed = 0, platforms = null, fronts = null }) {
   const facing = entranceX < worldW / 2 ? 'left' : 'right';
   const inside = insideSign(facing);
-  const rangerX = clamp(entranceX + inside * 360, 160, worldW - 160);
+  const baseX = clamp(entranceX + inside * 360, 160, worldW - 160);
+  const rangerX = fronts?.length
+    ? clearRangerX({ worldW, entranceX, entranceY, inside, baseX, platforms, fronts })
+    : baseX;
   const spawnerX = clamp(rangerX + inside * 260, 120, worldW - 120);
   const farEdge = inside > 0 ? worldW - FOX_TIMING.edgeInset - 60 : FOX_TIMING.edgeInset + 60;
   const start = rangerX + inside * 700;

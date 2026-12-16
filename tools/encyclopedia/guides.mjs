@@ -31,13 +31,13 @@ import { DROP_TABLES } from '../../public/js/drop-tables-data.js?v=c51a6400';
 import { STONE_LEVEL } from '../../public/js/street-furniture.js?v=9cba582c';
 import { GRAVE_VISIT } from '../../public/js/hell-tickets.js?v=5d6c2c56';
 import { GRAPES_REQUIRED, HELL_QUESTS } from '../../public/js/hell.js?v=ba96bfd3';
-import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=25e10721';
+import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=3b1dac4e';
 import { CULTIVATION_CLASSES, FURNITURE_STARTER_KIT, FURNITURE_STORE } from '../../public/js/homes-catalog.js?v=4c14cf75';
-import { createHomeDecorState, interiorWidth, placeFurniture } from '../../public/js/home-decor.js?v=54fd1b23';
+import { createHomeDecorState, interiorWidth, placeFurniture } from '../../public/js/home-decor.js?v=02425ca5';
 import { learningTimeModifier } from '../../public/js/imagination-effects.js?v=0731ad34';
 import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=1e5cbee3';
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
-import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=0360b077';
+import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=64859fa5';
 import { esc } from './parts.mjs';
 import { APARTMENT_SLOTS, APARTMENT_TEXT, HOME_KINDS, blockLabel, QUARTERS, QUARTER_TEXT, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=5a352176';
 import { HOME_STYLES } from '../../public/js/homes.js?v=2186f809';
@@ -45,7 +45,7 @@ import { HOME_MACHINE, HOME_TICKET_CLASS } from '../../public/js/home-ticket.js?
 import { STYLE_TEXT, styleSwitchCost } from '../../public/js/home-styles.js?v=c103372c';
 import { HOUSE_STYLE_IDS } from '../../public/js/home-house.js?v=62a06dcb';
 import { TOWER_CONFIG, TOWER_EXPANDER, TOWER_IMG_COST, TOWER_JOBS, TOWER_MIN_LEVEL, TOWER_STYLES, BUILD_A_TOWER } from '../../public/js/home-tower.js?v=28f3658f';
-import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=d0e9ac5d';
+import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=fcde9ece';
 import { HOUSE_FURNISHINGS } from '../../public/js/old-house-storage.js?v=1960a643';
 import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=e8fb1f5d';
 import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=b2eb401d';
@@ -61,7 +61,7 @@ import { TELEPORT_ENERGY_FRACTION, TELEPORT_TEXT, maxTargets } from '../../publi
 import { ROUTE_COLOR_CSS, ROUTE_TEXT } from '../../public/js/map-routes.js?v=c60a4dd5';
 import { ROOKABLE_CLASSES, ROOK_HIDDEN_HUBS, ROOK_SOLO, ROOK_SOURCE, ROOK_TEXT, offerDefaultCount, strikeDamageFor } from '../../public/js/rook-attack.js?v=7cc71548';
 import { MP_ROOK } from '../../public/js/rook-mp.js?v=a03f220d';
-import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=112fa544';
+import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=6294aaf6';
 import { QUEST_SEARCH_MIN, QUEST_SORTS, QUEST_TABS } from '../../public/js/ui/quest-sheet.js?v=b86d3272';
 import { VENDOR_MAX_BUY, VENDOR_PROFILES } from '../../public/js/vendor.js?v=c31aec8d';
 import { vendorBuyBonus, vendorSellDiscount } from '../../public/js/imagination-effects.js?v=0731ad34';
@@ -72,8 +72,8 @@ import { MAIL_COMPANIONS } from '../../public/js/mailbox.js?v=27d31a3a';
 import { BOX_SLOTS, GIFT_BOX_OFFER } from '../../public/js/gifts.js?v=98c5f671';
 import { RARE_VENDOR_LABEL, RARE_VENDOR_STREET } from '../../public/js/rare-vendor.js?v=0c3b4195';
 import { LIGHT_STEPS, LIGHT_TEXT, UNDER_LIGHT_CLASSES } from '../../public/js/home-lights.js?v=66bbf637';
-import { CABINETS } from '../../public/js/home-storage.js?v=e86ffca2';
-import { CURRANTS_PER_CREDIT, UPGRADE_TEXT } from '../../public/js/furniture-upgrades.js?v=16c1ac5f';
+import { CABINETS } from '../../public/js/home-storage.js?v=152b18f8';
+import { CURRANTS_PER_CREDIT, UPGRADE_TEXT } from '../../public/js/furniture-upgrades.js?v=e58e53c3';
 import { MAX_CASES_PER_HOME } from '../../public/js/trophy-case-styles.js?v=e411193a';
 import { commandsGuide } from './commands.mjs';
 
@@ -422,7 +422,7 @@ export const GUIDES = [
         return back.plank === 20 && !back.grade_aa_earth_block;
       } },
       // The Furniture Store has no store page (sellers finds none): its own offers, and the button Decorate shows.
-      { say: `Buy one for ${doorPrice().toLocaleString('en-US')} currants at the Furniture Store`, ok: () => doorPrice() > 0 && says('js/features/homes-feature.js', "footActions: [{ label: 'Furniture Store'", 'offers: [...FURNITURE_STORE.offers') },
+      { say: `Buy one for ${doorPrice().toLocaleString('en-US')} currants at the Furniture Store`, ok: () => doorPrice() > 0 && says('js/features/homes-feature.js', 'footActions:', "{ label: 'Furniture Store'", 'offers: [...FURNITURE_STORE.offers') },
       { say: 'from 8 [[item:wood_post|Wood Posts]], 16 [[item:board|Boards]] and 20 [[item:snail|Snails]]', ok: () => {
         const q = Object.fromEntries((doorRecipe()?.inputs || []).map((i) => [i.classTsid, i.qty]));
         return q.wood_post === 8 && q.board === 16 && q.snail === 20 && Object.keys(q).length === 3;
@@ -1154,7 +1154,7 @@ export const GUIDES = [
       { say: `A home can have ${words[MAX_CASES_PER_HOME]}`, ok: () => says('js/trophy-case-styles.js', "CASE_CAP_TEXT = 'Your home already has four trophy cases.'") && MAX_CASES_PER_HOME === 4 },
       { say: '"You must empty the cabinet first."', ok: () => says('js/home-storage.js', "emptyCabinet: 'You must empty the cabinet first.',") },
       { say: 'a chair, a table, two shelves, lamps, a small cabinet, decorations and two Storage Display Boxes', ok: () => FURNITURE_STARTER_KIT.furniture_shelf === 2 && FURNITURE_STARTER_KIT.bag_furniture_sdb === 2 && FURNITURE_STARTER_KIT.bag_furniture_smallcabinet === 1 && FURNITURE_STARTER_KIT.furniture_chair === 1 && FURNITURE_STARTER_KIT.furniture_table === 1 },
-      { say: 'sells a Door, a Bed, a Chair, a Sofa, the [[item:furniture_snap_frame]] and the [[item:furniture_painting]]. Open it from the bottom of Decorate.', ok: () => FURNITURE_STORE.offers.map((o) => o.classTsid).join() === 'furniture_door,furniture_bed,furniture_chair,furniture_sofa' && says('js/features/homes-feature.js', 'offers: [...FURNITURE_STORE.offers, SNAP_FRAME_OFFER, PAINTING_OFFER]', "footActions: [{ label: 'Furniture Store'") },
+      { say: 'sells a Door, a Bed, a Chair, a Sofa, the [[item:furniture_snap_frame]] and the [[item:furniture_painting]]. Open it from the bottom of Decorate.', ok: () => FURNITURE_STORE.offers.map((o) => o.classTsid).join() === 'furniture_door,furniture_bed,furniture_chair,furniture_sofa' && says('js/features/homes-feature.js', 'offers: [...FURNITURE_STORE.offers, SNAP_FRAME_OFFER, PAINTING_OFFER]', 'footActions:', "{ label: 'Furniture Store'") },
       { say: 'make furniture with a [[item:construction_tool]]', ok: () => says('js/making.js', "construction_tool: Object.freeze({ requiredSkill: 'furnituremaking_1', makingType: '' }),") },
       { say: 'press Shift+C or click Cultivate', ok: () => says('js/features/homes-feature.js', "text: 'Cultivate', onclick: () => setMode(engine, 'cultivate') }),") },
       { say: `the last at level ${cultTop}`, ok: () => cultTop === 10 },

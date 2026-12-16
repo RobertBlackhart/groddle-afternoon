@@ -44,14 +44,14 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=222eac99';
-import { flipFurniture, furnitureDef, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, pieceScale } from '../home-decor.js?v=54fd1b23';
-import { UPGRADE_TEXT, applyUpgrade, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=16c1ac5f';
-import { closeUpgradePicker, openUpgradePicker } from '../furniture-upgrade-picker.js?v=77daaa38';
+import { flipFurniture, furnitureDef, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, pieceScale } from '../home-decor.js?v=02425ca5';
+import { UPGRADE_TEXT, applyUpgrade, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=e58e53c3';
+import { closeUpgradePicker, openUpgradePicker } from '../furniture-upgrade-picker.js?v=24f8cc83';
 import { textureFromUrl } from '../textures.js?v=62457266';
 import { anchorBottomCentre } from '../sprite-feet.js?v=ed5f7987';
 import { pickFront } from '../pick.js?v=f901d1ee';
 import { TOOL_CONDITION_CATALOG } from '../tools.js?v=a93cc3f0';
-import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-storage.js?v=e86ffca2';
+import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-storage.js?v=152b18f8';
 import { stackMaxOf } from '../pack-slots.js?v=15dbf226';
 import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=04ade943';
 import { BAND_Z, WORLD_LABEL_Z } from '../item-bands.js?v=ef8603a4';
@@ -107,20 +107,20 @@ import {
   shouldPromptShopPrice,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=83c0af0a';
+} from '../group-hall-social.js?v=b9345eac';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=12a73871';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=7c0eb505';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=8648306f';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=b98edff3';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=f0b338a0';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=1969944b';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=cd9d254d';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=f0c6365c';
 import { loadStreetData } from '../street-loader.js?v=058d1dc0';
-import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=95dfc8f5';
+import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=eed369bd';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=c0f0b4cd';
-import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=b1b52ca9';
-import { ARRANGE_TEXT, arrangeStorage, loadArrangePrefs } from '../home-arrange.js?v=9390f3f9';
+import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=e41b2cea';
+import { ARRANGE_TEXT, arrangeStorage, loadArrangePrefs } from '../home-arrange.js?v=d524ae6b';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=721329e6';
-import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=8c01b576';
+import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=78fe234a';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
@@ -313,14 +313,15 @@ function applyReceipt(engine, op, gave = {}, got = {}, currants = 0) {
 /* ------------------------------------------------------------------ */
 
 const CSS = `
-.hall-bar { position: fixed; left: 50%; transform: translateX(-50%); top: calc(var(--safe-t, 0px) + 58px); z-index: var(--z-hud);
-  display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-4); border-radius: var(--radius-pill, 999px);
-  background: var(--surface-card); color: var(--text); box-shadow: var(--shadow-2); font: 700 var(--fs-sm) var(--font-ui); max-width: calc(100vw - 24px); flex-wrap: wrap; justify-content: center; }
+.hall-bar { position: fixed; left: 0; right: 0; margin-inline: auto; width: fit-content; top: calc(var(--safe-t, 0px) + 58px); z-index: var(--z-hud);
+  display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-4); border-radius: var(--radius-l, 16px);
+  background: var(--surface-card); color: var(--text); box-shadow: var(--shadow-2); font: 700 var(--fs-sm) var(--font-ui);
+  max-width: calc(100vw - 24px - var(--safe-l, 0px) - var(--safe-r, 0px)); box-sizing: border-box; flex-wrap: wrap; justify-content: center; }
 html.touch-phone .hall-bar { top: calc(var(--safe-t, 0px) + 88px); padding: var(--sp-1) var(--sp-3); gap: var(--sp-2); }
 .hall-bar[hidden] { display: none; }
 /* The hall bar steps aside while a window is open (the cabinet, Decorate, People): it sat half over their tops (1660x891) or half under (1440x727). */
 body:has(.hst-win, .hall-deco, .sw-shade:not([hidden])) .hall-bar { visibility: hidden; }
-.hall-bar b { font-weight: 800; }
+.hall-bar b { font-weight: 800; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hall-bar .hall-open { color: var(--status-good); }
 .hall-bar button { border: 1px solid var(--border); background: var(--surface-parchment); color: var(--text); border-radius: var(--radius-md); padding: var(--sp-1) var(--sp-3); font: inherit; cursor: pointer; }
 .hall-card { position: fixed; right: calc(var(--inset-r, 0px) + 16px); top: calc(var(--safe-t, 0px) + 110px); z-index: var(--z-notice); width: min(320px, calc(100vw - 32px));

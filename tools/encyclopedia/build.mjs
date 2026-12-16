@@ -57,6 +57,7 @@ import { ALL_PATH, PLANNER_PATH, allPage, planHref, plannerPage, recipeRows, rec
 import { FURNITURE_PATH, FURNITURE_TEXT, cardCount, furniturePage, furniturePieces, furnitureSearch } from './furniture.mjs';
 import { herdLinesHtml } from './herd-lines.mjs';
 import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=4ebe6682';
+import { withRefrigeratorQuest } from '../../public/js/refrigerator.js?v=ded2cfc6';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = 'encyclopedia';
@@ -113,7 +114,8 @@ const CANT_EARN_PILL = 'Can’t be earned yet';
 let PEOPLE_WHERE = {};
 // Nudgery II (inventions nudgery-2-fine-touch): a skill Tiny Speck never made says so, not "part of it is reimagined".
 const GRODDLE_SKILL_WORDS = 'You can learn this skill in the remake. It is Groddle’s own: Tiny Speck never made it.';
-const remakeWords = (e) => ((e.section === 'people' || e.section === 'animals') && e.status === 'source' && PEOPLE_WHERE[e.id]) || (e.section === 'skills' && e.skill?.groddle && GRODDLE_SKILL_WORDS) || statusText(e.section, e.status);
+const GRODDLE_QUEST_WORDS = 'You can do this quest in the remake. It is Groddle’s own: Tiny Speck never made it.';
+const remakeWords = (e) => ((e.section === 'people' || e.section === 'animals') && e.status === 'source' && PEOPLE_WHERE[e.id]) || (e.section === 'skills' && e.skill?.groddle && GRODDLE_SKILL_WORDS) || (e.section === 'quests' && e.quest?.ours && GRODDLE_QUEST_WORDS) || statusText(e.section, e.status);
 
 /**
  * What a skill does in the remake beyond Tiny Speck's game, in our words (the inventions register
@@ -267,7 +269,7 @@ export async function buildEncyclopedia(data = null) {
   if (!d.cubimalWays) d.cubimalWays = await loadCubimalWays();
   const { entries, items, back } = d;
   const questsJson = JSON.parse(readFileSync(join(root, 'public/assets/content/quests.json'), 'utf8'));
-  const questTitles = Object.fromEntries(Object.entries(questsJson.quests || questsJson).map(([id, q]) => [id, q?.title || '']));
+  const questTitles = Object.fromEntries(Object.entries(withRefrigeratorQuest(questsJson.quests || questsJson)).map(([id, q]) => [id, q?.title || '']));
   PEOPLE_WHERE = whereToMeet(root, [...entries.values()].filter((e) => e.section === 'people').map((e) => e.id), questTitles);
   // Encyclopedia review (2026-12-10): the animals that said only "out in the world" say where too (where-to-meet.mjs MEET_MORE).
   for (const e of entries.values()) if (e.section === 'animals' && MEET_MORE[e.id] && !PEOPLE_WHERE[e.id]) PEOPLE_WHERE[e.id] = MEET_MORE[e.id].words;
@@ -675,11 +677,11 @@ function questPage(e, P, { linkFor, backOf, uniqBy, info, d, kit }) {
   const howTitle = !u || playable ? 'How to get this quest' : e.status === 'unbuilt_original' ? 'Who would give it' : 'How it was given';
   return `${entryHead(e, P, { subline: kinds.length ? esc(`Quest · ${kinds.join(' · ')}`) : 'Quest' })}
   <main>${u && !playable ? unshippedBand(e, P, info, kit.p) : ''}${band('how-h', howTitle, `<ul class="cat-list">${how.map((h) => `<li>${h}</li>`).join('')}</ul>\n        ${P.tiles(howTiles)}`)}
-${band('steps-h', 'Steps', `<ol class="ency-steps">${steps.join('\n          ')}</ol>${planLink}${where.length ? `\n        ${sub('Where to go', `<ul class="cat-list">${where.map((w) => `<li>${w}</li>`).join('')}</ul>${P.tiles(whereTiles)}`)}` : ''}`, { alt: true, lead: 'Each step in Tiny Speck’s words, with what it needs.' })}
+${band('steps-h', 'Steps', `<ol class="ency-steps">${steps.join('\n          ')}</ol>${planLink}${where.length ? `\n        ${sub('Where to go', `<ul class="cat-list">${where.map((w) => `<li>${w}</li>`).join('')}</ul>${P.tiles(whereTiles)}`)}` : ''}`, { alt: true, lead: q.ours ? 'Each step of this quest, with what it needs.' : 'Each step in Tiny Speck’s words, with what it needs.' })}
 ${walkBand(e, P, info, kit.p)}
 ${band('rewards-h', 'Rewards', `${P.chips(rewards)}${P.tiles(rewardTiles)}` || '', {})}
 ${band('rel-h', 'Linked to this quest', [sub('Comes next', P.tiles(leads)), sub('Things it involves', P.tiles(involved)), sub('Sounds', P.tiles(soundTiles(e.key, P, backOf, uniqBy)))].filter(Boolean).join('\n        '), { alt: true })}
-${band('words-h', 'In Tiny Speck’s words', `${words}\n        <p class="cat-source">From Tiny Speck’s game code.</p>`)}
+${band('words-h', q.ours ? 'About this quest' : 'In Tiny Speck’s words', `${words}\n        <p class="cat-source">${q.ours ? 'Made for Groddle. Tiny Speck’s game never had this quest.' : 'From Tiny Speck’s game code.'}</p>`)}
 ${u && !playable ? '' : remakeBand(e, solo, '', cameraLineHtml(e, P, info))}
   </main>`;
 }

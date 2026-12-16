@@ -20,7 +20,7 @@ import {
 import { createInventory } from '../public/js/inventory.js?v=222eac99';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=3dd2317b';
 import { XP_FOR_LEVEL } from '../public/js/progression.js?v=05ff0260';
-import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=a5a91ae5';
+import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=8aa6b91f';
 
 before(async () => {
   await loadRecipeCatalogFromFile(join(fileURLToPath(new URL('../public/assets/content', import.meta.url)), 'recipes.json'));

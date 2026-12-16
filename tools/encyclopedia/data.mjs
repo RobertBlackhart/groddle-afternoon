@@ -36,7 +36,7 @@ import { addStores, storesSection } from './stores.mjs';
 import { addWhereToFind, GSJS_GIVER_HOW } from './where-to-find.mjs';
 import { CREATURE_STILLS, STILLS_DIR } from './creature-stills.mjs';
 import { PLACE_CROPS, cropFile } from './place-crops.mjs';
-import { UNSHIPPED_QUESTS, questStatusOf } from './unshipped-quests.mjs';
+import { REMAKE_QUESTS, UNSHIPPED_QUESTS, questStatusOf } from './unshipped-quests.mjs';
 import { pageArt, pageThumbs } from '../page-art/index.mjs';
 import { BADGE_PART_GROUPS } from '../../public/js/badge-parts-data.js?v=e24684be';
 import { skillArtFor } from '../../public/js/familiar.js?v=3e8b85a8';
@@ -280,7 +280,8 @@ export async function loadEncyclopedia({ inventory = readInventoryAll() } = {}) 
   // What still shares a name is really different: each gets a plain qualifier (itemQualifier).
   for (const [id, name] of disambiguate([...items.values()], (m, group) => itemQualifier(m, group, gsjsPage))) items.get(id).name = name;
 
-  const quests = content('quests.json');
+  const { withRefrigeratorQuest } = await import(js('refrigerator.js'));
+  const quests = withRefrigeratorQuest(content('quests.json'));
   const { withBetterLearning } = await import(js('better-learning.js'));
   const { withNudgery } = await import(js('nudgery.js'));
   const skills = withBetterLearning(withNudgery(content('skills.json')));
@@ -297,6 +298,7 @@ export async function loadEncyclopedia({ inventory = readInventoryAll() } = {}) 
   // them out, with that list's status: never finished, retired, staff only, or built in a season.
   const questRows = new Map(live('quest'));
   for (const id of Object.keys(UNSHIPPED_QUESTS)) if (!questRows.has(id)) questRows.set(id, { status: 'excluded', register: null });
+  for (const id of Object.keys(REMAKE_QUESTS)) if (!questRows.has(id)) questRows.set(id, { status: REMAKE_QUESTS[id].status, register: null });
   for (const [id, r] of questRows) {
     if (!quests[id]) continue;
     const q = { ...quests[id], offerTriggers: ownOfferTriggers(id, quests[id].offerTriggers, skills) };

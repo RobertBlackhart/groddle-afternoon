@@ -12712,11 +12712,11 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
 /* Squeezed between the pills (a phone held sideways, js/ui/topbar.js nameplateLeft): under them, centred. */
 /* Report #261: under the pills the name (or the quest pill, its Leave last) keeps clear of the Social rail
    (--inset-r, js/ui/social-drawer.js) on both sides, so it stays centred; never under 12rem. */
-[data-ui="modern"] .street-nameplate.is-placed.is-under { top: calc(var(--hud-h) + var(--space-2) + var(--safe-t)); left: 50%; transform: translateX(-50%); max-width: max(12rem, calc(100% - 2 * max(var(--hud-inset), var(--inset-r, 0px)))); }
+[data-ui="modern"] .street-nameplate.is-placed.is-under { top: calc(var(--hud-h) + var(--space-2) + var(--safe-t)); left: 50%; transform: translateX(-50%); width: max-content; max-width: max(12rem, calc(100% - 2 * max(var(--hud-inset), var(--inset-r, 0px)))); }
 [data-ui="modern"] .street-nameplate #street-name { flex: 0 1 auto; min-width: 2em; overflow: hidden; text-overflow: ellipsis; }
 [data-ui="modern"] .street-nameplate .street-name-street { font-weight: var(--fw-heavy); }
-[data-ui="modern"] .street-nameplate .street-time-divider { margin: 0; color: var(--text-muted); }
-[data-ui="modern"] .street-nameplate .dametime-clock { color: var(--text); font-size: var(--fs-m); }
+[data-ui="modern"] .street-nameplate .street-time-divider { flex: none; margin: 0; color: var(--text-muted); }
+[data-ui="modern"] .street-nameplate .dametime-clock { flex: none; color: var(--text); font-size: var(--fs-m); }
 [data-ui="modern"] .street-nameplate .season-chip { margin-left: 0; flex: none; }
 /* Ticket 60: the street name opens the Map (CurrentLocationUI.as 129-141); the clock keeps its own click. */
 [data-ui="modern"] .street-nameplate #street-name[data-location-link] { pointer-events: auto; cursor: pointer; border-radius: var(--radius-pill); }
@@ -12750,7 +12750,7 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
   [data-ui="modern"] .top-bar #mail-btn,
   [data-ui="modern"] .top-bar .hud-div { display: none; }
   [data-ui="modern"] .street-nameplate,
-  [data-ui="modern"] .street-nameplate.is-placed { top: calc(var(--hud-h) + var(--space-2) + var(--safe-t)); left: 50%; transform: translateX(-50%); max-width: max(12rem, calc(100% - 2 * max(var(--hud-inset), var(--inset-r, 0px)))); }
+  [data-ui="modern"] .street-nameplate.is-placed { top: calc(var(--hud-h) + var(--space-2) + var(--safe-t)); left: 50%; transform: translateX(-50%); width: max-content; max-width: max(12rem, calc(100% - 2 * max(var(--hud-inset), var(--inset-r, 0px)))); }
   [data-ui="modern"] #buff-strip { top: calc(2 * var(--hud-h) + var(--space-4) + var(--safe-t)); }
   /* The street map steps down under the nameplate too, or it covers the street's name. */
   [data-ui="modern"] .street-minimap { top: calc(2 * var(--hud-h) + var(--space-4) + var(--safe-t)); }
@@ -17102,16 +17102,21 @@ body.is-booting .touch-controls { display: none; }
 /* The Social rail goes; the drawer opens from the pill. */
 :root.phone-layout[data-ui="modern"] #local-chat-dock.social-drawer:not(.is-open) { display: none !important; }
 
-/* The caption: the street's name and the clock in plain words under the stats (between the pills
+/* The caption: the street's name and the clock in a subtle translucent pill under the stats (between the pills
    sideways, where topbar.js finds room; under them when it has none), the street map's button on it. */
 :root.phone-layout[data-ui="modern"] #game-root #street-nameplate {
   top: calc(var(--safe-t) + var(--space-1) + var(--hud-h) + var(--sp-1)); left: calc(var(--safe-l) + var(--hud-inset)); transform: none;
-  height: 26px; max-width: calc(100% - 2 * var(--hud-inset) - var(--safe-l) - var(--safe-r));
-  padding: 0 var(--space-1); gap: var(--space-1); background: none; border: 0; box-shadow: none;
-  color: var(--c-white); font-size: var(--fs-s); text-shadow: 0 1px 3px color-mix(in srgb, var(--c-black) 75%, transparent);
+  height: 26px; width: auto; max-width: calc(100% - 2 * var(--hud-inset) - var(--safe-l) - var(--safe-r));
+  padding: 0 var(--space-2); gap: var(--space-1);
+  background: color-mix(in srgb, var(--c-black) 48%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c-white) 16%, transparent);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--c-black) 28%, transparent);
+  color: var(--c-white); font-size: var(--fs-s); text-shadow: 0 1px 2px color-mix(in srgb, var(--c-black) 65%, transparent);
 }
 :root.phone-layout[data-ui="modern"] #game-root #street-nameplate :is(#street-name, .street-name-street, #dametime-clock, .street-time-divider) { color: inherit; font-size: inherit; }
-:root.phone-layout[data-ui="modern"] #game-root #street-nameplate #street-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root.phone-layout[data-ui="modern"] #game-root #street-nameplate #street-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root.phone-layout[data-ui="modern"] #game-root #street-nameplate > :is(.smm-phone-btn, .street-time-divider, #dametime-clock) { flex: none; }
 :root.phone-layout[data-ui="modern"] #game-root #street-nameplate :is(.season-chip, .street-name-hub) { display: none; }
 /* Favor with the street's Giant moves from the stats to the caption's end (js/ui/phone-layout.js), so
    the stats keep room for whole counts (#595); a tap still opens the Giants' panel. */
@@ -17140,7 +17145,7 @@ body.is-booting .touch-controls { display: none; }
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-black) 25%, transparent), 0 1px 3px color-mix(in srgb, var(--c-black) 50%, transparent);
 }
 :root.phone-layout[data-ui="modern"] #game-root #street-nameplate > #favor-stat strong { font-size: inherit; color: inherit; }
-:root.phone-layout[data-ui="modern"] #game-root #street-nameplate > .smm-phone-btn:not([hidden]) { color: inherit; background: none; box-shadow: none; filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--c-black) 60%, transparent)); }
+:root.phone-layout[data-ui="modern"] #game-root #street-nameplate > .smm-phone-btn:not([hidden]) { margin: 0; color: inherit; background: none; box-shadow: none; filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--c-black) 60%, transparent)); }
 @media (orientation: landscape) {
   :root.phone-layout[data-ui="modern"] #game-root #street-nameplate.is-placed:not(.is-under) {
     top: calc(var(--safe-t) + var(--space-1) + (var(--hud-h) - 26px) / 2); left: var(--plate-x); max-width: var(--plate-room);
@@ -17245,7 +17250,9 @@ body.is-booting .touch-controls { display: none; }
 :root.phone-layout[data-ui="modern"] #game-root #quest-instance-hud { top: var(--pr-qroom-t, calc(2 * var(--hud-h) + var(--space-4) + var(--safe-t))); left: var(--pr-qroom-l, var(--sp-4)); max-width: var(--pr-qroom-w, calc(100% - 32px)); transform: none; }
 :root.phone-layout[data-ui="modern"] #game-root #crowns-hud { top: var(--pr-crowns-t, calc(2 * var(--hud-h) + var(--space-4) + var(--safe-t))); left: var(--pr-crowns-l, var(--sp-4)); max-width: var(--pr-crowns-w, calc(100% - 28px)); transform: none; }
 :root.phone-layout[data-ui="modern"] #game-root #race-hud { top: var(--pr-race-t, calc(2 * var(--hud-h) + var(--space-4) + var(--safe-t))); left: var(--pr-race-l, var(--sp-4)); max-width: var(--pr-race-w, calc(100% - 28px)); transform: none; }
-:root.phone-layout[data-ui="modern"][data-phone-sheet="map"] #game-root :is(#party-hud, #quest-instance-hud, #quest-caption, #crowns-hud, #race-hud) { visibility: hidden; }
+:root.phone-layout[data-ui="modern"] .hall-bar { top: var(--pr-hall-t, calc(2 * var(--hud-h) + var(--space-4) + var(--safe-t))); left: var(--pr-play-l, calc(var(--safe-l, 0px) + 8px)); right: calc(var(--safe-r, 0px) + 8px); margin-inline: auto; max-width: min(var(--pr-play-w, calc(100vw - 24px)), calc(100vw - 24px - var(--safe-l, 0px) - var(--safe-r, 0px))); transform: none; }
+:root.phone-layout[data-ui="modern"][data-phone-sheet="map"] #game-root :is(#party-hud, #quest-instance-hud, #quest-caption, #crowns-hud, #race-hud),
+:root.phone-layout[data-ui="modern"][data-phone-sheet="map"] .hall-bar { visibility: hidden; }
 /* No room for the pinned quest clear of the controls (js/ui/phone-layout.js): it waits. */
 :root.phone-layout[data-ui="modern"][data-phone-pin="off"] #game-root #quest-pins { visibility: hidden; }
 /* A sheet or an open bag covers the street's floor: the controls and the pinned quest wait. */

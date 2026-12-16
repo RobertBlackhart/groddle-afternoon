@@ -95,6 +95,7 @@ export const PLAY_PIECES = Object.freeze([
   ['qcap', '#quest-caption'],
   ['crowns', '#crowns-hud'],
   ['race', '#race-hud'],
+  ['hall', '.hall-bar'],
 ]);
 
 /** The four icons of the pill, in order (installPhonePill); nothing else shows on it (Full screen hides where it has no use). */
@@ -773,6 +774,8 @@ export function mountPhoneLayout({ doc = globalThis.document, root, sheets = {},
       set('--pr-homes-l', homesAt.left);
     }
     // G1247: each bar's spot (style.css PHONE LAYOUT): its top, left (the box less what hangs out at the left) and width.
+    set('--pr-play-l', regions.notices.left);
+    set('--pr-play-w', Math.max(0, regions.notices.right - regions.notices.left));
     for (const p of play) {
       const b = regions.playAt[p.id];
       if (!b) continue;

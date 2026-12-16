@@ -30,17 +30,17 @@ import {
   rangerGreeting,
   splitConversation,
   stepFox,
-} from '../public/js/foxes.js?v=2bf508dd';
+} from '../public/js/foxes.js?v=fe49f2cc';
 import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=a93cc3f0';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=222eac99';
-import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3c169f41';
+import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4f5bc60e';
 import {
   isPreserveRow,
   preserveEcologyEntry,
-} from '../public/js/features/foxes-feature.js?v=bbb3e3f8';
+} from '../public/js/features/foxes-feature.js?v=9cf64694';
 import { wildlifeFor } from '../public/js/wildlife.js?v=0f940fd6';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
-import { foxesFeature } from '../public/js/features/foxes-feature.js?v=bbb3e3f8';
+import { foxesFeature } from '../public/js/features/foxes-feature.js?v=9cf64694';
 import { bubbleMs, readMs } from '../public/js/read-time.js?v=3151fb1a';
 
 const ecology = JSON.parse(readFileSync(new URL('../public/assets/content/street-ecology.json', import.meta.url)));
@@ -445,5 +445,62 @@ describe("how long the Fox's and the Ranger's lines are sent for (G636)", () => 
       assert.ok(line.split(' ').length >= 7, line);
     }
     assert.equal(feature.match(/exact: true/g).length, 1, 'only the brushed line');
+  });
+});
+
+describe('#1398 Fox Ranger clears foreground trees across all 51 preserves', () => {
+  it('places every preserve Ranger at frontArtShare <= 0.15 on the standable entrance floor, with Gaji, Tuara and Fasena at 0%', async () => {
+    const { join } = await import('node:path');
+    const { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown, STREET_INDEX } = await import('../public/js/street-loader.js?v=058d1dc0');
+    const { isStandable, platformsScreen, streetWidth } = await import('../public/js/street-model.js?v=dd61bc83');
+    const { frontArtShare, frontDecoCovers } = await import('../public/js/street-ecology.js?v=64ac674a');
+    const { followFloorY, nearestSurfaceY } = await import('../public/js/walk-surface.js?v=141122f4');
+    const { entranceScreenX, entranceScreenY } = await import('../public/js/features/foxes-feature.js?v=9cf64694');
+    const { RANGER_BOX, RANGER_CLEAR_SHARE, insideSign } = await import('../public/js/foxes.js?v=fe49f2cc');
+
+    setZoneStreetsShown(false);
+    const streetsDir = join(import.meta.dirname, '..', 'public', 'assets', 'streets');
+    applyStreetIndex(JSON.parse(readFileSync(join(streetsDir, 'index.json'), 'utf8')));
+    const preserves = Object.entries(ecology.wildlife || {})
+      .filter(([, row]) => Number(row?.npc_fox_ranger) > 0)
+      .map(([tsid]) => tsid)
+      .sort();
+    assert.equal(preserves.length, 51, 'all 51 fox preserves checked');
+
+    const sharesByLabel = {};
+    for (const tsid of preserves) {
+      const street = await loadStreetDataFromFs(tsid, streetsDir);
+      const worldW = streetWidth(street);
+      const entranceX = entranceScreenX(street, worldW);
+      const entranceY = entranceScreenY(street);
+      const platforms = platformsScreen(street);
+      const fronts = frontDecoCovers(street);
+      const seed = [...String(tsid)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+      const layout = preserveLayout({
+        worldW,
+        entranceX,
+        entranceY,
+        markerCount: Number(ecology.wildlife[tsid]?.fox_stop_marker) || 0,
+        seed,
+        platforms,
+        fronts,
+      });
+      const inside = insideSign(layout.facing);
+      assert.ok(layout.rangerX >= 160 && layout.rangerX <= worldW - 160, `${tsid}: ranger inside street bounds`);
+      assert.ok((layout.rangerX - entranceX) * inside > 0, `${tsid}: ranger inside from entrance`);
+      assert.ok((layout.spawnerX - layout.rangerX) * inside > 0, `${tsid}: ranger between entrance and spawner`);
+
+      const rangerY = followFloorY(platforms, entranceX, entranceY, layout.rangerX, { up: 40, down: 70, step: 8 }, isStandable)
+        ?? nearestSurfaceY(platforms, layout.rangerX, entranceY)
+        ?? entranceY;
+      const share = frontArtShare({ x: layout.rangerX, y: rangerY }, RANGER_BOX.w, RANGER_BOX.h, fronts);
+      const label = STREET_INDEX.streets[tsid]?.label || tsid;
+      sharesByLabel[label] = share;
+      assert.ok(share <= RANGER_CLEAR_SHARE, `${label} (${tsid}): frontArtShare ${(share * 100).toFixed(1)}% > 15% at x=${layout.rangerX}`);
+    }
+
+    assert.equal(sharesByLabel['Gaji Preserve'], 0, 'Gaji Preserve Fox Ranger is 0% occluded');
+    assert.equal(sharesByLabel['Tuara Park'], 0, 'Tuara Park Fox Ranger is 0% occluded');
+    assert.equal(sharesByLabel['Fasena Preserve'], 0, 'Fasena Preserve Fox Ranger is 0% occluded');
   });
 });

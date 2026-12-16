@@ -50,7 +50,8 @@
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { addItem, countItem, removeItem } from '../inventory.js?v=222eac99';
 import { getToolCondition } from '../tools.js?v=a93cc3f0';
-import { worldToScreen } from '../street-model.js?v=dd61bc83';
+import { isStandable, worldToScreen } from '../street-model.js?v=dd61bc83';
+import { frontDecoCovers } from '../street-ecology.js?v=64ac674a';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=ca499a4a';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=07724d8a';
 import { followFloorY, nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=141122f4';
@@ -87,8 +88,8 @@ import {
   rangerGreeting,
   splitConversation,
   stepFox,
-} from '../foxes.js?v=2bf508dd';
-import { FOX_FLURRY_COUNTER, foxLegFrom, foxOnLeg, igniteBaitXs, normalizeBaits, normalizeFoxes, preserveOverCapacity, serverId } from '../foxes-mp.js?v=d718906a';
+} from '../foxes.js?v=fe49f2cc';
+import { FOX_FLURRY_COUNTER, foxLegFrom, foxOnLeg, igniteBaitXs, normalizeBaits, normalizeFoxes, preserveOverCapacity, serverId } from '../foxes-mp.js?v=b9740133';
 import { clockOffset } from '../street-creatures.js?v=1f2b5462';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
@@ -177,6 +178,14 @@ export function entranceScreenX(street, worldW) {
   const sp = Array.isArray(street?.signposts) ? street.signposts[0] : null;
   if (sp && street?.bounds) return worldToScreen(street, sp.x, sp.y).x;
   return Math.min(200, worldW / 2);
+}
+
+/** Screen-space entrance y: the preserve's (first) signpost, else near the bottom of the street. */
+export function entranceScreenY(street) {
+  const sp = Array.isArray(street?.signposts) ? street.signposts[0] : null;
+  if (sp && street?.bounds) return worldToScreen(street, sp.x, sp.y).y;
+  if (street?.bounds) return street.bounds.b - street.bounds.t - 100;
+  return 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -1104,10 +1113,22 @@ function ignite(engine) {
 function setupPreserve(engine, row) {
   const worldW = engine.worldW;
   const entranceX = entranceScreenX(engine.street, worldW);
+  const entranceY = entranceScreenY(engine.street);
+  const fronts = frontDecoCovers(engine.street);
   const seed = [...String(engine.streetTsid)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-  const layout = preserveLayout({ worldW, entranceX, markerCount: Number(row.fox_stop_marker) || 0, seed });
-  const refY = engine.player?.y ?? engine.groundY;
-  const rangerY = nearestSurfaceY(engine.platforms, layout.rangerX, refY) ?? refY;
+  const layout = preserveLayout({
+    worldW,
+    entranceX,
+    entranceY,
+    markerCount: Number(row.fox_stop_marker) || 0,
+    seed,
+    platforms: engine.platforms,
+    fronts,
+  });
+  const refY = Number.isFinite(entranceY) ? entranceY : (engine.player?.y ?? engine.groundY);
+  const rangerY = followFloorY(engine.platforms, entranceX, refY, layout.rangerX, { up: 40, down: 70, step: 8 }, isStandable)
+    ?? nearestSurfaceY(engine.platforms, layout.rangerX, refY)
+    ?? refY;
   const spawnerY = nearestSurfaceY(engine.platforms, layout.spawnerX, rangerY) ?? rangerY;
   preserve = { ...layout, rangerY, spawnerY, inside: insideSign(layout.facing), demo: false };
 }

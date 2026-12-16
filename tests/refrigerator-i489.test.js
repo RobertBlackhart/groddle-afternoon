@@ -19,7 +19,7 @@ import {
   REFRIGERATOR_SLOTS,
   REFRIGERATOR_STYLES,
   REFRIGERATOR_UPGRADES,
-} from '../public/js/refrigerator.js?v=064b6f87';
+} from '../public/js/refrigerator.js?v=ded2cfc6';
 import {
   CABINETS,
   STORAGE_TEXT,
@@ -32,14 +32,14 @@ import {
   isStorageClass,
   normalizeContents,
   storagePickupLock,
-} from '../public/js/home-storage.js?v=e86ffca2';
+} from '../public/js/home-storage.js?v=152b18f8';
 import {
   createHomeDecorState,
   furnitureDef,
   listPlaceable,
   placeFurniture,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=54fd1b23';
+} from '../public/js/home-decor.js?v=02425ca5';
 import {
   BONUS_CARDS,
   FURNITURE_UPGRADES,
@@ -48,7 +48,7 @@ import {
   pieceLabel,
   rollBonusUpgrade,
   upgradeArt,
-} from '../public/js/furniture-upgrades.js?v=16c1ac5f';
+} from '../public/js/furniture-upgrades.js?v=e58e53c3';
 import { takesNoSlot } from '../public/js/pack-slots.js?v=15dbf226';
 import { FRIDGE_FOOD_CLASSES } from '../public/js/pack-slots-data.js?v=378c801d';
 import { GLITCH_ONE_CLICK } from '../public/js/world-context-menu.js?v=09ac29ff';
@@ -214,16 +214,16 @@ describe('Refrigerator (I489 / #1329)', () => {
     const {
       REFRIGERATOR_QUEST_ID,
       REFRIGERATOR_QUEST,
-    } = await import('../public/js/refrigerator.js?v=064b6f87');
-    const { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } = await import('../public/js/content-catalogs.js?v=3c169f41');
-    const { createQuestState } = await import('../public/js/quests.js?v=17970382');
+    } = await import('../public/js/refrigerator.js?v=ded2cfc6');
+    const { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } = await import('../public/js/content-catalogs.js?v=4f5bc60e');
+    const { createQuestState } = await import('../public/js/quests.js?v=6e6666bc');
     const {
       acceptOffer,
       pendingQuestOffers,
       routeQuestEvent,
       syncItemRequirements,
       turnInQuest,
-    } = await import('../public/js/quest-offers.js?v=112fa544');
+    } = await import('../public/js/quest-offers.js?v=6294aaf6');
 
     resetContentCatalogs();
     await loadContentCatalogsFromDir(join(PUB, 'assets/content'));
@@ -239,9 +239,11 @@ describe('Refrigerator (I489 / #1329)', () => {
     const before = pendingQuestOffers(qs, null, { skills: ['ezcooking_1'] }, cat);
     assert.ok(!before.some((o) => o.classTsid === REFRIGERATOR_QUEST_ID));
 
-    // Offered once EZ Cooking II is learned (covers new learners and veterans alike)
-    const after = pendingQuestOffers(qs, null, { skills: ['ezcooking_1', 'ezcooking_2'] }, cat);
+    // Offered once EZ Cooking II is learned (covers new learners and veterans alike), and prioritized first (#1407)
+    assert.equal(def.offerFirst, true);
+    const after = pendingQuestOffers(qs, null, { skills: ['ezcooking_1', 'ezcooking_2', 'mining_1', 'gardening_1'] }, cat);
     assert.ok(after.some((o) => o.classTsid === REFRIGERATOR_QUEST_ID));
+    assert.equal(after[0]?.classTsid, REFRIGERATOR_QUEST_ID, 'Keep It Fresh is prioritized ahead of queued skill quests');
 
     // Accept, gather 5 Ice, make Simple Slaw and Fruit Salad
     const inv = { ice: 7 };
@@ -265,5 +267,17 @@ describe('Refrigerator (I489 / #1329)', () => {
     assert.equal(placed.ok, true);
     assert.equal(placed.from, 'pack');
     assert.equal(inv[REFRIGERATOR_CLASS], 0);
+  });
+
+  it('lists Keep It Fresh in the Encyclopedia quests index, quest page, EZ Cooking II, and Refrigerator item page (#1407)', () => {
+    const questsIndex = readFileSync(join(PUB, 'encyclopedia/quests/index.html'), 'utf8');
+    const questPage = readFileSync(join(PUB, 'encyclopedia/quests/ezcooking_refrigerator/index.html'), 'utf8');
+    const skillPage = readFileSync(join(PUB, 'encyclopedia/skills/ezcooking_2/index.html'), 'utf8');
+    const itemPage = readFileSync(join(PUB, 'encyclopedia/items/bag_furniture_refrigerator/index.html'), 'utf8');
+    assert.ok(questsIndex.includes('encyclopedia/quests/ezcooking_refrigerator/'), 'quests index lists Keep It Fresh');
+    assert.ok(questPage.includes('<h1>Keep It Fresh</h1>'), 'quest page has title');
+    assert.ok(questPage.includes('encyclopedia/items/bag_furniture_refrigerator/'), 'quest page links Refrigerator reward');
+    assert.ok(skillPage.includes('encyclopedia/quests/ezcooking_refrigerator/'), 'EZ Cooking II skill page lists Keep It Fresh');
+    assert.ok(itemPage.includes('encyclopedia/quests/ezcooking_refrigerator/'), 'Refrigerator item page links Keep It Fresh');
   });
 });

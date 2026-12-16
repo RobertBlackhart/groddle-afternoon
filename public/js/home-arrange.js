@@ -22,8 +22,8 @@
  * keys (inventions entry nudgery-2-fine-touch).
  */
 
-import { INTERIOR, furnitureDef, furnitureSize, moveFurniture, placedItem, placementRoom } from './home-decor.js?v=54fd1b23';
-import { balconySpotAt, cultivationDef, footprint, isBalcony, placementCheck } from './home-cultivation.js?v=105cb26c';
+import { INTERIOR, furnitureDef, furnitureSize, moveFurniture, placedItem, placementRoom } from './home-decor.js?v=02425ca5';
+import { balconySpotAt, cultivationDef, footprint, isBalcony, placementCheck } from './home-cultivation.js?v=82c10582';
 import { isYardPiece } from './home-campfire.js?v=930df63c';
 import { NUDGERY_1, NUDGERY_2, hasFineTouch } from './nudgery.js?v=721329e6';
 
@@ -166,7 +166,7 @@ export const WALL_BASE_Y = INTERIOR.floorY - INTERIOR.wallMarginBottom;
  */
 export function gridFurnitureSpot(state, classTsid, spot, step) {
   if (!(step > 0) || !spot) return spot;
-  const out = { ...spot, x: snapToGrid(spot.x, step, placementRoom(state).start) };
+  const out = { ...spot, x: snapToGrid(spot.x, step, placementRoom(state, spot?.bogStyle || null).start) };
   if (furnitureDef(classTsid)?.slot === 'wall' && Number.isFinite(Number(spot.y))) out.y = snapToGrid(spot.y, step, WALL_BASE_Y);
   return out;
 }

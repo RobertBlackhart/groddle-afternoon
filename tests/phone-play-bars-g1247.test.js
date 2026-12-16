@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GAP, PLAY_PIECES, TAP_H, boxesOverlap, layoutProblems, phoneRegions } from '../public/js/ui/phone-layout.js?v=40e16bf4';
+import { GAP, PLAY_PIECES, TAP_H, boxesOverlap, layoutProblems, phoneRegions } from '../public/js/ui/phone-layout.js?v=060ebf76';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const css = readFileSync(join(root, 'public/style.css'), 'utf8');
@@ -60,9 +60,11 @@ describe('G1247: the play bars have their own spot (pure)', () => {
   });
 
   it('the pieces, and the style that puts them there on a phone only', () => {
-    assert.deepEqual(PLAY_PIECES.map(([id]) => id), ['party', 'qroom', 'qcap', 'crowns', 'race']);
+    assert.deepEqual(PLAY_PIECES.map(([id]) => id), ['party', 'qroom', 'qcap', 'crowns', 'race', 'hall']);
     for (const [id, sel] of PLAY_PIECES.filter(([id]) => id !== 'qcap')) {
-      assert.match(css, new RegExp(`:root\\.phone-layout\\[data-ui="modern"\\] #game-root ${sel} \\{ top: var\\(--pr-${id}-t,`));
+      const host = id === 'hall' ? '' : '#game-root ';
+      const esc = sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      assert.match(css, new RegExp(`:root\\.phone-layout\\[data-ui="modern"\\] ${host}${esc} \\{ top: var\\(--pr-${id}-t,`));
     }
     assert.match(readFileSync(join(root, 'public/js/features/quest-plate-feature.js'), 'utf8'), /html\.style\.getPropertyValue\('--pr-qcap-t'\)/);
   });

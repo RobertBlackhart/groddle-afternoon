@@ -291,13 +291,15 @@ const STYLES = Object.freeze({
         floorY: 612,
         inner: Object.freeze({ x: 138, y: 354, w: 604, h: 274, r: 88 }),
         decor: Object.freeze([
+          Object.freeze({ sprite: 'post_wood_1', x: 382, y: 622, w: 40, h: 248, zIndex: 2, label: 'bog-post-left', clipToPod: true }),
+          Object.freeze({ sprite: 'post_wood_1', x: 538, y: 622, w: 40, h: 248, flip: true, zIndex: 2, label: 'bog-post-right', clipToPod: true }),
           Object.freeze({ sprite: 'rug_green', x: 460, y: 636, w: 162, h: 36, zIndex: 2, label: 'bog-rug-green' }),
           Object.freeze({ sprite: 'window_charm', x: 256, y: 452, w: 72, h: 48, zIndex: 3, label: 'bog-window-charm' }),
         ]),
       }),
     ]),
-    door: Object.freeze({ sprite: 'door_asset_interior1', x: 460, y: 608, w: 124, h: 178 }),
-    wallSwitch: Object.freeze({ x: 562, y: 526, w: 36, h: 56 }),
+    door: Object.freeze({ sprite: 'door_asset_interior1', x: 460, y: 614, w: 124, h: 178 }),
+    wallSwitch: Object.freeze({ x: 582, y: 526, w: 36, h: 56 }),
     lanterns: Object.freeze([
       Object.freeze({ id: 'upper', sprite: 'lantern', x: 312, y: 146, w: 38, h: 78, bulbY: 169 }),
       Object.freeze({ id: 'lower', sprite: 'lantern', x: 342, y: 466, w: 38, h: 78, bulbY: 489 }),
@@ -442,13 +444,15 @@ const STYLES = Object.freeze({
         floorY: 304,
         inner: Object.freeze({ x: 682, y: 62, w: 626, h: 256, r: 86 }),
         decor: Object.freeze([
+          Object.freeze({ sprite: 'post_wood_1', x: 927, y: 314, w: 40, h: 234, zIndex: 2, label: 'bog-post-left', clipToPod: true }),
+          Object.freeze({ sprite: 'post_wood_1', x: 1083, y: 314, w: 40, h: 234, flip: true, zIndex: 2, label: 'bog-post-right', clipToPod: true }),
           Object.freeze({ sprite: 'wall_shelf1', x: 796, y: 172, w: 196, h: 20, zIndex: 2, label: 'bog-wall-shelf' }),
           Object.freeze({ sprite: 'rug_green', x: 1005, y: 328, w: 160, h: 35, zIndex: 2, label: 'bog-rug-green' }),
         ]),
       }),
     ]),
-    door: Object.freeze({ sprite: 'door_asset_interior1', x: 1005, y: 300, w: 124, h: 178 }),
-    wallSwitch: Object.freeze({ x: 1110, y: 222, w: 36, h: 56 }),
+    door: Object.freeze({ sprite: 'door_asset_interior1', x: 1005, y: 306, w: 124, h: 178 }),
+    wallSwitch: Object.freeze({ x: 1124, y: 222, w: 36, h: 56 }),
     lanterns: Object.freeze([
       Object.freeze({ id: 'lowerLeft', sprite: 'lantern', x: 540, y: 462, w: 38, h: 78, bulbY: 485 }),
       // Subtle ambient ceiling glow in upper-right entrance pod tied to the same wall switch (no extra sprite needed).

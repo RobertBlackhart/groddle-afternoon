@@ -47,7 +47,7 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=ed5f7987';
 import { textureFromUrl } from '../textures.js?v=62457266';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
-import { projectApi } from './street-jobs-feature.js?v=0aa00310';
+import { projectApi } from './street-jobs-feature.js?v=89e95ee0';
 import { fireworksUnder, viewport } from './spirit-loneliness-feature.js?v=80714f7b';
 import {
   ART_FIT_W,
@@ -219,7 +219,7 @@ function hooks(engine) {
     kindLabel: TREE_TEXT.kindLabel,
     place: TREE_TEXT.place,
     iconUrl: treeArt(artSet).star(true),
-    target: () => view?.board || null,
+    target: () => view?.board || view?.look || null,
     onDone: (eng) => {
       lit(eng || engine, true);
       return TREE_TEXT.completion;
@@ -788,11 +788,25 @@ function redraw(engine, force = false) {
     sp.scale.set(DRAWN.starW / 70); // the star's body is 70 logical px wide in its 100 x 96 canvas
     sp.visible = starShown && (k === 'on' ? on : !on);
   }
+  const finished = st.stage >= 3;
   const pct = registered ? Math.round(projectApi.percent(registered) * 100) : 0;
-  view.label.text = st.stage >= 3 ? TREE_TEXT.tree : `${TREE_TEXT.board}\n${TREE_TEXT.boardSub(Math.min(100, ((st.status?.phase || 0) * 100 + pct) / 3 | 0))}`;
+  // #1405: once the tree is lit (stage >= 3), remove the project sign & board target cleanly; re-register if QA resets < 3.
+  view.boardSprite.visible = !finished;
+  view.labelBox.visible = !finished;
+  if (finished) {
+    if (view.board) {
+      engine.unregister?.(view.board);
+      view.board = null;
+    }
+  } else {
+    if (!view.board) {
+      view.board = engine.register({ classId: 'glitchmas_tree_board', featureId: GLITCHMAS_TREE_ID, label: TREE_TEXT.board, subtitle: TREE_TEXT.title, sprite: view.boardSprite });
+    }
+    view.label.text = `${TREE_TEXT.board}\n${TREE_TEXT.boardSub(Math.min(100, ((st.status?.phase || 0) * 100 + pct) / 3 | 0))}`;
+    view.board.subtitle = TREE_TEXT.title;
+  }
   view.look.label = TREE_TEXT.tree;
-  view.look.subtitle = st.stage >= 3 ? (multiplayer(engine) && helpers ? `Lit · ${helpers} helped` : 'Lit') : `${st.bulbs} of ${BULBS} bulbs`;
-  view.board.subtitle = st.stage >= 3 ? 'Lit!' : TREE_TEXT.title;
+  view.look.subtitle = finished ? (multiplayer(engine) && helpers ? `Lit · ${helpers} helped` : 'Lit') : `${st.bulbs} of ${BULBS} bulbs`;
   if (view.night) view.night.want = treeNight({ phase: daylight(), stage: st.stage, bulbs: st.bulbs, on });
   publish(engine, st, on);
 }
@@ -1299,15 +1313,18 @@ export const glitchmasTreeFeature = {
 
   verbsFor(target, engine) {
     if (!view) return null;
-    if (target === view.board) {
+    if (view.board && target === view.board) {
       return [{ id: 'open', label: TREE_TEXT.contribute, sort: 10, enabled: Boolean(registered), energy: 0, durationMs: 0 }];
     }
     if (target === view.look) {
       const st = standing();
       const verbs = [
         { id: 'look', label: TREE_TEXT.look, sort: 10, enabled: true, energy: 0, durationMs: 0 },
-        { id: 'open', label: TREE_TEXT.contribute, sort: 20, enabled: Boolean(registered) && st.stage < 3, energy: 0, durationMs: 0 },
       ];
+      // #1405: omit "Help with" once the tree is finished and lit (stage >= 3).
+      if (st.stage < 3) {
+        verbs.push({ id: 'open', label: TREE_TEXT.contribute, sort: 20, enabled: Boolean(registered), energy: 0, durationMs: 0 });
+      }
       // Slice 2: Admire the lit tree, +11 mood once a game day.
       if (st.stage >= 3) {
         const due = admireDue(admiredDay, getGameDayKey(Date.now()));
@@ -1324,7 +1341,9 @@ export const glitchmasTreeFeature = {
   },
 
   runVerb(target, verbId, engine) {
-    if (!view || (target !== view.board && target !== view.look)) return false;
+    if (!view) return false;
+    const onBoard = Boolean(view.board && target === view.board);
+    if (!onBoard && target !== view.look) return false;
     if (verbId === 'open') return projectApi.open(engine, registered), true;
     if (verbId === 'look') {
       lookUntil = Math.max(lookUntil, Date.now() + LOOK_MS);

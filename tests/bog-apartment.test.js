@@ -68,7 +68,7 @@ const {
   defaultBogStyleForLot,
   resolveBogStyle,
   setActiveBogStyle,
-} = await import('../public/js/bog-apartment.js?v=f759142d');
+} = await import('../public/js/bog-apartment.js?v=c2921c75');
 const { fallenOffBalcony, towerOfFloor, towerStreetExit } = await import('../public/js/balcony-jump.js?v=b11b22e9');
 const {
   BOG_CELLAR,
@@ -83,19 +83,22 @@ const {
   placementCheck,
   quoteYardExpansion,
   removeCultivation,
-} = await import('../public/js/home-cultivation.js?v=105cb26c');
+} = await import('../public/js/home-cultivation.js?v=82c10582');
 const {
   INTERIOR,
   fitBogApartmentFurniture,
   furnitureSize,
   normalizeHomeDecorState,
   placeFurniture,
+  placementRoom,
   setBogApartmentLayout,
-} = await import('../public/js/home-decor.js?v=54fd1b23');
+} = await import('../public/js/home-decor.js?v=02425ca5');
+const { gridFurnitureSpot } = await import('../public/js/home-arrange.js?v=d524ae6b');
+const { drawArrangeGuides } = await import('../public/js/home-arrange-ui.js?v=aa74f66c');
 const { HOUSE_FURNISHINGS, furnishingsFor, grantFurnishings } = await import('../public/js/old-house-storage.js?v=1960a643');
 const { findClimbWallNear, ladderTopDeck } = await import('../public/js/street-model.js?v=dd61bc83');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=8648306f');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=cbb79157');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=f0b338a0');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=8b7a5069');
 
 const root = join(import.meta.dirname, '..');
 const GT2 = 'GDOBRNDMU2V2Q34';
@@ -763,5 +766,178 @@ describe('#1375 (R57): fitBogApartmentFurniture clamps migrated/layout-switched 
       assert.equal(bottom > bGrand.door.top && top < bGrand.door.bottom && item.x + half > bGrand.door.left && item.x - half < bGrand.door.right, false, 'visitor bog piece clears doorway');
       if (item.slot === 'ceiling') assert.equal(item.y, bGrand.ceilingY, 'visitor bog ceiling piece sits at pod ceiling');
     }
+  });
+});
+
+describe('#1403: Bog Apartment grand & stacked door floor seating and flanking post_wood_1 framing', () => {
+  it('seats door_asset_interior1 flush on the floor seam in grand (306) and stacked (614) with symmetric clipped flanking posts', () => {
+    const expected = {
+      stacked: { podId: 'lower', doorY: 614, floorY: 612 },
+      grand: { podId: 'upperRight', doorY: 306, floorY: 304 },
+    };
+    for (const [style, exp] of Object.entries(expected)) {
+      const spec = bogStyleSpec(style);
+      assert.equal(spec.door.y, exp.doorY, `${style}: door seated flush on floor seam`);
+      assert.equal(spec.door.y - exp.floorY, 2, `${style}: door bottom sits 2px into floor seam`);
+
+      const pod = spec.pods.find((p) => p.id === exp.podId);
+      assert.ok(pod, `${style}: entrance pod ${exp.podId} exists`);
+      const leftPost = pod.decor.find((d) => d.label === 'bog-post-left');
+      const rightPost = pod.decor.find((d) => d.label === 'bog-post-right');
+      assert.ok(leftPost && rightPost, `${style}: both flanking post_wood_1 beams present`);
+      assert.equal(leftPost.sprite, 'post_wood_1');
+      assert.equal(rightPost.sprite, 'post_wood_1');
+      assert.equal(rightPost.flip, true, `${style}: right post mirrored`);
+      assert.equal(leftPost.clipToPod, true, `${style}: left post clipped neatly inside pod`);
+      assert.equal(rightPost.clipToPod, true, `${style}: right post clipped neatly inside pod`);
+
+      // Symmetric framing on left and right sides of the door.
+      assert.equal(spec.door.x - leftPost.x, rightPost.x - spec.door.x, `${style}: posts symmetric around door`);
+      assert.ok(leftPost.x < spec.door.x - spec.door.w / 2, `${style}: left post flanks left side of door`);
+      assert.ok(rightPost.x > spec.door.x + spec.door.w / 2, `${style}: right post flanks right side of door`);
+
+      // Posts stay neatly inside the pod height and clear of the wall switch.
+      assert.ok(leftPost.y - leftPost.h >= pod.inner.y, `${style}: post top sits inside pod ceiling`);
+      assert.ok(spec.wallSwitch.x - spec.wallSwitch.w / 2 >= rightPost.x + rightPost.w / 2, `${style}: wall switch clears right post`);
+
+      // Rendered background includes both posts.
+      const eng = homeEngine();
+      homesFeature.restore(
+        {
+          apartmentAt: {
+            street: FROUGHTFUL_VILLA_TSID,
+            lot: style === 'grand' ? 303 : 201,
+            label: `${style === 'grand' ? 303 : 201} Froughtful Villa Apartments`,
+            hall: 'Froughtful Villa Apartments',
+          },
+        },
+        eng,
+      );
+      const built = homesFeature.homeScene('interior', eng);
+      const labels = collectLabels(built.background);
+      assert.ok(labels.includes('bog-post-left') && labels.includes('bog-post-right'), `${style}: framing posts mounted in scene`);
+    }
+  });
+});
+
+describe('#1395: Bog Apartment Decorate grid bounds and swapBox/guide vertical alignment', () => {
+  it('draws Decorate grid strictly inside the active Bog pod inner bounds across all 3 floor defaults (without explicit bogLayout)', () => {
+    class RecordingGraphics extends Display {
+      constructor() {
+        super();
+        this.moves = [];
+        this.lines = [];
+        this.rects = [];
+      }
+      moveTo(x, y) { this.moves.push([x, y]); return this; }
+      lineTo(x, y) { this.lines.push([x, y]); return this; }
+      roundRect(x, y, w, h) { this.rects.push({ x, y, w, h }); return this; }
+      stroke() { return this; }
+      fill() { return this; }
+    }
+    const recPixi = new Proxy(
+      { Graphics: RecordingGraphics },
+      { get: (t, k) => (k in t ? t[k] : testPixi[k]) },
+    );
+    const prevStorage = globalThis.localStorage;
+    const store = new Map([['groddle-home-arrange-v1', JSON.stringify({ grid: 'medium', guides: true })]]);
+    globalThis.localStorage = {
+      getItem: (k) => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => { store.set(k, String(v)); },
+    };
+
+    try {
+      for (const [lot, style] of [[101, 'twin'], [201, 'stacked'], [303, 'grand']]) {
+        const eng = homeEngine();
+        eng.PIXI = recPixi;
+        eng.learnedSkills = ['nudgery_2'];
+        eng.inv = { furniture_chair: 1 };
+        homesFeature.restore(
+          { apartmentAt: { street: FROUGHTFUL_VILLA_TSID, lot, label: `${lot} Froughtful Villa Apartments`, hall: 'Froughtful Villa Apartments' } },
+          eng,
+        );
+        const built = homesFeature.homeScene('interior', eng);
+        built.spawnTargets();
+        built.enter();
+
+        // Enter Decorate mode via pack place_furniture and ensure the Nudgery II grid is on.
+        assert.equal(homesFeature.runPackVerb('furniture_chair', 'place_furniture', eng), true, `${style}: enters Decorate mode`);
+        let grid = eng.entityLayer.children.find((ch) => ch.label === 'arrange-grid');
+        if (!grid) {
+          homesFeature.homeArrange('grid', eng);
+          grid = eng.entityLayer.children.find((ch) => ch.label === 'arrange-grid');
+        }
+        assert.ok(grid, `${style}: arrange-grid drawn in Decorate mode`);
+
+        const b = bogFurnitureBounds(style);
+        const expectedLeft = b.left + b.x0;
+        const expectedRight = b.right + b.x0;
+        const expectedTop = b.ceilingY + b.y0;
+        const expectedBottom = b.floorY + b.y0;
+
+        // Every drawn line stays within the active pod's inner bounds (plus 1px drop-shade offset).
+        assert.ok(grid.moves.length > 0 && grid.lines.length > 0, `${style}: grid drew segments`);
+        const allPts = [...grid.moves, ...grid.lines];
+        const minX = Math.min(...allPts.map(([x]) => x));
+        const maxX = Math.max(...allPts.map(([x]) => x));
+        const minY = Math.min(...allPts.map(([, y]) => y));
+        const maxY = Math.max(...allPts.map(([, y]) => y));
+
+        assert.equal(minX, expectedLeft, `${style}: grid left matches pod inner left`);
+        assert.ok(maxX <= expectedRight + 1, `${style}: grid right ${maxX} inside pod right ${expectedRight + 1}`);
+        assert.equal(minY, expectedTop, `${style}: grid top matches pod inner ceiling`);
+        assert.ok(maxY <= expectedBottom + 1, `${style}: grid bottom ${maxY} inside pod floor ${expectedBottom + 1}`);
+        assert.ok(maxY < 660, `${style}: grid never leaks to standard INTERIOR.floorFront (663)`);
+      }
+    } finally {
+      if (prevStorage === undefined) delete globalThis.localStorage;
+      else globalThis.localStorage = prevStorage;
+    }
+  });
+
+  it('gridFurnitureSpot resolves bogStyle without explicit decor.bogLayout, and drawArrangeGuides shifts lines & swapBox by y0', () => {
+    const state = normalizeHomeDecorState({ place: 'apartment', starterKit: true });
+    assert.equal(state.bogLayout, undefined);
+    const grandRoom = placementRoom(state, 'grand');
+    const snapped = gridFurnitureSpot(state, 'furniture_chair', { x: grandRoom.start + 13, y: 620, bogStyle: 'grand' }, 20);
+    assert.equal(snapped.x, grandRoom.start + 20, 'snaps against grand pod start instead of default 150');
+
+    class RecordingGraphics extends Display {
+      constructor() {
+        super();
+        this.moves = [];
+        this.lines = [];
+        this.rects = [];
+      }
+      moveTo(x, y) { this.moves.push([x, y]); return this; }
+      lineTo(x, y) { this.lines.push([x, y]); return this; }
+      roundRect(x, y, w, h) { this.rects.push({ x, y, w, h }); return this; }
+      stroke() { return this; }
+      fill() { return this; }
+    }
+    const recPixi = { Graphics: RecordingGraphics };
+    const layer = new Display();
+    const spec = bogStyleSpec('grand'); // x0 = 470, y0 = -316
+    const g = drawArrangeGuides(recPixi, layer, null, {
+      lines: [
+        { axis: 'x', at: 300, from: 400, to: 620, kind: 'center' },
+        { axis: 'y', at: 500, from: 250, to: 400, kind: 'bottom' },
+      ],
+      x0: spec.x0,
+      y0: spec.y0,
+      swapBox: { x: 300 + spec.x0, y: 520 + spec.y0, w: 60, h: 100 },
+    });
+    assert.ok(g);
+    assert.deepEqual(g.moves[0], [300 + spec.x0, 400 + spec.y0 - 12], 'vertical guide shifted by x0 and y0');
+    assert.deepEqual(g.lines[0], [300 + spec.x0, 620 + spec.y0 + 12]);
+    assert.deepEqual(g.moves[1], [250 + spec.x0 - 12, 500 + spec.y0], 'horizontal guide shifted by x0 and y0');
+    assert.deepEqual(g.lines[1], [400 + spec.x0 + 12, 500 + spec.y0]);
+    assert.equal(g.rects[0].x, 300 + spec.x0 - 6);
+    assert.equal(g.rects[0].y, 520 + spec.y0 - 6, 'swapBox y aligned with roomY0()');
+
+    // Source check: homes-feature.js passes bogStyle to placementRoom and adds roomY0() to swapBox.y.
+    const homesSrc = readFileSync(join(root, 'public/js/features/homes-feature.js'), 'utf8');
+    assert.match(homesSrc, /placementRoom\(decor,\s*bogStyle\)/, 'drawArrangeGridNow passes bogStyle to placementRoom');
+    assert.match(homesSrc, /y:\s*sb\.y \+ \(swapRow \? roomY0\(\) : 0\)/, 'drawArrangeLive adds roomY0() to swapBox.y');
   });
 });

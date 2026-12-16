@@ -15692,7 +15692,8 @@
     {
      "id": "bag_furniture_refrigerator",
      "def": "public/js/refrigerator.js#REFRIGERATOR_ITEM",
-     "recipe": "public/js/refrigerator.js#REFRIGERATOR_RECIPE"
+     "recipe": "public/js/refrigerator.js#REFRIGERATOR_RECIPE",
+     "quest": "public/js/refrigerator.js#REFRIGERATOR_QUEST"
     }
    ]
   }

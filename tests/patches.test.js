@@ -365,8 +365,8 @@ describe('persistence and presentation', () => {
 
 describe('soil badge counters reach their group_sum badges', async () => {
   const { readFile } = await import('node:fs/promises');
-  const { setContentCatalogs } = await import('../public/js/content-catalogs.js?v=3c169f41');
-  const { applyAchievementProgress, createAchievementState } = await import('../public/js/achievements.js?v=0d83124f');
+  const { setContentCatalogs } = await import('../public/js/content-catalogs.js?v=4f5bc60e');
+  const { applyAchievementProgress, createAchievementState } = await import('../public/js/achievements.js?v=bf528fbc');
   const achievements = JSON.parse(await readFile(new URL('../public/assets/content/achievements.json', import.meta.url), 'utf8'));
 
   it('VERB:tend:patch counts toward Mulcher and VERB:plant:patch toward Whiz-Bang Plantifier', () => {
