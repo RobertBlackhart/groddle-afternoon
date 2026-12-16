@@ -566,86 +566,262 @@ export function mapIconTip(kind, value = '') {
   return 'Subway Station';
 }
 
+/** Distance from point (px, py) to segment (x1, y1)-(x2, y2). */
+function distPtSeg(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len2 = dx * dx + dy * dy;
+  if (len2 <= 1e-9) return Math.hypot(px - x1, py - y1);
+  const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2));
+  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+
+/** Fast AABB overlap check (matches quadsOverlap touching-edge rule). */
+function boxesOverlap(a, b) {
+  return !(a.x1 <= b.x0 + 1e-9 || b.x1 <= a.x0 + 1e-9 || a.y1 <= b.y0 + 1e-9 || b.y1 <= a.y0 + 1e-9);
+}
+
+/** Symmetric candidate rows (interleaving both sides of a street before drifting far). */
+const ITEM_ICON_ROWS = [
+  { ly: 10, cost: 0 },
+  { ly: -24, cost: 18 },
+  { ly: 14, cost: 60 },
+  { ly: -28, cost: 72 },
+  { ly: 18, cost: 130 },
+  { ly: -32, cost: 142 },
+  { ly: 22, cost: 210 },
+  { ly: -36, cost: 222 },
+  { ly: 26, cost: 300 },
+  { ly: -40, cost: 312 },
+];
+const SUBWAY_ICON_ROWS = [
+  { ly: -30, cost: 0 },
+  { ly: 28, cost: 18 },
+  { ly: -34, cost: 40 },
+  { ly: 32, cost: 55 },
+  { ly: -38, cost: 80 },
+  { ly: 36, cost: 95 },
+  { ly: -44, cost: 140 },
+  { ly: 42, cost: 155 },
+  { ly: -50, cost: 200 },
+  { ly: 48, cost: 215 },
+];
+
 /**
  * Where each street's icons sit (MapHub.as drawStreet): each in the street's own frame, at the
  * midpoint and turned with the line. The vendor sits just below the line to the right of the
  * midpoint, the shrine below it to the left, the subway station above the line, centred.
  *
  * The remake writes each street's name beside its line (layoutStreetLabels), where the client
- * wrote it on the line, so an icon that would cover a label, the you-are-here star, a GO button
- * or another icon slides along its own street (and then a little further from the line) to
- * the nearest clear spot; failing that, to the line's other side. The labels never move for
- * the icons.
+ * wrote it on the line, so an icon scores candidate spots along both sides of its street to avoid
+ * labels, the you-are-here star, GO buttons and their "To:" signs, other streets' strokes,
+ * visual attachment to closer neighboring streets, and other icons. When a street has both a
+ * vendor and a shrine, they move as a cohesive pair whenever a clear spot exists (#1437).
  * @param {ReturnType<typeof buildHubMapView>['streets']} streets
- * @param {{ labels?: ReturnType<typeof layoutStreetLabels>, hubs?: { x:number, y:number }[] }} [around]
+ * @param {{ labels?: ReturnType<typeof layoutStreetLabels>, hubs?: { x:number, y:number, label?:string }[], mapW?: number, mapH?: number, youAt?: { x:number, y:number } | null }} [around]
  * @returns {{ kind:string, tsid:string, streetName:string, tip:string, symbol:string,
  *   w:number, h:number, mx:number, my:number, rot:number, lx:number, ly:number, moved:boolean,
- *   quad:number[][], box:{ x0:number, y0:number, x1:number, y1:number } }[]}
+ *   crowded:boolean, quad:number[][], box:{ x0:number, y0:number, x1:number, y1:number } }[]}
  */
-export function layoutStreetIcons(streets, { labels = [], hubs = [] } = {}) {
+export function layoutStreetIcons(streets, { labels = [], hubs = [], mapW = 760, mapH = 460, youAt = null } = {}) {
   const out = [];
-  /** @type {number[][][]} */
-  const taken = [
-    ...labels.map((l) => rotatedQuad(l.x, l.y, l.rot, -l.w / 2 - 1.5, -l.h * 0.8 - 1, l.w + 3, l.h + 2)),
-    ...(hubs || []).map((h) => boxQuad({ x0: h.x - 23, y0: h.y - 23, x1: h.x + 23, y1: h.y + 23 })),
-  ];
-  const you = (streets || []).find((s) => s.current);
-  if (you) taken.push(boxQuad(youBox(you.mx, you.my)));
-  const hits = (q) => taken.reduce((n, o) => n + (quadsOverlap(q, o) ? 1 : 0), 0);
+  const shown = (streets || []).filter((s) => !s.hidden);
+  const segMeta = shown.map((s) => ({
+    s,
+    len: Math.hypot(s.x2 - s.x1, s.y2 - s.y1),
+    minX: Math.min(s.x1, s.x2),
+    maxX: Math.max(s.x1, s.x2),
+    minY: Math.min(s.y1, s.y2),
+    maxY: Math.max(s.y1, s.y2),
+  }));
 
-  // The subway stations first (the fewest, and the most use when looking for one), then the rest.
-  for (const pass of ['subway', 'rest']) for (const s of streets || []) {
-    if (s.hidden) continue;
-    const rot = (Math.atan2(s.y2 - s.y1, s.x2 - s.x1) * 180) / Math.PI;
-    const half = Math.hypot(s.x2 - s.x1, s.y2 - s.y1) / 2;
-    const add = (kind, value, lx0, rows, along, reach = 6) => {
-      const art = MAP_ICON_ART[kind];
-      const { w, h } = art;
-      let pick = null;
-      let least = null;
-      for (const ly of rows) {
-        for (let r = 0; r <= 24 && !pick; r++) {
-          for (const dir of r ? [along, -along] : [0]) {
-            const lx = lx0 + dir * r * 4;
-            // Keep beside its own street: the icon's middle within (about) the line's length.
-            if (Math.abs(lx + w / 2) > Math.max(half + reach, w)) continue;
-            const quad = rotatedQuad(s.mx, s.my, rot, lx, ly, w, h);
-            const n = hits(quad);
-            if (!n) { pick = { lx, ly, quad }; break; }
-            if (!least || n < least.n) least = { lx, ly, quad, n };
-          }
-        }
-        if (pick) break;
+  /** @type {{ quad: number[][], box: { x0:number, y0:number, x1:number, y1:number } }[]} */
+  const hardTaken = [];
+  const pushHard = (quad) => hardTaken.push({ quad, box: quadBox(quad) });
+  for (const l of labels || []) {
+    pushHard(rotatedQuad(l.x, l.y, l.rot, -l.w / 2 - 1.5, -l.h * 0.8 - 1, l.w + 3, l.h + 2));
+  }
+  for (const h of hubs || []) {
+    pushHard(boxQuad({ x0: h.x - 23, y0: h.y - 23, x1: h.x + 23, y1: h.y + 23 }));
+    if (h.label) {
+      const half = goSignHalf(h);
+      const sx = goSignX(h, mapW);
+      const ly = goLabelY(h, mapH);
+      pushHard(boxQuad({ x0: sx - half - 1, y0: ly - 10, x1: sx + half + 1, y1: ly + 4 }));
+    }
+  }
+  const you = shown.find((s) => s.current);
+  if (you) {
+    const at = youAt && Number.isFinite(youAt.x) && Number.isFinite(youAt.y) ? youAt : null;
+    pushHard(boxQuad(youBox(at ? at.x : you.mx, at ? at.y : you.my)));
+  }
+
+  /** @type {{ cx: number, cy: number, s: object }[]} */
+  const placedCenters = [];
+
+  const rotQuadCS = (mx, my, c, sn, lx, ly, w, h) => {
+    const x1 = lx + w;
+    const y1 = ly + h;
+    return [
+      [mx + lx * c - ly * sn, my + lx * sn + ly * c],
+      [mx + x1 * c - ly * sn, my + x1 * sn + ly * c],
+      [mx + x1 * c - y1 * sn, my + x1 * sn + y1 * c],
+      [mx + lx * c - y1 * sn, my + lx * sn + y1 * c],
+    ];
+  };
+
+  const evalOne = (s, c, sn, half, lx, ly, w, h) => {
+    const quad = rotQuadCS(s.mx, s.my, c, sn, lx, ly, w, h);
+    const box = quadBox(quad);
+    let hh = 0;
+    for (let i = 0; i < hardTaken.length; i++) {
+      const o = hardTaken[i];
+      if (boxesOverlap(box, o.box) && quadsOverlap(quad, o.quad)) hh += 1;
+    }
+    let score = hh * 10000;
+    if (box.x0 < 2 || box.y0 < 2 || box.x1 > mapW - 2 || box.y1 > mapH - 2) score += 5000;
+
+    const padQuad = rotQuadCS(s.mx, s.my, c, sn, lx - 3.5, ly - 3.5, w + 7, h + 7);
+    const padBox = quadBox(padQuad);
+    const cx = (quad[0][0] + quad[2][0]) / 2;
+    const cy = (quad[0][1] + quad[2][1]) / 2;
+    const dOwn = distPtSeg(cx, cy, s.x1, s.y1, s.x2, s.y2);
+    let minOther = Infinity;
+    for (let i = 0; i < segMeta.length; i++) {
+      const m = segMeta[i];
+      const o = m.s;
+      if (o === s) continue;
+      if (!(padBox.x1 < m.minX || padBox.x0 > m.maxX || padBox.y1 < m.minY || padBox.y0 > m.maxY)) {
+        if (segmentHitsQuad(o.x1, o.y1, o.x2, o.y2, padQuad)) score += 2000;
       }
-      // Nowhere clear (a crowded corner): the spot that covers the least.
-      const crowded = !pick;
-      if (!pick) pick = least || { lx: lx0, ly: rows[0], quad: rotatedQuad(s.mx, s.my, rot, lx0, rows[0], w, h) };
-      taken.push(pick.quad);
-      out.push({
-        kind,
-        tsid: s.loadedTsid || s.tsid,
-        streetName: s.label || s.name || s.tsid,
-        tip: mapIconTip(kind, value),
-        symbol: art.id,
-        w,
-        h,
-        mx: s.mx,
-        my: s.my,
-        rot,
-        lx: pick.lx,
-        ly: pick.ly,
-        moved: pick.lx !== lx0 || pick.ly !== rows[0],
-        crowded,
-        quad: pick.quad,
-        box: quadBox(pick.quad),
-      });
-    };
-    const sw = MAP_ICON_ART.shrine.w;
-    const sub = MAP_ICON_ART.subway;
-    if (pass === 'rest' && s.store) add('store', s.store, 2, [10, 14, 18, 22, 26, -24, -28], 1);
-    if (pass === 'rest' && s.shrine) add('shrine', s.shrine, -2 - sw, [10, 14, 18, 22, 26, -24, -28], -1);
-    if (pass === 'subway' && s.hasSubway) {
-      add('subway', '', Math.trunc(-sub.w / 2) + (SUBWAY_ICON_NUDGE[s.tsid] || 0), [-30, -34, -38, -42, -46, -50, 28, 32, 36, 40, 44, 48], 1, 24);
+      const bound = minOther < dOwn ? minOther : dOwn;
+      const dxA = cx < m.minX ? m.minX - cx : cx > m.maxX ? cx - m.maxX : 0;
+      const dyA = cy < m.minY ? m.minY - cy : cy > m.maxY ? cy - m.maxY : 0;
+      if (dxA < bound && dyA < bound) {
+        const d = distPtSeg(cx, cy, o.x1, o.y1, o.x2, o.y2);
+        if (d < minOther) minOther = d;
+      }
+    }
+    if (minOther < dOwn) score += 900 + (dOwn - minOther) * 40;
+
+    const overshoot = Math.abs(lx + w / 2) - half;
+    if (overshoot > 0) score += 250 + overshoot * 20;
+
+    for (let i = 0; i < placedCenters.length; i++) {
+      const p = placedCenters[i];
+      if (p.s === s) continue;
+      const dd = Math.hypot(cx - p.cx, cy - p.cy);
+      if (dd < 18) score += (18 - dd) * 25;
+    }
+    return { lx, ly, quad, box, cx, cy, hh, score };
+  };
+
+  const commit = (s, rot, kind, value, lx0, ly0, ev) => {
+    const art = MAP_ICON_ART[kind];
+    pushHard(ev.quad);
+    placedCenters.push({ cx: ev.cx, cy: ev.cy, s });
+    out.push({
+      kind,
+      tsid: s.loadedTsid || s.tsid,
+      streetName: s.label || s.name || s.tsid,
+      tip: mapIconTip(kind, value),
+      symbol: art.id,
+      w: art.w,
+      h: art.h,
+      mx: s.mx,
+      my: s.my,
+      rot,
+      lx: ev.lx,
+      ly: ev.ly,
+      moved: ev.lx !== lx0 || ev.ly !== ly0,
+      crowded: ev.hh > 0,
+      quad: ev.quad,
+      box: ev.box,
+    });
+  };
+
+  const placeSingle = (s, rot, c, sn, half, kind, value, lx0, rows, along, reach = 14, partner = null) => {
+    const { w, h } = MAP_ICON_ART[kind];
+    const limit = Math.max(half + reach, w);
+    let best = null;
+    for (const row of rows) {
+      for (let r = 0; r <= 24; r++) {
+        for (const dir of r ? [along, -along] : [0]) {
+          const lx = lx0 + dir * r * 4;
+          if (Math.abs(lx + w / 2) > limit) continue;
+          const ev = evalOne(s, c, sn, half, lx, row.ly, w, h);
+          let total = ev.score + row.cost + Math.abs(lx - lx0) * 0.45;
+          if (partner) {
+            const pDist = Math.hypot(ev.cx - partner.cx, ev.cy - partner.cy);
+            total += pDist * 2.5 + (Math.sign(row.ly) !== Math.sign(partner.ly) ? 100 : 0);
+          }
+          if (!best || total < best.total) best = { ev, total };
+          if (total === 0) break;
+        }
+        if (best && best.total === 0) break;
+      }
+      if (best && best.total === 0) break;
+    }
+    const chosen = best ? best.ev : evalOne(s, c, sn, half, lx0, rows[0].ly, w, h);
+    commit(s, rot, kind, value, lx0, rows[0].ly, chosen);
+    return chosen;
+  };
+
+  // Subway stations first (the fewest, and the most use when looking for one), then the rest
+  // sorted shortest-first so tight streets claim clean spots before long neighbors crowd them.
+  const restOrder = [...segMeta].sort((a, b) => a.len - b.len);
+  for (const pass of ['subway', 'rest']) {
+    const list = pass === 'subway' ? segMeta : restOrder;
+    for (const { s, len } of list) {
+      const rad = Math.atan2(s.y2 - s.y1, s.x2 - s.x1);
+      const rot = (rad * 180) / Math.PI;
+      const c = Math.cos(rad);
+      const sn = Math.sin(rad);
+      const half = len / 2;
+      const stArt = MAP_ICON_ART.store;
+      const shArt = MAP_ICON_ART.shrine;
+      const subArt = MAP_ICON_ART.subway;
+
+      if (pass === 'subway' && s.hasSubway) {
+        const lx0 = Math.trunc(-subArt.w / 2) + (SUBWAY_ICON_NUDGE[s.tsid] || 0);
+        placeSingle(s, rot, c, sn, half, 'subway', '', lx0, SUBWAY_ICON_ROWS, 1, 24);
+      } else if (pass === 'rest') {
+        const stLx0 = 2;
+        const shLx0 = -2 - shArt.w;
+        if (s.store && s.shrine) {
+          const limit = Math.max(half + 14, Math.max(stArt.w, shArt.w));
+          let bestPair = null;
+          for (const row of ITEM_ICON_ROWS) {
+            for (let r = 0; r <= 24; r++) {
+              for (const dir of r ? [1, -1] : [0]) {
+                const offset = dir * r * 4;
+                const stLx = stLx0 + offset;
+                const shLx = shLx0 + offset;
+                if (Math.abs(stLx + stArt.w / 2) > limit && Math.abs(shLx + shArt.w / 2) > limit) continue;
+                const evSt = evalOne(s, c, sn, half, stLx, row.ly, stArt.w, stArt.h);
+                const evSh = evalOne(s, c, sn, half, shLx, row.ly, shArt.w, shArt.h);
+                const hh = evSt.hh + evSh.hh;
+                const total = evSt.score + evSh.score + row.cost * 2 + Math.abs(offset) * 0.9;
+                if (!bestPair || total < bestPair.total) bestPair = { evSt, evSh, hh, total };
+                if (total === 0) break;
+              }
+              if (bestPair && bestPair.total === 0) break;
+            }
+            if (bestPair && bestPair.total === 0) break;
+          }
+          if (bestPair && bestPair.hh === 0) {
+            commit(s, rot, 'store', s.store, stLx0, ITEM_ICON_ROWS[0].ly, bestPair.evSt);
+            commit(s, rot, 'shrine', s.shrine, shLx0, ITEM_ICON_ROWS[0].ly, bestPair.evSh);
+          } else {
+            const stEv = placeSingle(s, rot, c, sn, half, 'store', s.store, stLx0, ITEM_ICON_ROWS, 1, 14);
+            placeSingle(s, rot, c, sn, half, 'shrine', s.shrine, shLx0, ITEM_ICON_ROWS, -1, 14, stEv);
+          }
+        } else if (s.store) {
+          placeSingle(s, rot, c, sn, half, 'store', s.store, stLx0, ITEM_ICON_ROWS, 1, 14);
+        } else if (s.shrine) {
+          placeSingle(s, rot, c, sn, half, 'shrine', s.shrine, shLx0, ITEM_ICON_ROWS, -1, 14);
+        }
+      }
     }
   }
   return out;
@@ -811,12 +987,21 @@ export function layoutHubMapMarks(view) {
   const w = view.mapW || 760;
   const h = view.mapH || 460;
   const hubs = view.hubs || [];
+  const youAt = view.youAt || null;
   let labels = layoutStreetLabels(streets, w, h, { hubs });
-  let icons = layoutStreetIcons(streets, { labels, hubs });
+  let icons = layoutStreetIcons(streets, { labels, hubs, mapW: w, mapH: h, youAt });
   const crowded = (list) => list.filter((i) => i.crowded).length;
   if (crowded(icons)) {
-    const labels2 = layoutStreetLabels(streets, w, h, { hubs, avoid: icons.filter((i) => i.crowded).map((i) => i.quad) });
-    const icons2 = layoutStreetIcons(streets, { labels: labels2, hubs });
+    const avoid = [];
+    for (const ic of icons) {
+      if (!ic.crowded) continue;
+      avoid.push(ic.quad);
+      // Also hint the crowded street's default icon pocket so labels can open room there.
+      if (ic.kind === 'subway') avoid.push(rotatedQuad(ic.mx, ic.my, ic.rot, -12, -30, 24, 23));
+      else avoid.push(rotatedQuad(ic.mx, ic.my, ic.rot, -16, 10, 32, 14));
+    }
+    const labels2 = layoutStreetLabels(streets, w, h, { hubs, avoid });
+    const icons2 = layoutStreetIcons(streets, { labels: labels2, hubs, mapW: w, mapH: h, youAt });
     if (crowded(icons2) < crowded(icons)) {
       labels = labels2;
       icons = icons2;

@@ -15,19 +15,22 @@ import { iconFields, VENDOR_OVERRIDES } from '../tools/build-map-icons.mjs';
 import {
   boxQuad,
   buildHubMapView,
+  goLabelY,
+  goSignX,
   labelQuad,
   layoutStreetIcons,
   layoutStreetLabels,
   layoutHubMapMarks,
-  segmentHitsQuad,
-  goLabelY,
   mapIconTip,
   MAP_ICON_ART,
   MAP_ICON_GLOW,
   MAP_ICON_INK,
   mapIconSymbol,
+  PUBLIC_HUBS,
   quadsOverlap,
   renderHubMapSvg,
+  rotatedQuad,
+  segmentHitsQuad,
   SUBWAY_ICON_NUDGE,
   youBox,
 } from '../public/js/map-graph.js?v=1a2e29a9';
@@ -165,9 +168,129 @@ describe('map icon placement and render (js/map-graph.js)', () => {
       }
     }
     assert.ok(views > 150, `${views} views`);
-    // One crowded corner of Ix (Onto Parada's shrine by Boan Stravenue's label, seen from Boan Stravenue) is the only one left.
+    // One crowded corner of Jethimadh (seen from Boan Stravenue) is the only one left.
     assert.ok(clashes.length <= 1, clashes.join('\n'));
-    assert.ok(moved < total * 0.25, `${moved} of ${total} moved`);
+    // #1437: icons also move off neighboring 7px street strokes, GO "To:" signs, and travel as
+    // cohesive vendor+shrine pairs, raising moved share from ~24% to ~37% while keeping clean defaults put.
+    assert.ok(moved < total * 0.42, `${moved} of ${total} moved`);
+  });
+
+  it('#1437: cohesive vendor+shrine pairs, clear of GO signs and other street strokes across all 38 public hubs and Shimla Mirch', () => {
+    const distPtSeg = (px, py, x1, y1, x2, y2) => {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len2 = dx * dx + dy * dy;
+      if (len2 <= 1e-9) return Math.hypot(px - x1, py - y1);
+      const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2));
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    };
+    const goSignQuad = (g, mapW, mapH) => {
+      const half = String(g.label || '').length * 2.9 + 4;
+      const sx = goSignX(g, mapW);
+      const ly = goLabelY(g, mapH);
+      return boxQuad({ x0: sx - half - 1, y0: ly - 10, x1: sx + half + 1, y1: ly + 4 });
+    };
+    const pubHubs = HUBS.filter(
+      (h) => PUBLIC_HUBS.has(String(h.hubId)) && (h.streets || []).some((s) => s.store || s.shrine || s.has_subway),
+    );
+    assert.equal(pubHubs.length, 38);
+
+    let iconIcon = 0;
+    let iconLabel = 0;
+    let splitPairs = 0;
+    let otherStroke = 0;
+    let goSign = 0;
+    for (const h of pubHubs) {
+      const view = buildHubMapView(h, '', STREETS);
+      const { labels, icons } = layoutHubMapMarks(view);
+      const w = view.mapW || 760;
+      const hh = view.mapH || 460;
+      const shown = view.streets.filter((s) => !s.hidden);
+      const byStreet = new Map();
+      icons.forEach((ic, i) => {
+        if (!byStreet.has(ic.tsid)) byStreet.set(ic.tsid, []);
+        byStreet.get(ic.tsid).push(ic);
+        for (const other of icons.slice(i + 1)) if (quadsOverlap(ic.quad, other.quad)) iconIcon += 1;
+        for (const l of labels) if (quadsOverlap(ic.quad, labelQuad(l.x, l.y, l.w, l.h, l.rot))) iconLabel += 1;
+        for (const g of view.hubs) if (quadsOverlap(ic.quad, goSignQuad(g, w, hh))) goSign += 1;
+        const s = shown.find((st) => (st.loadedTsid || st.tsid) === ic.tsid);
+        const padQuad = rotatedQuad(ic.mx, ic.my, ic.rot, ic.lx - 3.5, ic.ly - 3.5, ic.w + 7, ic.h + 7);
+        if (shown.some((o) => o !== s && segmentHitsQuad(o.x1, o.y1, o.x2, o.y2, padQuad))) otherStroke += 1;
+      });
+      for (const list of byStreet.values()) {
+        const st = list.find((x) => x.kind === 'store');
+        const sh = list.find((x) => x.kind === 'shrine');
+        if (st && sh && (st.ly !== sh.ly || Math.abs(st.lx - sh.lx - 18) > 2)) splitPairs += 1;
+      }
+    }
+    assert.equal(iconIcon, 0, `${iconIcon} hard icon-icon overlaps`);
+    assert.equal(iconLabel, 0, `${iconLabel} hard icon-label overlaps`);
+    assert.ok(splitPairs <= 10, `${splitPairs} split vendor+shrine pairs across 38 public hubs`);
+    assert.ok(otherStroke <= 20, `${otherStroke} icons hitting other street 7px strokes across 38 public hubs`);
+    assert.ok(goSign <= 2, `${goSign} icons hitting GO signs across 38 public hubs`);
+
+    // Shimla Mirch (hub-63) MapQuest #1437 annotated streets check.
+    const shimla = buildHubMapView(hub(63), '', STREETS);
+    const { icons: smIcons } = layoutHubMapMarks(shimla);
+    const smShown = shimla.streets.filter((s) => !s.hidden);
+    const smByStreet = new Map();
+    const annotated = new Set([
+      'Metch Morass',
+      'Clam Calumny',
+      'Lowland Slough',
+      'Somewhat Sump',
+      'Tlemcen',
+      'Heckes',
+      'Harbinger Heath',
+      'Wettish Walk',
+      'Palsa Mosch',
+      "Squatter's Quag",
+    ]);
+    for (const ic of smIcons) {
+      if (!smByStreet.has(ic.streetName)) smByStreet.set(ic.streetName, []);
+      smByStreet.get(ic.streetName).push(ic);
+      for (const g of shimla.hubs) {
+        assert.ok(!quadsOverlap(ic.quad, goSignQuad(g, shimla.mapW, shimla.mapH)), `${ic.streetName} ${ic.kind} hits ${g.label}`);
+      }
+      if (annotated.has(ic.streetName)) {
+        const s = smShown.find((st) => (st.loadedTsid || st.tsid) === ic.tsid);
+        const padQuad = rotatedQuad(ic.mx, ic.my, ic.rot, ic.lx - 3.5, ic.ly - 3.5, ic.w + 7, ic.h + 7);
+        const hit = smShown.find((o) => o !== s && segmentHitsQuad(o.x1, o.y1, o.x2, o.y2, padQuad));
+        assert.equal(hit, undefined, `${ic.streetName} ${ic.kind} hits ${hit?.name}`);
+        const cx = (ic.quad[0][0] + ic.quad[2][0]) / 2;
+        const cy = (ic.quad[0][1] + ic.quad[2][1]) / 2;
+        const dOwn = distPtSeg(cx, cy, s.x1, s.y1, s.x2, s.y2);
+        const closer = smShown.find((o) => o !== s && distPtSeg(cx, cy, o.x1, o.y1, o.x2, o.y2) < dOwn);
+        assert.equal(closer, undefined, `${ic.streetName} ${ic.kind} closer to ${closer?.name}`);
+      }
+    }
+    for (const [name, list] of smByStreet) {
+      const st = list.find((x) => x.kind === 'store');
+      const sh = list.find((x) => x.kind === 'shrine');
+      if (st && sh) {
+        assert.equal(st.ly, sh.ly, `${name} pair split across rows`);
+        assert.equal(st.lx - sh.lx, 18, `${name} pair split horizontally`);
+      }
+    }
+
+    // youAt override in layoutHubMapMarks keeps icons clear of the live player star position.
+    const customStreet = {
+      tsid: 'LY',
+      name: 'Y',
+      x1: 100,
+      y1: 200,
+      x2: 260,
+      y2: 200,
+      mx: 180,
+      my: 200,
+      current: true,
+      loaded: true,
+      store: 'Toys',
+      shrine: 'mab',
+    };
+    const { icons: youIcons } = layoutHubMapMarks({ mapW: 760, mapH: 460, streets: [customStreet], hubs: [], youAt: { x: 189, y: 215 } });
+    const starAt = boxQuad(youBox(189, 215));
+    for (const ic of youIcons) assert.ok(!quadsOverlap(ic.quad, starAt), `${ic.kind} overlaps youAt star`);
   });
 
   it('street names keep off each other and off other streets (player report 2026-11-01)', () => {
