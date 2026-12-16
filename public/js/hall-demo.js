@@ -55,7 +55,8 @@ export const HALL_DEMO_SPOTS = Object.freeze({
   machine: { tsid: 'GHALLROOM00692', x: 1222, y: 550 },
   // At the lot, whose building leads into the hall room by its left door (lane hallobby): the demo goes in from here.
   room: { tsid: 'GLI32N0F1UD114O', x: 3250, y: 914 },
-  library: { tsid: 'GA51318ODPB2UF7', x: 2240, y: 745 },
+  // #1432: beside Archimedes Acres's Bookcase / Library Annex on the flat lower-right terrace (world x 2480 -> screen 5480).
+  library: { tsid: 'GA51318ODPB2UF7', x: 5250, y: 940 },
   // Beside the group's shrine (js/group-hall-shrine.js HALL_SHRINE_SPOTS 692, world x 1300; lane hallshrine).
   shrine: { tsid: 'GA51318ODPB2UF7', x: 4130, y: 950 },
 });

@@ -28,6 +28,13 @@
    "match": "music_map"
   },
   {
+   "key": "ACTIVE",
+   "zip": "1302285781-active_30.mp3",
+   "md5": "b77aa7f99978c6e24070efd0fd9f0b8c",
+   "match": "filename",
+   "why": "blockmaker.js:1449, fuelmaker.js:1444, metalmaker.js:1550, woodworker.js:1445, inc_making.js:442: loops (999) while a making machine runs. Tiny Speck's genuine 1.59 s server loop from the 2011-04-08 _30 machine batch (same set as chassis1/2, engine1/2, plates1/2, collect_30, ready_30), replacing Daniel Simmons's 7.5 s archive.org montage blockmaker.mp3 (#1430)"
+  },
+  {
    "key": "AMBIENT_CAVERNS1",
    "zip": "1312401366-CAVERN_1.2.mp3",
    "md5": "35c671bec18cbe2caaa3799da5c5a096",
@@ -662,10 +669,10 @@
   },
   {
    "key": "COLLECT",
-   "zip": "1322173667-Collect_1.3.mp3",
-   "md5": "741471ee915e742825d9d982cf24f5f6",
+   "zip": "1302285989-collect_30.mp3",
+   "md5": "b67c20312c153a48dfcc22955f13342a",
    "match": "filename",
-   "why": "blockmaker/fuelmaker/metalmaker/woodworker.js 605/665: a machine hands over what it made (machine rooms, home machines, yard collectors)"
+   "why": "blockmaker.js:605, fuelmaker.js:605, metalmaker.js:665, woodworker.js:605: a machine hands over what it made (machine rooms, home machines, yard collectors; #1430). 1302285989-collect_30.mp3 (crisp mechanical clunk) belongs to the 2011-04-08 _30 machine batch alongside chassis1/2, engine1/2, plates1/2, active_30, and ready_30, whereas 1322173667-Collect_1.3.mp3 belongs to the 2011-11-24 Still pair (1322173657-Ready_1.1.mp3 + 1322173667-Collect_1.3.mp3) and plays as STILL_COLLECT"
   },
   {
    "key": "COMEDIAN",

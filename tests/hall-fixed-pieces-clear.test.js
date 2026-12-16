@@ -111,12 +111,11 @@ const ALLOWED = [['bookcase', 'stage']];
  * them). 694's charter 10 px further from the mansion.
  */
 /**
- * The one pair left, owed to the realtime server's data: on Archimedes Acres (692, laid by hand) the street's planner
- * puts the Community Garden's bed 5 px into the shrine's dais (69 px with the crops' room). Either one moving moves
- * what the server keeps (the bed: data/gardens.json; the shrine: data/entries.json), so it waits for a lane that
- * regenerates both. A pair listed here that no longer crowds fails, so the list only shrinks.
+ * #1432 pinned Archimedes Acres's (692) and Doon Way's (697) Community Garden bed and Mining Area
+ * rocks on flat, clear runs (and regenerated the realtime server's gardens.json and objects.json),
+ * retiring the last KNOWN crowding pair (`692: ['garden x shrine']`).
  */
-const KNOWN = Object.freeze({ 692: ['garden x shrine'] });
+const KNOWN = Object.freeze({});
 const pairKey = (a, b) => [a, b].map((w) => w.replace(/^rock\d+$/, 'rock')).sort().join(' x ');
 
 const allowed = (a, b) => (a.startsWith('rock') && b.startsWith('rock')) || ALLOWED.some(([p, q]) => (a === p && b === q) || (a === q && b === p));

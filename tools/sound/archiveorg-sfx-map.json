@@ -35,7 +35,6 @@
     { "item": "sfx", "file": "beta pickle flop.mp3", "key": "SPECIAL_ITEM_THAT_ONLY_BETA_TESTERS_GET", "why": "The Special Item That Only Beta Testers Get is the beta pickle; its bounce() announces its class key (special_item_that_only_beta_testers_get.js:300)." },
     { "item": "sfx", "file": "beta pickle gag.mp3", "key": "WILHELM_SCREAM", "why": "The same pickle's scream() announces WILHELM_SCREAM (js:447); the gag is its other sound.", "doubt": "a gag, not a scream" },
     { "item": "sfx", "file": "blender.mp3", "key": "BLENDER" },
-    { "item": "sfx", "file": "blockmaker.mp3", "key": "ACTIVE", "why": "ACTIVE loops (999) while a making machine runs: blockmaker.js:1449, fuelmaker.js:1444, metalmaker.js:1550, inc_making.js:442. No BLOCKMAKER key exists.", "doubt": "machine loop by context" },
     { "item": "sfx", "file": "bubble tuner.mp3", "key": "BUBBLE_TUNER" },
     { "item": "sfx", "file": "butterfly-sing to.mp3", "key": "BUTTERFLY_SING" },
     { "item": "sfx", "file": "button moleskin.mp3", "key": "CLICK_SUCCESS", "why": "A 0.15 s button click; CLICK_SUCCESS is the client's enabled-button click (TowerNameUI.as:181 and every dialog).", "doubt": "button name only" },
@@ -244,7 +243,7 @@
     { "item": "sfx", "file": "client loaded.mp3", "sameAs": "CLIENT_LOADED", "evidence": "envelope r 0.95 with downloads game_loaded.mp3 (already shipped)" },
     { "item": "sfx", "file": "esquibeth symbol glow.mp3", "sameAs": "WATERFALL_SYMBOL_GLOW", "evidence": "r 0.995 with the c2 file" },
     { "item": "sfx", "file": "esquibeth-rock disappears.mp3", "sameAs": "ROCKS_DISAPPEAR", "evidence": "r 0.988 with the c2 file" },
-    { "item": "sfx", "file": "still-collect.mp3", "sameAs": "COLLECT", "evidence": "r 0.978 with the c2 file 1322173667-Collect_1.3.mp3 (Sounds.zip), 11 dB louder; STILL_COLLECT plays the c2 file since 2026-11-10" },
+    { "item": "sfx", "file": "still-collect.mp3", "sameAs": "STILL_COLLECT", "evidence": "r 0.978 with the c2 file 1322173667-Collect_1.3.mp3 (Sounds.zip), 11 dB louder; STILL_COLLECT plays the c2 file since 2026-11-10" },
     { "item": "sfx", "file": "still-ready.mp3", "sameAs": "STILL_READY", "evidence": "r 0.981 with the c2 file 1322173657-Ready_1.1.mp3 (Sounds.zip), 8.4 dB louder; STILL_READY plays the c2 file since 2026-11-10" },
     { "item": "sfx", "file": "flitterbug collision.mp3", "sameAs": "FLITTERBUG_COLLISION", "evidence": "r 0.999" },
     { "item": "sfx", "file": "new quest alert.mp3", "sameAs": "QUEST_ADDED", "evidence": "r 0.974" },
@@ -287,6 +286,7 @@
     { "item": "ringtones", "file": "The Rube 30 sec.mp3", "sameAs": "RUBE_APPEARS", "evidence": "30 s cut" }
   ],
   "unmatched": [
+    { "item": "sfx", "file": "blockmaker.mp3", "why": "Daniel Simmons's 7.5 s montage (no BLOCKMAKER key exists). ACTIVE previously used it as a stand-in, and now plays Tiny Speck's genuine 1.59 s server loop 1302285781-active_30.mp3 from Sounds.zip (#1430)." },
     { "item": "sfx", "file": "canduit.mp3", "why": "No canduit/conduit key in GSJS, the client, or street events." },
     { "item": "sfx", "file": "dinosaur-fart.mp3", "why": "Dinosaur transit announces only BURP (location.js:289)." },
     { "item": "sfx", "file": "dinosaur-gulp.mp3", "why": "Dinosaur transit announces only BURP." },

@@ -1790,8 +1790,8 @@ export function mountSocialDrawer({
     const showCompose = Boolean(form) && t.compose && t.live !== false;
     compose.hidden = !showCompose;
     // After the input shows or hides: it changes the log's height, and the end is measured with it.
-    // #646: a list opens at its top and stays where you are; a log follows its newest line.
-    if (t.kind === 'buddies' && !th) log.scrollTop = log.dataset.jump ? 0 : keepTop;
+    // #646 / #1431: a list (Buddies, Chats) opens at its top and stays where you are; a log follows its newest line.
+    if ((t.kind === 'buddies' || t.kind === 'chats') && !th) log.scrollTop = log.dataset.jump ? 0 : keepTop;
     else if (atEnd || log.dataset.jump) log.scrollTop = log.scrollHeight;
     delete log.dataset.jump;
     if (input && showCompose) {
@@ -2258,10 +2258,13 @@ export function mountSocialDrawer({
   // The keyboard's own steps (the visual viewport) and the box taking focus keep it there too.
   let logAtEnd = true;
   let logSeenH = -1;
-  // #646: the Buddies tab is a list read from the top, not a log read from its end; the end-keeping above
-  // must leave it alone (hiding the chat box there makes the log taller, which fired it and jumped the list
+  // #646 / #1431: Buddies and Chats are lists read from the top, not logs read from their end; the end-keeping
+  // above must leave them alone (hiding the chat box makes the log taller, which fired it and jumped the list
   // to the bottom just after it opened at the top).
-  const listShown = () => current()?.kind === 'buddies';
+  const listShown = () => {
+    const k = current()?.kind;
+    return k === 'buddies' || k === 'chats';
+  };
   const keepLogEnd = () => {
     if (logAtEnd && !listShown()) log.scrollTop = log.scrollHeight;
   };

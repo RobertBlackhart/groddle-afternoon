@@ -20,7 +20,7 @@ import { Display, fakePixi } from './fake-scene.js';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7c882f48';
 import { HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=c0f0b4cd';
 import { floorYAt, setHallFeatures } from '../public/js/group-hall-lot.js?v=de13fe0c';
-import { LIBRARY_ANNEX, LIBRARY_ANNEX_ROOFS, LIBRARY_ROOF_PREFIX, libraryAnnexFor, libraryAnnexRoofLines, libraryAnnexX } from '../public/js/group-hall-library.js?v=0e2276ce';
+import { LIBRARY_ANNEX, LIBRARY_ANNEX_ROOFS, LIBRARY_ROOF_PREFIX, libraryAnnexBaseY, libraryAnnexFor, libraryAnnexRoofLines, libraryAnnexX } from '../public/js/group-hall-library.js?v=0e2276ce';
 import { isSolidFromBelow, isStandable, isSteepSide, platformsScreen } from '../public/js/street-model.js?v=dd61bc83';
 import { roofUnder } from '../public/js/rooftop.js?v=b2264ed0';
 import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=1e864828';
@@ -44,7 +44,7 @@ function hallScene(job, state) {
   const place = HALL_BOOK_PLACES[job].bookcase;
   const look = libraryAnnexFor(job, state);
   const x = libraryAnnexX(place.x - B.l);
-  const y = floorYAt(base, x, place.y - B.t);
+  const y = libraryAnnexBaseY(base, x, place.y - B.t, look.w);
   const roofs = libraryAnnexRoofLines(look, { x, y });
   return { look, x, y, base, roofs, scene: { platforms: [...base, ...roofs], barriers: street.barriers || [], bounds: B } };
 }
@@ -203,7 +203,7 @@ describe('the lines are in the hall street\'s lines only while the Annex stands 
     tick();
     const annex = engine.entityLayer.children.find((c) => c.label === 'hall-library-annex');
     assert.deepEqual(ours(), libraryAnnexRoofLines(LIBRARY_ANNEX.meadow, { x: annex.x, y: annex.y }), 'Archimedes Acres\'s Meadow Annex: only its roof, the stage\'s taken out');
-    assert.equal(annex.y, stage.y, 'standing on the street\'s floor, not on its own roof');
+    assert.ok(Math.abs(annex.y - stage.y) <= 1, 'standing on the street\'s floor, not on its own roof');
     assert.equal(engine.platforms.length, base.length + ours().length, 'the street\'s own lines untouched');
     // Its door and the way in are used from the street's floor; the Bookcase's spot too.
     const door = targets.find((t) => t.classId === 'hall_library_annex_door');
@@ -232,7 +232,7 @@ describe('the lines are in the hall street\'s lines only while the Annex stands 
     const bookcase = engine.entityLayer.children.find((c) => c.label === 'hall-bookcase');
     const stage = engine.entityLayer.children.find((c) => c.label === 'hall-library-stage');
     assert.ok(bookcase && stage);
-    assert.equal(bookcase.y, stage.y, 'on the street\'s floor');
+    assert.ok(stage.y >= bookcase.y && stage.y - bookcase.y <= 5, 'seated cleanly on the street\'s floor across its footprint');
     assert.ok(targets.some((t) => t.classId === 'hall_bookcase'));
     assert.ok(ours().length > 0);
   });

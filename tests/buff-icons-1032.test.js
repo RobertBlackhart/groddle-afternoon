@@ -17,7 +17,8 @@ const iconUrl = (row) => {
   if (row?.iconUrl) return row.iconUrl;
   const item = row?.sourceItem || row?.def?.itemClass;
   if (item) return `assets/sprites/icons/${item}.webp`;
-  return row?.def?.isDebuff ? 'assets/ui/buff-debuff.svg' : 'assets/sprites/icons/apple.webp';
+  const id = row?.classTsid || row?.def?.classTsid || row?.id;
+  return (row?.def?.isDebuff || id === 'buff_hungover') ? 'assets/ui/buff-debuff.svg' : 'assets/ui/buff-none.svg';
 };
 
 before(async () => {
@@ -31,6 +32,24 @@ describe('#1032 buff chip icons', () => {
     assert.match(body, /if \(row\?\.iconUrl\) return row\.iconUrl;/);
     assert.match(body, /const item = row\?\.sourceItem \|\| row\?\.def\?\.itemClass;/);
     assert.match(body, /if \(item\) return `assets\/sprites\/icons\/\$\{item\}\.webp`;/);
+    assert.match(body, /buff_hungover/);
+    assert.match(body, /assets\/ui\/buff-none\.svg/);
+    assert.doesNotMatch(body, /apple\.webp/);
+  });
+
+  it('#1435: Hungover shows the debuff icon and no icon-less buff falls back to apple.webp', () => {
+    const res = applyBuff(createBuffState(), 'buff_hungover', { energy: 84, mood: 50 }, Date.now());
+    assert.ok(res.ok);
+    assert.equal(iconUrl(res.buff), 'assets/ui/buff-debuff.svg');
+    assert.notEqual(iconUrl(res.buff), 'assets/sprites/icons/apple.webp');
+    assert.ok(existsSync(join(PUBLIC, 'assets/ui/buff-debuff.svg')));
+    assert.ok(existsSync(join(PUBLIC, 'assets/ui/buff-none.svg')));
+    for (const [id, def] of Object.entries(getBuffCatalog())) {
+      if (def.itemClass) continue;
+      const applied = applyBuff(createBuffState(), id, { energy: 100, mood: 100 }, Date.now());
+      if (!applied.ok) continue;
+      assert.notEqual(iconUrl(applied.buff), 'assets/sprites/icons/apple.webp', `${id} must not fall back to apple.webp`);
+    }
   });
 
   it('A too-guilty mind (the third tree poisoning, tree-death-feature) shows the Tree Poison icon', () => {

@@ -115,6 +115,7 @@ import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=aaa177fd';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=1969944b';
 import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=85923840';
 import { loadStreetData } from '../street-loader.js?v=058d1dc0';
+import { platformsScreen } from '../street-model.js?v=dd61bc83';
 import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=0e2276ce';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=c0f0b4cd';
 import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=f7e392f6';
@@ -837,7 +838,11 @@ async function libraryFront(engine, job) {
   if (!hall || !place) return null;
   try {
     const data = await loadStreetData(hall.tsid);
-    const spot = libraryFrontSpot({ x: place.x - (Number(data?.bounds?.l) || 0), y: place.y - (Number(data?.bounds?.t) || 0) }, libraryAnnexFor(job, 'built'));
+    const spot = libraryFrontSpot(
+      { x: place.x - (Number(data?.bounds?.l) || 0), y: place.y - (Number(data?.bounds?.t) || 0) },
+      libraryAnnexFor(job, 'built'),
+      platformsScreen(data),
+    );
     return spot ? { tsid: hall.tsid, ...spot } : null;
   } catch {
     return null;

@@ -64,7 +64,9 @@ export function soundForVerb(classId, verbId, result = {}) {
   }
   if (cls === 'npc_chicken') {
     if (verb === 'squeeze') return 'CHICKEN_SQUEEZED';
-    return 'HAPPY_CHICKEN';
+    if (verb === 'butter_up') return 'HAPPY_CHICKEN';
+    if (verb === 'talk_to' || verb === 'incubate') return 'CLICK_SUCCESS';
+    return null;
   }
   if (cls === 'npc_butterfly') {
     // npc_butterfly.js:813 massages with the Lotion as the tool, so the skill package played BUTTERFLY_LOTION

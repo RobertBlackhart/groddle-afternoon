@@ -5343,12 +5343,13 @@ function cultivationAt(x) {
   return best?.item || null;
 }
 
-function nearestCultivation(engine, kinds) {
+function nearestCultivation(engine, kinds, filter = null) {
   const px = engine.player?.x ?? 0;
   let best = null;
   const st = activeCult();
   for (const item of liveItems(st.items)) {
     if (!kinds.includes(cultivationDef(item.protoClass)?.kind)) continue;
+    if (filter && !filter(item)) continue;
     const d = Math.abs(cultivationWorldX(item, st) - px);
     if (!best || d < best.d) best = { item, d };
   }
@@ -12623,6 +12624,12 @@ export function patchItemForPlot(items, plotKey) {
   return livePatchSlots(items || []).find((row) => row.key === plotKey)?.item || null;
 }
 
+/** #1429: the live Garden whose saved garden state is `garden`, or null. */
+export function gardenItemFor(st, garden) {
+  if (!st || !garden) return null;
+  return liveItems(st.items || []).find((row) => st.gardens?.[row.id] === garden) || null;
+}
+
 function wearFromEvent(engine, counter, detail = null) {
   if (!scene || !inYard()) return;
   if (detail?.plotKey) {
@@ -12631,12 +12638,19 @@ function wearFromEvent(engine, counter, detail = null) {
     if (item) wearItem(engine, item.id, n);
     return;
   }
+  if (/^(garden_harvest|herb_harvest):/.test(counter)) {
+    const isHerb = counter.startsWith('herb_harvest:');
+    // #1429: wear only the exact harvested garden; if detail.garden is not on this yard, wear nothing.
+    const item = detail?.garden
+      ? gardenItemFor(activeCult(), detail.garden)
+      : nearestCultivation(engine, ['garden'], (it) => (cultivationDef(it.protoClass)?.gardenType === 'herb') === isHerb);
+    if (item) wearItem(engine, item.id, 1);
+    return;
+  }
   let kinds = null;
   // G778 (#360): a rock wears once each time it is mined out, not each swing (include/mining.js
   // 388-389: addWear only when chunks_remaining reaches 0; game.js emits rocks_depleted then).
   if (/^rocks_depleted:rock_[a-z]+_\d+$/.test(counter)) kinds = ['rock'];
-
-  else if (/^(garden_harvest|herb_harvest):/.test(counter)) kinds = ['garden'];
   if (!kinds) return;
   const item = nearestCultivation(engine, kinds);
   if (!item) return;

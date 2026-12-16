@@ -13355,8 +13355,10 @@ function runVerbFinish(target, verbId) {
     // Ticket 68: a plot planted, watered, cleared or picked by hand counts like include/garden.js
     // (Tater 'n' Mater, Shucks To Be You, the garden badges), at home, on a street, solo or online.
     if (result.gardenPlot) {
+      // #1429: pass the exact garden so home wear hits only the garden picked, never an adjacent one.
+      const gardenDetail = { garden: result.gardenTarget?.state?.garden || target?.state?.garden };
       for (const row of gardenPlotEvents(result.gardenPlot, currentStreet?.tsid || 'street')) {
-        announceAchievementUpdates(applyAchievementProgress(achieveState, row.event, row.amount, pc));
+        announceAchievementUpdates(applyAchievementProgress(achieveState, row.event, row.amount, pc, gardenDetail));
       }
       // include/garden.js 501: a plot's Super Harvest shows the rainbow too (G953 found it missing).
       const plot = result.gardenPlot;
@@ -36003,14 +36005,16 @@ function renderBuffsPanel() {
 
 /**
  * A buff's tray icon: its item, else the client's white bang for a debuff
- * with no item_class (BuffUI.as setIcon 156-171: Pooped, Super Pooped), else an apple.
+ * with no item_class (BuffUI.as setIcon 156-171: Pooped, Super Pooped; #1435: Hungover),
+ * else transparent none (BuffUI.as).
  */
 function buffIconUrl(row) {
   // A system that draws its own tray icon (Ancestral Nostalgia: none, as BuffUI.as shows it).
   if (row?.iconUrl) return row.iconUrl;
   const item = row?.sourceItem || row?.def?.itemClass;
   if (item) return `assets/sprites/icons/${item}.webp`;
-  return row?.def?.isDebuff ? 'assets/ui/buff-debuff.svg' : 'assets/sprites/icons/apple.webp';
+  const id = row?.classTsid || row?.def?.classTsid || row?.id;
+  return (row?.def?.isDebuff || id === 'buff_hungover') ? 'assets/ui/buff-debuff.svg' : 'assets/ui/buff-none.svg';
 }
 
 function renderBuffStrip() {
@@ -36041,7 +36045,7 @@ function renderBuffStrip() {
     const chipRemaining = formatBuffRemaining(row, now, { compact: compactStrip });
     chip.setAttribute('aria-label', `${row.def.name}, ${fullRemaining}`);
     chip.innerHTML = `<img src="${escapeHtml(buffIconUrl(row))}" alt="" /><span>${escapeHtml(chipRemaining)}</span>`;
-    // #1032: a missing icon falls back to the tray's own default (the bang or the apple), never a blank chip.
+    // #1032: a missing icon falls back to the tray's own default (the bang or none), never a broken image.
     const chipImg = chip.querySelector('img');
     if (chipImg) chipImg.onerror = () => {
       chipImg.onerror = null;
@@ -39891,7 +39895,8 @@ function runGardenPlotAction(key, action) {
   // include/garden.js counters (ticket 68: the same ones the plot menus send).
   const plotTarget = gardens.find((t) => t.state?.garden === activeGarden);
   const plotEvents = gardenPlotEvents({ verb: action, gardenType: activeGarden.gardenType, home: Boolean(plotTarget?.state?.detached), seedId: r.seedId, cropId: r.cropId, count: r.count, baseCount: r.baseCount, superHarvest: r.superHarvest }, currentStreet?.tsid || 'street');
-  for (const row of plotEvents) announceAchievementUpdates(applyAchievementProgress(achieveState, row.event, row.amount, pc));
+  const gardenDetail = { garden: activeGarden };
+  for (const row of plotEvents) announceAchievementUpdates(applyAchievementProgress(achieveState, row.event, row.amount, pc, gardenDetail));
   if (r.effects) {
     pushActivity({
       base: r.msgs?.[0] || 'You tended a plot',

@@ -22,7 +22,6 @@
 
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { textureFromUrl } from '../textures.js?v=06e21c1e';
-import { floorYAt } from '../group-hall-lot.js?v=de13fe0c';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { dametimeParts } from '../game-day.js?v=3dd2317b';
@@ -51,6 +50,7 @@ import {
   bookcaseStands,
   cleanBayName,
   LIBRARY_ROOF_PREFIX,
+  libraryAnnexBaseY,
   libraryAnnexFor,
   libraryAnnexRoofLines,
   libraryAnnexX,
@@ -144,7 +144,7 @@ function drawStreet(engine, job, state, bounds) {
   }
   // The places are the street's world px; the game draws in screen space (x - bounds.l, y - bounds.t).
   const x = libraryAnnexX(place.x - (Number(bounds?.l) || 0));
-  const y = floorYAt(engine.platforms, x, place.y - (Number(bounds?.t) || 0));
+  const y = libraryAnnexBaseY(engine.platforms, x, place.y - (Number(bounds?.t) || 0), look.w);
   const root = new PIXI.Container();
   root.label = state === 'built' ? 'hall-library-annex' : 'hall-library-stage';
   // The @2x file draws at its 1x size (js/textures.js reads the resolution from the name).

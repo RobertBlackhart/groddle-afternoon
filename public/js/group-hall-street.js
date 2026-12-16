@@ -74,6 +74,15 @@ export const HALL_LAYOUT = Object.freeze({
   ladder: Object.freeze({ dx: 185, w: 50, h: 350 }),
   /** The ground art the hut stands in front of (it draws after them; the plants after it). */
   behind: /^mound_dirt|^evenground/,
+  /** #1432: pinned Community Garden bed (flat sunny lower-center meadow, clear of the shrine at 1300 and rocks). */
+  garden: Object.freeze({ ...HALL_GARDEN_BED, x: 880, y: -39 }),
+  /** #1432: pinned Mining Area rocks (flat lower-left meadow, 180 px apart, clear of signpost, request board and garden). */
+  rocks: Object.freeze([
+    Object.freeze({ x: -2400, y: -32, shape: 1 }),
+    Object.freeze({ x: -2220, y: -33, shape: 2 }),
+    Object.freeze({ x: -2040, y: -47, shape: 1 }),
+    Object.freeze({ x: -1860, y: -47, shape: 1 }),
+  ]),
 });
 
 /**
@@ -102,6 +111,15 @@ export const DOON_LAYOUT = Object.freeze({
   ladder: HALL_LAYOUT.ladder,
   /** The ground strips and the back bank's bushes behind the hut. */
   behind: /^dirt_platform|^bush_3/,
+  /** #1432: pinned Community Garden bed (wide tree-free upper-left clearing, clear of shrine and rocks). */
+  garden: Object.freeze({ ...HALL_GARDEN_BED, x: -2050, y: -244 }),
+  /** #1432: pinned Mining Area rocks (tree-free clearings on the slope and right meadow, >= 170 px apart, clear of garden and shrine). */
+  rocks: Object.freeze([
+    Object.freeze({ x: -1180, y: -187, shape: 1 }),
+    Object.freeze({ x: -720, y: -137, shape: 2 }),
+    Object.freeze({ x: -550, y: -127, shape: 1 }),
+    Object.freeze({ x: 2850, y: -33, shape: 1 }),
+  ]),
 });
 
 /**
@@ -366,7 +384,7 @@ export function hallStreetEcology(tsid, counts = {}, shrine = null) {
     counts: { ...counts },
     quoins: 0,
     reconstructed: true,
-    // A template hall's places for its upgrades (js/group-hall-template.js): the bed and the rocks stand there, not where the planner would put them.
+    // Every hall pins its upgrades' places (js/group-hall-street.js hallUpgradePins): the bed and rocks stand there even when a Shrine activates.
     ...(pins && counts?.garden ? { gardenBeds: pins.gardenBeds } : {}),
     ...(pins && rocks ? { rockSpots: pins.rockSpots } : {}),
     // The group's shrine (stage 2A, js/group-hall-shrine.js): its Giant and its spot, once the members chose one.
@@ -377,9 +395,9 @@ export function hallStreetEcology(tsid, counts = {}, shrine = null) {
 const STREET_BOUNDS = Object.freeze({ l: -3000, t: -1000 });
 
 /**
- * A template hall's upgrade places in street px (screen space, as measured spots are): its garden
+ * A hall's pinned upgrade places in street px (screen space, as measured spots are): its garden
  * bed { x, y, cols, rows, gardenType, style } and its rocks [x, y, shape] in the Mining Area's order
- * (two Metal, a Dullite, a Beryl). null for a hall laid by hand (the planner places those).
+ * (two Metal, a Dullite, a Beryl). Defined for all 10 Group Halls (including 692 and 697, #1432).
  */
 export function hallUpgradePins(job) {
   const layout = HALL_STREET_JOBS[String(job || '')]?.layout;

@@ -250,10 +250,11 @@ function applyPour(engine, { potionClass, seedId, target, copy }, { use = null }
     fertilize: 'garden_plots_fertilized',
   }[potion.action];
   const n = potion.action === 'water' ? changed.filter(([k]) => !before[k].wet && ['seeds', 'shoots'].includes(before[k].state)).length : res.count;
-  if (n) engine.achievement?.(`${counter}:${label}`, n);
+  const gardenDetail = { garden };
+  if (n) engine.achievement?.(`${counter}:${label}`, n, gardenDetail);
   engine.achievement?.(`potions_used:${potionClass}`, 1);
   for (const [cropId, qty] of Object.entries(res.items || {})) {
-    engine.achievement?.(`${garden.gardenType === 'herb' ? 'herb_harvest' : 'garden_harvest'}:${cropId}`, qty);
+    engine.achievement?.(`${garden.gardenType === 'herb' ? 'herb_harvest' : 'garden_harvest'}:${cropId}`, qty, gardenDetail);
     // master_garden.js 599: onions_harvested (A Beltful of Onions), the bonus included.
     if (cropId === 'onion') engine.achievement?.('onions_harvested', qty);
   }

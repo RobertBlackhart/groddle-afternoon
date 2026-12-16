@@ -683,13 +683,15 @@ function createSession(engine, client) {
     const fx = document.getElementById('screen-transition');
     if (!fx || quiet) setup();
     else {
+      const polType = room === 'street' ? 'exterior' : room === 'tower' ? 'tower' : 'interior';
+      const customName = room === 'tower' ? String(tower?.name || '').trim() : '';
       await runStreetTransition(fx, {
         fromLabel: from.label,
         fromHub: from.hub,
         toLabel: label,
         toHub: 'Homes',
         // `through`: a Quarter lot's front or an apartment door the visit came by (features/quarter-feature.js).
-        pol: { type: room === 'street' ? 'exterior' : 'interior', ownerName: visit.name, ...(seen ? { visit: seen } : {}), ...(through ? { door: through } : {}) },
+        pol: { type: polType, ownerName: visit.name, ...(customName ? { customName } : {}), ...(seen ? { visit: seen } : {}), ...(through ? { door: through } : {}) },
         onMid: setup,
       });
     }

@@ -385,9 +385,9 @@ describe('the Bookcase and the charter wall on a hall\'s street (js/group-hall-b
     feature.onStreetEnter(s, solo);
     assert.deepEqual(feature._state().job, '692');
     assert.deepEqual(solo.targets.map((t) => t.classId), ['hall_bookcase', 'hall_charter_wall']);
-    // Archimedes Acres's Bookcase at 440 since the angled Annex (art job 31: clear of the mansion; it stood at 80).
-    assert.equal(solo.data.hallBooksAt, `440,${Math.round(floorYAt(s.platforms, 440, -193))}|-900,${Math.round(floorYAt(s.platforms, -900, -258))}`);
-    assert.deepEqual(solo.targets.map((t) => [t.sprite.x, Math.round(t.sprite.y)]), [[3440, Math.round(floorYAt(screen, 3440, 807))], [2100, Math.round(floorYAt(screen, 2100, 742))]]);
+    // #1432: Archimedes Acres's Bookcase relocated off the sloping dirt cliff rim (440) onto the flat lower-right meadow (2480).
+    assert.equal(solo.data.hallBooksAt, `2480,${Math.round(floorYAt(s.platforms, 2480, -55))}|-900,${Math.round(floorYAt(s.platforms, -900, -258))}`);
+    assert.deepEqual(solo.targets.map((t) => [t.sprite.x, Math.round(t.sprite.y)]), [[5480, Math.round(floorYAt(screen, 5480, 945))], [2100, Math.round(floorYAt(screen, 2100, 742))]]);
     feature.runVerb(solo.targets[0], 'browse', solo);
     assert.deepEqual(solo.log, [HALL_BOOKS_TEXT.solo]);
     feature.onStreetClear(solo);

@@ -122,6 +122,7 @@ import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=6cfeac34';
 import { hallStreetEcology, hallStreetJob } from '../public/js/group-hall-street.js?v=7c882f48';
 import { HALL_UPGRADES, hallStreetAt, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=1969944b';
 import { partyEcologyEntry, partyExitSignpost, partySpaceForStreet } from '../public/js/party-spaces.js?v=b3a31fcf';
+import { applyStreetFixes } from '../public/js/street-fixes.js?v=b6764a40';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');
@@ -437,10 +438,13 @@ export function hallUpgradeLayouts(data) {
  * elsewhere on the server (R43). Where the way back leads does not move the post: any will do.
  */
 export function plannedStreet(data) {
-  const space = partySpaceForStreet(data?.tsid);
-  if (!space) return data;
+  if (!data) return data;
+  const fixed = structuredClone(data);
+  applyStreetFixes(fixed);
+  const space = partySpaceForStreet(fixed.tsid);
+  if (!space) return fixed;
   const exit = partyExitSignpost(space.id, { tsid: STREET_INDEX.default, x: 0, y: 0 });
-  return { ...data, signposts: exit ? [exit] : [] };
+  return { ...fixed, signposts: exit ? [exit] : [] };
 }
 
 async function main() {

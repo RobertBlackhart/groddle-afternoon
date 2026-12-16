@@ -18,6 +18,7 @@
  */
 
 import { HALL_STREET_JOBS } from './group-hall-street.js?v=7c882f48';
+import { floorYAt } from './group-hall-lot.js?v=de13fe0c';
 import { hallArt } from './group-hall-upgrades.js?v=1969944b';
 import { LIBRARY_KIT } from './group-hall-furniture.js?v=b729949d';
 import { createHomeDecorState, furnitureSize, placeFurniture, frontSink, restY } from './home-decor.js?v=1f0c3bcd';
@@ -244,10 +245,36 @@ export const bookcaseStands = (state) => state !== 'built';
  */
 export const libraryAnnexX = (bookcaseX) => Math.round(Number(bookcaseX) || 0);
 
+/**
+ * PURE (#1432): the lowest (largest y) walk-line height across a Library Annex or build stage's
+ * foundation footprint `[x - width / 2 + inset, ..., x + width / 2 - inset]` (5 samples), so no
+ * corner levitates above sloped terrain. Ignores the Annex's own roof lines so re-seating never
+ * snaps onto its roof, and falls back to `floorYAt(platforms, x, nearY)` when `width <= 0` or
+ * `platforms` is empty.
+ */
+export function libraryAnnexBaseY(platforms, x, nearY, width = 0, inset = 24) {
+  const cx = Number(x) || 0;
+  const ny = Number(nearY) || 0;
+  if (!Array.isArray(platforms) || !platforms.length) return ny;
+  const ground = platforms.filter((p) => !String(p?.id || '').startsWith(LIBRARY_ROOF_PREFIX));
+  const center = floorYAt(ground, cx, ny);
+  const half = Math.max(0, (Number(width) || 0) / 2 - Math.max(0, Number(inset) || 0));
+  if (!(half > 0)) return center;
+  const l1 = floorYAt(ground, cx - half * 0.5, center);
+  const l2 = floorYAt(ground, cx - half, l1);
+  const r1 = floorYAt(ground, cx + half * 0.5, center);
+  const r2 = floorYAt(ground, cx + half, r1);
+  return Math.max(center, l1, l2, r1, r2);
+}
+
 /** PURE: where you come out of the Library (screen px on the hall street): in front of the annex's door. */
-export function libraryFrontSpot(bookcase, look = LIBRARY_ANNEX.forest) {
+export function libraryFrontSpot(bookcase, look = LIBRARY_ANNEX.forest, platforms = null) {
   if (!bookcase || !Number.isFinite(Number(bookcase.x))) return null;
-  return { x: Math.round(Number(bookcase.x) + look.door.dx), y: Math.round(Number(bookcase.y) || 0) };
+  const nearY = Number(bookcase.y) || 0;
+  const y = Array.isArray(platforms) && platforms.length
+    ? libraryAnnexBaseY(platforms, Number(bookcase.x), nearY, look.w)
+    : nearY;
+  return { x: Math.round(Number(bookcase.x) + look.door.dx), y: Math.round(y) };
 }
 
 /** A bay's name as the site keeps it (HallLibrary::bayName, before its word filter): one short line. */

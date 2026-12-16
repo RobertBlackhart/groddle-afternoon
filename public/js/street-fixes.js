@@ -5,9 +5,10 @@
  * a re-import changes nothing here) and listed with what the source has, what was changed and who
  * asked.
  *
- * A fix adds decos to a street's middleground and/or patches ladders on the street when it loads
- * (features/street-fixes-feature.js prepareStreet). Rows are in the street file's own space: x the
- * deco's middle, y its bottom edge, as every deco row.
+ * A fix adds decos to a street's middleground, patches ladders, and/or adds standable bridge
+ * platforms on the street when it loads (features/street-fixes-feature.js prepareStreet). Rows are
+ * in the street file's own world space: x the deco's middle, y its bottom edge, and platform
+ * endpoints x1/y1..x2/y2 in world px.
  *
  * The missing steps of loose-piece ladders on every street (#381, G826) are found and written by
  * tools/ladder-gaps.mjs into js/ladder-gap-fixes.js; this table keeps the fixes made by hand.
@@ -39,6 +40,19 @@ export const STREET_FIXES = Object.freeze({
       Object.freeze({ id: 'ladder_1332910180960', h: 256 }),
     ]),
   }),
+
+  // Mucid Memes (live report #1434): two narrow gaps between the three eastern bog-island platforms
+  // (_pl1295473029366 right end 2240,-92 -> _pl1295473034541 left end 2307,-113, and _pl1295473034541
+  // right end 2654,-90 -> _pl1295473037891 left end 2735,-114) had no connecting platform, causing
+  // players walking across the bog islands to drop to the street floor (y = 1000) behind foreground
+  // bog grass. Bridge both gaps with gentle standable segments connecting the exact endpoints.
+  GTJ11TPQUMO197U: Object.freeze({
+    why: 'two narrow bog-island platform gaps dropped players to y = 1000 behind foreground bog grass',
+    platforms: Object.freeze([
+      Object.freeze({ id: 'fix_1434_gap_1', x1: 2240, y1: -92, x2: 2307, y2: -113, pc_perm: -1, item_perm: -1 }),
+      Object.freeze({ id: 'fix_1434_gap_2', x1: 2654, y1: -90, x2: 2735, y2: -114, pc_perm: -1, item_perm: -1 }),
+    ]),
+  }),
 });
 
 /** The fix for a street (by its G tsid), or null. */
@@ -58,9 +72,15 @@ export function streetFixLadders(tsid) {
   return [...(STREET_FIXES[key]?.ladders || [])];
 }
 
+/** Every bridge/supplemental platform a street's hand fix adds. */
+export function streetFixPlatforms(tsid) {
+  const key = String(tsid || '');
+  return [...(STREET_FIXES[key]?.platforms || [])];
+}
+
 /**
- * Add a street's fixes to its middleground and patch any listed ladders, once (idempotent).
- * Returns how many fixes (decos added + ladders patched) were applied.
+ * Add a street's fixes to its middleground, patch any listed ladders, and add any listed
+ * platforms, once (idempotent). Returns how many fixes (decos + ladders + platforms) were applied.
  */
 export function applyStreetFixes(street) {
   if (!street || typeof street !== 'object') return 0;
@@ -89,6 +109,14 @@ export function applyStreetFixes(street) {
         }
       }
       if (changed) applied += 1;
+    }
+  }
+  const platforms = streetFixPlatforms(street.tsid);
+  if (platforms.length && Array.isArray(street.platforms)) {
+    for (const plat of platforms) {
+      if (street.platforms.some((p) => p && p.id === plat.id)) continue;
+      street.platforms.push({ ...plat });
+      applied += 1;
     }
   }
   return applied;

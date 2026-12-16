@@ -1792,7 +1792,8 @@ function watchIncubations(engine) {
       const res = hatchIncubation(target.state, engine.inv, { upgrades: engine.pc.imaginationUpgrades || [], rng: Math.random });
       if (!res.ok) continue;
       engine.say(target, res.bubble, 4000);
-      engine.playSound('HAPPY_CHICKEN', { volume: 0.6 });
+      // npc_chicken.js only plays HAPPY_CHICKEN on butter_up (195), never on incubation hatch.
+      engine.playSound('ITEM_PICKUP', { volume: 0.45 });
       engine.floatText(engine.player.x, engine.player.y - 100, `+${res.count} ${itemLabel(res.itemClass, res.count)}`, 0x7dcea0);
       engine.pushActivity(`The Chicken hatched your ${itemLabel(res.egg)}: +${res.count} ${itemLabel(res.itemClass, res.count)}.`);
       if (res.count > 1) engine.pushActivity(INCUBATION.twinLine);
@@ -2927,6 +2928,11 @@ export const animalHusbandryFeature = {
   _advanceHomes(engine) {
     claimSharedHomeStacks(engine);
     advanceYardNow(engine);
+  },
+
+  /** Tests: run one incubation check now. */
+  _watchIncubations(engine) {
+    watchIncubations(engine);
   },
 
   /** QA / tests. */

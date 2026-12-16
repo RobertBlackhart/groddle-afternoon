@@ -106,11 +106,11 @@ describe('the Still\'s sounds', () => {
 
   it('the Still\'s collect and ready keys play the server\'s own takes, not the archive.org copies', () => {
     for (const [key, target, zip, sha] of [
-      ['STILL_COLLECT', 'COLLECT', '1322173667-Collect_1.3.mp3', 'c699227f04c1cd1f'],
+      ['STILL_COLLECT', null, '1322173667-Collect_1.3.mp3', 'c699227f04c1cd1f'],
       ['STILL_READY', null, '1322173657-Ready_1.1.mp3', '6eed2b3d673052cf'],
     ]) {
-      // Its own file again, now the server's bytes. Collect is the same bytes as the machines' key plays;
-      // the ready chime is the Still's alone (the machines play their own set's file).
+      // Each Still key plays its own 2011-11-24 server take, distinct from the 2011-04-08 _30 machine batch
+      // (COLLECT and READY).
       assert.equal(SOUND_ALIASES[key], undefined, key);
       assert.equal(SOUND_FILES[key], `assets/audio/sfx/${key}.mp3`, key);
       assert.equal(resolveSound(key).file, `assets/audio/sfx/${key}.mp3`);
@@ -119,18 +119,21 @@ describe('the Still\'s sounds', () => {
       assert.equal(catalog[key].zipMatch, 'same-take', key);
       assert.match(catalog[key].why, /this take, [\d.]+ dB louder \(r 0\.9\d+\)/, key);
       assert.ok(sha256(SOUND_FILES[key]).startsWith(sha), `${key} sha256`);
-      if (target) {
-        assert.equal(sha256(SOUND_FILES[key]), sha256(SOUND_FILES[target]), `${key} and ${target}`);
-        assert.equal(zipMap.files.find((r) => r.key === key).md5, zipMap.files.find((r) => r.key === target).md5);
-      } else {
-        assert.notEqual(sha256(SOUND_FILES[key]), sha256(SOUND_FILES.READY));
-      }
+      const machineKey = key === 'STILL_COLLECT' ? 'COLLECT' : 'READY';
+      assert.notEqual(sha256(SOUND_FILES[key]), sha256(SOUND_FILES[machineKey]), `${key} vs ${machineKey}`);
       // The archive.org copy is accounted for as a duplicate of the server's file.
       assert.ok(!archiveMap.files.some((f) => f.key === key), `${key} is still an archive.org install`);
       const dup = archiveMap.duplicates.find((f) => f.sameAs === (target || key) && /^still-/.test(f.file));
       assert.ok(dup, `${key}: no duplicate row`);
       assert.match(dup.evidence, /r 0\.9\d+ with the c2 file/);
     }
+    // #1430: machines play their own 2011-04-08 _30 batch files for COLLECT and ACTIVE.
+    assert.equal(catalog.COLLECT.origin, 'sounds-zip');
+    assert.equal(catalog.COLLECT.zipFile, '1302285989-collect_30.mp3');
+    assert.ok(sha256(SOUND_FILES.COLLECT).startsWith('df8da8d18c3a1bf1'), 'COLLECT sha256');
+    assert.equal(catalog.ACTIVE.origin, 'sounds-zip');
+    assert.equal(catalog.ACTIVE.zipFile, '1302285781-active_30.mp3');
+    assert.ok(sha256(SOUND_FILES.ACTIVE).startsWith('8ed34dd98458d8c6'), 'ACTIVE sha256');
   });
 
   it('a working Still knows when it will stop: out of grain, or full', () => {
