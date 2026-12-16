@@ -21,7 +21,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { GIFT_BOX, GIFT_WRAPPED, boxStack, giftTag, stackBox } from '../public/js/gifts.js?v=98c5f671';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=fc6c6bba';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=1571fbe6';
 import { createDroppedItemState, placeWholeStack, takeDroppedRecord, parseDroppedItemState, serializeDroppedItemState } from '../public/js/world-items.js?v=b4448608';
 import { wholeStack } from '../public/js/whole-stack.js?v=48366484';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
@@ -29,6 +29,8 @@ import { HAS_PHP, PHP } from './php.js';
 import { page } from './social-fake-dom.js';
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=a93cc3f0';
 import { DISPLAY_TEXT, displayRefusal } from '../public/js/home-decor.js?v=fbe0b69f';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=0b0dc613';
+import { packPickupFull, packPickupRoom } from '../public/js/pickup-room.js?v=ca9d13b8';
 
 // #1094: the gifts session needs a page (gifts-feature ensure), or its tick never runs and a check of
 // it tests nothing.
@@ -134,6 +136,69 @@ describe('#1073: a wrapped Gift Box goes down and comes back up wrapped', () => 
     assert.deepEqual(displayRefusal({ classTsid: 'bag_furniture_sdb' }, GIFT_WRAPPED, {}), { reason: 'bad_item', msg: DISPLAY_TEXT.badItem });
     const src = read('public/js/features/home-storage-feature.js');
     assert.doesNotMatch(src.slice(src.indexOf('function metaOf'), src.indexOf('const isTool')), /GIFT_WRAPPED/);
+  });
+});
+
+describe('#1412: dropped wrapped Gift Box pickup room and subtitle', () => {
+  const stack = boxStack(BOX);
+  const droppedTarget = {
+    classId: 'dropped_item',
+    worldItemId: 'world-item-gift-1412',
+    state: {
+      id: 'world-item-gift-1412',
+      classTsid: GIFT_WRAPPED,
+      count: 1,
+      contents: stack.contents,
+      tags: stack.tags,
+    },
+  };
+  const baseVerbs = [{ id: 'pickup', label: 'pick up', enabled: true, reason: '' }];
+
+  function bagsEngine(inv) {
+    bagsFeature.restore(null);
+    const engine = {
+      inv,
+      query(name, ...args) {
+        if (typeof bagsFeature[name] === 'function') return bagsFeature[name](...args);
+        return null;
+      },
+    };
+    return engine;
+  }
+
+  it('bagsFeature.decorateVerbs keeps Pick up enabled with 14 bags + 2 free main-pack slots', () => {
+    const engine = bagsEngine({ bag_generic_gray: 14 });
+    const decorated = bagsFeature.decorateVerbs(droppedTarget, baseVerbs, engine);
+    const pickup = (decorated || baseVerbs).find((v) => v.id === 'pickup');
+    assert.equal(pickup.enabled, true);
+  });
+
+  it('bagsFeature.decorateVerbs disables Pick up with Gift Box main-pack message when 16 bags fill the bar', () => {
+    const engine = bagsEngine({ bag_generic_gray: 16 });
+    const decorated = bagsFeature.decorateVerbs(droppedTarget, baseVerbs, engine);
+    assert.ok(decorated, 'expected verbs to be decorated when main pack is full');
+    const pickup = decorated.find((v) => v.id === 'pickup');
+    assert.equal(pickup.enabled, false);
+    assert.equal(pickup.reason, "Gift Boxes can't go inside bags. Free a slot in your main pack bar.");
+  });
+
+  it('packPickupRoom / packPickupFull allow wrapped Gift Box with contents when a main-pack slot is free and refuse when full', () => {
+    const take = { cls: GIFT_WRAPPED, count: 1, contents: stack.contents };
+    const freeEngine = bagsEngine({ bag_generic_gray: 14 });
+    assert.equal(packPickupRoom(freeEngine, take), 1);
+    assert.equal(packPickupFull(freeEngine, take), '');
+
+    const fullEngine = bagsEngine({ bag_generic_gray: 16 });
+    assert.equal(packPickupRoom(fullEngine, take), 0);
+    assert.equal(packPickupFull(fullEngine, take), 'Your inventory is full!');
+  });
+
+  it('game.js gates dropped-bag subtitle and pickupDroppedBag on isBagClass', () => {
+    const game = read('public/game.js');
+    const spawn = game.slice(game.indexOf('function spawnDroppedItemStack('), game.indexOf('function spawnDroppedItemStack(') + 3200);
+    assert.match(spawn, /isBagClass\(stack\.classTsid\)\s*&&\s*stack\.contents\?\.length/);
+    const pick = game.slice(game.indexOf('function pickupDroppedWorldItem('), game.indexOf('function quoinFrames('));
+    assert.match(pick, /if \(isBagClass\(target\?\.state\?\.classTsid\)\)/);
   });
 });
 

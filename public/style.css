@@ -7615,6 +7615,11 @@ body.buff-purple-pulse::after {
 [data-ui="modern"] :is(.combo-pick, .combo-form) .combo-name mark { background: var(--accent-soft); }
 [data-ui="modern"] :is(.combo-pick, .combo-form) .combo-count { color: var(--text-muted); background: var(--surface-sunken); }
 [data-ui="modern"] :is(.combo-pick, .combo-form) .combo-empty { color: var(--text-muted); font-size: var(--fs-xs); }
+/* #1410: keep combobox inputs at >= 16px on phones so iOS Safari never auto-zooms editable pickers on focus. */
+html.touch-phone .combo-input,
+html.touch-phone :is(.combo-pick, .combo-form, .skill-tree-toolbar, .badge-category-select) .combo-input {
+  font-size: var(--fs-lg);
+}
 
 .visually-hidden {
   position: absolute;

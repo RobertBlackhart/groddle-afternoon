@@ -27,7 +27,7 @@ const pub = join(root, 'public');
 const read = (rel) => (existsSync(join(pub, rel)) ? readFileSync(join(pub, rel), 'utf8') : '');
 
 const { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_ITEM, GAZETTE_TEXT, gazetteDay, gazetteSpot } = await import('../public/js/gazette.js?v=5885dd89');
-const { gazetteFeature, resetGazetteForTests } = await import('../public/js/features/gazette-feature.js?v=0445d14c');
+const { gazetteFeature, resetGazetteForTests } = await import('../public/js/features/gazette-feature.js?v=99357bd9');
 const { LISTING_SEEDS } = await import('../public/js/treehouse-listing.js?v=f09ea369');
 const { TREEHOUSE_BLOCKS, TREEHOUSE_QUARTERS } = await import('../public/js/treehouse.js?v=b2eb401d');
 const { addItem } = await import('../public/js/inventory.js?v=222eac99');

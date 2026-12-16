@@ -19,7 +19,7 @@
  * Solo never loads any of this.
  */
 
-import { packPickupRow } from './pickup-room.js?v=173e988a';
+import { packPickupRow } from './pickup-room.js?v=ca9d13b8';
 import { priceText } from './price.js?v=35cd2331';
 import { possessive } from './neighbours-mp.js?v=e24ca353';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';

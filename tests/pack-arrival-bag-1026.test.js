@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { ITEM_CATALOG, addItem, ensureItem, isToolItem } from '../public/js/inventory.js?v=222eac99';
 import { PACK_CAPACITY, layoutPack, normalizePrefs } from '../public/js/pack-slots.js?v=15dbf226';
 import { ARRIVAL_NAME_MS, BAG_LIT_MS, arrivalNote, bagArrivals, noteArrivalLine } from '../public/js/pack-arrivals.js?v=1b996635';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=cd53df50';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=0b0dc613';
 import { DROP_TEXT } from '../public/js/drops-mp.js?v=d4e31938';
 import { completeLine } from '../public/js/trade.js?v=b746e57f';
 

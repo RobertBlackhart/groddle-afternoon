@@ -111,7 +111,7 @@ import {
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=12a73871';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=ad88dd1d';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=5f0126da';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=80df24ad';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=1969944b';
 import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=8ae1ffa1';
 import { loadStreetData } from '../street-loader.js?v=058d1dc0';
@@ -331,7 +331,7 @@ body:has(.hst-win, .hall-deco, .sw-shade:not([hidden])) .hall-bar { visibility: 
 .hall-card ul { margin: 0 0 var(--sp-4); padding-left: 1.1rem; }
 .hall-card .hall-card-next { margin-bottom: var(--sp-1); font-weight: 700; }
 .hall-card div { display: flex; gap: var(--sp-3); justify-content: flex-end; }
-.hall-card button, .hall-deco button { border: 1px solid var(--border); background: var(--surface-parchment); color: var(--text); border-radius: var(--radius-md); padding: var(--sp-1) var(--sp-4); font: inherit; cursor: pointer; }
+.hall-card button, .hall-deco button:not(.combo-toggle) { border: 1px solid var(--border); background: var(--surface-parchment); color: var(--text); border-radius: var(--radius-md); padding: var(--sp-1) var(--sp-4); font: inherit; cursor: pointer; }
 .hall-card button.is-primary, .hall-deco button.is-primary { background: var(--accent); color: var(--text-inverse); border-color: transparent; }
 .hall-deco { position: fixed; z-index: var(--z-panel); left: max(var(--sp-4), env(safe-area-inset-left, 0px)); top: calc(max(64px, 9vh) + var(--safe-t, 0px)); width: min(360px, calc(100vw - 24px));
   max-height: calc(100vh - max(64px, 9vh) - var(--safe-t, 0px) - var(--pack-live-height, 112px) - 8px); overflow: auto;
@@ -340,11 +340,13 @@ body:has(.hst-win, .hall-deco, .sw-shade:not([hidden])) .hall-bar { visibility: 
 .hall-deco h2 { margin: 0 0 var(--sp-2); font-size: var(--fs-lg); }
 .hall-deco .hall-hint { margin: 0 0 var(--sp-3); color: var(--text-muted); }
 .hall-deco h3 { margin: var(--sp-4) 0 var(--sp-2); font-size: var(--fs-md); }
-.hall-deco ul { list-style: none; margin: 0; padding: 0; }
-.hall-deco li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-1) 0; }
-.hall-deco li img { width: 32px; height: 32px; object-fit: contain; }
-.hall-deco li span { flex: 1 1 120px; }
+.hall-deco ul:not(.combo-list) { list-style: none; margin: 0; padding: 0; }
+.hall-deco li:not(.combo-option, .combo-empty) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-1) 0; }
+.hall-deco li:not(.combo-option, .combo-empty) > img { width: 32px; height: 32px; object-fit: contain; }
+.hall-deco li:not(.combo-option, .combo-empty) > span:not(.combo-name) { flex: 1 1 120px; }
+.hall-deco li[data-hall-kind] > span { flex: 0 0 64px; }
 .hall-deco select { max-width: 60%; font: inherit; }
+.hall-deco .combo { flex: 1 1 140px; width: auto; min-width: 0; max-width: none; }
 .hall-deco .hall-note { color: var(--text-muted); }
 .hall-deco .hall-arrange { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
 .hall-deco .hall-arrange button:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -389,10 +391,12 @@ export function hallPlaceLeft({ roomJob = null, barShown = false, tsid = '' } = 
 
 /** The hall's room and bar put away after hallPlaceLeft. */
 function leftHallPlace(engine) {
+  const hadRoom = Boolean(room);
   closeCabinetStylePicker();
   room = null;
   closeDecorate();
   closeStorageWindow();
+  if (hadRoom) engine?.query?.('hallRoomLeft', engine);
   renderBar(engine);
   publish(engine);
 }
@@ -737,8 +741,10 @@ async function libraryFront(engine, job) {
 /** Lane library408: out of the Library by its door, onto the hall street in front of the Annex. */
 async function leaveLibrary(engine, { text = '' } = {}) {
   const job = room?.job || libraryJob(engine.streetTsid);
+  const hadRoom = Boolean(room);
   room = null;
   closeDecorate();
+  if (hadRoom) engine?.query?.('hallRoomLeft', engine);
   if (text) say(engine, text, 4200);
   const hall = HALL_STREET_JOBS[job];
   if (!hall) return false;
@@ -800,7 +806,7 @@ function showLibrary(engine, { x = null, quiet = false } = {}) {
   room.syncDepth = wrapHallSyncDepth(spots?.syncDepth || null, room.pieces);
   // features/hall-library-feature.js: the bays' books and names, the windows' sky. Lane hallseats: the seats.
   engine.query?.('hallLibraryShown', { job: room.job, group: room.group, name: room.name, groundY: built.groundY, width: built.width, background: built.background }, engine);
-  engine.query?.('hallRoomShown', { job: room.job, group: room.group, name: room.name, groundY: built.groundY, doorX: LIBRARY_EXIT.x, width: built.width, decor: room.decor, pieces: room.pieces, library: true, decorating: () => Boolean(decorWin) }, engine);
+  engine.query?.('hallRoomShown', { job: room.job, group: room.group, name: room.name, groundY: built.groundY, doorX: LIBRARY_EXIT.x, width: built.width, decor: room.decor, pieces: room.pieces, library: true, decorate: Boolean(room.decorate), decorating: () => Boolean(decorWin) }, engine);
   mascot = null;
   renderBar(engine);
 }
@@ -855,7 +861,7 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
   // Stage 3 (features/hall-extras-feature.js): the group's vault, and its crest on the Hall Banners (#1129).
   // Lane hallseats: features/seats-feature.js puts Sit on the room's seats from these pieces, for everyone
   // in the room (its name for their subtitle), and holds them while the Decorate window is open.
-  engine.query?.('hallRoomShown', { job: room.job, group: room.group, name: room.name, groundY: built.groundY, doorX: built.doorX, width: built.width, decor: room.decor, pieces: room.pieces, decorating: () => Boolean(decorWin) }, engine);
+  engine.query?.('hallRoomShown', { job: room.job, group: room.group, name: room.name, groundY: built.groundY, doorX: built.doorX, width: built.width, decor: room.decor, pieces: room.pieces, decorate: Boolean(room.decorate), decorating: () => Boolean(decorWin) }, engine);
   room.syncDepth = wrapHallSyncDepth(spots?.syncDepth || null, room.pieces);
   mascot = hallMascotChoice().on ? spawnMascot(engine, built.groundY, built.doorX) : null;
   // Lane hallfixtures: what Decorate's drag of the vault and the cabinet measures by.
@@ -973,10 +979,12 @@ async function leaveRoom(engine, { toLot = false, text = '' } = {}) {
   const job = room?.job || hallRoomJob(engine.streetTsid);
   const hall = HALL_STREET_JOBS[job];
   const known = room?.front || null;
+  const hadRoom = Boolean(room);
   closeCabinetStylePicker();
   room = null;
   closeDecorate();
   closeStorageWindow();
+  if (hadRoom) engine?.query?.('hallRoomLeft', engine);
   if (text) say(engine, text, 4200);
   if (!hall) return false;
   last = `left:${job}`;
@@ -993,10 +1001,12 @@ async function leaveRoom(engine, { toLot = false, text = '' } = {}) {
 function toLot(engine) {
   const job = room?.job || hallRoomJob(engine.streetTsid);
   if (!HALL_STREET_JOBS[job]) return false;
+  const hadRoom = Boolean(room);
   closeCabinetStylePicker();
   room = null;
   closeDecorate();
   closeStorageWindow();
+  if (hadRoom) engine?.query?.('hallRoomLeft', engine);
   last = `lot:${job}`;
   publish(engine);
   engine.playSound?.('DOOR_OPEN');
@@ -1007,10 +1017,12 @@ function toLot(engine) {
 function toMachineRoom(engine) {
   const job = room?.job || hallRoomJob(engine.streetTsid);
   if (!HALL_STREET_JOBS[job]) return false;
+  const hadRoom = Boolean(room);
   closeCabinetStylePicker();
   room = null;
   closeDecorate();
   closeStorageWindow();
+  if (hadRoom) engine?.query?.('hallRoomLeft', engine);
   last = `machine:${job}`;
   publish(engine);
   engine.playSound?.('DOOR_OPEN');
@@ -1841,9 +1853,11 @@ async function decorEdit(engine, fn, { placed = '', lifted = '' } = {}) {
   const op = newOpId('hd');
   decorBusy = true;
   const job = room.job;
+  let saved = false;
   try {
     const a = await siteApi().decor(room.group, { op, rev: room.rev, decor: send, ...(lib ? { room: 'library' } : {}) });
     applyReceipt(engine, op, a?.gave, a?.got);
+    saved = true;
     if (!room || room.job !== job || Boolean(room.lib) !== lib) return true;
     room.decor = roomDecor(a?.decor || send);
     room.raw = rawDecor(a?.decor || send);
@@ -1866,7 +1880,7 @@ async function decorEdit(engine, fn, { placed = '', lifted = '' } = {}) {
     renderDecorate(engine);
     publish(engine);
   }
-  return true;
+  return saved;
 }
 
 /** Someone changed the room (the server's hall_decor): read it again and redraw it, if newer. */
@@ -3041,6 +3055,20 @@ export const groupHallSocialFeature = {
   /** #1333 / #1335 (Job 33): save a Group Hall Vault style from hall-extras-feature. */
   hallSaveVaultStyle(styleId, engine) {
     return saveHallVaultStyle(engine, styleId);
+  },
+
+  /** #1409: edit the active Group Hall Room or Library decor (decorators only), persisting via PUT groddle/v1/halls/{gid}/decor. */
+  async hallDecorateEdit(fn, engine) {
+    if (typeof fn !== 'function' && typeof engine === 'function') [engine, fn] = [fn, engine];
+    if (!room) return { ok: false, reason: HALL_TEXT.offline };
+    if (!room.decorate) return { ok: false, reason: HALL_TEXT.decorateNot };
+    if (decorBusy) {
+      say(engine, HALL_TEXT.busy, 2400);
+      return { ok: false, reason: HALL_TEXT.busy };
+    }
+    if (typeof fn !== 'function') return { ok: false, reason: '' };
+    const ok = await decorEdit(engine, fn);
+    return ok ? { ok: true } : { ok: false, reason: '' };
   },
 
   groupPersonExtras({ group, person, me, changed } = {}, engine) {

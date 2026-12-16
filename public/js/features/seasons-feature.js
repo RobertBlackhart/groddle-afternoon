@@ -36,7 +36,7 @@
  *     pack), seasonTrophy, seasonPlaced.
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=173e988a';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=ca9d13b8';
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=222eac99';
 import { getGameDayKey } from '../game-day.js?v=3dd2317b';
 import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=8db95ac1';

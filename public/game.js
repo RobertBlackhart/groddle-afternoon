@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=2886100d';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=ffd6ee66';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=0f3aaf0e';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=9f3109bf';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=321b180e';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=f5568675';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=9bf2e6cc';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -502,7 +502,7 @@ import {
   recordStreetEntry,
   streetLoadingVisit,
 } from './js/exploration.js?v=77831ddc';
-import { createCombobox, createSuggestBox, watchSelects } from './js/combobox.js?v=d43209e8';
+import { createCombobox, createSuggestBox, watchSelects } from './js/combobox.js?v=baa5d1b3';
 import {
   INCANTATION_LINES,
   INCANTATION_FEAT_TITLE,
@@ -751,7 +751,7 @@ import {
   pluralizeItem,
 } from './js/making.js?v=b384c559';
 import { loadMakeCanMakeOnly, loadMakeShowUnknown, saveMakeCanMakeOnly, saveMakeShowUnknown } from './js/make-filter-pref.js?v=ee5a0290';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=349dd478';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=1037a247';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=a99b248e';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=4a20e1e5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
@@ -1300,7 +1300,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=1c5c92b9';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=e3b8ebd5';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=879344c8';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=18243811';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=4e2ff9f5';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1328,7 +1328,7 @@ import { HOME_MAIL_SOUND, createMailboxSprite, homeMailboxClip, homeMailSoundWan
 import { keptFromGeneration, lazySheet, liteGraphicsChoice, liteMemory, onLiteGraphicsChange, STREETS_KEPT } from './js/lite-memory.js?v=6519a96d';
 import { configureReadback, probeRenderTexture, probeWebglCreationError, readbackCanvas, readbackExtract, readScreenRow, renderProbeLine } from './js/render-probe.js?v=b8bc631d';
 import { gpuClock, unloadUndrawnSince } from './js/upload-pump.js?v=93c3c2ff';
-import { clearUniformSyncOnContextChange, guardDestroyedSources, guardTickerRender, installPixiFixes } from './js/pixi-fixes.js?v=8f894e2f';
+import { clearUniformSyncOnContextChange, guardDestroyedSources, guardTickerRender, installPixiFixes } from './js/pixi-fixes.js?v=61fd7b8a';
 import { hidesChatBubble } from './js/hi-signs.js?v=cabff8cb';
 // Multiplayer phase 1: the mode flag and the save interface every save read/write goes through.
 import { GAME_MODE, isSolo } from './js/game-mode.js?v=1ecf2899';
@@ -1336,7 +1336,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=b820227b';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=95c21365';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -19711,9 +19711,9 @@ function spawnDroppedItemStack(stack, mark = '') {
     // #729 (G1331): the hover names the count, "12 Cherries" (Itemstack.as getLocationTip 580); a bag or a
     // stack with its own name keeps the name (tooltip_label wins there, 577-578).
     hoverLabel: named ? '' : stackHoverLabel({ count: stack.count, label: item.label || stack.classTsid, plural: item.namePlural }),
-    subtitle: `${named ? `${named.kind} · ` : ''}${stack.subtitle || (stack.contents?.length
+    subtitle: `${named ? `${named.kind} · ` : ''}${stack.subtitle || (isBagClass(stack.classTsid) && stack.contents?.length
       ? `Dropped bag · ${stack.contents.length} ${stack.contents.length === 1 ? 'stack' : 'stacks'} inside`
-      : stack.name || stack.sort ? 'Dropped bag · nothing inside' : `Dropped stack · ${stack.count} in this pile`)}`,
+      : isBagClass(stack.classTsid) && (stack.name || stack.sort) ? 'Dropped bag · nothing inside' : `Dropped stack · ${stack.count} in this pile`)}`,
     sprite: spr,
     state: {
       id: stack.id,
@@ -20372,7 +20372,10 @@ function pickupDroppedWorldItem(target, requested = Infinity) {
   }
   // #1073: a stack a feature keeps whole (a wrapped Gift Box) comes back up as the same one.
   if (!target?.state?.shared && Number(target?.state?.count) === 1 && features.query('packKeepsWhole', target?.state?.classTsid, engine)) return pickupWholeStack(target);
-  if (target?.state?.contents?.length || target?.state?.name || target?.state?.sort) return pickupDroppedBag(target);
+  // #1412: never route a non-bag (e.g. a wrapped Gift Box with contents) through pickupDroppedBag.
+  if (isBagClass(target?.state?.classTsid)) {
+    if (target?.state?.contents?.length || target?.state?.name || target?.state?.sort) return pickupDroppedBag(target);
+  }
   // G152 (takeable.js:76-79, 84-93): a full pack refuses the stack; a part that fits is taken, the rest stays down.
   const wantClass = target?.state?.classTsid;
   // #139: an element stack left on the ground (v0.20.0-v0.23.0) goes straight into a pouch; packRoom

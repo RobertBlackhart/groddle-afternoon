@@ -63,7 +63,7 @@
  * yardStarved.
  */
 
-import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=173e988a';
+import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=ca9d13b8';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8d5feeb8';
 import { ANIMAL_SURFACE_REACH_PX, nearestSurfaceY, stackRestY, underFloorRestY } from '../walk-surface.js?v=141122f4';

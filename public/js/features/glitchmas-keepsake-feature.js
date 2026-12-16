@@ -33,7 +33,7 @@
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { anchorBottomCentre } from '../sprite-feet.js?v=9e428fa4';
 import { textureFromUrl } from '../textures.js?v=06e21c1e';
-import { homesFeature } from './homes-feature.js?v=5f0126da';
+import { homesFeature } from './homes-feature.js?v=80df24ad';
 import { INTERIOR } from '../home-decor.js?v=fbe0b69f';
 import { markHomeLight } from '../home-night.js?v=0c7652c4';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
@@ -50,6 +50,8 @@ const VERB_STRING = 'keepsake_string_on';
 const VERB_UNSTRING = 'keepsake_string_off';
 /** lights1212: the String of Lights' own pack verb. */
 export const VERB_PACK_STRING = 'keepsake_string_pack';
+/** #1409: plain-English disabled reason when a non-decorator inspects a Group Hall's Glitchmas Tree. */
+export const HALL_DECORATE_REASON = "Only group decorators can change the hall's Glitchmas tree.";
 
 let engineRef = null;
 /** Drawn now: key -> { target?, box, lights: Container (in the tree's view), string, view, row }. */
@@ -57,6 +59,8 @@ let drawn = new Map();
 let drawnKey = '';
 /** The house you visit now (from neighbours-mp-feature's query snapFrameVisit): { tsid, owner, name, pieces, seq } or null. */
 let visit = null;
+/** #1409: the active Group Hall Room or Library (from group-hall-social-feature's hallRoomShown): { tsid, pieces, decor, decorate, decorating, seq } or null. */
+let hall = null;
 
 const motion = () => !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 
@@ -91,6 +95,33 @@ function treesHere(engine) {
     .filter(Boolean);
 }
 
+/** The active Group Hall Room or Library on show here, else null. */
+function activeHall(engine) {
+  return hall && hall.tsid === engine?.streetTsid ? hall : null;
+}
+
+function hallDecorating(engine) {
+  return Boolean(activeHall(engine)?.decorating?.());
+}
+
+function hallRow(engine, uid) {
+  const h = activeHall(engine);
+  if (!h) return null;
+  const id = Number(uid);
+  return (h.pieces || []).find((p) => p?.item?.id === id && p.item.classTsid === KEEPSAKE_CLASS)?.item
+    || (h.decor?.placed || []).find((p) => p.id === id && p.classTsid === KEEPSAKE_CLASS)
+    || null;
+}
+
+/** Keepsakes standing in the active Group Hall Room or Library, each with its furniture view and world point. */
+function hallTreesHere(engine) {
+  const h = activeHall(engine);
+  if (!h) return [];
+  return (h.pieces || [])
+    .filter((p) => p?.item?.classTsid === KEEPSAKE_CLASS && p.box && !p.box.destroyed)
+    .map(({ item, box }) => ({ row: item, view: box, x: (box.parent?.x || 0) + box.x, y: box.y }));
+}
+
 /** The lit keepsakes of the house you visit, on show here. */
 function visitTreesHere(engine) {
   if (!visit || visit.tsid !== engine?.streetTsid) return [];
@@ -111,13 +142,16 @@ function clearDrawn(engine) {
 
 function sceneKey(engine) {
   const here = treesHere(engine);
+  const hallTrees = hallTreesHere(engine);
   const away = visitTreesHere(engine);
-  if (!here.length && !away.length) return '';
+  if (!here.length && !hallTrees.length && !away.length) return '';
   const st = homesFeature._state?.();
   if (st?.scene && !st.scene.__keepsakeId) st.scene.__keepsakeId = Math.random().toString(36).slice(2);
   const own = here.map(({ row, view, x, y }) => `${row.id}@${viewKey(view)}:${Math.round(x)}:${Math.round(y)}:${row.facingRight !== false}:${keepsakeLit(row)}:${keepsakeStrung(row)}`).join(',');
+  const hallPart = hallTrees.map(({ row, view, x, y }) => `h${row.id}@${viewKey(view)}:${Math.round(x)}:${Math.round(y)}:${row.facingRight !== false}:${keepsakeLit(row)}:${keepsakeStrung(row)}`).join(',');
   const theirs = away.map(({ row, view, x, y }) => `v${row.id}@${viewKey(view)}:${Math.round(x)}:${Math.round(y)}:${row.facingRight !== false}:${keepsakeLit(row)}:${keepsakeStrung(row)}`).join(',');
-  return `${engine.streetTsid}:${st?.scene?.__keepsakeId || ''}:${visit?.seq || 0}|${own}|${theirs}`;
+  const hState = activeHall(engine) ? `${hall.seq || 0}:${hallDecorating(engine) ? 1 : 0}:${hall.decorate ? 1 : 0}` : '';
+  return `${engine.streetTsid}:${st?.scene?.__keepsakeId || ''}:${visit?.seq || 0}:${hState}|${own}|${hallPart}|${theirs}`;
 }
 
 /**
@@ -200,6 +234,35 @@ function draw(engine) {
     });
     const lit = keepsakeLit(t.row);
     drawn.set(t.row.id, { target, box, lights: lit ? lightsFor(engine, t) : null, string: keepsakeStrung(t.row) ? stringFor(engine, t, lit) : null, view: t.view, row: t.row });
+  }
+  const hDeco = hallDecorating(engine);
+  for (const t of hallTreesHere(engine)) {
+    let target = null;
+    let box = null;
+    if (!hDeco) {
+      box = new PIXI.Container();
+      box.x = Math.round(t.x);
+      box.y = Math.round(t.y);
+      box.zIndex = 13;
+      const g = new PIXI.Graphics();
+      g.rect(-w * 0.4, -h, w * 0.8, h).fill({ color: 0xffffff, alpha: 0.001 });
+      box.addChild(g);
+      box._worldHitW = w * 0.8;
+      box._worldHitH = h;
+      box.rimArt = () => (t.view && !t.view.destroyed ? t.view.art || null : null);
+      engine.entityLayer.addChild(box);
+      target = engine.register({
+        featureId: GLITCHMAS_KEEPSAKE_ID,
+        classId: CLASS_KEEPSAKE_TARGET,
+        label: T.name,
+        subtitle: keepsakeLit(t.row) ? (keepsakeStrung(t.row) ? T.subtitleStrung : T.subtitleLit) : T.subtitleDark,
+        sprite: box,
+        chooserIcon: KEEPSAKE_ART.path,
+        state: { uid: t.row.id, itemClass: KEEPSAKE_CLASS, hall: true },
+      });
+    }
+    const lit = keepsakeLit(t.row);
+    drawn.set(`h${t.row.id}`, { target, box, lights: lit ? lightsFor(engine, t) : null, string: keepsakeStrung(t.row) ? stringFor(engine, t, lit) : null, view: t.view, row: t.row });
   }
   for (const t of visitTreesHere(engine)) {
     const lit = keepsakeLit(t.row);
@@ -290,13 +353,75 @@ function setLit(engine, uid, on) {
   return true;
 }
 
+/** #1409: wind or take down a String of Lights on a Group Hall's tree; changes pack only after hall save succeeds. */
+async function setHallStrung(engine, uid, on) {
+  const h = activeHall(engine);
+  if (!h) return false;
+  if (!h.decorate) {
+    engine.toast?.(HALL_DECORATE_REASON, 3200);
+    return false;
+  }
+  const id = Number(uid);
+  const row = hallRow(engine, id);
+  if (!row || keepsakeStrung(row) === on) return false;
+  if (on && countItem(engine.inv, STRING_CLASS) < 1) return false;
+  const res = await engine.query?.('hallDecorateEdit', (s) => {
+    const target = (s?.placed || []).find((p) => p.id === id && p.classTsid === KEEPSAKE_CLASS);
+    if (!target || keepsakeStrung(target) === on) return { ok: false };
+    if (on) target.strung = true;
+    else delete target.strung;
+    return { ok: true };
+  }, engine);
+  if (!res?.ok) return false;
+  if (on) {
+    if (countItem(engine.inv, STRING_CLASS) >= 1) removeItem(engine.inv, STRING_CLASS, 1);
+  } else {
+    ensureItem(STRING_CLASS, { ...STRING_ITEM, tags: [...STRING_ITEM.tags] });
+    addItem(engine.inv, STRING_CLASS, 1);
+  }
+  engine.updateHud?.();
+  engine.refreshPack?.();
+  engine.save?.();
+  engine.playSound?.('CLICK_SUCCESS');
+  engine.pushActivity?.(on ? T.strungLine : T.unstrungLine);
+  redraw(engine, true);
+  return true;
+}
+
+/** #1409: light up or out a Group Hall's tree via the hall decor route. */
+async function setHallLit(engine, uid, on) {
+  const h = activeHall(engine);
+  if (!h) return false;
+  if (!h.decorate) {
+    engine.toast?.(HALL_DECORATE_REASON, 3200);
+    return false;
+  }
+  const id = Number(uid);
+  const row = hallRow(engine, id);
+  if (!row) return false;
+  const res = await engine.query?.('hallDecorateEdit', (s) => {
+    const target = (s?.placed || []).find((p) => p.id === id && p.classTsid === KEEPSAKE_CLASS);
+    if (!target) return { ok: false };
+    if (on) target.lit = true;
+    else delete target.lit;
+    return { ok: true };
+  }, engine);
+  if (!res?.ok) return false;
+  if (on) maybeAwardTreeLighter(engine);
+  engine.playSound?.('CLICK_SUCCESS');
+  engine.pushActivity?.(on ? T.litLine : T.outLine);
+  redraw(engine, true);
+  return true;
+}
+
 /**
  * lights1212: where the String of Lights' pack verb would wind it. `tree`: the tree here with no
- * string yet nearest the avatar (in your own room on show); else `why` it can't: 'decorating' (your
- * room in Decorate or Cultivate, a tree placed), 'strung' (every tree here has one), 'notree' (no
- * tree in the room, or away from home).
+ * string yet nearest the avatar (in your own room or a Group Hall on show); else `why` it can't:
+ * 'decorating' (room in Decorate or Cultivate, a tree placed), 'hall_decorate' (in a Group Hall
+ * without decorate permission), 'strung' (every tree here has one), 'notree' (no tree in the room,
+ * or away from home).
  */
-function packStringPlan(engine) {
+export function packStringPlan(engine) {
   if (ownRoom(engine)) {
     const trees = treesHere(engine);
     if (!trees.length) return { why: 'notree' };
@@ -304,6 +429,17 @@ function packStringPlan(engine) {
     if (!free.length) return { why: 'strung' };
     const px = Number(engine.player?.x) || 0;
     return { tree: free.reduce((a, b) => (Math.abs(b.x - px) < Math.abs(a.x - px) ? b : a)) };
+  }
+  const h = activeHall(engine);
+  if (h) {
+    const trees = hallTreesHere(engine);
+    if (!trees.length) return { why: 'notree' };
+    if (!h.decorate) return { why: 'hall_decorate' };
+    if (hallDecorating(engine)) return { why: 'decorating' };
+    const free = trees.filter(({ row }) => !keepsakeStrung(row));
+    if (!free.length) return { why: 'strung' };
+    const px = Number(engine.player?.x) || 0;
+    return { tree: free.reduce((a, b) => (Math.abs(b.x - px) < Math.abs(a.x - px) ? b : a)), hall: true };
   }
   const st = homesFeature._state?.();
   const placed = st?.decor?.placed || [];
@@ -314,13 +450,22 @@ function packStringPlan(engine) {
 /** The pack card's row for the String of Lights: always shown, locked with what to do when it can't. */
 function packStringVerb(engine) {
   const plan = packStringPlan(engine);
-  const reason = plan.tree ? '' : plan.why === 'decorating' ? STRING_TEXT.packDecorating : plan.why === 'strung' ? STRING_TEXT.packAllStrung : STRING_TEXT.packNoTree(isPhoneDevice());
+  const reason = plan.tree
+    ? ''
+    : plan.why === 'hall_decorate'
+      ? HALL_DECORATE_REASON
+      : plan.why === 'decorating'
+        ? STRING_TEXT.packDecorating
+        : plan.why === 'strung'
+          ? STRING_TEXT.packAllStrung
+          : STRING_TEXT.packNoTree(isPhoneDevice());
   return { id: VERB_PACK_STRING, label: STRING_TEXT.packVerb, tooltip: plan.tree ? STRING_TEXT.packTip : reason, enabled: Boolean(plan.tree), reason, primary: true, first: true };
 }
 
 function publish(engine) {
   if (!engine?.setData) return;
-  engine.setData('keepsakes', treesHere(engine).map(({ row }) => `${row.id}:${keepsakeLit(row) ? 1 : 0}${keepsakeStrung(row) ? 's' : ''}`).join(';'));
+  const shown = [...treesHere(engine), ...hallTreesHere(engine)];
+  engine.setData('keepsakes', shown.map(({ row }) => `${row.id}:${keepsakeLit(row) ? 1 : 0}${keepsakeStrung(row) ? 's' : ''}`).join(';'));
   engine.setData('keepsakesVisit', String(visitTreesHere(engine).length));
 }
 
@@ -334,10 +479,10 @@ export const glitchmasKeepsakeFeature = {
     ensureItem(STRING_CLASS, { ...STRING_ITEM, tags: [...STRING_ITEM.tags] });
     exposeQA('groddleKeepsake', {
       packVerb: () => packStringVerb(engine),
-      state: () => ({ here: treesHere(engine).map(({ row, x, y }) => ({ uid: row.id, lit: keepsakeLit(row), strung: keepsakeStrung(row), x, y })), visit: visitTreesHere(engine).length, drawn: drawn.size }),
-      toggle: (uid) => setLit(engine, uid, !keepsakeLit(ownRow(engine, uid))),
-      lit: (uid, on = true) => setLit(engine, uid, on),
-      string: (uid, on = true) => setStrung(engine, uid, on),
+      state: () => ({ here: treesHere(engine).map(({ row, x, y }) => ({ uid: row.id, lit: keepsakeLit(row), strung: keepsakeStrung(row), x, y })), hall: hallTreesHere(engine).map(({ row, x, y }) => ({ uid: row.id, lit: keepsakeLit(row), strung: keepsakeStrung(row), x, y })), visit: visitTreesHere(engine).length, drawn: drawn.size }),
+      toggle: (uid) => (activeHall(engine) ? setHallLit(engine, uid, !keepsakeLit(hallRow(engine, uid))) : setLit(engine, uid, !keepsakeLit(ownRow(engine, uid)))),
+      lit: (uid, on = true) => (activeHall(engine) ? setHallLit(engine, uid, on) : setLit(engine, uid, on)),
+      string: (uid, on = true) => (activeHall(engine) ? setHallStrung(engine, uid, on) : setStrung(engine, uid, on)),
       giveString: () => { ensureItem(STRING_CLASS, { ...STRING_ITEM, tags: [...STRING_ITEM.tags] }); addItem(engine.inv, STRING_CLASS, 1); engine.updateHud?.(); return countItem(engine.inv, STRING_CLASS); },
       place: (x = 400, on = false) => {
         const st = ownRoom(engine);
@@ -368,18 +513,67 @@ export const glitchmasKeepsakeFeature = {
     return null;
   },
 
+  /** #1409: group-hall-social-feature drew a Group Hall Room or Library: its keepsakes glow and take verbs. Answers null. */
+  hallRoomShown(info, engine) {
+    hall = info && Array.isArray(info.pieces) && engine?.streetTsid
+      ? {
+          tsid: engine.streetTsid,
+          pieces: info.pieces,
+          decor: info.decor || null,
+          decorate: Boolean(info.decorate),
+          decorating: typeof info.decorating === 'function' ? info.decorating : null,
+          seq: (hall?.seq || 0) + 1,
+        }
+      : null;
+    redraw(engine, true);
+    return null;
+  },
+
+  /** #1409: left a Group Hall Room or Library. Answers null. */
+  hallRoomLeft(engine) {
+    if (!hall) return null;
+    hall = null;
+    redraw(engine, true);
+    return null;
+  },
+
+  /** Clear stale Hall Room state on street transitions. Answers null. */
+  streetChanged(info, engine) {
+    if (hall && hall.tsid !== engine?.streetTsid) {
+      hall = null;
+      redraw(engine, true);
+    }
+    return null;
+  },
+
   onStreetClear(engine) {
     clearDrawn(engine);
     drawnKey = '';
+    hall = null;
   },
 
   onStreetEnter(street, engine) {
+    if (hall && hall.tsid !== (street?.tsid || engine?.streetTsid)) hall = null;
     drawnKey = '';
     publish(engine);
   },
 
   verbsFor(target, engine) {
     if (target?.classId !== CLASS_KEEPSAKE_TARGET) return null;
+    if (target?.state?.hall) {
+      const h = activeHall(engine);
+      const row = hallRow(engine, target?.state?.uid);
+      if (!h || !row) return [];
+      const can = Boolean(h.decorate);
+      const reason = can ? '' : HALL_DECORATE_REASON;
+      const on = keepsakeLit(row);
+      const verbs = [on
+        ? { id: VERB_OFF, label: T.lightsOut, tooltip: can ? T.lightsOutTip : reason, enabled: can, reason, primary: true, durationMs: 0 }
+        : { id: VERB_ON, label: T.lightUp, tooltip: can ? T.lightUpTip : reason, enabled: can, reason, primary: true, durationMs: 0 }];
+      if (keepsakeStrung(row)) verbs.push({ id: VERB_UNSTRING, label: T.stringOff, tooltip: can ? T.stringOffTip : reason, enabled: can, reason, durationMs: 0 });
+      else if (countItem(engine.inv, STRING_CLASS) > 0) verbs.push({ id: VERB_STRING, label: T.stringOn, tooltip: can ? T.stringOnTip : reason, enabled: can, reason, durationMs: 0 });
+      return verbs;
+    }
     const row = ownRow(engine, target?.state?.uid);
     if (!row) return [];
     const on = keepsakeLit(row);
@@ -412,19 +606,24 @@ export const glitchmasKeepsakeFeature = {
   runPackVerb(classTsid, verbId, engine) {
     if (classTsid !== STRING_CLASS || verbId !== VERB_PACK_STRING) return false;
     const plan = packStringPlan(engine);
-    if (plan.tree) setStrung(engine, plan.tree.row.id, true);
-    else engine.toast?.(packStringVerb(engine).reason, 3200);
+    if (plan.tree) {
+      if (plan.hall) setHallStrung(engine, plan.tree.row.id, true);
+      else setStrung(engine, plan.tree.row.id, true);
+    } else engine.toast?.(packStringVerb(engine).reason, 3200);
     return true;
   },
 
   runVerb(target, verbId, engine) {
     if (target?.classId !== CLASS_KEEPSAKE_TARGET) return false;
+    const isHall = Boolean(target?.state?.hall);
     if (verbId === VERB_STRING || verbId === VERB_UNSTRING) {
-      setStrung(engine, target?.state?.uid, verbId === VERB_STRING);
+      if (isHall) setHallStrung(engine, target?.state?.uid, verbId === VERB_STRING);
+      else setStrung(engine, target?.state?.uid, verbId === VERB_STRING);
       return true;
     }
     if (verbId !== VERB_ON && verbId !== VERB_OFF) return false;
-    setLit(engine, target?.state?.uid, verbId === VERB_ON);
+    if (isHall) setHallLit(engine, target?.state?.uid, verbId === VERB_ON);
+    else setLit(engine, target?.state?.uid, verbId === VERB_ON);
     return true;
   },
 };

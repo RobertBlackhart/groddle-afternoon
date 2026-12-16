@@ -56,7 +56,7 @@ import {
 import { animalStatusLabel, piggyFeedTip, pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount, listAnimalFeedOptions, createAnimalState } from '../public/js/animals.js?v=d7a0696b';
 import { getVerbsFor, runVerb } from '../public/content.js?v=2886100d';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=64ac674a';
-import { animalHusbandryFeature, batterflyPlacementGroups, normalizeHusbandrySlot } from '../public/js/features/animal-husbandry-feature.js?v=05326ee3';
+import { animalHusbandryFeature, batterflyPlacementGroups, normalizeHusbandrySlot } from '../public/js/features/animal-husbandry-feature.js?v=0dd96753';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicDir = join(here, '../public');

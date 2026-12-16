@@ -100,6 +100,13 @@ function labelWords(select) {
   return text.replace(/\s+/g, ' ').trim();
 }
 
+/** Touch/phone device check (#1410): standard select-replacing pickers open their list without summoning the virtual keyboard. */
+function isTouchPickerDevice() {
+  if (typeof document !== 'undefined' && document.documentElement?.classList?.contains('touch-phone')) return true;
+  if (typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)')?.matches) return true;
+  return false;
+}
+
 /**
  * The list half of a combobox, shared by the select picker (createCombobox) and the free-text
  * field with suggestions (createSuggestBox): an input with role combobox over a listbox in the
@@ -117,6 +124,13 @@ function buildCombo(wrap, input, source, opts) {
   input.setAttribute('aria-autocomplete', 'list');
   input.setAttribute('aria-expanded', 'false');
   input.setAttribute('aria-controls', `${id}-list`);
+  function syncPickerMode() {
+    const pickerOnly = !free && !opts.search && isTouchPickerDevice();
+    input.readOnly = pickerOnly;
+    if (pickerOnly) input.inputMode = 'none';
+    else if (input.inputMode === 'none') input.inputMode = '';
+  }
+  syncPickerMode();
   const toggle = document.createElement('button');
   toggle.type = 'button';
   toggle.className = 'combo-toggle';
@@ -237,7 +251,7 @@ function buildCombo(wrap, input, source, opts) {
     setActive(free ? -1 : currentIndex >= 0 ? currentIndex : 0);
   }
 
-  /** Put the open list by its field, inside the window (placeList). */
+  /** Put the open list by its field, inside the visible viewport (placeList, respecting visualViewport above any virtual keyboard). */
   function position() {
     if (list.hidden) return;
     if (!input.isConnected) {
@@ -245,19 +259,32 @@ function buildCombo(wrap, input, source, opts) {
       return;
     }
     const f = input.getBoundingClientRect();
-    const view = { width: document.documentElement.clientWidth || window.innerWidth, height: window.innerHeight };
+    const layoutW = document.documentElement.clientWidth || window.innerWidth;
+    const layoutH = window.innerHeight;
+    const vv = window.visualViewport;
+    const offX = Number(vv?.offsetLeft) || 0;
+    const offY = Number(vv?.offsetTop) || 0;
+    const view = { width: Number(vv?.width) || layoutW, height: Number(vv?.height) || layoutH };
+    const field = {
+      left: f.left - offX,
+      right: f.right - offX,
+      top: f.top - offY,
+      bottom: f.bottom - offY,
+      width: f.width,
+      height: f.height,
+    };
     list.style.maxHeight = '';
-    const at = placeList(f, list.scrollHeight, view, { minWidth: opts.minListWidth || 0, max: Math.min(304, Math.round(view.height * 0.55)) });
+    const at = placeList(field, list.scrollHeight, view, { minWidth: opts.minListWidth || 0, max: Math.min(304, Math.round(view.height * 0.55)) });
     wrap.classList.toggle('is-above', at.above);
     list.classList.toggle('is-above', at.above);
     list.style.maxHeight = `${Math.round(at.maxHeight)}px`;
     if (!layered) return; // in the page: CSS puts it under (or, .is-above, over) the field
     list.style.position = 'fixed';
-    list.style.left = `${Math.round(at.left)}px`;
+    list.style.left = `${Math.round(offX + at.left)}px`;
     list.style.width = `${Math.round(at.width)}px`;
     list.style.right = 'auto';
-    list.style.top = at.top != null ? `${Math.round(at.top)}px` : 'auto';
-    list.style.bottom = at.bottom != null ? `${Math.round(at.bottom)}px` : 'auto';
+    list.style.top = at.top != null ? `${Math.round(offY + at.top)}px` : 'auto';
+    list.style.bottom = at.bottom != null ? `${Math.round(layoutH - (offY + view.height) + at.bottom)}px` : 'auto';
   }
 
   const onViewChange = () => position();
@@ -285,6 +312,8 @@ function buildCombo(wrap, input, source, opts) {
     if (was) {
       window.addEventListener('resize', onViewChange);
       window.addEventListener('scroll', onViewChange, true);
+      window.visualViewport?.addEventListener('resize', onViewChange);
+      window.visualViewport?.addEventListener('scroll', onViewChange);
     }
   }
 
@@ -296,6 +325,8 @@ function buildCombo(wrap, input, source, opts) {
     }
     window.removeEventListener('resize', onViewChange);
     window.removeEventListener('scroll', onViewChange, true);
+    window.visualViewport?.removeEventListener('resize', onViewChange);
+    window.visualViewport?.removeEventListener('scroll', onViewChange);
     list.hidden = true;
     wrap.classList.remove('is-open');
     input.setAttribute('aria-expanded', 'false');
@@ -319,9 +350,9 @@ function buildCombo(wrap, input, source, opts) {
 
   input.addEventListener('focus', () => {
     // A search box (opts.search) empties for typing, so its placeholder shows; leaving it puts the
-    // current value back (close restores it).
+    // current value back (close restores it). Skip select() on readOnly touch pickers so iOS does not show the text-selection loupe.
     if (opts.search && !free) input.value = '';
-    else if (!free) input.select();
+    else if (!free && !input.readOnly) input.select();
     open(free ? input.value : '');
   });
   // Ticket 76 (Safari): a search box that kept the focus with its list shut (the chevron shut it,
@@ -333,7 +364,10 @@ function buildCombo(wrap, input, source, opts) {
     input.value = '';
     return true;
   };
-  input.addEventListener('pointerdown', () => { if (emptyForSearch()) open(''); });
+  input.addEventListener('pointerdown', () => {
+    if (emptyForSearch()) open('');
+    else if (input.readOnly && list.hidden && document.activeElement === input) open('');
+  });
   input.addEventListener('input', () => { if (!choosing) open(input.value); });
   input.addEventListener('blur', () => close());
   input.addEventListener('keydown', (e) => {
@@ -389,7 +423,7 @@ function buildCombo(wrap, input, source, opts) {
     } else close();
   });
 
-  return { open, close, position, render, setLabel, list, toggle, isOpen: () => !list.hidden };
+  return { open, close, position, render, setLabel, syncPickerMode, list, toggle, isOpen: () => !list.hidden };
 }
 
 /**
@@ -494,6 +528,7 @@ export function createCombobox(select, opts = {}) {
 
   function configure(next = {}) {
     Object.assign(opts, next);
+    combo.syncPickerMode();
     wrap.className = ['combo', opts.search ? 'combo-search' : '', opts.className || select.dataset.comboClass || ''].filter(Boolean).join(' ');
     // A search box shows a magnifier at its start (ticket 21: the Map's region box searches too).
     if (opts.search && !wrap.querySelector('.combo-mag')) {

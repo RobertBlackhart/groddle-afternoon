@@ -836,8 +836,9 @@ function pickupRoom(target, verbs, engine) {
   const cls = target?.classId === 'dropped_item' ? target?.state?.classTsid : target?.classId;
   if (!cls) return null;
   // A dropped bag with things in it needs room for itself with them inside (pack-slots.js giveBag).
+  // #1412: wrapped Gift Boxes also carry `contents`, but are not bags (isBagClass === false).
   const contents = target?.classId === 'dropped_item' ? target?.state?.contents : null;
-  const fits = contents?.length
+  const fits = isBagClass(cls) && contents?.length
     ? bagsFeature.packBagRoom(cls, contents, engine)
     : roomFor(engine?.inv || {}, slice.prefs, cls, 1, opts()) > 0;
   if (fits) return null;

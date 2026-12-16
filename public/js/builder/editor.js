@@ -64,7 +64,7 @@ import { decoBox, contains, handlePoints, resizeBy, rotationTo, meetsRect, corne
 import { layerRole } from './layer-role.js?v=e585f610';
 import { installNewArt, withNewArt, provenanceSection } from './new-art.js?v=e13c0169';
 import * as textureUrls from '../textures.js?v=06e21c1e';
-import { installPixiFixes } from '../pixi-fixes.js?v=8f894e2f';
+import { installPixiFixes } from '../pixi-fixes.js?v=61fd7b8a';
 import { installHiresDecos } from '../deco-hires.js?v=1446033e';
 import { OVERLAY_COLOURS, drawGeometryOverlay, drawReachOverlay, drawEffectMarkers, strokeSegs } from './overlays.js?v=0c75d142';
 import { createStreetEffects, createRumbleClock, prefersReducedMotion } from '../street-effects.js?v=9393d289';
@@ -72,7 +72,7 @@ import { effectInspector, rumbleSection } from './editor-effects.js?v=5dba64f3';
 import { setLayerOffsets } from './geometry-handles.js?v=02e798dc';
 import { GEO_KINDS, GEO_LIST, GEO_WORDS, PERMS, geoKey, parseGeoKey, geoItem, geoKindOf, geoShape, geoHits, geoHandles, handleWorld, dragHandle, moveBy, changedFields, drawnItem, postOnFloor, defaultItem, permKey, permValue, permName, dashes, arriveFor, newConnect, shapeBounds } from './geometry-handles.js?v=02e798dc';
 import { SNAP_PX, GUIDE_PX, endPoints, joinedEnds, snapPlatform, snapDrawnPlatform, snapPoint, floorSnapY, rulerTicks, bestPull } from './snap.js?v=7aef6853';
-import { watchSelects } from '../combobox.js?v=d43209e8';
+import { watchSelects } from '../combobox.js?v=baa5d1b3';
 import { createWalkMode } from './walk-mode.js?v=d83de0c7';
 import { mountTools } from './editor-tools.js?v=602339f2';
 import { mountTips } from './editor-tips.js?v=875aa565';

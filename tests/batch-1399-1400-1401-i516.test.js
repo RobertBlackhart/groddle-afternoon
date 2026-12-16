@@ -82,7 +82,7 @@ const {
   shouldOfferSimpleForRenderProbe,
 } = await import('../public/js/simple-graphics.js?v=e9076e8c');
 const { shouldGuardImageUploads } = await import('../public/js/textures.js?v=06e21c1e');
-const { guardTickerRender, resetRenderState } = await import('../public/js/pixi-fixes.js?v=8f894e2f');
+const { guardTickerRender, resetRenderState } = await import('../public/js/pixi-fixes.js?v=61fd7b8a');
 const { TESTER_LAB_GUIDE, TESTER_LAB_TEXT, TESTER_LAB_TSID } = await import('../public/js/tester-lab.js?v=eaac9523');
 const { closeModal, openGuideModal, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=76bfced4');
 

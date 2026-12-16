@@ -102,7 +102,7 @@
  *       (=restorehold stops on the proto, =restoreaward on the award)
  */
 
-import { packPickupFull } from '../pickup-room.js?v=173e988a';
+import { packPickupFull } from '../pickup-room.js?v=ca9d13b8';
 import { itemName as nameOfItem } from '../item-names.js?v=ffd6ee66';
 import { addItem, countItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=222eac99';
 import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=b4448608';
@@ -119,7 +119,7 @@ import { isBagClass } from '../pack-slots.js?v=15dbf226';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
 import { showWorldDropTip } from './world-drop-feature.js?v=b98d9cc8';
 import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=50f95eb6';
-import { createCombobox } from '../combobox.js?v=d43209e8';
+import { createCombobox } from '../combobox.js?v=baa5d1b3';
 import {
   CULTIVATION_CLASSES,
   FURNITURE_CATALOG,
@@ -467,7 +467,7 @@ import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownS
 import { TESTER_LAB_FRAME_STYLES, testerLabUnlockedTier } from '../tester-lab.js?v=eaac9523';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=abdc7b26';
 import { YARD_WALL_DX } from '../yard-wander.js?v=0e64789b';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=349dd478';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=1037a247';
 import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=739fbdfb';
 import { lookOwnOrb } from '../sky-orb.js?v=884b61b0';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';

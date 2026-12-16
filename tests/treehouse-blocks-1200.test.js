@@ -47,7 +47,7 @@ const { floorYAt, lotDoorSpot } = await import('../public/js/treehouse-quarter.j
 const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=ed469c38');
 const { LISTING_DAY_MS, LISTING_EPOCH_MS, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=f09ea369');
 const { loadStreetData } = await import('../public/js/street-loader.js?v=058d1dc0');
-const { gazetteFeature } = await import('../public/js/features/gazette-feature.js?v=0445d14c');
+const { gazetteFeature } = await import('../public/js/features/gazette-feature.js?v=99357bd9');
 const { GAZETTE_CLASS } = await import('../public/js/gazette.js?v=5885dd89');
 const { addItem, countItem } = await import('../public/js/inventory.js?v=222eac99');
 const { bindToolInventory, copyTags, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=a93cc3f0');

@@ -52,7 +52,7 @@
  * Solo is untouched.
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=173e988a';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=ca9d13b8';
 import { itemName } from '../item-names.js?v=ffd6ee66';
 import { priceText } from '../price.js?v=35cd2331';
 import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG, itemIcon } from '../inventory.js?v=222eac99';

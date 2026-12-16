@@ -68,8 +68,8 @@ import {
   shelfRowForIndex,
 } from '../public/js/library-card-catalog.js?v=8adf958a';
 import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=eaac9523';
-import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=7c39a990';
-import { demoAccount } from '../public/js/features/hall-books-feature.js?v=65725022';
+import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=cdf0ca25';
+import { demoAccount } from '../public/js/features/hall-books-feature.js?v=4001c482';
 import { closeNoteView } from '../public/js/note-view.js?v=e6c257ae';
 import { SITE_DIR } from '../tools/repos.mjs';
 

@@ -59,7 +59,7 @@
  * stands you at room x and sets it down.
  */
 
-import { packPickupFull, packPickupRefused } from '../pickup-room.js?v=173e988a';
+import { packPickupFull, packPickupRefused } from '../pickup-room.js?v=ca9d13b8';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import {
   HOME_MACHINES_ID,
@@ -114,7 +114,7 @@ import {
   isStandRow,
   partWhy,
   partDropMachine,
-} from '../home-machines.js?v=349dd478';
+} from '../home-machines.js?v=1037a247';
 import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, PIT_STOP_NOT_COUNTED, PIT_STOP_QUEST, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=eac549b6';
 import { MACHINE_APART_SHEETS, MACHINE_ART_SHEETS, apartSheetDef, LOW_FUEL_BUBBLE_MS, LOW_FUEL_LINE, isLowFuel, machineFrame, machineFrameRect, machineSheetDef, roomMachineState } from '../machine-art.js?v=84078275';
 import { ASSEMBLY_SKILL, FUEL_CELL, FUEL_PER_CELL, MACHINE_STAND, MAX_FUEL } from '../machines.js?v=a97e0876';
@@ -130,7 +130,7 @@ import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { saveStore } from '../save-store.js?v=83e19ad4';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=06e21c1e';
 import { createSheetLoader } from '../sprite-sheets.js?v=8d5feeb8';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=5f0126da';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=80df24ad';
 import { payAltarBonus } from './machine-rooms-feature.js?v=a2f2ec36';
 import { worldToScreen } from '../street-model.js?v=dd61bc83';
 import { nearestSurfaceY } from '../walk-surface.js?v=141122f4';
@@ -816,17 +816,33 @@ function createSession(engine, client) {
   /** What was asked of each row being taken apart online, by its id: the class it was (its last part off counts it). */
   const apartAsks = new Map();
 
+  /** #1408: snapshot what the Magic Rock currently holds (bags.rock) so disassembly overflow can be announced clearly. */
+  function rockCounts() {
+    const r = engine.query?.('packLayout', engine)?.rock;
+    return r && typeof r === 'object' ? { ...r } : {};
+  }
+
+  function rockOverflow(before, granted) {
+    const after = rockCounts();
+    const out = [];
+    for (const [cls, n] of Object.entries(granted || {})) {
+      if (n <= 0) continue;
+      const went = Math.min(n, Math.max(0, (Number(after[cls]) || 0) - (Number(before[cls]) || 0)));
+      if (went > 0) out.push(partLabel(cls));
+    }
+    return out;
+  }
+
+  function rockNotice(names) {
+    if (!names.length) return '';
+    const list = names.length <= 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+    return `Your pack is full! Your ${list} went to the Magic Rock and will return as soon as you free up bag space.`;
+  }
+
   /** An act settled (solo, or the site's answer): the energy, the sound, the line, and the quest's count. */
-  function apartDone(verb, before, res) {
+  function apartDone(verb, before, res, { granted = res.items, rockBefore = null } = {}) {
     if (res.energy) loseEnergy(engine.pc, res.energy);
     if (res.sound) engine.playSound?.(res.sound);
-    if (res.part) {
-      const line = T.partPicked(partLabel(res.part));
-      say(line);
-      engine.pushActivity?.(line);
-    } else if (verb === 'disassemble_full') {
-      engine.pushActivity?.(`You took the ${machineLabel(before)} apart.`);
-    }
     // onUninstallPart 911-916: the last part off counts machines_disassembled (Machine Shop Pit Stop's half).
     if (res.done && res.counts !== false) engine.achievement?.(`machines_disassembled:${res.done}`, 1);
     // Austin 2026-11-29: Machine Shop Pit Stop completes when the stand is folded at the end, as in Glitch
@@ -835,6 +851,23 @@ function createSession(engine, client) {
     if (res.folded) engine.achievement?.('machine_stand_folded', 1);
     engine.updateHud?.();
     engine.refreshPack?.();
+    const got = granted && typeof granted === 'object' ? granted : {};
+    const wentRock = rockBefore ? rockOverflow(rockBefore, got) : [];
+    // #1408: only announce parts actually granted (never claim a part was picked up when 0 items were granted).
+    if (res.part) {
+      if ((got[res.part] || 0) > 0) {
+        const line = wentRock.length ? rockNotice(wentRock) : T.partPicked(partLabel(res.part));
+        say(line, wentRock.length ? 8000 : 2400);
+        engine.pushActivity?.(line);
+      }
+    } else if (verb === 'disassemble_full') {
+      engine.pushActivity?.(`You took the ${machineLabel(before)} apart.`);
+      if (wentRock.length) {
+        const line = rockNotice(wentRock);
+        say(line, 8000);
+        engine.pushActivity?.(line);
+      }
+    }
     last = `apart:${verb}:${res.row ? `${res.row.classTsid}@${res.row.step}${res.row.loose ? 'L' : ''}` : 'gone'}`;
   }
 
@@ -953,9 +986,21 @@ function createSession(engine, client) {
     const one = !stand && Number.isInteger(copy) && copy >= 0 && copy < countItem(engine.inv, classTsid) ? copy : null;
     const fuel = !stand && engine.toolState ? takeToolCopy(engine.toolState, classTsid, { copy: one ?? undefined, take: false }) : null;
     if (mp) {
+      if (!client || client.state !== 'online') {
+        say(offlineLine(client));
+        return false;
+      }
       placing = one != null && Number.isFinite(fuel) ? { classTsid, pick: { copy: one, copies: [one], r: fuel, t: null } } : null;
       const origin = Number.isFinite(home.x0) && Number.isFinite(line) ? { ox: home.x0, oy: line } : {};
-      return send('place', null, { class: classTsid, rx: check.rx, ...origin, ...(Number.isFinite(fuel) ? { fuel: Math.max(0, Math.min(MAX_FUEL, Math.round(fuel))) } : {}) });
+      // #1408: flush the save before placing (as startJob/sendRefuel do) so a freshly-assembled machine's
+      // parts are banked in BUILT before HomeMachines::backing runs.
+      const go = () => send('place', null, { class: classTsid, rx: check.rx, ...origin, ...(Number.isFinite(fuel) ? { fuel: Math.max(0, Math.min(MAX_FUEL, Math.round(fuel))) } : {}) });
+      const f = saveStore?.flush?.();
+      if (f?.then) {
+        f.then(go, go);
+        return true;
+      }
+      return go();
     }
     return solo('place', null, { classTsid, rx: check.rx, copy: one });
   }
@@ -1204,6 +1249,7 @@ function createSession(engine, client) {
       const res = apartAct(row, verb, { actor: ME_SOLO });
       if (!res.ok) return say(T.failed);
       if ((engine.pc?.energy || 0) <= res.energy) return say(T.energy);
+      const rockBefore = rockCounts();
       for (const [cls, n] of Object.entries(res.items)) {
         ensureItem(cls);
         addItem(engine.inv, cls, n);
@@ -1212,7 +1258,7 @@ function createSession(engine, client) {
         delete slice.jobs[row.id];
         setMachine({ ...res.row, contents: res.row.contents || {}, waiting: Object.keys(res.row.contents || {}) });
       } else dropMachine(row.id);
-      apartDone(verb, row.classTsid, res);
+      apartDone(verb, row.classTsid, res, { granted: res.items, rockBefore });
       soloSaved();
       return true;
     }
@@ -1381,11 +1427,14 @@ function createSession(engine, client) {
       apartAsks.delete(String(ask?.id || ''));
       const before = was || { classTsid: m?.classTsid || '', step: 4, loose: false };
       const res = apartAct(before, verb, { actor: me() });
+      const rockBefore = rockCounts();
       const fresh = receipt(msg.receipt, 1);
+      const got = fresh ? goodsCounts(msg.receipt?.got) : {};
       if (m && here) setMachine(m);
       if (msg.gone) dropMachine(String(msg.gone));
       // Settled once: a retried answer brings the receipt again, which the ledger slice refuses.
-      if (was && res.ok && (fresh || !msg.receipt)) apartDone(verb, before.classTsid, { ...res, row: m || null });
+      // #1408: pass the receipt's actual granted items so apartDone never claims a part was picked up when 0 items were granted.
+      if (was && res.ok && (fresh || !msg.receipt)) apartDone(verb, before.classTsid, { ...res, row: m || null }, { granted: got, rockBefore });
     } else if (BUILD_VERBS.has(verb)) {
       // The site put the part on (HomeMachines::build); it leaves the pack by its receipt, once.
       const was = apartAsks.get(String(ask?.id || '')) || null;

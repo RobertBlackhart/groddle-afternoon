@@ -22,7 +22,7 @@
  * does not go through packPickupVerb / packPickupRow (menu) and packPickupRefused (action).
  */
 
-import { PACK_COPY, roomFor } from './pack-slots.js?v=15dbf226';
+import { PACK_COPY, isBagClass, roomFor } from './pack-slots.js?v=15dbf226';
 
 const whole = (n, min = 1) => Math.max(min, Math.floor(Number(n) || 0));
 
@@ -52,7 +52,7 @@ function roomOf(engine, cls, count, inv = engine?.inv) {
 export function packPickupRoom(engine, take) {
   const t = takeSpec(take);
   if (!t.cls) return 0;
-  if (t.contents) {
+  if (isBagClass(t.cls) && t.contents) {
     const asked = engine?.query?.('packBagRoom', t.cls, t.contents, engine);
     if (asked === false) return 0;
     if (asked !== true && roomOf(engine, t.cls, 1) < 1) return 0;

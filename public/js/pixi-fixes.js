@@ -6,6 +6,7 @@ export function installPixiFixes(PIXI) {
   installSizedSprites(PIXI);
   installArcLastPoint(PIXI);
   installCanvasBlendSync(PIXI);
+  installCanvasTextBatcherGuard(PIXI);
 }
 
 /**
@@ -31,6 +32,37 @@ function installCanvasBlendSync(PIXI) {
     return setBlendMode.call(this, mode);
   };
   proto.groddleBlendSync = true;
+}
+
+/**
+ * #1411: Pixi 8.23's CanvasTextPipe.updateRenderable calls `gpuText._batcher.updateElement(gpuText)`
+ * without checking `_batcher`. When a text's gpuText has not been batched yet (or was unloaded),
+ * `_batcher` is null and throws mid-frame. Validate as needing rebuild and mark `structureDidChange`
+ * instead of throwing.
+ */
+function installCanvasTextBatcherGuard(PIXI) {
+  const proto = PIXI?.CanvasTextPipe?.prototype;
+  if (!proto || proto.__groddleCanvasTextBatcherGuarded) return;
+  if (typeof proto.validateRenderable === 'function') {
+    const validateRenderable = proto.validateRenderable;
+    proto.validateRenderable = function validateRenderableWithBatcher(renderable) {
+      if (!this._getGpuText?.(renderable)?._batcher) return true;
+      return validateRenderable.call(this, renderable);
+    };
+  }
+  if (typeof proto.updateRenderable === 'function') {
+    const updateRenderable = proto.updateRenderable;
+    proto.updateRenderable = function updateRenderableWithBatcher(renderable) {
+      const gpuText = this._getGpuText?.(renderable);
+      if (!gpuText?._batcher) {
+        const rg = renderable?.renderGroup || renderable?.parentRenderGroup;
+        if (rg) rg.structureDidChange = true;
+        return;
+      }
+      return updateRenderable.call(this, renderable);
+    };
+  }
+  proto.__groddleCanvasTextBatcherGuarded = true;
 }
 
 /**

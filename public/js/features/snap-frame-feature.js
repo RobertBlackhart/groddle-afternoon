@@ -37,7 +37,7 @@ import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { isSnapUrl } from '../snaps.js?v=91c14a74';
 import { furnitureDef, furnitureSize } from '../home-decor.js?v=fbe0b69f';
 import { openReportView } from '../note-view.js?v=e6c257ae';
-import { homesFeature } from './homes-feature.js?v=5f0126da';
+import { homesFeature } from './homes-feature.js?v=80df24ad';
 import {
   SNAP_FRAME_CLASS,
   SNAP_FRAME_TEXT as T,

@@ -36,7 +36,7 @@ class FakeImage {
 const PIXI = loadPixi();
 globalThis.PIXI = PIXI;
 globalThis.Image = FakeImage;
-const { installPixiFixes } = await import('../public/js/pixi-fixes.js?v=8f894e2f');
+const { installPixiFixes } = await import('../public/js/pixi-fixes.js?v=61fd7b8a');
 installPixiFixes(PIXI);
 
 const {
@@ -57,7 +57,7 @@ const { createQuestState } = await import('../public/js/quests.js?v=6e6666bc');
 const { hellFeature } = await import('../public/js/features/hell-feature.js?v=ed8209d8');
 const { hellTicketsFeature } = await import('../public/js/features/hell-tickets-feature.js?v=98cbff86');
 const { gravesMpFeature } = await import('../public/js/features/graves-mp-feature.js?v=607fb946');
-const { FEATURES } = await import('../public/js/features/index.js?v=9f3109bf');
+const { FEATURES } = await import('../public/js/features/index.js?v=321b180e');
 
 const STREET = 'GLI2V0UN7RD1T2J';
 const HELL_ONE = 'GA5PPFP86NF2FOS';

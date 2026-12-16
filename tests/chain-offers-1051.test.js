@@ -10,13 +10,13 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { offerInRoom } from '../public/js/features/quest-instances-feature.js?v=b820227b';
+import { offerInRoom } from '../public/js/features/quest-instances-feature.js?v=95c21365';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4f5bc60e';
 import { acceptOffer, normalizeQuestOfferState, questStatus, waitingOffers } from '../public/js/quest-offers.js?v=6294aaf6';
 import { createQuestState } from '../public/js/quests.js?v=6e6666bc';
 import { ROOM_CHAIN_OFFERS, holdChainOffer, repairLostChainOffers } from '../public/js/chain-offers.js?v=e055c8e2';
 import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { stageForQuest } from '../public/js/quest-rooms/gwendolyn.js?v=a8f8715e';
+import { stageForQuest } from '../public/js/quest-rooms/gwendolyn.js?v=5995c1bf';
 import { cellStep } from '../public/js/quest-rooms/penalty.js?v=5fbcb4e2';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
