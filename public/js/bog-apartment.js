@@ -16,7 +16,7 @@
 import {
   APARTMENT_ROOM_TEXT,
   APARTMENT_TSID,
-} from './apartment.js?v=93718225';
+} from './apartment.js?v=9ad0c112';
 
 export const BOG_APARTMENT_STYLES = Object.freeze(['twin', 'stacked', 'grand']);
 

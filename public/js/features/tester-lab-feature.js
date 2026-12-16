@@ -35,7 +35,7 @@ import { ownStaffPlaque } from '../staff-plaque.js?v=a434d137';
 import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=5343b33f';
 import { finderFlagOn, setFinderFlag } from '../finder.js?v=5cc17b30';
 import { openFindMode } from './finder-feature.js?v=0673ec46';
-import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=3f05b197';
+import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=c064d78b';
 import {
   TESTER_LAB_ARRIVE_SCREEN,
   TESTER_LAB_BOUNDS,

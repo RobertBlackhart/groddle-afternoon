@@ -37,6 +37,8 @@
       "assets/edge-review.json": "b52f5a49",
       "assets/homes/apartment/apt_light_fixture@2x.webp": "14199a54",
       "assets/homes/apartment/apt_light_fixture@3x.webp": "a810a59d",
+      "assets/homes/apartment/apt_light_patch@2x.webp": "fc02f10b",
+      "assets/homes/apartment/apt_light_patch@3x.webp": "20b96237",
       "assets/homes/apartment/apt_switch_off@2x.webp": "bf5a6c24",
       "assets/homes/apartment/apt_switch_off@3x.webp": "e51ee052",
       "assets/homes/apartment/apt_switch_on@2x.webp": "85162e03",

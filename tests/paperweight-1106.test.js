@@ -11,10 +11,10 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import '../public/js/features/index.js?v=6152b261'; // the item catalog
+import '../public/js/features/index.js?v=183612fa'; // the item catalog
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=222eac99';
-import { questInstancesFeature as feat } from '../public/js/features/quest-instances-feature.js?v=5218c01f';
-import { metaOf } from '../public/js/features/home-storage-feature.js?v=1028d1bd';
+import { questInstancesFeature as feat } from '../public/js/features/quest-instances-feature.js?v=c33c103a';
+import { metaOf } from '../public/js/features/home-storage-feature.js?v=bbaa916d';
 import { cabinetRefusal } from '../public/js/home-storage.js?v=e86ffca2';
 import { HUNT_KEY, ITEMS as JUJU_ITEMS } from '../public/js/quest-rooms/juju-camp.js?v=0bad62d5';
 import { keepsakeReason } from '../public/js/keepsakes.js?v=0e2e7d11';

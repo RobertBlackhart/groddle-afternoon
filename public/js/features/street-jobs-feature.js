@@ -66,7 +66,7 @@ import { getSkillCatalog } from '../content-catalogs.js?v=3c169f41';
 import { listRecipesProducing } from '../making.js?v=b384c559';
 import { GIANTS } from '../shrines.js?v=0360b077';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=653ac1f9';
+import { teleportationFeature } from './teleportation-feature.js?v=40777e3e';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -173,10 +173,10 @@ import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=62457266';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=c58c5e79';
 import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_OWNER_PLATE, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_SIGNPOST, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, walkFloorAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotSignpostDestinations, lotSignpostHitArm, lotSignpostKey, lotSignpostLayout, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=de13fe0c';
 import { HALL_ART_BUILDINGS, HALL_LIBRARY, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun, hallUpgradeId } from '../group-hall-upgrades.js?v=1969944b';
-import { hallDemo, hallDemoRows } from '../hall-demo.js?v=b33a5658';
+import { hallDemo, hallDemoRows } from '../hall-demo.js?v=7c0eb505';
 import { HALL_STREET_TEXT, hallStreetOf, hallStreetJob, memberHallGroup } from '../group-hall-street.js?v=7c882f48';
-import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=c5f095ba';
-import { enterBackyard, enterBackyardVerb, enterHall, enterLibraryVerb, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=14289a47';
+import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=191bed5d';
+import { enterBackyard, enterBackyardVerb, enterHall, enterLibraryVerb, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=cd9d254d';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=2340558d';
 import { signWords } from '../deco-sign.js?v=9fc97969';
 import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=257aa4fa';

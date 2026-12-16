@@ -48,7 +48,7 @@ const {
   apartmentBelowRoom,
   isBogApartmentHere,
   setBogApartment,
-} = await import('../public/js/apartment.js?v=93718225');
+} = await import('../public/js/apartment.js?v=9ad0c112');
 const { FROUGHTFUL_FEN_TSID, FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=6b7f2f96');
 const {
   BOG_APARTMENT,
@@ -68,8 +68,8 @@ const {
   defaultBogStyleForLot,
   resolveBogStyle,
   setActiveBogStyle,
-} = await import('../public/js/bog-apartment.js?v=af3da3a6');
-const { fallenOffBalcony, towerOfFloor, towerStreetExit } = await import('../public/js/balcony-jump.js?v=4a649ff7');
+} = await import('../public/js/bog-apartment.js?v=f759142d');
+const { fallenOffBalcony, towerOfFloor, towerStreetExit } = await import('../public/js/balcony-jump.js?v=b11b22e9');
 const {
   BOG_CELLAR,
   BOG_CELLAR_BED,
@@ -83,7 +83,7 @@ const {
   placementCheck,
   quoteYardExpansion,
   removeCultivation,
-} = await import('../public/js/home-cultivation.js?v=443b3121');
+} = await import('../public/js/home-cultivation.js?v=105cb26c');
 const {
   INTERIOR,
   fitBogApartmentFurniture,
@@ -91,11 +91,11 @@ const {
   normalizeHomeDecorState,
   placeFurniture,
   setBogApartmentLayout,
-} = await import('../public/js/home-decor.js?v=03f03a1c');
+} = await import('../public/js/home-decor.js?v=54fd1b23');
 const { HOUSE_FURNISHINGS, furnishingsFor, grantFurnishings } = await import('../public/js/old-house-storage.js?v=1960a643');
 const { findClimbWallNear, ladderTopDeck } = await import('../public/js/street-model.js?v=dd61bc83');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=7eca570d');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=a5d9c0dc');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=898baac8');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=0983e7f5');
 
 const root = join(import.meta.dirname, '..');
 const GT2 = 'GDOBRNDMU2V2Q34';

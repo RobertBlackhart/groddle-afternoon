@@ -21,13 +21,13 @@ import {
   LIBRARY_STARTER,
   libraryDoorClearX,
   libraryRoomDecor,
-} from '../public/js/group-hall-library.js?v=d7338f1f';
+} from '../public/js/group-hall-library.js?v=95dfc8f5';
 import {
   HALL_TEXT,
   hallDragSnap,
   hallPiecesAt,
   hallRoomDecor,
-} from '../public/js/group-hall-social.js?v=43b52c2a';
+} from '../public/js/group-hall-social.js?v=83c0af0a';
 import {
   INTERIOR,
   PLACED_NORMALLY,
@@ -41,7 +41,7 @@ import {
   restLines,
   restY,
   snapPlacement,
-} from '../public/js/home-decor.js?v=03f03a1c';
+} from '../public/js/home-decor.js?v=54fd1b23';
 import { EXTRAS_TEXT } from '../public/js/hall-extras.js?v=ccdfaa87';
 import {
   HALL_BOARD_NOTES_MAX,
@@ -54,7 +54,7 @@ import {
 } from '../public/js/hall-goals.js?v=7af0f103';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7c882f48';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=de13fe0c';
-import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=c6306de1';
+import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=ec22d13b';
 import {
   CARD_CATALOG_FEATURE_ID,
   CARD_CATALOG_FLAG_KEY,
@@ -66,10 +66,10 @@ import {
   searchCardCatalog,
   setCardCatalogFlag,
   shelfRowForIndex,
-} from '../public/js/library-card-catalog.js?v=3f05b197';
+} from '../public/js/library-card-catalog.js?v=c064d78b';
 import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=1151fc06';
-import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=624b8423';
-import { demoAccount } from '../public/js/features/hall-books-feature.js?v=5cf35482';
+import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=bba8609d';
+import { demoAccount } from '../public/js/features/hall-books-feature.js?v=75a85842';
 import { closeNoteView } from '../public/js/note-view.js?v=e6c257ae';
 
 const SITE_DIR = '/home/austin/Documents/glitch-audit/groddle-afternoon-site';

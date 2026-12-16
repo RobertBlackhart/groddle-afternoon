@@ -111,7 +111,7 @@ import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround,
 import { hasFloorLineAt, restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=141122f4';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=a93cc3f0';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=39ba9dc9';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=c26c7587';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=6ffdfe97';
 import { createCountChooser } from '../ui/count-chooser.js?v=b8570511';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
@@ -197,7 +197,7 @@ import {
   toggleSnapFrameOrientation,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=03f03a1c';
+} from '../home-decor.js?v=54fd1b23';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=f41256c5';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=1960a643';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
@@ -281,7 +281,7 @@ import {
   removeCultivation,
   removeDropTable,
   towerItem,
-} from '../home-cultivation.js?v=443b3121';
+} from '../home-cultivation.js?v=105cb26c';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 // Ours (Austin 2026-12-12, simplified Nudgery plan): undo, redo and the readout for everyone; the grid,
 // guides, nudging and swapping with Nudgery II (js/home-arrange.js, js/nudgery.js, js/home-arrange-ui.js).
@@ -315,7 +315,7 @@ import {
   swapFurniture,
   swapTargetAt,
   toggleGrid,
-} from '../home-arrange.js?v=23fc2593';
+} from '../home-arrange.js?v=9390f3f9';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { FINE_TOUCH_TEACHES, STEWARD_TEACHES, hasFineTouch, hasSteward } from '../nudgery.js?v=721329e6';
 // Ours (Austin 2026-12-12, simplified Nudgery plan): Nudgery III, Steward's tools in Decorate (js/home-steward.js).
@@ -337,7 +337,7 @@ import {
   tiltFurniture,
   togglePick,
   useLayout,
-} from '../home-steward.js?v=57a24054';
+} from '../home-steward.js?v=8c01b576';
 import { drawArrangeGrid, drawArrangeGuides, nudgePad, isTouchUi } from '../home-arrange-ui.js?v=e6491a8d';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
@@ -352,7 +352,7 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=07724d8a';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=709599b2';
 import { fadeInNewNear } from '../poof-fade.js?v=6286d972';
-import { projectApi } from './street-jobs-feature.js?v=d36b1f63';
+import { projectApi } from './street-jobs-feature.js?v=0aa00310';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=28f3658f';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=e57949f2';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=609f620b';
@@ -456,7 +456,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=b6e8707a';
+} from '../home-floors.js?v=25e10721';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=ed5f7987';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -467,12 +467,12 @@ import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownS
 import { TESTER_LAB_FRAME_STYLES, testerLabUnlockedTier } from '../tester-lab.js?v=1151fc06';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=aefad180';
 import { YARD_WALL_DX } from '../yard-wander.js?v=77ae8787';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=01303943';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=29ae6e84';
 import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=fb088973';
 import { lookOwnOrb } from '../sky-orb.js?v=8ebd3aff';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentInsidePoly, apartmentShotFrame, apartmentFloorLines, apartmentWalls, apartmentLedgeLines, apartmentOutside, isBogApartmentHere, normalizeApartmentAt, setBogApartment, skyBands } from '../apartment.js?v=93718225';
+import { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentInsidePoly, apartmentShotFrame, apartmentFloorLines, apartmentWalls, apartmentLedgeLines, apartmentOutside, isBogApartmentHere, normalizeApartmentAt, setBogApartment, skyBands } from '../apartment.js?v=9ad0c112';
 import { FROUGHTFUL_VILLA_TSID, isBogApartmentStreet } from '../bog-apartments.js?v=6b7f2f96';
 import {
   BOG_APARTMENT,
@@ -488,12 +488,12 @@ import {
   bogStyleSpec,
   resolveBogStyle,
   setActiveBogStyle,
-} from '../bog-apartment.js?v=af3da3a6';
-import { APT_DOOR, APT_LEFT_WALL_CLIP, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=dde1398c';
+} from '../bog-apartment.js?v=f759142d';
+import { APT_DOOR, APT_LEFT_WALL_CLIP, APT_ROOM, APT_STYLE, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=dde1398c';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=b2eb401d';
-import { readVisitScene } from '../neighbours-mp.js?v=c4c07d93';
+import { readVisitScene } from '../neighbours-mp.js?v=463921ba';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
-import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=c629e02f';
+import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=d0e9ac5d';
 import { copyIcon } from '../books.js?v=777bd6db';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -6515,18 +6515,18 @@ function decorateBannerActions(engine) {
     const hidden = decor?.bareBulbHidden === true;
     if (!owned) {
       return [{
-        label: `Conceal Bare Bulb (${APT_ELECTRICAL_WORK_COST}c)`,
-        title: `Conceal Bare Bulb (Electrical Work): pay ${APT_ELECTRICAL_WORK_COST} currants once to hide the bare dangling bulb and wire, and unlock a free show/hide toggle anytime.`,
+        label: `Remove Stock Bulb (${APT_ELECTRICAL_WORK_COST}c)`,
+        title: `Electrical Work: pay ${APT_ELECTRICAL_WORK_COST} currants once to remove the stock dangling bulb, wire, and wall switch, unlocking a free toggle anytime.`,
         attrs: { 'data-apt-electrical': 'buy' },
         onClick: () => buyApartmentElectricalWorkFor(engine),
       }];
     }
     return [{
-      label: hidden ? 'Show bare ceiling bulb' : 'Hide bare ceiling bulb',
+      label: hidden ? 'Restore stock bulb' : 'Remove stock bulb',
       pressed: hidden,
       title: hidden
-        ? 'Show the bare dangling ceiling bulb and wire again (free).'
-        : 'Hide the bare dangling ceiling bulb and wire (free).',
+        ? 'Restore the stock ceiling bulb, wire, and wall switch (free).'
+        : 'Remove the stock ceiling bulb, wire, and wall switch completely (free).',
       attrs: { 'data-apt-electrical': hidden ? 'show' : 'hide' },
       onClick: () => toggleApartmentBareBulbFor(engine),
     }];
@@ -8926,14 +8926,37 @@ function toggleQuietDecorFor(engine, on = null) {
   return res;
 }
 
-/** #1342 (I495): keep the apartment wall switch hit target aligned with bareBulbHidden. */
+/** #1342 (I495): register or unregister the apartment wall switch target so it is completely gone when bareBulbHidden is true. */
 function syncApartmentSwitchTarget(engine) {
-  const t = scene?.aptSwitchTarget;
-  if (!t || !t.sprite || t.sprite.destroyed) return;
-  const hidden = Boolean(apartmentDecor()?.bareBulbHidden);
-  t.sprite.visible = !hidden;
-  t.sprite.eventMode = hidden ? 'none' : 'static';
-  if (hidden && engine?.interactionTarget?.() === t) engine.closeVerbMenu?.();
+  if (!scene || !inApartment() || inBogApartment()) return;
+  const decor = apartmentDecor();
+  const hidden = Boolean(decor?.bareBulbHidden);
+  const existing = scene.aptSwitchTarget;
+  if (hidden) {
+    if (existing) {
+      if (engine?.interactionTarget?.() === existing) engine.closeVerbMenu?.();
+      engine?.unregister?.(existing);
+      if (existing.sprite && !existing.sprite.destroyed) existing.sprite.destroy();
+      scene.aptSwitchTarget = null;
+    }
+    return;
+  }
+  if (existing && existing.sprite && !existing.sprite.destroyed) {
+    existing.sprite.visible = true;
+    existing.sprite.eventMode = 'static';
+    return;
+  }
+  const sw = apartmentSwitchSprite(engine);
+  engine.entityLayer?.addChild(sw);
+  const bulbOn = decor?.bulb !== false;
+  scene.aptSwitchTarget = engine.register({
+    classId: 'apartment_switch',
+    featureId: HOMES_FEATURE_ID,
+    label: APARTMENT_ROOM_TEXT.switchLabel,
+    subtitle: bulbOn ? APARTMENT_ROOM_TEXT.switchOffTip : APARTMENT_ROOM_TEXT.switchOnTip,
+    sprite: sw,
+    state: { room: 'apartment' },
+  });
 }
 
 /** #1342 (I495): pay 500c once for Conceal Bare Bulb (Electrical Work) in a standard apartment. */
@@ -8948,8 +8971,8 @@ function buyApartmentElectricalWorkFor(engine) {
     return res;
   }
   engine?.playSound?.('PURCHASE_ITEM', { volume: 0.55 });
-  engine?.pushActivity?.(`You paid ${currantsText(res.cost)} for Conceal Bare Bulb (Electrical Work).`);
-  engine?.toast?.('Bare ceiling bulb concealed. Toggle it anytime for free in Customize.', 3200);
+  engine?.pushActivity?.(`You paid ${currantsText(res.cost)} for Electrical Work to remove the stock bulb, wire, and switch.`);
+  engine?.toast?.('Stock bulb, wire, and switch removed. Restore anytime for free in Decorate.', 3200);
   engine?.updateHud?.();
   scene?.background?.redraw?.();
   syncApartmentSwitchTarget(engine);
@@ -8971,7 +8994,7 @@ function toggleApartmentBareBulbFor(engine, hidden = null) {
     return res;
   }
   engine?.playSound?.('UI_TOGGLE', { volume: 0.45 });
-  engine?.pushActivity?.(res.bareBulbHidden ? 'You hid your apartment bare ceiling bulb.' : 'You showed your apartment bare ceiling bulb again.');
+  engine?.pushActivity?.(res.bareBulbHidden ? 'You removed your apartment stock bulb, wire, and switch.' : 'You restored your apartment stock bulb, wire, and switch.');
   scene?.background?.redraw?.();
   syncApartmentSwitchTarget(engine);
   renderBar(engine);
@@ -14287,8 +14310,40 @@ function drawApartmentRoom(engine, root, shell, state) {
     shell.addChild(past);
   }
   // #1315 (I484) & #1342 (I495): mount the bare ceiling bulb, swagged wire, and wall switch overlay
-  // UNLESS the owner has purchased Electrical Work and concealed the bare bulb (`bareBulbHidden: true`).
+  // UNLESS the owner has purchased Electrical Work and removed the stock fixture (`bareBulbHidden: true`),
+  // in which case we also overlay the clean plaster/beam patch over any unpainted stock Apt Suite areas
+  // so the baked bulb, swagged wire, and wall switch vanish completely.
   if (state?.bareBulbHidden === true) {
+    const lp = A.lightPatch;
+    const stockRects = [];
+    const aptCeilOn = isAptTexture('ceiling', state?.ceiling || APT_STYLE.ceiling);
+    if (aptCeilOn) stockRects.push(aroom.ceiling);
+    const nSeg = aroom.walls.length;
+    const wallKeys = Array.isArray(state?.walls) && state.walls.length === nSeg
+      ? state.walls
+      : Array(nSeg).fill(state?.wall || APT_STYLE.wall);
+    for (let i = 0; i < nSeg; i += 1) {
+      if (isAptTexture('wall', wallKeys[i])) stockRects.push(aroom.walls[i]);
+    }
+    if (stockRects.length && lp) {
+      const patch = new PIXI.Sprite(textureFromUrl(aptPieceUrl(lp.piece, hires)));
+      patch.label = 'apartment-light-patch';
+      patch.eventMode = 'none';
+      patch.x = lp.x - APT_ROOM.x0;
+      patch.y = lp.y + A.artTop;
+      const fitPatch = () => {
+        if (patch.destroyed) return;
+        patch.width = lp.w;
+        patch.height = lp.h;
+      };
+      fitPatch();
+      if (patch.texture?.source && !isLoaded(patch.texture.source)) onLoaded(patch.texture.source, fitPatch);
+      const patchMask = new PIXI.Graphics();
+      for (const r of stockRects) patchMask.rect(r.x, r.y, r.w, r.h);
+      patchMask.fill(0xffffff);
+      patch.mask = patchMask;
+      shell.addChild(patch, patchMask);
+    }
     root.bulbOn = false;
     root.bulbBox = null;
     root.switchOffSpr = null;
@@ -14509,22 +14564,13 @@ function apartmentScene(engine) {
         sprite: door,
         state: { room: 'apartment' },
       });
-      // #1315 (I484) & #1342 (I495): clickable light switch on the right wall wired to the ceiling bulb (hidden when bare bulb concealed).
-      const sw = apartmentSwitchSprite(engine);
-      const bulbHidden = Boolean(decor?.bareBulbHidden);
-      sw.visible = !bulbHidden;
-      sw.eventMode = bulbHidden ? 'none' : 'static';
-      engine.entityLayer.addChild(sw);
-      const bulbOn = decor?.bulb !== false;
-      const switchTarget = engine.register({
-        classId: 'apartment_switch',
-        featureId: HOMES_FEATURE_ID,
-        label: APARTMENT_ROOM_TEXT.switchLabel,
-        subtitle: bulbOn ? APARTMENT_ROOM_TEXT.switchOffTip : APARTMENT_ROOM_TEXT.switchOnTip,
-        sprite: sw,
-        state: { room: 'apartment' },
-      });
-      if (scene) scene.aptSwitchTarget = switchTarget;
+      // #1315 (I484) & #1342 (I495): clickable light switch on the right wall wired to the ceiling bulb (unregistered completely when stock bulb removed).
+      let switchTarget = null;
+      if (scene) scene.aptSwitchTarget = null;
+      if (!decor?.bareBulbHidden) {
+        syncApartmentSwitchTarget(engine);
+        switchTarget = scene?.aptSwitchTarget || null;
+      }
       rockTarget = null;
       return { door: target, lightSwitch: switchTarget };
     },

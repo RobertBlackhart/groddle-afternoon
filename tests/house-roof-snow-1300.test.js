@@ -17,7 +17,7 @@ import { homePlaceAt } from '../public/js/sky-clock.js?v=f3bea57b';
 import { indoorReason } from '../public/js/indoors.js?v=e4b274ba';
 import { snowFalls } from '../public/js/features/seasons-feature.js?v=e0c19c7a';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=925f1836';
-import { INTERIOR } from '../public/js/home-decor.js?v=03f03a1c';
+import { INTERIOR } from '../public/js/home-decor.js?v=54fd1b23';
 import { TREEHOUSE } from '../public/js/treehouse.js?v=b2eb401d';
 
 const root = join(import.meta.dirname, '..');
