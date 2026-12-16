@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 
 import { getSkillCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4f5bc60e';
 import { canLearnSkill, createSkillState, grantSkill, studySecondsForSkill } from '../public/js/skills.js?v=caf919cb';
-import { skillRemakeNote, skillTitle, unlocksAfter } from '../public/js/skill-tree.js?v=5c3111bd';
+import { skillRemakeNote, skillTitle, unlocksAfter } from '../public/js/skill-tree.js?v=12b69702';
 import { skillArtFor } from '../public/js/familiar.js?v=3e8b85a8';
 import { NUDGERY_3, NUDGERY_3_SKILL, STEWARD_BADGE, STEWARD_LEARNED, STEWARD_RULING, hasSteward, withNudgery } from '../public/js/nudgery.js?v=721329e6';
 import {

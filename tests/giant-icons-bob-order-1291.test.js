@@ -25,7 +25,7 @@ globalThis.PIXI = PIXI;
 globalThis.Image = class { constructor() { this.naturalWidth = 40; this.naturalHeight = 30; this.width = 40; this.height = 30; } };
 const { installPixiFixes } = await import('../public/js/pixi-fixes.js?v=8f894e2f');
 installPixiFixes(PIXI);
-const { giantIconsFeature } = await import('../public/js/features/giant-icons-feature.js?v=24b475dc');
+const { giantIconsFeature } = await import('../public/js/features/giant-icons-feature.js?v=d61e81d9');
 
 // game.js's comparator, verbatim from the source.
 const src = readFileSync(join(ROOT, 'public/game.js'), 'utf8');

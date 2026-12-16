@@ -35,10 +35,10 @@ import {
   visitSceneTsid,
 } from '../public/js/neighbours-mp.js?v=e24ca353';
 import { createMinnAccount } from '../public/js/minn-account.js?v=072b56b0';
-import { homesFeature, visitorHomeScene, visitorHomeState } from '../public/js/features/homes-feature.js?v=f0488ad2';
-import { neighboursMpApi, neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=ea908199';
-import { FEATURES } from '../public/js/features/index.js?v=791d4962';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=27beb6c7';
+import { homesFeature, visitorHomeScene, visitorHomeState } from '../public/js/features/homes-feature.js?v=5f0126da';
+import { neighboursMpApi, neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=5efdfb1d';
+import { FEATURES } from '../public/js/features/index.js?v=9f3109bf';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=edf579fb';
 import { normalizeNewxpSave } from '../public/js/newxp.js?v=b4b98250';
 import { YARD_STYLE_BY_KEY, streetLook, yardLook, yardStyleFor } from '../public/js/home-styles.js?v=c103372c';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';

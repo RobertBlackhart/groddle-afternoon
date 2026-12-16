@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { GAME_DIR, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
 import { getSkillCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4f5bc60e';
-import { skillTitle } from '../public/js/skill-tree.js?v=5c3111bd';
+import { skillTitle } from '../public/js/skill-tree.js?v=12b69702';
 import { skillArtFor } from '../public/js/familiar.js?v=3e8b85a8';
 import { CARD_ART_LAYERS } from '../public/js/imagination-data.js?v=4a85e7fe';
 

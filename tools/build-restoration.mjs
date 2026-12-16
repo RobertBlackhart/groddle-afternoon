@@ -21,7 +21,7 @@ import { createHash } from 'node:crypto';
 
 import { CHECKLIST, GROUPS, STATUS, archivedStreets } from './restoration/checklist.mjs';
 import { QUEST_ROOMS, BUILT_ROOMS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { skillAuditTable } from '../public/js/skill-tree.js?v=5c3111bd';
+import { skillAuditTable } from '../public/js/skill-tree.js?v=12b69702';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=4a85e7fe';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=99997003';

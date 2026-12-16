@@ -18,7 +18,7 @@ import {
   reshuffleHand,
   togglePinCard,
   unhideUpgradeCard,
-} from '../public/js/imagination.js?v=1e5cbee3';
+} from '../public/js/imagination.js?v=8513a563';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const featureSrc = readFileSync(join(root, 'public/js/features/imagination-feature.js'), 'utf8');
@@ -106,24 +106,41 @@ describe('I503 Imagination Upgrade Cards: Pin 1 Card', () => {
   });
 });
 
-describe('I503 Imagination Upgrade Cards: Reversible Hide Card', () => {
-  it('hides a card from hand & future deals, clears its pin, and restores it reversibly', () => {
+describe('I503 Imagination Upgrade Cards: Reversible Hide Card (non-exploitable)', () => {
+  it('marks a card hidden in place without revealing a new card, blocks buy/pin, skips it on re-deal, and restores it cleanly', () => {
     const state = createImaginationState();
     const ctx = makeCtx([]);
     dealHand(state, ctx, seeded(21));
 
+    const handBefore = state.hand.map((c) => ({ ...c }));
     const targetId = state.hand[0].class_tsid;
     togglePinCard(state, 0);
     assert.equal(state.pinnedUpgradeId, targetId);
 
-    const hiddenRes = hideUpgradeCard(state, 0, ctx, { rng: seeded(22) });
+    const hiddenRes = hideUpgradeCard(state, 0);
     assert.equal(hiddenRes.ok, true);
     assert.equal(hiddenRes.id, targetId);
     assert.equal(state.pinnedUpgradeId, null, 'hiding pinned card clears pin');
     assert.ok(state.hiddenUpgradeIds.includes(targetId));
-    assert.ok(!state.hand.some((c) => c?.class_tsid === targetId), 'hidden card removed from hand');
+    assert.deepEqual(state.hand, handBefore, 'hiding must NOT deal a free replacement card');
 
-    // Reshuffle never deals hidden card again
+    // Re-running dealHand (e.g. reload or reopening panel) must NOT swap out the hidden card for a new one
+    dealHand(state, ctx, seeded(22));
+    assert.deepEqual(state.hand, handBefore, 're-dealing open panel keeps hidden slot occupied until a real re-deal');
+
+    // Buying or pinning a hidden card is refused until restored
+    assert.equal(purchaseCard(state, [], { imagination: 999_999 }, 0, ctx, { rng: seeded(23) }).ok, false);
+    assert.equal(togglePinCard(state, 0).ok, false);
+
+    // Restoring while still in today's hand brings it right back without dealing new cards
+    const restoreSameHand = unhideUpgradeCard(state, targetId, ctx, { rng: seeded(24) });
+    assert.equal(restoreSameHand.ok, true);
+    assert.equal(restoreSameHand.inHand, true);
+    assert.deepEqual(state.hiddenUpgradeIds, []);
+    assert.deepEqual(state.hand, handBefore);
+
+    // Hide again, then perform a real reshuffle: now hidden card is never served
+    hideUpgradeCard(state, 0);
     for (let i = 0; i < 8; i += 1) {
       reshuffleHand(state, ctx, { free: false, rng: seeded(100 + i) });
       assert.ok(!state.hand.some((c) => c?.class_tsid === targetId), `hidden card absent after reshuffle ${i}`);
@@ -135,14 +152,17 @@ describe('I503 Imagination Upgrade Cards: Reversible Hide Card', () => {
     assert.equal(hiddenRows[0].id, targetId);
     assert.ok(!hiddenRows[0].name.includes('{amount}'), 'clean display name without placeholder');
 
-    // Restore brings it back into the deck
+    // Restore after re-deal returns it to future deals without altering the active hand
+    const handAfterReshuffle = state.hand.map((c) => ({ ...c }));
     const unhideRes = unhideUpgradeCard(state, targetId, ctx, { rng: seeded(55) });
     assert.equal(unhideRes.ok, true);
+    assert.equal(unhideRes.inHand, false);
     assert.deepEqual(state.hiddenUpgradeIds, []);
+    assert.deepEqual(state.hand, handAfterReshuffle);
     assert.equal(hiddenUpgradeList(state, ctx).length, 0);
   });
 
-  it('gracefully handles hiding all remaining eligible cards and refills hand on restore', () => {
+  it('gracefully handles hiding all remaining eligible cards across a re-deal and brings back restored card when hand is empty', () => {
     const state = createImaginationState();
     const tinyCtx = {
       ...makeCtx([]),
@@ -151,16 +171,18 @@ describe('I503 Imagination Upgrade Cards: Reversible Hide Card', () => {
     dealHand(state, tinyCtx, seeded(3));
     assert.ok(state.hand.filter(Boolean).length >= 2, 'hand filled from tiny pool');
 
-    // Hiding each unique card clears all copies (including repeatable keepable cards) until hand is empty
-    for (let guard = 0; guard < 5 && state.hand.some(Boolean); guard += 1) {
-      const slot = state.hand.findIndex(Boolean);
-      hideUpgradeCard(state, slot, tinyCtx, { rng: seeded(4 + guard) });
+    // Mark every card in hand hidden (does not empty hand yet)
+    for (let slot = 0; slot < HAND_SIZE; slot += 1) {
+      if (state.hand[slot]) hideUpgradeCard(state, slot);
     }
-
-    assert.equal(state.hand.filter(Boolean).length, 0, 'hand is empty when all eligible cards are hidden');
     assert.equal(hiddenUpgradeList(state, tinyCtx).length, 2);
+    assert.ok(state.hand.filter(Boolean).length >= 2, 'hidden cards remain in slots until re-deal');
 
-    // Restoring one card immediately refills a hand slot
+    // Real re-deal clears all hidden cards -> empty hand
+    reshuffleHand(state, tinyCtx, { free: false, rng: seeded(5) });
+    assert.equal(state.hand.filter(Boolean).length, 0, 'hand is empty after re-dealing when all eligible cards are hidden');
+
+    // Restoring one card when hand is empty brings that card back
     unhideUpgradeCard(state, 'jump_1', tinyCtx, { rng: seeded(6) });
     assert.ok(state.hand.some((c) => c?.class_tsid === 'jump_1'), 'restored card dealt back into empty hand');
   });

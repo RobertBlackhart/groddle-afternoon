@@ -322,13 +322,13 @@ export function dealHand(state, ctx = {}, rng = Math.random) {
   for (let i = 0; i < HAND_SIZE; i += 1) {
     const card = hand[i];
     if (!card || !IMAGINATION_UPGRADES[card.class_tsid]) hand[i] = null;
-    else if (hidden.has(card.class_tsid)) hand[i] = null;
     // A once-only card you already have cannot be bought again (purchaseCard), so it must not sit in the hand
     // either: the deck leaves it out, but a card dealt before it was owned stayed for good (report #163).
     else if (IMAGINATION_UPGRADES[card.class_tsid].max_uses && (ctx.owned || []).includes(card.class_tsid)) hand[i] = null;
     else if (card.class_tsid === 'brain_capacity' && finite(ctx.brainCapacity, BRAIN_CAPACITY_DEFAULT) >= BRAIN_CAPACITY_LIMIT) hand[i] = null;
     else if (card.class_tsid === 'quoin_multiplier' && finite(ctx.quoinMultiplier, 1) >= QUOIN_MULTIPLIER_LIMIT) hand[i] = null;
   }
+  // Keep cards marked hidden in their current hand slots until a real re-deal so hiding cannot farm free cards.
   if (state.pinnedUpgradeId && (hidden.has(state.pinnedUpgradeId) || !handHas(hand, state.pinnedUpgradeId))) {
     state.pinnedUpgradeId = null;
   }
@@ -428,6 +428,7 @@ export function purchaseCard(state, owned, wallet, slot, ctx = {}, { rng = Math.
   if (!card) return { ok: false, reason: 'That card is not in your hand.' };
   const u = IMAGINATION_UPGRADES[card.class_tsid];
   if (!u) return { ok: false, reason: 'That upgrade does not exist.' };
+  if (asSet(state.hiddenUpgradeIds).has(card.class_tsid)) return { ok: false, reason: 'Restore this card before buying it.' };
   if (u.max_uses && owned.includes(card.class_tsid)) return { ok: false, reason: 'You already have that upgrade.' };
   if (finite(wallet.imagination) < card.cost) return { ok: false, reason: 'Not enough imagination!' };
   const text = cardText(card, ctx);
@@ -495,6 +496,7 @@ export function togglePinCard(state, slot) {
   const card = state?.hand?.[slot];
   if (!card || !IMAGINATION_UPGRADES[card.class_tsid]) return { ok: false, reason: 'That card is not in your hand.' };
   const id = card.class_tsid;
+  if (asSet(state.hiddenUpgradeIds).has(id)) return { ok: false, reason: 'Restore this card before pinning it.' };
   if (state.pinnedUpgradeId === id) {
     state.pinnedUpgradeId = null;
     return { ok: true, pinned: false, id };
@@ -503,29 +505,26 @@ export function togglePinCard(state, slot) {
   return { ok: true, pinned: true, id };
 }
 
-/** I503: reversibly hide an upgrade card from future deals and refill its hand slot(s). */
-export function hideUpgradeCard(state, slot, ctx = {}, { rng = Math.random } = {}) {
+/** I503: reversibly mark a dealt card hidden so future deals skip it without revealing a replacement card. */
+export function hideUpgradeCard(state, slot) {
   const card = state?.hand?.[slot];
   if (!card || !IMAGINATION_UPGRADES[card.class_tsid]) return { ok: false, reason: 'That card is not in your hand.' };
   const id = card.class_tsid;
   if (!Array.isArray(state.hiddenUpgradeIds)) state.hiddenUpgradeIds = [];
   if (!state.hiddenUpgradeIds.includes(id)) state.hiddenUpgradeIds.push(id);
   if (state.pinnedUpgradeId === id) state.pinnedUpgradeId = null;
-  for (let i = 0; i < HAND_SIZE; i += 1) {
-    if (state.hand[i]?.class_tsid === id) state.hand[i] = null;
-  }
-  dealHand(state, ctx, rng);
   return { ok: true, id, card };
 }
 
-/** I503: restore a previously hidden upgrade card back into the deck (and fill any empty hand slots). */
+/** I503: restore a previously hidden upgrade card (un-hides in place if still in hand, or returns it to future deals). */
 export function unhideUpgradeCard(state, id, ctx = {}, { rng = Math.random } = {}) {
   if (!Array.isArray(state?.hiddenUpgradeIds)) return { ok: false, reason: 'That card is not hidden.' };
   const idx = state.hiddenUpgradeIds.indexOf(id);
   if (idx === -1) return { ok: false, reason: 'That card is not hidden.' };
   state.hiddenUpgradeIds.splice(idx, 1);
-  dealHand(state, ctx, rng);
-  return { ok: true, id };
+  const inHand = state.hand.some((c) => c?.class_tsid === id);
+  if (!inHand && !state.hand.some(Boolean)) dealHand(state, ctx, rng);
+  return { ok: true, id, inHand };
 }
 
 /** I503: metadata rows for cards currently in the Hidden cards drawer. */
