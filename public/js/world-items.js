@@ -16,6 +16,47 @@ import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=65211884';
 
 export const WORLD_ITEM_STATE_VERSION = 1;
 export const DEFAULT_MERGE_RADIUS = 56;
+/** #1413 (I333): rotation presets (degrees) for dropped playable items inside own Homes. */
+export const STACK_ROTATION_PRESETS = Object.freeze([0, -18, 18, -90, 90]);
+/** #1413 (I333): valid non-walk floor depth bands stored on posed own-home stacks. */
+export const STACK_DEPTH_BANDS = Object.freeze(['bookshelf', 'chair', 'front']);
+
+/** Sanitize a dropped stack's rotation angle (integer degrees in [-90, 90], 0 for upright). */
+export function cleanStackRotation(rot) {
+  const n = Math.round(Number(rot));
+  if (!Number.isFinite(n) || n === 0) return 0;
+  return Math.max(-90, Math.min(90, n));
+}
+
+/** Sanitize a dropped stack's optional floor depth band ('bookshelf' | 'chair' | 'front', '' when unset/rug). */
+export function cleanStackBand(band) {
+  return STACK_DEPTH_BANDS.includes(band) ? band : '';
+}
+
+/** Cycle a dropped stack's rotation preset: 0 -> -18 -> 18 -> -90 -> 90 -> 0. */
+export function nextStackRotation(rot) {
+  const cur = cleanStackRotation(rot);
+  const idx = STACK_ROTATION_PRESETS.indexOf(cur);
+  return STACK_ROTATION_PRESETS[(idx + 1) % STACK_ROTATION_PRESETS.length];
+}
+
+/** Player-facing label for a dropped stack's lean/rotation angle (no dashes). */
+export function stackRotationLabel(rot) {
+  const r = cleanStackRotation(rot);
+  if (r === -18) return 'Lean Left';
+  if (r === 18) return 'Lean Right';
+  if (r === -90) return 'Flat Left';
+  if (r === 90) return 'Flat Right';
+  if (r < 0) return r <= -45 ? 'Flat Left' : 'Lean Left';
+  if (r > 0) return r >= 45 ? 'Flat Right' : 'Lean Right';
+  return 'Upright';
+}
+
+function sameStackPose(a, b) {
+  return cleanStackRotation(a?.rot) === cleanStackRotation(b?.rot)
+    && (a?.flip === true) === (b?.flip === true)
+    && cleanStackBand(a?.band) === cleanStackBand(b?.band);
+}
 
 function finite(value, fallback = 0) {
   const number = Number(value);
@@ -128,6 +169,10 @@ function cleanRecord(row, streetTsid, fallbackId) {
   const name = count === 1 && canRenameBag(classTsid) ? cleanBagName(row?.name) : '';
   // Its specialization too (pack-slots.js bagKeep): the source's bag carried it.
   const keep = count === 1 ? bagKeep(classTsid, row) : {};
+  // #1413 (I333): own-home dropped item pose (rot, flip) and optional floor depth band.
+  const rot = cleanStackRotation(row?.rot);
+  const flip = row?.flip === true;
+  const band = cleanStackBand(row?.band);
   return {
     id,
     streetTsid,
@@ -146,6 +191,9 @@ function cleanRecord(row, streetTsid, fallbackId) {
     // G1224: set down in Decoration Mode (the owner's decor), not dropped: the site's move of old floor
     // drops to the shared floor (HouseFloors) leaves it in the save.
     ...(row?.decor === true ? { decor: true } : {}),
+    ...(rot ? { rot } : {}),
+    ...(flip ? { flip: true } : {}),
+    ...(band ? { band } : {}),
   };
 }
 
@@ -233,7 +281,7 @@ export function dropInventoryStack(state, inv, streetTsid, classTsid, requested,
   const max = opts.pile === true ? pileMaxOf(item) : stackMaxOf(item);
   const merge = opts.merge !== false
     ? rows
-      .filter((row) => row.classTsid === item && !row.contents && !row.name && !row.sort && cleanCount(row.count) < max)
+      .filter((row) => row.classTsid === item && !row.contents && !row.name && !row.sort && !row.rot && !row.flip && !row.band && cleanCount(row.count) < max)
       .map((row) => ({ row, distance: Math.hypot(row.x - x, row.y - y) }))
       .filter((candidate) => candidate.distance <= mergeRadius)
       .sort((a, b) => a.distance - b.distance)[0]?.row
@@ -307,6 +355,7 @@ export function likeStackAt(rows, stack, x, on, radius = PLACED_MERGE_RADIUS, y 
   let best = null;
   for (const row of rows) {
     if (row === stack || row.id === stack.id || row.classTsid !== stack.classTsid || !joinable(row)) continue;
+    if (!sameStackPose(row, stack)) continue;
     // A full pile takes no more (pileMaxOf: at home no stack limit, only the most a stack holds).
     if (cleanCount(row.count) >= pileMaxOf(row.classTsid)) continue;
     if ((row.on ?? null) !== surface) continue;
@@ -329,7 +378,7 @@ export function mergeDroppedStacks(state, streetTsid, fromId, intoId, opts = {})
   const into = rows.find((row) => row.id === intoId);
   const from = rows[index];
   if (!from || !into) return { ok: false, reason: 'missing' };
-  if (from.classTsid !== into.classTsid || !joinable(from) || !joinable(into)) return { ok: false, reason: 'unlike' };
+  if (from.classTsid !== into.classTsid || !joinable(from) || !joinable(into) || !sameStackPose(from, into)) return { ok: false, reason: 'unlike' };
   const had = cleanCount(into.count);
   // No more than its pile (pileMaxOf: at home no stack limit, only the most a stack holds): a full pile
   // takes none, and what does not fit stays in the stack moved (`left`).
@@ -373,6 +422,11 @@ export function setDownStack(state, streetTsid, classTsid, requested, position =
   const street = cleanStreetTsid(streetTsid);
   const row = state.streets[street].find((r) => r.id === placed.stack.id);
   if (opts.on != null && opts.on !== '') row.on = opts.on;
+  const rot = cleanStackRotation(opts.rot);
+  if (rot) row.rot = rot;
+  if (opts.flip === true) row.flip = true;
+  const band = cleanStackBand(opts.band);
+  if (band) row.band = band;
   if (opts.into) {
     const joined = mergeDroppedStacks(state, street, row.id, String(opts.into), { now: opts.now });
     if (joined.ok) return { ok: true, id: joined.stack.id, count: placed.count, merged: true };

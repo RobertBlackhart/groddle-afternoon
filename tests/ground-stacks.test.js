@@ -253,6 +253,6 @@ describe('nothing reads the save\'s floor store but js/ground-stacks.js', () => 
     assert.match(src, /if \(row\.shared\) return claimShared\(engine, row, target, into\);/);
     // As Glitch, the room floor is everyone's: furniture and the attic (#1136) take a shared stack as the
     // owner's decor; along the room floor the server moves it and it stays shared (tests/floor-merge.test.js).
-    assert.match(src, /function claimShared\(engine, row, target, into\) \{[\s\S]{0,450}if \(target\.on == null && !target\.attic\) return moveSharedOnFloor\(engine, row, target\);/);
+    assert.match(src, /function claimShared\(engine, row, target, into(?:, pose = null)?\) \{[\s\S]{0,900}if \(target\.on == null && !target\.attic(?: && !target\.builtInShelf)?(?: && !posed)?\) return moveSharedOnFloor\(engine, row, target\);/);
   });
 });

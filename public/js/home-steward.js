@@ -21,7 +21,7 @@
  * or knocked off the line it stands on, nothing moves.
  */
 
-import { LAYOUT_NAME_MAX, LAYOUT_SLOTS, TILT_MAX, TILT_STEP, cleanLayoutName, cleanTilt, furnitureDef, furnitureSize, moveFurniture, normalizeLayouts, placedItem, snapPlacement } from './home-decor.js?v=1f0c3bcd';
+import { LAYOUT_NAME_MAX, LAYOUT_SLOTS, TILT_MAX, TILT_STEP, canForegroundFurniture, cleanLayoutName, cleanTilt, furnitureDef, furnitureSize, moveFurniture, normalizeLayouts, placedItem, snapPlacement } from './home-decor.js?v=1f0c3bcd';
 import { isYardPiece } from './home-campfire.js?v=930df63c';
 import { FURNITURE_FIELDS, applySnapshot, snapshotRows } from './home-arrange.js?v=db91e4e6';
 import { STEWARD_TEACHES } from './nudgery.js?v=721329e6';
@@ -31,7 +31,7 @@ export { LAYOUT_NAME_MAX, LAYOUT_SLOTS, TILT_MAX, TILT_STEP, cleanTilt, normaliz
 /** The biggest piece (px, its longer side) that tilts. */
 export const TILT_MAX_SIZE = 160;
 /** What a saved layout keeps of each piece. */
-export const LAYOUT_FIELDS = Object.freeze(['x', 'y', 'on', 'plat', 'facingRight', 'z', 'tilt']);
+export const LAYOUT_FIELDS = Object.freeze(['x', 'y', 'on', 'plat', 'facingRight', 'z', 'tilt', 'fg']);
 /** The fields a group move may change and puts back when it is refused. */
 const ROW_FIELDS = FURNITURE_FIELDS;
 
@@ -322,6 +322,8 @@ export function useLayout(state, i, opts = {}) {
     row.z = want.z;
     if (want.tilt && canTilt(row, opts)) row.tilt = want.tilt;
     else delete row.tilt;
+    if (want.fg === true && canForegroundFurniture(row)) row.fg = true;
+    else delete row.fg;
     if (row.x !== was.x || row.y !== was.y) moved.push({ id, dx: row.x - was.x, dy: row.y - was.y });
   }
   return { ok: true, name: slot.name, moved, missed };

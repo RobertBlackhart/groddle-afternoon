@@ -41,8 +41,8 @@ export const NUDGE_FAST = 10;
 export const GUIDE_SNAP = 6;
 /** The preferences' localStorage key (this device only, like groddle.zoom). */
 export const ARRANGE_PREFS_KEY = 'groddle.arrange';
-/** Fields of a placed piece a move, flip, layer change or (Nudgery III) tilt may touch. */
-export const FURNITURE_FIELDS = Object.freeze(['x', 'y', 'on', 'plat', 'yard', 'facingRight', 'z', 'sink', 'tilt']);
+/** Fields of a placed piece a move, flip, layer change, foreground toggle, or (Nudgery III) tilt may touch. */
+export const FURNITURE_FIELDS = Object.freeze(['x', 'y', 'on', 'plat', 'yard', 'facingRight', 'z', 'sink', 'tilt', 'fg']);
 /** Fields of a cultivation a nudge or swap touches. */
 export const CULTIVATION_FIELDS = Object.freeze(['rx']);
 /** Fields of a stack resting in a room that a moved piece carries. */

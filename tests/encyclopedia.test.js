@@ -30,7 +30,7 @@ describe('encyclopedia', () => {
   it('has a page for every entry and no other', { skip: skipWithoutInventory }, () => {
     for (const sec of BUILT_SECTIONS) {
       const want = [...d.entries.values()].filter((e) => e.section === sec).map((e) => e.id).sort();
-      assert.ok(want.length > 10, `${sec}: only ${want.length}`);
+      assert.ok(want.length >= (sec === 'holidays' ? 6 : 11), `${sec}: only ${want.length}`);
       // Music and sounds keeps its Still missing list beside the entries; Tools and recipes its A to Z list and planner.
       // A person's folded copy (#505, data.mjs personFolds) keeps a folder that only forwards to the page it shares.
       const have = readdirSync(join(dir, sec), { withFileTypes: true }).filter((x) => x.isDirectory() && !(sec === 'sounds' && x.name === 'still-missing') && !(sec === 'streets' && ['with', 'lost'].includes(x.name)) && !(sec === 'recipes' && ['all', 'planner'].includes(x.name)) && !search.folded?.[`${sec}:${x.name}`]).map((x) => x.name).sort();
@@ -161,6 +161,7 @@ describe('encyclopedia', () => {
       buffs: ['after'],
       feats: ['epic'],
       giants: ['shrine'],
+      holidays: [],
     };
     let checked = 0;
     const cache = new Map();
@@ -197,7 +198,7 @@ describe('encyclopedia', () => {
   });
 
   it('writes no em dashes in its own words', () => {
-    for (const f of ['tools/encyclopedia/build.mjs', 'tools/encyclopedia/data.mjs', 'tools/encyclopedia/parts.mjs', 'tools/encyclopedia/sounds.mjs', 'tools/encyclopedia/sections.mjs', 'tools/encyclopedia/imagination.mjs', 'tools/encyclopedia/recipes.mjs', 'tools/encyclopedia/buffs.mjs', 'tools/encyclopedia/feats.mjs', 'tools/encyclopedia/giants.mjs', 'public/encyclopedia/sections.css', 'tools/sound/sound-model.mjs', 'public/encyclopedia/encyclopedia.js', 'public/encyclopedia/items/combobox.js', 'docs/encyclopedia.md', 'tools/encyclopedia/streets.mjs', 'tools/encyclopedia/stores.mjs', 'tools/encyclopedia/where-to-find.mjs']) {
+    for (const f of ['tools/encyclopedia/build.mjs', 'tools/encyclopedia/data.mjs', 'tools/encyclopedia/parts.mjs', 'tools/encyclopedia/sounds.mjs', 'tools/encyclopedia/sections.mjs', 'tools/encyclopedia/imagination.mjs', 'tools/encyclopedia/recipes.mjs', 'tools/encyclopedia/buffs.mjs', 'tools/encyclopedia/feats.mjs', 'tools/encyclopedia/giants.mjs', 'tools/encyclopedia/holidays.mjs', 'public/encyclopedia/sections.css', 'tools/sound/sound-model.mjs', 'public/encyclopedia/encyclopedia.js', 'public/encyclopedia/items/combobox.js', 'docs/encyclopedia.md', 'tools/encyclopedia/streets.mjs', 'tools/encyclopedia/stores.mjs', 'tools/encyclopedia/where-to-find.mjs']) {
       assert.ok(!readFileSync(join(spike, f), 'utf8').includes('—'), f);
     }
     assert.ok(!read('encyclopedia/index.html').includes('—'));

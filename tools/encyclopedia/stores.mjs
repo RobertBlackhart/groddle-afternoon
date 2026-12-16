@@ -13,6 +13,7 @@
  * vendor standing on it (street-ecology.json `vendors`).
  */
 import { join } from 'node:path';
+import { SEASONAL_STOCK, SEASONS } from '../../public/js/seasons.js?v=400c1b61';
 import { esc, fmt } from './parts.mjs';
 
 const PUB = join(import.meta.dirname, '..', '..', 'public');
@@ -34,13 +35,30 @@ export async function addStores(d, { itemIcon, portrait }) {
     const keeper = keeperOf.get(p.key) || null;
     const npc = keeper ? npcs.VENDOR_NPCS[keeper] : null;
     const streets = streetsOf.get(p.key) || [];
+    const seasonal = [];
+    for (const [seasonId, byStore] of Object.entries(SEASONAL_STOCK)) {
+      const offers = byStore?.[p.key];
+      if (!offers?.length) continue;
+      const season = SEASONS[seasonId];
+      seasonal.push({
+        seasonId,
+        seasonLabel: season?.label || seasonId,
+        window: season?.window || '',
+        offers: offers.map((o) => ({
+          classTsid: o.classTsid,
+          label: o.label || o.classTsid,
+          buyPrice: o.cost,
+          icon: itemIcon(o.classTsid),
+        })),
+      });
+    }
     d.entries.set(`stores:${p.key}`, {
       key: `stores:${p.key}`, section: 'stores', id: p.key, name: p.label, status: 'source', register: '', refs: [],
       group: keeper ? 'Kept by a vendor of their own' : 'Kept by Street Spirits', storeName: p.label.replace(/ Vendor$/, ''),
       icon: (keeper && portrait(keeper)) || itemIcon('street_spirit'),
       desc: p.desc,
       shop: {
-        key: p.key, buyMultiplier: p.buyMultiplier, offers: p.offers.filter((o) => o.classTsid), keeper, keeperDesc: npc?.desc || '', buyTooltip: npc?.buyTooltip || '',
+        key: p.key, buyMultiplier: p.buyMultiplier, offers: p.offers.filter((o) => o.classTsid), seasonal, keeper, keeperDesc: npc?.desc || '', buyTooltip: npc?.buyTooltip || '',
         streets, person: d.stores.get(p.key) || null, near: nearestStreets(streets, d.entries),
       },
     });
@@ -134,6 +152,16 @@ export function storePage(e, P, { info, kit }) {
   const s = e.shop;
   const { band, sub } = kit;
   const sells = s.offers.map((o) => P.tile(`item:${o.classTsid}`, { name: info(`item:${o.classTsid}`) ? '' : o.label, sub: P.currants(o.buyPrice) }));
+  const seasonalHtml = (s.seasonal || []).length ? sub('Seasonal stock', `<p class="ency-lead-small">Only stocked while each holiday is on.</p>\n        ${s.seasonal.map((g) => {
+    const hKey = `holidays:${g.seasonId}`;
+    const hLabel = info(hKey) ? `<a href="${P.href(hKey)}">${esc(g.seasonLabel)}</a>` : esc(g.seasonLabel);
+    const tiles = g.offers.map((o) => {
+      const iKey = `item:${o.classTsid}`;
+      const has = Boolean(info(iKey));
+      return P.tile(iKey, { name: has ? '' : o.label, pic: has ? null : o.icon, sub: P.currants(o.buyPrice) });
+    });
+    return `<h4>During ${hLabel}${g.window ? ` (${esc(g.window)})` : ''}</h4>\n        ${P.tiles(tiles, 'ency-shop')}`;
+  }).join('\n        ')}`) : '';
   const byPlace = new Map();
   for (const k of s.streets) { const st = info(k); (byPlace.get(st.street.place) || byPlace.set(st.street.place, []).get(st.street.place)).push(st); }
   const places = [...byPlace.keys()].sort((a, b) => info(a).name.localeCompare(info(b).name, 'en', { sensitivity: 'base' }));
@@ -145,7 +173,7 @@ export function storePage(e, P, { info, kit }) {
   return `${kit.entryHead(e, P, { subline: esc(s.subline || (s.keeper ? 'Store, kept by its vendor' : 'Store, kept by a Street Spirit')) })}
   <main>
 ${band('about-h', 'About this store', `${original}<p>${esc(e.desc)}</p>${person ? sub('Who keeps it', person) : ''}`)}
-${band('sells-h', 'What it sells', P.tiles(sells, 'ency-shop'), { alt: true, lead: `Prices in currants, as the remake sells them before Imagination upgrades. ${s.buyMultiplier > 0 ? 'It buys back what you sell it too.' : 'It buys nothing back.'}` })}
+${band('sells-h', 'What it sells', `${P.tiles(sells, 'ency-shop')}${seasonalHtml ? `\n        ${seasonalHtml}` : ''}`, { alt: true, lead: `Prices in currants, as the remake sells them before Imagination upgrades. ${s.buyMultiplier > 0 ? 'It buys back what you sell it too.' : 'It buys nothing back.'}` })}
 ${band('where-h', 'Where to find one', (s.whereText ? `<p class="ency-lead-small">${esc(s.whereText)}</p>\n        ` : '') + (s.streets.length ? `<p class="ency-lead-small">On ${fmt(s.streets.length)} street${s.streets.length === 1 ? '' : 's'} in ${fmt(places.length)} region${places.length === 1 ? '' : 's'}.</p>\n        ${s.near.length ? `<p class="ency-near">Nearest to where new players start: ${nearWords(s.near, P)}.</p>\n        ` : ''}${where}` : s.whereText ? '' : '<p class="cat-muted">No street in the remake has one.</p>'))}
   </main>`;
 }

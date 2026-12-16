@@ -1230,7 +1230,7 @@ export const soloFeatsFeature = {
     // location.js 1041-1055 onPlayerExit.
     const res = streakCheck(state, {
       tsid: streetTsid,
-      dayKey: getGameDayKey(Date.now()),
+      dayKey: getGameDayKey(),
       entry,
       exit: playerPoint(engine),
       nekkid: nekkid(engine),

@@ -197,7 +197,8 @@ describe('#668 index size', () => {
     const facts = Object.values(data.facts).map((p) => Buffer.byteLength(read(p)));
     const total = facts.reduce((a, b) => a + b, 0);
     assert.ok(names < 1_045_000, `search.json ${names} bytes`);
-    assert.ok(Math.max(...facts) < 450_000, `largest facts file ${Math.max(...facts)} bytes`);
+    // #1426: Holiday fact rows on seasonal items + indexing new-in-remake item pages in items/facts.json (~453 KB).
+    assert.ok(Math.max(...facts) < 460_000, `largest facts file ${Math.max(...facts)} bytes`);
     assert.ok(total < 1_740_000, `facts ${total} bytes`);
     const zipped = gzipSync(Buffer.concat([read('search.json'), ...Object.values(data.facts).map(read)].map((s) => Buffer.from(s)))).length;
     // The treehouse quarters' block pages and the guide's lines (lane treeq, 2026-12-08) add about 250 bytes zipped, inside the 470 KB.

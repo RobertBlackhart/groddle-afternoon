@@ -74,7 +74,7 @@ import { SNAP_FRAME_CLASS, cleanFit, cleanFrameOrientation, cleanSnapId, frameOr
 import { copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v=7237252b';
 import { copyFireSetting, isFireplace } from './home-fireplace.js?v=d9ea6272';
 import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=930df63c';
-import { bogFurnitureBounds, bogNearestPod, bogPodAt } from './bog-apartment.js?v=b5fbd01b';
+import { bogBuiltInShelves, bogFurnitureBounds, bogNearestPod, bogPodAt } from './bog-apartment.js?v=b5fbd01b';
 
 export const SEGMENT_W = 150;
 /** Room geometry version stored with the house (2 = source 150 px segments). */
@@ -197,12 +197,19 @@ export function floorBandOfY(y, { floorY = INTERIOR.floorY, tolerance = 2 } = {}
 }
 
 /**
- * Whether a stack row sits on one of a room's four floor depth bands (I468): a bag or Gift Box
- * (`isFloorDepthBag`) with no furniture host (`on == null`) whose `y` matches a band over the room.
+ * Whether a stack row sits on one of a room's four floor depth bands (I468 / #1413): a bag or Gift Box
+ * (`isFloorDepthBag`) or any item carrying an explicit non-walk floor `band` (`FLOOR_DEPTH_BANDS`),
+ * with no furniture host (`on == null`), over the room.
  */
 export function isFloorBandStack(stack, { floorY = INTERIOR.floorY, x0 = null, roomW = null } = {}) {
-  if (!stack || stack.on != null || !isFloorDepthBag(stack.classTsid)) return false;
-  if (floorBandOfY(stack.y, { floorY }) == null) return false;
+  if (!stack || stack.on != null) return false;
+  const hasBand = typeof stack.band === 'string' && FLOOR_DEPTH_BANDS.includes(stack.band) && stack.band !== 'rug';
+  if (!hasBand && !isFloorDepthBag(stack.classTsid)) return false;
+  if (!hasBand && floorBandOfY(stack.y, { floorY }) == null) return false;
+  if (hasBand && stack.y != null && Number.isFinite(Number(stack.y))) {
+    const bandY = floorY + PLAT_DEPTH[stack.band];
+    if (Math.abs(Number(stack.y) - bandY) > 2 && floorBandOfY(stack.y, { floorY }) == null) return false;
+  }
   if (x0 != null && roomW != null) {
     const rx = Number(stack.x) - Number(x0);
     if (!Number.isFinite(rx) || rx < 0 || rx > Number(roomW)) return false;
@@ -935,6 +942,61 @@ export function toggleApartmentBareBulb(state, hidden = null) {
   return { ok: true, bareBulbHidden: next };
 }
 
+/** #1415 (I518): floor-standing low seating and small indoor decor eligible for opt-in foreground depth. */
+export const FOREGROUND_OPT_IN_CLASSES = Object.freeze(new Set([
+  'furniture_chair',
+  'furniture_stool',
+  'furniture_bench',
+  'furniture_armchair',
+  'furniture_loveseat',
+  'furniture_sofa',
+  'furniture_coffeetable',
+  'furniture_sidetable',
+  'furniture_table',
+  'furniture_smallfrontfloordeco',
+  'furniture_smallbackfloordeco',
+  'furniture_tabledeco',
+  'furniture_tablelamp',
+  'furniture_floorlamp',
+  'furniture_roomdeco',
+]));
+
+/** #1415 (I518): height cap (px) for generic `furniture_roomdeco` so tall pillars/walls stay behind avatars. */
+export const FOREGROUND_ROOMDECO_MAX_H = 135;
+
+/**
+ * PURE (#1415 / I518): whether a placed piece may opt into the foreground depth layer (drawn in front
+ * of avatars walking behind it). Floor-standing indoor seating and small decor only; never beds,
+ * bookcases, cabinets, trophy cases, fireplaces, doors, machines, yard pieces, tabletop riders, or
+ * tall room decorations (> 135 px).
+ */
+export function canForegroundFurniture(item) {
+  if (!item || typeof item !== 'object') return false;
+  const cls = cleanKey(item.classTsid);
+  if (!cls || !FOREGROUND_OPT_IN_CLASSES.has(cls)) return false;
+  const def = furnitureDef(cls);
+  const slot = item.slot || def?.slot;
+  if (slot !== 'floor' || item.on != null || item.builtInShelf === true || isYardPiece(item)) return false;
+  if (cls === 'furniture_roomdeco') {
+    const { h } = furnitureSize(cls, item.upgradeId || '', item);
+    if (!(h > 0 && h <= FOREGROUND_ROOMDECO_MAX_H)) return false;
+  }
+  return true;
+}
+
+/** #1415 (I518): toggle or set opt-in foreground depth (`fg: true`) on an eligible placed piece. PURE. */
+export function toggleForegroundFurniture(state, id, next = null) {
+  const item = itemById(state, id);
+  if (!item) return { ok: false, reason: 'missing' };
+  if (!canForegroundFurniture(item)) {
+    return { ok: false, reason: 'not_eligible', msg: 'Only floor-standing seating and small decor can move to the foreground.' };
+  }
+  const target = next == null ? item.fg !== true : Boolean(next);
+  if (target) item.fg = true;
+  else delete item.fg;
+  return { ok: true, item, fg: target };
+}
+
 /** #1356 (I500): classes that stay interactive outside Decorate mode even when Quiet Finished Decor is enabled. */
 const FUNCTIONAL_DECOR_CLASSES = Object.freeze(new Set([
   'furniture_chair',
@@ -983,8 +1045,31 @@ export function setQuietDecor(state, on = null) {
   return { ok: true, quietDecor: next };
 }
 
-/** Valid Froughtful Villa Bog Apartment interior layouts (#1324 / I496). */
-export const BOG_APARTMENT_LAYOUTS = Object.freeze(['twin', 'stacked', 'grand']);
+/** Valid Froughtful Villa Bog Apartment interior layouts (#1324 / I496 / #1423 / I517). */
+export const BOG_APARTMENT_LAYOUTS = Object.freeze(['twin', 'stacked', 'grand', 'loft']);
+
+/** Free hide/show stock fixture keys for Froughtful Villa Bog Apartments. */
+export const BOG_STOCK_FIXTURES = Object.freeze({
+  rugs: 'bogHideRugs',
+  lights: 'bogHideLights',
+  logs: 'bogHideLogs',
+});
+
+/** Free toggle to hide or show stock Bog Apartment fixtures (rugs, lights, cellar logs). PURE. */
+export function toggleBogStockFixture(state, kind, hidden = null) {
+  if (!state || state.place !== 'apartment') {
+    return { ok: false, reason: 'not_apartment', msg: 'Stock fixture toggles apply to apartments.' };
+  }
+  const cleanKind = String(kind || '').trim().toLowerCase();
+  const key = BOG_STOCK_FIXTURES[cleanKind];
+  if (!key) {
+    return { ok: false, reason: 'unknown', msg: 'Unknown Bottletree apartment fixture.' };
+  }
+  const next = hidden == null ? state[key] !== true : Boolean(hidden);
+  if (next) state[key] = true;
+  else delete state[key];
+  return { ok: true, kind: cleanKind, key, hidden: next };
+}
 
 /**
  * #1395: clamp `x` inside a Bog pod's `[left + half, right - half]` and nudge clear of the pod's
@@ -1105,6 +1190,28 @@ export function fitBogApartmentFurniture(state, style = state?.bogLayout) {
     } else if (row.slot === 'rug') {
       row.y = Math.round(restY(row.classTsid, 'rug', row.upgradeId) + floorDelta);
     } else if (row.slot === 'floor') {
+      if (row.builtInShelf === true) {
+        const podShelves = bogBuiltInShelves(resolved).filter((s) => s.podId === pod.podId);
+        const shelf = podShelves.length
+          ? podShelves.reduce((best, s) => {
+              const cx = (s.left + s.right) / 2;
+              const d = Math.abs(finite(row.x, cx) - cx);
+              return !best || d < best.d ? { s, d } : best;
+            }, null).s
+          : null;
+        if (shelf) {
+          row.x = Math.round(Math.max(shelf.left, Math.min(shelf.right, finite(row.x, (shelf.left + shelf.right) / 2))));
+          row.y = shelf.top;
+          delete row.plat;
+          delete row.sink;
+          const dx = row.x - before.x;
+          const dy = row.y - before.y;
+          moved.set(row.id, { dx, dy });
+          if (dx || dy) count += 1;
+          continue;
+        }
+        delete row.builtInShelf;
+      }
       const sets = standingSets(row.classTsid);
       const relY = finite(row.y, pod.floorY) - floorDelta;
       const set = sets.length ? (sets.includes(row.plat) ? row.plat : nearestStandSet(row.classTsid, relY, row.upgradeId)) : null;
@@ -1228,6 +1335,7 @@ export function normalizeLayouts(raw) {
       if (typeof v.plat === 'string' && v.plat && v.plat.length <= 64) row.plat = v.plat;
       const tilt = cleanTilt(v.tilt);
       if (tilt) row.tilt = tilt;
+      if (v.fg === true) row.fg = true;
       rows[id] = row;
     }
     out.push({ name: cleanLayoutName(slot.name) || `Layout ${i + 1}`, rows });
@@ -1249,8 +1357,10 @@ function normalizePlaced(row) {
     z: Math.round(finite(row?.z, 0)),
     on: Number.isFinite(Number(row?.on)) && Number(row.on) > 0 ? Math.floor(Number(row.on)) : null,
   };
+  // #1411: piece resting on a built-in Bog Apartment wall_shelf1 keeps its shelf flag (on stays null).
+  if (row?.builtInShelf === true && out.slot === 'floor' && !out.on) out.builtInShelf = true;
   // G1136: the plat a floor piece stands on (fitPlacements puts it there, or on the nearest plat).
-  if (out.slot === 'floor' && !out.on && standingSets(classTsid).includes(row?.plat)) out.plat = row.plat;
+  if (out.slot === 'floor' && !out.on && !out.builtInShelf && standingSets(classTsid).includes(row?.plat)) out.plat = row.plat;
   // Nudgery III (ours, js/home-steward.js): a small decoration's lean.
   const tilt = cleanTilt(row?.tilt);
   if (tilt) out.tilt = tilt;
@@ -1318,6 +1428,8 @@ function normalizePlaced(row) {
     const trophies = normalizeCaseTrophies(classTsid, row.trophies);
     if (trophies.some(Boolean)) out.trophies = trophies;
   }
+  // #1415 (I518): opt-in foreground depth layer for eligible indoor floor seating and small decor.
+  if (row?.fg === true && canForegroundFurniture(out)) out.fg = true;
   return out;
 }
 
@@ -1420,8 +1532,12 @@ export function normalizeHomeDecorState(seed = {}, opts = null) {
       out.electricalWorkOwned = true;
       if (seed?.bareBulbHidden === true) out.bareBulbHidden = true;
     }
-    // #1324 (I496): Froughtful Villa Bog Apartment interior layout choice ('twin' | 'stacked' | 'grand').
+    // #1324 (I496) / #1423 (I517): Froughtful Villa Bog Apartment interior layout choice ('twin' | 'stacked' | 'grand' | 'loft').
     if (BOG_APARTMENT_LAYOUTS.includes(seed?.bogLayout)) out.bogLayout = seed.bogLayout;
+    // Free hide/show toggles for Bog Apartment stock fixtures (rugs, lights, cellar logs).
+    if (seed?.bogHideRugs === true) out.bogHideRugs = true;
+    if (seed?.bogHideLights === true) out.bogHideLights = true;
+    if (seed?.bogHideLogs === true) out.bogHideLogs = true;
   }
   // #1356 (I500): "Quiet finished decor" hides hover highlights & accidental prompts on purely decorative pieces outside Decorate mode.
   if (seed?.quietDecor === true) out.quietDecor = true;
@@ -1694,12 +1810,23 @@ export function stackSurfaceAt(state, x, y, { give = 24, exclude = null, wallPie
       if (!best || line.top < best.y || (line.top === best.y && row.z > best.z)) best = { x: px, y: line.top, on: row.id, z: row.z, shelf: Boolean(line.shelf) };
     }
   }
+  // #1411: Built-in Bog Apartment `wall_shelf1` ledges hold items and tabletop decor (`on` stays null).
+  if (bog && pod && wallPieces !== false) {
+    for (const line of bogBuiltInShelves(bog)) {
+      if (line.podId !== pod.podId) continue;
+      if (px < line.left || px > line.right) continue;
+      if (line.top < py - give) continue;
+      if (!best || line.top < best.y) {
+        best = { x: px, y: line.top, on: null, z: -1, shelf: true, builtInShelf: line.id };
+      }
+    }
+  }
   // #1185: a shelf behind (inside its opening, or its line just over the point) gives way to a piece
   // drawn in front of it whose line is just under the point: a chair's seat before a Bookcase's low shelf.
   const behind = inside || (best?.shelf && best.y < py ? best : null);
   if (behind) {
     const order = renderOrder(state).map((row) => row.id);
-    const at = order.indexOf(behind.on);
+    const at = behind.on != null ? order.indexOf(behind.on) : -1;
     let front = null;
     for (const row of pieces) {
       if (order.indexOf(row.id) <= at) continue;
@@ -1711,7 +1838,11 @@ export function stackSurfaceAt(state, x, y, { give = 24, exclude = null, wallPie
     if (front) return front;
   }
   const hit = inside || best;
-  if (hit) return { x: hit.x, y: hit.y, on: hit.on };
+  if (hit) {
+    return hit.builtInShelf
+      ? { x: hit.x, y: hit.y, on: null, builtInShelf: hit.builtInShelf }
+      : { x: hit.x, y: hit.y, on: hit.on };
+  }
   if (floorBands) {
     const plat = floorBandAtY(py, { floorY });
     return { x: px, y: floorY + PLAT_DEPTH[plat], on: null, plat };
@@ -1792,7 +1923,7 @@ function styleSurfaceSpan(classTsid, upgradeId) {
  * Mutates the rows; returns how many moved. Only x, y and `on` change, so the
  * pack and the ledger never see it.
  */
-export function settleStacks(state, rows, x0 = 0) {
+export function settleStacks(state, rows, x0 = 0, y0 = 0) {
   if (!state || !Array.isArray(rows)) return 0;
   let moved = 0;
   const lines = new Map();
@@ -1803,13 +1934,22 @@ export function settleStacks(state, rows, x0 = 0) {
   for (const stack of rows) {
     if (!stack) continue;
     const rx = Number(stack.x) - x0;
-    const y = Number(stack.y);
+    const y = Number(stack.y) - y0;
     if (!Number.isFinite(rx) || !Number.isFinite(y)) continue;
     let on = Number.isInteger(stack.on) && lines.has(stack.on) ? stack.on : null;
     if (on == null && stack.on == null) {
-      // I468: a bag or Gift Box placed on a floor depth band stays on the floor instead of
-      // being adopted onto a nearby chair or table surface.
-      if (isFloorBandStack(stack, { x0, roomW: interiorWidth(state) })) continue;
+      // I468 / #1413: a bag, Gift Box, or explicitly banded stack stays on its floor depth band
+      // instead of being adopted onto a nearby chair or table surface.
+      if (isFloorBandStack(stack, { floorY: INTERIOR.floorY + y0, x0, roomW: interiorWidth(state) })) {
+        if (typeof stack.band === 'string' && stack.band in PLAT_DEPTH && stack.band !== 'rug') {
+          const bandY = INTERIOR.floorY + y0 + PLAT_DEPTH[stack.band];
+          if (stack.y !== bandY) {
+            stack.y = bandY;
+            moved += 1;
+          }
+        }
+        continue;
+      }
       // A stack from before `on`: the piece under it, nearest its surface.
       let best = null;
       for (const row of state.placed || []) {
@@ -1837,9 +1977,10 @@ export function settleStacks(state, rows, x0 = 0) {
       next = { x: hit.x, y: hit.y, on: hit.on };
     } else continue;
     const nx = next.x + x0;
-    if (nx !== stack.x || next.y !== stack.y || (next.on ?? null) !== (stack.on ?? null)) {
+    const ny = next.y + y0;
+    if (nx !== stack.x || ny !== stack.y || (next.on ?? null) !== (stack.on ?? null)) {
       stack.x = nx;
-      stack.y = next.y;
+      stack.y = ny;
       if (next.on != null) stack.on = next.on;
       else delete stack.on;
       moved += 1;
@@ -1944,16 +2085,18 @@ export function snapPlacement(state, classTsid, at = {}, excludeId = null, upgra
     // the stack rule: the nearest surface under the pointer, wall shelves too, else the floor.
     // With no pointer y (a scripted place) it keeps the floor-standing host under x below.
     if (isTrophyDecor(classTsid) && Number.isFinite(Number(at.y))) {
-      const rest = stackSurfaceAt(state, x, Number(at.y), { exclude: excludeId, innerShelves: false, bogPod });
+      const rest = stackSurfaceAt(state, x, Number(at.y), { exclude: excludeId, innerShelves: false, bogStyle: bog, bogPod });
       if (rest.on != null) return { x, y: rest.y, slot: 'floor', on: rest.on };
+      if (bogPod && rest.builtInShelf) return { x, y: rest.y, slot: 'floor', on: null, builtInShelf: true };
       if (bogPod) x = bogClearObstaclesX(bogPod, x, half, rest.y - h, rest.y, { clearLadder: true });
       return { x, y: rest.y, slot: 'floor', on: null };
     }
     // #815: a Tabletop Decoration or Table Lamp takes the same rule (PLACED_NORMALLY): the surface under
     // the pointer, a Fireplace's hearth too; with none under it, it stands on the floor as before.
     if (PLACED_NORMALLY.includes(classTsid) && Number.isFinite(Number(at.y))) {
-      const rest = stackSurfaceAt(state, x, Number(at.y), { exclude: excludeId, wallPieces: PLACED_NORMALLY_ON_WALL_SHELVES, innerShelves: false, bogPod });
+      const rest = stackSurfaceAt(state, x, Number(at.y), { exclude: excludeId, wallPieces: PLACED_NORMALLY_ON_WALL_SHELVES, innerShelves: false, bogStyle: bog, bogPod });
       if (rest.on != null) return { x, y: rest.y, slot: 'floor', on: rest.on };
+      if (bogPod && rest.builtInShelf) return { x, y: rest.y, slot: 'floor', on: null, builtInShelf: true };
       let y = Math.round((set ? restY(classTsid, set, upgradeId) : INTERIOR.floorY) + floorDelta);
       if (bogPod) {
         const fit = bogFloorFit(bogPod, classTsid, upgradeId, set, y, h);
@@ -1963,6 +2106,10 @@ export function snapPlacement(state, classTsid, at = {}, excludeId = null, upgra
       }
       if (!set) return { x, y, slot: 'floor', on: null };
       return { x, y, slot: 'floor', on: null, plat: set };
+    }
+    if (bogPod && Number.isFinite(Number(at.y))) {
+      const rest = stackSurfaceAt(state, x, Number(at.y), { exclude: excludeId, wallPieces: true, innerShelves: false, bogStyle: bog, bogPod });
+      if (rest.builtInShelf) return { x, y: rest.y, slot: 'floor', on: null, builtInShelf: true };
     }
     const host = surfaceUnder(state, x, excludeId, bogPod ? { bogPod } : null);
     if (host && host.id !== excludeId) {
@@ -2072,6 +2219,7 @@ export function placeFurniture(state, inv, classTsid, at = {}, opts = {}) {
     on: snapped.on,
   };
   if (snapped.plat) item.plat = snapped.plat;
+  if (snapped.builtInShelf) item.builtInShelf = true;
   if (style) copyStyle(style, item);
   // #1189: out in the yard it wears its yard style (a Fireplace its Camp Fire Pit), keeping its own for indoors.
   if (snapped.yard) wearYardStyle(item, snapped.upgradeId);
@@ -2121,9 +2269,13 @@ export function moveFurniture(state, id, at = {}) {
   delete item.sink;
   if (snapped.plat) item.plat = snapped.plat;
   else delete item.plat;
+  if (snapped.builtInShelf) item.builtInShelf = true;
+  else delete item.builtInShelf;
   // #1189: out there it wears its yard style; brought in, its own again (nothing bought twice, nothing lost).
   if (snapped.yard) wearYardStyle(item, snapped.upgradeId);
   else if (isYardPiece(item) || typeof item.indoorStyle === 'string') wearIndoorStyle(item);
+  // #1415 (I518): moving onto a tabletop host, built-in shelf, or out into the yard clears opt-in foreground depth.
+  if (snapped.on != null || snapped.yard || snapped.builtInShelf || !canForegroundFurniture(item)) delete item.fg;
   for (const rider of riders(state, item.id)) {
     rider.x += dx;
     rider.y += dy;
@@ -2553,6 +2705,7 @@ export function furnitureHolderOf(item) {
   if (item.slot === 'wall') return 'wall';
   if (item.slot === 'rug') return 'rug';
   if (item.classTsid === 'furniture_door') return 'chassis';
+  if (item.fg === true && canForegroundFurniture(item)) return 'front';
   return item.plat in PLAT_DEPTH ? item.plat : 'chair';
 }
 
@@ -2621,6 +2774,7 @@ export function furnitureDrawsInFront(item, placed = null) {
     }
   }
   if (FRONT_FURNITURE_SLOTS.includes(item?.slot)) return true;
+  if (item?.fg === true && canForegroundFurniture(item)) return true;
   if (PLACED_NORMALLY.includes(item?.classTsid)) return false;
   return item?.slot === 'floor' && !item.on && item.plat === 'front';
 }

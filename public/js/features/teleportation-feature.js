@@ -105,7 +105,7 @@ let engineRef = null;
 let lastReconcile = 0;
 let demo = { stage: 'idle', at: 0 };
 
-const dayKey = () => getGameDayKey(Date.now());
+const dayKey = () => getGameDayKey();
 
 function learned(engine) {
   return engine.learnedSkills || [];

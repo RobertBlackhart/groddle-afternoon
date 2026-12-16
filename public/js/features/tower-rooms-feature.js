@@ -64,7 +64,7 @@ let keyView = null;
 let itemRows = [];
 let lastKeyCheck = 0;
 
-const today = () => getGameDayKey(Date.now());
+const today = () => getGameDayKey();
 const strMap = (m) => Object.fromEntries(Object.entries(m && typeof m === 'object' ? m : {}).filter(([, v]) => typeof v === 'string'));
 
 function clear() {

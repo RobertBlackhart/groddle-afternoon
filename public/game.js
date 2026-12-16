@@ -880,6 +880,7 @@ import {
   dametimeParts,
   daylightState,
   getGameDayKey,
+  gameNow,
   timestampForGameHour,
   msUntilNewDay,
 } from './js/game-day.js?v=3dd2317b';
@@ -1001,7 +1002,7 @@ import { facingScaleX, facingFromVelocity } from './js/avatar.js?v=c4da73ea';
 import { turnedSeat } from './js/sit-lie.js?v=acd84ea1';
 import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, DEMAND_SHEETS, IDLE_SHEETS, POSE_STATES, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, animForState, avatarAnimState, createIdleClock, crowdScaleX, idleSheetFor, poseSheetFor } from './js/avatar-anims.js?v=ac225e19';
 import { followFloorY, hasFloorLineAt, landingSurface, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=141122f4';
-import { INTERIOR, floorBandOfY, isFloorDepthBag } from './js/home-decor.js?v=1f0c3bcd';
+import { FLOOR_DEPTH_BANDS, INTERIOR, PLAT_DEPTH, floorBandOfY, isFloorBandStack, isFloorDepthBag } from './js/home-decor.js?v=1f0c3bcd';
 import { floatsWhereDropped } from './js/item-floats-data.js?v=9e0726de';
 import { holdCloseToFloor } from './js/slope-walk.js?v=719a3200';
 import { JUMP_SPEED, MAX_TICK_FRAMES, WALK_MAX, avatarGround, frameSteps, stepAvatar, steerBody, streetPhysicsExtras } from './js/avatar-step.js?v=1e864828';
@@ -4409,18 +4410,18 @@ function qaParam(name) {
 
 function dametimeDisplayNow() {
   const viewMinute = mapViewMinute(communityMap());
-  if (viewMinute !== null) return timestampForGameHour(Date.now(), Math.floor(viewMinute / 60), viewMinute % 60);
+  if (viewMinute !== null) return timestampForGameHour(gameNow(), Math.floor(viewMinute / 60), viewMinute % 60);
   // SKY ORB (js/sky-orb.js): in solo `?skyorbtime=<0-24>` pins the hour the sky shows, to scrub it (QA; never online).
   const orbHour = GAME_MODE === 'multiplayer' ? null : skyOrbHour(searchParams().get('skyorbtime'));
   if (orbHour !== null) {
     const pin = pinnedClock(orbHour);
-    return timestampForGameHour(Date.now(), pin.hour, pin.minute);
+    return timestampForGameHour(gameNow(), pin.hour, pin.minute);
   }
   const demo = qaParam('timedemo');
   const hour = DAMETIME_DEMO_HOURS[String(demo || '').toLowerCase()];
   return Number.isFinite(hour)
-    ? timestampForGameHour(Date.now(), hour, 30)
-    : Date.now();
+    ? timestampForGameHour(gameNow(), hour, 30)
+    : gameNow();
 }
 
 function updateDametimeChrome(now = dametimeDisplayNow()) {
@@ -6209,7 +6210,7 @@ function runEmotionalBearAction(actionId, target = '') {
     actionId,
     target,
     {
-      dayKey: getGameDayKey(Date.now()),
+      dayKey: getGameDayKey(),
       inRace: hogHaulIsInstanced(),
       // G459: a kiss with garlic breath (emotional_bear.js 234-262).
       garlic: actionId === 'kiss' && hasBuff(buffState, GARLIC_BREATH_BUFF, Date.now()),
@@ -6299,7 +6300,7 @@ function openEmotionalBearPicker(actionId) {
     pc,
     actionId,
     EMOTIONAL_BEAR_COMPANIONS[0],
-    { dayKey: getGameDayKey(Date.now()), inRace: hogHaulIsInstanced() }
+    { dayKey: getGameDayKey(), inRace: hogHaulIsInstanced() }
   );
   if (!quote.ok) {
     toast(quote.message);
@@ -6784,7 +6785,7 @@ function renderPackPopover(classTsid, anchor = null) {
   }
   const bearActions = isEmotionalBear
     ? listEmotionalBearActions(emotionalBearState, pc, {
-        dayKey: getGameDayKey(Date.now()),
+        dayKey: getGameDayKey(),
         inRace: hogHaulIsInstanced(),
       })
     : [];
@@ -6797,7 +6798,7 @@ function renderPackPopover(classTsid, anchor = null) {
   /** @type {{ attrs: string, cls?: string, label: string, cost?: number, gain?: string, next?: boolean, disabled?: boolean, tip?: string, reason?: string }[]} */
   let rows = [];
   const bearState = isEmotionalBear
-    ? `${bearUpgradeLabels.length ? `Upgraded with ${bearUpgradeLabels.join(' + ')}` : 'Plain Emotional Bear'} · ${emotionalBearState.totalEmotes} social ${emotionalBearState.totalEmotes === 1 ? 'emote' : 'emotes'} · daily cheer ${emotionalBearState.anthropomorphizedDay === getGameDayKey(Date.now()) ? 'used' : 'ready'}`
+    ? `${bearUpgradeLabels.length ? `Upgraded with ${bearUpgradeLabels.join(' + ')}` : 'Plain Emotional Bear'} · ${emotionalBearState.totalEmotes} social ${emotionalBearState.totalEmotes === 1 ? 'emote' : 'emotes'} · daily cheer ${emotionalBearState.anthropomorphizedDay === getGameDayKey() ? 'used' : 'ready'}`
     : '';
   const bearActionRows = isEmotionalBear
     ? bearActions
@@ -9102,7 +9103,7 @@ function usePackItem(classTsid, count = 1, stock = null) {
       ? recordFoodEatMany(foodState, classTsid, { ...eatOpts, count: eaten })
       : recordFoodEat(foodState, classTsid, eatOpts);
     // include/food.js:157-164: over the daily limit, Stuffed until the next game day.
-    if (foodResult.fullness?.stuffed) engine.applyBuff('stuffed', { durationSec: Math.max(1, Math.ceil(msUntilNewDay(Date.now()) / 1000)) });
+    if (foodResult.fullness?.stuffed) engine.applyBuff('stuffed', { durationSec: Math.max(1, Math.ceil(msUntilNewDay() / 1000)) });
     if (foodResult.bonus > 0) {
       pc.imagination = (pc.imagination || 0) + foodResult.bonus;
       pc.xp = (pc.xp || 0) + foodResult.bonus;
@@ -18549,9 +18550,9 @@ const engine = {
    * stack `into` there (js/world-items.js setDownStack). No pack changes: the site moved it out of
    * the shared floor. Returns { ok, id, count, merged }.
    */
-  placeOwnStack(tsid, classTsid, count, { x = 0, y = 0, on = null, into = null, points, tags } = {}) {
+  placeOwnStack(tsid, classTsid, count, { x = 0, y = 0, on = null, into = null, rot = 0, flip = false, band = '', points, tags } = {}) {
     const key = String(tsid || '');
-    const result = setDownStack(droppedItemState, key, classTsid, count, { x, y }, { now: Date.now(), on, into, points, tags });
+    const result = setDownStack(droppedItemState, key, classTsid, count, { x, y }, { now: Date.now(), on, into, rot, flip, band, points, tags });
     if (!result.ok) return result;
     savePlayerState();
     saveDroppedItems();
@@ -19521,13 +19522,34 @@ function resetStreetCollectiblesForNewDay() {
   return n;
 }
 
-function sizeDroppedItemSprite(spr) {
+/** #1413 (I333): apply optional own-home lean/flat rotation and horizontal flip to a dropped stack sprite. */
+function applyDroppedStackPose(spr, stack, drawnW = null) {
+  if (!spr || spr.destroyed) return;
+  const pose = stack || spr.stackPose || null;
+  const rot = Math.max(-90, Math.min(90, Math.round(Number(pose?.rot) || 0)));
+  spr.rotation = (rot * Math.PI) / 180;
+  const absX = Math.abs(spr.scale.x || spr.baseScale || 1);
+  spr.scale.x = (pose?.flip === true ? -1 : 1) * absX;
+  const w = Number.isFinite(drawnW) && drawnW > 0
+    ? drawnW
+    : (spr.worldArt?.w || Math.max(1, (spr.texture?.orig?.width || spr.texture?.width || WORLD_ART_FALLBACK_MAX) * absX));
+  const baseY = Number.isFinite(spr.baseY) ? spr.baseY : spr.y;
+  if (Math.abs(rot) >= 45) {
+    spr.y = baseY - Math.round((w * 0.45) * Math.abs(Math.sin(spr.rotation)));
+  } else {
+    spr.y = baseY;
+  }
+}
+
+function sizeDroppedItemSprite(spr, stack = null) {
   // The load callback can land after a refresh destroyed this sprite.
   if (!spr || spr.destroyed) return;
+  const pose = stack || spr.stackPose || null;
   // World art (js/world-art.js) is drawn at its own size, as the original drew a stack's SWF.
   if (spr.worldArt) {
     spr.baseScale = 1;
     spr.scale.set(1);
+    applyDroppedStackPose(spr, pose, spr.worldArt.w);
     placeDroppedCount(spr, spr.worldArt.w, spr.worldArt.h);
     return;
   }
@@ -19537,16 +19559,18 @@ function sizeDroppedItemSprite(spr) {
   const scale = Math.min(1, WORLD_ART_FALLBACK_MAX / Math.max(width, height));
   spr.baseScale = scale;
   spr.scale.set(scale);
+  applyDroppedStackPose(spr, pose, width * scale);
   placeDroppedCount(spr, width * scale, height * scale);
 }
 
 /** A stack's lock pip at its art's top left (sprite-local units). */
 function placeDroppedCount(spr, w, h) {
-  const s = spr.scale.x || 1;
+  const s = Math.abs(spr.scale.x || 1);
+  const signX = spr.scale.x < 0 ? -1 : 1;
   const pip = spr.homePip;
   if (pip && !pip.destroyed) {
-    pip.position.set((-w / 2 + HOME_PIP_PX / 2 - 2) / s, (-h + HOME_PIP_PX / 2 - 2) / s);
-    pip.scale.set(1 / s);
+    pip.position.set(((-w / 2 + HOME_PIP_PX / 2 - 2) / s) * signX, (-h + HOME_PIP_PX / 2 - 2) / s);
+    pip.scale.set(signX / s, 1 / s);
   }
 }
 
@@ -19615,6 +19639,7 @@ function droppedStackSprite(stack) {
   spr.label = 'world-item-stack';
   standOnFeet(spr);
   spr.worldArt = worldArt;
+  spr.stackPose = stack;
   // G1288 (#669, Austin 2026-11-25): no count badge. Glitch drew a put-down stack as its count's scene
   // (worldArtFor above) and wrote the number nowhere on it (LocationItemstackView.as; only a pack slot
   // has a count, PackItemstackView.as 158-163); the hover names it (Itemstack.as getTooltip 569).
@@ -19638,7 +19663,11 @@ function drawOwnStacksInto(tsid, layer) {
  * `home-furniture-front` via a zero-offset `home-stack-band` slot so `spr.x`/`spr.y` stay world px.
  */
 function addDroppedStackSprite(layer, spr, stack) {
-  const band = stack?.on == null && isFloorDepthBag(stack?.classTsid) ? floorBandOfY(spr.y) : null;
+  const baseY = Number.isFinite(spr?.baseY) ? spr.baseY : spr.y;
+  const validBand = typeof stack?.band === 'string' && FLOOR_DEPTH_BANDS.includes(stack.band) && stack.band !== 'rug' ? stack.band : null;
+  const band = stack?.on == null && isFloorBandStack({ ...stack, y: baseY })
+    ? (validBand || floorBandOfY(baseY))
+    : null;
   spr.floorBand = band || '';
   if (band && band !== 'rug') {
     const furnLabel = band === 'front' ? 'home-furniture-front' : 'home-furniture';
@@ -19667,10 +19696,12 @@ function drawStacksInto(stacks, layer) {
   if (!layer || !Array.isArray(stacks)) return 0;
   for (const stack of stacks) {
     const { spr } = droppedStackSprite(stack);
-    sizeDroppedItemSprite(spr);
-    if (!isLoaded(spr.texture?.source)) onLoaded(spr.texture?.source, () => sizeDroppedItemSprite(spr), { owner: spr });
     spr.x = stack.x;
+    spr.baseY = stack.y;
     spr.y = stack.y;
+    sizeDroppedItemSprite(spr, stack);
+    if (!isLoaded(spr.texture?.source)) onLoaded(spr.texture?.source, () => sizeDroppedItemSprite(spr, stack), { owner: spr });
+    applyDroppedStackPose(spr, stack);
     spr.zIndex = itemZ(stack.classTsid, 12);
     addDroppedStackSprite(layer, spr, stack);
   }
@@ -19685,9 +19716,9 @@ function spawnDroppedItemStack(stack, mark = '') {
     spr.homePip.visible = false;
     spr.addChild(spr.homePip);
   }
-  sizeDroppedItemSprite(spr);
+  sizeDroppedItemSprite(spr, stack);
   if (!isLoaded(spr.texture?.source)) {
-    onLoaded(spr.texture?.source, () => sizeDroppedItemSprite(spr), { owner: spr });
+    onLoaded(spr.texture?.source, () => sizeDroppedItemSprite(spr, stack), { owner: spr });
   }
   spr.x = stack.x;
   // It rests on the line under its point (a stack set down in the air before 10-30, a shared
@@ -19701,6 +19732,7 @@ function spawnDroppedItemStack(stack, mark = '') {
     spr.baseY = tried.y;
     spr.y = tried.y;
   }
+  applyDroppedStackPose(spr, stack);
   // Dropped stacks must stay legible in front of large vendors/gardens at crowded spawns.
   spr.zIndex = itemZ(stack.classTsid, 12);
   spr.worldItemId = stack.id;
@@ -19753,7 +19785,12 @@ function spawnDroppedItemStack(stack, mark = '') {
  * are not lines) keeps its height.
  */
 function restingStackY(x, y, stack = null) {
-  if (homeStackPlace() === 'room' && stack?.on == null && isFloorDepthBag(stack?.classTsid) && floorBandOfY(y) != null && hasFloorLineAt(streetPlatforms, x, INTERIOR.floorY)) return y;
+  if (homeStackPlace() === 'room' && stack?.on == null && isFloorBandStack(stack) && hasFloorLineAt(streetPlatforms, x, INTERIOR.floorY)) {
+    if (typeof stack.band === 'string' && stack.band in PLAT_DEPTH && stack.band !== 'rug') {
+      return INTERIOR.floorY + PLAT_DEPTH[stack.band];
+    }
+    return y;
+  }
   return restingStackYAt(streetPlatforms, x, y, { place: homeStackPlace(), on: stack?.on ?? null, floats: floatsWhereDropped(stack?.classTsid) });
 }
 
@@ -21153,7 +21190,7 @@ async function maybeNewDay(opts = {}) {
     : { energyGained: 0, moodGained: 0, energyBefore: pc.energy, moodBefore: pc.mood };
   // doNewDay drops the mining gem-drop overrides.
   pc.miningDropScale = {};
-  setLastNewDayTs(Date.now());
+  setLastNewDayTs(gameNow());
   // Living things: reset daily care/harvest limits (fruit regrows when tended).
   const trantN = resetAllTrantsForNewDay();
   const animalN = resetAllAnimalsForNewDay();
@@ -21167,7 +21204,7 @@ async function maybeNewDay(opts = {}) {
   const quoinReset = resetQuoinDay(quoinState, pc.imaginationUpgrades);
   resetFoodDay(foodState);
   resetStreetCollectiblesForNewDay();
-  features.newDay(Date.now(), engine);
+  features.newDay(gameNow(), engine);
   updateHud();
   const newDayLine = (dress?.activity ? `${dress.activity} ` : '') +
     `A new day: energy refilled (+${Math.round(refill.energyGained)}) · mood restored` +
@@ -43462,7 +43499,7 @@ async function main() {
     mountMapViewPanel(document, {
       map: communityMap,
       nowMinute: () => {
-        const p = dametimeParts(Date.now());
+        const p = dametimeParts();
         return p.hour24 * 60 + p.minute;
       },
       onTime: () => updateDametimeChrome(),

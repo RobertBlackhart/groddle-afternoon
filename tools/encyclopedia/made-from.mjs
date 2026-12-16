@@ -7,6 +7,7 @@
  * Butterfly gives).
  */
 import { andList, esc } from './parts.mjs';
+import { holidayNameForSource } from './holidays.mjs';
 
 /**
  * One conversion's line. `link(id, label?)` is the item's name as a link, `pluralOf(id)` its plural,
@@ -31,7 +32,7 @@ export function convWords(c, { link, pluralOf, tool }) {
     case 'piggy_plop': return 'A Piggy plops it after eating three of the same crop (they can be fed one at a time or together). One Pumpkin is enough.';
     case 'incubation': return `Hatched from ${link(c.inputs[0])}.`;
     case 'herdkeeping': return `Caught with ${link(c.inputs[0])} (Herdkeeping).`;
-    case 'season': return `During its holiday, made from ${ins}${c.tool ? ` with ${tool(c.tool)}` : ''}.`;
+    case 'season': return `During ${esc(holidayNameForSource(c.source))}, made from ${ins}${c.tool ? ` with ${tool(c.tool)}` : ''}.`;
     case 'ore_grinder': return `Ground from ${ins} in ${tool('ore_grinder')}.`;
     case 'smelter': return `Smelted from five ${link('metal_rock', pluralOf('metal_rock'))} in ${tool('smelter')}.`;
     case 'iconize': return `Made from ${ins}.`;

@@ -1264,7 +1264,7 @@ function crowdRespawnDemo(engine) {
   if (crowdRespawnQa === 'rolled' || engine.param('animalcrowdrespawn') !== '1') return;
   if (crowdRespawnQa === 'armed') {
     if (now() < crowdRespawnAt) return;
-    setLastNewDayTs(now() - GAME_DAY_MS);
+    setLastNewDayTs(now() - GAME_DAY_MS, { allowBackward: true });
     crowdRespawnQa = 'rolled';
     return;
   }

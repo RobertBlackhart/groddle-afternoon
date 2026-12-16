@@ -38,7 +38,7 @@
 
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=ca9d13b8';
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=222eac99';
-import { getGameDayKey } from '../game-day.js?v=3dd2317b';
+import { gameNow, getGameDayKey } from '../game-day.js?v=3dd2317b';
 import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=8db95ac1';
 import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=8db95ac1';
 import { setSeasonalRecipeCheck } from '../making.js?v=b384c559';
@@ -219,9 +219,9 @@ let eggDemoDone = false;
 let eggCheckAt = 0;
 const textures = new Map();
 
-const dayKey = () => getGameDayKey(Date.now());
+const dayKey = () => getGameDayKey();
 const isOn = (id) => season.ids.includes(id);
-const nowForCalendar = (engine) => parseSeasonDate(engine?.param?.('seasondate')) ?? Date.now();
+const nowForCalendar = (engine) => parseSeasonDate(engine?.param?.('seasondate')) ?? gameNow();
 const sleepyRng = Math.random;
 
 /* --------------------------------------------------------------- helpers */
@@ -2049,7 +2049,7 @@ export const seasonsFeature = {
       const key = yetiMailDue(state, nowForCalendar(engine));
       if (key && SEASON_DATA.yetiMail) {
         state.yetiMail.push(key);
-        engine.deliverMail?.({ sender: MAIL_POST_SENDER, subject: 'A gift from the Yeti', text: SEASON_DATA.yetiMail, deliveryAt: Date.now(), attachment: { classTsid: 'glitchmas_cracker', count: 1 } });
+        engine.deliverMail?.({ sender: MAIL_POST_SENDER, subject: 'A gift from the Yeti', text: SEASON_DATA.yetiMail, deliveryAt: gameNow(), attachment: { classTsid: 'glitchmas_cracker', count: 1 } });
         say(engine, 'You have mail: a box from the Glitchmas Yeti.');
         engine.save?.();
       }

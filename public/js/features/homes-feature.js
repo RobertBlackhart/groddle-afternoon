@@ -105,7 +105,7 @@
 import { packPickupFull } from '../pickup-room.js?v=ca9d13b8';
 import { itemName as nameOfItem } from '../item-names.js?v=ffd6ee66';
 import { addItem, countItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=222eac99';
-import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=b4448608';
+import { cleanStackBand, cleanStackRotation, likeStackAt, mergeDroppedStacks, nextStackRotation, pickupCountTitle, stackRotationLabel } from '../world-items.js?v=b4448608';
 import { censusShort, stackCensus, wholeStacks } from '../whole-stack.js?v=48366484';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
 import { hasFloorLineAt, restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=141122f4';
@@ -128,12 +128,14 @@ import {
 import {
   INTERIOR,
   APT_ELECTRICAL_WORK_COST,
+  PLAT_DEPTH,
   PLAT_UNDER_ALLOWANCE,
   SCREEN_ANGLE_SCALE_X,
   SCREEN_ANGLE_SKEW_Y,
   angleFurniture,
   arrangeStarterRoom,
   buyApartmentElectricalWork,
+  canForegroundFurniture,
   cleanScreenAngle,
   createHomeDecorState,
   displayDeposit,
@@ -192,9 +194,12 @@ import {
   dropSurfaceAt,
   setHomeFrameStyle,
   setBogApartmentLayout,
+  BOG_STOCK_FIXTURES,
   surfaceHeight,
   textureConfig,
   toggleApartmentBareBulb,
+  toggleBogStockFixture,
+  toggleForegroundFurniture,
   toggleSnapFrameOrientation,
   unexpandInterior,
   UNEXPAND_TEXT,
@@ -487,6 +492,7 @@ import {
   bogApartmentHoleForeground,
   bogApartmentScene,
   bogApartmentShotFrame,
+  bogApartmentSwitchSprite,
   bogFurnitureBounds,
   bogStyleSpec,
   resolveBogStyle,
@@ -2001,7 +2007,7 @@ export function refreshFurnitureBarriers(barriers, state, x0 = 0, floorY = INTER
  *   under every line comes up onto the lowest one over it (walk-surface.js underFloorRestY).
  * Mutates the rows (y, and `on` for a piece landed on); returns how many moved.
  */
-export function settleStacksOntoFloor(rows, platforms, state = null, x0 = 0) {
+export function settleStacksOntoFloor(rows, platforms, state = null, x0 = 0, y0 = 0) {
   if (!Array.isArray(rows)) return 0;
   const pieces = state && Array.isArray(state.placed) ? new Set(state.placed.map((row) => row.id)) : null;
   const roomW = state ? interiorWidth(state) : 0;
@@ -2013,8 +2019,18 @@ export function settleStacksOntoFloor(rows, platforms, state = null, x0 = 0) {
     if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
     // Without the room's decor (a visit, a shared stack) a stack's piece is taken to be there.
     if (row.on != null && (!pieces || pieces.has(row.on))) continue;
-    // I468: a bag or Gift Box placed on one of the room's four floor depth bands keeps its band height.
-    if (row.on == null && isFloorBandStack(row, state ? { x0, roomW } : {}) && hasFloorLineAt(platforms, x, INTERIOR.floorY)) continue;
+    // I468 / #1413: a bag, Gift Box, or explicitly banded stack keeps its floor depth band height.
+    if (row.on == null && isFloorBandStack(row, state ? { floorY: INTERIOR.floorY + y0, x0, roomW } : { floorY: INTERIOR.floorY + y0 }) && hasFloorLineAt(platforms, x, INTERIOR.floorY + y0)) {
+      const band = cleanStackBand(row.band);
+      if (band && band in PLAT_DEPTH) {
+        const bandY = INTERIOR.floorY + y0 + PLAT_DEPTH[band];
+        if (row.y !== bandY) {
+          row.y = bandY;
+          moved += 1;
+        }
+      }
+      continue;
+    }
     const lostPiece = row.on != null;
     if (floatsWhereDropped(row.classTsid)) {
       const up = underFloorRestY(platforms, x, y);
@@ -2029,10 +2045,10 @@ export function settleStacksOntoFloor(rows, platforms, state = null, x0 = 0) {
     // Falling, it lands on a piece's surface on its way down (a table top, a shelf's plank).
     const rx = x - x0;
     if (state && rest != null && rest - y > STACK_SINK_PX && rx >= 0 && rx <= roomW) {
-      const hit = stackSurfaceAt(state, rx, y, { give: STACK_SINK_PX });
+      const hit = stackSurfaceAt(state, rx, y - y0, { give: STACK_SINK_PX });
       // #1140: furniture lines now hold items too, so `rest` may already be the piece's plat; snap onto `hit` and keep `on`.
-      if (hit.on != null && hit.y <= rest + STACK_SINK_PX) {
-        rest = hit.y;
+      if (hit.on != null && hit.y + y0 <= rest + STACK_SINK_PX) {
+        rest = hit.y + y0;
         on = hit.on;
       }
     }
@@ -6535,7 +6551,41 @@ function decorateBannerActions(engine) {
       onClick: () => toggleApartmentBareBulbFor(engine),
     }];
   }
-  // Your bog apartment and treehouse: no Expand (their size is their art's), no floors.
+  if (inBogApartment()) {
+    const hideRugs = decor?.bogHideRugs === true;
+    const hideLights = decor?.bogHideLights === true;
+    const hideLogs = decor?.bogHideLogs === true;
+    return [
+      {
+        label: hideRugs ? 'Show stock rugs' : 'Hide stock rugs',
+        pressed: hideRugs,
+        title: hideRugs
+          ? 'Show the stock rugs inside your Bottletree pods (free).'
+          : 'Hide the stock rugs inside your Bottletree pods (free).',
+        attrs: { 'data-bog-fixture': 'rugs' },
+        onClick: () => toggleBogStockFixtureFor(engine, 'rugs'),
+      },
+      {
+        label: hideLights ? 'Show stock lights' : 'Hide stock lights',
+        pressed: hideLights,
+        title: hideLights
+          ? 'Show the stock pod lanterns and wall switch (free).'
+          : 'Hide the stock pod lanterns and wall switch (free).',
+        attrs: { 'data-bog-fixture': 'lights' },
+        onClick: () => toggleBogStockFixtureFor(engine, 'lights'),
+      },
+      {
+        label: hideLogs ? 'Show cellar logs' : 'Hide cellar logs',
+        pressed: hideLogs,
+        title: hideLogs
+          ? 'Show the stock tree-root logs in your root cellar (free).'
+          : 'Hide the stock tree-root logs in your root cellar (free).',
+        attrs: { 'data-bog-fixture': 'logs' },
+        onClick: () => toggleBogStockFixtureFor(engine, 'logs'),
+      },
+    ];
+  }
+  // Your treehouse: no Expand (its size is its art's), no floors.
   if (inApartment() || inTreehouse()) return [];
   if (inTower()) {
     const state = towerApi.state();
@@ -6885,10 +6935,17 @@ function furniturePop(engine) {
     ...tiltButtons(engine, item),
     { label: 'Forward', title: 'Bring it in front', attrs: { 'data-home-action': 'forward' }, onClick: () => runFurnitureAction(engine, 'forward') },
     { label: 'Back', title: 'Send it behind', attrs: { 'data-home-action': 'back' }, onClick: () => runFurnitureAction(engine, 'back') },
+    ...(canForegroundFurniture(item) ? [{
+      label: item.fg ? 'Foreground: On' : 'Foreground: Off',
+      pressed: Boolean(item.fg),
+      title: 'Draw this piece in front of avatars as you walk behind it',
+      attrs: { 'data-home-action': 'foreground', 'data-home-fg': item.fg ? 'on' : 'off' },
+      onClick: () => runFurnitureAction(engine, 'foreground'),
+    }] : []),
     { label: 'Pick up', attrs: { 'data-home-action': 'pickup' }, onClick: () => runFurnitureAction(engine, 'pickup') },
   ];
   const extra = [];
-  let key = `f:${item.id}:${item.upgradeId || ''}:${item.facingRight}:${cleanScreenAngle(item.angle)}:${item.classTsid === SNAP_FRAME_CLASS ? frameOrientation(item) : ''}:${pieceLightLevel(item)}:${hasUnderLight(item) ? 1 : 0}:${fireplaceLit(item) ? 1 : 0}:${steward(engine) ? Number(item.tilt) || 0 : ''}`;
+  let key = `f:${item.id}:${item.upgradeId || ''}:${item.facingRight}:${cleanScreenAngle(item.angle)}:${item.classTsid === SNAP_FRAME_CLASS ? frameOrientation(item) : ''}:${pieceLightLevel(item)}:${hasUnderLight(item) ? 1 : 0}:${fireplaceLit(item) ? 1 : 0}:${steward(engine) ? Number(item.tilt) || 0 : ''}:${item.fg ? 1 : 0}`;
   if (item.classTsid === 'bag_furniture_sdb') {
     if (item.display) {
       actions.push({ label: `Take out ${item.display.count}`, attrs: { 'data-home-action': 'withdraw' }, onClick: () => runFurnitureAction(engine, 'withdraw') });
@@ -7686,8 +7743,8 @@ function runFurnitureAction(engine, action, arg) {
   if (selected?.kind !== 'furniture') return null;
   const id = selected.id;
   let result;
-  // ARRANGE: a flip, diagonal screen angle, frame orientation, or layer change is a move to undo.
-  const arrangeStart = ['flip', 'angle', 'orientation', 'forward', 'back'].includes(action) ? captureArrange(engine, 'furniture') : null;
+  // ARRANGE: a flip, diagonal screen angle, frame orientation, foreground toggle, or layer change is a move to undo.
+  const arrangeStart = ['flip', 'angle', 'orientation', 'forward', 'back', 'foreground'].includes(action) ? captureArrange(engine, 'furniture') : null;
   const bogOpt = inBogApartment() ? { bogStyle: scene?.bogStyle || activeBogStyleNow() } : null;
   if (action === 'flip') {
     result = flipFurniture(decor, id);
@@ -7704,6 +7761,7 @@ function runFurnitureAction(engine, action, arg) {
   }
   else if (action === 'forward') result = restackFurniture(decor, id, false);
   else if (action === 'back') result = restackFurniture(decor, id, true);
+  else if (action === 'foreground') result = toggleForegroundFurniture(decor, id, arg ?? null);
   else if (action === 'pickup') {
     const door = placedItem(decor, id)?.classTsid === DOOR_CLASS
       ? doorLiftCheck(floors, houseFloorHere() ?? -1, id, { inProgress: doorJobStarted() })
@@ -8740,7 +8798,14 @@ function targetIsPiece(target, item) {
 function looseItemAt(engine, p) {
   if (stackAt(engine, p)) return null;
   // #1356 (I500): "Quiet finished decor" hides hover highlights & accidental prompts on purely decorative pieces outside Decorate mode.
-  const filter = !mode && decor?.quietDecor ? isFunctionalDecor : null;
+  // #1415 (I518): opt-in foreground decor is click-through outside Decorate mode when non-functional (seats & lamps stay interactive via their own hit boxes).
+  const filter = !mode
+    ? (item) => {
+        if (item?.fg === true && !isFunctionalDecor(item)) return false;
+        if (decor?.quietDecor && !isFunctionalDecor(item)) return false;
+        return true;
+      }
+    : null;
   const item = furnitureAt(toRoom(p), filter);
   if (!item) return null;
   const front = engine.interactableAt?.(p.x, p.y);
@@ -9027,6 +9092,63 @@ function toggleApartmentBareBulbFor(engine, hidden = null) {
   engine?.pushActivity?.(res.bareBulbHidden ? 'You removed your apartment stock bulb, wire, and switch.' : 'You restored your apartment stock bulb, wire, and switch.');
   scene?.background?.redraw?.();
   syncApartmentSwitchTarget(engine);
+  renderBar(engine);
+  publish(engine);
+  engine?.save?.();
+  return res;
+}
+
+/** Register or unregister the Bog Apartment pod lantern switch target when stock lights are hidden/shown. */
+function syncBogSwitchTarget(engine) {
+  if (!scene || !inBogApartment()) return;
+  const d = apartmentDecor();
+  const hidden = Boolean(d?.bogHideLights);
+  const existing = scene.aptSwitchTarget;
+  if (hidden) {
+    if (existing) {
+      if (engine?.interactionTarget?.() === existing) engine.closeVerbMenu?.();
+      engine?.unregister?.(existing);
+      if (existing.sprite && !existing.sprite.destroyed) existing.sprite.destroy();
+      scene.aptSwitchTarget = null;
+    }
+    return;
+  }
+  if (existing && existing.sprite && !existing.sprite.destroyed) {
+    existing.sprite.visible = true;
+    existing.sprite.eventMode = 'static';
+    return;
+  }
+  const bogStyle = scene?.bogStyle || activeBogStyleNow();
+  const sw = bogApartmentSwitchSprite(engine, bogStyle);
+  engine.entityLayer?.addChild(sw);
+  const bulbOn = d?.bulb !== false;
+  scene.aptSwitchTarget = engine.register({
+    classId: 'apartment_switch',
+    featureId: HOMES_FEATURE_ID,
+    label: BOG_APARTMENT_TEXT.switchLabel,
+    subtitle: bulbOn ? BOG_APARTMENT_TEXT.switchOffTip : BOG_APARTMENT_TEXT.switchOnTip,
+    sprite: sw,
+    state: { room: 'apartment', bogApartment: true, bogStyle },
+  });
+}
+
+/** Free hide/show toggle for Froughtful Villa Bog Apartment stock fixtures (rugs, lights, cellar logs). */
+function toggleBogStockFixtureFor(engine, kind, hidden = null) {
+  if (!inBogApartment()) {
+    return { ok: false, reason: 'not_bog', msg: 'Stock fixture toggles apply to Bottletree apartments.' };
+  }
+  const d = apartmentDecor();
+  const res = toggleBogStockFixture(d, kind, hidden);
+  if (!res.ok) {
+    if (res.msg) engine?.toast?.(res.msg, 2800);
+    return res;
+  }
+  engine?.playSound?.('UI_TOGGLE', { volume: 0.45 });
+  const names = { rugs: 'stock rugs', lights: 'stock lights', logs: 'cellar logs' };
+  const what = names[res.kind] || 'stock fixtures';
+  engine?.pushActivity?.(res.hidden ? `You hid your Bottletree apartment ${what}.` : `You showed your Bottletree apartment ${what}.`);
+  scene?.background?.redraw?.();
+  if (res.kind === 'lights') syncBogSwitchTarget(engine);
   renderBar(engine);
   publish(engine);
   engine?.save?.();
@@ -10300,11 +10422,19 @@ function packDropTarget(engine, e, what = packDrag) {
  * one-floor house's walkable roof (roofDropSpot), the attic's floor (atticDropSpot, a house floor),
  * else a shelf, table or the floor (I468: across the four floor depth bands for bags and Gift Boxes in Decorate).
  */
-function stackSpotAt(p, { classTsid = '' } = {}) {
+function stackSpotAt(p, { classTsid = '', band = '' } = {}) {
   const floorBands = mode === 'decorate' && isFloorDepthBag(classTsid);
-  return (inHouse() ? yardDropSpot(p.x, roomX0()) : null) ||
+  const bogStyle = inBogApartment() ? (scene?.bogStyle || activeBogStyleNow()) : null;
+  const spot = (inHouse() ? yardDropSpot(p.x, roomX0()) : null) ||
     (houseFloorHere() != null ? roofDropSpot(p.x, p.y, scene?.background?.room, interiorWidth(decor)) || atticDropSpot(p.x, p.y, scene?.background?.room, interiorWidth(decor)) : null) ||
-    stackSurfaceAt(decor, p.x, p.y, { floorBands });
+    stackSurfaceAt(decor, p.x, p.y, { floorBands, ...(bogStyle ? { bogStyle } : {}) });
+  const y0 = bogStyle ? roomY0() : 0;
+  let out = y0 && spot ? { ...spot, y: spot.y + y0 } : spot;
+  const cleanBand = !floorBands ? cleanStackBand(band) : '';
+  if (cleanBand && out && out.on == null && !out.yard && !out.roof && !out.attic && !out.builtInShelf && cleanBand in PLAT_DEPTH) {
+    out = { ...out, y: out.y + PLAT_DEPTH[cleanBand], band: cleanBand };
+  }
+  return out;
 }
 
 /** #1151: how far from a walkable roof's left end and right end (or closing feature's face) a stack set on it keeps. */
@@ -10382,8 +10512,18 @@ function drawPackMarker(engine, target, what = packDrag) {
   const art = worldArtFor(what.classTsid, what.count, iconUrl);
   const icon = new PIXI.Sprite(textureFromUrl(art?.url || iconUrl));
   standOnFeet(icon);
-  icon.width = art?.w || WORLD_ART_FALLBACK_MAX;
-  icon.height = art?.h || WORLD_ART_FALLBACK_MAX;
+  const w = art?.w || WORLD_ART_FALLBACK_MAX;
+  const h = art?.h || WORLD_ART_FALLBACK_MAX;
+  icon.width = w;
+  icon.height = h;
+  const rot = cleanStackRotation(what?.rot);
+  if (rot) {
+    icon.rotation = (rot * Math.PI) / 180;
+    if (Math.abs(rot) >= 45) {
+      icon.y = -Math.round((w * 0.45) * Math.abs(Math.sin(icon.rotation)));
+    }
+  }
+  if (what?.flip === true) icon.scale.x = -Math.abs(icon.scale.x || 1);
   icon.alpha = 0.85;
   const line = new PIXI.Graphics();
   line.roundRect(-26, -2, 52, 5, 2.5).fill({ color: 0xfff1b0, alpha: 0.95 });
@@ -10678,7 +10818,8 @@ function packDropOpts(engine, was, target) {
   return {
     beforeRemove: (n) => takeDragged(engine, was.ds, n),
     // #1136 (ours, inventions attic-owner-only; Austin 2026-12-10): attic stacks stay owner-only like furniture.
-    floor: target?.on == null && !target?.attic,
+    // #1411: built-in Bog Apartment wall shelves also hold owner-locked decor stacks.
+    floor: target?.on == null && !target?.attic && !target?.builtInShelf,
     beforeShare: (n) => markDragged(engine, was.ds, n),
     // R57: on a piece it is that piece's from the start (game.js restingStackY keeps it at its height).
     ...(target?.on != null ? { on: target.on } : {}),
@@ -10696,7 +10837,7 @@ function packDropOpts(engine, was, target) {
  * pile, no stack limit at home); a class whose copies keep their own stack never joins (js/tools.js keepsOwnStack).
  */
 function sharedLikeAt(engine, row, target) {
-  if (!row || !target || target.on != null || target.attic || keepsOwnStack(row.classTsid)) return null;
+  if (!row || !target || target.on != null || target.attic || target.builtInShelf || isPosedStack(row) || keepsOwnStack(row.classTsid)) return null;
   // A drop still shown before its answer counts too (pend-<n>, features/drops-mp-feature.js): the drop set
   // on it joins its real stack once that is down.
   const shared = roomStacks(engine).filter((s) => s.shared && /^(?:drop-[0-9a-f]{16}|pend-\d+)$/.test(String(s.id))).map((s) => ({ ...s, shared: false }));
@@ -10733,16 +10874,49 @@ function roomStackRows(engine) {
  * here for everyone (G1190, the server's: `shared`). Decoration Mode selects, moves and stacks both,
  * as HandOfDecorator.as startWithItemFromLocation 1250-1323 dragged any stack you could pick up.
  */
+/** #1413 (I333): whether a dropped stack carries an own-home pose or floor depth band. */
+function isPosedStack(row) {
+  return Boolean(row && (cleanStackRotation(row.rot) !== 0 || row.flip === true || cleanStackBand(row.band)));
+}
+
+/** #1413 (I333): floor depth band kept when moving `row` to `target` (cleared off the indoor floor). */
+function movedStackBand(target, row) {
+  return target.on == null && !target.attic && !target.builtInShelf && !target.yard && !target.roof
+    ? cleanStackBand(target.band ?? row?.band)
+    : '';
+}
+
+/** #1413 (I333): room floor line (world y) under `row` for Back/Walk depth toggling. */
+function stackFloorY(row) {
+  const bogStyle = inBogApartment() ? (scene?.bogStyle || activeBogStyleNow()) : null;
+  if (bogStyle) {
+    const room = placementRoom(decor, bogStyle, { x: Number(row?.x) - roomX0(), y: Number(row?.y) - roomY0() });
+    if (Number.isFinite(room?.floorY)) return room.floorY + roomY0();
+  }
+  return INTERIOR.floorY + roomY0();
+}
+
+/** #1413 (I333): whether a selected stack sits on the indoor floor and may toggle Back/Walk depth. */
+function canStackDepth(row) {
+  if (!row || row.on != null || row.builtInShelf || row.attic) return false;
+  if (inHouse() && Number(row.x) < roomX0()) return false;
+  const room = scene?.background?.room;
+  if (room?.atticFloorY != null && Number(row.y) <= Number(room.atticFloorY) + PLAT_UNDER_ALLOWANCE) return false;
+  if (room?.roofY != null && Number(row.y) <= Number(room.roofY) + PLAT_UNDER_ALLOWANCE) return false;
+  return true;
+}
+
 function roomStacks(engine) {
   // R57 (#728): a shared stack the server keeps off the floor (under it, or over it from before the
   // floor moved) is shown on it (game.js restingStackY draws it there, walk-surface.js restingStackYAt);
   // a move in Decoration Mode then sets it down where it is dragged to, as any other.
   const lines = scene?.background?.platformsScreen;
   const x0 = roomX0();
+  const y0 = roomY0();
   const roomW = interiorWidth(decor);
   return groundStacks(engine).map((row) => {
     if (!row.shared || row.on != null) return row;
-    if (isFloorBandStack(row, { x0, roomW }) && hasFloorLineAt(lines, Number(row.x), INTERIOR.floorY)) return row;
+    if (isFloorBandStack(row, { floorY: INTERIOR.floorY + y0, x0, roomW }) && hasFloorLineAt(lines, Number(row.x), INTERIOR.floorY + y0)) return row;
     const y = Math.round(restingStackYAt(lines, Number(row.x), Number(row.y), { place: 'room', floats: floatsWhereDropped(row.classTsid) }));
     return !Number.isFinite(y) || y === row.y ? row : { ...row, y };
   });
@@ -10756,17 +10930,24 @@ function stackRow(engine, id) {
 function stackBox(row) {
   const iconUrl = ITEM_CATALOG[row.classTsid]?.icon || `assets/sprites/icons/${row.classTsid}.webp`;
   const art = worldArtFor(row.classTsid, row.count, iconUrl);
-  const w = art?.w || WORLD_ART_FALLBACK_MAX;
-  const h = art?.h || WORLD_ART_FALLBACK_MAX;
+  const rawW = art?.w || WORLD_ART_FALLBACK_MAX;
+  const rawH = art?.h || WORLD_ART_FALLBACK_MAX;
+  const flat = Math.abs(cleanStackRotation(row?.rot)) >= 45;
+  const w = flat ? rawH : rawW;
+  const h = flat ? rawW : rawH;
   return { x: row.x - w / 2, y: row.y - h, w, h };
 }
 
 /** The stack under a world point (front-most floor depth band, then last drawn first), or null. */
 function stackAt(engine, p) {
   const rows = roomStacks(engine);
+  const floorY = INTERIOR.floorY + roomY0();
   const rankOf = (row) => {
-    if (!row || row.on != null || !isFloorDepthBag(row.classTsid)) return 2;
-    const b = floorBandOfY(row.y);
+    if (!row || row.on != null) return 2;
+    const explicitBand = cleanStackBand(row.band);
+    if (explicitBand) return explicitBand === 'bookshelf' ? 0 : explicitBand === 'chair' ? 1 : explicitBand === 'front' ? 3 : 2;
+    if (!isFloorDepthBag(row.classTsid)) return 2;
+    const b = floorBandOfY(row.y, { floorY });
     return b === 'bookshelf' ? 0 : b === 'chair' ? 1 : b === 'front' ? 3 : 2;
   };
   let best = null;
@@ -10842,7 +11023,7 @@ function moveThing(engine, key, p) {
  */
 function restSpotAt(x, y) {
   if (!scene || scene.room !== 'interior' || !Number.isFinite(Number(x)) || !Number.isFinite(Number(y))) return null;
-  const t = stackSpotAt({ x: Number(x) - roomX0(), y: Number(y) });
+  const t = stackSpotAt({ x: Number(x) - roomX0(), y: Number(y) - roomY0() });
   return { x: Math.round(t.x + roomX0()), y: Math.round(t.y), on: t.on ?? null };
 }
 
@@ -10851,7 +11032,7 @@ function settlePlacedThings(engine) {
   const things = placedThings(engine);
   if (!things.length) return 0;
   const was = things.map((t) => `${t.row.x},${t.row.y},${t.row.on ?? ''}`);
-  settleStacks(decor, things.map((t) => t.row), roomX0());
+  settleStacks(decor, things.map((t) => t.row), roomX0(), roomY0());
   let moved = 0;
   things.forEach((t, i) => {
     if (`${t.row.x},${t.row.y},${t.row.on ?? ''}` === was[i]) return;
@@ -10934,7 +11115,8 @@ function settleRoomStacks(engine) {
   if (!ownGroundState(engine)) return 0;
   const rows = roomStackRows(engine);
   // R57: what is on a piece rests on it as it stands now; everything else settles onto the floor under it.
-  const moved = settleStacks(decor, rows, roomX0()) + settleStacksOntoFloor(rows, scene.background?.platformsScreen, decor, roomX0());
+  const y0 = roomY0();
+  const moved = settleStacks(decor, rows, roomX0(), y0) + settleStacksOntoFloor(rows, scene.background?.platformsScreen, decor, roomX0(), y0);
   if (moved) engine.droppedItemsChanged?.();
   return moved;
 }
@@ -10997,15 +11179,15 @@ function moveStack(engine, id, p) {
   const row = stackRow(engine, id);
   if (!row) return { ok: false, reason: 'gone' };
   closeStackCount(engine);
-  // I468: an x-only move keeps a floor-band bag or Gift Box's chosen depth band (matching #1148).
-  const keepBandY = p?.y == null && isFloorBandStack(row, { x0: roomX0(), roomW: interiorWidth(decor) }) ? row.y : p?.y;
-  const target = stackSpotAt(keepBandY != null ? { ...p, y: keepBandY } : p, { classTsid: row.classTsid });
+  // I468 / #1413: an x-only move keeps a floor-band bag, Gift Box, or banded item's chosen depth band (matching #1148).
+  const keepBandY = p?.y == null && isFloorBandStack(row, { floorY: INTERIOR.floorY + roomY0(), x0: roomX0(), roomW: interiorWidth(decor) }) ? row.y : p?.y;
+  const target = stackSpotAt(keepBandY != null ? { ...p, y: keepBandY } : p, { classTsid: row.classTsid, band: cleanStackBand(row.band) });
   const into = moveJoins(engine, row, target);
   if (row.shared) return claimShared(engine, row, target, into);
-  // On the floor the lock comes off (doModifyItem deletes house_lock and sets it again only on a
-  // furniture plat, main.js 4852-4890): online at your own home it goes to the shared floor.
-  // #1136: the attic stays owner-only like furniture (inventions attic-owner-only).
-  const locked = target.on != null || Boolean(target.attic);
+  // Floor stacks share unless on furniture, attic (#1136), built-in shelf (#1411), or posed/banded (#1413).
+  const nextBand = movedStackBand(target, row);
+  const posed = isPosedStack(row) || Boolean(nextBand);
+  const locked = target.on != null || Boolean(target.attic) || Boolean(target.builtInShelf) || posed;
   if (!locked) {
     const shared = shareOwnStack(engine, row, target, sharedLikeAt(engine, row, target));
     if (shared) return shared;
@@ -11017,8 +11199,10 @@ function moveStack(engine, id, p) {
     row.y = target.y;
     if (target.on != null) row.on = target.on;
     else delete row.on;
-    // G1224: set on a piece or in the attic (#1136), it is the owner's decor (locked, the site's floor
-    // move leaves it); on the room floor it is not.
+    if (nextBand) row.band = nextBand;
+    else delete row.band;
+    // G1224: set on a piece, in the attic (#1136), or posed/banded (#1413), it is the owner's decor (locked,
+    // the site's floor move leaves it); unposed on the room floor it is not.
     if (locked) row.decor = true;
     else delete row.decor;
   }
@@ -11067,13 +11251,28 @@ function shareOwnStack(engine, row, target, into = null) {
  * sets it down at `target` in the owner's save, joining the like stack `into` there (#593). It never
  * passes through the pack (#473: a full pack would split it); until the answer it stays where it was.
  */
-function claimShared(engine, row, target, into) {
+function claimShared(engine, row, target, into, pose = null) {
   // As Glitch: the floor is everyone's (takeable.js 29-44); what the owner sets on furniture (house_lock
-  // 179-198) or in the attic (#1136, inventions attic-owner-only) is locked to them. Moved along the
+  // 179-198), in the attic (#1136), or poses/bands (#1413) is locked to them. Moved unposed along the
   // room floor it stays shared (doModifyItem moved any stack in the house, main.js 4852-4890): the server
   // moves it, onto a like stack there too.
-  if (target.on == null && !target.attic) return moveSharedOnFloor(engine, row, target);
-  const res = engine.query?.('claimSharedStack', row.id, { tsid: groundKey(engine), x: target.x + roomX0(), y: target.y, on: target.on ?? null, into: into?.id ?? null }, engine);
+  const rot = cleanStackRotation(pose && 'rot' in pose ? pose.rot : row?.rot);
+  const flip = Boolean(pose && 'flip' in pose ? pose.flip : row?.flip);
+  const band = target.on == null && !target.attic && !target.builtInShelf && !target.yard && !target.roof
+    ? cleanStackBand(pose && 'band' in pose ? pose.band : (target.band ?? row?.band))
+    : '';
+  const posed = rot !== 0 || flip || Boolean(band);
+  if (target.on == null && !target.attic && !target.builtInShelf && !posed) return moveSharedOnFloor(engine, row, target);
+  const res = engine.query?.('claimSharedStack', row.id, {
+    tsid: groundKey(engine),
+    x: target.x + roomX0(),
+    y: target.y,
+    on: target.on ?? null,
+    into: into?.id ?? null,
+    ...(rot ? { rot } : {}),
+    ...(flip ? { flip: true } : {}),
+    ...(band ? { band } : {}),
+  }, engine);
   if (!res?.ok) {
     if (res?.msg) engine.toast(res.msg);
     engine.playSound?.('CLICK_FAILURE', { volume: 0.4 });
@@ -11229,6 +11428,61 @@ function askStackCount(engine, row) {
   return null;
 }
 
+/** #1413 (I333): rotate/lean, flip, or toggle Back/Walk floor depth on the selected stack in own Homes Decorate mode. */
+function runStackAction(engine, action) {
+  if (selected?.kind !== 'stack' || mode !== 'decorate') return null;
+  const row = stackRow(engine, selected.id);
+  if (!row) return { ok: false, reason: 'gone' };
+  if (action === 'depth' && !canStackDepth(row)) return { ok: false, reason: 'surface' };
+  closeStackCount(engine);
+  if (row.shared) {
+    let nextY = row.y;
+    const pose = {
+      rot: cleanStackRotation(row.rot),
+      flip: row.flip === true,
+      band: cleanStackBand(row.band),
+    };
+    if (action === 'rotate') pose.rot = nextStackRotation(pose.rot);
+    else if (action === 'flip') pose.flip = !pose.flip;
+    else if (action === 'depth') {
+      const toBack = pose.band !== 'bookshelf';
+      const fy = stackFloorY(row);
+      pose.band = toBack ? 'bookshelf' : '';
+      nextY = toBack ? fy + PLAT_DEPTH.bookshelf : fy;
+    }
+    const target = { x: row.x - roomX0(), y: nextY, on: row.on ?? null, ...(pose.band ? { band: pose.band } : {}) };
+    return claimShared(engine, row, target, null, pose);
+  }
+  const live = roomStackRows(engine).find((r) => r.id === row.id) || row;
+  if (action === 'rotate') {
+    const next = nextStackRotation(live.rot);
+    if (next) live.rot = next;
+    else delete live.rot;
+  } else if (action === 'flip') {
+    if (live.flip === true) delete live.flip;
+    else live.flip = true;
+  } else if (action === 'depth') {
+    const fy = stackFloorY(live);
+    if (live.band === 'bookshelf') {
+      delete live.band;
+      live.y = fy;
+    } else {
+      live.band = 'bookshelf';
+      live.y = fy + PLAT_DEPTH.bookshelf;
+    }
+  } else {
+    return null;
+  }
+  if (isPosedStack(live) || live.on != null) live.decor = true;
+  engine.droppedItemsChanged?.();
+  engine.playSound?.('ITEM_DROP', { volume: 0.35 });
+  engine.setData('homeStackLast', `${action}:${live.id}`);
+  selected = { kind: 'stack', id: live.id };
+  drawStackSelection(engine);
+  renderBar(engine);
+  return { ok: true, id: live.id, stack: live };
+}
+
 function stackPop(engine) {
   if (selected?.kind !== 'stack' || placing) return null;
   const row = stackRow(engine, selected.id);
@@ -11238,12 +11492,24 @@ function stackPop(engine) {
   }
   closeStackCount(engine);
   const full = packPickupFull(engine, { cls: row.classTsid, count: row.count, contents: row.contents });
+  const rot = cleanStackRotation(row.rot);
+  const flip = row.flip === true;
+  const band = cleanStackBand(row.band);
   return {
-    key: `s:${row.id}:${row.count}:${row.x}:${row.y}:${full ? 'full' : ''}`,
+    key: `s:${row.id}:${row.count}:${row.x}:${row.y}:${rot}:${flip ? 1 : 0}:${band}:${full ? 'full' : ''}`,
     title: itemName(row),
     sub: BUILDER_TEXT.stackHint,
     actions: [
       { label: 'Move', attrs: { 'data-home-stack': 'move' }, onClick: () => { stackCarry = { id: row.id }; syncFloating(engine, true); } },
+      { label: `Lean: ${stackRotationLabel(rot)}`, title: 'Cycle how this item leans or lies flat', attrs: { 'data-home-stack': 'rotate', 'data-stack-rot': String(rot) }, onClick: () => runStackAction(engine, 'rotate') },
+      { label: 'Flip', pressed: flip, title: 'Mirror this item horizontally', attrs: { 'data-home-stack': 'flip', 'data-stack-flip': flip ? 'on' : 'off' }, onClick: () => runStackAction(engine, 'flip') },
+      ...(canStackDepth(row) ? [{
+        label: band === 'bookshelf' ? 'Depth: Back' : 'Depth: Walk',
+        pressed: band === 'bookshelf',
+        title: 'Move this item to the back wall line or the walk line',
+        attrs: { 'data-home-stack': 'depth', 'data-stack-band': band || 'walk' },
+        onClick: () => runStackAction(engine, 'depth'),
+      }] : []),
       // R64: off with Glitch's line when the pack can't take any of it (the pick up itself refuses too).
       { label: 'Pick up', disabled: Boolean(full), title: full, attrs: { 'data-home-stack': 'pickup' }, onClick: () => askStackCount(engine, row) },
     ],
@@ -11271,7 +11537,7 @@ function moveStackDrag(engine, e) {
   const hit = drag.over === 'room' && row ? displayDropAt(engine, toRoom(rawP), row.classTsid) : null;
   drawDisplayTarget(engine, hit);
   const p = toRoom(grabbedPoint(rawP, drag ? { dx: drag.grabDx, dy: drag.grabDy } : null));
-  const target = drag.over === 'room' && row && !hit ? stackSpotAt(p, { classTsid: row.classTsid }) : null;
+  const target = drag.over === 'room' && row && !hit ? stackSpotAt(p, { classTsid: row.classTsid, band: cleanStackBand(row.band) }) : null;
   // Over a like stack it joins (#593): the marker sits on that stack.
   const join = moveJoins(engine, row, target);
   drawPackMarker(engine, join ? { x: join.x - roomX0(), y: join.y } : target, row);
@@ -15834,14 +16100,15 @@ function homeScene(room, engine) {
   if (room === 'interior' && !aptDemoDone && engine.param?.('homeapt')) {
     aptDemoDone = true;
     const homeAptParam = String(engine.param('homeapt') || '').trim().toLowerCase();
-    const bogMatch = homeAptParam.match(/^(?:bog([123])?|froughtful)$/);
+    const bogMatch = homeAptParam.match(/^(?:bog([1234])?|froughtful)$/);
     const bogDemo = Boolean(bogMatch);
     const bogLot = bogMatch?.[1] === '2' ? 201 : bogMatch?.[1] === '3' ? 303 : 101;
     aptAt = normalizeApartmentAt(bogDemo
       ? { street: FROUGHTFUL_VILLA_TSID, lot: bogLot, label: `${bogLot} Froughtful Villa Apartments`, hall: 'Froughtful Villa Apartments' }
       : { street: 'GDOBRNDMU2V2Q34', lot: 240, label: '240 Gregarious Towers', hall: 'Gregarious Towers, floor 2' });
     if (bogDemo && bogMatch?.[1] && !engine.param?.('bogstyle')) {
-      setBogApartmentLayout(apartmentDecor(), bogMatch[1] === '2' ? 'stacked' : bogMatch[1] === '3' ? 'grand' : 'twin');
+      const demoStyle = { 1: 'twin', 2: 'stacked', 3: 'grand', 4: 'loft' }[bogMatch[1]] || 'twin';
+      setBogApartmentLayout(apartmentDecor(), demoStyle);
     }
     // QA &homeaptstyle=<wall>,<floor>,<ceiling> (any may be empty; &homeaptseg=<n> papers that segment only):
     // the apartment's style (js/apartment-style.js, #854), as Decorate's swatch tabs set it.
@@ -16913,6 +17180,11 @@ export const homesFeature = {
     return toggleApartmentBareBulbFor(engine, hidden);
   },
 
+  /** Free hide/show toggle for Froughtful Villa Bog Apartment stock fixtures ('rugs' | 'lights' | 'logs'). */
+  toggleBogStockFixture(kind, engine, hidden = null) {
+    return toggleBogStockFixtureFor(engine, kind, hidden);
+  },
+
   /** #1356 (I500): toggle or set "Quiet finished decor" on the current room. */
   setQuietDecor(on, engine) {
     return toggleQuietDecorFor(engine, on);
@@ -17049,6 +17321,7 @@ export const homesFeature = {
     }
     if (target?.classId === 'apartment_switch') {
       if (!inBogApartment() && aptDecor?.bareBulbHidden === true) return [];
+      if (inBogApartment() && aptDecor?.bogHideLights === true) return [];
       const on = aptDecor?.bulb !== false;
       const bog = inBogApartment();
       return [{
@@ -17110,6 +17383,7 @@ export const homesFeature = {
     }
     if (target?.classId === 'apartment_switch' && verbId === 'apartment_light_toggle') {
       if (!inBogApartment() && apartmentDecor()?.bareBulbHidden === true) return false;
+      if (inBogApartment() && apartmentDecor()?.bogHideLights === true) return false;
       // #1315 (I484): flip the apartment's ceiling bulb / pod lanterns on/off and save (syncs live via #1314).
       const d = apartmentDecor();
       const next = d.bulb === false;

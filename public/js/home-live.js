@@ -107,7 +107,15 @@ function stackLook(places) {
   const out = {};
   for (const key of HOME_LIVE_STACK_PLACES) {
     const rows = Array.isArray(p[key]) ? p[key] : [];
-    if (rows.length) out[key] = rows.filter(obj).map((r) => [r.id, r.classTsid, r.count, Math.round(Number(r.x) || 0), Math.round(Number(r.y) || 0), r.on ?? null]);
+    if (rows.length) {
+      out[key] = rows.filter(obj).map((r) => {
+        const rot = Number(r.rot) || 0;
+        const flip = Boolean(r.flip);
+        const band = r.band || '';
+        const base = [r.id, r.classTsid, r.count, Math.round(Number(r.x) || 0), Math.round(Number(r.y) || 0), r.on ?? null];
+        return rot || flip || band ? [...base, rot, flip, band] : base;
+      });
+    }
   }
   return out;
 }

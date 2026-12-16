@@ -376,6 +376,7 @@ export function bootDataFrom({ account, session, save, writer = '' }) {
     nonce: account.nonce,
     version: Number.isInteger(save?.version) ? save.version : 0,
     updatedAt: save?.updatedAt || null,
+    serverNow: Number.isFinite(Number(save?.serverNow)) ? Number(save.serverNow) : null,
     entries: data?.entries && typeof data.entries === 'object' ? { ...data.entries } : {},
     // G737: the build that stored this save (js/save-store.js stops at once if it is newer than this page).
     ...(data?.build && typeof data.build === 'object' ? { build: { ...data.build } } : {}),

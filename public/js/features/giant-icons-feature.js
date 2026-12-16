@@ -144,7 +144,7 @@ let groundPollAt = 0;
 /** Shared Icon stacks already asked for (claimSharedStack), by id: each is asked once a load. */
 let groundClaimed = new Set();
 
-const dayKey = () => getGameDayKey(Date.now());
+const dayKey = () => getGameDayKey();
 const owned = (engine) => engine.pc?.imaginationUpgrades || [];
 const level = (engine) => Math.max(1, Number(engine.pc?.level) || 1);
 const ctxFor = (engine, pol = false) => ({ level: level(engine), upgrades: owned(engine), skills: engine.learnedSkills || [], pol, me: meId(engine) });

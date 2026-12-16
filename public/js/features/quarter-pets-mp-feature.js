@@ -67,7 +67,7 @@ function multiplayer(engine) {
 }
 
 function today() {
-  return getGameDayKey(Date.now());
+  return getGameDayKey();
 }
 
 function myId() {

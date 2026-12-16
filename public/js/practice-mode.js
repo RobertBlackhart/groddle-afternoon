@@ -37,7 +37,9 @@
  *
  * The climb lab (?climblab=<tier>, js/climb-lab.js, lane climblab 2026-12-12; ours) is a practice copy
  * too, under its own prefix (groddle-practice:lab:), fresh every time, its link filled out here like
- * the edge review's: solo start, no quest offers, season notice or Qurazy Quoins. The lab's street is
+ * the edge review's: solo start, no quest offers, season notice or Qurazy Quoins. Its own keys
+ * (groddle.climblab.*: summit personal bests and clear counts) pass through to the real store so
+ * climb records persist across reloads without touching the solo or online save. The lab's street is
  * built on the page and exists nowhere else.
  *
  * Classic script, loaded in play/index.html before the game modules so no
@@ -92,7 +94,7 @@
   // A map play keeps its own store (a level builder ?draft= keeps the plain one, as before).
   const PREFIX = lab ? 'groddle-practice:lab:' : edge ? 'groddle-practice:edge:' : mapPlay && !params.has('draft') ? 'groddle-practice:map:' : preview ? 'groddle-practice:preview:' : 'groddle-practice:';
   const READ_THROUGH = new Set(['groddle.avatar.appearance.v1', 'groddle.audio.muted']);
-  const passThrough = (k) => edge && k.startsWith('groddle.edgereview.');
+  const passThrough = (k) => (edge && k.startsWith('groddle.edgereview.')) || (lab && k.startsWith('groddle.climblab.'));
   let real = null;
   let tab = null;
   try { real = window.localStorage; } catch { real = null; }

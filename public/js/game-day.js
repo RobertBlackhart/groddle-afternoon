@@ -8,6 +8,9 @@
 
 import { saveStore } from './save-store.js?v=83e19ad4';
 import { energyMax, forceMetabolic, moodMax } from './metabolics.js?v=48f784bf';
+import { serverClockNow } from './server-clock.js?v=779a3c3e';
+
+export { serverClockNow as gameNow };
 
 export const SPEED_MULTIPLIER = 6;
 export const GAME_EPOCH_MS = 1_238_562_000 * 1000;
@@ -66,7 +69,7 @@ function calendarDayToMonthDay(dayOfYear) {
  * TimeController deliberately uses 307 days/year for weekday rotation even
  * though the irregular month table totals 308; preserve that client behavior.
  */
-export function dametimeParts(now = Date.now()) {
+export function dametimeParts(now = serverClockNow()) {
   const elapsed = Number(now) - GAME_EPOCH_MS;
   const year = Math.floor(elapsed / GAME_YEAR_MS);
   const withinYear = elapsed - year * GAME_YEAR_MS;
@@ -97,7 +100,7 @@ export function dametimeParts(now = Date.now()) {
   };
 }
 
-export function formatDametime(now = Date.now()) {
+export function formatDametime(now = serverClockNow()) {
   const p = dametimeParts(now);
   const when = p.hour24 === 0 && p.minute === 0
     ? 'midnight'
@@ -110,12 +113,33 @@ export function formatDametime(now = Date.now()) {
   return `${when}, ${date}`;
 }
 
-export function getGameDayKey(now = Date.now()) {
+export function getGameDayKey(now = serverClockNow()) {
   const p = dametimeParts(now);
   return `${p.year}-${String(p.monthNumber).padStart(2, '0')}-${String(p.monthDay).padStart(2, '0')}`;
 }
 
-export function getGameDayStartMs(now = Date.now()) {
+/** H3: parses a "Y-MM-DD" Dametime key into { year, month, day }, or null if malformed. */
+export function parseGameDayKey(key) {
+  const m = String(key ?? '').trim().match(/^(-?\d+)-(\d{1,2})-(\d{1,2})$/);
+  if (!m) return null;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  if (!Number.isInteger(year) || month < 1 || month > 12 || day < 1 || day > MONTH_LENGTHS[month - 1]) return null;
+  return { year, month, day };
+}
+
+/** H3: chronological comparison of two Dametime day keys (< 0, 0, > 0). */
+export function compareGameDayKeys(a, b) {
+  const pa = parseGameDayKey(a);
+  const pb = parseGameDayKey(b);
+  if (!pa || !pb) return String(a ?? '').localeCompare(String(b ?? ''));
+  if (pa.year !== pb.year) return pa.year - pb.year;
+  if (pa.month !== pb.month) return pa.month - pb.month;
+  return pa.day - pb.day;
+}
+
+export function getGameDayStartMs(now = serverClockNow()) {
   const p = dametimeParts(now);
   return GAME_EPOCH_MS + p.year * GAME_YEAR_MS + p.dayOfYear * GAME_DAY_MS;
 }
@@ -144,7 +168,7 @@ const LIGHT_KEYFRAMES = [
   { hour: 24, color: [18, 28, 68], opacity: 0.30 },
 ];
 
-export function daylightState(now = Date.now()) {
+export function daylightState(now = serverClockNow()) {
   const p = dametimeParts(now);
   const hour = p.hour24 + p.minute / 60;
   let left = LIGHT_KEYFRAMES[0];
@@ -191,13 +215,25 @@ export function getLastNewDayKey() {
   }
 }
 
-/** Seed/acknowledge the official game day containing `ts`. */
-export function setLastNewDayTs(ts = Date.now()) {
+/**
+ * Seed/acknowledge the official game day containing `ts`.
+ * H3: refuses to overwrite a newer stored day key/timestamp unless `allowBackward === true`.
+ */
+export function setLastNewDayTs(ts = serverClockNow(), { allowBackward = false } = {}) {
   try {
+    const nextKey = getGameDayKey(ts);
+    if (!allowBackward) {
+      const prevKey = getLastNewDayKey();
+      if (prevKey && compareGameDayKeys(nextKey, prevKey) < 0) return false;
+      const prevTs = getLastNewDayTs();
+      if (!prevKey && prevTs && ts < prevTs) return false;
+    }
     saveStore.set(STORAGE_KEY, String(ts));
-    saveStore.set(DAY_KEY_STORAGE_KEY, getGameDayKey(ts));
+    saveStore.set(DAY_KEY_STORAGE_KEY, nextKey);
+    return true;
   } catch {
     /* private mode */
+    return false;
   }
 }
 
@@ -211,10 +247,10 @@ export function resetGameDayClock() {
 }
 
 /**
- * Fire once when official Dametime crosses midnight. Existing timestamp-only
- * saves migrate by deriving their old game-day key.
+ * Fire once when official Dametime advances strictly past the last acknowledged day.
+ * Existing timestamp-only saves migrate by deriving their old game-day key.
  */
-export function shouldFireNewDay(now = Date.now(), dayMs = GAME_DAY_MS) {
+export function shouldFireNewDay(now = serverClockNow(), dayMs = GAME_DAY_MS) {
   if (dayMs !== GAME_DAY_MS) {
     const last = getLastNewDayTs();
     if (!last) {
@@ -233,7 +269,7 @@ export function shouldFireNewDay(now = Date.now(), dayMs = GAME_DAY_MS) {
     lastKey = getGameDayKey(legacyTs);
     try { saveStore.set(DAY_KEY_STORAGE_KEY, lastKey); } catch { /* private mode */ }
   }
-  return lastKey !== getGameDayKey(now);
+  return compareGameDayKeys(getGameDayKey(now), lastKey) > 0;
 }
 
 /**
@@ -241,14 +277,14 @@ export function shouldFireNewDay(now = Date.now(), dayMs = GAME_DAY_MS) {
  * Glitch ran checkNewGameDay first at login (players/player.js 187, 854-879), so nothing on the
  * new day happened before its refill; the croak check holds while this is true.
  */
-export function newDayPending(now = Date.now()) {
+export function newDayPending(now = serverClockNow()) {
   let lastKey = getLastNewDayKey();
   if (!lastKey) {
     const legacyTs = getLastNewDayTs();
     if (!legacyTs) return false;
     lastKey = getGameDayKey(legacyTs);
   }
-  return lastKey !== getGameDayKey(now);
+  return compareGameDayKeys(getGameDayKey(now), lastKey) > 0;
 }
 
 export function applyNewDayRefill(pc, caps = {}) {
@@ -268,12 +304,12 @@ export function applyNewDayRefill(pc, caps = {}) {
 }
 
 /** Original header label: “Moonday, the 5th of Spork”. */
-export function formatGameDayLabel(now = Date.now()) {
+export function formatGameDayLabel(now = serverClockNow()) {
   return dametimeParts(now).stringDayMonth;
 }
 
 /** Real milliseconds until the next official Dametime midnight. */
-export function msUntilNewDay(now = Date.now(), dayMs = GAME_DAY_MS) {
+export function msUntilNewDay(now = serverClockNow(), dayMs = GAME_DAY_MS) {
   if (dayMs !== GAME_DAY_MS) {
     const last = getLastNewDayTs() || now;
     return Math.max(0, dayMs - (now - last));

@@ -37,6 +37,7 @@ function php(op, ...args) {
       'sign' => ServiceCall::sign($a[0], $a[1], $a[2], $a[3], $a[4], $a[5]),
       'verify' => ServiceCall::verify($a[0], $a[1], $a[2], $a[3], $a[4], $a[5]),
       'value' => $e->value($a[0]),
+      'sellValue' => $e->sellValue($a[0]),
     };
     echo json_encode($out);`;
   const out = execFileSync(PHP, ['-r', code], { input: JSON.stringify({ op, args }) });
@@ -122,8 +123,9 @@ describe('ledger reconcile (LedgerMath::reconcile)', { skip }, () => {
 
   it('lets a write\'s losses pay for its own gains (a sale, a purchase), and never banks what is left (G742)', () => {
     const apple = php('value', 'apple');
+    const appleSell = php('sellValue', 'apple');
     // A sale below value: ten apples go, fewer currants than they are worth come in; nothing is banked.
-    const sale = php('reconcile', ledger, counts({}, 100 + 10 * apple - 10), 500, 50_000);
+    const sale = php('reconcile', ledger, counts({}, 100 + 10 * appleSell - 10), 500, 50_000);
     assert.deepEqual(sale.clamped, empty);
     assert.equal(sale.budget, 500, 'the apples paid for the currants; the rest is gone');
     // A purchase: currants go, apples come in; the currants pay for the apples.
@@ -133,7 +135,7 @@ describe('ledger reconcile (LedgerMath::reconcile)', { skip }, () => {
     // Giving things away earns nothing, and a gain past the write's own losses comes out of the budget.
     const gift = php('reconcile', ledger, counts({}, 0), 300, 50_000);
     assert.equal(gift.budget, 300);
-    const more = php('reconcile', ledger, counts({ apple: 0 }, 100 + 10 * apple + 40), 300, 50_000);
+    const more = php('reconcile', ledger, counts({ apple: 0 }, 100 + 10 * appleSell + 40), 300, 50_000);
     assert.deepEqual(more.clamped, empty);
     assert.equal(more.budget, 260);
   });

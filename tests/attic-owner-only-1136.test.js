@@ -177,13 +177,13 @@ describe('#1136 part 1: attic stacks are owner-only, like furniture', () => {
   it('new placements and moves into the attic stay in the owner save (not shared), and never merge with the room floor below', () => {
     const homes = readFileSync(join(SPIKE, 'public/js/features/homes-feature.js'), 'utf8');
     const opts = homes.slice(homes.indexOf('function packDropOpts('), homes.indexOf('function sharedLikeAt('));
-    assert.match(opts, /floor: target\?\.on == null && !target\?\.attic,/);
+    assert.match(opts, /floor: target\?\.on == null && !target\?\.attic(?: && !target\?\.builtInShelf)?,/);
     const sharedLike = homes.slice(homes.indexOf('function sharedLikeAt('), homes.indexOf('let dropTargetsEngine'));
     assert.match(sharedLike, /target\.on != null \|\| target\.attic/);
     const claim = homes.slice(homes.indexOf('function claimShared('), homes.indexOf('function moveSharedOnFloor('));
-    assert.match(claim, /if \(target\.on == null && !target\.attic\) return moveSharedOnFloor\(engine, row, target\);/);
+    assert.match(claim, /if \(target\.on == null && !target\.attic(?: && !target\.builtInShelf)?(?: && !posed)?\) return moveSharedOnFloor\(engine, row, target\);/);
     const mv = homes.slice(homes.indexOf('function moveStack('), homes.indexOf('function shareOwnStack('));
-    assert.match(mv, /const locked = target\.on != null \|\| Boolean\(target\.attic\);/);
+    assert.match(mv, /const locked = target\.on != null \|\| Boolean\(target\.attic\)(?: \|\| Boolean\(target\.builtInShelf\))?(?: \|\| posed)?;/);
 
     // Attic stack at y=153 does not merge with a floor stack at y=620 at the same x, and does merge with another attic stack.
     const rows = [

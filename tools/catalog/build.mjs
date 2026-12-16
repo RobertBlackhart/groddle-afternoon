@@ -51,6 +51,7 @@ import { loadEncyclopedia } from '../encyclopedia/data.mjs';
 import { imageSize } from '../image-size.mjs';
 import { whereToFind } from '../encyclopedia/where-to-find.mjs';
 import { convWords } from '../encyclopedia/made-from.mjs';
+import { holidayNameForSource, holidaysOfItem, seasonalItemDef } from '../encyclopedia/holidays.mjs';
 import { streetsWithIt } from '../encyclopedia/streets.mjs';
 import { entrySearch, fillTooltip, foodEatTooltip, inRemake, makeParts, sep, statusLabel, verbRow } from '../encyclopedia/parts.mjs';
 import { neverReleased, neverReleasedNote, neverReleasedTag } from '../encyclopedia/never-released.mjs';
@@ -487,6 +488,22 @@ async function readRemake(names, questOffered = () => false) {
     vendors.push({ key: p.key, label: p.label });
     for (const o of p.offers || []) push(soldBy, o.classTsid, { key: p.key, label: p.label, price: o.buyPrice });
   }
+  for (const [seasonId, byStore] of Object.entries(seasons.SEASONAL_STOCK || {})) {
+    const season = seasons.SEASONS?.[seasonId];
+    const seasonLabel = season?.label || seasonId;
+    const windowNote = season?.window ? ` (${season.window})` : '';
+    for (const [storeKey, offers] of Object.entries(byStore || {})) {
+      const storeLabel = vendor.VENDOR_PROFILES[storeKey]?.label || storeKey;
+      for (const o of offers || []) {
+        push(soldBy, o.classTsid, {
+          key: storeKey,
+          label: storeLabel,
+          price: o.cost,
+          note: `Sold by the ${storeLabel} during ${seasonLabel}${windowNote}.`,
+        });
+      }
+    }
+  }
   vendors.push({ key: 'fox_ranger', label: foxes.FOX_RANGER_STORE.name });
   for (const o of foxes.FOX_RANGER_STORE.items) push(soldBy, o.classTsid, { key: 'fox_ranger', label: foxes.FOX_RANGER_STORE.name, price: o.cost });
   vendors.push({ key: 'bureaucracy', label: 'Bureaucratic Hall clerk' });
@@ -759,7 +776,7 @@ export function howOf(evidence) {
  * that gave it; tools/catalog/handouts.mjs takes such an item). A quest reward counts only for a
  * quest the game offers.
  */
-function evidenceWay(evidence, quests, takeable, questOffered = () => true) {
+function evidenceWay(evidence, quests, takeable, questOffered = () => true, id = '') {
   const ob = /obtainable: ([^|]*)/.exec(evidence || '')?.[1]?.trim() || '';
   let m;
   if ((m = /^vendor:([a-z0-9_]+)/.exec(ob))) return { kind: 'sold', vendor: m[1], label: EXTRA_VENDORS[m[1]] || m[1].replace(/_/g, ' ') };
@@ -774,7 +791,12 @@ function evidenceWay(evidence, quests, takeable, questOffered = () => true) {
   if (/^drop:/.test(ob)) return 'A drop you can get as you play.';
   if (/^collection:/.test(ob)) return 'A reward for finishing a collection.';
   if (/collection-trophies-feature\.js/.test(ob)) return 'A reward for finishing a collection.';
-  if (/^season/.test(ob)) return 'Only while its holiday is on in the remake.';
+  if (/^season/.test(ob)) {
+    const hName = holidayNameForSource(ob);
+    if (hName !== 'its holiday') return `Only while ${hName} is on in the remake.`;
+    const hs = id ? holidaysOfItem(id) : [];
+    return hs.length ? `Only while ${andList(hs.map((h) => h.label))} ${hs.length === 1 ? 'is' : 'are'} on in the remake.` : 'Only while its holiday is on in the remake.';
+  }
   if (/^starter/.test(ob)) return SOLO_STARTER;
   if (/^reward of badge/.test(ob)) return 'A reward for finishing a collection.';
   if (/musicblocks\.js/.test(ob)) return 'Found lying on streets around the world.';
@@ -952,7 +974,10 @@ export async function buildCatalog({ inventory = readInventory(), evidence = rea
   // #668: each item page's facts for the encyclopedia's search (its Items file, search.json `facts`).
   // The plan for one is the recipes again, down to the raw things: its words stay out of the facts (planner.mjs).
   const withoutPlan = (html) => html.replace(/<div class="pl-box"[\s\S]*?<!-- \/pl-box -->/, '');
-  files[`${OUT}/facts.json`] = factsFile(dropBoilerplate(new Map(entries.map((e) => [e.it.id, pageFacts(withoutPlan(files[`${OUT}/${e.it.id}/index.html`]))]))));
+  files[`${OUT}/facts.json`] = factsFile(dropBoilerplate(new Map([
+    ...entries.map((e) => [e.it.id, pageFacts(withoutPlan(files[`${OUT}/${e.it.id}/index.html`]))]),
+    ...newItems.map((n) => [n.id, pageFacts(files[`${OUT}/${n.id}/index.html`])]),
+  ])));
   // Each page's icons and art carry their content keys (tools/data-versions/build.mjs keyAssetUrls).
   const keys = committedMap();
   for (const path of Object.keys(files)) if (path.endsWith('.html')) files[path] = keyAssetUrls(files[path], path, keys);
@@ -1029,7 +1054,7 @@ function waysFor(id, remake, evidence, quests, takeable, handouts, questOffered)
   // The solo game's demo kit (game.js: only an online character starts with an empty pack, js/new-player.js).
   if (remake.starter.has(id)) ways.push({ kind: 'other', text: SOLO_STARTER });
   if (!ways.length) {
-    const way = evidenceWay(evidence, quests, takeable, questOffered);
+    const way = evidenceWay(evidence, quests, takeable, questOffered, id);
     if (way) ways.push(typeof way === 'string' ? { kind: 'other', text: way } : way);
   }
   return ways;
@@ -1201,8 +1226,8 @@ function itemPage(e, ctx) {
   const { it } = e;
   const { remake, inCatalog, names } = ctx;
   const p = '../../../';
-  const nameOf = (id) => names.get(id)?.name || remake.uses[id]?.label || id;
-  const pluralOf = (id) => names.get(id)?.plural || nameOf(id);
+  const nameOf = (id) => names.get(id)?.name || remake.uses[id]?.label || seasonalItemDef(id)?.label || id;
+  const pluralOf = (id) => names.get(id)?.plural || seasonalItemDef(id)?.namePlural || nameOf(id);
   // A folded variant links the page it shares (data.mjs foldsOf, #505).
   const pageOf = (id) => (inCatalog.has(id) ? id : inCatalog.has(ctx.ency.folds?.get(id)) ? ctx.ency.folds.get(id) : null);
   const link = (id, label = nameOf(id)) => (pageOf(id) ? `<a href="../${esc(pageOf(id))}/">${esc(label)}</a>` : esc(label));
@@ -1307,7 +1332,7 @@ function itemPage(e, ctx) {
       piggy_plop: `Feed it to a Piggy, which plops out ${outs}.`,
       incubation: `A Chicken can incubate it into ${outs}.`,
       herdkeeping: `Use it to catch ${outs}.`,
-      season: `During its holiday it becomes ${outs}.`,
+      season: `During ${esc(holidayNameForSource(c.source))} it becomes ${outs}.`,
       ore_grinder: `Grind it in ${tool('ore_grinder')} for ${outs}.`,
       smelter: `Smelt five in ${tool('smelter')} for ${outs}.`,
       iconize: `Eleven of them make ${outs}.`,
@@ -1437,6 +1462,10 @@ ${vendorCards.length ? `          <h4 class="cat-sub-h">Sold by</h4>\n          
     ctx.madeFrom?.length ? `<h3>New in the remake</h3>\n        <p class="ency-lead-small">Made for Groddle from this one.</p>\n        ${P.tiles(ctx.madeFrom.map((n) => newTile(P, n, 'new in the remake')))}` : '',
   ].filter(Boolean).join('\n        ');
 
+  const holidays = holidaysOfItem(it.id);
+  const holidayRow = holidays.length
+    ? `<dt>${holidays.length === 1 ? 'Holiday' : 'Holidays'}</dt><dd>${andList(holidays.map((h) => `<a href="../../holidays/${esc(h.id)}/">${esc(h.label)}</a>`))}</dd>`
+    : '';
   // Report #1125: an item in the remake leads with how to get it and what it is for; Tiny Speck's words and
   // the facts box follow. An item not in Groddle keeps Tiny Speck's section first: it has little else.
   const originalBand = `    <section class="band${here ? ' band-alt' : ''} cat-original" aria-labelledby="orig-h">
@@ -1447,7 +1476,7 @@ ${vendorCards.length ? `          <h4 class="cat-sub-h">Sold by</h4>\n          
 ${preview ? `          ${preview}\n` : ''}${extras.length ? `          <ul class="cat-list cat-extras">\n${extras.map((x) => `            <li>${x}</li>`).join('\n')}\n          </ul>\n` : ''}${buffs.length ? `          <h3>Buffs</h3>\n          <ul class="cat-list">\n            ${buffs.join('\n            ')}\n          </ul>\n` : ''}${timers.length ? `          <h3>Quest timers</h3>\n          <ul class="cat-list">\n            ${timers.join('\n            ')}\n          </ul>\n` : ''}          <p class="cat-source">From Tiny Speck’s game code.</p>
         </div>
         <dl class="cat-facts">
-          <dt>Category</dt><dd>${esc(e.category)}</dd>
+          <dt>Category</dt><dd>${esc(e.category)}</dd>${holidayRow ? `\n          ${holidayRow}` : ''}
           <dt>Base price</dt><dd>${it.baseCost ? `${fmt(it.baseCost)} currants` : 'None'}</dd>
           ${sells ? `<dt>Vendors pay</dt><dd>${fmt(sells.usual)} ${sells.usual === 1 ? 'currant' : 'currants'}${sells.at.length ? ` (${andList(sells.at.map((a) => `the ${esc(a.label)} pays ${fmt(a.price)}`))})` : ''}</dd>` : ''}
           ${it.stackmax ? `<dt>Stacks to</dt><dd>${fmt(it.stackmax)}</dd>` : ''}
@@ -1599,6 +1628,10 @@ function newItemPage(n, ctx) {
   const i = ctx.newItems.indexOf(n);
   const prev = ctx.newItems[i - 1];
   const next = ctx.newItems[i + 1];
+  const holidays = holidaysOfItem(n.id);
+  const holidayRow = holidays.length
+    ? `<dt>${holidays.length === 1 ? 'Holiday' : 'Holidays'}</dt><dd>${andList(holidays.map((h) => `<a href="../../holidays/${esc(h.id)}/">${esc(h.label)}</a>`))}</dd>`
+    : '';
   const body = `
   <header class="masthead note-head cat-item-head">
     <div class="wrap">
@@ -1626,7 +1659,7 @@ function newItemPage(n, ctx) {
           ${n.desc ? `<div class="cat-desc"><p>${esc(n.desc)}</p></div>` : ''}
           <p class="cat-source">${esc(NEW_TEXT)}</p>
         </div>
-        <dl class="cat-facts">
+        <dl class="cat-facts">${holidayRow ? `\n          ${holidayRow}` : ''}
           <dt>Base price</dt><dd>${n.baseCost ? `${fmt(n.baseCost)} currants` : 'None'}</dd>
           ${n.stackMax ? `<dt>Stacks to</dt><dd>${fmt(n.stackMax)}</dd>` : ''}
           ${use?.energy ? `<dt>Eat it for</dt><dd>${fmt(use.energy)} energy</dd>` : ''}

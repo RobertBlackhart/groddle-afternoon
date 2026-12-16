@@ -92,7 +92,7 @@ let autoplayStep = 0;
 let lureAt = 0;
 const frameCache = new Map();
 
-const dayKey = () => getGameDayKey(Date.now());
+const dayKey = () => getGameDayKey();
 
 function seeded(seed) {
   let s = (Number(seed) >>> 0) || 1;

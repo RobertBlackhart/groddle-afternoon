@@ -84,7 +84,7 @@ describe('G905: timed production stands against the inputs an earlier write spen
   });
 
   it('inputs sold for their value leave nothing in the pool, so a later Girder goes through the budget', () => {
-    const value = 12 * ECON.items.plain_metal.v + 8 * ECON.items.molybdenum.v;
+    const value = 12 * ECON.items.plain_metal.sv + 8 * ECON.items.molybdenum.sv;
     const w1 = check(counts({ plain_metal: 12, molybdenum: 8 }), credited(), save({}, value), 0, T0);
     assert.deepEqual(w1.after.currants, value);
     assert.deepEqual(poolRows(w1), []);

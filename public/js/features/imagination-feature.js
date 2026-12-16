@@ -180,7 +180,7 @@ function syncEnergyTank(engine = engineRef, refill = false) {
 }
 
 function dayKey() {
-  return getGameDayKey(Date.now());
+  return getGameDayKey();
 }
 
 /** The deal sound of hand slot `slot` (CARD_DEAL1-3), `order` cards after the first. */

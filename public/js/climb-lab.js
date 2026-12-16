@@ -967,3 +967,161 @@ export function spotS(profile, at) {
   }
   return profile.length;
 }
+
+// ---------------------------------------------------------------- summit timer & personal bests (I519)
+
+export const CLIMB_RECORDS_KEY = 'groddle.climblab.records.v1';
+const MAX_CLEARS = 1_000_000;
+const MAX_CLIMB_MS = 86_400_000;
+
+/** PURE: 'expert' when free-climbing Expert (look !== 'walk'), else 'normal' (roped novice / intermediate). */
+export function climbModeBucket(tier, look = 'auto') {
+  return tier === 'expert' && look !== 'walk' ? 'expert' : 'normal';
+}
+
+/** PURE: blank personal best record store for Normal + Expert summit clears. */
+export function emptyClimbRecords() {
+  return {
+    version: 1,
+    normal: { clears: 0, bestMs: null, bestTier: null, lastAt: null },
+    expert: { clears: 0, bestMs: null, bestTier: null, lastAt: null },
+  };
+}
+
+function cleanClimbBucket(raw) {
+  if (!raw || typeof raw !== 'object') return { clears: 0, bestMs: null, bestTier: null, lastAt: null };
+  const clearsNum = Number(raw.clears);
+  const clears = Number.isFinite(clearsNum) ? clamp(Math.floor(clearsNum), 0, MAX_CLEARS) : 0;
+  if (clears === 0) return { clears: 0, bestMs: null, bestTier: null, lastAt: null };
+  const bestRaw = raw.bestMs == null || raw.bestMs === '' ? null : Number(raw.bestMs);
+  const bestMs = bestRaw != null && Number.isFinite(bestRaw) && bestRaw >= 0
+    ? Math.round(clamp(bestRaw, 0, MAX_CLIMB_MS))
+    : null;
+  const bestTier = CLIMB_TIERS.includes(raw.bestTier) ? raw.bestTier : null;
+  const lastRaw = raw.lastAt == null || raw.lastAt === '' ? null : Number(raw.lastAt);
+  const lastAt = lastRaw != null && Number.isFinite(lastRaw) && lastRaw > 0 ? Math.round(lastRaw) : null;
+  return { clears, bestMs, bestTier, lastAt };
+}
+
+/** PURE: defensively parse and clamp stored Climb Lab records (JSON string or object). */
+export function parseClimbRecords(raw) {
+  if (raw == null || raw === '') return emptyClimbRecords();
+  let obj = raw;
+  if (typeof raw === 'string') {
+    try {
+      obj = JSON.parse(raw);
+    } catch {
+      return emptyClimbRecords();
+    }
+  }
+  if (!obj || typeof obj !== 'object') return emptyClimbRecords();
+  return {
+    version: 1,
+    normal: cleanClimbBucket(obj.normal),
+    expert: cleanClimbBucket(obj.expert),
+  };
+}
+
+/** PURE: serialize normalized Climb Lab records to JSON. */
+export function serializeClimbRecords(rec) {
+  return JSON.stringify(parseClimbRecords(rec));
+}
+
+/** PURE: start a timed climb run (valid only when starting from the base with default tuning). */
+export function startClimbRun(now, { tier = 'novice', look = 'auto', fromBase = true, tuningDirty = false } = {}) {
+  const normTier = CLIMB_TIERS.includes(tier) ? tier : 'novice';
+  const normLook = CLIMB_LOOKS.includes(look) ? look : 'auto';
+  const bucket = climbModeBucket(normTier, normLook);
+  const startedAt = Number.isFinite(Number(now)) ? Number(now) : 0;
+  const valid = Boolean(fromBase) && !tuningDirty;
+  const run = {
+    startedAt,
+    tier: normTier,
+    bucket,
+    valid,
+    cheated: false,
+    finished: false,
+  };
+  if (!fromBase) run.reason = 'not-base';
+  else if (tuningDirty) run.reason = 'tuning';
+  return run;
+}
+
+/** PURE: invalidate an active run (teleport, mid-climb tuning, tier/look switch, or stamina reset). */
+export function invalidateClimbRun(run, reason = 'invalidated') {
+  if (!run || typeof run !== 'object') return run;
+  run.valid = false;
+  run.cheated = true;
+  run.reason = String(reason || 'invalidated');
+  return run;
+}
+
+/** PURE: record a summit clear if and only if run is valid and not already finished. */
+export function recordSummitClear(records, run, now) {
+  const base = parseClimbRecords(records);
+  const bucket = run?.bucket === 'expert' ? 'expert' : climbModeBucket(run?.tier, run?.look);
+  const tier = CLIMB_TIERS.includes(run?.tier) ? run.tier : (bucket === 'expert' ? 'expert' : 'novice');
+  const prev = base[bucket];
+  const nowNum = Number(now);
+  const elapsedMs = run && Number.isFinite(nowNum) && Number.isFinite(Number(run.startedAt))
+    ? Math.round(clamp(nowNum - Number(run.startedAt), 0, MAX_CLIMB_MS))
+    : 0;
+  if (!(run && run.valid && !run.finished)) {
+    const reason = !run ? 'no-run' : run.finished ? 'already-finished' : (run.reason || (run.cheated ? 'cheated' : 'invalid'));
+    return {
+      records: base,
+      counted: false,
+      reason,
+      bucket,
+      tier,
+      elapsedMs,
+      clears: prev.clears,
+      bestMs: prev.bestMs,
+      prevBestMs: prev.bestMs,
+      isFirstClear: false,
+      isNewBest: false,
+      bothConquered: base.normal.clears > 0 && base.expert.clears > 0,
+    };
+  }
+  run.finished = true;
+  const prevBestMs = prev.bestMs;
+  const isFirstClear = prev.clears === 0;
+  const isNewBest = prevBestMs == null || elapsedMs < prevBestMs;
+  const bestMs = isNewBest ? elapsedMs : prevBestMs;
+  const bestTier = isNewBest ? tier : prev.bestTier;
+  const clears = clamp(prev.clears + 1, 1, MAX_CLEARS);
+  const lastAt = Number.isFinite(nowNum) && nowNum > 0 ? Math.round(nowNum) : Date.now();
+  const nextRecords = {
+    version: 1,
+    normal: { ...base.normal },
+    expert: { ...base.expert },
+  };
+  nextRecords[bucket] = { clears, bestMs, bestTier, lastAt };
+  const bothConquered = nextRecords.normal.clears > 0 && nextRecords.expert.clears > 0;
+  return {
+    records: nextRecords,
+    counted: true,
+    bucket,
+    tier,
+    elapsedMs,
+    clears,
+    bestMs,
+    prevBestMs,
+    isFirstClear,
+    isNewBest,
+    bothConquered,
+  };
+}
+
+/** PURE: format climb duration cleanly without dashes: "42.8s" under 60s, "1:24.3" at 60s+. */
+export function formatClimbTime(ms) {
+  if (ms == null || ms === '' || !Number.isFinite(Number(ms))) return '';
+  const clamped = Math.max(0, Number(ms));
+  const totalTenths = Math.round(clamped / 100);
+  const mins = Math.floor(totalTenths / 600);
+  const remTenths = totalTenths % 600;
+  const secs = Math.floor(remTenths / 10);
+  const tenths = remTenths % 10;
+  if (mins === 0) return `${secs}.${tenths}s`;
+  return `${mins}:${String(secs).padStart(2, '0')}.${tenths}`;
+}

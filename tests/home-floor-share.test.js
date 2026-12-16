@@ -130,7 +130,7 @@ describe('Decoration Mode at your own house online: the floor is shared, furnitu
     assert.equal(row.stack.decor, true, 'the owner\'s decor (the lock pip: only you can pick this up)');
     // Homes-feature says which: the floor is a target on no piece and not in the attic (#1136: attic is owner-only).
     const homes = readFileSync(join(GAME_DIR, 'public/js/features/homes-feature.js'), 'utf8');
-    assert.match(homes, /function packDropOpts\(engine, was, target\) \{[\s\S]{0,350}floor: target\?\.on == null && !target\?\.attic,/);
+    assert.match(homes, /function packDropOpts\(engine, was, target\) \{[\s\S]{0,400}floor: target\?\.on == null && !target\?\.attic(?: && !target\?\.builtInShelf)?,/);
     const game = readFileSync(join(GAME_DIR, 'public/game.js'), 'utf8');
     const at = game.slice(game.indexOf('  dropPackStackAt(classTsid, count, x, y,'), game.indexOf('  takeDroppedStack(id) {'));
     assert.ok(at.indexOf('packToSharedFloor(features, engine, { classTsid, count: n, x, y, floor, into, merge })') > 0, 'game.js asks first');
@@ -181,7 +181,7 @@ describe('Decoration Mode at your own house online: the floor is shared, furnitu
   it('homes-feature: a move to the floor shares the save\'s stack and takes the lock off; a shelf or attic keeps it', () => {
     const homes = readFileSync(join(GAME_DIR, 'public/js/features/homes-feature.js'), 'utf8');
     const mv = homes.slice(homes.indexOf('function moveStack('), homes.indexOf('function claimShared('));
-    assert.match(mv, /const locked = target\.on != null \|\| Boolean\(target\.attic\);\s+if \(!locked\) \{\s+const shared = shareOwnStack\(engine, row, target, sharedLikeAt\(engine, row, target\)\);\s+if \(shared\) return shared;\s+\}/);
+    assert.match(mv, /const locked = target\.on != null \|\| Boolean\(target\.attic\)(?: \|\| Boolean\(target\.builtInShelf\))?(?: \|\| posed)?;\s+if \(!locked\) \{\s+const shared = shareOwnStack\(engine, row, target, sharedLikeAt\(engine, row, target\)\);\s+if \(shared\) return shared;\s+\}/);
     assert.match(mv, /if \(locked\) row\.decor = true;\s+else delete row\.decor;/);
     assert.doesNotMatch(mv, /^\s+row\.decor = true;$/m, 'never locked on the floor');
   });

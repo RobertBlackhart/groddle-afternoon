@@ -954,7 +954,7 @@ function admire(engine) {
   const st = standing();
   if (st.stage < 3) return say(engine, TREE_TEXT.admireDark);
   lookUntil = Math.max(lookUntil, Date.now() + LOOK_MS);
-  const today = getGameDayKey(Date.now());
+  const today = getGameDayKey();
   if (!admireDue(admiredDay, today)) return say(engine, TREE_TEXT.admiredAgain);
   admiredDay = today;
   const landed = Math.round(gainMetabolic(engine.pc, 'mood', ADMIRE_MOOD));
@@ -1327,7 +1327,7 @@ export const glitchmasTreeFeature = {
       }
       // Slice 2: Admire the lit tree, +11 mood once a game day.
       if (st.stage >= 3) {
-        const due = admireDue(admiredDay, getGameDayKey(Date.now()));
+        const due = admireDue(admiredDay, getGameDayKey());
         verbs.unshift({ id: 'admire', label: TREE_TEXT.admire, tooltip: due ? TREE_TEXT.admireTip(ADMIRE_MOOD) : TREE_TEXT.admiredAgain, sort: 5, enabled: true, primary: true, energy: 0, durationMs: 0 });
         // #1331 (Austin 2026-12-15): anyone who missed the lighting can still take 1 free Glitchmas Tree + String of Lights.
         const yr = treeYear(jobId || registered);

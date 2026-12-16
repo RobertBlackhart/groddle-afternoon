@@ -59,7 +59,7 @@ let autoplayAt = 0;
 let autoplayStep = 0;
 let publishAt = 0;
 
-const dayKey = () => getGameDayKey(Date.now());
+const dayKey = () => getGameDayKey();
 const upgrades = (engine) => engine.pc?.imaginationUpgrades || [];
 
 function learned(engine) {

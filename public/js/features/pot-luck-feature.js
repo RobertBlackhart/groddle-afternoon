@@ -260,7 +260,7 @@ function publish(engine) {
     return `${t.classIndex}:${c || '-'}${c && shown !== c ? '~' : ''}`;
   }).join(',') || 'none');
   engine.setData('potLuckCounted', String(Object.keys(slice.counted).length));
-  engine.setData('potLuckFeathers', String(slice.feathers.day === getGameDayKey(Date.now()) ? slice.feathers.n : 0));
+  engine.setData('potLuckFeathers', String(slice.feathers.day === getGameDayKey() ? slice.feathers.n : 0));
   engine.setData('potLuckLast', last || 'none');
 }
 
@@ -307,7 +307,7 @@ export const potLuckFeature = {
   onEvent(counter, amount, engine) {
     if (counter !== 'chicken:squoze' || !on) return;
     const t = engine.verbTarget?.();
-    if (!featherDrop(slice.feathers, { dressed: Boolean(costumeOf(engine, t)), dayKey: getGameDayKey(Date.now()) })) return;
+    if (!featherDrop(slice.feathers, { dressed: Boolean(costumeOf(engine, t)), dayKey: getGameDayKey() })) return;
     addItem(engine.inv, FANCY_FEATHER, 1);
     say(engine, POT_LUCK_LINES.feather);
     engine.save?.();

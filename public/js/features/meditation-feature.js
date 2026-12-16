@@ -126,7 +126,7 @@ let wintryRedirected = false;
 let autoplayAt = 0;
 let lastPublish = 0;
 
-const dayKey = () => getGameDayKey(Date.now());
+const dayKey = () => getGameDayKey();
 
 /**
  * The session's random source: Math.random, or a fixed roll for QA (?meditateroll=0.5).

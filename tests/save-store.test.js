@@ -489,8 +489,9 @@ describe('multiplayer save store (phase 2)', () => {
  */
 function decide(row, { version, writer = '', seq = 0, takeover = false }) {
   if (row === null) return version === 0 || (takeover && writer !== '') ? 'write' : 'conflict';
-  if (writer !== '' && takeover) return 'takeover';
   if (writer !== '' && writer === row.writer) return seq > row.seq ? 'write' : 'superseded';
+  if (row.writer === '' && row.version === version) return 'write';
+  if (writer !== '' && takeover) return 'takeover';
   if (writer !== '' && row.writer !== '') return 'elsewhere';
   return row.version === version ? 'write' : 'conflict';
 }
@@ -1164,7 +1165,8 @@ describe('every save read and write goes through the store', () => {
   // js/safe-graphics.js remembers that graphics were lost for good (groddle.safeGraphics: auto) for this device, so the next visit starts in Safe graphics mode (#1000), never a save.
   // js/simple-graphics.js keeps Settings' Simple graphics choice (groddle.simpleGraphics) for this device (#1000), never a save.
   // js/finder.js and js/library-card-catalog.js keep device-only Lab feature flags (groddle_lab_finder_flag, groddle_lab_card_catalog_flag), never a save.
-  const ALLOWED = new Set(['js/home-arrange.js', 'js/safe-graphics.js', 'js/simple-graphics.js', 'js/home-night.js', 'js/features/slash-commands-feature.js', 'js/edge-review-qa.js', 'js/lite-memory.js', 'js/buddies.js', 'js/touch-controls.js', 'js/shared-patches.js', 'js/ui/quest-sheet.js', 'js/ui/projects-sheet.js', 'js/ui/featured-project.js', 'js/save-store.js', 'js/practice-mode.js', 'js/audio-pref.js', 'js/online-boot.js', 'js/features/groups-feature.js', 'js/ui/social-drawer.js', 'js/classic/ui-mode.js', 'js/world-zoom.js', 'js/night-tint.js', 'js/need-bubbles.js', 'js/sky-orb-setting.js', 'js/ui/street-minimap.js', 'js/builder/editor.js', 'js/builder/maker-demo.js', 'js/phone/companion.js', 'js/save-claim.js', 'js/whats-new.js', 'js/renderer-fallback.js', 'js/make-filter-pref.js', 'js/finder.js', 'js/library-card-catalog.js', 'js/features/apartment-tower-restore-feature.js']);
+  // js/features/climb-lab-feature.js keeps Climb Lab summit personal bests (groddle.climblab.records.v1, passed through by practice-mode), never a save.
+  const ALLOWED = new Set(['js/home-arrange.js', 'js/safe-graphics.js', 'js/simple-graphics.js', 'js/home-night.js', 'js/features/slash-commands-feature.js', 'js/edge-review-qa.js', 'js/lite-memory.js', 'js/buddies.js', 'js/touch-controls.js', 'js/shared-patches.js', 'js/ui/quest-sheet.js', 'js/ui/projects-sheet.js', 'js/ui/featured-project.js', 'js/save-store.js', 'js/practice-mode.js', 'js/audio-pref.js', 'js/online-boot.js', 'js/features/groups-feature.js', 'js/ui/social-drawer.js', 'js/classic/ui-mode.js', 'js/world-zoom.js', 'js/night-tint.js', 'js/need-bubbles.js', 'js/sky-orb-setting.js', 'js/ui/street-minimap.js', 'js/builder/editor.js', 'js/builder/maker-demo.js', 'js/phone/companion.js', 'js/save-claim.js', 'js/whats-new.js', 'js/renderer-fallback.js', 'js/make-filter-pref.js', 'js/finder.js', 'js/library-card-catalog.js', 'js/features/apartment-tower-restore-feature.js', 'js/features/climb-lab-feature.js']);
 
   it('game.js and js/ make no direct localStorage or sessionStorage calls', () => {
     const offenders = [];

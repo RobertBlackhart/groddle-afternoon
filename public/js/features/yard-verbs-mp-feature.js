@@ -578,7 +578,7 @@ function createSession(engine, client) {
     const rows = view.stock.nodes;
     if (!rows.length) return;
     const slot = { nodes: {} };
-    const dayKey = getGameDayKey(Date.now());
+    const dayKey = getGameDayKey();
     const population = { resourceNodeClasses: [] };
     const points = {};
     for (const row of rows) {
@@ -768,7 +768,7 @@ function createSession(engine, client) {
       for (const row of view.stock.nodes) {
         const n = visit.nodes.get(row.id);
         if (!n?.node) continue;
-        Object.assign(n.node, visitorNode(row, view.mine, getGameDayKey(Date.now())));
+        Object.assign(n.node, visitorNode(row, view.mine, getGameDayKey()));
         n.refresh?.();
       }
       for (const p of view.patches) {

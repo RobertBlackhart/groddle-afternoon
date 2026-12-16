@@ -59,10 +59,16 @@ export const GSJS_GIVER_HOW = GSJS_HOW;
 
 /** Fills d.sellers (item -> [{ store, price }]) and d.givers (item -> [{ cls, how }]). */
 export async function addWhereToFind(d) {
-  const [vendor, trants, mining, nodes] = await Promise.all([mod('vendor.js'), mod('trants.js'), mod('mining.js'), mod('resource-nodes.js')]);
+  const [vendor, seasons, trants, mining, nodes] = await Promise.all([mod('vendor.js'), mod('seasons.js'), mod('trants.js'), mod('mining.js'), mod('resource-nodes.js')]);
   const push = (map, id, row) => { if (!map.has(id)) map.set(id, []); if (!map.get(id).some((x) => JSON.stringify(x) === JSON.stringify(row))) map.get(id).push(row); };
   const sellers = new Map();
   for (const p of Object.values(vendor.VENDOR_PROFILES)) for (const o of p.offers) if (o.classTsid) push(sellers, o.classTsid, { store: p.key, price: o.buyPrice });
+  for (const [seasonId, byStore] of Object.entries(seasons.SEASONAL_STOCK || {})) {
+    const seasonLabel = seasons.SEASONS?.[seasonId]?.label || seasonId;
+    for (const [store, offers] of Object.entries(byStore || {})) {
+      for (const o of offers || []) if (o.classTsid) push(sellers, o.classTsid, { store, price: o.cost, season: seasonLabel });
+    }
+  }
   const givers = new Map();
   for (const [cls, t] of Object.entries(trants.TRANT_META)) push(givers, t.fruitClass, { cls, how: 'harvest it' });
   for (const [cls, r] of Object.entries(mining.ROCK_CATALOG)) push(givers, r.chunkId, { cls, how: 'mine it' });
@@ -103,7 +109,7 @@ export function sourcesOf(id, ency) {
   const out = new Map();
   for (const s of ency.sellers?.get(id) || []) {
     const key = `stores:${s.store}`;
-    if (linked(key) && !out.has(key)) out.set(key, { key, kind: 'store', price: s.price, n: ency.storeStreets(s.store) });
+    if (linked(key) && !out.has(key)) out.set(key, { key, kind: 'store', price: s.price, n: ency.storeStreets(s.store), ...(s.season ? { season: s.season } : {}) });
   }
   const backs = ency.back?.get(own) || [];
   // A person who sells it from a store of their own (the Fox Ranger, the Bureaucrat), unless a Stores
@@ -142,7 +148,7 @@ export function whereToFind(id, P, ency) {
   if (!sources.length) return '';
   const streets = (n) => (n == null ? '' : n ? `on ${fmt(n)} street${n === 1 ? '' : 's'}` : 'on no street yet');
   const sub = (...parts) => parts.filter(Boolean).join(', ');
-  const sellTiles = sources.filter((s) => s.kind !== 'giver').map((s) => P.tile(s.key, { sub: sub(P.currants(s.price), esc(streets(s.n))) }));
+  const sellTiles = sources.filter((s) => s.kind !== 'giver').map((s) => P.tile(s.key, { sub: sub(P.currants(s.price), s.season ? esc(`during ${s.season}`) : '', esc(streets(s.n))) }));
   const giveTiles = sources.filter((s) => s.kind === 'giver').map((s) => P.tile(s.key, { sub: sub(esc(s.how || 'gives it'), esc(streets(s.n))) }));
   return [
     '<h3>Where to find it</h3>',

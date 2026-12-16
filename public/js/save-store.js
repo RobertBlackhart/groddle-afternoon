@@ -31,6 +31,7 @@ import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
 import { leaveHandoff, leaveSpot, listenForClaims, newWriterId, newerSpot } from './save-claim.js?v=6f416e71';
 import { CHARACTER_CHANGED_EVENT, characterHeaders, characterId, isCharacterChanged } from './character-guard.js?v=510034a7';
 import { buildRefuses, cleanBuild, pageBuild } from './save-build.js?v=588eae75';
+import { syncServerClock } from './server-clock.js?v=779a3c3e';
 
 export { newWriterId };
 
@@ -414,6 +415,9 @@ export function createSaveSync({
     // #906: the write was given up meanwhile (timed out, or sent again on return): its late answer changes nothing.
     if (!live()) return 'stale';
     takeNonce(res);
+    // H3: keep the monotonic game-day clock anchored to server time on every answer (including 409).
+    const srvNow = data?.serverNow ?? data?.data?.serverNow;
+    if (Number.isFinite(Number(srvNow)) && Number(srvNow) > 0) syncServerClock(Number(srvNow));
     if (res.ok && Number.isInteger(data?.version)) {
       // A superseded answer: a newer write of this page is in already; nothing else to do.
       if (!data.superseded || data.version > current.version) current.version = data.version;
@@ -754,6 +758,7 @@ export function createMultiplayerSaveStore(opts = {}) {
   const scope = opts.scope ?? globalThis;
   const boot = 'boot' in opts ? opts.boot : scope?.GRODDLE_MP_BOOT;
   if (!boot || typeof boot !== 'object' || typeof boot.saveUrl !== 'string') return createRefusingMultiplayerStore();
+  if (Number.isFinite(Number(boot.serverNow)) && Number(boot.serverNow) > 0) syncServerClock(Number(boot.serverNow));
   const entries = entriesOf(boot.entries);
   // G1202: the spot this tab saved last, when the save holds an older one (js/save-claim.js newerSpot).
   const tabSpot = newerSpot({ scope, player: boot.player?.id, location: entries.has('location') ? entries.get('location') : null });

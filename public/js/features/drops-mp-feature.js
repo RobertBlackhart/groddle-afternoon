@@ -290,7 +290,23 @@ function createSession(engine, client) {
     for (const q of claims) {
       if (q.done || q.tsid !== tsid) continue;
       const n = q.n - (claimJoin(q)?.k || 0);
-      if (n > 0) out.push({ id: q.id, streetTsid: tsid, classTsid: q.c, count: n, x: q.x, y: q.y, ...(q.on != null ? { on: q.on } : {}), droppedAt: q.at, decor: true, pending: true, pendingDecor: true, shared: true });
+      if (n > 0) out.push({
+        id: q.id,
+        streetTsid: tsid,
+        classTsid: q.c,
+        count: n,
+        x: q.x,
+        y: q.y,
+        ...(q.on != null ? { on: q.on } : {}),
+        ...(q.rot ? { rot: q.rot } : {}),
+        ...(q.flip === true ? { flip: true } : {}),
+        ...(q.band ? { band: q.band } : {}),
+        droppedAt: q.at,
+        decor: true,
+        pending: true,
+        pendingDecor: true,
+        shared: true,
+      });
     }
     return out;
   }
@@ -509,6 +525,9 @@ function createSession(engine, client) {
       y: claim.y,
       on: claim.on ?? null,
       into: claim.into ?? null,
+      ...(claim.rot ? { rot: claim.rot } : {}),
+      ...(claim.flip === true ? { flip: true } : {}),
+      ...(claim.band ? { band: claim.band } : {}),
       ...(it.r != null ? { points: Array(it.n).fill(it.r) } : {}),
       ...(it.t != null && it.n === 1 ? { tags: [it.t] } : {}),
     });
@@ -1209,7 +1228,23 @@ function createSession(engine, client) {
     if (!tsid || !Number.isFinite(x) || !Number.isFinite(y)) return { ok: false, reason: 'where' };
     // Shown at once: off the floor, on the shelf or table (locked), on the like stack it joins there.
     pendN += 1;
-    claims.push({ id: `pend-claim-${pendN}`, sid, c: s.classTsid, n: s.count, tsid, x: Math.round(x), y: Math.round(y), on: to.on ?? null, into: to.into ? String(to.into) : null, at: Date.now(), sent: false, done: false });
+    claims.push({
+      id: `pend-claim-${pendN}`,
+      sid,
+      c: s.classTsid,
+      n: s.count,
+      tsid,
+      x: Math.round(x),
+      y: Math.round(y),
+      on: to.on ?? null,
+      into: to.into ? String(to.into) : null,
+      ...(Number.isInteger(to.rot) && to.rot !== 0 ? { rot: to.rot } : {}),
+      ...(to.flip === true ? { flip: true } : {}),
+      ...(typeof to.band === 'string' && to.band ? { band: to.band } : {}),
+      at: Date.now(),
+      sent: false,
+      done: false,
+    });
     engine.playSound?.('ITEM_DROP', { volume: 0.45 });
     pumpClaims();
     pendingChanged();
@@ -1250,7 +1285,23 @@ function createSession(engine, client) {
         break;
       }
       q.sent = true;
-      picking = { id: q.sid, n: null, at: Date.now(), claim: { tsid: q.tsid, x: q.x, y: q.y, on: q.on, into: q.into, c: q.c }, entry: q };
+      picking = {
+        id: q.sid,
+        n: null,
+        at: Date.now(),
+        claim: {
+          tsid: q.tsid,
+          x: q.x,
+          y: q.y,
+          on: q.on,
+          into: q.into,
+          c: q.c,
+          ...(q.rot ? { rot: q.rot } : {}),
+          ...(q.flip === true ? { flip: true } : {}),
+          ...(q.band ? { band: q.band } : {}),
+        },
+        entry: q,
+      };
       client.send('ground_pickup', { id: q.sid, ...(p.ox ? { ox: p.ox } : {}) });
     }
     publish();

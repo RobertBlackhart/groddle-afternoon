@@ -207,7 +207,7 @@ function demoLater(fn, ms) {
 }
 
 function dayKey() {
-  return getGameDayKey(Date.now());
+  return getGameDayKey();
 }
 
 function homeInfo(engine) {

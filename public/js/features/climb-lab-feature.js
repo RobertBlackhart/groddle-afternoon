@@ -22,22 +22,30 @@ import {
   CLIMB_LAB_FEATURE_ID,
   CLIMB_LAB_TSID,
   CLIMB_LOOKS,
+  CLIMB_RECORDS_KEY,
   CLIMB_TIERS,
   CLIMB_TUNING,
   climbAnimState,
   climbLook,
   climbTuning,
   closestOnProfile,
+  emptyClimbRecords,
   floorBetween,
+  formatClimbTime,
   holdsOf,
+  invalidateClimbRun,
   newClimber,
   onRope,
+  parseClimbRecords,
   pointAt,
+  recordSummitClear,
   refillGroundStamina,
   ropePivot,
   segmentAt,
+  serializeClimbRecords,
   settleUpright,
   spotS,
+  startClimbRun,
   startFall,
   stepBound,
   stepFall,
@@ -64,6 +72,9 @@ const HOLD_INSET = 30;
 const REACH = 72;
 /** The rope strip is 8 px (1x); drawn at 0.75 it is 6 px across. The pack's art is 3x files at resolution 3, so 1x in the world. */
 const ROPE_THIN = 0.75;
+const DEFAULT_TUNING_JSON = JSON.stringify(CLIMB_TUNING);
+const SUMMIT_BANNER_MS = 7000;
+const CONFETTI_COLORS = [0xf2b705, 0xe85d3f, 0x4ca66b, 0x3f88c5, 0xf7e3af, 0xd96b9d];
 
 const st = {
   on: false,
@@ -102,7 +113,43 @@ const st = {
   // After a fall or a swing ends on a floor, the body turns the rest of the way upright (settleUpright).
   settling: false,
   trace: null,
+  // I519: Climb Lab summit timer, personal best records, and celebration banner.
+  records: emptyClimbRecords(),
+  run: null,
+  lastSummit: null,
+  summitBanner: null,
+  summitBannerText: '',
+  summitBannerTimer: null,
 };
+
+function isTuningDirty() {
+  return JSON.stringify(st.tuning) !== DEFAULT_TUNING_JSON;
+}
+
+function loadRecords() {
+  try {
+    const raw = typeof window !== 'undefined' ? window.localStorage?.getItem?.(CLIMB_RECORDS_KEY) : null;
+    return parseClimbRecords(raw);
+  } catch {
+    return emptyClimbRecords();
+  }
+}
+
+function saveRecords(rec) {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage?.setItem) {
+      window.localStorage.setItem(CLIMB_RECORDS_KEY, serializeClimbRecords(rec));
+    }
+  } catch {
+    /* storage blocked or full */
+  }
+}
+
+function invalidateActiveRun(reason) {
+  if (st.run && !st.run.finished) {
+    invalidateClimbRun(st.run, reason);
+  }
+}
 
 const tune = () => {
   const t = tierTuning(st.tuning, st.tier);
@@ -331,10 +378,60 @@ function chalkPuff(engine) {
   st.puffs.push(spr);
 }
 
+function summitConfetti(engine) {
+  if (!engine?.PIXI || !engine.entityLayer || !st.top) return;
+  const { PIXI } = engine;
+  const cx = st.top.x + 95;
+  const cy = st.top.y - 48;
+  for (let i = 0; i < 14; i += 1) {
+    const g = new PIXI.Graphics();
+    const color = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+    g.rect(-4, -2.5, 8, 5).fill({ color });
+    const angle = (-Math.PI * 0.85) + (Math.PI * 0.7 * i) / 13;
+    const speed = 2.4 + (i % 4) * 0.85;
+    g.x = cx + ((i % 5) - 2) * 8;
+    g.y = cy + ((i % 3) - 1) * 6;
+    g.zIndex = 9050;
+    g.vx = Math.cos(angle) * speed;
+    g.vy = Math.sin(angle) * speed - 1.4;
+    g.vr = ((i % 2 === 0 ? 1 : -1) * (0.08 + (i % 3) * 0.04));
+    g.life = 0;
+    g.maxLife = 1200 + (i % 4) * 200;
+    g.isConfetti = true;
+    engine.entityLayer.addChild(g);
+    st.puffs.push(g);
+  }
+  for (let i = 0; i < 3; i += 1) {
+    const spr = new PIXI.Sprite(textureFromUrl(art('chalk_puff')));
+    spr.anchor.set(0.5);
+    spr.scale.set(0.7);
+    spr.x = cx + (i - 1) * 28;
+    spr.y = cy + 10;
+    spr.zIndex = 9040;
+    spr.life = 0;
+    engine.entityLayer.addChild(spr);
+    st.puffs.push(spr);
+  }
+}
+
 function tickPuffs(dtMs) {
+  const dt = Math.max(0, dtMs) / (1000 / 60);
   st.puffs = st.puffs.filter((spr) => {
     if (spr.destroyed) return false;
     spr.life += dtMs;
+    if (spr.isConfetti) {
+      const k = spr.life / (spr.maxLife || 1400);
+      if (k >= 1) {
+        spr.destroy();
+        return false;
+      }
+      spr.x += spr.vx * dt;
+      spr.vy += 0.14 * dt;
+      spr.y += spr.vy * dt;
+      spr.rotation += spr.vr * dt;
+      spr.alpha = Math.max(0, 1 - k * k);
+      return true;
+    }
     const k = spr.life / 650;
     if (k >= 1) {
       spr.destroy();
@@ -347,16 +444,147 @@ function tickPuffs(dtMs) {
   });
 }
 
+function escHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function dismissSummitBanner(engine) {
+  if (st.summitBannerTimer) {
+    clearTimeout(st.summitBannerTimer);
+    st.summitBannerTimer = null;
+  }
+  if (st.summitBanner && typeof st.summitBanner.remove === 'function') {
+    st.summitBanner.remove();
+  }
+  st.summitBanner = null;
+  st.summitBannerText = '';
+  if (engine) engine.setData?.('climbSummitBanner', '');
+}
+
+function showSummitBanner(engine, result, { fromJump = false } = {}) {
+  dismissSummitBanner();
+  const modeLabel = result.bucket === 'expert' ? 'Expert (Free)' : 'Normal (Roped)';
+  let title = '';
+  let detailHtml = '';
+  let bannerText = '';
+  if (result.counted) {
+    const timeStr = formatClimbTime(result.elapsedMs);
+    title = result.isNewBest && !result.isFirstClear ? 'New Personal Best!' : 'Summit Conquered!';
+    const tierNote = result.bucket === 'normal'
+      ? ` · ${result.tier === 'intermediate' ? 'Intermediate' : 'Novice'}`
+      : '';
+    const improveLine = result.isFirstClear
+      ? 'First clear!'
+      : result.isNewBest && result.prevBestMs != null
+        ? `Improved by ${formatClimbTime(result.prevBestMs - result.elapsedMs)}!`
+        : `Personal best: ${formatClimbTime(result.bestMs)}`;
+    const clearsLine = `${result.clears} ${result.clears === 1 ? 'clear' : 'clears'}`;
+    const bothLine = result.bothConquered
+      ? '<div style="margin-top:6px;padding:4px 8px;border-radius:8px;background:#f4d56e;color:#4a3306;font-weight:700;text-align:center">Both Normal &amp; Expert conquered!</div>'
+      : '';
+    detailHtml = `<div style="margin-top:4px"><b>${escHtml(modeLabel)}${escHtml(tierNote)}</b> · Time: <b>${escHtml(timeStr)}</b></div>`
+      + `<div style="margin-top:2px;color:#624f3c">${escHtml(improveLine)} · ${escHtml(clearsLine)}</div>`
+      + bothLine;
+    bannerText = `${title} ${modeLabel} ${timeStr}${result.bothConquered ? ' · Both Normal & Expert conquered!' : ''}`;
+  } else {
+    title = fromJump
+      ? 'Reached the summit (practice jump, not timed)'
+      : 'Reached the summit (practice run, not timed)';
+    detailHtml = '<div style="margin-top:4px;color:#624f3c">Climb from the base with default settings to set a personal best.</div>';
+    bannerText = title;
+  }
+  st.summitBannerText = bannerText;
+  if (typeof document !== 'undefined' && document.body) {
+    document.getElementById?.('climb-lab-summit-banner')?.remove?.();
+    const el = document.createElement('div');
+    el.id = 'climb-lab-summit-banner';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    const border = result.counted ? '#d49b27' : '#c5b89e';
+    el.style.cssText = [
+      'position:fixed', 'left:50%', 'top:64px', 'transform:translateX(-50%)', 'z-index:40',
+      'min-width:260px', 'max-width:360px', 'padding:12px 14px', 'border-radius:12px',
+      `border:2px solid ${border}`, 'background:rgba(251,248,240,0.96)', 'color:#3f2f24',
+      'font:13px/1.4 Nunito,system-ui,sans-serif', 'box-shadow:0 4px 16px rgba(0,0,0,0.28)',
+    ].join(';');
+    el.innerHTML = `<div style="font-size:15px;font-weight:800;color:${result.counted ? '#8a5a00' : '#4a3f35'}">${escHtml(title)}</div>`
+      + detailHtml
+      + '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">'
+      + '<button type="button" data-cl-banner="base" style="font:inherit;padding:4px 10px;border-radius:7px;border:1px solid #c5b89e;background:#fff;color:#3f2f24;cursor:pointer">Drop to base</button>'
+      + '<button type="button" data-cl-banner="close" style="font:inherit;padding:4px 10px;border-radius:7px;border:1px solid #c5b89e;background:#f3ede0;color:#3f2f24;cursor:pointer">Close</button>'
+      + '</div>';
+    el.addEventListener('click', (e) => {
+      const act = e.target?.dataset?.clBanner;
+      if (act === 'base') {
+        dismissSummitBanner(engine);
+        jumpTo(engine, 'base');
+      } else if (act === 'close') {
+        dismissSummitBanner(engine);
+      }
+    });
+    document.body.append(el);
+    st.summitBanner = el;
+  } else {
+    st.summitBanner = { headless: true, text: bannerText };
+  }
+  st.summitBannerTimer = setTimeout(() => {
+    dismissSummitBanner(engine);
+  }, SUMMIT_BANNER_MS);
+  st.summitBannerTimer?.unref?.();
+  engine.setData?.('climbSummitBanner', st.summitBannerText);
+}
+
+function handleSummit(engine, { fromJump = false } = {}) {
+  const runForRecord = fromJump ? null : st.run;
+  const result = recordSummitClear(st.records, runForRecord, Date.now());
+  if (result.counted) {
+    st.records = result.records;
+    saveRecords(st.records);
+    engine.playSound?.('QUEST_COMPLETE', { volume: 0.55 });
+    const modeLabel = result.bucket === 'expert' ? 'Expert' : 'Normal';
+    const lead = result.isNewBest && !result.isFirstClear ? 'New Personal Best!' : 'Summit Conquered!';
+    engine.toast?.(`${lead} ${modeLabel} in ${formatClimbTime(result.elapsedMs)}.`, 3000);
+  } else {
+    engine.playSound?.('CLICK_SUCCESS', { volume: 0.35 });
+    engine.toast?.(
+      fromJump ? 'Reached the summit (practice jump, not timed).' : 'Reached the summit (practice run, not timed).',
+      2600,
+    );
+  }
+  summitConfetti(engine);
+  st.lastSummit = { ...result, fromJump: Boolean(fromJump) };
+  showSummitBanner(engine, result, { fromJump });
+  publish(engine);
+}
+
+function clearRecords(engine) {
+  st.records = emptyClimbRecords();
+  try {
+    if (typeof window !== 'undefined' && window.localStorage?.removeItem) {
+      window.localStorage.removeItem(CLIMB_RECORDS_KEY);
+    }
+  } catch {
+    /* storage blocked */
+  }
+  st.lastSummit = null;
+  dismissSummitBanner(engine);
+  publish(engine);
+  engine?.toast?.('Climb Lab personal bests cleared.', 1800);
+  return parseClimbRecords(st.records);
+}
+
 // ---------------------------------------------------------------- the climber
 
 function setTier(engine, tier, { keepPlace = true } = {}) {
   if (!CLIMB_TIERS.includes(tier)) return;
+  if (tier !== st.tier) invalidateActiveRun('tier');
   st.tier = tier;
   applyLook(engine, keepPlace);
 }
 
 function setLook(engine, look, { keepPlace = true } = {}) {
   if (!CLIMB_LOOKS.includes(look)) return;
+  if (look !== st.lookPick) invalidateActiveRun('look');
   st.lookPick = look;
   applyLook(engine, keepPlace);
 }
@@ -402,12 +630,23 @@ function getOn(engine, s, { force = false } = {}) {
     c.anchors = [];
   }
   drawHolds(engine);
-  emit(engine, attach(c, st.profile, s, t, st.holds));
+  const evs = attach(c, st.profile, s, t, st.holds);
+  if (!force && s <= 40 && (!st.run || st.run.finished)) {
+    st.run = startClimbRun(Date.now(), {
+      tier: st.tier,
+      look: c.look,
+      fromBase: true,
+      tuningDirty: isTuningDirty(),
+    });
+    dismissSummitBanner(engine);
+  }
+  emit(engine, evs);
   syncPlayer(engine, 0);
+  publish(engine);
   return true;
 }
 
-function stepOff(engine, where) {
+function stepOff(engine, where, { fromJump = false } = {}) {
   const c = st.c;
   const player = engine.player;
   c.mode = 'off';
@@ -421,6 +660,7 @@ function stepOff(engine, where) {
   } else {
     player.x = st.base.x - 26;
     player.y = st.groundY;
+    st.run = null;
   }
   player.vx = 0;
   player.vy = 0;
@@ -428,7 +668,7 @@ function stepOff(engine, where) {
   player.onGround = true;
   st.settling = false;
   engine.setPlayerAnim?.('idle');
-  emit(engine, [{ type: where === 'top' ? 'summit' : 'ground' }]);
+  emit(engine, [{ type: where === 'top' ? 'summit' : 'ground', fromJump: Boolean(fromJump) }]);
 }
 
 function ropeUpNow(engine, { fromVerb = false } = {}) {
@@ -439,6 +679,7 @@ function ropeUpNow(engine, { fromVerb = false } = {}) {
     c.ropedUp = false;
     c.anchors = [];
     st.anchorsDrawn = -1;
+    st.run = null;
     engine.toast?.('The expert climbs with no rope.', 1500);
     publish(engine);
     return true;
@@ -446,6 +687,7 @@ function ropeUpNow(engine, { fromVerb = false } = {}) {
   // #1390: never clear anchors while on the wall/rope; safely detach back to the wall base first.
   const wasClimbing = c.mode !== 'off';
   if (wasClimbing) stepOff(engine, 'bottom');
+  st.run = null;
   c.ropedUp = true;
   c.anchors = [];
   st.anchorsDrawn = -1;
@@ -465,6 +707,7 @@ function untieNow(engine) {
   // #1390: untying while on the wall or rope cleanly detaches the climber back to the wall base.
   const wasClimbing = c.mode !== 'off';
   if (wasClimbing) stepOff(engine, 'bottom');
+  st.run = null;
   c.ropedUp = false;
   c.anchors = [];
   st.anchorsDrawn = -1;
@@ -490,7 +733,7 @@ function emit(engine, events) {
     } else if (ev.type === 'release' && ev.why === 'stamina') {
       engine.toast?.('Your grip gives out.', 1800);
     } else if (ev.type === 'summit') {
-      engine.toast?.('The summit! Above the clouds.', 3000);
+      handleSummit(engine, { fromJump: Boolean(ev.fromJump) });
     }
   }
 }
@@ -547,6 +790,9 @@ function landOnFloor(engine) {
   player.onGround = true;
   player.rotation = c.rot;
   st.settling = true;
+  if (Math.abs(player.y - st.groundY) <= 12 && st.run && !st.run.finished) {
+    st.run = null;
+  }
   engine.setPlayerAnim?.('idle');
 }
 
@@ -588,7 +834,12 @@ const owner = {
         return undefined;
       }
       const before = c.s;
-      emit(engine, stepWall(c, keys, ctx));
+      const evs = stepWall(c, keys, ctx);
+      if (evs.some((ev) => ev.type === 'top')) {
+        stepOff(engine, 'top');
+        return keys.jump ? 'jumped' : undefined;
+      }
+      emit(engine, evs);
       jumped = jumped || Boolean(keys.jump);
       const moved = c.mode === 'wall' ? Math.sign(c.s - before) : 0;
       syncPlayer(engine, moved);
@@ -676,12 +927,18 @@ function panelHtml() {
     return `<label class="cl-row"><span>${label}</span><input type="range" data-cl-tune="${path}" min="${min}" max="${max}" step="${step}" value="${v}"><b data-cl-val="${path}">${v}</b></label>`;
   };
   const visit = mapVisit();
-  const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const who = visit ? `<p class="cl-who">Playing as <b>${esc(visit.name)}</b> · press R to report a bug</p>` : '';
+  const who = visit ? `<p class="cl-who">Playing as <b>${escHtml(visit.name)}</b> · press R to report a bug</p>` : '';
   return `
   <div class="cl-head"><b>Climb lab</b><button type="button" data-cl="fold" title="Fold">-</button></div>
   <div class="cl-body">
     ${who}
+    <div class="cl-records" data-cl="records">
+      <div class="cl-timer" data-cl="timer">Ready at base</div>
+      <div class="cl-plaque" data-cl="plaque" hidden>Summit Conquered · Normal &amp; Expert</div>
+      <div class="cl-rec-row"><span>Normal (Roped)</span><span class="cl-rec-val" data-cl="rec-normal">Not yet conquered</span></div>
+      <div class="cl-rec-row"><span>Expert (Free)</span><span class="cl-rec-val" data-cl="rec-expert">Not yet conquered</span></div>
+      <div class="cl-row"><button type="button" data-cl="clear-bests">Clear bests</button></div>
+    </div>
     <label class="cl-row"><span>Tier</span><select data-cl="tier">${CLIMB_TIERS.map((x) => opt(x, st.tier, x[0].toUpperCase() + x.slice(1))).join('')}</select></label>
     <label class="cl-row"><span>Look</span><select data-cl="look">${opt('auto', st.lookPick, 'Auto (tier)')}${opt('walk', st.lookPick, 'Wall-walk (roped)')}${opt('free', st.lookPick, 'Free climb')}</select></label>
     <label class="cl-row"><span>Overhangs need a rope</span><input type="checkbox" data-cl="ohrope"${st.overhangNeedsRope ? ' checked' : ''}></label>
@@ -728,6 +985,12 @@ function mountPanel(engine) {
   const style = document.createElement('style');
   style.textContent = '#climb-lab-panel .cl-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}'
     + '#climb-lab-panel .cl-who{margin:0 0 6px;padding:4px 6px;border-radius:6px;background:color-mix(in srgb, var(--c-green-48) 10%, transparent);color:var(--c-green-37)}'
+    + '#climb-lab-panel .cl-records{margin:0 0 6px;padding:6px 7px;border-radius:8px;background:rgba(241,234,218,0.85);border:1px solid rgba(173,154,116,0.4)}'
+    + '#climb-lab-panel .cl-timer{font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:4px;color:#3f2f24}'
+    + '#climb-lab-panel .cl-plaque{margin:0 0 5px;padding:3px 6px;border-radius:6px;background:#f4d56e;border:1px solid #d49b27;color:#4a3306;font-weight:700;font-size:11px;text-align:center}'
+    + '#climb-lab-panel .cl-rec-row{display:flex;justify-content:space-between;gap:6px;font-size:11px;margin:2px 0}'
+    + '#climb-lab-panel .cl-rec-val{text-align:right;color:#624f3c;font-variant-numeric:tabular-nums}'
+    + '#climb-lab-panel .cl-rec-val.conquered{color:#2f6b2c;font-weight:700}'
     + '#climb-lab-panel .cl-row{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:3px 0}'
     + '#climb-lab-panel .cl-row input[type=range]{width:90px}#climb-lab-panel .cl-row b{min-width:34px;text-align:right}'
     + '#climb-lab-panel button{font:inherit;padding:2px 6px;border-radius:6px;border:1px solid var(--border);background:var(--c-white);cursor:pointer}'
@@ -738,6 +1001,7 @@ function mountPanel(engine) {
   el.append(body);
   const render = () => {
     body.innerHTML = panelHtml();
+    updatePanelRecords();
   };
   render();
   st.renderPanel = render;
@@ -749,9 +1013,11 @@ function mountPanel(engine) {
       render();
     } else if (what === 'look') setLook(engine, t.value);
     else if (what === 'ohrope') {
+      invalidateActiveRun('overhang-rule');
       st.overhangNeedsRope = Boolean(t.checked);
       st.holdsKey = '';
       drawHolds(engine);
+      publish(engine);
     } else if (what === 'goto' && t.value) {
       jumpTo(engine, t.value);
       t.value = '';
@@ -765,12 +1031,14 @@ function mountPanel(engine) {
     let o = st.tuning;
     for (let i = 0; i < keys.length - 1; i += 1) o = o[keys[i]];
     o[keys[keys.length - 1]] = Number(t.value);
+    invalidateActiveRun('tuning');
     const out = el.querySelector(`[data-cl-val="${path}"]`);
     if (out) out.textContent = t.value;
     if (path === 'shared.holdSpacing') {
       st.holdsKey = '';
       drawHolds(engine);
     }
+    publish(engine);
   });
   el.addEventListener('click', (e) => {
     const what = e.target?.dataset?.cl;
@@ -779,6 +1047,7 @@ function mountPanel(engine) {
     else if (what === 'gear') giveGear(engine);
     else if (what === 'ropeup') ropeUpNow(engine);
     else if (what === 'off' && st.c.mode !== 'off') stepOff(engine, 'bottom');
+    else if (what === 'clear-bests') clearRecords(engine);
     else if (act === 'reset-stamina') resetStamina(engine);
     e.target?.blur?.();
   });
@@ -790,6 +1059,7 @@ function mountPanel(engine) {
 
 function resetStamina(engine) {
   if (!st.c) return 0;
+  invalidateActiveRun('reset-stamina');
   st.c.stamina = tune().staminaMax;
   publish(engine);
   return st.c.stamina;
@@ -798,12 +1068,60 @@ function resetStamina(engine) {
 function jumpTo(engine, spot) {
   const s = spotS(st.profile, spot);
   if (spot === 'summit') {
+    invalidateActiveRun('jump');
     getOn(engine, st.profile.length, { force: true });
-    stepOff(engine, 'top');
-  } else if (spot === 'base') stepOff(engine, 'bottom');
-  else getOn(engine, s, { force: true });
+    stepOff(engine, 'top', { fromJump: true });
+  } else if (spot === 'base') {
+    stepOff(engine, 'bottom');
+  } else {
+    invalidateActiveRun('jump');
+    getOn(engine, s, { force: true });
+  }
   engine.snapCamera?.();
   publish(engine);
+}
+
+function timerDisplayState() {
+  const c = st.c;
+  if (st.run && !st.run.finished) {
+    if (st.run.valid) {
+      const elapsed = Math.max(0, Date.now() - st.run.startedAt);
+      const formatted = formatClimbTime(elapsed);
+      return { text: `Timer ${formatted}`, data: formatted };
+    }
+    return { text: 'Practice jump (not timed)', data: 'practice' };
+  }
+  if (c && c.mode !== 'off') {
+    return { text: 'Practice jump (not timed)', data: 'practice' };
+  }
+  if (st.run && st.run.finished && st.lastSummit?.counted) {
+    const formatted = formatClimbTime(st.lastSummit.elapsedMs);
+    return { text: `Summit: ${formatted}`, data: formatted };
+  }
+  return { text: 'Ready at base', data: '' };
+}
+
+function updatePanelRecords(timerInfo = timerDisplayState()) {
+  if (!st.panel) return;
+  const timerEl = st.panel.querySelector('[data-cl="timer"]');
+  if (timerEl) timerEl.textContent = timerInfo.text;
+  const plaqueEl = st.panel.querySelector('[data-cl="plaque"]');
+  if (plaqueEl) {
+    plaqueEl.hidden = !(st.records.normal.clears > 0 && st.records.expert.clears > 0);
+  }
+  const fmtRow = (b) => (b.clears > 0
+    ? `${formatClimbTime(b.bestMs)} · ${b.clears} ${b.clears === 1 ? 'clear' : 'clears'} · Conquered`
+    : 'Not yet conquered');
+  const normalEl = st.panel.querySelector('[data-cl="rec-normal"]');
+  if (normalEl) {
+    normalEl.textContent = fmtRow(st.records.normal);
+    normalEl.classList?.toggle?.('conquered', st.records.normal.clears > 0);
+  }
+  const expertEl = st.panel.querySelector('[data-cl="rec-expert"]');
+  if (expertEl) {
+    expertEl.textContent = fmtRow(st.records.expert);
+    expertEl.classList?.toggle?.('conquered', st.records.expert.clears > 0);
+  }
 }
 
 function publish(engine) {
@@ -812,6 +1130,7 @@ function publish(engine) {
   const t = tune();
   const seg = segmentAt(st.profile, c.s);
   const h = Math.round(st.groundY - (engine.player?.y ?? c.y));
+  const timerInfo = timerDisplayState();
   const vals = {
     climbLab: '1',
     climbMode: c.mode,
@@ -827,8 +1146,15 @@ function publish(engine) {
     climbStamina: t.stamina ? c.stamina.toFixed(0) : '',
     climbEvent: st.lastEvent,
     climbHolds: String(st.holds.length),
+    climbTimer: timerInfo.data,
+    climbNormalBest: st.records.normal.bestMs != null ? formatClimbTime(st.records.normal.bestMs) : '',
+    climbNormalClears: String(st.records.normal.clears),
+    climbExpertBest: st.records.expert.bestMs != null ? formatClimbTime(st.records.expert.bestMs) : '',
+    climbExpertClears: String(st.records.expert.clears),
+    climbSummitBanner: st.summitBanner ? st.summitBannerText : '',
   };
   for (const [k, v] of Object.entries(vals)) engine.setData?.(k, v);
+  updatePanelRecords(timerInfo);
   const read = st.panel?.querySelector('[data-cl="read"]');
   if (read) {
     read.textContent = `mode ${c.mode}${c.clip ? ' (clipping)' : ''}${c.move ? ' (reach)' : ''}\n`
@@ -850,11 +1176,21 @@ function qaApi(engine) {
     untie: () => untieNow(engine),
     resetStamina: () => resetStamina(engine),
     goTo: (spot) => jumpTo(engine, spot),
-    at: (s) => { const ok = getOn(engine, Number(s), { force: true }); engine.snapCamera?.(); return ok; },
+    at: (s) => { invalidateActiveRun('teleport'); const ok = getOn(engine, Number(s), { force: true }); engine.snapCamera?.(); return ok; },
     probe: () => { const p = engine.player; const hit = closestOnProfile(st.profile, p.x, p.y - 4); return { x: p.x, y: p.y, onGround: p.onGround, dist: hit?.dist, s: hit?.s, busy: Boolean(engine.busy?.()), acting: Boolean(engine.acting?.()), mode: st.c?.mode, roped: st.c?.ropedUp }; },
     segs: () => st.profile.segs.map((g) => ({ i: g.i, kind: g.kind, s0: g.s0, len: g.len })),
-    set: (path, v) => { const k = path.split('.'); let o = st.tuning; for (let i = 0; i < k.length - 1; i += 1) o = o[k[i]]; o[k[k.length - 1]] = v; st.holdsKey = ''; drawHolds(engine); },
-    overhangsNeedRope: (on) => { st.overhangNeedsRope = Boolean(on); st.holdsKey = ''; drawHolds(engine); },
+    set: (path, v) => { const k = path.split('.'); let o = st.tuning; for (let i = 0; i < k.length - 1; i += 1) o = o[k[i]]; o[k[k.length - 1]] = v; invalidateActiveRun('tuning'); st.holdsKey = ''; drawHolds(engine); publish(engine); },
+    overhangsNeedRope: (on) => { invalidateActiveRun('overhang-rule'); st.overhangNeedsRope = Boolean(on); st.holdsKey = ''; drawHolds(engine); publish(engine); },
+    records: () => parseClimbRecords(st.records),
+    resetRecords: () => clearRecords(engine),
+    summit: () => (st.lastSummit
+      ? {
+        ...st.lastSummit,
+        records: parseClimbRecords(st.lastSummit.records),
+        bannerVisible: Boolean(st.summitBanner),
+        bannerText: st.summitBannerText,
+      }
+      : null),
     // Frame-strip QA: the avatar's place on the page (CSS px), and a per-tick trace of the pose.
     screen: () => {
       const p = engine.player;
@@ -896,6 +1232,12 @@ export const climbLabFeature = {
     st.groundY = H + Number(st.data.groundY || 0);
     st.base = st.profile.points[0];
     st.top = st.profile.points[st.profile.points.length - 1];
+    st.tuning = climbTuning();
+    st.overhangNeedsRope = false;
+    st.records = loadRecords();
+    st.run = null;
+    st.lastSummit = null;
+    dismissSummitBanner();
     st.c = newClimber({ tier: st.tier, look: st.lookPick, tuning: st.tuning });
     st.holdsKey = '';
     st.anchorsDrawn = -1;
@@ -914,6 +1256,9 @@ export const climbLabFeature = {
   },
 
   onStreetClear(engine) {
+    dismissSummitBanner(engine);
+    st.run = null;
+    st.lastSummit = null;
     if (st.target) engine.unregister?.(st.target);
     st.target = null;
     for (const k of ['root', 'overlay', 'ring', 'wallSprite']) {
@@ -941,6 +1286,10 @@ export const climbLabFeature = {
     if (!inLab(engine) || !st.c || !st.root) return;
     const c = st.c;
     const player = engine.player;
+    // I519: Returning to the ground clears any in-progress climb run.
+    if (c.mode === 'off' && player && Math.abs(player.y - st.groundY) <= 12 && st.run && !st.run.finished) {
+      st.run = null;
+    }
     // #1419: Standing on the ground off the wall refills stamina for free climbers.
     if (c.mode === 'off' && player?.onGround) {
       refillGroundStamina(c, tune(), dtMs);

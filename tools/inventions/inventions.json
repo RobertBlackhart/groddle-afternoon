@@ -12339,7 +12339,8 @@
    "id": "glitchmas-tree-keepsake",
    "title": "A keepsake for every helper of the Glitchmas Tree, once a season, lit or not: Tiny Speck's never-shipped felt tree_xmas as home furniture (no_trade, never sold), with Light up / Lights out; lit, its own garland stitches glow in three breathing colours and its star shines, above the house's Dametime darkening at night, in your house and to visitors; online it rides the server's owed queue (project_keepsake, acked once saved) so a helper offline at the lighting gets it later; solo at the lighting or the season's end",
    "kind": "content",
-   "status": "proposed",
+   "status": "kept",
+   "ruling": "Austin 2026-12-15 (#1331): kept; the Toy Vendor also stocks extra Glitchmas Trees during Glitchmas so players can decorate apartments and treehouses too.",
    "where": [
     {
      "file": "public/js/glitchmas-keepsake.js",
@@ -12360,13 +12361,19 @@
    ],
    "why": "Austin 2026-12-05 (G1375, plan research/plans/glitchmas-tree-2026-12-05.md 2.6, pick 7: to every helper even if the tree is not lit). [CC0, our use]: tree_xmas is Tiny Speck's (2009, tagged deleted, no_trade, no item file); the lights are its own stitches recoloured (ours). The plan says by mail: the realtime server cannot write a letter (only the site's LedgerMail can), so it arrives in the pack with a 'came with the post' card; a real letter needs a signed site route (Austin's call). Server: groddle-afternoon-server glitchmas_tree.go treeKeepsakes.",
    "rows": [
-    "G1375"
+    "G1375",
+    "#1331"
    ],
    "items": [
     {
      "id": "glitchmas_tree",
      "def": "public/js/glitchmas-keepsake.js#KEEPSAKE_ITEM",
-     "how": "Given to everyone who helped with the town's Glitchmas Tree in Groddle Forest Junction, once each Glitchmas: when the tree is lit, or when the season ends if it never was."
+     "how": "Given to everyone who helped with the town's Glitchmas Tree in Groddle Forest Junction, once each Glitchmas: when the tree is lit, or when the season ends if it never was. Latecomers can take one free from the lit tree, and the Toy Vendor stocks extra trees during Glitchmas.",
+     "use": [
+      "Set it up inside your house with Decorate, then switch on its lights to make its garland stitches and star glow.",
+      "Wind a String of Lights round it for 21 twinkling bulbs."
+     ],
+     "search": "glitchmas holiday christmas tree keepsake lights decoration"
     }
    ]
   },
@@ -12544,7 +12551,8 @@
    "id": "glitchmas-tree-string-of-lights",
    "title": "The String of Lights (pack 1's D icon): wound round your felt Glitchmas Tree keepsake at home, it hangs 21 of pack 1's B bulbs along the tree's stitched garlands, glowing and twinkling when the tree is lit and showing their glass when it is not, for visitors too; taken down it goes back in the pack. Every helper of a town tree that got lit gets one with the keepsake (not sold, not traded)",
    "kind": "content",
-   "status": "proposed",
+   "status": "kept",
+   "ruling": "Austin 2026-12-15 (#1331): kept; the Toy Vendor also stocks extra Strings of Lights during Glitchmas so players can decorate apartments and treehouses too.",
    "where": [
     {
      "file": "public/js/glitchmas-keepsake.js",
@@ -12563,12 +12571,17 @@
     {
      "id": "string_of_lights",
      "def": "public/js/glitchmas-keepsake.js#STRING_ITEM",
-     "how": "Given with the felt Glitchmas Tree keepsake to everyone who helped light the town's Glitchmas Tree in Groddle Forest Junction."
+     "how": "Given with the felt Glitchmas Tree keepsake to everyone who helped light the town's Glitchmas Tree in Groddle Forest Junction (or taken free from the lit tree). Extra strings are also stocked by the Toy Vendor during Glitchmas.",
+     "use": [
+      "Wind it round a felt Glitchmas Tree you have set up at home to hang 21 twinkling bulbs along its garlands."
+     ],
+     "search": "glitchmas holiday christmas lights bulbs tree decoration"
     }
    ],
    "why": "Austin 2026-12-05 (G1375 slice 3; plan 4.1: the String of Lights item, drop D, to light a home tree). Ours. How it is got is proposed: with the lit keepsake (no currant faucet, works solo and online through the same owed keepsake); the other way is a Glitchmas vendor item at a Bulb's price.",
    "rows": [
-    "G1375"
+    "G1375",
+    "#1331"
    ]
   },
   {

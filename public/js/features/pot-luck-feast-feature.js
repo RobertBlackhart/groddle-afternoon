@@ -434,7 +434,7 @@ function lay(engine, cls) {
   // Online the table is the server's: with no connection nothing is laid (the pack keeps it).
   if (engine.mode === 'multiplayer') return say(engine, TABLE_LINES.offline, false), false;
   removeItem(engine.inv, c, 1);
-  const res = layOffering(table, { c, who: 'me', day: getGameDayKey(Date.now()), name: '' });
+  const res = layOffering(table, { c, who: 'me', day: getGameDayKey(), name: '' });
   laid(engine, c, res.first);
   redraw(engine);
   return true;

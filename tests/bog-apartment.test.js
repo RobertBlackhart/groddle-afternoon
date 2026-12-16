@@ -207,7 +207,7 @@ describe('Froughtful Villa Bog Apartment CC0 assets, copy, and zero-planter/zero
 
 describe('All 3 Bog Apartment styles: geometry, ladders, floor-hole masks, and lot defaults', () => {
   it('maps Floor 1 -> twin, Floor 2 -> stacked, Floor 3 -> grand and resolves override > saved > lot > twin', () => {
-    assert.deepEqual(BOG_APARTMENT_STYLES, ['twin', 'stacked', 'grand']);
+    assert.deepEqual(BOG_APARTMENT_STYLES, ['twin', 'stacked', 'grand', 'loft']);
     assert.equal(defaultBogStyleForLot(101), 'twin');
     assert.equal(defaultBogStyleForLot(199), 'twin');
     assert.equal(defaultBogStyleForLot(201), 'stacked');
@@ -245,7 +245,7 @@ describe('All 3 Bog Apartment styles: geometry, ladders, floor-hole masks, and l
     assert.equal(BOG_APARTMENT.height, 960);
     assert.deepEqual(bogApartmentShotFrame(), { x: 0, y: 0, w: 1440, h: 960 });
 
-    const expectedLadderCounts = { twin: 1, stacked: 1, grand: 2 };
+    const expectedLadderCounts = { twin: 1, stacked: 1, grand: 2, loft: 1 };
     for (const style of BOG_APARTMENT_STYLES) {
       const spec = bogStyleSpec(style);
       const floors = bogApartmentFloorLines(style);
@@ -263,14 +263,19 @@ describe('All 3 Bog Apartment styles: geometry, ladders, floor-hole masks, and l
       assert.ok(walls.some((w) => w.id === 'bog-cellar-left'), `${style}: outer left wall`);
       assert.ok(walls.some((w) => w.id === 'bog-cellar-right'), `${style}: outer right wall`);
 
-      // Every ladder is grabbable at both top & bottom and steps cleanly onto its top deck!
+      // Every ladder is grabbable at both top & bottom and steps cleanly onto its top deck (or holds inside ceiling exit hatch).
       for (const lad of ladders) {
         const hitTop = findClimbWallNear(ladders, lad.x, lad.yTop);
         const hitBot = findClimbWallNear(ladders, lad.x, lad.yBot);
-        assert.ok(hitTop && hitTop.wall.id === lad.id, `${style}/${lad.id}: grabbable from top floor`);
+        assert.ok(hitTop && hitTop.wall.id === lad.id, `${style}/${lad.id}: grabbable from top`);
         assert.ok(hitBot && hitBot.wall.id === lad.id, `${style}/${lad.id}: grabbable from bottom floor`);
-        const deckY = ladderTopDeck(floors, lad.x, lad.yTop, lad.yBot);
-        assert.equal(deckY, lad.yTop, `${style}/${lad.id}: climbing hands off onto top deck`);
+        if (spec.door?.ceilingExit) {
+          const hitMain = findClimbWallNear(ladders, lad.x, spec.floorY);
+          assert.ok(hitMain && hitMain.wall.id === lad.id, `${style}/${lad.id}: grabbable from main floor`);
+        } else {
+          const deckY = ladderTopDeck(floors, lad.x, lad.yTop, lad.yBot);
+          assert.equal(deckY, lad.yTop, `${style}/${lad.id}: climbing hands off onto top deck`);
+        }
       }
 
       // Night interior polygons cover every pod plus the root cavern.
@@ -654,7 +659,7 @@ describe('#1375 (R57): fitBogApartmentFurniture clamps migrated/layout-switched 
   for (const style of BOG_APARTMENT_STYLES) {
     it(`${style}: migrated standard-apartment furniture (ceiling, wall, doorway table + rider, edge pieces) settles inside pod and clears spec.door`, () => {
       const b = bogFurnitureBounds(style);
-      const doorMidX = Math.round((b.door.left + b.door.right) / 2);
+      const doorMidX = b.door ? Math.round((b.door.left + b.door.right) / 2) : Math.round((b.left + b.right) / 2);
       const state = normalizeHomeDecorState({
         place: 'apartment',
         starterKit: true,
@@ -678,12 +683,14 @@ describe('#1375 (R57): fitBogApartmentFurniture clamps migrated/layout-switched 
 
       assert.equal(ceil.y, INTERIOR.ceilingY, 'starts at standard house ceiling before migration');
       const moved = fitBogApartmentFurniture(state, style);
-      assert.ok(moved >= 4, `${style}: moved out-of-bounds / doorway pieces (${moved})`);
+      assert.ok(moved >= (b.door ? 4 : 2), `${style}: moved out-of-bounds / doorway pieces (${moved})`);
       assertFitsPod(state, style);
       assert.equal(lamp.x - table.x, dxLampBefore, `${style}: rider keeps x offset on moved host`);
       assert.equal(lamp.y - table.y, dyLampBefore, `${style}: rider keeps y offset on moved host`);
-      assert.ok(leftEdge.x > 160, `${style}: left edge chair pulled inside pod`);
-      assert.ok(rightEdge.x < 890, `${style}: right edge chair pulled inside pod`);
+      if (b.door) {
+        assert.ok(leftEdge.x > 160, `${style}: left edge chair pulled inside pod`);
+        assert.ok(rightEdge.x < 890, `${style}: right edge chair pulled inside pod`);
+      }
       assert.ok(wall.y > 290, `${style}: wall painting lowered under pod ceiling`);
     });
   }
@@ -784,8 +791,8 @@ describe('#1375 (R57): fitBogApartmentFurniture clamps migrated/layout-switched 
   });
 });
 
-describe('#1403: Bog Apartment grand & stacked door floor seating and flanking post_wood_1 framing', () => {
-  it('seats door_asset_interior1 flush on the floor seam in grand (306) and stacked (614) with symmetric clipped flanking posts', () => {
+describe('#1403 / #1411: Bog Apartment door floor seating without clunky post_wood_1 door posts', () => {
+  it('seats door_asset_interior1 flush on the floor seam in grand (306) and stacked (614) with zero post_wood_1 door posts', () => {
     const expected = {
       stacked: { podId: 'lower', doorY: 614, floorY: 612 },
       grand: { podId: 'upperRight', doorY: 306, floorY: 304 },
@@ -797,25 +804,10 @@ describe('#1403: Bog Apartment grand & stacked door floor seating and flanking p
 
       const pod = spec.pods.find((p) => p.id === exp.podId);
       assert.ok(pod, `${style}: entrance pod ${exp.podId} exists`);
-      const leftPost = pod.decor.find((d) => d.label === 'bog-post-left');
-      const rightPost = pod.decor.find((d) => d.label === 'bog-post-right');
-      assert.ok(leftPost && rightPost, `${style}: both flanking post_wood_1 beams present`);
-      assert.equal(leftPost.sprite, 'post_wood_1');
-      assert.equal(rightPost.sprite, 'post_wood_1');
-      assert.equal(rightPost.flip, true, `${style}: right post mirrored`);
-      assert.equal(leftPost.clipToPod, true, `${style}: left post clipped neatly inside pod`);
-      assert.equal(rightPost.clipToPod, true, `${style}: right post clipped neatly inside pod`);
+      assert.equal(pod.decor.some((d) => d.sprite === 'post_wood_1'), false, `${style}: clunky post_wood_1 door posts removed`);
+      assert.equal(pod.decor.some((d) => d.label === 'bog-post-left' || d.label === 'bog-post-right'), false, `${style}: post labels removed`);
 
-      // Symmetric framing on left and right sides of the door.
-      assert.equal(spec.door.x - leftPost.x, rightPost.x - spec.door.x, `${style}: posts symmetric around door`);
-      assert.ok(leftPost.x < spec.door.x - spec.door.w / 2, `${style}: left post flanks left side of door`);
-      assert.ok(rightPost.x > spec.door.x + spec.door.w / 2, `${style}: right post flanks right side of door`);
-
-      // Posts stay neatly inside the pod height and clear of the wall switch.
-      assert.ok(leftPost.y - leftPost.h >= pod.inner.y, `${style}: post top sits inside pod ceiling`);
-      assert.ok(spec.wallSwitch.x - spec.wallSwitch.w / 2 >= rightPost.x + rightPost.w / 2, `${style}: wall switch clears right post`);
-
-      // Rendered background includes both posts.
+      // Rendered background omits post_wood_1 door posts.
       const eng = homeEngine();
       homesFeature.restore(
         {
@@ -830,7 +822,8 @@ describe('#1403: Bog Apartment grand & stacked door floor seating and flanking p
       );
       const built = homesFeature.homeScene('interior', eng);
       const labels = collectLabels(built.background);
-      assert.ok(labels.includes('bog-post-left') && labels.includes('bog-post-right'), `${style}: framing posts mounted in scene`);
+      assert.equal(labels.includes('bog-post-left'), false, `${style}: bog-post-left not mounted`);
+      assert.equal(labels.includes('bog-post-right'), false, `${style}: bog-post-right not mounted`);
     }
   });
 });
@@ -935,7 +928,7 @@ describe('#1395: Multi-Pod Decorating across ALL pods of Bog Apartments (grid, p
       const entrance = bogFurnitureBounds(style);
       assert.equal(pods.filter((p) => p.entrance).length, 1, `${style}: exactly one entrance pod`);
       assert.equal(pods.find((p) => p.entrance).podId, entrance.podId);
-      assert.equal(pods.filter((p) => p.door).length, 1, `${style}: exactly one pod holds spec.door`);
+      assert.equal(pods.filter((p) => p.door).length, spec.door?.ceilingExit ? 0 : 1, `${style}: expected door count across pods`);
 
       for (const pod of pods) {
         assert.equal(pod.floorY, pod.roomFloorY);

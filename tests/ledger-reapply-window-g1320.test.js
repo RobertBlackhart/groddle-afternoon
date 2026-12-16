@@ -100,8 +100,10 @@ describe('G1320 a copy older than a day kept over the stored save keeps what was
 
 describe('G1320 the takeover passes the copy\'s own time and the read is per character', { skip: skipWithoutSite }, () => {
   const read = (f) => readFileSync(join(SITE_DIR, f), 'utf8');
-  it('MultiplayerSave hands reapply the copy\'s since (never later than the stored save)', () => {
-    assert.match(read('src/MultiplayerSave.php'), /\$ledger->reapply\(\$user, \$entries, Ledger::takeoverSince\(is_int\(\$since\) \? \$since : 0, /);
+  it('MultiplayerSave hands reapply the server-tracked writer since (never later than the stored save)', () => {
+    const src = read('src/MultiplayerSave.php');
+    assert.match(src, /\$serverSince = self::writerSince\(\$db, \(int\) \$user, \$writer\);/);
+    assert.match(src, /\$ledger->reapply\(\$user, \$entries, Ledger::takeoverSince\(\$serverSince, /);
   });
   it('reapply has no fixed day floor when the copy names its time', () => {
     const src = read('src/Ledger.php');

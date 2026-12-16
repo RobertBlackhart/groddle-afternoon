@@ -48,7 +48,7 @@ let last = '';
 let meltCheckAt = 0;
 let demoDone = false;
 
-const dayKey = (now = Date.now()) => getGameDayKey(now);
+const dayKey = (now) => getGameDayKey(now);
 
 function eatenToday(now = Date.now()) {
   return conesEatenToday(daily, dayKey(now));

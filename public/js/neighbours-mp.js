@@ -717,7 +717,22 @@ export function normalizeOwnerStacks(rows) {
     // A Book's key (Austin 2026-12-12: the site's Neighbours::stackRows sends it, as a Book travels), so a
     // visitor sees its cover and reads it (features/hall-books-feature.js reads its words from the site).
     const t = n === 1 && c === 'book' && r?.t != null ? cleanCopyTag(c, r.t) : null;
-    out.push({ id, place, c, n, x: Math.round(x), y: Math.round(y), ...(Number.isInteger(r?.on) && r.on > 0 ? { on: r.on } : {}), ...(t != null ? { t } : {}) });
+    const rot = Number.isInteger(r?.rot) && r.rot >= -90 && r.rot <= 90 && r.rot !== 0 ? r.rot : 0;
+    const flip = r?.flip === true;
+    const band = r?.band === 'bookshelf' || r?.band === 'chair' || r?.band === 'front' ? r.band : '';
+    out.push({
+      id,
+      place,
+      c,
+      n,
+      x: Math.round(x),
+      y: Math.round(y),
+      ...(Number.isInteger(r?.on) && r.on > 0 ? { on: r.on } : {}),
+      ...(rot ? { rot } : {}),
+      ...(flip ? { flip: true } : {}),
+      ...(band ? { band } : {}),
+      ...(t != null ? { t } : {}),
+    });
     // The site's STACKS_MAX (1000) for each of 13 rooms: the house's 3 floors and the Tower's 10.
     if (out.length >= 13000) break;
   }
@@ -751,6 +766,9 @@ export function ownerStacksFor(view, room, { floor = 0, roomX = 0, tsid = '' } =
     // R57: on a piece of the owner's (a shelf, a table) it keeps its height there; every other stack
     // settles onto the floor under it (game.js restingStackY).
     ...(r.on != null ? { on: r.on } : {}),
+    ...(Number.isInteger(r.rot) && r.rot !== 0 ? { rot: r.rot } : {}),
+    ...(r.flip === true ? { flip: true } : {}),
+    ...(r.band ? { band: r.band } : {}),
     ...(r.t != null ? { t: r.t, tags: [r.t] } : {}),
     droppedAt: 0,
     ownerLocked: true,
