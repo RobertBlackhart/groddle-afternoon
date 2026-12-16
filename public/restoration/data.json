@@ -2864,13 +2864,18 @@
   ]
  },
  "release": {
-  "game": "0.111.0",
-  "deployed": "2026-12-15"
+  "game": "0.112.0",
+  "deployed": "2026-12-16"
  },
  "git": {
-  "commits": 7003,
+  "commits": 7007,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-16",
+    "kind": "new",
+    "text": "Prepare v0.112.0 What's new and Known gaps"
+   },
    {
     "date": "2026-12-15",
     "kind": "fix",
@@ -2920,16 +2925,6 @@
     "date": "2026-12-14",
     "kind": "new",
     "text": "Wire full 5-tier Testers' Lab ladder (26/100/250/500/1000 pts)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "new",
-    "text": "Restore Vicar's Peak Banana and Ix-style Braised Meat spawners (#1319, I488)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "new",
-    "text": "Build The Testers' Lab (>25 pt dark-room lab, extra styles, prototypes, toys, and keepsakes)"
    }
   ]
  },
