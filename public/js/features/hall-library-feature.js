@@ -26,6 +26,7 @@ import { floorYAt } from '../group-hall-lot.js?v=de13fe0c';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { dametimeParts } from '../game-day.js?v=3dd2317b';
+import { markHomeLight } from '../home-night.js?v=5fb87ac8';
 import { starField } from '../sky-clock.js?v=f3bea57b';
 import { HALL_BOOK_PLACES, HALL_BOOKS_TEXT, hallBooksJob, libraryRows } from '../group-hall-books.js?v=c0f0b4cd';
 import { bookCover, bookFromSite, bookIcon, shelvePayload } from '../books.js?v=777bd6db';
@@ -36,8 +37,8 @@ import {
   buildCardCatalogIndex,
   cardCatalogEnabled,
   searchCardCatalog,
-} from '../library-card-catalog.js?v=27068f22';
-import { hallLive } from '../hall-demo.js?v=303f8954';
+} from '../library-card-catalog.js?v=362d76ef';
+import { hallLive } from '../hall-demo.js?v=309992df';
 import { hallOwnerOf } from '../group-hall-street.js?v=7c882f48';
 import {
   LIBRARY_BAY_CAPACITY,
@@ -59,8 +60,8 @@ import {
   librarySkyAt,
   mayNameBays,
   shelfBookUrl,
-} from '../group-hall-library.js?v=fa2f9b8b';
-import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=114c508a';
+} from '../group-hall-library.js?v=0e2276ce';
+import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=614a6261';
 
 export const HALL_LIBRARY_FEATURE_ID = 'hall-library';
 const CLASS_ANNEX_DOOR = 'hall_library_annex_door';
@@ -200,6 +201,21 @@ function skyNow() {
   return librarySkyAt(p.hour24 + p.minute / 60);
 }
 
+/** Soft moonlight filtering through each of the Library's two arched windows at night (home-night.js). */
+export const LIBRARY_WINDOW_LIGHT = Object.freeze({
+  kind: 'window',
+  frame: 'art',
+  fx: 0.5,
+  fy: 0.6,
+  color: 0xa4c0ff,
+  radius: 260,
+  strength: 0.55,
+  halo: 0,
+  flicker: false,
+  turns: false,
+  drop: 0.35,
+});
+
 /** Paint the sky behind each window's glass (in the room's backdrop, under the wall, so the frames stay over it). */
 function paintSky(engine) {
   const g = lib?.sky;
@@ -209,6 +225,9 @@ function paintSky(engine) {
   g.lookKey = look.key;
   g.clear();
   const [top, mid, bottom] = look.stops;
+  const { PIXI } = engine || {};
+  const parent = g.parent;
+  const needLights = Boolean(PIXI && parent?.addChild && lib.windowLights.length < LIBRARY_ROOM.windows.length);
   for (const [i, win] of LIBRARY_ROOM.windows.entries()) {
     const [x, y, w, h] = win.glass;
     const bands = 12;
@@ -219,6 +238,19 @@ function paintSky(engine) {
     }
     if (look.stars > 0.05) {
       for (const s of starField(w * 3, h * 3, 40 + i)) g.circle(x + s.x / 3, y + s.y / 3, s.r * 0.8).fill({ color: 0xffffff, alpha: s.alpha * look.stars });
+    }
+    if (needLights && !lib.windowLights[i]) {
+      const box = new PIXI.Container();
+      box.label = `hall-library-window-light-${i}`;
+      box.eventMode = 'none';
+      box.x = x;
+      box.y = y;
+      const pane = new PIXI.Graphics();
+      pane.rect(0, 0, w, h).fill({ color: LIBRARY_WINDOW_LIGHT.color, alpha: 0.001 });
+      box.addChild(pane);
+      parent.addChild(box);
+      markHomeLight(PIXI, box, pane, 'hall_library_window', '', { level: 1, light: LIBRARY_WINDOW_LIGHT });
+      lib.windowLights[i] = box;
     }
   }
   engine?.setData?.('hallLibrarySky', look.key === 'day' ? 'day' : look.stars > 0.05 ? 'night' : 'dusk');
@@ -262,7 +294,10 @@ function clearRoom(engine) {
   if (!lib) return;
   clearCatalogTargets(engine);
   for (const t of lib.targets || []) engine?.unregister?.(t);
-  for (const c of [...(lib.shelves?.values() || []), ...(lib.labels || [])]) if (c && !c.destroyed) c.destroy({ children: true });
+  for (const c of [...(lib.shelves?.values() || []), ...(lib.labels || []), ...(lib.windowLights || [])]) {
+    if (c) c.homeLight = null;
+    if (c && !c.destroyed) c.destroy({ children: true });
+  }
   if (lib.sky && !lib.sky.destroyed) lib.sky.destroy();
   lib = null;
 }
@@ -272,7 +307,7 @@ function showRoom(engine, info) {
   clearRoom(engine);
   const { PIXI } = engine;
   if (!PIXI || !engine.entityLayer) return;
-  lib = { job: String(info.job), group: Number(info.group) || 0, name: String(info.name || ''), data: null, bays: libraryBays({}), shelves: new Map(), labels: [], targets: [], catalogTargets: [], pieces: [], decorating: null, sky: null };
+  lib = { job: String(info.job), group: Number(info.group) || 0, name: String(info.name || ''), data: null, bays: libraryBays({}), shelves: new Map(), labels: [], targets: [], catalogTargets: [], windowLights: [], pieces: [], decorating: null, sky: null };
   // The windows' sky, under the wall.
   const house = backdropOf(info.background);
   if (house?.addChildAt) {

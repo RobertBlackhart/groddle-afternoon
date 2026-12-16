@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CAMERA_MENU_ID, CAMERA_PHONE_COPY, CAMERA_RANGE, EYEBALLERY_SKILL, cameraRange, dragLook, stepLook } from '../public/js/features/camera-mode-feature.js?v=23c75770';
+import { CAMERA_MENU_ID, CAMERA_PHONE_COPY, CAMERA_RANGE, EYEBALLERY_SKILL, cameraRange, dragLook, stepLook } from '../public/js/features/camera-mode-feature.js?v=9e8d3780';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -75,8 +75,8 @@ describe('#271: Camera Mode on a phone, without a keyboard', () => {
     assert.equal(CAMERA_MENU_ID, 'menu-camera-btn');
     assert.deepEqual(menuRowFor(CAMERA_MENU_ID, { phone: true }), { group: 'world', rank: 2.5 });
     assert.ok(MENU_ROWS[CAMERA_MENU_ID].rank < MENU_ROWS['snaps-btn'].rank);
-    // Only a phone makes the row; a computer keeps C.
-    assert.match(src, /if \(isPhoneDevice\(\)\) attachTouch\(engine\);/);
+    // Touch devices (phone, tablet, coarse pointer) make the row; a computer keeps C.
+    assert.match(src, /if \(isTouchCameraDevice\(\)\) attachTouch\(engine\);/);
   });
   it('one finger looks, two pinch; Done ends it; taps do nothing while it is on', () => {
     assert.match(src, /fingers\.size !== 1/);

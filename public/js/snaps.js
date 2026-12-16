@@ -115,6 +115,8 @@ export const SNAP_COPY = Object.freeze({
   verb: 'take a picture with',
   verbLabel: 'Take a picture',
   verbTip: "Doesn't do exactly what it says on the tin",
+  cameraModeVerbLabel: 'Open Camera Mode',
+  cameraModeVerbTip: 'Look around the street and take a snap',
   recharging: 'You need to wait for your camera to recharge',
   dead: 'The dead have no use for pictures',
   travel: (place) => `In Soviet ${place}, picture takes you!`,
@@ -148,6 +150,9 @@ export const SNAP_COPY = Object.freeze({
   title: 'Your snaps',
   empty: 'No snaps yet. Press C for Camera Mode, then Enter to snap.',
   emptyNoCard: 'No snaps yet. The Snapshottery upgrade lets you take them in Camera Mode (C).',
+  emptyTouch: 'No snaps yet. Open Menu -> Camera Mode, then tap Snap.',
+  emptyNoCardTouch: 'No snaps yet. The Snapshottery upgrade lets you take them in Camera Mode.',
+  openCamera: 'Camera Mode',
   count: (n, max) => `${n} of ${max}`,
   remove: 'Delete',
   removing: 'Deleting…',
@@ -201,6 +206,12 @@ export function takePictureState({ recharging = false, dead = false } = {}) {
 /** getCameraAbilities can_snap: the Snapshottery card (dealt from level 5). */
 export function canSnap(upgrades = []) {
   return Array.isArray(upgrades) && upgrades.includes(SNAPSHOTTERY);
+}
+
+/** Empty-state helper for Your snaps: touch devices get Menu -> Camera Mode instead of C / Enter. */
+export function snapEmptyCopy({ canTake = false, touch = false } = {}) {
+  if (touch) return canTake ? SNAP_COPY.emptyTouch : SNAP_COPY.emptyNoCardTouch;
+  return canTake ? SNAP_COPY.empty : SNAP_COPY.emptyNoCard;
 }
 
 /** A street a Snap can lead to (site Snaps::STREET): an ordinary street's tsid, never a private place. */

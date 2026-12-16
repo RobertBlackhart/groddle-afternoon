@@ -87,7 +87,7 @@ import {
 } from '../teleportation.js?v=3d5b8aa9';
 import { energyMax, forceMetabolic, loseEnergy, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { HOME_STREET_TSID } from '../homes.js?v=2186f809';
-import { readVisitScene } from '../neighbours-mp.js?v=952fe402';
+import { readVisitScene } from '../neighbours-mp.js?v=784ded62';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 
 export const TELEPORT_FEATURE_ID = 'teleportation';
@@ -300,7 +300,7 @@ const homeVisitHere = (engine) => readVisitScene(engine.streetTsid) != null;
  * teleportation_can_teleport checks only the target: inc_teleportation.js 777 refuses only
  * summoning from a party).
  */
-const noExit = (engine) => engine.transientInstance() && !questRoomHere(engine) && engine.query?.('partyHoldHere', engine) !== true && !homeVisitHere(engine) && engine.sceneLeavesFree?.() !== true;
+const noExit = (engine) => engine.transientInstance() && !questRoomHere(engine) && engine.query?.('partyHoldHere', engine) !== true && engine.query?.('placeHoldLeavesFree', engine) !== true && !homeVisitHere(engine) && engine.sceneLeavesFree?.() !== true;
 
 /** Shared checks before any jump: held places, then the host travel gate. */
 function preflight(engine, target) {

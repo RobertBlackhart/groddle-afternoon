@@ -77,16 +77,16 @@
  */
 
 import { BUTLER_STRINGS } from '../butler.js?v=caca16d7';
-import { butlerApi } from './butler-feature.js?v=bdb34381';
+import { butlerApi } from './butler-feature.js?v=1a6b94c6';
 import { hellFeature } from './hell-feature.js?v=ed8209d8';
 import { locationEventsApi } from './location-events-feature.js?v=f8c9e427';
 import { towerApi } from './home-tower-feature.js?v=61f2a415';
 import { platformYAt, platformsScreen } from '../street-model.js?v=dd61bc83';
-import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=ef01202e';
+import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=4bbf67fb';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
-import { codeAllowed } from '../code-mode.js?v=2eba8ee2';
+import { codeAllowed } from '../code-mode.js?v=a0211800';
 import { minnUrls } from '../minn-account.js?v=072b56b0';
-import { readVisitScene } from '../neighbours-mp.js?v=952fe402';
+import { readVisitScene } from '../neighbours-mp.js?v=784ded62';
 import { saveStore } from '../save-store.js?v=83e19ad4';
 import { STREET_INDEX } from '../street-loader.js?v=058d1dc0';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
@@ -163,6 +163,7 @@ export function slashContext(engine) {
     quest: engine.questInstanceHere?.() === true,
     homeVisit: readVisitScene(engine.streetTsid) != null,
     freeScene: engine.sceneLeavesFree?.() === true,
+    placeHoldLeavesFree: engine.query?.('placeHoldLeavesFree', engine) === true,
     questRoom: engine.query?.('questRoomHere', engine) || null,
     butlerOwned: butlerApi.owned?.() === true,
     stuckWaitMs: Math.max(0, stuckAt + STUCK_COOLDOWN_MS - now()),

@@ -71,7 +71,7 @@ const {
   defaultBogStyleForLot,
   resolveBogStyle,
   setActiveBogStyle,
-} = await import('../public/js/bog-apartment.js?v=86329d8e');
+} = await import('../public/js/bog-apartment.js?v=b5fbd01b');
 const { fallenOffBalcony, towerOfFloor, towerStreetExit } = await import('../public/js/balcony-jump.js?v=b11b22e9');
 const {
   BOG_CELLAR,
@@ -86,7 +86,7 @@ const {
   placementCheck,
   quoteYardExpansion,
   removeCultivation,
-} = await import('../public/js/home-cultivation.js?v=43b4b1aa');
+} = await import('../public/js/home-cultivation.js?v=5846d766');
 const {
   INTERIOR,
   fitBogApartmentFurniture,
@@ -98,17 +98,17 @@ const {
   placementRoom,
   setBogApartmentLayout,
   snapPlacement,
-} = await import('../public/js/home-decor.js?v=eb8c94b7');
-const { gridFurnitureSpot, nudgeFurniture } = await import('../public/js/home-arrange.js?v=3188b5fa');
+} = await import('../public/js/home-decor.js?v=1f0c3bcd');
+const { gridFurnitureSpot, nudgeFurniture } = await import('../public/js/home-arrange.js?v=db91e4e6');
 const { drawArrangeGuides } = await import('../public/js/home-arrange-ui.js?v=8d82e666');
 const { HOUSE_FURNISHINGS, furnishingsFor, grantFurnishings } = await import('../public/js/old-house-storage.js?v=1960a643');
 const { findClimbWallNear, ladderTopDeck } = await import('../public/js/street-model.js?v=dd61bc83');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=fdc92db8');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=7dad85be');
-const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=7a20b58d');
-const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=15b05326');
-const { snapFrameFeature } = await import('../public/js/features/snap-frame-feature.js?v=5f19ac84');
-const { fireplaceFeature } = await import('../public/js/features/fireplace-feature.js?v=1cfde49b');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=aaa177fd');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=96fd5628');
+const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=7915679e');
+const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=b34a083c');
+const { snapFrameFeature } = await import('../public/js/features/snap-frame-feature.js?v=c6472a59');
+const { fireplaceFeature } = await import('../public/js/features/fireplace-feature.js?v=4d0f69f8');
 
 const root = join(import.meta.dirname, '..');
 const GT2 = 'GDOBRNDMU2V2Q34';
@@ -410,10 +410,12 @@ describe('Owner dispatch across all 3 styles, Decorate Layout tab, save/restore,
       assert.equal(eng.data.homeApartmentKind, 'bog');
       assert.equal(eng.data.homeBogStyle, c.style);
 
-      // Foreground floor-hole overlay in entityLayer above climbing avatar (zIndex > 50) covers EVERY hole!
+      // Foreground floor-hole + pod-frame overlay in entityLayer above avatar (zIndex > 50, pointer pass-through)!
       const holeFg = eng.entityLayer.children.find((ch) => ch.label === 'bog-ladder-hole-foreground');
       assert.ok(holeFg, `${c.style}: foreground hole overlay mounted`);
-      assert.ok(holeFg.zIndex > 50, `${c.style}: zIndex above climbing avatar`);
+      assert.equal(holeFg.zIndex, 85, `${c.style}: zIndex above avatar (50) and below front furniture (90)`);
+      assert.equal(holeFg.eventMode, 'none', `${c.style}: foreground overlay lets clicks pass through`);
+      assert.equal(holeFg.interactiveChildren, false, `${c.style}: foreground overlay children non-interactive`);
       const fgLabels = collectLabels(holeFg);
       const covers = fgLabels.filter((l) => l.startsWith('bog-ladder-hole-cover'));
       const aprons = fgLabels.filter((l) => l.startsWith('bog-ladder-hole-apron'));

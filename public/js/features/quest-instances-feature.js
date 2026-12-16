@@ -227,7 +227,7 @@ const ROOM_MODULES = {
   an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=5ff196b5'),
   being_watched: () => import('../quest-rooms/being-watched.js?v=616122d6'),
   back_alley: () => import('../quest-rooms/back-alley.js?v=17a98662'),
-  clubhouse: () => import('../quest-rooms/clubhouse.js?v=db8cbcbd'),
+  clubhouse: () => import('../quest-rooms/clubhouse.js?v=9c85cc20'),
   light_perspective: () => import('../quest-rooms/light-perspective.js?v=352337d8'),
   tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=dfe70d08'),
   operation_grow: () => import('../quest-rooms/operation-grow.js?v=82b59a15'),
@@ -1676,10 +1676,10 @@ function tickStray(engine) {
 function renderHud(engine, force = false) {
   if (!hud) return;
   if (!run || !room || room.hud === false || heldNow()) {
-    hud.bar.hidden = true;
+    if (hud.bar.hidden !== true) hud.bar.hidden = true;
     return;
   }
-  hud.bar.hidden = false;
+  if (hud.bar.hidden !== false) hud.bar.hidden = false;
   // The bar sits in the game root's stacking context, above the dialogue host:
   // step aside while a conversation or award is up.
   const covered = (dialog && !dialog.modal.hidden)
@@ -1687,28 +1687,39 @@ function renderHud(engine, force = false) {
     || (typeof document !== 'undefined' && Boolean(document.querySelector('#award-screen.is-visible:not([hidden])')));
   // The quest pill's classes (features/quest-plate-feature.js: folded, opened) stay.
   const plate = ['qp-card', 'qp-open'].filter((c) => hud.bar.classList.contains(c)).map((c) => ` ${c}`).join('');
-  hud.bar.className = `qi-hud${room.theme ? ` theme-${room.theme}` : ''}${covered ? ' is-covered' : ''}${plate}`;
+  const barClass = `qi-hud${room.theme ? ` theme-${room.theme}` : ''}${covered ? ' is-covered' : ''}${plate}`;
+  if (hud.bar.className !== barClass) hud.bar.className = barClass;
   if (force || hud.icon.dataset.src !== room.icon) {
     hud.icon.dataset.src = room.icon || '';
     if (room.icon) hud.icon.src = room.icon;
-    hud.icon.hidden = !room.icon;
+    const iconHidden = !room.icon;
+    if (hud.icon.hidden !== iconHidden) hud.icon.hidden = iconHidden;
   }
-  hud.title.textContent = room.hudTitle?.(ctx) || questDef(run.questId)?.title || room.title;
-  hud.stage.textContent = room.stageLabel?.(run.stage, ctx) || room.kicker || '';
+  const titleText = room.hudTitle?.(ctx) || questDef(run.questId)?.title || room.title;
+  if (hud.title.textContent !== titleText) hud.title.textContent = titleText;
+  const stageText = room.stageLabel?.(run.stage, ctx) || room.kicker || '';
+  if (hud.stage.textContent !== stageText) hud.stage.textContent = stageText;
   const clock = room.clock?.(ctx);
   const remaining = clock ?? instanceRemainingMs(run);
-  hud.timer.hidden = !Number.isFinite(remaining);
-  hud.timer.textContent = formatInstanceClock(remaining);
+  const timerHidden = !Number.isFinite(remaining);
+  if (hud.timer.hidden !== timerHidden) hud.timer.hidden = timerHidden;
+  const timerText = formatInstanceClock(remaining);
+  if (hud.timer.textContent !== timerText) hud.timer.textContent = timerText;
   hud.timer.classList.toggle('is-low', Number.isFinite(remaining) && remaining <= (room.lowMs ?? LOW_TIME_MS) && remaining > 0 && run.status === 'active');
   // #486 (G1003): no Go back once solved in a no_auto_return room (quest-instance.js roomLeaveButton).
+  // #1421: diff-guard textContent so 60fps onTick never destroys hud.leave's child Text node mid-click in WebKit.
   const leave = roomLeaveButton(room, run.status);
-  hud.leave.textContent = leave.label;
-  hud.leave.hidden = leave.hidden;
+  if (hud.leave.textContent !== leave.label) hud.leave.textContent = leave.label;
+  if (hud.leave.hidden !== leave.hidden) hud.leave.hidden = leave.hidden;
   const obj = room.objective?.(ctx) || {};
-  hud.objective.textContent = obj.text || '';
+  const objText = obj.text || '';
+  if (hud.objective.textContent !== objText) hud.objective.textContent = objText;
   // #1221: a held objective stays as the pill's caption while it is the step (quest-plate.js CAPTION_HOLD_ATTR).
-  if (obj.hold) hud.objective.setAttribute('data-caption-hold', '1');
-  else hud.objective.removeAttribute('data-caption-hold');
+  if (obj.hold) {
+    if (hud.objective.getAttribute?.('data-caption-hold') !== '1') hud.objective.setAttribute('data-caption-hold', '1');
+  } else if (hud.objective.getAttribute?.('data-caption-hold') != null) {
+    hud.objective.removeAttribute('data-caption-hold');
+  }
   const stats = (obj.stats || []).map(([lab, value]) => `<span><b>${value}</b> ${lab}</span>`).join('');
   if (hud.stats.innerHTML !== stats) hud.stats.innerHTML = stats;
 }

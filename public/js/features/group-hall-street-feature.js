@@ -49,13 +49,14 @@
 import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallOwnerOf, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=7c882f48';
 import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=12a73871';
 import { hallFeatures, hallStreetName, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=de13fe0c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=6d91f561';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=aa6e9b5e';
+import { libraryJob } from '../group-hall-library.js?v=0e2276ce';
 import { hallHutAsHall, hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=1969944b';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=06e21c1e';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { HALL_DOOR_BOARD, HALL_PLAQUE, doorBoardFit, hallDoorSigns } from '../group-hall-upgrades.js?v=1969944b';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=303f8954';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=309992df';
 
 export const GROUP_HALL_STREET_FEATURE_ID = 'group-hall-street';
 
@@ -415,14 +416,16 @@ export const groupHallStreetFeature = {
   },
 
   /**
-   * #1168: Back to world from home after a Teleport home from a hall, its machine room or its Hall
-   * Room leads to the hall's lot street, at the lot, as a reload there does (reloadLocation): the
-   * hall is checked again from the lot, where the server sends its row.
+   * #1168 / #1418: Back to world from home after a Teleport home from a hall, its machine room, its
+   * Hall Room, or its Library returns to the hall's saved teleport origin street (if any) before
+   * falling back to the hall's lot street, at the lot, as a reload there does (reloadLocation).
    */
-  homeReturnTo(back) {
-    const job = hallPlaceJob(back?.tsid) || hallClubJob(back?.tsid);
+  homeReturnTo(back, engine) {
+    const job = hallPlaceJob(back?.tsid) || hallClubJob(back?.tsid) || libraryJob(back?.tsid);
     const hall = job ? HALL_STREET_JOBS[job] : null;
     if (!hall?.lot) return null;
+    const origin = engine?.query?.('hallReturnTo', job, engine);
+    if (origin?.tsid) return { ...origin };
     return { tsid: hall.lot, x: hall.lotOut.x, y: hall.lotOut.y, label: hallStreetName(job) || '', hubName: '' };
   },
 

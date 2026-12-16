@@ -44,7 +44,7 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=222eac99';
-import { flipFurniture, furnitureDef, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, pieceScale } from '../home-decor.js?v=eb8c94b7';
+import { flipFurniture, furnitureDef, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, pieceScale } from '../home-decor.js?v=1f0c3bcd';
 import { UPGRADE_TEXT, applyUpgrade, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=e2bdb4df';
 import { closeUpgradePicker, openUpgradePicker } from '../furniture-upgrade-picker.js?v=667af856';
 import { textureFromUrl } from '../textures.js?v=06e21c1e';
@@ -107,20 +107,22 @@ import {
   shouldPromptShopPrice,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=6d91f561';
+} from '../group-hall-social.js?v=aa6e9b5e';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=12a73871';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=303f8954';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=fdc92db8';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=309992df';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=aaa177fd';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=1969944b';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=850abb3e';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=85923840';
 import { loadStreetData } from '../street-loader.js?v=058d1dc0';
-import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=fa2f9b8b';
+import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=0e2276ce';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=c0f0b4cd';
-import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=7150b478';
-import { ARRANGE_TEXT, arrangeStorage, loadArrangePrefs } from '../home-arrange.js?v=3188b5fa';
+import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=f7e392f6';
+import { ARRANGE_TEXT, arrangeStorage, loadArrangePrefs } from '../home-arrange.js?v=db91e4e6';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=721329e6';
-import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=bd570b9b';
+import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=3862e850';
+import { isHomePlaceTsid } from '../homes.js?v=2186f809';
+import { isTesterLabTsid, isWeirdRoomTsid } from '../tester-lab.js?v=ffc4509b';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
@@ -170,6 +172,13 @@ let bar = null;
 let card = null;
 /** The grand opening (ours): the halls whose finish moment this player has seen (job ids, saved). */
 let openings = new Set();
+/**
+ * #1418: origin street snapshotted when entering a Group Hall via teleport (goHall: Your places,
+ * /hall, or open-house/built card), cleared only once the player leaves ALL places belonging to
+ * that hall (HALLCLUB_<job>, HALLLIB_<job>, hall street, machine room).
+ * Shape: { job, tsid, label, hubName, x, y, entered } | null.
+ */
+let hallReturnTo = null;
 
 function seeOpening(engine, job) {
   const id = String(job ?? '');
@@ -396,6 +405,7 @@ function leftHallPlace(engine) {
   room = null;
   closeDecorate();
   closeStorageWindow();
+  if (hallReturnTo?.entered && hereJob(engine?.streetTsid) !== hallReturnTo.job) hallReturnTo = null;
   if (hadRoom) engine?.query?.('hallRoomLeft', engine);
   renderBar(engine);
   publish(engine);
@@ -571,6 +581,82 @@ function choices(engine) {
   return hallChoices(myGroups(engine), [...openHalls.values()]);
 }
 
+/** #1418: TSIDs that must never be stored as a Group Hall's origin street (hall rooms/libraries/streets/machine rooms, Lab, homes). */
+function isForbiddenHallOriginTsid(tsid) {
+  const t = String(tsid || '');
+  if (!t) return true;
+  if (hallRoomJob(t) || hallStreetJob(t) || machineRoomJob(t)) return true;
+  if (isTesterLabTsid(t) || isWeirdRoomTsid(t)) return true;
+  if (isHomePlaceTsid(t) || t.startsWith('MPH_') || t.startsWith('RH_TOWER_')) return true;
+  return false;
+}
+
+function cleanHallOriginSpot(spot) {
+  if (!spot?.tsid || isForbiddenHallOriginTsid(spot.tsid)) return null;
+  return {
+    tsid: String(spot.tsid),
+    label: String(spot.label || ''),
+    hubName: String(spot.hubName || ''),
+    x: Number.isFinite(Number(spot.x)) ? Math.round(Number(spot.x)) : null,
+    y: Number.isFinite(Number(spot.y)) ? Math.round(Number(spot.y)) : null,
+  };
+}
+
+/**
+ * #1418: snapshot the player's origin street before teleporting into a Group Hall via goHall.
+ * Preserves any existing returnTo when hopping from another hall, Testers' Lab, own home, or a
+ * scene, and never stores a hall room/library/street/machine-room or Lab TSID as the origin.
+ */
+function snapshotHallOrigin(engine) {
+  if (hereJob(engine?.streetTsid) && hallReturnTo) {
+    const keep = cleanHallOriginSpot(hallReturnTo);
+    if (keep) return keep;
+  }
+  const fromPlace = cleanHallOriginSpot(engine?.query?.('placeReturnTo', engine));
+  if (fromPlace) return fromPlace;
+  const homeCtx = engine?.homeContext?.();
+  if (homeCtx?.inHome) {
+    const fromHome = cleanHallOriginSpot(homeCtx.returnLocation) || cleanHallOriginSpot(homeCtx.wayOut);
+    if (fromHome) return fromHome;
+  }
+  if (engine?.inScene?.()) {
+    const fromScene = cleanHallOriginSpot(engine.sceneReturnTo) || cleanHallOriginSpot(engine.homeWayOut?.());
+    if (fromScene) return fromScene;
+  }
+  return cleanHallOriginSpot({
+    tsid: engine?.streetTsid,
+    label: engine?.street?.label || '',
+    hubName: engine?.street?.hubName || '',
+    x: engine?.player?.x,
+    y: engine?.player?.y,
+  });
+}
+
+/** #1418: Back to world (X -> B) from any place of a hall entered via teleport: return to saved origin street. */
+async function leaveBackToOrigin(engine) {
+  const job = hereJob(engine?.streetTsid);
+  if (!job || !hallReturnTo || hallReturnTo.job !== job || !hallReturnTo.tsid) return false;
+  const dst = { ...hallReturnTo };
+  const hadRoom = Boolean(room);
+  const prevRoom = room;
+  closeCabinetStylePicker();
+  room = null;
+  closeDecorate();
+  closeStorageWindow();
+  if (hadRoom) engine?.query?.('hallRoomLeft', engine);
+  const spot = Number.isFinite(dst.x) && Number.isFinite(dst.y) ? { spawnX: dst.x, spawnY: dst.y } : {};
+  const ok = (await engine.enter?.(dst.tsid, { ...spot, bypassFeatureGates: true, teleport: true })) !== false;
+  if (!ok) {
+    room = prevRoom;
+    return false;
+  }
+  if (hallReturnTo?.job === job) hallReturnTo = null;
+  last = `back:${dst.tsid}`;
+  renderBar(engine);
+  publish(engine);
+  return true;
+}
+
 /** Teleport to hall `job`'s street (Teleport home's rules): true when going. */
 function goHall(engine, job) {
   if (!mp(engine)) {
@@ -586,10 +672,15 @@ function goHall(engine, job) {
     publish(engine);
     return false;
   }
+  const prevReturn = hallReturnTo;
+  const origin = snapshotHallOrigin(engine);
+  hallReturnTo = origin ? { job: String(job), ...origin, entered: false } : null;
   last = `go:${job}`;
   publish(engine);
   // The hall street's own check (members, or anyone while it is open) is group-hall-street-feature's.
-  return enterHall(engine, String(job));
+  const went = enterHall(engine, String(job));
+  if (!went) hallReturnTo = prevReturn;
+  return went;
 }
 
 /** /hall and the Home window's place: one hall goes at once; several open a picker. */
@@ -648,6 +739,7 @@ async function enterRoom(engine, job, { x = null, from = 'lot' } = {}) {
   const hall = HALL_STREET_JOBS[job];
   const owner = ownerOf(engine, job);
   if (!hall || !owner) {
+    if (hallReturnTo && !hallReturnTo.entered && hallReturnTo.job === job) hallReturnTo = null;
     if (hall) say(engine, HALL_TEXT.offline);
     return false;
   }
@@ -658,12 +750,14 @@ async function enterRoom(engine, job, { x = null, from = 'lot' } = {}) {
   try {
     [a, front] = await Promise.all([loadHall(owner.id), frontOf(job)]);
   } catch (err) {
+    if (hallReturnTo && !hallReturnTo.entered && hallReturnTo.job === job) hallReturnTo = null;
     say(engine, err?.message || HALL_TEXT.offline);
     return false;
   } finally {
     entering = false;
   }
   if (!mayEnterHall({ member: a?.member === true, openUntil: Number(a?.open?.until) || 0 })) {
+    if (hallReturnTo && !hallReturnTo.entered && hallReturnTo.job === job) hallReturnTo = null;
     say(engine, `The location is the property of ${a?.group?.name || owner.name}, and you are not a member.`);
     last = `room:${job}:refused`;
     publish(engine);
@@ -807,6 +901,7 @@ function showLibrary(engine, { x = null, quiet = false } = {}) {
   // features/hall-library-feature.js: the bays' books and names, the windows' sky. Lane hallseats: the seats.
   engine.query?.('hallLibraryShown', { job: room.job, group: room.group, name: room.name, groundY: built.groundY, width: built.width, background: built.background }, engine);
   engine.query?.('hallRoomShown', { job: room.job, group: room.group, name: room.name, groundY: built.groundY, doorX: LIBRARY_EXIT.x, width: built.width, decor: room.decor, pieces: room.pieces, library: true, decorate: Boolean(room.decorate), decorating: () => Boolean(decorWin) }, engine);
+  if (hallReturnTo && hallReturnTo.job === room.job) hallReturnTo.entered = true;
   mascot = null;
   renderBar(engine);
 }
@@ -868,6 +963,7 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
   room.groundY = built.groundY;
   room.width = built.width;
   const fx = hallFixtureSpots(room.decor, built.width);
+  if (hallReturnTo && hallReturnTo.job === room.job) hallReturnTo.entered = true;
   engine.setData?.('hallFixtures', `vault:${fx.vault},cabinet:${fx.cabinet}`);
   renderBar(engine);
 }
@@ -2696,6 +2792,11 @@ export const groupHallSocialFeature = {
     shopTry = 0;
     if (!mp(engine)) return;
     const tsid = street?.tsid || engine.streetTsid;
+    const jobNow = hereJob(tsid);
+    if (hallReturnTo) {
+      if (jobNow === hallReturnTo.job) hallReturnTo.entered = true;
+      else if (hallReturnTo.entered) hallReturnTo = null;
+    }
     if (!hallRoomJob(tsid)) {
       room = null;
       closeDecorate();
@@ -2725,6 +2826,16 @@ export const groupHallSocialFeature = {
         }
       }).catch(() => {});
     }
+  },
+
+  onSceneEnter(engine) {
+    if (!mp(engine)) return;
+    const jobNow = hereJob(engine?.streetTsid);
+    if (hallReturnTo) {
+      if (jobNow === hallReturnTo.job) hallReturnTo.entered = true;
+      else if (hallReturnTo.entered) hallReturnTo = null;
+    }
+    if (hallPlaceLeft({ roomJob: room?.job || null, barShown: Boolean(bar && !bar.hidden), tsid: engine?.streetTsid })) leftHallPlace(engine);
   },
 
   onStreetClear() {
@@ -3035,6 +3146,44 @@ export const groupHallSocialFeature = {
     return hallGoCommand(engine);
   },
 
+  /** #1418: Imagination menu X -> B ("Back to world") from any room/street of a teleported Group Hall. */
+  homeVisitWayOut(engine) {
+    const job = hereJob(engine?.streetTsid);
+    if (!job || !hallReturnTo || hallReturnTo.job !== job || !hallReturnTo.tsid) return null;
+    return {
+      tsid: hallReturnTo.tsid,
+      label: hallReturnTo.label || hallReturnTo.tsid,
+      hubName: hallReturnTo.hubName || '',
+      go: () => leaveBackToOrigin(engine),
+    };
+  },
+
+  /** #1418: preserve saved origin street when leaving a Group Hall to go Home (game.js homeTripSource). */
+  placeReturnTo(engine) {
+    const job = hereJob(engine?.streetTsid);
+    if (!job || !hallReturnTo || hallReturnTo.job !== job || !hallReturnTo.tsid) return null;
+    return {
+      tsid: hallReturnTo.tsid,
+      label: hallReturnTo.label || '',
+      hubName: hallReturnTo.hubName || '',
+      x: hallReturnTo.x,
+      y: hallReturnTo.y,
+    };
+  },
+
+  /** #1418: query saved hall origin street for group-hall-street-feature homeReturnTo. */
+  hallReturnTo(job) {
+    if (!hallReturnTo?.tsid) return null;
+    if (job != null && String(job) !== '' && hallReturnTo.job !== String(job)) return null;
+    return {
+      tsid: hallReturnTo.tsid,
+      label: hallReturnTo.label || '',
+      hubName: hallReturnTo.hubName || '',
+      x: hallReturnTo.x,
+      y: hallReturnTo.y,
+    };
+  },
+
   /** Menu > Groups: an officer's chip, who decorates, and what you may change about them (features/groups-feature.js). */
   /** Stage 3 (features/hall-extras-feature.js): the lot's shop box `uid` and its group, or null. */
   hallShopBox(uid) {
@@ -3096,7 +3245,7 @@ export const groupHallSocialFeature = {
 /** QA: the module's state as plain data. */
 export function hallSocialState() {
   const placed = hallRoomNorm()?.placed || [];
-  return { last, room: room ? { job: room.job, group: room.group, rev: room.rev, library: Boolean(room.lib), pieces: placed.length, placed: placed.map((p) => ({ id: p.id, classTsid: p.classTsid, x: p.x, y: p.y, plat: p.plat || '', z: p.z })), banners: placed.filter((p) => p.classTsid === 'hall_furniture_banner').map((p) => p.x), member: room.member, decorate: room.decorate, wall: room.decor?.wall, floor: room.decor?.floor, fixtures: room.lib ? null : hallFixtureSpots(room.decor, room.width), cabinetStyle: room.lib ? '' : hallCabinetStyle(room.decor), vaultStyle: room.lib ? '' : hallVaultStyle(room.decor) } : null, shop: shop ? { job: shop.job, group: shop.group, decorate: shop.decorate, boxes: [...shop.boxes.values()] } : null, open: [...openHalls.values()] };
+  return { last, returnTo: hallReturnTo ? { ...hallReturnTo } : null, room: room ? { job: room.job, group: room.group, rev: room.rev, library: Boolean(room.lib), pieces: placed.length, placed: placed.map((p) => ({ id: p.id, classTsid: p.classTsid, x: p.x, y: p.y, plat: p.plat || '', z: p.z })), banners: placed.filter((p) => p.classTsid === 'hall_furniture_banner').map((p) => p.x), member: room.member, decorate: room.decorate, wall: room.decor?.wall, floor: room.decor?.floor, fixtures: room.lib ? null : hallFixtureSpots(room.decor, room.width), cabinetStyle: room.lib ? '' : hallCabinetStyle(room.decor), vaultStyle: room.lib ? '' : hallVaultStyle(room.decor) } : null, shop: shop ? { job: shop.job, group: shop.group, decorate: shop.decorate, boxes: [...shop.boxes.values()] } : null, open: [...openHalls.values()] };
 }
 
 /** For QA and tests: the engine-bound helpers. */
@@ -3210,6 +3359,7 @@ export function resetHallSocial() {
   answers.clear();
   room = null;
   shop = null;
+  hallReturnTo = null;
   waiting.clear();
   decorBusy = false;
   machineBonusSaid.clear();

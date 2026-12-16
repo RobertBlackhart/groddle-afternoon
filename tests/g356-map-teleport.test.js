@@ -60,7 +60,7 @@ test('a street click on the Map opens the street menu, not travel', () => {
   const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
   const block = game.slice(game.indexOf("canvas.querySelectorAll('.map-street.travelable')"), game.indexOf("canvas.querySelectorAll('.map-street.current')"));
   assert.match(block, /openMapStreetMenu\(canvas, e,/);
-  assert.match(block, /get\('maptravel'\) === 'free'/, 'free travel stays only behind the QA flag');
+  assert.match(block, /qaParam\('maptravel'\) === 'free'/, 'free travel stays only behind the QA flag');
   const menu = game.slice(game.indexOf('function openMapStreetMenu'), game.indexOf('function closeMap()'));
   assert.match(menu, /'Set as Destination'/);
   assert.match(menu, /features\.query\('mapTeleport', 'check'/);

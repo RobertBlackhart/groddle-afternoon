@@ -35,7 +35,7 @@ import { ownStaffPlaque } from '../staff-plaque.js?v=f54bbd7b';
 import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=7ac4e83f';
 import { finderFlagOn, setFinderFlag } from '../finder.js?v=a1493334';
 import { openFindMode } from './finder-feature.js?v=3b1614a8';
-import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=27068f22';
+import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=362d76ef';
 import {
   TESTER_LAB_ARRIVE_SCREEN,
   TESTER_LAB_BOUNDS,
@@ -359,7 +359,7 @@ function ensureStyles() {
 function buildHud(engine) {
   if (hud?.bar?.isConnected || typeof document === 'undefined') return;
   ensureStyles();
-  const host = document.getElementById('hog-haul-hud')?.parentElement || document.body;
+  const host = document.getElementById('hog-haul-hud')?.parentElement || document.getElementById('game-root') || document.body;
   const bar = document.createElement('section');
   bar.id = 'tester-lab-hud';
   bar.className = 'tlab-hud';
@@ -420,44 +420,57 @@ function buildHud(engine) {
   hud = { bar, title, tierBadge, gravBadge, hostEvBtn, protoBtn, clearanceBtn, guideBtn, leaveBtn };
 }
 
+function setTextIfChanged(node, text) {
+  if (node && node.textContent !== text) node.textContent = text;
+}
+
+function setHiddenIfChanged(node, value) {
+  const hidden = Boolean(value);
+  if (node && node.hidden !== hidden) node.hidden = hidden;
+}
+
+function setTitleIfChanged(node, value) {
+  if (node && node.title !== value) node.title = value;
+}
+
 function renderHud(engine, now = Date.now()) {
   if (!hud) return;
   const insideLab = here(engine);
   const insideWeird = inWeirdRoom(engine);
-  hud.bar.hidden = !insideLab && !insideWeird;
+  const showBar = insideLab || insideWeird;
+  setHiddenIfChanged(hud.bar, !showBar);
+  if (!showBar) return;
   if (insideWeird) {
     const rm = TESTER_LAB_WEIRD_ROOMS.find((r) => r.tsid === engine?.streetTsid);
-    hud.title.textContent = rm ? `Weird Door · ${rm.name}` : 'Weird Door';
-    hud.tierBadge.hidden = true;
-    hud.gravBadge.hidden = true;
-    if (hud.hostEvBtn) hud.hostEvBtn.hidden = true;
-    if (hud.protoBtn) hud.protoBtn.hidden = true;
-    hud.clearanceBtn.hidden = true;
-    if (hud.guideBtn) hud.guideBtn.hidden = true;
-    hud.leaveBtn.textContent = TESTER_LAB_TEXT.returnToLab;
-    hud.leaveBtn.title = TESTER_LAB_TEXT.returnToLabTip;
-    hud.leaveBtn.dataset.tlabReturnLab = '1';
+    setTextIfChanged(hud.title, rm ? `Weird Door · ${rm.name}` : 'Weird Door');
+    setHiddenIfChanged(hud.tierBadge, true);
+    setHiddenIfChanged(hud.gravBadge, true);
+    setHiddenIfChanged(hud.hostEvBtn, true);
+    setHiddenIfChanged(hud.protoBtn, true);
+    setHiddenIfChanged(hud.clearanceBtn, true);
+    setHiddenIfChanged(hud.guideBtn, true);
+    setTextIfChanged(hud.leaveBtn, TESTER_LAB_TEXT.returnToLab);
+    setTitleIfChanged(hud.leaveBtn, TESTER_LAB_TEXT.returnToLabTip);
+    if (hud.leaveBtn.dataset.tlabReturnLab !== '1') hud.leaveBtn.dataset.tlabReturnLab = '1';
     return;
   }
   const tier = testerLabTier(engine);
   const info = testerLabTierInfo(tier);
-  if (hud.hostEvBtn) hud.hostEvBtn.hidden = false;
-  if (hud.protoBtn) hud.protoBtn.hidden = false;
-  hud.clearanceBtn.hidden = false;
-  if (hud.guideBtn) hud.guideBtn.hidden = false;
-  hud.title.textContent = TESTER_LAB_LABEL;
-  hud.tierBadge.hidden = !info;
-  if (info) hud.tierBadge.textContent = `${info.short} ${info.label}`;
+  setHiddenIfChanged(hud.hostEvBtn, false);
+  setHiddenIfChanged(hud.protoBtn, false);
+  setHiddenIfChanged(hud.clearanceBtn, false);
+  setHiddenIfChanged(hud.guideBtn, false);
+  setTextIfChanged(hud.title, TESTER_LAB_LABEL);
+  setHiddenIfChanged(hud.tierBadge, !info);
+  if (info) setTextIfChanged(hud.tierBadge, `${info.short} ${info.label}`);
   const gravRemMs = insideLab ? Math.max(0, lowGravityUntil - now) : 0;
-  hud.gravBadge.hidden = gravRemMs <= 0;
+  setHiddenIfChanged(hud.gravBadge, gravRemMs <= 0);
   if (gravRemMs > 0) {
-    const label = `Low Gravity · ${Math.ceil(gravRemMs / 1000)}s`;
-    if (hud.gravBadge.textContent !== label) hud.gravBadge.textContent = label;
+    setTextIfChanged(hud.gravBadge, `Low Gravity · ${Math.ceil(gravRemMs / 1000)}s`);
   }
-  hud.clearanceBtn.hidden = false;
-  hud.leaveBtn.textContent = TESTER_LAB_TEXT.leave;
-  hud.leaveBtn.title = TESTER_LAB_TEXT.leaveTip;
-  delete hud.leaveBtn.dataset.tlabReturnLab;
+  setTextIfChanged(hud.leaveBtn, TESTER_LAB_TEXT.leave);
+  setTitleIfChanged(hud.leaveBtn, TESTER_LAB_TEXT.leaveTip);
+  if ('tlabReturnLab' in hud.leaveBtn.dataset) delete hud.leaveBtn.dataset.tlabReturnLab;
 }
 
 function ensureModalHost() {
@@ -1967,10 +1980,26 @@ function clearViews(engine) {
 /* ------------------------------------------------------------------ */
 
 function keepWayBack(engine) {
-  if (here(engine) || isWeirdRoomTsid(engine?.streetTsid) || !engine.street || engine.inScene?.()) return;
+  if (here(engine) || isWeirdRoomTsid(engine?.streetTsid)) return;
+  const homeCtx = engine.homeContext?.();
+  const upstream = engine.query?.('placeReturnTo', engine)
+    || (homeCtx?.inHome ? (homeCtx.returnLocation?.tsid ? homeCtx.returnLocation : homeCtx.wayOut) : null)
+    || (engine.inScene?.() && engine.sceneReturnTo?.tsid ? engine.sceneReturnTo : null);
+  if (upstream?.tsid && !isTesterLabTsid(upstream.tsid) && !isWeirdRoomTsid(upstream.tsid)) {
+    returnTo = {
+      tsid: upstream.tsid,
+      label: String(upstream.label || '').slice(0, 80),
+      ...(upstream.hubName ? { hubName: String(upstream.hubName).slice(0, 80) } : {}),
+      x: Number.isFinite(Number(upstream.x)) ? Math.round(Number(upstream.x)) : 0,
+      y: Number.isFinite(Number(upstream.y)) ? Math.round(Number(upstream.y)) : 0,
+    };
+    return;
+  }
+  if (!engine.street || engine.inScene?.()) return;
   returnTo = {
     tsid: engine.streetTsid,
     label: engine.street?.label || '',
+    ...(engine.street?.hubName ? { hubName: String(engine.street.hubName).slice(0, 80) } : {}),
     x: Math.round(engine.player?.x || 0),
     y: Math.round(engine.player?.y || 0),
   };
@@ -2035,17 +2064,18 @@ export async function returnFromWeirdRoom(engine) {
 
 export async function leaveTesterLab(engine) {
   if (!engine || leaving) return false;
+  const wasHere = here(engine) || inWeirdRoom(engine);
   leaving = true;
   weirdRoomFromLab = false;
   clearLowGravity();
   closeModal();
   try {
     const back = returnTo || INTERROGATION_FALLBACK;
-    engine.instanceHold = null;
+    if (engine.instanceHold === HOLD) engine.instanceHold = null;
     engine.playSound?.('DOOR_OPEN', { volume: 0.45 });
     engine.save?.();
     note(engine, `left:${back.tsid}`);
-    if (!here(engine)) return true;
+    if (!wasHere) return true;
     const spot = Number.isFinite(back.x) && Number.isFinite(back.y) && back.x !== null
       ? { spawnX: back.x, spawnY: back.y }
       : {};
@@ -2159,7 +2189,13 @@ export const testerLabFeature = {
     });
     const back = slice?.returnTo;
     returnTo = back && typeof back.tsid === 'string' && /^[A-Z0-9_]{3,40}$/.test(back.tsid) && !isTesterLabTsid(back.tsid)
-      ? { tsid: back.tsid, label: String(back.label || '').slice(0, 80), x: Math.round(Number(back.x) || 0), y: Math.round(Number(back.y) || 0) }
+      ? {
+        tsid: back.tsid,
+        label: String(back.label || '').slice(0, 80),
+        ...(back.hubName ? { hubName: String(back.hubName).slice(0, 80) } : {}),
+        x: Math.round(Number(back.x) || 0),
+        y: Math.round(Number(back.y) || 0),
+      }
       : null;
     syncEngineState(engine);
   },
@@ -2232,6 +2268,8 @@ export const testerLabFeature = {
       return { ok: false, msg: TESTER_LAB_TEXT.accessDenied };
     }
     if (here(engine) && engine.instanceHold === HOLD && !leaving && !meta.bypassFeatureGates) {
+      // #1421: teleports, home trips, and races may leave The Testers' Lab freely (matching party-spaces-feature).
+      if (meta.via === 'teleport' || meta.via === 'home' || meta.via === 'race') return null;
       return { ok: false, msg: TESTER_LAB_TEXT.noMapRoutes };
     }
     return null;
@@ -2344,6 +2382,43 @@ export const testerLabFeature = {
 
   leaveTesterLab(engine) {
     return leaveTesterLab(engine);
+  },
+
+  /** #1421: Testers' Lab (and Weird Door rooms) may be left freely by teleportation and /home, /house, /tower, /apartment, /treehouse, /hall. */
+  placeHoldLeavesFree(engine) {
+    return here(engine) || inWeirdRoom(engine) ? true : null;
+  },
+
+  /** #1421: Imagination menu X -> B ("Back to world") returns cleanly from Testers' Lab (or a Weird Door room). */
+  homeVisitWayOut(engine) {
+    if (!here(engine) && !inWeirdRoom(engine)) return null;
+    const back = returnTo || INTERROGATION_FALLBACK;
+    return {
+      tsid: back.tsid,
+      label: back.label || back.tsid,
+      hubName: back.hubName || '',
+      go: () => leaveTesterLab(engine),
+    };
+  },
+
+  /** #1421: Going home from Testers' Lab preserves the saved origin street rather than storing GIFTESTERSLAB01. */
+  placeReturnTo(engine) {
+    if (!here(engine) && !inWeirdRoom(engine)) return null;
+    const back = returnTo || INTERROGATION_FALLBACK;
+    return {
+      tsid: back.tsid,
+      label: back.label || '',
+      hubName: back.hubName || '',
+      x: back.x,
+      y: back.y,
+    };
+  },
+
+  /** #1421: Safety net if a Lab or Weird Door TSID ever lands in homeState.returnLocation. */
+  homeReturnTo(back) {
+    if (!isTesterLabTsid(back?.tsid) && !isWeirdRoomTsid(back?.tsid)) return null;
+    const dst = returnTo || INTERROGATION_FALLBACK;
+    return { tsid: dst.tsid, label: dst.label || '', hubName: dst.hubName || '', x: dst.x, y: dst.y };
   },
 
   enterWeirdRoom(tsid, engine) {

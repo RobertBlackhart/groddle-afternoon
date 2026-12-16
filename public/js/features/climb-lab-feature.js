@@ -33,6 +33,7 @@ import {
   newClimber,
   onRope,
   pointAt,
+  refillGroundStamina,
   ropePivot,
   segmentAt,
   settleUpright,
@@ -44,8 +45,8 @@ import {
   stepWall,
   tierTuning,
   topAnchor,
-} from '../climb-lab.js?v=2383f756';
-import { climbLabSession } from '../climb-lab-boot.js?v=caac4a72';
+} from '../climb-lab.js?v=61237f1b';
+import { climbLabSession } from '../climb-lab-boot.js?v=270be2fa';
 import { mapVisit } from '../map-visit.js?v=7766e1a4';
 import { addItem, countItem, ensureItem } from '../inventory.js?v=222eac99';
 import { frameTexture, onArrives, textureFromUrl } from '../textures.js?v=06e21c1e';
@@ -685,6 +686,7 @@ function panelHtml() {
     <label class="cl-row"><span>Look</span><select data-cl="look">${opt('auto', st.lookPick, 'Auto (tier)')}${opt('walk', st.lookPick, 'Wall-walk (roped)')}${opt('free', st.lookPick, 'Free climb')}</select></label>
     <label class="cl-row"><span>Overhangs need a rope</span><input type="checkbox" data-cl="ohrope"${st.overhangNeedsRope ? ' checked' : ''}></label>
     <div class="cl-row"><button type="button" data-cl="gear">Give gear</button><button type="button" data-cl="ropeup">Rope up now</button><button type="button" data-cl="off">Get off</button></div>
+    <div class="cl-row"><button type="button" data-climb-act="reset-stamina">Reset stamina</button></div>
     <label class="cl-row"><span>Go to</span><select data-cl="goto"><option value="">(spot)</option>${spots.map((s) => `<option value="${s}">${s}</option>`).join('')}</select></label>
     <details><summary>${st.tier} numbers</summary>
       ${slider(`${st.tier}.climbSpeed`, 'Climb speed', 0.4, 6, 0.1)}
@@ -772,16 +774,25 @@ function mountPanel(engine) {
   });
   el.addEventListener('click', (e) => {
     const what = e.target?.dataset?.cl;
+    const act = e.target?.dataset?.climbAct;
     if (what === 'fold') el.classList.toggle('folded');
     else if (what === 'gear') giveGear(engine);
     else if (what === 'ropeup') ropeUpNow(engine);
     else if (what === 'off' && st.c.mode !== 'off') stepOff(engine, 'bottom');
+    else if (act === 'reset-stamina') resetStamina(engine);
     e.target?.blur?.();
   });
   // Keys typed in the panel stay in the panel.
   el.addEventListener('keydown', (e) => e.stopPropagation());
   document.body.append(el);
   st.panel = el;
+}
+
+function resetStamina(engine) {
+  if (!st.c) return 0;
+  st.c.stamina = tune().staminaMax;
+  publish(engine);
+  return st.c.stamina;
 }
 
 function jumpTo(engine, spot) {
@@ -837,6 +848,7 @@ function qaApi(engine) {
     gear: () => giveGear(engine),
     ropeUp: () => ropeUpNow(engine),
     untie: () => untieNow(engine),
+    resetStamina: () => resetStamina(engine),
     goTo: (spot) => jumpTo(engine, spot),
     at: (s) => { const ok = getOn(engine, Number(s), { force: true }); engine.snapCamera?.(); return ok; },
     probe: () => { const p = engine.player; const hit = closestOnProfile(st.profile, p.x, p.y - 4); return { x: p.x, y: p.y, onGround: p.onGround, dist: hit?.dist, s: hit?.s, busy: Boolean(engine.busy?.()), acting: Boolean(engine.acting?.()), mode: st.c?.mode, roped: st.c?.ropedUp }; },
@@ -929,6 +941,10 @@ export const climbLabFeature = {
     if (!inLab(engine) || !st.c || !st.root) return;
     const c = st.c;
     const player = engine.player;
+    // #1419: Standing on the ground off the wall refills stamina for free climbers.
+    if (c.mode === 'off' && player?.onGround) {
+      refillGroundStamina(c, tune(), dtMs);
+    }
     // Off a floor high on the wall (walked or jumped off a ledge): the rope catches, or it is a fall.
     if (c.mode === 'off' && player && player.onGround === false && player.y < st.groundY - CATCH_ABOVE && !engine.acting?.()) {
       emit(engine, startFall(c, st.profile, tune(), { x: player.x, y: player.y, vx: player.vx || 0, vy: player.vy || 0 }));

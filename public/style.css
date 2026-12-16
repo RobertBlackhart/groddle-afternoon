@@ -14864,6 +14864,17 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 }
 /* A quest room's HUD (centred over the world) centres in the width an open side sheet leaves. */
 [data-ui="modern"] #game-root[data-sheet] :is(.four-letter-hud, .legalize-hud, .greedy-street-hud, .winter-walk-hud, .rook-woods-hud, .rook-museum-hud, .de-embiggenify-hud, .paradise-flight-hud, .hog-haul-hud, #tester-lab-hud, .party-hud, .bday-hud) { left: calc(50% + var(--inset-l, 0px) / 2); }
+/* #1421: #tester-lab-hud centres in the free horizontal space between --inset-l and --inset-r (the Social drawer), wrapping gracefully on narrow viewports so Leave lab is never hidden beneath the drawer. */
+#game-root #tester-lab-hud,
+[data-ui="modern"] #game-root[data-sheet] #tester-lab-hud {
+  left: calc(50% + (var(--inset-l, 0px) - var(--inset-r, 0px)) / 2);
+  max-width: calc(100% - var(--inset-l, 0px) - var(--inset-r, 0px) - 24px);
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 4px;
+  border-radius: var(--radius-l);
+  box-sizing: border-box;
+}
 /* —— end VERBS —— */
 
 /* —— MPANELS —— (phase 2, Warm paper: Feat, the vendors, Upgrades, Snaps, Home, Mail and the How many

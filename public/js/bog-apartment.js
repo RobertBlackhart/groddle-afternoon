@@ -177,7 +177,7 @@ const STYLES = Object.freeze({
     door: Object.freeze({ sprite: 'door_asset_interior1', x: 925, y: 494, w: 124, h: 180 }),
     wallSwitch: Object.freeze({ x: 1074, y: 414, w: 36, h: 56 }),
     lanterns: Object.freeze([
-      Object.freeze({ id: 'right', sprite: 'lantern', x: 1164, y: 312, w: 40, h: 82, bulbY: 336 }),
+      Object.freeze({ id: 'right', sprite: 'lantern', x: 1164, y: 216, w: 40, h: 82, bulbY: 240 }),
     ]),
     ladders: Object.freeze([
       Object.freeze({
@@ -301,8 +301,8 @@ const STYLES = Object.freeze({
     door: Object.freeze({ sprite: 'door_asset_interior1', x: 460, y: 614, w: 124, h: 178 }),
     wallSwitch: Object.freeze({ x: 582, y: 526, w: 36, h: 56 }),
     lanterns: Object.freeze([
-      Object.freeze({ id: 'upper', sprite: 'lantern', x: 312, y: 146, w: 38, h: 78, bulbY: 169 }),
-      Object.freeze({ id: 'lower', sprite: 'lantern', x: 342, y: 466, w: 38, h: 78, bulbY: 489 }),
+      Object.freeze({ id: 'upper', sprite: 'lantern', x: 312, y: 79, w: 38, h: 78, bulbY: 102 }),
+      Object.freeze({ id: 'lower', sprite: 'lantern', x: 342, y: 375, w: 38, h: 78, bulbY: 398 }),
     ]),
     // #1375: single straight climbable ladder column at x = 680 spanning upper pod (294) -> lower pod (612) -> cellar (855)
     // with floor-hole masks on both pod floors so climbing never splits across an x-offset and clears starter garden (rx=540).
@@ -454,7 +454,7 @@ const STYLES = Object.freeze({
     door: Object.freeze({ sprite: 'door_asset_interior1', x: 1005, y: 306, w: 124, h: 178 }),
     wallSwitch: Object.freeze({ x: 1124, y: 222, w: 36, h: 56 }),
     lanterns: Object.freeze([
-      Object.freeze({ id: 'lowerLeft', sprite: 'lantern', x: 540, y: 462, w: 38, h: 78, bulbY: 485 }),
+      Object.freeze({ id: 'lowerLeft', sprite: 'lantern', x: 540, y: 369, w: 38, h: 78, bulbY: 392 }),
       // Subtle ambient ceiling glow in upper-right entrance pod tied to the same wall switch (no extra sprite needed).
       Object.freeze({ id: 'upperRight', sprite: null, x: 1005, y: 122, w: 0, h: 0, bulbY: 122 }),
     ]),
@@ -1089,10 +1089,14 @@ export function bogApartmentDoorSprite(engine, { textureFromUrl, decoUrl, anchor
 }
 
 /**
- * Foreground floor-hole overlay mounted in entityLayer above the climbing avatar (zIndex = 85):
- * mounts EVERY floor hole's `ladder_int_hole_cover` + dark pod-floor underside apron for `style`
- * (and Style 3's miniature submarine porthole rim framing the right ladder shaft) so the climbing
- * avatar ALWAYS passes cleanly THROUGH every floor hole, never over it.
+ * Foreground overlay mounted in entityLayer above the avatar (zIndex = 85, below FURNITURE_FRONT_Z = 90
+ * and Decorate ghost = 95) for both owners and visitors:
+ * - #1414: mounts the dark submarine pod frames (`room_frame1a` / `room_frame4a`, except `twin`'s left
+ *   frame which stays in podsBack behind the overlapping right pod wood wall) in foreground above avatars,
+ *   matching original Glitch GCR18H2DTFS17FB.json (z = 3).
+ * - mounts EVERY floor hole's `ladder_int_hole_cover` + dark pod-floor underside apron for `style`
+ *   (and Style 3's miniature submarine porthole rim framing the right ladder shaft) above the pod frames
+ *   so the climbing avatar ALWAYS passes cleanly THROUGH every floor hole, never over it.
  */
 export function bogApartmentHoleForeground(engine, { textureFromUrl, decoUrl, isLoaded, onLoaded }, style = activeBogStyle) {
   const { PIXI } = engine;
@@ -1101,7 +1105,29 @@ export function bogApartmentHoleForeground(engine, { textureFromUrl, decoUrl, is
   const fg = new PIXI.Container();
   fg.sortableChildren = true;
   fg.zIndex = 85;
+  fg.eventMode = 'none';
+  fg.interactiveChildren = false;
   fg.label = 'bog-ladder-hole-foreground';
+
+  // #1414: Rounded dark submarine pod frames (`room_frame1a` / `room_frame4a`) in foreground above avatars.
+  spec.pods.forEach((pod, idx) => {
+    if (spec.id === 'twin' && idx === 0) return; // already layered cleanly behind right pod in podsBack
+    fg.addChild(
+      makeDecoSprite(
+        PIXI,
+        decoUrl(pod.frame),
+        {
+          x: pod.x + pod.w / 2,
+          y: pod.y + pod.h,
+          w: pod.w,
+          h: pod.h,
+          zIndex: 0,
+          label: `bog-pod-frame-${pod.id}`,
+        },
+        texDeps,
+      ),
+    );
+  });
 
   let holeIdx = 0;
   spec.ladders.forEach((lad) => {
@@ -1114,7 +1140,7 @@ export function bogApartmentHoleForeground(engine, { textureFromUrl, decoUrl, is
       const ap = h.holeApron;
       const apron = new PIXI.Graphics();
       apron.label = i === 0 ? 'bog-ladder-hole-apron' : `bog-ladder-hole-apron-${i}`;
-      apron.zIndex = 0;
+      apron.zIndex = 5;
       apron.roundRect(ap.x, ap.y, ap.w, ap.h, 6).fill(POD_FRAME_DARK);
       apron.rect(ap.x, ap.y + ap.h - 8, ap.w, 8).fill(POD_FRAME_EDGE);
       fg.addChild(apron);
@@ -1127,7 +1153,7 @@ export function bogApartmentHoleForeground(engine, { textureFromUrl, decoUrl, is
           y: h.holeCover.y,
           w: h.holeCover.w,
           h: h.holeCover.h,
-          zIndex: 1,
+          zIndex: 6,
           label: i === 0 ? 'bog-ladder-hole-cover' : `bog-ladder-hole-cover-${i}`,
         },
         texDeps,
@@ -1147,7 +1173,7 @@ export function bogApartmentHoleForeground(engine, { textureFromUrl, decoUrl, is
           y: P.y + P.h,
           w: P.w,
           h: P.h,
-          zIndex: 2,
+          zIndex: 7,
           label: 'bog-porthole-frame',
         },
         texDeps,
@@ -1524,25 +1550,8 @@ export function bogApartmentBackground(engine, state, deps, style = null) {
     );
   }
 
-  // Rounded dark submarine pod frames (`room_frame1a` / `room_frame4a`).
-  spec.pods.forEach((pod, idx) => {
-    if (resolved === 'twin' && idx === 0) return; // already layered cleanly behind right pod in podsBack
-    podsFront.addChild(
-      makeDecoSprite(
-        PIXI,
-        decoUrl(pod.frame),
-        {
-          x: pod.x + pod.w / 2,
-          y: pod.y + pod.h,
-          w: pod.w,
-          h: pod.h,
-          zIndex: 4 + idx,
-          label: `bog-pod-frame-${pod.id}`,
-        },
-        texDeps,
-      ),
-    );
-  });
+  // #1414: Rounded dark submarine pod frames (`room_frame1a` / `room_frame4a`) are mounted in entityLayer
+  // above avatars via bogApartmentHoleForeground() (except 'twin' left pod frame, already in podsBack).
 
   // Ladder floor-hole back rims and wooden ladder rungs in bgLayer; front lip covers + pod underside aprons
   // are mounted in entityLayer above the climbing avatar via bogApartmentHoleForeground().

@@ -108,10 +108,10 @@ import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=c
 import { animalStatusLabel } from '../animals.js?v=d7a0696b';
 import { namedAnimalLabel } from '../animal-husbandry.js?v=f039bdfa';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=06e21c1e';
-import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=43b4b1aa';
-import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=952fe402';
+import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=5846d766';
+import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=784ded62';
 import { savedThrough, saveStore } from '../save-store.js?v=83e19ad4';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=fdc92db8';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=aaa177fd';
 import { holdYardAnimal } from './animal-husbandry-feature.js?v=1e722761';
 import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=a28a9bbd';
 import {
@@ -136,7 +136,7 @@ import {
   turnVisitorTreeDay,
   visitorAnimalState,
   visitorTreeState,
-} from '../yard-verbs-mp.js?v=b2865c2c';
+} from '../yard-verbs-mp.js?v=a890bcb7';
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { YARD_WALL_DX, YARD_WALL_GAP, followYardPath, holdYardWalk, resolveAnimalBounds, stickForClass } from '../yard-wander.js?v=0e64789b';
@@ -159,7 +159,7 @@ import {
   normalizeStockView,
   visitorNode,
   visitorRock,
-} from '../yard-stock-mp.js?v=3c3aae17';
+} from '../yard-stock-mp.js?v=53607eae';
 import { standOnFeet } from '../sprite-feet.js?v=9e428fa4';
 import { ANIMAL_SURFACE_REACH_PX, nearestSurfaceY } from '../walk-surface.js?v=141122f4';
 import { answerWaitMs, offlineLine } from '../online-request.js?v=5fa7a635';

@@ -33,9 +33,9 @@
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { anchorBottomCentre } from '../sprite-feet.js?v=9e428fa4';
 import { textureFromUrl } from '../textures.js?v=06e21c1e';
-import { homesFeature } from './homes-feature.js?v=fdc92db8';
-import { INTERIOR } from '../home-decor.js?v=eb8c94b7';
-import { markHomeLight } from '../home-night.js?v=0c7652c4';
+import { homesFeature } from './homes-feature.js?v=aaa177fd';
+import { INTERIOR } from '../home-decor.js?v=1f0c3bcd';
+import { markHomeLight } from '../home-night.js?v=5fb87ac8';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
 import { saveStore } from '../save-store.js?v=83e19ad4';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';

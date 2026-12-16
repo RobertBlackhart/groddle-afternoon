@@ -220,11 +220,16 @@ export const LIGHT_KINDS = Object.freeze({
 /** The under-shelf strip's colour (a warm white) and how far below the shelf's bottom its pool sits (share of its radius). */
 export const STRIP_COLOR = 0xffe6bc;
 const STRIP_DROP = 0.45;
+/** Lights for made (non-CC0) room pieces not indexed by tools/home-night/build.mjs. */
+const MADE_LIGHTS = Object.freeze({
+  library_furniture_lamp: Object.freeze(['lamp', 'art', 0.5, 0.32, 0xffe59a]),
+});
 const CLASS_RADIUS = Object.freeze({
   furniture_ceilinglamp: 320,
   furniture_floorlamp: 275,
   furniture_walllamp: 235,
   furniture_tablelamp: 215,
+  library_furniture_lamp: 245,
   furniture_tabledeco: 165,
 });
 /** How far below its source a light's pool sits, as a share of its radius (lamps light down). */
@@ -234,6 +239,7 @@ const CLASS_DROP = Object.freeze({ furniture_ceilinglamp: 0.3, furniture_walllam
 export function lightFor(classTsid, upgradeId = '') {
   const row = (upgradeId && HOME_NIGHT_LIGHTS[`${classTsid}/${upgradeId}`])
     || HOME_NIGHT_LIGHTS[classTsid]
+    || MADE_LIGHTS[classTsid]
     || (classTsid === 'furniture_lamp' ? HOME_NIGHT_LIGHTS.furniture_ceilinglamp : null);
   if (!row) return null;
   const [kind, frame, fx, fy, color] = row;

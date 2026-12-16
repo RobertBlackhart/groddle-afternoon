@@ -671,6 +671,19 @@ function drainStamina(c, kind, tune, dtMs) {
   c.stamina = clamp(c.stamina - (rate * dtMs) / 1000, 0, tune.staminaMax);
 }
 
+/** #1419: Refill stamina while standing on the ground off the wall (free climbers only). */
+export function refillGroundStamina(c, tune, dtMs) {
+  if (!c || c.mode !== 'off' || !tune?.stamina) return false;
+  const ms = Math.max(0, Number(dtMs) || 0);
+  const max = Number(tune.staminaMax);
+  if (!(ms > 0) || !Number.isFinite(max) || !(c.stamina < max)) return false;
+  const rate = Number(tune.groundRefill) || 45;
+  const next = Math.min(max, Math.max(0, c.stamina) + rate * (ms / 1000));
+  if (next === c.stamina) return false;
+  c.stamina = next;
+  return true;
+}
+
 /**
  * One tick on the wall. input = { up, down, left, right, jump }. ctx = { profile, tune, dt (frames),
  * dtMs, holds }. Returns events: attach, move, grab, clip, anchor, swing, release, top, bottom, lunge, miss.

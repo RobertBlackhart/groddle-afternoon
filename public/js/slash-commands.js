@@ -327,7 +327,7 @@ export function unknownLine(text) {
 function travelBlock(ctx) {
   const trip = ctx.homeTrip;
   if (trip) return trip.reason === 'quest' ? SLASH_TEXT.finishQuest : trip.msg || SLASH_TEXT.ownWayOut;
-  if (ctx.instance && !ctx.homeVisit && !ctx.freeScene) return ctx.quest || ctx.questRoom ? SLASH_TEXT.finishQuest : SLASH_TEXT.ownWayOut;
+  if (ctx.instance && !ctx.homeVisit && !ctx.freeScene && !ctx.placeHoldLeavesFree) return ctx.quest || ctx.questRoom ? SLASH_TEXT.finishQuest : SLASH_TEXT.ownWayOut;
   if (ctx.dead) return SLASH_TEXT.dead;
   if (ctx.busy) return SLASH_TEXT.busy;
   return '';

@@ -80,20 +80,32 @@ import { ITEM_CATALOG, countItem, ensureItem, itemIcon } from '../inventory.js?v
 import { STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=058d1dc0';
 import {
   CAMERA_CLASS, CAPTION_MAX, FORGET_RECHARGE_SEC, RECHARGE_BUFF, SNAP_COPY as T, SNAP_MAX_BYTES, SNAP_MAX_H, TRAVEL,
-  SNAPSHOTTERY, albumSnaps, base64Bytes, canSnap, cleanCaption, isSnapDownload, isSnapUrl, jpegBase64, savedActions, snapAuthor, snapDate, snapPlace,
+  SNAPSHOTTERY, albumSnaps, base64Bytes, canSnap, cleanCaption, isSnapDownload, isSnapUrl, jpegBase64, savedActions, snapAuthor, snapDate, snapEmptyCopy, snapPlace,
   snapFileName, snapResolution, snapShareUrl, snapStanding, snapSteps, snapStreet, takePictureState, viewerActions, viewerStep, withCamera, WHOLE_SNAP,
-} from '../snaps.js?v=91c14a74';
+} from '../snaps.js?v=8c271a74';
+import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { VINTAGE_TEXT, applyBuzzedBlur, applyFilter, filterComponents, filtersFor, isSnapBuzzed } from '../snap-filters.js?v=5723b041';
 import {
   CROP_KEY_STEP, CROP_SHAPES, CROP_TEXT as CT, DARKROOM_TEXT as D,
   canCrop, cropFromShares, cropShares, darkroomChange, darkroomState, growCrop, isWhole, moveCrop, resizeCrop, shapeCrop, shapeOf, shapeRatio, wholeCrop,
-} from '../snap-darkroom.js?v=7fb66c5e';
+} from '../snap-darkroom.js?v=ae949e2f';
 import { HOME_SHOT_COPY, homeShotState } from '../home-shot.js?v=05e1d7f1';
 import { renderHomeLocation } from '../home-shot-render.js?v=9c185b9c';
 import { analyzeSnapSubjects } from '../snap-subjects.js?v=340cf408';
 
 export const SNAPS_FEATURE_ID = 'snaps';
 const VERB = 'take_picture';
+const CAMERA_MODE_VERB = 'camera_mode';
+
+function isTouchDevice(win = globalThis) {
+  if (isPhoneDevice(win)) return true;
+  if (win?.GRODDLE_DEVICE === 'tablet') return true;
+  try {
+    return Boolean(win?.matchMedia?.('(pointer: coarse)')?.matches || win?.window?.matchMedia?.('(pointer: coarse)')?.matches);
+  } catch {
+    return false;
+  }
+}
 
 const STYLE = `
 .snap-travel { position: absolute; inset: 0; z-index: calc(var(--z-screen) + 2); background: color-mix(in srgb, var(--c-black) 75%, transparent); color: var(--text-inverse); font: var(--fs-base)/var(--lh-normal) var(--font-ui); opacity: 0; transition: opacity 0.3s linear; pointer-events: auto; }
@@ -134,6 +146,9 @@ const STYLE = `
 .snap-win-head h2 { margin: 0; font: 700 var(--fs-lg)/var(--lh-tight) var(--font-ui); color: var(--c-violet-36); }
 .snap-win-head span { color: var(--text-subtle); font-size: var(--fs-sm); }
 .snap-win-x { margin-left: auto; border: 0; background: transparent; font: 700 var(--fs-xl)/var(--lh-none) var(--font-system); color: var(--text-subtle); cursor: pointer; padding: var(--sp-1) var(--sp-3); border-radius: var(--radius-sm); }
+.snap-win-camera { margin-left: auto; }
+.snap-win-camera + .snap-win-x { margin-left: 0; }
+.snap-empty-camera { margin-top: var(--sp-2); }
 .snap-win-body { overflow-y: auto; padding: var(--sp-3) var(--sp-7) var(--sp-7); }
 .snap-win-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-5); padding: var(--sp-3) var(--sp-7) var(--sp-5); color: var(--text-subtle); font-size: var(--fs-sm); }
 .snap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--sp-5); align-items: start; }
@@ -1195,7 +1210,8 @@ function openAlbum(engine, s) {
   const count = el('span', { class: 'panel-meta', 'data-snaps-count': '' });
   const x = el('button', { type: 'button', class: 'snap-win-x ui-sheet-x', 'aria-label': `${T.close} (Esc)` }, '×');
   const title = el('h2', { id: 'snaps-title', class: 'ui-sheet-title', tabindex: '-1' }, T.title);
-  head.append(el('img', { class: 'ui-sheet-icon mp-modern-only', src: itemIcon(CAMERA_CLASS), alt: '' }), title, x);
+  const camBtn = el('button', { type: 'button', class: 'snap-chip snap-win-camera', 'data-snaps-camera': '' }, T.openCamera);
+  head.append(el('img', { class: 'ui-sheet-icon mp-modern-only', src: itemIcon(CAMERA_CLASS), alt: '' }), title, camBtn, x);
   const body = el('div', { class: 'snap-win-body ui-sheet-body' });
   const foot = el('div', { class: 'snap-win-foot ui-sheet-foot' });
   const esc = el('span', { class: 'ui-sheet-esc mp-modern-only' });
@@ -1206,6 +1222,8 @@ function openAlbum(engine, s) {
   document.body.append(shade);
   s.win = shade;
   const close = () => { closeDarkroom(engine, s); closeViewer(engine, s); shade.remove(); if (s.win === shade) s.win = null; };
+  const openCamera = () => { close(); engine.query?.('openCameraMode', engine); };
+  camBtn.addEventListener('click', openCamera);
   x.addEventListener('click', close);
   shade.addEventListener('pointerdown', (e) => { if (e.target === shade) close(); });
   shade.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') close(); });
@@ -1216,7 +1234,10 @@ function openAlbum(engine, s) {
     count.textContent = T.count(a.snaps.length, a.max);
     body.replaceChildren();
     if (!a.snaps.length) {
-      body.append(el('p', { class: 'snap-note' }, canSnap(upgrades(engine)) ? T.empty : T.emptyNoCard));
+      const note = el('p', { class: 'snap-note' }, snapEmptyCopy({ canTake: canSnap(upgrades(engine)), touch: isTouchDevice() }));
+      const emptyBtn = el('button', { type: 'button', class: 'snap-chip snap-empty-camera', 'data-snaps-empty-camera': '' }, T.openCamera);
+      emptyBtn.addEventListener('click', openCamera);
+      body.append(note, emptyBtn);
       return;
     }
     const grid = el('div', { class: 'snap-grid' });
@@ -1806,13 +1827,21 @@ export const snapsFeature = {
     if (classTsid !== CAMERA_CLASS || !multiplayer(engine) || !sessionFor(engine)) return [];
     if (countItem(engine.inv, CAMERA_CLASS) < 1) return [];
     const st = takePictureState({ recharging: Boolean(engine.hasBuff?.(RECHARGE_BUFF)), dead: dead(engine) });
-    return [{ id: VERB, label: T.verbLabel, enabled: st.enabled, reason: st.reason, tooltip: T.verbTip, primary: true }];
+    return [
+      { id: VERB, label: T.verbLabel, enabled: st.enabled, reason: st.reason, tooltip: T.verbTip, primary: true },
+      { id: CAMERA_MODE_VERB, label: T.cameraModeVerbLabel, enabled: true, reason: '', tooltip: T.cameraModeVerbTip },
+    ];
   },
 
   runPackVerb(classTsid, verbId, engine) {
-    if (classTsid !== CAMERA_CLASS || verbId !== VERB || !multiplayer(engine) || !sessionFor(engine)) return false;
+    if (classTsid !== CAMERA_CLASS || !multiplayer(engine) || !sessionFor(engine)) return false;
     if (countItem(engine.inv, CAMERA_CLASS) < 1) return false;
-    return openTravel(engine, session);
+    if (verbId === VERB) return openTravel(engine, session);
+    if (verbId === CAMERA_MODE_VERB) {
+      engine.query?.('openCameraMode', engine);
+      return true;
+    }
+    return false;
   },
 
   /** camera-mode-feature: the hint with Enter to snap (CameraManView.as 189-196); solo's says the device (G1286). */

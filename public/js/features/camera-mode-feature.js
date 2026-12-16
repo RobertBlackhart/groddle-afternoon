@@ -130,6 +130,20 @@ export const CAMERA_PHONE_COPY = Object.freeze({
 export const CAMERA_MENU_ID = 'menu-camera-btn';
 
 /**
+ * Touch devices that need touch Camera Mode controls (#menu-camera-btn, drag-to-look, Done, Snap):
+ * phones, tablets (GRODDLE_DEVICE === 'tablet'), and coarse-pointer touch devices.
+ */
+export function isTouchCameraDevice(win = globalThis) {
+  if (isPhoneDevice(win)) return true;
+  if (win?.GRODDLE_DEVICE === 'tablet') return true;
+  try {
+    return Boolean(win?.matchMedia?.('(pointer: coarse)')?.matches || win?.window?.matchMedia?.('(pointer: coarse)')?.matches);
+  } catch {
+    return false;
+  }
+}
+
+/**
  * PURE (#271): a one-finger drag on a phone. The street follows the finger, so the look moves the
  * other way: dx, dy are CSS px the finger moved, scale the world px per CSS px (the view's width
  * over the canvas's), held within the range as the keys are.
@@ -320,7 +334,7 @@ function showWhole(label) {
   btn.disabled = false;
   if (label) {
     btn.textContent = label;
-    btn.title = isPhoneDevice() ? label : `${label} (${HOME_SHOT_COPY.keyHint})`;
+    btn.title = isTouchCameraDevice() ? label : `${label} (${HOME_SHOT_COPY.keyHint})`;
   }
 }
 
@@ -344,10 +358,10 @@ function takeSnap(engine) {
   return engine.query?.('cameraSnap', engine, { end: () => setActive(engine, false) });
 }
 
-/** G1314: the phone's Snap button, shown on a phone with the Snapshottery card (snaps-feature cameraSnapReady). */
+/** G1314: the touch Snap button, shown on a touch device with the Snapshottery card (snaps-feature cameraSnapReady). */
 function showSnap(ready) {
   const btn = overlay?.querySelector('[data-camera-snap]');
-  if (btn) btn.hidden = !(ready && isPhoneDevice());
+  if (btn) btn.hidden = !(ready && isTouchCameraDevice());
 }
 
 /** G1314: a tap on the phone's Snap button. */
@@ -394,12 +408,12 @@ function showOverlay(on, range, snapHint = null) {
     (document.getElementById('game-root') || document.body).appendChild(overlay);
   }
   overlay.hidden = !on;
-  const phone = isPhoneDevice();
-  overlay.querySelector('[data-camera-done]').hidden = !phone;
-  document.documentElement.classList.toggle('camera-mode-on', Boolean(on && phone));
+  const touch = isTouchCameraDevice();
+  overlay.querySelector('[data-camera-done]').hidden = !touch;
+  document.documentElement.classList.toggle('camera-mode-on', Boolean(on && touch));
   const hint = overlay.querySelector('[data-camera-hint]');
-  if (hint && phone) {
-    // #271: no keys on a phone (G1314: the Snap button takes a Snap, so the line keeps to the look).
+  if (hint && touch) {
+    // #271: no keys on a touch device (G1314: the Snap button takes a Snap, so the line keeps to the look).
     hint.textContent = Number.isFinite(range) ? CAMERA_PHONE_COPY.hintRange : CAMERA_PHONE_COPY.hint;
   } else if (hint && typeof snapHint === 'string' && snapHint) {
     hint.textContent = snapHint;
@@ -459,6 +473,22 @@ function publish(engine) {
   engine.setData('cameraLookY', String(Math.round(look.y)));
   const range = cameraRange(engine.learnedSkills);
   engine.setData('cameraRange', Number.isFinite(range) ? String(range) : 'street');
+}
+
+function tryOpenCameraMode(engine) {
+  if (!engine) return { ok: false, reason: 'no_engine' };
+  if (active) return { ok: true };
+  if (homeEditing(engine)) {
+    refuse(engine);
+    return { ok: false, reason: 'home_editing' };
+  }
+  if (blocked(engine)) {
+    const why = engine.street?.noCameraMode ? 'here' : 'now';
+    if (engine.query?.('roomOwnsCameraKey', engine) !== true) refuse(engine);
+    return { ok: false, reason: why };
+  }
+  setActive(engine, true);
+  return { ok: true };
 }
 
 function attach(engine) {
@@ -526,7 +556,7 @@ function attach(engine) {
   onDone = () => setActive(engine, false);
   onWhole = () => snapWholeNow(engine);
   onSnap = () => snapTap(engine);
-  if (isPhoneDevice()) attachTouch(engine);
+  if (isTouchCameraDevice()) attachTouch(engine);
 }
 
 /**
@@ -649,7 +679,7 @@ export const cameraModeFeature = {
 
   onStreetEnter(street, engine) {
     if (active) setActive(engine, false);
-    if (isPhoneDevice()) placeMenuRow(engine);
+    if (isTouchCameraDevice()) placeMenuRow(engine);
     if (engine.param('camerademo')) {
       if (engine.param('cameraskill') === '1') engine.grantSkill?.(EYEBALLERY_SKILL);
       setTimeout(() => {
@@ -679,6 +709,11 @@ export const cameraModeFeature = {
   /** MINIMAP (G370): the street map stays out of Camera Mode's picture. */
   cameraModeActive() {
     return active ? true : null;
+  },
+
+  /** Open Camera Mode from another UI entry point (Camera pack item, Snaps panel, touch menu). */
+  openCameraMode(engine) {
+    return tryOpenCameraMode(engine);
   },
 
   onTick(dtMs, now, engine) {
