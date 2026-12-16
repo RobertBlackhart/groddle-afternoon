@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.112.0",
+      "date": "2026-12-16",
+      "lines": [
+        "Seven new Camera Quests take you from your first Snap to Darkroom prints and framing around Ur.",
+        "Decorate every Bog pod, angle divider screens, flip Snap Frames vertical, and hide the apartment bulb.",
+        "Greenhouse ceilings show live sky with slim Roof Hatches, and all 14 classic cabinets now render at 3x.",
+        "Group Halls add a member Bulletin Board and invite badges, plus top 5 Feat leaders and Butler gift checks.",
+        "Steady horizon Sun and Moon, smarter barnacle and ice harvesting, mobile HUD polish, and 45+ bug fixes."
+      ]
+    },
+    {
       "version": "v0.111.0",
       "date": "2026-12-15",
       "lines": [
@@ -202,17 +213,6 @@
         "The chooser shows which things have locked actions, and a pickup into a closed bag names the bag.",
         "Nearly 1,300 streets now carry on past their right end, and the subway's signs, map and ads are sharper.",
         "Your Quarter lot matches your home-street house, gut tube walls hold, and fixes for phones, jumps and GPS."
-      ]
-    },
-    {
-      "version": "v0.94.0",
-      "date": "2026-12-05",
-      "lines": [
-        "You steer in the air as in Glitch, at the same pace on 120 and 144 Hz screens, and Beam Me Down is rebuilt.",
-        "A visitor's care for your trees, animals and garden now counts once and can't be repeated.",
-        "Your home-street house and your Quarter lot's look are set separately now.",
-        "The Kristel Kaos hot spring throws you up again, and Oppidan Avenue's model town shrinks you.",
-        "Staff houses have a Staff plaque by the door, and fixes for foxes, Snaps, the gut streets and Vine Radio."
       ]
     }
   ]

@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.112.0",
+      "date": "2026-12-16",
+      "lines": [
+        "Seven new Camera Quests take you from your first Snap to Darkroom prints and framing around Ur.",
+        "Decorate every Bog pod, angle divider screens, flip Snap Frames vertical, and hide the apartment bulb.",
+        "Greenhouse ceilings show live sky with slim Roof Hatches, and all 14 classic cabinets now render at 3x.",
+        "Group Halls add a member Bulletin Board and invite badges, plus top 5 Feat leaders and Butler gift checks.",
+        "Steady horizon Sun and Moon, smarter barnacle and ice harvesting, mobile HUD polish, and 45+ bug fixes."
+      ]
+    },
+    {
       "version": "v0.111.0",
       "date": "2026-12-15",
       "lines": [

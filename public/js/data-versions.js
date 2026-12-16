@@ -403,10 +403,10 @@
       "encyclopedia/items/planner.json": "8d078492",
       "encyclopedia/map/streets.json": "bae7fe40",
       "encyclopedia/search.json": "de49b149",
-      "play/whats-new-all.json": "ac7bcf85",
-      "play/whats-new.json": "52adf2a2",
+      "play/whats-new-all.json": "08f00047",
+      "play/whats-new.json": "55f3e071",
       "restoration/animations/data.json": "042056a6",
-      "restoration/gaps.json": "6cdf8734",
+      "restoration/gaps.json": "6f64bcfe",
       "restoration/made.json": "4e9dbf9f",
     },
   };

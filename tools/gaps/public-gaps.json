@@ -1260,7 +1260,7 @@
       "id": "G762",
       "area": "Quest rooms",
       "show": "fixing",
-      "text": "In Le Mis\u00e9rable II you could walk through the crawl-space doors before being shrunk.",
+      "text": "In Le Misérable II you could walk through the crawl-space doors before being shrunk.",
       "report": 340,
       "commits": [
         "game:181ca7d734"
@@ -2382,7 +2382,7 @@
       "id": "G900",
       "area": "Trees and gardens",
       "show": "fixing",
-      "text": "A super harvest showed its bonus as \"+2\u00d7\", which read like a multiplier.",
+      "text": "A super harvest showed its bonus as \"+2×\", which read like a multiplier.",
       "commits": [
         "game:b395ce8ff92"
       ]
@@ -6363,7 +6363,7 @@
     {
       "id": "F174",
       "area": "Vendors",
-      "text": "Prices were written differently from shop to shop instead of the number then \u20a1.",
+      "text": "Prices were written differently from shop to shop instead of the number then ₡.",
       "show": "fixing",
       "commits": [
         "game:599e0513dec",
@@ -10016,7 +10016,7 @@
       "id": "F504",
       "area": "Quest rooms",
       "show": "fixing",
-      "text": "In Le Mis\u00e9rable a Glitch who had not shrunk could pass the first crawl doorway.",
+      "text": "In Le Misérable a Glitch who had not shrunk could pass the first crawl doorway.",
       "report": 1090,
       "commits": [
         "game:c4594633181"
@@ -10685,7 +10685,7 @@
       "id": "F573",
       "area": "Quests",
       "show": "fixing",
-      "text": "During the \u201c\u2026 And Ask Nothing in Return\u201d Feat, harvesting lost a player's kindnesses and showed a Whoops line over and over.",
+      "text": "During the “… And Ask Nothing in Return” Feat, harvesting lost a player's kindnesses and showed a Whoops line over and over.",
       "commits": [
         "game:2950d067c23"
       ]
@@ -11969,6 +11969,195 @@
         "game:9948669ec2b",
         "server:df7021e",
         "site:7736624"
+      ]
+    },
+    {
+      "id": "F697",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Restored apartment towers could flash their broken-down look briefly while loading.",
+      "report": 1341,
+      "commits": [
+        "game:48db610a52b"
+      ]
+    },
+    {
+      "id": "F698",
+      "area": "Animals",
+      "show": "fixing",
+      "text": "On slower connections, street butterflies and chickens could snap away while interacting with them.",
+      "report": 1344,
+      "commits": [
+        "server:907ede7",
+        "game:c078ccbcfec"
+      ]
+    },
+    {
+      "id": "F699",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Yard animals stayed put instead of wandering and snuffling around, and Stills lacked a countdown timer.",
+      "report": 1354,
+      "commits": [
+        "game:d249ddd9223"
+      ]
+    },
+    {
+      "id": "F700",
+      "area": "Saving",
+      "show": "fixing",
+      "text": "Taking a bag out of storage could lose a recent save step, and dropped items online could snap to an older spot.",
+      "report": 1360,
+      "commits": [
+        "game:fc75d0c8e8e",
+        "server:ad3105f"
+      ]
+    },
+    {
+      "id": "F701",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "Snow and meteors could still appear inside twenty-eight underground caves.",
+      "report": 1371,
+      "commits": [
+        "game:fc75d0c8e8e"
+      ]
+    },
+    {
+      "id": "F702",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "A neighbour mailbox could overlap a house facade, Group Hall paths could run past the door, and apartment doors could misalign with the floor.",
+      "report": 1368,
+      "commits": [
+        "game:fc75d0c8e8e"
+      ]
+    },
+    {
+      "id": "F703",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "A Butler package delivery could get stuck without a cancel option, and Butlers did not show when visitors left gifts.",
+      "report": 1373,
+      "commits": [
+        "game:317d5a88ca1",
+        "game:841e966f9fd",
+        "site:6df0517"
+      ]
+    },
+    {
+      "id": "F704",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "In Group Halls and Libraries, the long table could draw behind a sitter and the globe could hover over the floor.",
+      "report": 1377,
+      "commits": [
+        "game:841e966f9fd"
+      ]
+    },
+    {
+      "id": "F705",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Firebog and Andra interior frames could leave a blank strip on the far right edge of a standard house.",
+      "report": 1388,
+      "commits": [
+        "game:0ab77788f7e"
+      ]
+    },
+    {
+      "id": "F706",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "The ceiling roof hatch stood out too boldly under wooden and glass greenhouse ceilings, and the stock apartment bulb, wire and switch could not be hidden.",
+      "report": 1382,
+      "commits": [
+        "game:dd4e941375d",
+        "game:2e294b1d4e3"
+      ]
+    },
+    {
+      "id": "F707",
+      "area": "Phones",
+      "show": "fixing",
+      "text": "Harvesting herb gardens on a phone and reading long Group Hall names in the top bar could clip or crowd the screen.",
+      "report": 1393,
+      "commits": [
+        "game:0ab77788f7e",
+        "game:77e40825dab"
+      ]
+    },
+    {
+      "id": "F708",
+      "area": "World",
+      "show": "fixing",
+      "text": "The sun and moon could dip below water or mountains on some streets and bob when jumping at home.",
+      "report": 1394,
+      "commits": [
+        "game:67b1735e575"
+      ]
+    },
+    {
+      "id": "F709",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Froughtful Villa Bog Apartments only decorated one pod at a time, doors could sit slightly off the floor seam, and interactive hitboxes could sit below the pod.",
+      "report": 1395,
+      "commits": [
+        "game:77e40825dab",
+        "game:67b1735e575",
+        "game:901a63eb4d6"
+      ]
+    },
+    {
+      "id": "F710",
+      "area": "World",
+      "show": "fixing",
+      "text": "Fox Rangers could hide behind foreground plants on preserves, and the hanging vine in Cebarkul stopped short of the ledge.",
+      "report": 1398,
+      "commits": [
+        "server:5b4473c",
+        "game:67b1735e575"
+      ]
+    },
+    {
+      "id": "F711",
+      "area": "Graphics",
+      "show": "fixing",
+      "text": "When a browser graphics probe fails at startup, the game now offers a direct switch to Simple graphics.",
+      "report": 1400,
+      "commits": [
+        "game:67b1735e575"
+      ]
+    },
+    {
+      "id": "F712",
+      "area": "Social",
+      "show": "fixing",
+      "text": "Pending Group invitations did not highlight the menu icon, and a finished Glitchmas Tree still showed its project sign.",
+      "report": 1406,
+      "commits": [
+        "game:77e40825dab"
+      ]
+    },
+    {
+      "id": "F713",
+      "area": "Quests",
+      "show": "fixing",
+      "text": "The Keep It Fresh quest for the Refrigerator waited behind other offers instead of appearing promptly at EZ Cooking II, and the Bead of Nyanite Necklace had a spelling typo.",
+      "report": 1407,
+      "commits": [
+        "game:77e40825dab",
+        "game:67b1735e575"
+      ]
+    },
+    {
+      "id": "F714",
+      "area": "Furniture",
+      "show": "fixing",
+      "text": "Classic 2011 house cabinet styles rendered from 1x art instead of crisp 3x vectors.",
+      "commits": [
+        "game:aa91415870f"
       ]
     }
   ]

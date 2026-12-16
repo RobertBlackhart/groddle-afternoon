@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.111.0",
+  "release": "v0.112.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -42,7 +42,7 @@
     "fixing": 12,
     "known": 30,
     "unreleased": 0,
-    "fixed": 1180,
+    "fixed": 1198,
     "lost": 6,
     "purpose": 18,
     "idea": 10
@@ -565,6 +565,13 @@
           "report": 1325,
           "state": "fixed",
           "version": "v0.110.0"
+        },
+        {
+          "id": "F713",
+          "text": "The Keep It Fresh quest for the Refrigerator waited behind other offers instead of appearing promptly at EZ Cooking II, and the Bead of Nyanite Necklace had a spelling typo.",
+          "report": 1407,
+          "state": "fixed",
+          "version": "v0.112.0"
         }
       ]
     },
@@ -1320,6 +1327,13 @@
           "version": "v0.109.0"
         },
         {
+          "id": "F701",
+          "text": "Snow and meteors could still appear inside twenty-eight underground caves.",
+          "report": 1371,
+          "state": "fixed",
+          "version": "v0.112.0"
+        },
+        {
           "id": "F525",
           "text": "At the far ends of a few streets, such as Bokkeum Habitat, Arkose Gabbro and Doora Dooms, a straight edge of the art still shows past the end while the Social panel is folded to its rail. Glitch drew nothing there to fill it.",
           "state": "lost"
@@ -1435,6 +1449,20 @@
           "report": 1326,
           "state": "fixed",
           "version": "v0.110.0"
+        },
+        {
+          "id": "F708",
+          "text": "The sun and moon could dip below water or mountains on some streets and bob when jumping at home.",
+          "report": 1394,
+          "state": "fixed",
+          "version": "v0.112.0"
+        },
+        {
+          "id": "F710",
+          "text": "Fox Rangers could hide behind foreground plants on preserves, and the hanging vine in Cebarkul stopped short of the ledge.",
+          "report": 1398,
+          "state": "fixed",
+          "version": "v0.112.0"
         }
       ]
     },
@@ -3247,6 +3275,62 @@
           "version": "v0.110.0"
         },
         {
+          "id": "F697",
+          "text": "Restored apartment towers could flash their broken-down look briefly while loading.",
+          "report": 1341,
+          "state": "fixed",
+          "version": "v0.111.0"
+        },
+        {
+          "id": "F699",
+          "text": "Yard animals stayed put instead of wandering and snuffling around, and Stills lacked a countdown timer.",
+          "report": 1354,
+          "state": "fixed",
+          "version": "v0.111.0"
+        },
+        {
+          "id": "F702",
+          "text": "A neighbour mailbox could overlap a house facade, Group Hall paths could run past the door, and apartment doors could misalign with the floor.",
+          "report": 1368,
+          "state": "fixed",
+          "version": "v0.112.0"
+        },
+        {
+          "id": "F703",
+          "text": "A Butler package delivery could get stuck without a cancel option, and Butlers did not show when visitors left gifts.",
+          "report": 1373,
+          "state": "fixed",
+          "version": "v0.112.0"
+        },
+        {
+          "id": "F704",
+          "text": "In Group Halls and Libraries, the long table could draw behind a sitter and the globe could hover over the floor.",
+          "report": 1377,
+          "state": "fixed",
+          "version": "v0.112.0"
+        },
+        {
+          "id": "F705",
+          "text": "Firebog and Andra interior frames could leave a blank strip on the far right edge of a standard house.",
+          "report": 1388,
+          "state": "fixed",
+          "version": "v0.112.0"
+        },
+        {
+          "id": "F706",
+          "text": "The ceiling roof hatch stood out too boldly under wooden and glass greenhouse ceilings, and the stock apartment bulb, wire and switch could not be hidden.",
+          "report": 1382,
+          "state": "fixed",
+          "version": "v0.112.0"
+        },
+        {
+          "id": "F709",
+          "text": "Froughtful Villa Bog Apartments only decorated one pod at a time, doors could sit slightly off the floor seam, and interactive hitboxes could sit below the pod.",
+          "report": 1395,
+          "state": "fixed",
+          "version": "v0.112.0"
+        },
+        {
           "id": "G48",
           "text": "The name sign on a player tower and the lettering of its floor numbers have no free source, so they look different from Glitch.",
           "state": "lost"
@@ -3890,6 +3974,13 @@
           "report": 1309,
           "state": "fixed",
           "version": "v0.110.0"
+        },
+        {
+          "id": "F698",
+          "text": "On slower connections, street butterflies and chickens could snap away while interacting with them.",
+          "report": 1344,
+          "state": "fixed",
+          "version": "v0.111.0"
         }
       ]
     },
@@ -5179,6 +5270,13 @@
           "text": "On a phone, a Book's title in the Bookcase window was squeezed to one word a line.",
           "state": "fixed",
           "version": "v0.105.0"
+        },
+        {
+          "id": "F707",
+          "text": "Harvesting herb gardens on a phone and reading long Group Hall names in the top bar could clip or crowd the screen.",
+          "report": 1393,
+          "state": "fixed",
+          "version": "v0.112.0"
         }
       ]
     },
@@ -6208,6 +6306,13 @@
           "text": "The Buddies list opened near the bottom and shifted as people came and went.",
           "state": "fixed",
           "version": "v0.63.0"
+        },
+        {
+          "id": "F712",
+          "text": "Pending Group invitations did not highlight the menu icon, and a finished Glitchmas Tree still showed its project sign.",
+          "report": 1406,
+          "state": "fixed",
+          "version": "v0.112.0"
         }
       ]
     },
@@ -7685,6 +7790,13 @@
           "report": 1000,
           "state": "fixed",
           "version": "v0.109.0"
+        },
+        {
+          "id": "F711",
+          "text": "When a browser graphics probe fails at startup, the game now offers a direct switch to Simple graphics.",
+          "report": 1400,
+          "state": "fixed",
+          "version": "v0.112.0"
         }
       ]
     },
@@ -7756,6 +7868,13 @@
           "text": "The save cloud could say you were offline while the game was still trying to save.",
           "state": "fixed",
           "version": "v0.91.0"
+        },
+        {
+          "id": "F700",
+          "text": "Taking a bag out of storage could lose a recent save step, and dropped items online could snap to an older spot.",
+          "report": 1360,
+          "state": "fixed",
+          "version": "v0.112.0"
         }
       ]
     },
@@ -7860,6 +7979,12 @@
           "text": "There was no way to get a Bookcase.",
           "state": "fixed",
           "version": "v0.67.0"
+        },
+        {
+          "id": "F714",
+          "text": "Classic 2011 house cabinet styles rendered from 1x art instead of crisp 3x vectors.",
+          "state": "fixed",
+          "version": "v0.112.0"
         }
       ]
     },
