@@ -18,7 +18,7 @@
  * see the rows as the site keeps them (Neighbours.php homesSlice copies a piece's row whole).
  */
 
-import { lightFor } from './home-night.js?v=28a4a1b2';
+import { lightFor } from './home-night.js?v=8aad388c';
 import { fireplaceLit, isFireplace } from './home-fireplace.js?v=d9ea6272';
 
 /** The dimmer's steps, brightest first. */
@@ -41,6 +41,10 @@ export const UNDER_LIGHT_CLASSES = Object.freeze(['furniture_shelf', 'bag_furnit
 export const LIGHT_TEXT = Object.freeze({
   verb: 'Brightness',
   verbTip: 'Dim it or turn it off',
+  turnOn: 'Turn On',
+  turnOnTip: 'Switch this light back on',
+  turnOff: 'Turn Off',
+  turnOffTip: 'Switch this light off',
   pickerTitle: 'Brightness',
   roomOff: 'Turn all lights in this room off',
   roomOn: 'Turn all lights in this room on',
@@ -88,6 +92,17 @@ export function ownLightOf(row) {
 /** PURE: has this placed piece a light the switch works on (its own, or its under-shelf light)? */
 export function isSwitchable(row) {
   return Boolean(ownLightOf(row)) || hasUnderLight(row);
+}
+
+/** PURE (#1356 / I500): is this placed piece a lamp/lantern (has its own light and is not a fireplace)? */
+export function isLampFurniture(row) {
+  return Boolean(row && !isFireplace(row) && ownLightOf(row));
+}
+
+/** Toggle a light piece on/off (Off -> Full, any lit level -> Off). Returns whether it changed. */
+export function togglePieceLight(row) {
+  if (!row || !isSwitchable(row)) return false;
+  return setPieceLight(row, pieceLightLevel(row) > 0 ? 0 : 1);
 }
 
 /** Set a piece's level on its row (Full drops the field). Returns whether it changed. */

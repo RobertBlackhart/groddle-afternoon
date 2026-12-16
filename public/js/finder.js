@@ -5,12 +5,32 @@
  * per-region counts, and Item Info card "Where to find it" summary. No DOM, no Pixi.
  */
 
+import { getGameDayKey } from './game-day.js?v=3dd2317b';
 import { closedNow, routeDistances, streetGraph } from './street-graph.js?v=ff2ae4b9';
-import { testerLabAllowed } from './tester-lab.js?v=af7086e0';
+import { testerLabAllowed } from './tester-lab.js?v=1151fc06';
 
 export const FINDER_FEATURE_ID = 'resource-finder';
 export const FINDER_FLAG_KEY = 'groddle_lab_finder_flag';
+export const FINDER_HARVEST_KEY = 'groddle_finder_harvests_v1';
 export const FINDER_DATA_URL = 'assets/content/finder.json';
+
+export const FINDER_KIND_ORDER = Object.freeze([
+  'Rocks',
+  'Trees and plants',
+  'Things to harvest',
+  'Animals',
+  'Gardens',
+  'Shrines',
+  'Vendors',
+]);
+
+export const FINDER_HARVESTABLE_KINDS = Object.freeze([
+  'Rocks',
+  'Trees and plants',
+  'Things to harvest',
+  'Animals',
+  'Gardens',
+]);
 
 export const FINDER_COMMON_IDS = Object.freeze([
   'rock_metal_1',
@@ -31,6 +51,8 @@ export const FINDER_TEXT = Object.freeze({
   openOnly: 'Open only',
   here: 'Here',
   nearestTag: 'NEAREST',
+  harvestedToday: 'Harvested today',
+  readyTag: 'Ready',
   setDest: 'Set as Destination',
   teleportHere: 'Teleport Here',
   getInfo: 'Get information',
@@ -128,26 +150,36 @@ function tokenMatch(queryTokens, targetNorm) {
   return true;
 }
 
+function kindRank(kind) {
+  const i = FINDER_KIND_ORDER.indexOf(kind);
+  return i >= 0 ? i : FINDER_KIND_ORDER.length;
+}
+
 /**
  * Search finder catalog for things, yielded items, and made-not-found recipes.
+ * Empty query returns all indexed resources grouped by kind and sorted by name.
+ * Typed queries deduplicate exact item+thing matches so each resource appears at most once.
  * Returns { hits: Array, didYouMean: Thing|null }.
  */
-export function searchFinder(catalog, rawQuery, { limit = 6 } = {}) {
+export function searchFinder(catalog, rawQuery, { limit } = {}) {
   if (!catalog || !Array.isArray(catalog.things)) return { hits: [], didYouMean: null };
   const q = norm(rawQuery);
   const byId = new Map(catalog.things.map((t) => [t.id, t]));
 
   if (!q) {
-    const starter = FINDER_COMMON_IDS
-      .map((id) => byId.get(id))
-      .filter((t) => t && t.streets.length > 0)
+    const all = catalog.things
+      .filter((t) => t && t.streets?.length > 0)
+      .slice()
+      .sort((a, b) => kindRank(a.kind) - kindRank(b.kind) || (a.name || '').localeCompare(b.name || ''))
       .map((t) => ({ type: 'thing', id: t.id, thing: t, score: 100 }));
-    return { hits: starter.slice(0, limit), didYouMean: null };
+    const cap = Number.isFinite(limit) && limit > 0 ? limit : all.length;
+    return { hits: all.slice(0, cap), didYouMean: null };
   }
 
+  const maxHits = Number.isFinite(limit) && limit > 0 ? limit : 60;
   const tokens = q.split(' ').filter(Boolean);
   const scored = [];
-  const seenThing = new Set();
+  const byThingIdx = new Map();
 
   // 1. Direct thing matches (exact name, prefix, substring, keyword)
   for (const t of catalog.things) {
@@ -161,31 +193,43 @@ export function searchFinder(catalog, rawQuery, { limit = 6 } = {}) {
     else if (nName.includes(q) || nPlural.includes(q)) score = 700;
     else if (tokens.every((tk) => nWords.includes(tk))) score = 520;
     if (score > 0) {
-      seenThing.add(t.id);
+      byThingIdx.set(t.id, scored.length);
       scored.push({ type: 'thing', id: t.id, thing: t, score });
     }
   }
 
   // 2. Yielded item matches ("Chunk of Metal Rock", "Plank", "Meat", "Pick")
+  // Deduplicate against direct thing matches so exact item+thing pairs never appear twice.
   for (const [cls, info] of Object.entries(catalog.items || {})) {
     const nItem = norm(`${info.name} ${cls.replace(/_/g, ' ')}`);
+    const nItemName = norm(info.name);
     let score = 0;
-    if (norm(info.name) === q) score = 760;
-    else if (norm(info.name).startsWith(q)) score = 640;
+    if (nItemName === q) score = 760;
+    else if (nItemName.startsWith(q)) score = 640;
     else if (tokens.every((tk) => nItem.includes(tk))) score = 480;
     if (score <= 0) continue;
     const primaryId = (info.sources || []).find((sid) => byId.has(sid) && byId.get(sid).streets.length > 0);
     if (!primaryId) continue;
     const thing = byId.get(primaryId);
-    if (seenThing.has(primaryId) && score < 750) continue;
-    scored.push({
+    const hit = {
       type: 'item',
       id: cls,
       itemName: info.name,
       icon: info.icon || thing.icon,
       thing,
       score,
-    });
+    };
+    if (byThingIdx.has(primaryId)) {
+      const idx = byThingIdx.get(primaryId);
+      const existing = scored[idx];
+      const sameName = nItemName === norm(thing.name) || nItemName === norm(thing.plural);
+      if (!sameName && score > existing.score) {
+        scored[idx] = hit;
+      }
+      continue;
+    }
+    byThingIdx.set(primaryId, scored.length);
+    scored.push(hit);
   }
 
   // 3. Made-not-found matches ("Plain Metal Ingot", "Tin", "Board", etc.)
@@ -209,7 +253,7 @@ export function searchFinder(catalog, rawQuery, { limit = 6 } = {}) {
   }
 
   scored.sort((a, b) => b.score - a.score || (a.thing?.name || '').localeCompare(b.thing?.name || ''));
-  const hits = scored.slice(0, limit);
+  const hits = scored.slice(0, maxHits);
 
   // Fuzzy "Did you mean?" when exact/substring returned nothing
   let didYouMean = null;
@@ -223,6 +267,98 @@ export function searchFinder(catalog, rawQuery, { limit = 6 } = {}) {
     }
   }
   return { hits, didYouMean };
+}
+
+/* ------------------------------------------------------------------ */
+/* I511: Per-Street Daily Harvest Status ("Harvested today / Ready")  */
+/* ------------------------------------------------------------------ */
+
+const ORE_TO_ROCK = Object.freeze({
+  metal_rock: 'rock_metal_1',
+  beryl: 'rock_beryl_1',
+  dullite: 'rock_dullite_1',
+  sparkly: 'rock_sparkly_1',
+});
+
+export function isHarvestableFinderThing(thing) {
+  return Boolean(thing && FINDER_HARVESTABLE_KINDS.includes(thing.kind));
+}
+
+/**
+ * Map a game achievement/verb event counter (feature-host onEvent) to a Resource Finder thingId,
+ * or null if the counter is not a street resource harvest.
+ */
+export function finderThingFromEvent(counter) {
+  const c = String(counter || '').trim();
+  if (!c) return null;
+  // Mining
+  const mined = /^nodes_mined:([a-z0-9_]+)$/.exec(c);
+  if (mined && ORE_TO_ROCK[mined[1]]) return ORE_TO_ROCK[mined[1]];
+  const rockVerb = /^(rock_(?:metal|beryl|dullite|sparkly))_\d+:mine$/.exec(c);
+  if (rockVerb) return `${rockVerb[1]}_1`;
+  // Trants & trees
+  const trant = /^trants_harvested:(trant_(?:fruit|bean|bubble|egg|gas|spice))$/.exec(c);
+  if (trant) return trant[1];
+  const trantVerb = /^(trant_(?:fruit|bean|bubble|egg|gas|spice)):harvest$/.exec(c);
+  if (trantVerb) return trantVerb[1];
+  if (c === 'completed_harvest:wood_tree' || c === 'wood_tree:harvest') return 'wood_tree';
+  if (c === 'paper_tree:harvest') return 'paper_tree';
+  // Resource nodes
+  if (c === 'dirt_pile:dig') return 'dirt_pile';
+  if (c === 'dust_trap:rummage') return 'dust_trap';
+  if (c === 'peat_1:harvest' || c === 'peat_1:dig') return 'peat_1';
+  if (c === 'mortar_barnacle:scrape') return 'mortar_barnacle';
+  if (c === 'jellisac:scoop') return 'jellisac';
+  if (c === 'ice_knob:scrape' || c === 'ice:ice_received') return 'ice_knob';
+  // Animals
+  if (c === 'npc_piggy:nibble') return 'npc_piggy';
+  if (c === 'npc_chicken:squeeze' || c === 'chicken:squoze') return 'npc_chicken';
+  if (c === 'npc_butterfly:milk') return 'npc_butterfly';
+  if (c === 'npc_batterfly:feed' || c === 'guano:pickup') return 'npc_batterfly';
+  if (c === 'npc_firefly:catch' || c === 'npc_firefly:whistle' || c === 'firefly:catch') return 'npc_firefly';
+  if (c === 'npc_salmon:catch' || c === 'salmon:catch') return 'npc_salmon';
+  if (c === 'npc_sloth:knock' || c === 'npc_sloth:feed' || c === 'snail:pickup') return 'npc_sloth';
+  // Community Gardens
+  if (c.startsWith('garden_harvest:') || c.startsWith('herb_harvest:') || c === 'garden_plot:harvest') return 'community_garden';
+  return null;
+}
+
+export function loadFinderHarvests(now = Date.now(), storage = globalThis.localStorage) {
+  const day = getGameDayKey(now);
+  try {
+    const raw = storage?.getItem?.(FINDER_HARVEST_KEY);
+    if (!raw) return { day, streets: {} };
+    const parsed = JSON.parse(raw);
+    if (!parsed || parsed.day !== day || typeof parsed.streets !== 'object' || !parsed.streets) {
+      return { day, streets: {} };
+    }
+    return { day, streets: parsed.streets };
+  } catch {
+    return { day, streets: {} };
+  }
+}
+
+export function recordFinderHarvest(tsid, thingId, { now = Date.now(), storage = globalThis.localStorage } = {}) {
+  const street = G(tsid);
+  const tid = String(thingId || '').trim();
+  const state = loadFinderHarvests(now, storage);
+  if (!street || !tid) return state;
+  if (!state.streets[street] || typeof state.streets[street] !== 'object') {
+    state.streets[street] = {};
+  }
+  state.streets[street][tid] = Number(now) || Date.now();
+  try {
+    storage?.setItem?.(FINDER_HARVEST_KEY, JSON.stringify(state));
+  } catch { /* ignore storage errors */ }
+  return state;
+}
+
+export function streetHarvestStatus(harvests, tsid, thingId, { now = Date.now() } = {}) {
+  const street = G(tsid);
+  const tid = String(thingId || '').trim();
+  if (!street || !tid || !harvests) return 'ready';
+  if (harvests.day !== getGameDayKey(now)) return 'ready';
+  return Number(harvests.streets?.[street]?.[tid]) > 0 ? 'harvested' : 'ready';
 }
 
 /* ------------------------------------------------------------------ */
@@ -245,11 +381,15 @@ export function rankFinderStreets(catalog, thingId, {
   hubNames = null,
   boardForStreet = null,
   visitedFn = null,
+  harvests = null,
+  harvestedFn = null,
+  now = Date.now(),
 } = {}) {
   const thing = catalog?.things?.find((t) => t.id === thingId) || null;
   if (!thing) {
     return { thing: null, open: [], building: [], unreachable: [], byHub: {}, totalStreets: 0, totalRegions: 0, nearest: null };
   }
+  const trackHarvest = isHarvestableFinderThing(thing);
 
   const from = G(fromTsid);
   const effectiveGraph = graph && closedStreets != null ? streetGraph(graph, { closed: closedStreets }) : graph;
@@ -277,13 +417,18 @@ export function rankFinderStreets(catalog, thingId, {
     byHub[hubId].total += 1;
 
     const visited = typeof visitedFn === 'function' ? Boolean(visitedFn(tsid)) : false;
+    const harvestStatus = trackHarvest
+      ? (typeof harvestedFn === 'function'
+        ? (harvestedFn(tsid, thing.id) ? 'harvested' : 'ready')
+        : (harvests ? streetHarvestStatus(harvests, tsid, thing.id, { now }) : 'ready'))
+      : null;
     const isHere = Boolean(from && tsid === from);
     const dOpen = isHere ? 0 : (openDist.has(tsid) ? openDist.get(tsid) : null);
     const dAll = isHere ? 0 : (allDist.has(tsid) ? allDist.get(tsid) : null);
 
     if (dOpen !== null && !closed.has(tsid)) {
       byHub[hubId].open += 1;
-      open.push({ tsid, label, hubId, hubName, count, hops: dOpen, here: isHere, visited, status: 'open' });
+      open.push({ tsid, label, hubId, hubName, count, hops: dOpen, here: isHere, visited, harvestStatus, status: 'open' });
     } else if (dAll !== null || closed.has(tsid)) {
       byHub[hubId].building += 1;
       const board = typeof boardForStreet === 'function' ? boardForStreet(tsid) : null;
@@ -296,13 +441,14 @@ export function rankFinderStreets(catalog, thingId, {
         hops: dAll,
         here: false,
         visited,
+        harvestStatus,
         status: 'building',
         boardTsid: board?.boardTsid || null,
         boardLabel: board?.boardLabel || '',
         blockerLabel: board?.blockerLabel || (closed.has(tsid) ? label : ''),
       });
     } else {
-      unreachable.push({ tsid, label, hubId, hubName, count, hops: null, here: false, visited, status: 'unreachable' });
+      unreachable.push({ tsid, label, hubId, hubName, count, hops: null, here: false, visited, harvestStatus, status: 'unreachable' });
     }
   }
 

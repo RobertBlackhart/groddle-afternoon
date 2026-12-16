@@ -372,7 +372,74 @@ export const HALL_GOALS_TEXT = Object.freeze({
   seedHelpers: 'Tended by',
   groupCard: "This week's request",
   groupSeed: 'Mystery seed',
+  // #1357: Member Notes on the Group Hall Bulletin Board.
+  bulletinTitle: 'Group Bulletin Board',
+  noActiveRequest: "No Giant's Request is active right now. Check back next week, or leave a note for your group below.",
+  notesHeading: 'Member Notes',
+  notesEmpty: 'No member notes pinned yet. Post a quick hello, event reminder, or supply request for your group.',
+  notesPlaceholder: 'Write a short note for your group...',
+  notesPost: 'Post note',
+  notesDelete: 'Delete',
+  notesPosted: 'Note pinned to the bulletin board.',
+  notesDeleted: 'Note removed from the bulletin board.',
+  notesFull: 'The bulletin board is full (20 notes). Remove an older note first.',
+  notesEmptyError: 'Write a short note before posting it.',
+  notesFailed: "Couldn't reach the bulletin board right now. Try again in a moment.",
+  notesCount: (n, max) => `${n} of ${max} notes`,
 });
+
+/** #1357: limits and pure helpers for Member Notes on the Group Hall Bulletin Board. */
+export const HALL_BOARD_NOTES_MAX = 20;
+export const HALL_BOARD_NOTE_MAX_CHARS = 280;
+
+/** PURE: clean a member bulletin note body (strip tags/controls, collapse extra blanks, cap length). */
+export function cleanHallBoardNote(raw) {
+  const s = String(raw ?? '')
+    .replace(/[<>]/g, '')
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, ' ')
+    .replace(/\r\n?/g, '\n')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  return Array.from(s).slice(0, HALL_BOARD_NOTE_MAX_CHARS).join('').trim();
+}
+
+/** PURE: normalize a site or demo board-notes payload. */
+export function normalizeHallBoardNotes(data = {}) {
+  const raw = Array.isArray(data?.notes) ? data.notes : Array.isArray(data) ? data : [];
+  const notes = raw
+    .map((n) => {
+      const id = Math.floor(Number(n?.id) || 0);
+      const body = cleanHallBoardNote(n?.body);
+      if (!(id > 0) || !body) return null;
+      const aid = Math.floor(Number(n?.author?.id) || 0);
+      const author = { id: aid, name: String(n?.author?.name || 'Someone').slice(0, 40) };
+      return {
+        id,
+        body,
+        author,
+        at: String(n?.at || ''),
+        canDelete: n?.canDelete === true,
+      };
+    })
+    .filter(Boolean)
+    .slice(0, HALL_BOARD_NOTES_MAX);
+  return {
+    notes,
+    max: Math.max(1, Math.floor(Number(data?.max) || HALL_BOARD_NOTES_MAX)),
+    maxChars: Math.max(1, Math.floor(Number(data?.maxChars) || HALL_BOARD_NOTE_MAX_CHARS)),
+    canPost: data?.canPost !== false,
+  };
+}
+
+/** PURE: whether player `meId` (with optional `lead` officer/admin role) can remove `note`. */
+export function canDeleteHallBoardNote(note, meId, lead = false) {
+  if (!note) return false;
+  if (note.canDelete === true) return true;
+  if (lead === true) return true;
+  const me = Math.floor(Number(meId) || 0);
+  return me > 0 && Math.floor(Number(note.author?.id) || 0) === me;
+}
 
 const stageWord = (stage) => ({ 1: 'a little sprout', 2: 'a sapling', 3: 'a young tree', 4: 'ready to harvest' })[stage] || 'planted';
 

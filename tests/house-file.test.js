@@ -25,13 +25,13 @@ import {
   parseHouseFileText,
   resolveHouseFileUrl,
   validateHouseFile,
-} from '../public/js/house-file.js?v=1a2ee58b';
-import { applyHouse, bootHouseFile, houseFileRequest } from '../public/js/house-file-loader.js?v=029bc82f';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=9059c6ca';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=7d5ea042';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=30badbf3';
+} from '../public/js/house-file.js?v=bb369662';
+import { applyHouse, bootHouseFile, houseFileRequest } from '../public/js/house-file-loader.js?v=e6027605';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=7eca570d';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=c89987ca';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=96c12ecb';
 import { createHomeState, imagineHome } from '../public/js/homes.js?v=2186f809';
-import { normalizeDroppedItemState, setDownStack } from '../public/js/world-items.js?v=a70209f5';
+import { normalizeDroppedItemState, setDownStack } from '../public/js/world-items.js?v=b4448608';
 
 const root = join(import.meta.dirname, '..', 'public');
 const read = (p) => readFileSync(join(root, p), 'utf8');

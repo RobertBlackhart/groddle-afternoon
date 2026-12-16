@@ -19,7 +19,7 @@
  */
 
 import { ITEM_CATALOG } from '../inventory.js?v=222eac99';
-import { IM_PREFIX } from '../player-im.js?v=574e69e4';
+import { IM_PREFIX } from '../player-im.js?v=03d21285';
 import {
   GAME_LINK_TEXT,
   expandChatLinks,

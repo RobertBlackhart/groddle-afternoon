@@ -22,13 +22,13 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 
 import { Display, chain, fakePixi } from './fake-scene.js';
-import { HALL_FURNITURE_DECOR } from '../public/js/group-hall-furniture.js?v=1147f4ee';
-import { hallRoomDecor, hallRoomTsid } from '../public/js/group-hall-social.js?v=b31f6759';
-import { createHomeDecorState, furnitureDepthFront, furniturePlatforms, hasDynamicFurnitureDepth, moveFurniture, placeFurniture, restY } from '../public/js/home-decor.js?v=5042d44c';
-import { applyUpgrade } from '../public/js/furniture-upgrades.js?v=3984e060';
-import { isTableClass, seatFor, tableInFrontOfSeat, tablesInFrontOfSeat } from '../public/js/sit-lie.js?v=93938a5d';
-import { hallRoomScene } from '../public/js/features/homes-feature.js?v=9059c6ca';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=5f61f542';
+import { HALL_FURNITURE_DECOR } from '../public/js/group-hall-furniture.js?v=b729949d';
+import { hallRoomDecor, hallRoomTsid } from '../public/js/group-hall-social.js?v=43b52c2a';
+import { createHomeDecorState, furnitureDepthFront, furniturePlatforms, hasDynamicFurnitureDepth, moveFurniture, placeFurniture, restY } from '../public/js/home-decor.js?v=03f03a1c';
+import { applyUpgrade } from '../public/js/furniture-upgrades.js?v=16c1ac5f';
+import { isTableClass, seatFor, tableInFrontOfSeat, tablesInFrontOfSeat } from '../public/js/sit-lie.js?v=b4de8799';
+import { hallRoomScene } from '../public/js/features/homes-feature.js?v=7eca570d';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=7f7cbdfc';
 
 describe('#1377 pure: table-in-front-of-seat detection (js/sit-lie.js)', () => {
   it('recognizes Hall Table, Reading Table, and standard floor tables (not tabletop items)', () => {

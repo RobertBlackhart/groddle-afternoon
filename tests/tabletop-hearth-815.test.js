@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   INTERIOR, PLACED_NORMALLY, PLACED_NORMALLY_ON_WALL_SHELVES, createHomeDecorState, placeFurniture, restLines, snapPlacement,
-} from '../public/js/home-decor.js?v=5042d44c';
+} from '../public/js/home-decor.js?v=03f03a1c';
 
 const FLOOR = INTERIOR.floorY;
 
@@ -20,8 +20,8 @@ function fireplace(style) {
 }
 
 describe('#815 a Tabletop Decoration or Table Lamp goes where the pointer is', () => {
-  it('the tag list is GSJS furniture_placed_normally', () => {
-    assert.deepEqual([...PLACED_NORMALLY], ['furniture_tabledeco', 'furniture_tablelamp']);
+  it('the tag list is GSJS furniture_placed_normally plus Library Reading Lamp', () => {
+    assert.deepEqual([...PLACED_NORMALLY], ['furniture_tabledeco', 'furniture_tablelamp', 'library_furniture_lamp']);
   });
 
   for (const style of ['', '413']) {

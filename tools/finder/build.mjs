@@ -52,7 +52,7 @@ const NATURAL_DEFS = [
   { id: 'dust_trap', kind: 'Things to harvest', name: 'Dust Trap', plural: 'Dust Traps', unit: 'trap', units: 'traps', verb: 'Rummage it', words: 'dust trap rummage keys', icon: firstIcon('assets/sprites/icons/bunch_of_red_grapes@3x.webp', 'assets/sprites/icons/earth@3x.webp'), gives: [] },
   { id: 'peat_1', kind: 'Things to harvest', name: 'Peat Bog', plural: 'Peat Bogs', unit: 'bog', units: 'bogs', verb: 'Harvest it', words: 'peat bog shovel dig fuel', icon: firstIcon('assets/sprites/icons/peat@3x.webp'), gives: [{ id: 'peat', name: 'Block of Peat' }] },
   { id: 'mortar_barnacle', kind: 'Things to harvest', name: 'Mortar Barnacle', plural: 'Mortar Barnacles', unit: 'barnacle', units: 'barnacles', verb: 'Scrape it', words: 'barnacle mortar scrape scraper', icon: firstIcon('assets/sprites/icons/barnacle@3x.webp'), gives: [{ id: 'barnacle', name: 'Barnacle' }] },
-  { id: 'jellisac', kind: 'Things to harvest', name: 'Jellisac Growth', plural: 'Jellisac Growths', unit: 'growth', units: 'growths', verb: 'Scoop it', words: 'jellisac clump scoop', icon: firstIcon('assets/sprites/icons/jellisac_mound@3x.webp', 'assets/sprites/icons/earth@3x.webp'), gives: [{ id: 'jellisac_mound', name: 'Jellisac Clump' }] },
+  { id: 'jellisac', kind: 'Things to harvest', name: 'Jellisac Growth', plural: 'Jellisac Growths', unit: 'growth', units: 'growths', verb: 'Scoop it', words: 'jellisac clump scoop', icon: firstIcon('assets/sprites/icons/jellisac_clump@3x.webp', 'assets/sprites/icons/jellisac_mound@3x.webp', 'assets/sprites/icons/earth@3x.webp'), gives: [{ id: 'jellisac_clump', name: 'Clump of Jellisac' }] },
   { id: 'ice_knob', kind: 'Things to harvest', name: 'Ice Nubbin', plural: 'Ice Nubbins', unit: 'nubbin', units: 'nubbins', verb: 'Scrape it', words: 'ice nubbin scrape cold snow', icon: firstIcon('assets/sprites/icons/ice@3x.webp'), gives: [{ id: 'ice', name: 'Ice' }] },
 
   // Animals
@@ -102,7 +102,8 @@ for (const [tsid, meta] of Object.entries(streetIndex.streets || {})) {
   for (const [c, n] of Object.entries(pop.resourceCounts || {})) addSpot(c, tsid, n);
   if (pop.piggies > 0) addSpot('npc_piggy', tsid, pop.piggies);
   if (pop.chickens > 0) addSpot('npc_chicken', tsid, pop.chickens);
-  if (pop.butterflies > 0) addSpot('npc_butterfly', tsid, pop.butterflies);
+  const butterflies = (pop.flyingButterflies || 0) + (pop.butterflies || 0);
+  if (butterflies > 0) addSpot('npc_butterfly', tsid, butterflies);
   const bat = Number(entry.counts?.npc_batterfly || 0);
   if (bat > 0) addSpot('npc_batterfly', tsid, Math.min(bat, 4));
   if (pop.gardens > 0) addSpot('community_garden', tsid, pop.gardens);

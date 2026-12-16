@@ -14,10 +14,10 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PACK_COPY, roomFor } from '../public/js/pack-slots.js?v=89cbfd4d';
-import { getVerbsFor } from '../public/content.js?v=727a824f';
+import { PACK_COPY, roomFor } from '../public/js/pack-slots.js?v=15dbf226';
+import { getVerbsFor } from '../public/content.js?v=1d6d4bc3';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3c169f41';
-import { itemVerbsMoreFeature, disperseGroundElements } from '../public/js/features/item-verbs-more-feature.js?v=37670acb';
+import { itemVerbsMoreFeature, disperseGroundElements } from '../public/js/features/item-verbs-more-feature.js?v=4992598b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(root, '../glitch-GameServerJS');

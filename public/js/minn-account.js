@@ -657,6 +657,19 @@ export function createMinnAccount(opts = {}) {
       return buddyCall('Giving that title', `hall-charter/${encodeURIComponent(String(job))}/titles/${Number(user)}`, { method: 'PUT', body: { title } });
     },
 
+    /** #1357: Member Notes on a Group Hall Bulletin Board (HallSocial.php). */
+    async hallBoardNotes(groupId) {
+      return buddyCall('Reading bulletin board notes', `halls/${Number(groupId)}/notes`);
+    },
+
+    async postHallBoardNote(groupId, body = '') {
+      return buddyCall('Posting bulletin board note', `halls/${Number(groupId)}/notes`, { method: 'POST', body: { body } });
+    },
+
+    async deleteHallBoardNote(groupId, noteId) {
+      return buddyCall('Removing bulletin board note', `halls/${Number(groupId)}/notes/${Number(noteId)}`, { method: 'DELETE' });
+    },
+
     /**
      * Mail between players (register G478, groddle-afternoon-site/src/LedgerMail.php).
      * playerMail() { letters, sent, next, receipts, rules, now };

@@ -36,11 +36,11 @@
  *     pack), seasonTrophy, seasonPlaced.
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=d4132c4d';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=173e988a';
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=222eac99';
 import { getGameDayKey } from '../game-day.js?v=3dd2317b';
-import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=968192cc';
-import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=968192cc';
+import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=8db95ac1';
+import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=8db95ac1';
 import { setSeasonalRecipeCheck } from '../making.js?v=b384c559';
 import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=a93cc3f0';
 import { cardAwaitsWords } from '../copy-tags.js?v=65211884';
@@ -70,7 +70,7 @@ import {
   signedByMe,
 } from '../glitchmas-cards.js?v=9623e9d5';
 import { setCopyWait } from '../kept-with-you.js?v=62cbfd95';
-import { createMinnAccount } from '../minn-account.js?v=b167db87';
+import { createMinnAccount } from '../minn-account.js?v=072b56b0';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=ed5f7987';
 
 /*
@@ -112,11 +112,11 @@ import { indoorReason } from '../indoors.js?v=e4b274ba';
 import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBandCounts, wrapParticle } from '../world-particles.js?v=fe800e0e';
 import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=3e55bd4c';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { emblemCostFor } from '../shrines.js?v=dd0737d7';
+import { emblemCostFor } from '../shrines.js?v=0360b077';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=e6c257ae';
-import { payDrop } from './drops-feature.js?v=f95492b3';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=e2dd9321';
+import { payDrop } from './drops-feature.js?v=bac9ecf0';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=4a667aee';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {
@@ -144,6 +144,7 @@ import {
   carveCheck,
   carveOutcome,
   createSeasonState,
+  CRACKER_FORGET,
   CRACKER_READ,
   crackerNote,
   dailyEatLimit,
@@ -171,7 +172,7 @@ import {
   teachPhrase,
   yetiMailDue,
   yetiQuote,
-} from '../seasons.js?v=4b3efa31';
+} from '../seasons.js?v=400c1b61';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=62457266';
 import { playOverlay } from '../overlays.js?v=ca499a4a';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
@@ -1448,6 +1449,24 @@ function useUpNote(engine, cls, tag) {
   engine.save?.();
 }
 
+/** #1225 (I459): cleanly discard an unwanted Glitchmas cracker joke or fun fact without littering. */
+function forgetNote(engine, cls, copy = null) {
+  tendCopyWords(engine);
+  if (countItem(engine.inv, cls) < 1) return true;
+  if (hasCopies(engine)) {
+    const at = copyForVerb(engine.toolState, cls, copy);
+    if (at < 0) return true;
+    engine.query?.('packTakeUnit', cls, at, 1, engine);
+    takeToolCopy(engine.toolState, cls, { copy: at });
+  }
+  if (!removeItem(engine.inv, cls, 1)) return true;
+  const lines = CRACKER_FORGET[cls] || CRACKER_FORGET.glitchmas_cracker_joke;
+  const line = lines[Math.floor(sleepyRng() * lines.length) % lines.length];
+  say(engine, line);
+  engine.save?.();
+  return true;
+}
+
 /** Every Glitchmas Card copy's words, in pack order. */
 function cardTags(engine) {
   if (!hasCopies(engine) || countItem(engine.inv, CARD_CLASS) <= 0) return [];
@@ -2170,6 +2189,14 @@ export const seasonsFeature = {
       else rows.push({ id: 'read', label: 'Read', enabled: true, tooltip: CARD_TEXT.readTip, primary: true });
     } else if (classTsid === 'glitchmas_cracker_joke' || classTsid === 'glitchmas_cracker_factoid') {
       rows.push({ id: 'read', label: 'Read', enabled: true, tooltip: 'Read it', primary: true });
+      rows.push({
+        id: 'forget',
+        label: 'Forget This One',
+        enabled: true,
+        tooltip: classTsid === 'glitchmas_cracker_joke'
+          ? 'Discard this joke without dropping it on the street.'
+          : 'Discard this fun fact without dropping it on the street.',
+      });
     } else if (classTsid === 'glitchmas_present') {
       rows.push({ id: 'unwrap', label: 'Unwrap', enabled: true, tooltip: 'I wonder what it is! I wonder what it is!', primary: true });
     } else if (YETI_DOLLS.includes(classTsid)) {
@@ -2215,6 +2242,7 @@ export const seasonsFeature = {
     if (classTsid === 'glitchmas_cracker') return verbId === 'stop_waiting' ? stopWaiting(engine) : pullCracker(engine);
     if (classTsid === 'glitchmas_card') return verbId === 'sign' ? signCard(engine, copy) : readCard(engine, copy);
     if (verbId === 'read' && /^glitchmas_cracker_(joke|factoid)$/.test(classTsid)) return readNote(engine, classTsid, opts?.copy);
+    if (verbId === 'forget' && /^glitchmas_cracker_(joke|factoid)$/.test(classTsid)) return forgetNote(engine, classTsid, opts?.copy);
     if (classTsid === 'glitchmas_present' && verbId === 'unwrap') {
       if (countItem(engine.inv, 'glitchmas_present') < 1) return true;
       removeItem(engine.inv, 'glitchmas_present', 1);

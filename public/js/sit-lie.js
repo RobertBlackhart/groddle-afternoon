@@ -32,7 +32,7 @@
  * Sit again (the menu's Sit row, /sit) faces the Glitch the other way on the same spot, no getting
  * up (turnedSeat); the seat keeps the new facing. Lying down and napping keep their way round.
  */
-import { FURNITURE_HOLDERS, furnitureDef, furnitureHolderOf, furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=5042d44c';
+import { FURNITURE_HOLDERS, furnitureDef, furnitureHolderOf, furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=03f03a1c';
 import { POSE_STATES } from './avatar-anims.js?v=ac225e19';
 import { DECO_SEATS } from './deco-seats.js?v=e0c4b37e';
 
@@ -431,7 +431,8 @@ export function tableInFrontOfSeat(table, seat, { seatedX = null, x0 = 0, padX =
   if (tRank !== sRank) return tRank > sRank;
   const ty = Number(table.y);
   const sy = Number(seat.y);
-  if (Number.isFinite(ty) && Number.isFinite(sy) && ty !== sy) return ty > sy;
+  // Small foot-offset differences (<= 4 px) on the same plat defer to z-order so Send Back / Bring Forward works.
+  if (Number.isFinite(ty) && Number.isFinite(sy) && Math.abs(ty - sy) > 4) return ty > sy;
   const dz = (Number(table.z) || 0) - (Number(seat.z) || 0);
   if (dz !== 0) return dz > 0;
   return (Number(table.id) || 0) > (Number(seat.id) || 0);

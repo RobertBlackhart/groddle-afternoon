@@ -30,8 +30,8 @@ import {
   restLines,
   styleHoldsItems,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=5042d44c';
-import { applyUpgrade } from '../public/js/furniture-upgrades.js?v=3984e060';
+} from '../public/js/home-decor.js?v=03f03a1c';
+import { applyUpgrade } from '../public/js/furniture-upgrades.js?v=16c1ac5f';
 
 const FLOOR = INTERIOR.floorY;
 const BLOCKO_IDS = ['373', '374', '375', '376', '377', '378'];
@@ -64,7 +64,7 @@ describe('#1362: front-depth visibility for PLACED_NORMALLY and standable front 
     const lamp = placeFurniture(st, {}, 'furniture_tablelamp', { x: 640, y: platLineY('front') }).item;
     assert.equal(lamp.plat, 'front');
     assert.equal(furnitureDrawsInFront(lamp), false, 'tablelamp on front plat stays behind avatar');
-    assert.deepEqual([...PLACED_NORMALLY], ['furniture_tabledeco', 'furniture_tablelamp']);
+    assert.deepEqual([...PLACED_NORMALLY], ['furniture_tabledeco', 'furniture_tablelamp', 'library_furniture_lamp']);
   });
 
   it('standable special furniture on the front plat (e.g. Fish Tank) dynamically switches behind the avatar when standing on its top plat', () => {

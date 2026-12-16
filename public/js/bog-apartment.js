@@ -139,6 +139,7 @@ const STYLES = Object.freeze({
     x0: 400, // centers 7-segment placement span (room 150..900 -> world 550..1300) cleanly on right pod
     y0: 496 - INTERIOR_FLOOR_Y, // -124
     cellarLadderX: 340,
+    cellarTopY: 540,
     cellarMask: Object.freeze({ x: 68, y: 470, w: 1304, h: 490, r: 58 }),
     pods: Object.freeze([
       Object.freeze({
@@ -176,7 +177,7 @@ const STYLES = Object.freeze({
     door: Object.freeze({ sprite: 'door_asset_interior1', x: 925, y: 494, w: 124, h: 180 }),
     wallSwitch: Object.freeze({ x: 1074, y: 414, w: 36, h: 56 }),
     lanterns: Object.freeze([
-      Object.freeze({ id: 'right', sprite: 'lantern', x: 1164, y: 312, w: 40, h: 82, bulbY: 292 }),
+      Object.freeze({ id: 'right', sprite: 'lantern', x: 1164, y: 312, w: 40, h: 82, bulbY: 336 }),
     ]),
     ladders: Object.freeze([
       Object.freeze({
@@ -236,6 +237,7 @@ const STYLES = Object.freeze({
     ]),
     ceilings: Object.freeze([
       Object.freeze({ id: 'bog-twin-left-ceil', x1: 190, y1: 156, x2: 538, y2: 156, pc_perm: 1, item_perm: 0 }),
+      Object.freeze({ id: 'bog-twin-mid-ceil', x1: 538, y1: 156, x2: 586, y2: 176, pc_perm: 1, item_perm: 0 }),
       Object.freeze({ id: 'bog-twin-right-ceil', x1: 586, y1: 176, x2: 1266, y2: 176, pc_perm: 1, item_perm: 0 }),
     ]),
     walls: Object.freeze([
@@ -260,7 +262,8 @@ const STYLES = Object.freeze({
     arriveX: 460,
     x0: -85, // centers 7-segment placement span (room 150..900 -> world 65..815) cleanly on lower pod
     y0: 612 - INTERIOR_FLOOR_Y, // -8
-    cellarLadderX: 700,
+    cellarLadderX: 680,
+    cellarTopY: 640,
     cellarMask: Object.freeze({ x: 68, y: 318, w: 1304, h: 642, r: 58 }),
     pods: Object.freeze([
       Object.freeze({
@@ -296,37 +299,39 @@ const STYLES = Object.freeze({
     door: Object.freeze({ sprite: 'door_asset_interior1', x: 460, y: 608, w: 124, h: 178 }),
     wallSwitch: Object.freeze({ x: 562, y: 526, w: 36, h: 56 }),
     lanterns: Object.freeze([
-      Object.freeze({ id: 'upper', sprite: 'lantern', x: 312, y: 146, w: 38, h: 78, bulbY: 128 }),
-      Object.freeze({ id: 'lower', sprite: 'lantern', x: 342, y: 466, w: 38, h: 78, bulbY: 446 }),
+      Object.freeze({ id: 'upper', sprite: 'lantern', x: 312, y: 146, w: 38, h: 78, bulbY: 169 }),
+      Object.freeze({ id: 'lower', sprite: 'lantern', x: 342, y: 466, w: 38, h: 78, bulbY: 489 }),
     ]),
+    // #1375: single straight climbable ladder column at x = 680 spanning upper pod (294) -> lower pod (612) -> cellar (855)
+    // with floor-hole masks on both pod floors so climbing never splits across an x-offset and clears starter garden (rx=540).
     ladders: Object.freeze([
       Object.freeze({
-        id: 'bog-stacked-ladder-upper',
-        x: 670,
+        id: 'bog-stacked-ladder',
+        x: 680,
         yTop: 294,
-        yBot: 612,
-        w: 58,
-        holeBack: Object.freeze({ sprite: 'ladder_int_hole_back', x: 670, y: 298, w: 112, h: 28 }),
-        holeCover: Object.freeze({ sprite: 'ladder_int_hole_cover', x: 670, y: 326, w: 116, h: 52 }),
-        holeApron: Object.freeze({ x: 628, y: 318, w: 84, h: 34 }),
-        segments: Object.freeze([
-          Object.freeze({ sprite: 'ladder_interior_2steps', x: 670, y: 320, w: 58, h: 78 }),
-          Object.freeze({ sprite: 'ladder_interior_4steps', x: 670, y: 472, w: 58, h: 158 }),
-          Object.freeze({ sprite: 'ladder_interior_4steps', x: 670, y: 616, w: 58, h: 158 }),
-        ]),
-      }),
-      Object.freeze({
-        id: 'bog-stacked-ladder-lower',
-        x: 700,
-        yTop: 612,
         yBot: CELLAR_FLOOR_Y,
         w: 58,
-        holeBack: Object.freeze({ sprite: 'ladder_int_hole_back', x: 700, y: 616, w: 112, h: 28 }),
-        holeCover: Object.freeze({ sprite: 'ladder_int_hole_cover', x: 700, y: 644, w: 116, h: 52 }),
-        holeApron: Object.freeze({ x: 658, y: 636, w: 84, h: 34 }),
+        holeBack: Object.freeze({ sprite: 'ladder_int_hole_back', x: 680, y: 298, w: 112, h: 28 }),
+        holeCover: Object.freeze({ sprite: 'ladder_int_hole_cover', x: 680, y: 326, w: 116, h: 52 }),
+        holeApron: Object.freeze({ x: 638, y: 318, w: 84, h: 34 }),
+        holes: Object.freeze([
+          Object.freeze({
+            holeBack: Object.freeze({ sprite: 'ladder_int_hole_back', x: 680, y: 298, w: 112, h: 28 }),
+            holeCover: Object.freeze({ sprite: 'ladder_int_hole_cover', x: 680, y: 326, w: 116, h: 52 }),
+            holeApron: Object.freeze({ x: 638, y: 318, w: 84, h: 34 }),
+          }),
+          Object.freeze({
+            holeBack: Object.freeze({ sprite: 'ladder_int_hole_back', x: 680, y: 616, w: 112, h: 28 }),
+            holeCover: Object.freeze({ sprite: 'ladder_int_hole_cover', x: 680, y: 644, w: 116, h: 52 }),
+            holeApron: Object.freeze({ x: 638, y: 636, w: 84, h: 34 }),
+          }),
+        ]),
         segments: Object.freeze([
-          Object.freeze({ sprite: 'ladder_interior_4steps', x: 700, y: 760, w: 58, h: 158 }),
-          Object.freeze({ sprite: 'ladder_interior_2steps', x: 700, y: 862, w: 58, h: 108 }),
+          Object.freeze({ sprite: 'ladder_interior_2steps', x: 680, y: 320, w: 58, h: 78 }),
+          Object.freeze({ sprite: 'ladder_interior_4steps', x: 680, y: 472, w: 58, h: 158 }),
+          Object.freeze({ sprite: 'ladder_interior_4steps', x: 680, y: 616, w: 58, h: 158 }),
+          Object.freeze({ sprite: 'ladder_interior_4steps', x: 680, y: 760, w: 58, h: 158 }),
+          Object.freeze({ sprite: 'ladder_interior_2steps', x: 680, y: 862, w: 58, h: 108 }),
         ]),
       }),
     ]),
@@ -366,8 +371,9 @@ const STYLES = Object.freeze({
     ]),
     ceilings: Object.freeze([
       Object.freeze({ id: 'bog-stacked-upper-ceil', x1: 190, y1: 54, x2: 780, y2: 54, pc_perm: 1, item_perm: 0 }),
-      // Split lower-pod ceiling cleanly around the upper ladder hole at x = 670 so climbing never bumps the ceiling.
-      Object.freeze({ id: 'bog-stacked-lower-ceil-l', x1: 136, y1: 354, x2: 618, y2: 354, pc_perm: 1, item_perm: 0 }),
+      // Split lower-pod ceiling cleanly around the ladder hole at x = 680 (630..730) so climbing never bumps the ceiling and right side seals.
+      Object.freeze({ id: 'bog-stacked-lower-ceil-l', x1: 136, y1: 354, x2: 630, y2: 354, pc_perm: 1, item_perm: 0 }),
+      Object.freeze({ id: 'bog-stacked-lower-ceil-r', x1: 730, y1: 354, x2: 744, y2: 354, pc_perm: 1, item_perm: 0 }),
     ]),
     walls: Object.freeze([
       Object.freeze({ id: 'bog-stacked-upper-left', x: 190, y: 22, h: 320, pc_perm: null, item_perm: null }),
@@ -394,6 +400,7 @@ const STYLES = Object.freeze({
     x0: 470, // centers 7-segment placement span (room 150..900 -> world 620..1370) cleanly on upper-right entrance pod
     y0: 304 - INTERIOR_FLOOR_Y, // -316
     cellarLadderX: 1240,
+    cellarTopY: 616,
     cellarMask: Object.freeze({ x: 68, y: 490, w: 1304, h: 470, r: 58 }),
     pods: Object.freeze([
       Object.freeze({
@@ -443,7 +450,7 @@ const STYLES = Object.freeze({
     door: Object.freeze({ sprite: 'door_asset_interior1', x: 1005, y: 300, w: 124, h: 178 }),
     wallSwitch: Object.freeze({ x: 1110, y: 222, w: 36, h: 56 }),
     lanterns: Object.freeze([
-      Object.freeze({ id: 'lowerLeft', sprite: 'lantern', x: 540, y: 462, w: 38, h: 78, bulbY: 444 }),
+      Object.freeze({ id: 'lowerLeft', sprite: 'lantern', x: 540, y: 462, w: 38, h: 78, bulbY: 485 }),
       // Subtle ambient ceiling glow in upper-right entrance pod tied to the same wall switch (no extra sprite needed).
       Object.freeze({ id: 'upperRight', sprite: null, x: 1005, y: 122, w: 0, h: 0, bulbY: 122 }),
     ]),
@@ -519,6 +526,7 @@ const STYLES = Object.freeze({
     ]),
     ceilings: Object.freeze([
       Object.freeze({ id: 'bog-grand-ul-ceil', x1: 310, y1: 84, x2: 615, y2: 84, pc_perm: 1, item_perm: 0 }),
+      Object.freeze({ id: 'bog-grand-mid-ceil', x1: 615, y1: 84, x2: 680, y2: 62, pc_perm: 1, item_perm: 0 }),
       Object.freeze({ id: 'bog-grand-ur-ceil', x1: 680, y1: 62, x2: 1310, y2: 62, pc_perm: 1, item_perm: 0 }),
       // Split lower-left ceiling cleanly around the inner ladder hole at x = 455 so climbing never bumps the ceiling.
       Object.freeze({ id: 'bog-grand-ll-ceil-l', x1: 120, y1: 348, x2: 405, y2: 348, pc_perm: 1, item_perm: 0 }),
@@ -873,7 +881,7 @@ function mountBogLights(engine, root, shell, initialOn, { markHomeLight }, spec)
       halo.circle(0, 0, 14).fill({ color: 0xffd782, alpha: 0.001 });
     }
     const offDim = new PIXI.Graphics();
-    if (l.sprite) offDim.roundRect(-10, -14, 20, 26, 4).fill({ color: 0x1b1610, alpha: 0.58 });
+    if (l.sprite) offDim.roundRect(-13, -10, 26, 20, 4).fill({ color: 0x1b1610, alpha: 0.58 });
     box.addChild(halo, offDim);
     shell.addChild(box);
     bulbBoxes.push({ box, halo, id: l.id });
@@ -965,29 +973,37 @@ export function bogApartmentHoleForeground(engine, { textureFromUrl, decoUrl, is
   fg.zIndex = 85;
   fg.label = 'bog-ladder-hole-foreground';
 
-  spec.ladders.forEach((lad, i) => {
-    const ap = lad.holeApron;
-    const apron = new PIXI.Graphics();
-    apron.label = i === 0 ? 'bog-ladder-hole-apron' : `bog-ladder-hole-apron-${i}`;
-    apron.zIndex = 0;
-    apron.roundRect(ap.x, ap.y, ap.w, ap.h, 6).fill(POD_FRAME_DARK);
-    apron.rect(ap.x, ap.y + ap.h - 8, ap.w, 8).fill(POD_FRAME_EDGE);
-    fg.addChild(apron);
+  let holeIdx = 0;
+  spec.ladders.forEach((lad) => {
+    const holeList = Array.isArray(lad.holes) && lad.holes.length
+      ? lad.holes
+      : [{ holeBack: lad.holeBack, holeCover: lad.holeCover, holeApron: lad.holeApron }];
+    for (const h of holeList) {
+      const i = holeIdx;
+      holeIdx += 1;
+      const ap = h.holeApron;
+      const apron = new PIXI.Graphics();
+      apron.label = i === 0 ? 'bog-ladder-hole-apron' : `bog-ladder-hole-apron-${i}`;
+      apron.zIndex = 0;
+      apron.roundRect(ap.x, ap.y, ap.w, ap.h, 6).fill(POD_FRAME_DARK);
+      apron.rect(ap.x, ap.y + ap.h - 8, ap.w, 8).fill(POD_FRAME_EDGE);
+      fg.addChild(apron);
 
-    const cover = makeDecoSprite(
-      PIXI,
-      decoUrl(lad.holeCover.sprite),
-      {
-        x: lad.holeCover.x,
-        y: lad.holeCover.y,
-        w: lad.holeCover.w,
-        h: lad.holeCover.h,
-        zIndex: 1,
-        label: i === 0 ? 'bog-ladder-hole-cover' : `bog-ladder-hole-cover-${i}`,
-      },
-      texDeps,
-    );
-    fg.addChild(cover);
+      const cover = makeDecoSprite(
+        PIXI,
+        decoUrl(h.holeCover.sprite),
+        {
+          x: h.holeCover.x,
+          y: h.holeCover.y,
+          w: h.holeCover.w,
+          h: h.holeCover.h,
+          zIndex: 1,
+          label: i === 0 ? 'bog-ladder-hole-cover' : `bog-ladder-hole-cover-${i}`,
+        },
+        texDeps,
+      );
+      fg.addChild(cover);
+    }
   });
 
   if (spec.porthole) {
@@ -1400,22 +1416,30 @@ export function bogApartmentBackground(engine, state, deps, style = null) {
 
   // Ladder floor-hole back rims and wooden ladder rungs in bgLayer; front lip covers + pod underside aprons
   // are mounted in entityLayer above the climbing avatar via bogApartmentHoleForeground().
+  let backIdx = 0;
   spec.ladders.forEach((lad, lIdx) => {
-    podsFront.addChild(
-      makeDecoSprite(
-        PIXI,
-        decoUrl(lad.holeBack.sprite),
-        {
-          x: lad.holeBack.x,
-          y: lad.holeBack.y,
-          w: lad.holeBack.w,
-          h: lad.holeBack.h,
-          zIndex: 8,
-          label: lIdx === 0 ? 'bog-ladder-hole-back' : `bog-ladder-hole-back-${lIdx}`,
-        },
-        texDeps,
-      ),
-    );
+    const holeList = Array.isArray(lad.holes) && lad.holes.length
+      ? lad.holes
+      : [{ holeBack: lad.holeBack, holeCover: lad.holeCover, holeApron: lad.holeApron }];
+    for (const h of holeList) {
+      const idx = backIdx;
+      backIdx += 1;
+      podsFront.addChild(
+        makeDecoSprite(
+          PIXI,
+          decoUrl(h.holeBack.sprite),
+          {
+            x: h.holeBack.x,
+            y: h.holeBack.y,
+            w: h.holeBack.w,
+            h: h.holeBack.h,
+            zIndex: 8,
+            label: idx === 0 ? 'bog-ladder-hole-back' : `bog-ladder-hole-back-${idx}`,
+          },
+          texDeps,
+        ),
+      );
+    }
     lad.segments.forEach((seg, sIdx) => {
       podsFront.addChild(
         makeDecoSprite(

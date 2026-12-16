@@ -42,6 +42,8 @@ import {
   dealHand,
   grantStarterUpgrades,
   grantUpgrade,
+  hiddenUpgradeList,
+  hideUpgradeCard,
   migrateImaginationState,
   IMAGINATION_SAVE_VERSION,
   learnTimeReductions,
@@ -54,7 +56,10 @@ import {
   remakeMovementMultipliers,
   ignoresUpgradePhysics,
   reshuffleHand,
-} from '../imagination.js?v=03c4661a';
+  togglePinCard,
+  unhideUpgradeCard,
+  upgradeDisplayName,
+} from '../imagination.js?v=1e5cbee3';
 import { brainCapacityRescale, skillTimeFactor } from '../imagination-effects.js?v=0731ad34';
 import { betterLearningDiscount } from '../better-learning.js?v=044ff9ff';
 import { rescaleStudiesForLearningModifier } from '../skills.js?v=caf77fc0';
@@ -62,8 +67,8 @@ import { isOfferedInRemake, isOfferedOnline, remakeStatus } from '../imagination
 import { hellFeature } from './hell-feature.js?v=199847a6';
 import { CARD_ZOOM_MS, createImgReveal, createLabelPicker, measureArt, playAreaRect, revealContent } from '../img-reveal.js?v=72b4f344';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
-import { cardBadgeLine, lockedBadgeCards } from '../upgrade-badge-locks.js?v=2e6a5c5c';
-import { skillTitle } from '../skill-tree.js?v=961d0a32';
+import { cardBadgeLine, lockedBadgeCards } from '../upgrade-badge-locks.js?v=675db922';
+import { skillTitle } from '../skill-tree.js?v=e2587da7';
 import { getSkillCatalog } from '../content-catalogs.js?v=3c169f41';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 import { PLAY_JUMP, playJumpFixed } from '../builder/play-jump.js?v=a55134ee';
@@ -105,6 +110,8 @@ let ownedKind = '';
 let ownedSort = 'newest';
 /** #828: whether the Cards waiting on badges list is open (kept across redraws). */
 let locksOpen = false;
+/** I503: whether the Hidden cards drawer is open (kept across redraws). */
+let hiddenOpen = false;
 let busyAnim = false;
 let lastResult = '';
 let autoplayDone = false;
@@ -322,6 +329,49 @@ function afterRedeal(engine, message) {
   publish(engine);
 }
 
+function pinSlot(slot, engine = engineRef) {
+  if (!engine || busyAnim) return { ok: false, reason: 'busy' };
+  const result = togglePinCard(state, slot);
+  if (!result.ok) return result;
+  const label = upgradeDisplayName(result.id);
+  play('CLICK_SUCCESS');
+  lastResult = result.pinned ? `pin:${result.id}` : `unpin:${result.id}`;
+  engine.toast?.(result.pinned ? `Pinned ${label}. It will stay in place when you re-deal.` : `Unpinned ${label}.`, 2600);
+  engine.save?.();
+  render(false);
+  publish(engine);
+  return result;
+}
+
+function hideSlot(slot, engine = engineRef) {
+  if (!engine || busyAnim) return { ok: false, reason: 'busy' };
+  const result = hideUpgradeCard(state, slot, ctxFor(engine), { rng });
+  if (!result.ok) return result;
+  if (flipped === slot) flipped = -1;
+  const label = upgradeDisplayName(result.id);
+  play('CLICK_SUCCESS');
+  lastResult = `hide:${result.id}`;
+  engine.toast?.(`Hid ${label}. Restore it anytime under Hidden cards.`, 2800);
+  engine.save?.();
+  render(false);
+  publish(engine);
+  return result;
+}
+
+function unhideCard(id, engine = engineRef) {
+  if (!engine || busyAnim) return { ok: false, reason: 'busy' };
+  const result = unhideUpgradeCard(state, id, ctxFor(engine), { rng });
+  if (!result.ok) return result;
+  const label = upgradeDisplayName(result.id);
+  play('CLICK_SUCCESS');
+  lastResult = `unhide:${result.id}`;
+  engine.toast?.(`Restored ${label} to your upgrade deck.`, 2600);
+  engine.save?.();
+  render(false);
+  publish(engine);
+  return result;
+}
+
 // ---------------------------------------------------------------------------
 // Panel
 // ---------------------------------------------------------------------------
@@ -438,6 +488,29 @@ const PANEL_CSS = `
   .img-back .img-buy{padding:var(--sp-2) var(--sp-1);font-size:var(--fs-xs);box-shadow:0 2px 0 var(--c-green-52)}
   .img-back .img-buy:disabled{box-shadow:0 2px 0 var(--c-slate-74b)}
   .img-back .img-back-cost{margin-top:var(--sp-1);font-size:var(--fs-xs)}}
+/* I503: Pin 1 card + reversible Hide card controls and Hidden cards drawer. */
+.img-slot{display:flex;flex-direction:column;align-items:center;gap:var(--sp-3)}
+.img-card.pinned .img-face{box-shadow:0 0 0 2.5px var(--c-gold-89),0 8px 20px color-mix(in srgb, var(--c-black) 48%, transparent)}
+.img-front .img-pin-badge{position:absolute;top:9px;left:10px;padding:2px var(--sp-3);border-radius:var(--radius-pill);background:var(--c-gold-89);color:var(--c-umber-30);
+  font-weight:800;font-size:var(--fs-2xs);letter-spacing:.04em;text-transform:uppercase;box-shadow:0 1px 4px color-mix(in srgb, var(--c-black) 35%, transparent)}
+.img-card-actions{display:flex;justify-content:center;gap:var(--sp-2);width:100%}
+.img-card-action{font:inherit;font-size:var(--fs-xs);font-weight:700;padding:4px var(--sp-4);border-radius:var(--radius-pill);cursor:pointer;
+  color:var(--c-violet-88);background:color-mix(in srgb, var(--surface-bright) 10%, transparent);border:1px solid color-mix(in srgb, var(--c-white) 18%, transparent)}
+.img-card-action:hover{background:color-mix(in srgb, var(--surface-bright) 20%, transparent);color:var(--text-inverse)}
+.img-card-action[aria-pressed="true"]{background:var(--c-gold-89);color:var(--c-umber-30);border-color:var(--c-gold-89)}
+.img-hidden{position:relative;margin:0 0 var(--sp-5);padding:var(--sp-3) var(--sp-5);border-radius:var(--radius-md);
+  background:color-mix(in srgb, var(--surface-bright) 7%, transparent);border:1px solid color-mix(in srgb, var(--c-white) 14%, transparent);
+  font-size:var(--fs-sm);line-height:var(--lh-normal);color:var(--c-violet-88)}
+.img-hidden summary{cursor:pointer;text-align:center;font-weight:700;color:var(--text-inverse)}
+.img-hidden ul{list-style:none;margin:var(--sp-3) 0 0;padding:0;display:grid;gap:var(--sp-2)}
+.img-hidden li{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);padding:var(--sp-2) var(--sp-3);border-radius:var(--radius-sm);
+  background:color-mix(in srgb, var(--surface-bright) 6%, transparent)}
+.img-hidden li b{color:var(--text-inverse);font-size:var(--fs-sm)}
+.img-unhide{flex:none;font:inherit;font-size:var(--fs-xs);font-weight:700;padding:3px var(--sp-4);border-radius:var(--radius-pill);cursor:pointer;
+  color:var(--c-violet-30);background:var(--surface-bright);border:0}
+.img-unhide:hover{filter:brightness(1.06)}
+@media (max-width:480px){.img-slot{flex:1 1 0;min-width:0;max-width:132px;gap:var(--sp-2)}.img-slot>.img-card{--w:100%}
+  .img-card-actions{gap:var(--sp-1)}.img-card-action{padding:2px var(--sp-2);font-size:var(--fs-2xs)}}
 `;
 
 function el(tag, attrs = {}, text = '') {
@@ -468,14 +541,14 @@ function formatCost(n) {
   return `${statAmount(Math.round(n))}i`;
 }
 
-function buildCard(card, slot, ctx, { dealing = false } = {}) {
+function buildCard(card, slot, ctx, { dealing = false, pinned = false } = {}) {
   const text = cardText(card, ctx);
   const affordable = (Number(engineRef?.pc?.imagination) || 0) >= card.cost;
   const btn = el('button', {
     type: 'button',
-    class: `img-card${dealing ? ' dealing' : ''}${affordable ? '' : ' poor'}${flipped === slot ? ' flipped' : ''}`,
-    dataset: { slot: String(slot), upgrade: card.class_tsid },
-    'aria-label': `${text.name}, ${formatCost(card.cost)}`,
+    class: `img-card${dealing ? ' dealing' : ''}${affordable ? '' : ' poor'}${flipped === slot ? ' flipped' : ''}${pinned ? ' pinned' : ''}`,
+    dataset: { slot: String(slot), upgrade: card.class_tsid, ...(pinned ? { pinned: '1' } : {}) },
+    'aria-label': `${text.name}, ${formatCost(card.cost)}${pinned ? ', pinned' : ''}`,
   });
   // The deal animation holds its last frame (fill both), which would override
   // the flip and hover transforms; drop it once the card has landed.
@@ -483,6 +556,7 @@ function buildCard(card, slot, ctx, { dealing = false } = {}) {
   const front = el('div', { class: `img-face img-front${text.keepable ? ' keepable' : ''}` });
   front.append(...frontLayers(text.config));
   if (text.config.bg === 'gold') front.append(el('div', { class: 'img-sparkle' }));
+  if (pinned) front.append(el('span', { class: 'img-pin-badge' }, 'Pinned'));
   if (!text.config.hide_front_name) front.append(el('div', { class: 'img-title' }, text.name));
   if (!text.keepable || card.cost) front.append(el('div', { class: 'img-cost' }, formatCost(card.cost)));
   const back = el('div', { class: 'img-face img-back' });
@@ -554,6 +628,24 @@ function onPanelClick(e) {
   if (buy) {
     e.stopPropagation();
     buySlot(Number(buy.dataset.buy));
+    return;
+  }
+  const pin = e.target.closest('[data-img-pin]');
+  if (pin) {
+    e.stopPropagation();
+    pinSlot(Number(pin.dataset.imgPin));
+    return;
+  }
+  const hide = e.target.closest('[data-img-hide]');
+  if (hide) {
+    e.stopPropagation();
+    hideSlot(Number(hide.dataset.imgHide));
+    return;
+  }
+  const unhide = e.target.closest('[data-img-unhide]');
+  if (unhide) {
+    e.stopPropagation();
+    unhideCard(unhide.dataset.imgUnhide);
     return;
   }
   if (e.target.closest('[data-img-redeal]')) {
@@ -703,18 +795,49 @@ function render(dealing = false) {
     return;
   }
   const hand = el('div', { class: 'img-hand' });
+  const pinnedSlot = state.pinnedUpgradeId
+    ? state.hand.findIndex((c) => c && c.class_tsid === state.pinnedUpgradeId)
+    : -1;
   state.hand.forEach((card, slot) => {
     if (!card) return;
+    const isPinned = slot === pinnedSlot;
     // ImaginationHandUI.as 485-493: each card's tween starts CARD_ANI_TIME*i after the
     // first and plays CARD_DEAL<slot+1> as it starts; here at the CSS deal delays (.09 s).
-    if (dealing) dealSound(slot, hand.children.length);
-    hand.append(buildCard(card, slot, ctx, { dealing }));
+    if (dealing && !isPinned) dealSound(slot, hand.children.length);
+    const wrap = el('div', { class: 'img-slot', dataset: { slot: String(slot), upgrade: card.class_tsid } });
+    wrap.append(buildCard(card, slot, ctx, { dealing: dealing && !isPinned, pinned: isPinned }));
+    const actions = el('div', { class: 'img-card-actions' });
+    actions.append(
+      el('button', {
+        type: 'button',
+        class: 'img-card-action',
+        dataset: { imgPin: String(slot) },
+        'aria-pressed': String(isPinned),
+        title: isPinned ? 'Unpin this card' : 'Keep this card in place when you re-deal',
+      }, isPinned ? 'Pinned' : 'Pin'),
+      el('button', {
+        type: 'button',
+        class: 'img-card-action',
+        dataset: { imgHide: String(slot) },
+        title: 'Hide this card from future deals (restore anytime below)',
+      }, 'Hide'),
+    );
+    wrap.append(actions);
+    hand.append(wrap);
   });
+  const hiddenList = hiddenUpgradeList(state, ctx);
   if (!hand.children.length) {
-    body.append(el('div', { class: 'img-empty' }, 'Your hand is empty. Level up, learn skills and earn badges to unlock more upgrades.'));
+    if (hiddenList.length) {
+      hiddenOpen = true;
+      body.append(el('div', { class: 'img-empty', dataset: { imgAllHidden: '1' } }, 'All remaining eligible upgrade cards are hidden. Restore any card below to bring it back into your hand.'));
+    } else {
+      body.append(el('div', { class: 'img-empty' }, 'Your hand is empty. Level up, learn skills and earn badges to unlock more upgrades.'));
+    }
   } else {
     body.append(hand, el('p', { class: 'img-help' }, 'Select a card above to learn about the upgrade'));
   }
+  const hiddenDrawer = hiddenCardsBlock(hiddenList);
+  if (hiddenDrawer) body.append(hiddenDrawer);
   const locks = badgeLocksBlock(ctx);
   if (locks) body.append(locks);
   const foot = el('div', { class: 'img-foot' });
@@ -731,6 +854,31 @@ function render(dealing = false) {
   foot.append(el('small', {}, free ? 'You can re-deal once a day' : "You've already re-dealt today"));
   footBar.append(foot);
   escHint();
+}
+
+/** I503: collapsible "Hidden cards (N)" drawer where hidden upgrade cards can be restored anytime. */
+function hiddenCardsBlock(list) {
+  if (!list.length) return null;
+  const box = el('details', { class: 'img-hidden', dataset: { imgHidden: String(list.length) } });
+  box.open = hiddenOpen;
+  box.addEventListener('toggle', () => { hiddenOpen = box.open; });
+  box.append(el('summary', {}, `Hidden cards (${list.length})`));
+  const ul = el('ul');
+  for (const row of list) {
+    const li = el('li', { dataset: { imgHiddenCard: row.id } });
+    li.append(
+      el('b', {}, row.name),
+      el('button', {
+        type: 'button',
+        class: 'img-unhide',
+        dataset: { imgUnhide: row.id },
+        'aria-label': `Restore ${row.name}`,
+      }, 'Restore'),
+    );
+    ul.append(li);
+  }
+  box.append(ul);
+  return box;
 }
 
 /**
@@ -941,6 +1089,8 @@ function publish(engine = engineRef) {
   engine.setData('imgShuffled', canFreeReshuffle(state, dayKey()) ? 'no' : 'yes');
   engine.setData('imgBrain', String(state.brainCapacity));
   engine.setData('imgEnergyMax', String(energyMax(engine)));
+  engine.setData('imgPinned', state.pinnedUpgradeId || 'none');
+  engine.setData('imgHidden', (state.hiddenUpgradeIds || []).join(',') || 'none');
   engine.setData('imgOpen', panel && !panel.hidden ? 'yes' : 'no');
 }
 

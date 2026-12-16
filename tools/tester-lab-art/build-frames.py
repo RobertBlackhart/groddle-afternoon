@@ -75,6 +75,7 @@ def render_one(style, name, work_dir, force=False):
     os.makedirs(export_dir, exist_ok=True)
     res = ffdec.run([
         '-zoom', str(ZOOM),
+        '-ignorebackground',
         '-select', '1',
         '-format', 'frame:png',
         '-export', 'frame', export_dir, swf,

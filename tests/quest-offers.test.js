@@ -53,7 +53,7 @@ import {
   tickQuestTimers,
   restartTimedQuest,
   questTimerStatus,
-} from '../public/js/quest-offers.js?v=84785c49';
+} from '../public/js/quest-offers.js?v=112fa544';
 import { XP_FOR_LEVEL } from '../public/js/progression.js?v=05ff0260';
 
 const CONTENT = join(dirname(fileURLToPath(import.meta.url)), '../public/assets/content');
@@ -119,7 +119,11 @@ describe('classifyQuests', () => {
     const built = builtInstanceQuests().length;
     // Overworld features that brought once-excluded quests back (not rooms).
     // help_mine: the local companions work rocks you can help (G207, features/help-mine-feature.js).
-    const featureQuests = ['smuggling_basic', 'build_a_tower', 'meditativearts_meditation_station', 'help_mine'].length;
+    // #1351 (idea I498): the 7 camera / snap quests (js/snap-subjects.js, features/snaps-feature.js).
+    const featureQuests = [
+      'smuggling_basic', 'build_a_tower', 'meditativearts_meditation_station', 'help_mine',
+      'say_cheese', 'questswhere_the_heart_isjs', 'snappy_explorer', 'animal_qrazy', 'omg_bacon', 'wierd_n_wild', 'dead_head',
+    ].length;
     // G682: soilappreciation_1 (once a feature quest, now counted in built) and ezcooking_1 (once a
     // custom tutorial quest) are quest rooms on their rebuilt practice streets; neither was excluded.
     const wasCustom = ['ezcooking_1'].length;
@@ -145,7 +149,9 @@ describe('classifyQuests', () => {
     for (const id of ['learn_first_skill', 'tutorial_reinforcement']) assert.ok(c.byReason.removed_feature.includes(id), id);
     for (const id of builtInstanceQuests()) assert.ok(c.solo.some((row) => row.classTsid === id), id);
     assert.ok(c.byReason.needs_other_players.includes('kindly_randomness'));
-    assert.ok(c.byReason.removed_feature.includes('say_cheese'));
+    for (const id of ['say_cheese', 'questswhere_the_heart_isjs', 'snappy_explorer', 'animal_qrazy', 'omg_bacon', 'wierd_n_wild', 'dead_head']) {
+      assert.ok(c.solo.some((row) => row.classTsid === id), `${id} is solo`);
+    }
     assert.ok(c.custom.some((row) => row.classTsid === 'phantom_glitch'));
     assert.equal(questOfferIndex().length, 129 + built + featureQuests - judgedOut + ours);
   });

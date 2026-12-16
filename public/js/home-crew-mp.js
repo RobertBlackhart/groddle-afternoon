@@ -10,7 +10,7 @@
  * Pure: no engine, no socket.
  */
 
-import { readHomeStreet } from './neighbours-mp.js?v=070c0a7d';
+import { readHomeStreet } from './neighbours-mp.js?v=c4c07d93';
 
 /** What has a crew on a home street (home_crew.go homeCrewIDRe). */
 export const HOME_CREW_ID = /^(rock:\d{1,2}|node:dirt_pile:\d{1,2})$/;

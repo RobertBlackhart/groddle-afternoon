@@ -18,9 +18,9 @@ import {
 } from '../public/js/better-learning.js?v=044ff9ff';
 import { canLearnSkill, createSkillState, grantSkill, startSkillStudy, tickSkillStudy } from '../public/js/skills.js?v=caf77fc0';
 import { skillTimeFactor } from '../public/js/imagination-effects.js?v=0731ad34';
-import { learnTimeReductions } from '../public/js/imagination.js?v=03c4661a';
-import { emblemUnlockSkillFor, skillRemakeNote, skillTitle, skillTreeEntry, spendEmblemForSkill } from '../public/js/skill-tree.js?v=961d0a32';
-import { acceptOffer, pendingQuestOffers } from '../public/js/quest-offers.js?v=84785c49';
+import { learnTimeReductions } from '../public/js/imagination.js?v=1e5cbee3';
+import { emblemUnlockSkillFor, skillRemakeNote, skillTitle, skillTreeEntry, spendEmblemForSkill } from '../public/js/skill-tree.js?v=e2587da7';
+import { acceptOffer, pendingQuestOffers } from '../public/js/quest-offers.js?v=112fa544';
 import { createQuestState } from '../public/js/quests.js?v=17970382';
 import { normalizeStreetJobState, phaseRequirements, workCheck } from '../public/js/street-jobs.js?v=6cfeac34';
 import { skillArtFor } from '../public/js/familiar.js?v=3e8b85a8';

@@ -19,16 +19,17 @@ import {
   hallPiecesAt,
   hallPlaceAt,
   hallRoomDecor,
-} from '../public/js/group-hall-social.js?v=b31f6759';
+} from '../public/js/group-hall-social.js?v=43b52c2a';
 import {
   INTERIOR,
   moveFurniture,
   normalizeHomeDecorState,
   placeFurniture,
   platLineY,
+  restY,
   standingSets,
-} from '../public/js/home-decor.js?v=5042d44c';
-import { moveGrabOffset } from '../public/js/features/homes-feature.js?v=9059c6ca';
+} from '../public/js/home-decor.js?v=03f03a1c';
+import { moveGrabOffset } from '../public/js/features/homes-feature.js?v=7eca570d';
 
 describe('#1148 hall furniture depth', () => {
   it('hall pieces are allowed three depths', () => {
@@ -48,7 +49,7 @@ describe('#1148 hall furniture depth', () => {
     assert.equal(put.item.plat, 'front');
     assert.equal(moveFurniture(s, put.item.id, { x: 1000 }).ok, true);
     assert.equal(s.placed[0].plat, 'front', 'moved back to the wall line');
-    assert.equal(s.placed[0].y, platLineY('front'));
+    assert.equal(s.placed[0].y, restY('hall_furniture_table', 'front'));
     // Middle depth and wall pieces also keep their chosen depth / height on an x-only move.
     assert.equal(moveFurniture(s, put.item.id, { x: 950, y: platLineY('chair') }).ok, true);
     assert.equal(s.placed[0].plat, 'chair');
@@ -74,7 +75,7 @@ describe('#1148 hall furniture depth', () => {
     // Clear of the Hall Room's middle door (lane hallobby: x 750, kept clear by hallDragSnap).
     const banner = placeFurniture(s, {}, 'hall_furniture_banner', { x: 1000, plat: 'bookshelf' }).item;
     assert.equal(banner.plat, 'bookshelf');
-    assert.equal(banner.y, platLineY('bookshelf'));
+    assert.equal(banner.y, restY('hall_furniture_banner', 'bookshelf'));
     const b = hallPieceBounds(banner);
     // Grab by the middle of the tall banner (HandOfDecorator.as 1280-1286 drag_offset_pt).
     const start = { x: banner.x, y: b.y + b.h / 2 };
@@ -86,28 +87,28 @@ describe('#1148 hall furniture depth', () => {
     // Drag down 35 px to the middle (chair) line.
     const mid = hallDragSnap(s, banner, { x: start.x + 80, y: start.y + 35 }, grab);
     assert.equal(mid.snap.plat, 'chair');
-    assert.equal(mid.snap.y, platLineY('chair'));
+    assert.equal(mid.snap.y, restY('hall_furniture_banner', 'chair'));
     // Drag down 85 px to the front line.
     const front = hallDragSnap(s, banner, { x: start.x + 120, y: start.y + 85 }, grab);
     assert.equal(front.snap.plat, 'front');
-    assert.equal(front.snap.y, platLineY('front'));
+    assert.equal(front.snap.y, restY('hall_furniture_banner', 'front'));
     // Applying the drop via moveFurniture persists both x and y/plat.
     assert.equal(moveFurniture(s, banner.id, { x: front.at.x, y: front.at.y }).ok, true);
     assert.equal(banner.plat, 'front');
     assert.equal(banner.x, 1120);
-    assert.equal(banner.y, platLineY('front'));
+    assert.equal(banner.y, restY('hall_furniture_banner', 'front'));
     // Drag back up to back wall.
     const back = hallDragSnap(s, banner, { x: start.x, y: start.y - 20 }, moveGrabOffset(banner, hallPieceBounds(banner), { x: banner.x, y: banner.y - 80 }, 0, true));
     assert.equal(back.snap.plat, 'bookshelf');
-    assert.equal(back.snap.y, platLineY('bookshelf'));
+    assert.equal(back.snap.y, restY('hall_furniture_banner', 'bookshelf'));
   });
 
   it('hit-testing picks front pieces ahead of back pieces when they overlap', () => {
     const s = normalizeHomeDecorState(hallRoomDecor({ placed: [], storage: { hall_furniture_table: 2 } }));
     const back = placeFurniture(s, {}, 'hall_furniture_table', { x: 800, plat: 'bookshelf' }).item;
     const front = placeFurniture(s, {}, 'hall_furniture_table', { x: 800, plat: 'front' }).item;
-    // Back table spans y 465..555, front table spans y 550..640: at y 553 both overlap and front wins.
-    const hits = hallPiecesAt(s, { x: 800, y: platLineY('bookshelf') - 2 });
+    // Back table spans y 477..567, front table spans y 562..652: at y = back.y - 2 (565) both overlap and front wins.
+    const hits = hallPiecesAt(s, { x: 800, y: back.y - 2 });
     assert.equal(hits.length, 2);
     assert.equal(hits[0].id, front.id);
     assert.equal(hits[1].id, back.id);

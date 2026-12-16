@@ -372,7 +372,15 @@
   "desc": "Take a picture that contains exactly  2 <a href=\"event:item|npc_chicken\">Chickens</a>, 3 <a href=\"event:item|npc_piggy\">Piggies</a> and 2 <a href=\"event:item|npc_butterfly\">Butterflies</a>.",
   "offer": "Capturing things in motion - that's an art! <split butt_txt=\"I'll say.\" /> Let's see if you can fine-tune your timing. Capture 2 <a href=\"event:item|npc_chicken\">Chickens</a>, 3 <a href=\"event:item|npc_piggy\">Piggies</a> and 2 <a href=\"event:item|npc_butterfly\">Butterflies</a> in one snap.<split butt_txt=\"Um.. ok? \" />Confidence, kid! It's all about confidence. Hint: your zoom might help!",
   "completion": "See, that's what I'm talking 'bout<split butt_txt=\"Pretty snappy, huh?\" />Oof. Even I wouldn't make that pun. Here's your loot!",
-  "requirements": [],
+  "requirements": [
+   {
+    "id": "r_snap_animal_qrazy",
+    "type": "flag",
+    "name": "snap_animal_qrazy",
+    "num": 1,
+    "desc": "Snap 2 Chickens, 3 Piggies, and 2 Butterflies in one photo"
+   }
+  ],
   "rewards": {
    "xp": 250,
    "currants": 500,
@@ -408,8 +416,12 @@
     "inferred": true
    }
   ],
-  "solo": false,
-  "soloReason": "removed_feature"
+  "offerNeeds": [
+   [
+    "upgrade:snapshotting"
+   ]
+  ],
+  "solo": true
  },
  "animalhusbandry_make_three_eggs": {
   "classTsid": "animalhusbandry_make_three_eggs",
@@ -3749,7 +3761,15 @@
   "desc": "Take a picture of yourself … dead, and in Hell (also known as <a href=\"event:location|40\">Naraka</a>).",
   "offer": "I hear <a href=\"event:location|40\">Naraka</a> is actually quite lovely this time of year.<split butt_txt=\"Warm, I bet,\" />Yes - and I'm sure you'll love it. You'll have to die first, but you can always come back! <split butt_txt=\"Sounds interesting.\" />While you're there, take a picture to remember it by!",
   "completion": "Devilishly good, my friend.<split butt_txt=\"Grateful to be here, actually.\" />. Told ya so! Sometimes the unknown is more inviting than you'd expect. Here's something for your travels.",
-  "requirements": [],
+  "requirements": [
+   {
+    "id": "r_snap_dead_naraka",
+    "type": "flag",
+    "name": "snap_dead_naraka",
+    "num": 1,
+    "desc": "Take a snapshot of yourself dead in Naraka"
+   }
+  ],
   "rewards": {
    "xp": 300,
    "currants": 1000,
@@ -3785,8 +3805,12 @@
     "inferred": true
    }
   ],
-  "solo": false,
-  "soloReason": "removed_feature"
+  "offerNeeds": [
+   [
+    "upgrade:snapshotting"
+   ]
+  ],
+  "solo": true
  },
  "distilling_make_and_distribute_hooch": {
   "classTsid": "distilling_make_and_distribute_hooch",
@@ -30124,7 +30148,16 @@
   "desc": "Take a picture that contains 3 <a href=\"event:item|npc_piggy\">Piggies</a> in 3 delicious forms.",
   "offer": "Are you into meat? <split butt_txt=\"Not sure how to take that.\" />Take it any way you like. But in the meantime, how about you expand your horizons by snapping a <a href=\"event:item|npc_piggy\">Piggy</a>, a <a href=\"event:item|hogtied_piggy\">Hog-Tied Piggy</a> and a <a href=\"event:item|piglet\">Piglet</a> all in the same photo?<split butt_txt=\"Is this legal?\" />Yeah kid - it's all about context.",
   "completion": "This may be one of the meatiest pictures you've taken, kid. <split butt_txt=\"One can dream.\" />But … where's the bacon? Next time, I guess. Psst - don't spend this all in one place.",
-  "requirements": [],
+  "requirements": [
+   {
+    "id": "r_snap_omg_bacon",
+    "type": "flag",
+    "name": "snap_omg_bacon",
+    "num": 1,
+    "classId": "npc_piggy",
+    "desc": "Snap a Piggy, a Hog-Tied Piggy, and a Piglet in one photo"
+   }
+  ],
   "rewards": {
    "xp": 250,
    "currants": 500,
@@ -30160,8 +30193,15 @@
     "inferred": true
    }
   ],
-  "solo": false,
-  "soloReason": "removed_feature"
+  "offerNeeds": [
+   [
+    "upgrade:snapshotting"
+   ],
+   [
+    "skill:herdkeeping_1"
+   ]
+  ],
+  "solo": true
  },
  "orld_ugs_esara": {
   "classTsid": "orld_ugs_esara",
@@ -31219,7 +31259,15 @@
   "desc": "Take a snapshot of your home interior.",
   "offer": "One of the best things about having a home is making it your own. <split butt_txt=\"Yeah, mine is pretty neat.\" /> It is! And as you expand and decorate your home, it will become even more a reflection of you.<split butt_txt=\"You know, that's true!\" />Why not immortalize your current home decor with a lovely snapshot? If you feel like bragging - you can post it publicly!",
   "completion": "Wow - really love what you've done with the place! Imagine what it will look like in the future! <split butt_txt=\"Yeah. Maybe some new carpet?\" />I'll leave you to your decorating. Maybe this will help?",
-  "requirements": [],
+  "requirements": [
+   {
+    "id": "r_snap_home_interior",
+    "type": "flag",
+    "name": "snap_home_interior",
+    "num": 1,
+    "desc": "Take a snapshot of your home interior"
+   }
+  ],
   "rewards": {
    "xp": 200,
    "currants": 300,
@@ -31255,8 +31303,15 @@
     "inferred": true
    }
   ],
-  "solo": false,
-  "soloReason": "removed_feature"
+  "offerNeeds": [
+   [
+    "upgrade:snapshotting"
+   ],
+   [
+    "home"
+   ]
+  ],
+  "solo": true
  },
  "radiant_glare": {
   "classTsid": "radiant_glare",
@@ -32157,7 +32212,15 @@
   "desc": "Take your very first self-portrait!",
   "offer": "Looks like you're all set to take pictures! <split butt_txt=\"Sure does, smart guy.\" /> Smart... but am I beautiful? Anyway, you should practice taking pictures. Why not practice on yourself?<split butt_txt=\"Doesn't seem that hard... \" />Allright then, let's see how you look on film!",
   "completion": "Not too shabby! <split butt_txt=\"I work out.\" />Practice does make perfect! Next time, you can point the camera at something else. For now, take this!",
-  "requirements": [],
+  "requirements": [
+   {
+    "id": "r_snap_self",
+    "type": "flag",
+    "name": "snap_self",
+    "num": 1,
+    "desc": "Take a snapshot of yourself"
+   }
+  ],
   "rewards": {
    "xp": 100,
    "currants": 200,
@@ -32184,9 +32247,20 @@
   "instanced": false,
   "needsStart": false,
   "hasCanOffer": false,
-  "offerTriggers": [],
-  "solo": false,
-  "soloReason": "removed_feature"
+  "offerTriggers": [
+   {
+    "type": "inferred",
+    "inferred": true,
+    "level": 5,
+    "why": "first of the seven camera quests; Snapshottery card deals from level 5"
+   }
+  ],
+  "offerNeeds": [
+   [
+    "upgrade:snapshotting"
+   ]
+  ],
+  "solo": true
  },
  "send_mail": {
   "classTsid": "send_mail",
@@ -32510,10 +32584,32 @@
  "snappy_explorer": {
   "classTsid": "snappy_explorer",
   "title": "Snappy Explorer",
-  "desc": "Take 3 pictures in 3 different parts of Ur: <a href=\"event:location|101\">Aranna</a>, <a href=\"event:location|120\">Cauda</a>, and <a href=\"event:location|120\">Uralia</a>.",
-  "offer": "You're getting pretty good with this snapshotting thing. <split butt_txt=\"I'm not Ansel Adams, but... \" />But maybe you are! It sure would be nice to have some beautiful pictures of Glitch's many landscapes. <split butt_txt=\"You're right!\" />Ok, visit and take an inspired photo in <a href=\"event:location|101\">Aranna</a>, <a href=\"event:location|120\">Cauda</a>, and \r\n<a href=\"event:location|120\">Uralia</a>. Let's see what you got!",
+  "desc": "Take 3 pictures in 3 different parts of Ur: <a href=\"event:location|101\">Aranna</a>, <a href=\"event:location|120\">Cauda</a>, and <a href=\"event:location|51\">Uralia</a>.",
+  "offer": "You're getting pretty good with this snapshotting thing. <split butt_txt=\"I'm not Ansel Adams, but... \" />But maybe you are! It sure would be nice to have some beautiful pictures of Glitch's many landscapes. <split butt_txt=\"You're right!\" />Ok, visit and take an inspired photo in <a href=\"event:location|101\">Aranna</a>, <a href=\"event:location|120\">Cauda</a>, and \r\n<a href=\"event:location|51\">Uralia</a>. Let's see what you got!",
   "completion": "They're stunning! <split butt_txt=\"Thanks!\" />Sometimes talent is only half the battle, kid! Here's a little something for the road.",
-  "requirements": [],
+  "requirements": [
+   {
+    "id": "r_snap_aranna",
+    "type": "flag",
+    "name": "snap_hub_aranna",
+    "num": 1,
+    "desc": "Take a snapshot in Aranna"
+   },
+   {
+    "id": "r_snap_cauda",
+    "type": "flag",
+    "name": "snap_hub_cauda",
+    "num": 1,
+    "desc": "Take a snapshot in Cauda"
+   },
+   {
+    "id": "r_snap_uralia",
+    "type": "flag",
+    "name": "snap_hub_uralia",
+    "num": 1,
+    "desc": "Take a snapshot in Uralia"
+   }
+  ],
   "rewards": {
    "xp": 200,
    "currants": 200,
@@ -32549,8 +32645,12 @@
     "inferred": true
    }
   ],
-  "solo": false,
-  "soloReason": "removed_feature"
+  "offerNeeds": [
+   [
+    "upgrade:snapshotting"
+   ]
+  ],
+  "solo": true
  },
  "soilappreciation_1": {
   "classTsid": "soilappreciation_1",
@@ -35900,8 +36000,33 @@
   "title": "Weird n' Wild",
   "desc": "Snap pictures of a <a href=\"event:item|npc_fox\">Fox</a>, a <a href=\"event:item|npc_sloth\">Sloth</a>, and an <a href=\"event:item|npc_yoga_frog\"> AFLC Frog</a>.",
   "offer": "You're getting pretty handy with this snapshotting exploration stuff. <split butt_txt=\"Why, thank you!\" />Wanna explore some of the wilder life in Ur? <split butt_txt=\"Sure.\" />Great. This time you will need to take 3 snaps - one of a <a href=\"event:item|npc_fox\">Fox</a>, another of a <a href=\"event:item|npc_sloth\">Sloth</a>, and finally, one of an <a href=\"event:external|/items/7448/\"> AFLC Frog</a>. Cool? Get snappin!",
-  "completion": "",
-  "requirements": [],
+  "completion": "Now that is a wild gallery! <split butt_txt=\"Worth the trip!\" />You have an eye for the stranger side of Ur, kid. Take this for your trouble!",
+  "requirements": [
+   {
+    "id": "r_snap_fox",
+    "type": "flag",
+    "name": "snap_subject_npc_fox",
+    "num": 1,
+    "classId": "npc_fox",
+    "desc": "Take a snapshot of a Fox"
+   },
+   {
+    "id": "r_snap_sloth",
+    "type": "flag",
+    "name": "snap_subject_npc_sloth",
+    "num": 1,
+    "classId": "npc_sloth",
+    "desc": "Take a snapshot of a Sloth"
+   },
+   {
+    "id": "r_snap_yoga_frog",
+    "type": "flag",
+    "name": "snap_subject_npc_yoga_frog",
+    "num": 1,
+    "classId": "npc_yoga_frog",
+    "desc": "Take a snapshot of an AFLC Frog"
+   }
+  ],
   "rewards": {
    "xp": 250,
    "currants": 500,
@@ -35937,8 +36062,12 @@
     "inferred": true
    }
   ],
-  "solo": false,
-  "soloReason": "removed_feature"
+  "offerNeeds": [
+   [
+    "upgrade:snapshotting"
+   ]
+  ],
+  "solo": true
  },
  "winter_walk": {
   "classTsid": "winter_walk",

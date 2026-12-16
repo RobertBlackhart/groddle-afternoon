@@ -250,6 +250,7 @@ export const MP_TEXT = Object.freeze({
   offline: 'You are not connected, so this Feat cannot count that right now.',
   noOne: 'No one has contributed yet.',
   failed: 'did not meet its minimum goal, so the Feat failed.',
+  previousTop: 'Top featsters',
 });
 
 const whole = (v) => Math.max(0, Math.floor(Number(v) || 0));
@@ -257,6 +258,26 @@ const name = (v) => String(v || UNNAMED_PLAYER).replace(/[\u0000-\u001f]/g, '').
 
 /** A server time (ms) on this page's clock: offset is server now minus local now. */
 export const localTime = (t, offset) => (whole(t) ? whole(t) - (Number(offset) || 0) : 0);
+
+/** Normalize up to 5 top contributors from feat_state, feat_progress, feat_ended, or feat_state.last. */
+export function topRowsFromServer(raw) {
+  return (Array.isArray(raw) ? raw : []).slice(0, 5).map((c) => ({ id: whole(c?.id), name: name(c?.name), n: whole(c?.n) }));
+}
+
+/** feats.go featLast / feat_ended as the panel's previous Feat record, including top 5 featsters (#1224). */
+export function lastFromServer(msg) {
+  if (!msg || typeof msg !== 'object' || !FEAT_BY_ID[msg.feat]) return null;
+  return {
+    run: whole(msg.run),
+    feat: String(msg.feat),
+    title: FEAT_BY_ID[msg.feat].title,
+    total: whole(msg.total),
+    goal: whole(msg.goal),
+    tier: whole(msg.tier),
+    count: whole(msg.count),
+    top: topRowsFromServer(msg.top),
+  };
+}
 
 /** feats.go runJSON as the panel's run. */
 export function runFromServer(msg, offset = 0) {
@@ -274,7 +295,7 @@ export function runFromServer(msg, offset = 0) {
     count: whole(msg.count),
     mine: whole(msg.mine),
     place: whole(msg.place),
-    top: (Array.isArray(msg.top) ? msg.top : []).slice(0, 5).map((c) => ({ id: whole(c?.id), name: name(c?.name), n: whole(c?.n) })),
+    top: topRowsFromServer(msg.top),
   };
 }
 

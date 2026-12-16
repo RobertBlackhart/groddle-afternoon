@@ -430,6 +430,48 @@ function stepOff(engine, where) {
   emit(engine, [{ type: where === 'top' ? 'summit' : 'ground' }]);
 }
 
+function ropeUpNow(engine, { fromVerb = false } = {}) {
+  const c = st.c;
+  if (!c) return false;
+  const t = tune();
+  if (!t.roped) {
+    c.ropedUp = false;
+    c.anchors = [];
+    st.anchorsDrawn = -1;
+    engine.toast?.('The expert climbs with no rope.', 1500);
+    publish(engine);
+    return true;
+  }
+  // #1390: never clear anchors while on the wall/rope; safely detach back to the wall base first.
+  const wasClimbing = c.mode !== 'off';
+  if (wasClimbing) stepOff(engine, 'bottom');
+  c.ropedUp = true;
+  c.anchors = [];
+  st.anchorsDrawn = -1;
+  if (fromVerb) {
+    engine.toast?.(wasClimbing ? 'Returned to the base and roped up.' : 'Roped up. Press Up at the rock, or choose Climb.', 2600);
+    emit(engine, [{ type: 'ropedup' }]);
+  } else {
+    engine.toast?.(wasClimbing ? 'Returned to the base and roped up.' : 'Roped up.', 1800);
+  }
+  publish(engine);
+  return true;
+}
+
+function untieNow(engine) {
+  const c = st.c;
+  if (!c) return false;
+  // #1390: untying while on the wall or rope cleanly detaches the climber back to the wall base.
+  const wasClimbing = c.mode !== 'off';
+  if (wasClimbing) stepOff(engine, 'bottom');
+  c.ropedUp = false;
+  c.anchors = [];
+  st.anchorsDrawn = -1;
+  engine.toast?.(wasClimbing ? 'Untied and returned to the base.' : 'Untied.', 1600);
+  publish(engine);
+  return true;
+}
+
 function emit(engine, events) {
   for (const ev of events || []) {
     st.lastEvent = ev.type;
@@ -732,12 +774,8 @@ function mountPanel(engine) {
     const what = e.target?.dataset?.cl;
     if (what === 'fold') el.classList.toggle('folded');
     else if (what === 'gear') giveGear(engine);
-    else if (what === 'ropeup') {
-      st.c.ropedUp = tune().roped;
-      st.c.anchors = [];
-      st.anchorsDrawn = -1;
-      engine.toast?.(tune().roped ? 'Roped up.' : 'The expert climbs with no rope.', 1500);
-    } else if (what === 'off' && st.c.mode !== 'off') stepOff(engine, 'bottom');
+    else if (what === 'ropeup') ropeUpNow(engine);
+    else if (what === 'off' && st.c.mode !== 'off') stepOff(engine, 'bottom');
     e.target?.blur?.();
   });
   // Keys typed in the panel stay in the panel.
@@ -797,7 +835,8 @@ function qaApi(engine) {
     setTier: (t) => setTier(engine, t),
     setLook: (l) => setLook(engine, l),
     gear: () => giveGear(engine),
-    ropeUp: () => { st.c.ropedUp = tune().roped; st.c.anchors = []; st.anchorsDrawn = -1; },
+    ropeUp: () => ropeUpNow(engine),
+    untie: () => untieNow(engine),
     goTo: (spot) => jumpTo(engine, spot),
     at: (s) => { const ok = getOn(engine, Number(s), { force: true }); engine.snapCamera?.(); return ok; },
     probe: () => { const p = engine.player; const hit = closestOnProfile(st.profile, p.x, p.y - 4); return { x: p.x, y: p.y, onGround: p.onGround, dist: hit?.dist, s: hit?.s, busy: Boolean(engine.busy?.()), acting: Boolean(engine.acting?.()), mode: st.c?.mode, roped: st.c?.ropedUp }; },
@@ -933,16 +972,11 @@ export const climbLabFeature = {
         engine.toast?.('You need a Climbing Rope.', 2000);
         return true;
       }
-      st.c.ropedUp = true;
-      st.c.anchors = [];
-      st.anchorsDrawn = -1;
-      engine.toast?.('Roped up. Press Up at the rock, or choose Climb.', 2600);
-      emit(engine, [{ type: 'ropedup' }]);
+      ropeUpNow(engine, { fromVerb: true });
       return true;
     }
     if (verbId === 'untie') {
-      st.c.ropedUp = false;
-      st.c.anchors = [];
+      untieNow(engine);
       return true;
     }
     if (verbId === 'climb') {

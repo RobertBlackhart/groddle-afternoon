@@ -33,11 +33,11 @@ import {
   listNames,
   popperColour,
 } from '../public/js/new-ur-party.js?v=05952cd9';
-import { bigMidnight, firstUrDay, hatsOn, sparklyBatterflies } from '../public/js/new-ur.js?v=b4b8dc2b';
-import { SEASONAL_STOCK, seasonalConversions, seasonalSources } from '../public/js/seasons.js?v=4b3efa31';
+import { bigMidnight, firstUrDay, hatsOn, sparklyBatterflies } from '../public/js/new-ur.js?v=d1b545ec';
+import { SEASONAL_STOCK, seasonalConversions, seasonalSources } from '../public/js/seasons.js?v=400c1b61';
 import { COSTUME_SHEETS, SHEET_COSTUMES, CHICKEN_SHEETS, costumeFrame } from '../public/js/pot-luck.js?v=e704c060';
 import { canCraft, setSeasonalRecipeCheck } from '../public/js/making.js?v=b384c559';
-import { newUrPartyFeature, PARTY_HAT } from '../public/js/features/new-ur-party-feature.js?v=0ada682e';
+import { newUrPartyFeature, PARTY_HAT } from '../public/js/features/new-ur-party-feature.js?v=d5a0c6c6';
 import { HIRES_ICONS } from '../public/js/icon-hires.js?v=20097cbb';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

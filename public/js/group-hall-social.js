@@ -36,10 +36,11 @@
 import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=7c882f48';
 import { HALL_ROOM_DOOR_ID, hallRoomJob as machineRoomJob } from './group-hall-room.js?v=12a73871';
 import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=de13fe0c';
-import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=1147f4ee';
+import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=b729949d';
+import { libraryDoorClearX } from './group-hall-library.js?v=d7338f1f';
 import { HALL_END_DOOR_SPEC, hallEndDoorAt, hallEndWalls } from './group-hall-style.js?v=d0fdbcb9';
-import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, placeFurniture, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=5042d44c';
-import { applyUpgrade, cleanHistory, cleanUpgradeId } from './furniture-upgrades.js?v=3984e060';
+import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, placeFurniture, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=03f03a1c';
+import { applyUpgrade, cleanHistory, cleanUpgradeId } from './furniture-upgrades.js?v=16c1ac5f';
 import { footOf } from './sprite-feet.js?v=ed5f7987';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=77427d57';
 import { isTrophyDecor } from './home-trophies.js?v=f41256c5';
@@ -179,18 +180,25 @@ export function hallPiecesAt(decor, point) {
 }
 
 /**
- * #1148 / #1134: target point and snapped placement for dragging `item` in `decor` from `grab` ({ dx, dy })
- * to pointer `point` ({ x, y }), matching houses (homes-feature.js updateGhost) and Glitch
- * (HandOfDecorator.as 1121, 1280-1286).
+ * #1148 / #1134 / #1386: target point and snapped placement for dragging `item` in `decor` from
+ * `grab` ({ dx, dy }) to pointer `point` ({ x, y }), matching houses (homes-feature.js updateGhost)
+ * and Glitch (HandOfDecorator.as 1121, 1280-1286).
+ * Door clearance is gated by room kind: the Group Library clears only its exit door at x=201
+ * (libraryDoorClearX), never the Hall Room's phantom middle machine-room door at x=750.
  */
-export function hallDragSnap(decor, item, point, grab = null) {
+export function hallDragSnap(decor, item, point, grab = null, { library = false } = {}) {
   if (!decor || !item || !point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) return null;
   const at = { x: point.x + (grab?.dx || 0), y: point.y + (grab?.dy || 0) };
   const snap = snapPlacement(decor, item.classTsid, at, item.id, item.upgradeId || '');
   if (!snap) return null;
-  // Lane hallobby: the ghost shows where the piece will stand, off the room's doors (hallClearOfDoors).
+  const isLibrary = Boolean(library || decor.place === 'library');
+  // Lane hallobby / #1386: the ghost shows where the piece will stand, clear of the room's real doors.
   if (snap.slot !== 'rug' && snap.slot !== 'ceiling' && snap.on == null) {
-    const x = hallDoorClearX(snap.x, Math.ceil((furnitureSize(item.classTsid, item.upgradeId).w || 0) / 2), interiorWidth(decor), 'near', decor);
+    const half = Math.ceil((furnitureSize(item.classTsid, item.upgradeId).w || 0) / 2);
+    const width = interiorWidth(decor);
+    const x = isLibrary
+      ? libraryDoorClearX(snap.x, half, width, 'near')
+      : hallDoorClearX(snap.x, half, width, 'near', decor);
     if (x !== snap.x) return { at: { ...at, x: at.x + x - snap.x }, snap: { ...snap, x } };
   }
   return { at, snap };

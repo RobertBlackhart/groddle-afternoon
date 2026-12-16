@@ -155,9 +155,9 @@ export function homeNightScope(street, { houseX, outsideX, houseY = 0, room = nu
     if (inside?.hallway && inside?.area) return { area: homeNightArea(inside.area), edge: -Infinity, ...(inside.bounds ? { bounds: inside.bounds } : {}) };
     return String(street.hubId ?? '') === '108' ? { area: homeNightArea(), edge: -Infinity } : null;
   }
-  if (place !== 'room' && place !== 'yard' && place !== 'balcony') return null;
+  if (place !== 'room' && place !== 'yard' && place !== 'balcony' && place !== 'bog_cellar') return null;
   let edge = -Infinity;
-  if (place !== 'room') {
+  if (place !== 'room' && place !== 'bog_cellar') {
     edge = Number.isFinite(outsideX) ? outsideX : houseX;
     if (!Number.isFinite(edge)) return null;
   }
@@ -232,7 +232,9 @@ const CLASS_DROP = Object.freeze({ furniture_ceilinglamp: 0.3, furniture_walllam
 
 /** PURE: a piece's light, or null when it gives none: { kind, frame, fx, fy, color, radius, strength, halo, flicker, drop }. */
 export function lightFor(classTsid, upgradeId = '') {
-  const row = (upgradeId && HOME_NIGHT_LIGHTS[`${classTsid}/${upgradeId}`]) || HOME_NIGHT_LIGHTS[classTsid];
+  const row = (upgradeId && HOME_NIGHT_LIGHTS[`${classTsid}/${upgradeId}`])
+    || HOME_NIGHT_LIGHTS[classTsid]
+    || (classTsid === 'furniture_lamp' ? HOME_NIGHT_LIGHTS.furniture_ceilinglamp : null);
   if (!row) return null;
   const [kind, frame, fx, fy, color] = row;
   const k = LIGHT_KINDS[kind];

@@ -33,11 +33,11 @@ import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
 import { copyForVerb, copyTags, setCopyTag, takeToolCopy, canUseTool, useToolCondition } from '../tools.js?v=a93cc3f0';
 import { NOTE_CLASS, noteContent, PAPER_CLASS, PENMANSHIP_SKILL, QUILL_CLASS } from '../street-furniture.js?v=9cba582c';
-import { carriedNoteList, takeCarriedNote, giveCarriedNote } from './street-furniture-feature.js?v=741f1702';
+import { carriedNoteList, takeCarriedNote, giveCarriedNote } from './street-furniture-feature.js?v=9f6fd3c8';
 import { BOOK_ART, BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, bindBook, bookFromSite, bookReportable, cleanBookWords, noteHasWords, readerLeaves, shelvePayload, BOOK_COVER_LABELS, bookCover, bookIcon, copyBook, copyBookVerb, notesFromBook, unbindBookVerb } from '../books.js?v=777bd6db';
-import { BOOKCASE_ART, BOOKCASE_CLASS, CHARTER_ART, CHARTER_CLASS, charterPlateStyle, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, SHELF_BOOK_W, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../group-hall-books.js?v=fade3fc9';
-import { closeBookView, openBindView, openBookPicker, openBookReader, openBookReport, openBookcaseView, openCharterView, openCoverView } from '../book-view.js?v=18259a9e';
-import { createMinnAccount } from '../minn-account.js?v=b167db87';
+import { BOOKCASE_ART, BOOKCASE_CLASS, CHARTER_ART, CHARTER_CLASS, charterPlateStyle, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, SHELF_BOOK_W, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../group-hall-books.js?v=c0f0b4cd';
+import { closeBookView, openBindView, openBookPicker, openBookReader, openBookReport, openBookcaseView, openCharterView, openCoverView } from '../book-view.js?v=314db9fb';
+import { createMinnAccount } from '../minn-account.js?v=072b56b0';
 import { textureFromUrl } from '../textures.js?v=62457266';
 import { floorYAt } from '../group-hall-lot.js?v=de13fe0c';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
@@ -45,7 +45,7 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { BOOK_TRAVEL_RETRY_MS, bookAwaitsWords, bookNeedsKey, bookOp, findCopy, nextBookTask, publishBody, wordsFromRecord } from '../book-travel.js?v=9db68eb2';
 import { BOOK_WAIT, setBookWait } from '../kept-with-you.js?v=62cbfd95';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoLevel } from '../hall-demo.js?v=76bb0b29';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoLevel } from '../hall-demo.js?v=b33a5658';
 import { hallOwnerOf } from '../group-hall-street.js?v=7c882f48';
 
 export const HALL_BOOKS_FEATURE_ID = 'hall-books';
@@ -700,7 +700,16 @@ export function demoAccount({ groupName = 'Zz Historical Society', me = { id: 1,
   ];
   const log = [{ what: 'shelved', title: 'Field Notes on Moss', who: people[3], at: '2026-12-01T10:00:00Z' }, { what: 'shelved', title: 'A History of Groddle', who: people[2], at: '2026-12-01T09:00:00Z' }];
   const titles = { 2: 'Provost', 3: 'Archivist' };
-  const card = (b) => ({ key: b.key, title: b.title, authors: [...new Map(b.pages.map((p) => [p.author.id, p.author])).values()], pages: b.pages.length, shelvedBy: b.shelvedBy, cover: b.cover || 'blue', bay: b.bay || 1 });
+  const card = (b) => ({
+    key: b.key,
+    title: b.title,
+    authors: [...new Map(b.pages.map((p) => [p.author.id, p.author])).values()],
+    pages: b.pages.length,
+    blurb: String(b.pages.find((p) => String(p?.body || '').trim())?.body || b.pages[0]?.title || '').split(/\r?\n/)[0].trim().slice(0, 120),
+    shelvedBy: b.shelvedBy,
+    cover: b.cover || 'blue',
+    bay: b.bay || 1,
+  });
   // Lane library408: the Library's three bays of sixty (the Bookcase's Books are the first), named by officers.
   const bayNames = { 1: '', 2: '', 3: '' };
   const inBay = (bay) => books.filter((b) => !b.out && (b.bay || 1) === bay).length;

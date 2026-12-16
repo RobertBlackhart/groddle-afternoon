@@ -174,6 +174,33 @@ const REQUIREMENT_OVERRIDES = {
     { id: 'r375', type: 'counter', name: 'VERB:cheese_very_stinky:poke', num: 3, classId: 'cheese_very_stinky', desc: 'Poke 3 Very Stinky Cheese' },
     { id: 'r390', type: 'item', name: 'r390', num: 3, classId: 'small_worthless', desc: 'Retrieved 3 Small shiny object with no intrinsic value', remove: true },
   ],
+  // #1351 (idea I498): Tiny Speck wrote the 7 camera quests' text and rewards without requirements;
+  // Groddle supplies the snap-subject flag requirements (js/snap-subjects.js, features/snaps-feature.js).
+  say_cheese: [
+    { id: 'r_snap_self', type: 'flag', name: 'snap_self', num: 1, desc: 'Take a snapshot of yourself' },
+  ],
+  questswhere_the_heart_isjs: [
+    { id: 'r_snap_home_interior', type: 'flag', name: 'snap_home_interior', num: 1, desc: 'Take a snapshot of your home interior' },
+  ],
+  snappy_explorer: [
+    { id: 'r_snap_aranna', type: 'flag', name: 'snap_hub_aranna', num: 1, desc: 'Take a snapshot in Aranna' },
+    { id: 'r_snap_cauda', type: 'flag', name: 'snap_hub_cauda', num: 1, desc: 'Take a snapshot in Cauda' },
+    { id: 'r_snap_uralia', type: 'flag', name: 'snap_hub_uralia', num: 1, desc: 'Take a snapshot in Uralia' },
+  ],
+  animal_qrazy: [
+    { id: 'r_snap_animal_qrazy', type: 'flag', name: 'snap_animal_qrazy', num: 1, desc: 'Snap 2 Chickens, 3 Piggies, and 2 Butterflies in one photo' },
+  ],
+  omg_bacon: [
+    { id: 'r_snap_omg_bacon', type: 'flag', name: 'snap_omg_bacon', num: 1, classId: 'npc_piggy', desc: 'Snap a Piggy, a Hog-Tied Piggy, and a Piglet in one photo' },
+  ],
+  wierd_n_wild: [
+    { id: 'r_snap_fox', type: 'flag', name: 'snap_subject_npc_fox', num: 1, classId: 'npc_fox', desc: 'Take a snapshot of a Fox' },
+    { id: 'r_snap_sloth', type: 'flag', name: 'snap_subject_npc_sloth', num: 1, classId: 'npc_sloth', desc: 'Take a snapshot of a Sloth' },
+    { id: 'r_snap_yoga_frog', type: 'flag', name: 'snap_subject_npc_yoga_frog', num: 1, classId: 'npc_yoga_frog', desc: 'Take a snapshot of an AFLC Frog' },
+  ],
+  dead_head: [
+    { id: 'r_snap_dead_naraka', type: 'flag', name: 'snap_dead_naraka', num: 1, desc: 'Take a snapshot of yourself dead in Naraka' },
+  ],
 };
 
 // Requirement lines whose GSJS `desc` is a raw key, not words: the quest log showed "black_pepper_made"
@@ -224,6 +251,11 @@ const QUEST_DESC = {
   an_autumn_day_part2: ['', 'Reminisce An Autumn Day again.'],
 };
 
+// #1351: Weird n' Wild has an empty completion string in GSJS; provide a short Magic Rock wrap-up.
+const QUEST_COMPLETION = {
+  wierd_n_wild: ['', 'Now that is a wild gallery! <split butt_txt="Worth the trip!" />You have an eye for the stranger side of Ur, kid. Take this for your trouble!'],
+};
+
 // #671 (R53): flags the remake counts to the number their own words give, so the row reads (n/100).
 // GSJS never set these flags: nothing in it mines or grinds toward them (the Callopee chain was not
 // shipped), so the counting is the remake's (quest-offers.js COUNTER_ROUTES, mining in game.js,
@@ -272,6 +304,11 @@ const TEXT_OVERRIDES = {
     ['to the <b>Cooking Vendor</b> who works in the <b>Thicket</b> in Groddle Forest.', 'to the <b>Cooking Vendor</b> who works in <b>Level 2 East</b>, in the Ilmenskie Caverns.'],
     ['He lives in the <b>Thicket</b> here in Groddle Forest.', 'He works down in <b>Level 2 East</b>, in the Ilmenskie Caverns.'],
     ['The <b>Cooking Vendor</b> in the <b>Thicket</b> will pay you back.', 'The <b>Cooking Vendor</b> in <b>Level 2 East</b> will pay you back.'],
+  ],
+  // #1351: GSJS links Uralia to Cauda's hub 120 in both desc and offer (Uralia is hub 51).
+  snappy_explorer: [
+    ['<a href="event:location|120">Uralia</a>', '<a href="event:location|51">Uralia</a>'],
+    ['<a href="event:location|120">Uralia</a>', '<a href="event:location|51">Uralia</a>'],
   ],
 };
 
@@ -326,9 +363,6 @@ const EXCLUDE = {
   cal_test_1: 'removed_or_test', jason_test_quest: 'removed_or_test', chris_test: 'removed_or_test',
   missing: 'removed_or_test', glitchmas2010: 'removed_or_test', get_first_tool: 'removed_or_test',
   potionmaking_make_and_use_essence_of_hole_potion: 'removed_or_test',
-  // snapshot camera chain (feature removed before shutdown; no requirements left)
-  say_cheese: 'removed_feature', questswhere_the_heart_isjs: 'removed_feature', snappy_explorer: 'removed_feature',
-  animal_qrazy: 'removed_feature', omg_bacon: 'removed_feature', wierd_n_wild: 'removed_feature', dead_head: 'removed_feature',
   // no requirements in the dump, so nothing can ever complete them
   animal_friend: 'incomplete_in_source', daily_mechanics: 'incomplete_in_source', homelier_sweet_home: 'incomplete_in_source',
   slice_of_pie: 'incomplete_in_source',
@@ -530,6 +564,11 @@ for (const file of files) {
     const [from, to] = QUEST_DESC[classTsid];
     if (catalog[classTsid].desc !== from) throw new Error(`QUEST_DESC ${classTsid}: "${from}" is not its desc any more`);
     catalog[classTsid].desc = to;
+  }
+  if (QUEST_COMPLETION[classTsid]) {
+    const [from, to] = QUEST_COMPLETION[classTsid];
+    if (catalog[classTsid].completion !== from) throw new Error(`QUEST_COMPLETION ${classTsid}: "${from}" is not its completion any more`);
+    catalog[classTsid].completion = to;
   }
   for (const [from, to] of TEXT_OVERRIDES[classTsid] || []) {
     const def = catalog[classTsid];

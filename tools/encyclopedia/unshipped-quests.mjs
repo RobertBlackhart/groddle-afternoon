@@ -39,11 +39,9 @@
 export const CAMERA_LINE = Object.freeze(['say_cheese', 'questswhere_the_heart_isjs', 'snappy_explorer', 'animal_qrazy', 'omg_bacon', 'wierd_n_wild', 'dead_head']);
 
 const CAMERA = {
-  status: 'unbuilt_original',
-  gave: 'Written in the Magic Rock’s voice, as one of a line of seven camera quests. Nothing in Tiny Speck’s code hands it out.',
-  half: 'Half written: the words and the rewards are there, but Tiny Speck never wrote its steps, so nothing could look at the picture or finish the quest.',
-  remake: 'It isn’t playable in Groddle yet. Groddle already has a camera; what this quest still needs is a way to tell what is in a snap.',
-  ask: true,
+  status: 'source',
+  gave: 'Your Magic Rock offers it as part of the seven camera quests once you have the Snapshottery upgrade.',
+  remake: 'You can do this quest in the remake once you have the Snapshottery upgrade. Tiny Speck wrote the seven camera quests without steps, and Groddle finished them.',
 };
 
 const NO_STEPS = 'Half written: Tiny Speck never wrote its steps, so nothing could ever finish it. What survives is shown below.';

@@ -53,10 +53,10 @@ import {
   npcQuestOffers,
   setQuestHeldCheck,
   REMAKE_QUEST_NPCS,
-} from '../../public/js/quest-offers.js?v=84785c49';
+} from '../../public/js/quest-offers.js?v=112fa544';
 import { MULTIPLAYER_QUESTS } from '../../public/js/quests-mp.js?v=e697cec3';
 import { QUEST_ROOMS } from '../../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { placeIndex, questHold } from '../../public/js/quest-reach.js?v=b0bcba51';
+import { placeIndex, questHold } from '../../public/js/quest-reach.js?v=a8c9ff96';
 import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../../public/js/street-jobs.js?v=6cfeac34';
 import { routeGraph } from '../../public/js/map-routes.js?v=c60a4dd5';
 import { TELEPORTERS } from '../../public/js/hidden-floors.js?v=3fc2772d';
@@ -464,7 +464,14 @@ function gameCtx(def, world) {
   };
   for (const p of def.prerequisites || []) if (p.condition === 'has_item' && !p.not) ctx.inv[p.value] = 1;
   // What its steps need before it is offered (quest-offers.js offerNeedsMet): the player has it.
-  for (const any of def.offerNeeds || []) for (const a of any) if (a.startsWith('item:')) ctx.inv[a.slice(5)] = 1;
+  const upgrades = [];
+  for (const any of def.offerNeeds || []) {
+    for (const a of any) {
+      if (a.startsWith('item:')) ctx.inv[a.slice(5)] = 1;
+      if (a.startsWith('upgrade:')) upgrades.push(a.slice(8));
+    }
+  }
+  ctx.upgrades = upgrades;
   ctx.homeOwned = true;
   ctx.shrineGiantsSeen = 11;
   for (const t of def.offerTriggers || []) {

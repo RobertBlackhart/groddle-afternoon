@@ -167,6 +167,14 @@ export const TESTER_LAB_PROTOTYPES = Object.freeze([
     tag: 'Lab Feature Flag',
   }),
   Object.freeze({
+    id: 'library-card-catalog',
+    name: 'Group Library Card Catalog',
+    desc: 'Click any Group Library Card Catalog to search every book shelved in that Library by title, author, excerpt, or bay, and jump straight to reading it. Behind a Lab-only feature flag.',
+    href: '/play/online/',
+    action: 'library-card-catalog',
+    tag: 'Lab Feature Flag',
+  }),
+  Object.freeze({
     id: 'climb-lab',
     name: 'Mountain Climbing Playground',
     desc: 'Try out the experimental rock wall climbing physics as your online character (your save stays untouched, and R files bug reports from your account).',

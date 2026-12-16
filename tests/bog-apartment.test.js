@@ -68,7 +68,7 @@ const {
   defaultBogStyleForLot,
   resolveBogStyle,
   setActiveBogStyle,
-} = await import('../public/js/bog-apartment.js?v=cb22e9a7');
+} = await import('../public/js/bog-apartment.js?v=af3da3a6');
 const { fallenOffBalcony, towerOfFloor, towerStreetExit } = await import('../public/js/balcony-jump.js?v=4a649ff7');
 const {
   BOG_CELLAR,
@@ -83,7 +83,7 @@ const {
   placementCheck,
   quoteYardExpansion,
   removeCultivation,
-} = await import('../public/js/home-cultivation.js?v=44f49f22');
+} = await import('../public/js/home-cultivation.js?v=443b3121');
 const {
   INTERIOR,
   fitBogApartmentFurniture,
@@ -91,11 +91,11 @@ const {
   normalizeHomeDecorState,
   placeFurniture,
   setBogApartmentLayout,
-} = await import('../public/js/home-decor.js?v=5042d44c');
+} = await import('../public/js/home-decor.js?v=03f03a1c');
 const { HOUSE_FURNISHINGS, furnishingsFor, grantFurnishings } = await import('../public/js/old-house-storage.js?v=1960a643');
 const { findClimbWallNear, ladderTopDeck } = await import('../public/js/street-model.js?v=dd61bc83');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=9059c6ca');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=82112f7c');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=7eca570d');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=a5d9c0dc');
 
 const root = join(import.meta.dirname, '..');
 const GT2 = 'GDOBRNDMU2V2Q34';
@@ -232,7 +232,7 @@ describe('All 3 Bog Apartment styles: geometry, ladders, floor-hole masks, and l
     assert.equal(BOG_APARTMENT.height, 960);
     assert.deepEqual(bogApartmentShotFrame(), { x: 0, y: 0, w: 1440, h: 960 });
 
-    const expectedLadderCounts = { twin: 1, stacked: 2, grand: 2 };
+    const expectedLadderCounts = { twin: 1, stacked: 1, grand: 2 };
     for (const style of BOG_APARTMENT_STYLES) {
       const spec = bogStyleSpec(style);
       const floors = bogApartmentFloorLines(style);
@@ -362,9 +362,9 @@ describe('Froughtful Villa Bottletree starter storage (old-house-storage.js)', (
 describe('Owner dispatch across all 3 styles, Decorate Layout tab, save/restore, and visitor parity', () => {
   it('dispatches all 3 floors to twin / stacked / grand with foreground hole masks on EVERY floor hole', () => {
     const cases = [
-      { lot: 101, style: 'twin', holes: 1, hasPorthole: false },
-      { lot: 201, style: 'stacked', holes: 2, hasPorthole: false },
-      { lot: 303, style: 'grand', holes: 2, hasPorthole: true },
+      { lot: 101, style: 'twin', walls: 1, holes: 1, hasPorthole: false },
+      { lot: 201, style: 'stacked', walls: 1, holes: 2, hasPorthole: false },
+      { lot: 303, style: 'grand', walls: 2, holes: 2, hasPorthole: true },
     ];
     for (const c of cases) {
       const eng = homeEngine();
@@ -381,7 +381,7 @@ describe('Owner dispatch across all 3 styles, Decorate Layout tab, save/restore,
       assert.equal(built.background.worldH, 960);
       assert.equal(built.background.worldLeft, 0);
       assert.equal(built.background.bogStyle, c.style);
-      assert.equal(built.background.walls.length, c.holes);
+      assert.equal(built.background.walls.length, c.walls);
 
       const bgLabels = collectLabels(built.background);
       assert.ok(bgLabels.includes('bog-earth-surround'), 'pitch-black Bottletree earth surround');
@@ -524,7 +524,7 @@ describe('Owner dispatch across all 3 styles, Decorate Layout tab, save/restore,
     assert.equal(built.bogStyle, 'stacked', 'visitor sees owner chosen bogLayout');
     assert.equal(built.width, 1440);
     assert.equal(built.spawnX, bogStyleSpec('stacked').arriveX);
-    assert.equal(built.walls.length, 2, 'visitor gets both climbable ladders');
+    assert.equal(built.walls.length, 1, 'visitor gets continuous stacked climbable ladder');
     assert.equal(isBogApartmentHere(), true);
 
     const spots = built.populate(eng);

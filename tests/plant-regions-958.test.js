@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3c169f41';
 import { createQuestState } from '../public/js/quests.js?v=17970382';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=84785c49';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=112fa544';
 import {
   BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, CAN_PLANT_MAPPINGS, beanRegionsDoneLine, createPlot, performPlotVerb,
 } from '../public/js/patches.js?v=b2a7a50d';

@@ -32,7 +32,7 @@ import {
   lightFor,
   lightInk,
   glassFor,
-} from '../public/js/home-night.js?v=28a4a1b2';
+} from '../public/js/home-night.js?v=8aad388c';
 import { HOME_NIGHT_GLASS, HOME_NIGHT_LIGHTS } from '../public/js/home-night-lights-data.js?v=1d43bfd4';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 

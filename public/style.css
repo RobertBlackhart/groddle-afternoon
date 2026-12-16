@@ -5897,7 +5897,7 @@ html[data-street-cards] .quest-dialogue { visibility: hidden; }
   display: flex;
   align-items: center;
   gap: 5px;
-  pointer-events: auto;
+  pointer-events: none;
 }
 .buff-strip[hidden] { display: none !important; }
 /* One 38 px row of chips (renderBuffStrip shows six at most), then a 6 px gap. */
@@ -5905,14 +5905,33 @@ html[data-street-cards] .quest-dialogue { visibility: hidden; }
 /* G269: a speech bubble with no spot clear of the column (phone widths) shows through it. */
 .buff-strip { transition: opacity 0.2s ease; }
 .buff-strip[data-under-speech] { opacity: 0.18; }
+.buff-strip[data-under-speech] .buff-chip { pointer-events: none; }
 
 @media (max-width: 760px) {
-  .buff-strip { top: 36px; }
+  .buff-strip { top: 36px; gap: 4px; }
+  .buff-strip .buff-chip {
+    min-width: 0;
+    height: 28px;
+    padding: 2px 6px 2px 4px;
+    gap: 4px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .buff-strip .buff-chip img {
+    width: 20px;
+    height: 20px;
+  }
+  .buff-strip .buff-chip span {
+    max-width: 64px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 @media (min-width: 1500px) {
   .buff-strip { top: 58px; left: 14px; }
 }
 .buff-chip {
+  pointer-events: auto;
   min-width: 52px;
   height: 38px;
   padding: 3px 7px 3px var(--sp-2);

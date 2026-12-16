@@ -72,7 +72,7 @@
  * snapCropShape, snapDarkroom ('closed', 'open:<id>:<mode>', 'saving', 'saved').
  */
 
-import { createMinnAccount } from '../minn-account.js?v=b167db87';
+import { createMinnAccount } from '../minn-account.js?v=072b56b0';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { createKeptCache } from '../late-art.js?v=4b9015ba';
 import { worldCanvasFont } from '../world-text.js?v=965e337a';
@@ -87,9 +87,10 @@ import { VINTAGE_TEXT, applyBuzzedBlur, applyFilter, filterComponents, filtersFo
 import {
   CROP_KEY_STEP, CROP_SHAPES, CROP_TEXT as CT, DARKROOM_TEXT as D,
   canCrop, cropFromShares, cropShares, darkroomChange, darkroomState, growCrop, isWhole, moveCrop, resizeCrop, shapeCrop, shapeOf, shapeRatio, wholeCrop,
-} from '../snap-darkroom.js?v=efd3f4cc';
+} from '../snap-darkroom.js?v=7fb66c5e';
 import { HOME_SHOT_COPY, homeShotState } from '../home-shot.js?v=05e1d7f1';
 import { renderHomeLocation } from '../home-shot-render.js?v=9e37a47f';
+import { analyzeSnapSubjects } from '../snap-subjects.js?v=340cf408';
 
 export const SNAPS_FEATURE_ID = 'snaps';
 const VERB = 'take_picture';
@@ -237,14 +238,14 @@ function sessionFor(engine) {
 
 /** G1286: solo's session: no account, album or Menu row; the Snap goes to the device (openDownload). */
 function createSoloSession(engine) {
-  const s = { solo: true, dialog: null, last: '', size: '', download: '' };
+  const s = { solo: true, dialog: null, last: '', size: '', download: '', lastSubjects: null };
   if (!document.getElementById('snaps-style')) {
     const style = el('style', { id: 'snaps-style' });
     style.textContent = STYLE;
     document.head.append(style);
   }
   exposeQA('groddleSnaps', {
-    state: () => ({ solo: true, dialog: s.dialog?.stage || 'closed', last: s.last, size: s.size, download: s.download }),
+    state: () => ({ solo: true, dialog: s.dialog?.stage || 'closed', last: s.last, size: s.size, download: s.download, lastSubjects: s.lastSubjects }),
     snap: () => snapNow(engine, s, {}),
     snapWhole: () => snapWhole(engine, s, {}),
   });
@@ -264,6 +265,7 @@ function createSession(engine) {
     viewer: null, // { el, index, close() }
     last: '',
     size: '',
+    lastSubjects: null,
   };
   if (!document.getElementById('snaps-style')) {
     const style = el('style', { id: 'snaps-style' });
@@ -280,7 +282,7 @@ function createSession(engine) {
   }
   // G738: a QA lever (js/qa-gate.js): solo, or online on a local host only.
   exposeQA('groddleSnaps', {
-    state: () => ({ stage: s.travel?.stage || 'idle', dialog: s.dialog?.stage || 'closed', album: s.album, last: s.last, travelSnap: s.travel?.snap || null, viewer: s.viewer ? s.viewer.index : -1, size: s.size, darkroom: s.darkroom ? { id: s.darkroom.id, mode: s.darkroom.mode, ready: Boolean(s.darkroom.editor) } : null }),
+    state: () => ({ stage: s.travel?.stage || 'idle', dialog: s.dialog?.stage || 'closed', album: s.album, last: s.last, travelSnap: s.travel?.snap || null, viewer: s.viewer ? s.viewer.index : -1, size: s.size, lastSubjects: s.lastSubjects, darkroom: s.darkroom ? { id: s.darkroom.id, mode: s.darkroom.mode, ready: Boolean(s.darkroom.editor) } : null }),
     album: () => loadAlbum(s, true),
     openAlbum: () => openAlbum(engine, s),
     openViewer: (index = 0) => openViewer(engine, s, index),
@@ -304,6 +306,7 @@ function publish(engine, s) {
   engine.setData?.('snapSize', s.size);
   engine.setData?.('snapFile', s.download || '');
   engine.setData?.('snapMeteor', s.meteor ? '1' : '0');
+  engine.setData?.('snapSubjects', s.lastSubjects ? s.lastSubjects.events.join(',') : '');
 }
 
 function note(engine, s, line) {
@@ -828,6 +831,41 @@ function closeDialog(engine, s) {
   publish(engine, s);
 }
 
+/** #1351: extra feature entities visible to the camera (e.g. Mail Dispatcher pickup frog). */
+function extraSnapEntities(engine) {
+  const collected = engine.collect?.('snapExtraEntities', engine);
+  if (Array.isArray(collected) && collected.length) return collected;
+  const single = engine.query?.('snapExtraEntities', engine);
+  if (!single) return [];
+  return Array.isArray(single) ? single : [single];
+}
+
+/** #1351: inspect what is inside the captured Snap and dispatch quest events at shutter capture. */
+function recordSnapSubjects(engine, s, { whole = false } = {}) {
+  const home = engine.homeContext?.() || null;
+  const visiting = Boolean(engine.query?.('neighboursVisiting', engine));
+  const street = engine.street?.hubId || engine.street?.hubName
+    ? engine.street
+    : { ...(engine.street || {}), ...(streetMeta(engine.streetTsid) || {}) };
+  const report = analyzeSnapSubjects({
+    cam: engine.camera || null,
+    player: engine.player || null,
+    interactables: engine.interactables || [],
+    extraEntities: extraSnapEntities(engine),
+    street,
+    home,
+    visiting,
+    transient: Boolean(engine.transientInstance?.()),
+    dead: dead(engine),
+    inv: engine.inv || null,
+    whole,
+  });
+  s.lastSubjects = report;
+  engine.setData?.('snapSubjects', report.events.join(','));
+  for (const ev of report.events) engine.achievement?.(ev, 1);
+  return report;
+}
+
 /** Enter in Camera Mode: snap, then the polaroid (CameraMan.as snap, GlitchrSnapshotView.start). */
 function snapNow(engine, s, ctx) {
   if (s.dialog) return null; // the polaroid is up: its own keys
@@ -849,6 +887,7 @@ function snapNow(engine, s, ctx) {
   // Snap keeps it, and its page shows a "Shooting star" tag.
   spot.meteor = engine.query?.('meteorOnScreen', engine) === true;
   s.meteor = spot.meteor;
+  recordSnapSubjects(engine, s, { whole: false });
   publish(engine, s);
   flash(() => openPolaroid(engine, s, picture, spot, ctx));
   return true;
@@ -908,6 +947,7 @@ async function snapWhole(engine, s, ctx) {
     return true;
   }
   s.size = `${picture.w}x${picture.h}`;
+  recordSnapSubjects(engine, s, { whole: true });
   note(engine, s, `whole:${st.kind}:${shot.floors}`);
   const spot = snapSpot(engine);
   flash(() => openPolaroid(engine, s, picture, spot, ctx));

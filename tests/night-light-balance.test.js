@@ -6,7 +6,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { NIGHT_LIGHT_CAP, NIGHT_LIGHT_KNEE, nightLightCeiling, softLight, balanceLight, haloShares } from '../public/js/home-night.js?v=28a4a1b2';
+import { NIGHT_LIGHT_CAP, NIGHT_LIGHT_KNEE, nightLightCeiling, softLight, balanceLight, haloShares } from '../public/js/home-night.js?v=8aad388c';
 
 test('at full night the brightest a room gets is the cap, not daylight', () => {
   const c = nightLightCeiling(1);

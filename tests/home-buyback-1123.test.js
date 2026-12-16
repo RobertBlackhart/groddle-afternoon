@@ -58,14 +58,14 @@ globalThis.fetch = async (url, init = {}) => {
 
 const { HOME_SALE_KINDS, homeSaleLines } = await import('../public/js/home-sale.js?v=e8fb1f5d');
 const { QUARTER_TSID } = await import('../public/js/quarter.js?v=5a352176');
-const { quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=d0e09ac3');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=9059c6ca');
+const { quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=170c6866');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=7eca570d');
 const { TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=b2eb401d');
-const { treehouseFeature, resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=2c31b04f');
+const { treehouseFeature, resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=273e18f4');
 const { LISTING_DAY_MS, LISTING_EPOCH_MS, listingDay } = await import('../public/js/treehouse-listing.js?v=f09ea369');
 const { GAME_DAY_MS } = await import('../public/js/game-day.js?v=3dd2317b');
-const mb = await import('../public/js/features/moving-box-feature.js?v=37701c34');
-const { createDroppedItemState } = await import('../public/js/world-items.js?v=a70209f5');
+const mb = await import('../public/js/features/moving-box-feature.js?v=642f5702');
+const { createDroppedItemState } = await import('../public/js/world-items.js?v=b4448608');
 
 const GT2 = 'GDOBRNDMU2V2Q34'; // Gregarious Towers, floor 2
 const BLOCK = TREEHOUSE_BLOCKS[0].tsid;

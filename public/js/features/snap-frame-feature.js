@@ -32,12 +32,12 @@
  * (re-checks:repaints); recheck() asks again now.
  */
 
-import { createMinnAccount } from '../minn-account.js?v=b167db87';
+import { createMinnAccount } from '../minn-account.js?v=072b56b0';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { isSnapUrl } from '../snaps.js?v=91c14a74';
-import { furnitureDef, furnitureSize } from '../home-decor.js?v=5042d44c';
+import { furnitureDef, furnitureSize } from '../home-decor.js?v=03f03a1c';
 import { openReportView } from '../note-view.js?v=e6c257ae';
-import { homesFeature } from './homes-feature.js?v=9059c6ca';
+import { homesFeature } from './homes-feature.js?v=7eca570d';
 import {
   SNAP_FRAME_CLASS,
   SNAP_FRAME_TEXT as T,
@@ -47,6 +47,7 @@ import {
   fitLayout,
   forgetFramedSnaps,
   frameFit,
+  frameOrientation,
   frameReportState,
   framedAnswer,
   framedRecheckDue,
@@ -57,9 +58,10 @@ import {
   reportAnswerText,
   setFramedSnapSource,
   snapFrameChoices,
+  snapFrameGeometry,
   snapFramedIn,
   zoomFit,
-} from '../snap-frame.js?v=74b8dfd1';
+} from '../snap-frame.js?v=79433c2f';
 
 export const SNAP_FRAME_ID = 'snap-frame';
 export const CLASS_SNAP_FRAME_TARGET = 'snap_frame';
@@ -213,8 +215,8 @@ function sceneKey(engine) {
   if (!here.length && !away.length) return '';
   const st = homesFeature._state?.();
   if (st?.scene && !st.scene.__snapFrameId) st.scene.__snapFrameId = Math.random().toString(36).slice(2);
-  const own = here.map(({ row, x, y }) => `${row.id}:${Math.round(x)}:${Math.round(y)}:${framedSnapId(row)}:${row.upgradeId || ''}`).join(',');
-  const theirs = away.map(({ row, x, y, owner }) => `v${owner}:${row.id}:${Math.round(x)}:${Math.round(y)}:${framedSnapId(row)}:${row.upgradeId || ''}`).join(',');
+  const own = here.map(({ row, x, y }) => `${row.id}:${Math.round(x)}:${Math.round(y)}:${framedSnapId(row)}:${row.upgradeId || ''}:${frameOrientation(row)}`).join(',');
+  const theirs = away.map(({ row, x, y, owner }) => `v${owner}:${row.id}:${Math.round(x)}:${Math.round(y)}:${framedSnapId(row)}:${row.upgradeId || ''}:${frameOrientation(row)}`).join(',');
   return `${engine.streetTsid}:${st?.scene?.__snapFrameId || ''}:${visit?.seq || 0}|${own}|${theirs}`;
 }
 
@@ -226,9 +228,10 @@ function draw(engine) {
   // An invisible hit box over the frame (as home-storage-feature's over a cabinet); its rim is the frame's own art.
   // I342: the frame's own size (Small, Medium, Large: its upgrade's art).
   const hitBox = (x, y, rim, row) => {
-    const size = furnitureSize(SNAP_FRAME_CLASS, row?.upgradeId || '');
-    const w = size.w || def?.art?.w || 174;
-    const h = size.h || def?.art?.h || 100;
+    const geo = snapFrameGeometry(row?.upgradeId || '', frameOrientation(row));
+    const size = furnitureSize(SNAP_FRAME_CLASS, row?.upgradeId || '', row);
+    const w = geo.artW || size.w || def?.art?.w || 174;
+    const h = geo.artH || size.h || def?.art?.h || 100;
     const box = new PIXI.Container();
     box.x = Math.round(x);
     box.y = Math.round(y);
@@ -545,6 +548,7 @@ function openFit(engine, uid, shown) {
     document.head.append(style);
   }
   const row = ownRow(engine, uid);
+  const geo = snapFrameGeometry(row?.upgradeId || '', frameOrientation(row));
   let fit = frameFit(row);
   const shade = el('div', { class: 'snap-frame-shade', 'data-snap-fit-window': String(uid) });
   const card = el('div', { class: 'snap-frame-win', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'snap-fit-title' });
@@ -555,6 +559,11 @@ function openFit(engine, uid, shown) {
   const sub = el('p', { class: 'snap-frame-sub' }, T.fitSub);
   const body = el('div', { class: 'snap-frame-body' });
   const stage = el('div', { class: 'snap-fit-stage', tabindex: '0', role: 'img', 'aria-label': T.fitPicture, 'data-snap-fit-stage': '' });
+  stage.style.aspectRatio = `${geo.snapW} / ${geo.snapH}`;
+  if (geo.orientation === 'portrait') {
+    stage.style.maxWidth = '280px';
+    stage.style.margin = '0 auto';
+  }
   const img = el('img', { alt: '', src: shown.picture, draggable: 'false' });
   stage.append(img);
   const zoomRow = el('label', { class: 'snap-fit-row' });
@@ -574,7 +583,7 @@ function openFit(engine, uid, shown) {
   const size = () => ({ w: img.naturalWidth || 0, h: img.naturalHeight || 0 });
   const box = () => {
     const r = stage.getBoundingClientRect?.() || { width: 0, height: 0 };
-    return { snapW: r.width || stage.clientWidth || 288, snapH: r.height || stage.clientHeight || 140 };
+    return { snapW: r.width || stage.clientWidth || geo.snapW * 2, snapH: r.height || stage.clientHeight || geo.snapH * 2 };
   };
   const layout = () => {
     const { w, h } = size();

@@ -63,10 +63,11 @@
  * yardStarved.
  */
 
-import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=d4132c4d';
+import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=173e988a';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=07724d8a';
-import { ANIMAL_SURFACE_REACH_PX, nearestSurfaceY, stackRestY } from '../walk-surface.js?v=141122f4';
+import { ANIMAL_SURFACE_REACH_PX, nearestSurfaceY, stackRestY, underFloorRestY } from '../walk-surface.js?v=141122f4';
+import { isItemSolid } from '../street-model.js?v=dd61bc83';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=c8548d71';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=6fcd8355';
 import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=3dd2317b';
@@ -136,7 +137,7 @@ import { flightGroundFor } from '../street-ecology.js?v=64ac674a';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=62457266';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=04bf7fce';
+import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=e918e0fb';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=77ae8787';
@@ -580,6 +581,10 @@ function dropPlop(engine, x, seedClass, seedCount, { silent = false, refY } = {}
 
 function buildPile(engine, kind, row) {
   piles = undrawCopies(engine, piles, (p) => p.row === row || (p.kind === kind && p.row?.id === row.id));
+  if (kind === 'guano' && Array.isArray(engine.platforms) && engine.platforms.length && Number.isFinite(row.x)) {
+    const settled = guanoRestY(engine, row.x, Number.isFinite(row.y) ? row.y : null);
+    if (Number.isFinite(settled)) row.y = Math.round(settled);
+  }
   const spr = makeSprite(engine, kind === 'guano' ? ART.guano : ART.plop, { scale: 1, z: itemZ(kind === 'guano' ? 'guano' : 'plop', 1) });
   spr.x = row.x;
   spr.y = row.y + 2;
@@ -650,14 +655,46 @@ function removeSharedPile(engine, key) {
   engine.unregister(pile.target);
 }
 
+/** Nearest item-solid platform endpoint y when x falls over a horizontal gap between platforms. */
+function nearestGapFloorY(platforms, x, refY) {
+  let best = null;
+  let bestDx = Infinity;
+  let bestDy = Infinity;
+  for (const p of platforms || []) {
+    if (!isItemSolid(p)) continue;
+    const ends = [[p.x1, p.y1], [p.x2, p.y2]];
+    for (const [ex, ey] of ends) {
+      if (!Number.isFinite(ex) || !Number.isFinite(ey)) continue;
+      const dx = Math.abs(ex - x);
+      const dy = Number.isFinite(refY) ? Math.abs(ey - refY) : 0;
+      if (dx < bestDx - 1 || (Math.abs(dx - bestDx) <= 1 && dy < bestDy)) {
+        bestDx = dx;
+        bestDy = dy;
+        best = ey;
+      }
+    }
+  }
+  return best;
+}
+
 /**
  * Where a Guano dropped at x by a Batterfly flying at y comes to rest: it falls to the first line
  * under it that holds items (createItemStackFromSource at this.x, this.y; walk-surface.js
- * stackRestY), else the floor nearest the player.
+ * stackRestY). If the Batterfly dipped below a floor hump (underFloorRestY), bring it up onto the
+ * lowest floor above fromY rather than snapping to engine.player.y (an upper ledge). Over a gap
+ * with no line at x, settle to the nearest platform edge rather than floating at player.y (#1301).
  */
-function guanoRestY(engine, x, fromY) {
+export function guanoRestY(engine, x, fromY) {
   const y = Number.isFinite(fromY) ? stackRestY(engine.platforms, x, fromY) : null;
-  return Number.isFinite(y) ? y : surfaceAt(engine, x);
+  if (Number.isFinite(y)) return y;
+  const under = Number.isFinite(fromY) ? underFloorRestY(engine.platforms, x, fromY) : null;
+  if (Number.isFinite(under)) return under;
+  const refY = Number.isFinite(fromY) ? fromY : undefined;
+  const near = nearestSurfaceY(engine.platforms, x, refY ?? engine.player?.y ?? engine.groundY);
+  if (Number.isFinite(near)) return near;
+  const edge = nearestGapFloorY(engine.platforms, x, refY ?? engine.groundY);
+  if (Number.isFinite(edge)) return edge;
+  return surfaceAt(engine, x, refY);
 }
 
 /**

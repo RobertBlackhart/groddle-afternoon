@@ -59,7 +59,7 @@
  * stands you at room x and sets it down.
  */
 
-import { packPickupFull, packPickupRefused } from '../pickup-room.js?v=d4132c4d';
+import { packPickupFull, packPickupRefused } from '../pickup-room.js?v=173e988a';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import {
   HOME_MACHINES_ID,
@@ -114,7 +114,7 @@ import {
   isStandRow,
   partWhy,
   partDropMachine,
-} from '../home-machines.js?v=66bec9c3';
+} from '../home-machines.js?v=01303943';
 import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, PIT_STOP_NOT_COUNTED, PIT_STOP_QUEST, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=eac549b6';
 import { MACHINE_APART_SHEETS, MACHINE_ART_SHEETS, apartSheetDef, LOW_FUEL_BUBBLE_MS, LOW_FUEL_LINE, isLowFuel, machineFrame, machineFrameRect, machineSheetDef, roomMachineState } from '../machine-art.js?v=1bd7a536';
 import { ASSEMBLY_SKILL, FUEL_CELL, FUEL_PER_CELL, MACHINE_STAND, MAX_FUEL } from '../machines.js?v=a97e0876';
@@ -123,14 +123,14 @@ import { receiveToolCopy, takeToolCopy } from '../tools.js?v=a93cc3f0';
 import { markLeaving, takeCopies } from '../copy-picks.js?v=5bc57ae6';
 import { RECIPE_CATALOG } from '../making.js?v=b384c559';
 import { getSkillCatalog } from '../content-catalogs.js?v=3c169f41';
-import { createBackYardState, homeStreetLayout, normalizeCultivationState, cultivationDef, footprint } from '../home-cultivation.js?v=44f49f22';
-import { lookOf, poseOf } from './realtime-feature.js?v=1c73de48';
-import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=070c0a7d';
+import { createBackYardState, homeStreetLayout, normalizeCultivationState, cultivationDef, footprint } from '../home-cultivation.js?v=443b3121';
+import { lookOf, poseOf } from './realtime-feature.js?v=c3d5672d';
+import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=c4c07d93';
 import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { saveStore } from '../save-store.js?v=83e19ad4';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=62457266';
 import { createSheetLoader } from '../sprite-sheets.js?v=07724d8a';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=9059c6ca';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=7eca570d';
 import { payAltarBonus } from './machine-rooms-feature.js?v=b166e1e0';
 import { worldToScreen } from '../street-model.js?v=dd61bc83';
 import { nearestSurfaceY } from '../walk-surface.js?v=141122f4';

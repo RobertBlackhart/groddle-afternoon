@@ -27,10 +27,17 @@ import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { dametimeParts } from '../game-day.js?v=3dd2317b';
 import { starField } from '../sky-clock.js?v=f3bea57b';
-import { HALL_BOOK_PLACES, hallBooksJob, libraryRows } from '../group-hall-books.js?v=fade3fc9';
-import { bookCover, bookFromSite, shelvePayload } from '../books.js?v=777bd6db';
-import { closeBookView, openBookPicker, openBookcaseView } from '../book-view.js?v=18259a9e';
-import { hallLive } from '../hall-demo.js?v=76bb0b29';
+import { HALL_BOOK_PLACES, HALL_BOOKS_TEXT, hallBooksJob, libraryRows } from '../group-hall-books.js?v=c0f0b4cd';
+import { bookCover, bookFromSite, bookIcon, shelvePayload } from '../books.js?v=777bd6db';
+import { closeBookView, openBookPicker, openBookcaseView } from '../book-view.js?v=314db9fb';
+import { mountNoteView } from '../note-view.js?v=e6c257ae';
+import {
+  CARD_CATALOG_TEXT,
+  buildCardCatalogIndex,
+  cardCatalogEnabled,
+  searchCardCatalog,
+} from '../library-card-catalog.js?v=3f05b197';
+import { hallLive } from '../hall-demo.js?v=b33a5658';
 import { hallOwnerOf } from '../group-hall-street.js?v=7c882f48';
 import {
   LIBRARY_BAY_CAPACITY,
@@ -52,12 +59,14 @@ import {
   librarySkyAt,
   mayNameBays,
   shelfBookUrl,
-} from '../group-hall-library.js?v=1b161905';
-import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=b7ed588d';
+} from '../group-hall-library.js?v=d7338f1f';
+import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=5cf35482';
 
 export const HALL_LIBRARY_FEATURE_ID = 'hall-library';
 const CLASS_ANNEX_DOOR = 'hall_library_annex_door';
 const CLASS_BAY = 'hall_library_bay';
+const CLASS_CARD_CATALOG = 'hall_library_card_catalog';
+const CARD_CATALOG_PIECE = 'library_furniture_card_catalog';
 /** The bays' shelves and hit boxes: behind the furniture (homes-feature's holders, 12 and up) and the avatars. */
 const SHELF_Z = 7;
 /**
@@ -221,8 +230,37 @@ function backdropOf(background) {
   return kids.find((c) => (c.children?.length || 0) >= 2) || background || null;
 }
 
+function clearCatalogTargets(engine) {
+  if (!lib?.catalogTargets?.length) return;
+  for (const t of lib.catalogTargets) engine?.unregister?.(t);
+  lib.catalogTargets = [];
+}
+
+/**
+ * #1385 (Testers' Lab Beta): register click targets on placed Card Catalog pieces when the
+ * Card Catalog Lab feature flag is active; when off, leave Card Catalogs purely decorative.
+ */
+function syncCardCatalogTargets(engine) {
+  if (!lib) return;
+  clearCatalogTargets(engine);
+  if (!cardCatalogEnabled(engine)) return;
+  for (const p of lib.pieces || []) {
+    if (p?.item?.classTsid !== CARD_CATALOG_PIECE || !p.box || p.box.destroyed) continue;
+    const t = engine?.register?.({
+      featureId: HALL_LIBRARY_FEATURE_ID,
+      classId: CLASS_CARD_CATALOG,
+      label: CARD_CATALOG_TEXT.label,
+      subtitle: CARD_CATALOG_TEXT.subtitle,
+      sprite: p.box,
+      state: { job: lib.job, pieceId: p.item.id },
+    });
+    if (t) lib.catalogTargets.push(t);
+  }
+}
+
 function clearRoom(engine) {
   if (!lib) return;
+  clearCatalogTargets(engine);
   for (const t of lib.targets || []) engine?.unregister?.(t);
   for (const c of [...(lib.shelves?.values() || []), ...(lib.labels || [])]) if (c && !c.destroyed) c.destroy({ children: true });
   if (lib.sky && !lib.sky.destroyed) lib.sky.destroy();
@@ -234,7 +272,7 @@ function showRoom(engine, info) {
   clearRoom(engine);
   const { PIXI } = engine;
   if (!PIXI || !engine.entityLayer) return;
-  lib = { job: String(info.job), group: Number(info.group) || 0, name: String(info.name || ''), data: null, bays: libraryBays({}), shelves: new Map(), labels: [], targets: [], sky: null };
+  lib = { job: String(info.job), group: Number(info.group) || 0, name: String(info.name || ''), data: null, bays: libraryBays({}), shelves: new Map(), labels: [], targets: [], catalogTargets: [], pieces: [], decorating: null, sky: null };
   // The windows' sky, under the wall.
   const house = backdropOf(info.background);
   if (house?.addChildAt) {
@@ -344,6 +382,175 @@ function drawShelves(engine, data) {
     }
   }
   publish(engine);
+}
+
+const CATALOG_STYLE_ID = 'hall-card-catalog-style';
+const CATALOG_CSS = `
+.note-view .catalog-card { width: min(600px, 94vw); }
+.note-view .catalog-controls { display: grid; gap: var(--sp-3); margin: var(--sp-3) 0 var(--sp-4); }
+.note-view .catalog-search { width: 100%; font: inherit; padding: var(--sp-3) var(--sp-4); border: 1px solid var(--c-gold-83); border-radius: var(--radius-sm); background: var(--surface-bright); color: var(--c-sand-33); box-sizing: border-box; }
+.note-view .catalog-bays { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.note-view .catalog-bay-btn { font: inherit; font-size: var(--fs-sm); border: 1px solid var(--c-gold-83); border-radius: var(--radius-pill, 999px); padding: var(--sp-1) var(--sp-4); background: var(--surface-bright); color: var(--c-sand-33); cursor: pointer; }
+.note-view .catalog-bay-btn[aria-pressed="true"] { background: var(--surface-moss); border-color: var(--c-lime-77b); font-weight: 700; }
+.note-view .catalog-count { font-size: var(--fs-sm); color: var(--c-gold-59); }
+.note-view .catalog-list { display: grid; gap: var(--sp-3); max-height: 52vh; overflow: auto; padding-right: 2px; }
+.note-view .catalog-row { display: flex; gap: var(--sp-4); align-items: flex-start; justify-content: space-between; flex-wrap: wrap; border: 1px solid var(--c-gold-87b); border-radius: var(--radius-sm); background: var(--surface-bright); padding: var(--sp-4) var(--sp-5); }
+.note-view .catalog-main { flex: 1 1 16rem; min-width: 0; display: flex; gap: var(--sp-3); align-items: flex-start; }
+.note-view .catalog-main img { width: 42px; height: 21px; flex: none; margin-top: 3px; }
+.note-view .catalog-info { min-width: 0; display: grid; gap: 3px; }
+.note-view .catalog-info strong { font-size: var(--fs-lg); color: var(--c-sand-33); overflow-wrap: anywhere; }
+.note-view .catalog-meta { font-size: var(--fs-sm); color: var(--c-gold-59); font-style: italic; overflow-wrap: anywhere; }
+.note-view .catalog-blurb { font-size: var(--fs-sm); color: var(--c-sand-44b); overflow-wrap: anywhere; }
+.note-view .catalog-loc { display: inline-block; width: fit-content; font-size: var(--fs-xs, 12px); font-weight: 700; color: var(--c-umber-48b); background: var(--c-cream-91); border-radius: var(--radius-sm); padding: 2px 7px; margin-top: 2px; }
+.note-view .catalog-actions { display: flex; gap: var(--sp-2); align-items: center; margin-left: auto; flex: none; }
+.note-view .catalog-actions button { font: inherit; font-size: var(--fs-sm); border: 1px solid var(--c-gold-83); border-radius: var(--radius-md); padding: var(--sp-2) var(--sp-4); background: var(--surface-bright); color: var(--c-sand-33); cursor: pointer; }
+.note-view .catalog-actions button.is-primary { background: var(--accent, var(--c-lime-77b)); color: var(--text-inverse, #fff); border-color: transparent; }
+`;
+
+function ensureCatalogStyle() {
+  if (typeof document === 'undefined' || document.getElementById(CATALOG_STYLE_ID)) return;
+  const s = document.createElement('style');
+  s.id = CATALOG_STYLE_ID;
+  s.textContent = CATALOG_CSS;
+  document.head.appendChild(s);
+}
+
+function domEl(tag, attrs = {}, text = '') {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'className') node.className = v;
+    else if (v != null) node.setAttribute(k, v);
+  }
+  if (text) node.textContent = text;
+  return node;
+}
+
+/**
+ * #1385 (Testers' Lab Beta): open the searchable Card Catalog modal indexing every book currently
+ * shelved across all bays of this Group Library.
+ */
+async function openCardCatalog(engine) {
+  if (!lib || !cardCatalogEnabled(engine) || typeof document === 'undefined') return false;
+  const data = await readShelves(engine);
+  if (!data || !lib) return false;
+  ensureCatalogStyle();
+  const groupName = lib.rows?.group?.name || lib.name;
+  const entries = buildCardCatalogIndex(lib.rows, lib.bays);
+  const title = CARD_CATALOG_TEXT.title(groupName);
+  const card = domEl('div', { className: 'note-card catalog-card', 'data-hall-card-catalog': lib.job });
+  card.appendChild(domEl('div', { className: 'note-kicker' }, CARD_CATALOG_TEXT.kicker));
+  card.appendChild(domEl('h2', {}, title));
+
+  let query = '';
+  let bayFilter = 0;
+
+  const controls = domEl('div', { className: 'catalog-controls' });
+  const search = domEl('input', {
+    type: 'search',
+    className: 'catalog-search',
+    placeholder: CARD_CATALOG_TEXT.searchPlaceholder,
+    'aria-label': CARD_CATALOG_TEXT.searchPlaceholder,
+    autocomplete: 'off',
+    'data-catalog-search': '',
+  });
+  controls.appendChild(search);
+
+  const bayBar = domEl('div', { className: 'catalog-bays', role: 'group', 'aria-label': 'Filter by bay' });
+  const bayButtons = [];
+  const addBayBtn = (bayNum, label, count) => {
+    const b = domEl('button', {
+      type: 'button',
+      className: 'catalog-bay-btn',
+      'aria-pressed': bayNum === 0 ? 'true' : 'false',
+      'data-catalog-bay': String(bayNum),
+    }, `${label} (${count})`);
+    b.addEventListener('click', () => {
+      bayFilter = bayNum;
+      for (const item of bayButtons) item.btn.setAttribute('aria-pressed', item.bay === bayFilter ? 'true' : 'false');
+      renderResults();
+    });
+    bayButtons.push({ bay: bayNum, btn: b });
+    bayBar.appendChild(b);
+  };
+  addBayBtn(0, CARD_CATALOG_TEXT.allBays, entries.length);
+  for (const b of lib.bays || []) addBayBtn(b.bay, b.label, b.count);
+  controls.appendChild(bayBar);
+
+  const countLine = domEl('div', { className: 'catalog-count', 'data-catalog-count': '' });
+  controls.appendChild(countLine);
+  card.appendChild(controls);
+
+  const list = domEl('div', { className: 'catalog-list', 'data-catalog-list': '' });
+  card.appendChild(list);
+
+  function renderResults() {
+    if (list.replaceChildren) list.replaceChildren();
+    else if (list.children) list.children.length = 0;
+    const matches = searchCardCatalog(entries, query, bayFilter);
+    countLine.textContent = (!query.trim() && bayFilter === 0)
+      ? CARD_CATALOG_TEXT.countAll(entries.length)
+      : CARD_CATALOG_TEXT.countShown(matches.length, entries.length);
+    if (!entries.length) {
+      list.appendChild(domEl('div', { className: 'note-byline', 'data-catalog-empty': '' }, CARD_CATALOG_TEXT.emptyLibrary));
+      return;
+    }
+    if (!matches.length) {
+      const empty = domEl('div', { className: 'note-byline', 'data-catalog-no-match': '' });
+      const activeBay = (lib.bays || []).find((b) => b.bay === bayFilter);
+      empty.textContent = query.trim()
+        ? CARD_CATALOG_TEXT.noMatches(query.trim())
+        : CARD_CATALOG_TEXT.noMatchesInBay(activeBay?.label || LIBRARY_TEXT.bay(bayFilter));
+      list.appendChild(empty);
+      if (query.trim() || bayFilter !== 0) {
+        const clear = domEl('button', { type: 'button', className: 'catalog-bay-btn', 'data-catalog-clear': '' }, CARD_CATALOG_TEXT.clearSearch);
+        clear.addEventListener('click', () => {
+          query = '';
+          bayFilter = 0;
+          search.value = '';
+          for (const item of bayButtons) item.btn.setAttribute('aria-pressed', item.bay === 0 ? 'true' : 'false');
+          renderResults();
+        });
+        list.appendChild(clear);
+      }
+      return;
+    }
+    for (const entry of matches) {
+      const row = domEl('div', { className: 'catalog-row', 'data-catalog-book': entry.key });
+      const main = domEl('div', { className: 'catalog-main' });
+      main.appendChild(domEl('img', { src: bookIcon(entry.cover), alt: '', width: '42', height: '21' }));
+      const info = domEl('div', { className: 'catalog-info' });
+      info.appendChild(domEl('strong', {}, entry.title));
+      const metaParts = [];
+      if (entry.by) metaParts.push(`by ${entry.by}`);
+      if (entry.pages) metaParts.push(HALL_BOOKS_TEXT.pages(entry.pages));
+      if (metaParts.length) info.appendChild(domEl('span', { className: 'catalog-meta' }, metaParts.join(' · ')));
+      if (entry.blurb) info.appendChild(domEl('span', { className: 'catalog-blurb', 'data-catalog-blurb': entry.key }, entry.blurb));
+      info.appendChild(domEl('span', { className: 'catalog-loc', 'data-catalog-loc': entry.key }, entry.location));
+      main.appendChild(info);
+      row.appendChild(main);
+
+      const actions = domEl('div', { className: 'catalog-actions' });
+      const readBtn = domEl('button', { type: 'button', className: 'is-primary', 'data-catalog-read': entry.key }, CARD_CATALOG_TEXT.read);
+      readBtn.addEventListener('click', () => readShelved(engine, entry.key));
+      const bayBtn = domEl('button', { type: 'button', 'data-catalog-open-bay': `${entry.bay}:${entry.key}` }, CARD_CATALOG_TEXT.inspectBay);
+      bayBtn.addEventListener('click', () => openBay(engine, entry.bay));
+      actions.appendChild(readBtn);
+      actions.appendChild(bayBtn);
+      row.appendChild(actions);
+      list.appendChild(row);
+    }
+  }
+
+  search.addEventListener('input', () => {
+    query = String(search.value || '');
+    renderResults();
+  });
+  renderResults();
+  mountNoteView(card, { label: title });
+  search.focus?.();
+  last = `catalog:${entries.length}`;
+  publish(engine);
+  return true;
 }
 
 /** A bay's own Bookcase window: its Books, Shelve a book into it, and (an officer) its name. */
@@ -530,15 +737,38 @@ export const hallLibraryFeature = {
   /** group-hall-social-feature showLibrary: the reading room is up. */
   hallLibraryShown(info, engine) {
     showRoom(engine, info || {});
-    // QA (solo pages only: qa-gate): open a bay's window, read the state.
-    exposeQA('groddleHallLibrary', { state: () => hallLibraryFeature._state(), openBay: (bay) => openBay(engine, Number(bay) || 1) });
+    // QA (solo pages only: qa-gate): open a bay's window, search the Card Catalog, read the state.
+    exposeQA('groddleHallLibrary', {
+      state: () => hallLibraryFeature._state(),
+      openBay: (bay) => openBay(engine, Number(bay) || 1),
+      openCardCatalog: () => openCardCatalog(engine),
+    });
     return true;
   },
 
-  verbsFor(target) {
+  /** #1385: bind placed Card Catalog pieces in the Library reading room when the Lab flag is on. */
+  hallRoomShown({ library = false, pieces = [], decorating = null } = {}, engine) {
+    if (!library || !lib) return null;
+    lib.pieces = Array.isArray(pieces) ? pieces : [];
+    lib.decorating = typeof decorating === 'function' ? decorating : null;
+    syncCardCatalogTargets(engine);
+    return null;
+  },
+
+  /** #1385: Testers' Lab toggle updates Card Catalog targets immediately. */
+  cardCatalogToggle(_next, engine) {
+    syncCardCatalogTargets(engine);
+    return null;
+  },
+
+  verbsFor(target, engine) {
     if (target?.featureId !== HALL_LIBRARY_FEATURE_ID) return null;
     if (target.classId === CLASS_ANNEX_DOOR) return [{ id: 'hall_library_enter', label: LIBRARY_TEXT.enterVerb, tooltip: LIBRARY_TEXT.enterTip, enabled: true, durationMs: 0, primary: true }];
     if (target.classId === CLASS_BAY) return [{ id: 'hall_library_browse', label: LIBRARY_TEXT.browse, tooltip: LIBRARY_TEXT.browseTip, enabled: true, durationMs: 0, primary: true }];
+    if (target.classId === CLASS_CARD_CATALOG) {
+      if (!cardCatalogEnabled(engine) || lib?.decorating?.()) return null;
+      return [{ id: 'hall_library_catalog', label: CARD_CATALOG_TEXT.verb, tooltip: CARD_CATALOG_TEXT.verbTip, enabled: true, durationMs: 0, primary: true }];
+    }
     return null;
   },
 
@@ -552,15 +782,19 @@ export const hallLibraryFeature = {
       openBay(engine, Number(target.state?.bay) || 1);
       return true;
     }
+    if (target.classId === CLASS_CARD_CATALOG) {
+      openCardCatalog(engine);
+      return true;
+    }
     return false;
   },
 
   /** Tests and QA. */
   _state() {
-    return { last, street: street ? { job: street.job, state: street.state ?? null, x: street.x ?? null, y: street.y ?? null, door: Boolean(street.target) } : null, room: lib ? { job: lib.job, bays: lib.bays.map((b) => ({ ...b })), sky: Boolean(lib.sky) } : null };
+    return { last, street: street ? { job: street.job, state: street.state ?? null, x: street.x ?? null, y: street.y ?? null, door: Boolean(street.target) } : null, room: lib ? { job: lib.job, bays: lib.bays.map((b) => ({ ...b })), sky: Boolean(lib.sky), catalogTargets: lib.catalogTargets?.length || 0 } : null };
   },
   _api(engine) {
-    return { openBay: (bay) => openBay(engine, bay), shelve: (bay, copy = 0) => shelve(engine, bay, copy), nameBay: (bay, name) => nameBay(engine, bay, name), read: () => readShelves(engine) };
+    return { openBay: (bay) => openBay(engine, bay), openCardCatalog: () => openCardCatalog(engine), shelve: (bay, copy = 0) => shelve(engine, bay, copy), nameBay: (bay, name) => nameBay(engine, bay, name), read: () => readShelves(engine) };
   },
   _reset() {
     street = null;

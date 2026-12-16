@@ -24,8 +24,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const JS = join(ROOT, 'public/js');
 
-const { PACK_COPY, roomFor } = await import('../public/js/pack-slots.js?v=89cbfd4d');
-const { packPickupFull, packPickupRefused, packPickupRoom, packPickupRow, packPickupVerb } = await import('../public/js/pickup-room.js?v=d4132c4d');
+const { PACK_COPY, roomFor } = await import('../public/js/pack-slots.js?v=15dbf226');
+const { packPickupFull, packPickupRefused, packPickupRoom, packPickupRow, packPickupVerb } = await import('../public/js/pickup-room.js?v=173e988a');
 const { countItem } = await import('../public/js/inventory.js?v=222eac99');
 
 /**
@@ -266,7 +266,7 @@ describe('R64 the features', () => {
   });
 
   it('the practice streets: greyed when full, and a part that fits is taken, the rest left down', async () => {
-    const { takePickup, pickupVerbs } = await import('../public/js/quest-rooms/practice-kit.js?v=33565800');
+    const { takePickup, pickupVerbs } = await import('../public/js/quest-rooms/practice-kit.js?v=a97c0b4c');
     const ctxFor = (engine, count) => {
       const row = { id: 'p1', classTsid: 'spicy_grog', count };
       const target = { practicePickup: 'p1', label: count > 1 ? `Spicy Grog ×${count}` : 'Spicy Grog' };
@@ -302,7 +302,7 @@ describe('R64 the features', () => {
   });
 
   it('placed machines: the machine and the folded stand check the pack, a loose part does not (as Glitch)', async () => {
-    const { placedMachineVerbs, standPickupClass } = await import('../public/js/home-machines.js?v=66bec9c3');
+    const { placedMachineVerbs, standPickupClass } = await import('../public/js/home-machines.js?v=01303943');
     const engine = fakeEngine(fullPack());
     const packFull = (cls) => packPickupFull(engine, cls);
     const ctx = { me: 'you', mayTake: true, learned: ['engineering_1'], energy: 100, packFull, now: 0 };

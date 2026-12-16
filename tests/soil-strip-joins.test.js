@@ -16,10 +16,10 @@ import { fileURLToPath } from 'node:url';
 
 import { readImage } from '../tools/builder/art-image.mjs';
 import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=4c14cf75';
-import { YARD_SEGMENT_W, HOUSE_LOT_W } from '../public/js/home-cultivation.js?v=44f49f22';
+import { YARD_SEGMENT_W, HOUSE_LOT_W } from '../public/js/home-cultivation.js?v=443b3121';
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=c103372c';
 import { SOIL_JOIN, soilTiles } from '../public/js/landscape-reach.js?v=a64bdda6';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape } from '../public/js/features/homes-feature.js?v=9059c6ca';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape } from '../public/js/features/homes-feature.js?v=7eca570d';
 import { buildNeighbourBackground } from '../public/js/features/neighbour-scene.js?v=d97052ea';
 import { FakeEl, fakePixi } from './fake-scene.js';
 

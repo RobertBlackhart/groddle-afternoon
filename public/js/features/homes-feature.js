@@ -102,23 +102,23 @@
  *       (=restorehold stops on the proto, =restoreaward on the award)
  */
 
-import { packPickupFull } from '../pickup-room.js?v=d4132c4d';
+import { packPickupFull } from '../pickup-room.js?v=173e988a';
 import { itemName as nameOfItem } from '../item-names.js?v=ffd6ee66';
 import { addItem, countItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=222eac99';
-import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=a70209f5';
+import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=b4448608';
 import { censusShort, stackCensus, wholeStacks } from '../whole-stack.js?v=48366484';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
 import { hasFloorLineAt, restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=141122f4';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=a93cc3f0';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=2b812a7d';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=39ba9dc9';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=6ffdfe97';
 import { createCountChooser } from '../ui/count-chooser.js?v=b8570511';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
-import { isBagClass } from '../pack-slots.js?v=89cbfd4d';
+import { isBagClass } from '../pack-slots.js?v=15dbf226';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
-import { showWorldDropTip } from './world-drop-feature.js?v=dded38e0';
-import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=a4cdb2f3';
+import { showWorldDropTip } from './world-drop-feature.js?v=d82ce617';
+import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=50f95eb6';
 import { createCombobox } from '../combobox.js?v=d43209e8';
 import {
   CULTIVATION_CLASSES,
@@ -127,8 +127,14 @@ import {
 } from '../homes-catalog.js?v=4c14cf75';
 import {
   INTERIOR,
+  APT_ELECTRICAL_WORK_COST,
   PLAT_UNDER_ALLOWANCE,
+  SCREEN_ANGLE_SCALE_X,
+  SCREEN_ANGLE_SKEW_Y,
+  angleFurniture,
   arrangeStarterRoom,
+  buyApartmentElectricalWork,
+  cleanScreenAngle,
   createHomeDecorState,
   displayDeposit,
   displayQuestReward,
@@ -155,8 +161,10 @@ import {
   interiorWidth,
   isFloorBandStack,
   isFloorDepthBag,
+  isFunctionalDecor,
   isFurnitureBarrier,
   isFurnitureLine,
+  isRoomDividerScreen,
   listPlaceable,
   listTextures,
   textureCategory,
@@ -171,9 +179,11 @@ import {
   quoteInteriorExpansion,
   quoteInteriorUnexpand,
   renderOrder,
+  screenAngleLabel,
   SEGMENT_W,
   restackFurniture,
   setHomeTexture,
+  setQuietDecor,
   snapPlacement,
   settleStacks,
   shelfClipAt,
@@ -183,17 +193,19 @@ import {
   setBogApartmentLayout,
   surfaceHeight,
   textureConfig,
+  toggleApartmentBareBulb,
+  toggleSnapFrameOrientation,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=5042d44c';
+} from '../home-decor.js?v=03f03a1c';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=f41256c5';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=1960a643';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../refrigerator.js?v=064b6f87';
 import { FALL_ARRIVE_ABOVE, FALL_CHAIN_MAX_MS, FALL_MAX_MS, cutFloorLines, FALL_THROUGH, chainFallCheck, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=5341105a';
-import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=3984e060';
+import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=16c1ac5f';
 import { LONG_PRESS_MS, LONG_PRESS_SLOP, ECHO_MS, createContextMenu } from '../ui/context-menu.js?v=fa5ba5ce';
-import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=6c3c6a8d';
+import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=77daaa38';
 import {
   BUILDER_TEXT,
   DRAG_DIST,
@@ -213,7 +225,7 @@ import {
   trayFilters,
 } from '../ui/home-builder.js?v=62ef89c1';
 import { RECIPE_CATALOG } from '../making.js?v=b384c559';
-import { plotGivenBack } from '../garden.js?v=968192cc';
+import { plotGivenBack } from '../garden.js?v=8db95ac1';
 import {
   BALCONY_BED,
   BALCONY_TEXT,
@@ -269,7 +281,7 @@ import {
   removeCultivation,
   removeDropTable,
   towerItem,
-} from '../home-cultivation.js?v=44f49f22';
+} from '../home-cultivation.js?v=443b3121';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 // Ours (Austin 2026-12-12, simplified Nudgery plan): undo, redo and the readout for everyone; the grid,
 // guides, nudging and swapping with Nudgery II (js/home-arrange.js, js/nudgery.js, js/home-arrange-ui.js).
@@ -303,7 +315,7 @@ import {
   swapFurniture,
   swapTargetAt,
   toggleGrid,
-} from '../home-arrange.js?v=cd1b4afc';
+} from '../home-arrange.js?v=23fc2593';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { FINE_TOUCH_TEACHES, STEWARD_TEACHES, hasFineTouch, hasSteward } from '../nudgery.js?v=721329e6';
 // Ours (Austin 2026-12-12, simplified Nudgery plan): Nudgery III, Steward's tools in Decorate (js/home-steward.js).
@@ -325,14 +337,14 @@ import {
   tiltFurniture,
   togglePick,
   useLayout,
-} from '../home-steward.js?v=66c56960';
+} from '../home-steward.js?v=57a24054';
 import { drawArrangeGrid, drawArrangeGuides, nudgePad, isTouchUi } from '../home-arrange-ui.js?v=e6491a8d';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
-import { SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, fitLayout, frameFit, framedSnapId, refreshFramedHolder, snapFrameGeometry } from '../snap-frame.js?v=74b8dfd1';
+import { SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, fitLayout, frameFit, frameOrientation, framedSnapId, refreshFramedHolder, snapFrameGeometry } from '../snap-frame.js?v=79433c2f';
 import { PAINTING_OFFER } from '../furniture-painting.js?v=7fcee232';
 import { KEEPSAKE_CLASS, KEEPSAKE_ICON, KEEPSAKE_ITEM, KEEPSAKE_TEXT, STRING_CLASS, STRING_ITEM } from '../glitchmas-keepsake.js?v=d540a171';
-import { HALL_FURNITURE_CLASSES, LIBRARY_FURNITURE_CLASSES, hallFurnitureItem } from '../group-hall-furniture.js?v=1147f4ee';
+import { HALL_FURNITURE_CLASSES, LIBRARY_FURNITURE_CLASSES, hallFurnitureItem } from '../group-hall-furniture.js?v=b729949d';
 import { HALL_SIDE_WALL, hallEndDoorAt, hallEndWalls, hallSwatchUrl, isHallPiece, lookPiecePrefix } from '../group-hall-style.js?v=d0fdbcb9';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEXT, houseRadioBuyCheck, houseRadioCount, houseRadioPlaceRefusal, houseRadioPlaced, normalizeHouseRadio, SAME_AS_STREET as HOUSE_RADIO_SAME } from '../house-radio.js?v=d9cb3c50';
 import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
@@ -340,17 +352,17 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=07724d8a';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=709599b2';
 import { fadeInNewNear } from '../poof-fade.js?v=6286d972';
-import { projectApi } from './street-jobs-feature.js?v=71094708';
+import { projectApi } from './street-jobs-feature.js?v=d36b1f63';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=28f3658f';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=e57949f2';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=36da907f';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=609f620b';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=925f1836';
 import { renderHomeLocation } from '../home-shot-render.js?v=9e37a47f';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=2340558d';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=a8d2af54';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=a68c2f7b';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=e2dd9321';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=4a667aee';
 import { patchesFeature, plotStill } from './patches-feature.js?v=44e5ab97';
 import { depthZ } from '../item-bands.js?v=ef8603a4';
 import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=b2a7a50d';
@@ -376,8 +388,8 @@ import {
 } from '../home-styles.js?v=c103372c';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=62457266';
 import { attachLitFrame, hasLitFrame, setLampLit } from '../lamp-lit.js?v=a093e3a0';
-import { markHomeLight } from '../home-night.js?v=28a4a1b2';
-import { LIGHT_TEXT, canUnderLight, hasUnderLight, lightPickerRows, mayTendLights, ownLightOf, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, setUnderLight } from '../home-lights.js?v=ac076ac8';
+import { markHomeLight } from '../home-night.js?v=8aad388c';
+import { LIGHT_TEXT, canUnderLight, hasUnderLight, isLampFurniture, lightPickerRows, lightStep, mayTendLights, ownLightOf, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, setUnderLight, togglePieceLight } from '../home-lights.js?v=66bbf637';
 import { FIREPLACE_TEXT, fireVerb, fireplaceGlowLevel, fireplaceLit, isFireplace, setFireplaceLit } from '../home-fireplace.js?v=d9ea6272';
 import { YARD_FIXED_CLASSES, YARD_MAX_PIECES, YARD_PIECE_TEXT, canStyleOutdoors, goesOutdoors, yardFixedSpans, indoorStyleOf, isYardPiece, outdoorStyle, overYard, yardPieceCount, yardRefusal, yardRefusalText, yardSpan, yardX } from '../home-campfire.js?v=930df63c';
 import { attachFireplaceFire } from '../fireplace-view.js?v=48dafbf3';
@@ -387,7 +399,7 @@ import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=bdb23c9e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=950c8816';
 import { oneArmSignpost } from '../street-render.js?v=1bf776d5';
 import { ROCK_CATALOG } from '../mining.js?v=45ec9806';
-import { itemBaseCost } from '../vendor.js?v=d97e6f86';
+import { itemBaseCost } from '../vendor.js?v=c31aec8d';
 import {
   HOUSE_SIGN,
   IMG_BUBBLE_MS,
@@ -409,7 +421,7 @@ import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=d8f7de61';
 import { pickFront } from '../pick.js?v=f901d1ee';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor, effectiveYCamOffset } from '../movement.js?v=e06f4800';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=a64bdda6';
-import { payDrop } from './drops-feature.js?v=f95492b3';
+import { payDrop } from './drops-feature.js?v=bac9ecf0';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
 import { STORAGE_TEXT, homeHeldCounts, storagePickupLock } from '../home-storage.js?v=e86ffca2';
@@ -444,18 +456,18 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=cc7c8d0b';
+} from '../home-floors.js?v=b6e8707a';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=ed5f7987';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { farLayerTint, gradientColourAt, starField } from '../sky-clock.js?v=f3bea57b';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLayoutStyle, houseLot, isLotHouse, labQuarterHouseAllowed, labQuarterHouseChoices, lotHouse, normalizeHouse, houseLines, shownHouse } from '../home-house.js?v=62a06dcb';
-import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=fece47c1';
-import { TESTER_LAB_FRAME_STYLES, testerLabUnlockedTier } from '../tester-lab.js?v=af7086e0';
+import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=a434d137';
+import { TESTER_LAB_FRAME_STYLES, testerLabUnlockedTier } from '../tester-lab.js?v=1151fc06';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=aefad180';
 import { YARD_WALL_DX } from '../yard-wander.js?v=77ae8787';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=66bec9c3';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=01303943';
 import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=fb088973';
 import { lookOwnOrb } from '../sky-orb.js?v=8ebd3aff';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
@@ -467,6 +479,7 @@ import {
   BOG_APARTMENT_STYLES,
   BOG_APARTMENT_TEXT,
   BOG_STYLE_META,
+  activeBogStyleNow,
   bogApartmentBackground,
   bogApartmentDoorSprite,
   bogApartmentHoleForeground,
@@ -475,12 +488,12 @@ import {
   bogStyleSpec,
   resolveBogStyle,
   setActiveBogStyle,
-} from '../bog-apartment.js?v=cb22e9a7';
+} from '../bog-apartment.js?v=af3da3a6';
 import { APT_DOOR, APT_LEFT_WALL_CLIP, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=dde1398c';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=b2eb401d';
-import { readVisitScene } from '../neighbours-mp.js?v=070c0a7d';
+import { readVisitScene } from '../neighbours-mp.js?v=c4c07d93';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
-import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=ce9b8f54';
+import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=c629e02f';
 import { copyIcon } from '../books.js?v=777bd6db';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -1081,7 +1094,8 @@ function roomY0() {
 function toRoom(p) {
   // #1189: over a yard that is part of this room's place, a Camp Fire Pit may be let go there (snapPlacement).
   const yard = furnitureYard();
-  return yard ? { x: p.x - roomX0(), y: p.y - roomY0(), yard } : { x: p.x - roomX0(), y: p.y - roomY0() };
+  const bog = inBogApartment() ? { bogStyle: scene?.bogStyle || activeBogStyleNow() } : null;
+  return { x: p.x - roomX0(), y: p.y - roomY0(), ...(yard ? { yard } : {}), ...(bog || {}) };
 }
 
 /**
@@ -1105,8 +1119,10 @@ function furnitureYard() {
   }
   if (inBogApartment()) {
     const C = BOG_APARTMENT.cellar;
+    const spec = bogStyleSpec(scene?.bogStyle || activeBogStyleNow());
     const y0 = roomY0();
-    return yardSpan({ left: C.left, right: C.right, y: C.floorY - y0, splitX: -1000, splitY: C.topY - y0, spans: yardCultSpans(bogCellarCult()) }, roomX0());
+    const topY = Number.isFinite(spec?.cellarTopY) ? spec.cellarTopY : C.topY;
+    return yardSpan({ left: C.left, right: C.right, y: C.floorY - y0, splitX: -1000, splitY: topY - y0, spans: yardCultSpans(bogCellarCult()) }, roomX0());
   }
   if (inHouse() && roomX0() > 0) {
     const ground = { left: 0, right: roomX0() - YARD_DROP_EDGE, y: BACK_YARD_GROUND_Y };
@@ -1152,6 +1168,7 @@ function publish(engine) {
   engine.setData('homeStamping', stamping ? `${stamping.kind}:${stamping.key}` : '');
   engine.setData('homeDecorFloor', decor.floor);
   engine.setData('homeDecorCeiling', decor.ceiling);
+  engine.setData('homeQuietDecor', decor?.quietDecor ? 'on' : 'off');
   engine.setData('homeDecorSegments', decor.wallSegments);
   engine.setData('homeDecorClasses', [...new Set(decor.placed.map((p) => p.classTsid))].length);
   engine.setData('homeCultivations', cult.items.map((row) => `${row.protoClass.replace('proto_', '')}@${row.rx}`).join(','));
@@ -1356,9 +1373,180 @@ export function wantsHiresPieces(engine) {
   return wantsHiresDecos(scale);
 }
 
+/** #1382: true when a ceiling texture key or piece name is Glitch's wooden greenhouse ceiling. PURE. */
+export function isGreenhouseCeiling(key) {
+  const s = String(key || '').trim();
+  return s === 'test_greenhouse_ceiling' || s.startsWith('test_greenhouse_ceiling_');
+}
+
+function parseHexColor(v, fallback) {
+  if (typeof v === 'number' && Number.isFinite(v)) return v & 0xffffff;
+  if (typeof v === 'string') {
+    const clean = v.replace(/^#/, '').trim();
+    if (/^[0-9a-f]{6}$/i.test(clean)) return parseInt(clean, 16);
+  }
+  return fallback;
+}
+
+/**
+ * #1382: sky & translucent glass palette rendered cleanly behind Glitch's authentic wooden
+ * `test_greenhouse_ceiling` rafters, shifting softly with the house sky / time-of-day:
+ * daytime sky blue, warm dusk/dawn, and starry twilight/night. PURE.
+ */
+export function greenhouseSkyPalette(look = null) {
+  if (typeof look === 'string') {
+    const k = look.toLowerCase();
+    if (k === 'night' || k === 'twilight') {
+      return { phase: 'night', top: 0x101936, mid: 0x1c2b52, bot: 0x2c4070, glassTint: 0x8fb2e8, glassAlpha: 0.14, sheenColor: 0xcfe2ff, sheenAlpha: 0.16, stars: 0.9, clouds: 0 };
+    }
+    if (k === 'dusk' || k === 'dawn' || k === 'sunset') {
+      return { phase: 'dusk', top: 0x5c72a6, mid: 0xb78899, bot: 0xf2b585, glassTint: 0xffe4cc, glassAlpha: 0.15, sheenColor: 0xfff0d8, sheenAlpha: 0.22, stars: 0.28, clouds: 0.22 };
+    }
+    return { phase: 'day', top: 0x6cbbe8, mid: 0x9bd6f6, bot: 0xcbeeff, glassTint: 0xdff5ff, glassAlpha: 0.16, sheenColor: 0xffffff, sheenAlpha: 0.26, stars: 0, clouds: 0.36 };
+  }
+  if (!look || look.day === true) {
+    return { phase: 'day', top: 0x6cbbe8, mid: 0x9bd6f6, bot: 0xcbeeff, glassTint: 0xdff5ff, glassAlpha: 0.16, sheenColor: 0xffffff, sheenAlpha: 0.26, stars: 0, clouds: 0.36 };
+  }
+  const stars = Math.max(0, Math.min(1, Number(look.stars) || 0));
+  const stops = Array.isArray(look.stops) ? look.stops : Array.isArray(look.sky) ? look.sky : [];
+  if (stars >= 0.45) {
+    return {
+      phase: 'night',
+      top: parseHexColor(stops[0], 0x101936),
+      mid: parseHexColor(stops[1], 0x1c2b52),
+      bot: parseHexColor(stops[2], 0x2c4070),
+      glassTint: 0x8fb2e8,
+      glassAlpha: 0.14,
+      sheenColor: 0xcfe2ff,
+      sheenAlpha: 0.16,
+      stars,
+      clouds: 0,
+    };
+  }
+  return {
+    phase: 'dusk',
+    top: parseHexColor(stops[0], 0x5c72a6),
+    mid: parseHexColor(stops[1], 0xb78899),
+    bot: parseHexColor(stops[2], 0xf2b585),
+    glassTint: 0xffe4cc,
+    glassAlpha: 0.15,
+    sheenColor: 0xfff0d8,
+    sheenAlpha: 0.22,
+    stars: Math.max(stars, 0.2),
+    clouds: 0.22,
+  };
+}
+
+/**
+ * #1382: cached alpha-cutout textures of Glitch's authentic `test_greenhouse_ceiling` wooden rafters.
+ * The original test webps fill the open panes with opaque flat beige (middle) or mint green (ends);
+ * keying out ONLY those uniform bright pane pixels keeps 100% of the wooden rafters with smooth
+ * anti-aliased edges so the translucent glass & outside sky show cleanly behind them.
+ */
+const greenhouseRafterCache = new Map();
+function greenhouseRafterTexture(PIXI, srcTex, cacheKey) {
+  if (!srcTex || typeof document === 'undefined') return srcTex;
+  if (greenhouseRafterCache.has(cacheKey)) return greenhouseRafterCache.get(cacheKey);
+  const src = srcTex?.source;
+  const res = src?.resource;
+  if (!res || !(res.width || src.pixelWidth || src.width)) return srcTex;
+  try {
+    const w = res.naturalWidth || res.width || src.pixelWidth || src.width;
+    const h = res.naturalHeight || res.height || src.pixelHeight || src.height;
+    const canvas = document.createElement('canvas');
+    if (typeof canvas.getContext !== 'function') return srcTex;
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return srcTex;
+    ctx.drawImage(res, 0, 0, w, h);
+    const img = ctx.getImageData(0, 0, w, h);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i];
+      const g = d[i + 1];
+      const b = d[i + 2];
+      const a = d[i + 3];
+      if (!a) continue;
+      // Wood rafters are dark warm olive-brown (lum < 142, b < 115); flat panes are pale beige (lum > 165) or mint (g > 160, b > 130).
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      const isMint = g > 152 && b > 118 && g - r > 12;
+      if (lum >= 166 || (isMint && g >= 168)) {
+        d[i + 3] = 0;
+      } else if (lum > 142 || isMint) {
+        const t = isMint
+          ? Math.max(0, Math.min(1, (g - 152) / 18))
+          : Math.max(0, Math.min(1, (lum - 142) / 24));
+        d[i + 3] = Math.round(a * (1 - t));
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    const out = PIXI.Texture.from(canvas);
+    greenhouseRafterCache.set(cacheKey, out);
+    return out;
+  } catch {
+    return srcTex;
+  }
+}
+
+/** #1382: draw translucent greenhouse glass panes, time-of-day sky tint, stars/clouds, and diagonal sheen into `g`. */
+function paintGreenhouseCeilingSky(g, rect, look = null) {
+  if (!g || g.destroyed || !rect) return;
+  g.clear();
+  const { x, y, w, h } = rect;
+  const pal = greenhouseSkyPalette(look);
+  // 1. Soft 3-band sky gradient across the open skylight height.
+  const bands = [
+    { frac: 0, dh: 0.36, color: pal.top },
+    { frac: 0.34, dh: 0.36, color: pal.mid },
+    { frac: 0.68, dh: 0.34, color: pal.bot },
+  ];
+  for (const b of bands) {
+    g.rect(x, y + h * b.frac, w, Math.ceil(h * b.dh)).fill({ color: b.color, alpha: 1 });
+  }
+  // 2. Soft sunlit cloud wisps in daytime / dusk.
+  if (pal.clouds > 0) {
+    for (let cx = x + 48; cx < x + w - 24; cx += 190) {
+      g.ellipse(cx, y + h * 0.42, 42, 10).fill({ color: 0xffffff, alpha: pal.clouds * 0.65 });
+      g.ellipse(cx + 26, y + h * 0.36, 28, 8).fill({ color: 0xffffff, alpha: pal.clouds * 0.55 });
+    }
+  }
+  // 3. Delicate pinpoint stars during twilight / night.
+  if (pal.stars > 0) {
+    for (let sx = x + 18, idx = 0; sx < x + w - 12; sx += 29, idx += 1) {
+      const sy = y + 8 + ((idx * 17) % Math.max(12, Math.floor(h - 18)));
+      const r = idx % 3 === 0 ? 1.4 : 0.9;
+      g.circle(sx, sy, r).fill({ color: 0xf4f8ff, alpha: pal.stars * (idx % 2 === 0 ? 0.85 : 0.55) });
+    }
+  }
+  // 4. Translucent conservatory glass wash.
+  g.rect(x, y, w, h).fill({ color: pal.glassTint, alpha: pal.glassAlpha });
+  // 5. Crisp subtle diagonal glass sheen streaks across each 150px bay.
+  const padY = 5;
+  const sheenH = Math.max(12, h - padY * 2);
+  for (let bx = x; bx < x + w; bx += SEGMENT_W) {
+    const x1 = bx + 20;
+    const x2 = bx + 54;
+    const x3 = bx + 92;
+    g.poly([x1 + 14, y + padY, x1 + 32, y + padY, x1 + 10, y + padY + sheenH, x1 - 8, y + padY + sheenH])
+      .fill({ color: pal.sheenColor, alpha: pal.sheenAlpha });
+    g.poly([x2 + 12, y + padY, x2 + 20, y + padY, x2 - 2, y + padY + sheenH, x2 - 10, y + padY + sheenH])
+      .fill({ color: pal.sheenColor, alpha: pal.sheenAlpha * 0.65 });
+    g.poly([x3 + 14, y + padY, x3 + 28, y + padY, x3 + 6, y + padY + sheenH, x3 - 8, y + padY + sheenH])
+      .fill({ color: pal.sheenColor, alpha: pal.sheenAlpha * 0.5 });
+  }
+  // 6. Subtle top glass-pane highlight edge under the upper wooden beam.
+  g.rect(x, y + 6, w, 2).fill({ color: pal.sheenColor, alpha: pal.sheenAlpha * 0.6 });
+}
+
+function greenhouseGlassEnabled(engine) {
+  return engine?.param?.('greenhouseglass') !== '0';
+}
+
 function pieceSprite(engine, row, hires) {
   const { PIXI } = engine;
-  const tex = textureFromUrl(pieceUrl(row.piece, hires));
+  const rawUrl = pieceUrl(row.piece, hires);
+  const tex = textureFromUrl(rawUrl);
   if (row.tile) {
     // The cross-section frame is a 1500 / 1200 px strip the source repeats (and lets
     // overhang past the house); here it is repeated and clipped to the house.
@@ -1379,6 +1567,21 @@ function pieceSprite(engine, row, hires) {
     return strip;
   }
   const spr = new PIXI.Sprite(tex);
+  if (isGreenhouseCeiling(row.piece) && greenhouseGlassEnabled(engine)) {
+    const cacheKey = `${row.piece}:${hires ? '3x' : '2x'}`;
+    const applyCutout = () => {
+      if (spr.destroyed) return;
+      const cut = greenhouseRafterTexture(PIXI, tex, cacheKey);
+      if (cut && cut !== spr.texture) {
+        spr.texture = cut;
+        spr.width = row.w;
+        spr.height = row.h;
+        if (row.flip) spr.scale.x = -Math.abs(spr.scale.x);
+      }
+    };
+    if (isLoaded(tex)) applyCutout();
+    else onLoaded(tex, applyCutout);
+  }
   spr.width = row.w;
   spr.height = row.h;
   if (row.flip) spr.scale.x *= -1;
@@ -1530,7 +1733,30 @@ function drawRoomShell(engine, container, opts = {}) {
   // so homes at night can mask room darkness with the room art's own alpha.
   const piecesHost = new PIXI.Container();
   piecesHost.label = 'room-pieces';
-  for (const row of room.pieces) piecesHost.addChild(pieceSprite(engine, row, hires));
+  // #1382: when test_greenhouse_ceiling is applied, render translucent glass panes + sky/day-night tint
+  // cleanly behind Glitch's authentic wooden rafters!
+  const ghTiles = greenhouseGlassEnabled(engine)
+    ? room.pieces.filter((row) => row.target === 'ceiling' && isGreenhouseCeiling(row.piece))
+    : [];
+  container.greenhouseSky = null;
+  if (ghTiles.length) {
+    const x0g = Math.min(...ghTiles.map((r) => r.x));
+    const y0g = Math.min(...ghTiles.map((r) => r.y));
+    const x1g = Math.max(...ghTiles.map((r) => r.x + r.w));
+    const y1g = Math.max(...ghTiles.map((r) => r.y + r.h));
+    const ghRect = { x: x0g, y: y0g, w: x1g - x0g, h: y1g - y0g };
+    const ghSky = new PIXI.Graphics();
+    ghSky.label = 'greenhouse-ceiling-sky';
+    ghSky.eventMode = 'none';
+    paintGreenhouseCeilingSky(ghSky, ghRect, opts.skyLook ?? null);
+    piecesHost.addChild(ghSky);
+    container.greenhouseSky = { graphics: ghSky, rect: ghRect };
+  }
+  for (const row of room.pieces) {
+    // Keep greenhouse glass bright and luminous rather than dimmed by opaque corner ceiling shadows.
+    if (ghTiles.length && row.piece === 'ceiling_shadow_left') continue;
+    piecesHost.addChild(pieceSprite(engine, row, hires));
+  }
   if (room.clip) {
     const clip = new PIXI.Graphics().rect(room.clip.x, top, room.clip.w, bottom - top).fill(0xffffff);
     piecesHost.addChild(clip);
@@ -1867,7 +2093,11 @@ function interiorBackground(engine, opts = {}) {
     root.updateParallax = (camX, camY, vpW, vpH, skyH = vpH) => land.update(camX, camY, vpW, skyH, vpH);
     // #749 at home: the back yard's sky follows the clock, seen from the yard or the room.
     root.skyGradient = land.skyGradient;
-    root.setSkyLook = land.setSkyLook;
+    root.setSkyLook = (look) => {
+      const changed = land.setSkyLook(look);
+      if (shell.greenhouseSky) paintGreenhouseCeilingSky(shell.greenhouseSky.graphics, shell.greenhouseSky.rect, look);
+      return changed;
+    };
     root.skyLookNow = land.skyLookNow;
     root.meteorLayer = land.meteorLayer;
     // The sun and moon (features/sky-orb-feature.js) over the back yard as over the home street (Austin 2026-12-13:
@@ -1886,8 +2116,17 @@ function interiorBackground(engine, opts = {}) {
     // (left_open doorway shows plain outdoor night, not the room-dark rectangle).
     root.nightInside = opts.yard && shell.pieces ? { shapes: [shell.pieces] } : null;
   };
+  if (!opts.yard) {
+    let lastRoomSky = null;
+    root.setSkyLook = (look) => {
+      lastRoomSky = look || null;
+      if (shell.greenhouseSky) paintGreenhouseCeilingSky(shell.greenhouseSky.graphics, shell.greenhouseSky.rect, lastRoomSky);
+      return false;
+    };
+    root.skyLookNow = () => lastRoomSky;
+  }
   root.addChild(house);
-  root.room = drawRoomShell(engine, shell, opts);
+  root.room = drawRoomShell(engine, shell, { ...opts, skyLook: root.skyLookNow?.() || null });
   syncNight();
   // #808: what stands on the floor above, over its shell (upstairsLayer); the camera may rise to see it.
   // #826: on a Tower floor, the floor above's furniture and elevator (towerUpstairsLayer).
@@ -1929,7 +2168,8 @@ function interiorBackground(engine, opts = {}) {
   root.redraw = roomRedraw(
     () => shellTextures(engine, opts),
     (preview) => {
-      root.room = drawRoomShell(engine, shell, preview ? { ...opts, preview } : opts);
+      const curLook = root.skyLookNow?.() || null;
+      root.room = drawRoomShell(engine, shell, preview ? { ...opts, preview, skyLook: curLook } : { ...opts, skyLook: curLook });
       syncNight();
       drawStampMarks(engine);
     },
@@ -4421,9 +4661,33 @@ function furnitureView(PIXI, item) {
   const art = pieceArt(item.classTsid, upgradeId);
   const s = pieceScale(item.classTsid, upgradeId);
   const box = new PIXI.Container();
-  const spr = new PIXI.Sprite(textureFromUrl(art.path));
-  spr.anchor.set(0.5, item.slot === 'ceiling' ? 0 : 1);
-  spr.scale.set((item.facingRight ? 1 : -1) * s, s);
+  const isPortraitFrame = item.classTsid === SNAP_FRAME_CLASS && frameOrientation(item) === 'portrait';
+  const screenAngle = isRoomDividerScreen(item.classTsid, upgradeId) ? cleanScreenAngle(item.angle) : 0;
+  let spr;
+  if (isPortraitFrame) {
+    // I510: crisp vertical Portrait Snap Photo Frame matching Glitch's dark navy 5px border + warm cream 10px matte.
+    const geo = snapFrameGeometry(upgradeId, 'portrait');
+    const frame = new PIXI.Graphics();
+    frame.label = 'snap-frame-portrait';
+    frame.rect(-geo.artW / 2, -geo.artH, geo.artW, geo.artH).fill(0x020636);
+    frame.rect(-geo.artW / 2 + 5, -geo.artH + 5, geo.artW - 10, geo.artH - 10).fill(0xfffaf2);
+    frame.rect(-geo.snapW / 2 - 1, -geo.artH + geo.border - 1, geo.snapW + 2, geo.snapH + 2)
+      .stroke({ width: 1, color: 0x000000, alpha: 0.14 });
+    spr = frame;
+    box.frameOrientation = 'portrait';
+  } else {
+    spr = new PIXI.Sprite(textureFromUrl(art.path));
+    spr.anchor.set(0.5, item.slot === 'ceiling' ? 0 : 1);
+    const dir = item.facingRight ? 1 : -1;
+    if (screenAngle !== 0) {
+      // #1380 (I507): 2.5D foreshortening + subtle vertical perspective skew, preserving Flip.
+      spr.scale.set(dir * s * SCREEN_ANGLE_SCALE_X, s);
+      if (spr.skew) spr.skew.y = dir * screenAngle * SCREEN_ANGLE_SKEW_Y;
+      box.screenAngle = screenAngle;
+    } else {
+      spr.scale.set(dir * s, s);
+    }
+  }
   box.addChild(spr);
   box.art = spr;
   // #1152 (ours, js/home-lights.js): the light's dimmer (Off draws it unlit, day and night) and a shelf's under-shelf light.
@@ -4459,20 +4723,27 @@ function furnitureView(PIXI, item) {
   }
   if (item.slot === 'wall' || item.slot === 'floor') {
     const shadow = new PIXI.Graphics();
-    const { w } = furnitureSize(item.classTsid, upgradeId);
+    const { w, h } = furnitureSize(item.classTsid, upgradeId, item);
     if (item.slot === 'floor' && !item.on) {
       shadow.ellipse(0, -2, w * 0.46, 7).fill({ color: 0x000000, alpha: 0.16 });
+      if (screenAngle !== 0 && shadow.skew) shadow.skew.y = screenAngle * 0.1;
     }
     box.addChildAt(shadow, 0);
     if (item.slot === 'wall') {
-      const silhouette = new PIXI.Sprite(textureFromUrl(art.path));
-      anchorBottomCentre(silhouette, 'held');
-      silhouette.scale.copyFrom(spr.scale);
-      silhouette.tint = 0x000000;
-      silhouette.alpha = 0.16;
-      silhouette.x = 4;
-      silhouette.y = 6;
-      box.addChildAt(silhouette, 0);
+      if (isPortraitFrame) {
+        const silhouette = new PIXI.Graphics();
+        silhouette.rect(-w / 2 + 4, -h + 6, w, h).fill({ color: 0x000000, alpha: 0.16 });
+        box.addChildAt(silhouette, 0);
+      } else {
+        const silhouette = new PIXI.Sprite(textureFromUrl(art.path));
+        anchorBottomCentre(silhouette, 'held');
+        silhouette.scale.copyFrom(spr.scale);
+        silhouette.tint = 0x000000;
+        silhouette.alpha = 0.16;
+        silhouette.x = 4;
+        silhouette.y = 6;
+        box.addChildAt(silhouette, 0);
+      }
     }
   }
   if (item.display?.classTsid) {
@@ -4525,7 +4796,7 @@ function addFramedSnap(PIXI, box, item, upgradeId = item.upgradeId) {
   const id = framedSnapId(item);
   if (!id) return;
   const holder = new PIXI.Container();
-  const geo = snapFrameGeometry(upgradeId);
+  const geo = snapFrameGeometry(upgradeId, frameOrientation(item));
   holder.label = 'snap-frame-picture';
   holder.y = geo.pictureDy;
   holder.eventMode = 'none';
@@ -4733,11 +5004,57 @@ function renderFurniture(engine) {
   // What was set on a piece rests on it as it stands now (moved, restyled, picked up or sold).
   settleRoomStacks(engine);
   drawStackSelection(engine);
+  syncLampTargets(engine);
   publish(engine);
 }
 
+/** #1356 (I500): interactive targets for all placed lamps (floor, table, wall, ceiling, lanterns) outside Decorate mode. */
+let lampTargets = new Map();
+function clearLampTargets(engine) {
+  for (const entry of lampTargets.values()) {
+    if (entry.target) engine?.unregister?.(entry.target);
+    else if (entry.box && !entry.box.destroyed) entry.box.destroy({ children: true });
+  }
+  lampTargets = new Map();
+}
+
+function syncLampTargets(engine) {
+  clearLampTargets(engine);
+  if (!engine?.PIXI || !engine.entityLayer || !scene || scene.room !== 'interior' || scene.construction || mode) return;
+  if (!mayTendLights(engine.homeContext?.())) return;
+  const { PIXI } = engine;
+  const x0 = roomX0();
+  const y0 = roomY0();
+  for (const item of decor?.placed || []) {
+    if (!isLampFurniture(item) || item.classTsid === 'bag_furniture_sdb') continue;
+    const { w, h } = furnitureSize(item.classTsid, item.upgradeId, item);
+    const box = new PIXI.Container();
+    box.x = Math.round(x0 + item.x);
+    box.y = Math.round(y0 + item.y);
+    box.zIndex = 12;
+    const top = item.slot === 'ceiling' ? 0 : -h;
+    const g = new PIXI.Graphics();
+    g.rect(-w / 2, top, w, h).fill({ color: 0xffffff, alpha: 0.001 });
+    box.addChild(g);
+    box._worldHitW = w;
+    box._worldHitH = h;
+    box.rimArt = () => scene?.furnitureViews?.get(item.id)?.art || null;
+    engine.entityLayer.addChild(box);
+    const level = pieceLightLevel(item);
+    const target = engine.register({
+      featureId: HOMES_FEATURE_ID,
+      classId: 'home_lamp',
+      label: pieceLabel(item, furnitureDef(item.classTsid).label),
+      subtitle: level > 0 ? `Lit (${lightStep(level).label})` : 'Off',
+      sprite: box,
+      state: { uid: item.id, itemClass: item.classTsid },
+    });
+    lampTargets.set(item.id, { target, box });
+  }
+}
+
 function furnitureBounds(item) {
-  const { w, h } = furnitureSize(item.classTsid, upgradePreview?.id === item.id ? upgradePreview.upgradeId : item.upgradeId);
+  const { w, h } = furnitureSize(item.classTsid, upgradePreview?.id === item.id ? upgradePreview.upgradeId : item.upgradeId, item);
   const top = item.slot === 'ceiling' ? item.y : item.y - h;
   return { x: item.x - w / 2, y: top, w, h };
 }
@@ -6191,7 +6508,30 @@ function decorTabs(engine = null) {
 
 /** The banner's buttons while decorating: DecorateToolbarUI Expand / Un-expand, the Tower's floors, the store. */
 function decorateBannerActions(engine) {
-  // Your apartment and treehouse: no Expand (their size is their art's), no floors.
+  // #1342 (I495): standard apartments offer the one-time 500c electrical contractor upgrade to conceal the bare ceiling bulb & wire,
+  // unlocking a free hide/show toggle anytime in Apartment Customize/Decorate.
+  if (inApartment() && !inBogApartment()) {
+    const owned = decor?.electricalWorkOwned === true;
+    const hidden = decor?.bareBulbHidden === true;
+    if (!owned) {
+      return [{
+        label: `Conceal Bare Bulb (${APT_ELECTRICAL_WORK_COST}c)`,
+        title: `Conceal Bare Bulb (Electrical Work): pay ${APT_ELECTRICAL_WORK_COST} currants once to hide the bare dangling bulb and wire, and unlock a free show/hide toggle anytime.`,
+        attrs: { 'data-apt-electrical': 'buy' },
+        onClick: () => buyApartmentElectricalWorkFor(engine),
+      }];
+    }
+    return [{
+      label: hidden ? 'Show bare ceiling bulb' : 'Hide bare ceiling bulb',
+      pressed: hidden,
+      title: hidden
+        ? 'Show the bare dangling ceiling bulb and wire again (free).'
+        : 'Hide the bare dangling ceiling bulb and wire (free).',
+      attrs: { 'data-apt-electrical': hidden ? 'show' : 'hide' },
+      onClick: () => toggleApartmentBareBulbFor(engine),
+    }];
+  }
+  // Your bog apartment and treehouse: no Expand (their size is their art's), no floors.
   if (inApartment() || inTreehouse()) return [];
   if (inTower()) {
     const state = towerApi.state();
@@ -6288,7 +6628,16 @@ function decorateModel(engine) {
     trayLabel: 'Decoration tray',
     // The Furniture Store, by the furniture it sells (the original reached it from the house's menu).
     // Ours (#743, Austin's ruling 2026-11-26): a toggle, pressed while the store is open; a tap closes it.
-    footActions: [{ label: 'Furniture Store', pressed: storeOpen(engine), attrs: { 'data-home-store': '1' }, onClick: () => toggleStore(engine) }],
+    footActions: [
+      { label: 'Furniture Store', pressed: storeOpen(engine), attrs: { 'data-home-store': '1' }, onClick: () => toggleStore(engine) },
+      {
+        label: decor?.quietDecor ? 'Quiet finished decor: On' : 'Quiet finished decor: Off',
+        pressed: Boolean(decor?.quietDecor),
+        title: 'Hide hover highlights and accidental prompts on purely decorative pieces outside Decorate mode while keeping lamps, cabinets, refrigerators, seats, bookshelves, Snap frames, doors, rugs, and machines interactive.',
+        attrs: { 'data-home-quiet-decor': decor?.quietDecor ? 'on' : 'off' },
+        onClick: () => toggleQuietDecorFor(engine),
+      },
+    ],
   };
   if (tabId === 'pack') {
     // The pack itself, in the tray's panel as the other tabs show their tiles (PackTabberUI's Inventory
@@ -6527,13 +6876,15 @@ function furniturePop(engine) {
     ...lightButtons(engine, item),
     ...yardButtons(engine, item),
     { label: 'Flip', disabled: !def.canFlip, attrs: { 'data-home-action': 'flip' }, onClick: () => runFurnitureAction(engine, 'flip') },
+    ...screenAngleButtons(engine, item),
+    ...snapOrientationButtons(engine, item),
     ...tiltButtons(engine, item),
     { label: 'Forward', title: 'Bring it in front', attrs: { 'data-home-action': 'forward' }, onClick: () => runFurnitureAction(engine, 'forward') },
     { label: 'Back', title: 'Send it behind', attrs: { 'data-home-action': 'back' }, onClick: () => runFurnitureAction(engine, 'back') },
     { label: 'Pick up', attrs: { 'data-home-action': 'pickup' }, onClick: () => runFurnitureAction(engine, 'pickup') },
   ];
   const extra = [];
-  let key = `f:${item.id}:${item.upgradeId || ''}:${item.facingRight}:${pieceLightLevel(item)}:${hasUnderLight(item) ? 1 : 0}:${fireplaceLit(item) ? 1 : 0}:${steward(engine) ? Number(item.tilt) || 0 : ''}`;
+  let key = `f:${item.id}:${item.upgradeId || ''}:${item.facingRight}:${cleanScreenAngle(item.angle)}:${item.classTsid === SNAP_FRAME_CLASS ? frameOrientation(item) : ''}:${pieceLightLevel(item)}:${hasUnderLight(item) ? 1 : 0}:${fireplaceLit(item) ? 1 : 0}:${steward(engine) ? Number(item.tilt) || 0 : ''}`;
   if (item.classTsid === 'bag_furniture_sdb') {
     if (item.display) {
       actions.push({ label: `Take out ${item.display.count}`, attrs: { 'data-home-action': 'withdraw' }, onClick: () => runFurnitureAction(engine, 'withdraw') });
@@ -6568,15 +6919,44 @@ function furniturePop(engine) {
 // Furniture upgrades (G358, js/furniture-upgrades.js)
 // ---------------------------------------------------------------------------
 
-/** #1152: Light (opens the picker beside the button) and the under-shelf switch, for Decorate's piece card. */
+/** #1380 (I507): diagonal Angle button right beside Flip for placed room divider screens. */
+function screenAngleButtons(engine, item) {
+  if (!isRoomDividerScreen(item?.classTsid, item?.upgradeId)) return [];
+  const angle = cleanScreenAngle(item.angle);
+  const label = screenAngleLabel(angle);
+  return [{
+    label: `Angle: ${label}`,
+    title: 'Angle this room divider screen diagonally (Flat, Angled Left, Angled Right)',
+    attrs: { 'data-home-action': 'angle', 'data-screen-angle': String(angle) },
+    onClick: () => runFurnitureAction(engine, 'angle'),
+  }];
+}
+
+/** I510: Landscape / Portrait toggle button right beside Flip for placed Snap Photo Frames. */
+function snapOrientationButtons(engine, item) {
+  if (item?.classTsid !== SNAP_FRAME_CLASS) return [];
+  const cur = frameOrientation(item);
+  const isPortrait = cur === 'portrait';
+  return [{
+    label: isPortrait ? SNAP_FRAME_TEXT.orientationLandscape : SNAP_FRAME_TEXT.orientationPortrait,
+    title: isPortrait ? SNAP_FRAME_TEXT.orientationToLandscapeTip : SNAP_FRAME_TEXT.orientationToPortraitTip,
+    attrs: { 'data-home-action': 'orientation', 'data-frame-orientation': cur },
+    onClick: () => runFurnitureAction(engine, 'orientation'),
+  }];
+}
+
+/** #1152 / #1356: Turn On/Off, Brightness (dimmer picker), Fireplace toggle, and under-shelf switch for Decorate's piece card. */
 function lightButtons(engine, item) {
   return pieceLightRows(engine, item).map((row) => ({
     label: row.label,
     title: row.tip,
-    attrs: { 'data-home-action': row.id === LIGHT_VERB ? 'light' : row.id === FIRE_VERB ? 'fire' : 'under-light' },
+    attrs: {
+      'data-home-action': row.id === LIGHT_VERB ? 'light' : row.id === LIGHT_TOGGLE_VERB ? 'light-toggle' : row.id === FIRE_VERB ? 'fire' : 'under-light',
+    },
     onClick: (e) => (row.id === LIGHT_VERB
       ? openLightPicker(engine, item.id, { anchor: e?.currentTarget || null, keys: e?.detail === 0 })
-      : row.id === FIRE_VERB ? toggleFireFor(engine, item.id) : toggleUnderLightFor(engine, item.id)),
+      : row.id === LIGHT_TOGGLE_VERB ? toggleLightFor(engine, item.id)
+        : row.id === FIRE_VERB ? toggleFireFor(engine, item.id) : toggleUnderLightFor(engine, item.id)),
   }));
 }
 
@@ -6722,6 +7102,8 @@ function saveFurnitureUpgrade(engine, id, upgradeId) {
   }
   // #1334: explicitly picking an outdoor style replaces any remembered indoor fallback.
   if (out) delete item.indoorStyle;
+  // #1380: if a room decoration is restyled away from a room divider screen, reset any diagonal angle.
+  if (item.angle && !isRoomDividerScreen(item.classTsid, item.upgradeId)) delete item.angle;
   if (result.cost > 0) {
     engine.pc.currants = Math.max(0, purse - result.cost);
     engine.playSound?.('PURCHASE_ITEM', { volume: 0.55 });
@@ -7299,12 +7681,21 @@ function runFurnitureAction(engine, action, arg) {
   if (selected?.kind !== 'furniture') return null;
   const id = selected.id;
   let result;
-  // ARRANGE: a flip or a change of layer is a move to undo.
-  const arrangeStart = ['flip', 'forward', 'back'].includes(action) ? captureArrange(engine, 'furniture') : null;
+  // ARRANGE: a flip, diagonal screen angle, frame orientation, or layer change is a move to undo.
+  const arrangeStart = ['flip', 'angle', 'orientation', 'forward', 'back'].includes(action) ? captureArrange(engine, 'furniture') : null;
+  const bogOpt = inBogApartment() ? { bogStyle: scene?.bogStyle || activeBogStyleNow() } : null;
   if (action === 'flip') {
     result = flipFurniture(decor, id);
     // #913: a flip moves nothing, so the map's change key never sees it: ask for the snap.
     if (result?.ok) resnapMiniMap(engine, 'flip');
+  }
+  else if (action === 'angle') {
+    result = angleFurniture(decor, id, arg ?? null, bogOpt);
+    if (result?.ok) resnapMiniMap(engine, 'angle');
+  }
+  else if (action === 'orientation') {
+    result = toggleSnapFrameOrientation(decor, id, arg ?? null, bogOpt);
+    if (result?.ok) resnapMiniMap(engine, 'orientation');
   }
   else if (action === 'forward') result = restackFurniture(decor, id, false);
   else if (action === 'back') result = restackFurniture(decor, id, true);
@@ -8142,11 +8533,12 @@ function overCanvas(e) {
   return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
 }
 
-function furnitureAt(point) {
+function furnitureAt(point, filter = null) {
   // Front-most first: the ceiling pieces over the avatars, then the rest from the top down.
   const top = renderOrder(decor).reverse();
   const order = [...top.filter(furnitureDrawsInFront), ...top.filter((item) => !furnitureDrawsInFront(item))];
   const under = order.filter((item) => {
+    if (filter && !filter(item)) return false;
     const b = furnitureBounds(item);
     return point.x >= b.x && point.x <= b.x + b.w && point.y >= b.y && point.y <= b.y + b.h;
   });
@@ -8317,7 +8709,9 @@ function targetIsPiece(target, item) {
 /** The piece a press or a hover here is on, unless something in front of it takes the click. */
 function looseItemAt(engine, p) {
   if (stackAt(engine, p)) return null;
-  const item = furnitureAt(toRoom(p));
+  // #1356 (I500): "Quiet finished decor" hides hover highlights & accidental prompts on purely decorative pieces outside Decorate mode.
+  const filter = !mode && decor?.quietDecor ? isFunctionalDecor : null;
+  const item = furnitureAt(toRoom(p), filter);
   if (!item) return null;
   const front = engine.interactableAt?.(p.x, p.y);
   return !front || targetIsPiece(front, item) ? item : null;
@@ -8336,6 +8730,7 @@ function pieceStyleRow(engine, item) {
 
 /** The little menu on a piece with no menu of its own. False when it has no style or light to change. */
 function openPieceMenu(engine, item, at) {
+  if (!mode && decor?.quietDecor && !isFunctionalDecor(item)) return false;
   const style = pieceStyleRow(engine, item);
   const rows = [...(style ? [style] : []), ...pieceLightRows(engine, item), ...pieceYardRows(engine, item)];
   if (!rows.length || typeof document === 'undefined') return false;
@@ -8347,6 +8742,7 @@ function openPieceMenu(engine, item, at) {
     owner: `home-piece:${item.id}`,
     onPick: (id) => {
       if (id === LIGHT_VERB) return openLightPicker(engine, item.id, { at });
+      if (id === LIGHT_TOGGLE_VERB) return toggleLightFor(engine, item.id);
       if (id === UNDER_LIGHT_VERB) return toggleUnderLightFor(engine, item.id);
       if (id === FIRE_VERB) return toggleFireFor(engine, item.id);
       if (id === YARD_VERB) return carryYardPiece(engine, item.id, !isYardPiece(item));
@@ -8363,6 +8759,8 @@ function homePieceMenu(engine) {
 // --- light switches (#1152, ours: js/home-lights.js; I412 dimmer and off, I419 the room, I413 under-shelf)
 
 const LIGHT_VERB = 'home_light';
+/** #1356 (I500): direct Turn On / Turn Off toggle on placed lamps outside and inside Decorate mode. */
+const LIGHT_TOGGLE_VERB = 'home_light_toggle';
 const UNDER_LIGHT_VERB = 'home_under_light';
 /** #1173 (ours, js/home-fireplace.js): Light the fire / Put out the fire on a Fireplace. */
 const FIRE_VERB = 'home_fire';
@@ -8433,13 +8831,22 @@ function mayTendLightsHere(engine) {
   return mode === 'decorate' || mayTendLights(engine.homeContext?.());
 }
 
-/** The piece's light rows for its menu (owner only): Light (a dimmable light, or one under it), and the under-shelf switch. */
+/** The piece's light rows for its menu (owner only): Fire (fireplaces), Turn On/Off (lamps), Brightness (dimmer), and under-shelf switch. */
 function pieceLightRows(engine, item) {
   if (!item || !mayTendLightsHere(engine)) return [];
   const rows = [];
   // #1173: a Fireplace's fire first (lit or out), then its glow's dimmer.
   const fire = fireVerb(item);
   if (fire) rows.push({ id: FIRE_VERB, label: fire.label, tip: fire.tip });
+  // #1356 (I500): direct Turn Off / Turn On toggle on all non-fireplace lamps (floor, table, wall, ceiling, lanterns).
+  if (isLampFurniture(item)) {
+    const lit = pieceLightLevel(item) > 0;
+    rows.push({
+      id: LIGHT_TOGGLE_VERB,
+      label: lit ? LIGHT_TEXT.turnOff : LIGHT_TEXT.turnOn,
+      tip: lit ? LIGHT_TEXT.turnOffTip : LIGHT_TEXT.turnOnTip,
+    });
+  }
   if (ownLightOf(item) || hasUnderLight(item)) rows.push({ id: LIGHT_VERB, label: LIGHT_TEXT.verb, tip: LIGHT_TEXT.verbTip, focusBack: false });
   if (canUnderLight(item.classTsid)) {
     rows.push(hasUnderLight(item)
@@ -8491,6 +8898,86 @@ function setLightFor(engine, id, level) {
   setPieceLight(item, level);
   lightsChanged(engine, `light:${id}:${pieceLightLevel(item)}`);
   return { ok: true, level: pieceLightLevel(item) };
+}
+
+/** #1356 (I500): toggle a lamp on or off (Off -> Full, lit -> Off). Owner only. */
+function toggleLightFor(engine, id) {
+  const item = placedItem(decor, id);
+  if (!item || !(ownLightOf(item) || hasUnderLight(item))) return { ok: false, reason: 'none' };
+  if (!mayTendLightsHere(engine)) return { ok: false, reason: 'owner', msg: LIGHT_TEXT.ownerOnly };
+  const changed = togglePieceLight(item);
+  if (changed) engine.playSound?.('CLICK_SUCCESS', { volume: 0.4 });
+  lightsChanged(engine, `toggle:${id}:${pieceLightLevel(item)}`);
+  return { ok: true, level: pieceLightLevel(item), on: pieceLightLevel(item) > 0 };
+}
+
+/** #1356 (I500): toggle "Quiet finished decor" on the current room/home and persist. */
+function toggleQuietDecorFor(engine, on = null) {
+  const res = setQuietDecor(decor, on);
+  if (!res.ok) return res;
+  if (res.quietDecor) setHover(engine, null);
+  engine.playSound?.('UI_TOGGLE', { volume: 0.4 });
+  engine.toast?.(res.quietDecor
+    ? 'Quiet finished decor is on. Decorative pieces stay quiet outside Decorate mode.'
+    : 'Quiet finished decor is off. All pieces highlight outside Decorate mode.', 2800);
+  if (mode) renderBar(engine);
+  publish(engine);
+  engine.save?.();
+  return res;
+}
+
+/** #1342 (I495): keep the apartment wall switch hit target aligned with bareBulbHidden. */
+function syncApartmentSwitchTarget(engine) {
+  const t = scene?.aptSwitchTarget;
+  if (!t || !t.sprite || t.sprite.destroyed) return;
+  const hidden = Boolean(apartmentDecor()?.bareBulbHidden);
+  t.sprite.visible = !hidden;
+  t.sprite.eventMode = hidden ? 'none' : 'static';
+  if (hidden && engine?.interactionTarget?.() === t) engine.closeVerbMenu?.();
+}
+
+/** #1342 (I495): pay 500c once for Conceal Bare Bulb (Electrical Work) in a standard apartment. */
+function buyApartmentElectricalWorkFor(engine) {
+  if (!inApartment() || inBogApartment()) {
+    return { ok: false, reason: 'not_apartment', msg: 'Conceal Bare Bulb applies to standard apartments.' };
+  }
+  const d = apartmentDecor();
+  const res = buyApartmentElectricalWork(d, engine?.pc);
+  if (!res.ok) {
+    if (res.msg) engine?.toast?.(res.msg, 2800);
+    return res;
+  }
+  engine?.playSound?.('PURCHASE_ITEM', { volume: 0.55 });
+  engine?.pushActivity?.(`You paid ${currantsText(res.cost)} for Conceal Bare Bulb (Electrical Work).`);
+  engine?.toast?.('Bare ceiling bulb concealed. Toggle it anytime for free in Customize.', 3200);
+  engine?.updateHud?.();
+  scene?.background?.redraw?.();
+  syncApartmentSwitchTarget(engine);
+  renderBar(engine);
+  publish(engine);
+  engine?.save?.();
+  return res;
+}
+
+/** #1342 (I495): free show/hide toggle for the bare dangling bulb after electrical work is owned. */
+function toggleApartmentBareBulbFor(engine, hidden = null) {
+  if (!inApartment() || inBogApartment()) {
+    return { ok: false, reason: 'not_apartment', msg: 'Conceal Bare Bulb applies to standard apartments.' };
+  }
+  const d = apartmentDecor();
+  const res = toggleApartmentBareBulb(d, hidden);
+  if (!res.ok) {
+    if (res.msg) engine?.toast?.(res.msg, 2800);
+    return res;
+  }
+  engine?.playSound?.('UI_TOGGLE', { volume: 0.45 });
+  engine?.pushActivity?.(res.bareBulbHidden ? 'You hid your apartment bare ceiling bulb.' : 'You showed your apartment bare ceiling bulb again.');
+  scene?.background?.redraw?.();
+  syncApartmentSwitchTarget(engine);
+  renderBar(engine);
+  publish(engine);
+  engine?.save?.();
+  return res;
 }
 
 /** The room's switch: every light off, or every light that is off back on. Owner only. */
@@ -12182,6 +12669,28 @@ function demoSetup(engine) {
     if (engine.param('homelampdemo')) furnishLampDemo(engine);
     // QA (#1173): &homefiredemo=1 sets down Fireplaces, lit (furnishFireDemo).
     if (engine.param('homefiredemo')) furnishFireDemo(engine);
+    // QA (#1382): &homegreenhousedemo=1 applies test_greenhouse_ceiling to the room.
+    if (engine.param('homegreenhousedemo')) {
+      setHomeTexture(decor, 'ceiling', 'test_greenhouse_ceiling', { includeLab: true, labTier: 5 });
+      scene?.background?.redraw?.();
+      renderBar(engine);
+    }
+    // QA (#1380 / I510): &homescreendemo=1 places room divider screens (Flat, Angled Left, Angled Right) + Portrait Snap Frame.
+    if (engine.param('homescreendemo')) {
+      decor.storage.furniture_roomdeco = Math.max(decor.storage.furniture_roomdeco || 0, 3);
+      decor.storage.furniture_snap_frame = Math.max(decor.storage.furniture_snap_frame || 0, 2);
+      const s1 = placeFurniture(decor, engine.inv, 'furniture_roomdeco', { x: 300 }, { from: 'storage' })?.item;
+      const s2 = placeFurniture(decor, engine.inv, 'furniture_roomdeco', { x: 520 }, { from: 'storage' })?.item;
+      const s3 = placeFurniture(decor, engine.inv, 'furniture_roomdeco', { x: 740 }, { from: 'storage' })?.item;
+      if (s1) { s1.upgradeId = '175'; angleFurniture(decor, s1.id, -1); }
+      if (s2) { s2.upgradeId = '176'; }
+      if (s3) { s3.upgradeId = '173'; angleFurniture(decor, s3.id, 1); }
+      const sf1 = placeFurniture(decor, engine.inv, 'furniture_snap_frame', { x: 410, y: 420 }, { from: 'storage' })?.item;
+      if (sf1) toggleSnapFrameOrientation(decor, sf1.id, 'portrait');
+      if (s2) selected = { kind: 'furniture', id: s2.id };
+      renderFurniture(engine);
+      renderBar(engine);
+    }
     if (engine.param('homeautoplay') === '1') runDecorateAutoplay(engine);
     else if (engine.param('furnupautoplay')) runFurnUpAutoplay(engine, String(engine.param('furnupautoplay')));
   } else if (demo === 'cultivate' && scene.room === 'street') {
@@ -13628,7 +14137,11 @@ function apartmentBackground(engine, state, { bog = false } = {}) {
   // tower wall above the ceiling and below the floor cross-section beam stays outdoor night).
   root.nightInside = { area: { l: A.wallLeft, t: A.roomTop, b: A.roomBottom }, polys: [apartmentInsidePoly()] };
   root.skyGradient = { top: hex6(A.sky.top), bottom: hex6(A.sky.bottom), ownStars: false };
-  root.setSkyLook = clockSky.setSkyLook;
+  root.setSkyLook = (look) => {
+    const changed = clockSky.setSkyLook(look);
+    if (shell.greenhouseSky) paintGreenhouseCeilingSky(shell.greenhouseSky.graphics, shell.greenhouseSky.rect, look);
+    return changed;
+  };
   root.skyLookNow = clockSky.skyLookNow;
   root.meteorLayer = clockSky.meteorLayer;
   // The scene is drawn in world px (no parallax): only the stars and meteors follow the view.
@@ -13677,9 +14190,26 @@ function apartmentPieceView(engine, row, hires) {
   const { PIXI } = engine;
   const tex = textureFromUrl(row.apt ? aptPieceUrl(row.piece, hires) : pieceUrl(row.piece, hires));
   const holder = new PIXI.Container();
+  const greenhouse = !row.apt && isGreenhouseCeiling(row.piece) && greenhouseGlassEnabled(engine);
+  const cacheKey = greenhouse ? `${row.piece}:${hires ? '3x' : '2x'}` : '';
   for (const strip of row.strips) {
     const whole = strip.sy0 === 0 && strip.sy1 === 1;
-    const spr = new PIXI.Sprite(whole ? tex : frameTexture(tex, new PIXI.Rectangle(0, row.srcH * strip.sy0, row.srcW, row.srcH * (strip.sy1 - strip.sy0))));
+    const makeTex = (base) => (whole ? base : frameTexture(base, new PIXI.Rectangle(0, row.srcH * strip.sy0, row.srcW, row.srcH * (strip.sy1 - strip.sy0))));
+    const spr = new PIXI.Sprite(makeTex(tex));
+    if (greenhouse) {
+      const applyCutout = () => {
+        if (spr.destroyed) return;
+        const cut = greenhouseRafterTexture(PIXI, tex, cacheKey);
+        if (cut && cut !== tex) {
+          spr.texture = makeTex(cut);
+          spr.width = row.w;
+          spr.height = strip.h;
+          if (row.flip) spr.scale.x = -Math.abs(spr.scale.x);
+        }
+      };
+      if (isLoaded(tex)) applyCutout();
+      else onLoaded(tex, applyCutout);
+    }
     spr.width = row.w;
     spr.height = strip.h;
     if (row.flip) spr.scale.x *= -1;
@@ -13702,6 +14232,23 @@ function drawApartmentRoom(engine, root, shell, state) {
   shell.removeChildren().forEach((child) => child.destroy({ children: true }));
   const aroom = apartmentRoom(state);
   const hires = wantsHiresPieces(engine);
+  const ghAptTiles = greenhouseGlassEnabled(engine)
+    ? aroom.pieces.filter((row) => !row.apt && row.target === 'ceiling' && isGreenhouseCeiling(row.piece))
+    : [];
+  shell.greenhouseSky = null;
+  if (ghAptTiles.length) {
+    const x0g = Math.min(...ghAptTiles.map((r) => r.x));
+    const y0g = Math.min(...ghAptTiles.map((r) => r.y));
+    const x1g = Math.max(...ghAptTiles.map((r) => r.x + r.w));
+    const y1g = Math.max(...ghAptTiles.map((r) => r.y + r.h));
+    const ghRect = { x: x0g, y: y0g, w: x1g - x0g, h: y1g - y0g };
+    const ghSky = new PIXI.Graphics();
+    ghSky.label = 'greenhouse-ceiling-sky';
+    ghSky.eventMode = 'none';
+    paintGreenhouseCeilingSky(ghSky, ghRect, root.skyLookNow?.() || null);
+    shell.addChild(ghSky);
+    shell.greenhouseSky = { graphics: ghSky, rect: ghRect };
+  }
   for (const row of aroom.pieces) {
     const view = apartmentPieceView(engine, row, hires);
     if (row.segment === 0 && !row.apt && (row.layer === 'wall' || row.layer === 'shadow')) {
@@ -13739,23 +14286,31 @@ function drawApartmentRoom(engine, root, shell, state) {
     past.rect(aroom.width, A.sky.y0, A.width - APT_ROOM.x0 - aroom.width + A.edgeW + 400, A.height + 400 - A.sky.y0).fill(HOME_OUTSIDE_FILL);
     shell.addChild(past);
   }
-  // #1315 (I484): transparent vector overlay of the bare ceiling bulb, swagged wire, and wall switch
-  // (extracted from apartment_room.swf), so custom wallpapers and ceilings show through cleanly.
-  const fx = A.lightFixture;
-  const fixture = new PIXI.Sprite(textureFromUrl(aptPieceUrl(fx.piece, hires)));
-  fixture.label = 'apartment-light-fixture';
-  fixture.eventMode = 'none';
-  fixture.x = fx.x - APT_ROOM.x0;
-  fixture.y = fx.y + A.artTop;
-  const fitFixture = () => {
-    if (fixture.destroyed) return;
-    fixture.width = fx.w;
-    fixture.height = fx.h;
-  };
-  fitFixture();
-  if (fixture.texture?.source && !isLoaded(fixture.texture.source)) onLoaded(fixture.texture.source, fitFixture);
-  shell.addChild(fixture);
-  mountApartmentBulb(engine, root, shell, state?.bulb !== false, hires);
+  // #1315 (I484) & #1342 (I495): mount the bare ceiling bulb, swagged wire, and wall switch overlay
+  // UNLESS the owner has purchased Electrical Work and concealed the bare bulb (`bareBulbHidden: true`).
+  if (state?.bareBulbHidden === true) {
+    root.bulbOn = false;
+    root.bulbBox = null;
+    root.switchOffSpr = null;
+    root.syncBulb = () => {};
+    engine.setData?.('homeAptBulb', 'hidden');
+  } else {
+    const fx = A.lightFixture;
+    const fixture = new PIXI.Sprite(textureFromUrl(aptPieceUrl(fx.piece, hires)));
+    fixture.label = 'apartment-light-fixture';
+    fixture.eventMode = 'none';
+    fixture.x = fx.x - APT_ROOM.x0;
+    fixture.y = fx.y + A.artTop;
+    const fitFixture = () => {
+      if (fixture.destroyed) return;
+      fixture.width = fx.w;
+      fixture.height = fx.h;
+    };
+    fitFixture();
+    if (fixture.texture?.source && !isLoaded(fixture.texture.source)) onLoaded(fixture.texture.source, fitFixture);
+    shell.addChild(fixture);
+    mountApartmentBulb(engine, root, shell, state?.bulb !== false, hires);
+  }
   if (root.edge) root.edge.visible = !aroom.rightClosed;
   root.aptRoom = aroom;
   engine.setData?.('homeAptStyle', aroom.summary);
@@ -13954,8 +14509,11 @@ function apartmentScene(engine) {
         sprite: door,
         state: { room: 'apartment' },
       });
-      // #1315 (I484): clickable light switch on the right wall wired to the ceiling bulb.
+      // #1315 (I484) & #1342 (I495): clickable light switch on the right wall wired to the ceiling bulb (hidden when bare bulb concealed).
       const sw = apartmentSwitchSprite(engine);
+      const bulbHidden = Boolean(decor?.bareBulbHidden);
+      sw.visible = !bulbHidden;
+      sw.eventMode = bulbHidden ? 'none' : 'static';
       engine.entityLayer.addChild(sw);
       const bulbOn = decor?.bulb !== false;
       const switchTarget = engine.register({
@@ -13966,6 +14524,7 @@ function apartmentScene(engine) {
         sprite: sw,
         state: { room: 'apartment' },
       });
+      if (scene) scene.aptSwitchTarget = switchTarget;
       rockTarget = null;
       return { door: target, lightSwitch: switchTarget };
     },
@@ -16116,6 +16675,7 @@ export const homesFeature = {
   },
 
   onStreetClear(engine) {
+    clearLampTargets(engine);
     closeUpgradePicker(true);
     releaseCameraLook(engine);
     if (drag?.loose) {
@@ -16196,10 +16756,50 @@ export const homesFeature = {
   /** Runs one of those: true when it was a light verb. */
   runPieceLightVerb(id, verbId, engine) {
     if (verbId === LIGHT_VERB) return openLightPicker(engine, id), true;
+    if (verbId === LIGHT_TOGGLE_VERB) return toggleLightFor(engine, id), true;
     if (verbId === UNDER_LIGHT_VERB) return toggleUnderLightFor(engine, id), true;
     if (verbId === FIRE_VERB) return toggleFireFor(engine, id), true;
     if (verbId === YARD_VERB) return carryYardPiece(engine, id, !isYardPiece(placedItem(decor, id))), true;
     return false;
+  },
+
+  /** #1342 (I495): purchase Conceal Bare Bulb (Electrical Work) for 500 currants in a standard apartment. */
+  buyElectricalWork(engine) {
+    return buyApartmentElectricalWorkFor(engine);
+  },
+
+  /** #1342 (I495): free hide/show toggle for the apartment's bare ceiling lightbulb once electrical work is owned. */
+  toggleBareBulb(engine, hidden = null) {
+    return toggleApartmentBareBulbFor(engine, hidden);
+  },
+
+  /** #1356 (I500): toggle or set "Quiet finished decor" on the current room. */
+  setQuietDecor(on, engine) {
+    return toggleQuietDecorFor(engine, on);
+  },
+
+  /** #1380 (I507): cycle or set diagonal angle (-1 | 0 | 1) on a placed room divider screen. */
+  anglePiece(id, angle, engine) {
+    const bogOpt = inBogApartment() ? { bogStyle: scene?.bogStyle || activeBogStyleNow() } : null;
+    const res = angleFurniture(decor, id, angle, bogOpt);
+    if (res.ok && engine) {
+      renderFurniture(engine);
+      if (mode) renderBar(engine);
+      engine.save?.();
+    }
+    return res;
+  },
+
+  /** I510: toggle or set Landscape / Portrait orientation on a placed Snap Photo Frame. */
+  orientSnapFrame(id, orientation, engine) {
+    const bogOpt = inBogApartment() ? { bogStyle: scene?.bogStyle || activeBogStyleNow() } : null;
+    const res = toggleSnapFrameOrientation(decor, id, orientation, bogOpt);
+    if (res.ok && engine) {
+      renderFurniture(engine);
+      if (mode) renderBar(engine);
+      engine.save?.();
+    }
+    return res;
   },
 
   /** #1173: light (true), put out (false) or switch (null) the fire of the Fireplace `id` in the room on show. Owner only. */
@@ -16308,6 +16908,7 @@ export const homesFeature = {
       return [{ id: 'apartment_leave', label: APARTMENT_ROOM_TEXT.leaveVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true, durationMs: 0 }];
     }
     if (target?.classId === 'apartment_switch') {
+      if (!inBogApartment() && aptDecor?.bareBulbHidden === true) return [];
       const on = aptDecor?.bulb !== false;
       const bog = inBogApartment();
       return [{
@@ -16321,6 +16922,14 @@ export const homesFeature = {
         primary: true,
         durationMs: 0,
       }];
+    }
+    if (target?.classId === 'home_lamp') {
+      const uid = target?.state?.uid;
+      const lightRows = homesFeature.pieceLightVerbs(uid, engine);
+      const style = homesFeature.pieceStyleVerb(uid, engine);
+      const out = lightRows.map((row, idx) => ({ ...row, primary: idx === 0 }));
+      if (style) out.push(style);
+      return out;
     }
     if (target?.classId === 'treehouse_back_door') {
       return [{ id: 'treehouse_back', label: TREEHOUSE_TEXT.backVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true, durationMs: 0 }];
@@ -16360,6 +16969,7 @@ export const homesFeature = {
       return true;
     }
     if (target?.classId === 'apartment_switch' && verbId === 'apartment_light_toggle') {
+      if (!inBogApartment() && apartmentDecor()?.bareBulbHidden === true) return false;
       // #1315 (I484): flip the apartment's ceiling bulb / pod lanterns on/off and save (syncs live via #1314).
       const d = apartmentDecor();
       const next = d.bulb === false;
@@ -16372,6 +16982,13 @@ export const homesFeature = {
       engine.playSound?.('CLICK_SUCCESS', { volume: 0.45 });
       engine.save?.();
       return true;
+    }
+    if (target?.classId === 'home_lamp') {
+      const uid = target?.state?.uid;
+      if (homesFeature.runPieceLightVerb(uid, verbId, engine)) return true;
+      const style = homesFeature.pieceStyleVerb(uid, engine);
+      if (style && style.id === verbId) return Boolean(homesFeature.openPieceStyle(uid, engine));
+      return false;
     }
     if (target?.classId === DOOR_CLASS) return runDoorVerb(target, verbId, engine);
     if (target?.classId === HOUSE_HATCH_CLASS && verbId === 'roof') {

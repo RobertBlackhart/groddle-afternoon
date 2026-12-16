@@ -23,9 +23,9 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
-import { IMAGINATION_UPGRADES, imaginationPhysics, SOURCE_DEFAULT_PHYSICS } from '../public/js/imagination.js?v=03c4661a';
-import { urDate } from '../public/js/seasons.js?v=4b3efa31';
-import { newUrMidnights, newUrMoment, urMidnightOf } from '../public/js/new-ur.js?v=b4b8dc2b';
+import { IMAGINATION_UPGRADES, imaginationPhysics, SOURCE_DEFAULT_PHYSICS } from '../public/js/imagination.js?v=1e5cbee3';
+import { urDate } from '../public/js/seasons.js?v=400c1b61';
+import { newUrMidnights, newUrMoment, urMidnightOf } from '../public/js/new-ur.js?v=d1b545ec';
 import { listMailboxMessages, unreadMailCount } from '../public/js/mailbox.js?v=27d31a3a';
 import { isPooped, lowEnergyNow, normalizeHellState, shouldWarnLowEnergy } from '../public/js/hell.js?v=ba96bfd3';
 import { ROOM_STREETS, roomForStreet } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';

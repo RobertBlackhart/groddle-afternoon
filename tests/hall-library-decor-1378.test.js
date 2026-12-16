@@ -16,16 +16,16 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 
 import { Display, FakeEl, chain, fakePixi } from './fake-scene.js';
-import { LIBRARY_FURNITURE_DECOR } from '../public/js/group-hall-furniture.js?v=1147f4ee';
-import { LIBRARY_BAY_LABEL, LIBRARY_ROOM, libraryRoomDecor, libraryTsid } from '../public/js/group-hall-library.js?v=1b161905';
-import { HALL_TEXT } from '../public/js/group-hall-social.js?v=b31f6759';
+import { LIBRARY_FURNITURE_DECOR } from '../public/js/group-hall-furniture.js?v=b729949d';
+import { LIBRARY_BAY_LABEL, LIBRARY_ROOM, libraryRoomDecor, libraryTsid } from '../public/js/group-hall-library.js?v=d7338f1f';
+import { HALL_TEXT } from '../public/js/group-hall-social.js?v=43b52c2a';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7c882f48';
 import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=de13fe0c';
-import { setHallDemo } from '../public/js/hall-demo.js?v=76bb0b29';
-import { INTERIOR, createHomeDecorState, furnitureSize, moveFurniture, platLineY, renderOrder, restY } from '../public/js/home-decor.js?v=5042d44c';
-import { BAY_LABEL_Z, hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=46d977ed';
-import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=e2b9afd8';
-import { resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=dff7d047';
+import { setHallDemo } from '../public/js/hall-demo.js?v=b33a5658';
+import { INTERIOR, createHomeDecorState, furnitureSize, moveFurniture, platLineY, renderOrder, restY } from '../public/js/home-decor.js?v=03f03a1c';
+import { BAY_LABEL_Z, hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=624b8423';
+import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=7ce055d6';
+import { resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=14289a47';
 
 const wait = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 
@@ -51,10 +51,10 @@ describe('#1378: Library bay labels stay legible above moved furniture', () => {
     assert.ok(BAY_LABEL_Z > 91, `BAY_LABEL_Z (${BAY_LABEL_Z}) must exceed home-furniture-front (90) and OVER_FRONT_Z (91)`);
     assert.ok(BAY_LABEL_Z < 95, `BAY_LABEL_Z (${BAY_LABEL_Z}) stays below drag ghost (95)`);
 
-    // Moving the starter Reading Table deletes `sink` so its top reaches y = 545 (overlapping plinth y = 537..557).
+    // Moving the starter Reading Table to chair plat deletes `sink` and overlaps the plinth (y = 537..557).
     const room = createHomeDecorState(libraryRoomDecor(null));
     const table = room.placed.find((r) => r.classTsid === 'library_furniture_table');
-    moveFurniture(room, table.id, { x: 750 });
+    moveFurniture(room, table.id, { x: 750, plat: 'chair' });
     assert.equal(table.sink, undefined);
     const tableTop = table.y - furnitureSize(table.classTsid).h;
     assert.ok(tableTop < LIBRARY_ROOM.floorY, `moved table top (${tableTop}) overlaps plinth area (< ${LIBRARY_ROOM.floorY})`);

@@ -87,6 +87,8 @@ export const STAND_INS = Object.freeze({
   soilappreciation_tend_patch_get_drop: { gate: { skills: ['soil_appreciation_3'] }, row: 'G462', gsjs: NO_GIVER, why: 'Soil Appreciation series' },
   soilappreciation_plant_beans_in_back_yard_patches: { gate: { skills: ['soil_appreciation_4'] }, row: 'R18', gsjs: NO_GIVER, why: 'Soil Appreciation series' },
   mini_me_mini_you: { gate: { level: 10 }, row: 'G447', gsjs: NO_GIVER, why: 'Cubimal giving; no gate in source' },
+  // #1351 (idea I498): first of the seven camera quests; Snapshottery card deals from level 5.
+  say_cheese: { gate: { level: 5 }, row: 'R18', gsjs: NO_GIVER, why: 'first of the seven camera quests; Snapshottery card deals from level 5' },
 });
 
 /**
@@ -139,7 +141,7 @@ export const GATE_DEVIATIONS = Object.freeze({
  * `shrineGiants:N`: you have been to streets with the shrines of N different Giants). A street a
  * step happens on is js/quest-reach.js's (a closed road holds the offer), not a row here.
  *
- * Each need is `any` of: 'item:<class>' (in the pack), 'skill:<id>', 'home', 'shrineGiants:<n>'.
+ * Each need is `any` of: 'item:<class>' (in the pack), 'skill:<id>', 'upgrade:<id>', 'home', 'shrineGiants:<n>'.
  * `needs: []` says the steps can be done once the gate offers it (`why` says how).
  * build-quests.mjs copies the needs into quests.json (offerNeeds); js/quest-offers.js
  * offerNeedsMet checks them; tests/quest-offer-needs.test.js holds every such quest to a row here.
@@ -148,6 +150,7 @@ const HOES = ['item:hoe', 'item:high_class_hoe'];
 const MILKING = ['item:butterfly_lotion', 'skill:animalkinship_5'];
 const MACHINES = ['item:machine_stand', 'item:woodworker', 'item:metalmaker', 'item:fuelmaker', 'item:blockmaker'];
 const PICKS = ['item:pick', 'item:fancy_pick'];
+const SNAP_CARD = ['upgrade:snapshotting'];
 const NONE_ROOM = 'a rebuilt room or a quest of its own module; it carries what it needs';
 export const OFFER_NEEDS = Object.freeze({
   // The five a new player met before they could do them (the quest flood research, 2026-11-29).
@@ -250,5 +253,33 @@ export const OFFER_NEEDS = Object.freeze({
   vendor_ping_pong_part3: { needs: [], why: 'Butterfly Lotion is sold by vendors' },
   vendor_ping_pong_part4: {
     needs: [{ any: ['item:still', 'item:hooch'], steps: ['r77'], why: 'no vendor sells Hooch; a Still makes it (Beer is sold)' }],
+  },
+  // #1351 (idea I498): the seven camera / snap quests all need the Snapshottery upgrade.
+  say_cheese: {
+    needs: [{ any: SNAP_CARD, steps: ['r_snap_self'], why: 'taking snapshots requires the Snapshottery upgrade' }],
+  },
+  questswhere_the_heart_isjs: {
+    needs: [
+      { any: SNAP_CARD, steps: ['r_snap_home_interior'], why: 'taking snapshots requires the Snapshottery upgrade' },
+      { any: ['home'], steps: ['r_snap_home_interior'], why: 'snapping your home interior requires owning a home' },
+    ],
+  },
+  snappy_explorer: {
+    needs: [{ any: SNAP_CARD, steps: ['r_snap_aranna', 'r_snap_cauda', 'r_snap_uralia'], why: 'taking snapshots requires the Snapshottery upgrade' }],
+  },
+  animal_qrazy: {
+    needs: [{ any: SNAP_CARD, steps: ['r_snap_animal_qrazy'], why: 'taking snapshots requires the Snapshottery upgrade' }],
+  },
+  omg_bacon: {
+    needs: [
+      { any: SNAP_CARD, steps: ['r_snap_omg_bacon'], why: 'taking snapshots requires the Snapshottery upgrade' },
+      { any: ['skill:herdkeeping_1'], steps: ['r_snap_omg_bacon'], why: 'hog-tying a Piggy requires Herdkeeping I' },
+    ],
+  },
+  wierd_n_wild: {
+    needs: [{ any: SNAP_CARD, steps: ['r_snap_fox', 'r_snap_sloth', 'r_snap_yoga_frog'], why: 'taking snapshots requires the Snapshottery upgrade' }],
+  },
+  dead_head: {
+    needs: [{ any: SNAP_CARD, steps: ['r_snap_dead_naraka'], why: 'taking snapshots requires the Snapshottery upgrade' }],
   },
 });

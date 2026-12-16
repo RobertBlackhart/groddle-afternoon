@@ -142,10 +142,10 @@ import {
   owedSent,
   placeOwed,
   runKey,
-} from '../feat-owed.js?v=b70ffafb';
+} from '../feat-owed.js?v=6aa5f0f6';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
-import { GIANTS } from '../shrines.js?v=dd0737d7';
+import { GIANTS } from '../shrines.js?v=0360b077';
 import {
   MP_DONATIONS,
   MP_TEXT,
@@ -155,15 +155,17 @@ import {
   goalLine,
   goalStatus,
   appliedFrom,
+  lastFromServer,
   remember,
   reportFor,
   rewardBits,
   rewardParts,
   runAt,
   runFromServer,
+  topRowsFromServer,
   vogFor,
   youLine,
-} from '../feats-mp.js?v=99393792';
+} from '../feats-mp.js?v=57e79f16';
 
 const POLL_MS = 500;
 /** How often an open panel redraws its "Opens again in" lines. */
@@ -804,7 +806,7 @@ function createMp(engine, client) {
     const run = runFromServer(msg, offset);
     if (!run) return;
     s.run = run;
-    if (msg.last && typeof msg.last === 'object') s.last = msg.last;
+    if (msg.last && typeof msg.last === 'object') s.last = lastFromServer(msg.last) || msg.last;
     if (startedRun(run)) engine.save?.();
     seen('feat_state');
     refresh();
@@ -849,7 +851,7 @@ function createMp(engine, client) {
     refresh();
   });
   client.on('msg:feat_ended', (msg) => {
-    s.last = msg;
+    s.last = lastFromServer(msg) || msg;
     const line = endedLine(msg);
     if (line) {
       engine.pushActivity?.(line);
@@ -1106,9 +1108,26 @@ function renderWorld(box) {
   if (mp?.last?.feat && FEAT_BY_ID[mp.last.feat] && Number(mp.last.run) !== run.run) {
     const prev = document.createElement('div');
     prev.className = `solo-feat${Number(mp.last.tier) ? ' done' : ''}`;
+    prev.dataset.worldFeatPrev = mp.last.feat;
     const t = document.createElement('span');
     t.textContent = endedLine(mp.last);
     prev.appendChild(t);
+    // #1224 (I458): display the previous day's top five featsters (names + contribution counts).
+    const prevTop = topRowsFromServer(mp.last.top);
+    if (prevTop.length) {
+      const head = document.createElement('small');
+      head.textContent = MP_TEXT.previousTop;
+      const ol = document.createElement('ol');
+      ol.dataset.worldFeatPrevTop = String(prevTop.length);
+      const me = mp?.client?.me?.id;
+      for (const c of prevTop) {
+        const li = document.createElement('li');
+        li.textContent = `${c.name}: ${c.n.toLocaleString()}`;
+        if (me && c.id === me) li.className = 'me';
+        ol.appendChild(li);
+      }
+      prev.append(head, ol);
+    }
     list.appendChild(prev);
   }
 }

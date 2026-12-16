@@ -23,8 +23,8 @@ import { fileURLToPath } from 'node:url';
 
 import { auditQuests } from '../tools/quests/audit.mjs';
 import { createQuestState } from '../public/js/quests.js?v=17970382';
-import { acceptOffer, offerOnShrineDonation, putOffOffer, questStatus, routeQuestEvent, waitingOffers, GIANT_QUEST } from '../public/js/quest-offers.js?v=84785c49';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=7062eb8e';
+import { acceptOffer, offerOnShrineDonation, putOffOffer, questStatus, routeQuestEvent, waitingOffers, GIANT_QUEST } from '../public/js/quest-offers.js?v=112fa544';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=d38c619a';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');
 
@@ -44,6 +44,7 @@ const ALLOWED = Object.freeze({
   'b transcendentalradiation_radiate_to_five_people r175': 'Online: one radiance that reaches 5 players: focusing_orb.js 1139, 1299 quests_set_flag',
   'b teleportation_teleport_with_followers r335': 'Online: one teleport with 3 followers: inc_teleportation.js 1055 quests_set_flag',
   'b meditative_arts_with_friends r438': 'Online: one meditation with 10 others (the count is ours, quests-mp.js MEDITATE_TOGETHER_HINT)',
+  'b animal_qrazy r_snap_animal_qrazy': 'One snap containing exactly 2 Chickens, 3 Piggies, and 2 Butterflies in a single frame (#1351)',
   'd ezcooking_refrigerator': 'Remake-native reward item bag_furniture_refrigerator (js/refrigerator.js, #1329 / I489), not from Tiny Speck\'s GSJS item archive',
 });
 

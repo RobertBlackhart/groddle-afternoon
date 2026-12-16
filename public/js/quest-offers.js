@@ -505,11 +505,13 @@ export function prerequisitesMet(def, questState, pc = null, ctx = {}) {
  */
 export function offerNeedsMet(def, pc = null, ctx = {}) {
   const skills = asSet(ctx.skills);
+  const upgrades = asSet(ctx.upgrades ?? pc?.imaginationUpgrades);
   const atomMet = (atom) => {
     const [kind, value] = String(atom).split(':');
     switch (kind) {
       case 'item': return countIn(ctx.inv, value, ctx) > 0;
       case 'skill': return skills.has(value);
+      case 'upgrade': return upgrades.has(value);
       case 'home': return ctx.homeOwned === true;
       case 'shrineGiants': return (Number(ctx.shrineGiantsSeen) || 0) >= Number(value || 0);
       default: return false;
@@ -1190,6 +1192,14 @@ export const COUNTER_ROUTES = Object.freeze([
   { system: 'mining', counter: 'grind_100_chunks_of_sparkly_in_neva_neva', event: 'sparkly_ground_in:neva_neva' },
   { system: 'mining', counter: 'mine_100_sparkly_in_ajaya_bliss', event: 'sparkly_mined_in:ajaya_bliss' },
   { system: 'mining', counter: 'grind_100_chunks_of_sparkly_in_ajaya_bliss', event: 'sparkly_ground_in:ajaya_bliss' },
+  // #1351 (idea I498): camera / snap quests (js/snap-subjects.js, features/snaps-feature.js).
+  { system: 'snaps', counter: 'snap_self', event: 'snap:self' },
+  { system: 'snaps', counter: 'snap_home_interior', event: 'snap:home_interior' },
+  { system: 'snaps', counter: 'snap_hub_{a}', event: 'snap_hub:{a}' },
+  { system: 'snaps', counter: 'snap_animal_qrazy', event: 'snap:animal_qrazy' },
+  { system: 'snaps', counter: 'snap_omg_bacon', event: 'snap:omg_bacon' },
+  { system: 'snaps', counter: 'snap_subject_{a}', event: 'snap_subject:{a}' },
+  { system: 'snaps', counter: 'snap_dead_naraka', event: 'snap:dead_naraka' },
   // Last: every successful verb on an item also counts as VERB:<class>:<verb>
   // (items/item.js notifyVerb), e.g. npc_batterfly:feed, beer:drink.
   { system: 'verbs', counter: 'VERB:{a}:{b}', event: '{a}:{b}', note: 'generic item verb' },
@@ -1289,6 +1299,14 @@ export const EMITTED_EVENTS = Object.freeze([
   { event: 'meat_collector:full' },
   { event: 'butterfly_milker:full' },
   { event: 'dust_trap:organelle', note: 'resource-nodes.js dust_trap: a remnant found (quests_inc_counter organelles_found)' },
+  // #1351 (idea I498): camera / snap quest events (features/snaps-feature.js -> js/snap-subjects.js)
+  { event: 'snap:self' },
+  { event: 'snap:home_interior' },
+  { event: 'snap_hub:{a}', a: ['aranna', 'cauda', 'uralia'] },
+  { event: 'snap:animal_qrazy' },
+  { event: 'snap:omg_bacon' },
+  { event: 'snap_subject:{a}', a: ['npc_fox', 'npc_sloth', 'npc_yoga_frog'] },
+  { event: 'snap:dead_naraka' },
 ]);
 
 const templateCache = new Map();

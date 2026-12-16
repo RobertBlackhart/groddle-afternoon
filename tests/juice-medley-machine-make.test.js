@@ -20,7 +20,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3c169f41';
 import { createQuestState } from '../public/js/quests.js?v=17970382';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=84785c49';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=112fa544';
 import { RECIPE_CATALOG, craftRecipe, loadRecipeCatalogFromFile } from '../public/js/making.js?v=b384c559';
 import { stationForRecipe } from '../public/js/make-tools.js?v=86877c3e';
 

@@ -36,9 +36,11 @@ import { mountNoteView, closeNoteView } from '../note-view.js?v=e6c257ae';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { saveStore, savedThrough } from '../save-store.js?v=83e19ad4';
 import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=7c882f48';
-import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=76bb0b29';
+import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=b33a5658';
 import {
   GOAL_PLACES_BY_HAND,
+  HALL_BOARD_NOTES_MAX,
+  HALL_BOARD_NOTE_MAX_CHARS,
   HALL_GOALS_TEXT,
   REQUEST_ACTS,
   REQUEST_BY_ID,
@@ -49,12 +51,15 @@ import {
   SEED_TEND_IDS,
   actIncrement,
   boardArt,
+  canDeleteHallBoardNote,
+  cleanHallBoardNote,
   gameWeek,
   giantName,
   goalPlacesFrom,
   goalsFrom,
   hallGoalsOn,
   inWords,
+  normalizeHallBoardNotes,
   pickRequest,
   requestAsk,
   requestTarget,
@@ -63,7 +68,7 @@ import {
   setHallGoals,
   stageTended,
   tendsLeft,
-} from '../hall-goals.js?v=bb6ef63d';
+} from '../hall-goals.js?v=7af0f103';
 
 export const HALL_GOALS_FEATURE_ID = 'hall-goals';
 const BOARD_CLASS = 'hall_request_board';
@@ -90,7 +95,71 @@ let applying = new Set();
 let last = '';
 let demo = null; // QA: the made-up server
 let testClient = null;
+let testNotesApi = null;
+let boardNotesCache = new Map(); // group id -> { notes, max, maxChars, canPost }
+let demoBoardNotes = null; // solo ?halldemo= in-memory board notes
 let engineRef = null;
+
+function isGroupLead(engine, groupId) {
+  if (demo) return true;
+  const list = engine?.query?.('myGroupList', engine);
+  const row = Array.isArray(list) ? list.find((g) => Number(g?.id) === Number(groupId)) : null;
+  return row?.role === 'admin' || row?.role === 'officer';
+}
+
+function demoNotesStore() {
+  if (!demoBoardNotes) {
+    let nextId = 3;
+    const rows = [
+      { id: 1, body: 'Welcome to the Group Hall! Check the Machine Room hopper if you need planks or fuel.', author: { id: 2, name: 'Mabbie Grendel' }, at: new Date(Date.now() - 3600e3 * 5).toISOString(), canDelete: true },
+      { id: 2, body: 'Garden watering party tonight at dusk!', author: { id: 3, name: 'Tinker Pot' }, at: new Date(Date.now() - 3600e3).toISOString(), canDelete: true },
+    ];
+    const snap = () => ({
+      notes: rows.map((r) => ({ ...r, author: { ...r.author } })),
+      max: HALL_BOARD_NOTES_MAX,
+      maxChars: HALL_BOARD_NOTE_MAX_CHARS,
+      canPost: true,
+    });
+    demoBoardNotes = {
+      async hallBoardNotes() { return snap(); },
+      async postHallBoardNote(_gid, rawBody) {
+        const body = cleanHallBoardNote(rawBody);
+        if (!body) throw new Error(HALL_GOALS_TEXT.notesEmptyError);
+        if (rows.length >= HALL_BOARD_NOTES_MAX) throw new Error(HALL_GOALS_TEXT.notesFull);
+        const note = { id: nextId++, body, author: { id: 1, name: 'You' }, at: new Date().toISOString(), canDelete: true };
+        rows.unshift(note);
+        return { note, ...snap() };
+      },
+      async deleteHallBoardNote(_gid, noteId) {
+        const idx = rows.findIndex((r) => r.id === Number(noteId));
+        if (idx >= 0) rows.splice(idx, 1);
+        return { deleted: Number(noteId), ...snap() };
+      },
+    };
+  }
+  return demoBoardNotes;
+}
+
+function boardNotesApi(engine) {
+  if (testNotesApi) return testNotesApi;
+  if (demo) return demoNotesStore();
+  if (!mp(engine)) return null;
+  const acc = engine?.query?.('hallBooksAccount', engine);
+  return acc && typeof acc.hallBoardNotes === 'function' ? acc : null;
+}
+
+async function fetchBoardNotes(engine, groupId) {
+  const api = boardNotesApi(engine);
+  if (!api || !groupId) return boardNotesCache.get(groupId) || normalizeHallBoardNotes({});
+  try {
+    const raw = await api.hallBoardNotes(groupId);
+    const norm = normalizeHallBoardNotes(raw);
+    boardNotesCache.set(groupId, norm);
+    return norm;
+  } catch {
+    return boardNotesCache.get(groupId) || normalizeHallBoardNotes({});
+  }
+}
 
 const mp = (engine) => engine?.mode === 'multiplayer';
 
@@ -367,6 +436,12 @@ function redraw(engine) {
     setArt(engine, pieces.board, boardArt(req.total, req.target, Boolean(req.done)));
     pieces.board.target.label = HALL_GOALS_TEXT.title(req.giant);
     pieces.board.target.subtitle = req.done ? HALL_GOALS_TEXT.done(req.giant) : `${requestAsk(req.def, req.target)} · ${HALL_GOALS_TEXT.progress(req.total, req.target)}`;
+  } else {
+    const cached = boardNotesCache.get(group);
+    const count = cached?.notes?.length || 0;
+    setArt(engine, pieces.board, boardArt(count, 10, false));
+    pieces.board.target.label = HALL_GOALS_TEXT.bulletinTitle;
+    pieces.board.target.subtitle = count ? HALL_GOALS_TEXT.notesCount(count, cached?.max || HALL_BOARD_NOTES_MAX) : HALL_GOALS_TEXT.notesHeading;
   }
   // The seed: its stage's art, the dug plot to plant in, or nothing without a garden.
   const showSeed = g.seed || g.garden;
@@ -451,6 +526,17 @@ const CSS = `
 .note-view .hall-goal-card ul { margin: 0; padding-left: 1.1rem; }
 .note-view .hall-goal-give { display: flex; gap: var(--sp-3); align-items: center; margin-top: var(--sp-4); }
 .note-view .hall-goal-give input { width: 6rem; }
+.note-view .hall-board-divider { border: 0; border-top: 1px solid var(--c-cream-91); margin: var(--sp-5) 0 var(--sp-3); }
+.note-view .hall-board-notes { list-style: none; padding: 0; margin: var(--sp-2) 0 var(--sp-4); display: grid; gap: var(--sp-3); }
+.note-view .hall-board-note { border: 1px solid var(--c-gold-87b); border-radius: var(--radius-sm); background: var(--surface-bright); padding: var(--sp-3) var(--sp-4); display: grid; gap: var(--sp-2); }
+.note-view .hall-board-note-head { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); font-size: var(--fs-sm); color: var(--c-gold-59); }
+.note-view .hall-board-note-head strong { color: var(--c-sand-33); font-style: normal; }
+.note-view .hall-board-note-body { margin: 0; color: var(--c-sand-33); white-space: pre-wrap; overflow-wrap: anywhere; }
+.note-view .hall-board-note-del { font: inherit; font-size: var(--fs-xs, 12px); border: 1px solid var(--c-gold-83); border-radius: var(--radius-sm); background: transparent; color: var(--c-sand-44b); padding: 2px 8px; cursor: pointer; }
+.note-view .hall-board-form { display: grid; gap: var(--sp-2); margin-top: var(--sp-3); }
+.note-view .hall-board-form textarea { width: 100%; min-height: 3.4rem; resize: vertical; font: inherit; padding: var(--sp-2) var(--sp-3); border: 1px solid var(--c-gold-83); border-radius: var(--radius-sm); background: var(--surface-bright); color: var(--c-sand-33); box-sizing: border-box; }
+.note-view .hall-board-form-row { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); }
+.note-view .hall-board-count { font-size: var(--fs-xs, 12px); color: var(--c-gold-59); }
 `;
 
 function ensureStyle() {
@@ -477,52 +563,173 @@ function bar(c, n, of) {
   c.appendChild(b);
 }
 
-/** The board: the week's ask, its progress, who helped and, for a give request, Help. */
+function formatNoteDate(iso) {
+  const t = Date.parse(String(iso || ''));
+  if (!Number.isFinite(t)) return '';
+  try {
+    return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  } catch {
+    return '';
+  }
+}
+
+function renderBoardNotesSection(engine, container, groupId, payload, statusEl) {
+  const data = normalizeHallBoardNotes(payload);
+  const me = myId(engine);
+  const lead = isGroupLead(engine, groupId);
+  container.replaceChildren?.();
+  if (!container.replaceChildren) container.children && (container.children.length = 0);
+  const heading = el('h3', { 'data-hall-board-notes-head': '' }, `${HALL_GOALS_TEXT.notesHeading} (${data.notes.length}/${data.max})`);
+  container.appendChild(heading);
+  if (!data.notes.length) {
+    container.appendChild(el('div', { className: 'hall-goal-line', 'data-hall-board-notes-empty': '' }, HALL_GOALS_TEXT.notesEmpty));
+  } else {
+    const ul = el('ul', { className: 'hall-board-notes', 'data-hall-board-notes': '' });
+    for (const note of data.notes) {
+      const li = el('li', { className: 'hall-board-note', 'data-hall-board-note': String(note.id) });
+      const head = el('div', { className: 'hall-board-note-head' });
+      const when = formatNoteDate(note.at);
+      const who = el('span', {});
+      who.appendChild(el('strong', {}, note.author?.name || 'Someone'));
+      if (when) who.appendChild(el('span', {}, ` · ${when}`));
+      head.appendChild(who);
+      if (canDeleteHallBoardNote(note, me, lead)) {
+        const del = el('button', { type: 'button', className: 'hall-board-note-del', 'data-hall-board-note-del': String(note.id) }, HALL_GOALS_TEXT.notesDelete);
+        del.addEventListener('click', async () => {
+          const api = boardNotesApi(engine);
+          if (!api) return;
+          del.disabled = true;
+          try {
+            const res = await api.deleteHallBoardNote(groupId, note.id);
+            const next = normalizeHallBoardNotes(res);
+            boardNotesCache.set(groupId, next);
+            if (statusEl) statusEl.textContent = HALL_GOALS_TEXT.notesDeleted;
+            renderBoardNotesSection(engine, container, groupId, next, statusEl);
+            redraw(engine);
+          } catch (err) {
+            del.disabled = false;
+            if (statusEl) statusEl.textContent = err?.message || HALL_GOALS_TEXT.notesFailed;
+          }
+        });
+        head.appendChild(del);
+      }
+      li.appendChild(head);
+      li.appendChild(el('p', { className: 'hall-board-note-body' }, note.body));
+      ul.appendChild(li);
+    }
+    container.appendChild(ul);
+  }
+  if (data.canPost && boardNotesApi(engine)) {
+    const full = data.notes.length >= data.max;
+    const form = el('form', { className: 'hall-board-form', 'data-hall-board-form': '' });
+    const ta = el('textarea', {
+      maxlength: String(data.maxChars),
+      placeholder: HALL_GOALS_TEXT.notesPlaceholder,
+      'aria-label': HALL_GOALS_TEXT.notesPlaceholder,
+      'data-hall-board-input': '',
+    });
+    const row = el('div', { className: 'hall-board-form-row' });
+    const counter = el('span', { className: 'hall-board-count' }, `0 / ${data.maxChars}`);
+    ta.addEventListener('input', () => {
+      counter.textContent = `${Array.from(String(ta.value || '')).length} / ${data.maxChars}`;
+    });
+    const postBtn = el('button', { type: 'submit', className: 'is-primary', 'data-hall-board-post': '' }, HALL_GOALS_TEXT.notesPost);
+    if (full) markOff(postBtn, HALL_GOALS_TEXT.notesFull);
+    row.appendChild(counter);
+    row.appendChild(postBtn);
+    form.appendChild(ta);
+    form.appendChild(row);
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault?.();
+      if (full) return;
+      const body = cleanHallBoardNote(ta.value);
+      if (!body) {
+        if (statusEl) statusEl.textContent = HALL_GOALS_TEXT.notesEmptyError;
+        return;
+      }
+      const api = boardNotesApi(engine);
+      if (!api) return;
+      postBtn.disabled = true;
+      try {
+        const res = await api.postHallBoardNote(groupId, body);
+        const next = normalizeHallBoardNotes(res);
+        boardNotesCache.set(groupId, next);
+        if (statusEl) statusEl.textContent = HALL_GOALS_TEXT.notesPosted;
+        renderBoardNotesSection(engine, container, groupId, next, statusEl);
+        redraw(engine);
+      } catch (err) {
+        postBtn.disabled = false;
+        if (statusEl) statusEl.textContent = err?.message || HALL_GOALS_TEXT.notesFailed;
+      }
+    });
+    container.appendChild(form);
+  }
+}
+
+/** The board: the week's ask (if active), its progress, who helped, Help, and Group Member Notes (#1357). */
 export function openBoard(engine) {
   const g = pieces ? goals.get(pieces.group) : null;
-  if (!g?.req || typeof document === 'undefined') return false;
+  if (!g || typeof document === 'undefined') return false;
   const r = g.req;
-  const c = card(HALL_GOALS_TEXT.board, HALL_GOALS_TEXT.title(r.giant));
-  c.dataset.hallGoalBoard = r.id;
-  const head = el('div', { className: 'hall-goal-head' });
-  head.appendChild(el('img', { src: `assets/sprites/giant-icons/icon_${r.giant}.webp`, alt: giantName(r.giant) }));
-  head.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.ask(r.giant, requestAsk(r.def, r.target))));
-  c.appendChild(head);
-  bar(c, r.total, r.target);
-  c.appendChild(el('div', { className: 'hall-goal-line', 'data-hall-goal-progress': '' }, HALL_GOALS_TEXT.progress(r.total, r.target)));
-  if (r.done) {
-    c.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.done(r.giant)));
-    c.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.doneReward));
+  const title = r ? HALL_GOALS_TEXT.title(r.giant) : HALL_GOALS_TEXT.bulletinTitle;
+  const c = card(r ? HALL_GOALS_TEXT.board : HALL_GOALS_TEXT.bulletinTitle, title);
+  c.dataset.hallGoalBoard = r ? r.id : 'notes';
+  if (r) {
+    const head = el('div', { className: 'hall-goal-head' });
+    head.appendChild(el('img', { src: `assets/sprites/giant-icons/icon_${r.giant}.webp`, alt: giantName(r.giant) }));
+    head.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.ask(r.giant, requestAsk(r.def, r.target))));
+    c.appendChild(head);
+    bar(c, r.total, r.target);
+    c.appendChild(el('div', { className: 'hall-goal-line', 'data-hall-goal-progress': '' }, HALL_GOALS_TEXT.progress(r.total, r.target)));
+    if (r.done) {
+      c.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.done(r.giant)));
+      c.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.doneReward));
+    } else {
+      if (r.def.act) c.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.actHow(requestAsk(r.def, r.target).replace(/ \d+ times?/, '').replace(/ \d+ /, ' '))));
+      c.appendChild(el('div', { className: 'hall-goal-line', 'data-hall-goal-reward': '' }, HALL_GOALS_TEXT.reward(r.giant)));
+    }
+    if (g.week.end) c.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.ends(inWords(g.week.end - Date.now()))));
+    c.appendChild(el('h3', {}, HALL_GOALS_TEXT.helpers));
+    if (r.by.length) {
+      const ul = el('ul');
+      for (const p of r.by) ul.appendChild(el('li', {}, `${p.name}: ${p.n}`));
+      c.appendChild(ul);
+    } else c.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.nobody));
+    c.appendChild(el('div', { className: 'hall-goal-line', 'data-hall-goal-fulfilled': '' }, HALL_GOALS_TEXT.fulfilled(g.fulfilled)));
+    if (r.def.give && !r.done) {
+      const have = demo ? 99 : countItem(engine.inv, r.def.give.cls);
+      const form = el('form', { className: 'hall-goal-give' });
+      form.appendChild(el('label', { for: 'hall-goal-n' }, HALL_GOALS_TEXT.giveHow));
+      const input = el('input', { id: 'hall-goal-n', type: 'number', min: '1', max: String(Math.max(1, Math.min(have, 500))), value: String(Math.max(1, Math.min(have, r.target - r.total))) });
+      form.appendChild(input);
+      const b = el('button', { type: 'submit', className: 'is-primary', 'data-hall-goal-give': '' }, HALL_GOALS_TEXT.give(r.def.give.many));
+      if (!have) markOff(b, HALL_GOALS_TEXT.giveNone(r.def.give.many));
+      form.appendChild(b);
+      form.addEventListener('submit', (e) => {
+        e.preventDefault?.();
+        if (!have) return;
+        if (give(engine, Number(input.value))) closeNoteView();
+      });
+      c.appendChild(form);
+    }
   } else {
-    if (r.def.act) c.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.actHow(requestAsk(r.def, r.target).replace(/ \d+ times?/, '').replace(/ \d+ /, ' '))));
-    c.appendChild(el('div', { className: 'hall-goal-line', 'data-hall-goal-reward': '' }, HALL_GOALS_TEXT.reward(r.giant)));
+    c.appendChild(el('div', { className: 'hall-goal-line', 'data-hall-goal-none': '' }, HALL_GOALS_TEXT.noActiveRequest));
   }
-  if (g.week.end) c.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.ends(inWords(g.week.end - Date.now()))));
-  c.appendChild(el('h3', {}, HALL_GOALS_TEXT.helpers));
-  if (r.by.length) {
-    const ul = el('ul');
-    for (const p of r.by) ul.appendChild(el('li', {}, `${p.name}: ${p.n}`));
-    c.appendChild(ul);
-  } else c.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.nobody));
-  c.appendChild(el('div', { className: 'hall-goal-line', 'data-hall-goal-fulfilled': '' }, HALL_GOALS_TEXT.fulfilled(g.fulfilled)));
-  if (r.def.give && !r.done) {
-    const have = demo ? 99 : countItem(engine.inv, r.def.give.cls);
-    const form = el('form', { className: 'hall-goal-give' });
-    form.appendChild(el('label', { for: 'hall-goal-n' }, HALL_GOALS_TEXT.giveHow));
-    const input = el('input', { id: 'hall-goal-n', type: 'number', min: '1', max: String(Math.max(1, Math.min(have, 500))), value: String(Math.max(1, Math.min(have, r.target - r.total))) });
-    form.appendChild(input);
-    const b = el('button', { type: 'submit', className: 'is-primary', 'data-hall-goal-give': '' }, HALL_GOALS_TEXT.give(r.def.give.many));
-    if (!have) markOff(b, HALL_GOALS_TEXT.giveNone(r.def.give.many));
-    form.appendChild(b);
-    form.addEventListener('submit', (e) => {
-      e.preventDefault?.();
-      if (!have) return;
-      if (give(engine, Number(input.value))) closeNoteView();
+  // #1357: Member Notes community noticeboard section.
+  c.appendChild(el('hr', { className: 'hall-board-divider' }));
+  const notesWrap = el('div', { 'data-hall-board-notes-wrap': '' });
+  const statusEl = el('div', { className: 'note-reason', role: 'status', 'data-hall-board-status': '' });
+  const groupId = pieces.group;
+  renderBoardNotesSection(engine, notesWrap, groupId, boardNotesCache.get(groupId) || normalizeHallBoardNotes({}), statusEl);
+  c.appendChild(notesWrap);
+  c.appendChild(statusEl);
+  if (boardNotesApi(engine)) {
+    fetchBoardNotes(engine, groupId).then((fresh) => {
+      renderBoardNotesSection(engine, notesWrap, groupId, fresh, statusEl);
     });
-    c.appendChild(form);
   }
-  mountNoteView(c, { label: HALL_GOALS_TEXT.title(r.giant) });
-  last = `board:${r.id}`;
+  mountNoteView(c, { label: title });
+  last = `board:${r ? r.id : 'notes'}`;
   publish(engine);
   return true;
 }
@@ -851,8 +1058,11 @@ export const hallGoalsFeature = {
     testClient = c;
     attach(engine);
   },
+  _setNotesApi(api) {
+    testNotesApi = api || null;
+  },
   _state() {
-    return { goals, pieces: pieces ? { job: pieces.job, group: pieces.group, board: { x: pieces.board.x, y: pieces.board.y }, seed: pieces.seed ? { x: pieces.seed.x, y: pieces.seed.y } : null } : null, queue: new Map(queue), inflight: new Map(inflight), applied: [...applied], last };
+    return { goals, pieces: pieces ? { job: pieces.job, group: pieces.group, board: { x: pieces.board.x, y: pieces.board.y }, seed: pieces.seed ? { x: pieces.seed.x, y: pieces.seed.y } : null } : null, queue: new Map(queue), inflight: new Map(inflight), applied: [...applied], boardNotes: new Map(boardNotesCache), last };
   },
   _give(engine, n) {
     return give(engine, n);
@@ -877,6 +1087,9 @@ export const hallGoalsFeature = {
     last = '';
     demo = null;
     testClient = null;
+    testNotesApi = null;
+    boardNotesCache = new Map();
+    demoBoardNotes = null;
     setHallGoals(false);
   },
 };

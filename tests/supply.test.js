@@ -25,8 +25,8 @@ import {
 } from '../public/js/machines.js?v=a97e0876';
 import { runTransform, listTransformVerbs, transformCountMax, transformEdges, transformVerbCount } from '../public/js/item-transforms.js?v=8f50d2f6';
 import { RECIPE_CATALOG, craftRecipe, loadRecipeCatalogFromFile } from '../public/js/making.js?v=b384c559';
-import { VENDOR_PROFILES } from '../public/js/vendor.js?v=d97e6f86';
-import { SEED_CATALOG } from '../public/js/garden.js?v=968192cc';
+import { VENDOR_PROFILES } from '../public/js/vendor.js?v=c31aec8d';
+import { SEED_CATALOG } from '../public/js/garden.js?v=8db95ac1';
 import { obtainableItems } from '../tools/job-obtainable.mjs';
 import { supplyReport } from '../tools/supply-report.mjs';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=76e65f9f';
@@ -200,7 +200,7 @@ describe('pack transforms', () => {
     assert.deepEqual(events, [['cheese_very_stinky:poke', 1], ['VERB:poke:cheese_very_stinky', 1]]);
     const quests = JSON.parse(readFileSync(join(SPIKE, 'assets/content/quests.json'), 'utf8'));
     const def = (quests.quests || quests).find ? (quests.quests || quests).find((q) => q.classTsid === 'find_shiny_intrinsic_object') : (quests.quests || quests).find_shiny_intrinsic_object;
-    const { eventCounters } = await import('../public/js/quest-offers.js?v=84785c49');
+    const { eventCounters } = await import('../public/js/quest-offers.js?v=112fa544');
     const req = def.requirements.find((r) => r.id === 'r375');
     assert.ok(eventCounters('cheese_very_stinky:poke').some((c) => c.counter === req.name), req.name);
   });

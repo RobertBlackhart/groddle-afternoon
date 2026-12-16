@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { OFFER_NEEDS } from '../tools/quest-gates/table.mjs';
 import { getQuestCatalog, getSkillCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=3c169f41';
 import { createQuestState } from '../public/js/quests.js?v=17970382';
-import { ensureQuestOfferState, markOffered, nextQuestOffer, offerNeedsMet, pendingQuestOffers } from '../public/js/quest-offers.js?v=84785c49';
+import { ensureQuestOfferState, markOffered, nextQuestOffer, offerNeedsMet, pendingQuestOffers } from '../public/js/quest-offers.js?v=112fa544';
 import { levelInfoForXp } from '../public/js/progression.js?v=05ff0260';
 import { canLearnSkill } from '../public/js/skills.js?v=caf77fc0';
 
@@ -29,7 +29,7 @@ const RECIPES = (() => {
   const list = Array.isArray(raw) ? raw : raw.recipes || Object.values(raw);
   return new Map(list.map((r) => [String(r.id), r]));
 })();
-const ATOM = /^(?:item:[a-z0-9_]+|skill:[a-z0-9_]+|home|shrineGiants:\d+)$/;
+const ATOM = /^(?:item:[a-z0-9_]+|skill:[a-z0-9_]+|upgrade:[a-z0-9_]+|home|shrineGiants:\d+)$/;
 
 before(async () => {
   resetContentCatalogs();
@@ -102,12 +102,19 @@ function offerCtx(def, { met }) {
   }
   for (const p of def.prerequisites || []) if (p.condition === 'has_skill' && !p.not) skills.add(p.value);
   const inv = {};
-  if (met) for (const a of atoms(needsOf(def.classTsid))) if (a.startsWith('item:')) inv[a.slice(5)] = 1;
+  const upgrades = [];
+  if (met) {
+    for (const a of atoms(needsOf(def.classTsid))) {
+      if (a.startsWith('item:')) inv[a.slice(5)] = 1;
+      if (a.startsWith('upgrade:')) upgrades.push(a.slice(8));
+    }
+  }
   const trigger = (def.offerTriggers || [])[0] || {};
   return {
     level: 99,
     xp: 1e9,
     skills: [...skills],
+    upgrades,
     achievements: (def.prerequisites || []).filter((p) => p.condition === 'has_achievement').map((p) => p.value),
     inv,
     buffs: [],
@@ -215,7 +222,7 @@ function newPlayerRun({ gapMin = 0, minutes = 120 } = {}) {
         qs.completed.push(id);
       }
     }
-    const ctx = { level: level(), xp, skills, achievements: [], inv: {}, buffs: [], hub: '', street: '', now, managedOnly: true, homeOwned: false, shrineGiantsSeen: 0, customPrereq: () => false };
+    const ctx = { level: level(), xp, skills, upgrades: [], achievements: [], inv: {}, buffs: [], hub: '', street: '', now, managedOnly: true, homeOwned: false, shrineGiantsSeen: 0, customPrereq: () => false };
     const card = nextQuestOffer(qs, null, ctx);
     if (card && !card.waiting) {
       markOffered(qs, card.classTsid, now);
@@ -231,9 +238,11 @@ function newPlayerRun({ gapMin = 0, minutes = 120 } = {}) {
 /** The table's needs checked here on their own, so the run fails when the game ignores them. */
 function needsMetFromTable(needs, ctx) {
   const skills = new Set(ctx.skills || []);
+  const upgrades = new Set(ctx.upgrades || []);
   const ok = (a) => {
     if (a.startsWith('item:')) return Number(ctx.inv?.[a.slice(5)]) > 0;
     if (a.startsWith('skill:')) return skills.has(a.slice(6));
+    if (a.startsWith('upgrade:')) return upgrades.has(a.slice(8));
     if (a === 'home') return ctx.homeOwned === true;
     if (a.startsWith('shrineGiants:')) return Number(ctx.shrineGiantsSeen) >= Number(a.split(':')[1]);
     return false;

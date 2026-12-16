@@ -593,6 +593,19 @@ export const CRACKER_READ = Object.freeze({
   received: (xp) => ` You received ${xp} XP.`,
 });
 
+/** #1225 (I459): "Forget This One" discards a Glitchmas cracker joke or fun fact cleanly without littering. */
+export const CRACKER_FORGET = Object.freeze({
+  glitchmas_cracker_joke: Object.freeze([
+    'You crumple up the joke and let it slip quietly out of mind. Probably for the best.',
+    'You decide to forget that joke ever happened. Your pack feels lighter already.',
+    'Poof! That punchline has been politely forgotten, with no street litter left behind.',
+  ]),
+  glitchmas_cracker_factoid: Object.freeze([
+    'You let that fun fact drift quietly out of mind. Your pack feels lighter already.',
+    'Poof! That trivia slip has been politely forgotten, with no street litter left behind.',
+  ]),
+});
+
 /** egg_plain nog: once a game day during Glitchmas, +11 iMG. */
 export const NOG = Object.freeze({ xp: 11 });
 export function nogCheck(state, dayKey) {

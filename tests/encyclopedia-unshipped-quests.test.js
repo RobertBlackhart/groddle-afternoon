@@ -60,19 +60,29 @@ describe('quests Tiny Speck never shipped', () => {
       if (u.ask) assert.match(html, /<a [^>]*href="(\.\.\/){3}chat\/ideas\/"[^>]*>[\s\S]*?Tell us on the Ideas board/, `${id}: Ideas board link`);
       else assert.ok(!html.includes('chat/ideas/'), `${id}: no ask link`);
     }
-    // 19 never finished (the 7 camera quests, 11 more, and Mendel's Apprentice, whose count nothing
-    // ever adds to); 4 retired; 1 staff only (Tickle Me Emo); A Holiday Thing built.
-    assert.deepEqual(counts, { unbuilt_original: 19, retired_original: 4, staff_only: 1, source: 1 });
+    // 12 never finished (11 without steps, and Mendel's Apprentice, whose count nothing
+    // ever adds to); 4 retired; 1 staff only (Tickle Me Emo); 8 built (A Holiday Thing + 7 camera quests).
+    assert.deepEqual(counts, { unbuilt_original: 12, retired_original: 4, staff_only: 1, source: 8 });
     assert.equal(CAMERA_LINE.length, 7);
   });
 
   it('chips read as the brief asks', () => {
-    assert.ok(page('say_cheese').includes('>Never finished by Tiny Speck</span>'));
+    assert.ok(page('animal_friend').includes('>Never finished by Tiny Speck</span>'));
     assert.ok(page('learn_first_skill').includes('>Retired by Tiny Speck in 2012</span>'));
     assert.ok(page('zero_mood').includes('>Staff only</span>'));
     // Half written: no steps, and it says so.
-    assert.match(page('say_cheese'), /Tiny Speck never wrote its steps\./);
+    assert.match(page('animal_friend'), /Tiny Speck never wrote its steps\./);
     assert.match(plain(page('you_croaked')), /survives in words only/);
+  });
+
+  it('shows the seven camera quests as in the remake with their steps and series links', () => {
+    for (const id of CAMERA_LINE) {
+      const html = page(id);
+      assert.match(html, /<span class="pill st-source">In the remake<\/span>/, id);
+      assert.ok(!html.includes('unshipped-h'), id);
+      assert.ok(!html.includes('Tiny Speck never wrote its steps.'), id);
+      assert.match(html, /ency-quest-line/, id);
+    }
   });
 
   it('shows A Holiday Thing as in the remake, in the Glitchmas season', () => {
@@ -91,6 +101,7 @@ describe('quests Tiny Speck never shipped', () => {
     // Every tile carries its status for the chips' filter (public/encyclopedia/encyclopedia.js).
     const tiles = [...html.matchAll(/<li data-name="[^"]*" data-status="([a-z_]+)">/g)];
     assert.equal(tiles.length, readdirSync(questsDir, { withFileTypes: true }).filter((x) => x.isDirectory()).length);
-    assert.ok(html.includes('<a href="say_cheese/">Say Cheese</a>'));
+    assert.ok(html.includes('<a href="animal_friend/">Animal friend</a>'));
+    assert.ok(html.includes('<li data-name="say cheese" data-status="source">'));
   });
 });

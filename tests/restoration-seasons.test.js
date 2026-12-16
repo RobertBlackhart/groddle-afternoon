@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { EGG_HUNT, SEASONS, SEASON_IDS, calendarSeasons } from '../public/js/seasons.js?v=4b3efa31';
+import { EGG_HUNT, SEASONS, SEASON_IDS, calendarSeasons } from '../public/js/seasons.js?v=400c1b61';
 import { seasonsData } from '../tools/restoration/seasons.mjs';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';

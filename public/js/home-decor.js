@@ -49,7 +49,7 @@
 import { TROPHY_DECOR, isTrophyDecor, trophyHoldings } from './home-trophies.js?v=f41256c5';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_DECOR, normalizeHouseRadio } from './house-radio.js?v=d9cb3c50';
 import { KEEPSAKE_CLASS, KEEPSAKE_DECOR } from './glitchmas-keepsake.js?v=d540a171';
-import { HALL_FURNITURE_DECOR, LIBRARY_FURNITURE_DECOR } from './group-hall-furniture.js?v=1147f4ee';
+import { HALL_FURNITURE_DECOR, LIBRARY_FURNITURE_DECOR } from './group-hall-furniture.js?v=b729949d';
 import { HALL_STYLE, HALL_TEXTURES, LIBRARY_STYLE, LIBRARY_TEXTURES, isHallTexture, isLibraryTexture } from './group-hall-style.js?v=d0fdbcb9';
 import {
   FURNITURE_CATALOG,
@@ -57,7 +57,7 @@ import {
   HOME_LIMITS,
   HOME_TEXTURE_CONFIGS,
 } from './homes-catalog.js?v=4c14cf75';
-import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=3984e060';
+import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=16c1ac5f';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SHELF_LINES } from './shelf-lines-data.js?v=2300f440';
@@ -66,15 +66,15 @@ import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=a93cc3f0';
 import { NO_BAG_CLASSES } from './pack-slots-data.js?v=378c801d';
 import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=1960a643';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_DECOR } from './refrigerator.js?v=064b6f87';
-import { isBagClass, stackMaxOf } from './pack-slots.js?v=89cbfd4d';
+import { isBagClass, stackMaxOf } from './pack-slots.js?v=15dbf226';
 import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=fb70e3f8';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=e005f10d';
 import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=dde1398c';
-import { SNAP_FRAME_CLASS, cleanFit, cleanSnapId } from './snap-frame.js?v=74b8dfd1';
-import { copyLightSettings } from './home-lights.js?v=ac076ac8';
-import { copyFireSetting } from './home-fireplace.js?v=d9ea6272';
+import { SNAP_FRAME_CLASS, cleanFit, cleanFrameOrientation, cleanSnapId, frameOrientation, snapFrameGeometry } from './snap-frame.js?v=79433c2f';
+import { copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v=66bbf637';
+import { copyFireSetting, isFireplace } from './home-fireplace.js?v=d9ea6272';
 import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=930df63c';
-import { bogFurnitureBounds } from './bog-apartment.js?v=cb22e9a7';
+import { bogFurnitureBounds } from './bog-apartment.js?v=af3da3a6';
 
 export const SEGMENT_W = 150;
 /** Room geometry version stored with the house (2 = source 150 px segments). */
@@ -303,17 +303,60 @@ export function furnitureScale(classTsid) {
 }
 
 /** Drawn size; an upgraded piece (G358) is its upgrade's frame at 1:1. */
-export function furnitureSize(classTsid, upgradeId = '') {
+/** #1380 (I507): room divider screen upgrades (Privacy Screens + Firebog Screen) that may be angled diagonally. */
+export const ROOM_DIVIDER_SCREEN_UPGRADES = Object.freeze(['173', '174', '175', '176', '205']);
+/** #1380 (I507): 2.5D horizontal foreshortening & vertical perspective skew (rad) for angled room divider screens. */
+export const SCREEN_ANGLE_SCALE_X = 0.72;
+export const SCREEN_ANGLE_SKEW_Y = 0.14;
+
+/** PURE (#1380): whether a furniture piece is a room divider screen that supports diagonal angling. */
+export function isRoomDividerScreen(classTsid, upgradeId = '') {
+  if (!classTsid) return false;
+  if (classTsid === 'furniture_screen') return true;
+  if (classTsid !== 'furniture_roomdeco') return false;
+  const id = String(upgradeId || '');
+  if (ROOM_DIVIDER_SCREEN_UPGRADES.includes(id)) return true;
+  const row = upgradeRow(classTsid, id);
+  return Boolean(row?.name && /\b(screen|divider)\b/i.test(row.name));
+}
+
+/** PURE (#1380): clean a screen angle into -1 (Angled Left), 0 (Flat), or 1 (Angled Right). */
+export function cleanScreenAngle(raw) {
+  const n = Number(raw);
+  if (n < 0) return -1;
+  if (n > 0) return 1;
+  return 0;
+}
+
+/** PURE (#1380): player-facing label for a screen's diagonal angle. */
+export function screenAngleLabel(angle) {
+  const a = cleanScreenAngle(angle);
+  if (a < 0) return 'Angled Left';
+  if (a > 0) return 'Angled Right';
+  return 'Flat';
+}
+
+export function furnitureSize(classTsid, upgradeId = '', opts = null) {
   const def = furnitureDef(classTsid);
   if (!def) return { w: 0, h: 0 };
+  if (classTsid === SNAP_FRAME_CLASS && opts && frameOrientation(opts) === 'portrait') {
+    const geo = snapFrameGeometry(upgradeId, 'portrait');
+    return { w: geo.artW, h: geo.artH };
+  }
   const art = upgradeArt(classTsid, upgradeId);
+  let base;
   if (art) {
     // #1060: the Rook Claw Ceiling Lamp's art is its half-size iconic picture, drawn at Glitch's placed size.
     const k = placedScale(art);
-    return k === 1 ? { w: art.w, h: art.h } : { w: Math.round(art.w * k), h: Math.round(art.h * k) };
+    base = k === 1 ? { w: art.w, h: art.h } : { w: Math.round(art.w * k), h: Math.round(art.h * k) };
+  } else {
+    const s = furnitureScale(classTsid);
+    base = { w: Math.round(def.art.w * s), h: Math.round(def.art.h * s) };
   }
-  const s = furnitureScale(classTsid);
-  return { w: Math.round(def.art.w * s), h: Math.round(def.art.h * s) };
+  if (opts && cleanScreenAngle(opts.angle) !== 0 && isRoomDividerScreen(classTsid, upgradeId)) {
+    return { w: Math.max(16, Math.round(base.w * SCREEN_ANGLE_SCALE_X)), h: base.h };
+  }
+  return base;
 }
 
 /**
@@ -846,6 +889,93 @@ export function listTextures(kind, { place = '', includeLab = false, labTier = 0
 /** Valid interior cross-section frame styles on a house room (Tier 3 unlocks andra & firebog). */
 export const DECOR_FRAME_STYLES = Object.freeze(['groddle', 'andra', 'firebog']);
 
+/** #1342 (I495): one-time contractor fee (currants) to conceal the apartment's bare dangling bulb & wire. */
+export const APT_ELECTRICAL_WORK_COST = 500;
+
+/**
+ * #1342 (I495): purchase the one-time "Conceal Bare Bulb (Electrical Work)" contractor upgrade for 500 currants.
+ * Immediately hides the bare dangling bulb & wire and unlocks the free hide/show toggle anytime. PURE.
+ */
+export function buyApartmentElectricalWork(state, pc) {
+  if (!state || state.place !== 'apartment') {
+    return { ok: false, reason: 'not_apartment', msg: 'Electrical work applies to apartments.' };
+  }
+  if (state.electricalWorkOwned === true) {
+    return { ok: false, reason: 'owned', msg: 'Electrical work is already installed in your apartment.' };
+  }
+  const purse = Number(pc?.currants) || 0;
+  if (purse < APT_ELECTRICAL_WORK_COST) {
+    return { ok: false, reason: 'currants', cost: APT_ELECTRICAL_WORK_COST, msg: `You need ${APT_ELECTRICAL_WORK_COST} currants for Conceal Bare Bulb (Electrical Work).` };
+  }
+  if (pc && typeof pc === 'object') pc.currants = Math.max(0, purse - APT_ELECTRICAL_WORK_COST);
+  state.electricalWorkOwned = true;
+  state.bareBulbHidden = true;
+  return { ok: true, cost: APT_ELECTRICAL_WORK_COST, electricalWorkOwned: true, bareBulbHidden: true };
+}
+
+/**
+ * #1342 (I495): free toggle to hide or show the bare ceiling lightbulb once electrical work is owned. PURE.
+ */
+export function toggleApartmentBareBulb(state, hidden = null) {
+  if (!state || state.place !== 'apartment') {
+    return { ok: false, reason: 'not_apartment', msg: 'Electrical work applies to apartments.' };
+  }
+  if (state.electricalWorkOwned !== true) {
+    return { ok: false, reason: 'locked', cost: APT_ELECTRICAL_WORK_COST, msg: 'Buy Conceal Bare Bulb (Electrical Work) first.' };
+  }
+  const next = hidden == null ? !state.bareBulbHidden : Boolean(hidden);
+  state.bareBulbHidden = next;
+  return { ok: true, bareBulbHidden: next };
+}
+
+/** #1356 (I500): classes that stay interactive outside Decorate mode even when Quiet Finished Decor is enabled. */
+const FUNCTIONAL_DECOR_CLASSES = Object.freeze(new Set([
+  'furniture_chair',
+  'furniture_armchair',
+  'furniture_bench',
+  'furniture_stool',
+  'furniture_sofa',
+  'furniture_loveseat',
+  'furniture_bed',
+  'furniture_bookcase',
+  'furniture_cabinet',
+  'furniture_fireplace',
+  'furniture_door',
+  'furniture_rug',
+  'furniture_floorlamp',
+  'furniture_tablelamp',
+  'furniture_walllamp',
+  'furniture_ceilinglamp',
+  'furniture_lamp',
+  SNAP_FRAME_CLASS,
+  HOUSE_RADIO_CLASS,
+  REFRIGERATOR_CLASS,
+]));
+
+/**
+ * PURE (#1356 / I500): whether a placed piece is functional (cabinets, refrigerators, lamps, seats/beds,
+ * bookshelves, Snap frames, machines, doors, rugs/exits, fireplaces, display boxes, trophy cases) and
+ * therefore stays interactive outside Decorate mode even when "Quiet finished decor" is enabled.
+ */
+export function isFunctionalDecor(row) {
+  if (!row || !row.classTsid) return false;
+  const cls = String(row.classTsid);
+  if (FUNCTIONAL_DECOR_CLASSES.has(cls)) return true;
+  if (isCabinetClass(cls) || isSdbClass(cls) || isTrophyCaseClass(cls)) return true;
+  if (cls.startsWith('machine_') || cls.includes('craftybot') || cls.includes('refrigerator')) return true;
+  if (isFireplace(row) || Boolean(ownLightOf(row)) || hasUnderLight(row)) return true;
+  return false;
+}
+
+/** #1356 (I500): toggle or set "Quiet finished decor" on a home/room decor state. PURE. */
+export function setQuietDecor(state, on = null) {
+  if (!state || typeof state !== 'object') return { ok: false, reason: 'missing' };
+  const next = on == null ? !state.quietDecor : Boolean(on);
+  if (next) state.quietDecor = true;
+  else delete state.quietDecor;
+  return { ok: true, quietDecor: next };
+}
+
 /** Valid Froughtful Villa Bog Apartment interior layouts (#1324 / I496). */
 export const BOG_APARTMENT_LAYOUTS = Object.freeze(['twin', 'stacked', 'grand']);
 
@@ -868,7 +998,7 @@ export function fitBogApartmentFurniture(state, style = state?.bogLayout) {
   for (const row of hosts) {
     if (isYardPiece(row)) continue;
     const before = { x: row.x, y: row.y };
-    const { w, h } = furnitureSize(row.classTsid, row.upgradeId);
+    const { w, h } = furnitureSize(row.classTsid, row.upgradeId, row);
     const half = Math.ceil(w / 2);
 
     // 1. Vertical clamp to active pod's ceiling & wall bounds.
@@ -1078,7 +1208,12 @@ function normalizePlaced(row) {
     // I342: which part of the Snap it shows (Fit in the frame), kept with the house so visitors see the same.
     const fit = cleanFit(row?.fit);
     if (fit) out.fit = fit;
+    // I510: vertical Portrait Snap Photo Frame orientation ('landscape' default, 'portrait' persisted).
+    if (cleanFrameOrientation(row?.orientation) === 'portrait') out.orientation = 'portrait';
   }
+  // #1380 (I507): diagonal angle (-1 Angled Left, 1 Angled Right) on placed room divider screens.
+  const screenAngle = cleanScreenAngle(row?.angle);
+  if (screenAngle !== 0 && isRoomDividerScreen(classTsid, out.upgradeId)) out.angle = screenAngle;
   // G1375: a Glitchmas Tree keepsake's lights (js/glitchmas-keepsake.js), kept with the house.
   if (classTsid === KEEPSAKE_CLASS && row?.lit === true) out.lit = true;
   if (classTsid === KEEPSAKE_CLASS && row?.strung === true) out.strung = true;
@@ -1203,9 +1338,16 @@ export function normalizeHomeDecorState(seed = {}) {
     out.look = APT_LOOK;
     // #1315 (I484): apartment ceiling bulb wired to the wall switch (default on).
     out.bulb = seed?.bulb === false ? false : true;
+    // #1342 (I495): one-time electrical work contractor upgrade to conceal the bare ceiling lightbulb & wire.
+    if (seed?.electricalWorkOwned === true) {
+      out.electricalWorkOwned = true;
+      if (seed?.bareBulbHidden === true) out.bareBulbHidden = true;
+    }
     // #1324 (I496): Froughtful Villa Bog Apartment interior layout choice ('twin' | 'stacked' | 'grand').
     if (BOG_APARTMENT_LAYOUTS.includes(seed?.bogLayout)) out.bogLayout = seed.bogLayout;
   }
+  // #1356 (I500): "Quiet finished decor" hides hover highlights & accidental prompts on purely decorative pieces outside Decorate mode.
+  if (seed?.quietDecor === true) out.quietDecor = true;
   if (!place && out.layout === 'house' && (seed?.frameStyle === 'andra' || seed?.frameStyle === 'firebog')) {
     out.frameStyle = seed.frameStyle;
   }
@@ -1357,9 +1499,20 @@ export function placedItem(state, id) {
  * elevator column). House: inc_homes.js 1497-1498, the wall segments between
  * the two 150 px end caps (150 and width - 150).
  */
-export function placementRoom(state) {
+function bogStyleFor(state, explicit = null) {
+  if (explicit && BOG_APARTMENT_LAYOUTS.includes(explicit)) return explicit;
+  if (state?.place === 'apartment' && BOG_APARTMENT_LAYOUTS.includes(state?.bogLayout)) return state.bogLayout;
+  return null;
+}
+
+export function placementRoom(state, bogStyle = null) {
   if (state?.layout === 'tower') {
     return { start: TOWER_ROOM.leftOffset + 32, end: TOWER_ROOM.leftOffset + TOWER_ROOM.wallSegments * SEGMENT_W };
+  }
+  const bog = bogStyleFor(state, bogStyle);
+  if (bog) {
+    const b = bogFurnitureBounds(bog);
+    return { start: b.left, end: b.right, ceilingY: b.ceilingY, bog: true };
   }
   return { start: SEGMENT_W, end: interiorWidth(state) - SEGMENT_W };
 }
@@ -1368,8 +1521,10 @@ export function placementRoom(state) {
  * Where a piece may stand: on `set`, that plat's ends (HandOfDecorator clamps to the plat it
  * chose); else the widest of the plats its placement_set names.
  */
-export function placementSpan(state, classTsid, set = null) {
-  const room = placementRoom(state);
+export function placementSpan(state, classTsid, set = null, bogStyle = null) {
+  const room = placementRoom(state, bogStyle);
+  // #1375: inside a Bog Apartment pod, never apply negative insets that push furniture out into wormy earth.
+  if (room.bog) return { left: room.start, right: room.end };
   const def = furnitureDef(classTsid);
   const sets = set in PLACEMENT_INSET ? [set] : (def?.placementSet || []).filter((name) => name in PLACEMENT_INSET);
   if (!sets.length) sets.push(SLOT_PLAT[def?.slot] || 'bookshelf');
@@ -1379,10 +1534,11 @@ export function placementSpan(state, classTsid, set = null) {
   };
 }
 
-function horizontalClamp(state, classTsid, x, upgradeId = '', set = null) {
-  const { left, right } = placementSpan(state, classTsid, set);
+function horizontalClamp(state, classTsid, x, upgradeId = '', set = null, opts = null) {
+  const { left, right } = placementSpan(state, classTsid, set, opts?.bogStyle || null);
   // HandOfDecorator: half_width_it_takes = Math.ceil(width / 2).
-  const half = Math.ceil(furnitureSize(classTsid, upgradeId).w / 2);
+  const half = Math.ceil(furnitureSize(classTsid, upgradeId, opts).w / 2);
+  if (left + half > right - half) return Math.round((left + right) / 2);
   return Math.round(Math.max(left + half, Math.min(right - half, finite(x, left + half))));
 }
 
@@ -1610,7 +1766,7 @@ function nearestLine(list, rx, y) {
  * surface under the pointer (calculateTargetPlatformLineForRegStackFromPt), so a Fireplace's hearth as well
  * as its mantel. The other tabletop decorations keep the topmost surface under x (surfaceUnder).
  */
-export const PLACED_NORMALLY = Object.freeze(['furniture_tabledeco', 'furniture_tablelamp']);
+export const PLACED_NORMALLY = Object.freeze(['furniture_tabledeco', 'furniture_tablelamp', 'library_furniture_lamp']);
 
 /**
  * Whether a Tabletop Decoration or Table Lamp may also sit on a wall Shelf or wall cabinet. Glitch allowed
@@ -1644,17 +1800,27 @@ export function snapPlacement(state, classTsid, at = {}, excludeId = null, upgra
       return room && { ...room, yardRefused: refused, msg: yardRefusalText(refused) };
     }
   }
+  const bog = bogStyleFor(state, at?.bogStyle || null);
+  const bogBounds = bog ? bogFurnitureBounds(bog) : null;
+  const existing = excludeId != null ? itemById(state, excludeId) : null;
+  const sizeOpts = {
+    ...(existing?.angle ? { angle: existing.angle } : {}),
+    ...(existing?.orientation ? { orientation: existing.orientation } : {}),
+    ...(at?.angle != null ? { angle: at.angle } : {}),
+    ...(at?.orientation ? { orientation: at.orientation } : {}),
+    ...(bog ? { bogStyle: bog } : {}),
+  };
   const sets = standingSets(classTsid);
   const set = sets.includes(at.plat) ? at.plat : standSetAt(classTsid, at.y, upgradeId);
-  const x = horizontalClamp(state, classTsid, at.x, upgradeId, set);
-  const { h } = furnitureSize(classTsid, upgradeId);
+  const x = horizontalClamp(state, classTsid, at.x, upgradeId, set, sizeOpts);
+  const { h } = furnitureSize(classTsid, upgradeId, sizeOpts);
   if (def.slot === 'wall') {
-    const top = wallTopY(h);
     const bottom = INTERIOR.floorY - INTERIOR.wallMarginBottom;
+    const top = bogBounds ? Math.min(bottom, Math.max(wallTopY(h), bogBounds.ceilingY + h + 6)) : wallTopY(h);
     const y = Math.round(Math.max(top, Math.min(bottom, finite(at.y, (top + bottom) / 2))));
     return { x, y, slot: 'wall', on: null };
   }
-  if (def.slot === 'ceiling') return { x, y: INTERIOR.ceilingY, slot: 'ceiling', on: null };
+  if (def.slot === 'ceiling') return { x, y: bogBounds ? bogBounds.ceilingY : INTERIOR.ceilingY, slot: 'ceiling', on: null };
   if (def.slot === 'rug') return { x, y: restY(classTsid, set || 'rug', upgradeId), slot: 'rug', on: null };
   if (def.tabletop) {
     // Report #203: a trophy is an ordinary item (items/trophy_gem.js 179 is_trophy, 186-189 tags
@@ -1840,6 +2006,47 @@ export function flipFurniture(state, id) {
   }
   item.facingRight = !item.facingRight;
   return { ok: true, item };
+}
+
+/**
+ * #1380 (I507): cycle or set the diagonal angle of a placed room divider screen
+ * (0 Flat -> -1 Angled Left -> 1 Angled Right -> 0 Flat). PURE.
+ */
+export function angleFurniture(state, id, next = null, opts = null) {
+  const item = itemById(state, id);
+  if (!item) return { ok: false, reason: 'missing' };
+  if (!isRoomDividerScreen(item.classTsid, item.upgradeId)) {
+    return { ok: false, reason: 'not_screen', msg: 'Only room divider screens can be angled.' };
+  }
+  const cur = cleanScreenAngle(item.angle);
+  const target = next == null ? (cur === 0 ? -1 : cur < 0 ? 1 : 0) : cleanScreenAngle(next);
+  if (target === 0) delete item.angle;
+  else item.angle = target;
+  // Re-clamp horizontally to the updated foreshortened/flat width.
+  item.x = horizontalClamp(state, item.classTsid, item.x, item.upgradeId || '', item.plat || null, { angle: target, ...(opts?.bogStyle ? { bogStyle: opts.bogStyle } : {}) });
+  return { ok: true, item, angle: target, label: screenAngleLabel(target) };
+}
+
+/**
+ * I510: toggle or set Landscape / Portrait orientation on a placed Snap Photo Frame.
+ * Clamps wall height cleanly so taller Portrait frames stay inside the room's ceiling/floor bounds. PURE.
+ */
+export function toggleSnapFrameOrientation(state, id, next = null, opts = null) {
+  const item = itemById(state, id);
+  if (!item) return { ok: false, reason: 'missing' };
+  if (item.classTsid !== SNAP_FRAME_CLASS) {
+    return { ok: false, reason: 'not_snap_frame', msg: 'Only Snap Frames can switch between Landscape and Portrait.' };
+  }
+  const cur = frameOrientation(item);
+  const target = next == null ? (cur === 'portrait' ? 'landscape' : 'portrait') : cleanFrameOrientation(next);
+  if (target === 'portrait') item.orientation = 'portrait';
+  else delete item.orientation;
+  const snapped = snapPlacement(state, item.classTsid, { x: item.x, y: item.y, orientation: target, ...(opts?.bogStyle ? { bogStyle: opts.bogStyle } : {}) }, item.id, item.upgradeId || '');
+  if (snapped) {
+    item.x = snapped.x;
+    item.y = snapped.y;
+  }
+  return { ok: true, item, orientation: target };
 }
 
 /** Bring a piece in front of everything else (or behind, with `back`). */
@@ -2211,6 +2418,13 @@ export function furnitureHolderOf(item) {
 }
 
 /**
+ * #1386: non-serializable tag carried on renderOrder() rider copies whose root host draws in
+ * FG_FURN (e.g. a Reading Lamp or Table Lamp sitting on a front-plat table). Object spread
+ * preserves own enumerable symbols while JSON.stringify and Object.keys ignore them.
+ */
+const HOST_FRONT = Symbol('hostFront');
+
+/**
  * Back-to-front render order: by holder (FURNITURE_HOLDERS), then by z in each, as the client
  * sorted a location's furniture (LocationRenderer.as 2254 sortOn z). Tabletop decor draws just
  * above the piece it rests on (addItemJustAboveOtherItem), in that piece's holder.
@@ -2223,15 +2437,16 @@ export function renderOrder(state) {
   const hosts = rows.filter((row) => !row.on || !ids.has(row.on)).sort((a, b) => rank(a) - rank(b) || byZ(a, b));
   const out = [];
   const seen = new Set();
-  const add = (row) => {
+  const add = (row, hostFront = false) => {
     if (seen.has(row.id)) return;
     seen.add(row.id);
-    out.push(row);
-    for (const rider of rows.filter((r) => r.on === row.id).sort(byZ)) add(rider);
+    const inFront = hostFront || furnitureDrawsInFront(row);
+    out.push(hostFront ? { ...row, [HOST_FRONT]: true } : row);
+    for (const rider of rows.filter((r) => r.on === row.id).sort(byZ)) add(rider, inFront);
   };
-  hosts.forEach(add);
+  hosts.forEach((row) => add(row, false));
   // A loop of riders (no host on the floor) still draws.
-  rows.filter((row) => !seen.has(row.id)).sort(byZ).forEach(add);
+  rows.filter((row) => !seen.has(row.id)).sort(byZ).forEach((row) => add(row, false));
   return out;
 }
 
@@ -2245,11 +2460,27 @@ export function renderOrder(state) {
 export const FRONT_FURNITURE_SLOTS = Object.freeze(['ceiling', 'front']);
 
 /**
- * True when a placed piece draws over the avatars (FG_FURN): a ceiling piece, or a special
- * floor piece on the front plat. #1362: PLACED_NORMALLY items (furniture_tabledeco,
- * furniture_tablelamp — Glitch's !is_special_furniture) never draw in FG_FURN over the avatar.
+ * True when a placed piece draws over the avatars (FG_FURN): a ceiling piece, a special
+ * floor piece on the front plat, or (#1386) a tabletop rider resting on a front-drawing host
+ * (resolved via renderOrder's HOST_FRONT tag or an optional `placed` list/state).
+ * #1362: PLACED_NORMALLY items standing directly on the floor never draw in FG_FURN over the avatar.
  */
-export function furnitureDrawsInFront(item) {
+export function furnitureDrawsInFront(item, placed = null) {
+  if (!item) return false;
+  if (item[HOST_FRONT] === true) return true;
+  if (item.on && placed) {
+    const list = Array.isArray(placed) ? placed : Array.isArray(placed.placed) ? placed.placed : null;
+    if (list) {
+      const byId = new Map(list.map((row) => [row.id, row]));
+      let cur = item;
+      const seen = new Set();
+      while (cur?.on && byId.has(cur.on) && !seen.has(cur.id)) {
+        seen.add(cur.id);
+        cur = byId.get(cur.on);
+      }
+      if (cur && cur !== item) return furnitureDrawsInFront(cur);
+    }
+  }
   if (FRONT_FURNITURE_SLOTS.includes(item?.slot)) return true;
   if (PLACED_NORMALLY.includes(item?.classTsid)) return false;
   return item?.slot === 'floor' && !item.on && item.plat === 'front';

@@ -21,10 +21,13 @@ import {
   FINDER_TEXT,
   finderEnabled,
   finderForItem as pureFinderForItem,
+  finderThingFromEvent,
+  loadFinderHarvests,
   rankFinderStreets,
+  recordFinderHarvest,
   searchFinder,
   setFinderFlag,
-} from '../finder.js?v=2dae9aa5';
+} from '../finder.js?v=5cc17b30';
 
 let catalog = null;
 let catalogPromise = null;
@@ -170,6 +173,15 @@ const STYLE = `
   display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 4px;
   background: #ffe866; color: #4a3500; font-size: 10px; font-weight: 900; vertical-align: middle;
 }
+.rf-harvest-badge {
+  display: inline-flex; align-items: center; gap: 3px; margin-left: 5px;
+  padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 800; vertical-align: middle;
+}
+.rf-harvest-badge.is-ready { background: #e6f4dc; color: #2d5a1c; }
+.rf-harvest-badge.is-done { background: #ebe6f0; color: #675d75; }
+.rf-row.is-harvested { opacity: 0.72; }
+.rf-row.is-harvested .rf-row-name { color: #5b5169; }
+.rf-drop-head.is-sticky { position: sticky; top: 0; z-index: 1; }
 .rf-row-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .rf-btn {
   padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(90, 72, 128, 0.24);
@@ -263,12 +275,14 @@ function rankNow(engine, thingId) {
   const graph = roadsFor(engine);
   const fromTsid = currentStartTsid(engine);
   const streetIndex = getStreetIndex(engine);
+  const harvests = loadFinderHarvests();
   return rankFinderStreets(catalog, thingId, {
     graph,
     fromTsid,
     streetIndex,
     boardForStreet: (t) => boardInfoFor(engine, t),
     visitedFn: (t) => (engine?.streetVisitsBefore?.(t) || 0) > 0,
+    harvests,
   });
 }
 
@@ -494,17 +508,17 @@ function renderDropdown(engine, wrap) {
   const input = wrap?.querySelector('.rf-search-input');
   const panel = mapPanel();
   if (!input || !panel || panel.hidden) return;
-  const { hits, didYouMean } = searchFinder(catalog, searchText, { limit: 6 });
+  const isBlank = !searchText.trim();
+  const { hits, didYouMean } = searchFinder(catalog, searchText);
   const drop = document.createElement('div');
   drop.className = 'rf-dropdown';
   drop.dataset.rfDropdown = '1';
 
-  const head = document.createElement('div');
-  head.className = 'rf-drop-head';
-  head.textContent = FINDER_TEXT.thingsGroup;
-  drop.appendChild(head);
-
   if (!hits.length) {
+    const head = document.createElement('div');
+    head.className = 'rf-drop-head';
+    head.textContent = FINDER_TEXT.thingsGroup;
+    drop.appendChild(head);
     const empty = document.createElement('div');
     empty.className = 'rf-drop-empty';
     empty.textContent = FINDER_TEXT.noMatch(searchText.trim(), didYouMean?.name);
@@ -519,7 +533,21 @@ function renderDropdown(engine, wrap) {
     }
     drop.appendChild(empty);
   } else {
+    let lastKind = null;
+    if (!isBlank) {
+      const head = document.createElement('div');
+      head.className = 'rf-drop-head';
+      head.textContent = FINDER_TEXT.thingsGroup;
+      drop.appendChild(head);
+    }
     for (const h of hits) {
+      if (isBlank && h.thing?.kind && h.thing.kind !== lastKind) {
+        lastKind = h.thing.kind;
+        const head = document.createElement('div');
+        head.className = 'rf-drop-head is-sticky';
+        head.textContent = lastKind;
+        drop.appendChild(head);
+      }
       const row = document.createElement('button');
       row.type = 'button';
       row.className = 'rf-drop-row';
@@ -686,15 +714,22 @@ function renderFindUi(engine) {
     const visible = ranked.open.slice(0, showCount);
     visible.forEach((row, idx) => {
       const isPicked = pickedTsid === row.tsid;
+      const isDone = row.harvestStatus === 'harvested';
       const el = document.createElement('div');
-      el.className = `rf-row${isPicked ? ' is-picked' : ''}`;
+      el.className = `rf-row${isPicked ? ' is-picked' : ''}${isDone ? ' is-harvested' : ''}`;
       el.dataset.rfRow = row.tsid;
+      if (row.harvestStatus) el.dataset.rfHarvest = row.harvestStatus;
       const badge = idx === 0 && !row.here ? `<span class="rf-nearest-tag">${FINDER_TEXT.nearestTag}</span>` : '';
+      const hBadge = row.harvestStatus === 'harvested'
+        ? `<span class="rf-harvest-badge is-done">✓ ${FINDER_TEXT.harvestedToday}</span>`
+        : row.harvestStatus === 'ready'
+          ? `<span class="rf-harvest-badge is-ready">${FINDER_TEXT.readyTag}</span>`
+          : '';
       const chipCls = row.here ? 'rf-hop-chip is-here' : 'rf-hop-chip';
       el.innerHTML = `
         <div class="rf-row-top">
           <div>
-            <div class="rf-row-name">${row.label}${badge}</div>
+            <div class="rf-row-name">${row.label}${badge}${hBadge}</div>
             <div class="rf-row-sub">${row.hubName} · ${FINDER_TEXT.countWord(th, row.count)}${row.visited ? ' · Visited' : ''}</div>
           </div>
           <span class="${chipCls}">${FINDER_TEXT.hops(row.hops)}</span>
@@ -902,16 +937,19 @@ function paintMapPins(engine, rankedIn = null) {
     });
 
     const isOpen = row.status === 'open';
+    const isDone = isOpen && row.harvestStatus === 'harvested';
+    if (row.harvestStatus) g.setAttribute('data-harvest', row.harvestStatus);
     const pill = document.createElementNS(NS, 'rect');
     pill.setAttribute('x', '-22');
     pill.setAttribute('y', '-13');
     pill.setAttribute('width', '44');
     pill.setAttribute('height', '22');
     pill.setAttribute('rx', '11');
-    pill.setAttribute('fill', isOpen ? '#fffdf5' : '#e6f2fc');
-    pill.setAttribute('stroke', isOpen ? '#f0c419' : '#5897d6');
+    pill.setAttribute('fill', !isOpen ? '#e6f2fc' : isDone ? '#f1edf5' : '#fffdf5');
+    pill.setAttribute('stroke', !isOpen ? '#5897d6' : isDone ? '#8da389' : '#f0c419');
     pill.setAttribute('stroke-width', row.tsid === pickedTsid ? '3' : '2');
     if (!isOpen) pill.setAttribute('opacity', '0.88');
+    else if (isDone) pill.setAttribute('opacity', '0.72');
     g.appendChild(pill);
 
     const img = document.createElementNS(NS, 'image');
@@ -920,6 +958,7 @@ function paintMapPins(engine, rankedIn = null) {
     img.setAttribute('y', '-10');
     img.setAttribute('width', '16');
     img.setAttribute('height', '16');
+    if (isDone) img.setAttribute('opacity', '0.75');
     g.appendChild(img);
 
     const txt = document.createElementNS(NS, 'text');
@@ -927,8 +966,8 @@ function paintMapPins(engine, rankedIn = null) {
     txt.setAttribute('y', '2');
     txt.setAttribute('font-size', '11');
     txt.setAttribute('font-weight', '800');
-    txt.setAttribute('fill', isOpen ? '#2b2333' : '#1b538a');
-    txt.textContent = `×${row.count}`;
+    txt.setAttribute('fill', !isOpen ? '#1b538a' : isDone ? '#5b5169' : '#2b2333');
+    txt.textContent = isDone ? '✓' : `×${row.count}`;
     g.appendChild(txt);
 
     if (row.tsid === nearestTsid) {
@@ -954,7 +993,11 @@ function paintMapPins(engine, rankedIn = null) {
     layer.appendChild(g);
   });
 
-  svg.appendChild(layer);
+  // Insert pin layer before the red player location star (.map-you) and hub exit buttons
+  // (g.map-hub-go) so finder pins never cover where the player stands on the map.
+  const before = svg.querySelector('.map-you') || svg.querySelector('g.map-hub-go') || null;
+  if (before && before.parentNode === svg) svg.insertBefore(layer, before);
+  else svg.appendChild(layer);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1024,6 +1067,25 @@ export const finderFeature = {
     if (engine.started) {
       watchMap(engine);
       ensureFindButton(engine);
+    }
+  },
+
+  /** I511: record per-street daily harvests for the Resource Finder "Harvested today / Ready" badges. */
+  onEvent(counter, amount, engine) {
+    if (!engine || engine.inScene?.()) return;
+    const tsid = engine.streetTsid || '';
+    if (!/^[GL]/i.test(tsid)) return;
+    const thingId = finderThingFromEvent(counter);
+    if (!thingId) return;
+    recordFinderHarvest(tsid, thingId);
+    if (activeThingId === thingId && finderEnabled(engine)) {
+      renderFindUi(engine);
+    }
+  },
+
+  onNewDay(now, engine) {
+    if (activeThingId && finderEnabled(engine)) {
+      renderFindUi(engine);
     }
   },
 

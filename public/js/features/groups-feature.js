@@ -71,7 +71,7 @@
 
 import { openSitePage, sitePageWhere } from '../site-pages.js?v=9b3049cf';
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
-import { createMinnAccount } from '../minn-account.js?v=b167db87';
+import { createMinnAccount } from '../minn-account.js?v=072b56b0';
 import { saveStore } from '../save-store.js?v=83e19ad4';
 import {
   CHANNELS,
@@ -117,7 +117,7 @@ import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v
 import { appendLinkedText } from '../chat-links.js?v=58b6edd3';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';
 import { DELETE_TEXT, deletableChannel, lineLidOf, mayDelete } from '../chat-delete.js?v=6263fc0c';
-import { EDIT_TEXT, applyLineEdit, editableChannel, mayEdit } from '../chat-edit.js?v=45b36cb9';
+import { EDIT_TEXT, applyLineEdit, editableChannel, mayEdit } from '../chat-edit.js?v=dc155db9';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { avatarOf } from '../ui/buddy-face.js?v=cb11f179';
 

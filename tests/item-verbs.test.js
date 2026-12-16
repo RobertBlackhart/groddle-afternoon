@@ -21,8 +21,8 @@ import {
   homeTrophyCount,
   isTrophyClass,
   itemVerbsFeature,
-} from '../public/js/features/item-verbs-feature.js?v=3d85ad9e';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=9059c6ca';
+} from '../public/js/features/item-verbs-feature.js?v=bb6a8fd7';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=7eca570d';
 import {
   applyAchievementProgress,
   createAchievementState,
@@ -32,7 +32,7 @@ import {
   seedAchievementNearCompletion,
   worldVerbAchievementCounters,
 } from '../public/js/achievements.js?v=0d83124f';
-import { applyBuff, buffPhysics, createBuffState, getBuffItemInfo, tickBuffs } from '../public/js/buffs.js?v=dc0c28b9';
+import { applyBuff, buffPhysics, createBuffState, getBuffItemInfo, tickBuffs } from '../public/js/buffs.js?v=50f8364d';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3c169f41';
 
 const publicRoot = join(dirname(fileURLToPath(import.meta.url)), '../public');

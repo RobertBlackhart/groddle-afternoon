@@ -14,14 +14,22 @@ import { fileURLToPath } from 'node:url';
 import { streetGraph } from '../public/js/street-graph.js?v=ff2ae4b9';
 import {
   FINDER_FLAG_KEY,
+  FINDER_HARVEST_KEY,
+  FINDER_KIND_ORDER,
   FINDER_TEXT,
   finderEnabled,
   finderForItem,
+  finderThingFromEvent,
+  loadFinderHarvests,
   rankFinderStreets,
+  recordFinderHarvest,
   searchFinder,
   setFinderFlag,
-} from '../public/js/finder.js?v=2dae9aa5';
-import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=af7086e0';
+  streetHarvestStatus,
+} from '../public/js/finder.js?v=5cc17b30';
+import { GAME_DAY_MS } from '../public/js/game-day.js?v=3dd2317b';
+import { finderFeature } from '../public/js/features/finder-feature.js?v=0673ec46';
+import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=1151fc06';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');
@@ -31,15 +39,118 @@ const rawGraph = JSON.parse(readFileSync(join(pub, 'assets/content/signpost-grap
 const DASH = /[—–]/;
 
 describe('Resource Finder catalog & pure rules', () => {
-  it('ships finder.json with 294 Metal Rock streets in 24 regions and verified CC0 icons on disk', () => {
+  it('ships finder.json with 294 Metal Rock streets in 24 regions, butterflies, jellisac_clump, and verified CC0 icons on disk', () => {
     const metal = catalog.things.find((t) => t.id === 'rock_metal_1');
     assert.ok(metal);
     assert.equal(metal.streets.length, 294);
+    // #1392: Butterfly uses flyingButterflies (was 0 streets) and Jellisac yields jellisac_clump.
+    const butterfly = catalog.things.find((t) => t.id === 'npc_butterfly');
+    assert.ok(butterfly && butterfly.streets.length > 500, `expected >500 Butterfly streets, got ${butterfly?.streets?.length}`);
+    const jellisac = catalog.things.find((t) => t.id === 'jellisac');
+    assert.ok(jellisac && jellisac.streets.length > 0);
+    assert.equal(jellisac.gives[0]?.id, 'jellisac_clump');
+    assert.ok(catalog.items.jellisac_clump?.sources?.includes('jellisac'));
+    assert.equal(catalog.items.jellisac_mound, undefined);
     for (const th of catalog.things) {
+      assert.ok(th.streets.length > 0, `thing ${th.id} has 0 streets`);
       assert.ok(existsSync(join(pub, th.icon)), `missing icon ${th.icon} for ${th.id}`);
     }
     for (const m of Object.values(catalog.made)) {
       assert.ok(existsSync(join(pub, m.icon)), `missing made icon ${m.icon}`);
+    }
+  });
+
+  it('lists all indexed resources grouped by kind on empty query, raises search cap, and deduplicates exact item+thing matches (#1392)', () => {
+    const empty = searchFinder(catalog, '');
+    assert.equal(empty.hits.length, catalog.things.length, 'empty query includes all indexed resources');
+    for (const mustHave of ['jellisac', 'mortar_barnacle', 'rock_sparkly_1', 'npc_butterfly']) {
+      assert.ok(empty.hits.some((h) => h.id === mustHave), `empty dropdown includes ${mustHave}`);
+    }
+    // Verify grouped kind ordering
+    let lastRank = -1;
+    for (const h of empty.hits) {
+      const rank = FINDER_KIND_ORDER.indexOf(h.thing.kind);
+      assert.ok(rank >= lastRank, `expected kind order non-decreasing at ${h.id} (${h.thing.kind})`);
+      lastRank = rank;
+    }
+
+    // Typed query is not capped to 6
+    const shrines = searchFinder(catalog, 'shrine');
+    assert.ok(shrines.hits.length >= 11, `expected >=11 shrines, got ${shrines.hits.length}`);
+
+    // Deduplicated exact item+thing matches: each thing.id appears at most once across thing + item hits
+    for (const q of ['salmon', 'firefly', 'plank', 'metal rock', 'barnacle', 'ice', 'jellisac', 'jellisac clump', 'butterfly']) {
+      const { hits } = searchFinder(catalog, q);
+      assert.ok(hits.length > 0, `expected hits for "${q}"`);
+      const nonMade = hits.filter((h) => h.type !== 'made').map((h) => h.thing?.id);
+      assert.equal(new Set(nonMade).size, nonMade.length, `duplicate thing hits for "${q}": ${nonMade.join(', ')}`);
+    }
+  });
+
+  it('inserts .rf-pin-layer before .map-you so finder pins never cover the red player star (#1392)', () => {
+    const featSrc = readFileSync(join(pub, 'js/features/finder-feature.js'), 'utf8');
+    assert.match(featSrc, /svg\.querySelector\('\.map-you'\)\s*\|\|\s*svg\.querySelector\('g\.map-hub-go'\)/);
+    assert.match(featSrc, /svg\.insertBefore\(layer,\s*before\)/);
+  });
+
+  it('tracks per-street daily harvests and attaches Harvested today / Ready status badges (I511)', () => {
+    assert.equal(finderThingFromEvent('nodes_mined:metal_rock'), 'rock_metal_1');
+    assert.equal(finderThingFromEvent('rock_dullite_2:mine'), 'rock_dullite_1');
+    assert.equal(finderThingFromEvent('trants_harvested:trant_fruit'), 'trant_fruit');
+    assert.equal(finderThingFromEvent('completed_harvest:wood_tree'), 'wood_tree');
+    assert.equal(finderThingFromEvent('jellisac:scoop'), 'jellisac');
+    assert.equal(finderThingFromEvent('npc_butterfly:milk'), 'npc_butterfly');
+    assert.equal(finderThingFromEvent('garden_harvest:tomato'), 'community_garden');
+    assert.equal(finderThingFromEvent('movement:jumped'), null);
+
+    const store = new Map();
+    const storage = {
+      getItem: (k) => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => store.set(k, String(v)),
+      removeItem: (k) => store.delete(k),
+    };
+    const now = Date.UTC(2026, 11, 15, 12, 0, 0);
+    const otterlane = Object.entries(idx.streets).find(([, s]) => s.label === 'Otterlane')[0];
+    const bmb = Object.entries(idx.streets).find(([, s]) => s.label === 'Blue Mountain Bore')[0];
+
+    const h0 = loadFinderHarvests(now, storage);
+    assert.equal(streetHarvestStatus(h0, bmb, 'rock_metal_1', { now }), 'ready');
+
+    recordFinderHarvest(bmb, 'rock_metal_1', { now, storage });
+    assert.ok(store.has(FINDER_HARVEST_KEY));
+    const h1 = loadFinderHarvests(now, storage);
+    assert.equal(streetHarvestStatus(h1, bmb, 'rock_metal_1', { now }), 'harvested');
+    assert.equal(streetHarvestStatus(h1, bmb, 'rock_beryl_1', { now }), 'ready');
+
+    // Resets automatically on the next game day
+    const nextDay = now + GAME_DAY_MS + 1000;
+    assert.equal(streetHarvestStatus(h1, bmb, 'rock_metal_1', { now: nextDay }), 'ready');
+    const hNext = loadFinderHarvests(nextDay, storage);
+    assert.deepEqual(hNext.streets, {});
+
+    // rankFinderStreets populates harvestStatus for harvestable things and null for vendors
+    const g = streetGraph(rawGraph, { closed: [] });
+    const ranked = rankFinderStreets(catalog, 'rock_metal_1', { graph: g, fromTsid: otterlane, streetIndex: idx, harvests: h1, now });
+    const bmbRow = ranked.open.find((r) => r.tsid === bmb);
+    assert.equal(bmbRow?.harvestStatus, 'harvested');
+    const otherRow = ranked.open.find((r) => r.tsid !== bmb);
+    assert.equal(otherRow?.harvestStatus, 'ready');
+
+    const vendorThing = catalog.things.find((t) => t.kind === 'Vendors');
+    const vendorRanked = rankFinderStreets(catalog, vendorThing.id, { graph: g, fromTsid: otterlane, streetIndex: idx, harvests: h1, now });
+    assert.equal(vendorRanked.open[0]?.harvestStatus, null);
+
+    // finderFeature.onEvent records harvests on public streets and skips scenes
+    const prevStorage = globalThis.localStorage;
+    globalThis.localStorage = storage;
+    try {
+      store.clear();
+      finderFeature.onEvent('jellisac:scoop', 1, { streetTsid: bmb, inScene: () => false });
+      assert.equal(streetHarvestStatus(loadFinderHarvests(), bmb, 'jellisac'), 'harvested');
+      finderFeature.onEvent('nodes_mined:beryl', 1, { streetTsid: bmb, inScene: () => true });
+      assert.equal(streetHarvestStatus(loadFinderHarvests(), bmb, 'rock_beryl_1'), 'ready');
+    } finally {
+      globalThis.localStorage = prevStorage;
     }
   });
 

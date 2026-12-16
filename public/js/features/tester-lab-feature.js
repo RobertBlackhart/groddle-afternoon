@@ -18,23 +18,24 @@
 import { addItem, ensureItem } from '../inventory.js?v=222eac99';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { createMinnAccount } from '../minn-account.js?v=b167db87';
+import { createMinnAccount } from '../minn-account.js?v=072b56b0';
 import { textureFromUrl } from '../textures.js?v=62457266';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=ed5f7987';
 import { sceneAnim } from '../deco-anim.js?v=4a2182d2';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=3984e060';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=16c1ac5f';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=dde1398c';
 import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
 import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
 import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
-import { ownStaffPlaque } from '../staff-plaque.js?v=fece47c1';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=2c03799f';
-import { finderFlagOn, setFinderFlag } from '../finder.js?v=2dae9aa5';
-import { openFindMode } from './finder-feature.js?v=c985ae2f';
+import { ownStaffPlaque } from '../staff-plaque.js?v=a434d137';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=5343b33f';
+import { finderFlagOn, setFinderFlag } from '../finder.js?v=5cc17b30';
+import { openFindMode } from './finder-feature.js?v=0673ec46';
+import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=3f05b197';
 import {
   TESTER_LAB_ARRIVE_SCREEN,
   TESTER_LAB_BOUNDS,
@@ -70,7 +71,7 @@ import {
   testerLabTier,
   testerLabTierInfo,
   testerLabUnlockedTier,
-} from '../tester-lab.js?v=af7086e0';
+} from '../tester-lab.js?v=1151fc06';
 
 export const TESTER_LAB_FEATURE_ID = 'tester-lab';
 const HOLD = 'tester_lab';
@@ -622,6 +623,23 @@ export function openTeleporterModal(engine) {
           },
         }),
       ];
+    } else if (p.action === 'library-card-catalog') {
+      const on = cardCatalogFlagOn();
+      actions = [
+        el('button', {
+          type: 'button',
+          class: `tlab-btn${on ? '' : ' primary'}`,
+          'data-tlab-card-catalog-toggle': '1',
+          text: on ? CARD_CATALOG_TEXT.flagOnLabel : CARD_CATALOG_TEXT.flagOffLabel,
+          onclick: () => {
+            const next = !cardCatalogFlagOn();
+            setCardCatalogFlag(next);
+            engine.query?.('cardCatalogToggle', next, engine);
+            engine.toast?.(next ? CARD_CATALOG_TEXT.enabledToast : CARD_CATALOG_TEXT.disabledToast, 3400);
+            openTeleporterModal(engine);
+          },
+        }),
+      ];
     } else if (Array.isArray(p.extraLinks) && p.extraLinks.length) {
       actions = p.extraLinks.map((lnk, i) => el('a', {
         class: `tlab-btn${i === 0 ? ' primary' : ''}`,
@@ -838,7 +856,7 @@ export function openWorkbenchModal(engine) {
     el('div', { class: 'tlab-group' }, [
       el('div', { class: 'tlab-group-head' }, [
         el('h4', { text: 'Bonus Ceiling Finish' }),
-        el('small', { text: 'Extracted from home_wallpaper.swf for tester homes.' }),
+        el('small', { text: 'Restored from the original archives for tester homes.' }),
       ]),
       el('div', { class: 'tlab-style-grid' }, [
         makeStyleTile(TESTER_LAB_CEILING_STYLE.swatch, TESTER_LAB_CEILING_STYLE.name, { 'data-lab-ceiling': TESTER_LAB_CEILING_STYLE.key }),
@@ -1170,7 +1188,7 @@ export async function toggleArchitectPlaque(engine, next) {
   labState = normalizeTesterLabState({ ...labState, architectPlaque: want });
   syncEngineState(engine);
   engine.playSound?.('UI_TOGGLE', { volume: 0.45 });
-  engine.toast?.(want ? 'Architect of Ur house plaque enabled (Solo QA)!' : 'Architect of Ur house plaque hidden.', 3000);
+  engine.toast?.(want ? 'Architect of Ur house plaque enabled!' : 'Architect of Ur house plaque hidden.', 3000);
   engine.save?.();
   note(engine, `plaque:${want ? 'on' : 'off'}`);
   publish(engine);

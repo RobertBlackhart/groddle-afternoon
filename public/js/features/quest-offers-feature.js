@@ -117,7 +117,7 @@ import {
   COLD_COMFORT_LEAVE_TEXT,
   HOME_TREE_GROWN_TEXT,
   SEED_TO_SCYTHE,
-} from '../quest-offers.js?v=84785c49';
+} from '../quest-offers.js?v=112fa544';
 import { PEAT_TEXT, retireSoloPeatQuest } from '../peat-quest.js?v=654cdb1b';
 import { retireDeadQuests, retiredQuestLine } from '../retired-quests.js?v=61758261';
 import { STATION_QUEST, settleStationQuest } from '../meditation-station.js?v=0fa61e10';
@@ -254,6 +254,7 @@ function questContext(engine, now = Date.now()) {
     // create_giant_icon's offer trigger (items/include/shrines.js: 4+ emblems of one Giant).
     emblemsMax: Math.max(0, ...Object.values(engine.shrineState?.emblems || {}).map((n) => Number(n) || 0)),
     // Austin 2026-11-30: what a quest offered by a gate of ours needs (quest-offers.js offerNeedsMet).
+    upgrades: engine.pc?.imaginationUpgrades || [],
     homeOwned: engine.homeOwned?.() === true,
     shrineGiantsSeen: shrineGiantsSeen(engine),
     now,

@@ -64,6 +64,26 @@ export const SNAP_FRAME_SIZES = Object.freeze([
   Object.freeze({ id: '9202', key: 'large', name: 'Large Snap Frame', snapW: 216, snapH: 105 }),
 ]);
 
+/** Valid Snap Frame orientations (I510: landscape default, portrait 3:4 vertical frame). */
+export const SNAP_FRAME_ORIENTATIONS = Object.freeze(['landscape', 'portrait']);
+
+/** Portrait photo box dimensions (3:4 vertical aspect) paired with Small / Medium / Large Snap Frames. */
+export const SNAP_FRAME_PORTRAIT_SIZES = Object.freeze({
+  small: Object.freeze({ snapW: 48, snapH: 64 }),
+  medium: Object.freeze({ snapW: 84, snapH: 112 }),
+  large: Object.freeze({ snapW: 120, snapH: 160 }),
+});
+
+/** Normalize a Snap Frame orientation to 'landscape' or 'portrait'. PURE. */
+export function cleanFrameOrientation(value) {
+  return String(value || '').trim().toLowerCase() === 'portrait' ? 'portrait' : 'landscape';
+}
+
+/** Orientation of a placed Snap Frame row ('landscape' | 'portrait'). PURE. */
+export function frameOrientation(row) {
+  return cleanFrameOrientation(row?.orientation);
+}
+
 /**
  * A call for Austin (default: free, like the frame itself costs nothing to change): what a size costs
  * in the style picker's credits (js/furniture-upgrades.js prices them at CURRANTS_PER_CREDIT). 0 = free.
@@ -85,20 +105,24 @@ export function snapFrameSize(upgradeId = '') {
  * A frame's geometry for its size, in SNAP_FRAME's terms: the picture box, the border, the art and
  * where the picture's centre sits over the piece's point (getExtraConfig delta_y: -(snap_h / 2 + 15)).
  */
-export function snapFrameGeometry(upgradeId = '') {
+export function snapFrameGeometry(upgradeId = '', orientation = 'landscape') {
   const s = snapFrameSize(upgradeId);
   const border = SNAP_FRAME.border;
-  return Object.freeze({
+  const portrait = cleanFrameOrientation(orientation) === 'portrait';
+  const dim = portrait ? (SNAP_FRAME_PORTRAIT_SIZES[s.key] || SNAP_FRAME_PORTRAIT_SIZES.medium) : s;
+  const out = {
     key: s.key,
-    snapW: s.snapW,
-    snapH: s.snapH,
+    snapW: dim.snapW,
+    snapH: dim.snapH,
     border,
-    artW: s.snapW + border * 2,
-    artH: s.snapH + border * 2,
-    pictureDy: -(s.snapH / 2 + border),
+    artW: dim.snapW + border * 2,
+    artH: dim.snapH + border * 2,
+    pictureDy: -(dim.snapH / 2 + border),
     shadowAlpha: SNAP_FRAME.shadowAlpha,
     shadowPx: SNAP_FRAME.shadowPx,
-  });
+  };
+  if (portrait) out.orientation = 'portrait';
+  return Object.freeze(out);
 }
 
 /**
@@ -231,6 +255,10 @@ export const SNAP_FRAME_TEXT = Object.freeze({
   fitPicture: 'The framed Snap. Arrow keys move it; plus and minus zoom.',
   size: 'Change style',
   sizeTip: 'Small, Medium or Large.',
+  orientationLandscape: 'Landscape',
+  orientationPortrait: 'Portrait',
+  orientationToPortraitTip: 'Switch this Snap Frame to Portrait orientation',
+  orientationToLandscapeTip: 'Switch this Snap Frame to Landscape orientation',
   // Hidden by moderators (the site's SnapModeration): the owner is told why the frame is empty.
   hidden: 'Hidden by moderators',
   hiddenChoice: 'Hidden by moderators',

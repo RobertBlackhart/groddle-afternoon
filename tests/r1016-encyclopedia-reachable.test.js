@@ -14,11 +14,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { VENDOR_PROFILES } from '../public/js/vendor.js?v=d97e6f86';
+import { VENDOR_PROFILES } from '../public/js/vendor.js?v=c31aec8d';
 import { FOX_RANGER_STORE } from '../public/js/foxes.js?v=2bf508dd';
 import { BUREAUCRACY_ITEMS } from '../public/js/bureaucracy.js?v=a687a811';
 import { FURNITURE_STORE, FURNITURE_STARTER_KIT } from '../public/js/homes-catalog.js?v=4c14cf75';
-import { SNAP_FRAME_OFFER } from '../public/js/snap-frame.js?v=74b8dfd1';
+import { SNAP_FRAME_OFFER } from '../public/js/snap-frame.js?v=79433c2f';
 import { HOUSE_FURNISHINGS } from '../public/js/old-house-storage.js?v=1960a643';
 
 const root = join(import.meta.dirname, '..');

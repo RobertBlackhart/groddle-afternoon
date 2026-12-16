@@ -11,7 +11,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { PAINTING_ART, PAINTING_CLASS, PAINTING_DESC, PAINTING_OFFER } from '../public/js/furniture-painting.js?v=7fcee232';
-import { SNAP_FRAME_OFFER } from '../public/js/snap-frame.js?v=74b8dfd1';
+import { SNAP_FRAME_OFFER } from '../public/js/snap-frame.js?v=79433c2f';
 import { FURNITURE_CATALOG, FURNITURE_STORE } from '../public/js/homes-catalog.js?v=4c14cf75';
 import {
   createHomeDecorState,
@@ -20,10 +20,10 @@ import {
   pickUpFurniture,
   placeFurniture,
   snapPlacement,
-} from '../public/js/home-decor.js?v=5042d44c';
+} from '../public/js/home-decor.js?v=03f03a1c';
 import { furniturePane } from '../public/js/ui/home-builder.js?v=62ef89c1';
-import { layoutPack, stackMaxOf, takesNoSlot } from '../public/js/pack-slots.js?v=89cbfd4d';
-import { vendorBuy } from '../public/js/vendor.js?v=d97e6f86';
+import { layoutPack, stackMaxOf, takesNoSlot } from '../public/js/pack-slots.js?v=15dbf226';
+import { vendorBuy } from '../public/js/vendor.js?v=c31aec8d';
 import { HOUSE_FURNISHINGS } from '../public/js/old-house-storage.js?v=1960a643';
 import { HIRES_ICONS } from '../public/js/icon-hires.js?v=20097cbb';
 import { buildCatalog, readInventory, staleOverrideNotes } from '../tools/catalog/build.mjs';

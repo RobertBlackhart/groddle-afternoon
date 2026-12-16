@@ -54,7 +54,7 @@
  * skips them); &newxpcard=<id> picks that card from an island hand.
  */
 
-import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=d4132c4d';
+import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=173e988a';
 import { itemName } from '../item-names.js?v=ffd6ee66';
 import {
   BAGS_NEEDED,
@@ -156,10 +156,10 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inv
 import { QUOIN_SHEET, QUOIN_TYPES, qrazyRewardForLevel } from '../quoins.js?v=fe52a97e';
 import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=ff2ae4b9';
 import { soundForQuoin } from '../sound-moments.js?v=3c397ba9';
-import { IMAGINATION_UPGRADES } from '../imagination.js?v=03c4661a';
+import { IMAGINATION_UPGRADES } from '../imagination.js?v=1e5cbee3';
 import { EZ_COOKIN_TSID, EZ_FOOD, practiceScreen } from '../practice-streets.js?v=557238c1';
 import { assignQuest, completeQuest } from '../quests.js?v=17970382';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=84785c49';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=112fa544';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,

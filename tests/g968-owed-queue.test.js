@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { MP_ACTS, MP_ORDER, MP_PACE, RUN_MS } from '../public/js/feats-mp.js?v=99393792';
+import { MP_ACTS, MP_ORDER, MP_PACE, RUN_MS } from '../public/js/feats-mp.js?v=57e79f16';
 import {
   OWED_ANSWER_MS,
   OWED_MAX,
@@ -21,8 +21,8 @@ import {
   owedRestore,
   owedSave,
   retryDelay,
-} from '../public/js/feat-owed.js?v=b70ffafb';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=35715e5e';
+} from '../public/js/feat-owed.js?v=6aa5f0f6';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=618712d5';
 
 const root = join(import.meta.dirname, '..');
 const RUN = 5400;

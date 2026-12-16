@@ -46,12 +46,12 @@ import {
   oldestAt,
   normalState,
   refusalText,
-} from '../player-im.js?v=574e69e4';
+} from '../player-im.js?v=03d21285';
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
 import { EARLIER_TEXT } from '../groups.js?v=98b8933d';
 import { imKey } from '../chat-reactions.js?v=e2534d9c';
-import { EDIT_TEXT, applyLineEdit, editableIm, imLineIdOf, mayEdit } from '../chat-edit.js?v=45b36cb9';
-import { createMinnAccount } from '../minn-account.js?v=b167db87';
+import { EDIT_TEXT, applyLineEdit, editableIm, imLineIdOf, mayEdit } from '../chat-edit.js?v=dc155db9';
+import { createMinnAccount } from '../minn-account.js?v=072b56b0';
 
 export const PLAYER_IM_FEATURE_ID = 'player-im';
 

@@ -156,6 +156,8 @@ export function libraryRows(data = {}) {
     title: String(b.title || ''),
     by: andList((Array.isArray(b.authors) ? b.authors : []).map((a) => person(a)?.name)),
     pages: Math.max(0, Math.floor(Number(b.pages) || 0)),
+    // #1385: short first-line blurb for the Card Catalog ('' when omitted by older payloads).
+    blurb: String(b.blurb || '').trim(),
     shelvedBy: person(b.shelvedBy),
     // I428: its cover colour (the site keeps it; blue when none).
     cover: bookCover(b.cover),

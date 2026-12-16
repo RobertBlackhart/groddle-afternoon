@@ -23,7 +23,7 @@
  */
 
 import { SNAPSHOTTERY, SNAP_MIN_H, SNAP_MIN_W, canSnap, isSnapUrl } from './snaps.js?v=91c14a74';
-import { SNAP_FRAME } from './snap-frame.js?v=74b8dfd1';
+import { SNAP_FRAME } from './snap-frame.js?v=79433c2f';
 import { FILTERS, filtersFor } from './snap-filters.js?v=5723b041';
 
 /**

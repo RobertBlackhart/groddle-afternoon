@@ -29,10 +29,10 @@ const body = new FakeEl('body');
 const menu = new FakeEl('div');
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body, getElementById: (id) => (id === 'more-list' ? menu : null), querySelector: () => null };
 
-const nmp = await import('../public/js/neighbours-mp.js?v=070c0a7d');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=82112f7c');
+const nmp = await import('../public/js/neighbours-mp.js?v=c4c07d93');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=a5d9c0dc');
 const { APARTMENT_BOX_UID_BASE, boxPlaceOf, boxSiteUid } = await import('../public/js/home-storage.js?v=e86ffca2');
-const { towerLoadingMusic } = await import('../public/js/features/tower-floors-feature.js?v=1e491088');
+const { towerLoadingMusic } = await import('../public/js/features/tower-floors-feature.js?v=90060104');
 const { TOWERS } = await import('../public/js/tower-floors.js?v=8126f02d');
 const { QUARTERS } = await import('../public/js/quarter.js?v=5a352176');
 

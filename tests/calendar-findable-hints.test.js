@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BOARD_TEXT } from '../public/js/hi-signs-mp.js?v=a834aca0';
-import { CALENDAR_TEXT } from '../public/js/calendar.js?v=092ad62a';
+import { CALENDAR_TEXT } from '../public/js/calendar.js?v=a38a82f9';
 import { GUIDES, guideTexts } from '../tools/encyclopedia/guides.mjs';
 import { addFacts, createIndex, search } from '../public/encyclopedia/search-core.js?v=b6639d60';
 import { page } from './social-fake-dom.js';
@@ -36,7 +36,7 @@ describe('the clock names the Calendar', () => {
     game.append(clock);
     globalThis.document = doc;
     globalThis.window = { addEventListener() {}, removeEventListener() {} };
-    const { hiSignsFeature } = await import('../public/js/features/hi-signs-feature.js?v=948501c2');
+    const { hiSignsFeature } = await import('../public/js/features/hi-signs-feature.js?v=8be2e6e0');
     hiSignsFeature._reset();
     const client = { state: 'online', on() {}, send() { return true; } };
     const engine = { mode: 'multiplayer', started: true, quoinState: { collectedToday: 0, dailyLimit: 100 }, setData() {}, param: () => null, pc: {}, query: (name) => (name === 'realtimeClient' ? client : null) };
@@ -65,7 +65,7 @@ describe('the clock names the Calendar', () => {
     game.append(clock);
     globalThis.document = doc;
     globalThis.window = { addEventListener() {}, removeEventListener() {} };
-    const { calendarFeature, openCalendar, closeCalendar } = await import('../public/js/features/calendar-feature.js?v=704bc345');
+    const { calendarFeature, openCalendar, closeCalendar } = await import('../public/js/features/calendar-feature.js?v=4f341d90');
     const engine = { mode: 'solo', started: true, quoinState: { collectedToday: 3, dailyLimit: 100 }, setData() {}, param: () => null, pc: {}, query: () => null };
     calendarFeature.init(engine);
     assert.equal(clock.dataset.tip, CALENDAR_TEXT.clockTip);

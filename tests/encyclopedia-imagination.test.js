@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=03c4661a';
+import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=1e5cbee3';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
 import { cardName } from '../tools/encyclopedia/imagination.mjs';
 import { esc } from '../tools/encyclopedia/parts.mjs';

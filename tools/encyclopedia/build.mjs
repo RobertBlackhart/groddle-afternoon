@@ -222,10 +222,10 @@ function entryHead(e, P, { kickerExtra = '', subline = '', hero = '', frame = ''
   </header>`;
 }
 
-function remakeBand(e, extra = '', own = '') {
+function remakeBand(e, extra = '', own = '', after = '') {
   const nr = neverReleased(e.key);
   const words = nr ? nr.remake : e.unshipped?.remake || e.cantEarn || own || remakeWords(e);
-  return band('remake-h', 'In the remake', `<div class="cat-remake-body"><p class="cat-status-text">${esc(words)}</p>${e.unshipped ? '' : extra}</div>`, { alt: true });
+  return band('remake-h', 'In the remake', `<div class="cat-remake-body"><p class="cat-status-text">${esc(words)}</p>${e.unshipped ? '' : extra}${after}</div>`, { alt: true });
 }
 
 function pager(list, i, label) {
@@ -499,12 +499,21 @@ const UNSHIPPED_ABOUT = {
  * (in words only) and, for a never finished one, how to ask for it on the site's Ideas board
  * (/chat/ideas/; the board's new-topic form takes no prefill, so the link opens the board).
  */
+/** The seven-part camera quest line, shown on each of its pages (unshipped-quests.mjs CAMERA_LINE). */
+function cameraLineHtml(e, P, info) {
+  const i = CAMERA_LINE.indexOf(e.id);
+  if (i < 0) return '';
+  const lead = inRemake(e.status)
+    ? `Part ${i + 1} of ${CAMERA_LINE.length}. Tiny Speck wrote these seven camera quests as one line without steps, and Groddle finished them:`
+    : `Part ${i + 1} of ${CAMERA_LINE.length}. Tiny Speck wrote them as one line, none of them finished:`;
+  return sub('The camera quests', `<p>${lead}</p>
+        <ol class="cat-list ency-quest-line">${CAMERA_LINE.map((id) => (id === e.id ? `<li><strong>${esc(e.name)}</strong></li>` : `<li>${linkWords(`{quests:${id}}`, P, info)}</li>`)).join('')}</ol>`);
+}
+
 function unshippedBand(e, P, info, p) {
   const u = e.unshipped;
   const lines = [UNSHIPPED_ABOUT[e.status], u.replaced, u.half, u.remake].filter(Boolean).map((t) => `<p>${linkWords(t, P, info)}</p>`);
-  const i = CAMERA_LINE.indexOf(e.id);
-  const line = i < 0 ? '' : sub('The camera quests', `<p>Part ${i + 1} of ${CAMERA_LINE.length}. Tiny Speck wrote them as one line, none of them finished:</p>
-        <ol class="cat-list ency-quest-line">${CAMERA_LINE.map((id) => (id === e.id ? `<li><strong>${esc(e.name)}</strong></li>` : `<li>${linkWords(`{quests:${id}}`, P, info)}</li>`)).join('')}</ol>`);
+  const line = cameraLineHtml(e, P, info);
   const refs = u.refs ? sub('Reference', `<p>${linkWords(u.refs, P, info)}</p>`) : '';
   const ask = u.ask ? sub('Ask for this one', `<p>Would you like Groddle to finish this quest? Tell us on the Ideas board: start a topic with the quest’s name, ${esc(e.name)}, so others can add their voice.</p>
         ${P.chips([P.chip('Tell us on the Ideas board', { link: `${p}chat/ideas/`, cls: 'ency-ask' })])}`) : '';
@@ -671,7 +680,7 @@ ${walkBand(e, P, info, kit.p)}
 ${band('rewards-h', 'Rewards', `${P.chips(rewards)}${P.tiles(rewardTiles)}` || '', {})}
 ${band('rel-h', 'Linked to this quest', [sub('Comes next', P.tiles(leads)), sub('Things it involves', P.tiles(involved)), sub('Sounds', P.tiles(soundTiles(e.key, P, backOf, uniqBy)))].filter(Boolean).join('\n        '), { alt: true })}
 ${band('words-h', 'In Tiny Speck’s words', `${words}\n        <p class="cat-source">From Tiny Speck’s game code.</p>`)}
-${u && !playable ? '' : remakeBand(e, solo)}
+${u && !playable ? '' : remakeBand(e, solo, '', cameraLineHtml(e, P, info))}
   </main>`;
 }
 

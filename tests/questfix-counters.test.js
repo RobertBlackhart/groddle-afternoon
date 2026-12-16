@@ -28,7 +28,7 @@ import {
   PURPLE_JOURNEY_STREETS,
   COLD_COMFORT,
   COLD_COMFORT_LEAVE_TEXT,
-} from '../public/js/quest-offers.js?v=84785c49';
+} from '../public/js/quest-offers.js?v=112fa544';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=02c0c149';
 import { createPlot, performPlotVerb } from '../public/js/patches.js?v=b2a7a50d';
 import { createToolConditionState } from '../public/js/tools.js?v=a93cc3f0';
@@ -39,7 +39,7 @@ import {
   SLATHER_VERB,
   SLATHER_COPY,
 } from '../public/js/features/quest-verbs-feature.js?v=4ebe6682';
-import { onOwnYard } from '../public/js/features/quest-offers-feature.js?v=7062eb8e';
+import { onOwnYard } from '../public/js/features/quest-offers-feature.js?v=d38c619a';
 import {
   cubimalFor,
   giveCubimalVerb,

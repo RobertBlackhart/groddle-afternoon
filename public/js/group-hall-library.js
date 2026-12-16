@@ -19,8 +19,8 @@
 
 import { HALL_STREET_JOBS } from './group-hall-street.js?v=7c882f48';
 import { hallArt } from './group-hall-upgrades.js?v=1969944b';
-import { LIBRARY_KIT } from './group-hall-furniture.js?v=1147f4ee';
-import { createHomeDecorState, furnitureSize, placeFurniture, frontSink, restY } from './home-decor.js?v=5042d44c';
+import { LIBRARY_KIT } from './group-hall-furniture.js?v=b729949d';
+import { createHomeDecorState, furnitureSize, placeFurniture, frontSink, restY } from './home-decor.js?v=03f03a1c';
 import { skyLook } from './sky-clock.js?v=f3bea57b';
 
 /** The reading room's street id (the realtime server's group_hall_library.go hallLibPrefix). */
@@ -316,7 +316,7 @@ export const LIBRARY_STARTER = Object.freeze([
   Object.freeze({ classTsid: 'library_furniture_ladder', x: 1240, plat: 'bookshelf' }),
   Object.freeze({ classTsid: 'library_furniture_card_catalog', x: 1333, plat: 'chair' }),
   Object.freeze({ classTsid: 'library_furniture_globe', x: 588, plat: 'chair' }),
-  Object.freeze({ classTsid: 'library_furniture_table', x: 735, plat: 'front', sink: 18 }),
+  Object.freeze({ classTsid: 'library_furniture_table', x: 735, plat: 'front', sink: 3 }),
   Object.freeze({ classTsid: 'library_furniture_armchair', x: 925, plat: 'front', facingRight: false }),
   Object.freeze({ classTsid: 'library_furniture_lamp', x: 965, plat: 'chair' }),
 ]);
@@ -391,6 +391,27 @@ export function libraryRoomDecor(raw) {
 const KEEP_CLEAR = 12;
 
 /**
+ * PURE (#1386): where a piece `half` px wide either side, wanted at `x`, stands clear of the
+ * Library's exit door (LIBRARY_EXIT at x=201, w=117, plus KEEP_CLEAR each side). Unlike the
+ * Hall Room, the Library has no middle machine-room door at x=750 and no end-wall doors.
+ */
+export function libraryDoorClearX(x, half, width = LIBRARY_ROOM.width, prefer = 'near') {
+  const at = Number(x);
+  if (!Number.isFinite(at)) return at;
+  const h = Math.max(0, Number(half) || 0);
+  const reach = LIBRARY_EXIT.w / 2 + KEEP_CLEAR + h;
+  if (Math.abs(at - LIBRARY_EXIT.x) >= reach) return Math.round(at);
+  const w = Number(width) || LIBRARY_ROOM.width;
+  const left = Math.floor(LIBRARY_EXIT.x - reach);
+  const right = Math.ceil(LIBRARY_EXIT.x + reach);
+  const canLeft = left >= h;
+  const canRight = right <= w - h;
+  if (prefer !== 'right' && at < LIBRARY_EXIT.x && canLeft) return left;
+  if (canRight) return right;
+  return canLeft ? left : Math.round(at);
+}
+
+/**
  * PURE: the reading room's furniture kept off its way out: a floor piece standing on the door is moved past
  * it to the right, what rides on it with it. Changes `decor.placed` in place (rows copied) and answers how
  * many pieces moved.
@@ -408,7 +429,14 @@ export function libraryClearOfDoor(decor) {
     const dx = x - row.x;
     row.x = x;
     moved += 1;
-    for (const r of decor.placed) if (r.on === row.id) r.x += dx;
+    const ride = (id) => {
+      for (const r of decor.placed) {
+        if (r.on !== id || r === row) continue;
+        r.x += dx;
+        ride(r.id);
+      }
+    };
+    ride(row.id);
   }
   return moved;
 }

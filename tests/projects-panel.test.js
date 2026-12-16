@@ -28,8 +28,8 @@ import {
   shareLine,
   statusLine,
 } from '../public/js/projects-tracker.js?v=59ce7f0c';
-import { PROJECTS_FILTER_KEY, PROJECTS_SORT_KEY, buildProjectsPanel, byRegion, keptSort, needRow, needsSummary, projectCard, projectsFilter, renderProjects } from '../public/js/ui/projects-sheet.js?v=d3b08cb4';
-import { MENU_ROWS } from '../public/js/ui/topbar.js?v=e9902395';
+import { PROJECTS_FILTER_KEY, PROJECTS_SORT_KEY, buildProjectsPanel, byRegion, keptSort, needRow, needsSummary, projectCard, projectsFilter, renderProjects } from '../public/js/ui/projects-sheet.js?v=99f8e293';
+import { MENU_ROWS } from '../public/js/ui/topbar.js?v=f5817af7';
 import { SIDE_SHEET_IDS } from '../public/js/ui/panel-shell.js?v=f97ccdcb';
 import { hotkeySections, hotkeyText } from '../public/js/client-hotkeys.js?v=95bea95e';
 

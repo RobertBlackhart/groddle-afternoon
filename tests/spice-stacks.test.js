@@ -24,7 +24,7 @@ import { resetSpiceStacksForTest, sharedSpiceStacks, spiceStacksFeature } from '
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=3dd2317b';
 import { PARTY_SPACES } from '../public/js/party-spaces.js?v=b3a31fcf';
 import { SPICE_CLASSES } from '../public/js/pack-slots-data.js?v=378c801d';
-import { createDroppedItemState, dropInventoryStack, listDroppedStacks, pickupDroppedStack } from '../public/js/world-items.js?v=a70209f5';
+import { createDroppedItemState, dropInventoryStack, listDroppedStacks, pickupDroppedStack } from '../public/js/world-items.js?v=b4448608';
 import { isStandable, platformYAt, platformsScreen, streetWidth, streetHeight } from '../public/js/street-model.js?v=dd61bc83';
 import { spiceStacksData } from '../tools/build-realtime-spice-stacks.mjs';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';

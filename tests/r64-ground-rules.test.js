@@ -21,7 +21,7 @@ import { join } from 'node:path';
 
 import { GROUND_RULE_TEXT, RARE_ITEM_CLASSES, groundPickupRule, isGreetingStreet, rarePickupRule } from '../public/js/ground-rules.js?v=6af94089';
 import { groundRulesFeature } from '../public/js/features/ground-rules-feature.js?v=cfec7ba9';
-import { HOME_MACHINE_TEXT, PART_DROP_RADIUS, partDropMachine } from '../public/js/home-machines.js?v=66bec9c3';
+import { HOME_MACHINE_TEXT, PART_DROP_RADIUS, partDropMachine } from '../public/js/home-machines.js?v=01303943';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=r64rare';
 import { RULES, dropPickupReport, GSJS_ITEMS } from '../tools/items/drop-pickup-rules.mjs';
@@ -246,7 +246,7 @@ describe('the seven smaller rules', () => {
     assert.match(races, /if \(classTsid !== 'pig_bait'\) return null;\n\s+const tsid = engine\?\.streetTsid;\n\s+return isRaceSceneTsid\(tsid\) \|\| tsid === HOG_HAUL_STREET_ID \? GROUND_RULE_TEXT\.pigBait : null;/);
     const seasons = readFileSync(join(GAME_DIR, 'public/js/features/seasons-feature.js'), 'utf8');
     assert.match(seasons, /if \(classTsid === 'glitchmas_cracker' && cracker\) return SOURCE_LINES\.crackerNoDrop;/);
-    const { SOURCE_LINES } = await import('../public/js/seasons.js?v=4b3efa31');
+    const { SOURCE_LINES } = await import('../public/js/seasons.js?v=400c1b61');
     assert.equal(SOURCE_LINES.crackerNoDrop, 'You have to stop pulling the Glitchmas Cracker before you can drop it.');
   });
 
