@@ -45,7 +45,6 @@ export const ONE_CLICK_VERBS = Object.freeze({ npc_mailbox: 'view_inbox' });
  */
 export const GLITCH_ONE_CLICK = Object.freeze({
   bag_furniture_cabinet: Object.freeze({ verb: 'cabinet_open', glitch: 'open' }),
-  bag_furniture_refrigerator: Object.freeze({ verb: 'cabinet_open', glitch: 'open' }),
   bag_furniture_smallcabinet: Object.freeze({ verb: 'cabinet_open', glitch: 'open' }),
   bag_furniture_wallcabinet: Object.freeze({ verb: 'cabinet_open', glitch: 'open' }),
   clickable_broadcaster: Object.freeze({ verb: 'click_broadcast', glitch: 'click_broadcast' }),
@@ -57,6 +56,11 @@ export const GLITCH_ONE_CLICK = Object.freeze({
   pile_of_currants: Object.freeze({ verb: 'pile_collect', glitch: 'collect' }),
   wall_button: Object.freeze({ verb: 'press', glitch: 'press' }),
   wall_switch: Object.freeze({ verb: 'press', glitch: 'press' }),
+});
+
+/** Remake's own one-click storage items (kept separate from GLITCH_ONE_CLICK so G661 parity stays exact). */
+export const OWN_ONE_CLICK = Object.freeze({
+  bag_furniture_refrigerator: Object.freeze({ verb: 'cabinet_open' }),
 });
 
 /**
@@ -125,7 +129,8 @@ export function oneClickVerbId(thing) {
   if (Object.prototype.hasOwnProperty.call(ONE_CLICK_VERBS, cls)) return ONE_CLICK_VERBS[cls];
   if (isOneClickDoor(thing)) return GLITCH_ONE_CLICK_DOORS[cls];
   const item = oneClickItem(thing);
-  return Object.prototype.hasOwnProperty.call(GLITCH_ONE_CLICK, item) ? GLITCH_ONE_CLICK[item].verb : '';
+  if (Object.prototype.hasOwnProperty.call(GLITCH_ONE_CLICK, item)) return GLITCH_ONE_CLICK[item].verb;
+  return Object.prototype.hasOwnProperty.call(OWN_ONE_CLICK, item) ? OWN_ONE_CLICK[item].verb : '';
 }
 
 /** PURE: does a left click on `thing` act at once (no menu)? */
@@ -143,7 +148,9 @@ export function isOneClick(thing) {
 export function oneClickChoice(thing, verbs = []) {
   const item = oneClickItem(thing);
   const door = isOneClickDoor(thing) ? { verb: GLITCH_ONE_CLICK_DOORS[thing.classId] } : null;
-  const entry = door || (Object.prototype.hasOwnProperty.call(GLITCH_ONE_CLICK, item) ? GLITCH_ONE_CLICK[item] : null);
+  const entry = door
+    || (Object.prototype.hasOwnProperty.call(GLITCH_ONE_CLICK, item) ? GLITCH_ONE_CLICK[item] : null)
+    || (Object.prototype.hasOwnProperty.call(OWN_ONE_CLICK, item) ? OWN_ONE_CLICK[item] : null);
   if (!entry) return null;
   if (entry.visitorsOnly && thing?.state?.owner) return { kind: 'menu' };
   const list = typeof verbs === 'function' ? verbs() : verbs;

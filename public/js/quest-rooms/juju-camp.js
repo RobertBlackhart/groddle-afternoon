@@ -47,7 +47,7 @@ import { JUJU_CAMP_FILES } from '../juju-camp-art.js?v=4aa81c05';
 import { standOnFeet } from '../sprite-feet.js?v=9e428fa4';
 import { roomMemoryKey } from '../quest-instance.js?v=4b4a6ed7';
 import { copyTags, setCopyTag } from '../tools.js?v=a93cc3f0';
-import { sceneAnim } from '../deco-anim.js?v=1fb115f6';
+import { sceneAnim } from '../deco-anim.js?v=03716e15';
 
 const Q1 = 'help_juju_bandits';
 const Q2 = 'help_juju_bandits_2';

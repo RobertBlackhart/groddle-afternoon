@@ -165,36 +165,49 @@
   /* black */
   --c-black: #000000;
   /* cream */
+  --c-cream-99c: #fffdf8;
   --c-cream-99: #fffdf7;
+  --c-cream-99d: #fffaf0;
   --c-cream-99b: #fffbe8;
+  --c-cream-98: #fff8ee;
+  --c-cream-98b: #fff8e6;
+  --c-cream-97b: #fbf5ea;
   --c-cream-97: #fff3d4;
   --c-cream-96c: #fff1d6;
   --c-cream-96: #f5f1e8;
   --c-cream-96b: #f8f0dc;
+  --c-cream-94: #f4e9d6;
+  --c-cream-93b: #f2e8d6;
   --c-cream-93: #efe7da;
   --c-cream-91: #efe1c4;
   /* sand */
   --c-sand-90: #e4ddd0;
+  --c-sand-90b: #eadcc4;
   --c-sand-89: #e4d9c4;
+  --c-sand-87: #e2d2b4;
   --c-sand-86: #d8cfb6;
   --c-sand-85: #d0cdc6;
+  --c-sand-85b: #d6cbbe;
   --c-sand-83: #cfc6b5;
   --c-sand-80: #c5bdaa;
   --c-sand-75: #b7ab98;
   --c-sand-73: #a9a9a5;
   --c-sand-73b: #aaa69d;
+  --c-sand-61: #aaa78e;
   --c-sand-70: #a99f88;
-  --c-sand-61: #aaa78e; /* StreetUpgradeView street_upgrade_bg */
   --c-sand-67b: #9f967d;
   --c-sand-67: #9a948a;
   --c-sand-63: #8d8781;
   --c-sand-60: #8a7f6b;
   --c-sand-56: #7a7264;
+  --c-sand-54: #7d6a58;
   --c-sand-53: #7a6a55;
   --c-sand-51b: #6d6555;
   --c-sand-51: #6b6460;
   --c-sand-48: #6a5a45;
   --c-sand-47: #645a4e;
+  --c-chat-name-5: #6c5745;
+  --c-sand-46b: #6a5442;
   --c-sand-46: #6b5344;
   --c-sand-44: #5a5248;
   --c-sand-44b: #5b5038;
@@ -207,11 +220,16 @@
   --c-sand-30: #3b2a20;
   --c-sand-28: #2b2a22;
   --c-sand-28b: #322612;
+  --c-sand-28c: #33241a;
+  --c-sand-26: #2b2418;
   --c-sand-25: #251f1c;
   --c-sand-24: #281e14;
+  --c-sand-22: #1e1a16;
   --c-sand-21: #1e1612;
+  --c-sand-19: #1b1202;
   --c-sand-16: #150a05;
   /* umber */
+  --c-chat-name-2: #806e29;
   --c-umber-54: #8a6a00;
   --c-umber-53b: #8a6536;
   --c-umber-53: #8a6420;
@@ -235,6 +253,7 @@
   --c-brown-55: #866b4f;
   --c-brown-55b: #9b5f43;
   --c-brown-53: #a0522d;
+  --c-brown-53b: #9a5800;
   --c-brown-49b: #8d4e24;
   --c-brown-49: #8a4f12;
   --c-brown-48: #8a4b2f;
@@ -242,8 +261,10 @@
   --c-brown-46b: #8a3d12;
   --c-brown-46: #7a4a12;
   --c-brown-44: #664d37;
+  --c-brown-44c: #7a4300;
   --c-brown-44b: #7a4100;
   --c-brown-43: #70441f;
+  --c-brown-42b: #6b4510;
   --c-brown-42: #6b4027;
   --c-brown-40: #604027;
   --c-brown-36: #513722;
@@ -255,11 +276,15 @@
   --c-orange-81: #e0b9a2;
   --c-orange-76: #f09a55;
   --c-orange-74: #ef8f37;
+  --c-orange-71c: #e8862a;
   --c-orange-71b: #e08a1e;
   --c-orange-71: #d98c50;
   --c-orange-69: #d08a2a;
   --c-orange-68: #e07a3d;
+  --c-orange-67: #f1600e;
+  --c-orange-66: #d57607;
   --c-orange-62: #b8742f;
+  --c-orange-61: #b0734b;
   --c-orange-59: #b8671b;
   --c-orange-58: #a96826;
   --c-orange-57: #b85a24;
@@ -299,7 +324,9 @@
   --c-gold-80b: #d4b896;
   --c-gold-79b: #e0b55c;
   --c-gold-79: #e0b443;
+  --c-gold-79c: #cdb792;
   --c-gold-78: #c9b48a;
+  --c-gold-77c: #f2a31b;
   --c-gold-77: #e0a84a;
   --c-gold-77b: #c9b25d;
   --c-gold-76: #e1a63f;
@@ -318,6 +345,8 @@
   --c-gold-69b: #b8956a;
   --c-gold-69: #a99a72;
   --c-gold-65: #b8860b;
+  --c-gold-65b: #ba8408;
+  --c-gold-65c: #b18904;
   --c-gold-64: #a18768;
   --c-gold-63: #9a8860;
   --c-gold-63b: #a88430;
@@ -337,6 +366,9 @@
   --c-yellow-93: #f0f258;
   --c-yellow-91: #f3e46a;
   --c-yellow-90: #f5e050;
+  --c-yellow-65: #a08f04;
+  --c-yellow-64b: #939248;
+  --c-yellow-64: #879606;
   /* lime */
   --c-lime-92: #d7ecc5;
   --c-lime-91: #d7ed79;
@@ -366,6 +398,8 @@
   --c-lime-67: #6aaa3a;
   --c-lime-66: #8a9a58;
   --c-lime-64: #6f9e3b;
+  --c-lime-63b: #6b9c1b;
+  --c-lime-63c: #5f9e22;
   --c-lime-63: #7c9440;
   --c-lime-61: #5f9431;
   --c-lime-60b: #6f8b44;
@@ -373,6 +407,7 @@
   --c-lime-58b: #5f8a1d;
   --c-lime-58: #648450;
   --c-lime-54: #4f7d22;
+  --c-chat-name-0: #5c7827;
   --c-lime-51b: #586f3d;
   --c-lime-51: #5b6b4e;
   --c-lime-49: #4c6b2e;
@@ -397,12 +432,15 @@
   --c-sage-36: #23443a;
   --c-sage-35: #33402d;
   --c-sage-30: #233329;
+  --c-sage-27b: #1f2a22;
   --c-sage-27: #1f2a19;
   --c-sage-26: #18271e;
   --c-sage-23: #142210;
   /* green */
+  --c-green-87: #7af0ba;
   --c-green-83: #8fe08a;
   --c-green-83b: #a7d6b0;
+  --c-green-82: #5be3a4;
   --c-green-79: #7dcea0;
   --c-green-78: #7fd06a;
   --c-green-75: #7fc370;
@@ -410,7 +448,10 @@
   --c-green-67: #5eaa62;
   --c-green-67b: #769e8f;
   --c-green-66: #4aaa5a;
+  --c-green-66b: #3fa96b;
+  --c-green-64: #4fa23a;
   --c-green-63: #5a9e3e;
+  --c-green-63d: #29a07d;
   --c-green-63b: #679a4c;
   --c-green-62: #3d9a5f;
   --c-green-61: #4f9a2a;
@@ -424,6 +465,7 @@
   --c-green-51: #39752e;
   --c-green-48: #3d6b32;
   --c-green-48b: #2f6d13;
+  --c-green-47b: #276b2c;
   --c-green-47: #2f6a24;
   --c-green-46: #48623d;
   --c-green-43: #3d5a32;
@@ -435,7 +477,9 @@
   --c-teal-83: #86d6df;
   /* sky */
   --c-sky-93: #bff3ff;
+  --c-sky-90: #9beeff;
   --c-sky-88: #b3deef;
+  --c-sky-87: #7ae8ff;
   --c-sky-84: #9fd1ee;
   --c-sky-81: #6fd0ef;
   --c-sky-80: #8ec8e8;
@@ -449,12 +493,13 @@
   --c-sky-65: #4c9bc0;
   --c-sky-65b: #519ab2;
   --c-sky-64: #5c96a3;
+  --c-sky-64b: #349ba9;
   --c-sky-61: #3f8ea6;
   --c-sky-57: #3a7ea8;
   --c-sky-56b: #397e98;
   --c-sky-56: #477a98;
   --c-sky-55: #477b8e;
-  --c-sky-55b: #2e7f8c; /* NewDayView new_day_gained, from players' snaps */
+  --c-sky-55b: #2e7f8c;
   --c-sky-54: #027b94;
   --c-sky-52: #3f6f8a;
   --c-sky-50: #2b6a8e;
@@ -466,28 +511,43 @@
   --c-sky-34: #1e3c50;
   --c-sky-31: #163447;
   /* blue */
+  --c-blue-90: #cfe0ff;
+  --c-blue-87: #add9ff;
+  --c-blue-84: #9ad0ff;
+  --c-blue-81: #8cc8ff;
   --c-blue-79: #a0bed7;
+  --c-blue-76: #6ab5ff;
+  --c-blue-75: #82b0eb;
   --c-blue-74: #50b4ff;
+  --c-blue-72: #8ea5c7;
   --c-blue-71: #64aadc;
+  --c-blue-70: #4aa3ff;
   --c-blue-63: #4a90c8;
+  --c-blue-61: #3e86d6;
   --c-blue-58: #3f7fbf;
+  --c-blue-57: #1f6feb;
   --c-blue-56b: #5a7894;
   --c-blue-56: #64739a;
+  --c-chat-name-4: #34739f;
   --c-blue-53: #2f6db4;
   --c-blue-51: #3a6a9a;
   --c-blue-48: #4c5c84;
   --c-blue-47: #335b8c;
+  --c-blue-46: #1a5896;
+  --c-chat-name-1: #344b9f;
   --c-blue-44: #19587e;
   --c-blue-43: #1a4a9c;
   --c-blue-41: #274b79;
   /* slate */
   --c-slate-98: #edfafd;
+  --c-slate-96: #eaf2ff;
   --c-slate-93b: #d3eefc;
   --c-slate-93: #dfe9ee;
   --c-slate-91: #c5e7f0;
   --c-slate-90: #c8e3f6;
   --c-slate-87: #c8d7df;
   --c-slate-83: #b7c9d4;
+  --c-slate-82: #b5c5dd;
   --c-slate-79: #b2bfc0;
   --c-slate-78: #a8bcc9;
   --c-slate-76: #a0b4c8;
@@ -510,11 +570,13 @@
   --c-navy-40: #3d494f;
   --c-navy-38b: #2f3f75;
   --c-navy-38: #284655;
+  --c-navy-37: #2c415e;
   --c-navy-36: #3b3b4a;
   --c-navy-35: #173d59;
   --c-navy-34c: #303b3d;
   --c-navy-34: #26375e;
   --c-navy-34b: #2b3a44;
+  --c-navy-32: #233349;
   --c-navy-30: #24303a;
   --c-navy-30b: #0a314d;
   --c-navy-29: #20294d;
@@ -523,6 +585,7 @@
   --c-navy-23b: #0f1a41;
   --c-navy-23: #141e28;
   --c-navy-20: #0a181d;
+  --c-navy-20b: #0e1622;
   --c-navy-16: #0c0a1e;
   --c-navy-15: #0a0a14;
   /* violet */
@@ -535,6 +598,7 @@
   --c-violet-75b: #c49aeb;
   --c-violet-75: #b9a3d6;
   --c-violet-73: #b79ad6;
+  --c-violet-71: #b286ff;
   --c-violet-68: #a98bc1;
   --c-violet-65: #a778d0;
   --c-violet-64: #8c6eff;
@@ -546,6 +610,7 @@
   --c-violet-55: #7a6a8c;
   --c-violet-55c: #7d6792;
   --c-violet-55b: #7a64a3;
+  --c-violet-55d: #7e57c2;
   --c-violet-54: #7a4bd6;
   --c-violet-54b: #6d6a87;
   --c-violet-53: #7c5b9f;
@@ -553,18 +618,24 @@
   --c-violet-52: #7653a6;
   --c-violet-50b: #705883;
   --c-violet-50: #74508e;
+  --c-violet-50c: #6b45b8;
+  --c-violet-49: #6b4c9e;
   --c-violet-48c: #5d5a7a;
   --c-violet-48: #70459d;
   --c-violet-48b: #5640c4;
   --c-violet-46: #623da0;
   --c-violet-45: #5b4f6b;
   --c-violet-44: #5c4578;
+  --c-violet-43c: #5a3e89;
   --c-violet-43: #484782;
+  --c-chat-name-3: #55349f;
   --c-violet-43b: #563e86;
   --c-violet-42: #4d4676;
   --c-violet-42b: #5a3d7a;
   --c-violet-40: #573a6d;
+  --c-violet-40b: #4d2f8f;
   --c-violet-39: #4f3b66;
+  --c-violet-39b: #4a2894;
   --c-violet-38: #40367a;
   --c-violet-36: #4b2f63;
   --c-violet-31: #3a2651;
@@ -593,9 +664,11 @@
   --c-plum-33: #3f2c48;
   --c-plum-30: #40223b;
   /* mauve */
+  --c-mauve-96: #ffeded;
   --c-mauve-95: #f1ecf5;
   --c-mauve-94: #f7e3ff;
   --c-mauve-94b: #ffe3e1;
+  --c-mauve-94c: #eee6f8;
   --c-mauve-93: #efe4f6;
   --c-mauve-92: #f3e0dc;
   --c-mauve-89: #e1d5f2;
@@ -606,15 +679,18 @@
   --c-mauve-61: #8d7f87;
   --c-mauve-60: #8d7a74;
   --c-mauve-57: #81737f;
+  --c-mauve-56: #7a6f87;
   --c-mauve-53: #756878;
   --c-mauve-49: #665c6d;
   --c-mauve-46: #5d5662;
   --c-mauve-44: #5c4e61;
+  --c-mauve-43: #644849;
   --c-mauve-40: #4a4450;
   --c-mauve-39: #4e4055;
   --c-mauve-36: #46384c;
   --c-mauve-33: #3a3340;
   --c-mauve-29: #2b2a33;
+  --c-mauve-27: #2b2333;
   --c-mauve-25: #2a1a2f;
   --c-mauve-23: #201828;
   --c-mauve-22: #1c191f;
@@ -635,8 +711,11 @@
   --c-red-65: #cf714f;
   --c-red-63b: #c96a5e;
   --c-red-63: #b97465;
+  --c-red-62b: #e4491a;
   --c-red-62: #d9534f;
+  --c-red-61b: #e0483c;
   --c-red-61: #ee2222;
+  --c-red-60: #d64545;
   --c-red-59: #c8553d;
   --c-red-58: #c74f47;
   --c-red-58b: #cc4433;
@@ -646,12 +725,15 @@
   --c-red-55b: #c62f35;
   --c-red-54b: #a2584a;
   --c-red-54: #c0392b;
+  --c-red-54c: #cb202e;
+  --c-red-53e: #bf3127;
   --c-red-53b: #9e553c;
   --c-red-53d: #cc0000;
   --c-red-53: #a64a4a;
   --c-red-53c: #a34e3c;
   --c-red-52b: #b5361c;
   --c-red-52: #b0382f;
+  --c-red-51: #b52626;
   --c-red-50b: #a33a31;
   --c-red-50: #a33b22;
   --c-red-49: #b21f00;
@@ -662,55 +744,8 @@
   --c-red-43: #7a3a2c;
   --c-red-41: #7c2b25;
   --c-red-41b: #8a1010;
+  --c-red-38: #7a1414;
   --c-red-37: #5a3326;
-  /* warm paper (phase 2: the HUD mock's Warm paper direction) */
-  --c-cream-99c: #fffdf8;
-  --c-cream-98: #fff8ee;
-  --c-cream-97b: #fbf5ea;
-  --c-cream-94: #f4e9d6;
-  --c-cream-93b: #f2e8d6;
-  --c-sand-90b: #eadcc4;
-  --c-sand-87: #e2d2b4;
-  --c-sand-85b: #d6cbbe;
-  --c-gold-79c: #cdb792;
-  --c-gold-77c: #f2a31b;
-  --c-orange-71c: #e8862a;
-  --c-sand-54: #7d6a58;
-  --c-sand-46b: #6a5442;
-  --c-brown-53b: #9a5800;
-  --c-brown-44c: #7a4300;
-  --c-sand-28c: #33241a;
-  --c-sand-22: #1e1a16;
-  --c-violet-55d: #7e57c2;
-  --c-violet-49: #6b4c9e;
-  --c-violet-43c: #5a3e89;
-  --c-mauve-94c: #eee6f8;
-  --c-green-64: #4fa23a;
-  --c-green-47b: #276b2c;
-  --c-red-61b: #e0483c;
-  --c-red-53e: #bf3127;
-  --c-blue-61: #3e86d6;
-  --c-blue-57: #1f6feb;
-  --c-red-54c: #cb202e;
-  --c-red-62b: #e4491a;
-  --c-orange-67: #f1600e;
-  --c-orange-66: #d57607;
-  --c-gold-65b: #ba8408;
-  --c-gold-65c: #b18904;
-  --c-yellow-65: #a08f04;
-  --c-yellow-64: #879606;
-  --c-lime-63b: #6b9c1b;
-  --c-lime-63c: #5f9e22;
-  --c-sky-64b: #349ba9;
-  --c-green-63d: #29a07d;
-  --c-yellow-64b: #939248;
-  --c-orange-61: #b0734b;
-  --c-mauve-43: #644849;
-  /* the world's hover label (js/world-tip.js, #898): game.js makePromptChip's colours, kept exact */
-  --c-sage-27b: #1f2a22;
-  --c-cream-99d: #fffaf0;
-  --c-cream-98b: #fff8e6;
-  --c-sand-26: #2b2418;
   /* palette:end */
 
   /* Surfaces */
@@ -5914,7 +5949,7 @@ html[data-street-cards] .quest-dialogue { visibility: hidden; }
     height: 28px;
     padding: 2px 6px 2px 4px;
     gap: 4px;
-    font-size: 11px;
+    font-size: var(--fs-xs);
     white-space: nowrap;
   }
   .buff-strip .buff-chip img {

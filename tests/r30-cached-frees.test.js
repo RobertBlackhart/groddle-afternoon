@@ -45,6 +45,7 @@ const ALLOW = {
   'js/render-probe.js': [2, 'RenderTextures made for one readback'],
   'js/features/interrogation-room-feature.js': [1, 'only views marked _ownTexture (painted for the room)'],
   'js/features/birthday-party-feature.js': [1, "only views marked _ownTexture: the party room's darkness, a canvas the feature painted (cached art is destroyed without its source)"],
+  'js/features/tester-lab-feature.js': [1, "only views marked _ownTexture: the lab's darkness sprite, a canvas the feature painted (cached art is destroyed without its source)"],
   'js/features/neighbours-mp-feature.js': [1, "a box drawn on a canvas of the feature's own"],
   'js/home-night.js': [1, "homes at night: the room's light map, a canvas the module painted, freed when the room's size changes"],
   'js/features/spirit-loneliness-feature.js': [1, 'a canvas texture the feature painted'],

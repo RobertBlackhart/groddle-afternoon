@@ -60,6 +60,6 @@ describe('pack card verbs and busy()', () => {
     assert.equal(closedMenu, 1);
     assert.equal(chooserClosed, 'pack');
     const render = fn('renderPackPopover');
-    assert.match(render, /if \(pop\.hidden\) closeWorldMenusForPack\(\);\n\s+pop\.hidden = false;/);
+    assert.match(render, /const opening = pop\.hidden;\n\s+if \(opening\) closeWorldMenusForPack\(\);\n\s+pop\.hidden = false;/);
   });
 });

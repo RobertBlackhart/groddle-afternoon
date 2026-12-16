@@ -1440,7 +1440,23 @@
     "climb_lab_summit_cairn",
     "climb_lab_summit_flag",
     "climb_lab_harness_worn",
-    "climb_lab_chalkbag_worn"
+    "climb_lab_chalkbag_worn",
+    "refrigerator_retro_mint",
+    "refrigerator_icon",
+    "refrigerator_cottage_cream",
+    "refrigerator_wooden_oak",
+    "refrigerator_bottletree",
+    "refrigerator_brass_pipe",
+    "hall_vault_guild_closed",
+    "hall_vault_guild_open",
+    "hall_vault_timber_closed",
+    "hall_vault_timber_open",
+    "hall_vault_copper_closed",
+    "hall_vault_copper_open",
+    "hall_vault_stone_closed",
+    "hall_vault_stone_open",
+    "hall_vault_gilded_closed",
+    "hall_vault_gilded_open"
    ],
    "rulingHints": [
     "Austin 2026-12-09: art job 21 accepted, the plain Painting's 51 x 70 portrait redrawn (tools/swf-bitmaps REPLACE); the frame, mat and shine stay Tiny Speck's"
@@ -2690,7 +2706,7 @@
   },
   {
    "id": "ours-chat-input",
-   "title": "chat-input: start and \"\u2026\". OUR OWN number, not the original's.",
+   "title": "chat-input: start and \"…\". OUR OWN number, not the original's.",
    "kind": "behaviour",
    "status": "proposed",
    "where": [
@@ -3086,7 +3102,7 @@
   },
   {
    "id": "ours-heli-kitties",
-   "title": "heli-kitties: export const KITTY_GRAVITY = 380; // px/s\u00b2: a soft, rotor-assisted arc (the server's physics constant is not in GSJS)",
+   "title": "heli-kitties: export const KITTY_GRAVITY = 380; // px/s²: a soft, rotor-assisted arc (the server's physics constant is not in GSJS)",
    "kind": "behaviour",
    "status": "proposed",
    "where": [
@@ -5975,7 +5991,7 @@
     }
    ],
    "why": "#562 asked for one icon and colour per stat; Glitch's bar and its speech-bubble slugs drew each stat differently (a bolt by the gauge, a battery in the bubble). Ours are flat vectors in our palette; the classic skin keeps Tiny Speck's slug art. #699 asked to go back to Tiny Speck's art.",
-   "ruling": "Austin 2026-11-25 (#699, G1308): keep ours; currant gains the \u20b5 strokes",
+   "ruling": "Austin 2026-11-25 (#699, G1308): keep ours; currant gains the ₵ strokes",
    "compare": "stat-icons",
    "rows": [
     "G1308"
@@ -7021,7 +7037,7 @@
   },
   {
    "id": "enter-walk-past-chip",
-   "title": "The walk-past chips: a key chip over the nearest thing in reach naming it, or \"choose from N\" with several, and the signpost and ladder chips (\"Enter \u00b7 Choose a road\", \"\u2191 climb\"), shown as you walk past (phones only since #669 and G1310)",
+   "title": "The walk-past chips: a key chip over the nearest thing in reach naming it, or \"choose from N\" with several, and the signpost and ladder chips (\"Enter · Choose a road\", \"↑ climb\"), shown as you walk past (phones only since #669 and G1310)",
    "kind": "UI",
    "status": "kept",
    "where": [
@@ -7189,7 +7205,7 @@
     {
      "id": "furniture_house_radio",
      "def": "public/js/house-radio.js#HOUSE_RADIO_DECOR",
-     "how": "Bought from your Vine Radio for {price} currants, once you have it (the reward for the crabs\u2019 quest, Tunes for Crabs). More for {price} currants each, as many as you like, one standing in each place: each waits with your furniture until you place it in Decorate.",
+     "how": "Bought from your Vine Radio for {price} currants, once you have it (the reward for the crabs’ quest, Tunes for Crabs). More for {price} currants each, as many as you like, one standing in each place: each waits with your furniture until you place it in Decorate.",
      "price": "public/js/house-radio.js#HOUSE_RADIO_PRICE"
     }
    ]
@@ -8865,7 +8881,7 @@
   },
   {
    "id": "phantom-card-regions",
-   "title": "Notice the Unnoticeable's quest card says how many cold spots are left in each region (\"Cold spots: 2 in Chakra Phool \u00b7 1 in Bortola\")",
+   "title": "Notice the Unnoticeable's quest card says how many cold spots are left in each region (\"Cold spots: 2 in Chakra Phool · 1 in Bortola\")",
    "kind": "UI",
    "status": "kept",
    "where": [
@@ -8884,7 +8900,7 @@
   },
   {
    "id": "bean-regions-card",
-   "title": "The Unbearable Lightness of Bean's quest card names the regions already planted (\"Done: Groddle Meadow \u00b7 Bortola\") and where each Seasoned Bean grows",
+   "title": "The Unbearable Lightness of Bean's quest card names the regions already planted (\"Done: Groddle Meadow · Bortola\") and where each Seasoned Bean grows",
    "kind": "UI",
    "status": "kept",
    "where": [
@@ -9996,7 +10012,7 @@
   },
   {
    "id": "subway-ticket-buttons",
-   "title": "Ticket buttons \"Red Line (50\u20a1)\" and \"Blue Line (50\u20a1)\" in their line's colour, with a small ticket",
+   "title": "Ticket buttons \"Red Line (50₡)\" and \"Blue Line (50₡)\" in their line's colour, with a small ticket",
    "kind": "UI",
    "status": "kept",
    "where": [
@@ -12145,7 +12161,7 @@
      "symbol": ".enter-chooser-lock, .is-nothing-open"
     }
    ],
-   "why": "Glitch's disambiguator (glitch-client InteractionMenu.as buildTargetItemCUIs 474-610, updateAfterCUIFocus 1957-2003) showed each thing's icon and, under the title, only the focused thing's name: which of a crowd's verbs could be done was seen only by opening each menu. Austin 2026-12-05: \"When dealing with a bunch of things all at once, it would be helpful to see which have locked actions on the selector screen ... Maybe a lock with a fraction. Like <lock icon> 3/4 could mean this pig only has 1 valid action.\" Ours: in the Modern interface each tile whose menu has a locked verb carries the verb menu's lock and locked/total in its top-right corner; a thing with nothing open is dimmed (still chosen, its menu says why); the line under the title reads \"Piggy Hammurabi \u00b7 Talk to is open \u00b7 Pet, Nibble and Give a cubimal to are locked\" for the focused tile. The counts are the verb menu's own list (menuVerbsFor, a row locked when not enabled), read when the chooser opens. A signpost and a garden (tended plot by plot, no menu) carry none. The Classic interface keeps the 2012 client's chooser unchanged, as it reproduces the original.",
+   "why": "Glitch's disambiguator (glitch-client InteractionMenu.as buildTargetItemCUIs 474-610, updateAfterCUIFocus 1957-2003) showed each thing's icon and, under the title, only the focused thing's name: which of a crowd's verbs could be done was seen only by opening each menu. Austin 2026-12-05: \"When dealing with a bunch of things all at once, it would be helpful to see which have locked actions on the selector screen ... Maybe a lock with a fraction. Like <lock icon> 3/4 could mean this pig only has 1 valid action.\" Ours: in the Modern interface each tile whose menu has a locked verb carries the verb menu's lock and locked/total in its top-right corner; a thing with nothing open is dimmed (still chosen, its menu says why); the line under the title reads \"Piggy Hammurabi · Talk to is open · Pet, Nibble and Give a cubimal to are locked\" for the focused tile. The counts are the verb menu's own list (menuVerbsFor, a row locked when not enabled), read when the chooser opens. A signpost and a garden (tended plot by plot, no menu) carry none. The Classic interface keeps the 2012 client's chooser unchanged, as it reproduces the original.",
    "ruling": "Austin 2026-12-05: option A of the chooser mockup (a lock pill with locked/total, the dim, the line), Modern only.",
    "noCompare": "A small lock and a count on a tile in the game's own interface, and a line of words; Glitch's chooser had neither to show.",
    "rows": []
@@ -12231,7 +12247,7 @@
   },
   {
    "id": "vendor-buy-fills-slots",
-   "title": "A vendor's Buy button says how many pack slots the buy fills when it is more than one: \"Buy: 400 for 2,000\u20a1 \u00b7 fills 10 slots\"",
+   "title": "A vendor's Buy button says how many pack slots the buy fills when it is more than one: \"Buy: 400 for 2,000₡ · fills 10 slots\"",
    "kind": "UI",
    "status": "proposed",
    "where": [
@@ -12694,7 +12710,7 @@
      "symbol": "offerInRoom"
     }
    ],
-   "why": "#1051: Carry That Weight's Part I turns in on the dig street and Part II is offered in a dialog (juju-camp.js dig); a reload or a party trip that closed it left nothing in the log, and Grandma, Part II's only giver, is reached only by starting Part II. Glitch kept that offer on the server: help_juju_bandits onComplete_custom quests_offer('help_juju_bandits_2', true) startQuest()s it (players/inc_quests.js 578-640), so the record-when-offered half follows Glitch. Le Mis\u00e9rable II, Smuggle the Smuggler II and III and Gwendolyn's Task II and III were offered by an NPC inside the room (npc_quests.js offerQuests); in Glitch the instance lived on the server and a reload rejoined it, while the remake's rooms end on a reload, so those offers wait under Offered instead (and stay there after Not right now, the giver being in the room). The load-time repair is ours: Part I done, the next part nowhere in the log (and for Carry That Weight the Paperweight held) puts the offer back.",
+   "why": "#1051: Carry That Weight's Part I turns in on the dig street and Part II is offered in a dialog (juju-camp.js dig); a reload or a party trip that closed it left nothing in the log, and Grandma, Part II's only giver, is reached only by starting Part II. Glitch kept that offer on the server: help_juju_bandits onComplete_custom quests_offer('help_juju_bandits_2', true) startQuest()s it (players/inc_quests.js 578-640), so the record-when-offered half follows Glitch. Le Misérable II, Smuggle the Smuggler II and III and Gwendolyn's Task II and III were offered by an NPC inside the room (npc_quests.js offerQuests); in Glitch the instance lived on the server and a reload rejoined it, while the remake's rooms end on a reload, so those offers wait under Offered instead (and stay there after Not right now, the giver being in the room). The load-time repair is ours: Part I done, the next part nowhere in the log (and for Carry That Weight the Paperweight held) puts the offer back.",
    "rows": []
   },
   {
@@ -13090,10 +13106,10 @@
     {
      "id": "groddle_gazette",
      "def": "public/js/gazette.js#GAZETTE_ITEM",
-     "how": "Each Groddle day (four real hours) one copy of the day\u2019s paper blows onto one street of Groddle Forest, Groddle Meadow or Groddle Heights, the same street for everyone. Click it to pick it up: everyone can take one copy a day. On the treehouse streets, while you have no copy, the loading card names the region today\u2019s copy lies in.",
+     "how": "Each Groddle day (four real hours) one copy of the day’s paper blows onto one street of Groddle Forest, Groddle Meadow or Groddle Heights, the same street for everyone. Click it to pick it up: everyone can take one copy a day. On the treehouse streets, while you have no copy, the loading card names the region today’s copy lies in.",
      "use": [
-      "Buying a treehouse: a lot\u2019s For Sale board sells only to someone with a copy of the paper in their pack, from any day, and the purchase uses one up (your oldest).",
-      "Reading: open it from your pack for the treehouses for sale in Groddle Forest\u2019s treehouse quarters, and those sold today.",
+      "Buying a treehouse: a lot’s For Sale board sells only to someone with a copy of the paper in their pack, from any day, and the purchase uses one up (your oldest).",
+      "Reading: open it from your pack for the treehouses for sale in Groddle Forest’s treehouse quarters, and those sold today.",
       "Recycle a copy you no longer need: it leaves your pack and nothing comes back for it. While you hold no treehouse it asks first."
      ],
      "search": "newspaper paper news treehouse listing",
@@ -15696,6 +15712,56 @@
      "quest": "public/js/refrigerator.js#REFRIGERATOR_QUEST"
     }
    ]
+  },
+  {
+   "id": "old-cabinet-styles",
+   "title": "2011 old-house cabinet styles (#1333, I490): Change Style on any 2011 house cabinet to switch among the 13 surviving 2011 cabinet looks (7 free, 6 priced by tier)",
+   "kind": "feature",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/cabinet-styles.js",
+     "symbol": "OLD_CABINET_CLASSES, OLD_CABINET_UPGRADES, OLD_CABINET_STYLE_ROWS"
+    }
+   ],
+   "why": "Glitch only offered Upgrade / Change Style on the 2012 bag_furniture_cabinet, not on the 13 surviving 2011 old-house cabinet classes (Treehouse 3x6, OK 3x6, Barrel, etc.). Following js/trophy-case-styles.js, every 2011 cabinet can now switch among Tiny Speck's own 13 cabinet art files.",
+   "rows": []
+  },
+  {
+   "id": "tester-lab",
+   "title": "The Testers' Lab: a gated dark-room hangout for testers (> 25 report points) and administrators, with a 5-tier progression ladder, Blueprint Workbench unlocks, Prototype Teleporter, Coding Laptop, DO NOT PRESS low-gravity button, gs4 server rack, and per-tier keepsakes",
+   "kind": "feature",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/tester-lab.js",
+     "symbol": "TESTER_LAB_TSID, TESTER_TIERS, TESTER_LAB_KEEPSAKES, testerLabStreet"
+    },
+    {
+     "file": "public/js/features/tester-lab-feature.js",
+     "symbol": "testerLabFeature"
+    }
+   ],
+   "why": "Glitch had no in-game testers' lounge. Ours gives active bug reporters (> 25 report points) a permanent dark-room lab to preview prototypes, unlock hidden catalog styles, and claim non-tradeable tester keepsakes.",
+   "rows": []
+  },
+  {
+   "id": "host-event",
+   "title": "Host an Event (Testers' Lab Beta): host a custom party room (Party Hall, Staff Room, or classic Glitch party venue), decorate it in Prep mode, invite guests, and run solo practice with stand-in companions",
+   "kind": "feature",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/host-event.js",
+     "symbol": "EVENT_HALL_TSID, EVENT_STAFF_TSID, EVENT_STYLES, EVENT_PIECES, eventHallStreet, eventStaffStreet"
+    },
+    {
+     "file": "public/js/features/host-event-feature.js",
+     "symbol": "hostEventFeature"
+    }
+   ],
+   "why": "Glitch's Party Spaces had fixed layouts with no custom Prep-mode decorator or solo practice run with stand-in guests. Ours lets testers build and test live event rooms from the Prototype Teleporter.",
+   "rows": []
   }
  ]
 }

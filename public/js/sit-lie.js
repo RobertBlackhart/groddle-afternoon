@@ -32,7 +32,7 @@
  * Sit again (the menu's Sit row, /sit) faces the Glitch the other way on the same spot, no getting
  * up (turnedSeat); the seat keeps the new facing. Lying down and napping keep their way round.
  */
-import { FURNITURE_HOLDERS, furnitureDef, furnitureHolderOf, furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=a8779099';
+import { FURNITURE_HOLDERS, furnitureDef, furnitureHolderOf, furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=fbe0b69f';
 import { POSE_STATES } from './avatar-anims.js?v=ac225e19';
 import { DECO_SEATS } from './deco-seats.js?v=e0c4b37e';
 
@@ -190,15 +190,15 @@ export function lyingPose(pose) {
  * mirrored for a piece facing left (home-decor furniturePlatforms' maths, without its headroom
  * cut: a seat is never near the ceiling).
  */
-export function seatLines(row, x0 = 0) {
+export function seatLines(row, x0 = 0, y0 = 0) {
   const own = ownLines(row);
-  if (own) return own.map(([x1, y1, x2, y2]) => [x0 + x1, y1, x0 + x2, y2]);
+  if (own) return own.map(([x1, y1, x2, y2]) => [x0 + x1, y0 + y1, x0 + x2, y0 + y2]);
   const rows = seatRows(row?.classTsid, row?.upgradeId);
   if (!rows.length) return [];
   const s = pieceScale(row.classTsid, row.upgradeId);
   const dir = row.facingRight === false ? -1 : 1;
   const x = x0 + (Number(row.x) || 0);
-  const y = Number(row.y) || 0;
+  const y = y0 + (Number(row.y) || 0);
   const out = [];
   for (const [ax1, ay1, ax2, ay2] of rows) {
     let a = [x + dir * ax1 * s, y + ay1 * s];
@@ -262,10 +262,10 @@ export function lineYAt(lines, x) {
  * floor they came from); jumpY: the feet just over the seat line, for a jump straight out.
  * null when the piece has no line, the verb is not its, or a lier would not fit.
  */
-export function seatFor(row, verbId, { x0 = 0, fromX = 0, fromY = 0, facing: wantFacing } = {}) {
+export function seatFor(row, verbId, { x0 = 0, y0 = 0, fromX = 0, fromY = 0, facing: wantFacing } = {}) {
   const pose = poseFor(row?.classTsid, verbId);
   if (!pose) return null;
-  const lines = seatRun(seatLines(row, x0));
+  const lines = seatRun(seatLines(row, x0, y0));
   if (!lines.length) return null;
   const left = Math.min(...lines.map((l) => l[0]));
   const right = Math.max(...lines.map((l) => l[2]));

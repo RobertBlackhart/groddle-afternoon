@@ -104,7 +104,7 @@ describe('Apartment hallway ceiling lights and wall switch', () => {
     assert.ok(bulbs.every((b) => b.homeLight === null), 'all 5 bulb emitters cleared when off');
     assert.equal(onSpr.visible, false);
     assert.equal(offSpr.visible, true);
-    assert.ok(eng._sounds.includes('UI_CLICK'));
+    assert.ok(eng._sounds.includes('CLICK_SUCCESS'));
 
     // Flip switch back ON
     const vOn = towerFloorsFeature.verbsFor(sw);

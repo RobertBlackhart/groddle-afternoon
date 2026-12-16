@@ -77,7 +77,9 @@ describe('at your feet: the dragged stack\'s own Drop', () => {
   it('Drop has no rule against the air: it goes in at the feet and a stack obeying physics lands on the line under it (takeable.js 166-167)', () => {
     const drop = game.slice(game.indexOf('function dropPackItem('), game.indexOf('function dropPackBag('));
     assert.match(drop, /const \{ x, y, on \} = packDropPoint\(classTsid\);/);
-    assert.doesNotMatch(drop, /onGround|grounded|airborne|isJumping|jumping/);
+    // #1384 flushes midair avatar coordinates to realtime without blocking the drop.
+    const dropWithoutFlush = drop.replace(/[^\n]*realtimeFlushMove[^\n]*/g, '');
+    assert.doesNotMatch(dropWithoutFlush, /onGround|grounded|airborne|isJumping|jumping/);
     // #764 & #1140: always at the feet (pc.x, pc.y - 20); in the air obey_physics false stays, else lands on item-solid lines.
     const point = game.slice(game.indexOf('function packDropPoint('), game.indexOf('function dropPackItem('));
     assert.match(point, /const feet = Math\.round\(player\.y - 20\);/);

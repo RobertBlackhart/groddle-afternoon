@@ -46,6 +46,7 @@ import {
 } from '../clothing-sets.js?v=226e42a1';
 import { APPEARANCE_PRESETS } from '../character-builder.js?v=9ebd7d0d';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
+import { markOff } from '../ui/why-off.js?v=98613a13';
 
 export const CLOTHING_SETS_FEATURE_ID = 'clothing-sets';
 
@@ -64,7 +65,7 @@ const STYLE = `
 .clothing-sets-tabs { display: flex; gap: var(--sp-2); margin: 0 0 var(--sp-4); flex-wrap: wrap; }
 .clothing-sets-tab { margin: 0; padding: var(--sp-2) var(--sp-4); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-card); color: var(--text); font: inherit; font-size: var(--fs-xs); font-weight: 800; cursor: pointer; }
 .clothing-sets-tab:hover { border-color: var(--status-good); }
-.clothing-sets-tab[aria-selected="true"] { background: var(--status-good); border-color: var(--status-good); color: #fff; }
+.clothing-sets-tab[aria-selected="true"] { background: var(--status-good); border-color: var(--status-good); color: var(--text-inverse); }
 .clothing-sets-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .clothing-sets-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); flex-wrap: wrap; }
 .clothing-sets-title-wrap { display: flex; align-items: baseline; gap: var(--sp-3); }
@@ -84,13 +85,13 @@ const STYLE = `
 .clothing-set-wear:focus-visible, .clothing-set-btn:focus-visible, .clothing-sets-confirm button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .clothing-set-wear img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .clothing-set-wear.is-loading img { visibility: hidden; }
-.clothing-set-num { position: absolute; top: 5px; left: 5px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: var(--radius-pill); background: rgba(24, 29, 20, 0.78); color: #fff; font-size: 11px; font-weight: 800; line-height: 20px; text-align: center; pointer-events: none; }
-.clothing-set-badge { position: absolute; right: 5px; bottom: 5px; padding: 1px 6px; border-radius: var(--radius-pill); background: var(--status-good); color: #fff; font-size: 10px; font-weight: 800; line-height: 1.4; pointer-events: none; }
+.clothing-set-num { position: absolute; top: 5px; left: 5px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--c-grey-20) 78%, transparent); color: var(--text-inverse); font-size: var(--fs-xs); font-weight: 800; line-height: 20px; text-align: center; pointer-events: none; }
+.clothing-set-badge { position: absolute; right: 5px; bottom: 5px; padding: 1px 6px; border-radius: var(--radius-pill); background: var(--status-good); color: var(--text-inverse); font-size: var(--fs-2xs); font-weight: 800; line-height: 1.4; pointer-events: none; }
 .clothing-set-name { width: 100%; margin: 0; font-size: var(--fs-xs); font-weight: 800; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .clothing-set-rename-form { display: flex; flex-direction: column; gap: 4px; width: 100%; }
 .clothing-set-rename-input { width: 100%; box-sizing: border-box; padding: 3px 6px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface-card); color: var(--text); font: inherit; font-size: var(--fs-xs); text-align: center; }
 .clothing-set-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; width: 100%; }
-.clothing-set-btn { margin: 0; padding: 2px 7px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-card); color: var(--text); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; line-height: 1.35; }
+.clothing-set-btn { margin: 0; padding: 2px 7px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-card); color: var(--text); font: inherit; font-size: var(--fs-xs); font-weight: 700; cursor: pointer; line-height: 1.35; }
 .clothing-set-btn:hover:not(:disabled) { border-color: var(--status-good); }
 .clothing-set-btn:disabled { opacity: 0.4; cursor: default; }
 .clothing-set-btn.is-danger:hover:not(:disabled) { border-color: var(--c-red-55); color: var(--c-red-55); }
@@ -392,21 +393,29 @@ function render(engine) {
       if (n > 1) {
         const left = el('button', 'clothing-set-btn', '←');
         left.type = 'button';
-        left.disabled = i === 0;
         left.title = T.moveLeftTip;
+        markOff(left, i === 0 ? 'Already first' : '');
         left.setAttribute('aria-label', `${T.moveLeftTip}: ${label}`);
         if (isLooks) left.dataset.savedLookLeft = String(i);
         else left.dataset.clothingSetLeft = String(i);
-        left.addEventListener('click', () => (isLooks ? moveLookAt(engine, i, i - 1) : moveAt(engine, i, i - 1)));
+        left.addEventListener('click', () => {
+          if (i === 0) return;
+          if (isLooks) moveLookAt(engine, i, i - 1);
+          else moveAt(engine, i, i - 1);
+        });
 
         const right = el('button', 'clothing-set-btn', '→');
         right.type = 'button';
-        right.disabled = i === n - 1;
         right.title = T.moveRightTip;
+        markOff(right, i === n - 1 ? 'Already last' : '');
         right.setAttribute('aria-label', `${T.moveRightTip}: ${label}`);
         if (isLooks) right.dataset.savedLookRight = String(i);
         else right.dataset.clothingSetRight = String(i);
-        right.addEventListener('click', () => (isLooks ? moveLookAt(engine, i, i + 1) : moveAt(engine, i, i + 1)));
+        right.addEventListener('click', () => {
+          if (i === n - 1) return;
+          if (isLooks) moveLookAt(engine, i, i + 1);
+          else moveAt(engine, i, i + 1);
+        });
         actions.append(left, right);
       }
 

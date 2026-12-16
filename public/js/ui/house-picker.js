@@ -123,8 +123,8 @@ const CSS = `
 .house-picker .hp-note{margin:0;font-size:var(--fs-sm);color:var(--text-muted)}
 .house-picker .hp-lab-section{display:flex;flex-direction:column;gap:var(--sp-2);padding-top:var(--sp-2);border-top:1px solid var(--border)}
 .house-picker .hp-lab-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2)}
-.house-picker .hp-lab-head b{font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:.05em;color:#8a5d00}
-.house-picker .hp-lab-badge{font-size:var(--fs-2xs);font-weight:700;padding:1px 6px;border-radius:999px;background:#fff2cc;color:#7a5200;border:1px solid #e0be62}
+.house-picker .hp-lab-head b{font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:.05em;color:var(--c-umber-51)}
+.house-picker .hp-lab-badge{font-size:var(--fs-2xs);font-weight:700;padding:1px 6px;border-radius:999px;background:var(--c-cream-97);color:var(--c-umber-46);border:1px solid var(--c-gold-82)}
 .house-picker .hp-actions{display:flex;flex:none;justify-content:flex-end;gap:var(--sp-3)}
 .house-picker .hp-actions .hp-save{background:var(--accent);border-color:var(--accent);color:var(--text-inverse)}
 .house-picker .hp-actions button:disabled{opacity:.45;cursor:not-allowed}

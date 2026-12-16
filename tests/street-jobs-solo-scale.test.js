@@ -28,7 +28,7 @@ import {
 } from '../public/js/street-jobs.js?v=6cfeac34';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { PROJECTS_TEXT } from '../public/js/projects-tracker.js?v=59ce7f0c';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=f7ad3459';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=53a80f28';
 import { createToolConditionState } from '../public/js/tools.js?v=a93cc3f0';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
@@ -390,8 +390,14 @@ describe('online is untouched', () => {
       assert.match(awards.at(-1).steps.map((x) => x.text).join(' '), /Solo amounts are 1\/200 of the original multiplayer totals, and the phase rewards scale by the same 1\/200\./);
       // G890: the top contributor's line names the scaled share and chance.
       assert.match(awards.at(-1).steps.map((x) => x.text).join(' '), /As the top contributor you also earned the performance rewards, scaled the same way: 25% of a far-out project's, with a 25% chance at each drop\./);
-      // G802 (after G1073): phase 2's work rows wait behind its items, and still name their (eased) skill.
+      // #1310: right after phase 1 completes, phase 2's delay banner previews the upcoming asks with its timer.
       const phase2All = raw.classes[job.phases[1].classTsid].requirements;
+      const delayedTexts = globalThis.document.body.all().map((n) => n.textContent).filter(Boolean);
+      assert.ok(delayedTexts.some((t) => /opens in \d+ minute/.test(t)), 'delay banner short text shown while phase 2 delay is active');
+      assert.ok(delayedTexts.some((t) => /no skill needed|further out/.test(t)), 'a delayed work row still names its skill');
+      // Once the phase delay elapses, G802 (after G1073): phase 2's work rows wait behind its items, and still name their (eased) skill.
+      state.jobs[MULLAT].readyAt = 0;
+      projectApi.open(engine, MULLAT);
       const lockedTexts = globalThis.document.body.all().map((n) => n.textContent).filter(Boolean);
       assert.ok(lockedTexts.some((t) => t.includes('opens after the earlier steps')));
       assert.ok(lockedTexts.some((t) => /no skill needed|further out/.test(t)), 'a locked work row names its skill');

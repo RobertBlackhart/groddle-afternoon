@@ -20,14 +20,14 @@ import {
   rockItems,
   soilKeyMap,
   yardSoilInput,
-} from '../public/js/features/homes-feature.js?v=cb32c3e8';
+} from '../public/js/features/homes-feature.js?v=6e959c30';
 import { patchesFeature, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=a28a9bbd';
 import { WALLPAPER_MAPS } from '../public/js/home-wallpaper-art.js?v=a8b5d165';
 import { HOME_TEXTURE_CONFIGS } from '../public/js/homes-catalog.js?v=4c14cf75';
 import { SOIL_SPAWN_CAPS, canPlantBean } from '../public/js/patches.js?v=b2a7a50d';
 import { TOWER_PART_CHOICES, TOWER_STYLES, composeTower, towerBounds } from '../public/js/home-tower.js?v=28f3658f';
 import { MIN_GROUND_CLEARANCE, cameraTargetY, cameraWorldHeightForGround, yCamOffsetAnchor } from '../public/js/movement.js?v=e06f4800';
-import { INTERIOR } from '../public/js/home-decor.js?v=a8779099';
+import { INTERIOR } from '../public/js/home-decor.js?v=fbe0b69f';
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=c103372c';
 import { gardenLayout, gardenStyle } from '../public/js/garden-view.js?v=3b210982';
 import { listCultivationClasses } from '../public/js/home-cultivation.js?v=43b4b1aa';
@@ -340,6 +340,6 @@ describe('#117: garden beds stand on the field, not over the backdrop', () => {
     // The test's bed geometry is the one the yard uses.
     // itemGroundY: the yard's ground, or on the balcony the bed's own spot (BALCONY_BED spots' y).
     assert.match(feature, /engine\.spawnGarden\(\{\n\s+x: cultivationWorldX\(item, st\),\n\s+y: itemGroundY\(st, item\) \+ 2,/);
-    assert.match(feature, /function itemGroundY\(st, item\) \{\n\s+return isBalcony\(st\) \? balconySpotY\(item\?\.rx\) : yardGroundY\(st\);/);
+    assert.match(feature, /function itemGroundY\(st, item\) \{\n\s+if \(isBogCellar\(st\)\) return BOG_CELLAR_BED\.groundY;\n\s+if \(isBalcony\(st\)\) return balconySpotY\(item\?\.rx\);\n\s+return yardGroundY\(st\);/);
   });
 });

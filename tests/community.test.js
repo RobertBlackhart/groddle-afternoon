@@ -351,6 +351,8 @@ describe('who may read the kept chat (src/ChatHistory.php)', { skip: skipWithout
       '/groddle/v1/chat/channels/{key:global|help|trade|group-[1-9][0-9]{0,18}}/threads/{lid:[1-9][0-9]{0,18}}', '/groddle/v1/chat/channels/{key:global|help|trade|group-[1-9][0-9]{0,18}}/threads/{lid:[1-9][0-9]{0,18}}',
       '/groddle/v1/chat/channels/{key:global|help|trade|greeters|group-[1-9][0-9]{0,18}}/lines/{lid:[1-9][0-9]{0,18}}/edit', '/groddle/v1/chat/channels/{key:global|help|trade|greeters|group-[1-9][0-9]{0,18}}/lines/{lid:[1-9][0-9]{0,18}}/revisions',
       '/groddle/v1/chat/ims/{with:[1-9][0-9]{0,18}}/threads/{line:[1-9][0-9]{0,18}}',
+      '/groddle/v1/chat/ims/{with:[1-9][0-9]{0,18}}/lines/{line:[1-9][0-9]{0,18}}/edit',
+      '/groddle/v1/chat/ims/{with:[1-9][0-9]{0,18}}/lines/{line:[1-9][0-9]{0,18}}/revisions',
     ]);
     const signed = (p) => p.endsWith('/ingest') || p.endsWith('/chat/line') || p.endsWith('/chat/react-line') || p.endsWith('/chat/im-react-line');
     for (const [, path, access] of routes) assert.equal(access, signed(path) ? 'Public' : 'SignedIn', path);

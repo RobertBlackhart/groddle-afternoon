@@ -17,7 +17,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BOOK_WAIT, KEPT_TEXT, keptLine, setBookWait } from '../public/js/kept-with-you.js?v=62cbfd95';
 import { OWN_WORDS_NOT_TRADED, tradeRefusal, keptLine as tradeableKept } from '../public/js/tradeable.js?v=8c7f307d';
-import { mailAttachSlots, mailKeptLines } from '../public/js/mailbox.js?v=27d31a3a';
+import { mailAttachSlots, mailKeptLines } from '../public/js/mailbox.js?v=dd6a5ffb';
 import { giveReason } from '../public/js/gifts.js?v=98c5f671';
 import { untradeableReason } from '../public/js/trade.js?v=b746e57f';
 import { auctionable } from '../public/js/auctions.js?v=1b06b2df';

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cancelExpansion, cancelSharedExpansion, contributeItems, createTowerState, endExpansion, expansionRefund, startExpansion, TOWER_EXPANDER, TOWER_JOBS } from '../public/js/home-tower.js?v=28f3658f';
-import { cancelConfirmText, homeTowerFeature, towerApi } from '../public/js/features/home-tower-feature.js?v=4f13a92f';
+import { cancelConfirmText, homeTowerFeature, towerApi } from '../public/js/features/home-tower-feature.js?v=61f2a415';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

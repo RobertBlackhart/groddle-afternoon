@@ -12,10 +12,10 @@
  * QA: canvas data fireplaces (id:1 lit, id:0 out, ';').
  */
 
-import { furnitureSize } from '../home-decor.js?v=a8779099';
-import { pieceLabel } from '../furniture-upgrades.js?v=41690d17';
+import { furnitureSize } from '../home-decor.js?v=fbe0b69f';
+import { pieceLabel } from '../furniture-upgrades.js?v=daad7a72';
 import { FIREPLACE_TEXT as T, fireVerb, fireplaceLit, isFireplace, mayTendFire } from '../home-fireplace.js?v=d9ea6272';
-import { homesFeature } from './homes-feature.js?v=cb32c3e8';
+import { homesFeature } from './homes-feature.js?v=6e959c30';
 
 export const FIREPLACE_ID = 'fireplace';
 export const CLASS_FIREPLACE_TARGET = 'home_fireplace';
@@ -43,7 +43,7 @@ function fireplacesHere(engine) {
   return (st.decor?.placed || []).filter(isFireplace).map((row) => {
     const view = views?.get(row.id);
     if (!view || view.destroyed) return null;
-    return { row, view, x: (view.parent?.x || 0) + view.x, y: view.y };
+    return { row, view, x: (view.parent?.x || 0) + view.x, y: (view.parent?.y || 0) + view.y };
   }).filter(Boolean);
 }
 

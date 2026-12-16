@@ -35,9 +35,9 @@
 import { createMinnAccount } from '../minn-account.js?v=072b56b0';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { isSnapUrl } from '../snaps.js?v=91c14a74';
-import { furnitureDef, furnitureSize } from '../home-decor.js?v=a8779099';
+import { furnitureDef, furnitureSize } from '../home-decor.js?v=fbe0b69f';
 import { openReportView } from '../note-view.js?v=e6c257ae';
-import { homesFeature } from './homes-feature.js?v=cb32c3e8';
+import { homesFeature } from './homes-feature.js?v=6e959c30';
 import {
   SNAP_FRAME_CLASS,
   SNAP_FRAME_TEXT as T,
@@ -165,7 +165,7 @@ function framesHere(engine) {
     .map((row) => {
       const view = views?.get(row.id);
       if (!view || view.destroyed) return null;
-      return { row, x: (view.parent?.x || 0) + view.x, y: view.y };
+      return { row, x: (view.parent?.x || 0) + view.x, y: (view.parent?.y || 0) + view.y };
     })
     .filter(Boolean);
 }
@@ -175,7 +175,7 @@ function visitFramesHere(engine) {
   if (!visit || visit.tsid !== engine?.streetTsid) return [];
   return (visit.pieces || [])
     .filter((p) => p?.item?.classTsid === SNAP_FRAME_CLASS && framedSnapId(p.item) > 0 && p.box && !p.box.destroyed)
-    .map(({ item, box }) => ({ row: item, x: (box.parent?.x || 0) + box.x, y: box.y, box, owner: visit.owner, name: visit.name }));
+    .map(({ item, box }) => ({ row: item, x: (box.parent?.x || 0) + box.x, y: (box.parent?.y || 0) + box.y, box, owner: visit.owner, name: visit.name }));
 }
 
 /** What a frame's furniture view shows now: { id, picture, caption } once its Snap's picture is in, else null. */

@@ -245,10 +245,13 @@ describe('street map: no_map and fog_map', () => {
     const noMap = flagged('noMap');
     const fog = flagged('fogMap');
     // G682: the two rebuilt practice streets carry no_map like the archived two (GUVCT29PSU53G9V, GHFRK14DDU53RQQ).
+    // #1324/#1328: Froughtful Villa Apartments (GQF0100000001) also carries no_map like the apartment tower floors.
     const practice = ['GIFII3UBRFB3KBE.json', 'GHFS40864GB396O.json'];
+    const bogApt = 'GQF0100000001.json';
     assert.ok(practice.every((f) => noMap.includes(f)));
-    assert.equal(noMap.length, 65 + 15 + practice.length);
-    assert.equal(noMap.filter((f) => !practice.includes(f) && !/"internalLabel":"Abandoned [^"]+, floor \d"/.test(read(`public/assets/streets/${f}`))).length, 65);
+    assert.ok(noMap.includes(bogApt));
+    assert.equal(noMap.length, 65 + 15 + practice.length + 1);
+    assert.equal(noMap.filter((f) => f !== bogApt && !practice.includes(f) && !/"internalLabel":"Abandoned [^"]+, floor \d"/.test(read(`public/assets/streets/${f}`))).length, 65);
     assert.deepEqual(fog.sort(), ['GHH12E1QP611OPA.json', 'GLI1D5DO1671QPA.json'], 'The Drop and The Other Drop');
     assert.ok(noMap.includes('GA9H1V6OGRU2FSB.json'), 'Abandoned Hauki Seeks Manor');
     assert.match(read('build-street-layers.mjs'), /topBool\('no_map'\)[\s\S]{0,200}topBool\('fog_map'\)/);
@@ -332,7 +335,7 @@ describe('street map: the setting', () => {
     assert.match(read('public/game.js'), /streetMap: streetMapSetting,/);
     const prefs = read('public/js/classic/classic-prefs.js');
     assert.match(prefs, /parts\.streetMap\.addEventListener\('change', \(\) => setStreetMap\(parts\.streetMap\.checked\)\);/);
-    assert.match(prefs, /win\.append\([^)]*tintRow, (orbRow, )?mapRow, (needRow, )?(bgRow, )?(packBox, )?(routesBox, )?(liteBox, )?(safeRow, parts\.safeReload, )?(simpleRow, parts\.simpleReload, )?foot\);/);
+    assert.match(prefs, /win\.append\([^)]*tintRow, (orbRow, )?mapRow, (needRow, )?(bgRow, )?(packBox, )?(routesBox, )?(focusFollowsRow, )?(liteBox, )?(safeRow, parts\.safeReload, )?(simpleRow, parts\.simpleReload, )?foot\);/);
     const mod = read('public/js/ui/street-minimap.js');
     assert.match(mod, /class="smm-hide" aria-label="Hide the street map \(Shift\+M\)"/);
     assert.match(mod, /showBtn\.id = 'street-minimap-show';/);

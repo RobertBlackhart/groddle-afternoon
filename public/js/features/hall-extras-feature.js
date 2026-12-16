@@ -20,9 +20,9 @@ import {
   crestSvg, crestSymbolLabel, crestSymbolUrl, crestUrls, drawCrest, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
   normalizeCrest, parseAmount, setHallExtras, cleanWhy,
 } from '../hall-extras.js?v=ccdfaa87';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=1d98881e';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=ad88dd1d';
 import { hallOwnerOf } from '../group-hall-street.js?v=7c882f48';
-import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=6d63e49d';
+import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=1a2aab9c';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=222eac99';
@@ -32,9 +32,9 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=9e428fa4';
 import { worldToScreen } from '../street-model.js?v=dd61bc83';
 import { nearestSurfaceY } from '../walk-surface.js?v=141122f4';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=12a73871';
-import { HALL_TEXT, HALL_VAULT, HALL_VAULT_STYLES, hallSocialJob, hallVaultArt, hallVaultStyle, hallVaultX, hallVaultY } from '../group-hall-social.js?v=b35cdf8e';
+import { HALL_TEXT, HALL_VAULT, HALL_VAULT_STYLES, hallSocialJob, hallVaultArt, hallVaultStyle, hallVaultX, hallVaultY } from '../group-hall-social.js?v=883033b3';
 import { BANNER_CREST } from '../group-hall-furniture.js?v=b729949d';
-import { setChatAvatarHook } from '../ui/social-drawer.js?v=8b04a687';
+import { setChatAvatarHook } from '../ui/social-drawer.js?v=37ef4ed4';
 
 export const HALL_EXTRAS_FEATURE_ID = 'hall-extras';
 
@@ -276,7 +276,7 @@ const CSS = `
 .hx-card-photo { object-fit: contain; object-position: center bottom; padding: var(--sp-1); }
 .hx-card-crest { display: flex; align-items: center; justify-content: center; }
 .hx-card-plate { display: flex; align-items: center; justify-content: center; padding: 0 12px; font-weight: 800; font-size: var(--fs-sm); overflow: hidden; }
-.hx-card-plate.is-title { font-weight: 600; font-size: 10px; }
+.hx-card-plate.is-title { font-weight: 600; font-size: var(--fs-2xs); }
 .hx-card-plate-txt { display: block; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hx-card-since { display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 500; font-size: var(--fs-xs); line-height: 1.1; opacity: 0.8; }
 /* hallux #4: the group's row gains a full-width strip under its name (the window's own buttons, wrapping). */
@@ -422,8 +422,8 @@ function openVaultStylePicker(engine) {
     for (const [id, node] of cards) {
       const active = id === picked;
       node.setAttribute('aria-pressed', String(active));
-      node.style.borderColor = active ? 'var(--accent, #2e6b5b)' : 'var(--border, #d8d1be)';
-      node.style.background = active ? 'var(--accent-soft, #e8f3ef)' : 'var(--surface-bright, #fffdf6)';
+      node.style.borderColor = active ? 'var(--accent)' : 'var(--border)';
+      node.style.background = active ? 'var(--accent-soft)' : 'var(--surface-bright)';
     }
   };
   for (const st of HALL_VAULT_STYLES) {
@@ -431,10 +431,10 @@ function openVaultStylePicker(engine) {
       type: 'button',
       class: 'hx-vault-card',
       'data-hx-vault-style': st.id || 'default',
-      style: 'display:grid;place-items:center;gap:6px;padding:10px 8px;border:2px solid var(--border, #d8d1be);border-radius:10px;background:var(--surface-bright, #fffdf6);cursor:pointer;text-align:center;',
+      style: 'display:grid;place-items:center;gap:6px;padding:10px 8px;border:2px solid var(--border);border-radius:10px;background:var(--surface-bright);cursor:pointer;text-align:center;',
     });
     const img = el('img', { src: st.art, alt: '', width: '72', height: '77', style: 'object-fit:contain;pointer-events:none;' });
-    const lbl = el('span', { style: 'font-size:12px;font-weight:700;color:var(--text, #222);line-height:1.25;' }, st.label);
+    const lbl = el('span', { style: 'font-size:12px;font-weight:700;color:var(--text);line-height:1.25;' }, st.label);
     card.append(img, lbl);
     card.addEventListener('click', () => {
       picked = st.id;

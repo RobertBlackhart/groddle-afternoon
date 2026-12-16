@@ -86,7 +86,7 @@ describe('every mover asks the one rule (R5)', () => {
   it('a street Chicken (game.js): on an egg, nobody at it, it sits and does not walk', () => {
     const game = read('public/game.js');
     const loop = game.slice(game.indexOf('for (const c of chickens) {'), game.indexOf('for (const q of quoins) {'));
-    assert.match(loop, /const at = waitedOn \? \(menuTarget\?\.sprite === c \? menuTarget : currentAction\.target\) : c\._chickenTarget;/);
+    assert.match(loop, /const at = menuTarget\?\.sprite === c \? menuTarget : currentAction\?\.target\?\.sprite === c \? currentAction\.target : c\._chickenTarget;/);
     assert.match(loop, /if \(waitedOn \|\| incubating\) \{\s+const pose = chickenStillPose\(/);
     // Before the shared path, the pauses and the walk.
     assert.ok(loop.indexOf('chickenStillPose(') < loop.indexOf('c._path?.(dt)'));

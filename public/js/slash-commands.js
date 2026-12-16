@@ -217,7 +217,7 @@ export const COMMAND_HELP = Object.freeze([
   Object.freeze(['/lie', 'Lie down on a sofa or bed near you']),
   Object.freeze(['/nap', 'Take a nap on a bed near you']),
   Object.freeze(['/stand', 'Get up again']),
-  Object.freeze(['/clothing', 'Switch saved outfits (/clothing 1, or /clothing to list)']),
+  Object.freeze(['/clothing', 'Switch saved outfits (/clothing <number>, or /clothing to list)']),
 ]);
 
 /** The commands players are shown: COMMAND_HELP without /hall while the hall work is held back (HALL_FEATURES). */

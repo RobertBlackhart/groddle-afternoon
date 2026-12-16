@@ -39,7 +39,7 @@ import {
   listPlaceable,
   placeFurniture,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=a8779099';
+} from '../public/js/home-decor.js?v=fbe0b69f';
 import {
   BONUS_CARDS,
   FURNITURE_UPGRADES,
@@ -48,10 +48,10 @@ import {
   pieceLabel,
   rollBonusUpgrade,
   upgradeArt,
-} from '../public/js/furniture-upgrades.js?v=41690d17';
+} from '../public/js/furniture-upgrades.js?v=daad7a72';
 import { takesNoSlot } from '../public/js/pack-slots.js?v=15dbf226';
 import { FRIDGE_FOOD_CLASSES } from '../public/js/pack-slots-data.js?v=378c801d';
-import { GLITCH_ONE_CLICK } from '../public/js/world-context-menu.js?v=09ac29ff';
+import { OWN_ONE_CLICK } from '../public/js/world-context-menu.js?v=af0b2215';
 import { HIRES_ICONS } from '../public/js/icon-hires.js?v=20097cbb';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -89,7 +89,7 @@ describe('Refrigerator (I489 / #1329)', () => {
     assert.deepEqual(def, { cols: 4, rows: 16, rowsDisplay: 4, foodOnly: true, capacity: 64 });
     assert.equal(CABINETS[REFRIGERATOR_CLASS], REFRIGERATOR_SLOTS);
     assert.ok(takesNoSlot(REFRIGERATOR_CLASS));
-    assert.equal(GLITCH_ONE_CLICK[REFRIGERATOR_CLASS]?.verb, 'cabinet_open');
+    assert.equal(OWN_ONE_CLICK[REFRIGERATOR_CLASS]?.verb, 'cabinet_open');
   });
 
   it('accepts food, drinks, dairy, meat, produce, spices, herbs and refuses non-foods', () => {

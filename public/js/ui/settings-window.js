@@ -36,13 +36,13 @@ import {
   SIMPLE_GRAPHICS_SHORT_HINT,
   reloadWithRendererPreference,
   simpleGraphics,
-} from '../simple-graphics.js?v=9c6b54b6';
+} from '../simple-graphics.js?v=e9076e8c';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL } from '../bag-packing.js?v=96fcfb56';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_LABEL, routePref } from '../route-pref.js?v=3db01881';
 import { BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=d40d26b7';
 import { OTHER_MUSIC_LABEL } from '../other-music.js?v=f58af5e6';
 import { focusBack } from './focus-return.js?v=da190597';
-import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, focusFollowsMouse } from './social-drawer.js?v=8b04a687';
+import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, focusFollowsMouse } from './social-drawer.js?v=37ef4ed4';
 
 export const SETTINGS_TITLE = 'Settings';
 

@@ -13,6 +13,14 @@
    "label": "Greyving Grays",
    "why": "blank picture (luma spread 3.1)"
   },
+  "GIEVENTHALL0001": {
+   "label": "Party Hall",
+   "why": "nothing drawn (no deco of the street loaded)"
+  },
+  "GIEVENTSTAFF001": {
+   "label": "Event Room",
+   "why": "nothing drawn (no deco of the street loaded)"
+  },
   "GIFBDAYPARTY001": {
    "label": "Birthday Party",
    "why": "blank picture (luma spread 3.6)"

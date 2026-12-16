@@ -164,7 +164,7 @@ describe('a Batterfly turns to look at a player at it', () => {
 
   it('the feature: it stops and shows the look while the player is at it, faces them, and flies on after', () => {
     const src = read('js/features/animal-husbandry-feature.js');
-    assert.match(src, /const waiting = !entity\.chewUntil && Boolean\(engine\.actingOn\?\.\(entity\.target\)\);/);
+    assert.match(src, /const waiting = !entity\.chewUntil && Boolean\(engine\.actingOn\?\.\(entity\.target\) \|\| engine\.query\?\.\('sharedAnimalPending', entity\.target, engine\) === true\);/);
     assert.match(src, /spr\.textures = turnedLoader\.frames\(BATTERFLY_TURNED\);\s+spr\.loop = true;/);
     assert.match(src, /if \(p\) spr\.scale\.x = Math\.abs\(spr\.scale\.y\) \* \(p\.x >= spr\.x \? 1 : -1\);/);
     assert.match(src, /if \(batterflyWaits\(engine, entity\)\) return;/);

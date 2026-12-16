@@ -7,7 +7,7 @@
 
 import { getGameDayKey } from './game-day.js?v=3dd2317b';
 import { closedNow, routeDistances, streetGraph } from './street-graph.js?v=ff2ae4b9';
-import { testerLabAllowed } from './tester-lab.js?v=0a09c84a';
+import { testerLabAllowed } from './tester-lab.js?v=eaac9523';
 
 export const FINDER_FEATURE_ID = 'resource-finder';
 export const FINDER_FLAG_KEY = 'groddle_lab_finder_flag';
@@ -201,7 +201,7 @@ export function searchFinder(catalog, rawQuery, { limit } = {}) {
   // 2. Yielded item matches ("Chunk of Metal Rock", "Plank", "Meat", "Pick")
   // Deduplicate against direct thing matches so exact item+thing pairs never appear twice.
   for (const [cls, info] of Object.entries(catalog.items || {})) {
-    const nItem = norm(`${info.name} ${cls.replace(/_/g, ' ')}`);
+    const nItem = norm(`${info.name} ${cls.split('_').join(' ')}`);
     const nItemName = norm(info.name);
     let score = 0;
     if (nItemName === q) score = 760;
@@ -234,7 +234,7 @@ export function searchFinder(catalog, rawQuery, { limit } = {}) {
 
   // 3. Made-not-found matches ("Plain Metal Ingot", "Tin", "Board", etc.)
   for (const [cls, m] of Object.entries(catalog.made || {})) {
-    const nMade = norm(`${m.name} ${cls.replace(/_/g, ' ')}`);
+    const nMade = norm(`${m.name} ${cls.split('_').join(' ')}`);
     let score = 0;
     if (norm(m.name) === q) score = 740;
     else if (norm(m.name).startsWith(q)) score = 600;

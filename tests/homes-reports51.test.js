@@ -8,10 +8,10 @@ import { join } from 'node:path';
 
 import { END_SEAM, roomPieces } from '../public/js/home-wallpaper.js?v=925f1836';
 import { WALLPAPER_MAPS } from '../public/js/home-wallpaper-art.js?v=a8b5d165';
-import { DOCK_GAP, DOCK_W, dockedPickerSpot } from '../public/js/furniture-upgrade-picker.js?v=0eab3305';
+import { DOCK_GAP, DOCK_W, dockedPickerSpot } from '../public/js/furniture-upgrade-picker.js?v=1224af7c';
 import { filterSwatches, swatchFilters } from '../public/js/ui/home-builder.js?v=62ef89c1';
-import { listTextures } from '../public/js/home-decor.js?v=a8779099';
-import { salePlacementKey } from '../public/js/home-street-mp.js?v=13a5a90b';
+import { listTextures } from '../public/js/home-decor.js?v=fbe0b69f';
+import { salePlacementKey } from '../public/js/home-street-mp.js?v=8f5e6fba';
 import { beginHomeVisit, createHomeState, imagineHome } from '../public/js/homes.js?v=2186f809';
 
 const root = join(import.meta.dirname, '..');

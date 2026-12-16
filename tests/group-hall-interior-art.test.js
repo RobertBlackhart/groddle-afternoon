@@ -12,8 +12,8 @@ import { join } from 'node:path';
 
 import { HALL_PIECE_SEGMENTS, HALL_STYLE, hallPieceIndex, hallSwatchUrl, isHallPiece } from '../public/js/group-hall-style.js?v=d0fdbcb9';
 import { HALL_FURNITURE_CLASSES, HALL_FURNITURE_DECOR, HALL_FURNITURE_KIT, hallFurnitureItem, isHallFurniture } from '../public/js/group-hall-furniture.js?v=b729949d';
-import { HALL_ROOM_SEED, hallRoomDecor } from '../public/js/group-hall-social.js?v=b35cdf8e';
-import { furnitureDef, listPlaceable, listTextures, normalizeHomeDecorState, setHomeTexture } from '../public/js/home-decor.js?v=a8779099';
+import { HALL_ROOM_SEED, hallRoomDecor } from '../public/js/group-hall-social.js?v=883033b3';
+import { furnitureDef, listPlaceable, listTextures, normalizeHomeDecorState, setHomeTexture } from '../public/js/home-decor.js?v=fbe0b69f';
 import { pieceUrl, roomPieces } from '../public/js/home-wallpaper.js?v=925f1836';
 import { CHARTER_ART } from '../public/js/group-hall-books.js?v=c0f0b4cd';
 import { LOT_NAME_SIGN } from '../public/js/group-hall-lot.js?v=de13fe0c';
@@ -53,7 +53,8 @@ describe('the hall room\'s look', () => {
     const other = listTextures('wall', { place: 'hall' })[1].key;
     assert.equal(setHomeTexture(room, 'wall', other, { segment: 3 }).ok, true);
     assert.equal(setHomeTexture(room, 'wall', HALL_STYLE.wall, { segment: 3 }).ok, true, 'and back');
-    const house = normalizeHomeDecorState({ layout: 'house', wall: HALL_STYLE.wall });
+    const house = normalizeHomeDecorState({ layout: 'house' });
+    assert.equal(setHomeTexture(house, 'wall', HALL_STYLE.wall).ok, false, 'a regular house never takes it without Tier 4');
     assert.notEqual(house.wall, HALL_STYLE.wall, 'a house never takes it');
   });
 

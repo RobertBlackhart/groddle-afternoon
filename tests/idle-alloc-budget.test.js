@@ -26,7 +26,7 @@ import { join } from 'node:path';
 import { IMAGINATION_UPGRADES, imaginationPhysics, SOURCE_DEFAULT_PHYSICS } from '../public/js/imagination.js?v=1e5cbee3';
 import { urDate } from '../public/js/seasons.js?v=400c1b61';
 import { newUrMidnights, newUrMoment, urMidnightOf } from '../public/js/new-ur.js?v=d1b545ec';
-import { listMailboxMessages, unreadMailCount } from '../public/js/mailbox.js?v=27d31a3a';
+import { listMailboxMessages, unreadMailCount } from '../public/js/mailbox.js?v=dd6a5ffb';
 import { isPooped, lowEnergyNow, normalizeHellState, shouldWarnLowEnergy } from '../public/js/hell.js?v=ba96bfd3';
 import { ROOM_STREETS, roomForStreet } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { ITEM_CATALOG, ensureItem, itemCatalogClasses } from '../public/js/inventory.js?v=222eac99';

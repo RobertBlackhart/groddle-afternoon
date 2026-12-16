@@ -87,7 +87,7 @@ describe('markOff and markWhyRow', () => {
 const ALLOWED = [
   { file: 'public/js/features/homes-feature.js', has: "disabled: !left.ok, title: left.msg", why: 'a home-builder model button: js/ui/home-builder.js button() marks it off', via: ['public/js/ui/home-builder.js', 'markOff(node, b.title)'] },
   { file: 'public/js/features/homes-feature.js', has: "disabled: !right.ok, title: right.msg", why: 'as above', via: ['public/js/ui/home-builder.js', 'markOff(node, b.title)'] },
-  { file: 'public/js/features/homes-feature.js', has: "label: 'Nudge', disabled: !nudge, title:", why: 'as above', via: ['public/js/ui/home-builder.js', 'markOff(node, b.title)'] },
+  { file: 'public/js/features/homes-feature.js', has: "label: balconySwap && !nudge ? 'Swap' : 'Nudge', disabled: !canMove, title:", why: 'as above', via: ['public/js/ui/home-builder.js', 'markOff(node, b.title)'] },
   // Nudgery II's arrange bar (7fa581299b8): banner model buttons, drawn by the same button().
   { file: 'public/js/features/homes-feature.js', has: 'disabled: !canUndo, title: canUndo ?', why: 'arrange bar Undo: a home-builder banner button, marked off by button()', via: ['public/js/ui/home-builder.js', 'markOff(node, b.title)'] },
   { file: 'public/js/features/homes-feature.js', has: 'disabled: !canRedo, title: canRedo ?', why: 'arrange bar Redo: as above', via: ['public/js/ui/home-builder.js', 'markOff(node, b.title)'] },

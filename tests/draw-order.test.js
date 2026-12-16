@@ -21,8 +21,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { remoteAvatarZ } from '../public/js/features/realtime-feature.js?v=375b82f5';
-import { FRONT_FURNITURE_SLOTS, furnitureDrawsInFront } from '../public/js/home-decor.js?v=a8779099';
+import { remoteAvatarZ } from '../public/js/features/realtime-feature.js?v=9ce2e277';
+import { FRONT_FURNITURE_SLOTS, furnitureDrawsInFront } from '../public/js/home-decor.js?v=fbe0b69f';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=4c14cf75';
 import { typingElsewhere } from '../public/js/screen-fx.js?v=074c03c2';
 import { SCREEN_SELECTOR, WINDOW_SELECTOR, isTopWindow, stackZ } from '../public/js/window-stack.js?v=f9167166';
@@ -153,7 +153,7 @@ describe('ceiling furniture hangs over the avatars (FG_FURN)', () => {
     // A visitor on a floor of the owner's Tower (MPVISIT) splits the same way.
     assert.match(homes, /if \(room === 'tower'\) \{[\s\S]{0,2200}const layers = addFurnitureLayers\(eng, 0\);[\s\S]{0,200}furnitureHolder\(layers, item\)\.addChild\(box\);/);
     // A press finds the hanging piece first.
-    assert.match(homes, /function furnitureAt\(point\) \{[\s\S]{0,300}top\.filter\(furnitureDrawsInFront\)/);
+    assert.match(homes, /function furnitureAt\(point, filter = null\) \{[\s\S]{0,300}top\.filter\(furnitureDrawsInFront\)/);
   });
 });
 

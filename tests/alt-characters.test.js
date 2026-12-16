@@ -248,10 +248,10 @@ describe('alternate characters in the site\'s source (groddle-afternoon-site)', 
     assert.match(ban, /\$login = \$logins->loginOf\(\$player\['id'\]\);/);
     assert.match(ban, /->post\('ban', \['player' => \$login, 'reason' => \$reason\]\)/);
     assert.match(console, /->post\('unban', \['player' => \$login\]\)/);
-    assert.match(console, /->post\('bans', \['players' => self::bannedLogins\(\$this->minn->db\)\]\)/);
+    assert.match(console, /\$sync = self::bannedSync\(\$this->minn->db\);\s*\$payload = \['players' => \$sync\['players'\]\];[\s\S]{0,160}\$call->post\('bans', \$payload\)/);
     const mod = src('src/Moderation.php');
     assert.match(mod, /\$login = AdminConsole::banLogin\(\$db, \$player\['id'\]/);
-    assert.match(mod, /->post\('ban', \['player' => \$login, 'reason' => \$reason\]\)/);
+    assert.match(mod, /\$call = \['player' => \$login, 'reason' => \$reason\][\s\S]{0,120}->post\('ban', \$call\)/);
     assert.match(mod, /->post\('unban', \['player' => \$login\]\)/);
   });
 

@@ -98,13 +98,17 @@ const {
   placementRoom,
   setBogApartmentLayout,
   snapPlacement,
-} = await import('../public/js/home-decor.js?v=a8779099');
-const { gridFurnitureSpot, nudgeFurniture } = await import('../public/js/home-arrange.js?v=7d220fb5');
+} = await import('../public/js/home-decor.js?v=fbe0b69f');
+const { gridFurnitureSpot, nudgeFurniture } = await import('../public/js/home-arrange.js?v=716803bc');
 const { drawArrangeGuides } = await import('../public/js/home-arrange-ui.js?v=8d82e666');
 const { HOUSE_FURNISHINGS, furnishingsFor, grantFurnishings } = await import('../public/js/old-house-storage.js?v=1960a643');
 const { findClimbWallNear, ladderTopDeck } = await import('../public/js/street-model.js?v=dd61bc83');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=cb32c3e8');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=ce1a2d7c');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=6e959c30');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=a4ff245f');
+const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=aeeb8db2');
+const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=35c2d6d8');
+const { snapFrameFeature } = await import('../public/js/features/snap-frame-feature.js?v=505a5e17');
+const { fireplaceFeature } = await import('../public/js/features/fireplace-feature.js?v=4d316be4');
 
 const root = join(import.meta.dirname, '..');
 const GT2 = 'GDOBRNDMU2V2Q34';
@@ -1217,5 +1221,137 @@ describe('#1395: Multi-Pod Decorating across ALL pods of Bog Apartments (grid, p
     assert.match(homesSrc, /placementRoom\(decor,\s*bogStyle\)/, 'drawArrangeGridNow passes bogStyle to placementRoom');
     assert.match(homesSrc, /bogAllPodBounds\(bogStyle\)/, 'drawArrangeGridNow builds per-pod grids across all pods');
     assert.match(homesSrc, /y:\s*sb\.y \+ \(swapRow \? roomY0\(\) : 0\)/, 'drawArrangeLive adds roomY0() to swapBox.y');
+  });
+
+  it('includes houseY/roomY vertical offset in seat, storage, snap-frame, and fireplace hitboxes on Twin (-124) and Grand (-316) Bog pods (owner & visitor)', () => {
+    for (const { style, lot, expectedY0 } of [
+      { style: 'twin', lot: 101, expectedY0: -124 },
+      { style: 'grand', lot: 303, expectedY0: -316 },
+    ]) {
+      const spec = bogStyleSpec(style);
+      assert.equal(spec.y0, expectedY0, `${style}: expected y0=${expectedY0}`);
+      const entPod = bogAllPodBounds(style).find((p) => p.x0 === spec.x0 && p.y0 === spec.y0) || bogAllPodBounds(style)[0];
+      const floorX = Math.round((entPod.left + entPod.right) / 2);
+      const floorY = entPod.floorY;
+      const wallY = Math.round((entPod.ceilingY + entPod.floorY) / 2);
+      const placed = [
+        { id: 101, classTsid: 'furniture_chair', slot: 'floor', x: floorX - 80, y: floorY, facingRight: true, z: 1, on: null, plat: 'chair' },
+        { id: 102, classTsid: 'bag_furniture_cabinet', slot: 'floor', x: floorX + 80, y: floorY, facingRight: true, z: 2, on: null, plat: 'bookshelf' },
+        { id: 103, classTsid: 'furniture_snap_frame', slot: 'wall', x: floorX, y: wallY, facingRight: true, z: 3, on: null, snap: 42 },
+        { id: 104, classTsid: 'furniture_fireplace', slot: 'floor', x: floorX, y: floorY, facingRight: true, z: 4, on: null, plat: 'bookshelf' },
+      ];
+
+      // 1. Owner scene: all four interactive furniture features include houseY (spec.y0).
+      const ownerEng = homeEngine();
+      ownerEng.streetTsid = APARTMENT_TSID;
+      let seatedPose = null;
+      ownerEng.playerSeat = () => seatedPose;
+      ownerEng.seatPlayer = (pose) => { seatedPose = pose; return true; };
+      ownerEng.standPlayer = () => { seatedPose = null; };
+      homesFeature.onStreetClear(ownerEng);
+      homesFeature.onStreetEnter({}, { ...ownerEng, homeContext: () => ({ inHome: false }) });
+      homesFeature.restore(
+        {
+          apartmentAt: { street: FROUGHTFUL_VILLA_TSID, lot, label: `${lot} Froughtful Villa Apartments`, hall: 'Froughtful Villa Apartments' },
+          apartment: { place: 'apartment', bogLayout: style, starterKit: true, placed },
+        },
+        ownerEng,
+      );
+      const built = homesFeature.homeScene('interior', ownerEng);
+      built.spawnTargets();
+      built.enter();
+
+      const stateNow = homesFeature._state();
+      const byId = new Map(stateNow.decor.placed.map((p) => [p.id, p]));
+      const chair = byId.get(101);
+      const cabinet = byId.get(102);
+      const frame = byId.get(103);
+      const fireplace = byId.get(104);
+      assert.ok(chair && cabinet && frame && fireplace, `${style}: all 4 pieces placed`);
+      assert.equal(stateNow.scene.background.houseY, expectedY0, `${style}: scene background carries houseY`);
+
+      seatsFeature.onTick(16, 1000, ownerEng);
+      homeStorageFeature.onTick(16, 1000, ownerEng);
+      snapFrameFeature.onTick(16, 1000, ownerEng);
+      fireplaceFeature.onTick(16, 1000, ownerEng);
+
+      const seatTarget = ownerEng.registered.find((t) => t.classId === 'home_seat' && t.state?.itemClass === 'furniture_chair');
+      const cabTarget = ownerEng.registered.find((t) => t.classId === 'home_storage' && t.state?.uid === cabinet.id);
+      const frameTarget = ownerEng.registered.find((t) => t.classId === 'snap_frame' && t.state?.uid === frame.id);
+      const fireTarget = ownerEng.registered.find((t) => t.classId === 'home_fireplace' && t.state?.uid === fireplace.id);
+
+      assert.ok(seatTarget, `${style} owner: seat target registered`);
+      assert.ok(cabTarget, `${style} owner: cabinet target registered`);
+      assert.ok(frameTarget, `${style} owner: snap-frame target registered`);
+      assert.ok(fireTarget, `${style} owner: fireplace target registered`);
+
+      assert.equal(seatTarget.sprite.y, Math.round(chair.y + expectedY0), `${style} owner: seat hitbox y includes houseY`);
+      assert.equal(cabTarget.sprite.y, Math.round(cabinet.y + expectedY0), `${style} owner: storage hitbox y includes houseY`);
+      assert.equal(frameTarget.sprite.y, Math.round(frame.y + expectedY0), `${style} owner: snap-frame hitbox y includes houseY`);
+      assert.equal(fireTarget.sprite.y, Math.round(fireplace.y + expectedY0), `${style} owner: fireplace hitbox y includes houseY`);
+
+      // Sitting on the chair places the avatar at the pod's world y (shifted by houseY, not +124/+316px below).
+      assert.equal(seatsFeature.runVerb(seatTarget, 'seat_sit', ownerEng), true, `${style} owner: sit succeeds`);
+      assert.ok(seatedPose, `${style} owner: player seated`);
+      assert.ok(seatedPose.y < chair.y + expectedY0 && seatedPose.y > chair.y + expectedY0 - 120, `${style} owner: seated y (${seatedPose.y}) sits on chair at world y ${chair.y + expectedY0}`);
+
+      seatsFeature.onStreetClear(ownerEng);
+      homeStorageFeature.onStreetClear(ownerEng);
+      snapFrameFeature.onStreetClear(ownerEng);
+      fireplaceFeature.onStreetClear(ownerEng);
+
+      // 2. Visitor scene: seat, storage (key holder), and snap-frame hitboxes include roomY / parent.y.
+      const visEng = homeEngine();
+      visEng.mode = 'multiplayer';
+      visEng.streetTsid = 'MPH_9_APT';
+      visEng.homeContext = () => ({ inHome: false, owned: false });
+      let visSeat = null;
+      visEng.playerSeat = () => visSeat;
+      visEng.seatPlayer = (pose) => { visSeat = pose; return true; };
+      visEng.standPlayer = () => { visSeat = null; };
+
+      const visBuilt = visitorHomeScene(
+        visEng,
+        {
+          owner: { id: 9, name: 'Ada' },
+          apartment: { street: FROUGHTFUL_VILLA_TSID, lot },
+          homes: { apartment: { place: 'apartment', bogLayout: style, starterKit: true, placed } },
+        },
+        'apartment',
+      );
+      const spots = visBuilt.populate(visEng);
+      assert.equal(spots.roomY, expectedY0, `${style} visitor: spots.roomY equals ${expectedY0}`);
+
+      const visitInfo = { owner: 9, name: 'Ada', room: 'apartment', floor: 0, key: true, spots };
+      seatsFeature.homeStorageVisit(visitInfo, visEng);
+      homeStorageFeature.homeStorageVisit(visitInfo, visEng);
+      snapFrameFeature.snapFrameVisit(visitInfo, visEng);
+      seatsFeature.onTick(16, 2000, visEng);
+      homeStorageFeature.onTick(16, 2000, visEng);
+
+      const vById = new Map(spots.pieces.map(({ item }) => [item.id, item]));
+      const vChair = vById.get(101);
+      const vCabinet = vById.get(102);
+      const vFrame = vById.get(103);
+
+      const vSeatTarget = visEng.registered.find((t) => t.classId === 'home_seat' && t.state?.itemClass === 'furniture_chair');
+      const vCabTarget = visEng.registered.find((t) => t.classId === 'home_storage' && t.state?.uid === vCabinet.id);
+      const vFrameTarget = visEng.registered.find((t) => t.classId === 'snap_frame' && t.state?.visitUid === vFrame.id);
+
+      assert.ok(vSeatTarget, `${style} visitor: seat target registered`);
+      assert.ok(vCabTarget, `${style} visitor: cabinet target registered`);
+      assert.ok(vFrameTarget, `${style} visitor: snap-frame target registered`);
+
+      assert.equal(vSeatTarget.sprite.y, Math.round(vChair.y + expectedY0), `${style} visitor: seat hitbox y includes roomY`);
+      assert.equal(vCabTarget.sprite.y, Math.round(vCabinet.y + expectedY0), `${style} visitor: storage hitbox y includes roomY`);
+      assert.equal(vFrameTarget.sprite.y, Math.round(vFrame.y + expectedY0), `${style} visitor: snap-frame hitbox y includes parent.y`);
+
+      assert.equal(seatsFeature.runVerb(vSeatTarget, 'seat_sit', visEng), true, `${style} visitor: sit succeeds`);
+      assert.ok(visSeat && visSeat.y < vChair.y + expectedY0 && visSeat.y > vChair.y + expectedY0 - 120, `${style} visitor: seated y (${visSeat?.y}) sits on chair at world y ${vChair.y + expectedY0}`);
+
+      seatsFeature.onStreetClear(visEng);
+      homeStorageFeature.onStreetClear(visEng);
+      snapFrameFeature.onStreetClear(visEng);
+    }
   });
 });

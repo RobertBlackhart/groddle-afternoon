@@ -70,7 +70,7 @@ test('every street on the map lists has its own location hub, which the map data
 
 test('rebuilt rooms (no location XML) keep a hub the map data lists them under', () => {
   const rebuilt = rows.filter((r) => !r.own);
-  assert.equal(rebuilt.length, 94); // + Apt Tree Lobby, Floor 1, Floor 2 and Basement (apttree1203 2026-12-12, hub 143, on its map list), + Isalan Interval Quarter's 1300 block (2026-12-08, hub 76), + the other three treehouse quarters' blocks (lane treeq, 2026-12-08, hub 56), + Isalan Interval Quarter's 1200 block (2026-12-07, hub 76), + the eight template halls' streets and their machine rooms (G1312, lane hallstreets: their lot street's hub), + the birthday party room (GIFBDAYPARTY001, hub 67), + Doon Way Treehouses' 1200 and 1300 blocks (treemore, hub 56), + Doon Way Treehouses' block (GTRDW1100BLOCK1, Doon Way's hub), + Isalan Interval Quarter's block (G1186, hub 76), + the two Group Halls' machine rooms (GHALLROOM00692/697, their hall's hub), Doon Way's Group Hall (G1312, hub 56), Archimedes Acres's Group Hall (G1312, hub 58), Marylpole Mount Quarter's two blocks (G1186, hub 58), Mien Evoke Quarter's block (G1186, hub 75), the two practice streets (G682, hub 132 Skill Quests), the Interrogation room (G352), Louise Pasture Villa (G371), Snowed In, Ethereal Endeavour, Martleby Hare, Growing Stuff (G157-G159), Winter Walk, Winter Haven, the 15 abandoned-tower floors (G144)
+  assert.equal(rebuilt.length, 98); // + The Testers' Lab (GIFTESTERSLAB01, hub 67), Host an Event Party Hall & Event Room (GIEVENTHALL0001, GIEVENTSTAFF001, hub 67), Froughtful Villa Apartments (GQF0100000001, hub 63), + Apt Tree Lobby, Floor 1, Floor 2 and Basement (apttree1203 2026-12-12, hub 143, on its map list), + Isalan Interval Quarter's 1300 block (2026-12-08, hub 76), + the other three treehouse quarters' blocks (lane treeq, 2026-12-08, hub 56), + Isalan Interval Quarter's 1200 block (2026-12-07, hub 76), + the eight template halls' streets and their machine rooms (G1312, lane hallstreets: their lot street's hub), + the birthday party room (GIFBDAYPARTY001, hub 67), + Doon Way Treehouses' 1200 and 1300 blocks (treemore, hub 56), + Doon Way Treehouses' block (GTRDW1100BLOCK1, Doon Way's hub), + Isalan Interval Quarter's block (G1186, hub 76), + the two Group Halls' machine rooms (GHALLROOM00692/697, their hall's hub), Doon Way's Group Hall (G1312, hub 56), Archimedes Acres's Group Hall (G1312, hub 58), Marylpole Mount Quarter's two blocks (G1186, hub 58), Mien Evoke Quarter's block (G1186, hub 75), the two practice streets (G682, hub 132 Skill Quests), the Interrogation room (G352), Louise Pasture Villa (G371), Snowed In, Ethereal Endeavour, Martleby Hare, Growing Stuff (G157-G159), Winter Walk, Winter Haven, the 15 abandoned-tower floors (G144)
   // The abandoned towers' floors were quarter streets, never on a map list: they keep their lobby's hub.
   const floors = rebuilt.filter((r) => r.meta.internalLabel === `Abandoned ${r.meta.label}` && /, floor \d$/.test(r.meta.label));
   assert.equal(floors.length, 15);
@@ -89,7 +89,14 @@ test('rebuilt rooms (no location XML) keep a hub the map data lists them under',
   const party = rebuilt.filter((r) => r.tsid === 'GIFBDAYPARTY001');
   assert.equal(party.length, 1);
   for (const r of party) assert.deepEqual([r.maps, r.meta.hubId], [[], '67'], `${r.tsid} ${r.meta.label}`);
-  for (const r of rebuilt.filter((x) => !floors.includes(x) && !blocks.includes(x) && !halls.includes(x) && !party.includes(x))) assert.deepEqual(r.maps, [r.meta.hubId], `${r.tsid} ${r.meta.label}`);
+  // Our own non-map rooms (The Testers' Lab and Host an Event rooms: hub 67) and Froughtful Villa Apartments (hub 63).
+  const ours67 = rebuilt.filter((r) => ['GIFTESTERSLAB01', 'GIEVENTHALL0001', 'GIEVENTSTAFF001'].includes(r.tsid));
+  assert.equal(ours67.length, 3);
+  for (const r of ours67) assert.deepEqual([r.maps, r.meta.hubId], [[], '67'], `${r.tsid} ${r.meta.label}`);
+  const bogApt = rebuilt.filter((r) => r.tsid === 'GQF0100000001');
+  assert.equal(bogApt.length, 1);
+  for (const r of bogApt) assert.deepEqual([r.maps, r.meta.hubId], [[], '63'], `${r.tsid} ${r.meta.label}`);
+  for (const r of rebuilt.filter((x) => !floors.includes(x) && !blocks.includes(x) && !halls.includes(x) && !party.includes(x) && !ours67.includes(x) && !bogApt.includes(x))) assert.deepEqual(r.maps, [r.meta.hubId], `${r.tsid} ${r.meta.label}`);
 });
 
 test('instance copies off the map lists carry their own hub or none (follow-up row)', () => {

@@ -250,7 +250,7 @@ describe('the planner\'s floors', () => {
 
   it('keeps big things off slopes over 0.3 while a flatter spot is left, and says when none is', () => {
     assert.equal(BIG_THING_MAX_SLOPE, 0.3);
-    assert.deepEqual([...BIG_THING_GROUPS], ['trees', 'rocks', 'vendor', 'shrine', 'piggies', 'chickens', 'furnitureMailbox']);
+    assert.deepEqual([...BIG_THING_GROUPS], ['trees', 'rocks', 'vendor', 'shrine', 'piggies', 'chickens', 'kitty', 'crabs', 'fire-dragons', 'furnitureMailbox']);
     const lines = [floor('ramp', 0, 1400, 1400, 600), floor('flat', 1500, 2000, 1000)];
     const plan = planStreetPlacements(lines, [{ key: 'vendor', count: 1, clearance: 120 }, { key: 'rocks', count: 1, clearance: 74 }], { worldW: 2100, seed: 's', unreached: null });
     assert.ok(plan.groups.vendor[0].id.startsWith('flat:'));

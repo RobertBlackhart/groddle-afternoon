@@ -44,11 +44,11 @@ globalThis.fetch = async (url) => {
 const treehouse = await import('../public/js/treehouse.js?v=b2eb401d');
 const road = await import('../public/js/home-quarter-road.js?v=740395db');
 const { QUARTERS, QUARTER_TEXT } = await import('../public/js/quarter.js?v=5a352176');
-const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=c297ce3c');
+const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=871a2b41');
 const { TREEHOUSE_QUARTERS, TREEHOUSE_LOTS } = treehouse;
 const { treehouseListing, listingDay, LISTING_EPOCH_MS, LISTING_DAY_MS } = await import('../public/js/treehouse-listing.js?v=f09ea369');
 const { gazettePage } = await import('../public/js/gazette.js?v=5885dd89');
-const { treehouseFeature, resetTreehouseForTests, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=5c61277d');
+const { treehouseFeature, resetTreehouseForTests, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=ed469c38');
 const { loadStreetData } = await import('../public/js/street-loader.js?v=058d1dc0');
 const { HAS_SERVER, serverPath, SITE_DIR, skipWithoutSite } = await import('../tools/repos.mjs');
 const { PHP, phpSkip } = await import('./php.js');
@@ -152,7 +152,7 @@ const lotTarget = (e, lot) => [...e.targets].find((t) => t.quarterLot === lot);
 beforeEach(() => resetTreehouseForTests());
 
 describe('a home quarter closes with its parent street project (Fairgower Lane 43, Mien Evoke 300, Isalan Interval 284)', () => {
-  it('jobs 43, 300 and 284 build the three parents and are not built from the start; no other home quarter has a project parent', () => {
+  it('jobs 43, 300 and 284 build the three parents and are not built from the start; only FV (Froughtful Fen, job 66) also has a project parent', () => {
     for (const p of PARENTS) {
       assert.equal(jobs[p.job]?.kind, 'street', p.job);
       assert.equal(jobs[p.job]?.street, p.parent, p.job);
@@ -160,7 +160,7 @@ describe('a home quarter closes with its parent street project (Fairgower Lane 4
       assert.equal(p.quarter?.parentLabel, p.label);
     }
     const projectParents = road.HOME_QUARTERS.filter((q) => Object.values(jobs).some((j) => j.kind === 'street' && j.street === q.parent && !j.builtFromStart));
-    assert.deepEqual(projectParents.map((q) => q.id), ['FL', 'ME', 'II']);
+    assert.deepEqual(projectParents.map((q) => q.id), ['FL', 'ME', 'II', 'FV']);
   });
 
   it('one rule: the closed quarters are the ones whose parent street is closed for everyone, of either kind', () => {

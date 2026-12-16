@@ -665,7 +665,7 @@ export function testerLabStreet() {
   const H = B.b - B.t;
   const y = TESTER_LAB_FLOOR_Y;
   const platforms = [
-    { id: 'plat_tester_lab_floor', x1: B.l, y1: y, x2: B.r, y2: y, pc_perm: -1 },
+    { id: 'plat_tester_lab_floor', x1: B.l, y1: y, x2: B.r, y2: y, pc_perm: -1, item_perm: -1 },
   ];
   const barriers = [
     { id: 'wall_tester_lab_left', x: TESTER_LAB_WALLS.l, y: B.t, h: y - B.t, pc_perm: null },

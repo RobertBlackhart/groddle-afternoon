@@ -36,8 +36,8 @@ import {
   buildCardCatalogIndex,
   cardCatalogEnabled,
   searchCardCatalog,
-} from '../library-card-catalog.js?v=46861f53';
-import { hallLive } from '../hall-demo.js?v=1d98881e';
+} from '../library-card-catalog.js?v=8adf958a';
+import { hallLive } from '../hall-demo.js?v=ad88dd1d';
 import { hallOwnerOf } from '../group-hall-street.js?v=7c882f48';
 import {
   LIBRARY_BAY_CAPACITY,
@@ -59,8 +59,8 @@ import {
   librarySkyAt,
   mayNameBays,
   shelfBookUrl,
-} from '../group-hall-library.js?v=7cb01465';
-import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=fc13325d';
+} from '../group-hall-library.js?v=43e385d1';
+import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=aa5fdb50';
 
 export const HALL_LIBRARY_FEATURE_ID = 'hall-library';
 const CLASS_ANNEX_DOOR = 'hall_library_annex_door';
@@ -404,7 +404,7 @@ const CATALOG_CSS = `
 .note-view .catalog-loc { display: inline-block; width: fit-content; font-size: var(--fs-xs, 12px); font-weight: 700; color: var(--c-umber-48b); background: var(--c-cream-91); border-radius: var(--radius-sm); padding: 2px 7px; margin-top: 2px; }
 .note-view .catalog-actions { display: flex; gap: var(--sp-2); align-items: center; margin-left: auto; flex: none; }
 .note-view .catalog-actions button { font: inherit; font-size: var(--fs-sm); border: 1px solid var(--c-gold-83); border-radius: var(--radius-md); padding: var(--sp-2) var(--sp-4); background: var(--surface-bright); color: var(--c-sand-33); cursor: pointer; }
-.note-view .catalog-actions button.is-primary { background: var(--accent, var(--c-lime-77b)); color: var(--text-inverse, #fff); border-color: transparent; }
+.note-view .catalog-actions button.is-primary { background: var(--accent, var(--c-lime-77b)); color: var(--text-inverse); border-color: transparent; }
 `;
 
 function ensureCatalogStyle() {

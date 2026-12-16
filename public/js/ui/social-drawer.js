@@ -123,7 +123,7 @@ import { buddyFaceUrl } from '../buddy-list.js?v=b418f3f2';
 import { avatarOf, createBuddyFaces } from './buddy-face.js?v=cb11f179';
 import { WHOS_HERE_TEXT, streetOthers, whosHereView } from '../whos-here.js?v=82e3aca7';
 import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deleteConfirmRows } from '../chat-delete.js?v=6263fc0c';
-import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=dc155db9';
+import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=53c272d3';
 import { htmlToText } from '../html-text.js?v=6bbf4d1f';
 import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=1f136f8a';
 

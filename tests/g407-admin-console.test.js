@@ -14,7 +14,7 @@ import { pathToFileURL } from 'node:url';
 import { SITE_DIR, sitePath, serverPath, skipWithoutSite, skipWithoutServer, HAS_SITE } from '../tools/repos.mjs';
 import { ADMIN_TEXT, ADMIN_TEXT_MAX, adminGiveGoods, adminMessageText, applyAdminGive, applyAdminRefill, bootedLine, showAdminMessage, showBooted } from '../public/js/admin-console-mp.js?v=779935a0';
 import { CLOSE_BANNED, CLOSE_BOOTED, createRealtimeClient } from '../public/js/realtime-client.js?v=9d06ea00';
-import { statusText } from '../public/js/features/realtime-feature.js?v=375b82f5';
+import { statusText } from '../public/js/features/realtime-feature.js?v=9ce2e277';
 import { GATE_COPY, suspendedNow } from '../public/js/online-boot.js?v=2a5e17f5';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -476,7 +476,7 @@ describe('the chat log (Austin 2026-10-31: chat written down for spam and abuse 
     const manifest = JSON.parse(readFileSync(sitePath('minn.json'), 'utf8'));
     // The moderation log lives on the realtime server; the site's chat tables are the players' long-term
     // history (src/ChatHistory.php, Austin 2026-11-04), which the console never reads.
-    assert.deepEqual(Object.keys(manifest.tables).filter((t) => /chat/.test(t)), ['groddle_chat_lines']);
+    assert.deepEqual(Object.keys(manifest.tables).filter((t) => /chat/.test(t)), ['groddle_chat_lines', 'groddle_chat_line_revisions']);
     assert.doesNotMatch(src, /ChatHistory|groddle_chat_lines|groddle_im_lines/);
   });
 
@@ -566,7 +566,7 @@ describe('ending a Rook attack from the console (Austin 2026-11-03: three player
     assert.equal((end.match(/->record\(/g) || []).length, 1, 'one line whatever the server said');
     assert.match(end, /->record\(\$admin, 0, 'rook_end', \$detail, \$delivery\)/);
     assert.ok(end.indexOf('self::STREET') < end.indexOf("post('rook_end'"), 'the street is checked before the call');
-    assert.match(readFileSync(sitePath('src/RealtimeCall.php'), 'utf8'), /preg_match\('\/\^\[a-z\]\[a-z_\]\{0,15\}\$\/', \$call\)/, 'rook_end is a call name the client sends');
+    assert.match(readFileSync(sitePath('src/RealtimeCall.php'), 'utf8'), /preg_match\('\/\^\[a-z\]\[a-z_\]\{0,23\}\$\/', \$call\)/, 'rook_end is a call name the client sends');
     const rows = php(`AdminConsole::rookRows([['street' => 'GCRC6VC9MAO1Q7F', 'phase' => 'angry', 'angry' => 'angry2', 'health' => 300, 'maxHealth' => 300, 'stun' => 25, 'maxStun' => 200, 'wingBeats' => 1, 'clock' => 1234, 'orbs' => 1, 'primed' => false, 'scheduled' => true, 'players' => [['id' => 7, 'name' => 'Ada'], ['id' => 0, 'name' => 'x'], 'bad']], ['street' => '../etc'], 'nope', ['street' => 'GZZ', 'phase' => 'boom']], ['GCRC6VC9MAO1Q7F' => ['label' => 'Groddle Forest Junction']])`);
     assert.deepEqual(rows.map((r) => r.street), [{ tsid: 'GCRC6VC9MAO1Q7F', label: 'Groddle Forest Junction' }, { tsid: 'GZZ', label: 'GZZ' }], 'by street name; bad rows left out');
     assert.deepEqual(rows[0], { street: { tsid: 'GCRC6VC9MAO1Q7F', label: 'Groddle Forest Junction' }, phase: 'angry', angry: 'angry2', health: 300, maxHealth: 300, stun: 25, maxStun: 200, wingBeats: 1, clock: 1234, orbs: 1, primed: false, scheduled: true, players: [{ id: 7, name: 'Ada' }] });

@@ -32,8 +32,8 @@ import {
   commandHelp,
   isCommandHelp,
   slashPlan,
-} from '../../public/js/slash-commands.js?v=43936dec';
-import { GROUND_POSE, REST_ENERGY, SIT_LIE_TEXT, seatCommand } from '../../public/js/sit-lie.js?v=b88ea3ef';
+} from '../../public/js/slash-commands.js?v=ef01202e';
+import { GROUND_POSE, REST_ENERGY, SIT_LIE_TEXT, seatCommand } from '../../public/js/sit-lie.js?v=2a72759a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PUB = join(root, 'public');
@@ -194,7 +194,7 @@ export const COMMAND_MORE = Object.freeze({
   },
   '/clothing': {
     p: [
-      'Type /clothing on its own to list your saved outfits, /clothing 1 (or a saved name) to change into one, or /clothing save [name] to save what you are wearing. /outfit works the same way.',
+      'Type /clothing on its own to list your saved outfits, /clothing <number> (or a saved name) to change into one, or /clothing save [name] to save what you are wearing. /outfit works the same way.',
       'Only your clothes change (hat, coat, shirt, dress, skirt, pants, and shoes). Your current face, hair, and skin stay as they are. Manage your saved outfits anytime in the Character builder (L).',
     ],
     facts: [

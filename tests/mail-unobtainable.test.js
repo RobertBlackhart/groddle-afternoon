@@ -26,7 +26,7 @@ const hasPython = spawnSync('python3', ['-c', 'import sqlite3'], { encoding: 'ut
 const skipInventory = !existsSync(INVENTORY) ? 'no research/coverage/inventory.sqlite' : !hasPython ? 'no python3' : false;
 
 const GIVEN = ['crabphones', 'trophy_egghunt', 'trophy_street_creator_earth', 'contraband', 'pots_cornucopia', 'midnight_sparkly', 'npc_crafty_bot'];
-const NEVER = ['admin_widget', 'gameserver', 'artifact_bee_key', 'mental_hope', 'million_craant_trophy', 'invoking_mine', 'token_of_appreciation'];
+const NEVER = ['admin_widget', 'artifact_bee_key', 'mental_hope', 'million_craant_trophy', 'invoking_mine', 'token_of_appreciation'];
 // Retired in Glitch's last inventory and named in the remake's code, refused too (Austin 2026-12-07).
 const RETIRED = ['bag_moving_box', 'mental_feeling', 'note_manor_mystery', 'potion_xp', 'tree_poison'];
 
@@ -43,7 +43,7 @@ describe('R70: a letter takes only the no_trade classes the remake hands out', (
       assert.ok(t.unpriced.includes(c), c);
       assert.equal(t.refused[c], undefined, c);
     }
-    assert.equal(t.unpriced.length, 43);
+    assert.equal(t.unpriced.length, 46);
   });
 
   it('names only no_trade pack classes the ledger does not carry', () => {

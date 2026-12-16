@@ -157,28 +157,28 @@ export function reloadWithRendererPreference(loc = globalThis.location) {
 
 const RENDER_PROBE_BANNER_CSS = `
 #render-probe-simple-banner {
-  position: fixed; top: calc(var(--hud-h, 48px) + var(--space-3, 12px) + var(--safe-t, 0px)); left: 50%; transform: translateX(-50%); z-index: calc(var(--z-dialog, 1200) + 2);
+  position: fixed; top: calc(var(--hud-h, 48px) + var(--space-3, 12px) + var(--safe-t, 0px)); left: 50%; transform: translateX(-50%); z-index: calc(var(--z-dialog) + 2);
   display: grid; grid-template-columns: 1fr auto; gap: var(--space-1, 4px) var(--space-3, 12px); align-items: center;
   width: min(34rem, calc(100vw - 2 * var(--space-3, 12px))); padding: var(--space-3, 12px) var(--space-4, 16px);
-  border: 2px solid var(--status-warn, #d99b26); border-radius: var(--radius-l, 14px);
-  background: var(--surface-raised, #1d2635); color: var(--text, #edf2fb);
-  box-shadow: var(--shadow-3, 0 12px 32px rgba(0, 0, 0, 0.45));
+  border: 2px solid var(--status-warn); border-radius: var(--radius-l, 14px);
+  background: var(--surface-raised); color: var(--text);
+  box-shadow: var(--shadow-3, 0 12px 32px color-mix(in srgb, var(--minimap-you) 45%, transparent));
   font: var(--fw-regular, 400) var(--fs-base, 14px)/var(--lh-normal, 1.4) var(--font-ui, system-ui, sans-serif);
 }
 #render-probe-simple-banner[hidden] { display: none; }
-#render-probe-simple-banner h2 { grid-column: 1; margin: 0; font-size: var(--fs-lg, 16px); font-weight: var(--fw-heavy, 800); color: var(--text-heading, #fff); }
-#render-probe-simple-banner p { grid-column: 1; margin: 0; color: var(--text-muted, #c4d2e8); }
+#render-probe-simple-banner h2 { grid-column: 1; margin: 0; font-size: var(--fs-lg, 16px); font-weight: var(--fw-heavy, 800); color: var(--text-heading); }
+#render-probe-simple-banner p { grid-column: 1; margin: 0; color: var(--text-muted); }
 #render-probe-simple-banner .render-probe-simple-actions { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: var(--space-2, 8px); }
 #render-probe-simple-banner .render-probe-simple-btn {
   min-height: var(--hit, 36px); padding: 0 var(--space-3, 12px); border: 0; border-radius: var(--radius-pill, 999px);
-  background: var(--accent, #4aa3ff); color: var(--accent-text, #09131f); font: inherit; font-weight: var(--fw-heavy, 800); cursor: pointer;
+  background: var(--accent); color: var(--accent-text); font: inherit; font-weight: var(--fw-heavy, 800); cursor: pointer;
 }
-#render-probe-simple-banner .render-probe-simple-btn:hover { background: var(--accent-hover, #6ab5ff); }
+#render-probe-simple-banner .render-probe-simple-btn:hover { background: var(--accent-hover); }
 #render-probe-simple-banner .render-probe-simple-dismiss {
-  min-height: var(--hit, 36px); padding: 0 var(--space-3, 12px); border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.25)); border-radius: var(--radius-pill, 999px);
-  background: var(--surface-card, rgba(255, 255, 255, 0.08)); color: var(--text, #edf2fb); font: inherit; font-weight: var(--fw-bold, 700); cursor: pointer;
+  min-height: var(--hit, 36px); padding: 0 var(--space-3, 12px); border: 1px solid var(--border-strong); border-radius: var(--radius-pill, 999px);
+  background: var(--surface-card); color: var(--text); font: inherit; font-weight: var(--fw-bold, 700); cursor: pointer;
 }
-#render-probe-simple-banner .render-probe-simple-dismiss:hover { background: var(--surface-hover, rgba(255, 255, 255, 0.14)); }
+#render-probe-simple-banner .render-probe-simple-dismiss:hover { background: var(--surface-hover); }
 :root.touch-phone #render-probe-simple-banner { grid-template-columns: 1fr; top: calc(2 * var(--hud-h, 48px) + var(--space-2, 8px) + var(--safe-t, 0px)); }
 :root.touch-phone #render-probe-simple-banner .render-probe-simple-actions { grid-column: 1; grid-row: auto; justify-self: start; }
 `;

@@ -33,8 +33,8 @@ const TREEHOUSES = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => `door_asset_treehouse_
 
 describe('house decos carry no For Sale sign', () => {
   it('every POL house deco is rendered without its sign', () => {
-    // And the apartment door (apartments, 2026-11-29): door_asset_apartment_pol's plaque is its `sign` too.
-    assert.deepEqual(Object.keys(signs.decos).sort(), [...HOUSES, ...TREEHOUSES, 'door_asset_apartment_pol'].sort());
+    // And the apartment doors (apartments, 2026-11-29; Bog Apartments #1324): each door's plaque is its `sign` too.
+    assert.deepEqual(Object.keys(signs.decos).sort(), [...HOUSES, ...TREEHOUSES, 'door_asset_apartment_pol', 'door_asset_bottletree_apartment'].sort());
     for (const n of [...HOUSES, ...TREEHOUSES]) {
       const r = plan[n];
       assert.deepEqual(r.hidden, ['sign'], `${n}: build.py hides the sign`);
@@ -84,7 +84,7 @@ describe('house decos carry no For Sale sign', () => {
     const homes = read('public/js/features/homes-feature.js');
     // G796: the player's own house is one of the ten furniture_chassis houses, no door deco.
     assert.doesNotMatch(homes, /door_asset_house_/);
-    assert.match(homes, /const house = houseContainer\(PIXI, h(?:, \{ staff \})?\);/);
+    assert.match(homes, /const house = houseContainer\(PIXI, h(?:, \{ staff(?:, architect)? \})?\);/);
     for (const nb of NEIGHBOURS) assert.ok(!nb.house.path.includes('__forsale'), nb.id);
     assert.doesNotMatch(read('public/game.js'), /__forsale/);
     assert.doesNotMatch(homes, /doorSaleArt|__forsale/);
@@ -134,6 +134,6 @@ describe('For Sale art for houses that are for sale', () => {
 describe('door-signs.py --check', () => {
   it('sources, plan, files and the pixel check are current', { skip: (!existsSync(python) && 'needs python3.11') || (!existsSync(locations) && 'needs glitch-locations') }, () => {
     const out = execFileSync(python, ['-I', join(spike, 'tools/deco-pipeline/door-signs.py'), '--check'], { encoding: 'utf8', timeout: 600000 });
-    assert.match(out, /door-signs check: 30 decos, 0 problems/);
+    assert.match(out, /door-signs check: 31 decos, 0 problems/);
   });
 });

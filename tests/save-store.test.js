@@ -41,15 +41,15 @@ import { persist as persistTrade } from '../public/js/features/trade-feature.js?
 import { persist as persistFeat } from '../public/js/features/solo-feats-feature.js?v=74060025';
 import { persist as persistMayhem } from '../public/js/features/mayhem-feature.js?v=4548337a';
 import { mpPersist as persistCrowns } from '../public/js/features/crowns-feature.js?v=8207e751';
-import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=0dda7ac2';
-import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=7c215aee';
-import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=f34305f2';
+import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=3fa056b4';
+import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=35c2d6d8';
+import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=81a6b188';
 import { persist as persistDrops } from '../public/js/features/drops-mp-feature.js?v=4e103f06';
 import { createOnlineRequests } from '../public/js/online-request.js?v=5fa7a635';
 import { AUDIO_MUTED_KEY } from '../public/js/audio-pref.js?v=683f27c8';
 import { STORAGE_KEY as APPEARANCE_KEY, APPEARANCE_PRESETS, appearanceToJson, loadAppearance, saveAppearance } from '../public/js/character-builder.js?v=9ebd7d0d';
 import { getGameDayKey, getLastNewDayKey, getLastNewDayTs, resetGameDayClock, setLastNewDayTs } from '../public/js/game-day.js?v=3dd2317b';
-import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=8dc0408a';
+import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=b59ce020';
 import { HAS_PHP, PHP } from './php.js';
 
 const pub = join(import.meta.dirname, '..', 'public');
@@ -1163,7 +1163,8 @@ describe('every save read and write goes through the store', () => {
   // js/home-arrange.js keeps Decorate's and Cultivate's grid and guides (groddle.arrange, arrangeStorage) for this device, never a save.
   // js/safe-graphics.js remembers that graphics were lost for good (groddle.safeGraphics: auto) for this device, so the next visit starts in Safe graphics mode (#1000), never a save.
   // js/simple-graphics.js keeps Settings' Simple graphics choice (groddle.simpleGraphics) for this device (#1000), never a save.
-  const ALLOWED = new Set(['js/home-arrange.js', 'js/safe-graphics.js', 'js/simple-graphics.js', 'js/home-night.js', 'js/features/slash-commands-feature.js', 'js/edge-review-qa.js', 'js/lite-memory.js', 'js/buddies.js', 'js/touch-controls.js', 'js/shared-patches.js', 'js/ui/quest-sheet.js', 'js/ui/projects-sheet.js', 'js/ui/featured-project.js', 'js/save-store.js', 'js/practice-mode.js', 'js/audio-pref.js', 'js/online-boot.js', 'js/features/groups-feature.js', 'js/ui/social-drawer.js', 'js/classic/ui-mode.js', 'js/world-zoom.js', 'js/night-tint.js', 'js/need-bubbles.js', 'js/sky-orb-setting.js', 'js/ui/street-minimap.js', 'js/builder/editor.js', 'js/builder/maker-demo.js', 'js/phone/companion.js', 'js/save-claim.js', 'js/whats-new.js', 'js/renderer-fallback.js', 'js/make-filter-pref.js', 'js/finder.js', 'js/features/apartment-tower-restore-feature.js']);
+  // js/finder.js and js/library-card-catalog.js keep device-only Lab feature flags (groddle_lab_finder_flag, groddle_lab_card_catalog_flag), never a save.
+  const ALLOWED = new Set(['js/home-arrange.js', 'js/safe-graphics.js', 'js/simple-graphics.js', 'js/home-night.js', 'js/features/slash-commands-feature.js', 'js/edge-review-qa.js', 'js/lite-memory.js', 'js/buddies.js', 'js/touch-controls.js', 'js/shared-patches.js', 'js/ui/quest-sheet.js', 'js/ui/projects-sheet.js', 'js/ui/featured-project.js', 'js/save-store.js', 'js/practice-mode.js', 'js/audio-pref.js', 'js/online-boot.js', 'js/features/groups-feature.js', 'js/ui/social-drawer.js', 'js/classic/ui-mode.js', 'js/world-zoom.js', 'js/night-tint.js', 'js/need-bubbles.js', 'js/sky-orb-setting.js', 'js/ui/street-minimap.js', 'js/builder/editor.js', 'js/builder/maker-demo.js', 'js/phone/companion.js', 'js/save-claim.js', 'js/whats-new.js', 'js/renderer-fallback.js', 'js/make-filter-pref.js', 'js/finder.js', 'js/library-card-catalog.js', 'js/features/apartment-tower-restore-feature.js']);
 
   it('game.js and js/ make no direct localStorage or sessionStorage calls', () => {
     const offenders = [];

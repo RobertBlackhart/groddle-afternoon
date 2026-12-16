@@ -35,9 +35,9 @@ import {
   writeMemory,
 } from '../public/js/groups.js?v=98b8933d';
 import { createMinnAccount } from '../public/js/minn-account.js?v=072b56b0';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=ce3e0d09';
-import { FEATURES } from '../public/js/features/index.js?v=eed27100';
-import { moreButtonAriaLabel } from '../public/js/ui/topbar.js?v=ad5a38e5';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=064c4a10';
+import { FEATURES } from '../public/js/features/index.js?v=7de879c0';
+import { moreButtonAriaLabel } from '../public/js/ui/topbar.js?v=4b774d0b';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -124,7 +124,7 @@ describe('groups rules (js/groups.js)', () => {
     assert.equal(lines.length, 50);
     assert.equal(lines[0].text, '10');
     assert.equal(chatLine({ id: 0, text: 'x' }), null);
-    assert.deepEqual(chatLine({ id: 2, name: 'Bo', text: 'hi', at: 5 }), { id: 2, name: 'Bo', text: 'hi', at: 5, lid: 0, web: false });
+    assert.deepEqual(chatLine({ id: 2, name: 'Bo', text: 'hi', at: 5 }), { id: 2, name: 'Bo', text: 'hi', at: 5, lid: 0, web: false, edited: 0, revisions: null });
     const store = new Map();
     const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
     assert.ok(writeMemory(storage, 5, { open: ['global', 'group:3', 'bogus', 'global'], tab: 'group:3', intro: { help: true } }));

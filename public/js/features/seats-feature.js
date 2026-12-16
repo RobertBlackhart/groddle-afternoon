@@ -71,14 +71,14 @@
  * 'deco_stool_wooden_ghtest') and groddleSeats.command('sit').
  */
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { furnitureDef, furnitureDrawsInFront, furnitureSize, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=a8779099';
-import { pieceLabel } from '../furniture-upgrades.js?v=41690d17';
-import { possessive, readVisitScene } from '../neighbours-mp.js?v=a3675322';
+import { furnitureDef, furnitureDrawsInFront, furnitureSize, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=fbe0b69f';
+import { pieceLabel } from '../furniture-upgrades.js?v=daad7a72';
+import { possessive, readVisitScene } from '../neighbours-mp.js?v=e24ca353';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=3dd2317b';
-import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, poseFor, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, sittingPose, tablesInFrontOfSeat } from '../sit-lie.js?v=b88ea3ef';
+import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, poseFor, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, sittingPose, tablesInFrontOfSeat } from '../sit-lie.js?v=2a72759a';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=ac225e19';
-import { homesFeature } from './homes-feature.js?v=cb32c3e8';
+import { homesFeature } from './homes-feature.js?v=6e959c30';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
 import { CAR_BOUNDS, CAR_FLOOR, SUBWAY_LINE, carBenches, isCarTsid } from '../subway.js?v=132d381e';
 import { DECO_SEATS, streetDecoSeats } from '../deco-seats.js?v=e0c4b37e';
@@ -136,6 +136,7 @@ export function subwayBenchSeats() {
     key: `s:${b.id}`,
     row: { classTsid: SUBWAY_BENCH, id: b.id, x: Math.round((sx(b.x1) + sx(b.x2)) / 2), y: sy(CAR_FLOOR), w: b.x2 - b.x1, lines: [[sx(b.x1), sy(b.y1), sx(b.x2), sy(b.y2)]] },
     x0: 0,
+    y0: 0,
     owner: false,
   }));
 }
@@ -151,27 +152,27 @@ function streetSeats(engine) {
 
 function ownState() {
   const st = homesFeature._state?.();
-  return { decor: st?.decor, roomX: st?.scene?.background?.houseX || 0, mode: st?.mode || null };
+  return { decor: st?.decor, roomX: st?.scene?.background?.houseX || 0, roomY: st?.scene?.background?.houseY || 0, mode: st?.mode || null };
 }
 
-/** The seat pieces drawn here: { key, row, x0, owner }. */
+/** The seat pieces drawn here: { key, row, x0, y0, owner }. */
 function seatsHere(engine) {
   const w = where(engine);
   if (w === 'own') {
     const s = ownState();
     if (s.mode) return [];
-    return (s.decor?.placed || []).filter((p) => hasSeat(p)).map((row) => ({ key: `h:${row.id}`, row, x0: s.roomX, owner: true }));
+    return (s.decor?.placed || []).filter((p) => hasSeat(p)).map((row) => ({ key: `h:${row.id}`, row, x0: s.roomX, y0: s.roomY, owner: true }));
   }
   if (w === 'subway') return subwayBenchSeats();
-  if (w === 'street') return streetSeats(engine).map((d) => ({ key: d.key, row: d.row, x0: 0, owner: false, deco: d }));
+  if (w === 'street') return streetSeats(engine).map((d) => ({ key: d.key, row: d.row, x0: 0, y0: 0, owner: false, deco: d }));
   if (w === 'visit') {
     return (visit.pieces || []).map((p) => p?.item).filter((p) => hasSeat(p))
-      .map((row) => ({ key: `v:${visit.owner}:${row.id}`, row, x0: visit.roomX, owner: false }));
+      .map((row) => ({ key: `v:${visit.owner}:${row.id}`, row, x0: visit.roomX, y0: visit.roomY || 0, owner: false }));
   }
   if (w === 'hall') {
     if (hall.decorating?.()) return [];
     return (hall.pieces || []).filter((p) => hasSeat(p?.item))
-      .map((p) => ({ key: `g:${hall.job}:${p.item.id}`, row: p.item, x0: 0, owner: false, hall: true, view: p.box }));
+      .map((p) => ({ key: `g:${hall.job}:${p.item.id}`, row: p.item, x0: 0, y0: 0, owner: false, hall: true, view: p.box }));
   }
   return [];
 }
@@ -198,7 +199,7 @@ function draw(engine) {
     // street seat: the deco as drawn.
     const { w: bw, h } = bench ? { w: e.row.w, h: Number(e.row.y) - e.row.lines[0][1] + BENCH_BACK } : e.deco ? { w: e.row.w, h: e.row.h } : furnitureSize(e.row.classTsid, e.row.upgradeId);
     const x = e.x0 + Number(e.row.x);
-    const y = Number(e.row.y);
+    const y = (e.y0 || 0) + Number(e.row.y);
     const box = new PIXI.Container();
     box.x = Math.round(x);
     box.y = Math.round(y);
@@ -235,7 +236,7 @@ function draw(engine) {
 function sceneKey(engine) {
   const w = where(engine);
   if (!w) return '';
-  const rows = seatsHere(engine).map((e) => `${e.key}:${e.row.classTsid}:${e.x0 + Number(e.row.x)}:${e.row.y}:${e.row.upgradeId || ''}:${e.row.facingRight !== false}`);
+  const rows = seatsHere(engine).map((e) => `${e.key}:${e.row.classTsid}:${e.x0 + Number(e.row.x)}:${(e.y0 || 0) + Number(e.row.y)}:${e.row.upgradeId || ''}:${e.row.facingRight !== false}`);
   if (w === 'subway') return `subway:${engine.streetTsid}|${rows.join(',')}`;
   const scene = w === 'own' ? homesFeature._state?.()?.scene : null;
   if (scene && !scene.__seatId) scene.__seatId = Math.random().toString(36).slice(2);
@@ -269,7 +270,7 @@ function verbsFor(target, engine) {
   const facing = playerFacing(engine.player);
   const others = posesOn(e.key);
   const rows = seatVerbs(e.row.classTsid).map((v, i) => {
-    const at = seatFor(e.row, v.id, { x0: e.x0, fromX: engine.player?.x ?? 0, fromY: engine.player?.y ?? 0, facing });
+    const at = seatFor(e.row, v.id, { x0: e.x0, y0: e.y0 || 0, fromX: engine.player?.x ?? 0, fromY: engine.player?.y ?? 0, facing });
     const here = mine && mine.id === e.key && mine.pose === at?.pose;
     // Lane sitflip: sitting here, Sit stays open and turns you round.
     const turn = here && sittingPose(mine.pose);
@@ -318,12 +319,12 @@ function runVerb(target, verbId, engine, { fromCommand = false } = {}) {
   // Changing pose on the same piece starts from where you got on.
   const from = mine && mine.id === e.key ? { x: mine.standX, y: mine.standY } : { x: p.x, y: p.y };
   if (mine) engine.standPlayer?.('stand');
-  const at = seatFor(e.row, verbId, { x0: e.x0, fromX: from.x, fromY: from.y, facing: playerFacing(p) });
+  const at = seatFor(e.row, verbId, { x0: e.x0, y0: e.y0 || 0, fromX: from.x, fromY: from.y, facing: playerFacing(p) });
   if (!at) {
     engine.toast?.(SIT_LIE_TEXT.tooShort, 2400);
     return true;
   }
-  sitting = { key: e.key, row: { ...e.row }, x0: e.x0, owner: e.owner };
+  sitting = { key: e.key, row: { ...e.row }, x0: e.x0, y0: e.y0 || 0, owner: e.owner };
   if (!engine.seatPlayer?.({ ...at, id: e.key })) {
     sitting = null;
     return true;
@@ -470,7 +471,7 @@ function syncSeatedTables(engine) {
 function sittingRowNow(engine) {
   if (!sitting) return null;
   const e = seatsHere(engine).find((s) => s.key === sitting.key);
-  return e ? { ...e.row, __x0: e.x0 } : null;
+  return e ? { ...e.row, __x0: e.x0, __y0: e.y0 || 0 } : null;
 }
 
 // ~~ Street seats drawn over the avatars (lane decoseats) ~~
@@ -649,7 +650,7 @@ function commandSeats(engine) {
     const cx = Math.max(box.x - half, Math.min(box.x + half, p?.x ?? 0));
     const dist = Math.hypot(cx - (p?.x ?? 0), Math.max(0, box.y - (box._worldHitH || 0) - (p?.y ?? 0), (p?.y ?? 0) - box.y));
     const others = posesOn(e.key);
-    const fits = (verbId) => Boolean(seatFor(e.row, verbId, { x0: e.x0, fromX: p?.x ?? 0, fromY: p?.y ?? 0, facing }));
+    const fits = (verbId) => Boolean(seatFor(e.row, verbId, { x0: e.x0, y0: e.y0 || 0, fromX: p?.x ?? 0, fromY: p?.y ?? 0, facing }));
     const verbs = seatVerbs(e.row.classTsid);
     return {
       key: e.key,
@@ -874,7 +875,7 @@ function poseCrowd(engine, pose) {
 
 function qa(engine) {
   exposeQA('groddleSeats', {
-    seats: () => [...drawn.values()].map((e) => ({ key: e.key, classTsid: e.row.classTsid, x: e.x0 + Number(e.row.x), y: Number(e.row.y), upgradeId: e.row.upgradeId || '' })),
+    seats: () => [...drawn.values()].map((e) => ({ key: e.key, classTsid: e.row.classTsid, x: e.x0 + Number(e.row.x), y: (e.y0 || 0) + Number(e.row.y), upgradeId: e.row.upgradeId || '' })),
     verbs: (key) => (drawn.get(key) ? verbsFor(drawn.get(key).target, engine).map((v) => `${v.id}${v.enabled ? '' : '-'}`) : null),
     run: (key, verb) => (drawn.get(key) ? runVerb(drawn.get(key).target, verb, engine) : false),
     seat: () => engine.playerSeat?.() || null,
@@ -912,7 +913,7 @@ export const seatsFeature = {
     if (s && sitting && s.id === sitting.key) {
       // The piece moved, was flipped, restyled or picked up (or you are no longer by it): up first.
       const nowRow = sittingRowNow(engine);
-      if (seatMoved(sitting.row, nowRow) || (nowRow && nowRow.__x0 !== sitting.x0)) {
+      if (seatMoved(sitting.row, nowRow) || (nowRow && (nowRow.__x0 !== sitting.x0 || nowRow.__y0 !== sitting.y0))) {
         sitting = null;
         engine.standPlayer?.('moved');
       }
@@ -979,7 +980,7 @@ export const seatsFeature = {
       visit = null;
       return null;
     }
-    visit = { owner: Number(info.owner), name: String(info.name || ''), room: String(info.room || ''), floor: Number(info.floor || 0), roomX: Number(info.spots?.roomX) || 0, pieces: info.spots?.pieces || [] };
+    visit = { owner: Number(info.owner), name: String(info.name || ''), room: String(info.room || ''), floor: Number(info.floor || 0), roomX: Number(info.spots?.roomX) || 0, roomY: Number(info.spots?.roomY) || 0, pieces: info.spots?.pieces || [] };
     drawnKey = '';
     return null;
   },

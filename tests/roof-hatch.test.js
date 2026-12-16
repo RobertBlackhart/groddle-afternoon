@@ -130,6 +130,6 @@ describe('climbing out', () => {
       assert.match(read(f), /engine\.enter\(HOME_STREET_TSID, \{ pol: \{ type: 'exterior' \}, spawnX: at\.x, spawnY: at\.y \}\)/, f);
     }
     // A visitor's: the visit scene's spawn is the roof spot (engine.enterScene places it, then snaps the camera).
-    assert.match(read('public/js/features/neighbours-mp-feature.js'), /spawn: \{ x, y: onRoof \? onRoof\.y : built\.groundY \},/);
+    assert.match(read('public/js/features/neighbours-mp-feature.js'), /spawn: \{ x, y: onRoof \? onRoof\.y : \(Number\.isFinite\(built\.spawnYFor\?\.\(x\)\) \? built\.spawnYFor\(x\) : built\.groundY\) \},/);
   });
 });

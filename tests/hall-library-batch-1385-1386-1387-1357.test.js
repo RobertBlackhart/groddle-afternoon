@@ -21,13 +21,13 @@ import {
   LIBRARY_STARTER,
   libraryDoorClearX,
   libraryRoomDecor,
-} from '../public/js/group-hall-library.js?v=7cb01465';
+} from '../public/js/group-hall-library.js?v=43e385d1';
 import {
   HALL_TEXT,
   hallDragSnap,
   hallPiecesAt,
   hallRoomDecor,
-} from '../public/js/group-hall-social.js?v=b35cdf8e';
+} from '../public/js/group-hall-social.js?v=883033b3';
 import {
   INTERIOR,
   PLACED_NORMALLY,
@@ -41,7 +41,7 @@ import {
   restLines,
   restY,
   snapPlacement,
-} from '../public/js/home-decor.js?v=a8779099';
+} from '../public/js/home-decor.js?v=fbe0b69f';
 import { EXTRAS_TEXT } from '../public/js/hall-extras.js?v=ccdfaa87';
 import {
   HALL_BOARD_NOTES_MAX,
@@ -54,7 +54,7 @@ import {
 } from '../public/js/hall-goals.js?v=7af0f103';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7c882f48';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=de13fe0c';
-import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=b9fb86a4';
+import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=38c457ec';
 import {
   CARD_CATALOG_FEATURE_ID,
   CARD_CATALOG_FLAG_KEY,
@@ -66,10 +66,10 @@ import {
   searchCardCatalog,
   setCardCatalogFlag,
   shelfRowForIndex,
-} from '../public/js/library-card-catalog.js?v=46861f53';
-import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=0a09c84a';
-import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=a51b2110';
-import { demoAccount } from '../public/js/features/hall-books-feature.js?v=fc13325d';
+} from '../public/js/library-card-catalog.js?v=8adf958a';
+import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=eaac9523';
+import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=28748ab8';
+import { demoAccount } from '../public/js/features/hall-books-feature.js?v=aa5fdb50';
 import { closeNoteView } from '../public/js/note-view.js?v=e6c257ae';
 
 const SITE_DIR = '/home/austin/Documents/glitch-audit/groddle-afternoon-site';

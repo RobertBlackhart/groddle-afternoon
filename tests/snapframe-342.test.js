@@ -37,11 +37,11 @@ import {
   FIT_DEFAULT, FIT_ZOOM_MAX, SNAP_FRAME, SNAP_FRAME_CLASS, SNAP_FRAME_SIZES, SNAP_FRAME_SIZE_CREDITS, SNAP_FRAME_UPGRADES,
   cleanFit, coverScale, fitLayout, frameFit, panFit, snapFrameGeometry, snapFrameSize, zoomFit,
 } from '../public/js/snap-frame.js?v=79433c2f';
-import { FURNITURE_UPGRADES, listUpgrades, pieceLabel, upgradeVerb } from '../public/js/furniture-upgrades.js?v=41690d17';
-import { furnitureSize, normalizeHomeDecorState, pieceArt } from '../public/js/home-decor.js?v=a8779099';
+import { FURNITURE_UPGRADES, listUpgrades, pieceLabel, upgradeVerb } from '../public/js/furniture-upgrades.js?v=daad7a72';
+import { furnitureSize, normalizeHomeDecorState, pieceArt } from '../public/js/home-decor.js?v=fbe0b69f';
 import { snapsFeature } from '../public/js/features/snaps-feature.js?v=569de1cc';
-import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=cb32c3e8';
-import { snapFrameFeature, CLASS_SNAP_FRAME_TARGET } from '../public/js/features/snap-frame-feature.js?v=9b83365e';
+import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=6e959c30';
+import { snapFrameFeature, CLASS_SNAP_FRAME_TARGET } from '../public/js/features/snap-frame-feature.js?v=505a5e17';
 import { imageSize } from '../tools/image-size.mjs';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -550,10 +550,10 @@ describe('I342 Snap Frame sizes: Small, Medium, Large', () => {
 
   it('the frame\'s picture box, hit box and redraw key follow its size', () => {
     const homes = read('public/js/features/homes-feature.js');
-    assert.match(homes, /const geo = snapFrameGeometry\(upgradeId\);/);
+    assert.match(homes, /const geo = snapFrameGeometry\(upgradeId, frameOrientation\(item\)\);/);
     assert.match(homes, /addFramedSnap\(PIXI, box, item, upgradeId\)/, 'the style the picker previews too');
     const feat = read('public/js/features/snap-frame-feature.js');
-    assert.match(feat, /furnitureSize\(SNAP_FRAME_CLASS, row\?\.upgradeId \|\| ''\)/);
+    assert.match(feat, /furnitureSize\(SNAP_FRAME_CLASS, row\?\.upgradeId \|\| '', row\)/);
   });
 });
 

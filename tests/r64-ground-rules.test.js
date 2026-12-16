@@ -21,7 +21,7 @@ import { join } from 'node:path';
 
 import { GROUND_RULE_TEXT, RARE_ITEM_CLASSES, groundPickupRule, isGreetingStreet, rarePickupRule } from '../public/js/ground-rules.js?v=6af94089';
 import { groundRulesFeature } from '../public/js/features/ground-rules-feature.js?v=cfec7ba9';
-import { HOME_MACHINE_TEXT, PART_DROP_RADIUS, partDropMachine } from '../public/js/home-machines.js?v=b8c934a1';
+import { HOME_MACHINE_TEXT, PART_DROP_RADIUS, partDropMachine } from '../public/js/home-machines.js?v=349dd478';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=r64rare';
 import { RULES, dropPickupReport, GSJS_ITEMS } from '../tools/items/drop-pickup-rules.mjs';

@@ -31,12 +31,12 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { housePlatforms, refreshFurnitureLines, settleStacksOntoFloor, visitorHomeScene, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=cb32c3e8');
+const { housePlatforms, refreshFurnitureLines, settleStacksOntoFloor, visitorHomeScene, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=6e959c30');
 const {
   INTERIOR, FURNITURE_HEADROOM, createHomeDecorState, flipFurniture, furniturePlatforms, isFurnitureLine, moveFurniture,
   pickUpFurniture, placeFurniture, surfaceHeight, wallTopY, furnitureSize,
-} = await import('../public/js/home-decor.js?v=a8779099');
-const { applyUpgrade } = await import('../public/js/furniture-upgrades.js?v=41690d17');
+} = await import('../public/js/home-decor.js?v=fbe0b69f');
+const { applyUpgrade } = await import('../public/js/furniture-upgrades.js?v=daad7a72');
 const { FURNITURE_PLATS } = await import('../public/js/furniture-plats-data.js?v=c15fdb7d');
 const { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=1e864828');
 const { avatarHeadReach } = await import('../public/js/street-model.js?v=dd61bc83');
@@ -246,7 +246,7 @@ describe('#772: the lines follow the furniture (place, move, pick up, upgrade, f
   it('every furniture change redraws through renderFurniture, which rebuilds the lines', () => {
     const src = readFileSync(join(root, 'public/js/features/homes-feature.js'), 'utf8');
     const body = src.slice(src.indexOf('function renderFurniture(engine)'), src.indexOf('function furnitureBounds('));
-    assert.match(body, /refreshFurnitureLines\(scene\.background\?\.platformsScreen, decor, roomX0\(\)\)/);
+    assert.match(body, /refreshFurnitureLines\(scene\.background\?\.platformsScreen, decor, roomX0\(\), roomY0\(\), bogStyle\)/);
     assert.match(src, /root\.platformsScreen = housePlatforms\(room, x0, width, decor\);/, 'every house room and Tower floor, own or visited');
   });
 });

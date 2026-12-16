@@ -28,9 +28,9 @@ import {
   planBallHit,
   reconcileFortunes,
 } from '../public/js/small-items.js?v=55744f88';
-import { smallItemsFeature } from '../public/js/features/small-items-feature.js?v=0b029fc3';
-import { streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=d2e35966';
-import { FEATURES } from '../public/js/features/index.js?v=eed27100';
+import { smallItemsFeature } from '../public/js/features/small-items-feature.js?v=2cb49828';
+import { streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=319a71e3';
+import { FEATURES } from '../public/js/features/index.js?v=7de879c0';
 import { countItem } from '../public/js/inventory.js?v=222eac99';
 import { pickWoodTool, quoteWoodTreeHarvest, harvestWoodTree, woodToolLabel } from '../public/js/woodcutting.js?v=ca8a5301';
 import { TOOL_CONDITION_CATALOG, createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=a93cc3f0';
@@ -270,11 +270,12 @@ describe('Class Axe (class_axe.js, recipe 301)', () => {
     assert.equal(getToolCondition(tools, 'class_axe').remaining, 295);
   });
 
-  it('takes the first working one: Hatchet, then the Class Axe', () => {
+  it('takes the first working one: Class Axe, then Hatchet (#1352 upgraded tool priority)', () => {
     const tools = createToolConditionState();
+    assert.equal(pickWoodTool({ hatchet: 1, class_axe: 1 }, tools), 'class_axe');
+    setToolRemaining(tools, 'class_axe', 0);
     assert.equal(pickWoodTool({ hatchet: 1, class_axe: 1 }, tools), 'hatchet');
     setToolRemaining(tools, 'hatchet', 0);
-    assert.equal(pickWoodTool({ hatchet: 1, class_axe: 1 }, tools), 'class_axe');
     assert.equal(pickWoodTool({ hatchet: 1 }, tools), 'hatchet', 'a broken Hatchet still names itself');
     assert.equal(pickWoodTool({}, tools), null);
     assert.equal(woodToolLabel('class_axe'), 'Class Axe');

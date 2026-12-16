@@ -18,7 +18,7 @@ describe('encyclopedia: the house floors guide and the Door', () => {
 
   it('the Furniture Store sells a Door, and Decorate has its button', () => {
     assert.ok(price > 0);
-    assert.match(read('js/features/homes-feature.js'), /footActions: \[\{ label: 'Furniture Store'/);
+    assert.match(read('js/features/homes-feature.js'), /footActions:\s*\[\s*\{ label: 'Furniture Store'/);
   });
 
   it('the guide says where to buy one and for how much, never that no vendor sells it', () => {

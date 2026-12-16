@@ -1515,6 +1515,410 @@
           "text": "A style for the Bookcase in your house (15,000 currants), chosen with Upgrade or Change Style in Decorate. Things set on it rest on its top, as on the plain Bookcase."
         }
       ]
+    },
+    {
+      "id": "refrigerator_retro_mint",
+      "name": "Retro Mint Refrigerator",
+      "caption": "The plain Refrigerator made for Groddle: a food and drink storage piece for a house, holding 64 slots of produce, dairy, meat, eggs and cooked dishes. Glitch had no refrigerator furniture, only general Cabinets, and a player asked for one to keep food in. Drawn in the look of Tiny Speck's own furniture at the same scale as the Cabinet.",
+      "display": {
+        "w": 110,
+        "h": 187
+      },
+      "image": {
+        "label": "Made for Groddle",
+        "alt": "A rounded retro mint-green refrigerator with chrome handles, a top freezer door, and stubby rounded feet."
+      },
+      "original": {
+        "file": "public/assets/sprites/furniture/bag_furniture_cabinet@3x.webp",
+        "kind": "original",
+        "label": "Tiny Speck's plain Cabinet, the piece it matches in scale",
+        "alt": "Tiny Speck's plain wooden Cabinet standing at the same height."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) under Austin's direction, guided by Tiny Speck's furniture and cabinets for the look and scale."
+        },
+        {
+          "label": "In the game",
+          "text": "Crafted with a Construction Tool (Engineering I and Furnituremaking II) and placed in your house as a 64-slot food and drink cabinet."
+        }
+      ]
+    },
+    {
+      "id": "refrigerator_icon",
+      "name": "Refrigerator pack icon",
+      "caption": "The small pack icon for the Refrigerator, made from the Retro Mint Refrigerator drawing so it reads cleanly at pack size in inventory, recipes and the Encyclopedia.",
+      "display": {
+        "w": 84,
+        "h": 144
+      },
+      "image": {
+        "label": "Made for Groddle",
+        "alt": "A small rounded retro mint-green refrigerator icon with chrome handles."
+      },
+      "original": {
+        "file": "public/assets/sprites/icons/bag_furniture_cabinet@3x.webp",
+        "kind": "original",
+        "label": "Tiny Speck's Cabinet pack icon, for scale and look",
+        "alt": "Tiny Speck's small wooden Cabinet icon."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) under Austin's direction and scaled down cleanly to pack icon size."
+        },
+        {
+          "label": "In the game",
+          "text": "Shown in your pack, recipes, shops and the Encyclopedia for the Refrigerator."
+        }
+      ]
+    },
+    {
+      "id": "refrigerator_cottage_cream",
+      "name": "Cottage Cream & Sky Refrigerator",
+      "caption": "A free style for the Refrigerator, drawn in soft cottage cream and pale sky blue trim to fit warm sunlit Groddle kitchens.",
+      "display": {
+        "w": 116,
+        "h": 187
+      },
+      "image": {
+        "label": "Made for Groddle",
+        "alt": "A rounded cream and sky-blue cottage refrigerator with curved handles and painted panel trim."
+      },
+      "original": {
+        "file": "public/assets/sprites/furniture/bag_furniture_cabinet@3x.webp",
+        "kind": "original",
+        "label": "Tiny Speck's plain Cabinet, for scale and look",
+        "alt": "Tiny Speck's plain wooden Cabinet."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) under Austin's direction in the look of Tiny Speck's home furniture, sized to the Refrigerator's height."
+        },
+        {
+          "label": "In the game",
+          "text": "A free style for the Refrigerator in your house, chosen with Upgrade or Change Style in Decorate."
+        }
+      ]
+    },
+    {
+      "id": "refrigerator_wooden_oak",
+      "name": "Wooden Oak Icebox",
+      "caption": "An oak icebox style for the Refrigerator, panelled in warm honey oak with sturdy metal latches and hinges.",
+      "display": {
+        "w": 111,
+        "h": 189
+      },
+      "image": {
+        "label": "Made for Groddle",
+        "alt": "A warm honey-oak wooden icebox with panelled doors, iron hinges and heavy metal latches."
+      },
+      "original": {
+        "file": "public/assets/sprites/furniture/bag_furniture_cabinet@3x.webp",
+        "kind": "original",
+        "label": "Tiny Speck's plain Cabinet, for scale and look",
+        "alt": "Tiny Speck's plain wooden Cabinet."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) under Austin's direction in the look of Tiny Speck's home furniture, sized to the Refrigerator's height."
+        },
+        {
+          "label": "In the game",
+          "text": "A style for the Refrigerator in your house (15,000 currants), chosen with Upgrade or Change Style in Decorate."
+        }
+      ]
+    },
+    {
+      "id": "refrigerator_bottletree",
+      "name": "Firebog Bottletree Coldbox",
+      "caption": "A Firebog Bottletree style for the Refrigerator, shaped from carved pale bog-wood with teal accents and crooked natural handles.",
+      "display": {
+        "w": 118,
+        "h": 187
+      },
+      "image": {
+        "label": "Made for Groddle",
+        "alt": "A whimsical Firebog bottletree coldbox with gnarled bog-wood panels, pale teal trim and carved twig handles."
+      },
+      "original": {
+        "file": "public/assets/sprites/furniture/bag_furniture_cabinet@3x.webp",
+        "kind": "original",
+        "label": "Tiny Speck's plain Cabinet, for scale and look",
+        "alt": "Tiny Speck's plain wooden Cabinet."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) under Austin's direction in the look of Tiny Speck's Firebog furniture, sized to the Refrigerator's height."
+        },
+        {
+          "label": "In the game",
+          "text": "A style for the Refrigerator in your house (25,000 currants), chosen with Upgrade or Change Style in Decorate."
+        }
+      ]
+    },
+    {
+      "id": "refrigerator_brass_pipe",
+      "name": "Brass & Pipe Workshop Coldbox",
+      "caption": "A workshop coldbox style for the Refrigerator, fitted with riveted dark metal panels, warm brass pipes and a cooling gauge.",
+      "display": {
+        "w": 130,
+        "h": 187
+      },
+      "image": {
+        "label": "Made for Groddle",
+        "alt": "A sturdy workshop coldbox in dark metal and riveted brass pipes with heavy brass latches and a round gauge."
+      },
+      "original": {
+        "file": "public/assets/sprites/furniture/bag_furniture_cabinet@3x.webp",
+        "kind": "original",
+        "label": "Tiny Speck's plain Cabinet, for scale and look",
+        "alt": "Tiny Speck's plain wooden Cabinet."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) under Austin's direction in the look of Tiny Speck's workshop furniture, sized to the Refrigerator's height."
+        },
+        {
+          "label": "In the game",
+          "text": "A style for the Refrigerator in your house (40,000 currants), chosen with Upgrade or Change Style in Decorate."
+        }
+      ]
+    },
+    {
+      "id": "hall_vault_guild_closed",
+      "name": "Guild Iron-Bound Vault (closed)",
+      "caption": "One of five new Group Hall bank vault styles made for Groddle. The Guild Iron-Bound Vault is a heavy dark-iron strongbox with riveted straps and a wheel lock, shown closed.",
+      "display": {
+        "w": 126,
+        "h": 150
+      },
+      "image": {
+        "label": "Made for Groddle",
+        "alt": "A closed dark iron-bound guild vault with riveted bands, sturdy corner plates and a spoked wheel lock."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) under Austin's direction to match the scale and angle of the Group Hall vault."
+        },
+        {
+          "label": "In the game",
+          "text": "A free style for your Group Hall bank vault, chosen by group leaders in the Hall Room."
+        }
+      ]
+    },
+    {
+      "id": "hall_vault_guild_open",
+      "name": "Guild Iron-Bound Vault (open)",
+      "caption": "The Guild Iron-Bound Vault swung open while someone uses the Group Hall bank, showing stacked currants inside.",
+      "display": {
+        "w": 126,
+        "h": 150
+      },
+      "image": {
+        "label": "Made for Groddle",
+        "alt": "The dark iron-bound guild vault with its heavy door swung open to reveal piles of gold currants inside."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) under Austin's direction beside its closed twin so both states line up on the floor."
+        },
+        {
+          "label": "In the game",
+          "text": "Shown when the Guild Iron-Bound Vault is open in a Group Hall."
+        }
+      ]
+    },
+    {
+      "id": "hall_vault_timber_closed",
+      "name": "Cozy Timber & Brass Vault (closed)",
+      "caption": "A timber and brass style for the Group Hall bank vault, built from warm wooden planks banded in polished brass, shown closed.",
+      "display": {
+        "w": 130,
+        "h": 150
+      },
+      "image": {
+        "label": "Made for Groddle",
+        "alt": "A closed warm timber vault reinforced with brass bands, brass corner brackets and a round brass dial."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) under Austin's direction to match the scale and angle of the Group Hall vault."
+        },
+        {
+          "label": "In the game",
+          "text": "A free style for your Group Hall bank vault, chosen by group leaders in the Hall Room."
+        }
+      ]
+    },
+    {
+      "id": "hall_vault_timber_open",
+      "name": "Cozy Timber & Brass Vault (open)",
+      "caption": "The Cozy Timber and Brass Vault swung open while someone uses the Group Hall bank, showing its warm lined treasury inside.",
+      "display": {
+        "w": 130,
+        "h": 150
+      },
+      "image": {
+        "label": "Made for Groddle",
+        "alt": "The timber and brass vault with its door swung open to show stacks of bright gold coins inside."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) under Austin's direction beside its closed twin so both states line up on the floor."
+        },
+        {
+          "label": "In the game",
+          "text": "Shown when the Cozy Timber & Brass Vault is open in a Group Hall."
+        }
+      ]
+    },
+    {
+      "id": "hall_vault_copper_closed",
+      "name": "Steampunk Copper Vault (closed)",
+      "caption": "A copper workshop style for the Group Hall bank vault, fitted with riveted copper plates, brass pipes and a small gauge, shown closed.",
+      "display": {
+        "w": 145,
+        "h": 150
+      },
+      "image": {
+        "label": "Made for Groddle",
+        "alt": "A closed riveted copper vault trimmed with curved brass pipes, a round dial and a small pressure gauge."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) under Austin's direction to match the scale and angle of the Group Hall vault."
+        },
+        {
+          "label": "In the game",
+          "text": "A free style for your Group Hall bank vault, chosen by group leaders in the Hall Room."
+        }
+      ]
+    },
+    {
+      "id": "hall_vault_copper_open",
+      "name": "Steampunk Copper Vault (open)",
+      "caption": "The Steampunk Copper Vault swung open while someone uses the Group Hall bank, showing stacked currants inside.",
+      "display": {
+        "w": 145,
+        "h": 150
+      },
+      "image": {
+        "label": "Made for Groddle",
+        "alt": "The riveted copper vault with its heavy door swung open to reveal shining stacks of gold coins."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) under Austin's direction beside its closed twin so both states line up on the floor."
+        },
+        {
+          "label": "In the game",
+          "text": "Shown when the Steampunk Copper Vault is open in a Group Hall."
+        }
+      ]
+    },
+    {
+      "id": "hall_vault_stone_closed",
+      "name": "Mossy Ancient Stone Vault (closed)",
+      "caption": "A mossy carved stone style for the Group Hall bank vault, shaped like a weathered Ur temple strongbox with soft green moss, shown closed.",
+      "display": {
+        "w": 140,
+        "h": 150
+      },
+      "image": {
+        "label": "Made for Groddle",
+        "alt": "A closed ancient grey stone vault decorated with carved spirals, patches of green moss and a stone wheel lock."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) under Austin's direction to match the scale and angle of the Group Hall vault."
+        },
+        {
+          "label": "In the game",
+          "text": "A free style for your Group Hall bank vault, chosen by group leaders in the Hall Room."
+        }
+      ]
+    },
+    {
+      "id": "hall_vault_stone_open",
+      "name": "Mossy Ancient Stone Vault (open)",
+      "caption": "The Mossy Ancient Stone Vault swung open while someone uses the Group Hall bank, showing stacks of gold coins inside.",
+      "display": {
+        "w": 140,
+        "h": 150
+      },
+      "image": {
+        "label": "Made for Groddle",
+        "alt": "The mossy ancient stone vault with its carved stone door swung open to reveal stacks of gold coins inside."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) under Austin's direction beside its closed twin so both states line up on the floor."
+        },
+        {
+          "label": "In the game",
+          "text": "Shown when the Mossy Ancient Stone Vault is open in a Group Hall."
+        }
+      ]
+    },
+    {
+      "id": "hall_vault_gilded_closed",
+      "name": "Ornate Gilded Treasury Vault (closed)",
+      "caption": "An ornate plum and gold treasury style for the Group Hall bank vault, trimmed with scalloped gold flourishes and a sunburst dial, shown closed.",
+      "display": {
+        "w": 138,
+        "h": 150
+      },
+      "image": {
+        "label": "Made for Groddle",
+        "alt": "A closed royal-plum and cream treasury vault decorated with burnished gold flourishes, clawed feet and a sunburst wheel dial."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) under Austin's direction to match the scale and angle of the Group Hall vault."
+        },
+        {
+          "label": "In the game",
+          "text": "A free style for your Group Hall bank vault, chosen by group leaders in the Hall Room."
+        }
+      ]
+    },
+    {
+      "id": "hall_vault_gilded_open",
+      "name": "Ornate Gilded Treasury Vault (open)",
+      "caption": "The Ornate Gilded Treasury Vault swung open while someone uses the Group Hall bank, revealing its burgundy-lined interior stacked with gold coins.",
+      "display": {
+        "w": 138,
+        "h": 150
+      },
+      "image": {
+        "label": "Made for Groddle",
+        "alt": "The royal-plum and gold treasury vault with its ornate door swung open to show stacks of gold coins inside."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) under Austin's direction beside its closed twin so both states line up on the floor."
+        },
+        {
+          "label": "In the game",
+          "text": "Shown when the Ornate Gilded Treasury Vault is open in a Group Hall."
+        }
+      ]
     }
   ]
 }

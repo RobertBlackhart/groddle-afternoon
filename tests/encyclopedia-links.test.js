@@ -27,8 +27,8 @@ import {
 } from '../public/js/encyclopedia-links.js?v=ab4fa21e';
 import { GIANTS } from '../public/js/shrines.js?v=64859fa5';
 import { VENDOR_PROFILES } from '../public/js/vendor.js?v=23405647';
-import { CLIENT_KEY_TABLE, clientKeyAction } from '../public/js/client-hotkeys.js?v=95bea95e';
-import { MENU_ROWS } from '../public/js/ui/topbar.js?v=ad5a38e5';
+import { CLIENT_KEY_TABLE, clientKeyAction } from '../public/js/client-hotkeys.js?v=f0e00ee2';
+import { MENU_ROWS } from '../public/js/ui/topbar.js?v=4b774d0b';
 import { questCardMenuRows } from '../public/js/ui/quest-sheet.js?v=b86d3272';
 import { ISLAND_CONFIRM, ISLAND_LINES } from '../public/js/newxp.js?v=b4b98250';
 
@@ -76,7 +76,11 @@ describe('ENCYC: pages from the encyclopedia\'s own index', () => {
     assert.equal(encyclopediaPage(index, { section: 'skills', id: 'alchemy_1' }), 'encyclopedia/skills/alchemy_1/');
     const quests = Object.keys(json('assets/content/quests.json'));
     const withPage = quests.filter((id) => encyclopediaPage(index, { section: 'quests', id }));
-    assert.equal(withPage.length, SEARCH.entries.filter((e) => e.s === 'quests').length, 'every quest page is a quest of the remake');
+    // Remake-own quests implemented outside quests.json (Keep It Fresh / EZ Cookin' refrigerator).
+    const remakeOwnQuests = ['ezcooking_refrigerator'];
+    const questPages = SEARCH.entries.filter((e) => e.s === 'quests').map((e) => e.id);
+    assert.deepEqual(questPages.filter((id) => !quests.includes(id)), remakeOwnQuests, 'only known remake-own quests sit outside quests.json');
+    assert.equal(withPage.length + remakeOwnQuests.length, questPages.length, 'every quest page is a quest of the remake');
     assert.equal(encyclopediaPage(index, { section: 'quests', id: 'chris_test' }), '', 'a test quest has none');
   });
 

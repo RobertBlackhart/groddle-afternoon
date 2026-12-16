@@ -76,7 +76,14 @@ export function applyLineEdit(lines, { lid = 0, id = 0, text = '', edited = 0, r
   const n = Math.floor(Number(lid || id)) || 0;
   const nextText = String(text || '');
   if (!n || !nextText || !Array.isArray(lines)) return lines;
-  const idx = lines.findIndex((l) => (Math.floor(Number(l?.lid)) || Math.floor(Number(l?.id)) || lineLidOf(l?.rk) || imLineIdOf(l?.rk)) === n);
+  let idx = -1;
+  for (let i = lines.length - 1; i >= 0; i -= 1) {
+    const l = lines[i];
+    if ((Math.floor(Number(l?.lid)) || Math.floor(Number(l?.id)) || lineLidOf(l?.rk) || imLineIdOf(l?.rk)) === n) {
+      idx = i;
+      break;
+    }
+  }
   if (idx < 0) return lines;
   const cur = lines[idx];
   const updated = {

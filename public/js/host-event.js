@@ -627,7 +627,7 @@ export function eventStaffStreet() {
   const W = b.r - b.l;
   const H = b.b - b.t;
   const y = INTERROGATION_FLOOR_Y;
-  const platforms = [{ id: 'ev_staff_floor', x1: b.l, y1: y, x2: b.r, y2: y, pc_perm: -1 }];
+  const platforms = [{ id: 'ev_staff_floor', x1: b.l, y1: y, x2: b.r, y2: y, pc_perm: -1, item_perm: -1 }];
   const barriers = [
     { id: 'ev_staff_wall_l', x: b.l + 40, y: b.t, h: y - b.t, pc_perm: null },
     { id: 'ev_staff_wall_r', x: b.r - 40, y: b.t, h: y - b.t, pc_perm: null },
@@ -699,7 +699,7 @@ export function eventHallStreet() {
   const W = b.r - b.l;
   const H = b.b - b.t;
   const y = EVENT_HALL_FLOOR_Y;
-  const platforms = [{ id: 'ev_hall_floor', x1: b.l + 50, y1: y, x2: b.r - 50, y2: y, pc_perm: -1 }];
+  const platforms = [{ id: 'ev_hall_floor', x1: b.l + 50, y1: y, x2: b.r - 50, y2: y, pc_perm: -1, item_perm: -1 }];
   const barriers = [
     { id: 'ev_hall_wall_l', x: b.l + 60, y: b.t, h: y - b.t, pc_perm: null },
     { id: 'ev_hall_wall_r', x: b.r - 60, y: b.t, h: y - b.t, pc_perm: null },

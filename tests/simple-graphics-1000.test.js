@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import * as simple from '../public/js/simple-graphics.js?v=9c6b54b6';
+import * as simple from '../public/js/simple-graphics.js?v=e9076e8c';
 import { mountContextLostCard, CONTEXT_LOST_TEXT, rendererFallbackDue } from '../public/js/renderer-fallback.js?v=1476a0a0';
 
 const root = join(import.meta.dirname, '..');

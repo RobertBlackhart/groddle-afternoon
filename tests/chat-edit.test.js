@@ -16,13 +16,13 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
-import { EDIT_TEXT, applyLineEdit, cleanEditText, editableChannel, editableIm, formatRevisionTime, imLineIdOf, mayEdit } from '../public/js/chat-edit.js?v=dc155db9';
+import { EDIT_TEXT, applyLineEdit, cleanEditText, editableChannel, editableIm, formatRevisionTime, imLineIdOf, mayEdit } from '../public/js/chat-edit.js?v=53c272d3';
 import { createMinnAccount } from '../public/js/minn-account.js?v=072b56b0';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=8b04a687';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=37ef4ed4';
 import { createNotifier } from '../public/js/notify.js?v=a77b2188';
 import { chatLine } from '../public/js/groups.js?v=98b8933d';
 import { drawerLine as imDrawerLine, normalLine as imNormalLine } from '../public/js/player-im.js?v=03d21285';
-import { replyLine } from '../public/js/features/chat-threads-feature.js?v=c3e3b604';
+import { replyLine } from '../public/js/features/chat-threads-feature.js?v=a891cf02';
 import { memoryStore, page } from './social-fake-dom.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -103,6 +103,16 @@ describe('live chat editing rules (js/chat-edit.js)', () => {
     assert.equal(updatedIm[0].text, 'newer im');
     assert.equal(updatedIm[0].edited, 4000);
     assert.equal(updatedIm[0].revisions.length, 2);
+
+    // Duplicate IM line_ids across rolling history match newest-first (from the end of lines).
+    const dupes = [
+      { id: 9, rk: 'im:7:9', text: 'older msg', edited: 0 },
+      { id: 10, rk: 'im:7:10', text: 'middle msg', edited: 0 },
+      { id: 9, rk: 'im:7:9', text: 'newest msg', edited: 0 },
+    ];
+    const editedNewest = applyLineEdit(dupes, { id: 9, text: 'edited newest', edited: 5000 });
+    assert.equal(editedNewest[0].text, 'older msg', 'older duplicate stays untouched');
+    assert.equal(editedNewest[2].text, 'edited newest', 'newest duplicate is updated');
   });
 });
 

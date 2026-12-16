@@ -725,7 +725,7 @@ function mountPanel(engine) {
   ].join(';');
   const style = document.createElement('style');
   style.textContent = '#climb-lab-panel .cl-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}'
-    + '#climb-lab-panel .cl-who{margin:0 0 6px;padding:4px 6px;border-radius:6px;background:rgba(60,107,53,0.1);color:#2d4a28}'
+    + '#climb-lab-panel .cl-who{margin:0 0 6px;padding:4px 6px;border-radius:6px;background:color-mix(in srgb, var(--c-green-48) 10%, transparent);color:var(--c-green-37)}'
     + '#climb-lab-panel .cl-row{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:3px 0}'
     + '#climb-lab-panel .cl-row input[type=range]{width:90px}#climb-lab-panel .cl-row b{min-width:34px;text-align:right}'
     + '#climb-lab-panel button{font:inherit;padding:2px 6px;border-radius:6px;border:1px solid var(--border);background:var(--c-white);cursor:pointer}'

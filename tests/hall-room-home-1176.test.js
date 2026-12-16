@@ -100,6 +100,6 @@ describe('#1176: the hall room and its bar stay behind when you go home', async 
   it('the feature checks it every tick, online (a home announces no onStreetEnter)', () => {
     const src = readFileSync(new URL('../public/js/features/group-hall-social-feature.js', import.meta.url), 'utf8');
     const tick = src.slice(src.indexOf('  onTick(dtMs, now, engine) {'), src.indexOf('  verbsFor(target, engine) {'));
-    assert.match(tick, /bind\(engine\);\n\s+if \(hallPlaceLeft\(/);
+    assert.match(tick, /bind\(engine\);\n\s+(?:if \(machineRoomJob\(engine\.streetTsid\)\) syncMachineSign\(engine\);\n\s+)?if \(hallPlaceLeft\(/);
   });
 });

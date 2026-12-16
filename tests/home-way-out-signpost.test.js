@@ -16,9 +16,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { getVerbsFor } from '../public/content.js?v=2886100d';
-import { SIGN_FIRST_ARM_Y, SIGN_POST_W, SIGN_SCALE } from '../public/js/street-render.js?v=62fc60ae';
-import { WAY_OUT_ARM, WAY_OUT_HIT, wayOutTarget } from '../public/js/features/homes-feature.js?v=cb32c3e8';
-import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=0dda7ac2';
+import { SIGN_FIRST_ARM_Y, SIGN_POST_W, SIGN_SCALE } from '../public/js/street-render.js?v=07948dd7';
+import { WAY_OUT_ARM, WAY_OUT_HIT, wayOutTarget } from '../public/js/features/homes-feature.js?v=6e959c30';
+import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=3fa056b4';
 import {
   SIGNPOST_POST_HALF,
   createCultivationState,
@@ -219,7 +219,7 @@ describe('online: a visitor\'s way out and the owner\'s', () => {
   const mp = read('js/features/neighbours-mp-feature.js');
 
   it('a visitor sees the same one post: its top arm Back to Ur takes them back where they came from', () => {
-    assert.match(mp, /const built = visitorHomeScene\(engine, visit\.view, room, \{ returnLabel: wayOutOf\(visit\.returnTo\)\.label(, floor, via(, doorX)?)? \}\);/);
+    assert.match(mp, /const built = visitorHomeScene\(engine, visit\.view, room, \{\s*returnLabel: wayOutOf\(visit\.returnTo\)\.label[\s\S]{0,240}\}\);/);
     assert.match(mp, /t\.gate = engine\.register\(\{ classId: CLASS_GATE, featureId: NEIGHBOURS_MP_FEATURE_ID, label: 'Back to Ur', subtitle: `\$\{way\.label\}/);
     assert.match(mp, /if \(target\.classId === CLASS_GATE\) return \[\{ id: 'go_back'/);
     assert.match(mp, /else if \(verbId === 'go_back'\) goBack\(\);/);

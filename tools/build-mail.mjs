@@ -42,7 +42,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireSite, sitePath } from './repos.mjs';
 import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=77427d57';
-import { MAIL_RETIRED, MAIL_UNOBTAINABLE } from '../public/js/mailbox.js?v=27d31a3a';
+import { MAIL_RETIRED, MAIL_UNOBTAINABLE } from '../public/js/mailbox.js?v=dd6a5ffb';
 
 export { MAIL_RETIRED, MAIL_UNOBTAINABLE };
 

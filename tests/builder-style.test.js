@@ -61,8 +61,8 @@ describe('the style profile (tools/builder/style-profile.mjs, assets/content/sty
     const world = profiles.profiles.default;
     assert.equal(world.streets, streets);
     assert.deepEqual(Object.keys(world.roles), ['sky', 'bg', 'middleground', 'middleplus', 'foreground']);
-    // The eight template halls' machine rooms (1400 px, lane hallstreets): 2500 before.
-    assert.deepEqual(world.size.w, [2400, 6000, 6000, 8000]);
+    // The eight template halls' machine rooms (1400 px, lane hallstreets): 2500 before; the new narrow rooms (1080-1800 px): 2400 before.
+    assert.deepEqual(world.size.w, [2000, 6000, 6000, 8000]);
     // The eight template halls' machine rooms (700 px high): 1000 before.
     // The four Apt Tree streets (642 px high, report #1203): 900 before.
     assert.deepEqual(world.size.h.slice(0, 3), [850, 1000, 2400]);

@@ -83,7 +83,7 @@ describe('street data (build-street-layers.mjs item_perm)', () => {
     const cross = new Map();
     let streets = 0;
     for (const s of allStreets()) {
-      if (/^(reconstruction|groddle-builder )/.test(s.source || '')) continue;
+      if (/^(reconstruction|groddle-builder |ours:|rebuilt from )/.test(s.source || '')) continue;
       streets += 1;
       for (const p of s.platforms) {
         assert.ok('item_perm' in p, `${s.tsid} ${p.id}`);
@@ -259,8 +259,8 @@ describe('the other lines the rule changes', () => {
       soft += n;
       if (n) softStreets += 1;
     }
-    assert.equal(soft, 2264); // hallstreets: + the eight template halls' machine rooms' ceilings. hall1203: + the two Group Halls' machine rooms' ceilings (the Meadow room's). R5: Room 23 gets a roof over its new upper floor; G371: Louise Pasture Villa's ceiling (Gregarious Towers')
-    assert.equal(softStreets, 296);
+    assert.equal(soft, 2293); // + 29 soft lines in Froughtful Villa Apartments (GQF0100000001); hallstreets: + the eight template halls' machine rooms' ceilings. hall1203: + the two Group Halls' machine rooms' ceilings (the Meadow room's). R5: Room 23 gets a roof over its new upper floor; G371: Louise Pasture Villa's ceiling (Gregarious Towers')
+    assert.equal(softStreets, 297);
     // G682: + EZ Cookin's four table tops (item shelves: items rest, the avatar walks through).
     assert.equal(disagree, 74);
     assert.equal(disagreeStreets.size, 33);

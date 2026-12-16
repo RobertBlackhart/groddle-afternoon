@@ -15,9 +15,9 @@ import { join } from 'node:path';
 
 import { homePlaceAt } from '../public/js/sky-clock.js?v=f3bea57b';
 import { indoorReason } from '../public/js/indoors.js?v=e4b274ba';
-import { snowFalls } from '../public/js/features/seasons-feature.js?v=c0fe280d';
+import { snowFalls } from '../public/js/features/seasons-feature.js?v=47144657';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=925f1836';
-import { INTERIOR } from '../public/js/home-decor.js?v=a8779099';
+import { INTERIOR } from '../public/js/home-decor.js?v=fbe0b69f';
 import { TREEHOUSE } from '../public/js/treehouse.js?v=b2eb401d';
 
 const root = join(import.meta.dirname, '..');
@@ -97,16 +97,18 @@ describe('#1300: Glitchmas snow and stargazing on a styled house roof in Chrome'
 
   const data = () => h.page.evaluate(() => ({ ...document.querySelector('canvas').dataset }));
 
-  it('snow stays off in the room, falls on the styled cottage roof (with stargazing), and falls in the back yard', async () => {
+  it('snow is clipped outdoors while in the room (#1311), falls on the styled cottage roof (with stargazing), and falls in the back yard', async () => {
     const url = `http://127.0.0.1:${h.server.port}/play/?autostart=1&fresh=1&resetgame=1&questoffer=off&homedemo=interior&homehouse=cottage&season=glitchmas&snow=on&timedemo=night`;
     await h.page.goto(url, { waitUntil: 'domcontentloaded' });
     await h.page.waitForFunction(() => document.querySelector('canvas')?.dataset.homeScene === 'interior' && window.groddleQA?.placeAvatar && window.groddleQA?.snapshot, { timeout: 30000 });
 
-    // Inside the house room: snow must be off.
+    // Inside the split house room: #1311 keeps snow 'on' with outdoorSnowClip so flakes remain visible outdoors
+    // in the back yard and above the roof, while indoor status keeps stargazing off.
     await h.page.waitForTimeout(1200);
     const roomSnap = await h.page.evaluate(() => window.groddleQA.snapshot());
     const roomData = await data();
-    assert.equal(roomData.seasonSnow, 'off', `snow should be off inside the room (player ${roomSnap.player.x}, ${roomSnap.player.y})`);
+    assert.equal(roomData.seasonSnow, 'on', `snow stays active with outdoor clip in a split house room (player ${roomSnap.player.x}, ${roomSnap.player.y})`);
+    assert.ok(!['settling', 'on'].includes(roomData.stargaze), `stargazing stays off inside the room (${roomData.stargaze})`);
 
     // Climb onto the styled roof (above the room, x >= houseX, y <= roofY).
     const roofX = Math.round(roomSnap.player.x);
@@ -135,11 +137,12 @@ describe('#1300: Glitchmas snow and stargazing on a styled house roof in Chrome'
       await h.page.screenshot({ path: process.env.ROOF_SNOW_SHOT });
     }
 
-    // Back inside the room: snow turns off again.
+    // Back inside the room: stargazing turns off again while split-scene snow stays on (clipped outdoors).
     await h.page.evaluate(([x, y]) => window.groddleQA.placeAvatar(x, y), [roofX, 600]);
-    await h.page.waitForFunction(() => document.querySelector('canvas')?.dataset.seasonSnow === 'off', { timeout: 6000 });
+    await h.page.waitForFunction(() => !['settling', 'on'].includes(document.querySelector('canvas')?.dataset.stargaze), { timeout: 6000 });
+    assert.equal((await data()).seasonSnow, 'on', 'split-scene snow stays on with outdoor clip back inside the room');
 
-    // Out in the back yard: snow turns on again.
+    // Out in the back yard: snow is on (and stargazing stays off since you are on the yard ground, not the roof).
     await h.page.evaluate(([x, y]) => window.groddleQA.placeAvatar(x, y), [250, 600]);
     await h.page.waitForFunction(() => document.querySelector('canvas')?.dataset.seasonSnow === 'on', { timeout: 6000 });
   });

@@ -18,7 +18,7 @@ import { pathToFileURL } from 'node:url';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { REPORT_MAX, REPORT_PICTURE, REPORT_TEXT, STATUS_WORDS, UNREAD_POLL_MS, base64Size, canEditFirst, createReportsApi, pictureRefused, pictureSize, pictureSrc, numberedLine, refusalWords, reportFromHash, reportNumber, ticketLine, unreadCount, whenWords } from '../public/js/reports.js?v=fd754f25';
 import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=3639e230';
-import { BUG_TEXT, badgeFor, bugReportFeature, capturePicture } from '../public/js/features/bug-report-feature.js?v=303ee8b1';
+import { BUG_TEXT, badgeFor, bugReportFeature, capturePicture } from '../public/js/features/bug-report-feature.js?v=e67cd825';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 
 const root = join(import.meta.dirname, '..');
@@ -534,7 +534,7 @@ describe('the game wiring', () => {
     assert.match(f, /setInterval\(poll, UNREAD_POLL_MS\)/);
     assert.match(f, /if \(sheet\.state !== 'closed' \|\| document\.hidden/);
     assert.match(f, /reportFromHash\(globalThis\.location\?\.hash\)/);
-    assert.match(f, /if \(engine\?\.mode !== 'multiplayer'\) return;/);
+    assert.match(f, /if \(!canUseOnlineReports\(engine\)\) return;/);
     assert.match(read('public/game.js'), /get panelShell\(\) \{\n    return panelShell;\n  \},/);
   });
 

@@ -1417,13 +1417,13 @@
  "quests": {
   "total": 445,
   "story": 245,
-  "playable": 193,
+  "playable": 200,
   "buckets": [
    {
     "id": "playable",
     "label": "Playable",
     "note": "Offered and finishable in the remake.",
-    "count": 193
+    "count": 200
    },
    {
     "id": "job",
@@ -1447,7 +1447,7 @@
     "id": "retired",
     "label": "Retired before shutdown",
     "note": "Tests, removed features, broken or unreachable in the original.",
-    "count": 25
+    "count": 18
    },
    {
     "id": "tutorial",
@@ -2398,12 +2398,12 @@
   "musicTracks": 202
  },
  "recipes": {
-  "imported": 329,
+  "imported": 330,
   "skipped": 18
  },
  "icons": {
-  "items": 1147,
-  "sharp": 1144
+  "items": 1148,
+  "sharp": 1145
  },
  "imagination": {
   "total": 275,
@@ -2864,13 +2864,38 @@
   ]
  },
  "release": {
-  "game": "0.110.0",
+  "game": "0.111.0",
   "deployed": "2026-12-15"
  },
  "git": {
-  "commits": 6960,
+  "commits": 7003,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-15",
+    "kind": "fix",
+    "text": "Align bog apartment balcony ledge start (x=126) with drawn timber railing (#1324)"
+   },
+   {
+    "date": "2026-12-15",
+    "kind": "fix",
+    "text": "Route bog apartment ladder climber through floor hole foreground mask and fix quick-exit balcony jump (#1324)"
+   },
+   {
+    "date": "2026-12-15",
+    "kind": "fix",
+    "text": "Flip Floor Hurdle depth across its crossbar so avatar stands in front on the right side (#1346)"
+   },
+   {
+    "date": "2026-12-15",
+    "kind": "fix",
+    "text": "Prevent restored apartment towers from flashing broken-down ruin on load"
+   },
+   {
+    "date": "2026-12-15",
+    "kind": "fix",
+    "text": "Morning check fixes (#1343, #1339, #1341, #1337, #1338, #1345, #1344, #1000, 5K shrine bonus)"
+   },
    {
     "date": "2026-12-14",
     "kind": "new",
@@ -2905,94 +2930,9 @@
     "date": "2026-12-14",
     "kind": "new",
     "text": "Build The Testers' Lab (>25 pt dark-room lab, extra styles, prototypes, toys, and keepsakes)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "fix",
-    "text": "Treehouse yard bounds, Encyclopedia card frames, Summer's Day quoin limit, and home pet names (#1317, #1320, #1321, #1323)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "improve",
-    "text": "ground the apartment doorway and interior walk path"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "new",
-    "text": "extend ceiling lights and wall switch to live apartment hallways (#1315)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "new",
-    "text": "enable Painting, add home style library, guard floor drops, and animate apartment switch (#1312, #1316, #1305, #1315)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "improve",
-    "text": "keep exact Sloth busy speech and follow up with Knocker hint (#1295)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "improve",
-    "text": "show top phase-delay banner and multi-phase upgrade overall share (#1310)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "new",
-    "text": "restore Glitch Buzzed and Smashed Snap blur filter (#1307)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "improve",
-    "text": "name the group in Group Hall goals toasts and verify hall mail subjects (#1308)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "fix",
-    "text": "use transparent vector light fixture overlay and bound apartment night mask to room cross-section (#1315, #1311)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "fix",
-    "text": "rebuild 10 broken Encyclopedia world-node icons as clean single stages (#1317)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "new",
-    "text": "wire apartment wall light switch and fix doorway seams and outdoor snow (#1315, #1311)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "fix",
-    "text": "live visitor decor sync for apartments, treehouses, and upper floors (#1314)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "fix",
-    "text": "Keep Heli Kitties, crabs, and Fire Dragons off narrow pillars and perches (#1309)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "fix",
-    "text": "Keep shared attic stacks in the attic when viewed from the floor below (#1304)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "fix",
-    "text": "Stop staff pet cat and wild Heli Kitties from jumping after pet"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "fix",
-    "text": "harden cold-start Skia graphics and keep dismissed Safe graphics quiet (#1000)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "fix",
-    "text": "let house visitors fall through upper-floor holes (#1303)"
    }
   ]
  },
- "tests": 2462,
- "generatedAt": "2026-12-15"
+ "tests": 2509,
+ "generatedAt": "2026-12-16"
 }

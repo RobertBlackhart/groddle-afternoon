@@ -20,7 +20,7 @@ import {
   pickUpFurniture,
   placeFurniture,
   snapPlacement,
-} from '../public/js/home-decor.js?v=a8779099';
+} from '../public/js/home-decor.js?v=fbe0b69f';
 import { furniturePane } from '../public/js/ui/home-builder.js?v=62ef89c1';
 import { layoutPack, stackMaxOf, takesNoSlot } from '../public/js/pack-slots.js?v=15dbf226';
 import { vendorBuy } from '../public/js/vendor.js?v=23405647';
@@ -31,10 +31,9 @@ import { loadWhyNot } from '../tools/catalog/why-not.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 
-/** The 8 old cabinets kept deferred under I321/G683 (do NOT enable). */
+/** The 7 old cabinets kept deferred under I321/G683 (bag_cabinet_bottletree_3_3 is granted in FV Bog Apartments #1324/#1328 and cabinet-styles.js #1333). */
 const DEFERRED_CABINETS = [
   'bag_cabinet_heights_3_3',
-  'bag_cabinet_bottletree_3_3',
   'bag_cabinet_fancy_4_4',
   'bag_cabinet_nice_3_4',
   'bag_cabinet_nice_4_4',
@@ -131,9 +130,10 @@ describe('#1312 (I321/G683): Painting (furniture_painting)', () => {
     assert.equal(state.storage[PAINTING_CLASS], 1);
   });
 
-  it('keeps the 8 deferred old cabinets disabled under I321/G683', () => {
+  it('keeps the 7 remaining deferred old cabinets disabled under I321/G683 (bottletree cabinet enabled for FV Bog Apartments #1324/#1328/#1333)', () => {
     const overrides = JSON.parse(readFileSync(join(ROOT, 'tools/inventory/overrides.json'), 'utf8'));
     const furnished = new Set(Object.values(HOUSE_FURNISHINGS).flat());
+    assert.ok(HOUSE_FURNISHINGS.FV?.includes('bag_cabinet_bottletree_3_3'), 'FV Bog Apartments intentionally grants bag_cabinet_bottletree_3_3');
     for (const cls of DEFERRED_CABINETS) {
       assert.equal(furnished.has(cls), false, `${cls} must not be handed out in HOUSE_FURNISHINGS`);
       assert.equal(

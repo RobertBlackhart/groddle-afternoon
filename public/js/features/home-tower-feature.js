@@ -127,7 +127,7 @@ import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, roofHatchUrl, towerHatchX, 
 import { textureFromUrl } from '../textures.js?v=06e21c1e';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { pieceUrl } from '../home-wallpaper.js?v=925f1836';
-import { wantsHiresDecos } from '../deco-hires.js?v=2340558d';
+import { wantsHiresDecos } from '../deco-hires.js?v=1446033e';
 import { WOTD_TEXT } from '../wine-pour.js?v=6daa23a7';
 import { bindCountField, countFromField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, syncCountStep } from '../ui/count-chooser.js?v=b8570511';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
@@ -395,8 +395,8 @@ export function drawTowerElevator(engine, { floor, groundY }) {
  */
 export function drawRoofHatch(engine, { x, groundY, ceiling = '' }) {
   const { PIXI } = engine;
-  const hires = (engine?.app?.renderer?.resolution || 1) > 1.5;
-  const hatch = new PIXI.Sprite(textureFromUrl(roofHatchUrl(ceiling, hires)));
+  const hiresHatch = (engine?.resolution || 1) > 1.5;
+  const hatch = new PIXI.Sprite(textureFromUrl(roofHatchUrl(ceiling, hiresHatch)));
   anchorBottomCentre(hatch, 'deco');
   hatch.width = ROOF_HATCH.w;
   hatch.height = ROOF_HATCH.h;
@@ -560,7 +560,7 @@ function floorTitle(floor = tower.floor) {
 }
 
 /** homes-feature homeScene('interior') while in the tower: register the floor's targets. */
-function spawnFloor(engine, { width, groundY, doorX }) {
+function spawnFloor(engine, { width, groundY, doorX, ceiling = '' }) {
   engineRef = engine;
   const { PIXI } = engine;
   const floor = tower.floor;
@@ -619,7 +619,7 @@ function spawnFloor(engine, { width, groundY, doorX }) {
       state: {},
     });
   }
-  const hatch = drawTowerHatch(engine, { tower, floor, construction: isConstructionFloor(floor), width, groundY });
+  const hatch = drawTowerHatch(engine, { tower, floor, construction: isConstructionFloor(floor), width, groundY, ceiling });
   engine.setData('towerHatch', hatch ? String(Math.round(hatch.x)) : '');
   if (hatch) {
     targets.hatch = engine.register({
@@ -1609,6 +1609,13 @@ export const towerApi = {
   floorTitle,
   spawnStreet,
   spawnFloor,
+  /** homes-feature applySwatch: keep an active top-floor Tower hatch in step with ceiling swatch changes. */
+  syncHatchTexture(engine, ceiling = '') {
+    const spr = floorView?.targets?.hatch?.sprite;
+    if (!spr || spr.destroyed) return;
+    const hiresHatch = (engine?.resolution || 1) > 1.5;
+    spr.texture = textureFromUrl(roofHatchUrl(ceiling, hiresHatch));
+  },
   /** `via` 'door' lands at the teleport point (tower_get_teleport_point), as /tower does; default the elevator. */
   goToFloor: (engine, floor, via) => goToFloor(engine, floor, via),
   leaveTower: (engine) => leaveTower(engine),

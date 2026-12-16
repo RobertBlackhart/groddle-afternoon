@@ -17,13 +17,13 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { QUARTER_BLOCKS, QUARTER_TSID } from '../public/js/quarter.js?v=5a352176';
+import { QUARTER_BLOCKS, QUARTER_TSID, quarterOfStreet } from '../public/js/quarter.js?v=5a352176';
 import { LOT_HOUSE_ROOFS } from '../public/js/lot-houses.js?v=e9af4677';
 import { houseLines } from '../public/js/home-house.js?v=62a06dcb';
 import { platformsScreen } from '../public/js/street-model.js?v=dd61bc83';
 import { settleStackY } from '../public/js/walk-surface.js?v=141122f4';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=1e864828';
-import { QUARTER_HOUSE_LINE_PREFIX, lotHouse, lotHouseLines, quarterFeature, _resetQuarter, setLotHouseShown } from '../public/js/features/quarter-feature.js?v=c297ce3c';
+import { QUARTER_HOUSE_LINE_PREFIX, lotHouse, lotHouseLines, quarterFeature, _resetQuarter, setLotHouseShown } from '../public/js/features/quarter-feature.js?v=871a2b41';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');
@@ -115,8 +115,8 @@ describe('#790 + #775 a claimed quarter lot stands the lines of the house it dra
   });
 
   it('every lot on every quarter block today draws a door-deco house (meadow or Alakol): only its roof stands lines (#1008 flat, I367 pitched)', () => {
-    // House-lot blocks; an apartment floor's doors are its street's decos (tests/apartments.test.js).
-    for (const b of QUARTER_BLOCKS.filter((x) => x.template || x.compose)) {
+    // House-lot blocks; apartment floors and Bog Apartments (FV) are door-only (tests/apartments.test.js).
+    for (const b of QUARTER_BLOCKS.filter((x) => (x.template || x.compose) && quarterOfStreet(x.tsid)?.style !== 'apartment')) {
       const street = readStreet(b.tsid);
       assert.equal(street.quarter.lots.length, (b.nums || []).length || 10, b.tsid);
       for (const at of street.quarter.lots) {

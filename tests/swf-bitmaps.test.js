@@ -136,7 +136,7 @@ describe('every renderer', () => {
   it('prepares bitmaps before FFDec draws them', () => {
     const src = (p) => readFileSync(join(root, p), 'utf8');
     assert.match(src('tools/furniture-upgrades/render.py'), /bitmaps\.prepare\(os\.path\.join\(src_dir, name\), os\.path\.join\(src_dir, name\), ZOOM, origin=src\)/);
-    assert.match(src('tools/icon-hires/hires.py'), /jobs = \[\(i, \{\*\*j, 'swf': sharp_swf\(i, j\)\}\) for i, j in jobs\]/);
+    assert.match(src('tools/icon-hires/hires.py'), /swf_jobs\.append\(\(i, \{\*\*j, 'swf': sharp_swf\(i, j\)\}\)\)/);
     assert.match(src('tools/vector-sprites/build.mjs'), /const bm = sharpBitmaps\(source, zoom, job\.sprite, swf\);/);
   });
 

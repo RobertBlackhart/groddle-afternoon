@@ -48,7 +48,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STREET_EXT_FORMAT, STREET_EXT_W, STREET_EXT_FADE, STREET_EXT_DIR, extLayerWidth } from '../../public/js/street-ext.js?v=fcaea409';
 import { platformsScreen } from '../../public/js/street-model.js?v=dd61bc83';
-import { edgeMirrorGroundY, parallaxLayerReaches, layerIsDrawn, decoWhollyAboveTop } from '../../public/js/street-render.js?v=62fc60ae';
+import { edgeMirrorGroundY, parallaxLayerReaches, layerIsDrawn, decoWhollyAboveTop } from '../../public/js/street-render.js?v=07948dd7';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const STREETS = join(ROOT, 'public/assets/streets');

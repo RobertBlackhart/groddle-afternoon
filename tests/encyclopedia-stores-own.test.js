@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { furnitureStoreProfile } from '../public/js/features/homes-feature.js?v=cb32c3e8';
+import { furnitureStoreProfile } from '../public/js/features/homes-feature.js?v=6e959c30';
 import { FOX_LICENSE, foxRangerStoreProfile } from '../public/js/foxes.js?v=fe49f2cc';
 import { RACE_DISPENSER_STREETS, RACE_STORE_ITEMS, RACE_TICKET_PRICE, RACE_TICKET_STACK } from '../public/js/races.js?v=ab22a079';
 import { HALL_STORE, hallItems } from '../public/js/bureaucratic-hall.js?v=db20729e';
@@ -51,7 +51,7 @@ describe('encyclopedia: the stores of their own', () => {
 
   it('says only what the game does', () => {
     assert.ok(src('js/client-hotkeys.js').includes("{ key: 'Shift+D', handler: 'shiftDKeyHandler', action: 'decorate' },"));
-    assert.ok(src('js/features/homes-feature.js').includes("footActions: [{ label: 'Furniture Store'"));
+    assert.match(src('js/features/homes-feature.js'), /footActions:\s*\[\s*\{ label: 'Furniture Store'/);
     assert.equal(furnitureStoreProfile().buyMultiplier ?? 0.5, 0.5);
     assert.ok(src('js/snap-frame.js').includes('the source sold it nowhere'));
     assert.ok(page('fox_ranger').includes(`costs ${FOX_LICENSE.cost} currants and comes with ${FOX_LICENSE.brush} brush and ${FOX_LICENSE.bait} bait`));

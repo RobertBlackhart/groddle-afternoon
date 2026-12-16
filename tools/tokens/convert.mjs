@@ -463,9 +463,9 @@ for (const d of decls) {
 }
 
 function renderBlock(blockText) {
-  // Rewrite each token's value in place (semantic links), then the palette region.
-  let text = blockText.replace(/(--[\w-]+)(\s*:\s*)([^;]+);/g, (all, name, sep, v) => {
-    if (!tokens.has(name) || name.startsWith('--c-')) return all;
+  // Rewrite each token's value in place (semantic links), skipping CSS comments, then the palette region.
+  let text = blockText.replace(/\/\*[\s\S]*?\*\/|(--[\w-]+)(\s*:\s*)([^;]+);/g, (all, name, sep, v) => {
+    if (!name || !tokens.has(name) || name.startsWith('--c-')) return all;
     return `${name}${sep}${tokens.get(name)};`;
   });
   // New Classic entries go before classic:end; the hand-written ones stay as written.

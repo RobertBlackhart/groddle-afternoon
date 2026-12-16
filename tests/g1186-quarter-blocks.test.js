@@ -33,14 +33,15 @@ import {
   lotLabel,
   normalizeLots,
   quarterInfo,
+  quarterOfStreet,
   quarterStreet,
 } from '../public/js/quarter.js?v=5a352176';
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=62a06dcb';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { addQuarterBoard } from '../public/js/street-render.js?v=62fc60ae';
-import { signpostArmRows } from '../public/js/world-context-menu.js?v=09ac29ff';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=c297ce3c';
+import { addQuarterBoard } from '../public/js/street-render.js?v=07948dd7';
+import { signpostArmRows } from '../public/js/world-context-menu.js?v=af0b2215';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=871a2b41';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -90,8 +91,8 @@ describe('two blocks, each its own street, lots and label', () => {
     assert.deepEqual(block.quarter.lots.map((l) => l.sprite), [...doors, doors[0]]);
   });
 
-  // The house-lot blocks (an apartment quarter's floors: tests/apartments.test.js).
-  for (const b of QUARTER_BLOCKS.filter((x) => x.template || x.compose)) {
+  // The house-lot blocks (an apartment quarter's floors and Bog Apartments FV: tests/apartments.test.js).
+  for (const b of QUARTER_BLOCKS.filter((x) => (x.template || x.compose) && quarterOfStreet(x.tsid)?.style !== 'apartment')) {
     it(`${b.quarter} ${b.x}${b.y}00 block: every lot on the floor with its For Sale art, no two houses overlapping, all inside the street`, () => {
       const block = street(b.tsid);
       let left = 0, right = 0;

@@ -22,9 +22,9 @@ const hfSrc = readFileSync(fileURLToPath(new URL('../public/js/features/homes-fe
 const homeNightSpec = hfSrc.match(/from '\.\.\/(home-night\.js[^']*)'/)?.[1] || 'home-night.js';
 const { APT_LOOK } = await import('../public/js/apartment-style.js?v=dde1398c');
 const { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, apartmentDecorSeed } = await import('../public/js/apartment.js?v=9ad0c112');
-const { createHomeDecorState, normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=a8779099');
+const { createHomeDecorState, normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=fbe0b69f');
 const { enableHomeNight } = await import(`../public/js/${homeNightSpec}`);
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=cb32c3e8');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=6e959c30');
 
 after(() => {
   enableHomeNight(false);
@@ -106,7 +106,7 @@ describe('Report #1315 (I484): apartment wall light switch wired to ceiling bulb
     assert.equal(scene.background.switchOffSpr.visible, true, 'switch toggle flips DOWN when light is off');
     assert.equal(scene.background.bulbBox.homeLight, null, 'clears light emitter when switched off');
     assert.equal(eng._saves(), 1);
-    assert.ok(eng._sounds.includes('UI_CLICK'));
+    assert.ok(eng._sounds.includes('CLICK_SUCCESS'));
     assert.equal(homesFeature.save().apartment.bulb, false);
 
     // Visitor scene sees bulb off when owner saved bulb: false.
