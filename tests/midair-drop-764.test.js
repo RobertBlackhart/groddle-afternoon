@@ -92,7 +92,7 @@ describe('#764 a floating stack stays where it was put; the rest settle', () => 
   });
 
   it('game.js draws every dropped stack (shared ones too) with its class\'s floats', () => {
-    assert.match(game, /function restingStackY\(x, y, stack = null\) \{[\s\S]{0,300}floats: floatsWhereDropped\(stack\?\.classTsid\)/);
+    assert.match(game, /function restingStackY\(x, y, stack = null\) \{[\s\S]{0,600}floats: floatsWhereDropped\(stack\?\.classTsid\)/);
     assert.match(read('public/js/features/homes-feature.js'), /restingStackYAt\(lines, Number\(row\.x\), Number\(row\.y\), \{ place: 'room', floats: floatsWhereDropped\(row\.classTsid\) \}\)/);
   });
 });

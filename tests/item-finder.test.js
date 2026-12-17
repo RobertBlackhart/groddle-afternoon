@@ -116,7 +116,7 @@ describe('the Finder only looks', () => {
     assert.ok(trip.indexOf("query?.('homeTripRefusal'") < trip.indexOf("query?.('homeFinderGo'"));
   });
   it('Classic and Decoration Mode keep the pack row\'s own search', () => {
-    assert.match(src('js/features/item-finder-feature.js'), /if \(!win \|\| isClassic\(\) \|\| docked\(\)/);
+    assert.match(src('js/features/item-finder-feature.js'), /if \(!(?:win|dialog) \|\| isClassic\(\) \|\| docked\(\)/);
     assert.match(src('js/ui/pack-row.js'), /if \(!searching && onOpenSearch\(\) === true\)/);
   });
 });

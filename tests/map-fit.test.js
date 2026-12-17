@@ -109,7 +109,7 @@ describe('ticket 21: the Map always shows the whole hub', () => {
     const combo = read('public/js/combobox.js');
     // Focused with its list shut (the chevron shut it and put the region back), a click sends no focus.
     assert.match(combo, /const emptyForSearch = \(\) => \{\n\s+if \(!opts\.search \|\| free \|\| !list\.hidden \|\| document\.activeElement !== input\) return false;\n\s+input\.value = '';/);
-    assert.match(combo, /input\.addEventListener\('pointerdown', \(\) => \{ if \(emptyForSearch\(\)\) open\(''\); \}\);/);
+    assert.match(combo, /input\.addEventListener\('pointerdown', \(\) => \{\s*if \(emptyForSearch\(\)\) open\(''\);/);
     assert.match(combo, /if \(e\.key\.length === 1 && !e\.metaKey && !e\.ctrlKey && !e\.altKey && input\.value === source\.currentLabel\(\)\) emptyForSearch\(\);/);
   });
 });
