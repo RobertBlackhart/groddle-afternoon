@@ -164,7 +164,7 @@ import {
   satePiggy,
 } from '../animal-mood.js?v=c8cc8797';
 import { groundKey, ownGroundRows, pruneOwnGround } from '../ground-stacks.js?v=22792362';
-import { wallBetween } from '../yard-wander.js?v=4ce9d2c1';
+import { wallBetween } from '../yard-wander.js?v=6ac7ce1f';
 
 export const ANIMAL_MOOD_FEATURE_ID = 'animal-mood';
 const YARD_TSID = 'RH_HOME_EXT';

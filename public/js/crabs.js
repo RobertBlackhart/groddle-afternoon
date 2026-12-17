@@ -89,7 +89,7 @@ export const CRAB_HEADPHONE_BLEED = Object.freeze({
   presenceGainDb: 5,
   lowpassHz: 5600,
   lowpassQ: 0.75,
-  gain: 0.55,
+  gain: 0.38,
   fadeInSec: 0.12,
   fadeOutSec: 0.24,
   stopFadeSec: 0.12,

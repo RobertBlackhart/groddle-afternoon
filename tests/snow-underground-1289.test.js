@@ -18,7 +18,7 @@ import { indoorReason } from '../public/js/indoors.js?v=e4b274ba';
 import { CAVE_NAME, ownSkyReason, skyFollowsClock } from '../public/js/sky-clock.js?v=f3bea57b';
 import { weatherPlace } from '../public/js/weather.js?v=c348c66e';
 import { snowSpellAt } from '../public/js/snow-spells.js?v=d1de1c7b';
-import { snowFalls, seasonsFeature, snowState, snowForTests } from '../public/js/features/seasons-feature.js?v=ff74658b';
+import { snowFalls, seasonsFeature, snowState, snowForTests } from '../public/js/features/seasons-feature.js?v=600cd9f6';
 import { UNDERGROUND_STREETS } from '../public/js/underground-streets.js?v=403e352a';
 import {
   CEILING,

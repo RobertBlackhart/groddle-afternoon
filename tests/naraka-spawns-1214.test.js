@@ -43,7 +43,7 @@ const drinks = await import('../public/js/naraka-drinks.js?v=256271e6');
 const { narakaStreet, NARAKA_STREETS } = await import('../public/js/hell.js?v=734d747a');
 const { countItem, ITEM_CATALOG } = await import('../public/js/inventory.js?v=222eac99');
 const { narakaDrinksFeature, NARAKA_DRINK_CLASS } = await import('../public/js/features/naraka-drinks-feature.js?v=122478e1');
-const { FEATURES } = await import('../public/js/features/index.js?v=1a9a8a7c');
+const { FEATURES } = await import('../public/js/features/index.js?v=7cfaa079');
 
 const { NARAKA_DRINKS, NARAKA_DRINK_REACH, narakaDrinkPoint, narakaDrinksOn } = drinks;
 
