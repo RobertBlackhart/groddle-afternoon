@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 
 import { getSkillCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4f5bc60e';
 import { canLearnSkill, createSkillState, grantSkill, studySecondsForSkill } from '../public/js/skills.js?v=caf919cb';
-import { skillRemakeNote, skillTitle, unlocksAfter } from '../public/js/skill-tree.js?v=e2fdca87';
+import { skillRemakeNote, skillTitle, unlocksAfter } from '../public/js/skill-tree.js?v=c78ff0f0';
 import { skillArtFor } from '../public/js/familiar.js?v=3e8b85a8';
 import { FINE_TOUCH_LEARNED, FINE_TOUCH_RULING, NUDGERY_2, NUDGERY_2_SKILL, hasFineTouch, withNudgery } from '../public/js/nudgery.js?v=721329e6';
 import {
@@ -51,11 +51,11 @@ import {
   swapFurniture,
   swapTargetAt,
   toggleGrid,
-} from '../public/js/home-arrange.js?v=db91e4e6';
-import { INTERIOR, createHomeDecorState, flipFurniture, moveFurniture, placeFurniture, placedItem, placementRoom, restackFurniture } from '../public/js/home-decor.js?v=1f0c3bcd';
-import { HALL_ARRANGE_TEXT, createHallArrange, hallDiff, hallSnapshot, nudgeHallTarget } from '../public/js/hall-arrange.js?v=f7e392f6';
-import { HALL_FIXTURE_GAP, hallFixtureHalf, hallFixtureSpots, hallRoomDecor, moveHallFixture } from '../public/js/group-hall-social.js?v=aa6e9b5e';
-import { createCultivationState, footprint, nearestFreeRx, nudgeCultivation, placementCheck } from '../public/js/home-cultivation.js?v=5846d766';
+} from '../public/js/home-arrange.js?v=6e0afeef';
+import { INTERIOR, createHomeDecorState, flipFurniture, moveFurniture, placeFurniture, placedItem, placementRoom, restackFurniture } from '../public/js/home-decor.js?v=ed388d9e';
+import { HALL_ARRANGE_TEXT, createHallArrange, hallDiff, hallSnapshot, nudgeHallTarget } from '../public/js/hall-arrange.js?v=d9dda7a9';
+import { HALL_FIXTURE_GAP, hallFixtureHalf, hallFixtureSpots, hallRoomDecor, moveHallFixture } from '../public/js/group-hall-social.js?v=71c007ab';
+import { createCultivationState, footprint, nearestFreeRx, nudgeCultivation, placementCheck } from '../public/js/home-cultivation.js?v=d6237362';
 
 const root = join(import.meta.dirname, '..');
 await loadContentCatalogsFromDir(join(root, 'public/assets/content'));

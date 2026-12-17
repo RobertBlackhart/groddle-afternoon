@@ -14,11 +14,11 @@ import {
   harvestResourceNode,
   resourceNodeVerbs,
   slothKnockerHint,
-} from '../public/js/resource-nodes.js?v=02c0c149';
+} from '../public/js/resource-nodes.js?v=f70b43d3';
 import {
   resourceNodesFeature,
   slothRefusedFeedback,
-} from '../public/js/features/resource-nodes-feature.js?v=46c1d1e7';
+} from '../public/js/features/resource-nodes-feature.js?v=aae1392e';
 import { bindVerbMenu } from '../public/js/ui/verb-menu.js?v=dc6f6622';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

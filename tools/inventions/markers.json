@@ -926,6 +926,7 @@
    "remake-own: * Where a card jump under x1 counts as x1: the remake's own layouts, built for the": "ours-imagination"
   },
   "public/js/features/index.js": {
+   "ours: Ours (I345): one search over the pack, its bags and": "item-finder",
    "ours: #1173 (ours): Light the fire / Put out the fire on a": "fireplace-light",
    "ours: Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka": "naraka-ledge-drinks",
    "ours: G1245 (#661, ours): the Vine Radio on a home street, its Choose": "ours-vine-radio",
@@ -1738,6 +1739,9 @@
   },
   "public/js/item-bands.js": {
    "invented: * its holders never met this; the balcony (inventions: apartment-balcony) puts one bed in front of the": "apartment-balcony"
+  },
+  "public/js/item-finder.js": {
+   "ours: * drew one row a stack. Ours answers \"where did I put it?\" and \"how many have": "item-finder"
   },
   "public/js/item-info.js": {
    "ours: * - the use row (ours, report #812 and the Ideas thread \"Energy/mood": "get-info-use-row",

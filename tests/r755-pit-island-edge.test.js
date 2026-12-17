@@ -18,7 +18,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EDGE_MARGIN, NORMAL_BUFF, WALK_MAX, avatarFall } from '../public/js/avatar-step.js?v=1e864828';
 import { CAVE_PIT_TELEPORTERS, LEVEL_3_WEST_TSID } from '../public/js/cave-pit.js?v=85aad63f';
-import { MADA_TAMAHA_TSID, NARAKA_TELEPORTERS } from '../public/js/hell.js?v=ba96bfd3';
+import { MADA_TAMAHA_TSID, NARAKA_TELEPORTERS } from '../public/js/hell.js?v=1a657b13';
 import { inTeleporter } from '../public/js/hidden-floors.js?v=3fc2772d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -46,15 +46,15 @@
 
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8d5feeb8';
 import { addItem, countItem, ensureItem, registerItemUse, removeItem } from '../inventory.js?v=222eac99';
-import { MUSICBLOCK_CATALOG, ensureMusicblockItems } from '../musicblocks.js?v=f2361463';
+import { MUSICBLOCK_CATALOG, ensureMusicblockItems } from '../musicblocks.js?v=48e792be';
 import { gainMetabolic, loseMood, shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
-import { getGameDayKey } from '../game-day.js?v=3dd2317b';
+import { getGameDayKey } from '../game-day.js?v=1da69ef4';
 import { cleanQuestMarkup } from '../quests.js?v=6e6666bc';
 import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=6294aaf6';
 import { CRAB_TUNES_COUNTER, RADIO_QUEST_ID } from '../vine-radio.js?v=73986513';
-import { followPath } from '../street-creatures.js?v=f975e3e2';
+import { followPath } from '../street-creatures.js?v=ee979455';
 import { followFloorY, walkSurfaceY } from '../walk-surface.js?v=141122f4';
 import { isStandable } from '../street-model.js?v=dd61bc83';
 import {
@@ -88,7 +88,7 @@ import {
   musicblocksInPack,
   normalizeCrabMemory,
   playToday,
-} from '../crabs.js?v=a79b5c91';
+} from '../crabs.js?v=b29484cd';
 import { standOnFeet } from '../sprite-feet.js?v=9e428fa4';
 import { placeCardBySpeaker, placeCardOverSpeaker } from '../speaker-card.js?v=1b69fa6e';
 import { measureLocationViewport } from '../familiar.js?v=3e8b85a8';

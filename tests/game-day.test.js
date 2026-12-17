@@ -27,7 +27,7 @@ import {
   applyNewDayRefill,
   formatGameDayLabel,
   msUntilNewDay,
-} from '../public/js/game-day.js?v=3dd2317b';
+} from '../public/js/game-day.js?v=1da69ef4';
 
 const store = new Map();
 globalThis.localStorage = {

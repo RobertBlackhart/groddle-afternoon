@@ -46,11 +46,11 @@ const {
 } = await import('../public/js/treehouse.js?v=b2eb401d');
 const { GROUND_ART, GROUND_ROOTS, floorYAt, lotDoorSpot, lotStyled } = await import('../public/js/treehouse-quarter.js?v=da15817e');
 const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter.mjs');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=e720f573');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=c08a55a0');
 const { LISTING_DAY_MS, LISTING_EPOCH_MS, heldKey, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=f09ea369');
 const { loadStreetData } = await import('../public/js/street-loader.js?v=058d1dc0');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=dd61bc83');
-const { blockMapStreet, mapSearchStreets, pickMapSpot } = await import('../public/js/map-graph.js?v=1a2e29a9');
+const { blockMapStreet, mapSearchStreets, pickMapSpot } = await import('../public/js/map-graph.js?v=d4fcdd57');
 const { treehousePickerCards } = await import('../public/js/ui/treehouse-picker.js?v=dc3f8b0c');
 const { HAS_SERVER, serverPath } = await import('../tools/repos.mjs');
 const { execFileSync } = await import('node:child_process');

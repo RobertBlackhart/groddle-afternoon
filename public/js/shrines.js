@@ -23,12 +23,12 @@ import {
 import {
   GAMESHOW_TICKET_ID,
   gameshowTicketChance,
-} from './spinning-wheel.js?v=174231d5';
+} from './spinning-wheel.js?v=8521c557';
 import { gainMetabolic } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
 import { getSkillCatalog } from './content-catalogs.js?v=4f5bc60e';
 import { accelerateActiveStudy, getActiveStudy, maxStudyAcceleration } from './skills.js?v=caf919cb';
-import { emblemUnlockSkillFor } from './skill-tree.js?v=e2fdca87';
+import { emblemUnlockSkillFor } from './skill-tree.js?v=c78ff0f0';
 import { NO_DONATE_CLASSES } from './shrine-no-donate-data.js?v=1a3b042f';
 
 export { NO_DONATE_CLASSES };

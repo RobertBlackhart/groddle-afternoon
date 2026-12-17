@@ -37,10 +37,10 @@ import { MEGA_ROCK_LINE, ROCK_CATALOG, findWorkingPick, miningProfile, miningToo
 import { MINING_EXPERT_UPGRADES } from './imagination-effects.js?v=0731ad34';
 import { TRANT_META, canHarvestTrant, fruitCapacityAt, resolveArborologyPackage } from './trants.js?v=cf0fe1a3';
 import { highestLightGreenThumbRank, quoteTrantCare } from './trant-care.js?v=69b1144d';
-import { RESOURCE_NODE_ALIASES, RESOURCE_NODE_CATALOG, resolveResourceSkillPackage } from './resource-nodes.js?v=02c0c149';
+import { RESOURCE_NODE_ALIASES, RESOURCE_NODE_CATALOG, resolveResourceSkillPackage } from './resource-nodes.js?v=f70b43d3';
 import { highestAnimalKinshipRank } from './animal-kinship.js?v=c8f1eb93';
-import { applyAnimalName, applyCreatureState, clockOffset, pathFrom } from './street-creatures.js?v=f975e3e2';
-import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=3dd2317b';
+import { applyAnimalName, applyCreatureState, clockOffset, pathFrom } from './street-creatures.js?v=ee979455';
+import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=1da69ef4';
 import { OBJECT_NAME_MAX, sanitizeObjectName } from './object-names.js?v=7bf96d88';
 
 /** The resource-node classes whose stock is shared (the "N uses left, then regrows" nodes). */

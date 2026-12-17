@@ -76,22 +76,22 @@
  *     slashLine (the last line shown).
  */
 
-import { BUTLER_STRINGS } from '../butler.js?v=caca16d7';
-import { butlerApi } from './butler-feature.js?v=1a6b94c6';
-import { hellFeature } from './hell-feature.js?v=ed8209d8';
+import { BUTLER_STRINGS } from '../butler.js?v=cc4f1acc';
+import { butlerApi } from './butler-feature.js?v=151a42d6';
+import { hellFeature } from './hell-feature.js?v=0f7fbea0';
 import { locationEventsApi } from './location-events-feature.js?v=f8c9e427';
-import { towerApi } from './home-tower-feature.js?v=61f2a415';
+import { towerApi } from './home-tower-feature.js?v=148206b1';
 import { platformYAt, platformsScreen } from '../street-model.js?v=dd61bc83';
-import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=4bbf67fb';
+import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, SLASH_TEXT, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=4bbf67fb';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
-import { codeAllowed } from '../code-mode.js?v=a0211800';
-import { minnUrls } from '../minn-account.js?v=072b56b0';
-import { readVisitScene } from '../neighbours-mp.js?v=784ded62';
-import { saveStore } from '../save-store.js?v=83e19ad4';
+import { codeAllowed } from '../code-mode.js?v=aeee5a36';
+import { minnUrls } from '../minn-account.js?v=5878e9e3';
+import { readVisitScene } from '../neighbours-mp.js?v=8828c045';
+import { saveStore } from '../save-store.js?v=a4851e66';
 import { STREET_INDEX } from '../street-loader.js?v=058d1dc0';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { STUCK_PICTURE, STUCK_REPORT, prepareStuckNote, trailPush } from '../stuck-report.js?v=b507e8c6';
-import { capturePicture, reportContext } from './bug-report-feature.js?v=de1ac3e5';
+import { capturePicture, reportContext } from './bug-report-feature.js?v=a2b0bde7';
 import { createReportsApi } from '../reports.js?v=fd754f25';
 
 export const SLASH_COMMANDS_FEATURE_ID = 'slash-commands';
@@ -357,8 +357,8 @@ async function stuck(engine, plan) {
   publish(engine);
 }
 
-async function runStep(engine, step) {
-  if (step === 'tower') return towerApi.goToFloor(engine, 0, 'door');
+async function runStep(engine, step, { towerFloor = 0 } = {}) {
+  if (step === 'tower') return towerApi.goToFloor(engine, towerFloor, towerFloor > 0 ? 'elevator' : 'door');
   if (step === 'house-from-tower') {
     towerApi.clearFloor();
     return engine.refreshHomeScene?.({ arrive: 'door' });
@@ -367,19 +367,21 @@ async function runStep(engine, step) {
   return engine.homeTravel?.(step);
 }
 
-async function travel(engine, plan) {
+/** Runs a plan's steps in order; true when you got there (`opts.towerFloor`: the Tower floor to land on, else its door). */
+async function travel(engine, plan, opts = {}) {
   for (const step of plan.travel) {
-    const result = await runStep(engine, step);
+    const result = await runStep(engine, step, opts);
     // teleportHome answers { ok:false } when it opened the Home panel or an instance blocked it.
     if (result === false || result?.ok === false) {
       last = `${plan.command}:${step}:${result?.reason || 'blocked'}`;
       publish(engine);
-      return;
+      return false;
     }
   }
   last = `${plan.command}:${plan.travel.join('+')}`;
   engine.save?.();
   publish(engine);
+  return true;
 }
 
 /** bag_butler.js sendIM: a 500 to 1000 ms delay "for realism", then the line. */
@@ -678,6 +680,24 @@ export const slashCommandsFeature = {
   mapHomeShortcut(command, engine) {
     if (!MAP_HOME_SHORTCUTS.some((s) => s.command === command)) return null;
     return runSlashCommand(engine, command, { typed: false });
+  },
+
+  /** I345 (the Finder): why no trip home can start now (dead, or at work on something), in the slash commands' words, or ''. */
+  homeTripRefusal(engine) {
+    const ctx = slashContext(engine);
+    return ctx.dead ? SLASH_TEXT.dead : ctx.busy ? SLASH_TEXT.busy : '';
+  },
+
+  /**
+   * I345 (the Finder): the trip /house or /tower makes, with its own checks and refusals, as a promise: true
+   * once you are there. `towerFloor`: which Tower floor to land on.
+   */
+  async homeTripRun(command, opts, engine) {
+    if (command !== '/house' && command !== '/tower') return false;
+    const plan = slashPlan(command, slashContext(engine));
+    if (plan?.say) activity(engine, plan.say);
+    if (plan?.silent) return true;
+    return plan?.travel ? travel(engine, plan, opts) : false;
   },
 
   /** game.js local chat, after every feature passed: main.js:1931. */

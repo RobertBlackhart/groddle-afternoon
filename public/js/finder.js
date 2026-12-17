@@ -5,9 +5,9 @@
  * per-region counts, and Item Info card "Where to find it" summary. No DOM, no Pixi.
  */
 
-import { getGameDayKey } from './game-day.js?v=3dd2317b';
+import { getGameDayKey } from './game-day.js?v=1da69ef4';
 import { closedNow, routeDistances, streetGraph } from './street-graph.js?v=ff2ae4b9';
-import { testerLabAllowed } from './tester-lab.js?v=ffc4509b';
+import { testerLabAllowed } from './tester-lab.js?v=7a03cdbf';
 
 export const FINDER_FEATURE_ID = 'resource-finder';
 export const FINDER_FLAG_KEY = 'groddle_lab_finder_flag';

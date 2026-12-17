@@ -25,8 +25,8 @@ import {
   mineRock,
   MINING_COSTS,
 } from '../public/js/mining.js?v=99dd8efa';
-import { craftRecipe } from '../public/js/making.js?v=b384c559';
-import { createPlayerSave, normalizePlayerSave } from '../public/js/player-save.js?v=bb5d1d5b';
+import { craftRecipe } from '../public/js/making.js?v=64e93903';
+import { createPlayerSave, normalizePlayerSave } from '../public/js/player-save.js?v=42de6a5a';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(here, '..', 'public');

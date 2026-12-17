@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 
-const { createMultiplayerSaveStore, savedThrough } = await import('../public/js/save-store.js?v=83e19ad4');
+const { createMultiplayerSaveStore, savedThrough } = await import('../public/js/save-store.js?v=a4851e66');
 
 function fakeTimers() {
   let now = 1_000_000;

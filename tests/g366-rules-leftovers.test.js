@@ -24,10 +24,10 @@ import { fileURLToPath } from 'node:url';
 
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=4f5bc60e';
 import { worldVerbAchievementCounters } from '../public/js/achievements.js?v=bf528fbc';
-import { createAnimalState, resetAnimalDay } from '../public/js/animals.js?v=d7a0696b';
+import { createAnimalState, resetAnimalDay } from '../public/js/animals.js?v=5e106686';
 import { createQuestState } from '../public/js/quests.js?v=6e6666bc';
 import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=6294aaf6';
-import { applyBuff, createBuffState } from '../public/js/buffs.js?v=3ad987e3';
+import { applyBuff, createBuffState } from '../public/js/buffs.js?v=5ca4d23e';
 import { BUFF_ICONS, QUEST_TIMER_BUFFS } from '../public/js/buff-triggers.js?v=e3eaf5d1';
 import { EMERGENCY_RETRY_MS } from '../public/js/features/quest-offers-feature.js?v=cbfa11f0';
 import { QUOIN_CLASSES, quoinClassAmount, quoinRespawnMs } from '../public/js/quoins.js?v=fe52a97e';

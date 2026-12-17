@@ -11,8 +11,8 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { energyMax, moodMax } from '../public/js/metabolics.js?v=48f784bf';
-import { normalizeHellState, resurrect } from '../public/js/hell.js?v=ba96bfd3';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=ed8209d8';
+import { normalizeHellState, resurrect } from '../public/js/hell.js?v=1a657b13';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=0f7fbea0';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

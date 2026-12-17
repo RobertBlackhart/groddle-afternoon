@@ -306,7 +306,7 @@ export const SKILL_REMAKE_NOTES = Object.freeze({
   },
   Eyeballery: {
     status: 'live',
-    note: 'Camera Mode (press C) looks 400 px around you; with Eyeballery it looks across the whole street.',
+    note: 'Camera Mode (press C) looks 400 px around you; with Eyeballery it looks across the whole street. It also lets you look inside your cabinets at home from anywhere, when you search for something (Shift F).',
   },
   'Better Learning': {
     status: 'live',

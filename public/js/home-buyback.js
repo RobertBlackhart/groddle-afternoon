@@ -23,8 +23,8 @@
  * The snapshot holds no items, only where they stood: the site's ledger (src/LedgerMath.php) counts
  * the rooms' `placed` rows, never this.
  */
-import { GAME_DAY_MS } from './game-day.js?v=3dd2317b';
-import { placeFurniture, storedStyles } from './home-decor.js?v=1f0c3bcd';
+import { GAME_DAY_MS } from './game-day.js?v=1da69ef4';
+import { placeFurniture, storedStyles } from './home-decor.js?v=ed388d9e';
 import { copyLightSettings } from './home-lights.js?v=7237252b';
 import { copyFireSetting } from './home-fireplace.js?v=d9ea6272';
 

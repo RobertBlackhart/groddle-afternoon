@@ -18,7 +18,7 @@
  *
  * Styles: style.css `.item-picker` (every skin + Modern), css/classic.css (Classic restyles in place).
  */
-import { packSearchMatch } from './pack-row.js?v=7c84d750';
+import { packSearchMatch } from './pack-row.js?v=3503e6b5';
 import { bindCountField, countFromField, countKeyValue, countStepMarkup, isJustOneKey, justOneMarkup, keepCountCaret, openCountField, syncCountStep } from './count-chooser.js?v=b8570511';
 
 /**

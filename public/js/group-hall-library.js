@@ -17,11 +17,11 @@
  * drawing: features/hall-library-feature.js (the street and the bays) and group-hall-social-feature (the room).
  */
 
-import { HALL_STREET_JOBS } from './group-hall-street.js?v=7c882f48';
+import { HALL_STREET_JOBS } from './group-hall-street.js?v=caa8ff41';
 import { floorYAt } from './group-hall-lot.js?v=de13fe0c';
-import { hallArt } from './group-hall-upgrades.js?v=1969944b';
+import { hallArt } from './group-hall-upgrades.js?v=4c3df4b7';
 import { LIBRARY_KIT } from './group-hall-furniture.js?v=b729949d';
-import { createHomeDecorState, furnitureSize, placeFurniture, frontSink, restY } from './home-decor.js?v=1f0c3bcd';
+import { createHomeDecorState, furnitureSize, placeFurniture, frontSink, restY } from './home-decor.js?v=ed388d9e';
 import { skyLook } from './sky-clock.js?v=f3bea57b';
 
 /** The reading room's street id (the realtime server's group_hall_library.go hallLibPrefix). */

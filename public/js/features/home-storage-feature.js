@@ -48,10 +48,10 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=222eac99';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=1f0c3bcd';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=ed388d9e';
 import { copyNote } from '../copy-picks.js?v=5bc57ae6';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=3a284264';
-import { pieceLabel } from '../furniture-upgrades.js?v=e2bdb4df';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=7382afa5';
+import { pieceLabel } from '../furniture-upgrades.js?v=8dd9505b';
 import { animateStyleImg } from '../furniture-anim-img.js?v=56c314c2';
 import { isLoaded, onArrives, textureFromUrl } from '../textures.js?v=06e21c1e';
 import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=15dbf226';
@@ -59,9 +59,9 @@ import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=a93cc3f0';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=50f95eb6';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=3d5b8aa9';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=784ded62';
-import { homesFeature } from './homes-feature.js?v=aaa177fd';
-import { saveStore, savedThrough } from '../save-store.js?v=83e19ad4';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=8828c045';
+import { homesFeature } from './homes-feature.js?v=48fa6742';
+import { saveStore, savedThrough } from '../save-store.js?v=a4851e66';
 import {
   SDB_PRICE_MAX,
   STORAGE_TEXT as T,
@@ -119,7 +119,7 @@ import {
   openPriceDialog,
   openStoreDialog,
   storageWindowKind,
-} from '../ui/storage-windows.js?v=04ade943';
+} from '../ui/storage-windows.js?v=078595b0';
 import { sdbHoverLabel } from '../enter-chooser.js?v=9bf2e6cc';
 import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js?v=933fec04';
 import { anchorBottomCentre } from '../sprite-feet.js?v=9e428fa4';
@@ -660,7 +660,7 @@ function itemView(cls, slot = null) {
   return { label, plural: pluralOf(cls), icon, wear: cap ? (points) => (Array.isArray(points) && points.length ? Math.max(0, Math.min(1, Number(points[0]) / cap)) : null) : null };
 }
 
-function openCabinet(engine, uid, { owner = 0 } = {}) {
+function openCabinet(engine, uid, { owner = 0, lit = -1 } = {}) {
   const row = owner ? (visit?.pieces || []).map((p) => p.item).find((p) => Number(p?.id) === Number(uid)) : ownRow(uid);
   if (!row || !isCabinetClass(row.classTsid)) return false;
   const d = cabinetDef(row.classTsid);
@@ -680,6 +680,7 @@ function openCabinet(engine, uid, { owner = 0 } = {}) {
     cols: d.cols,
     rowsDisplay: d.rowsDisplay,
     slots,
+    lit,
     item: itemView,
     stackmax,
     accepts,
@@ -699,6 +700,65 @@ function openCabinet(engine, uid, { owner = 0 } = {}) {
   win.handle = handle;
   if (owner) refreshVisitCabinet(engine);
   publish(engine);
+  return true;
+}
+
+// ~~ I345: the Finder (js/item-finder.js) asks what the home's storage holds, shows a piece, or looks inside ~~
+
+/** A room's cabinets and display boxes with what each holds, read from the rows as they are (nothing is changed). */
+function finderPieces(placed) {
+  const out = [];
+  for (const row of Array.isArray(placed) ? placed : []) {
+    const cls = row?.classTsid;
+    if (!isStorageClass(cls)) continue;
+    const name = furnitureDef(cls)?.label || labelOf(cls);
+    const piece = { uid: row.id, x: row.x, kind: isSdbClass(cls) ? 'sdb' : 'cabinet', label: pieceLabel(row, name) || name, alias: isFoodOnlyCabinet(cls) ? `${name} Fridge` : name, icon: pieceArt(cls, row.upgradeId)?.path || iconOf(cls), stacks: [] };
+    if (piece.kind === 'sdb') {
+      const held = row.display;
+      if (held?.classTsid && held.count > 0) piece.stacks.push({ cls: held.classTsid, label: labelOf(held.classTsid), count: held.count, icon: iconOf(held.classTsid), slot: -1 });
+      piece.holds = piece.stacks.length ? `${held.count.toLocaleString('en-US')} ${held.count === 1 ? labelOf(held.classTsid) : pluralOf(held.classTsid)}` : 'Empty';
+    } else {
+      const slots = normalizeContents(cls, row.contents, stackmax);
+      piece.used = slotsUsed(slots);
+      piece.capacity = cabinetDef(cls).capacity;
+      slots.forEach((s, slot) => {
+        if (!s) return;
+        const v = itemView(s.classTsid, s);
+        piece.stacks.push({ cls: s.classTsid, label: v.label, count: s.count, icon: v.icon, slot });
+        for (const h of s.contents || []) {
+          const inner = itemView(h.classTsid, h);
+          piece.stacks.push({ cls: h.classTsid, label: inner.label, count: h.count, icon: inner.icon, slot, inBag: v.label });
+        }
+      });
+    }
+    out.push(piece);
+  }
+  return out;
+}
+
+/** A piece in the room you stand in: it glows, a cabinet opens with `slot` lit, a display box is pointed out. */
+function finderShow(engine, uid, { slot = -1 } = {}) {
+  if (where(engine) !== 'own') return false;
+  const row = ownRow(uid);
+  if (!row || !isStorageClass(row.classTsid)) return false;
+  engine.glowSprite?.(homesFeature._state?.()?.scene?.furnitureViews?.get(row.id)?.art || null);
+  if (isCabinetClass(row.classTsid)) return openCabinet(engine, uid, { lit: slot });
+  const dx = ownState().roomX + Number(row.x) - (engine.player?.x || 0);
+  engine.toast?.(`${cabinetTitle(row)}: ${Math.abs(dx) < 80 ? 'right here' : dx < 0 ? 'to your left' : 'to your right'}.`, 3200);
+  return true;
+}
+
+/** Look inside from anywhere: the piece's window to read. No pack stack goes in, nothing comes out. */
+function finderLook(engine, row, { slot = -1, where: at = '', note = '' } = {}) {
+  if (!row || !isStorageClass(row.classTsid)) return false;
+  if (isSdbClass(row.classTsid)) {
+    const held = row.display?.count > 0 ? row.display : null;
+    openListDialog({ title: cabinetTitle(row), sub: at, rows: held ? [{ key: 'held', icon: iconOf(held.classTsid), name: `${held.count.toLocaleString('en-US')} ${held.count === 1 ? labelOf(held.classTsid) : pluralOf(held.classTsid)}`, note: '' }] : [], last: held ? note : 'Empty' });
+  } else {
+    const d = cabinetDef(row.classTsid);
+    openCabinetWindow({ title: cabinetTitle(row), sub: at, art: pieceArt(row.classTsid, row.upgradeId)?.path || '', cols: d.cols, rowsDisplay: d.rowsDisplay, slots: normalizeContents(row.classTsid, row.contents, stackmax), item: itemView, readOnly: true, lit: slot, note });
+  }
+  engine.setData?.('hstLook', `${row.id}:${slot}`);
   return true;
 }
 
@@ -1650,6 +1710,12 @@ export const homeStorageFeature = {
     cabinetPutFromPack(engine, classTsid, Math.min(countItem(engine.inv, classTsid), Number.isFinite(stackmax(classTsid)) ? stackmax(classTsid) : countItem(engine.inv, classTsid)), { copy: Number.isInteger(opts?.copy) ? opts.copy : null });
     return true;
   },
+
+  /** I345 (features/item-finder-feature.js). */
+  storageFinderPieces: (placed) => finderPieces(placed),
+  storageFinderFurniture: (storage) => Object.entries(storage || {}).filter(([, n]) => Number(n) > 0).map(([cls, n]) => ({ cls, label: labelOf(cls), count: Number(n), icon: pieceArt(cls, '')?.path || iconOf(cls) })),
+  storageFinderShow: (uid, opts, engine) => finderShow(engine, uid, opts),
+  storageFinderLook: (row, opts, engine) => finderLook(engine, row, opts),
 
   save() {
     if (!pending.length) return undefined;

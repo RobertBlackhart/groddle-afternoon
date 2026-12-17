@@ -29,8 +29,8 @@ import {
   _resetDailyHistoryForTest,
   dailyHistoryFeature,
   sampleDailyHistory,
-} from '../public/js/features/daily-history-feature.js?v=64b9d9ea';
-import { getGameDayKey } from '../public/js/game-day.js?v=3dd2317b';
+} from '../public/js/features/daily-history-feature.js?v=2ca1bbce';
+import { getGameDayKey } from '../public/js/game-day.js?v=1da69ef4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

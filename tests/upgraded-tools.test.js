@@ -28,7 +28,7 @@ import {
   loadRecipeCatalogFromFile,
   recipeToolFor,
   recipeToolInUse,
-} from '../public/js/making.js?v=b384c559';
+} from '../public/js/making.js?v=64e93903';
 import { ITEM_CATALOG, countItem, createInventory, isToolItem } from '../public/js/inventory.js?v=222eac99';
 import {
   GRINDER_TOOLS,
@@ -41,12 +41,12 @@ import {
   setToolRemaining,
 } from '../public/js/tools.js?v=a93cc3f0';
 import { crushOre } from '../public/js/mining.js?v=99dd8efa';
-import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=b4448608';
+import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=d85e91b5';
 import { MAKE_TOOL_SHEETS } from '../public/js/make-tool-sheets.js?v=6f758e09';
 import { clearPlot, createGarden, getPlot, hasHoe, hasWateringCan, plantPlot, waterPlot } from '../public/js/garden.js?v=8db95ac1';
 import { performTrantCare, quoteTrantCare } from '../public/js/trant-care.js?v=69b1144d';
 import { createTrantState, setTrantTables } from '../public/js/trants.js?v=cf0fe1a3';
-import { createPlot, performPlotVerb, plotVerbs } from '../public/js/patches.js?v=b2a7a50d';
+import { createPlot, performPlotVerb, plotVerbs } from '../public/js/patches.js?v=d4f7b409';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

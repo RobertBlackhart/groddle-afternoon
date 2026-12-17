@@ -112,7 +112,7 @@ import {
   froughtfulVillaIndexEntry,
   froughtfulVillaStreet,
 } from '../public/js/bog-apartments.js?v=6b7f2f96';
-import { TESTER_LAB_ARRIVE, TESTER_LAB_TSID, testerLabIndexEntry, testerLabStreet } from '../public/js/tester-lab.js?v=ffc4509b';
+import { TESTER_LAB_ARRIVE, TESTER_LAB_TSID, testerLabIndexEntry, testerLabStreet } from '../public/js/tester-lab.js?v=7a03cdbf';
 import {
   EVENT_HALL_ARRIVE,
   EVENT_HALL_TSID,
@@ -145,8 +145,8 @@ import {
   quarterSignpost,
   quarterStreet,
 } from '../public/js/quarter.js?v=5a352176';
-import { HALL_STREET_JOBS, groupHallIndexEntry, groupHallStreet } from '../public/js/group-hall-street.js?v=7c882f48';
-import { HALL_ROOM_ARRIVE, HALL_ROOM_TEMPLATE_TSID, HUT_DOOR, HUT_DOOR_STEP, hallRoomIndexEntry, hallRoomStreet, hutDoor } from '../public/js/group-hall-room.js?v=12a73871';
+import { HALL_STREET_JOBS, groupHallIndexEntry, groupHallStreet } from '../public/js/group-hall-street.js?v=caa8ff41';
+import { HALL_ROOM_ARRIVE, HALL_ROOM_TEMPLATE_TSID, HUT_DOOR, HUT_DOOR_STEP, hallRoomIndexEntry, hallRoomStreet, hutDoor } from '../public/js/group-hall-room.js?v=4342b1d6';
 import { composeTemplateStreet, walkY } from '../public/js/group-hall-template.js?v=fca00d48';
 import {
   ABBASID_WALKWAY_DOOR,

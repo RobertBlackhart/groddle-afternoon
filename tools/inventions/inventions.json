@@ -15775,6 +15775,34 @@
    ],
    "why": "Glitch's Party Spaces had fixed layouts with no custom Prep-mode decorator or solo practice run with stand-in guests. Ours lets testers build and test live event rooms from the Prototype Teleporter.",
    "rows": []
+  },
+  {
+   "id": "item-finder",
+   "title": "The Finder: one search over the pack, its bags and everything kept at home, with a trip to what it finds, and Look inside from anywhere with Eyeballery",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/item-finder.js",
+     "symbol": "finderItems, finderPlaces, FINDER_TEXT, FINDER_LOOK_SKILL"
+    },
+    {
+     "file": "public/js/ui/finder-window.js",
+     "symbol": "createFinderWindow"
+    },
+    {
+     "file": "public/js/features/item-finder-feature.js",
+     "symbol": "itemFinderFeature"
+    },
+    {
+     "file": "public/js/features/home-storage-feature.js",
+     "symbol": "finderPieces, finderShow, finderLook"
+    }
+   ],
+   "why": "Glitch's Inventory Search (InventorySearch.as) knew the pack and its bags only, one row a stack; nothing said what a cabinet held until it was open. Ours, in Modern: Shift+F, backquote or the pack's magnifier opens a window that finds an item in the pack, every cabinet, display box and furniture storage of the house, Tower, apartment and treehouse, with its total and each place. Picking a place opens the stack's menu, opens the cabinet here with the stack lit, or offers the trip there. Look inside from afar is a window to read only, for players with Eyeballery (Glitch: \"seeing around corners, up ladders and through walls\"). It moves nothing. Classic keeps Glitch's own search in the pack row.",
+   "ruling": "Austin 2026-12-16 (I345, #945): \"Go ahead and build finder... Let the look inside work from anywhere but maybe tied to a skill?... No cabinet names for now. Leave classic as-is.\"",
+   "noCompare": "A search window; Glitch had none over a home's storage.",
+   "rows": []
   }
  ]
 }

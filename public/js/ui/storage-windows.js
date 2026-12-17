@@ -88,6 +88,8 @@ const CSS = `
 .hst-slot.is-over { border-color: var(--c-green-83); background: color-mix(in srgb, var(--c-green-83) 22%, var(--surface-bright)); }
 .hst-slot.is-no { border-color: var(--text-danger); }
 .hst-slot.is-picked { border-color: var(--c-orange-69); }
+/* I345: the stack the Finder was asked for. */
+.hst-slot.is-lit { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
 .hst-slot:focus-visible { outline: 3px solid var(--c-orange-69); outline-offset: 1px; }
 .hst-tip { position: fixed; z-index: var(--z-notice); pointer-events: none; padding: 3px var(--sp-4); border-radius: var(--radius-md); font: 700 var(--fs-sm) var(--font-ui);
   background: var(--c-sand-30); color: var(--text-inverse); transform: translate(-50%, -140%); white-space: nowrap; }
@@ -318,6 +320,8 @@ function keepClearOf(h, selector) {
  *   move(from, to)                             a stack dragged to another slot
  *   item(cls, slot) -> { label, plural, icon, wear(points) } (slot: the stack it is for, when there is one: a script goes by its street)
  *   canLook(slot) -> bool, look(index)       #870: a bag's Take out row also has Look inside (lookLabel)
+ * lit: a slot to light and scroll to as it opens (I345, the Finder), until the slots change.
+ * readOnly: only to read (I345, Look inside from afar): no drags, no Take out, `note` under it.
  * fitBody: the window as wide as its picture and shelves (.hst-fit); clearOf: a corner card's selector it steps clear of.
  */
 export function openCabinetWindow(opts) {
@@ -353,6 +357,7 @@ export function openCabinetWindow(opts) {
 
   let slots = [];
   let picked = null;
+  let lit0 = Number.isInteger(opts.lit) ? opts.lit : -1;
 
   // Rows shown at once: rows_display slots tall (52 + 18 apart), the rest scrolled.
   wrap.style.maxHeight = `${rowsDisplay * 52 + (rowsDisplay - 1) * 18 + 24}px`;
@@ -360,10 +365,10 @@ export function openCabinetWindow(opts) {
   function draw() {
     grid.replaceChildren();
     slots.forEach((s, i) => {
-      const b = el('button', { type: 'button', class: `hst-slot${s ? ' is-full' : ''}${picked === i ? ' is-picked' : ''}`, role: 'gridcell', 'data-hst-slot': String(i),
-        'aria-label': s ? `${item(s.classTsid, s).label} × ${s.count}` : `Empty slot ${i + 1}`, draggable: s ? 'true' : 'false' });
+      const b = el('button', { type: 'button', class: `hst-slot${s ? ' is-full' : ''}${picked === i ? ' is-picked' : ''}${lit0 === i ? ' is-lit' : ''}`, role: 'gridcell', 'data-hst-slot': String(i),
+        'aria-label': s ? `${item(s.classTsid, s).label} × ${s.count}` : `Empty slot ${i + 1}`, draggable: s && !opts.readOnly ? 'true' : 'false' });
       // RIGHTCLICK: a full slot's right-click is the game's (its Take out row), never the browser's.
-      if (s) {
+      if (s && !opts.readOnly) {
         b.dataset.ctx = 'storage';
         b.setAttribute('aria-keyshortcuts', 'Shift+F10');
       }
@@ -489,7 +494,7 @@ export function openCabinetWindow(opts) {
   };
   // A pack stack (never one of this window's own) or one of this cabinet's slots.
   const mine = (d) => (d.stack.from === 'cabinet' && d.stack.grid === grid) || (d.stack.from === 'pack' && d.stack.cls && !h.root.contains(d.stack.slot));
-  h.onCleanup(registerDropTarget({
+  if (!opts.readOnly) h.onCleanup(registerDropTarget({
     id: 'cabinet',
     order: 15,
     scope: () => grid,
@@ -518,7 +523,7 @@ export function openCabinetWindow(opts) {
     end: unlight,
   }));
   // A slot dragged out onto the pack comes out (CabinetDialog: onto the pack, the stack is taken out).
-  h.onCleanup(registerDropTarget({
+  if (!opts.readOnly) h.onCleanup(registerDropTarget({
     id: 'cabinet-out',
     order: 16,
     scope: () => document.getElementById('pack-bar'),
@@ -547,11 +552,11 @@ export function openCabinetWindow(opts) {
     beginDrag(stack, { input: 'mouse' });
   });
   // A finger held still on a full slot lifts it, as the pack's do; a finger that moves scrolls the shelves.
-  h.onCleanup(touchLift(grid, { selector: '[data-hst-slot]', stackOf: cabinetStack }));
+  if (!opts.readOnly) h.onCleanup(touchLift(grid, { selector: '[data-hst-slot]', stackOf: cabinetStack }));
 
   grid.addEventListener('click', (e) => {
     const b = e.target?.closest?.('[data-hst-slot]');
-    if (!b) return;
+    if (!b || opts.readOnly) return;
     const i = Number(b.dataset.hstSlot);
     picked = slots[i] && picked !== i ? i : null;
     draw();
@@ -559,7 +564,7 @@ export function openCabinetWindow(opts) {
   });
   // RIGHTCLICK: a right-click (Shift+F10, the Menu key) on a full slot opens its Take out row, as a
   // click does, and leaves it open when it already is.
-  bindContextTrigger(grid, {
+  if (!opts.readOnly) bindContextTrigger(grid, {
     rowOf: (t) => {
       const b = t?.closest?.('[data-hst-slot]');
       return b && slots[Number(b.getAttribute('data-hst-slot'))] ? b : null;
@@ -590,11 +595,14 @@ export function openCabinetWindow(opts) {
     if (picked != null && !slots[picked]) picked = null;
     draw();
     note(text, bad);
+    lit0 = -1;
   };
   h.note = note;
-  h.update(opts.slots);
+  h.update(opts.slots, opts.note || '');
   if (opts.clearOf) keepClearOf(h, opts.clearOf);
-  setTimeout(() => grid.querySelector('.hst-slot')?.focus({ preventScroll: true }), 0);
+  const litSlot = grid.querySelector('.hst-slot.is-lit');
+  litSlot?.scrollIntoView?.({ block: 'center' });
+  setTimeout(() => (litSlot || grid.querySelector('.hst-slot'))?.focus({ preventScroll: true }), 0);
   return h;
 }
 

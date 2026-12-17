@@ -13,8 +13,8 @@ import {
   homeLivePrints,
   homeRefreshFrames,
   visitSceneKey,
-} from '../public/js/home-live.js?v=0d00d995';
-import { createHomeLive } from '../public/js/features/home-live-feature.js?v=75780c1f';
+} from '../public/js/home-live.js?v=56885e86';
+import { createHomeLive } from '../public/js/features/home-live-feature.js?v=c13da0be';
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
 

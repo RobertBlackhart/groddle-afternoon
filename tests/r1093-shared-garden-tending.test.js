@@ -22,8 +22,8 @@ import {
   plotNeedsWater,
   waterPlot,
 } from '../public/js/garden.js?v=8db95ac1';
-import { SHARED_GARDEN_STREETS } from '../public/js/shared-gardens.js?v=d2aa24f3';
-import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=35ad2326';
+import { SHARED_GARDEN_STREETS } from '../public/js/shared-gardens.js?v=d93df96c';
+import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=eccd6150';
 import { DROP_SNAP_PX, dropPlot } from '../public/js/features/garden-guano-feature.js?v=28a67c6e';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

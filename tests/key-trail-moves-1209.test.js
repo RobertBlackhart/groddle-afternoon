@@ -105,16 +105,16 @@ async function check(page, base, press) {
   const x2 = (await st()).x;
   if (x2 - x0 <= 20 && process.env.KEYS_1209_SHOT) await page.screenshot({ path: process.env.KEYS_1209_SHOT });
   assert.ok(x2 - x0 > 20, `ArrowRight walks after the press (${x0} to ${x2}; ${await page.evaluate(() => [document.querySelector('canvas')?.dataset.inputBlocked, document.getElementById('verb-menu')?.hidden, document.activeElement?.tagName, window.groddleQA?.keyLine?.()].join(' | '))})`);
-  // A text field keeps its keys: the pack search.
+  // A text field keeps its keys: the Finder's (I345; Modern's pack search button opens it).
   await page.evaluate(() => { document.getElementById('pack-search-btn')?.click(); });
   await page.waitForTimeout(300);
-  await page.evaluate(() => document.getElementById('pack-search-input')?.focus());
+  await page.evaluate(() => document.getElementById('finder-input')?.focus());
   const x1 = (await st()).x;
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.type('ap');
   await page.waitForTimeout(400);
   const s = await st();
-  assert.equal(s.active, 'INPUT#pack-search-input');
+  assert.equal(s.active, 'INPUT#finder-input');
   assert.equal(s.x, x1, 'an arrow in a text field does not walk');
 }
 

@@ -20,7 +20,7 @@ import {
   placeDroppedBag,
   serializeDroppedItemState,
   takeDroppedRecord,
-} from '../public/js/world-items.js?v=b4448608';
+} from '../public/js/world-items.js?v=d85e91b5';
 import { bindToolInventory, createToolConditionState, pickToolCopies, placeToolCopies, toolCopies } from '../public/js/tools.js?v=a93cc3f0';
 
 const root = join(import.meta.dirname, '..');

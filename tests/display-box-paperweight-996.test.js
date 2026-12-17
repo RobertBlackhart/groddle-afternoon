@@ -12,10 +12,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import '../public/js/features/index.js?v=a1264580'; // the item catalog
+import '../public/js/features/index.js?v=3f271481'; // the item catalog
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=222eac99';
-import { DISPLAY_AFTER_QUEST, createHomeDecorState, displayDeposit, displayQuestReward, displayRefusal, displayWithdraw } from '../public/js/home-decor.js?v=1f0c3bcd';
-import { depositChoices } from '../public/js/features/home-storage-feature.js?v=b34a083c';
+import { DISPLAY_AFTER_QUEST, createHomeDecorState, displayDeposit, displayQuestReward, displayRefusal, displayWithdraw } from '../public/js/home-decor.js?v=ed388d9e';
+import { depositChoices } from '../public/js/features/home-storage-feature.js?v=e7ef9ec1';
 import { SDB_CLASS, sdbSelling, sdbUntradeable, sdbVerbs } from '../public/js/home-storage.js?v=152b18f8';
 import { canBeTraded } from '../public/js/tradeable.js?v=8c7f307d';
 import { ITEMS as JUJU_ITEMS } from '../public/js/quest-rooms/juju-camp.js?v=1e4c874f';

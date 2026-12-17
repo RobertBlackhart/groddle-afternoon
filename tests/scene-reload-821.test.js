@@ -22,19 +22,19 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 import { sceneLocationRecord, sceneWayBack } from '../public/js/scene-reload.js?v=0ee7081b';
-import { visitReloadPlan, visitSceneTsid } from '../public/js/neighbours-mp.js?v=784ded62';
-import { FEATURES } from '../public/js/features/index.js?v=a1264580';
+import { visitReloadPlan, visitSceneTsid } from '../public/js/neighbours-mp.js?v=8828c045';
+import { FEATURES } from '../public/js/features/index.js?v=3f271481';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=96fd5628';
-import { purpleJourneyFeature, VOYAGE_SCENE } from '../public/js/features/purple-journey-feature.js?v=7f6e5076';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=1ecfee9b';
+import { purpleJourneyFeature, VOYAGE_SCENE } from '../public/js/features/purple-journey-feature.js?v=9507cf27';
 import { neighbourSceneTsid, NEIGHBOURS } from '../public/js/neighbours.js?v=13f35acd';
 import { questSceneTsid } from '../public/js/quest-instance.js?v=4b4a6ed7';
 import { sceneTsid as puzzleSceneTsid } from '../public/js/puzzle-scenes.js?v=5bb118a5';
 import { SCENE_TSIDS as NEWXP_SCENES } from '../public/js/newxp.js?v=b4b98250';
 import { raceSceneTsid, RACES } from '../public/js/races.js?v=ab22a079';
-import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=8b993922';
-import { hallRoomTsid as hallClubTsid } from '../public/js/group-hall-social.js?v=aa6e9b5e';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7c882f48';
+import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=ba69f6ec';
+import { hallRoomTsid as hallClubTsid } from '../public/js/group-hall-social.js?v=71c007ab';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=caa8ff41';
 import { JOURNEY_BUFF, PURPLED_OUT_BUFF } from '../public/js/purple-journey.js?v=5e078ed8';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

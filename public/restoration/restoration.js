@@ -8,7 +8,7 @@
  * there, and a part whose block is not on the page is skipped.
  */
 
-import { dametimeParts } from '../js/game-day.js?v=3dd2317b';
+import { dametimeParts } from '../js/game-day.js?v=1da69ef4';
 import { setupMadeCompare } from './made-compare.js?v=5c2acd16';
 import { settleHash } from './hash-settle.js?v=834e5782';
 

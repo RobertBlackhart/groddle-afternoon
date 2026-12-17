@@ -71,8 +71,8 @@
 
 import { openSitePage, sitePageWhere } from '../site-pages.js?v=9b3049cf';
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
-import { createMinnAccount } from '../minn-account.js?v=072b56b0';
-import { saveStore } from '../save-store.js?v=83e19ad4';
+import { createMinnAccount } from '../minn-account.js?v=5878e9e3';
+import { saveStore } from '../save-store.js?v=a4851e66';
 import {
   CHANNELS,
   CHANNEL_INTRO,

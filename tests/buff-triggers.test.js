@@ -24,13 +24,13 @@ import {
   smallEnlightenmentSeconds,
   smeltItDealtItFreeSmelts,
 } from '../public/js/buff-triggers.js?v=e3eaf5d1';
-import { MIRRORED_BUFFS, buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=2fb8eb82';
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=ad07aba7';
-import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=9e269b06';
-import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=1a702607';
-import { rubeFeature } from '../public/js/features/rube-feature.js?v=3713bcb0';
-import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=1f1dd8fd';
-import { normalizeHusbandryPack } from '../public/js/animal-husbandry.js?v=f039bdfa';
+import { MIRRORED_BUFFS, buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=82e0e07d';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=beabf8a4';
+import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=2637e8a2';
+import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=6a903ddc';
+import { rubeFeature } from '../public/js/features/rube-feature.js?v=faf95066';
+import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=69237c6c';
+import { normalizeHusbandryPack } from '../public/js/animal-husbandry.js?v=9ac6c5dc';
 import {
   BUFF_ITEM_CATALOG,
   activateBuffItem,
@@ -41,11 +41,11 @@ import {
   hasBuff,
   removeBuff,
   tickBuffs,
-} from '../public/js/buffs.js?v=3ad987e3';
+} from '../public/js/buffs.js?v=5ca4d23e';
 import { getSkillPackageOverride, skillPackageDetails } from '../public/js/skill-packages.js?v=bfb87281';
 import { miningProfile } from '../public/js/mining.js?v=99dd8efa';
 import { resolveAnimalKinshipPackage } from '../public/js/animal-kinship.js?v=c8f1eb93';
-import { RECIPE_CATALOG, buildCraftBatchResult, craftRecipe, ensureMakingItems, makingSkillAdjustments } from '../public/js/making.js?v=b384c559';
+import { RECIPE_CATALOG, buildCraftBatchResult, craftRecipe, ensureMakingItems, makingSkillAdjustments } from '../public/js/making.js?v=64e93903';
 import { sessionPackage } from '../public/js/meditation.js?v=5e214572';
 import { accelerateActiveStudy, createSkillState, startSkillStudy } from '../public/js/skills.js?v=caf919cb';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4f5bc60e';

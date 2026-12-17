@@ -28,8 +28,8 @@ import {
   sortWords,
 } from '../public/js/pack-slots.js?v=15dbf226';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=222eac99';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=0b0dc613';
-import { packSlotTip } from '../public/js/ui/pack-row.js?v=7c84d750';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=e48c64fb';
+import { packSlotTip } from '../public/js/ui/pack-row.js?v=3503e6b5';
 import { CHECK_ICON, verbRowInner } from '../public/js/ui/verb-menu.js?v=dc6f6622';
 
 const ROOT = join(import.meta.dirname, '..');

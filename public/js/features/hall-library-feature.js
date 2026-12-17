@@ -24,21 +24,21 @@ import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { textureFromUrl } from '../textures.js?v=06e21c1e';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { dametimeParts } from '../game-day.js?v=3dd2317b';
+import { dametimeParts } from '../game-day.js?v=1da69ef4';
 import { markHomeLight } from '../home-night.js?v=5fb87ac8';
 import { starField } from '../sky-clock.js?v=f3bea57b';
-import { HALL_BOOK_PLACES, HALL_BOOKS_TEXT, hallBooksJob, libraryRows } from '../group-hall-books.js?v=c0f0b4cd';
+import { HALL_BOOK_PLACES, HALL_BOOKS_TEXT, hallBooksJob, libraryRows } from '../group-hall-books.js?v=a53e6a11';
 import { bookCover, bookFromSite, bookIcon, shelvePayload } from '../books.js?v=777bd6db';
-import { closeBookView, openBookPicker, openBookcaseView } from '../book-view.js?v=314db9fb';
+import { closeBookView, openBookPicker, openBookcaseView } from '../book-view.js?v=fe3c6231';
 import { mountNoteView } from '../note-view.js?v=e6c257ae';
 import {
   CARD_CATALOG_TEXT,
   buildCardCatalogIndex,
   cardCatalogEnabled,
   searchCardCatalog,
-} from '../library-card-catalog.js?v=362d76ef';
-import { hallLive } from '../hall-demo.js?v=309992df';
-import { hallOwnerOf } from '../group-hall-street.js?v=7c882f48';
+} from '../library-card-catalog.js?v=f9f8b946';
+import { hallLive } from '../hall-demo.js?v=3712fe61';
+import { hallOwnerOf } from '../group-hall-street.js?v=caa8ff41';
 import {
   LIBRARY_BAY_CAPACITY,
   LIBRARY_BAY_LABEL,
@@ -60,8 +60,8 @@ import {
   librarySkyAt,
   mayNameBays,
   shelfBookUrl,
-} from '../group-hall-library.js?v=0e2276ce';
-import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=614a6261';
+} from '../group-hall-library.js?v=f49ec9cc';
+import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=acace0aa';
 
 export const HALL_LIBRARY_FEATURE_ID = 'hall-library';
 const CLASS_ANNEX_DOOR = 'hall_library_annex_door';

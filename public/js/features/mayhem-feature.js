@@ -50,7 +50,7 @@ import { hasRaceDispenser } from '../races.js?v=ab22a079';
 import { OVERLAY_USES, locationRect, playCountdownArt, playWindowOverlay } from '../overlays.js?v=3f0ec1dd';
 import { textureFromUrl } from '../textures.js?v=06e21c1e';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
-import { saveStore, savedThrough } from '../save-store.js?v=83e19ad4';
+import { saveStore, savedThrough } from '../save-store.js?v=a4851e66';
 import { standOnFeet } from '../sprite-feet.js?v=9e428fa4';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 

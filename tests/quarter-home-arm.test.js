@@ -15,10 +15,10 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=b5fc25aa';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=aaa177fd';
-import { quarterFeature } from '../public/js/features/quarter-feature.js?v=5aef9db0';
-import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=784ded62';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=9332f178';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=48fa6742';
+import { quarterFeature } from '../public/js/features/quarter-feature.js?v=6902d358';
+import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=8828c045';
 import { SIGN_FIRST_ARM_Y } from '../public/js/street-render.js?v=07948dd7';
 import { QUARTER_TEXT, homeArm, lotArrival, normalizeHeld } from '../public/js/quarter.js?v=5a352176';
 import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=058d1dc0';

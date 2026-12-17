@@ -24,11 +24,11 @@ import {
   recordSummitClear,
   serializeClimbRecords,
   startClimbRun,
-} from '../public/js/climb-lab.js?v=61237f1b';
-import { startClimbLab } from '../public/js/climb-lab-boot.js?v=270be2fa';
-import { climbLabStreet } from '../public/js/climb-lab-street.js?v=35119c6f';
-import { climbLabFeature, climbLabFeatureState, climbLabOwner } from '../public/js/features/climb-lab-feature.js?v=ed754e9e';
-import { SOUND_FILES } from '../public/js/sound-keys.js?v=ba985f6d';
+} from '../public/js/climb-lab.js?v=e2f6ffe4';
+import { startClimbLab } from '../public/js/climb-lab-boot.js?v=b9014b17';
+import { climbLabStreet } from '../public/js/climb-lab-street.js?v=a3d6eb19';
+import { climbLabFeature, climbLabFeatureState, climbLabOwner } from '../public/js/features/climb-lab-feature.js?v=ab3b5d3a';
+import { SOUND_FILES } from '../public/js/sound-keys.js?v=fc6ed0dd';
 import { fakePixi, FakeEl } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

@@ -13,7 +13,7 @@ import {
   NARAKA_GRAPE_SPAWNERS,
   NARAKA_STREETS,
   planHellGrapes,
-} from '../public/js/hell.js?v=ba96bfd3';
+} from '../public/js/hell.js?v=1a657b13';
 
 const publicRoot = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 

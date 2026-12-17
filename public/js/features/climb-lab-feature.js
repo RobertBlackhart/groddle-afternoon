@@ -53,9 +53,9 @@ import {
   stepWall,
   tierTuning,
   topAnchor,
-} from '../climb-lab.js?v=61237f1b';
-import { climbLabSession } from '../climb-lab-boot.js?v=270be2fa';
-import { mapVisit } from '../map-visit.js?v=7766e1a4';
+} from '../climb-lab.js?v=e2f6ffe4';
+import { climbLabSession } from '../climb-lab-boot.js?v=b9014b17';
+import { mapVisit } from '../map-visit.js?v=b6dade5d';
 import { addItem, countItem, ensureItem } from '../inventory.js?v=222eac99';
 import { frameTexture, onArrives, textureFromUrl } from '../textures.js?v=06e21c1e';
 

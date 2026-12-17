@@ -44,7 +44,7 @@ import {
   saveClothingSet,
   saveFaceLook,
 } from '../clothing-sets.js?v=226e42a1';
-import { APPEARANCE_PRESETS } from '../character-builder.js?v=9ebd7d0d';
+import { APPEARANCE_PRESETS } from '../character-builder.js?v=8739edda';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 

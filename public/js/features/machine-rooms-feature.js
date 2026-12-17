@@ -85,7 +85,7 @@ import {
   secondsToString,
   takeJobIngredients,
   tankFuel,
-} from '../machine-rooms.js?v=eac549b6';
+} from '../machine-rooms.js?v=8df2d715';
 import { refuelMachine, MAX_FUEL } from '../machines.js?v=a97e0876';
 import { DROP_ITEMS, applyDropResult, isEmptyDrop, rollDropTable } from '../drop-tables.js?v=593979c4';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
@@ -107,7 +107,7 @@ import {
 } from '../machine-art.js?v=84078275';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { standOnFeet } from '../sprite-feet.js?v=9e428fa4';
-import { hallRoomJob } from '../group-hall-room.js?v=12a73871';
+import { hallRoomJob } from '../group-hall-room.js?v=4342b1d6';
 
 export const MACHINE_ROOMS_FEATURE_ID = 'machine-rooms';
 const MUSIC_CARD = 'metalmaking_music';

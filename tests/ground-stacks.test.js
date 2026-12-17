@@ -18,9 +18,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { groundKey, groundStacks, ownGroundPlaces, ownGroundRows, ownGroundState, pruneOwnGround, sharedGroundStacks } from '../public/js/ground-stacks.js?v=22792362';
-import { createDroppedItemState, setDownStack } from '../public/js/world-items.js?v=b4448608';
+import { createDroppedItemState, setDownStack } from '../public/js/world-items.js?v=d85e91b5';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=groundstacks';
-import { homeLivePrints, changedHomeKinds } from '../public/js/home-live.js?v=0d00d995';
+import { homeLivePrints, changedHomeKinds } from '../public/js/home-live.js?v=56885e86';
 import { GAME_DIR } from '../tools/repos.mjs';
 
 const OP = 'drop-00000000000000d1';

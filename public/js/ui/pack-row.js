@@ -283,9 +283,10 @@ export function packSlotTip({ label = '', count = 1, tool = false, bag = null, q
  *   onScroll?: () => void,
  *   tipFor?: (el: Element) => ({ title: string, sub?: string } | null),
  *   onPick?: (result: object, how: { keys: boolean }) => void,
+ *   onOpenSearch?: () => boolean,   true when something else took the search (I345, the Finder)
  * }} opts
  */
-export function createPackRow({ document: doc = globalThis.document, setData = () => {}, onQuery = () => {}, onScroll = () => {}, tipFor = () => null, onPick = () => {} } = {}) {
+export function createPackRow({ document: doc = globalThis.document, setData = () => {}, onQuery = () => {}, onScroll = () => {}, tipFor = () => null, onPick = () => {}, onOpenSearch = () => false } = {}) {
   const $ = (id) => doc?.getElementById?.(id) || null;
   let query = '';
   let searching = false;
@@ -333,6 +334,11 @@ export function createPackRow({ document: doc = globalThis.document, setData = (
   }
 
   function openSearch() {
+    // I345: in Modern the Finder answers (features/item-finder-feature.js); Classic and Decoration Mode's dock search here.
+    if (!searching && onOpenSearch() === true) {
+      hideTip();
+      return true;
+    }
     const input = $('pack-search-input');
     if (!input) return false;
     hideTip();

@@ -84,13 +84,13 @@
 
 import { bagTrailLine } from '../bag-trail.js?v=fe9c0e14';
 import { createReportsApi, REPORT_PICTURE, REPORT_TEXT, UNREAD_POLL_MS, base64Size, isPictureKey, pictureSize, reportFromHash } from '../reports.js?v=fd754f25';
-import { mountReportsSheet } from '../ui/reports-sheet.js?v=3639e230';
+import { mountReportsSheet } from '../ui/reports-sheet.js?v=494d643e';
 import { PICTURE_TEXT } from '../report-pictures.js?v=3edf8b53';
 import { canvasTransparent } from '../render-probe.js?v=b8bc631d';
 import { marksLine, startBaitCheck } from '../extension-marks.js?v=36c70f4b';
 import { imageFailureLine } from '../textures.js?v=06e21c1e';
-import { mapVisit } from '../map-visit.js?v=7766e1a4';
-import { TESTER_LAB_LABEL, isTesterLabTsid, testerLabAllowed, testerLabPlaceSubtitle } from '../tester-lab.js?v=ffc4509b';
+import { mapVisit } from '../map-visit.js?v=b6dade5d';
+import { TESTER_LAB_LABEL, isTesterLabTsid, testerLabAllowed, testerLabPlaceSubtitle } from '../tester-lab.js?v=7a03cdbf';
 
 export const BUG_REPORT_FEATURE_ID = 'bug-report';
 

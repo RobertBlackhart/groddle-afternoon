@@ -90,7 +90,7 @@ import { CROWNS_STREET, CROWNS_TICKET, CROWNS_TITLE } from '../game-of-crowns.js
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { GROUND_RULE_TEXT } from '../ground-rules.js?v=6af94089';
 import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=66096948';
-import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=8207e751';
+import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=f69971aa';
 import { startHogHaulMp } from './hog-haul-mp-feature.js?v=21a416cb';
 import { textureFromUrl } from '../textures.js?v=06e21c1e';
 import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=fe52a97e';

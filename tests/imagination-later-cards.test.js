@@ -32,7 +32,7 @@ import {
   loadRecipeCatalogFromFile,
   makingSkillAdjustments,
   recipeTaskLimit,
-} from '../public/js/making.js?v=b384c559';
+} from '../public/js/making.js?v=64e93903';
 import {
   assemblyCheck,
   assemblyEnergy,
@@ -58,8 +58,8 @@ import { createMineRock, mineRock, tickMineRock } from '../public/js/mining.js?v
 import { ROCK_RESPAWN_MS } from '../public/js/pace.js?v=c07dfbd8';
 import { runTransform, shuckDetails } from '../public/js/item-transforms.js?v=8f50d2f6';
 import { brushFox, createFox, foxFiberRange } from '../public/js/foxes.js?v=fe49f2cc';
-import { soundForMakingTool } from '../public/js/sound-moments.js?v=3c397ba9';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=7f969d56';
+import { soundForMakingTool } from '../public/js/sound-moments.js?v=b83975f8';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=0a6e1ec7';
 
 const SPIKE = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const seq = (...values) => {

@@ -10,14 +10,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { getVerbsFor, runVerb } from '../public/content.js?v=2886100d';
+import { getVerbsFor, runVerb } from '../public/content.js?v=e3156d74';
 import { createTrantState, setTrantTables, fruitCapacityAt } from '../public/js/trants.js?v=cf0fe1a3';
 import { quoteTrantCare } from '../public/js/trant-care.js?v=69b1144d';
 import { harvestWoodTree, noteWoodCare, quoteWoodTreeHarvest, WOOD_TREE_MATURITY_MAP } from '../public/js/woodcutting.js?v=ca8a5301';
-import { growStreetTrant, maturityCycleMs } from '../public/js/patches.js?v=b2a7a50d';
+import { growStreetTrant, maturityCycleMs } from '../public/js/patches.js?v=d4f7b409';
 import { createToolConditionState } from '../public/js/tools.js?v=a93cc3f0';
-import { patchesFeature } from '../public/js/features/patches-feature.js?v=a28a9bbd';
-import { treeDeathFeature, WOOD_CLEARED_TO_PATCH_MS } from '../public/js/features/tree-death-feature.js?v=994b12f0';
+import { patchesFeature } from '../public/js/features/patches-feature.js?v=c8031a97';
+import { treeDeathFeature, WOOD_CLEARED_TO_PATCH_MS } from '../public/js/features/tree-death-feature.js?v=c233322d';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 setTrantTables(JSON.parse(fs.readFileSync(path.join(root, 'public/assets/content/trants.json'), 'utf8')));

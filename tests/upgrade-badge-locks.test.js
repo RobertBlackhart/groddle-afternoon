@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4f5bc60e';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=4a85e7fe';
 import { createSkillState } from '../public/js/skills.js?v=caf919cb';
-import { prerequisiteRows } from '../public/js/skill-tree.js?v=e2fdca87';
+import { prerequisiteRows } from '../public/js/skill-tree.js?v=c78ff0f0';
 import { badgeGatedCards, cardBadgeGates, cardBadgeLine, cardBadgeLock, lockedBadgeCards, upgradeCardName } from '../public/js/upgrade-badge-locks.js?v=98ada749';
 
 const pub = join(import.meta.dirname, '..', 'public');

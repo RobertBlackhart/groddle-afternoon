@@ -23,12 +23,12 @@ import {
   hungSeed,
   normalizeHung,
   treeArt,
-} from '../public/js/glitchmas-tree.js?v=9f5c6d5a';
+} from '../public/js/glitchmas-tree.js?v=30c310b4';
 import { KEEPSAKE_ART, KEEPSAKE_CLASS, KEEPSAKE_ICON, KEEPSAKE_ITEM, KEEPSAKE_TEXT, STRING_BULB_ART, STRING_CLASS, STRING_COLOURS, STRING_ITEM, STRING_SPOTS, STRING_TEXT, keepsakeStrung } from '../public/js/glitchmas-keepsake.js?v=d540a171';
-import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=1f0c3bcd';
+import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=ed388d9e';
 import { ITEM_CATALOG, countItem, ensureItem } from '../public/js/inventory.js?v=222eac99';
-import { VERB_PACK_STRING, glitchmasKeepsakeFeature } from '../public/js/features/glitchmas-keepsake-feature.js?v=052105c6';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=aaa177fd';
+import { VERB_PACK_STRING, glitchmasKeepsakeFeature } from '../public/js/features/glitchmas-keepsake-feature.js?v=0fb7050e';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=48fa6742';
 import { tradeRefusal } from '../public/js/tradeable.js?v=8c7f307d';
 
 const root = join(import.meta.dirname, '..');

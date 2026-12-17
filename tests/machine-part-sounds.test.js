@@ -24,9 +24,9 @@ import {
   startAssembly,
   startDisassembly,
 } from '../public/js/machines.js?v=a97e0876';
-import { resolveSound } from '../public/js/sound-board.js?v=0cf77e29';
-import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=ba985f6d';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=7f969d56';
+import { resolveSound } from '../public/js/sound-board.js?v=8df09387';
+import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=fc6ed0dd';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=0a6e1ec7';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS', 'items');

@@ -65,10 +65,10 @@ import {
   vendorStrip,
 } from '../vendor-npcs.js?v=90b0c123';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { chickenSeed, walkerSpan } from '../street-creatures.js?v=f975e3e2';
+import { chickenSeed, walkerSpan } from '../street-creatures.js?v=ee979455';
 import { measuredGardenVendor } from '../garden-beds.js?v=04d74264';
 import { followFloorY, landingY } from '../walk-surface.js?v=141122f4';
-import { GAME_EPOCH_MS } from '../game-day.js?v=3dd2317b';
+import { GAME_EPOCH_MS } from '../game-day.js?v=1da69ef4';
 import {
   VENDOR_POSES,
   VENDOR_REACH,
@@ -81,7 +81,7 @@ import {
   vendorHeld,
   vendorPlan,
   vendorWalkAt,
-} from '../vendor-walk.js?v=5dfdbf64';
+} from '../vendor-walk.js?v=6bba842b';
 
 export const VENDOR_NPCS_FEATURE_ID = 'vendor-npcs';
 const ATTRACT_RADIUS = 200; // npc_gardening_vendor.js onPathing: players within 200px

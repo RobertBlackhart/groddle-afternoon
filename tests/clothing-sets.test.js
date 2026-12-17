@@ -23,9 +23,9 @@ import {
   sanitizeOutfitName,
   saveClothingSet,
 } from '../public/js/clothing-sets.js?v=226e42a1';
-import { clothingSetsFeature } from '../public/js/features/clothing-sets-feature.js?v=60d87c08';
+import { clothingSetsFeature } from '../public/js/features/clothing-sets-feature.js?v=6118ef72';
 import { SLASH_TEXT, slashPlan } from '../public/js/slash-commands.js?v=4bbf67fb';
-import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=f54c0e0e';
+import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=21cfd8a5';
 
 const FACE_A = {
   outfit: {

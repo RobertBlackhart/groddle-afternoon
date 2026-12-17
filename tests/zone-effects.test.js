@@ -25,7 +25,7 @@ import {
   createRumbleClock, rumbleShare, rumbleEnvelope, createStreetEffects, seededRandom,
 } from '../public/js/street-effects.js?v=9393d289';
 import { zoneEffectsFeature } from '../public/js/features/zone-effects-feature.js?v=71af110a';
-import { useDraftArt } from '../public/js/builder/draft-play.js?v=74d452e0';
+import { useDraftArt } from '../public/js/builder/draft-play.js?v=eaa00609';
 import { run, effectOps, rumbleOps, effectsReport, placeOps, ladderTiling, LADDER_TILINGS } from '../tools/builder/cli.mjs';
 import * as textures from '../public/js/textures.js?v=06e21c1e';
 import { installNewArt } from '../public/js/builder/new-art.js?v=e13c0169';

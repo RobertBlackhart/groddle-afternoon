@@ -14,7 +14,7 @@ import { gridSnap, endPoints, nearestEnd, joinedEnds, snapPlatform, snapDrawnPla
 import { contains, corners, decoBox, handlePoints, meetsRect, resizeBy, rotationTo, toLocal } from '../public/js/builder/handles.js?v=290e3fe6';
 import { DraftSession, statusWords } from '../public/js/builder/session.js?v=e3e42dc2';
 import { createBuilderApi } from '../public/js/builder/api.js?v=c91d917f';
-import { DRAFT_REFUSED, bannerWords, builderUrl, draftParams, startDraftPlay } from '../public/js/builder/draft-play.js?v=74d452e0';
+import { DRAFT_REFUSED, bannerWords, builderUrl, draftParams, startDraftPlay } from '../public/js/builder/draft-play.js?v=eaa00609';
 import { applyOps } from '../public/js/builder/ops.js?v=27c7796f';
 import { floorUnder, withDecoIds } from '../public/js/builder/zone.js?v=1bf5987a';
 import { clearStreetCache, clearStreetIndex, isDraftStreet, loadStreetData } from '../public/js/street-loader.js?v=058d1dc0';

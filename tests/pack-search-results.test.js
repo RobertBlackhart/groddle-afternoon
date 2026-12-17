@@ -19,7 +19,7 @@ import {
   createPackRow,
   packSearchMarks,
   packSearchResults,
-} from '../public/js/ui/pack-row.js?v=7c84d750';
+} from '../public/js/ui/pack-row.js?v=3503e6b5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

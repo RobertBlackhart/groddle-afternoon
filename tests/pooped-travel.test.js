@@ -7,8 +7,8 @@
 // houses_teleport_to 1037-1061: dead and busy making only) never checked it.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=ed8209d8';
-import { HELL_TEXT } from '../public/js/hell.js?v=ba96bfd3';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=0f7fbea0';
+import { HELL_TEXT } from '../public/js/hell.js?v=1a657b13';
 
 const NOW = Date.now();
 const pooped = { deathsToday: 1, pooped: { kind: 'pooped', appliedAt: NOW - 1000, expiresAt: NOW + 3_600_000 } };

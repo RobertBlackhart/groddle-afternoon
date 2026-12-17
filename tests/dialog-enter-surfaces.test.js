@@ -84,6 +84,7 @@ export const WINDOWS = {
   'emotional-bear-picker': 'the Emotional Bear picker: its first target takes the focus',
   'home-panel': 'the home panel (a window)',
   'mail-panel': 'the mailbox (a window)',
+  'js/ui/finder-window.js': 'the Finder: a search field, Enter shows the lit place; its trip card has its button focused',
 };
 
 const OPENS_MODAL = /(?<![[\w])aria-modal['"]?\s*[:=,]\s*['"]?true|setAttribute\('aria-modal', (?:'true'|modal \?)/;

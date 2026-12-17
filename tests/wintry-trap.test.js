@@ -24,9 +24,9 @@ import { fileURLToPath } from 'node:url';
 import { platformYAt, platformsScreen, stuckWay, worldToScreen } from '../public/js/street-model.js?v=dd61bc83';
 import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=863fc624';
 import { STREET_TRAPS } from '../public/js/street-traps-data.js?v=837015a2';
-import { onTrapFloor, trapLinesOn } from '../public/js/features/slash-commands-feature.js?v=f54c0e0e';
+import { onTrapFloor, trapLinesOn } from '../public/js/features/slash-commands-feature.js?v=21cfd8a5';
 import { trapEntry } from '../tools/ecology/build-street-traps.mjs';
-import { DRINK_TICKS } from '../public/js/buffs.js?v=3ad987e3';
+import { DRINK_TICKS } from '../public/js/buffs.js?v=5ca4d23e';
 import { coldPlaceMessage, isKukubeeWinter } from '../public/js/buff-triggers.js?v=e3eaf5d1';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

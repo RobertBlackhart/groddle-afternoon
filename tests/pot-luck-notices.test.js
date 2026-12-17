@@ -38,7 +38,7 @@ globalThis.Image = class { constructor() { this.naturalWidth = 40; this.naturalH
 const { installPixiFixes } = await import('../public/js/pixi-fixes.js?v=61fd7b8a');
 installPixiFixes(PIXI);
 const { SEASON_NOTICES, TABLE_STREET, noticesDue } = await import('../public/js/pot-luck-feast.js?v=971888be');
-const { potLuckFeastFeature } = await import('../public/js/features/pot-luck-feast-feature.js?v=b6a175f9');
+const { potLuckFeastFeature } = await import('../public/js/features/pot-luck-feast-feature.js?v=d6402a53');
 
 let date = '2026-11-21';
 const awards = [];
