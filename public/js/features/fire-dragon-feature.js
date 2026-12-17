@@ -19,10 +19,10 @@
  * Canvas: fireDragons, fireDragonLast, fireDragonPos, fireDragonMode.
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8d5feeb8';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=9f625894';
 import { shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=81cf01a3';
-import { followPath } from '../street-creatures.js?v=e9c1813f';
+import { followPath } from '../street-creatures.js?v=eb5c5e71';
 import { followFloorY, walkSurfaceY } from '../walk-surface.js?v=141122f4';
 import {
   FIRE_DRAGON_CLASS,
@@ -40,7 +40,7 @@ import {
   normalizeDragonMemory,
   petFireDragon,
 } from '../fire-dragon.js?v=b7f3d751';
-import { standOnFeet } from '../sprite-feet.js?v=9e428fa4';
+import { standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';
 
 let loader = null;
 let generation = 0;

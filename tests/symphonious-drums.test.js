@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { SOUND_FILES } from '../public/js/sound-keys.js?v=fc6ed0dd';
 // A namespace import, so the file loads (and fails on its assertions) on a build without the drums.
 import * as SM from '../public/js/symphonious-maximus.js?v=3c61f67b';
-import { symphoniousMaximusFeature } from '../public/js/features/symphonious-maximus-feature.js?v=14083349';
+import { symphoniousMaximusFeature } from '../public/js/features/symphonious-maximus-feature.js?v=65099cbe';
 
 /** A stand-in PIXI for js/textures.js: every object takes any property and call (sprites are made, never drawn). */
 function stub() {

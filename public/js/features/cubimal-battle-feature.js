@@ -33,9 +33,9 @@ import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=6d59d6aa'
 import { addItem, countItem, removeItem } from '../inventory.js?v=222eac99';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { copyForVerb, copyTag, setCopyTag, takeToolCopy } from '../tools.js?v=a93cc3f0';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8d5feeb8';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=9f625894';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=141122f4';
-import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=6fff2c54';
+import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=7194f908';
 import { CUBIMAL_RACE, cubimalArticle, cubimalInfo, cubimalRaceSheet } from '../cubimals.js?v=83e3937a';
 import {
   CUBIMAL_BATTLE,
@@ -48,7 +48,7 @@ import {
   cubimalTagName,
   cubimalTagWith,
 } from '../cubimal-battle.js?v=21277139';
-import { standOnFeet } from '../sprite-feet.js?v=9e428fa4';
+import { standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';
 
 export const CUBIMAL_BATTLE_FEATURE_ID = 'cubimal-battle';
 const SOLO_ID = 'solo';

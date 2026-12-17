@@ -27,7 +27,7 @@
 
 import { listHasPaid, listUpgrades, purseText, saveButtonText, UPGRADE_TEXT } from './furniture-upgrades.js?v=8dd9505b';
 import { animateStyleImg } from './furniture-anim-img.js?v=56c314c2';
-import { hiresSpriteUrl } from './sprite-hires.js?v=b4e0fc73';
+import { hiresSpriteUrl } from './sprite-hires.js?v=1bbd9063';
 
 /** The in-place column's width (FurnUpgradeDialog.as 643-646: 572 - 250 - 10 - 20). */
 export const DOCK_W = 292;

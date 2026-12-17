@@ -266,7 +266,7 @@ describe('R64 the features', () => {
   });
 
   it('the practice streets: greyed when full, and a part that fits is taken, the rest left down', async () => {
-    const { takePickup, pickupVerbs } = await import('../public/js/quest-rooms/practice-kit.js?v=d7f719fb');
+    const { takePickup, pickupVerbs } = await import('../public/js/quest-rooms/practice-kit.js?v=af049c2b');
     const ctxFor = (engine, count) => {
       const row = { id: 'p1', classTsid: 'spicy_grog', count };
       const target = { practicePickup: 'p1', label: count > 1 ? `Spicy Grog ×${count}` : 'Spicy Grog' };
@@ -302,7 +302,7 @@ describe('R64 the features', () => {
   });
 
   it('placed machines: the machine and the folded stand check the pack, a loose part does not (as Glitch)', async () => {
-    const { placedMachineVerbs, standPickupClass } = await import('../public/js/home-machines.js?v=7aa03d0b');
+    const { placedMachineVerbs, standPickupClass } = await import('../public/js/home-machines.js?v=f4899989');
     const engine = fakeEngine(fullPack());
     const packFull = (cls) => packPickupFull(engine, cls);
     const ctx = { me: 'you', mayTake: true, learned: ['engineering_1'], energy: 100, packFull, now: 0 };

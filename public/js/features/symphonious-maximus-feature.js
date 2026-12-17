@@ -42,7 +42,7 @@
  * symphoniousLastSound (its key), symphoniousRemoteTouches.
  */
 
-import { textureFromUrl } from '../textures.js?v=06e21c1e';
+import { textureFromUrl } from '../textures.js?v=df50f621';
 import { ORB_DRUM_COOLDOWN_MS, STAR_JINGLER, SYMPHONIOUS_LABEL, SYMPHONIOUS_SOURCE_TSID, glowAlpha, isSymphoniousTsid, touchesPad, touchesStar } from '../symphonious-maximus.js?v=3c61f67b';
 
 export const SYMPHONIOUS_FEATURE_ID = 'symphonious-maximus';

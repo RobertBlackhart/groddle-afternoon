@@ -78,7 +78,7 @@ import { STREET_INDEX } from '../street-loader.js?v=058d1dc0';
 import { SUBWAY_STREETS } from '../street-jobs.js?v=6cfeac34';
 import { CARD_BADGE, STATIONS, SUBWAY_LINE, TEXT as SUBWAY_TEXT, gateFor, isCarTsid, papersHint, stationByTsid, surfaceStation } from '../subway.js?v=132d381e';
 import { countItem } from '../inventory.js?v=222eac99';
-import { hellFeature } from './hell-feature.js?v=b615aa11';
+import { hellFeature } from './hell-feature.js?v=bf943e59';
 import { postReachY } from '../street-model.js?v=dd61bc83';
 import {
   ROUTE_COLOR,

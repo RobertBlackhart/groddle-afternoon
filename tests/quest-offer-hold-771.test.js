@@ -11,9 +11,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
-import { FEATURES } from '../public/js/features/index.js?v=a0375720';
-import { newxpFeature, __newxpTest } from '../public/js/features/newxp-feature.js?v=ee682bc5';
+import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
+import { FEATURES } from '../public/js/features/index.js?v=ebe8e5c5';
+import { newxpFeature, __newxpTest } from '../public/js/features/newxp-feature.js?v=d70b0945';
 import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=cbfa11f0';
 import { GENTLE_ISLAND } from '../public/js/newxp.js?v=b4b98250';
 

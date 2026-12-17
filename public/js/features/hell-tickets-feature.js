@@ -41,7 +41,7 @@
  */
 
 import { addItem, countItem, removeItem } from '../inventory.js?v=222eac99';
-import { OVERLAY_USES, playWindowOverlay } from '../overlays.js?v=3f0ec1dd';
+import { OVERLAY_USES, playWindowOverlay } from '../overlays.js?v=d7b8e851';
 import { acceptOffer, ensureQuestOfferState, markOffered } from '../quest-offers.js?v=6294aaf6';
 import { getQuestCatalog } from '../content-catalogs.js?v=4f5bc60e';
 import { parseQuestConversation } from '../quests.js?v=6e6666bc';
@@ -64,8 +64,8 @@ import {
   remoteGraveVisit,
   ticketDue,
 } from '../hell-tickets.js?v=0df5732e';
-import { hellFeature } from './hell-feature.js?v=b615aa11';
-import { doorsFeature } from './doors-feature.js?v=92971b1a';
+import { hellFeature } from './hell-feature.js?v=bf943e59';
+import { doorsFeature } from './doors-feature.js?v=e5a8e5f5';
 
 export const HELL_TICKETS_FEATURE_ID = 'hell-tickets';
 

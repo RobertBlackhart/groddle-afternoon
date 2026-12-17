@@ -174,18 +174,18 @@ import {
   treeReady,
   treeSkill,
   waitingIds,
-} from '../street-objects.js?v=cfa20966';
+} from '../street-objects.js?v=2a7f6b76';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, offlineLine, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
 import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=99dd8efa';
 import { countItem, removeItem } from '../inventory.js?v=222eac99';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import { quoteWoodTreeHarvest } from '../woodcutting.js?v=ca8a5301';
 import { highestLightGreenThumbRank, quoteTrantCare } from '../trant-care.js?v=69b1144d';
-import { animalStatusLabel, pickerMaxCount } from '../animals.js?v=8512ac34';
+import { animalStatusLabel, pickerMaxCount } from '../animals.js?v=323738e1';
 import { highestAnimalKinshipRank, quoteAnimalKinship } from '../animal-kinship.js?v=c8f1eb93';
 import { CREW_NODES } from '../help-dig.js?v=7a854b00';
 import { animalPatrolRange, ANIMAL_BODY, flightGroundFor, TREE_FOOTPRINT } from '../street-ecology.js?v=64ac674a';
-import { INCUBATION, PIGGY_FEED, itemBaseCost, namedAnimalLabel, resetIncubation } from '../animal-husbandry.js?v=32b98d10';
+import { INCUBATION, PIGGY_FEED, incubationLostNotice, itemBaseCost, namedAnimalLabel, resetIncubation } from '../animal-husbandry.js?v=5d3e409f';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import {
   applyCreatureState,
@@ -212,7 +212,7 @@ import {
   dragonWalkAt,
   kittyWalkAt,
   walkerSpan,
-} from '../street-creatures.js?v=e9c1813f';
+} from '../street-creatures.js?v=eb5c5e71';
 
 export const STREET_OBJECTS_FEATURE_ID = 'street-objects';
 const RECONCILE_MS = 250;
@@ -684,8 +684,14 @@ function creatureEvent(engine, obj, msg) {
   const t = obj.target;
   if (ev === 'lost' && Number(msg.by) === Number(client?.me?.id) && t?.state?.incubatingEgg && !t.state.incubBy) {
     // Your egg: you were not on the street when it hatched (npc_chicken.js onPlayerExit 1365-1373).
+    const lostEgg = String(t.state.incubatingEgg);
     resetIncubation(t.state);
     t.subtitle = animalStatusLabel('npc_chicken', t.state);
+    const line = incubationLostNotice([lostEgg]);
+    if (line) {
+      engine.pushActivity?.(line);
+      engine.toast?.(line, 4800);
+    }
     return;
   }
   if (Number(msg.by) === Number(client?.me?.id) || !t?.sprite || t.sprite.destroyed) return;

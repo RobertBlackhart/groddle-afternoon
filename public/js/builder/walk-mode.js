@@ -25,7 +25,7 @@ import { createJumpState, queueJump, resolveQueuedJump, noteGrounded, ladderMoun
 import { findClimbWallNear, ladderTopDeck, platformsScreen, isStandable, streetWidth, streetHeight } from '../street-model.js?v=dd61bc83';
 import { VECTOR_AVATAR } from '../avatar-vector-sheets.js?v=79e10294';
 import { SHEET_FRAMES, ANIMS } from '../avatar-anims.js?v=ac225e19';
-import { sourceFromUrl, frameTexture } from '../textures.js?v=06e21c1e';
+import { sourceFromUrl, frameTexture } from '../textures.js?v=df50f621';
 import { floorUnder } from './zone.js?v=1bf5987a';
 
 /** Where the feet sit in the view while walking: a little under the middle, as the game frames them. */

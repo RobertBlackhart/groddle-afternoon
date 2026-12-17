@@ -15,18 +15,18 @@ import { setMetabolicGainGate, setMetabolicLossGate } from '../public/js/metabol
 import { createInventory, useItem } from '../public/js/inventory.js?v=222eac99';
 import { createShrineState, donateToShrine } from '../public/js/shrines.js?v=23c7e680';
 import { createToolConditionState, repairToolCondition, setToolRemaining } from '../public/js/tools.js?v=a93cc3f0';
-import { HERDKEEPING, capturePiggy, normalizeHusbandryPack } from '../public/js/animal-husbandry.js?v=32b98d10';
+import { HERDKEEPING, capturePiggy, normalizeHusbandryPack } from '../public/js/animal-husbandry.js?v=5d3e409f';
 import { KITTY_PET, createKitty, petKitty } from '../public/js/heli-kitties.js?v=b9f1b132';
 import { createMusicblockState, playMusicblock } from '../public/js/musicblocks.js?v=b3089b11';
 import { runTransform } from '../public/js/item-transforms.js?v=8f50d2f6';
 import { applyTreePoison, performAntidotePour } from '../public/js/tree-poison.js?v=1a3e141c';
 import { createPlot, performPlotVerb } from '../public/js/patches.js?v=74bbad2e';
 import { doChore, neighbourById, normalizeNeighbourState } from '../public/js/neighbours.js?v=13f35acd';
-import { runVerb } from '../public/content.js?v=953109d8';
+import { runVerb } from '../public/content.js?v=b0a64764';
 import { applySetFree } from '../public/js/animal-set-free.js?v=6fcd8355';
 import { RESOURCE_SKILL_PACKAGES, createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=1d6144e1';
 import { room as topOfTree } from '../public/js/quest-rooms/top-of-tree.js?v=a9458e4e';
-import { room as esquibeth } from '../public/js/quest-rooms/esquibeth.js?v=bf2731af';
+import { room as esquibeth } from '../public/js/quest-rooms/esquibeth.js?v=080f34d2';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

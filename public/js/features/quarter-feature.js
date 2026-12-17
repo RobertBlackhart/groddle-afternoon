@@ -49,17 +49,17 @@
  * Homesteader and the furnishings, as a lot holder sees it on the first visit after the update.
  */
 
-import { anchorBottomCentre } from '../sprite-feet.js?v=9e428fa4';
+import { anchorBottomCentre } from '../sprite-feet.js?v=ca6e6a7f';
 import { doorSaleArt } from '../door-sign-art.js?v=4d1e9a2f';
 import { lotHouseName, lotHouseRoofLines } from '../lot-houses.js?v=e9af4677';
-import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=06e21c1e';
+import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=df50f621';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { createMinnAccount } from '../minn-account.js?v=d4646b1d';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=70d5d624';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=62a06dcb';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=e172eb27';
-import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=07948dd7';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=e63616f4';
+import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=73c7c920';
 import { homeStreetLayout } from '../home-cultivation.js?v=d63bfe52';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=058d1dc0';
@@ -121,7 +121,7 @@ import {
 } from '../quarter.js?v=5a352176';
 import { isTreehouseBlock } from '../treehouse.js?v=75e83d82';
 import { homeSaleDialog } from '../home-sale.js?v=65af9c45';
-import { buybackLine } from '../home-buyback.js?v=1b0ebfa6';
+import { buybackLine } from '../home-buyback.js?v=eb494dcf';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';

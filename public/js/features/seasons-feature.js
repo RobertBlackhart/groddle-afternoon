@@ -71,7 +71,7 @@ import {
 } from '../glitchmas-cards.js?v=9623e9d5';
 import { setCopyWait } from '../kept-with-you.js?v=62cbfd95';
 import { createMinnAccount } from '../minn-account.js?v=d4646b1d';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=9e428fa4';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=ca6e6a7f';
 
 /*
  * Each lit pumpkin's phrases are its own (pumpkin_lit_*.js this.phrases, 380-391, at most 3), kept
@@ -116,7 +116,7 @@ import { emblemCostFor } from '../shrines.js?v=23c7e680';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=593979c4';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=406defd0';
 import { payDrop } from './drops-feature.js?v=769526c5';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=cc497fd8';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=f319cb17';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {
@@ -173,8 +173,8 @@ import {
   yetiMailDue,
   yetiQuote,
 } from '../seasons.js?v=400c1b61';
-import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=06e21c1e';
-import { playOverlay } from '../overlays.js?v=3f0ec1dd';
+import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=df50f621';
+import { playOverlay } from '../overlays.js?v=d7b8e851';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=dd6a5ffb';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';

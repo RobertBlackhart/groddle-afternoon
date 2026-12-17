@@ -84,15 +84,15 @@ import { gainMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
 import { quoinDailyLimitFor } from '../quoins.js?v=fe52a97e';
 import { emblemCostFor } from '../shrines.js?v=23c7e680';
 import { GROWN_TREE_LABELS, trantsformPlotTree } from '../patches.js?v=74bbad2e';
-import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=7d4680fc';
+import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=bcde19d8';
 import { isPoisoned } from '../tree-poison.js?v=1a3e141c';
-import { furnitureSize } from '../home-decor.js?v=2024134c';
-import { playPotionBottle } from '../potion-bottle-fx.js?v=c6d84bf9';
-import { textureFromUrl, sourceFromUrl, frameTexture } from '../textures.js?v=06e21c1e';
+import { furnitureSize } from '../home-decor.js?v=c4941728';
+import { playPotionBottle } from '../potion-bottle-fx.js?v=84ec378e';
+import { textureFromUrl, sourceFromUrl, frameTexture } from '../textures.js?v=df50f621';
 import { POTION_ART } from '../potion-art.js?v=9d731b38';
 import { levelInfoForXp, XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
-import { overlayOrStandIn } from '../overlay-stand-in.js?v=d63d65bf';
-import { playPoofIn, playSheetOverlay } from '../overlay-art.js?v=6fff2c54';
+import { overlayOrStandIn } from '../overlay-stand-in.js?v=5e22a79b';
+import { playPoofIn, playSheetOverlay } from '../overlay-art.js?v=7194f908';
 import {
   ANIMAL_BABIES,
   KEY_NAMES,
@@ -147,15 +147,15 @@ import {
   usePotion,
 } from '../potions.js?v=4f4c996d';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=ecade42e';
-import { patchesFeature } from './patches-feature.js?v=e962365e';
-import { homesFeature } from './homes-feature.js?v=e172eb27';
-import { streetTreeIndex } from './tree-death-feature.js?v=3eb93884';
-import { questRoomConverse } from './quest-instances-feature.js?v=986a0fed';
+import { patchesFeature } from './patches-feature.js?v=755df143';
+import { homesFeature } from './homes-feature.js?v=e63616f4';
+import { streetTreeIndex } from './tree-death-feature.js?v=063fe720';
+import { questRoomConverse } from './quest-instances-feature.js?v=f1f35ba8';
 import { doorKeyOpensShort } from '../door-key-opens.js?v=4b86299e';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=4a4efcf3';
 import { copyTag, migrateClassTag, migrateClassValue, setCopyTag, toolCopies } from '../tools.js?v=a93cc3f0';
-import { anchorBottomCentre } from '../sprite-feet.js?v=9e428fa4';
+import { anchorBottomCentre } from '../sprite-feet.js?v=ca6e6a7f';
 import { answerWaitMs, offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 import { sharedStreet } from '../shared-street.js?v=fa289168';
 

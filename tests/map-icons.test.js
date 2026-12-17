@@ -33,7 +33,7 @@ import {
   segmentHitsQuad,
   SUBWAY_ICON_NUDGE,
   youBox,
-} from '../public/js/map-graph.js?v=6c2e7956';
+} from '../public/js/map-graph.js?v=d8041034';
 import { mapIconStep, mapIconTipPlace } from '../public/js/ui/map-icon-tips.js?v=6b3eb3f9';
 import { selectVendorProfile } from '../public/js/vendor.js?v=e8bd13cf';
 import { CLASSIC_ART } from '../public/js/classic/classic-art.js?v=37201593';

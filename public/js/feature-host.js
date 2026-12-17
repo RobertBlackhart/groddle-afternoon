@@ -294,10 +294,10 @@ export function createFeatureHost(features = [], { onError } = {}) {
      * feature always hears that its street was left; a Party Space's hold carried home (no
      * onStreetEnter there) sent the home's Chickens away for good.
      */
-    streetClear(engine, { arriving: next = false } = {}) {
+    streetClear(engine, { arriving: next = false, inPlace = false } = {}) {
       arriving = next === true;
       entered = null;
-      each('onStreetClear', engine);
+      each('onStreetClear', engine, { inPlace: inPlace === true });
       if (arriving) return;
       const targets = hookList('onSceneEnter');
       for (let i = 0; i < targets.length; i += 1) {

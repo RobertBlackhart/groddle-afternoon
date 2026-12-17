@@ -70,15 +70,15 @@ globalThis.PIXI ??= new Proxy(
 globalThis.Image ??= class { set src(_) {} };
 
 const { TESTER_LAB_TSID, TESTER_LAB_WEIRD_ROOMS } = await import('../public/js/tester-lab.js?v=7a03cdbf');
-const { enterTesterLab, enterWeirdRoom, leaveTesterLab, returnFromWeirdRoom, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=11ef3902');
-const { HALL_STREET_JOBS } = await import('../public/js/group-hall-street.js?v=caa8ff41');
-const { hallRoomTsid } = await import('../public/js/group-hall-social.js?v=01c1d25d');
-const { libraryTsid } = await import('../public/js/group-hall-library.js?v=b87c29f9');
-const { hallRoomTsid: machineRoomTsid } = await import('../public/js/group-hall-room.js?v=4342b1d6');
+const { enterTesterLab, enterWeirdRoom, leaveTesterLab, returnFromWeirdRoom, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=071a82db');
+const { HALL_STREET_JOBS } = await import('../public/js/group-hall-street.js?v=bcce5360');
+const { hallRoomTsid } = await import('../public/js/group-hall-social.js?v=d3f24726');
+const { libraryTsid } = await import('../public/js/group-hall-library.js?v=40c13d6c');
+const { hallRoomTsid: machineRoomTsid } = await import('../public/js/group-hall-room.js?v=987e12c3');
 const { HOME_STREET_TSID, HOME_INTERIOR_TSID, HOME_APARTMENT_TSID, HOME_TREEHOUSE_TSID } = await import('../public/js/homes.js?v=2b1db9f5');
 const { openSitePage } = await import('../public/js/site-pages.js?v=639cc988');
-const { vendorKinds } = await import('../public/js/vendor-finder.js?v=b8dc63c0');
-const { PUBLIC_HUBS, unlistedStreet } = await import('../public/js/map-graph.js?v=6c2e7956');
+const { vendorKinds } = await import('../public/js/vendor-finder.js?v=dd8fac19');
+const { PUBLIC_HUBS, unlistedStreet } = await import('../public/js/map-graph.js?v=d8041034');
 const { PRIVATE_STREETS, isPrivateStreet } = await import('../public/js/private-streets.js?v=e0a38930');
 const { populationForStreet, setStreetEcologyCatalog } = await import('../public/js/street-ecology.js?v=64ac674a');
 const { FINDER_TEXT } = await import('../public/js/finder.js?v=818def5d');

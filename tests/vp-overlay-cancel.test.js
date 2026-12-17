@@ -10,9 +10,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { cancelAllOverlays, liveOverlayCount } from '../public/js/overlay-art.js?v=6fff2c54';
-import { advanceVpOverlay, vpOverlay, vpOverlayText, vpSequence } from '../public/js/quest-rooms/vp-overlay.js?v=dfb424b5';
-import { swfFeature } from '../public/js/features/swf-feature.js?v=7a22e2af';
+import { cancelAllOverlays, liveOverlayCount } from '../public/js/overlay-art.js?v=7194f908';
+import { advanceVpOverlay, vpOverlay, vpOverlayText, vpSequence } from '../public/js/quest-rooms/vp-overlay.js?v=c18215d2';
+import { swfFeature } from '../public/js/features/swf-feature.js?v=6d16c336';
 
 const saved = {};
 

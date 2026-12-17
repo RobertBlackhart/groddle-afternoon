@@ -49,7 +49,7 @@
  * - Nothing grows or lives here yet (no ecology row survives for any hall street).
  */
 
-import { HALL_STREETS, OWNED_TEXT } from './group-hall-lot.js?v=de13fe0c';
+import { HALL_STREETS, OWNED_TEXT } from './group-hall-lot.js?v=69600f67';
 import { HALL_GARDEN_BED, HALL_GROUND, composeTemplateStreet, hallTemplateOf } from './group-hall-template.js?v=fca00d48';
 import { HALL_TEMPLATE_LAYOUTS } from './group-hall-template-layouts.js?v=2952a3d4';
 

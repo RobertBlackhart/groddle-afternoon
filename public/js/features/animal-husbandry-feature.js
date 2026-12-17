@@ -65,14 +65,14 @@
 
 import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=6d59d6aa';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8d5feeb8';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=9f625894';
 import { ANIMAL_SURFACE_REACH_PX, nearestSurfaceY, stackRestY, underFloorRestY } from '../walk-surface.js?v=141122f4';
 import { isItemSolid } from '../street-model.js?v=dd61bc83';
-import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=6fff2c54';
+import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=7194f908';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=6fcd8355';
 import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=81cf01a3';
-import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=8512ac34';
-import { standOnFeet } from '../sprite-feet.js?v=9e428fa4';
+import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=323738e1';
+import { standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';
 import { strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import {
   BABY_ANIMALS,
@@ -115,8 +115,11 @@ import {
   examinePlop,
   feedBaby,
   feedBatterfly,
+  activeOwnIncubations,
   hatchIncubation,
   husbandryPack,
+  incubationLeavePromptText,
+  incubationLostNotice,
   incubationPhase,
   itemLabel,
   machineLabel,
@@ -131,20 +134,20 @@ import {
   resetIncubation,
   stepHogtie,
   stickPlaceState,
-} from '../animal-husbandry.js?v=32b98d10';
-import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=e9c1813f';
+} from '../animal-husbandry.js?v=5d3e409f';
+import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=eb5c5e71';
 import { flightGroundFor } from '../street-ecology.js?v=64ac674a';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { textureFromUrl } from '../textures.js?v=06e21c1e';
+import { textureFromUrl } from '../textures.js?v=df50f621';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=5975ad1f';
+import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=cf04b312';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=6ac7ce1f';
-import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=20fd5f59';
+import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=25445cb7';
+import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=74527b25';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';
-import { createPackedLoader } from '../packed-sheets.js?v=ff131ad7';
+import { createPackedLoader } from '../packed-sheets.js?v=401c9c3e';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { ownGroundPlaces, ownGroundRows, pruneOwnGround, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
 
@@ -219,6 +222,7 @@ export function normalizeHusbandrySlot(slot = {}) {
 
 let loader = null;
 let spawnedFor = null;
+let inPlaceRebuild = false;
 let pendingEnter = false;
 let generation = 0;
 let batterflies = []; // { key, sprite, target, state, baseX, baseY, phase, chewUntil }
@@ -1210,11 +1214,27 @@ function spawnStreet(engine) {
   landStarvedRemains(engine);
   // npc_chicken.js onPlayerExit 1365-1373: leaving the street loses the egg your Chicken sat on
   // (resetIncubation), however far along it was; so a Chicken still sitting on one here was left.
-  for (const target of engine.interactables) {
-    // Someone else's egg (multiplayer, incubBy): theirs to hatch or lose; the server says which.
-    if (target.classId !== 'npc_chicken' || !target.state?.incubatingEgg || target.state.incubBy) continue;
-    resetIncubation(target.state);
-    lastAction = 'incubation:lost';
+  // #1408: skip in-place home scene refreshes (decorate/cultivate); otherwise notify the player so
+  // abandoned eggs (e.g. after a reload or tab close) never vanish silently.
+  const wasInPlace = inPlaceRebuild;
+  inPlaceRebuild = false;
+  if (!wasInPlace) {
+    const abandoned = [];
+    for (const target of engine.interactables) {
+      // Someone else's egg (multiplayer, incubBy): theirs to hatch or lose; the server says which.
+      if (target.classId !== 'npc_chicken' || !target.state?.incubatingEgg || target.state.incubBy) continue;
+      abandoned.push(String(target.state.incubatingEgg));
+      resetIncubation(target.state);
+      lastAction = 'incubation:lost';
+    }
+    if (abandoned.length) {
+      const line = incubationLostNotice(abandoned);
+      if (line) {
+        engine.pushActivity?.(line);
+        engine.toast?.(line, 4800);
+      }
+      engine.save?.();
+    }
   }
   setupDemo(engine);
   publish(engine, true);
@@ -2396,7 +2416,38 @@ export const animalHusbandryFeature = {
     if (engine) hideCapturedPiggies(engine);
   },
 
-  onStreetClear() {
+  /**
+   * #1408: warn before leaving a street while Chickens are actively incubating your eggs.
+   * Skips forced/system transitions (bypassFeatureGates, forceLeave, quiet) and same-street non-floor reloads.
+   */
+  incubationLeaveGuard(tsid, opts, engine) {
+    if (!engine?.started) return null;
+    if (opts?.forceLeave || opts?.bypassFeatureGates || opts?.quiet) return null;
+    if (tsid && tsid === engine.streetTsid && !opts?.floorChange) return null;
+    const eggs = activeOwnIncubations(engine.interactables);
+    if (!eggs.length) return null;
+    return { eggs, text: incubationLeavePromptText(eggs) };
+  },
+
+  onStreetClear(engine, opts = {}) {
+    // #1408: leaving a street with your own eggs still incubating loses them (npc_chicken.js onPlayerExit);
+    // preserve them on in-place home scene refreshes (decorate/cultivate), and otherwise reset immediately
+    // and log/toast so eggs never disappear silently.
+    inPlaceRebuild = opts?.inPlace === true;
+    const lost = !inPlaceRebuild && engine?.started ? activeOwnIncubations(engine.interactables) : [];
+    if (lost.length) {
+      for (const target of engine.interactables || []) {
+        if (target?.classId !== 'npc_chicken' || !target.state?.incubatingEgg || target.state.incubBy) continue;
+        resetIncubation(target.state);
+      }
+      const line = incubationLostNotice(lost);
+      if (line) {
+        engine.pushActivity?.(line);
+        engine.toast?.(line, 4800);
+      }
+      lastAction = 'incubation:lost';
+      engine.save?.();
+    }
     goneHidden.clear();
     generation += 1;
     batterflies = [];

@@ -30,7 +30,7 @@ import { teleportWithinStreet } from '../within-street.js?v=5ce33cdf';
 import { groundAt } from '../street-arrival.js?v=c26d6a95';
 import { streetWidth } from '../street-model.js?v=dd61bc83';
 import { AVATAR_BODY_H } from '../avatar-step.js?v=1e864828';
-import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=06e21c1e';
+import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=df50f621';
 import { qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 
 export const RANDOM_HOLES_FEATURE_ID = 'random-holes';

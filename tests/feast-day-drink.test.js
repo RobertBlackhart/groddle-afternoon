@@ -40,7 +40,7 @@ installPixiFixes(PIXI);
 
 const { FEAST_PILE_CLASS } = await import('../public/js/feast-day.js?v=1d72b8dc');
 const { TABLE_STREET } = await import('../public/js/pot-luck-feast.js?v=971888be');
-const { feastDayFeature } = await import('../public/js/features/feast-day-feature.js?v=118256ed');
+const { feastDayFeature } = await import('../public/js/features/feast-day-feature.js?v=0fabae88');
 const inventory = await import('../public/js/inventory.js?v=222eac99');
 const { stockUseVerb } = await import('../public/js/stock-use.js?v=6cbb590b');
 

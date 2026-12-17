@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
-import { createFrameStages } from '../public/js/feature-host.js?v=0f3aaf0e';
+import { createFrameStages } from '../public/js/feature-host.js?v=b970334f';
 import { guardTickerRender } from '../public/js/pixi-fixes.js?v=61fd7b8a';
 
 const game = readFileSync(join(import.meta.dirname, '..', 'public/game.js'), 'utf8');

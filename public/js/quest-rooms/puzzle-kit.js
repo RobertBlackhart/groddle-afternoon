@@ -10,9 +10,9 @@
  * rooms keep every required rise <= 100 px and every gap <= 150 px.
  */
 
-import { textureFromUrl } from '../textures.js?v=06e21c1e';
-import { touchesQuoin } from './kit.js?v=0b4d1fb8';
-import { anchorBottomCentre } from '../sprite-feet.js?v=9e428fa4';
+import { textureFromUrl } from '../textures.js?v=df50f621';
+import { touchesQuoin } from './kit.js?v=4c299b6d';
+import { anchorBottomCentre } from '../sprite-feet.js?v=ca6e6a7f';
 
 export const JUMP_RISE = 100;
 export const JUMP_GAP = 150;

@@ -623,6 +623,47 @@ export function resetIncubation(state = {}) {
   delete state.incubationHalfwaySaid;
 }
 
+/** #1408: classTsids of your own eggs currently incubating on Chickens in `interactables`. */
+export function activeOwnIncubations(interactables = []) {
+  const eggs = [];
+  for (const target of interactables || []) {
+    if (target?.classId !== 'npc_chicken' || !target.state?.incubatingEgg || target.state.incubBy) continue;
+    eggs.push(String(target.state.incubatingEgg));
+  }
+  return eggs;
+}
+
+function incubationEggsPhrase(eggs = []) {
+  const n = eggs.length;
+  if (n <= 0) return '';
+  if (n === 1) return itemLabel(eggs[0], 1);
+  const first = eggs[0];
+  if (eggs.every((e) => e === first)) return `${n} ${itemLabel(first, n)}`;
+  return `${n} eggs`;
+}
+
+/** #1408: confirmation prompt before leaving a street while Chickens sit on your eggs. */
+export function incubationLeavePromptText(eggs = []) {
+  const n = Array.isArray(eggs) ? eggs.length : 0;
+  if (n <= 0) return '';
+  if (n === 1) {
+    return `A Chicken here is still incubating your ${itemLabel(eggs[0], 1)}. Leaving now will lose it. Leave anyway?`;
+  }
+  const first = eggs[0];
+  const what = eggs.every((e) => e === first) ? `your ${itemLabel(first, n)}` : 'your eggs';
+  return `${n} Chickens here are still incubating ${what}. Leaving now will lose them. Leave anyway?`;
+}
+
+/** #1408: Activity and toast message when leaving (or reloading) loses incubating eggs. */
+export function incubationLostNotice(eggs = []) {
+  const n = Array.isArray(eggs) ? eggs.length : 0;
+  if (n <= 0) return '';
+  if (n === 1) {
+    return `You left before the Chicken finished incubating your ${itemLabel(eggs[0], 1)}, so the egg was lost.`;
+  }
+  return `You left before your Chickens finished incubating ${incubationEggsPhrase(eggs)}, so the eggs were lost.`;
+}
+
 /** giveIncubatedItem: the hatchling (and a twin with the upgrades) into the pack. */
 export function hatchIncubation(state, inv, { upgrades = [], rng = Math.random, maxLuck = false } = {}) {
   const egg = state?.incubatingEgg;

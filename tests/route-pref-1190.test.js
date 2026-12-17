@@ -19,8 +19,8 @@ import { ROUTE_TEXT, enterStreet, isRide, offTheStreets, planRoute, routeGraph, 
 import { findRoute } from '../public/js/street-graph.js?v=ff2ae4b9';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_LABEL, ROUTE_PREF_SHORTEST, ROUTE_PREF_STREETS, createRoutePref, parseRoutePref, routePref } from '../public/js/route-pref.js?v=3db01881';
 import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=6cfeac34';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=792643b1';
-import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=26b9aa04';
+import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=058d1dc0';
 
 const root = join(import.meta.dirname, '..');

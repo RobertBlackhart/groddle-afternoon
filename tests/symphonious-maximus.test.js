@@ -35,9 +35,9 @@ import {
   ladderGeometry,
   touchesStar,
 } from '../public/js/symphonious-maximus.js?v=3c61f67b';
-import { symphoniousMaximusFeature, isSymphonious } from '../public/js/features/symphonious-maximus-feature.js?v=14083349';
-import { FEATURES } from '../public/js/features/index.js?v=a0375720';
-import { parallaxLayerOffset } from '../public/js/street-render.js?v=07948dd7';
+import { symphoniousMaximusFeature, isSymphonious } from '../public/js/features/symphonious-maximus-feature.js?v=65099cbe';
+import { FEATURES } from '../public/js/features/index.js?v=ebe8e5c5';
+import { parallaxLayerOffset } from '../public/js/street-render.js?v=73c7c920';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');

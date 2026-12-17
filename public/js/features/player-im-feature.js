@@ -48,7 +48,7 @@ import {
   refusalText,
 } from '../player-im.js?v=03d21285';
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
-import { EARLIER_TEXT } from '../groups.js?v=98b8933d';
+import { EARLIER_TEXT } from '../groups.js?v=16e508df';
 import { imKey } from '../chat-reactions.js?v=e2534d9c';
 import { EDIT_TEXT, applyLineEdit, editableIm, imLineIdOf, mayEdit } from '../chat-edit.js?v=53c272d3';
 import { createMinnAccount } from '../minn-account.js?v=d4646b1d';

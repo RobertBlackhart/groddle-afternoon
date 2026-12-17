@@ -14,8 +14,8 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 
 import { BANNER_CREST, HALL_FURNITURE_DECOR } from '../public/js/group-hall-furniture.js?v=b729949d';
-import { hallExtrasFeature as X, hallExtrasQA } from '../public/js/features/hall-extras-feature.js?v=92127c43';
-import { CREST_SHAPE_ART, crestUrls } from '../public/js/hall-extras.js?v=dccb1921';
+import { hallExtrasFeature as X, hallExtrasQA } from '../public/js/features/hall-extras-feature.js?v=a50b25ca';
+import { CREST_SHAPE_ART, crestUrls } from '../public/js/hall-extras.js?v=f78848d5';
 import { Display, chain, fakePixi } from './fake-scene.js';
 
 // A fake Pixi whose textures load (as tests/apartment-balcony.test.js): the vault beside the banners draws too.

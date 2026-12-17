@@ -13,8 +13,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-import { racesFeature } from '../public/js/features/races-feature.js?v=d1b52248';
-import { hogHaulMpFeature } from '../public/js/features/hog-haul-mp-feature.js?v=21a416cb';
+import { racesFeature } from '../public/js/features/races-feature.js?v=d10daf66';
+import { hogHaulMpFeature } from '../public/js/features/hog-haul-mp-feature.js?v=0503f2cc';
 import {
   HOG_MP_TEXT,
   atPen,

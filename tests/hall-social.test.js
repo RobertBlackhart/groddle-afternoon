@@ -41,13 +41,13 @@ import {
   shopBoxLine,
   shopBoxVerbs,
   shopBoxXs,
-} from '../public/js/group-hall-social.js?v=01c1d25d';
-import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=de13fe0c';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=caa8ff41';
-import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=31074cd7';
-import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=0d8ad901';
-import { normalizeGroup } from '../public/js/groups.js?v=98b8933d';
-import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=4bbf67fb';
+} from '../public/js/group-hall-social.js?v=d3f24726';
+import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=bcce5360';
+import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=786d7a94';
+import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=6c9974cd';
+import { normalizeGroup } from '../public/js/groups.js?v=16e508df';
+import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=b111bacb';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 // The group hall work is on since stage 1 (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-07).

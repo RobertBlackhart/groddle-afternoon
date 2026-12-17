@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as tools from '../public/js/tools.js?v=a93cc3f0';
 import * as dd from '../public/js/door-drink.js?v=3e487ea2';
-import { doorDrinkFeature } from '../public/js/features/door-drink-feature.js?v=cec7a125';
+import { doorDrinkFeature } from '../public/js/features/door-drink-feature.js?v=63346a22';
 
 const gameJs = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 

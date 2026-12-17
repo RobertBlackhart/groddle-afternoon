@@ -85,7 +85,7 @@ import {
   secondsToString,
   takeJobIngredients,
   tankFuel,
-} from '../machine-rooms.js?v=8df2d715';
+} from '../machine-rooms.js?v=7b81b807';
 import { refuelMachine, MAX_FUEL } from '../machines.js?v=a97e0876';
 import { DROP_ITEMS, applyDropResult, isEmptyDrop, rollDropTable } from '../drop-tables.js?v=593979c4';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
@@ -93,8 +93,8 @@ import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { getSkillCatalog } from '../content-catalogs.js?v=4f5bc60e';
 import { worldToScreen } from '../street-model.js?v=dd61bc83';
 import { nearestSurfaceY } from '../walk-surface.js?v=141122f4';
-import { textureFromUrl } from '../textures.js?v=06e21c1e';
-import { createSheetLoader } from '../sprite-sheets.js?v=8d5feeb8';
+import { textureFromUrl } from '../textures.js?v=df50f621';
+import { createSheetLoader } from '../sprite-sheets.js?v=9f625894';
 import {
   LOW_FUEL_BUBBLE_MS,
   LOW_FUEL_LINE,
@@ -104,10 +104,10 @@ import {
   machineFrame,
   machineSheetDef,
   roomMachineState,
-} from '../machine-art.js?v=84078275';
+} from '../machine-art.js?v=ecbfd6b8';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { standOnFeet } from '../sprite-feet.js?v=9e428fa4';
-import { hallRoomJob } from '../group-hall-room.js?v=4342b1d6';
+import { standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';
+import { hallRoomJob } from '../group-hall-room.js?v=987e12c3';
 
 export const MACHINE_ROOMS_FEATURE_ID = 'machine-rooms';
 const MUSIC_CARD = 'metalmaking_music';

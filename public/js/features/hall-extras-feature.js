@@ -19,20 +19,20 @@ import {
   CREST_COLOURS, CREST_SHAPES, CREST_SHAPE_LABELS, CREST_SYMBOLS, DEFAULT_CREST, EXTRAS_TEXT as T, FUEL, FUEL_CELL, FUEL_PER_CELL, POOL_RULE,
   crestSvg, crestSymbolLabel, crestSymbolUrl, crestUrls, drawCrest, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
   normalizeCrest, parseAmount, setHallExtras, cleanWhy,
-} from '../hall-extras.js?v=dccb1921';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=7be7b57d';
-import { hallOwnerOf } from '../group-hall-street.js?v=caa8ff41';
-import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=cf536858';
+} from '../hall-extras.js?v=f78848d5';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=132726a7';
+import { hallOwnerOf } from '../group-hall-street.js?v=bcce5360';
+import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=6e7a0224';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=222eac99';
 import { RECIPE_CATALOG } from '../making.js?v=657887a1';
-import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=06e21c1e';
-import { anchorBottomCentre } from '../sprite-feet.js?v=9e428fa4';
+import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=df50f621';
+import { anchorBottomCentre } from '../sprite-feet.js?v=ca6e6a7f';
 import { worldToScreen } from '../street-model.js?v=dd61bc83';
 import { nearestSurfaceY } from '../walk-surface.js?v=141122f4';
-import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=4342b1d6';
-import { HALL_TEXT, HALL_VAULT, HALL_VAULT_STYLES, hallSocialJob, hallVaultArt, hallVaultStyle, hallVaultX, hallVaultY } from '../group-hall-social.js?v=01c1d25d';
+import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=987e12c3';
+import { HALL_TEXT, HALL_VAULT, HALL_VAULT_STYLES, hallSocialJob, hallVaultArt, hallVaultStyle, hallVaultX, hallVaultY } from '../group-hall-social.js?v=d3f24726';
 import { BANNER_CREST } from '../group-hall-furniture.js?v=b729949d';
 import { setChatAvatarHook } from '../ui/social-drawer.js?v=76965a94';
 

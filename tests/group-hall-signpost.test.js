@@ -26,10 +26,10 @@ import {
   lotSignpostKey,
   lotSignpostLayout,
   setHallFeatures,
-} from '../public/js/group-hall-lot.js?v=de13fe0c';
-import { ARCHIMEDES_HALL } from '../public/js/group-hall-street.js?v=caa8ff41';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=28a2ea04';
-import { resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=0d8ad901';
+} from '../public/js/group-hall-lot.js?v=69600f67';
+import { ARCHIMEDES_HALL } from '../public/js/group-hall-street.js?v=bcce5360';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=193bd1be';
+import { resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=6c9974cd';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

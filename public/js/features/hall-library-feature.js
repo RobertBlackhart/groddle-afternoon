@@ -21,24 +21,24 @@
  */
 
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { textureFromUrl } from '../textures.js?v=06e21c1e';
+import { textureFromUrl } from '../textures.js?v=df50f621';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { dametimeParts } from '../game-day.js?v=81cf01a3';
-import { markHomeLight } from '../home-night.js?v=5fb87ac8';
+import { markHomeLight } from '../home-night.js?v=021180d8';
 import { starField } from '../sky-clock.js?v=f3bea57b';
-import { HALL_BOOK_PLACES, HALL_BOOKS_TEXT, hallBooksJob, libraryRows } from '../group-hall-books.js?v=92ec0b58';
+import { HALL_BOOK_PLACES, HALL_BOOKS_TEXT, hallBooksJob, libraryRows } from '../group-hall-books.js?v=199de1a7';
 import { bookCover, bookFromSite, bookIcon, shelvePayload } from '../books.js?v=777bd6db';
-import { closeBookView, openBookPicker, openBookcaseView } from '../book-view.js?v=6f6c9d5a';
+import { closeBookView, openBookPicker, openBookcaseView } from '../book-view.js?v=ffab1f99';
 import { mountNoteView } from '../note-view.js?v=406defd0';
 import {
   CARD_CATALOG_TEXT,
   buildCardCatalogIndex,
   cardCatalogEnabled,
   searchCardCatalog,
-} from '../library-card-catalog.js?v=79018906';
-import { hallLive } from '../hall-demo.js?v=7be7b57d';
-import { hallOwnerOf } from '../group-hall-street.js?v=caa8ff41';
+} from '../library-card-catalog.js?v=ae32aaa6';
+import { hallLive } from '../hall-demo.js?v=132726a7';
+import { hallOwnerOf } from '../group-hall-street.js?v=bcce5360';
 import {
   LIBRARY_BAY_CAPACITY,
   LIBRARY_BAY_LABEL,
@@ -60,8 +60,8 @@ import {
   librarySkyAt,
   mayNameBays,
   shelfBookUrl,
-} from '../group-hall-library.js?v=b87c29f9';
-import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=b746d456';
+} from '../group-hall-library.js?v=40c13d6c';
+import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=32cc7bf9';
 
 export const HALL_LIBRARY_FEATURE_ID = 'hall-library';
 const CLASS_ANNEX_DOOR = 'hall_library_annex_door';

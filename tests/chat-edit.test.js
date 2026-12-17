@@ -20,9 +20,9 @@ import { EDIT_TEXT, applyLineEdit, cleanEditText, editableChannel, editableIm, f
 import { createMinnAccount } from '../public/js/minn-account.js?v=d4646b1d';
 import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=76965a94';
 import { createNotifier } from '../public/js/notify.js?v=a77b2188';
-import { chatLine } from '../public/js/groups.js?v=98b8933d';
+import { chatLine } from '../public/js/groups.js?v=16e508df';
 import { drawerLine as imDrawerLine, normalLine as imNormalLine } from '../public/js/player-im.js?v=03d21285';
-import { replyLine } from '../public/js/features/chat-threads-feature.js?v=e46f1d9d';
+import { replyLine } from '../public/js/features/chat-threads-feature.js?v=920e25da';
 import { memoryStore, page } from './social-fake-dom.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
