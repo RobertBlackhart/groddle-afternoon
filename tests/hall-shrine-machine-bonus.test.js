@@ -23,7 +23,7 @@ import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { hallRoomTsid } from '../public/js/group-hall-room.js?v=987e12c3';
 import { HALL_TEXT } from '../public/js/group-hall-social.js?v=d3f24726';
 import { groupHallShrineFeature as shrineFeature } from '../public/js/features/group-hall-shrine-feature.js?v=6243865c';
-import { groupHallSocialFeature as socialFeature, machineSignPlaqueSpot, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=7b7455a3';
+import { groupHallSocialFeature as socialFeature, machineSignPlaqueSpot, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=12c76ef2';
 import { machineRoomsFeature, payAltarBonus } from '../public/js/features/machine-rooms-feature.js?v=4f85618b';
 
 setHallFeatures(true);

@@ -100,7 +100,9 @@ export function createImaginationState() {
     energyTankBonus: 0,
     starterGranted: false,
     // I503: pin 1 card across reshuffles (hide option removed: hiddenUpgradeIds always normalizes to []).
+    // pinnedSlot disambiguates repeatable option cards that share a class_tsid (e.g. energy_tank +20 vs +50).
     pinnedUpgradeId: null,
+    pinnedSlot: null,
     hiddenUpgradeIds: [],
     // A new character starts at the current version (no free High Jumper cards).
     cardsVersion: IMAGINATION_SAVE_VERSION,
@@ -153,6 +155,17 @@ export function normalizeImaginationState(raw) {
   base.hiddenUpgradeIds = [];
   const pinned = raw.pinnedUpgradeId == null ? null : String(raw.pinnedUpgradeId);
   base.pinnedUpgradeId = pinned && IMAGINATION_UPGRADES[pinned] ? pinned : null;
+  const rawSlot = Number.isInteger(raw.pinnedSlot) && raw.pinnedSlot >= 0 && raw.pinnedSlot < HAND_SIZE ? raw.pinnedSlot : null;
+  if (base.pinnedUpgradeId) {
+    if (rawSlot !== null && base.hand[rawSlot]?.class_tsid === base.pinnedUpgradeId) {
+      base.pinnedSlot = rawSlot;
+    } else {
+      const found = base.hand.findIndex((c) => c && c.class_tsid === base.pinnedUpgradeId);
+      base.pinnedSlot = found >= 0 ? found : null;
+    }
+  } else {
+    base.pinnedSlot = null;
+  }
   return base;
 }
 
@@ -307,6 +320,21 @@ function handHas(hand, id) {
 }
 
 /**
+ * Resolve the active pinned slot index (0..HAND_SIZE-1), or -1 if no pinned card is in the hand.
+ * Prefers state.pinnedSlot when it still holds pinnedUpgradeId so duplicate repeatable cards
+ * (like Energy Tank +20 in slot 0 and Energy Tank +50 in slot 2) never steal the pin.
+ */
+export function resolvePinnedSlot(state) {
+  const hand = state?.hand;
+  const id = state?.pinnedUpgradeId;
+  if (!Array.isArray(hand) || !id) return -1;
+  if (Number.isInteger(state.pinnedSlot) && state.pinnedSlot >= 0 && state.pinnedSlot < hand.length) {
+    if (hand[state.pinnedSlot]?.class_tsid === id) return state.pinnedSlot;
+  }
+  return hand.findIndex((c) => c && c.class_tsid === id);
+}
+
+/**
  * imagination_get_next_upgrades: keep valid cards, fill empty slots.
  * Mutates and returns state.hand.
  */
@@ -321,8 +349,12 @@ export function dealHand(state, ctx = {}, rng = Math.random) {
     else if (card.class_tsid === 'brain_capacity' && finite(ctx.brainCapacity, BRAIN_CAPACITY_DEFAULT) >= BRAIN_CAPACITY_LIMIT) hand[i] = null;
     else if (card.class_tsid === 'quoin_multiplier' && finite(ctx.quoinMultiplier, 1) >= QUOIN_MULTIPLIER_LIMIT) hand[i] = null;
   }
-  if (state.pinnedUpgradeId && !handHas(hand, state.pinnedUpgradeId)) {
+  const pinnedSlot = resolvePinnedSlot(state);
+  if (pinnedSlot < 0) {
     state.pinnedUpgradeId = null;
+    state.pinnedSlot = null;
+  } else {
+    state.pinnedSlot = pinnedSlot;
   }
   if (hand.every(Boolean)) return hand;
   for (const card of shuffle(buildDeck(ctx), rng)) {
@@ -420,13 +452,21 @@ export function purchaseCard(state, owned, wallet, slot, ctx = {}, { rng = Math.
   const text = cardText(card, ctx);
   wallet.imagination = finite(wallet.imagination) - card.cost;
   const effect = grantUpgrade(state, owned, card.class_tsid, { amount: card.amount, cost: card.cost, now });
-  if (state.pinnedUpgradeId === card.class_tsid) state.pinnedUpgradeId = null;
+  const pinnedSlot = resolvePinnedSlot(state);
+  if (pinnedSlot === slot) {
+    state.pinnedUpgradeId = null;
+    state.pinnedSlot = null;
+  }
   // Brain capacity at its limit or the quoin multiplier at its cap removes every copy.
   const stripAll =
     (card.class_tsid === 'brain_capacity' && state.brainCapacity >= BRAIN_CAPACITY_LIMIT) ||
     (card.class_tsid === 'quoin_multiplier' && finite(ctx.quoinMultiplier, 1) + finite(effect.quoinMultiplier) >= QUOIN_MULTIPLIER_LIMIT);
   if (stripAll) {
     for (let i = 0; i < HAND_SIZE; i += 1) if (state.hand[i]?.class_tsid === card.class_tsid) state.hand[i] = null;
+    if (pinnedSlot >= 0 && state.hand[pinnedSlot] === null) {
+      state.pinnedUpgradeId = null;
+      state.pinnedSlot = null;
+    }
   } else {
     state.hand[slot] = null;
   }
@@ -454,14 +494,17 @@ export function reshuffleHand(state, ctx = {}, { dayKey = '', free = true, rng =
   if (free && !canFreeReshuffle(state, dayKey)) return { ok: false, reason: "You've already re-dealt today" };
   if (free) state.shuffledDay = String(dayKey);
   state.shuffles += 1;
-  // I503: keep a pinned card in its slot when reshuffling the remaining slots.
-  const pinnedSlot = state.pinnedUpgradeId
-    ? state.hand.findIndex((c) => c && c.class_tsid === state.pinnedUpgradeId)
-    : -1;
+  // I503: keep a pinned card in its exact slot when reshuffling the remaining slots.
+  const pinnedSlot = resolvePinnedSlot(state);
   const pinnedCard = pinnedSlot >= 0 ? state.hand[pinnedSlot] : null;
   state.hand = Array(HAND_SIZE).fill(null);
-  if (pinnedCard) state.hand[pinnedSlot] = pinnedCard;
-  else state.pinnedUpgradeId = null;
+  if (pinnedCard) {
+    state.hand[pinnedSlot] = pinnedCard;
+    state.pinnedSlot = pinnedSlot;
+  } else {
+    state.pinnedUpgradeId = null;
+    state.pinnedSlot = null;
+  }
   dealHand(state, ctx, rng);
   return { ok: true, pinnedSlot: pinnedCard ? pinnedSlot : -1 };
 }
@@ -481,11 +524,13 @@ export function togglePinCard(state, slot) {
   const card = state?.hand?.[slot];
   if (!card || !IMAGINATION_UPGRADES[card.class_tsid]) return { ok: false, reason: 'That card is not in your hand.' };
   const id = card.class_tsid;
-  if (state.pinnedUpgradeId === id) {
+  if (resolvePinnedSlot(state) === slot && state.pinnedUpgradeId === id) {
     state.pinnedUpgradeId = null;
+    state.pinnedSlot = null;
     return { ok: true, pinned: false, id };
   }
   state.pinnedUpgradeId = id;
+  state.pinnedSlot = slot;
   return { ok: true, pinned: true, id };
 }
 

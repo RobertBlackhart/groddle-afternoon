@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PARTY_TEXT } from '../public/js/party-spaces.js?v=b3a31fcf';
-import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=c78ff0f0';
+import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=b4a06895';
 import { SETTINGS_COPY } from '../public/js/account-forms.js?v=683e1475';
 import { machineCrowdWarning } from '../public/js/animal-husbandry.js?v=5d3e409f';
 

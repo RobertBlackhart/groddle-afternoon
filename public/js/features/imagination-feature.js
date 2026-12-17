@@ -54,9 +54,10 @@ import {
   remakeMovementMultipliers,
   ignoresUpgradePhysics,
   reshuffleHand,
+  resolvePinnedSlot,
   togglePinCard,
   upgradeDisplayName,
-} from '../imagination.js?v=2610f40d';
+} from '../imagination.js?v=715e7eea';
 import { brainCapacityRescale, skillTimeFactor } from '../imagination-effects.js?v=0731ad34';
 import { betterLearningDiscount } from '../better-learning.js?v=044ff9ff';
 import { rescaleStudiesForLearningModifier } from '../skills.js?v=caf919cb';
@@ -64,8 +65,8 @@ import { isOfferedInRemake, isOfferedOnline, remakeStatus } from '../imagination
 import { hellFeature } from './hell-feature.js?v=bf943e59';
 import { CARD_ZOOM_MS, createImgReveal, createLabelPicker, measureArt, playAreaRect, revealContent } from '../img-reveal.js?v=72b4f344';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
-import { cardBadgeLine, lockedBadgeCards } from '../upgrade-badge-locks.js?v=98ada749';
-import { skillTitle } from '../skill-tree.js?v=c78ff0f0';
+import { cardBadgeLine, lockedBadgeCards } from '../upgrade-badge-locks.js?v=89921467';
+import { skillTitle } from '../skill-tree.js?v=b4a06895';
 import { getSkillCatalog } from '../content-catalogs.js?v=4f5bc60e';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 import { PLAY_JUMP, playJumpFixed } from '../builder/play-jump.js?v=a55134ee';
@@ -328,7 +329,7 @@ function pinSlot(slot, engine = engineRef) {
   if (!engine || busyAnim) return { ok: false, reason: 'busy' };
   const result = togglePinCard(state, slot);
   if (!result.ok) return result;
-  const label = upgradeDisplayName(result.id);
+  const label = cardText(state.hand[slot], ctxFor(engine))?.name || upgradeDisplayName(result.id);
   play('CLICK_SUCCESS');
   lastResult = result.pinned ? `pin:${result.id}` : `unpin:${result.id}`;
   engine.toast?.(result.pinned ? `Pinned ${label}. It will stay in place when you re-deal.` : `Unpinned ${label}.`, 2600);
@@ -739,9 +740,7 @@ function render(dealing = false) {
     return;
   }
   const hand = el('div', { class: 'img-hand' });
-  const pinnedSlot = state.pinnedUpgradeId
-    ? state.hand.findIndex((c) => c && c.class_tsid === state.pinnedUpgradeId)
-    : -1;
+  const pinnedSlot = resolvePinnedSlot(state);
   state.hand.forEach((card, slot) => {
     if (!card) return;
     const isPinned = slot === pinnedSlot;

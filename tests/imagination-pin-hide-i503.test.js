@@ -8,7 +8,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as imagination from '../public/js/imagination.js?v=2610f40d';
+import * as imagination from '../public/js/imagination.js?v=715e7eea';
 
 const {
   HAND_SIZE,
@@ -18,6 +18,7 @@ const {
   normalizeImaginationState,
   purchaseCard,
   reshuffleHand,
+  resolvePinnedSlot,
   togglePinCard,
 } = imagination;
 
@@ -105,6 +106,62 @@ describe('I503 Imagination Upgrade Cards: Pin 1 Card', () => {
     const res = purchaseCard(state, owned, wallet, 0, ctx, { rng: seeded(13) });
     assert.equal(res.ok, true);
     assert.equal(state.pinnedUpgradeId, null, 'buying pinned card clears pin');
+    assert.equal(state.pinnedSlot, null, 'buying pinned card clears pinnedSlot');
+  });
+
+  it('keeps the pin on the exact slot when duplicate repeatable cards share a class_tsid (e.g. +20 and +50 Energy Tank)', () => {
+    const state = createImaginationState();
+    const energyOnlyCtx = {
+      ...makeCtx([]),
+      offerable: (id) => id === 'energy_tank',
+    };
+    state.hand = [
+      { class_tsid: 'jump_1', amount: 0, cost: 100 },
+      { class_tsid: 'keepable_reshuffle', amount: 0, cost: 200 },
+      { class_tsid: 'energy_tank', amount: 50, cost: 2500 },
+    ];
+
+    // Pin +50 Energy Tank in slot 2
+    const pin50 = togglePinCard(state, 2);
+    assert.deepEqual(pin50, { ok: true, pinned: true, id: 'energy_tank' });
+    assert.equal(state.pinnedSlot, 2);
+    assert.equal(resolvePinnedSlot(state), 2);
+
+    // Reshuffle deals other Energy Tank cards into slots 0 & 1 (same class_tsid: 'energy_tank')
+    const r1 = reshuffleHand(state, energyOnlyCtx, { dayKey: 'day-2', free: true, rng: seeded(42) });
+    assert.equal(r1.ok, true);
+    assert.equal(r1.pinnedSlot, 2);
+    assert.equal(state.hand[2].amount, 50, '+50 stayed in slot 2');
+    assert.equal(state.hand[0].class_tsid, 'energy_tank', 'slot 0 also rolled energy_tank');
+    assert.equal(resolvePinnedSlot(state), 2, 'pin stays on slot 2 (+50), does not jump to slot 0');
+
+    // Pinning slot 0 (+20) moves the pin to slot 0; pinning slot 2 (+50) moves it back to slot 2
+    state.hand[0] = { class_tsid: 'energy_tank', amount: 20, cost: 1000 };
+    const pin20 = togglePinCard(state, 0);
+    assert.deepEqual(pin20, { ok: true, pinned: true, id: 'energy_tank' });
+    assert.equal(resolvePinnedSlot(state), 0);
+
+    const repin50 = togglePinCard(state, 2);
+    assert.deepEqual(repin50, { ok: true, pinned: true, id: 'energy_tank' });
+    assert.equal(resolvePinnedSlot(state), 2, 'clicking Pin under +50 pins +50 instead of toggling +20');
+
+    // Save/restore keeps slot 2 pinned even with another energy_tank in slot 0
+    const restored = normalizeImaginationState(JSON.parse(JSON.stringify(state)));
+    assert.equal(restored.pinnedSlot, 2);
+    assert.equal(resolvePinnedSlot(restored), 2);
+
+    // Buying the UNPINNED +20 in slot 0 keeps the +50 in slot 2 pinned
+    const owned = [];
+    const wallet = { imagination: 5000 };
+    const buy20 = purchaseCard(state, owned, wallet, 0, energyOnlyCtx, { rng: seeded(9) });
+    assert.equal(buy20.ok, true);
+    assert.equal(resolvePinnedSlot(state), 2, 'buying unpinned duplicate keeps +50 pinned');
+    assert.equal(state.hand[2].amount, 50);
+
+    // Second reshuffle still keeps +50 in slot 2
+    const r2 = reshuffleHand(state, energyOnlyCtx, { free: false, rng: seeded(101) });
+    assert.equal(r2.pinnedSlot, 2);
+    assert.equal(state.hand[2].amount, 50);
   });
 });
 
