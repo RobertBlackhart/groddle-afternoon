@@ -29,9 +29,9 @@ import {
   pieceOdds,
   rollCrack,
   stackMaxFor,
-} from '../public/js/artifacts.js?v=46fed8a9';
-import { artifactsFeature, finishCrack } from '../public/js/features/artifacts-feature.js?v=65c7888d';
-import { FEATURES } from '../public/js/features/index.js?v=c91b1396';
+} from '../public/js/artifacts.js?v=768367d3';
+import { artifactsFeature, finishCrack } from '../public/js/features/artifacts-feature.js?v=a9bd7496';
+import { FEATURES } from '../public/js/features/index.js?v=bc835570';
 import { DROP_ITEMS, DROP_TABLES, rollDropTable } from '../public/js/drop-tables.js?v=593979c4';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=222eac99';
 import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=a93cc3f0';

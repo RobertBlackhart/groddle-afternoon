@@ -105,7 +105,7 @@ import { STUFFING, STUFFING_ITEM } from '../public/js/pot-luck-feast.js?v=971888
 import { obtainableItems } from './job-obtainable.mjs';
 import { DROP_TABLES } from '../public/js/drop-tables-data.js?v=c696dc0a';
 import { CUBIMAL_PACKAGE_IDS, CUBIMAL_SERIES } from '../public/js/cubimals.js?v=83e3937a';
-import { ARTIFACT_MAP, ARTIFACT_NECKLACES } from '../public/js/artifacts.js?v=46fed8a9';
+import { ARTIFACT_MAP, ARTIFACT_NECKLACES } from '../public/js/artifacts.js?v=768367d3';
 import { XP_FOR_LEVEL, currantRewardForLevel } from '../public/js/progression.js?v=05ff0260';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=4a85e7fe';
 import { SPINDLE_TOOLS } from '../public/js/making.js?v=657887a1';
@@ -150,6 +150,8 @@ export const BOOK_BASE = Number(ITEM_BASE_COSTS.note) || 4;
 export const RARE_VALUE = 100;
 /** Ours: the rolls a day a capped class's cap allows (times the most one roll gives). */
 export const CAPPED_ROLLS = 5;
+/** #1408: active super-harvesters legitimately roll more than 5/day of common Musicblocks and SWFs (still budget-bounded). */
+export const HARVEST_BONUS_ROLLS = 15;
 /** js/buffs.js syncPcBuffFlags: the best reward buff (Gift of Gab, 20%; Silvertongue is 5%). */
 export const BEST_REWARD_BUFF = 1.2;
 
@@ -434,7 +436,8 @@ export async function economyTable() {
     if (!new RegExp(`[^a-z0-9_]${c}[^a-z0-9_]`).test(text)) out.g = 'credit';
     else if (!ordinary.has(c) && drops[c]) {
       out.g = 'capped';
-      out.cap = CAPPED_ROLLS * drops[c];
+      const rolls = /^(?:musicblock_|swf_)/.test(c) ? HARVEST_BONUS_ROLLS : CAPPED_ROLLS;
+      out.cap = rolls * drops[c];
     } else if (drops[c] && out.v >= RARE_VALUE && !/^emblem_/.test(c)) {
       out.d = 1;
       // The Gameshow Ticket a mining, harvest or squeeze table gives (#438): the site credits a donation's from the

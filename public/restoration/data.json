@@ -2868,7 +2868,7 @@
   "deployed": "2026-12-16"
  },
  "git": {
-  "commits": 7026,
+  "commits": 7029,
   "since": "2026-10-19",
   "recent": [
    {
@@ -2945,14 +2945,9 @@
     "date": "2026-12-15",
     "kind": "fix",
     "text": "Flip Floor Hurdle depth across its crossbar so avatar stands in front on the right side (#1346)"
-   },
-   {
-    "date": "2026-12-15",
-    "kind": "fix",
-    "text": "Prevent restored apartment towers from flashing broken-down ruin on load"
    }
   ]
  },
- "tests": 2542,
+ "tests": 2543,
  "generatedAt": "2026-12-17"
 }

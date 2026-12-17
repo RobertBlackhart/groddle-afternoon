@@ -15,7 +15,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
-import { CAPPED_ROLLS, STARTS_WITHOUT_PREREQS, QUESTS_STARTED_WITHOUT_PREREQS } from '../tools/build-economy.mjs';
+import { CAPPED_ROLLS, HARVEST_BONUS_ROLLS, STARTS_WITHOUT_PREREQS, QUESTS_STARTED_WITHOUT_PREREQS } from '../tools/build-economy.mjs';
 import { currantRewardForLevel, XP_FOR_LEVEL } from '../public/js/progression.js?v=05ff0260';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -273,23 +273,25 @@ describe('exact credits once per character (LedgerMath::credits, check)', { skip
 describe('capped classes (drop tables only)', { skip }, () => {
   it('gates drop-only classes with a daily count, and leaves ordinary ones open', () => {
     assert.equal(ECON.items.musicblock_d_red_01.g, 'capped');
-    assert.equal(ECON.items.musicblock_d_red_01.cap, 2 * CAPPED_ROLLS, 'a roll gives at most 2 (catalog_drop_tables.js)');
+    assert.equal(ECON.items.musicblock_d_red_01.cap, 2 * HARVEST_BONUS_ROLLS, 'a roll gives at most 2 (catalog_drop_tables.js); musicblocks use HARVEST_BONUS_ROLLS (#1408)');
     assert.equal(ECON.items.apple.g, undefined);
     assert.equal(ECON.items.npc_cubimal_rube.g, undefined, 'a Cubimal box makes it');
   });
 
   it('keeps a capped class to what is left of its day, even with budget to spare', () => {
-    const r = php('reconcile', [none, counts({ musicblock_d_red_01: 12 }), 50_000, 50_000]);
+    const cap = 2 * HARVEST_BONUS_ROLLS;
+    const r = php('reconcile', [none, counts({ musicblock_d_red_01: cap + 2 }), 50_000, 50_000]);
     assert.deepEqual(r.clamped, counts({ musicblock_d_red_01: 2 }));
-    assert.deepEqual(r.capped, { musicblock_d_red_01: 10 });
+    assert.deepEqual(r.capped, { musicblock_d_red_01: cap });
     const later = php('reconcile', [none, counts({ musicblock_d_red_01: 1 }), 50_000, 50_000, { musicblock_d_red_01: 0 }]);
     assert.deepEqual(later.clamped, counts({ musicblock_d_red_01: 1 }));
   });
 
   it('counts today\'s capped gains in the credited rows', () => {
-    const w = php('check', [none, { base: { base: 1 }, cap: { musicblock_d_red_01: 4 } }, [], save({ inv: { musicblock_d_red_01: 8 }, level: 1, xp: 0 }), 50_000, 50_000]);
+    const cap = 2 * HARVEST_BONUS_ROLLS;
+    const w = php('check', [none, { base: { base: 1 }, cap: { musicblock_d_red_01: cap - 6 } }, [], save({ inv: { musicblock_d_red_01: 8 }, level: 1, xp: 0 }), 50_000, 50_000]);
     assert.deepEqual(w.reconciled.clamped, counts({ musicblock_d_red_01: 2 }));
-    assert.deepEqual(w.rows, [['cap', 'musicblock_d_red_01', 10]]);
+    assert.deepEqual(w.rows, [['cap', 'musicblock_d_red_01', cap]]);
   });
 });
 

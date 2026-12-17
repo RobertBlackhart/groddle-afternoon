@@ -68,13 +68,14 @@ import {
   crackStartMessage,
   createArtifactState,
   findArtifactForPiece,
+  isWholeArtifact,
   isArtifactPiece,
   isPetrifiedRock,
   normalizeArtifactState,
   rollCrack,
   spareArtifactPieces,
   stackMaxFor,
-} from '../artifacts.js?v=46fed8a9';
+} from '../artifacts.js?v=768367d3';
 
 export const ARTIFACTS_FEATURE_ID = 'artifacts';
 const WATCH_MS = 250;
@@ -358,6 +359,33 @@ function museumVerbs(classTsid, engine, opts = {}) {
   }];
 }
 
+function wholeArtifactMuseumVerbs(classTsid, engine, opts = {}) {
+  const have = Math.max(0, Math.floor(Number(engine?.inv?.[classTsid]) || 0));
+  const stack = Math.floor(Number(opts.stackCount));
+  const max = Number.isFinite(stack) && stack > 0 ? Math.min(have, stack) : have;
+  if (max < 1) return [];
+  if (max === 1) return [{ id: 'donate:1', label: MUSEUM_COPY.label, enabled: true, reason: '', tooltip: MUSEUM_COPY.tooltipArtifact }];
+  return [{
+    id: 'donate:count',
+    label: MUSEUM_COPY.label,
+    enabled: true,
+    reason: '',
+    tooltip: MUSEUM_COPY.tooltipArtifact,
+    count: { max, verb: MUSEUM_COPY.verb, plural: 'artifacts', idPrefix: 'donate' },
+  }];
+}
+
+function donateWholeArtifactToMuseum(engine, classTsid, asked) {
+  const have = Math.max(0, Math.floor(Number(engine?.inv?.[classTsid]) || 0));
+  const n = Math.min(have, Math.max(1, Math.floor(Number(asked)) || 1));
+  if (n < 1 || !removeItem(engine.inv, classTsid, n)) return true;
+  say(engine, MUSEUM_COPY.donatedArtifact(n, labelOf(classTsid)));
+  engine.refreshPack?.();
+  engine.save?.();
+  publish(engine);
+  return true;
+}
+
 function donateToMuseum(engine, classTsid, asked) {
   const spare = spareArtifactPieces(engine.inv, classTsid, state.made);
   const n = Math.min(spare, Math.max(1, Math.floor(Number(asked)) || 1));
@@ -454,6 +482,7 @@ export const artifactsFeature = {
 
   packVerbs(classTsid, engine, opts = {}) {
     if (findArtifactForPiece(classTsid)) return museumVerbs(classTsid, engine, opts);
+    if (isWholeArtifact(classTsid)) return wholeArtifactMuseumVerbs(classTsid, engine, opts);
     if (!isPetrifiedRock(classTsid)) return [];
     const check = canCrack(engine.inv, classTsid, isWorking(engine));
     if (!check.ok) return [{ id: 'crack', label: 'Crack', enabled: false, reason: check.msg || CRACK_COPY.noTool, tooltip: CRACK_COPY.tooltip }];
@@ -473,6 +502,7 @@ export const artifactsFeature = {
 
   runPackVerb(classTsid, verbId, engine) {
     if (findArtifactForPiece(classTsid) && String(verbId).startsWith('donate:')) return donateToMuseum(engine, classTsid, String(verbId).split(':')[1]);
+    if (isWholeArtifact(classTsid) && String(verbId).startsWith('donate:')) return donateWholeArtifactToMuseum(engine, classTsid, String(verbId).split(':')[1]);
     if (!isPetrifiedRock(classTsid) || !String(verbId).startsWith('crack')) return false;
     return startCrack(engine, classTsid, String(verbId).split(':')[1] || '');
   },

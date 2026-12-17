@@ -638,7 +638,8 @@ async function takeShelved(engine, bay, key) {
     await openBay(engine, bay, { note: err?.data?.text || err?.message || LIBRARY_TEXT.failed });
     return;
   }
-  const book = out?.status === 'taken' ? bookFromSite(out.book, 0) : null;
+  const me = Number(engine.query?.('realtimeClient')?.me?.id) || 0;
+  const book = out?.status === 'taken' ? bookFromSite(out.book, me) : null;
   if (!book) {
     await openBay(engine, bay, { note: out?.text || LIBRARY_TEXT.failed });
     return;

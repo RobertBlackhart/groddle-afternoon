@@ -25,7 +25,7 @@ import { isSolidFromBelow, isStandable, isSteepSide, platformsScreen } from '../
 import { roofUnder } from '../public/js/rooftop.js?v=b2264ed0';
 import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=1e864828';
 import { demoAccount, hallBooksFeature } from '../public/js/features/hall-books-feature.js?v=b55ef33b';
-import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=329e9398';
+import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=4c8487de';
 import { jumpChain, lineYAt, strandedRuns, sweepJumps, walk } from './jump-sweep.js';
 
 setHallFeatures(true);

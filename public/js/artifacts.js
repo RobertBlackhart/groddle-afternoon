@@ -185,9 +185,18 @@ export const MUSEUM_COPY = Object.freeze({
   label: 'Donate to Archaeological Museum',
   verb: 'Donate',
   tooltip: 'Give spare pieces to the museum. You get nothing back.',
+  tooltipArtifact: 'Give this artifact to the museum. You get nothing back.',
   keep: (artifactLabel) => `Keep this one: it goes into the ${artifactLabel}.`,
   donated: (n) => `You donated ${n} ${n === 1 ? 'piece' : 'pieces'} to the Archaeological Museum.`,
+  donatedArtifact: (n, label) => (n === 1 ? `You donated ${label} to the Archaeological Museum.` : `You donated ${n} ${label} to the Archaeological Museum.`),
 });
+
+const WHOLE_ARTIFACTS = new Set(Object.values(ARTIFACT_MAP).map((d) => d.artifact));
+
+/** #1460: true for any of the ten whole assembled archaeological artifacts. */
+export function isWholeArtifact(classTsid) {
+  return WHOLE_ARTIFACTS.has(String(classTsid || ''));
+}
 
 /**
  * #830: how many of a piece are spare. The auto-assembly takes one of each piece (artifactPieceAdded),

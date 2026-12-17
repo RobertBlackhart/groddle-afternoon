@@ -124,7 +124,7 @@ import { subwayFeature } from './subway-feature.js?v=e0931a5a'; FEATURES.push(su
 import { vendorNpcsFeature } from './vendor-npcs-feature.js?v=23ee9f85'; FEATURES.push(vendorNpcsFeature);
 import { powdersFeature } from './powders-feature.js?v=daa09c15'; FEATURES.push(powdersFeature);
 import { itemVerbsFeature } from './item-verbs-feature.js?v=40caa425'; FEATURES.push(itemVerbsFeature);
-import { artifactsFeature } from './artifacts-feature.js?v=65c7888d'; FEATURES.push(artifactsFeature);
+import { artifactsFeature } from './artifacts-feature.js?v=a9bd7496'; FEATURES.push(artifactsFeature);
 import { doorDrinkFeature } from './door-drink-feature.js?v=cec7a125'; FEATURES.push(doorDrinkFeature);
 import { buffTriggersFeature } from './buff-triggers-feature.js?v=80dbf260'; FEATURES.push(buffTriggersFeature);
 import { snoConesFeature } from './sno-cones-feature.js?v=383b4578'; FEATURES.push(snoConesFeature);
@@ -244,7 +244,7 @@ import { groupHallSocialFeature } from './group-hall-social-feature.js?v=289d426
 // Lane hallbooks1203 (ours): Books bound from notes, and a Group Hall's Bookcase and charter wall.
 import { hallBooksFeature } from './hall-books-feature.js?v=b55ef33b'; FEATURES.push(hallGatedFeature(hallBooksFeature));
 // Lane library408 (ours, I408): a Group Hall's Library: its Annex (or build stage) on the hall street and its reading room's bays.
-import { hallLibraryFeature } from './hall-library-feature.js?v=329e9398'; FEATURES.push(hallGatedFeature(hallLibraryFeature));
+import { hallLibraryFeature } from './hall-library-feature.js?v=4c8487de'; FEATURES.push(hallGatedFeature(hallLibraryFeature));
 // Lane hallgoals (ours): a group hall's weekly Giant's Request board and its mystery seed (off unless the goals are on too).
 import { hallGoalsFeature } from './hall-goals-feature.js?v=d04c3025'; FEATURES.push(hallGatedFeature(hallGoalsFeature));
 // Lane hallident (ours): a group's bank and vault, the hall's shared hopper, the crest and the ID card (stage 3, off by default).

@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.113.0",
+      "date": "2026-12-17",
+      "lines": [
+        "Ur's calendar converts dates both ways, shows your Ur-day, and celebrates Ur's New Year.",
+        "The Finder searches your pack, bags, and every room at home from one window.",
+        "Your player card is now a dressing room with your Glitch inside, and Home lists places in rows.",
+        "Group Hall Bulletin Boards add Member Motions and Votes with permanent decision records.",
+        "Decorate Foreground, dropped item lean/flip, Bog Open Loft, Gift Box Magic Rock overflow, and 30+ fixes."
+      ]
+    },
+    {
       "version": "v0.112.0",
       "date": "2026-12-16",
       "lines": [
