@@ -41,7 +41,7 @@ import {
 } from '../public/js/machine-art.js?v=84078275';
 import { MACHINE_IDS } from '../public/js/machines.js?v=a97e0876';
 import { MACHINE_EXTRA_WAIT_MS, machineTank, tankFuel } from '../public/js/machine-rooms.js?v=8df2d715';
-import { craftRecipe, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=64e93903';
+import { craftRecipe, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=657887a1';
 import { platformsScreen } from '../public/js/street-model.js?v=dd61bc83';
 import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=3e2c0557';
 import { machineArtFeature } from '../public/js/features/machine-art-feature.js?v=25386802';

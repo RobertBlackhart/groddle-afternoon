@@ -30,9 +30,9 @@ import {
   akVerbReaction,
   createAkState,
 } from '../public/js/skillquest-ak.js?v=397a9d19';
-import { listAnimalFeedOptions } from '../public/js/animals.js?v=5e106686';
+import { listAnimalFeedOptions } from '../public/js/animals.js?v=8512ac34';
 import { populationForStreet } from '../public/js/street-ecology.js?v=64ac674a';
-import { newxpFeature } from '../public/js/features/newxp-feature.js?v=3d88a464';
+import { newxpFeature } from '../public/js/features/newxp-feature.js?v=ee682bc5';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { houseFloorStreet, readHomeStreet, sharedHomeStreet, summonHomePlace } from '../public/js/neighbours-mp.js?v=a0b1f0db';
+import { houseFloorStreet, readHomeStreet, sharedHomeStreet, summonHomePlace } from '../public/js/neighbours-mp.js?v=fd4ae58e';
 
 const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../public/js/features/neighbours-mp-feature.js'), 'utf8');
 

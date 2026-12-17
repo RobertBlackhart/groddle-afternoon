@@ -38,10 +38,10 @@
 
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=6d59d6aa';
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=222eac99';
-import { gameNow, getGameDayKey } from '../game-day.js?v=1da69ef4';
+import { gameNow, getGameDayKey } from '../game-day.js?v=81cf01a3';
 import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=8db95ac1';
 import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=8db95ac1';
-import { setSeasonalRecipeCheck } from '../making.js?v=64e93903';
+import { setSeasonalRecipeCheck } from '../making.js?v=657887a1';
 import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=a93cc3f0';
 import { cardAwaitsWords } from '../copy-tags.js?v=65211884';
 import {
@@ -110,13 +110,13 @@ import { landingY, nearestSurfaceY } from '../walk-surface.js?v=141122f4';
 import { isStandable } from '../street-model.js?v=dd61bc83';
 import { indoorReason } from '../indoors.js?v=e4b274ba';
 import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBandCounts, wrapParticle } from '../world-particles.js?v=fe800e0e';
-import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=9eb7d918';
+import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=d1de1c7b';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { emblemCostFor } from '../shrines.js?v=251d4e72';
+import { emblemCostFor } from '../shrines.js?v=23c7e680';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=593979c4';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=e6c257ae';
-import { payDrop } from './drops-feature.js?v=f3677e33';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=aae1392e';
+import { payDrop } from './drops-feature.js?v=769526c5';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=4d217dd2';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {

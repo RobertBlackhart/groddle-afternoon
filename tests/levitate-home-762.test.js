@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=c76f9a77';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=806fd12e';
 import { createInventory } from '../public/js/inventory.js?v=222eac99';
 import { createToolConditionState } from '../public/js/tools.js?v=a93cc3f0';
 

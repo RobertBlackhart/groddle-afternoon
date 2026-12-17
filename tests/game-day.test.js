@@ -27,7 +27,7 @@ import {
   applyNewDayRefill,
   formatGameDayLabel,
   msUntilNewDay,
-} from '../public/js/game-day.js?v=1da69ef4';
+} from '../public/js/game-day.js?v=81cf01a3';
 
 const store = new Map();
 globalThis.localStorage = {
@@ -169,6 +169,46 @@ describe('official Glitch Dametime', () => {
     assert.equal(pc.mood, 100);
     assert.equal(result.energyGained, 88);
     assert.equal(result.moodGained, 60);
+  });
+
+  it('acknowledges a new day once in memory when solo saves are frozen or storage throws (no 5s new-day loop)', async () => {
+    const { freezeSoloSaves, thawSoloSaves } = await import('../public/js/save-store.js?v=a4851e66');
+    const oldDay = GAME_EPOCH_MS + 10 * GAME_DAY_MS;
+    const today = GAME_EPOCH_MS + 12 * GAME_DAY_MS + GAME_HOUR_MS;
+    const tomorrow = GAME_EPOCH_MS + 13 * GAME_DAY_MS + GAME_HOUR_MS;
+    setLastNewDayTs(oldDay);
+    const storedKeyBefore = localStorage.getItem('groddle_last_new_day_key');
+    freezeSoloSaves();
+    try {
+      assert.equal(shouldFireNewDay(today), true, 'fires once on crossing to today');
+      assert.equal(setLastNewDayTs(today), true);
+      assert.equal(localStorage.getItem('groddle_last_new_day_key'), storedKeyBefore, 'frozen localStorage stays untouched');
+      assert.equal(shouldFireNewDay(today + 5000), false, 'does not refire 5 seconds later');
+      assert.equal(shouldFireNewDay(tomorrow), true, 'still fires when the next day begins');
+    } finally {
+      thawSoloSaves();
+      resetGameDayClock();
+    }
+
+    // Also test throwing storage (e.g. Safari private mode / full quota).
+    const base = globalThis.localStorage;
+    base.setItem('groddle_last_new_day_key', getGameDayKey(oldDay));
+    base.setItem('groddle_last_new_day_ts', String(oldDay));
+    globalThis.localStorage = {
+      getItem: (k) => base.getItem(k),
+      setItem: () => { throw new Error('QuotaExceededError'); },
+      removeItem: () => { throw new Error('QuotaExceededError'); },
+      clear: () => {},
+    };
+    try {
+      assert.equal(shouldFireNewDay(today), true);
+      assert.equal(setLastNewDayTs(today), true);
+      assert.equal(shouldFireNewDay(today + 5000), false, 'no loop when storage.setItem throws');
+      assert.equal(shouldFireNewDay(tomorrow), true);
+    } finally {
+      globalThis.localStorage = base;
+      resetGameDayClock();
+    }
   });
 });
 

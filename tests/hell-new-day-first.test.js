@@ -8,8 +8,8 @@
 import { beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createHellState, croak, hellNewDay, shouldCroak } from '../public/js/hell.js?v=1a657b13';
-import { GAME_DAY_MS, getGameDayStartMs, newDayPending, setLastNewDayTs } from '../public/js/game-day.js?v=1da69ef4';
+import { createHellState, croak, hellNewDay, shouldCroak } from '../public/js/hell.js?v=734d747a';
+import { GAME_DAY_MS, getGameDayStartMs, newDayPending, setLastNewDayTs } from '../public/js/game-day.js?v=81cf01a3';
 
 const store = new Map();
 globalThis.localStorage = {

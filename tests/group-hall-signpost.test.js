@@ -28,7 +28,7 @@ import {
   setHallFeatures,
 } from '../public/js/group-hall-lot.js?v=de13fe0c';
 import { ARCHIMEDES_HALL } from '../public/js/group-hall-street.js?v=caa8ff41';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=b9ee17ca';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=be82273c';
 import { resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=0d8ad901';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

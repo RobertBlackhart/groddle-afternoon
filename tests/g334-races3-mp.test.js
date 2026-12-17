@@ -20,7 +20,7 @@ import { pendingQuestOffers } from '../public/js/quest-offers.js?v=6294aaf6';
 import { MP_RACE_QUESTS, MULTIPLAYER_QUESTS, offerableMultiplayerQuest } from '../public/js/quests-mp.js?v=e697cec3';
 import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=cbfa11f0';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
-import { HELL_LOCATION } from '../public/js/hell.js?v=1a657b13';
+import { HELL_LOCATION } from '../public/js/hell.js?v=734d747a';
 import { HOG_MP_COURSE } from '../public/js/hog-haul-mp.js?v=67f873fe';
 import { CROWNS_TICKET } from '../public/js/game-of-crowns.js?v=44ed32e6';
 import { economyCredits } from '../tools/build-economy.mjs';

@@ -62,14 +62,14 @@ import {
   ensureAnimalState,
   listAnimalFeedOptions,
   feedAnimal,
-} from './js/animals.js?v=5e106686';
+} from './js/animals.js?v=8512ac34';
 import {
   quoteAnimalKinship,
   ANIMAL_KINSHIP_CLICK_REFUSALS,
   performAnimalKinship,
   highestAnimalKinshipRank,
 } from './js/animal-kinship.js?v=c8f1eb93';
-import { MUSICBLOCK_CATALOG } from './js/musicblocks.js?v=48e792be';
+import { MUSICBLOCK_CATALOG } from './js/musicblocks.js?v=b3089b11';
 import { nextDialogue, formatSpokenLine } from './js/dialogue.js?v=fcfed1af';
 import {
   ensureWoodTreeState,
@@ -87,12 +87,12 @@ import {
   namingVerbs,
   queuePlops,
   startIncubation,
-} from './js/animal-husbandry.js?v=9ac6c5dc';
+} from './js/animal-husbandry.js?v=32b98d10';
 import { loseEnergy, metabolicGain, moodMax } from './js/metabolics.js?v=48f784bf';
 import { SET_FREE, setFreeVerbState } from './js/animal-set-free.js?v=6fcd8355';
 import { BUTTER_UP, SING_TO, butterUpVerbState, butterUpChicken, singToVerbState, singToButterfly } from './js/animal-flattery.js?v=fbaa1018';
 import { levelInfoForXp } from './js/progression.js?v=05ff0260';
-import { getGameDayKey } from './js/game-day.js?v=1da69ef4';
+import { getGameDayKey } from './js/game-day.js?v=81cf01a3';
 import { PACK_COPY, isElementClass } from './js/pack-slots.js?v=47306c63';
 import { hasPouch } from './js/elemental-pouch.js?v=0cf896df';
 import { ITEM_CATALOG, countItem } from './js/inventory.js?v=222eac99';

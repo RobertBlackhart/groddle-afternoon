@@ -179,7 +179,7 @@ import { upgradeSource } from '../sprite-hires.js?v=b4e0fc73';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=6fff2c54';
 import { HOME_MACHINE } from '../home-ticket.js?v=c04da5cf';
-import { createAnimalState } from '../animals.js?v=5e106686';
+import { createAnimalState } from '../animals.js?v=8512ac34';
 import {
   AK_ANIMALS,
   AK_BUBBLE,

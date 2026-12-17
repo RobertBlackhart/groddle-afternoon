@@ -29,8 +29,8 @@ import {
   COLD_COMFORT,
   COLD_COMFORT_LEAVE_TEXT,
 } from '../public/js/quest-offers.js?v=6294aaf6';
-import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=f70b43d3';
-import { createPlot, performPlotVerb } from '../public/js/patches.js?v=d4f7b409';
+import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=1d6144e1';
+import { createPlot, performPlotVerb } from '../public/js/patches.js?v=74bbad2e';
 import { createToolConditionState } from '../public/js/tools.js?v=a93cc3f0';
 import { performEmotionalBearAction, createEmotionalBearState } from '../public/js/emotional-bear.js?v=982d25a0';
 import {

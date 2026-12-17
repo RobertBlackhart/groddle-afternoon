@@ -39,10 +39,10 @@ import {
   runAt,
   runFromServer,
   youLine,
-} from '../public/js/feats-mp.js?v=424188b5';
-import { FEAT_BY_ID, WIRED_FEATS, vogTextFor } from '../public/js/solo-feats.js?v=4d5af944';
-import { GAME_DAY_MS, GAME_EPOCH_MS } from '../public/js/game-day.js?v=1da69ef4';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=69a38767';
+} from '../public/js/feats-mp.js?v=af539f2d';
+import { FEAT_BY_ID, WIRED_FEATS, vogTextFor } from '../public/js/solo-feats.js?v=c3d737b7';
+import { GAME_DAY_MS, GAME_EPOCH_MS } from '../public/js/game-day.js?v=81cf01a3';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=253403c6';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(import.meta.dirname, '..');

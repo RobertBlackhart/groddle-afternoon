@@ -33,11 +33,11 @@ import {
   streetGardenBoxes,
   streetReservedSpots,
 } from '../public/js/street-ecology.js?v=64ac674a';
-import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=aae1392e';
+import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=4d217dd2';
 import { JELLISAC_SPOTS, PEAT_SPOTS } from '../public/js/node-spots-data.js?v=97d4281c';
 import { bedKind, createGarden, fitGardenToBed, plantPlot } from '../public/js/garden.js?v=8db95ac1';
 import { bedKey, parsePlotId } from '../public/js/shared-gardens.js?v=d93df96c';
-import { normalizeGardenSnapshot } from '../public/js/player-save.js?v=9e2f5bb5';
+import { normalizeGardenSnapshot } from '../public/js/player-save.js?v=b2af3f96';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

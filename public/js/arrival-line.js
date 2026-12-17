@@ -5,7 +5,7 @@
  * (glitch-client LoadingLocationView.as 137, 143); the remake has always written "A new afternoon begins on
  * <street>", whatever the hour or place. PURE.
  */
-import { dametimeParts } from './game-day.js?v=1da69ef4';
+import { dametimeParts } from './game-day.js?v=81cf01a3';
 import { isApartmentStreet } from './quarter.js?v=5a352176';
 import { HOME_STREET_TSID } from './homes.js?v=2b1db9f5';
 

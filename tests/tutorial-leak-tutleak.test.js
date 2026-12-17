@@ -42,11 +42,11 @@ import {
   tutorialHoldLine,
   tutorialPlace,
 } from '../public/js/newxp.js?v=b4b98250';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=3d88a464';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=ee682bc5';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
-import { FEATURES } from '../public/js/features/index.js?v=45a9747b';
+import { FEATURES } from '../public/js/features/index.js?v=c91b1396';
 import { TripHeld, tripWithRetry } from '../public/js/street-trip.js?v=4ec34cee';
-import { canCroak } from '../public/js/hell.js?v=1a657b13';
+import { canCroak } from '../public/js/hell.js?v=734d747a';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

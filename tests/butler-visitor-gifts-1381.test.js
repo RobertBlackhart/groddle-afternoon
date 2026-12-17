@@ -18,9 +18,9 @@ import {
   pluralize,
   setGift,
   visitorGiftsReport,
-} from '../public/js/butler.js?v=3c7aed47';
-import { butlerApi, butlerFeature } from '../public/js/features/butler-feature.js?v=1cef4917';
-import { applyButlerStock } from '../public/js/neighbours-mp.js?v=a0b1f0db';
+} from '../public/js/butler.js?v=33d80f22';
+import { butlerApi, butlerFeature } from '../public/js/features/butler-feature.js?v=65c155f6';
+import { applyButlerStock } from '../public/js/neighbours-mp.js?v=fd4ae58e';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

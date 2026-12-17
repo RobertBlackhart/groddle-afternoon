@@ -27,7 +27,7 @@
  * the site's option groddle_hall_goals, a solo page's &hallgoals=1 or ?halldemo= (js/hall-demo.js).
  */
 
-import { GAME_DAY_MS, GAME_EPOCH_MS, GAME_YEAR_MS } from './game-day.js?v=1da69ef4';
+import { GAME_DAY_MS, GAME_EPOCH_MS, GAME_YEAR_MS } from './game-day.js?v=81cf01a3';
 import { GIANT_NAMES } from './giant-names.js?v=0e295891';
 import { hallFeatures } from './group-hall-lot.js?v=de13fe0c';
 

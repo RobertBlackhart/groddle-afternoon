@@ -198,20 +198,39 @@ export function daylightState(now = serverClockNow()) {
   return { phase, hour, color, cssColor: `rgb(${color.join(' ')})`, opacity, parts: p };
 }
 
+// In-memory acknowledgement fallback when saveStore refuses writes (e.g. soloFrozen after
+// holdSaves('newer'/'unreadable'), Safari private mode, or full localStorage quota): keeps
+// maybeNewDay() from firing every 5 seconds while leaving the frozen storage untouched.
+let unpersistedKey = '';
+let unpersistedTs = 0;
+let unpersistedRawKey = null;
+let unpersistedRawTs = null;
+
+function clearUnpersisted() {
+  unpersistedKey = '';
+  unpersistedTs = 0;
+  unpersistedRawKey = null;
+  unpersistedRawTs = null;
+}
+
 export function getLastNewDayTs() {
   try {
-    const value = Number(saveStore.get(STORAGE_KEY) || 0);
+    const raw = saveStore.get(STORAGE_KEY);
+    if (unpersistedTs && raw === unpersistedRawTs) return unpersistedTs;
+    const value = Number(raw || 0);
     return Number.isFinite(value) ? value : 0;
   } catch {
-    return 0;
+    return unpersistedTs || 0;
   }
 }
 
 export function getLastNewDayKey() {
   try {
-    return saveStore.get(DAY_KEY_STORAGE_KEY) || '';
+    const raw = saveStore.get(DAY_KEY_STORAGE_KEY) || '';
+    if (unpersistedKey && raw === unpersistedRawKey) return unpersistedKey;
+    return raw;
   } catch {
-    return '';
+    return unpersistedKey || '';
   }
 }
 
@@ -220,24 +239,44 @@ export function getLastNewDayKey() {
  * H3: refuses to overwrite a newer stored day key/timestamp unless `allowBackward === true`.
  */
 export function setLastNewDayTs(ts = serverClockNow(), { allowBackward = false } = {}) {
+  const nextKey = getGameDayKey(ts);
+  if (!allowBackward) {
+    const prevKey = getLastNewDayKey();
+    if (prevKey && compareGameDayKeys(nextKey, prevKey) < 0) return false;
+    const prevTs = getLastNewDayTs();
+    if (!prevKey && prevTs && ts < prevTs) return false;
+  }
+  let wrote = false;
   try {
-    const nextKey = getGameDayKey(ts);
-    if (!allowBackward) {
-      const prevKey = getLastNewDayKey();
-      if (prevKey && compareGameDayKeys(nextKey, prevKey) < 0) return false;
-      const prevTs = getLastNewDayTs();
-      if (!prevKey && prevTs && ts < prevTs) return false;
-    }
     saveStore.set(STORAGE_KEY, String(ts));
     saveStore.set(DAY_KEY_STORAGE_KEY, nextKey);
-    return true;
+    wrote = saveStore.get(DAY_KEY_STORAGE_KEY) === nextKey;
   } catch {
-    /* private mode */
-    return false;
+    /* private mode / quota */
+    wrote = false;
   }
+  if (wrote) {
+    clearUnpersisted();
+    return true;
+  }
+  let rawKey = '';
+  let rawTs = null;
+  try {
+    rawKey = saveStore.get(DAY_KEY_STORAGE_KEY) || '';
+    rawTs = saveStore.get(STORAGE_KEY);
+  } catch {
+    rawKey = '';
+    rawTs = null;
+  }
+  unpersistedKey = nextKey;
+  unpersistedTs = ts;
+  unpersistedRawKey = rawKey;
+  unpersistedRawTs = rawTs;
+  return true;
 }
 
 export function resetGameDayClock() {
+  clearUnpersisted();
   try {
     saveStore.remove(STORAGE_KEY);
     saveStore.remove(DAY_KEY_STORAGE_KEY);

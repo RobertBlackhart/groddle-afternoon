@@ -12,7 +12,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import * as M from '../public/js/making.js?v=64e93903';
+import * as M from '../public/js/making.js?v=657887a1';
 import { createInventory } from '../public/js/inventory.js?v=222eac99';
 import { jobFuel, makeFuelView, tankOf } from '../public/js/home-machines.js?v=7aa03d0b';
 import { machineTank, tankFuel } from '../public/js/machine-rooms.js?v=8df2d715';

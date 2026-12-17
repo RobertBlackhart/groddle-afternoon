@@ -38,7 +38,7 @@
 import { activeSeasons, parseSeasonDate, seasonYearKey } from '../seasons.js?v=400c1b61';
 import { addItem, ensureItem } from '../inventory.js?v=222eac99';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
-import { getGameDayKey } from '../game-day.js?v=1da69ef4';
+import { getGameDayKey } from '../game-day.js?v=81cf01a3';
 import { saveStore, savedThrough } from '../save-store.js?v=a4851e66';
 import { KEEPSAKE_ITEM, STRING_CLASS, STRING_ITEM } from '../glitchmas-keepsake.js?v=d540a171';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=141122f4';
@@ -47,7 +47,7 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=9e428fa4';
 import { textureFromUrl } from '../textures.js?v=06e21c1e';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
-import { projectApi } from './street-jobs-feature.js?v=b9ee17ca';
+import { projectApi } from './street-jobs-feature.js?v=be82273c';
 import { fireworksUnder, viewport } from './spirit-loneliness-feature.js?v=217bbd50';
 import {
   ART_FIT_W,
@@ -104,7 +104,7 @@ import {
   normalizeLighters,
   treeLookText,
   treeYear,
-} from '../glitchmas-tree.js?v=30c310b4';
+} from '../glitchmas-tree.js?v=2870aa29';
 
 export const GLITCHMAS_TREE_ID = 'glitchmas-tree';
 const STAGE_NAMES = ['site', 'pine', 'trimmed', 'lit'];

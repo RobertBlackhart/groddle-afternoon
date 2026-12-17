@@ -12,12 +12,12 @@ import { describe, it, afterEach } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HELD_MAX, createSoloFeatState, holdFeatNotice, incrementFeat, normalizeSoloFeatState, vogTextFor } from '../public/js/solo-feats.js?v=4d5af944';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=69a38767';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=3d88a464';
+import { HELD_MAX, createSoloFeatState, holdFeatNotice, incrementFeat, normalizeSoloFeatState, vogTextFor } from '../public/js/solo-feats.js?v=c3d737b7';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=253403c6';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=ee682bc5';
 import { normalizeNewxpSave } from '../public/js/newxp.js?v=b4b98250';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
-import { FEATURES } from '../public/js/features/index.js?v=45a9747b';
+import { FEATURES } from '../public/js/features/index.js?v=c91b1396';
 
 const ROOT = join(import.meta.dirname, '..');
 const host = createFeatureHost(FEATURES);
