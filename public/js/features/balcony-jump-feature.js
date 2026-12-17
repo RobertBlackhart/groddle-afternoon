@@ -32,10 +32,12 @@ import {
   BALCONY_SAFE,
   fallenOffBalcony,
   jumpLanding,
+  landingDecoNames,
   towerOfFloor,
   towerStreetExit,
-} from '../balcony-jump.js?v=c68cde87';
+} from '../balcony-jump.js?v=cf558864';
 import { loadStreetData, STREET_INDEX } from '../street-loader.js?v=058d1dc0';
+import { textureFromUrl } from '../textures.js?v=df50f621';
 import { roofJumpStep } from '../rooftop.js?v=b2264ed0';
 
 /** The hand-over under way (the lobby read, the gate asked): { at }. */
@@ -48,6 +50,23 @@ const exits = new Map();
 const reading = new Set();
 /** Destination streets prefetched while standing on the apartment balcony (#1344). */
 const prefetched = new Set();
+const DECO_DIR = 'assets/decos/groddle/';
+
+/** Warm the landing street JSON and the visible decos around the drop zone (tower exterior, ground). */
+function prefetchLandingStreet(landing) {
+  const tsid = landing?.tsid;
+  if (!tsid || prefetched.has(tsid)) return;
+  prefetched.add(tsid);
+  loadStreetData(tsid)
+    .then((street) => {
+      if (typeof globalThis.PIXI === 'undefined') return;
+      for (const name of landingDecoNames(street, landing)) {
+        const url = name.endsWith('.svg') ? `${DECO_DIR}${name}` : `${DECO_DIR}${name}.png`;
+        textureFromUrl(url);
+      }
+    })
+    .catch(() => prefetched.delete(tsid));
+}
 /** The first fall found (saved): the quiet line once. */
 let found = false;
 /** The first jump off a roof (saved): its quiet line once. */
@@ -179,17 +198,13 @@ export const balconyJumpFeature = {
         reading.add(tower.id);
         landingFor(hall)
           .then((land) => {
-            if (land?.tsid && !prefetched.has(land.tsid)) {
-              prefetched.add(land.tsid);
-              loadStreetData(land.tsid).catch(() => prefetched.delete(land.tsid));
-            }
+            if (land?.tsid) prefetchLandingStreet(land);
           })
           .finally(() => reading.delete(tower.id));
       } else if (tower && exits.has(tower.id)) {
-        const dest = exits.get(tower.id)?.tsid;
-        if (dest && !prefetched.has(dest)) {
-          prefetched.add(dest);
-          loadStreetData(dest).catch(() => prefetched.delete(dest));
+        const exit = exits.get(tower.id);
+        if (exit?.tsid && !prefetched.has(exit.tsid)) {
+          prefetchLandingStreet(jumpLanding({ ...exit, label: exit.label || streetLabel(exit.tsid) }));
         }
       }
       // QA: &balconyjumpdemo=1 stands you on the ledge's outer end and steps you off it.

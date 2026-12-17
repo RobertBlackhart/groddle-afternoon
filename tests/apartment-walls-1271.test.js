@@ -41,8 +41,8 @@ const { applyStreetIndex } = await import('../public/js/street-loader.js?v=058d1
 const { barriersScreen } = await import('../public/js/street-model.js?v=dd61bc83');
 const { TREEHOUSE } = await import('../public/js/treehouse.js?v=75e83d82');
 const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=1e864828');
-const jump = await import('../public/js/balcony-jump.js?v=c68cde87');
-const { balconyJumpFeature, _balconyJumpState, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=1031c1ee');
+const jump = await import('../public/js/balcony-jump.js?v=cf558864');
+const { balconyJumpFeature, _balconyJumpState, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=f1606ce8');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { BACKDROP_CAP_MS, pendingSources, revealStartCard, whenSceneDrawn } from '../public/js/start-backdrop.js?v=8510d51e';
+import { BACKDROP_CAP_MS, pendingSources, revealStartCard, whenSceneDrawn } from '../public/js/start-backdrop.js?v=e69844d6';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

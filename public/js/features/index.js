@@ -18,7 +18,7 @@ import { foxesFeature } from './foxes-feature.js?v=849d8d32';
 import { heliKittiesFeature } from './heli-kitties-feature.js?v=0d5b5f7b';
 import { homesFeature } from './homes-feature.js?v=1f83b423';
 import { rookAttackFeature } from './rook-attack-feature.js?v=1386f4bf';
-import { streetFurnitureFeature } from './street-furniture-feature.js?v=8d800dad';
+import { streetFurnitureFeature } from './street-furniture-feature.js?v=3cb30794';
 import { doorsFeature } from './doors-feature.js?v=e5a8e5f5';
 import { locationEventsFeature } from './location-events-feature.js?v=f8c9e427';
 import { puzzlesFeature } from './puzzles-feature.js?v=5a772459';
@@ -109,7 +109,7 @@ import { koulatoJarsFeature } from './koulato-jars-feature.js?v=48886c85'; FEATU
 // #927: a street script's trade with the player (Unnu Slight's dragon eats 80 Broccoli for a Ruby).
 import { streetRewardsFeature } from './street-rewards-feature.js?v=0cb91277'; FEATURES.push(streetRewardsFeature);
 import { rebuiltRoomsFeature } from './rebuilt-rooms-feature.js?v=e5faa564'; FEATURES.push(rebuiltRoomsFeature);
-import { quarterFeature } from './quarter-feature.js?v=87a8051b'; FEATURES.push(quarterFeature);
+import { quarterFeature } from './quarter-feature.js?v=1ef4d264'; FEATURES.push(quarterFeature);
 import { treehouseFeature } from './treehouse-feature.js?v=895ed700'; FEATURES.push(treehouseFeature);
 // Lane treehome1206: the Groddle Gazette, today's copy on one street, needed to buy a treehouse.
 import { gazetteFeature } from './gazette-feature.js?v=a49a2e2b'; FEATURES.push(gazetteFeature);
@@ -131,7 +131,7 @@ import { snoConesFeature } from './sno-cones-feature.js?v=383b4578'; FEATURES.pu
 import { bureaucraticHallsFeature } from './bureaucratic-halls-feature.js?v=8f6ebc38'; FEATURES.push(bureaucraticHallsFeature);
 import { potionsFeature } from './potions-feature.js?v=ca8522d0'; FEATURES.push(potionsFeature);
 import { purpleJourneyFeature } from './purple-journey-feature.js?v=5a233882'; FEATURES.push(purpleJourneyFeature);
-import { smallItemsFeature } from './small-items-feature.js?v=32480fd1'; FEATURES.push(smallItemsFeature);
+import { smallItemsFeature } from './small-items-feature.js?v=97831583'; FEATURES.push(smallItemsFeature);
 import { crabsFeature } from './crabs-feature.js?v=d9e29bbb'; FEATURES.push(crabsFeature);
 // G1245 (#661, ours): the Vine Radio on a home street, its Choose music sheet and its music.
 import { radioFeature } from './vine-radio-feature.js?v=16045b4a'; FEATURES.push(radioFeature);
@@ -167,26 +167,26 @@ import { ledgerFeature } from './ledger-feature.js?v=fb64ae9e'; FEATURES.push(le
 import { vendorFinderFeature } from './vendor-finder-feature.js?v=12e45d01'; FEATURES.push(vendorFinderFeature);
 import { buddiesFeature } from './buddies-feature.js?v=2a670a5b'; FEATURES.push(buddiesFeature);
 import { profilesFeature } from './profiles-feature.js?v=0d70fddd'; FEATURES.push(profilesFeature);
-import { neighboursMpFeature } from './neighbours-mp-feature.js?v=89dc35c3'; FEATURES.push(neighboursMpFeature);
+import { neighboursMpFeature } from './neighbours-mp-feature.js?v=a436a575'; FEATURES.push(neighboursMpFeature);
 import { questsMpFeature } from './quests-mp-feature.js?v=81704a15'; FEATURES.push(questsMpFeature);
 import { peatQuestMpFeature } from './peat-quest-mp-feature.js?v=a99df76b'; FEATURES.push(peatQuestMpFeature);
 import { groupsFeature } from './groups-feature.js?v=de291406'; FEATURES.push(groupsFeature);
-import { giftsFeature } from './gifts-feature.js?v=9910f750'; FEATURES.push(giftsFeature);
-import { auctionsFeature } from './auctions-feature.js?v=600dddfc'; FEATURES.push(auctionsFeature);
+import { giftsFeature } from './gifts-feature.js?v=c568869f'; FEATURES.push(giftsFeature);
+import { auctionsFeature } from './auctions-feature.js?v=9f6b7950'; FEATURES.push(auctionsFeature);
 import { playerMailFeature } from './player-mail-feature.js?v=06171bdd'; FEATURES.push(playerMailFeature);
 import { followMpFeature } from './follow-mp-feature.js?v=ae647093'; FEATURES.push(followMpFeature);
 import { summonMpFeature } from './summon-mp-feature.js?v=57a965a0'; FEATURES.push(summonMpFeature);
-import { greetersFeature } from './greeters-feature.js?v=df44e14d'; FEATURES.push(greetersFeature);
+import { greetersFeature } from './greeters-feature.js?v=b53c30c4'; FEATURES.push(greetersFeature);
 import { hogHaulMpFeature } from './hog-haul-mp-feature.js?v=0503f2cc'; FEATURES.push(hogHaulMpFeature);
 import { dropsMpFeature } from './drops-mp-feature.js?v=e8914d78'; FEATURES.push(dropsMpFeature);
 import { gravesMpFeature } from './graves-mp-feature.js?v=6f5e2c40'; FEATURES.push(gravesMpFeature);
 import { doorKeysFeature } from './door-keys-feature.js?v=7f5bcb87'; FEATURES.push(doorKeysFeature);
 import { spiceStacksFeature } from './spice-stacks-feature.js?v=f74707d0'; FEATURES.push(spiceStacksFeature);
-import { boardsMpFeature } from './boards-mp-feature.js?v=423dc808'; FEATURES.push(boardsMpFeature);
+import { boardsMpFeature } from './boards-mp-feature.js?v=89cf49a0'; FEATURES.push(boardsMpFeature);
 import { bugReportFeature } from './bug-report-feature.js?v=0473e6ba'; FEATURES.push(bugReportFeature);
 import { playerVerbsMpFeature } from './player-verbs-mp-feature.js?v=cc0e3ff1'; FEATURES.push(playerVerbsMpFeature);
 import { snapsFeature } from './snaps-feature.js?v=35c93043'; FEATURES.push(snapsFeature);
-import { homeStreetMpFeature } from './home-street-mp-feature.js?v=b4d6c888'; FEATURES.push(homeStreetMpFeature);
+import { homeStreetMpFeature } from './home-street-mp-feature.js?v=be14c2fa'; FEATURES.push(homeStreetMpFeature);
 import { swoonerfliesFeature } from './swoonerflies-feature.js?v=42ba8f77'; FEATURES.push(swoonerfliesFeature);
 import { homePoolMpFeature } from './home-pool-mp-feature.js?v=eda3419c'; FEATURES.push(homePoolMpFeature);
 import { yardVerbsMpFeature } from './yard-verbs-mp-feature.js?v=544af9c5'; FEATURES.push(yardVerbsMpFeature);
@@ -242,9 +242,9 @@ import { hallGatedFeature } from '../group-hall-lot.js?v=69600f67';
 // Lane hallsocial1203: a group hall's room to decorate together, its cabinet, its members' shop, the open house and Go to my hall (ours).
 import { groupHallSocialFeature } from './group-hall-social-feature.js?v=7b7455a3'; FEATURES.push(hallGatedFeature(groupHallSocialFeature));
 // Lane hallbooks1203 (ours): Books bound from notes, and a Group Hall's Bookcase and charter wall.
-import { hallBooksFeature } from './hall-books-feature.js?v=6aaff8e3'; FEATURES.push(hallGatedFeature(hallBooksFeature));
+import { hallBooksFeature } from './hall-books-feature.js?v=3fd43d4e'; FEATURES.push(hallGatedFeature(hallBooksFeature));
 // Lane library408 (ours, I408): a Group Hall's Library: its Annex (or build stage) on the hall street and its reading room's bays.
-import { hallLibraryFeature } from './hall-library-feature.js?v=10ec39a7'; FEATURES.push(hallGatedFeature(hallLibraryFeature));
+import { hallLibraryFeature } from './hall-library-feature.js?v=a27862c3'; FEATURES.push(hallGatedFeature(hallLibraryFeature));
 // Lane hallgoals (ours): a group hall's weekly Giant's Request board and its mystery seed (off unless the goals are on too).
 import { hallGoalsFeature } from './hall-goals-feature.js?v=9714e2e4'; FEATURES.push(hallGatedFeature(hallGoalsFeature));
 // Lane hallident (ours): a group's bank and vault, the hall's shared hopper, the crest and the ID card (stage 3, off by default).
@@ -266,7 +266,7 @@ import { dailyHistoryFeature } from './daily-history-feature.js?v=a152892f'; FEA
 // Tend-verb bubbles (AIVManager.as): Feed, Pet, Water... over the animal or tree the mouse is on.
 import { tendBubblesFeature } from './tend-bubbles-feature.js?v=a2f906e6'; FEATURES.push(tendBubblesFeature);
 // #854: Jump off the balcony of an apartment, onto its tower's street (ours).
-import { balconyJumpFeature } from './balcony-jump-feature.js?v=1031c1ee'; FEATURES.push(balconyJumpFeature);
+import { balconyJumpFeature } from './balcony-jump-feature.js?v=f1606ce8'; FEATURES.push(balconyJumpFeature);
 // R64: Glitch's pickup rules for notes on a greeting street, the Cup of Water, the Faded Heart and the Conch.
 import { groundRulesFeature } from './ground-rules-feature.js?v=cfec7ba9'; FEATURES.push(groundRulesFeature);
 // #861: "You discover a useful new item!": the first of a class in the pack (items_added 602-629).

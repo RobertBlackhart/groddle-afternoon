@@ -34,6 +34,57 @@ export function pendingSources(roots, isSettled) {
 }
 
 /**
+ * Wait until every visible, unsettled image source under `roots` has loaded or failed,
+ * up to `capMs` (so a slow or offline image never stalls a scene change). Returns true
+ * when all sources settled before the cap, false if the cap expired.
+ * @param {{
+ *   roots: Array<any> | (() => Array<any>),
+ *   isSettled: (source: any) => boolean,
+ *   whenSettled: (source: any) => Promise<any>,
+ *   capMs?: number,
+ *   rounds?: number,
+ *   wait?: (ms: number) => Promise<any>,
+ * }} opts
+ */
+export async function waitForSceneTextures({
+  roots,
+  isSettled,
+  whenSettled,
+  capMs = BACKDROP_CAP_MS,
+  rounds = 4,
+  wait,
+} = {}) {
+  const pendingNow = () => pendingSources(typeof roots === 'function' ? roots() : roots, isSettled);
+  const first = pendingNow();
+  if (!first.size) return true;
+  let timer = null;
+  const sleep = wait || ((ms) => new Promise((resolve) => {
+    timer = setTimeout(resolve, ms);
+    timer?.unref?.();
+  }));
+  let done = false;
+  const settle = (async () => {
+    let batch = first;
+    for (let i = 0; i < rounds && batch.size && !done; i += 1) {
+      await Promise.allSettled([...batch].map((source) => Promise.resolve(whenSettled(source)).catch(() => {})));
+      if (done) break;
+      batch = pendingNow();
+    }
+    return batch.size === 0;
+  })();
+  try {
+    const outcome = await Promise.race([
+      settle.then((ok) => ({ ok })),
+      sleep(Math.max(0, Number(capMs) || 0)).then(() => ({ ok: false })),
+    ]);
+    return Boolean(outcome.ok);
+  } finally {
+    done = true;
+    if (timer != null) clearTimeout(timer);
+  }
+}
+
+/**
  * Resolves true once nothing under the roots is loading and `frames` frames have drawn since
  * (the frames cull the decos at the real camera and bake the blurred layers' tiles). Loads are
  * re-checked a few rounds: an arrival can bring more (a blurred layer re-parents its decos into

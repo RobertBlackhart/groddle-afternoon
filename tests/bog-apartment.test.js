@@ -72,7 +72,7 @@ const {
   resolveBogStyle,
   setActiveBogStyle,
 } = await import('../public/js/bog-apartment.js?v=6402a079');
-const { fallenOffBalcony, towerOfFloor, towerStreetExit } = await import('../public/js/balcony-jump.js?v=c68cde87');
+const { fallenOffBalcony, towerOfFloor, towerStreetExit } = await import('../public/js/balcony-jump.js?v=cf558864');
 const {
   BOG_CELLAR,
   BOG_CELLAR_BED,
@@ -104,7 +104,7 @@ const { drawArrangeGuides } = await import('../public/js/home-arrange-ui.js?v=8d
 const { HOUSE_FURNISHINGS, furnishingsFor, grantFurnishings } = await import('../public/js/old-house-storage.js?v=1960a643');
 const { findClimbWallNear, ladderTopDeck } = await import('../public/js/street-model.js?v=dd61bc83');
 const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=1f83b423');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=89dc35c3');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=a436a575');
 const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=9d238c4d');
 const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=420a5332');
 const { snapFrameFeature } = await import('../public/js/features/snap-frame-feature.js?v=7736d160');

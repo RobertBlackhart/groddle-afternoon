@@ -85,3 +85,42 @@ export function fallenOffBalcony(p) {
   if (isBogApartmentHere()) return false;
   return (p.x < APARTMENT.ledge[0][0] && p.y >= APARTMENT.air.handoffY) || apartmentBelowRoom(p);
 }
+
+/**
+ * Unique deco sprite names visible around a balcony-jump landing spot on `street`, sorted by visual
+ * area (middleground/foreground boosted) so the tower exterior and ground around the drop zone come
+ * first when preloaded while standing in the apartment. PURE.
+ * @param {any} street
+ * @param {{ spawnX: number, landY?: number }} landing
+ * @param {{ radius?: number, limit?: number }} [opts]
+ * @returns {string[]}
+ */
+export function landingDecoNames(street, landing, { radius = 1000, limit = 24 } = {}) {
+  if (!street || !Array.isArray(street.layers) || !landing || !Number.isFinite(landing.spawnX)) return [];
+  const left = Number(street.bounds?.l) || 0;
+  const right = Number(street.bounds?.r) || 0;
+  const streetW = Math.max(1, right - left);
+  const frac = Math.max(0, Math.min(1, landing.spawnX / streetW));
+  const scores = new Map();
+  for (const layer of street.layers) {
+    if (!Array.isArray(layer?.decos)) continue;
+    const isMg = layer.name === 'middleground';
+    const layerW = Math.max(1, Number(layer.w) || streetW);
+    const center = isMg ? landing.spawnX + left : frac * layerW;
+    const boost = isMg ? 2 : layer.name === 'middleplus' || layer.name === 'foreground' ? 1.5 : 1;
+    for (const d of layer.decos) {
+      const name = typeof d?.sprite === 'string' ? d.sprite : '';
+      if (!name) continue;
+      const x = Number(d.x) || 0;
+      const halfW = Math.max(0, Number(d.w) || 0) / 2;
+      if (x + halfW < center - radius || x - halfW > center + radius) continue;
+      const area = Math.max(60, Number(d.w) || 60) * Math.max(60, Number(d.h) || 60);
+      const score = area * boost;
+      if (score > (scores.get(name) || 0)) scores.set(name, score);
+    }
+  }
+  return [...scores.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, Math.max(0, Number(limit) || 0))
+    .map(([name]) => name);
+}

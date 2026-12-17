@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=b0a64764';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=ffd6ee66';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=702b07f0';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=b2f06b74';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=f5568675';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=9bf2e6cc';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1324,7 +1324,7 @@ import { forgetTexture, frameTexture, isFailed, isLoaded, loadKeptTexture, onFai
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=950c8816';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=34aa6132';
 import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=b19c4aeb';
-import { revealStartCard, whenSceneDrawn } from './js/start-backdrop.js?v=8510d51e';
+import { revealStartCard, waitForSceneTextures, whenSceneDrawn } from './js/start-backdrop.js?v=e69844d6';
 import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution } from './js/overlay-art.js?v=7194f908';
 import { setLazySheets } from './js/sprite-sheets.js?v=9f625894';
 import { HOME_MAIL_SOUND, createMailboxSprite, homeMailboxClip, homeMailSoundWanted, showMailboxClip } from './js/mailbox-art.js?v=b9e5a22b';
@@ -5718,6 +5718,15 @@ async function streetTripTo(tsid, opts = {}) {
   if (!useFx || !el) {
     const arrived = await load();
     opts.arrive?.(arrived);
+    if (arrived && bgLayer) {
+      bgLayer.updateParallax?.(-world.x, -world.y, VIEW_W, LOCATION_VIEW_H, VIEW_H, parallaxSnap(), parallaxLowestY(), parallaxReach());
+      await waitForSceneTextures({
+        roots: () => [bgLayer, streetFrontLayer],
+        isSettled: (s) => isLoaded(s) || isFailed(s),
+        whenSettled: whenLoaded,
+        capMs: 2500,
+      });
+    }
     return arrived;
   }
   // Loading card (G89): visits so far and the last one, read before this entry counts.
@@ -31605,6 +31614,14 @@ async function renderHomeScene(room = homeState.room || 'street', opts = {}) {
   if (app?.canvas) app.canvas.dataset.homeScene = room;
   updateHomeChrome();
   updateHud();
+  if (opts.inPlace !== true) {
+    await waitForSceneTextures({
+      roots: () => [bgLayer, entityLayer],
+      isSettled: (s) => isLoaded(s) || isFailed(s),
+      whenSettled: whenLoaded,
+      capMs: ARRIVE_ART_WAIT_MS,
+    });
+  }
   return currentStreet;
 }
 

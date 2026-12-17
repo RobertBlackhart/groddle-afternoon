@@ -113,6 +113,8 @@
 import { itemName } from '../item-names.js?v=ffd6ee66';
 import { createMinnAccount } from '../minn-account.js?v=d4646b1d';
 import { runStreetTransition } from '../screen-fx.js?v=074c03c2';
+import { waitForSceneTextures } from '../start-backdrop.js?v=e69844d6';
+import { isFailed, isLoaded, whenLoaded } from '../textures.js?v=df50f621';
 import { STREET_INDEX } from '../street-loader.js?v=058d1dc0';
 import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from '../inventory.js?v=222eac99';
 import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '../copy-picks.js?v=5bc57ae6';
@@ -692,7 +694,17 @@ function createSession(engine, client) {
         toHub: 'Homes',
         // `through`: a Quarter lot's front or an apartment door the visit came by (features/quarter-feature.js).
         pol: { type: polType, ownerName: visit.name, ...(customName ? { customName } : {}), ...(seen ? { visit: seen } : {}), ...(through ? { door: through } : {}) },
-        onMid: setup,
+        onMid: async () => {
+          setup();
+          if (scene?.background) {
+            await waitForSceneTextures({
+              roots: () => [scene.background],
+              isSettled: (s) => isLoaded(s) || isFailed(s),
+              whenSettled: whenLoaded,
+              capMs: 4000,
+            });
+          }
+        },
       });
     }
   }

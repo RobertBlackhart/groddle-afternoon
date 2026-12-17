@@ -88,8 +88,8 @@ const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter
 const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=56cbf420');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=dd61bc83');
 const { HAS_SERVER, serverPath } = await import('../tools/repos.mjs');
-const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=1031c1ee');
-const { BALCONY_JUMP } = await import('../public/js/balcony-jump.js?v=c68cde87');
+const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=f1606ce8');
+const { BALCONY_JUMP } = await import('../public/js/balcony-jump.js?v=cf558864');
 const { QUARTERS } = await import('../public/js/quarter.js?v=5a352176');
 
 const DOON = JSON.parse(readFileSync(join(root, 'public/assets/streets/GLIF37ASJFE1AVQ.json'), 'utf8'));

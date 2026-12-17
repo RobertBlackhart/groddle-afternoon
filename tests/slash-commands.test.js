@@ -19,11 +19,11 @@ import {
   unknownLine,
 } from '../public/js/slash-commands.js?v=b111bacb';
 import { slashCommandsFeature, slashContext } from '../public/js/features/slash-commands-feature.js?v=67b89ed5';
-import { smallItemsFeature } from '../public/js/features/small-items-feature.js?v=32480fd1';
+import { smallItemsFeature } from '../public/js/features/small-items-feature.js?v=97831583';
 import { towerApi } from '../public/js/features/home-tower-feature.js?v=a0ca1b0f';
 import { BUTLER_STRINGS } from '../public/js/butler.js?v=33d80f22';
 import { butlerFeature } from '../public/js/features/butler-feature.js?v=b6fd4770';
-import { FEATURES } from '../public/js/features/index.js?v=702b07f0';
+import { FEATURES } from '../public/js/features/index.js?v=b2f06b74';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { countItem } from '../public/js/inventory.js?v=222eac99';
 
