@@ -2867,13 +2867,98 @@
   "deployed": "2026-12-17"
  },
  "git": {
-  "commits": 7031,
+  "commits": 7044,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-17",
+    "kind": "fix",
+    "text": "Afternoon check fixes (#1469, #1471, #1467, #1470, Qurazy front occlusion, Lab Blueprints hint)"
+   },
+   {
+    "date": "2026-12-17",
+    "kind": "fix",
+    "text": "Track pinnedSlot so duplicate Energy/Brain/Quoin cards never steal the pin"
+   },
+   {
+    "date": "2026-12-17",
+    "kind": "improve",
+    "text": "Preload apartment and balcony-jump graphics and await scene textures"
+   },
+   {
+    "date": "2026-12-17",
+    "kind": "new",
+    "text": "Add live search to storage container Add an item picker"
+   },
+   {
+    "date": "2026-12-17",
+    "kind": "fix",
+    "text": "Fix IM and channel inline message edit Save blocked by dock capture-phase submit listeners"
+   },
+   {
+    "date": "2026-12-17",
+    "kind": "fix",
+    "text": "Fix hall voting crash and open-vote flag (#1465), Show recipes list (#1463), and owner signpost Edit button (#1462)"
+   },
+   {
+    "date": "2026-12-17",
+    "kind": "improve",
+    "text": "Warn before leaving incubating eggs and log lost eggs (#1408)"
+   },
+   {
+    "date": "2026-12-17",
+    "kind": "new",
+    "text": "Add IM/group safety report modal, categories, one-click report+block, and Safety Hold tests"
+   },
+   {
+    "date": "2026-12-17",
+    "kind": "improve",
+    "text": "Lower crab headphone bleed gain slightly (0.55 -> 0.38)"
+   },
+   {
+    "date": "2026-12-17",
+    "kind": "fix",
+    "text": "Import holdGain for crab headphone bleed and tune bleed gain above street ambience"
+   },
+   {
+    "date": "2026-12-17",
+    "kind": "improve",
+    "text": "Add subtle Musicblock headphone bleed while a crab listens on its CrabPod Headphones"
+   },
+   {
+    "date": "2026-12-17",
+    "kind": "improve",
+    "text": "Mark Artifacts playable (79/79), fix Large Petrified Rock 5% bonus Small Rock drop"
+   },
+   {
+    "date": "2026-12-17",
+    "kind": "fix",
+    "text": "Fix Library book unbind ownership (#1458), Musicblock/SWF harvest cap (#1408), whole-artifact museum donate (#1460), and add v0.113.0 What's New"
+   },
+   {
+    "date": "2026-12-17",
+    "kind": "fix",
+    "text": "Prevent 5-second new-day loop when solo saves are frozen or storage writes fail"
+   },
+   {
+    "date": "2026-12-17",
+    "kind": "fix",
+    "text": "Release prep: fix openVendorTileMenu Buy max (#1456), Climb Lab tokens, Lab travelGate, sharpScale, and Tier 1 gate tests"
+   },
    {
     "date": "2026-12-16",
     "kind": "new",
     "text": "Ur's calendar converts dates both ways, knows your Ur-day and greets Ur's New Year"
+   },
+   {
+    "date": "2026-12-16",
+    "kind": "new",
+    "text": "Build Group Hall Motions & Votes (#1454) and Gift Box Magic Rock overflow (#1456)"
+   },
+   {
+    "date": "2026-12-16",
+    "kind": "fix",
+    "text": "Fix Lab return (#1443), Encyclopedia self-hijack (#1446), Resource Finder counts & Bag Vendor filter (#1439/#1447/#1455), rock wear (#1450), Quiet Decor (#1448), Portrait Snap hover & Charter dedupe (#1453), Parsnip Seed order (#1451), Hall lamps (#1442), visitor yard verbs (#1449), and Cubimal frog/visited fixes (#1452)"
    },
    {
     "date": "2026-12-16",
@@ -2897,51 +2982,16 @@
    },
    {
     "date": "2026-12-16",
-    "kind": "fix",
-    "text": "Dec 16 afternoon batch: Lab Leave & teleports (#1421), Hall Back to world (#1418), Bog lanterns/walls (#1414), Library lights, Climb Lab stamina (#1419), mobile Camera Mode"
+    "kind": "improve",
+    "text": "Improve hub-map vendor & shrine icon grouping and street/GO avoidance across all 38 hubs (#1437)"
    },
    {
     "date": "2026-12-16",
     "kind": "fix",
-    "text": "Remove Upgrade Card Hide and harden client, Rube, QA params, Lab tier, and economy builder"
-   },
-   {
-    "date": "2026-12-16",
-    "kind": "fix",
-    "text": "Dec 16 batch: Gift Box pickup (#1412), Hall tree lights (#1409), mobile combobox (#1410), machine disassemble (#1408), Pixi guard (#1411)"
-   },
-   {
-    "date": "2026-12-16",
-    "kind": "fix",
-    "text": "Prevent Upgrade Card Hide exploit by marking cards hidden in place"
-   },
-   {
-    "date": "2026-12-16",
-    "kind": "fix",
-    "text": "Style Upgrade card Pin, Hide, and Hidden drawer buttons for Modern UI"
-   },
-   {
-    "date": "2026-12-16",
-    "kind": "fix",
-    "text": "Widen Your places modal for 6+ places and un-cram Open/Knock/Locked controls"
-   },
-   {
-    "date": "2026-12-16",
-    "kind": "new",
-    "text": "Prepare v0.112.0 What's new and Known gaps"
-   },
-   {
-    "date": "2026-12-15",
-    "kind": "fix",
-    "text": "Align bog apartment balcony ledge start (x=126) with drawn timber railing (#1324)"
-   },
-   {
-    "date": "2026-12-15",
-    "kind": "fix",
-    "text": "Route bog apartment ladder climber through floor hole foreground mask and fix quick-exit balcony jump (#1324)"
+    "text": "Fix garden harvest wear (#1429), Blockmaker & incubation sounds (#1430), Chats scroll (#1431), Hall 692/697 layout (#1432), Mucid Memes gaps (#1434), Hungover icon (#1435), visitor Tower label (#1436), and add sound index builder"
    }
   ]
  },
- "tests": 2543,
+ "tests": 2552,
  "generatedAt": "2026-12-17"
 }

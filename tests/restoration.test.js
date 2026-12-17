@@ -195,11 +195,20 @@ describe('every-change heatmap', () => {
 
   it('classifies Emoji-Log subjects and counts a split-out commit once', () => {
     assert.equal(commitKind('📦 NEW: x'), 'new');
+    assert.equal(commitKind('✨ NEW: x'), 'new');
     assert.equal(commitKind('👌 IMPROVE: x'), 'improve');
+    assert.equal(commitKind('✨ IMP: x'), 'improve');
+    assert.equal(commitKind('⚡ PERF: x'), 'improve');
     assert.equal(commitKind('🐛 FIX: x'), 'fix');
+    assert.equal(commitKind('Add live search to storage picker'), 'new');
+    assert.equal(commitKind('Fix IM inline edit save'), 'fix');
+    assert.equal(commitKind('Improve hub-map icon grouping'), 'improve');
+    assert.equal(commitKind('Add throwaway-DB tests for moderation'), 'other');
+    assert.equal(commitKind('Add &homeapt=bog preview param for Bog Apt'), 'other');
     assert.equal(commitKind('📖 DOC: x'), 'doc');
     assert.equal(commitKind('📖 DOCS: x'), 'doc');
     assert.equal(commitKind('🤖 TEST: x'), 'test');
+    assert.equal(commitKind('🧪 TEST: x'), 'test');
     assert.equal(commitKind('🚀 RELEASE: game v1.0.0'), 'other');
     assert.equal(commitKind('no prefix'), 'other');
     const a = dayActivity([

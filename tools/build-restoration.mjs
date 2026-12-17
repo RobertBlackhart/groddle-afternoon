@@ -247,12 +247,13 @@ function gitStats() {
     const recent = git(...RECENT_LOG_ARGS)
       .split('\n')
       .map((line) => line.split('\t'))
-      .filter(([, s]) => /^(📦 NEW|👌 IMPROVE|🐛 FIX):/u.test(s || '') && !heldBack(s))
-      .slice(0, 24)
       .map(([date, subject]) => {
-        const [, kind, text] = /^(📦 NEW|👌 IMPROVE|🐛 FIX):\s*(.*)$/u.exec(subject);
-        return { date, kind: { '📦 NEW': 'new', '👌 IMPROVE': 'improve', '🐛 FIX': 'fix' }[kind], text };
-      });
+        if (heldBack(subject)) return null;
+        const parsed = parseHistoryChange(subject);
+        return parsed ? { date, kind: parsed.kind, text: parsed.text } : null;
+      })
+      .filter(Boolean)
+      .slice(0, 24);
     return { commits, since: first, recent };
   } catch {
     return { commits: 0, since: '', recent: [] };
@@ -269,7 +270,6 @@ function gitStats() {
 export function historyLog({ refs = {}, playerNames = undefined } = {}) {
   try {
     const raw = execFileSync('git', ['log', '--format=%h%x1f%cs%x1f%aI%x1f%s%x1f%b%x1e'], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-    const kinds = { '📦 NEW': 'new', '👌 IMPROVE': 'improve', '🐛 FIX': 'fix' };
     const names = playerNames === undefined ? loadPlayerNames() : playerNames;
     const changes = [];
     // A hotfix's cherry-pick keeps the author time and subject of the commit on main: listed once,
@@ -277,8 +277,8 @@ export function historyLog({ refs = {}, playerNames = undefined } = {}) {
     const seen = new Set();
     for (const rec of raw.split('\x1e')) {
       const [hash, date, at, subject, body = ''] = rec.replace(/^\n+/, '').split('\x1f');
-      const m = /^(📦 NEW|👌 IMPROVE|🐛 FIX):\s*(.*)$/u.exec(subject || '');
-      if (!m) continue;
+      const parsed = parseHistoryChange(subject || '');
+      if (!parsed) continue;
       // Work held back from players behind a switch waits for its release (tools/release/held-back.json).
       if (heldBack(subject)) continue;
       const key = `${at}\x1f${subject}`;
@@ -286,7 +286,7 @@ export function historyLog({ refs = {}, playerNames = undefined } = {}) {
       seen.add(key);
       const details = body.split('\n').filter((l) => /^- /.test(l)).map((l) => l.slice(2).trim()).filter(Boolean);
       // No player names in a public file (tools/restoration/player-names.mjs: the private list).
-      changes.push(scrubChange({ hash, date, kind: kinds[m[1]], text: m[2].trim(), details }, names));
+      changes.push(scrubChange({ hash, date, kind: parsed.kind, text: parsed.text, details }, names));
     }
     return { since: changes.length ? changes[changes.length - 1].date : '', changes, activity: activityLog(refs) };
   } catch {
@@ -294,19 +294,37 @@ export function historyLog({ refs = {}, playerNames = undefined } = {}) {
   }
 }
 
-/** Emoji-Log subject prefix -> the heatmap's kinds; RELEASE, REMOVE, MERGE, CHORE and the rest are 'other'. */
-const COMMIT_KINDS = [
-  [/^📦 NEW:/u, 'new'],
-  [/^👌 IMPROVE:/u, 'improve'],
-  [/^🐛 FIX:/u, 'fix'],
-  [/^📖 DOCS?:/u, 'doc'],
-  [/^🤖 TESTS?:/u, 'test'],
-];
+/** Explicit non-player-facing prefixes and internal test/preview/release subjects. */
+const INTERNAL_COMMIT_RE = /^(?:🔧|🚀|🧹|🧪|🤖|📖|🔥|🗑️|🔀|Merge\b|Revert\b|Release v\d|Update \d+ Tier \d|Fix final Tier \d|Add throwaway-DB tests\b|Include \w+ in previewStreetBoot\b|Let .* preview links\b|Add .* preview (?:param|route)\b)/u;
+
+/**
+ * Parse a commit subject into a player-visible history change `{ kind: 'new'|'improve'|'fix', text }`,
+ * or null for internal/doc/test/release/other commits. Shared by historyLog, gitStats, and commitKind
+ * so the heatmap's per-day listed counts always equal history.changes.
+ */
+export function parseHistoryChange(subject = '') {
+  const s = String(subject || '').trim();
+  if (!s || INTERNAL_COMMIT_RE.test(s)) return null;
+  const emoji = /^(📦 NEW|✨ NEW|🔒 NEW|👌 IMPROVE|✨ IMP|✨ IMPROVE|⚡ PERF|💄 IMPROVE|🐛 FIX):\s*(.+)$/u.exec(s);
+  if (emoji) {
+    const tag = emoji[1];
+    const kind = tag.endsWith('NEW') ? 'new' : tag.endsWith('FIX') ? 'fix' : 'improve';
+    return { kind, text: emoji[2].trim() };
+  }
+  if (/^(?:Fix|Prevent|Guard|Pre-release(?: QA)? fixes:|Release prep: fix)\b/i.test(s)) return { kind: 'fix', text: s };
+  if (/^(?:Add|Build|Implement|Wire|Open)\b/i.test(s)) return { kind: 'new', text: s };
+  if (/^(?:Improve|Extend|Clarify|Polish|Render|Remove|Warn|Yield|Clamp|Show|Use|Dec \d+ morning calls)\b/i.test(s)) return { kind: 'improve', text: s };
+  return null;
+}
+
 export const ACTIVITY_KINDS = ['new', 'improve', 'fix', 'doc', 'test', 'other'];
 
 /** A commit subject's heatmap kind. */
 export function commitKind(subject = '') {
-  for (const [re, kind] of COMMIT_KINDS) if (re.test(subject)) return kind;
+  if (/^📖 DOCS?:/u.test(subject)) return 'doc';
+  if (/^(?:🤖|🧪) TESTS?:/u.test(subject)) return 'test';
+  const parsed = parseHistoryChange(subject);
+  if (parsed) return parsed.kind;
   return 'other';
 }
 

@@ -54,7 +54,7 @@ describe('the matcher (made-up names)', () => {
 
   it('the list lives outside the repo and is never written into it', () => {
     assert.ok(!PLAYER_NAMES_PATH.startsWith(ROOT + '/') || process.env.GRODDLE_PLAYER_NAMES, PLAYER_NAMES_PATH);
-    assert.match(read('tools/build-restoration.mjs'), /changes\.push\(scrubChange\(\{ hash, date, kind: kinds\[m\[1\]\], text: m\[2\]\.trim\(\), details \}, names\)\);/);
+    assert.match(read('tools/build-restoration.mjs'), /changes\.push\(scrubChange\(\{ hash, date, kind: parsed\.kind, text: parsed\.text, details \}, names\)\);/);
   });
 });
 
