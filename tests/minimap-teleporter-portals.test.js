@@ -15,12 +15,12 @@ import { join } from 'node:path';
 import { createStreetMinimap, doorLook, teleporterMarks } from '../public/js/ui/street-minimap.js?fresh=minimap-teleporter-portals';
 import { phoneSignRows, walkFromMap } from '../public/js/features/street-minimap-feature.js?fresh=minimap-teleporter-portals';
 import { hiddenFloorsFeature, mapShowsTeleporter, teleporterFloorGap, walkInTeleportersOn } from '../public/js/features/hidden-floors-feature.js?fresh=minimap-teleporter-portals';
-import { PLAIN_JUMP_APEX, TELEPORTERS } from '../public/js/hidden-floors.js?v=3fc2772d';
+import { PLAIN_JUMP_APEX, TELEPORTERS } from '../public/js/hidden-floors.js?v=51ab10a6';
 import { NARAKA_TELEPORTERS } from '../public/js/hell.js?v=280262b6';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { CAVE_PIT_TELEPORTERS } from '../public/js/cave-pit.js?v=85aad63f';
 import { SEAM_TELEPORTERS } from '../public/js/seam-teleporters.js?v=09d11340';
-import { WIRED_TELEPORTERS, AINT_THAT_DRY_TSID, CHITI_TIGA_TSID } from '../public/js/collision-teleporters.js?v=323c8309';
+import { WIRED_TELEPORTERS, AINT_THAT_DRY_TSID, CHITI_TIGA_TSID } from '../public/js/collision-teleporters.js?v=bc9c3d63';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

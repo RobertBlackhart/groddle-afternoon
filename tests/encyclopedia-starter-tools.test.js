@@ -12,7 +12,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { planHtml } from '../public/encyclopedia/planner-core.js?v=56b3b2f2';
 import { STARTER_TOOL_IDS } from '../public/js/making.js?v=de9968bf';
-import { starterGardenTools } from '../public/js/garden.js?v=901ae3a5';
+import { starterGardenTools } from '../public/js/garden.js?v=7081c7ac';
 import { starterMiningTools } from '../public/js/mining.js?v=312c5dea';
 
 const pub = join(import.meta.dirname, '..', 'public');

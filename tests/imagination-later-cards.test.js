@@ -7,7 +7,7 @@ import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=4a85e7fe';
+import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=97e742bd';
 import { isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
 import {
   BONUS_TOOL_CANDIDATES,

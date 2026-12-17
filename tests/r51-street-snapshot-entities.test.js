@@ -10,9 +10,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STREET_DRAWN, STREET_ENTITY_KINDS, markStreetEntity, streetEntityRows } from '../public/js/street-render.js?v=73c7c920';
+import { STREET_DRAWN, STREET_ENTITY_KINDS, markStreetEntity, streetEntityRows } from '../public/js/street-render.js?v=8268b685';
 import { doorArt } from '../public/js/door-view.js?v=94860a13';
-import { snapshotEntities, streetEntities } from '../public/js/features/street-minimap-feature.js?v=4c46d2a3';
+import { snapshotEntities, streetEntities } from '../public/js/features/street-minimap-feature.js?v=e121752c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -34,9 +34,9 @@ function layerWith(children) {
 const streetView = () => node({ parallaxLayers: [], street: {} });
 
 describe('R51: the street renderer lists everything a street draws', () => {
-  it('the view draws its layers, decos and signposts; the entity layer its doors', () => {
+  it('the view draws its layers, decos and signposts; the entity layer its doors, machines, boards and fixtures', () => {
     assert.deepEqual([...STREET_DRAWN.view], ['layer', 'deco', 'signpost']);
-    assert.deepEqual([...STREET_DRAWN.entities], ['door']);
+    assert.deepEqual([...STREET_DRAWN.entities], ['door', 'machine', 'board', 'fixture']);
     assert.equal(STREET_ENTITY_KINDS, STREET_DRAWN.entities);
     const src = read('public/js/street-render.js');
     // The view kinds are buildStreetView's own: its signposts are in the view the snapshot draws.
@@ -77,7 +77,7 @@ describe('R51: the snapshots draw every kind the street draws', () => {
     const ents = streetEntities(engine);
     for (const k of kept) assert.equal(ents.keep(k), true, k.streetEntity);
     for (const other of [player, piggy, item]) assert.equal(ents.keep(other), false);
-    assert.deepEqual(ents.rows, ['door:809:282']);
+    assert.deepEqual(ents.rows, STREET_ENTITY_KINDS.map((kind) => `${kind}:809:282`));
     // The snapshot asks for them on a real street (it drew none before R51).
     assert.equal(snapshotEntities(engine).keep(kept[0]), true);
   });

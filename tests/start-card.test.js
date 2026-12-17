@@ -15,7 +15,7 @@ import {
   _resetFamiliarDialog,
   familiarDialogFeature,
   familiarDialogOpen,
-} from '../public/js/features/familiar-dialog-feature.js?v=de030fa9';
+} from '../public/js/features/familiar-dialog-feature.js?v=12472ae5';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

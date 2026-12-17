@@ -20,12 +20,19 @@ import { createVectorClips, vectorRenderer, wantsVector } from './deco-vector.js
 import { drawnLayerOffset, layerScreenDir } from './camera-feel.js?v=b4da5b89';
 import { ensureDepthStencil, readbackPixels } from './render-probe.js?v=b8bc631d';
 import { QUAD_SPAN, quadSpans, wideRect } from './wide-quads.js?v=f34556e6';
-import { anchorBottomCentre } from './sprite-feet.js?v=ca6e6a7f';
+import { anchorBottomCentre, standOnFeet } from './sprite-feet.js?v=ca6e6a7f';
 import { blurFix, blurredDecoCanvas } from './deco-blur.js?v=4f5d88ea';
 import { signWords } from './deco-sign.js?v=9fc97969';
 import { loadWorldFont, makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
 import { buildDoorSprite } from './door-view.js?v=94860a13';
 import { visibleDoors } from './doors.js?v=c68aff30';
+import { machineRoomLayout } from './machine-rooms.js?v=da6e53de';
+import { MACHINE_ART_SHEETS } from './machine-art-sheets.js?v=3d207dc3';
+import { BOARD_ART, BOARD_CAPACITY, BOARD_CLASS, boardPinSeeds } from './street-furniture.js?v=9cba582c';
+import { HOPPER_ART, HOPPER_WORLD_X } from './hall-extras.js?v=3089b8a7';
+import { hallRoomJob } from './group-hall-room.js?v=987e12c3';
+import { nearestSurfaceY } from './walk-surface.js?v=141122f4';
+import { itemZ } from './item-bands.js?v=ef8603a4';
 import { farLayerTint, gradientColourAt, starField } from './sky-clock.js?v=f3bea57b';
 import { ORB_SKY_H, streetSkyHorizon } from './sky-orb.js?v=884b61b0';
 import { extCutsLayer, extDecosFor, extFadeSpan, STREET_EXT_W } from './street-ext.js?v=fcaea409';
@@ -5334,7 +5341,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
  */
 export const STREET_DRAWN = Object.freeze({
   view: Object.freeze(['layer', 'deco', 'signpost']),
-  entities: Object.freeze(['door']),
+  entities: Object.freeze(['door', 'machine', 'board', 'fixture']),
 });
 /** The entity kinds a street's snapshot keeps (a sprite's `streetEntity`). */
 export const STREET_ENTITY_KINDS = STREET_DRAWN.entities;
@@ -5346,24 +5353,82 @@ export function markStreetEntity(sprite, kind) {
 }
 
 /**
- * PURE (R51): the street's entity-layer things, from its JSON: every shown door (js/doors.js
- * visibleDoors), as { kind, door }. Each kind is one of STREET_ENTITY_KINDS.
+ * PURE (R51, #1493): the street's entity-layer things, from its JSON and fixed room layouts:
+ * every shown door (js/doors.js visibleDoors), plus a Community Machine Room's idle machines,
+ * Notice Board, and (for Group Hall rooms) Fuel Hopper barrel. Each kind is in STREET_ENTITY_KINDS.
  */
 export function streetEntityRows(street) {
-  return visibleDoors(street).map((door) => ({ kind: 'door', door }));
+  const rows = visibleDoors(street).map((door) => ({ kind: 'door', door }));
+  const layout = street?.bounds ? machineRoomLayout(street?.tsid) : null;
+  if (layout) {
+    const plats = platformsScreen(street);
+    for (const def of layout.machines || []) {
+      const p = worldToScreen(street, def.x, -130);
+      const y = nearestSurfaceY(plats, p.x, p.y) ?? p.y;
+      rows.push({ kind: 'machine', id: def.id, classTsid: def.classTsid, x: p.x, y });
+    }
+    if (layout.board) {
+      const bp = worldToScreen(street, layout.board.x, layout.board.y);
+      const pins = Math.min(BOARD_CAPACITY, boardPinSeeds(street.tsid).length);
+      rows.push({ kind: 'board', x: bp.x, y: bp.y, pins });
+    }
+    if (hallRoomJob(street.tsid)) {
+      const hp = worldToScreen(street, HOPPER_WORLD_X, -130);
+      const hy = nearestSurfaceY(plats, hp.x, hp.y) ?? hp.y;
+      rows.push({ kind: 'fixture', slot: HOPPER_ART.slot, art: HOPPER_ART, x: hp.x, y: hy });
+    }
+  }
+  return rows;
 }
 
 /**
- * R51: the street's entity-layer things drawn as the game draws them (streetEntityRows), for a
- * picture of the street with no game running (the loading strip), sorted as the entity layer
- * sorts. `available` is the deco manifest.
+ * R51 (#656, #1493): the street's entity-layer things drawn as the game draws them
+ * (streetEntityRows), for a picture of the street with no game running (the loading strip), sorted
+ * as the entity layer sorts. `available` is the deco manifest.
  */
 export function buildStreetEntities(PIXI, street, available = new Set()) {
   const layer = new PIXI.Container();
   layer.label = 'street-entities';
   layer.sortableChildren = true;
   for (const row of streetEntityRows(street)) {
-    if (row.kind === 'door') layer.addChild(markStreetEntity(buildDoorSprite(PIXI, row.door, available).sprite, 'door'));
+    if (row.kind === 'door') {
+      layer.addChild(markStreetEntity(buildDoorSprite(PIXI, row.door, available).sprite, 'door'));
+    } else if (row.kind === 'machine') {
+      const s = MACHINE_ART_SHEETS[row.classTsid];
+      if (!s) continue;
+      const k = s.states.assembled?.[0] ?? 0;
+      const rect = PIXI.Rectangle ? new PIXI.Rectangle((k % s.cols) * s.fw, Math.floor(k / s.cols) * s.fh, s.fw, s.fh) : null;
+      const base = textureFromUrl(s.url, { raw: true });
+      const tex = rect ? (globalThis.PIXI?.Texture ? frameTexture(base, rect) : new PIXI.Texture({ source: base.source, frame: rect })) : base;
+      const spr = new PIXI.Sprite(tex);
+      spr.anchor.set(s.ax / s.fw, s.ay / s.fh);
+      spr.x = row.x;
+      spr.y = row.y;
+      spr.zIndex = itemZ(row.classTsid);
+      layer.addChild(markStreetEntity(spr, 'machine'));
+    } else if (row.kind === 'board') {
+      const spr = new PIXI.Sprite(textureFromUrl(BOARD_ART.path(row.pins)));
+      standOnFeet(spr);
+      spr.x = row.x;
+      spr.y = row.y;
+      spr.zIndex = itemZ(BOARD_CLASS, 0.5);
+      layer.addChild(markStreetEntity(spr, 'board'));
+    } else if (row.kind === 'fixture') {
+      const spr = new PIXI.Sprite(textureFromUrl(row.art.url));
+      anchorBottomCentre(spr, 'deco');
+      const size = () => {
+        if (spr.destroyed) return;
+        spr.width = row.art.w;
+        spr.height = row.art.h;
+      };
+      size();
+      if (spr.texture?.source && !isLoaded(spr.texture.source)) onLoaded(spr.texture.source, size);
+      spr.x = row.x;
+      spr.y = row.y;
+      spr.zIndex = 5;
+      spr.label = row.art.slot;
+      layer.addChild(markStreetEntity(spr, 'fixture'));
+    }
   }
   return layer;
 }

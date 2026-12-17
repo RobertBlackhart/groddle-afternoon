@@ -34,6 +34,7 @@ import {
   formatClimbTime,
   holdsOf,
   invalidateClimbRun,
+  letGo,
   newClimber,
   onRope,
   parseClimbRecords,
@@ -53,8 +54,9 @@ import {
   stepWall,
   tierTuning,
   topAnchor,
-} from '../climb-lab.js?v=d24a7685';
-import { climbLabSession } from '../climb-lab-boot.js?v=669e22bb';
+  wallHitBoxFor,
+} from '../climb-lab.js?v=712387b8';
+import { climbLabSession } from '../climb-lab-boot.js?v=547ccfa8';
 import { mapVisit } from '../map-visit.js?v=b6dade5d';
 import { addItem, countItem, ensureItem } from '../inventory.js?v=2f6c65d7';
 import { frameTexture, onArrives, textureFromUrl } from '../textures.js?v=df50f621';
@@ -642,6 +644,10 @@ function getOn(engine, s, { force = false } = {}) {
   }
   emit(engine, evs);
   syncPlayer(engine, 0);
+  syncWallSprite(engine);
+  if (!force && t.roped) {
+    engine.toast?.('On the wall. Hold Up or W to climb continuously and auto-clip each anchor.', 2800);
+  }
   publish(engine);
   return true;
 }
@@ -668,6 +674,7 @@ function stepOff(engine, where, { fromJump = false } = {}) {
   player.onGround = true;
   st.settling = false;
   engine.setPlayerAnim?.('idle');
+  syncWallSprite(engine);
   emit(engine, [{ type: where === 'top' ? 'summit' : 'ground', fromJump: Boolean(fromJump) }]);
 }
 
@@ -681,6 +688,7 @@ function ropeUpNow(engine, { fromVerb = false } = {}) {
     st.anchorsDrawn = -1;
     st.run = null;
     engine.toast?.('The expert climbs with no rope.', 1500);
+    syncWallSprite(engine);
     publish(engine);
     return true;
   }
@@ -692,11 +700,12 @@ function ropeUpNow(engine, { fromVerb = false } = {}) {
   c.anchors = [];
   st.anchorsDrawn = -1;
   if (fromVerb) {
-    engine.toast?.(wasClimbing ? 'Returned to the base and roped up.' : 'Roped up. Press Up at the rock, or choose Climb.', 2600);
+    engine.toast?.(wasClimbing ? 'Returned to the base and roped up.' : 'Roped up. Click Climb or press Up at the rock, then hold Up or W to climb and auto-clip anchors.', 3200);
     emit(engine, [{ type: 'ropedup' }]);
   } else {
     engine.toast?.(wasClimbing ? 'Returned to the base and roped up.' : 'Roped up.', 1800);
   }
+  syncWallSprite(engine);
   publish(engine);
   return true;
 }
@@ -712,6 +721,7 @@ function untieNow(engine) {
   c.anchors = [];
   st.anchorsDrawn = -1;
   engine.toast?.(wasClimbing ? 'Untied and returned to the base.' : 'Untied.', 1600);
+  syncWallSprite(engine);
   publish(engine);
   return true;
 }
@@ -794,6 +804,7 @@ function landOnFloor(engine) {
     st.run = null;
   }
   engine.setPlayerAnim?.('idle');
+  syncWallSprite(engine);
 }
 
 const owner = {
@@ -877,18 +888,30 @@ function giveGear(engine) {
   engine.toast?.('Climbing gear in your pack.', 1800);
 }
 
+/** #1485: keep the clickable wall hitbox positioned beside the climber and active anchor at any height. */
+function syncWallSprite(engine) {
+  const spr = st.wallSprite;
+  if (!spr || spr.destroyed || !st.profile) return;
+  const box = wallHitBoxFor(st.profile, st.c, engine?.player, st.groundY, tune());
+  spr.x = box.x;
+  spr.y = box.y;
+  if (spr._worldHitW !== box.w || spr._worldHitH !== box.h || !spr.hitArea) {
+    spr._worldHitW = box.w;
+    spr._worldHitH = box.h;
+    if (engine?.PIXI?.Rectangle) {
+      spr.hitArea = new engine.PIXI.Rectangle(-box.w / 2, -box.h, box.w, box.h);
+    }
+  }
+}
+
 function registerWall(engine) {
   const { PIXI } = engine;
   const spr = new PIXI.Container();
-  spr.x = st.base.x + 40;
-  spr.y = st.groundY;
-  spr._worldHitW = 120;
-  spr._worldHitH = 240;
-  spr.hitArea = new PIXI.Rectangle(-60, -240, 120, 240);
   spr.eventMode = 'static';
   spr.cursor = 'pointer';
   engine.entityLayer.addChild(spr);
   st.wallSprite = spr;
+  syncWallSprite(engine);
   st.target = engine.register({
     classId: WALL_CLASS,
     featureId: CLIMB_LAB_FEATURE_ID,
@@ -1077,6 +1100,7 @@ function jumpTo(engine, spot) {
     invalidateActiveRun('jump');
     getOn(engine, s, { force: true });
   }
+  syncWallSprite(engine);
   engine.snapCamera?.();
   publish(engine);
 }
@@ -1310,6 +1334,7 @@ export const climbLabFeature = {
     drawAnchors(engine);
     drawRope(engine);
     drawGear(engine);
+    syncWallSprite(engine);
     tickPuffs(dtMs);
     publish(engine);
     if (st.trace && st.trace.length < 2000) {
@@ -1320,13 +1345,26 @@ export const climbLabFeature = {
   verbsFor(target, engine) {
     if (target?.classId !== WALL_CLASS || !inLab(engine)) return [];
     const t = tune();
+    const c = st.c;
     const out = [];
-    if (t.roped && !st.c.ropedUp) {
-      const has = hasGear(engine);
-      out.push({ id: 'ropeup', label: 'Rope up', sort: 10, enabled: has, tooltip: has ? `Tie in and fix the first anchor (${(t.setupMs / 1000).toFixed(1)} s)` : 'You need a Climbing Rope (the lab panel gives gear)', durationMs: t.setupMs });
+    if (c.mode === 'off') {
+      if (t.roped && !c.ropedUp) {
+        const has = hasGear(engine);
+        out.push({ id: 'ropeup', label: 'Rope up', sort: 10, enabled: has, tooltip: has ? `Tie in and fix the first anchor (${(t.setupMs / 1000).toFixed(1)} s)` : 'You need a Climbing Rope (the lab panel gives gear)', durationMs: t.setupMs });
+      }
+      if (t.roped && c.ropedUp) out.push({ id: 'untie', label: 'Untie', sort: 30, enabled: true, tooltip: 'Take the rope off', durationMs: 0 });
+      out.push({ id: 'climb', label: 'Climb', sort: 20, enabled: ready(engine), tooltip: t.roped ? (c.ropedUp ? 'Hold Up or W on the wall to climb and auto-clip anchors' : 'Rope up first') : 'Free climb: no rope, no setup', durationMs: 0 });
+    } else {
+      // #1485: already on the wall/rope: omit Climb so players do not click it instead of holding Up/W.
+      if (c.mode === 'wall' && onRope(c, t)) {
+        out.push({ id: 'rappel', label: 'Rappel', sort: 20, enabled: true, tooltip: 'Drop onto your rope to swing or lower down', durationMs: 0 });
+      }
+      if (t.roped && c.ropedUp) {
+        out.push({ id: 'untie', label: 'Untie', sort: 30, enabled: true, tooltip: 'Untie and return to the base', durationMs: 0 });
+      } else {
+        out.push({ id: 'getoff', label: 'Get off', sort: 30, enabled: true, tooltip: 'Return to the base of the wall', durationMs: 0 });
+      }
     }
-    if (t.roped && st.c.ropedUp) out.push({ id: 'untie', label: 'Untie', sort: 30, enabled: true, tooltip: 'Take the rope off', durationMs: 0 });
-    out.push({ id: 'climb', label: 'Climb', sort: 20, enabled: ready(engine), tooltip: t.roped ? (st.c.ropedUp ? 'Walk up the wall on your rope' : 'Rope up first') : 'Free climb: no rope, no setup', durationMs: 0 });
     return out;
   },
 
@@ -1344,10 +1382,31 @@ export const climbLabFeature = {
       untieNow(engine);
       return true;
     }
+    if (verbId === 'rappel') {
+      if (st.c.mode === 'wall' && onRope(st.c, tune())) {
+        const seg = segmentAt(st.profile, st.c.s);
+        emit(engine, letGo(st.c, st.profile, tune(), { vx: (seg?.nx ?? -1) * 1.5, vy: 0.5, why: 'rappel' }));
+        syncPlayer(engine, 0);
+        syncWallSprite(engine);
+        publish(engine);
+        engine.toast?.('Rappelling on your rope. Hold Down to lower, Up to reel in, Right to grab the rock.', 2600);
+      }
+      return true;
+    }
+    if (verbId === 'getoff') {
+      if (st.c.mode !== 'off') stepOff(engine, 'bottom');
+      return true;
+    }
     if (verbId === 'climb') {
+      if (st.c.mode === 'wall') {
+        engine.toast?.('Already on the wall. Hold Up or W to climb continuously.', 2200);
+        return true;
+      }
       const player = engine.player;
       const hit = closestOnProfile(st.profile, player.x, player.y - 4);
-      getOn(engine, hit && hit.dist < 60 ? hit.s : 0);
+      const onUpper = player && player.y < st.groundY - 40;
+      const startS = hit && (onUpper || hit.dist <= REACH) ? hit.s : 0;
+      getOn(engine, startS);
       return true;
     }
     return false;

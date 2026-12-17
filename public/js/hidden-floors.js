@@ -929,3 +929,19 @@ export function exitSignOn(tsid) {
   const key = Object.keys(EXIT_SIGNS).find((k) => isTsid(tsid, k));
   return key ? EXIT_SIGNS[key] : null;
 }
+
+/**
+ * #1490: Subtle unfiltered world-label exit cues for invisible walk-in wall exits (drawn via
+ * makeWorldLabel so Camera Mode Snaps stay clean, and outside Umbra's black middleground filter).
+ */
+export const EXIT_CUES = Object.freeze({
+  GDOSHD9J6NT2HUJ: Object.freeze([
+    Object.freeze({ id: 'umbra_top_exit_cue', text: 'EXIT →', x: 1752, y: 245, fontSize: 16, alpha: 0.65 }),
+    Object.freeze({ id: 'umbra_bottom_exit_cue', text: 'EXIT →', x: 1962, y: 1338, fontSize: 16, alpha: 0.65 }),
+  ]),
+});
+
+export function exitCuesOn(tsid) {
+  const key = Object.keys(EXIT_CUES).find((k) => isTsid(tsid, k));
+  return key ? EXIT_CUES[key] : [];
+}

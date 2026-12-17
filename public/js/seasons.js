@@ -66,7 +66,7 @@ export const SEASONS = Object.freeze({
     icon: 'glitchmas_cracker',
     source: 'source',
     window: 'December 12 to January 3',
-    blurb: 'Snow over Ur and candy canes by the signposts. The Toy Vendor stocks Glitchmas Crackers and Cards, Egg Nog is back, and somebody wants you to say "yay".',
+    blurb: 'Snow spells over Ur and candy canes by the signposts. The Toy Vendor stocks Glitchmas Crackers and Cards, Egg Nog is back, and somebody wants you to say "yay".',
   }),
   pi_day: Object.freeze({
     id: 'pi_day',

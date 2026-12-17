@@ -21,9 +21,9 @@
  * or knocked off the line it stands on, nothing moves.
  */
 
-import { LAYOUT_NAME_MAX, LAYOUT_SLOTS, TILT_MAX, TILT_STEP, canForegroundFurniture, cleanLayoutName, cleanTilt, furnitureDef, furnitureSize, moveFurniture, normalizeLayouts, placedItem, snapPlacement } from './home-decor.js?v=8f0fdafd';
+import { LAYOUT_NAME_MAX, LAYOUT_SLOTS, TILT_MAX, TILT_STEP, canForegroundFurniture, cleanLayoutName, cleanTilt, furnitureDef, furnitureSize, moveFurniture, normalizeLayouts, placedItem, snapPlacement } from './home-decor.js?v=280c397d';
 import { isYardPiece } from './home-campfire.js?v=930df63c';
-import { FURNITURE_FIELDS, applySnapshot, snapshotRows } from './home-arrange.js?v=9ddc83bf';
+import { FURNITURE_FIELDS, applySnapshot, snapshotRows } from './home-arrange.js?v=fd77bfd8';
 import { STEWARD_TEACHES } from './nudgery.js?v=721329e6';
 
 export { LAYOUT_NAME_MAX, LAYOUT_SLOTS, TILT_MAX, TILT_STEP, cleanTilt, normalizeLayouts };
@@ -311,7 +311,7 @@ export function useLayout(state, i, opts = {}) {
     const want = slot.rows[id];
     const keep = snapshotRows(state.placed, ROW_FIELDS);
     const was = { x: row.x, y: row.y };
-    const res = moveFurniture(state, id, { x: want.x, y: want.y, ...(want.plat ? { plat: want.plat } : {}) });
+    const res = moveFurniture(state, id, { x: want.x, y: want.y, ...(want.plat ? { plat: want.plat } : {}), fg: want.fg === true });
     const landed = res.ok && row.x === want.x && row.y === want.y && (row.on ?? null) === (want.on ?? null);
     if (!landed) {
       applySnapshot(state.placed, keep, ROW_FIELDS);

@@ -108,6 +108,7 @@ import {
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';
 import { hallRoomJob } from '../group-hall-room.js?v=987e12c3';
+import { markStreetEntity } from '../street-render.js?v=8268b685';
 
 export const MACHINE_ROOMS_FEATURE_ID = 'machine-rooms';
 const MUSIC_CARD = 'metalmaking_music';
@@ -143,6 +144,8 @@ let collectedAt = {};
 /** Machine id -> when it next says it is low on fuel (lowFuelAlert's 30 s timer). */
 let lowFuelNext = {};
 let sheetLoader = null;
+let artResnapTimer = null;
+let artResnapMicrotask = false;
 
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 const now = () => Date.now();
@@ -195,6 +198,42 @@ function spawnFx(engine, m) {
   m.fx = { root: fx, bar, drawn: '' };
 }
 
+function clearArtResnap() {
+  if (artResnapTimer) {
+    clearTimeout(artResnapTimer);
+    artResnapTimer = null;
+  }
+  artResnapMicrotask = false;
+}
+
+/**
+ * R51 (#1493): ask the street minimap for a fresh snapshot once machine SWF sheets replace the
+ * placeholder icons, coalesced so multiple machines finishing on entry trigger one resnap.
+ */
+function queueArtResnap(engine) {
+  const allLoaded = machines.length > 0 && machines.every((row) => row.frames);
+  if (allLoaded) {
+    if (artResnapTimer) {
+      clearTimeout(artResnapTimer);
+      artResnapTimer = null;
+    }
+    if (artResnapMicrotask) return;
+    artResnapMicrotask = true;
+    Promise.resolve().then(() => {
+      artResnapMicrotask = false;
+      if (!machines.length) return;
+      engine.query?.('resnapMiniMap', 'machine-art', engine);
+    });
+    return;
+  }
+  if (artResnapTimer || artResnapMicrotask) return;
+  artResnapTimer = setTimeout(() => {
+    artResnapTimer = null;
+    if (!machines.length) return;
+    engine.query?.('resnapMiniMap', 'machine-art', engine);
+  }, 80);
+}
+
 /** Swap the icon for the machine's state sheet once it loads (G193). */
 function loadArt(engine, m) {
   const def = machineSheetDef(m.def.classTsid);
@@ -208,7 +247,14 @@ function loadArt(engine, m) {
     m.frames = frames;
     // The registration x (getAssetInfo) and the idle art's bottom on the floor.
     m.sprite.anchor.set(s.ax / s.fw, s.ay / s.fh);
-    m.frame = -1;
+    const k = machineFrame(m.def.classTsid, 'assembled', 0);
+    if (k >= 0 && frames[k]) {
+      m.frame = k;
+      m.sprite.texture = frames[k];
+    } else {
+      m.frame = -1;
+    }
+    queueArtResnap(engine);
   });
 }
 
@@ -227,6 +273,7 @@ function spawnMachines(engine, street, layout) {
     // #970: a machine is a normal item (metalmaker.js 1730 in_background false), drawn over the
     // Notice Board, a background item (bag_notice_board.js 260 in_background true), as in Glitch.
     sprite.zIndex = itemZ(def.classTsid);
+    markStreetEntity(sprite, 'machine');
     engine.entityLayer.addChild(sprite);
     const m = { def, sprite, baseY: sprite.y, tank: slot.tanks[def.id], target: null, near: false, fx: null, frames: null, frame: -1, art: '' };
     m.target = engine.register({
@@ -666,6 +713,7 @@ export const machineRoomsFeature = {
   onStreetClear() {
     for (const id of timers) clearTimeout(id);
     timers = [];
+    clearArtResnap();
     stopSounds();
     machines = [];
     roomTsid = '';
@@ -763,6 +811,7 @@ export const machineRoomsFeature = {
     lowFuelNext = {};
     demoDone = false;
     seedDone = false;
+    clearArtResnap();
     stopSounds();
   },
 };

@@ -9,10 +9,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4f5bc60e';
-import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=4a85e7fe';
+import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=97e742bd';
 import { createSkillState } from '../public/js/skills.js?v=caf919cb';
-import { prerequisiteRows } from '../public/js/skill-tree.js?v=db000a1c';
-import { badgeGatedCards, cardBadgeGates, cardBadgeLine, cardBadgeLock, lockedBadgeCards, upgradeCardName } from '../public/js/upgrade-badge-locks.js?v=5c12c153';
+import { prerequisiteRows } from '../public/js/skill-tree.js?v=8d7b77a5';
+import { badgeGatedCards, cardBadgeGates, cardBadgeLine, cardBadgeLock, lockedBadgeCards, upgradeCardName } from '../public/js/upgrade-badge-locks.js?v=3b58f38f';
 
 const pub = join(import.meta.dirname, '..', 'public');
 

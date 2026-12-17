@@ -49,7 +49,7 @@ import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=b4b98250';
 import { SKILLQUEST_AK_TSID } from '../skillquest-ak.js?v=397a9d19';
 import { getToolCondition, migrateClassValue, setToolRemaining, TOOL_CONDITION_CATALOG, toolCopies, useToolCondition } from '../tools.js?v=bf96d2f1';
 import { copyChargesLeft, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=11d4b68d';
-import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=4bd867b7';
+import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=6879826f';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=9f625894';
 import { sourceFromUrl, frameTexture } from '../textures.js?v=df50f621';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=141122f4';
@@ -120,7 +120,7 @@ import {
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 import { standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';
-import { TESTER_LAB_BUTTON_GAGS, TESTER_LAB_REBOOT_LINE, TESTER_LAB_TEXT, isTesterLabTsid } from '../tester-lab.js?v=2820d4fb';
+import { TESTER_LAB_BUTTON_GAGS, TESTER_LAB_REBOOT_LINE, TESTER_LAB_TEXT, isTesterLabTsid } from '../tester-lab.js?v=8a9e54a2';
 
 export const ITEM_VERBS_MORE_FEATURE_ID = 'item-verbs-more';
 

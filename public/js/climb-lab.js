@@ -968,6 +968,48 @@ export function spotS(profile, at) {
   return profile.length;
 }
 
+/**
+ * PURE (#1485): dynamic world-space hitbox for the Climb Lab's clickable rock wall target
+ * (`{ x, y, w, h }`, anchor 0.5, 1 so the box covers `[x - w/2, x + w/2] x [y - h, y]`).
+ * - While on the wall, bounding, swinging, or falling (`c.mode !== 'off'`): tracks the climber's
+ *   current wall spot and unions with the active top anchor when roped, so clicking the wall or
+ *   anchor at any altitude opens the verb menu on-screen and stays within reach.
+ * - While off the wall (`c.mode === 'off'`): tracks the nearest point on the cliff profile to
+ *   the player's current position, so standing on the ground or any upper ledge (`ledge 1..4`)
+ *   puts the clickable rock hitbox right beside the climber.
+ */
+export function wallHitBoxFor(profile, c, player, groundY, tune = null) {
+  const base = profile?.points?.[0];
+  if (!base) return { x: 0, y: Number(groundY) || 0, w: 120, h: 240 };
+  const floorY = Number.isFinite(Number(groundY)) ? Number(groundY) : base.y;
+  if (c && c.mode !== 'off') {
+    const p = (c.mode === 'wall' || c.mode === 'bound')
+      ? pointAt(profile, c.s)
+      : (closestOnProfile(profile, c.x, c.y) || pointAt(profile, c.s));
+    let left = p.x - 40;
+    let right = p.x + 120;
+    let top = p.y - 220;
+    let bottom = Math.min(floorY, p.y + 40);
+    if (bottom < p.y) bottom = p.y;
+    const pivot = tune && onRope(c, tune) ? ropePivot(c, profile) : null;
+    if (pivot && Math.abs(pivot.y - p.y) <= 500) {
+      left = Math.min(left, pivot.x - 40);
+      right = Math.max(right, pivot.x + 90);
+      top = Math.min(top, pivot.y - 60);
+      bottom = Math.max(bottom, Math.min(floorY, pivot.y + 40));
+    }
+    const w = Math.max(120, Math.round(right - left));
+    const h = Math.max(240, Math.round(bottom - top));
+    return { x: Math.round((left + right) / 2), y: Math.round(bottom), w, h };
+  }
+  const px = Number.isFinite(Number(player?.x)) ? Number(player.x) : base.x;
+  const py = Number.isFinite(Number(player?.y)) ? Number(player.y) : floorY;
+  const near = closestOnProfile(profile, px, py - 4);
+  if (!near) return { x: Math.round(base.x + 40), y: Math.round(floorY), w: 120, h: 240 };
+  const y = Math.abs(near.y - floorY) <= 10 ? floorY : near.y;
+  return { x: Math.round(near.x + 40), y: Math.round(y), w: 120, h: 240 };
+}
+
 // ---------------------------------------------------------------- summit timer & personal bests (I519)
 
 export const CLIMB_RECORDS_KEY = 'groddle.climblab.records.v1';

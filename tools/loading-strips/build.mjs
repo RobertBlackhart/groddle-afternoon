@@ -188,8 +188,10 @@ async function build() {
   // 15 a batch holds the shared browser lock under a minute (about 3 s a street).
   const batch = Number(arg('--batch', '15'));
   const port = Number(arg('--port', '8797'));
-  // The installed Chrome, as tools/qa/browser.mjs uses (GRODDLE_BROWSER_CHANNEL= for Playwright's own).
+  // The installed Chrome, as tools/qa/browser.mjs uses (GRODDLE_BROWSER_CHANNEL= for Playwright's own,
+  // or GRODDLE_BROWSER_PATH=/usr/bin/chromium for a specific binary).
   const channel = process.env.GRODDLE_BROWSER_CHANNEL ?? 'chrome';
+  const executablePath = process.env.GRODDLE_BROWSER_PATH || '';
   mkdirSync(out, { recursive: true });
   const saveSkipped = () => {
     if (trial) return;
@@ -212,7 +214,7 @@ async function build() {
       const lock = await acquireLock({ path: lockDir, label: 'loading-strips render', waitMs: Infinity });
       let browser = null;
       try {
-        browser = await chromium.launch({ ...(channel ? { channel } : {}), headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+        browser = await chromium.launch({ ...(executablePath ? { executablePath } : channel ? { channel } : {}), headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
         const context = await browser.newContext({ viewport: { width: 900, height: 300 } });
         let page = null;
         const open = async () => {

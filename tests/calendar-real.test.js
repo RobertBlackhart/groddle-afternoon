@@ -10,7 +10,7 @@
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { activeSeasons } from '../public/js/seasons.js?v=400c1b61';
+import { activeSeasons } from '../public/js/seasons.js?v=1ed39023';
 import { dametimeParts } from '../public/js/game-day.js?v=81cf01a3';
 import { page } from './social-fake-dom.js';
 
@@ -39,7 +39,7 @@ async function drawAt(at, over = {}) {
   const { doc } = page();
   globalThis.document = doc;
   globalThis.window = { addEventListener() {}, removeEventListener() {} };
-  const mod = await import('../public/js/features/calendar-feature.js?v=3219a1e8');
+  const mod = await import('../public/js/features/calendar-feature.js?v=8fcce17d');
   const engine = soloEngine(over);
   mod.closeCalendar(engine);
   mod.openCalendar(engine, { at, timeZone: LA });

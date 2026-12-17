@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=863fc624';
-import { UMBRA_TSID, GIMBAP_BOP_TSID, collisionTeleportersOn } from '../public/js/collision-teleporters.js?v=323c8309';
+import { UMBRA_TSID, GIMBAP_BOP_TSID, collisionTeleportersOn } from '../public/js/collision-teleporters.js?v=bc9c3d63';
 import { FLOORS, UMBRA_HALF_STEPS } from '../public/js/penumbra.js?v=e1992949';
 
 const root = join(import.meta.dirname, '..');

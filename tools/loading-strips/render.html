@@ -95,8 +95,9 @@ window.renderStrip = async (file) => {
   // Layers above the middleground live in view.frontView since 71eea704 (they cover the avatars
   // in the game); the strip draws them over the view with its transform (G446: they had dropped out).
   const front = view.frontView || null;
-  // R51 (#656): the street's things on the entity layer (its doors: the dinos, the subway
-  // entrances), drawn as the game draws them, between the view and its front layers.
+  // R51 (#656, #1493): the street's things on the entity layer (doors, and for Community Machine
+  // Rooms: idle machines, Notice Board and Group Hall Fuel Hopper), drawn as the game draws them,
+  // between the view and its front layers.
   const entities = buildStreetEntities(PIXI, street, available);
   const left = await settle(view) + await settle(entities) + (front ? await settle(front) : 0);
   // Blurred and recoloured layers bake once their textures arrive.

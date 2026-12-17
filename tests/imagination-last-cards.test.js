@@ -14,7 +14,7 @@ import { describe, it } from 'node:test';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=4a85e7fe';
+import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=97e742bd';
 import { isOfferedInRemake, isOfferedOnline, remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
 import { FILTER_PACKS } from '../public/js/snap-filters.js?v=5723b041';
 

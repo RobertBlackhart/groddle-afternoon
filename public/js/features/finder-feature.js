@@ -12,6 +12,7 @@
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
+import { offMapStreet } from '../map-graph.js?v=d8041034';
 import { energyMax } from '../metabolics.js?v=48f784bf';
 import { roadsFor } from '../street-graph.js?v=ff2ae4b9';
 import { canMapTeleport } from '../teleportation.js?v=3d5b8aa9';
@@ -27,7 +28,7 @@ import {
   recordFinderHarvest,
   searchFinder,
   setFinderFlag,
-} from '../finder.js?v=2eb72270';
+} from '../finder.js?v=19688f05';
 
 let catalog = null;
 let catalogPromise = null;
@@ -42,6 +43,8 @@ let dropdownOpen = false;
 let listCollapsed = false;
 let engineRef = null;
 let mapObserver = null;
+let svgObserver = null;
+let lastRenderedStreet = '';
 
 const STYLE = `
 .rf-head-btn {
@@ -258,9 +261,25 @@ function getStreetIndex(engine) {
   return engine?.streetIndex || globalThis.__streetIndex || null;
 }
 
-function currentStartTsid(engine) {
-  const spot = engine?.query?.('mapSpot', engine) || null;
-  return spot?.tsid || engine?.streetTsid || '';
+/**
+ * #1489: Resolve the playable road street to rank distances from:
+ * 1. Feature-provided `mapStreet` (subway stations/cars, Testers' Lab / Weird Door rooms)
+ * 2. Home way out (`homeWayOut()` for own homes, visited `MPH_*` homes, Group Halls;
+ *    or `homeContext().wayOut` when `homeContext().inHome` is true)
+ * 3. Current `engine.streetTsid`
+ * 4. Off-map parent road street (`offMapStreet` for apartment lobbies, tower floors, quarters, treehouse blocks)
+ */
+export function currentStartTsid(engine) {
+  const spot = engine?.query?.('mapStreet', engine) || null;
+  const wayOut = engine?.homeWayOut?.() || null;
+  const homeCtx = engine?.homeContext?.() || null;
+  const raw = spot?.tsid
+    || wayOut?.tsid
+    || (homeCtx?.inHome ? homeCtx.wayOut?.tsid : '')
+    || engine?.streetTsid
+    || '';
+  if (!raw) return '';
+  return offMapStreet(raw)?.tsid || raw;
 }
 
 function boardInfoFor(engine, tsid) {
@@ -415,6 +434,7 @@ function closeFindMode(engine) {
   pickedTsid = null;
   dropdownOpen = false;
   searchText = '';
+  lastRenderedStreet = '';
   clearDropdown();
   const { bar, list } = ensureFindContainers(engine);
   const wasVisible = Boolean(bar && !bar.hidden);
@@ -589,6 +609,7 @@ function renderFindUi(engine) {
   }
 
   const ranked = activeThingId ? rankNow(engine, activeThingId) : null;
+  if (ranked?.thing) lastRenderedStreet = currentStartTsid(engine);
   bar.replaceChildren();
 
   // Search box (always accessible in Find bar)
@@ -860,7 +881,9 @@ function renderFindUi(engine) {
 
   const foot = document.createElement('div');
   foot.className = 'rf-foot';
-  const startLabel = getStreetIndex(engine)?.streets?.[currentStartTsid(engine)]?.label || 'here';
+  const startTsid = currentStartTsid(engine);
+  const idxStreets = getStreetIndex(engine)?.streets || {};
+  const startLabel = idxStreets[startTsid]?.label || idxStreets[String(startTsid).replace(/^L/, 'G')]?.label || 'here';
   foot.textContent = FINDER_TEXT.footer(startLabel);
 
   list.replaceChildren(scroll, foot);
@@ -1014,10 +1037,7 @@ function watchMap(engine) {
     if (finderEnabled(engine)) {
       ensureFinderCatalog().then(() => {
         if (activeThingId) {
-          paintMapPins(engine);
-          const list = panel.querySelector('[data-rf-list]');
-          const canvas = document.getElementById('map-canvas');
-          if (list && !list.hidden && canvas) positionListOverCanvas(list, canvas);
+          renderFindUi(engine);
         }
       });
     }
@@ -1041,14 +1061,18 @@ function watchMap(engine) {
   });
   const canvas = document.getElementById('map-canvas');
   if (canvas) {
-    const svgObs = new MutationObserver(() => {
+    svgObserver = new MutationObserver(() => {
       if (activeThingId && finderEnabled(engine)) {
-        paintMapPins(engine);
-        const list = panel.querySelector('[data-rf-list]');
-        if (list && !list.hidden) positionListOverCanvas(list, canvas);
+        if (currentStartTsid(engine) !== lastRenderedStreet) {
+          renderFindUi(engine);
+        } else {
+          paintMapPins(engine);
+          const list = panel.querySelector('[data-rf-list]');
+          if (list && !list.hidden) positionListOverCanvas(list, canvas);
+        }
       }
     });
-    svgObs.observe(canvas, { childList: true });
+    svgObserver.observe(canvas, { childList: true });
   }
 }
 
@@ -1064,6 +1088,22 @@ export const finderFeature = {
     if (engine.started) {
       watchMap(engine);
       ensureFindButton(engine);
+    }
+  },
+
+  /** #1489: Refresh active Find results & map pins whenever the player enters a new street. */
+  onStreetEnter(_street, engine) {
+    engineRef = engine;
+    if (!activeThingId || !finderEnabled(engine)) return;
+    if (currentStartTsid(engine) === lastRenderedStreet) return;
+    if (catalog) {
+      renderFindUi(engine);
+    } else {
+      ensureFinderCatalog().then(() => {
+        if (activeThingId && finderEnabled(engine) && currentStartTsid(engine) !== lastRenderedStreet) {
+          renderFindUi(engine);
+        }
+      });
     }
   },
 
@@ -1126,5 +1166,31 @@ export const finderFeature = {
     if (!finderEnabled(engine) || !payload?.row || !payload?.thing) return false;
     setDestinationForRow(engine, payload.row, payload.thing, Boolean(payload.isBoard));
     return true;
+  },
+
+  /** QA / tests. */
+  _useCatalog(cat) {
+    catalog = cat || null;
+    catalogPromise = cat ? Promise.resolve(cat) : null;
+  },
+  _state() {
+    return { activeThingId, lastRenderedStreet, openOnly, pickedTsid, dropdownOpen };
+  },
+  _reset() {
+    mapObserver?.disconnect?.();
+    mapObserver = null;
+    svgObserver?.disconnect?.();
+    svgObserver = null;
+    activeThingId = null;
+    pickedTsid = null;
+    dropdownOpen = false;
+    searchText = '';
+    lastRenderedStreet = '';
+    openOnly = true;
+    showCount = 5;
+    buildingExpanded = false;
+    unreachExpanded = false;
+    listCollapsed = false;
+    engineRef = null;
   },
 };

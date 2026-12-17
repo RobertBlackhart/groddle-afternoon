@@ -598,6 +598,9 @@ export function createRealtimeClient({
           takeOwed(msg);
           return;
         }
+        if (msg.t === 'apt_towers' && me && Array.isArray(msg.on)) {
+          me = { ...me, aptTowers: msg.on.map(String) };
+        }
         // pong, and the kinds the server's modules send (groddle-afternoon-server/modules.go):
         // a feature listens with on('msg:<kind>', fn).
         if (typeof msg.t === 'string' && msg.t && msg.t !== 'pong') emit(`msg:${msg.t}`, msg);

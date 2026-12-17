@@ -58,8 +58,8 @@ import { createMinnAccount } from '../minn-account.js?v=d4646b1d';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=70d5d624';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=62a06dcb';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=e453ed73';
-import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=73c7c920';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=df4c0074';
+import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=8268b685';
 import { homeStreetLayout } from '../home-cultivation.js?v=04b991b9';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=058d1dc0';
@@ -67,8 +67,8 @@ import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=a9dad3a0';
 import { APARTMENT, APARTMENT_ROOM_TEXT } from '../apartment.js?v=35d79a6a';
 import { isBogApartmentStreet } from '../bog-apartments.js?v=6b7f2f96';
-import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=0350082e';
-import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=659813b9';
+import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=3c27818e';
+import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=f7a5db4a';
 import { refreshHousePicker } from '../ui/house-picker.js?v=abdc7b26';
 import {
   LOT_LOOK_TEXT,
@@ -122,7 +122,7 @@ import {
 } from '../quarter.js?v=5a352176';
 import { isTreehouseBlock } from '../treehouse.js?v=75e83d82';
 import { homeSaleDialog } from '../home-sale.js?v=65af9c45';
-import { buybackLine } from '../home-buyback.js?v=7092aacc';
+import { buybackLine } from '../home-buyback.js?v=4aeb69fa';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';

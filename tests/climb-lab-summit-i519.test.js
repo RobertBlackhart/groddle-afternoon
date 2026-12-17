@@ -24,10 +24,10 @@ import {
   recordSummitClear,
   serializeClimbRecords,
   startClimbRun,
-} from '../public/js/climb-lab.js?v=d24a7685';
-import { startClimbLab } from '../public/js/climb-lab-boot.js?v=669e22bb';
-import { climbLabStreet } from '../public/js/climb-lab-street.js?v=2ce7a34e';
-import { climbLabFeature, climbLabFeatureState, climbLabOwner } from '../public/js/features/climb-lab-feature.js?v=a7aeb13e';
+} from '../public/js/climb-lab.js?v=712387b8';
+import { startClimbLab } from '../public/js/climb-lab-boot.js?v=547ccfa8';
+import { climbLabStreet } from '../public/js/climb-lab-street.js?v=18bc835f';
+import { climbLabFeature, climbLabFeatureState, climbLabOwner } from '../public/js/features/climb-lab-feature.js?v=415114d1';
 import { SOUND_FILES } from '../public/js/sound-keys.js?v=fc6ed0dd';
 import { fakePixi, FakeEl } from './fake-scene.js';
 

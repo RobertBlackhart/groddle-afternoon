@@ -289,6 +289,10 @@ export const cleanWhy = (s) => String(s || '').replace(/[\u0000-\u001f\u007f]/g,
 
 /** The machine room's machines the hopper feeds (js/machine-rooms.js). */
 export const HOPPER_MACHINES = Object.freeze(['woodworker', 'fuelmaker', 'blockmaker', 'metalmaker']);
+/** Tiny Speck's Barrel Cabinet standing in as a Group Hall machine room's shared fuel hopper (R51 #1493). */
+export const HOPPER_ART = Object.freeze({ slot: 'hall-hopper', url: 'assets/sprites/icons/bag_cabinet_barrel@3x.webp', w: 90, h: 105 });
+/** Where the hopper stands: between the Woodworker and the Metal Machine (room world x). */
+export const HOPPER_WORLD_X = 330;
 export const FUEL = '@fuel';
 export const FUEL_CELL = 'fuel_cell';
 /** A Fuel Cell's fuel (machines.js FUEL_PER_CELL; the site's data perCell). */

@@ -11,9 +11,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { UMBRA_TSID, SEEYAM_FAR_TSID, GIMBAP_BOP_TSID, collisionTeleportersOn, TELEPORTER_CENSUS } from '../public/js/collision-teleporters.js?v=323c8309';
-import { walkInTeleportersOn, mapShowsTeleporter } from '../public/js/features/hidden-floors-feature.js?v=f4c9c086';
-import { inTeleporter } from '../public/js/hidden-floors.js?v=3fc2772d';
+import { UMBRA_TSID, SEEYAM_FAR_TSID, GIMBAP_BOP_TSID, collisionTeleportersOn, TELEPORTER_CENSUS } from '../public/js/collision-teleporters.js?v=bc9c3d63';
+import { hiddenFloorsFeature, walkInTeleportersOn, mapShowsTeleporter } from '../public/js/features/hidden-floors-feature.js?v=16f49108';
+import { exitCuesOn, inTeleporter } from '../public/js/hidden-floors.js?v=51ab10a6';
+import { WORLD_LABEL_FLAG } from '../public/js/world-text.js?v=965e337a';
 import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=863fc624';
 import { resolveGround } from '../public/js/street-model.js?v=dd61bc83';
 import { buildReachGraph } from '../public/js/builder/reach-graph.js?v=863fc624';
@@ -53,9 +54,16 @@ describe('G887: Umbra\'s teleporters lead to Seeyam Far and Gimbap Bop', () => {
     it(`${name}: its door lands you by the box that leads back, not in it`, () => {
       const row = pick();
       const { arrive } = doorIn(tsid);
-      assert.ok(!inTeleporter(arrive, row), 'the landing is clear of the box');
+      assert.ok(!inTeleporter(row, arrive.x, arrive.y), 'the landing is clear of the box');
       assert.ok(Math.abs(arrive.y - row.box.y) <= 2, 'the box stands on the floor the door lands you on');
       assert.ok(Math.abs(arrive.x - row.box.x) < 400, 'and near the landing');
+      // #1490: box is tucked flush against the right wall (w: 50, >= 165 px right of spawn) so a
+      // quick right tap never accidentally ejects the player and wastes their key.
+      const leftEdge = row.box.x - row.box.w / 2;
+      assert.equal(row.box.w, 50, 'tightened flush-wall width');
+      assert.ok(leftEdge - arrive.x >= 165, `${name}: ${leftEdge - arrive.x} px clear of spawn`);
+      assert.equal(inTeleporter(row, arrive.x + 120, arrive.y), false, `${name}: tapping 120 px right stays inside Umbra`);
+      assert.equal(inTeleporter(row, row.box.x + row.box.w / 2 - 24, arrive.y), true, `${name}: walking into the right wall triggers exit`);
       const r = reachStreet({ ...umbra, doors: [boxDoor(row)] }, [{ x: arrive.x, y: arrive.y - 20, from: name }], {});
       assert.equal(r.targets.find((t) => t.id === row.id).reachedFrom[0], true, 'walked to from the landing');
     });
@@ -74,5 +82,47 @@ describe('G887: Umbra\'s teleporters lead to Seeyam Far and Gimbap Bop', () => {
       buff: { ...streetBuff(umbra).buff, jump: (streetBuff(umbra).buff.jump ?? 1) * NEW_JUMP },
     });
     assert.ok(r.targets.some((t) => (t.id === bottom.id || t.id === top.id) && t.reachedFrom[0]));
+  });
+
+  it('#1490: draws subtle unfiltered EXIT cues as world labels at both far-right Umbra walls', () => {
+    const cues = exitCuesOn(UMBRA_TSID);
+    assert.equal(cues.length, 2);
+    for (const c of cues) assert.match(c.text, /^EXIT/);
+
+    class FakeContainer {
+      constructor() { this.children = []; this.parent = null; this.destroyed = false; }
+      addChild(ch) { ch.parent = this; this.children.push(ch); return ch; }
+      addChildAt(ch, i) { ch.parent = this; this.children.splice(i, 0, ch); return ch; }
+      removeChild(ch) { const i = this.children.indexOf(ch); if (i >= 0) this.children.splice(i, 1); ch.parent = null; }
+      getChildIndex(ch) { return this.children.indexOf(ch); }
+      destroy() { this.destroyed = true; }
+    }
+    class FakeText extends FakeContainer {
+      constructor(opts) { super(); this.text = opts.text; this.style = opts.style; this.anchor = { set() {} }; }
+    }
+    const world = new FakeContainer();
+    const entityLayer = new FakeContainer();
+    world.addChild(entityLayer);
+    const engine = {
+      PIXI: { Container: FakeContainer, Text: FakeText },
+      entityLayer,
+      player: { x: 1574, y: 330 },
+      setData() {},
+      param: () => null,
+      transientInstance: () => false,
+      homeContext: () => ({}),
+    };
+    try {
+      hiddenFloorsFeature.onStreetEnter(umbra, engine);
+      const cueHost = world.children.find((c) => c.label === 'hidden-floors-exit-cues');
+      assert.ok(cueHost, 'unfiltered exit cue container added to world');
+      assert.ok(world.getChildIndex(cueHost) < world.getChildIndex(entityLayer), 'placed outside entityLayer filter');
+      assert.equal(cueHost.children.length, 2);
+      for (const node of cueHost.children) {
+        assert.equal(node[WORLD_LABEL_FLAG], true, 'flagged as worldLabel for Camera Mode Snaps');
+      }
+    } finally {
+      hiddenFloorsFeature.onStreetClear();
+    }
   });
 });

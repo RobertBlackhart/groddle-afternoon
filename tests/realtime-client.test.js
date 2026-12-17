@@ -31,10 +31,11 @@ import {
   pushSample,
   sampleTrack,
   socketUrl,
-} from '../public/js/realtime-client.js?v=9d06ea00';
+} from '../public/js/realtime-client.js?v=f6abbbf8';
 import { createMinnAccount } from '../public/js/minn-account.js?v=d4646b1d';
-import { emoteCommand, lookOf, poseOf, realtimeFeature, sharedStreet, statusText } from '../public/js/features/realtime-feature.js?v=1b2129f5';
-import { FEATURES } from '../public/js/features/index.js?v=2828ddbe';
+import { emoteCommand, lookOf, poseOf, realtimeFeature, sharedStreet, statusText } from '../public/js/features/realtime-feature.js?v=09f6ce34';
+import { FEATURES } from '../public/js/features/index.js?v=3a3748db';
+import { mergeTowerRestores, setTowerProjects, towerProjectOn, towerProjectsOn } from '../public/js/apartment-tower-restore.js?v=57550ca8';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -246,6 +247,42 @@ describe('realtime-client: connecting', () => {
     ws.receive({ t: 'quoin_gone', id: 'q1' });
     ws.receive({ t: 'pong' });
     assert.deepEqual(heard, ['q1']);
+  });
+
+  it('apt_towers broadcast updates client.me.aptTowers and survives subsequent project_world sync', async () => {
+    const prevTowers = towerProjectsOn();
+    try {
+      setTowerProjects([]);
+      const ctx = setup();
+      const ws = await online(ctx);
+      assert.deepEqual(ctx.client.me.aptTowers, []);
+
+      let meInsideListener = null;
+      ctx.client.on('msg:apt_towers', (msg) => {
+        meInsideListener = ctx.client.me?.aptTowers;
+        setTowerProjects(Array.isArray(msg?.on) ? msg.on.map(String) : []);
+      });
+
+      ws.receive({ t: 'apt_towers', on: ['sabudana'] });
+      assert.deepEqual(ctx.client.me.aptTowers, ['sabudana']);
+      assert.deepEqual(meInsideListener, ['sabudana'], 'client.me.aptTowers is updated before msg:apt_towers emits');
+      assert.equal(towerProjectOn('sabudana'), true);
+
+      // Simulate travelling to the tower street and receiving project_world (street-jobs-feature.js):
+      const catalog = JSON.parse(read('public/assets/content/street-jobs.json'));
+      let projectWorldHandled = false;
+      ctx.client.on('msg:project_world', () => {
+        if (Array.isArray(ctx.client.me?.aptTowers)) setTowerProjects(ctx.client.me.aptTowers);
+        mergeTowerRestores(catalog);
+        projectWorldHandled = true;
+      });
+      ws.receive({ t: 'project_world', built: {}, open: {} });
+      assert.equal(projectWorldHandled, true);
+      assert.equal(towerProjectOn('sabudana'), true, 'project_world does not revert projectsOn to stale hello []');
+      assert.ok(catalog.jobs['apt-sabudana'], 'apt-sabudana stays in catalog after project_world sync');
+    } finally {
+      setTowerProjects(prevTowers);
+    }
   });
 
   it('frames from the old street are dropped until the new street answers', async () => {

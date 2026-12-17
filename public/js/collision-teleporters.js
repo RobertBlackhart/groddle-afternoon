@@ -240,6 +240,8 @@ export const WIRED_TELEPORTERS = Object.freeze([
   }),
   // Umbra screen space is world + (1000, 1500): the bottom floor (plat_1335223030472, y 1423) runs
   // x 3..1999; the top floor (plat_1335376529751, y 330) runs to the wall at x 1790.
+  // #1490: both exit boxes are tucked flush against their right wall (w: 50) so tapping right from
+  // spawn (1770 bottom -> 180 px clear; 1574 top -> 166 px clear) never ejects a player by accident.
   // Seeyam Far is world + (750, 2400): its Umbra door (door_1335399758054) at x 148, on the floor at
   // y 730 (plat_1311890790446). Gimbap Bop is world + (3000, 1000): its Umbra door
   // (door_1335399057837) at x 3095, on the floor at y 778 (plat_1335399057838).
@@ -249,7 +251,7 @@ export const WIRED_TELEPORTERS = Object.freeze([
     from: UMBRA_TSID,
     to: SEEYAM_FAR_TSID,
     label: 'Seeyam Far',
-    box: Object.freeze({ x: 1940, y: 1423, w: 120, h: 170 }),
+    box: Object.freeze({ x: 1975, y: 1423, w: 50, h: 170 }),
     arrive: Object.freeze({ x: 148, y: 730 }),
     why: 'The bottom floor\'s right end (enter_from_bottom: the Seeyam Far door lands you here) back to the front of Seeyam Far\'s Umbra door.',
     // no_teleportation: the street map offers no shortcut out (hidden-floors-feature mapShowsTeleporter).
@@ -261,7 +263,7 @@ export const WIRED_TELEPORTERS = Object.freeze([
     from: UMBRA_TSID,
     to: GIMBAP_BOP_TSID,
     label: 'Gimbap Bop',
-    box: Object.freeze({ x: 1730, y: 330, w: 100, h: 160 }),
+    box: Object.freeze({ x: 1765, y: 330, w: 50, h: 160 }),
     arrive: Object.freeze({ x: 3095, y: 778 }),
     why: 'The top floor\'s right end, against its wall (enter_from_top: the Gimbap Bop door lands you on this floor), to the front of Gimbap Bop\'s Umbra door.',
     secret: true,

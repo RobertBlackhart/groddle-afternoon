@@ -9,6 +9,7 @@ import {
   claimShrineEmblem,
   createShrineState,
   donateToShrine,
+  donationValueFor,
   emblemCostFor,
   giantForStreet,
   inEmblemHitbox,
@@ -17,8 +18,9 @@ import {
   quoteShrineDonation,
   resetShrineDay,
   shrineFillQty,
-} from '../public/js/shrines.js?v=e79e6d0b';
+} from '../public/js/shrines.js?v=f4c0e664';
 import { GIANT_NAMES, giantDisplayName } from '../public/js/giant-names.js?v=0e295891';
+import { setMakingItemMeta } from '../public/js/making.js?v=de9968bf';
 
 const publicRoot = join(import.meta.dirname, '..', 'public');
 
@@ -155,7 +157,7 @@ describe('shrine official art and client wiring', () => {
   });
 
   it('follows the source donation rules: level cap, capped bonus, favor accounting, emblem iMG', async () => {
-    const { donationXpLimit, EMBLEM_XP } = await import('../public/js/shrines.js?v=e79e6d0b');
+    const { donationXpLimit, EMBLEM_XP } = await import('../public/js/shrines.js?v=f4c0e664');
     const { XP_FOR_LEVEL } = await import('../public/js/progression.js?v=05ff0260');
     // stats_donation_xp_limit: 250 to level 5, 500 to 10, then a share of the level's interval.
     assert.equal(donationXpLimit(0), 250);
@@ -234,7 +236,7 @@ describe('Giant names players read (report #102)', () => {
     const { capitalizeGiant } = await import('../public/js/secret-spots.js?v=59a37384');
     const { dieOutcome } = await import('../public/js/item-verbs-more.js?v=4c29489a');
     const { graveRecognitionText } = await import('../public/js/hell.js?v=280262b6');
-    const { emblemVerbCheck } = await import('../public/js/giant-icons.js?v=b4b80afb');
+    const { emblemVerbCheck } = await import('../public/js/giant-icons.js?v=c0f7473b');
     assert.equal(capitalizeGiant('ti'), 'Tii');
     assert.equal(dieOutcome({ mood: 100, energy: 100 }, 'ti').line, 'rolled "Tii"');
     assert.match(graveRecognitionText('mourn', 'Someone', 'ti', 5), /favor with Tii, who is pleased/);
@@ -317,5 +319,70 @@ describe('the donation window opens with the count filled in (G630, report #168)
       assert.match(draw, new RegExp(hook), hook);
     }
     assert.doesNotMatch(draw, /data-shrine-donate[^>]*oneOnly/, 'Donate stays live');
+  });
+});
+
+describe('fractional element and compound shrine donations', () => {
+  const makingItems = JSON.parse(readFileSync(join(publicRoot, 'assets', 'content', 'making-items.json'), 'utf8'));
+
+  it('preserves fractional baseCost for elements and alchemical compounds', () => {
+    setMakingItemMeta(makingItems);
+    assert.equal(donationValueFor('element_red'), 0.2);
+    assert.equal(donationValueFor('element_green'), 0.5);
+    assert.equal(donationValueFor('element_blue'), 0.7);
+    assert.equal(donationValueFor('element_shiny'), 1);
+    assert.equal(donationValueFor('cosmox'), 8.2);
+    assert.equal(donationValueFor('diabolic_acid'), 1.4);
+    for (const [id, meta] of Object.entries(makingItems.items)) {
+      if (meta.baseCost > 0 && !Number.isInteger(meta.baseCost)) {
+        assert.equal(donationValueFor(id), meta.baseCost, id);
+      }
+    }
+  });
+
+  it('quotes 5000 Red Elements as +200 iMG / +100 mood / +100 favor and avoids float noise', () => {
+    setMakingItemMeta(makingItems);
+    const state = createShrineState();
+    const big = quoteShrineDonation(state, 'ti', { element_red: 5000 }, 'element_red', 5000, { xp: 1e9 });
+    assert.equal(big.ok, true);
+    assert.equal(big.baseCost, 1000);
+    assert.equal(big.xp, 200);
+    assert.equal(big.mood, 100);
+    assert.equal(big.favor, 100);
+
+    const red3 = quoteShrineDonation(state, 'ti', { element_red: 3 }, 'element_red', 3, { xp: 1e9 });
+    assert.equal(red3.ok, true);
+    assert.equal(red3.baseCost, 0.6);
+    assert.equal(String(red3.baseCost), '0.6');
+
+    const blue3 = quoteShrineDonation(state, 'ti', { element_blue: 3 }, 'element_blue', 3, { xp: 1e9 });
+    assert.equal(blue3.baseCost, 2.1);
+    assert.equal(String(blue3.baseCost), '2.1');
+
+    const cosmox3 = quoteShrineDonation(state, 'ti', { cosmox: 3 }, 'cosmox', 3, { xp: 1e9 });
+    assert.equal(cosmox3.baseCost, 24.6);
+    assert.equal(String(cosmox3.baseCost), '24.6');
+    assert.equal(cosmox3.xp, 5);
+    assert.equal(cosmox3.mood, 2);
+    assert.equal(cosmox3.favor, 2);
+  });
+
+  it('handles fractional unitValue cleanly in shrineFillQty and lists elements/compounds', () => {
+    setMakingItemMeta(makingItems);
+    assert.equal(shrineFillQty(createShrineState({ favor: { ti: 900 } }), 'ti', { element_red: 5000 }, 'element_red'), 5000);
+    assert.equal(shrineFillQty(createShrineState({ favor: { ti: 900 } }), 'ti', { element_green: 2000 }, 'element_green'), 2000);
+    assert.equal(shrineFillQty(createShrineState(), 'ti', { cosmox: 2000 }, 'cosmox'), 1219);
+    const rows = listShrineDonationOptions(createShrineState(), 'ti', {
+      element_red: 10,
+      element_green: 10,
+      element_blue: 10,
+      cosmox: 2,
+    });
+    assert.deepEqual(rows.map((r) => [r.classTsid, r.baseCost]), [
+      ['cosmox', 8.2],
+      ['element_blue', 0.7],
+      ['element_green', 0.5],
+      ['element_red', 0.2],
+    ]);
   });
 });

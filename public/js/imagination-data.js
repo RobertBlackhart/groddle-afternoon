@@ -5325,7 +5325,7 @@ export const IMAGINATION_UPGRADES = Object.freeze({
  },
  "pack_internal_sortitude": {
   "name": "Internal Sortitude",
-  "desc": "Ability to \"specialize\" your bags, so the right sort of items will automatically go into the right bags, whenever they can. Brilliant!",
+  "desc": "Ability to \"specialize\" your bags, so the right sort of items will automatically go into the right bags, whenever they can. Brilliant! Right-click a Generic or Bigger Bag (or click Options when open) and pick Sort.",
   "cost": 30000,
   "chance": 6,
   "max_uses": 1,

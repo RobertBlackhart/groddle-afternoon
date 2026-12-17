@@ -65,19 +65,20 @@ import {
   bumpCeiling,
   ceilingsScreen,
   clientPhysicsZone,
+  exitCuesOn,
   exitSignOn,
   inTeleporter,
   isIlmenskieTsid,
   isLostFloorTsid,
   isMissingFloorTsid,
   teleportersOn,
-} from '../hidden-floors.js?v=3fc2772d';
+} from '../hidden-floors.js?v=51ab10a6';
 import { narakaTeleportersOn } from '../hell.js?v=280262b6';
 import { wintryPortalTeleportersOn } from '../wintry-portal.js?v=1437deda';
 import { cavePitTeleportersOn } from '../cave-pit.js?v=85aad63f';
 import { seamTeleportersOn } from '../seam-teleporters.js?v=09d11340';
-import { WIRED_TELEPORTERS, collisionTeleportersOn } from '../collision-teleporters.js?v=323c8309';
-import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
+import { WIRED_TELEPORTERS, collisionTeleportersOn } from '../collision-teleporters.js?v=bc9c3d63';
+import { WORLD_FONT_FAMILY, makeWorldLabel } from '../world-text.js?v=965e337a';
 import { teleportWithinStreet } from '../within-street.js?v=5ce33cdf';
 
 export const HIDDEN_FLOORS_FEATURE_ID = 'hidden-floors';
@@ -136,6 +137,7 @@ const DATA_MS = 250;
 
 let boxes = [];
 let views = [];
+let unfiltered = null;
 let teleporting = false;
 let enteredAt = 0;
 let lastCheck = 0;
@@ -155,6 +157,11 @@ function clear() {
     if (!v.destroyed) v.destroy();
   }
   views = [];
+  if (unfiltered && !unfiltered.destroyed) {
+    if (unfiltered.parent) unfiltered.parent.removeChild(unfiltered);
+    unfiltered.destroy({ children: true });
+  }
+  unfiltered = null;
   boxes = [];
   sign = '';
   demo = null;
@@ -162,6 +169,7 @@ function clear() {
   ceilings = [];
   bumps = 0;
   prev = null;
+  lastCheck = 0;
 }
 
 const inZone = (p) => !!(zone && p && p.x >= zone.minX && p.y <= zone.maxY);
@@ -203,6 +211,54 @@ function drawSign(engine, row) {
   engine.entityLayer.addChild(t);
   views.push(t);
   sign = row.text;
+}
+
+/**
+ * #1490: Unfiltered layer directly under entityLayer so subtle world-label exit cues remain
+ * readable on streets whose middleground carries a black colour matrix (Umbra).
+ */
+function cueLayer(engine) {
+  const ents = engine?.entityLayer;
+  const world = ents?.parent;
+  const PIXI = engine?.PIXI;
+  if (!world || !PIXI?.Container || typeof world.getChildIndex !== 'function') return ents || null;
+  if (!unfiltered || unfiltered.destroyed) {
+    unfiltered = new PIXI.Container();
+    unfiltered.label = 'hidden-floors-exit-cues';
+    unfiltered.eventMode = 'none';
+    world.addChildAt(unfiltered, world.getChildIndex(ents));
+  }
+  unfiltered.x = Number(ents.x) || 0;
+  unfiltered.y = Number(ents.y) || 0;
+  return unfiltered;
+}
+
+/** #1490: Subtle remake-only exit cue (makeWorldLabel so Camera Mode Snaps hide it cleanly). */
+function drawExitCue(engine, row) {
+  if (!engine?.PIXI?.Text || !engine?.entityLayer) return;
+  const host = cueLayer(engine);
+  if (!host) return;
+  const t = makeWorldLabel(engine.PIXI, {
+    text: row.text,
+    style: {
+      fontFamily: WORLD_FONT_FAMILY,
+      fontSize: row.fontSize ?? 16,
+      fontWeight: '800',
+      fill: 0xf4ead6,
+      letterSpacing: 1.5,
+      align: 'center',
+      stroke: { color: 0x111111, width: 3, join: 'round' },
+    },
+  });
+  t.resolution = 2;
+  t.anchor.set(0.5, 0.5);
+  t.x = row.x;
+  t.y = row.y;
+  t.alpha = row.alpha ?? 0.65;
+  t.zIndex = 1;
+  t.eventMode = 'none';
+  host.addChild(t);
+  views.push(t);
 }
 
 async function teleport(engine, row) {
@@ -277,6 +333,7 @@ export const hiddenFloorsFeature = {
     if (isIlmenskieTsid(street.tsid)) ceilings = ceilingsScreen(street);
     const row = exitSignOn(street.tsid);
     if (row) drawSign(engine, row);
+    for (const cue of exitCuesOn(street.tsid)) drawExitCue(engine, cue);
     const want = engine.param('hiddenfloordemo');
     const target = want && boxes.find((b) => b.id === want);
     if (target) demo = { row: target, at: enteredAt + 1200 };
@@ -304,7 +361,7 @@ export const hiddenFloorsFeature = {
 
   onTick(_dtMs, now, engine) {
     if (!engine.started || !engine.player) return;
-    const t = Date.now();
+    const t = Number.isFinite(Number(now)) ? Number(now) : Date.now();
     if (demo && t >= demo.at) {
       const { box } = demo.row;
       engine.player.x = box.x;
@@ -324,7 +381,14 @@ export const hiddenFloorsFeature = {
       prev = { x: p.x, y: p.y };
     }
     publish(engine, t);
-    if (!boxes.length || teleporting || t - lastCheck < CHECK_MS) return;
+    if (!boxes.length || teleporting) return;
+    // #1490: keep resetting the arrival grace while the loading card is still up so the full
+    // 800 ms grace window starts only after the player can see and control their avatar.
+    if (engine.streetCardUp?.()) {
+      enteredAt = t;
+      return;
+    }
+    if (t - lastCheck < CHECK_MS) return;
     lastCheck = t;
     if (t - enteredAt < ARRIVAL_GRACE_MS || engine.acting?.() || engine.questDialogueOpen?.()) return;
     const row = boxes.find((r) => inTeleporter(r, engine.player.x, engine.player.y));

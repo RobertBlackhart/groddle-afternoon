@@ -39,8 +39,8 @@
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=6d59d6aa';
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=2f6c65d7';
 import { gameNow, getGameDayKey } from '../game-day.js?v=81cf01a3';
-import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=901ae3a5';
-import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=901ae3a5';
+import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=7081c7ac';
+import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=7081c7ac';
 import { setSeasonalRecipeCheck } from '../making.js?v=de9968bf';
 import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=bf96d2f1';
 import { cardAwaitsWords } from '../copy-tags.js?v=65211884';
@@ -112,11 +112,11 @@ import { indoorReason } from '../indoors.js?v=e4b274ba';
 import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBandCounts, wrapParticle } from '../world-particles.js?v=fe800e0e';
 import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=d1de1c7b';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { emblemCostFor } from '../shrines.js?v=e79e6d0b';
+import { emblemCostFor } from '../shrines.js?v=f4c0e664';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=aeff31dc';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=406defd0';
-import { payDrop } from './drops-feature.js?v=2fe3ea6d';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=826e6cf9';
+import { payDrop } from './drops-feature.js?v=0a0cd653';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=9f74c600';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {
@@ -172,7 +172,7 @@ import {
   teachPhrase,
   yetiMailDue,
   yetiQuote,
-} from '../seasons.js?v=400c1b61';
+} from '../seasons.js?v=1ed39023';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=df50f621';
 import { playOverlay } from '../overlays.js?v=d7b8e851';
 import { itemZ } from '../item-bands.js?v=ef8603a4';

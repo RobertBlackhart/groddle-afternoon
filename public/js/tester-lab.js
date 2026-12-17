@@ -111,7 +111,7 @@ export const TESTER_LAB_KEEPSAKE_META = Object.freeze({
     tier: 4,
     minPoints: 500,
     name: 'Depression Button',
-    desc: 'Tier 4 pocket toy keepsake. Press it from your pack anywhere in Ur to trigger a harmless dev gag.',
+    desc: "Tier 4 pocket toy keepsake. Press it inside The Testers' Lab to trigger its low-gravity trick; outside the Lab it just hums with a harmless dev gag.",
     icon: 'assets/sprites/icons/depression_button@3x.webp',
   }),
 });

@@ -8,13 +8,13 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { AGGRESSIVE_HOEING_VERBS, aggressiveHoeingVerb, clearPlot, createGarden, gardenActionProfile, getPlot, runAggressiveHoeingVerb } from '../public/js/garden.js?v=901ae3a5';
+import { AGGRESSIVE_HOEING_VERBS, aggressiveHoeingVerb, clearPlot, createGarden, gardenActionProfile, getPlot, runAggressiveHoeingVerb } from '../public/js/garden.js?v=7081c7ac';
 import { plotVerbs, resolveTendPackage } from '../public/js/patches.js?v=58add684';
 import { createToolConditionState, setToolRemaining, getToolCondition } from '../public/js/tools.js?v=bf96d2f1';
 import { createInventory } from '../public/js/inventory.js?v=2f6c65d7';
-import { getVerbsFor, runVerb } from '../public/content.js?v=53c70aaf';
-import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=c5e492ab';
-import { aggressiveHoeingFeature as feature } from '../public/js/features/aggressive-hoeing-feature.js?v=65a97e1d';
+import { getVerbsFor, runVerb } from '../public/content.js?v=8b6eb46a';
+import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=2f9eadba';
+import { aggressiveHoeingFeature as feature } from '../public/js/features/aggressive-hoeing-feature.js?v=6e7daefe';
 
 const GS = join(dirname(fileURLToPath(import.meta.url)), '../../glitch-GameServerJS');
 const CARD = 'hoeing_more_img_more_wear';

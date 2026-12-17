@@ -185,7 +185,7 @@
 "mining_time_1":"In Tiny Speck’s game: Toil less, mine more! Speed up your mining time by %.\nWhat it needs: Level 7 or more.\nWhat it needs: Mining I\nCards: Manic Mining II",
 "mining_time_2":"In Tiny Speck’s game: Toil less, mine more! Speed up your mining time by %.\nWhat it needs: Mining II, Manic Mining I\nCards: Manic Mining III",
 "mining_time_3":"In Tiny Speck’s game: Toil less, mine more! Speed up your mining time by %.\nWhat it needs: Mining IV, Manic Mining II",
-"pack_internal_sortitude":"Ability to \"specialize\" your bags, so the right sort of items will automatically go into the right bags, whenever they can. Brilliant!\nWhat it needs: Level 11 or more.\nWhat it needs: Stack Up\nCards: Magic Sort",
+"pack_internal_sortitude":"Ability to \"specialize\" your bags, so the right sort of items will automatically go into the right bags, whenever they can. Brilliant! Right-click a Generic or Bigger Bag (or click Options when open)…\nWhat it needs: Level 11 or more.\nWhat it needs: Stack Up\nCards: Magic Sort",
 "pack_magic_sort":"In Tiny Speck’s game: Automatically swaps items around across all your bags so that the distribution of items most closely matches your bags' specializations. (Only works if you have specialized some bags!)\nWhat it needs: Internal Sortitude",
 "pack_stack_up_bags":"Stack up the items across all bags in your pack, so you don't have a bit of one item here and another bit there, when it is possible to put them together.\nCards: Internal Sortitude",
 "periodic_mood_loss_reduced_1":"A reduction in your periodic mood loss: mood drops from peak highs are 1/6th slower than the natural rate.\nWhat it needs: An energy tank of 600 or more.\nCards: Steady, Mood Loser II",

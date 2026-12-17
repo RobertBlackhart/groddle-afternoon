@@ -11,9 +11,9 @@ import { DAY_NAMES, GAME_DAY_MS, GAME_EPOCH_MS, GAME_HOUR_MS, GAME_YEAR_MS, MONT
 import {
   UR_CALENDAR_TEXT, UR_YEAR_LAST, createUrYearState, fmtRealMoment, nextUrNewYear, parseRealFields, realFields, realLeft, realToUr,
   urDateLine, urDayAt, urDayOfYear, urMomentLine, urNewYearsDay, urToReal, urYear, urYearStart, urYearToGreet, urYearTurn,
-} from '../public/js/ur-calendar.js?v=0ac37563';
+} from '../public/js/ur-calendar.js?v=4488d545';
 import { buddyUrDaysSoon, urBirthdayAge, urBirthdayFacts } from '../public/js/ur-birthday.js?v=303f2efd';
-import { newUrMidnights, newUrMoment } from '../public/js/new-ur.js?v=eab015b1';
+import { newUrMidnights, newUrMoment } from '../public/js/new-ur.js?v=86e9cfa8';
 import { page } from './social-fake-dom.js';
 
 // The new day's key is kept in the save store: Node needs a place for it.
@@ -174,7 +174,7 @@ describe("Ur's New Year", () => {
     const { doc } = page();
     globalThis.document = doc;
     globalThis.window = { addEventListener() {}, removeEventListener() {} };
-    return import('../public/js/features/calendar-feature.js?v=3219a1e8');
+    return import('../public/js/features/calendar-feature.js?v=8fcce17d');
   };
   const game = (extra = {}) => {
     const log = { toast: [], activity: [], sound: [], saves: 0, queued: [] };
@@ -246,7 +246,7 @@ describe("the Calendar's Ur tab", () => {
     const { doc } = page();
     globalThis.document = doc;
     globalThis.window = { addEventListener() {}, removeEventListener() {} };
-    const mod = await import('../public/js/features/calendar-feature.js?v=3219a1e8');
+    const mod = await import('../public/js/features/calendar-feature.js?v=8fcce17d');
     const data = {};
     const engine = { mode: 'solo', started: true, quoinState: { collectedToday: 0, dailyLimit: 100 }, query: () => null, setData(k, v) { data[k] = v; }, data, param: () => null, pc: { imaginedAt: MADE }, ...extra };
     mod.closeCalendar(engine);
@@ -336,7 +336,7 @@ describe('the ways in', () => {
     globalThis.document = doc;
     const sent = [];
     globalThis.window = { addEventListener() {}, removeEventListener() {}, dispatchEvent: (e) => sent.push(e) };
-    const { hiSignsFeature } = await import('../public/js/features/hi-signs-feature.js?v=cd8e5595');
+    const { hiSignsFeature } = await import('../public/js/features/hi-signs-feature.js?v=a20565a9');
     hiSignsFeature._reset();
     const client = { state: 'online', on() {}, send() { return true; } };
     const engine = { mode: 'multiplayer', started: true, quoinState: { collectedToday: 0, dailyLimit: 100 }, setData() {}, param: () => null, pc: {}, query: (name) => (name === 'realtimeClient' ? client : null) };

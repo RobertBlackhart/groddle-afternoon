@@ -10,13 +10,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { getVerbsFor, runVerb } from '../public/content.js?v=53c70aaf';
+import { getVerbsFor, runVerb } from '../public/content.js?v=8b6eb46a';
 import { createInventory } from '../public/js/inventory.js?v=2f6c65d7';
 import { createMineRock, miningProfile } from '../public/js/mining.js?v=312c5dea';
 import { createToolConditionState } from '../public/js/tools.js?v=bf96d2f1';
 import { GEM_ITEMS, GEM_SMALL_DROPS } from '../public/js/imagination-effects.js?v=0731ad34';
 import { GEM_CARD_NAME, GEM_HINTS, isGem, miningGemHint } from '../public/js/gem-hints.js?v=8de32660';
-import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=4a85e7fe';
+import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=97e742bd';
 
 const root = join(import.meta.dirname, '..');
 const CARDS = ['mining_drop_1', 'mining_drop_2', 'mining_drop_3', 'mining_drop_4'];

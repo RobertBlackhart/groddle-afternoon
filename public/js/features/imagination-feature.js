@@ -57,7 +57,7 @@ import {
   resolvePinnedSlot,
   togglePinCard,
   upgradeDisplayName,
-} from '../imagination.js?v=715e7eea';
+} from '../imagination.js?v=d7daccc7';
 import { brainCapacityRescale, skillTimeFactor } from '../imagination-effects.js?v=0731ad34';
 import { betterLearningDiscount } from '../better-learning.js?v=044ff9ff';
 import { rescaleStudiesForLearningModifier } from '../skills.js?v=caf919cb';
@@ -65,8 +65,8 @@ import { isOfferedInRemake, isOfferedOnline, remakeStatus } from '../imagination
 import { hellFeature } from './hell-feature.js?v=d58df858';
 import { CARD_ZOOM_MS, createImgReveal, createLabelPicker, measureArt, playAreaRect, revealContent } from '../img-reveal.js?v=72b4f344';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
-import { cardBadgeLine, cardQuestLine, lockedBadgeCards, lockedQuestCards } from '../upgrade-badge-locks.js?v=5c12c153';
-import { skillTitle } from '../skill-tree.js?v=db000a1c';
+import { cardBadgeLine, cardQuestLine, lockedBadgeCards, lockedQuestCards } from '../upgrade-badge-locks.js?v=3b58f38f';
+import { skillTitle } from '../skill-tree.js?v=8d7b77a5';
 import { getSkillCatalog } from '../content-catalogs.js?v=4f5bc60e';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 import { PLAY_JUMP, playJumpFixed } from '../builder/play-jump.js?v=a55134ee';

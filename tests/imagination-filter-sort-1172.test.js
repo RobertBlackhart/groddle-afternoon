@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { OWNED_SORTS, filterOwnedUpgrades } from '../public/js/imagination.js?v=715e7eea';
+import { OWNED_SORTS, filterOwnedUpgrades } from '../public/js/imagination.js?v=d7daccc7';
 import { STATUS } from '../tools/encyclopedia/parts.mjs';
 
 const root = join(import.meta.dirname, '..');

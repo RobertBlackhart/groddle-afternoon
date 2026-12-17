@@ -57,7 +57,7 @@ import {
   HOME_LIMITS,
   HOME_TEXTURE_CONFIGS,
 } from './homes-catalog.js?v=4c14cf75';
-import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=8a0186ae';
+import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=86470187';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SHELF_LINES } from './shelf-lines-data.js?v=2300f440';
@@ -740,7 +740,9 @@ export function furnitureDepthFront(item, playerX, playerY, x0 = 0, floorY = INT
     if (playerX < x1 - 16 || playerX > x2 + 16) continue;
     const t = x2 > x1 ? Math.max(0, Math.min(1, (playerX - x1) / (x2 - x1))) : 0;
     const platY = y1 + (y2 - y1) * t;
-    if (playerY <= platY + 6) return false;
+    // #1484: only flip behind the avatar when standing/jumping above the floor on an elevated top plat
+    // (never flip low foreground seating behind an avatar walking along the floor line).
+    if (platY < floorY - 8 && playerY < floorY - 4 && playerY <= platY + 6) return false;
   }
   return true;
 }
@@ -984,16 +986,83 @@ export function canForegroundFurniture(item) {
   return true;
 }
 
-/** #1415 (I518): toggle or set opt-in foreground depth (`fg: true`) on an eligible placed piece. PURE. */
-export function toggleForegroundFurniture(state, id, next = null) {
+/** #1484: max px below a Bog pod's floorY for foreground-opted-in floor pieces (stays within bogPodAt). */
+const BOG_FRONT_DEPTH_MAX = 32;
+
+/**
+ * PURE (#1484): world/room Y for a floor piece moved onto the `front` plat via opt-in Foreground depth,
+ * clamped safely inside the room's front floor edge (`INTERIOR.floorFront`) or Bog pod floor bounds.
+ */
+export function foregroundFrontY(classTsid, upgradeId = '', pod = null) {
+  if (pod) {
+    const floorDelta = pod.floorY - INTERIOR.floorY;
+    const raw = restY(classTsid, 'front', upgradeId) + floorDelta;
+    return Math.round(Math.min(pod.floorY + BOG_FRONT_DEPTH_MAX, raw));
+  }
+  const raw = restY(classTsid, 'front', upgradeId);
+  return Math.round(Math.min(INTERIOR.floorFront, raw));
+}
+
+/** PURE (#1484): default back-of-walk floor plat restored when turning opt-in Foreground depth OFF. */
+function defaultBackPlat(classTsid) {
+  const sets = standingSets(classTsid);
+  if (sets.includes('chair')) return 'chair';
+  return sets.find((s) => s !== 'front') || sets[0] || null;
+}
+
+/**
+ * #1415 (I518) / #1484: toggle or set opt-in foreground depth (`fg: true`) on an eligible placed piece.
+ * Turning foreground ON physically moves the piece forward onto `plat: 'front'` (clamped within room/pod
+ * floor bounds); turning it OFF restores `plat` to `'chair'` (or the piece's default floor plat) and
+ * shifts any tabletop riders by the exact delta. PURE.
+ */
+export function toggleForegroundFurniture(state, id, next = null, opts = null) {
   const item = itemById(state, id);
   if (!item) return { ok: false, reason: 'missing' };
   if (!canForegroundFurniture(item)) {
     return { ok: false, reason: 'not_eligible', msg: 'Only floor-standing seating and small decor can move to the foreground.' };
   }
   const target = next == null ? item.fg !== true : Boolean(next);
-  if (target) item.fg = true;
-  else delete item.fg;
+  const bog = bogStyleFor(state, opts?.bogStyle || null);
+  const pod = bog ? (bogPodAt(bog, item.x, item.y) || bogNearestPod(bog, item.x, item.y)) : null;
+  const prevX = item.x;
+  const prevY = item.y;
+  const { w, h } = furnitureSize(item.classTsid, item.upgradeId, item);
+  const half = Math.ceil(w / 2);
+  delete item.sink;
+  if (target) {
+    item.fg = true;
+    item.plat = 'front';
+    item.y = foregroundFrontY(item.classTsid, item.upgradeId, pod);
+    item.x = pod
+      ? bogClearObstaclesX(pod, item.x, half, item.y - h, item.y, { clearLadder: true })
+      : horizontalClamp(state, item.classTsid, item.x, item.upgradeId, 'front', item);
+  } else {
+    delete item.fg;
+    const backPlat = defaultBackPlat(item.classTsid);
+    if (pod) {
+      const floorDelta = pod.floorY - INTERIOR.floorY;
+      const baseY = (backPlat ? restY(item.classTsid, backPlat, item.upgradeId) : INTERIOR.floorY) + floorDelta;
+      const fit = bogFloorFit(pod, item.classTsid, item.upgradeId, backPlat, baseY, h);
+      if (fit.set) item.plat = fit.set;
+      else delete item.plat;
+      item.y = fit.y;
+      item.x = bogClearObstaclesX(pod, item.x, half, item.y - h, item.y, { clearLadder: true });
+    } else {
+      if (backPlat) item.plat = backPlat;
+      else delete item.plat;
+      item.y = Math.round(backPlat ? restY(item.classTsid, backPlat, item.upgradeId) : INTERIOR.floorY);
+      item.x = horizontalClamp(state, item.classTsid, item.x, item.upgradeId, backPlat, item);
+    }
+  }
+  const dx = item.x - prevX;
+  const dy = item.y - prevY;
+  if (dx || dy) {
+    for (const rider of riders(state, item.id)) {
+      rider.x += dx;
+      rider.y += dy;
+    }
+  }
   return { ok: true, item, fg: target };
 }
 
@@ -1212,15 +1281,21 @@ export function fitBogApartmentFurniture(state, style = state?.bogLayout) {
         }
         delete row.builtInShelf;
       }
-      const sets = standingSets(row.classTsid);
-      const relY = finite(row.y, pod.floorY) - floorDelta;
-      const set = sets.length ? (sets.includes(row.plat) ? row.plat : nearestStandSet(row.classTsid, relY, row.upgradeId)) : null;
-      const baseY = (set ? restY(row.classTsid, set, row.upgradeId) + frontSink(row, set) : INTERIOR.floorY) + floorDelta;
-      const fit = bogFloorFit(pod, row.classTsid, row.upgradeId, set, baseY, h);
-      if (fit.set) row.plat = fit.set;
-      else delete row.plat;
-      if (!frontSink(row, fit.set)) delete row.sink;
-      row.y = fit.y;
+      if (row.fg === true && canForegroundFurniture(row)) {
+        row.plat = 'front';
+        delete row.sink;
+        row.y = foregroundFrontY(row.classTsid, row.upgradeId, pod);
+      } else {
+        const sets = standingSets(row.classTsid);
+        const relY = finite(row.y, pod.floorY) - floorDelta;
+        const set = sets.length ? (sets.includes(row.plat) ? row.plat : nearestStandSet(row.classTsid, relY, row.upgradeId)) : null;
+        const baseY = (set ? restY(row.classTsid, set, row.upgradeId) + frontSink(row, set) : INTERIOR.floorY) + floorDelta;
+        const fit = bogFloorFit(pod, row.classTsid, row.upgradeId, set, baseY, h);
+        if (fit.set) row.plat = fit.set;
+        else delete row.plat;
+        if (!frontSink(row, fit.set)) delete row.sink;
+        row.y = fit.y;
+      }
     }
 
     // 2. Horizontal clamp inside this pod's inner walls, clearing exit door and ladder hole when possible.
@@ -1428,8 +1503,11 @@ function normalizePlaced(row) {
     const trophies = normalizeCaseTrophies(classTsid, row.trophies);
     if (trophies.some(Boolean)) out.trophies = trophies;
   }
-  // #1415 (I518): opt-in foreground depth layer for eligible indoor floor seating and small decor.
-  if (row?.fg === true && canForegroundFurniture(out)) out.fg = true;
+  // #1415 (I518) / #1484: opt-in foreground depth layer for eligible indoor floor seating and small decor.
+  if (row?.fg === true && canForegroundFurniture(out)) {
+    out.fg = true;
+    out.plat = 'front';
+  }
   return out;
 }
 
@@ -1595,13 +1673,18 @@ function fitPlacements(state, legacy) {
     const before = { x: row.x, y: row.y };
     // G1136: a floor or rug piece stands on its plat; a save from before plats (every piece's art on
     // the walk line) puts it on the plat nearest where it stood.
+    // #1484: opt-in foreground floor pieces stand physically on the front plat.
+    const fgFront = row.slot === 'floor' && !row.on && row.fg === true && canForegroundFurniture(row);
     const sets = standingSets(row.classTsid);
-    const set = sets.length ? (sets.includes(row.plat) ? row.plat : nearestStandSet(row.classTsid, row.y, row.upgradeId)) : null;
+    const set = fgFront
+      ? 'front'
+      : (sets.length ? (sets.includes(row.plat) ? row.plat : nearestStandSet(row.classTsid, row.y, row.upgradeId)) : null);
     if (row.slot === 'floor' && row.on && !byId.has(row.on)) row.on = null;
     if (row.slot === 'floor' && set) row.plat = set;
     else delete row.plat;
     row.x = horizontalClamp(state, row.classTsid, mapX(row.x), row.upgradeId, set);
     if (row.slot === 'ceiling') row.y = INTERIOR.ceilingY;
+    else if (fgFront) row.y = foregroundFrontY(row.classTsid, row.upgradeId);
     else if (set) row.y = restY(row.classTsid, set, row.upgradeId) + frontSink(row, set);
     else if (row.slot === 'wall') {
       const h = furnitureSize(row.classTsid, row.upgradeId).h;
@@ -2053,8 +2136,18 @@ export function snapPlacement(state, classTsid, at = {}, excludeId = null, upgra
     ...(bogPod ? { pod: bogPod } : {}),
   };
   const sets = standingSets(classTsid);
+  // #1484: preserve front-plat depth when dragging/nudging/restoring a piece with opt-in foreground (`fg: true`).
+  const wantFg = (at?.fg === true || (at?.fg !== false && existing?.fg === true))
+    && canForegroundFurniture({
+      classTsid,
+      slot: def.slot,
+      upgradeId,
+      on: null,
+      ...(existing?.angle ? { angle: existing.angle } : {}),
+      ...(at?.angle != null ? { angle: at.angle } : {}),
+    });
   const relY = bogPod && at.y != null && Number.isFinite(Number(at.y)) ? Number(at.y) - floorDelta : at.y;
-  let set = sets.includes(at.plat) ? at.plat : standSetAt(classTsid, relY, upgradeId);
+  let set = wantFg ? 'front' : (sets.includes(at.plat) ? at.plat : standSetAt(classTsid, relY, upgradeId));
   let x = horizontalClamp(state, classTsid, at.x, upgradeId, set, sizeOpts);
   const { w, h } = furnitureSize(classTsid, upgradeId, sizeOpts);
   const half = Math.ceil(w / 2);
@@ -2097,6 +2190,12 @@ export function snapPlacement(state, classTsid, at = {}, excludeId = null, upgra
       const rest = stackSurfaceAt(state, x, Number(at.y), { exclude: excludeId, wallPieces: PLACED_NORMALLY_ON_WALL_SHELVES, innerShelves: false, bogStyle: bog, bogPod });
       if (rest.on != null) return { x, y: rest.y, slot: 'floor', on: rest.on };
       if (bogPod && rest.builtInShelf) return { x, y: rest.y, slot: 'floor', on: null, builtInShelf: true };
+      if (wantFg) {
+        set = 'front';
+        const y = foregroundFrontY(classTsid, upgradeId, bogPod);
+        if (bogPod) x = bogClearObstaclesX(bogPod, x, half, y - h, y, { clearLadder: true });
+        return { x, y, slot: 'floor', on: null, plat: 'front' };
+      }
       let y = Math.round((set ? restY(classTsid, set, upgradeId) : INTERIOR.floorY) + floorDelta);
       if (bogPod) {
         const fit = bogFloorFit(bogPod, classTsid, upgradeId, set, y, h);
@@ -2115,6 +2214,12 @@ export function snapPlacement(state, classTsid, at = {}, excludeId = null, upgra
     if (host && host.id !== excludeId) {
       return { x, y: host.y - surfaceHeight(host.classTsid, host.upgradeId), slot: 'floor', on: host.id };
     }
+  }
+  if (wantFg) {
+    set = 'front';
+    const y = foregroundFrontY(classTsid, upgradeId, bogPod);
+    if (bogPod) x = bogClearObstaclesX(bogPod, x, half, y - h, y, { clearLadder: true });
+    return { x, y, slot: 'floor', on: null, plat: 'front' };
   }
   let y = Math.round((set ? restY(classTsid, set, upgradeId) : INTERIOR.floorY) + floorDelta);
   if (bogPod) {

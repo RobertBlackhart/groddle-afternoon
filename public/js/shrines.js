@@ -28,7 +28,7 @@ import { gainMetabolic } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 import { getSkillCatalog } from './content-catalogs.js?v=4f5bc60e';
 import { accelerateActiveStudy, getActiveStudy, maxStudyAcceleration } from './skills.js?v=caf919cb';
-import { emblemUnlockSkillFor } from './skill-tree.js?v=db000a1c';
+import { emblemUnlockSkillFor } from './skill-tree.js?v=8d7b77a5';
 import { NO_DONATE_CLASSES } from './shrine-no-donate-data.js?v=1a3b042f';
 
 export { NO_DONATE_CLASSES };
@@ -228,7 +228,8 @@ export function emblemCostFor(state, giantId) {
  */
 export function donationValueFor(classTsid) {
   if (isNoDonate(classTsid)) return 0;
-  const catalogValue = whole(ITEM_CATALOG[classTsid]?.baseCost, 0);
+  const raw = Number(ITEM_CATALOG[classTsid]?.baseCost);
+  const catalogValue = Number.isFinite(raw) && raw > 0 ? raw : 0;
   return catalogValue || SHRINE_ITEM_BASE_COSTS[classTsid] || 0;
 }
 
@@ -263,9 +264,11 @@ export function giantForStreet(street = {}) {
 function toolDonationValue(classTsid, opts = {}) {
   if (!isToolItem(classTsid) || typeof opts.toolBaseCost !== 'function') return null;
   const cost = opts.toolBaseCost(classTsid);
+  const raw = Number(ITEM_CATALOG[classTsid]?.baseCost);
+  const catalogValue = Number.isFinite(raw) && raw > 0 ? raw : 0;
   const value = cost != null && Number.isFinite(Number(cost))
     ? Number(cost)
-    : whole(ITEM_CATALOG[classTsid]?.baseCost, 0) || SHRINE_ITEM_BASE_COSTS[classTsid] || 0;
+    : catalogValue || SHRINE_ITEM_BASE_COSTS[classTsid] || 0;
   // A machine is worth 0 (machine_base, base_cost 0): the source would take it for nothing, so it stays out.
   return value > 0 ? value : null;
 }
@@ -293,7 +296,7 @@ export function quoteShrineDonation(state, giantId, inv, classTsid, count = 1, o
   const have = whole(inv?.[classTsid]);
   const qty = toolValue != null ? 1 : Math.max(1, Math.min(have || 1, whole(count, 1, 9999)));
   if (have < qty) return { ok: false, reason: 'missing', have, qty };
-  const baseCost = (toolValue ?? donationValueFor(classTsid)) * qty;
+  const baseCost = Math.round((toolValue ?? donationValueFor(classTsid)) * qty * 100) / 100;
   // shrines.js:445-457: a hallowed powder multiplies XP, mood and favor
   // (opts.powderBonus 2 or 3); No-No Powder's rush keeps a fifth of the XP.
   // shrines.js 450 folds in the mood bonus here (opts.moodMultiplier, from
@@ -364,8 +367,8 @@ export function shrineFillQty(state, giantId, inv, classTsid, opts = {}) {
   const max = emblemCostFor(state, giantId);
   const amount = Math.min(
     have,
-    Math.floor((max - whole(state?.favor?.[giantId])) / itemFavor),
-    Math.floor((max - whole(state?.dailyFavor?.[giantId])) / itemFavor),
+    Math.floor((max - whole(state?.favor?.[giantId])) / itemFavor + 1e-9),
+    Math.floor((max - whole(state?.dailyFavor?.[giantId])) / itemFavor + 1e-9),
   );
   return Math.max(1, Math.min(amount, Math.max(1, have)));
 }

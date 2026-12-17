@@ -12,12 +12,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FURNITURE_UPGRADES as CATALOG_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
-import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades.js?v=8a0186ae';
+import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades.js?v=86470187';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=4c14cf75';
 import { SNAP_FRAME_UPGRADES } from '../public/js/snap-frame.js?v=79433c2f';
 import { REFRIGERATOR_UPGRADES } from '../public/js/refrigerator.js?v=ded2cfc6';
 import { MADE_CASE, TROPHY_CASE_STYLES, TROPHY_CASE_UPGRADES } from '../public/js/trophy-case-styles.js?v=e411193a';
-import { hiddenCatalogUpgradeTier } from '../public/js/tester-lab.js?v=2820d4fb';
+import { hiddenCatalogUpgradeTier } from '../public/js/tester-lab.js?v=8a9e54a2';
 import { styleLabBadge, stylePrice, stylesOf } from '../tools/catalog/styles.mjs';
 
 const root = join(import.meta.dirname, '..');

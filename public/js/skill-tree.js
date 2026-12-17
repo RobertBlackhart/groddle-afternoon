@@ -17,7 +17,7 @@
 
 import { getSkillCatalog } from './content-catalogs.js?v=4f5bc60e';
 import { SKILL_POINTS_PER_SECOND, canLearnSkill, getStudyStatus, studySecondsForSkill } from './skills.js?v=caf919cb';
-import { cardBadgeLock, upgradeCardName } from './upgrade-badge-locks.js?v=5c12c153';
+import { cardBadgeLock, upgradeCardName } from './upgrade-badge-locks.js?v=3b58f38f';
 
 export const SKILL_CATEGORIES = Object.freeze({
   6: 'Alchemy',

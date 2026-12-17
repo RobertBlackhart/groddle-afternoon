@@ -12,7 +12,7 @@ import { energyMax, gainMetabolic, loseEnergy, loseMood, moodMax, shiftMetabolic
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 import { BUFF_ICONS, CONSUME_BUFFS, GANDLEVERY_MUNCH, SYSTEM_BUFF_ITEMS } from './buff-triggers.js?v=e3eaf5d1';
 import { ITEM_VERBS } from './item-verbs.js?v=d503a7dd';
-import { SEASON_FOOD_BUFFS } from './seasons.js?v=400c1b61';
+import { SEASON_FOOD_BUFFS } from './seasons.js?v=1ed39023';
 import { CRABATO_JUICE, CRABATO_JUICE_USE, CRAB_STATE_OF_MIND } from './crabs.js?v=a4ee07c6';
 
 const SECOND = 1000;

@@ -18,27 +18,29 @@
 import { addItem, ensureItem } from '../inventory.js?v=2f6c65d7';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
+import { offMapStreet } from '../map-graph.js?v=d8041034';
+import { STREET_INDEX } from '../street-loader.js?v=058d1dc0';
 import { createMinnAccount } from '../minn-account.js?v=d4646b1d';
 import { textureFromUrl } from '../textures.js?v=df50f621';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';
 import { sceneAnim } from '../deco-anim.js?v=b19c4aeb';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=8a0186ae';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=86470187';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=dde1398c';
 import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
 import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
 import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
-import { ownStaffPlaque } from '../staff-plaque.js?v=659813b9';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=879635a6';
-import { finderFlagOn, setFinderFlag } from '../finder.js?v=2eb72270';
-import { openFindMode } from './finder-feature.js?v=437503f8';
-import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=4d883067';
+import { ownStaffPlaque } from '../staff-plaque.js?v=f7a5db4a';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=f61fdd32';
+import { finderFlagOn, setFinderFlag } from '../finder.js?v=19688f05';
+import { openFindMode } from './finder-feature.js?v=5dfb6b66';
+import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=8256f73e';
 import { hallStreetJob } from '../group-hall-street.js?v=bcce5360';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=44cf7b5a';
-import { libraryJob } from '../group-hall-library.js?v=f9509712';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=36b25506';
+import { libraryJob } from '../group-hall-library.js?v=c1e4367f';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=987e12c3';
 import {
   TESTER_LAB_ARRIVE_SCREEN,
@@ -77,7 +79,7 @@ import {
   testerLabTier,
   testerLabTierInfo,
   testerLabUnlockedTier,
-} from '../tester-lab.js?v=2820d4fb';
+} from '../tester-lab.js?v=8a9e54a2';
 
 export const TESTER_LAB_FEATURE_ID = 'tester-lab';
 const HOLD = 'tester_lab';
@@ -2044,6 +2046,7 @@ function keepWayBack(engine) {
     returnTo = {
       tsid: upstream.tsid,
       label: String(upstream.label || '').slice(0, 80),
+      ...(upstream.hubId != null && upstream.hubId !== '' ? { hubId: String(upstream.hubId) } : {}),
       ...(upstream.hubName ? { hubName: String(upstream.hubName).slice(0, 80) } : {}),
       x: Number.isFinite(Number(upstream.x)) ? Math.round(Number(upstream.x)) : 0,
       y: Number.isFinite(Number(upstream.y)) ? Math.round(Number(upstream.y)) : 0,
@@ -2054,6 +2057,7 @@ function keepWayBack(engine) {
   returnTo = {
     tsid: engine.streetTsid,
     label: engine.street?.label || '',
+    ...(engine.street?.hubId != null && engine.street.hubId !== '' ? { hubId: String(engine.street.hubId) } : {}),
     ...(engine.street?.hubName ? { hubName: String(engine.street.hubName).slice(0, 80) } : {}),
     x: Math.round(engine.player?.x || 0),
     y: Math.round(engine.player?.y || 0),
@@ -2498,6 +2502,19 @@ export const testerLabFeature = {
   /** #1421: Testers' Lab (and Weird Door rooms) may be left freely by teleportation and /home, /house, /tower, /apartment, /treehouse, /hall. */
   placeHoldLeavesFree(engine) {
     return here(engine) || inWeirdRoom(engine) ? true : null;
+  },
+
+  /** #1489: Anchor the Hub Map and Resource Finder on the origin street while inside Testers' Lab or a Weird Door room. */
+  mapStreet(engine) {
+    if (!here(engine) && !inWeirdRoom(engine)) return null;
+    const back = returnTo || INTERROGATION_FALLBACK;
+    const tsid = back?.tsid || '';
+    if (!tsid) return null;
+    const parent = offMapStreet(tsid);
+    if (parent) return parent;
+    const streets = engine?.streetIndex?.streets || STREET_INDEX.streets || {};
+    const hubId = back.hubId || streets[tsid]?.hubId || '';
+    return { tsid, ...(hubId ? { hubId: String(hubId) } : {}) };
   },
 
   /** #1421: Imagination menu X -> B ("Back to world") returns cleanly from Testers' Lab (or a Weird Door room). */

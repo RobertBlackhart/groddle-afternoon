@@ -16,13 +16,13 @@
 
 import { itemName } from '../item-names.js?v=76538c9e';
 import {
-  CREST_COLOURS, CREST_SHAPES, CREST_SHAPE_LABELS, CREST_SYMBOLS, DEFAULT_CREST, EXTRAS_TEXT as T, FUEL, FUEL_CELL, FUEL_PER_CELL, POOL_RULE,
+  CREST_COLOURS, CREST_SHAPES, CREST_SHAPE_LABELS, CREST_SYMBOLS, DEFAULT_CREST, EXTRAS_TEXT as T, FUEL, FUEL_CELL, FUEL_PER_CELL, HOPPER_ART, HOPPER_WORLD_X, POOL_RULE,
   crestSvg, crestSymbolLabel, crestSymbolUrl, crestUrls, drawCrest, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
   normalizeCrest, parseAmount, setHallExtras, cleanWhy,
-} from '../hall-extras.js?v=67568b70';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=f4155864';
+} from '../hall-extras.js?v=3089b8a7';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=3e8f957e';
 import { hallOwnerOf } from '../group-hall-street.js?v=bcce5360';
-import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=ecb2fc3d';
+import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=42aa8fba';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=2f6c65d7';
@@ -32,9 +32,10 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=ca6e6a7f';
 import { worldToScreen } from '../street-model.js?v=dd61bc83';
 import { nearestSurfaceY } from '../walk-surface.js?v=141122f4';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=987e12c3';
-import { HALL_TEXT, HALL_VAULT, HALL_VAULT_STYLES, hallSocialJob, hallVaultArt, hallVaultStyle, hallVaultX, hallVaultY } from '../group-hall-social.js?v=44cf7b5a';
+import { HALL_TEXT, HALL_VAULT, HALL_VAULT_STYLES, hallSocialJob, hallVaultArt, hallVaultStyle, hallVaultX, hallVaultY } from '../group-hall-social.js?v=36b25506';
 import { BANNER_CREST } from '../group-hall-furniture.js?v=b729949d';
 import { setChatAvatarHook } from '../ui/social-drawer.js?v=e6f55487';
+import { markStreetEntity } from '../street-render.js?v=8268b685';
 
 export const HALL_EXTRAS_FEATURE_ID = 'hall-extras';
 
@@ -47,9 +48,6 @@ const CLASS_BOX = 'group_hall_shop_box';
  * open door swings out to the right), drawn at its 1x size. The hopper is still Tiny Speck's barrel.
  */
 const VAULT_ART = Object.freeze({ slot: 'hall-vault', url: HALL_VAULT.art, open: HALL_VAULT.open, w: HALL_VAULT.w, h: HALL_VAULT.h });
-const HOPPER_ART = Object.freeze({ slot: 'hall-hopper', url: 'assets/sprites/icons/bag_cabinet_barrel@3x.webp', w: 90, h: 105 });
-/** Where the hopper stands: between the Woodworker and the Metal Machine (room world x). The vault's spot: group-hall-social.js hallVaultX. */
-const HOPPER_WORLD_X = 330;
 
 function say(engine, text, ms = 3600) {
   if (!text) return;
@@ -866,6 +864,7 @@ function spawnHopper(engine, street) {
   const y = nearestSurfaceY(engine.platforms, p.x, p.y) ?? p.y;
   const gid = groupOfJob(engine, job);
   hopper = { job, gid, ...spawnThing(engine, HOPPER_ART, p.x, y, CLASS_HOPPER, T.hopper, T.hopperSub, { job }) };
+  markStreetEntity(hopper.spr, 'fixture');
 }
 
 /** The lot's sign (street-jobs-feature spawnLot): the owning group's crest beside its name. */

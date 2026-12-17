@@ -49,12 +49,12 @@ import {
   inTeleporter,
   jumpApex,
   teleportersOn,
-} from '../public/js/hidden-floors.js?v=3fc2772d';
-import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=f4c9c086';
-import { FEATURES } from '../public/js/features/index.js?v=2828ddbe';
+} from '../public/js/hidden-floors.js?v=51ab10a6';
+import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=16f49108';
+import { FEATURES } from '../public/js/features/index.js?v=3a3748db';
 import { rawTripleJumpMultiplier, scaledTripleJumpMultiplier } from '../public/js/movement.js?v=e06f4800';
 import { GRAVITY, JUMP_SPEED, WALK_MAX } from '../public/js/avatar-step.js?v=1e864828';
-import { buffPhysics } from '../public/js/buffs.js?v=aec42dd7';
+import { buffPhysics } from '../public/js/buffs.js?v=a541b8da';
 
 /** Spinach's High Jumper buff, running (buffs.js buffPhysics). */
 const SPINACH_ON = { active: { high_jumper: { classTsid: 'high_jumper', appliedAt: 0, expiresAt: 7000 } } };
@@ -494,5 +494,46 @@ describe('hidden-floors feature', () => {
     hiddenFloorsFeature.onStreetEnter(odena, stub({ x: 2716, y: 1443 }));
     assert.equal(hiddenFloorsFeature.physics(stub({ x: 2716, y: 200 })), null, 'nowhere else');
     hiddenFloorsFeature.onStreetClear();
+  });
+
+  it('#1490: arrival grace window waits until after the loading card clears before firing walk-in teleporters', async () => {
+    const umbra = street('GDOSHD9J6NT2HUJ');
+    const entered = [];
+    let cardUp = true;
+    const p = { x: 1765, y: 330, vx: 0, vy: 0 };
+    const engine = {
+      ...stub(p),
+      started: true,
+      acting: () => false,
+      questDialogueOpen: () => false,
+      streetCardUp: () => cardUp,
+      travelGate: () => ({ ok: true }),
+      enter: async (to, opts) => { entered.push({ to, opts }); return true; },
+      save() {},
+    };
+    try {
+      const t0 = Date.now();
+      hiddenFloorsFeature.onStreetEnter(umbra, engine);
+
+      // While the loading card is still up (> 800 ms), grace keeps resetting and no teleport fires.
+      hiddenFloorsFeature.onTick(16, t0 + 400, engine);
+      hiddenFloorsFeature.onTick(16, t0 + 1200, engine);
+      hiddenFloorsFeature.onTick(16, t0 + 2000, engine);
+      assert.equal(entered.length, 0, 'never teleports while loading card is visible');
+
+      // Loading card clears at t0 + 2000: full 800 ms grace starts now.
+      cardUp = false;
+      hiddenFloorsFeature.onTick(16, t0 + 2400, engine);
+      hiddenFloorsFeature.onTick(16, t0 + 2750, engine);
+      assert.equal(entered.length, 0, 'still protected inside 800 ms grace after loading card clears');
+
+      // Past 800 ms after card cleared -> teleporter fires cleanly.
+      hiddenFloorsFeature.onTick(16, t0 + 2900, engine);
+      await Promise.resolve();
+      assert.equal(entered.length, 1, 'teleports once grace expires after loading card');
+      assert.equal(entered[0].to, 'GA54VETILKR26N1');
+    } finally {
+      hiddenFloorsFeature.onStreetClear();
+    }
   });
 });

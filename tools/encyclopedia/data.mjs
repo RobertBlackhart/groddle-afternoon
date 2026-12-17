@@ -40,7 +40,7 @@ import { REMAKE_QUESTS, UNSHIPPED_QUESTS, questStatusOf } from './unshipped-ques
 import { pageArt, pageThumbs } from '../page-art/index.mjs';
 import { BADGE_PART_GROUPS } from '../../public/js/badge-parts-data.js?v=e24684be';
 import { skillArtFor } from '../../public/js/familiar.js?v=3e8b85a8';
-import { CARD_ART_LAYERS } from '../../public/js/imagination-data.js?v=4a85e7fe';
+import { CARD_ART_LAYERS } from '../../public/js/imagination-data.js?v=97e742bd';
 import { counterNamesThing } from './quest-counters.mjs';
 
 const root = join(import.meta.dirname, '..', '..');

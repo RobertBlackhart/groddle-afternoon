@@ -9,8 +9,8 @@
  * in the game said so. Glitch never listed a card's badge gates anywhere; the lines are ours. The
  * gates are read from the card data (js/imagination-data.js), never typed by hand.
  */
-import { IMAGINATION_UPGRADES } from './imagination-data.js?v=4a85e7fe';
-import { DEALT_SECRET_CARDS, upgradeStatus } from './imagination.js?v=715e7eea';
+import { IMAGINATION_UPGRADES } from './imagination-data.js?v=97e742bd';
+import { DEALT_SECRET_CARDS, upgradeStatus } from './imagination.js?v=d7daccc7';
 import { getAchievementCatalog, getQuestCatalog, getSkillCatalog } from './content-catalogs.js?v=4f5bc60e';
 
 const asSet = (v) => (v instanceof Set ? v : new Set(Array.isArray(v) ? v : []));

@@ -156,7 +156,7 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inv
 import { QUOIN_SHEET, QUOIN_TYPES, qrazyRewardForLevel } from '../quoins.js?v=34876cac';
 import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=ff2ae4b9';
 import { soundForQuoin } from '../sound-moments.js?v=b83975f8';
-import { IMAGINATION_UPGRADES } from '../imagination.js?v=715e7eea';
+import { IMAGINATION_UPGRADES } from '../imagination.js?v=d7daccc7';
 import { EZ_COOKIN_TSID, EZ_FOOD, practiceScreen } from '../practice-streets.js?v=557238c1';
 import { assignQuest, completeQuest } from '../quests.js?v=6e6666bc';
 import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=cb0088be';
@@ -179,7 +179,7 @@ import { upgradeSource } from '../sprite-hires.js?v=1bbd9063';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=7194f908';
 import { HOME_MACHINE } from '../home-ticket.js?v=a83a96c7';
-import { createAnimalState } from '../animals.js?v=c6ce179e';
+import { createAnimalState } from '../animals.js?v=6b57e086';
 import {
   AK_ANIMALS,
   AK_BUBBLE,

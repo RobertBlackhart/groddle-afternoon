@@ -11,7 +11,7 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { streetGraph } from '../public/js/street-graph.js?v=ff2ae4b9';
+import { streetGraph, _useStreetGraph } from '../public/js/street-graph.js?v=ff2ae4b9';
 import {
   FINDER_FLAG_KEY,
   FINDER_HARVEST_KEY,
@@ -26,10 +26,12 @@ import {
   searchFinder,
   setFinderFlag,
   streetHarvestStatus,
-} from '../public/js/finder.js?v=2eb72270';
+} from '../public/js/finder.js?v=19688f05';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=81cf01a3';
-import { finderFeature } from '../public/js/features/finder-feature.js?v=437503f8';
-import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=2820d4fb';
+import { currentStartTsid, finderFeature, openFindMode } from '../public/js/features/finder-feature.js?v=5dfb6b66';
+import { testerLabFeature } from '../public/js/features/tester-lab-feature.js?v=0232dd54';
+import { TESTER_LAB_PROTOTYPES, TESTER_LAB_TSID, TESTER_LAB_MP_STREET } from '../public/js/tester-lab.js?v=8a9e54a2';
+import { INTERROGATION_FALLBACK } from '../public/js/interrogation-room.js?v=f621c3b9';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');
@@ -250,5 +252,294 @@ describe('Resource Finder catalog & pure rules', () => {
     assert.match(itemSrc, /item-info-finder/);
     const routeSrc = readFileSync(join(pub, 'js/features/map-routes-feature.js'), 'utf8');
     assert.match(routeSrc, /findNote/);
+  });
+
+  it('#1489: resolves start street across apartments, lobbies, own/visited homes, subway, and Testers Lab', () => {
+    const otterlane = Object.entries(idx.streets).find(([, s]) => s.label === 'Otterlane')[0];
+    const g = streetGraph(rawGraph, { closed: [] });
+
+    // 1. Apartment interior RH_HOME_APT in Froughtful Villa (GQF0100000001) -> parent road GTJ103U2KJK1BLG
+    const inAptWayOut = {
+      streetTsid: 'RH_HOME_APT',
+      homeWayOut: () => ({ tsid: 'GQF0100000001', label: 'Froughtful Villa Apartments' }),
+      homeContext: () => ({ inHome: true, room: 'apartment', wayOut: { tsid: 'GQF0100000001' } }),
+    };
+    assert.equal(currentStartTsid(inAptWayOut), 'GTJ103U2KJK1BLG');
+    const aptRanked = rankFinderStreets(catalog, 'rock_metal_1', { graph: g, fromTsid: currentStartTsid(inAptWayOut), streetIndex: idx });
+    assert.ok(aptRanked.open.length > 0, 'apartment resolves onto open roads instead of 0 open');
+    assert.equal(aptRanked.nearest?.label, 'Switchback');
+    assert.equal(aptRanked.nearest?.hops, 4);
+
+    // 2. Apartment interior fallback via homeContext().wayOut when homeWayOut is absent
+    const inAptCtxOnly = {
+      streetTsid: 'RH_HOME_APT',
+      homeContext: () => ({ inHome: true, room: 'apartment', wayOut: { tsid: 'GDOBRNDMU2V2Q34' } }),
+    };
+    assert.equal(currentStartTsid(inAptCtxOnly), 'GA5134UPLRU29OH', 'Gregarious Towers floor 2 maps to lobby road');
+
+    // 3. Standing directly in apartment lobby GQF0100000001 (not inHome) -> parent road GTJ103U2KJK1BLG
+    const inLobby = {
+      streetTsid: 'GQF0100000001',
+      homeWayOut: () => null,
+      homeContext: () => ({ inHome: false, wayOut: { tsid: otterlane } }),
+    };
+    assert.equal(currentStartTsid(inLobby), 'GTJ103U2KJK1BLG');
+
+    // 4. Own home (RH_HOME_EXT / RH_HOME_INT / RH_HOME_TREE)
+    for (const homeTsid of ['RH_HOME_EXT', 'RH_HOME_INT', 'RH_HOME_TREE']) {
+      const ownHome = {
+        streetTsid: homeTsid,
+        homeWayOut: () => ({ tsid: otterlane, label: 'Otterlane' }),
+        homeContext: () => ({ inHome: true, wayOut: { tsid: otterlane } }),
+      };
+      assert.equal(currentStartTsid(ownHome), otterlane, homeTsid);
+    }
+
+    // 5. Visited home (MPH_*)
+    const visitedHome = {
+      streetTsid: 'MPH_buddy42_ext',
+      homeWayOut: () => ({ tsid: otterlane, label: 'Otterlane' }),
+      homeContext: () => ({ inHome: false, wayOut: { tsid: 'GLI2V0UN7RD1T2J' } }),
+    };
+    assert.equal(currentStartTsid(visitedHome), otterlane);
+
+    // 6. Normal world street MUST ignore homeContext().wayOut when inHome is false
+    const onStreet = {
+      streetTsid: 'GTJ103U2KJK1BLG',
+      homeWayOut: () => null,
+      homeContext: () => ({ inHome: false, wayOut: { tsid: otterlane } }),
+    };
+    assert.equal(currentStartTsid(onStreet), 'GTJ103U2KJK1BLG');
+
+    // 7. Testers' Lab mapStreet returns origin street (or fallback) and resolves through offMapStreet
+    testerLabFeature._reset();
+    try {
+      const labFresh = { streetTsid: TESTER_LAB_TSID, streetIndex: idx };
+      assert.equal(testerLabFeature.mapStreet(labFresh)?.tsid, INTERROGATION_FALLBACK.tsid);
+      assert.equal(testerLabFeature.mapStreet({ streetTsid: TESTER_LAB_MP_STREET, streetIndex: idx })?.tsid, INTERROGATION_FALLBACK.tsid);
+      assert.equal(testerLabFeature.mapStreet({ streetTsid: otterlane, streetIndex: idx }), null, 'null outside the Lab');
+
+      const labFromLobby = {
+        mode: 'solo',
+        param: (k) => (k === 'qa' ? 'testerlab' : ''),
+        streetTsid: 'GQF0100000001',
+        street: { tsid: 'GQF0100000001', label: 'Froughtful Villa Apartments', hubId: '63', hubName: 'Shimla Mirch' },
+        streetIndex: idx,
+        player: { x: 200, y: 400 },
+        enter: async (tsid) => { labFromLobby.streetTsid = tsid; return true; },
+      };
+      testerLabFeature.enterTesterLab(labFromLobby);
+      labFromLobby.streetTsid = TESTER_LAB_TSID;
+      assert.deepEqual(testerLabFeature.mapStreet(labFromLobby), { tsid: 'GTJ103U2KJK1BLG', hubId: '63' });
+      const labEngineWithQuery = {
+        streetTsid: TESTER_LAB_TSID,
+        streetIndex: idx,
+        query: (name, ...args) => (name === 'mapStreet' ? testerLabFeature.mapStreet(...args) : null),
+      };
+      assert.equal(currentStartTsid(labEngineWithQuery), 'GTJ103U2KJK1BLG');
+    } finally {
+      testerLabFeature._reset();
+    }
+  });
+
+  it('#1489: refreshes Find bar and results list on street change, map reopen, and svgObs without looping', async () => {
+    const otterlane = Object.entries(idx.streets).find(([, s]) => s.label === 'Otterlane')[0];
+    const bmb = Object.entries(idx.streets).find(([, s]) => s.label === 'Blue Mountain Bore')[0];
+
+    const observers = [];
+    class FakeNode {
+      constructor(tag) {
+        this.tagName = tag.toUpperCase();
+        this.children = [];
+        this.parentElement = null;
+        this.parentNode = null;
+        this.dataset = {};
+        this.style = {};
+        this.attributes = {};
+        this.hidden = false;
+        this.className = '';
+        this._text = '';
+        this._html = '';
+        this.offsetTop = 40;
+        this.offsetLeft = 0;
+        this.offsetHeight = 400;
+        this.classList = {
+          _set: new Set(),
+          add: (...cs) => cs.forEach((c) => this.classList._set.add(c)),
+          remove: (...cs) => cs.forEach((c) => this.classList._set.delete(c)),
+          toggle: (c, f) => (f === undefined ? (this.classList._set.has(c) ? this.classList._set.delete(c) : this.classList._set.add(c)) : (f ? this.classList._set.add(c) : this.classList._set.delete(c))),
+          contains: (c) => this.classList._set.has(c),
+        };
+      }
+      set textContent(v) { this._text = String(v ?? ''); this.children = []; }
+      get textContent() { return this._text + this.children.map((c) => c.textContent).join(''); }
+      set innerHTML(v) { this._html = String(v ?? ''); this._text = this._html.replace(/<[^>]+>/g, ''); this.children = []; }
+      get innerHTML() { return this._html; }
+      get nextSibling() {
+        const siblings = this.parentElement?.children || [];
+        const i = siblings.indexOf(this);
+        return i >= 0 ? siblings[i + 1] || null : null;
+      }
+      setAttribute(k, v) { this.attributes[k] = String(v); if (k === 'class') this.className = String(v); }
+      getAttribute(k) { return this.attributes[k] ?? null; }
+      addEventListener() {}
+      getBoundingClientRect() { return { left: 10, bottom: 40, width: 240, height: 30 }; }
+      appendChild(c) {
+        if (c && typeof c === 'object') {
+          c.parentElement = this;
+          c.parentNode = this;
+          this.children.push(c);
+        }
+        return c;
+      }
+      append(...nodes) { for (const n of nodes) this.appendChild(n); }
+      prepend(c) { c.parentElement = this; c.parentNode = this; this.children.unshift(c); return c; }
+      insertBefore(c, ref) {
+        c.parentElement = this;
+        c.parentNode = this;
+        const i = this.children.indexOf(ref);
+        if (i >= 0) this.children.splice(i, 0, c);
+        else this.children.push(c);
+        return c;
+      }
+      replaceChildren(...nodes) { this.children = []; this._text = ''; this._html = ''; for (const n of nodes) this.appendChild(n); }
+      remove() {
+        const list = this.parentElement?.children;
+        if (list) { const i = list.indexOf(this); if (i >= 0) list.splice(i, 1); }
+        this.parentElement = null;
+        this.parentNode = null;
+      }
+      _matches(sel) {
+        if (sel === '[data-rf-head-btn]') return this.dataset.rfHeadBtn === '1';
+        if (sel === '[data-rf-bar]') return this.dataset.rfBar === '1';
+        if (sel === '[data-rf-list]') return this.dataset.rfList === '1';
+        if (sel === '.map-head') return this.className.includes('map-head');
+        if (sel === '.map-card') return this.className.includes('map-card');
+        if (sel === '.rf-nearest-btn') return this.className.includes('rf-nearest-btn');
+        if (sel === '.rf-foot') return this.className.includes('rf-foot');
+        if (sel === '.rf-pin-layer') return this.className.includes('rf-pin-layer');
+        if (sel === '.rf-pin') return this.className.includes('rf-pin');
+        if (sel === '.rf-search-input') return this.className.includes('rf-search-input');
+        return false;
+      }
+      querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
+      querySelectorAll(sel) {
+        const out = [];
+        const walk = (n) => {
+          for (const c of n.children || []) {
+            if (c._matches?.(sel)) out.push(c);
+            walk(c);
+          }
+        };
+        walk(this);
+        return out;
+      }
+    }
+
+    const head = new FakeNode('div'); head.className = 'map-head';
+    const canvas = new FakeNode('div'); canvas.id = 'map-canvas';
+    const svg = new FakeNode('svg'); canvas.appendChild(svg);
+    const card = new FakeNode('div'); card.className = 'map-card';
+    card.appendChild(head);
+    card.appendChild(canvas);
+    const panel = new FakeNode('div'); panel.id = 'map-panel';
+    panel.appendChild(card);
+
+    const prevDoc = globalThis.document;
+    const prevWin = globalThis.window;
+    const prevMO = globalThis.MutationObserver;
+    const prevGCS = globalThis.getComputedStyle;
+    const prevRAF = globalThis.requestAnimationFrame;
+
+    globalThis.document = {
+      head: new FakeNode('head'),
+      getElementById: (id) => (id === 'map-panel' ? panel : id === 'map-canvas' ? canvas : null),
+      createElement: (tag) => new FakeNode(tag),
+      createElementNS: (_ns, tag) => new FakeNode(tag),
+      createTextNode: (t) => ({ textContent: String(t) }),
+      querySelector: (sel) => (sel === '#map-canvas svg' ? svg : null),
+      querySelectorAll: (sel) => (sel === '#map-canvas svg .rf-pin' ? svg.querySelectorAll('.rf-pin') : []),
+      addEventListener() {},
+    };
+    globalThis.window = { innerWidth: 1280, innerHeight: 800, addEventListener() {}, dispatchEvent() {} };
+    globalThis.getComputedStyle = () => ({ position: 'relative' });
+    globalThis.requestAnimationFrame = () => 0;
+    globalThis.MutationObserver = class {
+      constructor(cb) { this.cb = cb; this.target = null; observers.push(this); }
+      observe(target) { this.target = target; }
+      disconnect() { this.disconnected = true; }
+    };
+
+    try {
+      finderFeature._reset();
+      finderFeature._useCatalog(catalog);
+      _useStreetGraph(rawGraph);
+
+      const engine = {
+        started: true,
+        mode: 'solo',
+        param: (k) => (k === 'finder' ? '1' : ''),
+        streetTsid: 'RH_HOME_APT',
+        streetIndex: idx,
+        homeWayOut: () => ({ tsid: 'GQF0100000001' }),
+        homeContext: () => ({ inHome: true, wayOut: { tsid: 'GQF0100000001' } }),
+        openMap: async () => { panel.hidden = false; },
+      };
+
+      finderFeature.onTick(16, Date.now(), engine);
+      const mapObs = observers.find((o) => o.target === panel);
+      const svgObs = observers.find((o) => o.target === canvas);
+      assert.ok(mapObs && svgObs, 'mapObserver and svgObserver attached');
+
+      // 1. Open Find mode inside apartment -> resolves to GTJ103U2KJK1BLG (Switchback · 4 streets)
+      await openFindMode(engine, { thingId: 'rock_metal_1' });
+      assert.equal(finderFeature._state().lastRenderedStreet, 'GTJ103U2KJK1BLG');
+      assert.match(panel.querySelector('.rf-nearest-btn')?.textContent || '', /Switchback · 4 streets/);
+      assert.match(panel.querySelector('.rf-foot')?.textContent || '', new RegExp(idx.streets.GTJ103U2KJK1BLG.label));
+
+      // 2. Walk to Otterlane -> onStreetEnter immediately refreshes bar & sidebar
+      engine.streetTsid = otterlane;
+      engine.homeWayOut = () => null;
+      engine.homeContext = () => ({ inHome: false, wayOut: { tsid: 'GQF0100000001' } });
+      finderFeature.onStreetEnter({ tsid: otterlane }, engine);
+      assert.equal(finderFeature._state().lastRenderedStreet, otterlane);
+      assert.match(panel.querySelector('.rf-nearest-btn')?.textContent || '', /Wickdoon Mood · 2 streets/);
+      assert.match(panel.querySelector('.rf-foot')?.textContent || '', /Otterlane/);
+
+      // 3. Reopening #map-panel on a new street (Blue Mountain Bore) refreshes Find UI automatically
+      panel.hidden = true;
+      engine.streetTsid = bmb;
+      panel.hidden = false;
+      mapObs.cb();
+      await Promise.resolve();
+      await Promise.resolve();
+      assert.equal(finderFeature._state().lastRenderedStreet, bmb);
+      assert.match(panel.querySelector('.rf-nearest-btn')?.textContent || '', /Blue Mountain Bore · Here/);
+      assert.match(panel.querySelector('.rf-foot')?.textContent || '', /Blue Mountain Bore/);
+
+      // 4. svgObs does NOT re-render bar on same street (prevents loops), DOES re-render when start street changes
+      const bar = panel.querySelector('[data-rf-bar]');
+      let replaceCalls = 0;
+      const origReplace = bar.replaceChildren.bind(bar);
+      bar.replaceChildren = (...a) => { replaceCalls += 1; return origReplace(...a); };
+
+      svgObs.cb();
+      assert.equal(replaceCalls, 0, 'svgObs skips renderFindUi when start street unchanged');
+
+      engine.streetTsid = otterlane;
+      svgObs.cb();
+      assert.equal(replaceCalls, 1, 'svgObs re-renders once when start street changed');
+      assert.equal(finderFeature._state().lastRenderedStreet, otterlane);
+
+      svgObs.cb();
+      assert.equal(replaceCalls, 1, 'subsequent svgObs on same street does not loop');
+    } finally {
+      finderFeature._reset();
+      globalThis.document = prevDoc;
+      globalThis.window = prevWin;
+      globalThis.MutationObserver = prevMO;
+      globalThis.getComputedStyle = prevGCS;
+      globalThis.requestAnimationFrame = prevRAF;
+    }
   });
 });

@@ -34,14 +34,14 @@ import {
   truncateLabel,
   vogLayout,
 } from '../public/js/familiar.js?v=3e8b85a8';
-import { CARD_ART_LAYERS } from '../public/js/imagination-data.js?v=4a85e7fe';
+import { CARD_ART_LAYERS } from '../public/js/imagination-data.js?v=97e742bd';
 import {
   _resetFamiliarDialog,
   afterScreens,
   familiarDialogFeature,
   familiarDialogOpen,
   queueSkillLearned,
-} from '../public/js/features/familiar-dialog-feature.js?v=de030fa9';
+} from '../public/js/features/familiar-dialog-feature.js?v=12472ae5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(root, 'public');

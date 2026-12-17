@@ -25,7 +25,7 @@ import {
   cardQuestLock,
   lockedQuestCards,
   questGatedCards,
-} from '../public/js/upgrade-badge-locks.js?v=5c12c153';
+} from '../public/js/upgrade-badge-locks.js?v=3b58f38f';
 import { isOfferedInRemake, isOfferedOnline } from '../public/js/imagination-remake.js?v=99997003';
 
 const pub = join(import.meta.dirname, '..', 'public');

@@ -33,7 +33,7 @@
  * Saves from before that change keep both (migrateImaginationState).
  */
 
-import { IMAGINATION_UPGRADES, SHUFFLE_CARD_COST, CARD_ART_LAYERS } from './imagination-data.js?v=4a85e7fe';
+import { IMAGINATION_UPGRADES, SHUFFLE_CARD_COST, CARD_ART_LAYERS } from './imagination-data.js?v=97e742bd';
 
 export { IMAGINATION_UPGRADES, SHUFFLE_CARD_COST, CARD_ART_LAYERS };
 
