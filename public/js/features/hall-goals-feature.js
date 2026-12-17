@@ -81,7 +81,7 @@ import {
   setHallGoals,
   stageTended,
   tendsLeft,
-} from '../hall-goals.js?v=6e965819';
+} from '../hall-goals.js?v=e9108a8c';
 
 export const HALL_GOALS_FEATURE_ID = 'hall-goals';
 const BOARD_CLASS = 'hall_request_board';
@@ -112,6 +112,7 @@ let testNotesApi = null;
 let testMotionsApi = null;
 let boardNotesCache = new Map(); // group id -> { notes, max, maxChars, canPost }
 let boardMotionsCache = new Map(); // group id -> normalizeHallMotions(...)
+let motionsFetchedFor = new Set(); // group ids fetched on this street visit (#1465 open-vote flag)
 let demoBoardNotes = null; // solo ?halldemo= in-memory board notes
 let demoBoardMotions = null; // solo ?halldemo= in-memory board motions
 let activeBoardPanel = null; // currently mounted board modal hooks for live realtime refreshes
@@ -378,6 +379,7 @@ function attach(engine) {
         if (activeBoardPanel && activeBoardPanel.groupId === gid) {
           activeBoardPanel.updateMotions(fresh);
         }
+        redraw(engine);
       });
     }),
   ];
@@ -595,6 +597,50 @@ function setArt(engine, piece, art) {
   piece.root._worldHitH = art.h;
 }
 
+/**
+ * #1465 (I529): visible flag pinned to the top-right corner of the Group Hall bulletin board
+ * whenever at least one group vote is open, so members spot it even when a Giant's Request is active.
+ */
+function syncVoteFlag(engine, board, openCount) {
+  if (!board?.root || board.root.destroyed) return;
+  const n = Math.max(0, Math.floor(Number(openCount) || 0));
+  if (n <= 0) {
+    if (board.voteFlag) {
+      if (!board.voteFlag.destroyed) board.voteFlag.destroy({ children: true });
+      board.voteFlag = null;
+    }
+    return;
+  }
+  const label = HALL_GOALS_TEXT.voteOpenFlag(n);
+  if (board.voteFlag && !board.voteFlag.destroyed && board.voteFlag._label === label) return;
+  if (board.voteFlag && !board.voteFlag.destroyed) board.voteFlag.destroy({ children: true });
+  board.voteFlag = null;
+  const PIXI = engine?.PIXI;
+  if (!PIXI?.Container || !PIXI?.Graphics || !PIXI?.Text) return;
+  const flag = new PIXI.Container();
+  flag.label = 'hall-board-vote-flag';
+  flag._label = label;
+  const text = new PIXI.Text({
+    text: label,
+    style: { fontFamily: 'sans-serif', fontSize: 11, fontWeight: '700', fill: 0xffffff },
+  });
+  text.anchor?.set?.(0.5, 0.5);
+  const padX = 9;
+  const w = Math.max(66, Math.round((text.width || label.length * 6.5) + padX * 2));
+  const h = 22;
+  const bg = new PIXI.Graphics();
+  if (typeof bg.roundRect === 'function') {
+    bg.roundRect(-w / 2, -h / 2, w, h, 11).fill({ color: 0x5b3fa6, alpha: 0.96 }).stroke({ color: 0xf4c44e, width: 2 });
+  }
+  flag.addChild(bg, text);
+  const hitW = Number(board.root._worldHitW) || 140;
+  const hitH = Number(board.root._worldHitH) || 120;
+  flag.x = Math.round(hitW / 2 - w / 2 + 10);
+  flag.y = Math.round(-hitH + 4);
+  board.root.addChild(flag);
+  board.voteFlag = flag;
+}
+
 /** The board and the seed for this hall street, drawn from the group's goals (none until the server answers). */
 function redraw(engine) {
   engine = engine || engineRef;
@@ -609,18 +655,27 @@ function redraw(engine) {
   }
   if (!pieces || pieces.job !== job) spawn(engine, job, group);
   if (!pieces) return;
+  if (group && !motionsFetchedFor.has(group) && boardMotionsApi(engine)) {
+    motionsFetchedFor.add(group);
+    fetchBoardMotions(engine, group).then((fresh) => {
+      if (pieces?.group === group && (fresh?.openCount || 0) > 0) redraw(engine);
+    });
+  }
+  const openVotes = boardMotionsCache.get(group)?.openCount || 0;
+  const voteSuffix = openVotes > 0 ? ` · ${HALL_GOALS_TEXT.voteOpenFlag(openVotes)}` : '';
   const req = g.req;
   if (req) {
     setArt(engine, pieces.board, boardArt(req.total, req.target, Boolean(req.done)));
     pieces.board.target.label = HALL_GOALS_TEXT.title(req.giant);
-    pieces.board.target.subtitle = req.done ? HALL_GOALS_TEXT.done(req.giant) : `${requestAsk(req.def, req.target)} · ${HALL_GOALS_TEXT.progress(req.total, req.target)}`;
+    pieces.board.target.subtitle = (req.done ? HALL_GOALS_TEXT.done(req.giant) : `${requestAsk(req.def, req.target)} · ${HALL_GOALS_TEXT.progress(req.total, req.target)}`) + voteSuffix;
   } else {
     const cached = boardNotesCache.get(group);
     const count = cached?.notes?.length || 0;
     setArt(engine, pieces.board, boardArt(count, 10, false));
     pieces.board.target.label = HALL_GOALS_TEXT.bulletinTitle;
-    pieces.board.target.subtitle = count ? HALL_GOALS_TEXT.notesCount(count, cached?.max || HALL_BOARD_NOTES_MAX) : HALL_GOALS_TEXT.notesHeading;
+    pieces.board.target.subtitle = (count ? HALL_GOALS_TEXT.notesCount(count, cached?.max || HALL_BOARD_NOTES_MAX) : HALL_GOALS_TEXT.notesHeading) + voteSuffix;
   }
+  syncVoteFlag(engine, pieces.board, openVotes);
   // The seed: its stage's art, the dug plot to plant in, or nothing without a garden.
   const showSeed = g.seed || g.garden;
   if (showSeed && !pieces.seed) pieces.seed = spawnSeed(engine, job);
@@ -1099,9 +1154,10 @@ function renderBoardMotionsSection(engine, container, groupId, payload, statusEl
       e.preventDefault?.();
       if (totalFull || openFull) return;
       // Sync live input values directly from rendered option rows (in case tests set .value without firing input).
+      // #1465: real DOM .children is an HTMLCollection (no .find()), so convert via Array.from().
       const optInputs = [];
-      for (const row of optsBox.children || []) {
-        const inp = (row.children || []).find((n) => n?.tagName === 'INPUT' || n?.attrs?.['data-hall-motion-opt-input'] != null);
+      for (const row of Array.from(optsBox.children || [])) {
+        const inp = Array.from(row.children || []).find((n) => n?.tagName === 'INPUT' || n?.attrs?.['data-hall-motion-opt-input'] != null);
         if (inp) optInputs.push(inp.value);
       }
       const title = cleanHallMotionTitle(titleInput.value);
@@ -1215,6 +1271,7 @@ export function openBoard(engine, initialTab = 'bulletin') {
   const updateVotesTabLabel = (motionsData) => {
     const n = motionsData?.openCount || 0;
     votesTabBtn.textContent = n > 0 ? HALL_GOALS_TEXT.tabVotesOpen(n) : HALL_GOALS_TEXT.tabVotes;
+    redraw(engine);
   };
 
   const setTab = (next) => {
@@ -1587,6 +1644,10 @@ export const hallGoalsFeature = {
     if (target.hallGoal === 'board') {
       const r = g.req;
       const verbs = [{ id: 'hall_goal_read', label: HALL_GOALS_TEXT.read, tooltip: HALL_GOALS_TEXT.board, enabled: true, durationMs: 0 }];
+      const openVotes = boardMotionsCache.get(pieces.group)?.openCount || 0;
+      if (openVotes > 0) {
+        verbs.push({ id: 'hall_goal_votes', label: HALL_GOALS_TEXT.votesVerb(openVotes), tooltip: HALL_GOALS_TEXT.tabVotesOpen(openVotes), enabled: true, durationMs: 0 });
+      }
       if (r && !r.done) {
         const have = r.def.give ? (demo ? 99 : countItem(engine?.inv, r.def.give.cls)) : 1;
         verbs.push({ id: 'hall_goal_help', label: HALL_GOALS_TEXT.contribute, tooltip: r.def.give ? HALL_GOALS_TEXT.give(r.def.give.many) : HALL_GOALS_TEXT.actHow(REQUEST_ACTS[r.def.act]?.one || ''), enabled: have > 0, reason: have > 0 ? '' : HALL_GOALS_TEXT.giveNone(r.def.give?.many || ''), durationMs: 0 });
@@ -1619,6 +1680,7 @@ export const hallGoalsFeature = {
     const group = pieces.group;
     const g = goals.get(group);
     if (verbId === 'hall_goal_read') openBoard(engine);
+    else if (verbId === 'hall_goal_votes') openBoard(engine, 'votes');
     else if (verbId === 'hall_goal_help') {
       if (g?.req?.def.give) openBoard(engine);
       else if (g?.req) tell(engine, HALL_GOALS_TEXT.actHow(requestAsk(g.req.def, g.req.target)));
@@ -1687,6 +1749,7 @@ export const hallGoalsFeature = {
     testMotionsApi = null;
     boardNotesCache = new Map();
     boardMotionsCache = new Map();
+    motionsFetchedFor = new Set();
     demoBoardNotes = null;
     demoBoardMotions = null;
     activeBoardPanel = null;

@@ -24,14 +24,14 @@ globalThis.window ||= { addEventListener: (t, fn) => { (listeners[t] ||= []).pus
 
 const holds = await import('../public/js/instance-holds.js?v=42271e32');
 const { cameraModeFeature: F } = await import('../public/js/features/camera-mode-feature.js?fresh=1242');
-const { FEATURES } = await import('../public/js/features/index.js?v=ebe8e5c5');
+const { FEATURES } = await import('../public/js/features/index.js?v=1a21a3d5');
 const { createFeatureHost } = await import('../public/js/feature-host.js?v=b970334f');
 const { PARTY_SPACES, startParty } = await import('../public/js/party-spaces.js?v=b3a31fcf');
 const { partySpacesFeature } = await import('../public/js/features/party-spaces-feature.js?v=41fddb37');
 const { birthdayPartyFeature } = await import('../public/js/features/birthday-party-feature.js?v=2fe45ce7');
 const { CROWNS_ID } = await import('../public/js/game-of-crowns.js?v=44ed32e6');
 const { MAYHEM_ID } = await import('../public/js/math-mayhem.js?v=9c703611');
-const { QUEST_INSTANCES_FEATURE_ID } = await import('../public/js/features/quest-instances-feature.js?v=f1f35ba8');
+const { QUEST_INSTANCES_FEATURE_ID } = await import('../public/js/features/quest-instances-feature.js?v=c9640493');
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FEATURE_DIR = join(ROOT, 'public/js/features');

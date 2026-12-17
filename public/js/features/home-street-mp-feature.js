@@ -71,16 +71,16 @@ import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=df50f621';
 import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=73c7c920';
-import { addQuarterArm } from './quarter-feature.js?v=0bddc374';
+import { addQuarterArm } from './quarter-feature.js?v=87a8051b';
 import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=5a352176';
 import { towerMark } from '../apartment-tower-look.js?v=c8afc30c';
 import { openNotePicker, openNoteView } from '../note-view.js?v=406defd0';
 import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=3d3a3797';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=e63616f4';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=1f83b423';
 import { BENCH_ART, towerApi } from './home-tower-feature.js?v=a0ca1b0f';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=28f3658f';
-import { projectApi } from './street-jobs-feature.js?v=193bd1be';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=c5743bd8';
+import { projectApi } from './street-jobs-feature.js?v=549f0e53';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=8d800dad';
 import { saveStore, savedThrough } from '../save-store.js?v=a4851e66';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -411,6 +411,41 @@ function createSession(engine, client) {
     });
     // The owner's quarter lot (ours, Austin 2026-11-27): the top row's other arm, pointing right.
     const quarter = drawQuarterArm(PIXI, box, holder, held, arms.length + 2, ownerName);
+    // #1462 (SignpostView.as 251-274): visible clickable "Edit" button on the owner's signpost
+    // so adding friends for Good Neighbour is never hidden behind the narrow pole hitbox.
+    if (owner && PIXI.Graphics && PIXI.Text) {
+      const editW = 54;
+      const editH = 22;
+      const editArm = new PIXI.Container();
+      editArm.label = 'signpost-edit-button';
+      editArm.x = -Math.round(editW / 2);
+      editArm.y = -postH + arms.length * 28 + 38;
+      const bg = new PIXI.Graphics();
+      if (typeof bg.roundRect === 'function') {
+        bg.roundRect(0, -editH / 2, editW, editH, 11)
+          .fill({ color: 0xfbf4e4, alpha: 0.96 })
+          .stroke({ color: 0x5c4329, width: 2 });
+      }
+      const txt = new PIXI.Text({
+        text: 'Edit',
+        style: { fontFamily: 'sans-serif', fontSize: 12, fontWeight: '700', fill: 0x3b2918 },
+      });
+      txt.anchor?.set?.(0.5, 0.5);
+      txt.x = editW / 2;
+      txt.y = 0;
+      editArm.addChild(bg, txt);
+      holder.addChild(editArm);
+      const editKey = arms.length + (quarter ? 3 : 2);
+      addSignBoard(PIXI, box, editArm, {
+        width: editW,
+        left: false,
+        key: editKey,
+        arm: bg,
+        label: txt,
+        verbId: 'sign_edit',
+        tip: T.editVerb,
+      });
+    }
     // The post under the arms (and between them): its menu, with Edit your signpost for the owner. It
     // stops under the top arm (Back to Ur, homes-feature's target).
     box.addChild(hitBox(PIXI, -70, -FRIENDS_HIT_H + 2, 140, FRIENDS_HIT_H));
@@ -1583,6 +1618,7 @@ function createSession(engine, client) {
       if (!st || decor !== st.houseDecor) return null;
       return own.listed.has(Number(id)) ? T.stopFirst : null;
     },
+    openSignpost: () => openSignpost(),
     tick(now) {
       const w = where();
       const st = homesFeature._state?.();
@@ -1782,7 +1818,22 @@ export const homeStreetMpFeature = {
     return session.storageSaleVerbs(target.state?.uid);
   },
 
+  /**
+   * #1462: on your own home street, also include Edit your signpost in the Back to Ur signpost's
+   * verb menu so clicking or pressing Enter anywhere on the signpost reaches neighbour setup.
+   */
+  decorateVerbs(target, verbs) {
+    if (!session || target?.classId !== 'home_return_marker' || session.where() !== 'street') return verbs;
+    const list = Array.isArray(verbs) ? verbs : [];
+    if (list.some((v) => v?.id === 'sign_edit')) return list;
+    return [...list, { id: 'sign_edit', label: T.editVerb, tooltip: T.editTip, enabled: true, reason: '' }];
+  },
+
   runVerbOverride(target, verbId) {
+    if (session && target?.classId === 'home_return_marker' && verbId === 'sign_edit' && session.where() === 'street') {
+      session.openSignpost();
+      return true;
+    }
     if (session && target?.classId === VISIT_DOOR_CLASS && verbId === GO_APARTMENT) return session.goApartment() ? true : null;
     if (!session || target?.classId !== 'home_storage' || !String(verbId).startsWith('furn_')) return null;
     return session.storageSaleRun(target.state?.uid, verbId) ? true : null;

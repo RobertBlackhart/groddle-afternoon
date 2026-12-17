@@ -22,7 +22,7 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=193bd1be';
+import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=549f0e53';
 import { soloNeed } from '../public/js/street-jobs.js?v=6cfeac34';
 import { createToolConditionState } from '../public/js/tools.js?v=a93cc3f0';
 import { soloTerms } from '../public/js/street-jobs-solo.js?v=eac4df33';

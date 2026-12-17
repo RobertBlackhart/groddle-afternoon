@@ -386,10 +386,12 @@ export const HALL_GOALS_TEXT = Object.freeze({
   notesEmptyError: 'Write a short note before posting it.',
   notesFailed: "Couldn't reach the bulletin board right now. Try again in a moment.",
   notesCount: (n, max) => `${n} of ${max} notes`,
-  // #1454 (I521): Group Hall Governance & General Member Voting on the Bulletin Board.
+  // #1454 (I521) / #1465 (I529): Group Hall Governance & General Member Voting on the Bulletin Board.
   tabBulletin: 'Bulletin',
   tabVotes: 'Motions & Votes',
   tabVotesOpen: (n) => `Motions & Votes (${n})`,
+  voteOpenFlag: (n) => (Number(n) === 1 ? 'Vote open' : `${Number(n) || 0} votes open`),
+  votesVerb: (n) => (Number(n) === 1 ? 'Vote (1 open)' : `Votes (${Number(n) || 0} open)`),
   motionsOpenHeading: 'Open Motions',
   motionsPastHeading: 'Past Decisions',
   motionsEmpty: 'No open votes right now. Propose a motion below so your group can decide together.',

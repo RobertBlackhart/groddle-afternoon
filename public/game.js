@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=b0a64764';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=ffd6ee66';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=ebe8e5c5';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=1a21a3d5';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=f5568675';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=9bf2e6cc';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1302,7 +1302,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=d1cc2693';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=6c2861f1';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=879344c8';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=76319cd4';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=4bc5c959';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1339,7 +1339,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=f1f35ba8';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=c9640493';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -7534,6 +7534,11 @@ function renderPackPopover(classTsid, anchor = null) {
   pop.querySelector('[data-pack-make]')?.addEventListener('click', () => {
     playerActed('make', { classTsid });
     closePackPopover();
+    if (!slot.isTool && relatedRecipes.length > 1) {
+      // #1463: Show recipes on an ingredient opens the all-tools search list for that item, not a single recipe.
+      openMakePanel(null, { search: slot.label });
+      return;
+    }
     openMakePanel(null, { tool: slot.isTool ? classTsid : recipeTarget.tool, pinned: Boolean(slot.isTool) });
     if (!slot.isTool && recipeTarget) {
       resetMakeStack();
@@ -37856,16 +37861,17 @@ function makingNow() {
   return Boolean(activeCraftSession) || testTubePanel.busy();
 }
 
-function openMakePanel(station = null, { tool = null, pinned = false } = {}) {
+function openMakePanel(station = null, { tool = null, pinned = false, search = '' } = {}) {
   // #247: a machine's Make while a hand tool makes: the source's refusal (making_make_known 325-327), the job keeps its panel.
   if (typeof station?.tool === 'string' && makingNow()) {
     toast(MAKING_BUSY.make);
     return;
   }
+  const searchQuery = String(search || '').trim();
   const panel = document.getElementById('make-panel');
   // #858: a job (or a Test Tube try) that ran on with the window shut, or a result it finished with
   // while shut, is what Make opens on.
-  if (!station && (makingNow() || (makeResultWhileShut && !tool))) {
+  if (!station && (makingNow() || (makeResultWhileShut && !tool && !searchQuery))) {
     makeResultWhileShut = false;
     closeOtherPanelsForMake();
     if (panel) {
@@ -37877,7 +37883,7 @@ function openMakePanel(station = null, { tool = null, pinned = false } = {}) {
   makeStation = typeof station?.tool === 'string' ? station : null;
   makeKnownOnly = false;
   testTubePanel.close();
-  const openTool = makeOpeningTool({
+  const openTool = searchQuery ? null : makeOpeningTool({
     stationTool: makeStation?.tool,
     askedTool: tool,
     lastTool: makeLastTool,
@@ -37890,7 +37896,7 @@ function openMakePanel(station = null, { tool = null, pinned = false } = {}) {
     makeLastTool = openTool;
   }
   makeToolPinned = pinned && !makeStation && openTool && openTool === tool ? openTool : null;
-  makeSearchQuery = '';
+  makeSearchQuery = searchQuery;
   makeToolsScroll = 0;
   closeOtherPanelsForMake();
   makeSelected = null;
