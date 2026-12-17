@@ -30,13 +30,14 @@
 import { countItem, removeItem } from '../inventory.js?v=222eac99';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=df50f621';
+import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { floorYAt } from '../group-hall-lot.js?v=69600f67';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { mountNoteView, closeNoteView } from '../note-view.js?v=406defd0';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { saveStore, savedThrough } from '../save-store.js?v=a4851e66';
 import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=bcce5360';
-import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=132726a7';
+import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=83c81ad9';
 import {
   GOAL_PLACES_BY_HAND,
   HALL_BOARD_NOTES_MAX,
@@ -620,9 +621,11 @@ function syncVoteFlag(engine, board, openCount) {
   const flag = new PIXI.Container();
   flag.label = 'hall-board-vote-flag';
   flag._label = label;
-  const text = new PIXI.Text({
-    text: label,
-    style: { fontFamily: 'sans-serif', fontSize: 11, fontWeight: '700', fill: 0xffffff },
+  const text = makeWorldLabel(PIXI, label, {
+    fontFamily: WORLD_FONT_FAMILY,
+    fontSize: 11,
+    fontWeight: '700',
+    fill: 0xffffff,
   });
   text.anchor?.set?.(0.5, 0.5);
   const padX = 9;

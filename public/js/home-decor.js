@@ -57,7 +57,7 @@ import {
   HOME_LIMITS,
   HOME_TEXTURE_CONFIGS,
 } from './homes-catalog.js?v=4c14cf75';
-import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=8dd9505b';
+import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=a05e89a6';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SHELF_LINES } from './shelf-lines-data.js?v=2300f440';
@@ -74,7 +74,7 @@ import { SNAP_FRAME_CLASS, cleanFit, cleanFrameOrientation, cleanSnapId, frameOr
 import { copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v=3311a8e8';
 import { copyFireSetting, isFireplace } from './home-fireplace.js?v=d9ea6272';
 import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=930df63c';
-import { bogBuiltInShelves, bogFurnitureBounds, bogNearestPod, bogPodAt } from './bog-apartment.js?v=6402a079';
+import { bogBuiltInShelves, bogFurnitureBounds, bogNearestPod, bogPodAt } from './bog-apartment.js?v=a18702b4';
 
 export const SEGMENT_W = 150;
 /** Room geometry version stored with the house (2 = source 150 px segments). */

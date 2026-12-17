@@ -63,10 +63,10 @@ import {
   putOutRadio,
   radioState,
   setRadioState,
-} from '../public/js/home-cultivation.js?v=d63bfe52';
+} from '../public/js/home-cultivation.js?v=b6ae90b7';
 import { MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, RADIO_USUAL_DX, fixtureFits, fixtureText, radioOut } from '../public/js/home-street-fixtures.js?v=db14c1f3';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=4870f1d1';
-import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=55731557';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=07708e8f';
+import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=df6dc8b6';
 import { SIDE_SHEET_IDS } from '../public/js/ui/panel-shell.js?v=f97ccdcb';
 import { page } from './social-fake-dom.js';
 import { CULTIVATION_CLASSES } from '../public/js/homes-catalog.js?v=4c14cf75';
@@ -264,7 +264,7 @@ describe('4. what unlocks', () => {
     assert.equal(list.loop, false);
     assert.equal(list.gapSec, MEDLEY_GAP_SEC);
     const game = read('public/game.js');
-    assert.match(game, /if \(list\.gapSec > 0\) setTimeout\(next, list\.gapSec \* 1000\);/);
+    assert.match(game, /if \(list\.gapSec > 0\)[\s\S]{0,80}setTimeout\(next, list\.gapSec \* 1000\);/);
   });
 
   it('a region plays each track once, then the next; a theme track loops', () => {

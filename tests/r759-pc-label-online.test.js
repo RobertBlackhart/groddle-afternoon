@@ -19,7 +19,7 @@ import { SOLO_PC_LABEL, currentPcLabel, pcLabel, setPcLabelSource } from '../pub
 import { BUTLER_INTRO } from '../public/js/butler.js?v=33d80f22';
 import { butlerHiResponse } from '../public/js/hi-signs.js?v=8a33a776';
 import { JUJU_TEXT, jujuLine } from '../public/js/juju-bandits.js?v=c350ebba';
-import { FOX_RANGER_TEXT, fillName } from '../public/js/foxes.js?v=fe49f2cc';
+import { FOX_RANGER_TEXT, fillName } from '../public/js/foxes.js?v=9a6ab664';
 import { RUBE_TEXT } from '../public/js/rube.js?v=a09bd964';
 import { imgBubbleText } from '../public/js/magic-rock-home.js?v=11f070be';
 import { rockTicketBeats } from '../public/js/home-ticket.js?v=c04da5cf';

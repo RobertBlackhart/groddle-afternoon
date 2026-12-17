@@ -27,6 +27,7 @@
  */
 
 import { gameLinkSegments, hasGameLink } from './chat-game-links.js?v=de87fe7b';
+import { appendEmojiText, hasChatEmoji } from './chat-emojis.js?v=e9d8b19a';
 import { SNAP_CARDS_MAX, SNAP_OPEN_EVENT, SNAP_TEXT, readSnapLink, snapCardElement, snapCardLoader, snapHostsFor, watchSnapCard } from './snap-links.js?v=97a9a34b';
 
 /** The event a click on a link to an item or a place sends (features/chat-game-links-feature.js follows it). */
@@ -191,7 +192,10 @@ function drawLinked(parent, text, { doc, homeHosts, gameLabel, snapHosts, found 
       // The spaces before the Snap links that end the line go with them.
       const tail = found && segs.slice(i + 1).some((x) => x.href) && restIsSnaps(segs, i + 1, snapHosts);
       const words = tail ? seg.text.replace(/\s+$/, '') : seg.text;
-      if (words) parent.append(doc.createTextNode(words));
+      if (words) {
+        if (hasChatEmoji(words)) appendEmojiText(parent, words, { doc });
+        else parent.append(doc.createTextNode(words));
+      }
       continue;
     }
     const snap = found ? readSnapLink(seg.href, { hosts: snapHosts }) : null;
@@ -271,10 +275,12 @@ export function linkifyTextNodes(root, { doc = globalThis.document, homeHosts = 
     for (const child of [...(node.childNodes || [])]) {
       if (child.nodeType === 3) {
         const text = child.nodeValue || '';
-        if (!/https?:\/\/|www\.|groddleafternoon\.com/i.test(text)) continue;
+        const hasUrl = /https?:\/\/|www\.|groddleafternoon\.com/i.test(text);
+        const hasEmoji = hasChatEmoji(text);
+        if (!hasUrl && !hasEmoji) continue;
         const holder = doc.createElement('span');
         const made = appendLinkedText(holder, text, { doc, homeHosts, snapHosts });
-        if (!made) continue;
+        if (!made && !hasEmoji) continue;
         n += made;
         child.replaceWith(...holder.childNodes);
       } else if (child.nodeType === 1 && child.tagName !== 'A' && child.tagName !== 'BUTTON') walk(child);

@@ -52,8 +52,8 @@ import { standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';
 import { textureFromUrl } from '../textures.js?v=df50f621';
 import { makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=f97ccdcb';
-import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=3d3a3797';
-import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=4870f1d1';
+import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=0c4dbcfc';
+import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=07708e8f';
 import {
   PREVIEW_MS,
   RADIO_ART,
@@ -77,6 +77,7 @@ import {
 } from '../vine-radio.js?v=73986513';
 import { statIconUrl } from '../stat-icons.js?v=bda12122';
 import { WHERE_LOOK_MS, WHERE_PICK, WHERE_TEXT, createWhereSender, knownListenTracks, ownerListenTrack, readListenNow, wherePlaylist } from '../play-where.js?v=c711f8d4';
+import { HOME_TREEHOUSE_TSID } from '../homes.js?v=2b1db9f5';
 import {
   HOUSE_RADIO_ART,
   HOUSE_RADIO_CLASS,
@@ -172,9 +173,9 @@ const isParty = (here) => here?.mode === 'party';
 const partyArt = (here) => ({ url: HOUSE_RADIO_ART.path, w: HOUSE_RADIO_ART.w, h: HOUSE_RADIO_ART.h, scale: Number(here?.scale) || 1 });
 const isVisitor = (here) => here?.mode === 'visit' || here?.mode === 'housevisit';
 const isHouse = (here) => here?.mode === 'house' || here?.mode === 'housevisit';
-/** A visit's home: its street scene's tsid (its house floors, Tower floors and apartment add _IN<n> / _T<n> / _APT). */
+/** A visit's home: its street scene's tsid (its house floors, Tower floors, apartment and treehouse add _IN<n> / _T<n> / _APT / _TREE). */
 export function visitHomeKey(tsid) {
-  return String(tsid || '').replace(/_(IN\d*|T\d*|APT)$/, '');
+  return String(tsid || '').replace(/_(IN\d*|T\d*|APT|TREE)$/, '');
 }
 /** #782: this visitor chose street music for this visit (the whole visit: street, house, Tower). */
 function visitOptedOut(engine) {
@@ -231,9 +232,9 @@ function radioHere(engine, street = engine?.street) {
     const at = visit && visit.tsid === street.tsid ? visit : null;
     return { mode: 'visit', state: normalizeRadioState(street.homeRadio.state), owner: street.homeRadio.owner, ownerId: String(street.homeRadio.ownerId ?? ''), x: at?.x, y: at?.y };
   }
-  // #782: the House Radio, in your own house or in a house you visit; #995 or your own apartment, or one you visit.
+  // #782: the House Radio, in your own house or in a house you visit; #995 or your own apartment, or one you visit; #1471 or your treehouse.
   const room = street?.tsid || engine?.streetTsid;
-  if (room === HOME_INTERIOR_TSID || room === HOME_APARTMENT_TSID) return houseHere(engine);
+  if (room === HOME_INTERIOR_TSID || room === HOME_APARTMENT_TSID || room === HOME_TREEHOUSE_TSID) return houseHere(engine);
   if (street?.houseRadio) return houseVisitHere(engine, street);
   return null;
 }

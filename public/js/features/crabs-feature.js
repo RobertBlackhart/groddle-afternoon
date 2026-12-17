@@ -55,7 +55,7 @@ import { getGameDayKey } from '../game-day.js?v=81cf01a3';
 import { cleanQuestMarkup } from '../quests.js?v=6e6666bc';
 import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=6294aaf6';
 import { CRAB_TUNES_COUNTER, RADIO_QUEST_ID } from '../vine-radio.js?v=73986513';
-import { followPath } from '../street-creatures.js?v=eb5c5e71';
+import { followPath } from '../street-creatures.js?v=2f8ee5cd';
 import { followFloorY, walkSurfaceY } from '../walk-surface.js?v=141122f4';
 import { isStandable } from '../street-model.js?v=dd61bc83';
 import {

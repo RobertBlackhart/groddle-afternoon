@@ -34,8 +34,8 @@ import {
 } from '../public/js/verb-responses.js?v=97df8351';
 import { VERB_RESPONSE_POOLS } from '../public/js/verb-responses-data.js?v=0777b59b';
 import { buildVerbResponses, render } from '../tools/build-verb-responses.mjs';
-import { runVerb } from '../public/content.js?v=b0a64764';
-import { createAnimalState } from '../public/js/animals.js?v=323738e1';
+import { runVerb } from '../public/content.js?v=5b08a500';
+import { createAnimalState } from '../public/js/animals.js?v=dec16ae1';
 import { createToolConditionState } from '../public/js/tools.js?v=a93cc3f0';
 import { setTrantTables, createTrantState } from '../public/js/trants.js?v=cf0fe1a3';
 import { createMineRock } from '../public/js/mining.js?v=99dd8efa';

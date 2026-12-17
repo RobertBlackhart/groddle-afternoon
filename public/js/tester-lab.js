@@ -351,6 +351,7 @@ export const TESTER_LAB_TEXT = Object.freeze({
   teleporterSub: 'Experiments & Tier 4 Weird Door',
   workbench: 'Blueprint Workbench',
   workbenchSub: '5-Tier decoration & house unlocks',
+  workbenchHint: 'Place the matching furniture type in your home, then open Change Style in Decoration Mode to try these Lab designs.',
   laptop: 'Coding Laptop',
   laptopSub: 'Try /code & Lab physics toys',
   button: 'DO NOT PRESS',

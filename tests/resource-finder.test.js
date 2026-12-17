@@ -26,10 +26,10 @@ import {
   searchFinder,
   setFinderFlag,
   streetHarvestStatus,
-} from '../public/js/finder.js?v=818def5d';
+} from '../public/js/finder.js?v=fcb6d0ee';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=81cf01a3';
-import { finderFeature } from '../public/js/features/finder-feature.js?v=1ecb8338';
-import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=7a03cdbf';
+import { finderFeature } from '../public/js/features/finder-feature.js?v=7b06ef9e';
+import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=599f4540';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');

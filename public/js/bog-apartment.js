@@ -18,6 +18,11 @@ import {
   APARTMENT_ROOM_TEXT,
   APARTMENT_TSID,
 } from './apartment.js?v=35d79a6a';
+import {
+  makeWorldLabel,
+  markWorldLabel,
+  worldLabelStyle,
+} from './world-text.js?v=965e337a';
 
 export const BOG_APARTMENT_STYLES = Object.freeze(['twin', 'stacked', 'grand', 'loft']);
 
@@ -182,8 +187,11 @@ const STYLES = Object.freeze({
         ]),
       }),
     ]),
-    door: Object.freeze({ sprite: 'door_asset_interior1', x: 925, y: 494, w: 124, h: 180 }),
-    wallSwitch: Object.freeze({ x: 1074, y: 414, w: 36, h: 56 }),
+    door: Object.freeze({ sprite: 'door_asset_bottletree_exit', x: 925, y: 444, w: 128, h: 150 }),
+    wallSwitch: Object.freeze({ x: 1048, y: 388, w: 36, h: 56 }),
+    dividerLips: Object.freeze([
+      Object.freeze({ id: 'left-right', x: 480, y: 398, w: 68, h: 50 }),
+    ]),
     lanterns: Object.freeze([
       Object.freeze({ id: 'right', sprite: 'lantern', x: 1164, y: 216, w: 40, h: 82, bulbY: 240 }),
     ]),
@@ -304,8 +312,9 @@ const STYLES = Object.freeze({
         ]),
       }),
     ]),
-    door: Object.freeze({ sprite: 'door_asset_interior1', x: 460, y: 614, w: 124, h: 178 }),
-    wallSwitch: Object.freeze({ x: 582, y: 526, w: 36, h: 56 }),
+    door: Object.freeze({ sprite: 'door_asset_bottletree_exit', x: 460, y: 570, w: 128, h: 150 }),
+    wallSwitch: Object.freeze({ x: 582, y: 508, w: 36, h: 56 }),
+    dividerLips: Object.freeze([]),
     lanterns: Object.freeze([
       Object.freeze({ id: 'upper', sprite: 'lantern', x: 312, y: 79, w: 38, h: 78, bulbY: 102 }),
       Object.freeze({ id: 'lower', sprite: 'lantern', x: 342, y: 375, w: 38, h: 78, bulbY: 398 }),
@@ -455,8 +464,11 @@ const STYLES = Object.freeze({
         ]),
       }),
     ]),
-    door: Object.freeze({ sprite: 'door_asset_interior1', x: 1005, y: 306, w: 124, h: 178 }),
-    wallSwitch: Object.freeze({ x: 1124, y: 222, w: 36, h: 56 }),
+    door: Object.freeze({ sprite: 'door_asset_bottletree_exit', x: 1005, y: 266, w: 124, h: 146 }),
+    wallSwitch: Object.freeze({ x: 1124, y: 204, w: 36, h: 56 }),
+    dividerLips: Object.freeze([
+      Object.freeze({ id: 'upper-seam', x: 626, y: 304, w: 48, h: 36 }),
+    ]),
     lanterns: Object.freeze([
       Object.freeze({ id: 'lowerLeft', sprite: 'lantern', x: 540, y: 369, w: 38, h: 78, bulbY: 392 }),
       // Subtle ambient ceiling glow in upper-right entrance pod tied to the same wall switch (no extra sprite needed).
@@ -554,7 +566,7 @@ const STYLES = Object.freeze({
    * - Two wide seamlessly level Bottletree pods spanning x = 124..1316 at floorY = 496 with zero center exit door
    *   so the full wall and floor stay open for decorating.
    * - Right-side continuous ladder shaft at x = 1240 climbing from the root cellar (y = 855) through the main pod
-   *   floor hole (y = 496) straight up into the ceiling exit hatch (yTop = 104).
+   *   floor hole (y = 496) straight up to the ceiling exit hatch (yTop = 256, head tucked cleanly under y = 150).
    */
   loft: Object.freeze({
     id: 'loft',
@@ -599,6 +611,9 @@ const STYLES = Object.freeze({
     ]),
     door: Object.freeze({ sprite: 'ladder_int_hole_cover', x: 1240, y: 156, w: 120, h: 54, ceilingExit: true }),
     wallSwitch: Object.freeze({ x: 1152, y: 414, w: 36, h: 56 }),
+    dividerLips: Object.freeze([
+      Object.freeze({ id: 'left-right', x: 708, y: 506, w: 30, h: 34 }),
+    ]),
     lanterns: Object.freeze([
       Object.freeze({ id: 'left', sprite: 'lantern', x: 560, y: 186, w: 40, h: 82, bulbY: 210 }),
       Object.freeze({ id: 'right', sprite: 'lantern', x: 860, y: 186, w: 40, h: 82, bulbY: 210 }),
@@ -607,7 +622,7 @@ const STYLES = Object.freeze({
       Object.freeze({
         id: 'bog-loft-ladder',
         x: 1240,
-        yTop: 104,
+        yTop: 256,
         yBot: CELLAR_FLOOR_Y,
         w: 58,
         ceilingExit: true,
@@ -700,7 +715,7 @@ export function bogAllPodBounds(style = 'twin') {
           left: Math.round(D.x - D.w / 2 - spec.x0),
           right: Math.round(D.x + D.w / 2 - spec.x0),
           top: Math.round(D.y - D.h - spec.y0),
-          bottom: Math.round(D.y - spec.y0),
+          bottom: Math.round(Math.max(D.y, pod.floorY) - spec.y0),
         }
       : null;
     const ladder = spec.ladders.find(
@@ -1235,23 +1250,29 @@ function mountBogLights(engine, root, shell, initialOn, { markHomeLight, hideLig
 /** The arched Bottletree exit door (or top-mounted ceiling exit hatch in 'loft') back to Froughtful Villa Apartments hallway. */
 export function bogApartmentDoorSprite(engine, { textureFromUrl, decoUrl, anchorBottomCentre, isLoaded, onLoaded }, style = activeBogStyle) {
   const { PIXI } = engine;
-  const D = bogStyleSpec(style).door;
+  const spec = bogStyleSpec(style);
+  const D = spec.door;
   if (D.ceilingExit) {
     const hatch = new PIXI.Container();
     hatch.x = D.x;
-    hatch.y = D.y + 76;
+    hatch.y = D.y;
     hatch.zIndex = 8;
     hatch.label = 'bog-apartment-door';
-    // Generous hit box reaching down onto the upper rungs so climbing up makes Leave reachable via click and Enter.
+    hatch._ceilingExit = true;
+    // Hit box covers the ceiling hatch rim (y = 102..156), Exit sign badge (164..188),
+    // and upper ladder rungs down to feet at yTop = 256 (bottom = 266), while staying
+    // well clear of the main floor walk line (y = 496).
     hatch._worldHitW = 120;
-    hatch._worldHitH = 130;
+    hatch._worldHitH = 164;
+    hatch._worldHitBelow = 110;
 
-    // Subtle warm upward exit glow inside the ceiling hatch opening.
+    // Warm backlit exit glow radiating down from the ceiling hatch opening.
     const glow = new PIXI.Graphics();
     glow.label = 'bog-ceiling-exit-glow';
-    glow.ellipse(0, -92, 46, 20).fill({ color: 0xffdf9a, alpha: 0.16 });
-    glow.ellipse(0, -96, 34, 14).fill({ color: 0xfff0c4, alpha: 0.24 });
-    glow.roundRect(-42, -124, 84, 34, 8).fill({ color: 0x1a130b, alpha: 0.65 });
+    glow.poly([-34, -18, 34, -18, 48, 22, -48, 22]).fill({ color: 0xffe5a0, alpha: 0.14 });
+    glow.ellipse(0, -14, 52, 24).fill({ color: 0xffdf9a, alpha: 0.24 });
+    glow.ellipse(0, -24, 38, 16).fill({ color: 0xfff2c8, alpha: 0.38 });
+    glow.roundRect(-42, -48, 84, 34, 8).fill({ color: 0x1a130b, alpha: 0.55 });
     hatch.addChild(glow);
 
     // Top-mounted hatch rim frame.
@@ -1266,9 +1287,25 @@ export function bogApartmentDoorSprite(engine, { textureFromUrl, decoUrl, anchor
     fitRim();
     if (rim.texture?.source && !isLoaded(rim.texture.source)) onLoaded(rim.texture.source, fitRim);
     rim.x = 0;
-    rim.y = -76 - D.h;
+    rim.y = -D.h;
     rim.label = 'bog-ceiling-exit-rim';
     hatch.addChild(rim);
+
+    // Clear upward-arrow + "Exit" sign plaque right below the hatch rim (marked as world label so Snaps stay clean).
+    const sign = markWorldLabel(new PIXI.Container());
+    sign.label = 'bog-ceiling-exit-sign';
+    sign.eventMode = 'none';
+    const plaque = new PIXI.Graphics();
+    plaque.label = 'bog-ceiling-exit-plaque';
+    plaque.roundRect(-34, 8, 68, 24, 6).fill({ color: 0x3b2412, alpha: 0.92 }).stroke({ width: 1.5, color: 0xd9a864 });
+    plaque.poly([-18, 13, -12, 21, -16, 21, -16, 26, -20, 26, -20, 21, -24, 21]).fill(0xffe7a8);
+    const lbl = makeWorldLabel(PIXI, { text: 'Exit', style: worldLabelStyle(12) });
+    lbl.anchor?.set?.(0.5, 0.5);
+    lbl.x = 8;
+    lbl.y = 20;
+    lbl.label = 'bog-ceiling-exit-label';
+    sign.addChild(plaque, lbl);
+    hatch.addChild(sign);
     return hatch;
   }
   const door = new PIXI.Sprite(textureFromUrl(decoUrl(D.sprite)));
@@ -1282,6 +1319,12 @@ export function bogApartmentDoorSprite(engine, { textureFromUrl, decoUrl, anchor
   if (door.texture?.source && !isLoaded(door.texture.source)) onLoaded(door.texture.source, fit);
   door.x = D.x;
   door.y = D.y;
+  const reachBelow = Math.max(0, spec.floorY - D.y);
+  if (reachBelow > 0) {
+    door._worldHitW = D.w;
+    door._worldHitH = D.h + reachBelow;
+    door._worldHitBelow = reachBelow;
+  }
   door.zIndex = 8;
   door.label = 'bog-apartment-door';
   return door;
@@ -1290,9 +1333,11 @@ export function bogApartmentDoorSprite(engine, { textureFromUrl, decoUrl, anchor
 /**
  * Foreground overlay mounted in entityLayer above the avatar (zIndex = 85, below FURNITURE_FRONT_Z = 90
  * and Decorate ghost = 95) for both owners and visitors:
- * - #1414: mounts the dark submarine pod frames (`room_frame1a` / `room_frame4a`, except `twin`'s left
- *   frame which stays in podsBack behind the overlapping right pod wood wall) in foreground above avatars,
- *   matching original Glitch GCR18H2DTFS17FB.json (z = 3).
+ * - #1414 / #1467: mounts ALL dark submarine pod frames (`room_frame1a` / `room_frame4a`) in foreground above
+ *   avatars (matching original Glitch GCR18H2DTFS17FB.json z = 3), masking `twin`'s left frame cleanly at x = 576
+ *   so its right edge overlaps `room_frame4a` without intruding on the right pod's wood interior (`x = 585`).
+ * - #1467: mounts small pod-divider threshold lips sealing the curved underside corner gap between adjacent
+ *   pods' lower frames (`twin`, `loft`, `grand`) so avatar feet never peek through.
  * - mounts EVERY floor hole's `ladder_int_hole_cover` + dark pod-floor underside apron for `style`
  *   above the pod frames so the climbing avatar ALWAYS passes cleanly THROUGH every floor hole, never over it.
  */
@@ -1307,25 +1352,41 @@ export function bogApartmentHoleForeground(engine, { textureFromUrl, decoUrl, is
   fg.interactiveChildren = false;
   fg.label = 'bog-ladder-hole-foreground';
 
-  // #1414: Rounded dark submarine pod frames (`room_frame1a` / `room_frame4a`) in foreground above avatars.
+  // #1414 / #1467: Rounded dark submarine pod frames (`room_frame1a` / `room_frame4a`) in foreground above avatars.
   spec.pods.forEach((pod, idx) => {
-    if (spec.id === 'twin' && idx === 0) return; // already layered cleanly behind right pod in podsBack
-    fg.addChild(
-      makeDecoSprite(
-        PIXI,
-        decoUrl(pod.frame),
-        {
-          x: pod.x + pod.w / 2,
-          y: pod.y + pod.h,
-          w: pod.w,
-          h: pod.h,
-          zIndex: 0,
-          label: `bog-pod-frame-${pod.id}`,
-        },
-        texDeps,
-      ),
+    const frameSpr = makeDecoSprite(
+      PIXI,
+      decoUrl(pod.frame),
+      {
+        x: pod.x + pod.w / 2,
+        y: pod.y + pod.h,
+        w: pod.w,
+        h: pod.h,
+        zIndex: 0,
+        label: `bog-pod-frame-${pod.id}`,
+      },
+      texDeps,
     );
+    if (spec.id === 'twin' && idx === 0) {
+      // Clip right edge cleanly inside room_frame4a's solid left wall (x = 535..576) before right pod bgR (x = 585).
+      const mask = new PIXI.Graphics();
+      mask.label = 'bog-twin-left-frame-mask';
+      mask.rect(pod.x, pod.y, 576 - pod.x, pod.h).fill(0xffffff);
+      frameSpr.mask = mask;
+      fg.addChild(mask);
+    }
+    fg.addChild(frameSpr);
   });
+
+  // #1467: Foreground pod-divider threshold lips sealing the curved underside corner gap between adjacent pods.
+  for (const lip of spec.dividerLips || []) {
+    const seam = new PIXI.Graphics();
+    seam.label = `bog-pod-divider-lip-${lip.id}`;
+    seam.zIndex = 2;
+    seam.roundRect(lip.x, lip.y, lip.w, lip.h, 6).fill(POD_FRAME_DARK);
+    seam.rect(lip.x, lip.y + lip.h - 8, lip.w, 8).fill(POD_FRAME_EDGE);
+    fg.addChild(seam);
+  }
 
   let holeIdx = 0;
   spec.ladders.forEach((lad) => {
@@ -1421,6 +1482,9 @@ export function bogApartmentSwitchSprite(engine, style = activeBogStyle) {
   sw.rect(-S.w / 2, -S.h / 2, S.w, S.h).fill({ color: 0xffffff, alpha: 0.001 });
   sw.x = S.x;
   sw.y = S.y;
+  sw._worldHitW = S.w;
+  sw._worldHitH = S.h;
+  sw._worldHitBelow = Math.round(S.h / 2);
   sw.zIndex = 8;
   sw.label = 'apartment-light-switch';
   return sw;
@@ -1698,24 +1762,6 @@ export function bogApartmentBackground(engine, state, deps, style = null) {
         texDeps,
       ),
     );
-    // In Style 1 ('twin'), left pod frame sits cleanly behind the overlapping right pod background.
-    if (resolved === 'twin' && idx === 0) {
-      podsBack.addChild(
-        makeDecoSprite(
-          PIXI,
-          decoUrl(pod.frame),
-          {
-            x: pod.x + pod.w / 2,
-            y: pod.y + pod.h,
-            w: pod.w,
-            h: pod.h,
-            zIndex: idx * 2 + 1,
-            label: `bog-pod-frame-${pod.id}`,
-          },
-          texDeps,
-        ),
-      );
-    }
   });
   root.addChild(podsBack);
 
@@ -1784,8 +1830,8 @@ export function bogApartmentBackground(engine, state, deps, style = null) {
     podsFront.addChild(lanSpr);
   }
 
-  // #1414: Rounded dark submarine pod frames (`room_frame1a` / `room_frame4a`) are mounted in entityLayer
-  // above avatars via bogApartmentHoleForeground() (except 'twin' left pod frame, already in podsBack).
+  // #1414 / #1467: Rounded dark submarine pod frames (`room_frame1a` / `room_frame4a`) are all mounted
+  // in entityLayer above avatars via bogApartmentHoleForeground().
 
   // Ladder floor-hole back rims and wooden ladder rungs in bgLayer; front lip covers + pod underside aprons
   // are mounted in entityLayer above the climbing avatar via bogApartmentHoleForeground().
@@ -1980,7 +2026,12 @@ export function bogApartmentScene(engine, deps) {
         label: APARTMENT_ROOM_TEXT.doorLabel,
         subtitle: APARTMENT_ROOM_TEXT.leaveTip(aptAt?.hall || aptAt?.label || 'Froughtful Villa Apartments'),
         sprite: door,
-        state: { room: 'apartment', bogApartment: true, bogStyle },
+        state: {
+          room: 'apartment',
+          bogApartment: true,
+          bogStyle,
+          ...(spec.door?.ceilingExit ? { ceilingExit: true } : {}),
+        },
       });
 
       liveScene.aptSwitchTarget = null;

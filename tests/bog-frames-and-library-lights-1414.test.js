@@ -45,9 +45,9 @@ const {
   bogApartmentHoleForeground,
   bogStyleSpec,
   setActiveBogStyle,
-} = await import('../public/js/bog-apartment.js?v=6402a079');
+} = await import('../public/js/bog-apartment.js?v=a18702b4');
 const { setBogApartment } = await import('../public/js/apartment.js?v=35d79a6a');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=4870f1d1');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=07708e8f');
 const {
   enableHomeNight,
   homeNightAmbient,
@@ -55,8 +55,8 @@ const {
   liveLights,
 } = await import('../public/js/home-night.js?v=021180d8');
 const { isLampFurniture, isSwitchable, ownLightOf } = await import('../public/js/home-lights.js?v=3311a8e8');
-const { LIBRARY_ROOM, libraryTsid } = await import('../public/js/group-hall-library.js?v=40c13d6c');
-const { LIBRARY_WINDOW_LIGHT, hallLibraryFeature } = await import('../public/js/features/hall-library-feature.js?v=daa18462');
+const { LIBRARY_ROOM, libraryTsid } = await import('../public/js/group-hall-library.js?v=75d74f90');
+const { LIBRARY_WINDOW_LIGHT, hallLibraryFeature } = await import('../public/js/features/hall-library-feature.js?v=09613204');
 const { setHallFeatures } = await import('../public/js/group-hall-lot.js?v=69600f67');
 
 const ROOT = join(import.meta.dirname, '..');
@@ -161,7 +161,7 @@ describe('#1414 (a): Bog Apartment hanging lanterns tuck cleanly into pod ceilin
 
 describe('#1414 (b): Bog Apartment dark pod joining walls/frames render in foreground above avatars (owner & visitor)', () => {
   const cases = [
-    { style: 'twin', lot: 101, fgFrames: ['bog-pod-frame-right'], bgFrames: ['bog-pod-frame-left'], hasPorthole: false },
+    { style: 'twin', lot: 101, fgFrames: ['bog-pod-frame-left', 'bog-pod-frame-right'], bgFrames: [], hasPorthole: false },
     { style: 'stacked', lot: 201, fgFrames: ['bog-pod-frame-upper', 'bog-pod-frame-lower'], bgFrames: [], hasPorthole: false },
     { style: 'grand', lot: 303, fgFrames: ['bog-pod-frame-upperLeft', 'bog-pod-frame-lowerLeft', 'bog-pod-frame-upperRight'], bgFrames: [], hasPorthole: false },
   ];
@@ -183,7 +183,7 @@ describe('#1414 (b): Bog Apartment dark pod joining walls/frames render in foreg
       const bgFrames = collectNodes(built.background)
         .filter((n) => String(n.label || '').startsWith('bog-pod-frame-'))
         .map((n) => n.label);
-      assert.deepEqual(bgFrames, c.bgFrames, `${c.style}: background only keeps twin's left frame`);
+      assert.deepEqual(bgFrames, c.bgFrames, `${c.style}: background has no pod frames (all mounted in foreground)`);
 
       const fg = ownerEng.entityLayer.children.find((n) => n.label === 'bog-ladder-hole-foreground');
       assert.ok(fg, `${c.style}: foreground overlay mounted in entityLayer`);

@@ -33,8 +33,8 @@ import { jumpArc, reachStreet, streetBuff, streetWorld } from '../public/js/buil
 import { QUOIN_REACH_MOVES, quoinTouches } from '../public/js/quoins.js?v=fe52a97e';
 import { rockShapeSheet } from '../public/js/mining.js?v=99dd8efa';
 import { getResourceNodeDef } from '../public/js/resource-nodes.js?v=1d6144e1';
-import { ecologyForStreet, planStreetPlacements, populationForStreet, rockSpawnPlan, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=64ac674a';
-import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=c195ec1c';
+import { ecologyForStreet, planStreetPlacements, populationForStreet, rockSpawnPlan, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=db05be5d';
+import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=3401e2a7';
 import { streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { placementRequests, streetEcology, streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';
 import { shippedArrivals } from '../tools/builder/calibrate.mjs';

@@ -71,7 +71,7 @@ const {
   defaultBogStyleForLot,
   resolveBogStyle,
   setActiveBogStyle,
-} = await import('../public/js/bog-apartment.js?v=6402a079');
+} = await import('../public/js/bog-apartment.js?v=a18702b4');
 const { fallenOffBalcony, towerOfFloor, towerStreetExit } = await import('../public/js/balcony-jump.js?v=cf558864');
 const {
   BOG_CELLAR,
@@ -86,7 +86,7 @@ const {
   placementCheck,
   quoteYardExpansion,
   removeCultivation,
-} = await import('../public/js/home-cultivation.js?v=d63bfe52');
+} = await import('../public/js/home-cultivation.js?v=b6ae90b7');
 const {
   INTERIOR,
   fitBogApartmentFurniture,
@@ -98,17 +98,17 @@ const {
   placementRoom,
   setBogApartmentLayout,
   snapPlacement,
-} = await import('../public/js/home-decor.js?v=c4941728');
-const { gridFurnitureSpot, nudgeFurniture } = await import('../public/js/home-arrange.js?v=f888db03');
+} = await import('../public/js/home-decor.js?v=12da71f3');
+const { gridFurnitureSpot, nudgeFurniture } = await import('../public/js/home-arrange.js?v=5708fd7b');
 const { drawArrangeGuides } = await import('../public/js/home-arrange-ui.js?v=8d82e666');
 const { HOUSE_FURNISHINGS, furnishingsFor, grantFurnishings } = await import('../public/js/old-house-storage.js?v=1960a643');
 const { findClimbWallNear, ladderTopDeck } = await import('../public/js/street-model.js?v=dd61bc83');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=4870f1d1');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=3635e51a');
-const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=52d80ac3');
-const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=07f2a042');
-const { snapFrameFeature } = await import('../public/js/features/snap-frame-feature.js?v=8caa020d');
-const { fireplaceFeature } = await import('../public/js/features/fireplace-feature.js?v=06d45dc0');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=07708e8f');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=0461118b');
+const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=f4513bba');
+const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=ca60763a');
+const { snapFrameFeature } = await import('../public/js/features/snap-frame-feature.js?v=3821b94c');
+const { fireplaceFeature } = await import('../public/js/features/fireplace-feature.js?v=e0c8cc18');
 
 const root = join(import.meta.dirname, '..');
 const GT2 = 'GDOBRNDMU2V2Q34';
@@ -791,19 +791,23 @@ describe('#1375 (R57): fitBogApartmentFurniture clamps migrated/layout-switched 
   });
 });
 
-describe('#1403 / #1411: Bog Apartment door floor seating without clunky post_wood_1 door posts', () => {
-  it('seats door_asset_interior1 flush on the floor seam in grand (306) and stacked (614) with zero post_wood_1 door posts', () => {
+describe('#1403 / #1411 / #1467: Bog Apartment back-wall Bottletree door seating without clunky post_wood_1 door posts', () => {
+  it('seats symmetrical door_asset_bottletree_exit on the back-wall seam in twin (444), stacked (570), and grand (266) with zero post_wood_1 door posts', () => {
     const expected = {
-      stacked: { podId: 'lower', doorY: 614, floorY: 612 },
-      grand: { podId: 'upperRight', doorY: 306, floorY: 304 },
+      twin: { podId: 'right', doorY: 444, lot: 101 },
+      stacked: { podId: 'lower', doorY: 570, lot: 201 },
+      grand: { podId: 'upperRight', doorY: 266, lot: 303 },
     };
     for (const [style, exp] of Object.entries(expected)) {
       const spec = bogStyleSpec(style);
-      assert.equal(spec.door.y, exp.doorY, `${style}: door seated flush on floor seam`);
-      assert.equal(spec.door.y - exp.floorY, 2, `${style}: door bottom sits 2px into floor seam`);
+      assert.equal(spec.door.sprite, 'door_asset_bottletree_exit', `${style}: uses front-facing Bottletree exit door`);
+      assert.equal(spec.door.y, exp.doorY, `${style}: door seated on back-wall-to-floor seam`);
 
       const pod = spec.pods.find((p) => p.id === exp.podId);
       assert.ok(pod, `${style}: entrance pod ${exp.podId} exists`);
+      const backWallSeam = pod.y + 0.71 * pod.h;
+      const lip = spec.door.y - backWallSeam;
+      assert.ok(lip >= 7 && lip <= 13, `${style}: door threshold lip ${lip.toFixed(1)}px sits cleanly on back-wall seam ${backWallSeam.toFixed(1)}`);
       assert.equal(pod.decor.some((d) => d.sprite === 'post_wood_1'), false, `${style}: clunky post_wood_1 door posts removed`);
       assert.equal(pod.decor.some((d) => d.label === 'bog-post-left' || d.label === 'bog-post-right'), false, `${style}: post labels removed`);
 
@@ -813,8 +817,8 @@ describe('#1403 / #1411: Bog Apartment door floor seating without clunky post_wo
         {
           apartmentAt: {
             street: FROUGHTFUL_VILLA_TSID,
-            lot: style === 'grand' ? 303 : 201,
-            label: `${style === 'grand' ? 303 : 201} Froughtful Villa Apartments`,
+            lot: exp.lot,
+            label: `${exp.lot} Froughtful Villa Apartments`,
             hall: 'Froughtful Villa Apartments',
           },
         },

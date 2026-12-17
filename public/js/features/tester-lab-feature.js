@@ -24,21 +24,21 @@ import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';
 import { sceneAnim } from '../deco-anim.js?v=b19c4aeb';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=8dd9505b';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=a05e89a6';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=dde1398c';
 import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
 import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
 import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
-import { ownStaffPlaque } from '../staff-plaque.js?v=df0eb03e';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=e8699696';
-import { finderFlagOn, setFinderFlag } from '../finder.js?v=818def5d';
-import { openFindMode } from './finder-feature.js?v=1ecb8338';
-import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=ae32aaa6';
+import { ownStaffPlaque } from '../staff-plaque.js?v=551052b6';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=0a38bd81';
+import { finderFlagOn, setFinderFlag } from '../finder.js?v=fcb6d0ee';
+import { openFindMode } from './finder-feature.js?v=7b06ef9e';
+import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=c95617b6';
 import { hallStreetJob } from '../group-hall-street.js?v=bcce5360';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=d3f24726';
-import { libraryJob } from '../group-hall-library.js?v=40c13d6c';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=d22f5f88';
+import { libraryJob } from '../group-hall-library.js?v=75d74f90';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=987e12c3';
 import {
   TESTER_LAB_ARRIVE_SCREEN,
@@ -76,7 +76,7 @@ import {
   testerLabTier,
   testerLabTierInfo,
   testerLabUnlockedTier,
-} from '../tester-lab.js?v=7a03cdbf';
+} from '../tester-lab.js?v=599f4540';
 
 export const TESTER_LAB_FEATURE_ID = 'tester-lab';
 const HOLD = 'tester_lab';
@@ -1002,6 +1002,7 @@ export function openWorkbenchModal(engine) {
     icon: 'assets/sprites/furniture/upgrades/furniture_tabledeco/139@3x.webp',
   }, [
     buildTierProgressBanner(engine, unlockBtn),
+    el('p', { class: 'tlab-lead', 'data-tlab-workbench-hint': '1', text: TESTER_LAB_TEXT.workbenchHint }),
     t1Block,
     t2Block,
     t3Block,

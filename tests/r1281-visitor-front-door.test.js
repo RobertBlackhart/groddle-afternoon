@@ -26,7 +26,7 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { arrivalX, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=4870f1d1');
+const { arrivalX, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=07708e8f');
 
 const VIEW = {
   owner: { id: 7, name: 'Ada' },

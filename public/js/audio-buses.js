@@ -34,8 +34,12 @@ export function fadeGain(param, value, seconds, ctx) {
   if (!(seconds > 0)) return holdGain(param, v, ctx);
   const t = ctx.currentTime;
   try {
-    param.cancelScheduledValues(t);
-    param.setValueAtTime(param.value, t);
+    if (typeof param.cancelAndHoldAtTime === 'function') {
+      param.cancelAndHoldAtTime(t);
+    } else {
+      param.cancelScheduledValues(t);
+      param.setValueAtTime(param.value, t);
+    }
     param.linearRampToValueAtTime(v, t + seconds);
   } catch {
     param.value = v;

@@ -12,16 +12,44 @@
  * runs on the AudioContext, so resuming the context brings it back (js/audio-resume.js).
  */
 
+import { holdGain } from './audio-buses.js?v=cc39ab34';
+
 /**
  * el: the <audio> element; node: its MediaElementSource (connected to gain); gain: the voice's
  * GainNode; ctx: the AudioContext; win: where the autoplay retry listens (window).
  */
 export function createMusicVoice({ url, el, node, gain, ctx, win = globalThis.window }) {
+  let retries = [];
+  let stopTimer = null;
+  let tornDown = false;
+  function clearRetries() {
+    for (const retry of retries) {
+      for (const type of ['pointerdown', 'keydown', 'touchend']) {
+        win?.removeEventListener?.(type, retry, { capture: true });
+      }
+    }
+    retries = [];
+  }
+  function teardown() {
+    if (stopTimer !== null) {
+      clearTimeout(stopTimer);
+      stopTimer = null;
+    }
+    if (tornDown) return;
+    tornDown = true;
+    clearRetries();
+    silence();
+    try { voice.looper?.stop(); } catch { /* ended */ }
+    try { gain.disconnect(); } catch { /* */ }
+    try { voice.onTeardown?.(); } catch { /* */ }
+  }
   const voice = {
     url,
     el,
     gain,
     stopped: false,
+    /** Optional hook invoked once when this voice tears down or releases (game.js liveVoices). */
+    onTeardown: null,
     /** The decoded loop that took over from the element (#504), or null. */
     looper: null,
     /** The looper's start: ctx time and offset into the buffer, for time(). */
@@ -32,9 +60,12 @@ export function createMusicVoice({ url, el, node, gain, ctx, win = globalThis.wi
       const started = el.play();
       // Autoplay refused before the first click or key: start on the next one.
       started?.catch?.(() => {
+        if (voice.stopped || voice.looper) return;
         const retry = () => {
+          clearRetries();
           if (!voice.stopped && !voice.looper && el.paused) el.play()?.catch?.(() => {});
         };
+        retries.push(retry);
         // A tap on an iPhone is a gesture when it ends (touchend), not when it starts.
         for (const type of ['pointerdown', 'keydown', 'touchend']) win?.addEventListener?.(type, retry, { once: true, capture: true });
       });
@@ -46,6 +77,7 @@ export function createMusicVoice({ url, el, node, gain, ctx, win = globalThis.wi
      */
     handOver(buffer) {
       if (voice.stopped || voice.looper || !buffer) return false;
+      clearRetries();
       const src = ctx.createBufferSource();
       src.buffer = buffer;
       src.loop = true;
@@ -74,20 +106,27 @@ export function createMusicVoice({ url, el, node, gain, ctx, win = globalThis.wi
     release() {
       if (voice.stopped || voice.looper) return null;
       voice.stopped = true;
-      try {
-        gain.gain.cancelScheduledValues?.(ctx.currentTime);
-        gain.gain.setValueAtTime?.(0, ctx.currentTime);
-      } catch { /* */ }
+      tornDown = true;
+      if (stopTimer !== null) {
+        clearTimeout(stopTimer);
+        stopTimer = null;
+      }
+      clearRetries();
+      if (gain?.gain) holdGain(gain.gain, 0, ctx);
       try { el.pause(); } catch { /* */ }
+      try { voice.onTeardown?.(); } catch { /* */ }
       return { url, el, node, gain };
     },
     stop(afterSec = 0) {
       voice.stopped = true;
-      setTimeout(() => {
-        silence();
-        try { voice.looper?.stop(); } catch { /* ended */ }
-        try { gain.disconnect(); } catch { /* */ }
-      }, Math.max(0, afterSec) * 1000);
+      clearRetries();
+      if (tornDown) return;
+      if (!(afterSec > 0)) {
+        teardown();
+        return;
+      }
+      if (stopTimer !== null) clearTimeout(stopTimer);
+      stopTimer = setTimeout(teardown, afterSec * 1000);
     },
   };
   function silence() {

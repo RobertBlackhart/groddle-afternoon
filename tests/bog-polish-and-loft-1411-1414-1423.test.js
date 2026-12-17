@@ -61,7 +61,7 @@ const {
   bogStyleSpec,
   resolveBogStyle,
   setActiveBogStyle,
-} = await import('../public/js/bog-apartment.js?v=6402a079');
+} = await import('../public/js/bog-apartment.js?v=a18702b4');
 const {
   BOG_APARTMENT_LAYOUTS,
   BOG_STOCK_FIXTURES,
@@ -73,12 +73,12 @@ const {
   snapPlacement,
   stackSurfaceAt,
   toggleBogStockFixture,
-} = await import('../public/js/home-decor.js?v=c4941728');
+} = await import('../public/js/home-decor.js?v=12da71f3');
 const {
   BOG_CELLAR_BED,
   createBogCellarState,
   placementCheck,
-} = await import('../public/js/home-cultivation.js?v=d63bfe52');
+} = await import('../public/js/home-cultivation.js?v=b6ae90b7');
 const { spriteWorldHitBox } = await import('../public/js/pick.js?v=f901d1ee');
 const { avatarHitBox, boxesTouch } = await import('../public/js/reach.js?v=4a16bf56');
 const { findClimbWallNear } = await import('../public/js/street-model.js?v=dd61bc83');
@@ -86,7 +86,7 @@ const {
   homesFeature,
   settleStacksOntoFloor,
   visitorHomeScene,
-} = await import('../public/js/features/homes-feature.js?v=4870f1d1');
+} = await import('../public/js/features/homes-feature.js?v=07708e8f');
 
 const ROOT = join(import.meta.dirname, '..');
 
@@ -145,8 +145,8 @@ function homeEngine({ params = {} } = {}) {
   return new Proxy(base, { get: (t, k) => (k in t ? t[k] : typeof k === 'symbol' ? undefined : chain) });
 }
 
-describe('Part A (#1411): Zero clunky post_wood_1 door posts across all 4 Bog layouts', () => {
-  it('omits post_wood_1 from every pod across twin, stacked, grand, and loft while keeping door_asset_interior1 flush', () => {
+describe('Part A (#1411 / #1467): Zero clunky post_wood_1 door posts across all 4 Bog layouts', () => {
+  it('omits post_wood_1 from every pod across twin, stacked, grand, and loft while seating door_asset_bottletree_exit on the back-wall seam', () => {
     assert.equal(BOG_DECO_SPRITES.includes('post_wood_1'), false, 'post_wood_1 no longer referenced in BOG_DECO_SPRITES');
     for (const style of BOG_APARTMENT_STYLES) {
       const spec = bogStyleSpec(style);
@@ -158,11 +158,12 @@ describe('Part A (#1411): Zero clunky post_wood_1 door posts across all 4 Bog la
         );
       }
       if (!spec.door.ceilingExit) {
-        assert.equal(spec.door.sprite, 'door_asset_interior1', `${style}: retains door_asset_interior1`);
+        assert.equal(spec.door.sprite, 'door_asset_bottletree_exit', `${style}: uses front-facing door_asset_bottletree_exit`);
       }
     }
-    assert.equal(bogStyleSpec('stacked').door.y, bogStyleSpec('stacked').floorY + 2);
-    assert.equal(bogStyleSpec('grand').door.y, bogStyleSpec('grand').floorY + 2);
+    assert.equal(bogStyleSpec('twin').door.y, 444);
+    assert.equal(bogStyleSpec('stacked').door.y, 570);
+    assert.equal(bogStyleSpec('grand').door.y, 266);
   });
 });
 
@@ -479,15 +480,15 @@ describe('Part D (#1423 / I517): 4th Roomy Ceiling-Ladder Bog Style (loft - Open
       assert.equal(p.door, null, `loft/${p.podId}: zero center door obstacle`);
     }
 
-    // Extended right-side ladder shaft (x = 1240, yTop = 104, yBot = 855) with split ceiling at 1190..1290.
+    // Extended right-side ladder shaft (x = 1240, yTop = 256, yBot = 855) with split ceiling at 1190..1290.
     const ladders = bogApartmentClimbWalls('loft');
     assert.equal(ladders.length, 1);
     assert.equal(ladders[0].x, 1240);
-    assert.equal(ladders[0].yTop, 104);
+    assert.equal(ladders[0].yTop, 256);
     assert.equal(ladders[0].yBot, 855);
     assert.ok(findClimbWallNear(ladders, 1240, 855));
     assert.ok(findClimbWallNear(ladders, 1240, 496));
-    assert.ok(findClimbWallNear(ladders, 1240, 104));
+    assert.ok(findClimbWallNear(ladders, 1240, 256));
 
     const ceils = bogApartmentCeilingLines('loft');
     const blocksLadder = ceils.some((c) => c.x1 < 1240 && c.x2 > 1240);
@@ -515,10 +516,11 @@ describe('Part D (#1423 / I517): 4th Roomy Ceiling-Ladder Bog Style (loft - Open
     const doorSpr = bogApartmentDoorSprite({ PIXI: testPixi }, texDeps, 'loft');
     assert.equal(doorSpr.label, 'bog-apartment-door');
     assert.equal(doorSpr._worldHitW, 120);
-    assert.equal(doorSpr._worldHitH, 130);
+    assert.equal(doorSpr._worldHitH, 164);
+    assert.equal(doorSpr._worldHitBelow, 110);
     const doorBox = spriteWorldHitBox(doorSpr, 0);
-    assert.ok(boxesTouch(avatarHitBox(1240, 104), doorBox), 'avatar at top of ladder touches ceiling exit hatch');
-    assert.ok(boxesTouch(avatarHitBox(1240, 200), doorBox), 'avatar on upper rungs touches ceiling exit hatch');
+    assert.ok(boxesTouch(avatarHitBox(1240, 256), doorBox), 'avatar at top of ladder (y=256) touches ceiling exit hatch');
+    assert.ok(boxesTouch(avatarHitBox(1240, 300), doorBox), 'avatar on upper rungs (y=300) touches ceiling exit hatch');
     assert.equal(boxesTouch(avatarHitBox(1240, 496), doorBox), false, 'avatar standing on main floor does not accidentally trigger ceiling hatch');
 
     // Foreground overlay renders ceiling hatch rim/apron above climbing avatars.

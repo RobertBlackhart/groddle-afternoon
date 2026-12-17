@@ -122,3 +122,69 @@ export function lockedBadgeCards(ctx = {}, opts = {}) {
   }
   return out.sort((a, b) => (a.others.length > 0) - (b.others.length > 0) || a.missing - b.missing || a.name.localeCompare(b.name));
 }
+
+function questTitleFallback(id) {
+  return String(id || '').replace(/_/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
+/** The quests (quest ids) a card names as type 6 conditions, in the data's order. */
+export function cardQuestGates(id) {
+  return (IMAGINATION_UPGRADES[id]?.conditions || []).filter((c) => c?.type === 6 && c.quest_id).map((c) => c.quest_id);
+}
+
+/** Every card with a quest gate that can ever be dealt (secret cards never are, but for DEALT_SECRET_CARDS). */
+export function questGatedCards() {
+  return Object.keys(IMAGINATION_UPGRADES).filter((id) => {
+    const u = IMAGINATION_UPGRADES[id];
+    return cardQuestGates(id).length > 0 && (!u.is_secret || DEALT_SECRET_CARDS.has(id));
+  });
+}
+
+/**
+ * #1469: one card's quest lock, or null when it names no quest: { id, name, quests: [{ id, title,
+ * done }], missing (quests not yet completed), others (its other unmet needs, words), got }.
+ */
+export function cardQuestLock(id, ctx = {}, opts = {}) {
+  const gates = cardQuestGates(id);
+  if (!gates.length) return null;
+  const catalog = opts.quests || getQuestCatalog();
+  const resolveQuest = opts.names?.quest || ((q) => catalog?.[q]?.title || questTitleFallback(q));
+  const names = { ...defaultNames(), quest: resolveQuest, ...(opts.names || {}) };
+  const done = asSet(ctx.questsDone);
+  const quests = gates.map((q) => ({ id: q, title: resolveQuest(q), done: done.has(q) }));
+  const status = upgradeStatus(id, ctx);
+  const others = (status?.reqs || []).filter((r) => !r.ok && r.type !== 6 && r.type !== 1).map((r) => otherNeed(r, names)).filter(Boolean);
+  return { id, name: upgradeCardName(id), quests, missing: quests.filter((q) => !q.done).length, others, got: Boolean(status?.got) };
+}
+
+/**
+ * #1469: the line for one quest-gated card: "Prepared For Ancestral Nostalgia I is dealt once you
+ * complete the quest Baqalic Caesura. It also needs Level 18." Plain words, no em dashes.
+ */
+export function cardQuestLine(lock, { withName = true } = {}) {
+  if (!lock) return '';
+  const head = withName ? `${lock.name} is dealt` : 'Dealt';
+  const noun = lock.quests.length === 1 ? 'the quest' : 'the quests';
+  const parts = lock.quests.length === 1
+    ? [lock.quests[0].title]
+    : lock.quests.map((q) => `${q.title} (${q.done ? 'done' : 'not yet'})`);
+  let line = `${head} once you complete ${noun} ${andList(parts)}.`;
+  if (lock.others.length) line += ` It also needs ${andList(lock.others)}.`;
+  return line;
+}
+
+/**
+ * #1469: the cards still waiting on a quest, for the Upgrades window: every quest-gated card that
+ * can be dealt here (ctx.offerable), is not already yours for good, and lacks a required quest.
+ */
+export function lockedQuestCards(ctx = {}, opts = {}) {
+  const owned = asSet(ctx.owned);
+  const out = [];
+  for (const id of questGatedCards()) {
+    if (typeof ctx.offerable === 'function' && !ctx.offerable(id)) continue;
+    if (owned.has(id) && IMAGINATION_UPGRADES[id].max_uses) continue;
+    const lock = cardQuestLock(id, ctx, opts);
+    if (lock && lock.missing > 0) out.push(lock);
+  }
+  return out.sort((a, b) => (a.others.length > 0) - (b.others.length > 0) || a.missing - b.missing || a.name.localeCompare(b.name));
+}

@@ -65,8 +65,8 @@ import { isOfferedInRemake, isOfferedOnline, remakeStatus } from '../imagination
 import { hellFeature } from './hell-feature.js?v=bf943e59';
 import { CARD_ZOOM_MS, createImgReveal, createLabelPicker, measureArt, playAreaRect, revealContent } from '../img-reveal.js?v=72b4f344';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
-import { cardBadgeLine, lockedBadgeCards } from '../upgrade-badge-locks.js?v=89921467';
-import { skillTitle } from '../skill-tree.js?v=b4a06895';
+import { cardBadgeLine, cardQuestLine, lockedBadgeCards, lockedQuestCards } from '../upgrade-badge-locks.js?v=5c12c153';
+import { skillTitle } from '../skill-tree.js?v=db000a1c';
 import { getSkillCatalog } from '../content-catalogs.js?v=4f5bc60e';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 import { PLAY_JUMP, playJumpFixed } from '../builder/play-jump.js?v=a55134ee';
@@ -108,6 +108,8 @@ let ownedKind = '';
 let ownedSort = 'newest';
 /** #828: whether the Cards waiting on badges list is open (kept across redraws). */
 let locksOpen = false;
+/** #1469: whether the Cards waiting on quests list is open (kept across redraws). */
+let questLocksOpen = false;
 let busyAnim = false;
 let lastResult = '';
 let autoplayDone = false;
@@ -769,6 +771,8 @@ function render(dealing = false) {
   }
   const locks = badgeLocksBlock(ctx);
   if (locks) body.append(locks);
+  const questLocks = questLocksBlock(ctx);
+  if (questLocks) body.append(questLocks);
   const foot = el('div', { class: 'img-foot' });
   const free = canFreeReshuffle(state, dayKey());
   const redeal = el('button', { type: 'button', dataset: { imgRedeal: '1' }, disabled: !free });
@@ -802,6 +806,27 @@ function badgeLocksBlock(ctx) {
   for (const lock of list) {
     const li = el('li', { dataset: { imgLock: lock.id } });
     const line = cardBadgeLine(lock, { withName: false });
+    li.append(el('b', {}, lock.name), document.createTextNode(`: ${line.charAt(0).toLowerCase()}${line.slice(1)}`));
+    ul.append(li);
+  }
+  box.append(ul);
+  return box;
+}
+
+/**
+ * #1469: the cards still waiting on a quest, each with the quest it needs and any other unmet needs.
+ */
+function questLocksBlock(ctx) {
+  const list = lockedQuestCards(ctx, { names: { skill: (id) => skillTitle(getSkillCatalog()[id]) || id.replace(/_/g, ' ') } });
+  if (!list.length) return null;
+  const box = el('details', { class: 'img-locks', dataset: { imgQuestLocks: String(list.length) } });
+  box.open = questLocksOpen;
+  box.addEventListener('toggle', () => { questLocksOpen = box.open; });
+  box.append(el('summary', {}, `Cards waiting on quests (${list.length})`));
+  const ul = el('ul');
+  for (const lock of list) {
+    const li = el('li', { dataset: { imgQuestLock: lock.id } });
+    const line = cardQuestLine(lock, { withName: false });
     li.append(el('b', {}, lock.name), document.createTextNode(`: ${line.charAt(0).toLowerCase()}${line.slice(1)}`));
     ul.append(li);
   }

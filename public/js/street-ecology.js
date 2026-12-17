@@ -2076,19 +2076,20 @@ function insideFront(f, px, py) {
 const FRONT_SAMPLES = Object.freeze([8, 6]);
 
 /**
- * PURE: the share (0..1) of a w x h box standing on `spot` that the front decos cover between
- * them, from a FRONT_SAMPLES grid of points at the cells' centres.
+ * PURE: the share (0..1) of a w x h box standing on `spot` (or lifted `lift` px above it) that
+ * the front decos cover between them, from a FRONT_SAMPLES grid of points at the cells' centres.
  */
-export function frontCoverShare(spot, w, h, fronts) {
+export function frontCoverShare(spot, w, h, fronts, lift = 0) {
   if (!fronts?.length) return 0;
+  const bY = spot.y - lift;
   const l = spot.x - w / 2;
-  const t = spot.y - h;
+  const t = bY - h;
   // A sliding layer's decos (frontDrift) are tested against the box moved into the layer's place.
   const near = [];
   for (const f of fronts) {
     const d = frontDrift(f.drift, spot);
     const b = f.block;
-    if (b.r + d.x > l && b.l + d.x < l + w && b.b + d.y > t && b.t + d.y < spot.y) near.push([f, d]);
+    if (b.r + d.x > l && b.l + d.x < l + w && b.b + d.y > t && b.t + d.y < bY) near.push([f, d]);
   }
   if (!near.length) return 0;
   const [cols, rows] = FRONT_SAMPLES;
@@ -2184,6 +2185,9 @@ export const FRONT_BOXES = Object.freeze({
   // FRONT_FIND_SHARE (SOIL_FRONT_KEYS), and only the covered ones move (reseatHiddenNodes keeps `was`).
   'soil:patch': SOIL_FRONT_BOX,
   'soil:patch_dark': SOIL_FRONT_BOX,
+  // Planned Qurazy Quoin floats above the floor (centre at spot.y - 58, drawn 38 x 36, spanning
+  // spot.y - 76 to spot.y - 40): found and clicked, so FRONT_FIND_SHARE (Paodoo Lets stalagmite_1).
+  qurazy: Object.freeze({ w: 38, h: 36, lift: 40 }),
 });
 /** #1078: the soil groups FRONT_BOXES holds: moved off the front art after their group, at FRONT_FIND_SHARE. */
 export const SOIL_FRONT_KEYS = Object.freeze(['soil:patch', 'soil:patch_dark']);
@@ -2256,7 +2260,7 @@ function nodeArtBox(request, point, planned, tsid) {
 export const FIXTURE_ART_BOXES = Object.freeze({ furnitureNote: [45, 14] });
 export const CLICK_FIXTURE_GROUPS = Object.freeze(['shrine', 'vendor', 'furnitureStone', 'furnitureMailbox', 'furnitureBoard']);
 /** The FRONT_BOXES things a player has to find and click (FRONT_FIND_SHARE); the other nodes keep FRONT_HIDE_SHARE. */
-export const FRONT_FIND_KEYS = Object.freeze(['shrine', 'vendor', 'resource:jellisac', 'raceDispenser']);
+export const FRONT_FIND_KEYS = Object.freeze(['shrine', 'vendor', 'resource:jellisac', 'raceDispenser', 'qurazy']);
 /** #490, #574: the nodes and furniture moved once their group is planned when the front art covers them (planStreetPlacements reseatHiddenNodes). */
 export const NODE_FRONT_KEYS = Object.freeze(Object.keys(FRONT_BOXES).filter((k) => !FRONT_FIND_KEYS.includes(k)));
 /**
@@ -2276,23 +2280,30 @@ export const FURNITURE_FRONT_KEYS = Object.freeze(['furnitureStone', 'furnitureM
  * layers: it walks out from behind a fill or a sliding layer's deco, and the planner would otherwise
  * put it inside a rock or a tree rather than behind one (GIFBSQJTGME2KRH, tests/piggies-walk-on.test.js).
  */
+function frontBoxOf(size) {
+  if (!size) return null;
+  if (Array.isArray(size)) return { w: size[0], h: size[1], lift: size[2] || 0 };
+  return { w: size.w, h: size.h, lift: size.lift || 0 };
+}
+
 export function hiddenBehindFront(spot, key, fronts, bar = FRONT_FIND_KEYS.includes(key) || SOIL_FRONT_KEYS.includes(key) ? FRONT_FIND_SHARE : FRONT_HIDE_SHARE) {
-  const size = REACH_BOXES[key] || FRONT_BOXES[key];
-  if (!size || !fronts?.length) return false;
-  const [w, h] = size;
+  const box = frontBoxOf(REACH_BOXES[key] || FRONT_BOXES[key]);
+  if (!box || !fronts?.length) return false;
+  const { w, h, lift } = box;
+  const bY = spot.y - lift;
   const l = spot.x - w / 2;
   const r = spot.x + w / 2;
-  const t = spot.y - h;
+  const t = bY - h;
   for (const f of fronts) {
     if (f.fill || (f.drift && ANIMAL_PATROL[key])) continue;
     const b = f.block;
     const d = frontDrift(f.drift, spot);
     const ox = Math.min(r, b.r + d.x) - Math.max(l, b.l + d.x);
-    const oy = Math.min(spot.y, b.b + d.y) - Math.max(t, b.t + d.y);
+    const oy = Math.min(bY, b.b + d.y) - Math.max(t, b.t + d.y);
     if (ox > 0 && oy > 0 && ox * oy >= bar * w * h) return true;
   }
   if (ANIMAL_PATROL[key]) return false;
-  return frontCoverShare(spot, w, h, fronts) >= bar;
+  return frontCoverShare(spot, w, h, fronts, lift) >= bar;
 }
 
 /** How near a floor's ends sit to a front deco's top for the floor to be that top (px up or down). */
@@ -2804,7 +2815,7 @@ export function planStreetPlacements(
     // (FRONT_BOXES), so a planned node or a stone never stands on a signpost, a door, a shrine or the vendor.
     // A Salmon swims past them (its spot is only where it starts), as a flyer flies.
     // #1078: a soil plot's box is for the front art only, so its group is planned as before and only a covered plot moves.
-    const art = !(height > 0) && !perching && request.key !== 'resource:npc_salmon' && !SOIL_FRONT_KEYS.includes(request.key) && (FRONT_BOXES[request.key] || FIXTURE_ART_BOXES[request.key]);
+    const art = !(height > 0) && !perching && request.key !== 'resource:npc_salmon' && request.key !== 'qurazy' && !SOIL_FRONT_KEYS.includes(request.key) && (FRONT_BOXES[request.key] || FIXTURE_ART_BOXES[request.key]);
     const fixtureBox = art ? { footprint: art[0], height: art[1] } : null;
     // R43 (#680): a piece of street furniture keeps off every rock and node before it too (the measured
     // nodes' boxes, measuredNodeCovers, and the planned ones' art, nodeArt): Konka Brink's planned

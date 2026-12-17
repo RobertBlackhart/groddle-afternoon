@@ -136,6 +136,7 @@ let contents = {};
 /** Saved: Metal Machine ids with their music turned off (music_on is on by default). */
 let musicOff = {};
 let loops = new Map();
+let musicHold = null;
 let tickMs = 0;
 /** Machine id -> when you last collected from it (the collectOpen / collectClose states). */
 let collectedAt = {};
@@ -276,7 +277,12 @@ function syncSounds(engine) {
       loops.delete(key);
     }
   }
+  if (!want.has('METALMAKER') && musicHold) {
+    musicHold();
+    musicHold = null;
+  }
   for (const key of want) {
+    if (key === 'METALMAKER' && !musicHold) musicHold = engine.holdStreetMusic?.() || null;
     if (!loops.has(key)) loops.set(key, engine.playSoundLoop?.(key, { volume: key === 'METALMAKER' ? 0.5 : 0.36 }) || null);
   }
 }
@@ -284,6 +290,10 @@ function syncSounds(engine) {
 function stopSounds() {
   for (const loop of loops.values()) loop?.stop?.();
   loops = new Map();
+  if (musicHold) {
+    musicHold();
+    musicHold = null;
+  }
 }
 
 /**

@@ -21,7 +21,7 @@ import { foxBrushingCard, scaledToolWear } from './imagination-effects.js?v=0731
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
 import { isStandable } from './street-model.js?v=dd61bc83';
-import { frontArtShare } from './street-ecology.js?v=64ac674a';
+import { frontArtShare } from './street-ecology.js?v=db05be5d';
 import { followFloorY, landingY, nearestSurfaceY } from './walk-surface.js?v=141122f4';
 
 export const FOX_ID = 'npc_fox';

@@ -27,6 +27,7 @@ import {
   TESTER_LAB_MP_STREET,
   TESTER_LAB_PROTOTYPES,
   TESTER_LAB_REBOOT_LINE,
+  TESTER_LAB_TEXT,
   TESTER_LAB_TSID,
   TESTER_LAB_WALLS,
   TESTER_LAB_WEIRD_ROOMS,
@@ -45,7 +46,7 @@ import {
   testerLabTierInfo,
   testerLabUnlockedTier,
   testerTierForPoints,
-} from '../public/js/tester-lab.js?v=7a03cdbf';
+} from '../public/js/tester-lab.js?v=599f4540';
 import {
   claimKeepsake,
   enterWeirdRoom,
@@ -54,7 +55,7 @@ import {
   testerLabFeature,
   toggleWallJumpLab,
   unlockEligibleStyles,
-} from '../public/js/features/tester-lab-feature.js?v=071a82db';
+} from '../public/js/features/tester-lab-feature.js?v=15dfa89c';
 import { INTERROGATION_FLOOR_Y } from '../public/js/interrogation-room.js?v=f621c3b9';
 import {
   FURNITURE_UPGRADES,
@@ -62,7 +63,7 @@ import {
   applyUpgrade,
   cleanUpgradeId,
   listUpgrades,
-} from '../public/js/furniture-upgrades.js?v=8dd9505b';
+} from '../public/js/furniture-upgrades.js?v=a05e89a6';
 import { FURNITURE_UPGRADE_COUNTS } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 import {
   createHomeDecorState,
@@ -70,15 +71,15 @@ import {
   normalizeHomeDecorState,
   setHomeFrameStyle,
   setHomeTexture,
-} from '../public/js/home-decor.js?v=c4941728';
+} from '../public/js/home-decor.js?v=12da71f3';
 import { pieceUrl, roomPieces } from '../public/js/home-wallpaper.js?v=925f1836';
 import { labQuarterHouseAllowed, labQuarterHouseChoices, shownHouse } from '../public/js/home-house.js?v=62a06dcb';
 import { createHomeState, normalizeLotHouse, setHomeLotHouse } from '../public/js/homes.js?v=2b1db9f5';
-import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView } from '../public/js/staff-plaque.js?v=df0eb03e';
-import { codeAllowed } from '../public/js/code-mode.js?v=be987dd6';
-import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=a228fd0d';
+import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView } from '../public/js/staff-plaque.js?v=551052b6';
+import { codeAllowed } from '../public/js/code-mode.js?v=f786cb65';
+import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=50a00d62';
 import { bootDataFrom } from '../public/js/online-boot.js?v=75b35bd7';
-import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=03e92cdb';
+import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=de783176';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 import { joinableStreet } from '../public/js/shared-street.js?v=fa289168';
 
@@ -633,5 +634,14 @@ describe('/code access & Home panel / save wiring', () => {
     assert.equal(testerLabFeature.deadEndRun(inside), 'tester-lab');
     assert.equal(testerLabFeature.travelGate('GLI2V0UN7RD1T2J', inside)?.ok, false);
     assert.equal(testerLabFeature.travelGate(TESTER_LAB_TSID, { mode: 'multiplayer', streetTsid: 'GLI2V0UN7RD1T2J' })?.ok, false);
+  });
+
+  it('Blueprint Workbench displays a concise helper hint explaining Change Style in Decoration Mode', () => {
+    assert.match(TESTER_LAB_TEXT.workbenchHint, /Change Style/i);
+    assert.match(TESTER_LAB_TEXT.workbenchHint, /Decoration Mode/i);
+    assert.doesNotMatch(TESTER_LAB_TEXT.workbenchHint, /[—–]/, 'no em-dashes or en-dashes');
+    const src = readFileSync(join(root, 'public/js/features/tester-lab-feature.js'), 'utf8');
+    assert.match(src, /data-tlab-workbench-hint/);
+    assert.match(src, /TESTER_LAB_TEXT\.workbenchHint/);
   });
 });

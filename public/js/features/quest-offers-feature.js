@@ -125,7 +125,8 @@ import { parseQuestConversation, questUnlockNotices } from '../quests.js?v=6e666
 import { questRequirementText, renderQuestText, withQuestMarkup } from '../quest-text.js?v=92213536';
 import { addItem, removeItem, countItem } from '../inventory.js?v=222eac99';
 import { getQuestCatalog } from '../content-catalogs.js?v=4f5bc60e';
-import { ecologyForStreet } from '../street-ecology.js?v=64ac674a';
+import { ecologyForStreet } from '../street-ecology.js?v=db05be5d';
+import { isSavannaHub } from '../juju-bandits.js?v=c350ebba';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 
 const OFFER_CHECK_MS = 30_000;
@@ -235,7 +236,12 @@ function shrineGiantsSeen(engine) {
   return shrineSeen.giants;
 }
 
-function questContext(engine, now = Date.now()) {
+/** #1469: Savanna hubs (86, 90, 91, 95) share region 'Savanna'; other hubs use their hubName (e.g. 'Aranna'). */
+export function questRegionForStreet(street) {
+  return isSavannaHub(street?.hubId) ? 'Savanna' : (street?.hubName || '');
+}
+
+export function questContext(engine, now = Date.now()) {
   const street = engine.street || {};
   // G329: in multiplayer, features/quests-mp-feature.js lets the quests that need other
   // players be offered (js/quests-mp.js); solo asks nothing and the ctx is as it was.
@@ -249,6 +255,7 @@ function questContext(engine, now = Date.now()) {
     inv: engine.inv,
     buffs: engine.activeBuffIds(),
     hub: street.hubId || '',
+    region: questRegionForStreet(street),
     street: street.label || '',
     streetTsid: engine.streetTsid,
     // create_giant_icon's offer trigger (items/include/shrines.js: 4+ emblems of one Giant).
