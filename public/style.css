@@ -12560,132 +12560,132 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
 [data-ui="modern"] .top-bar .player-menu.is-room {
   width: 340px; max-width: calc(100vw - 2 * var(--hud-inset)); padding: 0; overflow: hidden;
 }
-.dr-room {
+[data-ui="modern"] .dr-room {
   position: relative; height: 320px; overflow: clip;
   background: url("assets/homes/wallpaper/blue_stripes_wall@2x.webp?v=41afad3f") center top / auto 300px repeat-x;
 }
-.dr-room img { display: block; max-width: none; pointer-events: none; user-select: none; }
-.dr-floor {
+[data-ui="modern"] .dr-room img { display: block; max-width: none; pointer-events: none; user-select: none; }
+[data-ui="modern"] .dr-floor {
   position: absolute; inset: auto 0 0; height: 84px;
   border-top: 7px solid var(--c-cream-91);
   background: url("assets/homes/wallpaper/woodpanel_1_floor@2x.webp?v=41afad3f") center / auto 100% repeat-x;
   box-shadow: 0 -2px 3px color-mix(in srgb, var(--c-sand-22) 25%, transparent);
 }
-.dr-rug { position: absolute; left: 50%; bottom: 8px; width: 178px; transform: translateX(-54%); }
-.dr-you { position: absolute; left: 50%; bottom: 18px; width: 108px; height: 160px; transform: translateX(-56%); pointer-events: none; }
-.dr-badge { position: absolute; left: 50%; top: 14px; display: grid; place-items: center; width: 58px; height: 58px; transform: translateX(-50%); }
-.dr-badge > * { grid-area: 1 / 1; }
-.dr-badge img { width: 100%; height: 100%; }
-.dr-badge b { color: var(--xp); font-size: var(--fs-3xl); font-weight: var(--fw-heavy); line-height: var(--lh-none); }
+[data-ui="modern"] .dr-rug { position: absolute; left: 50%; bottom: 8px; width: 178px; transform: translateX(-54%); }
+[data-ui="modern"] .dr-you { position: absolute; left: 50%; bottom: 18px; width: 108px; height: 160px; transform: translateX(-56%); pointer-events: none; }
+[data-ui="modern"] .dr-badge { position: absolute; left: 50%; top: 14px; display: grid; place-items: center; width: 58px; height: 58px; transform: translateX(-50%); }
+[data-ui="modern"] .dr-badge > * { grid-area: 1 / 1; }
+[data-ui="modern"] .dr-badge img { width: 100%; height: 100%; }
+[data-ui="modern"] .dr-badge b { color: var(--xp); font-size: var(--fs-3xl); font-weight: var(--fw-heavy); line-height: var(--lh-none); }
 
-.dr-thing {
+[data-ui="modern"] .dr-thing {
   position: absolute; display: grid; justify-items: center; align-content: end; margin: 0; padding: 0;
   border: 0; border-radius: var(--radius-l); background: none; color: var(--text); font: inherit; cursor: pointer;
 }
-.dr-art { position: relative; display: block; transition: transform var(--motion-med) var(--ease-out); transform-origin: 50% 100%; }
-.dr-frame { width: 100%; height: 100%; }
-.dr-tag {
+[data-ui="modern"] .dr-art { position: relative; display: block; transition: transform var(--motion-med) var(--ease-out); transform-origin: 50% 100%; }
+[data-ui="modern"] .dr-frame { width: 100%; height: 100%; }
+[data-ui="modern"] .dr-tag {
   position: relative; z-index: var(--z-raised); padding: 2px var(--space-2);
   border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface-raised); box-shadow: var(--shadow-1);
   font-size: var(--fs-m); font-weight: var(--fw-heavy); line-height: var(--lh-tight); white-space: nowrap;
   transition: background var(--motion-fast), color var(--motion-fast);
 }
-.dr-thing:is(:hover, :focus-visible) .dr-tag { background: var(--accent); color: var(--accent-text); }
-.dr-thing:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+[data-ui="modern"] .dr-thing:hover .dr-tag, [data-ui="modern"] .dr-thing:focus-visible .dr-tag { background: var(--accent); color: var(--accent-text); }
+[data-ui="modern"] .dr-thing:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 
 /* Skills: a brain on a shelf, ringed by how much of the skill is learned. */
-.dr-skills { left: 8px; top: 10px; width: 104px; }
-.dr-skills .dr-art { width: 100%; height: 82px; }
-.dr-brain { position: absolute; left: 50%; bottom: 15px; display: grid; place-items: center; width: 66px; height: 66px; transform: translateX(-50%); transition: transform var(--motion-med) var(--ease-out); }
-.dr-brain img { width: 106px; height: 143px; margin: -27px -20px -51px; }
-.dr-shelf { position: absolute; left: 2px; bottom: -4px; width: 100px; }
-.dr-skills.is-learning .dr-brain { border-radius: var(--radius-round); background: radial-gradient(closest-side, var(--surface-raised) 84%, transparent 86%), conic-gradient(var(--accent) calc(var(--dr-learned, 0) * 100%), var(--surface-sunken) 0); box-shadow: var(--shadow-1); }
-.dr-skills.is-learning .dr-brain img { width: 76px; height: 102px; margin: -13px -5px -23px; }
-.dr-skills:is(:hover, :focus-visible) .dr-brain { transform: translateX(-50%) translateY(-5px); }
+[data-ui="modern"] .dr-skills { left: 8px; top: 10px; width: 104px; }
+[data-ui="modern"] .dr-skills .dr-art { width: 100%; height: 82px; }
+[data-ui="modern"] .dr-brain { position: absolute; left: 50%; bottom: 15px; display: grid; place-items: center; width: 66px; height: 66px; transform: translateX(-50%); transition: transform var(--motion-med) var(--ease-out); }
+[data-ui="modern"] .dr-brain img { width: 106px; height: 143px; margin: -27px -20px -51px; }
+[data-ui="modern"] .dr-shelf { position: absolute; left: 2px; bottom: -4px; width: 100px; }
+[data-ui="modern"] .dr-skills.is-learning .dr-brain { border-radius: var(--radius-round); background: radial-gradient(closest-side, var(--surface-raised) 84%, transparent 86%), conic-gradient(var(--accent) calc(var(--dr-learned, 0) * 100%), var(--surface-sunken) 0); box-shadow: var(--shadow-1); }
+[data-ui="modern"] .dr-skills.is-learning .dr-brain img { width: 76px; height: 102px; margin: -13px -5px -23px; }
+[data-ui="modern"] .dr-skills:hover .dr-brain, [data-ui="modern"] .dr-skills:focus-visible .dr-brain { transform: translateX(-50%) translateY(-5px); }
 
 /* Vanity: the mirror, your face in its glass, a glint across it. */
-.dr-vanity { right: 14px; top: 8px; width: 112px; }
-.dr-vanity .dr-art { width: 106px; height: 81px; }
-.dr-vanity .dr-tag { margin-top: -10px; }
-.dr-glass {
+[data-ui="modern"] .dr-vanity { right: 14px; top: 8px; width: 112px; }
+[data-ui="modern"] .dr-vanity .dr-art { width: 106px; height: 81px; }
+[data-ui="modern"] .dr-vanity .dr-tag { margin-top: -10px; }
+[data-ui="modern"] .dr-glass {
   position: absolute; left: 12.5%; top: 21%; width: 67%; height: 59%; overflow: hidden; border-radius: var(--radius-round); transform: rotate(-21deg);
   background: linear-gradient(160deg, var(--c-white), color-mix(in srgb, var(--c-sky-57) 34%, var(--c-white)));
   box-shadow: inset 0 2px 4px color-mix(in srgb, var(--c-sand-22) 45%, transparent);
 }
-.dr-face { position: absolute; inset: -12% 0; background: no-repeat 50% 12% / auto 178%; transform: rotate(21deg); }
-.dr-glass::after {
+[data-ui="modern"] .dr-face { position: absolute; inset: -12% 0; background: no-repeat 50% 12% / auto 178%; transform: rotate(21deg); }
+[data-ui="modern"] .dr-glass::after {
   content: ""; position: absolute; inset: -40% auto -40% -45%; width: 34%; transform: rotate(24deg);
   background: color-mix(in srgb, var(--c-white) 65%, transparent);
 }
-.dr-vanity:is(:hover, :focus-visible) .dr-glass::after { left: 120%; transition: left 520ms var(--ease-out); }
-.dr-vanity:is(:hover, :focus-visible) .dr-art { transform: scale(1.04); }
+[data-ui="modern"] .dr-vanity:hover .dr-glass::after, [data-ui="modern"] .dr-vanity:focus-visible .dr-glass::after { left: 120%; transition: left 520ms var(--ease-out); }
+[data-ui="modern"] .dr-vanity:hover .dr-art, [data-ui="modern"] .dr-vanity:focus-visible .dr-art { transform: scale(1.04); }
 
 /* Wardrobe: its own doors, cut from its picture, swing open over what hangs inside. */
-.dr-wardrobe { right: 0; bottom: 10px; width: 140px; }
-.dr-wardrobe .dr-art { width: 139px; height: 186px; perspective: 420px; }
-.dr-wardrobe .dr-tag, .dr-encyclopedia .dr-tag { margin-top: -6px; }
-.dr-closet, .dr-door { position: absolute; top: 12.5%; height: 73.8%; }
-.dr-closet {
+[data-ui="modern"] .dr-wardrobe { right: 0; bottom: 10px; width: 140px; }
+[data-ui="modern"] .dr-wardrobe .dr-art { width: 139px; height: 186px; perspective: 420px; }
+[data-ui="modern"] .dr-wardrobe .dr-tag, [data-ui="modern"] .dr-encyclopedia .dr-tag { margin-top: -6px; }
+[data-ui="modern"] .dr-closet, [data-ui="modern"] .dr-door { position: absolute; top: 12.5%; height: 73.8%; }
+[data-ui="modern"] .dr-closet {
   left: 18%; width: 66.6%; overflow: hidden;
   background: linear-gradient(90deg, var(--c-sand-22), var(--c-sand-30) 20% 80%, var(--c-sand-22));
   box-shadow: inset 0 5px 8px var(--c-sand-22);
 }
-.dr-closet::before { content: ""; position: absolute; inset: 9px 0 auto; height: 3px; background: var(--c-gold-79c); }
-.dr-closet img { position: absolute; }
-.dr-closet img:nth-child(1) { left: 12px; top: 13px; height: 62px; }
-.dr-closet img:nth-child(2) { right: 8px; top: 16px; height: 62px; }
-.dr-closet img:nth-child(3) { left: 14px; bottom: 5px; height: 22px; }
-.dr-closet img:nth-child(4) { right: 12px; bottom: 4px; height: 25px; }
-.dr-door { overflow: hidden; backface-visibility: hidden; transition: transform 260ms var(--ease-out); }
-.dr-door img { position: absolute; width: 139px; height: 186px; top: -23.2px; }
-.dr-door-left { left: 18%; width: 33.6%; transform-origin: 0 50%; }
-.dr-door-left img { left: -25px; }
-.dr-door-right { left: 51.6%; width: 33%; transform-origin: 100% 50%; }
-.dr-door-right img { left: -71.7px; }
-.dr-wardrobe:is(:hover, :focus-visible) .dr-door-left { transform: rotateY(-68deg); }
-.dr-wardrobe:is(:hover, :focus-visible) .dr-door-right { transform: rotateY(68deg); }
+[data-ui="modern"] .dr-closet::before { content: ""; position: absolute; inset: 9px 0 auto; height: 3px; background: var(--c-gold-79c); }
+[data-ui="modern"] .dr-closet img { position: absolute; }
+[data-ui="modern"] .dr-closet img:nth-child(1) { left: 12px; top: 13px; height: 62px; }
+[data-ui="modern"] .dr-closet img:nth-child(2) { right: 8px; top: 16px; height: 62px; }
+[data-ui="modern"] .dr-closet img:nth-child(3) { left: 14px; bottom: 5px; height: 22px; }
+[data-ui="modern"] .dr-closet img:nth-child(4) { right: 12px; bottom: 4px; height: 25px; }
+[data-ui="modern"] .dr-door { overflow: hidden; backface-visibility: hidden; transition: transform 260ms var(--ease-out); }
+[data-ui="modern"] .dr-door img { position: absolute; width: 139px; height: 186px; top: -23.2px; }
+[data-ui="modern"] .dr-door-left { left: 18%; width: 33.6%; transform-origin: 0 50%; }
+[data-ui="modern"] .dr-door-left img { left: -25px; }
+[data-ui="modern"] .dr-door-right { left: 51.6%; width: 33%; transform-origin: 100% 50%; }
+[data-ui="modern"] .dr-door-right img { left: -71.7px; }
+[data-ui="modern"] .dr-wardrobe:hover .dr-door-left, [data-ui="modern"] .dr-wardrobe:focus-visible .dr-door-left { transform: rotateY(-68deg); }
+[data-ui="modern"] .dr-wardrobe:hover .dr-door-right, [data-ui="modern"] .dr-wardrobe:focus-visible .dr-door-right { transform: rotateY(68deg); }
 
 /* Encyclopedia: the bookcase; its books stir. */
-.dr-encyclopedia { left: 2px; bottom: 10px; width: 116px; }
-.dr-encyclopedia .dr-art { width: 112px; height: 138px; }
-.dr-books img { position: absolute; width: 42px; transition: transform var(--motion-med) var(--ease-out); }
-.dr-books img:nth-child(1) { left: 16px; top: 25px; }
-.dr-books img:nth-child(2) { left: 54px; top: 24px; }
-.dr-books img:nth-child(3) { left: 17px; top: 61px; }
-.dr-books img:nth-child(4) { left: 53px; top: 62px; }
-.dr-books img:nth-child(5) { left: 18px; top: 98px; }
-.dr-books img:nth-child(6) { left: 54px; top: 97px; }
-.dr-encyclopedia:is(:hover, :focus-visible) .dr-books img:nth-child(odd) { transform: translateY(-4px) rotate(-7deg); }
-.dr-encyclopedia:is(:hover, :focus-visible) .dr-books img:nth-child(even) { transform: translateY(-3px) rotate(6deg); }
+[data-ui="modern"] .dr-encyclopedia { left: 2px; bottom: 10px; width: 116px; }
+[data-ui="modern"] .dr-encyclopedia .dr-art { width: 112px; height: 138px; }
+[data-ui="modern"] .dr-books img { position: absolute; width: 42px; transition: transform var(--motion-med) var(--ease-out); }
+[data-ui="modern"] .dr-books img:nth-child(1) { left: 16px; top: 25px; }
+[data-ui="modern"] .dr-books img:nth-child(2) { left: 54px; top: 24px; }
+[data-ui="modern"] .dr-books img:nth-child(3) { left: 17px; top: 61px; }
+[data-ui="modern"] .dr-books img:nth-child(4) { left: 53px; top: 62px; }
+[data-ui="modern"] .dr-books img:nth-child(5) { left: 18px; top: 98px; }
+[data-ui="modern"] .dr-books img:nth-child(6) { left: 54px; top: 97px; }
+[data-ui="modern"] .dr-encyclopedia:hover .dr-books img:nth-child(odd), [data-ui="modern"] .dr-encyclopedia:focus-visible .dr-books img:nth-child(odd) { transform: translateY(-4px) rotate(-7deg); }
+[data-ui="modern"] .dr-encyclopedia:hover .dr-books img:nth-child(even), [data-ui="modern"] .dr-encyclopedia:focus-visible .dr-books img:nth-child(even) { transform: translateY(-3px) rotate(6deg); }
 
-.dr-foot { display: grid; gap: var(--space-1); padding: var(--space-2) var(--space-4) var(--space-3); border-top: 1px solid var(--border); }
-.dr-row { display: flex; justify-content: space-between; gap: var(--space-3); margin: 0; font-size: var(--fs-m); line-height: var(--lh-body); }
-.dr-row b { font-weight: var(--fw-heavy); }
-.dr-bar { display: block; height: 8px; overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-sunken); }
-.dr-bar i { display: block; width: calc(var(--dr-share, 0) * 100%); height: 100%; border-radius: inherit; background: var(--xp); }
-.dr-study { margin-top: var(--space-1); color: var(--text-muted); }
-.dr-study b { color: var(--text); }
-.dr-study-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dr-study-left { flex: none; font-variant-numeric: tabular-nums; }
+[data-ui="modern"] .dr-foot { display: grid; gap: var(--space-1); padding: var(--space-2) var(--space-4) var(--space-3); border-top: 1px solid var(--border); }
+[data-ui="modern"] .dr-row { display: flex; justify-content: space-between; gap: var(--space-3); margin: 0; font-size: var(--fs-m); line-height: var(--lh-body); }
+[data-ui="modern"] .dr-row b { font-weight: var(--fw-heavy); }
+[data-ui="modern"] .dr-bar { display: block; height: 8px; overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-sunken); }
+[data-ui="modern"] .dr-bar i { display: block; width: calc(var(--dr-share, 0) * 100%); height: 100%; border-radius: inherit; background: var(--xp); }
+[data-ui="modern"] .dr-study { margin-top: var(--space-1); color: var(--text-muted); }
+[data-ui="modern"] .dr-study b { color: var(--text); }
+[data-ui="modern"] .dr-study-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-ui="modern"] .dr-study-left { flex: none; font-variant-numeric: tabular-nums; }
 
 /* A short screen (a phone held sideways): the same room, lower and wider, everything along the floor. */
 @media (max-height: 560px) {
   [data-ui="modern"] .top-bar .player-menu.is-room { width: 470px; }
-  .dr-room { height: 186px; }
-  .dr-floor { height: 56px; }
-  .dr-badge { display: none; }
-  .dr-you { left: 49%; width: 96px; height: 138px; bottom: 10px; }
-  .dr-rug { left: 50%; width: 150px; }
-  .dr-skills { left: 4px; top: 22px; }
-  .dr-encyclopedia { left: 92px; bottom: 6px; }
-  .dr-encyclopedia .dr-art { transform: scale(0.84); }
-  .dr-encyclopedia:is(:hover, :focus-visible) .dr-art { transform: scale(0.84); }
-  .dr-vanity { right: 104px; top: 22px; }
-  .dr-wardrobe { right: 0; bottom: 6px; }
-  .dr-wardrobe .dr-art { margin-top: -40px; transform: scale(0.8); }
+  [data-ui="modern"] .dr-room { height: 186px; }
+  [data-ui="modern"] .dr-floor { height: 56px; }
+  [data-ui="modern"] .dr-badge { display: none; }
+  [data-ui="modern"] .dr-you { left: 49%; width: 96px; height: 138px; bottom: 10px; }
+  [data-ui="modern"] .dr-rug { left: 50%; width: 150px; }
+  [data-ui="modern"] .dr-skills { left: 4px; top: 22px; }
+  [data-ui="modern"] .dr-encyclopedia { left: 92px; bottom: 6px; }
+  [data-ui="modern"] .dr-encyclopedia .dr-art { transform: scale(0.84); }
+  [data-ui="modern"] .dr-encyclopedia:hover .dr-art, [data-ui="modern"] .dr-encyclopedia:focus-visible .dr-art { transform: scale(0.84); }
+  [data-ui="modern"] .dr-vanity { right: 104px; top: 22px; }
+  [data-ui="modern"] .dr-wardrobe { right: 0; bottom: 6px; }
+  [data-ui="modern"] .dr-wardrobe .dr-art { margin-top: -40px; transform: scale(0.8); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dr-art, .dr-brain, .dr-door, .dr-books img, .dr-vanity:is(:hover, :focus-visible) .dr-glass::after { transition: none; }
+  [data-ui="modern"] .dr-art, [data-ui="modern"] .dr-brain, [data-ui="modern"] .dr-door, [data-ui="modern"] .dr-books img, [data-ui="modern"] .dr-vanity:hover .dr-glass::after, [data-ui="modern"] .dr-vanity:focus-visible .dr-glass::after { transition: none; }
 }
 
 /* "Something to eat" (game.js installVitalsMenu), numbered 1 to 9 like the mock's popover. */

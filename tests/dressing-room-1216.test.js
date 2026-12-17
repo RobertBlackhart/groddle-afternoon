@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
-import { ROOM_ART, ROOM_THINGS, roomModel } from '../public/js/ui/dressing-room.js?v=83825c7f';
+import { ROOM_ART, ROOM_THINGS, roomModel } from '../public/js/ui/dressing-room.js?v=ba20018f';
 
 const root = join(import.meta.dirname, '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

@@ -13,6 +13,9 @@
 
 const FURNITURE = 'assets/sprites/furniture/';
 
+/** A picture set on element.style carries its cache key itself (js/data-urls.js). */
+const keyedArt = (url) => (typeof globalThis.groddleDataUrl === 'function' ? globalThis.groddleDataUrl(url) : url);
+
 export const ROOM_ART = Object.freeze({
   brain: 'assets/imagination/cards/art_brain.svg',
   shelf: `${FURNITURE}furniture_shelf@3x.webp`,
@@ -131,7 +134,7 @@ export function renderDressingRoom(menu, { info, study = null, labels, go }) {
   return {
     canvas,
     setFace(url) {
-      if (url) face.style.backgroundImage = `url("${url}")`;
+      if (url) face.style.backgroundImage = `url("${keyedArt(url)}")`;
     },
   };
 }
