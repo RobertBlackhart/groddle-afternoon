@@ -22,8 +22,9 @@
  * G1311 (Austin's ruling 2026-11-25): while the street is not live its verbs and its call-out for a
  * tune are refused ("Reconnecting...", or "You need to be online to do that.") and grant nothing.
  *
- * The source plays no Musicblock audio for the crab: the tune goes into the
- * crab's headphones (its listen clip), the player hears nothing.
+ * Original Glitch played no Musicblock audio while the crab listened; here a
+ * quiet, band-limited headphone bleed of the chosen Musicblock leaks out of
+ * the crab's CrabPod Headphones for the 4 s listen (Austin 2026-12-17).
  *
  * QA: ?autostart=1&fresh=1&resetgame=1&questoffer=off&crabdemo=1 stands a
  * crab beside the player on any street (or &streetdemo=<a crab street>).
@@ -54,7 +55,7 @@ import { getGameDayKey } from '../game-day.js?v=81cf01a3';
 import { cleanQuestMarkup } from '../quests.js?v=6e6666bc';
 import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=6294aaf6';
 import { CRAB_TUNES_COUNTER, RADIO_QUEST_ID } from '../vine-radio.js?v=73986513';
-import { followPath } from '../street-creatures.js?v=6a4d258f';
+import { followPath } from '../street-creatures.js?v=9d55464d';
 import { followFloorY, walkSurfaceY } from '../walk-surface.js?v=141122f4';
 import { isStandable } from '../street-model.js?v=dd61bc83';
 import {
@@ -88,7 +89,7 @@ import {
   musicblocksInPack,
   normalizeCrabMemory,
   playToday,
-} from '../crabs.js?v=abc4257d';
+} from '../crabs.js?v=a49959be';
 import { standOnFeet } from '../sprite-feet.js?v=9e428fa4';
 import { placeCardBySpeaker, placeCardOverSpeaker } from '../speaker-card.js?v=1b69fa6e';
 import { measureLocationViewport } from '../familiar.js?v=3e8b85a8';
@@ -533,6 +534,7 @@ function answer(engine, value) {
   addItem(engine.inv, CRABPHONES, 1);
   hold(crab);
   setClip(crab, 'listen');
+  engine.playCrabHeadphoneBleed?.(value, CRAB_LISTEN_SEC);
   pending.push({ at: now() + CRAB_LISTEN_SEC * 1000, kind: 'listen', crab, memory: crab.memory, streetTsid: engine.streetTsid, block: value });
   engine.refreshPack();
   engine.save();
@@ -546,6 +548,7 @@ function live(row) {
 }
 
 function onListen(engine, row) {
+  engine.stopCrabHeadphoneBleed?.();
   const heard = crabHearBlock(row.memory, row.block, now());
   lastOutcome = heard.outcome;
   // G1245: Tunes for Crabs counts every tune a crab hears (the quest system routes the counter).
@@ -896,6 +899,7 @@ export const crabsFeature = {
 
   onStreetClear(engine) {
     generation += 1;
+    engine?.stopCrabHeadphoneBleed?.();
     if (talk) {
       // Walking off mid-call-out: timeoutRequest would have quieted it for the day.
       if (talk.step === 'offer') ignoreToday(talk.crab.memory, dayKey());

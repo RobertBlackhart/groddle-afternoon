@@ -76,6 +76,56 @@ export const CRAB_HITBOX = Object.freeze({ w: 500, h: 200 });
 export const CRAB_OFFER_TIMEOUT_MS = 30_000;
 /** onConversation: events_add(blockListenCallback, 4). */
 export const CRAB_LISTEN_SEC = 4;
+/**
+ * Subtle headphone-bleed filter curve while a crab listens through its CrabPod Headphones
+ * (Groddle polish, Austin 2026-12-17): original Glitch played no audio while a crab listened;
+ * here a quiet, high-passed/band-limited trickle of the chosen Musicblock leaks out for the 4 s listen.
+ */
+export const CRAB_HEADPHONE_BLEED = Object.freeze({
+  highpassHz: 1200,
+  highpassQ: 0.85,
+  presenceHz: 2900,
+  presenceQ: 1.1,
+  presenceGainDb: 4.5,
+  lowpassHz: 5400,
+  lowpassQ: 0.75,
+  gain: 0.28,
+  fadeInSec: 0.12,
+  fadeOutSec: 0.24,
+  stopFadeSec: 0.12,
+});
+
+/**
+ * Wires `src` through a tinny headphone-bleed filter chain (highpass -> presence peak -> lowpass)
+ * into `dest` (an audio-buses voice gain).
+ */
+export function connectCrabHeadphoneBleed(ctx, src, dest, cfg = CRAB_HEADPHONE_BLEED) {
+  if (!ctx?.createBiquadFilter) {
+    src.connect(dest);
+    return { filters: [] };
+  }
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = cfg.highpassHz;
+  hp.Q.value = cfg.highpassQ;
+
+  const peak = ctx.createBiquadFilter();
+  peak.type = 'peaking';
+  peak.frequency.value = cfg.presenceHz;
+  peak.Q.value = cfg.presenceQ;
+  peak.gain.value = cfg.presenceGainDb;
+
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = cfg.lowpassHz;
+  lp.Q.value = cfg.lowpassQ;
+
+  src.connect(hp);
+  hp.connect(peak);
+  peak.connect(lp);
+  lp.connect(dest);
+  return { filters: [hp, peak, lp] };
+}
 /** blockPlayCallback: sendBubble(reply, 4000) and apiSetTimer('startMoving', 3000). */
 export const CRAB_REPLY_MS = 4000;
 export const CRAB_RESUME_MS = 3000;

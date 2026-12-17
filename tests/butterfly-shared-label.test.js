@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { applyCreatureState, sharedCreatureLabel } from '../public/js/street-creatures.js?v=6a4d258f';
+import { applyCreatureState, sharedCreatureLabel } from '../public/js/street-creatures.js?v=9d55464d';
 import { tendVerbStates } from '../public/js/tend-status.js?v=38a12db3';
 import { animalStatusLabel } from '../public/js/animals.js?v=8512ac34';
 

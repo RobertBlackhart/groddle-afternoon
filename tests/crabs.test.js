@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   CRAB_COPY,
+  CRAB_HEADPHONE_BLEED,
   CRAB_HITBOX,
   CRAB_INSTANCE_ONLY,
   CRAB_ITEMS,
@@ -27,6 +28,7 @@ import {
   CRAB_WALK,
   CRABATO_JUICE_USE,
   canHugToday,
+  connectCrabHeadphoneBleed,
   crabCountFor,
   crabHearBlock,
   crabHugTooltip,
@@ -46,7 +48,7 @@ import {
   musicblocksInPack,
   normalizeCrabMemory,
   playToday,
-} from '../public/js/crabs.js?v=abc4257d';
+} from '../public/js/crabs.js?v=a49959be';
 import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=b3089b11';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -360,5 +362,39 @@ describe('source copy and data', () => {
     assert.ok(existsSync(join(PUBLIC, 'assets/badges/make_a_crab_happy.webp')));
     const index = readFileSync(join(PUBLIC, 'js/features/index.js'), 'utf8');
     assert.match(index, /crabs-feature\.js/);
+  });
+
+  it('wires quiet band-limited headphone bleed during the 4 s crab listen without touching ctx.destination', () => {
+    const links = [];
+    const node = (name) => ({
+      name,
+      type: '',
+      frequency: { value: 0 },
+      Q: { value: 0 },
+      gain: { value: 0 },
+      connect(to) { links.push([name, to.name]); return to; },
+    });
+    let fIdx = 0;
+    const fakeCtx = {
+      destination: node('destination'),
+      createBiquadFilter: () => node(`f${++fIdx}`),
+    };
+    const src = node('src');
+    const busVoice = node('sfxVoice');
+    const { filters } = connectCrabHeadphoneBleed(fakeCtx, src, busVoice);
+    assert.equal(filters.length, 3);
+    assert.deepEqual(filters.map((f) => f.type), ['highpass', 'peaking', 'lowpass']);
+    assert.equal(filters[0].frequency.value, CRAB_HEADPHONE_BLEED.highpassHz);
+    assert.equal(filters[1].frequency.value, CRAB_HEADPHONE_BLEED.presenceHz);
+    assert.equal(filters[2].frequency.value, CRAB_HEADPHONE_BLEED.lowpassHz);
+    assert.deepEqual(links, [['src', 'f1'], ['f1', 'f2'], ['f2', 'f3'], ['f3', 'sfxVoice']]);
+    assert.ok(links.every(([, to]) => to !== 'destination'));
+
+    const feature = readFileSync(join(PUBLIC, 'js/features/crabs-feature.js'), 'utf8');
+    assert.match(feature, /engine\.playCrabHeadphoneBleed\?\.\(value, CRAB_LISTEN_SEC\)/);
+    assert.match(feature, /engine\.stopCrabHeadphoneBleed\?\.\(\)/);
+    const game = readFileSync(join(PUBLIC, 'game.js'), 'utf8');
+    assert.match(game, /function playCrabHeadphoneBleed\(/);
+    assert.match(game, /audio\.buses\.sfxVoice\(0\)/);
   });
 });

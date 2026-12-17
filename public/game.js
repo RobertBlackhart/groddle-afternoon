@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=953109d8';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=ffd6ee66';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=0f3aaf0e';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=c50e2126';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=79dff332';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=f5568675';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=9bf2e6cc';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -551,7 +551,7 @@ import {
   formatBuffRemaining,
   consumeRewardBuff,
   studyBuffBlockReason,
-} from './js/buffs.js?v=285e9f64';
+} from './js/buffs.js?v=138c9123';
 import { grantMoodXp, moodXpMultiplierFor, setMoodXpEnv } from './js/mood-xp.js?v=e311b45c';
 import {
   loadContentCatalogs,
@@ -579,7 +579,7 @@ import {
   isToolItem,
 } from './js/inventory.js?v=222eac99';
 import { createStuckAsker } from './js/stuck-prompt.js?v=d1917413';
-import { stockUseVerb } from './js/stock-use.js?v=68394ae1';
+import { stockUseVerb } from './js/stock-use.js?v=e7e463a5';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=f41256c5';
 import { COLLECTION_TROPHIES, HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
 import { BAG_NOT_FOUND, noteBagAction } from './js/bag-trail.js?v=fe9c0e14';
@@ -1051,6 +1051,7 @@ import {
   playMusicblock,
   starterMusicblocks,
 } from './js/musicblocks.js?v=b3089b11';
+import { CRAB_HEADPHONE_BLEED, CRAB_LISTEN_SEC, connectCrabHeadphoneBleed } from './js/crabs.js?v=a49959be';
 import { RARE_STOCK_TEXT, isRareStock, rareStockLine } from './js/rare-stock.js?v=e33d3e71';
 import {
   VENDOR_PROFILES,
@@ -1225,7 +1226,7 @@ import {
   ROCK_SHAPE_WIDTHS,
   flightGroundFor,
 } from './js/street-ecology.js?v=64ac674a';
-import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=6a4d258f';
+import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=9d55464d';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=20fd5f59';
 import { chickenStillPose } from './js/chicken-idles.js?v=cdf5ab9c';
 import { itemOverlayStats } from './js/item-overlay.js?v=bf0adb0f';
@@ -1301,7 +1302,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=26c0e5b2';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=6c2861f1';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=879344c8';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=a8dfbebb';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=b64c96e6';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1338,7 +1339,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=74a10e2e';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=1c47b445';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -9687,6 +9688,75 @@ async function playMusicblockAudio(def) {
 }
 
 /**
+ * Quiet, band-limited headphone bleed while a crab listens to a chosen Musicblock through its
+ * CrabPod Headphones (Austin 2026-12-17). Runs on the effects bus without pausing street music.
+ */
+let crabBleedPlayToken = 0;
+function stopCrabHeadphoneBleed(fadeSec = CRAB_HEADPHONE_BLEED.stopFadeSec) {
+  crabBleedPlayToken += 1;
+  const previous = audio.crabBleed;
+  const previousGain = audio.crabBleedGain;
+  audio.crabBleed = null;
+  audio.crabBleedGain = null;
+  if (app?.canvas) app.canvas.dataset.crabBleed = 'none';
+  if (!previous) return;
+  try {
+    const t = audio.ctx ? audio.ctx.currentTime : 0;
+    const fade = audio.ctx && previousGain && fadeSec > 0 ? fadeSec : 0;
+    if (fade) fadeGain(previousGain.gain, 0, fade, audio.ctx);
+    previous.stop(t + fade);
+  } catch { /* already ended */ }
+}
+
+async function playCrabHeadphoneBleed(def, durationSec = CRAB_LISTEN_SEC) {
+  if (!def?.audio) return;
+  if (!audio.ctx) await loadAudio();
+  if (!audio.ctx) return;
+  if (audio.ctx.state === 'suspended') {
+    try { await audio.ctx.resume(); } catch { /* autoplay gate */ }
+  }
+  stopCrabHeadphoneBleed(0.06);
+  const token = ++crabBleedPlayToken;
+  const key = `musicblock:${def.classTsid}`;
+  try {
+    audio.buffers[key] ||= await audio.ctx.decodeAudioData(await (await fetchRetry(def.audio)).arrayBuffer());
+  } catch {
+    return;
+  }
+  if (token !== crabBleedPlayToken || state.muted || audioHushed()) return;
+  const buf = audio.buffers[key];
+  if (!buf) return;
+  const playSec = Math.max(0.5, Number(durationSec) || CRAB_LISTEN_SEC);
+  const cfg = CRAB_HEADPHONE_BLEED;
+  const t = audio.ctx.currentTime;
+  const src = audio.ctx.createBufferSource();
+  src.buffer = buf;
+  if (buf.duration > 0 && buf.duration < playSec) src.loop = true;
+  const gain = audio.buses.sfxVoice(0);
+  connectCrabHeadphoneBleed(audio.ctx, src, gain, cfg);
+  audio.crabBleed = src;
+  audio.crabBleedGain = gain;
+  const fadeIn = Math.min(cfg.fadeInSec, playSec * 0.25);
+  const fadeOut = Math.min(cfg.fadeOutSec, playSec * 0.35);
+  holdGain(gain.gain, 0, audio.ctx);
+  fadeGain(gain.gain, cfg.gain, fadeIn, audio.ctx);
+  try {
+    const outStart = Math.max(t + fadeIn, t + playSec - fadeOut);
+    gain.gain.setValueAtTime(cfg.gain, outStart);
+    gain.gain.linearRampToValueAtTime(0, t + playSec);
+  } catch { /* closed context */ }
+  src.onended = () => {
+    if (audio.crabBleed !== src) return;
+    audio.crabBleed = null;
+    audio.crabBleedGain = null;
+    if (app?.canvas) app.canvas.dataset.crabBleed = 'none';
+  };
+  src.start(t);
+  src.stop(t + playSec + 0.02);
+  if (app?.canvas) app.canvas.dataset.crabBleed = def.classTsid;
+}
+
+/**
  * Start (or keep) ambient music for the current street/hub.
  * Mirrors GSJS: hub → ambient_hub_map → ambient_library track set.
  */
@@ -17679,6 +17749,15 @@ const engine = {
     const def = getMusicblock(classTsid);
     if (def) playMusicblockAudio(def);
     return def ? def.label : '';
+  },
+  /** Crabs: quiet tinny headphone bleed of the chosen Musicblock while the crab listens on its CrabPod Headphones. */
+  playCrabHeadphoneBleed(classTsid, durationSec = CRAB_LISTEN_SEC) {
+    const def = getMusicblock(classTsid);
+    if (def) playCrabHeadphoneBleed(def, durationSec);
+    return def ? def.label : '';
+  },
+  stopCrabHeadphoneBleed() {
+    stopCrabHeadphoneBleed();
   },
   /**
    * Player verbs: a block another player played for you shows as your own Play does (musicblock_*.js
