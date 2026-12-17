@@ -2892,6 +2892,11 @@
    "glitch-had-none: * Glitch had no right-click (glitch-client BootStrap.as 38-55);": "right-click-menus",
    "ours: * not ours); `open(thing, { at, keys, swallowClick, event": "right-click-menus"
   },
+  "public/js/ui/dressing-room.js": {
+   "invented: * The player card as a dressing room (Modern; inventions dressing-room). Glitch's player": "dressing-room",
+   "ours: * level-up badge (CC0), and our own Oak Library": "dressing-room",
+   "ours: keeps that list (game.js renderPlayerMenu). Ours is a small room": "dressing-room"
+  },
   "public/js/ui/encyclopedia-sheet.js": {
    "ours: * our own site the game links to (Support the game, See": "home-screen-page-viewer",
    "ours: with location.replace and a Back list of our own, so nothing": "not-an-invention"

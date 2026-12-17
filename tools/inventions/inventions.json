@@ -15803,6 +15803,30 @@
    "ruling": "Austin 2026-12-16 (I345, #945): \"Go ahead and build finder... Let the look inside work from anywhere but maybe tied to a skill?... No cabinet names for now. Leave classic as-is.\"",
    "noCompare": "A search window; Glitch had none over a home's storage.",
    "rows": []
+  },
+  {
+   "id": "dressing-room",
+   "title": "The player card is a dressing room (Modern): your Glitch in a small room whose brain, mirror, wardrobe and bookcase are the Skills, Vanity, Wardrobe and Encyclopedia buttons",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/ui/dressing-room.js",
+     "symbol": "renderDressingRoom, roomModel, ROOM_ART"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "renderPlayerRoom, startRoomGlitch"
+    },
+    {
+     "file": "tools/dressing-room/build.mjs",
+     "symbol": "GARMENTS"
+    }
+   ],
+   "why": "Glitch's player menu (PlayerInfoUI.as, PlayerStatsUI.as, PlayerInfoButtons.as) was a list: level, iMG to the next level, mood, energy and currants over a column of buttons. In Modern the bar right above it already shows mood, energy and currants, so ours keeps the level, what the next one needs and the skill being learned, and draws the buttons as things in a room round your Glitch, in what they are wearing, with their face in the mirror. The same four buttons do the same things. Classic keeps Glitch's list.",
+   "ruling": "Austin 2026-12-16: \"This feels like a weak part of the UI. Do you have any recommendations for making it more illustrative and unique?\" then \"build the dressing room\"",
+   "noCompare": "The player menu redrawn with the same buttons; Classic shows Glitch's own list.",
+   "rows": []
   }
  ]
 }

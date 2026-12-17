@@ -1000,7 +1000,7 @@ import {
 } from './js/travel.js?v=7fd6e363';
 import { facingScaleX, facingFromVelocity } from './js/avatar.js?v=c4da73ea';
 import { turnedSeat } from './js/sit-lie.js?v=a1cd7e0a';
-import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, DEMAND_SHEETS, IDLE_SHEETS, POSE_STATES, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, animForState, avatarAnimState, createIdleClock, crowdScaleX, idleSheetFor, poseSheetFor } from './js/avatar-anims.js?v=ac225e19';
+import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, DEMAND_SHEETS, IDLE_SHEETS, POSE_STATES, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, animForState, avatarAnimState, createIdleClock, crowdScaleX, idleSheetFor, poseSheetFor, STAND_ANIM } from './js/avatar-anims.js?v=ac225e19';
 import { followFloorY, hasFloorLineAt, landingSurface, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=141122f4';
 import { FLOOR_DEPTH_BANDS, INTERIOR, PLAT_DEPTH, floorBandOfY, isFloorBandStack, isFloorDepthBag } from './js/home-decor.js?v=6653e520';
 import { floatsWhereDropped } from './js/item-floats-data.js?v=9e0726de';
@@ -1316,6 +1316,7 @@ import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=737aa80a';
 import { createKeyTrail, streetPressTakesFocus } from './js/key-trail.js?v=09255be6';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=af0b2215';
+import { renderDressingRoom } from './js/ui/dressing-room.js?v=83825c7f';
 import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=7616bc39';
 import * as textureUrls from './js/textures.js?v=06e21c1e';
 import { forgetTexture, frameTexture, isFailed, isLoaded, loadKeptTexture, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=06e21c1e';
@@ -2013,9 +2014,17 @@ function installMoreMenu() {
  * Vanity, Wardrobe, Encyclopedia: ENCYC 2026-11-05). Profile, Groups, Friends,
  * Keys, Forums, Auctions, Preferences and Account had nothing behind them
  * without the website and other players, so they are left out.
+ *
+ * Modern draws the same buttons as a dressing room with your Glitch in it (js/ui/dressing-room.js).
  */
 function renderPlayerMenu(menu) {
   const info = levelInfoForXp(pc.xp);
+  stopRoomGlitch();
+  menu.classList.remove('is-room');
+  if (modernUi()) {
+    renderPlayerRoom(menu, info);
+    return;
+  }
   const fmt = (n) => Math.round(Number(n) || 0).toLocaleString();
   menu.replaceChildren();
   const head = document.createElement('div');
@@ -2052,6 +2061,72 @@ function renderPlayerMenu(menu) {
     buttons.append(btn);
   }
   menu.append(head, stats, buttons);
+}
+
+/** The Modern player card: the dressing room, your Glitch standing in it and your face in its mirror. */
+function renderPlayerRoom(menu, info) {
+  const active = getActiveStudy(skillState, Date.now());
+  const def = active ? getSkillCatalog()[active.classTsid] : null;
+  const room = renderDressingRoom(menu, {
+    info,
+    study: active ? { name: skillTitle(def) || def?.name || active.classTsid, left: formatStudyTime(active.remainingSeconds), progress: active.progress } : null,
+    labels: { skills: 'Skills', vanity: 'Vanity', wardrobe: 'Wardrobe', encyclopedia: ENCYCLOPEDIA_MENU_LABEL },
+    go: {
+      skills: () => document.getElementById('skills-btn')?.click(),
+      vanity: () => openLookBuilderOn('hair'),
+      wardrobe: () => openLookBuilderOn('top'),
+      encyclopedia: () => openEncyclopedia(null),
+    },
+  });
+  startRoomGlitch(menu, room.canvas);
+  ownerPortraitUrl().then((url) => room.setFace(url)).catch(() => {});
+}
+
+let roomGlitchRun = 0;
+let roomGlitchTimer = 0;
+function stopRoomGlitch() {
+  roomGlitchRun += 1;
+  if (roomGlitchTimer) clearInterval(roomGlitchTimer);
+  roomGlitchTimer = 0;
+}
+/**
+ * Your Glitch in the dressing room, in what you are wearing: standing still at once, then the stand's own
+ * idle (STAND_ANIM, 15 fps) while the card is open. It stays still with reduced motion and in Safe, Simple
+ * and Lite graphics, like the look builder's preview (#1000).
+ */
+async function startRoomGlitch(menu, canvas) {
+  stopRoomGlitch();
+  const run = roomGlitchRun;
+  if (!avatarCatalog) avatarCatalog = await loadAvatarCatalog().catch(() => null);
+  if (!avatarCatalog || run !== roomGlitchRun) return;
+  let prep;
+  try {
+    prep = await prepareLook(resolveLook(playerAppearance.vector, avatarCatalog));
+  } catch (err) {
+    console.warn('dressing room avatar failed', err);
+    return;
+  }
+  if (run !== roomGlitchRun || menu.hidden) return;
+  // Sharp on a phone too: a canvas this small (216 x 320) is nothing next to the stage artDpr() holds down.
+  const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+  canvas.width = Math.max(1, Math.round(canvas.clientWidth * dpr));
+  canvas.height = Math.max(1, Math.round(canvas.clientHeight * dpr));
+  const paint = (frame) => {
+    paintVectorPreview(prep, canvas, frame, { pad: 4 * dpr, boundsFrame: 801 });
+    canvas.dataset.frame = String(frame);
+  };
+  paint(801);
+  if (SAFE_GRAPHICS || CANVAS_CHOSEN || LITE_MEMORY || !avatarPreviewWalking) return;
+  if (!prep.idleReady) await prepareIdle(prep).catch(() => {});
+  if (!prep.idleReady || run !== roomGlitchRun || menu.hidden) return;
+  const frames = ANIMS[STAND_ANIM];
+  let i = 0;
+  roomGlitchTimer = setInterval(() => {
+    if (run !== roomGlitchRun) return;
+    if (menu.hidden) { stopRoomGlitch(); return; }
+    paint(frames[i % frames.length]);
+    i += 2;
+  }, 1000 / 15);
 }
 
 /** Vanity and Wardrobe open the look builder on a face or clothing tab. */
@@ -2534,8 +2609,10 @@ function installPlayerMenu() {
   const meter = document.getElementById('level-meter');
   if (!btn || !menu) return;
   const setOpen = (open) => {
-    if (open) renderPlayerMenu(menu);
+    // Shown first: the dressing room's canvas takes its size from the page.
     menu.hidden = !open;
+    if (open) renderPlayerMenu(menu);
+    else stopRoomGlitch();
     btn.setAttribute('aria-expanded', String(open));
   };
   const toggle = () => setOpen(menu.hidden);
