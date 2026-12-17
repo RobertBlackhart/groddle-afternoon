@@ -49,7 +49,7 @@ const {
 } = await import('../public/js/home-floor-holes.js?v=5341105a');
 const { INTERIOR, furnitureSize } = await import('../public/js/home-decor.js?v=8f0fdafd');
 const { NORMAL_BUFF, avatarGround, stepAvatar } = await import('../public/js/avatar-step.js?v=1e864828');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=23ffa025');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=e453ed73');
 const { homeTowerFeature, towerApi } = await import('../public/js/features/home-tower-feature.js?v=f2c89509');
 
 after(() => {

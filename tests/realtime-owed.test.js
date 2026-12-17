@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { createRealtimeClient } from '../public/js/realtime-client.js?v=9d06ea00';
 import { createOwedBook, OWED_KEEP_MS, OWED_MAX } from '../public/js/owed-book.js?v=fbbefb52';
 import { tradeFeature } from '../public/js/features/trade-feature.js?v=d01cd8ca';
-import { greetersFeature } from '../public/js/features/greeters-feature.js?v=4b4e7e8c';
+import { greetersFeature } from '../public/js/features/greeters-feature.js?v=2c5c2f42';
 import { TWIG } from '../public/js/greeters.js?v=b9cb8379';
 import { SERVER_DIR, skipWithoutServer } from '../tools/repos.mjs';
 

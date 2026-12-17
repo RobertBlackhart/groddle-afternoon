@@ -28,7 +28,7 @@ import {
 } from '../public/js/street-jobs.js?v=361d90b6';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { PROJECTS_TEXT } from '../public/js/projects-tracker.js?v=38f303e1';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=ce7a5fb7';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=ed23de3f';
 import { createToolConditionState } from '../public/js/tools.js?v=bf96d2f1';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

@@ -23,7 +23,7 @@
  * #featured-project-row [data-featured-job].
  */
 
-import { FEATURED_TEXT as T, featuredLabel, featuredPillText, featuredStatus, featuredWhere } from '../featured-project.js?v=2832f6bd';
+import { FEATURED_TEXT as T, featuredLabel, featuredPillText, featuredStatus, featuredTitle, featuredWhere } from '../featured-project.js?v=91d7cd63';
 
 /** The line in the street name bubble; it keeps the old pill's id so routes and QA still find it. */
 export const FEATURED_PILL_ID = 'featured-project-pill';
@@ -239,7 +239,7 @@ export function featuredHint(doc, line, f, o = {}) {
       hint.className = 'fp-hint';
       (doc.getElementById('game-root') || doc.body).append(hint);
     }
-    hint.replaceChildren(starIcon(doc), span(doc, 'fp-hint-text', T.hint(f.label)));
+    hint.replaceChildren(starIcon(doc), span(doc, 'fp-hint-text', T.hint(featuredTitle(f))));
     hint.setAttribute('role', 'status');
     hint.hidden = false;
     const vw = doc.documentElement?.clientWidth || r.right;
@@ -346,7 +346,7 @@ export function renderFeaturedRow(doc, f, o = {}) {
   row.replaceChildren(
     starIcon(doc),
     span(doc, 'fp-kicker', T.heading),
-    span(doc, 'fp-title', f.label),
+    span(doc, 'fp-title', featuredTitle(f)),
     span(doc, 'fp-sub', `${featuredWhere(f)}. ${featuredStatus(f, o.now)}.`),
     bar(doc, f.percent),
     // Ticket 240: what is left, before the trip there.

@@ -11,10 +11,10 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredLabel, featuredPillText, featuredStatus, featuredToast, featuredWaitMins, featuredWhere } from '../public/js/featured-project.js?v=2832f6bd';
-import { FEATURED_MENU_ID, FEATURED_PILL_ID, FEATURED_ROW_ID, renderFeaturedLine, renderFeaturedRow } from '../public/js/ui/featured-project.js?v=019e8d90';
-import { buildProjectsPanel, renderProjects } from '../public/js/ui/projects-sheet.js?v=fa35391a';
-import { jobIndicatorView } from '../public/js/job-indicator.js?v=43fef502';
+import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredLabel, featuredPillText, featuredStatus, featuredTitle, featuredToast, featuredWaitMins, featuredWhere } from '../public/js/featured-project.js?v=91d7cd63';
+import { FEATURED_MENU_ID, FEATURED_PILL_ID, FEATURED_ROW_ID, renderFeaturedLine, renderFeaturedRow } from '../public/js/ui/featured-project.js?v=067c78e2';
+import { buildProjectsPanel, renderProjects } from '../public/js/ui/projects-sheet.js?v=19404cbd';
+import { jobIndicatorView } from '../public/js/job-indicator.js?v=59bce6dd';
 import { normalizeStreetJobState } from '../public/js/street-jobs.js?v=361d90b6';
 import { rowFromServer } from '../public/js/street-jobs-mp.js?v=d896c710';
 import { PROJECTS_TEXT, projectEntry } from '../public/js/projects-tracker.js?v=38f303e1';
@@ -324,5 +324,31 @@ describe('wiring', () => {
   });
   it('Global keeps the server notices as notes', () => {
     assert.match(groups, /raw\?\.note === true && raw\.text/);
+  });
+});
+
+describe('an apartment tower restoration featured (Austin 2026-12-17, Sabudana Drama Towers)', () => {
+  const tower = featuredFromServer({ t: 'project_featured', job: 'apt-sabudana', kind: 'upgrade', street: 'GHV2SQS7ENA25BL', board: 'GHV2SQS7ENA25BL', label: 'Sabudana Drama', hub: 'Aranna', boardLabel: 'Sabudana Drama', phase: 0, phases: 3, perc: 0.2, percent: 6 }, 0);
+
+  it('goes by its building, as its Projects card does, never "the upgrade of" its street', () => {
+    assert.equal(featuredTitle(tower), 'Sabudana Drama Towers');
+    assert.equal(featuredWhere(tower), 'An apartment tower in Aranna, on Sabudana Drama');
+    assert.equal(featuredPillText(tower, NOW), 'Featured: Sabudana Drama Towers · 6%');
+    assert.equal(featuredToast(null, tower, NOW), 'New featured street project: Sabudana Drama Towers.');
+    assert.equal(featuredLabel(tower, NOW), 'Featured street project: Sabudana Drama Towers. An apartment tower in Aranna, on Sabudana Drama. Phase 1 of 3 · 6% built.');
+    for (const line of [featuredWhere(tower), featuredLabel(tower, NOW), featuredToast(null, tower, NOW)]) assert.doesNotMatch(line, /upgrade/);
+  });
+
+  it('a street project keeps its street name', () => {
+    const street = featuredFromServer({ job: '62', kind: 'upgrade', label: 'Grand Mile', hub: 'Groddle Forest', phases: 1 }, 0);
+    assert.equal(featuredTitle(street), 'Grand Mile');
+    assert.equal(featuredWhere(street), 'An upgrade of Grand Mile, Groddle Forest');
+  });
+
+  it('the server features a tower once started with nothing featured, and Global names the building', { skip: !serverSrc && 'no server checkout' }, () => {
+    const apt = readFileSync(join(SERVER_DIR, 'apt_towers.go'), 'utf8');
+    assert.match(apt, /"sabudana": "Sabudana Drama Towers"/);
+    assert.match(apt, /m\.ensureFeatured\(\)/);
+    assert.match(serverSrc, /the restoration of %s%s\. Help restore it!/);
   });
 });

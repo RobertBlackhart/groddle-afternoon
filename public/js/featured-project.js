@@ -18,6 +18,7 @@
 
 import { projectReachable } from './open-roads.js?v=6bee342a';
 import { inWords } from './hall-goals.js?v=e9108a8c';
+import { TOWER_RESTORES } from './apartment-tower-restore.js?v=57550ca8';
 
 export const FEATURED_TEXT = Object.freeze({
   tag: 'Featured',
@@ -48,6 +49,18 @@ export const FEATURED_TEXT = Object.freeze({
 const whole = (v) => Math.max(0, Math.floor(Number(v) || 0));
 const clean = (v, n = 64) => String(v ?? '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, n);
 const words = (v, n = 80) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
+
+/** A tower restoration's job id -> its building ("apt-sabudana" -> "Sabudana Drama Towers"). */
+const TOWER_BY_JOB = new Map(Object.values(TOWER_RESTORES).map((r) => [r.jobId, r.label]));
+
+/**
+ * The featured project's name: an apartment tower's restoration goes by its building, "Sabudana Drama
+ * Towers", like its card in the Projects panel (js/apartment-tower-restore.js towerRestoreJob title); any
+ * other project by its street (the server's label).
+ */
+export function featuredTitle(p) {
+  return TOWER_BY_JOB.get(p?.jobId) || p?.label || '';
+}
 
 /**
  * project_featured into { jobId, kind, street, board, label, hub, boardLabel, phase, phases, perc,
@@ -124,12 +137,12 @@ export function featuredChanged(prev, next) {
  */
 export function featuredToast(prev, next, now = Date.now()) {
   if (!next) return '';
-  if (next.back) return FEATURED_TEXT.standIn(next.label, featuredName(next.back));
+  if (next.back) return FEATURED_TEXT.standIn(featuredTitle(next), featuredName(next.back));
   if (prev?.back && prev.back.jobId === next.jobId) {
     if (featuredWaitMins(next, now)) return FEATURED_TEXT.againWaiting(featuredPhaseName(next), featuredName(next, true), inWords(next.readyAt - now));
     return FEATURED_TEXT.again(featuredName(next, true));
   }
-  return FEATURED_TEXT.toast(next.label);
+  return FEATURED_TEXT.toast(featuredTitle(next));
 }
 
 /** "Phase 3" (the one that opens next), or "The next phase" for a project of one phase. */
@@ -146,9 +159,11 @@ export function featuredOpenedToast(told, f, now = Date.now()) {
   return FEATURED_TEXT.opened(featuredName(f, true));
 }
 
-/** A project by name mid-sentence: "Ex Lane", "the upgrade of Grand Mile". */
+/** A project by name mid-sentence: "Ex Lane", "the upgrade of Grand Mile", "the restoration of Sabudana Drama Towers". */
 function featuredName(p, lower = true) {
-  return p.kind === 'upgrade' ? `${lower ? 'the' : 'The'} upgrade of ${p.label}` : p.label;
+  const the = lower ? 'the' : 'The';
+  if (TOWER_BY_JOB.has(p.jobId)) return `${the} restoration of ${featuredTitle(p)}`;
+  return p.kind === 'upgrade' ? `${the} upgrade of ${p.label}` : p.label;
 }
 
 /** Whole minutes until it opens (at least 1), or 0 when it is open. */
@@ -163,7 +178,7 @@ export function featuredWaitMins(f, now = Date.now()) {
 export function featuredPillText(f, now = Date.now()) {
   if (!f) return '';
   const mins = f.resting ? featuredWaitMins(f, now) : 0;
-  return `${FEATURED_TEXT.tag}: ${f.label} · ${mins ? FEATURED_TEXT.waiting(mins).toLowerCase() : `${f.percent}%`}`;
+  return `${FEATURED_TEXT.tag}: ${featuredTitle(f)} · ${mins ? FEATURED_TEXT.waiting(mins).toLowerCase() : `${f.percent}%`}`;
 }
 
 /** How it stands: "Phase 2 of 3 · 40% built", "Phase 2 of 3 opens in 12 min", or (resting) "Opens in 12 min". */
@@ -188,6 +203,7 @@ export function featuredStatus(f, now = Date.now()) {
 export function featuredWhere(f) {
   if (!f) return '';
   const by = f.subway ? `, ${FEATURED_TEXT.bySubway}` : '';
+  if (TOWER_BY_JOB.has(f.jobId)) return `An apartment tower${f.hub ? ` in ${f.hub}` : ''}, on ${f.label}${by}`;
   if (f.kind === 'upgrade') return `An upgrade of ${f.label}${f.hub ? `, ${f.hub}` : ''}${by}`;
   const from = f.boardLabel ? `, from ${f.boardLabel}` : '';
   return `A new street${f.hub ? ` in ${f.hub}` : ''}${from}${by}`;
@@ -196,7 +212,7 @@ export function featuredWhere(f) {
 /** The line's and the row's accessible name. */
 export function featuredLabel(f, now = Date.now()) {
   if (!f) return '';
-  return `${FEATURED_TEXT.heading}: ${f.label}. ${featuredWhere(f)}. ${featuredStatus(f, now)}.`;
+  return `${FEATURED_TEXT.heading}: ${featuredTitle(f)}. ${featuredWhere(f)}. ${featuredStatus(f, now)}.`;
 }
 
 /**
