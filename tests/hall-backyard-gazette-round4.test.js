@@ -25,10 +25,10 @@ import {
   enterVerb,
   groupHallStreetFeature as S,
   resetGroupHallStreet,
-} from '../public/js/features/group-hall-street-feature.js?v=7df3ea78';
-import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=15148b28';
+} from '../public/js/features/group-hall-street-feature.js?v=0d8ad901';
+import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=5984bb62';
 import { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_TEXT, gazetteDay, gazetteSpot } from '../public/js/gazette.js?v=71c75ead';
-import { GAZETTE_SPOT_CLASS, gazetteFeature, resetGazetteForTests } from '../public/js/features/gazette-feature.js?v=cd7b1b3f';
+import { GAZETTE_SPOT_CLASS, gazetteFeature, resetGazetteForTests } from '../public/js/features/gazette-feature.js?v=576ba681';
 import { LISTING_SEEDS } from '../public/js/treehouse-listing.js?v=56cbf420';
 import { TREEHOUSE_BLOCKS, TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=75e83d82';
 import { addItem, countItem } from '../public/js/inventory.js?v=222eac99';

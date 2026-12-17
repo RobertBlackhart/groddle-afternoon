@@ -670,6 +670,27 @@ export function createMinnAccount(opts = {}) {
       return buddyCall('Removing bulletin board note', `halls/${Number(groupId)}/notes/${Number(noteId)}`, { method: 'DELETE' });
     },
 
+    /** #1454 (I521): Group Hall Motions & Votes on the Bulletin Board (HallSocial.php). */
+    async hallBoardMotions(groupId) {
+      return buddyCall('Reading hall motions', `halls/${Number(groupId)}/motions`);
+    },
+
+    async createHallBoardMotion(groupId, payload = {}) {
+      return buddyCall('Starting a hall motion', `halls/${Number(groupId)}/motions`, { method: 'POST', body: payload });
+    },
+
+    async voteHallBoardMotion(groupId, motionId, choice) {
+      return buddyCall('Casting your vote', `halls/${Number(groupId)}/motions/${Number(motionId)}/vote`, { method: 'POST', body: { choice: Number(choice) } });
+    },
+
+    async closeHallBoardMotion(groupId, motionId) {
+      return buddyCall('Closing hall vote', `halls/${Number(groupId)}/motions/${Number(motionId)}/close`, { method: 'POST' });
+    },
+
+    async deleteHallBoardMotion(groupId, motionId) {
+      return buddyCall('Deleting hall motion', `halls/${Number(groupId)}/motions/${Number(motionId)}`, { method: 'DELETE' });
+    },
+
     /**
      * Mail between players (register G478, groddle-afternoon-site/src/LedgerMail.php).
      * playerMail() { letters, sent, next, receipts, rules, now };

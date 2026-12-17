@@ -16,7 +16,7 @@ import { HALL_PLACE_ROOM, HALL_TEMPLATES, HALL_TEMPLATE_HALLS, composeTemplateSt
 import { HALL_STREET_JOBS, hallEntry, hallStreetEcology, hallUpgradePins } from '../public/js/group-hall-street.js?v=caa8ff41';
 import { HALL_BUILDINGS, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=4c3df4b7';
 import { hallHeldStreet, setHallFeatures } from '../public/js/group-hall-lot.js?v=de13fe0c';
-import { hallWalkStep } from '../public/js/features/group-hall-street-feature.js?v=7df3ea78';
+import { hallWalkStep } from '../public/js/features/group-hall-street-feature.js?v=0d8ad901';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { populationForStreet } from '../public/js/street-ecology.js?v=64ac674a';
 

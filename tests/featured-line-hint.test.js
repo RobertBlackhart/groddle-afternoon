@@ -11,8 +11,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { FEATURED_TEXT } from '../public/js/featured-project.js?v=abbdecc9';
-import { FEATURED_HINT_ID, FEATURED_HINT_KEY, featuredHint, featuredHintSeen } from '../public/js/ui/featured-project.js?v=ec0af6f6';
+import { FEATURED_TEXT } from '../public/js/featured-project.js?v=406045a4';
+import { FEATURED_HINT_ID, FEATURED_HINT_KEY, featuredHint, featuredHintSeen } from '../public/js/ui/featured-project.js?v=9372c369';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

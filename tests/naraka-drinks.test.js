@@ -46,8 +46,8 @@ installPixiFixes(PIXI);
 const drinks = await import('../public/js/naraka-drinks.js?v=256271e6');
 const { narakaStreet, NARAKA_STREETS } = await import('../public/js/hell.js?v=1a657b13');
 const { countItem, ITEM_CATALOG } = await import('../public/js/inventory.js?v=222eac99');
-const { narakaDrinksFeature, NARAKA_DRINK_CLASS } = await import('../public/js/features/naraka-drinks-feature.js?v=441ce356');
-const { FEATURES } = await import('../public/js/features/index.js?v=ffb85603');
+const { narakaDrinksFeature, NARAKA_DRINK_CLASS } = await import('../public/js/features/naraka-drinks-feature.js?v=d6e03390');
+const { FEATURES } = await import('../public/js/features/index.js?v=93a33470');
 
 const {
   NARAKA_DRINKS,

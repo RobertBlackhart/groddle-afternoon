@@ -27,7 +27,7 @@
  */
 import { TOOL_CONDITION_CATALOG, copyTags, takeToolCopy, toolCopies } from './tools.js?v=a93cc3f0';
 import { markLeaving, takeCopies } from './copy-picks.js?v=5bc57ae6';
-import { unitRankAt } from './pack-slots.js?v=15dbf226';
+import { unitRankAt } from './pack-slots.js?v=47306c63';
 import { answerWaitMs } from './online-request.js?v=5fa7a635';
 
 /** A removal made now waits for the pack's next look (a HUD tick), then lapses; one fully taken ends at once. */

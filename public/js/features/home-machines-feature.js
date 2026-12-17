@@ -59,7 +59,7 @@
  * stands you at room x and sets it down.
  */
 
-import { packPickupFull, packPickupRefused } from '../pickup-room.js?v=ca9d13b8';
+import { packPickupFull, packPickupRefused } from '../pickup-room.js?v=6d59d6aa';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import {
   HOME_MACHINES_ID,
@@ -114,7 +114,7 @@ import {
   isStandRow,
   partWhy,
   partDropMachine,
-} from '../home-machines.js?v=1e4d0ffe';
+} from '../home-machines.js?v=7aa03d0b';
 import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, PIT_STOP_NOT_COUNTED, PIT_STOP_QUEST, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=8df2d715';
 import { MACHINE_APART_SHEETS, MACHINE_ART_SHEETS, apartSheetDef, LOW_FUEL_BUBBLE_MS, LOW_FUEL_LINE, isLowFuel, machineFrame, machineFrameRect, machineSheetDef, roomMachineState } from '../machine-art.js?v=84078275';
 import { ASSEMBLY_SKILL, FUEL_CELL, FUEL_PER_CELL, MACHINE_STAND, MAX_FUEL } from '../machines.js?v=a97e0876';
@@ -124,13 +124,13 @@ import { markLeaving, takeCopies } from '../copy-picks.js?v=5bc57ae6';
 import { RECIPE_CATALOG } from '../making.js?v=64e93903';
 import { getSkillCatalog } from '../content-catalogs.js?v=4f5bc60e';
 import { createBackYardState, homeStreetLayout, normalizeCultivationState, cultivationDef, footprint } from '../home-cultivation.js?v=d63bfe52';
-import { lookOf, poseOf } from './realtime-feature.js?v=e178b668';
-import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=3a10fb91';
+import { lookOf, poseOf } from './realtime-feature.js?v=775d124c';
+import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=c327c984';
 import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { saveStore } from '../save-store.js?v=a4851e66';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=06e21c1e';
 import { createSheetLoader } from '../sprite-sheets.js?v=8d5feeb8';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=5a72f2e2';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=3668616d';
 import { payAltarBonus } from './machine-rooms-feature.js?v=3e2c0557';
 import { worldToScreen } from '../street-model.js?v=dd61bc83';
 import { nearestSurfaceY } from '../walk-surface.js?v=141122f4';

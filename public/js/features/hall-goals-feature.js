@@ -36,12 +36,20 @@ import { mountNoteView, closeNoteView } from '../note-view.js?v=e6c257ae';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { saveStore, savedThrough } from '../save-store.js?v=a4851e66';
 import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=caa8ff41';
-import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=f5b2b1ec';
+import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=7be7b57d';
 import {
   GOAL_PLACES_BY_HAND,
   HALL_BOARD_NOTES_MAX,
   HALL_BOARD_NOTE_MAX_CHARS,
   HALL_GOALS_TEXT,
+  HALL_MOTIONS_MAX,
+  HALL_MOTIONS_OPEN_MAX,
+  HALL_MOTION_BODY_MAX,
+  HALL_MOTION_DURATIONS,
+  HALL_MOTION_OPTIONS_MAX,
+  HALL_MOTION_OPTIONS_MIN,
+  HALL_MOTION_OPTION_MAX,
+  HALL_MOTION_TITLE_MAX,
   REQUEST_ACTS,
   REQUEST_BY_ID,
   SEED_KINDS,
@@ -53,13 +61,18 @@ import {
   boardArt,
   canDeleteHallBoardNote,
   cleanHallBoardNote,
+  cleanHallMotionBody,
+  cleanHallMotionOptions,
+  cleanHallMotionTitle,
   gameWeek,
   giantName,
   goalPlacesFrom,
   goalsFrom,
   hallGoalsOn,
+  hallMotionResultSummary,
   inWords,
   normalizeHallBoardNotes,
+  normalizeHallMotions,
   pickRequest,
   requestAsk,
   requestTarget,
@@ -68,7 +81,7 @@ import {
   setHallGoals,
   stageTended,
   tendsLeft,
-} from '../hall-goals.js?v=e69ad34d';
+} from '../hall-goals.js?v=4f7f2cff';
 
 export const HALL_GOALS_FEATURE_ID = 'hall-goals';
 const BOARD_CLASS = 'hall_request_board';
@@ -96,8 +109,12 @@ let last = '';
 let demo = null; // QA: the made-up server
 let testClient = null;
 let testNotesApi = null;
+let testMotionsApi = null;
 let boardNotesCache = new Map(); // group id -> { notes, max, maxChars, canPost }
+let boardMotionsCache = new Map(); // group id -> normalizeHallMotions(...)
 let demoBoardNotes = null; // solo ?halldemo= in-memory board notes
+let demoBoardMotions = null; // solo ?halldemo= in-memory board motions
+let activeBoardPanel = null; // currently mounted board modal hooks for live realtime refreshes
 let engineRef = null;
 
 function isGroupLead(engine, groupId) {
@@ -161,6 +178,158 @@ async function fetchBoardNotes(engine, groupId) {
   }
 }
 
+function demoMotionsStore() {
+  if (!demoBoardMotions) {
+    let nextId = 3;
+    const now = Date.now();
+    const rows = [
+      {
+        id: 1,
+        title: 'Adopt the Hall Bylaws?',
+        body: 'Formalize our shared cabinet rules and weekly event schedule in the Hall Library.',
+        options: ['Yes', 'No', 'Abstain'],
+        tallies: [3, 1, 0],
+        myVote: null,
+        status: 'open',
+        author: { id: 2, name: 'Mabbie Grendel' },
+        at: new Date(now - 3600e3 * 4).toISOString(),
+        closesAt: new Date(now + 3600e3 * 68).toISOString(),
+        closedAt: null,
+        closedBy: null,
+        canClose: true,
+        canDelete: true,
+      },
+      {
+        id: 2,
+        title: 'Weekly social night?',
+        body: 'Pick the best evening for our open house and garden watering party.',
+        options: ['Friday evening', 'Saturday afternoon', 'Sunday brunch'],
+        tallies: [5, 2, 1],
+        myVote: 0,
+        status: 'closed',
+        author: { id: 3, name: 'Tinker Pot' },
+        at: new Date(now - 86400e3 * 5).toISOString(),
+        closesAt: null,
+        closedAt: new Date(now - 86400e3 * 2).toISOString(),
+        closedBy: { id: 2, name: 'Mabbie Grendel' },
+        canClose: false,
+        canDelete: true,
+      },
+    ];
+    const snap = () => {
+      const ordered = [...rows].sort((a, b) => {
+        const ao = a.status === 'open' ? 0 : 1;
+        const bo = b.status === 'open' ? 0 : 1;
+        if (ao !== bo) return ao - bo;
+        return Date.parse(b.at) - Date.parse(a.at) || b.id - a.id;
+      });
+      const motions = ordered.map((m) => ({
+        ...m,
+        options: [...m.options],
+        tallies: [...m.tallies],
+        totalVotes: m.tallies.reduce((s, n) => s + n, 0),
+        author: { ...m.author },
+        closedBy: m.closedBy ? { ...m.closedBy } : null,
+      }));
+      return {
+        motions,
+        openCount: motions.filter((m) => m.status === 'open').length,
+        max: HALL_MOTIONS_MAX,
+        maxOpen: HALL_MOTIONS_OPEN_MAX,
+        maxTitleChars: HALL_MOTION_TITLE_MAX,
+        maxBodyChars: HALL_MOTION_BODY_MAX,
+        maxOptionChars: HALL_MOTION_OPTION_MAX,
+        maxOptions: HALL_MOTION_OPTIONS_MAX,
+        canPropose: true,
+      };
+    };
+    demoBoardMotions = {
+      async hallBoardMotions() { return snap(); },
+      async createHallBoardMotion(_gid, payload = {}) {
+        const title = cleanHallMotionTitle(payload?.title);
+        if (!title) throw new Error(HALL_GOALS_TEXT.motionsTitleError);
+        const options = cleanHallMotionOptions(payload?.options);
+        if (options.length < HALL_MOTION_OPTIONS_MIN || options.length > HALL_MOTION_OPTIONS_MAX) {
+          throw new Error(HALL_GOALS_TEXT.motionsOptionsError);
+        }
+        if (rows.length >= HALL_MOTIONS_MAX) throw new Error(HALL_GOALS_TEXT.motionsFull);
+        if (rows.filter((m) => m.status === 'open').length >= HALL_MOTIONS_OPEN_MAX) {
+          throw new Error(HALL_GOALS_TEXT.motionsOpenFull);
+        }
+        const hours = HALL_MOTION_DURATIONS.includes(Number(payload?.durationHours)) ? Number(payload.durationHours) : 0;
+        const t = Date.now();
+        const motion = {
+          id: nextId++,
+          title,
+          body: cleanHallMotionBody(payload?.body),
+          options,
+          tallies: options.map(() => 0),
+          myVote: null,
+          status: 'open',
+          author: { id: 1, name: 'You' },
+          at: new Date(t).toISOString(),
+          closesAt: hours > 0 ? new Date(t + hours * 3600e3).toISOString() : null,
+          closedAt: null,
+          closedBy: null,
+          canClose: true,
+          canDelete: true,
+        };
+        rows.unshift(motion);
+        return { motion, ...snap() };
+      },
+      async voteHallBoardMotion(_gid, motionId, choice) {
+        const m = rows.find((r) => r.id === Number(motionId));
+        if (!m || m.status !== 'open') throw new Error('Voting on that motion has already closed.');
+        const idx = Number(choice);
+        if (!Number.isInteger(idx) || idx < 0 || idx >= m.options.length) throw new Error('Pick one of the listed choices.');
+        if (m.myVote !== null && m.myVote !== idx && m.tallies[m.myVote] > 0) m.tallies[m.myVote] -= 1;
+        if (m.myVote !== idx) {
+          m.tallies[idx] = (m.tallies[idx] || 0) + 1;
+          m.myVote = idx;
+        }
+        return { motion: { ...m }, ...snap() };
+      },
+      async closeHallBoardMotion(_gid, motionId) {
+        const m = rows.find((r) => r.id === Number(motionId));
+        if (m && m.status === 'open') {
+          m.status = 'closed';
+          m.closedAt = new Date().toISOString();
+          m.closedBy = { id: 1, name: 'You' };
+          m.canClose = false;
+        }
+        return { motion: m ? { ...m } : null, ...snap() };
+      },
+      async deleteHallBoardMotion(_gid, motionId) {
+        const idx = rows.findIndex((r) => r.id === Number(motionId));
+        if (idx >= 0) rows.splice(idx, 1);
+        return { deleted: Number(motionId), ...snap() };
+      },
+    };
+  }
+  return demoBoardMotions;
+}
+
+function boardMotionsApi(engine) {
+  if (testMotionsApi) return testMotionsApi;
+  if (demo) return demoMotionsStore();
+  if (!mp(engine)) return null;
+  const acc = engine?.query?.('hallBooksAccount', engine);
+  return acc && typeof acc.hallBoardMotions === 'function' ? acc : null;
+}
+
+async function fetchBoardMotions(engine, groupId) {
+  const api = boardMotionsApi(engine);
+  if (!api || !groupId) return boardMotionsCache.get(groupId) || normalizeHallMotions({});
+  try {
+    const raw = await api.hallBoardMotions(groupId);
+    const norm = normalizeHallMotions(raw);
+    boardMotionsCache.set(groupId, norm);
+    return norm;
+  } catch {
+    return boardMotionsCache.get(groupId) || normalizeHallMotions({});
+  }
+}
+
 const mp = (engine) => engine?.mode === 'multiplayer';
 
 function myId(engine) {
@@ -202,6 +371,15 @@ function attach(engine) {
     c.on('msg:hall_goals', (msg) => heard(engine, msg)),
     c.on('msg:hall_goal_said', (msg) => said(engine, msg)),
     c.on('msg:hall_goal_reward', (msg) => reward(engine, msg)),
+    c.on('msg:hall_board_motions', (msg) => {
+      const gid = Number(msg?.group) || (pieces ? pieces.group : 0);
+      if (!gid) return;
+      fetchBoardMotions(engine, gid).then((fresh) => {
+        if (activeBoardPanel && activeBoardPanel.groupId === gid) {
+          activeBoardPanel.updateMotions(fresh);
+        }
+      });
+    }),
   ];
   syncAll(engine);
   return client;
@@ -537,6 +715,34 @@ const CSS = `
 .note-view .hall-board-form textarea { width: 100%; min-height: 3.4rem; resize: vertical; font: inherit; padding: var(--sp-2) var(--sp-3); border: 1px solid var(--c-gold-83); border-radius: var(--radius-sm); background: var(--surface-bright); color: var(--c-sand-33); box-sizing: border-box; }
 .note-view .hall-board-form-row { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); }
 .note-view .hall-board-count { font-size: var(--fs-xs, 12px); color: var(--c-gold-59); }
+.note-view .hall-board-tabs { display: flex; gap: var(--sp-2); border-bottom: 1px solid var(--c-gold-87b); margin: 0 0 var(--sp-4); padding-bottom: var(--sp-2); }
+.note-view .hall-board-tab { font: inherit; font-size: var(--fs-sm); border: 1px solid var(--c-gold-83); border-radius: var(--radius-sm); background: transparent; color: var(--c-sand-44b); padding: var(--sp-2) var(--sp-4); cursor: pointer; }
+.note-view .hall-board-tab.is-active { background: var(--surface-moss); border-color: var(--c-lime-77b); color: var(--c-sand-33); font-weight: 700; }
+.note-view .hall-motions-list { list-style: none; padding: 0; margin: var(--sp-2) 0 var(--sp-4); display: grid; gap: var(--sp-3); }
+.note-view .hall-motion-card { border: 1px solid var(--c-gold-87b); border-radius: var(--radius-sm); background: var(--surface-bright); padding: var(--sp-3) var(--sp-4); display: grid; gap: var(--sp-2); }
+.note-view .hall-motion-card.is-closed { background: var(--surface-card); }
+.note-view .hall-motion-title { margin: 0; font-size: var(--fs-base); color: var(--c-sand-33); font-weight: 700; overflow-wrap: anywhere; }
+.note-view .hall-motion-meta { font-size: var(--fs-xs, 12px); color: var(--c-gold-59); }
+.note-view .hall-motion-body { margin: 0; font-size: var(--fs-sm); color: var(--c-sand-44b); white-space: pre-wrap; overflow-wrap: anywhere; }
+.note-view .hall-motion-options { display: grid; gap: var(--sp-2); margin-top: var(--sp-1); }
+.note-view .hall-motion-opt { position: relative; overflow: hidden; display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); width: 100%; text-align: left; font: inherit; font-size: var(--fs-sm); border: 1px solid var(--c-gold-83); border-radius: var(--radius-sm); background: var(--surface-card); color: var(--c-sand-33); padding: var(--sp-2) var(--sp-3); cursor: pointer; box-sizing: border-box; }
+.note-view .hall-motion-opt.is-picked { border-color: var(--c-lime-77b); font-weight: 700; }
+.note-view .hall-motion-opt.is-readonly { cursor: default; }
+.note-view .hall-motion-opt.is-winner { border-color: var(--c-lime-77b); }
+.note-view .hall-motion-opt-fill { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--c-lime-77b) 24%, transparent); pointer-events: none; }
+.note-view .hall-motion-opt-label, .note-view .hall-motion-opt-tally { position: relative; z-index: 1; }
+.note-view .hall-motion-opt-tally { font-size: var(--fs-xs, 12px); color: var(--c-sand-44b); white-space: nowrap; }
+.note-view .hall-motion-pill { display: inline-block; margin-left: var(--sp-2); padding: 1px 6px; border-radius: var(--radius-pill, 999px); background: var(--surface-moss); font-size: var(--fs-2xs, 11px); font-weight: 700; color: var(--c-sand-33); }
+.note-view .hall-motion-result { display: inline-block; align-self: start; padding: 2px 8px; border-radius: var(--radius-sm); background: var(--surface-moss); border: 1px solid var(--c-lime-77b); font-size: var(--fs-xs, 12px); font-weight: 700; color: var(--c-sand-33); }
+.note-view .hall-motion-actions { display: flex; gap: var(--sp-2); justify-content: flex-end; margin-top: var(--sp-1); }
+.note-view .hall-motion-actions button { font: inherit; font-size: var(--fs-xs, 12px); border: 1px solid var(--c-gold-83); border-radius: var(--radius-sm); background: transparent; color: var(--c-sand-44b); padding: 2px 8px; cursor: pointer; }
+.note-view .hall-motion-form { display: grid; gap: var(--sp-2); margin: var(--sp-2) 0 var(--sp-4); padding: var(--sp-3) var(--sp-4); border: 1px solid var(--c-gold-87b); border-radius: var(--radius-sm); background: var(--surface-bright); }
+.note-view .hall-motion-form textarea { min-height: 3.2rem; }
+.note-view .hall-motion-form select { font: inherit; font-size: var(--fs-sm); padding: 0.35rem 0.5rem; border: 1px solid var(--c-gold-83); border-radius: var(--radius-sm); background: var(--surface-card); color: var(--c-sand-33); }
+.note-view .hall-motion-opt-row { display: flex; gap: var(--sp-2); align-items: center; }
+.note-view .hall-motion-opt-row input { flex: 1; }
+.note-view .hall-motion-opt-row button { font: inherit; font-size: var(--fs-xs, 12px); border: 1px solid var(--c-gold-83); border-radius: var(--radius-sm); background: transparent; color: var(--c-sand-44b); padding: 4px 8px; cursor: pointer; }
+.note-view .hall-motion-form-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); flex-wrap: wrap; margin-top: var(--sp-1); }
 `;
 
 function ensureStyle() {
@@ -666,36 +872,389 @@ function renderBoardNotesSection(engine, container, groupId, payload, statusEl) 
   }
 }
 
-/** The board: the week's ask (if active), its progress, who helped, Help, and Group Member Notes (#1357). */
-export function openBoard(engine) {
+function clearChildren(node) {
+  if (typeof node?.replaceChildren === 'function') node.replaceChildren();
+  else if (node?.children) node.children.length = 0;
+}
+
+function renderMotionOptionRow(motion, idx, { interactive, isWinner, onVote }) {
+  const count = motion.tallies[idx] || 0;
+  const pct = motion.totalVotes > 0 ? Math.round((100 * count) / motion.totalVotes) : 0;
+  const picked = motion.myVote === idx;
+  const tag = interactive ? 'button' : 'div';
+  const classes = ['hall-motion-opt'];
+  if (!interactive) classes.push('is-readonly');
+  if (picked) classes.push('is-picked');
+  if (isWinner) classes.push('is-winner');
+  const attrs = { className: classes.join(' ') };
+  if (interactive) {
+    attrs.type = 'button';
+    attrs['data-hall-motion-vote'] = `${motion.id}:${idx}`;
+    attrs['aria-pressed'] = picked ? 'true' : 'false';
+  } else {
+    attrs['data-hall-motion-tally'] = `${motion.id}:${idx}`;
+  }
+  const row = el(tag, attrs);
+  const fill = el('span', { className: 'hall-motion-opt-fill' });
+  fill.style.width = `${pct}%`;
+  row.appendChild(fill);
+  const labelWrap = el('span', { className: 'hall-motion-opt-label' });
+  labelWrap.appendChild(el('span', {}, motion.options[idx]));
+  if (picked) {
+    labelWrap.appendChild(el('span', { className: 'hall-motion-pill', 'data-hall-motion-my-vote': `${motion.id}:${idx}` }, HALL_GOALS_TEXT.motionsYourVote));
+  }
+  row.appendChild(labelWrap);
+  const tallyText = motion.totalVotes > 0
+    ? `${HALL_GOALS_TEXT.motionsVotesCount(count)} (${pct}%)`
+    : HALL_GOALS_TEXT.motionsVotesCount(count);
+  row.appendChild(el('span', { className: 'hall-motion-opt-tally' }, tallyText));
+  if (interactive && onVote) {
+    row.addEventListener('click', () => onVote(idx, row));
+  }
+  return row;
+}
+
+function renderBoardMotionsSection(engine, container, groupId, payload, statusEl, onUpdated) {
+  const data = normalizeHallMotions(payload);
+  clearChildren(container);
+  onUpdated?.(data);
+
+  const openList = data.motions.filter((m) => m.status === 'open');
+  const closedList = data.motions.filter((m) => m.status !== 'open');
+
+  // 1. Open Motions
+  container.appendChild(el('h3', { 'data-hall-motions-open-head': '' }, `${HALL_GOALS_TEXT.motionsOpenHeading} (${openList.length}/${data.maxOpen})`));
+  if (!openList.length) {
+    container.appendChild(el('div', { className: 'hall-goal-line', 'data-hall-motions-empty': '' }, HALL_GOALS_TEXT.motionsEmpty));
+  } else {
+    const ul = el('ul', { className: 'hall-motions-list', 'data-hall-motions-open': '' });
+    for (const m of openList) {
+      const li = el('li', { className: 'hall-motion-card', 'data-hall-motion': String(m.id), 'data-hall-motion-status': 'open' });
+      li.appendChild(el('div', { className: 'hall-motion-title' }, m.title));
+      const metaParts = [m.author?.name || 'Someone'];
+      const when = formatNoteDate(m.at);
+      if (when) metaParts.push(when);
+      if (m.closesAt) {
+        const msLeft = Date.parse(m.closesAt) - Date.now();
+        if (Number.isFinite(msLeft) && msLeft > 0) metaParts.push(HALL_GOALS_TEXT.motionsClosesIn(inWords(msLeft)));
+      }
+      metaParts.push(HALL_GOALS_TEXT.motionsVotesCount(m.totalVotes));
+      li.appendChild(el('div', { className: 'hall-motion-meta' }, metaParts.join(' · ')));
+      if (m.body) li.appendChild(el('p', { className: 'hall-motion-body' }, m.body));
+      const optsWrap = el('div', { className: 'hall-motion-options' });
+      for (let i = 0; i < m.options.length; i += 1) {
+        optsWrap.appendChild(renderMotionOptionRow(m, i, {
+          interactive: Boolean(boardMotionsApi(engine)),
+          isWinner: false,
+          onVote: async (choiceIdx, btn) => {
+            const api = boardMotionsApi(engine);
+            if (!api) return;
+            btn.disabled = true;
+            try {
+              const res = await api.voteHallBoardMotion(groupId, m.id, choiceIdx);
+              const next = normalizeHallMotions(res);
+              boardMotionsCache.set(groupId, next);
+              if (statusEl) statusEl.textContent = HALL_GOALS_TEXT.motionsVoted;
+              renderBoardMotionsSection(engine, container, groupId, next, statusEl, onUpdated);
+            } catch (err) {
+              btn.disabled = false;
+              if (statusEl) statusEl.textContent = err?.message || HALL_GOALS_TEXT.motionsFailed;
+            }
+          },
+        }));
+      }
+      li.appendChild(optsWrap);
+      if (m.canClose || m.canDelete) {
+        const actions = el('div', { className: 'hall-motion-actions' });
+        if (m.canClose) {
+          const closeBtn = el('button', { type: 'button', 'data-hall-motion-close': String(m.id) }, HALL_GOALS_TEXT.motionsCloseVote);
+          closeBtn.addEventListener('click', async () => {
+            const api = boardMotionsApi(engine);
+            if (!api) return;
+            closeBtn.disabled = true;
+            try {
+              const res = await api.closeHallBoardMotion(groupId, m.id);
+              const next = normalizeHallMotions(res);
+              boardMotionsCache.set(groupId, next);
+              if (statusEl) statusEl.textContent = HALL_GOALS_TEXT.motionsClosed;
+              renderBoardMotionsSection(engine, container, groupId, next, statusEl, onUpdated);
+            } catch (err) {
+              closeBtn.disabled = false;
+              if (statusEl) statusEl.textContent = err?.message || HALL_GOALS_TEXT.motionsFailed;
+            }
+          });
+          actions.appendChild(closeBtn);
+        }
+        if (m.canDelete) {
+          const delBtn = el('button', { type: 'button', 'data-hall-motion-del': String(m.id) }, HALL_GOALS_TEXT.motionsDelete);
+          delBtn.addEventListener('click', async () => {
+            const api = boardMotionsApi(engine);
+            if (!api) return;
+            delBtn.disabled = true;
+            try {
+              const res = await api.deleteHallBoardMotion(groupId, m.id);
+              const next = normalizeHallMotions(res);
+              boardMotionsCache.set(groupId, next);
+              if (statusEl) statusEl.textContent = HALL_GOALS_TEXT.motionsDeleted;
+              renderBoardMotionsSection(engine, container, groupId, next, statusEl, onUpdated);
+            } catch (err) {
+              delBtn.disabled = false;
+              if (statusEl) statusEl.textContent = err?.message || HALL_GOALS_TEXT.motionsFailed;
+            }
+          });
+          actions.appendChild(delBtn);
+        }
+        li.appendChild(actions);
+      }
+      ul.appendChild(li);
+    }
+    container.appendChild(ul);
+  }
+
+  // 2. Propose a Motion form
+  if (data.canPropose && boardMotionsApi(engine)) {
+    const totalFull = data.motions.length >= data.max;
+    const openFull = data.openCount >= data.maxOpen;
+    container.appendChild(el('h3', {}, HALL_GOALS_TEXT.motionsProposeHeading));
+    const form = el('form', { className: 'hall-motion-form', 'data-hall-motion-form': '' });
+    form.appendChild(el('label', {}, HALL_GOALS_TEXT.motionsTitleLabel));
+    const titleInput = el('input', {
+      type: 'text',
+      maxlength: String(data.maxTitleChars),
+      placeholder: HALL_GOALS_TEXT.motionsTitlePlaceholder,
+      'aria-label': HALL_GOALS_TEXT.motionsTitleLabel,
+      'data-hall-motion-title': '',
+    });
+    titleInput.value = '';
+    form.appendChild(titleInput);
+
+    form.appendChild(el('label', {}, HALL_GOALS_TEXT.motionsBodyLabel));
+    const bodyInput = el('textarea', {
+      maxlength: String(data.maxBodyChars),
+      placeholder: HALL_GOALS_TEXT.motionsBodyPlaceholder,
+      'aria-label': HALL_GOALS_TEXT.motionsBodyLabel,
+      'data-hall-motion-body': '',
+    });
+    bodyInput.value = '';
+    form.appendChild(bodyInput);
+
+    form.appendChild(el('label', {}, HALL_GOALS_TEXT.motionsOptionsLabel));
+    const optsBox = el('div', { className: 'hall-motion-options', 'data-hall-motion-options': '' });
+    const draftOptions = ['Yes', 'No'];
+    const addOptBtn = el('button', { type: 'button', 'data-hall-motion-add-opt': '' }, HALL_GOALS_TEXT.motionsAddOption);
+
+    const renderDraftOptions = () => {
+      clearChildren(optsBox);
+      draftOptions.forEach((val, idx) => {
+        const row = el('div', { className: 'hall-motion-opt-row' });
+        const inp = el('input', {
+          type: 'text',
+          maxlength: String(data.maxOptionChars),
+          placeholder: HALL_GOALS_TEXT.motionsOptionPlaceholder(idx + 1),
+          'aria-label': HALL_GOALS_TEXT.motionsOptionPlaceholder(idx + 1),
+          'data-hall-motion-opt-input': String(idx),
+        });
+        inp.value = val;
+        inp.addEventListener('input', () => { draftOptions[idx] = String(inp.value ?? ''); });
+        row.appendChild(inp);
+        if (draftOptions.length > HALL_MOTION_OPTIONS_MIN) {
+          const rem = el('button', { type: 'button', 'data-hall-motion-opt-remove': String(idx) }, HALL_GOALS_TEXT.motionsRemoveOption);
+          rem.addEventListener('click', () => {
+            draftOptions.splice(idx, 1);
+            renderDraftOptions();
+          });
+          row.appendChild(rem);
+        }
+        optsBox.appendChild(row);
+      });
+      addOptBtn.disabled = draftOptions.length >= data.maxOptions;
+    };
+    addOptBtn.addEventListener('click', () => {
+      if (draftOptions.length >= data.maxOptions) return;
+      draftOptions.push('');
+      renderDraftOptions();
+    });
+    renderDraftOptions();
+    form.appendChild(optsBox);
+
+    const foot = el('div', { className: 'hall-motion-form-foot' });
+    const leftControls = el('div', { className: 'hall-motion-opt-row' });
+    leftControls.appendChild(addOptBtn);
+    const durSelect = el('select', { 'aria-label': HALL_GOALS_TEXT.motionsDurationLabel, 'data-hall-motion-duration': '' });
+    for (const h of HALL_MOTION_DURATIONS) {
+      const opt = el('option', { value: String(h) }, HALL_GOALS_TEXT.motionsDurationOption(h));
+      durSelect.appendChild(opt);
+    }
+    durSelect.value = '0';
+    leftControls.appendChild(durSelect);
+    foot.appendChild(leftControls);
+
+    const submitBtn = el('button', { type: 'submit', className: 'is-primary', 'data-hall-motion-submit': '' }, HALL_GOALS_TEXT.motionsStartVote);
+    if (totalFull) markOff(submitBtn, HALL_GOALS_TEXT.motionsFull);
+    else if (openFull) markOff(submitBtn, HALL_GOALS_TEXT.motionsOpenFull);
+    foot.appendChild(submitBtn);
+    form.appendChild(foot);
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault?.();
+      if (totalFull || openFull) return;
+      // Sync live input values directly from rendered option rows (in case tests set .value without firing input).
+      const optInputs = [];
+      for (const row of optsBox.children || []) {
+        const inp = (row.children || []).find((n) => n?.tagName === 'INPUT' || n?.attrs?.['data-hall-motion-opt-input'] != null);
+        if (inp) optInputs.push(inp.value);
+      }
+      const title = cleanHallMotionTitle(titleInput.value);
+      if (!title) {
+        if (statusEl) statusEl.textContent = HALL_GOALS_TEXT.motionsTitleError;
+        return;
+      }
+      const options = cleanHallMotionOptions(optInputs.length ? optInputs : draftOptions);
+      if (options.length < HALL_MOTION_OPTIONS_MIN || options.length > data.maxOptions) {
+        if (statusEl) statusEl.textContent = HALL_GOALS_TEXT.motionsOptionsError;
+        return;
+      }
+      const api = boardMotionsApi(engine);
+      if (!api) return;
+      submitBtn.disabled = true;
+      try {
+        const res = await api.createHallBoardMotion(groupId, {
+          title,
+          body: cleanHallMotionBody(bodyInput.value),
+          options,
+          durationHours: Number(durSelect.value) || 0,
+        });
+        const next = normalizeHallMotions(res);
+        boardMotionsCache.set(groupId, next);
+        if (statusEl) statusEl.textContent = HALL_GOALS_TEXT.motionsCreated;
+        renderBoardMotionsSection(engine, container, groupId, next, statusEl, onUpdated);
+      } catch (err) {
+        submitBtn.disabled = false;
+        if (statusEl) statusEl.textContent = err?.message || HALL_GOALS_TEXT.motionsFailed;
+      }
+    });
+    container.appendChild(form);
+  }
+
+  // 3. Past Decisions
+  container.appendChild(el('h3', { 'data-hall-motions-past-head': '' }, `${HALL_GOALS_TEXT.motionsPastHeading} (${closedList.length})`));
+  if (!closedList.length) {
+    container.appendChild(el('div', { className: 'hall-goal-line', 'data-hall-motions-past-empty': '' }, HALL_GOALS_TEXT.motionsPastEmpty));
+  } else {
+    const ul = el('ul', { className: 'hall-motions-list', 'data-hall-motions-past': '' });
+    for (const m of closedList) {
+      const li = el('li', { className: 'hall-motion-card is-closed', 'data-hall-motion': String(m.id), 'data-hall-motion-status': 'closed' });
+      const summary = hallMotionResultSummary(m);
+      li.appendChild(el('div', { className: 'hall-motion-result', 'data-hall-motion-result': String(m.id) }, summary.text));
+      li.appendChild(el('div', { className: 'hall-motion-title' }, m.title));
+      const metaParts = [m.author?.name || 'Someone'];
+      const closedWhen = formatNoteDate(m.closedAt || m.closesAt);
+      if (closedWhen) metaParts.push(HALL_GOALS_TEXT.motionsClosedAt(closedWhen));
+      metaParts.push(HALL_GOALS_TEXT.motionsVotesCount(m.totalVotes));
+      li.appendChild(el('div', { className: 'hall-motion-meta' }, metaParts.join(' · ')));
+      if (m.body) li.appendChild(el('p', { className: 'hall-motion-body' }, m.body));
+      const winnerSet = new Set(summary.winners.map((w) => w.index));
+      const optsWrap = el('div', { className: 'hall-motion-options' });
+      for (let i = 0; i < m.options.length; i += 1) {
+        optsWrap.appendChild(renderMotionOptionRow(m, i, {
+          interactive: false,
+          isWinner: winnerSet.has(i),
+          onVote: null,
+        }));
+      }
+      li.appendChild(optsWrap);
+      if (m.canDelete) {
+        const actions = el('div', { className: 'hall-motion-actions' });
+        const delBtn = el('button', { type: 'button', 'data-hall-motion-del': String(m.id) }, HALL_GOALS_TEXT.motionsDelete);
+        delBtn.addEventListener('click', async () => {
+          const api = boardMotionsApi(engine);
+          if (!api) return;
+          delBtn.disabled = true;
+          try {
+            const res = await api.deleteHallBoardMotion(groupId, m.id);
+            const next = normalizeHallMotions(res);
+            boardMotionsCache.set(groupId, next);
+            if (statusEl) statusEl.textContent = HALL_GOALS_TEXT.motionsDeleted;
+            renderBoardMotionsSection(engine, container, groupId, next, statusEl, onUpdated);
+          } catch (err) {
+            delBtn.disabled = false;
+            if (statusEl) statusEl.textContent = err?.message || HALL_GOALS_TEXT.motionsFailed;
+          }
+        });
+        actions.appendChild(delBtn);
+        li.appendChild(actions);
+      }
+      ul.appendChild(li);
+    }
+    container.appendChild(ul);
+  }
+}
+
+/** The board: the week's ask (if active), Member Notes (#1357), and Motions & Votes (#1454). */
+export function openBoard(engine, initialTab = 'bulletin') {
   const g = pieces ? goals.get(pieces.group) : null;
   if (!g || typeof document === 'undefined') return false;
   const r = g.req;
+  const groupId = pieces.group;
   const title = r ? HALL_GOALS_TEXT.title(r.giant) : HALL_GOALS_TEXT.bulletinTitle;
   const c = card(r ? HALL_GOALS_TEXT.board : HALL_GOALS_TEXT.bulletinTitle, title);
   c.dataset.hallGoalBoard = r ? r.id : 'notes';
+
+  // #1454 (I521): 2-tab bar (Bulletin + Motions & Votes).
+  let activeTab = initialTab === 'votes' ? 'votes' : 'bulletin';
+  const tabsBar = el('div', { className: 'hall-board-tabs', role: 'tablist', 'data-hall-board-tabs': '' });
+  const bulletinTabBtn = el('button', { type: 'button', role: 'tab', className: 'hall-board-tab', 'data-hall-board-tab': 'bulletin' }, HALL_GOALS_TEXT.tabBulletin);
+  const votesTabBtn = el('button', { type: 'button', role: 'tab', className: 'hall-board-tab', 'data-hall-board-tab': 'votes' }, HALL_GOALS_TEXT.tabVotes);
+  tabsBar.appendChild(bulletinTabBtn);
+  tabsBar.appendChild(votesTabBtn);
+  c.appendChild(tabsBar);
+
+  const bulletinPanel = el('div', { role: 'tabpanel', 'data-hall-board-panel': 'bulletin' });
+  const votesPanel = el('div', { role: 'tabpanel', 'data-hall-board-panel': 'votes' });
+
+  const updateVotesTabLabel = (motionsData) => {
+    const n = motionsData?.openCount || 0;
+    votesTabBtn.textContent = n > 0 ? HALL_GOALS_TEXT.tabVotesOpen(n) : HALL_GOALS_TEXT.tabVotes;
+  };
+
+  const setTab = (next) => {
+    activeTab = next === 'votes' ? 'votes' : 'bulletin';
+    const isBulletin = activeTab === 'bulletin';
+    bulletinTabBtn.className = isBulletin ? 'hall-board-tab is-active' : 'hall-board-tab';
+    bulletinTabBtn.setAttribute('aria-selected', isBulletin ? 'true' : 'false');
+    votesTabBtn.className = !isBulletin ? 'hall-board-tab is-active' : 'hall-board-tab';
+    votesTabBtn.setAttribute('aria-selected', !isBulletin ? 'true' : 'false');
+    bulletinPanel.hidden = !isBulletin;
+    bulletinPanel.style.display = isBulletin ? '' : 'none';
+    votesPanel.hidden = isBulletin;
+    votesPanel.style.display = isBulletin ? 'none' : '';
+  };
+  bulletinTabBtn.addEventListener('click', () => setTab('bulletin'));
+  votesTabBtn.addEventListener('click', () => setTab('votes'));
+
+  // Tab 1: Bulletin (Giant's Request + Member Notes)
   if (r) {
     const head = el('div', { className: 'hall-goal-head' });
     head.appendChild(el('img', { src: `assets/sprites/giant-icons/icon_${r.giant}.webp`, alt: giantName(r.giant) }));
     head.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.ask(r.giant, requestAsk(r.def, r.target))));
-    c.appendChild(head);
-    bar(c, r.total, r.target);
-    c.appendChild(el('div', { className: 'hall-goal-line', 'data-hall-goal-progress': '' }, HALL_GOALS_TEXT.progress(r.total, r.target)));
+    bulletinPanel.appendChild(head);
+    bar(bulletinPanel, r.total, r.target);
+    bulletinPanel.appendChild(el('div', { className: 'hall-goal-line', 'data-hall-goal-progress': '' }, HALL_GOALS_TEXT.progress(r.total, r.target)));
     if (r.done) {
-      c.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.done(r.giant)));
-      c.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.doneReward));
+      bulletinPanel.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.done(r.giant)));
+      bulletinPanel.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.doneReward));
     } else {
-      if (r.def.act) c.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.actHow(requestAsk(r.def, r.target).replace(/ \d+ times?/, '').replace(/ \d+ /, ' '))));
-      c.appendChild(el('div', { className: 'hall-goal-line', 'data-hall-goal-reward': '' }, HALL_GOALS_TEXT.reward(r.giant)));
+      if (r.def.act) bulletinPanel.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.actHow(requestAsk(r.def, r.target).replace(/ \d+ times?/, '').replace(/ \d+ /, ' '))));
+      bulletinPanel.appendChild(el('div', { className: 'hall-goal-line', 'data-hall-goal-reward': '' }, HALL_GOALS_TEXT.reward(r.giant)));
     }
-    if (g.week.end) c.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.ends(inWords(g.week.end - Date.now()))));
-    c.appendChild(el('h3', {}, HALL_GOALS_TEXT.helpers));
+    if (g.week.end) bulletinPanel.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.ends(inWords(g.week.end - Date.now()))));
+    bulletinPanel.appendChild(el('h3', {}, HALL_GOALS_TEXT.helpers));
     if (r.by.length) {
       const ul = el('ul');
       for (const p of r.by) ul.appendChild(el('li', {}, `${p.name}: ${p.n}`));
-      c.appendChild(ul);
-    } else c.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.nobody));
-    c.appendChild(el('div', { className: 'hall-goal-line', 'data-hall-goal-fulfilled': '' }, HALL_GOALS_TEXT.fulfilled(g.fulfilled)));
+      bulletinPanel.appendChild(ul);
+    } else bulletinPanel.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.nobody));
+    bulletinPanel.appendChild(el('div', { className: 'hall-goal-line', 'data-hall-goal-fulfilled': '' }, HALL_GOALS_TEXT.fulfilled(g.fulfilled)));
     if (r.def.give && !r.done) {
       const have = demo ? 99 : countItem(engine.inv, r.def.give.cls);
       const form = el('form', { className: 'hall-goal-give' });
@@ -710,26 +1269,60 @@ export function openBoard(engine) {
         if (!have) return;
         if (give(engine, Number(input.value))) closeNoteView();
       });
-      c.appendChild(form);
+      bulletinPanel.appendChild(form);
     }
   } else {
-    c.appendChild(el('div', { className: 'hall-goal-line', 'data-hall-goal-none': '' }, HALL_GOALS_TEXT.noActiveRequest));
+    bulletinPanel.appendChild(el('div', { className: 'hall-goal-line', 'data-hall-goal-none': '' }, HALL_GOALS_TEXT.noActiveRequest));
   }
   // #1357: Member Notes community noticeboard section.
-  c.appendChild(el('hr', { className: 'hall-board-divider' }));
+  bulletinPanel.appendChild(el('hr', { className: 'hall-board-divider' }));
   const notesWrap = el('div', { 'data-hall-board-notes-wrap': '' });
   const statusEl = el('div', { className: 'note-reason', role: 'status', 'data-hall-board-status': '' });
-  const groupId = pieces.group;
   renderBoardNotesSection(engine, notesWrap, groupId, boardNotesCache.get(groupId) || normalizeHallBoardNotes({}), statusEl);
-  c.appendChild(notesWrap);
-  c.appendChild(statusEl);
+  bulletinPanel.appendChild(notesWrap);
+  bulletinPanel.appendChild(statusEl);
+  c.appendChild(bulletinPanel);
+
+  // Tab 2: Motions & Votes (#1454 / I521)
+  const motionsWrap = el('div', { 'data-hall-board-motions-wrap': '' });
+  const motionsStatusEl = el('div', { className: 'note-reason', role: 'status', 'data-hall-board-motions-status': '' });
+  const initialMotions = boardMotionsCache.get(groupId) || normalizeHallMotions({});
+  renderBoardMotionsSection(engine, motionsWrap, groupId, initialMotions, motionsStatusEl, updateVotesTabLabel);
+  votesPanel.appendChild(motionsWrap);
+  votesPanel.appendChild(motionsStatusEl);
+  c.appendChild(votesPanel);
+
+  setTab(activeTab);
+
+  const panelRef = {
+    groupId,
+    updateMotions(fresh) {
+      renderBoardMotionsSection(engine, motionsWrap, groupId, fresh, motionsStatusEl, updateVotesTabLabel);
+    },
+  };
+  activeBoardPanel = panelRef;
+
   if (boardNotesApi(engine)) {
     fetchBoardNotes(engine, groupId).then((fresh) => {
-      renderBoardNotesSection(engine, notesWrap, groupId, fresh, statusEl);
+      if (activeBoardPanel === panelRef) {
+        renderBoardNotesSection(engine, notesWrap, groupId, fresh, statusEl);
+      }
     });
   }
-  mountNoteView(c, { label: title });
-  last = `board:${r ? r.id : 'notes'}`;
+  if (boardMotionsApi(engine)) {
+    fetchBoardMotions(engine, groupId).then((fresh) => {
+      if (activeBoardPanel === panelRef) {
+        panelRef.updateMotions(fresh);
+      }
+    });
+  }
+  mountNoteView(c, {
+    label: title,
+    onClose: () => {
+      if (activeBoardPanel === panelRef) activeBoardPanel = null;
+    },
+  });
+  last = `board:${activeTab === 'votes' ? 'votes' : r ? r.id : 'notes'}`;
   publish(engine);
   return true;
 }
@@ -921,7 +1514,7 @@ function demoStart(engine) {
   demo = demoGoalsClient();
   attach(engine);
   const open = engine.param?.('hallgoalsopen');
-  if (open) setTimeout(() => (open === 'seed' ? openSeedInfo(engine) : openBoard(engine)), 900);
+  if (open) setTimeout(() => (open === 'seed' ? openSeedInfo(engine) : openBoard(engine, open === 'votes' ? 'votes' : 'bulletin')), 900);
 }
 
 /** The seed's card: its stage, what it still needs, who tended it. */
@@ -1061,8 +1654,11 @@ export const hallGoalsFeature = {
   _setNotesApi(api) {
     testNotesApi = api || null;
   },
+  _setMotionsApi(api) {
+    testMotionsApi = api || null;
+  },
   _state() {
-    return { goals, pieces: pieces ? { job: pieces.job, group: pieces.group, board: { x: pieces.board.x, y: pieces.board.y }, seed: pieces.seed ? { x: pieces.seed.x, y: pieces.seed.y } : null } : null, queue: new Map(queue), inflight: new Map(inflight), applied: [...applied], boardNotes: new Map(boardNotesCache), last };
+    return { goals, pieces: pieces ? { job: pieces.job, group: pieces.group, board: { x: pieces.board.x, y: pieces.board.y }, seed: pieces.seed ? { x: pieces.seed.x, y: pieces.seed.y } : null } : null, queue: new Map(queue), inflight: new Map(inflight), applied: [...applied], boardNotes: new Map(boardNotesCache), boardMotions: new Map(boardMotionsCache), last };
   },
   _give(engine, n) {
     return give(engine, n);
@@ -1088,8 +1684,12 @@ export const hallGoalsFeature = {
     demo = null;
     testClient = null;
     testNotesApi = null;
+    testMotionsApi = null;
     boardNotesCache = new Map();
+    boardMotionsCache = new Map();
     demoBoardNotes = null;
+    demoBoardMotions = null;
+    activeBoardPanel = null;
     setHallGoals(false);
   },
 };

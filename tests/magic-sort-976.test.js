@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { layoutPack, magicSort, normalizePrefs } from '../public/js/pack-slots.js?v=15dbf226';
+import { layoutPack, magicSort, normalizePrefs } from '../public/js/pack-slots.js?v=47306c63';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=222eac99';
 
 const OPTS = { catalog: ITEM_CATALOG, isTool: isToolItem, order: Object.keys(ITEM_CATALOG) };

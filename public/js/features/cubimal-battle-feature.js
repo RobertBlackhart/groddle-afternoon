@@ -29,7 +29,7 @@
  * cubiBattleWins, cubiBattleLevel (the last level a win left).
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=ca9d13b8';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=6d59d6aa';
 import { addItem, countItem, removeItem } from '../inventory.js?v=222eac99';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { copyForVerb, copyTag, setCopyTag, takeToolCopy } from '../tools.js?v=a93cc3f0';

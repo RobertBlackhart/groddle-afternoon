@@ -114,6 +114,8 @@ import { bagLabel, canRenameBag, cleanBagName, renamedTo } from './bag-names.js?
 
 /** PC.as:48 pack_slots; items/bag.js:1. */
 export const PACK_CAPACITY = 16;
+/** #1456 (I523): how many unwrapped Gift Boxes a vendor buy may overflow to the magic rock. */
+export const GIFT_BOX_ROCK_CAP = 10;
 
 /** An empty slot in a layout (report #786: the pack's and every bag's slots are fixed, items/bag.js 6). */
 const emptySlot = () => ({ kind: 'empty' });
@@ -352,6 +354,10 @@ export const PACK_COPY = Object.freeze({
   pickupMainPackFull: (why) => `${why}. Free a slot in your main pack bar.`,
   /** inc_stores.js:179-181. */
   buyPartial: (n) => ` And ${n} didn't fit in your inventory, so you weren't charged for them.`,
+  /** #1456 (I523): buying unwrapped Gift Boxes when the 16-slot main pack bar is full. */
+  giftBoxToRockHint: 'Your main pack bar is full. Extra Gift Boxes will wait with your magic rock until you free a main pack slot.',
+  giftBoxRockFull: (cap = GIFT_BOX_ROCK_CAP) => `Your magic rock is already holding ${cap} Gift Boxes for you. Free a main pack slot first.`,
+  giftBoxBoughtToRock: (n) => (n === 1 ? ' It went to your magic rock until you free a main pack slot.' : ` ${n} went to your magic rock until you free main pack slots.`),
   /** inc_rewards.js:80-84 rewards_store. */
   rockHolding: (name, many) => `Your magic rock is holding ${name} for you. Make room in your pack to hold ${many ? 'them' : 'it'}.`,
   /**
@@ -416,6 +422,9 @@ export function packFullMessage(inv, prefs, cls, opts = {}, kind = 'buy') {
   const c = String(cls || '');
   if (!mainPackOnly(c)) return fallback;
   const layout = layoutPack(inv, prefs, opts);
+  if (kind === 'buy' && c === 'bag_gift_box' && (layout.rock?.bag_gift_box || 0) >= GIFT_BOX_ROCK_CAP) {
+    return PACK_COPY.giftBoxRockFull(GIFT_BOX_ROCK_CAP);
+  }
   const bagHasRoom = Object.values(layout.bags || {}).some((b) => b.used < b.capacity);
   if (layout.free > 0 || !bagHasRoom) return fallback;
   const why = mainPackOnlyReason(c);
@@ -1060,6 +1069,20 @@ export function roomFor(inv, prefs, cls, want = 1, opts = {}) {
     else hi = mid;
   }
   return lo;
+}
+
+/**
+ * #1456 (I523): how many of `want` units of a class a vendor buy may overflow to the magic rock.
+ * Only unwrapped Gift Boxes (`bag_gift_box`) are allowed to overflow at a vendor, up to
+ * GIFT_BOX_ROCK_CAP held by the magic rock.
+ */
+export function vendorRockAllowance(inv, prefs, cls, want = 1, opts = {}) {
+  const c = String(cls || '');
+  const n = Math.max(0, Math.floor(Number(want) || 0));
+  if (c !== 'bag_gift_box' || n <= 0) return 0;
+  const layout = layoutPack(inv, prefs, opts);
+  const inRock = Math.max(0, Math.floor(Number(layout.rock?.bag_gift_box) || 0));
+  return Math.min(n, Math.max(0, GIFT_BOX_ROCK_CAP - inRock));
 }
 
 /**

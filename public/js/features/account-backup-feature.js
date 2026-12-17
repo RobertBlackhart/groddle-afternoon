@@ -35,7 +35,7 @@
  * QA: /play/ on groddle.localhost, Menu, Account; /play/online/, Menu, Sign out.
  */
 
-import { createMinnAccount } from '../minn-account.js?v=5878e9e3';
+import { createMinnAccount } from '../minn-account.js?v=da5d5dd0';
 import { mountAccountForms, mountAccountSettings, mountPresenceSetting } from '../account-forms.js?v=683e1475';
 import { createBrowserSaveStore, freezeSoloSaves, restoreSoloSave, saveStore, savedAtOf, soloSaveSnapshot, thawSoloSaves } from '../save-store.js?v=a4851e66';
 import { formatGameDayLabel } from '../game-day.js?v=1da69ef4';

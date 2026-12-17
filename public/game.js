@@ -9,10 +9,10 @@ import './js/qa-roofs.js?v=aa6d02e6';
 // Treehouse QA (solo): ?qa=treehouse and its kin fill in a home and no quest offer (js/qa-treehouse.js).
 import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=e3156d74';
+import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=3702facd';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=ffd6ee66';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=0f3aaf0e';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=ffb85603';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=93a33470';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=f5568675';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=9bf2e6cc';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -583,7 +583,7 @@ import { stockUseVerb } from './js/stock-use.js?v=8fd04b0e';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=f41256c5';
 import { COLLECTION_TROPHIES, HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
 import { BAG_NOT_FOUND, noteBagAction } from './js/bag-trail.js?v=fe9c0e14';
-import { PACK_COPY, bagLineLabel, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, slotFitHtml, unitRankAt } from './js/pack-slots.js?v=15dbf226';
+import { PACK_COPY, bagLineLabel, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, slotFitHtml, unitRankAt } from './js/pack-slots.js?v=47306c63';
 import { fillNewDayRecap } from './js/new-day-recap-view.js?v=540e959d';
 import { beginDrag, currentDrag, endDrag, endTouchLifts, installDropRegistry, packStackOf, registerDropTarget, touchLift } from './js/drop-targets.js?v=1d3855c2';
 import { FLOAT_TEXT_Z, SPEECH_BUBBLE_Z } from './js/fx-z.js?v=913488da';
@@ -607,8 +607,8 @@ import {
   placeWholeStack,
   setDownStack,
   takeDroppedRecord,
-} from './js/world-items.js?v=d85e91b5';
-import { ownRowToSharedFloor, packToSharedFloor } from './js/home-floor-share.js?v=90e6766f';
+} from './js/world-items.js?v=445a49b5';
+import { ownRowToSharedFloor, packToSharedFloor } from './js/home-floor-share.js?v=af855b67';
 import {
   createPlayerSave,
   inspectPlayerSave,
@@ -646,7 +646,7 @@ import { houseLabel, shownHouse } from './js/home-house.js?v=62a06dcb';
 import { houseThumb } from './js/ui/house-picker.js?v=abdc7b26';
 import { towerThumb } from './js/apartment-tower-look.js?v=c8afc30c';
 import { firstPlaceCard, runHomePlaceKey } from './js/ui/home-places-keys.js?v=2291a1c1';
-import { placeDoorMarkup } from './js/neighbours-mp.js?v=3a10fb91';
+import { placeDoorMarkup } from './js/neighbours-mp.js?v=c327c984';
 import { pcLabel, setPcLabelSource } from './js/pc-label.js?v=d54da634';
 import {
   MAIL_COMPANIONS,
@@ -751,7 +751,7 @@ import {
   pluralizeItem,
 } from './js/making.js?v=64e93903';
 import { loadMakeCanMakeOnly, loadMakeShowUnknown, saveMakeCanMakeOnly, saveMakeShowUnknown } from './js/make-filter-pref.js?v=ee5a0290';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=1e4d0ffe';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=7aa03d0b';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=a99b248e';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=b8dc63c0';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
@@ -827,7 +827,7 @@ import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=ea
 import { startClimbLab } from './js/climb-lab-boot.js?v=b9014b17';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
-import { bootHouseFile } from './js/house-file-loader.js?v=7b4690b3';
+import { bootHouseFile } from './js/house-file-loader.js?v=acd790fc';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -850,7 +850,7 @@ import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
 import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=c26d6a95';
 import { tripStartSpot } from './js/trip-save.js?v=b3934043';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=de13fe0c';
-import { hallDemo } from './js/hall-demo.js?v=f5b2b1ec';
+import { hallDemo } from './js/hall-demo.js?v=7be7b57d';
 import {
   buildStreetView,
   glitchLayerMatrix,
@@ -999,10 +999,10 @@ import {
   planSignpostTravel,
 } from './js/travel.js?v=7fd6e363';
 import { facingScaleX, facingFromVelocity } from './js/avatar.js?v=c4da73ea';
-import { turnedSeat } from './js/sit-lie.js?v=a1cd7e0a';
+import { turnedSeat } from './js/sit-lie.js?v=f09cafb2';
 import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, DEMAND_SHEETS, IDLE_SHEETS, POSE_STATES, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, animForState, avatarAnimState, createIdleClock, crowdScaleX, idleSheetFor, poseSheetFor, STAND_ANIM } from './js/avatar-anims.js?v=ac225e19';
 import { followFloorY, hasFloorLineAt, landingSurface, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=141122f4';
-import { FLOOR_DEPTH_BANDS, INTERIOR, PLAT_DEPTH, floorBandOfY, isFloorBandStack, isFloorDepthBag } from './js/home-decor.js?v=6653e520';
+import { FLOOR_DEPTH_BANDS, INTERIOR, PLAT_DEPTH, floorBandOfY, isFloorBandStack, isFloorDepthBag } from './js/home-decor.js?v=2024134c';
 import { floatsWhereDropped } from './js/item-floats-data.js?v=9e0726de';
 import { holdCloseToFloor } from './js/slope-walk.js?v=719a3200';
 import { JUMP_SPEED, MAX_TICK_FRAMES, WALK_MAX, avatarGround, frameSteps, stepAvatar, steerBody, streetPhysicsExtras } from './js/avatar-step.js?v=1e864828';
@@ -1298,10 +1298,10 @@ import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelea
 import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=f5b98430';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=dd527830';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
-import { createItemInfoWindow } from './js/ui/item-info-window.js?v=137431c7';
-import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=e3b8ebd5';
+import { createItemInfoWindow } from './js/ui/item-info-window.js?v=26c0e5b2';
+import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=6c2861f1';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=879344c8';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=28944f40';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=2aaad819';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1317,7 +1317,7 @@ import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-key
 import { createKeyTrail, streetPressTakesFocus } from './js/key-trail.js?v=09255be6';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=af0b2215';
 import { renderDressingRoom } from './js/ui/dressing-room.js?v=ba20018f';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=0208f529';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=61081c0c';
 import * as textureUrls from './js/textures.js?v=06e21c1e';
 import { forgetTexture, frameTexture, isFailed, isLoaded, loadKeptTexture, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=06e21c1e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=950c8816';
@@ -1338,7 +1338,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=72c5c74e';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=c790f40a';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -38716,10 +38716,14 @@ function renderVendorList() {
     const have = isBuy ? countItem(inv, vendorSelected) : quote.have;
     // A counted row (the rare vendor's 99 Imitation Grichmas Yetis, js/rare-stock.js): how many are left.
     const stock = isBuy ? features.query('vendorStock', vendorSelected, engine) : null;
+    const fitRoom = isBuy ? features.query('packRoom', vendorSelected, VENDOR_MAX_BUY, engine) : null;
+    const rockRoom = isBuy ? (Number(features.query('packVendorRockRoom', vendorSelected, VENDOR_MAX_BUY, engine)) || 0) : 0;
+    const buyRoom = fitRoom == null ? null : fitRoom + rockRoom;
     const maxQ = isBuy
-      ? Math.max(1, Math.min(stock ? stock.left : Infinity, vendorBuyMax(unit, pc.currants, features.query('packRoom', vendorSelected, VENDOR_MAX_BUY, engine))))
+      ? Math.max(1, Math.min(stock ? stock.left : Infinity, vendorBuyMax(unit, pc.currants, buyRoom)))
       : Math.max(1, quote.maxQty ?? have);
     vendorQty = Math.max(1, Math.min(vendorQty, maxQ));
+    const rockHint = isBuy && fitRoom != null && rockRoom > 0;
     // #1027: the pack slots a buy of n fills (said on the Buy button when more than one).
     const buySlots = (n) => (isBuy ? Number(features.query('packSlotsFilled', vendorSelected, Math.min(n, maxQ), engine)) || 0 : 0);
     // G803: online, Find auctions for what the vendor sells (StoreBuyUI.as 166-187; features/auctions-feature.js).
@@ -38742,7 +38746,8 @@ function renderVendorList() {
             ? `Costs ${priceText(unit)} each. You have ${priceText(pc.currants)}.`
             : vendorSellLine(quote)
         }</p>${slotFit ? `
-        <p class="vendor-slot-fit">${slotFit}</p>` : ''}
+        <p class="vendor-slot-fit">${slotFit}</p>` : ''}${rockHint ? `
+        <p class="vendor-slot-fit vendor-rock-hint"${vendorQty > fitRoom ? '' : ' hidden'}>${PACK_COPY.giftBoxToRockHint}</p>` : ''}
         <div class="qty-row"${maxQ > 1 ? '' : ' data-count-single'}>
           <button type="button" class="count-pop-dec" data-vq="-">−</button>
           <input type="text" class="count-pop-num" value="${vendorQty}" data-vq-val inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="How many" />
@@ -38794,6 +38799,8 @@ function renderVendorList() {
         vendorQty = n;
         const go = detail.querySelector('[data-v-go]');
         if (go) go.textContent = vendorGoLabel(isBuy, n, unit, buySlots(n));
+        const hint = detail.querySelector('.vendor-rock-hint');
+        if (hint) hint.hidden = !(rockHint && n > fitRoom);
       },
       confirm: (n) => {
         vendorQty = Math.max(1, Math.min(maxQ, n));
@@ -38847,13 +38854,18 @@ function renderVendorList() {
     detail.querySelector('[data-v-go]')?.addEventListener('click', async () => {
       if (vendorStockAsking) return;
       // G152 (inc_stores.js:168-196): buy only what fits; none fitting is refused, the rest isn't charged.
+      // #1456 (I523): unwrapped Gift Boxes may overflow to the magic rock up to GIFT_BOX_ROCK_CAP.
       const fit = isBuy ? features.query('packRoom', vendorSelected, vendorQty, engine) : null;
-      const want = fit != null && fit < vendorQty ? fit : vendorQty;
+      const rockAllow = isBuy && fit != null && fit < vendorQty
+        ? (Number(features.query('packVendorRockRoom', vendorSelected, vendorQty - fit, engine)) || 0)
+        : 0;
+      const totalFit = fit == null ? null : fit + rockAllow;
+      const want = totalFit != null && totalFit < vendorQty ? totalFit : vendorQty;
       let r = null;
       // A counted row (js/rare-stock.js: 99 Imitation Grichmas Yetis, online the world's count): the
       // count says yes first and only what it gave is bought (inc_stores.js getStoreItems 520-541).
       // One you can't afford or fit is refused below as any buy is, without asking.
-      if (isBuy && fit !== 0 && isRareStock(vendorSelected) && unit * want <= (pc.currants || 0)) {
+      if (isBuy && totalFit !== 0 && isRareStock(vendorSelected) && unit * want <= (pc.currants || 0)) {
         const cls = vendorSelected;
         const offers = activeVendor.offers;
         vendorStockAsking = true;
@@ -38883,13 +38895,17 @@ function renderVendorList() {
         }
       }
       if (!r) {
-        r = isBuy && fit === 0
+        r = isBuy && totalFit === 0
           ? { ok: false, reason: 'pack_full', msgs: [features.query('packFullMessage', vendorSelected, 'buy', engine) || PACK_COPY.buyNone] }
           : isBuy
             ? vendorBuy(pc, inv, activeVendor.offers, vendorSelected, want)
             : sellToVendor(vendorSelected, vendorQty);
       }
-      if (isBuy && r.ok && fit != null && fit < vendorQty) r.msgs[0] += PACK_COPY.buyPartial(vendorQty - fit);
+      if (isBuy && r.ok) {
+        const toRock = fit != null ? Math.max(0, (r.qty || want) - fit) : 0;
+        if (toRock > 0) r.msgs[0] += PACK_COPY.giftBoxBoughtToRock(toRock);
+        if (totalFit != null && totalFit < vendorQty) r.msgs[0] += PACK_COPY.buyPartial(vendorQty - totalFit);
+      }
       // G862 (#420): on a phone the toast waits behind the side sheet (js/notify-view.js noRoomBeside) until
       // the shop closes, so a refusal is said in the count pop too, until the count or the item changes.
       vendorRefusal = r.ok ? null : { tsid: vendorSelected, tab: vendorTab, text: String(r.msgs[0] || '') };

@@ -28,7 +28,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deletableChannel, deleteConfirmRows, lineLidOf, mayDelete } from '../public/js/chat-delete.js?v=6263fc0c';
-import { createMinnAccount } from '../public/js/minn-account.js?v=5878e9e3';
+import { createMinnAccount } from '../public/js/minn-account.js?v=da5d5dd0';
 import { bootDataFrom } from '../public/js/online-boot.js?v=75b35bd7';
 import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=38d9df83';
 import { createNotifier } from '../public/js/notify.js?v=a77b2188';

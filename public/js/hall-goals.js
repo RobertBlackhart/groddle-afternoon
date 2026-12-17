@@ -386,6 +386,44 @@ export const HALL_GOALS_TEXT = Object.freeze({
   notesEmptyError: 'Write a short note before posting it.',
   notesFailed: "Couldn't reach the bulletin board right now. Try again in a moment.",
   notesCount: (n, max) => `${n} of ${max} notes`,
+  // #1454 (I521): Group Hall Governance & General Member Voting on the Bulletin Board.
+  tabBulletin: 'Bulletin',
+  tabVotes: 'Motions & Votes',
+  tabVotesOpen: (n) => `Motions & Votes (${n})`,
+  motionsOpenHeading: 'Open Motions',
+  motionsPastHeading: 'Past Decisions',
+  motionsEmpty: 'No open votes right now. Propose a motion below so your group can decide together.',
+  motionsPastEmpty: 'No closed votes yet.',
+  motionsProposeHeading: 'Propose a Motion',
+  motionsTitleLabel: 'Motion title',
+  motionsTitlePlaceholder: 'What should the group decide?',
+  motionsBodyLabel: 'Details (optional)',
+  motionsBodyPlaceholder: 'Add context or background for members...',
+  motionsOptionsLabel: 'Choices (2 to 5)',
+  motionsOptionPlaceholder: (n) => `Choice ${n}`,
+  motionsAddOption: '+ Add option',
+  motionsRemoveOption: 'Remove',
+  motionsDurationLabel: 'Deadline',
+  motionsDurationOption: (h) => ({ 0: 'No deadline', 24: '24 hours', 72: '3 days', 168: '7 days', 336: '14 days' })[Number(h)] || 'No deadline',
+  motionsStartVote: 'Start vote',
+  motionsCloseVote: 'Close vote',
+  motionsDelete: 'Delete',
+  motionsCreated: 'Motion posted for group voting.',
+  motionsVoted: 'Your vote has been recorded.',
+  motionsClosed: 'Vote closed and moved to Past Decisions.',
+  motionsDeleted: 'Motion removed from the board.',
+  motionsTitleError: 'Give your motion a short title before starting a vote.',
+  motionsOptionsError: 'Provide between 2 and 5 distinct choices.',
+  motionsFull: 'This hall already has 20 motions on the board. Delete an older motion first.',
+  motionsOpenFull: 'This hall already has 5 open votes. Close an open vote before starting another.',
+  motionsFailed: "Couldn't reach hall motions right now. Try again in a moment.",
+  motionsYourVote: 'Your vote',
+  motionsVotesCount: (n) => `${Number(n) || 0} ${Number(n) === 1 ? 'vote' : 'votes'}`,
+  motionsClosesIn: (when) => `Closes ${when}`,
+  motionsClosedAt: (when) => `Closed ${when}`,
+  motionsNoVotes: 'Closed with no votes',
+  motionsPassed: (label, n) => `Passed: ${label} (${Number(n) || 0} ${Number(n) === 1 ? 'vote' : 'votes'})`,
+  motionsTie: (labels, n) => `Tie: ${Array.isArray(labels) ? labels.join(', ') : String(labels || '')} (${Number(n) || 0} ${Number(n) === 1 ? 'vote' : 'votes'} each)`,
 });
 
 /** #1357: limits and pure helpers for Member Notes on the Group Hall Bulletin Board. */
@@ -439,6 +477,147 @@ export function canDeleteHallBoardNote(note, meId, lead = false) {
   if (lead === true) return true;
   const me = Math.floor(Number(meId) || 0);
   return me > 0 && Math.floor(Number(note.author?.id) || 0) === me;
+}
+
+/** #1454 (I521): limits and pure helpers for Group Hall Motions & Votes on the Bulletin Board. */
+export const HALL_MOTIONS_MAX = 20;
+export const HALL_MOTIONS_OPEN_MAX = 5;
+export const HALL_MOTION_TITLE_MAX = 120;
+export const HALL_MOTION_BODY_MAX = 500;
+export const HALL_MOTION_OPTION_MAX = 80;
+export const HALL_MOTION_OPTIONS_MIN = 2;
+export const HALL_MOTION_OPTIONS_MAX = 5;
+export const HALL_MOTION_DURATIONS = Object.freeze([0, 24, 72, 168, 336]);
+
+function cleanSingleLine(raw, maxChars) {
+  const s = String(raw ?? '')
+    .replace(/[<>]/g, '')
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return Array.from(s).slice(0, maxChars).join('').trim();
+}
+
+/** PURE: clean a motion title (single line, stripped, capped at HALL_MOTION_TITLE_MAX). */
+export function cleanHallMotionTitle(raw) {
+  return cleanSingleLine(raw, HALL_MOTION_TITLE_MAX);
+}
+
+/** PURE: clean a motion details body (multiline, stripped, capped at HALL_MOTION_BODY_MAX). */
+export function cleanHallMotionBody(raw) {
+  const s = String(raw ?? '')
+    .replace(/[<>]/g, '')
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, ' ')
+    .replace(/\r\n?/g, '\n')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  return Array.from(s).slice(0, HALL_MOTION_BODY_MAX).join('').trim();
+}
+
+/** PURE: clean ballot options (strip, drop blanks, case-insensitively deduplicate preserving order, cap at 5). */
+export function cleanHallMotionOptions(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  const seen = new Set();
+  for (const item of raw) {
+    const clean = cleanSingleLine(item, HALL_MOTION_OPTION_MAX);
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(clean);
+    if (out.length >= HALL_MOTION_OPTIONS_MAX) break;
+  }
+  return out;
+}
+
+/** PURE: normalize a site or demo hall-motions payload. */
+export function normalizeHallMotions(data = {}, now = Date.now()) {
+  const raw = Array.isArray(data?.motions) ? data.motions : Array.isArray(data) ? data : [];
+  const motions = raw
+    .map((m) => {
+      const id = Math.floor(Number(m?.id) || 0);
+      const title = cleanHallMotionTitle(m?.title);
+      const options = cleanHallMotionOptions(m?.options);
+      if (!(id > 0) || !title || options.length < HALL_MOTION_OPTIONS_MIN) return null;
+      const body = cleanHallMotionBody(m?.body);
+      const tallies = options.map((_, i) => Math.max(0, Math.floor(Number(m?.tallies?.[i]) || 0)));
+      const totalVotes = tallies.reduce((sum, n) => sum + n, 0);
+      const rawVote = m?.myVote;
+      const parsedVote = rawVote !== null && rawVote !== undefined && rawVote !== '' ? Number(rawVote) : NaN;
+      const myVote = Number.isInteger(parsedVote) && parsedVote >= 0 && parsedVote < options.length ? parsedVote : null;
+      const closesAt = m?.closesAt ? String(m.closesAt) : null;
+      const closesMs = closesAt ? Date.parse(closesAt) : NaN;
+      const isOpen = m?.status === 'open' && (!Number.isFinite(closesMs) || closesMs > now);
+      const closedAt = m?.closedAt ? String(m.closedAt) : !isOpen && closesAt ? closesAt : null;
+      const aid = Math.floor(Number(m?.author?.id) || 0);
+      const author = { id: aid, name: String(m?.author?.name || 'Someone').slice(0, 40) };
+      const cbid = Math.floor(Number(m?.closedBy?.id) || 0);
+      const closedBy = cbid > 0 ? { id: cbid, name: String(m?.closedBy?.name || 'Someone').slice(0, 40) } : null;
+      return {
+        id,
+        title,
+        body,
+        options,
+        tallies,
+        totalVotes,
+        myVote,
+        status: isOpen ? 'open' : 'closed',
+        author,
+        at: String(m?.at || ''),
+        closesAt,
+        closedAt,
+        closedBy,
+        canClose: isOpen && m?.canClose === true,
+        canDelete: m?.canDelete === true,
+      };
+    })
+    .filter(Boolean)
+    .slice(0, HALL_MOTIONS_MAX);
+  const openCount = motions.filter((m) => m.status === 'open').length;
+  return {
+    motions,
+    openCount,
+    max: Math.max(1, Math.floor(Number(data?.max) || HALL_MOTIONS_MAX)),
+    maxOpen: Math.max(1, Math.floor(Number(data?.maxOpen) || HALL_MOTIONS_OPEN_MAX)),
+    maxTitleChars: Math.max(1, Math.floor(Number(data?.maxTitleChars) || HALL_MOTION_TITLE_MAX)),
+    maxBodyChars: Math.max(1, Math.floor(Number(data?.maxBodyChars) || HALL_MOTION_BODY_MAX)),
+    maxOptionChars: Math.max(1, Math.floor(Number(data?.maxOptionChars) || HALL_MOTION_OPTION_MAX)),
+    maxOptions: Math.max(HALL_MOTION_OPTIONS_MIN, Math.floor(Number(data?.maxOptions) || HALL_MOTION_OPTIONS_MAX)),
+    canPropose: data?.canPropose !== false,
+  };
+}
+
+/** PURE: compute the outcome summary for a motion (winner, tie, or no votes). */
+export function hallMotionResultSummary(motion) {
+  const options = Array.isArray(motion?.options) ? motion.options : [];
+  const tallies = options.map((_, i) => Math.max(0, Math.floor(Number(motion?.tallies?.[i]) || 0)));
+  const totalVotes = tallies.reduce((sum, n) => sum + n, 0);
+  const topVotes = tallies.reduce((max, n) => (n > max ? n : max), 0);
+  if (totalVotes <= 0 || topVotes <= 0) {
+    return { kind: 'none', winners: [], topVotes: 0, totalVotes: 0, text: HALL_GOALS_TEXT.motionsNoVotes };
+  }
+  const winners = [];
+  for (let i = 0; i < options.length; i += 1) {
+    if (tallies[i] === topVotes) winners.push({ index: i, label: options[i], votes: topVotes });
+  }
+  if (winners.length === 1) {
+    return {
+      kind: 'winner',
+      winners,
+      topVotes,
+      totalVotes,
+      text: HALL_GOALS_TEXT.motionsPassed(winners[0].label, topVotes),
+    };
+  }
+  return {
+    kind: 'tie',
+    winners,
+    topVotes,
+    totalVotes,
+    text: HALL_GOALS_TEXT.motionsTie(winners.map((w) => w.label), topVotes),
+  };
 }
 
 const stageWord = (stage) => ({ 1: 'a little sprout', 2: 'a sapling', 3: 'a young tree', 4: 'ready to harvest' })[stage] || 'planted';

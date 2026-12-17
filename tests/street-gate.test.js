@@ -16,8 +16,8 @@ import { streetIdsData } from '../tools/build-realtime-street-ids.mjs';
 import { PRIVATE_STREETS } from '../public/js/private-streets.js?v=e0a38930';
 import { ROOM_STREETS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { createRealtimeClient } from '../public/js/realtime-client.js?v=9d06ea00';
-import { streetRefused } from '../public/js/features/realtime-feature.js?v=e178b668';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=5a72f2e2';
+import { streetRefused } from '../public/js/features/realtime-feature.js?v=775d124c';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=3668616d';
 import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=2b1db9f5';
 import { STREET_INDEX } from '../public/js/street-loader.js?v=058d1dc0';
 

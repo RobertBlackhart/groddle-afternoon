@@ -145,9 +145,10 @@ import {
   unitOrder,
   unitPlaces,
   unitRankAt,
-} from '../pack-slots.js?v=15dbf226';
+  vendorRockAllowance,
+} from '../pack-slots.js?v=47306c63';
 import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=a93cc3f0';
-import { createMinnAccount } from '../minn-account.js?v=5878e9e3';
+import { createMinnAccount } from '../minn-account.js?v=da5d5dd0';
 import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=fb70e3f8';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { BAG_PACKING_FIXED, bagPacking, parseBagPacking } from '../bag-packing.js?v=96fcfb56';
@@ -1092,6 +1093,11 @@ export const bagsFeature = {
 
   packRoom(classTsid, count, engine) {
     return roomFor(engine?.inv || {}, slice.prefs, String(classTsid || ''), count, opts());
+  },
+
+  /** #1456 (I523): overflow room with the magic rock for a vendor buy (unwrapped Gift Boxes only). */
+  packVendorRockRoom(classTsid, count, engine) {
+    return vendorRockAllowance(engine?.inv || {}, slice.prefs, String(classTsid || ''), count, opts());
   },
 
   packFullMessage(classTsid, kind = 'buy', engine) {

@@ -13,8 +13,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { VENDOR_MAX_BUY, vendorBuyMax } from '../public/js/vendor.js?v=e8bd13cf';
-import { roomFor, slotsFilled, stackMaxOf } from '../public/js/pack-slots.js?v=15dbf226';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=e48c64fb';
+import { roomFor, slotsFilled, stackMaxOf } from '../public/js/pack-slots.js?v=47306c63';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=bb1ae696';
 import { priceText } from '../public/js/price.js?v=35cd2331';
 
 const game = readFileSync(join(import.meta.dirname, '..', 'public/game.js'), 'utf8');

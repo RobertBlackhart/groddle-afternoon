@@ -21,13 +21,13 @@ import {
   LIBRARY_STARTER,
   libraryDoorClearX,
   libraryRoomDecor,
-} from '../public/js/group-hall-library.js?v=6b6d477e';
+} from '../public/js/group-hall-library.js?v=b87c29f9';
 import {
   HALL_TEXT,
   hallDragSnap,
   hallPiecesAt,
   hallRoomDecor,
-} from '../public/js/group-hall-social.js?v=50e9ce9a';
+} from '../public/js/group-hall-social.js?v=01c1d25d';
 import {
   INTERIOR,
   PLACED_NORMALLY,
@@ -41,7 +41,7 @@ import {
   restLines,
   restY,
   snapPlacement,
-} from '../public/js/home-decor.js?v=6653e520';
+} from '../public/js/home-decor.js?v=2024134c';
 import { EXTRAS_TEXT } from '../public/js/hall-extras.js?v=dccb1921';
 import {
   HALL_BOARD_NOTES_MAX,
@@ -51,10 +51,10 @@ import {
   cleanHallBoardNote,
   normalizeHallBoardNotes,
   setHallGoals,
-} from '../public/js/hall-goals.js?v=e69ad34d';
+} from '../public/js/hall-goals.js?v=4f7f2cff';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=caa8ff41';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=de13fe0c';
-import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=b213e169';
+import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=b6ae6ef8';
 import {
   CARD_CATALOG_FEATURE_ID,
   CARD_CATALOG_FLAG_KEY,
@@ -67,11 +67,11 @@ import {
   searchCardCatalog,
   setCardCatalogFlag,
   shelfRowForIndex,
-} from '../public/js/library-card-catalog.js?v=e54d8c5c';
+} from '../public/js/library-card-catalog.js?v=79018906';
 import { libraryRows } from '../public/js/group-hall-books.js?v=92ec0b58';
 import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=7a03cdbf';
-import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=d2b91bb3';
-import { demoAccount } from '../public/js/features/hall-books-feature.js?v=ca22e5f6';
+import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=dd8ff54b';
+import { demoAccount } from '../public/js/features/hall-books-feature.js?v=a8084e68';
 import { closeNoteView } from '../public/js/note-view.js?v=e6c257ae';
 import { SITE_DIR } from '../tools/repos.mjs';
 

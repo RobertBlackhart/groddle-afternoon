@@ -6,7 +6,7 @@
  */
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
-import { getVerbsFor } from '../public/content.js?v=e3156d74';
+import { getVerbsFor } from '../public/content.js?v=3702facd';
 import { RESOURCE_NODE_CATALOG, resourceNodeVerbs } from '../public/js/resource-nodes.js?v=f70b43d3';
 
 const care = (ids) => ids.filter((id) => ['harvest', 'pet', 'water'].includes(id));
