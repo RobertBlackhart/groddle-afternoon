@@ -53,7 +53,7 @@ import { pickFront } from '../pick.js?v=f901d1ee';
 import { TOOL_CONDITION_CATALOG } from '../tools.js?v=a93cc3f0';
 import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-storage.js?v=152b18f8';
 import { stackMaxOf } from '../pack-slots.js?v=47306c63';
-import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=078595b0';
+import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=79cf8596';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { BAND_Z, WORLD_LABEL_Z } from '../item-bands.js?v=ef8603a4';
 import { HALL_MASCOT, LOT_SHOP_SIGN, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS, shopSignX } from '../group-hall-lot.js?v=69600f67';
@@ -2687,7 +2687,7 @@ async function shopAct(engine, uid, verb) {
       },
     });
     if (items.length === 1) stock(items[0].cls);
-    else openPickDialog({ title: HALL_TEXT.stockTip, items, onPick: stock });
+    else openPickDialog({ title: HALL_TEXT.stockTip, items, onPick: stock, searchable: true });
     return true;
   }
   if (verb === 'hall_price') {

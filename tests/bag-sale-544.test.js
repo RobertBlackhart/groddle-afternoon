@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { addItem } from '../public/js/inventory.js?v=222eac99';
 import { layoutPack, saleBags } from '../public/js/pack-slots.js?v=47306c63';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=f3f93099';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=da138d26';
 import { VENDOR_BAG_HOLDS, createVendorSellQuote, vendorSell } from '../public/js/vendor.js?v=e8bd13cf';
 import { TRADE_TEXT } from '../public/js/trade.js?v=b746e57f';
 

@@ -130,6 +130,12 @@ const CSS = `
 .hst-store .hst-copies li.is-in { color: inherit; box-shadow: inset 3px 0 0 var(--accent); }
 .hst-store .hst-copies .hst-copy-n { flex: none; min-width: 1.6em; color: var(--text-muted); }
 .hst-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); max-height: 50vh; overflow: auto; }
+.hst-search-wrap { position: relative; margin-bottom: var(--sp-3); }
+.hst-search { box-sizing: border-box; width: 100%; font: inherit; font-weight: 700; padding: 7px 32px 7px 11px; border-radius: var(--radius-md); border: 1.5px solid color-mix(in srgb, var(--c-umber-41) 25%, transparent); background: var(--surface-bright); color: var(--text); }
+.hst-search:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 1px; }
+.hst-search-clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: var(--text-muted); font-size: var(--fs-lg); line-height: 1; padding: 2px 6px; cursor: pointer; }
+.hst-search-clear[hidden] { display: none; }
+.hst-list-empty { margin: 0; padding: var(--sp-4) var(--sp-3); text-align: center; color: var(--text-muted); font-weight: 700; }
 .hst-list button { box-sizing: border-box; width: 100%; min-width: 0; display: flex; align-items: center; gap: var(--sp-4); padding: 6px 10px; text-align: left; font: inherit; font-weight: 700;
   border: 0; border-radius: var(--radius-md); background: var(--surface-parchment); color: inherit; cursor: pointer; }
 .hst-list button:hover, .hst-list button:focus-visible { background: var(--surface-hover); }
@@ -185,7 +191,8 @@ const CSS = `
 :root[data-ui="classic"] .hst-read li.hst-last { background: transparent; }
 :root[data-ui="classic"] .hst-btn { background: var(--c-grey-94); color: var(--c-navy-30); border-color: var(--c-grey-87); }
 :root[data-ui="classic"] .hst-btn.btn-glitch-primary { background: var(--c-lime-80); color: var(--text-inverse); border-color: var(--c-lime-64); }
-:root[data-ui="classic"] .hst-dialog .hst-price-row input { background: var(--c-grey-94); color: var(--c-navy-30); }
+:root[data-ui="classic"] .hst-dialog .hst-price-row input, :root[data-ui="classic"] .hst-search { background: var(--c-grey-94); color: var(--c-navy-30); border-color: var(--c-grey-87); }
+:root[data-ui="classic"] .hst-search-clear, :root[data-ui="classic"] .hst-list-empty { color: var(--c-grey-87); }
 `;
 
 function el(tag, attrs = {}, text = '') {
@@ -911,25 +918,107 @@ export function openCountDialog({ title, icon = '', label = '', max, kind, verb,
   return h;
 }
 
+/** PURE: filters picker items by multi-word substring against label/class, ranking prefix matches first. */
+export function filterPickItems(items = [], query = '') {
+  const list = Array.isArray(items) ? items : [];
+  const q = String(query || '').trim().toLowerCase();
+  if (!q) return list;
+  const tokens = q.split(/\s+/).filter(Boolean);
+  const matched = [];
+  for (const it of list) {
+    const label = String(it?.label || '').toLowerCase();
+    const cls = String(it?.cls || '').toLowerCase();
+    if (!tokens.every((tok) => label.includes(tok) || cls.includes(tok))) continue;
+    matched.push({ it, prefix: label.startsWith(q) ? 0 : label.split(/\s+/).some((w) => w.startsWith(tokens[0])) ? 1 : 2 });
+  }
+  matched.sort((a, b) => a.prefix - b.prefix);
+  return matched.map((m) => m.it);
+}
+
 /** deposit's valid_items (bag_furniture_sdb.js 672-710): which pack item goes in. */
-export function openPickDialog({ title, items, onPick, onClose }) {
+export function openPickDialog({ title, items, onPick, onClose, searchable } = {}) {
+  const all = Array.isArray(items) ? items : [];
+  const showSearch = searchable === true || (searchable !== false && all.length > 6);
   const h = frame('pick', title, '', { onClose });
   const body = el('div', { class: 'hst-body' });
-  const ul = el('ul', { class: 'hst-list', 'data-hst-items': '' });
-  for (const it of items) {
-    const li = el('li');
-    const b = el('button', { type: 'button', 'data-hst-item': it.cls });
-    b.append(el('img', { src: it.icon, alt: '' }), el('span', { class: 'hst-label' }, it.label), el('span', { class: 'hst-n' }, `× ${it.count}`));
-    b.addEventListener('click', () => {
-      h.close();
-      onPick(it.cls);
+  let searchInput = null;
+  let clearBtn = null;
+  if (showSearch) {
+    const wrap = el('div', { class: 'hst-search-wrap' });
+    searchInput = el('input', {
+      type: 'search',
+      class: 'hst-search',
+      'data-hst-search': '',
+      placeholder: 'Search items...',
+      'aria-label': 'Search items',
+      autocomplete: 'off',
+      spellcheck: 'false',
     });
-    li.append(b);
-    ul.append(li);
+    clearBtn = el('button', { type: 'button', class: 'hst-search-clear', 'data-hst-search-clear': '', 'aria-label': 'Clear search', hidden: true }, '×');
+    wrap.append(searchInput, clearBtn);
+    body.append(wrap);
+  }
+  const ul = el('ul', { class: 'hst-list', 'data-hst-items': '' });
+  let shown = all;
+  const renderList = (query = '') => {
+    shown = filterPickItems(all, query);
+    ul.replaceChildren();
+    if (!shown.length) {
+      ul.append(el('li', { class: 'hst-list-empty', 'data-hst-empty': '' }, 'No matching items.'));
+      return;
+    }
+    for (const it of shown) {
+      const li = el('li');
+      const b = el('button', { type: 'button', 'data-hst-item': it.cls });
+      b.append(el('img', { src: it.icon, alt: '' }), el('span', { class: 'hst-label' }, it.label), el('span', { class: 'hst-n' }, `× ${it.count}`));
+      b.addEventListener('click', () => {
+        h.close();
+        onPick(it.cls);
+      });
+      li.append(b);
+      ul.append(li);
+    }
+  };
+  renderList('');
+  if (searchInput) {
+    const sync = () => {
+      const q = String(searchInput.value || '');
+      if (clearBtn) clearBtn.hidden = !q;
+      renderList(q);
+    };
+    searchInput.addEventListener('input', sync);
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && searchInput.value) {
+        e.preventDefault();
+        e.stopPropagation();
+        searchInput.value = '';
+        sync();
+        return;
+      }
+      if (e.key === 'ArrowDown') {
+        const first = ul.querySelector('button');
+        if (first) {
+          e.preventDefault();
+          first.focus({ preventScroll: true });
+        }
+        return;
+      }
+      if (e.key === 'Enter' && shown.length === 1) {
+        e.preventDefault();
+        const pickCls = shown[0].cls;
+        h.close();
+        onPick(pickCls);
+      }
+    });
+    clearBtn?.addEventListener('click', () => {
+      searchInput.value = '';
+      sync();
+      searchInput.focus({ preventScroll: true });
+    });
   }
   body.append(ul);
   h.root.append(body);
-  setTimeout(() => ul.querySelector('button')?.focus({ preventScroll: true }), 0);
+  setTimeout(() => (searchInput || ul.querySelector('button'))?.focus({ preventScroll: true }), 0);
   return h;
 }
 

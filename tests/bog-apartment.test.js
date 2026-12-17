@@ -106,7 +106,7 @@ const { findClimbWallNear, ladderTopDeck } = await import('../public/js/street-m
 const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=1f83b423');
 const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=89dc35c3');
 const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=9d238c4d');
-const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=978dbedc');
+const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=420a5332');
 const { snapFrameFeature } = await import('../public/js/features/snap-frame-feature.js?v=7736d160');
 const { fireplaceFeature } = await import('../public/js/features/fireplace-feature.js?v=cf01a9f8');
 

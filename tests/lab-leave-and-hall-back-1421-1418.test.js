@@ -156,7 +156,7 @@ const {
   groupHallSocialFeature,
   hallSocialState,
   resetHallSocial,
-} = await import('../public/js/features/group-hall-social-feature.js?v=aed17db5');
+} = await import('../public/js/features/group-hall-social-feature.js?v=7b7455a3');
 const {
   enterHall,
   groupHallStreetFeature,

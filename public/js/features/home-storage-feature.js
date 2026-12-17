@@ -119,7 +119,7 @@ import {
   openPriceDialog,
   openStoreDialog,
   storageWindowKind,
-} from '../ui/storage-windows.js?v=078595b0';
+} from '../ui/storage-windows.js?v=79cf8596';
 import { sdbHoverLabel } from '../enter-chooser.js?v=9bf2e6cc';
 import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js?v=933fec04';
 import { anchorBottomCentre } from '../sprite-feet.js?v=ca6e6a7f';
@@ -1184,7 +1184,7 @@ function openDeposit(engine, row) {
   // A box that already shows a class takes only that (drop_ok_code 624-636).
   if (row.display?.classTsid) return ask(row.display.classTsid);
   if (items.length === 1) return ask(items[0].cls);
-  openPickDialog({ title: T.depositTip, items, onPick: ask });
+  openPickDialog({ title: T.depositTip, items, onPick: ask, searchable: true });
   return undefined;
 }
 

@@ -25,7 +25,7 @@ import { isLampFurniture, LIGHT_TEXT, pieceLightLevel } from '../public/js/home-
 import { ARRANGE_ONLY_FIELDS, arrangeOnlyChange, arrangeOnto } from '../public/js/home-steward.js?v=4b09859b';
 import { homesFeature, rockClassFor } from '../public/js/features/homes-feature.js?v=1f83b423';
 import { seatsFeature } from '../public/js/features/seats-feature.js?v=9d238c4d';
-import { groupHallSocialFeature, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=aed17db5';
+import { groupHallSocialFeature, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=7b7455a3';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { libraryRoomDecor, libraryTsid } from '../public/js/group-hall-library.js?v=40c13d6c';
 import { TESTER_LAB_TSID, TESTER_LAB_WEIRD_ROOMS } from '../public/js/tester-lab.js?v=7a03cdbf';
