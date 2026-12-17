@@ -12,8 +12,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { flamingGrinderFreeCrushes } from '../public/js/buff-triggers.js?v=e3eaf5d1';
-import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=6c2a0f8e';
-import { applyBuff, createBuffState, hasBuff, removeBuff, tickBuffs } from '../public/js/buffs.js?v=138c9123';
+import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=882916c3';
+import { applyBuff, createBuffState, hasBuff, removeBuff, tickBuffs } from '../public/js/buffs.js?v=f893e072';
 import {
   RECIPE_CATALOG,
   batchEnergyTotal,

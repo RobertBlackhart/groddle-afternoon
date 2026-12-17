@@ -82,14 +82,14 @@ export const CRAB_LISTEN_SEC = 4;
  * here a quiet, high-passed/band-limited trickle of the chosen Musicblock leaks out for the 4 s listen.
  */
 export const CRAB_HEADPHONE_BLEED = Object.freeze({
-  highpassHz: 1200,
+  highpassHz: 1050,
   highpassQ: 0.85,
-  presenceHz: 2900,
+  presenceHz: 2800,
   presenceQ: 1.1,
-  presenceGainDb: 4.5,
-  lowpassHz: 5400,
+  presenceGainDb: 5,
+  lowpassHz: 5600,
   lowpassQ: 0.75,
-  gain: 0.28,
+  gain: 0.55,
   fadeInSec: 0.12,
   fadeOutSec: 0.24,
   stopFadeSec: 0.12,

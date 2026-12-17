@@ -11,8 +11,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createAnimalState } from '../public/js/animals.js?v=8512ac34';
 import { advanceYard, insideStickWindow } from '../public/js/animal-husbandry.js?v=32b98d10';
-import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=23f2f242';
-import { followYardPath, yardPathTime, yardWanderAt } from '../public/js/yard-wander.js?v=32b1427d';
+import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=2e2c215d';
+import { followYardPath, yardPathTime, yardWanderAt } from '../public/js/yard-wander.js?v=4ce9d2c1';
 
 const STICK = { x: 300, w: 250 };
 

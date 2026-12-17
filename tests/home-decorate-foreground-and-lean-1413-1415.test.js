@@ -56,7 +56,7 @@ import {
 } from '../public/js/world-items.js?v=445a49b5';
 import { changedHomeKinds, homeLiveParts, homeLivePrints } from '../public/js/home-live.js?v=56885e86';
 import { normalizeOwnerStacks, ownerStacksFor } from '../public/js/neighbours-mp.js?v=fd4ae58e';
-import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=0b6a4a66';
+import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=0e9b4fa7';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=lean1413';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';

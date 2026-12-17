@@ -16,15 +16,15 @@ import { CROAK_INTERVAL_MS, PIGGY_LINES, SAD_INTERVAL_MS, nextCroakDelayMs } fro
 import { CROWD_TIMING } from '../public/js/animal-crowding.js?v=5c1660ef';
 import { createAnimalState } from '../public/js/animals.js?v=8512ac34';
 import { CHICKEN_SCARE } from '../public/js/chicken-scare.js?v=c627105a';
-import { CRAB_REPLY_MS } from '../public/js/crabs.js?v=a49959be';
+import { CRAB_REPLY_MS } from '../public/js/crabs.js?v=e4eb3cf2';
 import { KITTY_MOTION } from '../public/js/heli-kitties.js?v=b9f1b132';
 import { JUJU_BANDIT } from '../public/js/juju-bandits.js?v=c350ebba';
 import { LOW_FUEL_BUBBLE_MS, LOW_FUEL_REPEAT_MS } from '../public/js/machine-art.js?v=84078275';
 import { MEGA_ROCK_LINE } from '../public/js/mining.js?v=99dd8efa';
 import { LONELY_RULES } from '../public/js/spirit-loneliness.js?v=9259917d';
-import { COPY as STREET_OBJECT_COPY } from '../public/js/street-objects.js?v=e70252ac';
+import { COPY as STREET_OBJECT_COPY } from '../public/js/street-objects.js?v=a48642ed';
 import { POISON_BUBBLE_EVERY_MS, POISON_BUBBLE_SHOW_MS, POISON_FIRST_BUBBLE_MS } from '../public/js/tree-poison.js?v=1a3e141c';
-import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=23f2f242';
+import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=2e2c215d';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = [join(ROOT, '..', 'glitch-GameServerJS', 'items'), join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS/items')].find((p) => existsSync(p));
