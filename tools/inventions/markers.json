@@ -672,6 +672,10 @@
    "ours: * sendIM: the Butler's IM, 0.5 to 1 s later (ours: never before an earlier one). Each timer": "ours-butler-im",
    "remake-own: own line shows through the word filter (the remake's own addition); the server filters what the Butler": "word-filter"
   },
+  "public/js/features/calendar-feature.js": {
+   "invented: * #1457 (ours, inventions ur-calendar-dates): that tab also has your": "ur-calendar-dates",
+   "ours: * #1457 (ours, inventions ur-calendar-dates): that tab also": "ur-calendar-dates"
+  },
   "public/js/features/camera-mode-feature.js": {
    "glitch-had-none: stays beside it for what Shift+Enter does. Glitch had no": "camera-phone-snap",
    "invented: * phone client, so this is ours (inventions: camera-phone-snap). Computers are": "camera-phone-snap",
@@ -817,6 +821,9 @@
   "public/js/features/help-mine-feature.js": {
    "guess: there and counted no one; it stays the first guess until the answer": "ours-help-mine",
    "stand-in: * Companions stay solo stand-ins.": "solo-stand-ins"
+  },
+  "public/js/features/hi-signs-feature.js": {
+   "ours: // #1457 (ours): today's Ur date, as the clock's dialog named": "ur-calendar-dates"
   },
   "public/js/features/hidden-floors-feature.js": {
    "ours: * West's pit (js/cave-pit.js, G527): our own stand-in for its lost": "teleporter-stand-ins",
@@ -2999,7 +3006,9 @@
   },
   "public/js/ur-calendar.js": {
    "invented: * Zilloween runs only in October (inventions": "real-world-calendar",
-   "invented: default is the real calendar (js/calendar.js, inventions real-world-calendar).": "real-world-calendar"
+   "invented: default is the real calendar (js/calendar.js, inventions real-world-calendar).": "real-world-calendar",
+   "invented: * #1457 (ours, inventions ur-calendar-dates): the tab also turns a real": "ur-calendar-dates",
+   "ours: * #1457 (ours, inventions ur-calendar-dates): the tab also": "ur-calendar-dates"
   },
   "public/js/vendor-finder.js": {
    "remake-own: * #894 (idea I329, Austin 2026-12-02; the remake's own: Glitch's Make window had no Find):": "make-find-vendor",

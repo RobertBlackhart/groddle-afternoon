@@ -68,7 +68,7 @@ import { pluralize } from './words.js?v=274023af';
 import { getGameDayKey } from './game-day.js?v=1da69ef4';
 import { normalizeButlerHi } from './hi-signs.js?v=49c2befb';
 import { filterText } from './word-filter.js?v=9a7a7ebb';
-import { buddyBirthdayHint, urBirthdayAge } from './ur-birthday.js?v=45bd9d6e';
+import { buddyBirthdayHint, urBirthdayAge } from './ur-birthday.js?v=6d29d202';
 
 /** classProps and onCreate numbers. */
 export const BUTLER = Object.freeze({

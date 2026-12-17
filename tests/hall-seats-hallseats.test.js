@@ -22,9 +22,9 @@ import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=caa8ff41';
 import { HALL_FURNITURE_DECOR } from '../public/js/group-hall-furniture.js?v=b729949d';
 import { setHallDemo } from '../public/js/hall-demo.js?v=7be7b57d';
 import { SEAT_CLASSES, hasSeat, seatCommand, seatFor, seatTaken, seatVerbs } from '../public/js/sit-lie.js?v=f09cafb2';
-import { groupHallSocialFeature as F, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=38802479';
+import { groupHallSocialFeature as F, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=f68444ef';
 import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=0d8ad901';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=549009d0';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=0c6f2b6c';
 
 const wait = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 const JOB = '692';

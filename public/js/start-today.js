@@ -47,6 +47,8 @@ export const START_TIPS = Object.freeze([
   // (calendar-feature.js bindClock); online it opens the hi sign board, whose Calendar button opens it
   // (hi-signs-feature.js bindClock, DateTimeDialog.as 131-160). "find" is true of both.
   'Click the time in the top bar to find the Calendar.',
+  // #1457: the Ur tab's Ur-day and its converter (js/ur-calendar.js).
+  "Ur's calendar, a tab in the Calendar, shows your Ur-day and turns real dates into Ur dates.",
 ]);
 
 /** The tips that only make sense in an Android browser. */

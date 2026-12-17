@@ -16,7 +16,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AIR_FRICTION, GRAVITY, JUMP_SPEED, MAX_TICK_FRAMES, NORMAL_BUFF, REMAKE_ROOM_PHYSICS, TERMINAL_VY, flatJump, frameSteps, jumpApex, stepAvatar, avatarGround } from '../public/js/avatar-step.js?v=1e864828';
-import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=c790f40a';
+import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=02dfa2a2';
 import { buffPhysics } from '../public/js/buffs.js?v=5ca4d23e';
 import { physicsMultipliers } from '../public/js/location-events.js?v=3f810281';
 import { NEWXP_DEFAULT_PHYSICS, NEWXP_UPGRADES, reachFor } from '../public/js/newxp.js?v=b4b98250';

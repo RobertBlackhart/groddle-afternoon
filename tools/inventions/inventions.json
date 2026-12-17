@@ -15827,6 +15827,34 @@
    "ruling": "Austin 2026-12-16: \"This feels like a weak part of the UI. Do you have any recommendations for making it more illustrative and unique?\" then \"build the dressing room\"",
    "noCompare": "The player menu redrawn with the same buttons; Classic shows Glitch's own list.",
    "rows": []
+  },
+  {
+   "id": "ur-calendar-dates",
+   "title": "The Ur's calendar tab turns real dates into Ur dates and back, says when you were imagined and when your next Ur-day is, counts down to Ur's New Year (Recurse into 1 Primuary) and, once an Ur year, a notice and a chime greet it",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/ur-calendar.js",
+     "symbol": "realToUr, urToReal, nextUrNewYear, urYearToGreet"
+    },
+    {
+     "file": "public/js/ur-birthday.js",
+     "symbol": "urBirthdayFacts, buddyUrDaysSoon"
+    },
+    {
+     "file": "public/js/features/calendar-feature.js",
+     "symbol": "urFacts, urConverter, greetNewYear"
+    },
+    {
+     "file": "public/js/features/hi-signs-feature.js",
+     "symbol": "renderBoard"
+    }
+   ],
+   "why": "Glitch's calendar page only browsed Ur's year, and nothing marked its turn: New Year in Glitch was the real one. Players writing Ur history or planning events asked for dates both ways, their own Ur birthday (common.js isBirthday, which only the Butler spoke of) and Ur's New Year. The dates come from the client's own clock (js/game-day.js). The greeting has no reward and never shows over Happy New Ur, the real New Year's Eve.",
+   "ruling": "Austin 2026-12-16 (#1457, I524): \"Bidirectional RL <-> Ur Date Converter\", \"Your Ur Birthday / Imagination Date\", \"In-Game Ur New Year Turnover Celebration ... zero economy impact\"",
+   "noCompare": "An addition to Glitch's calendar page, which the same tab still shows; there is no original to set beside it.",
+   "rows": []
   }
  ]
 }

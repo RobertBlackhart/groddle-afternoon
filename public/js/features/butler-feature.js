@@ -79,7 +79,7 @@
 import { itemName as nameOfItem } from '../item-names.js?v=ffd6ee66';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackItemSlots, removeItem } from '../inventory.js?v=222eac99';
 import { homeStreetLayout, towerItem } from '../home-cultivation.js?v=d63bfe52';
-import { homesFeature } from './homes-feature.js?v=3668616d';
+import { homesFeature } from './homes-feature.js?v=9f3bef18';
 import { towerApi } from './home-tower-feature.js?v=87adc4cd';
 import { levelInfoForXp } from '../progression.js?v=05ff0260';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=06e21c1e';
@@ -152,14 +152,14 @@ import {
   teachButler,
   visitorGiftsReport,
   visitorsReport,
-} from '../butler.js?v=cc4f1acc';
-import { BIRTHDAY_LINES, BIRTHDAY_REPLIES, buddyOnUrDay, whenMs } from '../ur-birthday.js?v=45bd9d6e';
+} from '../butler.js?v=3c7aed47';
+import { BIRTHDAY_LINES, BIRTHDAY_REPLIES, buddyOnUrDay, ownerImagined } from '../ur-birthday.js?v=6d29d202';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { STREET_INDEX } from '../street-loader.js?v=058d1dc0';
 import { holdMs, longReadMs } from '../read-time.js?v=3151fb1a';
 import { createItemPicker } from '../ui/item-picker.js?v=332f48b8';
 import { countStart } from '../ui/count-chooser.js?v=b8570511';
-import { registerOwnButlerDrop } from '../butler-drop.js?v=8ba10532';
+import { registerOwnButlerDrop } from '../butler-drop.js?v=8b1a375e';
 import { takeDragged } from '../drag-stack.js?v=587ca6c2';
 import { worldPoint } from './world-drop-feature.js?v=b5f4de3a';
 import { standOnFeet } from '../sprite-feet.js?v=9e428fa4';
@@ -962,11 +962,8 @@ export function ownerHintCtx(engine) {
   };
 }
 
-/** When the owner's character was made: the site's day online (Player::describe imagined), else the save's. */
-export function ownerImagined(engine) {
-  const site = engine?.mode === 'multiplayer' ? whenMs(globalThis.GRODDLE_MP_BOOT?.player?.imagined) : 0;
-  return site || whenMs(engine?.pc?.imaginedAt);
-}
+/** When the owner's character was made (js/ur-birthday.js; the Calendar asks it too). */
+export { ownerImagined };
 
 /**
  * doConvo (butler_convos.js 5-40, continueConvo 49-66): on the owner's Ur-day, once a game day,

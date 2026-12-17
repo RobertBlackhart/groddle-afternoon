@@ -99,9 +99,14 @@ export function zoneOf(opts = {}) {
 }
 
 /** Midnight starting a calendar date in a time zone, in ms (the date may overflow: Nov 31 is Dec 1). */
-export function zoneMidnight(y, m, d, timeZone) {
-  const date = new Date(Date.UTC(y, m - 1, d));
-  const want = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+export const zoneMidnight = (y, m, d, timeZone) => zoneMoment(y, m, d, 0, 0, timeZone);
+
+/**
+ * A date and time of day in a time zone, in ms (#1457: the Ur date converter). A time the clocks skip
+ * lands beside the gap; one they repeat is one of the two.
+ */
+export function zoneMoment(y, m, d, h, mi, timeZone) {
+  const want = Date.UTC(y, m - 1, d, h, mi);
   let t = want;
   for (let i = 0; i < 4; i += 1) {
     const p = zoneParts(t, timeZone);

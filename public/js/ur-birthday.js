@@ -26,7 +26,7 @@
  * first time it is played after.
  */
 
-import { GAME_DAY_MS, dametimeParts } from './game-day.js?v=1da69ef4';
+import { GAME_DAY_MS, GAME_EPOCH_MS, GAME_YEAR_MS, dametimeParts } from './game-day.js?v=1da69ef4';
 
 /** isPlayerActive: logged in within one game year (308 game days, butler_hints.js 754-757). */
 export const ACTIVE_GAME_DAYS = 308;
@@ -82,4 +82,48 @@ export function buddyOnUrDay(buddies, now = Date.now()) {
     if (age > 0) return { name: String(b.name), age };
   }
   return null;
+}
+
+/** When the player's own character was made: the site's day online (Player::describe imagined), else the save's. */
+export function ownerImagined(engine) {
+  const site = engine?.mode === 'multiplayer' ? whenMs(globalThis.GRODDLE_MP_BOOT?.player?.imagined) : 0;
+  return site || whenMs(engine?.pc?.imaginedAt);
+}
+
+/**
+ * PURE (#1457, the Calendar's Ur tab): what a day of making says now, or null when it is not known:
+ * { at, dayOfYear, year (when it was made), age (Ur-days past), today (it is the Ur-day, as
+ * urBirthdayAge has it: never on the day of making), next: { at, age } the next Ur-day's start }.
+ */
+export function urBirthdayFacts(imagined, now = Date.now()) {
+  const at = whenMs(imagined);
+  if (!at || at > now || at < GAME_EPOCH_MS) return null;
+  const made = dametimeParts(at);
+  const p = dametimeParts(now);
+  const age = p.year - made.year - (p.dayOfYear < made.dayOfYear ? 1 : 0);
+  const next = age + 1;
+  return {
+    at,
+    year: made.year,
+    dayOfYear: made.dayOfYear,
+    age,
+    today: urBirthdayAge(at, now) > 0,
+    next: { age: next, at: GAME_EPOCH_MS + (made.year + next) * GAME_YEAR_MS + made.dayOfYear * GAME_DAY_MS },
+  };
+}
+
+/**
+ * PURE (#1457): the active buddies whose Ur-day is today or within `withinMs`, soonest first:
+ * [{ name, age, today, at }]. buddies as for buddyOnUrDay.
+ */
+export function buddyUrDaysSoon(buddies, now = Date.now(), withinMs = 7 * 86_400_000) {
+  const rows = [];
+  for (const b of Array.isArray(buddies) ? buddies : []) {
+    if (!b?.name || !activeWithinYear(b.seen, now)) continue;
+    const f = urBirthdayFacts(b.imagined, now);
+    if (!f) continue;
+    if (f.today) rows.push({ name: String(b.name), age: f.age, today: true, at: now });
+    else if (f.next.at - now <= withinMs) rows.push({ name: String(b.name), age: f.next.age, today: false, at: f.next.at });
+  }
+  return rows.sort((a, b) => a.at - b.at || a.name.localeCompare(b.name));
 }

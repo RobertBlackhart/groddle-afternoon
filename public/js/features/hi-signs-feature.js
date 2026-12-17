@@ -66,7 +66,7 @@
  */
 
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
-import { butlerApi } from './butler-feature.js?v=610e634d';
+import { butlerApi } from './butler-feature.js?v=9ba7d113';
 import { gainMetabolic, metabolicGain, moodMax } from '../metabolics.js?v=48f784bf';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=06e21c1e';
 import { offlineLine } from '../online-request.js?v=5fa7a635';
@@ -123,6 +123,8 @@ import {
 // The Butler's "Oh, thank you <label>." (butler_emotes.js respondToHi pc.getLabel()): your name online.
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { dailyLimitRowsFor, mountDailyLimits } from '../daily-limits.js?v=257665b5';
+import { gameNow } from '../game-day.js?v=1da69ef4';
+import { UR_CALENDAR_TEXT, urDateLine } from '../ur-calendar.js?v=d4875dee';
 
 /** An art URL with its content key (js/data-urls.js groddleDataUrl); as it is in Node and on a page without the map. */
 const keyedArt = (url) => (typeof globalThis.groddleDataUrl === 'function' ? globalThis.groddleDataUrl(url) : url);
@@ -861,6 +863,8 @@ const BOARD_STYLE = `
 .hi-board[hidden] { display: none; }
 .hi-board h2 { margin: 0 0 var(--sp-3); font-size: var(--fs-lg); }
 .hi-board .hi-calendar { float: right; margin: 0 var(--sp-4) 0 0; border: 1px solid var(--c-gold-84b); border-radius: var(--radius-pill); padding: 0 var(--sp-5); background: var(--c-cream-99b); color: var(--c-brown-46); font: inherit; font-weight: 700; cursor: pointer; }
+.hi-board .hi-urdate { margin: 0 0 var(--sp-3); color: var(--c-sand-39); }
+.hi-board .hi-urcalendar { border: 0; padding: 0; background: none; color: var(--c-sky-54); font: inherit; font-weight: 700; cursor: pointer; }
 .hi-board .hi-close { float: right; border: 0; background: transparent; font-size: var(--fs-xl); line-height: var(--lh-none); cursor: pointer; color: var(--c-sand-28); }
 .hi-board .hi-you { display: flex; align-items: center; gap: var(--sp-4); margin: 0.2rem 0 var(--sp-3); font-weight: 600; }
 .hi-board .hi-sign { display: inline-block; flex: none; background-repeat: no-repeat; }
@@ -975,10 +979,20 @@ function renderBoard(engine) {
     setBoardOpen(engine, false);
     window.dispatchEvent(new CustomEvent('groddle:calendar'));
   });
+  // #1457 (ours): today's Ur date, as the clock's dialog named the day, with a way straight to Ur's calendar.
+  const urDate = el('p', 'hi-urdate', `${urDateLine(gameNow())} `);
+  const urCalendar = el('button', 'hi-urcalendar', UR_CALENDAR_TEXT.tabUr);
+  urCalendar.type = 'button';
+  urCalendar.dataset.urCalendarOpen = '';
+  urCalendar.addEventListener('click', () => {
+    setBoardOpen(engine, false);
+    window.dispatchEvent(new CustomEvent('groddle:calendar', { detail: { view: 'ur' } }));
+  });
+  urDate.append(urCalendar);
   // DateTimeDialog.as 76-105, 240-258: the daily quoin limit (and meditation) bars under the title.
   if (!board.limits) board.limits = mountDailyLimits(document, () => dailyLimitRowsFor(engine));
   else board.limits.refresh();
-  const parts = [close, calendar, el('h2', '', BOARD_TEXT.title), board.limits, you, el('p', '', boardInstruct(engine)), more];
+  const parts = [close, calendar, el('h2', '', BOARD_TEXT.title), board.limits, urDate, you, el('p', '', boardInstruct(engine)), more];
   if (board.more) parts.push(el('p', 'hi-desc', BOARD_TEXT.desc));
   const list = el('ol');
   list.setAttribute('aria-label', 'Signs today');

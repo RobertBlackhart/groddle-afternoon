@@ -19,8 +19,17 @@
  * Ur holidays (Croppaday, Belabor Day and the rest) on their days, a year at a time. The real calendar
  * stays the default each time the window opens; Ur's own Zilloween stays off (October only).
  *
+ * #1457 (ours, inventions ur-calendar-dates): that tab also has your Ur-day (the day you were imagined,
+ * your age in Ur years, the next one; online the buddies' of this week), a countdown to Ur's New Year,
+ * and a converter both ways between a real date and an Ur date, which turns the year shown to the day it
+ * found and marks it. Your Ur-day, New Year's Day (1 Primuary) and Recurse are marked in every year.
+ * On New Year's Day, once an Ur year (the save's `greeted`), a notice and a chime say so after the New
+ * Day screen: no reward, and never over Happy New Ur (js/new-ur.js, the real New Year's Eve).
+ * The groddle:calendar event's detail.view 'ur' opens on this tab (the hi sign board's button).
+ *
  * QA: ?autostart=1&questoffer=off&calendaropen=1 opens it; &calendarmonth=<n> starts n months from now;
- * &calendarview=ur opens Ur's calendar (&calendaryear=<n> on Ur year n).
+ * &calendarview=ur opens Ur's calendar (&calendaryear=<n> on Ur year n). &urnewyear=1 says the New Year
+ * greeting now, for the year shown by the clock (nothing is kept).
  * Canvas: calendarOpen (0 | 1), calendarMonth (the first month shown, 2026-11), calendarEvents (ids on
  * now and coming), calendarFeat, calendarView (real | ur), calendarYear (the Ur year shown on that tab). Solo the window starts with the clock window's daily limit bars
  * (js/daily-limits.js, [data-daily-limits]).
@@ -41,9 +50,34 @@ import {
   realMonth,
   urLine,
   weekdayNames,
-} from '../calendar.js?v=81018eb0';
+} from '../calendar.js?v=34af9bfe';
 import { FEAT_BY_ID } from '../solo-feats.js?v=4d5af944';
-import { UR_CALENDAR_TEXT, urHolidaysOn, urNowLine, urWeekdayHeads, urYear, urYearAt } from '../ur-calendar.js?v=60dcbd51';
+import {
+  UR_CALENDAR_TEXT,
+  UR_YEAR_LAST,
+  createUrYearState,
+  fmtRealDate,
+  fmtRealMoment,
+  nextUrNewYear,
+  realFields,
+  realLeft,
+  realToUr,
+  urDateLine,
+  urDayAt,
+  urHolidaysOn,
+  urMomentLine,
+  urNewYearsDay,
+  urNowLine,
+  urToReal,
+  urWeekdayHeads,
+  urYear,
+  urYearAt,
+  urYearToGreet,
+  urYearTurn,
+} from '../ur-calendar.js?v=d4875dee';
+import { MONTH_LENGTHS, MONTH_NAMES, gameNow, newDayPending } from '../game-day.js?v=1da69ef4';
+import { newUrMoment } from '../new-ur.js?v=20701bcf';
+import { buddyUrDaysSoon, ownerImagined, urBirthdayFacts } from '../ur-birthday.js?v=6d29d202';
 import { dailyLimitRowsFor, mountDailyLimits } from '../daily-limits.js?v=257665b5';
 
 export const CALENDAR_FEATURE_ID = 'calendar';
@@ -116,6 +150,26 @@ const STYLE = `
 .ur-calendar .cal-grid.is-ur { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 .ur-calendar .cal-grid.is-ur .cal-day { padding-top: 2px; }
 .ur-calendar .cal-day.holiday .lbl.hol { color: var(--c-red-46); font-weight: 700; }
+.ur-calendar .cal-year { scroll-margin-top: var(--sp-4); }
+.ur-calendar .cal-day[data-turn="new-year"], .ur-calendar .cal-key i[data-turn="new-year"] { background: var(--c-gold-84b); }
+.ur-calendar .cal-day[data-turn="year-end"], .ur-calendar .cal-key i[data-turn="year-end"] { background: var(--c-blue-79); }
+.ur-calendar .cal-day[data-ur-birthday], .ur-calendar .cal-key i[data-ur-birthday] { background: var(--c-plum-86); }
+.ur-calendar .cal-day.found { opacity: 1; background: var(--surface-moss); box-shadow: inset 0 0 0 2px var(--c-green-48); }
+.ur-calendar .cal-convert { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
+.ur-calendar .cal-convert fieldset { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; margin: 0; padding: var(--sp-4); border: 0; border-radius: var(--radius-lg); background: var(--surface-parchment); }
+.ur-calendar .cal-convert legend { float: left; padding: 0; font-weight: 700; }
+.ur-calendar .cal-fields { display: flex; flex-wrap: wrap; gap: var(--sp-3); clear: both; }
+.ur-calendar .cal-fields label { display: flex; flex: 1 1 5rem; flex-direction: column; min-width: 0; font-size: var(--fs-sm); color: var(--c-sand-39); }
+.ur-calendar .cal-fields label.is-wide { flex-basis: 8rem; }
+.ur-calendar .cal-fields input, .ur-calendar .cal-fields select { box-sizing: border-box; width: 100%; min-width: 0; min-height: 2.2rem; padding: 0 var(--sp-3); border: 1px solid var(--c-gold-84b); border-radius: var(--radius-sm); background: var(--c-cream-99b); color: var(--c-sand-28); font: inherit; font-size: var(--fs-base); }
+.ur-calendar .cal-urfacts { margin-top: var(--sp-5); }
+.ur-calendar .cal-fields .combo { width: 100%; min-width: 0; }
+.ur-calendar .cal-convert output { display: block; min-height: 4.2em; }
+.ur-calendar .cal-convert output b, .ur-calendar .cal-convert output small { display: block; }
+.ur-calendar .cal-convert output small { color: var(--c-sand-39); }
+.ur-calendar .cal-show { align-self: start; margin-top: auto; border: 1px solid var(--c-gold-84b); border-radius: var(--radius-pill); background: var(--c-cream-99b); color: var(--c-brown-46); font: inherit; font-weight: 700; padding: var(--sp-1) var(--sp-5); cursor: pointer; }
+.ur-calendar .cal-show:disabled { opacity: 0.4; cursor: default; }
+@media (max-width: 520px) { .ur-calendar .cal-convert { grid-template-columns: minmax(0, 1fr); } .ur-calendar .cal-convert output { min-height: 0; } }
 @media (max-width: 520px) { .ur-calendar { top: calc(2.6rem + var(--safe-t, 0px)); padding: 0.6rem 0.55rem var(--sp-6); } .ur-calendar .cal-day { min-height: 2.5rem; padding: 6px 2px 8px; } .ur-calendar .cal-day.today .date::after { content: none; } }
 `;
 
@@ -136,9 +190,19 @@ let urShown = null;
 /** The clock window's daily limit bars (js/daily-limits.js), solo, where the clock opens this window. */
 let limits = null;
 let limitsEngine = null;
+/** #1457: the converter's fields (kept while the window is open) and the real span it found, marked on the year. */
+let fields = null;
+let found = null;
+/** #1457: the save's slice: the last Ur year the New Year greeting was said for. */
+let yearState = createUrYearState();
+let greeting = false;
+let greetCheckAt = 0;
+let greetQa = false;
+let greetedQa = false;
 
+/** The clock's own time (js/server-clock.js), so the window and the clock agree on the Ur date. */
 function now() {
-  return fixedAt ?? Date.now();
+  return fixedAt ?? gameNow();
 }
 
 function el(tag, cls, text) {
@@ -188,6 +252,8 @@ export function openCalendar(engine = engineRef, opts = {}) {
   monthOffset = clampOffset(o.month);
   view = o.view === 'ur' ? 'ur' : 'real';
   urShown = Number.isFinite(Number(o.year)) && o.year !== null && o.year !== '' ? Math.max(0, Math.floor(Number(o.year))) : null;
+  fields = null;
+  found = null;
   box.hidden = false;
   render(engine, now());
   box.scrollTop = 0;
@@ -452,32 +518,194 @@ function render(engine, t) {
  * the game runs those on real dates (the other tab).
  */
 function renderUr(engine, t, parts) {
+  if (urShown == null) urShown = urYearAt(t);
+  const yearBox = el('div', 'cal-year');
+  parts.push(el('p', 'cal-now', urNowLine(t)), el('p', 'cal-urnote', UR_CALENDAR_TEXT.note), ...urFacts(engine, t), ...urConverter(engine, t, yearBox), yearBox);
+  drawYear(engine, t, yearBox);
+}
+
+/** When your Glitch was made; a solo save not yet marked is being played for the first time now (game.js notePlayedTime). */
+const madeAt = (engine, t) => ownerImagined(engine) || (engine?.mode !== 'multiplayer' && engine?.started ? t : 0);
+
+/** #1457: a list with your Ur-day, the buddies' of this week (online) and the countdown to Ur's New Year. */
+function urFacts(engine, t) {
+  const T = UR_CALENDAR_TEXT;
+  const ul = el('ul', 'cal-urfacts');
+  const row = (kind, head, ...lines) => {
+    const li = el('li');
+    li.dataset.urFact = kind;
+    li.append(el('b', '', head), ...lines.filter(Boolean).map((x) => el('small', '', x)));
+    ul.append(li);
+    return li;
+  };
+  const me = urBirthdayFacts(madeAt(engine, t), t);
+  const soon = buddyUrDaysSoon(engine?.query?.('buddyUrDays', engine), t).slice(0, 4);
+  const buddies = soon.length ? T.buddies(soon.map((b) => (b.today ? T.buddyToday(b.name, b.age) : T.buddySoon(b.name, b.age, realLeft(b.at - t))))) : '';
+  if (me) {
+    const li = row(
+      'birthday',
+      T.you,
+      T.imagined(urDateLine(me.at), fmtRealDate(me.at, zoneOpts)),
+      `${me.today ? T.ageToday(me.age) : me.age ? T.age(me.age) : T.ageNew} ${T.nextUrDay(me.next.age, realLeft(me.next.at - t), fmtRealMoment(me.next.at, zoneOpts))}`,
+      buddies,
+    );
+    if (me.today) li.dataset.on = '';
+  } else if (buddies) row('buddies', T.you, buddies);
+  const day = urNewYearsDay(t);
+  const next = nextUrNewYear(t);
+  const li = row('new-year', T.newYearHead, day !== null ? T.newYearToday(day) : '', T.newYearNext(next.year, realLeft(next.at - t), fmtRealMoment(next.at, zoneOpts)));
+  if (day !== null) li.dataset.on = '';
+  return [ul];
+}
+
+/**
+ * #1457: the converter, a real date (and time) to its Ur date and an Ur date to its four real hours. A
+ * change draws only its own answer and the year below, so the field keeps the keys; the button goes to
+ * the day on the calendar.
+ */
+function urConverter(engine, t, yearBox) {
+  const T = UR_CALENDAR_TEXT;
+  if (!fields) {
+    const d = urDayAt(t);
+    fields = { ...realFields(t, zoneOpts), year: String(d.year), month: d.month, day: String(d.day) };
+  }
+  const field = (label, control, key, wide = false) => {
+    const l = el('label', wide ? 'is-wide' : '', label);
+    control.dataset.calField = key;
+    control.value = fields[key];
+    l.append(control);
+    return l;
+  };
+  const input = (type, attrs = {}) => {
+    const n = el('input');
+    n.type = type;
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    return n;
+  };
+  const options = (select, values) => {
+    select.replaceChildren(...values.map((v) => {
+      const o = el('option', '', String(v));
+      o.value = String(v);
+      return o;
+    }));
+  };
+  /** One side: its fields, its answer, and the button to its day. */
+  const side = (id, title, controls, answer) => {
+    const set = el('fieldset');
+    set.dataset.calConvert = id;
+    const out = el('output');
+    const show = el('button', 'cal-show', T.show);
+    show.type = 'button';
+    const row = el('div', 'cal-fields');
+    row.append(...controls);
+    const say = (changed) => {
+      const a = answer();
+      out.replaceChildren(a.head ? el('b', '', a.head) : '', ...a.lines.map((x) => el('small', '', x)));
+      show.disabled = !a.span;
+      if (changed) mark(a.span);
+      return a.span;
+    };
+    /** The span on the calendar below: its year shown, its day or days marked. */
+    const mark = (span) => {
+      found = span;
+      if (span) urShown = urYearAt(span.start);
+      drawYear(engine, now(), yearBox);
+      publish(engine);
+    };
+    show.addEventListener('click', () => {
+      mark(say(false));
+      yearBox.querySelector('.cal-day.found')?.scrollIntoView?.({ block: 'center' });
+    });
+    set.append(el('legend', '', title), row, out, show);
+    say(false);
+    return { set, say };
+  };
+
+  const date = input('date', { min: '2009-04-01' });
+  const time = input('time');
+  const toUr = side('ur', T.toUr, [field(T.date, date, 'date', true), field(T.time, time, 'time')], () => {
+    const a = realToUr(fields, zoneOpts);
+    if (!a.ok) return { lines: [{ blank: T.pickDate, early: T.early, late: T.late(UR_YEAR_LAST) }[a.why]], span: null };
+    const span = { start: a.from.start, end: a.to.end };
+    if (a.timed) return { head: urMomentLine(a.at), lines: [T.dayRuns(fmtRealMoment(span.start, zoneOpts), fmtRealMoment(span.end, zoneOpts))], span };
+    return { head: T.urTo(urDateLine(a.from.start), urDateLine(a.to.start)), lines: [T.addTime], span };
+  });
+  for (const n of [date, time]) {
+    n.addEventListener('input', () => {
+      fields[n.dataset.calField] = n.value;
+      toUr.say(true);
+    });
+  }
+
+  const year = input('number', { min: '0', max: String(UR_YEAR_LAST), step: '1', inputmode: 'numeric' });
+  const month = el('select');
+  options(month, MONTH_NAMES);
+  const day = el('select');
+  /** The month's own days; a day past its end becomes its last. */
+  const monthDays = () => {
+    const len = MONTH_LENGTHS[MONTH_NAMES.indexOf(fields.month)];
+    options(day, Array.from({ length: len }, (_, i) => i + 1));
+    fields.day = String(Math.min(len, Number(fields.day) || 1));
+    day.value = fields.day;
+  };
+  monthDays();
+  const toReal = side('real', T.toReal, [field(T.month, month, 'month', true), field(T.day, day, 'day'), field(T.yearField, year, 'year')], () => {
+    const a = urToReal(fields);
+    if (!a.ok) return { lines: [T.badUr(UR_YEAR_LAST)], span: null };
+    const { start, end } = a.day;
+    return { head: T.realRuns(fmtRealMoment(start, zoneOpts), fmtRealMoment(end, zoneOpts)), lines: [`${urDateLine(start)}. ${start <= now() && now() < end ? CALENDAR_TEXT.today : aboutWhen(start, now())}.`], span: { start, end } };
+  });
+  for (const n of [year, month, day]) {
+    n.addEventListener('input', () => {
+      fields[n.dataset.calField] = n.value;
+      if (n === month) monthDays();
+      toReal.say(true);
+    });
+  }
+
+  const wrap = el('div', 'cal-convert');
+  wrap.append(toUr.set, toReal.set);
+  return [el('h3', '', T.convert), wrap, el('p', 'cal-tz', CALENDAR_TEXT.yourTime)];
+}
+
+/** The year shown, on its own: the arrows, a key to the marks and the twelve months. */
+function drawYear(engine, t, yearBox) {
+  const parts = [];
   const current = urYearAt(t);
-  if (urShown == null) urShown = current;
   const year = urYear(urShown);
-  parts.push(el('p', 'cal-now', urNowLine(t)), el('p', 'cal-urnote', UR_CALENDAR_TEXT.note));
+  const me = urBirthdayFacts(madeAt(engine, t), t);
   const bar = el('div', 'cal-yearbar');
   const prev = el('button', '', '‹');
   prev.type = 'button';
   prev.setAttribute('aria-label', UR_CALENDAR_TEXT.year(year.year - 1));
   prev.disabled = year.year <= 0;
-  prev.addEventListener('click', () => { urShown = Math.max(0, urShown - 1); render(engine, now()); publish(engine); });
+  prev.addEventListener('click', () => turnYear(engine, yearBox, Math.max(0, urShown - 1), 0));
   const next = el('button', '', '›');
   next.type = 'button';
   next.setAttribute('aria-label', UR_CALENDAR_TEXT.year(year.year + 1));
-  next.addEventListener('click', () => { urShown += 1; render(engine, now()); publish(engine); });
+  next.addEventListener('click', () => turnYear(engine, yearBox, urShown + 1, 3));
   // Today: back to this year, with today's Ur day in view.
   const todayBtn = el('button', 'cal-today', CALENDAR_TEXT.today);
   todayBtn.type = 'button';
   todayBtn.dataset.calUrToday = '';
   todayBtn.addEventListener('click', () => {
-    urShown = current;
-    render(engine, now());
-    publish(engine);
+    turnYear(engine, yearBox, urYearAt(now()), 2);
     scrollToUrToday();
   });
   bar.append(prev, el('h3', '', `${UR_CALENDAR_TEXT.year(year.year)}${year.year === current ? ` (${UR_CALENDAR_TEXT.thisYear.toLowerCase()})` : ''}`), todayBtn, next);
-  parts.push(bar);
+  // A key to the marks in this year.
+  const key = el('p', 'cal-key');
+  const item = (set, label) => {
+    const sw = el('i');
+    set(sw.dataset);
+    const span = el('span');
+    span.append(sw, label);
+    key.append(span);
+  };
+  if (me) item((d) => { d.urBirthday = ''; }, UR_CALENDAR_TEXT.urDay);
+  item((d) => { d.turn = 'new-year'; }, UR_CALENDAR_TEXT.newYearDay);
+  item((d) => { d.turn = 'year-end'; }, UR_CALENDAR_TEXT.yearEnd);
+  parts.push(bar, key);
 
   const heads = urWeekdayHeads();
   const wrap = el('div', 'cal-months');
@@ -503,8 +731,23 @@ function renderUr(engine, t, parts) {
         cell.dataset.holiday = hols.join(' / ');
         for (const h of hols) cell.append(el('span', 'lbl hol', h));
       }
+      // #1457: the turn of the year, your Ur-day, and what the converter found.
+      const notes = [];
+      const turn = urYearTurn(day);
+      if (turn) {
+        cell.dataset.turn = turn;
+        cell.append(el('span', 'lbl', turn === 'new-year' ? UR_CALENDAR_TEXT.newYearCell : UR_CALENDAR_TEXT.yearEnd));
+        notes.push(turn === 'new-year' ? UR_CALENDAR_TEXT.newYearTip(year.year) : UR_CALENDAR_TEXT.yearEndTip(year.year));
+      }
+      if (me && day.dayOfYear === me.dayOfYear) {
+        const age = year.year - me.year;
+        cell.dataset.urBirthday = String(age);
+        cell.append(el('span', 'lbl', age ? UR_CALENDAR_TEXT.urDay : UR_CALENDAR_TEXT.urDayMade));
+        notes.push(age ? UR_CALENDAR_TEXT.urDayTip(age) : UR_CALENDAR_TEXT.urDayMadeTip);
+      }
+      if (found && day.start < found.end && found.start < day.end) cell.classList.add('found');
       const when = isToday ? CALENDAR_TEXT.today : aboutWhen(day.start, t);
-      const tip = `${hols.length ? `${hols.join(', ')}: ${UR_CALENDAR_TEXT.holiday} (${when})` : when}. ${fmtLocal(day.start, zoneOpts)}.`;
+      const tip = `${hols.length ? `${hols.join(', ')}: ${UR_CALENDAR_TEXT.holiday} (${when})` : when}. ${notes.map((x) => `${x}. `).join('')}${fmtRealMoment(day.start, zoneOpts)}.`;
       cell.title = tip;
       cell.addEventListener('click', () => {
         for (const n of box.querySelectorAll('.cal-day.picked')) n.classList.remove('picked');
@@ -517,6 +760,52 @@ function renderUr(engine, t, parts) {
     wrap.append(sec);
   }
   parts.push(wrap);
+  yearBox.replaceChildren(...parts);
+}
+
+/** Another year on the Ur tab; the button pressed (its place in the bar) keeps the focus through the redraw. */
+function turnYear(engine, yearBox, year, at) {
+  urShown = year;
+  drawYear(engine, now(), yearBox);
+  yearBox.querySelector('.cal-yearbar')?.children[at]?.focus?.({ preventScroll: true });
+  publish(engine);
+}
+
+/* ------------------------------------------------------------ #1457: the New Year greeting */
+
+/**
+ * On New Year's Day (1 Primuary, four real hours), once an Ur year: a notice and a chime, queued behind
+ * the New Day screen. It waits for the new day to turn, for the tutorial to end and for a Happy New Ur
+ * midnight to pass, and is kept in the save only once it has been said.
+ */
+export function greetNewYear(engine, at = gameNow) {
+  const t = at();
+  const qa = greetQa;
+  const year = qa ? urYearAt(t) : urYearToGreet(yearState, t);
+  if (!year || greeting || !engine?.started) return false;
+  if (!qa && (newDayPending(t) || engine.query?.('tutorialRunning', engine) === true || newUrMoment(t).phase !== 'none')) return false;
+  greeting = true;
+  greetQa = false;
+  const say = () => {
+    // A screen before this one may have stayed up past the day, or another tab's save said it.
+    if (!qa && urYearToGreet(yearState, at()) !== year) return;
+    if (!qa) {
+      yearState = { greeted: year };
+      engine.save?.();
+    }
+    const line = UR_CALENDAR_TEXT.newYearNotice(year);
+    engine.toast?.(line, 8000);
+    engine.pushActivity?.(line);
+    engine.playSound?.('HI_FLOWERS', { volume: 0.5 });
+    engine.setData?.('urNewYear', String(year));
+  };
+  const done = () => { greeting = false; };
+  if (engine.queueScreen) Promise.resolve(engine.queueScreen(say, { requiresFocus: false })).then(done, done);
+  else {
+    say();
+    done();
+  }
+  return true;
 }
 
 function publish(engine) {
@@ -557,7 +846,7 @@ function bindClock(engine) {
 function listen() {
   if (listening || typeof window === 'undefined') return;
   listening = true;
-  window.addEventListener(CALENDAR_EVENT, () => openCalendar(engineRef));
+  window.addEventListener(CALENDAR_EVENT, (e) => openCalendar(engineRef, { view: e?.detail?.view }));
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && box && !box.hidden) closeCalendar(engineRef);
   });
@@ -595,6 +884,11 @@ export const calendarFeature = {
 
   /** The bars follow the quoins grabbed while the window is open. */
   onTick(_dtMs, _now, engine) {
+    // Ur's New Year, looked at once a second.
+    if (engine?.started && performance.now() >= greetCheckAt) {
+      greetCheckAt = performance.now() + 1000;
+      greetNewYear(engine);
+    }
     if (limits && box && !box.hidden && engine?.mode !== 'multiplayer') limits.tick(performance.now());
   },
 
@@ -602,8 +896,21 @@ export const calendarFeature = {
     engineRef = engine;
     bindClock(engine);
     mountMenuRow(engine);
+    if (engine.param?.('urnewyear') === '1' && !greetedQa) {
+      greetedQa = true;
+      greetQa = true;
+    }
     if (engine.param?.('calendaropen') === '1' && !box) {
       openCalendar(engine, { month: engine.param?.('calendarmonth'), view: engine.param?.('calendarview'), year: engine.param?.('calendaryear') });
     }
+  },
+
+  /** #1457: the last Ur year the New Year greeting was said for. */
+  save() {
+    return createUrYearState(yearState);
+  },
+
+  restore(slice) {
+    yearState = createUrYearState(slice || {});
   },
 };

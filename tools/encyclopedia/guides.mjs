@@ -1278,7 +1278,7 @@ export const GUIDES = [
     short: 'The Calendar',
     answer: 'Click the clock beside the street name at the top of the screen. Online it opens the hi sign board first: press its Calendar button.',
     icon: 'item:glitchmas_present',
-    words: 'calendar calender holiday holidays event events dates date schedule when season seasons glitchmas zilloween feat feats clock',
+    words: 'birthday ur-day convert converter new year primuary recurse calendar calender holiday holidays event events dates date schedule when season seasons glitchmas zilloween feat feats clock',
     queries: ['calendar', 'holiday calendar', 'events calendar', 'holidays', 'when is glitchmas'],
     parts: [
       { h: 'Opening it', steps: [
@@ -1294,6 +1294,12 @@ export const GUIDES = [
         'A month at a glance with today marked, and arrows for earlier and later months.',
         "A second tab, Ur's calendar, with Ur's own months and the holidays Glitch had on them.",
       ] },
+      { h: "Ur dates, your Ur-day and Ur's New Year", list: [
+        "Open the Ur's calendar tab. Online, the hi sign board also has a button straight to it, beside today's Ur date.",
+        'The date converter turns a real date and time into its Ur date, and an Ur date into the real hours it runs, in your own time zone. Show on the calendar goes to the day.',
+        'It says the Ur date you were imagined on, how old you are in Ur years and when your next Ur-day is. Online it also names buddies whose Ur-day is close.',
+        "Ur's year ends on Recurse, a month of one day, and the next begins on the 1st of Primuary. The tab counts down to it.",
+      ] },
     ],
     covers: () => ['quests:glitchmas2010'],
     facts: [
@@ -1308,6 +1314,11 @@ export const GUIDES = [
       { say: 'arrows for earlier and later months', ok: () => says('js/calendar.js', "earlier: 'Earlier months'", "later: 'Later months'") },
       { say: 'Glitchmas brings its own stock to the Toy Vendor', ok: () => says('js/features/seasons-feature.js', '/** Seasonal stock in and out of the Toy Vendor. */') && says('js/seasons.js', "classTsid: 'glitchmas_cracker', label: 'Glitchmas Cracker'", "classTsid: 'glitchmas_card', label: 'Glitchmas Card'") },
       { say: "Ur's calendar", ok: () => says('js/ur-calendar.js', 'tabUr: "Ur\'s calendar"') },
+      { say: 'a button straight to it', ok: () => says('js/features/hi-signs-feature.js', "new CustomEvent('groddle:calendar', { detail: { view: 'ur' } })") },
+      { say: 'Show on the calendar goes to the day', ok: () => says('js/ur-calendar.js', "show: 'Show on the calendar'") && says('js/features/calendar-feature.js', ".querySelector('.cal-day.found')?.scrollIntoView") },
+      { say: 'how old you are in Ur years and when your next Ur-day is', ok: () => says('js/ur-birthday.js', 'export function urBirthdayFacts(') && says('js/features/calendar-feature.js', 'T.nextUrDay(') },
+      { say: 'names buddies whose Ur-day is close', ok: () => says('js/features/calendar-feature.js', "buddyUrDaysSoon(engine?.query?.('buddyUrDays', engine), t)") },
+      { say: "Ur's year ends on Recurse, a month of one day, and the next begins on the 1st of Primuary", ok: () => says('js/game-day.js', "'Primuary', 'Spork'", "'Eleventy', 'Recurse'", '47, 11, 1]') },
     ],
   },
 ];
