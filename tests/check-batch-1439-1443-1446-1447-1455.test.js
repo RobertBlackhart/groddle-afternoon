@@ -70,7 +70,7 @@ globalThis.PIXI ??= new Proxy(
 globalThis.Image ??= class { set src(_) {} };
 
 const { TESTER_LAB_TSID, TESTER_LAB_WEIRD_ROOMS } = await import('../public/js/tester-lab.js?v=7a03cdbf');
-const { enterTesterLab, enterWeirdRoom, leaveTesterLab, returnFromWeirdRoom, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=b11d8f9b');
+const { enterTesterLab, enterWeirdRoom, leaveTesterLab, returnFromWeirdRoom, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=11ef3902');
 const { HALL_STREET_JOBS } = await import('../public/js/group-hall-street.js?v=caa8ff41');
 const { hallRoomTsid } = await import('../public/js/group-hall-social.js?v=01c1d25d');
 const { libraryTsid } = await import('../public/js/group-hall-library.js?v=b87c29f9');

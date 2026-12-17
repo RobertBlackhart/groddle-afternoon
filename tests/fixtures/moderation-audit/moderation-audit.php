@@ -30,6 +30,7 @@ use Groddle\Minn\Buddies;
 use Groddle\Minn\Characters;
 use Groddle\Minn\ChatHistory;
 use Groddle\Minn\ModReports;
+use Groddle\Minn\Moderation;
 use Groddle\Minn\MultiplayerSave;
 use Groddle\Minn\Neighbours;
 use Groddle\Minn\PlayTime;
@@ -197,6 +198,58 @@ try {
         'expiredSqlMatch' => $expiredSqlMatch,
         'loginsAfterExpiry' => $bannedLoginsAfterExpiry,
         'perm' => $permBan,
+    ];
+
+    // 9. Safety & Moderation Policy upgrades: IM/Group report snapshots with edit revisions,
+    //    2-blocker threshold, and Safety Hold preservation against clearDeletedText()
+    ChatHistory::store($db, ['k' => 'im_edit', 'a' => 10, 'b' => 12, 'line' => 1, 'prev' => $secretText, 'text' => 'edited innocent text', 'at' => $nowMs - 55000]);
+
+    // Group chat line + edit revision for group 55
+    ChatHistory::store($db, ['k' => 'line', 'lid' => 5501, 'id' => 12, 'name' => 'Zz Cy', 'room' => 'group:55', 'text' => 'original group threat', 'at' => $nowMs - 20000]);
+    ChatHistory::store($db, ['k' => 'edit', 'lid' => 5501, 'prev' => 'original group threat', 'text' => 'edited group message', 'at' => $nowMs - 15000]);
+
+    // Deleted public chat lines >30 days old: Cy (held) must be preserved, Bo (not held) must be cleared
+    ChatHistory::store($db, ['k' => 'line', 'lid' => 5502, 'id' => 12, 'name' => 'Zz Cy', 'room' => 'global', 'text' => 'deleted bad chat evidence', 'at' => $nowMs - 40 * 86400 * 1000]);
+    ChatHistory::markDeleted($db, 5502, 1, $nowMs - 35 * 86400 * 1000);
+    ChatHistory::store($db, ['k' => 'line', 'lid' => 5503, 'id' => 11, 'name' => 'Zz Bo', 'room' => 'global', 'text' => 'deleted normal chat', 'at' => $nowMs - 40 * 86400 * 1000]);
+    ChatHistory::markDeleted($db, 5503, 1, $nowMs - 35 * 86400 * 1000);
+
+    $imSnap = ChatHistory::imReportSnapshot($db, 10, 12, 30);
+    $grpSnap = ChatHistory::groupReportSnapshot($db, 55, 12, 30);
+    $imEditedRow = null;
+    foreach ($imSnap as $row) {
+        if (($row['text'] ?? '') === 'edited innocent text') {
+            $imEditedRow = $row;
+            break;
+        }
+    }
+
+    // Place Safety Hold on Cy (12) and verify clearDeletedText preserves Cy's deleted chat text while clearing Bo's
+    $db->execute(
+        'INSERT INTO ' . $db->table(Moderation::HOLDS) . ' (login_id, user_id, reason, placed_by, placed_at, released_by, released_at) VALUES (?, ?, ?, ?, ?, NULL, NULL)',
+        [12, 12, 'Urgent safety preservation', 1, $at($now)]
+    );
+    $holdActive = Moderation::activeHold($db, 12);
+    $heldIds = Moderation::heldUserIds($db);
+    ChatHistory::clearDeletedText($db, $nowMs);
+    $cyDeletedText = (string) $db->value('SELECT text FROM ' . $db->table(ChatHistory::LINES) . ' WHERE lid = 5502');
+    $boDeletedText = (string) $db->value('SELECT text FROM ' . $db->table(ChatHistory::LINES) . ' WHERE lid = 5503');
+
+    // Second unique blocker (Di blocks Cy) -> triggers blocked_by_many at 2 blocks in 7 days
+    $db->execute('INSERT INTO ' . $db->table(Buddies::IGNORES) . ' (user_id, ignored_id, added_at) VALUES (?, ?, ?)', [13, 12, $at($now - 300)]);
+    ModReports::afterBlock($db, 12);
+    $blockFlagCount = (int) $db->value('SELECT COUNT(*) FROM ' . $db->table(ModReports::TABLE) . " WHERE reported_id = 12 AND signal_name = 'blocked'");
+
+    $out['safety'] = [
+        'imSnapCount' => count($imSnap),
+        'imLine1Revs' => $imEditedRow['revisions'] ?? [],
+        'grpSnapCount' => count($grpSnap),
+        'grpLineRevs' => $grpSnap[0]['revisions'] ?? [],
+        'holdActive' => $holdActive,
+        'heldIds' => $heldIds,
+        'cyDeletedTextAfterClear' => $cyDeletedText,
+        'boDeletedTextAfterClear' => $boDeletedText,
+        'blockFlagCount' => $blockFlagCount,
     ];
 } catch (Throwable $e) {
     $out['error'] = $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine();

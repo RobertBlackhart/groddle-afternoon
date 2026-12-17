@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { createRealtimeClient } from '../public/js/realtime-client.js?v=9d06ea00';
-import { LOCAL_SUSPENDED } from '../public/js/features/realtime-feature.js?v=775d124c';
+import { LOCAL_SUSPENDED } from '../public/js/features/realtime-feature.js?v=78562d4d';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

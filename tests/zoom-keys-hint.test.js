@@ -17,7 +17,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { ZOOM_KEYS_HINT, createWorldZoom, nextZoom, zoomKeyAction, zoomKeyToast } from '../public/js/world-zoom.js?v=917f486e';
-import { zoomSlider } from '../public/js/ui/topbar.js?v=f93365d5';
+import { zoomSlider } from '../public/js/ui/topbar.js?v=ad86d47c';
 import { hotkeySections, hotkeyText } from '../public/js/client-hotkeys.js?v=dbbbfa7c';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

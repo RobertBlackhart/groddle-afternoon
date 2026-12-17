@@ -54,7 +54,7 @@ import {
 } from '../public/js/hall-goals.js?v=ffedbd2d';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=caa8ff41';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=de13fe0c';
-import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=d04c3025';
+import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=83e67629';
 import {
   CARD_CATALOG_FEATURE_ID,
   CARD_CATALOG_FLAG_KEY,
@@ -70,9 +70,9 @@ import {
 } from '../public/js/library-card-catalog.js?v=79018906';
 import { libraryRows } from '../public/js/group-hall-books.js?v=92ec0b58';
 import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=7a03cdbf';
-import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=39cf339e';
-import { demoAccount } from '../public/js/features/hall-books-feature.js?v=dd485730';
-import { closeNoteView } from '../public/js/note-view.js?v=e6c257ae';
+import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=0f191c1f';
+import { demoAccount } from '../public/js/features/hall-books-feature.js?v=b746d456';
+import { closeNoteView } from '../public/js/note-view.js?v=406defd0';
 import { SITE_DIR } from '../tools/repos.mjs';
 
 const HAS_SITE = existsSync(join(SITE_DIR, 'src/HallSocial.php'));

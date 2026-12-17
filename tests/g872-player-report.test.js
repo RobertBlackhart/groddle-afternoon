@@ -13,10 +13,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { SITE_DIR, HAS_SITE, serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
-import { BUDDY_VERBS, buddyVerbs, normalizeList } from '../public/js/buddies.js?v=1f136f8a';
-import { BLOCKED_PLAYER_VERBS, FROM_LIST_VERBS, blockedPlayerVerbs, playerMenuRows } from '../public/js/ui/player-menu.js?v=1920cf70';
-import { PLAYER_REPORT_NOTE_MAX, PLAYER_REPORT_TEXT, playerReportView } from '../public/js/player-report.js?v=8d7e5653';
-import { createMinnAccount } from '../public/js/minn-account.js?v=da5d5dd0';
+import { BUDDY_VERBS, buddyVerbs, normalizeList } from '../public/js/buddies.js?v=d9b145be';
+import { BLOCKED_PLAYER_VERBS, FROM_LIST_VERBS, blockedPlayerVerbs, playerMenuRows } from '../public/js/ui/player-menu.js?v=637637e2';
+import { PLAYER_REPORT_NOTE_MAX, PLAYER_REPORT_TEXT, playerReportView } from '../public/js/player-report.js?v=0d2bd9cc';
+import { createMinnAccount } from '../public/js/minn-account.js?v=d4646b1d';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(import.meta.dirname, '..');
@@ -60,7 +60,7 @@ describe('the Report row on another player\'s menu', () => {
     assert.match(f, /\{ label: BUDDY_TEXT\.ignoreVerb, danger: true, attrs: \{ 'data-buddy-ignore': String\(entry\.id\) \}, run: \(\) => confirmIgnore\(entry\), disabled: busy \},\s*\{ label: PLAYER_REPORT_TEXT\.verb, danger: true, attrs: \{ 'data-buddy-report': String\(entry\.id\) \}, run: \(\) => report\(entry\) \}/);
     assert.match(f, /moreFor\(r, \(\) => dangerItems\(r, \{ remove: false \}\)\.slice\(1\)\)/);
     assert.match(f, /const confirmIgnore = \(p\) => ask\(BUDDY_TEXT\.ignoreConfirm\(p\.name\), \(\) => ignore\(p\)\);/);
-    assert.match(f, /send: \(id, note\) => account\.reportPlayer\(id, note\)/);
+    assert.match(f, /send: \(id, note, opts\) => account\.reportPlayer\(id, note, opts\)/);
   });
 });
 
@@ -165,19 +165,30 @@ describe('the site: route, limits, the kept lines and the console', { skip: skip
     const admin = site('src/AdminTickets.php');
     assert.match(admin, /PlayerReports::reportedOf\(\$this->minn->db/);
     assert.match(admin, /'playerReport' => \$report,/);
-    const out = php('echo json_encode(P::linesOut([["at" => "2026-11-16T10:00:00.000Z", "kind" => "local", "where" => "GA5ONE", "id" => 9, "name" => "Boz", "text" => "go away", "shown" => "", "deleted" => false, "reported" => true], ["kind" => "im", "where" => "x", "id" => 9, "text" => "never"]], ["GA5ONE" => ["label" => "Groddle Meadow"]]));');
-    assert.deepEqual(out, [{ at: '2026-11-16T10:00:00.000Z', kind: 'local', place: 'Groddle Meadow', id: 9, name: 'Boz', text: 'go away', shown: '', deleted: false, reported: true }]);
+    const out = php('echo json_encode(P::linesOut([["at" => "2026-11-16T10:00:00.000Z", "kind" => "local", "where" => "GA5ONE", "id" => 9, "name" => "Boz", "text" => "go away", "shown" => "", "deleted" => false, "reported" => true], ["at" => "2026-11-16T10:01:00.000Z", "kind" => "im", "where" => "im:7:9", "id" => 9, "name" => "Boz", "text" => "edited", "shown" => "", "deleted" => false, "reported" => true, "revisions" => [["at" => "2026-11-16T10:00:30Z", "text" => "original"]]], ["kind" => "unknown", "where" => "x", "id" => 9, "text" => "drop"]], ["GA5ONE" => ["label" => "Groddle Meadow"]]));');
+    assert.deepEqual(out, [
+      { at: '2026-11-16T10:00:00.000Z', kind: 'local', place: 'Groddle Meadow', id: 9, name: 'Boz', text: 'go away', shown: '', deleted: false, reported: true },
+      { at: '2026-11-16T10:01:00.000Z', kind: 'im', place: 'Instant Message', id: 9, name: 'Boz', text: 'edited', shown: '', deleted: false, reported: true, revisions: [{ at: '2026-11-16T10:00:30Z', text: 'original' }] },
+    ]);
+    const urgentMsg = php('echo json_encode(P::message("Boz", "urgent concern", "child_safety", "im"));');
+    assert.match(urgentMsg, /^\[URGENT SAFETY\] Reporting a player: Boz/);
+    assert.match(urgentMsg, /Reason: Child safety \/ minor at risk/);
+    assert.match(urgentMsg, /recent messages from this IM conversation/);
+    const urgentRefusal = php('echo json_encode([P::refusal(5, 0, true, true), P::refusal(20, 0, false, true)]);');
+    assert.deepEqual(urgentRefusal, [null, 'groddle_report_slow']);
   });
 
   it('the console marks a player report and shows the lines with theirs marked', async () => {
     const page = site('src/AdminConsolePage.php');
     assert.match(page, /data-console-player-report hidden/);
     const js = site('console/console.js');
-    assert.match(js, /t\.playerReport \? el\('span', \{ class: 'console-chip console-chip-player', text: 'Player report' \}\) : null/);
+    assert.match(js, /t\.playerReport\?\.urgent \? el\('span', \{ class: 'console-chip console-chip-urgent', text: 'URGENT SAFETY' \}\) : null/);
+    assert.match(js, /console-chip console-chip-player/);
     assert.match(js, /'data-theirs': l\.reported \? '1' : null/);
     if (!HAS_SITE) return;
     const { playerReportNote } = await import(pathToFileURL(sitePath('console/console.js')).href);
     assert.equal(playerReportNote({ reported: { name: 'Boz' }, linesStatus: 'ok', windowMinutes: 30, lines: [{}, {}] }), "2 public chat lines the reporter could see in the 30 minutes before (street, channel and party chat; never IMs). Boz's lines are marked.");
+    assert.equal(playerReportNote({ reported: { name: 'Boz' }, linesStatus: 'im', category: 'child_safety', categoryLabel: 'Child safety / minor at risk', lines: [{}, {}] }), "Reason: Child safety / minor at risk. 2 IM messages from the reported conversation with Boz (including any edit history). Boz's lines are marked.");
     assert.equal(playerReportNote({ linesStatus: 'down', lines: [] }), 'The realtime server did not answer, so no chat came with it.');
     assert.equal(playerReportNote({ linesStatus: 'ok', lines: [] }), 'No public chat the reporter could see in the 30 minutes before.');
   });

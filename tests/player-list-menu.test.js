@@ -7,10 +7,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FROM_LIST_VERBS, PLAYER_TARGET_FEATURE, listPlayerTarget, opensPlayerMenu, playerMenuRows } from '../public/js/ui/player-menu.js?v=1920cf70';
+import { FROM_LIST_VERBS, PLAYER_TARGET_FEATURE, listPlayerTarget, opensPlayerMenu, playerMenuRows } from '../public/js/ui/player-menu.js?v=637637e2';
 import { PROFILE_PAGE_VERB } from '../public/js/profiles.js?v=de7bfb6f';
 import { IM_VERB_ID } from '../public/js/player-im.js?v=03d21285';
-import { BUDDY_VERBS } from '../public/js/buddies.js?v=1f136f8a';
+import { BUDDY_VERBS } from '../public/js/buddies.js?v=d9b145be';
 import { VISIT_VERB } from '../public/js/neighbours-mp.js?v=fd4ae58e';
 import { PARTY_FEATURE_ID } from '../public/js/features/party-feature.js?v=dfdad10f';
 

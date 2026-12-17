@@ -24,18 +24,16 @@ const game = (f) => readFileSync(join(root, 'public', f), 'utf8');
 const site = (f) => readFileSync(sitePath(f), 'utf8');
 const hasPhp = HAS_PHP;
 
-describe('nothing in the game reports an IM', () => {
-  it('no Report on an IM line or a conversation, no report window, no report call, in either skin', () => {
+describe('IM safety flagging uses participant-consented server snapshots, never client-sent IM text or Grok Bot access', () => {
+  it('IM header Report button posts through players/{id}/report with source=im and never sends IM lines from the client', () => {
     assert.equal(existsSync(join(root, 'public/js/im-report.js')), false);
     assert.equal(existsSync(join(root, 'public/js/features/im-report-feature.js')), false);
-    const drawer = game('js/ui/social-drawer.js');
-    assert.doesNotMatch(drawer, /reporting|data-line-report|data-im-report|REPORT_TEXT/);
     const im = game('js/features/player-im-feature.js');
-    assert.doesNotMatch(im, /data-im-report|im_deleted|imReport|imLines/);
-    assert.doesNotMatch(game('js/features/index.js'), /imReportFeature/);
+    assert.match(im, /data-im-report/);
+    assert.match(im, /source: 'im'/);
+    assert.doesNotMatch(im, /im_deleted|imReport|imLines/);
     assert.doesNotMatch(game('js/minn-account.js'), /reportIm|mod\/report/);
     assert.doesNotMatch(game('js/features/buddies-feature.js'), /blockPlayer/);
-    for (const css of [game('style.css'), game('css/classic.css')]) assert.doesNotMatch(css, /\.line-report|\.mod-report-|can-report/);
   });
 });
 
@@ -118,8 +116,8 @@ describe('the site: the queue, the token and the routes', { skip: skipWithoutSit
     const routes = [...mod.matchAll(/#\[Route\(Method::\w+, '([^']+)'/g)].map((m) => m[1]);
     assert.ok(routes.length >= 16);
     assert.ok(routes.every((r) => r.startsWith('/groddle/v1/mod/')), routes.join(' '));
-    // The token routes take the session only; every other route names its capability.
-    assert.equal((mod.match(/\$this->actor\(\$request, null\)/g) || []).length, 3);
+    // The token routes and Safety Hold routes take the admin session only; every other route names its capability.
+    assert.equal((mod.match(/\$this->actor\(\$request, null\)/g) || []).length, 5);
     // Every action refuses administrators (target()), and none acts without its capability.
     for (const fn of ['silence', 'imRestrict', 'lift', 'ban', 'unban', 'purge', 'notice', 'undo']) {
       const body = mod.slice(mod.indexOf(`public function ${fn}(`), mod.indexOf('public function', mod.indexOf(`public function ${fn}(`) + 10));
@@ -192,9 +190,10 @@ describe('the site: the queue, the token and the routes', { skip: skipWithoutSit
       assert.ok(mod.includes(`'${call}'`) || hist.includes(`'${call}'`), call);
     }
     assert.match(mod, /A purge is final/);
-    assert.match(site('src/Buddies.php'), /ModReports::afterBlock\(\$db, \$id\)/);
+    assert.match(mod, /groddle_mod_held/);
+    assert.match(site('src/Buddies.php'), /ModReports::afterBlock\(\$db, \$target\)/);
     const tables = JSON.parse(site('minn.json')).tables;
-    for (const t of ['groddle_mod_reports', 'groddle_mod_restrictions', 'groddle_mod_tokens', 'groddle_mod_actions']) assert.ok(tables[t], t);
+    for (const t of ['groddle_mod_reports', 'groddle_mod_restrictions', 'groddle_mod_tokens', 'groddle_mod_actions', 'groddle_mod_holds']) assert.ok(tables[t], t);
     assert.ok(tables.groddle_im_lines.some((c) => c.startsWith('deleted_ms ')), 'IM lines can be marked deleted (additive)');
   });
 });

@@ -511,11 +511,18 @@ export function createMinnAccount(opts = {}) {
     },
 
     /**
-     * Report another player (G872, groddle-afternoon-site src/PlayerReports.php): { status: reported, ticket, lines }.
-     * The site adds the public chat the reporter could see from the realtime server; a refusal throws with its words.
+     * Report another player (G872, groddle-afternoon-site src/PlayerReports.php): { status: reported, ticket, lines, urgent, blocked }.
+     * The site adds the relevant server-side chat snapshot (public chat, or the reported IM / group thread); a refusal throws with its words.
      */
-    async reportPlayer(id, note = '') {
-      return buddyCall('Sending your report', `players/${Math.max(0, Math.floor(Number(id)) || 0)}/report`, { method: 'POST', body: { note: String(note || '') } });
+    async reportPlayer(id, note = '', opts = null) {
+      const body = { note: String(note || '') };
+      if (opts && typeof opts === 'object') {
+        if (opts.category && opts.category !== 'general') body.category = String(opts.category);
+        if (opts.source && opts.source !== 'public') body.source = String(opts.source);
+        if (opts.groupId) body.groupId = Math.max(0, Math.floor(Number(opts.groupId)) || 0);
+        if (opts.alsoBlock === true) body.alsoBlock = true;
+      }
+      return buddyCall('Sending your report', `players/${Math.max(0, Math.floor(Number(id)) || 0)}/report`, { method: 'POST', body });
     },
 
     /**

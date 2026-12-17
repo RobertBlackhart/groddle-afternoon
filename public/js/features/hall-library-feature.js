@@ -29,8 +29,8 @@ import { markHomeLight } from '../home-night.js?v=5fb87ac8';
 import { starField } from '../sky-clock.js?v=f3bea57b';
 import { HALL_BOOK_PLACES, HALL_BOOKS_TEXT, hallBooksJob, libraryRows } from '../group-hall-books.js?v=92ec0b58';
 import { bookCover, bookFromSite, bookIcon, shelvePayload } from '../books.js?v=777bd6db';
-import { closeBookView, openBookPicker, openBookcaseView } from '../book-view.js?v=cdf67a22';
-import { mountNoteView } from '../note-view.js?v=e6c257ae';
+import { closeBookView, openBookPicker, openBookcaseView } from '../book-view.js?v=6f6c9d5a';
+import { mountNoteView } from '../note-view.js?v=406defd0';
 import {
   CARD_CATALOG_TEXT,
   buildCardCatalogIndex,
@@ -61,7 +61,7 @@ import {
   mayNameBays,
   shelfBookUrl,
 } from '../group-hall-library.js?v=b87c29f9';
-import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=dd485730';
+import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=b746d456';
 
 export const HALL_LIBRARY_FEATURE_ID = 'hall-library';
 const CLASS_ANNEX_DOOR = 'hall_library_annex_door';

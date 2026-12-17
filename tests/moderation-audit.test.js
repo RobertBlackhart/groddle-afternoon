@@ -127,6 +127,20 @@ describe('Moderation Phase 1: PlayerNet, knock tracking, PlayerAudit, and temp b
     assert.ok(r.bans.perm, 'permanent ban is active');
     assert.equal(r.bans.perm.until, null, 'permanent ban has null until');
   });
+
+  it('snapshots flagged IM & Group threads with edit revisions, enforces Safety Hold preservation, and flags at 2 blockers', () => {
+    assert.ok(r.safety.imSnapCount >= 10, `expected IM snapshot lines, got ${r.safety.imSnapCount}`);
+    assert.equal(r.safety.imLine1Revs.length, 1, 'IM edit revision history is preserved in snapshot');
+    assert.equal(r.safety.imLine1Revs[0].text, 'SECRET_IM_WORDS_MUST_NEVER_APPEAR_IN_AUDIT');
+    assert.equal(r.safety.grpSnapCount, 1);
+    assert.equal(r.safety.grpLineRevs.length, 1, 'Group edit revision history is preserved in snapshot');
+    assert.equal(r.safety.grpLineRevs[0].text, 'original group threat');
+    assert.ok(r.safety.holdActive, 'Safety Hold is active for held player');
+    assert.deepEqual(r.safety.heldIds, [12]);
+    assert.equal(r.safety.cyDeletedTextAfterClear, 'deleted bad chat evidence', 'Safety Hold preserves deleted chat text past 30d cleanup');
+    assert.equal(r.safety.boDeletedTextAfterClear, '', 'Non-held player deleted chat text is still cleared after 30d');
+    assert.equal(r.safety.blockFlagCount, 1, '2 unique blockers in 7 days triggers blocked_by_many signal');
+  });
 });
 
 describe('Moderation Phase 1: console & realtime server wiring', () => {

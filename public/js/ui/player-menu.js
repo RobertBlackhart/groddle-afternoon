@@ -31,7 +31,7 @@
 
 import { PROFILE_PAGE_VERB } from '../profiles.js?v=de7bfb6f';
 import { IM_VERB_ID } from '../player-im.js?v=03d21285';
-import { BUDDY_VERBS } from '../buddies.js?v=1f136f8a';
+import { BUDDY_VERBS } from '../buddies.js?v=d9b145be';
 import { BUDDY_DESTINATION_VERB } from '../buddy-list.js?v=b418f3f2';
 import { VISIT_VERB } from '../neighbours-mp.js?v=fd4ae58e';
 import { FOLLOW_STOP_VERB } from '../follow-mp.js?v=12ded0e5';

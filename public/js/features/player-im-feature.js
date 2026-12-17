@@ -51,7 +51,9 @@ import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
 import { EARLIER_TEXT } from '../groups.js?v=98b8933d';
 import { imKey } from '../chat-reactions.js?v=e2534d9c';
 import { EDIT_TEXT, applyLineEdit, editableIm, imLineIdOf, mayEdit } from '../chat-edit.js?v=53c272d3';
-import { createMinnAccount } from '../minn-account.js?v=da5d5dd0';
+import { createMinnAccount } from '../minn-account.js?v=d4646b1d';
+import { openReportView } from '../note-view.js?v=406defd0';
+import { PLAYER_REPORT_TEXT, playerReportView } from '../player-report.js?v=0d2bd9cc';
 
 export const PLAYER_IM_FEATURE_ID = 'player-im';
 
@@ -106,9 +108,25 @@ function createSession(engine, client) {
       // The site keeps the conversation for the two of you: scroll back past the server's last lines.
       const back = el('button', { type: 'button', 'data-im-earlier': String(id) }, EARLIER_TEXT.more);
       back.addEventListener('click', () => earlier(id, back));
-      h.append(back, close);
+      // Flag / report this IM conversation (participant-consented snapshot sent to administrators).
+      const reportBtn = el('button', { type: 'button', 'data-im-report': String(id) }, PLAYER_REPORT_TEXT.verb);
+      reportBtn.addEventListener('click', () => {
+        const view = playerReportView({
+          player: { id, name: nameOf(id) },
+          source: 'im',
+          send: (pid, text, opts) => getAccount().reportPlayer(pid, text, opts),
+          onBlocked: () => {
+            closeConv(id);
+            engine.query?.('buddiesRefresh');
+          },
+          engine,
+        });
+        if (view) openReportView(view);
+      });
+      h.append(back, reportBtn, close);
       heads.set(id, h);
     }
+    h.querySelector('[data-im-report]')?.setAttribute('aria-label', PLAYER_REPORT_TEXT.tip(nameOf(id)));
     h.querySelector('[data-im-close]')?.setAttribute('aria-label', IM_TEXT.closeLabel(nameOf(id)));
     return h;
   }

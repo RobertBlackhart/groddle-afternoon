@@ -65,7 +65,7 @@
  * buddiesLast (the last notice); window.groddleBuddies.
  */
 
-import { createMinnAccount } from '../minn-account.js?v=da5d5dd0';
+import { createMinnAccount } from '../minn-account.js?v=d4646b1d';
 import { bindContextTrigger } from '../ui/context-menu.js?v=fa5ba5ce';
 import { STREET_INDEX } from '../street-loader.js?v=058d1dc0';
 import { BUDDY_DESTINATION_TEXT, BUDDY_DESTINATION_VERB, buddyDestination, buddyFaceUrl } from '../buddy-list.js?v=b418f3f2';
@@ -90,11 +90,11 @@ import {
   normalizeList,
   saveBuddySort,
   sortBuddies,
-} from '../buddies.js?v=1f136f8a';
+} from '../buddies.js?v=d9b145be';
 import { AUCTION_TEXT } from '../auctions.js?v=1b06b2df';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { PLAYER_REPORT_TEXT, playerReportView } from '../player-report.js?v=8d7e5653';
-import { openReportView } from '../note-view.js?v=e6c257ae';
+import { PLAYER_REPORT_TEXT, playerReportView } from '../player-report.js?v=0d2bd9cc';
+import { openReportView } from '../note-view.js?v=406defd0';
 import { createBuddyFaces } from '../ui/buddy-face.js?v=cb11f179';
 import { peopleWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=2e92b059';
 
@@ -632,9 +632,25 @@ function createSession(engine, client) {
   }
   const confirmRemove = (p) => ask(BUDDY_TEXT.removeConfirm(p.name), () => remove(p));
   const confirmIgnore = (p) => ask(BUDDY_TEXT.ignoreConfirm(p.name), () => ignore(p));
-  /** G872: the report window (js/player-report.js); the site adds the public chat you could see. */
+  /** G872: the report window (js/player-report.js); picks up active group/IM chat context if open. */
   function report(p) {
-    const view = playerReportView({ player: { id: p.id, name: p.name }, send: (id, note) => account.reportPlayer(id, note), engine });
+    const showing = engine.social?.isOpen?.() ? String(engine.social.showing || '') : '';
+    let source = 'public';
+    let groupId = 0;
+    if (showing === `im:${Number(p.id) || 0}`) {
+      source = 'im';
+    } else if (/^group:\d+$/.test(showing)) {
+      source = 'group';
+      groupId = Number(showing.slice(6)) || 0;
+    }
+    const view = playerReportView({
+      player: { id: p.id, name: p.name },
+      source,
+      groupId,
+      send: (id, note, opts) => account.reportPlayer(id, note, opts),
+      onBlocked: () => refresh(),
+      engine,
+    });
     return view ? openReportView(view) : null;
   }
   const confirmUnignore = (p) => ask(BUDDY_TEXT.unignoreConfirm(p.name), () => unignore(p));
@@ -805,6 +821,13 @@ export const buddiesFeature = {
   buddyUrDays() {
     const list = session?.list;
     return list ? list.buddies.map((b) => ({ name: b.name, imagined: b.imagined, seen: b.seen })) : null;
+  },
+
+  /** Refreshes the buddy/ignore list after an external block (e.g. reporting + blocking from an IM). */
+  buddiesRefresh() {
+    if (!session) return false;
+    session.refresh?.();
+    return true;
   },
 
   /**

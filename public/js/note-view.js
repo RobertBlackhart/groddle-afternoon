@@ -283,9 +283,36 @@ export function openReportView(opts = {}) {
   card.appendChild(el('div', { className: 'note-kicker' }, opts.kicker || 'Notice Board'));
   card.appendChild(el('h2', {}, opts.title || 'Report this note?'));
   const form = el('form');
+  let catSelect = null;
+  let urgentBox = null;
+  if (Array.isArray(opts.categories) && opts.categories.length) {
+    form.appendChild(el('label', { for: 'note-report-cat' }, opts.categoryLabel || 'Reason'));
+    catSelect = el('select', { id: 'note-report-cat', style: 'width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--line, #cfc7b8);margin:4px 0 10px;font:inherit;background:var(--surface, #fff);color:inherit;' });
+    for (const c of opts.categories) {
+      catSelect.appendChild(el('option', { value: c.value }, c.label));
+    }
+    form.appendChild(catSelect);
+    if (opts.urgentHelp) {
+      urgentBox = el('div', { className: 'note-reason', hidden: true, style: 'background:#fff1f1;color:#8c1d1d;border:1px solid #e6b4b4;border-radius:8px;padding:8px 10px;margin:0 0 10px;font-size:13px;line-height:1.4;' }, opts.urgentHelp);
+      form.appendChild(urgentBox);
+      catSelect.addEventListener('change', () => {
+        const sel = opts.categories.find((c) => c.value === catSelect.value);
+        urgentBox.hidden = !(sel && sel.urgent);
+      });
+    }
+  }
   form.appendChild(el('label', { for: 'note-report-why' }, opts.label || 'Why?'));
   const why = el('textarea', { id: 'note-report-why', maxlength: String(opts.maxWhy || 500), spellcheck: 'true' });
   form.appendChild(why);
+  let blockCheck = null;
+  if (opts.alsoBlockLabel) {
+    blockCheck = el('input', { type: 'checkbox', id: 'note-report-block' });
+    if (opts.alsoBlockDefault) blockCheck.checked = true;
+    const blockLbl = el('label', { for: 'note-report-block', style: 'display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13.5px;cursor:pointer;' });
+    blockLbl.appendChild(blockCheck);
+    blockLbl.appendChild(document.createTextNode(opts.alsoBlockLabel));
+    form.appendChild(blockLbl);
+  }
   if (opts.hint) form.appendChild(el('div', { className: 'note-byline' }, opts.hint));
   const status = el('div', { className: 'note-reason', role: 'status' });
   form.appendChild(status);
@@ -305,7 +332,8 @@ export function openReportView(opts = {}) {
     if (!armed) return;
     send.disabled = true;
     status.textContent = '';
-    const out = await Promise.resolve(opts.onSend ? opts.onSend(why.value) : { ok: true });
+    const extra = (catSelect || blockCheck) ? { category: catSelect ? catSelect.value : 'general', alsoBlock: Boolean(blockCheck && blockCheck.checked) } : null;
+    const out = await Promise.resolve(opts.onSend ? (extra ? opts.onSend(why.value, extra) : opts.onSend(why.value)) : { ok: true });
     send.disabled = false;
     if (out && out.ok === false) {
       status.textContent = out.text || '';
