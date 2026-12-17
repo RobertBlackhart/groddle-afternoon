@@ -16,9 +16,9 @@ import {
   HALL_LEAVE_VERB,
   bureaucraticHallsFeature,
   hallSceneTsid,
-} from '../public/js/features/bureaucratic-halls-feature.js?v=c5d152cc';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=bff2f1de';
-import { LEGALIZE_HALL_TSID, LEGALIZE_SHARED_HALL } from '../public/js/legalize-it.js?v=9cce5d2c';
+} from '../public/js/features/bureaucratic-halls-feature.js?v=80b95947';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=1421418c';
+import { LEGALIZE_HALL_TSID, LEGALIZE_SHARED_HALL } from '../public/js/legalize-it.js?v=b10ab8cf';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));

@@ -27,8 +27,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 import { GSJS } from '../catalog/build.mjs';
-import { EMBLEM_FAVOR_COST, EMBLEM_FAVOR_INCREMENT, FAVOR_STUDY_SECONDS, GIANTS as REMAKE_GIANTS } from '../../public/js/shrines.js?v=d8ae4fc1';
-import { ICONIZE_COUNT } from '../../public/js/giant-icons.js?v=0265c21a';
+import { EMBLEM_FAVOR_COST, EMBLEM_FAVOR_INCREMENT, FAVOR_STUDY_SECONDS, GIANTS as REMAKE_GIANTS } from '../../public/js/shrines.js?v=e79e6d0b';
+import { ICONIZE_COUNT } from '../../public/js/giant-icons.js?v=b4b80afb';
 import { GIANT_ICON_DATA } from '../../public/js/giant-icons-data.js?v=5026b09c';
 import { esc, fmt, tsHtml } from './parts.mjs';
 

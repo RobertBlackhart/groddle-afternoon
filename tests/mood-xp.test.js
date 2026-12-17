@@ -13,13 +13,13 @@ import {
   moodXpMultiplier,
   moodXpMultiplierFor,
   setMoodXpEnv,
-} from '../public/js/mood-xp.js?v=e311b45c';
-import { collectQuoin, createQuoinState } from '../public/js/quoins.js?v=fe52a97e';
-import { applyVerbReward, getVerbReward } from '../public/js/verb-rewards.js?v=1057c4f0';
-import { applyDropResult } from '../public/js/drop-tables.js?v=593979c4';
-import { quoteShrineDonation } from '../public/js/shrines.js?v=d8ae4fc1';
+} from '../public/js/mood-xp.js?v=ef83f02b';
+import { collectQuoin, createQuoinState } from '../public/js/quoins.js?v=34876cac';
+import { applyVerbReward, getVerbReward } from '../public/js/verb-rewards.js?v=e08c2727';
+import { applyDropResult } from '../public/js/drop-tables.js?v=aeff31dc';
+import { quoteShrineDonation } from '../public/js/shrines.js?v=e79e6d0b';
 import { applyRewards } from '../public/js/quests.js?v=6e6666bc';
-import { bemoanSnoCone, eatSnoCone } from '../public/js/sno-cones.js?v=ee56fdb9';
+import { bemoanSnoCone, eatSnoCone } from '../public/js/sno-cones.js?v=926481c9';
 
 const GSJS = join(import.meta.dirname, '../../glitch-GameServerJS');
 const gsjs = (rel) => readFileSync(join(GSJS, rel), 'utf8');

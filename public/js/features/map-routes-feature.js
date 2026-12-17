@@ -75,10 +75,10 @@
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { STREET_INDEX } from '../street-loader.js?v=058d1dc0';
-import { SUBWAY_STREETS } from '../street-jobs.js?v=6cfeac34';
+import { SUBWAY_STREETS } from '../street-jobs.js?v=361d90b6';
 import { CARD_BADGE, STATIONS, SUBWAY_LINE, TEXT as SUBWAY_TEXT, gateFor, isCarTsid, papersHint, stationByTsid, surfaceStation } from '../subway.js?v=132d381e';
-import { countItem } from '../inventory.js?v=222eac99';
-import { hellFeature } from './hell-feature.js?v=bf943e59';
+import { countItem } from '../inventory.js?v=2f6c65d7';
+import { hellFeature } from './hell-feature.js?v=d58df858';
 import { postReachY } from '../street-model.js?v=dd61bc83';
 import {
   ROUTE_COLOR,
@@ -709,7 +709,7 @@ function glowTarget(engine, key, target, kind, verb) {
   glow.zIndex = (Number(sprite.zIndex) || 3) - 0.5;
   const layer = sprite.parent === engine.entityLayer ? routeGlowLayer(engine) : null;
   (layer || sprite.parent || engine.entityLayer).addChild(glow);
-  highlight = { kind, view: sprite, glow, key, target, door, verb, x: sprite.x, y: sprite.y - h / 2, w, h };
+  highlight = { kind, view: sprite, glow, key, target, door, verb, x: sprite.x, y: sprite.y - h / 2, w, h, bakedTex: null, bakedKey: null };
   if (kind === 'door') syncDoorGlow(highlight, engine);
   return true;
 }
@@ -762,7 +762,7 @@ const DOOR_GLOW_GAIN = 1.75;
 const SIGN_GLOW_BLUR = 8;
 
 function canBakeGlow(PIXI, renderer) {
-  if (!PIXI || !renderer || typeof renderer.generateTexture !== 'function' || !PIXI.Rectangle || !PIXI.Sprite) return false;
+  if (!PIXI || !renderer || typeof renderer.generateTexture !== 'function' || typeof PIXI.Container !== 'function' || !PIXI.Rectangle || !PIXI.Sprite) return false;
   if (PIXI.RendererType?.CANVAS != null && renderer.type === PIXI.RendererType.CANVAS) return false;
   return true;
 }
@@ -806,11 +806,18 @@ export function bakeDoorGlowTexture(PIXI, renderer, view, gsx, gsy) {
   const holder = new PIXI.Sprite(tex);
   holder.anchor?.set?.(ax, ay);
   holder.scale?.set?.(gsx, gsy);
-  holder.filters = buildDoorGlowFilters(PIXI);
+  let stage = null;
   try {
+    holder.filters = buildDoorGlowFilters(PIXI);
+    // Pixi 8's generateTexture passes transform: translate(-frame.x, -frame.y) to the root target,
+    // overriding the root's localTransform (ignoring scale/flip). Wrap holder in an unscaled Container
+    // so holder.scale (e.g. 0.5 for 2x decos, -0.5 when flipped) and filters apply (#1477, #1478).
+    const root = new PIXI.Container();
+    root.addChild(holder);
+    stage = root;
     const resolution = Math.min(2, Number(renderer.resolution) > 0 ? Number(renderer.resolution) : 1);
     const texture = renderer.generateTexture({
-      target: holder,
+      target: stage,
       frame: new PIXI.Rectangle(fx, fy, fw, fh),
       resolution,
     });
@@ -820,7 +827,8 @@ export function bakeDoorGlowTexture(PIXI, renderer, view, gsx, gsy) {
     return null;
   } finally {
     holder.filters = null;
-    holder.destroy?.();
+    if (stage) stage.destroy?.({ children: true });
+    else holder.destroy?.();
   }
 }
 

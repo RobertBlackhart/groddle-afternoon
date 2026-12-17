@@ -11,8 +11,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { saleVerbs } from '../public/js/home-street-mp.js?v=071e96d0';
-import { homeStorageFeature } from '../public/js/features/home-storage-feature.js?v=ca60763a';
+import { saleVerbs } from '../public/js/home-street-mp.js?v=cdd6b0d7';
+import { homeStorageFeature } from '../public/js/features/home-storage-feature.js?v=e43afa17';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -180,8 +180,8 @@ describe('names from neighbours-mp.js are imported wherever a feature calls them
 
 describe('#511 (G1027): the display box lists every item it takes', () => {
   it('no cap at 80: items late in the alphabet are offered', async () => {
-    const { depositChoices } = await import('../public/js/features/home-storage-feature.js?v=ca60763a');
-    const { ITEM_CATALOG } = await import('../public/js/inventory.js?v=222eac99');
+    const { depositChoices } = await import('../public/js/features/home-storage-feature.js?v=e43afa17');
+    const { ITEM_CATALOG } = await import('../public/js/inventory.js?v=2f6c65d7');
     // 120 plain things in the pack (the catalog in node holds only the starter items).
     const added = [];
     for (let i = 0; i < 120; i += 1) {

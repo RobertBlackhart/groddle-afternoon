@@ -91,9 +91,9 @@
  *   powderCharges, powderNoNo, powderTreesGrown.
  */
 
-import { addItem, countItem, removeItem } from '../inventory.js?v=222eac99';
+import { addItem, countItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { getGameDayKey } from '../game-day.js?v=81cf01a3';
-import { isPooped } from '../hell.js?v=734d747a';
+import { isPooped } from '../hell.js?v=280262b6';
 import { forceMetabolic, gainMetabolic, loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
 import {
   POWDERS,
@@ -111,15 +111,15 @@ import {
   sniffNoNo,
   sprinkleHallowed,
   usePowderCharge,
-} from '../powders.js?v=27946c53';
-import { itemVerbAchievementCounters } from '../item-verbs.js?v=ecade42e';
-import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=4a4efcf3';
-import { migrateClassValue } from '../tools.js?v=a93cc3f0';
+} from '../powders.js?v=7b012b27';
+import { itemVerbAchievementCounters } from '../item-verbs.js?v=d503a7dd';
+import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=11d4b68d';
+import { migrateClassValue } from '../tools.js?v=bf96d2f1';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
-import { DEAD_TRANT_CLASSES } from '../patches.js?v=74bbad2e';
-import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=db9d4de7';
-import { hellFeature } from './hell-feature.js?v=bf943e59';
-import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
+import { DEAD_TRANT_CLASSES } from '../patches.js?v=58add684';
+import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=a0b626ab';
+import { hellFeature } from './hell-feature.js?v=d58df858';
+import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { displayTopOf, playSheetOverlay } from '../overlay-art.js?v=7194f908';
 import { pcOverlayPoint, playItemOverlay } from '../item-overlay.js?v=81ebdff9';
 import { POWDER_SHAKE, powderShakerSheet } from '../powder-shakers.js?v=fcd18855';

@@ -18,7 +18,7 @@
  * sent), chatLinkOpened (kind:id of the last one clicked).
  */
 
-import { ITEM_CATALOG } from '../inventory.js?v=222eac99';
+import { ITEM_CATALOG } from '../inventory.js?v=2f6c65d7';
 import { IM_PREFIX } from '../player-im.js?v=03d21285';
 import {
   GAME_LINK_TEXT,

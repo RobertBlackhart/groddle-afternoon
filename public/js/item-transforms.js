@@ -31,7 +31,7 @@
  * pushes no item_give, its createItem leaves nothing over).
  */
 
-import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from './inventory.js?v=222eac99';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from './inventory.js?v=2f6c65d7';
 import { skillPackageDetails } from './skill-packages.js?v=bfb87281';
 import { gainMetabolic, loseEnergy, loseMood, moodMax } from './metabolics.js?v=48f784bf';
 

@@ -10,8 +10,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { closedStreets, normalizeStreetJobState, roadClosure } from '../public/js/street-jobs.js?v=6cfeac34';
-import { applyWorld } from '../public/js/street-jobs-mp.js?v=85437018';
+import { closedStreets, normalizeStreetJobState, roadClosure } from '../public/js/street-jobs.js?v=361d90b6';
+import { applyWorld } from '../public/js/street-jobs-mp.js?v=d896c710';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');

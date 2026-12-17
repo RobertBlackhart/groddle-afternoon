@@ -13,7 +13,7 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { askOffReason, phaseDelayNotice } from '../public/js/street-job-asks.js?v=450f6ee7';
+import { askOffReason, phaseDelayNotice } from '../public/js/street-job-asks.js?v=f960cf80';
 import { WHY_HOST, WHY_NOTE, WHY_ROW } from '../public/js/ui/why-off.js?v=98613a13';
 import {
   TOWER_RESTORES,
@@ -24,9 +24,9 @@ import {
   phaseBaseCost,
   phaseRequirements,
   sharePercent,
-} from '../public/js/street-jobs.js?v=6cfeac34';
-import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=af6789e9';
-import { createToolConditionState } from '../public/js/tools.js?v=a93cc3f0';
+} from '../public/js/street-jobs.js?v=361d90b6';
+import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=ce7a5fb7';
+import { createToolConditionState } from '../public/js/tools.js?v=bf96d2f1';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

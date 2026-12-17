@@ -36,7 +36,7 @@
  */
 
 import { activeSeasons, parseSeasonDate, seasonYearKey } from '../seasons.js?v=400c1b61';
-import { addItem, ensureItem } from '../inventory.js?v=222eac99';
+import { addItem, ensureItem } from '../inventory.js?v=2f6c65d7';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=81cf01a3';
 import { saveStore, savedThrough } from '../save-store.js?v=a4851e66';
@@ -47,8 +47,8 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=ca6e6a7f';
 import { textureFromUrl } from '../textures.js?v=df50f621';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
-import { projectApi } from './street-jobs-feature.js?v=af6789e9';
-import { fireworksUnder, viewport } from './spirit-loneliness-feature.js?v=78b9f045';
+import { projectApi } from './street-jobs-feature.js?v=ce7a5fb7';
+import { fireworksUnder, viewport } from './spirit-loneliness-feature.js?v=39d6e4f9';
 import {
   ART_FIT_W,
   BULBS,

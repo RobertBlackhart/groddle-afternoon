@@ -15,7 +15,7 @@ import {
   quoinRespawnMs,
   regionQuoinType,
   streetQuoinClass,
-} from '../public/js/quoins.js?v=fe52a97e';
+} from '../public/js/quoins.js?v=34876cac';
 import { HAS_SERVER, serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

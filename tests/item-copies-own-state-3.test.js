@@ -28,18 +28,18 @@ import {
   setCopyTag,
   setToolRemaining,
   toolCopies,
-} from '../public/js/tools.js?v=a93cc3f0';
+} from '../public/js/tools.js?v=bf96d2f1';
 import { COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/copy-tags.js?v=65211884';
-import { goodsWithHeldTags, normalizeGoods, normalizeSlice, sameGoods, settleDone } from '../public/js/trade.js?v=b746e57f';
-import { giftEffects, normalizeGift, normalizeGiftsSlice, wrapBox } from '../public/js/gifts.js?v=98c5f671';
-import { dropEffect, normalizeGroundStack, normalizeItem } from '../public/js/drops-mp.js?v=fb677b8c';
-import { normalizeListing } from '../public/js/auctions.js?v=1b06b2df';
-import { cabinetMove, cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=152b18f8';
-import { CUBIMAL_NAMING } from '../public/js/cubimals.js?v=83e3937a';
+import { goodsWithHeldTags, normalizeGoods, normalizeSlice, sameGoods, settleDone } from '../public/js/trade.js?v=dabe54d3';
+import { giftEffects, normalizeGift, normalizeGiftsSlice, wrapBox } from '../public/js/gifts.js?v=fd29cfae';
+import { dropEffect, normalizeGroundStack, normalizeItem } from '../public/js/drops-mp.js?v=2be57ab1';
+import { normalizeListing } from '../public/js/auctions.js?v=ffc2301e';
+import { cabinetMove, cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=7f0bd575';
+import { CUBIMAL_NAMING } from '../public/js/cubimals.js?v=1c3846dd';
 import { FAVOR_GIANTS } from '../public/js/potions.js?v=4f4c996d';
-import { HOPPER_CEILING, STILL } from '../public/js/machines.js?v=a97e0876';
+import { HOPPER_CEILING, STILL } from '../public/js/machines.js?v=a0bc2a01';
 import { teachPhrase } from '../public/js/seasons.js?v=400c1b61';
-import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=222eac99';
+import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=2f6c65d7';
 import { HAS_PHP, PHP } from './php.js';
 
 /** A copy of the feature of its own (its realtime binding is module state). */

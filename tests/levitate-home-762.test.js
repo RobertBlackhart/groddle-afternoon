@@ -13,9 +13,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=8dc66af9';
-import { createInventory } from '../public/js/inventory.js?v=222eac99';
-import { createToolConditionState } from '../public/js/tools.js?v=a93cc3f0';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=ba8afc26';
+import { createInventory } from '../public/js/inventory.js?v=2f6c65d7';
+import { createToolConditionState } from '../public/js/tools.js?v=bf96d2f1';
 
 const root = join(import.meta.dirname, '..');
 const ORB = join(root, '../glitch-GameServerJS/items/focusing_orb.js');

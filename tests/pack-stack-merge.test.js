@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { ITEM_CATALOG, isToolItem, removeItem } from '../public/js/inventory.js?v=222eac99';
+import { ITEM_CATALOG, isToolItem, removeItem } from '../public/js/inventory.js?v=2f6c65d7';
 import { PACK_CAPACITY, layoutPack, moveStack, stackMaxOf } from '../public/js/pack-slots.js?v=47306c63';
 
 const root = join(import.meta.dirname, '..');

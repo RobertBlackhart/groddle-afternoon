@@ -28,10 +28,10 @@
  * hellBarTickets, hellBarWine, hellBarLast.
  */
 
-import { addItem, countItem, removeItem } from '../inventory.js?v=222eac99';
+import { addItem, countItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=df50f621';
 import { pixiSpeed } from '../sprite-sheets.js?v=9f625894';
-import { ensureHellItems, HELL_BARTENDER, HELL_SPRITES } from '../hell.js?v=734d747a';
+import { ensureHellItems, HELL_BARTENDER, HELL_SPRITES } from '../hell.js?v=280262b6';
 import { questFlagsFeature } from './quest-flags-feature.js?v=17c6ef48';
 import {
   BARTENDER,
@@ -49,7 +49,7 @@ import {
   isHellBarTsid,
   pickBartenderLine,
   talkStateFor,
-} from '../hell-bar.js?v=a6fc33ec';
+} from '../hell-bar.js?v=0e88bc5b';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=ca6e6a7f';
 
 export const HELL_BAR_FEATURE_ID = 'hell-bar';

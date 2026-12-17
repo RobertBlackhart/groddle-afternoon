@@ -14,7 +14,7 @@ import {
   createActivityLog,
   appendActivity,
   VERB_REWARDS,
-} from '../public/js/verb-rewards.js?v=1057c4f0';
+} from '../public/js/verb-rewards.js?v=e08c2727';
 import {
   RECIPE_CATALOG,
   TOOL_CATALOG,
@@ -39,7 +39,7 @@ import {
   starterCraftIngredients,
   pluralizeItem,
   madeHeadline,
-} from '../public/js/making.js?v=657887a1';
+} from '../public/js/making.js?v=de9968bf';
 import { outputIconsHtml, outputsPhrase, recipeOutputRows } from '../public/js/ui/recipe-outputs.js?v=610c067f';
 import {
   createInventory,
@@ -50,13 +50,13 @@ import {
   listPackItemSlots,
   listPackToolSlots,
   listPackRows,
-} from '../public/js/inventory.js?v=222eac99';
+} from '../public/js/inventory.js?v=2f6c65d7';
 import {
   buildActivitySegments,
   activitySegmentsToHtml,
   formatSignedDelta,
-} from '../public/js/verb-rewards.js?v=1057c4f0';
-import { runVerb } from '../public/content.js?v=5b08a500';
+} from '../public/js/verb-rewards.js?v=e08c2727';
+import { runVerb } from '../public/content.js?v=53c70aaf';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const recipesPath = join(__dirname, '../public/assets/content/recipes.json');
@@ -476,7 +476,7 @@ describe('UI wiring', () => {
 
 describe('quest-taught recipes (learnt 3)', () => {
   it('Batterfly Bounty teaches the Batterfly Bounty Booster Bar', async () => {
-    const { RECIPE_CATALOG, canCraft, searchRecipes, recipeKnown, loadRecipeCatalog } = await import('../public/js/making.js?v=657887a1');
+    const { RECIPE_CATALOG, canCraft, searchRecipes, recipeKnown, loadRecipeCatalog } = await import('../public/js/making.js?v=de9968bf');
     if (typeof loadRecipeCatalog === 'function') await loadRecipeCatalog?.();
     const bar = Object.values(RECIPE_CATALOG).find((r) => r.id === '305');
     assert.ok(bar, 'recipe 305 imported');

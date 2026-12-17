@@ -105,8 +105,8 @@
  * grant(class, n) to gain something the way a reward does.
  */
 
-import { itemCount, itemName } from '../item-names.js?v=ffd6ee66';
-import { ITEM_CATALOG, addItem, isToolItem, itemCatalogClasses, itemIcon, removeItem } from '../inventory.js?v=222eac99';
+import { itemCount, itemName } from '../item-names.js?v=76538c9e';
+import { ITEM_CATALOG, addItem, isToolItem, itemCatalogClasses, itemIcon, removeItem } from '../inventory.js?v=2f6c65d7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import {
   BAG_DEFS,
@@ -147,7 +147,7 @@ import {
   unitRankAt,
   vendorRockAllowance,
 } from '../pack-slots.js?v=47306c63';
-import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=a93cc3f0';
+import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=bf96d2f1';
 import { createMinnAccount } from '../minn-account.js?v=d4646b1d';
 import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=fb70e3f8';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';

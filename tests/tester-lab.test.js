@@ -46,7 +46,7 @@ import {
   testerLabTierInfo,
   testerLabUnlockedTier,
   testerTierForPoints,
-} from '../public/js/tester-lab.js?v=599f4540';
+} from '../public/js/tester-lab.js?v=2820d4fb';
 import {
   claimKeepsake,
   enterWeirdRoom,
@@ -55,7 +55,7 @@ import {
   testerLabFeature,
   toggleWallJumpLab,
   unlockEligibleStyles,
-} from '../public/js/features/tester-lab-feature.js?v=15dfa89c';
+} from '../public/js/features/tester-lab-feature.js?v=5c4de0fc';
 import { INTERROGATION_FLOOR_Y } from '../public/js/interrogation-room.js?v=f621c3b9';
 import {
   FURNITURE_UPGRADES,
@@ -63,7 +63,7 @@ import {
   applyUpgrade,
   cleanUpgradeId,
   listUpgrades,
-} from '../public/js/furniture-upgrades.js?v=a05e89a6';
+} from '../public/js/furniture-upgrades.js?v=8a0186ae';
 import { FURNITURE_UPGRADE_COUNTS } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 import {
   createHomeDecorState,
@@ -71,15 +71,15 @@ import {
   normalizeHomeDecorState,
   setHomeFrameStyle,
   setHomeTexture,
-} from '../public/js/home-decor.js?v=12da71f3';
+} from '../public/js/home-decor.js?v=8f0fdafd';
 import { pieceUrl, roomPieces } from '../public/js/home-wallpaper.js?v=925f1836';
 import { labQuarterHouseAllowed, labQuarterHouseChoices, shownHouse } from '../public/js/home-house.js?v=62a06dcb';
 import { createHomeState, normalizeLotHouse, setHomeLotHouse } from '../public/js/homes.js?v=2b1db9f5';
-import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView } from '../public/js/staff-plaque.js?v=551052b6';
-import { codeAllowed } from '../public/js/code-mode.js?v=f786cb65';
-import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=50a00d62';
+import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView } from '../public/js/staff-plaque.js?v=659813b9';
+import { codeAllowed } from '../public/js/code-mode.js?v=d3b68e49';
+import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=c5e492ab';
 import { bootDataFrom } from '../public/js/online-boot.js?v=75b35bd7';
-import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=de783176';
+import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=2b264919';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 import { joinableStreet } from '../public/js/shared-street.js?v=fa289168';
 
@@ -505,7 +505,7 @@ describe('Per-Tier Keepsakes (T1-T4), Pocket Toys, Weird Door (T4), Radio Lock &
     assert.equal(toasts.length, 2);
   });
 
-  it('Weird Door (T4) lists all 4 unlinked mystery rooms (all JSONs shipped), gates below T4, and returns to Lab', async () => {
+  it('Weird Door (T4) lists all 4 secret/unusual rooms (all JSONs shipped), gates below T4, and returns to Lab', async () => {
     testerLabFeature._reset();
     assert.equal(TESTER_LAB_WEIRD_ROOMS.length, 4);
     for (const rm of TESTER_LAB_WEIRD_ROOMS) {

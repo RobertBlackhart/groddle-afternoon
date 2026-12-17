@@ -56,7 +56,7 @@ import {
 } from '../climb-lab.js?v=d24a7685';
 import { climbLabSession } from '../climb-lab-boot.js?v=669e22bb';
 import { mapVisit } from '../map-visit.js?v=b6dade5d';
-import { addItem, countItem, ensureItem } from '../inventory.js?v=222eac99';
+import { addItem, countItem, ensureItem } from '../inventory.js?v=2f6c65d7';
 import { frameTexture, onArrives, textureFromUrl } from '../textures.js?v=df50f621';
 
 const ART = 'assets/sprites/made/climb-lab/';

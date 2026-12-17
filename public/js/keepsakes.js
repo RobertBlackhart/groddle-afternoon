@@ -10,7 +10,7 @@
  * (inventions ours-keepsake-words).
  */
 
-import { itemName as nameOfItem } from './item-names.js?v=ffd6ee66';
+import { itemName as nameOfItem } from './item-names.js?v=76538c9e';
 
 /** Classes whose canDrop() returns false in the source: no Drop row at all (takeable.js 110-116). */
 export const DROP_HIDDEN = Object.freeze(new Set(['juju_paperweight', 'juju_trowel']));

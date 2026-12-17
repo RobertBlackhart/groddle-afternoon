@@ -27,9 +27,9 @@
  *    while you were away are announced once (800-806).
  */
 
-import { itemName as nameOfItem } from './item-names.js?v=ffd6ee66';
-import { formatStack } from './gifts.js?v=98c5f671';
-import { cleanCopyTag } from './tools.js?v=a93cc3f0';
+import { itemName as nameOfItem } from './item-names.js?v=76538c9e';
+import { formatStack } from './gifts.js?v=fd29cfae';
+import { cleanCopyTag } from './tools.js?v=bf96d2f1';
 import { noteArrivedWords } from './copy-tags.js?v=65211884';
 import { groundNoteReportable } from './ground-notes.js?v=0a640a4f';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';

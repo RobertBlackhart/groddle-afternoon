@@ -36,8 +36,8 @@
  * sceneId, sceneStatus, sceneProgress, sceneQuoins, sceneReward, sceneDemo.
  */
 
-import { countItem, ensureItem } from '../inventory.js?v=222eac99';
-import { QUOIN_SHEET, QUOIN_TYPES, creditQuoinStat, quoinPay, quoinTouches } from '../quoins.js?v=fe52a97e';
+import { countItem, ensureItem } from '../inventory.js?v=2f6c65d7';
+import { QUOIN_SHEET, QUOIN_TYPES, creditQuoinStat, quoinPay, quoinTouches } from '../quoins.js?v=34876cac';
 import {
   BEAM_ME_DOWN,
   CONSTELLATION,
@@ -62,7 +62,7 @@ import {
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { createStuckAsker } from '../stuck-prompt.js?v=d1917413';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=df50f621';
-import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
+import { formatMoodXpReward, grantMoodXp, moodXpMultiplierFor } from '../mood-xp.js?v=ef83f02b';
 import { partySpaceForStreet } from '../party-spaces.js?v=b3a31fcf';
 import { anchorBottomCentre } from '../sprite-feet.js?v=ca6e6a7f';
 import { teleportWithinStreet } from '../within-street.js?v=5ce33cdf';
@@ -808,7 +808,10 @@ function stepBeam(engine) {
     // 185-186 metabolics_add_*): the tank, never a flat 100, refused while dead.
     else amount = creditQuoinStat(pc, q.type, pay);
     const label = QUOIN_TYPES[q.type]?.label || 'iMG';
-    engine.floatText(q.x, q.y - 14, `+${amount} ${label}`, '#ffffff');
+    const lowMoodZero = q.type === 'xp' && pay > 0 && amount === 0 && moodXpMultiplierFor(pc) === 0;
+    const floatCopy = q.type === 'xp' ? formatMoodXpReward(pc, pay, amount) : `+${amount} ${label}`;
+    engine.floatText(q.x, q.y - 14, floatCopy, '#ffffff');
+    if (lowMoodZero) engine.pushActivity?.(`Beam Me Down: ${floatCopy}.`);
     engine.playSound(`QUOIN_${q.type.toUpperCase()}`, { volume: 0.45 });
     engine.updateHud();
   }

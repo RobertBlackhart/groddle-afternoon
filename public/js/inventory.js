@@ -7,7 +7,7 @@
 
 /** Canonical icon path for a class_tsid (OGA iconic extract). */
 import { metabolicGain, moodMax, shiftMetabolic } from './metabolics.js?v=48f784bf';
-import { grantMoodXp } from './mood-xp.js?v=e311b45c';
+import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 import { ITEM_NAMES } from './item-names-data.js?v=0553cee9';
 export function itemIcon(classTsid) {
   if (!classTsid) return 'assets/sprites/icons/apple.webp';

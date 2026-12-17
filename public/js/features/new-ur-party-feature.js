@@ -27,8 +27,8 @@
  * (sparkling count), newUrHats (on|off), newUrPartyLast.
  */
 
-import { addItem, countItem, ensureItem, registerItemUse, removeItem } from '../inventory.js?v=222eac99';
-import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=657887a1';
+import { addItem, countItem, ensureItem, registerItemUse, removeItem } from '../inventory.js?v=2f6c65d7';
+import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=de9968bf';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { parseSeasonDate, urDate } from '../seasons.js?v=400c1b61';

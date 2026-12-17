@@ -37,13 +37,13 @@ import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=bcce53
 import { HALL_ROOM_DOOR_ID, hallRoomJob as machineRoomJob } from './group-hall-room.js?v=987e12c3';
 import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=69600f67';
 import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=b729949d';
-import { libraryDoorClearX } from './group-hall-library.js?v=75d74f90';
+import { libraryDoorClearX } from './group-hall-library.js?v=f9509712';
 import { HALL_END_DOOR_SPEC, hallEndDoorAt, hallEndWalls } from './group-hall-style.js?v=d0fdbcb9';
-import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, placeFurniture, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=12da71f3';
-import { applyUpgrade, cleanHistory, cleanUpgradeId } from './furniture-upgrades.js?v=a05e89a6';
+import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, placeFurniture, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=8f0fdafd';
+import { applyUpgrade, cleanHistory, cleanUpgradeId } from './furniture-upgrades.js?v=8a0186ae';
 import { footOf } from './sprite-feet.js?v=ca6e6a7f';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=0f856000';
-import { isTrophyDecor } from './home-trophies.js?v=f41256c5';
+import { isTrophyDecor } from './home-trophies.js?v=5b611604';
 
 /** The hall's room: its realtime street id and its job. */
 export const HALL_ROOM_PREFIX = 'HALLCLUB_';

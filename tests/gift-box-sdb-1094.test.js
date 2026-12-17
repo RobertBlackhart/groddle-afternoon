@@ -19,15 +19,15 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { page } from './social-fake-dom.js';
-import { GIFT_WRAPPED, giftTag, giftTagId } from '../public/js/gifts.js?v=98c5f671';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=7b4caa06';
-import { DISPLAY_TEXT, createHomeDecorState, displayDeposit, displayQuestReward, displayRefusal, isDisplayBag, placeFurniture } from '../public/js/home-decor.js?v=12da71f3';
-import { ITEM_CATALOG, addItem, countItem, removeItem } from '../public/js/inventory.js?v=222eac99';
+import { GIFT_WRAPPED, giftTag, giftTagId } from '../public/js/gifts.js?v=fd29cfae';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=0c4ce445';
+import { DISPLAY_TEXT, createHomeDecorState, displayDeposit, displayQuestReward, displayRefusal, isDisplayBag, placeFurniture } from '../public/js/home-decor.js?v=8f0fdafd';
+import { ITEM_CATALOG, addItem, countItem, removeItem } from '../public/js/inventory.js?v=2f6c65d7';
 import { isBagClass } from '../public/js/pack-slots.js?v=47306c63';
-import { boxLoses } from '../public/js/box-copies.js?v=7c97e7fe';
-import { cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=152b18f8';
-import { bindToolInventory, copyTagKind, copyTags, createToolConditionState, normalizeToolConditionState, receiveToolCopy, setCopyTag, takeToolCopy } from '../public/js/tools.js?v=a93cc3f0';
-import { createDroppedItemState, parseDroppedItemState, placeWholeStack, serializeDroppedItemState, takeDroppedRecord } from '../public/js/world-items.js?v=445a49b5';
+import { boxLoses } from '../public/js/box-copies.js?v=ead04fd7';
+import { cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=7f0bd575';
+import { bindToolInventory, copyTagKind, copyTags, createToolConditionState, normalizeToolConditionState, receiveToolCopy, setCopyTag, takeToolCopy } from '../public/js/tools.js?v=bf96d2f1';
+import { createDroppedItemState, parseDroppedItemState, placeWholeStack, serializeDroppedItemState, takeDroppedRecord } from '../public/js/world-items.js?v=456b69a6';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

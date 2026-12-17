@@ -27,10 +27,10 @@ import { IMAGINATION_UPGRADES, imaginationPhysics, SOURCE_DEFAULT_PHYSICS } from
 import { urDate } from '../public/js/seasons.js?v=400c1b61';
 import { newUrMidnights, newUrMoment, urMidnightOf } from '../public/js/new-ur.js?v=eab015b1';
 import { listMailboxMessages, unreadMailCount } from '../public/js/mailbox.js?v=dd6a5ffb';
-import { isPooped, lowEnergyNow, normalizeHellState, shouldWarnLowEnergy } from '../public/js/hell.js?v=734d747a';
+import { isPooped, lowEnergyNow, normalizeHellState, shouldWarnLowEnergy } from '../public/js/hell.js?v=280262b6';
 import { ROOM_STREETS, roomForStreet } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { ITEM_CATALOG, ensureItem, itemCatalogClasses } from '../public/js/inventory.js?v=222eac99';
-import { appliedUpgrade } from '../public/js/street-jobs.js?v=6cfeac34';
+import { ITEM_CATALOG, ensureItem, itemCatalogClasses } from '../public/js/inventory.js?v=2f6c65d7';
+import { appliedUpgrade } from '../public/js/street-jobs.js?v=361d90b6';
 
 const root = join(import.meta.dirname, '..');
 let chromium = null;

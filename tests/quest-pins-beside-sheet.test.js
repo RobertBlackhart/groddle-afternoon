@@ -22,7 +22,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4f5bc60e';
 import { getQuestProgress } from '../public/js/quests.js?v=6e6666bc';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=6294aaf6';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=cb0088be';
 import { questStep } from '../public/js/ui/quest-sheet.js?v=b86d3272';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');

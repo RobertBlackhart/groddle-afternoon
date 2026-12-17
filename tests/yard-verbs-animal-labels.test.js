@@ -131,7 +131,7 @@ describe('visitor home-animal labels (yard-verbs-mp-feature)', () => {
     };
 
     try {
-      const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=8f39b423');
+      const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=1c8c1f2e');
       yardVerbsMpFeature.onTick(16, 1, engine);
       assert.ok(await waitFor(() => globalThis.groddleYard?.visit?.animals.size === 3), 'street visit loaded');
 

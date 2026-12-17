@@ -20,4 +20,4 @@ export {
   readableId,
   setItemNameMissHook,
   sourceItemNames,
-} from './inventory.js?v=222eac99';
+} from './inventory.js?v=2f6c65d7';

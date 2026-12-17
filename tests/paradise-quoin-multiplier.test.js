@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { quoinPay, createQuoinState } from '../public/js/quoins.js?v=fe52a97e';
+import { quoinPay, createQuoinState } from '../public/js/quoins.js?v=34876cac';
 import {
   PARADISE_COURSES,
   collectParadisePickup,
@@ -17,10 +17,10 @@ import {
   finishParadiseRun,
   paradiseTicketCost,
   passParadiseRing,
-} from '../public/js/paradise-flight.js?v=e0ab6d49';
+} from '../public/js/paradise-flight.js?v=eb3d5599';
 import { recordedBenefit } from '../public/js/paradise-courses.js?v=dc5d5109';
 import { BEAM_ME_DOWN, beamQuoins } from '../public/js/puzzle-scenes.js?v=5bb118a5';
-import { moodScaledXp } from '../public/js/mood-xp.js?v=e311b45c';
+import { moodScaledXp } from '../public/js/mood-xp.js?v=ef83f02b';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (rel) => readFileSync(join(here, '..', rel), 'utf8');

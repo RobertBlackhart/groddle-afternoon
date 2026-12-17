@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { packStamp } from '../public/js/inventory.js?v=222eac99';
-import { bindToolInventory, createToolConditionState, getToolCondition, repairToolCondition, setToolRemaining, useToolCondition } from '../public/js/tools.js?v=a93cc3f0';
+import { packStamp } from '../public/js/inventory.js?v=2f6c65d7';
+import { bindToolInventory, createToolConditionState, getToolCondition, repairToolCondition, setToolRemaining, useToolCondition } from '../public/js/tools.js?v=bf96d2f1';
 import { createPackRow } from '../public/js/ui/pack-row.js?v=3503e6b5';
 import { FakeEl, page } from './social-fake-dom.js';
 

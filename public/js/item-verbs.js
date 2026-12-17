@@ -11,7 +11,7 @@
  * `<class>:<verb>` and `VERB:<verb>:<class>` (itemVerbAchievementCounters).
  */
 
-import { grantMoodXp } from './mood-xp.js?v=e311b45c';
+import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 import { gainMetabolic, loseEnergy, loseMood, metabolicGain } from './metabolics.js?v=48f784bf';
 
 const ENERGY = "You don't have enough energy to do this.";

@@ -53,7 +53,7 @@ import {
   planStreetQuoins,
   streetQuoinClass,
   streetQuoinPoints,
-} from '../public/js/quoins.js?v=fe52a97e';
+} from '../public/js/quoins.js?v=34876cac';
 import { isPartyStreet, partyEcologyEntry, partySpaceForStreet } from '../public/js/party-spaces.js?v=b3a31fcf';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 

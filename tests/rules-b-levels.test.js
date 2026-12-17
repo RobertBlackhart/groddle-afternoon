@@ -5,10 +5,10 @@ import assert from 'node:assert/strict';
 import { describe, it, afterEach } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { collectQuoin, createQuoinState } from '../public/js/quoins.js?v=fe52a97e';
+import { collectQuoin, createQuoinState } from '../public/js/quoins.js?v=34876cac';
 import { MAX_XP, XP_FOR_LEVEL, reconcilePlayerProgression } from '../public/js/progression.js?v=05ff0260';
 import { loseMood, setMetabolicGainGate, setMoodLossNotice } from '../public/js/metabolics.js?v=48f784bf';
-import { gameDayIndex } from '../public/js/musicblocks.js?v=b3089b11';
+import { gameDayIndex } from '../public/js/musicblocks.js?v=e6827dc6';
 import { GAME_EPOCH_MS, GAME_DAY_MS } from '../public/js/game-day.js?v=81cf01a3';
 import { levelUpStreetLine } from '../public/js/features/level-up-mp-feature.js?v=22659e6d';
 

@@ -21,15 +21,15 @@ import {
   spendMetabolic,
   topUpMetabolic,
 } from '../public/js/metabolics.js?v=48f784bf';
-import { metabolicGate, normalizeHellState } from '../public/js/hell.js?v=734d747a';
-import { applyDropResult } from '../public/js/drop-tables.js?v=593979c4';
+import { metabolicGate, normalizeHellState } from '../public/js/hell.js?v=280262b6';
+import { applyDropResult } from '../public/js/drop-tables.js?v=aeff31dc';
 import { performEmotionalBearAction, normalizeEmotionalBearState } from '../public/js/emotional-bear.js?v=982d25a0';
-import { createInventory, useItem } from '../public/js/inventory.js?v=222eac99';
+import { createInventory, useItem } from '../public/js/inventory.js?v=2f6c65d7';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4f5bc60e';
 import { applySetFree } from '../public/js/animal-set-free.js?v=6fcd8355';
-import { butterUpChicken } from '../public/js/animal-flattery.js?v=fbaa1018';
-import { creditQuoinStat } from '../public/js/quoins.js?v=fe52a97e';
-import { ITEM_VERBS, runItemVerb } from '../public/js/item-verbs.js?v=ecade42e';
+import { butterUpChicken } from '../public/js/animal-flattery.js?v=00eec4db';
+import { creditQuoinStat } from '../public/js/quoins.js?v=34876cac';
+import { ITEM_VERBS, runItemVerb } from '../public/js/item-verbs.js?v=d503a7dd';
 import { reconcilePlayerProgression } from '../public/js/progression.js?v=05ff0260';
 
 const here = dirname(fileURLToPath(import.meta.url));

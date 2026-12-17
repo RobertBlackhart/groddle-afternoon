@@ -15,10 +15,10 @@
  * - achievements/*foxbrusher*.js, fleet_foxer.js, fox_tourist.js
  */
 
-import { addItem, countItem, ensureItem } from './inventory.js?v=222eac99';
-import { canUseTool, useToolCondition } from './tools.js?v=a93cc3f0';
+import { addItem, countItem, ensureItem } from './inventory.js?v=2f6c65d7';
+import { canUseTool, useToolCondition } from './tools.js?v=bf96d2f1';
 import { foxBrushingCard, scaledToolWear } from './imagination-effects.js?v=0731ad34';
-import { grantMoodXp } from './mood-xp.js?v=e311b45c';
+import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
 import { isStandable } from './street-model.js?v=dd61bc83';
 import { frontArtShare } from './street-ecology.js?v=db05be5d';

@@ -18,17 +18,17 @@ import {
   setMetabolicLossGate,
   shiftMetabolic,
 } from '../public/js/metabolics.js?v=48f784bf';
-import { applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=af91a2eb';
+import { applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=aec42dd7';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4f5bc60e';
-import { HELL_TEXT, metabolicGate, normalizeHellState } from '../public/js/hell.js?v=734d747a';
-import { BUTTER_UP, butterUpChicken } from '../public/js/animal-flattery.js?v=fbaa1018';
+import { HELL_TEXT, metabolicGate, normalizeHellState } from '../public/js/hell.js?v=280262b6';
+import { BUTTER_UP, butterUpChicken } from '../public/js/animal-flattery.js?v=00eec4db';
 import { SET_FREE, applySetFree } from '../public/js/animal-set-free.js?v=6fcd8355';
-import { applyVerbReward, getVerbReward } from '../public/js/verb-rewards.js?v=1057c4f0';
-import { createInventory, countItem } from '../public/js/inventory.js?v=222eac99';
-import { startAssembly, startDisassembly } from '../public/js/machines.js?v=a97e0876';
-import { createToolConditionState, repairToolCondition, setToolRemaining } from '../public/js/tools.js?v=a93cc3f0';
-import { smeltMetalRocks } from '../public/js/mining.js?v=99dd8efa';
-import { craftRecipe } from '../public/js/making.js?v=657887a1';
+import { applyVerbReward, getVerbReward } from '../public/js/verb-rewards.js?v=e08c2727';
+import { createInventory, countItem } from '../public/js/inventory.js?v=2f6c65d7';
+import { startAssembly, startDisassembly } from '../public/js/machines.js?v=a0bc2a01';
+import { createToolConditionState, repairToolCondition, setToolRemaining } from '../public/js/tools.js?v=bf96d2f1';
+import { smeltMetalRocks } from '../public/js/mining.js?v=312c5dea';
+import { craftRecipe } from '../public/js/making.js?v=de9968bf';
 import { doChore, neighbourById, normalizeNeighbourState } from '../public/js/neighbours.js?v=13f35acd';
 
 const here = dirname(fileURLToPath(import.meta.url));

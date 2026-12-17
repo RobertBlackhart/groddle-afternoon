@@ -21,7 +21,7 @@ import {
   quoinTypeShards,
   stackQuoinText,
 } from '../public/js/quoin-shards.js?v=121156a0';
-import { QUOIN_TYPES, collectQuoin, createQuoinState, creditQuoinStat } from '../public/js/quoins.js?v=fe52a97e';
+import { QUOIN_TYPES, collectQuoin, createQuoinState, creditQuoinStat } from '../public/js/quoins.js?v=34876cac';
 import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=fc6ed0dd';
 
 const here = import.meta.dirname;
@@ -349,7 +349,7 @@ describe('the collector\'s burst on the page (features/quoin-shards-feature.js q
   }
 
   async function setup() {
-    const { quoinShardsFeature } = await import('../public/js/features/quoin-shards-feature.js?v=ff87b23f');
+    const { quoinShardsFeature } = await import('../public/js/features/quoin-shards-feature.js?v=ba5a8f5e');
     const PIXI = fakePixi();
     const data = {};
     const engine = { PIXI, fxLayer: new PIXI.Container(), setData: (k, v) => { data[k] = v; }, param: () => null };

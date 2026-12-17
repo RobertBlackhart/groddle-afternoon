@@ -12,7 +12,7 @@
  * third of Glitch's 20 s); rock chunks 50 → deplete/respawn.
  */
 
-import { itemCount } from './item-names.js?v=ffd6ee66';
+import { itemCount } from './item-names.js?v=76538c9e';
 import {
   addItem,
   removeItem,
@@ -20,13 +20,13 @@ import {
   ensureItem,
   itemIcon,
   ITEM_CATALOG,
-} from './inventory.js?v=222eac99';
-import { GRINDER_TOOLS, canUseTool, firstWorkingTool, useToolCondition } from './tools.js?v=a93cc3f0';
+} from './inventory.js?v=2f6c65d7';
+import { GRINDER_TOOLS, canUseTool, firstWorkingTool, useToolCondition } from './tools.js?v=bf96d2f1';
 import { SKILL_PACKAGES, skillPackageDetails } from './skill-packages.js?v=bfb87281';
 import { pace, rockRespawnMs } from './pace.js?v=c07dfbd8';
-import { grantMoodXp } from './mood-xp.js?v=e311b45c';
+import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
-import { dropItemName } from './drop-tables.js?v=593979c4';
+import { dropItemName } from './drop-tables.js?v=aeff31dc';
 import { GEM_ITEMS, MEGA_ROCK_CHUNKS, megaRockChance, miningExpertBonus, rollGemSmall, smeltingOverrides } from './imagination-effects.js?v=0731ad34';
 
 /**

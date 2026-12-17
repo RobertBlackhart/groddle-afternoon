@@ -20,7 +20,7 @@ import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=dd6
 import * as E from '../public/js/street-ecology.js?v=db05be5d';
 import { SHRINE_SPOTS } from '../public/js/shrine-spots-data.js?v=95895eac';
 import { slothGeometry } from '../public/js/sloth-geometry.js?v=c1b4e6f3';
-import { slothGeometry as drawnGeometry } from '../public/js/features/resource-nodes-feature.js?v=3401e2a7';
+import { slothGeometry as drawnGeometry } from '../public/js/features/resource-nodes-feature.js?v=826e6cf9';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 

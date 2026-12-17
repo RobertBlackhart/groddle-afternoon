@@ -90,7 +90,7 @@
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=6d59d6aa';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=df50f621';
-import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
+import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { ESQUIBETH_ART, ESQUIBETH_GLYPHS, ESQUIBETH_STAFFS } from './esquibeth-art.js?v=69de54da';
 import { standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';

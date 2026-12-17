@@ -19,8 +19,8 @@ import {
   sheetCell,
 } from '../public/js/overlay-art.js?v=7194f908';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=4f5bc60e';
-import { DRINK_TICKS, applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=af91a2eb';
-import { MOOD_XP_SOURCES } from '../public/js/mood-xp.js?v=e311b45c';
+import { DRINK_TICKS, applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=aec42dd7';
+import { MOOD_XP_SOURCES } from '../public/js/mood-xp.js?v=ef83f02b';
 import { LONELY_RULES } from '../public/js/spirit-loneliness.js?v=9259917d';
 import { frameCount, loadFla, parseEdges } from '../tools/overlay-art/xfl-svg.mjs';
 import { OVERLAYS, checkOverlays } from '../tools/overlay-art/build.mjs';

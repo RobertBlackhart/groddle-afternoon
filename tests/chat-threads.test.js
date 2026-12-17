@@ -20,8 +20,8 @@ import {
   summaryText,
   threadTarget,
 } from '../public/js/chat-threads.js?v=aabb3252';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=2f71c34a';
-import { createNotifier } from '../public/js/notify.js?v=a77b2188';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=e6f55487';
+import { createNotifier } from '../public/js/notify.js?v=504a2fc6';
 import { chatThreadsFeature, replyLine } from '../public/js/features/chat-threads-feature.js?v=920e25da';
 import { ACTIVE_EVERY_MS, activeDue, presenceMpFeature } from '../public/js/features/presence-mp-feature.js?v=21272297';
 import { channelOpts, normalLine } from '../public/js/player-im.js?v=03d21285';

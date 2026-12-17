@@ -27,7 +27,7 @@
  * (street_spirit_groceries and the rest), so they do not take one yet.
  */
 
-import { addItem, removeItem, countItem } from '../inventory.js?v=222eac99';
+import { addItem, removeItem, countItem } from '../inventory.js?v=2f6c65d7';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=d7b8e851';
 import { displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=7194f908';
 

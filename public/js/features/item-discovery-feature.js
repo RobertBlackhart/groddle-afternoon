@@ -29,9 +29,9 @@
  * &discovery=off quiets any route). Canvas: itemDiscoveryStamped, itemDiscoverySeen,
  * itemDiscoveryLast (class:shown:iMG), itemDiscoveryCount, itemDiscoveryQuiet.
  */
-import { itemName } from '../item-names.js?v=ffd6ee66';
-import { ITEM_CATALOG, addItem, ensureItem } from '../inventory.js?v=222eac99';
-import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
+import { itemName } from '../item-names.js?v=76538c9e';
+import { ITEM_CATALOG, addItem, ensureItem } from '../inventory.js?v=2f6c65d7';
+import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { GENTLE_ISLAND_TSIDS } from '../newxp.js?v=b4b98250';
 import {
   discoveryActivity,
@@ -40,7 +40,7 @@ import {
   newClassesIn,
   normalizeDiscoveryState,
   normalizeSeen,
-} from '../item-discovery.js?v=879344c8';
+} from '../item-discovery.js?v=7888480a';
 
 export const ITEM_DISCOVERY_FEATURE_ID = 'item-discovery';
 

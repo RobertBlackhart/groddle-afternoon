@@ -21,11 +21,11 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
-import { createHomeDecorState, furnitureSize, listPlaceable, snapPlacement } from '../public/js/home-decor.js?v=12da71f3';
-import { casePut, caseTake, grantFurnishings, privateTrophies } from '../public/js/old-house-storage.js?v=1960a643';
+import { createHomeDecorState, furnitureSize, listPlaceable, snapPlacement } from '../public/js/home-decor.js?v=8f0fdafd';
+import { casePut, caseTake, grantFurnishings, privateTrophies } from '../public/js/old-house-storage.js?v=a9dad3a0';
 import { apartmentDecorSeed } from '../public/js/apartment.js?v=35d79a6a';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=07708e8f';
-import { collectionTrophiesFeature as collection } from '../public/js/features/collection-trophies-feature.js?v=51e8e410';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=23ffa025';
+import { collectionTrophiesFeature as collection } from '../public/js/features/collection-trophies-feature.js?v=3a485272';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4f5bc60e';
 import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=bf528fbc';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
@@ -181,7 +181,7 @@ describe('the guards count a trophy on show in a case (no second one)', () => {
   });
 
   it('one function answers "which trophies do I own, and where" (R5)', async () => {
-    const { trophyHoldings } = await import('../public/js/home-trophies.js?v=f41256c5');
+    const { trophyHoldings } = await import('../public/js/home-trophies.js?v=5b611604');
     const h = trophyHoldings({
       storage: { trophy_gem: 1, furniture_chair: 2 },
       inv: { trophy_gem: 1, apple: 4 },

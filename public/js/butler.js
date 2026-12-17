@@ -63,7 +63,7 @@
  * player did; letters that come by post stay in the mailbox.
  */
 
-import { itemCount } from './item-names.js?v=ffd6ee66';
+import { itemCount } from './item-names.js?v=76538c9e';
 import { pluralize } from './words.js?v=274023af';
 import { getGameDayKey } from './game-day.js?v=81cf01a3';
 import { normalizeButlerHi } from './hi-signs.js?v=8a33a776';

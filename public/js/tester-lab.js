@@ -117,31 +117,38 @@ export const TESTER_LAB_KEEPSAKE_META = Object.freeze({
 });
 
 /* ------------------------------------------------------------------ */
-/* Weird Door Mystery Rooms (Tier 4: 500+ pts)                        */
+/* Weird Door Secret & Unusual Rooms (Tier 4: 500+ pts)               */
 /* ------------------------------------------------------------------ */
 
 export const TESTER_LAB_WEIRD_ROOMS = Object.freeze([
   Object.freeze({
     tsid: 'GNV1T7PCUM53T25',
     name: 'Institute of Ocular Testing',
-    desc: 'An eerie, unlinked optical calibration chamber with zero public map routes.',
+    desc: 'The Vision Quest optical calibration chamber, open here for free exploration.',
   }),
   Object.freeze({
     tsid: 'GA9L33D5CNE3I0J',
     name: 'Hall of Rejected Concepts',
-    desc: 'Where Tiny Speck tucked away ideas too strange for the main streets of Ur.',
+    desc: 'A secret curio room where Tiny Speck tucked away ideas too strange for the main streets of Ur.',
   }),
   Object.freeze({
     tsid: 'GA96OS42D6F3M9P',
     name: 'Piano Party',
-    desc: 'A hidden musical room with no signposts leading in from anywhere.',
+    desc: 'A hidden musical party chamber tucked off the beaten path of Ur.',
   }),
   Object.freeze({
     tsid: 'GIFPV9EMLT72DP4',
     name: 'unnnn',
-    desc: 'A cryptic, unlinked mystery room drifting off the quiet edge of Ur.',
+    desc: "Jethimadh Tower's hidden Stoot memorial shrine, tucked away in a quiet corner of Ur.",
   }),
 ]);
+
+/** #1479: Barrier/wall IDs bypassed only during Weird Door exploration (never during quests). */
+export const WEIRD_ROOM_IGNORED_WALLS = Object.freeze({
+  // Institute of Ocular Testing: one-way wall (pc_perm: 1 at x=715) traps free explorers on the right landing.
+  // Vision Quest keeps this wall intact because Weird Door mode is inactive outside Lab visits.
+  GNV1T7PCUM53T25: Object.freeze(new Set(['wall_1323994553586'])),
+});
 
 export function isWeirdRoomTsid(tsid) {
   const s = String(tsid || '');

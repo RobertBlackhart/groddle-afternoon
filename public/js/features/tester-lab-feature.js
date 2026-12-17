@@ -15,7 +15,7 @@
  * QA (solo): /play/?autostart=1&fresh=1&questoffer=off&qa=testerlab[&labtier=1..5]
  */
 
-import { addItem, ensureItem } from '../inventory.js?v=222eac99';
+import { addItem, ensureItem } from '../inventory.js?v=2f6c65d7';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { createMinnAccount } from '../minn-account.js?v=d4646b1d';
@@ -24,21 +24,21 @@ import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';
 import { sceneAnim } from '../deco-anim.js?v=b19c4aeb';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=a05e89a6';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=8a0186ae';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=dde1398c';
 import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
 import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
 import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
-import { ownStaffPlaque } from '../staff-plaque.js?v=551052b6';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=0a38bd81';
-import { finderFlagOn, setFinderFlag } from '../finder.js?v=fcb6d0ee';
-import { openFindMode } from './finder-feature.js?v=7b06ef9e';
-import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=c95617b6';
+import { ownStaffPlaque } from '../staff-plaque.js?v=659813b9';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=879635a6';
+import { finderFlagOn, setFinderFlag } from '../finder.js?v=2eb72270';
+import { openFindMode } from './finder-feature.js?v=437503f8';
+import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=4d883067';
 import { hallStreetJob } from '../group-hall-street.js?v=bcce5360';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=d22f5f88';
-import { libraryJob } from '../group-hall-library.js?v=75d74f90';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=44cf7b5a';
+import { libraryJob } from '../group-hall-library.js?v=f9509712';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=987e12c3';
 import {
   TESTER_LAB_ARRIVE_SCREEN,
@@ -65,6 +65,7 @@ import {
   TESTER_LAB_TSID,
   TESTER_LAB_WEIRD_ROOMS,
   TESTER_TIERS,
+  WEIRD_ROOM_IGNORED_WALLS,
   isTesterLabTsid,
   isWeirdRoomTsid,
   labWallJumpStep,
@@ -76,7 +77,7 @@ import {
   testerLabTier,
   testerLabTierInfo,
   testerLabUnlockedTier,
-} from '../tester-lab.js?v=599f4540';
+} from '../tester-lab.js?v=2820d4fb';
 
 export const TESTER_LAB_FEATURE_ID = 'tester-lab';
 const HOLD = 'tester_lab';
@@ -773,7 +774,7 @@ export function openTeleporterModal(engine) {
     title: 'Prototype Teleporter & Weird Door',
     icon: 'assets/decos/groddle/Teleporter_Base.webp',
   }, [
-    el('p', { class: 'tlab-lead', text: 'Jump into unreleased experiments or, at Tier 4 (Chief Debugger), step through the Weird Door into four unlinked Glitch mystery rooms.' }),
+    el('p', { class: 'tlab-lead', text: 'Jump into unreleased experiments or, at Tier 4 (Chief Debugger), step through the Weird Door into four secret and unusual corners of Ur.' }),
     el('section', { class: 'tlab-group' }, [
       el('div', { class: 'tlab-group-head' }, [
         el('h4', { text: 'Experimental Playgrounds' }),
@@ -790,8 +791,8 @@ export function openTeleporterModal(engine) {
     ]),
     el('section', { class: 'tlab-group', 'data-tlab-weird-section': '1' }, [
       el('div', { class: 'tlab-group-head' }, [
-        el('h4', { text: 'Weird Door · Unlinked Mystery Rooms (Tier 4 · 500+ pts)' }),
-        el('small', { text: 'Zero-inbound rooms preserved from Glitch. Use Return to Lab to come right back.' }),
+        el('h4', { text: 'Weird Door · Secret & Unusual Rooms (Tier 4 · 500+ pts)' }),
+        el('small', { text: 'Hidden, quest-only, and unusual rooms preserved from Glitch. Use Return to Lab to come right back.' }),
       ]),
       el('div', { class: 'tlab-card-list' }, weirdCards),
     ]),
@@ -2539,8 +2540,18 @@ export const testerLabFeature = {
     return returnFromWeirdRoom(engine);
   },
 
+  /** #1482: Suppress dead-ends EXIT arrow inside Lab and Weird Door rooms (the Lab HUD has Return to Lab). */
   deadEndRun(engine) {
-    return here(engine) ? 'tester-lab' : null;
+    if (here(engine)) return 'tester-lab';
+    if (inWeirdRoom(engine)) return 'weird-room';
+    return null;
+  },
+
+  /** #1479: Bypass one-way quest-room barriers (e.g. Ocular Lab wall_1323994553586) only during Weird Door visits. */
+  ignoreStreetWalls(street, engine) {
+    if (!inWeirdRoom(engine) || engine?.instanceHold) return null;
+    const tsid = String(street?.tsid || engine?.streetTsid || '');
+    return WEIRD_ROOM_IGNORED_WALLS[tsid] || null;
   },
 
   noStartingQuests(engine) {

@@ -25,9 +25,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GAME_WEEK_DAYS, GAME_WEEK_MS, REWARD_ITEM, SOLO_FEATS } from '../../public/js/solo-feats.js?v=c3d737b7';
 import { CIGAR_PLACES, LARGE_PLACES, MP_BONUS, MP_GOAL_SCALE, MP_ORDER, MP_REWARD, MP_SUPER, ROCK_LARGE, ROCK_MEDIUM, TOP_PLACES, mpGoals } from '../../public/js/feats-mp.js?v=af539f2d';
-import { CONTRIBUTION_BADGES, SOLO_DIVISOR, phaseName, soloNeed } from '../../public/js/street-jobs.js?v=6cfeac34';
+import { CONTRIBUTION_BADGES, SOLO_DIVISOR, phaseName, soloNeed } from '../../public/js/street-jobs.js?v=361d90b6';
 import { SOLO_CURVE } from '../../public/js/street-jobs-solo.js?v=eac4df33';
-import { TOWER_JOB, TOWER_JOBS } from '../../public/js/home-tower.js?v=28f3658f';
+import { TOWER_JOB, TOWER_JOBS } from '../../public/js/home-tower.js?v=8f1615b3';
 import { andList, esc, fmt, tsHtml } from './parts.mjs';
 
 const PUB = join(import.meta.dirname, '..', '..', 'public');

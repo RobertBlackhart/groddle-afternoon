@@ -18,7 +18,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { platformsScreen, streetWidth, wallsScreen } from '../public/js/street-model.js?v=dd61bc83';
 import { streetCanHostRube } from '../public/js/rube.js?v=a09bd964';
-import { isInHell } from '../public/js/hell.js?v=734d747a';
+import { isInHell } from '../public/js/hell.js?v=280262b6';
 import { navStepPoint } from '../public/js/nav-graph.js?v=1b4ad0b8';
 import * as crowns from '../public/js/game-of-crowns.js?v=44ed32e6';
 import * as nav from '../public/js/nav-graph.js?v=1b4ad0b8';

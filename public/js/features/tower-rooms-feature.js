@@ -41,7 +41,7 @@
  */
 
 import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=6d59d6aa';
-import { addItem, countItem } from '../inventory.js?v=222eac99';
+import { addItem, countItem } from '../inventory.js?v=2f6c65d7';
 import { getGameDayKey } from '../game-day.js?v=81cf01a3';
 import { DOOR_TEXT, doorKeyClass, insideBottomRect } from '../doors.js?v=c68aff30';
 import { textureFromUrl } from '../textures.js?v=df50f621';

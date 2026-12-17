@@ -14,10 +14,10 @@ import vm from 'node:vm';
 import { RARE_STOCK, RARE_STOCK_TEXT, giveBackRareStock, rareStockLine, rareStockOf, readRareStockFrame, readRareStockTook, takeRareStock } from '../public/js/rare-stock.js?v=e33d3e71';
 import { rareStockFeature } from '../public/js/features/rare-stock-feature.js?v=7d0848da';
 import { ANSWER_WAIT_FALLBACK_MS } from '../public/js/online-request.js?v=5fa7a635';
-import { RARE_STORE, ensureRareItems, rareStoreProfile } from '../public/js/quest-rooms/penalty.js?v=e17d2b3b';
+import { RARE_STORE, ensureRareItems, rareStoreProfile } from '../public/js/quest-rooms/penalty.js?v=d2981101';
 import { RARE_VENDOR_OFFERS } from '../public/js/rare-vendor.js?v=f71b3e34';
-import { vendorBuy } from '../public/js/vendor.js?v=e8bd13cf';
-import { createInventory, countItem } from '../public/js/inventory.js?v=222eac99';
+import { vendorBuy } from '../public/js/vendor.js?v=619f7b51';
+import { createInventory, countItem } from '../public/js/inventory.js?v=2f6c65d7';
 
 const YETI = 'limited_edition_imitation_grichmas_yeti';
 const root = join(import.meta.dirname, '..');

@@ -10,7 +10,7 @@
  */
 
 import { GAME_DAY_MS } from './game-day.js?v=81cf01a3';
-import { ITEM_CATALOG } from './inventory.js?v=222eac99';
+import { ITEM_CATALOG } from './inventory.js?v=2f6c65d7';
 
 export const FOOD_VARIETY_UPGRADE = 'food_variety_bonus';
 export const FOOD_ENERGY_LIMIT_MULTIPLIER = 20;

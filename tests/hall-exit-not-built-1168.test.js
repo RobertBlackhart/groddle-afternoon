@@ -13,13 +13,13 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, it } from 'node:test';
 import { setHallFeatures, hallGatedFeature, HALL_STREETS, HALL_GATE_KEEPS } from '../public/js/group-hall-lot.js?v=69600f67';
-import { groupHallStreetFeature, enterHall } from '../public/js/features/group-hall-street-feature.js?v=382cecd8';
-import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=f38b5185';
-import { hallBooksFeature } from '../public/js/features/hall-books-feature.js?v=e0915dda';
-import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=09613204';
-import { hallGoalsFeature } from '../public/js/features/hall-goals-feature.js?v=34d9d19f';
-import { hallExtrasFeature } from '../public/js/features/hall-extras-feature.js?v=95325a21';
-import { groupHallShrineFeature } from '../public/js/features/group-hall-shrine-feature.js?v=95b1b211';
+import { groupHallStreetFeature, enterHall } from '../public/js/features/group-hall-street-feature.js?v=14d1d0c2';
+import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=6aeeb14f';
+import { hallBooksFeature } from '../public/js/features/hall-books-feature.js?v=904e50c1';
+import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=0c4b2a1e';
+import { hallGoalsFeature } from '../public/js/features/hall-goals-feature.js?v=7a18e7d6';
+import { hallExtrasFeature } from '../public/js/features/hall-extras-feature.js?v=cf3c5744';
+import { groupHallShrineFeature } from '../public/js/features/group-hall-shrine-feature.js?v=0915b3d0';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { sceneLocationRecord, sceneWayBack } from '../public/js/scene-reload.js?v=0ee7081b';
 import { groupOwningHall, hallOwnerRow, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=bcce5360';
@@ -153,7 +153,7 @@ describe('R83: the hall gate hides verbs and UI, never boot rules and saved stat
   it('an online boot with a late hello round-trips every saved slice (openings, blessedDay, applied rewards)', () => {
     const slices = {
       [groupHallSocialFeature.id]: { openings: [JOB] },
-      [groupHallShrineFeature.id]: { version: 1, blessedDay: 20431 },
+      [groupHallShrineFeature.id]: { version: 2, blessedDays: { [JOB]: 20431 } },
       [hallGoalsFeature.id]: { applied: ['hgr-693-1', 'hgs-693-2'] },
     };
     groupHallShrineFeature._reset?.();
@@ -168,7 +168,7 @@ describe('R83: the hall gate hides verbs and UI, never boot rules and saved stat
     setHallFeatures(true); // the hello came
     const late = host.save();
     for (const [id, slice] of Object.entries(slices)) assert.deepEqual(late[id], slice, `${id} saved after the hello`);
-    assert.equal(groupHallShrineFeature._state().blessedDay, 20431, "the shrine's blessing day is kept");
+    assert.deepEqual(groupHallShrineFeature._state().blessedDays, { [JOB]: 20431 }, "the shrine's blessing days are kept");
     assert.deepEqual(hallGoalsFeature._state().applied, ['hgr-693-1', 'hgs-693-2'], "hall-goal rewards' applied set is read (none applied twice)");
     // The grand-opening card is not shown again: the opening seen before the reload stays seen.
     const card = groupHallSocialFeature.hallGrandOpening({ job: JOB, group: { id: 77 }, doneAt: 1 }, memberEngine());

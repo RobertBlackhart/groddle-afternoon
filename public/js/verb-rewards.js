@@ -17,8 +17,8 @@
  * Source: items/catalog_skill_packages.js (energy_cost, mood_bonus, xp_bonus).
  */
 import { gainMetabolic, loseEnergy } from './metabolics.js?v=48f784bf';
-import { grantMoodXp } from './mood-xp.js?v=e311b45c';
-import { itemName } from './item-names.js?v=ffd6ee66';
+import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
+import { itemName } from './item-names.js?v=76538c9e';
 export const VERB_REWARDS = {
   'npc_piggy:pet': {
     energyCost: 4,

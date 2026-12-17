@@ -40,10 +40,10 @@
  *     artifactPending, artifactOverlay, artifactProgress, artifactAutoplay.
  */
 
-import { itemName } from '../item-names.js?v=ffd6ee66';
-import { addItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=222eac99';
-import { DROP_ITEMS, rollDropTable } from '../drop-tables.js?v=593979c4';
-import { canUseTool, useToolCondition, TOOL_CONDITION_CATALOG } from '../tools.js?v=a93cc3f0';
+import { itemName } from '../item-names.js?v=76538c9e';
+import { addItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=2f6c65d7';
+import { DROP_ITEMS, rollDropTable } from '../drop-tables.js?v=aeff31dc';
+import { canUseTool, useToolCondition, TOOL_CONDITION_CATALOG } from '../tools.js?v=bf96d2f1';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=d7b8e851';
 import {
   ALL_ARTIFACT_CLASSES,

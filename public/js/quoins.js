@@ -1,7 +1,7 @@
 /** Official Glitch quoin types and their persistent daily economy. */
 
 import { energyMax, gainMetabolic, metabolicGain, moodMax } from './metabolics.js?v=48f784bf';
-import { grantMoodXp } from './mood-xp.js?v=e311b45c';
+import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 import { QUOIN_COIN_COUNTS, QUOIN_SPOTS } from './quoin-spots-data.js?v=7c343cbc';
 import { PICTURE_QUOIN_COINS, PICTURE_QUOIN_SPOTS } from './quoin-picture-spots-data.js?v=e7a976fa';
 import { footageQuoinRow } from './quoin-footage-spots.js?v=9a678742';

@@ -14,12 +14,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { VENDOR_PROFILES } from '../public/js/vendor.js?v=e8bd13cf';
-import { FOX_RANGER_STORE } from '../public/js/foxes.js?v=9a6ab664';
-import { BUREAUCRACY_ITEMS } from '../public/js/bureaucracy.js?v=a687a811';
+import { VENDOR_PROFILES } from '../public/js/vendor.js?v=619f7b51';
+import { FOX_RANGER_STORE } from '../public/js/foxes.js?v=edfef2e6';
+import { BUREAUCRACY_ITEMS } from '../public/js/bureaucracy.js?v=d158a7b5';
 import { FURNITURE_STORE, FURNITURE_STARTER_KIT } from '../public/js/homes-catalog.js?v=4c14cf75';
 import { SNAP_FRAME_OFFER } from '../public/js/snap-frame.js?v=79433c2f';
-import { HOUSE_FURNISHINGS } from '../public/js/old-house-storage.js?v=1960a643';
+import { HOUSE_FURNISHINGS } from '../public/js/old-house-storage.js?v=a9dad3a0';
 
 const root = join(import.meta.dirname, '..');
 const catalog = JSON.parse(readFileSync(join(root, 'public/encyclopedia/items/data.json'), 'utf8'));

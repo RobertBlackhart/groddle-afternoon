@@ -13,8 +13,8 @@ import { VENDOR_FINDER_TEXT, kindsSelling, vendorKinds } from '../public/js/vend
 import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=3164f7e3';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=db05be5d';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=058d1dc0';
-import { MAKE_COUNT_FALLBACK, clampMakeCount, haveLine, ingredientNeed, makeCountCap, makeCountFits, makeTooManyLine } from '../public/js/make-ingredients.js?v=a99b248e';
-import { DEFAULT_TASK_LIMIT } from '../public/js/making.js?v=657887a1';
+import { MAKE_COUNT_FALLBACK, clampMakeCount, haveLine, ingredientNeed, makeCountCap, makeCountFits, makeTooManyLine } from '../public/js/make-ingredients.js?v=2d411a99';
+import { DEFAULT_TASK_LIMIT } from '../public/js/making.js?v=de9968bf';
 
 const PUB = new URL('../public/', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, PUB), 'utf8');

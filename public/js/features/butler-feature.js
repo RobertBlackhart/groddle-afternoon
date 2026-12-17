@@ -76,16 +76,16 @@
  *   butlerDialog, butlerLast, butlerVisitors, butlerAutoplay.
  */
 
-import { itemName as nameOfItem } from '../item-names.js?v=ffd6ee66';
-import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackItemSlots, removeItem } from '../inventory.js?v=222eac99';
-import { homeStreetLayout, towerItem } from '../home-cultivation.js?v=b6ae90b7';
-import { homesFeature } from './homes-feature.js?v=07708e8f';
-import { towerApi } from './home-tower-feature.js?v=a0ca1b0f';
+import { itemName as nameOfItem } from '../item-names.js?v=76538c9e';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackItemSlots, removeItem } from '../inventory.js?v=2f6c65d7';
+import { homeStreetLayout, towerItem } from '../home-cultivation.js?v=04b991b9';
+import { homesFeature } from './homes-feature.js?v=23ffa025';
+import { towerApi } from './home-tower-feature.js?v=f2c89509';
 import { levelInfoForXp } from '../progression.js?v=05ff0260';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=df50f621';
 import { NEIGHBOURS, NEIGHBOUR_ITEMS, neighbourById } from '../neighbours.js?v=13f35acd';
 import { BUTLER_FEET, BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig, paintPortrait, portraitUrl } from '../butler-rig.js?v=8283195e';
-import { acceptOffer, declineOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=6294aaf6';
+import { acceptOffer, declineOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=cb0088be';
 import { getQuestCatalog } from '../content-catalogs.js?v=4f5bc60e';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=7194f908';
 import {
@@ -152,20 +152,20 @@ import {
   teachButler,
   visitorGiftsReport,
   visitorsReport,
-} from '../butler.js?v=33d80f22';
+} from '../butler.js?v=2ed787f6';
 import { BIRTHDAY_LINES, BIRTHDAY_REPLIES, buddyOnUrDay, ownerImagined } from '../ur-birthday.js?v=303f2efd';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { STREET_INDEX } from '../street-loader.js?v=058d1dc0';
 import { holdMs, longReadMs } from '../read-time.js?v=3151fb1a';
 import { createItemPicker } from '../ui/item-picker.js?v=332f48b8';
 import { countStart } from '../ui/count-chooser.js?v=b8570511';
-import { registerOwnButlerDrop } from '../butler-drop.js?v=9149be98';
-import { takeDragged } from '../drag-stack.js?v=587ca6c2';
-import { worldPoint } from './world-drop-feature.js?v=3030f27a';
+import { registerOwnButlerDrop } from '../butler-drop.js?v=a9f38277';
+import { takeDragged } from '../drag-stack.js?v=edff2cb5';
+import { worldPoint } from './world-drop-feature.js?v=283a8352';
 import { standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
-import { leavingWire, markLeaving, packPicks, pickKey, receiveWire, takeCopies } from '../copy-picks.js?v=5bc57ae6';
+import { leavingWire, markLeaving, packPicks, pickKey, receiveWire, takeCopies } from '../copy-picks.js?v=dc1018b9';
 import { keptLine } from '../kept-with-you.js?v=62cbfd95';
 
 export const BUTLER_FEATURE_ID = 'butler';

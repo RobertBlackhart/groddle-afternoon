@@ -21,7 +21,7 @@
  * keyLast (drop:i | taken:i | got:i | gone:i | back:i | refused:i:why), keyBackIn (ms, first spot).
  */
 
-import { addItem } from '../inventory.js?v=222eac99';
+import { addItem } from '../inventory.js?v=2f6c65d7';
 import { DOOR_KEYS, doorKeyClass } from '../doors.js?v=c68aff30';
 import {
   KEY_RESPAWN_MS,

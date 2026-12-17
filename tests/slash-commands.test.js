@@ -18,14 +18,14 @@ import {
   slashWords,
   unknownLine,
 } from '../public/js/slash-commands.js?v=b111bacb';
-import { slashCommandsFeature, slashContext } from '../public/js/features/slash-commands-feature.js?v=c66c9c2e';
-import { smallItemsFeature } from '../public/js/features/small-items-feature.js?v=a2894fb3';
-import { towerApi } from '../public/js/features/home-tower-feature.js?v=a0ca1b0f';
-import { BUTLER_STRINGS } from '../public/js/butler.js?v=33d80f22';
-import { butlerFeature } from '../public/js/features/butler-feature.js?v=318ad3fe';
-import { FEATURES } from '../public/js/features/index.js?v=15df6913';
+import { slashCommandsFeature, slashContext } from '../public/js/features/slash-commands-feature.js?v=1cc45628';
+import { smallItemsFeature } from '../public/js/features/small-items-feature.js?v=2d7ee33f';
+import { towerApi } from '../public/js/features/home-tower-feature.js?v=f2c89509';
+import { BUTLER_STRINGS } from '../public/js/butler.js?v=2ed787f6';
+import { butlerFeature } from '../public/js/features/butler-feature.js?v=fd17cbc9';
+import { FEATURES } from '../public/js/features/index.js?v=702a34e0';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { countItem } from '../public/js/inventory.js?v=222eac99';
+import { countItem } from '../public/js/inventory.js?v=2f6c65d7';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(root, '..', 'glitch-GameServerJS');

@@ -14,11 +14,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { addItem } from '../public/js/inventory.js?v=222eac99';
+import { addItem } from '../public/js/inventory.js?v=2f6c65d7';
 import { layoutPack, saleBags } from '../public/js/pack-slots.js?v=47306c63';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=da138d26';
-import { VENDOR_BAG_HOLDS, createVendorSellQuote, vendorSell } from '../public/js/vendor.js?v=e8bd13cf';
-import { TRADE_TEXT } from '../public/js/trade.js?v=b746e57f';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=02eb3238';
+import { VENDOR_BAG_HOLDS, createVendorSellQuote, vendorSell } from '../public/js/vendor.js?v=619f7b51';
+import { TRADE_TEXT } from '../public/js/trade.js?v=dabe54d3';
 
 const root = join(import.meta.dirname, '..');
 const HELD = ['plank', 'apple', 'cherry'];

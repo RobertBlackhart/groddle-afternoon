@@ -12,7 +12,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DROP_TABLES, DROP_ITEMS } from '../public/js/drop-tables-data.js?v=c696dc0a';
-import { rollDropTable } from '../public/js/drop-tables.js?v=593979c4';
+import { rollDropTable } from '../public/js/drop-tables.js?v=aeff31dc';
 import { CRACKER } from '../public/js/seasons.js?v=400c1b61';
 import { PARTY_PACKS, PARTY_SPACES, isPartyPack, partyPackDurationSeconds } from '../public/js/party-spaces.js?v=b3a31fcf';
 

@@ -169,3 +169,17 @@ export function grantMoodXp(pc, xp) {
   pc.xp = (Number(pc.xp) || 0) + actual;
   return actual;
 }
+
+/** #1472: Warning appended to Ticket to Paradise activation when mood is below 10% (0x iMG). */
+export const PARADISE_LOW_MOOD_WARNING =
+  'Your mood is below 10%, so iMG quoins will give 0 iMG until you raise your mood.';
+
+/**
+ * #1472: Format an iMG reward line for floating text / activity log, explaining "+0 iMG (low mood)"
+ * when a positive iMG reward scaled to 0 because mood is below 10%.
+ */
+export function formatMoodXpReward(pc, baseAmount, actualAmount, { prefix = '' } = {}) {
+  const actual = Math.max(0, Math.floor(Number(actualAmount) || 0));
+  const lowMoodZero = (Number(baseAmount) || 0) > 0 && actual === 0 && moodXpMultiplierFor(pc) === 0;
+  return `${prefix}+${actual.toLocaleString()} iMG${lowMoodZero ? ' (low mood)' : ''}`;
+}

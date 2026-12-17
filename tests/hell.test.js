@@ -62,9 +62,9 @@ import {
   shouldWarnLowEnergy,
   squishGrape,
   wineDrinkConditions,
-} from '../public/js/hell.js?v=734d747a';
-import { ITEM_CATALOG } from '../public/js/inventory.js?v=222eac99';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=bf943e59';
+} from '../public/js/hell.js?v=280262b6';
+import { ITEM_CATALOG } from '../public/js/inventory.js?v=2f6c65d7';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=d58df858';
 import { Display, fakePixi } from './fake-scene.js';
 import { GAME_DAY_MS, getGameDayKey, getGameDayStartMs } from '../public/js/game-day.js?v=81cf01a3';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4f5bc60e';

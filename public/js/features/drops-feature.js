@@ -35,8 +35,8 @@
  */
 
 import { priceText } from '../price.js?v=35cd2331';
-import { addItem, ensureItem, ITEM_CATALOG } from '../inventory.js?v=222eac99';
-import { emblemCostFor } from '../shrines.js?v=d8ae4fc1';
+import { addItem, ensureItem, ITEM_CATALOG } from '../inventory.js?v=2f6c65d7';
+import { emblemCostFor } from '../shrines.js?v=e79e6d0b';
 import {
   DROP_ITEMS,
   DROP_TABLES,
@@ -47,7 +47,7 @@ import {
   rollDropTable,
   rollPackageDrop,
   tableItemOdds,
-} from '../drop-tables.js?v=593979c4';
+} from '../drop-tables.js?v=aeff31dc';
 
 export const DROPS_FEATURE_ID = 'drops';
 const BATCH_GAP_MS = 4000;

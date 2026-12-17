@@ -27,12 +27,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { createStuckAsker } from '../public/js/stuck-prompt.js?v=d1917413';
-import * as paradise from '../public/js/paradise-flight.js?v=e0ab6d49';
-import * as summers from '../public/js/summers-day.js?v=bee956c1';
+import * as paradise from '../public/js/paradise-flight.js?v=eb3d5599';
+import * as summers from '../public/js/summers-day.js?v=c67bb7df';
 import * as greedy from '../public/js/greedy-street-spirit.js?v=b0ce2437';
 import * as winter from '../public/js/winter-walk.js?v=2d2b2bac';
 import * as eesti from '../public/js/de-embiggenify.js?v=e4e87b16';
-import * as rook from '../public/js/rook-woods.js?v=a8b6b1cb';
+import * as rook from '../public/js/rook-woods.js?v=51137c9a';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GAME = readFileSync(join(ROOT, 'public/game.js'), 'utf8');

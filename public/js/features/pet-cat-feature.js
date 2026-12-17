@@ -20,14 +20,14 @@
  */
 import { createMinnAccount } from '../minn-account.js?v=d4646b1d';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=9f625894';
-import { followPath, kittyWalkAt, walkerSpan } from '../street-creatures.js?v=2f8ee5cd';
+import { followPath, kittyWalkAt, walkerSpan } from '../street-creatures.js?v=8bd1a513';
 import { nearestSurfaceY } from '../walk-surface.js?v=141122f4';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { OBJECT_NAME_MAX, OBJECT_NAME_NEEDS_MSG, sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { KITTY_ID, KITTY_MOTION, KITTY_PET, createKitty, petKitty, rollScare, sanitizeKittyName } from '../heli-kitties.js?v=b9f1b132';
-import { KITTY_SHEETS, openKittyNameCard, sharedKittyFloorY } from './heli-kitties-feature.js?v=63a8fb0f';
+import { KITTY_ID, KITTY_MOTION, KITTY_PET, createKitty, petKitty, rollScare, sanitizeKittyName } from '../heli-kitties.js?v=79346f69';
+import { KITTY_SHEETS, openKittyNameCard, sharedKittyFloorY } from './heli-kitties-feature.js?v=736ec598';
 import {
   PET_CAT_FEATURE_ID,
   PET_CAT_NAME_WORD,
@@ -41,7 +41,7 @@ import {
   petCatSpotX,
   petCatVerbs,
   sanitizePetCatSkin,
-} from '../pet-cat.js?v=c393d734';
+} from '../pet-cat.js?v=25389ff6';
 
 const KITTY_SCALE = 0.86;
 const LOOP_CLIPS = new Set(['3fly', '3sleep', '3chew', '3jump']);

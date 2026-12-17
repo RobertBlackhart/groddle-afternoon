@@ -20,8 +20,8 @@
  *   (through Thornfad Layers' locked door).
  */
 
-import { addItem, ITEM_CATALOG } from '../inventory.js?v=222eac99';
-import { itemName } from '../item-names.js?v=ffd6ee66';
+import { addItem, ITEM_CATALOG } from '../inventory.js?v=2f6c65d7';
+import { itemName } from '../item-names.js?v=76538c9e';
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=6d59d6aa';
 import { standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=df50f621';

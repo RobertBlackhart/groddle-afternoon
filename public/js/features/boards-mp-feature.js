@@ -24,12 +24,12 @@
  * boardLast; window.groddleBoards.
  */
 
-import { countItem, removeItem } from '../inventory.js?v=222eac99';
+import { countItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { createMinnAccount } from '../minn-account.js?v=d4646b1d';
 import { saveStore, savedThrough } from '../save-store.js?v=a4851e66';
 import { BOARD_MP_TEXT, BOARD_NOTE_ID, boardFrom, carriedFromBoard, normalizeBoardNote, normalizeMineBoard, pinPayload, sameWords } from '../boards-mp.js?v=47ea7a6d';
 // The same key as features/index.js: one module instance holds the carried notes and draws the boards.
-import { carriedNoteList, giveCarriedNote, refreshSharedBoards, takeCarriedNote } from './street-furniture-feature.js?v=ad8e2760';
+import { carriedNoteList, giveCarriedNote, refreshSharedBoards, takeCarriedNote } from './street-furniture-feature.js?v=3bcd57f2';
 import { noteContent } from '../street-furniture.js?v=9cba582c';
 import { PLAY_HERE_STATES } from '../online-request.js?v=5fa7a635';
 

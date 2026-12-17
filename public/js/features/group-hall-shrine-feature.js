@@ -35,8 +35,8 @@
  */
 
 import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_SPOTS, HALL_SHRINE_TEXT, cleanVoteNoticeOff, daisPlacement, emblemIcon, giantName, hasPerk, plinthVerbs, shrineRows, shrineSub, shrineView, voteNoticeDue, voteNoticeKey, voteNoticeOff } from '../group-hall-shrine.js?v=0a4f839c';
-import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=2a9510b3';
-import { hallDemo, hallDemoGroups } from '../hall-demo.js?v=83c81ad9';
+import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=c732c449';
+import { hallDemo, hallDemoGroups } from '../hall-demo.js?v=f4155864';
 import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=bcce5360';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=987e12c3';
 import { floorYAt, hallFeatures } from '../group-hall-lot.js?v=69600f67';
@@ -56,7 +56,8 @@ const EMBLEM_LABEL = 'group-hall-shrine-emblem';
 
 let views = new Map(); // hall job -> shrine view (js/group-hall-shrine.js shrineView)
 let planned = null; // { tsid, giant }: the giant the hall street was planned with
-let blessedDay = null; // the game day this save last applied a blessing
+let blessedDays = {}; // hall job -> game day this save last applied a blessing there (#1476)
+let legacyBlessedDay = null; // v1 save fallback (no job key); never blocks another hall
 let last = '';
 let bound = null;
 let site = null;
@@ -447,16 +448,45 @@ function askBlessing(engine, job) {
   client(engine)?.send?.('hall_shrine_bless', { job });
 }
 
-/** The server's yes: the blessing, once a game day for this save. */
+function cleanBlessedDays(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  for (const [k, v] of Object.entries(raw)) {
+    const job = String(k || '').trim();
+    if (!job || v === null || v === undefined || v === '') continue;
+    const day = Number(v);
+    if (Number.isFinite(day)) out[job] = day;
+  }
+  return out;
+}
+
+/** The server's yes: the blessing, once a game day per hall for this save (#1476). */
 function blessed(engine, msg) {
   const day = Number(msg?.day);
-  if (Number.isFinite(day) && blessedDay === day) {
+  const job = String(msg?.job || hallHere(engine) || '').trim();
+  const hasDay = Number.isFinite(day);
+  const already = hasDay && (
+    job
+      ? (blessedDays[job] === day || (msg?.again === true && legacyBlessedDay === day))
+      : legacyBlessedDay === day
+  );
+  if (already) {
     last = 'blessed:again';
     engine.toast?.(HALL_SHRINE_TEXT.blessedToday, 3200);
     publish(engine);
     return;
   }
-  blessedDay = Number.isFinite(day) ? day : blessedDay;
+  if (hasDay) {
+    if (job) {
+      blessedDays[job] = day;
+      for (const k of Object.keys(blessedDays)) {
+        if (blessedDays[k] < day) delete blessedDays[k];
+      }
+      if (legacyBlessedDay !== null && legacyBlessedDay < day) legacyBlessedDay = null;
+    } else {
+      legacyBlessedDay = day;
+    }
+  }
   const pc = engine.pc;
   const mood = Math.round(gainMetabolic(pc, 'mood', Number(msg?.mood) || 0));
   const energy = Math.round(gainMetabolic(pc, 'energy', Number(msg?.energy) || 0));
@@ -801,7 +831,7 @@ export const groupHallShrineFeature = {
           const job = syncJobHere(engine);
           const shrine = engine.entityLayer?.children?.find((c) => c?._hallDais);
           const crest = engine.entityLayer?.children?.filter((c) => c?.label === 'hall-sign-crest').map((c) => [Math.round(c.x), Math.round(c.y), Math.round(c.height), c.zIndex, c.visible]);
-          return { job, here: hallHere(engine), view: views.get(job) || null, owner: ownerOf(engine, job), member: myGroupRow(engine, job), synced, last, blessedDay, dais: shrine ? { crest: shrine._hallDaisCrest === true, zIndex: shrine._hallDais.zIndex, signs: crest } : null };
+          return { job, here: hallHere(engine), view: views.get(job) || null, owner: ownerOf(engine, job), member: myGroupRow(engine, job), synced, last, blessedDays: { ...blessedDays }, dais: shrine ? { crest: shrine._hallDaisCrest === true, zIndex: shrine._hallDais.zIndex, signs: crest } : null };
         },
       });
     }
@@ -872,17 +902,23 @@ export const groupHallShrineFeature = {
   },
 
   save() {
-    return noticeOff.length ? { version: 1, blessedDay, voteNoticeOff: [...noticeOff] } : { version: 1, blessedDay };
+    const out = { version: 2, blessedDays: { ...blessedDays } };
+    if (noticeOff.length) out.voteNoticeOff = [...noticeOff];
+    return out;
   },
 
   restore(slice) {
-    blessedDay = Number.isFinite(Number(slice?.blessedDay)) && slice?.blessedDay !== null ? Number(slice.blessedDay) : null;
+    blessedDays = cleanBlessedDays(slice?.blessedDays);
+    const rawLegacy = slice?.blessedDay;
+    legacyBlessedDay = (typeof rawLegacy === 'number' && Number.isFinite(rawLegacy))
+      ? rawLegacy
+      : (typeof rawLegacy === 'string' && rawLegacy.trim() !== '' && Number.isFinite(Number(rawLegacy)) ? Number(rawLegacy) : null);
     noticeOff = cleanVoteNoticeOff(slice?.voteNoticeOff);
   },
 
   /** Tests and QA. */
   _state() {
-    return { views: Object.fromEntries(views), planned, blessedDay, last, noticeShown: [...noticeShown], noticeOff: [...noticeOff], notices: Object.fromEntries(notices), plinth: plinth ? { job: plinth.job, x: plinth.x, y: plinth.y, target: plinth.target } : null };
+    return { views: Object.fromEntries(views), planned, blessedDays: { ...blessedDays }, legacyBlessedDay, last, noticeShown: [...noticeShown], noticeOff: [...noticeOff], notices: Object.fromEntries(notices), plinth: plinth ? { job: plinth.job, x: plinth.x, y: plinth.y, target: plinth.target } : null };
   },
   _keep(engine, job, raw) {
     return keep(engine, job, raw);
@@ -890,7 +926,8 @@ export const groupHallShrineFeature = {
   _reset() {
     views = new Map();
     planned = null;
-    blessedDay = null;
+    blessedDays = {};
+    legacyBlessedDay = null;
     last = '';
     bound = null;
     site = null;

@@ -31,7 +31,7 @@
  *     groddleItemAnim() (animitems): a shut door's turning rays, frames and sheets held.
  */
 
-import { ITEM_CATALOG, ensureItem } from '../inventory.js?v=222eac99';
+import { ITEM_CATALOG, ensureItem } from '../inventory.js?v=2f6c65d7';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=df50f621';
 import {
   CLOSE_AFTER_MS,

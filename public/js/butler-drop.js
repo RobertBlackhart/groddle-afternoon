@@ -21,11 +21,11 @@
  * (none | over:ok | over:no), butlerDropLast (left:<class>:<count> | refused).
  */
 
-import { ITEM_CATALOG } from './inventory.js?v=222eac99';
+import { ITEM_CATALOG } from './inventory.js?v=2f6c65d7';
 import { registerDropTarget } from './drop-targets.js?v=1d3855c2';
-import { draggedStack } from './drag-stack.js?v=587ca6c2';
-import { showWorldDropTip } from './features/world-drop-feature.js?v=3030f27a';
-import { VISITOR_BUTLER_TEXT } from './neighbours-mp.js?v=0c4dbcfc';
+import { draggedStack } from './drag-stack.js?v=edff2cb5';
+import { showWorldDropTip } from './features/world-drop-feature.js?v=283a8352';
+import { VISITOR_BUTLER_TEXT } from './neighbours-mp.js?v=7a446452';
 
 /** leave_package's drop_tip (bag_butler.js 1003). */
 export const BUTLER_DROP_TIP = 'Leave a package with the Butler';

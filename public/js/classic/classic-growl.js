@@ -13,7 +13,7 @@
  */
 import { uiState, onUiModeChange } from './ui-mode.js?v=08d34674';
 import { readMs } from '../read-time.js?v=3151fb1a';
-import { NOTICE_KEEP_MS } from '../notify.js?v=a77b2188';
+import { NOTICE_KEEP_MS } from '../notify.js?v=504a2fc6';
 
 export const GROWL_IN_MS = 200;
 export const GROWL_HOLD_MS = 4000;

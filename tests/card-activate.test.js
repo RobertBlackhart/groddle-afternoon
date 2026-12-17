@@ -14,8 +14,8 @@ import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=4f5bc60e';
 import { assignQuest, createQuestState } from '../public/js/quests.js?v=6e6666bc';
 import { createAchievementState } from '../public/js/achievements.js?v=bf528fbc';
-import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=222eac99';
-import { buyDocument } from '../public/js/bureaucracy.js?v=a687a811';
+import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=2f6c65d7';
+import { buyDocument } from '../public/js/bureaucracy.js?v=d158a7b5';
 import {
   LEGALIZE_ALREADY_HAVE,
   LEGALIZE_CARD_ID,
@@ -25,7 +25,7 @@ import {
   ensureLegalizeState,
   legalizeOnAccepted,
   qualificationVerb,
-} from '../public/js/legalize-it.js?v=9cce5d2c';
+} from '../public/js/legalize-it.js?v=b10ab8cf';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

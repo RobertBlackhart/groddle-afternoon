@@ -23,12 +23,12 @@ import {
   HALL_SHRINE_BLESSING, HALL_SHRINE_DAIS, HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_RULES, HALL_SHRINE_SPOTS,
   emblemIcon, giantName, groupFavorFrom, hasPerk, nextPerk, perksAt, shrineRows, shrineSub, shrineView, voteWinner,
 } from '../public/js/group-hall-shrine.js?v=0a4f839c';
-import { GIANTS } from '../public/js/shrines.js?v=d8ae4fc1';
+import { GIANTS } from '../public/js/shrines.js?v=e79e6d0b';
 import { HALL_LAYOUT, DOON_LAYOUT, HALL_STREET_JOBS, hallStreetEcology, hallUpgradePins } from '../public/js/group-hall-street.js?v=bcce5360';
 import { HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=199de1a7';
 import { OPEN_HALL_STREETS, floorYAt, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { groupHallShrineFeature as feature, shrinePlace } from '../public/js/features/group-hall-shrine-feature.js?v=95b1b211';
-import { FEATURES } from '../public/js/features/index.js?v=15df6913';
+import { groupHallShrineFeature as feature, shrinePlace } from '../public/js/features/group-hall-shrine-feature.js?v=0915b3d0';
+import { FEATURES } from '../public/js/features/index.js?v=702a34e0';
 import { fakePixi } from './fake-scene.js';
 import { GAME_DIR, SERVER_DIR, SITE_DIR } from '../tools/repos.mjs';
 
@@ -224,7 +224,7 @@ describe('the feature (js/features/group-hall-shrine-feature.js)', () => {
     assert.ok(!feature.decorateVerbs(shrine, [], member).some((v) => v.id === 'hall_shrine_open'), 'a member may not');
   });
 
-  it('the blessing: asked of the server, applied once a game day, saved', () => {
+  it('the blessing: asked of the server, applied once a game day per hall, saved (#1476)', () => {
     const engine = engineFor();
     feature.onStreetEnter({ tsid: HALL }, engine);
     assert.deepEqual(engine.sent.at(-1), { t: 'hall_shrine_sync', job: '692' });
@@ -234,11 +234,39 @@ describe('the feature (js/features/group-hall-shrine-feature.js)', () => {
     engine.handlers['msg:hall_shrine_blessed']({ job: '692', giant: 'cosma', mood: 25, energy: 20, day: 77, again: false });
     assert.match(engine.data.hallShrineLast, /^blessed:\d+:\d+$/);
     assert.ok(engine.log.includes('saved'));
-    assert.deepEqual(feature.save(), { version: 1, blessedDay: 77 });
+    assert.deepEqual(feature.save(), { version: 2, blessedDays: { 692: 77 } });
+    // Duplicate for the same hall job on the same game day is deduped.
+    const moodAfterFirst = engine.pc.mood;
+    const energyAfterFirst = engine.pc.energy;
     engine.handlers['msg:hall_shrine_blessed']({ job: '692', giant: 'cosma', mood: 25, energy: 20, day: 77, again: true });
     assert.equal(engine.data.hallShrineLast, 'blessed:again');
+    assert.equal(engine.pc.mood, moodAfterFirst);
+    assert.equal(engine.pc.energy, energyAfterFirst);
+    // A second group hall on the same game day applies cleanly (#1476).
+    engine.handlers['msg:hall_shrine_blessed']({ job: '697', giant: 'alph', mood: 25, energy: 20, day: 77, again: false });
+    assert.match(engine.data.hallShrineLast, /^blessed:\d+:\d+$/);
+    assert.ok(engine.pc.mood > moodAfterFirst, 'second hall blessing increases mood');
+    assert.ok(engine.pc.energy > energyAfterFirst, 'second hall blessing increases energy');
+    assert.deepEqual(feature.save(), { version: 2, blessedDays: { 692: 77, 697: 77 } });
+    // Duplicate for the second hall on the same day is also deduped.
+    engine.handlers['msg:hall_shrine_blessed']({ job: '697', giant: 'alph', mood: 25, energy: 20, day: 77, again: true });
+    assert.equal(engine.data.hallShrineLast, 'blessed:again');
+    // Next game day prunes older hall entries so the map stays small.
+    engine.handlers['msg:hall_shrine_blessed']({ job: '692', giant: 'cosma', mood: 25, energy: 0, day: 78, again: false });
+    assert.deepEqual(feature.save(), { version: 2, blessedDays: { 692: 78 } });
+    // Restore v2 slice.
+    feature.restore({ version: 2, blessedDays: { 692: 77, 697: 77 } });
+    assert.deepEqual(feature._state().blessedDays, { 692: 77, 697: 77 });
+    // Backwards-compatible restore from v1 slice does not block other halls on that day.
     feature.restore({ version: 1, blessedDay: 77 });
-    assert.equal(feature._state().blessedDay, 77);
+    assert.deepEqual(feature._state().blessedDays, {});
+    assert.equal(feature._state().legacyBlessedDay, 77);
+    engine.handlers['msg:hall_shrine_blessed']({ job: '697', giant: 'alph', mood: 25, energy: 0, day: 77, again: false });
+    assert.match(engine.data.hallShrineLast, /^blessed:\d+:\d+$/);
+    assert.deepEqual(feature.save(), { version: 2, blessedDays: { 697: 77 } });
+    // Legacy v1 day still dedupes a server-marked `again: true` for the previously blessed hall.
+    engine.handlers['msg:hall_shrine_blessed']({ job: '692', giant: 'cosma', mood: 25, energy: 0, day: 77, again: true });
+    assert.equal(engine.data.hallShrineLast, 'blessed:again');
   });
 
   it('online, asks the server once the socket is up on the street (the hall work comes on with its hello)', () => {

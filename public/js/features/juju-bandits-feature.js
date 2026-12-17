@@ -52,10 +52,10 @@
  *   nostalgiaPotion (1 once Ancestral Spirits is used this visit).
  */
 
-import { addItem, removeItem, countItem } from '../inventory.js?v=222eac99';
-import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=6294aaf6';
+import { addItem, removeItem, countItem } from '../inventory.js?v=2f6c65d7';
+import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=cb0088be';
 import { groundBeneath, isItemSolid, platformYAt, platformsScreen } from '../street-model.js?v=dd61bc83';
-import { sheetFrames } from '../quest-rooms/kit.js?v=4c299b6d';
+import { sheetFrames } from '../quest-rooms/kit.js?v=ff930596';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import {
   JUJU_BANDIT,

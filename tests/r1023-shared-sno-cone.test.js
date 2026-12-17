@@ -15,10 +15,10 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BEMOAN_VERB, meltSnoCones, snoConesFeature } from '../public/js/features/sno-cones-feature.js?v=383b4578';
-import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=e8914d78';
+import { BEMOAN_VERB, meltSnoCones, snoConesFeature } from '../public/js/features/sno-cones-feature.js?v=f84de33b';
+import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=a81e48b5';
 import { groundStacks } from '../public/js/ground-stacks.js?v=22792362';
-import { bemoanSnoCone } from '../public/js/sno-cones.js?v=ee56fdb9';
+import { bemoanSnoCone } from '../public/js/sno-cones.js?v=926481c9';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4f5bc60e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -22,8 +22,8 @@
  * by one while the install runs (assemblySounds, disassemblySounds).
  */
 
-import { addItem, countItem, removeItem } from './inventory.js?v=222eac99';
-import { getToolCondition, receiveToolCopy, setToolRemaining, toolCopies } from './tools.js?v=a93cc3f0';
+import { addItem, countItem, removeItem } from './inventory.js?v=2f6c65d7';
+import { getToolCondition, receiveToolCopy, setToolRemaining, toolCopies } from './tools.js?v=bf96d2f1';
 import { distillingBonus, hasMasterAssembler, hasMasterExploder, machinePartInstallMs } from './imagination-effects.js?v=0731ad34';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
 

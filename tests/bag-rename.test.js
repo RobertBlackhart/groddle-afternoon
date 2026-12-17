@@ -29,10 +29,10 @@ import {
   BAG_RENAME_HINT,
 } from '../public/js/bag-names.js?v=fb70e3f8';
 import { BAG_DEFS, PACK_CAPACITY, giveBag, layoutPack, moveStack, normalizePrefs, renameBag, takeBag } from '../public/js/pack-slots.js?v=47306c63';
-import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=222eac99';
-import { createDroppedItemState, dropInventoryStack, parseDroppedItemState, placeDroppedBag, serializeDroppedItemState } from '../public/js/world-items.js?v=445a49b5';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=da138d26';
-import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=fe7ea0d6';
+import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=2f6c65d7';
+import { createDroppedItemState, dropInventoryStack, parseDroppedItemState, placeDroppedBag, serializeDroppedItemState } from '../public/js/world-items.js?v=456b69a6';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=02eb3238';
+import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=63e076e5';
 import { POUCH_CLASS } from '../public/js/elemental-pouch.js?v=0cf896df';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

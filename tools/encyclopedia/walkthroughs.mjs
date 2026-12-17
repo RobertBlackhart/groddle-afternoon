@@ -12,9 +12,9 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FELT } from '../../public/js/quest-rooms/color-unblocking.js?v=c6bdfc2c';
+import { FELT } from '../../public/js/quest-rooms/color-unblocking.js?v=23490bcf';
 import { WRIZZARDS_NEEDED } from '../../public/js/quest-rooms/rube-yard.js?v=7e7d170f';
-import { SEEKER_SHINY_HINT } from '../../public/js/item-transforms.js?v=8f50d2f6';
+import { SEEKER_SHINY_HINT } from '../../public/js/item-transforms.js?v=c397da01';
 import { QUEST_ROOMS } from '../../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 
 const PUB = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'public');

@@ -12,7 +12,7 @@ import {
   countItem,
   ensureItem,
   removeItem,
-} from './inventory.js?v=222eac99';
+} from './inventory.js?v=2f6c65d7';
 import { filterText } from './word-filter.js?v=9a7a7ebb';
 import { cleanObjectName, sanitizeObjectName } from './object-names.js?v=7bf96d88';
 

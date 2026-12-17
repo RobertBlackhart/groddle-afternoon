@@ -84,18 +84,18 @@ import {
   raceLoadingColors,
   renderRaceCourse,
 } from '../race-render.js?v=de75ac65';
-import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
+import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { runStreetTransition } from '../screen-fx.js?v=074c03c2';
 import { CROWNS_STREET, CROWNS_TICKET, CROWNS_TITLE } from '../game-of-crowns.js?v=44ed32e6';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { GROUND_RULE_TEXT } from '../ground-rules.js?v=6af94089';
 import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=ce8c1bf3';
-import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=25a383fe';
-import { startHogHaulMp } from './hog-haul-mp-feature.js?v=0503f2cc';
+import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=2055ff61';
+import { startHogHaulMp } from './hog-haul-mp-feature.js?v=44cd4b3d';
 import { textureFromUrl } from '../textures.js?v=df50f621';
-import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=fe52a97e';
+import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=34876cac';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
-import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
+import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { quoinShardGrabberSound, quoinShardSoundKey } from '../quoin-shards.js?v=121156a0';
 import {
   MP_RACE_COURSES,

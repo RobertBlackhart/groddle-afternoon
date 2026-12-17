@@ -22,9 +22,9 @@
  *   Canvas: snoConeLast, snoConeEaten.
  */
 
-import { addItem, countItem, removeItem } from '../inventory.js?v=222eac99';
+import { addItem, countItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { getGameDayKey } from '../game-day.js?v=81cf01a3';
-import { listDroppedStacks } from '../world-items.js?v=445a49b5';
+import { listDroppedStacks } from '../world-items.js?v=456b69a6';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
 import {
   SNO_CONES,
@@ -36,7 +36,7 @@ import {
   snoConeEatButton,
   snoConeMelted,
   snoConeVerbLine,
-} from '../sno-cones.js?v=ee56fdb9';
+} from '../sno-cones.js?v=926481c9';
 import { ownGroundRows, ownGroundState, ownGroundPlaces, pruneOwnGround, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
 
 export const SNO_CONES_FEATURE_ID = 'sno-cones';

@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 
 import { LINES } from '../public/js/newxp.js?v=b4b98250';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { FEATURES } from '../public/js/features/index.js?v=15df6913';
-import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=06272cda';
+import { FEATURES } from '../public/js/features/index.js?v=702a34e0';
+import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=4b4e7e8c';
 import {
   BADGE,
   GREETER_TEXT,
@@ -31,7 +31,7 @@ import {
 import { BAG_DEFS, bagAccepts } from '../public/js/pack-slots.js?v=47306c63';
 import { CHANNELS, mayOpen, normalizeGroups } from '../public/js/groups.js?v=16e508df';
 import { greeterSummonVerb } from '../public/js/summon-mp.js?v=7f607935';
-import { ITEM_CATALOG } from '../public/js/inventory.js?v=222eac99';
+import { ITEM_CATALOG } from '../public/js/inventory.js?v=2f6c65d7';
 
 function fakeClient() {
   const listeners = new Map();

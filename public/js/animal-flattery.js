@@ -22,7 +22,7 @@
  */
 
 import { energyMax, gainMetabolic, loseEnergy } from './metabolics.js?v=48f784bf';
-import { grantMoodXp } from './mood-xp.js?v=e311b45c';
+import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 
 export const BUTTER_UP = Object.freeze({
   verb: 'butter_up',

@@ -30,11 +30,11 @@
  * daily limit leaves (limitCountCap; the feature runs its rule for each one).
  */
 
-import { itemName } from './item-names.js?v=ffd6ee66';
-import { CONSUME_FLAVOUR_LINES, ITEM_CATALOG, countItem, getItemUseInfo, removeItem, useItem } from './inventory.js?v=222eac99';
+import { itemName } from './item-names.js?v=76538c9e';
+import { CONSUME_FLAVOUR_LINES, ITEM_CATALOG, countItem, getItemUseInfo, removeItem, useItem } from './inventory.js?v=2f6c65d7';
 import { metabolicGain, moodMax, shiftMetabolic } from './metabolics.js?v=48f784bf';
-import { grantMoodXp } from './mood-xp.js?v=e311b45c';
-import { quoteFoodVarietyBonus, foodFullness } from './food.js?v=a54ccdc6';
+import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
+import { quoteFoodVarietyBonus, foodFullness } from './food.js?v=14867829';
 
 /**
  * Eat and drink verbs marked "is_single": 1 in GSJS items/*.js (verbs.eat:

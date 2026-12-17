@@ -10,9 +10,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { itemMakeNote, skillRankLabel } from '../public/js/street-job-asks.js?v=450f6ee7';
-import { listRecipesProducing, loadRecipeCatalogFromFile } from '../public/js/making.js?v=657887a1';
-import { TOWER_JOBS } from '../public/js/home-tower.js?v=28f3658f';
+import { itemMakeNote, skillRankLabel } from '../public/js/street-job-asks.js?v=f960cf80';
+import { listRecipesProducing, loadRecipeCatalogFromFile } from '../public/js/making.js?v=de9968bf';
+import { TOWER_JOBS } from '../public/js/home-tower.js?v=8f1615b3';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

@@ -10,8 +10,8 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
-import { inCrabTalkReach, inCrabHitBox, CRAB_HITBOX } from '../public/js/crabs.js?v=228236f5';
-import { isZoneDialog } from '../public/js/notify-view.js?v=f2fc8f28';
+import { inCrabTalkReach, inCrabHitBox, CRAB_HITBOX } from '../public/js/crabs.js?v=a4ee07c6';
+import { isZoneDialog } from '../public/js/notify-view.js?v=f6cd2929';
 import { readFileSync } from 'node:fs';
 
 const root = join(import.meta.dirname, '..');

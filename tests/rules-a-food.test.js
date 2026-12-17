@@ -8,9 +8,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-import { CONSUME_FLAVOUR_LINES, getItemUseInfo, useItem } from '../public/js/inventory.js?v=222eac99';
-import { useItemMany } from '../public/js/eat-many.js?v=1bf3b513';
-import { moodScaledXp } from '../public/js/mood-xp.js?v=e311b45c';
+import { CONSUME_FLAVOUR_LINES, getItemUseInfo, useItem } from '../public/js/inventory.js?v=2f6c65d7';
+import { useItemMany } from '../public/js/eat-many.js?v=2a633e65';
+import { moodScaledXp } from '../public/js/mood-xp.js?v=ef83f02b';
 
 const game = fs.readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 

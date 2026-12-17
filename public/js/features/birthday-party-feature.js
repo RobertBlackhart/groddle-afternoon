@@ -31,8 +31,8 @@
  * bdayRadio ('on|off:<pick>', '+locked').
  */
 
-import { itemName } from '../item-names.js?v=ffd6ee66';
-import { addItem, countItem, ensureItem, ITEM_CATALOG, itemIcon } from '../inventory.js?v=222eac99';
+import { itemName } from '../item-names.js?v=76538c9e';
+import { addItem, countItem, ensureItem, ITEM_CATALOG, itemIcon } from '../inventory.js?v=2f6c65d7';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { textureFromUrl } from '../textures.js?v=df50f621';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=ca6e6a7f';

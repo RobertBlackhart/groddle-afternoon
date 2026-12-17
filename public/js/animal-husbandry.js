@@ -34,9 +34,9 @@
  *   (rolled with the shared js/drop-tables.js runDropTable).
  */
 
-import { itemName } from './item-names.js?v=ffd6ee66';
-import { ITEM_CATALOG, ensureItem, getItemUseInfo } from './inventory.js?v=222eac99';
-import { DROP_TABLES, applyDropResult, rollDropTable } from './drop-tables.js?v=593979c4';
+import { itemName } from './item-names.js?v=76538c9e';
+import { ITEM_CATALOG, ensureItem, getItemUseInfo } from './inventory.js?v=2f6c65d7';
+import { DROP_TABLES, applyDropResult, rollDropTable } from './drop-tables.js?v=aeff31dc';
 import { gainMetabolic, loseEnergy, loseMood } from './metabolics.js?v=48f784bf';
 import {
   OBJECT_NAME_DROP,
@@ -45,8 +45,8 @@ import {
   OBJECT_NAME_RULE_CHARS,
   sanitizeObjectName,
 } from './object-names.js?v=7bf96d88';
-import { grantMoodXp } from './mood-xp.js?v=e311b45c';
-import { musicblockItemMeta } from './musicblocks.js?v=b3089b11';
+import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
+import { musicblockItemMeta } from './musicblocks.js?v=e6827dc6';
 import { isEnchantedForest } from './enchanted-forests.js?v=f280df86';
 import { isSymphoniousTsid } from './symphonious-maximus.js?v=3c61f67b';
 import { isMissingFloorTsid } from './hidden-floors.js?v=3fc2772d';

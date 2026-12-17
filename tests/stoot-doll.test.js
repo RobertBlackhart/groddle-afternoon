@@ -20,23 +20,23 @@ import {
   createInventory,
   ensureItem,
   listPackItemSlots,
-} from '../public/js/inventory.js?v=222eac99';
+} from '../public/js/inventory.js?v=2f6c65d7';
 import {
   createDroppedItemState,
   dropInventoryStack,
   listDroppedStacks,
   pickupDroppedStack,
-} from '../public/js/world-items.js?v=445a49b5';
+} from '../public/js/world-items.js?v=456b69a6';
 import {
   createShrineState,
   listShrineDonationOptions,
   quoteShrineDonation,
-} from '../public/js/shrines.js?v=d8ae4fc1';
+} from '../public/js/shrines.js?v=e79e6d0b';
 import {
   createVendorSellQuote,
   listSellOffers,
   vendorSell,
-} from '../public/js/vendor.js?v=e8bd13cf';
+} from '../public/js/vendor.js?v=619f7b51';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

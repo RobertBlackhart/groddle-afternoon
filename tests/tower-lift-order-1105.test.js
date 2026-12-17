@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { elevatorStops } from '../public/js/home-tower.js?v=28f3658f';
-import * as visitor from '../public/js/features/neighbours-mp-feature.js?v=0461118b';
+import { elevatorStops } from '../public/js/home-tower.js?v=8f1615b3';
+import * as visitor from '../public/js/features/neighbours-mp-feature.js?v=c457798d';
 import { makeVerbRow, verbMenuKey, verbRowKeys } from '../public/js/ui/verb-menu.js?v=dc6f6622';
 
 const read = (rel) => readFileSync(join(import.meta.dirname, '..', rel), 'utf8');

@@ -26,7 +26,7 @@ const JS = join(ROOT, 'public/js');
 
 const { PACK_COPY, roomFor } = await import('../public/js/pack-slots.js?v=47306c63');
 const { packPickupFull, packPickupRefused, packPickupRoom, packPickupRow, packPickupVerb } = await import('../public/js/pickup-room.js?v=6d59d6aa');
-const { countItem } = await import('../public/js/inventory.js?v=222eac99');
+const { countItem } = await import('../public/js/inventory.js?v=2f6c65d7');
 
 /**
  * The pick ups that skip the room check, as Glitch did. `at`: file and a piece of the site's line.
@@ -266,7 +266,7 @@ describe('R64 the features', () => {
   });
 
   it('the practice streets: greyed when full, and a part that fits is taken, the rest left down', async () => {
-    const { takePickup, pickupVerbs } = await import('../public/js/quest-rooms/practice-kit.js?v=af049c2b');
+    const { takePickup, pickupVerbs } = await import('../public/js/quest-rooms/practice-kit.js?v=bf2ef4f4');
     const ctxFor = (engine, count) => {
       const row = { id: 'p1', classTsid: 'spicy_grog', count };
       const target = { practicePickup: 'p1', label: count > 1 ? `Spicy Grog ×${count}` : 'Spicy Grog' };
@@ -302,7 +302,7 @@ describe('R64 the features', () => {
   });
 
   it('placed machines: the machine and the folded stand check the pack, a loose part does not (as Glitch)', async () => {
-    const { placedMachineVerbs, standPickupClass } = await import('../public/js/home-machines.js?v=13724719');
+    const { placedMachineVerbs, standPickupClass } = await import('../public/js/home-machines.js?v=489f619a');
     const engine = fakeEngine(fullPack());
     const packFull = (cls) => packPickupFull(engine, cls);
     const ctx = { me: 'you', mayTake: true, learned: ['engineering_1'], energy: 100, packFull, now: 0 };

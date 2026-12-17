@@ -59,7 +59,7 @@
  */
 
 export const SOLO_DIVISOR = 50;
-import { itemName as nameOfItem } from './item-names.js?v=ffd6ee66';
+import { itemName as nameOfItem } from './item-names.js?v=76538c9e';
 import { SUBWAY_STREETS, builtForEveryone, keptOpen } from './open-roads.js?v=6bee342a';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
 import { soloSkill } from './street-jobs-solo.js?v=eac4df33';
