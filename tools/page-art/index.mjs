@@ -83,10 +83,12 @@ export function sources(pic) {
 
 /**
  * The largest size a picture may be drawn at, as a scale of its 1x file: two device px per css px
- * when it has a 2x or sharper file (its @3x, its page art), one when it has only its 1x.
+ * when it has a 2x or sharper file (its @3x, its page art, or a @Nx-only file), one when it has
+ * only its 1x.
  */
 export function sharpScale(pic) {
   const best = Math.max(...sources(pic).map((s) => s.w));
+  if (/@\d+x\.(?:webp|png)$/i.test(String(pic?.src || ''))) return best / (2 * pic.w);
   return best >= pic.w * 2 ? best / (2 * pic.w) : best / pic.w;
 }
 

@@ -121,7 +121,7 @@ describe('a big house\'s old floor drops move to the shared floor once (HouseFlo
 describe('where the move runs', { skip: skipWithoutSite }, () => {
   const read = (f) => readFileSync(join(SITE_DIR, f), 'utf8');
   it('on the owner\'s load, inside the save\'s transaction, and a kept copy\'s catch-up takes the row off its floor', () => {
-    assert.match(read('src/MultiplayerSave.php'), /HouseFloors::onLoad\(\$db, \$ledger, \(int\) \$user, \$caught\['entries'\], time\(\)\)/);
+    assert.match(read('src/MultiplayerSave.php'), /HouseFloors::onLoad\(\$db, \$ledger, \(int\) \$user, \$caught\['entries'\], \$nowTs\)/);
     assert.match(read('src/Ledger.php'), /\(\$move = HouseFloors::moveOf\(\$this->db, \$user, \$p\['trade'\]\)\) !== null => HouseFloors::catchUp\(\$entries, \$move\)/);
     assert.ok(JSON.parse(read('minn.json')).tables.groddle_house_floors, 'the table that marks each save moved, with its backup');
   });

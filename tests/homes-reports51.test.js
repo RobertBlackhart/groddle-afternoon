@@ -185,6 +185,7 @@ describe('57: a visit to a friend\'s home from yours ends your stay at home', ()
 
   it('Teleport home from a scene remembers the street the scene leads back to', () => {
     assert.match(game, /const source = homeTripSource\(\);/);
-    assert.match(game, /function homeTripSource\(\) \{\s*const back = engine\.inScene\(\) \? engine\.sceneReturnTo : null;/);
+    const tripFn = game.slice(game.indexOf('function homeTripSource() {'), game.indexOf('\n}\n', game.indexOf('function homeTripSource() {')) + 2);
+    assert.match(tripFn, /const back = engine\.inScene\(\) \? engine\.sceneReturnTo : null;/);
   });
 });

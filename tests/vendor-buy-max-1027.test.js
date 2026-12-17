@@ -64,8 +64,10 @@ describe('#1027: a vendor\'s Max', () => {
   });
 
   it('game.js: the count chooser and the shelf tile\'s Buy max both take vendorBuyMax with the pack\'s room', () => {
-    const uses = game.match(/vendorBuyMax\(unit, pc\.currants, features\.query\('packRoom', (vendorSelected|cls), VENDOR_MAX_BUY, engine\)\)/g) || [];
+    const uses = game.match(/vendorBuyMax\(unit, pc\.currants, buyRoom\)/g) || [];
     assert.equal(uses.length, 2, 'renderVendorList and openVendorTileMenu');
+    assert.equal((game.match(/const fitRoom = (?:isBuy \? )?features\.query\('packRoom', (vendorSelected|cls), VENDOR_MAX_BUY, engine\)(?: : null)?;/g) || []).length, 2, 'both query packRoom');
+    assert.equal((game.match(/const buyRoom = fitRoom == null \? null : fitRoom \+ rockRoom;/g) || []).length, 2, 'both add magic rock overflow room');
     assert.doesNotMatch(game, /Math\.floor\(\(pc\.currants \|\| 0\) \/ unit\)/, 'no uncapped Max left');
     assert.match(game, /vendorGoLabel\(isBuy, vendorQty, unit, buySlots\(vendorQty\)\)/);
     assert.match(game, /vendorGoLabel\(isBuy, n, unit, buySlots\(n\)\)/);

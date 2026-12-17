@@ -105,8 +105,10 @@ describe('pictures on the Encyclopedia and Restoration pages', () => {
     assert.equal(drawnScale(bean, 'cat-hero-icon', 144), 1.5, 'a hero with only its @3x: two device px a css px');
     assert.equal(drawnScale({ ...bean, page: { src: 'p.webp', w: 162, h: 99, k: 9 } }, 'cat-hero-icon', 144), 3, 'with page art: three times, as before');
     assert.equal(drawnScale({ src: 'q.webp', w: 86, h: 58 }, 'cat-hero-icon', 144), 1, 'a picture with only its 1x is drawn at its size');
+    assert.equal(drawnScale({ src: 'm@3x.webp', w: 120, h: 120 }, 'cat-hero-icon', 208), 0.5, 'a @3x-only file is drawn at most half its pixel width (2x sharp)');
     assert.deepEqual(sources({ ...bean, page: { src: 'p.webp', w: 162 } }).map((s) => s.w), [18, 54, 162]);
     assert.equal(sharpScale({ ...bean, page: { src: 'p.webp', w: 162 } }), 4.5);
+    assert.equal(sharpScale({ src: 'm@3x.webp', w: 120, h: 120 }), 0.5);
   });
 });
 

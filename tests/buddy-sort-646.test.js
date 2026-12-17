@@ -65,7 +65,7 @@ describe('the Buddies tab keeps its place (#646)', () => {
   it('it opens at the top and a redraw puts it back where it was; chat logs still follow their newest line', () => {
     const drawer = read('public/js/ui/social-drawer.js');
     assert.match(drawer, /const keepTop = log\.scrollTop;\n[^\n]*\n    reconcileChildren\(log, nodes\);/);
-    assert.match(drawer, /if \(t\.kind === 'buddies' && !th\) log\.scrollTop = log\.dataset\.jump \? 0 : keepTop;\n    else if \(atEnd \|\| log\.dataset\.jump\) log\.scrollTop = log\.scrollHeight;/);
+    assert.match(drawer, /if \(\(t\.kind === 'buddies' \|\| t\.kind === 'chats'\) && !th\) log\.scrollTop = log\.dataset\.jump \? 0 : keepTop;\n    else if \(atEnd \|\| log\.dataset\.jump\) log\.scrollTop = log\.scrollHeight;/);
   });
 
   it('the manage panel keeps its place across a redraw', () => {

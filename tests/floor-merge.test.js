@@ -157,7 +157,7 @@ describe('the game on its own house floor: drops name the like stack, moves stay
 
   it('homes-feature: a shared stack moved on the floor goes to the server; a drop names the like stack it lands on', () => {
     const homes = readFileSync(join(GAME_DIR, 'public/js/features/homes-feature.js'), 'utf8');
-    assert.match(homes, /if \(target\.on == null && !target\.attic\) return moveSharedOnFloor\(engine, row, target\);/);
+    assert.match(homes, /if \(target\.on == null && !target\.attic && !target\.builtInShelf && !posed\) return moveSharedOnFloor\(engine, row, target\);/);
     assert.match(homes, /engine\.query\?\.\('moveSharedStack', row\.id, \{ x: target\.x \+ roomX0\(\), y: target\.y, into \}, engine\)/);
     assert.match(homes, /function packDropOpts\(engine, was, target\) \{\s+const into = sharedLikeAt\(/);
     assert.match(homes, /\.\.\.\(into \? \{ into \} : \{ merge: false \}\)/);

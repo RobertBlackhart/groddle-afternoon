@@ -24,7 +24,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as walk from '../public/js/walk-surface.js?v=141122f4';
-import * as homes from '../public/js/features/homes-feature.js?v=9f3bef18';
+import * as homes from '../public/js/features/homes-feature.js?v=68073ba6';
 import { createHomeDecorState, INTERIOR, interiorWidth, surfaceHeight } from '../public/js/home-decor.js?v=2024134c';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=925f1836';
 import { normalizeHomeView, ownerStacksFor } from '../public/js/neighbours-mp.js?v=a0b1f0db';
@@ -208,7 +208,7 @@ describe('R57: the game settles on load and draws through the one rule', () => {
   });
 
   it('entering a room settles the save\'s stacks there; building the home street settles its stacks and piles', () => {
-    assert.match(fn(homesSrc, 'settleRoomStacks'), /settleStacks\(decor, rows, roomX0\(\)\) \+ settleStacksOntoFloor\(rows, scene\.background\?\.platformsScreen, decor, roomX0\(\)\)/);
+    assert.match(fn(homesSrc, 'settleRoomStacks'), /settleStacks\(decor, rows, roomX0\(\), y0\) \+ settleStacksOntoFloor\(rows, scene\.background\?\.platformsScreen, decor, roomX0\(\), y0\)/);
     assert.match(homesSrc, /const streetSettled = settleHomeStreetSave\(engine, background\.platformsScreen\);/);
     assert.match(homesSrc, /if \(streetSettled\) engine\.droppedItemsChanged\?\.\(\);/);
   });

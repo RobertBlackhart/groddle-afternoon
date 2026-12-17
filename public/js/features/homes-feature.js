@@ -11521,10 +11521,12 @@ function stackPop(engine) {
     return { key: `sc:${row.id}:${row.count}`, title: itemName(row), actions: [], extra: [stackCount.chooser.panel] };
   }
   closeStackCount(engine);
-  const full = packPickupFull(engine, { cls: row.classTsid, count: row.count, contents: row.contents });
   const rot = cleanStackRotation(row.rot);
   const flip = row.flip === true;
   const band = cleanStackBand(row.band);
+  const full = packPickupFull(engine, { cls: row.classTsid, count: row.count, contents: row.contents });
+  // R64: off with Glitch's line when the pack can't take any of it (the pick up itself refuses too).
+  const pickup = { label: 'Pick up', disabled: Boolean(full), title: full, attrs: { 'data-home-stack': 'pickup' }, onClick: () => askStackCount(engine, row) };
   return {
     key: `s:${row.id}:${row.count}:${row.x}:${row.y}:${rot}:${flip ? 1 : 0}:${band}:${full ? 'full' : ''}`,
     title: itemName(row),
@@ -11540,8 +11542,7 @@ function stackPop(engine) {
         attrs: { 'data-home-stack': 'depth', 'data-stack-band': band || 'walk' },
         onClick: () => runStackAction(engine, 'depth'),
       }] : []),
-      // R64: off with Glitch's line when the pack can't take any of it (the pick up itself refuses too).
-      { label: 'Pick up', disabled: Boolean(full), title: full, attrs: { 'data-home-stack': 'pickup' }, onClick: () => askStackCount(engine, row) },
+      pickup,
     ],
     extra: [],
   };

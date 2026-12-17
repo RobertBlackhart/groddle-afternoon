@@ -251,6 +251,8 @@ describe('#217 a letter\'s unpriced receipt waits for the save (review: no 24 h 
       Ledger::takeoverSince(5000, null),
     ]);`);
     assert.deepEqual(out, [1000, 2000, 0, 5000]);
-    assert.match(readFileSync(sitePath('src/MultiplayerSave.php'), 'utf8'), /\$ledger->reapply\(\$user, \$entries, Ledger::takeoverSince\(is_int\(\$since\) \? \$since : 0, \$row === null \? null : \(string\) \$row\['updated_at'\]\), time\(\)\)/);
+    const mpSave = readFileSync(sitePath('src/MultiplayerSave.php'), 'utf8');
+    assert.match(mpSave, /\$serverSince = self::writerSince\(\$db, \(int\) \$user, \$writer\);/);
+    assert.match(mpSave, /\$ledger->reapply\(\$user, \$entries, Ledger::takeoverSince\(\$serverSince, \$row === null \? null : \(string\) \$row\['updated_at'\]\), \$nowTs\)/);
   });
 });

@@ -10,10 +10,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 
-import { CLIMB_LAB_TSID, CLIMB_TUNING } from '../public/js/climb-lab.js?v=e2f6ffe4';
-import { startClimbLab } from '../public/js/climb-lab-boot.js?v=b9014b17';
-import { climbLabStreet } from '../public/js/climb-lab-street.js?v=a3d6eb19';
-import { climbLabFeature, climbLabFeatureState } from '../public/js/features/climb-lab-feature.js?v=ab3b5d3a';
+import { CLIMB_LAB_TSID, CLIMB_TUNING } from '../public/js/climb-lab.js?v=d24a7685';
+import { startClimbLab } from '../public/js/climb-lab-boot.js?v=669e22bb';
+import { climbLabStreet } from '../public/js/climb-lab-street.js?v=2ce7a34e';
+import { climbLabFeature, climbLabFeatureState } from '../public/js/features/climb-lab-feature.js?v=9574998b';
 import { canUseOnlineReports, reportContext } from '../public/js/features/bug-report-feature.js?v=0dd2d492';
 import { bootMapVisit, clearMapVisit, mapVisit, mapVisitParams } from '../public/js/map-visit.js?v=b6dade5d';
 import { createBrowserSaveStore } from '../public/js/save-store.js?v=a4851e66';

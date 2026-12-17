@@ -166,7 +166,7 @@ describe('prompts, VOGs and the buffs tray', () => {
     assert.ok(svg.includes(`href="data:image/png;base64,${bang.toString('base64')}"`));
     assert.match(svg, /<circle cx="20" cy="20" r="20" fill="#b73d40"\/>/);
     assert.ok(!/<rect/.test(svg), 'no drawn bang');
-    assert.match(game, /return row\?\.def\?\.isDebuff \? 'assets\/ui\/buff-debuff\.svg' : 'assets\/sprites\/icons\/apple\.webp';/);
+    assert.match(game, /return \(row\?\.def\?\.isDebuff \|\| id === 'buff_hungover'\) \? 'assets\/ui\/buff-debuff\.svg' : 'assets\/ui\/buff-none\.svg';/);
     assert.match(game, /if \(buffEndableByHand\(b\)\) \{\s*const btn = document\.createElement\('button'\);/);
     assert.match(read('js/buffs.js'), /return Boolean\(row\) && !row\.heldBy && ITEM_BUFF_IDS\.has\(row\.classTsid\);/);
     const catalog = JSON.parse(read('assets/content/buffs.json'));

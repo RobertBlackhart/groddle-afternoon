@@ -61,7 +61,7 @@ describe('the cabinet and Decorate never stack', () => {
   const hall = read('features/group-hall-social-feature.js');
   it('Decorate closes the storage window', () => {
     const deco = hall.slice(hall.indexOf('function openDecorate(engine)'), hall.indexOf('function renderDecorate('));
-    assert.match(deco, /closeDecorate\(\);\n[^\n]*\n\s*closeStorageWindow\(\);/);
+    assert.match(deco, /closeDecorate\([^)]*\);\n[^\n]*\n\s*closeStorageWindow\(\);/);
   });
   it('the cabinet closes Decorate', () => {
     const open = hall.slice(hall.indexOf('function openCabinet(engine)'), hall.indexOf('function cabinetMove('));

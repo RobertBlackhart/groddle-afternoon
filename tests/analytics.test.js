@@ -190,7 +190,7 @@ describe('the console carries the tab, the route and the tables', { skip: skipWi
     const an = src('Analytics.php');
     assert.match(an, /Route\(Method::Post, '\/groddle\/v1\/hit', policy: new Policy\(Access::Public\)\)/);
     assert.doesNotMatch(an, /remoteAddress|REMOTE_ADDR|setcookie|withCookie|im_lines/, 'no address, no cookie, nothing of IMs');
-    assert.match(src('Extension.php'), /new Analytics\(\$minn\), new GoogleSignIn\(\$minn\)\);/);
+    assert.match(src('Extension.php'), /\$rest = \[[^\]]*new Analytics\(\$minn\)[^\]]*\];[\s\S]*?\$minn->rest\(self::banGuard\(\$minn, \$rest\), \.\.\.\$rest\);/);
     assert.match(src('PlayTime.php'), /Analytics::fromBatch\(\$db, \$batch, \$now\);/);
   });
 

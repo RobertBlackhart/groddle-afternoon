@@ -730,7 +730,7 @@ const CSS = `
 .note-view .hall-motion-opt.is-readonly { cursor: default; }
 .note-view .hall-motion-opt.is-winner { border-color: var(--c-lime-77b); }
 .note-view .hall-motion-opt-fill { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--c-lime-77b) 24%, transparent); pointer-events: none; }
-.note-view .hall-motion-opt-label, .note-view .hall-motion-opt-tally { position: relative; z-index: 1; }
+.note-view .hall-motion-opt-label, .note-view .hall-motion-opt-tally { position: relative; }
 .note-view .hall-motion-opt-tally { font-size: var(--fs-xs, 12px); color: var(--c-sand-44b); white-space: nowrap; }
 .note-view .hall-motion-pill { display: inline-block; margin-left: var(--sp-2); padding: 1px 6px; border-radius: var(--radius-pill, 999px); background: var(--surface-moss); font-size: var(--fs-2xs, 11px); font-weight: 700; color: var(--c-sand-33); }
 .note-view .hall-motion-result { display: inline-block; align-self: start; padding: 2px 8px; border-radius: var(--radius-sm); background: var(--surface-moss); border: 1px solid var(--c-lime-77b); font-size: var(--fs-xs, 12px); font-weight: 700; color: var(--c-sand-33); }

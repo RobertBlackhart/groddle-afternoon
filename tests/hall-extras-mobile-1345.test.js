@@ -66,7 +66,7 @@ describe('#1345 hall-extras CSS for landscape vault & mobile ID card', () => {
   it('scales .hx-card down up to 430px viewports and uses a block .hx-card-plate-txt for ellipsis', () => {
     assert.match(src, /@media \(max-width: 430px\) \{ \.hx-card \{ zoom: 0\.86; \} \}/);
     assert.match(src, /\.hx-card-plate \{[^}]*padding: 0 12px;[^}]*overflow: hidden;/);
-    assert.match(src, /\.hx-card-plate\.is-title \{[^}]*font-size: 10px;/);
+    assert.match(src, /\.hx-card-plate\.is-title \{[^}]*font-size: (?:10px|var\(--fs-2xs\));/);
     assert.match(src, /\.hx-card-plate-txt \{ display: block; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; \}/);
   });
 });

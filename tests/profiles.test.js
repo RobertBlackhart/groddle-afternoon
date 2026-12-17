@@ -20,7 +20,7 @@ import {
   aboutCounter, aboutLength, avatarKeyOf, base64Bytes, cleanAbout, homeKeyOf, homeSizes, imageBase64, pngBase64, profileSlug, shortHash, shouldUpload, stillTransform,
 } from '../public/js/profiles.js?v=de7bfb6f';
 import { createMinnAccount } from '../public/js/minn-account.js?v=da5d5dd0';
-import { FEATURES } from '../public/js/features/index.js?v=6df04eba';
+import { FEATURES } from '../public/js/features/index.js?v=45a9747b';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { loadContentCatalogsFromDir, getSkillCatalog } from '../public/js/content-catalogs.js?v=4f5bc60e';
 import { skillTitle } from '../public/js/skill-tree.js?v=c78ff0f0';
@@ -243,7 +243,7 @@ describe('the site side (groddle-afternoon-site)', { skip: skipWithoutSite }, ()
     // G1326: the game's Open Profile Page asks this instead of fetching the page; a REST route, so it is
     // never among PlayerPages' page routes (v0.54.0 had it there and it answered only outside /wp-json/).
     assert.deepEqual(routes('PlayerPageListing.php'), ['Get /groddle/v1/players/{id:[1-9][0-9]{0,18}}/page Public']);
-    assert.match(ext, /\$minn->rest\([^;]*new PlayerPageListing\(\$minn\)/);
+    assert.match(ext, /\$rest = \[[^\]]*new PlayerPageListing\(\$minn\)[^\]]*\];[\s\S]*?\$minn->rest\(self::banGuard\(\$minn, \$rest\), \.\.\.\$rest\);/);
     assert.deepEqual(routes('PlayerPages.php'), [
       'Get /players Public',
       'Get /players/ Public',

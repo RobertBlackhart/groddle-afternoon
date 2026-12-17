@@ -53,8 +53,8 @@ import {
   stepWall,
   tierTuning,
   topAnchor,
-} from '../climb-lab.js?v=e2f6ffe4';
-import { climbLabSession } from '../climb-lab-boot.js?v=b9014b17';
+} from '../climb-lab.js?v=d24a7685';
+import { climbLabSession } from '../climb-lab-boot.js?v=669e22bb';
 import { mapVisit } from '../map-visit.js?v=b6dade5d';
 import { addItem, countItem, ensureItem } from '../inventory.js?v=222eac99';
 import { frameTexture, onArrives, textureFromUrl } from '../textures.js?v=06e21c1e';
@@ -985,12 +985,12 @@ function mountPanel(engine) {
   const style = document.createElement('style');
   style.textContent = '#climb-lab-panel .cl-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}'
     + '#climb-lab-panel .cl-who{margin:0 0 6px;padding:4px 6px;border-radius:6px;background:color-mix(in srgb, var(--c-green-48) 10%, transparent);color:var(--c-green-37)}'
-    + '#climb-lab-panel .cl-records{margin:0 0 6px;padding:6px 7px;border-radius:8px;background:rgba(241,234,218,0.85);border:1px solid rgba(173,154,116,0.4)}'
-    + '#climb-lab-panel .cl-timer{font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:4px;color:#3f2f24}'
-    + '#climb-lab-panel .cl-plaque{margin:0 0 5px;padding:3px 6px;border-radius:6px;background:#f4d56e;border:1px solid #d49b27;color:#4a3306;font-weight:700;font-size:11px;text-align:center}'
-    + '#climb-lab-panel .cl-rec-row{display:flex;justify-content:space-between;gap:6px;font-size:11px;margin:2px 0}'
-    + '#climb-lab-panel .cl-rec-val{text-align:right;color:#624f3c;font-variant-numeric:tabular-nums}'
-    + '#climb-lab-panel .cl-rec-val.conquered{color:#2f6b2c;font-weight:700}'
+    + '#climb-lab-panel .cl-records{margin:0 0 6px;padding:6px 7px;border-radius:8px;background:color-mix(in srgb, var(--c-cream-93b) 85%, transparent);border:1px solid color-mix(in srgb, var(--c-gold-69) 40%, transparent)}'
+    + '#climb-lab-panel .cl-timer{font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:4px;color:var(--c-sand-30)}'
+    + '#climb-lab-panel .cl-plaque{margin:0 0 5px;padding:3px 6px;border-radius:6px;background:var(--c-gold-87);border:1px solid var(--c-gold-73d);color:var(--c-umber-36);font-weight:700;font-size:var(--fs-xs);text-align:center}'
+    + '#climb-lab-panel .cl-rec-row{display:flex;justify-content:space-between;gap:6px;font-size:var(--fs-xs);margin:2px 0}'
+    + '#climb-lab-panel .cl-rec-val{text-align:right;color:var(--c-brown-44);font-variant-numeric:tabular-nums}'
+    + '#climb-lab-panel .cl-rec-val.conquered{color:var(--c-green-47b);font-weight:700}'
     + '#climb-lab-panel .cl-row{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:3px 0}'
     + '#climb-lab-panel .cl-row input[type=range]{width:90px}#climb-lab-panel .cl-row b{min-width:34px;text-align:right}'
     + '#climb-lab-panel button{font:inherit;padding:2px 6px;border-radius:6px;border:1px solid var(--border);background:var(--c-white);cursor:pointer}'
@@ -1084,7 +1084,7 @@ function jumpTo(engine, spot) {
 function timerDisplayState() {
   const c = st.c;
   if (st.run && !st.run.finished) {
-    if (st.run.valid) {
+    if (st.run.eligible) {
       const elapsed = Math.max(0, Date.now() - st.run.startedAt);
       const formatted = formatClimbTime(elapsed);
       return { text: `Timer ${formatted}`, data: formatted };

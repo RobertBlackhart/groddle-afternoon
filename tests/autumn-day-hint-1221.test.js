@@ -46,7 +46,7 @@ describe('#1221 the sentence hint stays while the sentence is wrong', () => {
   });
   it('the quest card carries the hold to the pill, and the pill keeps it', () => {
     const qi = src('js/features/quest-instances-feature.js');
-    assert.match(qi, /if \(obj\.hold\) hud\.objective\.setAttribute\('data-caption-hold', '1'\);/);
+    assert.match(qi, /if \(obj\.hold\) \{\s*if \(hud\.objective\.getAttribute\?\.\('data-caption-hold'\) !== '1'\) hud\.objective\.setAttribute\('data-caption-hold', '1'\);/);
     const qp = src('js/features/quest-plate-feature.js');
     assert.match(qp, /caption\.until = captionUntil\(now, caption\.text, caption\.hold\);/);
     assert.match(qp, /stepEl\?\.getAttribute\?\.\(CAPTION_HOLD_ATTR\) === '1'/);

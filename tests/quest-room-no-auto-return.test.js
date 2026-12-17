@@ -56,7 +56,7 @@ describe('#486 no Go back in no_auto_return rooms', () => {
 
   it('the feature hides the button, ignores a click on it, and says how to get home', () => {
     const src = read('public/js/features/quest-instances-feature.js');
-    assert.match(src, /const leave = roomLeaveButton\(room, run\.status\);\s*hud\.leave\.textContent = leave\.label;\s*hud\.leave\.hidden = leave\.hidden;/);
+    assert.match(src, /const leave = roomLeaveButton\(room, run\.status\);\s*if \(hud\.leave\.textContent !== leave\.label\) hud\.leave\.textContent = leave\.label;\s*if \(hud\.leave\.hidden !== leave\.hidden\) hud\.leave\.hidden = leave\.hidden;/);
     assert.match(src, /function confirmLeave\(engine\) \{\s*if \(!run\) return;\s*if \(roomLeaveButton\(room, run\.status\)\.hidden\) return;/);
     assert.match(src, /\.qi-hud-heading button\[hidden\]\{display:none\}/);
     assert.match(src, /run\.status === 'solved' && room\?\.noAutoReturn\) return \{ ok: false, msg: room\.doneTravelText/);

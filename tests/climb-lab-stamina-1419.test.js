@@ -18,10 +18,10 @@ import {
   newClimber,
   refillGroundStamina,
   tierTuning,
-} from '../public/js/climb-lab.js?v=e2f6ffe4';
-import { startClimbLab } from '../public/js/climb-lab-boot.js?v=b9014b17';
-import { climbLabStreet } from '../public/js/climb-lab-street.js?v=a3d6eb19';
-import { climbLabFeature, climbLabFeatureState } from '../public/js/features/climb-lab-feature.js?v=ab3b5d3a';
+} from '../public/js/climb-lab.js?v=d24a7685';
+import { startClimbLab } from '../public/js/climb-lab-boot.js?v=669e22bb';
+import { climbLabStreet } from '../public/js/climb-lab-street.js?v=2ce7a34e';
+import { climbLabFeature, climbLabFeatureState } from '../public/js/features/climb-lab-feature.js?v=9574998b';
 import { fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

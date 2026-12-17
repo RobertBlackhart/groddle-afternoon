@@ -244,7 +244,7 @@ describe('the game wiring and the site', () => {
     // v0.54.0 had it among PlayerPages' page routes, so it answered at /groddle/v1/... and the game's /wp-json/ call got a 404:
     // it must be a REST controller (Seams::rest) and never a page route.
     const ext = readFileSync(join(SITE_DIR, 'src/Extension.php'), 'utf8');
-    assert.match(ext, /\$minn->rest\([^;]*new PlayerPageListing\(\$minn\)/);
+    assert.match(ext, /\$rest = \[[^\]]*new PlayerPageListing\(\$minn\)[^\]]*\];[\s\S]*?\$minn->rest\(self::banGuard\(\$minn, \$rest\), \.\.\.\$rest\);/);
     assert.doesNotMatch(pages, /\/groddle\/v1\//, 'no REST path among the page routes');
     const who = pages.slice(pages.indexOf('private function who('), pages.indexOf("'buddyCount' =>"));
     assert.match(who, /self::shown\(\$db, \$id, \$this->minn->reader->userId\) \?\? throw new RouteMiss\(\)/);

@@ -41,8 +41,8 @@
   "counts": {
     "fixing": 12,
     "known": 30,
-    "unreleased": 3,
-    "fixed": 1195,
+    "unreleased": 0,
+    "fixed": 1198,
     "lost": 6,
     "purpose": 18,
     "idea": 10
@@ -1349,12 +1349,6 @@
           "state": "known"
         },
         {
-          "id": "F710",
-          "text": "Fox Rangers could hide behind foreground plants on preserves, and the hanging vine in Cebarkul stopped short of the ledge.",
-          "report": 1398,
-          "state": "unreleased"
-        },
-        {
           "id": "G680",
           "text": "A few items have no picture of their own when dropped on the ground yet.",
           "state": "fixed",
@@ -1460,6 +1454,13 @@
           "id": "F708",
           "text": "The sun and moon could dip below water or mountains on some streets and bob when jumping at home.",
           "report": 1394,
+          "state": "fixed",
+          "version": "v0.112.0"
+        },
+        {
+          "id": "F710",
+          "text": "Fox Rangers could hide behind foreground plants on preserves, and the hanging vine in Cebarkul stopped short of the ledge.",
+          "report": 1398,
           "state": "fixed",
           "version": "v0.112.0"
         }
@@ -2122,12 +2123,6 @@
           "id": "G1343",
           "text": "Houses on quarter lots have no porch or steps to stand on, because the original quarter layouts are lost.",
           "state": "known"
-        },
-        {
-          "id": "F703",
-          "text": "A Butler package delivery could get stuck without a cancel option, and Butlers did not show when visitors left gifts.",
-          "report": 1373,
-          "state": "unreleased"
         },
         {
           "id": "G640",
@@ -3297,6 +3292,13 @@
           "id": "F702",
           "text": "A neighbour mailbox could overlap a house facade, Group Hall paths could run past the door, and apartment doors could misalign with the floor.",
           "report": 1368,
+          "state": "fixed",
+          "version": "v0.112.0"
+        },
+        {
+          "id": "F703",
+          "text": "A Butler package delivery could get stuck without a cancel option, and Butlers did not show when visitors left gifts.",
+          "report": 1373,
           "state": "fixed",
           "version": "v0.112.0"
         },
@@ -7849,12 +7851,6 @@
       "name": "Saving",
       "items": [
         {
-          "id": "F700",
-          "text": "Taking a bag out of storage could lose a recent save step, and dropped items online could snap to an older spot.",
-          "report": 1360,
-          "state": "unreleased"
-        },
-        {
           "id": "G1202",
           "text": "Reloading online could put a player back at a spot from earlier instead of where they stood.",
           "state": "fixed",
@@ -7872,6 +7868,13 @@
           "text": "The save cloud could say you were offline while the game was still trying to save.",
           "state": "fixed",
           "version": "v0.91.0"
+        },
+        {
+          "id": "F700",
+          "text": "Taking a bag out of storage could lose a recent save step, and dropped items online could snap to an older spot.",
+          "report": 1360,
+          "state": "fixed",
+          "version": "v0.112.0"
         }
       ]
     },

@@ -2144,12 +2144,15 @@ export async function leaveTesterLab(engine, { direct: useDirect = true } = {}) 
         ok = Boolean(res) && res !== false && res?.ok !== false;
         if (ok) note(engine, `left:hall_library:${direct.job}`);
       } else if (direct.kind === 'street' && direct.tsid) {
-        const spot = Number.isFinite(direct.x) && Number.isFinite(direct.y) && direct.x !== null
-          ? { spawnX: direct.x, spawnY: direct.y }
-          : {};
-        const arrived = await engine.enter(direct.tsid, { ...spot, bypassFeatureGates: true, teleport: true });
-        ok = arrived !== false;
-        if (ok) note(engine, `left:${direct.tsid}`);
+        const gate = engine.travelGate?.(direct.tsid);
+        if (!gate || gate.ok !== false) {
+          const spot = Number.isFinite(direct.x) && Number.isFinite(direct.y) && direct.x !== null
+            ? { spawnX: direct.x, spawnY: direct.y }
+            : {};
+          const arrived = await engine.enter(direct.tsid, { ...spot, bypassFeatureGates: true, teleport: true });
+          ok = arrived !== false;
+          if (ok) note(engine, `left:${direct.tsid}`);
+        }
       } else if (direct.kind === 'home') {
         let res = null;
         if (direct.room === 'apartment') {

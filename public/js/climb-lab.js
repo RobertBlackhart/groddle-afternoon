@@ -1027,18 +1027,18 @@ export function serializeClimbRecords(rec) {
   return JSON.stringify(parseClimbRecords(rec));
 }
 
-/** PURE: start a timed climb run (valid only when starting from the base with default tuning). */
+/** PURE: start a timed climb run (eligible only when starting from the base with default tuning). */
 export function startClimbRun(now, { tier = 'novice', look = 'auto', fromBase = true, tuningDirty = false } = {}) {
   const normTier = CLIMB_TIERS.includes(tier) ? tier : 'novice';
   const normLook = CLIMB_LOOKS.includes(look) ? look : 'auto';
   const bucket = climbModeBucket(normTier, normLook);
   const startedAt = Number.isFinite(Number(now)) ? Number(now) : 0;
-  const valid = Boolean(fromBase) && !tuningDirty;
+  const eligible = Boolean(fromBase) && !tuningDirty;
   const run = {
     startedAt,
     tier: normTier,
     bucket,
-    valid,
+    eligible,
     cheated: false,
     finished: false,
   };
@@ -1050,13 +1050,13 @@ export function startClimbRun(now, { tier = 'novice', look = 'auto', fromBase = 
 /** PURE: invalidate an active run (teleport, mid-climb tuning, tier/look switch, or stamina reset). */
 export function invalidateClimbRun(run, reason = 'invalidated') {
   if (!run || typeof run !== 'object') return run;
-  run.valid = false;
+  run.eligible = false;
   run.cheated = true;
   run.reason = String(reason || 'invalidated');
   return run;
 }
 
-/** PURE: record a summit clear if and only if run is valid and not already finished. */
+/** PURE: record a summit clear if and only if run is eligible and not already finished. */
 export function recordSummitClear(records, run, now) {
   const base = parseClimbRecords(records);
   const bucket = run?.bucket === 'expert' ? 'expert' : climbModeBucket(run?.tier, run?.look);
@@ -1066,7 +1066,7 @@ export function recordSummitClear(records, run, now) {
   const elapsedMs = run && Number.isFinite(nowNum) && Number.isFinite(Number(run.startedAt))
     ? Math.round(clamp(nowNum - Number(run.startedAt), 0, MAX_CLIMB_MS))
     : 0;
-  if (!(run && run.valid && !run.finished)) {
+  if (!(run && run.eligible && !run.finished)) {
     const reason = !run ? 'no-run' : run.finished ? 'already-finished' : (run.reason || (run.cheated ? 'cheated' : 'invalid'));
     return {
       records: base,

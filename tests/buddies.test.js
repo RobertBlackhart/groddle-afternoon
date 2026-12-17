@@ -34,7 +34,7 @@ import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=4666a
 import { BUDDY_DESTINATION_TEXT, BUDDY_DESTINATION_VERB, buddyDestination, buddyFaceUrl, createFaceMemory } from '../public/js/buddy-list.js?v=b418f3f2';
 import { STREET_INDEX } from '../public/js/street-loader.js?v=058d1dc0';
 import { FROM_LIST_VERBS, playerMenuRows } from '../public/js/ui/player-menu.js?v=88b936cd';
-import { FEATURES } from '../public/js/features/index.js?v=6df04eba';
+import { FEATURES } from '../public/js/features/index.js?v=45a9747b';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 
@@ -793,7 +793,7 @@ describe('"Add to buddy list" on a player\'s page (site PlayerPages, players/bud
 describe('#646: the Buddies list is read from the top', () => {
   it('the chat log\'s keep-at-the-end watcher leaves the Buddies list alone', () => {
     const src = readFileSync(new URL('../public/js/ui/social-drawer.js', import.meta.url), 'utf8');
-    assert.match(src, /const listShown = \(\) => current\(\)\?\.kind === 'buddies';/);
+    assert.match(src, /const listShown = \(\) => \{\s*const k = current\(\)\?\.kind;\s*return k === 'buddies' \|\| k === 'chats';\s*\};/);
     assert.match(src, /const keepLogEnd = \(\) => \{\s*if \(logAtEnd && !listShown\(\)\) log\.scrollTop = log\.scrollHeight;/);
     assert.match(src, /log\.addEventListener\('scroll', \(\) => \{\s*if \(listShown\(\)\) return;/);
   });

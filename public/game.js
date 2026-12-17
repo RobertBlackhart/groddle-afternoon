@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=3702facd';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=ffd6ee66';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=0f3aaf0e';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=6df04eba';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=45a9747b';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=f5568675';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=9bf2e6cc';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -824,7 +824,7 @@ import {
 } from './js/street-loader.js?v=058d1dc0';
 import { loadStreetExt } from './js/street-ext.js?v=fcaea409';
 import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=eaa00609';
-import { startClimbLab } from './js/climb-lab-boot.js?v=b9014b17';
+import { startClimbLab } from './js/climb-lab-boot.js?v=669e22bb';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
 import { bootHouseFile } from './js/house-file-loader.js?v=acd790fc';
@@ -1301,7 +1301,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=26c0e5b2';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=6c2861f1';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=879344c8';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=0600e93b';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=23a14f31';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1338,7 +1338,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=02dfa2a2';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=bf9d5ba8';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -39042,8 +39042,11 @@ function openVendorTileMenu(tile, { at = null, keys = false } = {}) {
     if (!offer) return false;
     label = offer.label || itemName(cls);
     unit = vendorBuyUnitPrice(offer, pc.imaginationUpgrades);
-    // #1027: the count chooser's own Max (afford, fit, 999).
-    most = vendorBuyMax(unit, pc.currants, features.query('packRoom', cls, VENDOR_MAX_BUY, engine));
+    // #1027 / #1456: the count chooser's own Max (afford, fit + magic rock overflow, 999).
+    const fitRoom = features.query('packRoom', cls, VENDOR_MAX_BUY, engine);
+    const rockRoom = Number(features.query('packVendorRockRoom', cls, VENDOR_MAX_BUY, engine)) || 0;
+    const buyRoom = fitRoom == null ? null : fitRoom + rockRoom;
+    most = vendorBuyMax(unit, pc.currants, buyRoom);
     // vendor.js vendorBuy's own refusal.
     if (unit > (pc.currants || 0)) reason = "Sorry, you can't afford that."; // inc_stores.js 161, as vendorBuy says it
     if (features.query('vendorStock', cls, engine)?.left === 0) reason = RARE_STOCK_TEXT.allOut; // StoreBuyUI.as 595

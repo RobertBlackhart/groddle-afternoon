@@ -24,10 +24,10 @@ import {
   recordSummitClear,
   serializeClimbRecords,
   startClimbRun,
-} from '../public/js/climb-lab.js?v=e2f6ffe4';
-import { startClimbLab } from '../public/js/climb-lab-boot.js?v=b9014b17';
-import { climbLabStreet } from '../public/js/climb-lab-street.js?v=a3d6eb19';
-import { climbLabFeature, climbLabFeatureState, climbLabOwner } from '../public/js/features/climb-lab-feature.js?v=ab3b5d3a';
+} from '../public/js/climb-lab.js?v=d24a7685';
+import { startClimbLab } from '../public/js/climb-lab-boot.js?v=669e22bb';
+import { climbLabStreet } from '../public/js/climb-lab-street.js?v=2ce7a34e';
+import { climbLabFeature, climbLabFeatureState, climbLabOwner } from '../public/js/features/climb-lab-feature.js?v=9574998b';
 import { SOUND_FILES } from '../public/js/sound-keys.js?v=fc6ed0dd';
 import { fakePixi, FakeEl } from './fake-scene.js';
 
@@ -199,7 +199,7 @@ describe('I519 pure helpers (public/js/climb-lab.js)', () => {
       startedAt: 1000,
       tier: 'novice',
       bucket: 'normal',
-      valid: true,
+      eligible: true,
       cheated: false,
       finished: false,
     });
@@ -249,7 +249,7 @@ describe('I519 pure helpers (public/js/climb-lab.js)', () => {
     // Invalidated run never counts
     const rBad = startClimbRun(300000, { tier: 'expert', look: 'free', fromBase: true, tuningDirty: false });
     invalidateClimbRun(rBad, 'teleport');
-    assert.equal(rBad.valid, false);
+    assert.equal(rBad.eligible, false);
     assert.equal(rBad.cheated, true);
     assert.equal(rBad.reason, 'teleport');
     const cBad = recordSummitClear(rec, rBad, 310000);
@@ -259,11 +259,11 @@ describe('I519 pure helpers (public/js/climb-lab.js)', () => {
 
     // Non-base or dirty-tuning starts are invalid
     const rMid = startClimbRun(300000, { tier: 'expert', look: 'free', fromBase: false, tuningDirty: false });
-    assert.equal(rMid.valid, false);
+    assert.equal(rMid.eligible, false);
     assert.equal(recordSummitClear(rec, rMid, 310000).counted, false);
 
     const rDirty = startClimbRun(300000, { tier: 'expert', look: 'free', fromBase: true, tuningDirty: true });
-    assert.equal(rDirty.valid, false);
+    assert.equal(rDirty.eligible, false);
     assert.equal(recordSummitClear(rec, rDirty, 310000).counted, false);
 
     // Valid Expert clear completes both buckets
@@ -301,7 +301,7 @@ describe('I519 Climb Lab feature summit celebration & personal bests', () => {
     // Rope up and attach from base -> starts a valid Normal run
     climbLabFeature.runVerb(wallTarget, 'ropeup', engine);
     climbLabFeature.runVerb(wallTarget, 'climb', engine);
-    assert.equal(climbLabFeatureState.run?.valid, true);
+    assert.equal(climbLabFeatureState.run?.eligible, true);
     assert.equal(climbLabFeatureState.run?.bucket, 'normal');
 
     // First Normal summit clear (55.0s)
@@ -353,7 +353,7 @@ describe('I519 Climb Lab feature summit celebration & personal bests', () => {
 
     // Base-to-summit Expert clear conquers both!
     climbLabFeature.runVerb(exp.wallTarget, 'climb', exp.engine);
-    assert.equal(climbLabFeatureState.run?.valid, true);
+    assert.equal(climbLabFeatureState.run?.eligible, true);
     assert.equal(climbLabFeatureState.run?.bucket, 'expert');
     reachSummitNormally(exp.engine, 31200);
 
@@ -392,9 +392,9 @@ describe('I519 Climb Lab feature summit celebration & personal bests', () => {
       api.goTo('base');
       assert.equal(climbLabFeatureState.run, null, `${label}: base clears run`);
       climbLabFeature.runVerb(wallTarget, 'climb', engine);
-      assert.equal(climbLabFeatureState.run?.valid, true, `${label}: starts valid`);
+      assert.equal(climbLabFeatureState.run?.eligible, true, `${label}: starts valid`);
       tamper();
-      assert.equal(climbLabFeatureState.run?.valid, false, `${label}: invalidated`);
+      assert.equal(climbLabFeatureState.run?.eligible, false, `${label}: invalidated`);
       assert.equal(climbLabFeatureState.run?.cheated, true, `${label}: marked cheated`);
       assert.equal(engine.data.climbTimer, 'practice', `${label}: timer shows practice`);
       reachSummitNormally(engine, 15000);
@@ -422,7 +422,7 @@ describe('I519 Climb Lab feature summit celebration & personal bests', () => {
     api.goTo('base');
     api.resetStamina();
     climbLabFeature.runVerb(wallTarget, 'climb', engine);
-    assert.equal(climbLabFeatureState.run?.valid, true);
+    assert.equal(climbLabFeatureState.run?.eligible, true);
     reachSummitNormally(engine, 25000);
     assert.equal(api.records().expert.clears, 1);
 
@@ -430,7 +430,7 @@ describe('I519 Climb Lab feature summit celebration & personal bests', () => {
     api.goTo('base');
     api.set('expert.climbSpeed', 5.5);
     climbLabFeature.runVerb(wallTarget, 'climb', engine);
-    assert.equal(climbLabFeatureState.run?.valid, false);
+    assert.equal(climbLabFeatureState.run?.eligible, false);
     reachSummitNormally(engine, 10000);
     assert.equal(api.records().expert.clears, 1, 'dirty pre-climb tuning did not count');
   });
@@ -443,7 +443,7 @@ describe('I519 Climb Lab feature summit celebration & personal bests', () => {
     const api = globalThis.window.groddleClimbLab;
     climbLabFeature.runVerb(wallTarget, 'ropeup', engine);
     climbLabFeature.runVerb(wallTarget, 'climb', engine);
-    assert.ok(climbLabFeatureState.run?.valid);
+    assert.ok(climbLabFeatureState.run?.eligible);
 
     // Simulate landing on ground off the wall -> onTick clears st.run
     climbLabFeatureState.c.mode = 'off';
@@ -453,12 +453,12 @@ describe('I519 Climb Lab feature summit celebration & personal bests', () => {
 
     // Rope up / untie while climbing clears st.run
     climbLabFeature.runVerb(wallTarget, 'climb', engine);
-    assert.ok(climbLabFeatureState.run?.valid);
+    assert.ok(climbLabFeatureState.run?.eligible);
     api.ropeUp();
     assert.equal(climbLabFeatureState.run, null);
 
     climbLabFeature.runVerb(wallTarget, 'climb', engine);
-    assert.ok(climbLabFeatureState.run?.valid);
+    assert.ok(climbLabFeatureState.run?.eligible);
     api.untie();
     assert.equal(climbLabFeatureState.run, null);
   });

@@ -29,10 +29,10 @@ describe('G778: a home rock wears per mine-out', () => {
 
   it('the owner\'s game and the visitor path both wear on a mine-out only', () => {
     const homes = read('public/js/features/homes-feature.js');
-    assert.match(homes, /if \(\/\^rocks_depleted:rock_\[a-z\]\+_\\d\+\$\/\.test\(counter\)\) kinds = \['rock'\];/);
+    assert.match(homes, /const rockMatch = \/\^rocks_depleted:\(rock_\[a-z\]\+_\\d\+\)\$\/\.exec\(counter\);/);
     assert.doesNotMatch(homes, /\^rock_\[a-z\]\+_\\d\+:mine\$/);
     // game.js emits rocks_depleted:<class> only when the swing left the rock depleted.
-    assert.match(read('public/game.js'), /ROCK_CATALOG\[target\.classId\] && verbId === 'mine' && target\.state\?\.rock\?\.depleted\) \{\n\s+emitGameEvent\(`rocks_depleted:\$\{target\.classId\}`\);/);
+    assert.match(read('public/game.js'), /ROCK_CATALOG\[target\.classId\] && verbId === 'mine' && target\.state\?\.rock\?\.depleted\) \{\n(?:\s*\/\/[^\n]*\n)*\s+emitGameEvent\(`rocks_depleted:\$\{target\.classId\}`/);
     assert.match(read('public/js/features/yard-verbs-mp-feature.js'), /changed\.kind === 'rock' && changed\.minedOut && changed\.wearItem != null/);
   });
 });

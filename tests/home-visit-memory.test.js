@@ -50,7 +50,7 @@ describe('each home room remembers its own visits', () => {
     const src = readFileSync(join(GAME_DIR, 'public/js/features/neighbours-mp-feature.js'), 'utf8');
     assert.match(src, /const seen = quiet \? null : homeVisitSeen\(slice, homeVisitKey\(visit\.owner, room, built\.floor\)\);/);
     // (and the door it came through, apartments 2026-11-29: "Entering 240 Gregarious Towers")
-    assert.match(src, /ownerName: visit\.name, \.\.\.\(seen \? \{ visit: seen \} : \{\}\)(, \.\.\.\(through \? \{ door: through \} : \{\}\))? \}/);
+    assert.match(src, /ownerName: visit\.name,(?: \.\.\.\(customName \? \{ customName \} : \{\}\),)? \.\.\.\(seen \? \{ visit: seen \} : \{\}\)(, \.\.\.\(through \? \{ door: through \} : \{\}\))? \}/);
     assert.match(src, /visits: s\.visits \|\| \{\} \}/);
   });
 });

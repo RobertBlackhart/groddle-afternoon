@@ -268,7 +268,7 @@ describe('the original libraries (Sounds.zip, 2026-11-02)', () => {
     // Plain Math.random: across sets, some set leaves number order.
     const sets = ['firebog', 'ix', 'default', 'uralia'].filter((t) => tracksForTheme(t).length > 3);
     assert.ok(sets.some((t) => ambientPlaylist(t).tracks.join() !== tracksForTheme(t).join()));
-    assert.match(readFileSync(new URL('../public/game.js', import.meta.url), 'utf8'), /get\('musicshuffle'\) === 'off'\) setAmbientShuffle\(\(\) => 0\)/);
+    assert.match(readFileSync(new URL('../public/game.js', import.meta.url), 'utf8'), /qaParam\('musicshuffle'\) === 'off'\) setAmbientShuffle\(\(\) => 0\)/);
   });
 
   it('stand-ins stay only where the originals are still missing', () => {

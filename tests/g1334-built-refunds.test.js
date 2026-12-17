@@ -172,7 +172,7 @@ describe('G1334 site: what comes back from something built stands, never more th
   });
 
   it('#766: a second floor built for Glitch\'s price banks the segment\'s share, and un-expanding gives it back outside the budget', () => {
-    for (let i = 1; i <= 4; i += 1) none('floorBuild', i);
+    for (let i = 0; i <= 4; i += 1) none('floorBuild', i);
     assert.deepEqual(w('floorBuild', 4).items, { grade_aa_earth_block: 1, wall_segment: 1 });
     assert.equal(w('floorBuild', 4).budget, w('floorBuild', 3).budget, 'outside the budget (FAILED before: the budget paid for it)');
   });

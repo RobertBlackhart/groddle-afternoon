@@ -23,7 +23,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=7505b42d';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=7d74fa65';
 import { createToolConditionState } from '../public/js/tools.js?v=a93cc3f0';
 import { createQuestState } from '../public/js/quests.js?v=6e6666bc';
 import { countItem } from '../public/js/inventory.js?v=222eac99';
@@ -157,7 +157,8 @@ describe('#1408 (1a): LedgerMath::built credits vendor-bought machine parts with
   });
 
   it('selling timed-input items to fund vendor parts scales down POOL spent so inputs are not double-counted', () => {
-    // 700 planks (v=5 -> 3500c) sold to buy mechanism (1215) + tooler (1575) = 2790c; 710c left -> floor(700 * 710/3500) = 142 planks left in spent.
+    // 700 planks (C2 vendor sell value sv=4 -> 2800c) sold to buy mechanism (1215) + tooler (1575) = 2790c;
+    // 10c left -> floor(700 * 10/2800) = 2 planks left in spent.
     const r = runLedgerCheck({
       ledger: { items: { plank: 700, machine_stand: 1, blockmaker_engine: 1 }, currants: 0 },
       budget: 0,
@@ -171,7 +172,7 @@ describe('#1408 (1a): LedgerMath::built credits vendor-bought machine parts with
       'm:metalmaker|metalmaker_mechanism': 1,
       'm:metalmaker|metalmaker_tooler': 1,
     });
-    assert.equal(r[0].spent.plank, 142);
+    assert.equal(r[0].spent.plank, 2);
   });
 
   it('anti-double-dip: currant spend already consumed by forged items cannot also bank machine parts', () => {

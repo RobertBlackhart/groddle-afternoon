@@ -143,7 +143,7 @@ try {
         // #766: a new character builds its second floor at seven segments for Glitch's price (5 Wall
         // Segments, 5 Urth Blocks, a Girder, put in while the project is open), then un-expands to six:
         // the segment's share of the second floor comes back.
-        'floorBuild' => [null, 0, [
+        'floorBuild' => [null, 10000, [
             state([$ws => 5, $urth => 5, $girder => 1], ['walls' => 7]),
             state([$ws => 2, $urth => 2], ['walls' => 7, 'pending' => true]),
             state([], ['walls' => 7, 'pending' => true]),

@@ -158,7 +158,7 @@ describe('game.js wiring', () => {
   });
 
   it('keeps nearest-first for &enterchooser=nearest and blocks play while open', () => {
-    assert.match(game, /get\('enterchooser'\) === 'nearest'/);
+    assert.match(game, /qaParam\('enterchooser'\) === 'nearest'/);
     assert.match(game, /Boolean\(enterChooser\?\.isOpen\(\)\)/);
   });
 

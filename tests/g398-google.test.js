@@ -104,7 +104,7 @@ describe('the site: Google sign-in (groddle-afternoon-site)', { skip: skipWithou
     const google = src('GoogleSignIn.php');
     assert.match(google, /#\[Route\(Method::Post, '\/groddle\/v1\/account\/google', policy: new Policy\(Access::Public\)\)\]/);
     assert.match(google, /#\[Route\(Method::Post, '\/groddle\/v1\/account\/google\/finish', policy: new Policy\(Access::Public\)\)\]/);
-    assert.match(src('Extension.php'), /new GoogleSignIn\(\$minn\)\);/);
+    assert.match(src('Extension.php'), /\$rest = \[[^\]]*new GoogleSignIn\(\$minn\)[^\]]*\];[\s\S]*?\$minn->rest\(self::banGuard\(\$minn, \$rest\), \.\.\.\$rest\);/);
     assert.ok(manifest.needs.http.includes('https://www.googleapis.com/oauth2/v3/certs'));
     assert.match(src('PlayerAccount.php'), /'google' => \$google !== '' \? \$google : null/);
   });

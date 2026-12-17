@@ -455,7 +455,7 @@ describe('G1306: the wiring of the rest (one wording everywhere)', () => {
   it('Patches, Hi signs, home machines and yard visits use the same words', () => {
     assert.match(read('public/js/features/shared-patches-feature.js'), /const LOCAL_STATES = NO_REALTIME_STATES;/);
     assert.match(read('public/js/features/hi-signs-feature.js'), /engine\.toast\?\.\(offlineLine\(mpc\), 2400\);/);
-    assert.equal((read('public/js/features/home-machines-feature.js').match(/say\(offlineLine\(client\)\);/g) || []).length, 3);
+    assert.equal((read('public/js/features/home-machines-feature.js').match(/say\(offlineLine\(client\)\);/g) || []).length, 4);
     // send, a swing's ask, a planting's ask, and (yard1205) a tree's or animal's ask and a Patch's ask.
     assert.equal((read('public/js/features/yard-verbs-mp-feature.js').match(/notice\(offlineLine\(client\)\);/g) || []).length, 5);
   });

@@ -2388,8 +2388,8 @@
   "deadKeys": 3,
   "withFile": 513,
   "playable": 600,
-  "soundsZip": 232,
-  "archiveorgSfx": 213,
+  "soundsZip": 233,
+  "archiveorgSfx": 212,
   "recoveredWayback": 38,
   "downloadsBestFit": 26,
   "otherFiles": 4,
@@ -2868,9 +2868,64 @@
   "deployed": "2026-12-16"
  },
  "git": {
-  "commits": 7007,
+  "commits": 7026,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-16",
+    "kind": "new",
+    "text": "Ur's calendar converts dates both ways, knows your Ur-day and greets Ur's New Year"
+   },
+   {
+    "date": "2026-12-16",
+    "kind": "fix",
+    "text": "The dressing room's styles stay in Modern, and the mirror's picture carries its cache key"
+   },
+   {
+    "date": "2026-12-16",
+    "kind": "new",
+    "text": "Your player card is a dressing room, with your Glitch in it"
+   },
+   {
+    "date": "2026-12-16",
+    "kind": "improve",
+    "text": "The Home window lists your places in rows, with room for every name and door"
+   },
+   {
+    "date": "2026-12-16",
+    "kind": "new",
+    "text": "The Finder: one search for your pack, bags and everything at home"
+   },
+   {
+    "date": "2026-12-16",
+    "kind": "fix",
+    "text": "Dec 16 afternoon batch: Lab Leave & teleports (#1421), Hall Back to world (#1418), Bog lanterns/walls (#1414), Library lights, Climb Lab stamina (#1419), mobile Camera Mode"
+   },
+   {
+    "date": "2026-12-16",
+    "kind": "fix",
+    "text": "Remove Upgrade Card Hide and harden client, Rube, QA params, Lab tier, and economy builder"
+   },
+   {
+    "date": "2026-12-16",
+    "kind": "fix",
+    "text": "Dec 16 batch: Gift Box pickup (#1412), Hall tree lights (#1409), mobile combobox (#1410), machine disassemble (#1408), Pixi guard (#1411)"
+   },
+   {
+    "date": "2026-12-16",
+    "kind": "fix",
+    "text": "Prevent Upgrade Card Hide exploit by marking cards hidden in place"
+   },
+   {
+    "date": "2026-12-16",
+    "kind": "fix",
+    "text": "Style Upgrade card Pin, Hide, and Hidden drawer buttons for Modern UI"
+   },
+   {
+    "date": "2026-12-16",
+    "kind": "fix",
+    "text": "Widen Your places modal for 6+ places and un-cram Open/Knock/Locked controls"
+   },
    {
     "date": "2026-12-16",
     "kind": "new",
@@ -2895,39 +2950,9 @@
     "date": "2026-12-15",
     "kind": "fix",
     "text": "Prevent restored apartment towers from flashing broken-down ruin on load"
-   },
-   {
-    "date": "2026-12-15",
-    "kind": "fix",
-    "text": "Morning check fixes (#1343, #1339, #1341, #1337, #1338, #1345, #1344, #1000, 5K shrine bonus)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "new",
-    "text": "Glitchmas Tree latecomer claim, Toy Vendor seasonal trees, and Sort: Manufacturing firefly jar tooltip (#1331, #1332)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "fix",
-    "text": "03:05 bug fixes (#1325, #1326, #1327) and approved calls (#1263, #1323A, #1318, #1320, project cap)"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "new",
-    "text": "Saved outfits (clothing-only sets) and /clothing slash command"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "new",
-    "text": "Custom Tigger tortoiseshell skin for the Staff Pet Cat"
-   },
-   {
-    "date": "2026-12-14",
-    "kind": "new",
-    "text": "Wire full 5-tier Testers' Lab ladder (26/100/250/500/1000 pts)"
    }
   ]
  },
  "tests": 2542,
- "generatedAt": "2026-12-16"
+ "generatedAt": "2026-12-17"
 }

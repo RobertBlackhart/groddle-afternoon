@@ -54,6 +54,7 @@ import { TOOL_CONDITION_CATALOG } from '../tools.js?v=a93cc3f0';
 import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-storage.js?v=152b18f8';
 import { stackMaxOf } from '../pack-slots.js?v=47306c63';
 import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=078595b0';
+import { markOff } from '../ui/why-off.js?v=98613a13';
 import { BAND_Z, WORLD_LABEL_Z } from '../item-bands.js?v=ef8603a4';
 import { HALL_MASCOT, LOT_SHOP_SIGN, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS, shopSignX } from '../group-hall-lot.js?v=de13fe0c';
 import { daylightState } from '../game-day.js?v=1da69ef4';
@@ -111,7 +112,7 @@ import {
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=4342b1d6';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=7be7b57d';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=9f3bef18';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=68073ba6';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=4c3df4b7';
 import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=0d8ad901';
 import { loadStreetData } from '../street-loader.js?v=058d1dc0';
@@ -2063,13 +2064,15 @@ function renderDecorate(engine) {
       const li = el('li', { 'data-hall-piece': String(row.id) });
       const styleVerb = !only ? upgradeVerb(row) : null;
       const strungLock = row.classTsid === 'glitchmas_tree' && row.strung === true;
+      const pickBtn = only ? null : button(HALL_TEXT.pickUp, { 'data-hall-pickup': String(row.id) }, () => decorEdit(engine, (s) => hallPickUpFurniture(s, row.id), { lifted: row.classTsid }));
+      if (pickBtn && strungLock) markOff(pickBtn, HALL_STRUNG_PICKUP_MSG);
       li.append(Object.assign(el('img', { alt: '' }), { src: iconOf(row.classTsid) }), el('span', {}, pieceLabel(row, labelOf(row.classTsid))),
         button(HALL_TEXT.moveHere, { 'data-hall-move': String(row.id) }, () => arrangeFor(engine).tracked((s) => moveFurniture(s, row.id, { x: Number(engine.player?.x) || row.x, y: row.y, plat: row.plat }), [row.id])),
         button(HALL_TEXT.flip, { 'data-hall-flip': String(row.id) }, () => arrangeFor(engine).tracked((s) => flipFurniture(s, row.id), [row.id])),
         button(HALL_TEXT.bringForward, { 'data-hall-forward': String(row.id), title: HALL_TEXT.bringForwardTip }, () => arrangeFor(engine).tracked((s) => restackFurniture(s, row.id, false), [row.id])),
         button(HALL_TEXT.sendBack, { 'data-hall-back': String(row.id), title: HALL_TEXT.sendBackTip }, () => arrangeFor(engine).tracked((s) => restackFurniture(s, row.id, true), [row.id])),
         ...(styleVerb ? [button(UPGRADE_TEXT.verbChange, { 'data-hall-style': String(row.id), title: styleVerb.tooltip }, () => openHallPieceStyle(engine, row.id))] : []),
-        ...(only ? [] : [button(HALL_TEXT.pickUp, { 'data-hall-pickup': String(row.id), ...(strungLock ? { disabled: true, title: HALL_STRUNG_PICKUP_MSG } : {}) }, () => decorEdit(engine, (s) => hallPickUpFurniture(s, row.id), { lifted: row.classTsid }))]));
+        ...(pickBtn ? [pickBtn] : []));
       ul.append(li);
     }
     nodes.push(ul);

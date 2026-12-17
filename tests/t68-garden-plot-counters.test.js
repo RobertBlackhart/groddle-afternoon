@@ -123,7 +123,7 @@ describe('a plot verb done by hand counts like include/garden.js (ticket 68)', (
 
   it('game.js sends a plot verb\'s counters through the badge path, and the garden panel uses the same list', () => {
     const game = read('game.js');
-    assert.match(game, /if \(result\.gardenPlot\) \{\n\s+for \(const row of gardenPlotEvents\(result\.gardenPlot, currentStreet\?\.tsid \|\| 'street'\)\) \{\n\s+announceAchievementUpdates\(applyAchievementProgress\(achieveState, row\.event, row\.amount, pc\)\);/);
+    assert.match(game, /if \(result\.gardenPlot\) \{\n(?:\s*\/\/[^\n]*\n)*\s+const gardenDetail = \{ garden: result\.gardenTarget\?\.state\?\.garden \|\| target\?\.state\?\.garden \};\n\s+for \(const row of gardenPlotEvents\(result\.gardenPlot, currentStreet\?\.tsid \|\| 'street'\)\) \{\n\s+announceAchievementUpdates\(applyAchievementProgress\(achieveState, row\.event, row\.amount, pc, gardenDetail\)\);/);
     assert.match(game, /const plotEvents = gardenPlotEvents\(\{ verb: action,/);
     assert.doesNotMatch(game, /emitGameEvent\(`herb_seed_planted:/);
     assert.match(game, /state: \{ garden, plotTargets: \[\], detached: Boolean\(opts\.detached\) \}/);

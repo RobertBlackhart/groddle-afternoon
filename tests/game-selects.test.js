@@ -39,6 +39,7 @@ export const NATIVE_SELECT_ALLOW = Object.freeze({
   'public/encyclopedia/sounds/index.html': 'An encyclopedia page (website): its group picker is themed by items/combobox.js.',
   'public/encyclopedia/buffs/index.html': 'An encyclopedia page (website): themed by items/combobox.js.',
   'public/encyclopedia/feats/index.html': 'An encyclopedia page (website): themed by items/combobox.js.',
+  'public/encyclopedia/holidays/index.html': 'An encyclopedia page (website): its Origin picker is themed by items/combobox.js (encyclopedia.js).',
   'public/encyclopedia/imagination/index.html': 'An encyclopedia page (website): themed by items/combobox.js.',
   'public/encyclopedia/recipes/index.html': 'An encyclopedia page (website): themed by items/combobox.js.',
   'public/encyclopedia/stores/index.html': 'An encyclopedia page (website): themed by items/combobox.js.',
@@ -64,6 +65,8 @@ const GAME_SELECTS = {
   'public/js/sound-test.js': 2, // Category, What plays
   'public/js/features/sky-orb-feature.js': 1, // the sun and moon preview's QA panel (?skyorbpanel=1, solo): one maker for Style and Size
   'public/js/features/climb-lab-feature.js': 3, // the climb lab panel (?climblab=, solo): Tier, Look, and Go to
+  'public/js/features/calendar-feature.js': 2, // the Ur calendar's reminder month and day pickers
+  'public/js/features/hall-goals-feature.js': 1, // the Group Hall board motion's duration picker
 };
 /** The level builder's selects (its own page, /console/builder/, js/builder/editor.js). */
 const BUILDER_SELECTS = {
