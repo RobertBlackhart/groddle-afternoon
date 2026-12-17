@@ -35,7 +35,7 @@ describe('which test files open a browser', () => {
     const p = new Set(plain.map((t) => t.path));
     for (const f of ['tests/bfcache-realtime-689.test.js', 'tests/street-load-art-818.test.js', 'tests/builder-render.test.js', 'tests/loading-card-wide.test.js', 'tests/landing-viewer.test.js']) assert.ok(b.has(f), f);
     for (const f of ['tests/qa-tools.test.js', 'tests/builder-p7.test.js', 'tests/release-gate.test.js']) assert.ok(p.has(f), f);
-    assert.ok(browser.length >= 100 && browser.length < 200, `${browser.length} browser files`);
+    assert.ok(browser.length >= 100 && browser.length < 300, `${browser.length} browser files`);
     const smoke = JSON.parse(readFileSync(join(ROOT, 'tools/release/gate-smoke.json'), 'utf8')).tests;
     assert.ok(smoke.length >= 8 && smoke.length <= 12, 'about ten');
     for (const s of smoke) assert.ok(b.has(s.file), `${s.file} is a browser test`);

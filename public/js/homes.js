@@ -317,12 +317,9 @@ export const HOME_PLACE_TEXT = Object.freeze({
   house: 'You are inside your house.',
   tower: 'You are in your Tower.',
   apartment: 'You are in your apartment.',
-  away: 'Your home is one thought away.',
   here: 'You are here',
   /** Austin 2026-12-02: the window as X then H's places picker out in the world, with a house and an apartment. */
   yourPlaces: 'Your places',
-  whereTo: 'Where to?',
-  awayBoth: 'Your home and your apartment are one thought away.',
   /** Map travel and signposts, by where you are. */
   leaveHome: 'Use the signpost by your house, or Back to world on X, to leave home.',
   leaveApartment: 'Use the door to leave your apartment, or teleport home.',
@@ -334,13 +331,6 @@ export const HOME_PLACE_TEXT = Object.freeze({
   yourTreehouse: 'Your treehouse',
   leaveTreehouseVerb: 'Leave treehouse',
   leaveTreehouseTip: 'Out by its door, onto its porch on Doon Way Treehouses',
-  /** Out in the world, the homes you have named: a house and an apartment keep awayBoth's words. */
-  awayPlaces: ({ apartment = false, treehouse = false } = {}) => {
-    if (apartment && !treehouse) return 'Your home and your apartment are one thought away.';
-    if (treehouse && !apartment) return 'Your home and your treehouse are one thought away.';
-    if (apartment && treehouse) return 'Your home, your apartment and your treehouse are one thought away.';
-    return 'Your places are one thought away.';
-  },
 });
 
 /**

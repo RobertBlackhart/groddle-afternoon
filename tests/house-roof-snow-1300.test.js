@@ -17,8 +17,8 @@ import { homePlaceAt } from '../public/js/sky-clock.js?v=f3bea57b';
 import { indoorReason } from '../public/js/indoors.js?v=e4b274ba';
 import { snowFalls } from '../public/js/features/seasons-feature.js?v=7a3fbc2c';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=925f1836';
-import { INTERIOR } from '../public/js/home-decor.js?v=ed388d9e';
-import { TREEHOUSE } from '../public/js/treehouse.js?v=b2eb401d';
+import { INTERIOR } from '../public/js/home-decor.js?v=6653e520';
+import { TREEHOUSE } from '../public/js/treehouse.js?v=75e83d82';
 
 const root = join(import.meta.dirname, '..');
 let chromium = null;

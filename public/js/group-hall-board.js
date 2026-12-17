@@ -11,7 +11,7 @@
  */
 import { HALL_STREET_JOBS, hallUpgradePins } from './group-hall-street.js?v=caa8ff41';
 import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES } from './group-hall-books.js?v=a53e6a11';
-import { LIBRARY_ANNEX, libraryAnnexX } from './group-hall-library.js?v=f49ec9cc';
+import { LIBRARY_ANNEX, libraryAnnexX } from './group-hall-library.js?v=6b6d477e';
 import { GOAL_PLACES_BY_HAND, SEED_KIND_IDS, SEED_PLOT_ART, SEED_READY, boardArt, goalPlacesFrom, seedArt } from './hall-goals.js?v=e69ad34d';
 import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_SPOTS } from './group-hall-shrine.js?v=0a4f839c';
 import { HALL_GROUND, walkY } from './group-hall-template.js?v=fca00d48';

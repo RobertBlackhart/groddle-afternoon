@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=6902d358';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=c8a5988c';
 import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=058d1dc0';
 
 const root = join(import.meta.dirname, '..');
@@ -188,7 +188,7 @@ describe('where it shows', () => {
     // (tests/apartment-home-window-865.test.js); away and at home alike (Austin 2026-11-30).
     assert.match(panel, /const apartment = features\.query\('apartmentShortcut', engine\);/);
     assert.match(panel, /id: 'home', pic: 'house',[\s\S]*?action: 'teleport'/);
-    assert.match(panel, /if \(apartment\) \{\s+places\.push\(\{\s+id: 'apartment', pic: 'tower',[\s\S]*?action: 'apartment'/);
+    assert.match(panel, /if \(apartment \|\| inApartment\) \{\s+places\.push\(\{\s+id: 'apartment', pic: 'tower',[\s\S]*?action: 'apartment'/);
     assert.match(panel, /data-home-action="\$\{p\.action\}"/);
     assert.match(panel, /action === 'apartment'\) features\.query\('apartmentShortcutGo', engine\)/);
   });

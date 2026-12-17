@@ -12,7 +12,7 @@ import { createHmac } from 'node:crypto';
 import { describe, it } from 'node:test';
 import { execFileSync } from 'node:child_process';
 
-import { PLACE_PREFIX, PLACE_STREET, applyYardAct, barePlaceAnswer, normalizeYardActs, normalizeYardView, placeOfId } from '../public/js/yard-verbs-mp.js?v=4a53e8a4';
+import { PLACE_PREFIX, PLACE_STREET, applyYardAct, barePlaceAnswer, normalizeYardActs, normalizeYardView, placeOfId } from '../public/js/yard-verbs-mp.js?v=25e6a3ff';
 import { homeLiveParts } from '../public/js/home-live.js?v=56885e86';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

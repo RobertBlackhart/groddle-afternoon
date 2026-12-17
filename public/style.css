@@ -10069,82 +10069,77 @@ header.top-bar + .sub { display: none; }
   opacity: 0.55;
 }
 
-.home-owned-hero {
-  display: grid;
-  grid-template-columns: 150px 1fr;
-  gap: var(--sp-10);
-  align-items: center;
-}
-
-.home-owned-mark {
-  display: grid;
-  width: 150px;
-  aspect-ratio: 1;
-  place-items: center;
-  border-radius: var(--radius-round);
-  background: radial-gradient(circle, var(--surface-bright) 0 27%, var(--home-accent) 28% 62%, var(--c-plum-43c) 63%);
-  color: var(--c-mauve-39);
-  font-size: var(--fs-display);
-  box-shadow: inset 0 0 0 5px color-mix(in srgb, var(--c-white) 60%, transparent);
-}
-
-.home-owned-hero h3 {
-  margin: 0 0 7px;
-  font-size: var(--fs-4xl);
-}
-
-.home-owned-hero p {
-  margin: 0;
-  color: var(--c-mauve-53);
-  line-height: var(--lh-loose);
-}
-
 .home-owned-actions {
   justify-content: flex-start;
 }
 
-/* #865 (Austin 2026-12-01): your places, each a picture of it (your house, your apartment's tower) to tap and go. */
+/* #865 (Austin 2026-12-01; rows since 2026-12-16): your places, one row each: its picture, its name, its door,
+   Teleport. The whole row is the button; the door (and the actions of the place you are in) sit on it. */
 .home-places {
+  --home-place-pic: 72px;
+  --home-place-go: 74px;
+  --home-place-door: 192px;
+  --home-place-gap: var(--sp-6);
   display: grid;
-  /* Lane treehome1206: one column a place (house, apartment, treehouse, a hall: up to 4 a row). */
-  grid-template-columns: repeat(var(--home-place-cols, auto-fit), minmax(0, 1fr));
-  gap: var(--sp-6);
-  margin-top: var(--sp-9);
+  gap: var(--sp-4);
 }
 
-.home-place {
+.home-places[data-places="1"] {
+  --home-place-go: 104px;
+}
+
+.home-place-row {
   display: grid;
-  grid-template-rows: 64px auto auto;
-  justify-items: center;
-  gap: var(--sp-3);
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
-  margin: 0;
-  padding: var(--sp-6) var(--sp-5);
   border: 2px solid var(--c-gold-83);
   border-radius: var(--radius-2xl);
   background: var(--surface-bright);
-  color: var(--c-mauve-39);
-  font: inherit;
-  text-align: center;
-  cursor: pointer;
 }
 
-button.home-place:hover,
-button.home-place:focus-visible {
+.home-place-row:has(> button.home-place:is(:hover, :focus-visible)) {
   border-color: var(--home-accent, var(--c-lime-68b));
 }
 
-.home-place.is-here {
+.home-place-row.is-here {
   border-style: dashed;
+}
+
+.home-place {
+  position: relative;
+  display: grid;
+  grid-row: 1;
+  grid-column: 1;
+  grid-template-columns: var(--home-place-pic) minmax(0, 1fr) var(--home-place-go);
+  align-items: center;
+  gap: var(--home-place-gap);
+  min-width: 0;
+  margin: 0;
+  padding: var(--sp-4) var(--sp-6);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--c-mauve-39);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.home-place.is-here {
+  grid-template-columns: var(--home-place-pic) minmax(0, 1fr);
   cursor: default;
 }
 
 .home-place-pic .hp-thumb {
   position: relative;
   display: block;
-  width: 72px;
-  height: 64px;
+  width: var(--home-place-pic);
+  height: 52px;
   overflow: hidden;
+}
+
+.home-place-pic > img {
+  display: block;
 }
 
 .home-place-pic .hp-thumb > i {
@@ -10178,38 +10173,73 @@ button.home-place:focus-visible {
 .home-place-go {
   font-size: var(--fs-sm);
   font-weight: 800;
+  text-align: right;
 }
 
-.home-place.is-here .home-place-go {
-  color: var(--c-mauve-53);
-}
-
-/* Austin 2026-12-02: the places picker's number keys (1, 2), in the card's corner (hidden on a phone: .touch-phone .kcap). */
-.home-place {
-  position: relative;
-}
-
+/* Austin 2026-12-02: the places picker's number keys (1, 2), in the row's corner (hidden on a phone: .touch-phone .kcap). */
 .home-place-key {
   position: absolute;
-  top: var(--sp-4);
-  left: var(--sp-4);
+  top: var(--sp-3);
+  left: var(--sp-3);
 }
 
-/* Place doors (ours, Austin 2026-12-13): each of your own places' door, under its card: Open, Knock, Locked. */
-.home-place-cell {
-  display: grid;
-  grid-template-rows: 1fr auto;
-  gap: var(--sp-3);
-  min-width: 0;
-}
-
+/* Place doors (ours, Austin 2026-12-13): each of your own places' door, in its row beside Teleport: Open, Knock, Locked. */
 .home-place-door {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-row: 1;
+  grid-column: 1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-self: center;
+  justify-self: end;
+  width: var(--home-place-door);
+  margin-right: calc(var(--home-place-go) + var(--home-place-gap) + var(--sp-6));
   border: 2px solid var(--c-gold-83);
   border-radius: var(--radius-2xl);
   overflow: hidden;
   background: var(--surface-bright);
+}
+
+/* The name keeps clear of the door in its row. */
+.home-place-row:has(> .home-place-door) .home-place-words {
+  padding-right: calc(var(--home-place-door) + var(--home-place-gap));
+}
+
+.home-place-row:has(> .home-place-door) .home-place.is-here .home-place-words {
+  padding-right: calc(var(--home-place-door) + var(--home-place-go) + 2 * var(--home-place-gap));
+}
+
+/* The place you are in: its actions under its name. */
+.home-place-row > .home-owned-actions {
+  grid-row: 3;
+  margin: 0;
+  padding: 0 var(--sp-6) var(--sp-5) calc(var(--home-place-pic) + var(--home-place-gap) + var(--sp-6));
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  background: none;
+}
+
+/* Narrow: the door goes under the name, the width of the row. */
+@media (max-width: 680px) {
+  .home-places {
+    --home-place-pic: 60px;
+  }
+
+  .home-place-door {
+    grid-row: 2;
+    justify-self: stretch;
+    width: auto;
+    margin: 0 var(--sp-6) var(--sp-5) calc(var(--home-place-pic) + var(--home-place-gap) + var(--sp-6));
+  }
+
+  .home-place-row:has(> .home-place-door) .home-place .home-place-words,
+  .home-place-row:has(> .home-place-door) .home-place.is-here .home-place-words {
+    padding-right: 0;
+  }
+
+  .home-place-row > .home-owned-actions {
+    padding-left: var(--sp-6);
+  }
 }
 
 .home-door-opt {
@@ -10221,11 +10251,15 @@ button.home-place:focus-visible {
   background: transparent;
   color: var(--c-mauve-39);
   font: inherit;
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
   font-weight: 700;
   line-height: var(--lh-tight);
   white-space: nowrap;
   cursor: pointer;
+}
+
+:root.touch-phone .home-door-opt {
+  min-height: 44px;
 }
 
 .home-door-opt:first-child {
@@ -15225,12 +15259,8 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
   animation: ui-sheet-center-in var(--motion-med) var(--ease-out);
 }
 [data-ui="modern"] #home-panel .home-card { width: min(520px, 100%); }
-/* Lane treehome1206 (three homes) + 6+ places fix: wider with three places or more, so cards and Open/Knock/Locked controls have room. */
-[data-ui="modern"] #home-panel .home-card:has(.home-places:not([data-places="1"]):not([data-places="2"])) { width: min(780px, 100%); }
-@media (max-width: 680px) {
-  [data-ui="modern"] #home-panel .home-card:has(.home-places:not([data-places="1"]):not([data-places="2"])) .home-places,
-  .home-places { grid-template-columns: repeat(auto-fit, minmax(156px, 1fr)); }
-}
+/* Your places: room for a row's name, its door and Teleport on one line. */
+[data-ui="modern"] #home-panel .home-card:has(.home-places) { width: min(680px, 100%); }
 [data-ui="modern"] #mail-panel .mail-card { width: min(900px, 100%); }
 [data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-head, .mail-head) { flex: none; flex-wrap: nowrap; justify-content: flex-start; min-height: 0; border-bottom: 0; }
 [data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-head-title, .mail-head-title) { flex: 1 1 auto; min-width: 0; }
@@ -15277,22 +15307,19 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 [data-ui="modern"] :is(#home-panel, #mail-panel) button:is(:disabled, [aria-disabled="true"]) { border-color: var(--border); background: var(--surface-sunken); color: var(--text-muted); cursor: not-allowed; }
 /* Home: the owned card and the ticket machine. */
 [data-ui="modern"] #home-panel .home-body { max-height: none; padding: var(--space-1) var(--space-4) var(--space-4); }
-[data-ui="modern"] #home-panel .home-owned-hero { grid-template-columns: 72px 1fr; gap: var(--space-4); }
-[data-ui="modern"] #home-panel .home-owned-mark { width: 72px; font-size: var(--fs-2xl); box-shadow: none; }
-[data-ui="modern"] #home-panel .home-owned-hero h3 { margin: 0 0 2px; color: var(--text); font-size: var(--fs-l); font-weight: var(--fw-heavy); }
-[data-ui="modern"] #home-panel .home-owned-hero p { color: var(--text-muted); font-size: var(--fs-m); line-height: var(--lh-body); }
 [data-ui="modern"] #home-panel :is(.home-owned-actions, .home-purchase-bar, .home-ticket) { flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-m); background: var(--surface-raised); }
 [data-ui="modern"] #home-panel .home-owned-meta { color: var(--text-muted); font-size: var(--fs-s); }
-/* #865: the places list: cards on the sheet, the place you are in outlined in the accent. */
-[data-ui="modern"] #home-panel .home-places { gap: var(--space-2); margin-top: var(--space-4); }
-[data-ui="modern"] #home-panel .home-place { padding: var(--space-3) var(--space-2); border: 1px solid var(--border-strong); border-radius: var(--radius-m); background: var(--surface-raised); color: var(--text); }
-[data-ui="modern"] #home-panel button.home-place:hover { background: var(--surface-hover); border-color: var(--accent); }
-[data-ui="modern"] #home-panel .home-place.is-here { border: 2px solid var(--accent); background: var(--accent-soft); }
+/* #865: the places list: rows on the sheet, the place you are in outlined in the accent. */
+[data-ui="modern"] #home-panel .home-place-row { border: 1px solid var(--border-strong); border-radius: var(--radius-m); background: var(--surface-raised); }
+[data-ui="modern"] #home-panel .home-place-row:has(> button.home-place:hover) { background: var(--surface-hover); border-color: var(--accent); }
+[data-ui="modern"] #home-panel .home-place-row.is-here { border: 1px solid var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+[data-ui="modern"] #home-panel .home-place { color: var(--text); }
+[data-ui="modern"] #home-panel .home-place-row > .home-owned-actions { margin: 0; padding: 0 var(--space-3) var(--space-3) calc(var(--home-place-pic) + var(--home-place-gap) + var(--space-3)); border: 0; background: none; }
+@media (max-width: 680px) { [data-ui="modern"] #home-panel .home-place-row > .home-owned-actions { padding-left: var(--space-3); } }
 [data-ui="modern"] #home-panel .home-place-words small { color: var(--text-muted); font-size: var(--fs-s); }
 [data-ui="modern"] #home-panel .home-place-go { color: var(--accent); font-size: var(--fs-s); font-weight: var(--fw-heavy); }
-[data-ui="modern"] #home-panel .home-place.is-here .home-place-go { color: var(--text-muted); }
 [data-ui="modern"] #home-panel .home-place-door { border: 1px solid var(--border-strong); border-radius: var(--radius-m); background: var(--surface-raised); }
-[data-ui="modern"] #home-panel .home-door-opt { padding: var(--space-1) 3px; border-left-color: var(--border-strong); color: var(--text); font-size: var(--fs-xs); font-weight: var(--fw-heavy); line-height: var(--lh-tight); white-space: nowrap; }
+[data-ui="modern"] #home-panel .home-door-opt { padding: var(--space-1) var(--space-2); border-left-color: var(--border-strong); color: var(--text); font-size: var(--fs-s); font-weight: var(--fw-heavy); line-height: var(--lh-tight); }
 [data-ui="modern"] #home-panel .home-door-opt:first-child { border-left: 0; }
 [data-ui="modern"] #home-panel .home-door-opt.is-on { background: var(--accent); color: var(--accent-text); }
 [data-ui="modern"] #home-panel .home-door-opt:not(.is-on):hover { background: var(--surface-hover); outline: 0; }

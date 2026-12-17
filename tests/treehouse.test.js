@@ -74,22 +74,22 @@ const {
   treehouseWayThere,
   TREEHOUSE_GROUND_YARD,
   setTreehouseGround,
-} = await import('../public/js/treehouse.js?v=b2eb401d');
-const { HOME_PLACE_TEXT, HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=2186f809');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=c08a55a0');
-const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=48fa6742');
+} = await import('../public/js/treehouse.js?v=75e83d82');
+const { HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=2b1db9f5');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=28bfb640');
+const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=10ea8448');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=bb256f6a');
-const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=ed388d9e');
+const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=6653e520');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=4d1e9a2f');
 const { groundYAt } = await import('../public/js/quarter.js?v=5a352176');
 
-const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=da15817e');
+const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=053bab72');
 const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter.mjs');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=f09ea369');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=56cbf420');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=dd61bc83');
 const { HAS_SERVER, serverPath } = await import('../tools/repos.mjs');
-const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=4a7f7957');
-const { BALCONY_JUMP } = await import('../public/js/balcony-jump.js?v=b11b22e9');
+const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=1031c1ee');
+const { BALCONY_JUMP } = await import('../public/js/balcony-jump.js?v=c68cde87');
 const { QUARTERS } = await import('../public/js/quarter.js?v=5a352176');
 
 const DOON = JSON.parse(readFileSync(join(root, 'public/assets/streets/GLIF37ASJFE1AVQ.json'), 'utf8'));
@@ -1027,12 +1027,6 @@ describe('Three homes (lane treehome1206): the Home window and the Map list your
     assert.equal(e.log.entered[0]?.[0], HELD.street, 'to its block');
   });
 
-  it("the window's away line names the homes you have", () => {
-    assert.equal(HOME_PLACE_TEXT.awayPlaces({ apartment: true }), HOME_PLACE_TEXT.awayBoth);
-    assert.match(HOME_PLACE_TEXT.awayPlaces({ treehouse: true }), /home and your treehouse/);
-    assert.match(HOME_PLACE_TEXT.awayPlaces({ apartment: true, treehouse: true }), /home, your apartment and your treehouse/);
-  });
-
   it('game.js: a treehouse place card, its picture and trip, counted; the Map card button', () => {
     const read = (rel) => readFileSync(join(root, rel), 'utf8');
     const game = read('public/game.js');
@@ -1040,6 +1034,5 @@ describe('Three homes (lane treehome1206): the Home window and the Map list your
     assert.match(game, /id: 'treehouse', pic: 'treehouse'/);
     assert.match(game, /else if \(action === 'treehouse'\) features\.query\('treehouseShortcutGo', engine\);/);
     assert.match(game, /if \(treehouse && !inTreehouse\) actions\.append\(mapTreehouseButton\(treehouse\)\);/);
-    assert.match(read('public/style.css'), /grid-template-columns: repeat\(var\(--home-place-cols, auto-fit\), minmax\(0, 1fr\)\)/);
   });
 });

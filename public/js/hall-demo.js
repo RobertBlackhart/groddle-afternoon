@@ -31,9 +31,9 @@
  */
 
 import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
-import { HALL_MOMENT_LIVE } from './group-hall-social.js?v=71c007ab';
+import { HALL_MOMENT_LIVE } from './group-hall-social.js?v=e9beaa88';
 import { LIBRARY_KIT } from './group-hall-furniture.js?v=b729949d';
-import { arrangeOnlyChange } from './home-steward.js?v=717f5a7b';
+import { arrangeOnlyChange } from './home-steward.js?v=848c307a';
 import { HALL_STREET_JOBS } from './group-hall-street.js?v=caa8ff41';
 import { HALL_SHRINE_SPOTS } from './group-hall-shrine.js?v=0a4f839c';
 

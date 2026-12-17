@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=e3156d74';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=ffd6ee66';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=0f3aaf0e';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=3f271481';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=05660205';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=f5568675';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=9bf2e6cc';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -614,7 +614,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=42de6a5a';
+} from './js/player-save.js?v=9e2f5bb5';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -640,13 +640,13 @@ import {
   setHomeHouse,
   homeHouseTry,
   setHomeLotHouse,
-} from './js/homes.js?v=2186f809';
-import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=d8f7de61';
+} from './js/homes.js?v=2b1db9f5';
+import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=c04da5cf';
 import { houseLabel, shownHouse } from './js/home-house.js?v=62a06dcb';
 import { houseThumb } from './js/ui/house-picker.js?v=abdc7b26';
 import { towerThumb } from './js/apartment-tower-look.js?v=c8afc30c';
 import { firstPlaceCard, runHomePlaceKey } from './js/ui/home-places-keys.js?v=2291a1c1';
-import { placeDoorMarkup } from './js/neighbours-mp.js?v=8828c045';
+import { placeDoorMarkup } from './js/neighbours-mp.js?v=3a10fb91';
 import { pcLabel, setPcLabelSource } from './js/pc-label.js?v=d54da634';
 import {
   MAIL_COMPANIONS,
@@ -751,7 +751,7 @@ import {
   pluralizeItem,
 } from './js/making.js?v=64e93903';
 import { loadMakeCanMakeOnly, loadMakeShowUnknown, saveMakeCanMakeOnly, saveMakeShowUnknown } from './js/make-filter-pref.js?v=ee5a0290';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=8ebefa94';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=1e4d0ffe';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=a99b248e';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=4a20e1e5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
@@ -827,7 +827,7 @@ import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=ea
 import { startClimbLab } from './js/climb-lab-boot.js?v=b9014b17';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
-import { bootHouseFile } from './js/house-file-loader.js?v=a5e4c2ad';
+import { bootHouseFile } from './js/house-file-loader.js?v=7b4690b3';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -850,7 +850,7 @@ import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
 import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=c26d6a95';
 import { tripStartSpot } from './js/trip-save.js?v=b3934043';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=de13fe0c';
-import { hallDemo } from './js/hall-demo.js?v=3712fe61';
+import { hallDemo } from './js/hall-demo.js?v=0a2ec001';
 import {
   buildStreetView,
   glitchLayerMatrix,
@@ -980,7 +980,7 @@ import { bagPacking } from './js/bag-packing.js?v=96fcfb56';
 import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './js/night-tint.js?v=1dfc9c89';
 import { createHomeNightFlag, createHomeNightView, enableHomeNight, homeNightScope } from './js/home-night.js?v=5fb87ac8';
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=f3bea57b';
-import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=3b008298';
+import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=2c49674f';
 import { indoorReason } from './js/indoors.js?v=e4b274ba';
 import { pinnedClock, skyOrbHour } from './js/sky-orb.js?v=884b61b0';
 import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=d2265103';
@@ -999,10 +999,10 @@ import {
   planSignpostTravel,
 } from './js/travel.js?v=7fd6e363';
 import { facingScaleX, facingFromVelocity } from './js/avatar.js?v=c4da73ea';
-import { turnedSeat } from './js/sit-lie.js?v=ee717a04';
+import { turnedSeat } from './js/sit-lie.js?v=a1cd7e0a';
 import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, DEMAND_SHEETS, IDLE_SHEETS, POSE_STATES, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, animForState, avatarAnimState, createIdleClock, crowdScaleX, idleSheetFor, poseSheetFor } from './js/avatar-anims.js?v=ac225e19';
 import { followFloorY, hasFloorLineAt, landingSurface, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=141122f4';
-import { FLOOR_DEPTH_BANDS, INTERIOR, PLAT_DEPTH, floorBandOfY, isFloorBandStack, isFloorDepthBag } from './js/home-decor.js?v=ed388d9e';
+import { FLOOR_DEPTH_BANDS, INTERIOR, PLAT_DEPTH, floorBandOfY, isFloorBandStack, isFloorDepthBag } from './js/home-decor.js?v=6653e520';
 import { floatsWhereDropped } from './js/item-floats-data.js?v=9e0726de';
 import { holdCloseToFloor } from './js/slope-walk.js?v=719a3200';
 import { JUMP_SPEED, MAX_TICK_FRAMES, WALK_MAX, avatarGround, frameSteps, stepAvatar, steerBody, streetPhysicsExtras } from './js/avatar-step.js?v=1e864828';
@@ -1193,7 +1193,7 @@ import {
   MAP_INDEX_URL,
   HUB_56_MAP_URL,
   PUBLIC_HUBS,
-} from './js/map-graph.js?v=d4fcdd57';
+} from './js/map-graph.js?v=6c2e7956';
 import { withHubColours } from './js/hub-colour.js?v=51e3ad0e';
 // G471: the world map and the subway map in the Map's window.
 import { MAP_VIEW_TITLES, bindSubwayMap, bindWorldMap, mapViewPressed, mapViewSubtitle, nearestStation, renderSubwayMapSvg, renderWorldMapSvg, worldCardFile, worldCardFiles, worldRegionList } from './js/map-views.js?v=f79a9580';
@@ -1301,7 +1301,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=1c5c92b9';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=e3b8ebd5';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=879344c8';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=1e1cf664';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=c7295e94';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1316,7 +1316,7 @@ import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=737aa80a';
 import { createKeyTrail, streetPressTakesFocus } from './js/key-trail.js?v=09255be6';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=af0b2215';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=dce33876';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=7616bc39';
 import * as textureUrls from './js/textures.js?v=06e21c1e';
 import { forgetTexture, frameTexture, isFailed, isLoaded, loadKeptTexture, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=06e21c1e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=950c8816';
@@ -1337,7 +1337,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=dbb142e0';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=916c5185';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -30469,7 +30469,6 @@ function renderHomePanel() {
   // only while you hold one, from anywhere (at home too).
   const apartment = features.query('apartmentShortcut', engine);
   const hereApartment = inApartment ? features.query('apartmentHere', engine) : null;
-  const locationCopy = place ? HOME_PLACE_TEXT[place] : HOME_PLACE_TEXT.away;
   // #865 (Austin 2026-12-01): your places in one list, each a picture of it (your house as it stands on
   // your home street, houseThumb; the tower your apartment is in, towerThumb) with a click to go there
   // (Teleport home; the apartment shortcut). The place you are in is marked, not a button.
@@ -30477,18 +30476,18 @@ function renderHomePanel() {
     id: 'home', pic: 'house', name: `Your ${style.label} home`, sub: houseLabel(shownHouse(homeState.house, homeState.lotHouse, homeState.style)),
     here: atHome, action: 'teleport', go: 'Teleport home', tip: 'Teleport to your home street',
   }];
-  if (apartment) {
+  if (apartment || inApartment) {
     places.push({
-      id: 'apartment', pic: 'tower', name: apartment.label, sub: apartment.towerLabel || 'Your apartment',
-      here: inApartment, action: 'apartment', go: 'Teleport', tip: apartment.tip,
+      id: 'apartment', pic: 'tower', name: (inApartment && hereApartment?.label) || apartment?.label || 'Your apartment', sub: apartment?.towerLabel || 'Your apartment',
+      here: inApartment, action: 'apartment', go: 'Teleport', tip: apartment?.tip || '',
     });
   }
   // Lane treehome1206 (three homes): your treehouse, a picture of its house, its porch one click away.
   const treehouse = features.query('treehouseShortcut', engine);
-  if (treehouse) {
+  if (treehouse || inTreehouse) {
     places.push({
-      id: 'treehouse', pic: 'treehouse', name: treehouse.label, sub: treehouse.sub,
-      here: inTreehouse, action: 'treehouse', go: 'Teleport', tip: treehouse.tip,
+      id: 'treehouse', pic: 'treehouse', name: treehouse?.label || HOME_PLACE_TEXT.yourTreehouse, sub: treehouse?.sub || '',
+      here: inTreehouse, action: 'treehouse', go: 'Teleport', tip: treehouse?.tip || '',
     });
   }
   // Lane hallsocial1203 (inventions group-hall-social): Go to my hall, your groups' halls online (Teleport home's rules).
@@ -30518,28 +30517,10 @@ function renderHomePanel() {
   // (the default, as before) or Locked (features/neighbours-mp-feature.js placeAccess; js/neighbours-mp.js).
   const doors = engine.mode === 'multiplayer' ? features.query('placeAccess', engine) : null;
   if (engine.mode === 'multiplayer' && !doors) features.query('placeAccessLoad', engine)?.then?.((got) => { if (got && isHomePanelOpen()) renderHomePanel(); });
-  const doorRow = (p) => placeDoorMarkup(p.id === 'home' ? 'house' : p.id, doors);
-  const placeRow = (p, i) => {
-    const door = doorRow(p);
-    const card = placeCard(p, i);
-    return door ? `<div class="home-place-cell" role="listitem">${card.replace(' role="listitem"', '')}${door}</div>` : card;
-  };
-  const placeCard = (p, i) => {
-    const inner = `<span class="home-place-pic" data-home-place-pic="${p.pic}"></span>
-        <span class="home-place-words"><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(p.sub)}</small></span>
-        <span class="home-place-go">${p.here ? HOME_PLACE_TEXT.here : escapeHtml(p.go)}</span>${picker && !p.here ? `<span class="kcap home-place-key" aria-hidden="true">${i + 1}</span>` : ''}`;
-    return p.here
-      ? `<div class="home-place is-here" role="listitem" aria-current="location" data-home-place="${p.id}">${inner}</div>`
-      : `<button type="button" class="home-place" role="listitem" data-home-place="${p.id}" data-home-action="${p.action}"${p.job ? ` data-home-hall="${escapeHtml(p.job)}"` : ''} title="${escapeHtml(p.tip)}"${picker ? ` aria-keyshortcuts="${i + 1}"` : ''}>${inner}</button>`;
-  };
-  // Out in the world with both, the window speaks of both places, not of one home: off your home it is
-  // titled "Your places" (at home, still "<Region> home").
-  const awayBoth = picker && !place;
-  // Lane treehome1206: the homes you have, named (a house and an apartment keep their old line).
-  const awayLine = HOME_PLACE_TEXT.awayPlaces({ apartment: Boolean(apartment), treehouse: Boolean(treehouse) });
+  // Off your home the window speaks of all your places, not of one home (at home, still "<Region> home").
   if (title && picker && !atHome) title.textContent = HOME_PLACE_TEXT.yourPlaces;
-  // The actions where they work (at home; Leave apartment in it); with none, no empty box: its visits and
-  // unread line goes to the footer.
+  // The actions where they work (at home; Leave apartment in it), in that place's own row; with none, no
+  // empty box: the visits and unread line goes to the footer.
   const actions = atHome
     ? `<button type="button" class="btn-glitch-primary" data-home-action="mail">${unread ? `Open mailbox (${unread})` : 'Open mailbox'}</button>
            <button type="button" data-home-action="${homeState.room === 'interior' ? 'outside' : 'inside'}">${homeState.room === 'interior' ? 'Go outside' : 'Enter house'}</button>
@@ -30550,19 +30531,24 @@ function renderHomePanel() {
   // which has no mailbox (an old leftover of #865: "2 unread" beside Leave apartment).
   const metaLine = inApartment || inTreehouse ? '' : `${homeState.visits} visit${homeState.visits === 1 ? '' : 's'} · ${unread} unread`;
   if (homeMeta && !actions && metaLine) homeMeta.textContent = `${homeMeta.textContent} · ${metaLine}`;
-  body.innerHTML = `
-    <div class="home-owned-hero" style="--home-accent:${style.accent}">
-      <div class="home-owned-mark" aria-hidden="true">⌂</div>
-      <div>
-        <h3>${inApartment ? escapeHtml(hereApartment?.label || apartment?.label || 'Your apartment') : inTreehouse ? escapeHtml(treehouse?.label || HOME_PLACE_TEXT.yourTreehouse) : awayBoth ? HOME_PLACE_TEXT.whereTo : `Your ${escapeHtml(style.label)} home`}</h3>
-        <p>${escapeHtml(awayBoth ? awayLine : locationCopy)}</p>
-      </div>
-    </div>
-    <div class="home-places" role="list" aria-label="Your places" data-places="${places.length}" style="--home-place-cols:${Math.min(places.length, 4)}">${places.map((p, i) => placeRow(p, i)).join('')}</div>
-    ${actions ? `<div class="home-owned-actions">
+  const actionsBox = actions ? `<div class="home-owned-actions">
       ${actions}
       ${metaLine ? `<span class="home-owned-meta">${metaLine}</span>` : ''}
-    </div>` : ''}
+    </div>` : '';
+  // Austin 2026-12-16: one row a place, the width of the window: its picture, its name, its door, Teleport.
+  // The row you are in says where you are and holds that place's actions.
+  const placeRow = (p, i) => {
+    const sub = !p.here ? p.sub : HOME_PLACE_TEXT[place] || [p.sub, HOME_PLACE_TEXT.here].filter(Boolean).join(' · ');
+    const inner = `<span class="home-place-pic" data-home-place-pic="${p.pic}"></span>
+        <span class="home-place-words"><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(sub)}</small></span>
+        ${p.here ? '' : `<span class="home-place-go">${escapeHtml(p.go)}</span>`}${picker && !p.here ? `<span class="kcap home-place-key" aria-hidden="true">${i + 1}</span>` : ''}`;
+    const card = p.here
+      ? `<div class="home-place is-here" aria-current="location" data-home-place="${p.id}">${inner}</div>`
+      : `<button type="button" class="home-place" data-home-place="${p.id}" data-home-action="${p.action}"${p.job ? ` data-home-hall="${escapeHtml(p.job)}"` : ''} title="${escapeHtml(p.tip)}"${picker ? ` aria-keyshortcuts="${i + 1}"` : ''}>${inner}</button>`;
+    return `<div class="home-place-row${p.here ? ' is-here' : ''}" role="listitem">${card}${placeDoorMarkup(p.id === 'home' ? 'house' : p.id, doors)}${p.here ? actionsBox : ''}</div>`;
+  };
+  body.innerHTML = `
+    <div class="home-places" role="list" aria-label="Your places" data-places="${places.length}" style="--home-accent:${style.accent}">${places.map(placeRow).join('')}</div>
   `;
   body.querySelectorAll('[data-home-place-pic]').forEach((slot) => {
     // Lane hallsocial1203: a hall's card shows its hut (Tiny Speck's community_machine_room_ext); lane halldoorsign:
@@ -30572,7 +30558,7 @@ function renderHomePanel() {
       img.src = 'assets/sprites/made/group-hall/hall_hut_group_hall.webp';
       img.alt = '';
       img.width = 72;
-      img.height = 60;
+      img.height = 52;
       img.style.objectFit = 'contain';
       slot.append(img);
       return;
@@ -30583,7 +30569,7 @@ function renderHomePanel() {
       img.src = `assets/decos/groddle/${treehouse?.sprite || 'door_asset_treehouse_02'}.webp`;
       img.alt = '';
       img.width = 72;
-      img.height = 60;
+      img.height = 52;
       img.style.objectFit = 'contain';
       slot.append(img);
       return;
@@ -30594,12 +30580,12 @@ function renderHomePanel() {
       img.src = 'assets/sprites/furniture/upgrades/furniture_tabledeco/139@3x.webp';
       img.alt = '';
       img.width = 72;
-      img.height = 60;
+      img.height = 52;
       img.style.objectFit = 'contain';
       slot.append(img);
       return;
     }
-    slot.append(slot.dataset.homePlacePic === 'tower' ? towerThumb(apartment?.tower, { w: 72, h: 60, restored: features.query('apartmentTowerRestored', apartment?.tower) === true }) : houseThumb(shownHouse(homeState.house, homeState.lotHouse, homeState.style), { w: 72, h: 60 }));
+    slot.append(slot.dataset.homePlacePic === 'tower' ? towerThumb(apartment?.tower, { w: 72, h: 52, restored: features.query('apartmentTowerRestored', apartment?.tower) === true }) : houseThumb(shownHouse(homeState.house, homeState.lotHouse, homeState.style), { w: 72, h: 52 }));
   });
   // Place doors: a pick saves at once; the window shows the site's answer.
   body.querySelectorAll('[data-place-door]').forEach((group) => {

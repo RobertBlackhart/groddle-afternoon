@@ -32,7 +32,7 @@ import {
   placeDoorControl,
   placeDoorMarkup,
   placeLockedText,
-} from '../public/js/neighbours-mp.js?v=8828c045';
+} from '../public/js/neighbours-mp.js?v=3a10fb91';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -72,7 +72,7 @@ describe('the door control on each place\'s card (js/neighbours-mp.js, game.js r
   it('is wired into the Your places window in multiplayer only, with the house card as the house', () => {
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
     assert.match(game, /const doors = engine\.mode === 'multiplayer' \? features\.query\('placeAccess', engine\) : null;/);
-    assert.match(game, /const doorRow = \(p\) => placeDoorMarkup\(p\.id === 'home' \? 'house' : p\.id, doors\);/);
+    assert.match(game, /\$\{placeDoorMarkup\(p\.id === 'home' \? 'house' : p\.id, doors\)\}/);
     assert.match(game, /features\.query\('setPlaceAccess', group\.dataset\.placeDoor, button\.dataset\.doorValue, engine\)/);
     const feature = readFileSync(join(root, 'public/js/features/neighbours-mp-feature.js'), 'utf8');
     assert.match(feature, /client\.send\('home_access_tell', \{ token: answer\.told \}\)/, 'a change is told to the realtime server');

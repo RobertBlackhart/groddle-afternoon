@@ -26,12 +26,12 @@
 
 import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=8db95ac1';
 import { normalizeParcelBox, stackCopy } from './butler.js?v=cc4f1acc';
-import { normalizeVisitGnomes } from './garden-gnome.js?v=c2fca583';
-import { normalizeVisitIcons } from './giant-icons.js?v=f20e44c6';
+import { normalizeVisitGnomes } from './garden-gnome.js?v=fa4db99b';
+import { normalizeVisitIcons } from './giant-icons.js?v=320733a1';
 import { GIFT_WRAPPED } from './gifts.js?v=98c5f671';
 import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=d08a5f3b';
-import { housePlace, isHousePlace } from './home-floors.js?v=6e4a62a4';
-import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=9ad0c112';
+import { housePlace, isHousePlace } from './home-floors.js?v=f8e9f9cb';
+import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=35d79a6a';
 import { blockOf, lotHouseOf } from './quarter.js?v=5a352176';
 import { isLotHouseSprite } from './lot-houses.js?v=e9af4677';
 import { cleanCopyTag } from './tools.js?v=a93cc3f0';
@@ -1410,7 +1410,7 @@ export function placeLockedText(place) {
 const escapeAttr = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /**
- * PURE: the door control's markup for one place's card (game.js renderHomePanel puts it under the card), or
+ * PURE: the door control's markup for one place's card (game.js renderHomePanel puts it in the place's row), or
  * '' with none: a radio group of three buttons, the setting in force pressed.
  */
 export function placeDoorMarkup(place, state) {
