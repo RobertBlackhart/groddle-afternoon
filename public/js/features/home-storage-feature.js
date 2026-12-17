@@ -1613,6 +1613,49 @@ function qa(engine) {
   });
 }
 
+/** QA (&sdbdemo=1, solo): seed a Storage Display Box + pack items and open the searchable Add an item dialog. */
+let sdbDemoDone = false;
+const SDB_DEMO_ITEMS = Object.freeze([
+  ['all_spice', 24],
+  ['apple', 12],
+  ['bean_plain', 48],
+  ['bun', 6],
+  ['butterfly_lotion', 4],
+  ['cherry', 19],
+  ['egg_plain', 9],
+  ['flour', 15],
+  ['grain', 32],
+  ['meat', 7],
+  ['milk_butterfly', 11],
+  ['pinch_of_salt', 20],
+  ['plain_bubble', 14],
+  ['plank', 10],
+  ['sammich', 3],
+  ['waffles', 5],
+]);
+
+function runSdbDemo(engine) {
+  if (sdbDemoDone || mp(engine) || engine.param?.('sdbdemo') !== '1') return;
+  const st = ownState();
+  if (!st?.decor) return;
+  sdbDemoDone = true;
+  let row = (st.decor.placed || []).find((p) => isSdbClass(p.classTsid));
+  if (!row) {
+    row = { id: st.decor.nextId++, classTsid: 'bag_furniture_sdb', slot: 'floor', x: 520, y: 620, facingRight: true, z: 1, on: null };
+    st.decor.placed.push(row);
+    changed(engine, { scene: true });
+  }
+  for (const [cls, n] of SDB_DEMO_ITEMS) {
+    if (countItem(engine.inv, cls) < n) addItem(engine.inv, cls, n - countItem(engine.inv, cls));
+  }
+  engine.refreshPack?.();
+  const uid = row.id;
+  setTimeout(() => {
+    const live = ownRow(uid);
+    if (live && where(engine) === 'own') openDeposit(engine, live);
+  }, 120);
+}
+
 export const homeStorageFeature = {
   id: HOME_STORAGE_ID,
 
@@ -1633,6 +1676,7 @@ export const homeStorageFeature = {
     // Leaving the room closes its windows (the source's dialogs ended with the location).
     if (win && ((win.owner === 0 && w !== 'own') || (win.owner && (w !== 'visit' || visit?.owner !== win.owner)))) closeStorageWindow();
     redraw(engine);
+    if (w === 'own') runSdbDemo(engine);
   },
 
   onStreetClear(engine) {

@@ -42,7 +42,7 @@ const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=2b1db9f5');
 const { homesFeature, enterTreehouse } = await import('../public/js/features/homes-feature.js?v=1f83b423');
 const { homeTowerFeature } = await import('../public/js/features/home-tower-feature.js?v=a0ca1b0f');
 const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=be14c2fa');
-const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=420a5332');
+const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=e0b22a56');
 const { trophyInfoFeature } = await import('../public/js/features/trophy-info-feature.js?v=4bc5c959');
 const { BDAY_TSID } = await import('../public/js/birthday-party.js?v=2505079e');
 const { gnomePlaceFor } = await import('../public/js/garden-gnome.js?v=2aab7aa1');
