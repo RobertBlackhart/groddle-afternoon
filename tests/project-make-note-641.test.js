@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { itemMakeNote, skillRankLabel } from '../public/js/street-job-asks.js?v=f960cf80';
 import { listRecipesProducing, loadRecipeCatalogFromFile } from '../public/js/making.js?v=de9968bf';
-import { TOWER_JOBS } from '../public/js/home-tower.js?v=8f1615b3';
+import { TOWER_JOBS } from '../public/js/home-tower.js?v=1c28a7cc';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

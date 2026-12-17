@@ -60,7 +60,7 @@ import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../stree
 import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=caee6e4f';
 import { floorRun } from '../street-spirits.js?v=f5568675';
 import { worldToScreen } from '../street-model.js?v=dd61bc83';
-import { signArmWidth } from '../street-render.js?v=8268b685';
+import { signArmWidth } from '../street-render.js?v=c179257e';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { getSkillCatalog } from '../content-catalogs.js?v=4f5bc60e';
 import { listRecipesProducing } from '../making.js?v=de9968bf';
@@ -125,7 +125,7 @@ import {
   stepCountsText,
   jobRewardsText,
   streetOpenWords,
-} from '../street-jobs.js?v=361d90b6';
+} from '../street-jobs.js?v=3d017991';
 import { gateTerms } from '../subway.js?v=132d381e';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=86976de2';
@@ -165,18 +165,18 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=d896c710';
+} from '../street-jobs-mp.js?v=2d8bb9d7';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { createMinnAccount } from '../minn-account.js?v=d4646b1d';
 import { normalizeGroups } from '../groups.js?v=16e508df';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=df50f621';
-import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=59bce6dd';
+import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=12c9b561';
 import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_OWNER_PLATE, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_SIGNPOST, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, walkFloorAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotSignpostDestinations, lotSignpostHitArm, lotSignpostKey, lotSignpostLayout, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=69600f67';
 import { HALL_ART_BUILDINGS, HALL_LIBRARY, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun, hallUpgradeId } from '../group-hall-upgrades.js?v=2532d0ea';
-import { hallDemo, hallDemoRows } from '../hall-demo.js?v=3e8f957e';
+import { hallDemo, hallDemoRows } from '../hall-demo.js?v=8f24a868';
 import { HALL_STREET_TEXT, hallStreetOf, hallStreetJob, memberHallGroup } from '../group-hall-street.js?v=bcce5360';
 import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=658157b2';
-import { enterBackyard, enterBackyardVerb, enterHall, enterLibraryVerb, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=05ddbbb1';
+import { enterBackyard, enterBackyardVerb, enterHall, enterLibraryVerb, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=efabddba';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=1446033e';
 import { signWords } from '../deco-sign.js?v=9fc97969';
 import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=ac0faf19';
@@ -184,12 +184,12 @@ import { WORLD_LABEL_Z, itemZ } from '../item-bands.js?v=ef8603a4';
 import { SIGN_ARMS } from '../map-routes.js?v=c60a4dd5';
 import { TELEPORTERS } from '../hidden-floors.js?v=51ab10a6';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
-import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=38f303e1';
-import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=19404cbd';
+import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=00d72a5b';
+import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=7d4659ea';
 import { SIDE_SHEET_IDS } from '../ui/panel-shell.js?v=f97ccdcb';
 import { giveTrophy, isTrophyDecor, trophyGotText, trophyOwned } from '../home-trophies.js?v=5b611604';
-import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredOpenedToast, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=91d7cd63';
-import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=067c78e2';
+import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredOpenedToast, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=0bff6fbb';
+import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=0fbb1e92';
 import { GEM_HINTS, isGem } from '../gem-hints.js?v=8de32660';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
 import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemAskWords, itemGetHref, itemMakeNote, phaseDelayNotice, phasePageSubject, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=f960cf80';
@@ -198,6 +198,7 @@ import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=ca6e6a7f';
 import { sitePageWhere } from '../site-pages.js?v=639cc988';
 import { streetUpgradePayload, upgradeChangedHere } from '../street-upgrade-screen.js?v=d7cf39a2';
 import { mergeTowerRestores, onTowerProjects, restoreForJob, setTowerProjects, towerBoardSpot } from '../apartment-tower-restore.js?v=57550ca8';
+import { mergeUpkeep, onUpkeep, setUpkeepRunning, UPKEEP_JOBS } from '../upkeep.js?v=2e777ced';
 
 export const STREET_JOBS_FEATURE_ID = 'street-jobs';
 const BOARD_CLASS = 'street_job_board';
@@ -508,6 +509,11 @@ function retryDistances() {
 onTowerProjects(() => {
   if (catalog) mergeTowerRestores(catalog);
 });
+// Lane upkeep (js/upkeep.js): the running cleanup (online the server's word) joins the board on its street; the
+// one before leaves it. features/upkeep-feature.js builds the street again in place so its board stands.
+onUpkeep(() => {
+  if (catalog) mergeUpkeep(catalog);
+});
 
 function load() {
   if (catalog) {
@@ -529,6 +535,8 @@ function load() {
         // Lane apttower (ours): the apartment towers' restorations, street upgrades on their streets and lobbies,
         // only those switched on (dormant until Austin turns one on: js/apartment-tower-restore.js).
         mergeTowerRestores(catalog);
+        // Lane upkeep: the cleanup running now, if any (js/upkeep.js).
+        mergeUpkeep(catalog);
         // Report #425: solo projects scale by distance from the start (js/street-jobs-solo.js); online never.
         applySoloScale(catalog, hopsFromStart(graph, idx?.default), !mpMode);
         // B9: without the graph the far-out amounts stand for now; the next load asks for it again.
@@ -630,6 +638,8 @@ const spiritOffers = (jobId) => {
   // its board, beside the tower's front door on the street (towerBoardSpot), not by the street's spirit.
   if (restoreForJob(jobId)) return false;
   const kind = jobDef(catalog, jobId)?.kind;
+  // Lane upkeep: a street's cleanup is given by its spirit as any of its projects; a tower's by the tower's board.
+  if (kind === 'upkeep') return UPKEEP_JOBS[jobId]?.kind === 'street';
   return kind === 'street' || kind === 'upgrade';
 };
 
@@ -815,7 +825,7 @@ function spawnBoard(engine, point) {
   const target = engine.register({
     classId: BOARD_CLASS,
     featureId: STREET_JOBS_FEATURE_ID,
-    label: job?.kind === 'upgrade' ? 'Street Upgrade Project' : job?.kind === 'hall' || job?.kind === 'hallup' ? 'Group Hall Project' : 'Street Project',
+    label: job?.kind === 'upgrade' ? 'Street Upgrade Project' : job?.kind === 'hall' || job?.kind === 'hallup' ? 'Group Hall Project' : job?.kind === 'upkeep' ? 'Cleanup Project' : 'Street Project',
     subtitle: job ? job.title : 'Projects for this street',
     sprite: spr,
   });
@@ -1810,6 +1820,13 @@ function finishJob(engine, jobId, out, solo) {
         { text: HALL_UPGRADE_DONE[job.upgrade] || 'Your Group Hall has grown.', response: 'OK' },
       ],
     };
+  }
+  // Lane upkeep (js/upkeep.js): a cleanup opens no road and changes no street; the dirt is gone (features/upkeep-feature.js).
+  if (job.kind === 'upkeep') {
+    const { header, pages } = completionPages(def.completion, { location: job.label, participation: out.overall ?? 0 });
+    const steps = pages.length ? pages : [{ text: `Hooray! The project ${job.title} has been completed!`, response: 'View Rewards' }];
+    steps.push({ text: `Your contributions: ${contributions}`, response: 'OK' });
+    return { title: header || job.title, steps };
   }
   teleportationFeature.grantScript(engine, arrivalFor(job));
   // G1109 (Austin 2026-11-21): "You did {job_participation}% of the work" is the share of the whole
@@ -3189,6 +3206,9 @@ function createMp(engine, client) {
     // Ensure switched-on apartment towers from hello are merged into catalog BEFORE applyWorld filters built rows.
     if (Array.isArray(client.me?.aptTowers)) setTowerProjects(client.me.aptTowers);
     const towersChanged = mergeTowerRestores(catalog);
+    // Lane upkeep: the cleanup the server runs (its hello's `upkeep`, upkeep.go), on the board before the rows apply.
+    if (typeof client.me?.upkeep === 'string') setUpkeepRunning(client.me.upkeep);
+    mergeUpkeep(catalog);
     // The hall upgrades join the board once the hello has turned the hall work on (it comes after the
     // catalog); a street that gained one is entered again so its board and giver stand.
     if ((mergeHalls(catalog) || towersChanged) && worldKnown && !arrivalOwed) arrivalOwed = generation;

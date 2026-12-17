@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=8b6eb46a';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=76538c9e';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=3a3748db';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=11928535';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=f5568675';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=9bf2e6cc';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -751,7 +751,7 @@ import {
   pluralizeItem,
 } from './js/making.js?v=de9968bf';
 import { loadMakeCanMakeOnly, loadMakeShowUnknown, saveMakeCanMakeOnly, saveMakeShowUnknown } from './js/make-filter-pref.js?v=ee5a0290';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=66db08d9';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=ddea72d3';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=2d411a99';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=dd8fac19';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
@@ -823,11 +823,11 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=058d1dc0';
 import { loadStreetExt } from './js/street-ext.js?v=fcaea409';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=00841dc9';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=6a510e1d';
 import { startClimbLab } from './js/climb-lab-boot.js?v=547ccfa8';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
-import { bootHouseFile } from './js/house-file-loader.js?v=81d6acfc';
+import { bootHouseFile } from './js/house-file-loader.js?v=51fad90b';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -850,7 +850,7 @@ import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
 import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=6fcc39c8';
 import { tripStartSpot } from './js/trip-save.js?v=25eda4b5';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=69600f67';
-import { hallDemo } from './js/hall-demo.js?v=3e8f957e';
+import { hallDemo } from './js/hall-demo.js?v=8f24a868';
 import {
   buildStreetView,
   glitchLayerMatrix,
@@ -866,7 +866,7 @@ import {
   signpostGlowFilters,
   signpostGlowParts,
   sceneEdgeObjects,
-} from './js/street-render.js?v=8268b685';
+} from './js/street-render.js?v=c179257e';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -1302,7 +1302,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=e3e2893f';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=6c2861f1';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=7888480a';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=942bdc97';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=a4d6e893';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1339,7 +1339,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=4988a299';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=e5879c5b';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -43959,7 +43959,7 @@ async function main() {
   // EDGE REVIEW (js/edge-review-qa.js, lane edgeview): ?edgereview=1, a solo practice copy that walks
   // every street's ends with the Social drawer open (js/practice-mode.js fills in the rest of the link).
   if (isSolo() && new URLSearchParams(location.search).has('edgereview')) {
-    import('./js/edge-review-qa.js?v=967827d6').then((m) => m.runEdgeReview({
+    import('./js/edge-review-qa.js?v=d0782af5').then((m) => m.runEdgeReview({
       engine,
       travel: (tsid, opts) => enterStreetWithTransition(tsid, opts),
       streetData: (tsid) => loadStreetData(tsid),

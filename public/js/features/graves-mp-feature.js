@@ -50,7 +50,7 @@ import { sharedStreet } from '../shared-street.js?v=fa289168';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=df50f621';
 import { standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';
 import { hellFeature } from './hell-feature.js?v=d58df858';
-import { hellTicketsFeature } from './hell-tickets-feature.js?v=0ce7f2af';
+import { hellTicketsFeature } from './hell-tickets-feature.js?v=84ba9a17';
 
 export const GRAVES_MP_FEATURE_ID = 'graves-mp';
 const CLASS_ID = 'graveside_marker';

@@ -108,7 +108,7 @@ import {
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';
 import { hallRoomJob } from '../group-hall-room.js?v=987e12c3';
-import { markStreetEntity } from '../street-render.js?v=8268b685';
+import { markStreetEntity } from '../street-render.js?v=c179257e';
 
 export const MACHINE_ROOMS_FEATURE_ID = 'machine-rooms';
 const MUSIC_CARD = 'metalmaking_music';

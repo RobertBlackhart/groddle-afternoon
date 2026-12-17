@@ -108,10 +108,10 @@ import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=a
 import { animalStatusLabel } from '../animals.js?v=6b57e086';
 import { namedAnimalLabel } from '../animal-husbandry.js?v=6879826f';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=df50f621';
-import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=04b991b9';
+import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=a705f062';
 import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=a28ca35a';
 import { savedThrough, saveStore } from '../save-store.js?v=a4851e66';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=df4c0074';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=69651e80';
 import { holdYardAnimal } from './animal-husbandry-feature.js?v=74dae6a0';
 import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=79065838';
 import {
@@ -137,7 +137,7 @@ import {
   turnVisitorTreeDay,
   visitorAnimalState,
   visitorTreeState,
-} from '../yard-verbs-mp.js?v=078ef758';
+} from '../yard-verbs-mp.js?v=08e011da';
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { YARD_WALL_DX, YARD_WALL_GAP, followYardPath, holdYardWalk, resolveAnimalBounds, stickForClass } from '../yard-wander.js?v=bb90a049';
@@ -161,7 +161,7 @@ import {
   normalizeStockView,
   visitorNode,
   visitorRock,
-} from '../yard-stock-mp.js?v=314e10f6';
+} from '../yard-stock-mp.js?v=e95270f9';
 import { standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';
 import { ANIMAL_SURFACE_REACH_PX, nearestSurfaceY } from '../walk-surface.js?v=141122f4';
 import { answerWaitMs, offlineLine } from '../online-request.js?v=5fa7a635';

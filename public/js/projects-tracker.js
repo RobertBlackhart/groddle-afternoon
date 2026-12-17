@@ -17,7 +17,7 @@
  */
 
 import { itemName as nameOfItem } from './item-names.js?v=76538c9e';
-import { jobDef, jobDivisor, jobStatus, phaseBaseCost, phaseClass, phaseName, phaseRequirements, workGear } from './street-jobs.js?v=361d90b6';
+import { jobDef, jobDivisor, jobStatus, phaseBaseCost, phaseClass, phaseName, phaseRequirements, workGear } from './street-jobs.js?v=3d017991';
 import { keptOpen } from './open-roads.js?v=6bee342a';
 import { SOLO_PANEL_LINE } from './street-jobs-solo.js?v=eac4df33';
 

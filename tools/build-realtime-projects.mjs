@@ -56,15 +56,16 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
-import { TOWER_JOBS, towerFloorClass } from '../public/js/home-tower.js?v=8f1615b3';
-import { cultivationDef } from '../public/js/home-cultivation.js?v=04b991b9';
-import { SOLO_DIVISOR, STREET_JOB_COOLDOWN_MS, WORK_UNIT_MS, jobDivisor, soloNeed } from '../public/js/street-jobs.js?v=361d90b6';
+import { TOWER_JOBS, towerFloorClass } from '../public/js/home-tower.js?v=1c28a7cc';
+import { cultivationDef } from '../public/js/home-cultivation.js?v=a705f062';
+import { SOLO_DIVISOR, STREET_JOB_COOLDOWN_MS, WORK_UNIT_MS, jobDivisor, soloNeed } from '../public/js/street-jobs.js?v=3d017991';
 import { exemptForEveryone, freeWays } from '../public/js/open-roads.js?v=6bee342a';
 import { routeGraph } from '../public/js/street-graph.js?v=ff2ae4b9';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=51ab10a6';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { hallUpgradeJobs } from '../public/js/group-hall-upgrades.js?v=2532d0ea';
 import { TOWER_RESTORES, TOWER_RESTORE_CLASSES, towerRestoreJob, towerRestoreUpgrade } from '../public/js/apartment-tower-restore.js?v=57550ca8';
+import { UPKEEP_CLASSES, UPKEEP_IDS, UPKEEP_JOBS, upkeepJob, upkeepOffer } from '../public/js/upkeep.js?v=2e777ced';
 import { TREE_CLASSES, TREE_STREET, treeJob } from '../public/js/glitchmas-tree.js?v=0a6aa8f9';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -155,6 +156,9 @@ export function projectTable(catalog = JSON.parse(readFileSync(CATALOG, 'utf8'))
     keep.push([r.jobId, towerRestoreJob(r, { online: true }), TOWER_RESTORE_CLASSES, [r.street, r.lobby]]);
     madeUpgrades[r.street] = towerRestoreUpgrade(r);
   }
+  // Lane upkeep (ours, js/upkeep.js): the cleanups, every one in the table; the server runs one at a time on its
+  // schedule (upkeep.go) and keeps the rest off every board.
+  for (const id of UPKEEP_IDS) keep.push([id, upkeepJob(id, { online: true }), UPKEEP_CLASSES, upkeepOffer(id)]);
   keep.sort(([a], [b]) => (Number(a) - Number(b)) || a.localeCompare(b));
   for (const [id, job, defs, offeredAt] of keep) {
     const divisor = jobDivisor(job);
@@ -167,6 +171,14 @@ export function projectTable(catalog = JSON.parse(readFileSync(CATALOG, 'utf8'))
       phases,
     };
     if (job.kind === 'street') row.connecting = [...job.connecting];
+    if (job.kind === 'upkeep') {
+      // upkeep.go: which kind of cleanup (a tower on Saturdays, a street the other days), and its words.
+      row.upkeep = UPKEEP_JOBS[id].kind;
+      if (UPKEEP_JOBS[id].tower) row.of = UPKEEP_JOBS[id].tower;
+      row.label = String(job.label);
+      row.hub = String(job.hub);
+      for (const t of [job.street, ...row.offer]) if (t) named.add(t);
+    }
     if (job.kind === 'street' || job.kind === 'upgrade') {
       // G656: the featured street project's words (projects_featured.go).
       if (job.label) row.label = String(job.label);

@@ -59,8 +59,13 @@ const TOWER_BY_JOB = new Map(Object.values(TOWER_RESTORES).map((r) => [r.jobId, 
  * other project by its street (the server's label).
  */
 export function featuredTitle(p) {
+  // Lane upkeep (js/upkeep.js): a cleanup by its board's title, "Clean Up Alpine Vista".
+  if (p?.kind === 'upkeep') return `Clean Up ${p.label || ''}`.trim();
   return TOWER_BY_JOB.get(p?.jobId) || p?.label || '';
 }
+
+/** The kinds the featured line knows: a street's build, its upgrade, or a cleanup (upkeep.go). */
+const kindOf = (k) => (k === 'upgrade' || k === 'upkeep' ? k : 'street');
 
 /**
  * project_featured into { jobId, kind, street, board, label, hub, boardLabel, phase, phases, perc,
@@ -80,7 +85,7 @@ export function featuredFromServer(msg, offset = 0) {
   const phases = Math.max(1, whole(msg.phases));
   return {
     jobId,
-    kind: msg.kind === 'upgrade' ? 'upgrade' : 'street',
+    kind: kindOf(msg.kind),
     street: clean(msg.street),
     board: clean(msg.board),
     label: words(msg.label) || jobId,
@@ -96,7 +101,7 @@ export function featuredFromServer(msg, offset = 0) {
     resting: msg.rest === true && whole(msg.ready) > 0,
     subway: msg.subway === true,
     back: msg.back && typeof msg.back === 'object' && clean(msg.back.job, 16)
-      ? { jobId: clean(msg.back.job, 16), label: words(msg.back.label) || clean(msg.back.job, 16), kind: msg.back.kind === 'upgrade' ? 'upgrade' : 'street', readyAt: local(msg.back.ready) }
+      ? { jobId: clean(msg.back.job, 16), label: words(msg.back.label) || clean(msg.back.job, 16), kind: kindOf(msg.back.kind), readyAt: local(msg.back.ready) }
       : null,
     row: msg.row && typeof msg.row === 'object' ? msg.row : null,
   };
@@ -118,7 +123,8 @@ export function featuredInReach(f, job, offer = [], reach = null) {
   if (!f) return false;
   if (!reach) return true;
   const kind = job?.kind || f.kind;
-  if (kind === 'upgrade') return projectReachable({ kind, street: job?.street || f.street }, [], reach);
+  // Lane upkeep: a cleanup is on its own street, as an upgrade is.
+  if (kind === 'upgrade' || kind === 'upkeep') return projectReachable({ kind: 'upgrade', street: job?.street || f.street }, [], reach);
   return projectReachable({ kind: 'street' }, [f.board, ...offer].filter(Boolean), reach);
 }
 
@@ -163,6 +169,7 @@ export function featuredOpenedToast(told, f, now = Date.now()) {
 function featuredName(p, lower = true) {
   const the = lower ? 'the' : 'The';
   if (TOWER_BY_JOB.has(p.jobId)) return `${the} restoration of ${featuredTitle(p)}`;
+  if (p.kind === 'upkeep') return `${the} cleanup of ${p.label}`;
   return p.kind === 'upgrade' ? `${the} upgrade of ${p.label}` : p.label;
 }
 
@@ -204,6 +211,7 @@ export function featuredWhere(f) {
   if (!f) return '';
   const by = f.subway ? `, ${FEATURED_TEXT.bySubway}` : '';
   if (TOWER_BY_JOB.has(f.jobId)) return `An apartment tower${f.hub ? ` in ${f.hub}` : ''}, on ${f.label}${by}`;
+  if (f.kind === 'upkeep') return `A cleanup${f.hub ? ` in ${f.hub}` : ''}${by}`;
   if (f.kind === 'upgrade') return `An upgrade of ${f.label}${f.hub ? `, ${f.hub}` : ''}${by}`;
   const from = f.boardLabel ? `, from ${f.boardLabel}` : '';
   return `A new street${f.hub ? ` in ${f.hub}` : ''}${from}${by}`;
@@ -286,7 +294,7 @@ export function readFeaturedMemo(storage, now = Date.now()) {
   return {
     jobId,
     label: words(raw.label) || jobId,
-    kind: raw.kind === 'upgrade' ? 'upgrade' : 'street',
+    kind: kindOf(raw.kind),
     hub: words(raw.hub),
     boardLabel: words(raw.boardLabel),
     subway: raw.subway === true,

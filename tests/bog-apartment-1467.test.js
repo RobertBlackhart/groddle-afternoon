@@ -102,7 +102,7 @@ const {
 const { spriteWorldHitBox, pointInHitBox } = await import('../public/js/pick.js?v=f901d1ee');
 const { avatarHitBox, boxesTouch } = await import('../public/js/reach.js?v=4a16bf56');
 const { WORLD_LABEL_FLAG, shownWorldLabels, withoutWorldLabels } = await import('../public/js/world-text.js?v=965e337a');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=df4c0074');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=69651e80');
 
 const ROOT = join(import.meta.dirname, '..');
 

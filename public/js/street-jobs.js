@@ -584,7 +584,7 @@ export function streetJobs(state, catalog, tsid, now = Date.now(), opts = {}) {
 export function streetActiveProject(state, catalog, tsid, now = Date.now(), opts = {}) {
   return streetJobs(state, catalog, tsid, now, opts).some((row) => {
     const kind = jobDef(catalog, row.jobId)?.kind;
-    return row.status === 'active' && (kind === 'street' || kind === 'upgrade');
+    return row.status === 'active' && (kind === 'street' || kind === 'upgrade' || kind === 'upkeep');
   });
 }
 

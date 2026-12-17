@@ -25,10 +25,10 @@ import {
   settlePhase,
   soloNeed,
   workCheck,
-} from '../public/js/street-jobs.js?v=361d90b6';
+} from '../public/js/street-jobs.js?v=3d017991';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
-import { PROJECTS_TEXT } from '../public/js/projects-tracker.js?v=38f303e1';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=5755d5a0';
+import { PROJECTS_TEXT } from '../public/js/projects-tracker.js?v=00d72a5b';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=f7e1e15a';
 import { createToolConditionState } from '../public/js/tools.js?v=bf96d2f1';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
@@ -280,7 +280,8 @@ describe('online is untouched', () => {
     const want = projectTable(rawCatalog());
     const cat = applySoloScale(applySoloScale(rawCatalog(), HOPS, true), HOPS, false);
     assert.deepEqual(projectTable(cat), want);
-    for (const row of Object.values(want.jobs)) if (row.kind !== 'hall' && !row.tower) assert.equal(row.divisor, SOLO_DIVISOR);
+    // A tower restoration and a cleanup (lane upkeep: a tower stage's size, divisor 10) keep their own divisor.
+    for (const row of Object.values(want.jobs)) if (row.kind !== 'hall' && row.kind !== 'upkeep' && !row.tower) assert.equal(row.divisor, SOLO_DIVISOR);
   });
 
   describe('the feature puts the terms on in solo only', () => {

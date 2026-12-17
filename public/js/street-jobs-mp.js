@@ -11,7 +11,7 @@
  * into its state.
  */
 
-import { phaseBaseCost } from './street-jobs.js?v=361d90b6';
+import { phaseBaseCost } from './street-jobs.js?v=3d017991';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
 import { hallFeatures } from './group-hall-lot.js?v=69600f67';
 import { hallUpgradeJobs } from './group-hall-upgrades.js?v=2532d0ea';
@@ -77,7 +77,8 @@ export function isSharedJob(catalog, jobId) {
   const kind = job?.kind;
   // HOMES3: a home restoration is shared once it has the realtime server's id (projects.go kind "restore").
   // G1375: a seasonal project (the Glitchmas Tree, glitchmas_tree.go kind "season") is the server's too.
-  return kind === 'street' || kind === 'upgrade' || kind === 'hall' || kind === 'hallup' || kind === 'season' || (kind === 'restore' && typeof job.wire === 'string' && job.wire !== '');
+  // Lane upkeep: a cleanup (upkeep.go kind "upkeep") is the server's, run for everyone.
+  return kind === 'street' || kind === 'upgrade' || kind === 'hall' || kind === 'hallup' || kind === 'season' || kind === 'upkeep' || (kind === 'restore' && typeof job.wire === 'string' && job.wire !== '');
 }
 
 /*

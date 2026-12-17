@@ -15,7 +15,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { REFUEL_COUNT_TITLE, machineTank, refuelCount, roomMachineVerbs } from '../public/js/machine-rooms.js?v=da6e53de';
-import { normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=66db08d9';
+import { normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=ddea72d3';
 import { refuelMachine } from '../public/js/machines.js?v=a0bc2a01';
 import { createInventory, countItem } from '../public/js/inventory.js?v=2f6c65d7';
 import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=bf96d2f1';

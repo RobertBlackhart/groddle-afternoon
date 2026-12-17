@@ -16,6 +16,7 @@ import { SITE_DIR, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=bcce5360';
 import { TOWER_RESTORES } from '../public/js/apartment-tower-restore.js?v=57550ca8';
+import { UPKEEP_IDS, UPKEEP_JOBS } from '../public/js/upkeep.js?v=2e777ced';
 import {
   APPLIED_KEEP,
   applyWorld,
@@ -33,7 +34,7 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../public/js/street-jobs-mp.js?v=d896c710';
+} from '../public/js/street-jobs-mp.js?v=2d8bb9d7';
 import {
   isJobBuilt,
   jobStatus,
@@ -42,7 +43,7 @@ import {
   phaseRequirements,
   roadClosure,
   soloNeed,
-} from '../public/js/street-jobs.js?v=361d90b6';
+} from '../public/js/street-jobs.js?v=3d017991';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(import.meta.dirname, '..');
@@ -71,8 +72,11 @@ describe('the server table (tools/build-realtime-projects.mjs)', () => {
     assert.equal(hallups, 3 * Object.keys(HALL_STREET_JOBS).length);
     // + each apartment tower's restoration (js/apartment-tower-restore.js, ours: tests/apartment-tower-restore.test.js).
     const towers = Object.keys(TOWER_RESTORES).length;
-    assert.equal(Object.keys(t.jobs).length, kinds + halls + hallups + towers);
-    assert.ok(Object.values(t.jobs).every((j) => j.kind === 'street' || j.kind === 'upgrade' || j.kind === 'hall' || j.kind === 'hallup'));
+    // + the cleanups (js/upkeep.js, lane upkeep: tests/upkeep.test.js), every one idle until the server runs it.
+    const cleanups = UPKEEP_IDS.length;
+    assert.equal(Object.keys(t.jobs).length, kinds + halls + hallups + towers + cleanups);
+    assert.ok(Object.values(t.jobs).every((j) => j.kind === 'street' || j.kind === 'upgrade' || j.kind === 'hall' || j.kind === 'hallup' || j.kind === 'upkeep'));
+    for (const id of UPKEEP_IDS) assert.equal(t.jobs[id].upkeep, UPKEEP_JOBS[id].kind, id);
     const job = t.jobs[JOB];
     assert.deepEqual(job.offer, ['GLI57DI72HI153U']);
     assert.equal(job.street, catalog.jobs[JOB].street);
@@ -295,7 +299,7 @@ describe('the site ledger counts project records (src/LedgerMath.php)', () => {
 
 describe('ticket 190: the final card of a shared project names your share', () => {
   it('contributedKey is the key markContributed records', async () => {
-    const { contributedKey } = await import('../public/js/street-jobs-mp.js?v=d896c710');
+    const { contributedKey } = await import('../public/js/street-jobs-mp.js?v=2d8bb9d7');
     const state = { phasesContributed: [] };
     markContributed(state, 'job-g-123', 'job_street_baq_12');
     assert.deepEqual(state.phasesContributed, [contributedKey('job-g-123', 'job_street_baq_12')]);

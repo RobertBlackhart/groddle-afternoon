@@ -82,7 +82,7 @@ import {
   hallRoomDecor,
   setHallCabinetStyle,
 } from '../public/js/group-hall-social.js?v=36b25506';
-import { arrangeOnlyChange } from '../public/js/home-steward.js?v=091250a0';
+import { arrangeOnlyChange } from '../public/js/home-steward.js?v=2eaca03a';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
 

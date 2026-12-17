@@ -71,7 +71,7 @@ import {
   TOWER_PLACEMENT_WARNING,
   TOWER_PROTO,
   TOWER_WIDTH,
-} from './home-tower.js?v=8f1615b3';
+} from './home-tower.js?v=1c28a7cc';
 import {
   DISPATCHER_AWAY_KEY,
   DISPATCHER_HALF,

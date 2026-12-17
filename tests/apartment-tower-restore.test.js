@@ -54,10 +54,10 @@ import {
   streetJobs,
   upgradeFeatures,
   upgradeOption,
-} from '../public/js/street-jobs.js?v=361d90b6';
+} from '../public/js/street-jobs.js?v=3d017991';
 import { towerLook } from '../public/js/apartment-tower-look.js?v=c8afc30c';
 import { TOWERS } from '../public/js/tower-floors.js?v=8126f02d';
-import { applyWorld } from '../public/js/street-jobs-mp.js?v=d896c710';
+import { applyWorld } from '../public/js/street-jobs-mp.js?v=2d8bb9d7';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { obtainableItems } from '../tools/job-obtainable.mjs';
 import { apartmentTowerRestoreFeature } from '../public/js/features/apartment-tower-restore-feature.js?v=b22d7c0c';

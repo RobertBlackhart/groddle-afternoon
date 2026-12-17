@@ -4698,11 +4698,16 @@ export function buildStreetView(street, PIXI, opts = {}) {
         if (deco.w > 0) spr.width = deco.w + 2 * pad.px;
         if (deco.h > 0) spr.height = deco.h + 2 * pad.py;
         if (deco.flip) spr.scale.x = -Math.abs(spr.scale.x);
+        // Lane upkeep (js/upkeep.js): a piece hung upside down from its point (a damp stain running down a wall).
+        if (deco.vflip) spr.scale.y = -Math.abs(spr.scale.y);
       };
       sizeDeco();
       if (!isLoaded(tex)) onLoaded(tex.source, sizeDeco);
       if (lostBlur) onLoaded(tex.source, () => applyLostBlur(PIXI, spr, tex, deco, lostBlur, sizeDeco));
       if (deco.hidden) spr.visible = false;
+      // Lane upkeep (js/upkeep.js): a cleanup's dirt is Tiny Speck's own decos tinted (mud, damp) and see-through.
+      if (Number.isFinite(deco.tint)) spr.tint = deco.tint;
+      if (Number.isFinite(deco.alpha)) spr.alpha = Math.max(0, Math.min(1, deco.alpha));
       spr.x = pos.x;
       spr.y = pos.y;
       spr.zIndex = deco.z || 0;
