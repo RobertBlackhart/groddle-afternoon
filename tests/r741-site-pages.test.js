@@ -16,11 +16,11 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SITE_PAGE_TEXT, openSitePage, plainLinkClick, setSitePageViewer, siteLinkTip, sitePageHref, sitePageTip, sitePageWhere } from '../public/js/site-pages.js?v=9b3049cf';
-import { createEncyclopedia, encyclopediaTip } from '../public/js/encyclopedia-links.js?v=ab4fa21e';
-import { hotkeySections } from '../public/js/client-hotkeys.js?v=d0a5cfd4';
-import { JOB_ASK_TEXT } from '../public/js/street-job-asks.js?v=4f32e275';
-import { PROFILE_PAGE_COPY, profilePageVerb } from '../public/js/profiles.js?v=18014ef3';
+import { SITE_PAGE_TEXT, openSitePage, plainLinkClick, setSitePageViewer, siteLinkTip, sitePageHref, sitePageTip, sitePageWhere } from '../public/js/site-pages.js?v=639cc988';
+import { createEncyclopedia, encyclopediaTip } from '../public/js/encyclopedia-links.js?v=dd527830';
+import { hotkeySections } from '../public/js/client-hotkeys.js?v=dbbbfa7c';
+import { JOB_ASK_TEXT } from '../public/js/street-job-asks.js?v=450f6ee7';
+import { PROFILE_PAGE_COPY, profilePageVerb } from '../public/js/profiles.js?v=de7bfb6f';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUB = join(ROOT, 'public');

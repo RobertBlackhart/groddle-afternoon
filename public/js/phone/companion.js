@@ -309,7 +309,7 @@ function select(id, { quiet = false } = {}) {
 }
 
 let accountModule = null;
-const loadAccountModule = () => (accountModule ||= import('./account-tab.js?v=c1694bd7').catch((err) => { accountModule = null; throw err; }));
+const loadAccountModule = () => (accountModule ||= import('./account-tab.js?v=66301848').catch((err) => { accountModule = null; throw err; }));
 
 async function loadAccount() {
   const panel = panels.account;
@@ -585,7 +585,7 @@ function editFirst(t, m, li, body, edit) {
  * with its addresses as links (text nodes only; a link to another site asks first).
  */
 let chatLinksModule = null;
-const loadChatLinks = () => (chatLinksModule ||= import('../chat-links.js?v=58b6edd3').catch((err) => { chatLinksModule = null; throw err; }));
+const loadChatLinks = () => (chatLinksModule ||= import('../chat-links.js?v=a7c63fae').catch((err) => { chatLinksModule = null; throw err; }));
 function linkMessages(list, bodies) {
   if (!bodies.length) return;
   loadChatLinks().then(({ appendLinkedText, bindChatLinks }) => {
@@ -599,7 +599,7 @@ function linkMessages(list, bodies) {
 }
 /** The pictures over the page (js/ui/picture-lightbox.js, plain DOM), loaded at the first tap on a picture. */
 let lightboxModule = null;
-const loadLightbox = () => (lightboxModule ||= import('../ui/picture-lightbox.js?v=3b19678e').catch((err) => { lightboxModule = null; throw err; }));
+const loadLightbox = () => (lightboxModule ||= import('../ui/picture-lightbox.js?v=1e22ed83').catch((err) => { lightboxModule = null; throw err; }));
 /**
  * The photo tools (js/report-pictures.js: any picture read into the report's JPEG, the tray's words), loaded when
  * the Reports panel opens or a form's picker is made, not with the page (tests/phone-companion.test.js budget).

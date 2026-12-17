@@ -110,6 +110,18 @@ for (const [rawId, meta] of Object.entries(KEEP)) {
     }
     offers.push({ classTsid: entry.class_tsid, label: info.label || entry.class_tsid, cost: entry.cost, ...(info.desc ? { desc: info.desc } : {}) });
   }
+  // #1451: Tiny Speck appended late-addition parsnip / seed_parsnip at the end of catalog_stores.js;
+  // place them alphabetically beside onion / potato so Parsnip Seed is not orphaned at the bottom.
+  const moveAfter = (cls, afterCls) => {
+    const i = offers.findIndex((o) => o.classTsid === cls);
+    const j = offers.findIndex((o) => o.classTsid === afterCls);
+    if (i < 0 || j < 0 || i === j + 1) return;
+    const [row] = offers.splice(i, 1);
+    const nextJ = offers.findIndex((o) => o.classTsid === afterCls);
+    offers.splice(nextJ + 1, 0, row);
+  };
+  if (Number(rawId) === 6 || Number(rawId) === 12) moveAfter('seed_parsnip', 'seed_onion');
+  if (Number(rawId) === 12) moveAfter('parsnip', 'onion');
   stores.push({
     storeId: Number(rawId),
     ...meta,

@@ -10,10 +10,10 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=a341dab7';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=38d9df83';
 import { createNotifier } from '../public/js/notify.js?v=a77b2188';
-import { partyFeature } from '../public/js/features/party-feature.js?v=601c6360';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=6b137218';
+import { partyFeature } from '../public/js/features/party-feature.js?v=dfdad10f';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=0ef14cb2';
 
 const ANSWER = {
   max: 20,

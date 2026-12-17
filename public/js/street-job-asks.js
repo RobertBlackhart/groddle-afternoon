@@ -18,7 +18,7 @@
  */
 
 import { itemName as nameOfItem } from './item-names.js?v=ffd6ee66';
-import { SITE_PAGE_WHERE } from './site-pages.js?v=9b3049cf';
+import { SITE_PAGE_WHERE } from './site-pages.js?v=639cc988';
 
 export const JOB_ASK_TEXT = Object.freeze({
   rule: 'Anyone can give items. Skills are only needed for tool work.',

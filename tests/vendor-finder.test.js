@@ -8,13 +8,15 @@
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { VENDOR_FINDER_TEXT, vendorFinderRows, vendorKinds, vendorRowWhere } from '../public/js/vendor-finder.js?v=4a20e1e5';
-import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=77b81212';
+import { VENDOR_FINDER_TEXT, vendorFinderRows, vendorKinds, vendorRowWhere } from '../public/js/vendor-finder.js?v=b8dc63c0';
+import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=a7ebf445';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=64ac674a';
 import { findRoute } from '../public/js/map-routes.js?v=c60a4dd5';
 import { streetGraph } from '../public/js/street-graph.js?v=ff2ae4b9';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=058d1dc0';
-import { selectVendorProfile } from '../public/js/vendor.js?v=23405647';
+import { selectVendorProfile } from '../public/js/vendor.js?v=e8bd13cf';
+import { PUBLIC_HUBS, unlistedStreet } from '../public/js/map-graph.js?v=6c2e7956';
+import { isPrivateStreet } from '../public/js/private-streets.js?v=e0a38930';
 
 const PUB = new URL('../public/', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, PUB), 'utf8');
@@ -54,6 +56,20 @@ describe('G774: where each kind of vendor stands (js/vendor-finder.js vendorKind
       for (const t of k.streets) {
         if (ecology.vendors?.[t]) continue;
         assert.equal(selectVendorProfile(t, '', { store: index.streets[t]?.store }).key, k.key, t);
+      }
+    }
+  });
+
+  it('#1455: excludes Bag Vendor, Gentle Island (hub 129), private streets, and unlisted streets', () => {
+    assert.equal(byKey.bags, undefined, 'Bag Vendor (Gentle Island) excluded');
+    for (const k of kinds) {
+      for (const t of k.streets) {
+        const meta = index.streets[t];
+        const hubId = String(meta?.hubId || '');
+        assert.ok(PUBLIC_HUBS.has(hubId), `${k.key}:${t} hub ${hubId} must be in PUBLIC_HUBS`);
+        assert.notEqual(hubId, '129', `${k.key}:${t} must not be on Gentle Island (hub 129)`);
+        assert.equal(unlistedStreet(t, hubId), false, `${k.key}:${t} must not be unlisted`);
+        assert.equal(isPrivateStreet(t), false, `${k.key}:${t} must not be a private street`);
       }
     }
   });

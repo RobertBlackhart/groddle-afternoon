@@ -10,7 +10,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { HALL_STREET_JOBS, hallStreetEcology, hallUpgradePins } from '../public/js/group-hall-street.js?v=caa8ff41';
-import { HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=a53e6a11';
+import { HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=92ec0b58';
 import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_SPOTS } from '../public/js/group-hall-shrine.js?v=0a4f839c';
 import { hallStreetAt, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=4c3df4b7';
 import { floorYAt, setHallFeatures } from '../public/js/group-hall-lot.js?v=de13fe0c';

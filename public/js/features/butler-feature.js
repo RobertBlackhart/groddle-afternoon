@@ -79,8 +79,8 @@
 import { itemName as nameOfItem } from '../item-names.js?v=ffd6ee66';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackItemSlots, removeItem } from '../inventory.js?v=222eac99';
 import { homeStreetLayout, towerItem } from '../home-cultivation.js?v=d63bfe52';
-import { homesFeature } from './homes-feature.js?v=10ea8448';
-import { towerApi } from './home-tower-feature.js?v=148206b1';
+import { homesFeature } from './homes-feature.js?v=5a72f2e2';
+import { towerApi } from './home-tower-feature.js?v=87adc4cd';
 import { levelInfoForXp } from '../progression.js?v=05ff0260';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=06e21c1e';
 import { NEIGHBOURS, NEIGHBOUR_ITEMS, neighbourById } from '../neighbours.js?v=13f35acd';

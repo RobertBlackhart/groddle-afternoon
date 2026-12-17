@@ -17,7 +17,7 @@
  */
 
 import { COMMAND_HELP_GUIDE, commandHelp } from './slash-commands.js?v=4bbf67fb';
-import { sitePageTip } from './site-pages.js?v=9b3049cf';
+import { sitePageTip } from './site-pages.js?v=639cc988';
 
 /**
  * Every client key the coverage row G254 named, with the remake's answer:

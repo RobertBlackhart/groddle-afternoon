@@ -9,9 +9,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { STORE_ICON_ITEMS, storeIconItem, storeIconUrl } from '../public/js/store-icons.js?v=94487095';
-import { STORE_CATALOG } from '../public/js/store-catalog.js?v=77427d57';
-import { VENDOR_PROFILES } from '../public/js/vendor.js?v=23405647';
-import { vendorFinderRows, vendorKinds } from '../public/js/vendor-finder.js?v=4a20e1e5';
+import { STORE_CATALOG } from '../public/js/store-catalog.js?v=0f856000';
+import { VENDOR_PROFILES } from '../public/js/vendor.js?v=e8bd13cf';
+import { vendorFinderRows, vendorKinds } from '../public/js/vendor-finder.js?v=b8dc63c0';
 import { vendorIcon } from '../tools/catalog/build.mjs';
 
 const PUB = new URL('../public/', import.meta.url);

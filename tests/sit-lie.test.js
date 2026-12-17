@@ -229,10 +229,10 @@ describe('getting up (game.js)', () => {
     assert.match(game, /if \(seat\.active\) standFromSeat\('walk'\);/);
     assert.match(game, /if \(!keepWindows\) standFromSeat\('travel'\);/);
   });
-  it('asks the features before a glow, in reach and under the pointer, only while seated', () => {
+  it('asks the features before a glow, in reach and under the pointer', () => {
     assert.match(game, /inReach: inGlowReach\(hoverTarget\) \}\) && !glowHeld\(target\);/);
     assert.match(game, /\.filter\(\(t\) => rimParts\(t\)\.length > 0 && !glowHeld\(t\)\);/);
-    assert.match(game, /function glowHeld\(target\) \{\s*return seat\.active && features\.held\('glowHeld', target, engine\);/);
+    assert.match(game, /function glowHeld\(target\) \{\s*return features\.held\('glowHeld', target, engine\);/);
   });
   it('physics waits while seated, and the pose sheets load like the idles', () => {
     assert.match(game, /\} else if \(seat\.active\) \{\s*holdSeated\(dt\);/);
@@ -241,7 +241,7 @@ describe('getting up (game.js)', () => {
 });
 
 describe('the seats feature (features/seats-feature.js)', async () => {
-  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=24dd0c87');
+  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=a4ce110a');
   const index = src('public/js/features/index.js');
 
   function fakeEngine() {

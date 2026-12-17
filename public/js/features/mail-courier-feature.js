@@ -70,8 +70,8 @@
  * and told others "On delivery for <name>! No time to talk, brah."); the
  * frog's 'to-mailbox' says only the growl (the source also said "...arrived
  * while you were out", send_unsent_auctions_to_inbox 800-807, though you
- * were there); give_cubimal is not offered (the remake has no
- * mini_me_mini_you yet).
+ * were there); Give a cubimal to is attached via questVerbsFeature.extraVerbs
+ * for both the courier frog and the Mail Dispatcher pickup frog (#1452).
  *
  * QA (solo): ?autostart=1&fresh=1&resetgame=1&questoffer=off&maildemo=courier
  *   (a Groddle Afternoon Post special delivery, 5 Awesome Stew, the frog called 1.5 s
@@ -94,7 +94,7 @@ import { itemName } from '../item-names.js?v=ffd6ee66';
 import { priceText } from '../price.js?v=35cd2331';
 import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=222eac99';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=06e21c1e';
-import { questRoomConverse } from './quest-instances-feature.js?v=916c5185';
+import { questRoomConverse } from './quest-instances-feature.js?v=72c5c74e';
 import { hellFeature } from './hell-feature.js?v=0f7fbea0';
 import { DISPATCHER_ART, FROG_ART, MAIL_NPC_ART_DIR } from '../mail-npc-art.js?v=74ca5bd3';
 import { DISPATCHER_GAP, DISPATCHER_HALF, DISPATCHER_TEXT, SIGNPOST } from '../home-street-fixtures.js?v=db14c1f3';
@@ -942,6 +942,14 @@ function spawnPickup(engine, s) {
   const sx = s.sprite.x;
   const sy = s.sprite.y;
   const f = makeFrog(engine, 'pickup', sx + PARCEL.frogDx, sy + PARCEL.frogDy, false);
+  f.target = engine.register?.({
+    classId: FROG_CLASS,
+    featureId: MAIL_COURIER_FEATURE_ID,
+    label: COURIER_TEXT.label,
+    subtitle: 'Parcel pickup',
+    sprite: f.sprite,
+    state: {},
+  });
   pickup = f;
   f.mode = 'pickup';
   setFrogClip(engine, f, 'move');
@@ -1140,6 +1148,9 @@ export const mailCourierFeature = {
   verbsFor(target, engine) {
     if (frog?.target === target) {
       return [{ id: 'talk_to', label: 'Talk to', enabled: !talking, reason: '', tooltip: COURIER_TEXT.talkTip, durationMs: 0 }];
+    }
+    if (pickup?.target === target) {
+      return [];
     }
     if (station?.target === target) {
       const parcel = station.parcels > 0;

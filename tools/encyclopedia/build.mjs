@@ -56,7 +56,7 @@ import { cubimalWayLines, loadCubimalWays } from './cubimal-ways.mjs';
 import { ALL_PATH, PLANNER_PATH, allPage, planHref, plannerPage, recipeRows, recipeSearch } from './recipes-all.mjs';
 import { FURNITURE_PATH, FURNITURE_TEXT, cardCount, furniturePage, furniturePieces, furnitureSearch } from './furniture.mjs';
 import { herdLinesHtml } from './herd-lines.mjs';
-import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=d7e0f84a';
+import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=3fd2c34c';
 import { withRefrigeratorQuest } from '../../public/js/refrigerator.js?v=ded2cfc6';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -584,8 +584,8 @@ function questPage(e, P, { linkFor, backOf, uniqBy, info, d, kit }) {
     return lines.length ? `<ul class="cat-list ency-made">${lines.join('')}</ul>` : '';
   };
   /**
-   * #937: Mini Me, Mini You!'s step, who takes which cubimal (street_spirit.js hasCubimal 880-919, the remake's
-   * CUBIMAL_LIKENESS in features/quest-verbs-feature.js). A Butler takes none, as in Glitch.
+   * #937 / #1452: Mini Me, Mini You!'s step, who takes which cubimal (street_spirit.js hasCubimal 880-919, the remake's
+   * CUBIMAL_LIKENESS in features/quest-verbs-feature.js). A Butler, Chicks/Chickens, and other non-NPC cubimals take none, as in Glitch.
    */
   const cubimalTakers = (num) => {
     const byCubimal = new Map();
@@ -605,7 +605,7 @@ function questPage(e, P, { linkFor, backOf, uniqBy, info, d, kit }) {
         const who = uniqBy(row.who.map(whoName), (x) => x);
         return `<li>${pageName(row.cubimal)}: give it to ${who.length < 2 ? who[0] : `${who.slice(0, -1).join(', ')} or ${who.at(-1)}`}</li>`;
       });
-    return `<p>Any ${fmt(num)} different cubimals count, each given to the character it looks like. A Butler takes none.</p><ul class="cat-list ency-cubimal-takers">${rows.join('')}</ul>`;
+    return `<p>Any ${fmt(num)} different cubimals count, each given to the character it looks like. A Butler takes none. Chicks, Chickens, and other non-NPC cubimals not listed below have no recipient either.</p><ul class="cat-list ency-cubimal-takers">${rows.join('')}</ul>`;
   };
   const steps = q.requirements.map((r) => {
     const parts = [];

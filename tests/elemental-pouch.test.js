@@ -27,11 +27,11 @@ import {
 } from '../public/js/elemental-pouch.js?v=0cf896df';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=e48c64fb';
 import { runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=3a67ad2e';
-import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=71487fd7';
-import { FEATURES } from '../public/js/features/index.js?v=05660205';
+import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=49f8befe';
+import { FEATURES } from '../public/js/features/index.js?v=ffb85603';
 import { ITEM_CATALOG, countItem, createInventory } from '../public/js/inventory.js?v=222eac99';
-import { STORE_CATALOG } from '../public/js/store-catalog.js?v=77427d57';
-import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=23405647';
+import { STORE_CATALOG } from '../public/js/store-catalog.js?v=0f856000';
+import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=e8bd13cf';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=2610f40d';
 import { isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
 import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=c78ff0f0';

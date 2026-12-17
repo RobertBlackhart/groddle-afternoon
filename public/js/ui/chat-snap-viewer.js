@@ -21,7 +21,7 @@
  */
 
 import { focusBack } from './focus-return.js?v=da190597';
-import { sitePageWhere } from '../site-pages.js?v=9b3049cf';
+import { sitePageWhere } from '../site-pages.js?v=639cc988';
 
 export const CHAT_SNAP_TEXT = Object.freeze({
   viewer: 'Snap',

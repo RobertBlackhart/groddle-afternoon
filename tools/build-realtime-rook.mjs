@@ -42,7 +42,7 @@ import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetE
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=222eac99';
 import { loadRecipeCatalogFromFile } from '../public/js/making.js?v=64e93903';
 import { SHRINE_ITEM_BASE_COSTS, donationValueFor, giantForStreet } from '../public/js/shrines.js?v=251d4e72';
-import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=77427d57';
+import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=0f856000';
 import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=a93cc3f0';
 import { placementRequests } from './build-realtime-objects.mjs';
 import { streetIsRookable } from '../public/js/rook-attack.js?v=7cc71548';

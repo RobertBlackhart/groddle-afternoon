@@ -27,7 +27,7 @@
  */
 
 import { gameLinkSegments, hasGameLink } from './chat-game-links.js?v=de87fe7b';
-import { SNAP_CARDS_MAX, SNAP_OPEN_EVENT, SNAP_TEXT, readSnapLink, snapCardElement, snapCardLoader, snapHostsFor, watchSnapCard } from './snap-links.js?v=ec5656fe';
+import { SNAP_CARDS_MAX, SNAP_OPEN_EVENT, SNAP_TEXT, readSnapLink, snapCardElement, snapCardLoader, snapHostsFor, watchSnapCard } from './snap-links.js?v=97a9a34b';
 
 /** The event a click on a link to an item or a place sends (features/chat-game-links-feature.js follows it). */
 export const GAME_LINK_EVENT = 'groddle:chat-game-link';

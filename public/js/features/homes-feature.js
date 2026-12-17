@@ -343,7 +343,7 @@ import {
   tiltFurniture,
   togglePick,
   useLayout,
-} from '../home-steward.js?v=848c307a';
+} from '../home-steward.js?v=a11d3db7';
 import { drawArrangeGrid, drawArrangeGuides, nudgePad, isTouchUi } from '../home-arrange-ui.js?v=8d82e666';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
@@ -358,12 +358,12 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8d5feeb8';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=eb0a6dce';
 import { fadeInNewNear } from '../poof-fade.js?v=bb7cd1ee';
-import { projectApi } from './street-jobs-feature.js?v=49c38dcc';
+import { projectApi } from './street-jobs-feature.js?v=15148b28';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=28f3658f';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=0f32f099';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=148206b1';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=87adc4cd';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=925f1836';
-import { renderHomeLocation } from '../home-shot-render.js?v=7c7f55b7';
+import { renderHomeLocation } from '../home-shot-render.js?v=a264638e';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=1446033e';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=a8d2af54';
@@ -405,7 +405,7 @@ import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=bdb23c9e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=950c8816';
 import { oneArmSignpost } from '../street-render.js?v=07948dd7';
 import { ROCK_CATALOG } from '../mining.js?v=99dd8efa';
-import { itemBaseCost } from '../vendor.js?v=23405647';
+import { itemBaseCost } from '../vendor.js?v=e8bd13cf';
 import {
   HOUSE_SIGN,
   IMG_BUBBLE_MS,
@@ -5206,7 +5206,9 @@ function spawnCultivations(engine, st = activeCult()) {
   // Rocks: the yard's own rock slots, in cultivation order.
   const rocks = each('rock').map((p) => p.item);
   rocks.forEach((item, index) => {
-    engine.spawnMineRock?.(rockClassFor(item.endClass), cultivationWorldX(item, st), groundY, index);
+    const target = engine.spawnMineRock?.(rockClassFor(item.endClass), cultivationWorldX(item, st), groundY, index);
+    // #1450: tag the spawned rock target with its exact cultivation id so depletion wear never hits an adjacent rock.
+    if (target?.state) target.state.cultivationId = item.id;
   });
   if (Array.isArray(world?.rocks)) world.rocks.length = rocks.length;
   // Gardens: their plots live with the cultivation.
@@ -8798,12 +8800,12 @@ function targetIsPiece(target, item) {
 /** The piece a press or a hover here is on, unless something in front of it takes the click. */
 function looseItemAt(engine, p) {
   if (stackAt(engine, p)) return null;
-  // #1356 (I500): "Quiet finished decor" hides hover highlights & accidental prompts on purely decorative pieces outside Decorate mode.
+  // #1356 / #1448 (I500): "Quiet finished decor" suppresses loose gold hover outlines and grab-cursor across ALL placed pieces outside Decorate mode.
+  if (!mode && decor?.quietDecor) return null;
   // #1415 (I518): opt-in foreground decor is click-through outside Decorate mode when non-functional (seats & lamps stay interactive via their own hit boxes).
   const filter = !mode
     ? (item) => {
         if (item?.fg === true && !isFunctionalDecor(item)) return false;
-        if (decor?.quietDecor && !isFunctionalDecor(item)) return false;
         return true;
       }
     : null;
@@ -9007,11 +9009,26 @@ function toggleLightFor(engine, id) {
   return { ok: true, level: pieceLightLevel(item), on: pieceLightLevel(item) > 0 };
 }
 
+/** #1448: placed home decor targets silenced by "Quiet finished decor" outside Decorate mode. */
+const QUIET_DECOR_TARGETS = new Set(['home_seat', 'home_fireplace', 'home_lamp', 'snap_frame']);
+
+function isQuietedDecorTarget(target) {
+  if (!scene || scene.room !== 'interior' || mode || !decor?.quietDecor || !target) return false;
+  return QUIET_DECOR_TARGETS.has(target.classId);
+}
+
 /** #1356 (I500): toggle "Quiet finished decor" on the current room/home and persist. */
 function toggleQuietDecorFor(engine, on = null) {
   const res = setQuietDecor(decor, on);
   if (!res.ok) return res;
-  if (res.quietDecor) setHover(engine, null);
+  if (res.quietDecor) {
+    setHover(engine, null);
+    // #1448: immediately drop any active cyan hover rim / reach glow and grab cursor.
+    engine.setHoverTarget?.(null);
+    const canvas = typeof document !== 'undefined' ? document.querySelector('#game-root canvas') : null;
+    if (canvas?.style?.cursor === 'grab') canvas.style.cursor = '';
+  }
+  engine.refreshReachGlow?.();
   engine.playSound?.('UI_TOGGLE', { volume: 0.4 });
   engine.toast?.(res.quietDecor
     ? 'Quiet finished decor is on. Decorative pieces stay quiet outside Decorate mode.'
@@ -10151,27 +10168,39 @@ function drawHover(engine) {
   if (scene) scene.hoverGlow = null;
   const view = hoverId != null && !placing && !stamping && !(selected?.kind === 'furniture' && selected.id === hoverId)
     ? scene?.furnitureViews?.get(hoverId) : null;
-  if (!view || view.destroyed || !view.art || !view.parent) return;
+  if (!view || view.destroyed || !view.art || view.art.destroyed || !view.parent) return;
   const { PIXI } = engine;
   const glow = new PIXI.Container();
   const art = view.art;
-  // A warm outline: the piece's own art eight times, two px out each way, made one light colour.
-  for (const [ox, oy] of [[-2, 0], [2, 0], [0, -2], [0, 2], [-2, -2], [2, -2], [-2, 2], [2, 2]]) {
-    const s = new PIXI.Sprite(art.texture);
-    s.anchor.copyFrom(art.anchor);
-    s.scale.copyFrom(art.scale);
-    s.x = art.x + ox;
-    s.y = art.y + oy;
-    glow.addChild(s);
-  }
-  if (PIXI.ColorMatrixFilter) {
-    if (!glowFilter) {
-      glowFilter = new PIXI.ColorMatrixFilter();
-      glowFilter.matrix = [0, 0, 0, 0, 1, 0, 0, 0, 0, 0.92, 0, 0, 0, 0, 0.62, 0, 0, 0, 1, 0];
+  if (art.texture && art.anchor && art.scale) {
+    // A warm outline: the piece's own art eight times, two px out each way, made one light colour.
+    for (const [ox, oy] of [[-2, 0], [2, 0], [0, -2], [0, 2], [-2, -2], [2, -2], [-2, 2], [2, 2]]) {
+      const s = new PIXI.Sprite(art.texture);
+      s.anchor.copyFrom(art.anchor);
+      s.scale.copyFrom(art.scale);
+      s.x = art.x + ox;
+      s.y = art.y + oy;
+      glow.addChild(s);
     }
-    glow.filters = [glowFilter];
+    if (PIXI.ColorMatrixFilter) {
+      if (!glowFilter) {
+        glowFilter = new PIXI.ColorMatrixFilter();
+        glowFilter.matrix = [0, 0, 0, 0, 1, 0, 0, 0, 0, 0.92, 0, 0, 0, 0, 0.62, 0, 0, 0, 1, 0];
+      }
+      glow.filters = [glowFilter];
+    } else {
+      for (const s of glow.children) s.tint = 0xfff1b0;
+    }
   } else {
-    for (const s of glow.children) s.tint = 0xfff1b0;
+    // #1453: PIXI.Graphics art (such as Portrait Snap Frames) has no texture/anchor; outline its local bounds in warm gold.
+    const b = typeof art.getLocalBounds === 'function' ? art.getLocalBounds() : null;
+    if (!b || !(b.width > 0 && b.height > 0)) return;
+    const bx = Number.isFinite(b.x) ? b.x : (Number(b.minX) || 0);
+    const by = Number.isFinite(b.y) ? b.y : (Number(b.minY) || 0);
+    const g = new PIXI.Graphics();
+    g.roundRect((art.x || 0) + bx - 2, (art.y || 0) + by - 2, b.width + 4, b.height + 4, 4)
+      .stroke({ width: 3, color: 0xfff1b0, alpha: 0.95 });
+    glow.addChild(g);
   }
   glow.alpha = 0.95;
   glow.x = view.x;
@@ -11699,7 +11728,7 @@ function bindPointer(engine) {
       const loose = looseRoom(engine);
       const at = loose ? worldPoint(engine, e) : null;
       const thing = loose ? thingAt(engine, at) : null;
-      const item = loose && !thing ? looseItemAt(engine, at) : null;
+      const item = loose && !thing && !decor?.quietDecor ? looseItemAt(engine, at) : null;
       setHover(engine, item?.id ?? null);
       if (e.target.style) e.target.style.cursor = item || thing ? 'grab' : '';
       if (item && !looseHintShown) {
@@ -12647,12 +12676,14 @@ function wearFromEvent(engine, counter, detail = null) {
     if (item) wearItem(engine, item.id, 1);
     return;
   }
-  let kinds = null;
   // G778 (#360): a rock wears once each time it is mined out, not each swing (include/mining.js
   // 388-389: addWear only when chunks_remaining reaches 0; game.js emits rocks_depleted then).
-  if (/^rocks_depleted:rock_[a-z]+_\d+$/.test(counter)) kinds = ['rock'];
-  if (!kinds) return;
-  const item = nearestCultivation(engine, kinds);
+  // #1450: wear only the exact mined rock; when detail.cultivationId is passed, never fall back to an adjacent rock.
+  const rockMatch = /^rocks_depleted:(rock_[a-z]+_\d+)$/.exec(counter);
+  if (!rockMatch) return;
+  const item = detail?.cultivationId != null
+    ? liveItems(activeCult().items).find((r) => r.id === Number(detail.cultivationId)) || null
+    : nearestCultivation(engine, ['rock'], (it) => rockClassFor(it.endClass) === rockMatch[1]);
   if (!item) return;
   wearItem(engine, item.id, 1);
 }
@@ -18029,6 +18060,16 @@ export const homesFeature = {
   /** Decoration Mode hides the avatar (HandOfDecorator start(): hidePCs): no Enter hint over what is near it. */
   quietEnterHint() {
     return scene && mode === 'decorate' ? true : null;
+  },
+
+  /** #1448: "Quiet finished decor" silences cyan reach-glow & hover rims on placed home decor outside Decorate mode. */
+  glowHeld(target) {
+    return isQuietedDecorTarget(target);
+  },
+
+  /** #1448: "Quiet finished decor" silences walk-past & hover tooltips on quieted decor targets while keeping doors, exits, machines & storage boxes normal. */
+  quietTargetHint(target) {
+    return isQuietedDecorTarget(target);
   },
 
   /** butler_hints.js:383: how many times you have gone into your house. */

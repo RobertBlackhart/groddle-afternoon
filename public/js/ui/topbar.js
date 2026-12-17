@@ -31,8 +31,8 @@ import { NIGHT_TINT_HINT, NIGHT_TINT_LABEL } from '../night-tint.js?v=1dfc9c89';
 import { STREET_MAP_HINT, STREET_MAP_LABEL } from './street-minimap.js?v=6433f2db';
 import { focusBack } from './focus-return.js?v=da190597';
 import { applyStatColors, paintStatIcons } from '../stat-icons.js?v=bda12122';
-import { VENDOR_FINDER_TEXT } from '../vendor-finder.js?v=4a20e1e5';
-import { createSettingsWindow } from './settings-window.js?v=39e1057e';
+import { VENDOR_FINDER_TEXT } from '../vendor-finder.js?v=b8dc63c0';
+import { createSettingsWindow } from './settings-window.js?v=9d549235';
 
 /** The Menu's groups, in the mock's order; Social shows only when something is in it. */
 export const MENU_GROUPS = Object.freeze([

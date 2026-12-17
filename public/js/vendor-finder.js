@@ -15,9 +15,11 @@
  *
  * Pure; the panel is js/ui/topbar.js installCurrants, the game side features/vendor-finder-feature.js.
  */
-import { STORE_CATALOG } from './store-catalog.js?v=77427d57';
+import { STORE_CATALOG } from './store-catalog.js?v=0f856000';
 import { STORE_OVERRIDES, streetVendors } from './street-vendors.js?v=dd6cbcb2';
 import { storeIconUrl } from './store-icons.js?v=94487095';
+import { PUBLIC_HUBS, unlistedStreet } from './map-graph.js?v=6c2e7956';
+import { isPrivateStreet } from './private-streets.js?v=e0a38930';
 
 /** The panel's words (the remake's own). */
 export const VENDOR_FINDER_TEXT = Object.freeze({
@@ -73,7 +75,11 @@ export const sameStreet = (a, b) => Boolean(a) && Boolean(b) && G(a) === G(b);
 export function vendorKinds(ecology, streetIndex, stores = STORE_CATALOG) {
   const byKey = new Map(stores.map((s) => [s.key, new Set()]));
   const byStoreId = new Map(stores.map((s) => [s.storeId, s.key]));
+  const streetsMeta = streetIndex?.streets || {};
   for (const [tsid, here] of streetVendors(ecology, streetIndex)) {
+    const meta = streetsMeta[tsid] || streetsMeta[`L${tsid.slice(1)}`];
+    const hubId = String(meta?.hubId || '');
+    if (meta?.unlisted || !PUBLIC_HUBS.has(hubId) || unlistedStreet(tsid, hubId) || isPrivateStreet(tsid)) continue;
     for (const v of here) {
       const key = v.who === 'street_spirit' ? v.storeKey : byStoreId.get(v.storeId);
       if (byKey.has(key)) byKey.get(key).add(tsid);

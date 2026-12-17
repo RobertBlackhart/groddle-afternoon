@@ -10,7 +10,7 @@
  * saveSinglesFromAvatarMc 77-160).
  */
 
-import { SITE_PAGE_WHERE, sitePageWhere } from './site-pages.js?v=9b3049cf';
+import { SITE_PAGE_WHERE, sitePageWhere } from './site-pages.js?v=639cc988';
 
 /** The description's cap in characters (site src/Profiles.php ABOUT_MAX). */
 export const PROFILE_ABOUT_MAX = 500;

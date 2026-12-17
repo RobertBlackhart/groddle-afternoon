@@ -42,7 +42,7 @@ import { HALL_END_DOOR_SPEC, hallEndDoorAt, hallEndWalls } from './group-hall-st
 import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, placeFurniture, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=6653e520';
 import { applyUpgrade, cleanHistory, cleanUpgradeId } from './furniture-upgrades.js?v=8dd9505b';
 import { footOf } from './sprite-feet.js?v=9e428fa4';
-import { NO_VENDOR_ITEMS } from './store-catalog.js?v=77427d57';
+import { NO_VENDOR_ITEMS } from './store-catalog.js?v=0f856000';
 import { isTrophyDecor } from './home-trophies.js?v=f41256c5';
 
 /** The hall's room: its realtime street id and its job. */

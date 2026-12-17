@@ -15,7 +15,7 @@
  */
 import { ARRANGE_HISTORY_LIMIT, ARRANGE_TEXT, FURNITURE_FIELDS, createArrangeHistory, diffSnapshots, nudgeDistance, nudgeFurniture, snapshotRows } from './home-arrange.js?v=761350db';
 import { moveFurniture, placedItem } from './home-decor.js?v=6653e520';
-import { HALL_FIXTURE_IDS, hallFixtureSpots, moveHallFixture } from './group-hall-social.js?v=e9beaa88';
+import { HALL_FIXTURE_IDS, hallFixtureSpots, moveHallFixture } from './group-hall-social.js?v=50e9ce9a';
 import { hasFineTouch } from './nudgery.js?v=721329e6';
 
 export const HALL_ARRANGE_TEXT = Object.freeze({

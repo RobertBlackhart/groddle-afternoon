@@ -63,7 +63,7 @@ import { ROOKABLE_CLASSES, ROOK_HIDDEN_HUBS, ROOK_SOLO, ROOK_SOURCE, ROOK_TEXT, 
 import { MP_ROOK } from '../../public/js/rook-mp.js?v=a03f220d';
 import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=6294aaf6';
 import { QUEST_SEARCH_MIN, QUEST_SORTS, QUEST_TABS } from '../../public/js/ui/quest-sheet.js?v=b86d3272';
-import { VENDOR_MAX_BUY, VENDOR_PROFILES } from '../../public/js/vendor.js?v=23405647';
+import { VENDOR_MAX_BUY, VENDOR_PROFILES } from '../../public/js/vendor.js?v=e8bd13cf';
 import { vendorBuyBonus, vendorSellDiscount } from '../../public/js/imagination-effects.js?v=0731ad34';
 import { DEFAULT_RULES as AUCTION_RULES, listingFee, proceeds } from '../../public/js/auctions.js?v=1b06b2df';
 import { SLOT_MAX, TRADE_SLOTS } from '../../public/js/trade.js?v=b746e57f';

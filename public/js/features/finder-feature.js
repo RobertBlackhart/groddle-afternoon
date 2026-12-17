@@ -27,7 +27,7 @@ import {
   recordFinderHarvest,
   searchFinder,
   setFinderFlag,
-} from '../finder.js?v=d1c22a71';
+} from '../finder.js?v=3d067dca';
 
 let catalog = null;
 let catalogPromise = null;
@@ -177,7 +177,6 @@ const STYLE = `
   display: inline-flex; align-items: center; gap: 3px; margin-left: 5px;
   padding: 1px 6px; border-radius: 999px; font-size: var(--fs-2xs); font-weight: 800; vertical-align: middle;
 }
-.rf-harvest-badge.is-ready { background: var(--surface-moss); color: var(--text-moss); }
 .rf-harvest-badge.is-done { background: var(--surface-lilac); color: var(--c-mauve-49); }
 .rf-row.is-harvested { opacity: 0.72; }
 .rf-row.is-harvested .rf-row-name { color: var(--c-violet-45); }
@@ -722,9 +721,7 @@ function renderFindUi(engine) {
       const badge = idx === 0 && !row.here ? `<span class="rf-nearest-tag">${FINDER_TEXT.nearestTag}</span>` : '';
       const hBadge = row.harvestStatus === 'harvested'
         ? `<span class="rf-harvest-badge is-done">✓ ${FINDER_TEXT.harvestedToday}</span>`
-        : row.harvestStatus === 'ready'
-          ? `<span class="rf-harvest-badge is-ready">${FINDER_TEXT.readyTag}</span>`
-          : '';
+        : '';
       const chipCls = row.here ? 'rf-hop-chip is-here' : 'rf-hop-chip';
       el.innerHTML = `
         <div class="rf-row-top">
@@ -770,7 +767,7 @@ function renderFindUi(engine) {
         infoBtn.type = 'button';
         infoBtn.className = 'rf-btn';
         infoBtn.textContent = FINDER_TEXT.getInfo;
-        infoBtn.onclick = () => engine.openEncyclopedia?.(`street:${row.tsid}`);
+        infoBtn.onclick = () => engine.openEncyclopedia?.({ section: 'streets', tsid: row.tsid, name: row.label });
         acts.appendChild(infoBtn);
 
         el.appendChild(acts);
@@ -864,7 +861,7 @@ function renderFindUi(engine) {
   const foot = document.createElement('div');
   foot.className = 'rf-foot';
   const startLabel = getStreetIndex(engine)?.streets?.[currentStartTsid(engine)]?.label || 'here';
-  foot.textContent = `Nearest first, on foot from ${startLabel}. Counts are each street's own.`;
+  foot.textContent = FINDER_TEXT.footer(startLabel);
 
   list.replaceChildren(scroll, foot);
   positionListOverCanvas(list, canvas);

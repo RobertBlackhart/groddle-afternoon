@@ -11,8 +11,8 @@
  * { open(key), close(), state() }.
  */
 
-import { SNAP_OPEN_EVENT, fillSnapCards, snapCardLoader } from '../snap-links.js?v=ec5656fe';
-import { chatSnapGallery, chatSnapViewer, openChatSnapViewer } from '../ui/chat-snap-viewer.js?v=31eabe42';
+import { SNAP_OPEN_EVENT, fillSnapCards, snapCardLoader } from '../snap-links.js?v=97a9a34b';
+import { chatSnapGallery, chatSnapViewer, openChatSnapViewer } from '../ui/chat-snap-viewer.js?v=f65dee6f';
 
 export const CHAT_SNAPS_FEATURE_ID = 'chat-snaps';
 

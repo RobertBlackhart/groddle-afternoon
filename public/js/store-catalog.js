@@ -505,6 +505,12 @@ export const STORE_CATALOG = Object.freeze([
         "desc": "A packet of black onion seeds. This can be planted to grow Onions in a Crop Garden."
       },
       {
+        "classTsid": "seed_parsnip",
+        "label": "Parsnip Seed",
+        "cost": 26,
+        "desc": "A packet of parsnip seeds. This can be planted to grow Parsnips in a Crop Garden."
+      },
+      {
         "classTsid": "seed_potato",
         "label": "Potato Seed",
         "cost": 43,
@@ -557,12 +563,6 @@ export const STORE_CATALOG = Object.freeze([
         "label": "Garden Gnome",
         "cost": 2160,
         "desc": "Hey, it's that weird old tiny bearded life-companion you've been hoping for! When placed in your yard, house or on your home street, your new little chum will reveal his hidden (or \"creepy\") talents…"
-      },
-      {
-        "classTsid": "seed_parsnip",
-        "label": "Parsnip Seed",
-        "cost": 26,
-        "desc": "A packet of parsnip seeds. This can be planted to grow Parsnips in a Crop Garden."
       }
     ]
   },
@@ -1357,6 +1357,12 @@ export const STORE_CATALOG = Object.freeze([
         "desc": "A packet of black onion seeds. This can be planted to grow Onions in a Crop Garden."
       },
       {
+        "classTsid": "seed_parsnip",
+        "label": "Parsnip Seed",
+        "cost": 25,
+        "desc": "A packet of parsnip seeds. This can be planted to grow Parsnips in a Crop Garden."
+      },
+      {
         "classTsid": "seed_potato",
         "label": "Potato Seed",
         "cost": 42,
@@ -1423,6 +1429,12 @@ export const STORE_CATALOG = Object.freeze([
         "desc": "A patented no-tears onion."
       },
       {
+        "classTsid": "parsnip",
+        "label": "Parsnip",
+        "cost": 6,
+        "desc": "A pungent parsnip."
+      },
+      {
         "classTsid": "potato",
         "label": "Potato",
         "cost": 7,
@@ -1451,18 +1463,6 @@ export const STORE_CATALOG = Object.freeze([
         "label": "Zucchini",
         "cost": 5,
         "desc": "A teeny-weeny green zucchini."
-      },
-      {
-        "classTsid": "parsnip",
-        "label": "Parsnip",
-        "cost": 6,
-        "desc": "A pungent parsnip."
-      },
-      {
-        "classTsid": "seed_parsnip",
-        "label": "Parsnip Seed",
-        "cost": 25,
-        "desc": "A packet of parsnip seeds. This can be planted to grow Parsnips in a Crop Garden."
       }
     ]
   },

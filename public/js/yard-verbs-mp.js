@@ -44,7 +44,8 @@ import { trantFruitCycle } from './trant-care.js?v=69b1144d';
 import { fruitCapacityAt, resetTrantDay } from './trants.js?v=cf0fe1a3';
 import { ensureWoodTreeState, noteWoodCare } from './woodcutting.js?v=ca8a5301';
 import { GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_TIMERS, growTree, seedlingTimings } from './patches.js?v=d4f7b409';
-import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=1da69ef4';
+import { GAME_DAY_MS, GAME_EPOCH_MS, getGameDayKey } from './game-day.js?v=1da69ef4';
+import { SING_TO, singUsesToday } from './animal-flattery.js?v=fbaa1018';
 import { isNodeId, isRockId } from './yard-stock-mp.js?v=67c05651';
 import { STICK_ANIMAL } from './yard-wander.js?v=a1b0ff62';
 import { normalizeYardMachines } from './yard-fixtures-mp.js?v=779efe3d';
@@ -121,8 +122,12 @@ export const YARD_AK_ITEMS = Object.freeze({
 
 export const ANIMAL_VERBS = Object.freeze({
   npc_piggy: Object.freeze(['pet', 'nibble']),
-  npc_butterfly: Object.freeze(['massage', 'milk']),
+  npc_butterfly: Object.freeze(['massage', 'milk', 'sing_to']),
   npc_chicken: Object.freeze(['squeeze']),
+});
+/** #1449: visitor animal verbs handled locally (no daily limit, no owner-state change, no drop, 0 Magic Rock pool). */
+export const LOCAL_ANIMAL_VERBS = Object.freeze({
+  npc_chicken: Object.freeze(['butter_up']),
 });
 export const PLOT_VERBS = Object.freeze(['tend', 'dig', 'pet', 'plant']);
 export const TREE_VERBS = Object.freeze(['pet', 'water', 'harvest']);
@@ -142,7 +147,7 @@ const DAILY = Object.freeze({
 });
 
 const ANIMAL_LABEL = Object.freeze({ npc_piggy: 'Piggy', npc_butterfly: 'Butterfly', npc_chicken: 'Chicken' });
-const DONE_WORD = Object.freeze({ pet: 'petted', nibble: 'nibbled', massage: 'massaged', milk: 'milked', squeeze: 'squeezed', dig: 'dug', tend: 'tended', water: 'watered', harvest: 'harvested' });
+const DONE_WORD = Object.freeze({ pet: 'petted', nibble: 'nibbled', massage: 'massaged', milk: 'milked', squeeze: 'squeezed', sing_to: 'sang to', dig: 'dug', tend: 'tended', water: 'watered', harvest: 'harvested' });
 
 export const YARD_TEXT = Object.freeze({
   notYours: (name) => `That belongs to ${name}.`,
@@ -171,7 +176,7 @@ export function poolKey(kind, classId, verb) {
 
 /** The verbs a visitor may use on a thing (kind animal|plot|tree, its class). */
 export function allowedVerbs(kind, classId) {
-  if (kind === 'animal') return [...(ANIMAL_VERBS[classId] || []), ...LOOK_VERBS];
+  if (kind === 'animal') return [...(ANIMAL_VERBS[classId] || []), ...(LOCAL_ANIMAL_VERBS[classId] || []), ...LOOK_VERBS];
   if (kind === 'plot') return [...PLOT_VERBS];
   if (kind === 'tree') return [...(classId === 'wood_tree' ? WOOD_VERBS : TREE_VERBS), ...LOOK_VERBS];
   return [];
@@ -275,7 +280,7 @@ export function normalizeYardView(answer) {
     .map((k) => ({ classTsid: k.classTsid, x: Number(k.x), distance: Number(k.distance) > 0 ? Number(k.distance) : 250 }));
   const mine = {};
   for (const [k, n] of Object.entries(plain(answer.mine) || {})) {
-    if (/^[a-z]{2,8}:[A-Za-z0-9_:]{1,24}$/.test(k) && Number.isInteger(n) && n > 0) mine[k] = n;
+    if (/^[a-z_]{2,8}:[A-Za-z0-9_:]{1,24}$/.test(k) && Number.isInteger(n) && n > 0) mine[k] = n;
   }
   const name = typeof answer.name === 'string' && answer.name ? answer.name.slice(0, 40) : '';
   // The owner's Meat Collectors, Butterfly Milkers and Piggy Feeders, to look at (js/yard-fixtures-mp.js).
@@ -288,7 +293,7 @@ export function normalizeYardView(answer) {
  * hunger, name), with the Animal Kinship daily counters set to the visitor's
  * own uses today (`mine`, "<verb>:<id>" => n).
  */
-export function visitorAnimalState(row, mine = {}) {
+export function visitorAnimalState(row, mine = {}, dayKey = getGameDayKey()) {
   const seed = JSON.parse(JSON.stringify(row?.state || {}));
   for (const [key, field] of Object.entries(DAILY)) {
     const [classId, verb] = key.split(':');
@@ -297,16 +302,22 @@ export function visitorAnimalState(row, mine = {}) {
   }
   for (const flag of ['petted', 'nibbled', 'massaged', 'milked']) delete seed[flag];
   delete seed.squeezedToday;
+  if (row.classId === 'npc_butterfly') {
+    const sung = Number(mine[`sing_to:${row.id}`]) || 0;
+    seed.singToUses = sung;
+    seed.singToDay = sung > 0 ? dayKey : '';
+  }
   return createAnimalState(row.classId, seed);
 }
 
 /** The visitor's use counts on an animal copy (what a verb changed). */
-export function animalUses(classId, state = {}) {
+export function animalUses(classId, state = {}, dayKey = getGameDayKey()) {
   const out = {};
   for (const [key, field] of Object.entries(DAILY)) {
     const [c, verb] = key.split(':');
     if (c === classId) out[verb] = Number(state?.[field]) || 0;
   }
+  if (classId === 'npc_butterfly') out.sing_to = singUsesToday(state, dayKey);
   return out;
 }
 
@@ -403,7 +414,7 @@ export function normalizeYardActs(list) {
     const a = at.place !== 'street' ? { ...raw, target: at.id } : raw;
     const okTarget = { animal: isAnimalId, rock: isRockId, node: isNodeId }[a.kind] || isPlotKey;
     if (!okTarget(a.target)) continue;
-    if (!/^[a-z]{2,8}$/.test(String(a.verb || ''))) continue;
+    if (!/^[a-z_]{2,8}$/.test(String(a.verb || ''))) continue;
     if (a.verb === 'plant' && !PLANT_WHAT_RE.test(String(a.what || ''))) continue;
     const from = { id: Number(a.from?.id) || 0, name: String(a.from?.name || 'Someone').slice(0, 40) };
     const row = { id: a.id, from, kind: a.kind, target: a.target, verb: a.verb, took: Math.max(0, Math.floor(Number(a.took) || 0)), at: Number(a.at) || Date.now() };
@@ -460,6 +471,16 @@ export function applyYardAct({ plots = {}, animals = [] } = {}, act) {
     const row = animals.find((r) => r?.id === act.target);
     if (!row) return null;
     if (row.classId === 'npc_piggy' && act.verb === 'pet') petPiggy(row.state || (row.state = {}));
+    if (row.classId === 'npc_butterfly' && act.verb === 'sing_to') {
+      const s = row.state || (row.state = {});
+      const sung = Number(s.timesSungTo) || 0;
+      if (sung < SING_TO.lifeCountCap) {
+        const before = Number.isFinite(Number(s.lifePoints)) && s.lifePoints !== '' ? Number(s.lifePoints) : SING_TO.lifeMax;
+        const after = Math.min(SING_TO.lifeMax, before + 1);
+        s.lifePoints = after;
+        if (after > before) s.timesSungTo = sung + 1;
+      }
+    }
     return { kind: 'animal', what: ANIMAL_LABEL[row.classId] || 'animal', row };
   }
   const plot = plots?.[act.target];

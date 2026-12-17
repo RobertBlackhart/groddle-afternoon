@@ -98,13 +98,24 @@ let givenCubimals = [];
 
 const questOpen = (questState, id) => Boolean(questState?.active?.[id]) && !questState?.offers?.failed?.[id];
 
+/** #1452: world classIds spawned by the remake whose GSJS likeness table uses a different classId. */
+export const CUBIMAL_CLASS_ALIASES = Object.freeze({
+  npc_quest_widget: 'npc_quest_giver_widget',
+  npc_dustbunny: 'npc_newxp_dustbunny',
+  npc_back_alley_bureaucrat: 'npc_bureaucrat',
+});
+
 /**
- * The cubimal likeness of a character, or undefined. #332 (G750): a Street Spirit is a vendor
+ * The cubimal likeness of a character, or null. #332 (G750): a Street Spirit is a vendor
  * target (classId its store's id); its own class (street_spirit_firebog, _groddle, _zutto) is
  * state.spiritClass (street-spirits-feature.js), so that is matched first.
  */
 export function cubimalFor(target) {
-  return CUBIMAL_LIKENESS[target?.state?.spiritClass] || CUBIMAL_LIKENESS[target?.classId];
+  const spirit = target?.state?.spiritClass;
+  if (spirit && CUBIMAL_LIKENESS[spirit]) return CUBIMAL_LIKENESS[spirit];
+  const cls = typeof target === 'string' ? target : target?.classId;
+  const canonical = CUBIMAL_CLASS_ALIASES[cls] || cls;
+  return CUBIMAL_LIKENESS[canonical] ?? null;
 }
 
 /** The Give a cubimal row for a character, or null (conditions 147-160). */

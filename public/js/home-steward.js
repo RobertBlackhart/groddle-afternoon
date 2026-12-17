@@ -332,7 +332,7 @@ export function useLayout(state, i, opts = {}) {
 /* ------------------------------------------------------------------ arranging others' places */
 
 /** What arranging may change on a piece (the site's HallSocial::ARRANGE_FIELDS). */
-export const ARRANGE_ONLY_FIELDS = Object.freeze(['x', 'y', 'on', 'plat', 'sink', 'facingRight', 'z', 'tilt']);
+export const ARRANGE_ONLY_FIELDS = Object.freeze(['x', 'y', 'on', 'plat', 'sink', 'facingRight', 'z', 'tilt', 'light']);
 
 const canon = (v) => {
   if (Array.isArray(v)) return v.map(canon);

@@ -23,7 +23,7 @@ import {
   createEncyclopedia,
   encyclopediaHref,
   encyclopediaPage,
-} from '../public/js/encyclopedia-links.js?v=ab4fa21e';
+} from '../public/js/encyclopedia-links.js?v=dd527830';
 
 const here = dirname(fileURLToPath(import.meta.url));
 // #1153: the streets the encyclopedia leaves off every list on purpose (no way in, Start streets, hall streets).

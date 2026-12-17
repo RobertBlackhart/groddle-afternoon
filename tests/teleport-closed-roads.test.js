@@ -17,8 +17,8 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=058d1dc0';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=49c38dcc';
-import { snapTravelGateOk } from '../public/js/features/snaps-feature.js?v=7e5d1159';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=15148b28';
+import { snapTravelGateOk } from '../public/js/features/snaps-feature.js?v=365a014e';
 import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=d4ca2f9f';
 
 const PUB = new URL('../public/', import.meta.url);

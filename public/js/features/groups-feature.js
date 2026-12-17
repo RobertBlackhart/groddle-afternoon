@@ -69,7 +69,7 @@
  * window.groddleGroups.
  */
 
-import { openSitePage, sitePageWhere } from '../site-pages.js?v=9b3049cf';
+import { openSitePage, sitePageWhere } from '../site-pages.js?v=639cc988';
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
 import { createMinnAccount } from '../minn-account.js?v=5878e9e3';
 import { saveStore } from '../save-store.js?v=a4851e66';
@@ -114,7 +114,7 @@ import {
   writeMemory,
 } from '../groups.js?v=98b8933d';
 import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=de13fe0c';
-import { appendLinkedText } from '../chat-links.js?v=58b6edd3';
+import { appendLinkedText } from '../chat-links.js?v=a7c63fae';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';
 import { DELETE_TEXT, deletableChannel, lineLidOf, mayDelete } from '../chat-delete.js?v=6263fc0c';
 import { EDIT_TEXT, applyLineEdit, editableChannel, mayEdit } from '../chat-edit.js?v=53c272d3';

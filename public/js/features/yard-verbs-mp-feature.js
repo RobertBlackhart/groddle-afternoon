@@ -111,11 +111,12 @@ import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textur
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=d63bfe52';
 import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=3a10fb91';
 import { savedThrough, saveStore } from '../save-store.js?v=a4851e66';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=10ea8448';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=5a72f2e2';
 import { holdYardAnimal } from './animal-husbandry-feature.js?v=e79a468c';
 import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=c8031a97';
 import {
   BACK_YARD_STREET,
+  LOCAL_ANIMAL_VERBS,
   PLACE_PREFIX,
   PLACE_STREET,
   YARD_STREET,
@@ -136,7 +137,7 @@ import {
   turnVisitorTreeDay,
   visitorAnimalState,
   visitorTreeState,
-} from '../yard-verbs-mp.js?v=25e6a3ff';
+} from '../yard-verbs-mp.js?v=5a883a8b';
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { YARD_WALL_DX, YARD_WALL_GAP, followYardPath, holdYardWalk, resolveAnimalBounds, stickForClass } from '../yard-wander.js?v=a1b0ff62';
@@ -149,6 +150,7 @@ import { getGameDayKey } from '../game-day.js?v=1da69ef4';
 import { rockReady, treeReady } from '../street-objects.js?v=799524e4';
 import { quoteTrantCare } from '../trant-care.js?v=69b1144d';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=c8f1eb93';
+import { singToVerbState } from '../animal-flattery.js?v=fbaa1018';
 import { piggyNibbleRefusal } from '../animal-mood.js?v=c8cc8797';
 import { resourceNodesFeature } from './resource-nodes-feature.js?v=aae1392e';
 import {
@@ -894,6 +896,11 @@ function createSession(engine, client) {
       const ok = classId === 'wood_tree' ? quoteWoodTreeHarvest(s, engine.inv, engine.pc, engine.toolState).ok === true : treeReady(s, classId, 'harvest', ctx);
       return { ok, rate: 100 };
     }
+    if (classId === 'npc_butterfly' && base === 'sing_to') {
+      const achievements = engine.unlockedAchievements || engine.badgesUnlocked || engine.achieveState?.unlocked || engine.achieveState?.earned || [];
+      const gate = singToVerbState(s, { achievements, energy: engine.pc?.energy, dayKey: getGameDayKey() });
+      return { ok: gate?.enabled === true, rate: 100 };
+    }
     const q = quoteAnimalKinship(s, classId, base, ctx);
     if (q.ok !== true || (classId === 'npc_piggy' && base === 'nibble' && piggyNibbleRefusal(s))) return { ok: false };
     return { ok: true, rate: Number(q.profile?.successRate ?? 100) };
@@ -1579,17 +1586,22 @@ export const yardVerbsMpFeature = {
     if (v.kind === 'rock') return verbs.filter((row) => ['mine', 'talk_to'].includes(String(row.id || '').split(':')[0]));
     if (v.kind === 'node') return verbs;
     const ok = new Set(allowedVerbs(v.kind, target.classId));
-    return verbs.filter((row) => ok.has(String(row.id || '').split(':')[0]));
+    return verbs.filter((row) => String(row.id || '').startsWith('questverb_') || ok.has(String(row.id || '').split(':')[0]));
   },
 
   /** Anything else on a visited tree or animal is its owner's. */
   runVerbOverride(target, verbId, engine) {
     const v = visitTarget(target);
     if (!v || v.kind === 'plot') return null;
+    // #1452: quest verbs (e.g. Give a cubimal to) pass through to questVerbsFeature.
+    if (String(verbId).startsWith('questverb_')) return null;
     // MPVISIT: a swing or a harvest asks the site first (null: the local rules answer, a talk_to or a refusal).
     if (v.kind === 'rock' || v.kind === 'node') return session.askStock(target, verbId);
-    if (allowedVerbs(v.kind, target.classId).includes(String(verbId).split(':')[0])) {
-      // yard1205: pet, water, harvest, nibble, massage, milk and squeeze ask the site first.
+    const base = String(verbId).split(':')[0];
+    // #1449: local animal verbs (e.g. butter_up on a Chicken) run locally without a site round-trip.
+    if (v.kind === 'animal' && (LOCAL_ANIMAL_VERBS[target.classId] || []).includes(base)) return null;
+    if (allowedVerbs(v.kind, target.classId).includes(base)) {
+      // yard1205: pet, water, harvest, nibble, massage, milk, squeeze and sing_to ask the site first.
       return session.askYard(target, verbId);
     }
     engine?.toast?.(T.notYours(session.visit.name), 2400);

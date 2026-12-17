@@ -17,7 +17,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as compositor from '../public/js/avatar-compositor.js?v=cc1cf75c';
 import { colorMatrixFor } from '../public/js/avatar-rig.js?v=4bcbfc6e';
-import { avatarKeyOf, shortHash, shouldUpload } from '../public/js/profiles.js?v=18014ef3';
+import { avatarKeyOf, shortHash, shouldUpload } from '../public/js/profiles.js?v=de7bfb6f';
 
 const { SEAM_OPAQUE_ALPHA, SEAM_STROKE_PX, isOpaqueFill, linearGradientLine, paintItems } = compositor;
 

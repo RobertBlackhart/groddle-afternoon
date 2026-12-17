@@ -37,7 +37,7 @@
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=ca9d13b8';
 import { itemName } from '../item-names.js?v=ffd6ee66';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=222eac99';
-import { ITEM_BASE_COSTS } from '../store-catalog.js?v=77427d57';
+import { ITEM_BASE_COSTS } from '../store-catalog.js?v=0f856000';
 import { shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8d5feeb8';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=06e21c1e';

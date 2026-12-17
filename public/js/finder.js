@@ -52,7 +52,7 @@ export const FINDER_TEXT = Object.freeze({
   here: 'Here',
   nearestTag: 'NEAREST',
   harvestedToday: 'Harvested today',
-  readyTag: 'Ready',
+  footer: (startLabel) => `Nearest first, on foot from ${startLabel}. Counts are each street's total; online streets are shared.`,
   setDest: 'Set as Destination',
   teleportHere: 'Teleport Here',
   getInfo: 'Get information',

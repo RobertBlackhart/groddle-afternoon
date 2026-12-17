@@ -27,7 +27,7 @@ const ARRIVE_MS = 120000;
 /** Let the room settle (its loading card goes) before the piece opens. */
 const SETTLE_MS = 700;
 
-let win = null;
+let dialog = null;
 /** The piece you set off for: { zone, floor, uid, cls, slot, until, hereAt }, or null. */
 let bound = null;
 
@@ -110,13 +110,13 @@ function pick(engine, { item = null, hit = null, place }, { keys }) {
   const inHouse = engine.homeContext?.()?.inHome === true && engine.homeContext?.()?.room === 'interior';
   if (place.kind === 'store') {
     if (inHouse) return engine.toast?.(T.furnitureHere, 4000);
-    return win.showWay({ icon: item.icon, title: `${item.label} x${hit.count.toLocaleString('en-US')}`, where: T.furnitureStore, note: T.furnitureUse, go: { label: T.go.house, run: () => setOff(engine, place, '', -1) } });
+    return dialog.showWay({ icon: item.icon, title: `${item.label} x${hit.count.toLocaleString('en-US')}`, where: T.furnitureStore, note: T.furnitureUse, go: { label: T.go.house, run: () => setOff(engine, place, '', -1) } });
   }
   if (place.here && showHere(engine, place, cls, slot)) return;
   const canLook = finderCanLook(engine.learnedSkills);
   // A trip the site has not named yet (online, your apartment before its lot is known) is not offered.
   const reach = place.zone === 'apartment' ? engine.query?.('apartmentShortcut', engine) : place.zone === 'treehouse' ? engine.query?.('treehouseShortcut', engine) : true;
-  win.showWay({
+  dialog.showWay({
     icon: place.icon,
     title: item ? `${item.label} x${hit.count.toLocaleString('en-US')}` : place.label,
     where: item ? `${finderHitName(hit)} · ${finderWhere(place)}` : finderWhere(place),
@@ -153,15 +153,15 @@ export const itemFinderFeature = {
   id: ITEM_FINDER_ID,
 
   init(engine) {
-    win = createFinderWindow({
+    dialog = createFinderWindow({
       read: () => finderData(engine),
       onPick: (what, how) => pick(engine, what, how),
       setData: (k, v) => engine.setData?.(k, v),
     });
     exposeQA('groddleItemFinder', {
-      state: () => ({ view: win.view(), bound }),
+      state: () => ({ view: dialog.view(), bound }),
       open: () => itemFinderFeature.itemFinderOpen(engine),
-      type: (text) => win._type(text),
+      type: (text) => dialog._type(text),
       data: () => finderData(engine),
       redrawRoom: () => engine.refreshHomeScene?.(),
       enter: (tsid) => engine.enter?.(tsid, {}),
@@ -171,10 +171,10 @@ export const itemFinderFeature = {
 
   /** The pack's search asks first (js/ui/pack-row.js openSearch): true when the Finder took it. */
   itemFinderOpen(engine) {
-    if (!win || isClassic() || docked() || !engine.started || engine.streetCardUp?.()) return false;
-    if (win.view() === 'find') return true;
+    if (!dialog || isClassic() || docked() || !engine.started || engine.streetCardUp?.()) return false;
+    if (dialog.view() === 'find') return true;
     engine.closePackMenus?.();
-    return win.open();
+    return dialog.open();
   },
 
   onTick(dtMs, now, engine) {
@@ -182,6 +182,6 @@ export const itemFinderFeature = {
   },
 
   onStreetClear() {
-    win?.close({ focus: false });
+    dialog?.close({ focus: false });
   },
 };

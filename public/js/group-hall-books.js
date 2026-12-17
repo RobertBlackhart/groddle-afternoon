@@ -187,13 +187,26 @@ export function charterRows(data = {}) {
   const group = data.group || {};
   const founded = charterDate(group.founded);
   const built = charterDate(data.builtAt);
-  const members = (Array.isArray(data.members) ? data.members : []).filter((m) => Number(m?.id) > 0).map((m) => ({
-    id: Number(m.id),
-    name: String(m.name || 'Someone'),
-    admin: m.role === 'admin',
-    title: String(m.title || ''),
-    books: (Array.isArray(m.books) ? m.books : []).map((b) => String(b?.title || '')).filter(Boolean),
-  }));
+  const members = (Array.isArray(data.members) ? data.members : []).filter((m) => Number(m?.id) > 0).map((m) => {
+    // #1453: defense-in-depth case-insensitive deduplication of charter books per member.
+    const seenBooks = new Set();
+    const books = [];
+    for (const b of Array.isArray(m.books) ? m.books : []) {
+      const title = String(b?.title || '').trim();
+      if (!title) continue;
+      const norm = title.toLowerCase();
+      if (seenBooks.has(norm)) continue;
+      seenBooks.add(norm);
+      books.push(title);
+    }
+    return {
+      id: Number(m.id),
+      name: String(m.name || 'Someone'),
+      admin: m.role === 'admin',
+      title: String(m.title || ''),
+      books,
+    };
+  });
   return {
     name: String(group.name || ''),
     founded: founded ? HALL_BOOKS_TEXT.founded(person(group.founder)?.name || '', founded) : '',

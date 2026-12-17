@@ -30,7 +30,7 @@
  * loading|ready|gone|error, a[data-snap-link] (the short link in a line's words).
  */
 
-import { OPENS_HERE_ATTR } from './site-pages.js?v=9b3049cf';
+import { OPENS_HERE_ATTR } from './site-pages.js?v=639cc988';
 
 export const SNAP_CARDS_MAX = 4;
 export const SNAP_BATCH_MAX = 12;

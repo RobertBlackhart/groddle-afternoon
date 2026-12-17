@@ -69,7 +69,7 @@ test.describe('integration playtest regressions', () => {
   });
 
   test('vendor receipts say "1 currant"', async () => {
-    const { vendorSell } = await import('../public/js/vendor.js?v=23405647');
+    const { vendorSell } = await import('../public/js/vendor.js?v=e8bd13cf');
     const { createInventory } = await import('../public/js/inventory.js?v=222eac99');
     const inv = createInventory();
     inv.grain = 1;

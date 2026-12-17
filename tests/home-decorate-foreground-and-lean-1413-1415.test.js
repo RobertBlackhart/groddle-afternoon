@@ -40,7 +40,7 @@ import {
   LAYOUT_FIELDS,
   saveLayout,
   useLayout,
-} from '../public/js/home-steward.js?v=848c307a';
+} from '../public/js/home-steward.js?v=a11d3db7';
 import {
   STACK_ROTATION_PRESETS,
   cleanStackBand,
@@ -56,7 +56,7 @@ import {
 } from '../public/js/world-items.js?v=d85e91b5';
 import { changedHomeKinds, homeLiveParts, homeLivePrints } from '../public/js/home-live.js?v=56885e86';
 import { normalizeOwnerStacks, ownerStacksFor } from '../public/js/neighbours-mp.js?v=3a10fb91';
-import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=10ea8448';
+import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=5a72f2e2';
 import { createFeatureHost } from '../public/js/feature-host.js?v=0f3aaf0e';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=lean1413';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';

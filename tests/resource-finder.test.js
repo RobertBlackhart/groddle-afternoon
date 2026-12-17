@@ -26,9 +26,9 @@ import {
   searchFinder,
   setFinderFlag,
   streetHarvestStatus,
-} from '../public/js/finder.js?v=d1c22a71';
+} from '../public/js/finder.js?v=3d067dca';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=1da69ef4';
-import { finderFeature } from '../public/js/features/finder-feature.js?v=a06a7f22';
+import { finderFeature } from '../public/js/features/finder-feature.js?v=9d1686eb';
 import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=7a03cdbf';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -48,6 +48,11 @@ describe('Resource Finder catalog & pure rules', () => {
     assert.ok(butterfly && butterfly.streets.length > 500, `expected >500 Butterfly streets, got ${butterfly?.streets?.length}`);
     const jellisac = catalog.things.find((t) => t.id === 'jellisac');
     assert.ok(jellisac && jellisac.streets.length > 0);
+    // #1447: capped resource node counts match populationForStreet().resourceNodeClasses (e.g. Fjarcke = 14).
+    const fjarcke = jellisac.streets.find(([tsid]) => tsid === 'GTJ12E6VSFQ1V4E');
+    assert.deepEqual(fjarcke, ['GTJ12E6VSFQ1V4E', 14]);
+    // #1455: Gentle Island / Bag Vendor excluded from finder.json.
+    assert.equal(catalog.things.some((t) => t.id === 'vendor_bags'), false);
     assert.equal(jellisac.gives[0]?.id, 'jellisac_clump');
     assert.ok(catalog.items.jellisac_clump?.sources?.includes('jellisac'));
     assert.equal(catalog.items.jellisac_mound, undefined);
@@ -231,6 +236,10 @@ describe('Resource Finder catalog & pure rules', () => {
     for (const [k, v] of Object.entries(FINDER_TEXT)) {
       if (typeof v === 'string') assert.doesNotMatch(v, DASH, `dash in FINDER_TEXT.${k}`);
     }
+    assert.equal('readyTag' in FINDER_TEXT, false, '#1439: no misleading Ready tag');
+    const foot = FINDER_TEXT.footer('Otterlane');
+    assert.doesNotMatch(foot, DASH);
+    assert.match(foot, /online streets are shared/);
     assert.ok(TESTER_LAB_PROTOTYPES.some((p) => p.id === 'resource-finder'));
     const labSrc = readFileSync(join(pub, 'js/features/tester-lab-feature.js'), 'utf8');
     assert.match(labSrc, /data-tlab-finder-toggle/);

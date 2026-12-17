@@ -23,7 +23,7 @@ import {
 } from '../public/js/home-decor.js?v=6653e520';
 import { furniturePane } from '../public/js/ui/home-builder.js?v=27a3e565';
 import { layoutPack, stackMaxOf, takesNoSlot } from '../public/js/pack-slots.js?v=15dbf226';
-import { vendorBuy } from '../public/js/vendor.js?v=23405647';
+import { vendorBuy } from '../public/js/vendor.js?v=e8bd13cf';
 import { HOUSE_FURNISHINGS } from '../public/js/old-house-storage.js?v=1960a643';
 import { HIRES_ICONS } from '../public/js/icon-hires.js?v=20097cbb';
 import { buildCatalog, readInventory, staleOverrideNotes } from '../tools/catalog/build.mjs';

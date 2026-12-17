@@ -89,12 +89,12 @@ import {
   TOWER_MAX, TOWER_MAX_BYTES, TOWER_QUALITIES, TOWER_SHOT_WIDTH,
   aboutCounter, profilePagePath, profilePageVerb, avatarKeyOf, base64Bytes, homeKeyOf, homeSizes, imageBase64, pngBase64, shouldUpload, staleRefreshDue, stillTransform,
   towerKeyOf, towerShotDue,
-} from '../profiles.js?v=18014ef3';
-import { homeLayoutJson, homeLayoutKeyOf, HOME_LAYOUT_LIMITS } from '../home-layout.js?v=5dd07c3e';
-import { collectHomeLayout, homeFrameFor } from '../home-layout-scene.js?v=b08b5b37';
-import { renderHomeLocation } from '../home-shot-render.js?v=7c7f55b7';
+} from '../profiles.js?v=de7bfb6f';
+import { homeLayoutJson, homeLayoutKeyOf, HOME_LAYOUT_LIMITS } from '../home-layout.js?v=7d0729a9';
+import { collectHomeLayout, homeFrameFor } from '../home-layout-scene.js?v=f3701df9';
+import { renderHomeLocation } from '../home-shot-render.js?v=a264638e';
 import { withPublicView } from '../public-picture.js?v=1a0b03fa';
-import { openSitePage } from '../site-pages.js?v=9b3049cf';
+import { openSitePage } from '../site-pages.js?v=639cc988';
 
 export const PROFILES_FEATURE_ID = 'profiles';
 

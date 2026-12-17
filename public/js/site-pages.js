@@ -115,7 +115,9 @@ export function openSitePage(url, { name = '_blank', features, title = '', win =
   const base = pageBase(win);
   const href = url ? sitePageHref(url, { base, pageHref: win?.location?.href || base }) : '';
   if (viewer && (href || !url)) return viewer(href, { title });
-  const feats = features ?? (name === '_blank' ? 'noopener' : undefined);
+  const selfTarget = Boolean(name && name !== '_blank' && win?.name === name);
+  if (selfTarget) name = '_blank';
+  const feats = selfTarget ? 'noopener' : (features ?? (name === '_blank' ? 'noopener' : undefined));
   return (feats === undefined ? win?.open?.(url, name) : win?.open?.(url, name, feats)) || null;
 }
 

@@ -107,23 +107,25 @@ import {
   shouldPromptShopPrice,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=e9beaa88';
+} from '../group-hall-social.js?v=50e9ce9a';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=4342b1d6';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=0a2ec001';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=10ea8448';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=f5b2b1ec';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=5a72f2e2';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=4c3df4b7';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=4e18c336';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=7df3ea78';
 import { loadStreetData } from '../street-loader.js?v=058d1dc0';
 import { platformsScreen } from '../street-model.js?v=dd61bc83';
 import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=6b6d477e';
-import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=a53e6a11';
-import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=00fef1b8';
+import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=92ec0b58';
+import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=fe8d4f34';
 import { ARRANGE_TEXT, arrangeStorage, loadArrangePrefs } from '../home-arrange.js?v=761350db';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=721329e6';
-import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=848c307a';
+import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=a11d3db7';
 import { isHomePlaceTsid } from '../homes.js?v=2b1db9f5';
 import { isTesterLabTsid, isWeirdRoomTsid } from '../tester-lab.js?v=7a03cdbf';
+import { LIGHT_TEXT, isLampFurniture, lightPickerRows, lightStep, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, togglePieceLight } from '../home-lights.js?v=7237252b';
+import { createContextMenu } from '../ui/context-menu.js?v=fa5ba5ce';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
@@ -134,6 +136,15 @@ const CLASS_CABINET = 'group_hall_cabinet';
 const CLASS_BOX = 'group_hall_shop_box';
 const CLASS_MASCOT = 'group_hall_mascot';
 const CLASS_LIB_EXIT = 'group_hall_library_exit';
+/** #1442: interactive lamp target in Group Libraries & Group Halls (reading lamps, floor/table/wall/ceiling lamps). */
+const CLASS_HALL_LAMP = 'hall_lamp';
+const VERB_HALL_LAMP_TOGGLE = 'hall_lamp_toggle';
+const VERB_HALL_LAMP_BRIGHTNESS = 'hall_lamp_brightness';
+
+/** #1443: side-trips into the Tester Lab or Weird Room preserve hallReturnTo so returning to the hall keeps Back to world. */
+const preservesHallReturn = (tsid) => isTesterLabTsid(tsid) || isWeirdRoomTsid(tsid);
+/** Guard against onSceneEnter firing synchronously inside our own showLibrary/showRoom enterScene before streetTsid updates. */
+let enteringOwnScene = false;
 
 /**
  * Lane library408: the hall's rooms are the Hall Room (HALLCLUB_<job>) and the Library's reading room
@@ -415,10 +426,11 @@ export function hallPlaceLeft({ roomJob = null, barShown = false, tsid = '' } = 
 function leftHallPlace(engine) {
   const hadRoom = Boolean(room);
   closeCabinetStylePicker();
+  clearHallLampTargets(engine);
   room = null;
-  closeDecorate();
+  closeDecorate(engine);
   closeStorageWindow();
-  if (hallReturnTo?.entered && hereJob(engine?.streetTsid) !== hallReturnTo.job) hallReturnTo = null;
+  if (hallReturnTo?.entered && hereJob(engine?.streetTsid) !== hallReturnTo.job && !preservesHallReturn(engine?.streetTsid)) hallReturnTo = null;
   if (hadRoom) engine?.query?.('hallRoomLeft', engine);
   renderBar(engine);
   publish(engine);
@@ -853,8 +865,9 @@ async function libraryFront(engine, job) {
 async function leaveLibrary(engine, { text = '' } = {}) {
   const job = room?.job || libraryJob(engine.streetTsid);
   const hadRoom = Boolean(room);
+  clearHallLampTargets(engine);
   room = null;
-  closeDecorate();
+  closeDecorate(engine);
   if (hadRoom) engine?.query?.('hallRoomLeft', engine);
   if (text) say(engine, text, 4200);
   const hall = HALL_STREET_JOBS[job];
@@ -897,23 +910,29 @@ function showLibrary(engine, { x = null, quiet = false } = {}) {
   const hall = HALL_STREET_JOBS[room.job];
   const built = hallRoomScene(engine, room.decor, { endDoors: false });
   const spawnX = Number.isFinite(x) ? Math.max(60, Math.min(built.width - 60, x)) : LIBRARY_ARRIVE_X;
-  engine.enterScene({
-    tsid: libraryTsid(room.job),
-    label: LIBRARY_TEXT.roomName(room.name),
-    hubName: hall.hubName,
-    width: built.width,
-    height: built.height,
-    background: built.background,
-    platforms: built.platforms,
-    walls: [],
-    spawn: { x: spawnX, y: built.groundY },
-    returnTo: { tsid: hall.lot, x: hall.lotOut.x, y: hall.lotOut.y },
-    keepWindows: quiet,
-    leaveFree: true,
-  });
+  enteringOwnScene = true;
+  try {
+    engine.enterScene({
+      tsid: libraryTsid(room.job),
+      label: LIBRARY_TEXT.roomName(room.name),
+      hubName: hall.hubName,
+      width: built.width,
+      height: built.height,
+      background: built.background,
+      platforms: built.platforms,
+      walls: [],
+      spawn: { x: spawnX, y: built.groundY },
+      returnTo: { tsid: hall.lot, x: hall.lotOut.x, y: hall.lotOut.y },
+      keepWindows: quiet,
+      leaveFree: true,
+    });
+  } finally {
+    enteringOwnScene = false;
+  }
   const spots = built.populate(engine);
   room.targets = { exit: spawnLibraryExit(engine, built.groundY) };
   room.pieces = spots?.pieces || [];
+  syncHallLampTargets(engine);
   room.syncDepth = wrapHallSyncDepth(spots?.syncDepth || null, room.pieces);
   // features/hall-library-feature.js: the bays' books and names, the windows' sky. Lane hallseats: the seats.
   engine.query?.('hallLibraryShown', { job: room.job, group: room.group, name: room.name, groundY: built.groundY, width: built.width, background: built.background }, engine);
@@ -941,23 +960,28 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
   // In by the door you came through, in front of it, as you come into a house (hallRoomSpawnX: the right
   // door's x less 80, the left door's plus 80, or beside the middle door).
   const spawnX = Number.isFinite(x) ? Math.max(60, Math.min(built.width - 60, x)) : hallRoomSpawnX(room.from, { doorX: built.doorX, leftDoorX: built.leftDoorX, width: built.width });
-  engine.enterScene({
-    tsid: hallRoomTsid(room.job),
-    label: HALL_TEXT.roomName(room.name),
-    hubName: hall.hubName,
-    width: built.width,
-    height: built.height,
-    background: built.background,
-    platforms: built.platforms,
-    walls: [],
-    spawn: { x: spawnX, y: built.groundY },
-    // Lane hallobby: the way back is the way in, the lot on the public street (screen space; a public
-    // street, so a trip out that fails falls back there, and a reload starts there as before, #1168).
-    returnTo: { tsid: hall.lot, x: hall.lotOut.x, y: hall.lotOut.y },
-    keepWindows: quiet,
-    // #1176: a room in the hall holds nobody; /home and teleports leave it.
-    leaveFree: true,
-  });
+  enteringOwnScene = true;
+  try {
+    engine.enterScene({
+      tsid: hallRoomTsid(room.job),
+      label: HALL_TEXT.roomName(room.name),
+      hubName: hall.hubName,
+      width: built.width,
+      height: built.height,
+      background: built.background,
+      platforms: built.platforms,
+      walls: [],
+      spawn: { x: spawnX, y: built.groundY },
+      // Lane hallobby: the way back is the way in, the lot on the public street (screen space; a public
+      // street, so a trip out that fails falls back there, and a reload starts there as before, #1168).
+      returnTo: { tsid: hall.lot, x: hall.lotOut.x, y: hall.lotOut.y },
+      keepWindows: quiet,
+      // #1176: a room in the hall holds nobody; /home and teleports leave it.
+      leaveFree: true,
+    });
+  } finally {
+    enteringOwnScene = false;
+  }
   const spots = built.populate(engine);
   // Lane hallobby: the room's three doors, one verb each. The right is a house's door on the right end
   // wall, out to the hall street; the left, the same door mirrored onto the left end wall (homes-feature
@@ -970,6 +994,7 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
     cabinet: spawnCabinet(engine, built.groundY),
   };
   room.pieces = spots?.pieces || [];
+  syncHallLampTargets(engine);
   // Stage 3 (features/hall-extras-feature.js): the group's vault, and its crest on the Hall Banners (#1129).
   // Lane hallseats: features/seats-feature.js puts Sit on the room's seats from these pieces, for everyone
   // in the room (its name for their subtitle), and holds them while the Decorate window is open.
@@ -1094,8 +1119,9 @@ async function leaveRoom(engine, { toLot = false, text = '' } = {}) {
   const known = room?.front || null;
   const hadRoom = Boolean(room);
   closeCabinetStylePicker();
+  clearHallLampTargets(engine);
   room = null;
-  closeDecorate();
+  closeDecorate(engine);
   closeStorageWindow();
   if (hadRoom) engine?.query?.('hallRoomLeft', engine);
   if (text) say(engine, text, 4200);
@@ -1116,8 +1142,9 @@ function toLot(engine) {
   if (!HALL_STREET_JOBS[job]) return false;
   const hadRoom = Boolean(room);
   closeCabinetStylePicker();
+  clearHallLampTargets(engine);
   room = null;
-  closeDecorate();
+  closeDecorate(engine);
   closeStorageWindow();
   if (hadRoom) engine?.query?.('hallRoomLeft', engine);
   last = `lot:${job}`;
@@ -1132,14 +1159,168 @@ function toMachineRoom(engine) {
   if (!HALL_STREET_JOBS[job]) return false;
   const hadRoom = Boolean(room);
   closeCabinetStylePicker();
+  clearHallLampTargets(engine);
   room = null;
-  closeDecorate();
+  closeDecorate(engine);
   closeStorageWindow();
   if (hadRoom) engine?.query?.('hallRoomLeft', engine);
   last = `machine:${job}`;
   publish(engine);
   engine.playSound?.('DOOR_OPEN');
   return engine.enter?.(machineRoomTsid(job), { spawnX: ARCH_RETURN.x, spawnY: ARCH_RETURN.y });
+}
+
+/* ------------------------------------------------------------------ */
+/* Interactive Hall & Library lamps (#1442)                           */
+/* ------------------------------------------------------------------ */
+
+let hallLampTargets = new Map();
+let hallLampEngine = null;
+let hallLampMenu = null;
+
+function clearHallLampTargets(engine = hallLampEngine) {
+  for (const entry of hallLampTargets.values()) {
+    if (entry.target) engine?.unregister?.(entry.target);
+    else if (entry.box && !entry.box.destroyed) entry.box.destroy({ children: true });
+  }
+  hallLampTargets = new Map();
+  hallLampMenu?.close?.();
+}
+
+function hallLampItem(uid) {
+  const id = Number(uid);
+  const fromDecor = (room?.decor?.placed || []).find((p) => Number(p?.id) === id && isLampFurniture(p));
+  if (fromDecor) return fromDecor;
+  const fromNorm = (room?.norm?.placed || []).find((p) => Number(p?.id) === id && isLampFurniture(p));
+  if (fromNorm) return fromNorm;
+  return hallLampTargets.get(id)?.item || null;
+}
+
+function canSwitchHallLamps() {
+  return Boolean(room?.decorate || room?.arrange || (room?.member && room?.raw?.placed && !room?.raw?.fresh));
+}
+
+function hallLampAnchor(engine, id) {
+  const entry = hallLampTargets.get(Number(id));
+  const item = entry?.item || hallLampItem(id);
+  const canvas = hallCanvas();
+  const rect = canvas?.getBoundingClientRect?.();
+  if (!item || !rect?.width || !engine?.entityLayer?.toGlobal || !engine?.PIXI?.Point) return null;
+  const { w, h } = furnitureSize(item.classTsid, item.upgradeId, item);
+  const top = item.slot === 'ceiling' ? 0 : -h;
+  const pt = engine.entityLayer.toGlobal(new engine.PIXI.Point(Number(item.x) || 0, (Number(item.y) || 0) + top + h / 2));
+  const k = rect.width / (engine.camera?.w || 960);
+  const cx = rect.left + pt.x * k;
+  const cy = rect.top + pt.y * k;
+  const sw = Math.max(24, w * k);
+  const sh = Math.max(24, h * k);
+  return { left: cx - sw / 2, right: cx + sw / 2, top: cy - sh / 2, bottom: cy + sh / 2, width: sw, height: sh };
+}
+
+function syncHallLampTargets(engine) {
+  hallLampEngine = engine || hallLampEngine;
+  clearHallLampTargets(engine);
+  if (!engine?.PIXI || !engine.entityLayer || !engine.register || !room || decorWin) return;
+  const { PIXI } = engine;
+  for (const entry of room.pieces || []) {
+    const item = entry?.item;
+    if (!item || !isLampFurniture(item) || item.classTsid === 'bag_furniture_sdb') continue;
+    const def = furnitureDef(item.classTsid);
+    if (!def) continue;
+    const { w, h } = furnitureSize(item.classTsid, item.upgradeId, item);
+    const box = new PIXI.Container();
+    box.x = Math.round(Number(item.x) || 0);
+    box.y = Math.round(Number(item.y) || 0);
+    box.zIndex = 12;
+    const top = item.slot === 'ceiling' ? 0 : -h;
+    const g = new PIXI.Graphics();
+    g.rect(-w / 2, top, w, h).fill({ color: 0xffffff, alpha: 0.001 });
+    box.addChild(g);
+    box._worldHitW = w;
+    box._worldHitH = h;
+    box.rimArt = () => (entry.box && !entry.box.destroyed ? entry.box.art || null : null);
+    engine.entityLayer.addChild(box);
+    const level = pieceLightLevel(item);
+    const target = engine.register({
+      featureId: GROUP_HALL_SOCIAL_FEATURE_ID,
+      classId: CLASS_HALL_LAMP,
+      label: pieceLabel(item, def.label),
+      subtitle: level > 0 ? `Lit (${lightStep(level).label})` : 'Off',
+      sprite: box,
+      state: { uid: item.id, itemClass: item.classTsid, job: room.job },
+    });
+    hallLampTargets.set(item.id, { target, box, item });
+  }
+}
+
+function toggleHallLamp(engine, id) {
+  if (!room || !hallLampItem(id)) return false;
+  if (!online(engine)) {
+    say(engine, HALL_TEXT.offline);
+    return false;
+  }
+  if (!canSwitchHallLamps()) {
+    say(engine, room.member ? HALL_TEXT.arrangeUnset : HALL_TEXT.decorateNot);
+    return false;
+  }
+  decorEdit(engine, (s) => {
+    const row = placedItem(s, id);
+    if (!row || !isLampFurniture(row)) return { ok: false };
+    const changed = togglePieceLight(row);
+    if (changed) engine.playSound?.('CLICK_SUCCESS', { volume: 0.4 });
+    return changed ? { ok: true } : { ok: false };
+  }, { lightOnly: true });
+  return true;
+}
+
+function openHallLampBrightness(engine, id) {
+  const item = hallLampItem(id);
+  if (!room || !item || typeof document === 'undefined') return false;
+  if (!online(engine)) {
+    say(engine, HALL_TEXT.offline);
+    return false;
+  }
+  if (!canSwitchHallLamps()) {
+    say(engine, room.member ? HALL_TEXT.arrangeUnset : HALL_TEXT.decorateNot);
+    return false;
+  }
+  hallLampMenu ||= createContextMenu({
+    doc: document,
+    host: document.getElementById('game-root') || document.body,
+    id: 'hall-lamp-menu',
+    className: 'world-ctx-menu',
+    setData: (k, v) => engine.setData?.(k, v),
+  });
+  const anchor = hallLampAnchor(engine, id);
+  const placed = room.decor?.placed || room.norm?.placed || [];
+  return hallLampMenu.open({
+    title: `${LIGHT_TEXT.pickerTitle}: ${pieceLabel(item, labelOf(item.classTsid))}`,
+    rows: lightPickerRows(item, placed),
+    ...(anchor ? { anchor } : { at: { x: Math.round((window?.innerWidth || 960) / 2), y: Math.round((window?.innerHeight || 600) / 2) } }),
+    owner: `hall-lamp:${item.id}`,
+    data: { hallLightPicker: String(item.id) },
+    onPick: (rowId) => {
+      if (rowId === 'room:off' || rowId === 'room:on') {
+        decorEdit(engine, (s) => {
+          const n = setRoomLights(s.placed, rowId === 'room:on');
+          if (n > 0) engine.playSound?.('CLICK_SUCCESS', { volume: 0.4 });
+          return n > 0 ? { ok: true } : { ok: false };
+        }, { lightOnly: true });
+        return true;
+      }
+      const level = pickedLevel(rowId);
+      if (level != null) {
+        decorEdit(engine, (s) => {
+          const row = placedItem(s, id);
+          if (!row || !isLampFurniture(row)) return { ok: false };
+          const changed = setPieceLight(row, level);
+          if (changed) engine.playSound?.('CLICK_SUCCESS', { volume: 0.4 });
+          return changed ? { ok: true } : { ok: false };
+        }, { lightOnly: true });
+      }
+      return true;
+    },
+  });
 }
 
 /* ------------------------------------------------------------------ */
@@ -1246,25 +1427,36 @@ function setHallHover(engine, id) {
   const fx = fixtureOf(id);
   const view = fx ? hallFixtureView(engine, fx) : hallPieceBox(id);
   const art = fx ? view : view?.art;
-  if (!view || view.destroyed || !art || !view.parent || !engine?.PIXI) return;
+  if (!view || view.destroyed || !art || art.destroyed || !view.parent || !engine?.PIXI) return;
   const { PIXI } = engine;
   const glow = new PIXI.Container();
-  for (const [ox, oy] of [[-2, 0], [2, 0], [0, -2], [0, 2], [-2, -2], [2, -2], [-2, 2], [2, 2]]) {
-    const s = new PIXI.Sprite(art.texture);
-    s.anchor.copyFrom(art.anchor);
-    s.scale.copyFrom(art.scale);
-    s.x = (fx ? 0 : art.x) + ox;
-    s.y = (fx ? 0 : art.y) + oy;
-    glow.addChild(s);
-  }
-  if (PIXI.ColorMatrixFilter) {
-    if (!hallGlowFilter) {
-      hallGlowFilter = new PIXI.ColorMatrixFilter();
-      hallGlowFilter.matrix = [0, 0, 0, 0, 1, 0, 0, 0, 0, 0.92, 0, 0, 0, 0, 0.62, 0, 0, 0, 1, 0];
+  if (art.texture && art.anchor && art.scale) {
+    for (const [ox, oy] of [[-2, 0], [2, 0], [0, -2], [0, 2], [-2, -2], [2, -2], [-2, 2], [2, 2]]) {
+      const s = new PIXI.Sprite(art.texture);
+      s.anchor.copyFrom(art.anchor);
+      s.scale.copyFrom(art.scale);
+      s.x = (fx ? 0 : art.x) + ox;
+      s.y = (fx ? 0 : art.y) + oy;
+      glow.addChild(s);
     }
-    glow.filters = [hallGlowFilter];
+    if (PIXI.ColorMatrixFilter) {
+      if (!hallGlowFilter) {
+        hallGlowFilter = new PIXI.ColorMatrixFilter();
+        hallGlowFilter.matrix = [0, 0, 0, 0, 1, 0, 0, 0, 0, 0.92, 0, 0, 0, 0, 0.62, 0, 0, 0, 1, 0];
+      }
+      glow.filters = [hallGlowFilter];
+    } else {
+      for (const s of glow.children) s.tint = 0xfff1b0;
+    }
   } else {
-    for (const s of glow.children) s.tint = 0xfff1b0;
+    const b = typeof art.getLocalBounds === 'function' ? art.getLocalBounds() : null;
+    if (!b || !(b.width > 0 && b.height > 0)) return;
+    const bx = Number.isFinite(b.x) ? b.x : (Number(b.minX) || 0);
+    const by = Number.isFinite(b.y) ? b.y : (Number(b.minY) || 0);
+    const g = new PIXI.Graphics();
+    g.roundRect((fx ? 0 : (art.x || 0)) + bx - 2, (fx ? 0 : (art.y || 0)) + by - 2, b.width + 4, b.height + 4, 4)
+      .stroke({ width: 3, color: 0xfff1b0, alpha: 0.95 });
+    glow.addChild(g);
   }
   glow.alpha = 0.95;
   glow.x = view.x;
@@ -1635,13 +1827,17 @@ function unbindHallDragRoot() {
   hallDragRootHandlers = null;
 }
 
-function closeDecorate() {
+function closeDecorate(engine = hallLampEngine, { reopen = false } = {}) {
+  const wasOpen = Boolean(decorWin);
   cancelHallDrag();
   clearHallHover();
   confirming = '';
   decorWin?.remove();
   decorWin = null;
   unbindArrangeKeys();
+  if (!reopen && wasOpen && room && engine && hallRoomJob(engine.streetTsid) === room.job) {
+    syncHallLampTargets(engine);
+  }
 }
 
 /**
@@ -1755,11 +1951,12 @@ function openDecorate(engine) {
     return false;
   }
   ensureCss();
-  closeDecorate();
+  closeDecorate(engine, { reopen: true });
   // The cabinet's window (or a shop dialog) closes: Decorate opened over it at the same spot (2026-12-09).
   closeStorageWindow();
   decorWin = el('div', { class: 'hall-deco', role: 'dialog', 'aria-label': HALL_TEXT.decorateTitle, 'data-hall-deco': '' });
   document.body.append(decorWin);
+  clearHallLampTargets(engine);
   bindHallDrag(engine);
   bindArrangeKeys(engine);
   renderDecorate(engine);
@@ -1804,7 +2001,7 @@ function renderDecorate(engine) {
     }
   }
   const x = el('button', { type: 'button', class: 'hall-x', 'aria-label': 'Close' }, '×');
-  x.addEventListener('click', closeDecorate);
+  x.addEventListener('click', () => closeDecorate(engine));
   nodes.push(x);
   // Lane nudgery2: undo, redo and the nudge line.
   nodes.push(arrangeRow(engine));
@@ -1922,8 +2119,8 @@ function rawDecor(d) {
   return d && typeof d === 'object' && !Array.isArray(d) ? JSON.parse(JSON.stringify(d)) : null;
 }
 
-async function decorEdit(engine, fn, { placed = '', lifted = '' } = {}) {
-  if (!room?.decorate && !room?.arrange) {
+async function decorEdit(engine, fn, { placed = '', lifted = '', lightOnly = false } = {}) {
+  if (!room?.decorate && !room?.arrange && !(lightOnly && room?.member)) {
     say(engine, HALL_TEXT.decorateNot);
     return false;
   }
@@ -2813,11 +3010,12 @@ export const groupHallSocialFeature = {
     const jobNow = hereJob(tsid);
     if (hallReturnTo) {
       if (jobNow === hallReturnTo.job) hallReturnTo.entered = true;
-      else if (hallReturnTo.entered) hallReturnTo = null;
+      else if (hallReturnTo.entered && !preservesHallReturn(tsid)) hallReturnTo = null;
     }
     if (!hallRoomJob(tsid)) {
+      clearHallLampTargets(engine);
       room = null;
-      closeDecorate();
+      closeDecorate(engine);
     }
     machineRoomStreet = machineRoomJob(tsid) ? (street || null) : null;
     clearMachineSignPlaque();
@@ -2847,18 +3045,20 @@ export const groupHallSocialFeature = {
   },
 
   onSceneEnter(engine) {
-    if (!mp(engine)) return;
-    const jobNow = hereJob(engine?.streetTsid);
+    if (!mp(engine) || enteringOwnScene) return;
+    const tsidNow = engine?.streetTsid;
+    const jobNow = hereJob(tsidNow);
     if (hallReturnTo) {
       if (jobNow === hallReturnTo.job) hallReturnTo.entered = true;
-      else if (hallReturnTo.entered) hallReturnTo = null;
+      else if (hallReturnTo.entered && !preservesHallReturn(tsidNow)) hallReturnTo = null;
     }
-    if (hallPlaceLeft({ roomJob: room?.job || null, barShown: Boolean(bar && !bar.hidden), tsid: engine?.streetTsid })) leftHallPlace(engine);
+    if (hallPlaceLeft({ roomJob: room?.job || null, barShown: Boolean(bar && !bar.hidden), tsid: tsidNow })) leftHallPlace(engine);
   },
 
   onStreetClear() {
     cancelHallDrag();
     clearHallHover();
+    clearHallLampTargets();
     clearMachineSignPlaque();
     machineRoomStreet = null;
     if (shop) shop.views = [];
@@ -2921,6 +3121,32 @@ export const groupHallSocialFeature = {
     if (target.classId === CLASS_LOT_DOOR) return [{ id: 'hall_room_lot', label: HALL_TEXT.leave, enabled: true, tooltip: HALL_TEXT.leaveTip(HALL_STREET_JOBS[target.state?.job || room?.job]?.lotName), durationMs: 0, primary: true }];
     if (target.classId === CLASS_MACHINE_DOOR) return [{ id: 'hall_room_machine', label: HALL_TEXT.machineVerb, enabled: true, tooltip: HALL_TEXT.machineTip, durationMs: 0, primary: true }];
     if (target.classId === CLASS_MASCOT) return [{ id: 'hall_mascot_wave', label: HALL_TEXT.mascotWave, enabled: true, tooltip: HALL_TEXT.mascotSub, durationMs: 0, primary: true }];
+    if (target.classId === CLASS_HALL_LAMP) {
+      const item = hallLampItem(target.state?.uid);
+      if (!item) return [];
+      const lit = pieceLightLevel(item) > 0;
+      const can = canSwitchHallLamps();
+      const reason = !on ? HALL_TEXT.offline : can ? '' : (room?.member ? HALL_TEXT.arrangeUnset : HALL_TEXT.decorateNot);
+      return [
+        {
+          id: VERB_HALL_LAMP_TOGGLE,
+          label: lit ? LIGHT_TEXT.turnOff : LIGHT_TEXT.turnOn,
+          tooltip: lit ? LIGHT_TEXT.turnOffTip : LIGHT_TEXT.turnOnTip,
+          enabled: on && can,
+          reason,
+          durationMs: 0,
+          primary: true,
+        },
+        {
+          id: VERB_HALL_LAMP_BRIGHTNESS,
+          label: LIGHT_TEXT.verb,
+          tooltip: LIGHT_TEXT.verbTip,
+          enabled: on && can,
+          reason,
+          durationMs: 0,
+        },
+      ];
+    }
     if (target.classId === CLASS_CABINET) {
       const ok = Boolean(room?.member);
       const verbs = [{ id: 'hall_cabinet_open', label: HALL_TEXT.openCabinet, enabled: ok && on, reason: ok ? (on ? '' : HALL_TEXT.offline) : HALL_TEXT.cabinetVisitor, tooltip: HALL_TEXT.cabinetSub(room?.name), durationMs: 0, primary: true }];
@@ -2962,6 +3188,10 @@ export const groupHallSocialFeature = {
     if (target.classId === CLASS_MACHINE_DOOR) {
       toMachineRoom(engine);
       return true;
+    }
+    if (target.classId === CLASS_HALL_LAMP) {
+      if (verbId === VERB_HALL_LAMP_BRIGHTNESS) return openHallLampBrightness(engine, target.state?.uid);
+      return toggleHallLamp(engine, target.state?.uid);
     }
     if (target.classId === CLASS_CABINET) {
       if (verbId === 'hall_cabinet_style') return openHallCabinetStyle(engine);
@@ -3370,6 +3600,9 @@ export function resetHallSocial() {
   unbindHallDragRoot();
   hallDragEngine = null;
   closeCabinetStylePicker();
+  clearHallLampTargets();
+  hallLampEngine = null;
+  hallLampMenu = null;
   closeDecorate();
   last = '';
   bound = null;

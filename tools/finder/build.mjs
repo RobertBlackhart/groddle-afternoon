@@ -11,8 +11,10 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { populationForStreet, setStreetEcologyCatalog } from '../../public/js/street-ecology.js?v=64ac674a';
-import { STORE_CATALOG } from '../../public/js/store-catalog.js?v=77427d57';
-import { vendorKinds } from '../../public/js/vendor-finder.js?v=4a20e1e5';
+import { STORE_CATALOG } from '../../public/js/store-catalog.js?v=0f856000';
+import { vendorKinds } from '../../public/js/vendor-finder.js?v=b8dc63c0';
+import { PUBLIC_HUBS, unlistedStreet } from '../../public/js/map-graph.js?v=6c2e7956';
+import { isPrivateStreet } from '../../public/js/private-streets.js?v=e0a38930';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const pub = join(root, 'public');
@@ -92,14 +94,15 @@ const addSpot = (id, tsid, n) => {
 
 // Walk all indexed public streets using the single canonical populationForStreet()
 for (const [tsid, meta] of Object.entries(streetIndex.streets || {})) {
-  if (meta?.unlisted) continue;
+  const hubId = String(meta?.hubId || '');
+  if (meta?.unlisted || !PUBLIC_HUBS.has(hubId) || unlistedStreet(tsid, hubId) || isPrivateStreet(tsid)) continue;
   const entry = ecology.streets?.[tsid];
   if (!entry) continue;
   const pop = populationForStreet(tsid, entry);
 
   for (const c of pop.rockClasses || []) addSpot(c, tsid, 1);
   for (const c of pop.treeClasses || []) addSpot(c, tsid, 1);
-  for (const [c, n] of Object.entries(pop.resourceCounts || {})) addSpot(c, tsid, n);
+  for (const c of pop.resourceNodeClasses || []) addSpot(c, tsid, 1);
   if (pop.piggies > 0) addSpot('npc_piggy', tsid, pop.piggies);
   if (pop.chickens > 0) addSpot('npc_chicken', tsid, pop.chickens);
   const butterflies = (pop.flyingButterflies || 0) + (pop.butterflies || 0);

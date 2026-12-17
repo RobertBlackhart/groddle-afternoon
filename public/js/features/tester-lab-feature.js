@@ -33,9 +33,13 @@ import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
 import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
 import { ownStaffPlaque } from '../staff-plaque.js?v=df0eb03e';
 import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=24c53c0b';
-import { finderFlagOn, setFinderFlag } from '../finder.js?v=d1c22a71';
-import { openFindMode } from './finder-feature.js?v=a06a7f22';
+import { finderFlagOn, setFinderFlag } from '../finder.js?v=3d067dca';
+import { openFindMode } from './finder-feature.js?v=9d1686eb';
 import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=e54d8c5c';
+import { hallStreetJob } from '../group-hall-street.js?v=caa8ff41';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=50e9ce9a';
+import { libraryJob } from '../group-hall-library.js?v=6b6d477e';
+import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=4342b1d6';
 import {
   TESTER_LAB_ARRIVE_SCREEN,
   TESTER_LAB_BOUNDS,
@@ -90,6 +94,7 @@ const DARK_SCALE = 4;
 const DARK = 'rgba(4, 7, 13, 0.91)';
 
 let returnTo = null;
+let directReturn = null;
 let weirdRoomFromLab = false;
 let labState = normalizeTesterLabState();
 let radio = normalizeRadio();
@@ -468,8 +473,11 @@ function renderHud(engine, now = Date.now()) {
   if (gravRemMs > 0) {
     setTextIfChanged(hud.gravBadge, `Low Gravity · ${Math.ceil(gravRemMs / 1000)}s`);
   }
+  const leaveTip = directReturn?.label
+    ? `Leave the lab and return to ${directReturn.label}.`
+    : TESTER_LAB_TEXT.leaveTip;
   setTextIfChanged(hud.leaveBtn, TESTER_LAB_TEXT.leave);
-  setTitleIfChanged(hud.leaveBtn, TESTER_LAB_TEXT.leaveTip);
+  setTitleIfChanged(hud.leaveBtn, leaveTip);
   if ('tlabReturnLab' in hud.leaveBtn.dataset) delete hud.leaveBtn.dataset.tlabReturnLab;
 }
 
@@ -1655,7 +1663,7 @@ function spawnLabProps(engine) {
   addStationHitbox(engine, {
     classId: DOOR_CLASS,
     label: TESTER_LAB_TEXT.door,
-    subtitle: TESTER_LAB_TEXT.doorSub,
+    subtitle: directReturn?.label ? `Return to ${directReturn.label}` : TESTER_LAB_TEXT.doorSub,
     wx: TESTER_LAB_DOOR.x,
     wy: TESTER_LAB_DOOR.y,
     w: TESTER_LAB_DOOR.w,
@@ -1979,9 +1987,54 @@ function clearViews(engine) {
 /* Coming & Going (+ Tier 4 Weird Door)                               */
 /* ------------------------------------------------------------------ */
 
+function captureDirectReturn(engine, homeCtx) {
+  const curTsid = String(engine?.streetTsid || '');
+  const curLabel = String(engine?.street?.label || '').slice(0, 80);
+  const clubJob = hallClubJob(curTsid);
+  if (clubJob) {
+    return { kind: 'hall_room', job: clubJob, label: curLabel || 'Group Hall' };
+  }
+  const libJob = libraryJob(curTsid);
+  if (libJob) {
+    return { kind: 'hall_library', job: libJob, label: curLabel || 'Group Hall Library' };
+  }
+  const hallStJob = hallStreetJob(curTsid);
+  const machJob = machineRoomJob(curTsid);
+  if (hallStJob || machJob) {
+    return {
+      kind: 'street',
+      tsid: curTsid,
+      label: curLabel || (machJob ? 'Community Machine Room' : 'Group Hall'),
+      x: Math.round(engine.player?.x || 0),
+      y: Math.round(engine.player?.y || 0),
+    };
+  }
+  if (homeCtx?.inHome && homeCtx.owned !== false) {
+    const place = String(homeCtx.place || '').toLowerCase();
+    const rawRoom = String(homeCtx.room || 'street').toLowerCase();
+    const room = place === 'apartment' || rawRoom === 'apartment' || curTsid === 'RH_HOME_APT'
+      ? 'apartment'
+      : place === 'treehouse' || rawRoom === 'treehouse' || curTsid === 'RH_HOME_TREE'
+        ? 'treehouse'
+        : place === 'house' || rawRoom === 'interior' || rawRoom === 'house' || curTsid === 'RH_HOME_INT'
+          ? 'interior'
+          : rawRoom || 'street';
+    const fallbackLabel = room === 'apartment'
+      ? 'Your Apartment'
+      : room === 'treehouse'
+        ? 'Your Treehouse'
+        : room === 'interior'
+          ? 'Your House'
+          : 'Your Home Street';
+    return { kind: 'home', room, label: curLabel || fallbackLabel };
+  }
+  return null;
+}
+
 function keepWayBack(engine) {
   if (here(engine) || isWeirdRoomTsid(engine?.streetTsid)) return;
   const homeCtx = engine.homeContext?.();
+  directReturn = captureDirectReturn(engine, homeCtx);
   const upstream = engine.query?.('placeReturnTo', engine)
     || (homeCtx?.inHome ? (homeCtx.returnLocation?.tsid ? homeCtx.returnLocation : homeCtx.wayOut) : null)
     || (engine.inScene?.() && engine.sceneReturnTo?.tsid ? engine.sceneReturnTo : null);
@@ -2062,20 +2115,58 @@ export async function returnFromWeirdRoom(engine) {
   return enterTesterLab(engine);
 }
 
-export async function leaveTesterLab(engine) {
+export async function leaveTesterLab(engine, { direct: useDirect = true } = {}) {
   if (!engine || leaving) return false;
   const wasHere = here(engine) || inWeirdRoom(engine);
   leaving = true;
   weirdRoomFromLab = false;
   clearLowGravity();
   closeModal();
+  const direct = directReturn;
+  directReturn = null;
   try {
     const back = returnTo || INTERROGATION_FALLBACK;
     if (engine.instanceHold === HOLD) engine.instanceHold = null;
     engine.playSound?.('DOOR_OPEN', { volume: 0.45 });
     engine.save?.();
+    if (!wasHere) {
+      note(engine, `left:${back.tsid}`);
+      return true;
+    }
+    if (useDirect && direct) {
+      let ok = false;
+      if (direct.kind === 'hall_room') {
+        const res = await engine.query?.('hallRoomEnter', direct.job, engine);
+        ok = Boolean(res) && res !== false && res?.ok !== false;
+        if (ok) note(engine, `left:hall_room:${direct.job}`);
+      } else if (direct.kind === 'hall_library') {
+        const res = await engine.query?.('hallLibraryEnter', direct.job, engine);
+        ok = Boolean(res) && res !== false && res?.ok !== false;
+        if (ok) note(engine, `left:hall_library:${direct.job}`);
+      } else if (direct.kind === 'street' && direct.tsid) {
+        const spot = Number.isFinite(direct.x) && Number.isFinite(direct.y) && direct.x !== null
+          ? { spawnX: direct.x, spawnY: direct.y }
+          : {};
+        const arrived = await engine.enter(direct.tsid, { ...spot, bypassFeatureGates: true, teleport: true });
+        ok = arrived !== false;
+        if (ok) note(engine, `left:${direct.tsid}`);
+      } else if (direct.kind === 'home') {
+        let res = null;
+        if (direct.room === 'apartment') {
+          res = await engine.query?.('apartmentShortcutGo', engine);
+        } else if (direct.room === 'treehouse') {
+          res = await engine.query?.('treehouseShortcutGo', engine);
+        } else if (direct.room === 'interior') {
+          res = await engine.homeTravel?.('teleport-inside');
+        } else {
+          res = await engine.homeTravel?.('teleport');
+        }
+        ok = Boolean(res) && res !== false && res?.ok !== false;
+        if (ok) note(engine, `left:home:${direct.room}`);
+      }
+      if (ok) return true;
+    }
     note(engine, `left:${back.tsid}`);
-    if (!wasHere) return true;
     const spot = Number.isFinite(back.x) && Number.isFinite(back.y) && back.x !== null
       ? { spawnX: back.x, spawnY: back.y }
       : {};
@@ -2197,6 +2288,7 @@ export const testerLabFeature = {
         y: Math.round(Number(back.y) || 0),
       }
       : null;
+    directReturn = null;
     syncEngineState(engine);
   },
 
@@ -2239,7 +2331,10 @@ export const testerLabFeature = {
     } else {
       closeModal();
       clearLowGravity();
-      if (!isWeirdRoomTsid(street?.tsid)) weirdRoomFromLab = false;
+      if (!isWeirdRoomTsid(street?.tsid)) {
+        weirdRoomFromLab = false;
+        directReturn = null;
+      }
       if (engine.instanceHold === HOLD) engine.instanceHold = null;
     }
     renderHud(engine);
@@ -2250,6 +2345,7 @@ export const testerLabFeature = {
     closeModal();
     clearLowGravity();
     weirdRoomFromLab = false;
+    directReturn = null;
     if (engine.instanceHold === HOLD) engine.instanceHold = null;
     renderHud(engine);
     publish(engine);
@@ -2324,8 +2420,18 @@ export const testerLabFeature = {
 
   verbsFor(target) {
     switch (target?.classId) {
-      case DOOR_CLASS:
-        return [{ id: 'leave', label: 'Return to Ur', primary: true, sort: 50, enabled: true, tooltip: TESTER_LAB_TEXT.leaveTip, durationMs: 0 }];
+      case DOOR_CLASS: {
+        const dest = directReturn?.label || '';
+        return [{
+          id: 'leave',
+          label: dest ? `Return to ${dest}` : 'Return to Ur',
+          primary: true,
+          sort: 50,
+          enabled: true,
+          tooltip: dest ? `Leave the lab and return to ${dest}.` : TESTER_LAB_TEXT.leaveTip,
+          durationMs: 0,
+        }];
+      }
       case TELEPORTER_CLASS:
         return [{ id: 'open', label: 'Open Teleporter', primary: true, enabled: true, tooltip: TESTER_LAB_TEXT.teleporterSub, durationMs: 0 }];
       case WORKBENCH_CLASS:
@@ -2397,7 +2503,7 @@ export const testerLabFeature = {
       tsid: back.tsid,
       label: back.label || back.tsid,
       hubName: back.hubName || '',
-      go: () => leaveTesterLab(engine),
+      go: () => leaveTesterLab(engine, { direct: false }),
     };
   },
 
@@ -2482,11 +2588,12 @@ export const testerLabFeature = {
 
   /** QA / tests. */
   _state() {
-    return { labState, returnTo, weirdRoomFromLab, buttonCount, lowGravityUntil, radio, last };
+    return { labState, returnTo, directReturn, weirdRoomFromLab, buttonCount, lowGravityUntil, radio, last };
   },
   _reset() {
     labState = normalizeTesterLabState();
     returnTo = null;
+    directReturn = null;
     weirdRoomFromLab = false;
     radio = normalizeRadio();
     radioRecvAt = 0;

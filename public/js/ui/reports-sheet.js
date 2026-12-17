@@ -125,8 +125,8 @@ import { createReactionUI } from './reaction-strip.js?v=4653a6c3';
 import { parseReportReactionKey, reactorOf, reportReactionKey, reportReactions } from '../report-reactions.js?v=4aeb3c54';
 import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, filesOf, refusalWords as pictureRefusal, roomFor, takeForRoom } from '../report-pictures.js?v=3edf8b53';
 import { focusBack } from './focus-return.js?v=da190597';
-import { appendLinkedText, bindChatLinks } from '../chat-links.js?v=58b6edd3';
-import { lightboxLink } from './picture-lightbox.js?v=3b19678e';
+import { appendLinkedText, bindChatLinks } from '../chat-links.js?v=a7c63fae';
+import { lightboxLink } from './picture-lightbox.js?v=1e22ed83';
 import { MARK_TEXT, bakeMarks, createMarkBook } from './picture-marks.js?v=a1313f94';
 import { REPORT_MENU_TEXT, bindReportRowMenu, copyText, reportLink } from './report-row-menu.js?v=38098d3d';
 
