@@ -34,7 +34,7 @@ import {
 } from '../public/js/realtime-client.js?v=9d06ea00';
 import { createMinnAccount } from '../public/js/minn-account.js?v=da5d5dd0';
 import { emoteCommand, lookOf, poseOf, realtimeFeature, sharedStreet, statusText } from '../public/js/features/realtime-feature.js?v=775d124c';
-import { FEATURES } from '../public/js/features/index.js?v=bc835570';
+import { FEATURES } from '../public/js/features/index.js?v=c50e2126';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

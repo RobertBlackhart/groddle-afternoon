@@ -19,9 +19,9 @@
  *    takes spare pieces only and gives nothing back (js/artifacts.js
  *    spareArtifactPieces).
  *
- * Rocks come only from Feat rewards in the original (see js/artifacts.js),
- * which the remake does not hand out yet: the register row after G122 tracks
- * that. Until then a player meets this system through QA routes only.
+ * Rocks come from Feat rewards: solo Feats award Small Petrified Rocks (weekly
+ * repeatable), and shared daily multiplayer Feats award Large (places 1-13),
+ * Medium (places 14-26), and Small Petrified Rocks (feats.go / feats-mp.js).
  *
  * QA: ?autostart=1&fresh=1&resetgame=1&questoffer=off&artifactdemo=rocks
  *     puts one rock of each size and a Pick in the pack;
@@ -75,7 +75,7 @@ import {
   rollCrack,
   spareArtifactPieces,
   stackMaxFor,
-} from '../artifacts.js?v=768367d3';
+} from '../artifacts.js?v=5f83eaa3';
 
 export const ARTIFACTS_FEATURE_ID = 'artifacts';
 const WATCH_MS = 250;

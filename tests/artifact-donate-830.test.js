@@ -17,8 +17,8 @@
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { MUSEUM_COPY, spareArtifactPieces } from '../public/js/artifacts.js?v=768367d3';
-import { artifactsFeature } from '../public/js/features/artifacts-feature.js?v=a9bd7496';
+import { MUSEUM_COPY, spareArtifactPieces } from '../public/js/artifacts.js?v=5f83eaa3';
+import { artifactsFeature } from '../public/js/features/artifacts-feature.js?v=b0d8fbc3';
 import { createToolConditionState } from '../public/js/tools.js?v=a93cc3f0';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
@@ -96,9 +96,12 @@ describe('#830: the pack verb', () => {
     assert.match(last.reason, /Chicken-Shaped Brick/);
   });
 
-  it('is not on beads, rocks or finished artifacts', () => {
+  it('is not on beads or rocks, and is enabled on finished whole artifacts (#1460)', () => {
     const { engine } = makeEngine({ artifact_necklace_onyx_piece: 5, petrified_rock_small: 1, [BRICK]: 1 });
-    for (const id of ['artifact_necklace_onyx_piece', 'petrified_rock_small', BRICK]) assert.equal(donateVerb(engine, id), undefined, id);
+    for (const id of ['artifact_necklace_onyx_piece', 'petrified_rock_small']) assert.equal(donateVerb(engine, id), undefined, id);
+    const whole = donateVerb(engine, BRICK);
+    assert.equal(whole?.id, 'donate:1');
+    assert.equal(whole?.enabled, true);
   });
 
   it('donating removes only spares and gives nothing back', () => {

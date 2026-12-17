@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 import { LARGE_PLACES, ROCK_LARGE, ROCK_MEDIUM, TOP_PLACES } from '../public/js/feats-mp.js?v=af539f2d';
 import { featTable } from '../tools/build-realtime-feats.mjs';
-import { CRACK_STEPS } from '../public/js/artifacts.js?v=768367d3';
+import { CRACK_STEPS } from '../public/js/artifacts.js?v=5f83eaa3';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS');
@@ -35,10 +35,11 @@ describe('Petrified Rocks for the top contributors', () => {
     assert.equal(t.reward.medium, ROCK_MEDIUM);
   });
 
-  it('a Large rock can crack into a Medium one (2%), as the source', () => {
-    const step = CRACK_STEPS.petrified_rock_large.find((s) => s.items);
-    assert.equal(step.chance, 0.02);
-    assert.deepEqual(step.items, [['petrified_rock_small', 1], ['petrified_rock_medium', 1]]);
+  it('a Large rock can crack into a Small (5%) or Small + Medium (2%) rock', () => {
+    const step5 = CRACK_STEPS.petrified_rock_large.find((s) => s.items && s.chance === 0.05);
+    assert.deepEqual(step5?.items, [['petrified_rock_small', 1]]);
+    const step2 = CRACK_STEPS.petrified_rock_large.find((s) => s.items && s.chance === 0.02);
+    assert.deepEqual(step2?.items, [['petrified_rock_small', 1], ['petrified_rock_medium', 1]]);
   });
 
   it('the inventory judges both rocks multiplayer (solo Feats give Small rocks only)', () => {

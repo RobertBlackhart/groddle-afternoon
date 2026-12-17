@@ -283,8 +283,9 @@ export const CRACK_STEPS = Object.freeze({
     { table: 'artifact_pieces', chance: 0.2 },
     { table: 'gem_equal_chance' },
     { table: 'petrified_rock_large_currants' },
-    // runDropTable("petrified_rock_small"): no such drop table in catalog_drop_tables.js.
-    { tableMissing: 'petrified_rock_small', chance: 0.05 },
+    // petrified_rock_large.js:225/238 intended a 5% Small Petrified Rock drop, but called
+    // runDropTable("petrified_rock_small") on a table that never existed; grant the rock directly.
+    { items: [['petrified_rock_small', 1]], chance: 0.05 },
     { items: [['petrified_rock_small', 1], ['petrified_rock_medium', 1]], chance: 0.02 },
   ],
 });

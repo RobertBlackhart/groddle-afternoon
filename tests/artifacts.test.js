@@ -29,9 +29,9 @@ import {
   pieceOdds,
   rollCrack,
   stackMaxFor,
-} from '../public/js/artifacts.js?v=768367d3';
-import { artifactsFeature, finishCrack } from '../public/js/features/artifacts-feature.js?v=a9bd7496';
-import { FEATURES } from '../public/js/features/index.js?v=bc835570';
+} from '../public/js/artifacts.js?v=5f83eaa3';
+import { artifactsFeature, finishCrack } from '../public/js/features/artifacts-feature.js?v=b0d8fbc3';
+import { FEATURES } from '../public/js/features/index.js?v=c50e2126';
 import { DROP_ITEMS, DROP_TABLES, rollDropTable } from '../public/js/drop-tables.js?v=593979c4';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=222eac99';
 import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=a93cc3f0';
@@ -269,11 +269,15 @@ describe('petrified rocks (petrified_rock_base crack, onCrack)', () => {
     for (const size of ['small', 'medium', 'large']) {
       const src = readFileSync(join(GSJS, `items/petrified_rock_${size}.js`), 'utf8');
       const body = src.slice(src.indexOf('function onCrack'), src.indexOf('if (results.length)', src.indexOf('function onCrack')));
-      const calls = [...body.matchAll(/runDropTable\("([a-z_]+)"/g)].map((m) => m[1]);
-      const steps = CRACK_STEPS[`petrified_rock_${size}`].map((s) => s.table || s.tableMissing).filter(Boolean);
+      // petrified_rock_large.js:238 called runDropTable("petrified_rock_small") on a nonexistent table
+      // where the comment (:225) specifies a 5% Small Petrified Rock item grant; we grant the item directly.
+      const calls = [...body.matchAll(/runDropTable\("([a-z_]+)"/g)].map((m) => m[1]).filter((t) => t !== 'petrified_rock_small');
+      const steps = CRACK_STEPS[`petrified_rock_${size}`].map((s) => s.table).filter(Boolean);
       assert.deepEqual(steps, calls, size);
     }
-    assert.ok(!DROP_TABLES.petrified_rock_small, 'the large rock asks for a table that does not exist');
+    assert.ok(!DROP_TABLES.petrified_rock_small, 'GSJS never defined a petrified_rock_small drop table');
+    const bonus5 = CRACK_STEPS.petrified_rock_large.find((s) => s.chance === 0.05);
+    assert.deepEqual(bonus5?.items, [['petrified_rock_small', 1]]);
   });
 
   it('accepts the ten valid_tools, needs a working one', { skip: !hasGsjs }, () => {
@@ -297,12 +301,12 @@ describe('petrified rocks (petrified_rock_base crack, onCrack)', () => {
     assert.equal(crackStartMessage('petrified_rock_medium'), 'You cracked a Medium Petrified Rock.');
   });
 
-  it('the large rock\'s 5% call on a missing table loses the message, the 2% grants two rocks', () => {
+  it('the large rock\'s 5% grants a small rock without losing the message, and the 2% grants two rocks', () => {
     const rng = () => 0.01; // every chance hits
     const out = rollCrack('petrified_rock_large', { rng, rollTable: (id, g) => rollDropTable(id, g), meta: (id) => DROP_ITEMS[id] });
-    assert.equal(out.messageLost, true);
-    assert.equal(crackMessage(out.lines, out.messageLost), '');
-    assert.deepEqual(out.items.slice(-2), [['petrified_rock_small', 1], ['petrified_rock_medium', 1]]);
+    assert.equal(out.messageLost, false);
+    assert.match(crackMessage(out.lines, out.messageLost), /1 Small Petrified Rock.*1 Small Petrified Rock, and 1 Medium Petrified Rock!$/);
+    assert.deepEqual(out.items.slice(-3), [['petrified_rock_small', 1], ['petrified_rock_small', 1], ['petrified_rock_medium', 1]]);
     assert.equal(out.items.filter(([id]) => /_piece\d$/.test(id)).length, 4, 'three pieces and the 20% fourth');
   });
 
