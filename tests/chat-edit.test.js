@@ -301,3 +301,12 @@ describe('website /chat/ pure edit rules (groddle-afternoon-site community/chat-
     assert.ok(viewerIds.includes('revisions'));
   });
 });
+
+describe('capture-phase dock submit handlers ignore nested inline edit forms', () => {
+  it('player-im-feature and groups-feature only intercept #local-chat-form, never .line-edit-form', () => {
+    const imSrc = readFileSync(join(root, 'public/js/features/player-im-feature.js'), 'utf8');
+    const grpSrc = readFileSync(join(root, 'public/js/features/groups-feature.js'), 'utf8');
+    assert.match(imSrc, /dock\?\.addEventListener\('submit', \(e\) => \{\s*if \(e\?\.target && e\.target !== dock && \(form \? e\.target !== form : e\.target\.id !== 'local-chat-form'\)\) return;/);
+    assert.match(grpSrc, /function onSubmit\(e\) \{\s*\/\/ Only intercept[^\n]*\n\s*if \(e\?\.target && e\.target !== dock && \(form \? e\.target !== form : e\.target\.id !== 'local-chat-form'\)\) return;/);
+  });
+});

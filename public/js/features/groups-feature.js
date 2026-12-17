@@ -707,6 +707,8 @@ function createSession(engine, client) {
   }
 
   function onSubmit(e) {
+    // Only intercept the drawer's main compose form, never nested forms (e.g. inline message edit forms).
+    if (e?.target && e.target !== dock && (form ? e.target !== form : e.target.id !== 'local-chat-form')) return;
     if (!input) return;
     front();
     const text = String(input.value || '');

@@ -523,10 +523,12 @@ function createSession(engine, client) {
   }
 
   // A line typed in a conversation goes to that player (before the game's own submit handler;
-  // slash commands stay the game's).
+  // slash commands stay the game's). Ignore nested forms inside the dock (e.g. inline message edit forms).
   const dock = document.getElementById?.('local-chat-dock');
+  const form = document.getElementById?.('local-chat-form');
   const input = document.getElementById?.('local-chat-input');
   dock?.addEventListener('submit', (e) => {
+    if (e?.target && e.target !== dock && (form ? e.target !== form : e.target.id !== 'local-chat-form')) return;
     const id = imPeer(social?.showing);
     if (!id || !input) return;
     const text = String(input.value || '');
