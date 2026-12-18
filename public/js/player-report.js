@@ -42,7 +42,9 @@ export const PLAYER_REPORT_TEXT = Object.freeze({
   categoryLabel: 'Reason',
   alsoBlock: (name) => `Also block ${name} (hides their chat and stops IMs)`,
   hint: 'The administrators get the public chat you could see in the last 30 minutes (street chat, Global, Live Help, Trade and party lines), never your IMs. It shows in your Reports.',
-  hintIm: 'The administrators get the last 30 messages from this IM conversation (including recent edits) so they can review your report. Other IM conversations stay private.',
+  // Austin 2026-12-18: reporting grants the administrators the review of every IM with this player (the
+  // site sends the whole conversation, ChatHistory::imReportSnapshot), and the privacy policy says so.
+  hintIm: (name) => `Reporting ${name} lets the administrators read your whole IM conversation with them (edits included), so they can see what happened. Your other IM conversations stay private.`,
   hintGroup: 'The administrators get the last 30 messages from this group chat (including recent edits) so they can review your report.',
   urgentHelp: 'This alerts an administrator right away. If someone is in immediate physical danger, call local emergency services (911). Free 24/7 help: 988 (Suicide & Crisis Lifeline) or 1-800-422-4453 (Childhelp National Child Abuse Hotline).',
   send: 'Send report',
@@ -72,7 +74,7 @@ export function playerReportView({ player, source = 'public', groupId = 0, send,
     alsoBlockLabel: PLAYER_REPORT_TEXT.alsoBlock(name),
     alsoBlockDefault: src === 'im',
     urgentHelp: PLAYER_REPORT_TEXT.urgentHelp,
-    hint: src === 'im' ? PLAYER_REPORT_TEXT.hintIm : src === 'group' ? PLAYER_REPORT_TEXT.hintGroup : PLAYER_REPORT_TEXT.hint,
+    hint: src === 'im' ? PLAYER_REPORT_TEXT.hintIm(name) : src === 'group' ? PLAYER_REPORT_TEXT.hintGroup : PLAYER_REPORT_TEXT.hint,
     send: PLAYER_REPORT_TEXT.send,
     maxWhy: PLAYER_REPORT_NOTE_MAX,
     onSend: async (note, extra = null) => {

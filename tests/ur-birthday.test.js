@@ -23,7 +23,7 @@ import {
   whenMs,
 } from '../public/js/ur-birthday.js?v=303f2efd';
 import { BUTLER_HINTS, butlerBirthday, createButlerState, normalizeButlerState, pickHint } from '../public/js/butler.js?v=2ed787f6';
-import { normalizeList } from '../public/js/buddies.js?v=d9b145be';
+import { normalizeList } from '../public/js/buddies.js?v=cb26ad03';
 import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=87021529';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 

@@ -97,7 +97,7 @@ describe('#1345 hall-extras DOM mounting and ID card plates', () => {
 
     const { setHallDemo } = await import('../public/js/hall-demo.js?v=b0edb268');
     const { setHallExtras } = await import('../public/js/hall-extras.js?v=8f2c68c2');
-    const { openGroupWindow } = await import('../public/js/features/hall-extras-feature.js?v=a170930c');
+    const { openGroupWindow } = await import('../public/js/features/hall-extras-feature.js?v=0ae49c20');
 
     setHallDemo('?halldemo=bank');
     setHallExtras(true);

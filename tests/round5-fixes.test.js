@@ -36,7 +36,7 @@ import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-ob
 import { indoorReason } from '../public/js/indoors.js?v=e4b274ba';
 import { GAME_HOUR_MS } from '../public/js/game-day.js?v=81cf01a3';
 import { snowRegionKey, snowSpellAt } from '../public/js/snow-spells.js?v=d1de1c7b';
-import { snowFalls, snowForTests, snowHubFor } from '../public/js/features/seasons-feature.js?v=b34cf33d';
+import { snowFalls, snowForTests, snowHubFor } from '../public/js/features/seasons-feature.js?v=3c3090a1';
 import { homePlaceAt } from '../public/js/sky-clock.js?v=f3bea57b';
 
 import { TREE_BADGE, TREE_BADGE_COUNTER } from '../public/js/glitchmas-tree.js?v=0a6aa8f9';

@@ -125,7 +125,7 @@ import { WHOS_HERE_TEXT, streetOthers, whosHereView } from '../whos-here.js?v=82
 import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deleteConfirmRows } from '../chat-delete.js?v=6263fc0c';
 import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=53c272d3';
 import { htmlToText } from '../html-text.js?v=6bbf4d1f';
-import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=d9b145be';
+import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=cb26ad03';
 
 export const SOCIAL_STORE_KEY = 'groddle-social-drawer';
 /** #1361 Option A: optional Focus follows mouse (Chat <-> Game) device preference, off by default. */
