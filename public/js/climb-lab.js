@@ -64,10 +64,12 @@ export const CLIMB_TUNING = Object.freeze({
     roped: true,
     needs: Object.freeze(['climb_rope']),
     pitonsUsed: true,        // one Piton a fixed anchor when the pack has any (never required)
-    setupMs: 4000,           // "Rope up" at the foot of the wall
-    climbSpeed: 1.6,         // up and down the face
-    pitch: 220,              // rope between anchors (px along the wall)
-    clipMs: 900,             // fixing the next anchor
+    // Paced (Austin 2026-12-17, "it runs too slow"): the novice climbed at a quarter of walking speed for
+    // about two minutes; these put a whole climb near a minute, with rest stops on the ledges.
+    setupMs: 2500,           // "Rope up" at the foot of the wall
+    climbSpeed: 2.6,         // up and down the face
+    pitch: 300,              // rope between anchors (px along the wall)
+    clipMs: 500,             // fixing the next anchor
     ropeSlack: 30,           // a fall drops this far past taut
     swingRope: 150,          // the push-off's least rope (the pendulum's length)
     stamina: false,
@@ -76,10 +78,10 @@ export const CLIMB_TUNING = Object.freeze({
     roped: true,
     needs: Object.freeze(['climb_rope']),
     pitonsUsed: true,
-    setupMs: 1800,
-    climbSpeed: 2.4,
-    pitch: 440,
-    clipMs: 450,
+    setupMs: 1200,
+    climbSpeed: 3.2,
+    pitch: 520,
+    clipMs: 300,
     ropeSlack: 45,
     swingRope: 190,
     stamina: false,
@@ -119,8 +121,8 @@ export const CLIMB_TUNING = Object.freeze({
     letGoMs: 280,            // Left held this long lets go of the wall
     // The free-climb look: hold to hold, hand over hand.
     holdSpacing: 54,
-    moveMs: 230,             // one reach-and-pull
-    settleMs: 120,           // the settle at each hold
+    moveMs: 180,             // one reach-and-pull
+    settleMs: 90,            // the settle at each hold
     lungeReach: 160,         // a jump reaches a hold this far up the wall (a dyno: it rises at the street's
                              // gravity and catches the hold at the top of the rise, 0.3 s to 0.5 s)
     freeInset: 34,           // a free climber is on the face, this far into the rock from its edge
@@ -359,6 +361,31 @@ export function holdsOf(profile, { spacing = 54, roped = false, overhangNeedsRop
   return out;
 }
 
+/**
+ * PURE: the rest stop at s, or null: a ledge of the wall (where a climber rests and an unroped fall is
+ * caught, stepFall's ctx.restStop), at its middle, named by the profile spot on it ("ledge 2").
+ */
+export function restStopAt(profile, s) {
+  const seg = segmentAt(profile, s);
+  if (!seg || seg.kind !== 'ledge') return null;
+  const mid = pointAt(profile, seg.s0 + seg.len / 2);
+  let name = '';
+  for (const [n, at] of Object.entries(profile.spots || {})) {
+    if (at >= seg.s0 - 0.5 && at <= seg.s0 + seg.len + 0.5) name = n;
+  }
+  return { s: seg.s0 + seg.len / 2, x: mid.x, y: mid.y, name, seg: seg.i };
+}
+
+/** PURE: every rest stop up the wall, bottom to top (the summit is not one: it ends the climb). */
+export function restStops(profile) {
+  const out = [];
+  for (const seg of profile.segs) {
+    if (seg.kind !== 'ledge' || seg.i === profile.segs.length - 1) continue;
+    out.push(restStopAt(profile, seg.s0 + seg.len / 2));
+  }
+  return out;
+}
+
 /** PURE: the next hold above s (or below with dir -1) within `reach`, else null. */
 export function nextHold(holds, s, dir = 1, reach = Infinity) {
   if (dir > 0) {
@@ -557,6 +584,17 @@ export function stepFall(c, input, ctx) {
   if (Number.isFinite(ctx.minX)) c.x = Math.max(ctx.minX, c.x);
   if (Number.isFinite(ctx.maxX)) c.x = Math.min(ctx.maxX, c.x);
   c.rot = turnToward(c.rot, 0, { angleEase: 0.2, maxTurnDeg: 8 }, dt);
+  // A rest stop (the last ledge reached, unroped) catches a fall that passes its height: you land back
+  // on it instead of going all the way down (the lab's checkpoints, ours).
+  const rest = ctx.restStop;
+  if (rest && c.vy >= 0 && prevY < rest.y && c.y >= rest.y) {
+    c.x = rest.x;
+    c.y = rest.y;
+    c.mode = 'off';
+    events.push({ type: 'land', y: rest.y, vy: c.vy, rot: c.rot, rest: rest.name || true });
+    c.vy = 0;
+    return events;
+  }
   const floor = ctx.floorBetween ? ctx.floorBetween(c.x, prevY, c.y) : null;
   if (floor != null && c.vy >= 0) {
     c.y = floor;
@@ -916,6 +954,17 @@ export function stepSwing(c, input, ctx) {
     return events;
   }
   // A floor under the feet.
+  // A rest stop (the last ledge reached, unroped) catches a fall that passes its height: you land back
+  // on it instead of going all the way down (the lab's checkpoints, ours).
+  const rest = ctx.restStop;
+  if (rest && c.vy >= 0 && prevY < rest.y && c.y >= rest.y) {
+    c.x = rest.x;
+    c.y = rest.y;
+    c.mode = 'off';
+    events.push({ type: 'land', y: rest.y, vy: c.vy, rot: c.rot, rest: rest.name || true });
+    c.vy = 0;
+    return events;
+  }
   const floor = ctx.floorBetween ? ctx.floorBetween(c.x, prevY, c.y) : null;
   if (floor != null && c.vy >= 0) {
     c.y = floor;

@@ -12,7 +12,7 @@
  *
  * It has no signposts and no hub: nothing in the world links to it (tests/climb-lab.test.js).
  */
-import { buildProfile, CLIMB_LAB_TSID } from './climb-lab.js?v=712387b8';
+import { buildProfile, CLIMB_LAB_TSID } from './climb-lab.js?v=cd293838';
 
 export const CLIMB_LAB_HUB_ID = 'lab';
 const MADE = 'assets/sprites/made/climb-lab/';
@@ -89,9 +89,10 @@ export function climbLabStreet(data) {
       deco('craggyMountain_background_01', W * 0.22, farH, 620, 784, 1),
       deco('cone_top_snow_01a_al1', W * 0.7, farH - 260, 700, 588, 2),
       deco('craggyMountain_background_01', W * 0.95, farH - 700, 420, 531, 3, { flip: true }),
-      deco('k03_backgroundcloud_02', W * 0.55, farH * 0.45, 700, 659, 4),
-      deco('k03_backgroundcloud_01', W * 0.2, farH * 0.3, 520, 250, 5),
-      deco('k03_backgroundcloud_03', W * 0.75, farH * 0.15, 600, 320, 6),
+      // Real clouds (the k03_backgroundcloud pieces are Tiny Speck's graph-paper cut-outs, not clouds).
+      deco('cloud_fluffy_1', W * 0.55, farH * 0.45, 640, 360, 4),
+      deco('clouds_bg_middleplus_01a_newxp', W * 0.2, farH * 0.3, 900, 190, 5),
+      deco('cloud_fluffy_2', W * 0.75, farH * 0.15, 620, 244, 6, { flip: true }),
     ],
   };
   // Clouds near the wall: in the band the climb passes through, behind the rock (z -1 slides a little).
@@ -115,7 +116,8 @@ export function climbLabStreet(data) {
     decos: [
       deco('clouds_bg_middleplus_01a_newxp', W * 0.35, sy(band.from + 220), 1200, 250, 1),
       deco('clouds_bg_middleplus_01b_newxp', W * 0.75, sy(band.from + 620), 620, 238, 2, { flip: true }),
-      deco('clouds_bg_middleplus_01a_newxp', W * 0.5, sy(band.to - 120), 1100, 230, 3, { flip: true }),
+      // Kept under ledge 4 (band.to), so the rest stop over the cloud stays clear.
+      deco('clouds_bg_middleplus_01a_newxp', W * 0.5, sy(band.to - 420), 1100, 230, 3, { flip: true }),
     ],
   };
   // The street's own ground: the starting ledge, rocks and alpine plants (world space).
@@ -159,4 +161,74 @@ export function climbLabSpawn(data) {
   const H = Number(data.height);
   const groundScreen = H + Number(data.groundY || 0);
   return { x: Number(data.spawn?.x ?? 150), y: groundScreen - Number(data.spawn?.h ?? 0) };
+}
+
+/**
+ * PURE: what stands on and hangs off the wall, by height (Austin 2026-12-17, "feel done": the climb
+ * passes places). Profile space (the street's top-left origin, y down), each piece's bottom centre at
+ * x, y unless `anchor` says otherwise, `r` in radians. Tiny Speck's CC0 al1 alpine set, the newxp
+ * camp pieces and our cairn. js/features/climb-lab-feature.js draws them over the ledge tops.
+ *
+ *  - Rest stops (the ledges): a cairn on each small one; a camp (tent and fire) on ledge 2; a bench on
+ *    ledge 4, the first ledge over the cloud.
+ *  - Below the cloud: grass tufts on the slabs, plants hanging from the overhangs' lips, a bonsai.
+ *  - Above it: icicles under the lips, snow on the ledges and the summit.
+ */
+export function climbLabLandmarks(profile, { snowFrom = 5250, groundY = 0 } = {}) {
+  const out = [];
+  const add = (sprite, x, y, w, h, extra = {}) => out.push({ sprite, x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h), r: 0, anchor: [0.5, 1], ...extra });
+  const hOf = (y) => groundY - y;
+  const segs = profile.segs;
+  const last = segs.length - 1;
+  // A bonsai holding on to the high slab, under the cloud (the leaning wall's top); no tuft beside it.
+  const bonsai = segs.find((g) => g.kind === 'slab' && hOf(g.ay) > 3800 && hOf(g.ay) < snowFrom - 600);
+  let lips = 0;
+  let tufts = 0;
+  for (const seg of segs) {
+    const a = { x: seg.ax, y: seg.ay };
+    const b = { x: seg.ax + seg.tx * seg.len, y: seg.ay + seg.ty * seg.len };
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    const snowy = hOf(mid.y) >= snowFrom;
+    const along = Math.atan2(seg.ty, seg.tx);
+    if (seg.kind === 'ledge' && seg.i !== last) {
+      const wide = seg.len > 140;
+      const at = (k) => ({ x: a.x + seg.tx * seg.len * k, y: a.y + seg.ty * seg.len * k });
+      if (wide && !snowy) {
+        const tent = at(0.72);
+        const fire = at(0.3);
+        add('juju_grandma_tent_01a_al1', tent.x, tent.y + 4, 150, 119);
+        add('juju_grandma_campfire_01a_al1', fire.x, fire.y + 6, 58, 58);
+      } else if (wide) {
+        const bench = at(0.62);
+        add('bench', bench.x, bench.y + 3, 112, 29);
+        add('snow_drift_01a_al1', at(0.2).x, at(0.2).y + 6, 90, 26);
+      } else {
+        const c = at(0.62);
+        add('summit_cairn', c.x, c.y + 2, 30, 36, { src: `${MADE}summit_cairn@3x.webp` });
+        if (!snowy) add('mountain_flora_01g_al1', at(0.2).x, at(0.2).y + 4, 48, 22);
+        else add('snow_drift_01b_al1', at(0.2).x, at(0.2).y + 5, 60, 20);
+      }
+      continue;
+    }
+    if (seg.kind === 'slab' && seg.len > 90 && !snowy && seg !== bonsai) {
+      const k = tufts++ % 2;
+      add(k ? 'mountain_flora_01b_al1' : 'mountain_flora_01d_al1', mid.x, mid.y + 3, k ? 64 : 80, k ? 35 : 19, { r: along });
+    }
+    if (seg.kind === 'overhang' && segs[seg.i + 1]?.kind !== 'overhang') {
+      // The lip: where an overhang turns back to climbable rock. Something hangs from it into the air.
+      if (snowy) {
+        add('icicle_1a_al1', b.x + 6, b.y - 4, 22, 58, { anchor: [0.5, 0.04] });
+        add('icicle_1b_al1', b.x + 30, b.y - 2, 16, 42, { anchor: [0.5, 0.04] });
+      } else {
+        const k = lips++ % 2;
+        add(k ? 'draping_plant_01b_al1' : 'draping_plant_01a_al1', b.x + 22, b.y - 6, k ? 104 : 76, k ? 83 : 100, { anchor: [0.5, 0.06] });
+      }
+    }
+  }
+  if (bonsai) add('mountain_bonsai_01b_al1', bonsai.ax + bonsai.tx * bonsai.len * 0.5 - 6, bonsai.ay + bonsai.ty * bonsai.len * 0.5 + 8, 84, 77);
+  // Snow on the summit.
+  const top = profile.points[profile.points.length - 1];
+  add('snow_bush_01a_al1', top.x + 115, top.y + 6, 92, 54);
+  add('snow_drift_01a_al1', top.x + 30, top.y + 5, 70, 20);
+  return out;
 }

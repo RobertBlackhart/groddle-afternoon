@@ -10,10 +10,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { CLIMB_LAB_TSID, onRope } from '../public/js/climb-lab.js?v=712387b8';
-import { startClimbLab } from '../public/js/climb-lab-boot.js?v=547ccfa8';
-import { climbLabStreet } from '../public/js/climb-lab-street.js?v=18bc835f';
-import { climbLabFeature, climbLabFeatureState } from '../public/js/features/climb-lab-feature.js?v=415114d1';
+import { CLIMB_LAB_TSID, onRope } from '../public/js/climb-lab.js?v=cd293838';
+import { startClimbLab } from '../public/js/climb-lab-boot.js?v=153a2eac';
+import { climbLabStreet } from '../public/js/climb-lab-street.js?v=123a84c4';
+import { climbLabFeature, climbLabFeatureState } from '../public/js/features/climb-lab-feature.js?v=c165d0a8';
 import { fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

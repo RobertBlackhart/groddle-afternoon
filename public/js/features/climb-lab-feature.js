@@ -41,6 +41,8 @@ import {
   pointAt,
   recordSummitClear,
   refillGroundStamina,
+  restStopAt,
+  restStops,
   ropePivot,
   segmentAt,
   serializeClimbRecords,
@@ -55,11 +57,12 @@ import {
   tierTuning,
   topAnchor,
   wallHitBoxFor,
-} from '../climb-lab.js?v=712387b8';
-import { climbLabSession } from '../climb-lab-boot.js?v=547ccfa8';
+} from '../climb-lab.js?v=cd293838';
+import { climbLabLandmarks } from '../climb-lab-street.js?v=123a84c4';
+import { climbLabSession } from '../climb-lab-boot.js?v=153a2eac';
 import { mapVisit } from '../map-visit.js?v=b6dade5d';
 import { addItem, countItem, ensureItem } from '../inventory.js?v=2f6c65d7';
-import { frameTexture, onArrives, textureFromUrl } from '../textures.js?v=df50f621';
+import { onArrives, textureFromUrl } from '../textures.js?v=df50f621';
 
 const ART = 'assets/sprites/made/climb-lab/';
 const art = (id) => `${ART}${id}@3x.webp`;
@@ -74,8 +77,67 @@ const HOLD_INSET = 30;
 const REACH = 72;
 /** The rope strip is 8 px (1x); drawn at 0.75 it is 6 px across. The pack's art is 3x files at resolution 3, so 1x in the world. */
 const ROPE_THIN = 0.75;
+/** Tiny Speck's al1 cliff faces for the rock's mass: [deco, native w, native h] (their cliff streets). */
+const ROCK_FACES = Object.freeze([
+  ['cliff_face_mountaineering_01b_al1', 974, 834],
+  ['cliff_face_mountaineering_01b_al1', 974, 834],
+  ['cliff_face_mountaineering_01c_al1', 620, 846],
+  ['cliff_face_mountaineering_01e_al1', 470, 514],
+  ['cliff_face_mountaineering_01a_al1', 1336, 878],
+]);
+/** Their average colour (opaque pixels), under the faces so a gap never shows sky. */
+const ROCK_BASE = 0x92897c;
+const ROCK_ROW = 230;
+const ROCK_COL = 330;
+/** The lit edge strips: [deco, shown width, native height, anchor x of the lit side]. */
+const EDGE_FACE = Object.freeze(['cliff_side_highlight_long_mountaineering_01a_al1', 110, 400, 0.04]);
+const EDGE_OVERHANG = Object.freeze(['cliff_side_highlight_overhang_01a_al1', 130, 210, 0.1]);
+/** Where a mountaineering ledge's walking line is, down its picture (its flat top, seen a little from above). */
+const LEDGE_WALK = 0.2;
+const HOLD_ROCKS = Object.freeze([
+  ['rock_rubble_01d_al1', 140, 96],
+  ['rock_rubble_01f_al1', 178, 88],
+  ['rock_rubble_01g_al1', 146, 98],
+  ['rock_rubble_01b_al1', 300, 218],
+]);
+const DECO_DIR = 'assets/decos/groddle/';
+
+/** A seeded random (mulberry32): the rock is laid the same way every visit. */
+function rand(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function deco(engine, name) {
+  return new engine.PIXI.Sprite(textureFromUrl(`${DECO_DIR}${name}.webp`));
+}
+
+/** Size a sprite once its picture has arrived (keeping any flip set meanwhile). */
+function sized(spr, w, h) {
+  const apply = () => {
+    if (spr.destroyed) return;
+    const fx = Math.sign(spr.scale.x) || 1;
+    const fy = Math.sign(spr.scale.y) || 1;
+    const fw = spr.texture.orig?.width || spr.texture.width || 1;
+    const fh = spr.texture.orig?.height || spr.texture.height || 1;
+    spr.scale.set((fx * w) / fw, (fy * h) / fh);
+  };
+  onArrives(spr.texture, apply);
+  apply();
+}
+
 const DEFAULT_TUNING_JSON = JSON.stringify(CLIMB_TUNING);
 const SUMMIT_BANNER_MS = 7000;
+/** On the wall the camera looks this far up the climb; at the summit, down the drop for SUMMIT_LOOK_MS. */
+const CLIMB_LOOK = -150;
+const SUMMIT_LOOK = 120;
+const SUMMIT_LOOK_MS = 4500;
 const CONFETTI_COLORS = [0xf2b705, 0xe85d3f, 0x4ca66b, 0x3f88c5, 0xf7e3af, 0xd96b9d];
 
 const st = {
@@ -122,6 +184,17 @@ const st = {
   summitBanner: null,
   summitBannerText: '',
   summitBannerTimer: null,
+  // Rest stops (the ledges): the highest one reached this climb, which catches an unroped fall.
+  rest: null,
+  restSaid: new Set(),
+  // The free climber's hints, and the camera's look up the climb (world px; up is negative).
+  stuckFor: 0,
+  hintSaid: new Set(),
+  look: 0,
+  lookSet: 0,
+  summitLookUntil: 0,
+  gauge: null,
+  gaugeKey: '',
 };
 
 function isTuningDirty() {
@@ -173,41 +246,110 @@ function drawRock(engine) {
   const W = Number(st.data.width);
   const pts = st.profile.points;
   const bottom = st.groundY + 160;
-  // The mass: everything right of the climbing edge, filled with the rock tile.
+  // The rock runs on past the street's right edge (a view wider than the street shows it, not sky).
+  const far = W + 520;
+  // The mass: everything right of the climbing edge, built from Tiny Speck's Mountaineering cliff faces
+  // (the al1 set: cliff_face_mountaineering_*, as their cliff streets lay them, squashed and flipped),
+  // over a fill of their average colour so no gap shows sky, all inside the edge's outline.
   const poly = [];
   for (const p of pts) poly.push(p.x, p.y);
   const top = pts[pts.length - 1];
-  poly.push(W + 60, top.y, W + 60, bottom, pts[0].x, bottom);
+  poly.push(far, top.y, far, bottom, pts[0].x, bottom);
   const minX = Math.min(...pts.map((p) => p.x));
-  const fill = new PIXI.TilingSprite({ texture: textureFromUrl(art('rock_fill')), width: W + 60 - minX, height: bottom - top.y + 20 });
-  fill.x = minX;
-  fill.y = top.y - 10;
-  const mask = new PIXI.Graphics().poly(poly).fill({ color: 0xffffff });
-  fill.mask = mask;
+  const mass = new PIXI.Container();
+  mass.addChild(new PIXI.Graphics().poly(poly).fill({ color: ROCK_BASE }));
+  const pick = rand(0x51ab);
+  for (let y = top.y - 160, row = 0; y < bottom + 40; y += ROCK_ROW, row += 1) {
+    for (let x = minX - 120 + (row % 2) * (ROCK_COL / 2); x < far; x += ROCK_COL) {
+      const [name, w, h] = ROCK_FACES[Math.floor(pick() * ROCK_FACES.length)];
+      const spr = deco(engine, name);
+      spr.anchor.set(0.5);
+      const k = 0.5 + pick() * 0.14;
+      sized(spr, w * k, h * k * (0.62 + pick() * 0.12));
+      spr.x = x + (pick() - 0.5) * 60;
+      spr.y = y + (pick() - 0.5) * 50;
+      if (pick() < 0.5) spr.scale.x *= -1;
+      if (pick() < 0.2) spr.rotation = Math.PI;
+      mass.addChild(spr);
+    }
+  }
+  // The snowy top (from the cloud band up): Tiny Speck's snow-covered faces over the rock.
+  const snowFrom = st.groundY - Number(st.data.cloudBand?.to ?? 5250);
+  for (let y = top.y - 60, i = 0; y < snowFrom; y += 300, i += 1) {
+    for (let x = minX + 40 + (i % 2) * 180; x < far; x += 360) {
+      const spr = deco(engine, i % 2 ? 'snow_cliffface_01a_al1' : 'snow_cliffface_01b_al1');
+      spr.anchor.set(0.5);
+      sized(spr, 420, 300);
+      spr.x = x + (pick() - 0.5) * 60;
+      spr.y = y + (pick() - 0.5) * 40;
+      spr.alpha = Math.min(1, Math.max(0.25, (snowFrom - y) / 600));
+      if (pick() < 0.5) spr.scale.x *= -1;
+      mass.addChild(spr);
+    }
+  }
   // Shade deeper in, as the al1 faces darken away from their lit edge.
   const shade = new PIXI.Graphics();
   const inner = [];
-  for (const p of pts) inner.push(p.x + 140, p.y);
-  inner.push(W + 60, top.y, W + 60, bottom, pts[0].x + 140, bottom);
-  shade.poly(inner).fill({ color: 0x3d3833, alpha: 0.18 });
-  root.addChild(fill, mask, shade);
-  // The edge pieces along the profile: each segment cut into pieces of about 64 px.
-  const edges = new PIXI.Container();
+  for (const p of pts) inner.push(p.x + 150, p.y);
+  inner.push(far, top.y, far, bottom, pts[0].x + 150, bottom);
+  shade.poly(inner).fill({ color: 0x3d3833, alpha: 0.16 });
+  mass.addChild(shade);
+  // The lit edge along the climbing line: Tiny Speck's side highlights, turned to each stretch.
   for (const seg of st.profile.segs) {
-    const n = Math.max(1, Math.round(seg.len / 64));
+    if (seg.kind === 'ledge') continue;
+    const [name, w, h, inset] = seg.kind === 'overhang' ? EDGE_OVERHANG : EDGE_FACE;
+    const n = Math.max(1, Math.round(seg.len / h));
     const each = seg.len / n;
     const rot = Math.atan2(seg.ty, seg.tx);
     for (let i = 0; i < n; i += 1) {
-      const spr = new PIXI.Sprite(textureFromUrl(art(`rock_edge_${seg.kind}`)));
-      spr.anchor.set(0, 10 / 46);
-      spr.scale.set((each + 2) / 64, 1);
-      spr.rotation = rot;
-      spr.x = seg.ax + seg.tx * (each * i - 1);
-      spr.y = seg.ay + seg.ty * (each * i - 1);
+      const spr = deco(engine, name);
+      spr.anchor.set(inset, 1);
+      sized(spr, w, each + 8);
+      // The strip stands up the wall: its length along the edge, its lit side at the edge.
+      spr.rotation = rot + Math.PI / 2;
+      spr.x = seg.ax + seg.tx * (each * i - 4);
+      spr.y = seg.ay + seg.ty * (each * i - 4);
+      spr.alpha = 0.85;
+      mass.addChild(spr);
+    }
+  }
+  const outline = new PIXI.Graphics().poly(poly).fill({ color: 0xffffff });
+  mass.mask = outline;
+  root.addChild(mass, outline);
+  // Outside the outline: a soft dark line along the edge (al1 rock's own edge shade), the ledges'
+  // tops (Tiny Speck's mountaineering ledge pieces).
+  const lip = new PIXI.Graphics();
+  lip.moveTo(pts[0].x, pts[0].y);
+  for (const p of pts) lip.lineTo(p.x, p.y);
+  lip.stroke({ width: 3, color: 0x5d544a, alpha: 0.55 });
+  root.addChild(lip);
+  const edges = new PIXI.Container();
+  for (const seg of st.profile.segs) {
+    if (seg.kind === 'ledge') {
+      const spr = deco(engine, 'platform_horizontal_ledge_mountaineering_01b_al1');
+      const w = seg.len + 70;
+      spr.anchor.set(0.5, LEDGE_WALK);
+      sized(spr, w, w * (126 / 297));
+      spr.x = seg.ax + seg.tx * seg.len * 0.5 + 10;
+      spr.y = seg.ay + seg.ty * seg.len * 0.5;
+      spr.rotation = Math.atan2(seg.ty, seg.tx);
       edges.addChild(spr);
     }
   }
   root.addChild(edges);
+  // What stands on the ledges and hangs off the lips, over the ledge tops (js/climb-lab-street.js).
+  const scenery = new PIXI.Container();
+  scenery.label = 'climb-lab-scenery';
+  for (const l of climbLabLandmarks(st.profile, { snowFrom: Number(st.data.cloudBand?.to ?? 5250), groundY: st.groundY })) {
+    const spr = l.src ? new PIXI.Sprite(textureFromUrl(l.src)) : deco(engine, l.sprite);
+    spr.anchor.set(l.anchor[0], l.anchor[1]);
+    sized(spr, l.w, l.h);
+    spr.x = l.x;
+    spr.y = l.y;
+    spr.rotation = l.r || 0;
+    scenery.addChild(spr);
+  }
+  root.addChild(scenery);
   st.holdsLayer = new PIXI.Container();
   st.anchorsLayer = new PIXI.Container();
   root.addChild(st.holdsLayer, st.anchorsLayer);
@@ -255,26 +397,24 @@ function drawHolds(engine) {
   const layer = st.holdsLayer;
   if (!layer) return;
   for (const ch of layer.removeChildren()) ch.destroy();
-  // Holds are drawn where free climbing works (any look: the wall-walker sees the route too).
-  const { PIXI } = engine;
-  const sheet = textureFromUrl(art('climb_holds'));
-  const place = () => {
-    if (layer.destroyed) return;
-    st.holds.forEach((s, i) => {
-      const p = pointAt(st.profile, s);
-      const seg = p.seg;
-      const colour = seg.i % 4;
-      const shape = (i * 7 + seg.i * 3) % 5;
-      const tex = frameTexture(sheet, new PIXI.Rectangle(shape * 28, colour * 24, 28, 24));
-      const spr = new PIXI.Sprite(tex);
-      spr.anchor.set(0.5);
-      spr.x = p.x - seg.nx * HOLD_INSET;
-      spr.y = p.y - seg.ny * HOLD_INSET;
-      spr.rotation = ((i * 37) % 60 - 30) * (Math.PI / 180);
-      layer.addChild(spr);
-    });
-  };
-  onArrives(sheet, place);
+  // Holds are drawn where free climbing works (any look: the wall-walker sees the route too): knobs of
+  // rock (Tiny Speck's small al1 rubble), a shade lighter than the face so the route reads.
+  st.holds.forEach((s, i) => {
+    const p = pointAt(st.profile, s);
+    const seg = p.seg;
+    if (seg.kind === 'ledge') return;
+    const [name, w, h] = HOLD_ROCKS[(i * 7 + seg.i * 3) % HOLD_ROCKS.length];
+    const k = (24 + ((i * 13) % 5) * 1.5) / w;
+    const spr = deco(engine, name);
+    spr.anchor.set(0.5);
+    sized(spr, w * k, h * k);
+    if ((i * 5 + seg.i) % 2) spr.scale.x *= -1;
+    spr.x = p.x - seg.nx * HOLD_INSET;
+    spr.y = p.y - seg.ny * HOLD_INSET;
+    spr.rotation = ((i * 37) % 40 - 20) * (Math.PI / 180);
+    spr.tint = 0xf2ece2;
+    layer.addChild(spr);
+  });
 }
 
 function drawAnchors(engine) {
@@ -357,10 +497,10 @@ function drawGear(engine) {
   ring.clear();
   if (c && t.stamina && (c.mode === 'wall' || c.stamina < t.staminaMax)) {
     const k = Math.max(0, c.stamina / t.staminaMax);
-    const x = player.x - 34;
-    const y = player.y - 74;
-    ring.circle(x, y, 9).stroke({ width: 4, color: 0x2b2b2b, alpha: 0.35 });
-    ring.moveTo(x, y - 9).arc(x, y, 9, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k).stroke({ width: 4, color: k > 0.3 ? 0x7cc45a : 0xe5502d });
+    const x = player.x - 40;
+    const y = player.y - 80;
+    ring.circle(x, y, 13).fill({ color: 0xfbf8f0, alpha: 0.7 }).stroke({ width: 5, color: 0x2b2b2b, alpha: 0.3 });
+    ring.moveTo(x, y - 13).arc(x, y, 13, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k).stroke({ width: 5, color: k > 0.3 ? 0x7cc45a : 0xe5502d, cap: 'round' });
     ring.y = 0;
   }
 }
@@ -554,6 +694,8 @@ function handleSummit(engine, { fromJump = false } = {}) {
     );
   }
   summitConfetti(engine);
+  // The view from the top: the camera looks back down the drop for a few seconds.
+  st.summitLookUntil = -1;
   st.lastSummit = { ...result, fromJump: Boolean(fromJump) };
   showSummitBanner(engine, result, { fromJump });
   publish(engine);
@@ -807,6 +949,119 @@ function landOnFloor(engine) {
   syncWallSprite(engine);
 }
 
+/** The rest stop the climber is on now: on a ledge's stretch of the wall, or standing on its floor. */
+function restStopHere(engine) {
+  const c = st.c;
+  const player = engine.player;
+  if (!c || !player) return null;
+  if (c.mode === 'wall') return restStopAt(st.profile, c.s);
+  if (c.mode !== 'off' || !player.onGround) return null;
+  return restStops(st.profile).find((r) => Math.abs(r.y - player.y) < 24 && Math.abs(r.x - player.x) < 140) || null;
+}
+
+/** Keep the highest rest stop reached; the ground clears it. The first visit says so once. */
+function updateRestStop(engine) {
+  const player = engine.player;
+  if (st.c?.mode === 'off' && player?.onGround && Math.abs(player.y - st.groundY) <= 12) {
+    st.rest = null;
+    st.restSaid.clear();
+    st.hintSaid.clear();
+    return;
+  }
+  const r = restStopHere(engine);
+  if (!r || (st.rest && r.y >= st.rest.y)) return;
+  st.rest = r;
+  if (st.restSaid.has(r.seg)) return;
+  st.restSaid.add(r.seg);
+  const name = r.name ? r.name.charAt(0).toUpperCase() + r.name.slice(1) : 'a ledge';
+  engine.toast?.(`Rest stop: ${name}. A fall from higher up lands you back here.`, 3200);
+  st.log.push(`rest ${r.name}`);
+}
+
+/**
+ * The free climber's two hints (said once each a climb): Up held with no hold in reach (a gap: a lunge
+ * crosses it), and stamina running low (a ledge refills it).
+ */
+function freeClimbHints(engine, keys, moved, dt) {
+  const c = st.c;
+  const t = tune();
+  if (!c || c.look !== 'free' || c.mode !== 'wall') return;
+  if (keys.up && !moved && !c.move && !c.clip) st.stuckFor += (dt * 1000) / 60;
+  else st.stuckFor = 0;
+  if (st.stuckFor > 450 && !st.hintSaid.has('lunge')) {
+    st.hintSaid.add('lunge');
+    engine.toast?.('No hold in reach: press Space to lunge for the next one.', 3600);
+  }
+  if (t.stamina && c.stamina < t.staminaMax * 0.3 && !st.hintSaid.has('tired')) {
+    st.hintSaid.add('tired');
+    engine.toast?.('Your arms are tiring: rest on a ledge to get your strength back.', 3600);
+  }
+}
+
+/** The camera on the wall looks a little up the climb; at the summit it looks back down the drop. */
+function cameraLook(engine, now) {
+  const c = st.c;
+  let want = 0;
+  if (st.summitLookUntil === -1) st.summitLookUntil = now + SUMMIT_LOOK_MS;
+  if (st.summitLookUntil > now) want = SUMMIT_LOOK;
+  else if (c && (c.mode === 'wall' || c.mode === 'bound' || c.mode === 'swing')) want = CLIMB_LOOK;
+  st.look += (want - st.look) * 0.06;
+  if (Math.abs(want - st.look) < 0.5) st.look = want;
+  if (st.look === st.lookSet) return;
+  st.lookSet = st.look;
+  engine.setCameraLook?.(0, Math.round(st.look));
+}
+
+/**
+ * The height gauge: a slim bar at the right of the view (left of the Social drawer) with the rest stops
+ * as ticks, the summit's flag at the top and a marker for you, so a climb always shows how far is left.
+ */
+function mountGauge() {
+  if (typeof document === 'undefined' || !document.body) return;
+  document.getElementById('climb-lab-gauge')?.remove();
+  const el = document.createElement('div');
+  el.id = 'climb-lab-gauge';
+  el.setAttribute('aria-hidden', 'true');
+  el.style.cssText = [
+    'position:fixed', 'right:18px', 'top:50%', 'transform:translateY(-50%)',
+    'width:30px', 'height:260px', 'z-index:20', 'pointer-events:none',
+  ].join(';');
+  const groundY = st.groundY;
+  const topH = groundY - st.top.y;
+  const pct = (y) => Math.max(0, Math.min(100, ((groundY - y) / topH) * 100));
+  const ticks = restStops(st.profile).map((r) => `<div data-rest="${r.seg}" style="position:absolute;left:9px;bottom:calc(${pct(r.y).toFixed(1)}% - 6px);width:12px;height:12px;border-radius:50%;border:2px solid #6b5d4f;background:#fbf8f0;box-sizing:border-box"></div>`).join('');
+  el.innerHTML = '<div style="position:absolute;left:12px;top:0;bottom:0;width:6px;border-radius:3px;background:rgba(251,248,240,0.75);box-shadow:0 1px 4px rgba(0,0,0,0.25)"></div>'
+    + '<div data-fill style="position:absolute;left:12px;bottom:0;width:6px;height:0;border-radius:3px;background:#7cc45a"></div>'
+    + ticks
+    + `<img src="${art('summit_flag')}" alt="" style="position:absolute;left:8px;top:-34px;width:18px;height:38px">`
+    + '<div data-me style="position:absolute;left:5px;bottom:0;width:20px;height:20px;margin-bottom:-10px;border-radius:50%;border:3px solid #3f2f24;background:#f2b705;box-sizing:border-box;box-shadow:0 1px 4px rgba(0,0,0,0.35)"></div>';
+  document.body.appendChild(el);
+  st.gauge = el;
+  st.gaugeKey = '';
+}
+
+function updateGauge(engine) {
+  const el = st.gauge;
+  const player = engine.player;
+  if (!el || !player || !st.top) return;
+  const topH = st.groundY - st.top.y;
+  const p = Math.max(0, Math.min(100, ((st.groundY - player.y) / topH) * 100));
+  // Beside whatever stands at the right of the view (the Social panel when it is open).
+  const dock = document.getElementById('local-chat-dock');
+  const box = dock && dock.getClientRects().length ? dock.getBoundingClientRect() : null;
+  const right = box && box.width > 0 && box.left > window.innerWidth / 2 ? Math.round(window.innerWidth - box.left + 16) : 18;
+  const key = `${p.toFixed(1)}|${st.rest?.seg ?? ''}|${right}`;
+  if (key === st.gaugeKey) return;
+  el.style.right = `${right}px`;
+  st.gaugeKey = key;
+  el.querySelector('[data-me]').style.bottom = `${p.toFixed(1)}%`;
+  el.querySelector('[data-fill]').style.height = `${p.toFixed(1)}%`;
+  for (const t of el.querySelectorAll('[data-rest]')) {
+    const reached = st.rest && Number(t.dataset.rest) <= st.rest.seg;
+    t.style.background = reached ? '#7cc45a' : '#fbf8f0';
+  }
+}
+
 const owner = {
   input(input, engine) {
     let keys = input;
@@ -819,6 +1074,8 @@ const owner = {
       dt,
       holds: st.holds,
       floorBetween: (x, y0, y1) => floorBetween(engine.platforms, x, y0, y1),
+      // The last rest stop reached catches an unroped fall (the rope does the catching otherwise).
+      restStop: c.ropedUp && c.anchors?.length ? null : st.rest,
       minX: 12,
       maxX: Number(st.data.width) - 12,
     };
@@ -853,6 +1110,7 @@ const owner = {
       emit(engine, evs);
       jumped = jumped || Boolean(keys.jump);
       const moved = c.mode === 'wall' ? Math.sign(c.s - before) : 0;
+      freeClimbHints(engine, keys, moved, dt);
       syncPlayer(engine, moved);
     } else if (c.mode === 'bound') {
       emit(engine, stepBound(c, keys, ctx));
@@ -1089,6 +1347,7 @@ function resetStamina(engine) {
 }
 
 function jumpTo(engine, spot) {
+  st.rest = null;
   const s = spotS(st.profile, spot);
   if (spot === 'summit') {
     invalidateActiveRun('jump');
@@ -1251,7 +1510,13 @@ export const climbLabFeature = {
 
   onStreetEnter(street, engine) {
     if (!st.on && engine?.streetTsid === CLIMB_LAB_TSID) start(engine);
-    if (!inLab(engine)) return;
+    if (!inLab(engine)) {
+      // Leaving the lab hands the camera back level.
+      if (st.lookSet) engine?.setCameraLook?.(0, 0);
+      st.look = 0;
+      st.lookSet = 0;
+      return;
+    }
     const H = Number(st.data.height);
     st.groundY = H + Number(st.data.groundY || 0);
     st.base = st.profile.points[0];
@@ -1270,6 +1535,7 @@ export const climbLabFeature = {
     registerWall(engine);
     // &climbpanel=0 leaves the panel off (clean frames for QA); the lab works the same without it.
     if (climbLabSession()?.params?.panel !== false) mountPanel(engine);
+    mountGauge();
     qaApi(engine);
     // A pack to start with: the novice brings its required rope (Give gear in the panel adds the rest).
     for (const id of CLIMB_TUNING.novice.needs) if (countItem(engine.inv, id) < 1) addItem(engine.inv, id, 1);
@@ -1281,6 +1547,8 @@ export const climbLabFeature = {
 
   onStreetClear(engine) {
     dismissSummitBanner(engine);
+    st.gauge?.remove?.();
+    st.gauge = null;
     st.run = null;
     st.lastSummit = null;
     if (st.target) engine.unregister?.(st.target);
@@ -1314,6 +1582,9 @@ export const climbLabFeature = {
     if (c.mode === 'off' && player && Math.abs(player.y - st.groundY) <= 12 && st.run && !st.run.finished) {
       st.run = null;
     }
+    updateRestStop(engine);
+    cameraLook(engine, now);
+    updateGauge(engine);
     // #1419: Standing on the ground off the wall refills stamina for free climbers.
     if (c.mode === 'off' && player?.onGround) {
       refillGroundStamina(c, tune(), dtMs);

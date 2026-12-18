@@ -50,46 +50,6 @@ const LINE = '#3f2f24';
 const svg = (w, h, body) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
 
-/** Vertical streaks (the al1 look) over a w x h box, wrapped so the tile repeats both ways. */
-function streaks(w, h, seed, { n = 18, wrap = true, y0 = 0 } = {}) {
-  const r = rng(seed);
-  let out = '';
-  for (let i = 0; i < n; i += 1) {
-    const x = r() * w;
-    const sw = 3 + r() * 7;
-    const len = h * (0.35 + r() * 0.6);
-    const y = y0 + r() * h;
-    const col = r() < 0.5 ? ROCK.light : r() < 0.6 ? ROCK.dark : ROCK.pale;
-    const op = f(0.55 + r() * 0.4);
-    const pieces = wrap ? [[0, 0], [w, 0], [-w, 0], [0, h], [0, -h], [w, h], [-w, -h], [w, -h], [-w, h]] : [[0, 0]];
-    for (const [dx, dy] of pieces) {
-      out += `<rect x="${f(x + dx)}" y="${f(y + dy)}" width="${f(sw)}" height="${f(len)}" rx="${f(sw / 2)}" fill="${col}" opacity="${op}"/>`;
-    }
-  }
-  // A few cross cracks, as the al1 faces have.
-  for (let i = 0; i < 4; i += 1) {
-    const x = r() * w;
-    const y = y0 + r() * h;
-    const cw = 10 + r() * 16;
-    const pieces = wrap ? [[0, 0], [w, 0], [-w, 0], [0, h], [0, -h]] : [[0, 0]];
-    for (const [dx, dy] of pieces) out += `<rect x="${f(x + dx)}" y="${f(y + dy)}" width="${f(cw)}" height="2.2" rx="1.1" fill="${ROCK.deep}" opacity="0.7"/>`;
-  }
-  return out;
-}
-
-/** An edge outline along the top of a strip: small bumps either side of y = edge. */
-function bumpyEdge(w, edge, seed, amp = 3, step = 8) {
-  const r = rng(seed);
-  const pts = [];
-  for (let x = 0; x <= w; x += step) pts.push([x, edge + (x === 0 || x === w ? 0 : (r() - 0.5) * 2 * amp)]);
-  return pts;
-}
-const path = (pts) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${f(x)} ${f(y)}`).join(' ');
-
-function tuft(x, y, s = 1, col = '#7c9a3c') {
-  return `<path d="M${f(x - 5 * s)} ${f(y)} Q${f(x - 4 * s)} ${f(y - 7 * s)} ${f(x - 1 * s)} ${f(y - 9 * s)} Q${f(x)} ${f(y - 4 * s)} ${f(x + 1 * s)} ${f(y - 10 * s)} Q${f(x + 2 * s)} ${f(y - 4 * s)} ${f(x + 5 * s)} ${f(y - 7 * s)} Q${f(x + 4 * s)} ${f(y - 2 * s)} ${f(x + 5 * s)} ${f(y)} Z" fill="${col}"/>` +
-    `<path d="M${f(x - 2 * s)} ${f(y)} Q${f(x - 1 * s)} ${f(y - 5 * s)} ${f(x)} ${f(y - 7 * s)}" stroke="#a8c45a" stroke-width="${f(1.1 * s)}" fill="none" stroke-linecap="round"/>`;
-}
 function pebble(x, y, rx, ry, seed) {
   const r = rng(seed);
   const c = r() < 0.5 ? ROCK.light : ROCK.pale;
@@ -101,93 +61,8 @@ function pebble(x, y, rx, ry, seed) {
 const PIECES = [];
 const piece = (id, w, h, body, extra = {}) => PIECES.push({ id, w, h, svg: svg(w, h, body), ...extra });
 
-// Rock fill: a 128 x 128 tile that repeats both ways (the rock mass behind the climbing edge).
-piece('rock_fill', 128, 128, `<rect width="128" height="128" fill="${ROCK.base}"/>${streaks(128, 128, 11, { n: 22 })}`, { use: 'tiled fill of the rock mass behind the profile' });
-
-// Edge strips, 64 long, tiled along the profile: the edge line is at y = 10, rock below it, extras above.
-const EDGE_W = 64;
-const EDGE_H = 46;
-const EDGE_Y = 10;
-function edgeStrip(kind, seed) {
-  const pts = bumpyEdge(EDGE_W, EDGE_Y, seed, kind === 'slab' ? 1.5 : kind === 'ledge' ? 1 : 3, 8);
-  const body = `${path(pts)} L${EDGE_W} ${EDGE_H} L0 ${EDGE_H} Z`;
-  const clip = `<clipPath id="c${seed}"><path d="${body}"/></clipPath>`;
-  let inner = `<path d="${body}" fill="${ROCK.base}"/>`;
-  inner += `<g clip-path="url(#c${seed})">${streaks(EDGE_W, EDGE_H, seed + 1, { n: 10, wrap: false })}`;
-  // The lit rim along the edge.
-  const rim = kind === 'overhang' ? ROCK.dark : ROCK.pale;
-  inner += `<path d="${path(pts.map(([x, y]) => [x, y + 1.5]))}" stroke="${rim}" stroke-width="${kind === 'ledge' ? 6 : 4}" fill="none" stroke-linecap="round"/>`;
-  if (kind === 'ledge') inner += `<rect x="0" y="${EDGE_Y + 4}" width="${EDGE_W}" height="5" fill="${ROCK.light}" opacity="0.8"/>`;
-  if (kind === 'overhang') inner += `<rect x="0" y="${EDGE_Y}" width="${EDGE_W}" height="16" fill="${ROCK.under}" opacity="0.45"/>`;
-  // The soft fade into the fill below, so the strip sits on the mass with no seam.
-  inner += `</g>`;
-  const r = rng(seed + 7);
-  if (kind === 'slab') {
-    inner += tuft(14 + r() * 8, EDGE_Y + 1, 0.8) + pebble(40 + r() * 8, EDGE_Y - 1, 3.2, 2.2, seed + 3);
-  } else if (kind === 'ledge') {
-    inner += tuft(10, EDGE_Y + 1, 1) + tuft(46 + r() * 6, EDGE_Y + 1, 0.8, '#6f8c33') + pebble(30, EDGE_Y - 1.5, 4, 2.6, seed + 5) + pebble(56, EDGE_Y - 1, 2.5, 1.8, seed + 6);
-  } else if (kind === 'overhang') {
-    // Drips and nubs on the lip's outward side.
-    for (const x of [12, 33, 51]) {
-      const len = 4 + r() * 5;
-      inner += `<path d="M${x - 3} ${EDGE_Y + 1} Q${x} ${EDGE_Y - len} ${x + 3} ${EDGE_Y + 1} Z" fill="${ROCK.dark}"/>`;
-    }
-  } else {
-    inner += pebble(22 + r() * 18, EDGE_Y + 4, 3, 2, seed + 9);
-  }
-  return clip + inner;
-}
-for (const [kind, seed] of [['face', 21], ['slab', 31], ['ledge', 41], ['overhang', 51]]) {
-  piece(`rock_edge_${kind}`, EDGE_W, EDGE_H, edgeStrip(kind, seed), { edgeY: EDGE_Y, use: `the climbing edge on a ${kind}, tiled along the profile (edge line at y ${EDGE_Y})` });
-}
-
-// Holds: a sheet, five shapes across (jug, crimp, sloper, pinch, pocket), four colours down.
-const HOLD_W = 28;
-const HOLD_H = 24;
-const HOLD_SHAPES = ['jug', 'crimp', 'sloper', 'pinch', 'pocket'];
-const HOLD_COLOURS = [
-  ['#f08a24', '#ffc27a', '#a8510b'],
-  ['#2bb3a3', '#8de6da', '#14695f'],
-  ['#9b5fc0', '#d2a9ea', '#5c2f7a'],
-  ['#f2c230', '#fff0a0', '#a37a0c'],
-];
-function hold(shape, [c, hi, lo], ox, oy) {
-  const cx = ox + HOLD_W / 2;
-  const cy = oy + HOLD_H / 2 + 1;
-  const o = `stroke="${LINE}" stroke-width="0.9"`;
-  let s = '';
-  if (shape === 'jug') {
-    s += `<path d="M${cx - 11} ${cy - 2} Q${cx - 10} ${cy + 9} ${cx} ${cy + 9} Q${cx + 10} ${cy + 9} ${cx + 11} ${cy - 2} Q${cx} ${cy - 9} ${cx - 11} ${cy - 2} Z" fill="${c}" ${o}/>`;
-    s += `<path d="M${cx - 7} ${cy - 1} Q${cx} ${cy - 5} ${cx + 7} ${cy - 1} Q${cx} ${cy + 3} ${cx - 7} ${cy - 1} Z" fill="${lo}"/>`;
-    s += `<path d="M${cx - 8} ${cy + 4} Q${cx - 3} ${cy + 7} ${cx + 2} ${cy + 6}" stroke="${hi}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
-  } else if (shape === 'crimp') {
-    s += `<path d="M${cx - 12} ${cy + 1} Q${cx - 11} ${cy - 4} ${cx} ${cy - 4} Q${cx + 11} ${cy - 4} ${cx + 12} ${cy + 1} Q${cx} ${cy + 6} ${cx - 12} ${cy + 1} Z" fill="${c}" ${o}/>`;
-    s += `<path d="M${cx - 9} ${cy - 2} L${cx + 9} ${cy - 2}" stroke="${hi}" stroke-width="1.5" stroke-linecap="round"/>`;
-  } else if (shape === 'sloper') {
-    s += `<ellipse cx="${cx}" cy="${cy + 1}" rx="11" ry="8" fill="${c}" ${o}/>`;
-    s += `<ellipse cx="${cx - 3}" cy="${cy - 2}" rx="5" ry="3" fill="${hi}" opacity="0.85"/>`;
-    s += `<path d="M${cx - 8} ${cy + 5} Q${cx} ${cy + 9} ${cx + 8} ${cy + 5}" stroke="${lo}" stroke-width="1.4" fill="none"/>`;
-  } else if (shape === 'pinch') {
-    s += `<path d="M${cx - 5} ${cy - 10} Q${cx + 6} ${cy - 10} ${cx + 6} ${cy} Q${cx + 6} ${cy + 10} ${cx - 2} ${cy + 10} Q${cx - 8} ${cy + 6} ${cx - 6} ${cy - 2} Q${cx - 8} ${cy - 9} ${cx - 5} ${cy - 10} Z" fill="${c}" ${o}/>`;
-    s += `<path d="M${cx - 3} ${cy - 7} Q${cx + 2} ${cy - 3} ${cx + 1} ${cy + 5}" stroke="${hi}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
-  } else {
-    s += `<ellipse cx="${cx}" cy="${cy}" rx="11" ry="9" fill="${c}" ${o}/>`;
-    s += `<ellipse cx="${cx + 1}" cy="${cy + 1}" rx="5" ry="3.6" fill="${lo}"/>`;
-    s += `<path d="M${cx - 8} ${cy - 3} Q${cx - 4} ${cy - 7} ${cx + 2} ${cy - 7}" stroke="${hi}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
-  }
-  // The bolt, and last session's chalk.
-  s += `<circle cx="${cx + (shape === 'pocket' ? -6 : 0)}" cy="${cy + (shape === 'pocket' ? 4 : shape === 'pinch' ? 2 : 2)}" r="1.4" fill="#3b3b44"/>`;
-  s += `<ellipse cx="${cx - 2}" cy="${cy - 5}" rx="5" ry="1.6" fill="#ffffff" opacity="0.45"/>`;
-  return s;
-}
-{
-  let body = '';
-  HOLD_COLOURS.forEach((col, row) => HOLD_SHAPES.forEach((shape, i) => { body += hold(shape, col, i * HOLD_W, row * HOLD_H); }));
-  piece('climb_holds', HOLD_W * HOLD_SHAPES.length, HOLD_H * HOLD_COLOURS.length, body, {
-    cell: [HOLD_W, HOLD_H], shapes: HOLD_SHAPES, colours: HOLD_COLOURS.map((c) => c[0]),
-    use: 'the free climber\'s holds on the rock (one cell each: shapes across, colours down)',
-  });
-}
+// The rock itself (its mass, lit edges, ledges and holds) is Tiny Speck's al1 Mountaineering set since
+// 2026-12-17 (js/features/climb-lab-feature.js drawRock): the pack keeps the gear and the summit pieces.
 
 // Rope: the coil (the pack item) and the in-world segment the rope is drawn with (a strip that tiles along its length).
 {

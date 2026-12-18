@@ -1423,12 +1423,6 @@
     "code_glyph_spark",
     "code_bug",
     "patch_print",
-    "climb_lab_rock_fill",
-    "climb_lab_rock_edge_face",
-    "climb_lab_rock_edge_slab",
-    "climb_lab_rock_edge_ledge",
-    "climb_lab_rock_edge_overhang",
-    "climb_lab_climb_holds",
     "climb_lab_climb_rope",
     "climb_lab_climb_rope_segment",
     "climb_lab_climb_harness",
@@ -15628,11 +15622,11 @@
    "where": [
     {
      "file": "public/js/climb-lab.js",
-     "symbol": "CLIMB_TUNING, climbLabParams, buildProfile, walkAngleAt, holdsOf, attach, stepWall, pushOff, stepSwing, lunge, startFall, stepFall"
+     "symbol": "CLIMB_TUNING, climbLabParams, buildProfile, walkAngleAt, holdsOf, attach, stepWall, pushOff, stepSwing, lunge, startFall, stepFall, restStops, restStopAt"
     },
     {
      "file": "public/js/climb-lab-street.js",
-     "symbol": "climbLabStreet, climbLabPlatforms, climbLabBarriers, climbLabSpawn"
+     "symbol": "climbLabStreet, climbLabPlatforms, climbLabBarriers, climbLabSpawn, climbLabLandmarks (Tiny Speck's camp, bench, plants and icicles placed by height)"
     },
     {
      "file": "public/js/climb-lab-boot.js",
@@ -15640,7 +15634,7 @@
     },
     {
      "file": "public/js/features/climb-lab-feature.js",
-     "symbol": "climbLabFeature (ownsAvatarMove, the Rock wall's Rope up / Climb / Untie, the lab panel)"
+     "symbol": "climbLabFeature (ownsAvatarMove, the Rock wall's Rope up / Climb / Untie, the lab panel, rest stops, free-climb hints, the height gauge, the summit look)"
     },
     {
      "file": "public/assets/lab/climb-lab.json",
@@ -15660,7 +15654,7 @@
   },
   {
    "id": "climb-lab-art",
-   "title": "The climb lab's art pack: rope (coil and segment), harness, carabiner, piton, bolt anchor, chalk bag and puff, climbing holds, rock-edge pieces for slabs, faces, ledges and overhangs, a rock fill, a summit cairn and flag, and the worn harness and chalk bag",
+   "title": "The climb lab's art pack: rope (coil and segment), harness, carabiner, piton, bolt anchor, chalk bag and puff, a summit cairn and flag, and the worn harness and chalk bag",
    "kind": "visual",
    "status": "proposed",
    "where": [
@@ -15674,10 +15668,10 @@
     },
     {
      "file": "public/assets/sprites/made/climb-lab/",
-     "symbol": "18 lossless WebP files at 3x, listed in tools/provenance/made-sprites.json as experiments (climb_lab_*)"
+     "symbol": "12 lossless WebP files at 3x, listed in tools/provenance/made-sprites.json as experiments (climb_lab_*)"
     }
    ],
-   "why": "Austin 2026-12-12: \"Feel free to create an artwork pack for anything you might need.\" Glitch drew no climbing gear (GSJS has no rope, carabiner, piton or harness item), so the pack is ours, drawn as code in the look of Tiny Speck's alpine al1 set, own-work CC0.",
+   "why": "Austin 2026-12-12: \"Feel free to create an artwork pack for anything you might need.\" Glitch drew no climbing gear (GSJS has no rope, carabiner, piton or harness item), so the pack is ours, drawn as code in the look of Tiny Speck's alpine al1 set, own-work CC0. The rock, its holds and ledges were ours too until 2026-12-17, when Tiny Speck's own al1 Mountaineering set replaced them (Austin: \"the rock lab isn't using finalized graphics\").",
    "noCompare": "Tiny Speck drew no climbing gear, holds or climbing wall: there is no original to show beside it",
    "rows": []
   },
