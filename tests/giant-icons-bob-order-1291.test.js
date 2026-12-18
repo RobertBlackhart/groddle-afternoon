@@ -1,11 +1,10 @@
 /**
- * #1291: Giant Icons placed side by side in a house swapped which was in front as they bobbed: the
- * bob (ours; Glitch's Icons stood still) moved the sprite's y, the key game.js's entityOrder sorts
- * the entity layer by after depth, and every Icon has the same depth. The bob now lifts the picture
- * by its pivot. Draws eleven Icons in a home room with the real feature (vendored Pixi in a vm, as
- * tests/giant-icons-home.test.js), runs the bob for 20 s and sorts the layer each frame with
- * game.js's own entityOrder (read from the source): the order never changes, the picture still
- * bobs 0-6 px over its rest and the hit box rides with it.
+ * #1291 & Austin 2026-12-18: Placed Giant Icons settle firmly to the ground like original Glitch
+ * (no floating/bobbing lift), keeping one stable draw order and aligned hit box at rest.
+ * Draws eleven Icons in a home room with the real feature (vendored Pixi in a vm, as
+ * tests/giant-icons-home.test.js), runs for 20 s and sorts the layer each frame with
+ * game.js's own entityOrder (read from the source): the order never changes, the picture stays
+ * settled on its ground rest (zero lift), and the hit box stays aligned.
  * Run: node --test tests/giant-icons-bob-order-1291.test.js
  */
 import { it } from 'node:test';
@@ -25,7 +24,7 @@ globalThis.PIXI = PIXI;
 globalThis.Image = class { constructor() { this.naturalWidth = 40; this.naturalHeight = 30; this.width = 40; this.height = 30; } };
 const { installPixiFixes } = await import('../public/js/pixi-fixes.js?v=61fd7b8a');
 installPixiFixes(PIXI);
-const { giantIconsFeature } = await import('../public/js/features/giant-icons-feature.js?v=908d966d');
+const { giantIconsFeature } = await import('../public/js/features/giant-icons-feature.js?v=c26dc632');
 
 // game.js's comparator, verbatim from the source.
 const src = readFileSync(join(ROOT, 'public/game.js'), 'utf8');
@@ -34,7 +33,7 @@ const entityOrder = new Function('a', 'b', body);
 
 const GIANTS = ['alph', 'cosma', 'friendly', 'grendaline', 'humbaba', 'lem', 'mab', 'pot', 'spriggan', 'ti', 'zille'];
 
-it('#1291: placed Icons keep one draw order through the bob, which still lifts the picture', () => {
+it('#1291 / 2026-12-18: placed Icons sit grounded at rest (no bob) and keep one draw order', () => {
   let clock = 1_000_000;
   const targets = [];
   const engine = {
@@ -81,6 +80,45 @@ it('#1291: placed Icons keep one draw order through the bob, which still lifts t
   }
   assert.equal(seen.size, 1, `the Icons' draw order changed ${seen.size - 1} times in 20 s:\n${[...seen].slice(0, 4).join('\n')}`);
   assert.equal(keyMoved, 0, 'the sort key stays at rest');
-  assert.equal(boxOff, 0, 'the hit box rides with the picture');
-  assert.ok(low < 0.1 && high > 5.9 && high <= 6, `the picture bobs 0-6 px over its rest (${low.toFixed(2)}-${high.toFixed(2)})`);
+  assert.equal(boxOff, 0, 'the hit box aligns with the grounded picture');
+  assert.equal(low, 0, `the picture stays grounded with zero lift (min ${low})`);
+  assert.equal(high, 0, `the picture stays grounded with zero lift (max ${high})`);
+
+  // Owner menu offers Float by default; toggling floats 0-6 px with stable draw order, and Settle grounds it again.
+  const firstIcon = icons[0];
+  const verbsBefore = giantIconsFeature.verbsFor(firstIcon, engine);
+  assert.equal(verbsBefore.find((v) => v.id === 'toggle_float')?.label, 'Float');
+
+  // Float all 11 Icons and verify 0-6 px hover with stable draw order and aligned hit box.
+  for (const ic of icons) assert.equal(giantIconsFeature.runVerb(ic, 'toggle_float', engine), true);
+  assert.equal(giantIconsFeature.verbsFor(firstIcon, engine).find((v) => v.id === 'toggle_float')?.label, 'Settle');
+  assert.equal(giantIconsFeature.save().placed['home:house'][0].float, true, 'float persists in save');
+
+  const seenFloat = new Set([order()]);
+  let floatLow = Infinity;
+  let floatHigh = -Infinity;
+  let floatKeyMoved = 0;
+  let floatBoxOff = 0;
+  for (let f = 0; f < 20 * 60; f += 1) {
+    clock += 16;
+    giantIconsFeature.onTick(16, clock, engine);
+    seenFloat.add(order());
+    const foot = spr.y - spr.pivot.y * spr.scale.y;
+    const box = spr.y + (Number(spr._worldHitBelow) || 0);
+    if (spr.y !== rest) floatKeyMoved += 1;
+    if (Math.abs(foot - box) > 1e-9) floatBoxOff += 1;
+    floatLow = Math.min(floatLow, rest - foot);
+    floatHigh = Math.max(floatHigh, rest - foot);
+  }
+  assert.equal(seenFloat.size, 1, `floated Icons changed draw order ${seenFloat.size - 1} times`);
+  assert.equal(floatKeyMoved, 0, 'floated sort key stays at rest');
+  assert.equal(floatBoxOff, 0, 'floated hit box rides with the picture');
+  assert.ok(floatLow < 0.1 && floatHigh > 5.9 && floatHigh <= 6, `floated picture hovers 0-6 px (${floatLow.toFixed(2)}-${floatHigh.toFixed(2)})`);
+
+  // Settle returns the Icon immediately to 0 lift and clears row.float.
+  assert.equal(giantIconsFeature.runVerb(firstIcon, 'toggle_float', engine), true);
+  assert.equal(spr.pivot.y, 0, 'Settle immediately zeros pivot.y');
+  assert.equal(spr._worldHitBelow, 0, 'Settle immediately zeros _worldHitBelow');
+  assert.equal(giantIconsFeature.save().placed['home:house'][0].float, undefined, 'Settle clears float from save');
+  assert.equal(giantIconsFeature.verbsFor(firstIcon, engine).find((v) => v.id === 'toggle_float')?.label, 'Float');
 });

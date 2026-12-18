@@ -97,7 +97,7 @@ import {
   titheIcon,
   titheMessage,
   useEmblem,
-} from '../giant-icons.js?v=fc22602a';
+} from '../giant-icons.js?v=a4d66387';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { textureFromUrl } from '../textures.js?v=df50f621';
 import { playSheetOverlay } from '../overlay-art.js?v=7194f908';
@@ -107,14 +107,14 @@ import { CONVERSATION_RULES, adoptLegacyTalks, conversationRecord, hasCompleted,
 import { TELLERS } from '../conversations-data.js?v=f11b7e02';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { publicStreet } from '../shared-street.js?v=52b196ba';
-import { insideProof, readVisitScene } from '../neighbours-mp.js?v=8694cade';
-import { isHousePlace } from '../home-floors.js?v=5697941d';
+import { insideProof, readVisitScene } from '../neighbours-mp.js?v=d68fe5f2';
+import { isHousePlace } from '../home-floors.js?v=71f9da28';
 import { createMinnAccount } from '../minn-account.js?v=d4646b1d';
 import { saveStore, savedThrough } from '../save-store.js?v=a4851e66';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=2b1db9f5';
-import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=bc2562bf';
-import { homesFeature } from './homes-feature.js?v=035ec9a8';
-import { standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';
+import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=73c74f70';
+import { homesFeature } from './homes-feature.js?v=dd399d6f';
+import { standOnFeet } from '../sprite-feet.js?v=c22c813b';
 
 export const ICONS_FEATURE_ID = 'giant-icons';
 const WORLD_ART = (iconClass) => `assets/sprites/giant-icons/${iconClass}.webp`;
@@ -139,7 +139,7 @@ let drawnHome = null;
 let homePollAt = 0;
 /** #1074: where the Icons drawn on a visit stood when drawn (visitRowsPrint), '' otherwise. */
 let drawnVisitPrint = '';
-const visitRowsPrint = (rows) => rows.map((r) => `${r.id}@${r.x},${r.y}`).join(';');
+const visitRowsPrint = (rows) => rows.map((r) => `${r.id}@${r.x},${r.y}${r.float ? ':f' : ''}`).join(';');
 let groundPollAt = 0;
 /** Shared Icon stacks already asked for (claimSharedStack), by id: each is asked once a load. */
 let groundClaimed = new Set();
@@ -939,14 +939,18 @@ export const giantIconsFeature = {
     if (autoplayAt && now >= autoplayAt) autoplay(engine, now);
     const p = engine.player;
     for (const v of views) {
-      v.t += dtMs / 1000;
-      // The bob is ours (Glitch's Icons stood still): the picture lifts by its pivot, so the
-      // sprite's y, the key game.js sorts the entity layer by, stays at rest and Icons placed
-      // together keep their order (#1291). The hand-set hit box rides with the picture as before.
-      const lift = 3 + Math.sin(v.t * 1.6) * 3;
+      // Glitch's placed Icons sit grounded by default (items/include/icon.js); players may toggle
+      // Float per placed Icon (Austin 2026-12-18). Lifting by pivot.y keeps entityOrder (#1291) stable.
       v.sprite.y = v.baseY;
-      v.sprite.pivot.y = lift / (v.sprite.scale?.y || 1);
-      v.sprite._worldHitBelow = -lift;
+      if (v.row?.float === true) {
+        v.t = (Number(v.t) || 0) + dtMs / 1000;
+        const lift = 3 + Math.sin(v.t * 1.6) * 3;
+        if (v.sprite.pivot) v.sprite.pivot.y = lift / (v.sprite.scale?.y || 1);
+        v.sprite._worldHitBelow = -lift;
+      } else {
+        if (v.sprite.pivot) v.sprite.pivot.y = 0;
+        v.sprite._worldHitBelow = 0;
+      }
       if (!p) continue;
       // include/icon.js onPlayerCollision 565-575: a conversation offer comes
       // first and returns, so that collision bestows nothing (G214). The
@@ -1013,6 +1017,17 @@ export const giantIconsFeature = {
         rows.push({ id: verb, label: def.label, enabled: check.ok, reason: check.msg || '', tooltip: `${def.label}: ${def.stat === 'xp' ? 'iMG' : def.stat} from the Icon`, durationMs: 0 });
       }
     }
+    // Optional Float / Settle toggle for the owner (Austin 2026-12-18; grounded by default like Glitch).
+    if (!v.visit) {
+      const floating = v.row?.float === true;
+      rows.push({
+        id: 'toggle_float',
+        label: floating ? 'Settle' : 'Float',
+        enabled: true,
+        tooltip: floating ? 'Set this Icon back down on the ground' : 'Let this Icon float gently in place',
+        durationMs: 0,
+      });
+    }
     // canPickup (icon.js 1-12): in a POL only its owner picks it up.
     if (!v.visit) rows.push(packPickupVerb(engine, GIANT_ICON_DATA[v.row.giant]?.iconClass, { id: 'pickup', label: 'Pick up', enabled: true, tooltip: 'Put it in your pack', durationMs: 0 }));
     return rows;
@@ -1024,6 +1039,21 @@ export const giantIconsFeature = {
     if (verbId === 'pickup') {
       if (v.visit) return false;
       return pickUpView(engine, v);
+    }
+    if (verbId === 'toggle_float') {
+      if (v.visit) return false;
+      const next = v.row.float !== true;
+      if (next) v.row.float = true;
+      else delete v.row.float;
+      if (!next) {
+        if (v.sprite?.pivot) v.sprite.pivot.y = 0;
+        if (v.sprite) v.sprite._worldHitBelow = 0;
+      }
+      const label = GIANT_ICON_DATA[v.row.giant]?.label || 'Icon';
+      say(engine, next ? `Your ${label} floats gently in place.` : `Your ${label} settles to the ground.`);
+      engine.save?.();
+      publish(engine);
+      return true;
     }
     if ((verbId === 'tithe' || (ICON_VERBS[verbId] && v.home)) && sharedAt(engine, v)) {
       sharedVerb(engine, v, verbId);

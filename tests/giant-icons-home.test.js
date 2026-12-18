@@ -44,9 +44,9 @@ globalThis.Image = FakeImage;
 const { installPixiFixes } = await import('../public/js/pixi-fixes.js?v=61fd7b8a');
 installPixiFixes(PIXI);
 
-const { PLACE_TEXT, giantIconsFeature } = await import('../public/js/features/giant-icons-feature.js?v=908d966d');
-const { GIANT_ICON_IDS, applyIconAct, bestowCheck, createIconState, homePlaceKey, normalizeVisitIcons, pickUpIcon, placeIcon, shiftHomeIcons } = await import('../public/js/giant-icons.js?v=fc22602a');
-const { normalizeHomeView } = await import('../public/js/neighbours-mp.js?v=8694cade');
+const { PLACE_TEXT, giantIconsFeature } = await import('../public/js/features/giant-icons-feature.js?v=c26dc632');
+const { GIANT_ICON_IDS, applyIconAct, bestowCheck, createIconState, homePlaceKey, normalizeVisitIcons, pickUpIcon, placeIcon, shiftHomeIcons } = await import('../public/js/giant-icons.js?v=a4d66387');
+const { normalizeHomeView } = await import('../public/js/neighbours-mp.js?v=d68fe5f2');
 
 const HOME_STREET = 'RH_HOME_EXT';
 const HOME_HOUSE = 'RH_HOME_INT';
@@ -161,12 +161,12 @@ describe('an Icon placed at home', () => {
     tick(engine);
     giantIconsFeature.runPackVerb('icon_alph', 'place', engine);
     const [t] = iconTargets(engine);
-    assert.deepEqual(verbIds(engine, t), ['tithe!', 'ruminate', 'revere', 'reflect', 'pickup']);
+    assert.deepEqual(verbIds(engine, t), ['tithe!', 'ruminate', 'revere', 'reflect', 'toggle_float', 'pickup']);
     const mood = engine.pc.mood;
     assert.equal(giantIconsFeature.runVerb(t, 'ruminate', engine), true);
     assert.ok(engine.pc.mood > mood, 'the mood is yours');
     assert.match(engine.said.at(-1), /You ruminated on an Icon of Alph/);
-    assert.deepEqual(verbIds(engine, t), ['tithe!', 'ruminate!', 'revere', 'reflect', 'pickup']);
+    assert.deepEqual(verbIds(engine, t), ['tithe!', 'ruminate!', 'revere', 'reflect', 'toggle_float', 'pickup']);
     assert.equal(engine.data.iconPlaced, 'alph:19', 'one of its 20 actions');
     assert.equal(giantIconsFeature.runVerb(t, 'pickup', engine), true);
     assert.equal(engine.inv.icon_alph, 1);
@@ -180,7 +180,7 @@ describe('an Icon placed at home', () => {
     assert.match(engine.offered[0].beats[0].text, /picked up by anyone/);
     engine.offered[0].onAccept();
     const [t] = iconTargets(engine);
-    assert.deepEqual(verbIds(engine, t), ['tithe!', 'pickup']);
+    assert.deepEqual(verbIds(engine, t), ['tithe!', 'toggle_float', 'pickup']);
     assert.equal(engine.data.iconHere, '');
   });
 
