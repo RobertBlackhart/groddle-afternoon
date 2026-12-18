@@ -32,6 +32,19 @@
         loc.replace('../?' + kept.join('&') + loc.hash);
         return;
       }
+      // Housing Showroom links opened under /play/online/?showroom=... hand off to /play/?showroom=...&as=online
+      // so testers preview every housing style in a disposable sandbox with bug reporting while keeping their save untouched.
+      if (/(?:^|[?&])showroom(?:=|&|$)/i.test(loc.search)) {
+        var sKept = [];
+        var sParts = loc.search.slice(1).split('&');
+        for (var si = 0; si < sParts.length; si++) {
+          var skv = sParts[si];
+          if (/^(?:showroom|bogstyle|framestyle|floor|treestyle)(?:=|$)/i.test(skv)) sKept.push(skv);
+        }
+        sKept.push('as=online');
+        loc.replace('../?' + sKept.join('&') + loc.hash);
+        return;
+      }
       var clean = loc.pathname + loc.hash;
       try {
         w.history.replaceState(w.history.state, '', clean);
@@ -118,9 +131,9 @@
   <!-- The UI font, self-hosted (style.css @font-face; OFL in assets/fonts/nunito/): the roman latin file, before first paint. -->
   <link rel="preload" href="assets/fonts/nunito/nunito-roman-latin.woff2" as="font" type="font/woff2" crossorigin />
   <!-- The Classic interface (js/classic/ui-mode.js sets <html data-ui="classic">); every rule is scoped to it. -->
-  <link rel="stylesheet" href="css/classic.css?v=9861d748" />
+  <link rel="stylesheet" href="css/classic.css?v=c0f6290f" />
   <!-- Content keys for data and art URLs (js/data-urls.js): before every other script. -->
-  <script src="js/data-versions.js?v=dd05ee4d"></script>
+  <script src="js/data-versions.js?v=d3655e52"></script>
   <script src="js/data-urls.js?v=679ebe7e"></script>
   <script src="vendor/pixi/pixi-8.23.0.min.js"></script>
   <link rel="icon" href="favicon.svg?v=41afad3f" type="image/svg+xml" />
@@ -1253,6 +1266,6 @@
   <!-- G1117: ahead of game.js, so the loading card counts the game's code as it downloads. -->
   <script type="module" src="js/boot-progress.js?v=cf0e3e0c"></script>
   <!-- game.js loads once the multiplayer save is in memory (js/online-boot.js). -->
-  <script type="module" id="online-boot" src="js/online-boot.js?v=75b35bd7" data-game="game.js?v=95978645"></script>
+  <script type="module" id="online-boot" src="js/online-boot.js?v=75b35bd7" data-game="game.js?v=48ece509"></script>
 </body>
 </html>

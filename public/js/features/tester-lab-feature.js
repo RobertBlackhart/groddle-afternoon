@@ -22,25 +22,25 @@ import { offMapStreet } from '../map-graph.js?v=d8041034';
 import { STREET_INDEX } from '../street-loader.js?v=058d1dc0';
 import { createMinnAccount } from '../minn-account.js?v=d4646b1d';
 import { textureFromUrl } from '../textures.js?v=df50f621';
-import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';
+import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=c22c813b';
 import { sceneAnim } from '../deco-anim.js?v=b19c4aeb';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=16a094aa';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=db7c8776';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=28acb462';
 import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
 import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
 import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
-import { ownStaffPlaque } from '../staff-plaque.js?v=ebdf615a';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=7b445359';
-import { finderFlagOn, setFinderFlag } from '../finder.js?v=87042480';
-import { openFindMode } from './finder-feature.js?v=971fd9a3';
-import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=d5589158';
+import { ownStaffPlaque } from '../staff-plaque.js?v=ea97ee28';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=4a7d71f2';
+import { finderFlagOn, setFinderFlag } from '../finder.js?v=0e406ed8';
+import { openFindMode } from './finder-feature.js?v=2ff9f64c';
+import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=3a09ef8a';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=4da7e855';
-import { libraryJob } from '../group-hall-library.js?v=20d5e9e0';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=292e6bc7';
+import { libraryJob } from '../group-hall-library.js?v=22f724bf';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import {
   TESTER_LAB_ARRIVE_SCREEN,
@@ -82,7 +82,7 @@ import {
   testerLabTierInfo,
   testerLabUnlockedTier,
   weirdRoomByTsid,
-} from '../tester-lab.js?v=544155d2';
+} from '../tester-lab.js?v=e2f23da3';
 
 export const TESTER_LAB_FEATURE_ID = 'tester-lab';
 const HOLD = 'tester_lab';
@@ -118,6 +118,22 @@ let plaqueBusy = false;
 
 let views = [];
 let targets = [];
+
+function registerKeepsakeItem(id) {
+  const meta = TESTER_LAB_KEEPSAKE_META[id];
+  if (!meta) return;
+  ensureItem(id, {
+    label: meta.name,
+    desc: meta.desc,
+    baseCost: 0,
+    stackMax: 1,
+    sellable: false,
+    donatable: false,
+    tags: ['no_trade', 'collectible'],
+  });
+}
+
+for (const id of TESTER_LAB_KEEPSAKES) registerKeepsakeItem(id);
 let darknessSpr = null;
 let demonGlow = null;
 let serverGlow = null;
@@ -605,7 +621,21 @@ export function openTeleporterModal(engine) {
   const isOnline = engine?.mode === 'multiplayer';
   const protoCards = TESTER_LAB_PROTOTYPES.map((p) => {
     let actions;
-    if (p.action === 'host-event') {
+    if (p.action === 'housing-showroom') {
+      const links = Array.isArray(p.extraLinks) ? p.extraLinks : [];
+      actions = links.map((lnk, i) => {
+        const place = lnk.place || 'house';
+        const href = isOnline ? `/play/?showroom=${place}&as=online` : `/play/?showroom=${place}`;
+        return el('a', {
+          class: `tlab-btn${i === 0 ? ' primary' : ''}`,
+          href,
+          target: '_blank',
+          rel: 'noopener',
+          'data-tlab-showroom': place,
+          text: lnk.label,
+        });
+      });
+    } else if (p.action === 'host-event') {
       actions = isOnline
         ? [
             el('button', {
@@ -1029,12 +1059,26 @@ export function openWorkbenchModal(engine) {
     el('p', { class: 'tlab-lead', text: 'Also unlocks the toggleable gold "Architect of Ur" House Plaque, Hall of Testers Honor Roll listing, Lab Radio Lock, and Off The Wall Jump Lab Toy.' }),
   ]);
 
+  const isOnline = engine?.mode === 'multiplayer';
+  const showroomHref = isOnline ? '/play/?showroom=house&as=online' : '/play/?showroom=house';
+  const showroomRow = el('div', { class: 'tlab-actions' }, [
+    el('a', {
+      class: 'tlab-btn primary',
+      href: showroomHref,
+      target: '_blank',
+      rel: 'noopener',
+      'data-tlab-open-showroom': '1',
+      text: 'Try in Housing Showroom',
+    }),
+  ]);
+
   openDialog('workbench', engine, {
     title: 'Blueprint Workbench · 5-Tier Progression',
     icon: 'assets/sprites/furniture/upgrades/furniture_tabledeco/139@3x.webp',
   }, [
     buildTierProgressBanner(engine, unlockBtn),
     el('p', { class: 'tlab-lead', 'data-tlab-workbench-hint': '1', text: TESTER_LAB_TEXT.workbenchHint }),
+    showroomRow,
     t1Block,
     t2Block,
     t3Block,
@@ -1145,7 +1189,7 @@ function grantKeepsakeLocal(engine, id) {
     labState = normalizeTesterLabState({ ...labState, keepsakes: [...labState.keepsakes, id] });
   }
   syncEngineState(engine);
-  ensureItem(id);
+  registerKeepsakeItem(id);
   if (engine.inv) addItem(engine.inv, id, 1);
   const meta = TESTER_LAB_KEEPSAKE_META[id];
   const label = meta?.name || id;

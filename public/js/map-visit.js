@@ -56,6 +56,11 @@ export function mapVisitParams(search) {
     const tier = raw === 'intermediate' || raw === 'expert' ? raw : 'novice';
     return { kind: 'climblab', map: tier };
   }
+  if (p.has('showroom') && !p.has('mapdraft') && !p.has('map') && !p.has('climblab')) {
+    const raw = String(p.get('showroom') || '').trim().toLowerCase();
+    const place = raw === 'street' || raw === 'apartment' || raw === 'bog' || raw === 'treehouse' ? raw : 'house';
+    return { kind: 'showroom', map: place };
+  }
   const kind = p.has('mapdraft') ? 'mapdraft' : p.has('map') ? 'map' : '';
   if (!kind) return null;
   const map = String(p.get(kind) || '');
@@ -236,7 +241,7 @@ export async function bootMapVisit({ win = globalThis, doc = globalThis.document
     showVisitRefusal(doc, {
       why,
       freshHref: freshPlayHref(win.location.href),
-      backHref: want.kind === 'climblab' ? onlineHref : visitBackHref(doc?.referrer, win.location.origin),
+      backHref: want.kind === 'climblab' || want.kind === 'showroom' ? onlineHref : visitBackHref(doc?.referrer, win.location.origin),
       signInHref: onlineHref,
     });
     return new Promise(() => {});

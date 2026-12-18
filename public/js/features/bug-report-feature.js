@@ -84,13 +84,13 @@
 
 import { bagTrailLine } from '../bag-trail.js?v=fe9c0e14';
 import { createReportsApi, REPORT_PICTURE, REPORT_TEXT, UNREAD_POLL_MS, base64Size, isPictureKey, pictureSize, reportFromHash } from '../reports.js?v=fd754f25';
-import { mountReportsSheet } from '../ui/reports-sheet.js?v=6431f516';
+import { mountReportsSheet } from '../ui/reports-sheet.js?v=da4da0ff';
 import { PICTURE_TEXT } from '../report-pictures.js?v=3edf8b53';
 import { canvasTransparent } from '../render-probe.js?v=b8bc631d';
 import { marksLine, startBaitCheck } from '../extension-marks.js?v=36c70f4b';
 import { imageFailureLine } from '../textures.js?v=df50f621';
-import { mapVisit } from '../map-visit.js?v=b6dade5d';
-import { TESTER_LAB_LABEL, isTesterLabTsid, testerLabAllowed, testerLabPlaceSubtitle } from '../tester-lab.js?v=544155d2';
+import { mapVisit } from '../map-visit.js?v=3f1b804f';
+import { TESTER_LAB_LABEL, isTesterLabTsid, testerLabAllowed, testerLabPlaceSubtitle } from '../tester-lab.js?v=e2f23da3';
 
 export const BUG_REPORT_FEATURE_ID = 'bug-report';
 
@@ -348,7 +348,9 @@ export function reportContext(engine, errors = [], env = globalThis, bait = null
   try {
     const v = mapVisit();
     const cl = env?.groddleClimbLab?.state?.();
+    const sr = env?.groddleShowroom?.state?.();
     if (cl) visitLine = `climblab:${cl.tier}/${cl.look}/${cl.mode}${v ? ` (as ${v.name})` : ''}`;
+    else if (sr) visitLine = `showroom:${sr.place}${sr.detail ? `/${sr.detail}` : ''}${v ? ` (as ${v.name})` : ''}`;
     else if (v) visitLine = `visit:${v.kind}:${v.map} (as ${v.name})`;
   } catch { visitLine = ''; }
   if (visitLine) panels = [visitLine, panels].filter(Boolean).join(', ');

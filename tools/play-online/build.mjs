@@ -53,6 +53,19 @@ const MODE_ENTRY = `  <!--
         loc.replace('../?' + kept.join('&') + loc.hash);
         return;
       }
+      // Housing Showroom links opened under /play/online/?showroom=... hand off to /play/?showroom=...&as=online
+      // so testers preview every housing style in a disposable sandbox with bug reporting while keeping their save untouched.
+      if (/(?:^|[?&])showroom(?:=|&|$)/i.test(loc.search)) {
+        var sKept = [];
+        var sParts = loc.search.slice(1).split('&');
+        for (var si = 0; si < sParts.length; si++) {
+          var skv = sParts[si];
+          if (/^(?:showroom|bogstyle|framestyle|floor|treestyle)(?:=|$)/i.test(skv)) sKept.push(skv);
+        }
+        sKept.push('as=online');
+        loc.replace('../?' + sKept.join('&') + loc.hash);
+        return;
+      }
       var clean = loc.pathname + loc.hash;
       try {
         w.history.replaceState(w.history.state, '', clean);
