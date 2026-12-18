@@ -1737,7 +1737,12 @@ export const animalMoodFeature = {
         standStill(engine, r);
       }
     } else if (pose === 'stand' || pose === 'eat') {
-      if (spr) delete spr._piggyPathIdle;
+      // A look or sniff cut short (a player opens its menu mid-clip): the walk frames again before it
+      // stands. Left on the stopped clip, a yard Piggy reads as a verb's one-shot (stepExtra's oneShot,
+      // the visitor's stepAnimals too) and stays held with no one at it until the street reloads.
+      if (spr?._piggyPathIdle) walkAgain(engine, r);
+      // No walk frames to go back to: it keeps the idle mark, so the stopped clip is still no hold.
+      if (spr && (spr.loop || !spr._piggyPathIdle)) delete spr._piggyPathIdle;
       // At its food (a server trip's pause) it stands, after any chew the server's "ate" played.
       standStill(engine, r);
     } else if (was) {
