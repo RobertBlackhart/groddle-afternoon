@@ -84,10 +84,12 @@ import {
   isStorageClass,
   newOpId,
   normalizeContents,
+  parseSdbKeep,
   parseSdbPrice,
   slotHoldsBag,
   sdbBuyMax,
   sdbCheckEmpty,
+  sdbKept,
   sdbQuote,
   sdbSelling,
   sdbUntradeable,
@@ -317,9 +319,9 @@ function boxShown(engine, row, owner) {
   if (owner) {
     if (mp(engine) && ownState().shared) {
       const b = ownBoxes.get(ownUid(row.id));
-      return { selling: Boolean(b?.selling && sdbSelling({ ...row, selling: true, price: b.price })), price: b?.price || row.price || 0, income: b?.income || 0, stock: b?.stock ?? row.display?.count ?? 0 };
+      return { selling: Boolean(b?.selling && sdbSelling({ ...row, selling: true, price: b.price })), price: b?.price || row.price || 0, income: b?.income || 0, stock: b?.stock ?? row.display?.count ?? 0, keep: b?.keep || 0 };
     }
-    return { selling: sdbSelling(row), price: row.price || 0, income: 0, stock: row.display?.count || 0 };
+    return { selling: sdbSelling(row), price: row.price || 0, income: 0, stock: row.display?.count || 0, keep: sdbKept(row) };
   }
   const b = visitBox(row.id);
   return b ? { selling: b.stock > 0, price: Number(b.price) || 0, income: 0, stock: Number(b.stock) || 0, class: String(b.class || '') } : { selling: false, price: 0, income: 0, stock: 0 };
@@ -335,7 +337,8 @@ function boxShown(engine, row, owner) {
 function boxHover(engine, row, owner, name) {
   const shown = boxShown(engine, row, owner);
   const cls = row.display?.classTsid || shown?.class || '';
-  const count = shown?.selling ? shown.stock : row.display?.count || 0;
+  // #1528: a selling box's count is what is for sale (my own box: the stack less my Keep back).
+  const count = shown?.selling ? Math.max(0, shown.stock - (shown.keep || 0)) : row.display?.count || 0;
   if (!cls) return name;
   return sdbHoverLabel({ name, count, label: labelOf(cls), plural: pluralOf(cls), selling: Boolean(shown?.selling), price: priceText(shown?.price || 0), notForSale: sdbUntradeable(row), words: hoverWords(engine, row, owner, cls, shown) });
 }
@@ -565,7 +568,8 @@ function createSite() {
   }
   return {
     mine: () => call('homes/boxes'),
-    price: (uid, price) => call('homes/boxes', { method: 'PUT', body: { uid, price } }),
+    // #1528: keep, how many stay unsold (none sent leaves the site's as it was).
+    price: (uid, price, keep = null) => call('homes/boxes', { method: 'PUT', body: keep == null ? { uid, price } : { uid, price, keep } }),
     stop: (uid) => call(`homes/boxes/${Number(uid)}`, { method: 'DELETE' }),
     collect: (uid, op) => call(`homes/boxes/${Number(uid)}/collect`, { method: 'POST', body: { op } }),
     street: (owner) => askHome(owner, (id) => call(`homes/${id}/street${insideQuery(id)}`)),
@@ -587,7 +591,7 @@ async function loadOwn(engine, { force = false } = {}) {
   ownLoading = true;
   try {
     const a = await siteApi().mine();
-    ownBoxes = new Map((a?.boxes || []).map((b) => [Number(b.uid), { price: Number(b.price) || 0, selling: b.selling === true, income: Number(b.income) || 0, stock: Number(b.stock) || 0, class: String(b.class || '') }]));
+    ownBoxes = new Map((a?.boxes || []).map((b) => [Number(b.uid), { price: Number(b.price) || 0, selling: b.selling === true, income: Number(b.income) || 0, stock: Number(b.stock) || 0, keep: Number(b.keep) || 0, class: String(b.class || '') }]));
     ownLoadedAt = Date.now();
     applyOwnerOps(engine, a?.ops || []);
   } catch (err) {
@@ -1098,6 +1102,8 @@ function openPricer(engine, row) {
   const cls = row.display?.classTsid;
   if (!cls) return;
   const info = ownBoxInfo(engine, row);
+  // #1528 Keep back (ours): beside the price, how many of the stack stay unsold (0 to the stack).
+  const stack = Math.max(0, Number(row.display.count) || 0);
   openPriceDialog({
     title: T.setSelling.replace(/^./, (c) => c.toUpperCase()),
     single: T.pricerTitle(labelOf(cls)),
@@ -1105,32 +1111,35 @@ function openPricer(engine, row) {
     value: info.price || 1,
     help: T.priceHelp,
     submit: T.setPrice,
-    onSet: async (text) => {
+    keep: { label: T.keepBack, value: Math.min(stack, info.keep || 0), max: stack, help: T.keepHelp, note: (k) => (k >= stack ? T.allKept : T.forSaleOfStack(stack - k, stack)) },
+    onSet: async (text, keepText) => {
       const price = parseSdbPrice(text);
       if (price == null) return T.priceHelp;
-      return setPrice(engine, row, price);
+      return setPrice(engine, row, price, keepText == null ? null : parseSdbKeep(keepText));
     },
   });
 }
 
 /** onInputBoxResponse: a price over 0 sells, 0 stops. Answers words for the dialog, or ''. */
-async function setPrice(engine, row, price) {
-  const was = { selling: row.selling, price: row.price };
-  const res = setSdbPrice(row, price, { forSale: forSale(engine, row) });
+async function setPrice(engine, row, price, keep = null) {
+  const was = { selling: row.selling, price: row.price, keep: row.keep };
+  const res = setSdbPrice(row, price, { forSale: forSale(engine, row), keep });
   if (!res.ok) return res.msg;
   if (mp(engine) && ownState().shared) {
     try {
       // The site reads the stored house: what is in the box now must be saved first.
       await flush(engine);
-      const a = price > 0 ? await siteApi().price(ownUid(row.id), price) : await siteApi().stop(ownUid(row.id));
-      ownBoxes = new Map((a?.boxes || []).map((b) => [Number(b.uid), { price: Number(b.price) || 0, selling: b.selling === true, income: Number(b.income) || 0, stock: Number(b.stock) || 0, class: String(b.class || '') }]));
+      const a = price > 0 ? await siteApi().price(ownUid(row.id), price, keep) : await siteApi().stop(ownUid(row.id));
+      ownBoxes = new Map((a?.boxes || []).map((b) => [Number(b.uid), { price: Number(b.price) || 0, selling: b.selling === true, income: Number(b.income) || 0, stock: Number(b.stock) || 0, keep: Number(b.keep) || 0, class: String(b.class || '') }]));
       applyOwnerOps(engine, a?.ops || []);
       client?.send?.('home_refresh', { what: 'boxes' });
     } catch (err) {
       row.selling = was.selling;
       row.price = was.price;
+      row.keep = was.keep;
       if (!row.selling) delete row.selling;
       if (!row.price) delete row.price;
+      if (!row.keep) delete row.keep;
       return err?.message || T.failed;
     }
   }

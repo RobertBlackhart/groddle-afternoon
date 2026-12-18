@@ -52,7 +52,7 @@ describe('#729 the hover words (enter-chooser.js)', () => {
     assert.match(storage, /const hoverLabel = isSdbClass\(row\.classTsid\) \? \(\) => boxHover\(engine, row, owner, name\) : '';/);
     const body = storage.slice(storage.indexOf('function boxHover('), storage.indexOf('function sceneKey('));
     assert.match(body, /const shown = boxShown\(engine, row, owner\);/, 'the ledger stock for a selling box (boxShown)');
-    assert.match(body, /const count = shown\?\.selling \? shown\.stock : row\.display\?\.count \|\| 0;/);
+    assert.match(body, /const count = shown\?\.selling \? Math\.max\(0, shown\.stock - \(shown\.keep \|\| 0\)\) : row\.display\?\.count \|\| 0;/);
   });
 });
 

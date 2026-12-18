@@ -144,6 +144,11 @@ export const STORAGE_TEXT = Object.freeze({
   pricerQty: (n) => `Quantity: ${n}`, // :245
   setPrice: 'Set price', // :251
   priceHelp: 'Type a price of 1 currant or more. 0 stops the selling.', // ours
+  // #1528 Keep back (ours: Glitch had no keep-back; Austin 2026-12-18, pick A).
+  keepBack: 'Keep back',
+  keepHelp: 'How many stay in the box, not for sale. 0 sells them all.',
+  forSaleOfStack: (n, of) => `${n.toLocaleString('en-US')} of ${of.toLocaleString('en-US')} for sale`,
+  allKept: 'All kept back, so none are for sale.',
   nowSelling: (plural, price) => `You're selling ${plural} for ${price.toLocaleString('en-US')} ${price === 1 ? 'currant' : 'currants'} each.`, // ours
   stopped: (plural) => `You stopped selling ${plural}.`, // buildVerbMessage 'stopped selling', ours in full
   // sellItem 1139-1278 and StoreBuyUI.as.
@@ -560,12 +565,37 @@ export function parseSdbPrice(text) {
   return Number.isInteger(n) && n >= 0 && n <= SDB_PRICE_MAX ? n : null;
 }
 
+/** #1528 (ours): the pricer's Keep back, its first 7 characters' digits (as the price); blank is 0. */
+export function parseSdbKeep(text) {
+  const digits = String(text ?? '').trim().slice(0, 7).replace(/[^0-9]/g, '');
+  const n = digits ? Number(digits) : 0;
+  return Number.isInteger(n) ? Math.max(0, Math.min(SDB_COUNT_MAX, n)) : 0;
+}
+
+/**
+ * #1528 Keep back (ours: Glitch had no keep-back; Austin 2026-12-18, pick A): how many of the box's
+ * stack stay unsold, `keep` on its row (online the site keeps its own, groddle_home_boxes.keep_back,
+ * never a client's word). 0 to the stack: a stack that dropped below it (the owner took some out)
+ * is all kept. The kept ones are the newest (a sale takes the oldest first).
+ */
+export function sdbKept(box, count = null) {
+  const stack = whole(count ?? box?.display?.count);
+  return Math.max(0, Math.min(whole(box?.keep), stack));
+}
+
+/** #1528: what a box has for sale: its stack (`count`, the site's when given) less what it keeps back. */
+export function sdbForSaleCount(box, count = null) {
+  const stack = whole(count ?? box?.display?.count);
+  return Math.max(0, stack - sdbKept(box, stack));
+}
+
 /**
  * onInputBoxResponse 1088-1101: a price over 0 sells, 0 stops. Only with
  * something in the box (1085) and not while the box itself is for sale
- * (canVend). Mutates the row; returns { ok, selling, price } or { ok:false, msg }.
+ * (canVend). Mutates the row; returns { ok, selling, price, keep? } or { ok:false, msg }.
+ * #1528 `keep`: the Keep back, capped to the stack (none named leaves the row's; 0 takes it off).
  */
-export function setSdbPrice(box, price, { forSale = false } = {}) {
+export function setSdbPrice(box, price, { forSale = false, keep = null } = {}) {
   if (!box || !isSdbClass(box.classTsid)) return { ok: false, reason: 'not_box', msg: STORAGE_TEXT.wrongStore };
   if (forSale) return { ok: false, reason: 'for_sale', msg: STORAGE_TEXT.forSale };
   if (!box.display?.count) return { ok: false, reason: 'empty', msg: STORAGE_TEXT.noLongerSelling };
@@ -578,7 +608,9 @@ export function setSdbPrice(box, price, { forSale = false } = {}) {
   } else {
     delete box.selling;
   }
-  return { ok: true, selling: box.selling === true, price: whole(box.price) };
+  if (keep != null) box.keep = Math.max(0, Math.min(whole(keep), whole(box.display.count)));
+  if (box.keep != null && !(box.keep > 0)) delete box.keep;
+  return { ok: true, selling: box.selling === true, price: whole(box.price), ...(box.keep > 0 ? { keep: box.keep } : {}) };
 }
 
 /*
@@ -750,12 +782,13 @@ export function sdbCheckEmpty(box) {
 
 /**
  * getStoreInfo 1043-1061: what a box sells, { classTsid, cost, count }, or
- * null when it isn't selling. `stock` (online, the site's count) stands for
- * the box's own when given.
+ * null when it isn't selling. `stock` (online, the site's count, already less
+ * the Keep back) stands for the box's own when given; the box's own is less
+ * its Keep back (#1528), and a box that keeps it all sells nothing.
  */
 export function sdbStoreItem(box, stock = null) {
   if (!sdbSelling(box)) return null;
-  const count = stock == null ? whole(box.display.count) : whole(stock);
+  const count = stock == null ? sdbForSaleCount(box) : whole(stock);
   return count > 0 ? { classTsid: box.display.classTsid, cost: whole(box.price), count } : null;
 }
 

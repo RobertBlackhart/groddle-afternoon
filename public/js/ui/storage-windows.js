@@ -111,6 +111,7 @@ const CSS = `
 .hst-dialog .hst-body { display: block; padding: var(--sp-6) var(--sp-7); }
 .hst-dialog .hst-sub { margin: 0 0 var(--sp-4); color: var(--text-muted); font-weight: 700; }
 .hst-dialog .hst-price-row { display: flex; align-items: center; gap: var(--sp-3); margin: var(--sp-3) 0; font-weight: 800; }
+.hst-dialog .hst-keep-label { min-width: 5.5rem; }
 .hst-dialog .hst-price-row input { width: 9rem; font: inherit; font-weight: 800; padding: 6px 8px; border-radius: var(--radius-md); border: 2px solid var(--c-sand-86); background: var(--surface-bright); color: var(--text); }
 .hst-dialog .hst-actions { display: flex; justify-content: flex-end; gap: var(--sp-4); margin-top: var(--sp-6); flex-wrap: wrap; }
 .hst-store-item { display: flex; gap: var(--sp-5); align-items: center; }
@@ -723,8 +724,14 @@ export function openTrophyCaseWindow(opts) {
   return h;
 }
 
-/** set_selling_price's input (bag_furniture_sdb.js 241-260): Price per <name>, Quantity, Set price. */
-export function openPriceDialog({ title, single, qty, value, help = '', submit = 'Set price', cancel = 'Cancel', onSet, onClose }) {
+/**
+ * set_selling_price's input (bag_furniture_sdb.js 241-260): Price per <name>, Quantity, Set price.
+ * #1528 `keep` ({ label, value, max, help?, note?(n) }; ours: Glitch had no keep-back): a Keep back
+ * field beside the price, how many of the stack stay unsold (0 to max, typed digits only), and
+ * `note(n)` the line under it ("6 of 10 for sale"). onSet(priceText, keepText) answers words to
+ * show, or '' when it went through.
+ */
+export function openPriceDialog({ title, single, qty, value, help = '', submit = 'Set price', cancel = 'Cancel', keep = null, onSet, onClose }) {
   const h = frame('price', title, '', { onClose });
   const body = el('div', { class: 'hst-body' });
   body.append(el('p', { class: 'hst-sub' }, qty));
@@ -735,6 +742,27 @@ export function openPriceDialog({ title, single, qty, value, help = '', submit =
   row.append(input, document.createTextNode('currants'));
   body.append(row);
   if (help) body.append(el('p', { class: 'hst-sub' }, help));
+  let keepInput = null;
+  if (keep) {
+    const max = Math.max(0, Math.floor(Number(keep.max) || 0));
+    const krow = el('label', { class: 'hst-price-row hst-keep-row' });
+    krow.append(el('span', { class: 'hst-keep-label' }, keep.label || 'Keep back'));
+    keepInput = el('input', { type: 'text', inputmode: 'numeric', maxlength: '7', 'aria-label': keep.label || 'Keep back', 'data-hst-keep': '' });
+    keepInput.value = String(Math.max(0, Math.min(max, Math.floor(Number(keep.value) || 0))));
+    const knote = el('p', { class: 'hst-sub', 'data-hst-keep-note': '' });
+    const paintNote = () => { knote.textContent = typeof keep.note === 'function' ? keep.note(Math.min(max, Number(keepInput.value) || 0)) : ''; };
+    keepInput.addEventListener('input', () => {
+      keepInput.value = keepInput.value.replace(/[^0-9]/g, '').slice(0, 7);
+      if (Number(keepInput.value) > max) keepInput.value = String(max);
+      paintNote();
+    });
+    keepInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') ok.click(); });
+    krow.append(keepInput);
+    body.append(krow);
+    if (keep.help) body.append(el('p', { class: 'hst-sub' }, keep.help));
+    body.append(knote);
+    paintNote();
+  }
   const foot = el('div', { class: 'hst-actions' });
   const no = el('button', { type: 'button', class: 'hst-btn' }, cancel);
   no.addEventListener('click', () => h.close());
@@ -742,7 +770,7 @@ export function openPriceDialog({ title, single, qty, value, help = '', submit =
   const note = noteLine(body);
   ok.addEventListener('click', async () => {
     ok.disabled = true;
-    const why = await onSet(input.value);
+    const why = await onSet(input.value, keepInput ? keepInput.value : null);
     ok.disabled = false;
     if (why) note(why, true);
     else h.close();
