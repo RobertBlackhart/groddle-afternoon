@@ -18,14 +18,14 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { PLACE_HOLDS, leavePlaceHold } from '../public/js/instance-holds.js?v=42271e32';
-import { FEATURES } from '../public/js/features/index.js?v=43309f6e';
+import { FEATURES } from '../public/js/features/index.js?v=6dee91eb';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { startParty } from '../public/js/party-spaces.js?v=b3a31fcf';
-import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=cb7d73ce';
+import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=b9e8f72e';
 import { birthdayPartyFeature } from '../public/js/features/birthday-party-feature.js?v=ff45132e';
 import { CROWNS_ID } from '../public/js/game-of-crowns.js?v=44ed32e6';
 import { MAYHEM_ID } from '../public/js/math-mayhem.js?v=9c703611';
-import { QUEST_INSTANCES_FEATURE_ID } from '../public/js/features/quest-instances-feature.js?v=0e5e2776';
+import { QUEST_INSTANCES_FEATURE_ID } from '../public/js/features/quest-instances-feature.js?v=96b8190e';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(ROOT, 'public/game.js'), 'utf8');

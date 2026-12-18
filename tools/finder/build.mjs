@@ -80,7 +80,7 @@ const GIANTS = [
   ['mab', 'Mab'],
   ['pot', 'Pot'],
   ['spriggan', 'Spriggan'],
-  ['ti', 'Ti'],
+  ['ti', 'Tii'],
   ['zille', 'Zille'],
 ];
 

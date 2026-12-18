@@ -466,21 +466,45 @@ function towerPieces(state, W, construction, above = null, cap = false) {
     }
     add(out, 'frame_h', T.baseHz, 0, W + 43 - 458, 1177, fh);
   } else {
+    const n = T.wallSegments + 2;
     const walls = state.walls?.length ? state.walls : Array(T.wallSegments + 1).fill(state.wall);
     const floorHash = textureHash('floor', state.floor);
     const ceilHash = textureHash('ceiling', state.ceiling);
-    for (let i = 0; i < T.wallSegments + 2; i += 1) {
+    // #1519: mirror housePieces's crossPlaceLook handling so Apartment, Group Hall, and Library swatches
+    // render their cut-piece textures on Tower floors instead of falling back to bacon_floor / 8bit.
+    const floorLook = crossPlaceLook('floor', state.floor);
+    const ceilLook = crossPlaceLook('ceiling', state.ceiling);
+    for (let i = 0; i < n; i += 1) {
       // #508 (G1028), ours: the tower's tile 0 is the floor's main piece, not its left one. The left
       // pieces' last pixel column is part transparent (woodpanel_1_floor_left 57% at 2x), a hairline at
       // x 150 the elevator does not hide; the elevator stands over that end, so the left edge never shows.
-      const floorPiece = i === 0 ? floorHash[multiSeg(floorHash, 'main', 0)] : floorSprite(i, floorHash);
-      add(out, 'base', split(floorPiece).piece, SEG * i, floorBottom, SEG, 108, { target: 'floor' });
-      add(out, 'base', split(ceilingSprite(i, ceilHash)).piece, SEG * i, ceilBottom, SEG, 63, { target: 'ceiling' });
+      const fk = floorLook ? (floorLook.apt ? aptPieceIndex(i, n) : hallPieceIndex(i, n)) : 0;
+      const ck = ceilLook ? (ceilLook.apt ? aptPieceIndex(i, n) : hallPieceIndex(i, n)) : 0;
+      const floorPiece = floorLook
+        ? `${floorLook.prefix}_floor_${fk}`
+        : split(i === 0 ? floorHash[multiSeg(floorHash, 'main', 0)] : floorSprite(i, floorHash)).piece;
+      const ceilPiece = ceilLook
+        ? `${ceilLook.prefix}_ceiling_${ck}`
+        : split(ceilingSprite(i, ceilHash)).piece;
+      add(out, 'base', floorPiece, SEG * i, floorBottom, SEG, 108, { target: 'floor' });
+      add(out, 'base', ceilPiece, SEG * i, ceilBottom, SEG, 63, { target: 'ceiling' });
     }
-    add(out, 'base', 'ceiling_shadow_left', width + 17 - 300, ceilBottom, 300, 50, { flip: true });
-    add(out, 'base', 'floor_shadow_right', width + 17 - 300, floorBottom, 300, 108);
+    if (!ceilLook) add(out, 'base', 'ceiling_shadow_left', width + 17 - 300, ceilBottom, 300, 50, { flip: true });
+    if (!floorLook) add(out, 'base', 'floor_shadow_right', width + 17 - 300, floorBottom, 300, 108);
     for (let i = 0; i <= T.wallSegments; i += 1) {
       const x = T.leftOffset + i * SEG;
+      const look = crossPlaceLook('wall', walls[i]);
+      if (look) {
+        const k = look.apt ? aptPieceIndex(i + 1, n) : hallPieceIndex(i + 1, n);
+        if (i === T.wallSegments) {
+          add(out, 'wall', `${look.prefix}_wall_${k}`, x, floorBottom, SEG, 458, { segment: i });
+          wallTargets.push({ segment: i, x, y: floorBottom - 458, w: SEG, h: 458 });
+        } else {
+          add(out, 'wall', `${look.prefix}_wall_${k}`, x, wallBottom, SEG, 300, { segment: i });
+          wallTargets.push({ segment: i, x, y: wallBottom - 300, w: SEG, h: 300 });
+        }
+        continue;
+      }
       const field = towerWallField(walls, i);
       const { piece, flip } = split(textureHash('wall', walls[i])[field]);
       if (i === T.wallSegments) {

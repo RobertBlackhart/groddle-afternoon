@@ -7,7 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
-import { hallDemoClient, hallDemoSite, setHallDemo } from '../public/js/hall-demo.js?v=851bf6b9';
+import { hallDemoClient, hallDemoSite, setHallDemo } from '../public/js/hall-demo.js?v=b0edb268';
 
 afterEach(() => setHallDemo(null));
 

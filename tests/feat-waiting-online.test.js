@@ -11,7 +11,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { RUN_MS } from '../public/js/feats-mp.js?v=af539f2d';
-import { pendingNote, soloFeatsFeature, worldPendingNote } from '../public/js/features/solo-feats-feature.js?v=9c3d425c';
+import { pendingNote, soloFeatsFeature, worldPendingNote } from '../public/js/features/solo-feats-feature.js?v=4a02232f';
 
 const root = join(import.meta.dirname, '..');
 

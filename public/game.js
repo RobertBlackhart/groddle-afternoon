@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=0fcbac69';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=76538c9e';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=43309f6e';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=6dee91eb';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=f5568675';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=9bf2e6cc';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -615,7 +615,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=7b6ef670';
+} from './js/player-save.js?v=87021529';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -647,7 +647,7 @@ import { houseLabel, shownHouse } from './js/home-house.js?v=62a06dcb';
 import { houseThumb } from './js/ui/house-picker.js?v=abdc7b26';
 import { towerThumb } from './js/apartment-tower-look.js?v=c322be53';
 import { firstPlaceCard, runHomePlaceKey } from './js/ui/home-places-keys.js?v=2291a1c1';
-import { placeDoorMarkup } from './js/neighbours-mp.js?v=ad18d5d8';
+import { placeDoorMarkup } from './js/neighbours-mp.js?v=8694cade';
 import { pcLabel, setPcLabelSource } from './js/pc-label.js?v=d54da634';
 import {
   MAIL_COMPANIONS,
@@ -752,7 +752,7 @@ import {
   pluralizeItem,
 } from './js/making.js?v=de9968bf';
 import { loadMakeCanMakeOnly, loadMakeShowUnknown, saveMakeCanMakeOnly, saveMakeShowUnknown } from './js/make-filter-pref.js?v=ee5a0290';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=1f6b2bdb';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=4625596e';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=2d411a99';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=dd8fac19';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
@@ -828,7 +828,7 @@ import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=8c
 import { startClimbLab } from './js/climb-lab-boot.js?v=153a2eac';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
-import { bootHouseFile } from './js/house-file-loader.js?v=3fc1834d';
+import { bootHouseFile } from './js/house-file-loader.js?v=45357bbe';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -851,7 +851,7 @@ import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
 import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=9274fbb5';
 import { tripStartSpot } from './js/trip-save.js?v=5d451c84';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=69600f67';
-import { hallDemo } from './js/hall-demo.js?v=851bf6b9';
+import { hallDemo } from './js/hall-demo.js?v=b0edb268';
 import {
   buildStreetView,
   glitchLayerMatrix,
@@ -1000,10 +1000,10 @@ import {
   planSignpostTravel,
 } from './js/travel.js?v=7fd6e363';
 import { facingScaleX, facingFromVelocity } from './js/avatar.js?v=c4da73ea';
-import { turnedSeat } from './js/sit-lie.js?v=01ee081d';
+import { turnedSeat } from './js/sit-lie.js?v=6513ccba';
 import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, DEMAND_SHEETS, IDLE_SHEETS, POSE_STATES, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, animForState, avatarAnimState, createIdleClock, crowdScaleX, idleSheetFor, poseSheetFor, STAND_ANIM } from './js/avatar-anims.js?v=ac225e19';
 import { followFloorY, hasFloorLineAt, landingSurface, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=141122f4';
-import { FLOOR_DEPTH_BANDS, INTERIOR, PLAT_DEPTH, floorBandOfY, isFloorBandStack, isFloorDepthBag } from './js/home-decor.js?v=f020e362';
+import { FLOOR_DEPTH_BANDS, INTERIOR, PLAT_DEPTH, floorBandOfY, isFloorBandStack, isFloorDepthBag } from './js/home-decor.js?v=4a47bef0';
 import { floatsWhereDropped } from './js/item-floats-data.js?v=9e0726de';
 import { holdCloseToFloor } from './js/slope-walk.js?v=719a3200';
 import { JUMP_SPEED, MAX_TICK_FRAMES, WALK_MAX, avatarGround, frameSteps, stepAvatar, steerBody, streetPhysicsExtras } from './js/avatar-step.js?v=1e864828';
@@ -1116,7 +1116,10 @@ import {
   formatSpeedUpTime,
   learnFasterOpen,
   learnFasterSummary,
-} from './js/shrines.js?v=f4c0e664';
+  shrineFavorLabelText,
+  shrineCheckFavorSummary,
+  shrinePanelMode,
+} from './js/shrines.js?v=da77b2d4';
 import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=8c329365';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
 import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=7b012b27';
@@ -1303,7 +1306,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=e3e2893f';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=6c2861f1';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=7888480a';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=aab9480c';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=a832fe47';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1319,7 +1322,7 @@ import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-key
 import { createKeyTrail, streetPressTakesFocus } from './js/key-trail.js?v=09255be6';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=af0b2215';
 import { renderDressingRoom } from './js/ui/dressing-room.js?v=ba20018f';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=575c2cf1';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=c8fd7d07';
 import * as textureUrls from './js/textures.js?v=df50f621';
 import { forgetTexture, frameTexture, isFailed, isLoaded, loadKeptTexture, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=df50f621';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=950c8816';
@@ -1340,7 +1343,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=0e5e2776';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=96b8190e';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -4172,6 +4175,8 @@ let shrineQty = 1;
 let shrineFavorSpent = false;
 /** #565: whether the shrine's Learn Faster? box is unfolded, while the window is open (js/shrines.js learnFasterOpen). */
 let shrineLearnOpen = false;
+/** #1525: 'check_favor' shows the favor summary + Learn Faster? + Donate items button; 'donate' shows the donation picker. */
+let shrineMode = 'donate';
 /** One transient owner-only prize wheel created by a Gameshow Ticket. */
 let spinningWheelTarget = null;
 let spinningWheelLastPhase = '';
@@ -18731,7 +18736,8 @@ const engine = {
     y = restingStackY(x, y);
     // `points`: a tool's own wear (or a jar's Fireflies) per unit, so it comes back up the same; `tags` its own words.
     // `merge`: join a pile of the class already lying there (one pile for a whole batch).
-    const result = dropInventoryStack(droppedItemState, { [classTsid]: count }, droppedStacksTsid(), classTsid, count, { x, y }, { now: Date.now(), merge: Boolean(merge), ...(Array.isArray(points) ? { points } : {}), ...(Array.isArray(tags) ? { tags } : {}) });
+    // #1515: at home, match dropPackStackAt's pile: true so merged overflow joins one pile past street stackmax.
+    const result = dropInventoryStack(droppedItemState, { [classTsid]: count }, droppedStacksTsid(), classTsid, count, { x, y }, { now: Date.now(), merge: Boolean(merge), pile: homeStackPlace() !== '', ...(Array.isArray(points) ? { points } : {}), ...(Array.isArray(tags) ? { tags } : {}) });
     if (result.ok) {
       saveDroppedItems();
       refreshDroppedWorldItems();
@@ -36798,6 +36804,9 @@ function updateMakeProgressUi(record) {
 
 function finishMakeCraft(record, { close = false, cancelled = false, quiet = false } = {}) {
   if (activeCraftSession === record) activeCraftSession = null;
+  // #1515: flush buffered grinder overflow once on finish or cancel (OG ore_grinder.js:594-627)
+  // instead of rebuilding room sprites and stencil masks on every 60-100 ms tick.
+  flushGrinderRemainder(record);
   // #951: the batch's buff price ends with it (ore_grinder.js 634-636); the result keeps its own (record.opts).
   features.event(`making_batch_done:${record.recipe?.tool}`, record.made, engine);
   stopCraftSoundLoop();
@@ -36873,7 +36882,7 @@ function updateMakeCraft(deltaMs) {
       // machine_base use -> lowFuelAlert (fuelmaker.js:1553-1566, :1228-1233): the machine says so in the result.
       record.lowFuel = true;
     }
-    dropGrinderRemainder(result.dropped);
+    bufferGrinderRemainder(record, result.dropped);
     record.made += 1;
     noteMadeUnit(record, inv, stringBefore);
     updateHud();
@@ -36887,6 +36896,24 @@ function updateMakeCraft(deltaMs) {
 function grinderPackRoom(cls, n) {
   const room = features.query('packRoom', cls, n, engine);
   return Number.isFinite(room) ? room : n;
+}
+
+/** #1515: accumulate grinder overflow on the craft session so it drops once at batch end/cancel. */
+function bufferGrinderRemainder(record, dropped) {
+  if (!record || !dropped) return;
+  for (const [cls, n] of Object.entries(dropped)) {
+    if (!(n > 0)) continue;
+    const bag = record.pendingDropped || (record.pendingDropped = {});
+    bag[cls] = (bag[cls] || 0) + n;
+  }
+}
+
+/** #1515: flush buffered grinder overflow once via dropGrinderRemainder. */
+function flushGrinderRemainder(record) {
+  const pending = record?.pendingDropped;
+  if (!pending) return;
+  record.pendingDropped = null;
+  if (Object.keys(pending).length) dropGrinderRemainder(pending);
 }
 
 /**
@@ -37022,7 +37049,7 @@ function runMakeCraft(key, qty) {
   // (ore_grinder.js 450-473 and 592, smelter.js 446-478 and 576: the run keeps its own details).
   const packOpts = isGrinderRecipe(recipe) ? { ...opts, room: grinderPackRoom } : opts;
   const sessionOpts = isGrinderRecipe(recipe) || recipe.tool === 'smelter' ? { ...packOpts, batchEnergyCost: unitEnergy } : packOpts;
-  activeCraftSession = { timer, key, recipe, qty: n, made: 0, opts: sessionOpts };
+  activeCraftSession = { timer, key, recipe, qty: n, made: 0, opts: sessionOpts, pendingDropped: {} };
   document.getElementById('make-list')?.setAttribute('hidden', '');
   document.getElementById('make-detail')?.setAttribute('hidden', '');
   const result = document.getElementById('make-result');
@@ -38202,6 +38229,7 @@ function closeShrinePanel() {
   const panel = document.getElementById('shrine-panel');
   if (panel) panel.hidden = true;
   shrineFavorSpent = false;
+  shrineMode = 'donate';
   shrineSelected = null;
   shrineDragCopy = null;
   shrineQty = 1;
@@ -38243,6 +38271,8 @@ function openShrinePanel(target, { item = '', copy = null, via = '' } = {}) {
   // G630: renderShrinePanel fills the count in once the stack is settled (shrinePrefill).
   shrineQty = null;
   shrineFavorSpent = false;
+  // #1525: Check favor opens in favor-check mode; Donate (or a dragged item) opens the donation picker.
+  shrineMode = shrinePanelMode({ via, item });
   // #565: Learn Faster? opens unfolded from check favor, folded from donate; #377: always folded on a phone
   // (js/shrines.js learnFasterOpen).
   shrineLearnOpen = learnFasterOpen({ via, phone: TOUCH_PHONE });
@@ -38284,7 +38314,15 @@ function renderShrinePanel() {
     if (ency) desc.append(' ', ency);
     else encyclopedia.load();
   }
-  if (favorLabel) favorLabel.textContent = `Favor ${favor.toLocaleString()} / ${cost.toLocaleString()}`;
+  const checkMode = shrineMode === 'check_favor';
+  panel.dataset.mode = shrineMode;
+  app.canvas.dataset.shrineMode = shrineMode;
+  if (favorLabel) favorLabel.textContent = shrineFavorLabelText(shrineState, giantId);
+  const favorSummary = document.getElementById('shrine-favor-summary');
+  if (favorSummary) {
+    favorSummary.hidden = !checkMode;
+    favorSummary.textContent = checkMode ? shrineCheckFavorSummary(shrineState, giantId) : '';
+  }
   if (emblemLabel) {
     emblemLabel.textContent = emblems
       ? `${emblems} emblem${emblems === 1 ? '' : 's'} earned`
@@ -38322,6 +38360,31 @@ function renderShrinePanel() {
   }
   renderShrineLearnFaster(giantId, giant);
 
+  const checkActions = document.getElementById('shrine-check-actions');
+  const switchDonate = document.getElementById('shrine-switch-donate');
+  if (checkActions) checkActions.hidden = !checkMode;
+  if (switchDonate) {
+    switchDonate.onclick = () => {
+      shrineMode = 'donate';
+      shrineLearnOpen = false;
+      renderShrinePanel();
+    };
+  }
+  const donateHeading = document.getElementById('shrine-donate-heading');
+  const list = document.getElementById('shrine-list');
+  const detail = document.getElementById('shrine-detail');
+  const tip = document.getElementById('shrine-tip');
+  if (donateHeading) donateHeading.hidden = checkMode;
+  if (list) list.hidden = checkMode;
+  if (tip) tip.hidden = checkMode;
+  if (checkMode) {
+    if (detail) {
+      detail.hidden = true;
+      detail.innerHTML = '';
+    }
+    return;
+  }
+
   const options = listShrineDonationOptions(shrineState, giantId, inv, { xp: pc.xp, ...shrineToolOpts() });
   if (!options.some((row) => row.classTsid === shrineSelected)) {
     shrineSelected = options[0]?.classTsid || null;
@@ -38332,7 +38395,6 @@ function renderShrinePanel() {
   if (shrineQty == null) {
     shrineQty = shrineSelected ? shrineFillQty(shrineState, giantId, inv, shrineSelected, { ...shrinePowderOpts(), ...shrineToolOpts() }) : 1;
   }
-  const list = document.getElementById('shrine-list');
   if (list) {
     list.innerHTML = '';
     if (!options.length) {
@@ -38358,7 +38420,6 @@ function renderShrinePanel() {
     }
   }
 
-  const detail = document.getElementById('shrine-detail');
   if (!detail) return;
   if (!shrineSelected) {
     detail.hidden = true;
@@ -38435,7 +38496,6 @@ function renderShrinePanel() {
     setQty(event.target.value);
   });
   detail.querySelector('[data-shrine-donate]')?.addEventListener('click', performShrineDonation);
-  const tip = document.getElementById('shrine-tip');
   if (tip) tip.textContent = `Official shrine value: ${Math.round(quote.baseCost * 100) / 100} · more valuable offerings earn more favor.`;
 }
 

@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { APT_DOOR, APT_LEFT_WALL_CLIP, apartmentRoom } from '../public/js/apartment-style.js?v=dde1398c';
+import { APT_DOOR, APT_LEFT_WALL_CLIP, apartmentRoom } from '../public/js/apartment-style.js?v=28acb462';
 import { GRINDER_TOOLS, HOE_TOOLS, WATERING_CAN_TOOLS, createToolConditionState } from '../public/js/tools.js?v=bf96d2f1';
 import { WOOD_TOOLS } from '../public/js/woodcutting.js?v=a644d1c2';
 import { STS_TOOLS } from '../public/js/smuggling.js?v=0c9a3870';
@@ -19,7 +19,7 @@ import { createInventory } from '../public/js/inventory.js?v=2f6c65d7';
 import { recipeToolChosen } from '../public/js/making.js?v=de9968bf';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=fc149e11';
 import { SKILL_TOOL_PACKAGES } from '../public/js/skill-bubbles.js?v=5ada2838';
-import { HALL_TEXT, HALL_VAULT_STYLES, cleanHallVaultStyle, hallRoomDecor, hallVaultArt, hallVaultStyle, setHallVaultStyle } from '../public/js/group-hall-social.js?v=a282ca92';
+import { HALL_TEXT, HALL_VAULT_STYLES, cleanHallVaultStyle, hallRoomDecor, hallVaultArt, hallVaultStyle, setHallVaultStyle } from '../public/js/group-hall-social.js?v=4da7e855';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

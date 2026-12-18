@@ -17,15 +17,15 @@ import { existsSync, readFileSync } from 'node:fs';
 
 import { Display, FakeEl, chain, fakePixi } from './fake-scene.js';
 import { LIBRARY_FURNITURE_DECOR } from '../public/js/group-hall-furniture.js?v=b729949d';
-import { LIBRARY_BAY_LABEL, LIBRARY_ROOM, libraryRoomDecor, libraryTsid } from '../public/js/group-hall-library.js?v=771e4636';
-import { HALL_TEXT } from '../public/js/group-hall-social.js?v=a282ca92';
+import { LIBRARY_BAY_LABEL, LIBRARY_ROOM, libraryRoomDecor, libraryTsid } from '../public/js/group-hall-library.js?v=20d5e9e0';
+import { HALL_TEXT } from '../public/js/group-hall-social.js?v=4da7e855';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { setHallDemo } from '../public/js/hall-demo.js?v=851bf6b9';
-import { INTERIOR, createHomeDecorState, furnitureSize, moveFurniture, platLineY, renderOrder, restY } from '../public/js/home-decor.js?v=f020e362';
-import { BAY_LABEL_Z, hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=5620ac7c';
-import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=e927a3f5';
-import { resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=a4042b9c';
+import { setHallDemo } from '../public/js/hall-demo.js?v=b0edb268';
+import { INTERIOR, createHomeDecorState, furnitureSize, moveFurniture, platLineY, renderOrder, restY } from '../public/js/home-decor.js?v=4a47bef0';
+import { BAY_LABEL_Z, hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=f4da96d4';
+import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=7dd01c5e';
+import { resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=d334221c';
 
 const wait = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 

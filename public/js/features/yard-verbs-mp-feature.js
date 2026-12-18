@@ -109,10 +109,10 @@ import { animalStatusLabel } from '../animals.js?v=249c41e7';
 import { namedAnimalLabel } from '../animal-husbandry.js?v=684b15b5';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=df50f621';
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=2ac14844';
-import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=ad18d5d8';
+import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=8694cade';
 import { savedThrough, saveStore } from '../save-store.js?v=a4851e66';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=6d4d11e4';
-import { holdYardAnimal } from './animal-husbandry-feature.js?v=69520c22';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=035ec9a8';
+import { holdYardAnimal } from './animal-husbandry-feature.js?v=72519fba';
 import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=31d77d56';
 import {
   BACK_YARD_STREET,
@@ -152,7 +152,7 @@ import { quoteTrantCare } from '../trant-care.js?v=885c8c50';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=a52ae3b9';
 import { singToVerbState } from '../animal-flattery.js?v=00eec4db';
 import { piggyNibbleRefusal } from '../animal-mood.js?v=c8cc8797';
-import { resourceNodesFeature } from './resource-nodes-feature.js?v=56b6531c';
+import { resourceNodesFeature } from './resource-nodes-feature.js?v=ab867240';
 import {
   ROCK_RESPAWN_MS,
   STOCK_NODE_VERBS,

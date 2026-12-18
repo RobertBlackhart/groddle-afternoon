@@ -32,7 +32,7 @@ import {
   getAchievementProgress,
   seedAchievementNearCompletion,
 } from '../public/js/achievements.js?v=bf528fbc';
-import { createShrineState, donateToShrine, quoteShrineDonation } from '../public/js/shrines.js?v=f4c0e664';
+import { createShrineState, donateToShrine, quoteShrineDonation } from '../public/js/shrines.js?v=da77b2d4';
 import { applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=a541b8da';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4f5bc60e';
 

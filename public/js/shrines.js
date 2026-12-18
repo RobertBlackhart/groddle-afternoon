@@ -222,6 +222,39 @@ export function emblemCostFor(state, giantId) {
   return EMBLEM_FAVOR_COST + whole(state?.emblems?.[giantId], 0, 9999) * EMBLEM_FAVOR_INCREMENT;
 }
 
+/** #1525: how much more favor this Giant needs for the next emblem. */
+export function shrineFavorNeeded(state, giantId) {
+  return Math.max(0, emblemCostFor(state, giantId) - whole(state?.favor?.[giantId]));
+}
+
+/** #1525: favor header text showing current / target plus exact remaining favor (or ready). */
+export function shrineFavorLabelText(state, giantId) {
+  const favor = whole(state?.favor?.[giantId]);
+  const cost = emblemCostFor(state, giantId);
+  const needed = Math.max(0, cost - favor);
+  const base = `Favor ${favor.toLocaleString('en-US')} / ${cost.toLocaleString('en-US')}`;
+  return needed > 0
+    ? `${base} · ${needed.toLocaleString('en-US')} more for an emblem`
+    : `${base} · Ready to claim an emblem!`;
+}
+
+/** #1525: OG Glitch-style favor summary shown in Check favor mode (ShrineDialog.as). */
+export function shrineCheckFavorSummary(state, giantId) {
+  const giant = GIANTS[giantId];
+  const name = giant?.name || String(giantId || '');
+  const needed = shrineFavorNeeded(state, giantId);
+  if (needed <= 0) {
+    return `You have enough favor with ${name} to claim an Emblem of ${name}!`;
+  }
+  const unit = needed === 1 ? 'point' : 'points';
+  return `Gain ${needed.toLocaleString('en-US')} more favor ${unit} with ${name} and you'll earn a valuable Emblem of ${name}.`;
+}
+
+/** #1525: Check favor opens in favor-check mode; Donate or a dragged item opens the donation picker. */
+export function shrinePanelMode({ via = '', item = '' } = {}) {
+  return via === 'check_favor' && !item ? 'check_favor' : 'donate';
+}
+
 /**
  * One item's donation worth: its base cost. An item worth nothing gives nothing
  * (include/shrines.js 397 base_cost * count; a no_donate item is priced 0 there too).

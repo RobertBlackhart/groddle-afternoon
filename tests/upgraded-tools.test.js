@@ -442,7 +442,9 @@ describe('Grinder overflow and its line (grand_ol_grinder.js onCrushComplete)', 
     assert.match(game, /isGrinderRecipe\(recipe\) \? \{ \.\.\.opts, room: grinderPackRoom \} : opts/);
     assert.match(game, /features\.query\('packRoom', cls, n, engine\)/);
     assert.match(game, /engine\.dropWorldStack\(cls, n, player\.x, player\.y - GRINDER_DROP_RISE, undefined, undefined, \{ merge: true \}\)/);
-    assert.match(game, /dropGrinderRemainder\(result\.dropped\);\n\s+record\.made \+= 1;/);
+    // #1515: overflow is buffered per tick and flushed once on finish/cancel instead of per-tick sprite rebuilds.
+    assert.match(game, /bufferGrinderRemainder\(record, result\.dropped\);\n\s+record\.made \+= 1;/);
+    assert.match(game, /function finishMakeCraft[\s\S]*?flushGrinderRemainder\(record\);/);
     assert.match(game, /dropWorldStack\(classTsid, count, x, y, points = undefined, tags = undefined, \{ merge = false \} = \{\}\)/);
   });
 

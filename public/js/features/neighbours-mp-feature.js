@@ -122,10 +122,10 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=2ac14
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=f6b3fd55';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=8283195e';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=2ed787f6';
-import { butlerApi } from './butler-feature.js?v=7fea6308';
-import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=9144ea51';
+import { butlerApi } from './butler-feature.js?v=1e163ae8';
+import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=59a4119d';
 import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=71ebf2ae';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=6d4d11e4';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=035ec9a8';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, fallCheck, fallCut, fallDone, landingX } from '../home-floor-holes.js?v=5341105a';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d9cb3c50';
@@ -206,9 +206,9 @@ import {
   rememberInside,
   normalizePlaceAccess,
   placeLockedText,
-} from '../neighbours-mp.js?v=ad18d5d8';
+} from '../neighbours-mp.js?v=8694cade';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=0c27e884';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=a7ab28c5';
 import { takeDragged } from '../drag-stack.js?v=edff2cb5';
 import { worldPoint } from './world-drop-feature.js?v=7787865c';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=cc31aa2e';

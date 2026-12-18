@@ -174,7 +174,7 @@ describe("Ur's New Year", () => {
     const { doc } = page();
     globalThis.document = doc;
     globalThis.window = { addEventListener() {}, removeEventListener() {} };
-    return import('../public/js/features/calendar-feature.js?v=8fcce17d');
+    return import('../public/js/features/calendar-feature.js?v=7b24bb63');
   };
   const game = (extra = {}) => {
     const log = { toast: [], activity: [], sound: [], saves: 0, queued: [] };
@@ -246,7 +246,7 @@ describe("the Calendar's Ur tab", () => {
     const { doc } = page();
     globalThis.document = doc;
     globalThis.window = { addEventListener() {}, removeEventListener() {} };
-    const mod = await import('../public/js/features/calendar-feature.js?v=8fcce17d');
+    const mod = await import('../public/js/features/calendar-feature.js?v=7b24bb63');
     const data = {};
     const engine = { mode: 'solo', started: true, quoinState: { collectedToday: 0, dailyLimit: 100 }, query: () => null, setData(k, v) { data[k] = v; }, data, param: () => null, pc: { imaginedAt: MADE }, ...extra };
     mod.closeCalendar(engine);
@@ -336,17 +336,62 @@ describe('the ways in', () => {
     globalThis.document = doc;
     const sent = [];
     globalThis.window = { addEventListener() {}, removeEventListener() {}, dispatchEvent: (e) => sent.push(e) };
-    const { hiSignsFeature } = await import('../public/js/features/hi-signs-feature.js?v=d2ca0de5');
+    const { hiSignsFeature } = await import('../public/js/features/hi-signs-feature.js?v=c4fd0958');
     hiSignsFeature._reset();
     const client = { state: 'online', on() {}, send() { return true; } };
     const engine = { mode: 'multiplayer', started: true, quoinState: { collectedToday: 0, dailyLimit: 100 }, setData() {}, param: () => null, pc: {}, query: (name) => (name === 'realtimeClient' ? client : null) };
     hiSignsFeature._attachMp(engine, client);
     clock.click();
     const board = doc.body.querySelector('.hi-board');
-    assert.ok(board.querySelector('.hi-urdate').textContent.startsWith(`${urDateLine(Date.now())} `));
-    board.querySelector('[data-ur-calendar-open]').click();
+    const dateLine = urDateLine(Date.now());
+    const urDateP = board.querySelector('.hi-urdate');
+    assert.ok(urDateP.textContent.startsWith(`${dateLine} `));
+    // #1522: only the date text is inside .selectable; the Copy and Ur's calendar buttons stay outside.
+    const selSpan = urDateP.querySelector('span.selectable');
+    assert.ok(selSpan, 'Ur date text wrapped in span.selectable');
+    assert.equal(selSpan.textContent, dateLine);
+    const calBtn = urDateP.querySelector('[data-ur-calendar-open]');
+    assert.ok(!calBtn.classList.contains('selectable'), 'Ur calendar button stays outside .selectable');
+    const copyBtn = urDateP.querySelector('[data-ur-date-copy]');
+    assert.ok(copyBtn && !copyBtn.classList.contains('selectable'), 'Copy button is present and non-selectable');
+    assert.equal(copyBtn.textContent, 'Copy');
+    const copied = [];
+    const toasts = [];
+    engine.toast = (msg) => toasts.push(msg);
+    const prevNav = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: { clipboard: { writeText: async (text) => { copied.push(text); } } },
+    });
+    try {
+      copyBtn.click();
+      await new Promise((res) => setImmediate(res));
+      assert.deepEqual(copied, [dateLine]);
+      assert.equal(copyBtn.textContent, 'Copied');
+      assert.deepEqual(toasts, ['Copied']);
+    } finally {
+      if (prevNav) Object.defineProperty(globalThis, 'navigator', prevNav);
+      else delete globalThis.navigator;
+    }
+    calBtn.click();
     assert.equal(board.hidden, true);
     assert.deepEqual(sent.map((e) => [e.type, e.detail]), [['groddle:calendar', { view: 'ur' }]]);
+  });
+
+  it('#1522: the Calendar panel marks both .cal-ur and .cal-now as selectable', async () => {
+    const { doc } = page();
+    globalThis.document = doc;
+    globalThis.window = { addEventListener() {}, removeEventListener() {} };
+    const { openCalendar, closeCalendar } = await import('../public/js/features/calendar-feature.js?fresh=selectable1522');
+    const engine = { mode: 'solo', started: true, quoinState: { collectedToday: 0, dailyLimit: 100 }, setData() {}, param: () => null, pc: {}, query: () => null };
+    const at = Date.parse('2026-12-17T04:00:00Z');
+    openCalendar(engine, { at, timeZone: NY, view: 'real' });
+    const box = doc.body.querySelector('.ur-calendar');
+    assert.ok(box.querySelector('.cal-ur')?.classList.contains('selectable'), '.cal-ur has selectable class');
+    openCalendar(engine, { at, timeZone: NY, view: 'ur' });
+    assert.ok(box.querySelector('.cal-ur')?.classList.contains('selectable'), '.cal-ur stays selectable on Ur tab');
+    assert.ok(box.querySelector('.cal-now')?.classList.contains('selectable'), '.cal-now has selectable class');
+    closeCalendar(engine);
   });
 
   it('the calendar event opens on the tab it names, the real calendar without one', async () => {

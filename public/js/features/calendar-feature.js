@@ -293,7 +293,7 @@ function render(engine, t) {
   close.type = 'button';
   close.setAttribute('aria-label', CALENDAR_TEXT.close);
   close.addEventListener('click', () => closeCalendar(engine));
-  parts.push(close, el('h2', '', CALENDAR_TEXT.title), el('p', 'cal-ur', urLine(t)));
+  parts.push(close, el('h2', '', CALENDAR_TEXT.title), el('p', 'cal-ur selectable', urLine(t)));
   // DateTimeDialog.as 76-105, 240-258: solo the clock opens this window, so its daily limit bars are here
   // (online they are on the clock's own window, the hi sign board).
   if (engine?.mode !== 'multiplayer') {
@@ -520,7 +520,7 @@ function render(engine, t) {
 function renderUr(engine, t, parts) {
   if (urShown == null) urShown = urYearAt(t);
   const yearBox = el('div', 'cal-year');
-  parts.push(el('p', 'cal-now', urNowLine(t)), el('p', 'cal-urnote', UR_CALENDAR_TEXT.note), ...urFacts(engine, t), ...urConverter(engine, t, yearBox), yearBox);
+  parts.push(el('p', 'cal-now selectable', urNowLine(t)), el('p', 'cal-urnote', UR_CALENDAR_TEXT.note), ...urFacts(engine, t), ...urConverter(engine, t, yearBox), yearBox);
   drawYear(engine, t, yearBox);
 }
 

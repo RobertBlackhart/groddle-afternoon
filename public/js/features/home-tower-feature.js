@@ -126,7 +126,7 @@ import { OBJECT_NAME_NEEDS_MSG, sanitizeObjectName, strippedNameNotice } from '.
 import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, roofHatchUrl, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=71ebf2ae';
 import { textureFromUrl } from '../textures.js?v=df50f621';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
-import { pieceUrl } from '../home-wallpaper.js?v=925f1836';
+import { pieceUrl } from '../home-wallpaper.js?v=6b81d39a';
 import { wantsHiresDecos } from '../deco-hires.js?v=1446033e';
 import { WOTD_TEXT } from '../wine-pour.js?v=6daa23a7';
 import { bindCountField, countFromField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, syncCountStep } from '../ui/count-chooser.js?v=b8570511';
@@ -280,15 +280,16 @@ function nameSign(PIXI, name, style, facingRight) {
   playOverlay(PIXI, TOWER_SIGN_KEY, { layer: scaffold, at: () => ({ x: 0, y: 0 }), wh: 0, durationMs: 0, loop: false, zIndex: 0 });
   const text = new PIXI.Text({ text: name.toUpperCase(), style: {
     fontFamily: WORLD_FONT_FAMILY,
-    fontSize: 15,
-    fontWeight: '700',
-    fill: 0xfff4d6,
+    fontSize: 16,
+    fontWeight: '800',
+    fill: 0xfff8e6,
     align: 'center',
     wordWrap: true,
     wordWrapWidth: TOWER_SIGN_TEXT_WIDTH,
-    dropShadow: { color: 0x7c756e, alpha: 1, blur: 0.5, distance: 2, angle: at.flipped ? 0 : Math.PI },
-    stroke: { color: 0x000000, width: 1 },
+    dropShadow: { color: 0x1a120c, alpha: 0.9, blur: 2, distance: 2, angle: at.flipped ? 0 : Math.PI },
+    stroke: { color: 0x1e1610, width: 3.5, join: 'round' },
   } });
+  text.resolution = 3;
   text.anchor.set(0.5);
   text.y = TOWER_SIGN_TEXT_DY;
   sign.addChild(scaffold, text);
@@ -1015,6 +1016,7 @@ const CSS = `
 .ht-styles button{display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:var(--sp-3);white-space:normal}
 .ht-styles img{height:62px;width:100%;object-fit:contain}
 .home-tower-panel.ht-docked{justify-content:flex-start;align-items:stretch;background:transparent;pointer-events:none;padding:var(--sp-4)}
+.home-tower-panel.ht-docked.ht-dock-right{justify-content:flex-end;padding-right:calc(var(--sp-4) + var(--inset-r, 0px))}
 .home-tower-panel.ht-docked .ht-card{pointer-events:auto;width:min(380px,94vw);max-height:none;overflow:auto}
 .ht-docked .ht-styles img{height:44px}
 .ht-config{display:grid;gap:var(--sp-2);max-height:40vh;overflow:auto;margin:var(--sp-1) 0 var(--sp-3)}
@@ -1089,13 +1091,18 @@ function openPanel(engine, mode) {
   panel.hidden = false;
   // ChassisManager: the configger docks at the side, with no dimming, and the
   // camera centres the Tower in the rest of the view (scaleVP).
+  const dockRight = mode === 'customize' && towerDockRight(engine);
   panel.classList.toggle('ht-docked', mode === 'customize');
+  panel.classList.toggle('ht-dock-right', dockRight);
   if (mode === 'customize') lookAtTower(engine);
   renderPanel(engine);
 }
 
 function closePanel() {
-  if (panel) panel.hidden = true;
+  if (panel) {
+    panel.hidden = true;
+    panel.classList.remove('ht-dock-right');
+  }
   giveQty.clear();
   panelMode = null;
   releaseTowerLook();
@@ -1108,6 +1115,17 @@ function closePanel() {
 const CONFIG_UI_W = 380;
 let towerLook = null;
 
+/** #1517: dock Customize on the right when the Tower sits on the left half of the home street so the camera has room to pan right. */
+function towerDockRight(engine) {
+  const box = streetView?.container;
+  const bounds = engine?.street?.bounds;
+  if (!box || box.destroyed || !bounds) return false;
+  const l = Number(bounds.l);
+  const r = Number(bounds.r);
+  if (!Number.isFinite(l) || !Number.isFinite(r) || r <= l) return false;
+  return box.x < (l + r) / 2;
+}
+
 function lookAtTower(engine) {
   const box = streetView?.container;
   const p = engine?.player;
@@ -1116,9 +1134,11 @@ function lookAtTower(engine) {
   if ((now.x || now.y) && !(towerLook && now.x === towerLook.x && now.y === towerLook.y)) return;
   const b = towerBounds(composeTower(tower.style, extraFloors(tower), tower.config, tower.facingRight));
   const mid = box.y + (b.t + b.b) / 2;
+  const dockRight = towerDockRight(engine);
+  if (panel && panelMode === 'customize') panel.classList.toggle('ht-dock-right', dockRight);
   // cameraTargetY puts the target 75% down the location view: centre `mid` instead.
   const dy = Math.round(mid - p.y + (engine.camera?.h || 408) * 0.25);
-  const dx = Math.round(box.x - p.x - CONFIG_UI_W / 2);
+  const dx = Math.round(box.x - p.x + (dockRight ? CONFIG_UI_W / 2 : -CONFIG_UI_W / 2));
   towerLook = { x: dx, y: dy, engine };
   engine.setCameraLook(dx, dy);
 }

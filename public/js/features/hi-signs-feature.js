@@ -66,7 +66,7 @@
  */
 
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
-import { butlerApi } from './butler-feature.js?v=7fea6308';
+import { butlerApi } from './butler-feature.js?v=1e163ae8';
 import { gainMetabolic, metabolicGain, moodMax } from '../metabolics.js?v=48f784bf';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=df50f621';
 import { offlineLine } from '../online-request.js?v=5fa7a635';
@@ -864,6 +864,7 @@ const BOARD_STYLE = `
 .hi-board h2 { margin: 0 0 var(--sp-3); font-size: var(--fs-lg); }
 .hi-board .hi-calendar { float: right; margin: 0 var(--sp-4) 0 0; border: 1px solid var(--c-gold-84b); border-radius: var(--radius-pill); padding: 0 var(--sp-5); background: var(--c-cream-99b); color: var(--c-brown-46); font: inherit; font-weight: 700; cursor: pointer; }
 .hi-board .hi-urdate { margin: 0 0 var(--sp-3); color: var(--c-sand-39); }
+.hi-board .hi-urdate-copy { margin: 0 var(--sp-2) 0 0; border: 1px solid var(--c-gold-84b); border-radius: var(--radius-pill); padding: 0 var(--sp-3); background: var(--c-cream-99b); color: var(--c-sand-39); font: inherit; font-size: var(--fs-xs); font-weight: 600; cursor: pointer; }
 .hi-board .hi-urcalendar { border: 0; padding: 0; background: none; color: var(--c-sky-54); font: inherit; font-weight: 700; cursor: pointer; }
 .hi-board .hi-close { float: right; border: 0; background: transparent; font-size: var(--fs-xl); line-height: var(--lh-none); cursor: pointer; color: var(--c-sand-28); }
 .hi-board .hi-you { display: flex; align-items: center; gap: var(--sp-4); margin: 0.2rem 0 var(--sp-3); font-weight: 600; }
@@ -933,6 +934,10 @@ function bindClock(engine) {
 
 function setBoardOpen(engine, open) {
   if (!board) return;
+  if (!open && board.copyTimer) {
+    clearTimeout(board.copyTimer);
+    board.copyTimer = null;
+  }
   board.open = open;
   board.box.hidden = !open;
   // Lane hints: the clock is the board's button; open, the top bar keeps its tooltip away (aria-expanded).
@@ -980,7 +985,34 @@ function renderBoard(engine) {
     window.dispatchEvent(new CustomEvent('groddle:calendar'));
   });
   // #1457 (ours): today's Ur date, as the clock's dialog named the day, with a way straight to Ur's calendar.
-  const urDate = el('p', 'hi-urdate', `${urDateLine(gameNow())} `);
+  // #1522: wrap only the date text in .selectable and offer a quiet Copy button beside it.
+  if (board.copyTimer) {
+    clearTimeout(board.copyTimer);
+    board.copyTimer = null;
+  }
+  const dateText = urDateLine(gameNow());
+  const urDate = el('p', 'hi-urdate');
+  const urDateText = el('span', 'selectable', dateText);
+  const copyUrDate = el('button', 'hi-urdate-copy', 'Copy');
+  copyUrDate.type = 'button';
+  copyUrDate.dataset.urDateCopy = '';
+  copyUrDate.setAttribute('aria-label', 'Copy Ur date');
+  copyUrDate.addEventListener('click', async () => {
+    const clip = globalThis.navigator?.clipboard;
+    if (!clip?.writeText) return;
+    try {
+      await clip.writeText(dateText);
+      copyUrDate.textContent = 'Copied';
+      engine?.toast?.('Copied', 1600);
+      if (board?.copyTimer) clearTimeout(board.copyTimer);
+      const t = setTimeout(() => {
+        copyUrDate.textContent = 'Copy';
+        if (board?.copyTimer === t) board.copyTimer = null;
+      }, 1600);
+      t?.unref?.();
+      if (board) board.copyTimer = t;
+    } catch { /* clipboard unavailable */ }
+  });
   const urCalendar = el('button', 'hi-urcalendar', UR_CALENDAR_TEXT.tabUr);
   urCalendar.type = 'button';
   urCalendar.dataset.urCalendarOpen = '';
@@ -988,7 +1020,7 @@ function renderBoard(engine) {
     setBoardOpen(engine, false);
     window.dispatchEvent(new CustomEvent('groddle:calendar', { detail: { view: 'ur' } }));
   });
-  urDate.append(urCalendar);
+  urDate.append(urDateText, document.createTextNode(' '), copyUrDate, document.createTextNode(' '), urCalendar);
   // DateTimeDialog.as 76-105, 240-258: the daily quoin limit (and meditation) bars under the title.
   if (!board.limits) board.limits = mountDailyLimits(document, () => dailyLimitRowsFor(engine));
   else board.limits.refresh();
@@ -1325,6 +1357,7 @@ export const hiSignsFeature = {
     attachMp(engine, client);
   },
   _reset() {
+    if (board?.copyTimer) clearTimeout(board.copyTimer);
     p = normalizePlayerHi({});
     mpc = null;
     mp = freshMp();

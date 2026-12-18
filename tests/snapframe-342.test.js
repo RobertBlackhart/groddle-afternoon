@@ -38,10 +38,10 @@ import {
   cleanFit, coverScale, fitLayout, frameFit, panFit, snapFrameGeometry, snapFrameSize, zoomFit,
 } from '../public/js/snap-frame.js?v=c0ad0a82';
 import { FURNITURE_UPGRADES, listUpgrades, pieceLabel, upgradeVerb } from '../public/js/furniture-upgrades.js?v=16a094aa';
-import { furnitureSize, normalizeHomeDecorState, pieceArt } from '../public/js/home-decor.js?v=f020e362';
-import { snapsFeature } from '../public/js/features/snaps-feature.js?v=8d4860ea';
-import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=6d4d11e4';
-import { snapFrameFeature, CLASS_SNAP_FRAME_TARGET } from '../public/js/features/snap-frame-feature.js?v=e25e28ff';
+import { furnitureSize, normalizeHomeDecorState, pieceArt } from '../public/js/home-decor.js?v=4a47bef0';
+import { snapsFeature } from '../public/js/features/snaps-feature.js?v=7e53cc0c';
+import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=035ec9a8';
+import { snapFrameFeature, CLASS_SNAP_FRAME_TARGET } from '../public/js/features/snap-frame-feature.js?v=9775798e';
 import { imageSize } from '../tools/image-size.mjs';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -795,6 +795,6 @@ describe('I342 the site\'s Crop and Darkroom routes on a throwaway database', { 
   });
 
   it('deleting a Snap takes its original; originals never count as Snaps', () => {
-    assert.deepEqual([r.delete.status, r.delete.originalGone, r.delete.max], [200, true, 60]);
+    assert.deepEqual([r.delete.status, r.delete.originalGone, r.delete.max], [200, true, 120]);
   });
 });

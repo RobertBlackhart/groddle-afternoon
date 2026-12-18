@@ -16,7 +16,7 @@ import { houseLines } from '../public/js/home-house.js?v=62a06dcb';
 import { runArc } from '../public/js/builder/reach-graph.js?v=863fc624';
 import { NORMAL_BUFF, JUMP_SPEED } from '../public/js/avatar-step.js?v=1e864828';
 import { UNREACHED_JUMP } from '../tools/ecology/build-unreached-floors.mjs';
-import { roomPieces } from '../public/js/home-wallpaper.js?v=925f1836';
+import { roomPieces } from '../public/js/home-wallpaper.js?v=6b81d39a';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const tower = (style, top, floors) => ({ built: true, style, floors, facingRight: true, config: { floor_top: top } });

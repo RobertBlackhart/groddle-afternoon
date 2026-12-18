@@ -19,8 +19,8 @@ import {
   CAMERA_OFFER, FORGET_RECHARGE_SEC, RECHARGE_BUFF, SNAP_COPY, SNAPSHOTTERY, TRAVEL,
   canSnap, cleanCaption, isSnapStreet, isSnapUrl, snapAuthor, snapPlace, snapStreet, takePictureState, withCamera,
 } from '../public/js/snaps.js?v=a3731bb5';
-import { snapsFeature } from '../public/js/features/snaps-feature.js?v=8d4860ea';
-import { FEATURES } from '../public/js/features/index.js?v=43309f6e';
+import { snapsFeature } from '../public/js/features/snaps-feature.js?v=7e53cc0c';
+import { FEATURES } from '../public/js/features/index.js?v=6dee91eb';
 import { HAS_SITE, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
 
@@ -350,6 +350,16 @@ describe('snaps feature: multiplayer', () => {
     assert.equal(travelEl().querySelector('img').src, '');
   });
 
+  it('#1514: album falls back to 120 max when the server omits max', async () => {
+    globalThis.fetch = fakeFetch((path) => (path === 'snaps' ? { body: { snaps: [] } } : null), calls);
+    const { engine } = fakeEngine();
+    snapsFeature.init(engine);
+    globalThis.groddleSnaps.openAlbum();
+    await flush();
+    const count = globalThis.document.body.querySelector('[data-snaps-count]');
+    assert.equal(count.textContent, '0 of 120');
+  });
+
   it('Enter in Camera Mode needs the card; with it the hint says so', () => {
     const { engine, log } = fakeEngine();
     snapsFeature.init(engine);
@@ -374,6 +384,7 @@ describe('snaps: the site (groddle-afternoon-site)', { skip: skipWithoutSite }, 
     }
     assert.match(src, /UPGRADE = 'snapshotting'/);
     assert.match(src, /LEVEL = 5/);
+    assert.match(src, /KEEP_MAX = 120;/);
     // The caller is the signed-in reader, never an id from the request; deletes are the owner's only.
     assert.match(src, /\$this->minn->reader->userId/);
     assert.match(src, /DELETE FROM \{\$table\} WHERE id = \? AND user_id = \?/);

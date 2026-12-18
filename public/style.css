@@ -6216,6 +6216,7 @@ body.buff-purple-pulse::after {
 }
 .shrine-favor-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.7rem;
   font-size: var(--fs-md);
@@ -6242,6 +6243,19 @@ body.buff-purple-pulse::after {
   color: var(--c-sand-56);
   font-size: var(--fs-sm);
 }
+.shrine-favor-summary {
+  margin: var(--sp-3) 0 0;
+  color: var(--c-grey-45);
+  font-size: var(--fs-md);
+}
+.shrine-favor-summary[hidden] { display: none !important; }
+.shrine-check-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
+}
+.shrine-check-actions[hidden] { display: none !important; }
 .shrine-favor-card #shrine-claim {
   margin-top: var(--sp-4);
   background: var(--shrine-accent);
@@ -6287,6 +6301,7 @@ body.buff-purple-pulse::after {
   border-radius: var(--radius-md);
   background: linear-gradient(180deg, var(--c-grey-94), var(--surface-sunken));
 }
+.shrine-grid[hidden] { display: none !important; }
 .shrine-tile {
   position: relative;
   min-height: 91px;

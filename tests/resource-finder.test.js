@@ -29,7 +29,7 @@ import {
 } from '../public/js/finder.js?v=87042480';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=81cf01a3';
 import { currentStartTsid, finderFeature, openFindMode } from '../public/js/features/finder-feature.js?v=971fd9a3';
-import { testerLabFeature } from '../public/js/features/tester-lab-feature.js?v=60f8637c';
+import { testerLabFeature } from '../public/js/features/tester-lab-feature.js?v=068eb85f';
 import { TESTER_LAB_PROTOTYPES, TESTER_LAB_TSID, TESTER_LAB_MP_STREET } from '../public/js/tester-lab.js?v=544155d2';
 import { INTERROGATION_FALLBACK } from '../public/js/interrogation-room.js?v=f621c3b9';
 
@@ -84,6 +84,15 @@ describe('Resource Finder catalog & pure rules', () => {
     // Typed query is not capped to 6
     const shrines = searchFinder(catalog, 'shrine');
     assert.ok(shrines.hits.length >= 11, `expected >=11 shrines, got ${shrines.hits.length}`);
+
+    // #1524: Shrine to Tii spells the Giant "Tii" while keeping shrine_ti / emblem_ti and matching both "ti" and "tii".
+    const tii = catalog.things.find((t) => t.id === 'shrine_ti');
+    assert.ok(tii, 'shrine_ti present in finder.json');
+    assert.equal(tii.name, 'Shrine to Tii');
+    assert.equal(tii.plural, 'Shrines to Tii');
+    assert.match(tii.icon, /emblem_ti/);
+    assert.ok(searchFinder(catalog, 'tii').hits.some((h) => h.id === 'shrine_ti'), 'query "tii" finds shrine_ti');
+    assert.ok(searchFinder(catalog, 'ti').hits.some((h) => h.id === 'shrine_ti'), 'query "ti" finds shrine_ti');
 
     // Deduplicated exact item+thing matches: each thing.id appears at most once across thing + item hits
     for (const q of ['salmon', 'firefly', 'plank', 'metal rock', 'barnacle', 'ice', 'jellisac', 'jellisac clump', 'butterfly']) {

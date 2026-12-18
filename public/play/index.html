@@ -75,13 +75,13 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Groddle Afternoon</title>
-    <link rel="stylesheet" href="style.css?v=bc38ae97" />
+    <link rel="stylesheet" href="style.css?v=9495027e" />
   <!-- The UI font, self-hosted (style.css @font-face; OFL in assets/fonts/nunito/): the roman latin file, before first paint. -->
   <link rel="preload" href="assets/fonts/nunito/nunito-roman-latin.woff2" as="font" type="font/woff2" crossorigin />
   <!-- The Classic interface (js/classic/ui-mode.js sets <html data-ui="classic">); every rule is scoped to it. -->
   <link rel="stylesheet" href="css/classic.css?v=9861d748" />
   <!-- Content keys for data and art URLs (js/data-urls.js): before every other script. -->
-  <script src="js/data-versions.js?v=5cf14b30"></script>
+  <script src="js/data-versions.js?v=92811bfe"></script>
   <script src="js/data-urls.js?v=679ebe7e"></script>
   <!-- ?practice=1: a solo copy that never touches the saved game (must run before the game modules). -->
   <script src="js/practice-mode.js?v=d46a868f"></script>
@@ -834,11 +834,15 @@
               <span id="shrine-emblems">No emblems yet</span>
             </div>
             <div class="shrine-favor-track" aria-hidden="true"><i id="shrine-favor-fill"></i></div>
+            <p id="shrine-favor-summary" class="shrine-favor-summary" hidden></p>
             <div id="shrine-daily" class="shrine-daily"></div>
             <button type="button" id="shrine-claim" class="btn-glitch-primary" hidden>Claim emblem</button>
           </section>
           <div id="shrine-all-favor" class="shrine-all-favor" aria-label="Favor with all Giants"></div>
-          <h3 class="shrine-section-title">Choose something to donate</h3>
+          <div id="shrine-check-actions" class="shrine-check-actions" hidden>
+            <button type="button" id="shrine-switch-donate" class="btn-glitch-primary">Donate items</button>
+          </div>
+          <h3 id="shrine-donate-heading" class="shrine-section-title">Choose something to donate</h3>
           <div id="shrine-list" class="shrine-grid" role="list"></div>
           <div id="shrine-detail" class="shrine-detail" hidden></div>
           <p id="shrine-tip" class="shrine-tip">More valuable offerings earn more favor.</p>
@@ -1050,6 +1054,6 @@
   <script type="module" src="js/no-autofill.js?v=6a1a4382"></script>
   <!-- G1117: ahead of game.js, so the loading card counts the game's code as it downloads. -->
   <script type="module" src="js/boot-progress.js?v=cf0e3e0c"></script>
-  <script type="module" src="game.js?v=5d8b6783"></script>
+  <script type="module" src="game.js?v=1aac7a9f"></script>
 </body>
 </html>

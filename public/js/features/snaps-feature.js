@@ -341,7 +341,7 @@ function note(engine, s, line) {
 
 /** The album from a site answer ({ snaps, max }): the site's own pictures only. */
 function setAlbum(s, a) {
-  s.album = { snaps: albumSnaps(a?.snaps), max: Number(a?.max) || 60 };
+  s.album = { snaps: albumSnaps(a?.snaps), max: Number(a?.max) || 120 };
   return s.album;
 }
 
@@ -1250,7 +1250,7 @@ function openAlbum(engine, s) {
 
   // Each card keeps its Snap's own shape (G1240: they were cropped to 16:9); a click opens the viewer.
   const draw = () => {
-    const a = s.album || { snaps: [], max: 60 };
+    const a = s.album || { snaps: [], max: 120 };
     count.textContent = T.count(a.snaps.length, a.max);
     body.replaceChildren();
     if (!a.snaps.length) {
