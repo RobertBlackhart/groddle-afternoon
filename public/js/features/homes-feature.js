@@ -363,14 +363,14 @@ import { fadeInNewNear } from '../poof-fade.js?v=556140ac';
 import { projectApi } from './street-jobs-feature.js?v=edcaa8dc';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=cc31aa2e';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=71ebf2ae';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=5c05419f';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=a76857c0';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=6b81d39a';
 import { renderHomeLocation } from '../home-shot-render.js?v=3988c631';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=1446033e';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=a8d2af54';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=9b9f4d3a';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=6ef8684c';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=42093fd0';
 import { patchesFeature, plotStill } from './patches-feature.js?v=172eaa23';
 import { depthZ } from '../item-bands.js?v=ef8603a4';
 import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=58add684';
@@ -8432,6 +8432,8 @@ function destroyGhost() {
   trayYard = '';
   yardGhost = '';
   if (gameCanvas()?.dataset) delete gameCanvas().dataset.homeGhostYard;
+  // QA (#1531): the style the carried piece's ghost wears.
+  if (gameCanvas()?.dataset) delete gameCanvas().dataset.homeGhostWear;
   if (arrangeLive.lines.length || arrangeLive.swapId != null || arrangeLive.swapBox || arrangeLive.cultLine || scene?.arrangeGuides) {
     arrangeLive = { lines: [], swapId: null, swapBox: null, cultLine: null };
     if (scene?.arrangeGuides && !scene.arrangeGuides.destroyed) scene.arrangeGuides.destroy({ children: true });
@@ -8452,13 +8454,19 @@ function makeGhost(engine) {
     const def = furnitureDef(placing.classTsid);
     // #634: a carried Door between floors keeps its own art (up, down or building).
     const door = placing.moveId && def.classTsid === DOOR_CLASS && doorRole(floors, houseFloorHere() ?? -1, placing.moveId) ? placedItem(decor, placing.moveId) : null;
-    const spr = new PIXI.Sprite(textureFromUrl(door ? doorArtUrl(door) : pieceArt(def.classTsid, placing.upgradeId).path));
+    // #1531: a moved piece is carried in the style it shows (a style Change Style previews on it too).
+    const moved = placing.moveId && !door ? placedItem(decor, placing.moveId) : null;
+    const wear = moved ? shownStyle(moved) : String(placing.upgradeId || '');
+    const spr = new PIXI.Sprite(textureFromUrl(door ? doorArtUrl(door) : pieceArt(def.classTsid, wear).path));
     spr.anchor.set(0.5, def.slot === 'ceiling' ? 0 : 1);
     if (door) {
       const art = pieceArt(DOOR_CLASS, doorUpgradeId(door));
       spr.width = art.w;
       spr.height = art.h;
-    } else spr.scale.set(pieceScale(def.classTsid, placing.upgradeId));
+    } else {
+      spr.scale.set(pieceScale(def.classTsid, wear));
+      g.wear = wear;
+    }
     spr.alpha = 0.72;
     g.addChild(spr);
     // #1017: the art, kept to fit it to a trophy case's slot while it is over one (updateGhost).
@@ -8574,6 +8582,17 @@ function carryAt(engine) {
 /** #1189: the refusal words while the ghost is over the yard and can't go there ('' otherwise). */
 let yardGhost = '';
 
+/**
+ * #1531: the style a carried piece's ghost wears, so it looks as it will once let go. `own` is its own
+ * style, `preview` the one Change Style previews on it (null with none: upgradePreview, which furnitureView
+ * draws), and over the yard (#1189) its yard style, or the preview when that style may stand outdoors
+ * (`previewOutdoors`). Only what is drawn: the move keeps the row's own upgradeId (moveFurniture). PURE.
+ */
+export function carriedStyle({ own = '', preview = null, yard = false, yardStyle = '', previewOutdoors = false } = {}) {
+  if (yard) return String(preview != null && previewOutdoors ? preview : yardStyle ?? '');
+  return String(preview ?? own ?? '');
+}
+
 /** #1189: the carried piece's ghost in the style it would wear where it is (its own, or its yard style). */
 function ghostWear(g, classTsid, upgradeId) {
   if (!g?.spr || g.spr.destroyed) return;
@@ -8609,8 +8628,19 @@ function updateGhost(engine) {
     g.ok = !snap.yardRefused;
     // #1189: over the yard the ghost wears what it would wear there (a Fireplace its Camp Fire Pit), and one
     // that can't go out is shown faded, its reason by the pointer (dragYardTip); the tray greys the rest.
-    if (moved?.classTsid !== DOOR_CLASS) ghostWear(g, placing.classTsid, snap.yard ? snap.upgradeId : own);
+    // #1531: and while Change Style previews a style on it, the ghost wears that (as the piece does once let go).
+    const preview = previewedStyle(moved);
+    if (moved?.classTsid !== DOOR_CLASS) {
+      ghostWear(g, placing.classTsid, carriedStyle({
+        own,
+        preview,
+        yard: Boolean(snap.yard),
+        yardStyle: snap.upgradeId,
+        previewOutdoors: preview != null && outdoorStyle(placing.classTsid, preview),
+      }));
+    }
     if (snap.yardRefused) g.alpha = 0.4;
+    engine.setData?.('homeGhostWear', String(g.wear ?? placing.upgradeId ?? ''));
     yardGhost = snap.yardRefused ? yardRefusalText(snap.yardRefused) : '';
     setTrayYard(engine, snap.yardRefused === 'full' ? 'full' : snap.yard || snap.yardRefused ? 'over' : '');
     engine.setData?.('homeGhostYard', snap.yard ? `yard:${snap.upgradeId || ''}` : snap.yardRefused ? `refused:${snap.yardRefused}` : '');
@@ -16246,7 +16276,7 @@ export async function showroomEnterPlace(spec, engine) {
     towerApi.clearFloor();
     floors.at = 0;
     floorArrivalX = null;
-    return Boolean(await engine.enter(HOME_STREET_TSID, { useTransition: false }));
+    return (await engine.enter(HOME_STREET_TSID, { useTransition: false })) !== false;
   }
   if (place === 'apartment') {
     aptAt = normalizeApartmentAt({
@@ -16262,7 +16292,7 @@ export async function showroomEnterPlace(spec, engine) {
     floors.at = 0;
     floorArrivalX = null;
     setBogApartment(false);
-    return Boolean(await engine.enter(APARTMENT_TSID, { useTransition: false }));
+    return (await engine.enter(APARTMENT_TSID, { useTransition: false })) !== false;
   }
   if (place === 'bog') {
     aptAt = normalizeApartmentAt({
@@ -16279,7 +16309,7 @@ export async function showroomEnterPlace(spec, engine) {
     towerApi.clearFloor();
     floors.at = 0;
     floorArrivalX = null;
-    return Boolean(await engine.enter(APARTMENT_TSID, { useTransition: false }));
+    return (await engine.enter(APARTMENT_TSID, { useTransition: false })) !== false;
   }
   if (place === 'treehouse') {
     aptAt = null;
@@ -16294,7 +16324,7 @@ export async function showroomEnterPlace(spec, engine) {
       label: 'Doon Way Treehouses',
     });
     lastTreeAt = treeAt;
-    return Boolean(await engine.enter(TREEHOUSE_TSID, { useTransition: false }));
+    return (await engine.enter(TREEHOUSE_TSID, { useTransition: false })) !== false;
   }
   ensureThreeHouseFloors();
   aptAt = null;
@@ -16310,7 +16340,7 @@ export async function showroomEnterPlace(spec, engine) {
     const targetDecor = houseFloorDecor(floorIdx) || houseDecor;
     setHomeFrameStyle(targetDecor, spec.frameStyle, { labTier: 5 });
   }
-  return Boolean(await engine.enter(HOME_INTERIOR_TSID, { homeFloor: floorIdx, useTransition: false }));
+  return (await engine.enter(HOME_INTERIOR_TSID, { homeFloor: floorIdx, useTransition: false })) !== false;
 }
 
 export function showroomResetRoom(engine, stockClasses = [], count = 20) {
@@ -16493,6 +16523,16 @@ function restoreBuyback(engine, kind, home) {
 /** The style a Door draws in: the one the picker previews on it, else its own (G1137). */
 function doorUpgradeId(item) {
   return upgradePreview?.id === item.id ? upgradePreview.upgradeId : item.upgradeId;
+}
+
+/** #1531: the style Change Style previews on a placed piece now, or null with none (furnitureView draws it). */
+function previewedStyle(item) {
+  return item && upgradePreview?.id === item.id ? String(upgradePreview.upgradeId || '') : null;
+}
+
+/** #1531: the style a placed piece shows: the previewed one while Change Style shows one, else its own. */
+function shownStyle(item) {
+  return carriedStyle({ own: item?.upgradeId || '', preview: previewedStyle(item) });
 }
 
 /**
