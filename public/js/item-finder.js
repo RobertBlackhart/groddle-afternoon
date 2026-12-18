@@ -13,6 +13,8 @@
  * A place: { key, zone, floor, floorLabel, label, alias, here, kind, icon, order, used, capacity, holds }
  * (`holds`: a display box's contents in words, where a cabinet has slots)
  * A stack: { cls, label, count, icon, place (a place's key), slot, inBag }
+ * A home thing (#1529): { cls, label, alias, icon, count, kind ('piece' furniture standing in a room, 'stack'
+ *   a thing set down on a shelf, a table or the floor), zone, floor, floorLabel, here }
  */
 
 /** The search's letters before it answers (the client's: SuperSearch.as 972-979, WorldModel.as 470). */
@@ -44,6 +46,8 @@ export const FINDER_TEXT = Object.freeze({
   oneMore: 'Type one more letter.',
   start: 'Type what you are looking for.',
   nothing: (q) => `You don't have anything called “${q}”.`,
+  nothingStored: (q) => `Nothing called “${q}” in storage.`,
+  home: (n) => `In your home (${n.toLocaleString('en-US')})`,
   nothingHere: (q, zone) => `Nothing called “${q}” in ${zone}. Try All.`,
   places: (n) => `${n} places`,
   slots: (used, capacity) => `${used} of ${capacity} slots`,
@@ -141,6 +145,32 @@ export function finderPlaces(places, query, { zone = '' } = {}) {
 export function finderHitName(hit) {
   const label = hit?.place?.label || '';
   return hit?.inBag ? `${hit.inBag} in the ${label}` : label;
+}
+
+/**
+ * #1529 (Austin 2026-12-18, pick A, "maybe turned off by default with an option to expand"; I345): the
+ * furniture standing in your rooms and the things set down on shelves, tables and floors that answer a query,
+ * for the window's folded "In your home" group under the storage results. One row a thing a room (a room's
+ * three chairs are one row of 3), best match first, then by name, then nearest. A piece answers to its own
+ * name or its base name (`alias`). Read only, as the rest: nothing here moves anything.
+ * @returns {{ key: string, cls: string, label: string, icon: string, count: number, kind: string, place: object }[]}
+ */
+export function finderHomeItems(things, query, { zone = '' } = {}) {
+  if (words(query).length < FINDER_MIN_CHARS) return [];
+  const rows = new Map();
+  for (const t of things || []) {
+    const count = Math.max(0, Math.floor(Number(t?.count) || 0));
+    if (!count || !ZONE_LABEL[t.zone] || t.zone === 'you' || (zone && t.zone !== zone)) continue;
+    const ranks = [finderRank(t.label, query), t.alias ? finderRank(t.alias, query) : -1].filter((r) => r >= 0);
+    if (!ranks.length) continue;
+    const key = `${t.zone}:${t.floor || 0}|${t.kind || ''}|${t.cls}|${words(t.label)}`;
+    const row = rows.get(key);
+    if (row) row.count += count;
+    else rows.set(key, { key, cls: t.cls, label: t.label, icon: t.icon || '', count, kind: t.kind || '', rank: Math.min(...ranks), place: { zone: t.zone, floor: t.floor || 0, floorLabel: t.floorLabel || '', here: Boolean(t.here) } });
+  }
+  return [...rows.values()]
+    .sort((a, b) => a.rank - b.rank || a.label.localeCompare(b.label) || finderNear(a.place, b.place))
+    .slice(0, FINDER_MAX_ROWS);
 }
 
 /** PURE: an item row's line: its one place and where that is, or how many places. */

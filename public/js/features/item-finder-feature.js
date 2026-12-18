@@ -12,6 +12,10 @@
  *   and the Home window's places) and, with Eyeballery, Look inside: a window to read, nothing comes out of it.
  *   Arriving within a couple of minutes, the piece you were after glows and opens.
  *
+ * #1529: the furniture standing in your rooms and the things set down on their shelves, tables and floors come
+ * too (`home`), for the window's folded "In your home" group: read from the save's rooms and its own stacks
+ * (js/ground-stacks.js ownGroundRows), never the shared stacks online, which the server keeps.
+ *
  * QA: &homedemo=interior&homefloordemo=built&finderdemo=1 (a stocked house; =look with Eyeballery; homes-feature).
  * QA (solo, or a local host): window.groddleItemFinder: state(), open(), type(text), data(),
  * redrawRoom(), enter(tsid), learn() (Eyeballery).
@@ -19,6 +23,7 @@
 
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { createFinderWindow } from '../ui/finder-window.js?v=5b967fe4';
+import { ownGroundRows } from '../ground-stacks.js';
 import { FINDER_LOOK_SKILL, FINDER_TEXT as T, finderCanLook, finderGoLabel, finderHitName, finderSlotNow, finderWhere } from '../item-finder.js?v=30cd7205';
 
 export const ITEM_FINDER_ID = 'item-finder';
@@ -47,9 +52,11 @@ export function finderData(engine) {
     for (const s of pack.rock) stacks.push({ cls: s.classTsid, label: s.label, count: s.count, icon: s.icon, place: 'rock', slot: -1 });
   }
   const home = engine.query?.('homeFinderRooms', engine);
-  if (!home) return { places, stacks };
+  if (!home) return { places, stacks, home: [] };
+  const things = [];
   for (const room of home.rooms) {
     const pieces = engine.query?.('storageFinderPieces', room.decor.placed, engine) || [];
+    things.push(...homeThings(engine, room, new Set(pieces.map((p) => p.uid))));
     pieces.forEach((p, i) => {
       const key = `${room.zone}:${room.floor}:${p.uid}`;
       places.push({ key, zone: room.zone, floor: room.floor, floorLabel: room.label, here: room.here, order: i, label: p.label, alias: p.alias, kind: p.kind, icon: p.icon, used: p.used, capacity: p.capacity, holds: p.holds, uid: p.uid, x: p.x });
@@ -61,7 +68,43 @@ export function finderData(engine) {
     places.push({ key: 'store', zone: 'house', floor: 0, order: 999, label: T.furnitureStore, kind: 'store', icon: '', here: false });
     for (const s of stored) stacks.push({ ...s, place: 'store', slot: -1 });
   }
-  return { places, stacks };
+  return { places, stacks, home: named(engine, things) };
+}
+
+/** #1529: the save's own stacks of a room are kept under its place key (homes-feature dropTsid, towerDropTsid). */
+export function homeRoomKey(room) {
+  const floor = Math.max(0, Math.floor(Number(room?.floor) || 0));
+  if (room?.zone === 'house') return floor ? `RH_HOME_FLOOR_${floor}` : 'RH_HOME_INT';
+  if (room?.zone === 'tower') return `RH_HOME_TOWER_${floor}`;
+  if (room?.zone === 'apartment') return 'RH_HOME_APT';
+  if (room?.zone === 'treehouse') return 'RH_HOME_TREE';
+  return '';
+}
+
+/**
+ * #1529: a room's furniture (but the storage pieces, which are places already: `storage` their uids) and the
+ * save's own stacks set down in it, as home things without their words yet (named() adds them).
+ */
+function homeThings(engine, room, storage) {
+  const at = { zone: room.zone, floor: room.floor, floorLabel: room.label, here: room.here };
+  const out = [];
+  for (const row of Array.isArray(room.decor?.placed) ? room.decor.placed : []) {
+    if (row?.classTsid && !storage.has(row.id)) out.push({ ...at, cls: String(row.classTsid), count: 1, kind: 'piece' });
+  }
+  const key = homeRoomKey(room);
+  for (const row of key ? ownGroundRows(engine, key) : []) {
+    const count = Math.floor(Number(row?.count) || 0);
+    if (row?.classTsid && count > 0) out.push({ ...at, cls: String(row.classTsid), count, kind: 'stack' });
+  }
+  return out;
+}
+
+/** Each home thing's name and picture, asked once for every class (home-storage-feature's words for a piece in storage). */
+function named(engine, things) {
+  if (!things.length) return things;
+  const ask = Object.fromEntries(things.map((t) => [t.cls, 1]));
+  const words = new Map((engine.query?.('storageFinderFurniture', ask, engine) || []).map((w) => [w.cls, w]));
+  return things.map((t) => ({ ...t, label: words.get(t.cls)?.label || t.cls, icon: words.get(t.cls)?.icon || '' }));
 }
 
 /** The row of a place as it is now (the room may have been rearranged since the search), with its room. */

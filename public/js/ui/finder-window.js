@@ -7,15 +7,21 @@
  * item's places, Tab and Shift+Tab change where to look, Enter shows the lit place, Esc closes. A click
  * on an item with several places opens them; a click on a place shows it.
  *
+ * #1529: under the storage results, the furniture and the things set down in your rooms that answer the search
+ * fold into one row, "In your home (3)", closed until opened (a click, or Enter on it; Right opens, Left
+ * closes) and kept open or closed on this device (localStorage FINDER_HOME_KEY, 'on' or 'off'). Open, each is
+ * a row with its room. They only say where a thing is: picking one does nothing.
+ *
  * showWay() is the second card: a thing that is somewhere else, with the trip there and Look inside.
  *
  * QA hooks: [data-finder], [data-finder-row], [data-finder-hit], [data-finder-zone], [data-finder-way],
- * [data-finder-go], [data-finder-look]; canvas data finderOpen, finderQuery, finderRows, finderActive.
+ * [data-finder-go], [data-finder-look], [data-finder-fold], [data-finder-thing]; canvas data finderOpen,
+ * finderQuery, finderRows (the storage rows), finderActive, finderHome ("open:3", "closed:3", or '').
  */
 
 import { packSearchMarks } from './pack-row.js?v=3503e6b5';
 import { focusBack } from './focus-return.js?v=da190597';
-import { FINDER_MIN_CHARS, FINDER_TEXT as T, finderHitName, finderItems, finderPlaces, finderSub, finderWhere, finderZones } from '../item-finder.js?v=30cd7205';
+import { FINDER_MIN_CHARS, FINDER_TEXT as T, finderHitName, finderHomeItems, finderItems, finderPlaces, finderSub, finderWhere, finderZones } from '../item-finder.js?v=30cd7205';
 
 const STYLE = `
 .finder-shade { position: fixed; inset: 0; z-index: calc(var(--z-dialog) + 4); display: flex; justify-content: center; align-items: flex-start; padding: calc(max(10px, 9vh) + var(--safe-t, 0px)) 10px 10px; background: var(--scrim); pointer-events: auto; }
@@ -51,6 +57,14 @@ const STYLE = `
 .finder-hit small { font-size: var(--fs-md); font-weight: 600; }
 .finder-hit:not(.is-active) small { color: var(--text-muted); }
 .finder-hit b { flex: none; font-weight: 900; font-variant-numeric: tabular-nums; }
+.finder-fold { display: flex; align-items: center; gap: var(--sp-3); min-height: 40px; box-sizing: border-box; margin-top: var(--sp-2); padding: var(--sp-2) var(--sp-6); border-radius: var(--radius-lg); color: var(--text-muted); font-size: var(--fs-md); font-weight: 800; cursor: pointer; }
+.finder-fold:hover { background: var(--surface-parchment); color: var(--text); }
+.finder-fold.is-active { background: var(--accent-soft); color: var(--text); }
+.finder-fold svg { flex: none; transition: transform 0.15s ease; }
+.finder-fold[aria-expanded="true"] svg { transform: rotate(90deg); }
+.finder-row.is-home { min-height: 46px; }
+.finder-none + .finder-fold { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) { .finder-fold svg { transition: none; } }
 .finder-none { margin: 0; padding: var(--sp-10) var(--sp-7); color: var(--text-muted); font-size: var(--fs-base); }
 .finder-keys { flex: none; display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-8); padding: var(--sp-4) var(--sp-7); border-top: 1px solid var(--border); background: var(--surface-card); color: var(--text-muted); font-size: var(--fs-md); }
 .finder-keys span { display: inline-flex; align-items: center; gap: var(--sp-2); }
@@ -77,6 +91,17 @@ const STYLE = `
 const GLASS = '<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13 13 4 4"/></svg>';
 /** " · in this room" after a place at home that is where you stand. */
 const inRoom = (place) => (place.here && place.zone !== 'you' ? ` · ${T.inRoom}` : '');
+const CHEVRON = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>';
+/** #1529: where the "In your home" group's open or closed is kept on this device. */
+export const FINDER_HOME_KEY = 'groddle.finderHomeOpen';
+const pageStorage = () => { try { return globalThis.localStorage || null; } catch { return null; } };
+/** The group's kept choice: closed unless opened before (nothing stored, no storage, storage that throws). */
+export function loadFinderHomeOpen(storage = pageStorage()) {
+  try { return storage?.getItem(FINDER_HOME_KEY) === 'on'; } catch { return false; }
+}
+export function saveFinderHomeOpen(on, storage = pageStorage()) {
+  try { storage?.setItem(FINDER_HOME_KEY, on ? 'on' : 'off'); } catch { /* the choice just won't be remembered */ }
+}
 const CROSS = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg>';
 
 /**
@@ -85,9 +110,10 @@ const CROSS = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" strok
  *   read: () => { places: object[], stacks: object[] },   what you keep now (read as the window opens)
  *   onPick: (pick: { item?: object, hit?: object, place: object }, how: { keys: boolean }) => void,
  *   setData?: (key: string, value: string) => void,
+ *   storage?: Storage|null,   where the "In your home" group's open or closed is kept (this device's localStorage)
  * }} opts
  */
-export function createFinderWindow({ doc = globalThis.document, read, onPick, setData = () => {} } = {}) {
+export function createFinderWindow({ doc = globalThis.document, read, onPick, setData = () => {}, storage = pageStorage() } = {}) {
   const el = (tag, attrs = {}, ...kids) => {
     const node = doc.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) if (v !== false && v != null) node.setAttribute(k, v === true ? '' : String(v));
@@ -99,7 +125,8 @@ export function createFinderWindow({ doc = globalThis.document, read, onPick, se
   let list = null;
   let chips = null;
   let opener = null;
-  let data = { places: [], stacks: [] };
+  let data = { places: [], stacks: [], home: [] };
+  let homeOpen = loadFinderHomeOpen(storage);
   let query = '';
   let zone = '';
   let rows = [];
@@ -169,6 +196,10 @@ export function createFinderWindow({ doc = globalThis.document, read, onPick, se
       if (h) return pick(active, Number(h.getAttribute('data-finder-hit')), false);
       if (!row) return undefined;
       const i = Number(row.getAttribute('data-finder-row'));
+      if (rows[i]?.home) {
+        if (i !== active) { active = i; hit = 0; light(); }
+        return undefined;
+      }
       if (rows[i]?.item?.hits.length > 1) {
         if (i !== active) { active = i; hit = 0; draw(); }
         return undefined;
@@ -206,7 +237,10 @@ export function createFinderWindow({ doc = globalThis.document, read, onPick, se
     const q = query.trim();
     const items = finderItems(data.stacks, data.places, q, { zone });
     const places = finderPlaces(data.places, q, { zone });
+    const home = finderHomeItems(data.home, q, { zone });
+    const stored = items.length + places.length;
     rows = [...items.map((item) => ({ item })), ...places.map((place) => ({ place }))];
+    if (home.length) rows.push({ fold: home.length }, ...(homeOpen ? home.map((thing) => ({ home: thing })) : []));
     active = Math.max(0, Math.min(rows.length - 1, active));
     const zones = finderZones(data.places);
     chips.hidden = zones.length < 2;
@@ -216,7 +250,9 @@ export function createFinderWindow({ doc = globalThis.document, read, onPick, se
       return b;
     }));
     const out = [];
+    if (!stored && home.length) out.push(el('p', { class: 'finder-none', role: 'status' }, T.nothingStored(q)));
     rows.forEach((r, i) => {
+      if (r.fold || r.home) return out.push(homeRow(r, i));
       if (r.place && (i === 0 || rows[i - 1].item)) out.push(el('p', { class: 'finder-sec', role: 'presentation' }, q ? T.storage : T.everywhere));
       const on = i === active;
       const label = r.item ? r.item.label : r.place.label;
@@ -241,8 +277,37 @@ export function createFinderWindow({ doc = globalThis.document, read, onPick, se
     }
     list.replaceChildren(...out);
     setData('finderQuery', q);
-    setData('finderRows', String(rows.length));
+    setData('finderRows', String(stored));
+    setData('finderHome', home.length ? `${homeOpen ? 'open' : 'closed'}:${home.length}` : '');
     light();
+  }
+
+  /** #1529: the "In your home (3)" row that opens and closes the group, or one thing in it with its room. */
+  function homeRow(r, i) {
+    const on = i === active;
+    if (r.fold) {
+      const label = T.home(r.fold);
+      const row = el('div', { class: 'finder-fold', id: `finder-row-${i}`, role: 'option', 'aria-selected': String(on), 'aria-expanded': String(homeOpen), 'aria-label': `${label}, ${homeOpen ? 'open' : 'closed'}`, 'data-finder-row': i, 'data-finder-fold': '' });
+      row.innerHTML = CHEVRON;
+      row.append(el('span', {}, label));
+      return row;
+    }
+    const t = r.home;
+    const sub = `${finderWhere(t.place)}${inRoom(t.place)}`;
+    const total = t.count.toLocaleString('en-US');
+    return el('div', { class: 'finder-row is-home', id: `finder-row-${i}`, role: 'option', 'aria-selected': String(on), 'aria-label': `${t.label}, ${total}, ${sub}`, 'data-finder-row': i, 'data-finder-thing': t.key },
+      el('img', { src: t.icon, alt: '' }),
+      el('span', { class: 'finder-text' }, name(t.label), el('span', { class: 'finder-sub' }, sub)),
+      el('span', { class: 'finder-total' }, total));
+  }
+
+  function setHomeOpen(on) {
+    if (homeOpen === on) return;
+    homeOpen = on;
+    saveFinderHomeOpen(on, storage);
+    active = Math.max(0, rows.findIndex((r) => r.fold));
+    hit = 0;
+    draw();
   }
 
   /** The lit row and, in it, the lit place: the one Enter shows. */
@@ -278,7 +343,10 @@ export function createFinderWindow({ doc = globalThis.document, read, onPick, se
     const hits = rows[active]?.item?.hits.length || 0;
     const atEnd = input.selectionStart === input.value.length && input.selectionEnd === input.value.length;
     const take = (fn) => { e.preventDefault(); fn(); };
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    const fold = rows[active]?.fold;
+    if (fold && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.shiftKey && (atEnd || allPicked()) && homeOpen === (e.key === 'ArrowLeft')) {
+      take(() => { caretToEnd(); setHomeOpen(e.key === 'ArrowRight'); });
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       take(() => {
         const next = Math.max(0, Math.min(rows.length - 1, active + (e.key === 'ArrowDown' ? 1 : -1)));
         if (next !== active) { active = next; hit = 0; draw(); }
@@ -299,7 +367,11 @@ export function createFinderWindow({ doc = globalThis.document, read, onPick, se
 
   function pick(i, j, keys) {
     const r = rows[i];
-    if (!r) return false;
+    if (!r || r.home) return false;
+    if (r.fold) {
+      setHomeOpen(!homeOpen);
+      return true;
+    }
     const h = r.item ? r.item.hits[j] || r.item.hits[0] : null;
     close({ focus: false });
     onPick(r.item ? { item: r.item, hit: h, place: h.place } : { place: r.place }, { keys });
