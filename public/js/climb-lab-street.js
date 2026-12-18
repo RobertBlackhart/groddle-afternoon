@@ -12,7 +12,7 @@
  *
  * It has no signposts and no hub: nothing in the world links to it (tests/climb-lab.test.js).
  */
-import { buildProfile, CLIMB_LAB_TSID } from './climb-lab.js?v=e5905fe5';
+import { buildProfile, CLIMB_LAB_TSID } from './climb-lab.js?v=dd4f4da2';
 
 export const CLIMB_LAB_HUB_ID = 'lab';
 const MADE = 'assets/sprites/made/climb-lab/';
@@ -47,7 +47,9 @@ export function climbLabBarriers(data, profile = buildProfile(data)) {
   const pts = data.profile;
   const out = [{ id: 'wall_base', x: Number(pts[0][0]), y: wy(240), h: 240, pc_perm: null }];
   for (const seg of profile.segs) {
-    if (seg.kind !== 'ledge') continue;
+    // No face rises from the summit's far end: a wall there stopped you walking back off the top
+    // (Austin 2026-12-18, "an invisible wall here preventing me from walking off the ledge").
+    if (seg.kind !== 'ledge' || seg.i === profile.segs.length - 1) continue;
     const z = pts[seg.i + 1];
     out.push({ id: `wall_ledge_${seg.i}`, x: Number(z[0]), y: wy(Number(z[1]) + 140), h: 140, pc_perm: null });
   }

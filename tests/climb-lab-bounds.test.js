@@ -23,7 +23,7 @@ import {
   stepBound,
   stepWall,
   tierTuning,
-} from '../public/js/climb-lab.js?v=e5905fe5';
+} from '../public/js/climb-lab.js?v=dd4f4da2';
 
 const ROOT = join(import.meta.dirname, '..');
 const PROFILE = buildProfile(JSON.parse(readFileSync(join(ROOT, 'public/assets/lab/climb-lab.json'), 'utf8')));
@@ -256,4 +256,62 @@ describe('the lab\'s quoins', () => {
       assert.ok(!body.includes(pay), `tickQuoins never calls ${pay}`);
     }
   });
+});
+
+describe('the summit', () => {
+  test('is no rest stop, on the wall or off it, so a fall off the top is not caught back onto it', async () => {
+    const { restStopAt, restStops } = await import('../public/js/climb-lab.js?v=dd4f4da2');
+    const last = PROFILE.segs[PROFILE.segs.length - 1];
+    assert.equal(last.kind, 'ledge');
+    assert.equal(restStopAt(PROFILE, last.s0 + last.len / 2), null);
+    assert.ok(restStops(PROFILE).every((r) => r.seg !== last.i));
+    const below = PROFILE.segs.filter((g) => g.kind === 'ledge' && g.i < last.i).pop();
+    assert.ok(restStopAt(PROFILE, below.s0 + 1), 'the ledges below still are');
+  });
+});
+
+describe('walking off the summit', () => {
+  test('no barrier stands at the summit ledge\'s end; every lower ledge keeps the face rising from its end', async () => {
+    const { climbLabBarriers } = await import('../public/js/climb-lab-street.js?v=ad38ea2e');
+    const data = JSON.parse(readFileSync(join(ROOT, 'public/assets/lab/climb-lab.json'), 'utf8'));
+    const ids = climbLabBarriers(data, PROFILE).map((b) => b.id);
+    const last = PROFILE.segs[PROFILE.segs.length - 1];
+    assert.ok(!ids.includes(`wall_ledge_${last.i}`));
+    for (const g of PROFILE.segs.filter((x) => x.kind === 'ledge' && x.i !== last.i)) assert.ok(ids.includes(`wall_ledge_${g.i}`));
+  });
+});
+
+describe('bounds across corners (Austin 2026-12-18: "a few angles of rocks still look odd when jumping off")', () => {
+  test('a corner\'s side is its own: open air just past a corner is outside, rock just behind it inside', async () => {
+    const { closestOnProfile } = await import('../public/js/climb-lab.js?v=dd4f4da2');
+    for (let i = 1; i < PROFILE.segs.length; i += 1) {
+      const a = PROFILE.segs[i - 1];
+      const b = PROFILE.segs[i];
+      const k = Math.hypot(a.nx + b.nx, a.ny + b.ny);
+      if (k < 0.2) continue;
+      const nx = (a.nx + b.nx) / k;
+      const ny = (a.ny + b.ny) / k;
+      assert.ok(closestOnProfile(PROFILE, b.ax + nx * 40, b.ay + ny * 40).side > 0, `corner ${i}: out`);
+      assert.ok(closestOnProfile(PROFILE, b.ax - nx * 6, b.ay - ny * 6).side < 0, `corner ${i}: in`);
+    }
+  });
+
+  for (const dir of [1, -1]) {
+    test(`chained bounds ${dir > 0 ? 'up' : 'down'} the whole wall never jump a frame or pass into the rock`, async () => {
+      const { closestOnProfile } = await import('../public/js/climb-lab.js?v=dd4f4da2');
+      const { c, ctx } = ropedAt(dir > 0 ? 0 : PROFILE.length - 10);
+      const key = dir > 0 ? 'up' : 'down';
+      let px = c.x;
+      let py = c.y;
+      let worst = 0;
+      for (let f = 0; f < 6000 && (dir > 0 ? c.s < PROFILE.length - 2 : c.s > 5); f += 1) {
+        step(c, { [key]: true, jump: c.mode === 'wall' || (c.vh < 0 && c.h < 8) }, ctx);
+        worst = Math.max(worst, Math.hypot(c.x - px, c.y - py));
+        assert.ok(closestOnProfile(PROFILE, c.x, c.y).side > -2, `inside the rock at s ${c.s.toFixed(0)}`);
+        px = c.x;
+        py = c.y;
+      }
+      assert.ok(worst < 24, `largest step ${worst.toFixed(1)} px`);
+    });
+  }
 });

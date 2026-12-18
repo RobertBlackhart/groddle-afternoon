@@ -367,12 +367,28 @@ export function wallLeanDeg(profile, s) {
  */
 export function closestOnProfile(profile, x, y) {
   let best = null;
-  for (const seg of profile.segs) {
+  const segs = profile.segs;
+  for (let i = 0; i < segs.length; i += 1) {
+    const seg = segs[i];
     const u = clamp((x - seg.ax) * seg.tx + (y - seg.ay) * seg.ty, 0, seg.len);
     const cx = seg.ax + seg.tx * u;
     const cy = seg.ay + seg.ty * u;
     const d = Math.hypot(x - cx, y - cy);
-    if (!best || d < best.dist - 1e-9) best = { s: seg.s0 + u, x: cx, y: cy, seg, dist: d, side: (x - cx) * seg.nx + (y - cy) * seg.ny };
+    if (best && d >= best.dist - 1e-9) continue;
+    // Nearest a corner, the side is the corner's: the two segments' normals averaged (a vertex's
+    // pseudo-normal). One segment's alone called open air beyond its end "inside" (Austin 2026-12-18:
+    // a bound past an overhang's lower corner landed on the rock 69 px away).
+    let nx = seg.nx;
+    let ny = seg.ny;
+    const other = u <= 1e-9 ? segs[i - 1] : u >= seg.len - 1e-9 ? segs[i + 1] : null;
+    if (other) {
+      const k = Math.hypot(seg.nx + other.nx, seg.ny + other.ny);
+      if (k > 1e-9) {
+        nx = (seg.nx + other.nx) / k;
+        ny = (seg.ny + other.ny) / k;
+      }
+    }
+    best = { s: seg.s0 + u, x: cx, y: cy, seg, dist: d, side: (x - cx) * nx + (y - cy) * ny };
   }
   return best;
 }
@@ -397,7 +413,10 @@ export function holdsOf(profile, { spacing = 54, roped = false, overhangNeedsRop
  */
 export function restStopAt(profile, s) {
   const seg = segmentAt(profile, s);
-  if (!seg || seg.kind !== 'ledge') return null;
+  // The summit (the last segment) ends the climb and is no rest stop (restStops leaves it out too): as one,
+  // a fall off the top after untying landed you back on it, again and again (Austin 2026-12-18, "an
+  // invisible wall" up at the top).
+  if (!seg || seg.kind !== 'ledge' || seg.i === profile.segs.length - 1) return null;
   const mid = pointAt(profile, seg.s0 + seg.len / 2);
   let name = '';
   for (const [n, at] of Object.entries(profile.spots || {})) {
@@ -735,6 +754,8 @@ export function pushOff(c, profile, tune, dir = 0) {
     c.move = null;
     c.letGo = 0;
     c.buffer = 0;
+    const n0 = normalAt(profile, c.s, tune.cornerBlend);
+    c.bna = Math.atan2(n0.ny, n0.nx);
     c.fumble = false;
     c.ramp = 0;
     if (dir && c.look === 'walk' && tune.boundUp > 0) {
@@ -796,6 +817,23 @@ export function stepBound(c, input, ctx) {
   if (Math.abs(c.vs) > 0.05) c.facing = Math.sign(c.vs);
   const want = walkAngleAt(profile, c.s, { leanDeg: tune.leanDeg, maxTiltDeg: tune.maxTiltDeg, blend: tune.cornerBlend });
   c.rot = turnToward(c.rot, want, tune, dt);
+  // The way out from the rock turns at the body's own rate (turnToward), not the wall's: across a corner
+  // a climber far out swung round it in a frame or two (up to 56 px a frame at 95 px out, the body's
+  // angle lagging behind; Austin 2026-12-18, "a few angles of rocks still look odd when jumping off").
+  const p = pointAt(profile, c.s);
+  const n = normalAt(profile, c.s, tune.cornerBlend);
+  const out = Math.atan2(n.ny, n.nx);
+  c.bna = Number.isFinite(c.bna) ? turnToward(c.bna, out, tune, dt) : out;
+  c.x = p.x + Math.cos(c.bna) * c.h;
+  c.y = p.y + Math.sin(c.bna) * c.h;
+  // A bound that meets the rock lands there: far out across an inside corner (an overhang into a slab)
+  // the way out leads into the next face, and the climber reaches it before coming back down.
+  const met = c.h > 0 ? closestOnProfile(profile, c.x, c.y) : null;
+  if (met && met.side < 0) {
+    c.s = met.s;
+    c.h = 0;
+    c.vh = Math.min(c.vh, -0.01);
+  }
   if (c.h <= 0 && c.vh < 0) {
     const impact = -c.vh;
     const dir = c.boundDir;
@@ -825,10 +863,6 @@ export function stepBound(c, input, ctx) {
     c.sinceTouch = 0;
     return events;
   }
-  const p = pointAt(profile, c.s);
-  const n = normalAt(profile, c.s, tune.cornerBlend);
-  c.x = p.x + n.nx * c.h;
-  c.y = p.y + n.ny * c.h;
   return events;
 }
 
