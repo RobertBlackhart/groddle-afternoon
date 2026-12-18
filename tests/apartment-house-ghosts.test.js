@@ -49,9 +49,9 @@ const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=35d79a6a');
 const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=2b1db9f5');
 const { homesFeature } = await import('../public/js/features/homes-feature.js?v=6fee46fb');
 const { homeTowerFeature } = await import('../public/js/features/home-tower-feature.js?v=59a4119d');
-const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=71311cf1');
-const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=b3cb80d1');
-const { trophyInfoFeature } = await import('../public/js/features/trophy-info-feature.js?v=a832fe47');
+const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=9bd7d78c');
+const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=b976fbfa');
+const { trophyInfoFeature } = await import('../public/js/features/trophy-info-feature.js?v=69fa56c2');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

@@ -56,7 +56,7 @@ const {
 } = await import('../public/js/home-night.js?v=021180d8');
 const { isLampFurniture, isSwitchable, ownLightOf } = await import('../public/js/home-lights.js?v=3311a8e8');
 const { LIBRARY_ROOM, libraryTsid } = await import('../public/js/group-hall-library.js?v=20d5e9e0');
-const { LIBRARY_WINDOW_LIGHT, hallLibraryFeature } = await import('../public/js/features/hall-library-feature.js?v=90c5d863');
+const { LIBRARY_WINDOW_LIGHT, hallLibraryFeature } = await import('../public/js/features/hall-library-feature.js?v=9f6e13ed');
 const { setHallFeatures } = await import('../public/js/group-hall-lot.js?v=69600f67');
 
 const ROOT = join(import.meta.dirname, '..');
