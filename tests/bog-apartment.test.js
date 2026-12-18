@@ -107,7 +107,7 @@ const { homesFeature, visitorHomeScene } = await import('../public/js/features/h
 const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=bdb41840');
 const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=996a8757');
 const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=b3cb80d1');
-const { snapFrameFeature } = await import('../public/js/features/snap-frame-feature.js?v=9775798e');
+const { snapFrameFeature } = await import('../public/js/features/snap-frame-feature.js?v=333a0c0a');
 const { fireplaceFeature } = await import('../public/js/features/fireplace-feature.js?v=41bdf59e');
 
 const root = join(import.meta.dirname, '..');

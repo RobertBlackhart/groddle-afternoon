@@ -62,8 +62,8 @@ import {
 import { LIBRARY_FURNITURE_CLASSES, LIBRARY_KIT, hallFurnitureItem } from '../public/js/group-hall-furniture.js?v=b729949d';
 import { listTextures, setHomeTexture } from '../public/js/home-decor.js?v=4a47bef0';
 import { hallPieceUrl, hallSwatchUrl, isHallPiece } from '../public/js/group-hall-style.js?v=d0fdbcb9';
-import { demoAccount, giveBook, hallBooksFeature, packBooks } from '../public/js/features/hall-books-feature.js?v=fb70c65b';
-import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=f4da96d4';
+import { demoAccount, giveBook, hallBooksFeature, packBooks } from '../public/js/features/hall-books-feature.js?v=a068a4ee';
+import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=90c5d863';
 import { groupHallSocialFeature as S } from '../public/js/features/group-hall-social-feature.js?v=7dd01c5e';
 
 setHallFeatures(true);

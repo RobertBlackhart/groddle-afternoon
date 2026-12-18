@@ -114,7 +114,7 @@ import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spell
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { emblemCostFor } from '../shrines.js?v=da77b2d4';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=aeff31dc';
-import { openNoteView, noteViewOpen } from '../note-view.js?v=406defd0';
+import { openNoteView, noteViewOpen } from '../note-view.js?v=ba91017d';
 import { payDrop } from './drops-feature.js?v=bdc06390';
 import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=ab867240';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
