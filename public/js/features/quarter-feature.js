@@ -71,6 +71,7 @@ import { wantsHiresDecos } from '../deco-hires.js?v=1446033e';
 import { isBogApartmentStreet } from '../bog-apartments.js?v=6b7f2f96';
 import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=d2036b71';
 import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=ea97ee28';
+import { walkFloorAt } from '../group-hall-lot.js';
 import { refreshHousePicker } from '../ui/house-picker.js?v=abdc7b26';
 import {
   LOT_LOOK_TEXT,
@@ -463,7 +464,7 @@ function lotView(engine, at, neighbours = null, pre = null) {
   }
   // #807/#1368: the name sign, for a claimed lot with words to show, kept clear of adjacent neighbours' houses.
   const words = mailboxWords(row);
-  const sign = words.length ? lotSign(PIXI, spot, words, footprint, (Number(B.r) || Infinity) - (Number(B.l) || 0), neighbours) : null;
+  const sign = words.length ? lotSign(PIXI, spot, words, footprint, (Number(B.r) || Infinity) - (Number(B.l) || 0), neighbours, engine.platforms) : null;
   if (sign) engine.entityLayer.addChild(sign);
   const view = { spot: at, row, art, plate, sign, staff, staffWhere: staff || art?.staffPlaque?.staffPlaque === true ? 'plaque' : '', target: null };
   const lotWords = row ? normalizeLotLook(row).name : '';
@@ -584,7 +585,19 @@ function doorsKey(engine) {
  * lines cut to fit (mailboxWords), reaching away from the house. Austin 2026-11-29: the wide wooden
  * sign blocked too much of the house.
  */
-function lotSign(PIXI, spot, lines, house, streetW = Infinity, neighbours = null) {
+/**
+ * PURE (#1554): the floor under lot `spot`'s mailbox at x (street screen space), followed from the lot's
+ * foot along the ground as it rises and falls (group-hall-lot walkFloorAt, as #1273's hall sign); the
+ * lots' own house lines left out (a roof or a porch is not the ground). The lot's foot when no floor is
+ * under it. A block's floor rolls (quarter.js blockLots): its foot alone floated or sank the mailbox up to 20 px.
+ */
+export function lotMailboxFootY(platforms, spot, x) {
+  const ground = (platforms || []).filter((p) => !String(p?.id || '').startsWith(QUARTER_HOUSE_LINE_PREFIX));
+  const y = walkFloorAt(ground, { x: spot.x, y: spot.y }, x);
+  return Number.isFinite(y) ? Math.round(y) : spot.y;
+}
+
+function lotSign(PIXI, spot, lines, house, streetW = Infinity, neighbours = null, platforms = null) {
   const at = lotMailboxAt(spot, house, streetW, neighbours);
   const box = new PIXI.Container();
   box.quarterSign = true;
@@ -618,7 +631,7 @@ function lotSign(PIXI, spot, lines, house, streetW = Infinity, neighbours = null
   if (words.width > LOT_MAILBOX.textW) words.scale.set(LOT_MAILBOX.textW / words.width);
   box.addChild(mailbox, words);
   box.x = at.x;
-  box.y = spot.y;
+  box.y = lotMailboxFootY(platforms, spot, at.x);
   box.zIndex = SIGN_Z;
   box.quarterSide = at.side;
   return box;
