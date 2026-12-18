@@ -60,9 +60,9 @@ import {
   tierTuning,
   topAnchor,
   wallHitBoxFor,
-} from '../climb-lab.js?v=dd4f4da2';
-import { climbLabLandmarks } from '../climb-lab-street.js?v=ad38ea2e';
-import { climbLabSession } from '../climb-lab-boot.js?v=b1441d0c';
+} from '../climb-lab.js?v=f16d1265';
+import { climbLabLandmarks } from '../climb-lab-street.js?v=d0b0d45f';
+import { climbLabSession } from '../climb-lab-boot.js?v=fcf14680';
 import { mapVisit } from '../map-visit.js?v=b6dade5d';
 import { addItem, countItem, ensureItem } from '../inventory.js?v=2f6c65d7';
 import { onArrives, sourceFromUrl, textureFromUrl } from '../textures.js?v=df50f621';
@@ -458,8 +458,8 @@ function drawRope(engine) {
   const t = tune();
   const g = st.ropeG;
   g.clear();
-  // On the rock or hanging from it: never once you have stepped off onto a floor (its anchors are left behind).
-  const show = c && ((c.mode === 'wall' && t.roped && c.ropedUp && c.anchors.length && c.look === 'walk') || c.mode === 'swing' || c.mode === 'bound' || (c.mode === 'fall' && c.ropedUp && c.anchors.length));
+  // On the rock or hanging from it, and on a floor while still clipped (the summit's anchor; a ledge a swing landed on).
+  const show = c && ((c.mode === 'wall' && t.roped && c.ropedUp && c.anchors.length && c.look === 'walk') || c.mode === 'swing' || c.mode === 'bound' || (c.mode === 'fall' && c.ropedUp && c.anchors.length) || (c.mode === 'off' && t.roped && c.ropedUp && c.anchors.length));
   if (st.ropeHolder) st.ropeHolder.visible = Boolean(show);
   if (!show) return;
   const player = engine.player;
@@ -966,8 +966,12 @@ function stepOff(engine, where, { fromJump = false } = {}) {
   c.mode = 'off';
   c.rot = 0;
   c.move = null;
-  // Stepping off the rock unclips: the next climb fixes its own first anchor.
-  c.anchors = [];
+  // Stepping off the rock unclips: the next climb fixes its own first anchor. At the top a roped climber
+  // stays clipped to an anchor on the summit (Austin 2026-12-18: off the top with the rope on, "I would
+  // expect that to have a max rope then fling you back to the wall"): step or jump off and the rope
+  // catches you and swings you back onto the rock.
+  c.anchors = where === 'top' && tune().roped && c.ropedUp ? [st.profile.length] : [];
+  st.anchorsDrawn = -1;
   if (where === 'top') {
     player.x = st.top.x + 26;
     player.y = st.top.y;

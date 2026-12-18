@@ -4,8 +4,8 @@
  * only, as the level builder's play-tests are (street-loader registerDraftStreets: never in
  * assets/streets/index.json, a hub map, the Map or the online game). game.js starts there.
  */
-import { CLIMB_LAB_DATA_URL, climbLabParams } from './climb-lab.js?v=dd4f4da2';
-import { climbLabSpawn, climbLabStreet } from './climb-lab-street.js?v=ad38ea2e';
+import { CLIMB_LAB_DATA_URL, climbLabParams } from './climb-lab.js?v=f16d1265';
+import { climbLabSpawn, climbLabStreet } from './climb-lab-street.js?v=d0b0d45f';
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { registerDraftStreets } from './street-loader.js?v=058d1dc0';
 

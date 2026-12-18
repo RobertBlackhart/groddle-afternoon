@@ -125,6 +125,7 @@ export const CLIMB_TUNING = Object.freeze({
     pushUp: 1.2,
     wallGravity: 0.45,       // gravity while swinging on the rope, a share of the street's
     swingDamping: 0.010,     // per frame
+    ropeBounce: 0.35,        // a hard catch on the rope springs back this share of its speed
     rappelSpeed: 2.4,        // Down held while swinging lets rope out
     reelSpeed: 1.4,          // Up held while swinging takes it in
     pump: 0.06,              // Left/Right held while swinging push away / toward the rock
@@ -1148,8 +1149,10 @@ export function stepSwing(c, input, ctx) {
     c.y = pivot.y + ry * c.ropeLen;
     const out = c.vx * rx + c.vy * ry;
     if (out > 0) {
-      c.vx -= out * rx;
-      c.vy -= out * ry;
+      // A hard catch springs back a little (ropeBounce): the rope flings you back toward the rock.
+      const k = out > 1.5 ? 1 + (tune.ropeBounce ?? 0) : 1;
+      c.vx -= out * rx * k;
+      c.vy -= out * ry * k;
     }
     taut = true;
   }

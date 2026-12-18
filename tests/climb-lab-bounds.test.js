@@ -23,7 +23,7 @@ import {
   stepBound,
   stepWall,
   tierTuning,
-} from '../public/js/climb-lab.js?v=dd4f4da2';
+} from '../public/js/climb-lab.js?v=f16d1265';
 
 const ROOT = join(import.meta.dirname, '..');
 const PROFILE = buildProfile(JSON.parse(readFileSync(join(ROOT, 'public/assets/lab/climb-lab.json'), 'utf8')));
@@ -260,7 +260,7 @@ describe('the lab\'s quoins', () => {
 
 describe('the summit', () => {
   test('is no rest stop, on the wall or off it, so a fall off the top is not caught back onto it', async () => {
-    const { restStopAt, restStops } = await import('../public/js/climb-lab.js?v=dd4f4da2');
+    const { restStopAt, restStops } = await import('../public/js/climb-lab.js?v=f16d1265');
     const last = PROFILE.segs[PROFILE.segs.length - 1];
     assert.equal(last.kind, 'ledge');
     assert.equal(restStopAt(PROFILE, last.s0 + last.len / 2), null);
@@ -272,7 +272,7 @@ describe('the summit', () => {
 
 describe('walking off the summit', () => {
   test('no barrier stands at the summit ledge\'s end; every lower ledge keeps the face rising from its end', async () => {
-    const { climbLabBarriers } = await import('../public/js/climb-lab-street.js?v=ad38ea2e');
+    const { climbLabBarriers } = await import('../public/js/climb-lab-street.js?v=d0b0d45f');
     const data = JSON.parse(readFileSync(join(ROOT, 'public/assets/lab/climb-lab.json'), 'utf8'));
     const ids = climbLabBarriers(data, PROFILE).map((b) => b.id);
     const last = PROFILE.segs[PROFILE.segs.length - 1];
@@ -283,7 +283,7 @@ describe('walking off the summit', () => {
 
 describe('bounds across corners (Austin 2026-12-18: "a few angles of rocks still look odd when jumping off")', () => {
   test('a corner\'s side is its own: open air just past a corner is outside, rock just behind it inside', async () => {
-    const { closestOnProfile } = await import('../public/js/climb-lab.js?v=dd4f4da2');
+    const { closestOnProfile } = await import('../public/js/climb-lab.js?v=f16d1265');
     for (let i = 1; i < PROFILE.segs.length; i += 1) {
       const a = PROFILE.segs[i - 1];
       const b = PROFILE.segs[i];
@@ -298,7 +298,7 @@ describe('bounds across corners (Austin 2026-12-18: "a few angles of rocks still
 
   for (const dir of [1, -1]) {
     test(`chained bounds ${dir > 0 ? 'up' : 'down'} the whole wall never jump a frame or pass into the rock`, async () => {
-      const { closestOnProfile } = await import('../public/js/climb-lab.js?v=dd4f4da2');
+      const { closestOnProfile } = await import('../public/js/climb-lab.js?v=f16d1265');
       const { c, ctx } = ropedAt(dir > 0 ? 0 : PROFILE.length - 10);
       const key = dir > 0 ? 'up' : 'down';
       let px = c.x;
@@ -314,4 +314,33 @@ describe('bounds across corners (Austin 2026-12-18: "a few angles of rocks still
       assert.ok(worst < 24, `largest step ${worst.toFixed(1)} px`);
     });
   }
+});
+
+describe('off the top on the rope (Austin 2026-12-18: "a max rope then fling you back to the wall")', () => {
+  test('the summit\'s anchor catches a walk or a jump off the top and swings you back onto the rock', async () => {
+    const { startFall, stepSwing, ropePivot } = await import('../public/js/climb-lab.js?v=f16d1265');
+    const tune = tierTuning(climbTuning(), 'novice');
+    const ctx = { profile: PROFILE, tune, dt: 1, dtMs: 1000 / 60, holds: [], floorBetween: () => null };
+    for (const [vx, vy] of [[-3, 0], [-4.4, -9.5]]) {
+      const c = newClimber({ tier: 'novice' });
+      c.ropedUp = true;
+      c.anchors = [PROFILE.length];
+      const top = PROFILE.points[PROFILE.points.length - 1];
+      startFall(c, PROFILE, tune, { x: top.x - 52, y: top.y + 6, vx, vy });
+      assert.equal(c.mode, 'swing');
+      const pivot = ropePivot(c, PROFILE);
+      for (let f = 0; f < 600 && c.mode === 'swing'; f += 1) {
+        stepSwing(c, {}, ctx);
+        if (c.mode === 'swing') assert.ok(Math.hypot(c.x - pivot.x, c.y - pivot.y) <= c.ropeLen + 1e-6, 'never past the rope');
+      }
+      assert.equal(c.mode, 'wall', 'back on the rock');
+      assert.ok(c.s > PROFILE.length - 200);
+    }
+  });
+
+  test('the feature keeps a roped climber clipped at the summit and draws the rope there', () => {
+    const src = readFileSync(join(ROOT, 'public/js/features/climb-lab-feature.js'), 'utf8');
+    assert.match(src, /c\.anchors = where === 'top' && tune\(\)\.roped && c\.ropedUp \? \[st\.profile\.length\] : \[\];/);
+    assert.match(src, /c\.mode === 'off' && t\.roped && c\.ropedUp && c\.anchors\.length/);
+  });
 });
