@@ -28,7 +28,7 @@ import {
   recordFinderHarvest,
   searchFinder,
   setFinderFlag,
-} from '../finder.js?v=87042480';
+} from '../finder.js?v=0e406ed8';
 
 let catalog = null;
 let catalogPromise = null;
@@ -190,6 +190,11 @@ const STYLE = `
   padding: 1px 6px; border-radius: 999px; font-size: var(--fs-2xs); font-weight: 800; vertical-align: middle;
 }
 .rf-harvest-badge.is-done { background: var(--surface-lilac); color: var(--c-mauve-49); }
+.rf-stop-badge {
+  display: inline-flex; align-items: center; margin-left: 5px;
+  padding: 1px 6px; border-radius: 999px; background: #fff3b0; color: #4a3500;
+  font-size: var(--fs-2xs); font-weight: 900; vertical-align: middle;
+}
 .rf-row.is-harvested { opacity: 0.72; }
 .rf-row.is-harvested .rf-row-name { color: var(--c-violet-45); }
 .rf-drop-head.is-sticky { position: sticky; top: 0; z-index: var(--z-raised); }
@@ -510,6 +515,35 @@ function setDestinationForRow(engine, row, thing, isBoard = false) {
   }
 }
 
+function addStopForRow(engine, row, thing, isBoard = false) {
+  const destTsid = isBoard ? row.boardTsid : row.tsid;
+  if (!destTsid) return { ok: false };
+  const findNote = isBoard ? `Project board for ${row.label}` : FINDER_TEXT.routeNote(thing, row.count);
+  const res = engine.query?.('mapRoute', 'addStop', { to: destTsid, source: 'player', findNote }, engine);
+  if (res?.ok === false) {
+    engine.toast?.(res.error || 'Could not add stop.', res.gated ? 6000 : 3000);
+    return res;
+  }
+  const destName = isBoard ? (row.boardLabel || row.label) : row.label;
+  const n = res?.stopCount || 1;
+  const line = isBoard
+    ? (n > 1 ? `Added stop ${n}: ${destName} (board for ${row.label}).` : `Destination set: ${destName} (board for ${row.label}).`)
+    : FINDER_TEXT.activityAddStop(n, destName, thing.name);
+  engine.toast?.(line, 3400);
+  engine.pushActivity?.(line);
+  renderFindUi(engine);
+  return res || { ok: true };
+}
+
+function queuedStopNumber(engine, tsid) {
+  const info = engine.query?.('mapRoute', 'stops', null, engine);
+  const stops = Array.isArray(info?.stops) ? info.stops : [];
+  if (!stops.length) return 0;
+  const normTsid = String(tsid || '').replace(/^L/, 'G');
+  const idx = stops.findIndex((s) => String(s || '').replace(/^L/, 'G') === normTsid);
+  return idx >= 0 ? idx + 1 : 0;
+}
+
 function focusStreetOnMap(engine, row) {
   if (!row?.tsid) return;
   if (engine.openMap && row.hubId) {
@@ -755,6 +789,8 @@ function renderFindUi(engine) {
       el.dataset.rfRow = row.tsid;
       if (row.harvestStatus) el.dataset.rfHarvest = row.harvestStatus;
       const badge = idx === 0 && !row.here ? `<span class="rf-nearest-tag">${FINDER_TEXT.nearestTag}</span>` : '';
+      const stopNum = queuedStopNumber(engine, row.tsid);
+      const sBadge = stopNum > 0 ? `<span class="rf-stop-badge" data-rf-stop="${stopNum}">${FINDER_TEXT.stopQueued(stopNum)}</span>` : '';
       const hBadge = row.harvestStatus === 'harvested'
         ? `<span class="rf-harvest-badge is-done">✓ ${FINDER_TEXT.harvestedToday}</span>`
         : '';
@@ -762,7 +798,7 @@ function renderFindUi(engine) {
       el.innerHTML = `
         <div class="rf-row-top">
           <div>
-            <div class="rf-row-name">${row.label}${badge}${hBadge}</div>
+            <div class="rf-row-name">${row.label}${badge}${sBadge}${hBadge}</div>
             <div class="rf-row-sub">${row.hubName} · ${FINDER_TEXT.countWord(th, row.count)}${row.visited ? ' · Visited' : ''}</div>
           </div>
           <span class="${chipCls}">${FINDER_TEXT.hops(row.hops)}</span>
@@ -783,6 +819,14 @@ function renderFindUi(engine) {
         setBtn.textContent = FINDER_TEXT.setDest;
         setBtn.onclick = () => setDestinationForRow(engine, row, th, false);
         acts.appendChild(setBtn);
+
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'rf-btn';
+        addBtn.dataset.rfAddStop = row.tsid;
+        addBtn.textContent = FINDER_TEXT.addStop;
+        addBtn.onclick = () => addStopForRow(engine, row, th, false);
+        acts.appendChild(addBtn);
 
         const tele = engine.player ? canMapTeleport?.({
           tsid: row.tsid,
@@ -1181,6 +1225,12 @@ export const finderFeature = {
     if (!finderEnabled(engine) || !payload?.row || !payload?.thing) return false;
     setDestinationForRow(engine, payload.row, payload.thing, Boolean(payload.isBoard));
     return true;
+  },
+
+  /** Query: add a Resource Finder street as a stop in the multi-stop route queue (#1459 / #1392). */
+  finderAddStop(payload, engine) {
+    if (!finderEnabled(engine) || !payload?.row || !payload?.thing) return { ok: false };
+    return addStopForRow(engine, payload.row, payload.thing, Boolean(payload.isBoard));
   },
 
   /** QA / tests. */

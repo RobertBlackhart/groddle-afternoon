@@ -78,42 +78,56 @@ import { STREET_INDEX } from '../street-loader.js?v=058d1dc0';
 import { SUBWAY_STREETS } from '../street-jobs.js?v=3090cdcf';
 import { CARD_BADGE, STATIONS, SUBWAY_LINE, TEXT as SUBWAY_TEXT, gateFor, isCarTsid, papersHint, stationByTsid, surfaceStation } from '../subway.js?v=132d381e';
 import { countItem } from '../inventory.js?v=2f6c65d7';
-import { hellFeature } from './hell-feature.js?v=c3e9db86';
+import { hellFeature } from './hell-feature.js?v=86cb212d';
 import { postReachY } from '../street-model.js?v=dd61bc83';
 import {
   ROUTE_COLOR,
   ROUTE_COLOR_CSS,
+  ROUTE_MAX_STOPS,
   NO_RIDE_SOURCES,
   ROUTE_TEXT,
+  SAVED_ROUTES_MAX,
+  addRouteStop,
   clearRoute,
   createRouteState,
   croakRoute,
+  decodeRouteShare,
+  deleteSavedRoute,
   doorToward,
+  encodeRouteShare,
   enterStreet,
   gpsText,
   graphKey,
   hopsText,
   legText,
+  loadSavedRoutes,
   hubRouteDrawing,
   isRide,
   legStep,
+  moveRouteStop,
   normalizeRouteState,
   offTheStreets,
   oneWayRoads,
   planRoute,
   regionWayIn,
+  removeRouteStop,
   resurrectRoute,
   routeHops,
   routeLegs,
   routeOnFoot,
   routeRides,
+  routeStopIndex,
+  routeStops,
   routeStopsLine,
   sameStreet,
+  saveSavedRoutes,
+  setRouteStops,
   startCut,
   streetsOnlyAvoid,
   subwayRides,
   tsidAliases,
-} from '../map-routes.js?v=c60a4dd5';
+  upsertSavedRoute,
+} from '../map-routes.js?v=0f7de14c';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_SHORTEST, ROUTE_PREF_STREETS, parseRoutePref, routePref } from '../route-pref.js?v=3db01881';
 import { _useStreetGraph, loadStreetGraph, roadsFor, streetGraphLoaded, worldRoads } from '../street-graph.js?v=ff2ae4b9';
 
@@ -239,13 +253,18 @@ let highlight = null;
 let walk = null;
 let gps = null;
 let lastDead = null;
-let pickMode = false;
+/** '' when off, 'set' for "Set a destination", 'add' for "Add stop to route" (#1459). */
+let pickMode = '';
 /** G801: the street last picked on the Map that no open road reaches yet: its card offers the roads to build. */
 let noRoadPick = '';
 /** The Map row's route line opened out (a click on it; MAPFRAME). */
 let routeLineOpen = false;
 /** #104: the route's whole list of stops shown in its own box under the line. */
 let routeStopsOpen = false;
+/** #1459: floating multi-stop queue, saved routes, and share/import popover on the Map card. */
+let routePlannerOpen = false;
+/** One-shot URL ?route= / #route= shared link loader. */
+let urlRouteDone = false;
 let lastPublish = 0;
 let lastLook = 0;
 let lastHudKey = '';
@@ -433,7 +452,18 @@ function questActive(engine, quest) {
 
 /* ------------------------------------------------------------ set / clear */
 
-function setRoute(engine, opts = {}) {
+function validKnownStreet(engine, tsid) {
+  const graph = roads(engine);
+  if (graph) {
+    const k = graphKey(graph, tsid);
+    if (k) return k;
+  }
+  const streets = STREET_INDEX.streets || {};
+  for (const a of tsidAliases(tsid)) if (streets[a]) return a;
+  return '';
+}
+
+function planOptionsFor(engine, opts = {}) {
   // #584: at home the route starts where the way out leads (the street you came from), as the Back
   // Alley's route starts from the street you came from (npc_bureaucrat.js 786). Glitch refused any
   // route from a house ("Return to the world to continue on your path", player.js 2481).
@@ -442,7 +472,7 @@ function setRoute(engine, opts = {}) {
   const from = opts.from || door || (offWorld(engine) ? '' : routeStreet(engine));
   const ownPrefer = opts.prefer === ROUTE_PREF_SHORTEST || opts.prefer === ROUTE_PREF_STREETS ? opts.prefer : '';
   const pref = ownPrefer || routePref.get();
-  const res = planRoute(state, roads(engine) || {}, {
+  return {
     from,
     to: opts.to,
     source: opts.source || 'player',
@@ -458,15 +488,207 @@ function setRoute(engine, opts = {}) {
     // #1190: Routes, Streets only (js/route-pref.js); #1249: or this route's per-route toggle.
     onFoot: onFootFor(engine, pref),
     prefer: ownPrefer,
-  });
+    findNote: opts.findNote || '',
+    name: opts.name || opts.routeName || '',
+  };
+}
+
+function setRoute(engine, opts = {}) {
+  const planOpts = planOptionsFor(engine, opts);
+  const res = planRoute(state, roads(engine) || {}, planOpts);
   engine.setData?.('routeLast', res.ok ? `set:${res.route.source}` : res.error);
   if (!res.ok) return res;
   state = res.state;
+  if (state.route && opts._preserveMulti) {
+    const m = opts._preserveMulti;
+    if (Array.isArray(m.stops) && m.stops.length > 1) {
+      state.route.stops = [...m.stops];
+      state.route.stopIndex = m.stopIndex;
+      if (m.stopNotes) state.route.stopNotes = { ...m.stopNotes };
+    }
+    if (m.routeName) state.route.routeName = m.routeName;
+  }
   if (state.route && opts.findNote) state.route.findNote = String(opts.findNote);
   engine.save?.();
   refresh(engine);
   redrawOpenMap(engine);
   return res;
+}
+
+function replanCurrentLeg(engine, extraOpts = {}) {
+  const r = state.route;
+  if (!r) return { ok: false };
+  const stops = routeStops(r);
+  return setRoute(engine, {
+    to: r.destination,
+    source: r.source,
+    quest: r.quest,
+    prefer: 'prefer' in extraOpts ? extraOpts.prefer : r.prefer,
+    findNote: r.findNote,
+    _preserveMulti: stops.length > 1
+      ? { stops, stopIndex: routeStopIndex(r), stopNotes: r.stopNotes, routeName: r.routeName }
+      : (r.routeName ? { routeName: r.routeName } : null),
+  });
+}
+
+function addStop(engine, opts = {}) {
+  const planOpts = planOptionsFor(engine, opts);
+  const res = addRouteStop(state, roads(engine) || {}, planOpts);
+  engine.setData?.('routeLast', res.ok ? `add-stop:${res.stopCount}` : res.error);
+  if (!res.ok) return res;
+  state = res.state;
+  engine.save?.();
+  refresh(engine);
+  redrawOpenMap(engine);
+  return res;
+}
+
+function setStops(engine, stopsList, opts = {}) {
+  const planOpts = planOptionsFor(engine, opts);
+  const res = setRouteStops(state, roads(engine) || {}, stopsList, planOpts);
+  engine.setData?.('routeLast', res.ok ? `set-stops:${res.stopCount}` : res.error);
+  if (!res.ok) return res;
+  state = res.state;
+  engine.save?.();
+  refresh(engine);
+  redrawOpenMap(engine);
+  return res;
+}
+
+function removeStop(engine, index) {
+  const planOpts = planOptionsFor(engine, { prefer: state.route?.prefer });
+  const res = removeRouteStop(state, roads(engine) || {}, index, {
+    ...planOpts,
+    offWorld: offWorld(engine) || underground(engine),
+  });
+  if (!res.ok) return res;
+  state = res.state;
+  engine.save?.();
+  refresh(engine);
+  redrawOpenMap(engine);
+  return res;
+}
+
+function moveStop(engine, fromIndex, toIndex) {
+  const planOpts = planOptionsFor(engine, { prefer: state.route?.prefer });
+  const res = moveRouteStop(state, roads(engine) || {}, fromIndex, toIndex, {
+    ...planOpts,
+    offWorld: offWorld(engine) || underground(engine),
+  });
+  if (!res.ok) return res;
+  state = res.state;
+  engine.save?.();
+  refresh(engine);
+  redrawOpenMap(engine);
+  return res;
+}
+
+function getSavedRoutes(engine) {
+  return loadSavedRoutes({ validStreet: (t) => validKnownStreet(engine, t) });
+}
+
+function saveCurrentOrGivenRoute(engine, opts = {}) {
+  const stops = Array.isArray(opts.stops) && opts.stops.length ? opts.stops : routeStops(state.route);
+  const list = getSavedRoutes(engine);
+  const res = upsertSavedRoute(
+    list,
+    { id: opts.id, name: opts.name ?? state.route?.routeName ?? '', stops },
+    { validStreet: (t) => validKnownStreet(engine, t) },
+  );
+  if (!res.ok) return res;
+  const saved = saveSavedRoutes(res.routes);
+  if (state.route && !opts.stops && res.route?.name) {
+    state = { ...state, route: { ...state.route, routeName: res.route.name } };
+    engine.save?.();
+    refresh(engine);
+  }
+  redrawOpenMap(engine);
+  return { ...res, routes: saved };
+}
+
+function loadSavedById(engine, id) {
+  const found = getSavedRoutes(engine).find((r) => r.id === id);
+  if (!found) return { ok: false, error: ROUTE_TEXT.notFound };
+  return setStops(engine, found.stops, { name: found.name, source: 'player' });
+}
+
+function deleteSavedById(engine, id) {
+  const list = getSavedRoutes(engine);
+  const res = deleteSavedRoute(list, id);
+  if (!res.deleted) return res;
+  const saved = saveSavedRoutes(res.routes);
+  redrawOpenMap(engine);
+  return { ...res, routes: saved };
+}
+
+function shareRouteData(engine, opts = {}) {
+  let stops = [];
+  let name = '';
+  if (opts?.id) {
+    const found = getSavedRoutes(engine).find((r) => r.id === opts.id);
+    if (!found) return { ok: false, error: ROUTE_TEXT.notFound };
+    stops = found.stops;
+    name = found.name;
+  } else {
+    stops = routeStops(state.route);
+    name = state.route?.routeName || '';
+  }
+  if (!stops.length) return { ok: false, error: ROUTE_TEXT.saveNeedRoute };
+  const code = encodeRouteShare({ stops, name }, { validStreet: (t) => validKnownStreet(engine, t) });
+  if (!code) return { ok: false, error: ROUTE_TEXT.saveNeedRoute };
+  let url = '';
+  try {
+    if (globalThis.location?.origin && globalThis.location?.pathname) {
+      url = encodeRouteShare({ stops, name }, {
+        baseUrl: `${globalThis.location.origin}${globalThis.location.pathname}`,
+        validStreet: (t) => validKnownStreet(engine, t),
+      });
+    }
+  } catch { /* ignore */ }
+  return { ok: true, code, url, stops, name };
+}
+
+async function copyShareText(text) {
+  try {
+    if (globalThis.navigator?.clipboard?.writeText) {
+      await globalThis.navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch { /* fallback below */ }
+  try {
+    if (typeof document !== 'undefined') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand?.('copy');
+      ta.remove();
+      return Boolean(ok);
+    }
+  } catch { /* ignore */ }
+  return false;
+}
+
+function importRouteFromText(engine, opts = {}) {
+  const decoded = decodeRouteShare(opts.input || '', { validStreet: (t) => validKnownStreet(engine, t) });
+  if (!decoded.ok) return decoded;
+  const routeName = String(opts.name || decoded.name || '').trim();
+  const res = setStops(engine, decoded.stops, { name: routeName, source: 'player' });
+  if (!res.ok) return { ...res, decoded };
+  let savedRoute = null;
+  if (opts.save) {
+    const saved = saveCurrentOrGivenRoute(engine, { name: routeName || `Imported (${decoded.stops.length} stops)`, stops: decoded.stops });
+    if (saved.ok) savedRoute = saved.route;
+  }
+  return {
+    ...res,
+    decoded,
+    savedRoute,
+    invalidCount: decoded.invalidCount,
+    trimmedCount: decoded.trimmedCount,
+  };
 }
 
 /** #584: at home, the street the way out leads to (homeContext wayOut), or '' anywhere else. */
@@ -554,7 +776,7 @@ function checkGate(engine) {
   const graph = roads(engine) || {};
   const again = gate ? path.some((t, i) => i > 0 && isRide(graph, rides, path[i - 1], t)) : was !== null;
   if (!again) return;
-  const res = setRoute(engine, { to: r.destination, source: r.source, quest: r.quest, prefer: r.prefer });
+  const res = replanCurrentLeg(engine);
   engine.setData?.('routeGate', `${gate || 'open'}:${res.ok ? 'replanned' : res.subway ? 'subway-only' : 'kept'}`);
   if (res.ok || !res.subway) return;
   engine.toast?.(res.error, 6000);
@@ -569,7 +791,7 @@ function replanForPref(engine) {
   if (!engine.started) return;
   const r = state.route;
   if (r && !r.arrivedAt && streetGraphLoaded()) {
-    const res = setRoute(engine, { to: r.destination, source: r.source, quest: r.quest });
+    const res = replanCurrentLeg(engine, { prefer: '' });
     engine.setData?.('routePrefReplan', res.ok ? 'replanned' : 'kept');
     if (res.ok) return;
   }
@@ -587,7 +809,7 @@ function setActiveRoutePref(engine, next) {
   if (effectiveRoutePref(r) === pref) return { ok: true, unchanged: true };
   const own = pref === routePref.get() ? '' : pref;
   if (streetGraphLoaded()) {
-    const res = setRoute(engine, { to: r.destination, source: r.source, quest: r.quest, prefer: own });
+    const res = replanCurrentLeg(engine, { prefer: own });
     if (res.ok) return res;
   }
   const updated = { ...r };
@@ -1095,6 +1317,8 @@ function ensureStyle() {
 .route-gps-text:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .route-gps-words{min-width:0;display:block}
 .route-gps-to{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--c-green-43)}
+.route-gps-stop{display:inline-block;margin-bottom:1px;padding:0 var(--sp-3);border-radius:var(--radius-pill);background:var(--c-yellow-91, #fff3b0);color:var(--c-umber-36, #4a3500);font:800 var(--fs-2xs)/1.4 var(--font-ui);letter-spacing:.02em}
+.route-gps-stop[hidden]{display:none}
 .route-gps-next{display:block;font-weight:400;font-size:var(--fs-sm);color:var(--c-sand-44);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .route-gps-next.off{font-style:italic}
 .route-gps-hops{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-3);margin-top:var(--sp-3)}
@@ -1132,6 +1356,20 @@ function ensureStyle() {
 .route-gps-legs-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:var(--sp-2) var(--sp-3);padding-top:var(--sp-3);border-top:1px solid var(--border)}
 .route-gps-legs-foot button{flex:none;white-space:nowrap;font:var(--fw-bold) var(--fs-sm)/var(--lh-snug) var(--font-ui);padding:var(--sp-2) var(--sp-4);border-radius:var(--radius-md);border:1px solid var(--border-strong);background:var(--surface-bright);color:var(--c-green-43);cursor:pointer}
 .route-gps-legs-foot button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.route-gps-queue{margin:0 0 var(--sp-3);padding:0 0 var(--sp-3);border-bottom:1px solid var(--border)}
+.route-gps-queue[hidden]{display:none}
+.route-gps-queue-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);margin-bottom:var(--sp-2);font:800 var(--fs-xs)/1.2 var(--font-ui);color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em}
+.route-gps-queue-head button{font:700 var(--fs-xs)/1.2 var(--font-ui);padding:1px var(--sp-3);border-radius:var(--radius-md);border:1px solid var(--border-strong);background:var(--surface-bright);color:var(--c-green-43);cursor:pointer;text-transform:none;letter-spacing:0}
+.route-gps-queue ul{margin:0;padding:0;list-style:none;display:grid;gap:2px;max-height:9rem;overflow-y:auto}
+.route-gps-qrow{display:flex;align-items:center;gap:var(--sp-2);padding:2px var(--sp-2);border-radius:var(--radius-sm);font:600 var(--fs-sm)/1.25 var(--font-ui)}
+.route-gps-qrow.is-current{background:color-mix(in srgb, ${ROUTE_COLOR_CSS} 38%, transparent);font-weight:800}
+.route-gps-qrow.is-done{opacity:.6;text-decoration:line-through}
+.route-gps-qnum{flex:none;width:18px;height:18px;display:grid;place-items:center;border-radius:var(--radius-round);background:var(--surface-sunken);font:800 var(--fs-2xs)/1 var(--font-ui);color:var(--text)}
+.route-gps-qrow.is-current .route-gps-qnum{background:${MAP_ROUTE_CSS};color:#fff}
+.route-gps-qname{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.route-gps-qbtns{flex:none;display:inline-flex;gap:2px}
+.route-gps-qbtns button{border:1px solid var(--border);border-radius:var(--radius-xs);background:var(--surface-bright);color:var(--text);font:700 var(--fs-xs)/1 var(--font-ui);padding:2px 4px;cursor:pointer}
+.route-gps-qbtns button:disabled{opacity:.35;cursor:default}
 @media (max-width:440px){.route-gps-chip svg{display:none}.route-gps-chip{padding:1px var(--sp-3)}}
 @media (orientation:portrait){:root.phone-layout .route-gps.is-chip .route-gps-legs{display:none}}
 .route-gps-x{border:0;background:none;color:var(--c-sand-60);font:700 var(--fs-lg)/var(--lh-none) var(--font-ui);cursor:pointer;padding:var(--sp-1) var(--sp-2);align-self:start;opacity:.6}
@@ -1150,6 +1388,31 @@ function ensureStyle() {
 .map-route-stops li{padding:1px 0}
 .map-route-stops li::marker{color:var(--text-muted);font-size:var(--fs-sm)}
 .map-route-stops li.is-destination{font-weight:700}
+.map-route-planner{position:absolute;top:calc(100% + var(--sp-2));right:0;z-index:calc(var(--z-raised) + 4);width:min(24rem,calc(100vw - 24px));max-height:min(26rem,62vh);overflow-y:auto;overscroll-behavior:contain;
+  padding:var(--sp-4);border:1px solid var(--border-strong);border-radius:var(--radius-lg);background:var(--surface-card);box-shadow:var(--shadow-2);
+  color:var(--text);font:500 var(--fs-sm)/var(--lh-snug) var(--font-ui);white-space:normal;display:grid;gap:var(--sp-4)}
+.map-route-planner[hidden]{display:none}
+.map-rp-sec{display:grid;gap:var(--sp-2)}
+.map-rp-sec + .map-rp-sec{padding-top:var(--sp-3);border-top:1px solid var(--border)}
+.map-rp-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);font:800 var(--fs-xs)/1.2 var(--font-ui);color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em}
+.map-rp-head-acts{display:inline-flex;gap:var(--sp-2);flex-wrap:wrap;text-transform:none;letter-spacing:0}
+.map-rp-list{margin:0;padding:0;list-style:none;display:grid;gap:3px}
+.map-rp-row{display:flex;align-items:center;gap:var(--sp-2);padding:4px 6px;border-radius:var(--radius-md);background:var(--surface-bright);border:1px solid var(--border)}
+.map-rp-row.is-current{border-color:${MAP_ROUTE_CSS};background:color-mix(in srgb, ${ROUTE_COLOR_CSS} 28%, var(--surface-bright))}
+.map-rp-row.is-done{opacity:.65}
+.map-rp-badge{flex:none;width:20px;height:20px;display:grid;place-items:center;border-radius:var(--radius-round);background:var(--surface-sunken);font:800 var(--fs-xs)/1 var(--font-ui);color:var(--text)}
+.map-rp-row.is-current .map-rp-badge{background:${MAP_ROUTE_CSS};color:#fff}
+.map-rp-info{flex:1;min-width:0}
+.map-rp-title{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-rp-sub{display:block;font-size:var(--fs-xs);color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-rp-acts{flex:none;display:inline-flex;gap:3px}
+.map-rp-acts button{padding:2px 6px;font-size:var(--fs-xs)}
+.map-rp-form{display:flex;gap:var(--sp-2);align-items:center}
+.map-rp-form input{flex:1;min-width:0;padding:4px 8px;border:1px solid var(--border-strong);border-radius:var(--radius-md);background:var(--surface-bright);color:var(--text);font:600 var(--fs-sm)/1.2 var(--font-ui)}
+.map-rp-empty{margin:0;color:var(--text-muted);font-size:var(--fs-xs)}
+.map-route-wp-circle{fill:#fffdf5;stroke:${MAP_ROUTE_CSS};stroke-width:2.5;pointer-events:none}
+.map-route-wp-circle.is-done{fill:#e8ece6;stroke:#7b8a78}
+.map-route-wp-text{fill:#4a2408;font:800 11px/1 var(--font-ui, sans-serif);text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .map-route-rooms{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-3);align-items:center;padding-top:var(--sp-2);border-top:1px dashed var(--c-gold-84)}
 .map-route-rooms-head{font-weight:700;color:var(--c-sand-44);margin-right:var(--sp-1)}
 .map-route-rooms button{font-weight:400}
@@ -1196,13 +1459,17 @@ function ensureGps(engine) {
   const modeButtons = ROUTE_PREF_CHOICES.map((c) => `<button type="button" data-route-mode="${esc(c.value)}" aria-pressed="false" title="${esc(`${c.hint} Changes this route only.`)}">${esc(c.label)}</button>`).join('');
   el.innerHTML = `<button type="button" class="route-gps-arrow" aria-label="Walk to the next signpost" title="Walk to the next signpost">${ARROW_SVG}</button>
     <button type="button" class="route-gps-text" aria-expanded="false" aria-controls="route-gps-legs" data-route-legs-toggle="">
-      <span class="route-gps-words"><span class="route-gps-to"></span><span class="route-gps-next"></span>
+      <span class="route-gps-words"><span class="route-gps-stop" data-route-stop-badge="" hidden></span><span class="route-gps-to"></span><span class="route-gps-next"></span>
         <span class="route-gps-hops" hidden><span class="route-gps-chip is-walk" data-route-hops="streets">${WALK_SVG}<span></span></span><span class="route-gps-chip is-ride" data-route-hops="rides">${RIDE_SVG}<span></span></span></span>
         <span class="route-gps-note" data-route-note="" hidden></span></span>
       <span class="route-gps-total" data-route-hops="total" hidden><b></b><small></small></span>
     </button>
     <button type="button" class="route-gps-x" aria-label="Clear this route" title="Clear this route">×</button>
     <div class="route-gps-legs" id="route-gps-legs" aria-live="off" hidden>
+      <div class="route-gps-queue" data-route-gps-queue="" hidden>
+        <div class="route-gps-queue-head"><span data-route-gps-queue-title=""></span><button type="button" data-route-gps-share="">Share</button></div>
+        <ul></ul>
+      </div>
       <div class="route-gps-mode" role="group" aria-label="Routing method for this route" data-route-mode-toggle="">${modeButtons}</div>
       <ol aria-label="The route's legs"></ol>
       <div class="route-gps-legs-foot"><button type="button" class="route-gps-map">Open the Map</button><button type="button" class="route-gps-fold" aria-label="Fold up the route's legs" title="Fold up">Fold up</button></div></div>`;
@@ -1262,6 +1529,16 @@ function ensureGps(engine) {
       if (pointerDown) btn.blur();
     });
   }
+  el.querySelector('[data-route-gps-share]').addEventListener('click', () => {
+    const shared = shareRouteData(engine);
+    if (!shared.ok) {
+      engine.toast?.(shared.error || 'Could not share route.', 2600);
+      return;
+    }
+    copyShareText(shared.code).then((copied) => {
+      engine.toast?.(copied ? 'Route code copied to clipboard.' : `Share code: ${shared.code}`, 3400);
+    });
+  });
   el.querySelector('.route-gps-fold').addEventListener('click', () => {
     setLegsOpen(engine, false);
     body.focus();
@@ -1278,6 +1555,7 @@ function ensureGps(engine) {
     el,
     arrow: el.querySelector('.route-gps-arrow'),
     body,
+    stopBadge: el.querySelector('.route-gps-stop'),
     to: el.querySelector('.route-gps-to'),
     next: el.querySelector('.route-gps-next'),
     hops: el.querySelector('.route-gps-hops'),
@@ -1286,6 +1564,9 @@ function ensureGps(engine) {
     total: el.querySelector('.route-gps-total'),
     note: el.querySelector('.route-gps-note'),
     legs: el.querySelector('.route-gps-legs'),
+    queueBox: el.querySelector('.route-gps-queue'),
+    queueTitle: el.querySelector('[data-route-gps-queue-title]'),
+    queueList: el.querySelector('.route-gps-queue ul'),
     modeToggle: el.querySelector('.route-gps-mode'),
     modeBtns,
     legList: el.querySelector('.route-gps-legs ol'),
@@ -1410,6 +1691,61 @@ function openGpsCard(engine) {
   publish(engine);
 }
 
+function renderGpsQueue(engine, g) {
+  if (!g.queueBox || !g.queueList) return;
+  const stops = routeStops(state.route);
+  const multi = stops.length > 1;
+  g.queueBox.hidden = !multi;
+  if (!multi) {
+    g.queueList.replaceChildren();
+    return;
+  }
+  const curIdx = routeStopIndex(state.route);
+  const arrived = Boolean(state.route?.arrivedAt);
+  g.queueTitle.textContent = state.route?.routeName
+    ? `${state.route.routeName} (${stops.length}/${ROUTE_MAX_STOPS})`
+    : `Stops (${stops.length}/${ROUTE_MAX_STOPS})`;
+  g.queueList.replaceChildren(...stops.map((tsid, i) => {
+    const li = document.createElement('li');
+    const isDone = i < curIdx || (arrived && i === curIdx);
+    const isCurrent = !arrived && i === curIdx;
+    li.className = `route-gps-qrow${isCurrent ? ' is-current' : ''}${isDone ? ' is-done' : ''}`;
+    li.dataset.routeStopRow = String(i);
+    const num = document.createElement('span');
+    num.className = 'route-gps-qnum';
+    num.textContent = isDone ? '✓' : String(i + 1);
+    const name = document.createElement('span');
+    name.className = 'route-gps-qname';
+    name.textContent = label(tsid);
+    name.title = `${label(tsid)}${hubName(tsid) ? ` (${hubName(tsid)})` : ''}`;
+    const btns = document.createElement('span');
+    btns.className = 'route-gps-qbtns';
+    const up = document.createElement('button');
+    up.type = 'button';
+    up.textContent = '↑';
+    up.title = 'Move stop up';
+    up.setAttribute('aria-label', `Move ${label(tsid)} up`);
+    up.disabled = i === 0;
+    up.addEventListener('click', () => moveStop(engine, i, i - 1));
+    const down = document.createElement('button');
+    down.type = 'button';
+    down.textContent = '↓';
+    down.title = 'Move stop down';
+    down.setAttribute('aria-label', `Move ${label(tsid)} down`);
+    down.disabled = i === stops.length - 1;
+    down.addEventListener('click', () => moveStop(engine, i, i + 1));
+    const rm = document.createElement('button');
+    rm.type = 'button';
+    rm.textContent = '×';
+    rm.title = 'Remove stop';
+    rm.setAttribute('aria-label', `Remove ${label(tsid)}`);
+    rm.addEventListener('click', () => removeStop(engine, i));
+    btns.append(up, down, rm);
+    li.append(num, name, btns);
+    return li;
+  }));
+}
+
 function renderGps(engine, step) {
   const g = ensureGps(engine);
   if (!g) return;
@@ -1438,13 +1774,25 @@ function renderGps(engine, step) {
   const canToggle = hasAlternateRoute(engine, step);
   const findNote = String(state.route?.findNote || '');
   const noteText = note ? ROUTE_TEXT.notOnFoot : findNote;
-  const key = `${text.to}|${text.next}|${text.arrived}|${Boolean(text.noArrow)}|${step?.status}|${(step?.remaining || []).join('>')}|${noteText}|${activePref}|${canToggle}`;
+  const stops = routeStops(state.route);
+  const stopSig = stops.length > 1 ? `${routeStopIndex(state.route)}:${stops.join(',')}:${state.route?.routeName || ''}` : '';
+  const key = `${text.to}|${text.next}|${text.arrived}|${Boolean(text.noArrow)}|${step?.status}|${(step?.remaining || []).join('>')}|${noteText}|${activePref}|${canToggle}|${stopSig}`;
   g.el.hidden = false;
   if (key === lastHudKey) return;
   lastHudKey = key;
+  if (g.stopBadge) {
+    const badgeText = text.stopBadge || '';
+    g.stopBadge.textContent = badgeText;
+    g.stopBadge.hidden = !badgeText;
+  }
+  renderGpsQueue(engine, g);
   if (g.modeToggle) g.modeToggle.hidden = !canToggle;
   for (const btn of g.modeBtns || []) btn.setAttribute('aria-pressed', String(btn.dataset.routeMode === activePref));
   renderHops(engine, g, step);
+  if (stops.length > 1 && !g.hasLegs) {
+    g.hasLegs = true;
+    setLegsOpen(engine, legsOpen);
+  }
   g.note.textContent = noteText;
   g.note.hidden = !noteText;
   g.to.textContent = text.to;
@@ -1666,6 +2014,9 @@ function publish(engine, step = currentStep(engine)) {
   engine.setData('routeReached', String(state.reached));
   engine.setData('routeCleared', state.lastCleared || '');
   engine.setData('routeMode', pickMode ? 'pick' : '');
+  const queued = routeStops(r);
+  engine.setData('routeStopCount', String(queued.length));
+  engine.setData('routeStopIndex', r ? String(routeStopIndex(r)) : '');
   // Austin 2026-12-11: the hops left and the legs, as the card counts them.
   const now = hopsNow(engine, step);
   engine.setData('routeHops', now ? `${now.hops.streets}+${now.hops.rides}=${now.hops.total}` : '');
@@ -1759,6 +2110,32 @@ function decorateMap(engine) {
     const dot = add('circle', { cx: x, cy: y - 21, r: 4.5, fill: '#4a2408', 'pointer-events': 'none' });
     pinGroup.append(pin, dot);
   }
+  // #1459: numbered waypoint badges for all queued stops visible on this hub map.
+  const queuedStops = routeStops(state.route);
+  if (queuedStops.length > 1) {
+    const curIdx = routeStopIndex(state.route);
+    const segByKey = new Map();
+    for (const seg of segments) for (const a of tsidAliases(seg.key)) segByKey.set(a, seg);
+    queuedStops.forEach((st, idx) => {
+      if (idx === curIdx) return;
+      const seg = segByKey.get(st);
+      if (!seg) return;
+      const mx = (seg.x1 + seg.x2) / 2;
+      const my = (seg.y1 + seg.y2) / 2;
+      const isDone = idx < curIdx || Boolean(state.route?.arrivedAt);
+      const circle = document.createElementNS(ns, 'circle');
+      circle.setAttribute('class', `map-route-wp-circle${isDone ? ' is-done' : ''}`);
+      circle.setAttribute('cx', String(mx));
+      circle.setAttribute('cy', String(my - 14));
+      circle.setAttribute('r', '9.5');
+      const txt = document.createElementNS(ns, 'text');
+      txt.setAttribute('class', 'map-route-wp-text');
+      txt.setAttribute('x', String(mx));
+      txt.setAttribute('y', String(my - 14));
+      txt.textContent = String(idx + 1);
+      pinGroup.append(circle, txt);
+    });
+  }
   if (draw.exitHub) {
     const go = [...svg.querySelectorAll('g.map-hub-go')].find((g) => g.getAttribute('data-hub') === draw.exitHub);
     const ring = go?.querySelector('circle.map-go-ring');
@@ -1787,9 +2164,12 @@ function bindMapCanvas(engine) {
     e.stopPropagation();
     e.preventDefault();
     const tsid = g.getAttribute('data-tsid');
+    const mode = pickMode;
     loadGraph().then(() => {
-      pickMode = false;
-      const res = setRoute(engine, { to: tsid, source: 'player' });
+      pickMode = '';
+      const res = mode === 'add'
+        ? addStop(engine, { to: tsid, source: 'player' })
+        : setRoute(engine, { to: tsid, source: 'player' });
       // G801: only closed roads in the way (or the street itself still being built): the card offers which to build.
       noRoadPick = !res.ok && res.error === ROUTE_TEXT.noRoad ? tsid : '';
       engine.setData?.('routeNoRoad', noRoadPick);
@@ -1798,9 +2178,285 @@ function bindMapCanvas(engine) {
         redrawOpenMap(engine);
         return;
       }
-      engine.pushActivity?.(`Destination set: ${label(res.route.destination)}.`);
+      if (mode === 'add' && res.stopCount > 1) {
+        const msg = `Added stop ${res.stopCount}: ${label(res.added || tsid)}.`;
+        engine.toast?.(msg, 2600);
+        engine.pushActivity?.(msg);
+      } else {
+        engine.pushActivity?.(`Destination set: ${label(res.route.destination)}.`);
+      }
     });
   }, true);
+}
+
+function buildRoutePlanner(engine) {
+  const panel = document.createElement('div');
+  panel.className = 'map-route-planner';
+  panel.id = 'map-route-planner';
+  panel.dataset.routePlanner = '';
+  panel.hidden = !routePlannerOpen;
+
+  const r = state.route;
+  const stops = routeStops(r);
+  const curIdx = routeStopIndex(r);
+  const arrived = Boolean(r?.arrivedAt);
+
+  // Section 1: Active Route Queue
+  const qSec = document.createElement('div');
+  qSec.className = 'map-rp-sec';
+  const qHead = document.createElement('div');
+  qHead.className = 'map-rp-head';
+  const qLabel = document.createElement('span');
+  qLabel.textContent = stops.length
+    ? (r?.routeName ? `${r.routeName} (${stops.length}/${ROUTE_MAX_STOPS})` : `Route stops (${stops.length}/${ROUTE_MAX_STOPS})`)
+    : `Multi-stop route (0/${ROUTE_MAX_STOPS})`;
+  const qActs = document.createElement('span');
+  qActs.className = 'map-rp-head-acts';
+
+  if (stops.length < ROUTE_MAX_STOPS) {
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.dataset.routeAddStop = '';
+    addBtn.textContent = '+ Add stop';
+    addBtn.title = 'Click a street on the map to add it to your route';
+    addBtn.addEventListener('click', () => {
+      pickMode = 'add';
+      routePlannerOpen = false;
+      noRoadPick = '';
+      engine.setData?.('routeMode', 'pick');
+      loadGraph();
+      engine.openMap?.();
+    });
+    qActs.appendChild(addBtn);
+  }
+  if (stops.length) {
+    const shareBtn = document.createElement('button');
+    shareBtn.type = 'button';
+    shareBtn.dataset.routeShareActive = '';
+    shareBtn.textContent = 'Share';
+    shareBtn.title = 'Copy a shareable route code';
+    shareBtn.addEventListener('click', () => {
+      const shared = shareRouteData(engine);
+      if (!shared.ok) {
+        engine.toast?.(shared.error || 'Could not share route.', 2600);
+        return;
+      }
+      copyShareText(shared.code).then((copied) => {
+        engine.toast?.(copied ? 'Route code copied to clipboard.' : `Share code: ${shared.code}`, 3400);
+      });
+    });
+    qActs.appendChild(shareBtn);
+  }
+  qHead.append(qLabel, qActs);
+  qSec.appendChild(qHead);
+
+  if (stops.length) {
+    const ol = document.createElement('ol');
+    ol.className = 'map-rp-list';
+    ol.setAttribute('aria-label', 'Active route stops');
+    stops.forEach((tsid, i) => {
+      const li = document.createElement('li');
+      const isDone = i < curIdx || (arrived && i === curIdx);
+      const isCurrent = !arrived && i === curIdx;
+      li.className = `map-rp-row${isCurrent ? ' is-current' : ''}${isDone ? ' is-done' : ''}`;
+      li.dataset.routePlannerStop = String(i);
+      const badge = document.createElement('span');
+      badge.className = 'map-rp-badge';
+      badge.textContent = isDone ? '✓' : String(i + 1);
+      const info = document.createElement('span');
+      info.className = 'map-rp-info';
+      const title = document.createElement('span');
+      title.className = 'map-rp-title';
+      title.textContent = label(tsid);
+      const sub = document.createElement('span');
+      sub.className = 'map-rp-sub';
+      const statusWord = isDone ? 'Done' : isCurrent ? 'Current leg' : 'Upcoming';
+      const region = hubName(tsid);
+      sub.textContent = region ? `${region} · ${statusWord}` : statusWord;
+      info.append(title, sub);
+      const acts = document.createElement('span');
+      acts.className = 'map-rp-acts';
+      if (stops.length > 1) {
+        const up = document.createElement('button');
+        up.type = 'button';
+        up.textContent = '↑';
+        up.title = 'Move stop up';
+        up.setAttribute('aria-label', `Move ${label(tsid)} up`);
+        up.disabled = i === 0;
+        up.addEventListener('click', () => moveStop(engine, i, i - 1));
+        const down = document.createElement('button');
+        down.type = 'button';
+        down.textContent = '↓';
+        down.title = 'Move stop down';
+        down.setAttribute('aria-label', `Move ${label(tsid)} down`);
+        down.disabled = i === stops.length - 1;
+        down.addEventListener('click', () => moveStop(engine, i, i + 1));
+        acts.append(up, down);
+      }
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.textContent = '×';
+      rm.title = 'Remove stop';
+      rm.setAttribute('aria-label', `Remove ${label(tsid)}`);
+      rm.addEventListener('click', () => removeStop(engine, i));
+      acts.appendChild(rm);
+      li.append(badge, info, acts);
+      ol.appendChild(li);
+    });
+    qSec.appendChild(ol);
+
+    // Save current route form
+    const saveForm = document.createElement('form');
+    saveForm.className = 'map-rp-form';
+    const nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.maxLength = 48;
+    nameInput.placeholder = 'Name this route';
+    nameInput.value = r?.routeName || '';
+    nameInput.setAttribute('aria-label', 'Route name');
+    nameInput.dataset.routeSaveName = '';
+    const saveBtn = document.createElement('button');
+    saveBtn.type = 'submit';
+    saveBtn.dataset.routeSaveSubmit = '';
+    saveBtn.textContent = 'Save';
+    saveForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const res = saveCurrentOrGivenRoute(engine, { name: nameInput.value });
+      if (!res.ok) {
+        engine.toast?.(res.error || 'Could not save route.', 2600);
+        return;
+      }
+      engine.toast?.(`Saved route: ${res.route.name}.`, 2600);
+    });
+    saveForm.append(nameInput, saveBtn);
+    qSec.appendChild(saveForm);
+  } else {
+    const empty = document.createElement('p');
+    empty.className = 'map-rp-empty';
+    empty.textContent = 'Pick up to 8 streets from the map or Resource Finder to build a multi-stop run.';
+    qSec.appendChild(empty);
+  }
+  panel.appendChild(qSec);
+
+  // Section 2: Saved Routes
+  const saved = getSavedRoutes(engine);
+  const sSec = document.createElement('div');
+  sSec.className = 'map-rp-sec';
+  const sHead = document.createElement('div');
+  sHead.className = 'map-rp-head';
+  sHead.innerHTML = `<span>Saved routes (${saved.length}/${SAVED_ROUTES_MAX})</span>`;
+  sSec.appendChild(sHead);
+  if (saved.length) {
+    const ul = document.createElement('ul');
+    ul.className = 'map-rp-list';
+    ul.setAttribute('aria-label', 'Saved routes');
+    for (const item of saved) {
+      const li = document.createElement('li');
+      li.className = 'map-rp-row';
+      li.dataset.savedRouteId = item.id;
+      const info = document.createElement('span');
+      info.className = 'map-rp-info';
+      const title = document.createElement('span');
+      title.className = 'map-rp-title';
+      title.textContent = item.name;
+      const sub = document.createElement('span');
+      sub.className = 'map-rp-sub';
+      sub.textContent = `${item.stops.length} ${item.stops.length === 1 ? 'stop' : 'stops'}: ${item.stops.map(label).slice(0, 3).join(' -> ')}${item.stops.length > 3 ? ' ...' : ''}`;
+      info.append(title, sub);
+      const acts = document.createElement('span');
+      acts.className = 'map-rp-acts';
+      const loadBtn = document.createElement('button');
+      loadBtn.type = 'button';
+      loadBtn.textContent = 'Load';
+      loadBtn.dataset.savedRouteLoad = item.id;
+      loadBtn.addEventListener('click', () => {
+        loadGraph().then(() => {
+          const res = loadSavedById(engine, item.id);
+          if (!res.ok) {
+            engine.toast?.(res.error || 'Could not load saved route.', res.gated ? 6000 : 2600);
+            return;
+          }
+          routePlannerOpen = false;
+          engine.toast?.(`Loaded route: ${item.name}.`, 2600);
+          engine.pushActivity?.(`Loaded route: ${item.name} (${item.stops.length} ${item.stops.length === 1 ? 'stop' : 'stops'}).`);
+          redrawOpenMap(engine);
+        });
+      });
+      const shareBtn = document.createElement('button');
+      shareBtn.type = 'button';
+      shareBtn.textContent = 'Share';
+      shareBtn.dataset.savedRouteShare = item.id;
+      shareBtn.addEventListener('click', () => {
+        const shared = shareRouteData(engine, { id: item.id });
+        if (!shared.ok) return;
+        copyShareText(shared.code).then((copied) => {
+          engine.toast?.(copied ? `Copied route code for ${item.name}.` : `Share code: ${shared.code}`, 3400);
+        });
+      });
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.textContent = '×';
+      delBtn.title = `Delete ${item.name}`;
+      delBtn.setAttribute('aria-label', `Delete ${item.name}`);
+      delBtn.dataset.savedRouteDelete = item.id;
+      delBtn.addEventListener('click', () => {
+        deleteSavedById(engine, item.id);
+        engine.toast?.(`Deleted saved route: ${item.name}.`, 2400);
+      });
+      acts.append(loadBtn, shareBtn, delBtn);
+      li.append(info, acts);
+      ul.appendChild(li);
+    }
+    sSec.appendChild(ul);
+  } else {
+    const empty = document.createElement('p');
+    empty.className = 'map-rp-empty';
+    empty.textContent = ROUTE_TEXT.savedEmpty;
+    sSec.appendChild(empty);
+  }
+  panel.appendChild(sSec);
+
+  // Section 3: Import Route
+  const iSec = document.createElement('div');
+  iSec.className = 'map-rp-sec';
+  const iHead = document.createElement('div');
+  iHead.className = 'map-rp-head';
+  iHead.innerHTML = '<span>Import shared route</span>';
+  iSec.appendChild(iHead);
+  const impForm = document.createElement('form');
+  impForm.className = 'map-rp-form';
+  const impInput = document.createElement('input');
+  impInput.type = 'text';
+  impInput.placeholder = 'Paste route code or link';
+  impInput.setAttribute('aria-label', 'Paste shared route code or link');
+  impInput.dataset.routeImportInput = '';
+  const impBtn = document.createElement('button');
+  impBtn.type = 'submit';
+  impBtn.dataset.routeImportSubmit = '';
+  impBtn.textContent = 'Import';
+  impForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const raw = impInput.value;
+    loadGraph().then(() => {
+      const res = importRouteFromText(engine, { input: raw });
+      if (!res.ok) {
+        engine.toast?.(res.error || ROUTE_TEXT.importInvalid, 3200);
+        return;
+      }
+      impInput.value = '';
+      routePlannerOpen = false;
+      const skipped = res.invalidCount ? ` (skipped ${res.invalidCount} unknown)` : '';
+      const msg = `Imported ${res.stopCount} ${res.stopCount === 1 ? 'stop' : 'stops'}${res.route?.routeName ? `: ${res.route.routeName}` : ''}${skipped}.`;
+      engine.toast?.(msg, 3400);
+      engine.pushActivity?.(msg);
+      redrawOpenMap(engine);
+    });
+  });
+  impForm.append(impInput, impBtn);
+  iSec.appendChild(impForm);
+  panel.appendChild(iSec);
+
+  return panel;
 }
 
 function mapCard(engine) {
@@ -1812,6 +2468,7 @@ function mapCard(engine) {
   card.dataset.mapRoute = '';
   const r = state.route;
   const step = currentStep(engine);
+  const queuedStops = routeStops(r);
   // A quest run that shares this route (Warm and Smuggly's Contraband, G192: its Map card merged in here).
   const quest = engine.query?.('mapRouteCard', engine) || null;
   const shared = Boolean(quest && r && r.source === quest.source);
@@ -1826,7 +2483,8 @@ function mapCard(engine) {
     const dest = `${label(r.destination)}${hubName(r.destination) ? ` (${hubName(r.destination)})` : ''}`;
     const text = gpsText(r, step, label);
     const rest = step.status === 'on' ? step.remaining.slice(1) : [];
-    head = shared ? quest.title : `${ROUTE_TEXT.to}${dest}`;
+    const stopTag = queuedStops.length > 1 ? ` (${ROUTE_TEXT.stopBadge(routeStopIndex(r), queuedStops.length)})` : '';
+    head = shared ? quest.title : `${ROUTE_TEXT.to}${dest}${stopTag}`;
     // A subway hop reads "by subway" (map-routes.js isRide).
     const from = step.remaining[0];
     const hop = (t, i) => (isRide(roads(engine), ridesNow(engine), i ? rest[i - 1] : from, t) ? `${label(t)} (by subway)` : label(t));
@@ -1835,12 +2493,15 @@ function mapCard(engine) {
     const cut = routeStopsLine(stops);
     if (cut.hidden) allStops = stops;
     lines.push(rest.length > 1 ? `Route: ${cut.text}` : text.arrived ? ROUTE_TEXT.arrived : text.next);
+    if (pickMode === 'add') lines[lines.length - 1] = `${isPhoneDevice() ? 'Tap' : 'Click'} a street to add it as stop ${queuedStops.length + 1} of ${ROUTE_MAX_STOPS}.`;
     if (quest && !shared) lines.push(`${quest.title}. ${quest.text}`);
   } else if (quest) {
     head = quest.title;
     lines.push(quest.text);
   } else {
-    lines.push(pickMode ? `${isPhoneDevice() ? 'Tap' : 'Click'} a street to set it as your destination.` : 'No destination set.');
+    lines.push(pickMode === 'add'
+      ? `${isPhoneDevice() ? 'Tap' : 'Click'} a street to add it as stop 1 of ${ROUTE_MAX_STOPS}.`
+      : pickMode ? `${isPhoneDevice() ? 'Tap' : 'Click'} a street to set it as your destination.` : 'No destination set.');
   }
   if (noRoadPick && !pickMode) lines.push(`No open road leads to ${label(noRoadPick)} yet.`);
   // Check 2026-11-25 (R11): a region whose map shows unbuilt roads names its way in from where you are
@@ -1893,12 +2554,31 @@ function mapCard(engine) {
     button('Show destination', () => engine.openMap?.(hubOf(r.destination), { focus: r.destination }));
   }
   button('Set a destination', () => {
-    pickMode = !pickMode;
+    pickMode = pickMode === 'set' ? '' : 'set';
+    routePlannerOpen = false;
     noRoadPick = '';
     engine.setData?.('routeMode', pickMode ? 'pick' : '');
     loadGraph();
     engine.openMap?.();
-  }, pickMode);
+  }, pickMode === 'set');
+  // #1459 / #1392: floating planner popover for multi-stop queue, saved routes, and share/import.
+  const planner = buildRoutePlanner(engine);
+  card.appendChild(planner);
+  const plannerBtn = button(
+    queuedStops.length > 1 ? `Stops (${queuedStops.length}/${ROUTE_MAX_STOPS})` : 'Routes',
+    () => {
+      routePlannerOpen = !routePlannerOpen;
+      if (routePlannerOpen) routeStopsOpen = false;
+      planner.hidden = !routePlannerOpen;
+      plannerBtn.setAttribute('aria-expanded', String(routePlannerOpen));
+      const stopsEl = card.querySelector('#map-route-stops');
+      if (stopsEl && routePlannerOpen) stopsEl.hidden = true;
+    },
+    routePlannerOpen,
+  );
+  plannerBtn.dataset.routePlannerToggle = '';
+  plannerBtn.setAttribute('aria-expanded', String(routePlannerOpen));
+  plannerBtn.setAttribute('aria-controls', planner.id);
   if (allStops) {
     // #104: the whole list in a box of its own that scrolls (style: .map-route-stops), over the map.
     const list = document.createElement('ol');
@@ -1910,6 +2590,11 @@ function mapCard(engine) {
     card.appendChild(list);
     const toggle = button(routeStopsOpen ? 'Hide stops' : `All ${allStops.length} stops`, () => {
       routeStopsOpen = !routeStopsOpen;
+      if (routeStopsOpen) {
+        routePlannerOpen = false;
+        planner.hidden = true;
+        plannerBtn.setAttribute('aria-expanded', 'false');
+      }
       list.hidden = !routeStopsOpen;
       toggle.textContent = routeStopsOpen ? 'Hide stops' : `All ${allStops.length} stops`;
       toggle.setAttribute('aria-expanded', String(routeStopsOpen));
@@ -1994,18 +2679,48 @@ function roomPicker(engine, card, hubId) {
 
 /** A room from the list: a player route to it, as a street click in pick mode sets one. */
 function pickRoom(engine, room) {
-  pickMode = false;
-  const res = setRoute(engine, { to: room, source: 'player' });
+  const mode = pickMode;
+  pickMode = '';
+  const res = mode === 'add'
+    ? addStop(engine, { to: room, source: 'player' })
+    : setRoute(engine, { to: room, source: 'player' });
   if (!res.ok) {
     engine.toast?.(res.error, res.gated ? 6000 : 2600);
     redrawOpenMap(engine);
     return res;
   }
-  engine.pushActivity?.(`Destination set: ${label(res.route.destination)}.`);
+  if (mode === 'add' && res.stopCount > 1) {
+    const msg = `Added stop ${res.stopCount}: ${label(res.added || room)}.`;
+    engine.toast?.(msg, 2600);
+    engine.pushActivity?.(msg);
+  } else {
+    engine.pushActivity?.(`Destination set: ${label(res.route.destination)}.`);
+  }
   return res;
 }
 
-/* ------------------------------------------------------------ QA */
+/* ------------------------------------------------------------ QA + shared URL */
+
+function urlRouteSetup(engine) {
+  if (urlRouteDone) return;
+  let candidate = '';
+  try {
+    const search = String(globalThis.location?.search || '');
+    const hash = String(globalThis.location?.hash || '');
+    if (/(?:^|[?&])route=/i.test(search)) candidate = search;
+    else if (/(?:^|[#&])route=/i.test(hash)) candidate = hash;
+  } catch { /* ignore */ }
+  if (!candidate) return;
+  urlRouteDone = true;
+  loadGraph().then(() => {
+    const res = importRouteFromText(engine, { input: candidate });
+    if (res?.ok) {
+      const msg = `Loaded shared route${res.route?.routeName ? `: ${res.route.routeName}` : ''} (${res.stopCount} ${res.stopCount === 1 ? 'stop' : 'stops'}).`;
+      engine.toast?.(msg, 3600);
+      engine.pushActivity?.(msg);
+    }
+  });
+}
 
 function demoSetup(engine) {
   if (demoDone) return;
@@ -2076,7 +2791,9 @@ export const mapRoutesFeature = {
   init(engine) {
     engineRef = engine;
     lastDead = null;
-    pickMode = false;
+    pickMode = '';
+    routePlannerOpen = false;
+    urlRouteDone = false;
     demoDone = false;
     demoRetryAt = 0;
     demoTries = 0;
@@ -2108,6 +2825,10 @@ export const mapRoutesFeature = {
     if (action === 'get') return state.route;
     // #1010: the street the GPS points to next (its loading picture is fetched ahead), or ''.
     if (action === 'next') return state.route ? currentStep(engine).next || '' : '';
+    if (action === 'stops') {
+      const stops = routeStops(state.route);
+      return { stops, stopIndex: routeStopIndex(state.route), routeName: state.route?.routeName || '' };
+    }
     if (action === 'find') return findNearest(engine, opts || {});
     if (action === 'wayIn') return wayInto(engine, opts?.hubId);
     if (action === 'setPref') return setActiveRoutePref(engine, opts?.prefer);
@@ -2115,6 +2836,34 @@ export const mapRoutesFeature = {
     if (action === 'set') {
       if (streetGraphLoaded()) return setRoute(engine, opts || {});
       loadGraph().then(() => setRoute(engine, opts || {}));
+      return { ok: true, pending: true };
+    }
+    if (action === 'addStop') {
+      if (streetGraphLoaded()) return addStop(engine, opts || {});
+      loadGraph().then(() => addStop(engine, opts || {}));
+      return { ok: true, pending: true };
+    }
+    if (action === 'setStops') {
+      const list = Array.isArray(opts) ? opts : opts?.stops || [];
+      const extra = Array.isArray(opts) ? {} : (opts || {});
+      if (streetGraphLoaded()) return setStops(engine, list, extra);
+      loadGraph().then(() => setStops(engine, list, extra));
+      return { ok: true, pending: true };
+    }
+    if (action === 'removeStop') return removeStop(engine, opts?.index);
+    if (action === 'moveStop') return moveStop(engine, opts?.fromIndex, opts?.toIndex);
+    if (action === 'savedList') return getSavedRoutes(engine);
+    if (action === 'saveRoute') return saveCurrentOrGivenRoute(engine, opts || {});
+    if (action === 'loadSaved') {
+      if (streetGraphLoaded()) return loadSavedById(engine, opts?.id);
+      loadGraph().then(() => loadSavedById(engine, opts?.id));
+      return { ok: true, pending: true };
+    }
+    if (action === 'deleteSaved') return deleteSavedById(engine, opts?.id);
+    if (action === 'shareRoute') return shareRouteData(engine, opts || {});
+    if (action === 'importRoute') {
+      if (streetGraphLoaded()) return importRouteFromText(engine, opts || {});
+      loadGraph().then(() => importRouteFromText(engine, opts || {}));
       return { ok: true, pending: true };
     }
     return null;
@@ -2131,6 +2880,7 @@ export const mapRoutesFeature = {
     clearHighlight();
     auto = { at: 0, key: '' };
     demoSetup(engine);
+    urlRouteSetup(engine);
     const apply = () => {
       const from = state.route ? enterFrom(engine) : null;
       if (from) {
@@ -2138,10 +2888,22 @@ export const mapRoutesFeature = {
         state = res.state;
         // #1018: a saved route to a street no road reaches (a player's Axis Denyde) went on load or here: Glitch's line, once.
         if (res.events.includes('unreachable')) engine.toast?.(ROUTE_TEXT.cantGetThere, 6000);
+        if (res.events.includes('stop-advanced')) {
+          engine.achievement?.('map_destination_reached', 1);
+          engine.playSound?.('COMPLETE_QUEST_REQUIREMENT', { volume: 0.35 });
+          const msg = ROUTE_TEXT.stopArrivedNext(label(res.arrivedStop), label(res.nextStop), res.stopIndex, res.stopCount);
+          engine.toast?.(msg, 4000);
+          engine.pushActivity?.(msg);
+        }
         if (res.events.includes('arrived')) {
           // locations/location.js 310-313: pc.quests_inc_counter('map_dest_reached', 1).
           engine.achievement?.('map_destination_reached', 1);
           engine.playSound?.('COMPLETE_QUEST_REQUIREMENT', { volume: 0.35 });
+          if (res.events.includes('route-complete')) {
+            const msg = ROUTE_TEXT.routeComplete(label(state.route?.destination || from.tsid));
+            engine.toast?.(msg, 4000);
+            engine.pushActivity?.(msg);
+          }
         }
         if (res.events.length) engine.save?.();
       }
@@ -2222,7 +2984,9 @@ export const mapRoutesFeature = {
     clearHighlight();
     gps = null;
     lastDead = null;
-    pickMode = false;
+    pickMode = '';
+    routePlannerOpen = false;
+    urlRouteDone = false;
     demoDone = false;
     demoRetryAt = 0;
     demoTries = 0;
@@ -2249,7 +3013,7 @@ export const mapRoutesFeature = {
     return pickRoom(engine, room);
   },
   _setPickMode(on) {
-    pickMode = Boolean(on);
+    pickMode = on === 'add' ? 'add' : on ? 'set' : '';
   },
   /** QA / tests: the GPS arrow click, and one walk step. */
   _arrowClick(engine) {

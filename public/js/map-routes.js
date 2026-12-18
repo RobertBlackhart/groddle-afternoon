@@ -123,7 +123,33 @@ export const ROUTE_TEXT = Object.freeze({
   notOnFoot: "There's no way there on streets alone, so this is the shortest route.",
   /** items/npc_bureaucrat.js 897 (Legalize It proposition, last beat). */
   bureaucratHall: "You can go back to wherever you were now: I'll set the closest Bureaucratic Hall as the destination on your map.",
+  /** Multi-stop routing & saved/shareable routes (#1459 / #1392). */
+  queueFull: 'Your route already has 8 stops. Remove a stop or clear the route to add another.',
+  alreadyQueued: 'That street is already the last stop on your route.',
+  savedFull: 'You already have 20 saved routes. Delete one to save another.',
+  savedEmpty: 'No saved routes yet. Add stops and save your favorite runs.',
+  saveNeedRoute: 'Set a destination or add stops before saving a route.',
+  importTooLong: 'That route code is too long to import.',
+  importInvalid: 'That does not look like a valid route code or link.',
+  importNoValidStops: 'No valid streets were found in that route code.',
+  stopBadge: (i, n) => `Stop ${i + 1} of ${n}`,
+  stopArrivedNext: (here, next, i, n) => `Arrived at ${here}. Next stop (${i + 1} of ${n}): ${next}.`,
+  routeComplete: (here) => `Arrived at final stop: ${here}. Route complete.`,
 });
+
+/** Maximum ordered street stops in a single route queue (#1459). */
+export const ROUTE_MAX_STOPS = 8;
+/** Maximum locally saved routes persisted per player. */
+export const SAVED_ROUTES_MAX = 20;
+/** localStorage key for saved routes. */
+export const SAVED_ROUTES_KEY = 'groddle_saved_routes_v1';
+/** Compact share code prefix and version. */
+export const ROUTE_SHARE_PREFIX = 'groddle-route:';
+export const ROUTE_SHARE_VERSION = 'v1';
+/** Maximum allowed share string length on import. */
+export const ROUTE_SHARE_MAX_LEN = 512;
+/** Maximum saved/shared route title length. */
+export const ROUTE_NAME_MAX_LEN = 48;
 
 /** The most boards a post draws (street-render.js SIGN_MAX_ARMS; this module stays free of Pixi). */
 export const SIGN_ARMS = 9;
@@ -332,12 +358,46 @@ export function createRouteState() {
   return { route: null, previous: null, reached: 0, lastCleared: '' };
 }
 
+function cleanRouteName(name) {
+  return String(name ?? '')
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/[—–]/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, ROUTE_NAME_MAX_LEN);
+}
+
+function normalizeStopNotes(raw, len) {
+  if (!raw || typeof raw !== 'object') return null;
+  const out = {};
+  let count = 0;
+  for (const [k, v] of Object.entries(raw)) {
+    const idx = Number(k);
+    const note = String(v ?? '').trim();
+    if (Number.isInteger(idx) && idx >= 0 && idx < len && note) {
+      out[idx] = note;
+      count += 1;
+    }
+  }
+  return count ? out : null;
+}
+
 function normalizeRoute(route) {
   if (!route || typeof route !== 'object') return null;
-  const destination = String(route.destination || '');
+  const rawStops = Array.isArray(route.stops)
+    ? route.stops.map((s) => String(s || '').trim()).filter(Boolean).slice(0, ROUTE_MAX_STOPS)
+    : [];
+  const multi = rawStops.length > 1;
+  const stopIndex = multi
+    ? Math.max(0, Math.min(rawStops.length - 1, Math.floor(Number(route.stopIndex) || 0)))
+    : 0;
+  const destination = multi ? rawStops[stopIndex] : String(route.destination || rawStops[0] || '');
   if (!destination) return null;
   const path = Array.isArray(route.path) ? route.path.map(String).filter(Boolean) : null;
   const prefer = route.prefer === 'shortest' || route.prefer === 'streets' ? route.prefer : '';
+  const findNote = String(route.findNote || '').trim();
+  const routeName = cleanRouteName(route.routeName);
+  const stopNotes = multi ? normalizeStopNotes(route.stopNotes, rawStops.length) : null;
   return {
     destination,
     path: path && path.length ? path : null,
@@ -346,7 +406,25 @@ function normalizeRoute(route) {
     setAt: Number(route.setAt) || 0,
     arrivedAt: Number(route.arrivedAt) || 0,
     ...(prefer ? { prefer } : {}),
+    ...(findNote ? { findNote } : {}),
+    ...(routeName ? { routeName } : {}),
+    ...(multi ? { stops: rawStops, stopIndex } : {}),
+    ...(stopNotes ? { stopNotes } : {}),
   };
+}
+
+/** Ordered street TSIDs in a route (0, 1, or 2..ROUTE_MAX_STOPS). */
+export function routeStops(route) {
+  const r = normalizeRoute(route);
+  if (!r) return [];
+  return r.stops?.length ? [...r.stops] : [r.destination];
+}
+
+/** Active 0-based stop index in `routeStops(route)`. */
+export function routeStopIndex(route) {
+  const r = normalizeRoute(route);
+  if (!r) return 0;
+  return r.stops?.length ? r.stopIndex : 0;
 }
 
 /** The feature's saved slice. */
@@ -593,9 +671,42 @@ export function enterStreet(state, graph, currentTsid, { now = Date.now(), offWo
     return { state: s, events };
   }
   if (sameStreet(currentTsid, r.destination)) {
+    if (r.stops && r.stops.length > 1 && r.stopIndex < r.stops.length - 1) {
+      // Multi-stop auto-advance (#1459): advance to the next distinct queued stop.
+      let nextIdx = r.stopIndex + 1;
+      while (nextIdx < r.stops.length && sameStreet(currentTsid, r.stops[nextIdx])) nextIdx += 1;
+      if (nextIdx < r.stops.length) {
+        const nextDest = r.stops[nextIdx];
+        const canRoute = !offWorld && graphKey(graph, currentTsid) && !sealedStart(graph, currentTsid, allRides === undefined ? rides : allRides);
+        const nextPath = canRoute
+          ? routeOnFoot(graph, currentTsid, nextDest, { ...rest, locked, rides, oneWay, startCut }, onFoot)
+          : null;
+        const nextNote = r.stopNotes?.[nextIdx] || '';
+        const nextRoute = {
+          ...r,
+          destination: nextDest,
+          path: nextPath && nextPath.length > 1 ? nextPath : null,
+          stopIndex: nextIdx,
+          arrivedAt: 0,
+        };
+        if (nextNote) nextRoute.findNote = nextNote;
+        else delete nextRoute.findNote;
+        s = { ...s, route: normalizeRoute(nextRoute), reached: s.reached + 1 };
+        events.push('stop-advanced');
+        return {
+          state: s,
+          events,
+          arrivedStop: r.destination,
+          nextStop: nextDest,
+          stopIndex: nextIdx,
+          stopCount: r.stops.length,
+        };
+      }
+    }
     if (!r.arrivedAt) {
       s = { ...s, route: { ...r, arrivedAt: now }, reached: s.reached + 1 };
       events.push('arrived');
+      if (r.stops && r.stops.length > 1) events.push('route-complete');
     }
     return { state: s, events };
   }
@@ -758,11 +869,14 @@ const streetRun = (names) => (names.length <= LEG_STREETS_SHOWN ? names.join(' �
 export function gpsText(route, step, label = (t) => t) {
   const r = normalizeRoute(route);
   if (!r) return null;
+  const multi = r.stops && r.stops.length > 1
+    ? { stopIndex: r.stopIndex, stopCount: r.stops.length, stopBadge: ROUTE_TEXT.stopBadge(r.stopIndex, r.stops.length) }
+    : null;
   const to = `${ROUTE_TEXT.to}${label(r.destination)}`;
-  if (step?.status === 'arrived') return { to: ROUTE_TEXT.arrived, next: '', arrived: true };
+  if (step?.status === 'arrived') return { to: ROUTE_TEXT.arrived, next: '', arrived: true, ...(multi || {}) };
   // legStep's `say` (#538): what a subway leg's glowing door, gate or stop leads to.
-  if (step?.status === 'on' && step.next) return { to, next: `${ROUTE_TEXT.next}${step.say || label(step.next)}`, arrived: false, ...(step.via === 'ride' ? { noArrow: true } : {}) };
-  return { to, next: ROUTE_TEXT.offPath, arrived: false, offPath: true };
+  if (step?.status === 'on' && step.next) return { to, next: `${ROUTE_TEXT.next}${step.say || label(step.next)}`, arrived: false, ...(step.via === 'ride' ? { noArrow: true } : {}), ...(multi || {}) };
+  return { to, next: ROUTE_TEXT.offPath, arrived: false, offPath: true, ...(multi || {}) };
 }
 
 /**
@@ -1041,4 +1155,524 @@ export function regionWayIn(graph, { from = '', hubId = '', streets = [], hubOf 
   const at = path.findIndex((t) => String(hubOf(t) || '') === hub);
   if (at < 0) return null;
   return { entry: path[at], before: at > 0 ? path[at - 1] : '', path, ...(doors ? { doors } : {}) };
+}
+
+/* ------------------------------------------------------------ multi-stop queue (#1459 / #1392) */
+
+/** Collapse consecutive duplicate street TSIDs while keeping order. */
+function dedupeAdjacentStops(list, max = ROUTE_MAX_STOPS) {
+  const out = [];
+  for (const raw of list || []) {
+    const t = String(raw || '').trim();
+    if (!t) continue;
+    if (out.length && sameStreet(out[out.length - 1], t)) continue;
+    out.push(t);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+/**
+ * Append a street stop to the active route queue (up to ROUTE_MAX_STOPS = 8).
+ * If no player route is active (or a 1-stop route already arrived), starts a fresh 1-stop route.
+ */
+export function addRouteStop(state, graph, opts = {}) {
+  const s = normalizeRouteState(state);
+  const r = s.route;
+  const startFresh = !r || (r.source && r.source !== 'player') || (Boolean(r.arrivedAt) && !(r.stops && r.stops.length > 1));
+  if (startFresh) {
+    const res = planRoute(s, graph, { ...opts, source: opts.source || 'player', quest: '' });
+    if (!res.ok) return { ...res, stopCount: 0 };
+    const route = opts.findNote
+      ? normalizeRoute({ ...res.route, findNote: String(opts.findNote) })
+      : res.route;
+    return {
+      ...res,
+      state: { ...res.state, route },
+      route,
+      added: route.destination,
+      stopCount: 1,
+    };
+  }
+  const stops = routeStops(r);
+  if (stops.length >= ROUTE_MAX_STOPS) {
+    return { ok: false, state: s, error: ROUTE_TEXT.queueFull, code: 'queue-full', stopCount: stops.length };
+  }
+  const prevStop = stops[stops.length - 1];
+  const rawList = (Array.isArray(opts.to) ? opts.to : [opts.to]).filter(Boolean);
+  if (!rawList.length) return { ok: false, state: s, error: ROUTE_TEXT.notFound, stopCount: stops.length };
+  if (rawList.length === 1 && sameStreet(prevStop, rawList[0])) {
+    return { ok: false, state: s, error: ROUTE_TEXT.alreadyQueued, code: 'duplicate-last', stopCount: stops.length };
+  }
+  const checkFrom = graphKey(graph, prevStop) ? prevStop : (opts.from || '');
+  const legCheck = planRoute(createRouteState(), graph, {
+    ...opts,
+    from: checkFrom,
+    to: rawList,
+    source: 'player',
+    quest: '',
+    inHome: false,
+    startCut: null,
+  });
+  if (!legCheck.ok) {
+    if (legCheck.error === ROUTE_TEXT.alreadyThere) {
+      return { ok: false, state: s, error: ROUTE_TEXT.alreadyQueued, code: 'duplicate-last', stopCount: stops.length };
+    }
+    return { ...legCheck, state: s, stopCount: stops.length };
+  }
+  const target = legCheck.route.destination;
+  if (sameStreet(prevStop, target)) {
+    return { ok: false, state: s, error: ROUTE_TEXT.alreadyQueued, code: 'duplicate-last', stopCount: stops.length };
+  }
+  const nextStops = [...stops, target];
+  const nextNotes = { ...(r.stopNotes || {}) };
+  if (stops.length === 1 && r.findNote && !nextNotes[0]) nextNotes[0] = r.findNote;
+  if (opts.findNote) nextNotes[nextStops.length - 1] = String(opts.findNote).trim();
+
+  let stopIndex = routeStopIndex(r);
+  let destination = r.destination;
+  let path = r.path;
+  let arrivedAt = r.arrivedAt || 0;
+  let findNote = r.findNote || '';
+
+  if (r.arrivedAt) {
+    // Completed multi-stop route gets a new stop appended: immediately advance to it.
+    stopIndex = nextStops.length - 1;
+    destination = target;
+    arrivedAt = 0;
+    const fromHere = opts.from || prevStop;
+    const ways = { locked: opts.locked, rides: opts.rides || null, oneWay: opts.oneWay || null, startCut: opts.startCut || null };
+    const nextPath = fromHere && !opts.inHome && graphKey(graph, fromHere)
+      ? routeOnFoot(graph, fromHere, target, ways, opts.onFoot || null)
+      : legCheck.route.path;
+    path = nextPath && nextPath.length > 1 ? nextPath : null;
+    findNote = nextNotes[stopIndex] || '';
+  }
+
+  const nextRoute = normalizeRoute({
+    ...r,
+    destination,
+    path,
+    arrivedAt,
+    stops: nextStops,
+    stopIndex,
+    stopNotes: nextNotes,
+    findNote,
+  });
+  return {
+    ok: true,
+    state: { ...s, route: nextRoute, lastCleared: '' },
+    route: nextRoute,
+    added: target,
+    stopCount: nextStops.length,
+  };
+}
+
+/**
+ * Load an ordered list of 1..ROUTE_MAX_STOPS street TSIDs as the active player route.
+ * If the player is already standing on the first stop(s), advances `stopIndex` to the first
+ * stop away from `from` while keeping the full list in `stops`.
+ */
+export function setRouteStops(state, graph, stopsList, opts = {}) {
+  const s = normalizeRouteState(state);
+  const canonical = (Array.isArray(stopsList) ? stopsList : [stopsList])
+    .map((t) => {
+      const str = String(t || '').trim();
+      return str ? (graphKey(graph, str) || str) : '';
+    })
+    .filter(Boolean);
+  const stops = dedupeAdjacentStops(canonical, ROUTE_MAX_STOPS);
+  if (!stops.length) return { ok: false, state: s, error: ROUTE_TEXT.notFound };
+
+  let startIndex = 0;
+  if (opts.from) {
+    while (startIndex < stops.length && sameStreet(stops[startIndex], opts.from)) {
+      startIndex += 1;
+    }
+    if (startIndex >= stops.length) {
+      return { ok: false, state: s, error: ROUTE_TEXT.alreadyThere };
+    }
+  }
+
+  const first = planRoute(s, graph, {
+    ...opts,
+    to: stops[startIndex],
+    source: opts.source || 'player',
+    quest: opts.quest || '',
+  });
+  if (!first.ok) return { ...first, state: s };
+
+  const finalStops = [...stops];
+  finalStops[startIndex] = first.route.destination;
+  const routeName = cleanRouteName(opts.name ?? opts.routeName ?? '');
+  const stopNotes = opts.stopNotes && finalStops.length > 1 ? normalizeStopNotes(opts.stopNotes, finalStops.length) : null;
+  const findNote = (stopNotes?.[startIndex] || opts.findNote || '').trim();
+
+  const route = normalizeRoute({
+    ...first.route,
+    ...(finalStops.length > 1 ? { stops: finalStops, stopIndex: startIndex } : {}),
+    ...(stopNotes ? { stopNotes } : {}),
+    ...(findNote ? { findNote } : {}),
+    ...(routeName ? { routeName } : {}),
+  });
+  return {
+    ok: true,
+    state: { ...first.state, route, lastCleared: '' },
+    route,
+    stopCount: finalStops.length,
+    skippedCurrent: startIndex,
+  };
+}
+
+/**
+ * Remove one stop at `index` from the active route. Removing the only stop clears the route;
+ * removing the current stop advances to the next stop and replans from `opts.from`.
+ */
+export function removeRouteStop(state, graph, index, opts = {}) {
+  const s = normalizeRouteState(state);
+  const r = s.route;
+  if (!r) return { ok: false, cleared: false, state: s, route: null };
+  const stops = routeStops(r);
+  const i = Number(index);
+  if (!Number.isInteger(i) || i < 0 || i >= stops.length) {
+    return { ok: false, cleared: false, state: s, route: r };
+  }
+  if (stops.length <= 1) {
+    return { ok: true, cleared: true, state: { ...s, route: null, lastCleared: 'closed' }, route: null, stopCount: 0 };
+  }
+
+  const notesArr = stops.map((_, idx) => (r.stopNotes?.[idx] || (idx === routeStopIndex(r) ? r.findNote || '' : '')));
+  const nextStops = stops.filter((_, idx) => idx !== i);
+  const nextNotesArr = notesArr.filter((_, idx) => idx !== i);
+  const curIdx = routeStopIndex(r);
+
+  let nextIdx = curIdx;
+  if (i < curIdx) nextIdx = curIdx - 1;
+  else if (i === curIdx) nextIdx = Math.min(curIdx, nextStops.length - 1);
+
+  const nextNotes = {};
+  nextNotesArr.forEach((n, idx) => { if (n) nextNotes[idx] = n; });
+
+  const destChanged = i === curIdx;
+  const nextDest = nextStops[nextIdx];
+  let path = r.path;
+  let arrivedAt = r.arrivedAt || 0;
+  const now = Number(opts.now) || Date.now();
+
+  if (destChanged) {
+    arrivedAt = 0;
+    if (opts.from && sameStreet(opts.from, nextDest)) {
+      path = null;
+      arrivedAt = now;
+    } else if (opts.from && !opts.offWorld && graphKey(graph, opts.from)) {
+      const ways = { locked: opts.locked, rides: opts.rides || null, oneWay: opts.oneWay || null, startCut: opts.startCut || null };
+      const p = routeOnFoot(graph, opts.from, nextDest, ways, opts.onFoot || null);
+      path = p && p.length > 1 ? p : null;
+    } else {
+      path = null;
+    }
+  }
+
+  const nextRoute = normalizeRoute({
+    ...r,
+    destination: nextDest,
+    path,
+    arrivedAt,
+    stops: nextStops.length > 1 ? nextStops : undefined,
+    stopIndex: nextStops.length > 1 ? nextIdx : 0,
+    stopNotes: nextStops.length > 1 ? nextNotes : undefined,
+    findNote: nextNotes[nextIdx] || '',
+  });
+  return {
+    ok: true,
+    cleared: false,
+    state: { ...s, route: nextRoute },
+    route: nextRoute,
+    stopCount: nextStops.length,
+  };
+}
+
+/**
+ * Reorder a stop in the active multi-stop route from `fromIndex` to `toIndex`.
+ * Keeps `stopIndex` at the current slot and replans the active leg if its target changed.
+ */
+export function moveRouteStop(state, graph, fromIndex, toIndex, opts = {}) {
+  const s = normalizeRouteState(state);
+  const r = s.route;
+  if (!r) return { ok: false, state: s, route: null };
+  const stops = routeStops(r);
+  const fromIdx = Number(fromIndex);
+  const toIdx = Number(toIndex);
+  if (!Number.isInteger(fromIdx) || !Number.isInteger(toIdx) || fromIdx < 0 || fromIdx >= stops.length || toIdx < 0 || toIdx >= stops.length) {
+    return { ok: false, state: s, route: r };
+  }
+  if (fromIdx === toIdx) return { ok: true, state: s, route: r, unchanged: true, replanned: false };
+
+  const curIdx = routeStopIndex(r);
+  const notesArr = stops.map((_, idx) => (r.stopNotes?.[idx] || (idx === curIdx ? r.findNote || '' : '')));
+  const nextStops = [...stops];
+  const [movedStop] = nextStops.splice(fromIdx, 1);
+  nextStops.splice(toIdx, 0, movedStop);
+  const [movedNote] = notesArr.splice(fromIdx, 1);
+  notesArr.splice(toIdx, 0, movedNote);
+
+  const nextNotes = {};
+  notesArr.forEach((n, idx) => { if (n) nextNotes[idx] = n; });
+
+  const nextDest = nextStops[curIdx];
+  const destChanged = !sameStreet(nextDest, r.destination);
+  let path = r.path;
+  let arrivedAt = r.arrivedAt || 0;
+  const now = Number(opts.now) || Date.now();
+
+  if (destChanged) {
+    arrivedAt = 0;
+    if (opts.from && sameStreet(opts.from, nextDest)) {
+      path = null;
+      arrivedAt = now;
+    } else if (opts.from && !opts.offWorld && graphKey(graph, opts.from)) {
+      const ways = { locked: opts.locked, rides: opts.rides || null, oneWay: opts.oneWay || null, startCut: opts.startCut || null };
+      const p = routeOnFoot(graph, opts.from, nextDest, ways, opts.onFoot || null);
+      path = p && p.length > 1 ? p : null;
+    } else {
+      path = null;
+    }
+  }
+
+  const nextRoute = normalizeRoute({
+    ...r,
+    destination: nextDest,
+    path,
+    arrivedAt,
+    stops: nextStops,
+    stopIndex: curIdx,
+    stopNotes: nextNotes,
+    findNote: nextNotes[curIdx] || '',
+  });
+  return {
+    ok: true,
+    state: { ...s, route: nextRoute },
+    route: nextRoute,
+    replanned: destChanged,
+  };
+}
+
+/* ------------------------------------------------------------ saved routes CRUD */
+
+const SAFE_TSID_RE = /^[GL][A-Z0-9]{1,24}$/i;
+
+function resolveValidStreet(raw, validStreet) {
+  const token = String(raw || '').trim().toUpperCase();
+  if (!SAFE_TSID_RE.test(token)) return '';
+  if (typeof validStreet !== 'function') return token;
+  const res = validStreet(token);
+  if (res === true) return token;
+  if (typeof res === 'string' && SAFE_TSID_RE.test(res.trim())) return res.trim().toUpperCase();
+  return '';
+}
+
+export function normalizeSavedRoute(entry, { validStreet = null } = {}) {
+  if (!entry || typeof entry !== 'object') return null;
+  const rawStops = Array.isArray(entry.stops) ? entry.stops : [];
+  const valid = [];
+  for (const s of rawStops) {
+    const resolved = resolveValidStreet(s, validStreet);
+    if (resolved) valid.push(resolved);
+  }
+  const stops = dedupeAdjacentStops(valid, ROUTE_MAX_STOPS);
+  if (!stops.length) return null;
+  const name = cleanRouteName(entry.name) || `Route (${stops.length} ${stops.length === 1 ? 'stop' : 'stops'})`;
+  const id = String(entry.id || '').trim() || `rt_${stops.join('_').slice(0, 24)}`;
+  const createdAt = Number(entry.createdAt) || 0;
+  const updatedAt = Number(entry.updatedAt) || createdAt;
+  return { id, name, stops, createdAt, updatedAt };
+}
+
+export function loadSavedRoutes({ storage = globalThis.localStorage, validStreet = null } = {}) {
+  try {
+    const raw = storage?.getItem?.(SAVED_ROUTES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const out = [];
+    const seen = new Set();
+    for (const row of parsed) {
+      const norm = normalizeSavedRoute(row, { validStreet });
+      if (!norm || seen.has(norm.id)) continue;
+      seen.add(norm.id);
+      out.push(norm);
+      if (out.length >= SAVED_ROUTES_MAX) break;
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+export function saveSavedRoutes(list, { storage = globalThis.localStorage } = {}) {
+  const clean = [];
+  const seen = new Set();
+  for (const row of list || []) {
+    const norm = normalizeSavedRoute(row);
+    if (!norm || seen.has(norm.id)) continue;
+    seen.add(norm.id);
+    clean.push(norm);
+    if (clean.length >= SAVED_ROUTES_MAX) break;
+  }
+  try {
+    storage?.setItem?.(SAVED_ROUTES_KEY, JSON.stringify(clean));
+  } catch { /* ignore quota/storage errors */ }
+  return clean;
+}
+
+export function upsertSavedRoute(list, { id = '', name = '', stops = [], now = Date.now() } = {}, { validStreet = null } = {}) {
+  const current = Array.isArray(list) ? list.map((r) => normalizeSavedRoute(r)).filter(Boolean) : [];
+  const valid = [];
+  for (const s of stops || []) {
+    const resolved = resolveValidStreet(s, validStreet);
+    if (resolved) valid.push(resolved);
+  }
+  const cleanStops = dedupeAdjacentStops(valid, ROUTE_MAX_STOPS);
+  if (!cleanStops.length) {
+    return { ok: false, error: ROUTE_TEXT.saveNeedRoute, routes: current };
+  }
+  const cleanName = cleanRouteName(name) || `Route (${cleanStops.length} ${cleanStops.length === 1 ? 'stop' : 'stops'})`;
+  const targetId = String(id || '').trim();
+  const existingIdx = targetId
+    ? current.findIndex((r) => r.id === targetId)
+    : current.findIndex((r) => r.name.toLowerCase() === cleanName.toLowerCase());
+
+  if (existingIdx >= 0) {
+    const prev = current[existingIdx];
+    const updated = { id: prev.id, name: cleanName, stops: cleanStops, createdAt: prev.createdAt || now, updatedAt: now };
+    const next = [...current];
+    next[existingIdx] = updated;
+    return { ok: true, route: updated, routes: next, updated: true };
+  }
+  if (current.length >= SAVED_ROUTES_MAX) {
+    return { ok: false, error: ROUTE_TEXT.savedFull, code: 'saved-full', routes: current };
+  }
+  let newId = targetId || `rt_${now.toString(36)}_${(current.length + 1).toString(36)}`;
+  while (current.some((r) => r.id === newId)) newId += 'x';
+  const created = { id: newId, name: cleanName, stops: cleanStops, createdAt: now, updatedAt: now };
+  return { ok: true, route: created, routes: [created, ...current], updated: false };
+}
+
+export function deleteSavedRoute(list, id) {
+  const current = Array.isArray(list) ? list : [];
+  const key = String(id || '').trim();
+  if (!key) return { deleted: false, routes: current };
+  const next = current.filter((r) => r?.id !== key);
+  return { deleted: next.length !== current.length, routes: next };
+}
+
+/* ------------------------------------------------------------ share / import codec */
+
+/**
+ * Encode a route (1..8 stops + optional title) into a compact share code or URL.
+ * Code format: `groddle-route:v1:TSID1,TSID2|Encoded%20Title`
+ * URL format (when `baseUrl` given): `<baseUrl>?route=TSID1,TSID2&routename=Encoded%20Title`
+ */
+export function encodeRouteShare({ stops = [], name = '' } = {}, { baseUrl = '', validStreet = null } = {}) {
+  const valid = [];
+  for (const s of stops || []) {
+    const resolved = resolveValidStreet(s, validStreet);
+    if (resolved) valid.push(resolved);
+  }
+  const cleanStops = dedupeAdjacentStops(valid, ROUTE_MAX_STOPS);
+  if (!cleanStops.length) return '';
+  const cleanName = cleanRouteName(name);
+  if (baseUrl) {
+    const base = String(baseUrl).split('#')[0];
+    const sep = base.includes('?') ? '&' : '?';
+    const qs = `route=${cleanStops.join(',')}${cleanName ? `&routename=${encodeURIComponent(cleanName)}` : ''}`;
+    return `${base}${sep}${qs}`;
+  }
+  return `${ROUTE_SHARE_PREFIX}${ROUTE_SHARE_VERSION}:${cleanStops.join(',')}${cleanName ? `|${encodeURIComponent(cleanName)}` : ''}`;
+}
+
+/**
+ * Decode and strictly validate a shared route code or URL (`groddle-route:v1:...` or `?route=...` / `#route=...`).
+ * Every TSID is checked against the safe TSID format and (when provided) `validStreet(tsid)`.
+ * Rejects oversized inputs and non-route strings; filters invalid TSIDs and caps stops at ROUTE_MAX_STOPS (8).
+ */
+export function decodeRouteShare(raw, { validStreet = null, maxLength = ROUTE_SHARE_MAX_LEN } = {}) {
+  if (typeof raw !== 'string') return { ok: false, error: ROUTE_TEXT.importInvalid, code: 'invalid' };
+  const text = raw.trim();
+  if (!text) return { ok: false, error: ROUTE_TEXT.importInvalid, code: 'empty' };
+  if (text.length > maxLength) {
+    return { ok: false, error: ROUTE_TEXT.importTooLong, code: 'too-long' };
+  }
+
+  let rawStopPart = '';
+  let rawNamePart = '';
+
+  if (text.toLowerCase().startsWith(ROUTE_SHARE_PREFIX)) {
+    let body = text.slice(ROUTE_SHARE_PREFIX.length);
+    if (/^v1:/i.test(body)) body = body.slice(3);
+    const pipe = body.indexOf('|');
+    if (pipe >= 0) {
+      rawStopPart = body.slice(0, pipe);
+      rawNamePart = body.slice(pipe + 1);
+    } else {
+      rawStopPart = body;
+    }
+  } else {
+    // Support full URLs, query strings (?route=...), or hash fragments (#route=...).
+    let params = null;
+    try {
+      if (/^https?:\/\//i.test(text)) {
+        const u = new URL(text);
+        const searchParams = u.searchParams;
+        const hashParams = u.hash && u.hash.includes('=') ? new URLSearchParams(u.hash.replace(/^#/, '')) : null;
+        if (searchParams.has('route')) params = searchParams;
+        else if (hashParams?.has('route')) params = hashParams;
+      } else if (/^[?#]/.test(text) || /(?:^|&)route=/i.test(text)) {
+        const cleaned = text.replace(/^[?#]/, '');
+        const p = new URLSearchParams(cleaned);
+        if (p.has('route')) params = p;
+      }
+    } catch {
+      params = null;
+    }
+    if (!params) {
+      return { ok: false, error: ROUTE_TEXT.importInvalid, code: 'invalid' };
+    }
+    rawStopPart = params.get('route') || '';
+    rawNamePart = params.get('routename') || '';
+  }
+
+  const tokens = rawStopPart.split(',').map((t) => t.trim()).filter(Boolean);
+  if (!tokens.length || tokens.length > 32) {
+    return { ok: false, error: tokens.length > 32 ? ROUTE_TEXT.importTooLong : ROUTE_TEXT.importNoValidStops, code: tokens.length > 32 ? 'too-long' : 'no-valid-stops' };
+  }
+
+  const valid = [];
+  let invalidCount = 0;
+  for (const tok of tokens) {
+    const resolved = resolveValidStreet(tok, validStreet);
+    if (resolved) valid.push(resolved);
+    else invalidCount += 1;
+  }
+
+  const deduped = dedupeAdjacentStops(valid, 32);
+  if (!deduped.length) {
+    return { ok: false, error: ROUTE_TEXT.importNoValidStops, code: 'no-valid-stops', invalidCount };
+  }
+
+  const trimmedCount = Math.max(0, deduped.length - ROUTE_MAX_STOPS);
+  const stops = deduped.slice(0, ROUTE_MAX_STOPS);
+  let decodedName = rawNamePart;
+  try {
+    decodedName = decodeURIComponent(rawNamePart);
+  } catch { /* keep raw if malformed percent-encoding */ }
+  const name = cleanRouteName(decodedName);
+
+  return {
+    ok: true,
+    stops,
+    name,
+    invalidCount,
+    trimmedCount,
+  };
 }

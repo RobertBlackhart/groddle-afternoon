@@ -7,7 +7,7 @@
 
 import { getGameDayKey } from './game-day.js?v=81cf01a3';
 import { closedNow, routeDistances, streetGraph } from './street-graph.js?v=ff2ae4b9';
-import { testerLabAllowed } from './tester-lab.js?v=544155d2';
+import { testerLabAllowed } from './tester-lab.js?v=e2f23da3';
 
 export const FINDER_FEATURE_ID = 'resource-finder';
 export const FINDER_FLAG_KEY = 'groddle_lab_finder_flag';
@@ -55,6 +55,8 @@ export const FINDER_TEXT = Object.freeze({
   harvestedToday: 'Harvested today',
   footer: (startLabel) => `Nearest first, on foot from ${startLabel}. Counts are each street's total; online streets are shared.`,
   setDest: 'Set as Destination',
+  addStop: 'Add Stop',
+  stopQueued: (n) => `Stop #${n}`,
   teleportHere: 'Teleport Here',
   getInfo: 'Get information',
   goToBoard: 'Go to the board',
@@ -65,6 +67,9 @@ export const FINDER_TEXT = Object.freeze({
   summary: (streets, regions, open) => `On ${streets} ${streets === 1 ? 'street' : 'streets'} in ${regions} ${regions === 1 ? 'region' : 'regions'} · ${open} open from here`,
   routeNote: (thing, n) => `${thing.name} · ${n} here`,
   activitySet: (streetName, thingName) => `Destination set: ${streetName}, for ${thingName}.`,
+  activityAddStop: (n, streetName, thingName) => (n > 1
+    ? `Added stop ${n}: ${streetName}, for ${thingName}.`
+    : `Destination set: ${streetName}, for ${thingName}.`),
   noMatch: (q, suggest) => suggest
     ? `Nothing on the streets is called "${q}". Did you mean ${suggest}?`
     : `Nothing on the streets is called "${q}".`,
