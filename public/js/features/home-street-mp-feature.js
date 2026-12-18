@@ -122,7 +122,8 @@ import {
 } from '../home-street-mp.js?v=f378d001';
 import { standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=c0ad0a82';
-import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
+import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
+import { drawEditPencil, EDIT_PENCIL } from '../edit-pencil.js?v=a981c202';
 import { askHome } from '../home-route.js?v=c847a705';
 
 export { HOME_STREET_MP_ID };
@@ -411,13 +412,14 @@ function createSession(engine, client) {
     });
     // The owner's quarter lot (ours, Austin 2026-11-27): the top row's other arm, pointing right.
     const quarter = drawQuarterArm(PIXI, box, holder, held, arms.length + 2, ownerName);
-    // #1462 (SignpostView.as 251-274): visible clickable "Edit" button on the owner's signpost
-    // so adding friends for Good Neighbour is never hidden behind the narrow pole hitbox. Drawn as the
-    // client's Button there (Button.as drawBackground): square, c 0x463626, a 1 px high_c 0x6b5b4c
-    // edge top and left and shad_c 0x322618 bottom and right, w 45, its label white, bold, 13.
-    if (owner && PIXI.Graphics && PIXI.Text) {
-      const editW = 45;
-      const editH = 20;
+    // #1462 (SignpostView.as 251-274): visible clickable Edit button on the owner's signpost so adding
+    // friends for Good Neighbour is never hidden behind the narrow pole hitbox. Drawn as the client's
+    // Button there (Button.as drawBackground): square, c 0x463626, a 1 px high_c 0x6b5b4c edge top and
+    // left and shad_c 0x322618 bottom and right. Its face is Tiny Speck's edit pencil (edit_icon.png,
+    // js/edit-pencil.js) in the button's white label colour (Austin 2026-12-18: an icon, not "Edit").
+    if (owner && PIXI.Graphics) {
+      const editW = 30;
+      const editH = 22;
       const editArm = new PIXI.Container();
       editArm.label = 'signpost-edit-button';
       editArm.x = -Math.round(editW / 2);
@@ -430,21 +432,14 @@ function createSession(engine, client) {
       bg.rect(0, top, 1, editH).fill({ color: 0x6b5b4c });
       bg.rect(0, top + editH - 1, editW, 1).fill({ color: 0x322618 });
       bg.rect(editW - 1, top, 1, editH).fill({ color: 0x322618 });
-      // world-text makeWorldLabel takes one options object ({ text, style }): the old call passed the
-      // word and the style as two arguments, so the button drew with no label at all.
-      const txt = makeWorldLabel(PIXI, {
-        text: 'Edit',
-        style: {
-          fontFamily: WORLD_FONT_FAMILY,
-          fontSize: 13,
-          fontWeight: '700',
-          fill: 0xffffff,
-          padding: 2,
-        },
+      const pencilH = 16;
+      const txt = drawEditPencil(new PIXI.Graphics(), {
+        x: (editW - (EDIT_PENCIL.w * pencilH) / EDIT_PENCIL.h) / 2,
+        y: top + (editH - pencilH) / 2,
+        size: pencilH,
+        colour: 0xffffff,
       });
-      txt.anchor?.set?.(0.5, 0.5);
-      txt.x = editW / 2;
-      txt.y = 1;
+      txt.label = 'signpost-edit-pencil';
       editArm.addChild(bg, txt);
       holder.addChild(editArm);
       const editKey = arms.length + (quarter ? 3 : 2);
