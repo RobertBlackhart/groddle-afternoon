@@ -69,7 +69,12 @@ export const CLIMB_TUNING = Object.freeze({
     setupMs: 2500,           // "Rope up" at the foot of the wall
     climbSpeed: 2.6,         // up and down the face
     pitch: 300,              // rope between anchors (px along the wall)
-    clipMs: 500,             // fixing the next anchor
+    clipMs: 500,             // fixing the next anchor (when clipOnMove is off)
+    // Austin 2026-12-18 ("novice level feels too boring... maybe jumping helps speed it up"): the anchor
+    // goes in as you pass it (no stop), and Space with Up or Down held bounds along the wall.
+    clipOnMove: true,
+    boundUp: 4.2,            // a bound's speed along the wall (px a frame), before the chain
+    boundOut: 6.2,           // and out from it: a quick hop (0.63 s, feet 58 px off the rock at the top)
     ropeSlack: 30,           // a fall drops this far past taut
     swingRope: 150,          // the push-off's least rope (the pendulum's length)
     stamina: false,
@@ -82,6 +87,9 @@ export const CLIMB_TUNING = Object.freeze({
     climbSpeed: 3.2,
     pitch: 520,
     clipMs: 300,
+    clipOnMove: true,
+    boundUp: 4.8,
+    boundOut: 6.4,
     ropeSlack: 45,
     swingRope: 190,
     stamina: false,
@@ -94,6 +102,9 @@ export const CLIMB_TUNING = Object.freeze({
     climbSpeed: 3.4,
     pitch: 0,
     clipMs: 0,
+    clipOnMove: false,
+    boundUp: 0,
+    boundOut: 0,
     ropeSlack: 0,
     swingRope: 0,
     stamina: true,
@@ -114,11 +125,33 @@ export const CLIMB_TUNING = Object.freeze({
     pushUp: 1.2,
     wallGravity: 0.45,       // gravity while swinging on the rope, a share of the street's
     swingDamping: 0.010,     // per frame
+    ropeBounce: 0.35,        // a hard catch on the rope springs back this share of its speed
+    topPayout: 230,          // off the summit roped: the rope runs out this far (px from the top anchor) before it catches
     rappelSpeed: 2.4,        // Down held while swinging lets rope out
     reelSpeed: 1.4,          // Up held while swinging takes it in
     pump: 0.06,              // Left/Right held while swinging push away / toward the rock
     minRope: 70,
     letGoMs: 280,            // Left held this long lets go of the wall
+    // Bounding (a roped wall-walker, Space with Up or Down held). Space pressed again as you come back to
+    // the rock (up to chainEarlyMs before the touch, or chainLateMs after it) chains the next bound, each
+    // one chainStep further along the wall and chainOut further out, up to chainMax in a row. Space while
+    // still going out fumbles the chain. Surfaces slow a bound less than they slow a walk.
+    chainEarlyMs: 160,
+    chainLateMs: 160,
+    chainStep: 0.2,
+    chainOut: 0.08,
+    chainMax: 4,
+    carryFrames: 9,          // a bound's speed along the wall carries into the landing, fading over this many frames
+    boundSurface: Object.freeze({ ledge: 1, slab: 1, face: 1, overhang: 0.8 }),
+    // Holding a direction speeds the walk up: after rampDelayMs it builds over rampMs to rampMax.
+    rampDelayMs: 600,
+    rampMs: 900,
+    rampMax: 1.35,
+    // The lab's quoins (a tally for the run, never paid into a save): spread up the wall, every other one
+    // out from the rock where only a bound reaches it. A body reaches quoinBodyH out from its feet.
+    quoins: 16,
+    quoinBodyH: 96,
+    quoinHalfW: 34,
     // The free-climb look: hold to hold, hand over hand.
     holdSpacing: 54,
     moveMs: 180,             // one reach-and-pull
@@ -337,12 +370,32 @@ export function wallLeanDeg(profile, s) {
  */
 export function closestOnProfile(profile, x, y) {
   let best = null;
-  for (const seg of profile.segs) {
+  const segs = profile.segs;
+  for (let i = 0; i < segs.length; i += 1) {
+    const seg = segs[i];
     const u = clamp((x - seg.ax) * seg.tx + (y - seg.ay) * seg.ty, 0, seg.len);
     const cx = seg.ax + seg.tx * u;
     const cy = seg.ay + seg.ty * u;
     const d = Math.hypot(x - cx, y - cy);
-    if (!best || d < best.dist - 1e-9) best = { s: seg.s0 + u, x: cx, y: cy, seg, dist: d, side: (x - cx) * seg.nx + (y - cy) * seg.ny };
+    if (best && d >= best.dist - 1e-9) continue;
+    // Nearest a corner, the side is the corner's: the two segments' normals averaged (a vertex's
+    // pseudo-normal). One segment's alone called open air beyond its end "inside" (Austin 2026-12-18:
+    // a bound past an overhang's lower corner landed on the rock 69 px away).
+    let nx = seg.nx;
+    let ny = seg.ny;
+    const other = u <= 1e-9 ? segs[i - 1] : u >= seg.len - 1e-9 ? segs[i + 1] : null;
+    if (other) {
+      const k = Math.hypot(seg.nx + other.nx, seg.ny + other.ny);
+      if (k > 1e-9) {
+        nx = (seg.nx + other.nx) / k;
+        ny = (seg.ny + other.ny) / k;
+      }
+    }
+    // Past the top of the wall and level with the summit or above it is open air: the summit's own floor
+    // is the street's, not the wall's (Austin 2026-12-18: a jump from the summit's right end counted as
+    // inside the rock, and the fall put him back on the lip).
+    const pastTop = i === segs.length - 1 && u >= seg.len - 1e-9 && y <= cy;
+    best = { s: seg.s0 + u, x: cx, y: cy, seg, dist: d, side: pastTop ? d : (x - cx) * nx + (y - cy) * ny };
   }
   return best;
 }
@@ -367,13 +420,59 @@ export function holdsOf(profile, { spacing = 54, roped = false, overhangNeedsRop
  */
 export function restStopAt(profile, s) {
   const seg = segmentAt(profile, s);
-  if (!seg || seg.kind !== 'ledge') return null;
+  // The summit (the last segment) ends the climb and is no rest stop (restStops leaves it out too): as one,
+  // a fall off the top after untying landed you back on it, again and again (Austin 2026-12-18, "an
+  // invisible wall" up at the top).
+  if (!seg || seg.kind !== 'ledge' || seg.i === profile.segs.length - 1) return null;
   const mid = pointAt(profile, seg.s0 + seg.len / 2);
   let name = '';
   for (const [n, at] of Object.entries(profile.spots || {})) {
     if (at >= seg.s0 - 0.5 && at <= seg.s0 + seg.len + 0.5) name = n;
   }
   return { s: seg.s0 + seg.len / 2, x: mid.x, y: mid.y, name, seg: seg.i };
+}
+
+/**
+ * PURE: the lab's quoins up the wall (Austin 2026-12-18): `count` of them evenly from the first pitch to
+ * near the summit, each { id, s, h, out } with h px out from the rock along its normal. Every other one
+ * sits on the climbing line (h 46: a walking body takes it); the rest stand out where only a bound reaches
+ * (h 120 a plain bound, 150 and 185 a chained one or a push-off). The same every visit.
+ */
+export function climbQuoins(profile, count = 16) {
+  const n = Math.max(0, Math.floor(Number(count) || 0));
+  const out = [];
+  if (!n || !profile?.length) return out;
+  const from = 260;
+  const to = Math.max(from, profile.length - 160);
+  const outs = [120, 150, 185];
+  for (let i = 0; i < n; i += 1) {
+    const s = n === 1 ? from : from + ((to - from) * i) / (n - 1);
+    const far = i % 2 === 1;
+    out.push({ id: `q${i}`, s, h: far ? outs[((i - 1) / 2) % outs.length] : 46, out: far });
+  }
+  return out;
+}
+
+/** PURE: the quoin's place in the street (its point on the wall, h out along the normal). */
+export function quoinPoint(profile, q, blend = 28) {
+  const p = pointAt(profile, q.s);
+  const n = normalAt(profile, q.s, blend);
+  return { x: p.x + n.nx * q.h, y: p.y + n.ny * q.h };
+}
+
+/**
+ * PURE: whether a climber on the wall or in a bound takes quoin q: along the wall within quoinHalfW, and
+ * out from the rock between its feet and quoinBodyH past them. A free climber (on the face, back to the
+ * camera) takes only the ones on the line.
+ */
+export function quoinInReach(c, q, tune) {
+  if (!c || !q || (c.mode !== 'wall' && c.mode !== 'bound')) return false;
+  const halfW = Number(tune.quoinHalfW) || 34;
+  const bodyH = Number(tune.quoinBodyH) || 96;
+  if (Math.abs(c.s - q.s) > halfW) return false;
+  if (c.look === 'free') return q.h <= bodyH * 0.6;
+  const feet = c.mode === 'bound' ? c.h : 0;
+  return q.h >= feet - 14 && q.h <= feet + bodyH;
 }
 
 /** PURE: every rest stop up the wall, bottom to top (the summit is not one: it ends the climb). */
@@ -437,6 +536,17 @@ export function newClimber({ tier = 'novice', look = 'auto', tuning = CLIMB_TUNI
     clip: null,
     swayT: 0,
     lastEvent: '',
+    // Bounding: the bound's direction along the wall (0 a plain push-off), the chain so far, whether the
+    // last touch can still be chained and how long ago it was, Space kept for the touch, and a fumble.
+    boundDir: 0,
+    chain: 0,
+    chainOpen: false,
+    sinceTouch: 1e9,
+    buffer: 0,
+    fumble: false,
+    ramp: 0,
+    rampDir: 0,
+    carry: 0,
   };
 }
 
@@ -448,6 +558,22 @@ export function topAnchor(c) {
 /** Whether the climber's rope is in use (roped tier, roped up, an anchor placed). */
 export function onRope(c, tune) {
   return Boolean(tune.roped && c.ropedUp && c.anchors.length);
+}
+
+/**
+ * clipOnMove: the anchors a roped climber passes go in without a stop, each a pitch above the last, until
+ * the top one is above s. Returns the anchor events.
+ */
+export function advanceAnchors(c, profile, tune, s) {
+  const events = [];
+  if (!tune.clipOnMove || !onRope(c, tune)) return events;
+  for (let i = 0; i < 64; i += 1) {
+    const top = topAnchor(c);
+    if (top >= profile.length - 0.5 || s < top - 12) break;
+    c.anchors.push(Math.min(profile.length, top + tune.pitch));
+    events.push({ type: 'anchor', s: topAnchor(c), moving: true });
+  }
+  return events;
 }
 
 /** Place the climber on the wall at s (feet on the edge, or on the face for a free climber). */
@@ -475,6 +601,8 @@ export function placeOnWall(c, profile, s, tune) {
  */
 export function attach(c, profile, s, tune, holds = null, { keepRot = false } = {}) {
   const events = [];
+  c.topTie = null;
+  c.payout = 0;
   let at = s;
   if (c.look === 'free' && holds?.length) {
     // On the nearest hold at or above the feet.
@@ -604,6 +732,22 @@ export function stepFall(c, input, ctx) {
     c.vy = 0;
     return events;
   }
+  // Off the summit roped (Austin 2026-12-18): free to walk and jump up there with no rope on you; once
+  // you drop below the top the rope clips to the top anchor and runs out with you (stepSwing's payout),
+  // then catches you further down and swings you back onto the rock.
+  if (c.topTie != null && c.ropedUp && c.vy > 0) {
+    const a = pointAt(profile, c.topTie);
+    if (c.y > a.y + 4) {
+      const tune = ctx.tune || {};
+      c.anchors = [c.topTie];
+      c.topTie = null;
+      c.mode = 'swing';
+      c.ropeLen = Math.max(tune.minRope ?? 0, Math.hypot(c.x - a.x, c.y - a.y));
+      c.payout = Math.max(c.ropeLen, tune.topPayout ?? 230);
+      events.push({ type: 'swing', why: 'top', ropeLen: c.ropeLen, payout: c.payout });
+      return events;
+    }
+  }
   const hit = closestOnProfile(profile, c.x, c.y);
   if (hit && hit.side < 0) {
     const { nx, ny } = hit.seg;
@@ -628,17 +772,34 @@ export function stepFall(c, input, ctx) {
  * square to the wall and brought back to it. With no rope it is a real jump off the rock, the street's
  * physics from there (stepFall), its sideways speed no more than the game's own (vx_max).
  */
-export function pushOff(c, profile, tune) {
+export function pushOff(c, profile, tune, dir = 0) {
   const seg = segmentAt(profile, c.s);
+  c.carry = 0;
   if (onRope(c, tune)) {
     c.mode = 'bound';
     c.h = 0;
-    c.vh = tune.pushOut;
-    c.vs = tune.pushUp;
     c.move = null;
     c.letGo = 0;
+    c.buffer = 0;
+    const n0 = normalAt(profile, c.s, tune.cornerBlend);
+    c.bna = Math.atan2(n0.ny, n0.nx);
+    c.fumble = false;
+    c.ramp = 0;
+    if (dir && c.look === 'walk' && tune.boundUp > 0) {
+      // A bound along the wall (Austin 2026-12-18): a quick hop up (or down) the rock, further each chain.
+      const lvl = clamp(c.chain || 0, 0, tune.chainMax ?? 0);
+      const sf = tune.boundSurface?.[seg.kind] ?? 1;
+      c.boundDir = Math.sign(dir);
+      c.vh = tune.boundOut * (1 + (tune.chainOut ?? 0) * lvl);
+      c.vs = c.boundDir * tune.boundUp * (1 + (tune.chainStep ?? 0) * lvl) * sf;
+    } else {
+      c.boundDir = 0;
+      c.chain = 0;
+      c.vh = tune.pushOut;
+      c.vs = tune.pushUp;
+    }
     if (Math.abs(c.vs) > 0.05) c.facing = Math.sign(c.vs);
-    return [{ type: 'bound', s: c.s, out: c.vh, up: c.vs, lean: wallLeanDeg(profile, c.s) }];
+    return [{ type: 'bound', s: c.s, out: c.vh, up: c.vs, dir: c.boundDir, chain: c.chain, lean: wallLeanDeg(profile, c.s) }];
   }
   const vx = seg.nx * tune.pushOut + seg.tx * tune.pushUp;
   const vy = seg.ny * tune.pushOut + seg.ty * tune.pushUp;
@@ -652,17 +813,77 @@ export function pushOff(c, profile, tune) {
  * climber back on it. The rope stops the climb past the top anchor; the wall's ends stop it too.
  * Returns events: touch (with attach) when it lands.
  */
+/**
+ * How far along the wall (s) a bound goes this frame, so that out where the climber is the body moves
+ * vs px a frame: along the rock's line at 70 px out an inside corner bunched up the way and an outside
+ * one stretched it (8.6, 2.7, 1.7, 9.6 px a frame at one corner; Austin 2026-12-18, "odd speedup/slowdown").
+ */
+function boundStep(c, profile, tune, dt) {
+  const want = c.vs * dt;
+  if (!want || !(c.h > 2) || !Number.isFinite(c.bna)) return want;
+  const at = (s) => {
+    const p = pointAt(profile, s);
+    const n = normalAt(profile, s, tune.cornerBlend);
+    const a = turnToward(c.bna, Math.atan2(n.ny, n.nx), tune, dt);
+    return { x: p.x + Math.cos(a) * c.h, y: p.y + Math.sin(a) * c.h };
+  };
+  const here = { x: c.x, y: c.y };
+  let ds = want;
+  for (let k = 0; k < 3; k += 1) {
+    const s1 = clamp(c.s + ds, 0, profile.length);
+    if (s1 === c.s) break;
+    const q = at(s1);
+    const d = Math.hypot(q.x - here.x, q.y - here.y);
+    if (d < 1e-3) break;
+    ds = clamp(ds * (Math.abs(want) / d), want > 0 ? want * 0.35 : want * 3, want > 0 ? want * 3 : want * 0.35);
+  }
+  return ds;
+}
+
+/**
+ * PURE: the hop over the lip when a bound reaches the top of the wall: up a little and in over the summit,
+ * enough to clear the h px out from the rock it is (px a frame, the street's units).
+ */
+export function summitVault(c, profile, g = STREET_GRAVITY) {
+  const end = profile.segs[profile.segs.length - 1];
+  const vy = -6;
+  const air = (2 * -vy) / Math.max(0.01, g);
+  // In over the summit: away from the face's outward side, which at the lip is across the top.
+  const into = end.nx === 0 ? 1 : -Math.sign(end.nx);
+  const vx = into * clamp((Math.max(0, c.h) + 40) / air, 2.5, 6);
+  return { vx, vy };
+}
+
 export function stepBound(c, input, ctx) {
   const { profile, tune } = ctx;
   const dt = Math.max(0, Number(ctx.dt) || 0);
+  const dtMs = Number.isFinite(ctx.dtMs) ? ctx.dtMs : (dt * 1000) / 60;
   const g = STREET_GRAVITY * (ctx.gravity ?? 1);
   const events = [];
+  // Space in the air: going out it fumbles the chain; coming back it is kept for the touch.
+  if (c.boundDir) {
+    if (input.jump) {
+      if (c.vh > 0) c.fumble = true;
+      else c.buffer = tune.chainEarlyMs ?? 0;
+    } else c.buffer = Math.max(0, c.buffer - dtMs);
+  }
+  // Anchors passed in the air go in as you pass them (clipOnMove).
+  const ds = boundStep(c, profile, tune, dt);
+  events.push(...advanceAnchors(c, profile, tune, c.s + Math.max(0, ds, c.vs * dt)));
   // The rope's top anchor is as far up the wall as a bound goes (as on foot); the wall's foot as far down.
   const top = topAnchor(c);
   const hi = top != null && top < profile.length - 0.5 ? Math.max(0, top - 12) : profile.length;
   c.vh -= g * dt;
-  c.s += c.vs * dt;
+  c.s += ds;
   c.h += c.vh * dt;
+  // Bounding up past the top of the wall: over the lip onto the summit (a hop the feature finishes as a
+  // fall onto the summit's floor). It stopped at the wall's end and each chained press bounced you
+  // straight up off the lip, forever (playtest 2026-12-18).
+  if (c.vs > 0 && hi >= profile.length && c.s >= profile.length - 0.5) {
+    c.s = profile.length;
+    events.push({ type: 'top', vault: summitVault(c, profile, g) });
+    return events;
+  }
   if (c.s >= hi) {
     c.s = Math.max(0, hi);
     c.vs = Math.min(0, c.vs);
@@ -673,17 +894,58 @@ export function stepBound(c, input, ctx) {
   if (Math.abs(c.vs) > 0.05) c.facing = Math.sign(c.vs);
   const want = walkAngleAt(profile, c.s, { leanDeg: tune.leanDeg, maxTiltDeg: tune.maxTiltDeg, blend: tune.cornerBlend });
   c.rot = turnToward(c.rot, want, tune, dt);
-  if (c.h <= 0 && c.vh < 0) {
-    const impact = -c.vh;
-    c.h = 0;
-    events.push(...attach(c, profile, c.s, tune, ctx.holds, { keepRot: true }));
-    events.push({ type: 'touch', impact, from: 'bound' });
-    return events;
-  }
+  // The way out from the rock turns at the body's own rate (turnToward), not the wall's: across a corner
+  // a climber far out swung round it in a frame or two (up to 56 px a frame at 95 px out, the body's
+  // angle lagging behind; Austin 2026-12-18, "a few angles of rocks still look odd when jumping off").
   const p = pointAt(profile, c.s);
   const n = normalAt(profile, c.s, tune.cornerBlend);
-  c.x = p.x + n.nx * c.h;
-  c.y = p.y + n.ny * c.h;
+  const out = Math.atan2(n.ny, n.nx);
+  c.bna = Number.isFinite(c.bna) ? turnToward(c.bna, out, tune, dt) : out;
+  c.x = p.x + Math.cos(c.bna) * c.h;
+  c.y = p.y + Math.sin(c.bna) * c.h;
+  // A bound that meets the rock lands there: far out across an inside corner (an overhang into a slab)
+  // the way out leads into the next face, and the climber reaches it before coming back down.
+  const met = c.h > 0 ? closestOnProfile(profile, c.x, c.y) : null;
+  if (met && met.side < 0) {
+    c.s = met.s;
+    c.h = 0;
+    c.vh = Math.min(c.vh, -0.01);
+  }
+  if (c.h <= 0 && c.vh < 0) {
+    const impact = -c.vh;
+    const dir = c.boundDir;
+    const kept = c.buffer > 0;
+    const fumbled = c.fumble;
+    const along = c.vs;
+    c.h = 0;
+    events.push(...attach(c, profile, c.s, tune, ctx.holds, { keepRot: true }));
+    events.push({ type: 'touch', impact, from: 'bound', dir, chain: c.chain });
+    c.buffer = 0;
+    c.fumble = false;
+    if (!dir) return events;
+    if (fumbled) {
+      c.carry = along * 0.5;
+      if (c.chain > 0) events.push({ type: 'chainEnd', chain: c.chain, why: 'fumble' });
+      c.chain = 0;
+      c.chainOpen = false;
+      return events;
+    }
+    const held = input.up && !input.down ? 1 : input.down && !input.up ? -1 : 0;
+    if (kept && held) {
+      // Space came just before the touch: straight on into the next bound, one further.
+      const before = c.chain;
+      c.chain = Math.min(tune.chainMax ?? 0, c.chain + 1);
+      events.push({ type: 'chain', chain: c.chain, up: c.chain > before });
+      events.push(...pushOff(c, profile, tune, held));
+      return events;
+    }
+    c.chainOpen = true;
+    c.sinceTouch = 0;
+    // The bound's speed along the wall carries into the landing (stepWalk), so a late press goes on
+    // from a run, not from a stand (it dropped to the walk for those frames).
+    c.carry = along;
+    return events;
+  }
   return events;
 }
 
@@ -758,9 +1020,27 @@ export function stepWall(c, input, ctx) {
       return events;
     }
   } else c.letGo = 0;
+  // A touch from a bound can be chained for chainLateMs; after that the chain is spent.
+  c.sinceTouch += dtMs;
+  if (c.chainOpen && c.sinceTouch > (tune.chainLateMs ?? 0)) {
+    c.chainOpen = false;
+    if (c.chain > 0) events.push({ type: 'chainEnd', chain: c.chain, why: 'late' });
+    c.chain = 0;
+  }
   if (input.jump && !c.move) {
     if (c.look === 'free') events.push(...lunge(c, ctx));
-    else events.push(...pushOff(c, profile, tune));
+    else {
+      const dir = input.up && !input.down ? 1 : input.down && !input.up ? -1 : 0;
+      if (dir && c.chainOpen) {
+        const before = c.chain;
+        c.chain = Math.min(tune.chainMax ?? 0, c.chain + 1);
+        events.push({ type: 'chain', chain: c.chain, up: c.chain > before });
+      } else if (!dir || !c.chainOpen) c.chain = 0;
+      c.chainOpen = false;
+      events.push(...pushOff(c, profile, tune, dir));
+      // The bound's first frame now, as a chain from the touch does: no frame standing still at the launch.
+      if (c.mode === 'bound') events.push(...stepBound(c, { ...input, jump: false }, ctx));
+    }
     return events;
   }
   if (c.move?.lunge) {
@@ -773,16 +1053,31 @@ export function stepWall(c, input, ctx) {
   else if (onLedge && input.right && !input.left) dir = 1;
   else if (onLedge && input.left && !input.right) dir = -1;
   if (c.look === 'free') events.push(...stepFree(c, dir, ctx, dtMs, dt));
-  else events.push(...stepWalk(c, dir, ctx, dt));
+  else events.push(...stepWalk(c, dir, ctx, dt, dtMs));
   return events;
 }
 
+/** PURE: the walk's speed-up for a direction held this long (ms): 1 until rampDelayMs, then up to rampMax. */
+export function rampFactor(tune, rampMs) {
+  const max = Number(tune.rampMax) || 1;
+  const span = Number(tune.rampMs) || 0;
+  const wait = Number(tune.rampDelayMs) || 0;
+  if (max <= 1 || !(rampMs > wait)) return 1;
+  if (!(span > 0)) return max;
+  return 1 + (max - 1) * Math.min(1, (rampMs - wait) / span);
+}
+
 /** The wall-walk: smooth along the edge at the tier's speed times the surface's. */
-function stepWalk(c, dir, ctx, dt) {
+function stepWalk(c, dir, ctx, dt, dtMs = (dt * 1000) / 60) {
   const { profile, tune } = ctx;
   const events = [];
   const seg = segmentAt(profile, c.s);
   if (dir !== 0) c.facing = dir;
+  // Keep going the same way off an overhang and the walk speeds up (rampFactor); stop, turn or hang
+  // under an overhang and it starts again.
+  if (dir !== 0 && dir === c.rampDir && seg.kind !== 'overhang') c.ramp += dtMs;
+  else c.ramp = 0;
+  c.rampDir = dir;
   if (dir > 0 && c.s >= profile.length - 0.5) {
     events.push({ type: 'top' });
     return events;
@@ -791,8 +1086,17 @@ function stepWalk(c, dir, ctx, dt) {
     events.push({ type: 'bottom' });
     return events;
   }
-  let next = c.s + dir * tune.climbSpeed * (tune.surface?.[seg.kind] ?? 1) * dt;
-  // A roped climber stops under the top anchor and fixes the next one a pitch higher.
+  let speed = tune.climbSpeed * (tune.surface?.[seg.kind] ?? 1) * rampFactor(tune, c.ramp);
+  // A bound's landing runs on (c.carry, fading over carryFrames) while the same way is held.
+  if (c.carry && Math.sign(c.carry) === dir) {
+    speed = Math.max(speed, Math.abs(c.carry));
+    c.carry *= Math.exp(-dt / Math.max(1, tune.carryFrames ?? 9));
+    if (Math.abs(c.carry) < 0.2) c.carry = 0;
+  } else c.carry = 0;
+  let next = c.s + dir * speed * dt;
+  // clipOnMove: the anchor goes in as you pass it. Otherwise a roped climber stops under the top anchor
+  // and fixes the next one a pitch higher.
+  if (dir > 0 && tune.clipOnMove) events.push(...advanceAnchors(c, profile, tune, next));
   if (dir > 0 && onRope(c, tune)) {
     const top = topAnchor(c);
     const limit = top >= profile.length - 0.5 ? profile.length : top - 12;
@@ -925,6 +1229,11 @@ export function stepSwing(c, input, ctx) {
   const prevY = c.y;
   c.x += c.vx * dt;
   c.y += c.vy * dt;
+  // Paying out (off the summit): the rope runs out with the fall until it reaches its length, then holds.
+  if (c.payout > c.ropeLen) {
+    c.ropeLen = Math.min(c.payout, Math.max(c.ropeLen, Math.hypot(c.x - pivot.x, c.y - pivot.y)));
+    if (c.ropeLen >= c.payout) c.payout = 0;
+  }
   // The rope: never longer than ropeLen from the pivot; a taut rope takes the outward speed.
   let rx = c.x - pivot.x;
   let ry = c.y - pivot.y;
@@ -937,8 +1246,10 @@ export function stepSwing(c, input, ctx) {
     c.y = pivot.y + ry * c.ropeLen;
     const out = c.vx * rx + c.vy * ry;
     if (out > 0) {
-      c.vx -= out * rx;
-      c.vy -= out * ry;
+      // A hard catch springs back a little (ropeBounce): the rope flings you back toward the rock.
+      const k = out > 1.5 ? 1 + (tune.ropeBounce ?? 0) : 1;
+      c.vx -= out * rx * k;
+      c.vy -= out * ry * k;
     }
     taut = true;
   }

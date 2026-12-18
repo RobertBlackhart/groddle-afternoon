@@ -27,6 +27,7 @@ import {
   CLIMB_TUNING,
   climbAnimState,
   climbLook,
+  climbQuoins,
   climbTuning,
   closestOnProfile,
   emptyClimbRecords,
@@ -39,6 +40,8 @@ import {
   onRope,
   parseClimbRecords,
   pointAt,
+  quoinInReach,
+  quoinPoint,
   recordSummitClear,
   refillGroundStamina,
   restStopAt,
@@ -57,12 +60,14 @@ import {
   tierTuning,
   topAnchor,
   wallHitBoxFor,
-} from '../climb-lab.js?v=cd293838';
-import { climbLabLandmarks } from '../climb-lab-street.js?v=123a84c4';
-import { climbLabSession } from '../climb-lab-boot.js?v=153a2eac';
+} from '../climb-lab.js?v=d9d56d59';
+import { climbLabLandmarks } from '../climb-lab-street.js?v=c93e2226';
+import { climbLabSession } from '../climb-lab-boot.js?v=e5214f77';
 import { mapVisit } from '../map-visit.js?v=b6dade5d';
 import { addItem, countItem, ensureItem } from '../inventory.js?v=2f6c65d7';
-import { onArrives, textureFromUrl } from '../textures.js?v=df50f621';
+import { onArrives, sourceFromUrl, textureFromUrl } from '../textures.js?v=df50f621';
+import { QUOIN_SHEET } from '../quoins.js?v=34876cac';
+import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 
 const ART = 'assets/sprites/made/climb-lab/';
 const art = (id) => `${ART}${id}@3x.webp`;
@@ -138,6 +143,9 @@ const SUMMIT_BANNER_MS = 7000;
 const CLIMB_LOOK = -150;
 const SUMMIT_LOOK = 120;
 const SUMMIT_LOOK_MS = 4500;
+/** The wisps in front of the climb, at their thinnest while you are in the cloud band (thinWisps). */
+const WISPS_THIN = 0.35;
+const WISPS_EDGE = 260;
 const CONFETTI_COLORS = [0xf2b705, 0xe85d3f, 0x4ca66b, 0x3f88c5, 0xf7e3af, 0xd96b9d];
 
 const st = {
@@ -195,6 +203,14 @@ const st = {
   summitLookUntil: 0,
   gauge: null,
   gaugeKey: '',
+  // The lab's quoins (Austin 2026-12-18): a tally for the climb, never paid into the save.
+  quoins: [],
+  quoinGot: new Set(),
+  quoinLayer: null,
+  quoinViews: new Map(),
+  // The longest bound chain this climb, and the one-time bounding hint.
+  bestChain: 0,
+  boundHintSaid: false,
 };
 
 function isTuningDirty() {
@@ -352,7 +368,10 @@ function drawRock(engine) {
   root.addChild(scenery);
   st.holdsLayer = new PIXI.Container();
   st.anchorsLayer = new PIXI.Container();
-  root.addChild(st.holdsLayer, st.anchorsLayer);
+  st.quoinLayer = new PIXI.Container();
+  st.quoinLayer.label = 'climb-lab-quoins';
+  root.addChild(st.holdsLayer, st.anchorsLayer, st.quoinLayer);
+  buildQuoins(engine);
   // The rope, drawn from our rope segment tiled along it (a MeshRope; its holder thins the 8 px strip to 6).
   const ropeHolder = new PIXI.Container();
   ropeHolder.scale.set(ROPE_THIN);
@@ -442,8 +461,8 @@ function drawRope(engine) {
   const t = tune();
   const g = st.ropeG;
   g.clear();
-  // On the rock or hanging from it: never once you have stepped off onto a floor (its anchors are left behind).
-  const show = c && ((c.mode === 'wall' && t.roped && c.ropedUp && c.anchors.length && c.look === 'walk') || c.mode === 'swing' || c.mode === 'bound' || (c.mode === 'fall' && c.ropedUp && c.anchors.length));
+  // On the rock or hanging from it, and on a floor while still clipped (the summit's anchor; a ledge a swing landed on).
+  const show = c && ((c.mode === 'wall' && t.roped && c.ropedUp && c.anchors.length && c.look === 'walk') || c.mode === 'swing' || c.mode === 'bound' || (c.mode === 'fall' && c.ropedUp && c.anchors.length) || (c.mode === 'off' && t.roped && c.ropedUp && c.anchors.length));
   if (st.ropeHolder) st.ropeHolder.visible = Boolean(show);
   if (!show) return;
   const player = engine.player;
@@ -520,6 +539,130 @@ function chalkPuff(engine) {
   st.puffs.push(spr);
 }
 
+// ---------------------------------------------------------------- the lab's quoins
+
+/** Tiny Speck's mood quoin (QUOIN_SHEET row 1), its 24 spinning frames. */
+let quoinFrames = null;
+function quoinFrame(engine, i) {
+  const { PIXI } = engine;
+  if (!quoinFrames) {
+    const base = sourceFromUrl(QUOIN_SHEET.url);
+    const row = 1;
+    quoinFrames = [];
+    for (let col = 0; col < QUOIN_SHEET.columns; col += 1) {
+      quoinFrames.push(new PIXI.Texture({ source: base, frame: new PIXI.Rectangle(col * QUOIN_SHEET.frameWidth, row * QUOIN_SHEET.frameHeight, QUOIN_SHEET.frameWidth, QUOIN_SHEET.frameHeight) }));
+    }
+  }
+  return quoinFrames[((i % quoinFrames.length) + quoinFrames.length) % quoinFrames.length];
+}
+
+/** Lay the quoins up the wall (climbQuoins), all there again. */
+function buildQuoins(engine) {
+  const { PIXI } = engine;
+  const layer = st.quoinLayer;
+  if (!PIXI || !layer) return;
+  for (const ch of layer.removeChildren()) ch.destroy();
+  st.quoinViews = new Map();
+  st.quoins = climbQuoins(st.profile, tune().quoins);
+  st.quoinGot = new Set();
+  for (const q of st.quoins) {
+    const p = quoinPoint(st.profile, q, tune().cornerBlend);
+    const spr = new PIXI.Sprite(quoinFrame(engine, 0));
+    spr.anchor.set(0.5, 0.5);
+    spr.x = p.x;
+    spr.y = p.y;
+    spr.label = `climb-quoin-${q.id}`;
+    layer.addChild(spr);
+    st.quoinViews.set(q.id, { spr, baseY: p.y, phase: (q.s % 97) / 15 });
+  }
+}
+
+/** Every quoin back on the wall (back on the ground, ready for the next climb). */
+function resetQuoins(engine) {
+  if (!st.quoinGot.size && !st.bestChain) return;
+  st.quoinGot = new Set();
+  st.bestChain = 0;
+  for (const v of st.quoinViews.values()) {
+    v.spr.visible = true;
+    v.spr.alpha = 1;
+    v.spr.scale.set(1);
+    v.taken = 0;
+  }
+}
+
+/** Spin and bob the quoins; a climber in reach takes one (a tally only: nothing is paid into the save). */
+function tickQuoins(engine, dtMs, now) {
+  const frame = Math.floor(now / 42);
+  const c = st.c;
+  const t = tune();
+  for (const q of st.quoins) {
+    const v = st.quoinViews.get(q.id);
+    if (!v || v.spr.destroyed) continue;
+    if (v.taken) {
+      v.taken += dtMs;
+      const k = Math.min(1, v.taken / 320);
+      v.spr.scale.set(1 + k * 0.8);
+      v.spr.alpha = 1 - k;
+      v.spr.y = v.baseY - k * 26;
+      if (k >= 1) v.spr.visible = false;
+      continue;
+    }
+    if (st.quoinGot.has(q.id)) continue;
+    v.spr.texture = quoinFrame(engine, frame + Math.round(v.phase * 4));
+    v.spr.y = v.baseY + Math.sin(now / 380 + v.phase) * 3;
+    if (quoinInReach(c, q, t)) {
+      st.quoinGot.add(q.id);
+      v.taken = 1;
+      engine.playSound?.('QUOIN_GOT', { volume: 0.45 });
+      st.log.push(`quoin ${q.id}`);
+      if (st.log.length > 40) st.log.shift();
+    }
+  }
+}
+
+/** A little dust where the feet leave or meet the rock (a bound's push and its touch). */
+function footPuff(engine, scale = 0.45) {
+  const { PIXI } = engine;
+  const player = engine.player;
+  if (!PIXI || !player || !engine.entityLayer) return;
+  const spr = new PIXI.Sprite(textureFromUrl(art('chalk_puff')));
+  spr.anchor.set(0.5);
+  spr.scale.set(scale);
+  spr.x = player.x;
+  spr.y = player.y;
+  spr.zIndex = 9000;
+  spr.life = 0;
+  engine.entityLayer.addChild(spr);
+  st.puffs.push(spr);
+}
+
+/** A chained bound's count, floating up off the climber and fading (x2, x3, ...). */
+function chainPop(engine, n) {
+  const { PIXI } = engine;
+  const player = engine.player;
+  if (!PIXI?.Text || !player || !engine.entityLayer) return;
+  const label = makeWorldLabel(PIXI, {
+    text: n >= 4 ? `x${n}!` : `x${n}`,
+    style: {
+      fontFamily: WORLD_FONT_FAMILY,
+      fontSize: 18 + n * 2,
+      fontWeight: '800',
+      fill: [0xfbf8f0, 0xf7e3af, 0xf2b705, 0xf08a24, 0xe85d3f][Math.min(4, n)],
+      stroke: { color: 0x3f2f24, width: 4 },
+      padding: 4,
+    },
+  });
+  label.anchor?.set?.(0.5, 0.5);
+  const r = player.rotation || 0;
+  label.x = player.x + Math.sin(r) * 90;
+  label.y = player.y - Math.cos(r) * 90;
+  label.zIndex = 9060;
+  label.life = 0;
+  label.isPop = true;
+  engine.entityLayer.addChild(label);
+  st.puffs.push(label);
+}
+
 function summitConfetti(engine) {
   if (!engine?.PIXI || !engine.entityLayer || !st.top) return;
   const { PIXI } = engine;
@@ -574,6 +717,17 @@ function tickPuffs(dtMs) {
       spr.alpha = Math.max(0, 1 - k * k);
       return true;
     }
+    if (spr.isPop) {
+      const k = spr.life / 700;
+      if (k >= 1) {
+        spr.destroy();
+        return false;
+      }
+      spr.y -= dtMs * 0.05;
+      spr.alpha = k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4;
+      spr.scale.set(k < 0.15 ? 0.6 + (k / 0.15) * 0.5 : 1.1 - Math.min(0.1, (k - 0.15) * 0.3));
+      return true;
+    }
     const k = spr.life / 650;
     if (k >= 1) {
       spr.destroy();
@@ -603,6 +757,14 @@ function dismissSummitBanner(engine) {
   if (engine) engine.setData?.('climbSummitBanner', '');
 }
 
+/** The summit banner's line for this climb's quoins and longest bound chain. */
+function climbExtrasHtml() {
+  const parts = [];
+  if (st.quoins.length) parts.push(`Quoins: <b>${st.quoinGot.size} of ${st.quoins.length}</b>`);
+  if (st.bestChain > 0) parts.push(`Longest chain: <b>x${st.bestChain + 1}</b>`);
+  return parts.length ? `<div style="margin-top:2px;color:#624f3c">${parts.join(' · ')}</div>` : '';
+}
+
 function showSummitBanner(engine, result, { fromJump = false } = {}) {
   dismissSummitBanner();
   const modeLabel = result.bucket === 'expert' ? 'Expert (Free)' : 'Normal (Roped)';
@@ -626,13 +788,15 @@ function showSummitBanner(engine, result, { fromJump = false } = {}) {
       : '';
     detailHtml = `<div style="margin-top:4px"><b>${escHtml(modeLabel)}${escHtml(tierNote)}</b> · Time: <b>${escHtml(timeStr)}</b></div>`
       + `<div style="margin-top:2px;color:#624f3c">${escHtml(improveLine)} · ${escHtml(clearsLine)}</div>`
+      + climbExtrasHtml()
       + bothLine;
     bannerText = `${title} ${modeLabel} ${timeStr}${result.bothConquered ? ' · Both Normal & Expert conquered!' : ''}`;
   } else {
     title = fromJump
       ? 'Reached the summit (practice jump, not timed)'
       : 'Reached the summit (practice run, not timed)';
-    detailHtml = '<div style="margin-top:4px;color:#624f3c">Climb from the base with default settings to set a personal best.</div>';
+    detailHtml = '<div style="margin-top:4px;color:#624f3c">Climb from the base with default settings to set a personal best.</div>'
+      + climbExtrasHtml();
     bannerText = title;
   }
   st.summitBannerText = bannerText;
@@ -788,7 +952,13 @@ function getOn(engine, s, { force = false } = {}) {
   syncPlayer(engine, 0);
   syncWallSprite(engine);
   if (!force && t.roped) {
-    engine.toast?.('On the wall. Hold Up or W to climb continuously and auto-clip each anchor.', 2800);
+    if (c.look === 'walk' && t.boundUp > 0 && !st.boundHintSaid) {
+      st.boundHintSaid = true;
+      // Short: a toast holds its reading time, and the long line stayed up 10 s into the climb (playtest 2026-12-18).
+      engine.toast?.('Hold Up to climb. Space to bound, Space again as you land to chain.', 4000);
+    } else {
+      engine.toast?.('On the wall. Hold Up or W to climb continuously and auto-clip each anchor.', 2800);
+    }
   }
   publish(engine);
   return true;
@@ -800,8 +970,13 @@ function stepOff(engine, where, { fromJump = false } = {}) {
   c.mode = 'off';
   c.rot = 0;
   c.move = null;
-  // Stepping off the rock unclips: the next climb fixes its own first anchor.
+  // Stepping off the rock unclips: the next climb fixes its own first anchor. At the top a roped climber
+  // is tied to the top anchor but not on the rope (Austin 2026-12-18: walk and jump off normally, the rope
+  // running out the moment you fall, then swinging you back to the wall): stepFall clips it below the lip.
   c.anchors = [];
+  c.topTie = where === 'top' && tune().roped && c.ropedUp ? st.profile.length : null;
+  c.payout = 0;
+  st.anchorsDrawn = -1;
   if (where === 'top') {
     player.x = st.top.x + 26;
     player.y = st.top.y;
@@ -820,6 +995,25 @@ function stepOff(engine, where, { fromJump = false } = {}) {
   emit(engine, [{ type: where === 'top' ? 'summit' : 'ground', fromJump: Boolean(fromJump) }]);
 }
 
+/** A bound over the top: the climb is done (stepOff 'top'), and the hop carries on from where you are. */
+function vaultOntoSummit(engine, vault) {
+  const c = st.c;
+  const player = engine.player;
+  const x = c.x;
+  const y = c.y;
+  const rot = c.rot;
+  // A climb, not a practice jump: the bound came up the wall (handleSummit times it as any climb).
+  stepOff(engine, 'top');
+  player.x = x;
+  player.y = y;
+  // The body turns upright in the air (stepFall), not in one frame.
+  c.rot = rot;
+  player.rotation = rot;
+  player.onGround = false;
+  emit(engine, startFall(c, st.profile, tune(), { x, y, vx: vault.vx, vy: vault.vy }));
+  syncPlayer(engine, 0);
+}
+
 function ropeUpNow(engine, { fromVerb = false } = {}) {
   const c = st.c;
   if (!c) return false;
@@ -834,6 +1028,9 @@ function ropeUpNow(engine, { fromVerb = false } = {}) {
     publish(engine);
     return true;
   }
+  // In the air (a jump, or a fall with no rope): rope up right there (Austin 2026-12-18, "If I jump and
+  // rope up in mid air, I should start from that position").
+  if (airborne(engine)) return ropeUpInAir(engine, { fromVerb });
   // #1390: never clear anchors while on the wall/rope; safely detach back to the wall base first.
   const wasClimbing = c.mode !== 'off';
   if (wasClimbing) stepOff(engine, 'bottom');
@@ -852,6 +1049,48 @@ function ropeUpNow(engine, { fromVerb = false } = {}) {
   return true;
 }
 
+/** Off the rock and off any floor: a jump from the ground or a ledge, or a fall with no rope. */
+function airborne(engine) {
+  const c = st.c;
+  const player = engine.player;
+  if (!c || !player) return false;
+  return c.mode === 'fall' || (c.mode === 'off' && player.onGround === false);
+}
+
+/** In the air this close to the rock (px) a rope-up puts you on it; out to AIR_ROPE the rope catches you. */
+const AIR_GRAB = 40;
+const AIR_ROPE = 260;
+
+/**
+ * Rope up in the air, at once: right beside the rock you are on it where you are (a pitch's anchor
+ * above); further out (to AIR_ROPE) the rope takes an anchor just above the nearest rock and catches you,
+ * and the swing brings you onto it; further still you are tied in and land as you would have.
+ */
+function ropeUpInAir(engine, { fromVerb = false } = {}) {
+  const c = st.c;
+  const t = tune();
+  const player = engine.player;
+  st.run = null;
+  c.ropedUp = true;
+  c.anchors = [];
+  st.anchorsDrawn = -1;
+  const hit = closestOnProfile(st.profile, player.x, player.y - 4);
+  if (hit && hit.dist <= AIR_GRAB) {
+    getOn(engine, hit.s, { force: true });
+  } else if (hit && hit.dist <= AIR_ROPE) {
+    c.anchors = [Math.min(st.profile.length, hit.s + 60)];
+    const vx = c.mode === 'fall' ? c.vx : player.vx || 0;
+    const vy = c.mode === 'fall' ? c.vy : player.vy || 0;
+    emit(engine, startFall(c, st.profile, t, { x: player.x, y: player.y, vx, vy }));
+    syncPlayer(engine, 0);
+  }
+  engine.toast?.(fromVerb ? 'Roped up in mid-air.' : 'Roped up.', 1600);
+  emit(engine, [{ type: 'ropedup', air: true }]);
+  syncWallSprite(engine);
+  publish(engine);
+  return true;
+}
+
 function untieNow(engine) {
   const c = st.c;
   if (!c) return false;
@@ -861,6 +1100,7 @@ function untieNow(engine) {
   st.run = null;
   c.ropedUp = false;
   c.anchors = [];
+  c.topTie = null;
   st.anchorsDrawn = -1;
   engine.toast?.(wasClimbing ? 'Untied and returned to the base.' : 'Untied.', 1600);
   syncWallSprite(engine);
@@ -877,7 +1117,16 @@ function emit(engine, events) {
       chalkPuff(engine);
       engine.playSound?.('CLICK_SUCCESS', { volume: 0.12 });
     } else if (ev.type === 'anchor') {
-      engine.playSound?.('CLICK_SUCCESS', { volume: 0.3 });
+      engine.playSound?.('CLICK_SUCCESS', { volume: ev.moving ? 0.18 : 0.3, rate: ev.moving ? 1.25 : 1 });
+    } else if (ev.type === 'bound' && ev.dir) {
+      engine.playSound?.('JUMP', { volume: 0.3, rate: 1 + 0.1 * (ev.chain || 0) });
+      footPuff(engine, 0.4 + 0.05 * (ev.chain || 0));
+    } else if (ev.type === 'touch' && ev.from === 'bound' && ev.dir) {
+      footPuff(engine, 0.35);
+    } else if (ev.type === 'chain') {
+      st.bestChain = Math.max(st.bestChain, ev.chain);
+      // Once at the chain's top each further bound keeps it: no "x5!" on every one (playtest 2026-12-18).
+      if (ev.up !== false) chainPop(engine, ev.chain + 1);
     } else if (ev.type === 'clip') {
       engine.toast?.('Fixing the next anchor...', Math.max(700, ev.ms));
     } else if (ev.type === 'miss') {
@@ -966,6 +1215,7 @@ function updateRestStop(engine) {
     st.rest = null;
     st.restSaid.clear();
     st.hintSaid.clear();
+    resetQuoins(engine);
     return;
   }
   const r = restStopHere(engine);
@@ -999,6 +1249,30 @@ function freeClimbHints(engine, keys, moved, dt) {
 }
 
 /** The camera on the wall looks a little up the climb; at the summit it looks back down the drop. */
+/**
+ * PURE: how see-through the wisps in front of the climb are for a climber this high (px above the ground):
+ * 1 outside the cloud band, down to WISPS_THIN inside it, eased over WISPS_EDGE px at its edges.
+ */
+export function wispsAlpha(height, band) {
+  const from = Number(band?.from ?? 4300) - WISPS_EDGE;
+  const to = Number(band?.to ?? 5250) + WISPS_EDGE;
+  const into = Math.min(height - from, to - height);
+  if (!(into > 0)) return 1;
+  return 1 - (1 - WISPS_THIN) * Math.min(1, into / WISPS_EDGE);
+}
+
+/** The wisps in front of the climb thin out while the climber is in them, so you never lose yourself or the rope (playtest 2026-12-18). */
+function thinWisps(engine) {
+  const front = engine.streetView?.frontView;
+  const player = engine.player;
+  if (!front || !player) return;
+  const wisps = front.children?.find((ch) => ch.label === 'climblab_wisps');
+  if (!wisps) return;
+  const a = wispsAlpha(st.groundY - player.y, st.data?.cloudBand);
+  wisps.alpha += (a - wisps.alpha) * 0.12;
+  if (Math.abs(a - wisps.alpha) < 0.01) wisps.alpha = a;
+}
+
 function cameraLook(engine, now) {
   const c = st.c;
   let want = 0;
@@ -1034,7 +1308,9 @@ function mountGauge() {
     + '<div data-fill style="position:absolute;left:12px;bottom:0;width:6px;height:0;border-radius:3px;background:#7cc45a"></div>'
     + ticks
     + `<img src="${art('summit_flag')}" alt="" style="position:absolute;left:8px;top:-34px;width:18px;height:38px">`
-    + '<div data-me style="position:absolute;left:5px;bottom:0;width:20px;height:20px;margin-bottom:-10px;border-radius:50%;border:3px solid #3f2f24;background:#f2b705;box-sizing:border-box;box-shadow:0 1px 4px rgba(0,0,0,0.35)"></div>';
+    + '<div data-me style="position:absolute;left:5px;bottom:0;width:20px;height:20px;margin-bottom:-10px;border-radius:50%;border:3px solid #3f2f24;background:#f2b705;box-sizing:border-box;box-shadow:0 1px 4px rgba(0,0,0,0.35)"></div>'
+    // The climb's quoins under the gauge: the mood quoin's first frame (QUOIN_SHEET row 1, at half size).
+    + `<div data-quoins style="position:absolute;left:50%;top:calc(100% + 16px);transform:translateX(-50%);display:flex;align-items:center;gap:1px;padding:1px 7px 1px 1px;border-radius:12px;background:rgba(251,248,240,0.9);box-shadow:0 1px 4px rgba(0,0,0,0.25);font:800 13px/1 Nunito,system-ui,sans-serif;color:#3f2f24;white-space:nowrap"><span style="display:block;width:20px;height:22.5px;background:url(${QUOIN_SHEET.url}) 0 -22.5px / ${(QUOIN_SHEET.columns * QUOIN_SHEET.frameWidth) / 2}px ${(QUOIN_SHEET.rows * QUOIN_SHEET.frameHeight) / 2}px no-repeat"></span><span data-quoin-count>0/0</span></div>`;
   document.body.appendChild(el);
   st.gauge = el;
   st.gaugeKey = '';
@@ -1050,8 +1326,10 @@ function updateGauge(engine) {
   const dock = document.getElementById('local-chat-dock');
   const box = dock && dock.getClientRects().length ? dock.getBoundingClientRect() : null;
   const right = box && box.width > 0 && box.left > window.innerWidth / 2 ? Math.round(window.innerWidth - box.left + 16) : 18;
-  const key = `${p.toFixed(1)}|${st.rest?.seg ?? ''}|${right}`;
+  const key = `${p.toFixed(1)}|${st.rest?.seg ?? ''}|${right}|${st.quoinGot.size}/${st.quoins.length}`;
   if (key === st.gaugeKey) return;
+  const count = el.querySelector('[data-quoin-count]');
+  if (count) count.textContent = `${st.quoinGot.size}/${st.quoins.length}`;
   el.style.right = `${right}px`;
   st.gaugeKey = key;
   el.querySelector('[data-me]').style.bottom = `${p.toFixed(1)}%`;
@@ -1113,7 +1391,14 @@ const owner = {
       freeClimbHints(engine, keys, moved, dt);
       syncPlayer(engine, moved);
     } else if (c.mode === 'bound') {
-      emit(engine, stepBound(c, keys, ctx));
+      const evs = stepBound(c, keys, ctx);
+      const top = evs.find((ev) => ev.type === 'top');
+      if (top) {
+        emit(engine, evs.filter((ev) => ev !== top));
+        vaultOntoSummit(engine, top.vault);
+        return 'jumped';
+      }
+      emit(engine, evs);
       jumped = jumped || Boolean(keys.jump);
       syncPlayer(engine, 0);
     } else if (c.mode === 'swing') {
@@ -1230,7 +1515,9 @@ function panelHtml() {
       ${slider(`${st.tier}.climbSpeed`, 'Climb speed', 0.4, 6, 0.1)}
       ${t.roped ? slider(`${st.tier}.setupMs`, 'Rope-up ms', 0, 8000, 100) : ''}
       ${t.roped ? slider(`${st.tier}.pitch`, 'Pitch px', 80, 900, 10) : ''}
-      ${t.roped ? slider(`${st.tier}.clipMs`, 'Clip ms', 0, 3000, 50) : ''}
+      ${t.roped ? slider(`${st.tier}.clipMs`, 'Clip ms (clip on move off)', 0, 3000, 50) : ''}
+      ${t.roped ? slider(`${st.tier}.boundUp`, 'Bound along', 0, 10, 0.1) : ''}
+      ${t.roped ? slider(`${st.tier}.boundOut`, 'Bound out', 2, 12, 0.1) : ''}
       ${t.roped ? slider(`${st.tier}.ropeSlack`, 'Fall slack px', 0, 200, 5) : ''}
       ${t.roped ? slider(`${st.tier}.swingRope`, 'Swing rope px', 60, 500, 5) : ''}
     </details>
@@ -1239,6 +1526,11 @@ function panelHtml() {
       ${slider('shared.pushUp', 'Push-off up', -4, 8, 0.2)}
       ${slider('shared.wallGravity', 'Rope gravity', 0.1, 1.5, 0.05)}
       ${slider('shared.swingDamping', 'Swing damping', 0, 0.06, 0.002)}
+      ${slider('shared.chainEarlyMs', 'Chain early ms', 0, 400, 10)}
+      ${slider('shared.chainLateMs', 'Chain late ms', 0, 400, 10)}
+      ${slider('shared.chainStep', 'Chain step', 0, 0.6, 0.02)}
+      ${slider('shared.chainMax', 'Chain max', 0, 8, 1)}
+      ${slider('shared.rampMax', 'Walk speed-up', 1, 2, 0.05)}
       ${slider('shared.leanDeg', 'Lean back deg', 0, 60, 1)}
       ${slider('shared.cornerBlend', 'Corner blend px', 1, 80, 1)}
       ${slider('shared.holdSpacing', 'Hold spacing', 30, 110, 2)}
@@ -1249,7 +1541,7 @@ function panelHtml() {
       ${slider('shared.drain.overhang', 'Drain overhang /s', 0, 60, 1)}
     </details>
     <pre class="cl-read" data-cl="read"></pre>
-    <p class="cl-help">Up/Down climb · Space push off (rope) or lunge (free) · hold Left to let go · on the rope Down lets out, Up takes in</p>
+    <p class="cl-help">Up/Down climb · Space with Up or Down bounds (tap again as you land to chain) · Space alone pushes off (rope) or lunges (free) · hold Left to let go · on the rope Down lets out, Up takes in</p>
   </div>`;
 }
 
@@ -1435,6 +1727,9 @@ function publish(engine) {
     climbExpertBest: st.records.expert.bestMs != null ? formatClimbTime(st.records.expert.bestMs) : '',
     climbExpertClears: String(st.records.expert.clears),
     climbSummitBanner: st.summitBanner ? st.summitBannerText : '',
+    climbQuoins: `${st.quoinGot.size}/${st.quoins.length}`,
+    climbChain: String(c.chain || 0),
+    climbBestChain: String(st.bestChain),
   };
   for (const [k, v] of Object.entries(vals)) engine.setData?.(k, v);
   updatePanelRecords(timerInfo);
@@ -1484,6 +1779,7 @@ function qaApi(engine) {
       const k = box && cv.width ? box.width / (cv.width / res) : 1;
       return g && box ? { x: box.left + g.x * k, y: box.top + g.y * k, k } : null;
     },
+    quoins: () => ({ got: [...st.quoinGot], all: st.quoins.map((q) => ({ ...q })), bestChain: st.bestChain }),
     trace: (on = true) => { st.trace = on ? [] : null; },
     traced: () => [...(st.trace || [])],
   };
@@ -1561,6 +1857,8 @@ export const climbLabFeature = {
     st.puffs = [];
     st.holdsLayer = null;
     st.anchorsLayer = null;
+    st.quoinLayer = null;
+    st.quoinViews = new Map();
     st.rope = null;
     st.ropeHolder = null;
     st.ropeG = null;
@@ -1584,6 +1882,7 @@ export const climbLabFeature = {
     }
     updateRestStop(engine);
     cameraLook(engine, now);
+    thinWisps(engine);
     updateGauge(engine);
     // #1419: Standing on the ground off the wall refills stamina for free climbers.
     if (c.mode === 'off' && player?.onGround) {
@@ -1606,6 +1905,7 @@ export const climbLabFeature = {
     drawRope(engine);
     drawGear(engine);
     syncWallSprite(engine);
+    tickQuoins(engine, dtMs, now);
     tickPuffs(dtMs);
     publish(engine);
     if (st.trace && st.trace.length < 2000) {
@@ -1621,7 +1921,9 @@ export const climbLabFeature = {
     if (c.mode === 'off') {
       if (t.roped && !c.ropedUp) {
         const has = hasGear(engine);
-        out.push({ id: 'ropeup', label: 'Rope up', sort: 10, enabled: has, tooltip: has ? `Tie in and fix the first anchor (${(t.setupMs / 1000).toFixed(1)} s)` : 'You need a Climbing Rope (the lab panel gives gear)', durationMs: t.setupMs });
+        // In the air it is at once (no time to stand and tie in): ropeUpInAir.
+        const air = airborne(engine);
+        out.push({ id: 'ropeup', label: 'Rope up', sort: 10, enabled: has, tooltip: has ? (air ? 'Tie in right here, in mid-air' : `Tie in and fix the first anchor (${(t.setupMs / 1000).toFixed(1)} s)`) : 'You need a Climbing Rope (the lab panel gives gear)', durationMs: air ? 0 : t.setupMs });
       }
       if (t.roped && c.ropedUp) out.push({ id: 'untie', label: 'Untie', sort: 30, enabled: true, tooltip: 'Take the rope off', durationMs: 0 });
       out.push({ id: 'climb', label: 'Climb', sort: 20, enabled: ready(engine), tooltip: t.roped ? (c.ropedUp ? 'Hold Up or W on the wall to climb and auto-clip anchors' : 'Rope up first') : 'Free climb: no rope, no setup', durationMs: 0 });
@@ -1629,6 +1931,10 @@ export const climbLabFeature = {
       // #1485: already on the wall/rope: omit Climb so players do not click it instead of holding Up/W.
       if (c.mode === 'wall' && onRope(c, t)) {
         out.push({ id: 'rappel', label: 'Rappel', sort: 20, enabled: true, tooltip: 'Drop onto your rope to swing or lower down', durationMs: 0 });
+      }
+      if (c.mode === 'fall' && t.roped && !c.ropedUp) {
+        const has = hasGear(engine);
+        out.push({ id: 'ropeup', label: 'Rope up', sort: 10, enabled: has, tooltip: has ? 'Tie in right here, in mid-air' : 'You need a Climbing Rope (the lab panel gives gear)', durationMs: 0 });
       }
       if (t.roped && c.ropedUp) {
         out.push({ id: 'untie', label: 'Untie', sort: 30, enabled: true, tooltip: 'Untie and return to the base', durationMs: 0 });
