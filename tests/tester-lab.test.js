@@ -57,7 +57,7 @@ import {
   testerLabFeature,
   toggleWallJumpLab,
   unlockEligibleStyles,
-} from '../public/js/features/tester-lab-feature.js?v=ac4943d2';
+} from '../public/js/features/tester-lab-feature.js?v=752b4f6b';
 import { INTERROGATION_FLOOR_Y } from '../public/js/interrogation-room.js?v=f621c3b9';
 import {
   FURNITURE_UPGRADES,

@@ -33,7 +33,7 @@ import {
 const STYLE = `
 .showroom-hud {
   position: absolute;
-  z-index: calc(var(--z-hud, 40) + 16);
+  z-index: calc(var(--z-hud) + 16);
   top: calc(var(--safe-t, 0px) + 48px);
   left: 50%;
   transform: translateX(-50%);
@@ -44,9 +44,9 @@ const STYLE = `
   gap: 4px;
   padding: 5px 10px;
   border-radius: 13px;
-  color: var(--c-slate-96, #f1f5f9);
-  background: color-mix(in srgb, var(--c-navy-20b, #141e2e) 94%, transparent);
-  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.42), inset 0 0 0 1.5px color-mix(in srgb, var(--c-blue-76, #8cb4ff) 34%, transparent);
+  color: var(--c-slate-96);
+  background: color-mix(in srgb, var(--c-navy-20b) 94%, transparent);
+  box-shadow: var(--shadow-3), inset 0 0 0 1.5px color-mix(in srgb, var(--c-blue-76) 34%, transparent);
   font-family: var(--font-ui, "Trebuchet MS", system-ui, sans-serif);
   font-size: var(--fs-sm, 12px);
   pointer-events: auto;
@@ -81,33 +81,33 @@ const STYLE = `
   gap: 7px;
   font-weight: 800;
   font-size: var(--fs-xs, 11.5px);
-  color: var(--c-gold-90, #f7df8b);
+  color: var(--c-gold-90);
   letter-spacing: 0.01em;
 }
 .showroom-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--c-green-82, #7de39c);
-  box-shadow: 0 0 8px var(--c-green-82, #7de39c);
+  background: var(--c-green-82);
+  box-shadow: 0 0 8px var(--c-green-82);
   flex: none;
 }
 .showroom-sep {
   width: 1px;
   height: 18px;
-  background: color-mix(in srgb, var(--c-blue-76, #8cb4ff) 28%, transparent);
+  background: color-mix(in srgb, var(--c-blue-76) 28%, transparent);
   margin: 0 2px;
 }
 .showroom-label {
   font-size: var(--fs-xs, 11px);
   font-weight: 700;
-  color: var(--c-slate-82, #cbd5e1);
+  color: var(--c-slate-82);
   padding: 0 2px;
 }
 .showroom-btn {
-  border: 1px solid color-mix(in srgb, var(--c-blue-81, #9ac0ff) 30%, transparent);
-  background: color-mix(in srgb, var(--c-navy-32, #23334d) 92%, transparent);
-  color: var(--c-slate-96, #f1f5f9);
+  border: 1px solid color-mix(in srgb, var(--c-blue-81) 30%, transparent);
+  background: color-mix(in srgb, var(--c-navy-32) 92%, transparent);
+  color: var(--c-slate-96);
   border-radius: 999px;
   padding: 3px 9px;
   font: inherit;
@@ -118,35 +118,35 @@ const STYLE = `
   white-space: nowrap;
 }
 .showroom-btn:hover {
-  background: color-mix(in srgb, var(--c-navy-37, #2d4263) 96%, transparent);
-  border-color: color-mix(in srgb, var(--c-blue-81, #9ac0ff) 60%, transparent);
+  background: color-mix(in srgb, var(--c-navy-37) 96%, transparent);
+  border-color: color-mix(in srgb, var(--c-blue-81) 60%, transparent);
 }
 .showroom-btn.is-active {
-  background: var(--c-blue-76, #8cb4ff);
-  border-color: var(--c-blue-87, #c2d9ff);
-  color: var(--c-navy-20b, #141e2e);
+  background: var(--c-blue-76);
+  border-color: var(--c-blue-87);
+  color: var(--c-navy-20b);
   font-weight: 800;
 }
 .showroom-btn.is-accent {
-  background: var(--c-gold-83b, #e8c455);
-  border-color: var(--c-gold-90, #f7df8b);
-  color: var(--c-sand-19, #2b210d);
+  background: var(--c-gold-83b);
+  border-color: var(--c-gold-90);
+  color: var(--c-sand-19);
   font-weight: 800;
 }
 .showroom-btn.is-accent:hover {
-  background: var(--c-gold-90, #f7df8b);
+  background: var(--c-gold-90);
 }
 .showroom-btn.is-ghost {
-  background: color-mix(in srgb, var(--c-blue-81, #9ac0ff) 14%, transparent);
-  color: var(--c-slate-93b, #e2e8f0);
+  background: color-mix(in srgb, var(--c-blue-81) 14%, transparent);
+  color: var(--c-slate-93b);
 }
 .showroom-btn.is-danger {
-  background: color-mix(in srgb, var(--c-red-59, #d9534f) 24%, transparent);
-  border-color: color-mix(in srgb, var(--c-red-59, #d9534f) 52%, transparent);
-  color: #ffd7d5;
+  background: color-mix(in srgb, var(--c-red-59) 24%, transparent);
+  border-color: color-mix(in srgb, var(--c-red-59) 52%, transparent);
+  color: var(--c-red-90);
 }
 .showroom-btn.is-danger:hover {
-  background: color-mix(in srgb, var(--c-red-59, #d9534f) 38%, transparent);
+  background: color-mix(in srgb, var(--c-red-59) 38%, transparent);
 }
 `;
 

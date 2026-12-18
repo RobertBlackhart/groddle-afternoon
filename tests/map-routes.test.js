@@ -30,7 +30,7 @@ import {
   ROUTE_STOPS_SHOWN,
   signpostToward,
 } from '../public/js/map-routes.js?v=0f7de14c';
-import { mapRoutesFeature, hopInReach, DOOR_REACH_Y } from '../public/js/features/map-routes-feature.js?v=4d864684';
+import { mapRoutesFeature, hopInReach, DOOR_REACH_Y } from '../public/js/features/map-routes-feature.js?v=b491aab9';
 import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=96752f76';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=86cb212d';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';

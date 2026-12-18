@@ -1317,7 +1317,7 @@ function ensureStyle() {
 .route-gps-text:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .route-gps-words{min-width:0;display:block}
 .route-gps-to{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--c-green-43)}
-.route-gps-stop{display:inline-block;margin-bottom:1px;padding:0 var(--sp-3);border-radius:var(--radius-pill);background:var(--c-yellow-91, #fff3b0);color:var(--c-umber-36, #4a3500);font:800 var(--fs-2xs)/1.4 var(--font-ui);letter-spacing:.02em}
+.route-gps-stop{display:inline-block;margin-bottom:1px;padding:0 var(--sp-3);border-radius:var(--radius-pill);background:var(--c-yellow-91);color:var(--c-umber-36);font:800 var(--fs-2xs)/1.4 var(--font-ui);letter-spacing:.02em}
 .route-gps-stop[hidden]{display:none}
 .route-gps-next{display:block;font-weight:400;font-size:var(--fs-sm);color:var(--c-sand-44);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .route-gps-next.off{font-style:italic}
@@ -1365,7 +1365,7 @@ function ensureStyle() {
 .route-gps-qrow.is-current{background:color-mix(in srgb, ${ROUTE_COLOR_CSS} 38%, transparent);font-weight:800}
 .route-gps-qrow.is-done{opacity:.6;text-decoration:line-through}
 .route-gps-qnum{flex:none;width:18px;height:18px;display:grid;place-items:center;border-radius:var(--radius-round);background:var(--surface-sunken);font:800 var(--fs-2xs)/1 var(--font-ui);color:var(--text)}
-.route-gps-qrow.is-current .route-gps-qnum{background:${MAP_ROUTE_CSS};color:#fff}
+.route-gps-qrow.is-current .route-gps-qnum{background:${MAP_ROUTE_CSS};color:var(--c-white)}
 .route-gps-qname{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .route-gps-qbtns{flex:none;display:inline-flex;gap:2px}
 .route-gps-qbtns button{border:1px solid var(--border);border-radius:var(--radius-xs);background:var(--surface-bright);color:var(--text);font:700 var(--fs-xs)/1 var(--font-ui);padding:2px 4px;cursor:pointer}
@@ -1401,7 +1401,7 @@ function ensureStyle() {
 .map-rp-row.is-current{border-color:${MAP_ROUTE_CSS};background:color-mix(in srgb, ${ROUTE_COLOR_CSS} 28%, var(--surface-bright))}
 .map-rp-row.is-done{opacity:.65}
 .map-rp-badge{flex:none;width:20px;height:20px;display:grid;place-items:center;border-radius:var(--radius-round);background:var(--surface-sunken);font:800 var(--fs-xs)/1 var(--font-ui);color:var(--text)}
-.map-rp-row.is-current .map-rp-badge{background:${MAP_ROUTE_CSS};color:#fff}
+.map-rp-row.is-current .map-rp-badge{background:${MAP_ROUTE_CSS};color:var(--c-white)}
 .map-rp-info{flex:1;min-width:0}
 .map-rp-title{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .map-rp-sub{display:block;font-size:var(--fs-xs);color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1410,9 +1410,9 @@ function ensureStyle() {
 .map-rp-form{display:flex;gap:var(--sp-2);align-items:center}
 .map-rp-form input{flex:1;min-width:0;padding:4px 8px;border:1px solid var(--border-strong);border-radius:var(--radius-md);background:var(--surface-bright);color:var(--text);font:600 var(--fs-sm)/1.2 var(--font-ui)}
 .map-rp-empty{margin:0;color:var(--text-muted);font-size:var(--fs-xs)}
-.map-route-wp-circle{fill:#fffdf5;stroke:${MAP_ROUTE_CSS};stroke-width:2.5;pointer-events:none}
-.map-route-wp-circle.is-done{fill:#e8ece6;stroke:#7b8a78}
-.map-route-wp-text{fill:#4a2408;font:800 11px/1 var(--font-ui, sans-serif);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.map-route-wp-circle{fill:var(--c-cream-99);stroke:${MAP_ROUTE_CSS};stroke-width:2.5;pointer-events:none}
+.map-route-wp-circle.is-done{fill:var(--c-sage-93);stroke:var(--c-sage-58)}
+.map-route-wp-text{fill:var(--c-brown-31);font:800 var(--fs-xs)/1 var(--font-ui, sans-serif);text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .map-route-rooms{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-3);align-items:center;padding-top:var(--sp-2);border-top:1px dashed var(--c-gold-84)}
 .map-route-rooms-head{font-weight:700;color:var(--c-sand-44);margin-right:var(--sp-1)}
 .map-route-rooms button{font-weight:400}

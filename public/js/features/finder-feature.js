@@ -192,7 +192,7 @@ const STYLE = `
 .rf-harvest-badge.is-done { background: var(--surface-lilac); color: var(--c-mauve-49); }
 .rf-stop-badge {
   display: inline-flex; align-items: center; margin-left: 5px;
-  padding: 1px 6px; border-radius: 999px; background: #fff3b0; color: #4a3500;
+  padding: 1px 6px; border-radius: 999px; background: var(--c-yellow-91); color: var(--c-umber-36);
   font-size: var(--fs-2xs); font-weight: 900; vertical-align: middle;
 }
 .rf-row.is-harvested { opacity: 0.72; }

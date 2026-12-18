@@ -42,7 +42,7 @@ import {
   leaveTesterLab,
   returnFromWeirdRoom,
   testerLabFeature,
-} from '../public/js/features/tester-lab-feature.js?v=ac4943d2';
+} from '../public/js/features/tester-lab-feature.js?v=752b4f6b';
 import { INTERROGATION_FALLBACK } from '../public/js/interrogation-room.js?v=f621c3b9';
 import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=9fce5e6e';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
