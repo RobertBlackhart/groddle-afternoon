@@ -21,10 +21,10 @@ import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.j
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { HALL_FURNITURE_DECOR } from '../public/js/group-hall-furniture.js?v=b729949d';
 import { setHallDemo } from '../public/js/hall-demo.js?v=b6e71740';
-import { SEAT_CLASSES, hasSeat, seatCommand, seatFor, seatTaken, seatVerbs } from '../public/js/sit-lie.js?v=d70fe41e';
-import { groupHallSocialFeature as F, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=5016efc0';
+import { SEAT_CLASSES, hasSeat, seatCommand, seatFor, seatTaken, seatVerbs } from '../public/js/sit-lie.js?v=e384ddfa';
+import { groupHallSocialFeature as F, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=45960b12';
 import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=a08e637f';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=b8ba1847';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=4fc14b46';
 
 const wait = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 const JOB = '692';
@@ -245,7 +245,8 @@ describe('hallseats: on a bench in front of the walk line you sit on it, not beh
     e.player.zIndex = 50; // game.js makePlayer
     const front = e.entityLayer.children.find((c) => c.label === 'home-furniture-front');
     seatsFeature.runVerb(seatOf(e, 'furniture_chair'), 'seat_sit', e);
-    assert.equal(e.player.zIndex, 50, 'a chair by the wall: as ever');
+    // #1542: seated on a piece by the wall, under the players standing in front of it (remoteAvatarZ 49 up).
+    assert.ok(e.player.zIndex < 49, `a chair by the wall: under the standing players (${e.player.zIndex})`);
     e.standPlayer('walk');
     seatsFeature.runVerb(seatOf(e, BENCH), 'seat_sit', e);
     assert.ok(e.player.zIndex > front.zIndex, `over the front furniture (${e.player.zIndex} > ${front.zIndex})`);

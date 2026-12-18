@@ -346,6 +346,43 @@ export function seatTaken(classTsid, verb, otherPoses = []) {
 }
 
 /**
+ * #1542: the piece a seat key names, the same for everyone in the room. In a home the owner's key is
+ * "h:<id>" and a visitor's "v:<owner>:<id>" (features/seats-feature.js), the one piece; other keys
+ * (a subway bench "s:", a hall piece "g:", a street seat "d:") are the same for all. '' for the ground,
+ * the /code laptop sit and anything else that is no piece.
+ */
+export function seatPieceOf(key) {
+  const k = String(key || '');
+  if (!k || k === GROUND_SEAT_ID || k === 'code') return '';
+  const home = /^(?:h|v:[^:]+):([^:]+)$/.exec(k);
+  return home ? `home:${home[1]}` : k;
+}
+
+/** #1542: true when two seat keys name the same piece (the owner's "h:3" and a visitor's "v:7:3"). */
+export function sameSeatPiece(a, b) {
+  const pa = seatPieceOf(a);
+  return Boolean(pa) && pa === seatPieceOf(b);
+}
+
+/**
+ * #1542 (ours: Glitch had no seats; its own avatar drew over every other, YOUR_AVATAR, and the others by
+ * arrival): the zIndex of a Glitch seated, lying or napping on a piece. A piece's seat line stands behind
+ * the floor, so its sitters draw under every standing Glitch (the others 49 up, realtime-feature
+ * remoteAvatarZ; yours 50), yours over theirs; on a piece drawn over the avatars (the front plat, zIndex
+ * 90) they draw just over it (yours 91, as seats-feature lifts it, theirs just under). Sitting on the
+ * ground (or no pose) keeps `base`, the standing order. base: the avatar's own standing zIndex.
+ */
+export const SEATED_Z = Object.freeze({ mine: 48.95, theirs: 48.5, frontMine: 91, frontTheirs: 90.5 });
+export function seatedAvatarZ({ base = 50, mine = false, pose = '', front = false } = {}) {
+  const b = Number(base) || 0;
+  if (!pose || pose === GROUND_POSE || !(sittingPose(pose) || lyingPose(pose) || /^doze_/.test(String(pose)))) return b;
+  if (mine) return front ? SEATED_Z.frontMine : SEATED_Z.mine;
+  // Theirs keep their arrival order among themselves (49 + n/10000: a tenth of it, under yours).
+  const order = Math.max(0, Math.min(0.9, b - 49)) / 10;
+  return (front ? SEATED_Z.frontTheirs : SEATED_Z.theirs) + order;
+}
+
+/**
  * What /sit, /lie, /nap or /stand does (pure). ctx:
  *   seated: the seat you are in ({ id, pose }) or null
  *   body: game.js engine.seatBody (groundSitBlock)

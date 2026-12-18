@@ -26,9 +26,9 @@ import { HALL_FURNITURE_DECOR } from '../public/js/group-hall-furniture.js?v=b72
 import { hallRoomDecor, hallRoomTsid } from '../public/js/group-hall-social.js?v=390967df';
 import { createHomeDecorState, furnitureDepthFront, furniturePlatforms, hasDynamicFurnitureDepth, moveFurniture, placeFurniture, restY } from '../public/js/home-decor.js?v=aa8bda76';
 import { applyUpgrade } from '../public/js/furniture-upgrades.js?v=db7c8776';
-import { isTableClass, seatFor, tableInFrontOfSeat, tablesInFrontOfSeat } from '../public/js/sit-lie.js?v=d70fe41e';
-import { hallRoomScene } from '../public/js/features/homes-feature.js?v=42e1002d';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=b8ba1847';
+import { isTableClass, seatFor, tableInFrontOfSeat, tablesInFrontOfSeat } from '../public/js/sit-lie.js?v=e384ddfa';
+import { hallRoomScene } from '../public/js/features/homes-feature.js?v=8e4d6621';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=4fc14b46';
 
 describe('#1377 pure: table-in-front-of-seat detection (js/sit-lie.js)', () => {
   it('recognizes Hall Table, Reading Table, and standard floor tables (not tabletop items)', () => {
@@ -195,12 +195,13 @@ describe('#1377 end-to-end: sitting on a bench behind a table layers the table i
     assert.equal(viewOf(table.id).parent, back);
     assert.equal(viewOf(lamp.id).parent, back);
 
-    // Sit on bench: player stays at zIndex 50; table & lamp move into front (zIndex 90 > 50)!
+    // Sit on bench: table & lamp move into front (zIndex 90, over the seated player)!
     const benchTarget = engine.targets.find((t) => t.classId === 'home_seat' && t.state.itemClass === 'hall_furniture_bench');
     assert.ok(benchTarget);
     seatsFeature.runVerb(benchTarget, 'seat_sit', engine);
 
-    assert.equal(engine.player.zIndex, 50);
+    // #1542: seated on a piece, under the standing players (remoteAvatarZ 49 up), still over the back furniture.
+    assert.ok(engine.player.zIndex < 49);
     assert.equal(viewOf(bench.id).parent, back, 'bench stays behind avatar');
     assert.equal(viewOf(table.id).parent, front, 'table moves in front of seated avatar');
     assert.equal(viewOf(lamp.id).parent, front, 'tabletop lamp rides in front with table');

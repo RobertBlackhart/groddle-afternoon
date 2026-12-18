@@ -76,9 +76,9 @@ import { pieceLabel } from '../furniture-upgrades.js?v=db7c8776';
 import { possessive, readVisitScene } from '../neighbours-mp.js?v=58325755';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=81cf01a3';
-import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, poseFor, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, sittingPose, tablesInFrontOfSeat } from '../sit-lie.js?v=d70fe41e';
+import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat } from '../sit-lie.js?v=e384ddfa';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=ac225e19';
-import { homesFeature } from './homes-feature.js?v=42e1002d';
+import { homesFeature } from './homes-feature.js?v=8e4d6621';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
 import { CAR_BOUNDS, CAR_FLOOR, SUBWAY_LINE, carBenches, isCarTsid } from '../subway.js?v=132d381e';
 import { DECO_SEATS, streetDecoSeats } from '../deco-seats.js?v=e0c4b37e';
@@ -274,8 +274,8 @@ function verbsFor(target, engine) {
     const here = mine && mine.id === e.key && mine.pose === at?.pose;
     // Lane sitflip: sitting here, Sit stays open and turns you round.
     const turn = here && sittingPose(mine.pose);
-    // Lane decoseats: a street seat holds one (js/sit-lie.js seatTaken), as /sit has it.
-    const taken = e.deco && !(mine && mine.id === e.key) && seatTaken(e.row.classTsid, v.verb, others);
+    // Lane decoseats, #1542: a piece holds who js/sit-lie.js seatTaken says (one on a bed or a chair), as /sit has it.
+    const taken = !(mine && mine.id === e.key) && seatTaken(e.row.classTsid, v.verb, others);
     return {
       id: v.id,
       label: v.label,
@@ -310,9 +310,9 @@ function runVerb(target, verbId, engine, { fromCommand = false } = {}) {
     turnSeated(engine);
     return true;
   }
-  // Lane decoseats: someone else on a street seat already.
+  // Lane decoseats, #1542: someone else on it already (a bed: two liers drew one over the other).
   const v = SEAT_VERBS.find((row) => row.id === verbId);
-  if (e.deco && !(mine && mine.id === e.key) && v && seatTaken(e.row.classTsid, v.verb, posesOn(e.key))) {
+  if (!(mine && mine.id === e.key) && v && seatTaken(e.row.classTsid, v.verb, posesOn(e.key))) {
     engine.toast?.(SIT_LIE_TEXT.taken, 2400);
     return true;
   }
@@ -329,7 +329,7 @@ function runVerb(target, verbId, engine, { fromCommand = false } = {}) {
     sitting = null;
     return true;
   }
-  liftOverFront(engine, e.row);
+  syncMyZ(engine);
   syncSeatedTables(engine);
   if (!tipShown) {
     tipShown = true;
@@ -343,20 +343,79 @@ function runVerb(target, verbId, engine, { fromCommand = false } = {}) {
 /**
  * Lane hallseats: a piece on the front plat draws over the avatars (home-decor.js furnitureDrawsInFront,
  * homes-feature's front holder, zIndex 90), so you sat behind a front bench or sofa, not on it. While
- * you sit on one your Glitch draws just over it; back to its own depth when you get up.
+ * you sit on one your Glitch draws just over it.
+ *
+ * #1542: on any other piece your Glitch draws under the players standing on the floor in front of it
+ * (your own avatar draws at 50, over every other player; js/sit-lie.js seatedAvatarZ). Back to its own
+ * depth when you get up, or sit on the ground (the ground is where you stand).
  */
-const OVER_FRONT_Z = 91;
 let liftedFrom = null;
-function liftOverFront(engine, row) {
-  const p = engine.player;
-  if (!p || !furnitureDrawsInFront(row)) return;
-  if (liftedFrom == null) liftedFrom = p.zIndex;
-  p.zIndex = OVER_FRONT_Z;
+let liftedTo = null;
+function syncMyZ(engine) {
+  const p = engine?.player;
+  const s = engine?.playerSeat?.();
+  if (!p || p.destroyed || !s || !sitting || s.id !== sitting.key) {
+    dropMyZ(engine);
+    return;
+  }
+  // Someone else set its depth meanwhile: that is its standing depth now.
+  if (liftedFrom == null || p.zIndex !== liftedTo) liftedFrom = p.zIndex;
+  const z = seatedAvatarZ({ base: liftedFrom, mine: true, pose: s.pose, front: furnitureDrawsInFront(sitting.row) });
+  if (z === liftedFrom) {
+    dropMyZ(engine);
+    return;
+  }
+  p.zIndex = z;
+  liftedTo = z;
 }
-function dropFromFront(engine) {
+function dropMyZ(engine) {
   if (liftedFrom == null) return;
-  if (engine?.player && !engine.player.destroyed && engine.player.zIndex === OVER_FRONT_Z) engine.player.zIndex = liftedFrom;
+  const p = engine?.player;
+  if (p && !p.destroyed && p.zIndex === liftedTo) p.zIndex = liftedFrom;
   liftedFrom = null;
+  liftedTo = null;
+}
+
+/**
+ * #1542: another player seated or lying on a piece here draws as yours does (js/sit-lie.js
+ * seatedAvatarZ): under the standing players, over a front piece; back to their arrival order
+ * (realtime-feature remoteAvatarZ) when they get up or leave. id -> { root, base, to }.
+ */
+const liftedRemotes = new Map();
+function dropRemoteZ(l) {
+  if (l?.root && !l.root.destroyed && l.root.zIndex === l.to) l.root.zIndex = l.base;
+}
+function syncRemoteZ(engine) {
+  const want = new Map();
+  if (mp(engine)) {
+    for (const [id, r] of remoteSeats) {
+      const e = [...drawn.values()].find((d) => sameSeatPiece(d.key, r.f));
+      const root = e ? engine.query?.('remoteAvatar', id) : null;
+      if (root && !root.destroyed) want.set(id, { root, pose: r.pose, front: furnitureDrawsInFront(e.row) });
+    }
+  }
+  for (const [id, l] of [...liftedRemotes]) {
+    if (want.get(id)?.root === l.root) continue;
+    dropRemoteZ(l);
+    liftedRemotes.delete(id);
+  }
+  for (const [id, w] of want) {
+    const l = liftedRemotes.get(id) || { root: w.root, base: w.root.zIndex, to: null };
+    if (l.to != null && w.root.zIndex !== l.to) l.base = w.root.zIndex;
+    const z = seatedAvatarZ({ base: l.base, pose: w.pose, front: w.front });
+    if (z === l.base) {
+      dropRemoteZ(l);
+      liftedRemotes.delete(id);
+      continue;
+    }
+    w.root.zIndex = z;
+    l.to = z;
+    liftedRemotes.set(id, l);
+  }
+}
+function dropAllRemoteZ() {
+  for (const l of liftedRemotes.values()) dropRemoteZ(l);
+  liftedRemotes.clear();
 }
 
 /**
@@ -635,9 +694,9 @@ function restEnergy(engine, s, dtMs, now) {
 
 // ~~ Chat commands and the ground ~~
 
-/** Other players' poses on a piece here (remoteSeats). */
+/** Other players' poses on a piece here (remoteSeats; #1542: the owner's "h:<id>" is a visitor's "v:<owner>:<id>"). */
 function posesOn(key) {
-  return [...remoteSeats.values()].filter((r) => r.f === key).map((r) => r.pose);
+  return [...remoteSeats.values()].filter((r) => sameSeatPiece(r.f, key)).map((r) => r.pose);
 }
 
 /** The seat pieces here as js/sit-lie.js seatCommand reads them. */
@@ -918,7 +977,8 @@ export const seatsFeature = {
         engine.standPlayer?.('moved');
       }
     } else if (!s) sitting = null;
-    if (!sitting) dropFromFront(engine);
+    syncMyZ(engine);
+    syncRemoteZ(engine);
     syncSeatedTables(engine);
     syncSeatCopies(engine);
     // The nap: a little mood back, only napping on a bed.
@@ -942,7 +1002,7 @@ export const seatsFeature = {
   /** game.js: you sat, changed pose or got up. */
   seatChanged(info, engine) {
     if (!info?.active && info?.how) engine.setData?.('napMood', String(nap.got));
-    if (!info?.active) dropFromFront(engine);
+    syncMyZ(engine);
     syncSeatedTables(engine);
     syncSeatCopies(engine);
     sendSeat(engine);
@@ -950,7 +1010,8 @@ export const seatsFeature = {
   },
 
   onStreetClear(engine) {
-    dropFromFront(engine);
+    dropMyZ(engine);
+    dropAllRemoteZ();
     dropLiftedTables();
     clearSeatCopies();
     clearDrawn(engine);
