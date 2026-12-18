@@ -25,9 +25,9 @@ import { stylesSection } from '../tools/catalog/styles.mjs';
 import { GUIDES } from '../tools/encyclopedia/guides.mjs';
 
 import { TESTER_LAB_KEEPSAKE_META } from '../public/js/tester-lab.js?v=e2f23da3';
-import '../public/js/features/tester-lab-feature.js?v=752b4f6b';
+import '../public/js/features/tester-lab-feature.js?v=8580c301';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=2f6c65d7';
-import { itemInfoCard } from '../public/js/item-info.js?v=6c2861f1';
+import { itemInfoCard } from '../public/js/item-info.js?v=ecb1a004';
 
 import {
   STREAKED_HAIR_PALETTE,
@@ -58,7 +58,7 @@ import {
   normalizeEventDecor,
   validateEventPlan,
 } from '../public/js/host-event.js?v=c491ead8';
-import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=4a7d71f2';
+import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=abea2338';
 import { page } from './social-fake-dom.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

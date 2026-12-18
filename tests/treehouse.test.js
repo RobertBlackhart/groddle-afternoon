@@ -76,10 +76,10 @@ const {
   setTreehouseGround,
 } = await import('../public/js/treehouse.js?v=75e83d82');
 const { HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=2b1db9f5');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=e14fe01d');
-const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=8e4d6621');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=a1de579f');
+const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=e407013a');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=bb256f6a');
-const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=aa8bda76');
+const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=e0240fea');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=4d1e9a2f');
 const { groundYAt } = await import('../public/js/quarter.js?v=5a352176');
 

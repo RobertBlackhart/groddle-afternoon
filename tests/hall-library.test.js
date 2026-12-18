@@ -31,8 +31,8 @@ import { mergeHalls } from '../public/js/street-jobs-mp.js?v=03149632';
 import { jobStatus, normalizeStreetJobState } from '../public/js/street-jobs.js?v=3090cdcf';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { joinableStreet } from '../public/js/shared-street.js?v=52b196ba';
-import { HALL_BOOK_PLACES, libraryRows } from '../public/js/group-hall-books.js?v=323c67aa';
-import { bindBook } from '../public/js/books.js?v=1bc884f0';
+import { HALL_BOOK_PLACES, libraryRows } from '../public/js/group-hall-books.js?v=9a19668b';
+import { bindBook } from '../public/js/books.js?v=03dbb440';
 import { addItem } from '../public/js/inventory.js?v=2f6c65d7';
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=bf96d2f1';
 import {
@@ -58,13 +58,13 @@ import {
   librarySkyAt,
   libraryTsid,
   mayNameBays,
-} from '../public/js/group-hall-library.js?v=9b8717fe';
+} from '../public/js/group-hall-library.js?v=48734e33';
 import { LIBRARY_FURNITURE_CLASSES, LIBRARY_KIT, hallFurnitureItem } from '../public/js/group-hall-furniture.js?v=b729949d';
-import { listTextures, setHomeTexture } from '../public/js/home-decor.js?v=aa8bda76';
+import { listTextures, setHomeTexture } from '../public/js/home-decor.js?v=e0240fea';
 import { hallPieceUrl, hallSwatchUrl, isHallPiece } from '../public/js/group-hall-style.js?v=d0fdbcb9';
-import { demoAccount, giveBook, hallBooksFeature, packBooks } from '../public/js/features/hall-books-feature.js?v=b9faed47';
-import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=2c838678';
-import { groupHallSocialFeature as S } from '../public/js/features/group-hall-social-feature.js?v=45960b12';
+import { demoAccount, giveBook, hallBooksFeature, packBooks } from '../public/js/features/hall-books-feature.js?v=fe4c7e36';
+import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=3204b218';
+import { groupHallSocialFeature as S } from '../public/js/features/group-hall-social-feature.js?v=2afa0552';
 
 setHallFeatures(true);
 // The drawing code makes its textures through the page's Pixi (js/textures.js).

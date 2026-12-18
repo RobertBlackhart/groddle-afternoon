@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { layoutPack, saleBags } from '../public/js/pack-slots.js?v=47306c63';
+import { layoutPack, saleBags } from '../public/js/pack-slots.js?v=d2caba15';
 import { VENDOR_BAG_HOLDS, createVendorSellQuote, vendorSell } from '../public/js/vendor.js?v=932286ac';
 
 const root = join(import.meta.dirname, '..');

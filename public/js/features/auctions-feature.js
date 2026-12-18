@@ -53,12 +53,12 @@ import { priceText } from '../price.js?v=35cd2331';
 import { ITEM_CATALOG, addItem, countItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=2f6c65d7';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=3d5b8aa9';
 import { TOOL_CONDITION_CATALOG, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=bf96d2f1';
-import { createMinnAccount } from '../minn-account.js?v=d4646b1d';
+import { createMinnAccount } from '../minn-account.js?v=a3a00ab2';
 import { saveStore, savedThrough } from '../save-store.js?v=a4851e66';
 import { createItemPicker } from '../ui/item-picker.js?v=332f48b8';
 import { countStart } from '../ui/count-chooser.js?v=b8570511';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=0656ec89';
+import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=41f606a6';
 import {
   AUCTION_TEXT as T,
   DEFAULT_RULES,
@@ -90,7 +90,7 @@ import {
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=0a640a4f';
 import { openReportView } from '../note-view.js?v=f3050ee1';
-import { readNoteWords } from './street-furniture-feature.js?v=5c1a9f0a';
+import { readNoteWords } from './street-furniture-feature.js?v=1e34427c';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=2e92b059';
 
 export const AUCTIONS_FEATURE_ID = 'auctions';

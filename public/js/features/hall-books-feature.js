@@ -33,19 +33,19 @@ import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { copyForVerb, copyTags, setCopyTag, takeToolCopy, canUseTool, useToolCondition } from '../tools.js?v=bf96d2f1';
 import { NOTE_CLASS, noteContent, PAPER_CLASS, PENMANSHIP_SKILL, QUILL_CLASS } from '../street-furniture.js?v=9cba582c';
-import { carriedNoteList, takeCarriedNote, giveCarriedNote } from './street-furniture-feature.js?v=5c1a9f0a';
-import { BOOK_ART, BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, bindBook, bookFromSite, bookReportable, cleanBookWords, noteHasWords, readerLeaves, shelvePayload, BOOK_COVER_LABELS, bookCover, bookIcon, copyBook, copyBookVerb, notesFromBook, unbindBookVerb, bookLock, editBookPage, lockMarkText, lockVerb, lockedOut, pageEditVerb } from '../books.js?v=1bc884f0';
-import { BOOKCASE_ART, BOOKCASE_CLASS, CHARTER_ART, CHARTER_CLASS, charterPlateStyle, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, SHELF_BOOK_W, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../group-hall-books.js?v=323c67aa';
-import { bookReaderAt, closeBookView, openBindView, openBookPicker, openBookReader, openBookReport, openBookcaseView, openCharterView, openCoverView } from '../book-view.js?v=a935c92b';
-import { createMinnAccount } from '../minn-account.js?v=d4646b1d';
+import { carriedNoteList, takeCarriedNote, giveCarriedNote } from './street-furniture-feature.js?v=1e34427c';
+import { BOOK_ART, BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, bindBook, bookFromSite, bookReportable, cleanBookWords, noteHasWords, readerLeaves, shelvePayload, BOOK_COVER_LABELS, bookCover, bookIcon, copyBook, copyBookVerb, notesFromBook, unbindBookVerb, bookLock, editBookPage, lockMarkText, lockVerb, lockedOut, pageEditVerb } from '../books.js?v=03dbb440';
+import { BOOKCASE_ART, BOOKCASE_CLASS, CHARTER_ART, CHARTER_CLASS, charterPlateStyle, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, SHELF_BOOK_W, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../group-hall-books.js?v=9a19668b';
+import { bookReaderAt, closeBookView, openBindView, openBookPicker, openBookReader, openBookReport, openBookcaseView, openCharterView, openCoverView } from '../book-view.js?v=b815621d';
+import { createMinnAccount } from '../minn-account.js?v=a3a00ab2';
 import { textureFromUrl } from '../textures.js?v=df50f621';
 import { floorYAt } from '../group-hall-lot.js?v=69600f67';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
-import { BOOK_TRAVEL_RETRY_MS, bookAwaitsWords, bookNeedsKey, bookOp, findCopy, nextBookTask, publishBody, wordsFromRecord } from '../book-travel.js?v=6f00e077';
+import { BOOK_TRAVEL_RETRY_MS, bookAwaitsWords, bookNeedsKey, bookOp, findCopy, nextBookTask, publishBody, wordsFromRecord } from '../book-travel.js?v=f681ff1b';
 import { BOOK_WAIT, setBookWait } from '../kept-with-you.js?v=62cbfd95';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoLevel } from '../hall-demo.js?v=b6e71740';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoLevel } from '../hall-demo.js?v=f8244caf';
 import { hallOwnerOf } from '../group-hall-street.js?v=22ed396c';
 
 export const HALL_BOOKS_FEATURE_ID = 'hall-books';
@@ -68,7 +68,7 @@ const mp = (engine) => engine?.mode === 'multiplayer';
 
 /** Your id online (0 solo). */
 function myId(engine) {
-  // QA (solo, a made-up account in this page): that account's own id, so its Book's lock reads as yours.
+  // QA (solo, a pretend account in this page): that account's own id, so its Book's lock reads as yours.
   if (!mp(engine) && demo?.me?.id) return Number(demo.me.id) || 0;
   const c = mp(engine) ? engine.query?.('realtimeClient') : null;
   return Number(c?.me?.id || globalThis.GRODDLE_MP_BOOT?.player?.id) || 0;
@@ -970,7 +970,7 @@ export function demoAccount({ groupName = 'Zz Historical Society', me = { id: 1,
       books.splice(at, 1);
       return { status: 'ended' };
     },
-    /** QA (#1545): another of its made-up players bound this Book (its pages stay their writers'), and their lock. */
+    /** QA (#1545): another of its pretend players bound this Book (its pages stay their writers'), and their lock. */
     _rebind(k, id) {
       const b = books.find((x) => x.key === k);
       if (!b || !people[id]) return null;
@@ -1046,7 +1046,7 @@ function demoStart(engine) {
  * &bookcraftautoplay=bind|read|copy|unbind|cover then does that step on the first Book (bind: opens
  * the Bind window). Canvas data hallBooksLast says what was done.
  * #1545: bookcraftautoplay=edit binds the two notes of yours and opens the first page's Edit in place;
- * bookcraftdemo=locked binds them, keeps them at a made-up site (this page's demoAccount) and locks the
+ * bookcraftdemo=locked binds them, keeps them at a pretend site (this page's demoAccount) and locks the
  * Book as its binder (its cover, with the lock mark and Unlock); bookcraftdemo=lockedby gives the Book
  * as another player bound and locked it (its first page: the lock mark naming them, Edit off).
  */
@@ -1102,7 +1102,7 @@ function editDemo(engine) {
   }, 200);
 }
 
-/** QA (#1545): a Book a made-up site keeps, locked by you (locked) or by another player (lockedby), read on its cover. */
+/** QA (#1545): a Book a pretend site keeps, locked by you (locked) or by another player (lockedby), read on its cover. */
 async function lockDemo(engine, mode) {
   demo = demoAccount();
   const mine = bindableNotes(engine).filter((n) => n.lastEditor === 'player');

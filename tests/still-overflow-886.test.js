@@ -14,10 +14,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { addItem } from '../public/js/inventory.js?v=2f6c65d7';
-import { PACK_COPY } from '../public/js/pack-slots.js?v=47306c63';
+import { PACK_COPY } from '../public/js/pack-slots.js?v=d2caba15';
 import { STILL, createStillState, distillInStill, collectHooch } from '../public/js/machines.js?v=a0bc2a01';
 import { ensureMakingItems, setMakingItemMeta } from '../public/js/making.js?v=de9968bf';
-import { bagsFeature, ROCK_NOTICE_MS } from '../public/js/features/bags-feature.js?v=55db23f9';
+import { bagsFeature, ROCK_NOTICE_MS } from '../public/js/features/bags-feature.js?v=950a6ea2';
 
 const root = join(import.meta.dirname, '..');
 setMakingItemMeta(JSON.parse(readFileSync(join(root, 'public/assets/content/making-items.json'), 'utf8')));

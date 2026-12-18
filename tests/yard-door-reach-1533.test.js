@@ -30,10 +30,10 @@ import {
   placementSpan,
   stackSurfaceAt,
   restLines,
-} from '../public/js/home-decor.js';
-import { addFloor, createFloorsState, DOOR_CLASS } from '../public/js/home-floors.js';
-import { roomPieces } from '../public/js/home-wallpaper.js';
-import { overYard } from '../public/js/home-campfire.js';
+} from '../public/js/home-decor.js?v=e0240fea';
+import { addFloor, createFloorsState, DOOR_CLASS } from '../public/js/home-floors.js?v=a84c8b37';
+import { roomPieces } from '../public/js/home-wallpaper.js?v=6b81d39a';
+import { overYard } from '../public/js/home-campfire.js?v=b862b70d';
 
 const GLITCH = join(homedir(), 'Documents/glitch-audit');
 const read = (f) => (existsSync(join(GLITCH, f)) ? readFileSync(join(GLITCH, f), 'utf8') : null);

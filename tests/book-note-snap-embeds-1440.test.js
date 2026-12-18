@@ -30,8 +30,8 @@ import {
   snapHostsFor,
 } from '../public/js/snap-links.js?v=413ce5e8';
 import { closeNoteView, noteViewOpen, openNoteView } from '../public/js/note-view.js?v=f3050ee1';
-import { openBindView, openBookReader } from '../public/js/book-view.js?v=a935c92b';
-import { BOOK_TEXT, bindBook, readerLeaves } from '../public/js/books.js?v=1bc884f0';
+import { openBindView, openBookReader } from '../public/js/book-view.js?v=b815621d';
+import { BOOK_TEXT, bindBook, readerLeaves } from '../public/js/books.js?v=03dbb440';
 import { clickChatSnap, openChatSnap } from '../public/js/features/chat-snaps-feature.js?v=24a87818';
 import { chatSnapGallery, chatSnapViewer } from '../public/js/ui/chat-snap-viewer.js?v=e8ccb48a';
 import { FakeEl, page } from './social-fake-dom.js';

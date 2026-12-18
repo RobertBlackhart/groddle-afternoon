@@ -27,17 +27,17 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { dametimeParts } from '../game-day.js?v=81cf01a3';
 import { markHomeLight } from '../home-night.js?v=021180d8';
 import { starField } from '../sky-clock.js?v=f3bea57b';
-import { HALL_BOOK_PLACES, HALL_BOOKS_TEXT, hallBooksJob, libraryRows } from '../group-hall-books.js?v=323c67aa';
-import { bookCover, bookFromSite, bookIcon, shelvePayload } from '../books.js?v=1bc884f0';
-import { closeBookView, openBookPicker, openBookcaseView } from '../book-view.js?v=a935c92b';
+import { HALL_BOOK_PLACES, HALL_BOOKS_TEXT, hallBooksJob, libraryRows } from '../group-hall-books.js?v=9a19668b';
+import { bookCover, bookFromSite, bookIcon, shelvePayload } from '../books.js?v=03dbb440';
+import { closeBookView, openBookPicker, openBookcaseView } from '../book-view.js?v=b815621d';
 import { mountNoteView } from '../note-view.js?v=f3050ee1';
 import {
   CARD_CATALOG_TEXT,
   buildCardCatalogIndex,
   cardCatalogEnabled,
   searchCardCatalog,
-} from '../library-card-catalog.js?v=a5524280';
-import { hallLive } from '../hall-demo.js?v=b6e71740';
+} from '../library-card-catalog.js?v=85956662';
+import { hallLive } from '../hall-demo.js?v=f8244caf';
 import { hallOwnerOf } from '../group-hall-street.js?v=22ed396c';
 import {
   LIBRARY_BAY_CAPACITY,
@@ -60,8 +60,8 @@ import {
   librarySkyAt,
   mayNameBays,
   shelfBookUrl,
-} from '../group-hall-library.js?v=9b8717fe';
-import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=b9faed47';
+} from '../group-hall-library.js?v=48734e33';
+import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=fe4c7e36';
 
 export const HALL_LIBRARY_FEATURE_ID = 'hall-library';
 const CLASS_ANNEX_DOOR = 'hall_library_annex_door';

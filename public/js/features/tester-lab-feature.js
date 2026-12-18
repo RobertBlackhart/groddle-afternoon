@@ -20,7 +20,7 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { offMapStreet } from '../map-graph.js?v=d8041034';
 import { STREET_INDEX } from '../street-loader.js?v=058d1dc0';
-import { createMinnAccount } from '../minn-account.js?v=d4646b1d';
+import { createMinnAccount } from '../minn-account.js?v=a3a00ab2';
 import { textureFromUrl } from '../textures.js?v=df50f621';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=c22c813b';
 import { sceneAnim } from '../deco-anim.js?v=b19c4aeb';
@@ -34,13 +34,13 @@ import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-st
 import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
 import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
 import { ownStaffPlaque } from '../staff-plaque.js?v=ea97ee28';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=4a7d71f2';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=abea2338';
 import { finderFlagOn, setFinderFlag } from '../finder.js?v=0e406ed8';
 import { openFindMode } from './finder-feature.js?v=5855e130';
-import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=a5524280';
+import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=85956662';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=390967df';
-import { libraryJob } from '../group-hall-library.js?v=9b8717fe';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=794c0cd0';
+import { libraryJob } from '../group-hall-library.js?v=48734e33';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import {
   TESTER_LAB_ARRIVE_SCREEN,

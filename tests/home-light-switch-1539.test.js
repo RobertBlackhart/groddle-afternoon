@@ -14,9 +14,9 @@ import {
   LIGHT_SWITCH_ART, LIGHT_SWITCH_CLASS, LIGHT_SWITCH_ON_PATH, LIGHT_SWITCH_TEXT, MAX_WIRES,
   canWire, cleanWires, flipSwitch, isLightSwitch, switchIsOn, switchesReady, toggleWire, wiredLights,
 } from '../public/js/home-light-switch.js?v=e5e4cf29';
-import { furnitureDef, listPlaceable, normalizeHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=aa8bda76';
+import { furnitureDef, listPlaceable, normalizeHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=e0240fea';
 import { tradeRefusal } from '../public/js/tradeable.js?v=66736859';
-import { canSellClass } from '../public/js/home-street-mp.js?v=1921c8cd';
+import { canSellClass } from '../public/js/home-street-mp.js?v=2856fa83';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 

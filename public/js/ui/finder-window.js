@@ -21,7 +21,7 @@
 
 import { packSearchMarks } from './pack-row.js?v=3503e6b5';
 import { focusBack } from './focus-return.js?v=da190597';
-import { FINDER_MIN_CHARS, FINDER_TEXT as T, finderHitName, finderHomeItems, finderItems, finderPlaces, finderSub, finderWhere, finderZones } from '../item-finder.js?v=30cd7205';
+import { FINDER_MIN_CHARS, FINDER_TEXT as T, finderHitName, finderHomeItems, finderItems, finderPlaces, finderSub, finderWhere, finderZones } from '../item-finder.js?v=fce117ad';
 
 const STYLE = `
 .finder-shade { position: fixed; inset: 0; z-index: calc(var(--z-dialog) + 4); display: flex; justify-content: center; align-items: flex-start; padding: calc(max(10px, 9vh) + var(--safe-t, 0px)) 10px 10px; background: var(--scrim); pointer-events: auto; }

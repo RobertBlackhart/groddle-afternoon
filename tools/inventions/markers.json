@@ -320,8 +320,10 @@
     "glitch-had-none: * Glitch had no books a player could make. What a Book keeps is": "hall-books",
     "invented: * Books (lane hallbooks1203, idea I270; ours, inventions: hall-books): written notes bound into": "hall-books",
     "invented: * Cover colours (I428, #1182; inventions: hall-books): the blue book is Tiny Speck's, the": "hall-books",
+    "invented: binder's Lock (Austin 2026-12-18, pick A; ours, inventions:": "hall-books",
     "ours: * Books (lane hallbooks1203, idea I270; ours, inventions: hall-books): written notes bound": "hall-books",
     "ours: // Ours (2026-12-12): a Book that came as its key alone,": "hall-books",
+    "ours: the binder's Lock (Austin 2026-12-18, pick A; ours, inventions:": "hall-books",
     "remake-adds: * class the remake adds to the trade table": "hall-books"
   },
   "public/js/buddies.js": {
@@ -833,6 +835,7 @@
   },
   "public/js/features/home-storage-feature.js": {
     "invented: as before v0.98.0 (ours: Glitch refused them; inventions": "sdb-elements",
+    "ours: // #1528 Keep back (ours): beside the price, how many of the stack stay": "sdb-keep-back",
     "ours: // #870 (ours): a bag in your own cabinet can be looked into;": "bag-look-inside",
     "ours: 2026-12-08): elements go in, as before v0.98.0 (ours: Glitch refused them; inventions": "sdb-elements"
   },
@@ -1162,11 +1165,13 @@
     "glitch-had-none: * Sit, lie down and nap on home furniture (ours: Glitch had no sit or lie pose; players asked": "sit-lie-nap-on-furniture",
     "ours: * A rest's energy (ours, Austin approved 2026-12-10; js/sit-lie.js": "nap-mood",
     "ours: * Chat commands (ours, Austin 2026-12-10;": "sit-lie-nap-on-furniture",
+    "ours: * Lie down again turns round (ours, Austin 2026-12-18, #1541): lying (or napping)": "sit-lie-nap-on-furniture",
     "ours: * Sit while sitting turns round (ours, Austin 2026-12-11, lane sitflip): on any seat": "sit-turns-round",
     "ours: * Sit, lie down and nap on home furniture (ours: Glitch had no sit or lie pose; players asked": "sit-lie-nap-on-furniture",
     "ours: * Sitting on the ground (ours, Austin 2026-12-10): /sit with no free seat in": "sit-lie-nap-on-furniture",
     "ours: * Street seats (ours, Austin 2026-12-13 in Snowed In: \"Is it possible": "sit-lie-nap-on-furniture",
-    "ours: * The subway car's benches (ours, idea I426, Austin 2026-12-11, report #1186):": "sit-on-subway-benches"
+    "ours: * The subway car's benches (ours, idea I426, Austin 2026-12-11, report #1186):": "sit-on-subway-benches",
+    "ours: * Two on a bed (ours, #1542, Austin's pick B: head to head, both": "sit-lie-nap-on-furniture"
   },
   "public/js/features/shared-gardens-feature.js": {
     "ours: // R26, ours: the save a plant or a pour waits on first (the": "online-request-save-first-line"
@@ -1582,6 +1587,7 @@
     "invented: * it doesn't cover up the shelf name?\"; ours, inventions library-starter-names-clear): a piece on the": "library-starter-names-clear",
     "invented: own Apt Suite ones too (js/apartment-style.js; inventions:": "apartment-room-styles",
     "invented: twig through takeable_drop_conditions (#868, inventions": "ours-sdb-display-only",
+    "ours: * #1533 (ours, Austin 2026-12-18 pick B): the yard-door end of": "yard-door-reach",
     "ours: * (inventions ours-sdb-display-only).": "ours-sdb-display-only",
     "ours: * G1334, ours (Austin 2026-11-27: \"refund only what the player": "unexpand-refund-what-was-spent",
     "ours: * Nudgery III, Steward (ours, js/home-steward.js): a small decoration's tilt": "nudgery-3-steward",
@@ -1677,10 +1683,15 @@
     "ours: * Nudgery III, Steward's arranging tools (ours: Austin 2026-12-12, the simplified Nudgery": "nudgery-3-steward"
   },
   "public/js/home-storage.js": {
+    "glitch-had-none: * #1528 Keep back (ours: Glitch had no keep-back; Austin 2026-12-18, pick A): how many": "sdb-keep-back",
+    "glitch-had-none: // #1528 Keep back (ours: Glitch had no keep-back; Austin 2026-12-18, pick": "sdb-keep-back",
+    "ours: #1528 (ours): the pricer's Keep back, its first 7": "sdb-keep-back",
     "ours: ${total === 1 ? 'currant' : 'currants'}.`, // ours; #1055 the copies'": "sdb-copy-words",
     "ours: 'That did not work. Try again in a moment.', // ours": "remake-copy",
     "ours: 'You must empty the refrigerator first.', // ours (#1329 /": "refrigerator",
+    "ours: * #1528 Keep back (ours: Glitch had no keep-back; Austin 2026-12-18,": "sdb-keep-back",
     "ours: * owner's Remove takes the newest (ours: Glitch's remove also took the oldest, but the": "display-box-tool-wear",
+    "ours: // #1528 Keep back (ours: Glitch had no keep-back; Austin 2026-12-18,": "sdb-keep-back",
     "ours: // Ours (2026-12-12): a Book bound before Books": "hall-books",
     "ours: // buildVerbMessage 'stopped selling', ours in": "ours-home-storage",
     "ours: === 1 ? 'currant' : 'currants'} each.`, // ours": "remake-copy",
@@ -2079,6 +2090,7 @@
     "not-source: for the house too (js/home-trophies.js), made, not in the GSJS": "pot-luck-cornucopia",
     "ours: * G1246 (ours, Austin 2026-11-24; Glitch never showed a bag's": "ours-bag-sort-badge",
     "ours: * Ours: Glitch dropped what a give could not fit on the": "pack-overflow-magic-rock",
+    "ours: // #1527 (ours, Austin's pick A 2026-12-18; Glitch's toolbox": "toolbox-sortitude",
     "ours: // Our own short words where the client only refused the": "ours-pack-slots",
     "ours: button says it (\"fills 10 slots\"; the words are ours,": "vendor-buy-fills-slots",
     "ours: by v0.20.0-v0.23.0 goes straight into a pouch. Our own": "remake-copy",
@@ -2514,7 +2526,9 @@
     "invented: * Energy back from a rest at home (ours, an invention: Austin approved 2026-12-10). Napping on a": "nap-mood",
     "invented: * The nap's mood (ours, an invention: Austin picked \"a little mood back\"): +NAP_MOOD": "nap-mood",
     "ours: * #1542 (ours: Glitch had no seats; its own avatar drew over": "sit-lie-nap-on-furniture",
+    "ours: * Beds (ours, Austin 2026-12-18, #1541 and #1542): Sit as on": "sit-lie-nap-on-furniture",
     "ours: * Energy back from a rest at home (ours, an invention: Austin approved 2026-12-10).": "nap-mood",
+    "ours: * Lie down again turns round (ours, Austin 2026-12-18, #1541): lying or napping on": "sit-lie-nap-on-furniture",
     "ours: * Sit while sitting turns round (ours, Austin 2026-12-11, lane sitflip): on any seat": "sit-turns-round",
     "ours: * Sitting on the ground (ours, Austin 2026-12-10): anywhere a Glitch stands on": "sit-lie-nap-on-furniture",
     "ours: * Street seats (ours, Austin 2026-12-13, lane decoseats): the street": "sit-lie-nap-on-furniture",
@@ -2995,7 +3009,9 @@
     "ours: * Ours: Glitch's chat had no threads (the register's": "thread-reply-send-global"
   },
   "public/js/ui/storage-windows.js": {
-    "ours: // #870 (ours): a bag of your own in the slot can be looked": "bag-look-inside"
+    "glitch-had-none: ({ label, value, max, help?, note?(n) }; ours: Glitch had no keep-back): a Keep": "sdb-keep-back",
+    "ours: // #870 (ours): a bag of your own in the slot can be looked": "bag-look-inside",
+    "ours: `keep` ({ label, value, max, help?, note?(n) }; ours: Glitch had no keep-back): a Keep": "sdb-keep-back"
   },
   "public/js/ui/street-minimap.js": {
     "ours: // RIGHTCLICK: the map is ours; only a player's dot and a signpost open a": "right-click-menus",

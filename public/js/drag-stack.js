@@ -26,8 +26,8 @@
  * A stack that is gone (used up, moved away) marks nothing: the class's usual order decides.
  */
 import { TOOL_CONDITION_CATALOG, copyTags, takeToolCopy, toolCopies } from './tools.js?v=bf96d2f1';
-import { markLeaving, takeCopies } from './copy-picks.js?v=0656ec89';
-import { unitRankAt } from './pack-slots.js?v=47306c63';
+import { markLeaving, takeCopies } from './copy-picks.js?v=41f606a6';
+import { unitRankAt } from './pack-slots.js?v=d2caba15';
 import { answerWaitMs } from './online-request.js?v=5fa7a635';
 
 /** A removal made now waits for the pack's next look (a HUD tick), then lapses; one fully taken ends at once. */

@@ -10,8 +10,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { layoutPack } from '../public/js/pack-slots.js';
-import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js';
+import { layoutPack } from '../public/js/pack-slots.js?v=d2caba15';
+import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=2f6c65d7';
 
 const OPTS = { catalog: ITEM_CATALOG, isTool: isToolItem, order: Object.keys(ITEM_CATALOG) };
 const CARD = { ...OPTS, sortitude: true };

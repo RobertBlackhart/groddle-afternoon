@@ -16018,6 +16018,62 @@
    "noCompare": "A placement choice for a dialog; there is no picture to compare.",
    "rows": [],
    "ruling": "Austin 2026-12-18 (chat): start the bug fixes from the Dec 18 evening check, product calls to the Explainer; this one is a player's report (#1532 / #1544) fixed in place."
+  },
+  {
+   "id": "sdb-keep-back",
+   "title": "Keep back on a Storage Display Box: the owner chooses how many of the stack stay unsold (#1528)",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/home-storage.js",
+     "symbol": "sdbKept, sdbForSaleCount, parseSdbKeep"
+    },
+    {
+     "file": "public/js/ui/storage-windows.js",
+     "symbol": "keep"
+    },
+    {
+     "file": "public/js/features/home-storage-feature.js",
+     "symbol": "pricer keep"
+    }
+   ],
+   "why": "Glitch's set_selling_price (bag_furniture_sdb.js) sold the whole stack. Ours adds a Keep back count beside the price; buyers see and can buy only the rest, and the site enforces it.",
+   "noCompare": "A number field in our own pricer; no picture to set beside Glitch's.",
+   "rows": [],
+   "ruling": "Austin 2026-12-18 (Explainer round dec-18-evening-reports): picked this option for the player's report."
+  },
+  {
+   "id": "yard-door-reach",
+   "title": "Furniture reaches the yard doorway on the house's ground floor (#1533)",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "hasYardDoor, placementSpan"
+    }
+   ],
+   "why": "Glitch kept every row 150 px in from the room's end (inc_homes.js 1497-1563, HandOfDecorator.as 1153-1158). Ours lets the mid, front and rug rows reach the open yard-door end of the ground floor (x 100 / 70 / 56); the back row and closed walls keep Glitch's bounds.",
+   "noCompare": "A placement bound, not a picture.",
+   "rows": [],
+   "ruling": "Austin 2026-12-18 (Explainer round dec-18-evening-reports): picked this option for the player's report."
+  },
+  {
+   "id": "toolbox-sortitude",
+   "title": "With Internal Sortitude, tools go into a toolbox before the pack (#1527)",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/pack-slots.js",
+     "symbol": "routeRank"
+    }
+   ],
+   "why": "Glitch's toolbox was not a limited bag (bag.js addItemStack 113-188), so a tool given to you went to the pack. Ours treats a toolbox as sorted for tools, only for a player with the Internal Sortitude card; without it the order stays Glitch's.",
+   "noCompare": "A sorting rule, not a picture.",
+   "rows": [],
+   "ruling": "Austin 2026-12-18 (Explainer round dec-18-evening-reports): picked this option for the player's report."
   }
  ]
 }
