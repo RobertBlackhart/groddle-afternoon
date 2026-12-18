@@ -68,7 +68,7 @@ describe('#1147 directional sitting preserves current facing', () => {
     assert.equal(seatFor(stool, 'seat_sit', { fromX: 600, fromY: 600 }).facing, -1);
   });
 
-  it('lying on sofas, loveseats and beds ignores player facing and keeps #1145 flip fix intact', () => {
+  it('lying on sofas and loveseats ignores player facing and keeps #1145 flip fix intact; on a bed the feet point the way you face (#1541)', () => {
     for (const cls of ['furniture_sofa', 'furniture_loveseat']) {
       const right = { classTsid: cls, upgradeId: '', x: 500, y: 600, facingRight: true };
       const left = { classTsid: cls, upgradeId: '', x: 500, y: 600, facingRight: false };
@@ -78,8 +78,8 @@ describe('#1147 directional sitting preserves current facing', () => {
       assert.equal(seatFor(left, 'seat_lie', { fromX: 500, fromY: 600, facing: 1 }).side, 1);
     }
     const bed = { classTsid: 'furniture_bed', upgradeId: '', x: 500, y: 600, facingRight: true };
-    assert.equal(seatFor(bed, 'seat_lie', { fromX: 500, fromY: 600, facing: 1 }).facing, -1);
-    assert.equal(seatFor(bed, 'seat_nap', { fromX: 500, fromY: 600, facing: 1 }).facing, -1);
+    assert.equal(seatFor(bed, 'seat_lie', { fromX: 500, fromY: 600, facing: 1 }).facing, 1);
+    assert.equal(seatFor(bed, 'seat_nap', { fromX: 500, fromY: 600, facing: -1 }).facing, -1);
   });
 
   it('seatsFeature passes player.facing and relays matching seat.side and poseOf.dir online', () => {

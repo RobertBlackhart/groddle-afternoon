@@ -1,7 +1,7 @@
 /**
  * Sit, lie down and nap on home furniture (ours: Glitch had no sit or lie pose; players asked many
  * times, ideas I353 and I241; Austin 2026-12-09). Chairs, stools and benches: Sit. Sofas and
- * loveseats: Sit, Lie down. Beds: Lie down, Nap. Armchairs: Sit (a doze comes on when you stay).
+ * loveseats: Sit, Lie down. Beds: Lie down, Nap, Sit (#1541). Armchairs: Sit (a doze comes on when you stay).
  * Owner and visitors alike, in a house, a Tower floor, an apartment or a treehouse; and in a group
  * hall's Hall Room (lane hallseats, Austin 2026-12-11), members and open-house visitors alike, from the
  * room's pieces as features/group-hall-social-feature.js draws them (hallRoomShown), Decorate's rights
@@ -34,7 +34,18 @@
  * row stays open while you sit there, its tip "Face the other way"; choosing it (or /sit, on a piece
  * or the ground) faces your Glitch the other way on the same spot with no getting up
  * (engine.turnSeated, js/sit-lie.js turnedSeat). Online the seat message's side and the moves' dir
- * carry the turn to the street (seats.go relays a new side). Lie down and Nap are as they were.
+ * carry the turn to the street (seats.go relays a new side).
+ *
+ * Lie down again turns round (ours, Austin 2026-12-18, #1541): lying (or napping) on a piece, its Lie
+ * down (Nap) row stays open, its tip "Lie the other way round", and choosing it (or /lie, /nap) lies you
+ * the other way round there (js/sit-lie.js turnedLie: on a sofa the head goes to the other end, on a bed
+ * the feet point the other way), held in the pose (engine.seatPlayer again, no getting up). Online the
+ * seat message's new side and the moves' x and dir carry it, as a sitflip's do.
+ *
+ * Two on a bed (ours, #1542, Austin's pick B: head to head, both seen): a second player may lie on a bed
+ * someone lies on, head to head, each on their own half (js/sit-lie.js bedPair), when the bed is long
+ * enough for two; else "no room". Each client places its own Glitch: lying on a bed, it moves to its half
+ * when another lies down beside it and back onto the pillow when they get up (syncBedPair).
  *
  * Sitting on the ground (ours, Austin 2026-12-10): /sit with no free seat in reach sits you down
  * where you stand, on any floor line (streets, homes, halls), pose 'sit_ground' (js/sit-lie.js
@@ -61,9 +72,11 @@
  * QA: ?autostart=1&fresh=1&posedemo=sit_ground sits your Glitch on the ground wherever it lands
  * (a street, a home), as /sit does with no seat in reach (&posefacing=left: facing left first).
  * ?autostart=1&fresh=1&resetgame=1&questoffer=off&homedemo=interior&posedemo=<pose>
- * (sit_chair, sit_sofa, sit_armchair, lie_bed, lie_sofa, nap_bed; `room` just furnishes): a room
- * with a chair, an armchair, a sofa and a bed, and your Glitch in that pose; &posecrowd=N adds N
- * more Glitches in the pose (&posecrowdpose=stand: standing) to time frames by. Canvas: playerSeat
+ * (sit_chair, sit_sofa, sit_armchair, lie_bed, lie_sofa, nap_bed, sit_bed; `room` just furnishes): a
+ * room with a chair, an armchair, a sofa and a bed, and your Glitch in that pose; &posecrowd=N adds N
+ * more Glitches in the pose (&posecrowdpose=stand: standing) to time frames by. &posepair=1 with
+ * lie_bed or nap_bed: a second Glitch lies head to head with yours (drawn as another player there
+ * would be: your Glitch moves to its half as it would online). Canvas: playerSeat
  * (pose:piece), playerStoodBy (how you got up), seatTargets (the seat pieces with verbs),
  * napMood (today's nap mood), seatsSent (the seat messages sent), seatCopies (street seats drawn
  * under their sitters). window.groddleSeats (QA). Street seats: ?autostart=1&fresh=1&streetdemo=
@@ -76,7 +89,7 @@ import { pieceLabel } from '../furniture-upgrades.js?v=db7c8776';
 import { possessive, readVisitScene } from '../neighbours-mp.js?v=58325755';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=81cf01a3';
-import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat } from '../sit-lie.js?v=e384ddfa';
+import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedLie, verbForPose } from '../sit-lie.js?v=e384ddfa';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=ac225e19';
 import { homesFeature } from './homes-feature.js?v=8e4d6621';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
@@ -96,6 +109,8 @@ let hall = null;
 let sitting = null;
 let nap = normalizeNapState(null);
 let tipShown = false;
+/** #1541: the first lie or nap this session says how to turn round. */
+let lieTipShown = false;
 let sentStreet = '';
 let sentKey = '';
 let sentCount = 0;
@@ -269,19 +284,24 @@ function verbsFor(target, engine) {
   const mine = engine.playerSeat?.();
   const facing = playerFacing(engine.player);
   const others = posesOn(e.key);
+  const lying = seatsOn(e.key);
   const rows = seatVerbs(e.row.classTsid).map((v, i) => {
-    const at = seatFor(e.row, v.id, { x0: e.x0, y0: e.y0 || 0, fromX: engine.player?.x ?? 0, fromY: engine.player?.y ?? 0, facing });
-    const here = mine && mine.id === e.key && mine.pose === at?.pose;
-    // Lane sitflip: sitting here, Sit stays open and turns you round.
+    const onIt = Boolean(mine && mine.id === e.key);
+    const here = onIt && poseFor(e.row.classTsid, v.id) === mine.pose;
+    // Lane sitflip: sitting here, Sit stays open and turns you round; #1541: lying here, Lie down (Nap) does.
     const turn = here && sittingPose(mine.pose);
-    // Lane decoseats, #1542: a piece holds who js/sit-lie.js seatTaken says (one on a bed or a chair), as /sit has it.
-    const taken = !(mine && mine.id === e.key) && seatTaken(e.row.classTsid, v.verb, others);
+    const lieTurn = here && lyingPose(mine.pose);
+    const at = lieTurn ? turnedLie(e.row, mine, { x0: e.x0, y0: e.y0 || 0, others: lying })
+      : seatFor(e.row, v.id, { x0: e.x0, y0: e.y0 || 0, fromX: onIt ? mine.standX : engine.player?.x ?? 0, fromY: onIt ? mine.standY : engine.player?.y ?? 0, facing, others: lying });
+    // Lane decoseats, #1542: a piece holds who js/sit-lie.js seatTaken says (one on a chair, two head to head on a bed), as /sit has
+    // it; on it already, only your own pose's row (a turn) is yours whoever else is there (sitting by someone, Lie down is shut).
+    const taken = !here && seatTaken(e.row.classTsid, v.verb, others);
     return {
       id: v.id,
       label: v.label,
-      tooltip: turn ? SIT_LIE_TEXT.turnTip : v.tooltip,
-      enabled: Boolean(at) && (!here || turn) && !taken,
-      reason: taken ? SIT_LIE_TEXT.taken : at ? '' : SIT_LIE_TEXT.tooShort,
+      tooltip: turn ? SIT_LIE_TEXT.turnTip : lieTurn ? SIT_LIE_TEXT.lieTurnTip : v.tooltip,
+      enabled: (Boolean(at) || turn) && (!here || turn || lieTurn) && !taken,
+      reason: taken ? SIT_LIE_TEXT.taken : at || turn ? '' : lieTurn ? SIT_LIE_TEXT.noTurn : SIT_LIE_TEXT.tooShort,
       primary: i === 0,
       durationMs: 0,
       energy: 0,
@@ -310,16 +330,21 @@ function runVerb(target, verbId, engine, { fromCommand = false } = {}) {
     turnSeated(engine);
     return true;
   }
-  // Lane decoseats, #1542: someone else on it already (a bed: two liers drew one over the other).
+  // #1541: Lie down (Nap) on the piece you lie (nap) on lies you the other way round there.
+  if (mine && mine.id === e.key && lyingPose(mine.pose) && poseFor(e.row.classTsid, verbId) === mine.pose) {
+    if (!turnLying(engine)) engine.toast?.(SIT_LIE_TEXT.noTurn, 2400);
+    return true;
+  }
+  // Lane decoseats, #1542: someone else on it already (a bed: two liers drew one over the other), also when you change pose on it.
   const v = SEAT_VERBS.find((row) => row.id === verbId);
-  if (!(mine && mine.id === e.key) && v && seatTaken(e.row.classTsid, v.verb, posesOn(e.key))) {
+  if (v && seatTaken(e.row.classTsid, v.verb, posesOn(e.key))) {
     engine.toast?.(SIT_LIE_TEXT.taken, 2400);
     return true;
   }
   // Changing pose on the same piece starts from where you got on.
   const from = mine && mine.id === e.key ? { x: mine.standX, y: mine.standY } : { x: p.x, y: p.y };
   if (mine) engine.standPlayer?.('stand');
-  const at = seatFor(e.row, verbId, { x0: e.x0, y0: e.y0 || 0, fromX: from.x, fromY: from.y, facing: playerFacing(p) });
+  const at = seatFor(e.row, verbId, { x0: e.x0, y0: e.y0 || 0, fromX: from.x, fromY: from.y, facing: playerFacing(p), others: seatsOn(e.key) });
   if (!at) {
     engine.toast?.(SIT_LIE_TEXT.tooShort, 2400);
     return true;
@@ -331,13 +356,53 @@ function runVerb(target, verbId, engine, { fromCommand = false } = {}) {
   }
   syncMyZ(engine);
   syncSeatedTables(engine);
-  if (!tipShown) {
+  if (lyingPose(at.pose)) {
+    // #1541: the first lie or nap says how to get up and how to turn round.
+    if (!lieTipShown) {
+      lieTipShown = true;
+      tipShown = true;
+      engine.toast?.(SIT_LIE_TEXT.lieTip(v?.verb), 4200);
+    }
+  } else if (!tipShown) {
     tipShown = true;
     // Lane hints: a Sit you clicked also says /sit sits you anywhere (players asked how to sit with nothing to click).
     const clickedSit = !fromCommand && v?.verb === 'sit';
     engine.toast?.(clickedSit ? SIT_LIE_TEXT.sitAnywhereTip : SIT_LIE_TEXT.standTip, clickedSit ? 4200 : 2600);
   }
   return true;
+}
+
+/**
+ * #1541: lie the other way round on the piece you lie on (js/sit-lie.js turnedLie), held in the pose: the
+ * game seats you again where the turned seat is, no getting up (the seat message carries the new side,
+ * the moves the new x and facing). False when not lying on a piece here, or no room the other way.
+ */
+function turnLying(engine) {
+  const mine = engine.playerSeat?.();
+  const e = mine && sitting && mine.id === sitting.key ? drawn.get(mine.id) : null;
+  if (!e || !lyingPose(mine.pose)) return false;
+  const at = turnedLie(e.row, mine, { x0: e.x0, y0: e.y0 || 0, others: seatsOn(e.key) });
+  if (!at || !engine.seatPlayer?.({ ...at, id: e.key })) return false;
+  turns += 1;
+  engine.setData?.('seatTurns', String(turns));
+  syncMyZ(engine);
+  return true;
+}
+
+/**
+ * #1542: lying on a bed, your Glitch keeps to its place there as the others on it come and go: on the
+ * pillow alone, on its own half head to head with another lier (js/sit-lie.js seatFor's others, its
+ * feet kept). Each client moves only its own Glitch; the moves carry it to the street.
+ */
+function syncBedPair(engine) {
+  const mine = engine.playerSeat?.();
+  if (!mine || !sitting || mine.id !== sitting.key || !lyingPose(mine.pose)) return;
+  const e = drawn.get(mine.id);
+  if (!e || !pillowFor(e.row, e.x0)) return;
+  const verbId = verbForPose(e.row.classTsid, mine.pose);
+  const at = verbId ? seatFor(e.row, verbId, { x0: e.x0, y0: e.y0 || 0, fromX: mine.standX, fromY: mine.standY, feet: mine.facing, others: seatsOn(e.key) }) : null;
+  if (!at || (at.x === mine.x && at.y === mine.y && at.side === mine.side)) return;
+  engine.seatPlayer?.({ ...at, id: e.key });
 }
 
 /**
@@ -696,7 +761,12 @@ function restEnergy(engine, s, dtMs, now) {
 
 /** Other players' poses on a piece here (remoteSeats; #1542: the owner's "h:<id>" is a visitor's "v:<owner>:<id>"). */
 function posesOn(key) {
-  return [...remoteSeats.values()].filter((r) => sameSeatPiece(r.f, key)).map((r) => r.pose);
+  return seatsOn(key).map((r) => r.pose);
+}
+
+/** #1542: other players' seats on a piece here ([{ pose, side }]), for js/sit-lie.js seatFor's others. */
+function seatsOn(key) {
+  return [...remoteSeats.values()].filter((r) => sameSeatPiece(r.f, key)).map((r) => ({ pose: r.pose, side: r.side }));
 }
 
 /** The seat pieces here as js/sit-lie.js seatCommand reads them. */
@@ -709,11 +779,13 @@ function commandSeats(engine) {
     const cx = Math.max(box.x - half, Math.min(box.x + half, p?.x ?? 0));
     const dist = Math.hypot(cx - (p?.x ?? 0), Math.max(0, box.y - (box._worldHitH || 0) - (p?.y ?? 0), (p?.y ?? 0) - box.y));
     const others = posesOn(e.key);
-    const fits = (verbId) => Boolean(seatFor(e.row, verbId, { x0: e.x0, y0: e.y0 || 0, fromX: p?.x ?? 0, fromY: p?.y ?? 0, facing }));
+    const lying = seatsOn(e.key);
+    const fits = (verbId) => Boolean(seatFor(e.row, verbId, { x0: e.x0, y0: e.y0 || 0, fromX: p?.x ?? 0, fromY: p?.y ?? 0, facing, others: lying }));
     const verbs = seatVerbs(e.row.classTsid);
     return {
       key: e.key,
       classTsid: e.row.classTsid,
+      others: others.length,
       dist,
       inReach: verbs.some((v) => engine.verbInReach?.(e.target, v.id) !== false),
       fits: Object.fromEntries(verbs.map((v) => [v.verb, fits(v.id)])),
@@ -760,7 +832,12 @@ function runSeatCommand(verb, engine) {
   let out;
   if (plan.say) out = { ok: false, how: 'refused', line: plan.say };
   else if (plan.stand) out = { ok: engine.standPlayer?.('walk') === true, how: 'stand', line: '' };
-  else if (plan.turn) out = { ok: turnSeated(engine), how: 'turn', line: '' };
+  else if (plan.turn) {
+    // #1541: lying, /lie or /nap turns you round on the piece (turnLying); sitting, /sit does (lane sitflip).
+    const lie = lyingPose(engine.playerSeat?.()?.pose);
+    const ok = lie ? turnLying(engine) : turnSeated(engine);
+    out = { ok, how: 'turn', line: ok || !lie ? '' : SIT_LIE_TEXT.noTurn };
+  }
   else if (plan.ground) out = { ok: sitOnGround(engine), how: 'ground', line: '' };
   else {
     const e = drawn.get(plan.seat);
@@ -842,6 +919,8 @@ const DEMO_POSES = Object.freeze({
   lie_sofa: ['furniture_sofa', 'seat_lie'],
   lie_bed: ['furniture_bed', 'seat_lie'],
   nap_bed: ['furniture_bed', 'seat_nap'],
+  // #1541: sitting on a bed (the sofa's pose).
+  sit_bed: ['furniture_bed', 'seat_sit'],
 });
 
 /** QA &posedemo=sit_ground: down on the ground wherever your Glitch lands, once it stands still. */
@@ -896,8 +975,47 @@ function posedemo(engine, now = Date.now()) {
     const p = engine.player;
     if (p) p.x = e.x0 + Number(e.row.x) - 40;
     runVerb(e.target, pick[1], engine);
-    poseCrowd(engine, want);
+    const pose = poseFor(pick[0], pick[1]);
+    poseCrowd(engine, pose);
+    if (engine.param?.('posepair') === '1') posePair(engine, e, pick[1]);
   }, 300);
+}
+
+/**
+ * QA (#1542) &posepair=1: as if another player lay head to head with you on the demo's bed. It
+ * goes in the street's seats as another player's would (your Glitch moves to its half, syncBedPair), and a
+ * default-look Glitch is drawn where that player would lie (js/sit-lie.js seatFor with you as the other).
+ */
+function posePair(engine, e, verbId) {
+  const mine = engine.playerSeat?.();
+  const { PIXI } = engine;
+  if (!mine || !lyingPose(mine.pose) || !PIXI || !engine.glitchPack) return;
+  const at = seatFor(e.row, verbId, { x0: e.x0, y0: e.y0 || 0, fromX: mine.standX, fromY: mine.standY, others: [{ pose: mine.pose, side: mine.side }] });
+  if (!at) {
+    engine.setData?.('posePair', 'no-room');
+    return;
+  }
+  remoteSeats.set(-1, { f: e.key, pose: at.pose, side: at.side });
+  const pack = engine.glitchPack({ vector: {} });
+  const go = () => {
+    const frames = pack.anims?.[at.pose]?.length ? pack.anims[at.pose] : [pack.idleFrame];
+    const body = new PIXI.AnimatedSprite(frames);
+    body.updateAnchor = true;
+    body.animationSpeed = ANIM_FPS / 60;
+    body.autoUpdate = true;
+    body.play();
+    body.x = at.x;
+    body.y = at.y;
+    // Lying the other way round from yours: your Glitch's look, mirrored.
+    const p = engine.player;
+    body.scale.set(-(p?.scale?.x || 1), Math.abs(p?.scale?.y || 1));
+    body.zIndex = 48.9;
+    engine.entityLayer.addChild(body);
+    engine.setData?.('posePair', `${at.x}:${at.side}`);
+  };
+  const sheet = poseSheetFor(at.pose);
+  if (sheet && engine.glitchIdleSheet) engine.glitchIdleSheet(pack, sheet).then(go);
+  else go();
 }
 
 /**
@@ -977,6 +1095,7 @@ export const seatsFeature = {
         engine.standPlayer?.('moved');
       }
     } else if (!s) sitting = null;
+    syncBedPair(engine);
     syncMyZ(engine);
     syncRemoteZ(engine);
     syncSeatedTables(engine);
@@ -1079,5 +1198,6 @@ export const seatsFeature = {
     nap = normalizeNapState(slice?.nap);
     sitting = null;
     tipShown = false;
+    lieTipShown = false;
   },
 };

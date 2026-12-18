@@ -46,8 +46,8 @@ describe('sitflip: the pure rules (js/sit-lie.js)', () => {
     // Lying, /sit sits up as before; standing, /sit sits down as before.
     assert.deepEqual(seatCommand('sit', { body: STILL, seated: { id: 'h:1', pose: 'lie_sofa' }, seats: [{ key: 'h:1', classTsid: 'furniture_sofa', dist: 10, inReach: true }] }), { seat: 'h:1', verbId: 'seat_sit' });
     assert.deepEqual(seatCommand('sit', { body: STILL, seats: [] }), { ground: true });
-    // /lie on the sofa you lie on still says you're there.
-    assert.deepEqual(seatCommand('lie', { body: STILL, seated: { id: 'h:1', pose: 'lie_sofa' }, seats: [{ key: 'h:1', classTsid: 'furniture_sofa', dist: 10, inReach: true }] }), { say: SIT_LIE_TEXT.already });
+    // #1541 (Austin 2026-12-18): /lie on the sofa you lie on turns you round there, as /sit does sitting.
+    assert.deepEqual(seatCommand('lie', { body: STILL, seated: { id: 'h:1', pose: 'lie_sofa' }, seats: [{ key: 'h:1', classTsid: 'furniture_sofa', dist: 10, inReach: true }] }), { turn: true });
   });
 
   it('game.js turns the held seat in place and offers engine.turnSeated', () => {
@@ -169,7 +169,7 @@ describe('sitflip: the seat menu and the online turn (features/seats-feature.js)
     seatsFeature.onStreetClear(engine);
   });
 
-  it('a sofa: after a turn, Lie down then Sit reads the new facing (#1147), and Lie down stays as it was', () => {
+  it('a sofa: after a turn, Lie down then Sit reads the new facing (#1147), and Lie down turns you round there (#1541)', () => {
     const { engine, calls } = rig();
     seatsFeature.restore(null);
     seatsFeature.homeStorageVisit({ owner: 7, name: 'Host', room: 'interior', floor: 0, spots: { roomX: 0, pieces: [at('furniture_sofa', 1)] } }, engine);
@@ -182,12 +182,12 @@ describe('sitflip: the seat menu and the online turn (features/seats-feature.js)
     seatsFeature.runVerb(sofa, 'seat_sit', engine);
     assert.equal(engine.playerSeat().facing, -1);
     assert.equal(calls.turn, 1);
-    // Lying: the lie row is not turned, and Sit sits up (no turn) facing the way you now face.
+    // Lying: the Lie down row stays open and turns you round (#1541); Sit sits up (no sit turn) facing the way you now face.
     seatsFeature.runVerb(sofa, 'seat_lie', engine);
     assert.equal(engine.playerSeat().pose, 'lie_sofa');
     const lie = seatsFeature.verbsFor(sofa, engine).find((r) => r.id === 'seat_lie');
-    assert.equal(lie.enabled, false, 'Lie down still locked while lying');
-    assert.equal(lie.tooltip, 'Stretch out');
+    assert.equal(lie.enabled, true, 'Lie down open while lying');
+    assert.equal(lie.tooltip, SIT_LIE_TEXT.lieTurnTip);
     // Lying set facing by the head end (#1145): sit back up keeps that facing (the #1147 rule).
     const lieFacing = engine.playerSeat().facing;
     seatsFeature.runVerb(sofa, 'seat_sit', engine);

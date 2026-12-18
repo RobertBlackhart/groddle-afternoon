@@ -32,9 +32,11 @@ describe('the seat commands pick (js/sit-lie.js seatCommand)', () => {
       seat('h:1', 'furniture_chair', 80),
       seat('h:2', 'furniture_sofa', 40),
       seat('h:3', 'furniture_armchair', 10, { inReach: false }),
-      seat('h:4', 'furniture_bed', 5),
+      seat('h:4', 'furniture_bed', 5, { inReach: false }),
     ];
     assert.deepEqual(seatCommand('sit', { body: STILL, seats }), { seat: 'h:2', verbId: 'seat_sit' });
+    // #1541: a bed offers Sit too (the sofa's pose).
+    assert.deepEqual(seatCommand('sit', { body: STILL, seats: [...seats.slice(0, 3), seat('h:4', 'furniture_bed', 5)] }), { seat: 'h:4', verbId: 'seat_sit' });
   });
 
   it('/sit sits on the ground when no seat is in reach, or every one in reach is taken', () => {
@@ -59,7 +61,9 @@ describe('the seat commands pick (js/sit-lie.js seatCommand)', () => {
     assert.equal(seatTaken('furniture_chair', 'sit', ['sit_chair']), true);
     assert.equal(seatTaken('furniture_sofa', 'sit', ['sit_sofa']), false, 'a sofa seats two');
     assert.equal(seatTaken('furniture_sofa', 'sit', ['lie_sofa']), true, 'not with someone stretched out on it');
-    assert.equal(seatTaken('furniture_bed', 'nap', ['lie_bed']), true);
+    // #1542: a bed holds two lying head to head (seatFor says whether it is long enough), nobody past that.
+    assert.equal(seatTaken('furniture_bed', 'nap', ['lie_bed']), false);
+    assert.equal(seatTaken('furniture_bed', 'nap', ['lie_bed', 'nap_bed']), true);
     assert.equal(seatTaken('furniture_bed', 'nap', []), false);
     const beds = [seat('h:2', 'furniture_bed', 10, { taken: { lie: true, nap: true } }), seat('h:5', 'furniture_bed', 120)];
     assert.deepEqual(seatCommand('nap', { body: STILL, seats: beds }), { seat: 'h:5', verbId: 'seat_nap' });
@@ -211,7 +215,8 @@ describe('the seats feature runs the commands (features/seats-feature.js seatCom
   it('chooses the chair in reach over the ground; a bed for /nap', () => {
     const { engine, seated } = fakeEngine();
     const chair = { id: 1, classTsid: 'furniture_chair', upgradeId: '', x: 300, y: 600, facingRight: true };
-    const bed = { id: 3, classTsid: 'furniture_bed', upgradeId: '', x: 560, y: 600, facingRight: true };
+    // #1541: the bed offers Sit too; it stands past the chair here, so the chair is the nearer.
+    const bed = { id: 3, classTsid: 'furniture_bed', upgradeId: '', x: 760, y: 600, facingRight: true };
     seatsFeature.homeStorageVisit({ owner: 7, name: 'Host', room: 'interior', floor: 0, spots: { roomX: 0, pieces: [{ item: chair }, { item: bed }] } }, { ...engine, mode: 'multiplayer' });
     engine.mode = 'multiplayer';
     engine.query = () => null;

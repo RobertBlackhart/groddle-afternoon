@@ -86,7 +86,7 @@ describe('pose sheets (ours: Glitch had no sit or lie pose)', () => {
 });
 
 describe('verbs on home furniture', () => {
-  it('chairs, stools, benches: Sit; sofas: Sit, Lie down; beds: Lie down, Nap; armchairs: Sit', () => {
+  it('chairs, stools, benches: Sit; sofas: Sit, Lie down; beds: Lie down, Nap, Sit (#1541); armchairs: Sit', () => {
     const verbs = (c) => seatVerbs(c).map((v) => v.label).join(',');
     assert.equal(verbs('furniture_chair'), 'Sit');
     assert.equal(verbs('furniture_stool'), 'Sit');
@@ -94,7 +94,8 @@ describe('verbs on home furniture', () => {
     assert.equal(verbs('furniture_armchair'), 'Sit');
     assert.equal(verbs('furniture_sofa'), 'Sit,Lie down');
     assert.equal(verbs('furniture_loveseat'), 'Sit,Lie down');
-    assert.equal(verbs('furniture_bed'), 'Lie down,Nap');
+    assert.equal(verbs('furniture_bed'), 'Lie down,Nap,Sit');
+    assert.equal(poseFor('furniture_bed', 'seat_sit'), 'sit_sofa');
     assert.deepEqual(seatVerbs('furniture_table'), []);
     assert.equal(poseFor('furniture_bed', 'seat_nap'), 'nap_bed');
     assert.equal(poseFor('furniture_chair', 'seat_nap'), null);
@@ -143,12 +144,13 @@ describe('verbs on home furniture', () => {
     assert.ok(seatFor(row, 'seat_sit', { fromX: 2000 }).x < line[2]);
   });
 
-  it("puts a lier's head on the bed's pillow whichever side they came from, mirrored with the bed (Austin 2026-12-09)", () => {
+  it("puts a lier's head on the bed's pillow whichever side they came from, the feet the way they faced (#1541)", () => {
     const row = { classTsid: 'furniture_bed', upgradeId: '', x: 500, y: 600 };
-    const fromLeft = seatFor(row, 'seat_lie', { fromX: 300 });
+    // #1541 (Austin's pick B): the feet point the way you were facing; with no facing given, away from where you came from.
+    const facingLeft = seatFor(row, 'seat_lie', { fromX: 300, facing: -1 });
     const fromRight = seatFor(row, 'seat_nap', { fromX: 800 });
-    // The base bed's pillow is at the art's middle (back): the head goes there, the feet to the left.
-    for (const at of [fromLeft, fromRight]) {
+    // The base bed's pillow is at the art's middle (back): the head goes there.
+    for (const at of [facingLeft, fromRight]) {
       assert.equal(at.x, Math.round(pillowFor(row).x));
       assert.equal(at.x, 500);
       assert.equal(at.side, 1);
@@ -156,10 +158,12 @@ describe('verbs on home furniture', () => {
       assert.ok(at.standX < at.x, 'getting up by the body, not the head');
     }
     assert.ok(lyingPose(fromRight.pose));
-    const flipped = seatFor({ ...row, facingRight: false }, 'seat_lie', { fromX: 300 });
-    assert.equal(flipped.x, 500);
-    assert.equal(flipped.side, -1);
-    assert.equal(flipped.facing, 1);
+    for (const at of [seatFor(row, 'seat_lie', { fromX: 800, facing: 1 }), seatFor(row, 'seat_lie', { fromX: 300 }), seatFor({ ...row, facingRight: false }, 'seat_lie', { fromX: 300 })]) {
+      assert.equal(at.x, 500);
+      assert.equal(at.side, -1);
+      assert.equal(at.facing, 1);
+      assert.ok(at.standX > at.x);
+    }
     // #1145: a sofa follows its flip (facingRight) like a bed, whichever side you walked from.
     const sofa = { classTsid: 'furniture_sofa', upgradeId: '', x: 500, y: 600, facingRight: true };
     assert.equal(seatFor(sofa, 'seat_lie', { fromX: 300 }).side, -1);
@@ -177,10 +181,12 @@ describe('verbs on home furniture', () => {
         const run = seatRun(seatLines(row));
         const left = Math.min(...run.map((l) => l[0]));
         const right = Math.max(...run.map((l) => l[2]));
-        const at = seatFor(row, 'seat_nap', { fromX: 0 });
-        assert.ok(at.x > left && at.x < right, `${id}: head on the line`);
-        assert.equal(at.side, facingRight ? 1 : -1, `${id}: feet away from the pillow, mirrored`);
-        if (!NO_PILLOW_BEDS.includes(id) && right - left > 200) assert.ok(Math.abs(at.x - pillowFor(row).x) <= 2, `${id}: on the pillow`);
+        for (const facing of [-1, 1]) {
+          const at = seatFor(row, 'seat_nap', { fromX: 0, facing });
+          assert.ok(at.x > left && at.x < right, `${id}: head on the line`);
+          assert.equal(at.side, -facing, `${id}: feet the way you faced (#1541)`);
+          if (!NO_PILLOW_BEDS.includes(id) && right - left > 200) assert.ok(Math.abs(at.x - pillowFor(row).x) <= 2, `${id}: on the pillow`);
+        }
       }
     }
   });
@@ -294,12 +300,13 @@ describe('the seats feature (features/seats-feature.js)', async () => {
     seatsFeature.onTick(16, Date.now(), engine);
     assert.deepEqual(engine.registered.map((t) => t.state.itemClass), ['furniture_bed', 'furniture_sofa']);
     const bedTarget = engine.registered[0];
-    assert.deepEqual(seatsFeature.verbsFor(bedTarget, engine).map((v) => v.id), ['seat_lie', 'seat_nap']);
+    assert.deepEqual(seatsFeature.verbsFor(bedTarget, engine).map((v) => v.id), ['seat_lie', 'seat_nap', 'seat_sit']);
     assert.equal(seatsFeature.runVerb(bedTarget, 'seat_nap', engine), true);
     const s = engine.playerSeat();
     assert.equal(s.pose, 'nap_bed');
     assert.equal(s.id, 'v:7:3');
-    assert.deepEqual(sent, [['seat', { f: 'v:7:3', pose: 'nap_bed', side: 1 }]]);
+    // #1541: walked up from the left (no facing set), the feet point on to the right: the head end is left.
+    assert.deepEqual(sent, [['seat', { f: 'v:7:3', pose: 'nap_bed', side: -1 }]]);
     seatsFeature.onTick(16, Date.now(), engine);
     assert.equal(sent.length, 1, 'not sent again');
     assert.equal(seatsFeature.verbsFor(bedTarget, engine)[0].id, 'seat_stand');

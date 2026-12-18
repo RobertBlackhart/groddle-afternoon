@@ -30,7 +30,16 @@
  *
  * Sit while sitting turns round (ours, Austin 2026-12-11, lane sitflip): on any seat or the ground,
  * Sit again (the menu's Sit row, /sit) faces the Glitch the other way on the same spot, no getting
- * up (turnedSeat); the seat keeps the new facing. Lying down and napping keep their way round.
+ * up (turnedSeat); the seat keeps the new facing.
+ *
+ * Lie down again turns round (ours, Austin 2026-12-18, #1541): lying or napping on a piece, choosing
+ * the same verb again (the menu's row, /lie, /nap) lies you the other way round on it (turnedLie): a
+ * sofa's head goes to its other end, a bed's head stays on the pillow and the feet point the other way.
+ *
+ * Beds (ours, Austin 2026-12-18, #1541 and #1542): Sit as on a sofa (several side by side, nobody sits
+ * while someone lies there, nobody lies while someone sits); a lier's head on the pillow, the feet
+ * toward the way they faced; and two may lie head to head on a bed long enough for both (bedPair),
+ * each on their own half, never drawn over each other: on a shorter bed the second has no room.
  */
 import { FURNITURE_HOLDERS, furnitureDef, furnitureHolderOf, furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=aa8bda76';
 import { POSE_STATES } from './avatar-anims.js?v=ac225e19';
@@ -44,7 +53,8 @@ export const SEAT_CLASSES = Object.freeze({
   furniture_armchair: Object.freeze({ kind: 'armchair', verbs: Object.freeze({ sit: 'sit_armchair' }) }),
   furniture_sofa: Object.freeze({ kind: 'sofa', verbs: Object.freeze({ sit: 'sit_sofa', lie: 'lie_sofa' }) }),
   furniture_loveseat: Object.freeze({ kind: 'sofa', verbs: Object.freeze({ sit: 'sit_sofa', lie: 'lie_sofa' }) }),
-  furniture_bed: Object.freeze({ kind: 'bed', verbs: Object.freeze({ lie: 'lie_bed', nap: 'nap_bed' }) }),
+  // #1541 (Austin 2026-12-18): a bed is sat on as a sofa too; Lie down stays its first verb (menu order: these keys').
+  furniture_bed: Object.freeze({ kind: 'bed', verbs: Object.freeze({ lie: 'lie_bed', nap: 'nap_bed', sit: 'sit_sofa' }) }),
   // #1186 (I426): a subway car's padded bench, sat and lain on as a sofa; its line is row.lines.
   subway_bench: Object.freeze({ kind: 'bench', verbs: Object.freeze({ sit: 'sit_sofa', lie: 'lie_sofa' }) }),
   // Lane hallseats (Austin 2026-12-11): the Group Hall's own bench (js/group-hall-furniture.js, its seat line there).
@@ -82,6 +92,12 @@ export const SIT_LIE_TEXT = Object.freeze({
   sitAnywhereTip: 'Jump or walk off to get up. Type /sit to sit anywhere.',
   /** Sit's tip while you sit (lane sitflip): Sit again turns you round. */
   turnTip: 'Face the other way',
+  /** #1541: Lie down's (and Nap's) tip while you lie or nap there: the same verb again turns you round. */
+  lieTurnTip: 'Lie the other way round',
+  /** #1541: the first time you lie down or nap, how to get up and how to turn round. */
+  lieTip: (verb) => `Jump or walk off to get up. ${verb === 'nap' ? 'Nap' : 'Lie down'} again to turn round.`,
+  /** #1542: lying head to head, the other way round would lie on the other sleeper. */
+  noTurn: "There isn't room to turn round.",
   napMood: (n) => `A nice nap: +${n} mood`,
   napFull: "You've napped all you can today.",
   tooShort: "There isn't room to lie down on that.",
@@ -115,6 +131,14 @@ export const LIE_LENGTH = 104;
 const LIE_MIN = 72;
 /** Px from a lier's head (its middle) to their toes: a bed's pillow keeps this much line on the feet's side. */
 const FEET_REACH = 82;
+/**
+ * #1542, two on a bed head to head (bedPair): px from each head's middle to where the two heads meet (the
+ * back of a head, its hair, measured on the default look lying on the base bed: 34 to 40), and px the
+ * toes may reach past the line's end (FEET_REACH keeps ~8 spare; a bed's frame stands ~30 px past its
+ * line). Of the beds today only the base bed (205 px of line) is long enough for two.
+ */
+export const PAIR_HEAD = 34;
+const PAIR_TOES_OVER = 14;
 
 /**
  * Where a bed's pillow is (Austin 2026-12-09: lying down or napping puts the head on the pillow,
@@ -142,11 +166,18 @@ export function pillowFor(row, x0 = 0) {
 /** Px from the head to the body's middle while lying: where a getting-up Glitch stands. */
 const LIE_MIDDLE = 46;
 
-/** The verbs a placed piece offers (feature verbs), [] for a piece that is no seat. */
+/** The verbs a placed piece offers (feature verbs) in its class's order (the first is the menu's first), [] for no seat. */
 export function seatVerbs(classTsid) {
   const def = SEAT_CLASSES[classTsid];
   if (!def) return [];
-  return SEAT_VERBS.filter((v) => def.verbs[v.verb]);
+  return Object.keys(def.verbs).map((verb) => SEAT_VERBS.find((v) => v.verb === verb)).filter(Boolean);
+}
+
+/** The verb id that takes a pose on a class ('seat_lie' for lie_bed on a bed), or ''. */
+export function verbForPose(classTsid, pose) {
+  const def = SEAT_CLASSES[classTsid];
+  const verb = def ? Object.keys(def.verbs).find((k) => def.verbs[k] === pose) : '';
+  return verb ? SEAT_VERBS.find((v) => v.verb === verb)?.id || '' : '';
 }
 
 /** True when a placed piece is a seat with a line to sit on (two hidden test sofas have none). */
@@ -172,7 +203,7 @@ export function sittingPose(pose) {
 /**
  * Lane sitflip (Austin 2026-12-11): the seat a sitter is in, turned to face the other way. Same
  * spot, pose and way up (standX, standY, jumpY); facing reversed, and side with it (a sitter's side
- * is its facing). null for a seat that is not a sit (lying and napping keep their way round).
+ * is its facing). null for a seat that is not a sit (lying and napping turn round in features/seats-feature.js turnLying, #1541).
  */
 export function turnedSeat(seat) {
   if (!seat || !sittingPose(seat.pose)) return null;
@@ -257,12 +288,17 @@ export function lineYAt(lines, x) {
  * way a chair or armchair faces (its back behind them); on a sofa, loveseat, bench or stool they
  * keep their current facing (falling back to the side they came from when omitted, #1147).
  * On a sofa or loveseat a lier follows the piece's flip (#1145: unflipped head on the left facing
- * right, flipped head on the right facing left); on a bed, on its pillow (pillowFor). They
- * face away from the head (`side` is the head end: -1 left, 1 right). standX/standY: where they stand again on getting up (by the piece, on the
- * floor they came from); jumpY: the feet just over the seat line, for a jump straight out.
- * null when the piece has no line, the verb is not its, or a lier would not fit.
+ * right, flipped head on the right facing left); on a bed, on its pillow (pillowFor) with the feet
+ * toward the way they faced (#1541; else away from the side they came from). They face away from
+ * the head, toward the feet (`side` is the head end: -1 left, 1 right). `feet` (-1, 1) lies them
+ * with the feet that way whatever else (turnedLie). `others`: the other players lying here
+ * ([{ pose, side }]): on a bed one other means head to head, each on their own half (bedPair).
+ * standX/standY: where they stand again on getting up (by the piece, on the floor they came from);
+ * jumpY: the feet just over the seat line, for a jump straight out.
+ * null when the piece has no line, the verb is not its, or a lier would not fit (on a bed with
+ * someone on it: no room for two, or `feet` would lie on them).
  */
-export function seatFor(row, verbId, { x0 = 0, y0 = 0, fromX = 0, fromY = 0, facing: wantFacing } = {}) {
+export function seatFor(row, verbId, { x0 = 0, y0 = 0, fromX = 0, fromY = 0, facing: wantFacing, feet: wantFeet, others = [] } = {}) {
   const pose = poseFor(row?.classTsid, verbId);
   if (!pose) return null;
   const lines = seatRun(seatLines(row, x0, y0));
@@ -272,6 +308,8 @@ export function seatFor(row, verbId, { x0 = 0, y0 = 0, fromX = 0, fromY = 0, fac
   const mid = (left + right) / 2;
   const kind = SEAT_CLASSES[row.classTsid].kind;
   const base = { pose, lineLeft: Math.round(left), lineRight: Math.round(right), standY: Math.round(fromY) };
+  const keepFacing = facingOf(wantFacing);
+  const forcedFeet = facingOf(wantFeet);
   if (lyingPose(pose)) {
     const len = right - left;
     // A short sofa's feet may hang past its line, over the arm (loveseats 26 and 28: 81 px).
@@ -281,14 +319,26 @@ export function seatFor(row, verbId, { x0 = 0, y0 = 0, fromX = 0, fromY = 0, fac
     let side;
     let x;
     if (pillow) {
-      // A bed: the head on its pillow whichever side you came from, the feet toward pillow.feet.
-      side = -pillow.feet;
-      const lo = side > 0 ? left + FEET_REACH : left + inset;
-      const hi = side > 0 ? right - inset : right - FEET_REACH;
-      x = lo <= hi ? Math.max(lo, Math.min(hi, pillow.x)) : (side > 0 ? right - inset : left + inset);
+      // #1542: someone lying here already: head to head with them, your feet the other way.
+      const partner = (others || []).find((o) => o && lyingPose(o.pose));
+      const partnerFeet = partner ? (Number(partner.side) < 0 ? 1 : -1) : 0;
+      // #1541 (Austin's pick B): the head on the pillow, the feet toward the way you faced (else away from where you came from).
+      const feet = partner ? -partnerFeet : forcedFeet || keepFacing || (fromX <= pillow.x ? 1 : -1);
+      if (partner && forcedFeet && forcedFeet !== feet) return null;
+      side = -feet;
+      if (partner) {
+        const pair = bedPair(left, right, pillow.x);
+        if (pair == null) return null;
+        x = pair + feet * PAIR_HEAD;
+      } else {
+        const lo = side > 0 ? left + FEET_REACH : left + inset;
+        const hi = side > 0 ? right - inset : right - FEET_REACH;
+        x = lo <= hi ? Math.max(lo, Math.min(hi, pillow.x)) : (side > 0 ? right - inset : left + inset);
+      }
     } else {
-      // #1145: flipped sofa/loveseat follows the piece's flip like beds (facingRight decides the head end).
-      side = row.facingRight === false ? 1 : -1;
+      // #1145: flipped sofa/loveseat follows the piece's flip like beds (facingRight decides the head end);
+      // #1541: Lie down again lies the other way round (feet).
+      side = forcedFeet ? -forcedFeet : row.facingRight === false ? 1 : -1;
       x = side < 0 ? left + inset : right - inset;
     }
     // Facing right tips the head back to the left (js/avatar-poses.js): the head end decides it.
@@ -301,13 +351,45 @@ export function seatFor(row, verbId, { x0 = 0, y0 = 0, fromX = 0, fromY = 0, fac
   if (ONE_SEAT.has(kind)) x = mid;
   else x = Math.max(left + END_INSET, Math.min(right - END_INSET, fromX));
   const chairLike = kind === 'chair' || kind === 'armchair';
-  // #1147: chairs and armchairs follow their flip; stools, benches, sofas and loveseats keep the Glitch's facing.
-  const keepFacing = wantFacing === 'left' ? -1
-    : wantFacing === 'right' ? 1
-    : (typeof wantFacing === 'number' && Number.isFinite(wantFacing) && wantFacing !== 0 ? (wantFacing < 0 ? -1 : 1) : 0);
+  // #1147: chairs and armchairs follow their flip; stools, benches, sofas, loveseats and beds keep the Glitch's facing.
   const facing = chairLike ? (row.facingRight === false ? -1 : 1) : (keepFacing || (fromX <= x ? 1 : -1));
   const y = lineYAt(lines, x);
   return { ...base, x: Math.round(x), y: Math.round(y), facing, side: facing, standX: Math.round(x), jumpY: Math.round(y) - 1 };
+}
+
+/** A facing as -1 (left), 1 (right) or 0 (none): 'left', 'right' or a signed number. */
+function facingOf(want) {
+  if (want === 'left') return -1;
+  if (want === 'right') return 1;
+  return typeof want === 'number' && Number.isFinite(want) && want !== 0 ? (want < 0 ? -1 : 1) : 0;
+}
+
+/**
+ * #1542 (Austin's pick B, "two people, head to head", with his note "maybe add collision detection so
+ * they don't overlap"): where two liers' heads meet on a bed's line (left..right), as near its pillow
+ * (pillowX) as both fit: each head's middle PAIR_HEAD from there, each body out to its own end, the toes
+ * at most PAIR_TOES_OVER past it. null when the line is too short for two (the second has no room).
+ */
+export function bedPair(left, right, pillowX) {
+  const reach = PAIR_HEAD + FEET_REACH - PAIR_TOES_OVER;
+  const lo = left + reach;
+  const hi = right - reach;
+  if (lo > hi) return null;
+  return Math.max(lo, Math.min(hi, Number(pillowX) || 0));
+}
+
+/**
+ * #1541 (Austin 2026-12-18: Lie down again turns you round, as Sit again does): the seat a lier on
+ * `row` would have the other way round, their feet the other way (seatFor's `feet`), from where they
+ * got on (standX, standY). null for a seat that is not lying, or no room the other way (a bed shared
+ * head to head: `others`).
+ */
+export function turnedLie(row, seat, { x0 = 0, y0 = 0, others = [] } = {}) {
+  if (!seat || !lyingPose(seat.pose)) return null;
+  const verbId = verbForPose(row?.classTsid, seat.pose);
+  if (!verbId) return null;
+  const feet = Number(seat.facing) < 0 ? 1 : -1;
+  return seatFor(row, verbId, { x0, y0, fromX: Number(seat.standX) || 0, fromY: Number(seat.standY) || 0, feet, others });
 }
 
 /**
@@ -335,14 +417,19 @@ export function groundSeat({ x = 0, y = 0, facing = 1 } = {}) {
   return { pose: GROUND_POSE, id: GROUND_SEAT_ID, x: gx, y: gy, facing: f, side: f, standX: gx, standY: gy, jumpY: gy - 1, lineLeft: gx, lineRight: gx };
 }
 
-/** The pieces one Glitch fills: a one-person seat, or any piece someone lies or naps on. */
+/**
+ * Whether the others on a piece (their poses) leave no place for a verb: a one-person seat is full with
+ * one; a sofa, bench or bed seats several side by side unless someone is stretched out on it, and
+ * nobody lies down where someone sits or lies. A bed (#1542) holds two lying head to head: with one
+ * lying there it is not taken, and seatFor says whether the bed is long enough for two (else no room).
+ */
 export function seatTaken(classTsid, verb, otherPoses = []) {
   const poses = (otherPoses || []).filter(Boolean);
   if (!poses.length) return false;
   const kind = SEAT_CLASSES[classTsid]?.kind;
-  if (verb !== 'sit' || ONE_SEAT.has(kind) || kind === 'bed') return true;
-  // A sofa or a bench seats more than one, unless someone is stretched out on it.
-  return poses.some((p) => lyingPose(p));
+  if (ONE_SEAT.has(kind)) return true;
+  if (verb === 'sit') return poses.some((p) => lyingPose(p));
+  return !(kind === 'bed' && poses.length === 1 && lyingPose(poses[0]));
 }
 
 /**
@@ -390,7 +477,8 @@ export function seatedAvatarZ({ base = 50, mine = false, pose = '', front = fals
  *     (dist from your feet, inReach: a click's reach, fits: seatFor finds a place for the verb,
  *     taken: seatTaken, someone else is on it)
  * Returns { stand: true }, { turn: true }, { seat: key, verbId }, { ground: true } or { say }.
- * /sit while sitting (a piece or the ground) turns round where you are (lane sitflip, turnedSeat).
+ * /sit while sitting (a piece or the ground) turns round where you are (lane sitflip, turnedSeat);
+ * /lie or /nap while lying or napping so on a piece turns you round on it (#1541, turnedLie).
  */
 export function seatCommand(verb, ctx = {}) {
   const seated = ctx.seated || null;
@@ -398,6 +486,10 @@ export function seatCommand(verb, ctx = {}) {
   const v = SEAT_VERBS.find((row) => row.verb === verb);
   if (!v) return null;
   if (verb === 'sit' && seated && sittingPose(seated.pose)) return { turn: true };
+  if (seated && lyingPose(seated.pose)) {
+    const on = (ctx.seats || []).find((s) => s && s.key === seated.id);
+    if (on && SEAT_CLASSES[on.classTsid]?.verbs[verb] === seated.pose) return { turn: true };
+  }
   // Seated, the body is held still on the seat: sitting elsewhere starts from there.
   const block = seated ? '' : groundSitBlock(ctx.body);
   if (block) return { say: block };
@@ -415,6 +507,8 @@ export function seatCommand(verb, ctx = {}) {
     return { ground: true };
   }
   if (near.length) return { say: SIT_LIE_TEXT.taken };
+  // #1542: a bed in reach with someone lying on it and no room for two.
+  if ((ctx.seats || []).some((s) => s && s.inReach && SEAT_CLASSES[s.classTsid]?.verbs[verb] && s.fits?.[verb] === false && s.others)) return { say: SIT_LIE_TEXT.tooShort };
   return { say: verb === 'nap' ? SIT_LIE_TEXT.nothingToNap : SIT_LIE_TEXT.nothingToLie };
 }
 

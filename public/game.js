@@ -16232,7 +16232,7 @@ function seatPlayer(at) {
  * Ours (lane sitflip, Austin 2026-12-11): Sit while sitting turns the Glitch to face the other way
  * on the same spot, no getting up (js/sit-lie.js turnedSeat). The seat's facing is the new one
  * from here on, and online the seat message's side and the moves' dir carry it to the street.
- * False when not sitting (lying and napping keep their way round).
+ * False when not sitting (lying and napping turn round in features/seats-feature.js turnLying, #1541).
  */
 function turnInSeat() {
   if (!seat.active || !player) return false;

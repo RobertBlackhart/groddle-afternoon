@@ -83,7 +83,8 @@ describe('the first Sit you click names /sit (features/seats-feature.js)', async
       const { engine, toasts, target } = fakeEngine();
       seatsFeature.runVerb(target(2), 'seat_lie', engine);
       assert.equal(engine.playerSeat()?.pose, 'lie_sofa');
-      assert.deepEqual(toasts, [[SIT_LIE_TEXT.standTip, 2600]]);
+      // #1541: the first lie also says Lie down again turns you round.
+      assert.deepEqual(toasts, [[SIT_LIE_TEXT.lieTip('lie'), 4200]]);
       seatsFeature.onStreetClear(engine);
     }
   });
