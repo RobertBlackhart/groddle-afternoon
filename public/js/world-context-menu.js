@@ -62,7 +62,7 @@ export const GLITCH_ONE_CLICK = Object.freeze({
 export const OWN_ONE_CLICK = Object.freeze({
   bag_furniture_refrigerator: Object.freeze({ verb: 'cabinet_open' }),
   // #1544: Glitch's tower elevator was a signpost with quarter_info; a click opened the floor chooser at once
-  // (GSJS locations/tower.js tower_build_elevator; TSFrontController.as 3586-3592, LocationSelectorDialog).
+  // (GSJS locations/tower.js tower_build_elevator; TSFrontController.as 3586-3592, LocationSelectorDialog); Enter too (ENTER_ONE_CLICK).
   tower_elevator: Object.freeze({ verb: 'ride' }),
 });
 
@@ -81,9 +81,19 @@ export const OWN_ONE_CLICK = Object.freeze({
  */
 export const GLITCH_ONE_CLICK_DOORS = Object.freeze({ street_door: 'enter', paradise_exit: 'leave' });
 
-/** PURE (#385): is `thing` a Glitch door, which a click goes through? */
+/**
+ * #1544: one-click things Enter and E run as a door's (game.js openMenuOrDoor), not only a click: the
+ * Tower's elevator, whose floors open at once. Glitch's keyboard interaction went the click's way to a
+ * signpost with quarter_info (TSFrontController.as startInteractionWith 3586-3592: the
+ * LocationSelectorDialog), and the elevator was one (GSJS locations/tower.js tower_build_elevator).
+ * Its verb is its OWN_ONE_CLICK one.
+ */
+export const ENTER_ONE_CLICK = Object.freeze(['tower_elevator']);
+
+/** PURE (#385): is `thing` a Glitch door, which a click goes through, or a thing Enter runs as one (#1544)? */
 export function isOneClickDoor(thing) {
-  return Object.prototype.hasOwnProperty.call(GLITCH_ONE_CLICK_DOORS, String(thing?.classId || ''));
+  const cls = String(thing?.classId || '');
+  return Object.prototype.hasOwnProperty.call(GLITCH_ONE_CLICK_DOORS, cls) || ENTER_ONE_CLICK.includes(cls);
 }
 
 /**
@@ -130,7 +140,7 @@ export function oneClickVerbId(thing) {
   if (!thing) return '';
   const cls = String(thing.classId || '');
   if (Object.prototype.hasOwnProperty.call(ONE_CLICK_VERBS, cls)) return ONE_CLICK_VERBS[cls];
-  if (isOneClickDoor(thing)) return GLITCH_ONE_CLICK_DOORS[cls];
+  if (Object.prototype.hasOwnProperty.call(GLITCH_ONE_CLICK_DOORS, cls)) return GLITCH_ONE_CLICK_DOORS[cls];
   const item = oneClickItem(thing);
   if (Object.prototype.hasOwnProperty.call(GLITCH_ONE_CLICK, item)) return GLITCH_ONE_CLICK[item].verb;
   return Object.prototype.hasOwnProperty.call(OWN_ONE_CLICK, item) ? OWN_ONE_CLICK[item].verb : '';
@@ -150,7 +160,7 @@ export function isOneClick(thing) {
  */
 export function oneClickChoice(thing, verbs = []) {
   const item = oneClickItem(thing);
-  const door = isOneClickDoor(thing) ? { verb: GLITCH_ONE_CLICK_DOORS[thing.classId] } : null;
+  const door = Object.prototype.hasOwnProperty.call(GLITCH_ONE_CLICK_DOORS, String(thing?.classId || '')) ? { verb: GLITCH_ONE_CLICK_DOORS[thing.classId] } : null;
   const entry = door
     || (Object.prototype.hasOwnProperty.call(GLITCH_ONE_CLICK, item) ? GLITCH_ONE_CLICK[item] : null)
     || (Object.prototype.hasOwnProperty.call(OWN_ONE_CLICK, item) ? OWN_ONE_CLICK[item] : null);

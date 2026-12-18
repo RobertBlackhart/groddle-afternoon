@@ -1008,6 +1008,7 @@ const CSS = `
 .ht-row a.ht-get{display:inline-block;font-size:var(--fs-sm);color:var(--c-blue-51);text-decoration:underline}
 .ht-row.is-done{opacity:.6}
 .ht-row.is-locked{opacity:.55;background:color-mix(in srgb, var(--surface-parchment) 80%, transparent)}
+.ht-list .ht-row:has([data-ht-act="go"]:focus){outline:2px solid var(--focus);outline-offset:-2px;background:var(--surface-bright)}
 .ht-card button{font:inherit;font-size:var(--fs-sm);font-weight:700;border-radius:var(--radius-md);border:1px solid var(--c-gold-78);background:var(--surface-bright);color:var(--c-umber-45);padding:.3rem var(--sp-5);cursor:pointer;white-space:nowrap}
 .ht-card button.primary{background:var(--c-gold-79);border-color:var(--c-gold-70);color:var(--c-umber-30)}
 .ht-card button[disabled],.ht-card button[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
@@ -1101,6 +1102,89 @@ function openPanel(engine, mode, { near = null } = {}) {
   panelNear = mode === 'elevator' && near ? { engine, sprite: near } : null;
   if (mode === 'customize') lookAtTower(engine);
   renderPanel(engine);
+  // #1544: the floors take the keys with the last floor in the list lit (LocationSelectorDialog.as
+  // getDefaultChoiceIndex 550-551). Deferred, so the Enter that opened them does not also ride.
+  if (mode === 'elevator') {
+    const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (fn) => setTimeout(fn, 0);
+    raf(() => {
+      if (panel && !panel.hidden && panelMode === 'elevator') focusFloor(floorButtons().length - 1);
+    });
+  }
+}
+
+/** #1544: the floors' buttons, top floor first, as listed. */
+function floorButtons() {
+  return panel ? [...panel.querySelectorAll('[data-ht-stop] [data-ht-act="go"]')] : [];
+}
+
+function focusFloor(i) {
+  const b = floorButtons()[i];
+  if (!b) return;
+  b.focus({ preventScroll: true });
+  if (panel) panel.dataset.htLit = b.closest('[data-ht-stop]')?.dataset.htStop ?? '';
+}
+
+/**
+ * #1544 (player report: Enter at the elevator opened Ride again over the floors, and again): Glitch's
+ * floor chooser held the keys (LocationSelectorDialog.as): the arrows moved between the floors
+ * (upArrowKeyHandler and the others 554-586, focusNextChoice / focusPrevChoice 868-886, round the
+ * ends), Enter took the lit one (enterKeyHandler 589-592), which did nothing on the floor you were on
+ * (onButtonChosen 626, a disabled button). PURE: what a key does while the floors are open.
+ * `count`: the floors; `at`: the lit floor's place in the list (-1: none); `inPanel`: the focus is on
+ * another control in the window (Rename, Close: its own keys); `typing`: in the floor name field.
+ * { move: i } lights floor i, { go: true } takes the lit floor, { hold: true } keeps the key from the
+ * street, null leaves it alone.
+ * @returns {{ move?: number, go?: boolean, hold?: boolean }|null}
+ */
+export function elevatorKey(e, { count = 0, at = -1, inPanel = false, typing = false } = {}) {
+  if (!e || e.ctrlKey || e.metaKey || e.altKey || typing) return null;
+  const k = String(e.key || '');
+  if (k === 'Escape' || k === 'Tab') return null;
+  const prev = k === 'ArrowUp' || k === 'ArrowLeft';
+  const next = k === 'ArrowDown' || k === 'ArrowRight';
+  if (prev || next || k === 'Home' || k === 'End') {
+    if (count < 1) return { hold: true };
+    if (k === 'Home') return { move: 0 };
+    if (k === 'End' || at < 0) return { move: count - 1 };
+    return { move: (at + (next ? 1 : -1) + count) % count };
+  }
+  if (k === 'Enter' || k === ' ' || k === 'Spacebar') {
+    if (e.repeat) return { hold: true };
+    if (at >= 0) return { go: true };
+    if (inPanel) return { hold: true, native: true };
+    // The focus is off the window (a click on the street): Enter lights the default floor, never rides.
+    return count > 0 ? { move: count - 1 } : { hold: true };
+  }
+  // The street's own keys (walk, jump, E for the nearest thing) stay out while the floors are open.
+  if (['w', 'a', 's', 'd', 'e'].includes(k.toLowerCase())) return { hold: true };
+  return null;
+}
+
+/**
+ * #1544: the floors' keys (elevatorKey), ahead of the game's (registered at init, before game.js
+ * main adds its own keydown), so a key the floors take never reaches the street.
+ */
+let elevatorKeysOn = false;
+function holdElevatorKeys() {
+  if (elevatorKeysOn || typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+  elevatorKeysOn = true;
+  window.addEventListener('keydown', (e) => {
+    if (!panel || panel.hidden || panelMode !== 'elevator') return;
+    const active = document.activeElement;
+    const list = floorButtons();
+    const at = list.indexOf(active);
+    const typing = Boolean(active?.matches?.('input, textarea, select, [contenteditable="true"]')) && panel.contains(active);
+    const inPanel = at < 0 && Boolean(active && active !== document.body && panel.contains(active));
+    const act = elevatorKey(e, { count: list.length, at, inPanel, typing });
+    if (!act) return;
+    e.stopImmediatePropagation();
+    if (act.native) return;
+    e.preventDefault();
+    if (act.move != null) {
+      if (act.move !== at) engineRef?.playSound?.('CLICK_SUCCESS'); // focusNextChoice 870
+      focusFloor(act.move);
+    } else if (act.go) list[at]?.click();
+  }, true);
 }
 
 /**
@@ -1415,9 +1499,13 @@ function renderElevator(engine, q, body) {
     if (stop.construction) text.append(el('small', {}, 'Under construction: the Workbench is here'));
     const acts = el('div');
     const here = stop.index === tower.floor;
-    const b = el('button', { type: 'button', class: here ? 'is-on' : 'primary', dataset: { htAct: 'go' } }, here ? 'You are here' : 'Go');
-    b.disabled = here;
-    b.addEventListener('click', () => goToFloor(engine, stop.index));
+    // #1544: the floor you are on stays in the keys' path (aria-disabled, not disabled: a disabled
+    // button takes no focus), lit and refused as Glitch's (LocationSelectorDialog.as onButtonChosen 626).
+    const b = el('button', { type: 'button', class: here ? 'is-on' : 'primary', dataset: { htAct: 'go' }, 'aria-disabled': here ? 'true' : false }, here ? 'You are here' : 'Go');
+    b.addEventListener('click', () => {
+      if (stop.index !== tower.floor) goToFloor(engine, stop.index);
+      else engine.playSound?.('CLICK_FAILURE');
+    });
     acts.append(b);
     li.append(icon, text, acts);
     list.append(li);
@@ -1948,6 +2036,7 @@ export const homeTowerFeature = {
 
   init(engine) {
     engineRef = engine;
+    holdElevatorKeys();
     ensureItem(TOWER_PROTO, { label: 'Tower', desc: 'Plans for a Tower on your home street.', stackMax: 1, donatable: false });
     ensureItem(TOWER_EXPANDER, { label: 'Workbench', desc: 'Where a new Tower floor gets built.', stackMax: 1, donatable: false });
     const kind = String(engine.param('towerdemo') || '');
