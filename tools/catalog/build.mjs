@@ -88,6 +88,18 @@ const OUT = 'encyclopedia/items';
 const ICONS = join(pub, 'assets', 'sprites', 'icons');
 const js = (name) => join(pub, 'js', name);
 const content = (name) => JSON.parse(readFileSync(join(pub, 'assets', 'content', name), 'utf8'));
+const DRAWN_FOR_GRODDLE_LOST_ICONS = (() => {
+  const path = join(root, 'tools', 'provenance', 'made-sprites.json');
+  if (!existsSync(path)) return new Set();
+  const raw = JSON.parse(readFileSync(path, 'utf8'));
+  const ids = new Set();
+  for (const [id, entry] of Object.entries(raw.sprites || {})) {
+    if (Array.isArray(entry?.uses) && entry.uses.some((u) => /\bregister G174\b/.test(String(u)))) {
+      ids.add(id);
+    }
+  }
+  return ids;
+})();
 
 /* -- Text helpers --------------------------------------- */
 
@@ -1383,6 +1395,10 @@ function itemPage(e, ctx) {
     ? `<img class="cat-hero-icon cat-from-${e.hero.from}" src="${p}${esc(e.hero.src)}"${srcsetAttrs(e.hero.pic, e.hero.w, p, esc)} alt="" width="${e.hero.w}" height="${e.hero.h}" fetchpriority="high" />`
     : here ? '<span class="cat-hero-icon cat-ph" aria-hidden="true"></span>'
       : '<span class="cat-hero-icon cat-ph cat-lost-pic"><span>Picture lost</span></span>';
+  // Report G174 (Austin 2026-12-09): lost-icon items whose picture was drawn for Groddle are marked explicitly.
+  const drawnLostNote = DRAWN_FOR_GRODDLE_LOST_ICONS.has(it.id)
+    ? 'Picture drawn for Groddle; Tiny Speck’s original icon did not survive.'
+    : '';
   // Not in Groddle: one plain line on why (tools/catalog/why-not.mjs), and a staff gift's occasion.
   const whyLine = here || nr ? '' : `${STATUS_TEXT[e.status] || ''}${e.event ? ` ${e.event.startsWith('the ') ? `It marked ${e.event}.` : `It was ${e.event}.`}` : ''}${e.hero ? '' : ' No picture of it survives.'}`;
   const desc = gsjsHtml(it.desc, linkItem);
@@ -1508,7 +1524,7 @@ ${preview ? `          ${preview}\n` : ''}${extras.length ? `          <ul class
           <h1>${esc(it.name)}</h1>
           ${it.plural && it.plural !== it.name ? `<p class="cat-plural">Plural: ${esc(it.plural)}</p>` : '<p class="cat-plural">&nbsp;</p>'}
           <p class="cat-status"><span class="pill st-${esc(e.status)}">${esc(status.label)}</span>${nr ? ` ${neverReleasedTag()}` : ''}${here ? '' : ' <span class="cat-out">Not in Groddle</span>'}</p>
-          ${statChips()}${nr ? `\n          ${neverReleasedNote(nr)}` : ''}${whyLine ? `\n          <p class="cat-why">${esc(whyLine)}</p>` : ''}
+          ${statChips()}${nr ? `\n          ${neverReleasedNote(nr)}` : ''}${whyLine ? `\n          <p class="cat-why">${esc(whyLine)}</p>` : ''}${drawnLostNote ? `\n          <p class="cat-why cat-drawn-note">${esc(drawnLostNote)}</p>` : ''}
         </div>
       </div>
     </div>
@@ -1619,7 +1635,7 @@ function newItemPage(n, ctx) {
           ${P.tiles([P.tile(`item:${n.basedOn}`, { sub: 'Tiny Speck’s item, whose picture it shares' })])}` : '';
   // #960: the looks Change Style gives it (Trophy Case shares Tiny Speck's pieces; others use stylesSection).
   const styles = n.styles?.length ? `<h3>Styles</h3>
-          <p>Change Style in Decorate dresses it as any of these. A style bought once stays yours.</p>
+          <p>Change Style in Decorate dresses it as any of these. A style bought once stays yours on that piece.</p>
           <p><a href="${p}${FURNITURE_PAGE}#${esc(galleryAnchor(n.id))}">Every piece’s styles side by side</a>.</p>
           ${P.tiles(n.styles.map((s) => P.tile(`item:${s.cls}`, { sub: s.currants ? `${fmt(s.currants)} currants` : 'Free' })))}` : stylesSection(n.id, { p, esc });
   // #668: the "How do I…" guides that rely on it (guides.mjs covers: the Groddle Gazette's treehouse guide, idea I382).

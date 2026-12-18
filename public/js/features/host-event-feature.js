@@ -9,12 +9,12 @@
 import { onLoaded, textureFromUrl } from '../textures.js?v=df50f621';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { createMinnAccount } from '../minn-account.js?v=d4646b1d';
-import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';
+import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=c22c813b';
 import { INTERROGATION_FALLBACK, INTERROGATION_FLOOR_Y } from '../interrogation-room.js?v=f621c3b9';
-import { PARTY_SPACES } from '../party-spaces.js?v=b3a31fcf';
+import { PARTY_SPACES } from '../party-spaces.js?v=53d849e2';
 import { normalizeRadio, radioSeekSec } from '../birthday-party.js?v=2505079e';
-import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=544155d2';
-import { EVENT_LINK_EVENT } from '../chat-links.js?v=d222de94';
+import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=e2f23da3';
+import { EVENT_LINK_EVENT } from '../chat-links.js?v=bb3e768f';
 import {
   EVENT_ATM_OPTIONS,
   EVENT_FILL_OPTIONS,
@@ -44,23 +44,27 @@ import {
   HOST_EVENT_FEATURE_ID,
   HOST_EVENT_TEXT,
   cleanEventText,
+  consumeEventRefreshment,
   defaultEventTitle,
   eventAtmCost,
   eventCodeFromHash,
   eventCost,
   eventGuestCounts,
+  eventRefreshmentKey,
   eventShareUrl,
   formatEventCountdown,
   isHostEventStreetTsid,
+  mayEnjoyRefreshment,
   normalizeEventDecor,
   piecesForSlot,
   validateEventPlan,
-} from '../host-event.js?v=bd2480fe';
+} from '../host-event.js?v=c491ead8';
 
 const HOLD = 'host_event';
 const DOOR_CLASS = 'host_event_door';
 const ATM_CLASS = 'host_event_atm';
 const GAME_CLASS = 'host_event_game';
+const REFRESHMENT_CLASS = 'host_event_refreshment';
 const GUEST_CLASS = 'host_event_guest';
 
 const PRACTICE_GUESTS = Object.freeze([
@@ -93,6 +97,8 @@ let slotOverlays = [];
 let atmTarget = null;
 let doorTarget = null;
 let gameTargets = [];
+let refreshmentTargets = [];
+const takenRefreshments = new Map(); // eventScopeKey -> Set<refreshmentKey>
 let practiceGuests = [];
 let hud = null;
 let activeModal = null;
@@ -974,6 +980,15 @@ async function leaveEventRoom(engine, why = 'left') {
 /* Room Shell, CC0 Decor Rendering & Prep Slot Swapper                */
 /* ------------------------------------------------------------------ */
 
+function eventTakenSet(ev) {
+  const scope = String(ev?.id || ev?.code || ev?.street || 'ev');
+  if (!takenRefreshments.has(scope)) {
+    if (takenRefreshments.size > 12) takenRefreshments.clear();
+    takenRefreshments.set(scope, new Set());
+  }
+  return takenRefreshments.get(scope);
+}
+
 function clearRoomViews(engine, { keepPopovers = false } = {}) {
   if (roomLayer) {
     roomLayer.parent?.removeChild(roomLayer);
@@ -986,6 +1001,8 @@ function clearRoomViews(engine, { keepPopovers = false } = {}) {
   if (doorTarget) { engine?.unregister?.(doorTarget); doorTarget = null; }
   for (const t of gameTargets) engine?.unregister?.(t);
   gameTargets = [];
+  for (const t of refreshmentTargets) engine?.unregister?.(t);
+  refreshmentTargets = [];
   for (const g of practiceGuests) {
     if (g.target) engine?.unregister?.(g.target);
     g.view?.parent?.removeChild(g.view);
@@ -1215,6 +1232,26 @@ function drawRoomDecor(engine, { keepPopovers = false } = {}) {
         state: { game: def.isGame },
       });
       if (gt) gameTargets.push(gt);
+    }
+
+    if (!showHandles && def.refreshment) {
+      const taken = eventTakenSet(ev).has(eventRefreshmentKey(ev, row, idx));
+      const sub = taken
+        ? HOST_EVENT_TEXT.refreshmentEnjoyed
+        : (ev.phase === 'gathering' || ev.phase === 'running')
+          ? HOST_EVENT_TEXT.refreshmentSub
+          : HOST_EVENT_TEXT.refreshmentSubPrep;
+      const rt = makeRoomHitbox(engine, PIXI, {
+        classId: REFRESHMENT_CLASS,
+        label: def.label,
+        subtitle: sub,
+        x: pos.x,
+        y: pos.y,
+        w: Math.max(48, def.w),
+        h: Math.max(48, def.h),
+        state: { piece: row.piece, idx, row: { ...row } },
+      });
+      if (rt) refreshmentTargets.push(rt);
     }
   });
 
@@ -2332,6 +2369,21 @@ export const hostEventFeature = {
         }];
       case GAME_CLASS:
         return [{ id: 'play', label: target.state?.game === 'race' ? 'Start a Race' : 'Launch Crowns / Mayhem', primary: true, enabled: activeEv?.phase === 'running', reason: activeEv?.phase === 'running' ? '' : 'Opens once the event starts.' }];
+      case REFRESHMENT_CLASS: {
+        const def = EVENT_PIECES[target.state?.piece];
+        if (!def?.refreshment) return null;
+        const takenSet = eventTakenSet(activeEv);
+        const check = mayEnjoyRefreshment(activeEv, target.state?.row, target.state?.idx, takenSet);
+        const already = takenSet.has(eventRefreshmentKey(activeEv, target.state?.row, target.state?.idx));
+        return [{
+          id: 'enjoy',
+          label: already ? HOST_EVENT_TEXT.refreshmentEnjoyed : def.refreshment.verb,
+          primary: true,
+          enabled: check.ok,
+          reason: check.ok ? '' : check.text,
+          tooltip: HOST_EVENT_TEXT.refreshmentTooltip,
+        }];
+      }
       case GUEST_CLASS:
         return [{ id: 'talk', label: 'Talk to', primary: true, enabled: true }];
       default:
@@ -2354,6 +2406,25 @@ export const hostEventFeature = {
             : 'Crown Game Teleporter ready! Start Game of Crowns or Math Mayhem right from this room.', 4000);
         }
         return true;
+      case REFRESHMENT_CLASS: {
+        if (verbId !== 'enjoy') return false;
+        const res = consumeEventRefreshment(activeEv, target.state?.row, target.state?.idx, eventTakenSet(activeEv), engine?.pc);
+        if (!res.ok) {
+          if (res.text) engine.toast?.(res.text, 2800);
+          return true;
+        }
+        engine.playSound?.(res.kind === 'drink' ? 'DRINK' : 'EAT', { volume: 0.45 });
+        const gains = [
+          res.energyGain > 0 ? `+${res.energyGain} energy` : '',
+          res.moodGain > 0 ? `+${res.moodGain} mood` : '',
+        ].filter(Boolean);
+        const msg = gains.length ? `${res.line} (${gains.join(', ')})` : res.line;
+        target.subtitle = HOST_EVENT_TEXT.refreshmentEnjoyed;
+        engine.toast?.(msg, 3400);
+        engine.pushActivity?.(msg);
+        engine.refreshHud?.();
+        return true;
+      }
       case GUEST_CLASS:
         engine.say?.(target, target.state?.line || 'Great event!', 3000);
         return true;
@@ -2468,6 +2539,7 @@ export const hostEventFeature = {
     radioRecvAt = 0;
     pendingDecorSaves = 0;
     sharedAccount = null;
+    takenRefreshments.clear();
   },
   _setActive(ev) {
     activeEv = ev ? normalizeRemoteEvent(ev) : null;

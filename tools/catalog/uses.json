@@ -53,7 +53,7 @@
   ]
  },
  "artifact_goggles": {
-  "none": "An untradeable keepsake from The Testers' Lab: it has no pack verb of its own, and vendors won’t buy it.",
+  "none": "An untradeable keepsake from The Testers' Lab: it has no pack verb of its own, and vendors won’t buy it. Tiny Speck originally shipped it as a rock stand-in in 2012, and Groddle keeps that authentic rock art.",
   "evidence": [
    "public/js/tester-lab.js:93-100 TESTER_LAB_KEEPSAKE_META artifact_goggles (Tier 2, 100+ pts untradeable keepsake)",
    "public/js/features/tester-lab-feature.js:1003-1047 claimKeepsake grants it once from the Tester Keepsakes Shelf; no pack verb"
@@ -165,7 +165,7 @@
   ]
  },
  "artifact_roll_of_blueprints": {
-  "none": "An untradeable keepsake from The Testers' Lab: it has no pack verb of its own, and vendors won’t buy it.",
+  "none": "An untradeable keepsake from The Testers' Lab: it has no pack verb of its own, and vendors won’t buy it. Tiny Speck originally shipped it as a rock stand-in in 2012, and Groddle keeps that authentic rock art.",
   "evidence": [
    "public/js/tester-lab.js:85-92 TESTER_LAB_KEEPSAKE_META artifact_roll_of_blueprints (Tier 1, 26+ pts untradeable keepsake)",
    "public/js/features/tester-lab-feature.js:1003-1047 claimKeepsake grants it once from the Tester Keepsakes Shelf; no pack verb"

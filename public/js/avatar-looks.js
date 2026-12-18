@@ -58,6 +58,110 @@ export function tintColor(hex) {
 }
 
 /**
+ * #1510: curated dual-tone greying, salt-and-pepper, and "cinnamon sugar" hair swatches,
+ * using Glitch's native base (color_1) and highlight/streak (color_10) channels.
+ * Kept outside catalog.palettes.hair with stable IDs >= 1001 so existing saves/codes work
+ * unchanged and seeded NPC looks (randomVectorFields) never reshuffle.
+ */
+export const STREAKED_HAIR_PALETTE = Object.freeze([
+  Object.freeze({
+    id: 1001,
+    label: 'Salt and Pepper',
+    color: '3a3a40',
+    highlight: 'd8dce2',
+    colors: Object.freeze({
+      color_1: Object.freeze({ tintColor: '2F2F35', brightness: '-4', saturation: '-10', contrast: '4', tintAmount: '100', alpha: '100' }),
+      color_10: Object.freeze({ tintColor: 'D8DCE2', brightness: '24', saturation: '-30', contrast: '25', tintAmount: '100', alpha: '100' }),
+    }),
+  }),
+  Object.freeze({
+    id: 1002,
+    label: 'Charcoal Frost',
+    color: '545963',
+    highlight: 'dfe5ee',
+    colors: Object.freeze({
+      color_1: Object.freeze({ tintColor: '4E525C', brightness: '2', saturation: '-15', contrast: '5', tintAmount: '100', alpha: '100' }),
+      color_10: Object.freeze({ tintColor: 'DCE3EE', brightness: '30', saturation: '-20', contrast: '22', tintAmount: '100', alpha: '100' }),
+    }),
+  }),
+  Object.freeze({
+    id: 1003,
+    label: 'Silver Fox',
+    color: '7d838e',
+    highlight: 'eef1f6',
+    colors: Object.freeze({
+      color_1: Object.freeze({ tintColor: '787E8A', brightness: '14', saturation: '-12', contrast: '6', tintAmount: '100', alpha: '100' }),
+      color_10: Object.freeze({ tintColor: 'ECF0F6', brightness: '38', saturation: '-10', contrast: '18', tintAmount: '100', alpha: '100' }),
+    }),
+  }),
+  Object.freeze({
+    id: 1004,
+    label: 'Espresso & Silver',
+    color: '4a3529',
+    highlight: 'cfcdcb',
+    colors: Object.freeze({
+      color_1: Object.freeze({ tintColor: '422D22', brightness: '-2', saturation: '-8', contrast: '4', tintAmount: '100', alpha: '100' }),
+      color_10: Object.freeze({ tintColor: 'CFCBC8', brightness: '22', saturation: '-40', contrast: '24', tintAmount: '100', alpha: '100' }),
+    }),
+  }),
+  Object.freeze({
+    id: 1005,
+    label: 'Cinnamon Sugar',
+    color: '8c5332',
+    highlight: 'e6dfd3',
+    colors: Object.freeze({
+      color_1: Object.freeze({ tintColor: '8F5330', brightness: '6', saturation: '4', contrast: '4', tintAmount: '100', alpha: '100' }),
+      color_10: Object.freeze({ tintColor: 'E6DDD0', brightness: '28', saturation: '-32', contrast: '20', tintAmount: '100', alpha: '100' }),
+    }),
+  }),
+  Object.freeze({
+    id: 1006,
+    label: 'Chestnut Frost',
+    color: '6b4432',
+    highlight: 'd6d1cc',
+    colors: Object.freeze({
+      color_1: Object.freeze({ tintColor: '68402E', brightness: '2', saturation: '-4', contrast: '4', tintAmount: '100', alpha: '100' }),
+      color_10: Object.freeze({ tintColor: 'D6D0CA', brightness: '24', saturation: '-40', contrast: '22', tintAmount: '100', alpha: '100' }),
+    }),
+  }),
+  Object.freeze({
+    id: 1007,
+    label: 'Auburn & Silver',
+    color: '8f3f29',
+    highlight: 'dfd8d0',
+    colors: Object.freeze({
+      color_1: Object.freeze({ tintColor: '8F3E27', brightness: '4', saturation: '6', contrast: '5', tintAmount: '100', alpha: '100' }),
+      color_10: Object.freeze({ tintColor: 'DFD7CE', brightness: '26', saturation: '-38', contrast: '22', tintAmount: '100', alpha: '100' }),
+    }),
+  }),
+  Object.freeze({
+    id: 1008,
+    label: 'Honey & Silver',
+    color: 'b08b4f',
+    highlight: 'ece9e2',
+    colors: Object.freeze({
+      color_1: Object.freeze({ tintColor: 'AB8549', brightness: '12', saturation: '-4', contrast: '4', tintAmount: '100', alpha: '100' }),
+      color_10: Object.freeze({ tintColor: 'ECE8E0', brightness: '34', saturation: '-30', contrast: '18', tintAmount: '100', alpha: '100' }),
+    }),
+  }),
+]);
+
+/** Look up a hair palette entry by numeric id (GSJS catalog first, then curated dual-tone swatches). */
+export function hairPaletteEntry(catalog, id) {
+  const n = Math.trunc(Number(id));
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return catalog?.palettes?.hair?.find((p) => p.id === n)
+    || STREAKED_HAIR_PALETTE.find((p) => p.id === n)
+    || null;
+}
+
+/** CSS background for a hair palette swatch (dual-tone diagonal chip when `highlight` is present). */
+export function hairSwatchBackground(entry) {
+  if (!entry) return '#d8d8d8';
+  return entry.highlight ? swatchBackground({ main: entry.color, extra: [entry.highlight] }) : `#${entry.color}`;
+}
+
+/**
  * catalog.json packs each GSJS colour filter (article colourways, palettes)
  * as one string of these fields joined by spaces (tools/avatar-compositor
  * build.mjs packColors).
@@ -149,7 +253,11 @@ export function articleColors(item, variantIndex = 0, tintHex = null) {
  * avatar-rig.js hardLightMatrix); hair uses the palette's colour filters.
  */
 function paletteColors(catalog, slot, id, hex) {
-  const entry = hex ? null : catalog?.palettes?.[slot]?.find((p) => p.id === id);
+  const entry = hex
+    ? null
+    : slot === 'hair'
+      ? hairPaletteEntry(catalog, id)
+      : catalog?.palettes?.[slot]?.find((p) => p.id === id);
   if (slot === 'skin') {
     const tint = hex || cleanHex(entry?.color);
     return tint ? { tint } : null;

@@ -25,7 +25,7 @@
  * applies the choice.
  */
 
-import { listHasPaid, listUpgrades, purseText, saveButtonText, UPGRADE_TEXT } from './furniture-upgrades.js?v=16a094aa';
+import { listHasPaid, listUpgrades, purseText, saveButtonText, UPGRADE_TEXT } from './furniture-upgrades.js?v=db7c8776';
 import { animateStyleImg } from './furniture-anim-img.js?v=56c314c2';
 import { hiresSpriteUrl } from './sprite-hires.js?v=1bbd9063';
 
@@ -82,6 +82,7 @@ const CSS = `
 .furn-upgrade footer button.primary{background:var(--c-blue-63);border-color:var(--c-blue-63);color:var(--text-inverse)}
 .furn-upgrade footer button:disabled{opacity:.45;cursor:not-allowed}
 .furn-upgrade .fu-note{flex-basis:100%;margin:0;font-size:var(--fs-sm);color:var(--c-brown-53)}
+.furn-upgrade .fu-scope{flex-basis:100%;margin:0;font-size:var(--fs-xs);color:var(--c-sand-51b)}
 .furn-upgrade .fu-purse{margin-left:auto;font-size:var(--fs-sm);font-weight:700;color:var(--c-umber-41)}
 .furn-upgrade .fu-purse.low{color:var(--c-red-54)}
 .furn-upgrade .fu-chosen{display:none;margin:0;padding:var(--sp-3) var(--sp-6) 0;font-weight:700;font-size:var(--fs-sm)}
@@ -270,11 +271,13 @@ function render() {
     el('span', { class: 'fu-label', text: option.label }),
     el('span', { class: 'fu-price', text: option.text }),
   ])));
+  const hasPaid = listHasPaid(current.options);
   const footer = el('footer', {}, [
     el('button', { type: 'button', class: 'primary', 'data-upgrade-save': '1', disabled: button.disabled, text: button.text, onclick: () => saveUpgrade() }),
     el('button', { type: 'button', text: UPGRADE_TEXT.cancel, onclick: () => closeUpgradePicker(true) }),
-    listHasPaid(current.options) ? el('span', { class: `fu-purse${button.short ? ' low' : ''}`, 'data-upgrade-purse': '1', text: purseText(purse()) }) : null,
+    hasPaid ? el('span', { class: `fu-purse${button.short ? ' low' : ''}`, 'data-upgrade-purse': '1', text: purseText(purse()) }) : null,
     button.tip ? el('p', { class: 'fu-note', text: button.tip }) : null,
+    hasPaid ? el('p', { class: 'fu-scope', 'data-upgrade-scope': '1', text: UPGRADE_TEXT.pieceNote }) : null,
   ]);
   // Ticket 52: a choice keeps the chooser where it was scrolled to (the tile you clicked stays in view).
   const scrolled = root.querySelector('.fu-grid')?.scrollTop || 0;

@@ -13,7 +13,7 @@
  */
 
 import { INTERROGATION_FLOOR_Y } from './interrogation-room.js?v=f621c3b9';
-import { physicsMultipliers } from './location-events.js?v=3f810281';
+import { physicsMultipliers } from './location-events.js?v=dda5848f';
 
 export const TESTER_LAB_TSID = 'GIFTESTERSLAB01';
 export const TESTER_LAB_SOURCE_TSID = 'LIFTESTERSLAB01';
@@ -87,7 +87,7 @@ export const TESTER_LAB_KEEPSAKE_META = Object.freeze({
     tier: 1,
     minPoints: 26,
     name: 'Roll of Blueprints for a Prototype Something',
-    desc: 'Tier 1 untradeable keepsake. Crisp schematic lines for a contraption nobody has quite finished building.',
+    desc: 'Tier 1 untradeable keepsake. Crisp schematic lines for a contraption nobody has quite finished building. Yes, it looks like a rock: Tiny Speck originally shipped this lost artifact as a rock stand-in in 2012, and we kept the authentic original.',
     icon: 'assets/sprites/icons/artifact_roll_of_blueprints@3x.webp',
   }),
   artifact_goggles: Object.freeze({
@@ -95,7 +95,7 @@ export const TESTER_LAB_KEEPSAKE_META = Object.freeze({
     tier: 2,
     minPoints: 100,
     name: 'Oversized Brass-Rimmed Protective Goggles',
-    desc: 'Tier 2 untradeable keepsake. Essential eye protection when rebooting gs4 or poking experimental physics.',
+    desc: 'Tier 2 untradeable keepsake. Essential eye protection when rebooting gs4 or poking experimental physics. Yes, they look like a rock: Tiny Speck originally shipped these lost goggles as a rock stand-in in 2012, and we kept the authentic original.',
     icon: 'assets/sprites/icons/artifact_goggles@3x.webp',
   }),
   gameserver: Object.freeze({
@@ -280,6 +280,21 @@ export function isWeirdRoomTsid(tsid) {
 
 /** Extensible catalog of unreleased/experimental features testers can launch from the Prototype Teleporter. */
 export const TESTER_LAB_PROTOTYPES = Object.freeze([
+  Object.freeze({
+    id: 'housing-showroom',
+    name: 'Housing Style Showroom',
+    desc: 'Try out every House, Street, Yard, Cross-Section Frame, Tower Apartment, Firebog Bog Apartment, and Treehouse style with stocked furniture in a full sandbox. Nothing saves to your character or bags.',
+    href: '/play/?showroom=bog&as=online',
+    action: 'housing-showroom',
+    extraLinks: Object.freeze([
+      Object.freeze({ label: 'Open Showroom (Bog Apt)', place: 'bog', href: '/play/?showroom=bog&as=online' }),
+      Object.freeze({ label: 'House', place: 'house', href: '/play/?showroom=house&as=online' }),
+      Object.freeze({ label: 'House Street', place: 'street', href: '/play/?showroom=street&as=online' }),
+      Object.freeze({ label: 'Tower Apt', place: 'apartment', href: '/play/?showroom=apartment&as=online' }),
+      Object.freeze({ label: 'Treehouse', place: 'treehouse', href: '/play/?showroom=treehouse&as=online' }),
+    ]),
+    tag: 'Sandbox',
+  }),
   Object.freeze({
     id: 'host-event',
     name: 'Host an Event',

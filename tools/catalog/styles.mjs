@@ -5,7 +5,7 @@
  * tagged with their Testers' Lab tier badge.
  * Prices are styleCurrants: a style's credits_cost at CURRANTS_PER_CREDIT (G358, lane FURNSELL).
  */
-import { listUpgrades, styleCurrants } from '../../public/js/furniture-upgrades.js?v=16a094aa';
+import { listUpgrades, styleCurrants } from '../../public/js/furniture-upgrades.js?v=db7c8776';
 import { FURNITURE_ANIM } from '../../public/js/furniture-anim-data.js?v=bdb23c9e';
 import { MADE_CASE, TROPHY_CASE_CLASSES } from '../../public/js/trophy-case-styles.js?v=e411193a';
 import { OLD_CABINET_CLASSES } from '../../public/js/cabinet-styles.js?v=48f7c71c';
@@ -87,7 +87,7 @@ export function stylesSection(classTsid, { p = '', esc }) {
   const labCount = styles.length - regular.length;
   const labNote = labCount ? ` Includes ${labCount} ${labCount === 1 ? 'style' : 'styles'} unlocked free in The Testers' Lab.` : '';
   const lead = regular.some((s) => s.currants)
-    ? `Every style Upgrade and Change Style offer in Decorate, at the price the style picker asks. A style bought once stays yours.${labNote}`
+    ? `Every style Upgrade and Change Style offer in Decorate, at the price the style picker asks. A style bought once stays yours on that piece.${labNote}`
     : `Every style Upgrade and Change Style offer in Decorate, all free.${labNote}`;
   const card = (s) => {
     const box = 96;

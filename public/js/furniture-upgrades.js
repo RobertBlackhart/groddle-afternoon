@@ -46,7 +46,7 @@ import { SNAP_FRAME_UPGRADES } from './snap-frame.js?v=c0ad0a82';
 import { REFRIGERATOR_UPGRADES } from './refrigerator.js?v=ded2cfc6';
 import { CABINET_STYLES_UPGRADES } from './cabinet-styles.js?v=48f7c71c';
 import { TESTER_LAB_EXTRA_FURNITURE_LIST } from './tester-lab-furniture-data.js?v=7bfddbb8';
-import { hiddenCatalogUpgradeTier } from './tester-lab.js?v=544155d2';
+import { hiddenCatalogUpgradeTier } from './tester-lab.js?v=e2f23da3';
 
 /**
  * The 25 uncataloged CC0 Glitch furniture SWFs for The Testers' Lab Tiers 3 & 4, assigned numeric
@@ -117,6 +117,7 @@ export const UPGRADE_TEXT = Object.freeze({
   youHave: 'You have',
   needCurrants: 'You need more currants',
   notEnough: "You don't have enough currants.",
+  pieceNote: 'Paid styles unlock on this piece only.',
   cancel: 'Cancel',
 });
 

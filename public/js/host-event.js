@@ -8,7 +8,7 @@
  */
 
 import { INTERROGATION_FLOOR_Y } from './interrogation-room.js?v=f621c3b9';
-import { PARTY_SPACES } from './party-spaces.js?v=b3a31fcf';
+import { PARTY_SPACES } from './party-spaces.js?v=53d849e2';
 
 export const HOST_EVENT_FEATURE_ID = 'host-event';
 export const EVENT_STAFF_TSID = 'GIEVENTSTAFF001';
@@ -247,11 +247,79 @@ export const EVENT_PIECES = Object.freeze({
   snobunny_table: Object.freeze({ id: 'snobunny_table', slot: 'table', label: 'SnoBunny Coffee Table', desc: 'Low lounge coffee table.', art: 'assets/sprites/furniture/upgrades/furniture_coffeetable/698@3x.webp', w: 148, h: 72 }),
 
   // Table tops
-  chocolate_cake: Object.freeze({ id: 'chocolate_cake', slot: 'tabletop', label: 'Party Cake', desc: 'Tiny Speck celebratory cake (decorative prop).', art: 'assets/sprites/birthday/k01_chocolatecake_01@2x.webp', w: 92, h: 74 }),
+  chocolate_cake: Object.freeze({
+    id: 'chocolate_cake',
+    slot: 'tabletop',
+    label: 'Party Cake',
+    desc: 'Festive celebratory cake ready for guests to enjoy on the spot.',
+    art: 'assets/sprites/birthday/k01_chocolatecake_01@2x.webp',
+    w: 92,
+    h: 74,
+    refreshment: Object.freeze({ kind: 'food', verb: 'Have a slice', energy: 10, mood: 8, line: 'You enjoy a festive slice of Party Cake!' }),
+  }),
+  party_cheese_plate: Object.freeze({
+    id: 'party_cheese_plate',
+    slot: 'tabletop',
+    label: 'Party Cheese Plate',
+    desc: 'A savoury party cheese platter ready for guests to nibble on the spot.',
+    art: 'assets/sprites/icons/cheese_plate@3x.webp',
+    w: 58,
+    h: 48,
+    refreshment: Object.freeze({ kind: 'food', verb: 'Have a bite', energy: 8, mood: 4, line: 'You nibble from the Party Cheese Plate. Savoury!' }),
+  }),
+  party_pumpkin_pie: Object.freeze({
+    id: 'party_pumpkin_pie',
+    slot: 'tabletop',
+    label: 'Party Pie',
+    desc: 'Freshly sliced party pie set out for guests to enjoy on the spot.',
+    art: 'assets/sprites/icons/pumpkin_pie@3x.webp',
+    w: 58,
+    h: 48,
+    refreshment: Object.freeze({ kind: 'food', verb: 'Have a slice', energy: 10, mood: 6, line: 'You enjoy a warm slice of Party Pie.' }),
+  }),
+  party_bubble_tea: Object.freeze({
+    id: 'party_bubble_tea',
+    slot: 'tabletop',
+    label: 'Party Bubble Tea',
+    desc: 'Chilled bubble tea ready to sip on the spot.',
+    art: 'assets/sprites/icons/bubble_tea@3x.webp',
+    w: 44,
+    h: 56,
+    refreshment: Object.freeze({ kind: 'drink', verb: 'Have a sip', energy: 4, mood: 10, line: 'You sip a chilled Party Bubble Tea. Pop, pop!' }),
+  }),
+  party_daiquiri: Object.freeze({
+    id: 'party_daiquiri',
+    slot: 'tabletop',
+    label: 'Cloudberry Punch',
+    desc: 'Sparkling cloudberry party punch ready to enjoy on the spot.',
+    art: 'assets/sprites/icons/cloudberry_daiquiri@3x.webp',
+    w: 44,
+    h: 56,
+    refreshment: Object.freeze({ kind: 'drink', verb: 'Have a drink', energy: 2, mood: 12, line: 'You raise a glass of Cloudberry Punch. Cheers!' }),
+  }),
+  party_sno_cone: Object.freeze({
+    id: 'party_sno_cone',
+    slot: 'tabletop',
+    label: 'Rainbow Sno Cone',
+    desc: 'Frosty rainbow sno cone ready for guests to enjoy on the spot.',
+    art: 'assets/sprites/icons/sno_cone_rainbow@3x.webp',
+    w: 44,
+    h: 56,
+    refreshment: Object.freeze({ kind: 'food', verb: 'Have a treat', energy: 6, mood: 10, line: 'You enjoy a frosty Rainbow Sno Cone.' }),
+  }),
   glass_candles: Object.freeze({ id: 'glass_candles', slot: 'tabletop', label: 'Glass Candles', desc: 'Glowing candle centerpiece.', art: 'assets/sprites/furniture/upgrades/furniture_tabledeco/283@3x.webp', furClass: 'furniture_tabledeco', furId: '283', animated: true, w: 68, h: 64 }),
   flower_vase: Object.freeze({ id: 'flower_vase', slot: 'tabletop', label: 'Flower Vase', desc: 'Fresh flowers in a vase.', art: 'assets/sprites/furniture/upgrades/furniture_tabledeco/121@3x.webp', w: 58, h: 74 }),
   firefly_jar: Object.freeze({ id: 'firefly_jar', slot: 'tabletop', label: 'Firefly Jar', desc: 'Tabletop firefly jar.', art: 'assets/sprites/furniture/upgrades/furniture_tabledeco/423@3x.webp', furClass: 'furniture_tabledeco', furId: '423', animated: true, w: 56, h: 66 }),
-  wine_glass: Object.freeze({ id: 'wine_glass', slot: 'tabletop', label: 'Party Glass', desc: 'Tall party glass.', art: 'assets/decos/groddle/k04_wineglass_01.webp', w: 34, h: 52 }),
+  wine_glass: Object.freeze({
+    id: 'wine_glass',
+    slot: 'tabletop',
+    label: 'Party Glass',
+    desc: 'Tall party glass ready for a celebratory toast.',
+    art: 'assets/decos/groddle/k04_wineglass_01.webp',
+    w: 34,
+    h: 52,
+    refreshment: Object.freeze({ kind: 'drink', verb: 'Toast', energy: 0, mood: 8, line: 'You raise a Party Glass in a toast. Cheers!' }),
+  }),
 
   // Seats
   bistro_chair: Object.freeze({ id: 'bistro_chair', slot: 'seat', label: 'Heart Bistro Chair', desc: 'Wrought-iron cafe chair.', art: 'assets/sprites/furniture/upgrades/furniture_chair/27@3x.webp', w: 72, h: 112 }),
@@ -311,7 +379,7 @@ export const EVENT_STYLES = Object.freeze([
     id: 'disco',
     label: 'Disco',
     venue: 'party_hall',
-    summary: 'Spinning Disco Ball, stage spotlights, Neon Music Notes, Show Stage and radio.',
+    summary: 'Spinning Disco Ball, stage spotlights, Neon Music Notes, Show Stage, radio, and a preloaded refreshments counter.',
     thumb: 'assets/sprites/furniture/upgrades/furniture_ceilingdeco/190@3x.webp',
     accent: '#23274d',
     swatches: Object.freeze({ wall: 'black_dots', floor: 'dark_dance', ceiling: 'night_sky' }),
@@ -326,6 +394,11 @@ export const EVENT_STYLES = Object.freeze([
       Object.freeze({ slot: 'floor', piece: 'standing_spotlight', x: -480 }),
       Object.freeze({ slot: 'floor', piece: 'standing_spotlight', x: 480 }),
       Object.freeze({ slot: 'table', piece: 'show_stage', x: 0 }),
+      Object.freeze({ slot: 'table', piece: 'snocone_counter', x: 300 }),
+      Object.freeze({ slot: 'tabletop', piece: 'party_cheese_plate', x: 235 }),
+      Object.freeze({ slot: 'tabletop', piece: 'party_pumpkin_pie', x: 280 }),
+      Object.freeze({ slot: 'tabletop', piece: 'party_bubble_tea', x: 325 }),
+      Object.freeze({ slot: 'tabletop', piece: 'party_daiquiri', x: 365 }),
       Object.freeze({ slot: 'game', piece: 'house_radio', x: -260 }),
     ]),
   }),
@@ -462,7 +535,90 @@ export const HOST_EVENT_TEXT = Object.freeze({
   atmOk: 'Party on, Wayne.',
   atmMax: 'This event has already reached the 3-hour limit.',
   soloPracticeNote: 'Solo practice run: uses solo currants and invites stand-in guests (Amp, Bumbishfish, Lily Linguistic, Juju Bandit).',
+  refreshmentPrep: 'Refreshments open for guests as soon as invites go out.',
+  refreshmentSub: 'Party refreshment (enjoy on the spot)',
+  refreshmentSubPrep: 'Ready for guests once invites go out',
+  refreshmentEnjoyed: 'Enjoyed!',
+  refreshmentTooltip: 'Complimentary party refreshment (enjoyed on the spot, not packed)',
+  refreshmentTaken: (label) => `You already had a serving of ${label}. Save some for the other guests!`,
+  refreshmentFull: 'You are comfortably full of party refreshments!',
 });
+
+/** Max complimentary refreshment servings one guest may enjoy during a single event (#1509). */
+export const EVENT_REFRESHMENT_MAX_SERVINGS = 3;
+
+/** Whether a decor piece id is an interactive party refreshment. */
+export function isRefreshmentPiece(pieceId) {
+  return Boolean(EVENT_PIECES[String(pieceId || '')]?.refreshment);
+}
+
+/** Stable per-event key for one placed refreshment dish. */
+export function eventRefreshmentKey(ev, row, idx) {
+  const evId = ev?.id || ev?.code || ev?.street || 'ev';
+  return `${evId}:${Math.max(0, Math.floor(Number(idx) || 0))}:${String(row?.piece || '')}`;
+}
+
+/**
+ * Pure exploit-safe check for enjoying a party refreshment on the spot (#1509):
+ * - Only available while guests are gathering or the event is running.
+ * - Strictly party-scoped: at most once per dish AND at most EVENT_REFRESHMENT_MAX_SERVINGS per event.
+ * - Never grants inventory items, currants, or iMG.
+ */
+export function mayEnjoyRefreshment(ev, row, idx, takenSet = null) {
+  const def = EVENT_PIECES[String(row?.piece || '')];
+  if (!ev || !def?.refreshment) return { ok: false, why: 'invalid', text: '' };
+  if (ev.phase !== 'gathering' && ev.phase !== 'running') {
+    return { ok: false, why: 'prep', text: HOST_EVENT_TEXT.refreshmentPrep };
+  }
+  const key = eventRefreshmentKey(ev, row, idx);
+  if (takenSet?.has?.(key)) {
+    return { ok: false, why: 'taken', text: HOST_EVENT_TEXT.refreshmentTaken(def.label) };
+  }
+  if ((takenSet?.size || 0) >= EVENT_REFRESHMENT_MAX_SERVINGS) {
+    return { ok: false, why: 'full', text: HOST_EVENT_TEXT.refreshmentFull };
+  }
+  return { ok: true, key, label: def.label, refreshment: def.refreshment };
+}
+
+/**
+ * Enjoy one complimentary refreshment on the spot: marks it taken in `takenSet` and applies
+ * a modest clamped energy/mood boost to `pc` (if provided). Never adds items to inventory,
+ * never awards iMG/XP, and never awards currants.
+ */
+export function consumeEventRefreshment(ev, row, idx, takenSet, pc = null) {
+  const check = mayEnjoyRefreshment(ev, row, idx, takenSet);
+  if (!check.ok) return { ...check, energyGain: 0, moodGain: 0, grantedItems: 0 };
+  if (takenSet?.add) takenSet.add(check.key);
+  const ref = check.refreshment;
+  let energyGain = 0;
+  let moodGain = 0;
+  if (pc && typeof pc === 'object') {
+    if (ref.energy > 0 && Number.isFinite(Number(pc.energy))) {
+      const maxE = Math.max(1, Number(pc.energyMax) || 100);
+      const before = Number(pc.energy);
+      const after = Math.min(maxE, before + ref.energy);
+      pc.energy = after;
+      energyGain = Math.max(0, Math.round(after - before));
+    }
+    if (ref.mood > 0 && Number.isFinite(Number(pc.mood))) {
+      const maxM = Math.max(1, Number(pc.moodMax) || 100);
+      const before = Number(pc.mood);
+      const after = Math.min(maxM, before + ref.mood);
+      pc.mood = after;
+      moodGain = Math.max(0, Math.round(after - before));
+    }
+  }
+  return {
+    ok: true,
+    key: check.key,
+    label: check.label,
+    kind: ref.kind,
+    line: ref.line,
+    energyGain,
+    moodGain,
+    grantedItems: 0,
+  };
+}
 
 export function isHostEventStreetTsid(tsid) {
   return tsid === EVENT_STAFF_TSID || tsid === EVENT_HALL_TSID;

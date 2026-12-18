@@ -31,9 +31,9 @@ import { DROP_TABLES } from '../../public/js/drop-tables-data.js?v=c696dc0a';
 import { STONE_LEVEL } from '../../public/js/street-furniture.js?v=9cba582c';
 import { GRAVE_VISIT } from '../../public/js/hell-tickets.js?v=119d8aa2';
 import { GRAPES_REQUIRED, HELL_QUESTS } from '../../public/js/hell.js?v=280262b6';
-import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=5697941d';
+import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=71f9da28';
 import { CULTIVATION_CLASSES, FURNITURE_STARTER_KIT, FURNITURE_STORE } from '../../public/js/homes-catalog.js?v=4c14cf75';
-import { createHomeDecorState, interiorWidth, placeFurniture } from '../../public/js/home-decor.js?v=4a47bef0';
+import { createHomeDecorState, interiorWidth, placeFurniture } from '../../public/js/home-decor.js?v=a8abde32';
 import { learningTimeModifier } from '../../public/js/imagination-effects.js?v=0731ad34';
 import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=d7daccc7';
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
@@ -45,7 +45,7 @@ import { HOME_MACHINE, HOME_TICKET_CLASS } from '../../public/js/home-ticket.js?
 import { STYLE_TEXT, styleSwitchCost } from '../../public/js/home-styles.js?v=c103372c';
 import { HOUSE_STYLE_IDS } from '../../public/js/home-house.js?v=62a06dcb';
 import { TOWER_CONFIG, TOWER_EXPANDER, TOWER_IMG_COST, TOWER_JOBS, TOWER_MIN_LEVEL, TOWER_STYLES, BUILD_A_TOWER } from '../../public/js/home-tower.js?v=cc31aa2e';
-import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=14499b4e';
+import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=5ad5c121';
 import { HOUSE_FURNISHINGS } from '../../public/js/old-house-storage.js?v=a9dad3a0';
 import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=65af9c45';
 import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=75e83d82';
@@ -58,7 +58,7 @@ import { PROJECTS_TEXT } from '../../public/js/projects-tracker.js?v=3cca81e6';
 import { HALL_CLAIM_TEXT, MP_TEXT, hallPhaseAsks, hallWorkSkills } from '../../public/js/street-jobs-mp.js?v=03149632';
 import { FARE, STATIONS, TEXT as SUBWAY_TEXT, lineName } from '../../public/js/subway.js?v=132d381e';
 import { TELEPORT_ENERGY_FRACTION, TELEPORT_TEXT, maxTargets } from '../../public/js/teleportation.js?v=3d5b8aa9';
-import { ROUTE_COLOR_CSS, ROUTE_TEXT } from '../../public/js/map-routes.js?v=c60a4dd5';
+import { ROUTE_COLOR_CSS, ROUTE_TEXT } from '../../public/js/map-routes.js?v=0f7de14c';
 import { ROOKABLE_CLASSES, ROOK_HIDDEN_HUBS, ROOK_SOLO, ROOK_SOURCE, ROOK_TEXT, offerDefaultCount, strikeDamageFor } from '../../public/js/rook-attack.js?v=7cc71548';
 import { MP_ROOK } from '../../public/js/rook-mp.js?v=a03f220d';
 import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=cb0088be';
@@ -73,7 +73,7 @@ import { BOX_SLOTS, GIFT_BOX_OFFER } from '../../public/js/gifts.js?v=fd29cfae';
 import { RARE_VENDOR_LABEL, RARE_VENDOR_STREET } from '../../public/js/rare-vendor.js?v=f71b3e34';
 import { LIGHT_STEPS, LIGHT_TEXT, UNDER_LIGHT_CLASSES } from '../../public/js/home-lights.js?v=3311a8e8';
 import { CABINETS } from '../../public/js/home-storage.js?v=7f0bd575';
-import { CURRANTS_PER_CREDIT, UPGRADE_TEXT } from '../../public/js/furniture-upgrades.js?v=16a094aa';
+import { CURRANTS_PER_CREDIT, UPGRADE_TEXT } from '../../public/js/furniture-upgrades.js?v=db7c8776';
 import { MAX_CASES_PER_HOME } from '../../public/js/trophy-case-styles.js?v=e411193a';
 import { commandsGuide } from './commands.mjs';
 
@@ -1101,7 +1101,7 @@ export const GUIDES = [
       ] },
       { h: 'Styles', steps: [
         'Click a placed piece and choose Upgrade, or Change style once it has one.',
-        `Some styles are Free for everyone. The others cost ${n0(CURRANTS_PER_CREDIT)} currants for each credit Glitch charged, and a style you bought says You own this.`,
+        `Some styles are Free for everyone. The others cost ${n0(CURRANTS_PER_CREDIT)} currants for each credit Glitch charged. Buying a style unlocks it on that piece (not account-wide), and a style that piece already has says You own this.`,
         'A piece that is for sale cannot be restyled.',
       ] },
       { h: 'Lights', steps: [
@@ -1143,7 +1143,7 @@ export const GUIDES = [
       { say: 'Leave Decoration Mode', ok: () => says('js/features/homes-feature.js', "closeLabel: 'Leave Decoration Mode',") },
       { say: 'Glitch sold many swatches for credits', ok: () => says('js/homes-catalog.js', 'costCredits') },
       { say: 'choose Upgrade, or Change style once it has one', ok: () => UPGRADE_TEXT.verbUpgrade === 'Upgrade' && UPGRADE_TEXT.verbChange === 'Change style' },
-      { say: `Some styles are Free for everyone. The others cost ${n0(CURRANTS_PER_CREDIT)} currants for each credit Glitch charged, and a style you bought says You own this.`, ok: () => UPGRADE_TEXT.freeForEveryone === 'Free for everyone' && UPGRADE_TEXT.owned === 'You own this' && says('js/furniture-upgrades.js', 'export function styleCurrants(credits) {') },
+      { say: `Some styles are Free for everyone. The others cost ${n0(CURRANTS_PER_CREDIT)} currants for each credit Glitch charged. Buying a style unlocks it on that piece (not account-wide), and a style that piece already has says You own this.`, ok: () => UPGRADE_TEXT.freeForEveryone === 'Free for everyone' && UPGRADE_TEXT.owned === 'You own this' && UPGRADE_TEXT.pieceNote.includes('this piece') && says('js/furniture-upgrades.js', 'export function styleCurrants(credits) {', 'export function pieceOwns(piece, id) {') },
       { say: 'A piece that is for sale cannot be restyled.', ok: () => UPGRADE_TEXT.forSale === "Cannot be upgraded while it's for sale" },
       { say: `choose Brightness, then pick ${orList(LIGHT_STEPS.map((x) => x.label))}`, ok: () => LIGHT_TEXT.verb === 'Brightness' && LIGHT_STEPS.at(-1).level === 0 },
       { say: 'Turn all lights in this room on (or off)', ok: () => LIGHT_TEXT.roomOn === 'Turn all lights in this room on' && LIGHT_TEXT.roomOff === 'Turn all lights in this room off' },

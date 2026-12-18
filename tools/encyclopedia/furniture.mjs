@@ -24,10 +24,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   BONUS_CARDS, BONUS_UPGRADE_CHANCE, BONUS_UPGRADE_MAX_CREDITS, FURNITURE_UPGRADES, UPGRADE_TEXT, styleCurrants,
-} from '../../public/js/furniture-upgrades.js?v=16a094aa';
+} from '../../public/js/furniture-upgrades.js?v=db7c8776';
 import { MADE_CASE, TROPHY_CASE_CLASSES, TROPHY_CASE_STYLES } from '../../public/js/trophy-case-styles.js?v=e411193a';
 import { OLD_CABINET_CLASSES } from '../../public/js/cabinet-styles.js?v=48f7c71c';
-import { furnitureDef } from '../../public/js/home-decor.js?v=4a47bef0';
+import { furnitureDef } from '../../public/js/home-decor.js?v=a8abde32';
 import { styleLabBadge, stylePrice, stylesOf } from '../catalog/styles.mjs';
 import { loadCosts } from '../catalog/costs.mjs';
 import { andList, esc, fmt, inRemake, orList, statusLabel } from './parts.mjs';
@@ -168,7 +168,7 @@ function stylesHow(x, P, info) {
   const pick = x.id === MADE_CASE
     ? `in Decorate, ${UPGRADE_TEXT.verbChange} on a placed case picks its style.`
     : `in Decorate, ${UPGRADE_TEXT.verbUpgrade} on a placed piece picks its style, and ${UPGRADE_TEXT.verbChange} picks another later.`;
-  const lines = [`Styles: ${esc(pick)} ${andList(price)}.${paid.length ? ' A style you have bought stays yours.' : ''}`];
+  const lines = [`Styles: ${esc(pick)} ${andList(price)}.${paid.length ? ' A style you buy stays yours on that piece.' : ''}`];
   const rolls = x.styles.filter((s) => canRoll(x, s)).length;
   if (rolls) {
     const cards = x.bonus.map((c) => (info(`imagination:${c}`) ? `<a href="${P.href(`imagination:${c}`)}">${esc(info(`imagination:${c}`).name)}</a>` : esc(c)));
