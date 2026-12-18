@@ -858,7 +858,7 @@ function buildFireflyView(engine, entity) {
     hover: 74 + (seed % 70),
     t: 0,
   };
-  entity.target = targetFor(engine, entity, root, { airborne: true });
+  entity.target = targetFor(engine, entity, root, FIREFLY_TARGET);
   // #930: one let out of a jar starts at the player and escapes to its box (escaping_onEnter).
   if (entity.escapeFrom) {
     root.x = entity.escapeFrom.x;
@@ -1789,6 +1789,14 @@ function performVerb(engine, entity, verbId) {
 
 /** A Firefly's subtitle (it has no verb: the jar is opened from the pack). */
 export const FIREFLY_SUBTITLE = 'Open a Firefly Jar near it to catch it';
+/**
+ * #1535: a Firefly's target. It has no verb (the jar is opened from the pack), so it is click-only:
+ * never the Enter key's nearest thing, never glowing in reach, never a phone's chip (game.js
+ * interactReach), and so never taking the prompt from the resource it hangs about. Glitch's was
+ * not_selectable (npc_firefly.js itemDef, Itemstack.as is_selectable: no glow, menu or key); a click
+ * or hover still names it here, with FIREFLY_SUBTITLE's hint.
+ */
+export const FIREFLY_TARGET = Object.freeze({ airborne: true, clickOnly: true });
 /**
  * Flight speeds (px/s). apiStartFlyingTo took 15 to a jar and 5 escaping (npc_firefly.js 188, 287):
  * the remake keeps the 3 to 1 and picks a pace a 500 px draw finishes in under three seconds.
