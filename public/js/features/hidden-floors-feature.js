@@ -233,7 +233,7 @@ function cueLayer(engine) {
   return unfiltered;
 }
 
-/** #1490: Subtle remake-only exit cue (makeWorldLabel so Camera Mode Snaps hide it cleanly). */
+/** #1490: Subtle exit cue (makeWorldLabel so Camera Mode Snaps hide it cleanly). */
 function drawExitCue(engine, row) {
   if (!engine?.PIXI?.Text || !engine?.entityLayer) return;
   const host = cueLayer(engine);

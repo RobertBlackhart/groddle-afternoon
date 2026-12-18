@@ -31,6 +31,7 @@
   "GUVMHH74U2V245O": "Egret Taun Towers, floor 3 (aptedge, Austin 2026-12-13 'Can you fix these edges'): a tower floor ends at its end walls and draws its own section past them (tower-floors.js endFillDecos)"
  },
  "held": {
+  "GA51072NDPB2RPN": "changed since its sweep",
   "GA5134UPLRU29OH": "nothing to draw (fade-only)",
   "GA53N05IG9S2BLR": "failed the edge sweep: austin:seam, austin:foreign",
   "GA57AV78DL13O51": "nothing to draw (fade-only)",
@@ -51,6 +52,8 @@
   "GA93EC9GHI824JT": "failed the edge sweep: austin:streaks, fhd-wide:seam, fhd-wide:bare",
   "GA93VBH3H3D38HF": "nothing to draw (fade-only)",
   "GA9499BQDPB2P0S": "failed the edge sweep: rail-1440:seam",
+  "GA94AT3RDPB2U91": "changed since its sweep",
+  "GA94CFMRDPB2VIC": "changed since its sweep",
   "GA94E8ASDPB203T": "vetoed",
   "GA961CLV4G8252G": "vetoed",
   "GA9EAH3R8DT2R18": "failed the edge sweep: austin:seam, austin:foreign",
@@ -132,6 +135,7 @@
   "GIF1FHA10312KLV": "changed since its sweep",
   "GIF1Q3IQM7122SP": "nothing to draw (fade-only)",
   "GIF1Q6PMN7123NQ": "nothing to draw (fade-only)",
+  "GIF3E4IKDPB2SCK": "changed since its sweep",
   "GIF3LGVODPB29DT": "failed the edge sweep: austin:seam, qhd-original:seam, rail:seam",
   "GIF63N5UTE92SVD": "changed since its sweep",
   "GIF6CR9OO302G5V": "changed since its sweep",

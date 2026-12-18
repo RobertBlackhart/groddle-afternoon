@@ -67,6 +67,7 @@ const GAME_SELECTS = {
   'public/js/features/climb-lab-feature.js': 3, // the climb lab panel (?climblab=, solo): Tier, Look, and Go to
   'public/js/features/calendar-feature.js': 2, // the Ur calendar's reminder month and day pickers
   'public/js/features/hall-goals-feature.js': 1, // the Group Hall board motion's duration picker
+  'public/js/note-view.js': 1, // the safety/report dialog's Reason category picker
 };
 /** The level builder's selects (its own page, /console/builder/, js/builder/editor.js). */
 const BUILDER_SELECTS = {

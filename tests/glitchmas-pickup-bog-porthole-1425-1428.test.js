@@ -40,8 +40,8 @@ globalThis.document = {
 };
 
 const { KEEPSAKE_ART, KEEPSAKE_CLASS, KEEPSAKE_ITEM, STRING_CLASS, STRING_ITEM, keepsakeStrung } = await import('../public/js/glitchmas-keepsake.js?v=d540a171');
-const { INTERIOR, createHomeDecorState, pickUpFurniture, placeFurniture } = await import('../public/js/home-decor.js?v=a25a539c');
-const { buybackRoom, restoreBuybackRoom } = await import('../public/js/home-buyback.js?v=80e71bfa');
+const { INTERIOR, createHomeDecorState, pickUpFurniture, placeFurniture } = await import('../public/js/home-decor.js?v=f020e362');
+const { buybackRoom, restoreBuybackRoom } = await import('../public/js/home-buyback.js?v=fafa1b4e');
 const { countItem, ensureItem } = await import('../public/js/inventory.js?v=2f6c65d7');
 const { behindFloor } = await import('../public/js/reach.js?v=4a16bf56');
 const { FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=6b7f2f96');
@@ -53,11 +53,11 @@ const {
   setActiveBogStyle,
 } = await import('../public/js/bog-apartment.js?v=a18702b4');
 const { setBogApartment } = await import('../public/js/apartment.js?v=35d79a6a');
-const { homesFeature, apartmentGiveBack, treehouseGiveBack } = await import('../public/js/features/homes-feature.js?v=73b37c1c');
-const { glitchmasKeepsakeFeature, packStringPlan } = await import('../public/js/features/glitchmas-keepsake-feature.js?v=7507491f');
-const { trophyInfoFeature } = await import('../public/js/features/trophy-info-feature.js?v=02bb91a5');
-const { potionsFeature } = await import('../public/js/features/potions-feature.js?v=e39e4777');
-const mb = await import('../public/js/features/moving-box-feature.js?v=fd1900dc');
+const { homesFeature, apartmentGiveBack, treehouseGiveBack } = await import('../public/js/features/homes-feature.js?v=6d4d11e4');
+const { glitchmasKeepsakeFeature, packStringPlan } = await import('../public/js/features/glitchmas-keepsake-feature.js?v=21e0269e');
+const { trophyInfoFeature } = await import('../public/js/features/trophy-info-feature.js?v=aab9480c');
+const { potionsFeature } = await import('../public/js/features/potions-feature.js?v=8ad1f0ab');
+const mb = await import('../public/js/features/moving-box-feature.js?v=688f578d');
 const { createDroppedItemState } = await import('../public/js/world-items.js?v=456b69a6');
 
 const ROOT = join(import.meta.dirname, '..');
@@ -276,7 +276,7 @@ describe('#1425 (1A): Strung Glitchmas Tree preserves string_of_lights on pickup
     const src = readFileSync(join(ROOT, 'public/js/features/group-hall-social-feature.js'), 'utf8');
     assert.match(src, /function hallPickUpFurniture\(s, id\)/);
     assert.match(src, /r\.classTsid === 'glitchmas_tree' && r\.strung === true/);
-    assert.match(src, /strungLock \? \{ disabled: true, title: HALL_STRUNG_PICKUP_MSG \}/);
+    assert.match(src, /if \(pickBtn && strungLock\) markOff\(pickBtn, HALL_STRUNG_PICKUP_MSG\);/);
     const msgMatch = src.match(/const HALL_STRUNG_PICKUP_MSG = '([^']+)';/);
     assert.ok(msgMatch, 'HALL_STRUNG_PICKUP_MSG defined');
     assert.doesNotMatch(msgMatch[1], /[—–]/, 'no em-dash or en-dash in hall strung pickup lock message');

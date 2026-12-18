@@ -28,11 +28,11 @@ import { itemName } from '../item-names.js?v=76538c9e';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { createMinnAccount } from '../minn-account.js?v=d4646b1d';
 import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=2f6c65d7';
-import { displayRefusal, isFurniture } from '../home-decor.js?v=a25a539c';
+import { displayRefusal, isFurniture } from '../home-decor.js?v=f020e362';
 import { isBagClass } from '../pack-slots.js?v=47306c63';
 import { canBeTraded } from '../tradeable.js?v=0ed9c668';
-import { FIND_SELLERS_TEXT as T, canSeekSellers, normalizeSellers } from '../find-sellers.js?v=c479f155';
-import { createFindSellersWindow } from '../ui/find-sellers-window.js?v=6fa43bea';
+import { FIND_SELLERS_TEXT as T, canSeekSellers, normalizeSellers } from '../find-sellers.js?v=8a0934d8';
+import { createFindSellersWindow } from '../ui/find-sellers-window.js?v=3ca6c40a';
 
 export const FIND_SELLERS_FEATURE_ID = 'find-sellers';
 export const FIND_SELLERS_VERB = 'sellers_find';

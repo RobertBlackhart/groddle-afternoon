@@ -1060,7 +1060,7 @@ const tsidBody = (tsid) => String(tsid || '').slice(1);
  * A street's bed at placement index 0 or 1: its key (where the street's state and the shared plot
  * ids keep it), its kind and its width. On the three Herb Gardens streets every bed is an herb bed
  * (first keyed herb2, second herb); everywhere else beds are 4-wide crop beds (#1500: removed the
- * remake's made-up herb bed on Hechey Track so herb beds exist only on the three Herb Gardens streets).
+ * starter herb bed on Hechey Track so herb beds exist only on the three Herb Gardens streets).
  * @returns {{ bed: string, gardenType: 'default'|'herb', cols: number }}
  */
 export function streetGardenBed(tsid, index) {

@@ -28,7 +28,7 @@ import {
   nearestTendPerClass,
   touchTendMode,
 } from '../public/js/tend-status.js?v=38a12db3';
-import { getVerbsFor } from '../public/content.js?v=d92c9647';
+import { getVerbsFor } from '../public/content.js?v=0fcbac69';
 import { applyPigState, applyTreeState } from '../public/js/street-objects.js?v=fcdd2bfe';
 import { PIGGY_LINES } from '../public/js/animal-mood.js?v=c8cc8797';
 

@@ -20,33 +20,36 @@
   ]
  },
  "artifact_butterfly_hair_clip": {
-  "none": "A keepsake: the finished artifact has no use of its own, and vendors and shrines won’t take it. Making it counts toward the artifact collecting badges.",
+  "lines": [
+   "A keepsake: making it counts toward the artifact collecting badges, and vendors and shrines won’t take it.",
+   "You can Donate to Archaeological Museum from your pack to clear it out (you get nothing back)."
+  ],
   "evidence": [
-   "public/js/features/artifacts-feature.js:14-16 \"Finished artifacts are keepsakes: pick up, drop, give (no verbs of their own)\"",
-   "public/js/features/artifacts-feature.js:100-115 registerItems: donatable false, sellable false, base cost 0 for every artifact class",
-   "public/js/features/artifacts-feature.js:395-396 packVerbs: only petrified rocks get a verb (Crack)",
-   "public/js/artifacts.js:87 ARTIFACT_TAGS collectible, artifact, no_rube, no_donate",
-   "grep: the class appears only in js/artifacts.js and assets/content/trade-items.json (tradeable online), no quest or other use"
+   "public/js/features/artifacts-feature.js:110-125 registerItems: donatable false, sellable false, base cost 0 for every artifact class",
+   "public/js/features/artifacts-feature.js:362-387 wholeArtifactMuseumVerbs / donateWholeArtifactToMuseum (#1460: Donate to Archaeological Museum)",
+   "public/js/artifacts.js:184-199 MUSEUM_COPY, isWholeArtifact"
   ]
  },
  "artifact_chicken_brick": {
-  "none": "A keepsake: the finished artifact has no use of its own, and vendors and shrines won’t take it. Making it counts toward the artifact collecting badges.",
+  "lines": [
+   "A keepsake: making it counts toward the artifact collecting badges, and vendors and shrines won’t take it.",
+   "You can Donate to Archaeological Museum from your pack to clear it out (you get nothing back)."
+  ],
   "evidence": [
-   "public/js/features/artifacts-feature.js:14-16 \"Finished artifacts are keepsakes: pick up, drop, give (no verbs of their own)\"",
-   "public/js/features/artifacts-feature.js:100-115 registerItems: donatable false, sellable false, base cost 0 for every artifact class",
-   "public/js/features/artifacts-feature.js:395-396 packVerbs: only petrified rocks get a verb (Crack)",
-   "public/js/artifacts.js:87 ARTIFACT_TAGS collectible, artifact, no_rube, no_donate",
-   "grep: the class appears only in js/artifacts.js and assets/content/trade-items.json (tradeable online), no quest or other use"
+   "public/js/features/artifacts-feature.js:110-125 registerItems: donatable false, sellable false, base cost 0 for every artifact class",
+   "public/js/features/artifacts-feature.js:362-387 wholeArtifactMuseumVerbs / donateWholeArtifactToMuseum (#1460: Donate to Archaeological Museum)",
+   "public/js/artifacts.js:184-199 MUSEUM_COPY, isWholeArtifact"
   ]
  },
  "artifact_glove_metal_finger": {
-  "none": "A keepsake: the finished artifact has no use of its own, and vendors and shrines won’t take it. Making it counts toward the artifact collecting badges.",
+  "lines": [
+   "A keepsake: making it counts toward the artifact collecting badges, and vendors and shrines won’t take it.",
+   "You can Donate to Archaeological Museum from your pack to clear it out (you get nothing back)."
+  ],
   "evidence": [
-   "public/js/features/artifacts-feature.js:14-16 \"Finished artifacts are keepsakes: pick up, drop, give (no verbs of their own)\"",
-   "public/js/features/artifacts-feature.js:100-115 registerItems: donatable false, sellable false, base cost 0 for every artifact class",
-   "public/js/features/artifacts-feature.js:395-396 packVerbs: only petrified rocks get a verb (Crack)",
-   "public/js/artifacts.js:87 ARTIFACT_TAGS collectible, artifact, no_rube, no_donate",
-   "grep: the class appears only in js/artifacts.js and assets/content/trade-items.json (tradeable online), no quest or other use"
+   "public/js/features/artifacts-feature.js:110-125 registerItems: donatable false, sellable false, base cost 0 for every artifact class",
+   "public/js/features/artifacts-feature.js:362-387 wholeArtifactMuseumVerbs / donateWholeArtifactToMuseum (#1460: Donate to Archaeological Museum)",
+   "public/js/artifacts.js:184-199 MUSEUM_COPY, isWholeArtifact"
   ]
  },
  "artifact_goggles": {
@@ -57,33 +60,36 @@
   ]
  },
  "artifact_magical_pendant": {
-  "none": "A keepsake: the finished artifact has no use of its own, and vendors and shrines won’t take it. Making it counts toward the artifact collecting badges.",
+  "lines": [
+   "A keepsake: making it counts toward the artifact collecting badges, and vendors and shrines won’t take it.",
+   "You can Donate to Archaeological Museum from your pack to clear it out (you get nothing back)."
+  ],
   "evidence": [
-   "public/js/features/artifacts-feature.js:14-16 \"Finished artifacts are keepsakes: pick up, drop, give (no verbs of their own)\"",
-   "public/js/features/artifacts-feature.js:100-115 registerItems: donatable false, sellable false, base cost 0 for every artifact class",
-   "public/js/features/artifacts-feature.js:395-396 packVerbs: only petrified rocks get a verb (Crack)",
-   "public/js/artifacts.js:87 ARTIFACT_TAGS collectible, artifact, no_rube, no_donate",
-   "grep: the class appears only in js/artifacts.js and assets/content/trade-items.json (tradeable online), no quest or other use"
+   "public/js/features/artifacts-feature.js:110-125 registerItems: donatable false, sellable false, base cost 0 for every artifact class",
+   "public/js/features/artifacts-feature.js:362-387 wholeArtifactMuseumVerbs / donateWholeArtifactToMuseum (#1460: Donate to Archaeological Museum)",
+   "public/js/artifacts.js:184-199 MUSEUM_COPY, isWholeArtifact"
   ]
  },
  "artifact_mirror_with_scribbles": {
-  "none": "A keepsake: the finished artifact has no use of its own, and vendors and shrines won’t take it. Making it counts toward the artifact collecting badges.",
+  "lines": [
+   "A keepsake: making it counts toward the artifact collecting badges, and vendors and shrines won’t take it.",
+   "You can Donate to Archaeological Museum from your pack to clear it out (you get nothing back)."
+  ],
   "evidence": [
-   "public/js/features/artifacts-feature.js:14-16 \"Finished artifacts are keepsakes: pick up, drop, give (no verbs of their own)\"",
-   "public/js/features/artifacts-feature.js:100-115 registerItems: donatable false, sellable false, base cost 0 for every artifact class",
-   "public/js/features/artifacts-feature.js:395-396 packVerbs: only petrified rocks get a verb (Crack)",
-   "public/js/artifacts.js:87 ARTIFACT_TAGS collectible, artifact, no_rube, no_donate",
-   "grep: the class appears only in js/artifacts.js and assets/content/trade-items.json (tradeable online), no quest or other use"
+   "public/js/features/artifacts-feature.js:110-125 registerItems: donatable false, sellable false, base cost 0 for every artifact class",
+   "public/js/features/artifacts-feature.js:362-387 wholeArtifactMuseumVerbs / donateWholeArtifactToMuseum (#1460: Donate to Archaeological Museum)",
+   "public/js/artifacts.js:184-199 MUSEUM_COPY, isWholeArtifact"
   ]
  },
  "artifact_mysterious_cube": {
-  "none": "A keepsake: the finished artifact has no use of its own, and vendors and shrines won’t take it. Making it counts toward the artifact collecting badges.",
+  "lines": [
+   "A keepsake: making it counts toward the artifact collecting badges, and vendors and shrines won’t take it.",
+   "You can Donate to Archaeological Museum from your pack to clear it out (you get nothing back)."
+  ],
   "evidence": [
-   "public/js/features/artifacts-feature.js:14-16 \"Finished artifacts are keepsakes: pick up, drop, give (no verbs of their own)\"",
-   "public/js/features/artifacts-feature.js:100-115 registerItems: donatable false, sellable false, base cost 0 for every artifact class",
-   "public/js/features/artifacts-feature.js:395-396 packVerbs: only petrified rocks get a verb (Crack)",
-   "public/js/artifacts.js:87 ARTIFACT_TAGS collectible, artifact, no_rube, no_donate",
-   "grep: the class appears only in js/artifacts.js and assets/content/trade-items.json (tradeable online), no quest or other use"
+   "public/js/features/artifacts-feature.js:110-125 registerItems: donatable false, sellable false, base cost 0 for every artifact class",
+   "public/js/features/artifacts-feature.js:362-387 wholeArtifactMuseumVerbs / donateWholeArtifactToMuseum (#1460: Donate to Archaeological Museum)",
+   "public/js/artifacts.js:184-199 MUSEUM_COPY, isWholeArtifact"
   ]
  },
  "artifact_necklace_amazonite": {
@@ -137,23 +143,25 @@
   ]
  },
  "artifact_nose_of_china": {
-  "none": "A keepsake: the finished artifact has no use of its own, and vendors and shrines won’t take it. Making it counts toward the artifact collecting badges.",
+  "lines": [
+   "A keepsake: making it counts toward the artifact collecting badges, and vendors and shrines won’t take it.",
+   "You can Donate to Archaeological Museum from your pack to clear it out (you get nothing back)."
+  ],
   "evidence": [
-   "public/js/features/artifacts-feature.js:14-16 \"Finished artifacts are keepsakes: pick up, drop, give (no verbs of their own)\"",
-   "public/js/features/artifacts-feature.js:100-115 registerItems: donatable false, sellable false, base cost 0 for every artifact class",
-   "public/js/features/artifacts-feature.js:395-396 packVerbs: only petrified rocks get a verb (Crack)",
-   "public/js/artifacts.js:87 ARTIFACT_TAGS collectible, artifact, no_rube, no_donate",
-   "grep: the class appears only in js/artifacts.js and assets/content/trade-items.json (tradeable online), no quest or other use"
+   "public/js/features/artifacts-feature.js:110-125 registerItems: donatable false, sellable false, base cost 0 for every artifact class",
+   "public/js/features/artifacts-feature.js:362-387 wholeArtifactMuseumVerbs / donateWholeArtifactToMuseum (#1460: Donate to Archaeological Museum)",
+   "public/js/artifacts.js:184-199 MUSEUM_COPY, isWholeArtifact"
   ]
  },
  "artifact_platinumium_spork": {
-  "none": "A keepsake: the finished artifact has no use of its own, and vendors and shrines won’t take it. Making it counts toward the artifact collecting badges.",
+  "lines": [
+   "A keepsake: making it counts toward the artifact collecting badges, and vendors and shrines won’t take it.",
+   "You can Donate to Archaeological Museum from your pack to clear it out (you get nothing back)."
+  ],
   "evidence": [
-   "public/js/features/artifacts-feature.js:14-16 \"Finished artifacts are keepsakes: pick up, drop, give (no verbs of their own)\"",
-   "public/js/features/artifacts-feature.js:100-115 registerItems: donatable false, sellable false, base cost 0 for every artifact class",
-   "public/js/features/artifacts-feature.js:395-396 packVerbs: only petrified rocks get a verb (Crack)",
-   "public/js/artifacts.js:87 ARTIFACT_TAGS collectible, artifact, no_rube, no_donate",
-   "grep: the class appears only in js/artifacts.js and assets/content/trade-items.json (tradeable online), no quest or other use"
+   "public/js/features/artifacts-feature.js:110-125 registerItems: donatable false, sellable false, base cost 0 for every artifact class",
+   "public/js/features/artifacts-feature.js:362-387 wholeArtifactMuseumVerbs / donateWholeArtifactToMuseum (#1460: Donate to Archaeological Museum)",
+   "public/js/artifacts.js:184-199 MUSEUM_COPY, isWholeArtifact"
   ]
  },
  "artifact_roll_of_blueprints": {
@@ -164,23 +172,25 @@
   ]
  },
  "artifact_torn_manuscript": {
-  "none": "A keepsake: the finished artifact has no use of its own, and vendors and shrines won’t take it. Making it counts toward the artifact collecting badges.",
+  "lines": [
+   "A keepsake: making it counts toward the artifact collecting badges, and vendors and shrines won’t take it.",
+   "You can Donate to Archaeological Museum from your pack to clear it out (you get nothing back)."
+  ],
   "evidence": [
-   "public/js/features/artifacts-feature.js:14-16 \"Finished artifacts are keepsakes: pick up, drop, give (no verbs of their own)\"",
-   "public/js/features/artifacts-feature.js:100-115 registerItems: donatable false, sellable false, base cost 0 for every artifact class",
-   "public/js/features/artifacts-feature.js:395-396 packVerbs: only petrified rocks get a verb (Crack)",
-   "public/js/artifacts.js:87 ARTIFACT_TAGS collectible, artifact, no_rube, no_donate",
-   "grep: the class appears only in js/artifacts.js and assets/content/trade-items.json (tradeable online), no quest or other use"
+   "public/js/features/artifacts-feature.js:110-125 registerItems: donatable false, sellable false, base cost 0 for every artifact class",
+   "public/js/features/artifacts-feature.js:362-387 wholeArtifactMuseumVerbs / donateWholeArtifactToMuseum (#1460: Donate to Archaeological Museum)",
+   "public/js/artifacts.js:184-199 MUSEUM_COPY, isWholeArtifact"
   ]
  },
  "artifact_wooden_apple": {
-  "none": "A keepsake: the finished artifact has no use of its own, and vendors and shrines won’t take it. Making it counts toward the artifact collecting badges.",
+  "lines": [
+   "A keepsake: making it counts toward the artifact collecting badges, and vendors and shrines won’t take it.",
+   "You can Donate to Archaeological Museum from your pack to clear it out (you get nothing back)."
+  ],
   "evidence": [
-   "public/js/features/artifacts-feature.js:14-16 \"Finished artifacts are keepsakes: pick up, drop, give (no verbs of their own)\"",
-   "public/js/features/artifacts-feature.js:100-115 registerItems: donatable false, sellable false, base cost 0 for every artifact class",
-   "public/js/features/artifacts-feature.js:395-396 packVerbs: only petrified rocks get a verb (Crack)",
-   "public/js/artifacts.js:87 ARTIFACT_TAGS collectible, artifact, no_rube, no_donate",
-   "grep: the class appears only in js/artifacts.js and assets/content/trade-items.json (tradeable online), no quest or other use"
+   "public/js/features/artifacts-feature.js:110-125 registerItems: donatable false, sellable false, base cost 0 for every artifact class",
+   "public/js/features/artifacts-feature.js:362-387 wholeArtifactMuseumVerbs / donateWholeArtifactToMuseum (#1460: Donate to Archaeological Museum)",
+   "public/js/artifacts.js:184-199 MUSEUM_COPY, isWholeArtifact"
   ]
  },
  "avatar_embiggenifier": {

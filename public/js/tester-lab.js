@@ -251,6 +251,17 @@ export const TESTER_LAB_ALL_WEIRD_ROOMS = Object.freeze([
   ...TESTER_LAB_OLD_GRODDLE_VAULT,
 ]);
 
+const OLD_GRODDLE_VAULT_TSIDS = Object.freeze(new Set(TESTER_LAB_OLD_GRODDLE_VAULT.map((r) => r.tsid)));
+
+function canonicalStreetTsid(tsid) {
+  const s = String(tsid || '');
+  return /^L[A-Z0-9]{8,20}$/.test(s) ? `G${s.slice(1)}` : s;
+}
+
+export function isOldGroddleVaultTsid(tsid) {
+  return OLD_GRODDLE_VAULT_TSIDS.has(canonicalStreetTsid(tsid));
+}
+
 /** #1479: Barrier/wall IDs bypassed only during Weird Door exploration (never during quests). */
 export const WEIRD_ROOM_IGNORED_WALLS = Object.freeze({
   // Institute of Ocular Testing: one-way wall (pc_perm: 1 at x=715) traps free explorers on the right landing.
@@ -259,7 +270,7 @@ export const WEIRD_ROOM_IGNORED_WALLS = Object.freeze({
 });
 
 export function weirdRoomByTsid(tsid) {
-  const s = String(tsid || '');
+  const s = canonicalStreetTsid(tsid);
   return TESTER_LAB_ALL_WEIRD_ROOMS.find((r) => r.tsid === s) || null;
 }
 

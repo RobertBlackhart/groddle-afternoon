@@ -26,21 +26,21 @@ import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';
 import { sceneAnim } from '../deco-anim.js?v=b19c4aeb';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=24881530';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=16a094aa';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=dde1398c';
 import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
 import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
 import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
-import { ownStaffPlaque } from '../staff-plaque.js?v=2fa7ac07';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=4842134a';
-import { finderFlagOn, setFinderFlag } from '../finder.js?v=17d2e071';
-import { openFindMode } from './finder-feature.js?v=4441dacf';
-import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=b31fd390';
+import { ownStaffPlaque } from '../staff-plaque.js?v=ebdf615a';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=7b445359';
+import { finderFlagOn, setFinderFlag } from '../finder.js?v=87042480';
+import { openFindMode } from './finder-feature.js?v=971fd9a3';
+import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=97454b60';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=b60e466a';
-import { libraryJob } from '../group-hall-library.js?v=7be8c0fb';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=a282ca92';
+import { libraryJob } from '../group-hall-library.js?v=771e4636';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import {
   TESTER_LAB_ARRIVE_SCREEN,
@@ -69,6 +69,7 @@ import {
   TESTER_LAB_WEIRD_ROOMS,
   TESTER_TIERS,
   WEIRD_ROOM_IGNORED_WALLS,
+  isOldGroddleVaultTsid,
   isTesterLabTsid,
   isWeirdRoomTsid,
   labWallJumpStep,
@@ -81,7 +82,7 @@ import {
   testerLabTierInfo,
   testerLabUnlockedTier,
   weirdRoomByTsid,
-} from '../tester-lab.js?v=5972344d';
+} from '../tester-lab.js?v=544155d2';
 
 export const TESTER_LAB_FEATURE_ID = 'tester-lab';
 const HOLD = 'tester_lab';
@@ -2316,7 +2317,7 @@ export const testerLabFeature = {
       architectPlaque: slice?.architectPlaque === true || engine?.testerLabState?.architectPlaque === true,
     });
     const back = slice?.returnTo;
-    returnTo = back && typeof back.tsid === 'string' && /^[A-Z0-9_]{3,40}$/.test(back.tsid) && !isTesterLabTsid(back.tsid)
+    returnTo = back && typeof back.tsid === 'string' && /^[A-Z0-9_]{3,40}$/.test(back.tsid) && !isTesterLabTsid(back.tsid) && !isOldGroddleVaultTsid(back.tsid)
       ? {
         tsid: back.tsid,
         label: String(back.label || '').slice(0, 80),
@@ -2330,6 +2331,10 @@ export const testerLabFeature = {
   },
 
   reloadLocation(saved, engine) {
+    if (isOldGroddleVaultTsid(saved?.tsid)) {
+      const back = returnTo || INTERROGATION_FALLBACK;
+      return { tsid: back.tsid, x: back.x, y: back.y };
+    }
     if (!isTesterLabTsid(saved?.tsid)) return null;
     if (testerLabAllowed(engine)) return null;
     const back = returnTo || INTERROGATION_FALLBACK;
@@ -2400,9 +2405,18 @@ export const testerLabFeature = {
       if (meta.bypassFeatureGates || testerLabAllowed(engine)) return null;
       return { ok: false, msg: TESTER_LAB_TEXT.accessDenied };
     }
+    if (isOldGroddleVaultTsid(tsid)) {
+      if (meta.bypassFeatureGates || (inWeirdRoom(engine) && testerLabTier(engine) >= 4)) return null;
+      return { ok: false, msg: TESTER_LAB_TEXT.weirdDoorLocked };
+    }
     if (here(engine) && engine.instanceHold === HOLD && !leaving && !meta.bypassFeatureGates) {
       // #1421: teleports, home trips, and races may leave The Testers' Lab freely (matching party-spaces-feature).
       if (meta.via === 'teleport' || meta.via === 'home' || meta.via === 'race') return null;
+      return { ok: false, msg: TESTER_LAB_TEXT.noMapRoutes };
+    }
+    if (inWeirdRoom(engine) && !leaving && !meta.bypassFeatureGates) {
+      if (isOldGroddleVaultTsid(tsid) || isTesterLabTsid(tsid)) return null;
+      if (meta.via === 'home' || meta.via === 'race') return null;
       return { ok: false, msg: TESTER_LAB_TEXT.noMapRoutes };
     }
     return null;
@@ -2595,8 +2609,15 @@ export const testerLabFeature = {
   /** #1501: Weird Door visits (including the Old Groddle Vault) and the Lab never count toward Exploration or Completist badges. */
   skipStreetVisit(tsid, engine) {
     if (here(engine) || inWeirdRoom(engine)) return true;
-    if (isTesterLabTsid(tsid)) return true;
+    if (isTesterLabTsid(tsid) || isOldGroddleVaultTsid(tsid)) return true;
     return null;
+  },
+
+  /** #1501: Testers' Lab, Old Groddle Vault streets, and active Weird Door visits block Teleportation Points, Scripts, and Summoning. */
+  instanceStreet(tsid, engine) {
+    return isTesterLabTsid(tsid) || isOldGroddleVaultTsid(tsid) || (inWeirdRoom(engine) && isWeirdRoomTsid(tsid))
+      ? true
+      : null;
   },
 
   /** #1479: Bypass one-way quest-room barriers (e.g. Ocular Lab wall_1323994553586) only during Weird Door visits. */
@@ -2645,7 +2666,9 @@ export const testerLabFeature = {
   },
 
   snapPlaceHere(engine) {
-    return here(engine) ? { place: 'tester_lab', label: TESTER_LAB_LABEL } : null;
+    return here(engine) || inWeirdRoom(engine) || isOldGroddleVaultTsid(engine?.streetTsid)
+      ? { place: 'tester_lab', label: TESTER_LAB_LABEL }
+      : null;
   },
 
   labelFor(tsid) {

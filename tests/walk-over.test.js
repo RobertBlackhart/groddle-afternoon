@@ -180,8 +180,8 @@ describe('game.js wiring', () => {
   });
 
   it('physics and the dry run step with the same options', () => {
-    assert.match(game, /function avatarStepOptions\(dt = 1\) \{\s*return \{\s*dt,\s*buff: combinedPhysics\(\),\s*platforms: streetPlatforms,\s*barriers: barriersScreen\(currentStreet\),\s*worldW: WORLD_W,/);
-    assert.match(game, /stepOpts\.dt = dt;\n\s*stepOpts\.buff = combinedPhysics\(\);\n\s*stepOpts\.platforms = streetPlatforms;\n\s*stepOpts\.barriers = barriersScreen\(currentStreet\);\n\s*stepOpts\.worldW = WORLD_W;[\s\S]{0,900}stepAvatar\(player, stepOpts\);/);
+    assert.match(game, /function avatarStepOptions\(dt = 1\) \{\s*return \{\s*dt,\s*buff: combinedPhysics\(\),\s*platforms: streetPlatforms,\s*barriers: activeStreetBarriers\(currentStreet\),\s*worldW: WORLD_W,/);
+    assert.match(game, /stepOpts\.dt = dt;\n\s*stepOpts\.buff = combinedPhysics\(\);\n\s*stepOpts\.platforms = streetPlatforms;\n\s*stepOpts\.barriers = activeStreetBarriers\(currentStreet\);\n\s*stepOpts\.worldW = WORLD_W;[\s\S]{0,900}stepAvatar\(player, stepOpts\);/);
     assert.match(game, /const opts = \{ \.\.\.avatarStepOptions\(1\), ground: /);
   });
 });

@@ -34,7 +34,8 @@ import {
   normalizeFixedMachine,
 } from '../public/js/machine-rooms.js?v=e7264b47';
 import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=bd836a40';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=d7ccde99';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=12471466';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=9b87dc31';
 import { RECIPE_CATALOG, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=de9968bf';
 import { platformsScreen } from '../public/js/street-model.js?v=dd61bc83';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, skipWithoutSite } from '../tools/repos.mjs';
@@ -599,5 +600,102 @@ describe('#1507: HomeMachines.php DB & ledger end-to-end (fixed rooms + security
     assert.equal(res.meadowGet.http, 200);
     assert.equal(res.meadowGet.body.fixed.length, 5);
     assert.equal(res.meadowGet.body.machines.length, 0);
+  });
+});
+
+describe('#1507: home-machines-feature ignores fixed Community Machine Room messages (no duplicate refusal toast)', () => {
+  const savedGlobals = {};
+  afterEach(() => {
+    homeMachinesFeature._reset();
+    for (const [k, v] of Object.entries(savedGlobals)) {
+      if (v === undefined) delete globalThis[k];
+      else globalThis[k] = v;
+    }
+  });
+
+  it('ignores msg:home_machine_done and msg:home_machine_changed when owner === 0 or req >= 500_000_000', () => {
+    for (const k of ['document', 'GRODDLE_MP_BOOT', 'fetch']) {
+      if (!(k in savedGlobals)) savedGlobals[k] = globalThis[k];
+    }
+    globalThis.document = { baseURI: 'https://groddle.test/', createElement: () => ({ width: 1, height: 1, getContext: () => ({}) }) };
+    globalThis.GRODDLE_MP_BOOT = { nonce: '0123456789' };
+    globalThis.fetch = async () => ({ ok: true, status: 200, headers: { get: () => null }, json: async () => ({ machines: [], placed: [], taken: [] }) });
+
+    const handlers = {};
+    const toasts = [];
+    const sounds = [];
+    const client = {
+      state: 'online',
+      me: { id: 7, name: 'Player7' },
+      on(ev, fn) {
+        (handlers[ev] ||= []).push(fn);
+        return () => {};
+      },
+      send() { return true; },
+    };
+    const engine = {
+      mode: 'multiplayer',
+      started: true,
+      streetTsid: 'GHALLROOM00689',
+      inv: {},
+      pc: { energy: 100, imaginationUpgrades: [] },
+      homeContext: () => ({ inHome: false }),
+      transientInstance: () => false,
+      query: (hook) => (hook === 'realtimeClient' ? client : null),
+      toast: (msg) => toasts.push(msg),
+      playSound: (k) => sounds.push(k),
+      setData() {},
+      pushActivity() {},
+      save() {},
+    };
+
+    homeMachinesFeature.onTick(16, Date.now(), engine);
+    assert.equal(handlers['msg:home_machine_done']?.length, 1);
+    assert.equal(handlers['msg:home_machine_changed']?.length, 1);
+
+    // Fixed machine refusal (owner: 0, req: 500_000_001) must NOT trigger a duplicate toast or failure sound.
+    handlers['msg:home_machine_done'][0]({
+      req: 500_000_001,
+      owner: 0,
+      verb: 'use',
+      status: 'refused',
+      why: 'busy',
+      text: 'Someone else is using this.',
+    });
+    // Also ignored when only owner === 0 or only req >= 500_000_000.
+    handlers['msg:home_machine_done'][0]({
+      req: 42,
+      owner: 0,
+      verb: 'refuel',
+      status: 'refused',
+      text: 'Already full.',
+    });
+    handlers['msg:home_machine_done'][0]({
+      req: 500_000_002,
+      owner: 9,
+      verb: 'use',
+      status: 'refused',
+      text: 'Machine rooms only.',
+    });
+    handlers['msg:home_machine_changed'][0]({
+      owner: 0,
+      verb: 'use',
+      now: Date.now(),
+      machine: { id: 'rm-hall689-3', owner: 0, class: 'woodworker', place: 'mr:h689', rx: 169, fuel: 190, music: true, job: null, waiting: [], fixed: true },
+    });
+    assert.deepEqual(toasts, []);
+    assert.deepEqual(sounds, []);
+
+    // Normal player-placed machine refusal (owner > 0, req < 500_000_000) still toasts as expected.
+    handlers['msg:home_machine_done'][0]({
+      req: 3,
+      owner: 7,
+      verb: 'use',
+      status: 'refused',
+      why: 'busy',
+      text: 'Your machine is busy.',
+    });
+    assert.deepEqual(toasts, ['Your machine is busy.']);
+    assert.deepEqual(sounds, ['CLICK_FAILURE']);
   });
 });

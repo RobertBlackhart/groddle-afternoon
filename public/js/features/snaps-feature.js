@@ -814,7 +814,10 @@ function snapEditor(engine, s, source, img, { recipe = null } = {}) {
 function snapSpot(engine) {
   const client = engine.query?.('realtimeClient');
   const home = engine.homeContext?.() || {};
-  const street = snapStreet({
+  // A private place that names itself (birthday party, Testers' Lab / Old Groddle Vault, Party Hall):
+  // check snapPlaceHere first so retired/private places never record a public Snap Travel street.
+  const place = engine.query?.('snapPlaceHere', engine) || null;
+  const street = place ? '' : snapStreet({
     realtime: client?.state === 'online' ? client.street : '',
     street: engine.streetTsid,
     dropTsid: engine.dropTsid,
@@ -822,9 +825,6 @@ function snapSpot(engine) {
     inHome: Boolean(home.inHome),
     indexed: (tsid) => Boolean(resolveIndexTsid(tsid) === tsid && STREET_INDEX.streets?.[tsid]),
   });
-  // A private place that names itself (the birthday party: "Flask's birthday party"; the site names it
-  // from the event it runs, birthday-party-feature snapPlaceHere).
-  const place = street ? null : engine.query?.('snapPlaceHere', engine) || null;
   return { street, x: Math.round(engine.player?.x || 0), y: Math.round(engine.player?.y || 0), ...(place ? { place: place.place, placeLabel: place.label } : {}) };
 }
 

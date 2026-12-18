@@ -13,7 +13,7 @@ import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';
 import { INTERROGATION_FALLBACK, INTERROGATION_FLOOR_Y } from '../interrogation-room.js?v=f621c3b9';
 import { PARTY_SPACES } from '../party-spaces.js?v=b3a31fcf';
 import { normalizeRadio, radioSeekSec } from '../birthday-party.js?v=2505079e';
-import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=5972344d';
+import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=544155d2';
 import { EVENT_LINK_EVENT } from '../chat-links.js?v=d222de94';
 import {
   EVENT_ATM_OPTIONS,
@@ -55,7 +55,7 @@ import {
   normalizeEventDecor,
   piecesForSlot,
   validateEventPlan,
-} from '../host-event.js?v=7aa4b756';
+} from '../host-event.js?v=bd2480fe';
 
 const HOLD = 'host_event';
 const DOOR_CLASS = 'host_event_door';

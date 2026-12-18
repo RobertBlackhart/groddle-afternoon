@@ -28,7 +28,7 @@ import {
   recordFinderHarvest,
   searchFinder,
   setFinderFlag,
-} from '../finder.js?v=17d2e071';
+} from '../finder.js?v=87042480';
 
 let catalog = null;
 let catalogPromise = null;

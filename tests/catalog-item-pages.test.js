@@ -23,7 +23,7 @@ const inRemake = data.items.filter((i) => i.status === 'source');
 const recipes = JSON.parse(readFileSync(join(pub, 'assets/content/recipes.json'), 'utf8'));
 const costs = await loadCosts(spike);
 const making = await import('../public/js/making.js?v=de9968bf');
-const vendor = await import('../public/js/vendor.js?v=3bccbe29');
+const vendor = await import('../public/js/vendor.js?v=79905cfd');
 const pack = await import('../public/js/pack-slots.js?v=47306c63');
 const storage = await import('../public/js/home-storage.js?v=7f0bd575');
 const unescape = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
@@ -48,7 +48,7 @@ describe('What it is for', () => {
     // Every "no use" line is one a person checked (uses.json none), not the builder's default.
     assert.deepEqual(none.map((i) => i.id).filter((id) => !curatedNone.has(id)), []);
     assert.ok(none.length <= 40, `${none.length} items with no use`);
-    assert.match(page('artifact_wooden_apple'), /A keepsake: the finished artifact has no use of its own/);
+    assert.match(page('artifact_necklace_amazonite'), /A keepsake: the finished necklace has no use of its own/);
   });
 
   it('cites a remake file and line for every hand-written use, and the lines exist', () => {
@@ -79,7 +79,7 @@ describe('What it is for', () => {
     // online, against an item with no use at all (the verbs every item has, Find Sellers and the
     // chat link): a lane that adds a use fails here until uses.json says what it is for.
     const inventory = await import('../public/js/inventory.js?v=2f6c65d7');
-    const { FEATURES } = await import('../public/js/features/index.js?v=f678bfbb');
+    const { FEATURES } = await import('../public/js/features/index.js?v=d45884bd');
     const PROBE = 'zz_catalog_use_probe';
     inventory.ensureItem(PROBE, { label: 'Probe', baseCost: 10 });
     const verbsOf = (cls, mode) => {

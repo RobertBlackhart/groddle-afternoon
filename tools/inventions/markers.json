@@ -2476,8 +2476,7 @@
     "ours: * SEEDED ROLL (ours): a string hash and a seeded PRNG, so every": "weather-796"
   },
   "public/js/shared-gardens.js": {
-    "ours: Community Garden (js/group-hall-upgrades.js, ours) is shared": "group-hall-upgrades",
-    "remake-own: 'GLI2V0UN7RD1T2J', // Hechey Track (the remake's own beds, kept: Austin": "starter-street-extras"
+    "ours: Community Garden (js/group-hall-upgrades.js, ours) is shared": "group-hall-upgrades"
   },
   "public/js/shared-patches.js": {
     "ours: * Ours (G564 slice 3): a clear that lands after another": "ours-shared-patches",

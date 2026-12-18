@@ -26,7 +26,7 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TELEPORTER_CENSUS, WIRED_TELEPORTERS, AXIS_DENYDE_TSID, INTATE_TREATS_TSID, CORRIDOR_FIVE_TSID, collisionTeleportersOn } from '../public/js/collision-teleporters.js?v=bc9c3d63';
-import { walkInTeleportersOn, mapShowsTeleporter } from '../public/js/features/hidden-floors-feature.js?v=16f49108';
+import { walkInTeleportersOn, mapShowsTeleporter } from '../public/js/features/hidden-floors-feature.js?v=882e4b81';
 import { TELEPORTERS, inTeleporter, PLAIN_JUMP_APEX } from '../public/js/hidden-floors.js?v=51ab10a6';
 import { HELL_LOCATION } from '../public/js/hell.js?v=280262b6';
 import { AXIS_DENYDE_ARRIVAL, AXIS_DENYDE_STREET_ID, CAVE_IN_STREET_ID } from '../public/js/ilmenskie-quest.js?v=e7220e60';

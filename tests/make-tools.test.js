@@ -176,10 +176,10 @@ describe('the window: tools first, a tool\'s screen with a way back, two searche
   });
 
   it('N and the Make button open on the last tool or the tools; a machine or the pack opens a tool', () => {
-    assert.match(open, /const openTool = makeOpeningTool\(\{\s*stationTool: makeStation\?\.tool,\s*askedTool: tool,\s*lastTool: makeLastTool,\s*known: \(id\) => Boolean\(TOOL_CATALOG\[id\]\),\s*usable: \(id\) => hasTool\(inv, id\),\s*\}\);/);
+    assert.match(open, /const openTool = searchQuery \? null : makeOpeningTool\(\{\s*stationTool: makeStation\?\.tool,\s*askedTool: tool,\s*lastTool: makeLastTool,\s*known: \(id\) => Boolean\(TOOL_CATALOG\[id\]\),\s*usable: \(id\) => hasTool\(inv, id\),\s*\}\);/);
     assert.match(open, /if \(openTool\) \{\s*makeToolFilter = openTool;\s*makeLastTool = openTool;\s*\}/, 'a tool opened from the pack or a machine is the last used');
     assert.match(open, /makeView = openTool \? 'tool' : 'tools';/);
-    assert.match(open, /makeSearchQuery = '';/);
+    assert.match(open, /const searchQuery = String\(search \|\| ''\)\.trim\(\);[\s\S]*makeSearchQuery = searchQuery;/);
     assert.match(game, /if \(isPlainKey\(e, 'n'\)\) openMakePanel\(\);/);
     assert.match(game, /openMakeStation: \(station\) => openMakePanel\(station\),/);
     assert.match(game, /openMakePanel\(null, \{ tool: slot\.isTool \? classTsid : recipeTarget\.tool, pinned: Boolean\(slot\.isTool\) \}\);/, '#1230: a tool\'s own card pins it');

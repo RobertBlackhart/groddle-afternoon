@@ -8,10 +8,10 @@ import { join } from 'node:path';
 
 import { END_SEAM, roomPieces } from '../public/js/home-wallpaper.js?v=925f1836';
 import { WALLPAPER_MAPS } from '../public/js/home-wallpaper-art.js?v=a8b5d165';
-import { DOCK_GAP, DOCK_W, dockedPickerSpot } from '../public/js/furniture-upgrade-picker.js?v=ede6c23a';
+import { DOCK_GAP, DOCK_W, dockedPickerSpot } from '../public/js/furniture-upgrade-picker.js?v=de9b5410';
 import { filterSwatches, swatchFilters } from '../public/js/ui/home-builder.js?v=b9f4ec17';
-import { listTextures } from '../public/js/home-decor.js?v=a25a539c';
-import { salePlacementKey } from '../public/js/home-street-mp.js?v=f69f293e';
+import { listTextures } from '../public/js/home-decor.js?v=f020e362';
+import { salePlacementKey } from '../public/js/home-street-mp.js?v=60c64049';
 import { beginHomeVisit, createHomeState, imagineHome } from '../public/js/homes.js?v=2b1db9f5';
 
 const root = join(import.meta.dirname, '..');
@@ -179,7 +179,7 @@ describe('57: a visit to a friend\'s home from yours ends your stay at home', ()
 
   it('any trip to a world street clears it, from a scene too', () => {
     const enter = game.slice(game.indexOf('  async enter(tsid, opts = {}) {'), game.indexOf('// G213: every energy/mood gain'));
-    assert.match(enter, /if \(homeState\.inHome\) homeState\.inHome = false;\s*const resolved = resolveIndexTsid/);
+    assert.match(enter, /const resolved = resolveIndexTsid[\s\S]*if \(homeState\.inHome\) homeState\.inHome = false;[\s\S]*enterStreetWithTransition\(resolved, opts\)/);
     assert.doesNotMatch(enter, /if \(homeIsInstanced\(\)\) homeState\.inHome = false;/);
   });
 
