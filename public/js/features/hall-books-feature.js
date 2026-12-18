@@ -34,9 +34,9 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inv
 import { copyForVerb, copyTags, setCopyTag, takeToolCopy, canUseTool, useToolCondition } from '../tools.js?v=bf96d2f1';
 import { NOTE_CLASS, noteContent, PAPER_CLASS, PENMANSHIP_SKILL, QUILL_CLASS } from '../street-furniture.js?v=9cba582c';
 import { carriedNoteList, takeCarriedNote, giveCarriedNote } from './street-furniture-feature.js?v=5c1a9f0a';
-import { BOOK_ART, BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, bindBook, bookFromSite, bookReportable, cleanBookWords, noteHasWords, readerLeaves, shelvePayload, BOOK_COVER_LABELS, bookCover, bookIcon, copyBook, copyBookVerb, notesFromBook, unbindBookVerb } from '../books.js?v=1bc884f0';
+import { BOOK_ART, BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, bindBook, bookFromSite, bookReportable, cleanBookWords, noteHasWords, readerLeaves, shelvePayload, BOOK_COVER_LABELS, bookCover, bookIcon, copyBook, copyBookVerb, notesFromBook, unbindBookVerb, bookLock, editBookPage, lockMarkText, lockVerb, lockedOut, pageEditVerb } from '../books.js?v=1bc884f0';
 import { BOOKCASE_ART, BOOKCASE_CLASS, CHARTER_ART, CHARTER_CLASS, charterPlateStyle, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, SHELF_BOOK_W, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../group-hall-books.js?v=323c67aa';
-import { closeBookView, openBindView, openBookPicker, openBookReader, openBookReport, openBookcaseView, openCharterView, openCoverView } from '../book-view.js?v=a935c92b';
+import { bookReaderAt, closeBookView, openBindView, openBookPicker, openBookReader, openBookReport, openBookcaseView, openCharterView, openCoverView } from '../book-view.js?v=a935c92b';
 import { createMinnAccount } from '../minn-account.js?v=d4646b1d';
 import { textureFromUrl } from '../textures.js?v=df50f621';
 import { floorYAt } from '../group-hall-lot.js?v=69600f67';
@@ -68,6 +68,8 @@ const mp = (engine) => engine?.mode === 'multiplayer';
 
 /** Your id online (0 solo). */
 function myId(engine) {
+  // QA (solo, a made-up account in this page): that account's own id, so its Book's lock reads as yours.
+  if (!mp(engine) && demo?.me?.id) return Number(demo.me.id) || 0;
   const c = mp(engine) ? engine.query?.('realtimeClient') : null;
   return Number(c?.me?.id || globalThis.GRODDLE_MP_BOOT?.player?.id) || 0;
 }
@@ -154,13 +156,15 @@ function tendBookTravel(engine, now = Date.now()) {
 /** A Book's words to read: as kept, or, for a copy that came as a key alone, read from the site first. */
 async function bookToRead(engine, tag) {
   const words = cleanBookWords(tag);
-  if (words || !bookAwaitsWords(tag)) return words;
+  if (words || !bookAwaitsWords(tag)) return { words, record: null };
   const site = siteAccount(engine);
-  if (!site?.book) return null;
+  if (!site?.book) return { words: null, record: null };
   try {
-    return wordsFromRecord(await site.book(tag.key), myId(engine), tag);
+    // #1545: the site's answer goes to the reader too (its lock), so it is asked once.
+    const record = await site.book(tag.key);
+    return { words: wordsFromRecord(record, myId(engine), tag), record };
   } catch {
-    return null;
+    return { words: null, record: null };
   }
 }
 
@@ -265,16 +269,50 @@ function copyCtx(engine, words) {
 /**
  * I430 (#1183): Unbind a Book you hold. Its pages come back as notes in page order, each with its own
  * title, words and writer; the Book is gone. Refused before anything is taken when the pack has no room.
+ * #1545: a Book the site keeps asks the site first whether its binder locked it (GET books/{key}); a
+ * locked Book stays bound for anyone but its binder, and one the site can't be asked about stays bound
+ * until it can. That path answers a Promise of whether it unbound.
  */
+const unbinding = new Set();
 export function unbindHeldBook(engine, copy = null) {
-  const { at, words } = heldBook(engine, copy);
-  const verb = unbindBookVerb(words, unbindCtx(engine)(words));
-  if (!verb.enabled) {
-    engine.toast?.(verb.reason, 2400);
-    last = 'unbind:refused';
+  const { at, words, tag } = heldBook(engine, copy);
+  if (!unbindAllowed(engine, words)) return false;
+  const site = words.key ? siteAccount(engine) : null;
+  if (!site?.book) return finishUnbind(engine, at, words);
+  if (unbinding.has(words.key)) return false;
+  unbinding.add(words.key);
+  last = 'unbind:asking';
+  publish(engine);
+  const refuse = (text, why) => {
+    engine.toast?.(text, 2800);
+    last = `unbind:${why}`;
     publish(engine);
     return false;
-  }
+  };
+  return Promise.resolve(site.book(words.key)).then(
+    (record) => (lockedOut(bookLock(record, myId(engine))) ? refuse(BOOK_TEXT.lockedNo, 'locked') : true),
+    // No record (404): nothing keeps it locked. Anything else: the site could not say, so it stays bound.
+    (err) => (Number(err?.status) === 404 ? true : refuse(BOOK_TEXT.unbindOffline, 'offline')),
+  ).then((go) => {
+    if (!go) return false;
+    // The pack may have changed while the site answered: the same copy, found again by its words.
+    const now = findCopy(packBookTags(engine), tag);
+    const again = now >= 0 ? cleanBookWords(packBookTags(engine)[now]) : null;
+    return again && unbindAllowed(engine, again) ? finishUnbind(engine, now, again) : false;
+  }).finally(() => unbinding.delete(words.key));
+}
+
+/** Unbind's own check (I430: words, and room for its pages as notes); says why not. */
+function unbindAllowed(engine, words) {
+  const verb = unbindBookVerb(words, unbindCtx(engine)(words));
+  if (verb.enabled) return true;
+  engine.toast?.(verb.reason, 2400);
+  last = 'unbind:refused';
+  publish(engine);
+  return false;
+}
+
+function finishUnbind(engine, at, words) {
   const notes = notesFromBook(words);
   if (!takeBook(engine, at)) return false;
   for (const note of notes) giveCarriedNote(engine, note);
@@ -354,16 +392,141 @@ export function recolourHeldBook(engine, copy = null, cover = null) {
   return true;
 }
 
-/** Read a Book's words, cover first; Report when it is reportable and you are online. */
-export function readBook(engine, words, { at = 0, onClose } = {}) {
+/**
+ * Read a Book's words, cover first; Report when it is reportable and you are online.
+ * #1545: `held` { tag } for a Book of your pack (its copy's words as kept, found again by them): each
+ * page you may change has Edit, in place. A Book the site keeps shows its lock (`record`, a site answer
+ * already in hand, else asked for: GET books/{key}), and its binder has Lock or Unlock on the cover.
+ */
+export function readBook(engine, words, { at = 0, onClose, held = null, record = null } = {}) {
   const book = cleanBookWords(words);
   if (!book) return false;
   const acc = siteAccount(engine);
-  const report = acc && bookReportable(book) ? () => reportBook(engine, book) : null;
-  openBookReader({ leaves: readerLeaves(book, meName(engine)), at, report, onClose });
+  const view = { book, held, onClose, lock: record ? bookLock(record, myId(engine)) : null };
+  renderReader(engine, view, at);
+  if (!record && book.key && acc?.book) {
+    Promise.resolve(acc.book(book.key)).then((r) => {
+      const lock = bookLock(r, myId(engine));
+      if (!lock || view.book.key !== book.key) return;
+      view.lock = lock;
+      const open = bookReaderAt(book.key);
+      if (open >= 0) renderReader(engine, view, open);
+    }, () => {});
+  }
   last = `read:${book.key || 'pack'}`;
   publish(engine);
   return true;
+}
+
+/** Edit's check for one page of the Book read (js/books.js pageEditVerb). */
+function editCtx(engine, view) {
+  return {
+    learned: engine.learnedSkills || [],
+    quillWorking: countItem(engine.inv, QUILL_CLASS) > 0 && canUseTool(engine.toolState, QUILL_CLASS, 1).ok,
+    locked: lockedOut(view.lock),
+    // Online, a Book with no site key yet (about to be published), or a copy still waiting for its words: after.
+    waiting: (mp(engine) && !view.book.key) || !cleanBookWords(view.held?.tag),
+  };
+}
+
+function renderReader(engine, view, at = 0) {
+  const { book } = view;
+  const acc = siteAccount(engine);
+  const report = acc && bookReportable(book) ? () => reportBook(engine, book) : null;
+  const ctx = view.held ? editCtx(engine, view) : null;
+  const leaves = readerLeaves(book, meName(engine)).map((leaf) => {
+    if (!ctx || leaf.page < 1) return leaf;
+    const verb = pageEditVerb(book, leaf.page - 1, ctx);
+    const page = book.pages[leaf.page - 1];
+    return verb ? { ...leaf, edit: { ...verb, title: page.title, body: page.body } } : leaf;
+  });
+  const toggle = book.key && acc?.lockBook ? lockVerb(view.lock) : null;
+  openBookReader({
+    leaves,
+    at,
+    key: book.key || '',
+    report,
+    onClose: view.onClose,
+    lock: lockMarkText(view.lock),
+    lockAction: toggle ? { label: toggle.label, tooltip: toggle.tooltip, onClick: () => setLock(engine, view, toggle.locked) } : null,
+    onEdit: view.held ? (n, title, body) => savePage(engine, view, n - 1, title, body) : null,
+  });
+}
+
+/**
+ * #1545: save page `index` of a Book of your pack, edited in place. A Book the site keeps is changed
+ * there first (POST books/{key}/pages/{n}: the site checks the page is yours and the lock) and the copy
+ * takes the site's words; one it does not keep (solo) changes on its copy. One Quill use, as Write on.
+ * Nothing is made: the same Book, the same pages. true once saved (the reader opens again at that
+ * page), else the error.
+ */
+async function savePage(engine, view, index, title, body) {
+  const found = () => findCopy(packBookTags(engine), view.held?.tag);
+  let at = found();
+  const words = at >= 0 ? cleanBookWords(packBookTags(engine)[at]) : null;
+  if (!words) return BOOK_TEXT.editGone;
+  const out = editBookPage(words, index, { title, body }, editCtx(engine, { ...view, book: words }));
+  if (!out.ok) return out.error;
+  let next = out.book;
+  if (!out.unchanged && words.key) {
+    const site = siteAccount(engine);
+    if (!site?.editBookPage) return BOOK_TEXT.editFailed;
+    let answer;
+    try {
+      answer = await site.editBookPage(words.key, index + 1, { title: out.title, body: out.body });
+    } catch (err) {
+      if (err?.data?.why === 'locked') view.lock = { by: null, mine: false, ...(view.lock || {}), locked: true };
+      return err?.data?.text || err?.message || BOOK_TEXT.editFailed;
+    }
+    if (answer?.status === 'refused') return answer.text || BOOK_TEXT.editFailed;
+    const lock = bookLock(answer?.book, myId(engine));
+    if (lock) view.lock = lock;
+    next = answer?.book ? wordsFromRecord(answer.book, myId(engine), words) : null;
+    if (!next) return BOOK_TEXT.editFailed;
+    at = found();
+    if (at < 0) return BOOK_TEXT.editGone;
+  }
+  if (!out.unchanged) {
+    setCopyTag(engine.toolState, BOOK_CLASS, at, next);
+    const wear = useToolCondition(engine.toolState, QUILL_CLASS, out.costs.quillWear);
+    engine.pushActivity?.(BOOK_TEXT.edited(next.pages[index]?.title || '', next.title));
+    if (wear?.msg) engine.pushActivity?.(wear.msg);
+    engine.refreshPack?.();
+    engine.updateHud?.();
+    engine.save?.();
+  }
+  view.book = next;
+  view.held = { tag: packBookTags(engine)[at] ?? next };
+  last = out.unchanged ? `edit:unchanged:${index + 1}` : `edited:${index + 1}`;
+  publish(engine);
+  renderReader(engine, view, index + 1);
+  return true;
+}
+
+/** #1545: its binder locks or unlocks a Book the site keeps (POST books/{key}/lock; the site refuses anyone else). */
+async function setLock(engine, view, locked) {
+  const site = siteAccount(engine);
+  const key = view.book.key;
+  if (!site?.lockBook || !key) return false;
+  let ok = false;
+  try {
+    const answer = await site.lockBook(key, locked);
+    const lock = answer?.status === 'refused' ? null : bookLock(answer?.book, myId(engine));
+    if (lock) {
+      view.lock = lock;
+      ok = true;
+      engine.pushActivity?.(lock.locked ? BOOK_TEXT.locked(view.book.title) : BOOK_TEXT.unlocked(view.book.title));
+    } else {
+      engine.toast?.(answer?.text || BOOK_TEXT.lockFailed, 2800);
+    }
+  } catch (err) {
+    engine.toast?.(err?.data?.text || err?.message || BOOK_TEXT.lockFailed, 2800);
+  }
+  last = ok ? `${view.lock.locked ? 'locked' : 'unlocked'}:${key}` : `lock:failed:${key}`;
+  publish(engine);
+  const open = bookReaderAt(key);
+  if (open >= 0) renderReader(engine, view, open);
+  return ok;
 }
 
 function reportBook(engine, book) {
@@ -441,8 +604,9 @@ export async function openBookcase(engine, { note = '' } = {}) {
 
 async function readShelved(engine, key) {
   try {
-    const book = bookFromSite(await siteAccount(engine).hallBook(key), myId(engine));
-    if (book) readBook(engine, book, { onClose: null });
+    const record = await siteAccount(engine).hallBook(key);
+    const book = bookFromSite(record, myId(engine));
+    if (book) readBook(engine, book, { onClose: null, record });
   } catch (err) {
     engine.toast?.(err?.message || HALL_BOOKS_TEXT.failed, 3000);
   }
@@ -713,6 +877,9 @@ export function demoAccount({ groupName = 'Zz Historical Society', me = { id: 1,
     bay: b.bay || 1,
     ...(withText ? { pageTexts: b.pages.map((p) => ({ title: p.title || '', body: p.body || '' })) } : {}),
   });
+  // #1545: a record as the site's Book answers it: its pages, its lock and who bound it.
+  const full = (b) => ({ ...card(b), pages: b.pages, locked: Boolean(b.locked), boundBy: b.binder || b.shelvedBy || null });
+  const refused = (why, text) => Object.assign(new Error(text), { status: 409, data: { status: 'refused', why, text } });
   // Lane library408: the Library's three bays of sixty (the Bookcase's Books are the first), named by officers.
   const bayNames = { 1: '', 2: '', 3: '' };
   const inBay = (bay) => books.filter((b) => !b.out && (b.bay || 1) === bay).length;
@@ -726,6 +893,7 @@ export function demoAccount({ groupName = 'Zz Historical Society', me = { id: 1,
   });
   return {
     groupName,
+    me,
     async hallLibrary(_job, opts = {}) {
       const withText = Boolean(opts?.catalog);
       return { group: { id: 9, name: groupName }, admin: false, officer, capacity: 60, books: books.filter((b) => !b.out).map((b) => card(b, withText)), log, bays: bays() };
@@ -742,14 +910,42 @@ export function demoAccount({ groupName = 'Zz Historical Society', me = { id: 1,
     async hallBook(k) {
       const b = books.find((x) => x.key === k);
       if (!b) throw Object.assign(new Error('That book is not in any bookcase.'), { status: 404 });
-      return { ...card(b), pages: b.pages };
+      return full(b);
+    },
+    /** #1545 (Books.php): GET books/{key}, POST books, POST books/{key}/lock, POST books/{key}/pages/{n}. */
+    async book(k) {
+      const b = books.find((x) => x.key === k);
+      if (!b) throw Object.assign(new Error('That book is no more.'), { status: 404 });
+      return full(b);
+    },
+    async publishBook({ book }) {
+      const pages = book.pages.map((p) => ({ title: p.title, body: p.body, author: p.author && people[p.author] ? people[p.author] : me }));
+      const b = { key: key(), title: book.title || pages[0].title, pages, shelvedBy: me, binder: me, cover: book.cover || 'blue', out: true };
+      books.push(b);
+      return { status: 'published', book: full(b) };
+    },
+    async lockBook(k, locked) {
+      const b = books.find((x) => x.key === k);
+      if (!b) throw Object.assign(new Error('That book is no more.'), { status: 404 });
+      if ((b.binder || b.shelvedBy)?.id !== me.id) throw refused('not-binder', 'Only the one who bound this book can lock it.');
+      b.locked = Boolean(locked);
+      return { status: b.locked ? 'locked' : 'unlocked', book: full(b) };
+    },
+    async editBookPage(k, n, { title = '', body = '' } = {}) {
+      const b = books.find((x) => x.key === k);
+      if (!b) throw Object.assign(new Error('That book is no more.'), { status: 404 });
+      if (b.locked && (b.binder || b.shelvedBy)?.id !== me.id) throw refused('locked', BOOK_TEXT.lockedNo);
+      const page = b.pages[n - 1];
+      if (!page || page.author?.id !== me.id) throw refused('not-yours', BOOK_TEXT.editNotYours);
+      Object.assign(page, { title, body });
+      return { status: 'edited', book: full(b) };
     },
     async takeHallBook(_job, k) {
       const b = books.find((x) => x.key === k && !x.out);
       if (!b) return { status: 'refused', why: 'gone', text: HALL_BOOKS_TEXT.gone };
       b.out = true;
       log.unshift({ what: 'took', title: b.title, who: me });
-      return { status: 'taken', book: { ...card(b), pages: b.pages } };
+      return { status: 'taken', book: full(b) };
     },
     async shelveHallBook(_job, { book, bay = 0 }) {
       const into = bay || 1;
@@ -769,9 +965,21 @@ export function demoAccount({ groupName = 'Zz Historical Society', me = { id: 1,
     async unbindHallBook(k) {
       const at = books.findIndex((x) => x.key === k);
       if (at < 0) return { status: 'ended' };
+      if (books[at].locked && (books[at].binder || books[at].shelvedBy)?.id !== me.id) return { status: 'refused', why: 'locked', text: BOOK_TEXT.lockedNo };
       if (!books[at].out) return { status: 'refused', why: 'kept', text: 'That book is not out with you.' };
       books.splice(at, 1);
       return { status: 'ended' };
+    },
+    /** QA (#1545): another of its made-up players bound this Book (its pages stay their writers'), and their lock. */
+    _rebind(k, id) {
+      const b = books.find((x) => x.key === k);
+      if (!b || !people[id]) return null;
+      b.binder = people[id];
+      return people[id];
+    },
+    _lock(k, locked = true) {
+      const b = books.find((x) => x.key === k);
+      if (b) b.locked = locked;
     },
     /** Tests: whether the QA account still keeps a record of this key. */
     _has(k) {
@@ -837,6 +1045,10 @@ function demoStart(engine) {
  * bookcraftdemo=paper gives the Paper and the Quill and no notes, to write them on Paper first.
  * &bookcraftautoplay=bind|read|copy|unbind|cover then does that step on the first Book (bind: opens
  * the Bind window). Canvas data hallBooksLast says what was done.
+ * #1545: bookcraftautoplay=edit binds the two notes of yours and opens the first page's Edit in place;
+ * bookcraftdemo=locked binds them, keeps them at a made-up site (this page's demoAccount) and locks the
+ * Book as its binder (its cover, with the lock mark and Unlock); bookcraftdemo=lockedby gives the Book
+ * as another player bound and locked it (its first page: the lock mark naming them, Edit off).
  */
 let craftDemo = false;
 function bookCraftDemo(engine) {
@@ -856,6 +1068,10 @@ function bookCraftDemo(engine) {
     engine.updateHud?.();
     last = 'bookcraft:ready';
     publish(engine);
+    if (mode === 'locked' || mode === 'lockedby') {
+      lockDemo(engine, mode);
+      return;
+    }
     const auto = engine.param?.('bookcraftautoplay');
     if (!auto) return;
     setTimeout(() => {
@@ -864,8 +1080,45 @@ function bookCraftDemo(engine) {
       else if (auto === 'copy') copyHeldBook(engine, 0);
       else if (auto === 'unbind') unbindHeldBook(engine, 0);
       else if (auto === 'cover') recolourHeldBook(engine, 0);
+      else if (auto === 'edit') editDemo(engine);
     }, 400);
   }, 300);
+}
+
+/** QA (#1545): bind the notes of yours and open the first page's Edit in place. */
+function editDemo(engine) {
+  const mine = bindableNotes(engine).filter((n) => n.lastEditor === 'player');
+  const out = bindBook(mine, 'Groddle Botany', { cover: 'forest' });
+  if (!out.ok) return;
+  for (const n of mine) takeCarriedNote(engine, n.id);
+  giveBook(engine, out.book);
+  const at = countItem(engine.inv, BOOK_CLASS) - 1;
+  readBook(engine, packBooks(engine)[at], { at: 1, held: { tag: packBookTags(engine)[at] } });
+  setTimeout(() => {
+    const b = typeof document !== 'undefined' ? document.querySelector?.('[data-book-edit]') : null;
+    b?.click?.();
+    last = b ? 'edit:open' : 'edit:none';
+    publish(engine);
+  }, 200);
+}
+
+/** QA (#1545): a Book a made-up site keeps, locked by you (locked) or by another player (lockedby), read on its cover. */
+async function lockDemo(engine, mode) {
+  demo = demoAccount();
+  const mine = bindableNotes(engine).filter((n) => n.lastEditor === 'player');
+  const out = bindBook(mine, 'Groddle Botany', { cover: 'forest' });
+  if (!out.ok) return;
+  for (const n of mine) takeCarriedNote(engine, n.id);
+  const record = (await demo.publishBook({ book: shelvePayload(out.book) })).book;
+  if (mode === 'lockedby') {
+    const other = demo._rebind(record.key, 2);
+    record.boundBy = other;
+  }
+  await (mode === 'lockedby' ? demo._lock(record.key) : demo.lockBook(record.key, true));
+  giveBook(engine, wordsFromRecord(await demo.book(record.key), myId(engine), out.book));
+  engine.refreshPack?.();
+  const at = countItem(engine.inv, BOOK_CLASS) - 1;
+  readBook(engine, packBooks(engine)[at], { at: mode === 'lockedby' ? 1 : 0, held: { tag: packBookTags(engine)[at] } });
 }
 
 // ---------------------------------------------------------------------------
@@ -948,8 +1201,8 @@ export const hallBooksFeature = {
     }
     if (classTsid === BOOK_CLASS && verbId === 'read_book') {
       const { words, tag } = heldBook(engine, opts.copy);
-      if (words) readBook(engine, words);
-      else bookToRead(engine, tag).then((w) => (w ? readBook(engine, w) : engine.toast?.(BOOK_TEXT.unreadable, 2400)));
+      if (words) readBook(engine, words, { held: { tag } });
+      else bookToRead(engine, tag).then(({ words: w, record }) => (w ? readBook(engine, w, { held: { tag }, record }) : engine.toast?.(BOOK_TEXT.unreadable, 2400)));
       return true;
     }
     if (classTsid === BOOK_CLASS && verbId === 'copy_book') {
@@ -996,7 +1249,7 @@ export const hallBooksFeature = {
     const tag = groundBook(target, engine);
     const words = cleanBookWords(tag);
     if (words) readBook(engine, words);
-    else bookToRead(engine, tag).then((w) => (w ? readBook(engine, w) : engine.toast?.(BOOK_TEXT.unreadable, 2400)));
+    else bookToRead(engine, tag).then(({ words: w, record }) => (w ? readBook(engine, w, { record }) : engine.toast?.(BOOK_TEXT.unreadable, 2400)));
     return true;
   },
 

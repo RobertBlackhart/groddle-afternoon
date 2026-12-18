@@ -646,6 +646,16 @@ export function createMinnAccount(opts = {}) {
       return buddyCall('Opening that book', `books/${encodeURIComponent(String(key))}`);
     },
 
+    /** #1545: lock or unlock a Book I bound (the site refuses anyone else). */
+    async lockBook(key, locked) {
+      return buddyCall('Locking that book', `books/${encodeURIComponent(String(key))}/lock`, { method: 'POST', body: { locked: Boolean(locked) } });
+    },
+
+    /** #1545: save a page I wrote, edited in the book view (the site checks writer, lock and limits). */
+    async editBookPage(key, page, { title = '', body = '' } = {}) {
+      return buddyCall('Saving that page', `books/${encodeURIComponent(String(key))}/pages/${Number(page)}`, { method: 'POST', body: { title, body } });
+    },
+
     /**
      * A signed Glitchmas Card's words while it goes between players (R63, 2026-12-13; groddle-afternoon-site
      * src/GlitchmasCards.php): publishGlitchmasCard({ op, card: { poem, title, body } }) keeps them under a

@@ -48,6 +48,12 @@ const CSS = `
 .note-view .bay-name { display: flex; gap: var(--sp-3); align-items: center; margin: var(--sp-2) 0; }
 .note-view .bay-name input { flex: 1; min-width: 0; }
 .note-view .bay-name button { font: inherit; font-size: var(--fs-sm); border: 1px solid var(--c-gold-83); border-radius: var(--radius-md); padding: var(--sp-2) var(--sp-5); background: var(--surface-bright); color: var(--c-sand-33); cursor: pointer; }
+/* #1545: a locked Book's mark beside its title (a small padlock drawn in CSS; its words are its tooltip). */
+.note-view .book-lock { display: inline-block; position: relative; width: 0.62em; height: 0.5em; margin: 0 0 0 0.5em; vertical-align: 0.05em; border-radius: 0.1em; background: var(--c-gold-63); cursor: help; }
+.note-view .book-lock::before { content: ''; position: absolute; left: 0.11em; right: 0.11em; bottom: 100%; height: 0.3em; border: 0.085em solid var(--c-gold-63); border-bottom: 0; border-radius: 0.3em 0.3em 0 0; }
+.note-view .book-lock:focus-visible { outline: 2px solid var(--c-gold-63); outline-offset: 3px; }
+.note-view .book-page-edit h2 { margin-bottom: var(--sp-3); }
+.note-view .book-page-edit form label { display: block; margin-top: var(--sp-3); }
 `;
 
 function ensureStyle() {
@@ -209,18 +215,55 @@ export function openCoverView(opts = {}) {
   return mountNoteView(c, { label: BOOK_TEXT.coverHead, onClose: opts.onClose });
 }
 
+/** The reader open now: its Book's key and leaf, while its window is up (#1545: the lock answers later). */
+let reader = null;
+
+/** The leaf a reader of Book `key` is open at, -1 when none is (#1545). */
+export function bookReaderAt(key) {
+  if (!reader?.view?.parentElement || reader.key !== String(key || '')) return -1;
+  return reader.at;
+}
+
+/** Every node under `node` (the real DOM and the tests' alike). */
+function nodes(node, out = []) {
+  for (const kid of Array.from(node?.children || [])) {
+    out.push(kid);
+    nodes(kid, out);
+  }
+  return out;
+}
+
+/** #1545: the small padlock beside the title, its words its tooltip (and its label, for a screen reader and a tap). */
+function lockMark(tip) {
+  const mark = el('span', { className: 'book-lock', role: 'img', tabindex: '0', title: tip, 'aria-label': tip, 'data-book-lock': '' });
+  mark.addEventListener('click', (event) => {
+    event.stopPropagation?.();
+    mark.focus?.();
+  });
+  return mark;
+}
+
 /**
  * Read a Book, leaf by leaf (js/books.js readerLeaves: the cover, then each page with its writer).
- * opts: { leaves, at, report: () => void | null, onClose }
+ * opts: { leaves, at, key, report: () => void | null, onClose,
+ *         lock: '' | the lock mark's words (#1545, beside the title on every leaf),
+ *         lockAction: { label, tooltip, onClick } | null (the cover only: its binder's Lock or Unlock),
+ *         onEdit(at, title, body) -> Promise<true | string> (a leaf's `edit` { label, tooltip, enabled, reason, title, body }
+ *         gives it an Edit that turns the page into a form in place; true once saved, else the error) }
  */
 export function openBookReader(opts = {}) {
   const leaves = opts.leaves || [];
   if (!leaves.length) return null;
+  ensureStyle();
   const at = Math.max(0, Math.min(leaves.length - 1, Math.floor(Number(opts.at) || 0)));
   const leaf = leaves[at];
   const go = (n) => openBookReader({ ...opts, at: n });
   const extra = [];
   if (at > 0) extra.push({ label: BOOK_TEXT.prev, onClick: () => go(at - 1) });
+  if (leaf.edit && opts.onEdit) {
+    extra.push({ label: leaf.edit.label || BOOK_TEXT.editVerb, onClick: () => (leaf.edit.enabled ? openBookPageEdit(opts, at) : null), disabled: !leaf.edit.enabled, title: leaf.edit.enabled ? leaf.edit.tooltip : leaf.edit.reason, mark: 'bookEdit' });
+  }
+  if (at === 0 && opts.lockAction) extra.push({ label: opts.lockAction.label, onClick: () => opts.lockAction.onClick(), title: opts.lockAction.tooltip, mark: 'bookLockToggle' });
   if (opts.report) extra.push({ label: BOOK_TEXT.report, onClick: () => opts.report() });
   if (at < leaves.length - 1) extra.push({ label: BOOK_TEXT.next, onClick: () => go(at + 1), primary: true });
   const view = openNoteView({
@@ -236,6 +279,79 @@ export function openBookReader(opts = {}) {
   if (view) {
     view.dataset.bookLeaf = String(at);
     view.dataset.bookLeaves = String(leaves.length);
+    if (opts.key) view.dataset.bookKey = String(opts.key);
+    const all = nodes(view);
+    // The buttons openNoteView made from `extra`, marked so a test (and QA) can find them.
+    for (const x of extra) {
+      if (!x.mark) continue;
+      const b = all.find((n) => n.tagName?.toLowerCase?.() === 'button' && n.textContent === x.label);
+      if (b) b.dataset[x.mark] = '';
+    }
+    if (opts.lock) all.find((n) => n.tagName?.toLowerCase?.() === 'h2')?.appendChild(lockMark(opts.lock));
+    reader = { view, key: String(opts.key || ''), at };
+  }
+  return view;
+}
+
+/**
+ * #1545: page `at` of a reader turned into a form in place: its title and words in fields (a note's
+ * limits, js/books.js BOOK_LIMITS), Save and Cancel. Cancel goes back to the page as it was; Save asks
+ * opts.onEdit, which answers true once the page is saved (it opens the reader again itself) or the
+ * error, shown here with the fields kept.
+ */
+export function openBookPageEdit(opts = {}, at = 0) {
+  if (typeof document === 'undefined') return null;
+  const leaf = (opts.leaves || [])[at];
+  if (!leaf?.edit) return null;
+  const c = card(leaf.kicker, leaf.title || BOOK_TEXT.kicker, { extra: 'book-page-edit' });
+  const form = el('form', { 'data-book-page-edit': String(at) });
+  form.appendChild(el('label', { for: 'book-page-title' }, BOOK_TEXT.editTitle));
+  const title = el('input', { id: 'book-page-title', type: 'text', maxlength: String(BOOK_LIMITS.pageTitle), autocomplete: 'off', spellcheck: 'true' });
+  title.value = String(leaf.edit.title ?? '');
+  form.appendChild(title);
+  form.appendChild(el('label', { for: 'book-page-body' }, BOOK_TEXT.editBody));
+  const body = el('textarea', { id: 'book-page-body', maxlength: String(BOOK_LIMITS.body), spellcheck: 'true' });
+  body.value = String(leaf.edit.body ?? '');
+  form.appendChild(body);
+  const foot = el('div', { className: 'note-edit-foot' });
+  foot.appendChild(el('div', { className: 'note-hint' }, BOOK_TEXT.snapEmbedHint));
+  const count = el('div', { className: 'note-count' });
+  const updateCount = () => { count.textContent = `${String(body.value || '').length} / ${BOOK_LIMITS.body}`; };
+  body.addEventListener('input', updateCount);
+  updateCount();
+  foot.appendChild(count);
+  form.appendChild(foot);
+  const error = el('div', { className: 'note-reason', role: 'status' });
+  form.appendChild(error);
+  const actions = el('div', { className: 'note-actions' });
+  actions.appendChild(button(BOOK_TEXT.editCancel, () => openBookReader({ ...opts, at }), { data: { bookEditCancel: '' } }));
+  const save = el('button', { type: 'submit', className: 'is-primary', 'data-book-edit-save': '' }, BOOK_TEXT.editSave);
+  actions.appendChild(save);
+  form.appendChild(actions);
+  let busy = false;
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault?.();
+    if (busy) return;
+    busy = true;
+    save.disabled = true;
+    error.textContent = '';
+    let out;
+    try {
+      out = opts.onEdit ? await opts.onEdit(at, String(title.value || ''), String(body.value || '')) : true;
+    } catch {
+      out = BOOK_TEXT.editFailed;
+    }
+    busy = false;
+    save.disabled = false;
+    if (typeof out === 'string' && out) error.textContent = out;
+  });
+  c.appendChild(form);
+  const view = mountNoteView(c, { label: leaf.title || BOOK_TEXT.kicker, onClose: opts.onClose });
+  if (view) {
+    view.dataset.bookLeaf = String(at);
+    if (opts.key) view.dataset.bookKey = String(opts.key);
+    reader = null;
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => body.focus?.());
   }
   return view;
 }

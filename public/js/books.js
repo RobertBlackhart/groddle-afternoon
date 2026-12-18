@@ -24,7 +24,7 @@
  */
 
 import { BOOK_COVERS, BOOK_COVER_DEFAULT, BOOK_RULES, COPY_TAG_JSON_MAX, cleanBookCover, cleanBookStore } from './copy-tags.js?v=65211884';
-import { NOTE_TEXT, PENMANSHIP_SKILL } from './street-furniture.js?v=9cba582c';
+import { NOTE_TEXT, PENMANSHIP_SKILL, editNote, noteWriteVerb } from './street-furniture.js?v=9cba582c';
 
 export const BOOK_CLASS = 'book';
 
@@ -126,6 +126,30 @@ export const BOOK_TEXT = Object.freeze({
   copyTip: 'Copy it onto Paper, a sheet for each page',
   copyNeedPaper: (n) => (n === 1 ? NOTE_TEXT.copyNeedPaper : `You need ${n} sheets of Paper to copy this book.`),
   copied: (title, n) => `You copied a book onto ${n === 1 ? 'a sheet' : `${n} sheets`} of Paper: ${title}.`,
+  // #1545 (Austin 2026-12-18, pick A): Edit a page in the book view, and its binder's Lock.
+  editVerb: 'Edit',
+  editTip: 'Change this page, right here in the book',
+  editTitle: 'Title',
+  editBody: 'What it says',
+  editSave: 'Save',
+  editCancel: 'Cancel',
+  editNotYours: 'That page is not yours to change.',
+  editBlank: 'A page needs a title or some words. Unbind the book to take a page out.',
+  editWait: 'This book is still getting ready to travel. Try again in a moment.',
+  editGone: "That book isn't in your pack any more.",
+  editFailed: "That page didn't save. Try again in a moment.",
+  edited: (page, title) => `You changed ${page ? `"${page}"` : 'a page'} in ${title}.`,
+  lockVerb: 'Lock',
+  lockTip: 'Lock it: only you can change its pages or unbind it then',
+  unlockVerb: 'Unlock',
+  unlockTip: 'Unlock it: the others who wrote in it may change their pages, and whoever holds it may unbind it',
+  lockedMine: 'Locked. Only you can change its pages or unbind it.',
+  lockedBy: (name) => `Locked by ${name || 'the one who bound it'}. Only they can change its pages or unbind it.`,
+  lockedNo: 'This book is locked. Only the one who bound it can change it or unbind it.',
+  locked: (title) => `You locked ${title}.`,
+  unlocked: (title) => `You unlocked ${title}.`,
+  lockFailed: "That book's lock didn't change. Try again in a moment.",
+  unbindOffline: "That book can't be reached right now, so it stays bound. Try again in a moment.",
 });
 
 const BY_OTHER = /^player:(\d{1,15})$/;
@@ -302,7 +326,8 @@ export function notesFromBook(words) {
 
 /**
  * Unbind on a Book you hold. Anyone holding a Book may unbind it (a shelved Book is safe: it has to be
- * taken down first, by the Bookcase's rules). `packFull`: the pack has no room for its pages as notes
+ * taken down first, by the Bookcase's rules), unless its binder locked it (#1545: the site says so, and
+ * features/hall-books-feature.js unbindHeldBook asks it first). `packFull`: the pack has no room for its pages as notes
  * once the Book is gone; refused before anything is taken, with Copy's line (paper.js 118-120).
  */
 export function unbindBookVerb(words, { packFull = false } = {}) {
@@ -357,4 +382,95 @@ export function copyBook(words, ctx = {}, { now = Date.now() } = {}) {
  */
 export function copyIcon(classTsid, tag) {
   return classTsid === BOOK_CLASS ? bookIcon(tag && typeof tag === 'object' ? tag : null) : null;
+}
+
+// ---------------------------------------------------------------------------
+// #1545: edit a page in place, and the binder's Lock (Austin 2026-12-18, pick A; ours, inventions: hall-books)
+// ---------------------------------------------------------------------------
+
+/** A page as the note it was (notesFromBook's shape), for Write on's rules. */
+function pageAsNote(p = {}) {
+  const note = { title: String(p.title || ''), body: String(p.body || '') };
+  if (p.by) note.lastEditor = p.by;
+  if (p.copiedBy) note.copiedBy = p.copiedBy;
+  return note;
+}
+
+/**
+ * Edit on page `index` (0-based) of a Book you hold: today's edit path (Unbind, Write on the note, Bind
+ * again) in one step, so it asks what Write on asks (js/street-furniture.js noteWriteVerb: a page you
+ * wrote, or one nobody signed and you did not copy; Penpersonship and a working Quill). null when the
+ * page is not yours (no Edit at all, as Write on). ctx: learned, quillWorking; locked (its binder
+ * locked it and you are not its binder), waiting (online, the Book has no site key yet).
+ */
+export function pageEditVerb(words, index, ctx = {}) {
+  const book = cleanBookWords(words);
+  const page = book?.pages?.[index];
+  if (!page) return null;
+  const write = noteWriteVerb(pageAsNote(page), { learned: ctx.learned, quillWorking: ctx.quillWorking });
+  if (!write) return null;
+  let reason = '';
+  if (ctx.locked) reason = BOOK_TEXT.lockedNo;
+  else if (ctx.waiting) reason = BOOK_TEXT.editWait;
+  else reason = write.reason;
+  return { id: 'edit_page', label: BOOK_TEXT.editVerb, tooltip: BOOK_TEXT.editTip, enabled: !reason, reason };
+}
+
+/**
+ * The edit: page `index` with its new title and words, cleaned as Write on cleans a note (editNote:
+ * NOTE_LIMITS, the word filter) and again as a Book's copy keeps it; the page becomes yours. A page
+ * left with no words is refused (it would drop out of the Book), and so is a Book that would no longer
+ * fit its copy. The Book stays one Book with the same pages in the same order: nothing is made.
+ * { ok, book, page, title, body, costs: { quillWear } } (unchanged: true and no cost when nothing changed),
+ * or { ok: false, error }.
+ */
+export function editBookPage(words, index, text = {}, ctx = {}) {
+  const verb = pageEditVerb(words, index, ctx);
+  if (!verb) return { ok: false, error: BOOK_TEXT.editNotYours };
+  if (!verb.enabled) return { ok: false, error: verb.reason };
+  const book = cleanBookWords(words);
+  const was = book.pages[index];
+  const edited = editNote(pageAsNote(was), { title: text.title ?? '', body: text.body ?? '' }, { learned: ctx.learned, quillWorking: ctx.quillWorking, nowS: ctx.nowS });
+  if (!edited.ok) return { ok: false, error: edited.error };
+  const title = String(edited.note.title || '');
+  const body = String(edited.note.body || '');
+  if (!title.trim() && !body.trim()) return { ok: false, error: BOOK_TEXT.editBlank };
+  if (edited.unchanged) return { ok: true, unchanged: true, book, page: index, title, body, costs: { quillWear: 0 } };
+  const { name, ...rest } = was;
+  const page = { ...rest, title, body, by: 'player' };
+  const next = cleanBookWords({ ...book, pages: book.pages.map((p, i) => (i === index ? page : p)) });
+  if (!next || next.pages.length !== book.pages.length) return { ok: false, error: BOOK_TEXT.editBlank };
+  if (JSON.stringify(next).length > COPY_TAG_JSON_MAX) return { ok: false, error: BOOK_TEXT.tooLong };
+  return { ok: true, book: next, page: index, title: next.pages[index].title, body: next.pages[index].body, costs: { quillWear: 1 } };
+}
+
+/**
+ * A Book's lock as the site answers it (Books / HallLibrary Book: locked, boundBy { id, name }), `me`
+ * this character's id: { locked, by, mine } (mine: you bound it, so Lock and Unlock are yours), or null
+ * when the site said nothing of it.
+ */
+export function bookLock(record, me = 0) {
+  if (!record || typeof record !== 'object' || !('locked' in record)) return null;
+  const id = Number(record.boundBy?.id) || 0;
+  const by = id > 0 ? { id, name: String(record.boundBy?.name || 'Someone') } : null;
+  return { locked: record.locked === true, by, mine: id > 0 && id === Number(me) };
+}
+
+/** The lock mark's words (its tooltip), '' when the Book is not locked. */
+export function lockMarkText(lock) {
+  if (!lock?.locked) return '';
+  return lock.mine ? BOOK_TEXT.lockedMine : BOOK_TEXT.lockedBy(lock.by?.name || '');
+}
+
+/** Lock or Unlock, for the Book's binder only (null for anyone else, and while the site has not said). */
+export function lockVerb(lock) {
+  if (!lock?.mine) return null;
+  return lock.locked
+    ? { id: 'unlock_book', label: BOOK_TEXT.unlockVerb, tooltip: BOOK_TEXT.unlockTip, locked: false }
+    : { id: 'lock_book', label: BOOK_TEXT.lockVerb, tooltip: BOOK_TEXT.lockTip, locked: true };
+}
+
+/** Whether a Book's lock keeps you out (locked, and you did not bind it). */
+export function lockedOut(lock) {
+  return Boolean(lock?.locked && !lock.mine);
 }
