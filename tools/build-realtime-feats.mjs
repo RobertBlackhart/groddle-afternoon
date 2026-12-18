@@ -51,7 +51,7 @@ import {
   epicSizes,
   mpGoals,
   mpShare,
-} from '../public/js/feats-mp.js?v=af539f2d';
+} from '../public/js/feats-mp.js?v=81d3617b';
 
 export const OUT_SERVER = serverPath('data', 'feats.json');
 

@@ -95,6 +95,7 @@
  */
 
 import { addItem } from '../inventory.js?v=2f6c65d7';
+import { qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { GAME_DAY_MS, getGameDayKey } from '../game-day.js?v=81cf01a3';
 import {
   CAP_OWNERS,
@@ -142,7 +143,7 @@ import {
   owedSent,
   placeOwed,
   runKey,
-} from '../feat-owed.js?v=f134ec73';
+} from '../feat-owed.js?v=3ddccbf0';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { GIANTS } from '../shrines.js?v=da77b2d4';
@@ -165,7 +166,13 @@ import {
   topRowsFromServer,
   vogFor,
   youLine,
-} from '../feats-mp.js?v=af539f2d';
+  PLACE_BANDS,
+  bandFor,
+  boardFromServer,
+  reachLines,
+  ordinal,
+  showAllLine,
+} from '../feats-mp.js?v=81d3617b';
 
 const POLL_MS = 500;
 /** How often an open panel redraws its "Opens again in" lines. */
@@ -200,6 +207,12 @@ let countdownAt = 0;
 /** Multiplayer (G345): the shared Feat's session, the ids applied, the run whose caps are in state. */
 let mpMode = false;
 let mp = null;
+/** #1526: which whole lists are open in the panel (kept across the redraws a feat_progress makes), and their scroll. */
+const boardOpen = { run: false, last: false };
+const boardScroll = { run: null, last: null };
+const boardAsked = { run: 0, last: 0 };
+/** How often an open list of today's Feat is asked for again as it changes. */
+const BOARD_REFRESH_MS = 5000;
 let mpLists = { applied: [], rewarded: [], run: '' };
 /** Multiplayer (G968): every counted report the server has not answered yet (saved as owed; js/feat-owed.js). */
 let owed = createOwed();
@@ -473,6 +486,14 @@ const STYLE = `
 .world-feat ol { grid-column: 1 / -1; margin: var(--sp-2) 0 0; padding-left: var(--sp-10); font-size: var(--fs-xs); }
 .world-feat ol li { font-variant-numeric: tabular-nums; }
 .world-feat ol li.me { font-weight: 700; }
+.world-feat details { grid-column: 1 / -1; margin: var(--sp-2) 0 0; font-size: var(--fs-xs); }
+.world-feat details > summary { cursor: pointer; color: var(--c-umber-51); }
+.world-feat details > summary:hover { color: var(--c-umber-37); }
+.world-feat .feat-board-reach { margin: var(--sp-2) 0 0; padding: 0; list-style: none; }
+.world-feat .feat-board-scroll { position: relative; max-height: 260px; overflow-y: auto; margin: var(--sp-2) 0 0; border-top: 1px solid color-mix(in srgb, var(--c-umber-37) 18%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--c-umber-37) 18%, transparent); }
+.world-feat .feat-board-scroll ol { margin: 0; }
+.world-feat .feat-board-scroll li.band { list-style: none; margin: var(--sp-2) 0 0 calc(-1 * var(--sp-10)); font-size: var(--fs-2xs); color: var(--c-umber-51); font-weight: 700; }
+.world-feat .feat-board-scroll li.me { background: color-mix(in srgb, var(--c-lime-68) 30%, transparent); border-radius: var(--radius-xs); }
 `;
 
 function ensurePanel() {
@@ -753,9 +774,66 @@ function owedAnswered(engine, msg) {
   flushOwed(engine);
 }
 
+/** #1526 QA: whether &featboarddemo=N asks for the offline Feat (a developer's machine only). */
+function boardDemoWanted(engine) {
+  return Number(engine?.param?.('featboarddemo')) >= 1 && qaHandlesAllowed();
+}
+
+let boardDemo = null;
+
+/**
+ * #1526 QA (a developer's machine only): &featboarddemo=N (with &featopen=1) plays today's Feat offline
+ * with N made-up contributors, you among them (about a third of the way down, &featboardplace=P to
+ * choose), and yesterday's with N + 40, answering feat_sync and feat_board as feats.go does, so the
+ * panel's whole list can be looked at without a server. Names are made up; nothing is sent anywhere.
+ */
+function boardDemoClient(engine) {
+  if (boardDemo) return boardDemo;
+  const n = Math.max(1, Math.min(2000, Math.floor(Number(engine.param('featboarddemo')) || 0)));
+  const at = Math.max(1, Math.min(n, Math.floor(Number(engine.param('featboardplace')) || Math.ceil(n * 0.35))));
+  const SYL = ['ba', 'lo', 'mi', 'ru', 'ka', 'ze', 'po', 'ti', 'gro', 'dle', 'fen', 'wib', 'ny', 'sha', 'qu', 'oin'];
+  const made = (i) => {
+    const a = SYL[(i * 7) % SYL.length];
+    const b = SYL[(i * 11 + 3) % SYL.length];
+    const c = SYL[(i * 5 + 1) % SYL.length];
+    return `${a[0].toUpperCase()}${a.slice(1)}${b}${i % 3 ? c : ''}`;
+  };
+  const rowsFor = (count, meAt) => Array.from({ length: count }, (_, i) => ({ id: i + 1 === meAt ? 1 : 1000 + i, name: i + 1 === meAt ? 'You' : made(i), n: Math.max(1, Math.round(220 * Math.pow(0.93, i)) + (i % 4 === 0 ? 0 : 1) - (i % 4 === 0 ? 1 : 0)) }))
+    .sort((x, y) => y.n - x.n);
+  const run = rowsFor(n, at);
+  const prev = rowsFor(n + 40, 0);
+  const sum = (rows) => rows.reduce((t, r) => t + r.n, 0);
+  const mineIdx = run.findIndex((r) => r.id === 1);
+  const handlers = new Map();
+  const emit = (t, msg) => setTimeout(() => (handlers.get(`msg:${t}`) || []).forEach((fn) => fn({ t, ...msg })), 60);
+  const now = Date.now();
+  boardDemo = {
+    state: 'online',
+    me: { id: 1 },
+    on(ev, fn) {
+      if (!handlers.has(ev)) handlers.set(ev, []);
+      handlers.get(ev).push(fn);
+    },
+    send(t, body) {
+      if (t === 'feat_sync') {
+        emit('feat_state', {
+          now: Date.now(), run: 2, feat: 'animal_love', start: now - 6 * 3_600_000, end: now + 18 * 3_600_000, total: sum(run), goal: 900, bonus: 1800, super: 2700, basis: 60, tier: 1,
+          count: run.length, mine: run[mineIdx]?.n || 0, place: mineIdx + 1, top: run.slice(0, 5),
+          last: { run: 1, feat: 'makeup_feat_redux', total: sum(prev), goal: 1500, tier: 2, count: prev.length, top: prev.slice(0, 5) },
+        });
+      } else if (t === 'feat_board') {
+        const which = body?.which === 'last' ? 'last' : 'run';
+        const rows = which === 'last' ? prev : run;
+        emit('feat_board', { which, run: which === 'last' ? 1 : 2, feat: which === 'last' ? 'makeup_feat_redux' : 'animal_love', count: rows.length, rows });
+      }
+    },
+  };
+  return boardDemo;
+}
+
 function ensureMp(engine) {
   if (!mpMode) return null;
-  const client = engine.query?.('realtimeClient');
+  const client = engine.query?.('realtimeClient') || (boardDemoWanted(engine) ? boardDemoClient(engine) : null);
   if (mp && (!client || mp.client === client)) return mp;
   if (!client) return null;
   mp = createMp(engine, client);
@@ -793,6 +871,19 @@ function createMp(engine, client) {
     publish(engine);
   };
   s.sync = () => client.send('feat_sync', {});
+  // #1526: the whole list, asked for when it is opened (and, open, again as today's Feat moves).
+  s.board = { run: null, last: null };
+  s.askBoard = (which) => {
+    boardAsked[which] = Date.now();
+    client.send('feat_board', { which });
+  };
+  client.on('msg:feat_board', (msg) => {
+    const b = boardFromServer(msg);
+    if (!b) return;
+    s.board[b.which] = b;
+    seen('feat_board');
+    refresh();
+  });
   client.on('hello', () => {
     // A new connection: what was asked on the old one is asked again (same ids) once today's Feat is known.
     s.synced = false;
@@ -820,6 +911,7 @@ function createMp(engine, client) {
     const own = 'place' in msg;
     const next = runFromServer({ ...msg, start: 0, end: 0, goal: s.run.goal, bonus: s.run.bonus, super: s.run.super, mine: own ? msg.mine : s.run.mine, place: own ? msg.place : s.run.place }, offset);
     s.run = { ...next, start: s.run.start, end: s.run.end };
+    if (boardOpen.run && Date.now() - boardAsked.run >= BOARD_REFRESH_MS) s.askBoard('run');
     seen('feat_progress');
     refresh();
   });
@@ -1031,6 +1123,100 @@ export function owedNote(n) {
   return left > 0 ? `${left.toLocaleString()} of yours still counting.` : '';
 }
 
+/**
+ * #1526: "Show all N contributors" under a Feat's top five: a fold that asks the server for the whole
+ * list when opened (feats.go board) and shows it in place order in a short scrolling box, the places
+ * that win more marked off (1 to 13, 14 to 26, 27 to 30), your own row lit, and for today's Feat how
+ * far you are from each of those places. It stays open, and keeps its scroll, through the panel's
+ * redraws. `which` 'run' (today's) or 'last' (the Feat that ended last).
+ */
+function boardFold(which, count, run) {
+  const fold = document.createElement('details');
+  fold.dataset.worldFeatBoard = which;
+  fold.open = boardOpen[which];
+  const summary = document.createElement('summary');
+  summary.textContent = showAllLine(count, which);
+  fold.appendChild(summary);
+  fold.addEventListener?.('toggle', () => {
+    if (boardOpen[which] === fold.open) return;
+    boardOpen[which] = fold.open;
+    boardScroll[which] = null;
+    if (fold.open) mp?.askBoard?.(which);
+  });
+  if (!fold.open) return fold;
+  const want = which === 'run' ? mp?.run : mp?.last;
+  const b = mp?.board?.[which];
+  if (!b || (want && (b.run !== Number(want.run) || b.feat !== want.feat))) {
+    const wait = document.createElement('small');
+    wait.textContent = MP_TEXT.loading;
+    fold.appendChild(wait);
+    if (Date.now() - boardAsked[which] > 3000) mp?.askBoard?.(which);
+    return fold;
+  }
+  const me = mp?.client?.me?.id;
+  if (run) {
+    const lines = reachLines(b.rows, run.mine, run.place);
+    if (lines.length) {
+      const reach = document.createElement('ul');
+      reach.className = 'feat-board-reach';
+      reach.dataset.worldFeatReach = String(lines.length);
+      for (const line of lines) {
+        const li = document.createElement('li');
+        li.textContent = line;
+        reach.appendChild(li);
+      }
+      fold.appendChild(reach);
+    }
+  }
+  if (b.partial) {
+    const note = document.createElement('small');
+    note.textContent = MP_TEXT.partial;
+    fold.appendChild(note);
+  }
+  if (run) {
+    const note = document.createElement('small');
+    note.textContent = MP_TEXT.bandsNote;
+    fold.appendChild(note);
+  }
+  const box = document.createElement('div');
+  box.className = 'feat-board-scroll';
+  const ol = document.createElement('ol');
+  ol.dataset.worldFeatBoardRows = String(b.rows.length);
+  let band = undefined;
+  let mine = null;
+  for (const c of b.rows) {
+    const now = bandFor(c.place);
+    if (now !== band) {
+      band = now;
+      const head = document.createElement('li');
+      head.className = 'band';
+      head.setAttribute('aria-hidden', 'true');
+      head.textContent = now ? `${ordinal(now.from)} to ${ordinal(now.to)}: ${now.label}` : `${ordinal(PLACE_BANDS[PLACE_BANDS.length - 1].to + 1)} and after`;
+      ol.appendChild(head);
+    }
+    const li = document.createElement('li');
+    li.value = c.place;
+    li.textContent = `${c.name}: ${c.n.toLocaleString()}`;
+    if (me && c.id === me) {
+      li.className = 'me';
+      mine = li;
+    }
+    ol.appendChild(li);
+  }
+  box.appendChild(ol);
+  fold.appendChild(box);
+  // Keep the reader's place through redraws; the first time it opens, show your own row.
+  box.addEventListener?.('scroll', () => { boardScroll[which] = box.scrollTop; });
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => {
+    if (boardScroll[which] != null) box.scrollTop = boardScroll[which];
+    else if (mine) {
+      box.scrollTop = Math.max(0, mine.offsetTop - box.clientHeight / 2);
+      boardScroll[which] = box.scrollTop;
+    }
+  });
+  return fold;
+}
+
 /** The panel's "Today's Feat": the shared bar with its three goals, you, the top five, and yesterday's. */
 function renderWorld(box) {
   const list = box.querySelector('[data-world-feat]');
@@ -1104,6 +1290,7 @@ function renderWorld(box) {
     }
     el.appendChild(ol);
   }
+  if (run.count > run.top.length) el.appendChild(boardFold('run', run.count, run));
   list.appendChild(el);
   if (mp?.last?.feat && FEAT_BY_ID[mp.last.feat] && Number(mp.last.run) !== run.run) {
     const prev = document.createElement('div');
@@ -1127,6 +1314,7 @@ function renderWorld(box) {
         ol.appendChild(li);
       }
       prev.append(head, ol);
+      if (Number(mp.last.count) > prevTop.length) prev.appendChild(boardFold('last', Number(mp.last.count), null));
     }
     list.appendChild(prev);
   }
@@ -1164,7 +1352,7 @@ export const soloFeatsFeature = {
   id: SOLO_FEATS_ID,
 
   init(engine) {
-    mpMode = engine?.mode === 'multiplayer';
+    mpMode = engine?.mode === 'multiplayer' || boardDemoWanted(engine);
     render();
     publish(engine);
   },
@@ -1279,7 +1467,7 @@ export const soloFeatsFeature = {
   },
 
   restore(slice, engine) {
-    if (engine) mpMode = engine.mode === 'multiplayer';
+    if (engine) mpMode = engine.mode === 'multiplayer' || boardDemoWanted(engine);
     mpLists = mpMode ? { applied: appliedFrom(slice), rewarded: appliedFrom({ applied: slice?.rewarded }), run: String(slice?.mpRun || '').slice(0, 24) } : { applied: [], rewarded: [], run: '' };
     state = normalizeSoloFeatState(slice || {});
     restoreOwed(mpMode ? slice : null);

@@ -14,7 +14,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { INVENTORY_DB } from '../tools/catalog/build.mjs';
 import { SOLO_FEATS } from '../public/js/solo-feats.js?v=c3d737b7';
-import { mpGoals } from '../public/js/feats-mp.js?v=af539f2d';
+import { mpGoals } from '../public/js/feats-mp.js?v=81d3617b';
 import { soloNeed } from '../public/js/street-jobs.js?v=3090cdcf';
 import { TOWER_JOBS } from '../public/js/home-tower.js?v=cc31aa2e';
 import { denied, pageText } from './player-copy-dev-refs.js';
