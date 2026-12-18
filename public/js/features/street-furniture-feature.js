@@ -40,14 +40,14 @@
  */
 
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=6d59d6aa';
-import { createMailboxSprite, mailboxLoader, showMailboxClip } from '../mailbox-art.js?v=b9e5a22b';
+import { createMailboxSprite, mailboxLoader, showMailboxClip } from '../mailbox-art.js?v=b2a80e28';
 import { nearestSurfaceY } from '../walk-surface.js?v=141122f4';
 import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=23619a15';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { canUseTool, copyForVerb, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=bf96d2f1';
 import { noteArrivedWords } from '../copy-tags.js?v=65211884';
 import { getGameDayKey } from '../game-day.js?v=81cf01a3';
-import { runStreetTransition } from '../screen-fx.js?v=074c03c2';
+import { runStreetTransition } from '../screen-fx.js?v=34a77a78';
 import { STREET_VISITS_SLOT, loadingCardDetails, recordStreetEntry, streetLoadingVisit } from '../exploration.js?v=77831ddc';
 import {
   BOARD_ART,
@@ -129,19 +129,19 @@ import {
   recordVisit,
   visitorLetter,
 } from '../neighbours.js?v=13f35acd';
-import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=fce88057';
+import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=9de9cf6d';
 import { homeMusicFile } from '../homes.js?v=2b1db9f5';
-import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=406defd0';
+import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=d41bb89e';
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=47ea7a6d';
 import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=0a640a4f';
 import { textureFromUrl } from '../textures.js?v=df50f621';
-import { butlerApi } from './butler-feature.js?v=1e163ae8';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=bdb41840';
+import { butlerApi } from './butler-feature.js?v=b3b84a42';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=5772e1df';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=dd6a5ffb';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=ca6e6a7f';
-import { markStreetEntity } from '../street-render.js?v=90ad5bec';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c22c813b';
+import { markStreetEntity } from '../street-render.js?v=b3a02e4d';
 
 export const FURNITURE_FEATURE_ID = 'street-furniture';
 const PLAYER_ID = 'player';
@@ -336,6 +336,8 @@ function removeCarried(engine, id) {
   syncCarried(engine);
   const index = carried.findIndex((n) => n.id === id);
   if (index < 0) return null;
+  // #1530: remove the chosen Note's physical pack slot alongside its copy tag so other Notes keep their bags/slots.
+  engine.query?.('packTakeUnit', NOTE_CLASS, index, 1, engine);
   // That copy goes, with its words (js/tools.js takeToolCopy moves it last; the count going down takes it).
   if (engine.toolState) takeToolCopy(engine.toolState, NOTE_CLASS, { copy: index });
   const [note] = carried.splice(index, 1);

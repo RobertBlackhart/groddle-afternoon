@@ -534,8 +534,14 @@ function placeArrivals(engine, before, after) {
     const now = unitPlaces(after, cls);
     const k = now.length - was.length;
     if (k <= 0 || now.length !== (Number(engine.inv?.[cls]) || 0)) continue;
+    const moved = after.moved || null;
     const old = new Map();
-    for (const p of was) old.set(`${p.container}:${p.index}`, (old.get(`${p.container}:${p.index}`) || 0) + 1);
+    for (const p of was) {
+      const fromKey = `${p.container}:${p.index}`;
+      const toIndex = moved && moved[fromKey] !== undefined ? moved[fromKey] : p.index;
+      const key = `${p.container}:${toIndex}`;
+      old.set(key, (old.get(key) || 0) + 1);
+    }
     const ranks = [];
     now.forEach((p, r) => {
       const key = `${p.container}:${p.index}`;
