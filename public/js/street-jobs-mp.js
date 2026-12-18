@@ -294,6 +294,7 @@ export function mergeHalls(catalog) {
     catalog._hallUpgradesMerged = true;
     grew = true;
   }
+  if (grew) Object.defineProperty(catalog, '_boardsVersion', { value: (catalog._boardsVersion || 0) + 1, enumerable: false, writable: true, configurable: true });
   return grew;
 }
 

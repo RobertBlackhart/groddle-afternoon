@@ -117,7 +117,7 @@ import { createCountChooser } from '../ui/count-chooser.js?v=b8570511';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=47306c63';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
-import { showWorldDropTip } from './world-drop-feature.js?v=562f99ec';
+import { showWorldDropTip } from './world-drop-feature.js?v=f532b6a8';
 import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=edff2cb5';
 import { createCombobox } from '../combobox.js?v=baa5d1b3';
 import {
@@ -358,7 +358,7 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=9f625894';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=b9e5a22b';
 import { fadeInNewNear } from '../poof-fade.js?v=556140ac';
-import { projectApi } from './street-jobs-feature.js?v=e355bbcb';
+import { projectApi } from './street-jobs-feature.js?v=dd66192f';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=1c28a7cc';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=da157c71';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=e26de75e';
@@ -368,8 +368,8 @@ import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=a8d2af54';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=9b9f4d3a';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=9f74c600';
-import { patchesFeature, plotStill } from './patches-feature.js?v=79065838';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=50ae6f56';
+import { patchesFeature, plotStill } from './patches-feature.js?v=51b74f58';
 import { depthZ } from '../item-bands.js?v=ef8603a4';
 import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=58add684';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';
@@ -472,7 +472,7 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=f7a5db4a';
 import { TESTER_LAB_FRAME_STYLES, testerLabUnlockedTier } from '../tester-lab.js?v=8a9e54a2';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=abdc7b26';
-import { YARD_WALL_DX } from '../yard-wander.js?v=bb90a049';
+import { YARD_WALL_DX } from '../yard-wander.js?v=51ebcf65';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=ddea72d3';
 import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=739fbdfb';
 import { lookOwnOrb } from '../sky-orb.js?v=884b61b0';

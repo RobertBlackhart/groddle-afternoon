@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=058d1dc0';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=dd61bc83';
-import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=db05be5d';
+import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=b436ed74';
 import { BOARD_ART, MAILBOX_HALF, QUARTER_BOARD_RIGHT, STONE_ART, boardSpotRow, furnitureFor, stoneSpotRow, streetFurnitureSpots } from '../public/js/street-furniture.js?v=9cba582c';
 import { QUARTERS } from '../public/js/quarter.js?v=5a352176';
 import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=75e83d82';

@@ -11,8 +11,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { androidBrowser, badgeCandidates, featTile, pickNudge, pickTip, projectTile, skillTile, START_TIPS, studyLeft, tipText } from '../public/js/start-today.js?v=db693e3e';
-import { FEATURED_MEMO_KEY, FEATURED_MEMO_MAX_MS, featuredFromServer, readFeaturedMemo, writeFeaturedMemo } from '../public/js/featured-project.js?v=0bff6fbb';
+import { androidBrowser, badgeCandidates, featTile, pickNudge, pickTip, projectTile, skillTile, START_TIPS, studyLeft, tipText } from '../public/js/start-today.js?v=2d0d2357';
+import { FEATURED_MEMO_KEY, FEATURED_MEMO_MAX_MS, featuredFromServer, readFeaturedMemo, writeFeaturedMemo } from '../public/js/featured-project.js?v=51f8263d';
 import { runAt } from '../public/js/feats-mp.js?v=af539f2d';
 import { FEAT_BY_ID } from '../public/js/solo-feats.js?v=c3d737b7';
 

@@ -376,6 +376,7 @@ export function mergeTowerRestores(catalog, on = towerProjectsOn(), opts = {}) {
   }
   // The phases are the towers' own: gone with the last one switched off.
   if (changed && !merged.size) for (const p of TOWER_RESTORE_PHASES) delete catalog.classes[p.classTsid];
+  if (changed) Object.defineProperty(catalog, '_boardsVersion', { value: (catalog._boardsVersion || 0) + 1, enumerable: false, writable: true, configurable: true });
   return changed;
 }
 

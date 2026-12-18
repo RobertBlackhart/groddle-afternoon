@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { featuredFromServer, featuredInReach } from '../public/js/featured-project.js?v=0bff6fbb';
+import { featuredFromServer, featuredInReach } from '../public/js/featured-project.js?v=51f8263d';
 import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.js?v=6bee342a';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=51ab10a6';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';

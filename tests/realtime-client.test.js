@@ -31,11 +31,12 @@ import {
   pushSample,
   sampleTrack,
   socketUrl,
-} from '../public/js/realtime-client.js?v=f6abbbf8';
+} from '../public/js/realtime-client.js?v=46492a8c';
 import { createMinnAccount } from '../public/js/minn-account.js?v=d4646b1d';
-import { emoteCommand, lookOf, poseOf, realtimeFeature, sharedStreet, statusText } from '../public/js/features/realtime-feature.js?v=09f6ce34';
-import { FEATURES } from '../public/js/features/index.js?v=86305279';
-import { mergeTowerRestores, setTowerProjects, towerProjectOn, towerProjectsOn } from '../public/js/apartment-tower-restore.js?v=57550ca8';
+import { emoteCommand, lookOf, poseOf, realtimeFeature, sharedStreet, statusText } from '../public/js/features/realtime-feature.js?v=c810268a';
+import { FEATURES } from '../public/js/features/index.js?v=cfd4d7a7';
+import { mergeTowerRestores, setTowerProjects, towerProjectOn, towerProjectsOn } from '../public/js/apartment-tower-restore.js?v=f0ef2589';
+import { mergeUpkeep, setUpkeepRunning, upkeepRunning } from '../public/js/upkeep.js?v=1cb293dc';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -196,7 +197,7 @@ describe('realtime-client: connecting', () => {
     ws.receive({ t: 'hello', you: { id: 7, name: 'Ada' } });
     assert.equal(ctx.client.state, 'online');
     // off: "Appear offline" as the ticket said (presence-mp-feature reads it).
-    assert.deepEqual(ctx.client.me, { id: 7, name: 'Ada', off: false, cone: false, halls: false, hallExtras: false, aptTowers: [] });
+    assert.deepEqual(ctx.client.me, { id: 7, name: 'Ada', off: false, cone: false, halls: false, hallExtras: false, aptTowers: [], upkeep: '' });
     assert.equal(ctx.client.here, 0, 'not on a street yet');
   });
 
@@ -282,6 +283,53 @@ describe('realtime-client: connecting', () => {
       assert.ok(catalog.jobs['apt-sabudana'], 'apt-sabudana stays in catalog after project_world sync');
     } finally {
       setTowerProjects(prevTowers);
+    }
+  });
+
+  it('hello.upkeep and live upkeep broadcasts update client.me.upkeep and survive subsequent project_world sync', async () => {
+    const prevUpkeep = upkeepRunning();
+    try {
+      setUpkeepRunning('');
+      const ctx = setup();
+      ctx.client.start();
+      await flush();
+      const ws = ctx.sockets.last();
+      ws.open();
+      ws.receive({ t: 'hello', you: { id: 7, name: 'Ada' }, upkeep: 'clean-s01' });
+      assert.equal(ctx.client.me.upkeep, 'clean-s01');
+
+      let meInsideListener = null;
+      ctx.client.on('msg:upkeep', (msg) => {
+        meInsideListener = ctx.client.me?.upkeep;
+        setUpkeepRunning(typeof msg?.job === 'string' ? msg.job : '');
+      });
+
+      ws.receive({ t: 'upkeep', job: 'clean-gregarious' });
+      assert.equal(ctx.client.me.upkeep, 'clean-gregarious');
+      assert.equal(meInsideListener, 'clean-gregarious', 'client.me.upkeep is updated before msg:upkeep emits');
+      assert.equal(upkeepRunning(), 'clean-gregarious');
+
+      // Simulate receiving project_world (street-jobs-feature.js) after a live upkeep switch:
+      const catalog = JSON.parse(read('public/assets/content/street-jobs.json'));
+      let projectWorldHandled = false;
+      ctx.client.on('msg:project_world', () => {
+        if (typeof ctx.client.me?.upkeep === 'string') setUpkeepRunning(ctx.client.me.upkeep);
+        mergeUpkeep(catalog);
+        projectWorldHandled = true;
+      });
+      ws.receive({ t: 'project_world', built: {}, rest: {} });
+      assert.equal(projectWorldHandled, true);
+      assert.equal(upkeepRunning(), 'clean-gregarious', 'project_world does not revert upkeepRunning to stale hello');
+      assert.ok(catalog.jobs['clean-gregarious'], 'clean-gregarious stays in catalog after project_world sync');
+
+      // Ending the cleanup clears client.me.upkeep too:
+      ws.receive({ t: 'upkeep', job: '' });
+      assert.equal(ctx.client.me.upkeep, '');
+      assert.equal(upkeepRunning(), '');
+      ws.receive({ t: 'project_world', built: {}, rest: {} });
+      assert.equal(catalog.jobs['clean-gregarious'], undefined);
+    } finally {
+      setUpkeepRunning(prevUpkeep);
     }
   });
 

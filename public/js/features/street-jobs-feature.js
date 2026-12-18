@@ -56,8 +56,8 @@ import { priceText } from '../price.js?v=35cd2331';
 import { pluralize } from '../words.js?v=274023af';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, packStamp, removeItem } from '../inventory.js?v=2f6c65d7';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=bf96d2f1';
-import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../street-ecology.js?v=db05be5d';
-import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=caee6e4f';
+import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../street-ecology.js?v=b436ed74';
+import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=2262a77b';
 import { floorRun } from '../street-spirits.js?v=f5568675';
 import { worldToScreen } from '../street-model.js?v=dd61bc83';
 import { signArmWidth } from '../street-render.js?v=c179257e';
@@ -165,17 +165,17 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=2d8bb9d7';
+} from '../street-jobs-mp.js?v=ab2897e8';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { createMinnAccount } from '../minn-account.js?v=d4646b1d';
 import { normalizeGroups } from '../groups.js?v=16e508df';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=df50f621';
-import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=12c9b561';
+import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=28fcfe45';
 import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_OWNER_PLATE, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_SIGNPOST, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, walkFloorAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotSignpostDestinations, lotSignpostHitArm, lotSignpostKey, lotSignpostLayout, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=69600f67';
 import { HALL_ART_BUILDINGS, HALL_LIBRARY, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun, hallUpgradeId } from '../group-hall-upgrades.js?v=2532d0ea';
 import { hallDemo, hallDemoRows } from '../hall-demo.js?v=8f24a868';
 import { HALL_STREET_TEXT, hallStreetOf, hallStreetJob, memberHallGroup } from '../group-hall-street.js?v=bcce5360';
-import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=658157b2';
+import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=365a02c9';
 import { enterBackyard, enterBackyardVerb, enterHall, enterLibraryVerb, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=efabddba';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=1446033e';
 import { signWords } from '../deco-sign.js?v=9fc97969';
@@ -184,12 +184,12 @@ import { WORLD_LABEL_Z, itemZ } from '../item-bands.js?v=ef8603a4';
 import { SIGN_ARMS } from '../map-routes.js?v=c60a4dd5';
 import { TELEPORTERS } from '../hidden-floors.js?v=51ab10a6';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
-import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=00d72a5b';
-import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=7d4659ea';
+import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=0bc91fcd';
+import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=e61be644';
 import { SIDE_SHEET_IDS } from '../ui/panel-shell.js?v=f97ccdcb';
 import { giveTrophy, isTrophyDecor, trophyGotText, trophyOwned } from '../home-trophies.js?v=5b611604';
-import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredOpenedToast, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=0bff6fbb';
-import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=0fbb1e92';
+import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredOpenedToast, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=51f8263d';
+import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=ede6679c';
 import { GEM_HINTS, isGem } from '../gem-hints.js?v=8de32660';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
 import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemAskWords, itemGetHref, itemMakeNote, phaseDelayNotice, phasePageSubject, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=f960cf80';
@@ -197,8 +197,8 @@ import { applySoloScale, hopsFromStart, soloAmountsLine } from '../street-jobs-s
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=ca6e6a7f';
 import { sitePageWhere } from '../site-pages.js?v=639cc988';
 import { streetUpgradePayload, upgradeChangedHere } from '../street-upgrade-screen.js?v=d7cf39a2';
-import { mergeTowerRestores, onTowerProjects, restoreForJob, setTowerProjects, towerBoardSpot } from '../apartment-tower-restore.js?v=57550ca8';
-import { mergeUpkeep, onUpkeep, setUpkeepRunning, UPKEEP_JOBS } from '../upkeep.js?v=2e777ced';
+import { mergeTowerRestores, onTowerProjects, restoreForJob, setTowerProjects, towerBoardSpot } from '../apartment-tower-restore.js?v=f0ef2589';
+import { isUpkeepJob, mergeUpkeep, onUpkeep, setUpkeepRunning, UPKEEP_CLASSES, UPKEEP_JOBS, upkeepJob, upkeepRunning } from '../upkeep.js?v=1cb293dc';
 
 export const STREET_JOBS_FEATURE_ID = 'street-jobs';
 const BOARD_CLASS = 'street_job_board';
@@ -278,7 +278,7 @@ function phaseTitle(job, phase, def) {
 
 /** The next phase's name in a phase card ("the next phase" when it has none). */
 function nextPhaseName(job, next) {
-  return (next && phaseTitle(job, next, catalog?.classes?.[next.classTsid])) || 'the next phase';
+  return (next && phaseTitle(job, next, catalog?.classes?.[next.classTsid] || UPKEEP_CLASSES[next.classTsid])) || 'the next phase';
 }
 
 /**
@@ -1769,8 +1769,9 @@ function rebuildIfUpgraded(engine) {
 }
 
 function finishJob(engine, jobId, out, solo) {
-  const job = jobDef(catalog, jobId);
-  const def = phaseClass(catalog, jobId, 0).def;
+  const job = out.job || jobDef(catalog, jobId);
+  const def = phaseClass(catalog, jobId, 0)?.def || UPKEEP_CLASSES[job?.phases?.[0]?.classTsid] || out.def;
+  const isShared = shared(jobId) || out.shared === true;
   if (out.participant) engine.achievement(PARTICIPANT_COUNTER, 1);
   if (job.kind === 'restore') return finishRestore(engine, jobId, job, def, out);
   // Shared (multiplayer): your share of each phase's base cost, as the source's text said it. The
@@ -1784,14 +1785,14 @@ function finishJob(engine, jobId, out, solo) {
     const named = out.shares?.[p.classTsid];
     if (named != null) return Math.max(0, Number(named) || 0);
     if (out.phase?.classTsid === p.classTsid && Number(out.participation) > 0) return Number(out.participation);
-    return sharePercent(phaseShare(state.jobs[jobId], p.classTsid, catalog.classes[p.classTsid], jobDivisor(job)));
+    return sharePercent(phaseShare(state.jobs[jobId], p.classTsid, catalog?.classes?.[p.classTsid] || UPKEEP_CLASSES[p.classTsid], jobDivisor(job)));
   };
   const contributions = contributionsText(job, catalog, {
     mine: (p) =>
-      shared(jobId)
+      isShared
         ? (out.shares ? out.shares[p.classTsid] != null : sharedShare(p) > 0 || (state.phasesContributed || []).includes(mpContributedKey(jobId, p.classTsid)))
         : Boolean(state.jobs[jobId]?.mine?.[p.classTsid]),
-    share: (p) => (shared(jobId) ? sharedShare(p) : 100),
+    share: (p) => (isShared ? sharedShare(p) : 100),
   });
   if (job.kind === 'hall') return finishHall(engine, jobId, job, contributions, solo);
   // G1375: a seasonal project (the Glitchmas Tree): no script, no road; its owner's hook says what changed.
@@ -3206,11 +3207,17 @@ function createMp(engine, client) {
     // Ensure switched-on apartment towers from hello are merged into catalog BEFORE applyWorld filters built rows.
     if (Array.isArray(client.me?.aptTowers)) setTowerProjects(client.me.aptTowers);
     const towersChanged = mergeTowerRestores(catalog);
-    if (typeof client.me?.upkeep === 'string') setUpkeepRunning(client.me.upkeep); // upkeep.go
-    mergeUpkeep(catalog);
+    const upkeepSwitched = typeof client.me?.upkeep === 'string' && setUpkeepRunning(client.me.upkeep); // upkeep.go
+    const upkeepChanged = mergeUpkeep(catalog) || upkeepSwitched;
+    // Clear stale finished row if the running cleanup was restarted (e.g. admin force) and is no longer built.
+    const runningUpkeep = upkeepRunning();
+    if (runningUpkeep && !msg.built?.[runningUpkeep] && state.jobs[runningUpkeep]?.doneAt) {
+      delete state.jobs[runningUpkeep];
+      if (mineRows.get(runningUpkeep)?.doneAt) mineRows.delete(runningUpkeep);
+    }
     // The hall upgrades join the board once the hello has turned the hall work on (it comes after the
     // catalog); a street that gained one is entered again so its board and giver stand.
-    if ((mergeHalls(catalog) || towersChanged) && worldKnown && !arrivalOwed) arrivalOwed = generation;
+    if ((mergeHalls(catalog) || towersChanged || upkeepChanged) && worldKnown && !arrivalOwed) arrivalOwed = generation;
     applyWorld(state, catalog, msg, offset);
     worldKnown = true;
     // #520: the street entered before the server's answer arrives now.
@@ -3219,6 +3226,24 @@ function createMp(engine, client) {
     refresh();
     // B1: the street stood as archived until now; an upgrade the world built here builds it again.
     rebuildIfUpgraded(engine);
+  });
+  client.on('msg:upkeep', (msg) => {
+    const jobId = typeof msg?.job === 'string' ? msg.job : '';
+    const switched = setUpkeepRunning(jobId);
+    const changed = mergeUpkeep(catalog) || switched;
+    // Admin force-restarting the same cleanup id: clear any stale finished row so the board and dirt reset.
+    const cleared = Boolean(jobId && state.jobs[jobId]?.doneAt);
+    if (cleared) {
+      delete state.jobs[jobId];
+      if (mineRows.get(jobId)?.doneAt) mineRows.delete(jobId);
+    }
+    if (changed || cleared) {
+      if (worldKnown && engine.streetTsid && !board && !demo && boardNeeded(engine.streetTsid, Boolean(streetSpirit(engine)))) {
+        arrive(engine, generation);
+      }
+      refresh();
+    }
+    if (changed || jobId) s.sync();
   });
   // Ticket 81: the answer to project_sync with mine: every project of yours, anywhere (the whole list).
   client.on('msg:project_mine', (msg) => {
@@ -3449,40 +3474,53 @@ function createMp(engine, client) {
     }
     s.applying.add(id);
     const jobId = localOf(msg.job);
-    const job = jobDef(catalog, jobId);
     const index = n0(msg.phase);
-    const pc = job ? phaseClass(catalog, jobId, index) : null;
-    if (job && pc?.def) {
-      const parts = rewardParts(msg, { ledger: plan.ledger });
-      const paid = payout(engine, parts.rewards);
-      const paidPerformance = payout(engine, parts.performance);
-      grantItems(engine, parts.performance.items);
-      // quest.js 1715-1719: the top five get a job_phase_winner count (1671: never for a restoration).
-      if (msg.top5 && countsForBadges(job)) {
-        engine.achievement(PHASE_WINNER_COUNTER, 1);
-        state.phaseWins += 1;
-      }
-      const out = {
-        index,
-        phase: pc.phase,
-        def: pc.def,
-        // HOMES3: a shared restoration's award names the iMG it paid (finishRestore).
-        rewards: paid,
-        participation: Math.max(0, Number(msg.participation) || 0),
-        // G1109: your share of the whole project, on the last phase's message (projects.go overallShareOf).
-        overall: msg.final === true && msg.overall != null ? Math.max(0, Number(msg.overall) || 0) : null,
-        // Your share of every phase (projects.go shares), and whether your contribution finished it (finisher).
-        shares: msg.shares && typeof msg.shares === 'object' ? msg.shares : null,
-        finisher: msg.finisher === true,
-        finalPhase: msg.final === true,
-        phaseCount: job.phases.length,
-        participant: n0(msg.phases) >= 4,
-        option: job.kind === 'upgrade' ? upgradeOption(catalog, job.street, msg.option) : null,
-        next: job.phases[index + 1],
-        readyAt: localTime(msg.readyAt, offset),
-      };
-      mpPhaseAward(engine, jobId, out, paid, paidPerformance, `${MP_TEXT.note} ${msg.winner ? MP_TEXT.winner : MP_TEXT.notWinner}`);
+    let job = jobDef(catalog, jobId);
+    let pc = job ? phaseClass(catalog, jobId, index) : null;
+    // Rolled-over cleanup rewards (e.g. helped yesterday, logged in after today's rollover):
+    // job is no longer in catalog.jobs, so resolve from upkeep definitions rather than dropping the reward.
+    if ((!job || !pc?.def) && isUpkeepJob(jobId)) {
+      job ||= upkeepJob(jobId, { online: true });
+      const phase = job?.phases?.[index] || null;
+      const cls = phase?.classTsid || (typeof msg.cls === 'string' ? msg.cls : '');
+      const def = (cls && (catalog?.classes?.[cls] || UPKEEP_CLASSES[cls])) || null;
+      if (job && def) pc = { phase: phase || { classTsid: cls, order: index + 1, label: def.title }, def };
     }
+    if (!job || !pc?.def) {
+      s.applying.delete(id);
+      return;
+    }
+    const parts = rewardParts(msg, { ledger: plan.ledger });
+    const paid = payout(engine, parts.rewards);
+    const paidPerformance = payout(engine, parts.performance);
+    grantItems(engine, parts.performance.items);
+    // quest.js 1715-1719: the top five get a job_phase_winner count (1671: never for a restoration).
+    if (msg.top5 && countsForBadges(job)) {
+      engine.achievement(PHASE_WINNER_COUNTER, 1);
+      state.phaseWins += 1;
+    }
+    const out = {
+      index,
+      phase: pc.phase,
+      def: pc.def,
+      job,
+      shared: true,
+      // HOMES3: a shared restoration's award names the iMG it paid (finishRestore).
+      rewards: paid,
+      participation: Math.max(0, Number(msg.participation) || 0),
+      // G1109: your share of the whole project, on the last phase's message (projects.go overallShareOf).
+      overall: msg.final === true && msg.overall != null ? Math.max(0, Number(msg.overall) || 0) : null,
+      // Your share of every phase (projects.go shares), and whether your contribution finished it (finisher).
+      shares: msg.shares && typeof msg.shares === 'object' ? msg.shares : null,
+      finisher: msg.finisher === true,
+      finalPhase: msg.final === true,
+      phaseCount: job.phases.length,
+      participant: n0(msg.phases) >= 4,
+      option: job.kind === 'upgrade' ? upgradeOption(catalog, job.street, msg.option) : null,
+      next: job.phases[index + 1],
+      readyAt: localTime(msg.readyAt, offset),
+    };
+    mpPhaseAward(engine, jobId, out, paid, paidPerformance, `${MP_TEXT.note} ${msg.winner ? MP_TEXT.winner : MP_TEXT.notWinner}`);
     remember(mpLists.rewarded, id);
     remember(mpLists.applied, id);
     const ok = await persist(engine);
@@ -3673,7 +3711,7 @@ function mpWorked(engine, msg) {
 /** The phase award for a shared project, in the solo board's words (finishPhase) with the shared note. */
 function mpPhaseAward(engine, jobId, out, paid, paidPerformance, note) {
   if (work?.jobId === jobId) stopWork(engine, '');
-  const job = jobDef(catalog, jobId);
+  const job = out.job || jobDef(catalog, jobId);
   const bits = [...rewardBits(paid), ...rewardBits(paidPerformance)];
   let title = `${job.title}: phase ${out.index + 1} of ${out.phaseCount}`;
   let steps;

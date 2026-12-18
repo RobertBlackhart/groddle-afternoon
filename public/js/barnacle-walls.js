@@ -462,12 +462,28 @@ export function barnacleWallFace(wall, masks, x, y) {
 const mirrored = (variant, face) => Boolean(face) && face !== BARNACLE_VARIANT_FACES[variant];
 
 /**
- * #1062: the nearest seat to `from` on the street's walls (tier 1) and big decos (tier 2) where
- * `variant` sits whole, facing its side, over a floor, clear of `reserved` and `gap` px from every
- * point of `fixed`: { x, y, tier, lift, face } on a RESEAT_STEP grid, at the spot's own height or a
- * BARNACLE_LIFTS height (ties: left first, then higher), or null.
+ * #1502: whether a barnacle's drawn frame box at (x, y) overlaps any exact avoid box `{ l, r, t, b }`
+ * (e.g. a planned tree's canopy box). Uses the full frame cell extent (symmetric about x, up to the
+ * top of the blister art) with no extra RESERVED_PAD so non-colliding spots never move.
  */
-function nearestWholeSeat(street, plats, plane, masks, reserved, variant, from, fixed, gap) {
+function hitsAvoid(avoid, x, y, variant) {
+  if (!avoid?.length) return false;
+  const box = BARNACLE_SHELLS[variant] || BARNACLE_SHELLS[1];
+  const halfW = Math.max(Math.abs(box.l), Math.abs(box.r));
+  const l = x - halfW;
+  const r = x + halfW;
+  const t = y + box.t - 2;
+  const b = y;
+  return avoid.some((a) => r > a.l && l < a.r && b > a.t && t < a.b);
+}
+
+/**
+ * #1062: the nearest seat to `from` on the street's walls (tier 1) and big decos (tier 2) where
+ * `variant` sits whole, facing its side, over a floor, clear of `reserved`, `avoid` (#1502) and
+ * `gap` px from every point of `fixed`: { x, y, tier, lift, face } on a RESEAT_STEP grid, at the
+ * spot's own height or a BARNACLE_LIFTS height (ties: left first, then higher), or null.
+ */
+function nearestWholeSeat(street, plats, plane, masks, reserved, variant, from, fixed, gap, avoid = []) {
   const W = (street?.bounds?.r ?? 0) - (street?.bounds?.l ?? 0);
   const cands = [];
   const tiers = [
@@ -494,7 +510,7 @@ function nearestWholeSeat(street, plats, plane, masks, reserved, variant, from, 
   cands.sort((a, b) => a.dist - b.dist || a.x - b.x || a.y - b.y || a.tier - b.tier);
   const covers = new Map();
   for (const c of cands) {
-    if (!overFloor(plats, c.x, c.y) || blocked(reserved, c.x, c.y)) continue;
+    if (!overFloor(plats, c.x, c.y) || blocked(reserved, c.x, c.y) || hitsAvoid(avoid, c.x, c.y, variant)) continue;
     if (!covers.has(c.d)) covers.set(c.d, frontCoversOf(c.d, plane));
     const face = barnacleWallFace(c.d, masks, c.x, c.y);
     if (!shellSeats(c.d, covers.get(c.d), masks, c.x, c.y, variant, mirrored(variant, face))) continue;
@@ -527,19 +543,20 @@ export function barnacleSeats(street, masks, x, y, variant, mirror = false) {
  * from every other barnacle), carrying `from` (where it was, so the builder keeps its key); one
  * with no seat anywhere on the street is dropped. Returned in the picks' order, with `variant`.
  */
-function reseatWholeShells(street, plats, placed, { masks, plane, reserved, keep, variants }) {
+function reseatWholeShells(street, plats, placed, { masks, plane, reserved, keep, variants, avoid = [] }) {
   const variantOf = (i) => variants[i % variants.length];
   const state = placed.map((p, i) => {
     const variant = variantOf(i);
-    if (!p.wall) return { p, variant, ok: true, face: p.face };
+    if (!p.wall) return { p, variant, ok: !hitsAvoid(avoid, p.x, p.y, variant), face: p.face };
     const face = barnacleWallFace(p.wall, masks, p.x, p.y) ?? p.face ?? null;
-    const ok = shellSeats(p.wall, frontCoversOf(p.wall, plane), masks, p.x, p.y, variant, mirrored(variant, face));
+    const ok = shellSeats(p.wall, frontCoversOf(p.wall, plane), masks, p.x, p.y, variant, mirrored(variant, face))
+      && !hitsAvoid(avoid, p.x, p.y, variant);
     return { p, variant, ok, face };
   });
   const fixed = [...keep, ...state.filter((s) => s.ok).map((s) => ({ x: s.p.x, y: s.p.y }))];
   for (const s of state) {
     if (s.ok) continue;
-    const near = nearestWholeSeat(street, plats, plane, masks, reserved, s.variant, s.p, fixed, BARNACLE_GAP_CLOSE);
+    const near = nearestWholeSeat(street, plats, plane, masks, reserved, s.variant, s.p, fixed, BARNACLE_GAP_CLOSE, avoid);
     if (!near) {
       s.drop = true;
       continue;
@@ -599,7 +616,7 @@ function spread(cands, n, taken, gap = BARNACLE_GAP) {
  * where G936 had them) and the list stays in G936's order, so the i-th keeps mortar_barnacle:<i>.
  * @param {{ reserved?: object[], keep?: {x:number,y:number}[], masks?: object, variants?: number[] }} [opts]  reserved: street-ecology.js streetReservedSpots
  */
-export function barnacleWallSpots(street, count, { reserved = [], keep = [], masks = null, variants = RULE_VARIANTS } = {}) {
+export function barnacleWallSpots(street, count, { reserved = [], keep = [], masks = null, variants = RULE_VARIANTS, avoid = [] } = {}) {
   const want = Math.max(0, Math.floor(Number(count) || 0));
   if (!want || !street?.platforms?.length) return [];
   const plats = platformsScreen(street);
@@ -623,5 +640,5 @@ export function barnacleWallSpots(street, count, { reserved = [], keep = [], mas
   }
   const placed = picks.map((p) => faceOutward(p, masks, plats)).sort((a, b) => a.x - b.x || a.y - b.y);
   if (!masks) return placed.map(({ wall, covers, ...out }) => out);
-  return reseatWholeShells(street, plats, placed, { masks, plane, reserved: res, keep: taken, variants });
+  return reseatWholeShells(street, plats, placed, { masks, plane, reserved: res, keep: taken, variants, avoid });
 }

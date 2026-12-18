@@ -28,10 +28,16 @@ import {
   upkeepOffer,
   upkeepProgress,
   upkeepRunning,
-} from '../public/js/upkeep.js?v=2e777ced';
-import { applyTowerLobbyLook, TOWER_RESTORE_CLASSES, TOWER_RESTORES } from '../public/js/apartment-tower-restore.js?v=57550ca8';
-import { featuredTitle } from '../public/js/featured-project.js?v=0bff6fbb';
-import { isSharedJob } from '../public/js/street-jobs-mp.js?v=2d8bb9d7';
+} from '../public/js/upkeep.js?v=1cb293dc';
+import { applyTowerLobbyLook, TOWER_RESTORE_CLASSES, TOWER_RESTORES } from '../public/js/apartment-tower-restore.js?v=f0ef2589';
+import { featuredTitle } from '../public/js/featured-project.js?v=51f8263d';
+import { isSharedJob } from '../public/js/street-jobs-mp.js?v=ab2897e8';
+import { boardStreets, projectEntry } from '../public/js/projects-tracker.js?v=0bc91fcd';
+import { normalizeStreetJobState, PHASE_WINNER_COUNTER } from '../public/js/street-jobs.js?v=3d017991';
+import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=dd66192f';
+import { upkeepFeature } from '../public/js/features/upkeep-feature.js?v=1a8a8b07';
+import { createToolConditionState } from '../public/js/tools.js?v=bf96d2f1';
+import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const street = (tsid) => JSON.parse(readFileSync(join(ROOT, 'public/assets/streets', `${tsid}.json`), 'utf8'));
@@ -181,4 +187,231 @@ test('the featured line names a cleanup by its board', () => {
   assert.equal(featuredTitle({ kind: 'upkeep', jobId: 'clean-s01', label: 'Alpine Vista' }), 'Clean Up Alpine Vista');
   const src = readFileSync(join(ROOT, 'public/js/featured-project.js'), 'utf8');
   assert.match(src, /cleanup of \$\{p\.label\}/);
+});
+
+test('boardStreets cache invalidates when mergeUpkeep mutates catalog.byStreet mid-session', () => {
+  const catalog = JSON.parse(readFileSync(join(ROOT, 'public/assets/content/street-jobs.json'), 'utf8'));
+  // Warm boardsCache BEFORE any upkeep job is merged:
+  assert.equal(boardStreets(catalog).get('clean-s01'), undefined);
+  assert.equal(mergeUpkeep(catalog, 'clean-s01'), true);
+  assert.deepEqual(boardStreets(catalog).get('clean-s01'), ['GCR3MQK9NPJ191K']);
+
+  const state = normalizeStreetJobState({ initialized: true });
+  const entry = projectEntry(state, catalog, 'clean-s01', { phase: 0, got: {}, mine: { job_upkeep_street_1: 10 }, startedAt: 1, readyAt: 0, doneAt: 0 });
+  assert.equal(entry.board, 'GCR3MQK9NPJ191K');
+  assert.equal(entry.place, 'GCR3MQK9NPJ191K');
+
+  // Switch to a tower cleanup (two boards: front street + lobby):
+  assert.equal(mergeUpkeep(catalog, 'clean-gregarious'), true);
+  assert.equal(boardStreets(catalog).get('clean-s01'), undefined);
+  assert.deepEqual(boardStreets(catalog).get('clean-gregarious'), ['GLI32G3NUTD100I', 'GA5134UPLRU29OH']);
+
+  // End cleanup:
+  assert.equal(mergeUpkeep(catalog, ''), true);
+  assert.equal(boardStreets(catalog).get('clean-gregarious'), undefined);
+});
+
+test('cross-day rolled-over cleanup rewards still pay out and ACK; unknown jobs are never ACKed; force-restart clears stale doneAt', async () => {
+  const saved = {};
+  const prevUpkeep = upkeepRunning();
+  for (const k of ['document', 'window', 'fetch', 'PIXI', 'GRODDLE_MODE']) saved[k] = globalThis[k];
+  try {
+    globalThis.GRODDLE_MODE = 'multiplayer';
+    globalThis.window = { addEventListener() {}, removeEventListener() {} };
+    const body = new FakeEl('body');
+    globalThis.document = {
+      baseURI: 'https://groddle.localhost/',
+      createElement: (t) => new FakeEl(t),
+      createTextNode: (t) => ({ text: t }),
+      head: new FakeEl('head'),
+      body,
+      getElementById: () => null,
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      addEventListener() {},
+    };
+    globalThis.PIXI = fakePixi;
+    globalThis.fetch = async (url) => {
+      const rel = String(url).split('?')[0].replace(/^\//, '');
+      try {
+        return { ok: true, status: 200, json: async () => JSON.parse(readFileSync(join(ROOT, 'public', rel), 'utf8')) };
+      } catch {
+        return { ok: false, status: 404, json: async () => null };
+      }
+    };
+
+    const handlers = new Map();
+    const client = {
+      state: 'online',
+      street: 'GCR3MQK9NPJ191K',
+      me: { id: 42, name: 'Ada', aptTowers: [], upkeep: 'clean-s02' },
+      sent: [],
+      on(type, fn) {
+        if (!handlers.has(type)) handlers.set(type, new Set());
+        handlers.get(type).add(fn);
+        return () => handlers.get(type)?.delete(fn);
+      },
+      send(t, payload = {}) {
+        this.sent.push({ t, ...payload });
+        return true;
+      },
+      emit(type, payload) {
+        for (const fn of handlers.get(type) || []) fn(payload);
+      },
+      msg(m) {
+        if (m.t === 'upkeep') this.me = { ...this.me, upkeep: typeof m.job === 'string' ? m.job : '' };
+        this.emit(`msg:${m.t}`, m);
+      },
+    };
+
+    const awards = [];
+    const achievements = [];
+    const engine = {
+      mode: 'multiplayer',
+      PIXI: fakePixi,
+      entityLayer: new Display(),
+      fxLayer: new Display(),
+      streetTsid: 'GCR3MQK9NPJ191K',
+      street: street('GCR3MQK9NPJ191K'),
+      player: { x: 500, y: 800 },
+      interactables: [],
+      decoViews: new Map(),
+      inv: {},
+      pc: { level: 10, energy: 100, energyMax: 200, mood: 100, moodMax: 200, currants: 500, xp: 0, imagination: 0 },
+      learnedSkills: [],
+      unlockedAchievements: [],
+      param: () => null,
+      placement: () => [],
+      toolState: createToolConditionState(),
+      query: (name) => (name === 'realtimeClient' ? client : null),
+      register: (t) => t,
+      unregister() {},
+      say() {},
+      setData() {},
+      toast() {},
+      prompt() {},
+      pushActivity() {},
+      floatText() {},
+      updateHud() {},
+      refreshPack() {},
+      playSound() {},
+      award(card) { awards.push(card); },
+      save() {},
+      achievement(k, n) { achievements.push([k, n]); },
+      grantAchievement() {},
+      busy: () => false,
+    };
+
+    setUpkeepRunning('');
+    streetJobsFeature.init(engine);
+    streetJobsFeature.restore({}, engine);
+    await projectApi.ready();
+    streetJobsFeature.onStreetEnter(engine.street, engine);
+    await new Promise((r) => setImmediate(r));
+
+    // Server says today's cleanup is clean-s02 (so clean-s01 and clean-gregarious are NOT in catalog.jobs):
+    client.msg({ t: 'project_world', now: Date.now(), built: {}, rest: {} });
+    assert.equal(upkeepRunning(), 'clean-s02');
+    assert.equal(projectApi.catalog().jobs['clean-s01'], undefined);
+    assert.equal(projectApi.catalog().jobs['clean-gregarious'], undefined);
+    assert.equal(projectApi.catalog().classes.job_upkeep_tower_1, undefined);
+
+    // 1) Cross-day reward for yesterday's street cleanup (clean-s01, final phase):
+    const xpBefore = engine.pc.xp;
+    const currantsBefore = engine.pc.currants;
+    client.msg({
+      t: 'project_reward',
+      id: 'job-r-clean-s01-0-a',
+      job: 'clean-s01',
+      phase: 0,
+      cls: 'job_upkeep_street_1',
+      final: true,
+      participation: 35,
+      overall: 35,
+      shares: { job_upkeep_street_1: 35 },
+      top5: true,
+      winner: true,
+      rewards: { xp: 400, currants: 120, mood: 50, energy: 50 },
+      performance: { xp: 100, currants: 50, items: [{ c: 'gem_diamond', n: 1 }] },
+    });
+    await new Promise((r) => setImmediate(r));
+    assert.ok(engine.pc.xp > xpBefore, 'rolled-over cleanup reward paid XP');
+    assert.equal(engine.pc.currants, currantsBefore + 170, 'rolled-over cleanup reward paid currants');
+    assert.equal(engine.inv.gem_diamond, 1, 'rolled-over cleanup reward granted performance items');
+    assert.ok(achievements.some(([k]) => k === PHASE_WINNER_COUNTER), 'top5 badge counter awarded');
+    assert.equal(awards.length, 1);
+    assert.match(awards[0].title, /Clean Up Alpine Vista/);
+    assert.ok(client.sent.some((m) => m.t === 'project_ack' && m.id === 'job-r-clean-s01-0-a'), 'reward ACKed after payout');
+
+    // 2) Cross-day reward for Saturday's tower cleanup (clean-gregarious, phase 0, class missing from catalog.classes):
+    const awardsBeforeTower = awards.length;
+    client.msg({
+      t: 'project_reward',
+      id: 'job-r-clean-greg-0-b',
+      job: 'clean-gregarious',
+      phase: 0,
+      cls: 'job_upkeep_tower_1',
+      final: false,
+      participation: 20,
+      winner: false,
+      rewards: { xp: 200, currants: 0, mood: 20, energy: 20 },
+      performance: {},
+    });
+    await new Promise((r) => setImmediate(r));
+    assert.equal(awards.length, awardsBeforeTower + 1, 'rolled-over tower cleanup phase 0 shows award card');
+    assert.match(awards.at(-1).title, /Clean Up Gregarious Towers: phase 1 of 3/);
+    assert.ok(awards.at(-1).steps.some((st) => /Scrub the Walls/.test(st.text)), 'next phase name resolves from UPKEEP_CLASSES');
+    assert.ok(client.sent.some((m) => m.t === 'project_ack' && m.id === 'job-r-clean-greg-0-b'));
+
+    // 3) Unresolvable job id: NEVER paid, NEVER ACKed, NEVER marked rewarded:
+    const awardsBeforeBad = awards.length;
+    client.msg({
+      t: 'project_reward',
+      id: 'job-r-unknown-0-c',
+      job: 'no-such-job-999',
+      phase: 0,
+      rewards: { xp: 500 },
+    });
+    await new Promise((r) => setImmediate(r));
+    assert.equal(awards.length, awardsBeforeBad);
+    assert.equal(client.sent.some((m) => m.t === 'project_ack' && m.id === 'job-r-unknown-0-c'), false, 'unresolvable reward is never ACKed');
+
+    // 4) Admin force: true restarting the same cleanup ID (clean-s01):
+    client.msg({ t: 'upkeep', job: 'clean-s01' });
+    upkeepFeature.init(engine);
+    upkeepFeature.prepareStreet(engine.street, engine);
+    for (const p of upkeepDirt(engine.street, 'clean-s01')) {
+      engine.decoViews.set(p.id, { visible: true, alpha: p.alpha ?? 1, destroyed: false });
+    }
+    upkeepFeature.onStreetEnter(engine.street, engine);
+
+    // Mark clean-s01 as finished:
+    client.msg({ t: 'project_built', job: 'clean-s01', at: Date.now() });
+    assert.equal(projectApi.status('clean-s01').status, 'done');
+    upkeepFeature.onTick(16, Date.now() + 1000, engine);
+    assert.equal(globalThis.window.groddleUpkeep.state().shown.progress, 1);
+
+    // Admin forces clean-s01 again (same id!):
+    const syncsBefore = client.sent.filter((m) => m.t === 'project_sync').length;
+    client.msg({ t: 'upkeep', job: 'clean-s01' });
+    assert.equal(projectApi.status('clean-s01').status, 'open', 'stale doneAt cleared on force restart');
+    assert.ok(client.sent.filter((m) => m.t === 'project_sync').length > syncsBefore, 'force restart triggers project_sync');
+
+    // Next tick in upkeep-feature checks immediately (checkAt = 0) and restores dirt visibility:
+    upkeepFeature.onTick(16, 1, engine);
+    assert.equal(globalThis.window.groddleUpkeep.state().shown.progress, 0);
+    assert.ok([...engine.decoViews.values()].every((spr) => spr.visible === true), 'all dirt sprites visible again after force restart');
+
+    // Also verify project_street with done: 0 clears stale doneAt:
+    client.msg({ t: 'project_built', job: 'clean-s01', at: Date.now() });
+    assert.equal(projectApi.status('clean-s01').status, 'done');
+    client.msg({ t: 'project_street', now: Date.now(), jobs: { 'clean-s01': { phase: 0, got: {}, done: 0 } } });
+    assert.equal(projectApi.status('clean-s01').status, 'open');
+  } finally {
+    setUpkeepRunning(prevUpkeep);
+    for (const [k, v] of Object.entries(saved)) {
+      if (v === undefined) delete globalThis[k];
+      else globalThis[k] = v;
+    }
+  }
 });

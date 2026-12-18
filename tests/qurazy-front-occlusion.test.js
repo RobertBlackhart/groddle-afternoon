@@ -26,7 +26,7 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=db05be5d';
+} from '../public/js/street-ecology.js?v=b436ed74';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=058d1dc0';
 import { qurazyFeature } from '../public/js/features/qurazy-feature.js?v=7a5e38ad';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';

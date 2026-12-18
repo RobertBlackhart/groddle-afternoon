@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { closedStreets, normalizeStreetJobState, roadClosure } from '../public/js/street-jobs.js?v=3d017991';
-import { applyWorld } from '../public/js/street-jobs-mp.js?v=2d8bb9d7';
+import { applyWorld } from '../public/js/street-jobs-mp.js?v=ab2897e8';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');

@@ -487,7 +487,8 @@ export function createRealtimeClient({
         // cone: the chat cone of silence (hub.go, G480), as the ticket or the player's groups list said.
         // halls: the server's group hall switch (hall_features.go; false = its kill switch is on).
         // aptTowers: the apartment towers whose restoration an administrator started (apt_towers.go; none while dormant).
-        me = { id: Number(msg.you?.id), name: String(msg.you?.name || ''), off: msg.off === true, cone: msg.cone === true, halls: msg.halls === true, hallExtras: msg.hallExtras === true, aptTowers: Array.isArray(msg.aptTowers) ? msg.aptTowers.map(String) : [] };
+        // upkeep: the running daily cleanup job id (upkeep.go; '' when none).
+        me = { id: Number(msg.you?.id), name: String(msg.you?.name || ''), off: msg.off === true, cone: msg.cone === true, halls: msg.halls === true, hallExtras: msg.hallExtras === true, aptTowers: Array.isArray(msg.aptTowers) ? msg.aptTowers.map(String) : [], upkeep: typeof msg.upkeep === 'string' ? msg.upkeep : '' };
         // R63: a note of yours that comes back (an auction ended, a letter returned) is yours again.
         setCopyTagSelf(me.id);
         answerWait = Number(msg.wait) > 0 ? Number(msg.wait) : 0;
@@ -600,6 +601,9 @@ export function createRealtimeClient({
         }
         if (msg.t === 'apt_towers' && me && Array.isArray(msg.on)) {
           me = { ...me, aptTowers: msg.on.map(String) };
+        }
+        if (msg.t === 'upkeep' && me) {
+          me = { ...me, upkeep: typeof msg.job === 'string' ? msg.job : '' };
         }
         // pong, and the kinds the server's modules send (groddle-afternoon-server/modules.go):
         // a feature listens with on('msg:<kind>', fn).

@@ -49,6 +49,7 @@ export const FINDER_TEXT = Object.freeze({
   buildingSection: 'Being built',
   unreachableSection: 'No way from here',
   openOnly: 'Open only',
+  exitFind: 'Exit Find',
   here: 'Here',
   nearestTag: 'NEAREST',
   harvestedToday: 'Harvested today',

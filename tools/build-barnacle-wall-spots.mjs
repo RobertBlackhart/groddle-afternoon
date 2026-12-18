@@ -32,18 +32,26 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BARNACLE_VARIANT_FACES, RULE_VARIANTS, barnacleMaskSprites, barnacleWallSpots } from '../public/js/barnacle-walls.js?v=07521b64';
+import { BARNACLE_VARIANT_FACES, RULE_VARIANTS, barnacleMaskSprites, barnacleWallSpots } from '../public/js/barnacle-walls.js?v=1f9e59c6';
 import { DECO_TWINS } from '../public/js/street-render.js?v=c179257e';
 import { nudgedBarnacleSpots } from '../public/js/barnacle-nudges.js?v=159f11bf';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=dd61bc83';
+import { applyStreetFixes } from '../public/js/street-fixes.js?v=da3de16a';
+import { resourcePlacementGroups } from '../public/js/features/resource-nodes-feature.js?v=50ae6f56';
 import {
+  MEASURED_NODE_COVERS,
   ecologyForStreet,
+  estimatedAnimalRequests,
+  gardenPlacementRequest,
+  planStreetPlacements,
   populationForStreet,
+  quoinSlotCount,
   rockPlacementRequest,
   setStreetEcologyCatalog,
   shrinePlacementRequest,
   streetReservedSpots,
   treePlacementRequest,
-} from '../public/js/street-ecology.js?v=db05be5d';
+} from '../public/js/street-ecology.js?v=b436ed74';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = 'public/js/barnacle-wall-spots-data.js';
@@ -125,6 +133,76 @@ export function fixedPictureBoxes(population) {
   return out;
 }
 
+/**
+ * #1502: real drawn canopy dimensions [width, height] (px) of each tree class at spawnTrees'
+ * trantDisplayScale (210 px tall for trants, street-ecology.js; 88 x 138 1:1 for Wood Trees).
+ * `trant_spice` is 267 px wide (half-width 133.5 px), wider than TREE_FOOTPRINT (180 px).
+ */
+export const TREE_CANOPY_BY_CLASS = Object.freeze({
+  trant_bean: Object.freeze([154, 210]),
+  trant_bubble: Object.freeze([127, 210]),
+  trant_egg: Object.freeze([224, 210]),
+  trant_fruit: Object.freeze([229, 210]),
+  trant_gas: Object.freeze([225, 210]),
+  trant_spice: Object.freeze([267, 210]),
+  wood_tree: Object.freeze([88, 138]),
+});
+
+/**
+ * PURE (#1502): planned and fixed tree canopy boxes for a street, computed with the street's
+ * current candidate barnacle rows (never reading stale barnacle-wall-spots-data.js from disk).
+ */
+export function plannedTreeCanopyBoxes(street, tsid, population, barnacleRows, hubId = null) {
+  if (!population?.treeClasses?.length || !street?.platforms?.length) return [];
+  const fixedStreet = structuredClone(street);
+  applyStreetFixes(fixedStreet);
+  const plats = platformsScreen(fixedStreet);
+  const worldW = streetWidth(fixedStreet);
+  const rule = MEASURED_NODE_COVERS.mortar_barnacle;
+  const barnacleCovers = barnacleRows.map(([x, y, v], index) => {
+    const [w, h] = rule.cells[`blister${v}`] || [39, 44];
+    return { x, y, key: `node:mortar_barnacle:${index}`, clearance: rule.clearance, block: { l: x - w / 2, r: x + w / 2, t: y - h, b: y }, scenery: true };
+  });
+  const reserved = [
+    ...streetReservedSpots(fixedStreet).filter((r) => !String(r.key || '').startsWith('node:mortar_barnacle:')),
+    ...barnacleCovers,
+  ];
+  const requests = [
+    { key: 'player', count: 1, clearance: 190 },
+    treePlacementRequest(population),
+    gardenPlacementRequest(population),
+    { key: 'vendor', count: population.vendor ? 1 : 0, clearance: 120 },
+    shrinePlacementRequest(population),
+    rockPlacementRequest(population),
+    { key: 'piggies', count: population.piggySlots, clearance: 92 },
+    { key: 'chickens', count: population.chickenSlots, clearance: 86 },
+    { key: 'butterflies', count: population.butterflies, clearance: 62 },
+    { key: 'flyingButterflies', count: population.flyingButterflySlots, clearance: 58 },
+    { key: 'apples', count: population.apples, clearance: 30 },
+    { key: 'musicblocks', count: population.musicblocks, clearance: 45 },
+    { key: 'quoins', count: quoinSlotCount(population), clearance: 28 },
+    ...estimatedAnimalRequests(population),
+    ...resourcePlacementGroups(population),
+  ];
+  const plan = planStreetPlacements(plats, requests, { worldW, seed: tsid, reserved, tsid, hubId });
+  return (plan.groups.trees || []).map((t, i) => {
+    const [w, h] = TREE_CANOPY_BY_CLASS[population.treeClasses[i]] || [180, 210];
+    return { l: t.x - w / 2, r: t.x + w / 2, t: t.y - h, b: t.y };
+  });
+}
+
+/** #1502: whether a barnacle row's drawn frame box overlaps any tree canopy box. */
+function rowHitsCanopy(row, canopies) {
+  if (!canopies.length) return false;
+  const [x, y, v] = row;
+  const [w, h] = MEASURED_NODE_COVERS.mortar_barnacle.cells[`blister${v}`] || [39, 44];
+  const l = x - w / 2;
+  const r = x + w / 2;
+  const t = y - h;
+  const b = y;
+  return canopies.some((c) => r > c.l && l < c.r && b > c.t && t < c.b);
+}
+
 /** A rule spot's blister variant (js/barnacle-walls.js RULE_VARIANTS: the i-th rule spot of a street, left to right). */
 export { RULE_VARIANTS };
 
@@ -146,23 +224,39 @@ export function buildBarnacleWallSpots({ masks = read(MASKS).masks } = {}) {
     const street = read(`public/${index[tsid].file}`);
     for (const n of barnacleMaskSprites(street)) if (!Object.prototype.hasOwnProperty.call(masks, n)) unmeasured.add(n);
     const seen = (pictures[tsid]?.spots || []).slice(0, want - measured.length).map(([x, y, v]) => [x, y, v, 0]);
+    const pop = populationForStreet(tsid, ecologyForStreet(tsid));
     // The street's keep-clear spots, less the barnacles' own covers (which this file feeds).
     const reserved = [
       // Pen and fence art (penArtCovers, #575) only ranks garden beds.
       ...streetReservedSpots(street).filter((r) => !r.pen && !String(r.key || '').startsWith('node:mortar_barnacle:')),
-      ...fixedPictureBoxes(populationForStreet(tsid, ecologyForStreet(tsid))),
+      ...fixedPictureBoxes(pop),
     ];
     const keep = [...measured, ...seen].map(([x, y]) => ({ x, y }));
-    const rule = barnacleWallSpots(street, want - measured.length - seen.length, { reserved, keep, masks, variants: RULE_VARIANTS });
-    // A spot that should face one way is mirrored when its variant's art faces the other (G936, #1062).
-    // #1062: rows go in the order of where G936 had them (`from` for a moved one), so a moved barnacle keeps its key.
-    const ruleRows = rule.map((s) => {
-      const mirror = Boolean(s.face) && s.face !== BARNACLE_VARIANT_FACES[s.variant];
-      return { at: s.from || s, row: [s.x, s.y, s.variant, s.tier, ...(mirror ? [1] : [])] };
-    });
-    const rows = [...seen.map((row) => ({ at: { x: row[0], y: row[1] }, row })), ...ruleRows]
-      .sort((a, b) => a.at.x - b.at.x || a.at.y - b.at.y)
-      .map((r) => r.row);
+    const toRows = (ruleSpots) => {
+      // A spot that should face one way is mirrored when its variant's art faces the other (G936, #1062).
+      // #1062: rows go in the order of where G936 had them (`from` for a moved one), so a moved barnacle keeps its key.
+      const ruleRows = ruleSpots.map((s) => {
+        const mirror = Boolean(s.face) && s.face !== BARNACLE_VARIANT_FACES[s.variant];
+        return { at: s.from || s, row: [s.x, s.y, s.variant, s.tier, ...(mirror ? [1] : [])] };
+      });
+      const rows = [...seen.map((row) => ({ at: { x: row[0], y: row[1] }, row })), ...ruleRows]
+        .sort((a, b) => a.at.x - b.at.x || a.at.y - b.at.y)
+        .map((r) => r.row);
+      return { ruleRows, rows };
+    };
+    const need = want - measured.length - seen.length;
+    const avoid = [];
+    let rule = barnacleWallSpots(street, need, { reserved, keep, masks, variants: RULE_VARIANTS });
+    let { ruleRows, rows } = toRows(rule);
+    // #1502: reseat any wall-rule barnacle that overlaps a planned tree's drawn canopy box
+    // (preserving #1062 key order and leaving every non-colliding barnacle untouched).
+    for (let pass = 0; pass < 3 && rule.length; pass += 1) {
+      const canopies = plannedTreeCanopyBoxes(street, tsid, pop, [...measured, ...rows], index[tsid].hubId ?? null);
+      if (!ruleRows.some((r) => rowHitsCanopy(r.row, canopies))) break;
+      avoid.push(...canopies);
+      rule = barnacleWallSpots(street, need, { reserved, keep, masks, variants: RULE_VARIANTS, avoid });
+      ({ ruleRows, rows } = toRows(rule));
+    }
     tally.moved += rule.filter((s) => s.from).length;
     tally.dropped += want - measured.length - seen.length - rule.length;
     if (measured.length + rows.length < want) short.push(`${index[tsid].label} (${tsid}): ${measured.length + rows.length} of ${want}`);

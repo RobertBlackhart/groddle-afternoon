@@ -31,7 +31,7 @@ import {
   showWaitingOffer,
   startBlockedReason,
   tryAgainBlockedTip,
-} from '../public/js/features/quest-offers-feature.js?v=fce8021d';
+} from '../public/js/features/quest-offers-feature.js?v=df236147';
 import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=69b87e0a';
 import { PARTY_SPACES, PARTY_TEXT } from '../public/js/party-spaces.js?v=b3a31fcf';
 

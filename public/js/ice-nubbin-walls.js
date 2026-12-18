@@ -35,7 +35,7 @@
 import { isStandable, platformsScreen, worldToScreen } from './street-model.js?v=dd61bc83';
 import { AVATAR_HIT_BOX } from './reach.js?v=4a16bf56';
 import { jumpApex } from './avatar-step.js?v=1e864828';
-import { decoCovers } from './barnacle-walls.js?v=07521b64';
+import { decoCovers } from './barnacle-walls.js?v=1f9e59c6';
 
 /** The icy wall art the measured nubbins sit on (sprite stems), tier 1. */
 export const ICE_WALL_DECO = /^snow_skirt_/;

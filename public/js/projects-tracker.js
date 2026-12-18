@@ -75,16 +75,18 @@ const boardsCache = new WeakMap();
 /** Every street whose board offers a job (catalog.byStreet turned round): job id -> [tsid]. */
 export function boardStreets(catalog) {
   if (!catalog) return new Map();
-  let out = boardsCache.get(catalog);
-  if (out) return out;
-  out = new Map();
-  for (const [tsid, ids] of Object.entries(catalog.byStreet || {})) {
+  const byStreet = catalog.byStreet || null;
+  const version = catalog._boardsVersion || 0;
+  const hit = boardsCache.get(catalog);
+  if (hit && hit.byStreet === byStreet && hit.version === version) return hit.map;
+  const out = new Map();
+  for (const [tsid, ids] of Object.entries(byStreet || {})) {
     for (const id of ids || []) {
       if (!out.has(id)) out.set(id, []);
       out.get(id).push(tsid);
     }
   }
-  boardsCache.set(catalog, out);
+  boardsCache.set(catalog, { byStreet, version, map: out });
   return out;
 }
 

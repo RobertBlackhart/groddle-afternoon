@@ -26,10 +26,10 @@ import {
   searchFinder,
   setFinderFlag,
   streetHarvestStatus,
-} from '../public/js/finder.js?v=19688f05';
+} from '../public/js/finder.js?v=ab63be01';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=81cf01a3';
-import { currentStartTsid, finderFeature, openFindMode } from '../public/js/features/finder-feature.js?v=5dfb6b66';
-import { testerLabFeature } from '../public/js/features/tester-lab-feature.js?v=0232dd54';
+import { currentStartTsid, finderFeature, openFindMode } from '../public/js/features/finder-feature.js?v=9315d327';
+import { testerLabFeature } from '../public/js/features/tester-lab-feature.js?v=f31ede98';
 import { TESTER_LAB_PROTOTYPES, TESTER_LAB_TSID, TESTER_LAB_MP_STREET } from '../public/js/tester-lab.js?v=8a9e54a2';
 import { INTERROGATION_FALLBACK } from '../public/js/interrogation-room.js?v=f621c3b9';
 
@@ -420,6 +420,7 @@ describe('Resource Finder catalog & pure rules', () => {
         if (sel === '.rf-pin-layer') return this.className.includes('rf-pin-layer');
         if (sel === '.rf-pin') return this.className.includes('rf-pin');
         if (sel === '.rf-search-input') return this.className.includes('rf-search-input');
+        if (sel === '.rf-x') return this.className.split(/\s+/).includes('rf-x');
         return false;
       }
       querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
@@ -496,6 +497,14 @@ describe('Resource Finder catalog & pure rules', () => {
       assert.equal(finderFeature._state().lastRenderedStreet, 'GTJ103U2KJK1BLG');
       assert.match(panel.querySelector('.rf-nearest-btn')?.textContent || '', /Switchback · 4 streets/);
       assert.match(panel.querySelector('.rf-foot')?.textContent || '', new RegExp(idx.streets.GTJ103U2KJK1BLG.label));
+
+      // #1499: .rf-x is an explicitly labeled pill button, distinct from the bare × map close button
+      const closeBtn = panel.querySelector('.rf-x');
+      assert.ok(closeBtn, '.rf-x button is rendered in the Find bar');
+      assert.equal(closeBtn.getAttribute('aria-label'), 'Close Find mode');
+      assert.equal(closeBtn.textContent.trim(), FINDER_TEXT.exitFind);
+      assert.notEqual(closeBtn.textContent.trim(), '×', '.rf-x must not be a bare ×');
+      assert.doesNotMatch(closeBtn.textContent, DASH);
 
       // 2. Walk to Otterlane -> onStreetEnter immediately refreshes bar & sidebar
       engine.streetTsid = otterlane;

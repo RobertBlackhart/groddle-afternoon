@@ -28,7 +28,7 @@ import {
   recordFinderHarvest,
   searchFinder,
   setFinderFlag,
-} from '../finder.js?v=19688f05';
+} from '../finder.js?v=ab63be01';
 
 let catalog = null;
 let catalogPromise = null;
@@ -112,9 +112,18 @@ const STYLE = `
   color: var(--c-mauve-36); cursor: pointer; user-select: none; white-space: nowrap;
 }
 .rf-x {
-  width: 28px; height: 28px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--c-sand-36b) 22%, transparent);
-  background: var(--surface-bright); color: var(--c-mauve-33); font-size: var(--fs-xl); line-height: 1; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  margin-left: auto; padding: 6px 12px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--c-violet-44) 28%, transparent);
+  background: var(--surface-lilac); color: var(--c-violet-40b);
+  font: 800 var(--fs-sm)/1.2 var(--font-ui, 'Nunito', sans-serif);
+  cursor: pointer; white-space: nowrap;
 }
+.rf-x:hover {
+  background: color-mix(in srgb, var(--c-violet-44) 16%, var(--surface-lilac));
+  border-color: color-mix(in srgb, var(--c-violet-44) 42%, transparent);
+}
+.rf-x:focus-visible { outline: 2px solid var(--c-violet-55d); outline-offset: 1px; }
 
 #map-panel .map-card.map-hub > .rf-list,
 .rf-list {
@@ -227,9 +236,15 @@ const STYLE = `
 :root[data-ui="classic"] .rf-btn.primary, :root.ui-classic .rf-btn.primary {
   background: var(--c-blue-56b); border-color: var(--c-slate-48); border-radius: 4px;
 }
+:root[data-ui="classic"] .rf-x, :root.ui-classic .rf-x {
+  background: var(--surface-bright); border-color: var(--c-grey-69); color: var(--c-mauve-27); border-radius: 4px;
+}
 
 /* Phone bottom sheet */
 @media (max-width: 680px) {
+  .rf-bar { gap: 8px; padding: 8px 10px; }
+  .rf-search-wrap { flex: 1 1 160px; min-width: 140px; max-width: none; }
+  .rf-x { padding: 6px 11px; }
   .rf-list {
     left: 6px; right: 6px; width: auto; top: auto; bottom: 6px; max-height: 46vh;
   }
@@ -672,7 +687,7 @@ function renderFindUi(engine) {
   closeBtn.type = 'button';
   closeBtn.className = 'rf-x';
   closeBtn.setAttribute('aria-label', 'Close Find mode');
-  closeBtn.textContent = '×';
+  closeBtn.textContent = FINDER_TEXT.exitFind;
   closeBtn.onclick = () => closeFindMode(engine);
   bar.appendChild(closeBtn);
 
