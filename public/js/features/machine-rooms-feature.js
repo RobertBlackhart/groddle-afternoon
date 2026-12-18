@@ -85,8 +85,19 @@ import {
   secondsToString,
   takeJobIngredients,
   tankFuel,
-} from '../machine-rooms.js?v=da6e53de';
-import { refuelMachine, MAX_FUEL } from '../machines.js?v=a0bc2a01';
+  fixedMachineId,
+  localMachineId,
+  machineRoomPlace,
+  machineRoomSlug,
+  normalizeFixedMachine,
+} from '../machine-rooms.js?v=e7264b47';
+import { FUEL_CELL, FUEL_PER_CELL, FRESH_FUEL, refuelMachine, MAX_FUEL } from '../machines.js?v=a0bc2a01';
+import { isMachineOp, jobFuel, jobLimit } from '../home-machines.js?v=f29dfece';
+import { RECIPE_CATALOG } from '../making.js?v=de9968bf';
+import { fetchRetry } from '../load-retry.js?v=477aa7a7';
+import { saveStore } from '../save-store.js?v=a4851e66';
+import { answerWaitMs, offlineLine } from '../online-request.js?v=5fa7a635';
+import { characterOf } from '../character-guard.js?v=510034a7';
 import { DROP_ITEMS, applyDropResult, isEmptyDrop, rollDropTable } from '../drop-tables.js?v=aeff31dc';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
@@ -107,8 +118,8 @@ import {
 } from '../machine-art.js?v=ecbfd6b8';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';
-import { hallRoomJob } from '../group-hall-room.js?v=987e12c3';
-import { markStreetEntity } from '../street-render.js?v=c179257e';
+import { hallRoomJob } from '../group-hall-room.js?v=bd836a40';
+import { markStreetEntity } from '../street-render.js?v=90ad5bec';
 
 export const MACHINE_ROOMS_FEATURE_ID = 'machine-rooms';
 const MUSIC_CARD = 'metalmaking_music';
@@ -147,8 +158,364 @@ let sheetLoader = null;
 let artResnapTimer = null;
 let artResnapMicrotask = false;
 
+// #1507: multiplayer shared-state for fixed room machines (routed through HomeMachines.php + home_machines.go).
+const MP_REQ_BASE = 500_000_000;
+let currentEngine = null;
+let boundClient = null;
+let boundOff = [];
+let lastClientState = '';
+let siteApi = null;
+let mpMachines = new Map();
+/** Saved (online): op -> { room, machine, wireId, classTsid, key, recipeId, name, qty, held, readyAt }. */
+let mpJobs = {};
+let mpReq = MP_REQ_BASE;
+let mpSent = new Map();
+let mpChecked = new Set();
+let mpRefuelMore = null;
+let mpLoaded = false;
+let mpLoading = '';
+let mpRetryAt = 0;
+
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 const now = () => Date.now();
+
+function mpClient(engine) {
+  return engine?.mode === 'multiplayer' ? engine.query?.('realtimeClient') || null : null;
+}
+
+function isOnline(engine) {
+  return Boolean(mpClient(engine));
+}
+
+function myUser(engine) {
+  const client = mpClient(engine);
+  if (!client) return SOLO_USER;
+  return String(Number(client.me?.id) || characterOf() || 0);
+}
+
+function jobFor(m, engine = currentEngine) {
+  if (isOnline(engine)) return mpMachines.get(m.def.id)?.job || null;
+  return jobs[m.def.id] || null;
+}
+
+function waitingForMe(m, engine = currentEngine, t = now()) {
+  if (isOnline(engine)) {
+    const rm = mpMachines.get(m.def.id);
+    if (!rm) return false;
+    const u = myUser(engine);
+    if (rm.waiting.includes(u)) return true;
+    return Boolean(rm.job && !jobRunning(rm.job, t) && rm.job.user === u);
+  }
+  return hasContents(contents[m.def.id]);
+}
+
+function musicOnFor(m, engine = currentEngine) {
+  if (isOnline(engine)) return mpMachines.get(m.def.id)?.music !== false;
+  return !musicOff[m.def.id];
+}
+
+function getSite() {
+  if (siteApi) return siteApi;
+  const boot = globalThis.GRODDLE_MP_BOOT || {};
+  let nonce = /^[0-9a-f]{10}$/.test(String(boot.nonce || '')) ? String(boot.nonce) : '';
+  const base = (typeof document !== 'undefined' && document.baseURI) || 'http://localhost/';
+  const api = new URL('wp-json/groddle/v1/', base).href;
+  const nonceUrl = boot.nonceUrl || new URL('wp-admin/admin-ajax.php?action=rest-nonce', base).href;
+  async function refresh() {
+    try {
+      const res = await fetchRetry(nonceUrl, { credentials: 'same-origin', cache: 'no-store' });
+      const text = String(await res.text()).trim();
+      if (res.ok && /^[0-9a-f]{10}$/.test(text)) {
+        nonce = text;
+        return true;
+      }
+    } catch { /* fallback below */ }
+    return false;
+  }
+  async function call(path) {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const headers = nonce ? { 'X-WP-Nonce': nonce } : {};
+      let res;
+      try {
+        res = await fetchRetry(api + path, { credentials: 'same-origin', cache: 'no-store', headers });
+      } catch {
+        throw Object.assign(new Error('You need to be online to do that.'), { status: 0 });
+      }
+      const fresh = res.headers?.get?.('X-WP-Nonce');
+      if (fresh) nonce = fresh;
+      let data = null;
+      try { data = await res.json(); } catch { /* not JSON */ }
+      if (res.status === 403 && data?.code === 'rest_cookie_invalid_nonce' && attempt === 0 && (await refresh())) continue;
+      if (!res.ok) throw Object.assign(new Error(typeof data?.message === 'string' ? data.message : "That didn't work. Try again in a moment."), { status: res.status });
+      return data;
+    }
+    throw new Error("That didn't work. Try again in a moment.");
+  }
+  siteApi = {
+    room: (slug) => call(`machine-rooms/${slug}/machines`),
+  };
+  return siteApi;
+}
+
+function unbindClient() {
+  for (const off of boundOff) if (typeof off === 'function') off();
+  boundOff = [];
+  boundClient = null;
+  lastClientState = '';
+}
+
+function bindClient(engine) {
+  const client = mpClient(engine);
+  if (!client) return null;
+  if (boundClient === client) return client;
+  unbindClient();
+  boundClient = client;
+  lastClientState = String(client.state || '');
+  const offDone = client.on?.('msg:home_machine_done', (msg) => onMpDone(msg));
+  const offChanged = client.on?.('msg:home_machine_changed', (msg) => onMpChanged(msg));
+  if (typeof offDone === 'function') boundOff.push(offDone);
+  if (typeof offChanged === 'function') boundOff.push(offChanged);
+  return client;
+}
+
+function applyGoods(engine, goods, sign) {
+  for (const row of Array.isArray(goods?.items) ? goods.items : []) {
+    const cls = String(row?.c || '');
+    const n = Math.max(0, Math.floor(Number(row?.n) || 0));
+    if (!cls || !n) continue;
+    if (sign > 0) {
+      ensureItem(cls);
+      addItem(engine.inv, cls, n);
+    } else removeItem(engine.inv, cls, Math.min(n, countItem(engine.inv, cls)));
+  }
+}
+
+function goodsCounts(goods) {
+  const out = {};
+  for (const row of Array.isArray(goods?.items) ? goods.items : []) {
+    const cls = String(row?.c || '');
+    const n = Math.max(0, Math.floor(Number(row?.n) || 0));
+    if (cls && n) out[cls] = (out[cls] || 0) + n;
+  }
+  return out;
+}
+
+function heldOf(r) {
+  const out = {};
+  for (const row of Array.isArray(r?.gave?.items) ? r.gave.items : []) out[String(row.c)] = Math.max(0, Math.floor(Number(row.n) || 0));
+  return out;
+}
+
+function applyReceipt(engine, r, sign) {
+  if (!r?.op || engine.query?.('ledgerReceipt', String(r.op), engine) === false) return false;
+  applyGoods(engine, sign > 0 ? r.got : r.gave, sign);
+  engine.refreshPack?.();
+  engine.updateHud?.();
+  return true;
+}
+
+function applyRemoteMachine(engine, rm) {
+  if (!rm) return;
+  const place = machineRoomPlace(roomTsid);
+  if (place && rm.place && rm.place !== place) return;
+  const prev = mpMachines.get(rm.id) || null;
+  mpMachines.set(rm.id, rm);
+  const m = machines.find((row) => row.def.id === rm.id);
+  if (m) {
+    const row = m.tank?.condition?.[m.def.classTsid];
+    if (row) {
+      row.remaining = rm.fuel;
+      row.broken = rm.fuel <= 0;
+    }
+    if (isLowFuel(rm.fuel)) {
+      if (!lowFuelNext[m.def.id]) lowFuelNext[m.def.id] = now() + LOW_FUEL_REPEAT_MS;
+      if (prev && !isLowFuel(prev.fuel) && rm.fuel < prev.fuel) {
+        lowFuelNext[m.def.id] = now() + LOW_FUEL_REPEAT_MS;
+        engine.say?.(m.target, LOW_FUEL_LINE, LOW_FUEL_BUBBLE_MS);
+      }
+    } else {
+      delete lowFuelNext[m.def.id];
+    }
+    if (m.target) m.target.subtitle = subtitle(m, now(), engine);
+  }
+  syncSounds(engine);
+  publish(engine);
+}
+
+async function loadRoom(engine) {
+  const tsid = roomTsid;
+  const slug = machineRoomSlug(tsid);
+  if (!tsid || !slug || !isOnline(engine) || mpLoading === tsid) return;
+  mpLoading = tsid;
+  try {
+    const answer = await getSite().room(slug);
+    if (roomTsid !== tsid) return;
+    const offset = now() - (Number(answer?.now) || now());
+    const list = Array.isArray(answer?.fixed) ? answer.fixed : [];
+    for (const raw of list) {
+      const rm = normalizeFixedMachine(raw, offset);
+      if (rm) applyRemoteMachine(engine, rm);
+    }
+    mpLoaded = true;
+    mpRetryAt = 0;
+    publish(engine);
+  } catch (err) {
+    if (roomTsid === tsid) {
+      last = `load-failed:${err?.status ?? ''}`;
+      mpRetryAt = now() + 5000;
+      publish(engine);
+    }
+  } finally {
+    if (mpLoading === tsid) mpLoading = '';
+  }
+}
+
+function sendMpAct(engine, verb, m, extra = {}) {
+  const client = bindClient(engine);
+  if (!client || client.state !== 'online') {
+    say(engine, offlineLine(client), false);
+    return false;
+  }
+  mpReq += 1;
+  const req = mpReq;
+  const wireId = fixedMachineId(m.def.id);
+  mpSent.set(req, { verb, id: m.def.id, wireId, room: roomTsid, classTsid: m.def.classTsid, at: now(), extra });
+  const ok = client.send('home_machine', { req, owner: 0, verb, id: wireId, ...extra });
+  if (ok === false) {
+    mpSent.delete(req);
+    say(engine, offlineLine(client), false);
+    return false;
+  }
+  last = `sent:${verb}:${m.def.id}`;
+  publish(engine);
+  return true;
+}
+
+function sendMpRefuel(engine, m, all = false) {
+  const go = () => sendMpAct(engine, 'refuel', m, all ? { all: true } : {});
+  const f = saveStore?.flush?.();
+  if (f?.then) f.then(go, go);
+  else go();
+}
+
+function onMpDone(msg) {
+  const req = Number(msg?.req);
+  const ask = mpSent.get(req);
+  if (!ask) return;
+  mpSent.delete(req);
+  const engine = currentEngine;
+  if (!engine) return;
+  const offset = now() - (Number(msg?.now) || now());
+  const rm = normalizeFixedMachine(msg?.machine, offset);
+  if (msg?.status !== 'settled') {
+    if (msg?.verb === 'refuel') mpRefuelMore = null;
+    if (rm) applyRemoteMachine(engine, rm);
+    last = `no:${msg?.verb || ask.verb}:${msg?.why || ''}`;
+    engine.toast?.(String(msg?.text || "That didn't work. Try again in a moment."), 3000);
+    publish(engine);
+    return;
+  }
+  const verb = String(msg?.verb || ask.verb || '');
+  if (verb === 'use' && rm) {
+    applyReceipt(engine, msg.receipt, -1);
+    if (rm.job && isMachineOp(msg.op)) {
+      const key = String(ask.extra?.key || '');
+      const recipe = RECIPE_CATALOG[key];
+      mpJobs[msg.op] = {
+        room: ask.room || roomTsid,
+        machine: rm.id,
+        wireId: rm.wireId,
+        classTsid: rm.classTsid,
+        key,
+        recipeId: String(recipe?.id ?? ''),
+        name: rm.job.name || recipe?.name || key,
+        qty: rm.job.qty,
+        held: heldOf(msg.receipt),
+        readyAt: rm.job.readyAt,
+      };
+      engine.toast?.(`${MACHINE_LABELS[rm.classTsid] || rm.classTsid}: making ${rm.job.name} (x${rm.job.qty}), ${secondsToString(Math.round((rm.job.readyAt - now()) / 1000))} to go.`, 2800);
+    }
+    applyRemoteMachine(engine, rm);
+    last = `start:${rm.id}:${ask.extra?.key || ''}x${rm.job?.qty || ask.extra?.qty || 1}`;
+  } else if (verb === 'refuel' && rm) {
+    applyReceipt(engine, msg.receipt, -1);
+    applyRemoteMachine(engine, rm);
+    const cells = Math.max(1, Number(msg.cells) || 1);
+    engine.achievement?.('machines:refueled', 1);
+    engine.achievement?.('machines:refueled_for_others', 1);
+    const line = `You added ${cells} Fuel Cell${cells === 1 ? '' : 's'}. Fuel: ${rm.fuel}/${MAX_FUEL}.`;
+    engine.updateHud?.();
+    say(engine, line, true);
+    const more = mpRefuelMore;
+    mpRefuelMore = null;
+    const m = machines.find((row) => row.def.id === rm.id);
+    if (more && more.id === rm.id && more.left > 0 && m && rm.fuel <= MAX_FUEL - FUEL_PER_CELL && countItem(engine.inv, FUEL_CELL) > 0) {
+      mpRefuelMore = more.left > 1 ? { id: rm.id, left: more.left - 1 } : null;
+      sendMpRefuel(engine, m, false);
+    }
+  } else if (verb === 'collect' && rm) {
+    applyReceipt(engine, msg.receipt, 1);
+    collectedAt[rm.id] = now();
+    applyRemoteMachine(engine, rm);
+    const m = machines.find((row) => row.def.id === rm.id);
+    if (m) m.near = false;
+    engine.playSound?.('COLLECT', { volume: 0.6 });
+    const line = collectLine(rm.classTsid, goodsCounts(msg.receipt?.got));
+    engine.updateHud?.();
+    say(engine, line, true);
+  } else if (verb === 'music' && rm) {
+    applyRemoteMachine(engine, rm);
+    last = `music:${rm.music ? 'on' : 'off'}:${rm.id}`;
+  } else if (rm) {
+    applyRemoteMachine(engine, rm);
+  }
+  engine.save?.();
+  publish(engine);
+}
+
+function onMpChanged(msg) {
+  if (!localMachineId(msg?.machine?.id)) return;
+  const engine = currentEngine;
+  if (!engine || !roomTsid) return;
+  const offset = now() - (Number(msg?.now) || now());
+  const rm = normalizeFixedMachine(msg.machine, offset);
+  if (!rm || rm.place !== machineRoomPlace(roomTsid)) return;
+  applyRemoteMachine(engine, rm);
+}
+
+function creditMpJobs(engine, t) {
+  for (const [op, job] of Object.entries(mpJobs)) {
+    if (t < job.readyAt) continue;
+    delete mpJobs[op];
+    const scratch = machineTank({ condition: { [job.classTsid]: { remaining: MAX_FUEL } } }, job.classTsid);
+    const res = engine.makeStationJob?.({ key: job.key, qty: job.qty, hold: { ...(job.held || {}) }, tool: job.classTsid, toolState: scratch }) || { made: 0, xp: 0, msgs: [] };
+    const made = res.made > 0 ? res.made : job.qty;
+    const line = machineMadeLine(job.name || RECIPE_CATALOG[job.key]?.name || job.key, made, res.xp);
+    engine.playSound?.('READY', { volume: 0.55 });
+    engine.pushActivity?.(line);
+    last = line;
+    const m = machines.find((row) => row.def.id === job.machine);
+    if (m) {
+      callPlayer(engine, m);
+      m.near = true;
+    } else {
+      engine.toast?.(`${MACHINE_LABELS[job.classTsid] || job.classTsid}: ${line}`, 4200);
+    }
+    for (const msg of res.msgs || []) if (msg && made > 0) engine.pushActivity?.(msg);
+    altarBonus(engine, job.classTsid, job.recipeId || String(RECIPE_CATALOG[job.key]?.id ?? ''), made, job.room);
+    if (isOnline(engine)) {
+      if (m && roomTsid === job.room) sendMpAct(engine, 'check', m);
+      else {
+        const slug = machineRoomSlug(job.room);
+        if (slug) getSite().room(slug).catch(() => {});
+      }
+    }
+    syncSounds(engine);
+    engine.updateHud?.();
+    publish(engine);
+    engine.save?.();
+  }
+}
 
 function skillName(id) {
   return getSkillCatalog()?.[id]?.name || String(id || '').replace(/_\d+$/, '').replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
@@ -161,17 +528,21 @@ function publish(engine) {
   const t = now();
   engine.setData?.('machineRoomMachines', String(machines.length));
   engine.setData?.('machineRoomFuel', machines.map((m) => `${m.def.id}=${tankFuel(m.tank, m.def.classTsid)}`).join(','));
-  engine.setData?.('machineRoomJobs', machines.filter((m) => jobs[m.def.id]).map((m) => `${m.def.id}=${jobSecondsLeft(jobs[m.def.id], t)}`).join(','));
-  engine.setData?.('machineRoomWaiting', machines.filter((m) => hasContents(contents[m.def.id])).map((m) => m.def.id).join(','));
+  engine.setData?.('machineRoomJobs', machines.filter((m) => jobFor(m, engine)).map((m) => `${m.def.id}=${jobSecondsLeft(jobFor(m, engine), t)}`).join(','));
+  engine.setData?.('machineRoomWaiting', machines.filter((m) => waitingForMe(m, engine, t)).map((m) => m.def.id).join(','));
   engine.setData?.('machineRoomBonus', String(bonusPaid));
   engine.setData?.('machineRoomLast', last);
   engine.setData?.('machineRoomArt', machines.map((m) => `${m.def.id}=${m.art || 'icon'}`).join(','));
 }
 
-function subtitle(m, t = now()) {
-  const job = jobs[m.def.id];
-  if (jobRunning(job, t)) return `Working · ${secondsToString(jobSecondsLeft(job, t))} left`;
-  if (hasContents(contents[m.def.id])) return 'Done · your stuff is waiting';
+function subtitle(m, t = now(), engine = currentEngine) {
+  const job = jobFor(m, engine);
+  if (jobRunning(job, t)) {
+    const left = secondsToString(jobSecondsLeft(job, t));
+    const mine = (job.user || SOLO_USER) === myUser(engine);
+    return mine ? `Working · ${left} left` : `In use · ${left} left`;
+  }
+  if (waitingForMe(m, engine, t)) return 'Done · your stuff is waiting';
   return `Community machine · Fuel ${tankFuel(m.tank, m.def.classTsid)}/${MAX_FUEL}`;
 }
 
@@ -259,11 +630,14 @@ function loadArt(engine, m) {
 }
 
 function spawnMachines(engine, street, layout) {
-  const slot = engine.streetSlot?.(MACHINE_ROOMS_FEATURE_ID, street.tsid) || {};
+  const online = isOnline(engine);
+  const slot = online ? {} : (engine.streetSlot?.(MACHINE_ROOMS_FEATURE_ID, street.tsid) || {});
   slot.tanks ||= {};
   const { PIXI } = engine;
   for (const def of layout.machines) {
-    slot.tanks[def.id] = machineTank(slot.tanks[def.id], def.classTsid);
+    const tank = online
+      ? machineTank({ condition: { [def.classTsid]: { remaining: mpMachines.get(def.id)?.fuel ?? FRESH_FUEL } } }, def.classTsid)
+      : (slot.tanks[def.id] = machineTank(slot.tanks[def.id], def.classTsid));
     const p = worldToScreen(street, def.x, -130);
     const y = nearestSurfaceY(engine.platforms, p.x, p.y) ?? p.y;
     const sprite = new PIXI.Sprite(textureFromUrl(`assets/sprites/icons/${def.classTsid}.webp`));
@@ -275,12 +649,12 @@ function spawnMachines(engine, street, layout) {
     sprite.zIndex = itemZ(def.classTsid);
     markStreetEntity(sprite, 'machine');
     engine.entityLayer.addChild(sprite);
-    const m = { def, sprite, baseY: sprite.y, tank: slot.tanks[def.id], target: null, near: false, fx: null, frames: null, frame: -1, art: '' };
+    const m = { def, sprite, baseY: sprite.y, tank, target: null, near: false, fx: null, frames: null, frame: -1, art: '' };
     m.target = engine.register({
       classId: def.classTsid,
       featureId: MACHINE_ROOMS_FEATURE_ID,
       label: MACHINE_LABELS[def.classTsid] || def.classTsid,
-      subtitle: subtitle(m),
+      subtitle: subtitle(m, now(), engine),
       sprite,
       roomMachine: def.id,
     });
@@ -311,11 +685,12 @@ function callPlayer(engine, m) {
 /** The hum while a machine of yours runs in this room (onPlayerEnter, onMakingStart, finishMakingKnown :742-744). */
 function syncSounds(engine) {
   const t = now();
+  const u = myUser(engine);
   const want = new Set();
   for (const m of machines) {
-    const job = jobs[m.def.id];
-    if (jobRunning(job, t) && job.user === SOLO_USER) {
-      want.add(runningSoundKey(m.def.classTsid, { upgrade: hasMusicCard(engine), musicOn: !musicOff[m.def.id] }));
+    const job = jobFor(m, engine);
+    if (jobRunning(job, t) && (job.user || SOLO_USER) === u) {
+      want.add(runningSoundKey(m.def.classTsid, { upgrade: hasMusicCard(engine), musicOn: musicOnFor(m, engine) }));
     }
   }
   for (const [key, loop] of loops) {
@@ -442,7 +817,41 @@ function settleJobs(engine) {
 /** The Make panel's Make on a room machine: the ingredients go in and the job starts. */
 function startJob(engine, m, { key, recipe, qty, waitMultiplier }) {
   const id = m.def.id;
-  if (jobRunning(jobs[id], now())) {
+  const t = now();
+  if (isOnline(engine)) {
+    const curJob = jobFor(m, engine);
+    if (jobRunning(curJob, t)) {
+      const left = secondsToString(jobSecondsLeft(curJob, t));
+      const mine = (curJob.user || '') === myUser(engine);
+      say(engine, mine ? `The machine is still running. ${left} remaining.` : `Someone else is using this. ${left} remaining.`, false);
+      return false;
+    }
+    if (waitingForMe(m, engine, t)) {
+      say(engine, 'Collect what is in the machine first.', false);
+      return false;
+    }
+    const n = Math.max(1, Math.floor(Number(qty) || 1));
+    if (n > jobLimit(recipe.taskLimit, upgrades(engine))) {
+      say(engine, "That's more than it can make at once.", false);
+      return false;
+    }
+    const need = jobFuel(m.def.classTsid, recipe.toolWear, n, upgrades(engine));
+    if (tankFuel(m.tank, m.def.classTsid) < Math.max(1, need)) {
+      say(engine, `This ${MACHINE_LABELS[m.def.classTsid] || m.def.classTsid} does not have enough fuel remaining.`, false);
+      return false;
+    }
+    const client = mpClient(engine);
+    if (!client || client.state !== 'online') {
+      say(engine, offlineLine(client), false);
+      return false;
+    }
+    const go = () => sendMpAct(engine, 'use', m, { key, qty: n });
+    const f = saveStore?.flush?.();
+    if (f?.then) f.then(go, go);
+    else go();
+    return true;
+  }
+  if (jobRunning(jobs[id], t)) {
     say(engine, `The machine is still running. ${secondsToString(jobSecondsLeft(jobs[id]))} remaining.`, false);
     return false;
   }
@@ -457,7 +866,6 @@ function startJob(engine, m, { key, recipe, qty, waitMultiplier }) {
   }
   const forced = Number(engine.param?.('machineroomjobms'));
   const ms = forced > 0 ? forced : machineJobMs(recipe.waitMs, qty, waitMultiplier);
-  const t = now();
   jobs[id] = {
     room: roomTsid,
     classTsid: m.def.classTsid,
@@ -472,7 +880,7 @@ function startJob(engine, m, { key, recipe, qty, waitMultiplier }) {
   };
   last = `start:${id}:${key}x${qty}`;
   engine.toast?.(`${MACHINE_LABELS[m.def.classTsid]}: making ${recipe.name} (x${qty}), ${secondsToString(Math.round(ms / 1000))} to go.`, 2800);
-  m.target.subtitle = subtitle(m, t);
+  m.target.subtitle = subtitle(m, t, engine);
   syncSounds(engine);
   engine.refreshPack?.();
   publish(engine);
@@ -493,6 +901,11 @@ function useMachine(engine, m) {
 
 function collect(engine, m) {
   const id = m.def.id;
+  if (isOnline(engine)) {
+    if (!waitingForMe(m, engine)) return;
+    sendMpAct(engine, 'collect', m);
+    return;
+  }
   const row = contents[id];
   if (!hasContents(row)) return;
   delete contents[id];
@@ -500,7 +913,7 @@ function collect(engine, m) {
   for (const [cls, n] of Object.entries(row.items)) addItem(engine.inv, cls, n);
   engine.playSound?.('COLLECT', { volume: 0.6 });
   const line = collectLine(m.def.classTsid, row.items);
-  m.target.subtitle = subtitle(m);
+  m.target.subtitle = subtitle(m, now(), engine);
   m.near = false;
   engine.updateHud?.();
   say(engine, line, true);
@@ -508,13 +921,22 @@ function collect(engine, m) {
 }
 
 function refuel(engine, m, count) {
+  if (isOnline(engine)) {
+    const n = Math.max(1, Math.floor(Number(count)) || 1);
+    const fuel = tankFuel(m.tank, m.def.classTsid);
+    const most = Math.min(Math.floor((MAX_FUEL - fuel) / FUEL_PER_CELL), countItem(engine.inv, FUEL_CELL));
+    const all = n > 1 && n >= most;
+    mpRefuelMore = all || n === 1 ? null : { id: m.def.id, left: n - 1 };
+    sendMpRefuel(engine, m, all);
+    return;
+  }
   const res = refuelMachine(engine.inv, m.tank, m.def.classTsid, { count });
   if (res.ok) {
     if (!isLowFuel(tankFuel(m.tank, m.def.classTsid))) delete lowFuelNext[m.def.id];
     // machine_base refuel handler: refueled, and refueled_for_others away from home (Bowser).
     engine.achievement?.('machines:refueled', 1);
     engine.achievement?.('machines:refueled_for_others', 1);
-    m.target.subtitle = subtitle(m);
+    m.target.subtitle = subtitle(m, now(), engine);
     engine.updateHud?.();
     engine.save?.();
   }
@@ -522,6 +944,10 @@ function refuel(engine, m, count) {
 }
 
 function setMusic(engine, m, on) {
+  if (isOnline(engine)) {
+    sendMpAct(engine, 'music', m, { on: on === true });
+    return;
+  }
   if (on) delete musicOff[m.def.id];
   else musicOff[m.def.id] = true;
   syncSounds(engine);
@@ -538,11 +964,11 @@ function expireContents(room) {
   }
 }
 
-function drawFx(m, t) {
+function drawFx(m, t, engine = currentEngine) {
   if (!m.fx || m.sprite.destroyed) return;
-  const job = jobs[m.def.id];
+  const job = jobFor(m, engine);
   const running = jobRunning(job, t);
-  const waiting = !running && hasContents(contents[m.def.id]);
+  const waiting = !running && waitingForMe(m, engine, t);
   // G193: the machine's own state (js/machine-art.js) replaces the old wobble and drawn ready light.
   const { state, since } = roomMachineState({ job, waiting, collectedAt: collectedAt[m.def.id] }, t);
   m.art = m.frames ? state : '';
@@ -576,12 +1002,15 @@ function nearMachine(engine, m) {
 }
 
 function tickRoom(engine, t) {
+  const online = isOnline(engine);
+  const u = myUser(engine);
   for (const m of machines) {
-    const sub = subtitle(m, t);
+    const job = jobFor(m, engine);
+    const sub = subtitle(m, t, engine);
     if (m.target.subtitle !== sub) m.target.subtitle = sub;
     // onPlayerCollision: come near with your stuff waiting and it calls you.
     const near = nearMachine(engine, m);
-    if (near && !m.near && hasContents(contents[m.def.id]) && !jobRunning(jobs[m.def.id], t)) callPlayer(engine, m);
+    if (near && !m.near && waitingForMe(m, engine, t) && !jobRunning(job, t)) callPlayer(engine, m);
     m.near = near;
     // lowFuelAlert repeats every 30 s while the tank stays at 10 or less.
     const next = lowFuelNext[m.def.id];
@@ -590,6 +1019,16 @@ function tickRoom(engine, t) {
         engine.say?.(m.target, LOW_FUEL_LINE, LOW_FUEL_BUBBLE_MS);
         lowFuelNext[m.def.id] = t + LOW_FUEL_REPEAT_MS;
       } else delete lowFuelNext[m.def.id];
+    }
+    // Online: another player's job whose time is up — ask the site once to settle so everyone sees it idle + updated fuel.
+    if (online && job && !jobRunning(job, t + 400) && job.user !== u) {
+      const ck = `${m.def.id}:${job.readyAt}`;
+      if (!mpChecked.has(ck)) {
+        mpChecked.add(ck);
+        later(() => {
+          if (machines.includes(m) && mpMachines.get(m.def.id)?.job) sendMpAct(engine, 'check', m);
+        }, 1500 + Math.random() * 1500);
+      }
     }
   }
 }
@@ -696,16 +1135,29 @@ export const machineRoomsFeature = {
   },
 
   onStreetEnter(street, engine) {
+    currentEngine = engine;
     const layout = machineRoomLayout(street?.tsid);
     roomTsid = layout ? street.tsid : '';
     engine.setData?.('machineRoom', roomTsid);
+    const online = isOnline(engine);
+    if (online) bindClient(engine);
     if (layout && street?.bounds && engine.entityLayer) {
-      expireContents(street.tsid);
-      settleJobs(engine);
-      spawnMachines(engine, street, layout);
-      seedJob(engine);
-      setupDemo(engine);
-      syncSounds(engine);
+      if (online) {
+        mpMachines = new Map();
+        mpLoaded = false;
+        mpLoading = '';
+        mpRetryAt = 0;
+        spawnMachines(engine, street, layout);
+        loadRoom(engine);
+        syncSounds(engine);
+      } else {
+        expireContents(street.tsid);
+        settleJobs(engine);
+        spawnMachines(engine, street, layout);
+        seedJob(engine);
+        setupDemo(engine);
+        syncSounds(engine);
+      }
     }
     publish(engine);
   },
@@ -718,16 +1170,47 @@ export const machineRoomsFeature = {
     machines = [];
     roomTsid = '';
     collectedAt = {};
+    mpMachines = new Map();
+    mpLoaded = false;
+    mpLoading = '';
+    mpRetryAt = 0;
+    mpRefuelMore = null;
   },
 
   onTick(dtMs, t, engine) {
+    currentEngine = engine;
     tickMs += dtMs;
     if (machines.length) {
-      for (const m of machines) if (m.fx && !m.sprite.destroyed) drawFx(m, t);
+      for (const m of machines) if (m.fx && !m.sprite.destroyed) drawFx(m, t, engine);
     }
     if (tickMs < 250) return;
     tickMs = 0;
-    if (Object.keys(jobs).length) settleJobs(engine);
+    const client = isOnline(engine) ? bindClient(engine) : null;
+    if (client) {
+      const st = String(client.state || '');
+      if (st === 'online' && lastClientState !== 'online' && roomTsid) {
+        mpLoaded = false;
+        mpRetryAt = 0;
+        loadRoom(engine);
+      }
+      lastClientState = st;
+      if (roomTsid && !mpLoaded && !mpLoading && mpRetryAt && now() >= mpRetryAt) {
+        mpRetryAt = 0;
+        loadRoom(engine);
+      }
+      if (Object.keys(mpJobs).length) creditMpJobs(engine, now());
+      const wait = answerWaitMs(client);
+      const curNow = now();
+      for (const [r, a] of mpSent) {
+        if (curNow - a.at > wait) {
+          mpSent.delete(r);
+          if (a.verb === 'refuel') mpRefuelMore = null;
+          engine.toast?.("That didn't work. Try again in a moment.", 2400);
+        }
+      }
+    } else if (Object.keys(jobs).length) {
+      settleJobs(engine);
+    }
     if (machines.length) {
       tickRoom(engine, t);
       publish(engine);
@@ -735,23 +1218,27 @@ export const machineRoomsFeature = {
   },
 
   verbsFor(target, engine) {
+    currentEngine = engine;
     const m = machineFor(target);
     if (!m) return null;
+    const online = isOnline(engine);
+    const t = now();
     return roomMachineVerbs(m.def.classTsid, m.tank, {
       learned: engine.learnedSkills || [],
       fuelCells: countItem(engine.inv, 'fuel_cell'),
       skillName,
-      job: jobs[m.def.id] || null,
-      contents: contents[m.def.id] || null,
-      now: now(),
-      user: SOLO_USER,
+      job: jobFor(m, engine),
+      contents: online ? (waitingForMe(m, engine, t) ? { items: { output: 1 } } : null) : (contents[m.def.id] || null),
+      now: t,
+      user: myUser(engine),
       musicUpgrade: hasMusicCard(engine),
-      musicOn: !musicOff[m.def.id],
+      musicOn: musicOnFor(m, engine),
       making: engine.makingNow?.() === true,
     });
   },
 
   runVerb(target, verbId, engine) {
+    currentEngine = engine;
     const m = machineFor(target);
     if (!m) return false;
     if (verbId === 'use') useMachine(engine, m);
@@ -769,6 +1256,7 @@ export const machineRoomsFeature = {
       jobs: JSON.parse(JSON.stringify(jobs)),
       contents: JSON.parse(JSON.stringify(contents)),
       ...(Object.keys(musicOff).length ? { musicOff: { ...musicOff } } : {}),
+      ...(Object.keys(mpJobs).length ? { mpJobs: JSON.parse(JSON.stringify(mpJobs)) } : {}),
     };
   },
 
@@ -778,6 +1266,7 @@ export const machineRoomsFeature = {
     jobs = {};
     contents = {};
     musicOff = {};
+    mpJobs = {};
     for (const [id, row] of Object.entries(slice?.jobs || {})) {
       if (ok(row) && row.key && Number.isFinite(Number(row.readyAt))) jobs[id] = { ...row, held: { ...(row.held || {}) }, user: row.user || SOLO_USER };
     }
@@ -785,6 +1274,11 @@ export const machineRoomsFeature = {
       if (ok(row) && row.items && typeof row.items === 'object') contents[id] = { ...row, items: { ...row.items } };
     }
     for (const id of Object.keys(slice?.musicOff || {})) musicOff[id] = true;
+    for (const [op, row] of Object.entries(slice?.mpJobs || {})) {
+      if (isMachineOp(op) && ok(row) && row.key && Number.isFinite(Number(row.readyAt))) {
+        mpJobs[op] = { ...row, held: { ...(row.held || {}) } };
+      }
+    }
   },
 
   /** QA / tests. */
@@ -796,6 +1290,8 @@ export const machineRoomsFeature = {
       jobs: JSON.parse(JSON.stringify(jobs)),
       contents: JSON.parse(JSON.stringify(contents)),
       musicOff: { ...musicOff },
+      mpJobs: JSON.parse(JSON.stringify(mpJobs)),
+      mpLoaded,
       loops: [...loops.keys()],
       machines: machines.map((m) => ({ id: m.def.id, classTsid: m.def.classTsid, x: m.sprite.x, fuel: tankFuel(m.tank, m.def.classTsid), subtitle: m.target.subtitle, art: m.art })),
       lowFuelNext: { ...lowFuelNext },
@@ -805,6 +1301,18 @@ export const machineRoomsFeature = {
     jobs = {};
     contents = {};
     musicOff = {};
+    mpJobs = {};
+    mpMachines = new Map();
+    mpSent = new Map();
+    mpChecked = new Set();
+    mpRefuelMore = null;
+    mpLoaded = false;
+    mpLoading = '';
+    mpRetryAt = 0;
+    mpReq = MP_REQ_BASE;
+    siteApi = null;
+    currentEngine = null;
+    unbindClient();
     bonusPaid = 0;
     last = '';
     collectedAt = {};

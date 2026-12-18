@@ -38,11 +38,11 @@ export function sharedStreet(engine) {
  * #1160 (root R78): the ids the realtime server can know (groddle-afternoon-server streetgate.go
  * moduleInstance, and tools/build-realtime-street-ids.mjs, which lists every id a join carries):
  * a home scene key, a home (homes.go HOME_/HOUSE_/TOWER_/APT_/TREE_), an instance the server mints
- * (PARTY_, RACE_, CROWNS_, MAYHEM_, TRAIN_), a hall's club room and a Bureaucratic Hall's scene.
+ * (PARTY_, PARTY_EV_, RACE_, CROWNS_, MAYHEM_, TRAIN_), a hall's club room and a Bureaucratic Hall's scene.
  */
 const HOME_SCENE_RE = /^RH_HOME_[0-9A-Z_]{1,24}$/;
 const HOME_RE = /^(?:HOME|HOUSE|APT|TREE)_[1-9][0-9]{0,18}$|^(?:HOUSE|TOWER)_[1-9][0-9]{0,18}_[0-9]$/;
-const SERVER_INSTANCE_RE = /^(?:PARTY|RACE|CROWNS|MAYHEM|TRAIN|LAB)_[0-9A-Z]{1,24}$/;
+const SERVER_INSTANCE_RE = /^(?:PARTY_EV|PARTY|RACE|CROWNS|MAYHEM|TRAIN|LAB)_[0-9A-Z]{1,24}$/;
 // Lane library408: the Library's reading room (HALLLIB_<job>) too.
 const HALL_CLUB_RE = /^HALL(?:CLUB|LIB)_[0-9]{1,12}$/;
 const HALL_SCENE_RE = /^HALL_[GL][0-9A-Z]{6,24}$/;

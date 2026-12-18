@@ -1865,6 +1865,11 @@ export const snapsFeature = {
   packVerbs(classTsid, engine) {
     if (classTsid !== CAMERA_CLASS || !multiplayer(engine) || !sessionFor(engine)) return [];
     if (countItem(engine.inv, CAMERA_CLASS) < 1) return [];
+    if (engine.transientInstance?.()) {
+      return [
+        { id: CAMERA_MODE_VERB, label: T.cameraModeVerbLabel, enabled: true, reason: '', tooltip: T.cameraModeVerbTip, primary: true },
+      ];
+    }
     const st = takePictureState({ recharging: Boolean(engine.hasBuff?.(RECHARGE_BUFF)), dead: dead(engine) });
     return [
       { id: VERB, label: T.verbLabel, enabled: st.enabled, reason: st.reason, tooltip: T.verbTip, primary: true },
@@ -1875,7 +1880,13 @@ export const snapsFeature = {
   runPackVerb(classTsid, verbId, engine) {
     if (classTsid !== CAMERA_CLASS || !multiplayer(engine) || !sessionFor(engine)) return false;
     if (countItem(engine.inv, CAMERA_CLASS) < 1) return false;
-    if (verbId === VERB) return openTravel(engine, session);
+    if (verbId === VERB) {
+      if (engine.transientInstance?.()) {
+        engine.query?.('openCameraMode', engine);
+        return true;
+      }
+      return openTravel(engine, session);
+    }
     if (verbId === CAMERA_MODE_VERB) {
       engine.query?.('openCameraMode', engine);
       return true;

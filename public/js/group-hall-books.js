@@ -22,7 +22,7 @@
  */
 
 import { BOOK_ART, bookCover } from './books.js?v=777bd6db';
-import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=bcce5360';
+import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=22ed396c';
 import { hallStreetOpen } from './group-hall-lot.js?v=69600f67';
 
 export const BOOKCASE_CLASS = 'hall_bookcase';

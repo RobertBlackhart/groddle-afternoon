@@ -205,6 +205,13 @@
    "branches": [
     "game nudgery3"
    ]
+  },
+  "climbpolish": {
+   "state": "running",
+   "since": "2026-12-17",
+   "branches": [
+    "game climbpolish"
+   ]
   }
  }
 }

@@ -9,7 +9,7 @@
 import { mountNoteView, openNoteView, openReportView, closeNoteView } from './note-view.js?v=406defd0';
 import { markOff } from './ui/why-off.js?v=98613a13';
 import { BOOK_COVERS, BOOK_COVER_DEFAULT, BOOK_COVER_LABELS, BOOK_LIMITS, BOOK_TEXT, bookIcon } from './books.js?v=777bd6db';
-import { CHARTER_TITLE_MAX, HALL_BOOKS_TEXT } from './group-hall-books.js?v=199de1a7';
+import { CHARTER_TITLE_MAX, HALL_BOOKS_TEXT } from './group-hall-books.js?v=cfd8a32d';
 
 export { closeNoteView as closeBookView, openReportView as openBookReport };
 

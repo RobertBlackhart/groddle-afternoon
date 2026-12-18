@@ -20,19 +20,19 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HALL_BOARD, hallBoardBlocks, hallBoardHit, hallBoardPlanned, hallBoardSpot } from '../public/js/group-hall-board.js?v=b836f5ee';
-import { HALL_STREET_JOBS, hallStreetEcology } from '../public/js/group-hall-street.js?v=bcce5360';
-import { HALL_LIBRARY, HALL_UPGRADE_TEXT, hallStreetAt, hallUpgradeCounts, hallUpgradeId } from '../public/js/group-hall-upgrades.js?v=2532d0ea';
-import { HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=199de1a7';
-import { LIBRARY_ANNEX } from '../public/js/group-hall-library.js?v=b5d5bfbf';
-import { walkY } from '../public/js/group-hall-template.js?v=fca00d48';
-import { HALL_TEXT } from '../public/js/group-hall-social.js?v=6f3de198';
+import { HALL_BOARD, hallBoardBlocks, hallBoardHit, hallBoardPlanned, hallBoardSpot } from '../public/js/group-hall-board.js?v=6d147c1f';
+import { HALL_STREET_JOBS, hallStreetEcology } from '../public/js/group-hall-street.js?v=22ed396c';
+import { HALL_LIBRARY, HALL_UPGRADE_TEXT, hallStreetAt, hallUpgradeCounts, hallUpgradeId } from '../public/js/group-hall-upgrades.js?v=39c307d6';
+import { HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=cfd8a32d';
+import { LIBRARY_ANNEX } from '../public/js/group-hall-library.js?v=7be8c0fb';
+import { walkY } from '../public/js/group-hall-template.js?v=b27cd498';
+import { HALL_TEXT } from '../public/js/group-hall-social.js?v=b60e466a';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { PLACEMENT_FOOTPRINTS, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=99912b2c';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=dd61bc83';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=1fb700af';
-import { resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=3633ad9a';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=e5318179';
+import { resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=845c0c4b';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 setHallFeatures(true);
@@ -46,8 +46,8 @@ const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 const rawStreet = (job) => JSON.parse(read(`public/assets/streets/${HALL_STREET_JOBS[job].tsid}.json`));
 const LIBRARY_W = Math.max(...Object.values(LIBRARY_ANNEX).map((a) => a.w));
 const HALF = HALL_BOARD.w / 2;
-/** Hall 689's Bookcase on its street (screen px): 1700 until the angled Annex (art job 31, 429 px wide) moved it 10 px left. */
-const BOOK = 1690;
+/** Hall 689's Bookcase on its street (screen px): 5580 (world 2580) since #1505 moved it onto the flat right terrace. */
+const BOOK = 5580;
 /** Right beside the Library's footprint: the board's edge within 25 px of the stage's or the Annex's. */
 const NEXT_TO = LIBRARY_W / 2 + HALF + 25;
 
@@ -63,8 +63,6 @@ function planned(job, level) {
 // Hall streets where the board cannot stand right beside the Library's footprint in some state, and why
 // (it stands at the nearest clear spot instead; the bar's Hall project button is the way in from anywhere).
 const CROWDED = Object.freeze({
-  694: 'a bare tree on the stage\'s left, the hall on its right',
-  695: 'as 694, mirrored',
   697: 'laid by hand: the hall, tree stacks, the shrine and (level 2) a planned rock fill both sides of the Bookcase',
 });
 
@@ -137,15 +135,15 @@ describe('(a) the hall board by the Bookcase, on every hall street (pure)', () =
     for (const c of cases.filter((x) => !CROWDED[x.job])) assert.equal(c.spot.by, 'library', `${c.job} level ${c.level} library ${c.library}`);
   });
 
-  it('hall 689 (the report): at its level, the Library not started, the board stands by the Bookcase at street x about 1690', () => {
+  it('hall 689 (the report): at its level, the Library not started, the board stands by the Bookcase at street x about 5580', () => {
     const c = cases.find((x) => x.job === '689' && x.level === 2 && x.library === null);
     const sx = c.spot.x - c.street.bounds.l;
     assert.equal(HALL_BOOK_PLACES['689'].bookcase.x - c.street.bounds.l, BOOK);
-    // Beside the Library's footprint, left of it (between the mansion and the Annex since the charter moved, lane charterfix).
+    // Beside the Library's footprint on the flat right terrace (#1505).
     assert.ok(Math.abs(sx - BOOK) <= NEXT_TO, `x ${sx}`);
     assert.equal(c.spot.by, 'library');
-    // Its earlier spot (the planner's) was x 5142.
-    assert.ok(sx < 2500);
+    // Its earlier spot (the planner's) was x 5142, far from the Bookcase.
+    assert.notEqual(sx, 5142);
     // Started, the stage goes up there and the board stays where it stood.
     const b = cases.find((x) => x.job === '689' && x.level === 2 && x.library === 'build');
     assert.equal(b.spot.x, c.spot.x);
@@ -348,7 +346,7 @@ describe('in Chrome: hall 689\'s street and the hall bar (the hall demo)', { ski
     const { ctx, tab, errors } = await open('halldemo=mansion&hallstart=library&hallrole=officer');
     const d = await canvas(tab);
     assert.equal(d.streetJobBoard, 'hall689-library');
-    // Beside the Library's footprint (the Bookcase at screen 1690; at level 2 the board stands left of the Annex, about 260 px off).
+    // Beside the Library's footprint (the Bookcase at screen 5580 since #1505; at level 2 the board stands right beside the Annex).
     assert.ok(Math.abs(Number(d.streetJobBoardX) - BOOK) <= NEXT_TO, `board x ${d.streetJobBoardX}`);
     assert.deepEqual(await projectButton(tab), { text: 'Hall project: Build a Library', id: 'hall689-library', begun: '0' });
     await tab.click('[data-hall-bar] [data-hall-project]');

@@ -57,7 +57,7 @@ import {
 } from '../public/js/street-jobs.js?v=3090cdcf';
 import { towerLook } from '../public/js/apartment-tower-look.js?v=c322be53';
 import { TOWERS } from '../public/js/tower-floors.js?v=8126f02d';
-import { applyWorld } from '../public/js/street-jobs-mp.js?v=ade81bd6';
+import { applyWorld } from '../public/js/street-jobs-mp.js?v=03149632';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { obtainableItems } from '../tools/job-obtainable.mjs';
 import { apartmentTowerRestoreFeature } from '../public/js/features/apartment-tower-restore-feature.js?v=45b48730';

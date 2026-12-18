@@ -11,10 +11,10 @@ import { join } from 'node:path';
 
 import { FakeEl, fakePixi } from './fake-scene.js';
 import { HALL_GOALS_TEXT, setHallGoals } from '../public/js/hall-goals.js?v=e9108a8c';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=bcce5360';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { setHallDemo } from '../public/js/hall-demo.js?v=bfb881a0';
-import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=fc49622a';
+import { setHallDemo } from '../public/js/hall-demo.js?v=d37d4b19';
+import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=8bab1d89';
 import { closeNoteView } from '../public/js/note-view.js?v=406defd0';
 import { ensureMakingItems, loadRecipeCatalogFromFile, searchRecipes } from '../public/js/making.js?v=de9968bf';
 

@@ -54,10 +54,10 @@ export const HALL_TEMPLATES = Object.freeze({
     // Bookcase's spot); the mansion and the Mining Area's rocks leave no room for both on that side, so
     // the charter stands on the hut's other side, between the signpost you arrive by and the hall.
     charter: Object.freeze({ x: -2490, y: -61 }),
-    // The Bookcase, where the Library's build stage and Annex go up (centred on it): 10 px left of where it
-    // stood (-1300) once the Annex was redrawn at the hall's angle (art job 31, 2026-12-13: 429 px wide, was
-    // 387), so the stage keeps 24 px from the Mining Area's first rock (tests/hall-fixed-pieces-clear.test.js).
-    bookcase: Object.freeze({ x: -1310, y: -89 }),
+    // #1505: the Bookcase (where the Library's build stage and Annex, up to 429 px wide, go up) on the
+    // flat right terrace (2273..2999, y -108..-106, <= 2 px spread across the full Annex width; at -1310
+    // it straddled the 65 px climb between -1484 and -1028), clear of the shrine and tree ladder.
+    bookcase: Object.freeze({ x: 2580, y: -107 }),
     // The Giant's Request board (js/hall-goals.js goalPlacesFrom), which stood there before: between the
     // Community Garden and the shrine, the one run on this street with room for it.
     board: Object.freeze({ x: 480, y: -82 }),
@@ -78,10 +78,10 @@ export const HALL_TEMPLATES = Object.freeze({
     arrive: Object.freeze({ x: -2740, y: -48 }),
     hut: Object.freeze({ x: -460, y: -62 }),
     charter: Object.freeze({ x: -980, y: -50 }),
-    // The Bookcase, where the Library's stage and Annex (up to 429 px, art job 31) go up: 24 px clear of the
-    // mansion's side (it stood at 40, the Annex 77 px over it; 691's mirrored mansion is 7 px wider on that side),
-    // and room for the project board (js/group-hall-board.js) between it and the shrine.
-    bookcase: Object.freeze({ x: 129, y: -38 }),
+    // #1505: the Bookcase (where the Library's stage and Annex, up to 429 px, go up) on the flat left
+    // meadow (-2166..-1518, ~9 px spread across the full Annex width; at 129 it straddled the 34 px dip
+    // between -53 and 226), clear of the signpost (-2850), Giant's Request board (-1212) and project board.
+    bookcase: Object.freeze({ x: -1880, y: -87 }),
     garden: Object.freeze({ x: 1500, y: -49 }),
     // The seed on the garden's other side from the rocks (they leave no room past the bed).
     seed: Object.freeze({ x: 1170, y: -47 }),
@@ -99,9 +99,10 @@ export const HALL_TEMPLATES = Object.freeze({
     hut: Object.freeze({ x: 1560, y: -42 }),
     // 10 px further from the hut than it stood (2060): 24 px clear of the mansion's side.
     charter: Object.freeze({ x: 2070, y: -46 }),
-    // The Bookcase (the Library's stage and Annex, up to 429 px): clear of the mansion and of the rocks (it stood at
-    // 1060, the Annex 82 px over the mansion).
-    bookcase: Object.freeze({ x: 850, y: -76 }),
+    // #1505: the Bookcase (the Library's stage and Annex, up to 429 px) on the gentle left rise (<= 12 px
+    // spread across the Annex footprint; at 850 it straddled the 28 px hump between 533 and 1090), clear of
+    // the mystery seed (-1610) and the street's left end.
+    bookcase: Object.freeze({ x: -2566, y: -21 }),
     garden: Object.freeze({ x: -1280, y: -31 }),
     // The seed past the garden's far end (the shrine leaves no room for its crown on the near side).
     seed: Object.freeze({ x: -1610, y: -32 }),
@@ -118,10 +119,10 @@ export const HALL_TEMPLATES = Object.freeze({
     arrive: Object.freeze({ x: 2640, y: -335 }),
     hut: Object.freeze({ x: 1720, y: -377 }),
     charter: Object.freeze({ x: 2230, y: -378 }),
-    // The Bookcase (where the Library's stage and Annex, up to 429 px since art job 31, go up) at the slope's foot
-    // below the hall: on the upper flat beside the mansion (it stood at 1210) the Annex reached 115 px over the
-    // mansion's side, and moving the hall would move its door's arrival point (the server's entries.json).
-    bookcase: Object.freeze({ x: 135, y: -168 }),
+    // #1505: the Bookcase (where the Library's stage and Annex, up to 429 px, go up) on the flat lower-left
+    // terrace (-2999..-2375, ~3 px spread across the full Annex width; at 135 it straddled the 29 px slope
+    // below the hall), clear of the Mining Area's rocks (-1860..-1440) and the street's left end.
+    bookcase: Object.freeze({ x: -2500, y: -107 }),
     garden: Object.freeze({ x: -600, y: -109 }),
     // The seed past the garden's near end, toward the hall (the shrine and the rocks stand past its other end).
     seed: Object.freeze({ x: -270, y: -125 }),
@@ -161,7 +162,8 @@ export const HALL_PLACE_ROOM = Object.freeze({
   garden: Object.freeze({ half: 180, up: 240 }),
   mine: Object.freeze({ half: 300, up: 260 }),
   charter: Object.freeze({ half: 130, up: 260 }),
-  bookcase: Object.freeze({ half: 110, up: 260 }),
+  // #1505: the Library Annex / build stage (up to 429 x 340, js/group-hall-library.js LIBRARY_ANNEX) with margin.
+  bookcase: Object.freeze({ half: 230, up: 360 }),
   shrine: Object.freeze({ half: 160, up: 360 }),
 });
 

@@ -14,6 +14,7 @@ import { INTERROGATION_FALLBACK, INTERROGATION_FLOOR_Y } from '../interrogation-
 import { PARTY_SPACES } from '../party-spaces.js?v=b3a31fcf';
 import { normalizeRadio, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=5972344d';
+import { EVENT_LINK_EVENT } from '../chat-links.js?v=d222de94';
 import {
   EVENT_ATM_OPTIONS,
   EVENT_FILL_OPTIONS,
@@ -82,6 +83,9 @@ let undoStack = [];
 let redoStack = [];
 let activeTab = 'Ceiling';
 let radioRecvAt = 0;
+let pendingDecorSaves = 0;
+let boundEventLink = null;
+let boundHashChange = null;
 
 let roomLayer = null;
 let decorSprites = [];
@@ -299,6 +303,10 @@ const STYLE = `
 .hev-prog-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--c-violet-50c), var(--c-green-66b)); transition: width 0.25s ease; }
 .hev-copy-row { display: flex; gap: 6px; align-items: center; margin: 8px 0; }
 .hev-copy-row input { flex: 1; font-size: var(--fs-sm); }
+:root.camera-mode-on .hev-pill,
+:root.camera-mode-on .hev-tray,
+:root.camera-mode-on .hev-swap-card,
+:root.camera-mode-on .hev-popover { display: none; }
 `;
 
 function el(tag, attrs = {}, children = []) {
@@ -822,11 +830,20 @@ function openStylePicker(engine, state, onBack) {
 /* Event State Normalization & Solo Practice                          */
 /* ------------------------------------------------------------------ */
 
+const sameRadio = (a, b) => Boolean(a && b) && a.on === b.on && a.pick === b.pick && a.at === b.at && a.locked === b.locked && a.lockedBy === b.lockedBy;
+
+function clampDecorX(x, venueId) {
+  const halfW = venueId === 'staff_room' ? 480 : 820;
+  return Math.max(-halfW, Math.min(halfW, Math.round(Number(x) || 0)));
+}
+
 function normalizeRemoteEvent(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const styleId = EVENT_STYLE_MAP[raw.style] ? raw.style : 'birthday';
   const style = EVENT_STYLE_MAP[styleId];
   const venue = EVENT_VENUES[raw.venue] ? raw.venue : style.venue;
+  const rawRadio = normalizeRadio(raw.radio);
+  const radio = rawRadio.at && !rawRadio.now ? { ...rawRadio, now: Date.now() } : rawRadio;
   return {
     id: Number(raw.id || 0),
     code: String(raw.code || '').toUpperCase(),
@@ -855,7 +872,7 @@ function normalizeRemoteEvent(raw) {
     fillUntil: Number(raw.fillUntil || 0),
     startedAt: Number(raw.startedAt || 0),
     endsAt: Number(raw.endsAt || 0),
-    radio: normalizeRadio(raw.radio),
+    radio,
     solo: Boolean(raw.solo),
   };
 }
@@ -957,7 +974,7 @@ async function leaveEventRoom(engine, why = 'left') {
 /* Room Shell, CC0 Decor Rendering & Prep Slot Swapper                */
 /* ------------------------------------------------------------------ */
 
-function clearRoomViews(engine) {
+function clearRoomViews(engine, { keepPopovers = false } = {}) {
   if (roomLayer) {
     roomLayer.parent?.removeChild(roomLayer);
     roomLayer.destroy?.({ children: true });
@@ -974,7 +991,7 @@ function clearRoomViews(engine) {
     g.view?.parent?.removeChild(g.view);
   }
   practiceGuests = [];
-  closePopovers();
+  if (!keepPopovers) closePopovers();
 }
 
 function piecePosition(pieceDef, row, venueId) {
@@ -1081,11 +1098,11 @@ function fitEventSprite(sp, tex, maxW, maxH) {
   }
 }
 
-function drawRoomDecor(engine) {
+function drawRoomDecor(engine, { keepPopovers = false } = {}) {
   const PIXI = engine?.PIXI || globalThis.PIXI;
   const parent = engine?.entityLayer;
   if (!PIXI || !parent || !activeEv || !here(engine)) return;
-  clearRoomViews(engine);
+  clearRoomViews(engine, { keepPopovers });
 
   roomLayer = new PIXI.Container();
   roomLayer.sortableChildren = true;
@@ -1177,7 +1194,7 @@ function drawRoomDecor(engine) {
       holder.cursor = 'pointer';
       holder.on('pointertap', () => {
         selectedIdx = idx;
-        drawRoomDecor(engine);
+        drawRoomDecor(engine, { keepPopovers: true });
         openSwapCard(engine, idx);
       });
       slotOverlays.push(holder);
@@ -1238,6 +1255,17 @@ function drawRoomDecor(engine) {
   if (ev.solo && (ev.phase === 'gathering' || ev.phase === 'running')) {
     spawnSoloPracticeGuests(engine, PIXI, floorY, b);
   }
+
+  if (keepPopovers && swapCard) {
+    const selRow = ev.decor?.pieces?.[selectedIdx];
+    if (!showHandles || !selRow) {
+      selectedIdx = -1;
+      swapCard.remove();
+      swapCard = null;
+    } else if (swapCard.getAttribute?.('data-hev-piece') !== selRow.piece || swapCard.getAttribute?.('data-hev-slot') !== selRow.slot) {
+      openSwapCard(engine, selectedIdx);
+    }
+  }
 }
 
 function spawnSoloPracticeGuests(engine, PIXI, floorY, b) {
@@ -1291,19 +1319,22 @@ function pushUndo() {
   redoStack = [];
 }
 
-async function commitDecor(engine) {
+async function commitDecor(engine, { keepPopovers = false } = {}) {
   if (!activeEv) return;
-  drawRoomDecor(engine);
+  drawRoomDecor(engine, { keepPopovers });
   renderTray(engine);
   renderHud(engine);
   if (isMp(engine) && !activeEv.solo && activeEv.phase === 'prep') {
+    pendingDecorSaves += 1;
     try {
       await acct(engine).updateHostEvent(activeEv.id, {
         title: activeEv.title,
         message: activeEv.message,
         decor: activeEv.decor,
       });
-    } catch { /* non-blocking during drag/swap */ }
+    } catch { /* non-blocking during drag/swap */ } finally {
+      pendingDecorSaves = Math.max(0, pendingDecorSaves - 1);
+    }
   }
 }
 
@@ -1334,7 +1365,7 @@ function openSwapCard(engine, idx) {
   const curDef = EVENT_PIECES[row.piece];
   const choices = piecesForSlot(row.slot);
 
-  swapCard = el('div', { class: 'hev-swap-card', 'data-hev-swap': row.slot }, [
+  swapCard = el('div', { class: 'hev-swap-card', 'data-hev-swap': row.slot, 'data-hev-piece': row.piece, 'data-hev-slot': row.slot }, [
     el('div', { class: 'hev-label-row' }, [
       el('span', { style: 'text-transform:uppercase;letter-spacing:0.04em;color:#6b45b8', text: `${slotDef?.tab || ''} · ${slotDef?.label || ''}` }),
       el('button', { type: 'button', class: 'hev-close', text: '×', onclick: () => { selectedIdx = -1; closePopovers(); drawRoomDecor(engine); } }),
@@ -1346,9 +1377,11 @@ function openSwapCard(engine, idx) {
       class: 'hev-piece-tile',
       style: c.id === row.piece ? 'border-color:#6b45b8;background:#efe9ff' : '',
       onclick: () => {
+        const cur = activeEv?.decor?.pieces?.[idx];
+        if (!cur) return;
         pushUndo();
-        activeEv.decor.pieces[idx] = { ...row, piece: c.id };
-        commitDecor(engine);
+        activeEv.decor.pieces[idx] = { ...cur, piece: c.id };
+        commitDecor(engine, { keepPopovers: true });
         openSwapCard(engine, idx);
       },
     }, [
@@ -1357,8 +1390,34 @@ function openSwapCard(engine, idx) {
     ]))),
     el('div', { class: 'hev-pills', style: 'justify-content:space-between;margin-top:8px' }, [
       el('div', { class: 'hev-pills' }, [
-        el('button', { type: 'button', class: 'hev-btn', style: 'padding:5px 10px', text: '← Move', onclick: () => { pushUndo(); row.x -= 40; commitDecor(engine); } }),
-        el('button', { type: 'button', class: 'hev-btn', style: 'padding:5px 10px', text: 'Move →', onclick: () => { pushUndo(); row.x += 40; commitDecor(engine); } }),
+        el('button', {
+          type: 'button',
+          class: 'hev-btn',
+          'data-hev-move': 'left',
+          style: 'padding:5px 10px',
+          text: '← Move',
+          onclick: () => {
+            const cur = activeEv?.decor?.pieces?.[idx];
+            if (!cur) return;
+            pushUndo();
+            cur.x = clampDecorX(cur.x - 40, activeEv.venue);
+            commitDecor(engine, { keepPopovers: true });
+          },
+        }),
+        el('button', {
+          type: 'button',
+          class: 'hev-btn',
+          'data-hev-move': 'right',
+          style: 'padding:5px 10px',
+          text: 'Move →',
+          onclick: () => {
+            const cur = activeEv?.decor?.pieces?.[idx];
+            if (!cur) return;
+            pushUndo();
+            cur.x = clampDecorX(cur.x + 40, activeEv.venue);
+            commitDecor(engine, { keepPopovers: true });
+          },
+        }),
       ]),
       el('button', {
         type: 'button',
@@ -1366,6 +1425,7 @@ function openSwapCard(engine, idx) {
         style: 'padding:5px 10px',
         text: 'Remove',
         onclick: () => {
+          if (!activeEv?.decor?.pieces?.[idx]) return;
           pushUndo();
           activeEv.decor.pieces.splice(idx, 1);
           selectedIdx = -1;
@@ -1825,8 +1885,9 @@ function toggleGuestPopover(engine) {
         text: ev.radio?.locked ? 'Unlock radio' : 'Lock radio',
         onclick: () => {
           const next = !ev.radio?.locked;
-          ev.radio = { ...(ev.radio || {}), locked: next };
+          ev.radio = { ...(ev.radio || {}), locked: next, lockedBy: next ? myPlayerName(engine) : '' };
           if (!ev.solo) rtSend(engine, 'event_radio_lock', { id: ev.id, locked: next });
+          engine.query?.('vineRadioSync', engine);
           closePopovers();
         },
       }),
@@ -1955,13 +2016,13 @@ function renderHud(engine, now = Date.now()) {
     if (hud.sig === sig) return;
     hud.sig = sig;
     hud.bar.className = 'hev-pill';
-    hud.bar.replaceChildren(
+    hud.bar.replaceChildren(...[
       el('span', { text: HOST_EVENT_TEXT.waitingPill(counts.have, counts.need, mmss) }),
       el('button', { type: 'button', text: `${ev.guests?.length || 1} here`, onclick: () => toggleGuestPopover(engine) }),
       isHost(engine, ev) ? el('button', { type: 'button', text: 'Link', onclick: () => openHostLinkCard(engine, ev) }) : null,
       ev.solo ? el('button', { type: 'button', class: 'primary', text: 'Simulate fill', onclick: () => simulateSoloFill(engine) }) : null,
       el('button', { type: 'button', text: 'Leave', onclick: () => leaveEventRoom(engine) }),
-    );
+    ].filter(Boolean));
     return;
   }
 
@@ -1993,11 +2054,21 @@ function ensureMp(engine) {
     const next = normalizeRemoteEvent(msg?.event);
     if (!next) return;
     if (activeEv && next.id !== activeEv.id && here(engine)) return;
+    const prevRadio = activeEv?.radio || null;
+    if (pendingDecorSaves > 0 && activeEv && next.id === activeEv.id && next.phase === 'prep' && isHost(engine, next)) {
+      next.decor = activeEv.decor;
+    }
+    const now = Date.now();
+    if (next.radio && next.radio.at && !next.radio.now) next.radio = { ...next.radio, now };
     activeEv = next;
-    radioRecvAt = Date.now();
+    radioRecvAt = now;
     if (here(engine)) {
-      drawRoomDecor(engine);
+      const keepPopovers = Boolean(next.phase === 'prep' && isHost(engine, next) && prepEditing);
+      drawRoomDecor(engine, { keepPopovers });
       renderTray(engine);
+      if (!prevRadio || !sameRadio(prevRadio, activeEv.radio)) {
+        engine.query?.('vineRadioSync', engine);
+      }
     }
     renderHud(engine);
   });
@@ -2008,10 +2079,21 @@ function ensureMp(engine) {
   });
 
   rt.on('msg:event_doors', (msg) => {
+    const prevRadio = activeEv?.radio || null;
     const next = normalizeRemoteEvent(msg?.event);
-    if (next) activeEv = next;
+    if (next) {
+      const now = Date.now();
+      if (next.radio && next.radio.at && !next.radio.now) next.radio = { ...next.radio, now };
+      activeEv = next;
+      radioRecvAt = now;
+    }
     if (activeEv) {
-      if (here(engine)) drawRoomDecor(engine);
+      if (here(engine)) {
+        drawRoomDecor(engine);
+        if (!prevRadio || !sameRadio(prevRadio, activeEv.radio)) {
+          engine.query?.('vineRadioSync', engine);
+        }
+      }
       openDoorsOpenCard(engine, activeEv);
     }
   });
@@ -2036,8 +2118,11 @@ function ensureMp(engine) {
 
   rt.on('msg:event_radio', (msg) => {
     if (activeEv && msg?.radio) {
-      activeEv.radio = normalizeRadio(msg.radio);
-      radioRecvAt = Date.now();
+      const now = Date.now();
+      const r = normalizeRadio(msg.radio);
+      activeEv.radio = { ...r, now: r.now || now };
+      radioRecvAt = now;
+      engine.query?.('vineRadioSync', engine);
     }
   });
 
@@ -2046,18 +2131,44 @@ function ensureMp(engine) {
   });
 }
 
+function clearEventHash() {
+  if (typeof location === 'undefined' || !eventCodeFromHash(location.hash)) return;
+  try {
+    if (typeof history !== 'undefined' && typeof history.replaceState === 'function') {
+      history.replaceState(null, '', `${location.pathname || ''}${location.search || ''}`);
+    } else {
+      location.hash = '';
+    }
+  } catch { /* ignore history restrictions */ }
+}
+
+export async function openEventByCode(engine, code) {
+  const clean = String(code || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 12);
+  if (!clean || !isMp(engine)) return false;
+  if (activeEv && activeEv.code === clean && here(engine)) {
+    engine.toast?.('You are already in this event.', 2400);
+    return true;
+  }
+  try {
+    const res = await acct(engine).hostEventByCode(clean);
+    if (res?.event) {
+      openGuestInviteCard(engine, res.event);
+      return true;
+    }
+  } catch (err) {
+    engine.toast?.(String(err?.message || 'That event link is no longer active.'), 3600);
+  }
+  return false;
+}
+
 async function checkHashLink(engine) {
   if (hashChecked || typeof location === 'undefined') return;
   const code = eventCodeFromHash(location.hash);
   if (!code) return;
   hashChecked = true;
+  clearEventHash();
   if (!isMp(engine)) return;
-  try {
-    const res = await acct(engine).hostEventByCode(code);
-    if (res?.event) openGuestInviteCard(engine, res.event);
-  } catch (err) {
-    engine.toast?.(String(err?.message || 'That event link is no longer active.'), 3600);
-  }
+  await openEventByCode(engine, code);
 }
 
 function startQaDemo(engine) {
@@ -2107,13 +2218,35 @@ function startQaDemo(engine) {
 export const hostEventFeature = {
   id: HOST_EVENT_FEATURE_ID,
 
+  init(engine) {
+    if (typeof window === 'undefined') return;
+    if (boundEventLink) window.removeEventListener(EVENT_LINK_EVENT, boundEventLink);
+    boundEventLink = (e) => {
+      const code = String(e?.detail?.code || '');
+      if (!code || !isMp(engine)) return;
+      e.preventDefault?.();
+      openEventByCode(engine, code);
+    };
+    window.addEventListener(EVENT_LINK_EVENT, boundEventLink);
+    if (boundHashChange) window.removeEventListener('hashchange', boundHashChange);
+    boundHashChange = () => {
+      const code = eventCodeFromHash(globalThis.location?.hash || '');
+      if (!code) return;
+      clearEventHash();
+      if (isMp(engine)) openEventByCode(engine, code);
+    };
+    window.addEventListener('hashchange', boundHashChange);
+  },
+
   onStreetEnter(street, engine) {
     buildHud();
     if (here(engine) && activeEv) {
       engine.instanceHold = HOLD;
+      if (!radioRecvAt) radioRecvAt = Date.now();
       drawRoomDecor(engine);
       renderTray(engine);
       renderHud(engine);
+      engine.query?.('vineRadioSync', engine);
     } else {
       if (engine.instanceHold === HOLD) engine.instanceHold = null;
       hideTray();
@@ -2241,8 +2374,11 @@ export const hostEventFeature = {
     return here(engine) && activeEv && !activeEv.solo && activeEv.street ? activeEv.street : null;
   },
 
-  partyRadio(engine) {
-    if (!here(engine) || !activeEv || (activeEv.phase === 'prep' && prepEditing)) return null;
+  partyRadio(engine, street) {
+    if (!activeEv) return null;
+    const venue = EVENT_VENUES[activeEv.venue] || EVENT_VENUES.party_hall;
+    const tsid = street?.tsid ?? engine?.streetTsid;
+    if (tsid !== venue.streetTsid || (activeEv.phase === 'prep' && prepEditing)) return null;
     const radioPiece = (activeEv.decor?.pieces || []).find((p) => p.piece === 'house_radio');
     if (!radioPiece) return null;
     const b = activeEv.venue === 'staff_room' ? EVENT_STAFF_BOUNDS : EVENT_HALL_BOUNDS;
@@ -2268,16 +2404,19 @@ export const hostEventFeature = {
     const r = activeEv.radio || normalizeRadio();
     const on = Boolean(next?.on);
     const pick = typeof next?.pick === 'string' && next.pick ? next.pick : r.pick;
-    activeEv.radio = { ...r, on, pick, by: myPlayerName(engine), at: Date.now() };
-    radioRecvAt = Date.now();
+    const now = Date.now();
+    activeEv.radio = { ...r, on, pick, by: myPlayerName(engine), at: now, now };
+    radioRecvAt = now;
     if (!activeEv.solo) rtSend(engine, 'event_radio', { id: activeEv.id, on, pick });
+    engine.query?.('vineRadioSync', engine);
     return true;
   },
 
   partyRadioLock(locked, engine) {
     if (!here(engine) || !activeEv) return null;
-    activeEv.radio = { ...(activeEv.radio || normalizeRadio()), locked: Boolean(locked) };
+    activeEv.radio = { ...(activeEv.radio || normalizeRadio()), locked: Boolean(locked), lockedBy: locked ? myPlayerName(engine) : '' };
     if (!activeEv.solo) rtSend(engine, 'event_radio_lock', { id: activeEv.id, locked: Boolean(locked) });
+    engine.query?.('vineRadioSync', engine);
     return true;
   },
 
@@ -2300,7 +2439,55 @@ export const hostEventFeature = {
     return true;
   },
 
+  openHostEventCode(engine, code) {
+    return openEventByCode(engine, code);
+  },
+
   activeHostEvent() {
     return activeEv;
+  },
+
+  /** Tests only. */
+  _reset() {
+    closeModal();
+    closePopovers();
+    hideTray();
+    if (hud?.bar) hud.bar.remove();
+    hud = null;
+    activeEv = null;
+    savedDraft = null;
+    returnTo = null;
+    leaving = false;
+    mpWired = false;
+    qaStarted = false;
+    hashChecked = false;
+    selectedIdx = -1;
+    prepEditing = true;
+    undoStack = [];
+    redoStack = [];
+    radioRecvAt = 0;
+    pendingDecorSaves = 0;
+    sharedAccount = null;
+  },
+  _setActive(ev) {
+    activeEv = ev ? normalizeRemoteEvent(ev) : null;
+    radioRecvAt = Date.now();
+    return activeEv;
+  },
+  _renderHud(engine, now) {
+    buildHud();
+    renderHud(engine, now);
+    return hud?.bar || null;
+  },
+  _openSwapCard(engine, idx) {
+    selectedIdx = idx;
+    openSwapCard(engine, idx);
+    return swapCard;
+  },
+  _swapCard() {
+    return swapCard;
+  },
+  _checkHashLink(engine) {
+    return checkHashLink(engine);
   },
 };

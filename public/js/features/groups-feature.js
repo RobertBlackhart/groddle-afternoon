@@ -114,7 +114,7 @@ import {
   writeMemory,
 } from '../groups.js?v=16e508df';
 import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=69600f67';
-import { appendLinkedText } from '../chat-links.js?v=41d362f5';
+import { appendLinkedText } from '../chat-links.js?v=d222de94';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';
 import { DELETE_TEXT, deletableChannel, lineLidOf, mayDelete } from '../chat-delete.js?v=6263fc0c';
 import { EDIT_TEXT, applyLineEdit, editableChannel, mayEdit } from '../chat-edit.js?v=53c272d3';
@@ -278,7 +278,7 @@ function createSession(engine, client) {
   // RIGHTCLICK: the sender's id goes with the line, so their name opens their menu (js/ui/player-menu.js).
   // REACTIONS: a line's reaction key from its id (js/chat-reactions.js).
   const drawerLine = (line) => (line.note
-    ? { note: true, text: line.text }
+    ? { note: true, text: line.text, ...(line.event ? { event: line.event } : {}) }
     : { name: shownName(line), text: line.text, mine: line.id === userId(), at: line.at, playerId: line.id, rk: reactKey(line.lid), edited: line.edited || 0, revisions: line.revisions || null });
   function headFor(channel) {
     let h = heads.get(channel);
@@ -655,7 +655,7 @@ function createSession(engine, client) {
     muteBtn.textContent = kept.muted.has(tab) ? GROUP_TEXT.unmute : GROUP_TEXT.mute;
     lines.replaceChildren(...chat.lines.map((line) => {
       const li = el('li', line.note ? { class: 'is-note' } : {});
-      if (line.note) li.textContent = line.text;
+      if (line.note) appendLinkedText(li, line.text);
       else {
         li.append(el('b', {}, `${shownName(line)}: `));
         appendLinkedText(li, line.text);
@@ -691,12 +691,28 @@ function createSession(engine, client) {
     return chat;
   }
 
-  function addNote(channel, text) {
+  function formatChannelNote(text, event = null) {
+    const clean = String(text || '');
+    const code = event && typeof event === 'object'
+      ? String(event.code || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 12)
+      : '';
+    if (code.length < 4 || /#event=/i.test(clean)) return clean;
+    const host = String(globalThis.location?.hostname || '').toLowerCase();
+    const base = host === 'groddle.localhost' && globalThis.location?.origin
+      ? globalThis.location.origin.replace(/\/$/, '')
+      : 'https://groddleafternoon.com';
+    const url = `${base}/play/online/#event=${code}`;
+    return clean ? `${clean} ${url}` : url;
+  }
+
+  function addNote(channel, text, event = null) {
     const chat = chats.get(channel);
     if (!chat) return;
-    pushLine(chat.lines, { note: true, text });
+    const ev = event && typeof event === 'object' ? event : null;
+    const entry = { note: true, text: formatChannelNote(text, ev), ...(ev ? { event: ev } : {}) };
+    pushLine(chat.lines, entry);
     if (channel === tab) renderBox();
-    social?.push(channel, { note: true, text });
+    social?.push(channel, drawerLine(entry));
   }
 
   // —— Sending ——
@@ -1585,7 +1601,8 @@ function createSession(engine, client) {
     for (const raw of Array.isArray(msg.history) ? msg.history : []) {
       // G656: the server's own notices (channels.go notice: the featured street project) are kept as notes.
       if (raw?.note === true && raw.text) {
-        pushLine(chat.lines, { note: true, text: String(raw.text).slice(0, 200) });
+        const ev = raw.event && typeof raw.event === 'object' ? raw.event : null;
+        pushLine(chat.lines, { note: true, text: formatChannelNote(String(raw.text).slice(0, 200), ev), ...(ev ? { event: ev } : {}) });
         continue;
       }
       const line = chatLine(raw);
@@ -1676,7 +1693,7 @@ function createSession(engine, client) {
     }
     engine.setData?.('groupsPurged', `${p.player}:${p.since}`);
   });
-  client.on('msg:channel_note', (msg) => addNote(String(msg.channel || ''), String(msg.text || '')));
+  client.on('msg:channel_note', (msg) => addNote(String(msg.channel || ''), String(msg.text || ''), msg.event || null));
   // G1300: a group of ours renamed by its administrator (the site's call, channels.go group_rename.go): tabs and lists take the name now.
   client.on('msg:group_renamed', (msg) => {
     const id = Math.floor(Number(msg.group));

@@ -58,7 +58,7 @@ import { MACHINE_ROOMS } from './exploration.js?v=77831ddc';
 import { FRESH_FUEL, FUEL_PER_CELL, MAX_FUEL } from './machines.js?v=a0bc2a01';
 import { ITEM_CATALOG } from './inventory.js?v=2f6c65d7';
 import { MAKING_BUSY } from './make-tools.js?v=86877c3e';
-import { HALL_ROOM_TSIDS, hallRoomJob } from './group-hall-room.js?v=987e12c3';
+import { HALL_ROOM_TSIDS, hallRoomJob } from './group-hall-room.js?v=bd836a40';
 
 /** config_prod.js:1332 machine_rooms, as built (G prefix). */
 export const MACHINE_ROOM_TSIDS = Object.freeze([...MACHINE_ROOMS]);
@@ -444,4 +444,62 @@ export function takeJobIngredients(inv, recipe, qty, { count, remove }) {
   for (const [id, q] of Object.entries(need)) if (count(inv, id) < q) return null;
   for (const [id, q] of Object.entries(need)) remove(inv, id, q);
   return need;
+}
+
+/* ------------------------------------------------------------------ */
+/* #1507: multiplayer shared-state helpers for fixed room machines     */
+/* ------------------------------------------------------------------ */
+
+const PUBLIC_ROOM_SLUGS = Object.freeze({
+  GCR101Q98A12EHH: 'meadow',
+  GA9MU59GB792T80: 'besara',
+  GIF16EM56A12FSB: 'forest',
+});
+
+/** Site route slug for a Community Machine Room TSID ('meadow'|'besara'|'forest'|'h<job>'), or ''. */
+export function machineRoomSlug(tsid) {
+  const g = String(tsid || '').replace(/^L/, 'G');
+  if (PUBLIC_ROOM_SLUGS[g]) return PUBLIC_ROOM_SLUGS[g];
+  const job = hallRoomJob(g);
+  return job ? `h${job}` : '';
+}
+
+/** Site place id for a Community Machine Room TSID ('mr:meadow'|'mr:besara'|'mr:forest'|'mr:h<job>'), or ''. */
+export function machineRoomPlace(tsid) {
+  const slug = machineRoomSlug(tsid);
+  return slug ? `mr:${slug}` : '';
+}
+
+/** Deterministic wire/DB id for a built-in room machine ('rm-<localId>') and its inverse. */
+export const fixedMachineId = (localId) => `rm-${String(localId || '')}`;
+export const localMachineId = (wireId) => (String(wireId || '').startsWith('rm-') ? String(wireId).slice(3) : '');
+
+/** Normalize a fixed room machine payload from HomeMachines.php / home_machines.go onto the local clock. */
+export function normalizeFixedMachine(raw, offset = 0) {
+  if (!raw || typeof raw !== 'object') return null;
+  const wireId = String(raw.id || '');
+  const id = localMachineId(wireId);
+  const classTsid = String(raw.class ?? raw.classTsid ?? '');
+  if (!id || !MACHINE_LABELS[classTsid]) return null;
+  const job = raw.job && typeof raw.job === 'object' && Number.isFinite(Number(raw.job.ready ?? raw.job.readyAt))
+    ? {
+      user: String(raw.job.user ?? ''),
+      name: String(raw.job.name || ''),
+      qty: Math.max(1, Math.floor(Number(raw.job.qty) || 1)),
+      startedAt: (Number(raw.job.at ?? raw.job.startedAt) || 0) + offset,
+      readyAt: (Number(raw.job.ready ?? raw.job.readyAt) || 0) + offset,
+    }
+    : null;
+  return {
+    id,
+    wireId,
+    classTsid,
+    place: String(raw.place || ''),
+    rx: Math.round(Number(raw.rx) || 0),
+    fuel: Math.max(0, Math.min(MAX_FUEL, Math.floor(Number(raw.fuel) || 0))),
+    music: raw.music !== false,
+    job,
+    waiting: Array.isArray(raw.waiting) ? raw.waiting.map((u) => String(u)) : [],
+    fixed: true,
+  };
 }

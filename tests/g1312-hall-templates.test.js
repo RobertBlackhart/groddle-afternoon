@@ -12,11 +12,11 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HALL_PLACE_ROOM, HALL_TEMPLATES, HALL_TEMPLATE_HALLS, composeTemplateStreet, mirrorStreet, walkY } from '../public/js/group-hall-template.js?v=fca00d48';
-import { HALL_STREET_JOBS, hallEntry, hallStreetEcology, hallUpgradePins } from '../public/js/group-hall-street.js?v=bcce5360';
-import { HALL_BUILDINGS, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=2532d0ea';
+import { HALL_PLACE_ROOM, HALL_TEMPLATES, HALL_TEMPLATE_HALLS, composeTemplateStreet, mirrorStreet, walkY } from '../public/js/group-hall-template.js?v=b27cd498';
+import { HALL_STREET_JOBS, hallEntry, hallStreetEcology, hallUpgradePins } from '../public/js/group-hall-street.js?v=22ed396c';
+import { HALL_BUILDINGS, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=39c307d6';
 import { hallHeldStreet, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { hallWalkStep } from '../public/js/features/group-hall-street-feature.js?v=3633ad9a';
+import { hallWalkStep } from '../public/js/features/group-hall-street-feature.js?v=845c0c4b';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { populationForStreet } from '../public/js/street-ecology.js?v=99912b2c';
 
@@ -136,9 +136,14 @@ for (const job of JOBS) {
       }
     });
 
-    it('a flat place for the Community Garden\'s bed, and the Mining Area\'s four rocks on the floor', () => {
+    it('a flat place for the Community Garden\'s bed, the Mining Area\'s four rocks, and the Library Annex', () => {
       const g = [-133, 0, 133].map((d) => floor(L.garden.x + d, L.garden.y));
       assert.ok(Math.max(...g) - Math.min(...g) <= 24, `garden (${g})`);
+      // #1505: the Bookcase / Library Annex footprint (429 px wide) sits on flat ground (<= 12 px spread).
+      const libYs = [];
+      for (let d = -214.5; d <= 214.5; d += 5) libYs.push(floor(L.bookcase.x + d, L.bookcase.y));
+      assert.ok(libYs.every((y) => y != null), 'ground under all of the Library Annex');
+      assert.ok(Math.max(...libYs) - Math.min(...libYs) <= 12, `bookcase/Library Annex flat (spread ${Math.max(...libYs) - Math.min(...libYs)} px)`);
       assert.equal(L.rocks.length, 4);
       for (const r of L.rocks) assert.equal(floor(r.x, r.y), r.y, `rock at ${r.x}`);
       assert.ok(Math.abs(L.garden.x - L.mine.x) > HALL_PLACE_ROOM.garden.half + HALL_PLACE_ROOM.mine.half, 'apart');

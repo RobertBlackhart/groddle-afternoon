@@ -8,8 +8,8 @@
  */
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import { ASLEEP_TEXT } from '../public/js/features/realtime-feature.js?v=289680cc';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=e6f55487';
+import { ASLEEP_TEXT } from '../public/js/features/realtime-feature.js?v=0538a5bd';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=d6f9f284';
 import { createNotifier } from '../public/js/notify.js?v=504a2fc6';
 import { memoryStore, page as fakePage } from './social-fake-dom.js';
 

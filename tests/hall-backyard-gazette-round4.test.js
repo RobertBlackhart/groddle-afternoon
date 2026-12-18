@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
-import { HALL_STREET_JOBS, HALL_STREET_TEXT } from '../public/js/group-hall-street.js?v=bcce5360';
+import { HALL_STREET_JOBS, HALL_STREET_TEXT } from '../public/js/group-hall-street.js?v=22ed396c';
 import { LOT_CLASS, LOT_PLACEMENT, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import {
   enterBackyard,
@@ -25,8 +25,8 @@ import {
   enterVerb,
   groupHallStreetFeature as S,
   resetGroupHallStreet,
-} from '../public/js/features/group-hall-street-feature.js?v=3633ad9a';
-import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=1fb700af';
+} from '../public/js/features/group-hall-street-feature.js?v=845c0c4b';
+import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=e5318179';
 import { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_TEXT, gazetteDay, gazetteSpot } from '../public/js/gazette.js?v=71c75ead';
 import { GAZETTE_SPOT_CLASS, gazetteFeature, resetGazetteForTests } from '../public/js/features/gazette-feature.js?v=7004db36';
 import { LISTING_SEEDS } from '../public/js/treehouse-listing.js?v=56cbf420';

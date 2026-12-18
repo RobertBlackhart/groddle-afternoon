@@ -50,8 +50,8 @@
  */
 
 import { HALL_STREETS, OWNED_TEXT } from './group-hall-lot.js?v=69600f67';
-import { HALL_GARDEN_BED, HALL_GROUND, composeTemplateStreet, hallTemplateOf } from './group-hall-template.js?v=fca00d48';
-import { HALL_TEMPLATE_LAYOUTS } from './group-hall-template-layouts.js?v=2952a3d4';
+import { HALL_GARDEN_BED, HALL_GROUND, composeTemplateStreet, hallTemplateOf } from './group-hall-template.js?v=b27cd498';
+import { HALL_TEMPLATE_LAYOUTS } from './group-hall-template-layouts.js?v=04153223';
 
 /** Archimedes Acres's hall's template street (CC0 geometry and decos). */
 export const HALL_TEMPLATE_TSID = 'GCR10M2FUJK177P';

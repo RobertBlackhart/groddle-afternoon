@@ -2650,7 +2650,7 @@
     },
     "status": "source",
     "window": "December 12 to January 3",
-    "blurb": "Snow over Ur and candy canes by the signposts. The Toy Vendor stocks Glitchmas Crackers and Cards, Egg Nog is back, and somebody wants you to say \"yay\".",
+    "blurb": "Snow spells over Ur and candy canes by the signposts. The Toy Vendor stocks Glitchmas Crackers and Cards, Egg Nog is back, and somebody wants you to say \"yay\".",
     "when": {
      "kind": "dates",
      "from": [
@@ -2867,9 +2867,49 @@
   "deployed": "2026-12-17"
  },
  "git": {
-  "commits": 7044,
+  "commits": 7053,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-17",
+    "kind": "new",
+    "text": "Dec 17 decisions (cleanup 3% floor & capped gruel, Snap Hide location #1496, yard/basement Glitchmas trees #1492, Old Groddle Vault in Lab #1501, Hechey Track herb bed removal #1500, Group Hall shrine perk #1494)"
+   },
+   {
+    "date": "2026-12-17",
+    "kind": "fix",
+    "text": "Daily Cleanup sync/rewards/cache fixes, #1499 Exit Find pill button, and #1502 barnacle-canopy reseats"
+   },
+   {
+    "date": "2026-12-17",
+    "kind": "fix",
+    "text": "The cleanup's in-place rebuild reads the trip's answer"
+   },
+   {
+    "date": "2026-12-17",
+    "kind": "new",
+    "text": "A daily cleanup project, featured for everyone"
+   },
+   {
+    "date": "2026-12-17",
+    "kind": "fix",
+    "text": "Evening check fixes (#1484, #1485, #1489, #1490, #1493, live tower sync, element shrine donations)"
+   },
+   {
+    "date": "2026-12-17",
+    "kind": "fix",
+    "text": "A featured tower restoration goes by its building"
+   },
+   {
+    "date": "2026-12-17",
+    "kind": "fix",
+    "text": "Door route glow scaling (#1477, #1478), per-hall shrine blessings (#1476), Weird Door fixes (#1479, #1481, #1482), and Paradise low-mood notices (#1472)"
+   },
+   {
+    "date": "2026-12-17",
+    "kind": "improve",
+    "text": "Include alternate emoji and plain-subject feature/fix commits in restoration history"
+   },
    {
     "date": "2026-12-17",
     "kind": "fix",
@@ -2949,49 +2989,9 @@
     "date": "2026-12-16",
     "kind": "new",
     "text": "Ur's calendar converts dates both ways, knows your Ur-day and greets Ur's New Year"
-   },
-   {
-    "date": "2026-12-16",
-    "kind": "new",
-    "text": "Build Group Hall Motions & Votes (#1454) and Gift Box Magic Rock overflow (#1456)"
-   },
-   {
-    "date": "2026-12-16",
-    "kind": "fix",
-    "text": "Fix Lab return (#1443), Encyclopedia self-hijack (#1446), Resource Finder counts & Bag Vendor filter (#1439/#1447/#1455), rock wear (#1450), Quiet Decor (#1448), Portrait Snap hover & Charter dedupe (#1453), Parsnip Seed order (#1451), Hall lamps (#1442), visitor yard verbs (#1449), and Cubimal frog/visited fixes (#1452)"
-   },
-   {
-    "date": "2026-12-16",
-    "kind": "fix",
-    "text": "The dressing room's styles stay in Modern, and the mirror's picture carries its cache key"
-   },
-   {
-    "date": "2026-12-16",
-    "kind": "new",
-    "text": "Your player card is a dressing room, with your Glitch in it"
-   },
-   {
-    "date": "2026-12-16",
-    "kind": "improve",
-    "text": "The Home window lists your places in rows, with room for every name and door"
-   },
-   {
-    "date": "2026-12-16",
-    "kind": "new",
-    "text": "The Finder: one search for your pack, bags and everything at home"
-   },
-   {
-    "date": "2026-12-16",
-    "kind": "improve",
-    "text": "Improve hub-map vendor & shrine icon grouping and street/GO avoidance across all 38 hubs (#1437)"
-   },
-   {
-    "date": "2026-12-16",
-    "kind": "fix",
-    "text": "Fix garden harvest wear (#1429), Blockmaker & incubation sounds (#1430), Chats scroll (#1431), Hall 692/697 layout (#1432), Mucid Memes gaps (#1434), Hungover icon (#1435), visitor Tower label (#1436), and add sound index builder"
    }
   ]
  },
- "tests": 2552,
+ "tests": 2563,
  "generatedAt": "2026-12-17"
 }

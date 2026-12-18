@@ -53,7 +53,7 @@ import { textureFromUrl } from '../textures.js?v=df50f621';
 import { makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=f97ccdcb';
 import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=69ce14a4';
-import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=5024ee43';
+import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=73b37c1c';
 import {
   PREVIEW_MS,
   RADIO_ART,
@@ -156,11 +156,11 @@ const isOwner = (here) => here?.mode === 'own' || here?.mode === 'house';
 const PARTY_TEXT = Object.freeze({
   examine: "The party's radio. Any guest can choose the music, and everyone here hears it.",
   lead: 'Everyone at the party hears this. Any guest can change it.',
-  lockedLead: (who) => `${who} locked the radio: only the birthday Glitch or an administrator can change it.`,
+  lockedLead: (who) => `${who} locked the radio: only the host or an administrator can change it.`,
   lockedBy: (who) => `locked by ${who}`,
   lock: 'Lock the radio',
   unlock: 'Unlock the radio',
-  lockTip: 'Only the birthday Glitch and administrators change the music while it is locked',
+  lockTip: 'Only the host and administrators can change the music while it is locked',
   locked: (who) => `${who} locked the radio.`,
   stopTip: 'Stop the music for everyone here',
   playTip: 'Play the music again for everyone here',
@@ -633,9 +633,11 @@ function sync(engine, force = false) {
   // The street music is the radio's (or the street's own again).
   const want = playlistFor(engine, here);
   const nowPlaying = engine.streetMusicNow?.();
+  const key = want ? `radio:${want.key}` : '';
   if (nowPlaying) {
-    const key = want ? `radio:${want.key}` : '';
     if ((key && nowPlaying.theme !== key) || (!key && String(nowPlaying.theme).startsWith('radio:'))) engine.refreshStreetMusic?.();
+  } else if (key) {
+    engine.refreshStreetMusic?.();
   }
   const list = radioList(engine, here);
   listCache = list;
@@ -1129,7 +1131,7 @@ function renderSheet(engine) {
   if (icon) icon.src = house || party ? HOUSE_RADIO_ICON : RADIO_ART.url;
   sheet.querySelector('#vine-radio-close')?.setAttribute('aria-label', `Close ${house || party ? HOUSE_RADIO_TEXT.name : RADIO_TEXT.choose} (Esc)`);
   sheet.querySelector('[data-vr-lead]').textContent = party
-    ? here?.may === false ? PARTY_TEXT.lockedLead(here.radio?.lockedBy || here.name || 'The birthday Glitch') : PARTY_TEXT.lead
+    ? here?.may === false ? PARTY_TEXT.lockedLead(here.radio?.lockedBy || here.name || 'The host') : PARTY_TEXT.lead
     : house ? (here?.apartment ? HOUSE_RADIO_TEXT.sheetLeadApartment : here?.treehouse ? HOUSE_RADIO_TEXT.sheetLeadTreehouse : HOUSE_RADIO_TEXT.sheetLead) : RADIO_TEXT.sheetLead;
   sheet.dataset.mode = sheetMode;
   const nowBox = sheet.querySelector('[data-vr-now]');

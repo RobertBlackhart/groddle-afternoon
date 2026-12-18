@@ -32,6 +32,8 @@ import { SNAP_CARDS_MAX, SNAP_OPEN_EVENT, SNAP_TEXT, readSnapLink, snapCardEleme
 
 /** The event a click on a link to an item or a place sends (features/chat-game-links-feature.js follows it). */
 export const GAME_LINK_EVENT = 'groddle:chat-game-link';
+/** The event a click on an in-game #event=<code> invite link sends (features/host-event-feature.js opens it in place). */
+export const EVENT_LINK_EVENT = 'groddle:chat-event-link';
 
 /** The longest address that becomes a link. */
 export const LINK_MAX = 400;
@@ -133,6 +135,19 @@ export function homeHostsFor(pageHost = globalThis.location?.hostname || '') {
   return DEV_HOSTS.includes(h) ? [...HOME_HOSTS, h] : [...HOME_HOSTS];
 }
 
+/** PURE: the Host an Event invite code in a home-site URL's #event=<code> hash, or '' for anything else. */
+export function readEventLink(href, { homeHosts = HOME_HOSTS } = {}) {
+  let u;
+  try {
+    u = new URL(String(href || ''));
+  } catch {
+    return '';
+  }
+  if ((u.protocol !== 'http:' && u.protocol !== 'https:') || !homeHosts.includes(u.hostname.toLowerCase())) return '';
+  const m = /^#event=([A-Za-z0-9]{4,12})$/i.exec(u.hash || '');
+  return m ? m[1].toUpperCase() : '';
+}
+
 /** PURE: the confirm's words for a link to another site. */
 export function leaveText(host) {
   return `This link goes to ${host}. Open it?`;
@@ -217,6 +232,7 @@ function drawLinked(parent, text, { doc, homeHosts, gameLabel, snapHosts, found 
       parent.append(a);
       continue;
     }
+    const eventCode = seg.home ? readEventLink(seg.href, { homeHosts }) : '';
     const a = doc.createElement('a');
     a.setAttribute('href', seg.href);
     a.setAttribute('target', '_blank');
@@ -224,7 +240,12 @@ function drawLinked(parent, text, { doc, homeHosts, gameLabel, snapHosts, found 
     a.setAttribute('class', 'chat-link');
     a.setAttribute('data-chat-link', seg.home ? 'home' : 'away');
     a.setAttribute('data-host', seg.host);
-    if (!seg.home) a.setAttribute('title', `Opens ${seg.host}`);
+    if (eventCode) {
+      a.setAttribute('data-event-link', eventCode);
+      a.setAttribute('title', 'Join event');
+    } else if (!seg.home) {
+      a.setAttribute('title', `Opens ${seg.host}`);
+    }
     a.textContent = seg.text;
     parent.append(a);
     n += 1;
@@ -447,6 +468,24 @@ export function bindChatLinks(root, { doc = globalThis.document, win = globalThi
         win.dispatchEvent?.(new (win.CustomEvent || globalThis.CustomEvent)(GAME_LINK_EVENT, { detail }));
       }
       return;
+    }
+    // An in-game Host an Event invite link (#event=<code>): a plain click opens the invite card in place
+    // when the game answers the event (features/host-event-feature.js), avoiding a new tab that forces
+    // re-login and kicks the original tab.
+    const ev = e.target?.closest?.('a[data-event-link]');
+    if (ev && root.contains(ev)) {
+      const code = ev.getAttribute('data-event-link');
+      const plain = e.type === 'click' && (e.button ?? 0) === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+      if (plain && code) {
+        const Ev = win.CustomEvent || globalThis.CustomEvent;
+        const asked = new Ev(EVENT_LINK_EVENT, { cancelable: true, detail: { code, link: ev, keys: e.detail === 0 } });
+        if (win.dispatchEvent?.(asked) === false || asked.defaultPrevented) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+      }
+      if (ev.getAttribute('data-chat-link') === 'home') return;
     }
     const a = e.target?.closest?.('a[data-chat-link]');
     if (!a || !root.contains(a)) return;

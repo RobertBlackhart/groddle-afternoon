@@ -27,8 +27,8 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "y": -61
    },
    "bookcase": {
-    "x": -1310,
-    "y": -87
+    "x": 2580,
+    "y": -107
    },
    "garden": {
     "x": -150,
@@ -97,8 +97,8 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "y": -52
    },
    "bookcase": {
-    "x": 129,
-    "y": -38
+    "x": -1880,
+    "y": -87
    },
    "garden": {
     "x": 1500,
@@ -163,8 +163,8 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "y": -52
    },
    "bookcase": {
-    "x": -129,
-    "y": -38
+    "x": 1880,
+    "y": -87
    },
    "garden": {
     "x": -1500,
@@ -229,8 +229,8 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "y": -61
    },
    "bookcase": {
-    "x": 1310,
-    "y": -87
+    "x": -2580,
+    "y": -107
    },
    "garden": {
     "x": 150,
@@ -299,8 +299,8 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "y": -46
    },
    "bookcase": {
-    "x": 850,
-    "y": -76
+    "x": -2566,
+    "y": -21
    },
    "garden": {
     "x": -1280,
@@ -365,8 +365,8 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "y": -46
    },
    "bookcase": {
-    "x": -850,
-    "y": -76
+    "x": 2566,
+    "y": -21
    },
    "garden": {
     "x": 1280,
@@ -431,8 +431,8 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "y": -379
    },
    "bookcase": {
-    "x": 135,
-    "y": -168
+    "x": -2500,
+    "y": -107
    },
    "garden": {
     "x": -600,
@@ -497,8 +497,8 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "y": -379
    },
    "bookcase": {
-    "x": -135,
-    "y": -168
+    "x": 2500,
+    "y": -107
    },
    "garden": {
     "x": 600,

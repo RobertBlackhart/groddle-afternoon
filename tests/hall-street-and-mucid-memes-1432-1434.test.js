@@ -9,10 +9,10 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HALL_STREET_JOBS, hallStreetEcology, hallUpgradePins } from '../public/js/group-hall-street.js?v=bcce5360';
-import { HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=199de1a7';
+import { HALL_STREET_JOBS, hallStreetEcology, hallUpgradePins } from '../public/js/group-hall-street.js?v=22ed396c';
+import { HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=cfd8a32d';
 import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_SPOTS } from '../public/js/group-hall-shrine.js?v=5ad1b429';
-import { hallStreetAt, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=2532d0ea';
+import { hallStreetAt, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=39c307d6';
 import { floorYAt, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import {
   LIBRARY_ANNEX,
@@ -21,7 +21,7 @@ import {
   libraryAnnexRoofLines,
   libraryAnnexX,
   libraryFrontSpot,
-} from '../public/js/group-hall-library.js?v=b5d5bfbf';
+} from '../public/js/group-hall-library.js?v=7be8c0fb';
 import { STREET_FIXES, applyStreetFixes, streetFixPlatforms } from '../public/js/street-fixes.js?v=da3de16a';
 import { barriersScreen, platformsScreen, streetWidth } from '../public/js/street-model.js?v=dd61bc83';
 import { NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=1e864828';
@@ -88,6 +88,37 @@ describe('#1432: Group Hall Library Annex ground seating across all 10 halls', (
     const ys = [-1, -0.5, 0, 0.5, 1].map((t) => floorYAt(plats, sx + t * half, sy));
     const spread = Math.max(...ys) - Math.min(...ys);
     assert.ok(spread <= 10, `hall 692 Library footprint must be flat (spread ${spread.toFixed(1)} px)`);
+  });
+
+  it('#1505: all 10 Group Hall streets have <= 12 px platform Y-spread across the Library Annex footprint', () => {
+    assert.equal(ALL_JOBS.length, 10);
+    for (const job of ALL_JOBS) {
+      const row = HALL_STREET_JOBS[job];
+      const s = readStreet(row.tsid);
+      const plats = platformsScreen(s);
+      const place = HALL_BOOK_PLACES[job].bookcase;
+      const sx = libraryAnnexX(place.x - s.bounds.l);
+      const sy = place.y - s.bounds.t;
+      for (const state of ['build', 'built']) {
+        const look = libraryAnnexFor(job, state);
+        const half = look.w / 2;
+        const fullYs = [];
+        for (let dx = -half; dx <= half; dx += 1) fullYs.push(Math.round(floorYAt(plats, sx + dx, sy)));
+        const fullSpread = Math.max(...fullYs) - Math.min(...fullYs);
+        assert.ok(
+          fullSpread <= 12,
+          `hall ${job} (${row.tsid}, ${state}): full ${look.w}px footprint spread ${fullSpread} px exceeds 12 px`,
+        );
+        const insetHalf = half - 24;
+        const insetYs = [];
+        for (let dx = -insetHalf; dx <= insetHalf; dx += 1) insetYs.push(floorYAt(plats, sx + dx, sy));
+        const insetSpread = Math.max(...insetYs) - Math.min(...insetYs);
+        assert.ok(
+          insetSpread <= 12,
+          `hall ${job} (${row.tsid}, ${state}): foundation footprint spread ${insetSpread.toFixed(2)} px exceeds 12 px`,
+        );
+      }
+    }
   });
 });
 

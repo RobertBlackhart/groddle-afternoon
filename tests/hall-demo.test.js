@@ -27,11 +27,11 @@ import {
   hallDemoSite,
   hallLive,
   setHallDemo,
-} from '../public/js/hall-demo.js?v=bfb881a0';
-import { mergeHalls, rowFromServer } from '../public/js/street-jobs-mp.js?v=ade81bd6';
-import { hallUpgradeBegun } from '../public/js/group-hall-upgrades.js?v=2532d0ea';
+} from '../public/js/hall-demo.js?v=d37d4b19';
+import { mergeHalls, rowFromServer } from '../public/js/street-jobs-mp.js?v=03149632';
+import { hallUpgradeBegun } from '../public/js/group-hall-upgrades.js?v=39c307d6';
 import { oneClickChoice } from '../public/js/world-context-menu.js?v=af0b2215';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=bcce5360';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 
 // The hall demo turns the held-back hall work on in its page (js/group-hall-lot.js HALL_QA_PARAMS); so do these tests.
@@ -63,9 +63,9 @@ describe('the link (js/hall-demo.js hallDemoFrom)', () => {
   it('&halljob= runs it on another built hall (lane libfind): its lot, its street, by its Bookcase; 692 otherwise', () => {
     const d = hallDemoFrom('?halldemo=mansion&halljob=689&hallstart=library', 'solo');
     assert.equal(d.job, '689');
-    // By its Bookcase (world -1310 since the angled Annex, art job 31), 250 px toward its charter wall (-2490, the hall's
-    // other side), on its street (screen px).
-    assert.deepEqual(d.at, { tsid: 'GIF3E4IKDPB2SCK', x: 1440, y: 893 });
+    // By its Bookcase (world 2580 since #1505 moved it onto the flat right terrace), 250 px toward its charter wall (-2490),
+    // on its street (screen px).
+    assert.deepEqual(d.at, { tsid: 'GIF3E4IKDPB2SCK', x: 5330, y: 873 });
     assert.equal(hallDemoFrom('?halldemo=mansion&halljob=689&hallstart=room', 'solo').at.tsid, HALL_STREET_JOBS['689'].lot, 'the room: in from its own lot');
     assert.equal(hallDemoFrom('?halldemo=mansion&halljob=1234', 'solo').job, '692', 'not a hall: the demo\'s own');
     assert.equal(hallDemoFrom('?halldemo=mansion', 'solo').job, '692');

@@ -19,9 +19,9 @@ import { PROFILE_PAGE_VERB } from '../public/js/profiles.js?v=de7bfb6f';
 import { IM_VERB_ID } from '../public/js/player-im.js?v=03d21285';
 import { VISIT_VERB } from '../public/js/neighbours-mp.js?v=69ce14a4';
 import { PARTY_TEXT, inviteCandidates } from '../public/js/party.js?v=7615aab8';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=e6f55487';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=d6f9f284';
 import { createNotifier } from '../public/js/notify.js?v=504a2fc6';
-import { partyFeature } from '../public/js/features/party-feature.js?v=c90b8303';
+import { partyFeature } from '../public/js/features/party-feature.js?v=58afd18f';
 import { SERVER_DIR, skipWithoutServer } from '../tools/repos.mjs';
 
 const PUB = join(import.meta.dirname, '../public');

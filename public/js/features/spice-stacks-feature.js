@@ -34,7 +34,7 @@ import {
   spiceStacksOn,
 } from '../spice-stacks.js?v=4795eaba';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
-import { sharedStreet } from '../shared-street.js?v=fa289168';
+import { sharedStreet } from '../shared-street.js?v=52b196ba';
 import { answerWaitMs, createOnlineRequests } from '../online-request.js?v=5fa7a635';
 
 export const SPICE_STACKS_FEATURE_ID = 'spice-stacks';

@@ -17,15 +17,15 @@ import { existsSync, readFileSync } from 'node:fs';
 
 import { Display, FakeEl, chain, fakePixi } from './fake-scene.js';
 import { LIBRARY_FURNITURE_DECOR } from '../public/js/group-hall-furniture.js?v=b729949d';
-import { LIBRARY_BAY_LABEL, LIBRARY_ROOM, libraryRoomDecor, libraryTsid } from '../public/js/group-hall-library.js?v=b5d5bfbf';
-import { HALL_TEXT } from '../public/js/group-hall-social.js?v=6f3de198';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=bcce5360';
+import { LIBRARY_BAY_LABEL, LIBRARY_ROOM, libraryRoomDecor, libraryTsid } from '../public/js/group-hall-library.js?v=7be8c0fb';
+import { HALL_TEXT } from '../public/js/group-hall-social.js?v=b60e466a';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { setHallDemo } from '../public/js/hall-demo.js?v=bfb881a0';
+import { setHallDemo } from '../public/js/hall-demo.js?v=d37d4b19';
 import { INTERIOR, createHomeDecorState, furnitureSize, moveFurniture, platLineY, renderOrder, restY } from '../public/js/home-decor.js?v=a25a539c';
-import { BAY_LABEL_Z, hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=4b595aef';
-import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=5c0c460e';
-import { resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=3633ad9a';
+import { BAY_LABEL_Z, hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=94680274';
+import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=9d569c91';
+import { resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=845c0c4b';
 
 const wait = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 

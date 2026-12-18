@@ -17,15 +17,15 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HALL_UPGRADES, hallLevel, hallUpgradeCounts, hallUpgradeId, hallUpgradeJobs, hallUpgradeOf, hallUpgradeOption } from '../public/js/group-hall-upgrades.js?v=2532d0ea';
-import { ARCHIMEDES_HALL, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=bcce5360';
+import { HALL_UPGRADES, hallLevel, hallUpgradeCounts, hallUpgradeId, hallUpgradeJobs, hallUpgradeOf, hallUpgradeOption } from '../public/js/group-hall-upgrades.js?v=39c307d6';
+import { ARCHIMEDES_HALL, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { isSharedJob, mergeHalls } from '../public/js/street-jobs-mp.js?v=ade81bd6';
+import { isSharedJob, mergeHalls } from '../public/js/street-jobs-mp.js?v=03149632';
 import { jobStatus, normalizeStreetJobState } from '../public/js/street-jobs.js?v=3090cdcf';
-import { HALL_GARDEN_STREETS, isSharedGardenStreet } from '../public/js/shared-gardens.js?v=a2d6ca53';
+import { HALL_GARDEN_STREETS, isSharedGardenStreet } from '../public/js/shared-gardens.js?v=df1563ef';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=1fb700af';
-import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=3633ad9a';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=e5318179';
+import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=845c0c4b';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 // The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.
@@ -112,7 +112,7 @@ describe('the upgrades: two projects per built hall, in order', () => {
       setHallFeatures(true);
     }
     const src = readFileSync(join(root, 'public/js/features/street-jobs-feature.js'), 'utf8');
-    assert.match(src, /msg:project_world', \(msg\) => \{\n\s+clock\(msg\);[\s\S]{0,600}mergeHalls\(catalog\)/, 'the server answer after the hello merges them');
+    assert.match(src, /msg:project_world', \(msg\) => \{\n\s+clock\(msg\);[\s\S]{0,1200}mergeHalls\(catalog\)/, 'the server answer after the hello merges them');
   });
 
   it("the garden's bed is shared online, as a public garden's (data/gardens.json keeps it shut until built)", () => {
