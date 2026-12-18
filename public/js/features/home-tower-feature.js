@@ -159,6 +159,8 @@ let streetView = null; // { container, target, sign }
 let floorView = null; // { floor, construction, targets }
 let spots = [];
 let panel = null;
+/** #1544: the elevator column the floors opened from (the card is placed beside it), while they are open. */
+let panelNear = null;
 let panelMode = null; // 'project' | 'elevator' | 'customize'
 /** The How many counts while the project window is open: requirement id -> count (#435). */
 const giveQty = new Map();
@@ -1019,6 +1021,8 @@ const CSS = `
 .home-tower-panel.ht-docked.ht-dock-right{justify-content:flex-end;padding-right:calc(var(--sp-4) + var(--inset-r, 0px))}
 .home-tower-panel.ht-docked .ht-card{pointer-events:auto;width:min(380px,94vw);max-height:none;overflow:auto}
 .ht-docked .ht-styles img{height:44px}
+.home-tower-panel.ht-near{display:block}
+.home-tower-panel.ht-near .ht-card{position:absolute;width:min(440px,94vw)}
 .ht-config{display:grid;gap:var(--sp-2);max-height:40vh;overflow:auto;margin:var(--sp-1) 0 var(--sp-3)}
 .ht-opt{display:grid;grid-template-columns:1fr auto 30px 30px;gap:var(--sp-3);align-items:center;background:color-mix(in srgb, var(--surface-bright) 86%, transparent);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--sp-2) .45rem}
 .ht-opt-label b{display:block;font-size:var(--fs-md);color:var(--c-sand-33)}
@@ -1085,7 +1089,7 @@ function ensurePanel() {
   return panel;
 }
 
-function openPanel(engine, mode) {
+function openPanel(engine, mode, { near = null } = {}) {
   if (!ensurePanel()) return;
   panelMode = mode;
   panel.hidden = false;
@@ -1094,15 +1098,76 @@ function openPanel(engine, mode) {
   const dockRight = mode === 'customize' && towerDockRight(engine);
   panel.classList.toggle('ht-docked', mode === 'customize');
   panel.classList.toggle('ht-dock-right', dockRight);
+  panelNear = mode === 'elevator' && near ? { engine, sprite: near } : null;
   if (mode === 'customize') lookAtTower(engine);
   renderPanel(engine);
+}
+
+/**
+ * #1544 (ours): the elevator's floors open beside the column that was clicked (the elevator stands
+ * at the floor's left, x 90), not in the middle of the view, so the pointer moves a step from the
+ * column to a floor. Glitch's LocationSelectorDialog sat in the middle (Dialog.as _place); with no
+ * column to measure (a test page, no canvas) the card stays in the middle as it was.
+ * PURE: the card's top left in the panel's own px, from the column's box and the card's size, all
+ * in client px. The card goes right of the column, else left of it, its middle level with the
+ * column's door (`doorY`), kept `pad` inside the panel.
+ * @param {{ left: number, right: number, doorY: number }} column
+ * @param {{ width: number, height: number }} card
+ * @param {{ left: number, top: number, width: number, height: number }} area  the panel
+ * @returns {{ left: number, top: number }}
+ */
+export function besideColumn(column, card, area, { gap = 12, pad = 8 } = {}) {
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const roomRight = area.left + area.width - pad - (column.right + gap);
+  const x = roomRight >= card.width ? column.right + gap : column.left - gap - card.width;
+  const left = clamp(x - area.left, pad, Math.max(pad, area.width - card.width - pad));
+  const top = clamp(column.doorY - card.height / 2 - area.top, pad, Math.max(pad, area.height - card.height - pad));
+  return { left: Math.round(left), top: Math.round(top) };
+}
+
+/** World px over the column's foot where its door's middle is (the avatar's middle as it stands at it). */
+const ELEVATOR_DOOR_MID = 120;
+
+/** #1544: place the open floors card beside its column (besideColumn), or back in the middle. */
+function placeNearColumn() {
+  const card = panel?.querySelector?.('.ht-card');
+  if (!card) return;
+  const near = panelNear;
+  const sprite = near?.sprite;
+  const engine = near?.engine;
+  const canvas = engine?.canvas;
+  const ents = engine?.entityLayer;
+  const rect = canvas?.getBoundingClientRect?.();
+  const area = panel.getBoundingClientRect?.();
+  const ok = sprite && !sprite.destroyed && ents?.toGlobal && rect?.width && area?.width;
+  panel.classList.toggle('ht-near', Boolean(ok));
+  if (!ok) {
+    card.style.left = '';
+    card.style.top = '';
+    return;
+  }
+  const k = (engine.camera?.w || 960) / rect.width;
+  const half = (Number(sprite.width) || 180) / 2;
+  const a = ents.toGlobal({ x: sprite.x - half, y: sprite.y - ELEVATOR_DOOR_MID });
+  const b = ents.toGlobal({ x: sprite.x + half, y: sprite.y - ELEVATOR_DOOR_MID });
+  const column = { left: rect.left + a.x / k, right: rect.left + b.x / k, doorY: rect.top + a.y / k };
+  const size = card.getBoundingClientRect();
+  const at = besideColumn(column, { width: size.width, height: size.height }, area);
+  card.style.left = `${at.left}px`;
+  card.style.top = `${at.top}px`;
 }
 
 function closePanel() {
   if (panel) {
     panel.hidden = true;
-    panel.classList.remove('ht-dock-right');
+    panel.classList.remove('ht-dock-right', 'ht-near');
+    const card = panel.querySelector?.('.ht-card');
+    if (card) {
+      card.style.left = '';
+      card.style.top = '';
+    }
   }
+  panelNear = null;
   giveQty.clear();
   panelMode = null;
   releaseTowerLook();
@@ -1159,6 +1224,8 @@ function renderPanel(engine) {
   if (panelMode === 'project') renderProject(engine, q, body);
   else if (panelMode === 'elevator') renderElevator(engine, q, body);
   else if (panelMode === 'customize') renderCustomize(engine, q, body);
+  if (panelMode === 'elevator') placeNearColumn();
+  else panel.classList.remove('ht-near');
 }
 
 function renderProject(engine, q, body) {
@@ -2007,7 +2074,7 @@ export const homeTowerFeature = {
         else goToFloor(engine, 0, 'door');
         return true;
       case 'tower_elevator':
-        openPanel(engine, 'elevator');
+        openPanel(engine, 'elevator', { near: target.sprite });
         return true;
       case 'tower_exit':
         leaveTower(engine);
