@@ -39,7 +39,7 @@ globalThis.fetch = async (url) => {
 
 const { normalizePlayerSave } = await import('../public/js/player-save.js?v=87021529');
 const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=2b1db9f5');
-const { homesFeature, enterTreehouse } = await import('../public/js/features/homes-feature.js?v=035ec9a8');
+const { homesFeature, enterTreehouse } = await import('../public/js/features/homes-feature.js?v=6fee46fb');
 const { homeTowerFeature } = await import('../public/js/features/home-tower-feature.js?v=59a4119d');
 const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=71311cf1');
 const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=b3cb80d1');

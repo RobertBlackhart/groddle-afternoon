@@ -1306,7 +1306,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=e3e2893f';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=6c2861f1';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=7888480a';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=a832fe47';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=69fa56c2';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';

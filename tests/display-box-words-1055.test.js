@@ -29,7 +29,7 @@ import { DISPLAY_LOSES, createHomeDecorState, displayDeposit, displayKeepsWords,
 import { STORAGE_TEXT, applyOwnerOp, sdbSelling, sdbUntradeable, sdbVerbs, setSdbPrice, takeSoldCopies } from '../public/js/home-storage.js?v=7f0bd575';
 import { canBeTraded } from '../public/js/tradeable.js?v=0ed9c668';
 import { arrivedCopies, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../public/js/box-copies.js?v=b6ef8beb';
-import { boxCopyWords } from '../public/js/features/home-storage-feature.js?v=b3cb80d1';
+import { boxCopyWords } from '../public/js/features/home-storage-feature.js?v=b976fbfa';
 import { sdbHoverLabel } from '../public/js/enter-chooser.js?v=9bf2e6cc';
 import { TOOL_CONDITION_CATALOG, bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=bf96d2f1';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';

@@ -47,7 +47,7 @@ const {
   setActiveBogStyle,
 } = await import('../public/js/bog-apartment.js?v=a18702b4');
 const { setBogApartment } = await import('../public/js/apartment.js?v=35d79a6a');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=035ec9a8');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=6fee46fb');
 const {
   enableHomeNight,
   homeNightAmbient,
