@@ -84,6 +84,18 @@ const STYLE = `
   color: var(--c-gold-90);
   letter-spacing: 0.01em;
 }
+.showroom-notice {
+  max-width: 640px;
+  margin: 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c-gold-90) 12%, transparent);
+  color: var(--c-slate-93b);
+  font-size: var(--fs-xs, 11.5px);
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
 .showroom-dot {
   width: 8px;
   height: 8px;
@@ -401,6 +413,13 @@ function renderHud(engine, force = false) {
     }),
   );
 
+  // The notice (#1536, Austin's pick A): nothing done in the showroom is saved.
+  const notice = document.createElement('p');
+  notice.className = 'showroom-notice';
+  notice.setAttribute('role', 'note');
+  notice.setAttribute('data-showroom-notice', '1');
+  notice.textContent = SHOWROOM_TEXT.notice;
+
   // Row 2: Place tabs + always-visible Decorate & Reset Room actions
   const placeRow = document.createElement('div');
   placeRow.className = 'showroom-row';
@@ -513,7 +532,7 @@ function renderHud(engine, force = false) {
     subRow.append(hint);
   }
 
-  bar.replaceChildren(headerRow, placeRow, subRow);
+  bar.replaceChildren(headerRow, notice, placeRow, subRow);
 }
 
 function exposeHandle() {

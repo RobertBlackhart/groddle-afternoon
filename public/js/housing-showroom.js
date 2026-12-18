@@ -65,7 +65,10 @@ export const SHOWROOM_EXTRA_FURNITURE_CLASSES = Object.freeze([
 ]);
 
 export const SHOWROOM_TEXT = Object.freeze({
-  banner: 'Housing Showroom (Sandbox: nothing saves to your character or bags)',
+  banner: 'Housing Showroom',
+  // Austin's pick A for #1536 (2026-12-18): say plainly that nothing here is saved, in the Testers'
+  // Lab's words (js/tester-lab.js, the housing-showroom prototype: "Nothing saves to your character or bags").
+  notice: "Just for trying styles out: nothing you do here is saved, and nothing saves to your character or bags.",
   badge: 'Housing Showroom · your character and bags are untouched',
   collapse: 'Hide',
   expand: 'Show Showroom',
