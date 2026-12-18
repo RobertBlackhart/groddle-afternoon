@@ -26,7 +26,7 @@ import vm from 'node:vm';
 
 import { homeNightAmbient, homeNightGrid, homeNightInside, homeNightScope, insideHomeNight, outsideInk } from '../public/js/home-night.js?v=021180d8';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=925f1836';
-import { INTERIOR } from '../public/js/home-decor.js?v=280c397d';
+import { INTERIOR } from '../public/js/home-decor.js?v=a25a539c';
 import { TREEHOUSE, TREEHOUSE_GROUND_DECK, TREEHOUSE_GROUND_FOOT_DY, treehouseInside, treehouseNightInside, treehouseRoof } from '../public/js/treehouse.js?v=75e83d82';
 import { APARTMENT } from '../public/js/apartment.js?v=35d79a6a';
 

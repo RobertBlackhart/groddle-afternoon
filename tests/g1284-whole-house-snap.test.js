@@ -31,11 +31,11 @@ import { SITE_DIR } from '../tools/repos.mjs';
 import { fileURLToPath } from 'node:url';
 
 import { HOME_SHOT_COPY, homeShotBands, homeShotRows, homeShotScale, homeShotSize, homeShotState } from '../public/js/home-shot.js?v=05e1d7f1';
-import { renderHomeShot } from '../public/js/home-shot-render.js?v=1d9c687a';
+import { renderHomeShot } from '../public/js/home-shot-render.js?v=9ebb9f3e';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=925f1836';
-import { createHomeDecorState, INTERIOR } from '../public/js/home-decor.js?v=280c397d';
+import { createHomeDecorState, INTERIOR } from '../public/js/home-decor.js?v=a25a539c';
 import { HOME_STALE_DELAY_MS, RETRY_MS, staleRefreshDue } from '../public/js/profiles.js?v=de7bfb6f';
-import { snapSteps, SNAP_MAX_H, SNAP_MAX_W, WHOLE_SNAP } from '../public/js/snaps.js?v=8c271a74';
+import { snapSteps, SNAP_MAX_H, SNAP_MAX_W, WHOLE_SNAP } from '../public/js/snaps.js?v=a3731bb5';
 import { snapsFeature } from '../public/js/features/snaps-feature.js?fresh=g1284';
 import { profilesFeature } from '../public/js/features/profiles-feature.js?fresh=g1284';
 import { HAS_PHP, PHP } from './php.js';

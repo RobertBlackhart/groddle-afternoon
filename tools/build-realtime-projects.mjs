@@ -56,16 +56,16 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
-import { TOWER_JOBS, towerFloorClass } from '../public/js/home-tower.js?v=1c28a7cc';
-import { cultivationDef } from '../public/js/home-cultivation.js?v=a705f062';
-import { SOLO_DIVISOR, STREET_JOB_COOLDOWN_MS, WORK_UNIT_MS, jobDivisor, soloNeed } from '../public/js/street-jobs.js?v=3d017991';
+import { TOWER_JOBS, towerFloorClass } from '../public/js/home-tower.js?v=cc31aa2e';
+import { cultivationDef } from '../public/js/home-cultivation.js?v=2ac14844';
+import { SOLO_DIVISOR, STREET_JOB_COOLDOWN_MS, WORK_UNIT_MS, jobDivisor, soloNeed } from '../public/js/street-jobs.js?v=3090cdcf';
 import { exemptForEveryone, freeWays } from '../public/js/open-roads.js?v=6bee342a';
 import { routeGraph } from '../public/js/street-graph.js?v=ff2ae4b9';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=51ab10a6';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { hallUpgradeJobs } from '../public/js/group-hall-upgrades.js?v=2532d0ea';
 import { TOWER_RESTORES, TOWER_RESTORE_CLASSES, towerRestoreJob, towerRestoreUpgrade } from '../public/js/apartment-tower-restore.js?v=f0ef2589';
-import { UPKEEP_CLASSES, UPKEEP_IDS, UPKEEP_JOBS, upkeepJob, upkeepOffer } from '../public/js/upkeep.js?v=1cb293dc';
+import { UPKEEP_CLASSES, UPKEEP_IDS, UPKEEP_JOBS, upkeepJob, upkeepOffer } from '../public/js/upkeep.js?v=c66a910b';
 import { TREE_CLASSES, TREE_STREET, treeJob } from '../public/js/glitchmas-tree.js?v=0a6aa8f9';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -123,6 +123,7 @@ function classRow(def, divisor) {
     },
     pct: whole(def.performancePercent),
     cut: whole(def.performanceCutoff),
+    ...(whole(def.performanceMinPercent) ? { minPct: whole(def.performanceMinPercent) } : {}),
   };
 }
 

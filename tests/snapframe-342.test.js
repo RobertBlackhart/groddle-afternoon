@@ -30,18 +30,18 @@ import { join } from 'node:path';
 import {
   CROP_SHAPES, DARKROOM_UPGRADE, canCrop, clampCrop, cleanRecipe, cropFromShares, cropMin, cropShares, darkroomChange, darkroomFilters,
   darkroomState, growCrop, isWhole, mayUseFilter, moveCrop, resizeCrop, sameRecipe, shapeCrop, shapeOf, shapeRatio, wholeCrop,
-} from '../public/js/snap-darkroom.js?v=ae949e2f';
+} from '../public/js/snap-darkroom.js?v=cc3c2bed';
 import { FILTER_PACKS } from '../public/js/snap-filters.js?v=5723b041';
-import { SNAP_MIN_H, SNAP_MIN_W, isSnapUrl } from '../public/js/snaps.js?v=8c271a74';
+import { SNAP_MIN_H, SNAP_MIN_W, isSnapUrl } from '../public/js/snaps.js?v=a3731bb5';
 import {
   FIT_DEFAULT, FIT_ZOOM_MAX, SNAP_FRAME, SNAP_FRAME_CLASS, SNAP_FRAME_SIZES, SNAP_FRAME_SIZE_CREDITS, SNAP_FRAME_UPGRADES,
   cleanFit, coverScale, fitLayout, frameFit, panFit, snapFrameGeometry, snapFrameSize, zoomFit,
-} from '../public/js/snap-frame.js?v=79433c2f';
-import { FURNITURE_UPGRADES, listUpgrades, pieceLabel, upgradeVerb } from '../public/js/furniture-upgrades.js?v=86470187';
-import { furnitureSize, normalizeHomeDecorState, pieceArt } from '../public/js/home-decor.js?v=280c397d';
-import { snapsFeature } from '../public/js/features/snaps-feature.js?v=c6a373e2';
-import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=152ca0f0';
-import { snapFrameFeature, CLASS_SNAP_FRAME_TARGET } from '../public/js/features/snap-frame-feature.js?v=5722054a';
+} from '../public/js/snap-frame.js?v=c0ad0a82';
+import { FURNITURE_UPGRADES, listUpgrades, pieceLabel, upgradeVerb } from '../public/js/furniture-upgrades.js?v=24881530';
+import { furnitureSize, normalizeHomeDecorState, pieceArt } from '../public/js/home-decor.js?v=a25a539c';
+import { snapsFeature } from '../public/js/features/snaps-feature.js?v=2240999d';
+import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=5024ee43';
+import { snapFrameFeature, CLASS_SNAP_FRAME_TARGET } from '../public/js/features/snap-frame-feature.js?v=aa4fb5ee';
 import { imageSize } from '../tools/image-size.mjs';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

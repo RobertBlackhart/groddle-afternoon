@@ -47,8 +47,8 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=ca6e6a7f';
 import { textureFromUrl } from '../textures.js?v=df50f621';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
-import { projectApi } from './street-jobs-feature.js?v=dd66192f';
-import { fireworksUnder, viewport } from './spirit-loneliness-feature.js?v=dade3ca7';
+import { projectApi } from './street-jobs-feature.js?v=1fb700af';
+import { fireworksUnder, viewport } from './spirit-loneliness-feature.js?v=e075157d';
 import {
   ART_FIT_W,
   BULBS,

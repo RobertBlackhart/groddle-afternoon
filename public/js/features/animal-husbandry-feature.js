@@ -71,7 +71,7 @@ import { isItemSolid } from '../street-model.js?v=dd61bc83';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=7194f908';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=6fcd8355';
 import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=81cf01a3';
-import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=800875f5';
+import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=249c41e7';
 import { standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';
 import { strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import {
@@ -134,16 +134,16 @@ import {
   resetIncubation,
   stepHogtie,
   stickPlaceState,
-} from '../animal-husbandry.js?v=856f9099';
-import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=4af978c2';
-import { flightGroundFor } from '../street-ecology.js?v=b436ed74';
+} from '../animal-husbandry.js?v=684b15b5';
+import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=8d651bbe';
+import { flightGroundFor } from '../street-ecology.js?v=99912b2c';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=df50f621';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=809b5df1';
+import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=1a3c3fc3';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=51ebcf65';
+import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=df98b57a';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=74527b25';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';

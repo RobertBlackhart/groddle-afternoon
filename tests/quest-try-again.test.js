@@ -31,8 +31,8 @@ import {
   showWaitingOffer,
   startBlockedReason,
   tryAgainBlockedTip,
-} from '../public/js/features/quest-offers-feature.js?v=df236147';
-import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=69b87e0a';
+} from '../public/js/features/quest-offers-feature.js?v=b00c7a84';
+import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=da9b5f2a';
 import { PARTY_SPACES, PARTY_TEXT } from '../public/js/party-spaces.js?v=b3a31fcf';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');

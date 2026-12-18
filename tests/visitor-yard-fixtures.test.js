@@ -12,9 +12,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { STICK_PICKUP, YARD_FIXTURES, YARD_MACHINES_MAX, normalizeYardMachines, yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../public/js/yard-fixtures-mp.js?v=779efe3d';
-import { normalizeYardView } from '../public/js/yard-verbs-mp.js?v=3760da6b';
-import { MAGIC_STICKS, REMOTE_MACHINES } from '../public/js/animal-husbandry.js?v=856f9099';
-import { STICK_SCALE } from '../public/js/features/animal-husbandry-feature.js?v=6334c4ab';
+import { normalizeYardView } from '../public/js/yard-verbs-mp.js?v=e83c8b39';
+import { MAGIC_STICKS, REMOTE_MACHINES } from '../public/js/animal-husbandry.js?v=684b15b5';
+import { STICK_SCALE } from '../public/js/features/animal-husbandry-feature.js?v=46d7de59';
 import { GAME_DIR, HAS_SITE, SITE_DIR, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

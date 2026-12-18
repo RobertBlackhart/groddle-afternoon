@@ -317,11 +317,13 @@ export function snapFrameChoices(snaps, current = 0) {
     .map((s) => {
       const pub = s.public === true;
       const hidden = s.hidden === true;
+      const hideLocation = s.hideLocation === true || s.hide_location === true || s.hide_location === 1;
       return {
         id: Number(s.id),
         picture: String(s.small || s.url || ''),
         caption: String(s.caption || ''),
-        street: String(s.street || ''),
+        street: hideLocation ? '' : String(s.street || ''),
+        hideLocation,
         enabled: pub && !hidden,
         reason: hidden ? SNAP_FRAME_TEXT.hiddenChoice : pub ? '' : SNAP_FRAME_TEXT.makePublic,
         current: Number(s.id) === Number(current),

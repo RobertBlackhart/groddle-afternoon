@@ -16,16 +16,19 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
+  TESTER_LAB_ALL_WEIRD_ROOMS,
+  TESTER_LAB_OLD_GRODDLE_VAULT,
   TESTER_LAB_TSID,
   TESTER_LAB_WEIRD_ROOMS,
   WEIRD_ROOM_IGNORED_WALLS,
-} from '../public/js/tester-lab.js?v=8a9e54a2';
+} from '../public/js/tester-lab.js?v=5972344d';
+import { availableHubStreets, hasNoWayIn } from '../public/js/exploration.js?v=77831ddc';
 import {
   enterWeirdRoom,
   leaveTesterLab,
   returnFromWeirdRoom,
   testerLabFeature,
-} from '../public/js/features/tester-lab-feature.js?v=f31ede98';
+} from '../public/js/features/tester-lab-feature.js?v=dfdfd5ff';
 import { deadEndActive } from '../public/js/features/dead-ends-feature.js?v=b39c5239';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { barriersScreen, blockBarrierCrossing, worldToScreen } from '../public/js/street-model.js?v=dd61bc83';
@@ -163,11 +166,33 @@ describe('#1481 & #1482 Fix C: Accurate Weird Door copy (no unlinked/zero-inboun
     assert.match(unnnn.desc, /Jethimadh Tower/i);
     assert.match(unnnn.desc, /Stoot/i);
 
-    for (const rm of TESTER_LAB_WEIRD_ROOMS) {
+    for (const rm of TESTER_LAB_ALL_WEIRD_ROOMS) {
       assert.doesNotMatch(rm.desc, /unlinked|zero-inbound|zero public map|no signposts/i, `accurate copy for ${rm.name}`);
       assert.doesNotMatch(rm.desc, /[—–]/, `no em/en-dash in ${rm.name}`);
       assert.doesNotMatch(rm.name, /[—–]/, `no em/en-dash in title ${rm.name}`);
     }
+  });
+
+  it('#1501: Old Groddle Vault streets suppress EXIT arrows, stay out of Completist/Exploration counts, and never pollute the public Map', async () => {
+    testerLabFeature._reset();
+    const engine = makeEngine({ streetTsid: TESTER_LAB_TSID, tier: 4 });
+    const index = JSON.parse(readFileSync(join(root, 'public/assets/streets/index.json'), 'utf8')).streets;
+
+    assert.equal(TESTER_LAB_OLD_GRODDLE_VAULT.length, 16);
+    for (const rm of TESTER_LAB_OLD_GRODDLE_VAULT) {
+      assert.equal(hasNoWayIn(rm.tsid, index[rm.tsid]?.hubId), true, `${rm.tsid} stays marked no-way-in`);
+      assert.equal(await enterWeirdRoom(engine, rm.tsid), true);
+      assert.equal(testerLabFeature.deadEndRun(engine), 'weird-room', `deadEndRun suppresses EXIT in ${rm.tsid}`);
+      assert.equal(deadEndActive(engine), 'weird-room');
+      assert.equal(testerLabFeature.skipStreetVisit(rm.tsid, engine), true, `skipStreetVisit guards ${rm.tsid}`);
+      await returnFromWeirdRoom(engine);
+    }
+
+    assert.deepEqual(availableHubStreets('28', index), []);
+    assert.equal(availableHubStreets('27', index).includes('GM4103L52ID23'), false);
+
+    const gameSrc = readFileSync(join(root, 'public/game.js'), 'utf8');
+    assert.match(gameSrc, /if \(hasNoWayIn\(tsid, meta\.hubId\) \|\| features\.query\('skipStreetVisit', tsid, engine\)\) return \[\];/);
   });
 
   it('tester-lab-feature.js Weird Door modal copy avoids unlinked/zero-inbound claims and em/en dashes', () => {

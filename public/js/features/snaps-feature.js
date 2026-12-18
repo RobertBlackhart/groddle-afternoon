@@ -80,17 +80,17 @@ import { ITEM_CATALOG, countItem, ensureItem, itemIcon } from '../inventory.js?v
 import { STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=058d1dc0';
 import {
   CAMERA_CLASS, CAPTION_MAX, FORGET_RECHARGE_SEC, RECHARGE_BUFF, SNAP_COPY as T, SNAP_MAX_BYTES, SNAP_MAX_H, TRAVEL,
-  SNAPSHOTTERY, albumSnaps, base64Bytes, canSnap, cleanCaption, isSnapDownload, isSnapUrl, jpegBase64, savedActions, snapAuthor, snapDate, snapEmptyCopy, snapPlace,
+  SNAPSHOTTERY, albumSnaps, base64Bytes, canSnap, cleanCaption, isSnapDownload, isSnapUrl, jpegBase64, savedActions, snapAuthor, snapDate, snapEmptyCopy, snapLocationLabel, snapPlace,
   snapFileName, snapResolution, snapShareUrl, snapStanding, snapSteps, snapStreet, takePictureState, viewerActions, viewerStep, withCamera, WHOLE_SNAP,
-} from '../snaps.js?v=8c271a74';
+} from '../snaps.js?v=a3731bb5';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { VINTAGE_TEXT, applyBuzzedBlur, applyFilter, filterComponents, filtersFor, isSnapBuzzed } from '../snap-filters.js?v=5723b041';
 import {
   CROP_KEY_STEP, CROP_SHAPES, CROP_TEXT as CT, DARKROOM_TEXT as D,
   canCrop, cropFromShares, cropShares, darkroomChange, darkroomState, growCrop, isWhole, moveCrop, resizeCrop, shapeCrop, shapeOf, shapeRatio, wholeCrop,
-} from '../snap-darkroom.js?v=ae949e2f';
+} from '../snap-darkroom.js?v=cc3c2bed';
 import { HOME_SHOT_COPY, homeShotState } from '../home-shot.js?v=05e1d7f1';
-import { renderHomeLocation } from '../home-shot-render.js?v=1d9c687a';
+import { renderHomeLocation } from '../home-shot-render.js?v=9ebb9f3e';
 import { analyzeSnapSubjects } from '../snap-subjects.js?v=340cf408';
 
 export const SNAPS_FEATURE_ID = 'snaps';
@@ -131,7 +131,12 @@ const STYLE = `
 .snap-polaroid { box-sizing: border-box; max-height: 100%; max-height: min(100%, calc(100dvh - 2 * var(--sp-8) - var(--safe-t, 0px) - var(--safe-b, 0px))); overflow-y: auto; overscroll-behavior: contain; background: var(--surface-card); color: var(--text); border-radius: var(--radius-xs); padding: var(--sp-7) var(--sp-7) var(--sp-6); width: min(560px, 100%); box-shadow: 0 10px 30px color-mix(in srgb, var(--c-black) 45%, transparent); font: var(--fs-md)/var(--lh-normal) var(--font-system); text-align: center; }
 .snap-polaroid img { display: block; width: 100%; height: auto; background: var(--surface-dark); }
 .snap-polaroid > img { width: auto; max-width: 100%; max-height: 45vh; max-height: 45dvh; margin: 0 auto; object-fit: contain; }
-.snap-polaroid input { box-sizing: border-box; width: 100%; margin: var(--sp-5) 0 0; padding: 0.45rem 0.55rem; border: 0; border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--c-mauve-85); font: italic var(--fs-base)/var(--lh-snug) var(--font-ui); background: var(--surface-bright); color: var(--text); }
+.snap-polaroid input[type="text"] { box-sizing: border-box; width: 100%; margin: var(--sp-5) 0 0; padding: 0.45rem 0.55rem; border: 0; border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--c-mauve-85); font: italic var(--fs-base)/var(--lh-snug) var(--font-ui); background: var(--surface-bright); color: var(--text); }
+.snap-hide-location { display: flex; align-items: flex-start; gap: var(--sp-3); margin: var(--sp-4) 0 0; text-align: left; cursor: pointer; font: var(--fs-sm)/var(--lh-snug) var(--font-system); color: var(--text); }
+.snap-hide-location input[type="checkbox"] { width: auto; flex: none; margin: 0.15rem 0 0; padding: 0; box-shadow: none; accent-color: var(--accent); cursor: pointer; }
+.snap-hide-location-copy { display: flex; flex-direction: column; gap: 2px; }
+.snap-hide-location-copy strong { font-weight: 600; color: var(--text); }
+.snap-hide-location-copy small { font-size: var(--fs-xs); color: var(--text-subtle); }
 .snap-polaroid h2 { margin: 0 0 var(--sp-4); font: 700 var(--fs-xl)/var(--lh-tight) var(--font-ui); color: var(--c-violet-36); }
 .snap-polaroid p { margin: var(--sp-4) 0 0; white-space: pre-line; }
 .snap-row { display: flex; gap: var(--sp-7); align-items: center; justify-content: center; margin-top: var(--sp-6); flex-wrap: wrap; }
@@ -969,6 +974,17 @@ async function snapWhole(engine, s, ctx) {
   return true;
 }
 
+/** #1496: opt-in "Hide location" checkbox row for the Snap save card and Darkroom. */
+function hideLocationControl(dataAttr, checked = false) {
+  const row = el('label', { class: 'snap-hide-location' });
+  const input = el('input', { type: 'checkbox', [dataAttr]: '' });
+  input.checked = Boolean(checked);
+  const copy = el('span', { class: 'snap-hide-location-copy' });
+  copy.append(el('strong', {}, T.hideLocation), el('small', {}, T.hideLocationHelp));
+  row.append(input, copy);
+  return { row, input };
+}
+
 function openPolaroid(engine, s, picture, spot, ctx) {
   if (s.solo) {
     openDownload(engine, s, picture, ctx);
@@ -979,6 +995,7 @@ function openPolaroid(engine, s, picture, spot, ctx) {
   const card = el('div', { class: 'snap-polaroid', role: 'dialog', 'aria-label': 'Snap' });
   const img = el('img', { alt: '', src: picture.url, width: String(picture.w), height: String(picture.h) });
   const input = el('input', { type: 'text', maxlength: String(CAPTION_MAX), placeholder: T.caption, 'data-snap-caption': '', 'aria-label': 'Caption' });
+  const hideLoc = hideLocationControl('data-snap-hide-location', false);
   const row = el('div', { class: 'snap-row' });
   const save = el('button', { type: 'button', class: 'snap-save', 'data-snap-save': '' }, T.save);
   const discard = el('button', { type: 'button', class: 'snap-link', 'data-snap-discard': '' }, T.discard);
@@ -986,7 +1003,7 @@ function openPolaroid(engine, s, picture, spot, ctx) {
   row.append(save, discard);
   // I342: Crop and the filters (snapEditor), on the picture as taken.
   const editor = snapEditor(engine, s, picture, img);
-  card.append(editor.stage, editor.el, input, row, msg);
+  card.append(editor.stage, editor.el, input, hideLoc.row, row, msg);
   shade.append(card);
   root().append(shade);
   s.dialog = { el: shade, stage: 'open' };
@@ -1001,6 +1018,7 @@ function openPolaroid(engine, s, picture, spot, ctx) {
     save.disabled = true;
     discard.disabled = true;
     input.disabled = true;
+    hideLoc.input.disabled = true;
     msg.textContent = T.saving;
     editor.disable(true);
     try {
@@ -1014,7 +1032,8 @@ function openPolaroid(engine, s, picture, spot, ctx) {
       // I342: the recipe always (a Snap the Darkroom can redo), and the picture as taken when the kept one differs.
       const darkroom = { edit: recipe, ...(recipe.c || recipe.f ? { original: picture.b64 } : {}) };
       // G1284: a whole-home Snap says so, and the site checks it against its larger limits.
-      const out = await s.account.saveSnap({ image: kept.b64, caption: cleanCaption(input.value), street: spot.street, x: spot.x, y: spot.y, ...(spot.place ? { place: spot.place } : {}), ...((kept.limits || picture.limits) === WHOLE_SNAP ? { whole: true } : {}), ...(spot.meteor ? { meteor: true } : {}), ...darkroom });
+      // #1496: opt-in "Hide location" masks public location outputs to "Somewhere in Ur".
+      const out = await s.account.saveSnap({ image: kept.b64, caption: cleanCaption(input.value), street: spot.street, x: spot.x, y: spot.y, ...(spot.place ? { place: spot.place } : {}), ...(hideLoc.input.checked ? { hideLocation: true } : {}), ...((kept.limits || picture.limits) === WHOLE_SNAP ? { whole: true } : {}), ...(spot.meteor ? { meteor: true } : {}), ...darkroom });
       setAlbum(s, out);
       s.size = `${kept.w || shown.w}x${kept.h || shown.h}`;
       note(engine, s, `saved:${out?.snap?.id || ''}`);
@@ -1194,10 +1213,11 @@ async function copyLink(snap, msg) {
 /* Menu, Snaps                                                          */
 /* ------------------------------------------------------------------ */
 
-function placeText(tsid, place = '') {
-  const meta = streetMeta(tsid);
-  // A private place the site named when it was taken (the birthday party: "Flask's birthday party").
-  return meta ? `${meta.label}${meta.hubName ? `, ${meta.hubName}` : ''}` : String(place || '');
+function placeText(snapOrTsid, place = '') {
+  if (snapOrTsid && typeof snapOrTsid === 'object') {
+    return snapLocationLabel(snapOrTsid, streetMeta(snapOrTsid.street));
+  }
+  return snapLocationLabel({ street: snapOrTsid, place }, streetMeta(snapOrTsid));
 }
 
 function openAlbum(engine, s) {
@@ -1243,7 +1263,7 @@ function openAlbum(engine, s) {
     const grid = el('div', { class: 'snap-grid' });
     a.snaps.forEach((snap, index) => {
       const c = el('div', { class: 'snap-card', 'data-snap-id': String(snap.id) });
-      const open = el('button', { type: 'button', class: 'snap-card-open', 'data-snap-open': String(snap.id), 'aria-label': `${T.view}: ${snap.caption || placeText(snap.street, snap.place) || T.viewer}` });
+      const open = el('button', { type: 'button', class: 'snap-card-open', 'data-snap-open': String(snap.id), 'aria-label': `${T.view}: ${snap.caption || placeText(snap) || T.viewer}` });
       // Its own width and height: the card takes the Snap's shape before the picture loads.
       const size = snap.width > 0 && snap.height > 0 ? { width: String(snap.width), height: String(snap.height) } : {};
       open.append(el('img', { alt: '', src: isSnapUrl(snap.small) ? snap.small : snap.url, loading: 'lazy', decoding: 'async', ...size }));
@@ -1253,7 +1273,7 @@ function openAlbum(engine, s) {
       else if (standing.kind === 'public') open.append(el('span', { class: 'snap-card-badge', 'data-snap-public': '' }, standing.badge));
       open.addEventListener('click', () => openViewer(engine, s, index, open));
       c.append(open);
-      const where = placeText(snap.street, snap.place);
+      const where = placeText(snap);
       if (where) c.append(el('b', {}, where));
       if (snap.caption) c.append(el('i', {}, snap.caption));
       // I342: the Darkroom, for a Snap it may open on (never one moderators hid).
@@ -1365,7 +1385,7 @@ function openViewer(engine, s, index = 0, returnTo = null) {
     img.alt = snap.caption || '';
     caption.textContent = snap.caption || '';
     caption.hidden = !snap.caption;
-    meta.textContent = [placeText(snap.street, snap.place), snapDate(snap.at), T.position(v.index + 1, list().length)].filter(Boolean).join(' · ');
+    meta.textContent = [placeText(snap), snapDate(snap.at), T.position(v.index + 1, list().length)].filter(Boolean).join(' · ');
     state.textContent = snapStanding(snap).note;
     prev.disabled = viewerStep(list().length, v.index, -1) < 0;
     next.disabled = viewerStep(list().length, v.index, 1) < 0;
@@ -1551,12 +1571,13 @@ function openDarkroom(engine, s, id, returnTo = null) {
   const input = el('input', { type: 'text', maxlength: String(CAPTION_MAX), placeholder: T.caption, 'data-snap-darkroom-caption': '' });
   input.value = snap.caption || '';
   label.append(input);
+  const hideLoc = hideLocationControl('data-snap-darkroom-hide-location', Boolean(snap.hideLocation));
   const row = el('div', { class: 'snap-row' });
   const save = el('button', { type: 'button', class: 'snap-save', 'data-snap-darkroom-save': '', disabled: true }, D.save);
   const cancel = el('button', { type: 'button', class: 'snap-link', 'data-snap-darkroom-cancel': '' }, D.cancel);
   const msg = el('p', { role: 'status', 'aria-live': 'polite', 'data-snap-darkroom-msg': '' });
   row.append(save, cancel);
-  card.append(title, mode, body, label, row, msg);
+  card.append(title, mode, body, label, hideLoc.row, row, msg);
   shade.append(card);
   document.body.append(shade);
   const d = { el: shade, id: snap.id, mode: st.mode, editor: null, busy: false, returnTo };
@@ -1580,7 +1601,15 @@ function openDarkroom(engine, s, id, returnTo = null) {
 
   const doSave = async () => {
     if (s.darkroom !== d || d.busy || !d.editor) return;
-    const change = darkroomChange({ caption: cleanCaption(input.value), was: snap.caption || '', recipe: d.editor.recipe(), wasRecipe: st.recipe, mode: st.mode });
+    const change = darkroomChange({
+      caption: cleanCaption(input.value),
+      was: snap.caption || '',
+      recipe: d.editor.recipe(),
+      wasRecipe: st.recipe,
+      mode: st.mode,
+      hideLocation: Boolean(hideLoc.input.checked),
+      wasHideLocation: Boolean(snap.hideLocation),
+    });
     if (!change) {
       msg.textContent = D.nothing;
       return;
@@ -1589,12 +1618,16 @@ function openDarkroom(engine, s, id, returnTo = null) {
     save.disabled = true;
     cancel.disabled = true;
     input.disabled = true;
+    hideLoc.input.disabled = true;
     d.editor.disable(true);
     msg.textContent = D.saving;
     engine.setData?.('snapDarkroom', 'saving');
     try {
       await new Promise((r) => setTimeout(r, 0));
-      const out = { ...('caption' in change ? { caption: change.caption } : {}) };
+      const out = {
+        ...('caption' in change ? { caption: change.caption } : {}),
+        ...('hideLocation' in change ? { hideLocation: change.hideLocation } : {}),
+      };
       if (change.recipe) {
         const kept = d.editor.picture();
         if (!kept?.b64) throw Object.assign(new Error('the filtered picture is too large'), { code: 'too_large' });
@@ -1614,6 +1647,7 @@ function openDarkroom(engine, s, id, returnTo = null) {
       save.disabled = false;
       cancel.disabled = false;
       input.disabled = false;
+      hideLoc.input.disabled = false;
       d.editor.disable(false);
       msg.textContent = err?.message || T.failed;
       engine.setData?.('snapDarkroom', `error:${err?.code || ''}`);
@@ -1721,11 +1755,16 @@ function openTravel(engine, s) {
     const snap = out?.snap;
     if (!snap || !isSnapUrl(snap.url)) return; // nothing: the timeout says wonky
     t.snap = snap;
-    const meta = streetMeta(snap.street);
+    const hideLoc = snap.hideLocation === true || snap.hide_location === true || snap.hide_location === 1;
+    const meta = hideLoc ? null : streetMeta(snap.street);
     const p = snapPlace(meta);
-    place.replaceChildren(document.createTextNode(p.label), el('small', {}, `in ${p.hub}`));
+    if (hideLoc) {
+      place.replaceChildren(document.createTextNode(T.hiddenLocation));
+    } else {
+      place.replaceChildren(document.createTextNode(p.label), el('small', {}, `in ${p.hub}`));
+    }
     author.textContent = snapAuthor(snap.owner);
-    if (meta && Number.isFinite(Number(snap.x)) && Number.isFinite(Number(snap.y))) {
+    if (!hideLoc && meta && Number.isFinite(Number(snap.x)) && Number.isFinite(Number(snap.y))) {
       t.target = { tsid: resolveIndexTsid(snap.street), x: Number(snap.x), y: Number(snap.y), label: p.label };
       go.disabled = false;
     }

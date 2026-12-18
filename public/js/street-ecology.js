@@ -640,7 +640,7 @@ function gardenBedsField(tsid) {
  * builder all ask with this.
  */
 export function gardenPlacementRequest(population) {
-  const count = population?.gardens || 0;
+  const count = Number.isFinite(population?.gardenSlots) ? population.gardenSlots : (population?.gardens || 0);
   const fixed = (population?.gardenBeds || []).slice(0, count)
     .map((b) => ({ x: b.x, y: b.y, w: gardenBedWidth(b), h: PLACEMENT_HEIGHTS.gardens }));
   return { key: 'gardens', count, clearance: 165, ...(fixed.length ? { fixed } : {}) };
@@ -990,7 +990,8 @@ export function populationForStreet(tsid, entry, { starter = false } = {}) {
       ];
       starterRockSpots = STARTER_ROCK_SPOTS[tsid] || null;
     }
-    gardens = Math.max(2, gardens);
+    // #1500: keep only the single 4x2 starter crop bed on Hechey Track; herb beds live only on the 3 Herb Gardens streets.
+    gardens = Math.max(1, gardens);
     vendor = true;
     shrine = true;
   }
@@ -1017,6 +1018,9 @@ export function populationForStreet(tsid, entry, { starter = false } = {}) {
     treeClasses,
     rockClasses,
     gardens,
+    // #1500: Hechey Track dropped its starter herb bed (gardens: 1), but keeps its second planner slot
+    // empty so nothing planned after it on the street moves (as apples, musicblocks, quoinSlots).
+    ...(starter ? { gardenSlots: Math.max(2, gardens) } : {}),
     ...(gardenBoxes ? { gardenBoxes } : {}),
     // A Group Hall laid from a template: its Community Garden's bed where the template keeps room for it.
     ...(gardens && !starter ? (Array.isArray(entry?.gardenBeds) && entry.gardenBeds.length ? { gardenBeds: entry.gardenBeds } : gardenBedsField(tsid)) : {}),

@@ -38,7 +38,7 @@
  * #projects-ahead-list, cards [data-project] with [data-step].
  */
 
-import { PROJECTS_TEXT as T, shareLine, statusLine } from '../projects-tracker.js?v=0bc91fcd';
+import { PROJECTS_TEXT as T, shareLine, statusLine } from '../projects-tracker.js?v=3cca81e6';
 import { featuredTag } from './featured-project.js?v=ede6679c';
 import { markOff } from './why-off.js?v=98613a13';
 

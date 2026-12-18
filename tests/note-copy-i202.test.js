@@ -19,7 +19,7 @@ import { bindToolInventory, createToolConditionState } from '../public/js/tools.
 import { PACK_CAPACITY, roomFor } from '../public/js/pack-slots.js?v=47306c63';
 import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=456b69a6';
 import * as furniture from '../public/js/street-furniture.js?v=9cba582c';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=945b92cb';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=dc99aaf7';
 
 const { NOTE_TEXT, editNote, noteView, noteWriteVerb } = furniture;
 const ADA = { lastEditor: 'player:7', authorName: 'Ada' };

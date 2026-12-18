@@ -110,7 +110,7 @@ import { XP_FOR_LEVEL, currantRewardForLevel } from '../public/js/progression.js
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=97e742bd';
 import { SPINDLE_TOOLS } from '../public/js/making.js?v=de9968bf';
 import { MACHINE_IDS } from '../public/js/machines.js?v=a0bc2a01';
-import { GARDEN_SKILL_PACKAGES, SEED_CATALOG } from '../public/js/garden.js?v=7081c7ac';
+import { GARDEN_SKILL_PACKAGES, SEED_CATALOG } from '../public/js/garden.js?v=1f3b86bf';
 import { SKILL_PACKAGES } from '../public/js/skill-packages-data.js?v=cb4e9ab3';
 import { creditedMultiplayerQuests } from '../public/js/quests-mp.js?v=e697cec3';
 import { FURNITURE_STARTER_KIT } from '../public/js/homes-catalog.js?v=4c14cf75';
@@ -128,7 +128,7 @@ import { HOG_HAUL_QUEST_ID } from '../public/js/hog-haul.js?v=50d2e072';
 import { ILMENSKIE_QUEST_ID } from '../public/js/ilmenskie-quest.js?v=e7220e60';
 // G979: Buy a Bag starts with the first skill learned, without its prerequisites (learn_first_skill.js 74-76).
 import { FIRST_SKILL_QUEST_ID } from '../public/js/quest-offers.js?v=cb0088be';
-import { CAMERA_OFFER } from '../public/js/snaps.js?v=8c271a74';
+import { CAMERA_OFFER } from '../public/js/snaps.js?v=a3731bb5';
 import { GIFT_BOX_OFFER } from '../public/js/gifts.js?v=fd29cfae';
 // #670: the classes a player keeps their own on shared ground (a note, a Still), which the site's house-floor move reads.
 // #927: the trades street scripts make with the player (Unnu Slight's dragon).

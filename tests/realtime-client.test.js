@@ -33,10 +33,10 @@ import {
   socketUrl,
 } from '../public/js/realtime-client.js?v=46492a8c';
 import { createMinnAccount } from '../public/js/minn-account.js?v=d4646b1d';
-import { emoteCommand, lookOf, poseOf, realtimeFeature, sharedStreet, statusText } from '../public/js/features/realtime-feature.js?v=c810268a';
-import { FEATURES } from '../public/js/features/index.js?v=cfd4d7a7';
+import { emoteCommand, lookOf, poseOf, realtimeFeature, sharedStreet, statusText } from '../public/js/features/realtime-feature.js?v=289680cc';
+import { FEATURES } from '../public/js/features/index.js?v=eb605623';
 import { mergeTowerRestores, setTowerProjects, towerProjectOn, towerProjectsOn } from '../public/js/apartment-tower-restore.js?v=f0ef2589';
-import { mergeUpkeep, setUpkeepRunning, upkeepRunning } from '../public/js/upkeep.js?v=1cb293dc';
+import { mergeUpkeep, setUpkeepRunning, upkeepRunning } from '../public/js/upkeep.js?v=c66a910b';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

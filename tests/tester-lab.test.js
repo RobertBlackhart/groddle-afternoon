@@ -25,6 +25,7 @@ import {
   TESTER_LAB_LABEL,
   TESTER_LAB_MIN_POINTS,
   TESTER_LAB_MP_STREET,
+  TESTER_LAB_OLD_GRODDLE_VAULT,
   TESTER_LAB_PROTOTYPES,
   TESTER_LAB_REBOOT_LINE,
   TESTER_LAB_TEXT,
@@ -34,6 +35,7 @@ import {
   TESTER_TIERS,
   isTesterLabTsid,
   isWeirdRoomTsid,
+  weirdRoomByTsid,
   labWallJumpStep,
   normalizeTesterLabState,
   testerLabAllowed,
@@ -46,7 +48,7 @@ import {
   testerLabTierInfo,
   testerLabUnlockedTier,
   testerTierForPoints,
-} from '../public/js/tester-lab.js?v=8a9e54a2';
+} from '../public/js/tester-lab.js?v=5972344d';
 import {
   claimKeepsake,
   enterWeirdRoom,
@@ -55,7 +57,7 @@ import {
   testerLabFeature,
   toggleWallJumpLab,
   unlockEligibleStyles,
-} from '../public/js/features/tester-lab-feature.js?v=f31ede98';
+} from '../public/js/features/tester-lab-feature.js?v=dfdfd5ff';
 import { INTERROGATION_FLOOR_Y } from '../public/js/interrogation-room.js?v=f621c3b9';
 import {
   FURNITURE_UPGRADES,
@@ -63,7 +65,7 @@ import {
   applyUpgrade,
   cleanUpgradeId,
   listUpgrades,
-} from '../public/js/furniture-upgrades.js?v=86470187';
+} from '../public/js/furniture-upgrades.js?v=24881530';
 import { FURNITURE_UPGRADE_COUNTS } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 import {
   createHomeDecorState,
@@ -71,15 +73,15 @@ import {
   normalizeHomeDecorState,
   setHomeFrameStyle,
   setHomeTexture,
-} from '../public/js/home-decor.js?v=280c397d';
+} from '../public/js/home-decor.js?v=a25a539c';
 import { pieceUrl, roomPieces } from '../public/js/home-wallpaper.js?v=925f1836';
 import { labQuarterHouseAllowed, labQuarterHouseChoices, shownHouse } from '../public/js/home-house.js?v=62a06dcb';
 import { createHomeState, normalizeLotHouse, setHomeLotHouse } from '../public/js/homes.js?v=2b1db9f5';
-import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView } from '../public/js/staff-plaque.js?v=f7a5db4a';
-import { codeAllowed } from '../public/js/code-mode.js?v=6297314d';
-import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=2f9eadba';
+import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView } from '../public/js/staff-plaque.js?v=2fa7ac07';
+import { codeAllowed } from '../public/js/code-mode.js?v=fb6971ef';
+import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=87e6bba0';
 import { bootDataFrom } from '../public/js/online-boot.js?v=75b35bd7';
-import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=50589472';
+import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=301f6796';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 import { joinableStreet } from '../public/js/shared-street.js?v=fa289168';
 
@@ -535,6 +537,47 @@ describe('Per-Tier Keepsakes (T1-T4), Pocket Toys, Weird Door (T4), Radio Lock &
     assert.equal(await returnFromWeirdRoom(e4), true);
     assert.equal(e4.streetTsid, TESTER_LAB_TSID);
     assert.deepEqual(entered, ['GNV1T7PCUM53T25', TESTER_LAB_TSID]);
+  });
+
+  it('#1501: Weird Door Old Groddle Vault lists Curlingwood, all 15 Hub 28 streets, and Old Main Street (T4+ gated, all JSONs shipped)', async () => {
+    testerLabFeature._reset();
+    assert.equal(TESTER_LAB_OLD_GRODDLE_VAULT.length, 16);
+    assert.equal(TESTER_LAB_OLD_GRODDLE_VAULT[0].tsid, 'GLI12K8HL87171B');
+    assert.equal(TESTER_LAB_OLD_GRODDLE_VAULT[0].name, 'Curlingwood');
+    assert.ok(TESTER_LAB_OLD_GRODDLE_VAULT.some((r) => r.tsid === 'GM4103L52ID23' && r.name === 'Old Main Street'));
+    const idx = JSON.parse(readFileSync(join(root, 'public/assets/streets/index.json'), 'utf8')).streets;
+    const hub28Tsids = Object.entries(idx).filter(([, v]) => String(v.hubId) === '28').map(([k]) => k).sort();
+    const vaultHub28 = TESTER_LAB_OLD_GRODDLE_VAULT.filter((r) => r.tsid !== 'GM4103L52ID23').map((r) => r.tsid).sort();
+    assert.deepEqual(vaultHub28, hub28Tsids, 'covers every archived Hub 28 Old Groddle Forest street');
+    for (const rm of TESTER_LAB_OLD_GRODDLE_VAULT) {
+      assert.equal(isWeirdRoomTsid(rm.tsid), true);
+      assert.equal(weirdRoomByTsid(rm.tsid)?.name, rm.name);
+      assert.ok(existsSync(join(root, 'public/assets/streets', `${rm.tsid}.json`)), `vault street JSON exists: ${rm.tsid}`);
+    }
+    const mkEngine = (tier) => ({
+      mode: 'solo',
+      streetTsid: TESTER_LAB_TSID,
+      param: (k) => (k === 'qa' ? 'testerlab' : k === 'labtier' ? String(tier) : null),
+      toast() {},
+      setData() {},
+      save() {},
+      async enter(tsid) {
+        this.streetTsid = tsid;
+        return true;
+      },
+    });
+    assert.equal(await enterWeirdRoom(mkEngine(3), 'GLI12K8HL87171B'), false, 'gated below Tier 4');
+    const e4 = mkEngine(4);
+    assert.equal(await enterWeirdRoom(e4, 'GLI12K8HL87171B'), true);
+    assert.equal(e4.streetTsid, 'GLI12K8HL87171B');
+    assert.equal(testerLabFeature.skipStreetVisit('GLI12K8HL87171B', e4), true);
+    assert.equal(await returnFromWeirdRoom(e4), true);
+    assert.equal(e4.streetTsid, TESTER_LAB_TSID);
+    assert.equal(await enterWeirdRoom(e4, 'GM4103L52ID23'), true);
+    assert.equal(e4.streetTsid, 'GM4103L52ID23');
+    assert.equal(testerLabFeature.skipStreetVisit('GM4103L52ID23', e4), true);
+    assert.equal(await returnFromWeirdRoom(e4), true);
+    assert.equal(e4.streetTsid, TESTER_LAB_TSID);
   });
 
   it('Tier 5 unlocks Lab Radio Lock and Off The Wall Jump inside The Testers Lab', () => {

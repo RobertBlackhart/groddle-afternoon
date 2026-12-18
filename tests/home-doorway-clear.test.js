@@ -17,7 +17,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=4c14cf75';
-import { createCultivationState, homeStreetLayout } from '../public/js/home-cultivation.js?v=a705f062';
+import { createCultivationState, homeStreetLayout } from '../public/js/home-cultivation.js?v=2ac14844';
 import { EXTERIOR_STYLES, streetLook } from '../public/js/home-styles.js?v=c103372c';
 import { NEIGHBOURS, neighbourLayout } from '../public/js/neighbours.js?v=13f35acd';
 import { SCENE_STYLES, propPlan } from '../public/js/features/neighbour-scene.js?v=fce88057';
@@ -31,7 +31,7 @@ import {
   streetNearSkip,
   streetTrimSpots,
   towerDoorway,
-} from '../public/js/features/homes-feature.js?v=152ca0f0';
+} from '../public/js/features/homes-feature.js?v=5024ee43';
 
 const read = (rel) => readFileSync(join(import.meta.dirname, '..', 'public', 'js', rel), 'utf8');
 const maxLeft = HOME_LIMITS.MAX_FRONTYARD_LEFT_SEGMENTS - HOME_LIMITS.START_FRONTYARD_LEFT_SEGMENTS;

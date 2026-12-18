@@ -26,21 +26,21 @@ import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';
 import { sceneAnim } from '../deco-anim.js?v=b19c4aeb';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=86470187';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=24881530';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=dde1398c';
 import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
 import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
 import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
-import { ownStaffPlaque } from '../staff-plaque.js?v=f7a5db4a';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=f61fdd32';
-import { finderFlagOn, setFinderFlag } from '../finder.js?v=ab63be01';
-import { openFindMode } from './finder-feature.js?v=9315d327';
-import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=8256f73e';
+import { ownStaffPlaque } from '../staff-plaque.js?v=2fa7ac07';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=9da5d0ba';
+import { finderFlagOn, setFinderFlag } from '../finder.js?v=17d2e071';
+import { openFindMode } from './finder-feature.js?v=4441dacf';
+import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=4cbf3495';
 import { hallStreetJob } from '../group-hall-street.js?v=bcce5360';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=36b25506';
-import { libraryJob } from '../group-hall-library.js?v=c1e4367f';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=6f3de198';
+import { libraryJob } from '../group-hall-library.js?v=b5d5bfbf';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=987e12c3';
 import {
   TESTER_LAB_ARRIVE_SCREEN,
@@ -59,6 +59,7 @@ import {
   TESTER_LAB_LOW_GRAVITY_MS,
   TESTER_LAB_LOW_GRAVITY_PHYSICS,
   TESTER_LAB_MP_STREET,
+  TESTER_LAB_OLD_GRODDLE_VAULT,
   TESTER_LAB_PROTOTYPES,
   TESTER_LAB_RADIO_SPOT,
   TESTER_LAB_REBOOT_LINE,
@@ -79,7 +80,8 @@ import {
   testerLabTier,
   testerLabTierInfo,
   testerLabUnlockedTier,
-} from '../tester-lab.js?v=8a9e54a2';
+  weirdRoomByTsid,
+} from '../tester-lab.js?v=5972344d';
 
 export const TESTER_LAB_FEATURE_ID = 'tester-lab';
 const HOLD = 'tester_lab';
@@ -275,6 +277,7 @@ const STYLE = `
 .tlab-progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--c-blue-70), var(--c-gold-90)); transition: width 0.25s ease; }
 
 .tlab-card-list { display: flex; flex-direction: column; gap: 10px; }
+.tlab-vault-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 9px; }
 .tlab-card {
   display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 12px;
   background: var(--c-navy-26); border: 1px solid color-mix(in srgb, var(--c-blue-75) 18%, transparent);
@@ -449,7 +452,7 @@ function renderHud(engine, now = Date.now()) {
   setHiddenIfChanged(hud.bar, !showBar);
   if (!showBar) return;
   if (insideWeird) {
-    const rm = TESTER_LAB_WEIRD_ROOMS.find((r) => r.tsid === engine?.streetTsid);
+    const rm = weirdRoomByTsid(engine?.streetTsid);
     setTextIfChanged(hud.title, rm ? `Weird Door · ${rm.name}` : 'Weird Door');
     setHiddenIfChanged(hud.tierBadge, true);
     setHiddenIfChanged(hud.gravBadge, true);
@@ -772,11 +775,29 @@ export function openTeleporterModal(engine) {
     ]),
   ]));
 
+  const vaultCards = TESTER_LAB_OLD_GRODDLE_VAULT.map((rm) => el('div', { class: 'tlab-card is-weird', 'data-weird-room': rm.tsid, 'data-weird-vault': rm.tsid }, [
+    el('div', { class: 'tlab-card-row' }, [
+      el('h3', { text: rm.name }),
+      el('span', { class: `tlab-tag ${weirdUnlocked ? 'is-purple' : 'is-locked'}`, text: weirdUnlocked ? rm.region : 'Tier 4 (500+ pts)' }),
+    ]),
+    el('p', { text: rm.desc }),
+    el('div', { class: 'tlab-actions' }, [
+      el('button', {
+        type: 'button',
+        class: `tlab-btn${weirdUnlocked ? ' primary' : ''}`,
+        disabled: !weirdUnlocked,
+        'data-tlab-weird-go': rm.tsid,
+        text: weirdUnlocked ? `Step into ${rm.name}` : 'Locked (500+ pts)',
+        onclick: () => enterWeirdRoom(engine, rm.tsid),
+      }),
+    ]),
+  ]));
+
   openDialog('teleporter', engine, {
     title: 'Prototype Teleporter & Weird Door',
     icon: 'assets/decos/groddle/Teleporter_Base.webp',
   }, [
-    el('p', { class: 'tlab-lead', text: 'Jump into unreleased experiments or, at Tier 4 (Chief Debugger), step through the Weird Door into four secret and unusual corners of Ur.' }),
+    el('p', { class: 'tlab-lead', text: 'Jump into unreleased experiments or, at Tier 4 (Chief Debugger), step through the Weird Door into secret rooms and the Old Groddle Vault.' }),
     el('section', { class: 'tlab-group' }, [
       el('div', { class: 'tlab-group-head' }, [
         el('h4', { text: 'Experimental Playgrounds' }),
@@ -797,6 +818,13 @@ export function openTeleporterModal(engine) {
         el('small', { text: 'Hidden, quest-only, and unusual rooms preserved from Glitch. Use Return to Lab to come right back.' }),
       ]),
       el('div', { class: 'tlab-card-list' }, weirdCards),
+    ]),
+    el('section', { class: 'tlab-group', 'data-tlab-vault-section': '1' }, [
+      el('div', { class: 'tlab-group-head' }, [
+        el('h4', { text: 'Weird Door · Old Groddle Vault (Tier 4 · 500+ pts)' }),
+        el('small', { text: 'Fifteen retired Old Groddle Forest streets and Old Main Street, preserved for exploration. Visits stay off the Map and Completist counts; use Return to Lab anytime.' }),
+      ]),
+      el('div', { class: 'tlab-vault-grid' }, vaultCards),
     ]),
   ]);
   note(engine, 'modal:teleporter');
@@ -2561,6 +2589,13 @@ export const testerLabFeature = {
   deadEndRun(engine) {
     if (here(engine)) return 'tester-lab';
     if (inWeirdRoom(engine)) return 'weird-room';
+    return null;
+  },
+
+  /** #1501: Weird Door visits (including the Old Groddle Vault) and the Lab never count toward Exploration or Completist badges. */
+  skipStreetVisit(tsid, engine) {
+    if (here(engine) || inWeirdRoom(engine)) return true;
+    if (isTesterLabTsid(tsid)) return true;
     return null;
   },
 

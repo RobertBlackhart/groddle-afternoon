@@ -20,10 +20,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=058d1dc0';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=dd61bc83';
-import { ESTIMATED_ANIMAL_GROUPS, estimatedAnimalRequests, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=b436ed74';
+import { ESTIMATED_ANIMAL_GROUPS, estimatedAnimalRequests, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=99912b2c';
 import { crabPlacementGroups } from '../public/js/crabs.js?v=a4ee07c6';
 import { fireDragonPlacementGroups } from '../public/js/fire-dragon.js?v=b7f3d751';
-import { BATTERFLY_GROUP } from '../public/js/features/animal-husbandry-feature.js?v=6334c4ab';
+import { BATTERFLY_GROUP } from '../public/js/features/animal-husbandry-feature.js?v=46d7de59';
 import { creatureRequests, placementRequests, plannedStreet, setCreatureEcology, streetEcology } from '../tools/build-realtime-objects.mjs';
 import { placementRequests as quoinRequests } from '../tools/build-realtime-quoins.mjs';
 

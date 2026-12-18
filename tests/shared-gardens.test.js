@@ -10,11 +10,11 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import { SEED_CATALOG, createGarden, harvestPlot, plantPlot, tickGarden, waterAllPlots, waterPlot } from '../public/js/garden.js?v=7081c7ac';
-import { GARDEN_LOCK_MS, HALL_GARDEN_STREETS, LOCK_LINE, SHARED_GARDEN_STREETS, applyPlot, isSharedGardenStreet, localPlot, lockedFor, parsePlotId, plotId, rollPasses } from '../public/js/shared-gardens.js?v=2b731af5';
-import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=40332e58';
-import { FEATURES } from '../public/js/features/index.js?v=cfd4d7a7';
-import { mgDetails, potionPlotCount, potionTooTired } from '../public/js/master-garden.js?v=abc8a1e7';
+import { SEED_CATALOG, createGarden, harvestPlot, plantPlot, tickGarden, waterAllPlots, waterPlot } from '../public/js/garden.js?v=1f3b86bf';
+import { GARDEN_LOCK_MS, HALL_GARDEN_STREETS, LOCK_LINE, SHARED_GARDEN_STREETS, applyPlot, isSharedGardenStreet, localPlot, lockedFor, parsePlotId, plotId, rollPasses } from '../public/js/shared-gardens.js?v=a2d6ca53';
+import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=591bb9b4';
+import { FEATURES } from '../public/js/features/index.js?v=eb605623';
+import { mgDetails, potionPlotCount, potionTooTired } from '../public/js/master-garden.js?v=2b671a70';
 // A fresh pick's save waits for the server's receipt (GRANT_SAVE_DELAY_MS): the tests wait it out.
 const settle = () => new Promise((res) => setTimeout(res, 2700));
 import { HAS_SITE, SITE_DIR, serverPath, sitePath, skipWithoutServer } from '../tools/repos.mjs';
@@ -77,9 +77,9 @@ describe('the server\'s data and growth agree with the game', { skip: skipWithou
     // G940: every Garden the other streets' location files name, the snapped ones measured (Community
     // Gardens 10 beds and 62 plots, Middle Arbor 8 and 63, Mmumawwa Wala 4 and 27, Egret Taun Towers
     // Basement 3 and 36), the two read off Tiny Speck's street pictures (G1085: Kipacre Greens 7 and 49,
-    // Veldt Balm 6 and 48), Hechey Track's own two (14).
-    assert.equal(Object.values(data.streets).flat().length, 60, '60 beds');
-    assert.equal(plots, 416, '416 plots');
+    // Veldt Balm 6 and 48), Hechey Track's single starter crop bed (8 plots; herb bed removed #1500).
+    assert.equal(Object.values(data.streets).flat().length, 59, '59 beds');
+    assert.equal(plots, 410, '410 plots');
     for (const [id, s] of Object.entries(SEED_CATALOG)) {
       // Pumpkin Seeds fit both beds (seed_pumpkin.js seed and herb_seed), so the server takes them as 'any'.
       const bed = id === 'seed_pumpkin' ? 'any' : s.gardenType === 'herb' ? 'herb' : 'default';
@@ -233,8 +233,8 @@ describe('the feature', () => {
   });
 
   it('Austin 2026-11-25: the shared bed\'s Water all row costs the plots it will send, not one plot\'s 2', async (t) => {
-    const { getVerbsFor } = await import('../public/content.js?v=b97df71a');
-    const { gardenActionProfile } = await import('../public/js/garden.js?v=7081c7ac');
+    const { getVerbsFor } = await import('../public/content.js?v=d92c9647');
+    const { gardenActionProfile } = await import('../public/js/garden.js?v=1f3b86bf');
     const cost = gardenActionProfile('default', 'water', []).energy;
     t.mock.method(Math, 'random', () => 0);
     for (const [energy, dry, sentN] of [[500, 0, 0], [500, 1, 1], [500, 5, 5], [3 * cost + 1, 5, 3]]) {
@@ -504,8 +504,8 @@ function rig({ street = COMMUNITY }) {
 }
 
 describe('report 188: the Herb Gardens streets grow herbs in both beds', () => {
-  it('streetGardenBed gives two herb beds there (herb2, herb) and crop then herb everywhere else', async () => {
-    const { HERB_GARDEN_STREETS, bedKind, streetGardenBed } = await import('../public/js/garden.js?v=7081c7ac');
+  it('streetGardenBed gives two herb beds on Herb Gardens streets (herb2, herb) and crop beds everywhere else (#1500)', async () => {
+    const { HERB_GARDEN_STREETS, bedKind, streetGardenBed } = await import('../public/js/garden.js?v=1f3b86bf');
     assert.deepEqual([...HERB_GARDEN_STREETS].sort(), ['GA95U14319524O9', 'GA97L62229522GS', 'GA99U5PI39524GN']);
     for (const tsid of HERB_GARDEN_STREETS) {
       assert.deepEqual(streetGardenBed(tsid, 0), { bed: 'herb2', gardenType: 'herb', cols: 4 });
@@ -514,7 +514,7 @@ describe('report 188: the Herb Gardens streets grow herbs in both beds', () => {
       assert.equal(streetGardenBed(`L${tsid.slice(1)}`, 0).gardenType, 'herb');
     }
     assert.deepEqual(streetGardenBed('GLI2V0UN7RD1T2J', 0), { bed: 'default', gardenType: 'default', cols: 4 });
-    assert.deepEqual(streetGardenBed('GLI2V0UN7RD1T2J', 1), { bed: 'herb', gardenType: 'herb', cols: 3 });
+    assert.deepEqual(streetGardenBed('GLI2V0UN7RD1T2J', 1), { bed: 'default2', gardenType: 'default', cols: 4 });
     assert.equal(bedKind('herb2'), 'herb');
     assert.equal(bedKind('default'), 'default');
   });
@@ -526,7 +526,7 @@ describe('report 188: the Herb Gardens streets grow herbs in both beds', () => {
     assert.deepEqual(parsePlotId('herb3:1-1'), { bed: 'herb3', key: '1-1' });
     assert.equal(parsePlotId('herb10:1-1'), null);
     assert.equal(parsePlotId('herb1:1-1'), null);
-    const { gardenBedKey } = await import('../public/js/shared-gardens.js?v=2b731af5');
+    const { gardenBedKey } = await import('../public/js/shared-gardens.js?v=a2d6ca53');
     assert.equal(gardenBedKey(createGarden({ gardenType: 'herb', bed: 'herb2' })), 'herb2');
     assert.equal(gardenBedKey(createGarden({ gardenType: 'herb' })), 'herb');
     assert.equal(gardenBedKey(createGarden({})), 'default');
@@ -539,5 +539,80 @@ describe('report 188: the Herb Gardens streets grow herbs in both beds', () => {
     const src = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
     assert.match(src, /streetGardenBeds\(data\.tsid, placement\('gardens'\), currentStreetPopulation\)/);
     assert.match(src, /streetState\.gardens\[bedKey\] = garden;/);
+  });
+});
+
+describe('#1500: Hechey Track has only its starter crop bed; herb beds exist only on the 3 Herb Gardens streets', () => {
+  it('Hechey Track plans 1 crop bed (0 herb beds) and solo harvestLostBeds pays out an existing saved herb bed', async () => {
+    const { HERB_GARDEN_STREETS, harvestLostBeds, streetGardenBeds } = await import('../public/js/garden.js?v=1f3b86bf');
+    const { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } = await import('../public/js/street-ecology.js?v=99912b2c');
+    const { platformsScreen, streetWidth } = await import('../public/js/street-model.js?v=dd61bc83');
+    const { placementRequests } = await import('../tools/build-realtime-objects.mjs');
+
+    const catalog = JSON.parse(read('public/assets/content/street-ecology.json'));
+    setStreetEcologyCatalog(catalog);
+    const hechey = 'GLI2V0UN7RD1T2J';
+    const data = JSON.parse(read(`public/assets/streets/${hechey}.json`));
+    const pop = populationForStreet(hechey, ecologyForStreet(hechey), { starter: true });
+    assert.equal(pop.gardens, 1);
+    const plan = planStreetPlacements(platformsScreen(data), placementRequests(pop), {
+      worldW: streetWidth(data),
+      seed: hechey,
+      reserved: streetReservedSpots(data),
+    });
+    const beds = streetGardenBeds(hechey, plan.groups.gardens || [], pop);
+    assert.equal(beds.length, 1);
+    assert.equal(beds[0].bed, 'default');
+    assert.equal(beds[0].gardenType, 'default');
+    assert.equal(beds[0].cols, 4);
+    assert.equal(beds[0].rows, 2);
+    assert.equal(beds.filter((b) => b.gardenType === 'herb').length, 0);
+
+    // Every street in the catalog: only the 3 marsh Herb Gardens streets have herb beds.
+    const herbSet = new Set(HERB_GARDEN_STREETS);
+    for (const [tsid] of Object.entries(catalog.streets)) {
+      const p = populationForStreet(tsid, ecologyForStreet(tsid), { starter: tsid === hechey });
+      if (p.gardenBoxes > 0) {
+        assert.ok(herbSet.has(tsid), `${tsid} has planter-box herb beds outside HERB_GARDEN_STREETS`);
+      }
+      if (p.gardens > 0) {
+        const fakePts = Array.from({ length: p.gardens }, (_, i) => ({ x: 100 + i * 300, y: 500 }));
+        const sBeds = streetGardenBeds(tsid, fakePts, p);
+        const hasHerb = sBeds.some((b) => b.gardenType === 'herb');
+        assert.equal(hasHerb, herbSet.has(tsid), `${tsid} herb bed presence mismatch`);
+      }
+    }
+
+    // Solo save with planted herbs on Hechey Track's removed herb bed pays out full produces_count once.
+    const savedHerb = createGarden({ gardenType: 'herb', cols: 3, rows: 2 });
+    Object.assign(savedHerb.plots['1-1'], { state: 'seeds', seed: 'herb_seed_purple_flower' });
+    Object.assign(savedHerb.plots['2-1'], { state: 'shoots', seed: 'herb_seed_rubeweed' });
+    const savedCrop = createGarden({ cols: 4, rows: 2 });
+    Object.assign(savedCrop.plots['1-1'], { state: 'seeds', seed: 'seed_spinach' });
+    const savedGardens = { default: savedCrop, herb: savedHerb };
+    const payout = harvestLostBeds(savedGardens, new Set(beds.map((b) => b.bed)));
+    assert.deepEqual(payout, {
+      items: {
+        [SEED_CATALOG.herb_seed_purple_flower.cropId]: SEED_CATALOG.herb_seed_purple_flower.produces,
+        [SEED_CATALOG.herb_seed_rubeweed.cropId]: SEED_CATALOG.herb_seed_rubeweed.produces,
+      },
+      beds: ['herb'],
+    });
+    assert.deepEqual(Object.keys(savedGardens), ['default']);
+  });
+
+  it('server data/gardens.json gives Hechey Track 0 herb beds and puts herb beds ONLY on the 3 Herb Gardens streets', { skip: skipWithoutServer }, async () => {
+    const { HERB_GARDEN_STREETS, bedKind } = await import('../public/js/garden.js?v=1f3b86bf');
+    const data = JSON.parse(readFileSync(serverPath('data', 'gardens.json'), 'utf8'));
+    const hecheyBeds = data.streets.GLI2V0UN7RD1T2J;
+    assert.equal(hecheyBeds.length, 1);
+    assert.equal(hecheyBeds[0][0], 'default');
+    assert.equal(hecheyBeds[0][1], 4);
+    assert.equal(hecheyBeds[0][2], 2);
+    const streetsWithHerb = Object.entries(data.streets)
+      .filter(([, beds]) => beds.some(([bed]) => bedKind(bed) === 'herb'))
+      .map(([tsid]) => tsid)
+      .sort();
+    assert.deepEqual(streetsWithHerb, [...HERB_GARDEN_STREETS].sort());
   });
 });

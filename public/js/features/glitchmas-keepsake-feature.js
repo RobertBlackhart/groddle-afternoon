@@ -33,8 +33,9 @@
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { anchorBottomCentre } from '../sprite-feet.js?v=ca6e6a7f';
 import { textureFromUrl } from '../textures.js?v=df50f621';
-import { homesFeature } from './homes-feature.js?v=152ca0f0';
-import { INTERIOR } from '../home-decor.js?v=280c397d';
+import { homesFeature } from './homes-feature.js?v=5024ee43';
+import { INTERIOR } from '../home-decor.js?v=a25a539c';
+import { isYardPiece } from '../home-campfire.js?v=b862b70d';
 import { markHomeLight } from '../home-night.js?v=021180d8';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { saveStore } from '../save-store.js?v=a4851e66';
@@ -174,7 +175,9 @@ function lightsFor(engine, { row, view }) {
     c.addChild(s);
   }
   view.addChild(c);
-  const light = markHomeLight(PIXI, view, view.art, KEEPSAKE_CLASS, '', { light: KEEPSAKE_GLOW });
+  // #1492: a lit Glitchmas Tree out in a back yard or treehouse yard glows over the night sky (outdoor pool + halo);
+  // inside a house or Bog Apartment root cellar it lights the room map cleanly.
+  const light = markHomeLight(PIXI, view, view.art, KEEPSAKE_CLASS, '', { light: KEEPSAKE_GLOW, outdoor: isYardPiece(row) });
   if (light) light.keepsake = true;
   return c;
 }
@@ -583,7 +586,9 @@ export const glitchmasKeepsakeFeature = {
       : { id: VERB_ON, label: T.lightUp, tooltip: T.lightUpTip, enabled: true, primary: true, durationMs: 0 }];
     if (keepsakeStrung(row)) verbs.push({ id: VERB_UNSTRING, label: T.stringOff, tooltip: T.stringOffTip, enabled: true, durationMs: 0 });
     else if (countItem(engine.inv, STRING_CLASS) > 0) verbs.push({ id: VERB_STRING, label: T.stringOn, tooltip: T.stringOnTip, enabled: true, durationMs: 0 });
-    return verbs;
+    // #1492: offer Carry out to the yard / Bring inside on the tree's own menu when the room has a yard or root cellar.
+    const yardVerbs = homesFeature.pieceLightVerbs?.(row.id, engine) || [];
+    return [...verbs, ...yardVerbs];
   },
 
   /** homelights: the felt tree's Drop is refused with where it goes instead (Place in house on its card). */
@@ -626,7 +631,13 @@ export const glitchmasKeepsakeFeature = {
       }
       return true;
     }
-    if (verbId !== VERB_ON && verbId !== VERB_OFF) return false;
+    if (verbId !== VERB_ON && verbId !== VERB_OFF) {
+      if (!isHall && homesFeature.runPieceLightVerb?.(target?.state?.uid, verbId, engine)) {
+        redraw(engine, true);
+        return true;
+      }
+      return false;
+    }
     if (isHall) setHallLit(engine, target?.state?.uid, verbId === VERB_ON);
     else setLit(engine, target?.state?.uid, verbId === VERB_ON);
     return true;

@@ -22,8 +22,8 @@
  * picture as taken ([x, y, w, h], 0 to 1), so they fit the picture at any size.
  */
 
-import { SNAPSHOTTERY, SNAP_MIN_H, SNAP_MIN_W, canSnap, isSnapUrl } from './snaps.js?v=8c271a74';
-import { SNAP_FRAME } from './snap-frame.js?v=79433c2f';
+import { SNAPSHOTTERY, SNAP_MIN_H, SNAP_MIN_W, canSnap, isSnapUrl } from './snaps.js?v=a3731bb5';
+import { SNAP_FRAME } from './snap-frame.js?v=c0ad0a82';
 import { FILTERS, filtersFor } from './snap-filters.js?v=5723b041';
 
 /**
@@ -284,14 +284,17 @@ export function mayUseFilter(tsid, upgrades = []) {
 
 /**
  * What a Darkroom save sends (the site's snaps/<id>/edit): the caption when it changed, the picture and
- * recipe when the picture changed. Null when nothing did.
+ * recipe when the picture changed, and hideLocation when toggled (#1496). Null when nothing did.
  */
-export function darkroomChange({ caption = '', was = '', recipe = null, wasRecipe = null, mode = 'clean' } = {}) {
+export function darkroomChange({ caption = '', was = '', recipe = null, wasRecipe = null, mode = 'clean', hideLocation = undefined, wasHideLocation = undefined } = {}) {
   const out = {};
   if (String(caption) !== String(was || '')) out.caption = String(caption);
   const r = cleanRecipe(recipe) || { c: null, f: '', a: 1 };
   // An older Snap starts from how it looks now: any crop or filter is a change.
   const changed = mode === 'onTop' ? Boolean(r.c || r.f) : !sameRecipe(r, wasRecipe);
   if (changed) out.recipe = r;
+  if (typeof hideLocation === 'boolean' && hideLocation !== Boolean(wasHideLocation)) {
+    out.hideLocation = hideLocation;
+  }
   return Object.keys(out).length ? out : null;
 }

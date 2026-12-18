@@ -25,7 +25,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 
-import { YARD_FURNITURE } from '../public/js/yard-furniture-data.js?v=875a71cd';
+import { YARD_FURNITURE } from '../public/js/yard-furniture-data.js?v=ab3ef8f2';
 import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=1bbd9063';
 import {
   OUTDOOR_STYLES,
@@ -39,7 +39,7 @@ import {
   wearYardStyle,
   yardSpan,
   yardStyleFor,
-} from '../public/js/home-campfire.js?v=930df63c';
+} from '../public/js/home-campfire.js?v=b862b70d';
 import {
   INTERIOR,
   fitYardPieces,
@@ -53,14 +53,14 @@ import {
   snapPlacement,
   surfaceHeight,
   yardRestY,
-} from '../public/js/home-decor.js?v=280c397d';
+} from '../public/js/home-decor.js?v=a25a539c';
 import {
   FURNITURE_UPGRADES,
   applyUpgrade,
   listUpgrades,
   pieceLabel,
   upgradeVerb,
-} from '../public/js/furniture-upgrades.js?v=86470187';
+} from '../public/js/furniture-upgrades.js?v=24881530';
 import {
   CABINET_STYLES,
   CABINET_STYLES_UPGRADES,
@@ -81,8 +81,8 @@ import {
   hallFixtureBounds,
   hallRoomDecor,
   setHallCabinetStyle,
-} from '../public/js/group-hall-social.js?v=36b25506';
-import { arrangeOnlyChange } from '../public/js/home-steward.js?v=2eaca03a';
+} from '../public/js/group-hall-social.js?v=6f3de198';
+import { arrangeOnlyChange } from '../public/js/home-steward.js?v=a30823da';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
 

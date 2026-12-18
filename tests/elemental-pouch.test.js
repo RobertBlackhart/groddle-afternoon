@@ -26,12 +26,12 @@ import {
   shakePouch,
 } from '../public/js/elemental-pouch.js?v=0cf896df';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=02eb3238';
-import { runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=50589472';
-import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=81f64f85';
-import { FEATURES } from '../public/js/features/index.js?v=cfd4d7a7';
+import { runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=301f6796';
+import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=e6191662';
+import { FEATURES } from '../public/js/features/index.js?v=eb605623';
 import { ITEM_CATALOG, countItem, createInventory } from '../public/js/inventory.js?v=2f6c65d7';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=0f856000';
-import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=df07e338';
+import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=3bccbe29';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=d7daccc7';
 import { isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
 import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=8d7b77a5';

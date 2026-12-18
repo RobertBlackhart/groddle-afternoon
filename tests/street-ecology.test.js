@@ -13,7 +13,7 @@ import {
   planStreetPlacements,
   nearestPlacementGap,
   STREET_ECOLOGY_URL,
-} from '../public/js/street-ecology.js?v=b436ed74';
+} from '../public/js/street-ecology.js?v=99912b2c';
 import {
   platformsScreen,
   platformYAt,
@@ -150,7 +150,7 @@ describe('streets without ecology get only what their own file holds (Austin 202
   it('the starter keeps its onboarding set even without its row', () => {
     const pop = populationForStreet(index.default, null, { starter: true });
     assert.equal(pop.source, 'starter-onboarding');
-    assert.ok(pop.piggies >= 3 && pop.chickens >= 2 && pop.gardens >= 2 && pop.vendor && pop.shrine);
+    assert.ok(pop.piggies >= 3 && pop.chickens >= 2 && pop.gardens === 1 && pop.vendor && pop.shrine);
     assert.deepEqual(pop.treeClasses, ['trant_fruit', 'trant_egg', 'trant_bean', 'wood_tree']);
   });
 

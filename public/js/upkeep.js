@@ -6,9 +6,9 @@
  * current tower project." And the look: "dirty but not completely run down".
  *
  * Pure data and rules (no Pixi, no DOM). The realtime server runs the schedule (groddle-afternoon-server upkeep.go:
- * 9 AM Eastern, the tower on Saturdays, a street the other days, nothing new while the featured project is
- * unfinished) and says which cleanup runs (hello `upkeep`, then {"t":"upkeep","job":id}); features/upkeep-feature.js
- * draws the dirt and street-jobs-feature offers the running one on its board (mergeUpkeep).
+ * 9 AM Eastern on Mon, Wed, Fri, Sat (a tower) and Sun, skipping Tuesday and Thursday rest days; nothing new while
+ * the featured project is unfinished) and says which cleanup runs (hello `upkeep`, then {"t":"upkeep","job":id});
+ * features/upkeep-feature.js draws the dirt and street-jobs-feature offers the running one on its board (mergeUpkeep).
  *
  * - The jobs: `clean-gregarious` and `clean-sabudana` (each tower's front and lobby, three stages 8 hours apart
  *   online, as its restoration), and `clean-s01`..`clean-s24`, one stage on one street each. Ids stay within the
@@ -120,6 +120,7 @@ const phaseClass = (title, desc, requirements) => ({
   performance: { xp: PERFORMANCE.xp, dropTables: [...PERFORMANCE.dropTables] },
   performancePercent: 0,
   performanceCutoff: 10,
+  performanceMinPercent: 3,
   blockers: [],
   hireOnly: [],
 });
@@ -145,13 +146,13 @@ export const UPKEEP_CLASSES = Object.freeze({
     item('up9', 'barnacle_talc', 300, 15, 'Contribute Barnacle Talc to touch up the plaster - 300 needed!'),
     item('up10', 'general_vapour', 1000, 5, 'Contribute General Vapour to freshen the air - 1000 needed!'),
   ]),
-  // 4,900 + 4,800 + 5,500 + 5,000 + 5,420 = 25,620.
+  // 4,900 + 4,800 + 5,500 + 5,000 + 10,840 = 31,040.
   job_upkeep_tower_3: phaseClass('Tidy Up', TOWER_DESC, [
     work('up11', HOE, 700, 7, 5, 'rake', 'raked', 'Rake up the last leaves'),
     work('up12', CAN, 600, 8, 6, 'polish', 'polished', 'Polish the windows'),
     work('up13', TOOL, 500, 11, 9, 'fix', 'fixed', 'Fix the sticky door'),
     item('up14', 'loam', 500, 10, 'Contribute Lumps of Loam for the flower boxes - 500 needed!'),
-    item('up15', 'fortifying_gruel', 20, 271, 'Contribute Fortifying Gruel for the cleaning crew - 20 needed!'),
+    item('up15', 'fortifying_gruel', 40, 271, 'Contribute Fortifying Gruel for the cleaning crew - 40 needed!'),
   ]),
   // 4,800 + 4,900 + 4,800 + 5,500 + 4,500 = 24,500.
   job_upkeep_street_1: phaseClass('Clean Up the Street', STREET_DESC, [

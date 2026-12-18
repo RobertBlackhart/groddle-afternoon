@@ -26,7 +26,7 @@ import { hasItemName, itemCount, itemGain, itemName, itemNameMisses, readableId 
 import { ITEM_NAMES } from '../public/js/item-names-data.js?v=0553cee9';
 import { listRockTypes } from '../public/js/mining.js?v=312c5dea';
 import { TRANT_META } from '../public/js/trants.js?v=cf0fe1a3';
-import { SEED_CATALOG } from '../public/js/garden.js?v=7081c7ac';
+import { SEED_CATALOG } from '../public/js/garden.js?v=1f3b86bf';
 import { ITEM_TRANSFORMS } from '../public/js/item-transforms.js?v=c397da01';
 import { formatActivityLine } from '../public/js/verb-rewards.js?v=e08c2727';
 import { effectTokens } from '../public/js/notify.js?v=504a2fc6';

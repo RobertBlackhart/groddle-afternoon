@@ -25,10 +25,10 @@ import {
   settlePhase,
   soloNeed,
   workCheck,
-} from '../public/js/street-jobs.js?v=3d017991';
+} from '../public/js/street-jobs.js?v=3090cdcf';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
-import { PROJECTS_TEXT } from '../public/js/projects-tracker.js?v=0bc91fcd';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=dd66192f';
+import { PROJECTS_TEXT } from '../public/js/projects-tracker.js?v=3cca81e6';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=1fb700af';
 import { createToolConditionState } from '../public/js/tools.js?v=bf96d2f1';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

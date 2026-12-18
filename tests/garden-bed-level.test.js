@@ -16,9 +16,9 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=b436ed74';
+} from '../public/js/street-ecology.js?v=99912b2c';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=dd61bc83';
-import { streetGardenBeds } from '../public/js/garden.js?v=7081c7ac';
+import { streetGardenBeds } from '../public/js/garden.js?v=1f3b86bf';
 import { gardenBedWidth } from '../public/js/garden-beds.js?v=04d74264';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 
@@ -36,19 +36,15 @@ function hecheyBeds() {
 }
 
 describe('planned garden beds stand on level floor (#602)', () => {
-  it('Hechey Track: both beds on level floor, the herb bed clear of the mound', () => {
+  it('Hechey Track: starter crop bed stands on level floor (no herb bed since #1500)', () => {
     const { lines, beds } = hecheyBeds();
-    assert.deepEqual(beds.map((b) => b.bed), ['default', 'herb']);
+    assert.deepEqual(beds.map((b) => b.bed), ['default']);
     for (const b of beds) {
       const half = gardenBedWidth({ cols: b.cols, rows: b.rows }) / 2;
       // Planned beds stand 2 px under their spot (garden.js streetGardenBeds).
       const uneven = floorUnevenUnder(lines, { x: b.x, y: b.y - 2 }, half);
       assert.ok(uneven <= LEVEL_FLOOR_GROUPS.gardens.maxRise, `${b.bed} at ${b.x}: floor ${uneven} px off level`);
     }
-    // The dirt mound (mound_dirt_2 and the hump of floor under the pine): 3015 to 3230 here.
-    const herb = beds.find((b) => b.bed === 'herb');
-    const half = gardenBedWidth({ cols: herb.cols, rows: herb.rows }) / 2;
-    assert.ok(herb.x - half > 3230 || herb.x + half < 2890, `herb bed at ${herb.x}`);
   });
 
   it('measures rise and fall under a footprint', () => {

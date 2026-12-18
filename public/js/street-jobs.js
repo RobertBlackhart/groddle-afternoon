@@ -416,9 +416,11 @@ export function jobRewardsText(job, def, names = {}) {
   ]);
   const pct = Number(def.performancePercent) || 0;
   const cut = Number(def.performanceCutoff) || 0;
+  const minPct = Number(def.performanceMinPercent) || 0;
+  const floor = minPct > 0 ? ` (at least ${minPct}% share)` : '';
   let top = '';
-  if (perf && pct > 0) top = `The top ${pct}% of players will also split: ${perf}`;
-  else if (perf && cut > 0) top = `The top ${cut !== 1 ? `${cut} players` : 'player'} will also get: ${perf}`;
+  if (perf && pct > 0) top = `The top ${pct}% of players${floor} will also split: ${perf}`;
+  else if (perf && cut > 0) top = `The top ${cut !== 1 ? `${cut} players` : 'player'}${floor} will also get: ${perf}`;
   return { all: all ? `All contributors will split: ${all}` : '', top };
 }
 

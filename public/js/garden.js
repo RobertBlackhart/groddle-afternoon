@@ -1057,16 +1057,16 @@ export const HERB_GARDEN_STREETS = Object.freeze(['GA95U14319524O9', 'GA97L62229
 const tsidBody = (tsid) => String(tsid || '').slice(1);
 
 /**
- * A street's bed at placement index 0 or 1 (street-ecology places at most two): its key (where the
- * street's state and the shared plot ids keep it), its kind and its width. Everywhere else the
- * first is the crop bed and the second the herb bed; on the Herb Gardens streets both are herb
- * beds, the first keyed herb2 so the two never share a key.
- * @returns {{ bed: 'default'|'herb'|'herb2', gardenType: 'default'|'herb', cols: number }}
+ * A street's bed at placement index 0 or 1: its key (where the street's state and the shared plot
+ * ids keep it), its kind and its width. On the three Herb Gardens streets every bed is an herb bed
+ * (first keyed herb2, second herb); everywhere else beds are 4-wide crop beds (#1500: removed the
+ * remake's made-up herb bed on Hechey Track so herb beds exist only on the three Herb Gardens streets).
+ * @returns {{ bed: string, gardenType: 'default'|'herb', cols: number }}
  */
 export function streetGardenBed(tsid, index) {
   const herbStreet = HERB_GARDEN_STREETS.some((t) => tsidBody(t) === tsidBody(tsid));
-  if (index === 0) return herbStreet ? { bed: 'herb2', gardenType: 'herb', cols: 4 } : { bed: 'default', gardenType: 'default', cols: 4 };
-  return { bed: 'herb', gardenType: 'herb', cols: 3 };
+  if (herbStreet) return index === 0 ? { bed: 'herb2', gardenType: 'herb', cols: 4 } : { bed: 'herb', gardenType: 'herb', cols: 3 };
+  return { bed: index === 0 ? 'default' : `default${index + 1}`, gardenType: 'default', cols: 4 };
 }
 
 /**
@@ -1088,8 +1088,8 @@ export function bedKind(bed) {
  * - A measured bed is the size, kind and bed art its snap shows, standing where it shows it.
  * - A planned bed on a street whose 2012 gardens were crop gardens (garden-beds.js
  *   isCropGardenStreet: measured, or on Zog's 2012 list) is a crop bed, 4 by 2.
- * - Elsewhere (Hechey Track's onboarding beds, a feature-built row) streetGardenBed's crop then herb
- *   bed, then crop beds.
+ * - Elsewhere (Hechey Track's starter crop bed, a feature-built row) streetGardenBed gives a 4 by 2
+ *   crop bed (herb beds exist only on the three Herb Gardens streets, #1500).
  * Keys: the crop bed that holds the old four-by-two crop bed's plots (the first one at least 4 by 2,
  * else the first crop bed) keeps `default`, so a street's saved plots stay with it (spawnGarden
  * fitGardenToBed), the others default2, default3... left to right; herb beds the same with herb.
@@ -1098,9 +1098,12 @@ export function bedKind(bed) {
  * @param {{ gardenBeds?: any[] }} [population]
  */
 export function streetGardenBeds(tsid, points, population = {}) {
-  const measured = (population?.gardenBeds || []).slice(0, (points || []).length);
+  // #1500: a street may keep an empty planner slot so nothing planned after it moves (gardenSlots);
+  // lay out at most population.gardens beds when given.
+  const used = Number.isFinite(population?.gardens) ? (points || []).slice(0, population.gardens) : (points || []);
+  const measured = (population?.gardenBeds || []).slice(0, used.length);
   const crop2012 = measured.length > 0 || isCropGardenStreet(tsid);
-  const beds = (points || []).map((p, index) => {
+  const beds = used.map((p, index) => {
     const m = measured[index];
     if (m) return { gardenType: m.gardenType, cols: m.cols, rows: m.rows, x: m.x, y: m.y, style: m.style };
     if (crop2012 || index >= 2) return { gardenType: 'default', cols: 4, rows: 2, x: p.x, y: p.y + 2 };

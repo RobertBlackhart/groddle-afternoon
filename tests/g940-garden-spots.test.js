@@ -20,14 +20,14 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=b436ed74';
+} from '../public/js/street-ecology.js?v=99912b2c';
 import { platformYAt, platformsScreen, streetWidth } from '../public/js/street-model.js?v=dd61bc83';
 import { GARDEN_SPOTS } from '../public/js/garden-spots-data.js?v=3c5d4164';
 import { CROP_GARDEN_STREETS_2012, gardenBedWidth, isCropGardenStreet, measuredGardenBeds, measuredGardenVendor, pictureGardenBeds } from '../public/js/garden-beds.js?v=04d74264';
-import { BED_KEY_RE, SEED_CATALOG, bedKind, createGarden, harvestLostBeds, streetGardenBeds } from '../public/js/garden.js?v=7081c7ac';
-import { bedKey, parsePlotId, plotId } from '../public/js/shared-gardens.js?v=2b731af5';
+import { BED_KEY_RE, SEED_CATALOG, bedKind, createGarden, harvestLostBeds, streetGardenBeds } from '../public/js/garden.js?v=1f3b86bf';
+import { bedKey, parsePlotId, plotId } from '../public/js/shared-gardens.js?v=a2d6ca53';
 import { VENDOR_PLACEMENT_KEY, vendorNpcPlacementGroups, vendorNpcsFor } from '../public/js/vendor-npcs.js?v=90b0c123';
-import { normalizeWorldSnapshot } from '../public/js/player-save.js?v=2f9eadba';
+import { normalizeWorldSnapshot } from '../public/js/player-save.js?v=87e6bba0';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -110,7 +110,7 @@ describe('G940: street gardens where the 2012 snaps show them', () => {
     }
   });
 
-  it('beds are the size and kind the snap shows; planned beds on the 2012 crop streets are crop beds; Hechey Track keeps crop and herb', () => {
+  it('beds are the size and kind the snap shows; planned beds on the 2012 crop streets are crop beds; Hechey Track keeps only its starter crop bed (#1500)', () => {
     const pop = populationForStreet(MIDDLE_ARBOR, ecologyForStreet(MIDDLE_ARBOR));
     const beds = streetGardenBeds(MIDDLE_ARBOR, plan(MIDDLE_ARBOR, pop).groups.gardens, pop);
     assert.deepEqual(beds.map((b) => `${b.bed} ${b.cols}x${b.rows} ${b.gardenType}`), [
@@ -130,8 +130,11 @@ describe('G940: street gardens where the 2012 snaps show them', () => {
     assert.equal(new Set(kbeds.map((b) => b.bed)).size, 7);
     const hechey = 'GLI2V0UN7RD1T2J';
     const hpop = populationForStreet(hechey, ecologyForStreet(hechey), { starter: true });
+    assert.equal(hpop.gardens, 1);
     assert.deepEqual(streetGardenBeds(hechey, [{ x: 100, y: 500 }, { x: 900, y: 500 }], hpop).map((b) => [b.bed, b.gardenType, b.cols, b.rows, b.y]),
-      [['default', 'default', 4, 2, 502], ['herb', 'herb', 3, 2, 502]]);
+      [['default', 'default', 4, 2, 502]]);
+    assert.deepEqual(streetGardenBeds(hechey, [{ x: 100, y: 500 }, { x: 900, y: 500 }], {}).map((b) => [b.bed, b.gardenType, b.cols, b.rows, b.y]),
+      [['default', 'default', 4, 2, 502], ['default2', 'default', 4, 2, 502]]);
   });
 
   it('crop bed keys default2..default12 are street bed keys in the save, the plot ids and the bed kinds', () => {

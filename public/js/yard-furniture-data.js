@@ -127,4 +127,8 @@ export const YARD_FURNITURE = Object.freeze({
     // Floor Hurdle: a jumpable track-and-field hurdle (Lab Tier 1).
     402: 'Floor Hurdle',
   }),
+  glitchmas_tree: Object.freeze({
+    // Glitchmas Tree: the felt Glitchmas Tree keepsake (#1492, allowed in back yards and root cellars).
+    '': 'Glitchmas Tree',
+  }),
 });

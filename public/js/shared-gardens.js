@@ -39,7 +39,7 @@ export const SHARED_GARDEN_STREETS = Object.freeze([
   'GHVEI9NVJ203LRO', // Egret Taun Towers Basement
   'GIFCNFNEJRG2ON4', // Mmumawwa Wala
   'GIFGR46M8RE2RC7', // Veldt Balm
-  'GLI2V0UN7RD1T2J', // Hechey Track (the remake's own beds, kept: Austin 2026-11-07)
+  'GLI2V0UN7RD1T2J', // Hechey Track (the remake's starter crop bed, kept: Austin 2026-11-07; herb bed removed #1500)
 ]);
 
 /** include/garden.js 952 pushEvent(plot, 0.0167, 'unlock'): 0.0167 hours rounds to 60 s. */

@@ -110,6 +110,9 @@ export const TRAVEL = Object.freeze({
   hitMs: 1000,
 });
 
+/** #1496: shown in place of a Snap's street/region when its owner chose "Hide location". */
+export const HIDDEN_LOCATION = 'Somewhere in Ur';
+
 /** Copy, from the source where it exists. */
 export const SNAP_COPY = Object.freeze({
   verb: 'take a picture with',
@@ -138,6 +141,9 @@ export const SNAP_COPY = Object.freeze({
   needCard: 'Get the Snapshottery upgrade first.',
   saving: "Hang on, I'm saving your photo right now!",
   caption: 'click to enter a caption...',
+  hideLocation: 'Hide location',
+  hideLocationHelp: "Show 'Somewhere in Ur' instead of this street",
+  hiddenLocation: HIDDEN_LOCATION,
   save: 'Save snap',
   discard: 'discard',
   saved: 'Snap Saved!',
@@ -240,6 +246,18 @@ export function snapPlace(meta) {
     label: meta?.label || SNAP_COPY.someplace,
     hub: meta?.hubName || SNAP_COPY.ur,
   };
+}
+
+/**
+ * #1496: where a Snap says it was taken in the album and viewer.
+ * When hideLocation is true, always returns "Somewhere in Ur" (never leaking street or hub).
+ */
+export function snapLocationLabel(snap, meta = null) {
+  if (snap?.hideLocation === true || snap?.hide_location === true || snap?.hide_location === 1) {
+    return SNAP_COPY.hiddenLocation;
+  }
+  if (meta?.label) return `${meta.label}${meta.hubName ? `, ${meta.hubName}` : ''}`;
+  return String(snap?.place || '');
 }
 
 /** "Snapshot taken by: <name>" (or nobody known). */

@@ -143,6 +143,114 @@ export const TESTER_LAB_WEIRD_ROOMS = Object.freeze([
   }),
 ]);
 
+/* ------------------------------------------------------------------ */
+/* #1501: Weird Door Old Groddle Vault (15 Hub 28 + Old Main Street)  */
+/* ------------------------------------------------------------------ */
+
+export const TESTER_LAB_OLD_GRODDLE_VAULT = Object.freeze([
+  Object.freeze({
+    tsid: 'GLI12K8HL87171B',
+    name: 'Curlingwood',
+    region: 'Old Groddle Forest',
+    desc: 'Early Groddle woodland lane from the retired Old Groddle Forest.',
+  }),
+  Object.freeze({
+    tsid: 'GLI14JA80B71JPF',
+    name: 'Chad Gallows',
+    region: 'Old Groddle Forest',
+    desc: 'Retired Old Groddle Forest street with a Zille shrine and rocky ledges.',
+  }),
+  Object.freeze({
+    tsid: 'GLI11SO07871QPM',
+    name: 'Chadwick Mews',
+    region: 'Old Groddle Forest',
+    desc: 'Quiet residential lane preserved from Old Groddle Forest.',
+  }),
+  Object.freeze({
+    tsid: 'GLI2V8CKHRD1JKQ',
+    name: 'G010.J',
+    region: 'Old Groddle Forest',
+    desc: 'Early numbered prototype street preserved from Old Groddle Forest.',
+  }),
+  Object.freeze({
+    tsid: 'GLI14321RA71QC7',
+    name: 'Georgian Narrows',
+    region: 'Old Groddle Forest',
+    desc: 'Narrow wooded passage preserved from Old Groddle Forest.',
+  }),
+  Object.freeze({
+    tsid: 'GLI1018LOKA18M6',
+    name: 'Groddle Forest Junction',
+    region: 'Old Groddle Forest',
+    desc: 'The original retired Groddle Forest Junction crossroads.',
+  }),
+  Object.freeze({
+    tsid: 'GLI11VQR8871IPQ',
+    name: 'Hayden Seek Alley',
+    region: 'Old Groddle Forest',
+    desc: 'Winding woodland alley preserved from Old Groddle Forest.',
+  }),
+  Object.freeze({
+    tsid: 'GLI12LNGM871KU0',
+    name: 'Herring Bone Hatch',
+    region: 'Old Groddle Forest',
+    desc: 'Retired Old Groddle Forest street lined with old house lots.',
+  }),
+  Object.freeze({
+    tsid: 'GLI11B92BD71UJA',
+    name: 'Lapulapu Caverns',
+    region: 'Old Groddle Forest',
+    desc: 'Cavernous rocky hollow preserved from Old Groddle Forest.',
+  }),
+  Object.freeze({
+    tsid: 'GLI14LBT3B71VLS',
+    name: 'Maharlika Heights',
+    region: 'Old Groddle Forest',
+    desc: 'High hillside overlook preserved from Old Groddle Forest.',
+  }),
+  Object.freeze({
+    tsid: 'GLI145VJTA71TU6',
+    name: 'Maharlika Meadows',
+    region: 'Old Groddle Forest',
+    desc: 'Open terraced meadow preserved from Old Groddle Forest.',
+  }),
+  Object.freeze({
+    tsid: 'GLI104NPBDC1DC2',
+    name: 'Market St',
+    region: 'Old Groddle Forest',
+    desc: 'Early market street preserved from Old Groddle Forest.',
+  }),
+  Object.freeze({
+    tsid: 'GLI144CHSA71ALA',
+    name: 'Meandering Meadow',
+    region: 'Old Groddle Forest',
+    desc: 'Gentle grassy stretch preserved from Old Groddle Forest.',
+  }),
+  Object.freeze({
+    tsid: 'GLI14KAI2B71CB8',
+    name: 'Pants Place',
+    region: 'Old Groddle Forest',
+    desc: 'Playfully named lane preserved from Old Groddle Forest.',
+  }),
+  Object.freeze({
+    tsid: 'GLI11TJJ7871GF3',
+    name: 'Whipping Cross Crossing',
+    region: 'Old Groddle Forest',
+    desc: 'Broad woodland crossing preserved from Old Groddle Forest.',
+  }),
+  Object.freeze({
+    tsid: 'GM4103L52ID23',
+    name: 'Old Main Street',
+    region: 'Ix (Retired)',
+    desc: 'Early 2009 Ix street retired before the final world map.',
+  }),
+]);
+
+export const TESTER_LAB_ALL_WEIRD_ROOMS = Object.freeze([
+  ...TESTER_LAB_WEIRD_ROOMS,
+  ...TESTER_LAB_OLD_GRODDLE_VAULT,
+]);
+
 /** #1479: Barrier/wall IDs bypassed only during Weird Door exploration (never during quests). */
 export const WEIRD_ROOM_IGNORED_WALLS = Object.freeze({
   // Institute of Ocular Testing: one-way wall (pc_perm: 1 at x=715) traps free explorers on the right landing.
@@ -150,9 +258,13 @@ export const WEIRD_ROOM_IGNORED_WALLS = Object.freeze({
   GNV1T7PCUM53T25: Object.freeze(new Set(['wall_1323994553586'])),
 });
 
-export function isWeirdRoomTsid(tsid) {
+export function weirdRoomByTsid(tsid) {
   const s = String(tsid || '');
-  return TESTER_LAB_WEIRD_ROOMS.some((r) => r.tsid === s);
+  return TESTER_LAB_ALL_WEIRD_ROOMS.find((r) => r.tsid === s) || null;
+}
+
+export function isWeirdRoomTsid(tsid) {
+  return Boolean(weirdRoomByTsid(tsid));
 }
 
 /** Extensible catalog of unreleased/experimental features testers can launch from the Prototype Teleporter. */

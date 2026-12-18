@@ -43,7 +43,7 @@ import {
 import { crushOre } from '../public/js/mining.js?v=312c5dea';
 import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=456b69a6';
 import { MAKE_TOOL_SHEETS } from '../public/js/make-tool-sheets.js?v=6f758e09';
-import { clearPlot, createGarden, getPlot, hasHoe, hasWateringCan, plantPlot, waterPlot } from '../public/js/garden.js?v=7081c7ac';
+import { clearPlot, createGarden, getPlot, hasHoe, hasWateringCan, plantPlot, waterPlot } from '../public/js/garden.js?v=1f3b86bf';
 import { performTrantCare, quoteTrantCare } from '../public/js/trant-care.js?v=885c8c50';
 import { createTrantState, setTrantTables } from '../public/js/trants.js?v=cf0fe1a3';
 import { createPlot, performPlotVerb, plotVerbs } from '../public/js/patches.js?v=58add684';
