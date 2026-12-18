@@ -878,6 +878,7 @@
     "invented: room (features/group-hall-social-feature.js, inventions group-hall-social): a room": "group-hall-social",
     "ours: #1173 (ours, js/home-fireplace.js): Light the fire / Put out": "fireplace-light",
     "ours: #1189 (ours, js/home-campfire.js): Carry out to the yard /": "campfire-yard",
+    "ours: #1538 (ours): Icons and Garden Gnomes arrange with Nudgery": "nudgery-3-steward",
     "ours: * #1008 (Austin 2026-12-05; ours, inventions roof-hatch): the small hatch in the": "roof-hatch",
     "ours: * #1123 part 2 (ours, js/home-buyback.js): a home of `kind` sold: its": "home-buyback",
     "ours: * #1151 (ours, inventions house-roof-walk): where a stack let": "house-roof-walk",
@@ -892,6 +893,7 @@
     "ours: * Ours: a pin over a carried cultivation, its point": "cultivate-drag-pin-and-reason",
     "ours: * The treehouse room's backdrop (ours, as the 2011 render of GF_POL shows it): the sky": "treehouse-room",
     "ours: * Tower through the rock is ours (G231, inventions": "rock-build-a-tower-offer",
+    "ours: --- #1538 (ours, report #1538): the things set down in your room": "nudgery-3-steward",
     "ours: --- light switches (#1152, ours: js/home-lights.js; I412 dimmer and off, I419": "home-light-switches",
     "ours: // #1044 (ours, inventions day-night-skies): the balcony's sky": "day-night-skies",
     "ours: // #1081 (ours, inventions house-roof-walk): a one-floor": "house-roof-walk",
@@ -1209,6 +1211,9 @@
   },
   "public/js/features/sno-cones-feature.js": {
     "ours: busy) drops-mp said why; no server at all: ours.": "shared-sno-cone-bemoan-lines"
+  },
+  "public/js/features/solo-feats-feature.js": {
+    "made-up: * with N made-up contributors, you among them (about a third of": "not-an-invention"
   },
   "public/js/features/street-furniture-feature.js": {
     "invented: * Ours (inventions: note-copy, I202, Austin 2026-12-10): Copy on": "note-copy",
@@ -1706,6 +1711,9 @@
   },
   "public/js/home-styles.js": {
     "ours: // #1046 (ours): Change Style is the street's look; the house": "lot-change-house"
+  },
+  "public/js/home-things-arrange.js": {
+    "ours: Nudgery II and III, as pieces of furniture are (ours: report #1538, Austin": "nudgery-3-steward"
   },
   "public/js/home-tower.js": {
     "glitch-had-none: * let folks cancel\"; Glitch had no way to give a started floor up: tower.js": "tower-floor-cancel",

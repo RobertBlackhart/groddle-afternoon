@@ -15232,6 +15232,10 @@
     {
      "file": "public/js/features/group-hall-social-feature.js",
      "symbol": "Arrange (a Steward member's Decorate window: move and flip only; decorEdit's arrangeOnlyChange; the site's groddle-afternoon-site src/HallSocial.php steward, arrangeOnly and arrangedWell decide)"
+    },
+    {
+     "file": "public/js/home-things-arrange.js",
+     "symbol": "slideThings, spaceThingsEvenly, lineUpThings"
     }
    ],
    "why": "Tiny Speck's locations/inc_cultivation.js 108-109 checks pc.skills_has('nudgery_2') as can_nudge_others (arranging others' cultivations) for a rank it never defined or shipped. That is what Steward does here, numbered III because Fine Touch holds the id nudgery_2. Learned like any skill (180,000 points, about 5 h; level 20; after Nudgery II and the Steward's Qualification badge; Growing; Mab); its other tools (several pieces at once, align and space evenly, tilt, saved layouts) and its words are ours. Every result keeps to today's placement rules; online the site or server that keeps each place's decor decides. Arranging a group hall: a member the founder and officers do not let decorate, who has learned Steward, gets Arrange (move and flip what is in the room, and the vault and cabinet); the site accepts such a change only when every piece is the same but where it stands (HallSocial::arrangeOnly) and refuses anything else, so a Steward never places, picks up or re-papers a hall. A friend's home with a \"may arrange\" tick is not built yet: the home's decor lives in the owner's save, and the site would have to edit another player's save.",

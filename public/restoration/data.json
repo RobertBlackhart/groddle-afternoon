@@ -2867,9 +2867,69 @@
   "deployed": "2026-12-18"
  },
  "git": {
-  "commits": 7063,
+  "commits": 7082,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-18",
+    "kind": "new",
+    "text": "Light Switch wired to a room's lamps, and Only this one in Brightness"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "new",
+    "text": "Show all contributors under a Feat's top five"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "new",
+    "text": "Icons and Garden Gnomes line up with Nudgery II and III in Decorate"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "fix",
+    "text": "Climb Lab chained bounds finish the climb at the top, and the cloud band no longer hides you"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "improve",
+    "text": "Reporting from an IM says the whole conversation goes to the administrators, in a tidier report window"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "fix",
+    "text": "Climb Lab jump from the summit's far end no longer snaps you back to the lip"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "improve",
+    "text": "Climb Lab chains run evenly: no corner surges, no stand on a late press"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "improve",
+    "text": "Climb Lab summit: jump off freely, the rope pays out and swings you back"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "improve",
+    "text": "Climb Lab Rope up in mid-air starts the climb from there"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "improve",
+    "text": "Climb Lab rope catches you off the summit and swings you back"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "fix",
+    "text": "Climb Lab invisible walls at the summit and odd bounds at corners"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "improve",
+    "text": "Climb Lab bounds, chains and quoins (faster novice climb)"
+   },
    {
     "date": "2026-12-18",
     "kind": "improve",
@@ -2929,69 +2989,9 @@
     "date": "2026-12-17",
     "kind": "fix",
     "text": "Evening check fixes (#1484, #1485, #1489, #1490, #1493, live tower sync, element shrine donations)"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "fix",
-    "text": "A featured tower restoration goes by its building"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "fix",
-    "text": "Door route glow scaling (#1477, #1478), per-hall shrine blessings (#1476), Weird Door fixes (#1479, #1481, #1482), and Paradise low-mood notices (#1472)"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "improve",
-    "text": "Include alternate emoji and plain-subject feature/fix commits in restoration history"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "fix",
-    "text": "Afternoon check fixes (#1469, #1471, #1467, #1470, Qurazy front occlusion, Lab Blueprints hint)"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "fix",
-    "text": "Track pinnedSlot so duplicate Energy/Brain/Quoin cards never steal the pin"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "improve",
-    "text": "Preload apartment and balcony-jump graphics and await scene textures"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "new",
-    "text": "Add live search to storage container Add an item picker"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "fix",
-    "text": "Fix IM and channel inline message edit Save blocked by dock capture-phase submit listeners"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "fix",
-    "text": "Fix hall voting crash and open-vote flag (#1465), Show recipes list (#1463), and owner signpost Edit button (#1462)"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "improve",
-    "text": "Warn before leaving incubating eggs and log lost eggs (#1408)"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "new",
-    "text": "Add IM/group safety report modal, categories, one-click report+block, and Safety Hold tests"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "improve",
-    "text": "Lower crab headphone bleed gain slightly (0.55 -> 0.38)"
    }
   ]
  },
- "tests": 2570,
+ "tests": 2574,
  "generatedAt": "2026-12-18"
 }
