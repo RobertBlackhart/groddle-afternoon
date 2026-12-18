@@ -80,6 +80,7 @@
  *    goes first into the bags sorted for it, then the pack, then the bags not
  *    sorted, then the rest (addItemStack 125-150), limited bags still first
  *    (157-188); more of a class tops up its stacks in that order too (191-206).
+ *    With the card a toolbox counts as sorted for tools (#1527: routeRank).
  *  - Magic Sort (pack_magic_sort): on a sorted bag, or a bag that only takes one
  *    kind (toolbox, spice rack: getCustomBagCategories), moves the stacks it is
  *    for into it from the pack and the other bags, swapping out what it is not
@@ -760,11 +761,15 @@ export function layoutPack(inv, prefs = null, opts = {}) {
   // addItemStack's candidate order (bag.js:113-188): limited bags 0; with Internal Sortitude the bags
   // sorted for the class 1, the pack 2, bags not sorted 3, bags sorted for something else 4; without
   // it the pack 2 and every other bag 3 (stable: bags keep their pack order within a rank).
+  // #1527 (ours, Austin's pick A 2026-12-18; Glitch's toolbox was not limited, so a tool went to the
+  // pack first): with Internal Sortitude a toolbox counts as sorted for tools, rank 1. It only takes
+  // tools (bagAccepts), and a full one is no option, so the tool falls back to the pack as before.
   const routeRank = (box, cls) => {
     if (box === pack) return 2;
     if (box.limited) return 0;
     if (!opts.sortitude) return 3;
     if (box.sort) return sortTakes(box.sort, cls, opts) ? 1 : 4;
+    if (box.holds === 'tool') return 1;
     return 3;
   };
   const putStack = (container, cls) => {
