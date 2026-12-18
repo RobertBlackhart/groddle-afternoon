@@ -126,6 +126,20 @@ export const TOWER_ROOM = Object.freeze({
  */
 export const PLACEMENT_INSET = Object.freeze({ ceiling: 10, wall: 10, bookshelf: 0, chair: -10, rug: -42, front: -20 });
 /**
+ * #1533 (ours, Austin 2026-12-18 pick B): the yard-door end of the house's ground floor. That end is
+ * the open doorway to the back yard (inc_homes.js 446 'left-open', its floor from x 56, 922), and the
+ * plats above stop 140 / 130 / 108 px in. There only, the mid (chair), front and rug rows reach on to
+ * these room x, inside the doorway's frame. The back row, the wall and ceiling plats, the far end and
+ * every closed wall (upper floors, Towers, apartments, halls) keep the source's bounds. A room has the
+ * yard door when its decor says so (`yardDoor`, saved with the ground floor: hasYardDoor).
+ */
+export const YARD_DOOR_REACH = Object.freeze({ chair: 100, front: 70, rug: 56 });
+
+/** #1533: does this room's left end open onto the back yard (the house's ground floor)? */
+export function hasYardDoor(state) {
+  return state?.yardDoor === true && state.layout === 'house' && !state.place;
+}
+/**
  * G1136 (#612): the placement plats a floor or rug piece stands on, px from the walk line
  * (inc_homes.js homes_rebuild_floor 1497-1563, tower.js 452-458 through inc_geo_builder.js
  * geo_builder_room_plats 122-182): bookshelf at b - (108 + frame_height), chair at 73, rug at 43
@@ -1605,6 +1619,8 @@ export function normalizeHomeDecorState(seed = {}, opts = null) {
   const place = ['apartment', 'hall', 'library'].includes(seed?.place) ? seed.place : '';
   const fresh = place === 'apartment' && Number(seed?.look) !== APT_LOOK;
   if (place) out.place = place;
+  // #1533: the ground floor's yard door, kept with it so a piece by the doorway stays there on a reload.
+  if (seed?.yardDoor === true && out.layout === 'house' && !place) out.yardDoor = true;
   if (place === 'apartment') {
     out.look = APT_LOOK;
     // #1315 (I484): apartment ceiling bulb wired to the wall switch (default on).
@@ -1821,8 +1837,10 @@ export function placementSpan(state, classTsid, set = null, bogStyle = null, at 
   const def = furnitureDef(classTsid);
   const sets = set in PLACEMENT_INSET ? [set] : (def?.placementSet || []).filter((name) => name in PLACEMENT_INSET);
   if (!sets.length) sets.push(SLOT_PLAT[def?.slot] || 'bookshelf');
+  // #1533: at the yard door the mid, front and rug rows reach on toward the doorway.
+  const door = state?.layout !== 'tower' && hasYardDoor(state);
   return {
-    left: Math.min(...sets.map((set) => room.start + PLACEMENT_INSET[set])),
+    left: Math.min(...sets.map((set) => (door && set in YARD_DOOR_REACH ? YARD_DOOR_REACH[set] : room.start + PLACEMENT_INSET[set]))),
     right: Math.max(...sets.map((set) => room.end - PLACEMENT_INSET[set])),
   };
 }
@@ -1873,7 +1891,8 @@ export function stackSurfaceAt(state, x, y, { give = 24, exclude = null, wallPie
   const pod = bogPod || (bog ? bogNearestPod(bog, x, y) : null);
   const room = pod ? { start: pod.left, end: pod.right } : placementRoom(state);
   const floorY = pod ? pod.floorY : INTERIOR.floorY;
-  const px = Math.round(Math.max(room.start + 12, Math.min(room.end - 12, finite(x, room.start))));
+  const floorX = Math.round(Math.max(room.start + 12, Math.min(room.end - 12, finite(x, room.start))));
+  let px = floorX;
   const py = finite(y, floorY);
   // A piece being moved never lands on itself or on what rests on it.
   const skip = exclude != null ? new Set([Number(exclude), ...riders(state, exclude).map((row) => row.id)]) : null;
@@ -1882,6 +1901,12 @@ export function stackSurfaceAt(state, x, y, { give = 24, exclude = null, wallPie
     if (pod && (row.y < pod.ceilingY - 20 || row.y > pod.floorY + 40)) return false;
     return true;
   });
+  // #1533: by the yard door a point over a piece standing in the doorway's reach keeps its x (the bare
+  // floor there keeps the clamp above).
+  if (!pod && state.layout !== 'tower' && hasYardDoor(state)) {
+    const wide = Math.round(Math.max(Math.min(...Object.values(YARD_DOOR_REACH)), Math.min(px, finite(x, room.start))));
+    if (wide < px && pieces.some((row) => restLines(row).some((line) => wide >= line.left && wide <= line.right))) px = wide;
+  }
   let best = null;
   let inside = null;
   for (const row of pieces) {
@@ -1934,9 +1959,9 @@ export function stackSurfaceAt(state, x, y, { give = 24, exclude = null, wallPie
   }
   if (floorBands) {
     const plat = floorBandAtY(py, { floorY });
-    return { x: px, y: floorY + PLAT_DEPTH[plat], on: null, plat };
+    return { x: floorX, y: floorY + PLAT_DEPTH[plat], on: null, plat };
   }
-  return { x: px, y: floorY, on: null };
+  return { x: floorX, y: floorY, on: null };
 }
 
 /**

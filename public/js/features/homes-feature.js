@@ -871,7 +871,8 @@ export function ensureFurnitureItems() {
 // Module state
 // ---------------------------------------------------------------------------
 
-let houseDecor = createHomeDecorState();
+// #1533: the ground floor opens on the yard (home-decor hasYardDoor); its rows reach the doorway.
+let houseDecor = createHomeDecorState({ yardDoor: true });
 let showroomActive = false;
 /** One decor slice per Tower floor; furniture storage is shared with the house (one furniture bag). */
 let towerDecor = [];
@@ -13917,7 +13918,7 @@ export function visitorHomeState(view = {}, opts = {}) {
       .slice(0, TOWER_CONFIG.MAX_FLOORS)
       .map((row) => normalizeHomeDecorState({ ...row, wallSegments: TOWER_GEO.wallSegments, layout: 'tower', starterKit: true })),
     style,
-    decor: normalizeHomeDecorState(slice.decor || {}),
+    decor: normalizeHomeDecorState({ ...(slice.decor || {}), yardDoor: true }),
     // R5 (G1313): the upper floors and the Doors joining them (Neighbours::homesSlice floors), as the
     // owner's own house reads them; none for a viewer the site keeps outside (forVisitor).
     floors: visitorFloors(slice.floors, slice.decor),
@@ -17663,7 +17664,7 @@ export const homesFeature = {
     lastHomeRoom = null;
     const ground = Number(slice?.streetGround);
     savedStreetGround = !slice ? STREET_GROUND_Y : Number.isFinite(ground) ? ground : OLD_STREET_GROUND_Y;
-    houseDecor = normalizeHomeDecorState(slice?.decor || {});
+    houseDecor = normalizeHomeDecorState({ ...(slice?.decor || {}), yardDoor: true });
     decor = houseDecor;
     cult = normalizeCultivationState(slice?.cult || {});
     streetStyle = STREET_STYLE_BY_KEY[slice?.streetStyle]?.built ? slice.streetStyle : null;
