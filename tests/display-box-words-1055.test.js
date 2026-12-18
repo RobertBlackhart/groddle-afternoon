@@ -24,7 +24,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import '../public/js/features/index.js?v=2517f99a'; // the item catalog
+import '../public/js/features/index.js?v=69c2b76c'; // the item catalog
 import { DISPLAY_LOSES, createHomeDecorState, displayDeposit, displayKeepsWords, displayRefusal, displayWithdraw, normalizeHomeDecorState } from '../public/js/home-decor.js?v=aa8bda76';
 import { STORAGE_TEXT, applyOwnerOp, sdbSelling, sdbUntradeable, sdbVerbs, setSdbPrice, takeSoldCopies } from '../public/js/home-storage.js?v=bfb00573';
 import { canBeTraded } from '../public/js/tradeable.js?v=66736859';

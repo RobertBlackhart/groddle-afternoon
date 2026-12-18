@@ -109,7 +109,7 @@ import { koulatoJarsFeature } from './koulato-jars-feature.js?v=a07e0936'; FEATU
 // #927: a street script's trade with the player (Unnu Slight's dragon eats 80 Broccoli for a Ruby).
 import { streetRewardsFeature } from './street-rewards-feature.js?v=db03b922'; FEATURES.push(streetRewardsFeature);
 import { rebuiltRoomsFeature } from './rebuilt-rooms-feature.js?v=d9289f95'; FEATURES.push(rebuiltRoomsFeature);
-import { quarterFeature } from './quarter-feature.js?v=cb05111a'; FEATURES.push(quarterFeature);
+import { quarterFeature } from './quarter-feature.js?v=96763ec7'; FEATURES.push(quarterFeature);
 // #1536: Housing Style Showroom sandbox (inert outside ?showroom= practice copy; before treehouse-feature for treehouseHeld).
 import { housingShowroomFeature } from './housing-showroom-feature.js?v=6e6041a0'; FEATURES.push(housingShowroomFeature);
 import { treehouseFeature } from './treehouse-feature.js?v=e14fe01d'; FEATURES.push(treehouseFeature);
@@ -188,7 +188,7 @@ import { boardsMpFeature } from './boards-mp-feature.js?v=0dcf388c'; FEATURES.pu
 import { bugReportFeature } from './bug-report-feature.js?v=19a98d3a'; FEATURES.push(bugReportFeature);
 import { playerVerbsMpFeature } from './player-verbs-mp-feature.js?v=aa7acbd8'; FEATURES.push(playerVerbsMpFeature);
 import { snapsFeature } from './snaps-feature.js?v=5730fb27'; FEATURES.push(snapsFeature);
-import { homeStreetMpFeature } from './home-street-mp-feature.js?v=b512f142'; FEATURES.push(homeStreetMpFeature);
+import { homeStreetMpFeature } from './home-street-mp-feature.js?v=46bb07a3'; FEATURES.push(homeStreetMpFeature);
 import { swoonerfliesFeature } from './swoonerflies-feature.js?v=54982114'; FEATURES.push(swoonerfliesFeature);
 import { homePoolMpFeature } from './home-pool-mp-feature.js?v=eda3419c'; FEATURES.push(homePoolMpFeature);
 import { yardVerbsMpFeature } from './yard-verbs-mp-feature.js?v=d42afc77'; FEATURES.push(yardVerbsMpFeature);

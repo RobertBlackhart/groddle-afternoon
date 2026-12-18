@@ -2867,9 +2867,14 @@
   "deployed": "2026-12-18"
  },
  "git": {
-  "commits": 7073,
+  "commits": 7096,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-18",
+    "kind": "fix",
+    "text": "Showroom, route and Finder styles use the design tokens"
+   },
    {
     "date": "2026-12-18",
     "kind": "improve",
@@ -2917,6 +2922,66 @@
    },
    {
     "date": "2026-12-18",
+    "kind": "new",
+    "text": "Light Switch wired to a room's lamps, and Only this one in Brightness"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "new",
+    "text": "Show all contributors under a Feat's top five"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "new",
+    "text": "Icons and Garden Gnomes line up with Nudgery II and III in Decorate"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "fix",
+    "text": "Climb Lab chained bounds finish the climb at the top, and the cloud band no longer hides you"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "improve",
+    "text": "Reporting from an IM says the whole conversation goes to the administrators, in a tidier report window"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "fix",
+    "text": "Climb Lab jump from the summit's far end no longer snaps you back to the lip"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "improve",
+    "text": "Climb Lab chains run evenly: no corner surges, no stand on a late press"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "improve",
+    "text": "Climb Lab summit: jump off freely, the rope pays out and swings you back"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "improve",
+    "text": "Climb Lab Rope up in mid-air starts the climb from there"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "improve",
+    "text": "Climb Lab rope catches you off the summit and swings you back"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "fix",
+    "text": "Climb Lab invisible walls at the summit and odd bounds at corners"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "improve",
+    "text": "Climb Lab bounds, chains and quoins (faster novice climb)"
+   },
+   {
+    "date": "2026-12-18",
     "kind": "improve",
     "text": "Signpost Edit button shows Tiny Speck's edit pencil"
    },
@@ -2924,74 +2989,9 @@
     "date": "2026-12-18",
     "kind": "fix",
     "text": "Signpost Edit button and hall vote flag drew blank"
-   },
-   {
-    "date": "2026-12-18",
-    "kind": "fix",
-    "text": "Overnight check batch (#1411 Bog Apt pods, #1513/#1516 ceiling lamps, #1515 grinder lightshow, #1517/#1519/#1521 tower UX/floor/sign, #1518 spaceship cabinets, #1522 copyable Ur date, #1524 Shrine to Tii, #1525 Shrine check favor, #1514 120 snaps)"
-   },
-   {
-    "date": "2026-12-18",
-    "kind": "improve",
-    "text": "Merge climbpolish (faster Climb Lab, ledge rest stops, Tiny Speck al1 mountain rock)"
-   },
-   {
-    "date": "2026-12-18",
-    "kind": "fix",
-    "text": "Exploit review lockdown for Old Groddle Vault (#1501), fixed-machine refusal guard, and Tier-1 release gate cleanup"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "fix",
-    "text": "Host Event Disco Party (#1508, #1509), Group Hall Library Annex flatness (#1505), and shared Community Machine Rooms (#1507)"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "improve",
-    "text": "The Climb Lab climbs faster, catches falls on ledges, and wears Tiny Speck's mountain rock"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "new",
-    "text": "Dec 17 decisions (cleanup 3% floor & capped gruel, Snap Hide location #1496, yard/basement Glitchmas trees #1492, Old Groddle Vault in Lab #1501, Hechey Track herb bed removal #1500, Group Hall shrine perk #1494)"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "fix",
-    "text": "Daily Cleanup sync/rewards/cache fixes, #1499 Exit Find pill button, and #1502 barnacle-canopy reseats"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "fix",
-    "text": "The cleanup's in-place rebuild reads the trip's answer"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "new",
-    "text": "A daily cleanup project, featured for everyone"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "fix",
-    "text": "Evening check fixes (#1484, #1485, #1489, #1490, #1493, live tower sync, element shrine donations)"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "fix",
-    "text": "A featured tower restoration goes by its building"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "fix",
-    "text": "Door route glow scaling (#1477, #1478), per-hall shrine blessings (#1476), Weird Door fixes (#1479, #1481, #1482), and Paradise low-mood notices (#1472)"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "improve",
-    "text": "Include alternate emoji and plain-subject feature/fix commits in restoration history"
    }
   ]
  },
- "tests": 2580,
+ "tests": 2581,
  "generatedAt": "2026-12-18"
 }

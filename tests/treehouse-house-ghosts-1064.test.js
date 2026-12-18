@@ -41,7 +41,7 @@ const { normalizePlayerSave } = await import('../public/js/player-save.js?v=ab28
 const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=2b1db9f5');
 const { homesFeature, enterTreehouse } = await import('../public/js/features/homes-feature.js?v=42e1002d');
 const { homeTowerFeature } = await import('../public/js/features/home-tower-feature.js?v=5c05419f');
-const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=b512f142');
+const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=46bb07a3');
 const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=66b2075c');
 const { trophyInfoFeature } = await import('../public/js/features/trophy-info-feature.js?v=f4b00953');
 const { BDAY_TSID } = await import('../public/js/birthday-party.js?v=2505079e');

@@ -66,6 +66,8 @@ import { loadStreetData } from '../street-loader.js?v=058d1dc0';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=a9dad3a0';
 import { APARTMENT, APARTMENT_ROOM_TEXT } from '../apartment.js?v=35d79a6a';
+import { aptPieceUrl } from '../apartment-style.js?v=28acb462';
+import { wantsHiresDecos } from '../deco-hires.js?v=1446033e';
 import { isBogApartmentStreet } from '../bog-apartments.js?v=6b7f2f96';
 import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=d2036b71';
 import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=ea97ee28';
@@ -1626,9 +1628,12 @@ export const quarterFeature = {
         refreshTowerFloors(engine);
       }
       if (!isBogApartmentStreet(street?.tsid) && typeof globalThis.PIXI !== 'undefined') {
-        for (const name of [APARTMENT.art, APARTMENT.door.sprite, APARTMENT.lightFixture.piece]) {
+        for (const name of [APARTMENT.art, APARTMENT.door.sprite]) {
           if (name) textureFromUrl(`assets/decos/groddle/${name}.png`);
         }
+        // The ceiling fixture is an Apt Suite piece (homes-feature draws it from aptPieceUrl); the old
+        // decos/groddle copy is gone, so asking there failed on every tower visit (live report errors 12-18).
+        textureFromUrl(aptPieceUrl(APARTMENT.lightFixture.piece, wantsHiresDecos(engine?.resolution || 1)));
       }
     }
     // QA (solo): &homesteaderdemo=1 plays a returning lot holder's first visit after Homesteader came
