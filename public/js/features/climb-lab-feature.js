@@ -60,9 +60,9 @@ import {
   tierTuning,
   topAnchor,
   wallHitBoxFor,
-} from '../climb-lab.js?v=f16d1265';
-import { climbLabLandmarks } from '../climb-lab-street.js?v=d0b0d45f';
-import { climbLabSession } from '../climb-lab-boot.js?v=fcf14680';
+} from '../climb-lab.js?v=a82a25b0';
+import { climbLabLandmarks } from '../climb-lab-street.js?v=5c3641f8';
+import { climbLabSession } from '../climb-lab-boot.js?v=dd6b5892';
 import { mapVisit } from '../map-visit.js?v=b6dade5d';
 import { addItem, countItem, ensureItem } from '../inventory.js?v=2f6c65d7';
 import { onArrives, sourceFromUrl, textureFromUrl } from '../textures.js?v=df50f621';
@@ -967,10 +967,11 @@ function stepOff(engine, where, { fromJump = false } = {}) {
   c.rot = 0;
   c.move = null;
   // Stepping off the rock unclips: the next climb fixes its own first anchor. At the top a roped climber
-  // stays clipped to an anchor on the summit (Austin 2026-12-18: off the top with the rope on, "I would
-  // expect that to have a max rope then fling you back to the wall"): step or jump off and the rope
-  // catches you and swings you back onto the rock.
-  c.anchors = where === 'top' && tune().roped && c.ropedUp ? [st.profile.length] : [];
+  // is tied to the top anchor but not on the rope (Austin 2026-12-18: walk and jump off normally, the rope
+  // running out the moment you fall, then swinging you back to the wall): stepFall clips it below the lip.
+  c.anchors = [];
+  c.topTie = where === 'top' && tune().roped && c.ropedUp ? st.profile.length : null;
+  c.payout = 0;
   st.anchorsDrawn = -1;
   if (where === 'top') {
     player.x = st.top.x + 26;
@@ -1076,6 +1077,7 @@ function untieNow(engine) {
   st.run = null;
   c.ropedUp = false;
   c.anchors = [];
+  c.topTie = null;
   st.anchorsDrawn = -1;
   engine.toast?.(wasClimbing ? 'Untied and returned to the base.' : 'Untied.', 1600);
   syncWallSprite(engine);

@@ -23,7 +23,7 @@ import {
   stepBound,
   stepWall,
   tierTuning,
-} from '../public/js/climb-lab.js?v=f16d1265';
+} from '../public/js/climb-lab.js?v=a82a25b0';
 
 const ROOT = join(import.meta.dirname, '..');
 const PROFILE = buildProfile(JSON.parse(readFileSync(join(ROOT, 'public/assets/lab/climb-lab.json'), 'utf8')));
@@ -260,7 +260,7 @@ describe('the lab\'s quoins', () => {
 
 describe('the summit', () => {
   test('is no rest stop, on the wall or off it, so a fall off the top is not caught back onto it', async () => {
-    const { restStopAt, restStops } = await import('../public/js/climb-lab.js?v=f16d1265');
+    const { restStopAt, restStops } = await import('../public/js/climb-lab.js?v=a82a25b0');
     const last = PROFILE.segs[PROFILE.segs.length - 1];
     assert.equal(last.kind, 'ledge');
     assert.equal(restStopAt(PROFILE, last.s0 + last.len / 2), null);
@@ -272,7 +272,7 @@ describe('the summit', () => {
 
 describe('walking off the summit', () => {
   test('no barrier stands at the summit ledge\'s end; every lower ledge keeps the face rising from its end', async () => {
-    const { climbLabBarriers } = await import('../public/js/climb-lab-street.js?v=d0b0d45f');
+    const { climbLabBarriers } = await import('../public/js/climb-lab-street.js?v=5c3641f8');
     const data = JSON.parse(readFileSync(join(ROOT, 'public/assets/lab/climb-lab.json'), 'utf8'));
     const ids = climbLabBarriers(data, PROFILE).map((b) => b.id);
     const last = PROFILE.segs[PROFILE.segs.length - 1];
@@ -283,7 +283,7 @@ describe('walking off the summit', () => {
 
 describe('bounds across corners (Austin 2026-12-18: "a few angles of rocks still look odd when jumping off")', () => {
   test('a corner\'s side is its own: open air just past a corner is outside, rock just behind it inside', async () => {
-    const { closestOnProfile } = await import('../public/js/climb-lab.js?v=f16d1265');
+    const { closestOnProfile } = await import('../public/js/climb-lab.js?v=a82a25b0');
     for (let i = 1; i < PROFILE.segs.length; i += 1) {
       const a = PROFILE.segs[i - 1];
       const b = PROFILE.segs[i];
@@ -298,7 +298,7 @@ describe('bounds across corners (Austin 2026-12-18: "a few angles of rocks still
 
   for (const dir of [1, -1]) {
     test(`chained bounds ${dir > 0 ? 'up' : 'down'} the whole wall never jump a frame or pass into the rock`, async () => {
-      const { closestOnProfile } = await import('../public/js/climb-lab.js?v=f16d1265');
+      const { closestOnProfile } = await import('../public/js/climb-lab.js?v=a82a25b0');
       const { c, ctx } = ropedAt(dir > 0 ? 0 : PROFILE.length - 10);
       const key = dir > 0 ? 'up' : 'down';
       let px = c.x;
@@ -316,31 +316,54 @@ describe('bounds across corners (Austin 2026-12-18: "a few angles of rocks still
   }
 });
 
-describe('off the top on the rope (Austin 2026-12-18: "a max rope then fling you back to the wall")', () => {
-  test('the summit\'s anchor catches a walk or a jump off the top and swings you back onto the rock', async () => {
-    const { startFall, stepSwing, ropePivot } = await import('../public/js/climb-lab.js?v=f16d1265');
+describe('off the top on the rope (Austin 2026-12-18: jump off normally, the rope running out as you fall, then swinging you back)', () => {
+  const top = () => PROFILE.points[PROFILE.points.length - 1];
+  function offTop({ x, vx, vy }) {
     const tune = tierTuning(climbTuning(), 'novice');
-    const ctx = { profile: PROFILE, tune, dt: 1, dtMs: 1000 / 60, holds: [], floorBetween: () => null };
-    for (const [vx, vy] of [[-3, 0], [-4.4, -9.5]]) {
-      const c = newClimber({ tier: 'novice' });
-      c.ropedUp = true;
-      c.anchors = [PROFILE.length];
-      const top = PROFILE.points[PROFILE.points.length - 1];
-      startFall(c, PROFILE, tune, { x: top.x - 52, y: top.y + 6, vx, vy });
-      assert.equal(c.mode, 'swing');
-      const pivot = ropePivot(c, PROFILE);
-      for (let f = 0; f < 600 && c.mode === 'swing'; f += 1) {
-        stepSwing(c, {}, ctx);
-        if (c.mode === 'swing') assert.ok(Math.hypot(c.x - pivot.x, c.y - pivot.y) <= c.ropeLen + 1e-6, 'never past the rope');
-      }
-      assert.equal(c.mode, 'wall', 'back on the rock');
-      assert.ok(c.s > PROFILE.length - 200);
+    const t = top();
+    const floorBetween = (fx, y0, y1) => (fx >= t.x - 30 && y0 <= t.y && y1 >= t.y ? t.y : null);
+    const ctx = { profile: PROFILE, tune, dt: 1, dtMs: 1000 / 60, holds: [], floorBetween };
+    const c = newClimber({ tier: 'novice' });
+    Object.assign(c, { ropedUp: true, anchors: [], topTie: PROFILE.length, mode: 'fall', x, y: t.y, vx, vy });
+    const seen = { apex: 0, ropeAt: null, ropeY: null, maxRope: 0 };
+    return { c, ctx, tune, seen };
+  }
+
+  test('a jump off the top flies free, the rope comes on below the lip, runs out, then swings you onto the rock', async () => {
+    const { stepFall, stepSwing } = await import('../public/js/climb-lab.js?v=a82a25b0');
+    const { c, ctx, tune, seen } = offTop({ x: top().x - 20, vx: -4.4, vy: -9.5 });
+    for (let f = 0; f < 900 && (c.mode === 'fall' || c.mode === 'swing'); f += 1) {
+      (c.mode === 'fall' ? stepFall : stepSwing)(c, {}, ctx);
+      seen.apex = Math.max(seen.apex, top().y - c.y);
+      if (c.mode === 'swing' && seen.ropeAt == null) { seen.ropeAt = f; seen.ropeY = c.y; }
+      if (c.mode === 'swing') seen.maxRope = Math.max(seen.maxRope, c.ropeLen);
     }
+    assert.ok(seen.apex > 100, `a full jump (${seen.apex.toFixed(0)} px up)`);
+    assert.ok(seen.ropeY > top().y, 'no rope on you until you drop below the top');
+    assert.ok(seen.maxRope >= tune.topPayout - 1, `the rope ran out (${seen.maxRope.toFixed(0)} px)`);
+    assert.equal(c.mode, 'wall', 'back on the rock');
+    assert.ok(c.s > PROFILE.length - 400);
   });
 
-  test('the feature keeps a roped climber clipped at the summit and draws the rope there', () => {
+  test('a walk off the edge: the rope runs out at once and swings you back', async () => {
+    const { stepFall, stepSwing } = await import('../public/js/climb-lab.js?v=a82a25b0');
+    const { c, ctx } = offTop({ x: top().x - 34, vx: -3, vy: 0 });
+    for (let f = 0; f < 900 && (c.mode === 'fall' || c.mode === 'swing'); f += 1) (c.mode === 'fall' ? stepFall : stepSwing)(c, {}, ctx);
+    assert.equal(c.mode, 'wall');
+    assert.equal(c.topTie, null, 'the tie is used up on the rock');
+  });
+
+  test('a jump in place on the summit lands back on it with no rope', async () => {
+    const { stepFall } = await import('../public/js/climb-lab.js?v=a82a25b0');
+    const { c, ctx } = offTop({ x: top().x + 26, vx: 0, vy: -9.5 });
+    for (let f = 0; f < 300 && c.mode === 'fall'; f += 1) stepFall(c, {}, ctx);
+    assert.equal(c.mode, 'off');
+    assert.equal(c.anchors.length, 0);
+    assert.equal(c.topTie, PROFILE.length, 'still tied for the next jump');
+  });
+
+  test('the feature ties a roped climber to the top with nothing clipped', () => {
     const src = readFileSync(join(ROOT, 'public/js/features/climb-lab-feature.js'), 'utf8');
-    assert.match(src, /c\.anchors = where === 'top' && tune\(\)\.roped && c\.ropedUp \? \[st\.profile\.length\] : \[\];/);
-    assert.match(src, /c\.mode === 'off' && t\.roped && c\.ropedUp && c\.anchors\.length/);
+    assert.match(src, /c\.anchors = \[\];\n  c\.topTie = where === 'top' && tune\(\)\.roped && c\.ropedUp \? st\.profile\.length : null;/);
   });
 });

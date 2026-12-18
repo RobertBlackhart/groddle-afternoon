@@ -23,10 +23,10 @@ import {
   ropePivot,
   spotS,
   wallHitBoxFor,
-} from '../public/js/climb-lab.js?v=f16d1265';
-import { startClimbLab } from '../public/js/climb-lab-boot.js?v=fcf14680';
-import { climbLabStreet } from '../public/js/climb-lab-street.js?v=d0b0d45f';
-import { climbLabFeature, climbLabFeatureState } from '../public/js/features/climb-lab-feature.js?v=7353eb3b';
+} from '../public/js/climb-lab.js?v=a82a25b0';
+import { startClimbLab } from '../public/js/climb-lab-boot.js?v=dd6b5892';
+import { climbLabStreet } from '../public/js/climb-lab-street.js?v=5c3641f8';
+import { climbLabFeature, climbLabFeatureState } from '../public/js/features/climb-lab-feature.js?v=7e7210f1';
 import { pointInHitBox, spriteWorldHitBox } from '../public/js/pick.js?v=f901d1ee';
 import { fakePixi } from './fake-scene.js';
 

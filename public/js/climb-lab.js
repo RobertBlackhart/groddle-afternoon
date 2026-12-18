@@ -126,6 +126,7 @@ export const CLIMB_TUNING = Object.freeze({
     wallGravity: 0.45,       // gravity while swinging on the rope, a share of the street's
     swingDamping: 0.010,     // per frame
     ropeBounce: 0.35,        // a hard catch on the rope springs back this share of its speed
+    topPayout: 230,          // off the summit roped: the rope runs out this far (px from the top anchor) before it catches
     rappelSpeed: 2.4,        // Down held while swinging lets rope out
     reelSpeed: 1.4,          // Up held while swinging takes it in
     pump: 0.06,              // Left/Right held while swinging push away / toward the rock
@@ -594,6 +595,8 @@ export function placeOnWall(c, profile, s, tune) {
  */
 export function attach(c, profile, s, tune, holds = null, { keepRot = false } = {}) {
   const events = [];
+  c.topTie = null;
+  c.payout = 0;
   let at = s;
   if (c.look === 'free' && holds?.length) {
     // On the nearest hold at or above the feet.
@@ -722,6 +725,22 @@ export function stepFall(c, input, ctx) {
     events.push({ type: 'land', y: floor, vy: c.vy, rot: c.rot });
     c.vy = 0;
     return events;
+  }
+  // Off the summit roped (Austin 2026-12-18): free to walk and jump up there with no rope on you; once
+  // you drop below the top the rope clips to the top anchor and runs out with you (stepSwing's payout),
+  // then catches you further down and swings you back onto the rock.
+  if (c.topTie != null && c.ropedUp && c.vy > 0) {
+    const a = pointAt(profile, c.topTie);
+    if (c.y > a.y + 4) {
+      const tune = ctx.tune || {};
+      c.anchors = [c.topTie];
+      c.topTie = null;
+      c.mode = 'swing';
+      c.ropeLen = Math.max(tune.minRope ?? 0, Math.hypot(c.x - a.x, c.y - a.y));
+      c.payout = Math.max(c.ropeLen, tune.topPayout ?? 230);
+      events.push({ type: 'swing', why: 'top', ropeLen: c.ropeLen, payout: c.payout });
+      return events;
+    }
   }
   const hit = closestOnProfile(profile, c.x, c.y);
   if (hit && hit.side < 0) {
@@ -1137,6 +1156,11 @@ export function stepSwing(c, input, ctx) {
   const prevY = c.y;
   c.x += c.vx * dt;
   c.y += c.vy * dt;
+  // Paying out (off the summit): the rope runs out with the fall until it reaches its length, then holds.
+  if (c.payout > c.ropeLen) {
+    c.ropeLen = Math.min(c.payout, Math.max(c.ropeLen, Math.hypot(c.x - pivot.x, c.y - pivot.y)));
+    if (c.ropeLen >= c.payout) c.payout = 0;
+  }
   // The rope: never longer than ropeLen from the pivot; a taut rope takes the outward speed.
   let rx = c.x - pivot.x;
   let ry = c.y - pivot.y;
