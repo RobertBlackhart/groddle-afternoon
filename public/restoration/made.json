@@ -1054,6 +1054,80 @@
       ]
     },
     {
+      "id": "cheese_stinky",
+      "anchor": "made-stinky-cheese",
+      "name": "Stinky Cheese",
+      "made": "2026-12-09",
+      "madeLabel": "9 December 2026",
+      "caption": "In Glitch, Cheese and Stinky Cheese shared the same clean yellow wedge, only drawn a little smaller for Stinky Cheese, while Very Stinky and Very Very Stinky Cheese aged visibly. A player noticed the two looked alike, so Stinky Cheese was redrawn as the missing step between them: a warmer yellow, slightly browner hole edges, a sprinkle of small brown specks and a rind just starting to crinkle.",
+      "display": {
+        "w": 135,
+        "h": 114
+      },
+      "image": {
+        "src": "/assets/sprites/icons/cheese_stinky@3x.webp",
+        "w": 135,
+        "h": 114,
+        "label": "Redrawn for Groddle",
+        "alt": "The redrawn Stinky Cheese wedge: warmer yellow with browner hole rims, small brown specks on the top face and a slight crinkle starting along the left rind."
+      },
+      "original": {
+        "src": "/assets/made-art/stinky-cheese-before.webp",
+        "w": 135,
+        "h": 114,
+        "kind": "original",
+        "alt": "Tiny Speck's original Stinky Cheese: a smooth pale yellow wedge identical in look to fresh Cheese.",
+        "label": "Tiny Speck's original Stinky Cheese, the same wedge as fresh Cheese"
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Edited by an image model (Google Gemini Images (Hydrogen)) under Austin's direction from Tiny Speck's Cheese wedge, with Very Stinky Cheese as the guide to where the aging goes."
+        },
+        {
+          "label": "In the game",
+          "text": "The Stinky Cheese icon in your pack, in recipes and on its Encyclopedia page."
+        },
+        {
+          "label": "Licence",
+          "text": "Dedicated to the public domain under CC0 1.0, like the Tiny Speck art it comes from."
+        }
+      ]
+    },
+    {
+      "id": "sprites:lost-icons",
+      "anchor": "made-nine-lost-item-icons",
+      "name": "Nine lost item icons",
+      "made": "2026-12-09",
+      "madeLabel": "9 December 2026",
+      "caption": "Nine items from Glitch's files had no surviving picture from Tiny Speck: five unfinished artifacts (Fake Nose Made of Plastic with Glasses Attached, Scrap of Head Polishing Cloth, Stainless Precious Metal Fork, Torn Corner of a Map and Set Square), plus Paper Plane, Fireworks, Token of Appreciation and the hidden Escrow Bag. Each was drawn new to sit beside Tiny Speck's icons in the Encyclopedia without standing out.",
+      "display": {
+        "w": 270,
+        "h": 270
+      },
+      "image": {
+        "src": "/assets/made-art/lost-icons.webp",
+        "w": 540,
+        "h": 540,
+        "label": "Drawn for Groddle",
+        "alt": "Nine item icons in a three by three grid: a fake pink nose with round glasses and a brown mustache, a folded cream silk cloth with frayed edges, a slender silver three-prong fork, a torn triangular parchment map corner, a wooden set square, a white folded paper plane, a tied bundle of red yellow and blue firework rockets, a round brass heart token, and a cloth drawstring bag closed with a small brass padlock."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model (Google Gemini Images (Hydrogen)) under Austin's direction, with Tiny Speck's own item icons as the guide to the angle, outline and soft shading."
+        },
+        {
+          "label": "In the game",
+          "text": "Shown on those items in the Encyclopedia and in the game whenever any of them is referenced, marked as drawn for Groddle."
+        },
+        {
+          "label": "Licence",
+          "text": "Dedicated to the public domain under CC0 1.0, like the Tiny Speck art it comes from."
+        }
+      ]
+    },
+    {
       "id": "bookcase_oak_library",
       "anchor": "made-oak-library-bookcase",
       "name": "Oak Library Bookcase",
@@ -2668,6 +2742,84 @@
         {
           "label": "Licence",
           "text": "Ours, made for Groddle and dedicated to the public domain under CC0 1.0, like the Tiny Speck pictures beside them."
+        }
+      ]
+    },
+    {
+      "id": "stinky-cheese",
+      "invention": "stinky-cheese-icon",
+      "anchor": "ours-stinky-cheese",
+      "name": "Stinky Cheese",
+      "decided": "2026-12-09",
+      "when": "Kept 9 December 2026",
+      "caption": "A player noticed that Cheese and Stinky Cheese looked the same. In Glitch, Tiny Speck drew Stinky Cheese as the same smooth yellow wedge as fresh Cheese, only slightly smaller, while Very Stinky and Very Very Stinky Cheese aged visibly. We redrew Stinky Cheese as the missing step between them: a warmer yellow, browner hole edges, a light scatter of brown specks and a rind just beginning to crinkle.",
+      "display": {
+        "w": 675,
+        "h": 162
+      },
+      "image": {
+        "src": "/assets/made-art/compare/stinky-cheese-ours.webp",
+        "w": 675,
+        "h": 162,
+        "label": "Ours: the same four cheeses with Stinky Cheese redrawn as the step between them",
+        "alt": "The same four cheese wedges in a row, now with Stinky Cheese slightly warmer, speckled and beginning to crinkle along its left rind so all four age step by step."
+      },
+      "original": {
+        "src": "/assets/made-art/compare/stinky-cheese-original.webp",
+        "w": 675,
+        "h": 162,
+        "label": "Tiny Speck's four cheeses in order: Cheese, Stinky, Very Stinky and Very Very Stinky",
+        "alt": "Four cheese wedges in a row: fresh Cheese and Tiny Speck Stinky Cheese look almost identical, followed by speckled Very Stinky Cheese and crinkled moldy Very Very Stinky Cheese.",
+        "kind": "original"
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Edited by an image model under Austin's direction directly from Tiny Speck's Cheese wedge, keeping the exact shape and angle with Very Stinky Cheese as the guide."
+        },
+        {
+          "label": "In the game",
+          "text": "Shown in your pack, in recipes and on the Stinky Cheese page in the Encyclopedia."
+        },
+        {
+          "label": "Licence",
+          "text": "Ours, made for Groddle and dedicated to the public domain under CC0 1.0, like the Tiny Speck pictures beside them."
+        }
+      ],
+      "parts": [
+        {
+          "name": "Stinky Cheese",
+          "original": {
+            "src": "/assets/made-art/compare/stinky-cheese-one-original.webp",
+            "w": 405,
+            "h": 342,
+            "label": "Tiny Speck's original Stinky Cheese",
+            "alt": "Tiny Speck's smooth pale yellow Stinky Cheese wedge."
+          },
+          "image": {
+            "src": "/assets/made-art/compare/stinky-cheese-one-ours.webp",
+            "w": 405,
+            "h": 342,
+            "label": "Ours, redrawn for Groddle",
+            "alt": "Our redrawn Stinky Cheese wedge with warmer yellow shading, small brown specks and a slightly crinkled left rind."
+          }
+        },
+        {
+          "name": "All four cheeses in order",
+          "original": {
+            "src": "/assets/made-art/compare/stinky-cheese-original.webp",
+            "w": 675,
+            "h": 162,
+            "label": "Tiny Speck's four cheeses in order",
+            "alt": "Tiny Speck fresh Cheese, original Stinky Cheese, Very Stinky Cheese and Very Very Stinky Cheese side by side."
+          },
+          "image": {
+            "src": "/assets/made-art/compare/stinky-cheese-ours.webp",
+            "w": 675,
+            "h": 162,
+            "label": "Ours: the four cheeses aging step by step",
+            "alt": "Fresh Cheese, our redrawn Stinky Cheese, Very Stinky Cheese and Very Very Stinky Cheese side by side."
+          }
         }
       ]
     },

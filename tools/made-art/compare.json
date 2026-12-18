@@ -336,6 +336,65 @@
     }
    ],
    "licence": "game-window"
+  },
+  {
+   "id": "stinky-cheese",
+   "invention": "stinky-cheese-icon",
+   "name": "Stinky Cheese",
+   "decided": "2026-12-09",
+   "caption": "A player noticed that Cheese and Stinky Cheese looked the same. In Glitch, Tiny Speck drew Stinky Cheese as the same smooth yellow wedge as fresh Cheese, only slightly smaller, while Very Stinky and Very Very Stinky Cheese aged visibly. We redrew Stinky Cheese as the missing step between them: a warmer yellow, browner hole edges, a light scatter of brown specks and a rind just beginning to crinkle.",
+   "display": {
+    "h": 162
+   },
+   "original": {
+    "file": "public/assets/made-art/compare/stinky-cheese-original.webp",
+    "label": "Tiny Speck's four cheeses in order: Cheese, Stinky, Very Stinky and Very Very Stinky",
+    "alt": "Four cheese wedges in a row: fresh Cheese and Tiny Speck Stinky Cheese look almost identical, followed by speckled Very Stinky Cheese and crinkled moldy Very Very Stinky Cheese."
+   },
+   "image": {
+    "file": "public/assets/made-art/compare/stinky-cheese-ours.webp",
+    "label": "Ours: the same four cheeses with Stinky Cheese redrawn as the step between them",
+    "alt": "The same four cheese wedges in a row, now with Stinky Cheese slightly warmer, speckled and beginning to crinkle along its left rind so all four age step by step."
+   },
+   "parts": [
+    {
+     "name": "Stinky Cheese",
+     "original": {
+      "file": "public/assets/made-art/compare/stinky-cheese-one-original.webp",
+      "label": "Tiny Speck's original Stinky Cheese",
+      "alt": "Tiny Speck's smooth pale yellow Stinky Cheese wedge."
+     },
+     "image": {
+      "file": "public/assets/made-art/compare/stinky-cheese-one-ours.webp",
+      "label": "Ours, redrawn for Groddle",
+      "alt": "Our redrawn Stinky Cheese wedge with warmer yellow shading, small brown specks and a slightly crinkled left rind."
+     }
+    },
+    {
+     "name": "All four cheeses in order",
+     "original": {
+      "file": "public/assets/made-art/compare/stinky-cheese-original.webp",
+      "label": "Tiny Speck's four cheeses in order",
+      "alt": "Tiny Speck fresh Cheese, original Stinky Cheese, Very Stinky Cheese and Very Very Stinky Cheese side by side."
+     },
+     "image": {
+      "file": "public/assets/made-art/compare/stinky-cheese-ours.webp",
+      "label": "Ours: the four cheeses aging step by step",
+      "alt": "Fresh Cheese, our redrawn Stinky Cheese, Very Stinky Cheese and Very Very Stinky Cheese side by side."
+     }
+    }
+   ],
+   "facts": [
+    {
+     "label": "How it was made",
+     "text": "Edited by an image model under Austin's direction directly from Tiny Speck's Cheese wedge, keeping the exact shape and angle with Very Stinky Cheese as the guide."
+    },
+    {
+     "label": "In the game",
+     "text": "Shown in your pack, in recipes and on the Stinky Cheese page in the Encyclopedia."
+    }
+   ],
+   "licence": "made-cc0"
   }
  ],
  "files": {
@@ -801,6 +860,48 @@
    "h": 463,
    "sha256": "06c2a4b41b8b720f1ecc083c36e736c5b65f45ad4161a870dc2b51e330ed47e7",
    "made": "tools/avatar-compositor/showcase.mjs --figures --max 1 (the default look at the stand frame, scale 3), cwebp -q 90"
+  },
+  "public/assets/made-art/compare/stinky-cheese-original.webp": {
+   "what": "Tiny Speck's four cheeses side by side at 3x: Cheese, original Stinky Cheese, Very Stinky Cheese, Very Very Stinky Cheese",
+   "w": 675,
+   "h": 162,
+   "sha256": "65464ecfc424249541d4ff845ece8b0734a612a06132b58ac9f608d988fffd98",
+   "made": "tools/made-art/cut-dec9-icons.py: each 3x cheese icon placed on one baseline 24 px apart with 12 px margin, lossless WebP",
+   "from": []
+  },
+  "public/assets/made-art/compare/stinky-cheese-ours.webp": {
+   "what": "The four cheeses side by side at 3x with our redrawn Stinky Cheese in position two",
+   "w": 675,
+   "h": 162,
+   "sha256": "ec019833a4cad3629cb167148e9dd9ea04aa7032ec7ae3bb56793913b7a7e23a",
+   "made": "tools/made-art/cut-dec9-icons.py: fresh, redrawn Stinky, Very Stinky and Very Very Stinky at 3x on one baseline 24 px apart with 12 px margin, lossless WebP",
+   "from": [
+    {
+     "file": "public/assets/sprites/icons/cheese_stinky@3x.webp",
+     "sha256": "e3a0fdbe1ea6690a14da6c7b92334fe77a5f214257b77a506e04dbfd3772ca61"
+    }
+   ]
+  },
+  "public/assets/made-art/compare/stinky-cheese-one-original.webp": {
+   "what": "Tiny Speck's original Stinky Cheese page art at 9x",
+   "w": 405,
+   "h": 342,
+   "sha256": "57f57f4db853a7057d6e7e280d0fe08ffa4503c6c038788d6ead5699f6bc946c",
+   "made": "Tiny Speck's cheese_stinky@9x.webp from git HEAD before the 2026-12-09 replacement, lossless WebP",
+   "from": []
+  },
+  "public/assets/made-art/compare/stinky-cheese-one-ours.webp": {
+   "what": "Our redrawn Stinky Cheese at 9x",
+   "w": 405,
+   "h": 342,
+   "sha256": "fff2e0ad66c8933f500214800e5bc669933304aea3471b7f8fae6dbf0f142eef",
+   "made": "tools/made-art/cut-dec9-icons.py: redrawn Stinky Cheese fitted into 405 x 342 with 9 px transparent margin, lossless WebP",
+   "from": [
+    {
+     "file": "public/assets/page-art/sprites/icons/cheese_stinky@9x.webp",
+     "sha256": "374a7fb9bad936780fb63dbee5948546e451df94df7b374520f30cdd5d315160"
+    }
+   ]
   }
  }
 }

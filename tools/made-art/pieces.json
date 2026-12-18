@@ -2,6 +2,70 @@
   "note": "The words players read in the Made for Groddle section of /restoration/ (tools/made-art/build-data.mjs): one piece per entry of tools/provenance/made-sprites.json, and the curated pieces from repainted-maps.json (map:<hub>, maps:<hub>,<hub>), subway-map-paper.json (subway:paper), world-map-2x.json (world:2x) and made-decos.json (decos:<group>[:<view>]). image.file and original.file under public/assets/made-art/ are pictures composed by tools/made-art/compose.py (tools/made-art/showcase.json). In facts and labels, {tool} is the provenance's model or tool, {overlap} the outline overlap its cut records, {w} and {h} the original's size in pixels, {regions} how many region maps were painted again. A gallery (maps:<hub>,<hub>) has parts: the words for each region's thumbnail and painting in the page's compare popup, where {name} is the region and {w} and {h} its thumbnail's size.",
   "pieces": [
     {
+      "id": "cheese_stinky",
+      "name": "Stinky Cheese",
+      "caption": "In Glitch, Cheese and Stinky Cheese shared the same clean yellow wedge, only drawn a little smaller for Stinky Cheese, while Very Stinky and Very Very Stinky Cheese aged visibly. A player noticed the two looked alike, so Stinky Cheese was redrawn as the missing step between them: a warmer yellow, slightly browner hole edges, a sprinkle of small brown specks and a rind just starting to crinkle.",
+      "display": {
+        "w": 135,
+        "h": 114
+      },
+      "image": {
+        "label": "Redrawn for Groddle",
+        "alt": "The redrawn Stinky Cheese wedge: warmer yellow with browner hole rims, small brown specks on the top face and a slight crinkle starting along the left rind."
+      },
+      "original": {
+        "file": "public/assets/made-art/stinky-cheese-before.webp",
+        "kind": "original",
+        "label": "Tiny Speck's original Stinky Cheese, the same wedge as fresh Cheese",
+        "alt": "Tiny Speck's original Stinky Cheese: a smooth pale yellow wedge identical in look to fresh Cheese."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Edited by an image model ({tool}) under Austin's direction from Tiny Speck's Cheese wedge, with Very Stinky Cheese as the guide to where the aging goes."
+        },
+        {
+          "label": "In the game",
+          "text": "The Stinky Cheese icon in your pack, in recipes and on its Encyclopedia page."
+        }
+      ]
+    },
+    {
+      "id": "sprites:lost-icons",
+      "name": "Nine lost item icons",
+      "sprites": [
+        "artifact_nose_of_plastic",
+        "artifact_scrap_of_head_polishing_cloth",
+        "artifact_stainless_precious_metal_fork",
+        "artifact_torn_corner_map",
+        "set_square",
+        "paper_plane",
+        "fireworks",
+        "token_of_appreciation",
+        "bag_escrow"
+      ],
+      "caption": "Nine items from Glitch's files had no surviving picture from Tiny Speck: five unfinished artifacts (Fake Nose Made of Plastic with Glasses Attached, Scrap of Head Polishing Cloth, Stainless Precious Metal Fork, Torn Corner of a Map and Set Square), plus Paper Plane, Fireworks, Token of Appreciation and the hidden Escrow Bag. Each was drawn new to sit beside Tiny Speck's icons in the Encyclopedia without standing out.",
+      "display": {
+        "w": 270,
+        "h": 270
+      },
+      "image": {
+        "file": "public/assets/made-art/lost-icons.webp",
+        "label": "Drawn for Groddle",
+        "alt": "Nine item icons in a three by three grid: a fake pink nose with round glasses and a brown mustache, a folded cream silk cloth with frayed edges, a slender silver three-prong fork, a torn triangular parchment map corner, a wooden set square, a white folded paper plane, a tied bundle of red yellow and blue firework rockets, a round brass heart token, and a cloth drawstring bag closed with a small brass padlock."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) under Austin's direction, with Tiny Speck's own item icons as the guide to the angle, outline and soft shading."
+        },
+        {
+          "label": "In the game",
+          "text": "Shown on those items in the Encyclopedia and in the game whenever any of them is referenced, marked as drawn for Groddle."
+        }
+      ]
+    },
+    {
       "id": "sprites:code-mode",
       "name": "The code laptop and coding sparks",
       "sprites": [

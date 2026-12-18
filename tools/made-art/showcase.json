@@ -324,6 +324,51 @@
     }
    ]
   },
+  "public/assets/made-art/lost-icons.webp": {
+   "what": "The nine lost item icons drawn for Groddle, laid out in a three by three grid at 3x",
+   "w": 540,
+   "h": 540,
+   "sha256": "8f502f326c5838f3bf402ce1db35fc647c61b9f8f74013859539a584aebbcad6",
+   "made": "tools/made-art/cut-dec9-icons.py: each shipped 3x lost item icon centred in a 156 px cell, 20 px gaps, 16 px margin, lossless WebP",
+   "from": [
+    {
+     "file": "public/assets/sprites/icons/artifact_nose_of_plastic@3x.webp",
+     "sha256": "225705836f951b0cfc0440afd87eabf6b8373c7bf896a721a0002d1fd76a2826"
+    },
+    {
+     "file": "public/assets/sprites/icons/artifact_scrap_of_head_polishing_cloth@3x.webp",
+     "sha256": "65c020ba21af7392b76905f5cdc58f39e58483d683b1169d6e59671190ea96d2"
+    },
+    {
+     "file": "public/assets/sprites/icons/artifact_stainless_precious_metal_fork@3x.webp",
+     "sha256": "fcf62cee3be836770b2419cb8411a6043726fee467e8dd3bb77772b67a10e02c"
+    },
+    {
+     "file": "public/assets/sprites/icons/artifact_torn_corner_map@3x.webp",
+     "sha256": "8ad56455e502ab8f400009565401224a5393629a19b266857225a516ef85c8a3"
+    },
+    {
+     "file": "public/assets/sprites/icons/set_square@3x.webp",
+     "sha256": "5935b351d3a85ae304af73200d129ec0de3db8a3513a53a023e36c57413ea9eb"
+    },
+    {
+     "file": "public/assets/sprites/icons/paper_plane@3x.webp",
+     "sha256": "a5e859242a5d420b1457f85b7ce62ad33cff96e6b1a5215547ea6ab3b32539ff"
+    },
+    {
+     "file": "public/assets/sprites/icons/fireworks@3x.webp",
+     "sha256": "7f2bf1167a51a606c21e83adad2dc322d74b13c35ab1ca55097827b75fd50e86"
+    },
+    {
+     "file": "public/assets/sprites/icons/token_of_appreciation@3x.webp",
+     "sha256": "5aa5e9168845e9a55fcf995f97e3b91f401861226c720ccb4e4542cc15cccb41"
+    },
+    {
+     "file": "public/assets/sprites/icons/bag_escrow@3x.webp",
+     "sha256": "9b80a51fa80ecd02ce1c2d3e625e903a36f8408375e09c3dde44b5cc4c677278"
+    }
+   ]
+  },
   "public/assets/made-art/lp-props.webp": {
    "what": "Walk Toward the Light's made shade, dish, striped pole and stone ledge",
    "w": 1032,
@@ -489,6 +534,14 @@
      "sha256": "8cae157adf6b976b9fdc07ea74b45b06e15303cf17bc5359642407e10ed65f70"
     }
    ]
+  },
+  "public/assets/made-art/stinky-cheese-before.webp": {
+   "what": "Tiny Speck's original Stinky Cheese pack icon at 3x, before the redrawn step",
+   "w": 135,
+   "h": 114,
+   "sha256": "5410b29a7ac57ff9969459212aeba8d419a3b5d2441010345fcb7307c785e0f1",
+   "made": "Tiny Speck's shipped cheese_stinky@3x.webp from git HEAD before the 2026-12-09 replacement, lossless WebP",
+   "from": []
   },
   "public/assets/made-art/subway-map-paper-line.webp": {
    "what": "The recreated Subway System paper with the Red Line and its stations drawn on it",
