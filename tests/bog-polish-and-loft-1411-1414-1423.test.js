@@ -73,7 +73,7 @@ const {
   snapPlacement,
   stackSurfaceAt,
   toggleBogStockFixture,
-} = await import('../public/js/home-decor.js?v=4a47bef0');
+} = await import('../public/js/home-decor.js?v=a8abde32');
 const {
   BOG_CELLAR_BED,
   createBogCellarState,
@@ -86,7 +86,7 @@ const {
   homesFeature,
   settleStacksOntoFloor,
   visitorHomeScene,
-} = await import('../public/js/features/homes-feature.js?v=035ec9a8');
+} = await import('../public/js/features/homes-feature.js?v=dd399d6f');
 
 const ROOT = join(import.meta.dirname, '..');
 

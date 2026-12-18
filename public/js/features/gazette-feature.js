@@ -24,7 +24,7 @@
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=6d59d6aa';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { copyForVerb, copyTags, setCopyTag, takeToolCopy } from '../tools.js?v=bf96d2f1';
-import { openNoteView } from '../note-view.js?v=406defd0';
+import { openNoteView } from '../note-view.js?v=d41bb89e';
 import { textureFromUrl } from '../textures.js?v=df50f621';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { loadStreetData } from '../street-loader.js?v=058d1dc0';

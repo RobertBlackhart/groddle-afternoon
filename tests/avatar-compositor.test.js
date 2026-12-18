@@ -15,8 +15,8 @@ import {
 } from '../public/js/avatar-rig.js?v=4bcbfc6e';
 import {
   COLOR_FIELDS, articleColors, expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook, vectorFieldsFromColors,
-} from '../public/js/avatar-looks.js?v=211a3e0f';
-import { SHEET_ORDER, bakeLook } from '../public/js/avatar-compositor.js?v=cc1cf75c';
+} from '../public/js/avatar-looks.js?v=22166034';
+import { SHEET_ORDER, bakeLook } from '../public/js/avatar-compositor.js?v=42d0981d';
 import { CORE_FRAMES, IDLE_FRAMES, IDLE_SHEETS, SHEET_FRAMES } from '../public/js/avatar-anims.js?v=ac225e19';
 import { VECTOR_AVATAR, VECTOR_AVATAR_HIRES } from '../public/js/avatar-vector-sheets.js?v=79e10294';
 import { FIRST_DRAW_SPRITES, HIRES_SPRITES } from '../public/js/sprite-hires.js?v=1bbd9063';

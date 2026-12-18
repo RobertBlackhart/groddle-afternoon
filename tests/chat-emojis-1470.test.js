@@ -17,7 +17,7 @@ import {
   emojiSegments,
   hasChatEmoji,
 } from '../public/js/chat-emojis.js?v=e9d8b19a';
-import { appendLinkedText, linkSegments, linkifyTextNodes } from '../public/js/chat-links.js?v=d222de94';
+import { appendLinkedText, linkSegments, linkifyTextNodes } from '../public/js/chat-links.js?v=bb3e768f';
 import { FakeEl, page } from './social-fake-dom.js';
 
 const pub = join(import.meta.dirname, '..', 'public');

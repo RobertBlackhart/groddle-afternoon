@@ -134,7 +134,7 @@ import { GIFT_BOX_OFFER } from '../public/js/gifts.js?v=fd29cfae';
 // #927: the trades street scripts make with the player (Unnu Slight's dragon).
 import { streetRewardTransforms } from '../public/js/street-rewards.js?v=7fed7a86';
 import { KEPT_OWN } from '../public/js/drops-mp.js?v=2be57ab1';
-import { BOOK_CLASS, BOOK_LIMITS } from '../public/js/books.js?v=777bd6db';
+import { BOOK_CLASS, BOOK_LIMITS } from '../public/js/books.js?v=1bc884f0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const OUT = sitePath('data', 'economy.json');

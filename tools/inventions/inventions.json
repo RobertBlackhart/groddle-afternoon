@@ -778,6 +778,27 @@
    ]
   },
   {
+   "id": "volcano-villa-lava-box",
+   "title": "Lava-pit bounce box in Volcano Villa: dropping into the lava pit fires the street's own bounce event (gravity x-7 for 300 ms), throwing the avatar cleanly back out; where the box sits is inferred from the pit walls and lava art",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/location-events.js",
+     "symbol": "INFERRED_EVENT_BOXES"
+    },
+    {
+     "file": "public/js/location-events.js",
+     "symbol": "inferStreetEventBoxes"
+    }
+   ],
+   "why": "Report #1204 / owe#155. The bounce event is Tiny Speck's (LA9QNMSIV4F3143.xml bounce: gravity -7, duration 300 ms, one Collision-triggered Event Box objref IA9DGKB6G6F3IP6); the box's coordinates were never archived. One box spanning wall_1318613199625 (world x 549) to wall_1318613199626 (world x 988) along bounds.b (world y 0), 60 px tall at the foreground lava lip, well below both banks.",
+   "ruling": "Austin 2026-12-06 (G1377) / 2026-12-18 (#1204, owe#155): approved, inferred placement",
+   "rows": [
+    "G1377"
+   ]
+  },
+  {
    "id": "barnacle-facing-out",
    "title": "Edge barnacles mirrored to face outward",
    "kind": "visual",
@@ -1450,7 +1471,17 @@
     "hall_vault_stone_closed",
     "hall_vault_stone_open",
     "hall_vault_gilded_closed",
-    "hall_vault_gilded_open"
+    "hall_vault_gilded_open",
+    "cheese_stinky",
+    "artifact_nose_of_plastic",
+    "artifact_scrap_of_head_polishing_cloth",
+    "artifact_stainless_precious_metal_fork",
+    "artifact_torn_corner_map",
+    "set_square",
+    "paper_plane",
+    "fireworks",
+    "token_of_appreciation",
+    "bag_escrow"
    ],
    "rulingHints": [
     "Austin 2026-12-09: art job 21 accepted, the plain Painting's 51 x 70 portrait redrawn (tools/swf-bitmaps REPLACE); the frame, mat and shine stay Tiny Speck's"
@@ -15600,17 +15631,17 @@
   },
   {
    "id": "giant-icon-bob",
-   "title": "Placed Giant Icons bob gently, lifting 0-6 px over where they stand",
+   "title": "Optional Float / Settle verb lets a player float any placed Giant Icon 0-6 px over where it stands (grounded by default like Glitch)",
    "kind": "visual",
    "status": "kept",
    "where": [
     {
      "file": "public/js/features/giant-icons-feature.js",
-     "symbol": "giantIconsFeature.onTick (the bob: sprite pivot.y and _worldHitBelow)"
+     "symbol": "giantIconsFeature.verbsFor / runVerb (toggle_float) and onTick (pivot.y lift when row.float)"
     }
    ],
-   "why": "Glitch's placed Icons stood still (items/include/icon.js, static two-frame SWFs); the bob is ours. It moved the sprite's y, so Icons placed together swapped which was in front (#1291); it now lifts the picture by its pivot and the sort key stays at rest (tests/giant-icons-bob-order-1291.test.js).",
-   "ruling": "Austin 2026-12-14: keep the icon bob, fixed so icons keep their order",
+   "why": "Glitch's placed Icons stood still on the ground (items/include/icon.js, static two-frame SWFs). Placed Icons now settle to the ground by default, with an optional per-Icon Float / Settle verb (saved as row.float and shown to home visitors via Neighbours::iconRows) lifting by pivot.y so draw order stays stable (#1291, tests/giant-icons-bob-order-1291.test.js).",
+   "ruling": "Austin 2026-12-18: settle placed Giant Icons to the ground by default like Glitch, with an opt-in Float / Settle option per placed Icon",
    "rows": [],
    "noCompare": "a motion, not a picture: the Icon art is Tiny Speck's own, unchanged"
   },
@@ -15869,6 +15900,46 @@
    "ruling": "Austin 2026-12-16 (#1457, I524): \"Bidirectional RL <-> Ur Date Converter\", \"Your Ur Birthday / Imagination Date\", \"In-Game Ur New Year Turnover Celebration ... zero economy impact\"",
    "noCompare": "An addition to Glitch's calendar page, which the same tab still shows; there is no original to set beside it.",
    "rows": []
+  },
+  {
+   "id": "stinky-cheese-icon",
+   "title": "Stinky Cheese redrawn as the missing aging step between Cheese and Very Stinky Cheese (I286, #877; art job 24)",
+   "kind": "visual",
+   "status": "kept",
+   "ruling": "Austin 2026-12-09 (idea I286, #877, art queue job 24, picture 97): accepted redrawn Stinky Cheese edit of Tiny Speck Cheese; pad a transparent margin, clear alpha 1-3 noise, list as our addition beside the originals",
+   "where": [
+    {
+     "file": "tools/made-art/cut-dec9-icons.py"
+    },
+    {
+     "file": "tools/provenance/made-sprites.json"
+    }
+   ],
+   "why": "In Glitch, Tiny Speck drew Stinky Cheese as the same smooth yellow wedge as fresh Cheese, only slightly smaller, while Very Stinky and Very Very Stinky Cheese aged visibly. Redrawing Stinky Cheese fills the visual step between Cheese and Very Stinky Cheese.",
+   "rows": [
+    "G1356"
+   ],
+   "compare": "stinky-cheese"
+  },
+  {
+   "id": "lost-item-icons",
+   "title": "Nine lost item icons drawn for Groddle (G174; art job 23): five unfinished artifacts, Paper Plane, Fireworks, Token of Appreciation and Escrow Bag",
+   "kind": "visual",
+   "status": "kept",
+   "ruling": "Austin 2026-12-09 (register G174, art queue job 23, pictures 92-94): accepted nine lost-item icons; clear alpha 1-3 noise, mark 'drawn for Groddle' on the lost-icon pages",
+   "where": [
+    {
+     "file": "tools/made-art/cut-dec9-icons.py"
+    },
+    {
+     "file": "tools/provenance/made-sprites.json"
+    }
+   ],
+   "why": "Tiny Speck's art for these nine items was never archived or never existed, leaving their Encyclopedia pages blank or marked Picture lost. Drawn CC0 icons let the pages show each item while marking them drawn for Groddle.",
+   "rows": [
+    "G174"
+   ],
+   "compare": "made"
   }
  ]
 }

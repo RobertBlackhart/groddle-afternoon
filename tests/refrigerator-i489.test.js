@@ -39,7 +39,7 @@ import {
   listPlaceable,
   placeFurniture,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=4a47bef0';
+} from '../public/js/home-decor.js?v=a8abde32';
 import {
   BONUS_CARDS,
   FURNITURE_UPGRADES,
@@ -48,11 +48,11 @@ import {
   pieceLabel,
   rollBonusUpgrade,
   upgradeArt,
-} from '../public/js/furniture-upgrades.js?v=16a094aa';
+} from '../public/js/furniture-upgrades.js?v=db7c8776';
 import { takesNoSlot } from '../public/js/pack-slots.js?v=47306c63';
 import { FRIDGE_FOOD_CLASSES } from '../public/js/pack-slots-data.js?v=378c801d';
 import { OWN_ONE_CLICK } from '../public/js/world-context-menu.js?v=af0b2215';
-import { HIRES_ICONS } from '../public/js/icon-hires.js?v=20097cbb';
+import { HIRES_ICONS } from '../public/js/icon-hires.js?v=39ba74be';
 
 const ROOT = join(import.meta.dirname, '..');
 const PUB = join(ROOT, 'public');

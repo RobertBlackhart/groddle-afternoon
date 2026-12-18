@@ -12,10 +12,10 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FakeEl } from './social-fake-dom.js';
-import { FACE_DIMS, normalizeVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=211a3e0f';
+import { FACE_DIMS, normalizeVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=22166034';
 import { ANIMS, CORE_FRAMES } from '../public/js/avatar-anims.js?v=ac225e19';
-import { EMOTE_TESTS, LEAVING_TEXT, leavingDialogOpen, renderEmoteTests, renderFaceDims, showLeavingDialog } from '../public/js/avatar-builder-ui.js?v=58cf7c3a';
-import { appearanceToJson, loadAppearance, migrateAppearance, normalizeAppearance, saveAppearance } from '../public/js/character-builder.js?v=8739edda';
+import { EMOTE_TESTS, LEAVING_TEXT, leavingDialogOpen, renderEmoteTests, renderFaceDims, showLeavingDialog } from '../public/js/avatar-builder-ui.js?v=fabfe840';
+import { appearanceToJson, loadAppearance, migrateAppearance, normalizeAppearance, saveAppearance } from '../public/js/character-builder.js?v=11404bc4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

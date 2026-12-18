@@ -21,7 +21,7 @@ import { join } from 'node:path';
 import { HIDDEN_EXITS } from '../public/js/hidden-exits.js?v=f05da19a';
 import { isStandable, platformsScreen, signpostNear } from '../public/js/street-model.js?v=dd61bc83';
 import { normalizePuzzleData, normalizePuzzleSave, stepTriggers, triggerHit } from '../public/js/puzzle-triggers.js?v=7a6034de';
-import { createEventRuntime, runLocationEvent } from '../public/js/location-events.js?v=3f810281';
+import { createEventRuntime, runLocationEvent } from '../public/js/location-events.js?v=dda5848f';
 import { endBoxes, otherWayOut, reachablePosts } from '../tools/hidden-exits/build.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -187,10 +187,10 @@ describe('#997 Duodenal Browns played through the puzzle and location-event feat
     const PUB = join(ROOT, 'public');
     globalThis.fetch = async (url) => ({ ok: true, json: async () => (String(url).includes('puzzle-triggers') ? raw : JSON.parse(readFileSync(join(PUB, String(url).split('?')[0]), 'utf8'))) });
     if (typeof globalThis.window === 'undefined') globalThis.window = new EventTarget();
-    ({ puzzlesFeature: puzzles } = await import('../public/js/features/puzzles-feature.js?v=2821b45e'));
-    ({ locationEventsFeature: events, locationEventsApi: api } = await import('../public/js/features/location-events-feature.js?v=f8c9e427'));
+    ({ puzzlesFeature: puzzles } = await import('../public/js/features/puzzles-feature.js?v=ca3eabd8'));
+    ({ locationEventsFeature: events, locationEventsApi: api } = await import('../public/js/features/location-events-feature.js?v=f0b05edb'));
     const { applyStreetIndex } = await import('../public/js/street-loader.js?v=058d1dc0');
-    ({ streetJobsFeature: jobs } = await import('../public/js/features/street-jobs-feature.js?v=820d458f'));
+    ({ streetJobsFeature: jobs } = await import('../public/js/features/street-jobs-feature.js?v=16b6240d'));
     applyStreetIndex(JSON.parse(readFileSync(join(PUB, 'assets/streets/index.json'), 'utf8')));
   });
 

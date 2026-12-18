@@ -31,10 +31,10 @@
  */
 
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { anchorBottomCentre } from '../sprite-feet.js?v=ca6e6a7f';
+import { anchorBottomCentre } from '../sprite-feet.js?v=c22c813b';
 import { textureFromUrl } from '../textures.js?v=df50f621';
-import { homesFeature } from './homes-feature.js?v=035ec9a8';
-import { INTERIOR } from '../home-decor.js?v=4a47bef0';
+import { homesFeature } from './homes-feature.js?v=dd399d6f';
+import { INTERIOR } from '../home-decor.js?v=a8abde32';
 import { isYardPiece } from '../home-campfire.js?v=b862b70d';
 import { markHomeLight } from '../home-night.js?v=021180d8';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=2f6c65d7';

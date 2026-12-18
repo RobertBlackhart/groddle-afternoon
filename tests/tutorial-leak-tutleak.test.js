@@ -42,9 +42,9 @@ import {
   tutorialHoldLine,
   tutorialPlace,
 } from '../public/js/newxp.js?v=b4b98250';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=b6d09372';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=9c438ba5';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { FEATURES } from '../public/js/features/index.js?v=e714d3f3';
+import { FEATURES } from '../public/js/features/index.js?v=d8a28b6e';
 import { TripHeld, tripWithRetry } from '../public/js/street-trip.js?v=4ec34cee';
 import { canCroak } from '../public/js/hell.js?v=280262b6';
 

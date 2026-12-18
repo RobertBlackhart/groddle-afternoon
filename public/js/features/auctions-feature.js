@@ -58,7 +58,7 @@ import { saveStore, savedThrough } from '../save-store.js?v=a4851e66';
 import { createItemPicker } from '../ui/item-picker.js?v=332f48b8';
 import { countStart } from '../ui/count-chooser.js?v=b8570511';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=dc1018b9';
+import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=0656ec89';
 import {
   AUCTION_TEXT as T,
   DEFAULT_RULES,
@@ -89,8 +89,8 @@ import {
 } from '../auctions.js?v=ffc2301e';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=0a640a4f';
-import { openReportView } from '../note-view.js?v=406defd0';
-import { readNoteWords } from './street-furniture-feature.js?v=fae7ef18';
+import { openReportView } from '../note-view.js?v=d41bb89e';
+import { readNoteWords } from './street-furniture-feature.js?v=f3e5cf31';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=2e92b059';
 
 export const AUCTIONS_FEATURE_ID = 'auctions';

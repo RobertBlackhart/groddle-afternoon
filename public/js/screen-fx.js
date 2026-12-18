@@ -9,7 +9,7 @@
 
 import { ACHIEVEMENT_DROP, ACHIEVEMENT_ROCK_WH, achievementBubbleText, easeOutBounce, mountPetRock } from './familiar.js?v=3e8b85a8';
 import { formatLoadingTime, ordinal } from './exploration.js?v=77831ddc';
-import { artDensity, bodyFade, bodyFit, isModernSkin, momentArt, momentArtCap, momentArtShape, momentSharpUrl, rewardChips } from './ui/moment-card.js?v=a619d984';
+import { artDensity, bodyFade, bodyFit, isModernSkin, momentArt, momentArtCap, momentArtShape, momentSharpUrl, rewardChips } from './ui/moment-card.js?v=45bbcfde';
 import { decodeEntities, htmlToText } from './html-text.js?v=6bbf4d1f';
 import { READ_PER_WORD_MS, wordCount } from './read-time.js?v=3151fb1a';
 import { hubColour } from './hub-colour.js?v=51e3ad0e';

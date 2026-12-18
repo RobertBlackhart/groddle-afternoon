@@ -75,7 +75,7 @@ import { GREETING_LOCATIONS } from '../public/js/exploration.js?v=77831ddc';
 import { GENTLE_ISLAND_TSIDS } from '../public/js/newxp.js?v=b4b98250';
 import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=e411193a';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../public/js/refrigerator.js?v=ded2cfc6';
-import { BOOK_CLASS, BOOK_ITEM } from '../public/js/books.js?v=777bd6db';
+import { BOOK_CLASS, BOOK_ITEM } from '../public/js/books.js?v=1bc884f0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const GSJS = join(root, '..', 'glitch-GameServerJS');

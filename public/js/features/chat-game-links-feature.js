@@ -31,7 +31,7 @@ import {
   rememberChatLink,
 } from '../chat-game-links.js?v=de87fe7b';
 import { CHAT_MAX_CHARS } from '../ui/chat-input.js?v=5c0cf06e';
-import { GAME_LINK_EVENT } from '../chat-links.js?v=d222de94';
+import { GAME_LINK_EVENT } from '../chat-links.js?v=bb3e768f';
 
 export const CHAT_GAME_LINKS_FEATURE_ID = 'chat-game-links';
 const VERB_ID = 'chat_link';

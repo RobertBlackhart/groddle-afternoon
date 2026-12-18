@@ -20,9 +20,9 @@ import {
   createRetireQueue,
 } from '../public/js/avatar-pack.js?v=c6c364de';
 import { ANIMS, CORE_SHEETS, FALL_LOOP, SHEET_FRAMES, animForState, frameRef } from '../public/js/avatar-anims.js?v=ac225e19';
-import { SHEET_ORDER, bakeLook, bakeSheet } from '../public/js/avatar-compositor.js?v=cc1cf75c';
+import { SHEET_ORDER, bakeLook, bakeSheet } from '../public/js/avatar-compositor.js?v=42d0981d';
 import { expandRig, lookMatrices, slotAssignments } from '../public/js/avatar-rig.js?v=4bcbfc6e';
-import { expandCatalog, resolveLook } from '../public/js/avatar-looks.js?v=211a3e0f';
+import { expandCatalog, resolveLook } from '../public/js/avatar-looks.js?v=22166034';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');

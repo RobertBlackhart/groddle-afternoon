@@ -27,7 +27,7 @@ import {
   normalizePendingGifts,
   streetRewardFor,
 } from '../street-rewards.js?v=7fed7a86';
-import { locationEventsApi } from './location-events-feature.js?v=f8c9e427';
+import { locationEventsApi } from './location-events-feature.js?v=f0b05edb';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 
 export const STREET_REWARDS_FEATURE_ID = 'street-rewards';

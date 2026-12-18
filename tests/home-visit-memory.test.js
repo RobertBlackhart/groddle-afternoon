@@ -9,8 +9,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { HOME_VISITS_KEEP, homeVisitKey, homeVisitSeen, normalizeNeighboursSlice } from '../public/js/neighbours-mp.js?v=8694cade';
-import { polVisitLine } from '../public/js/screen-fx.js?v=074c03c2';
+import { HOME_VISITS_KEEP, homeVisitKey, homeVisitSeen, normalizeNeighboursSlice } from '../public/js/neighbours-mp.js?v=d68fe5f2';
+import { polVisitLine } from '../public/js/screen-fx.js?v=34a77a78';
 import { GAME_DIR } from '../tools/repos.mjs';
 
 const MIN = 60000;

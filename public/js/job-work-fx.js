@@ -19,7 +19,7 @@
 
 import { MAKE_TOOL_SHEETS } from './make-tool-sheets.js?v=6f758e09';
 import { OVERLAY_BUBBLE_URL, overlayBubbleBox } from './overlays.js?v=d7b8e851';
-import { anchorBottomCentre } from './sprite-feet.js?v=ca6e6a7f';
+import { anchorBottomCentre } from './sprite-feet.js?v=c22c813b';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from './textures.js?v=df50f621';
 import { ORB_TOOL_SHEET } from './meditation.js?v=5e214572';
 import { SOUND_ALIASES, SOUND_FILES } from './sound-keys.js?v=fc6ed0dd';

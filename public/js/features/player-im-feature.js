@@ -52,7 +52,7 @@ import { EARLIER_TEXT } from '../groups.js?v=16e508df';
 import { imKey } from '../chat-reactions.js?v=e2534d9c';
 import { EDIT_TEXT, applyLineEdit, editableIm, imLineIdOf, mayEdit } from '../chat-edit.js?v=53c272d3';
 import { createMinnAccount } from '../minn-account.js?v=d4646b1d';
-import { openReportView } from '../note-view.js?v=406defd0';
+import { openReportView } from '../note-view.js?v=d41bb89e';
 import { PLAYER_REPORT_TEXT, playerReportView } from '../player-report.js?v=0d2bd9cc';
 
 export const PLAYER_IM_FEATURE_ID = 'player-im';

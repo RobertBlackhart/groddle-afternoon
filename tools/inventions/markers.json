@@ -741,7 +741,6 @@
     "ours: * The Groddle Gazette in the world (ours; rules, spots and words in js/gazette.js;": "treehouse-gazette"
   },
   "public/js/features/giant-icons-feature.js": {
-    "ours: // The bob is ours (Glitch's Icons stood still): the picture lifts": "giant-icon-bob",
     "ours: // ours: a placed Icon is kept in your own save, so": "ours-giant-icons",
     "ours: // ours: icon_place_conditions hid Place in someone": "icon-place-refusal-words"
   },
@@ -1802,7 +1801,8 @@
     "stand-in: * the named solo stand-ins shared by Collaborative Feats and Emotional": "solo-stand-ins"
   },
   "public/js/location-events.js": {
-    "invented: * (Austin 2026-12-06, inventions entry ice-boxes-inferred): one box over the": "ice-boxes-inferred"
+    "invented: * (Austin 2026-12-06, inventions entry ice-boxes-inferred): one box over the": "ice-boxes-inferred",
+    "invented: * below the right bank) fires `bounce` on enter (inventions entry": "volcano-villa-lava-box"
   },
   "public/js/location-view.js": {
     "ours: which keeps its own fit (a dock without `zoom`); ours: a phone's sheets dock the": "phone-compact-layout",
@@ -2805,7 +2805,9 @@
     "ours: * #834 (ours, Austin 2026-11-30): a mix that exactly matches": "test-tube-known-compound-line"
   },
   "public/js/tester-lab.js": {
-    "ours: * The Testers' Lab (ours): a permanent gated dark-room hangout for": "tester-lab"
+    "ours: * The Testers' Lab (ours): a permanent gated dark-room hangout for": "tester-lab",
+    "stand-in: originally shipped these lost goggles as a rock stand-in in 2012, and we kept the authentic": "tester-lab",
+    "stand-in: originally shipped this lost artifact as a rock stand-in in 2012, and we kept the authentic": "tester-lab"
   },
   "public/js/tools.js": {
     "ours: * Ours: a whole Tinkertool dropped onto a broken one": "ours-tools",

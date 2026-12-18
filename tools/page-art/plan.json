@@ -3064,6 +3064,10 @@
  "assets/sprites/icons/artifact_nose_of_plaster.webp": {
   "copy": "assets/sprites/icons/petrified_rock_large.webp"
  },
+ "assets/sprites/icons/artifact_nose_of_plastic.webp": {
+  "by": "tools/made-art/cut-dec9-icons.py",
+  "pin": true
+ },
  "assets/sprites/icons/artifact_nose_of_wool.webp": {
   "copy": "assets/sprites/icons/petrified_rock_large.webp"
  },
@@ -3090,6 +3094,10 @@
  "assets/sprites/icons/artifact_scarf.webp": {
   "copy": "assets/sprites/icons/petrified_rock_large.webp"
  },
+ "assets/sprites/icons/artifact_scrap_of_head_polishing_cloth.webp": {
+  "by": "tools/made-art/cut-dec9-icons.py",
+  "pin": true
+ },
  "assets/sprites/icons/artifact_see_through_bottle.webp": {
   "copy": "assets/sprites/icons/petrified_rock_large.webp"
  },
@@ -3108,6 +3116,10 @@
  "assets/sprites/icons/artifact_sock_hook.webp": {
   "copy": "assets/sprites/icons/petrified_rock_large.webp"
  },
+ "assets/sprites/icons/artifact_stainless_precious_metal_fork.webp": {
+  "by": "tools/made-art/cut-dec9-icons.py",
+  "pin": true
+ },
  "assets/sprites/icons/artifact_three_cornered_hat.webp": {
   "copy": "assets/sprites/icons/petrified_rock_large.webp"
  },
@@ -3116,6 +3128,10 @@
  },
  "assets/sprites/icons/artifact_top_hat.webp": {
   "copy": "assets/sprites/icons/petrified_rock_large.webp"
+ },
+ "assets/sprites/icons/artifact_torn_corner_map.webp": {
+  "by": "tools/made-art/cut-dec9-icons.py",
+  "pin": true
  },
  "assets/sprites/icons/artifact_torn_manuscript.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_torn_manuscript/artifact_torn_manuscript.swf",
@@ -3205,6 +3221,10 @@
  },
  "assets/sprites/icons/bag_elemental_pouch.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/misc/bag_generic/bag_elemental_pouch/bag_elemental_pouch.swf"
+ },
+ "assets/sprites/icons/bag_escrow.webp": {
+  "by": "tools/made-art/cut-dec9-icons.py",
+  "pin": true
  },
  "assets/sprites/icons/bag_furniture_cabinet.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/furniture/bag_furniture_cabinet_base/bag_furniture_cabinet/bag_furniture_cabinet.swf"
@@ -3531,8 +3551,8 @@
   "frame": "iconic"
  },
  "assets/sprites/icons/cheese_stinky.webp": {
-  "swf": "~/Documents/glitch-audit/glitch-items/food/cheese_stinky/cheese_stinky.swf",
-  "frame": "iconic"
+  "by": "tools/made-art/cut-dec9-icons.py",
+  "pin": true
  },
  "assets/sprites/icons/cheese_very_stinky.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/food/cheese_very_stinky/cheese_very_stinky.swf",
@@ -4021,6 +4041,10 @@
  "assets/sprites/icons/firefly_whistle.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/quest_items/firefly_whistle/firefly_whistle.swf",
   "refused": "the frame draws more than the whistle (aspect does not match)",
+  "pin": true
+ },
+ "assets/sprites/icons/fireworks.webp": {
+  "by": "tools/made-art/cut-dec9-icons.py",
   "pin": true
  },
  "assets/sprites/icons/flaming_humbaba.webp": {
@@ -5329,6 +5353,10 @@
   "swf": "~/Documents/glitch-audit/glitch-items/misc/paper/paper.swf",
   "frame": "iconic"
  },
+ "assets/sprites/icons/paper_plane.webp": {
+  "by": "tools/made-art/cut-dec9-icons.py",
+  "pin": true
+ },
  "assets/sprites/icons/papl_upside_down_pizza.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/food/papl_upside_down_pizza/papl_upside_down_pizza.swf",
   "frame": "iconic"
@@ -6046,6 +6074,10 @@
   "swf": "~/Documents/glitch-audit/glitch-items/food/sesame_oil/sesame_oil.swf",
   "frame": "iconic"
  },
+ "assets/sprites/icons/set_square.webp": {
+  "by": "tools/made-art/cut-dec9-icons.py",
+  "pin": true
+ },
  "assets/sprites/icons/shovel.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/shovel/shovel.swf",
   "frame": "iconic"
@@ -6289,6 +6321,10 @@
  "assets/sprites/icons/tiny_bubble.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/food/tiny_bubble/tiny_bubble.swf",
   "frame": "iconic"
+ },
+ "assets/sprites/icons/token_of_appreciation.webp": {
+  "by": "tools/made-art/cut-dec9-icons.py",
+  "pin": true
  },
  "assets/sprites/icons/tomato.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/food/tomato/tomato.swf",

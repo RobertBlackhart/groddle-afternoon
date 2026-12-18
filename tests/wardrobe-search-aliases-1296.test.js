@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { SEARCH_ALIASES, filterOptions } from '../public/js/avatar-tiles.js?v=7cdfd9ae';
+import { SEARCH_ALIASES, filterOptions } from '../public/js/avatar-tiles.js?v=dcc7c3a1';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const catalog = JSON.parse(readFileSync(join(root, 'public/assets/avatar/catalog.json'), 'utf8'));

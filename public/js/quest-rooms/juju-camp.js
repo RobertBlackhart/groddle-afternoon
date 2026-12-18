@@ -44,7 +44,7 @@
 import { onLoaded, textureFromUrl } from '../textures.js?v=df50f621';
 import { loseMood } from '../metabolics.js?v=48f784bf';
 import { JUJU_CAMP_FILES } from '../juju-camp-art.js?v=4aa81c05';
-import { standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';
+import { standOnFeet } from '../sprite-feet.js?v=c22c813b';
 import { roomMemoryKey } from '../quest-instance.js?v=4b4a6ed7';
 import { copyTags, setCopyTag } from '../tools.js?v=bf96d2f1';
 import { sceneAnim } from '../deco-anim.js?v=b19c4aeb';
@@ -430,7 +430,7 @@ const noteOpen = () => Boolean(noteMod?.noteViewOpen?.());
 /** readNote: the hint's own words ({ title, text }). */
 async function openHint(engineLike, clue) {
   if (!clue || typeof document === 'undefined') return;
-  noteMod ||= await import('../note-view.js?v=406defd0');
+  noteMod ||= await import('../note-view.js?v=d41bb89e');
   noteMod.openNoteView({ kicker: 'Secret Juju Hint', title: clue.title, body: clue.text, reason: TEXT.noteReason });
   engineLike.setData?.('jujuNote', clue.title);
 }

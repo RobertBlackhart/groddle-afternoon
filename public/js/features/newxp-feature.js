@@ -172,7 +172,7 @@ import {
   replayStage,
 } from '../newxp-replay.js?v=0f8d039f';
 import { getQuestCatalog } from '../content-catalogs.js?v=4f5bc60e';
-import { locationEventsApi } from './location-events-feature.js?v=f8c9e427';
+import { locationEventsApi } from './location-events-feature.js?v=f0b05edb';
 import * as kit from '../quest-rooms/kit.js?v=ff930596';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=df50f621';
 import { upgradeSource } from '../sprite-hires.js?v=1bbd9063';
@@ -199,7 +199,7 @@ import {
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { isPhoneDevice, phoneScreenFrame, safeAreaInsets, touchWords } from '../touch-controls.js?v=0bbc6974';
 import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=ca6e6a7f';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c22c813b';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 
 export const NEWXP_FEATURE_ID = 'newxp';

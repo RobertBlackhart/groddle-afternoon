@@ -14,8 +14,8 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import { TRANT_META, setTrantTables } from '../public/js/trants.js?v=cf0fe1a3';
-import { trantLook } from '../public/js/trant-looks.js?v=f3a62459';
-import { treeFrameUrl } from '../public/js/features/patches-feature.js?v=31d77d56';
+import { trantLook } from '../public/js/trant-looks.js?v=1d541c65';
+import { treeFrameUrl } from '../public/js/features/patches-feature.js?v=172eaa23';
 import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=1bbd9063';
 
 const root = join(import.meta.dirname, '..');

@@ -21,9 +21,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { PARTY_SPACES, startParty } from '../public/js/party-spaces.js?v=b3a31fcf';
-import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=b9e8f72e';
-import { racesFeature } from '../public/js/features/races-feature.js?v=66ea4d15';
+import { PARTY_SPACES, startParty } from '../public/js/party-spaces.js?v=53d849e2';
+import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=f691b21c';
+import { racesFeature } from '../public/js/features/races-feature.js?v=06b498b9';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '../glitch-GameServerJS');

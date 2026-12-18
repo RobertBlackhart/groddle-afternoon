@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertStreetGeometry } from '../public/js/street-model.js?v=dd61bc83';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { inEventBox, runLocationEvent, createEventRuntime } from '../public/js/location-events.js?v=3f810281';
+import { inEventBox, runLocationEvent, createEventRuntime } from '../public/js/location-events.js?v=dda5848f';
 import {
   CEBARKUL_DOOR,
   CEBARKUL_TSID,
@@ -36,8 +36,8 @@ import {
   touchesStar,
 } from '../public/js/symphonious-maximus.js?v=3c61f67b';
 import { symphoniousMaximusFeature, isSymphonious } from '../public/js/features/symphonious-maximus-feature.js?v=65099cbe';
-import { FEATURES } from '../public/js/features/index.js?v=e714d3f3';
-import { parallaxLayerOffset } from '../public/js/street-render.js?v=90ad5bec';
+import { FEATURES } from '../public/js/features/index.js?v=d8a28b6e';
+import { parallaxLayerOffset } from '../public/js/street-render.js?v=b3a02e4d';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');

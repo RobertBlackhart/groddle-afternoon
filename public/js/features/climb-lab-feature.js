@@ -60,7 +60,7 @@ import {
 } from '../climb-lab.js?v=cd293838';
 import { climbLabLandmarks } from '../climb-lab-street.js?v=123a84c4';
 import { climbLabSession } from '../climb-lab-boot.js?v=153a2eac';
-import { mapVisit } from '../map-visit.js?v=b6dade5d';
+import { mapVisit } from '../map-visit.js?v=3f1b804f';
 import { addItem, countItem, ensureItem } from '../inventory.js?v=2f6c65d7';
 import { onArrives, textureFromUrl } from '../textures.js?v=df50f621';
 

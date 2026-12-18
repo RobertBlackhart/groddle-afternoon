@@ -71,7 +71,7 @@ import {
 } from '../glitchmas-cards.js?v=9623e9d5';
 import { setCopyWait } from '../kept-with-you.js?v=62cbfd95';
 import { createMinnAccount } from '../minn-account.js?v=d4646b1d';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=ca6e6a7f';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c22c813b';
 
 /*
  * Each lit pumpkin's phrases are its own (pumpkin_lit_*.js this.phrases, 380-391, at most 3), kept
@@ -114,9 +114,9 @@ import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spell
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { emblemCostFor } from '../shrines.js?v=da77b2d4';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=aeff31dc';
-import { openNoteView, noteViewOpen } from '../note-view.js?v=406defd0';
+import { openNoteView, noteViewOpen } from '../note-view.js?v=d41bb89e';
 import { payDrop } from './drops-feature.js?v=bdc06390';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=ab867240';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=6ef8684c';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {

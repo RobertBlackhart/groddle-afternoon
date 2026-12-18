@@ -31,10 +31,10 @@ import {
   midTowerRoomByTsid,
   midTowerRoomStreet,
 } from '../public/js/tower-mid-rooms.js?v=a550d8ac';
-import { greet, greeterAction, midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=070db546';
-import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=c899f86a';
+import { greet, greeterAction, midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=8f34a796';
+import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=5d1ba5a9';
 import { populationForStreet } from '../public/js/street-ecology.js?v=99912b2c';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=863fc624';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=1e518f8e';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streets = join(spike, 'public/assets/streets');

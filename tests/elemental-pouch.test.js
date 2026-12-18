@@ -25,10 +25,10 @@ import {
   shakeElement,
   shakePouch,
 } from '../public/js/elemental-pouch.js?v=0cf896df';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=02eb3238';
-import { runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=e31a64bc';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=55db23f9';
+import { runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=4085d189';
 import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=d6d01104';
-import { FEATURES } from '../public/js/features/index.js?v=e714d3f3';
+import { FEATURES } from '../public/js/features/index.js?v=d8a28b6e';
 import { ITEM_CATALOG, countItem, createInventory } from '../public/js/inventory.js?v=2f6c65d7';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=0f856000';
 import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=79905cfd';

@@ -31,11 +31,11 @@ import {
   stackMaxFor,
 } from '../public/js/artifacts.js?v=5f83eaa3';
 import { artifactsFeature, finishCrack } from '../public/js/features/artifacts-feature.js?v=0df79076';
-import { FEATURES } from '../public/js/features/index.js?v=e714d3f3';
+import { FEATURES } from '../public/js/features/index.js?v=d8a28b6e';
 import { DROP_ITEMS, DROP_TABLES, rollDropTable } from '../public/js/drop-tables.js?v=aeff31dc';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=2f6c65d7';
 import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=bf96d2f1';
-import { HIRES_ICONS } from '../public/js/icon-hires.js?v=20097cbb';
+import { HIRES_ICONS } from '../public/js/icon-hires.js?v=39ba74be';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '../glitch-GameServerJS');

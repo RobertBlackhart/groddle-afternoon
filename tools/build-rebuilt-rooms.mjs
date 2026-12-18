@@ -112,7 +112,7 @@ import {
   froughtfulVillaIndexEntry,
   froughtfulVillaStreet,
 } from '../public/js/bog-apartments.js?v=6b7f2f96';
-import { TESTER_LAB_ARRIVE, TESTER_LAB_TSID, testerLabIndexEntry, testerLabStreet } from '../public/js/tester-lab.js?v=544155d2';
+import { TESTER_LAB_ARRIVE, TESTER_LAB_TSID, testerLabIndexEntry, testerLabStreet } from '../public/js/tester-lab.js?v=e2f23da3';
 import {
   EVENT_HALL_ARRIVE,
   EVENT_HALL_TSID,
@@ -122,7 +122,7 @@ import {
   eventHallStreet,
   eventStaffIndexEntry,
   eventStaffStreet,
-} from '../public/js/host-event.js?v=bd2480fe';
+} from '../public/js/host-event.js?v=c491ead8';
 import {
   EZ_COOKIN_TSID,
   PRACTICE_FLAMINGO,
