@@ -81,6 +81,7 @@ export const BOOK_TEXT = Object.freeze({
   bindHead: 'Bind a book',
   bindKicker: 'Your written notes',
   bindHint: (max) => `Pick the notes in the order of their pages, up to ${max}.`,
+  snapEmbedHint: 'Paste a Groddle Snap link in a note to embed it inline on that page.',
   titleLabel: 'Title',
   bindButton: 'Bind',
   pickOne: 'Pick at least one note.',

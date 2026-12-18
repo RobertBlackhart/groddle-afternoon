@@ -11,16 +11,16 @@
  * { open(key), close(), state() }.
  */
 
-import { SNAP_OPEN_EVENT, fillSnapCards, snapCardLoader } from '../snap-links.js?v=97a9a34b';
-import { chatSnapGallery, chatSnapViewer, openChatSnapViewer } from '../ui/chat-snap-viewer.js?v=f65dee6f';
+import { SNAP_OPEN_EVENT, fillSnapCards, snapCardLoader } from '../snap-links.js?v=413ce5e8';
+import { chatSnapGallery, chatSnapViewer, openChatSnapViewer } from '../ui/chat-snap-viewer.js?v=e8ccb48a';
 
 export const CHAT_SNAPS_FEATURE_ID = 'chat-snaps';
 
 /** How long a click on a Snap not known yet still opens it when the answer comes. */
 export const SNAP_LATE_MS = 5000;
 
-/** Where a card's gallery comes from: the chat it is in (the drawer's log, a box's list), else the page. */
-const CHAT_SCOPE = '[data-social-log], [role="log"], ul, ol';
+/** Where a card's gallery comes from: the chat or note/book card it is in, else the page. */
+const CHAT_SCOPE = '[data-social-log], [role="log"], .note-card, ul, ol';
 
 /**
  * Answers a click on the Snap `key`: opens it when ready, or holds the click and asks for a Snap not
@@ -45,6 +45,7 @@ export function clickChatSnap(key, { link = null, keys = false, doc = globalThis
 export function openChatSnap(key, { link = null, keys = false, doc = globalThis.document, loader = snapCardLoader(), setData = () => {} } = {}) {
   const known = loader.peek(key);
   if (known?.state !== 'ready') return false;
+  if (link?.getAttribute?.('data-snap-inline') != null && known.card?.hidden) return false;
   const scope = link?.closest?.(CHAT_SCOPE) || doc;
   let list = chatSnapGallery(scope, (k) => loader.peek(k));
   let index = list.findIndex((x) => x.key === key);

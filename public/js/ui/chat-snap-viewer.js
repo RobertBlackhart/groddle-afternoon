@@ -75,6 +75,7 @@ export function chatSnapGallery(scope, peek) {
     if (!key || seen.has(key)) continue;
     const e = peek(key);
     if (e?.state !== 'ready') continue;
+    if (a.getAttribute('data-snap-inline') != null && e.card?.hidden) continue;
     seen.add(key);
     out.push({ key, card: e.card });
   }

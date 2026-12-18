@@ -52,7 +52,83 @@ export const SNAP_TEXT = Object.freeze({
   failed: 'Open the snap page',
   by: (name) => `by ${name}`,
   label: (caption, name) => `Snap${caption ? `: ${caption}` : ''}${name ? `, by ${name}` : ''}`,
+  embedHint: 'Paste a Groddle Snap link to embed it inline.',
 });
+
+/** Characters an address may hold in note/book text (RFC 3986 ASCII, matching js/chat-links.js). */
+const EMBED_URL_CHARS = "A-Za-z0-9\\-._~:/?#\\[\\]@!$&'()*+,;=%";
+const EMBED_CANDIDATE = new RegExp(`(^|[^A-Za-z0-9_@.\\-/:%+])((?:https?:\\/\\/|www\\.|groddleafternoon\\.com(?![A-Za-z0-9-]))[${EMBED_URL_CHARS}]*)`, 'gi');
+const EMBED_TRAILING = new Set(['.', ',', '!', '?', ';', ':', "'", '"', '*']);
+const EMBED_LINK_MAX = 400;
+const countChar = (s, ch) => s.split(ch).length - 1;
+
+function trimEmbedTrailing(raw) {
+  let s = String(raw || '');
+  for (;;) {
+    const c = s.at(-1);
+    if (c === undefined) break;
+    if (EMBED_TRAILING.has(c)) s = s.slice(0, -1);
+    else if (c === ')' && countChar(s, ')') > countChar(s, '(')) s = s.slice(0, -1);
+    else if (c === ']' && countChar(s, ']') > countChar(s, '[')) s = s.slice(0, -1);
+    else break;
+  }
+  return s;
+}
+
+/**
+ * PURE (#1440 / I269): splits note or book page text into plain text segments and allowlisted
+ * Groddle Snap embeds in document order: [{ text }] and [{ text, href, snap }].
+ * Non-Groddle URLs, arbitrary image URLs, javascript:/data: schemes, userinfo URLs, raw HTML,
+ * and Snap URLs past `max` all remain plain text.
+ */
+export function snapEmbedSegments(text, { hosts = snapHostsFor(), max = SNAP_CARDS_MAX } = {}) {
+  const s = String(text ?? '');
+  if (!s) return [];
+  const cap = Math.max(0, Math.floor(Number(max) || 0));
+  if (!hosts?.length || cap <= 0) return [{ text: s }];
+  const out = [];
+  const pushText = (chunk) => {
+    if (!chunk) return;
+    const last = out.at(-1);
+    if (last && !last.snap) last.text += chunk;
+    else out.push({ text: chunk });
+  };
+  let at = 0;
+  let embeds = 0;
+  EMBED_CANDIDATE.lastIndex = 0;
+  for (let m = EMBED_CANDIDATE.exec(s); m; m = EMBED_CANDIDATE.exec(s)) {
+    if (embeds >= cap) break;
+    const start = m.index + m[1].length;
+    const raw = trimEmbedTrailing(m[2]);
+    let match = null;
+    if (raw && raw.length <= EMBED_LINK_MAX) {
+      const hasScheme = /^https?:\/\//i.test(raw);
+      const bareOk = !hasScheme && /^(?:www\.|groddleafternoon\.com(?![A-Za-z0-9-]))/i.test(raw);
+      if (hasScheme || bareOk) {
+        const href = hasScheme ? raw : `https://${raw}`;
+        const snap = readSnapLink(href, { hosts });
+        if (snap) {
+          try {
+            match = { snap, href: new URL(href).href };
+          } catch {
+            match = null;
+          }
+        }
+      }
+    }
+    if (!match) {
+      EMBED_CANDIDATE.lastIndex = start + 1;
+      continue;
+    }
+    pushText(s.slice(at, start));
+    out.push({ text: raw, href: match.href, snap: match.snap });
+    embeds += 1;
+    at = start + raw.length;
+    EMBED_CANDIDATE.lastIndex = at;
+  }
+  pushText(s.slice(at));
+  return out;
+}
 
 /** The home site's two hosts: a Snap link to either is the same Snap. */
 const HOME = Object.freeze(['groddleafternoon.com', 'www.groddleafternoon.com']);
@@ -258,12 +334,13 @@ function node(doc, tag, cls, text) {
 }
 
 /** A Snap's card, waiting for the site (filled at once when the Snap is known already). */
-export function snapCardElement(doc, snap, { href, loader = null } = {}) {
-  const a = node(doc, 'a', 'chat-snap-card');
+export function snapCardElement(doc, snap, { href, loader = null, inline = false } = {}) {
+  const a = node(doc, 'a', inline ? 'chat-snap-card note-snap-card' : 'chat-snap-card');
   a.setAttribute('href', href);
   a.setAttribute('target', '_blank');
   a.setAttribute('rel', 'noopener');
   a.setAttribute('data-snap-card', snap.key);
+  if (inline) a.setAttribute('data-snap-inline', '');
   a.setAttribute('data-snap-state', 'loading');
   a.setAttribute('title', SNAP_TEXT.snap);
   const pic = node(doc, 'span', 'chat-snap-card-pic');
@@ -278,14 +355,16 @@ export function snapCardElement(doc, snap, { href, loader = null } = {}) {
 
 /** Draws what is known of a Snap into its card: ready (picture, caption, by whom), gone, or an error (a plain link). */
 export function fillSnapCard(a, entry, { doc = a.ownerDocument || globalThis.document } = {}) {
-  const state = entry?.state || 'loading';
+  const inline = a.getAttribute('data-snap-inline') != null;
+  const effective = inline && entry?.state === 'ready' && entry.card?.hidden ? { state: 'gone' } : entry;
+  const state = effective?.state || 'loading';
   if (a.getAttribute('data-snap-state') === state && state !== 'ready') return a;
   const [pic, words] = a.children || [];
   const caption = words?.children?.[0];
   const meta = words?.children?.[1];
   a.setAttribute('data-snap-state', state);
   if (state === 'ready') {
-    const c = entry.card;
+    const c = effective.card;
     const img = pic?.children?.[0] || node(doc, 'img', 'chat-snap-card-img');
     img.setAttribute('alt', '');
     img.setAttribute('loading', 'lazy');
@@ -305,6 +384,7 @@ export function fillSnapCard(a, entry, { doc = a.ownerDocument || globalThis.doc
     pic?.replaceChildren?.();
     a.removeAttribute('href');
     a.removeAttribute('target');
+    a.removeAttribute(OPENS_HERE_ATTR);
     a.setAttribute('aria-disabled', 'true');
     a.removeAttribute('title');
     a.setAttribute('aria-label', SNAP_TEXT.gone);
@@ -337,7 +417,11 @@ const watchers = new WeakMap(); // document -> IntersectionObserver
 export function watchSnapCard(a, { doc = a.ownerDocument || globalThis.document, loader = snapCardLoader(), eager = false } = {}) {
   const key = a.getAttribute('data-snap-card');
   if (!key || loader.peek(key)?.state === 'ready' || loader.peek(key)?.state === 'gone') return false;
-  const ask = () => loader.get(key).then((entry) => fillSnapCards(doc, key, entry));
+  const apply = (entry) => {
+    fillSnapCard(a, entry, { doc });
+    fillSnapCards(doc, key, entry);
+  };
+  const ask = () => loader.get(key).then(apply);
   const IO = doc?.defaultView?.IntersectionObserver;
   if (!IO) {
     if (eager) ask();
@@ -350,11 +434,95 @@ export function watchSnapCard(a, { doc = a.ownerDocument || globalThis.document,
         if (!e.isIntersecting) continue;
         io.unobserve(e.target);
         const k = e.target.getAttribute('data-snap-card');
-        if (k) loader.get(k).then((entry) => fillSnapCards(doc, k, entry));
+        if (k) loader.get(k).then((entry) => {
+          fillSnapCard(e.target, entry, { doc });
+          fillSnapCards(doc, k, entry);
+        });
       }
     }, { rootMargin: '160px 0px' });
     watchers.set(doc, io);
   }
   io.observe(a);
+  return true;
+}
+
+/**
+ * #1440 / I269: Renders note or book page text into `parent` using safe DOM APIs only.
+ * Plain text renders identically (`textContent`); allowlisted Groddle Snap URLs render inline
+ * right where they appear as live Snap cards backed by `wp-json/groddle/v1/snaps/cards`.
+ * Returns the number of Snap embeds rendered.
+ */
+export function appendSnapRichText(
+  parent,
+  text,
+  {
+    doc = parent?.ownerDocument || globalThis.document,
+    hosts = snapHostsFor(doc?.defaultView?.location?.host || globalThis.location?.host || ''),
+    loader = snapCardLoader(),
+    max = SNAP_CARDS_MAX,
+    eager = true,
+  } = {},
+) {
+  const s = String(text ?? '');
+  const segs = snapEmbedSegments(s, { hosts, max });
+  const hasSnaps = segs.some((seg) => Boolean(seg.snap));
+  if (!hasSnaps) {
+    if (!parent.children?.length && !parent.childNodes?.length) {
+      parent.textContent = s;
+    } else if (s) {
+      const piece = doc?.createTextNode ? doc.createTextNode(s) : node(doc, 'span', 'note-snap-text', s);
+      if (parent.append) parent.append(piece);
+      else parent.appendChild?.(piece);
+    }
+    return 0;
+  }
+  let count = 0;
+  for (let i = 0; i < segs.length; i += 1) {
+    const seg = segs[i];
+    if (!seg.snap) {
+      let chunk = seg.text;
+      if (segs[i - 1]?.snap) chunk = chunk.replace(/^\r?\n/, '');
+      if (segs[i + 1]?.snap) chunk = chunk.replace(/\r?\n$/, '');
+      if (chunk) {
+        const piece = doc?.createTextNode ? doc.createTextNode(chunk) : node(doc, 'span', 'note-snap-text', chunk);
+        if (parent.append) parent.append(piece);
+        else parent.appendChild?.(piece);
+      }
+      continue;
+    }
+    const card = snapCardElement(doc, seg.snap, { href: seg.href, loader, inline: true });
+    if (parent.append) parent.append(card);
+    else parent.appendChild?.(card);
+    watchSnapCard(card, { doc, loader, eager });
+    count += 1;
+  }
+  return count;
+}
+
+/**
+ * #1440 / I269: Handles clicks on embedded `a[data-snap-card]` elements inside a note or book card,
+ * matching chat Snap cards (`SNAP_OPEN_EVENT` for plain clicks, new-tab fallback on modified clicks,
+ * no-op on unavailable/moderated cards).
+ */
+export function bindSnapCardClicks(root, { win = root?.ownerDocument?.defaultView || globalThis } = {}) {
+  if (!root?.addEventListener) return false;
+  root.addEventListener('click', (e) => {
+    const sn = e.target?.closest?.('a[data-snap-card]');
+    if (!sn || (root.contains && !root.contains(sn))) return;
+    if (sn.getAttribute('href') == null) {
+      e.preventDefault?.();
+      return;
+    }
+    const plain = (e.button ?? 0) === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+    if (!plain) return;
+    const key = sn.getAttribute('data-snap-card');
+    const Ev = win?.CustomEvent || globalThis.CustomEvent;
+    if (!key || !Ev) return;
+    const asked = new Ev(SNAP_OPEN_EVENT, { cancelable: true, detail: { key, link: sn, keys: e.detail === 0 } });
+    if (win?.dispatchEvent?.(asked) === false || asked.defaultPrevented) {
+      e.preventDefault?.();
+      e.stopPropagation?.();
+    }
+  });
   return true;
 }

@@ -14,6 +14,7 @@
  */
 
 import { markOff } from './ui/why-off.js?v=98613a13';
+import { SNAP_TEXT, appendSnapRichText, bindSnapCardClicks } from './snap-links.js?v=413ce5e8';
 
 const STYLE_ID = 'note-view-style';
 const CSS = `
@@ -35,6 +36,19 @@ const CSS = `
 .note-view textarea { min-height: 9rem; resize: vertical; line-height: var(--lh-loose); }
 .note-view label { display: block; font-size: var(--fs-sm); color: var(--c-gold-59); margin: 0.45rem 0 0.2rem; }
 .note-view .note-count { font-size: var(--fs-sm); color: var(--c-gold-69); text-align: right; }
+.note-view .note-edit-foot { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap; margin-top: 0.25rem; }
+.note-view .note-hint { font-size: var(--fs-sm); color: var(--c-gold-59); }
+.note-view .note-snap-card { display: flex; align-items: center; gap: var(--sp-4); width: 100%; max-width: 100%; box-sizing: border-box; margin: 0.55rem 0; padding: var(--sp-3); border: 1px solid var(--c-gold-87b); border-radius: var(--radius-sm); background: var(--surface-bright); color: var(--c-sand-33); text-decoration: none; white-space: normal; line-height: var(--lh-tight); cursor: pointer; }
+.note-view .note-snap-card:hover { border-color: var(--c-lime-77b); }
+.note-view .note-snap-card:focus-visible { outline: 2px solid var(--c-gold-63); outline-offset: 1px; }
+.note-view .note-snap-card .chat-snap-card-pic { flex: none; display: block; width: 6.5rem; height: 4.25rem; border-radius: var(--radius-xs, 4px); background: var(--c-cream-91); overflow: hidden; }
+.note-view .note-snap-card .chat-snap-card-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.note-view .note-snap-card .chat-snap-card-words { min-width: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
+.note-view .note-snap-card .chat-snap-card-caption { font-size: var(--fs-base); font-weight: 700; color: var(--c-sand-33); overflow-wrap: anywhere; }
+.note-view .note-snap-card .chat-snap-card-meta { font-size: var(--fs-sm); color: var(--c-gold-59); }
+.note-view .note-snap-card[data-snap-state="gone"] { border-style: dashed; background: color-mix(in srgb, var(--surface-card) 65%, transparent); cursor: default; }
+.note-view .note-snap-card[data-snap-state="gone"]:hover { border-color: var(--c-gold-87b); }
+.note-view .note-snap-card[data-snap-state="gone"] .chat-snap-card-caption { font-weight: 400; color: var(--c-gold-59); font-style: italic; }
 .note-view .board-card { background: var(--c-gold-73b) url('assets/sprites/street-furniture/notice-board-m0.webp') center / cover; border: 10px solid var(--c-gold-80); border-radius: var(--radius-sm); box-shadow: var(--shadow-4); width: min(600px, 94vw); max-height: min(78vh, 640px); overflow: auto; padding: 0.8rem; }
 .note-view .board-head { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-4); background: color-mix(in srgb, var(--surface-card) 92%, transparent); border-radius: var(--radius-sm); padding: 0.45rem 0.7rem; margin-bottom: var(--sp-5); }
 .note-view .board-head h2 { margin: 0; font-size: var(--fs-lg); }
@@ -105,8 +119,11 @@ function mount(card, { label = 'Note', onClose } = {}) {
   wrap.addEventListener('click', (event) => {
     if (event.target === wrap) closeNoteView();
   });
+  bindSnapCardClicks(card);
   keyHandler = (event) => {
     if (event.key === 'Escape') {
+      // Let an open Snap viewer lightbox handle Escape first before closing the note/book underneath.
+      if (document.querySelector?.('[data-chat-snap-viewer]')) return;
       event.preventDefault();
       event.stopPropagation();
       closeNoteView();
@@ -156,7 +173,12 @@ export function openNoteView(opts = {}) {
       // Remake text (street-furniture.js isRemakeNote): said so on the note itself (G175).
       if (opts.marker) card.appendChild(el('div', { className: 'note-marker', 'data-remake': '1' }, opts.marker));
       card.appendChild(el('h2', {}, opts.title || 'A note!'));
-      card.appendChild(el('div', { className: 'note-body' }, opts.body || ''));
+      const bodyEl = el('div', { className: 'note-body' });
+      const snapOpts = { doc: document };
+      if (opts.snapHosts) snapOpts.hosts = opts.snapHosts;
+      if (opts.snapLoader) snapOpts.loader = opts.snapLoader;
+      appendSnapRichText(bodyEl, opts.body || '', snapOpts);
+      card.appendChild(bodyEl);
       if (opts.byline) card.appendChild(el('div', { className: 'note-byline' }, opts.byline));
       if (opts.reason) card.appendChild(el('div', { className: 'note-reason' }, opts.reason));
       const actions = el('div', { className: 'note-actions' });
@@ -175,11 +197,14 @@ export function openNoteView(opts = {}) {
     const body = el('textarea', { id: 'note-view-body', maxlength: String(opts.maxBody || 1000), spellcheck: 'true' });
     body.value = opts.editBody ?? opts.body ?? '';
     form.appendChild(body);
+    const foot = el('div', { className: 'note-edit-foot' });
+    foot.appendChild(el('div', { className: 'note-hint', 'data-snap-embed-hint': '' }, SNAP_TEXT.embedHint));
     const count = el('div', { className: 'note-count' });
     const updateCount = () => { count.textContent = `${body.value.length} / ${opts.maxBody || 1000}`; };
     body.addEventListener('input', updateCount);
     updateCount();
-    form.appendChild(count);
+    foot.appendChild(count);
+    form.appendChild(foot);
     const error = el('div', { className: 'note-reason' });
     form.appendChild(error);
     const actions = el('div', { className: 'note-actions' });

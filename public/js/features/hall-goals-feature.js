@@ -33,11 +33,12 @@ import { textureFromUrl } from '../textures.js?v=df50f621';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { floorYAt } from '../group-hall-lot.js?v=69600f67';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { mountNoteView, closeNoteView } from '../note-view.js?v=406defd0';
+import { mountNoteView, closeNoteView } from '../note-view.js?v=d41bb89e';
+import { SNAP_TEXT, appendSnapRichText } from '../snap-links.js?v=413ce5e8';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { saveStore, savedThrough } from '../save-store.js?v=a4851e66';
 import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=b0edb268';
+import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=34a4c321';
 import {
   GOAL_PLACES_BY_HAND,
   HALL_BOARD_NOTES_MAX,
@@ -876,7 +877,9 @@ function renderBoardNotesSection(engine, container, groupId, payload, statusEl) 
         head.appendChild(del);
       }
       li.appendChild(head);
-      li.appendChild(el('p', { className: 'hall-board-note-body' }, note.body));
+      const bodyP = el('p', { className: 'hall-board-note-body' });
+      appendSnapRichText(bodyP, note.body, { doc: document });
+      li.appendChild(bodyP);
       ul.appendChild(li);
     }
     container.appendChild(ul);
@@ -900,6 +903,7 @@ function renderBoardNotesSection(engine, container, groupId, payload, statusEl) 
     row.appendChild(counter);
     row.appendChild(postBtn);
     form.appendChild(ta);
+    form.appendChild(el('div', { className: 'note-hint', 'data-snap-embed-hint': '' }, SNAP_TEXT.embedHint));
     form.appendChild(row);
     form.addEventListener('submit', async (e) => {
       e.preventDefault?.();

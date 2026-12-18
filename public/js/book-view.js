@@ -6,10 +6,10 @@
  * js/features/hall-books-feature.js.
  */
 
-import { mountNoteView, openNoteView, openReportView, closeNoteView } from './note-view.js?v=406defd0';
+import { mountNoteView, openNoteView, openReportView, closeNoteView } from './note-view.js?v=d41bb89e';
 import { markOff } from './ui/why-off.js?v=98613a13';
-import { BOOK_COVERS, BOOK_COVER_DEFAULT, BOOK_COVER_LABELS, BOOK_LIMITS, BOOK_TEXT, bookIcon } from './books.js?v=777bd6db';
-import { CHARTER_TITLE_MAX, HALL_BOOKS_TEXT } from './group-hall-books.js?v=cfd8a32d';
+import { BOOK_COVERS, BOOK_COVER_DEFAULT, BOOK_COVER_LABELS, BOOK_LIMITS, BOOK_TEXT, bookIcon } from './books.js?v=1bc884f0';
+import { CHARTER_TITLE_MAX, HALL_BOOKS_TEXT } from './group-hall-books.js?v=323c67aa';
 
 export { closeNoteView as closeBookView, openReportView as openBookReport };
 
@@ -131,6 +131,7 @@ export function openBindView(opts = {}) {
   const max = opts.max || BOOK_LIMITS.pages;
   const c = card(BOOK_TEXT.bindKicker, BOOK_TEXT.bindHead, { extra: 'book-bind' });
   c.appendChild(el('div', { className: 'note-byline' }, BOOK_TEXT.bindHint(max)));
+  c.appendChild(el('div', { className: 'note-hint', 'data-book-snap-hint': '' }, BOOK_TEXT.snapEmbedHint));
   const picked = [];
   const list = el('div', { className: 'book-pick' });
   const title = el('input', { id: 'book-bind-title', type: 'text', maxlength: String(BOOK_LIMITS.title), autocomplete: 'off', spellcheck: 'true' });
@@ -222,7 +223,16 @@ export function openBookReader(opts = {}) {
   if (at > 0) extra.push({ label: BOOK_TEXT.prev, onClick: () => go(at - 1) });
   if (opts.report) extra.push({ label: BOOK_TEXT.report, onClick: () => opts.report() });
   if (at < leaves.length - 1) extra.push({ label: BOOK_TEXT.next, onClick: () => go(at + 1), primary: true });
-  const view = openNoteView({ kicker: leaf.kicker, title: leaf.title || BOOK_TEXT.kicker, body: leaf.body, byline: leaf.byline, extra, onClose: opts.onClose });
+  const view = openNoteView({
+    kicker: leaf.kicker,
+    title: leaf.title || BOOK_TEXT.kicker,
+    body: leaf.body,
+    byline: leaf.byline,
+    extra,
+    onClose: opts.onClose,
+    snapHosts: opts.snapHosts,
+    snapLoader: opts.snapLoader,
+  });
   if (view) {
     view.dataset.bookLeaf = String(at);
     view.dataset.bookLeaves = String(leaves.length);
