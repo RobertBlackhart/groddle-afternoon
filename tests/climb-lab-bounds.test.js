@@ -1,0 +1,259 @@
+/**
+ * Climb Lab bounding (Austin 2026-12-18: "novice level feels too boring. Can we make it faster, maybe
+ * jumping helps speed it up"): anchors that go in on the move, Space with Up or Down held bounding along
+ * the wall, a chain for a press timed to the touch, the walk's speed-up, and the lab's quoins (a tally
+ * only, never paid into a save).
+ */
+import test, { describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import {
+  attach,
+  buildProfile,
+  CLIMB_TUNING,
+  climbQuoins,
+  climbTuning,
+  newClimber,
+  pushOff,
+  quoinInReach,
+  rampFactor,
+  segmentAt,
+  stepBound,
+  stepWall,
+  tierTuning,
+} from '../public/js/climb-lab.js?v=e5905fe5';
+
+const ROOT = join(import.meta.dirname, '..');
+const PROFILE = buildProfile(JSON.parse(readFileSync(join(ROOT, 'public/assets/lab/climb-lab.json'), 'utf8')));
+
+function inside(kind, at = 0.5) {
+  const seg = PROFILE.segs.find((s) => s.kind === kind && s.len > 150);
+  return seg.s0 + seg.len * at;
+}
+
+function ropedAt(s, extra = {}, tier = 'novice') {
+  const tune = { ...tierTuning(climbTuning(), tier), ...extra };
+  const c = newClimber({ tier });
+  c.ropedUp = true;
+  const ctx = { profile: PROFILE, tune, dt: 1, dtMs: 1000 / 60, holds: [], floorBetween: () => null };
+  attach(c, PROFILE, s, tune);
+  return { tune, c, ctx };
+}
+
+/** Step the climber one frame, whatever mode it is in. */
+function step(c, input, ctx) {
+  return c.mode === 'bound' ? stepBound(c, input, ctx) : stepWall(c, input, ctx);
+}
+
+/** Bound until the climber is back on the rock; `pressAt(c)` says when to press Space in the air. */
+function flight(c, ctx, { up = true, pressAt = () => false } = {}) {
+  const events = [];
+  for (let i = 0; i < 200 && c.mode === 'bound'; i += 1) {
+    const ev = stepBound(c, { up, jump: pressAt(c) }, ctx);
+    events.push(...ev);
+    if (ev.some((e) => e.type === 'touch')) break;
+  }
+  return events;
+}
+
+describe('anchors on the move', () => {
+  test('the roped tiers fix each anchor as they pass it, with no stop', () => {
+    assert.equal(CLIMB_TUNING.novice.clipOnMove, true);
+    assert.equal(CLIMB_TUNING.intermediate.clipOnMove, true);
+    const { c, ctx } = ropedAt(inside('face', 0.1));
+    const anchors0 = c.anchors.length;
+    let prev = c.s;
+    const types = [];
+    for (let i = 0; i < 400; i += 1) {
+      const ev = stepWall(c, { up: true }, ctx);
+      types.push(...ev.map((e) => e.type));
+      if (c.s >= PROFILE.length - 1) break;
+      assert.ok(c.s > prev, `moving every frame (${prev.toFixed(1)} -> ${c.s.toFixed(1)})`);
+      assert.equal(c.clip, null);
+      assert.ok(c.anchors[c.anchors.length - 1] > c.s, 'the rope always runs to an anchor above');
+      prev = c.s;
+    }
+    assert.ok(!types.includes('clip'));
+    assert.ok(c.anchors.length > anchors0 + 1);
+  });
+
+  test('a bound past an anchor fixes the next one in the air', () => {
+    const { c, ctx, tune } = ropedAt(inside('face', 0.1));
+    const before = c.anchors.length;
+    for (let n = 0; n < 6; n += 1) {
+      pushOff(c, PROFILE, tune, 1);
+      flight(c, ctx);
+    }
+    assert.ok(c.anchors.length > before);
+    assert.ok(c.anchors[c.anchors.length - 1] > c.s);
+  });
+});
+
+describe('bounding', () => {
+  test('Space with Up held bounds up the wall; Space alone is still the push-off', () => {
+    const s = inside('face', 0.2);
+    const { c, ctx } = ropedAt(s);
+    stepWall(c, { up: true, jump: true }, ctx);
+    assert.equal(c.mode, 'bound');
+    assert.equal(c.boundDir, 1);
+    const ev = flight(c, ctx);
+    assert.ok(ev.some((e) => e.type === 'touch'));
+    assert.equal(c.mode, 'wall');
+    assert.ok(c.s - s > 120, `a bound goes ${(c.s - s).toFixed(0)} px up`);
+
+    const plain = ropedAt(s);
+    stepWall(plain.c, { jump: true }, plain.ctx);
+    assert.equal(plain.c.mode, 'bound');
+    assert.equal(plain.c.boundDir, 0);
+    assert.ok(Math.abs(plain.c.vs - plain.tune.pushUp) < 1e-9);
+  });
+
+  test('Space with Down held bounds down the wall', () => {
+    const s = inside('face', 0.8);
+    const { c, ctx } = ropedAt(s);
+    stepWall(c, { down: true, jump: true }, ctx);
+    assert.equal(c.boundDir, -1);
+    flight(c, ctx, { up: false });
+    assert.ok(c.s < s - 100);
+  });
+
+  test('Space as you come back to the rock chains the next bound, further each time up to chainMax', () => {
+    const { c, ctx, tune } = ropedAt(inside('face', 0.05));
+    stepWall(c, { up: true, jump: true }, ctx);
+    const reach = [];
+    let from = c.s;
+    for (let n = 0; n < tune.chainMax + 2; n += 1) {
+      // Press with the touch a few frames off (coming back in, under 6 px from the rock).
+      const ev = flight(c, ctx, { pressAt: (k) => k.vh < 0 && k.h < 6 });
+      assert.ok(ev.some((e) => e.type === 'chain'), `bound ${n + 2} chained`);
+      assert.equal(c.mode, 'bound', 'straight on into the next bound');
+      reach.push(c.s - from);
+      from = c.s;
+    }
+    assert.equal(c.chain, tune.chainMax);
+    assert.ok(reach[reach.length - 1] > reach[0] * 1.3, `the chain goes further (${reach.map((r) => r.toFixed(0)).join(', ')})`);
+  });
+
+  test('a press just after the touch chains too; a late one does not', () => {
+    const { c, ctx, tune } = ropedAt(inside('face', 0.05));
+    stepWall(c, { up: true, jump: true }, ctx);
+    flight(c, ctx);
+    assert.equal(c.mode, 'wall');
+    stepWall(c, { up: true }, ctx);
+    const ev = stepWall(c, { up: true, jump: true }, ctx);
+    assert.ok(ev.some((e) => e.type === 'chain'));
+    assert.equal(c.chain, 1);
+
+    flight(c, ctx);
+    const frames = Math.ceil((tune.chainLateMs / (1000 / 60))) + 2;
+    const late = [];
+    for (let i = 0; i < frames; i += 1) late.push(...stepWall(c, { up: true }, ctx));
+    assert.ok(late.some((e) => e.type === 'chainEnd' && e.why === 'late'));
+    stepWall(c, { up: true, jump: true }, ctx);
+    assert.equal(c.chain, 0);
+  });
+
+  test('pressing on the way out fumbles the chain, so mashing Space never chains', () => {
+    const { c, ctx } = ropedAt(inside('face', 0.05));
+    stepWall(c, { up: true, jump: true }, ctx);
+    flight(c, ctx, { pressAt: (k) => k.vh < 0 && k.h < 6 });
+    assert.equal(c.chain, 1);
+    const ev = flight(c, ctx, { pressAt: () => true });
+    assert.ok(ev.some((e) => e.type === 'chainEnd' && e.why === 'fumble'));
+    assert.equal(c.chain, 0);
+    assert.equal(c.mode, 'wall');
+  });
+
+  test('the expert (no rope) has no bound: Space with Up is still a jump off the rock', () => {
+    const tune = tierTuning(climbTuning(), 'expert');
+    const c = newClimber({ tier: 'expert', look: 'walk' });
+    attach(c, PROFILE, inside('face', 0.5), tune);
+    pushOff(c, PROFILE, tune, 1);
+    assert.equal(c.mode, 'fall');
+  });
+});
+
+describe('the walk speeds up', () => {
+  test('rampFactor is 1 until rampDelayMs, then builds to rampMax', () => {
+    const t = tierTuning(climbTuning(), 'novice');
+    assert.equal(rampFactor(t, 0), 1);
+    assert.equal(rampFactor(t, t.rampDelayMs), 1);
+    assert.ok(rampFactor(t, t.rampDelayMs + t.rampMs / 2) > 1);
+    assert.equal(rampFactor(t, t.rampDelayMs + t.rampMs + 1000), t.rampMax);
+  });
+
+  test('holding Up on a face speeds up; stopping starts it again', () => {
+    const { c, ctx, tune } = ropedAt(inside('face', 0.05));
+    let s0 = c.s;
+    stepWall(c, { up: true }, ctx);
+    const first = c.s - s0;
+    for (let i = 0; i < 90; i += 1) stepWall(c, { up: true }, ctx);
+    s0 = c.s;
+    stepWall(c, { up: true }, ctx);
+    assert.ok(c.s - s0 > first * 1.2, 'faster after a moment');
+    stepWall(c, {}, ctx);
+    s0 = c.s;
+    const kind = segmentAt(PROFILE, c.s).kind;
+    stepWall(c, { up: true }, ctx);
+    assert.ok(Math.abs(c.s - s0 - tune.climbSpeed * tune.surface[kind]) < 1e-6, 'back to the tier speed');
+  });
+});
+
+describe('pace', () => {
+  function climb(policy) {
+    const { c, ctx } = ropedAt(0);
+    let f = 0;
+    for (; f < 60 * 300 && c.s < PROFILE.length - 1; f += 1) {
+      const ev = step(c, policy(c), ctx);
+      if (ev.some((e) => e.type === 'top')) break;
+    }
+    return f / 60;
+  }
+  test('holding Up climbs the novice wall in under 50 s; timed bounds in under half that', () => {
+    const walk = climb(() => ({ up: true }));
+    const bounds = climb((c) => ({ up: true, jump: c.mode === 'wall' || (c.vh < 0 && c.h < 8) }));
+    const mash = climb((c) => ({ up: true, jump: true }));
+    assert.ok(walk < 50, `walk ${walk.toFixed(1)} s`);
+    assert.ok(bounds < walk / 2, `bounds ${bounds.toFixed(1)} s`);
+    assert.ok(mash > bounds * 1.3, `mashing ${mash.toFixed(1)} s is slower than timing`);
+  });
+});
+
+describe('the lab\'s quoins', () => {
+  const tune = tierTuning(climbTuning(), 'novice');
+  const quoins = climbQuoins(PROFILE, tune.quoins);
+
+  test('spread up the wall, every other one out from the rock', () => {
+    assert.equal(quoins.length, tune.quoins);
+    assert.ok(quoins[0].s > 100 && quoins[quoins.length - 1].s < PROFILE.length);
+    assert.equal(quoins.filter((q) => q.out).length, tune.quoins / 2);
+    for (const q of quoins) assert.ok(q.out ? q.h >= 120 : q.h < tune.quoinBodyH);
+  });
+
+  test('a walking climber takes the ones on the line; an out one needs a bound', () => {
+    const line = quoins.find((q) => !q.out);
+    const far = quoins.find((q) => q.out && q.h === 120);
+    const c = newClimber({ tier: 'novice' });
+    c.mode = 'wall';
+    c.s = line.s;
+    assert.ok(quoinInReach(c, line, tune));
+    c.s = far.s;
+    assert.ok(!quoinInReach(c, far, tune));
+    c.mode = 'bound';
+    c.h = 40;
+    assert.ok(quoinInReach(c, far, tune));
+    c.mode = 'off';
+    assert.ok(!quoinInReach(c, far, tune));
+  });
+
+  test('a quoin pays nothing: the feature only counts it', () => {
+    const src = readFileSync(join(ROOT, 'public/js/features/climb-lab-feature.js'), 'utf8');
+    const body = src.slice(src.indexOf('function tickQuoins'), src.indexOf('/** A little dust'));
+    assert.ok(body.length > 100);
+    for (const pay of ['collectQuoin', 'addItem', 'gainMetabolic', 'grantMoodXp', 'creditQuoinStat', 'currants', 'save']) {
+      assert.ok(!body.includes(pay), `tickQuoins never calls ${pay}`);
+    }
+  });
+});

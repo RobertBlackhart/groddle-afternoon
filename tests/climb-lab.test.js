@@ -46,10 +46,10 @@ import {
   walkAngleAt,
   walkRotation,
   wallLeanDeg,
-} from '../public/js/climb-lab.js?v=cd293838';
+} from '../public/js/climb-lab.js?v=e5905fe5';
 import { GRAVITY, JUMP_SPEED, TERMINAL_VY, WALK_MAX } from '../public/js/avatar-step.js?v=1e864828';
 import { ANIM_FPS, ANIMS } from '../public/js/avatar-anims.js?v=ac225e19';
-import { climbLabBounds, climbLabLandmarks, climbLabPlatforms, climbLabSpawn, climbLabStreet } from '../public/js/climb-lab-street.js?v=123a84c4';
+import { climbLabBounds, climbLabLandmarks, climbLabPlatforms, climbLabSpawn, climbLabStreet } from '../public/js/climb-lab-street.js?v=36f2c3a7';
 import { assertStreetGeometry, platformsScreen } from '../public/js/street-model.js?v=dd61bc83';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -148,7 +148,9 @@ describe('roped climbing (the wall-walk)', () => {
   });
 
   test('Up and Down walk the wall at the tier speed, and the top anchor stops the climber to clip the next', () => {
-    const { tune, c } = roped();
+    // The stop to fix an anchor (clipOnMove off; on, the anchor goes in on the move: climb-lab-bounds.test.js).
+    const { tune: base, c } = roped();
+    const tune = { ...base, clipOnMove: false };
     const { seg, s } = inside('face', 0.2);
     attach(c, PROFILE, s, tune);
     for (let i = 0; i < 30; i += 1) stepWall(c, { up: true }, ctxFor(tune));
@@ -484,7 +486,7 @@ describe('jumps in the wall\'s frame', () => {
   });
 
   test('a bound stops at the top anchor, as the rope does on foot', () => {
-    const { tune, c, ctx } = ropedOn(PROFILE, inside('face', 0.3).s, { pushUp: 6 });
+    const { tune, c, ctx } = ropedOn(PROFILE, inside('face', 0.3).s, { pushUp: 6, clipOnMove: false });
     const top = c.anchors[c.anchors.length - 1];
     pushOff(c, PROFILE, tune);
     for (let i = 0; i < 300 && c.mode === 'bound'; i += 1) {

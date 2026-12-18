@@ -12,7 +12,7 @@
  *
  * It has no signposts and no hub: nothing in the world links to it (tests/climb-lab.test.js).
  */
-import { buildProfile, CLIMB_LAB_TSID } from './climb-lab.js?v=cd293838';
+import { buildProfile, CLIMB_LAB_TSID } from './climb-lab.js?v=e5905fe5';
 
 export const CLIMB_LAB_HUB_ID = 'lab';
 const MADE = 'assets/sprites/made/climb-lab/';
