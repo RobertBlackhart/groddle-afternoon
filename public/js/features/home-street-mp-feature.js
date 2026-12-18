@@ -71,16 +71,16 @@ import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=df50f621';
 import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=b3a02e4d';
-import { addQuarterArm } from './quarter-feature.js?v=96763ec7';
+import { addQuarterArm } from './quarter-feature.js?v=2f841fa1';
 import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=5a352176';
 import { towerMark } from '../apartment-tower-look.js?v=c322be53';
 import { openNotePicker, openNoteView } from '../note-view.js?v=f3050ee1';
 import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=58325755';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=42e1002d';
-import { BENCH_ART, towerApi } from './home-tower-feature.js?v=5c05419f';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=8e4d6621';
+import { BENCH_ART, towerApi } from './home-tower-feature.js?v=a76857c0';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=cc31aa2e';
 import { projectApi } from './street-jobs-feature.js?v=edcaa8dc';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=c67051ab';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=5c1a9f0a';
 import { saveStore, savedThrough } from '../save-store.js?v=a4851e66';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -154,6 +154,51 @@ const FLOOR_Y = 620;
 const SIGN_ART = { arm: 'assets/ui/signpost/signpost_arm.webp' };
 /** The friends' arms' hit box height (world px): under the post's top arm, Back to Ur (its centre 171 px up). */
 export const FRIENDS_HIT_H = 152;
+
+/**
+ * #1532 (ours): the Edit button's pencil at rest, cut into the post in the post's own dark rim
+ * colour (signpost_post.png's outline, #2d2521), with no button around it: it sits with the wood.
+ */
+export const SIGN_EDIT_QUIET = 0x2d2521;
+
+/**
+ * #1462: the owner's signpost Edit button (drawSignpost hangs it under the arms). Returns the
+ * button (origin at its left middle), its parts and setLoud. #1532: quiet at rest (the pencil only,
+ * in the post's wood, SIGN_EDIT_QUIET); the full button (the client's Button, Button.as
+ * drawBackground: square, c 0x463626, a 1 px high_c 0x6b5b4c edge top and left and shad_c 0x322618
+ * bottom and right, its white pencil) only while it is hovered (setLoud).
+ * @param {typeof PIXI} PIXI
+ */
+export function signpostEditButton(PIXI) {
+  const editW = 26;
+  const editH = 22;
+  const editArm = new PIXI.Container();
+  editArm.label = 'signpost-edit-button';
+  editArm.x = -Math.round(editW / 2);
+  const top = -editH / 2;
+  const pencilH = 12;
+  const pencilAt = { x: (editW - (EDIT_PENCIL.w * pencilH) / EDIT_PENCIL.h) / 2, y: top + (editH - pencilH) / 2, size: pencilH };
+  const quiet = drawEditPencil(new PIXI.Graphics(), { ...pencilAt, colour: SIGN_EDIT_QUIET });
+  quiet.label = 'signpost-edit-quiet';
+  const bg = new PIXI.Graphics();
+  bg.label = 'signpost-edit-bg';
+  bg.rect(0, top, editW, editH).fill({ color: 0x463626 });
+  bg.rect(0, top, editW, 1).fill({ color: 0x6b5b4c });
+  bg.rect(0, top, 1, editH).fill({ color: 0x6b5b4c });
+  bg.rect(0, top + editH - 1, editW, 1).fill({ color: 0x322618 });
+  bg.rect(editW - 1, top, 1, editH).fill({ color: 0x322618 });
+  const pencil = drawEditPencil(new PIXI.Graphics(), { ...pencilAt, colour: 0xffffff });
+  pencil.label = 'signpost-edit-pencil';
+  editArm.addChild(quiet, bg, pencil);
+  const setLoud = (on) => {
+    const loud = Boolean(on);
+    quiet.visible = !loud;
+    bg.visible = loud;
+    pencil.visible = loud;
+  };
+  setLoud(false);
+  return { editArm, editW, editH, bg, pencil, quiet, setLoud };
+}
 const PILE_ART = 'assets/sprites/street-jobs/pile_of_currants.webp';
 const POLE_ART_DIR = 'assets/sprites/note-pole/';
 const TOKENS_FRESH_MS = 10 * 60 * 1000;
@@ -413,42 +458,23 @@ function createSession(engine, client) {
     // The owner's quarter lot (ours, Austin 2026-11-27): the top row's other arm, pointing right.
     const quarter = drawQuarterArm(PIXI, box, holder, held, arms.length + 2, ownerName);
     // #1462 (SignpostView.as 251-274): visible clickable Edit button on the owner's signpost so adding
-    // friends for Good Neighbour is never hidden behind the narrow pole hitbox. Drawn as the client's
-    // Button there (Button.as drawBackground): square, c 0x463626, a 1 px high_c 0x6b5b4c edge top and
-    // left and shad_c 0x322618 bottom and right. Its face is Tiny Speck's edit pencil (edit_icon.png,
-    // js/edit-pencil.js) in the button's white label colour (Austin 2026-12-18: an icon, not "Edit").
+    // friends for Good Neighbour is never hidden behind the narrow pole hitbox. Its face is Tiny Speck's
+    // edit pencil (edit_icon.png, js/edit-pencil.js; Austin 2026-12-18: an icon, not "Edit"). #1532: quiet
+    // in the post's wood at rest, the client's Button (SignpostView's) on hover (signpostEditButton).
+    let edit = null;
+    let editBoard = null;
     if (owner && PIXI.Graphics) {
-      const editW = 26;
-      const editH = 22;
-      const editArm = new PIXI.Container();
-      editArm.label = 'signpost-edit-button';
-      editArm.x = -Math.round(editW / 2);
+      edit = signpostEditButton(PIXI);
+      const { editArm, editW } = edit;
       editArm.y = -postH + arms.length * 28 + 38;
-      const bg = new PIXI.Graphics();
-      bg.label = 'signpost-edit-bg';
-      const top = -editH / 2;
-      bg.rect(0, top, editW, editH).fill({ color: 0x463626 });
-      bg.rect(0, top, editW, 1).fill({ color: 0x6b5b4c });
-      bg.rect(0, top, 1, editH).fill({ color: 0x6b5b4c });
-      bg.rect(0, top + editH - 1, editW, 1).fill({ color: 0x322618 });
-      bg.rect(editW - 1, top, 1, editH).fill({ color: 0x322618 });
-      const pencilH = 12;
-      const txt = drawEditPencil(new PIXI.Graphics(), {
-        x: (editW - (EDIT_PENCIL.w * pencilH) / EDIT_PENCIL.h) / 2,
-        y: top + (editH - pencilH) / 2,
-        size: pencilH,
-        colour: 0xffffff,
-      });
-      txt.label = 'signpost-edit-pencil';
-      editArm.addChild(bg, txt);
       holder.addChild(editArm);
       const editKey = arms.length + (quarter ? 3 : 2);
-      addSignBoard(PIXI, box, editArm, {
+      editBoard = addSignBoard(PIXI, box, editArm, {
         width: editW,
         left: false,
         key: editKey,
-        arm: bg,
-        label: txt,
+        arm: edit.bg,
+        label: edit.pencil,
         verbId: 'sign_edit',
         tip: T.editVerb,
       });
@@ -463,7 +489,19 @@ function createSession(engine, client) {
     engine.entityLayer.addChild(box);
     const subtitle = arms.length ? arms.map((n) => n.name).join(', ') : T.noArms;
     // arms: the street map's tip lists them (street-minimap sceneSignMarks).
-    drawn.signpost = { target: addTarget({ classId: CLASS_SIGNPOST, label: T.signpost, subtitle, sprite: box, state: { owner, arms: arms.map((n) => n.name) } }), neighbors: arms, owner, quarter };
+    drawn.signpost = { target: addTarget({ classId: CLASS_SIGNPOST, label: T.signpost, subtitle, sprite: box, state: { owner, arms: arms.map((n) => n.name) } }), neighbors: arms, owner, quarter, edit: edit && editBoard ? { ...edit, board: editBoard } : null };
+  }
+
+  /** #1532: the Edit button shows its full button while its arm glows (game.js setSignpostHover lights the board's glow). */
+  function syncEditHover() {
+    const e = drawn.signpost?.edit;
+    const glow = e?.board?.glow;
+    if (!e || !glow || glow.destroyed || e.editArm.destroyed) return;
+    const lit = Boolean(glow.visible);
+    if (lit !== e.lit) {
+      e.lit = lit;
+      e.setLoud(lit);
+    }
   }
 
   /**
@@ -1639,6 +1677,7 @@ function createSession(engine, client) {
         lastSceneKey = '';
       }
       if (w === 'street' || w === 'house') ensureRestoreTokens(now);
+      syncEditHover();
 
       // Ticket 55: a piece moved (or restyled) in the house takes its price tag and hit box along.
       if (w === 'house' && st?.houseDecor && salePlacementKey(st.houseDecor.placed, ownGeometry().house.roomX) !== salesKey) drawOwnSales();
