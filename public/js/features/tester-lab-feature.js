@@ -37,10 +37,10 @@ import { ownStaffPlaque } from '../staff-plaque.js?v=ea97ee28';
 import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=4a7d71f2';
 import { finderFlagOn, setFinderFlag } from '../finder.js?v=0e406ed8';
 import { openFindMode } from './finder-feature.js?v=2ff9f64c';
-import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=3a09ef8a';
+import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=a5524280';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=292e6bc7';
-import { libraryJob } from '../group-hall-library.js?v=22f724bf';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=390967df';
+import { libraryJob } from '../group-hall-library.js?v=9b8717fe';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import {
   TESTER_LAB_ARRIVE_SCREEN,

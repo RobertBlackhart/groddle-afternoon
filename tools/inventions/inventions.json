@@ -15263,6 +15263,10 @@
     {
      "file": "public/js/features/group-hall-social-feature.js",
      "symbol": "Arrange (a Steward member's Decorate window: move and flip only; decorEdit's arrangeOnlyChange; the site's groddle-afternoon-site src/HallSocial.php steward, arrangeOnly and arrangedWell decide)"
+    },
+    {
+     "file": "public/js/home-things-arrange.js",
+     "symbol": "slideThings, spaceThingsEvenly, lineUpThings"
     }
    ],
    "why": "Tiny Speck's locations/inc_cultivation.js 108-109 checks pc.skills_has('nudgery_2') as can_nudge_others (arranging others' cultivations) for a rank it never defined or shipped. That is what Steward does here, numbered III because Fine Touch holds the id nudgery_2. Learned like any skill (180,000 points, about 5 h; level 20; after Nudgery II and the Steward's Qualification badge; Growing; Mab); its other tools (several pieces at once, align and space evenly, tilt, saved layouts) and its words are ours. Every result keeps to today's placement rules; online the site or server that keeps each place's decor decides. Arranging a group hall: a member the founder and officers do not let decorate, who has learned Steward, gets Arrange (move and flip what is in the room, and the vault and cabinet); the site accepts such a change only when every piece is the same but where it stands (HallSocial::arrangeOnly) and refuses anything else, so a Steward never places, picks up or re-papers a hall. A friend's home with a \"may arrange\" tick is not built yet: the home's decor lives in the owner's save, and the site would have to edit another player's save.",
@@ -15940,6 +15944,48 @@
     "G174"
    ],
    "compare": "made"
+  },
+  {
+   "id": "light-switch",
+   "title": "Light Switch and Only this one (#1539): a wall switch that comes with every home, wired to a room's lamps in Decorate and flipped to turn them all on or off; Only this one in a light's Brightness picker",
+   "kind": "content",
+   "status": "kept",
+   "ruling": "Austin 2026-12-18 (report #1539, flask: turn out every light in a room but one, group lights for control): \"Build 1 and 2\": Only this one in every light's Brightness picker, and a placeable wall switch wired to lamps in Decorate (no separate wiring place).",
+   "where": [
+    {
+     "file": "public/js/home-light-switch.js",
+     "symbol": "LIGHT_SWITCH_DECOR, toggleWire, flipSwitch, wiredLights, switchesReady"
+    },
+    {
+     "file": "public/js/home-lights.js",
+     "symbol": "onlyThisLight, onlyThisWouldChange, lightPickerRows"
+    },
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "furnitureDef, listPlaceable, placeFurniture, normalizePlaced"
+    },
+    {
+     "file": "public/js/house-radio-rule.js",
+     "symbol": "houseRadioRefusal"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "flipSwitchFor, beginWiring, wireClick, drawSwitchWires, switchButtons, onlyThisLightFor"
+    },
+    {
+     "file": "tools/light-switch-art/build.py"
+    }
+   ],
+   "why": "Glitch had a switch only in the apartment's room art (apartment_room.swf, worked since #1315) and items/switch_simple.js in quest rooms, and a house's lamps had no switch at all; the remake's own dimmer and room switch (#1152) could not leave one light on. Ours: Only this one turns every other switchable light in the room off (fireplaces left alone) and keeps this one on. The Light Switch is a wall piece that comes with the home (Decorate's tray always has one ready; never sold, traded, mailed or dropped, so outside the economy), wired in Decorate with Wire lights and a click on each lamp (dotted wires show them; up to 24 lamps in the same room, never a fireplace or another switch), and flipped outside Decorate by the owner: any wired light on turns them all off, all off turns them all on at Full; the toggle shows up while any is on. Art: the apartment's own switch plate (Tiny Speck apartment_room.swf, CC0; Austin 2026-12-18: the wall_switch.swf lever did not match the house), unchanged; the icon from it by tools/light-switch-art/build.py.",
+   "noCompare": "Tiny Speck's own apartment switch (apartment_room.swf, the #1315 cut), drawn unchanged: nothing made to compare.",
+   "rows": [],
+   "items": [
+    {
+     "id": "furniture_light_switch",
+     "def": "public/js/home-light-switch.js#LIGHT_SWITCH_ITEM",
+     "how": "Comes with your home: Decorate's Furniture tray always has one ready to hang on a wall, as many as you like."
+    }
+   ]
   }
  ]
 }

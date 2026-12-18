@@ -86,7 +86,7 @@ import { saveStore, savedThrough } from '../save-store.js?v=a4851e66';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { pileMaxOf } from '../world-items.js?v=456b69a6';
 import { PLAY_HERE_STATES, createOnlineRequests, offlineLine, sharedOffline, shiftAnswerWaitMs } from '../online-request.js?v=5fa7a635';
-import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isHouseAtticStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf } from '../drops-mp.js?v=2be57ab1';
+import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isHouseAtticStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf } from '../drops-mp.js?v=89728c55';
 import { greyPickup, rarePickupRule } from '../ground-rules.js?v=6af94089';
 
 export const DROPS_MP_FEATURE_ID = 'drops-mp';

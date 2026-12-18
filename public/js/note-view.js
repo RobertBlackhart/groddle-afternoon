@@ -35,6 +35,12 @@ const CSS = `
 .note-view input, .note-view textarea { font: inherit; width: 100%; box-sizing: border-box; border: 1px solid var(--c-gold-87b); border-radius: var(--radius-sm); background: var(--surface-card); padding: 0.45rem 0.55rem; color: var(--c-sand-33); }
 .note-view textarea { min-height: 9rem; resize: vertical; line-height: var(--lh-loose); }
 .note-view label { display: block; font-size: var(--fs-sm); color: var(--c-gold-59); margin: 0.45rem 0 0.2rem; }
+.note-view [data-note-report] :is(select, .combo) { width: 100%; max-width: none; margin: 0.25rem 0 0.6rem; }
+.note-view [data-note-report] select { font: inherit; box-sizing: border-box; padding: 0.45rem 0.55rem; border: 1px solid var(--c-gold-87b); border-radius: var(--radius-sm); background: var(--surface-card); color: var(--c-sand-33); }
+.note-view .note-urgent { margin: 0 0 0.6rem; padding: var(--sp-3) var(--sp-4); border: 1px solid var(--c-red-81); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--c-red-90) 45%, var(--surface-card)); color: var(--c-red-45); font-size: var(--fs-sm); line-height: var(--lh-loose); }
+.note-view label.note-check { display: flex; align-items: flex-start; gap: var(--sp-3); margin: 0.65rem 0 0; font-size: var(--fs-base); color: var(--c-sand-33); line-height: var(--lh-loose); cursor: pointer; }
+.note-view label.note-check input { flex: none; width: 1rem; height: 1rem; margin: 0.2rem 0 0; padding: 0; accent-color: var(--c-sand-33); }
+.note-view .note-notice { margin-top: 0.65rem; padding: var(--sp-3) var(--sp-4); border-radius: var(--radius-sm); background: var(--surface-parchment); color: var(--c-sand-33); font-size: var(--fs-sm); line-height: var(--lh-loose); }
 .note-view .note-count { font-size: var(--fs-sm); color: var(--c-gold-69); text-align: right; }
 .note-view .note-edit-foot { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap; margin-top: 0.25rem; }
 .note-view .note-hint { font-size: var(--fs-sm); color: var(--c-gold-59); }
@@ -312,13 +318,13 @@ export function openReportView(opts = {}) {
   let urgentBox = null;
   if (Array.isArray(opts.categories) && opts.categories.length) {
     form.appendChild(el('label', { for: 'note-report-cat' }, opts.categoryLabel || 'Reason'));
-    catSelect = el('select', { id: 'note-report-cat', style: 'width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--line, #cfc7b8);margin:4px 0 10px;font:inherit;background:var(--surface, #fff);color:inherit;' });
+    catSelect = el('select', { id: 'note-report-cat' });
     for (const c of opts.categories) {
       catSelect.appendChild(el('option', { value: c.value }, c.label));
     }
     form.appendChild(catSelect);
     if (opts.urgentHelp) {
-      urgentBox = el('div', { className: 'note-reason', hidden: true, style: 'background:#fff1f1;color:#8c1d1d;border:1px solid #e6b4b4;border-radius:8px;padding:8px 10px;margin:0 0 10px;font-size:13px;line-height:1.4;' }, opts.urgentHelp);
+      urgentBox = el('div', { className: 'note-urgent', hidden: true }, opts.urgentHelp);
       form.appendChild(urgentBox);
       catSelect.addEventListener('change', () => {
         const sel = opts.categories.find((c) => c.value === catSelect.value);
@@ -333,12 +339,13 @@ export function openReportView(opts = {}) {
   if (opts.alsoBlockLabel) {
     blockCheck = el('input', { type: 'checkbox', id: 'note-report-block' });
     if (opts.alsoBlockDefault) blockCheck.checked = true;
-    const blockLbl = el('label', { for: 'note-report-block', style: 'display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13.5px;cursor:pointer;' });
+    const blockLbl = el('label', { for: 'note-report-block', className: 'note-check' });
     blockLbl.appendChild(blockCheck);
     blockLbl.appendChild(document.createTextNode(opts.alsoBlockLabel));
     form.appendChild(blockLbl);
   }
-  if (opts.hint) form.appendChild(el('div', { className: 'note-byline' }, opts.hint));
+  // What goes with the report, in a box of its own above the buttons: the player reads it before sending.
+  if (opts.hint) form.appendChild(el('div', { className: 'note-notice', 'data-report-notice': '' }, opts.hint));
   const status = el('div', { className: 'note-reason', role: 'status' });
   form.appendChild(status);
   const actions = el('div', { className: 'note-actions' });

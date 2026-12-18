@@ -251,7 +251,70 @@ export const MP_TEXT = Object.freeze({
   noOne: 'No one has contributed yet.',
   failed: 'did not meet its minimum goal, so the Feat failed.',
   previousTop: 'Top featsters',
+  loading: 'Loading the whole list...',
+  partial: 'Only the top five were kept for this Feat.',
+  bandsNote: 'If the minimum goal is met, everyone gets a Small Petrified Rock, and:',
 });
+
+/**
+ * #1526 (report: "It's nice to know how much you need to get into the top 13/26 sometimes!"): the places
+ * that win more than the Small rock, in order. 1 to 13 a Large rock, 14 to 26 a Medium rock, 27 to 30
+ * The Cigar (inc_feats.js 139-144; REWARDS above).
+ */
+export const PLACE_BANDS = Object.freeze([
+  Object.freeze({ from: 1, to: LARGE_PLACES, label: 'Large Petrified Rock' }),
+  Object.freeze({ from: LARGE_PLACES + 1, to: TOP_PLACES, label: 'Medium Petrified Rock' }),
+  Object.freeze({ from: TOP_PLACES + 1, to: CIGAR_PLACES, label: 'The Cigar' }),
+]);
+
+/** #1526: the Show all fold's words: today's Feat ('run') or the one that ended ('last'). */
+export function showAllLine(n, which = 'run') {
+  const c = whole(n).toLocaleString();
+  return which === 'last' ? `Show all ${c} who contributed` : `Show all ${c} contributors`;
+}
+
+/** The band a place falls in, or null (every other contributor: the Small rock only). */
+export function bandFor(place) {
+  const p = Math.floor(Number(place) || 0);
+  return PLACE_BANDS.find((b) => p >= b.from && p <= b.to) || null;
+}
+
+/**
+ * feats.go feat_board as the panel's whole list (#1526): { which, run, feat, count, partial, rows }, each
+ * row { place, id, name, n } in place order. Null for a Feat this game does not know.
+ */
+export function boardFromServer(msg) {
+  if (!msg || typeof msg !== 'object') return null;
+  const which = msg.which === 'last' ? 'last' : 'run';
+  const feat = String(msg.feat || '');
+  if (feat && !FEAT_BY_ID[feat]) return null;
+  const rows = (Array.isArray(msg.rows) ? msg.rows : []).slice(0, 5000).map((c, i) => ({ place: i + 1, id: whole(c?.id), name: name(c?.name), n: whole(c?.n) }));
+  return { which, run: whole(msg.run), feat, count: Math.max(whole(msg.count), rows.length), partial: msg.partial === true, rows };
+}
+
+/**
+ * How far you are from each band you are not in yet (#1526): "18 more to reach 13th (Large Petrified Rock)."
+ * Places tie by who got there first, so passing the one at a place takes one more than they have. `mine`
+ * and `place` are yours (0 when you have not contributed). Lines only for bands above you, nearest first.
+ */
+export function reachLines(rows, mine, place) {
+  const list = Array.isArray(rows) ? rows : [];
+  const have = whole(mine);
+  const at = whole(place) || Infinity;
+  const out = [];
+  for (const b of [...PLACE_BANDS].reverse()) {
+    if (at <= b.to) continue;
+    const edge = list[b.to - 1];
+    if (!edge) {
+      // Fewer contributors than the band's last place: any contribution reaches it.
+      out.push(`Any contribution puts you in the top ${b.to} (${b.label}).`);
+      continue;
+    }
+    const need = Math.max(1, edge.n - have + 1);
+    out.push(`${need.toLocaleString()} more to reach ${ordinal(b.to)} (${b.label}).`);
+  }
+  return out;
+}
 
 const whole = (v) => Math.max(0, Math.floor(Number(v) || 0));
 const name = (v) => String(v || UNNAMED_PLAYER).replace(/[\u0000-\u001f]/g, '').slice(0, 40);

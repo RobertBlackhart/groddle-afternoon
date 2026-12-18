@@ -68,7 +68,7 @@ import {
   listPackToolSlots,
   isToolItem,
 } from '../public/js/inventory.js?v=2f6c65d7';
-import { DEFAULT_VENDOR, vendorBuy } from '../public/js/vendor.js?v=79905cfd';
+import { DEFAULT_VENDOR, vendorBuy } from '../public/js/vendor.js?v=932286ac';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

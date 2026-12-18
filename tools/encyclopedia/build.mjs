@@ -889,7 +889,7 @@ ${remakeBand(e)}
 
 const STILL_MISSING = 'still-missing';
 /** A sound of the original whose recording is still missing (the Still missing page and its counts). */
-export const stillMissing = (e) => e.section === 'sounds' && !e.sound.remakeOnly && !e.sound.original && e.status !== 'snd_silent';
+export const stillMissing = (e) => e.section === 'sounds' && !e.sound.remakeOnly && !e.sound.original && e.status !== 'snd_silent' && !e.sound.withheld;
 const SOUND_LICENCE = 'Every recording here is Tiny Speck’s own: the sounds as their game played them, and the music they published for everyone to download. A synth stand-in is a short tone the remake makes itself.';
 const SOUND_MEANS = {
   snd_original: 'Tiny Speck’s own recording plays.',
@@ -956,7 +956,8 @@ function soundPage(e, P, { info, d }) {
     snd_silent: s.dead ? 'Silent, as in the original: Tiny Speck’s final game no longer played this sound.' : 'Silent, as in the original: the street is meant to be quiet.',
     snd_missing: 'Nothing plays yet: the original recording is still missing, and the remake has no stand-in for it.',
   };
-  const now = `<p class="cat-status-text">${NOW[e.status]}</p>${soundPlayers(e, p, info)}`;
+  // A recording left out on purpose (sounds.mjs WITHHELD) says why, with no stand-in to play and no ask for it.
+  const now = s.withheld ? `<p class="cat-status-text">${esc(s.withheld.now)}</p>` : `<p class="cat-status-text">${NOW[e.status]}</p>${soundPlayers(e, p, info)}`;
 
   const orig = [];
   if (s.moment) orig.push(`<p class="cat-desc">${esc(stop(s.moment))}</p>`);
@@ -966,7 +967,8 @@ function soundPage(e, P, { info, d }) {
     const from = s.original.from ? `, from ${esc(s.original.from)}${s.original.bestFit ? ', the closest match by name' : ''}` : '';
     orig.push(`<p>The original recording: ${s.original.name ? `<strong>${esc(s.original.name)}</strong>` : 'Tiny Speck’s own'}${from}.</p>`);
     if (s.original.shared) orig.push(`<p>It is the same recording as ${link(`sounds:${s.original.shared.toLowerCase()}`)}.</p>`);
-  } else if (s.dead) orig.push('<p>Tiny Speck’s code still names this sound, but the line that played it was switched off before the game closed.</p>');
+  } else if (s.withheld) orig.push(...s.withheld.about.map((t) => `<p>${esc(t)}</p>`));
+  else if (s.dead) orig.push('<p>Tiny Speck’s code still names this sound, but the line that played it was switched off before the game closed.</p>');
   else if (e.status === 'snd_silent') orig.push('<p>Tiny Speck’s streets name it for a street that plays no music.</p>');
   else {
     orig.push(`<p>The original recording has not been found yet. ${s.lostName ? `Tiny Speck’s file was called <strong class="snd-miss-file">${esc(s.lostName)}</strong>.` : 'Its file name is not known.'}</p>${askBox(p)}`);

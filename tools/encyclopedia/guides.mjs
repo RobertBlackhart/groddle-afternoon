@@ -31,9 +31,9 @@ import { DROP_TABLES } from '../../public/js/drop-tables-data.js?v=c696dc0a';
 import { STONE_LEVEL } from '../../public/js/street-furniture.js?v=9cba582c';
 import { GRAVE_VISIT } from '../../public/js/hell-tickets.js?v=119d8aa2';
 import { GRAPES_REQUIRED, HELL_QUESTS } from '../../public/js/hell.js?v=280262b6';
-import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=71f9da28';
+import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=d2354201';
 import { CULTIVATION_CLASSES, FURNITURE_STARTER_KIT, FURNITURE_STORE } from '../../public/js/homes-catalog.js?v=4c14cf75';
-import { createHomeDecorState, interiorWidth, placeFurniture } from '../../public/js/home-decor.js?v=a8abde32';
+import { createHomeDecorState, interiorWidth, placeFurniture } from '../../public/js/home-decor.js?v=aa8bda76';
 import { learningTimeModifier } from '../../public/js/imagination-effects.js?v=0731ad34';
 import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=d7daccc7';
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
@@ -45,7 +45,7 @@ import { HOME_MACHINE, HOME_TICKET_CLASS } from '../../public/js/home-ticket.js?
 import { STYLE_TEXT, styleSwitchCost } from '../../public/js/home-styles.js?v=c103372c';
 import { HOUSE_STYLE_IDS } from '../../public/js/home-house.js?v=62a06dcb';
 import { TOWER_CONFIG, TOWER_EXPANDER, TOWER_IMG_COST, TOWER_JOBS, TOWER_MIN_LEVEL, TOWER_STYLES, BUILD_A_TOWER } from '../../public/js/home-tower.js?v=cc31aa2e';
-import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=5ad5c121';
+import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=96ffb60b';
 import { HOUSE_FURNISHINGS } from '../../public/js/old-house-storage.js?v=a9dad3a0';
 import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=65af9c45';
 import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=75e83d82';
@@ -63,19 +63,20 @@ import { ROOKABLE_CLASSES, ROOK_HIDDEN_HUBS, ROOK_SOLO, ROOK_SOURCE, ROOK_TEXT, 
 import { MP_ROOK } from '../../public/js/rook-mp.js?v=a03f220d';
 import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=cb0088be';
 import { QUEST_SEARCH_MIN, QUEST_SORTS, QUEST_TABS } from '../../public/js/ui/quest-sheet.js?v=b86d3272';
-import { VENDOR_MAX_BUY, VENDOR_PROFILES } from '../../public/js/vendor.js?v=79905cfd';
+import { VENDOR_MAX_BUY, VENDOR_PROFILES } from '../../public/js/vendor.js?v=932286ac';
 import { vendorBuyBonus, vendorSellDiscount } from '../../public/js/imagination-effects.js?v=0731ad34';
-import { DEFAULT_RULES as AUCTION_RULES, listingFee, proceeds } from '../../public/js/auctions.js?v=ffc2301e';
-import { SLOT_MAX, TRADE_SLOTS } from '../../public/js/trade.js?v=dabe54d3';
-import { PLAYER_MAIL_RULES, playerMailCost } from '../../public/js/player-mail.js?v=646cdfcc';
-import { MAIL_COMPANIONS } from '../../public/js/mailbox.js?v=dd6a5ffb';
-import { BOX_SLOTS, GIFT_BOX_OFFER } from '../../public/js/gifts.js?v=fd29cfae';
+import { DEFAULT_RULES as AUCTION_RULES, listingFee, proceeds } from '../../public/js/auctions.js?v=0b7e13ff';
+import { SLOT_MAX, TRADE_SLOTS } from '../../public/js/trade.js?v=fafab540';
+import { PLAYER_MAIL_RULES, playerMailCost } from '../../public/js/player-mail.js?v=02ef2c20';
+import { MAIL_COMPANIONS } from '../../public/js/mailbox.js?v=8b7984f5';
+import { BOX_SLOTS, GIFT_BOX_OFFER } from '../../public/js/gifts.js?v=967d7158';
 import { RARE_VENDOR_LABEL, RARE_VENDOR_STREET } from '../../public/js/rare-vendor.js?v=f71b3e34';
-import { LIGHT_STEPS, LIGHT_TEXT, UNDER_LIGHT_CLASSES } from '../../public/js/home-lights.js?v=3311a8e8';
-import { CABINETS } from '../../public/js/home-storage.js?v=7f0bd575';
+import { LIGHT_STEPS, LIGHT_TEXT, UNDER_LIGHT_CLASSES } from '../../public/js/home-lights.js?v=9b90d1ad';
+import { CABINETS } from '../../public/js/home-storage.js?v=bfb00573';
 import { CURRANTS_PER_CREDIT, UPGRADE_TEXT } from '../../public/js/furniture-upgrades.js?v=db7c8776';
 import { MAX_CASES_PER_HOME } from '../../public/js/trophy-case-styles.js?v=e411193a';
 import { commandsGuide } from './commands.mjs';
+import { FLOATING_CLASSES } from '../../public/js/item-floats-data.js?v=9e0726de';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PUB = join(root, 'public');
@@ -113,6 +114,18 @@ const hallLotLine = ([id, j]) => {
   return `[[streets:${slugOf(lot.name)}]], [[places:${slugOf(j.hub)}]]. The first phase's tool work needs ${skillLinks(skills.filter((x) => x.phase === 1))}. The second asks for ${two.items.map((c) => `[[item:${c}]]`).join(', ')}, and its work needs ${skillLinks(skills.filter((x) => x.phase === 2))}.`;
 };
 const hallsCount = hallJobs().length;
+
+/*
+ * Mid-air drops: the cubimal figures that float (js/item-floats-data.js, GSJS obey_physics false) and the
+ * kinds Glitch let a player Drop that float (GSJS items with verbs.drop and obey_physics false), read from
+ * Tiny Speck's GSJS beside the repo when it is there.
+ */
+const FLOAT_CUBIMALS = [...FLOATING_CLASSES].filter((c) => /^npc_cubimal_/.test(c)).length;
+const GSJS_ITEMS = join(root, '..', 'glitch-GameServerJS', 'items');
+const gsjsItem = (c) => { try { return readFileSync(join(GSJS_ITEMS, `${c}.js`), 'utf8'); } catch { return ''; } };
+const CUBIMAL_FIGURES = [...FLOATING_CLASSES].filter((c) => /^npc_cubimal_/.test(c) && /^verbs\.drop = /m.test(gsjsItem(c))).length || FLOAT_CUBIMALS;
+const GLITCH_DROP_FLOATS = [...FLOATING_CLASSES].filter((c) => /^verbs\.drop = /m.test(gsjsItem(c)));
+
 const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 const hoursWords = (m) => (m % 60 === 0 ? `${m / 60} hours` : `${m} minutes`);
 const hallStreetOf = (id) => HALLS.jobs[id] && HALL_STREETS[id]?.name;
@@ -1319,6 +1332,65 @@ export const GUIDES = [
       { say: 'how old you are in Ur years and when your next Ur-day is', ok: () => says('js/ur-birthday.js', 'export function urBirthdayFacts(') && says('js/features/calendar-feature.js', 'T.nextUrDay(') },
       { say: 'names buddies whose Ur-day is close', ok: () => says('js/features/calendar-feature.js', "buddyUrDaysSoon(engine?.query?.('buddyUrDays', engine), t)") },
       { say: "Ur's year ends on Recurse, a month of one day, and the next begins on the 1st of Primuary", ok: () => says('js/game-day.js', "'Primuary', 'Spork'", "'Eleventy', 'Recurse'", '47, 11, 1]') },
+    ],
+  },
+  /*
+   * Mid-air drops (reports #764, #1384, #1413, #1416, #1534; Austin 2026-12-18: "draft up this jump mid air research
+   * into an Encyclopedia entry ... and then link to that as the explainer"). The remake: game.js packDropPoint (#764),
+   * js/item-floats-data.js (GSJS obey_physics), js/walk-surface.js restingStackYAt. The history is Tiny Speck's GSJS
+   * (items/include/takeable.js takeable_drop 157-213, each item's obey_physics and verbs.drop) and players' snaps and
+   * forum posts kept by the Wayback Machine (research/wayback/raw/snaps/pages: 136879 "Flying Cubimal Parade",
+   * 215229 "Levitating cubimals!", 267440 and 273851 the cubimal Glitch letters in Zug Zug with the comments that
+   * explain them; forum/threads/general-19777 drinks and lamps left floating over counters by an update;
+   * hunts/2026-11-07-juju-and-styles glitch-e-yards 12886 Icons left in the air by a new back yard).
+   */
+  {
+    slug: 'drop-in-mid-air',
+    question: 'How do I leave things floating in mid-air?',
+    short: 'Floating things in mid-air',
+    answer: 'Jump, click a cubimal in your pack while you are in the air, and choose Drop: it stays right where you let it go. Everything else falls to the floor or furniture under it, as it did in Glitch.',
+    icon: 'item:cubimal_package',
+    words: 'mid-air midair mid air item items thing float floating floats hover hovering hang hanging suspend drop dropping jump jumping jump-drop jumpdrop air art cubimal cubimals cubi cubis art installation shelf shelves',
+    queries: ['drop in mid-air', 'jump drop', 'floating items', 'cubimal art'],
+    need: [
+      'A cubimal figure: they come out of a [[item:cubimal_package]] or a [[item:cubimal_package_2]]',
+      'A good jump. [[item:spinach]] or [[skills:levitation_1]] take you higher',
+    ],
+    parts: [
+      { h: 'Leave a cubimal in the air', steps: [
+        'Jump, and while you are in the air click the cubimal in your pack.',
+        'Its menu holds you where you are for as long as it stays open, so there is no rush.',
+        'Choose Drop. The cubimal goes in at your feet and stays there, in mid-air.',
+        'Jump again from another spot to place the next one. Build a shape one figure at a time.',
+      ] },
+      { h: 'What stays and what falls', list: [
+        `All ${FLOAT_CUBIMALS} cubimal figures stay where you drop them, on a street, on your home street and in your home.`,
+        'Everything else falls to the first floor, shelf or table under it.',
+        'In your own home, a thing that lands on a piece of furniture stays with that piece.',
+        'Things stay where you left them when you leave the street and come back.',
+        "Online, what you drop on a public street is everyone's: anyone passing can pick it up.",
+      ] },
+      { h: 'How it worked in Glitch', p: [
+        'Every kind of thing in Glitch had a setting for whether it obeyed physics. Drop put a thing in at your feet, and a thing that obeyed physics then fell to whatever was under it.',
+        'Of the things you could drop, only the cubimals were set not to fall (and the Crafty Bot), so a cubimal dropped mid-jump stayed in the air. Furniture and machines were set not to fall too, but they went down through Decorate mode and by building, never by Drop.',
+        "That is how players made the floating art of Glitch's last months: a Flying Cubimal Parade over one player's home street, a cloud of levitating cubimals, and the word Glitch spelled out in cubimals in [[streets:zug-zug]]. Players also found that a cubimal they battled in mid-air froze there, and nobody else could take it while it waited, so the biggest pieces were made that way.",
+        'Anything else stayed in the air only where there was no floor under it at all: out-of-bounds corners that players reached through bugs in the game. Nothing fell there, because there was nothing to fall onto.',
+        "Things could also be left hanging when what was under them changed. One update left drinks and lamps floating above counters until their owners flipped the counter, and a new back yard left one player's Icons in the air. Groddle settles things onto whatever is under them when a room changes.",
+      ] },
+    ],
+    covers: (d) => ['item:cubimal_package', 'item:cubimal_package_2', ...[...d.entries.values()].filter((e) => e.section === 'animals' && /^npc_cubimal_/.test(e.id)).map((e) => e.key)],
+    facts: [
+      { say: 'click a cubimal in your pack while you are in the air, and choose Drop: it stays right where you let it go', ok: () => FLOATING_CLASSES.has('npc_cubimal_piggy') && says('game.js', 'if (!player.onGround && floatsWhereDropped(classTsid)) return { x, y: feet, on: null };') },
+      { say: 'Its menu holds you where you are for as long as it stays open', ok: () => says('game.js', '} else if (menuTarget || currentAction || isPackPopoverOpen()) {') },
+      { say: 'The cubimal goes in at your feet and stays there, in mid-air.', ok: () => says('game.js', 'const feet = Math.round(player.y - 20);', 'if (!player.onGround && floatsWhereDropped(classTsid)) return { x, y: feet, on: null };') },
+      { say: `All ${FLOAT_CUBIMALS} cubimal figures stay where you drop them, on a street, on your home street and in your home.`, ok: () => FLOAT_CUBIMALS === CUBIMAL_FIGURES && FLOAT_CUBIMALS > 40 && says('js/walk-surface.js', "#764 `floats` (a class with obey_physics false, js/item-floats-data.js): anywhere, it stays where") },
+      { say: 'Everything else falls to the first floor, shelf or table under it.', ok: () => !FLOATING_CLASSES.has('apple') && !FLOATING_CLASSES.has('pick') && says('game.js', 'const hit = landingSurface(streetPlatforms, x, feet);') },
+      { say: 'a thing that lands on a piece of furniture stays with that piece', ok: () => says('game.js', '// #1140: in your own home, landing on a furniture plat locks the stack to that piece') },
+      { say: 'Things stay where you left them when you leave the street and come back.', ok: () => says('game.js', 'floats: floatsWhereDropped(stack?.classTsid) });') },
+      { say: "what you drop on a public street is everyone's", ok: () => says('game.js', "in multiplayer a public street's drop (and your own floor, not furniture) is everyone's") },
+      { say: 'only the cubimals were set not to fall (and the Crafty Bot)', ok: () => GLITCH_DROP_FLOATS.every((c) => /^npc_(?:combat_)?cubimal/.test(c) || c === 'npc_crafty_bot') && GLITCH_DROP_FLOATS.length > 40 },
+      { say: 'Furniture and machines were set not to fall too', ok: () => FLOATING_CLASSES.has('furniture_chair') && FLOATING_CLASSES.has('woodworker') && !GLITCH_DROP_FLOATS.includes('furniture_chair') && !GLITCH_DROP_FLOATS.includes('woodworker') },
+      { say: 'Groddle settles things onto whatever is under them when a room changes', ok: () => says('js/walk-surface.js', 'export function settleStackY(platforms, x, y, solid = isItemSolid) {', 'A floor line moved between releases') },
     ],
   },
 ];

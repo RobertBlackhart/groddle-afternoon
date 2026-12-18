@@ -47,7 +47,8 @@
  */
 
 import { TROPHY_DECOR, isTrophyDecor, trophyHoldings } from './home-trophies.js?v=5b611604';
-import { HOUSE_RADIO_CLASS, HOUSE_RADIO_DECOR, normalizeHouseRadio } from './house-radio.js?v=d9cb3c50';
+import { HOUSE_RADIO_CLASS, HOUSE_RADIO_DECOR, normalizeHouseRadio } from './house-radio.js?v=4c6863fa';
+import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_DECOR, copyWires, switchesReady } from './home-light-switch.js?v=e5e4cf29';
 import { KEEPSAKE_CLASS, KEEPSAKE_DECOR } from './glitchmas-keepsake.js?v=d540a171';
 import { HALL_FURNITURE_DECOR, LIBRARY_FURNITURE_DECOR } from './group-hall-furniture.js?v=b729949d';
 import { HALL_STYLE, HALL_TEXTURES, LIBRARY_STYLE, LIBRARY_TEXTURES, isHallTexture, isLibraryTexture } from './group-hall-style.js?v=d0fdbcb9';
@@ -61,7 +62,7 @@ import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furnitur
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SHELF_LINES } from './shelf-lines-data.js?v=2300f440';
-import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=7f0bd575';
+import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=bfb00573';
 import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=bf96d2f1';
 import { NO_BAG_CLASSES } from './pack-slots-data.js?v=378c801d';
 import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=a9dad3a0';
@@ -71,7 +72,7 @@ import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=fb70e3f8';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=e005f10d';
 import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=28acb462';
 import { SNAP_FRAME_CLASS, cleanFit, cleanFrameOrientation, cleanSnapId, frameOrientation, snapFrameGeometry } from './snap-frame.js?v=c0ad0a82';
-import { copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v=3311a8e8';
+import { copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v=9b90d1ad';
 import { copyFireSetting, isFireplace } from './home-fireplace.js?v=d9ea6272';
 import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=b862b70d';
 import { bogBuiltInShelves, bogFurnitureBounds, bogNearestPod, bogPodAt } from './bog-apartment.js?v=a18702b4';
@@ -293,6 +294,7 @@ const MAX_STORAGE_STACK = 999;
 /** A placeable class's row: furniture, a trophy (js/home-trophies.js) or the House Radio (#782, js/house-radio.js). */
 export function furnitureDef(classTsid) {
   if (classTsid === HOUSE_RADIO_CLASS) return HOUSE_RADIO_DECOR;
+  if (classTsid === LIGHT_SWITCH_CLASS) return LIGHT_SWITCH_DECOR; // #1539: the Light Switch (js/home-light-switch.js)
   if (classTsid === KEEPSAKE_CLASS) return KEEPSAKE_DECOR; // G1375: the Glitchmas Tree keepsake (js/glitchmas-keepsake.js)
   if (classTsid === REFRIGERATOR_CLASS) return REFRIGERATOR_DECOR; // #1329 / I489: Refrigerator (js/refrigerator.js)
   if (HALL_FURNITURE_DECOR[classTsid]) return HALL_FURNITURE_DECOR[classTsid]; // the Group Hall's own pieces (js/group-hall-furniture.js)
@@ -1481,6 +1483,8 @@ function normalizePlaced(row) {
   if (classTsid === KEEPSAKE_CLASS && row?.strung === true) out.strung = true;
   // #1152 (ours, js/home-lights.js): a light's dimmer level and a shelf's under-shelf light, kept with the house.
   copyLightSettings(row, out);
+  // #1539 (ours, js/home-light-switch.js): a Light Switch's wires (the lamps' ids it works), kept with the house.
+  copyWires(row, out);
   // #1173 (ours, js/home-fireplace.js): a Fireplace's fire, lit or out, kept with the house.
   copyFireSetting(row, out);
   // #1189 (ours, js/home-campfire.js): a piece out in the yard keeps its spot there (room x, the yard's ground)
@@ -1752,10 +1756,12 @@ export function listPlaceable(state, inv = {}) {
   const out = [];
   // Trophies count from the one place that answers "which trophies do I own" (js/home-trophies.js, #876).
   const trophies = trophyHoldings({ storage: state.storage, inv });
-  for (const def of [...Object.values(FURNITURE_CATALOG), ...Object.values(TROPHY_DECOR), ...Object.values(OLD_STORAGE_DECOR), REFRIGERATOR_DECOR, HOUSE_RADIO_DECOR, KEEPSAKE_DECOR, ...Object.values(HALL_FURNITURE_DECOR), ...Object.values(LIBRARY_FURNITURE_DECOR)]) {
+  for (const def of [...Object.values(FURNITURE_CATALOG), ...Object.values(TROPHY_DECOR), ...Object.values(OLD_STORAGE_DECOR), REFRIGERATOR_DECOR, HOUSE_RADIO_DECOR, LIGHT_SWITCH_DECOR, KEEPSAKE_DECOR, ...Object.values(HALL_FURNITURE_DECOR), ...Object.values(LIBRARY_FURNITURE_DECOR)]) {
     const styles = storedStyles(state, def.classTsid);
     const trophy = isTrophyDecor(def.classTsid) ? trophies[def.classTsid] || { stored: 0, packed: 0 } : null;
-    const stored = trophy ? trophy.stored : Math.max(0, (state.storage[def.classTsid] || 0) - styles.length);
+    const kept = trophy ? trophy.stored : Math.max(0, (state.storage[def.classTsid] || 0) - styles.length);
+    // #1539: the Light Switch comes with the home: the tray always has one ready.
+    const stored = def.classTsid === LIGHT_SWITCH_CLASS ? switchesReady(kept) : kept;
     const packed = trophy ? trophy.packed : Math.max(0, Math.floor(finite(inv?.[def.classTsid], 0)));
     styles.forEach((row, style) => {
       const upgradeId = cleanUpgradeId(def.classTsid, row.upgradeId);
@@ -2292,6 +2298,8 @@ function topZ(state) {
 export function placeFurniture(state, inv, classTsid, at = {}, opts = {}) {
   const def = furnitureDef(classTsid);
   if (!def) return { ok: false, reason: 'not_furniture', msg: "That isn't furniture." };
+  // #1539: a Light Switch is always ready in storage (it comes with the home).
+  if (classTsid === LIGHT_SWITCH_CLASS) state.storage[classTsid] = switchesReady(state.storage[classTsid]);
   const stored = state.storage[classTsid] || 0;
   const packed = Math.max(0, Math.floor(finite(inv?.[classTsid], 0)));
   // G358: `opts.style` picks an upgraded piece from storage; otherwise a plain one goes first.

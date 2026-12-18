@@ -29,7 +29,7 @@ import {
   normalizeHomeDecorState,
   setHomeTexture,
   wallSlots,
-} from '../public/js/home-decor.js?v=a8abde32';
+} from '../public/js/home-decor.js?v=aa8bda76';
 import { TOWER_GEO } from '../public/js/home-tower.js?v=cc31aa2e';
 
 const root = join(import.meta.dirname, '..');

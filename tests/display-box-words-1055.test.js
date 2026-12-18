@@ -24,12 +24,12 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import '../public/js/features/index.js?v=d8a28b6e'; // the item catalog
-import { DISPLAY_LOSES, createHomeDecorState, displayDeposit, displayKeepsWords, displayRefusal, displayWithdraw, normalizeHomeDecorState } from '../public/js/home-decor.js?v=a8abde32';
-import { STORAGE_TEXT, applyOwnerOp, sdbSelling, sdbUntradeable, sdbVerbs, setSdbPrice, takeSoldCopies } from '../public/js/home-storage.js?v=7f0bd575';
-import { canBeTraded } from '../public/js/tradeable.js?v=0ed9c668';
-import { arrivedCopies, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../public/js/box-copies.js?v=c00b3ebd';
-import { boxCopyWords } from '../public/js/features/home-storage-feature.js?v=487ad7a2';
+import '../public/js/features/index.js?v=7dc3bdc1'; // the item catalog
+import { DISPLAY_LOSES, createHomeDecorState, displayDeposit, displayKeepsWords, displayRefusal, displayWithdraw, normalizeHomeDecorState } from '../public/js/home-decor.js?v=aa8bda76';
+import { STORAGE_TEXT, applyOwnerOp, sdbSelling, sdbUntradeable, sdbVerbs, setSdbPrice, takeSoldCopies } from '../public/js/home-storage.js?v=bfb00573';
+import { canBeTraded } from '../public/js/tradeable.js?v=66736859';
+import { arrivedCopies, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../public/js/box-copies.js?v=277745af';
+import { boxCopyWords } from '../public/js/features/home-storage-feature.js?v=66b2075c';
 import { sdbHoverLabel } from '../public/js/enter-chooser.js?v=9bf2e6cc';
 import { TOOL_CONDITION_CATALOG, bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=bf96d2f1';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';

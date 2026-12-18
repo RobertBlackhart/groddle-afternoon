@@ -54,7 +54,7 @@
 import { priceText } from './price.js?v=35cd2331';
 import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=65211884';
 import { OLD_CABINET_DEFS, OLD_STORAGE_TEXT, caseHasTrophies, isOldSdbClass } from './old-house-storage.js?v=a9dad3a0';
-import { canBeTraded } from './tradeable.js?v=0ed9c668';
+import { canBeTraded } from './tradeable.js?v=66736859';
 import { ITEM_CATALOG } from './inventory.js?v=2f6c65d7';
 import { ITEM_PLURALS } from './item-plurals-data.js?v=62e96051';
 import { FRIDGE_FOOD_CLASSES } from './pack-slots-data.js?v=378c801d';

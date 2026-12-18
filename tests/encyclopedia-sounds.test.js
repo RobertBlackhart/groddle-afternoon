@@ -15,7 +15,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { INVENTORY_DB } from '../tools/catalog/build.mjs';
 import { STATUS } from '../tools/encyclopedia/parts.mjs';
-import { SOUND_STATUS, plainName, playerMoment } from '../tools/encyclopedia/sounds.mjs';
+import { SOUND_STATUS, WITHHELD, plainName, playerMoment } from '../tools/encyclopedia/sounds.mjs';
 import { keyState, loadSoundData, originalOf, streetMusicKeys } from '../tools/sound/sound-model.mjs';
 import { denied, pageText } from './player-copy-dev-refs.js';
 
@@ -37,7 +37,8 @@ const n = (x) => Number(String(x).replace(/,/g, ''));
 function expectedMissing() {
   const out = new Set();
   for (const [key, row] of Object.entries(keys)) {
-    if (row.category === 'remake' || row.dead || key === 'NO_MUSIC') continue;
+    // A recording left out on purpose (sounds.mjs WITHHELD: someone else's record) is not asked for.
+    if (row.category === 'remake' || row.dead || key === 'NO_MUSIC' || WITHHELD[key]) continue;
     if (!originalOf(keys, key)) out.add(key.toLowerCase());
   }
   // Keys a music set names that the catalog does not list are Tiny Speck's, and none has a file.
@@ -112,6 +113,18 @@ describe('encyclopedia: music and sounds', { skip: built ? false : 'run node too
     for (const [key, row] of Object.entries(keys)) if (row.category === 'remake') assert.ok(!listed.has(key.toLowerCase()), key);
   });
 
+  it('a recording that was never Tiny Speck\'s to give (#1474, #1534) says so, with no stand-in to play and no ask for it', () => {
+    for (const key of Object.keys(WITHHELD)) {
+      const html = page(key.toLowerCase());
+      assert.ok(!html.includes('has not been found yet'), key);
+      assert.ok(!html.includes('mailto:hello@groddleafternoon.com'), `${key}: no ask`);
+      assert.ok(!html.includes('class="snd-synth"'), `${key}: no stand-in button`);
+      for (const t of WITHHELD[key].about) assert.ok(html.includes(t.replace(/’/g, '’')), `${key}: ${t.slice(0, 30)}`);
+    }
+    assert.match(page('prisencolinensinainciusol'), /Adriano Celentano’s 1972 song/);
+    assert.ok(!read('encyclopedia/sounds/still-missing/index.html').includes('id="prisencolinensinainciusol"'));
+  });
+
   it('plays the game’s own files, lazily, and the synth stand-ins through the game’s recipes', () => {
     let audio = 0;
     let synth = 0;
@@ -124,7 +137,8 @@ describe('encyclopedia: music and sounds', { skip: built ? false : 'run node too
         assert.ok(existsSync(join(pub, src)), `${r.id}: ${src}`);
         audio += 1;
       }
-      if (r.st === 'snd_synth') {
+      // A recording left out on purpose (sounds.mjs WITHHELD) has no stand-in button: nothing plays it.
+      if (r.st === 'snd_synth' && !html.includes('Typing the word in Groddle does nothing yet')) {
         assert.match(html, /<button type="button" class="snd-synth" data-synth="[A-Za-z0-9_]+" data-synth-module="\.\.\/\.\.\/\.\.\/js\/synth-sfx\.js\?v=[0-9a-f]{8}" hidden>/, r.id);
         synth += 1;
       }

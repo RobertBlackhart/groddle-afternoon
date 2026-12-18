@@ -86,11 +86,11 @@ import {
   splitEnded,
   suggestedPrice,
   unitPrice,
-} from '../auctions.js?v=ffc2301e';
+} from '../auctions.js?v=0b7e13ff';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=0a640a4f';
-import { openReportView } from '../note-view.js?v=d41bb89e';
-import { readNoteWords } from './street-furniture-feature.js?v=f3e5cf31';
+import { openReportView } from '../note-view.js?v=f3050ee1';
+import { readNoteWords } from './street-furniture-feature.js?v=c67051ab';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=2e92b059';
 
 export const AUCTIONS_FEATURE_ID = 'auctions';

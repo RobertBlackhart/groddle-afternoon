@@ -2401,8 +2401,8 @@
   "skipped": 18
  },
  "icons": {
-  "items": 1148,
-  "sharp": 1145
+  "items": 1158,
+  "sharp": 1155
  },
  "imagination": {
   "total": 275,
@@ -2867,9 +2867,64 @@
   "deployed": "2026-12-18"
  },
  "git": {
-  "commits": 7060,
+  "commits": 7073,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-18",
+    "kind": "improve",
+    "text": "Stinky Cheese icon redrawn, nine lost item icons drawn"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "improve",
+    "text": "Style unlock wording, keepsake notes, streaked hair, party hall refreshments (#1511, #1523, #1510, #1509)"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "new",
+    "text": "Housing Style Showroom to try house, apartment and treehouse styles (#1536)"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "improve",
+    "text": "Softer sun on misty and overcast hubs (#1464)"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "improve",
+    "text": "Placed Icons rest on the floor, with Float as an owner choice (#1291)"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "fix",
+    "text": "Volcano Villa's lava pit throws you back out (#1204)"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "fix",
+    "text": "Binding a Book no longer moves another Book between bags (#1530)"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "new",
+    "text": "Groddle Snap links show inline in Notes and Group Library books (#1440)"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "new",
+    "text": "Multi-stop routes with saved and shareable routes (#1459, #1392)"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "improve",
+    "text": "Signpost Edit button shows Tiny Speck's edit pencil"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "fix",
+    "text": "Signpost Edit button and hall vote flag drew blank"
+   },
    {
     "date": "2026-12-18",
     "kind": "fix",
@@ -2934,64 +2989,9 @@
     "date": "2026-12-17",
     "kind": "improve",
     "text": "Include alternate emoji and plain-subject feature/fix commits in restoration history"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "fix",
-    "text": "Afternoon check fixes (#1469, #1471, #1467, #1470, Qurazy front occlusion, Lab Blueprints hint)"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "fix",
-    "text": "Track pinnedSlot so duplicate Energy/Brain/Quoin cards never steal the pin"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "improve",
-    "text": "Preload apartment and balcony-jump graphics and await scene textures"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "new",
-    "text": "Add live search to storage container Add an item picker"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "fix",
-    "text": "Fix IM and channel inline message edit Save blocked by dock capture-phase submit listeners"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "fix",
-    "text": "Fix hall voting crash and open-vote flag (#1465), Show recipes list (#1463), and owner signpost Edit button (#1462)"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "improve",
-    "text": "Warn before leaving incubating eggs and log lost eggs (#1408)"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "new",
-    "text": "Add IM/group safety report modal, categories, one-click report+block, and Safety Hold tests"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "improve",
-    "text": "Lower crab headphone bleed gain slightly (0.55 -> 0.38)"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "fix",
-    "text": "Import holdGain for crab headphone bleed and tune bleed gain above street ambience"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "improve",
-    "text": "Add subtle Musicblock headphone bleed while a crab listens on its CrabPod Headphones"
    }
   ]
  },
- "tests": 2569,
+ "tests": 2580,
  "generatedAt": "2026-12-18"
 }

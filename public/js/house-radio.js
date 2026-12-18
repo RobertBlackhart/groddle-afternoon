@@ -40,7 +40,7 @@
  * Radio is none, so a purchase reads to it as a lower purse, a loss it always accepts.
  */
 
-import { HOUSE_RADIO_CLASS, HOUSE_RADIO_NO_TRADE, houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
+import { HOUSE_RADIO_CLASS, HOUSE_RADIO_NO_TRADE, houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 import { cleanPick, normalizeRadioState } from './vine-radio.js?v=73986513';
 
 export { HOUSE_RADIO_CLASS, houseRadioRefusal };

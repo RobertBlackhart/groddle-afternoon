@@ -60,11 +60,11 @@ import { smeltEnergyEach } from '../imagination-effects.js?v=0731ad34';
 import { husbandryPack } from '../animal-husbandry.js?v=684b15b5';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=d503a7dd';
 // The same module instances js/features/index.js registers (tests/buff-triggers.test.js checks the tags).
-import { meditationFeature } from './meditation-feature.js?v=820356a3';
-import { teleportationFeature } from './teleportation-feature.js?v=528648ea';
+import { meditationFeature } from './meditation-feature.js?v=c8d42167';
+import { teleportationFeature } from './teleportation-feature.js?v=9fce5e6e';
 import { rookAttackFeature } from './rook-attack-feature.js?v=3c1e7dc1';
 import { rubeFeature } from './rube-feature.js?v=951070cb';
-import { smugglingFeature } from './smuggling-feature.js?v=eeb6d882';
+import { smugglingFeature } from './smuggling-feature.js?v=345339fd';
 import { hellFeature } from './hell-feature.js?v=86cb212d';
 import { isPooped } from '../hell.js?v=280262b6';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';

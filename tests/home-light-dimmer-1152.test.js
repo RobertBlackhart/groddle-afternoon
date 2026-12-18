@@ -19,9 +19,9 @@ import vm from 'node:vm';
 import {
   LIGHT_STEPS, canUnderLight, cleanLightLevel, hasUnderLight, isSwitchable, lightPickerRows, mayTendLights,
   pickedLevel, pieceLightLevel, roomLightState, setPieceLight, setRoomLights, setUnderLight,
-} from '../public/js/home-lights.js?v=3311a8e8';
-import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=a8abde32';
-import { buybackRoom } from '../public/js/home-buyback.js?v=5ad5c121';
+} from '../public/js/home-lights.js?v=9b90d1ad';
+import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=aa8bda76';
+import { buybackRoom } from '../public/js/home-buyback.js?v=96ffb60b';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -82,7 +82,8 @@ describe('#1152 the picker and the room switch (I419)', () => {
     const rows = [lamp(1, { light: 0.5 }), lamp(2)];
     const picker = lightPickerRows(rows[0], rows);
     assert.deepEqual(picker.slice(0, 5).map((r) => [r.label, r.current]), [['Full', false], ['Bright', false], ['Soft', true], ['Low', false], ['Off', false]]);
-    assert.deepEqual(picker.slice(5).map((r) => r.label), ['Turn all lights in this room off']);
+    // #1539: Only this one comes first of the room's rows (another light is lit).
+    assert.deepEqual(picker.slice(5).map((r) => r.label), ['Only this one', 'Turn all lights in this room off']);
     assert.equal(pickedLevel('light:soft'), 0.5);
     assert.equal(pickedLevel('light:off'), 0);
     assert.equal(pickedLevel('room:off'), null);

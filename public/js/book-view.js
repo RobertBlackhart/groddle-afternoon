@@ -6,7 +6,7 @@
  * js/features/hall-books-feature.js.
  */
 
-import { mountNoteView, openNoteView, openReportView, closeNoteView } from './note-view.js?v=d41bb89e';
+import { mountNoteView, openNoteView, openReportView, closeNoteView } from './note-view.js?v=f3050ee1';
 import { markOff } from './ui/why-off.js?v=98613a13';
 import { BOOK_COVERS, BOOK_COVER_DEFAULT, BOOK_COVER_LABELS, BOOK_LIMITS, BOOK_TEXT, bookIcon } from './books.js?v=1bc884f0';
 import { CHARTER_TITLE_MAX, HALL_BOOKS_TEXT } from './group-hall-books.js?v=323c67aa';

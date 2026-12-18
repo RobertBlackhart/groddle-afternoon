@@ -13,9 +13,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { SITE_DIR, HAS_SITE, serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
-import { BUDDY_VERBS, buddyVerbs, normalizeList } from '../public/js/buddies.js?v=d9b145be';
-import { BLOCKED_PLAYER_VERBS, FROM_LIST_VERBS, blockedPlayerVerbs, playerMenuRows } from '../public/js/ui/player-menu.js?v=00131afa';
-import { PLAYER_REPORT_NOTE_MAX, PLAYER_REPORT_TEXT, playerReportView } from '../public/js/player-report.js?v=0d2bd9cc';
+import { BUDDY_VERBS, buddyVerbs, normalizeList } from '../public/js/buddies.js?v=cb26ad03';
+import { BLOCKED_PLAYER_VERBS, FROM_LIST_VERBS, blockedPlayerVerbs, playerMenuRows } from '../public/js/ui/player-menu.js?v=dcf2dabc';
+import { PLAYER_REPORT_NOTE_MAX, PLAYER_REPORT_TEXT, playerReportView } from '../public/js/player-report.js?v=ae564271';
 import { createMinnAccount } from '../public/js/minn-account.js?v=d4646b1d';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -173,7 +173,7 @@ describe('the site: route, limits, the kept lines and the console', { skip: skip
     const urgentMsg = php('echo json_encode(P::message("Boz", "urgent concern", "child_safety", "im"));');
     assert.match(urgentMsg, /^\[URGENT SAFETY\] Reporting a player: Boz/);
     assert.match(urgentMsg, /Reason: Child safety \/ minor at risk/);
-    assert.match(urgentMsg, /recent messages from this IM conversation/);
+    assert.match(urgentMsg, /Your whole IM conversation with Boz \(including edits\) goes with this report/);
     const urgentRefusal = php('echo json_encode([P::refusal(5, 0, true, true), P::refusal(20, 0, false, true)]);');
     assert.deepEqual(urgentRefusal, [null, 'groddle_report_slow']);
   });
@@ -204,5 +204,33 @@ describe('the realtime server\'s report_lines (reports.go)', { skip: skipWithout
     assert.match(go, /reportWindow\s+= 30 \* time\.Minute/);
     assert.match(go, /reportMaxLines\s+= 50/);
     assert.match(readFileSync(serverPath('reports_test.go'), 'utf8'), /TestReportCarriesThePublicLinesTheReporterSawAndNeverAnIM/);
+  });
+});
+
+describe('reporting from an IM grants the review of the whole conversation (Austin 2026-12-18)', () => {
+  it('the report window says so before sending, naming the player, and other IMs stay private', () => {
+    const v = playerReportView({ player: { id: 9, name: 'flask' }, source: 'im', send: async () => ({}) });
+    assert.match(v.hint, /^Reporting flask lets the administrators read your whole IM conversation with them \(edits included\)/);
+    assert.match(v.hint, /Your other IM conversations stay private\.$/);
+    assert.doesNotMatch(v.hint, /30|[—–]/);
+    assert.doesNotMatch(PLAYER_REPORT_TEXT.hint, /whole IM/, 'a report from the player menu still carries no IM');
+  });
+
+  it('the notice sits in its own box above the buttons; the block box is a plain checkbox beside its words', () => {
+    const src = readFileSync(join(import.meta.dirname, '../public/js/note-view.js'), 'utf8');
+    assert.match(src, /className: 'note-notice', 'data-report-notice': ''/);
+    assert.match(src, /el\('label', \{ for: 'note-report-block', className: 'note-check' \}\)/);
+    assert.match(src, /label\.note-check input \{ flex: none; width: 1rem;/);
+    const report = src.slice(src.indexOf('export function openReportView'));
+    assert.doesNotMatch(report.slice(0, report.indexOf('\n}\n')), /style: '/, 'no inline styles in the report window');
+  });
+
+  it('the site sends the whole conversation, not the last 30', { skip: skipWithoutSite }, () => {
+    const reports = readFileSync(sitePath('src/PlayerReports.php'), 'utf8');
+    assert.match(reports, /ChatHistory::imReportSnapshot\(\$db, \$user->id, \$reported\)\]/);
+    const hist = readFileSync(sitePath('src/ChatHistory.php'), 'utf8');
+    assert.match(hist, /public const IM_REPORT_MAX = 5000;/);
+    assert.match(hist, /int \$limit = self::IM_REPORT_MAX\): array/);
+    assert.match(hist, /\$limit = max\(1, min\(self::IM_REPORT_MAX, \$limit\)\);/);
   });
 });

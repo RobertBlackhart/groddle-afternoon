@@ -114,7 +114,7 @@ import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spell
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { emblemCostFor } from '../shrines.js?v=da77b2d4';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=aeff31dc';
-import { openNoteView, noteViewOpen } from '../note-view.js?v=d41bb89e';
+import { openNoteView, noteViewOpen } from '../note-view.js?v=f3050ee1';
 import { payDrop } from './drops-feature.js?v=bdc06390';
 import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=6ef8684c';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
@@ -176,7 +176,7 @@ import {
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=df50f621';
 import { playOverlay } from '../overlays.js?v=d7b8e851';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { MAIL_POST_SENDER } from '../mailbox.js?v=dd6a5ffb';
+import { MAIL_POST_SENDER } from '../mailbox.js?v=8b7984f5';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=5b611604';
 import { dollPackVerbs, dollQuote, dollShareLine, dollSpeakLine, isPhilosopherDoll } from '../dolls.js?v=cc9c07bf';
