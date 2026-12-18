@@ -404,6 +404,9 @@ function openVaultStylePicker(engine) {
     say(engine, HALL_TEXT.decorateNot);
     return false;
   }
+  // #1550: the picker is an .hx-win, whose sheet only the bank window, the Groups window and a crest chat
+  // circle loaded: online, a decorator who had not opened the bank got an unstyled box under the canvas.
+  ensureCss();
   closeWin(engine);
   closeVaultStylePicker(engine, { restore: false });
   const saved = vault.style || '';
@@ -446,7 +449,7 @@ function openVaultStylePicker(engine) {
   mark();
   const acts = el('div', { style: 'display:flex;justify-content:flex-end;gap:8px;' });
   const cancelBtn = btn('Cancel', { class: 'hx-btn' }, () => closeVaultStylePicker(engine));
-  const saveBtn = btn('Save style', { class: 'hx-btn hx-primary', 'data-hx-vault-style-save': '' }, async () => {
+  const saveBtn = btn('Save style', { class: 'hx-btn hx-primary is-primary', 'data-hx-vault-style-save': '' }, async () => {
     saveBtn.disabled = true;
     const ok = await engine.query?.('hallSaveVaultStyle', picked, engine);
     if (ok) {
@@ -459,7 +462,7 @@ function openVaultStylePicker(engine) {
   });
   acts.append(cancelBtn, saveBtn);
   box.append(closeBtn, title, sub, grid, acts);
-  document.body.append(box);
+  (document.getElementById('game-root') || document.body).append(box);
   vaultStylePicker = box;
   return true;
 }
