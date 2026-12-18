@@ -176,7 +176,7 @@ import {
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=df50f621';
 import { playOverlay } from '../overlays.js?v=d7b8e851';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { MAIL_POST_SENDER } from '../mailbox.js?v=dd6a5ffb';
+import { MAIL_POST_SENDER } from '../mailbox.js?v=8b7984f5';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=5b611604';
 import { dollPackVerbs, dollQuote, dollShareLine, dollSpeakLine, isPhilosopherDoll } from '../dolls.js?v=cc9c07bf';

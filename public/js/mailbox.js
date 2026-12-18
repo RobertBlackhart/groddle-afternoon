@@ -12,7 +12,7 @@
  */
 
 import { filterText } from './word-filter.js?v=9a7a7ebb';
-import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
+import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 import { keptLine } from './kept-with-you.js?v=62cbfd95';
 
 export const MAIL_BASE_COST = 2;

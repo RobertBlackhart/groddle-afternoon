@@ -94,17 +94,17 @@ globalThis.window ??= {
 const { FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=6b7f2f96');
 const { setBogApartment } = await import('../public/js/apartment.js?v=35d79a6a');
 const { BOG_APARTMENT, bogStyleSpec, setActiveBogStyle } = await import('../public/js/bog-apartment.js?v=a18702b4');
-const { furnitureSize, placeFurniture, normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=4a47bef0');
-const { isLampFurniture } = await import('../public/js/home-lights.js?v=3311a8e8');
-const { isStorageClass } = await import('../public/js/home-storage.js?v=7f0bd575');
+const { furnitureSize, placeFurniture, normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=c751101a');
+const { isLampFurniture } = await import('../public/js/home-lights.js?v=9b90d1ad');
+const { isStorageClass } = await import('../public/js/home-storage.js?v=bfb00573');
 const { isTrophyCaseClass } = await import('../public/js/old-house-storage.js?v=a9dad3a0');
 const { spriteWorldHitBox } = await import('../public/js/pick.js?v=f901d1ee');
 const { pieceUrl, roomPieces } = await import('../public/js/home-wallpaper.js?v=6b81d39a');
 const { TOWER_CHASSIS } = await import('../public/js/home-tower.js?v=cc31aa2e');
-const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=035ec9a8');
+const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=1d3d724b');
 const { homeTowerFeature, towerApi, visitorTowerView } = await import('../public/js/features/home-tower-feature.js?v=59a4119d');
 const { OPEN_HALL_STREETS, setHallFeatures } = await import('../public/js/group-hall-lot.js?v=69600f67');
-const { groupHallSocialFeature, resetHallSocial } = await import('../public/js/features/group-hall-social-feature.js?v=7dd01c5e');
+const { groupHallSocialFeature, resetHallSocial } = await import('../public/js/features/group-hall-social-feature.js?v=3252b271');
 const { WORLD_LABEL_FLAG } = await import('../public/js/world-text.js?v=965e337a');
 
 const ROOT = join(import.meta.dirname, '..');

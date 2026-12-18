@@ -13,13 +13,13 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as mod from '../public/js/quest-rooms/juju-camp.js?v=23fa26a6';
-import { offerInRoom } from '../public/js/features/quest-instances-feature.js?v=96b8190e';
+import { offerInRoom } from '../public/js/features/quest-instances-feature.js?v=17431848';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4f5bc60e';
 import { acceptOffer, listDeclinedOffers, normalizeQuestOfferState, questStatus } from '../public/js/quest-offers.js?v=cb0088be';
 import { createQuestState } from '../public/js/quests.js?v=6e6666bc';
 import { repairLostChainOffers } from '../public/js/chain-offers.js?v=798d88d0';
 import { DROP_HIDDEN, keepsakeReason } from '../public/js/keepsakes.js?v=16ee72d3';
-import { GIFT_TEXT, giveReason } from '../public/js/gifts.js?v=fd29cfae';
+import { GIFT_TEXT, giveReason } from '../public/js/gifts.js?v=967d7158';
 import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

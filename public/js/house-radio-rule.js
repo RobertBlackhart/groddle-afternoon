@@ -7,7 +7,16 @@
 export const HOUSE_RADIO_CLASS = 'furniture_house_radio';
 export const HOUSE_RADIO_NO_TRADE = 'Your House Radio stays with your house.';
 
-/** The words for a refusal when `classTsid` is the House Radio, else ''. */
+/**
+ * #1539: the Light Switch (js/home-light-switch.js) comes with every home and never leaves it either, so
+ * the same rule answers for it (its class kept here, not imported, so this file loads nothing).
+ */
+export const LIGHT_SWITCH_RULE_CLASS = 'furniture_light_switch';
+export const LIGHT_SWITCH_NO_TRADE = 'A Light Switch stays with your home.';
+
+/** The words for a refusal when `classTsid` is the House Radio or a Light Switch, else ''. */
 export function houseRadioRefusal(classTsid) {
-  return String(classTsid || '') === HOUSE_RADIO_CLASS ? HOUSE_RADIO_NO_TRADE : '';
+  const c = String(classTsid || '');
+  if (c === HOUSE_RADIO_CLASS) return HOUSE_RADIO_NO_TRADE;
+  return c === LIGHT_SWITCH_RULE_CLASS ? LIGHT_SWITCH_NO_TRADE : '';
 }

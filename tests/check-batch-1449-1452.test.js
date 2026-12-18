@@ -25,7 +25,7 @@ import {
   visitorAnimalState,
 } from '../public/js/yard-verbs-mp.js?v=e83c8b39';
 import { getGameDayKey } from '../public/js/game-day.js?v=81cf01a3';
-import { PARCEL } from '../public/js/mail-courier.js?v=8e6db010';
+import { PARCEL } from '../public/js/mail-courier.js?v=1bf73bb0';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import {
   CUBIMAL_LIKENESS,
@@ -245,7 +245,7 @@ describe('#1449: visitor butter_up (Chicken) and server-backed sing_to (Butterfl
     };
 
     try {
-      const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=5b531548');
+      const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=33c2b0d4');
       yardVerbsMpFeature.onStreetClear();
       yardVerbsMpFeature.onTick(16, 1000, engine);
       assert.equal(await waitFor(() => registered.length === 3), true, 'visited home animals drew');
@@ -395,7 +395,7 @@ describe('#1452: Mail Dispatcher pickup frog, cubimalFor aliases, and Encycloped
     globalThis.document = { baseURI: 'http://groddle.test/', createElement: () => ({ getContext() {} }) };
 
     try {
-      const { mailCourierFeature } = await import('../public/js/features/mail-courier-feature.js?v=fa5bf48e');
+      const { mailCourierFeature } = await import('../public/js/features/mail-courier-feature.js?v=17675d1b');
       questVerbsFeature.restore({});
       mailCourierFeature.restore({});
 

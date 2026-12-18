@@ -10,6 +10,8 @@
  *   off the light map and draws the lamp's unlit frame, by day too.
  * - The whole room at once (I419): every switchable light in the room off, or every one that is off back on
  *   (a dimmed one keeps its level).
+ * - Only this one (#1539, Austin 2026-12-18): every other switchable light in the room off, this one on (at
+ *   its own level, Full if it was off). Fireplaces are left alone, as by the room's switch.
  * - Under-shelf lights (I413): a Shelf or a Storage Display Box (any style) may have a strip light under it,
  *   free, `underLight: true` on its row, dimmed with the same `light`. At night a soft warm strip lights the
  *   space under it (home-night.js LIGHT_KINDS.strip); by day a thin fixture shows under the piece.
@@ -48,6 +50,8 @@ export const LIGHT_TEXT = Object.freeze({
   pickerTitle: 'Brightness',
   roomOff: 'Turn all lights in this room off',
   roomOn: 'Turn all lights in this room on',
+  onlyThis: 'Only this one',
+  onlyThisTip: 'Every other light in this room off, this one on',
   addUnder: 'Add an under-shelf light',
   addUnderTip: 'A soft strip of light under it, free',
   removeUnder: 'Remove the under-shelf light',
@@ -135,6 +139,28 @@ export function setRoomLights(rows, on) {
   return n;
 }
 
+/**
+ * #1539: Only this one. Every other switchable light in `rows` off (fireplaces left alone, as by setRoomLights);
+ * `row` itself on, at its own level, or Full when it was off. Returns how many changed.
+ */
+export function onlyThisLight(rows, row) {
+  if (!row || !isSwitchable(row)) return 0;
+  let n = 0;
+  for (const other of Array.isArray(rows) ? rows : []) {
+    if (other === row || !isSwitchable(other) || isFireplace(other)) continue;
+    if (setPieceLight(other, 0)) n++;
+  }
+  if (pieceLightLevel(row) === 0 && setPieceLight(row, 1)) n++;
+  return n;
+}
+
+/** PURE (#1539): would Only this one change anything (another light lit, or this one off)? */
+export function onlyThisWouldChange(rows, row) {
+  if (!row || !isSwitchable(row)) return false;
+  if (pieceLightLevel(row) === 0) return true;
+  return (Array.isArray(rows) ? rows : []).some((other) => other !== row && isSwitchable(other) && !isFireplace(other) && pieceLightLevel(other) > 0);
+}
+
 /** PURE: what the room's switch can do now: { off, on } (any light lit, any light off; fireplaces not counted). */
 export function roomLightState(rows) {
   let lit = 0;
@@ -166,10 +192,12 @@ export function mayTendLights(ctx) {
   return Boolean(ctx?.inHome && ctx.owned && !ctx.visiting);
 }
 
-/** PURE: the picker's rows (context-menu rows: the five steps as a choice, then the room's switch). */
+/** PURE: the picker's rows (context-menu rows: the five steps as a choice, then Only this one and the room's switch). */
 export function lightPickerRows(row, roomRows) {
   const now = pieceLightLevel(row);
   const rows = LIGHT_STEPS.map((s) => ({ id: `light:${s.id}`, label: s.label, current: s.level === now }));
+  // #1539: Only this one, first of the room's rows (the one flask asked for).
+  if (onlyThisWouldChange(roomRows, row)) rows.push({ id: 'room:only', label: LIGHT_TEXT.onlyThis });
   const room = roomLightState(roomRows);
   if (room.off) rows.push({ id: 'room:off', label: LIGHT_TEXT.roomOff });
   if (room.on) rows.push({ id: 'room:on', label: LIGHT_TEXT.roomOn });
