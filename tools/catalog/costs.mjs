@@ -70,6 +70,8 @@ export const NOT_SELLABLE = Object.freeze({
   'js/new-ur-party.js': ['midnight_sparkly'],
   // #782: the House Radio (ours), never sold (js/house-radio.js houseRadioRefusal).
   'js/features/homes-feature.js': ['furniture_house_radio'],
+  // #1539: the Light Switch (ours), comes with the home, never sold (js/home-light-switch.js LIGHT_SWITCH_ITEM).
+  'js/home-light-switch.js': ['furniture_light_switch'],
   // #773: the Greeter Badge (a bag since greeterk), never sold (greeters.js BADGE).
   'js/features/greeters-feature.js': ['bag_greeter_badge'],
   // hallbooks1203: a Book bound from notes (ours), never sold (js/books.js BOOK_ITEM).
