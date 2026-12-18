@@ -45,7 +45,7 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { BOOK_TRAVEL_RETRY_MS, bookAwaitsWords, bookNeedsKey, bookOp, findCopy, nextBookTask, publishBody, wordsFromRecord } from '../book-travel.js?v=9db68eb2';
 import { BOOK_WAIT, setBookWait } from '../kept-with-you.js?v=62cbfd95';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoLevel } from '../hall-demo.js?v=b0edb268';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoLevel } from '../hall-demo.js?v=4473574c';
 import { hallOwnerOf } from '../group-hall-street.js?v=22ed396c';
 
 export const HALL_BOOKS_FEATURE_ID = 'hall-books';

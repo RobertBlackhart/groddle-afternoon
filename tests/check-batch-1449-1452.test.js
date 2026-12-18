@@ -25,7 +25,7 @@ import {
   visitorAnimalState,
 } from '../public/js/yard-verbs-mp.js?v=e83c8b39';
 import { getGameDayKey } from '../public/js/game-day.js?v=81cf01a3';
-import { PARCEL } from '../public/js/mail-courier.js?v=8e6db010';
+import { PARCEL } from '../public/js/mail-courier.js?v=1bf73bb0';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import {
   CUBIMAL_LIKENESS,

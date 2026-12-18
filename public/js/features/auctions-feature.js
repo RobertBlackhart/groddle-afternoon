@@ -86,7 +86,7 @@ import {
   splitEnded,
   suggestedPrice,
   unitPrice,
-} from '../auctions.js?v=ffc2301e';
+} from '../auctions.js?v=0b7e13ff';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=0a640a4f';
 import { openReportView } from '../note-view.js?v=ba91017d';

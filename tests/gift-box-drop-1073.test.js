@@ -28,7 +28,7 @@ import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { page } from './social-fake-dom.js';
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=bf96d2f1';
-import { DISPLAY_TEXT, displayRefusal } from '../public/js/home-decor.js?v=4a47bef0';
+import { DISPLAY_TEXT, displayRefusal } from '../public/js/home-decor.js?v=c751101a';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=02eb3238';
 import { packPickupFull, packPickupRoom } from '../public/js/pickup-room.js?v=6d59d6aa';
 

@@ -23,9 +23,9 @@ const inRemake = data.items.filter((i) => i.status === 'source');
 const recipes = JSON.parse(readFileSync(join(pub, 'assets/content/recipes.json'), 'utf8'));
 const costs = await loadCosts(spike);
 const making = await import('../public/js/making.js?v=de9968bf');
-const vendor = await import('../public/js/vendor.js?v=79905cfd');
+const vendor = await import('../public/js/vendor.js?v=932286ac');
 const pack = await import('../public/js/pack-slots.js?v=47306c63');
-const storage = await import('../public/js/home-storage.js?v=7f0bd575');
+const storage = await import('../public/js/home-storage.js?v=bfb00573');
 const unescape = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
 /** The "What it is for" list of a page, as plain lines. */
 const forLines = (html) => {

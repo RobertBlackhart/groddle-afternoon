@@ -21,13 +21,13 @@ import {
   LIBRARY_STARTER,
   libraryDoorClearX,
   libraryRoomDecor,
-} from '../public/js/group-hall-library.js?v=20d5e9e0';
+} from '../public/js/group-hall-library.js?v=2315524e';
 import {
   HALL_TEXT,
   hallDragSnap,
   hallPiecesAt,
   hallRoomDecor,
-} from '../public/js/group-hall-social.js?v=4da7e855';
+} from '../public/js/group-hall-social.js?v=76db0678';
 import {
   INTERIOR,
   PLACED_NORMALLY,
@@ -41,7 +41,7 @@ import {
   restLines,
   restY,
   snapPlacement,
-} from '../public/js/home-decor.js?v=4a47bef0';
+} from '../public/js/home-decor.js?v=c751101a';
 import { EXTRAS_TEXT } from '../public/js/hall-extras.js?v=8f2c68c2';
 import {
   HALL_BOARD_NOTES_MAX,
@@ -67,7 +67,7 @@ import {
   searchCardCatalog,
   setCardCatalogFlag,
   shelfRowForIndex,
-} from '../public/js/library-card-catalog.js?v=d5589158';
+} from '../public/js/library-card-catalog.js?v=9d904699';
 import { libraryRows } from '../public/js/group-hall-books.js?v=cfd8a32d';
 import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=544155d2';
 import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=9f6e13ed';

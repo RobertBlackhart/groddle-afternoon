@@ -27,7 +27,7 @@ const { cameraModeFeature: F } = await import('../public/js/features/camera-mode
 const { FEATURES } = await import('../public/js/features/index.js?v=ea1b622c');
 const { createFeatureHost } = await import('../public/js/feature-host.js?v=b970334f');
 const { PARTY_SPACES, startParty } = await import('../public/js/party-spaces.js?v=b3a31fcf');
-const { partySpacesFeature } = await import('../public/js/features/party-spaces-feature.js?v=b9e8f72e');
+const { partySpacesFeature } = await import('../public/js/features/party-spaces-feature.js?v=2dc07a6c');
 const { birthdayPartyFeature } = await import('../public/js/features/birthday-party-feature.js?v=ff45132e');
 const { CROWNS_ID } = await import('../public/js/game-of-crowns.js?v=44ed32e6');
 const { MAYHEM_ID } = await import('../public/js/math-mayhem.js?v=9c703611');

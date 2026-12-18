@@ -19,7 +19,7 @@ import { acceptOffer, listDeclinedOffers, normalizeQuestOfferState, questStatus 
 import { createQuestState } from '../public/js/quests.js?v=6e6666bc';
 import { repairLostChainOffers } from '../public/js/chain-offers.js?v=798d88d0';
 import { DROP_HIDDEN, keepsakeReason } from '../public/js/keepsakes.js?v=16ee72d3';
-import { GIFT_TEXT, giveReason } from '../public/js/gifts.js?v=fd29cfae';
+import { GIFT_TEXT, giveReason } from '../public/js/gifts.js?v=967d7158';
 import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

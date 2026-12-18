@@ -38,7 +38,7 @@ import {
   saleVerbs,
   signpostArms,
   signpostCandidates,
-} from '../public/js/home-street-mp.js?v=f378d001';
+} from '../public/js/home-street-mp.js?v=238ed72d';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../public/js/note-pole-art.js?v=2689e40e';
 import { isSharedJob } from '../public/js/street-jobs-mp.js?v=03149632';
 import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=9bd7d78c';

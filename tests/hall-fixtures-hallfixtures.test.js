@@ -42,11 +42,11 @@ import {
   hallRoomDoors,
   hallVaultY,
   moveHallFixture,
-} from '../public/js/group-hall-social.js?v=4da7e855';
+} from '../public/js/group-hall-social.js?v=76db0678';
 import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
-import { createHomeDecorState, furnitureSize, interiorWidth, pieceArt } from '../public/js/home-decor.js?v=4a47bef0';
-import { setHallDemo } from '../public/js/hall-demo.js?v=b0edb268';
+import { createHomeDecorState, furnitureSize, interiorWidth, pieceArt } from '../public/js/home-decor.js?v=c751101a';
+import { setHallDemo } from '../public/js/hall-demo.js?v=4473574c';
 import { setHallExtras } from '../public/js/hall-extras.js?v=8f2c68c2';
 import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=c6623a67';
 import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=d334221c';

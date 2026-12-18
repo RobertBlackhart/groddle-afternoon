@@ -20,7 +20,7 @@ import { join } from 'node:path';
 import { addItem, countItem } from '../public/js/inventory.js?v=2f6c65d7';
 import { bindToolInventory, copyTag, copyTags, createToolConditionState, setCopyTag, takeToolCopy } from '../public/js/tools.js?v=bf96d2f1';
 import { dropInventoryStack, createDroppedItemState, pickupDroppedStack } from '../public/js/world-items.js?v=456b69a6';
-import { cabinetPut, cabinetTake } from '../public/js/home-storage.js?v=7f0bd575';
+import { cabinetPut, cabinetTake } from '../public/js/home-storage.js?v=bfb00573';
 import { normalizeMovingBox, packMovingBox } from '../public/js/old-house-storage.js?v=a9dad3a0';
 import { wholeStack } from '../public/js/whole-stack.js?v=48366484';
 import { NOTE_TEXT, noteView } from '../public/js/street-furniture.js?v=9cba582c';

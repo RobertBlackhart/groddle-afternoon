@@ -38,13 +38,13 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 const { STACK_FIELDS, isWholeBag, stackUnits, wholeStack, wholeStacks } = await import('../public/js/whole-stack.js?v=48366484');
 const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=35d79a6a');
 const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=2b1db9f5');
-const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=6fee46fb');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=85983816');
+const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=ece34262');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=0ced994a');
 const { normalizeMovingBox, packMovingBox, unpackSpots, UNPACK_MARGIN } = await import('../public/js/old-house-storage.js?v=a9dad3a0');
 const {
   createDroppedItemState, likeStackAt, mergeDroppedStacks, normalizeDroppedItemState, placeDroppedBag, placeWholeStack, takeDroppedRecord,
 } = await import('../public/js/world-items.js?v=456b69a6');
-const { cabinetPut, cabinetTake, normalizeContents } = await import('../public/js/home-storage.js?v=7f0bd575');
+const { cabinetPut, cabinetTake, normalizeContents } = await import('../public/js/home-storage.js?v=bfb00573');
 const { giveBag, takeBag } = await import('../public/js/pack-slots.js?v=47306c63');
 
 after(() => {

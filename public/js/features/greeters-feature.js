@@ -60,7 +60,7 @@ import {
 } from '../greeters.js?v=b9cb8379';
 import { createMinnAccount } from '../minn-account.js?v=d4646b1d';
 import { STREET_INDEX } from '../street-loader.js?v=058d1dc0';
-import { readHomeStreet } from '../neighbours-mp.js?v=8694cade';
+import { readHomeStreet } from '../neighbours-mp.js?v=3a870b72';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { giveCarriedNote } from './street-furniture-feature.js?v=e91b9a26';
 import { peopleWindow, swBtn, swIcon, swRow } from '../ui/social-window.js?v=2e92b059';

@@ -111,7 +111,7 @@ import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround,
 import { hasFloorLineAt, restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=141122f4';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=bf96d2f1';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=b6ef8beb';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=929911ee';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=6ffdfe97';
 import { createCountChooser } from '../ui/count-chooser.js?v=b8570511';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
@@ -203,7 +203,7 @@ import {
   toggleSnapFrameOrientation,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=4a47bef0';
+} from '../home-decor.js?v=c751101a';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=5b611604';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=a9dad3a0';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
@@ -321,7 +321,7 @@ import {
   swapFurniture,
   swapTargetAt,
   toggleGrid,
-} from '../home-arrange.js?v=69e3fe14';
+} from '../home-arrange.js?v=d8033e89';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { FINE_TOUCH_TEACHES, STEWARD_TEACHES, hasFineTouch, hasSteward } from '../nudgery.js?v=721329e6';
 // Ours (Austin 2026-12-12, simplified Nudgery plan): Nudgery III, Steward's tools in Decorate (js/home-steward.js).
@@ -343,7 +343,7 @@ import {
   tiltFurniture,
   togglePick,
   useLayout,
-} from '../home-steward.js?v=749420cf';
+} from '../home-steward.js?v=0ab8c4ba';
 import { drawArrangeGrid, drawArrangeGuides, nudgePad, isTouchUi } from '../home-arrange-ui.js?v=8d82e666';
 // #1538 (ours): Icons and Garden Gnomes arrange with Nudgery II and III as pieces do.
 import { THINGS_TEXT, dropThingsBy, fitThingsDelta, lineUpThings, slideThings, spaceThingsEvenly, thingGuideBox, thingsInBox } from '../home-things-arrange.js?v=00fbbeef';
@@ -354,13 +354,13 @@ import { PAINTING_OFFER } from '../furniture-painting.js?v=7fcee232';
 import { KEEPSAKE_CLASS, KEEPSAKE_ICON, KEEPSAKE_ITEM, KEEPSAKE_TEXT, STRING_CLASS, STRING_ITEM } from '../glitchmas-keepsake.js?v=d540a171';
 import { HALL_FURNITURE_CLASSES, LIBRARY_FURNITURE_CLASSES, hallFurnitureItem } from '../group-hall-furniture.js?v=b729949d';
 import { HALL_SIDE_WALL, hallEndDoorAt, hallEndWalls, hallSwatchUrl, isHallPiece, lookPiecePrefix } from '../group-hall-style.js?v=d0fdbcb9';
-import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEXT, houseRadioBuyCheck, houseRadioCount, houseRadioPlaceRefusal, houseRadioPlaced, normalizeHouseRadio, SAME_AS_STREET as HOUSE_RADIO_SAME } from '../house-radio.js?v=d9cb3c50';
+import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEXT, houseRadioBuyCheck, houseRadioCount, houseRadioPlaceRefusal, houseRadioPlaced, normalizeHouseRadio, SAME_AS_STREET as HOUSE_RADIO_SAME } from '../house-radio.js?v=4c6863fa';
 import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=7194f908';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=9f625894';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=b9e5a22b';
 import { fadeInNewNear } from '../poof-fade.js?v=556140ac';
-import { projectApi } from './street-jobs-feature.js?v=820d458f';
+import { projectApi } from './street-jobs-feature.js?v=891123bd';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=cc31aa2e';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=71ebf2ae';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=59a4119d';
@@ -397,7 +397,8 @@ import {
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=df50f621';
 import { attachLitFrame, hasLitFrame, setLampLit } from '../lamp-lit.js?v=09a0cbb3';
 import { markHomeLight } from '../home-night.js?v=021180d8';
-import { LIGHT_TEXT, canUnderLight, hasUnderLight, isLampFurniture, lightPickerRows, lightStep, mayTendLights, ownLightOf, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, setUnderLight, togglePieceLight } from '../home-lights.js?v=3311a8e8';
+import { LIGHT_TEXT, canUnderLight, hasUnderLight, isLampFurniture, lightPickerRows, lightStep, mayTendLights, onlyThisLight, ownLightOf, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, setUnderLight, togglePieceLight } from '../home-lights.js?v=9b90d1ad';
+import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_ITEM, LIGHT_SWITCH_ON_PATH, LIGHT_SWITCH_TEXT, canWire, flipSwitch, isLightSwitch, switchIsOn, toggleWire, wiredLights } from '../home-light-switch.js?v=e5e4cf29';
 import { FIREPLACE_TEXT, fireVerb, fireplaceGlowLevel, fireplaceLit, isFireplace, setFireplaceLit } from '../home-fireplace.js?v=d9ea6272';
 import { YARD_FIXED_CLASSES, YARD_MAX_PIECES, YARD_PIECE_TEXT, canStyleOutdoors, goesOutdoors, yardFixedSpans, indoorStyleOf, isYardPiece, outdoorStyle, overYard, yardPieceCount, yardRefusal, yardRefusalText, yardSpan, yardX } from '../home-campfire.js?v=b862b70d';
 import { attachFireplaceFire } from '../fireplace-view.js?v=b45c445b';
@@ -407,7 +408,7 @@ import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=bdb23c9e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=950c8816';
 import { oneArmSignpost } from '../street-render.js?v=90ad5bec';
 import { ROCK_CATALOG } from '../mining.js?v=312c5dea';
-import { itemBaseCost } from '../vendor.js?v=79905cfd';
+import { itemBaseCost } from '../vendor.js?v=932286ac';
 import {
   HOUSE_SIGN,
   IMG_BUBBLE_MS,
@@ -432,7 +433,7 @@ import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../lands
 import { payDrop } from './drops-feature.js?v=bdc06390';
 import { rollDropTable } from '../drop-tables.js?v=aeff31dc';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
-import { STORAGE_TEXT, homeHeldCounts, isStorageClass, storagePickupLock } from '../home-storage.js?v=7f0bd575';
+import { STORAGE_TEXT, homeHeldCounts, isStorageClass, storagePickupLock } from '../home-storage.js?v=bfb00573';
 import {
   DOOR_CLASS,
   DOOR_JOB_PHASES,
@@ -464,7 +465,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=5697941d';
+} from '../home-floors.js?v=e2c3abc4';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -475,7 +476,7 @@ import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownS
 import { TESTER_LAB_FRAME_STYLES, testerLabUnlockedTier } from '../tester-lab.js?v=544155d2';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=abdc7b26';
 import { YARD_WALL_DX } from '../yard-wander.js?v=df98b57a';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=4625596e';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=3a3eda55';
 import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=739fbdfb';
 import { lookOwnOrb } from '../sky-orb.js?v=884b61b0';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
@@ -503,9 +504,9 @@ import {
 } from '../bog-apartment.js?v=a18702b4';
 import { APT_DOOR, APT_LEFT_WALL_CLIP, APT_ROOM, APT_STYLE, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=28acb462';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=75e83d82';
-import { readVisitScene } from '../neighbours-mp.js?v=8694cade';
+import { readVisitScene } from '../neighbours-mp.js?v=3a870b72';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
-import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=14499b4e';
+import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=f284a5c9';
 import { copyIcon } from '../books.js?v=777bd6db';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -851,6 +852,8 @@ export function ensureFurnitureItems() {
     donatable: false,
     tags: ['no_trade', 'no_auction', 'no_rube', 'no_vendor', 'no_mail', 'no_drop'],
   });
+  // #1539: the Light Switch (ours, js/home-light-switch.js): comes with the home, never traded.
+  ensureItem(LIGHT_SWITCH_CLASS, { ...LIGHT_SWITCH_ITEM, tags: [...LIGHT_SWITCH_ITEM.tags] });
   // G1375: the Glitchmas Tree keepsake (ours, CC0 tree_xmas): a thank you for the town tree, never traded.
   ensureItem(KEEPSAKE_CLASS, { ...KEEPSAKE_ITEM, tags: [...KEEPSAKE_ITEM.tags] });
   // Slice 3: its String of Lights (ours, pack 1's D icon), never traded either.
@@ -949,6 +952,8 @@ let placing = null; // { kind: 'furniture'|'cultivation'|'fixture', classTsid|pr
 /** #1189: while a carried piece is over the yard, '' or 'over' (the tray greys what stays indoors) or 'full' (the yard holds YARD_MAX_PIECES). */
 let trayYard = '';
 let selected = null; // { kind, id }
+/** #1539: the Light Switch being wired in Decorate ({ id }), or null. */
+let wiring = null;
 // QA: the last move of each movable fixture (moved:<rx> | usual | refused:<why>), by id.
 const fixtureLast = { mailbox: '', rock: '', dispatcher: '', radio: '' };
 let stamping = null; // { kind: 'wall'|'floor'|'ceiling', key } while a swatch is on the cursor
@@ -4459,6 +4464,21 @@ function furnishLampDemo(engine) {
   renderFurniture(engine);
 }
 
+/**
+ * #1539 QA: `?autostart=1&fresh=1&resetgame=1&questoffer=off&homedemo=decorate&homelampdemo=1&switchdemo=1`: a Light
+ * Switch on the wall wired to the room's floor lamps (`&switchdemo=bare` leaves it unwired, to wire by hand).
+ */
+function furnishSwitchDemo(engine) {
+  if (!decor.placed.some(isLightSwitch)) {
+    const res = placeFurniture(decor, engine.inv, LIGHT_SWITCH_CLASS, { x: 150, y: 420 }, { from: 'storage' });
+    if (res.item && engine.param?.('switchdemo') !== 'bare') {
+      for (const lamp of decor.placed.filter((row) => row.classTsid === 'furniture_floorlamp' && canWire(row))) toggleWire(res.item, lamp, decor.placed);
+    }
+    engine.save?.();
+  }
+  renderFurniture(engine);
+}
+
 function furnishAnimDemo(engine) {
   const reduced = engine.param?.('furnanimreduced');
   if (reduced != null) setFurnitureAnimReducedMotion(reduced === '1');
@@ -4698,7 +4718,9 @@ function furnitureView(PIXI, item) {
     spr = frame;
     box.frameOrientation = 'portrait';
   } else {
-    spr = new PIXI.Sprite(textureFromUrl(art.path));
+    // #1539: a Light Switch shows its lever up while any light it works is on.
+    const path = isLightSwitch(item) && switchIsOn(item, decor?.placed) ? LIGHT_SWITCH_ON_PATH : art.path;
+    spr = new PIXI.Sprite(textureFromUrl(path));
     spr.anchor.set(0.5, item.slot === 'ceiling' ? 0 : 1);
     const dir = item.facingRight ? 1 : -1;
     if (screenAngle !== 0) {
@@ -5020,6 +5042,7 @@ function renderFurniture(engine) {
     furnitureHolder(layers, item).addChild(g);
     scene.furnPicked.push(g);
   }
+  drawSwitchWires(engine, layers);
   engine.setData('homeFurnitureFront', layers.front ? layers.front.children.filter((c) => c?.label !== 'home-stack-band').length : 0);
   scene.background?.redraw?.();
   // #772: the lines players stand on follow the pieces as they stand now; #1346: furniture barriers too.
@@ -5052,7 +5075,9 @@ function syncLampTargets(engine) {
   const x0 = roomX0();
   const y0 = roomY0();
   for (const item of decor?.placed || []) {
-    if (!isLampFurniture(item) || isStorageClass(item.classTsid) || isTrophyCaseClass(item.classTsid)) continue;
+    // #1539: a Light Switch is flipped from here too (home_light_switch).
+    const isSwitch = isLightSwitch(item);
+    if (!isSwitch && (!isLampFurniture(item) || isStorageClass(item.classTsid) || isTrophyCaseClass(item.classTsid))) continue;
     const { w, h } = furnitureSize(item.classTsid, item.upgradeId, item);
     const box = new PIXI.Container();
     box.x = Math.round(x0 + item.x);
@@ -5067,6 +5092,20 @@ function syncLampTargets(engine) {
     if (item.slot === 'ceiling') box._worldHitBelow = h;
     box.rimArt = () => scene?.furnitureViews?.get(item.id)?.art || null;
     engine.entityLayer.addChild(box);
+    if (isSwitch) {
+      const on = switchIsOn(item, decor.placed);
+      const target = engine.register({
+        featureId: HOMES_FEATURE_ID,
+        classId: 'home_light_switch',
+        label: pieceLabel(item, furnitureDef(item.classTsid).label),
+        subtitle: wiredLights(item, decor.placed).length ? (on ? LIGHT_SWITCH_TEXT.subtitleOn : LIGHT_SWITCH_TEXT.subtitleOff) : LIGHT_SWITCH_TEXT.unwired,
+        sprite: box,
+        reachAnywhere: true,
+        state: { uid: item.id, itemClass: item.classTsid },
+      });
+      lampTargets.set(item.id, { target, box });
+      continue;
+    }
     const level = pieceLightLevel(item);
     const target = engine.register({
       featureId: HOMES_FEATURE_ID,
@@ -6938,6 +6977,7 @@ function furniturePop(engine) {
   const actions = [
     { label: 'Move', attrs: { 'data-home-action': 'move' }, onClick: () => { beginMove(engine, item.id); carryWithKeys(engine, item); } },
     ...upgradeButtons(engine, item),
+    ...switchButtons(engine, item),
     ...lightButtons(engine, item),
     ...yardButtons(engine, item),
     { label: 'Flip', disabled: !def.canFlip, attrs: { 'data-home-action': 'flip' }, onClick: () => runFurnitureAction(engine, 'flip') },
@@ -6984,6 +7024,13 @@ function furniturePop(engine) {
   // ARRANGE: where it stands and how high it sits (everyone), and on touch the nudge pad (Nudgery II).
   key += `:${fineTouch(engine) ? 1 : 0}`;
   extra.push(...arrangePopParts(engine, { vertical: def.slot === 'wall' }));
+  // #1539: a Light Switch says what it works; while wiring, how to wire.
+  if (isLightSwitch(item)) {
+    const n = wiredLights(item, decor.placed).length;
+    key += `:w${wiring?.id === item.id ? 1 : 0}:${n}:${switchIsOn(item, decor.placed) ? 1 : 0}`;
+    const sub = wiring?.id === item.id ? LIGHT_SWITCH_TEXT.wiring(n) : n ? LIGHT_SWITCH_TEXT.pressTip(n) : LIGHT_SWITCH_TEXT.unwired;
+    return { key, title: pieceLabel(item, def.label), sub, actions, extra };
+  }
   return { key, title: pieceLabel(item, def.label), sub: def.desc || '', actions, extra };
 }
 
@@ -7559,6 +7606,8 @@ function setMode(engine, next) {
   if (groupDrag) endGroupDrag(engine, true);
   if (thingGroupDrag) endThingGroupDrag(engine, true);
   clearPicked();
+  wiring = null;
+  engine.setData?.('homeWiring', '');
   pickBox = null;
   layoutsOpen = false;
   const endsCultivation = mode === 'cultivate' && next !== 'cultivate';
@@ -8892,6 +8941,8 @@ function homePieceMenu(engine) {
 // --- light switches (#1152, ours: js/home-lights.js; I412 dimmer and off, I419 the room, I413 under-shelf)
 
 const LIGHT_VERB = 'home_light';
+/** #1539: Flip a Light Switch outside Decorate. */
+const SWITCH_FLIP_VERB = 'home_switch_flip';
 /** #1356 (I500): direct Turn On / Turn Off toggle on placed lamps outside and inside Decorate mode. */
 const LIGHT_TOGGLE_VERB = 'home_light_toggle';
 const UNDER_LIGHT_VERB = 'home_under_light';
@@ -9008,6 +9059,7 @@ function openLightPicker(engine, id, { at = null, anchor = null, keys = false } 
     data: { homeLightPicker: String(item.id) },
     onPick: (rowId) => {
       if (rowId === 'room:off' || rowId === 'room:on') return setRoomLightsFor(engine, rowId === 'room:on');
+      if (rowId === 'room:only') return onlyThisLightFor(engine, id);
       const level = pickedLevel(rowId);
       if (level != null) setLightFor(engine, id, level);
       return true;
@@ -9031,6 +9083,140 @@ function setLightFor(engine, id, level) {
   setPieceLight(item, level);
   lightsChanged(engine, `light:${id}:${pieceLightLevel(item)}`);
   return { ok: true, level: pieceLightLevel(item) };
+}
+
+/** #1539: Only this one: every other light in the room off, this one on. Owner only. */
+function onlyThisLightFor(engine, id) {
+  const item = placedItem(decor, id);
+  if (!item || !(ownLightOf(item) || hasUnderLight(item))) return { ok: false, reason: 'none' };
+  if (!mayTendLightsHere(engine)) return { ok: false, reason: 'owner', msg: LIGHT_TEXT.ownerOnly };
+  const changed = onlyThisLight(decor.placed, item);
+  if (changed) engine.playSound?.('CLICK_SUCCESS', { volume: 0.4 });
+  lightsChanged(engine, `only:${id}:${changed}`);
+  return { ok: true, changed };
+}
+
+/** #1539: flip a Light Switch (any wired light on: all off; all off: all on at Full). Owner only. */
+function flipSwitchFor(engine, id) {
+  const sw = placedItem(decor, id);
+  if (!isLightSwitch(sw)) return { ok: false, reason: 'none' };
+  if (!mayTendLightsHere(engine)) {
+    engine.toast?.(LIGHT_TEXT.ownerOnly);
+    return { ok: false, reason: 'owner', msg: LIGHT_TEXT.ownerOnly };
+  }
+  const res = flipSwitch(sw, decor.placed);
+  if (!res.ok) {
+    engine.toast?.(res.msg);
+    engine.setData?.('homeLightLast', `switch:${id}:unwired`);
+    return res;
+  }
+  engine.playSound?.('CLICK_SUCCESS', { volume: 0.45 });
+  lightsChanged(engine, `switch:${id}:${res.on ? 'on' : 'off'}`);
+  return res;
+}
+
+/** #1539: start (or, given the same switch, end) wiring a Light Switch in Decorate. */
+function beginWiring(engine, id) {
+  const sw = placedItem(decor, id);
+  if (mode !== 'decorate' || !isLightSwitch(sw)) return false;
+  if (wiring?.id === sw.id) return endWiring(engine);
+  wiring = { id: sw.id };
+  selected = { kind: 'furniture', id: sw.id };
+  renderFurniture(engine);
+  renderBar(engine);
+  engine.setData?.('homeWiring', String(sw.id));
+  return true;
+}
+
+function endWiring(engine) {
+  if (!wiring) return false;
+  wiring = null;
+  engine.setData?.('homeWiring', '');
+  if (scene) {
+    renderFurniture(engine);
+    if (mode) renderBar(engine);
+  }
+  return true;
+}
+
+/** #1539: a click while wiring: a lamp is wired or unwired; the switch itself, or the bare room, finishes. */
+function wireClick(engine, item) {
+  const sw = wiring ? placedItem(decor, wiring.id) : null;
+  if (!sw || !item || item.id === sw.id) return endWiring(engine);
+  const res = toggleWire(sw, item, decor.placed);
+  if (!res.ok) {
+    engine.toast?.(res.msg || LIGHT_SWITCH_TEXT.notALamp);
+    engine.setData?.('homeWireLast', `refused:${res.reason}`);
+    return res;
+  }
+  engine.playSound?.('CLICK_SUCCESS', { volume: 0.35 });
+  engine.setData?.('homeWireLast', `${res.wired ? 'wired' : 'unwired'}:${item.id}:${res.count}`);
+  renderFurniture(engine);
+  renderBar(engine);
+  engine.save?.();
+  return res;
+}
+
+/** #1539: in Decorate, the wires from each Light Switch to its lamps (dotted; the one being wired or picked brighter). */
+function drawSwitchWires(engine, layers) {
+  if (mode !== 'decorate' || !engine.PIXI) return;
+  const host = layers.front || layers.back;
+  if (!host) return;
+  const g = new engine.PIXI.Graphics();
+  g.label = 'home-switch-wires';
+  g.zIndex = 99998;
+  const mid = (row) => {
+    const b = furnitureBounds(row);
+    return { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+  };
+  let n = 0;
+  for (const sw of decor.placed) {
+    if (!isLightSwitch(sw)) continue;
+    const lit = wiring?.id === sw.id || selected?.id === sw.id;
+    const from = mid(sw);
+    for (const lamp of wiredLights(sw, decor.placed)) {
+      const to = mid(lamp);
+      const len = Math.hypot(to.x - from.x, to.y - from.y);
+      const steps = Math.max(1, Math.floor(len / 9));
+      for (let i = 0; i < steps; i += 2) {
+        const a = i / steps;
+        const b = Math.min(1, (i + 1) / steps);
+        g.moveTo(from.x + (to.x - from.x) * a, from.y + (to.y - from.y) * a).lineTo(from.x + (to.x - from.x) * b, from.y + (to.y - from.y) * b);
+      }
+      g.stroke({ width: lit ? 2.5 : 1.5, color: lit ? 0xffd76a : 0xfff3c4, alpha: lit ? 0.95 : 0.5 });
+      g.circle(to.x, to.y, lit ? 4 : 3).fill({ color: lit ? 0xffd76a : 0xfff3c4, alpha: lit ? 0.95 : 0.5 });
+      n++;
+    }
+  }
+  engine.setData?.('homeSwitchWires', n);
+  if (!n) {
+    g.destroy();
+    return;
+  }
+  host.addChild(g);
+}
+
+/** #1539: Decorate's buttons on a Light Switch: Wire lights (Done while wiring) and Flip. */
+function switchButtons(engine, item) {
+  if (!isLightSwitch(item)) return [];
+  const on = wiring?.id === item.id;
+  const n = wiredLights(item, decor.placed).length;
+  return [
+    {
+      label: on ? LIGHT_SWITCH_TEXT.done : LIGHT_SWITCH_TEXT.wire,
+      title: LIGHT_SWITCH_TEXT.wireTip,
+      pressed: on,
+      attrs: { 'data-home-action': 'wire', 'data-home-wires': String(n) },
+      onClick: () => (on ? endWiring(engine) : beginWiring(engine, item.id)),
+    },
+    {
+      label: switchIsOn(item, decor.placed) ? LIGHT_SWITCH_TEXT.turnOff : LIGHT_SWITCH_TEXT.turnOn,
+      title: n ? LIGHT_SWITCH_TEXT.pressTip(n) : LIGHT_SWITCH_TEXT.unwired,
+      disabled: !n,
+      attrs: { 'data-home-action': 'switch-flip' },
+      onClick: () => flipSwitchFor(engine, item.id),
+    },
+  ];
 }
 
 /** #1356 (I500): toggle a lamp on or off (Off -> Full, lit -> Off). Owner only. */
@@ -12350,6 +12536,13 @@ function bindPointer(engine) {
       }
     } else if (mode === 'decorate') {
       const item = furnitureAt(toRoom(p));
+      // #1539: wiring a Light Switch: a click on a lamp wires or unwires it; on the switch or the bare room, it finishes.
+      if (wiring && e.button === 0) {
+        setHover(engine, null);
+        wireClick(engine, item);
+        publish(engine);
+        return;
+      }
       const stewardOn = steward(engine) && e.button === 0 && !(e.pointerType === 'mouse' && e.ctrlKey);
       // Nudgery III: Shift-click picks several pieces (adds one, or takes it away again).
       if (stewardOn && e.shiftKey && item && pickable(item, { doorClass: DOOR_CLASS })) {
@@ -12468,6 +12661,12 @@ function bindPointer(engine) {
       // to deselecting the piece and left the picker open (ticket 52's QA).
       if (upgradePickerOpen()) {
         closeUpgradePicker(true);
+        publish(engine);
+        return;
+      }
+      // #1539: Escape finishes wiring a Light Switch (the switch stays picked).
+      if (wiring) {
+        endWiring(engine);
         publish(engine);
         return;
       }
@@ -13333,6 +13532,13 @@ function demoSetup(engine) {
       // QA (#1173): light (true) or put out (false) a Fireplace's fire.
       fire: (id, on = true) => toggleFireFor(engine, id, on),
       lightPicker: (id) => openLightPicker(engine, id),
+      // QA (#1539): Only this one; a Light Switch flipped, wired (Decorate's Wire mode) and what it works.
+      onlyThis: (id) => onlyThisLightFor(engine, id),
+      flip: (id) => flipSwitchFor(engine, id),
+      wiring: () => wiring?.id ?? null,
+      wireMode: (id) => beginWiring(engine, id),
+      wires: (id) => wiredLights(placedItem(decor, id), decor.placed).map((row) => row.id),
+      switchOn: (id) => switchIsOn(placedItem(decor, id), decor.placed),
       point: (id) => {
         const b = furnitureBounds(placedItem(decor, id));
         return clientPoint(engine, roomX0() + b.x + b.w / 2, b.y + b.h / 2);
@@ -13404,6 +13610,8 @@ function demoSetup(engine) {
     if (engine.param('homeanimdemo')) furnishAnimDemo(engine);
     // QA (#1060): &homelampdemo=1 lights the demo room with lit lamps (furnishLampDemo).
     if (engine.param('homelampdemo')) furnishLampDemo(engine);
+    // QA (#1539): &switchdemo=1 hangs a Light Switch by the door wired to the demo room's floor lamps (with &homelampdemo=1).
+    if (engine.param('switchdemo')) furnishSwitchDemo(engine);
     // QA (#1173): &homefiredemo=1 sets down Fireplaces, lit (furnishFireDemo).
     if (engine.param('homefiredemo')) furnishFireDemo(engine);
     // QA (#1382): &homegreenhousedemo=1 applies test_greenhouse_ceiling to the room.
@@ -17735,6 +17943,22 @@ export const homesFeature = {
         durationMs: 0,
       }];
     }
+    if (target?.classId === 'home_light_switch') {
+      // #1539: Flip (Turn on / Turn off what it works), owner only as every light.
+      const sw = placedItem(decor, target?.state?.uid);
+      if (!isLightSwitch(sw) || !mayTendLightsHere(engine)) return [];
+      const n = wiredLights(sw, decor.placed).length;
+      return [{
+        id: SWITCH_FLIP_VERB,
+        label: n ? (switchIsOn(sw, decor.placed) ? LIGHT_SWITCH_TEXT.turnOff : LIGHT_SWITCH_TEXT.turnOn) : LIGHT_SWITCH_TEXT.press,
+        tooltip: n ? LIGHT_SWITCH_TEXT.pressTip(n) : LIGHT_SWITCH_TEXT.unwired,
+        enabled: true,
+        reason: '',
+        primary: true,
+        energy: 0,
+        durationMs: 0,
+      }];
+    }
     if (target?.classId === 'home_lamp') {
       const uid = target?.state?.uid;
       const lightRows = homesFeature.pieceLightVerbs(uid, engine);
@@ -17795,6 +18019,9 @@ export const homesFeature = {
       engine.playSound?.('CLICK_SUCCESS', { volume: 0.45 });
       engine.save?.();
       return true;
+    }
+    if (target?.classId === 'home_light_switch' && verbId === SWITCH_FLIP_VERB) {
+      return Boolean(flipSwitchFor(engine, target?.state?.uid)?.ok);
     }
     if (target?.classId === 'home_lamp') {
       const uid = target?.state?.uid;

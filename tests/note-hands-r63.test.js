@@ -16,7 +16,7 @@ import { addItem, createInventory } from '../public/js/inventory.js?v=2f6c65d7';
 import { arrivedCopyTag, bindToolInventory, cleanCopyTag, copyTags, createToolConditionState, leavingCopyTag, receiveToolCopies, receiveToolCopy, setCopyTag } from '../public/js/tools.js?v=bf96d2f1';
 import { COPY_TAG_RULES, noteArrivedWords, setCopyTagSelf } from '../public/js/copy-tags.js?v=65211884';
 import { copyNote, copyPicks, copyWire } from '../public/js/copy-picks.js?v=dc1018b9';
-import { goodsWithHeldTags, normalizeGoods } from '../public/js/trade.js?v=dabe54d3';
+import { goodsWithHeldTags, normalizeGoods } from '../public/js/trade.js?v=fafab540';
 import { NOTE_LIMITS, NOTE_TEXT, noteView } from '../public/js/street-furniture.js?v=9cba582c';
 import { carriedNoteList, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=e91b9a26';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';

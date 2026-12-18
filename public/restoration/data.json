@@ -2401,8 +2401,8 @@
   "skipped": 18
  },
  "icons": {
-  "items": 1148,
-  "sharp": 1145
+  "items": 1149,
+  "sharp": 1146
  },
  "imagination": {
   "total": 275,
@@ -2867,9 +2867,19 @@
   "deployed": "2026-12-18"
  },
  "git": {
-  "commits": 7060,
+  "commits": 7063,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-18",
+    "kind": "improve",
+    "text": "Signpost Edit button shows Tiny Speck's edit pencil"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "fix",
+    "text": "Signpost Edit button and hall vote flag drew blank"
+   },
    {
     "date": "2026-12-18",
     "kind": "fix",
@@ -2979,16 +2989,6 @@
     "date": "2026-12-17",
     "kind": "improve",
     "text": "Lower crab headphone bleed gain slightly (0.55 -> 0.38)"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "fix",
-    "text": "Import holdGain for crab headphone bleed and tune bleed gain above street ambience"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "improve",
-    "text": "Add subtle Musicblock headphone bleed while a crab listens on its CrabPod Headphones"
    }
   ]
  },

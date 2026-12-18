@@ -36,8 +36,8 @@ import {
   buildCardCatalogIndex,
   cardCatalogEnabled,
   searchCardCatalog,
-} from '../library-card-catalog.js?v=d5589158';
-import { hallLive } from '../hall-demo.js?v=b0edb268';
+} from '../library-card-catalog.js?v=9d904699';
+import { hallLive } from '../hall-demo.js?v=4473574c';
 import { hallOwnerOf } from '../group-hall-street.js?v=22ed396c';
 import {
   LIBRARY_BAY_CAPACITY,

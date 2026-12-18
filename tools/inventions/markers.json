@@ -899,6 +899,7 @@
     "ours: // #1152 (ours, js/home-lights.js): the light's dimmer (Off": "home-light-switches",
     "ours: // #1173 (ours, js/home-fireplace.js): a Fireplace is lit or": "fireplace-light",
     "ours: // #1329 / I489: the Refrigerator (ours, js/refrigerator.js): crafted food-only home": "refrigerator",
+    "ours: // #1539: the Light Switch (ours, js/home-light-switch.js): comes with the home,": "light-switch",
     "ours: // #749 at home (js/sky-clock.js, ours): the clock's sky, as street-render.js": "day-night-skies",
     "ours: // #782: the House Radio (ours): never sold, auctioned, mailed, given or traded": "ours-house-radio",
     "ours: // #826, ours (Austin's ruling): over a Tower's top floor (and": "tower-top-dark-ceiling",
@@ -1588,6 +1589,7 @@
     "ours: // #1173 (ours, js/home-fireplace.js): a Fireplace's fire, lit": "fireplace-light",
     "ours: // #1189 (ours, js/home-campfire.js): a piece let go over the": "campfire-yard",
     "ours: // #1189 (ours, js/home-campfire.js): a piece out in the yard": "campfire-yard",
+    "ours: // #1539 (ours, js/home-light-switch.js): a Light Switch's": "light-switch",
     "ours: // LedgerBoxes::buy refuses the class). Ours: Glitch's drop_ok_code (bag_furniture_sdb.js": "ours-sdb-display-only",
     "ours: // Nudgery III (ours, js/home-steward.js): a small decoration's": "nudgery-3-steward",
     "ours: // Nudgery III (ours, js/home-steward.js): the room's saved": "nudgery-3-steward",
@@ -1615,6 +1617,11 @@
   },
   "public/js/home-layout.js": {
     "not-source: New art (gz_ decos, made animals) is not Tiny Speck's: it never goes on a profile.": "ours-home-layout"
+  },
+  "public/js/home-light-switch.js": {
+    "invented: * Ours (inventions": "light-switch",
+    "ours: * Ours (inventions": "light-switch",
+    "ours: * The Light Switch (ours, report #1539: \"I often want to turn out all of": "light-switch"
   },
   "public/js/home-lights.js": {
     "glitch-had-none: * were always lit (js/lamp-lit.js) and Glitch had no night indoors; with homes at night": "home-light-switches",
