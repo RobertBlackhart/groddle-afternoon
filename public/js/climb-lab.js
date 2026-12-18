@@ -391,7 +391,11 @@ export function closestOnProfile(profile, x, y) {
         ny = (seg.ny + other.ny) / k;
       }
     }
-    best = { s: seg.s0 + u, x: cx, y: cy, seg, dist: d, side: (x - cx) * nx + (y - cy) * ny };
+    // Past the top of the wall and level with the summit or above it is open air: the summit's own floor
+    // is the street's, not the wall's (Austin 2026-12-18: a jump from the summit's right end counted as
+    // inside the rock, and the fall put him back on the lip).
+    const pastTop = i === segs.length - 1 && u >= seg.len - 1e-9 && y <= cy;
+    best = { s: seg.s0 + u, x: cx, y: cy, seg, dist: d, side: pastTop ? d : (x - cx) * nx + (y - cy) * ny };
   }
   return best;
 }
