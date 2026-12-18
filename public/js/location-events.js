@@ -635,6 +635,69 @@ export function inferIceBoxes(street, events) {
   }];
 }
 
+/**
+ * #1204 / owe#155 (G1377): inferred Collision-triggered Event Boxes for archived physics events
+ * whose box coordinates were never archived, placed per street from the street geometry, art and
+ * surviving footage. Each entry lists world-space boxes (x1..x2 horizontal span, y bottom in world
+ * coordinates, h height upward, onEnter/onExit event names, source tag).
+ *
+ * Volcano Villa (GA9QNMSIV4F3143 / LA9QNMSIV4F3143.xml): one Collision-triggered Event Box
+ * (`IA9DGKB6G6F3IP6`) and one event `bounce` (gravity x-7 for 300 ms, all_players false). The lava
+ * pit is the street's only gap in the lower walk line (world x 632..944), framed below both banks
+ * by directional walls `wall_1318613199625` (world x 549, pc_perm 1) and `wall_1318613199626`
+ * (world x 988, pc_perm -1) down to `bounds.b` (0). One box spanning wall to wall along the pit
+ * floor (`h: 60`, top at the foreground orange lava lip, 84 px below the left bank and 130 px
+ * below the right bank) fires `bounce` on enter (inventions entry volcano-villa-lava-box),
+ * throwing a player who drops into the lava cleanly back over both rims as in 2012 Glitch snaps.
+ */
+export const INFERRED_EVENT_BOXES = Object.freeze({
+  GA9QNMSIV4F3143: Object.freeze([
+    Object.freeze({
+      id: 'bounce_1',
+      x1: 549,
+      x2: 988,
+      y: 0,
+      h: 60,
+      onEnter: Object.freeze(['bounce']),
+      onExit: Object.freeze([]),
+      source: 'lava-pit',
+    }),
+  ]),
+});
+
+/**
+ * PURE (G1377): a street's inferred world-space event boxes from INFERRED_EVENT_BOXES, converted
+ * to screen-space bottom-centre boxes ({ id, x, y, w, h, onEnter, onExit, source, inferred }).
+ * Skips any box whose named events are absent from `events`.
+ */
+export function inferStreetEventBoxes(street, events) {
+  const rows = INFERRED_EVENT_BOXES[street?.tsid];
+  if (!rows?.length || !events) return [];
+  const l = Number(street.bounds?.l) || 0;
+  const t = Number(street.bounds?.t) || 0;
+  const out = [];
+  for (const row of rows) {
+    const enter = (row.onEnter || []).filter((n) => events[n]);
+    const exit = (row.onExit || []).filter((n) => events[n]);
+    if (enter.length !== (row.onEnter || []).length || exit.length !== (row.onExit || []).length) continue;
+    if (!enter.length && !exit.length) continue;
+    const x1 = row.x1 - l;
+    const x2 = row.x2 - l;
+    out.push({
+      id: row.id,
+      x: Math.round((x1 + x2) / 2),
+      y: Math.round(row.y - t),
+      w: Math.round(x2 - x1),
+      h: Math.round(row.h),
+      onEnter: enter,
+      onExit: exit,
+      source: row.source,
+      inferred: true,
+    });
+  }
+  return out;
+}
+
 /** Point (screen feet) inside a bottom-centre box. */
 export function inEventBox(box, x, y) {
   return Math.abs(x - box.x) <= box.w / 2 && y <= box.y + 4 && y >= box.y - box.h;
@@ -880,7 +943,13 @@ export function buildStreetEvents({ setting = null, events = {}, ctebCount = 0, 
       }
     }
     out.events = events;
-    const boxes = street ? [...inferEventBoxes(street, events, ctebCount), ...inferIceBoxes(street, events)] : [];
+    const boxes = street
+      ? [
+        ...inferEventBoxes(street, events, ctebCount),
+        ...inferIceBoxes(street, events),
+        ...inferStreetEventBoxes(street, events),
+      ]
+      : [];
     if (boxes.length) out.eventBoxes = boxes;
   }
   return out;
