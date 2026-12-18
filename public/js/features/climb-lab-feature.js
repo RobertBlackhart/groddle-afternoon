@@ -60,9 +60,9 @@ import {
   tierTuning,
   topAnchor,
   wallHitBoxFor,
-} from '../climb-lab.js?v=a82a25b0';
-import { climbLabLandmarks } from '../climb-lab-street.js?v=5c3641f8';
-import { climbLabSession } from '../climb-lab-boot.js?v=dd6b5892';
+} from '../climb-lab.js?v=77cab8a6';
+import { climbLabLandmarks } from '../climb-lab-street.js?v=48767177';
+import { climbLabSession } from '../climb-lab-boot.js?v=f040b460';
 import { mapVisit } from '../map-visit.js?v=b6dade5d';
 import { addItem, countItem, ensureItem } from '../inventory.js?v=2f6c65d7';
 import { onArrives, sourceFromUrl, textureFromUrl } from '../textures.js?v=df50f621';

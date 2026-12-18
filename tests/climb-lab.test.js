@@ -46,10 +46,10 @@ import {
   walkAngleAt,
   walkRotation,
   wallLeanDeg,
-} from '../public/js/climb-lab.js?v=a82a25b0';
+} from '../public/js/climb-lab.js?v=77cab8a6';
 import { GRAVITY, JUMP_SPEED, TERMINAL_VY, WALK_MAX } from '../public/js/avatar-step.js?v=1e864828';
 import { ANIM_FPS, ANIMS } from '../public/js/avatar-anims.js?v=ac225e19';
-import { climbLabBounds, climbLabLandmarks, climbLabPlatforms, climbLabSpawn, climbLabStreet } from '../public/js/climb-lab-street.js?v=5c3641f8';
+import { climbLabBounds, climbLabLandmarks, climbLabPlatforms, climbLabSpawn, climbLabStreet } from '../public/js/climb-lab-street.js?v=48767177';
 import { assertStreetGeometry, platformsScreen } from '../public/js/street-model.js?v=dd61bc83';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -360,6 +360,11 @@ function boundFrames(profile, s, after = 30) {
   const frames = [{ rot: c.rot, state: 'stand', s: c.s, h: 0, x: c.x, y: c.y, mode: c.mode }];
   stepWall(c, { jump: true }, ctx);
   let last = 'stand';
+  // The push-off moves on its own frame (stepWall runs the bound's first step).
+  if (c.mode === 'bound') {
+    last = climbAnimState(c, last) ?? 'wall';
+    frames.push({ rot: c.rot, state: last, s: c.s, h: c.h, x: c.x, y: c.y, mode: c.mode });
+  }
   let left = after;
   for (let i = 0; i < 400 && left > 0; i += 1) {
     if (c.mode === 'bound') stepBound(c, {}, ctx);
