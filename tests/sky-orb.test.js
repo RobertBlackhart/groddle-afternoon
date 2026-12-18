@@ -38,13 +38,20 @@ import {
 } from '../public/js/sky-orb.js?v=884b61b0';
 import { EXTERIOR_STYLES, INTERIOR_STYLES } from '../public/js/home-styles-data.js?v=04ec2420';
 import { yardLook } from '../public/js/home-styles.js?v=c103372c';
-import { SCENE_STYLES } from '../public/js/features/neighbour-scene.js?v=fce88057';
+import { SCENE_STYLES } from '../public/js/features/neighbour-scene.js?v=9de9cf6d';
 import { indoorReason } from '../public/js/indoors.js?v=e4b274ba';
 import { skyFollowsClock } from '../public/js/sky-clock.js?v=f3bea57b';
 import { SKY_ORB_LABEL, createSkyOrbSetting, parseSkyOrb } from '../public/js/sky-orb-setting.js?v=8869fc68';
 import { clockSkyView, farOrbLayer, homeSkyHorizon } from '../public/js/sky-clock-view.js?v=739fbdfb';
-import { parallaxLayerOffset, skyGradientLayerIndex } from '../public/js/street-render.js?v=90ad5bec';
-import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=c4059f61';
+import { parallaxLayerOffset, skyGradientLayerIndex } from '../public/js/street-render.js?v=b3a02e4d';
+import {
+  CLEAR_SUN_ATMOSPHERE,
+  HUB_SUN_ATMOSPHERE,
+  resetSkyOrbRun,
+  skyOrbFeature,
+  skyOrbRun,
+  sunAtmosphereForHub,
+} from '../public/js/features/sky-orb-feature.js?v=4afe6771';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));
@@ -716,6 +723,88 @@ describe('sky orb: its place follows the clock', () => {
     assert.equal(orbArtFor('classic', 'sun', { size: 'l' }).px > orbArtFor('classic', 'sun', { size: 's' }).px, true);
     for (const name of ['sun_01a_newxp', 'sun_asset_plain', 'moon', 'moon_asset_plain']) {
       assert.ok(readFileSync(join(root, 'public/assets/decos/groddle', `${name}.webp`)).length > 1000, name);
+    }
+  });
+});
+
+describe('sky orb: per-hub atmospheric sun softening on misty & overcast hubs (#1464)', () => {
+  afterEach(() => resetSkyOrbRun());
+
+  it('softens misty/overcast, Firebog, and hazy hubs while keeping sunny hubs and fallbacks untouched', () => {
+    for (const id of ['93', 93, '76', '109', '112', '114']) {
+      const atm = sunAtmosphereForHub(id);
+      assert.equal(atm.kind, 'misty-overcast', String(id));
+      assert.ok(atm.alpha > 0.3 && atm.alpha < 0.6, `hub ${id} alpha ${atm.alpha}`);
+      assert.ok(typeof atm.tint === 'number' && atm.tintMix > 0, `hub ${id} tint`);
+    }
+    for (const id of ['63', '71', 71, '72', '99']) {
+      const atm = sunAtmosphereForHub(id);
+      assert.equal(atm.kind, 'smoky-bog', String(id));
+      assert.ok(atm.alpha > 0.3 && atm.alpha < 0.55, `hub ${id} alpha ${atm.alpha}`);
+      assert.ok(typeof atm.tint === 'number' && atm.tintMix > 0, `hub ${id} tint`);
+    }
+    for (const id of ['75', '116', '121', '128', '137', '141']) {
+      const atm = sunAtmosphereForHub(id);
+      assert.equal(atm.kind, 'hazy-mist', String(id));
+      assert.ok(atm.alpha > 0.5 && atm.alpha < 0.75, `hub ${id} alpha ${atm.alpha}`);
+    }
+    // Sunny hubs stay completely crisp and untouched.
+    for (const id of ['56', '58', '64', '28', '85', '86', '88', '90', '91', '95', '105', 'home']) {
+      assert.equal(sunAtmosphereForHub(id), CLEAR_SUN_ATMOSPHERE, `sunny hub ${id}`);
+    }
+    // Safe fallback on missing, unknown, or prototype-key inputs.
+    for (const bad of [null, undefined, '', {}, { hubId: '' }, '9999', 'toString', 'constructor']) {
+      assert.equal(sunAtmosphereForHub(bad), CLEAR_SUN_ATMOSPHERE, String(bad));
+    }
+    // Real street objects work directly.
+    assert.equal(sunAtmosphereForHub(street('GIFCLLMITT727LH')).kind, 'misty-overcast'); // Lunu Lane (Salatu)
+    assert.equal(sunAtmosphereForHub(street('GIF1SGGD7EU12T5')).kind, 'smoky-bog'); // Lentua Lane (Jethimadh)
+    assert.equal(sunAtmosphereForHub(street('GCR168ITRSL1498')), CLEAR_SUN_ATMOSPHERE); // Beesfast Heave (Groddle Heights)
+    assert.ok(Object.isFrozen(HUB_SUN_ATMOSPHERE) && Object.isFrozen(CLEAR_SUN_ATMOSPHERE));
+  });
+
+  it('applies hub dimming to midday sun alpha and tint while leaving Groddle crisp and night moon untouched', () => {
+    const runOn = (st, hour) => {
+      resetSkyOrbRun();
+      const PIXI = fakePixi();
+      const layer = Object.assign(new PIXI.Container(), { viewW: 1280, viewH: 800, camX: 0, streetW: 2000, layerW: 0, layerH: 0 });
+      const { engine } = fakeEngine({ q: 'skyorbstyle=minimal', sky: { hour, followsClock: true, layer } });
+      engine.PIXI = PIXI;
+      engine.street = st;
+      skyOrbFeature.onTick(16, 0, engine);
+      const r = skyOrbRun();
+      return {
+        sunVisible: r.bodies.sun.visible,
+        sunAlpha: r.bodies.sun.alpha,
+        sunTint: r.bodies.sun.face.tint,
+        moonVisible: r.bodies.moon.visible,
+        moonAlpha: r.bodies.moon.alpha,
+      };
+    };
+
+    const groddle = runOn(street('GCR168ITRSL1498'), 13);
+    const salatu = runOn(street('GIFCLLMITT727LH'), 13);
+    const firebog = runOn(street('GIF1SGGD7EU12T5'), 13);
+
+    const specAlpha = orbArtFor('minimal', 'sun').alpha;
+    assert.ok(Math.abs(groddle.sunAlpha - specAlpha) < 1e-6, 'Groddle midday sun keeps full alpha');
+    assert.equal(groddle.sunTint, 0xffffff, 'Groddle midday sun keeps untinted white');
+
+    const salAtm = sunAtmosphereForHub('93');
+    assert.ok(Math.abs(salatu.sunAlpha - specAlpha * salAtm.alpha) < 1e-6, 'Salatu midday sun alpha is softened');
+    assert.notEqual(salatu.sunTint, 0xffffff, 'Salatu midday sun takes subtle cool mist veil');
+
+    const fbAtm = sunAtmosphereForHub('71');
+    assert.ok(Math.abs(firebog.sunAlpha - specAlpha * fbAtm.alpha) < 1e-6, 'Firebog midday sun alpha is softened');
+    assert.notEqual(firebog.sunTint, 0xffffff, 'Firebog midday sun takes subtle smoky veil');
+    assert.ok(firebog.sunAlpha < salatu.sunAlpha && salatu.sunAlpha < groddle.sunAlpha);
+
+    // Night moon stays completely unaffected on misty/smoky hubs.
+    const moonSpecAlpha = orbArtFor('minimal', 'moon').alpha;
+    for (const tsid of ['GIFCLLMITT727LH', 'GIF1SGGD7EU12T5', 'GCR168ITRSL1498']) {
+      const night = runOn(street(tsid), 0);
+      assert.equal(night.moonVisible, true, `${tsid} moon visible at midnight`);
+      assert.ok(Math.abs(night.moonAlpha - moonSpecAlpha) < 1e-6, `${tsid} moon alpha untouched`);
     }
   });
 });

@@ -65,6 +65,51 @@ const run = {
 
 const sunWarm = 0xffb27a;
 
+/**
+ * #1464 / I528: Per-hub daytime sun atmosphere softening for misty, overcast, and smoky hubs.
+ * Grounded in each hub's actual painted sky gradients:
+ * - smoky-bog (Firebog: Shimla Mirch 63, Jethimadh 71, Chakra Phool 72, Kalavana 99): murky olive/ochre bog haze
+ * - misty-overcast (Salatu 93, Alakol 76, Rasana 109, Firozi 114, Brillah 112): desaturated grey-slate mist skies
+ * - hazy-mist (Sura 121, Bortola 75, Haraiva 116, Nottis 137, Drifa 141, Balzare 128): muted conifer/alpine/winter haze
+ * Sunny hubs (Groddle 56/58/64/28, Savanna, Lida, Karnata, homes, etc.) keep CLEAR_SUN_ATMOSPHERE (alpha 1, no tint).
+ */
+export const CLEAR_SUN_ATMOSPHERE = Object.freeze({ alpha: 1, tint: null, tintMix: 0, kind: 'clear' });
+const SMOKY_BOG_SUN = Object.freeze({ alpha: 0.42, tint: 0xd0c48e, tintMix: 0.38, kind: 'smoky-bog' });
+const MISTY_OVERCAST_SUN = Object.freeze({ alpha: 0.46, tint: 0xdce4ea, tintMix: 0.35, kind: 'misty-overcast' });
+const HAZY_MIST_SUN = Object.freeze({ alpha: 0.62, tint: 0xe2eaf0, tintMix: 0.24, kind: 'hazy-mist' });
+
+export const HUB_SUN_ATMOSPHERE = Object.freeze({
+  // Firebog (smoky, murky swampy skies)
+  63: SMOKY_BOG_SUN, // Shimla Mirch
+  71: SMOKY_BOG_SUN, // Jethimadh
+  72: SMOKY_BOG_SUN, // Chakra Phool
+  99: SMOKY_BOG_SUN, // Kalavana
+  // Misty / overcast grey-slate mountain & highland skies
+  76: MISTY_OVERCAST_SUN, // Alakol
+  93: MISTY_OVERCAST_SUN, // Salatu
+  109: MISTY_OVERCAST_SUN, // Rasana
+  112: MISTY_OVERCAST_SUN, // Brillah
+  114: MISTY_OVERCAST_SUN, // Firozi
+  // Softly hazy conifer, alpine, polar & dim skies
+  75: HAZY_MIST_SUN, // Bortola
+  116: HAZY_MIST_SUN, // Haraiva
+  121: HAZY_MIST_SUN, // Sura
+  128: HAZY_MIST_SUN, // Balzare
+  137: HAZY_MIST_SUN, // Nottis
+  141: HAZY_MIST_SUN, // Drifa
+});
+
+/**
+ * PURE (#1464): daytime sun atmospheric softening for a hub id or street object ({ hubId }).
+ * Returns CLEAR_SUN_ATMOSPHERE (untouched) for sunny hubs, homes, and unknown/missing inputs.
+ */
+export function sunAtmosphereForHub(hubIdOrStreet) {
+  const raw = hubIdOrStreet && typeof hubIdOrStreet === 'object' ? hubIdOrStreet.hubId : hubIdOrStreet;
+  const key = String(raw ?? '').trim();
+  if (!key) return CLEAR_SUN_ATMOSPHERE;
+  return Object.prototype.hasOwnProperty.call(HUB_SUN_ATMOSPHERE, key) ? HUB_SUN_ATMOSPHERE[key] : CLEAR_SUN_ATMOSPHERE;
+}
+
 function mix(a, b, k) {
   let out = 0;
   for (let s = 16; s >= 0; s -= 8) {
@@ -223,7 +268,13 @@ function askSky(engine) {
   else try { indoor = typeof engine.indoorReason === 'function' ? engine.indoorReason() : null; } catch { indoor = null; }
   const street = engine.street || null;
   if (run.ownOrb.street !== street) run.ownOrb = { street, deco: streetOwnOrb(street) };
-  run.sky = { hour: Number(s.hour) || 0, followsClock: s.followsClock === true, layer: s.layer || null, indoor };
+  run.sky = {
+    hour: Number(s.hour) || 0,
+    followsClock: s.followsClock === true,
+    layer: s.layer || null,
+    indoor,
+    sunAtm: sunAtmosphereForHub(street),
+  };
   return run.sky;
 }
 
@@ -276,14 +327,18 @@ function settle(layer) {
   for (const b of run.up) run.at[b.body] = b;
   const sized = readLayer(layer);
   const shown = [];
+  const sunAtm = run.sky?.sunAtm || CLEAR_SUN_ATMOSPHERE;
   for (const name of ['sun', 'moon']) {
     const c = run.bodies[name];
     const at = run.at[name];
     c.visible = Boolean(sized && at && at.alpha > 0);
     if (!c.visible) continue;
-    c.alpha = at.alpha * c.spec.alpha;
+    c.alpha = at.alpha * c.spec.alpha * (name === 'sun' ? sunAtm.alpha : 1);
     for (const child of c.children) if (child.fitPx) fitArt(child, child.fitPx);
-    if (name === 'sun') c.face.tint = mix(0xffffff, sunWarm, at.warm * 0.85);
+    if (name === 'sun') {
+      const warmTint = mix(0xffffff, sunWarm, at.warm * 0.85);
+      c.face.tint = sunAtm.tint !== null && sunAtm.tintMix > 0 ? mix(warmTint, sunAtm.tint, sunAtm.tintMix) : warmTint;
+    }
     const px = orbInSky(at, run.skyIn, run.out[name]);
     c.x = Math.round(px.x);
     c.y = Math.round(px.y);
@@ -396,7 +451,14 @@ export const skyOrbFeature = {
     // Settings' switch: asked again on the next frame, so off hides it at once.
     onSkyOrbChange(() => { run.askedAt = -Infinity; });
     exposeQA('groddleSkyOrb', {
-      state: () => ({ reason: run.reason, sky: run.sky && { hour: run.sky.hour, followsClock: run.sky.followsClock, indoor: run.sky.indoor }, shown: run.shown, built: run.built, ownOrb: run.ownOrb.deco }),
+      state: () => ({
+        reason: run.reason,
+        sky: run.sky && { hour: run.sky.hour, followsClock: run.sky.followsClock, indoor: run.sky.indoor },
+        sunAtmosphere: run.sky?.sunAtm || CLEAR_SUN_ATMOSPHERE,
+        shown: run.shown,
+        built: run.built,
+        ownOrb: run.ownOrb.deco,
+      }),
     });
   },
 
