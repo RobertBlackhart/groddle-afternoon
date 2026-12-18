@@ -58,7 +58,7 @@ describe('#1043 the feature host: no street content ticks while a street is arri
   it('game.js: only enterStreet clears as an arrival, after the street is named and before onStreetEnter', () => {
     const game = read('public/game.js');
     assert.equal((game.match(/clearWorldEntities\(\{ arriving: true \}\)/g) || []).length, 1);
-    assert.match(game, /features\.streetClear\(engine, \{ arriving \}\);/);
+    assert.match(game, /features\.streetClear\(engine, \{ arriving(?:, inPlace: keepWindows === true)? \}\);/);
     const body = game.slice(game.indexOf('async function enterStreet('), game.indexOf('features.streetEnter(data, engine, opts);'));
     assert.ok(body.indexOf('currentStreetTsid = data.tsid;') < body.indexOf('clearWorldEntities({ arriving: true });'));
     // The street's art loads (in one Promise.all since 5c002420c5b) wait until after the clear.

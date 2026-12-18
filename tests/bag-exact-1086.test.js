@@ -165,6 +165,11 @@ describe('#1086 in the browser: at home, the empty bag goes and the full one sta
         L = P.layout();
         return { full: full.key, empty: Object.values(L.bags).filter((b) => b.cls === cls && !b.used).map((b) => b.key) };
       }, GREEN);
+      // Drain solo fresh=1 starter overflow off the Magic Rock into blue bags so new empty green bags stay empty.
+      await page.evaluate(() => {
+        const P = window.groddlePack;
+        P.grant('bag_bigger_blue', 3);
+      });
       await page.evaluate((cls) => window.groddlePack.grant(cls, 1), GREEN);
       const first = await setUp();
       const bagsNow = () => page.evaluate((cls) => Object.values(window.groddlePack.layout().bags).filter((b) => b.cls === cls).map((b) => ({ key: b.key, used: b.used })), GREEN);
