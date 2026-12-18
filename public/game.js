@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=0fcbac69';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=76538c9e';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=69c2b76c';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=2141a9d3';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=f5568675';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=9bf2e6cc';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1000,7 +1000,7 @@ import {
   planSignpostTravel,
 } from './js/travel.js?v=7fd6e363';
 import { facingScaleX, facingFromVelocity } from './js/avatar.js?v=c4da73ea';
-import { turnedSeat } from './js/sit-lie.js?v=d70fe41e';
+import { turnedSeat } from './js/sit-lie.js?v=e384ddfa';
 import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, DEMAND_SHEETS, IDLE_SHEETS, POSE_STATES, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, animForState, avatarAnimState, createIdleClock, crowdScaleX, idleSheetFor, poseSheetFor, STAND_ANIM } from './js/avatar-anims.js?v=ac225e19';
 import { followFloorY, hasFloorLineAt, landingSurface, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=141122f4';
 import { FLOOR_DEPTH_BANDS, INTERIOR, PLAT_DEPTH, floorBandOfY, isFloorBandStack, isFloorDepthBag } from './js/home-decor.js?v=aa8bda76';
@@ -1306,7 +1306,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=a760e1db';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=6c2861f1';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=7888480a';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=f4b00953';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=e4839564';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1320,7 +1320,7 @@ import { SIMPLE_GRAPHICS_OFFER_LABEL, SIMPLE_GRAPHICS_OFFER_TEXT, mountRenderPro
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=737aa80a';
 import { createKeyTrail, streetPressTakesFocus } from './js/key-trail.js?v=09255be6';
-import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=af0b2215';
+import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=4a9eaee0';
 import { renderDressingRoom } from './js/ui/dressing-room.js?v=ba20018f';
 import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=dcf2dabc';
 import * as textureUrls from './js/textures.js?v=df50f621';
@@ -1343,7 +1343,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=e06f1f04';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=b5f57a40';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -32763,6 +32763,22 @@ async function enterStreet(tsid, opts = {}) {
 }
 
 /**
+ * #1537: a follow's trip out of your home. Glitch moved a follower wherever its leader went
+ * (main.js doEndMove 'pc_follow_move'), out of a teleport too (inc_teleportation.js 404-414,
+ * 533-542), so a follow does not stop at your home's way out: the stay ends as a teleport out of it
+ * ends it (engine.enter, Ticket 57), and a trip that fails leaves you home.
+ */
+async function followOutOfHome(toTsid, meta = {}) {
+  const plan = planTravel(currentStreetTsid, toTsid, STREET_INDEX.streets);
+  if (!plan.ok) return plan;
+  closeMap();
+  closeHomePanel();
+  closeMailboxPanel();
+  const at = meta.arrive && Number.isFinite(meta.arrive.x) && Number.isFinite(meta.arrive.y) ? { spawnX: meta.arrive.x, spawnY: meta.arrive.y } : {};
+  return (await engine.enter(plan.toTsid, at)) ? plan : { ok: false, reason: 'load_failed' };
+}
+
+/**
  * Shared travel entry used by map click, T key, and signpost click.
  * Full-screen crossfade modeled on LoadingLocationView.
  * @param {string} toTsid
@@ -32783,6 +32799,8 @@ async function travelTo(toTsid, meta = {}) {
     return { ok: false, reason: 'feature_gate' };
   }
   if (homeIsInstanced()) {
+    // #1537: the leader you follow left your home (a teleport away, a walk off your street): you go too.
+    if (meta.via === 'follow') return followOutOfHome(toTsid, meta);
     toast(homeLeaveHint());
     return { ok: false, reason: 'home_instance' };
   }
@@ -33842,7 +33860,15 @@ async function openMap(hubId, { find = '', focus = '', view: pickedView = '' } =
   // MAPZOOM: zoom and pan (js/map-zoom.js); a redraw of the region on show keeps the view, another region opens at fit.
   mapZoomFor(canvas).attach(canvas.querySelector('svg'), targetHub);
 
-  canvas.querySelectorAll('.map-street.travelable').forEach((g) => {
+  // #1537: a street standing in for where you are (the way out of your home after a teleport home,
+  // a tower's lobby, a station's street) wears the You mark, but you are not on it: its menu opens as
+  // any other street's, Teleport Here included. Glitch greyed a street's menu only for the street you
+  // were really on (InteractionMenuController.as 141-143, 197-199: street.tsid == location.tsid).
+  const mapStandIn = Boolean(youSeg && !mapYouSeg);
+  setCanvasData('mapStandIn', mapStandIn ? youSeg.loadedTsid || youSeg.tsid : '');
+  const standInStreets = mapStandIn ? [...canvas.querySelectorAll('g.map-street.current')] : [];
+  for (const g of standInStreets) g.style.cursor = 'pointer';
+  [...canvas.querySelectorAll('.map-street.travelable'), ...standInStreets].forEach((g) => {
     g.addEventListener('click', (e) => {
       const tsid = g.getAttribute('data-tsid');
       const label = g.getAttribute('data-label') || tsid;
@@ -33876,6 +33902,7 @@ async function openMap(hubId, { find = '', focus = '', view: pickedView = '' } =
   });
 
   canvas.querySelectorAll('.map-street.current').forEach((g) => {
+    if (mapStandIn) return;
     g.addEventListener('click', () => toast(MAP_ALREADY_HERE));
     // RIGHTCLICK: your own street's menu, both rows greyed with why.
     g.addEventListener('contextmenu', (e) => {
