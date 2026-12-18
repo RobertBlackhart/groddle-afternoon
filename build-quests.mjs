@@ -191,7 +191,7 @@ const REQUIREMENT_OVERRIDES = {
     { id: 'r_snap_animal_qrazy', type: 'flag', name: 'snap_animal_qrazy', num: 1, desc: 'Snap 2 Chickens, 3 Piggies, and 2 Butterflies in one photo' },
   ],
   omg_bacon: [
-    { id: 'r_snap_omg_bacon', type: 'flag', name: 'snap_omg_bacon', num: 1, classId: 'npc_piggy', desc: 'Snap a Piggy, a Hog-Tied Piggy, and a Piglet in one photo' },
+    { id: 'r_snap_omg_bacon', type: 'flag', name: 'snap_omg_bacon', num: 1, classId: 'npc_piggy', desc: 'Snap a Piggy, a Hog-Tied Piggy, and a Piglet in one photo. You can carry the Hog-Tied Piggy if you are in the photo too' },
   ],
   wierd_n_wild: [
     { id: 'r_snap_fox', type: 'flag', name: 'snap_subject_npc_fox', num: 1, classId: 'npc_fox', desc: 'Take a snapshot of a Fox' },

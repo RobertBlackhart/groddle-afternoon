@@ -224,6 +224,9 @@ export function analyzeSnapSubjects({
   }
 
   // R64: hog-tied piggies cannot be dropped onto the street, so carrying one while in frame counts.
+  // The carry rule is ours: omg_bacon.js's requirements were empty and Glitch's server never looked
+  // at the photo. The quest step and the greyed Drop's tip say so (build-quests.mjs omg_bacon,
+  // animal-husbandry.js HERDKEEPING.useRelease).
   if (playerInFrame) {
     const carried = carriedHogtiedCount(inv);
     if (carried > 0) counts.hogtied_piggy += carried;

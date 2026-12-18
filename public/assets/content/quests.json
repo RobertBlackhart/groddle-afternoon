@@ -30155,7 +30155,7 @@
     "name": "snap_omg_bacon",
     "num": 1,
     "classId": "npc_piggy",
-    "desc": "Snap a Piggy, a Hog-Tied Piggy, and a Piglet in one photo"
+    "desc": "Snap a Piggy, a Hog-Tied Piggy, and a Piglet in one photo. You can carry the Hog-Tied Piggy if you are in the photo too"
    }
   ],
   "rewards": {

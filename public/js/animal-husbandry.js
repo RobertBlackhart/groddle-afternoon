@@ -918,8 +918,9 @@ export const HERDKEEPING = Object.freeze({
   escapeStepMs: 5 * MINUTE,
   releaseTooltip: 'Release the Piggy here',
   // R64: hogtied_piggy.js verbs.drop conditions are {state: null}, which hide Drop (Release lets
-  // it go). Drop shows greyed with this hint, as the Garden Gnome's does.
-  useRelease: 'Use Release to set the Piggy down.',
+  // it go). Drop shows greyed with this hint, as the Garden Gnome's does. Its second line points to
+  // OMG, Bacon!'s carry rule (js/snap-subjects.js).
+  useRelease: 'Use Release to set the Piggy down. For OMG, Bacon!, carry it and be in the photo yourself.',
 });
 
 export const PIGGY_CAPTURE_RESPONSES = Object.freeze({
