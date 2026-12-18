@@ -54,7 +54,7 @@ import {
 } from '../public/js/hall-goals.js?v=e9108a8c';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=e28a2498';
+import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=0e180ffa';
 import {
   CARD_CATALOG_FEATURE_ID,
   CARD_CATALOG_FLAG_KEY,

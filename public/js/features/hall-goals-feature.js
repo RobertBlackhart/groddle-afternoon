@@ -621,11 +621,9 @@ function syncVoteFlag(engine, board, openCount) {
   const flag = new PIXI.Container();
   flag.label = 'hall-board-vote-flag';
   flag._label = label;
-  const text = makeWorldLabel(PIXI, label, {
-    fontFamily: WORLD_FONT_FAMILY,
-    fontSize: 11,
-    fontWeight: '700',
-    fill: 0xffffff,
+  const text = makeWorldLabel(PIXI, {
+    text: label,
+    style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 11, fontWeight: '700', fill: 0xffffff, padding: 2 },
   });
   text.anchor?.set?.(0.5, 0.5);
   const padX = 9;

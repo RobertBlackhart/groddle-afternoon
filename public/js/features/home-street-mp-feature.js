@@ -412,29 +412,39 @@ function createSession(engine, client) {
     // The owner's quarter lot (ours, Austin 2026-11-27): the top row's other arm, pointing right.
     const quarter = drawQuarterArm(PIXI, box, holder, held, arms.length + 2, ownerName);
     // #1462 (SignpostView.as 251-274): visible clickable "Edit" button on the owner's signpost
-    // so adding friends for Good Neighbour is never hidden behind the narrow pole hitbox.
+    // so adding friends for Good Neighbour is never hidden behind the narrow pole hitbox. Drawn as the
+    // client's Button there (Button.as drawBackground): square, c 0x463626, a 1 px high_c 0x6b5b4c
+    // edge top and left and shad_c 0x322618 bottom and right, w 45, its label white, bold, 13.
     if (owner && PIXI.Graphics && PIXI.Text) {
-      const editW = 54;
-      const editH = 22;
+      const editW = 45;
+      const editH = 20;
       const editArm = new PIXI.Container();
       editArm.label = 'signpost-edit-button';
       editArm.x = -Math.round(editW / 2);
       editArm.y = -postH + arms.length * 28 + 38;
       const bg = new PIXI.Graphics();
-      if (typeof bg.roundRect === 'function') {
-        bg.roundRect(0, -editH / 2, editW, editH, 11)
-          .fill({ color: 0xfbf4e4, alpha: 0.96 })
-          .stroke({ color: 0x5c4329, width: 2 });
-      }
-      const txt = makeWorldLabel(PIXI, 'Edit', {
-        fontFamily: WORLD_FONT_FAMILY,
-        fontSize: 12,
-        fontWeight: '700',
-        fill: 0x3b2918,
+      bg.label = 'signpost-edit-bg';
+      const top = -editH / 2;
+      bg.rect(0, top, editW, editH).fill({ color: 0x463626 });
+      bg.rect(0, top, editW, 1).fill({ color: 0x6b5b4c });
+      bg.rect(0, top, 1, editH).fill({ color: 0x6b5b4c });
+      bg.rect(0, top + editH - 1, editW, 1).fill({ color: 0x322618 });
+      bg.rect(editW - 1, top, 1, editH).fill({ color: 0x322618 });
+      // world-text makeWorldLabel takes one options object ({ text, style }): the old call passed the
+      // word and the style as two arguments, so the button drew with no label at all.
+      const txt = makeWorldLabel(PIXI, {
+        text: 'Edit',
+        style: {
+          fontFamily: WORLD_FONT_FAMILY,
+          fontSize: 13,
+          fontWeight: '700',
+          fill: 0xffffff,
+          padding: 2,
+        },
       });
       txt.anchor?.set?.(0.5, 0.5);
       txt.x = editW / 2;
-      txt.y = 0;
+      txt.y = 1;
       editArm.addChild(bg, txt);
       holder.addChild(editArm);
       const editKey = arms.length + (quarter ? 3 : 2);
