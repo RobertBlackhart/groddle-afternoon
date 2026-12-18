@@ -258,12 +258,14 @@ describe('community maps: a visit as the online character writes nothing back', 
     assert.equal(energyShook, energyBefore - 2, `the shake used 2 energy (${energyBefore} -> ${energyShook})`);
     assert.equal(onStreet, 1, 'the plank lay on the street');
     assert.equal(leftOnStreet, 0, 'and was picked up again');
-    // Nothing went back: no write in the page or on the wire, no socket, only the four reads.
+    // Nothing went back: no write in the page or on the wire, no socket, only reads. Since #1343 (12-15) a visit
+    // as the online character can file Reports, so the bug button may also ask whether a reply is unread (a GET).
     assert.deepEqual(freshSpy, []);
     assert.deepEqual(after.spy, []);
     assert.deepEqual(visitWire, []);
     assert.deepEqual(sockets, []);
-    assert.deepEqual([...new Set(visitSite)].sort(), [
+    const reads = [...new Set(visitSite)].filter((r) => r !== 'GET /wp-json/groddle/v1/tickets/unread');
+    assert.deepEqual(reads.sort(), [
       'GET /wp-admin/admin-ajax.php?action=rest-nonce',
       'GET /wp-json/groddle/v1/me',
       `GET /wp-json/groddle/v1/maps/drafts/${MAP_DRAFT_ID}/play`,
