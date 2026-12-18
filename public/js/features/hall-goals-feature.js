@@ -36,6 +36,7 @@ import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { mountNoteView, closeNoteView } from '../note-view.js?v=f3050ee1';
 import { SNAP_TEXT, appendSnapRichText } from '../snap-links.js?v=413ce5e8';
 import { markOff } from '../ui/why-off.js?v=98613a13';
+import { greyWaitingVerbs } from '../street-objects.js';
 import { saveStore, savedThrough } from '../save-store.js?v=a4851e66';
 import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=22ed396c';
 import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=f8244caf';
@@ -119,6 +120,13 @@ let demoBoardNotes = null; // solo ?halldemo= in-memory board notes
 let demoBoardMotions = null; // solo ?halldemo= in-memory board motions
 let activeBoardPanel = null; // currently mounted board modal hooks for live realtime refreshes
 let engineRef = null;
+/**
+ * #1549: a seed verb sent (a tend as its bar ends, a plant, a harvest) and the server's answer not in
+ * yet: { group, timer }. Its rows show greyed with the busy line until it lands (js/street-objects.js
+ * greyWaitingVerbs, as #586 a street tree's), and an open menu is drawn again then (seedMenuAgain).
+ */
+let seedWait = null;
+const SEED_WAIT_MS = 10000;
 
 function isGroupLead(engine, groupId) {
   if (demo) return true;
@@ -369,6 +377,7 @@ function attach(engine) {
     c.on('hello', () => {
       synced = new Set();
       inflight = new Map();
+      seedWaitDone(engine);
       syncAll(engine);
     }),
     c.on('msg:hall_goals', (msg) => heard(engine, msg)),
@@ -434,7 +443,53 @@ function heard(engine, msg) {
   const g = goalsFrom(msg);
   goals.set(id, g);
   if (was?.seed && g.seed && g.seed.stage > was.seed.stage) tell(engine, HALL_GOALS_TEXT.grew(g.seed.stage, groupNameOf(engine, id)));
+  if (seedWait?.group === id) seedWaitDone();
   redraw(engine);
+  menusAgain(engine);
+}
+
+/** #1549: the seed verb's wait is over (answered, refused, the connection again, or too long). */
+function seedWaitDone(engine = null) {
+  if (!seedWait) return;
+  clearTimeout(seedWait.timer);
+  seedWait = null;
+  if (engine) menusAgain(engine);
+}
+
+/** #1549: a seed verb sent for this group: its rows wait on the answer. */
+function seedWaitFor(engine, group) {
+  if (seedWait) clearTimeout(seedWait.timer);
+  const timer = setTimeout(() => {
+    if (seedWait?.timer === timer) seedWaitDone(engine);
+  }, SEED_WAIT_MS);
+  timer?.unref?.();
+  seedWait = { group, timer };
+}
+
+/**
+ * #1549 (#476/#586 for street trees): a verb menu open on the board or the seed is drawn again from
+ * the goals now (game.js refreshVerbMenu redraws only a menu on that target whose rows changed, and
+ * lights its first usable row when it stops waiting).
+ */
+function menusAgain(engine) {
+  if (!pieces || !engine?.refreshVerbMenu) return;
+  for (const p of [pieces.seed, pieces.board]) if (p?.target) engine.refreshVerbMenu(p.target);
+}
+
+/** #1549: a seed verb to the server; sent, its rows wait on the answer. */
+function seedSend(engine, group, t, body) {
+  if (!client) return;
+  if (client.send(t, body) !== false) seedWaitFor(engine, group);
+}
+
+/**
+ * #1549: the seed's rows the server decides (Plant, Water, Fertilize, Sing to, Harvest; not examine)
+ * greyed with the busy line while a seed verb waits on its answer, marked waiting so the menu lights
+ * no row and takes no choice until it lands (js/ui/verb-menu.js verbMenuWaiting).
+ */
+function seedWaiting(verbs) {
+  if (!seedWait || seedWait.group !== pieces?.group) return verbs;
+  return greyWaitingVerbs(verbs, (v) => v.id !== 'hall_seed_look') || verbs;
 }
 
 function said(engine, msg) {
@@ -458,19 +513,29 @@ function said(engine, msg) {
     else if (g) tell(engine, String(msg.text || HALL_GOALS_TEXT.members));
     last = `give:${msg.ok ? 'ok' : msg.why || 'no'}`;
   } else if (what === 'plant') {
+    // #1549: refused, no new goals follow; taken, the goals that follow end the wait (heard).
+    if (!msg.ok && seedWait?.group === group) seedWaitDone();
     tell(engine, msg.ok ? HALL_GOALS_TEXT.planted : String(msg.text || ''));
     last = `plant:${msg.ok ? 'ok' : msg.why}`;
   } else if (what === 'tend') {
     const t = SEED_TENDS[msg.verb];
+    // #1549: the server took it: this player's mark is on the copy here now, so the menu never offers
+    // that tend again before the goals that follow land (hall_goals.go tend: said, then tell).
+    const s = goals.get(group)?.seed;
+    const me = myId(engine);
+    if (msg.ok && t && s && me && !(s.tends?.[msg.verb] || []).includes(me)) s.tends = { ...s.tends, [msg.verb]: [...(s.tends?.[msg.verb] || []), me] };
+    if (seedWait?.group === group) seedWaitDone();
     tell(engine, msg.ok && t ? HALL_GOALS_TEXT.tended(t.done) : String(msg.text || ''));
     last = `tend:${msg.verb}:${msg.ok ? 'ok' : msg.why}`;
   } else if (what === 'harvest') {
+    if (!msg.ok && seedWait?.group === group) seedWaitDone();
     const kind = SEED_KINDS[msg.kind];
     if (msg.ok && kind) tell(engine, HALL_GOALS_TEXT.harvested(kind.label), 4200);
     else if (!msg.ok) tell(engine, String(msg.text || ''));
     last = `harvest:${msg.ok ? 'ok' : msg.why}`;
   }
   publish(engine);
+  if (what === 'plant' || what === 'tend' || what === 'harvest') menusAgain(engine);
 }
 
 /** A give the ledger took: the things leave the pack now, once (the receipt marks the spend applied). */
@@ -1664,18 +1729,18 @@ export const hallGoalsFeature = {
       const verbs = [{ id: 'hall_seed_look', label: 'examine', tooltip: HALL_GOALS_TEXT.seed, enabled: true, durationMs: 0 }];
       if (!s) {
         verbs.unshift({ id: 'hall_seed_plant', label: HALL_GOALS_TEXT.plant, tooltip: HALL_GOALS_TEXT.seedPlotSub, enabled: g.canPlant, reason: g.canPlant ? '' : g.garden ? HALL_GOALS_TEXT.plantedWeek : HALL_GOALS_TEXT.needGarden, durationMs: 1500 });
-        return verbs;
+        return seedWaiting(verbs);
       }
       if (s.stage >= SEED_READY) {
         verbs.unshift({ id: 'hall_seed_harvest', label: HALL_GOALS_TEXT.harvest, tooltip: HALL_GOALS_TEXT.seedSub(s.stage), enabled: true, durationMs: 2000 });
-        return verbs;
+        return seedWaiting(verbs);
       }
       const me = myId(engine);
       for (const v of SEED_TEND_IDS) {
         const did = (s.tends[v] || []).includes(me);
         verbs.unshift({ id: `hall_seed_${v}`, label: SEED_TENDS[v].label, tooltip: SEED_TENDS[v].tip, enabled: !did, reason: did ? HALL_GOALS_TEXT.tendedAlready(SEED_TENDS[v].done) : '', durationMs: 1500 });
       }
-      return verbs;
+      return seedWaiting(verbs);
     }
     return null;
   },
@@ -1690,9 +1755,9 @@ export const hallGoalsFeature = {
       if (g?.req?.def.give) openBoard(engine);
       else if (g?.req) tell(engine, HALL_GOALS_TEXT.actHow(requestAsk(g.req.def, g.req.target)));
     } else if (verbId === 'hall_seed_look') openSeedInfo(engine);
-    else if (verbId === 'hall_seed_plant') client?.send('hall_seed_plant', { group });
-    else if (verbId === 'hall_seed_harvest') client?.send('hall_seed_harvest', { group });
-    else if (/^hall_seed_(water|fertilize|sing)$/.test(verbId)) client?.send('hall_seed_tend', { group, verb: verbId.slice('hall_seed_'.length) });
+    else if (verbId === 'hall_seed_plant') seedSend(engine, group, 'hall_seed_plant', { group });
+    else if (verbId === 'hall_seed_harvest') seedSend(engine, group, 'hall_seed_harvest', { group });
+    else if (/^hall_seed_(water|fertilize|sing)$/.test(verbId)) seedSend(engine, group, 'hall_seed_tend', { group, verb: verbId.slice('hall_seed_'.length) });
     else return false;
     return true;
   },
@@ -1734,6 +1799,7 @@ export const hallGoalsFeature = {
     flush(now);
   },
   _reset() {
+    seedWaitDone();
     for (const off of offs) off?.();
     offs = [];
     goals = new Map();
