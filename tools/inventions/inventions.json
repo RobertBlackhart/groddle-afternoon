@@ -1747,6 +1747,26 @@
    "rows": []
   },
   {
+   "id": "upkeep-cleanups",
+   "title": "Daily cleanups: once every street is built, a featured cleanup project each morning (a random street Sunday to Friday, a tower alternating between the two apartments on Saturday), drawn dirty with Tiny Speck's own litter and grime decos and sized to the tower project",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/upkeep.js"
+    },
+    {
+     "file": "public/js/features/upkeep-feature.js"
+    },
+    {
+     "file": "tools/build-realtime-projects.mjs"
+    }
+   ],
+   "why": "Glitch had no upkeep projects: its street projects ended when a street was built. With every street open, players need a shared project to gather round each day.",
+   "ruling": "Austin 2026-12-17: the pace (Saturday tower, Sunday to Friday one street, featured for everyone, none started while one is open, scaled to the tower project), existing graphics only, \"merge it\"",
+   "rows": []
+  },
+  {
    "id": "featured-project",
    "title": "One featured street project at a time, with a star on its bubble",
    "kind": "UI",

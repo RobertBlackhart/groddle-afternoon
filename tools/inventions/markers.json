@@ -3003,6 +3003,10 @@
     "glitch-had-none: * in the game said so. Glitch never listed a card's badge gates anywhere; the lines": "upgrade-card-badge-locks",
     "ours: a card's badge gates anywhere; the lines are ours.": "upgrade-card-badge-locks"
   },
+  "public/js/upkeep.js": {
+    "glitch-had-none: Cleanups (lane upkeep, Austin 2026-12-17; ours: Glitch had no upkeep projects). Once every street was built,": "upkeep-cleanups",
+    "ours: * Cleanups (lane upkeep, Austin 2026-12-17; ours: Glitch had no upkeep projects). Once every": "upkeep-cleanups"
+  },
   "public/js/ur-calendar.js": {
     "invented: * #1457 (ours, inventions ur-calendar-dates): the tab also turns a real": "ur-calendar-dates",
     "invented: * Zilloween runs only in October (inventions": "real-world-calendar",
@@ -3222,6 +3226,7 @@
   "tools/build-realtime-projects.mjs": {
     "ours: * Tower restorations (lane apttower, ours): each apartment tower's restoration": "apt-tower-restore",
     "ours: // Lane apttower (ours): the apartment towers' restorations": "apt-tower-restore",
+    "ours: // Lane upkeep (ours, js/upkeep.js): the cleanups, every one in the": "upkeep-cleanups",
     "ours: hall's upgrades (js/group-hall-upgrades.js, ours: kind 'hallup'), offered on the hall's own": "group-hall-upgrades"
   },
   "tools/build-realtime-quoins.mjs": {
