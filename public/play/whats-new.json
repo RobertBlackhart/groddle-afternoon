@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.114.0",
+      "date": "2026-12-18",
+      "lines": [
+        "Featured cleanup projects now run most days across Ur alongside tower restorations, with rewards.",
+        "Community Machine Rooms now share fuel, active jobs, and status live with everyone in the room.",
+        "Snap albums now hold 120 snaps with a Hide location option, and storage containers have live item search.",
+        "Shrines show remaining favor needed, ceiling lamps work from the floor, and Glitchmas trees fit yards.",
+        "Crabs play subtle Musicblock headphone bleed, Artifacts are playable, and IMs add safety reporting."
+      ]
+    },
+    {
       "version": "v0.113.0",
       "date": "2026-12-17",
       "lines": [
@@ -202,17 +213,6 @@
         "Buy as many House Radios as you like and try Play where I am. Paradise courses can be left at any time.",
         "Stafli Joli and Sliding Skimmers are slippery with ice. Rewards and sales arrive safely after a reload.",
         "Smoother on slower computers, a Lite graphics option, and 1,363 streets now carry on past their end."
-      ]
-    },
-    {
-      "version": "v0.96.0",
-      "date": "2026-12-06",
-      "lines": [
-        "Light the Glitchmas Tree in Groddle Forest Junction from December 12: raise it, trim it, string its 66 lights.",
-        "Everyone who helps gets a felt Glitchmas Tree for home; helpers of the lit tree get the Tree Lighter badge.",
-        "A vendor's Max buys only what fits in your pack, at most 999, and Buy says how many slots it fills.",
-        "A hidden apartment name hides the way there too, and a Quarter block no longer shows your own lot For Sale.",
-        "1,330 streets carry on past their right end, shrines sit on flat ground and rocks no longer pile up."
       ]
     }
   ]

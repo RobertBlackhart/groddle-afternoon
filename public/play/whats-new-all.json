@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.114.0",
+      "date": "2026-12-18",
+      "lines": [
+        "Featured cleanup projects now run most days across Ur alongside tower restorations, with rewards.",
+        "Community Machine Rooms now share fuel, active jobs, and status live with everyone in the room.",
+        "Snap albums now hold 120 snaps with a Hide location option, and storage containers have live item search.",
+        "Shrines show remaining favor needed, ceiling lamps work from the floor, and Glitchmas trees fit yards.",
+        "Crabs play subtle Musicblock headphone bleed, Artifacts are playable, and IMs add safety reporting."
+      ]
+    },
+    {
       "version": "v0.113.0",
       "date": "2026-12-17",
       "lines": [
