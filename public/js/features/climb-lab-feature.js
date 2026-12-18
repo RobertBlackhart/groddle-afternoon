@@ -1004,6 +1004,9 @@ function ropeUpNow(engine, { fromVerb = false } = {}) {
     publish(engine);
     return true;
   }
+  // In the air (a jump, or a fall with no rope): rope up right there (Austin 2026-12-18, "If I jump and
+  // rope up in mid air, I should start from that position").
+  if (airborne(engine)) return ropeUpInAir(engine, { fromVerb });
   // #1390: never clear anchors while on the wall/rope; safely detach back to the wall base first.
   const wasClimbing = c.mode !== 'off';
   if (wasClimbing) stepOff(engine, 'bottom');
@@ -1017,6 +1020,48 @@ function ropeUpNow(engine, { fromVerb = false } = {}) {
   } else {
     engine.toast?.(wasClimbing ? 'Returned to the base and roped up.' : 'Roped up.', 1800);
   }
+  syncWallSprite(engine);
+  publish(engine);
+  return true;
+}
+
+/** Off the rock and off any floor: a jump from the ground or a ledge, or a fall with no rope. */
+function airborne(engine) {
+  const c = st.c;
+  const player = engine.player;
+  if (!c || !player) return false;
+  return c.mode === 'fall' || (c.mode === 'off' && player.onGround === false);
+}
+
+/** In the air this close to the rock (px) a rope-up puts you on it; out to AIR_ROPE the rope catches you. */
+const AIR_GRAB = 40;
+const AIR_ROPE = 260;
+
+/**
+ * Rope up in the air, at once: right beside the rock you are on it where you are (a pitch's anchor
+ * above); further out (to AIR_ROPE) the rope takes an anchor just above the nearest rock and catches you,
+ * and the swing brings you onto it; further still you are tied in and land as you would have.
+ */
+function ropeUpInAir(engine, { fromVerb = false } = {}) {
+  const c = st.c;
+  const t = tune();
+  const player = engine.player;
+  st.run = null;
+  c.ropedUp = true;
+  c.anchors = [];
+  st.anchorsDrawn = -1;
+  const hit = closestOnProfile(st.profile, player.x, player.y - 4);
+  if (hit && hit.dist <= AIR_GRAB) {
+    getOn(engine, hit.s, { force: true });
+  } else if (hit && hit.dist <= AIR_ROPE) {
+    c.anchors = [Math.min(st.profile.length, hit.s + 60)];
+    const vx = c.mode === 'fall' ? c.vx : player.vx || 0;
+    const vy = c.mode === 'fall' ? c.vy : player.vy || 0;
+    emit(engine, startFall(c, st.profile, t, { x: player.x, y: player.y, vx, vy }));
+    syncPlayer(engine, 0);
+  }
+  engine.toast?.(fromVerb ? 'Roped up in mid-air.' : 'Roped up.', 1600);
+  emit(engine, [{ type: 'ropedup', air: true }]);
   syncWallSprite(engine);
   publish(engine);
   return true;
@@ -1818,7 +1863,9 @@ export const climbLabFeature = {
     if (c.mode === 'off') {
       if (t.roped && !c.ropedUp) {
         const has = hasGear(engine);
-        out.push({ id: 'ropeup', label: 'Rope up', sort: 10, enabled: has, tooltip: has ? `Tie in and fix the first anchor (${(t.setupMs / 1000).toFixed(1)} s)` : 'You need a Climbing Rope (the lab panel gives gear)', durationMs: t.setupMs });
+        // In the air it is at once (no time to stand and tie in): ropeUpInAir.
+        const air = airborne(engine);
+        out.push({ id: 'ropeup', label: 'Rope up', sort: 10, enabled: has, tooltip: has ? (air ? 'Tie in right here, in mid-air' : `Tie in and fix the first anchor (${(t.setupMs / 1000).toFixed(1)} s)`) : 'You need a Climbing Rope (the lab panel gives gear)', durationMs: air ? 0 : t.setupMs });
       }
       if (t.roped && c.ropedUp) out.push({ id: 'untie', label: 'Untie', sort: 30, enabled: true, tooltip: 'Take the rope off', durationMs: 0 });
       out.push({ id: 'climb', label: 'Climb', sort: 20, enabled: ready(engine), tooltip: t.roped ? (c.ropedUp ? 'Hold Up or W on the wall to climb and auto-clip anchors' : 'Rope up first') : 'Free climb: no rope, no setup', durationMs: 0 });
@@ -1826,6 +1873,10 @@ export const climbLabFeature = {
       // #1485: already on the wall/rope: omit Climb so players do not click it instead of holding Up/W.
       if (c.mode === 'wall' && onRope(c, t)) {
         out.push({ id: 'rappel', label: 'Rappel', sort: 20, enabled: true, tooltip: 'Drop onto your rope to swing or lower down', durationMs: 0 });
+      }
+      if (c.mode === 'fall' && t.roped && !c.ropedUp) {
+        const has = hasGear(engine);
+        out.push({ id: 'ropeup', label: 'Rope up', sort: 10, enabled: has, tooltip: has ? 'Tie in right here, in mid-air' : 'You need a Climbing Rope (the lab panel gives gear)', durationMs: 0 });
       }
       if (t.roped && c.ropedUp) {
         out.push({ id: 'untie', label: 'Untie', sort: 30, enabled: true, tooltip: 'Untie and return to the base', durationMs: 0 });
