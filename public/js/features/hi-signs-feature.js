@@ -124,7 +124,7 @@ import {
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { dailyLimitRowsFor, mountDailyLimits } from '../daily-limits.js?v=257665b5';
 import { gameNow } from '../game-day.js?v=81cf01a3';
-import { UR_CALENDAR_TEXT, urDateLine } from '../ur-calendar.js?v=4488d545';
+import { UR_CALENDAR_TEXT, urDateLine } from '../ur-calendar.js?v=e847540a';
 
 /** An art URL with its content key (js/data-urls.js groddleDataUrl); as it is in Node and on a page without the map. */
 const keyedArt = (url) => (typeof globalThis.groddleDataUrl === 'function' ? globalThis.groddleDataUrl(url) : url);

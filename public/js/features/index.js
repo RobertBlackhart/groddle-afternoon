@@ -94,7 +94,7 @@ import { butlerFeature } from './butler-feature.js?v=1e163ae8'; FEATURES.push(bu
 import { mailCourierFeature } from './mail-courier-feature.js?v=02cf8157'; FEATURES.push(mailCourierFeature);
 import { pouchFeature } from './elemental-pouch-feature.js?v=d6d01104'; FEATURES.push(pouchFeature);
 import { bagsFeature } from './bags-feature.js?v=02eb3238'; FEATURES.push(bagsFeature);
-import { hiSignsFeature } from './hi-signs-feature.js?v=05f21b62'; FEATURES.push(hiSignsFeature);
+import { hiSignsFeature } from './hi-signs-feature.js?v=49555ad5'; FEATURES.push(hiSignsFeature);
 import { gwendolynRoom23Feature } from './gwendolyn-room-23-feature.js?v=f4e1c7fd'; FEATURES.push(gwendolynRoom23Feature);
 import { cubimalRaceFeature } from './cubimal-race-feature.js?v=3c5836e1'; FEATURES.push(cubimalRaceFeature);
 import { symphoniousMaximusFeature } from './symphonious-maximus-feature.js?v=65099cbe'; FEATURES.push(symphoniousMaximusFeature);
@@ -141,7 +141,7 @@ import { machineRoomsFeature } from './machine-rooms-feature.js?v=5772317b'; FEA
 import { gardenGuanoFeature } from './garden-guano-feature.js?v=17ebe2b9'; FEATURES.push(gardenGuanoFeature);
 import { worldDropFeature } from './world-drop-feature.js?v=7787865c'; FEATURES.push(worldDropFeature);
 import { gardenNoticesFeature } from './garden-notices-feature.js?v=8a597f81'; FEATURES.push(gardenNoticesFeature);
-import { soloFeatsFeature } from './solo-feats-feature.js?v=4a02232f'; FEATURES.push(soloFeatsFeature);
+import { soloFeatsFeature } from './solo-feats-feature.js?v=9825a8e9'; FEATURES.push(soloFeatsFeature);
 import { slashCommandsFeature } from './slash-commands-feature.js?v=a521f618'; FEATURES.push(slashCommandsFeature);
 import { hellTicketsFeature } from './hell-tickets-feature.js?v=f3b4b863'; FEATURES.push(hellTicketsFeature);
 // Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka Surazu, an Earthshaker in Mada Tamaha.
@@ -293,7 +293,7 @@ import { glitchmasTreeFeature } from './glitchmas-tree-feature.js?v=3baf75b0'; F
 import { glitchmasKeepsakeFeature } from './glitchmas-keepsake-feature.js?v=f85dc3d2'; FEATURES.push(glitchmasKeepsakeFeature);
 // #1173 (ours): Light the fire / Put out the fire on a Fireplace in your own home (js/home-fireplace.js).
 import { fireplaceFeature } from './fireplace-feature.js?v=d1c5aed7'; FEATURES.push(fireplaceFeature);
-import { calendarFeature } from './calendar-feature.js?v=7b24bb63'; FEATURES.push(calendarFeature);
+import { calendarFeature } from './calendar-feature.js?v=53112e1e'; FEATURES.push(calendarFeature);
 // G1195 Happy New Ur: the countdown at the Groddle midnights of December 31, the show and the party street.
 import { newUrFeature } from './new-ur-feature.js?v=d3987aaf'; FEATURES.push(newUrFeature);
 import { newUrPartyFeature } from './new-ur-party-feature.js?v=612c8b72'; FEATURES.push(newUrPartyFeature);

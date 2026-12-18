@@ -28,7 +28,7 @@ import {
 import { UNNAMED_PLAYER, playerNameOr } from '../public/js/player-names.js?v=f9b78094';
 import { listPlayerTarget } from '../public/js/ui/player-menu.js?v=330ed695';
 import { BUDDY_TEXT, normalizeList } from '../public/js/buddies.js?v=cb26ad03';
-import { youLine } from '../public/js/feats-mp.js?v=af539f2d';
+import { youLine } from '../public/js/feats-mp.js?v=81d3617b';
 import { fillName } from '../public/js/foxes.js?v=74713e5c';
 import { APPEARANCE_PRESETS, BODY_STYLES } from '../public/js/character-builder.js?v=8739edda';
 import { boardsData } from '../tools/build-realtime-boards.mjs';
