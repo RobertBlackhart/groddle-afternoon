@@ -39,10 +39,10 @@ import { TOWERS, towerFloorDoorSpots } from '../public/js/tower-floors.js?v=8126
 import { doorPlateDigits, DOOR_PLATES } from '../public/js/door-plate-art.js?v=65132bed';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
 import { polCardTitle } from '../public/js/screen-fx.js?v=34a77a78';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=96763ec7';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=2f841fa1';
 import { towerLoadingMusic } from '../public/js/features/tower-floors-feature.js?v=16a7dad9';
 import { Display, fakePixi } from './fake-scene.js';
-import { signpostArmRows } from '../public/js/world-context-menu.js?v=af0b2215';
+import { signpostArmRows } from '../public/js/world-context-menu.js?v=4a9eaee0';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

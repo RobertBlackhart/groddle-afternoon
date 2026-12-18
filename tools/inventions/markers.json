@@ -840,6 +840,7 @@
     "invented: * #1024 (ours, Austin 2026-12-05; inventions friend-apartment-door): the apartment the owner": "friend-apartment-door",
     "invented: street's quarter arm (ours, Austin 2026-11-27; inventions home-quarter-arm): when": "home-quarter-arm",
     "ours: * #1024 (ours, Austin 2026-12-05; inventions": "friend-apartment-door",
+    "ours: * #1532 (ours): the Edit button's pencil at rest, cut into the": "signpost-edit-quiet",
     "ours: * Ours (Austin 2026-11-27): when the owner holds a lot": "home-quarter-arm",
     "ours: * Ours (Austin 2026-12-05): my floor under construction": "tower-floor-cancel",
     "ours: * The home street's quarter arm (ours, Austin 2026-11-27; inventions": "home-quarter-arm",
@@ -855,6 +856,7 @@
     "glitch-had-none: * Glitch had no way back (tower.js tower_start_expand has no": "tower-floor-cancel",
     "invented: (Austin 2026-12-05, js/roof-hatch.js; ours, inventions roof-hatch): the small roof hatch in": "roof-hatch",
     "invented: * nobody could drop), so this is ours (inventions tower-floor-cancel). Starting takes nothing,": "tower-floor-cancel",
+    "ours: * #1544 (ours): the elevator's floors open beside the column": "tower-elevator-panel-beside",
     "ours: * nobody could drop), so this is ours (inventions tower-floor-cancel). Starting takes": "tower-floor-cancel",
     "ours: / #1009 (Austin 2026-12-05, js/roof-hatch.js; ours, inventions roof-hatch): the small roof hatch in": "roof-hatch",
     "ours: /** Ours (Austin 2026-12-05): the owner's Cancel on a": "tower-floor-cancel",
@@ -2507,9 +2509,11 @@
     "ours: * Ours: Glitch ran in Flash and had nothing like": "simple-graphics"
   },
   "public/js/sit-lie.js": {
+    "glitch-had-none: * #1542 (ours: Glitch had no seats; its own avatar drew over every other,": "sit-lie-nap-on-furniture",
     "glitch-had-none: lying down and napping on home furniture (ours: Glitch had no sit or lie pose;": "sit-lie-nap-on-furniture",
     "invented: * Energy back from a rest at home (ours, an invention: Austin approved 2026-12-10). Napping on a": "nap-mood",
     "invented: * The nap's mood (ours, an invention: Austin picked \"a little mood back\"): +NAP_MOOD": "nap-mood",
+    "ours: * #1542 (ours: Glitch had no seats; its own avatar drew over": "sit-lie-nap-on-furniture",
     "ours: * Energy back from a rest at home (ours, an invention: Austin approved 2026-12-10).": "nap-mood",
     "ours: * Sit while sitting turns round (ours, Austin 2026-12-11, lane sitflip): on any seat": "sit-turns-round",
     "ours: * Sitting on the ground (ours, Austin 2026-12-10): anywhere a Glitch stands on": "sit-lie-nap-on-furniture",

@@ -18,7 +18,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { doorTooltip } from '../public/js/doors.js?v=c68aff30';
 import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS } from '../public/js/puzzle-triggers.js?v=7a6034de';
-import { oneClickChoice } from '../public/js/world-context-menu.js?v=af0b2215';
+import { oneClickChoice } from '../public/js/world-context-menu.js?v=4a9eaee0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const rawPuzzles = JSON.parse(readFileSync(join(root, 'public/assets/content/puzzle-triggers.json'), 'utf8'));

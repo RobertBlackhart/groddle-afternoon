@@ -51,7 +51,7 @@ import {
 } from '../public/js/furniture-upgrades.js?v=db7c8776';
 import { takesNoSlot } from '../public/js/pack-slots.js?v=47306c63';
 import { FRIDGE_FOOD_CLASSES } from '../public/js/pack-slots-data.js?v=378c801d';
-import { OWN_ONE_CLICK } from '../public/js/world-context-menu.js?v=af0b2215';
+import { OWN_ONE_CLICK } from '../public/js/world-context-menu.js?v=4a9eaee0';
 import { HIRES_ICONS } from '../public/js/icon-hires.js?v=39ba74be';
 
 const ROOT = join(import.meta.dirname, '..');

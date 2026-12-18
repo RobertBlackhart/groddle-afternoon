@@ -15986,6 +15986,38 @@
      "how": "Comes with your home: Decorate's Furniture tray always has one ready to hang on a wall, as many as you like."
     }
    ]
+  },
+  {
+   "id": "signpost-edit-quiet",
+   "title": "The home street signpost's Edit button rests as a dark pencil cut into the post and shows its full button only on hover (#1532)",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/home-street-mp-feature.js",
+     "symbol": "signpostEditButton, syncEditHover"
+    }
+   ],
+   "why": "Glitch's signposts had no Edit arm (its home street's neighbour arms were set elsewhere). Ours: the owner's Edit button on the post, at rest only a pencil in the post's own dark rim colour so it doesn't pull the eye, the full dark square with a white pencil while hovered. Phones, with no hover, see the quiet pencil.",
+   "noCompare": "An addition to our own signpost Edit button; Glitch had no such button to set beside it.",
+   "rows": [],
+   "ruling": "Austin 2026-12-18 (chat): start the bug fixes from the Dec 18 evening check, product calls to the Explainer; this one is a player's report (#1532 / #1544) fixed in place."
+  },
+  {
+   "id": "tower-elevator-panel-beside",
+   "title": "The Tower elevator's floors open beside the column you clicked, level with its door (#1544)",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/home-tower-feature.js",
+     "symbol": "besideColumn, placeNearColumn"
+    }
+   ],
+   "why": "Glitch opened its elevator's floor chooser (LocationSelectorDialog) in the middle of the screen. Ours opens it beside the elevator column, kept inside the view, so the click and the next choice are in one place. The one click itself is Glitch's (TSFrontController.as 3586-3592).",
+   "noCompare": "A placement choice for a dialog; there is no picture to compare.",
+   "rows": [],
+   "ruling": "Austin 2026-12-18 (chat): start the bug fixes from the Dec 18 evening check, product calls to the Explainer; this one is a player's report (#1532 / #1544) fixed in place."
   }
  ]
 }
