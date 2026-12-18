@@ -345,6 +345,8 @@ import {
   useLayout,
 } from '../home-steward.js?v=749420cf';
 import { drawArrangeGrid, drawArrangeGuides, nudgePad, isTouchUi } from '../home-arrange-ui.js?v=8d82e666';
+// #1538 (ours): Icons and Garden Gnomes arrange with Nudgery II and III as pieces do.
+import { THINGS_TEXT, dropThingsBy, fitThingsDelta, lineUpThings, slideThings, spaceThingsEvenly, thingGuideBox, thingsInBox } from '../home-things-arrange.js?v=00fbbeef';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
 import { SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, fitLayout, frameFit, frameOrientation, framedSnapId, refreshFramedHolder, snapFrameGeometry } from '../snap-frame.js?v=c0ad0a82';
@@ -7555,6 +7557,7 @@ function setMode(engine, next) {
   if (next && !scene) return;
   // Nudgery III: a group mid-drag goes back; the picked pieces are let go.
   if (groupDrag) endGroupDrag(engine, true);
+  if (thingGroupDrag) endThingGroupDrag(engine, true);
   clearPicked();
   pickBox = null;
   layoutsOpen = false;
@@ -9715,7 +9718,10 @@ function nudgeSelected(engine, dir, fast = false) {
   const dist = nudgeDistance(fast, arrangePrefs);
   let res = { ok: false, reason: 'none' };
   const group = pickedNow();
-  if (group.length) {
+  if (mode === 'decorate' && selected?.kind === 'thing') {
+    // #1538: a thing (or the picked things) nudges along the line it stands on.
+    res = nudgeThings(engine, dir, dist);
+  } else if (group.length) {
     // Nudgery III: the picked pieces nudge together (up and down only when all hang on the wall).
     const start = captureArrange(engine, 'furniture');
     res = moveGroup(decor, group, dir[0] * dist, dir[1] * dist, { doorClass: DOOR_CLASS });
@@ -9781,6 +9787,9 @@ let pickedScope = null;
 let pickBox = null;
 let groupDrag = null;
 let stewardLast = '';
+/** #1538: the picked things (Icons, Garden Gnomes: thingKey), the first picked first, and a group of them being dragged. */
+let pickedThings = [];
+let thingGroupDrag = null;
 
 function steward(engine) {
   return hasSteward(engine?.learnedSkills);
@@ -9808,7 +9817,190 @@ function setPicked(engine, ids, focus = null) {
 
 function clearPicked() {
   picked = [];
+  pickedThings = [];
   pickedScope = null;
+}
+
+// --- #1538 (ours, report #1538): the things set down in your room (an Icon, a Garden Gnome) arrange as
+// pieces do. With Nudgery II a selected thing nudges left and right (it stands on what is under it) and
+// snaps to the grid and guides as it is dragged; with Nudgery III, Shift-click or a box picks several,
+// and they move, space out and line up together. js/home-things-arrange.js holds the rules.
+
+/** A placed thing as the arranging rules take it (world px). */
+function thingSpec(t) {
+  const b = t.box();
+  return { key: thingKey(t), x: Number(t.row.x), y: Number(t.row.y), on: t.row.on ?? null, w: Number(b?.w) || 0 };
+}
+
+/** Set each moved thing where the rules put it; `engine` null only redraws it (a drag in progress, a nudge run saved later). */
+function applyThingMoves(engine, moves, eng = engine) {
+  for (const m of moves || []) {
+    const t = findThing(engine, m.key);
+    if (!t) continue;
+    t.row.x = m.x;
+    t.row.y = m.y;
+    if (m.on != null) t.row.on = m.on;
+    else delete t.row.on;
+    t.moved(eng);
+  }
+}
+
+/** The picked things as they stand now: two or more still here, with the selected one among them; else []. */
+function pickedThingsNow(engine) {
+  if (mode !== 'decorate' || selected?.kind !== 'thing' || pickedScope !== decor || !decor) return [];
+  const keys = pickedThings.filter((k) => findThing(engine, k));
+  return keys.length >= 2 && keys.includes(selected.id) ? keys : [];
+}
+
+function setPickedThings(engine, keys, focus = null) {
+  picked = [];
+  pickedThings = [...new Set(keys)];
+  pickedScope = decor;
+  const at = focus != null && pickedThings.includes(focus) ? focus : pickedThings[pickedThings.length - 1];
+  selected = at != null ? { kind: 'thing', id: at } : null;
+  stewardLast = `picked:${pickedThings.length}`;
+  drawStackSelection(engine);
+  renderFurniture(engine);
+  renderBar(engine);
+  syncFloating(engine, true);
+  publish(engine);
+}
+
+/** Shift-click on a thing: it joins the picked things, or leaves them (Nudgery III). */
+function toggleThingPicked(engine, key) {
+  const now = pickedThingsNow(engine);
+  const base = now.length ? now : selected?.kind === 'thing' && findThing(engine, selected.id) ? [selected.id] : [];
+  const next = togglePick(base, key);
+  setPickedThings(engine, next, next.includes(key) ? key : null);
+}
+
+/** The things to move for a nudge or the arranging buttons: the picked ones, else the selected one. */
+function thingsToArrange(engine) {
+  const group = pickedThingsNow(engine);
+  const keys = group.length ? group : mode === 'decorate' && selected?.kind === 'thing' ? [selected.id] : [];
+  return keys.map((k) => findThing(engine, k)).filter(Boolean);
+}
+
+/** Nudge the selected thing (or the picked things) along: one undo entry per run, saved when it stops. */
+function nudgeThings(engine, dir, dist) {
+  const list = thingsToArrange(engine);
+  if (!list.length) return { ok: false, reason: 'none' };
+  if (dir[1]) return { ok: false, reason: 'axis', msg: THINGS_TEXT.axis };
+  const start = captureArrange(engine, 'furniture');
+  const res = fitThingsDelta(list.map(thingSpec), dir[0] * dist, (x, y) => restSpotAt(x, y));
+  if (!res.ok || !res.moves.length) return res.ok ? { ok: false, reason: 'edge', msg: THINGS_TEXT.edge } : res;
+  applyThingMoves(engine, res.moves, null);
+  commitArrange(engine, start, { key: `nudge:t:${list.map(thingKey).join('.')}` });
+  drawStackSelection(engine);
+  saveAfterNudge(engine);
+  return res;
+}
+
+/** Line up or Space evenly on the picked things: one undo entry, saved. */
+function arrangeThings(engine, how) {
+  const keys = pickedThingsNow(engine);
+  if (!steward(engine) || keys.length < 2) return { ok: false, reason: 'none' };
+  const specs = keys.map((k) => thingSpec(findThing(engine, k)));
+  const restAt = (x, y) => restSpotAt(x, y);
+  const start = captureArrange(engine, 'furniture');
+  const res = how === 'line' ? lineUpThings(specs, keys[0], restAt) : spaceThingsEvenly(specs, restAt);
+  if (res.ok) {
+    applyThingMoves(engine, res.moves);
+    commitArrange(engine, start);
+  }
+  return res;
+}
+
+/**
+ * Where a dragged thing goes with the grid and guides (Nudgery II, not with Alt): `p` the room point
+ * it is let go over. Its centre takes the grid's nearest line and the guides of the room's other
+ * things and pieces (left, centre, right). Returns { p, lines } (room px).
+ */
+function arrangeThingPoint(engine, t, p) {
+  const out = { p, lines: [] };
+  if (!t || !p || mode !== 'decorate' || freeHand || !fineTouch(engine) || !decor) return out;
+  const step = gridStep(arrangePrefs);
+  let x = step ? snapToGrid(p.x, step, placementRoom(decor).start) : p.x;
+  if (arrangePrefs.guides) {
+    const b = t.box();
+    const x0 = roomX0();
+    const y0 = roomY0();
+    const boxAt = (spot) => (spot ? thingGuideBox({ x: spot.x + x0 - b.w / 2, y: spot.y - b.h, w: b.w, h: b.h }, x0, y0) : null);
+    const others = [
+      ...placedThings(engine).filter((o) => thingKey(o) !== thingKey(t)).map((o) => thingGuideBox(o.box(), x0, y0)),
+      ...(decor.placed || []).filter((r) => !isYardPiece(r)).map((r) => pieceBox(r)),
+    ];
+    const first = boxAt(stackSpotAt({ x, y: p.y }));
+    const g = first ? alignGuide(first, others) : null;
+    if (g?.lines.length) x += g.dx;
+    const landed = g?.lines.length ? boxAt(stackSpotAt({ x, y: p.y })) : null;
+    out.lines = landed ? alignGuide(landed, others, { snap: 0.5 }).lines : [];
+  }
+  out.p = { x, y: p.y };
+  return out;
+}
+
+/** The picked things follow a drag (world px from where it began), each resting where it is let go. */
+function moveThingGroupDrag(engine, to) {
+  const g = thingGroupDrag;
+  if (!g) return;
+  applyThingMoves(engine, g.base, null);
+  let dx = to.x - g.from.x;
+  let dy = to.y - g.from.y;
+  const step = fineTouch(engine) && !freeHand ? gridStep(arrangePrefs) : 0;
+  if (step) dx = Math.round(dx / step) * step;
+  const res = dropThingsBy(g.base, dx, dy, (x, y) => restSpotAt(x, y));
+  if (res.ok) applyThingMoves(engine, res.moves, null);
+  g.moves = res.ok ? res.moves : [];
+  drawStackSelection(engine);
+}
+
+/** The picked things let go: one undo entry, saved (or, cancelled, back where they were). */
+function endThingGroupDrag(engine, cancelled = false) {
+  const g = thingGroupDrag;
+  thingGroupDrag = null;
+  if (!g) return;
+  const moved = g.moves.some((m) => { const b = g.base.find((x) => x.key === m.key); return b && (b.x !== m.x || b.y !== m.y || (b.on ?? null) !== (m.on ?? null)); });
+  if (cancelled || !moved) {
+    applyThingMoves(engine, g.base, null);
+    stewardLast = 'group:none';
+  } else {
+    applyThingMoves(engine, g.moves);
+    commitArrange(engine, g.start);
+    stewardLast = `group:things:${g.moves.length}`;
+  }
+  drawStackSelection(engine);
+  renderBar(engine);
+  syncFloating(engine, true);
+  publish(engine);
+}
+
+/** A selected thing's floating actions: its name, Pick up, and (Nudgery II, on touch) the nudge pad. */
+function thingPop(engine) {
+  if (selected?.kind !== 'thing' || placing) return null;
+  const t = findThing(engine, selected.id);
+  if (!t) return null;
+  const group = pickedThingsNow(engine);
+  if (group.length) return thingGroupPop(engine, group);
+  const actions = t.pickUp ? [{ label: 'Pick up', attrs: { 'data-home-thing': 'pickup' }, onClick: () => { selected = null; t.pickUp(engine); drawStackSelection(engine); syncFloating(engine, true); publish(engine); } }] : [];
+  return { key: `t:${selected.id}`, title: t.label, sub: fineTouch(engine) ? '' : FINE_TOUCH_TEACHES, actions, extra: arrangePopParts(engine, { vertical: false }) };
+}
+
+/** The picked things' floating actions: Line up and Space evenly (and the nudge pad on touch). */
+function thingGroupPop(engine, keys) {
+  const actions = [
+    { label: STEWARD_TOOLS_TEXT.lineUp, title: STEWARD_TOOLS_TEXT.lineUpTip, attrs: { 'data-home-steward': 'line' }, onClick: () => arrangeGroup(engine, 'line') },
+    { label: STEWARD_TOOLS_TEXT.spaceEvenly, title: STEWARD_TOOLS_TEXT.spaceTip, disabled: keys.length < 3, attrs: { 'data-home-steward': 'space' }, onClick: () => arrangeGroup(engine, 'space') },
+  ];
+  const extra = [];
+  if (typeof document !== 'undefined' && isTouchUi(document)) {
+    extra.push(nudgePad(document, {
+      vertical: false,
+      labels: { pad: ARRANGE_TEXT.nudgePad, left: ARRANGE_TEXT.nudgeLeft, right: ARRANGE_TEXT.nudgeRight, up: ARRANGE_TEXT.nudgeUp, down: ARRANGE_TEXT.nudgeDown },
+      onNudge: (dir, fast) => nudgeSelected(engine, dir, fast).ok,
+    }));
+  }
+  return { key: `tg:${keys.join('.')}`, title: STEWARD_TOOLS_TEXT.picked(keys.length), sub: '', actions, extra };
 }
 
 /** Shift-click: a piece joins the picked group, or leaves it (Nudgery III). */
@@ -9843,6 +10035,15 @@ function endPickBox(engine) {
   pickBox = null;
   drawPickBox(engine);
   if (!box) return;
+  // #1538: a box round two or more things (Icons, Gnomes) picks those, in front of the pieces behind them.
+  const x0 = roomX0();
+  const y0 = roomY0();
+  const keys = thingsInBox(placedThings(engine).map((t) => ({ key: thingKey(t), box: t.box() })), { x: box.from.x + x0, y: box.from.y + y0 }, { x: box.to.x + x0, y: box.to.y + y0 });
+  if (keys.length >= 2) {
+    const order = placedThings(engine).map((t) => ({ key: thingKey(t), x: t.row.x })).filter((t) => keys.includes(t.key)).sort((a, b) => a.x - b.x).map((t) => t.key);
+    setPickedThings(engine, order, order[0]);
+    return;
+  }
   const ids = boxSelect(decor, box.from, box.to, { doorClass: DOOR_CLASS });
   if (ids.length >= 2) setPicked(engine, ids, ids[0]);
   else {
@@ -9901,10 +10102,15 @@ function endGroupDrag(engine, cancelled = false) {
 /** Line up or Space evenly on the picked group: one undo entry, saved. */
 function arrangeGroup(engine, how) {
   const group = pickedNow();
-  if (!steward(engine) || group.length < 2) return { ok: false, reason: 'none' };
-  const start = captureArrange(engine, 'furniture');
-  const res = how === 'line' ? lineUp(decor, group, group[0], { doorClass: DOOR_CLASS }) : spaceEvenly(decor, group, { doorClass: DOOR_CLASS });
-  if (res.ok) {
+  const things = pickedThingsNow(engine).length > 0;
+  if (!steward(engine) || (group.length < 2 && !things)) return { ok: false, reason: 'none' };
+  const start = things ? null : captureArrange(engine, 'furniture');
+  const res = things ? arrangeThings(engine, how) : how === 'line' ? lineUp(decor, group, group[0], { doorClass: DOOR_CLASS }) : spaceEvenly(decor, group, { doorClass: DOOR_CLASS });
+  if (res.ok && things) {
+    drawStackSelection(engine);
+    engine.playSound?.('UI_TOGGLE', { volume: 0.4 });
+    engine.toast?.(how === 'line' ? STEWARD_TOOLS_TEXT.lined : STEWARD_TOOLS_TEXT.spaced, 1600);
+  } else if (res.ok) {
     for (const m of res.moves) carryRiders(engine, m.id, m.dx, m.dy);
     commitArrange(engine, start);
     engine.save();
@@ -10060,7 +10266,8 @@ function piecePage(engine, row) {
 /** QA: the picked group, its last action, and the selected piece's tilt. */
 function publishSteward(engine) {
   const group = pickedNow();
-  engine.setData('homeStewardPicked', group.join(','));
+  const things = pickedThingsNow(engine);
+  engine.setData('homeStewardPicked', (things.length ? things : group).join(','));
   engine.setData('homeStewardLast', stewardLast);
   const row = mode === 'decorate' && selected?.kind === 'furniture' ? placedItem(decor, selected.id) : null;
   engine.setData('homeTilt', row ? String(Number(row.tilt) || 0) : '');
@@ -10089,7 +10296,7 @@ function arrangeKey(engine, e) {
   const arrow = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
   if (!arrow || placing || stamping || !fineTouch(engine)) return false;
   if (e.target?.closest?.('[role="tab"], .count-pop, .hb-tray')) return false;
-  const on = (mode === 'decorate' && selected?.kind === 'furniture') || (mode === 'cultivate' && selected?.kind === 'cultivation');
+  const on = (mode === 'decorate' && (selected?.kind === 'furniture' || selected?.kind === 'thing')) || (mode === 'cultivate' && selected?.kind === 'cultivation');
   if (!on) return false;
   stop();
   // Nudgery III: with several pieces picked, Shift is still the fast nudge (a Shift-click picks).
@@ -11112,7 +11319,11 @@ function moveThingDrag(engine, e) {
   const toPack = Boolean(t?.pickUp) && overPack(e.clientX, e.clientY);
   drag.over = toPack ? 'tray' : overCanvas(e) ? 'room' : null;
   document.getElementById('pack-bar')?.classList.toggle('is-drop-target', toPack);
-  const target = drag.over === 'room' && t ? stackSpotAt(toRoom(worldPoint(engine, e))) : null;
+  // #1538: with Nudgery II it takes the grid and the guides (not with Alt).
+  const at = drag.over === 'room' && t ? arrangeThingPoint(engine, t, toRoom(worldPoint(engine, e))) : null;
+  const target = at ? stackSpotAt(at.p) : null;
+  arrangeLive = { ...arrangeLive, lines: at?.lines || [] };
+  drawArrangeLive(engine);
   drawPackMarker(engine, target, t ? { classTsid: t.classTsid, count: 1 } : null);
   engine.setData('homeDrag', `thing:${drag.id}:${drag.over || ''}`);
 }
@@ -11125,12 +11336,21 @@ function endThingDrag(engine, e, cancelled) {
   drawPackMarker(engine, null);
   document.getElementById('pack-bar')?.classList.remove('is-drop-target');
   engine.setData('homeDrag', '');
+  if (arrangeLive.lines.length) clearArrangeLive(engine);
   if (cancelled || !was) return null;
   const t = findThing(engine, was.id);
   if (!t) return null;
   if (t.pickUp && overPack(e.clientX, e.clientY)) return t.pickUp(engine);
   if (!overCanvas(e)) return null;
-  return moveThing(engine, was.id, toRoom(worldPoint(engine, e)));
+  // #1538: in Decorate the move is one undo entry, and it lands on the grid or a guide as it showed.
+  const start = mode === 'decorate' ? captureArrange(engine, 'furniture') : null;
+  const res = moveThing(engine, was.id, arrangeThingPoint(engine, t, toRoom(worldPoint(engine, e))).p);
+  if (start && res?.ok) commitArrange(engine, start);
+  if (mode === 'decorate' && selected?.kind === 'thing') {
+    drawStackSelection(engine);
+    syncFloating(engine, true);
+  }
+  return res;
 }
 
 /**
@@ -11192,6 +11412,7 @@ function itemName(row) {
 function drawStackSelection(engine) {
   if (scene?.stackSel && !scene.stackSel.destroyed) scene.stackSel.destroy();
   if (scene) scene.stackSel = null;
+  drawThingSelection(engine);
   const row = selected?.kind === 'stack' && mode === 'decorate' ? stackRow(engine, selected.id) : null;
   if (!row || !scene) return;
   const b = stackBox(row);
@@ -11200,6 +11421,25 @@ function drawStackSelection(engine) {
   g.eventMode = 'none';
   engine.entityLayer.addChild(g);
   scene.stackSel = g;
+}
+
+/** #1538: the outline round the selected thing, fainter round the other picked things. */
+function drawThingSelection(engine) {
+  for (const g of scene?.thingSel || []) if (g && !g.destroyed) g.destroy();
+  if (scene) scene.thingSel = [];
+  if (!scene || mode !== 'decorate' || selected?.kind !== 'thing') return;
+  const group = pickedThingsNow(engine);
+  for (const key of group.length ? group : [selected.id]) {
+    const b = findThing(engine, key)?.box();
+    if (!b) continue;
+    const g = selectionOutline(engine.PIXI, b);
+    g.zIndex = 96;
+    g.eventMode = 'none';
+    if (key !== selected.id) g.alpha = 0.75;
+    engine.entityLayer.addChild(g);
+    scene.thingSel.push(g);
+  }
+  engine.setData('homeThingSelected', group.length ? group.join(',') : selected.id);
 }
 
 function selectStack(engine, id) {
@@ -11641,6 +11881,13 @@ function popAnchor(engine) {
     const bottom = clientPoint(engine, b.x + b.w / 2, b.y + b.h);
     return top && bottom ? { x: top.x, y: top.y, bottom: bottom.y } : null;
   }
+  if (selected?.kind === 'thing') {
+    const b = findThing(engine, selected.id)?.box();
+    if (!b) return null;
+    const top = clientPoint(engine, b.x + b.w / 2, b.y);
+    const bottom = clientPoint(engine, b.x + b.w / 2, b.y + b.h);
+    return top && bottom ? { x: top.x, y: top.y, bottom: bottom.y } : null;
+  }
   if (selected?.kind === 'furniture') {
     const item = placedItem(decor, selected.id);
     if (!item) return null;
@@ -11715,9 +11962,9 @@ function syncFloating(engine, force = false) {
   }
   if (selected?.kind !== 'stack' || selected.id !== stackCount?.id) closeStackCount(engine);
   if (layoutsOpen && (mode !== 'decorate' || selected || placing)) layoutsOpen = false;
-  if (force) popModel = layoutsOpen ? layoutsPop(engine) : mode === 'decorate' ? (selected?.kind === 'stack' ? stackPop(engine) : furniturePop(engine)) : selected?.kind === 'fixture' ? fixturePop(engine) : cultivationPop(engine);
+  if (force) popModel = layoutsOpen ? layoutsPop(engine) : mode === 'decorate' ? (selected?.kind === 'stack' ? stackPop(engine) : selected?.kind === 'thing' ? thingPop(engine) : furniturePop(engine)) : selected?.kind === 'fixture' ? fixturePop(engine) : cultivationPop(engine);
   // Ticket 52: the style column stands in for the piece's actions while it is open.
-  if (popModel && !drag && !groupDrag && !placing && !stackCarry && !upgradePickerOpen()) b.setPop(popModel, layoutsOpen ? layoutsAnchor() : popAnchor(engine));
+  if (popModel && !drag && !groupDrag && !thingGroupDrag && !placing && !stackCarry && !upgradePickerOpen()) b.setPop(popModel, layoutsOpen ? layoutsAnchor() : popAnchor(engine));
   else b.setPop(null);
   // ARRANGE: the readout's words follow the piece (the actions are not rebuilt for a nudge).
   syncReadout();
@@ -11808,6 +12055,19 @@ function bindPointer(engine) {
   }, { capture: true, passive: false });
   const onPressMove = (e) => {
     if (!press || e.pointerId !== press.pointerId) return;
+    if (press.kind === 'thinggroup') {
+      // #1538: the picked things follow the pointer, each resting where it is let go.
+      if (!press.dragging && Math.hypot(e.clientX - press.x, e.clientY - press.y) < DRAG_DIST) return;
+      e.preventDefault();
+      if (!press.dragging) {
+        press.dragging = true;
+        const base = press.keys.map((k) => findThing(engine, k)).filter(Boolean).map(thingSpec);
+        thingGroupDrag = { keys: press.keys, from: press.from, start: captureArrange(engine, 'furniture'), base, moves: [] };
+        syncFloating(engine, true);
+      }
+      moveThingGroupDrag(engine, worldPoint(engine, e));
+      return;
+    }
     if (press.kind === 'box' || press.kind === 'group') {
       // Nudgery III: a box being dragged on the floor, or the picked group following the pointer.
       if (!press.dragging && Math.hypot(e.clientX - press.x, e.clientY - press.y) < DRAG_DIST) return;
@@ -11911,6 +12171,14 @@ function bindPointer(engine) {
       // A still click on bare floor only deselects (done on the press).
       if (was.dragging) endPickBox(engine);
       else publish(engine);
+      return;
+    }
+    if (was.kind === 'thinggroup') {
+      if (was.dragging) endThingGroupDrag(engine, e.type === 'pointercancel');
+      else {
+        syncFloating(engine, true);
+        publish(engine);
+      }
       return;
     }
     if (was.kind === 'group') {
@@ -12042,17 +12310,30 @@ function bindPointer(engine) {
     // #1074: a thing you set down (an Icon, a Garden Gnome) is in front of the piece it rests on.
     const thing = mode === 'decorate' ? thingAt(engine, p) : null;
     if (thing) {
+      // #1538: a thing is selected as a piece is (its actions, the arrows); with Nudgery III,
+      // Shift-click picks several, and a press on a picked one moves them all once it is dragged.
+      const key = thingKey(thing);
+      const stewardOn = steward(engine) && e.button === 0 && !(e.pointerType === 'mouse' && e.ctrlKey);
       setHover(engine, null);
-      selected = null;
+      if (stewardOn && e.shiftKey) {
+        toggleThingPicked(engine, key);
+        return;
+      }
+      const group = stewardOn ? pickedThingsNow(engine) : [];
+      if (!group.includes(key)) clearPicked();
+      selected = { kind: 'thing', id: key };
       drawStackSelection(engine);
       renderFurniture(engine);
       renderBar(engine);
       if (e.button === 0) {
-        press = { kind: 'thing', id: thingKey(thing), x: e.clientX, y: e.clientY, pointerId: e.pointerId, dragging: false };
+        press = group.includes(key)
+          ? { kind: 'thinggroup', id: key, keys: group, from: p, x: e.clientX, y: e.clientY, pointerId: e.pointerId, dragging: false }
+          : { kind: 'thing', id: key, x: e.clientX, y: e.clientY, pointerId: e.pointerId, dragging: false };
         window.addEventListener('pointermove', onPressMove, true);
         window.addEventListener('pointerup', onPressUp, true);
         window.addEventListener('pointercancel', onPressUp, true);
       }
+      syncFloating(engine, true);
       publish(engine);
       return;
     }
@@ -12192,6 +12473,8 @@ function bindPointer(engine) {
       }
       if (groupDrag) {
         endGroupDrag(engine, true);
+      } else if (thingGroupDrag) {
+        endThingGroupDrag(engine, true);
       } else if (drag?.source === 'stack') {
         endStackDrag(engine, e, true);
       } else if (drag || ui?.builder?.dragging) {
@@ -17911,6 +18194,22 @@ export const homesFeature = {
       setPicked(engine, ids, ids[0]);
       return pickedNow();
     }
+    // #1538: 'pickthings' (thing keys, featureId:id, the first is the anchor); 'selectthing' (one key).
+    if (action === 'pickthings') {
+      const keys = (Array.isArray(args[0]) ? args[0] : []).map(String);
+      if (!steward(engine) || mode !== 'decorate') return [];
+      setPickedThings(engine, keys, keys[0]);
+      return pickedThingsNow(engine);
+    }
+    if (action === 'selectthing') {
+      clearPicked();
+      selected = args[0] && findThing(engine, String(args[0])) ? { kind: 'thing', id: String(args[0]) } : null;
+      drawStackSelection(engine);
+      renderBar(engine);
+      syncFloating(engine, true);
+      publish(engine);
+      return selected;
+    }
     // QA only (a developer's machine): set a piece of `cls` down at room (x, y) in Decorate, from nowhere.
     if (action === 'place' && qaHandlesAllowed() && mode === 'decorate' && decor && furnitureDef(args[0])) {
       decor.storage[args[0]] = (decor.storage[args[0]] || 0) + 1;
@@ -17937,7 +18236,7 @@ export const homesFeature = {
       publish(engine);
       return selected;
     }
-    return { prefs: { ...arrangePrefs }, undo: arrangeHistory.size, redo: arrangeHistory.redoSize, readout: readoutText(), last: arrangeLast, live: arrangeLive, pieces: (decor?.placed || []).map((r) => ({ id: r.id, classTsid: r.classTsid, x: r.x, y: r.y, plat: r.plat || '', facingRight: Boolean(r.facingRight), tilt: Number(r.tilt) || 0, on: r.on ?? null, page: piecePage(engine, r) })), picked: pickedNow(), cultivations: (activeCult()?.items || []).map((r) => ({ id: r.id, protoClass: r.protoClass, rx: r.rx })) };
+    return { prefs: { ...arrangePrefs }, undo: arrangeHistory.size, redo: arrangeHistory.redoSize, readout: readoutText(), last: arrangeLast, live: arrangeLive, pieces: (decor?.placed || []).map((r) => ({ id: r.id, classTsid: r.classTsid, x: r.x, y: r.y, plat: r.plat || '', facingRight: Boolean(r.facingRight), tilt: Number(r.tilt) || 0, on: r.on ?? null, page: piecePage(engine, r) })), picked: pickedNow(), things: placedThings(engine).map((t) => ({ key: thingKey(t), classTsid: t.classTsid, x: t.row.x, y: t.row.y, on: t.row.on ?? null })), pickedThings: pickedThingsNow(engine), cultivations: (activeCult()?.items || []).map((r) => ({ id: r.id, protoClass: r.protoClass, rx: r.rx })) };
   },
 
   /** QA / tests. */
@@ -18027,7 +18326,7 @@ export const homesFeature = {
    */
   snapHighlights() {
     if (!scene) return null;
-    return [scene.furnSel, ...(scene.furnPicked || []), scene.pickBoxView, scene.stackSel, scene.hoverGlow, scene.sdbMarker, scene.caseMarker, scene.markers, scene.background?.marks]
+    return [scene.furnSel, ...(scene.furnPicked || []), scene.pickBoxView, scene.stackSel, ...(scene.thingSel || []), scene.hoverGlow, scene.sdbMarker, scene.caseMarker, scene.markers, scene.background?.marks]
       .filter((node) => node && !node.destroyed);
   },
 

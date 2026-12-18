@@ -60,6 +60,7 @@
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=6d59d6aa';
 import { priceText } from '../price.js?v=35cd2331';
 import { addItem, countItem, ensureItem } from '../inventory.js?v=2f6c65d7';
+import { qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { getGameDayKey } from '../game-day.js?v=81cf01a3';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
 import { emblemCostFor } from '../shrines.js?v=da77b2d4';
@@ -113,7 +114,7 @@ import { createMinnAccount } from '../minn-account.js?v=d4646b1d';
 import { saveStore, savedThrough } from '../save-store.js?v=a4851e66';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=2b1db9f5';
 import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=bc2562bf';
-import { homesFeature } from './homes-feature.js?v=035ec9a8';
+import { homesFeature } from './homes-feature.js?v=6fee46fb';
 import { standOnFeet } from '../sprite-feet.js?v=ca6e6a7f';
 
 export const ICONS_FEATURE_ID = 'giant-icons';
@@ -626,10 +627,38 @@ function redrawHome(engine, here) {
     net.synced = here.key;
     syncOwn(engine);
   }
+  if (here?.own) here = iconRoomDemo(engine, here);
   if (here && engine.PIXI && engine.entityLayer) {
     for (const row of here.rows) spawnIcon(engine, row, { key: here.key, visit: here.own ? null : { owner: here.owner, name: here.name } });
   }
   publish(engine);
+}
+
+/** #1538 QA: the uneven gaps (px) between the Icons &iconroom=N sets down, as a room arranged by hand. */
+const ICON_ROOM_GAPS = [0, 96, 214, 268, 402, 470, 611, 690, 812, 905, 1010];
+let iconRoomDone = false;
+
+/**
+ * #1538 QA (a developer's machine only): &iconroom=N (2 to 11) sets N Icons of different Giants down in
+ * the room you stand in at home, on its floor, unevenly, from the player's left, the first time your own room is
+ * drawn. With &homedemo=decorate&nudgery=3 it is the room report #1538 asked to arrange.
+ */
+function iconRoomDemo(engine, here) {
+  const n = Math.max(0, Math.min(ICON_ROOM_GAPS.length, Math.floor(Number(engine.param?.('iconroom')) || 0)));
+  if (iconRoomDone || n < 2 || !qaHandlesAllowed() || here.rows.length >= n) return here;
+  iconRoomDone = true;
+  const p = engine.player;
+  const feet = p?.y || engine.groundY;
+  const left = (p?.x || 0) - 360;
+  for (let i = 0; i < n; i++) {
+    const giant = GIANT_ICON_IDS[i % GIANT_ICON_IDS.length];
+    addItem(engine.inv, GIANT_ICON_DATA[giant].iconClass, 1);
+    const rest = engine.query?.('homeRestSpot', left + ICON_ROOM_GAPS[i], feet, engine);
+    if (!rest) continue;
+    placeIcon(state, engine.inv, giant, here.key, rest.x, rest.y, { me: meId(engine), on: rest.on ?? null });
+  }
+  engine.save?.();
+  return homeShown(engine) || here;
 }
 
 /** Pick up (canPickup: its owner, the verb or a drag onto the pack, #1074). */
