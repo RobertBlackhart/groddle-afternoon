@@ -26,6 +26,8 @@ import {
   normalAt,
   pointAt,
   pushOff,
+  restStopAt,
+  restStops,
   ropePivot,
   segmentAt,
   segmentKind,
@@ -44,10 +46,10 @@ import {
   walkAngleAt,
   walkRotation,
   wallLeanDeg,
-} from '../public/js/climb-lab.js?v=712387b8';
+} from '../public/js/climb-lab.js?v=cd293838';
 import { GRAVITY, JUMP_SPEED, TERMINAL_VY, WALK_MAX } from '../public/js/avatar-step.js?v=1e864828';
 import { ANIM_FPS, ANIMS } from '../public/js/avatar-anims.js?v=ac225e19';
-import { climbLabBounds, climbLabPlatforms, climbLabSpawn, climbLabStreet } from '../public/js/climb-lab-street.js?v=18bc835f';
+import { climbLabBounds, climbLabLandmarks, climbLabPlatforms, climbLabSpawn, climbLabStreet } from '../public/js/climb-lab-street.js?v=123a84c4';
 import { assertStreetGeometry, platformsScreen } from '../public/js/street-model.js?v=dd61bc83';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -652,5 +654,92 @@ describe('the art pack', () => {
       assert.equal(row.licence, 'own-work-CC0');
       assert.equal(row.experiment, true, 'off the Made for Groddle page while it is a lab');
     }
+  });
+});
+
+describe('rest stops (the ledges, Austin 2026-12-17: "feel done")', () => {
+  test('every ledge below the summit is one, bottom to top, named by its spot', () => {
+    const stops = restStops(PROFILE);
+    assert.deepEqual(stops.map((r) => r.name), ['ledge 1', 'ledge 2', 'ledge 3', 'ledge 4']);
+    for (let i = 1; i < stops.length; i += 1) assert.ok(stops[i].y < stops[i - 1].y, 'higher each time');
+    for (const r of stops) assert.equal(segmentAt(PROFILE, r.s).kind, 'ledge');
+    assert.equal(restStopAt(PROFILE, inside('face').s), null, 'a face is no rest stop');
+  });
+
+  test('two are wide enough to stand on with a camp or a bench (ledge 2 and ledge 4)', () => {
+    const wide = restStops(PROFILE).filter((r) => PROFILE.segs[r.seg].len > 140).map((r) => r.name);
+    assert.deepEqual(wide, ['ledge 2', 'ledge 4']);
+  });
+
+  test('an unroped fall that passes the last rest stop lands on it; without one it goes on down', () => {
+    const tune = tierTuning(CLIMB_TUNING, 'expert');
+    const [stop] = restStops(PROFILE);
+    const fall = (restStop) => {
+      const c = newClimber({ tier: 'expert' });
+      startFall(c, PROFILE, tune, { x: stop.x - 260, y: stop.y - 400, vx: 0, vy: 0 });
+      let land = null;
+      for (let i = 0; i < 2000 && c.mode === 'fall'; i += 1) {
+        for (const e of stepFall(c, {}, ctxFor(tune, { restStop }))) if (e.type === 'land') land = e;
+      }
+      return { c, land };
+    };
+    const caught = fall(stop);
+    assert.equal(caught.land?.rest, 'ledge 1');
+    assert.equal(caught.c.y, stop.y);
+    assert.equal(caught.c.x, stop.x);
+    const free = fall(null);
+    assert.ok(free.c.y > stop.y + 100, 'no rest stop: the fall goes past it');
+  });
+});
+
+describe('the wall\'s look (Tiny Speck\'s al1 Mountaineering set)', () => {
+  const featureSrc = readFileSync(join(pub, 'js/features/climb-lab-feature.js'), 'utf8');
+  const decoFile = (d) => join(pub, d.src || `assets/decos/groddle/${d.sprite}.webp`);
+
+  test('the rock, its edges, ledges and holds are Tiny Speck\'s decos, not our drawn stand-ins', () => {
+    for (const name of [...featureSrc.matchAll(/'([a-z0-9_]+_al1)'/g)].map((m) => m[1])) {
+      assert.ok(existsSync(join(pub, 'assets/decos/groddle', `${name}.webp`)), name);
+    }
+    assert.match(featureSrc, /cliff_face_mountaineering_01b_al1/);
+    assert.match(featureSrc, /platform_horizontal_ledge_mountaineering_01b_al1/);
+    assert.doesNotMatch(featureSrc, /rock_fill|rock_edge_|climb_holds/, 'the old drawn rock is gone');
+  });
+
+  test('the sky has no graph-paper cut-outs (k03_backgroundcloud drew a grid and sharp triangles)', () => {
+    const sprites = STREET.layers.flatMap((l) => l.decos).map((d) => d.sprite);
+    assert.equal(sprites.filter((x) => /^k03_backgroundcloud/.test(x)).length, 0);
+  });
+
+  test('landmarks by height: a camp under the cloud, a bench over it, icicles only in the snow', () => {
+    const groundY = DATA.height + DATA.groundY;
+    const snowFrom = DATA.cloudBand.to;
+    const marks = climbLabLandmarks(PROFILE, { snowFrom, groundY });
+    for (const m of marks) assert.ok(existsSync(decoFile(m)), m.sprite);
+    const hOf = (m) => groundY - m.y;
+    const one = (sprite) => marks.filter((m) => m.sprite === sprite);
+    assert.equal(one('juju_grandma_tent_01a_al1').length, 1);
+    assert.ok(hOf(one('juju_grandma_tent_01a_al1')[0]) < snowFrom);
+    assert.equal(one('bench').length, 1);
+    assert.ok(hOf(one('bench')[0]) >= snowFrom - 10);
+    for (const m of marks.filter((x) => /^icicle_/.test(x.sprite))) assert.ok(hOf(m) >= snowFrom, 'icicles up high only');
+    for (const m of marks.filter((x) => /^(draping_plant|mountain_flora)/.test(x.sprite))) assert.ok(hOf(m) < snowFrom, 'plants below the snow');
+    // Every rest stop has something on it.
+    for (const r of restStops(PROFILE)) {
+      assert.ok(marks.some((m) => Math.abs(m.y - r.y) < 12 && Math.abs(m.x - r.x) < 120), `${r.name}: something stands on it`);
+    }
+  });
+});
+
+describe('pacing (Austin 2026-12-17: "it runs too slow")', () => {
+  test('a novice climbs the whole wall in about a minute, faster tiers sooner', () => {
+    const minutes = (tier) => {
+      const t = tierTuning(CLIMB_TUNING, tier);
+      let frames = 0;
+      for (const seg of PROFILE.segs) frames += seg.len / (t.climbSpeed * (t.surface[seg.kind] ?? 1));
+      const clips = t.roped ? Math.floor(PROFILE.length / t.pitch) * t.clipMs : 0;
+      return (frames / 60 + (t.setupMs + clips) / 1000) / 60;
+    };
+    assert.ok(minutes('novice') < 1.4, `novice ${minutes('novice').toFixed(2)} min`);
+    assert.ok(minutes('intermediate') < minutes('novice'));
   });
 });

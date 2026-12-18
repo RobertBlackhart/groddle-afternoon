@@ -2867,9 +2867,14 @@
   "deployed": "2026-12-17"
  },
  "git": {
-  "commits": 7055,
+  "commits": 7057,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-18",
+    "kind": "improve",
+    "text": "Merge climbpolish (faster Climb Lab, ledge rest stops, Tiny Speck al1 mountain rock)"
+   },
    {
     "date": "2026-12-18",
     "kind": "fix",
@@ -2879,6 +2884,11 @@
     "date": "2026-12-17",
     "kind": "fix",
     "text": "Host Event Disco Party (#1508, #1509), Group Hall Library Annex flatness (#1505), and shared Community Machine Rooms (#1507)"
+   },
+   {
+    "date": "2026-12-17",
+    "kind": "improve",
+    "text": "The Climb Lab climbs faster, catches falls on ledges, and wears Tiny Speck's mountain rock"
    },
    {
     "date": "2026-12-17",
@@ -2979,16 +2989,6 @@
     "date": "2026-12-17",
     "kind": "improve",
     "text": "Mark Artifacts playable (79/79), fix Large Petrified Rock 5% bonus Small Rock drop"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "fix",
-    "text": "Fix Library book unbind ownership (#1458), Musicblock/SWF harvest cap (#1408), whole-artifact museum donate (#1460), and add v0.113.0 What's New"
-   },
-   {
-    "date": "2026-12-17",
-    "kind": "fix",
-    "text": "Prevent 5-second new-day loop when solo saves are frozen or storage writes fail"
    }
   ]
  },
