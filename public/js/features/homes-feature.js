@@ -358,7 +358,7 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=9f625894';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=b9e5a22b';
 import { fadeInNewNear } from '../poof-fade.js?v=556140ac';
-import { projectApi } from './street-jobs-feature.js?v=f7e1e15a';
+import { projectApi } from './street-jobs-feature.js?v=e355bbcb';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=1c28a7cc';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=da157c71';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=e26de75e';

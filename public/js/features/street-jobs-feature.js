@@ -3206,8 +3206,7 @@ function createMp(engine, client) {
     // Ensure switched-on apartment towers from hello are merged into catalog BEFORE applyWorld filters built rows.
     if (Array.isArray(client.me?.aptTowers)) setTowerProjects(client.me.aptTowers);
     const towersChanged = mergeTowerRestores(catalog);
-    // Lane upkeep: the cleanup the server runs (its hello's `upkeep`, upkeep.go), on the board before the rows apply.
-    if (typeof client.me?.upkeep === 'string') setUpkeepRunning(client.me.upkeep);
+    if (typeof client.me?.upkeep === 'string') setUpkeepRunning(client.me.upkeep); // upkeep.go
     mergeUpkeep(catalog);
     // The hall upgrades join the board once the hello has turned the hall work on (it comes after the
     // catalog); a street that gained one is entered again so its board and giver stand.

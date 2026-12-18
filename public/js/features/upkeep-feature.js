@@ -15,7 +15,7 @@
  * window.groddleUpkeep: state(), pieces() (each piece's screen spot), progress(p) (solo QA: move the dirt to p, 0..1).
  */
 import { applyUpkeepDirt, qaUpkeep, setUpkeepRunning, upkeepDirt, upkeepForStreet, upkeepProgress, upkeepRunning } from '../upkeep.js?v=2e777ced';
-import { projectApi } from './street-jobs-feature.js?v=f7e1e15a';
+import { projectApi } from './street-jobs-feature.js?v=e355bbcb';
 
 export const UPKEEP_FEATURE_ID = 'upkeep';
 
@@ -107,7 +107,7 @@ function stepFades(now) {
 async function rebuildHere(engine) {
   const tsid = engine.streetTsid;
   shown = null;
-  await engine.enter?.(tsid, { spawnX: engine.player?.x, spawnY: engine.player?.y, useTransition: false, quiet: true });
+  return engine.enter?.(tsid, { spawnX: engine.player?.x, spawnY: engine.player?.y, useTransition: false, quiet: true });
 }
 
 export const upkeepFeature = {
