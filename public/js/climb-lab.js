@@ -840,6 +840,20 @@ function boundStep(c, profile, tune, dt) {
   return ds;
 }
 
+/**
+ * PURE: the hop over the lip when a bound reaches the top of the wall: up a little and in over the summit,
+ * enough to clear the h px out from the rock it is (px a frame, the street's units).
+ */
+export function summitVault(c, profile, g = STREET_GRAVITY) {
+  const end = profile.segs[profile.segs.length - 1];
+  const vy = -6;
+  const air = (2 * -vy) / Math.max(0.01, g);
+  // In over the summit: away from the face's outward side, which at the lip is across the top.
+  const into = end.nx === 0 ? 1 : -Math.sign(end.nx);
+  const vx = into * clamp((Math.max(0, c.h) + 40) / air, 2.5, 6);
+  return { vx, vy };
+}
+
 export function stepBound(c, input, ctx) {
   const { profile, tune } = ctx;
   const dt = Math.max(0, Number(ctx.dt) || 0);
@@ -862,6 +876,14 @@ export function stepBound(c, input, ctx) {
   c.vh -= g * dt;
   c.s += ds;
   c.h += c.vh * dt;
+  // Bounding up past the top of the wall: over the lip onto the summit (a hop the feature finishes as a
+  // fall onto the summit's floor). It stopped at the wall's end and each chained press bounced you
+  // straight up off the lip, forever (playtest 2026-12-18).
+  if (c.vs > 0 && hi >= profile.length && c.s >= profile.length - 0.5) {
+    c.s = profile.length;
+    events.push({ type: 'top', vault: summitVault(c, profile, g) });
+    return events;
+  }
   if (c.s >= hi) {
     c.s = Math.max(0, hi);
     c.vs = Math.min(0, c.vs);
@@ -911,8 +933,9 @@ export function stepBound(c, input, ctx) {
     const held = input.up && !input.down ? 1 : input.down && !input.up ? -1 : 0;
     if (kept && held) {
       // Space came just before the touch: straight on into the next bound, one further.
+      const before = c.chain;
       c.chain = Math.min(tune.chainMax ?? 0, c.chain + 1);
-      events.push({ type: 'chain', chain: c.chain });
+      events.push({ type: 'chain', chain: c.chain, up: c.chain > before });
       events.push(...pushOff(c, profile, tune, held));
       return events;
     }
@@ -1009,8 +1032,9 @@ export function stepWall(c, input, ctx) {
     else {
       const dir = input.up && !input.down ? 1 : input.down && !input.up ? -1 : 0;
       if (dir && c.chainOpen) {
+        const before = c.chain;
         c.chain = Math.min(tune.chainMax ?? 0, c.chain + 1);
-        events.push({ type: 'chain', chain: c.chain });
+        events.push({ type: 'chain', chain: c.chain, up: c.chain > before });
       } else if (!dir || !c.chainOpen) c.chain = 0;
       c.chainOpen = false;
       events.push(...pushOff(c, profile, tune, dir));

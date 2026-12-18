@@ -60,9 +60,9 @@ import {
   tierTuning,
   topAnchor,
   wallHitBoxFor,
-} from '../climb-lab.js?v=79e230d7';
-import { climbLabLandmarks } from '../climb-lab-street.js?v=a510d8fd';
-import { climbLabSession } from '../climb-lab-boot.js?v=18c0b2dd';
+} from '../climb-lab.js?v=d9d56d59';
+import { climbLabLandmarks } from '../climb-lab-street.js?v=c93e2226';
+import { climbLabSession } from '../climb-lab-boot.js?v=e5214f77';
 import { mapVisit } from '../map-visit.js?v=b6dade5d';
 import { addItem, countItem, ensureItem } from '../inventory.js?v=2f6c65d7';
 import { onArrives, sourceFromUrl, textureFromUrl } from '../textures.js?v=df50f621';
@@ -143,6 +143,9 @@ const SUMMIT_BANNER_MS = 7000;
 const CLIMB_LOOK = -150;
 const SUMMIT_LOOK = 120;
 const SUMMIT_LOOK_MS = 4500;
+/** The wisps in front of the climb, at their thinnest while you are in the cloud band (thinWisps). */
+const WISPS_THIN = 0.35;
+const WISPS_EDGE = 260;
 const CONFETTI_COLORS = [0xf2b705, 0xe85d3f, 0x4ca66b, 0x3f88c5, 0xf7e3af, 0xd96b9d];
 
 const st = {
@@ -951,7 +954,8 @@ function getOn(engine, s, { force = false } = {}) {
   if (!force && t.roped) {
     if (c.look === 'walk' && t.boundUp > 0 && !st.boundHintSaid) {
       st.boundHintSaid = true;
-      engine.toast?.('On the wall. Hold Up to climb (anchors auto-clip as you pass). Tap Space while climbing to bound; tap it again just as you land to chain.', 4600);
+      // Short: a toast holds its reading time, and the long line stayed up 10 s into the climb (playtest 2026-12-18).
+      engine.toast?.('Hold Up to climb. Space to bound, Space again as you land to chain.', 4000);
     } else {
       engine.toast?.('On the wall. Hold Up or W to climb continuously and auto-clip each anchor.', 2800);
     }
@@ -989,6 +993,25 @@ function stepOff(engine, where, { fromJump = false } = {}) {
   engine.setPlayerAnim?.('idle');
   syncWallSprite(engine);
   emit(engine, [{ type: where === 'top' ? 'summit' : 'ground', fromJump: Boolean(fromJump) }]);
+}
+
+/** A bound over the top: the climb is done (stepOff 'top'), and the hop carries on from where you are. */
+function vaultOntoSummit(engine, vault) {
+  const c = st.c;
+  const player = engine.player;
+  const x = c.x;
+  const y = c.y;
+  const rot = c.rot;
+  // A climb, not a practice jump: the bound came up the wall (handleSummit times it as any climb).
+  stepOff(engine, 'top');
+  player.x = x;
+  player.y = y;
+  // The body turns upright in the air (stepFall), not in one frame.
+  c.rot = rot;
+  player.rotation = rot;
+  player.onGround = false;
+  emit(engine, startFall(c, st.profile, tune(), { x, y, vx: vault.vx, vy: vault.vy }));
+  syncPlayer(engine, 0);
 }
 
 function ropeUpNow(engine, { fromVerb = false } = {}) {
@@ -1102,7 +1125,8 @@ function emit(engine, events) {
       footPuff(engine, 0.35);
     } else if (ev.type === 'chain') {
       st.bestChain = Math.max(st.bestChain, ev.chain);
-      chainPop(engine, ev.chain + 1);
+      // Once at the chain's top each further bound keeps it: no "x5!" on every one (playtest 2026-12-18).
+      if (ev.up !== false) chainPop(engine, ev.chain + 1);
     } else if (ev.type === 'clip') {
       engine.toast?.('Fixing the next anchor...', Math.max(700, ev.ms));
     } else if (ev.type === 'miss') {
@@ -1225,6 +1249,30 @@ function freeClimbHints(engine, keys, moved, dt) {
 }
 
 /** The camera on the wall looks a little up the climb; at the summit it looks back down the drop. */
+/**
+ * PURE: how see-through the wisps in front of the climb are for a climber this high (px above the ground):
+ * 1 outside the cloud band, down to WISPS_THIN inside it, eased over WISPS_EDGE px at its edges.
+ */
+export function wispsAlpha(height, band) {
+  const from = Number(band?.from ?? 4300) - WISPS_EDGE;
+  const to = Number(band?.to ?? 5250) + WISPS_EDGE;
+  const into = Math.min(height - from, to - height);
+  if (!(into > 0)) return 1;
+  return 1 - (1 - WISPS_THIN) * Math.min(1, into / WISPS_EDGE);
+}
+
+/** The wisps in front of the climb thin out while the climber is in them, so you never lose yourself or the rope (playtest 2026-12-18). */
+function thinWisps(engine) {
+  const front = engine.streetView?.frontView;
+  const player = engine.player;
+  if (!front || !player) return;
+  const wisps = front.children?.find((ch) => ch.label === 'climblab_wisps');
+  if (!wisps) return;
+  const a = wispsAlpha(st.groundY - player.y, st.data?.cloudBand);
+  wisps.alpha += (a - wisps.alpha) * 0.12;
+  if (Math.abs(a - wisps.alpha) < 0.01) wisps.alpha = a;
+}
+
 function cameraLook(engine, now) {
   const c = st.c;
   let want = 0;
@@ -1343,7 +1391,14 @@ const owner = {
       freeClimbHints(engine, keys, moved, dt);
       syncPlayer(engine, moved);
     } else if (c.mode === 'bound') {
-      emit(engine, stepBound(c, keys, ctx));
+      const evs = stepBound(c, keys, ctx);
+      const top = evs.find((ev) => ev.type === 'top');
+      if (top) {
+        emit(engine, evs.filter((ev) => ev !== top));
+        vaultOntoSummit(engine, top.vault);
+        return 'jumped';
+      }
+      emit(engine, evs);
       jumped = jumped || Boolean(keys.jump);
       syncPlayer(engine, 0);
     } else if (c.mode === 'swing') {
@@ -1827,6 +1882,7 @@ export const climbLabFeature = {
     }
     updateRestStop(engine);
     cameraLook(engine, now);
+    thinWisps(engine);
     updateGauge(engine);
     // #1419: Standing on the ground off the wall refills stamina for free climbers.
     if (c.mode === 'off' && player?.onGround) {

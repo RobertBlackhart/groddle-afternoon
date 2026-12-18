@@ -7,10 +7,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { CLIMB_LAB_TSID, onRope } from '../public/js/climb-lab.js?v=79e230d7';
-import { startClimbLab } from '../public/js/climb-lab-boot.js?v=18c0b2dd';
-import { climbLabStreet } from '../public/js/climb-lab-street.js?v=a510d8fd';
-import { climbLabFeature, climbLabFeatureState } from '../public/js/features/climb-lab-feature.js?v=81805b65';
+import { CLIMB_LAB_TSID, onRope } from '../public/js/climb-lab.js?v=d9d56d59';
+import { startClimbLab } from '../public/js/climb-lab-boot.js?v=e5214f77';
+import { climbLabStreet } from '../public/js/climb-lab-street.js?v=c93e2226';
+import { climbLabFeature, climbLabFeatureState } from '../public/js/features/climb-lab-feature.js?v=c2f07f60';
 import { fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');
@@ -140,5 +140,25 @@ describe('rope up in mid-air', () => {
     } finally {
       restore();
     }
+  });
+});
+
+describe('playtest 2026-12-18: the cloud band and the first hint', () => {
+  it('the wisps in front thin out inside the cloud band and are whole outside it', async () => {
+    const { wispsAlpha } = await import('../public/js/features/climb-lab-feature.js?fresh=wisps');
+    const band = { from: 4300, to: 5250 };
+    assert.equal(wispsAlpha(1000, band), 1);
+    assert.equal(wispsAlpha(7000, band), 1);
+    assert.ok(Math.abs(wispsAlpha(4775, band) - 0.35) < 1e-9, 'thinnest in the middle');
+    const edge = wispsAlpha(4100, band);
+    assert.ok(edge > 0.35 && edge < 1, `eased at the edge (${edge})`);
+  });
+
+  it('the bound hint is short enough not to hang over the climb', () => {
+    const src = readFileSync(join(root, 'public/js/features/climb-lab-feature.js'), 'utf8');
+    const m = src.match(/engine\.toast\?\.\('(Hold Up to climb\.[^']*)'/);
+    assert.ok(m, 'the hint');
+    assert.ok(m[1].length <= 80, `${m[1].length} characters`);
+    assert.match(src, /thinWisps\(engine\);/);
   });
 });
