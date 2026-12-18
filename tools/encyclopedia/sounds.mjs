@@ -24,6 +24,25 @@ const root = join(import.meta.dirname, '..', '..');
 export const SOUND_STATUS = ['snd_original', 'snd_standin', 'snd_synth', 'snd_silent', 'snd_missing'];
 const FROM_MODEL = { original: 'snd_original', 'stand-in': 'snd_standin', synth: 'snd_synth', silent: 'snd_silent', missing: 'snd_missing', absent: 'snd_missing' };
 
+/**
+ * Recordings that are in Tiny Speck's release but were never theirs to give, so the remake leaves them out
+ * (research/coverage/register.md G28, g312-provenance.md "What stays out"). Their pages say so instead of
+ * asking players to send the recording in, and they are not counted as still missing.
+ * - Prisencolinensinainciusol (report #1474, #1534): glitch-client TSEngineAssets/src/assets/sounds/
+ *   Prisencolinensinainciusol.mp3, 2.3 s cut from Adriano Celentano's 1972 record of that name. The client
+ *   played it when you typed the word in chat, to you alone (RightSideManager.as chatUpdate 202-204).
+ */
+export const WITHHELD = Object.freeze({
+  Prisencolinensinainciusol: Object.freeze({
+    now: 'Nothing plays it. Typing the word in Groddle does nothing yet: the clip was cut from someone else’s record, so it can’t come back. The remake keeps only a short tone of its own for this key, and nothing uses it.',
+    about: [
+      'In Glitch, typing Prisencolinensinainciusol in chat played a clip about two seconds long. Only you heard it, nobody else on the street.',
+      'The clip was cut from Prisencolinensinainciusol, Adriano Celentano’s 1972 song: his own recording, not a sound Tiny Speck made. It is among the files Tiny Speck released, but they could only give away what was theirs, and the song is his, so the remake leaves it out.',
+      'The word could still play something one day, if it is a sound of the remake’s own.',
+    ],
+  }),
+});
+
 /** The groups, in the index's order. */
 export const SOUND_GROUPS = [
   { key: 'region', label: 'Region music', blurb: 'The tunes each region played as you walked its streets, a set per region, one after another.' },
@@ -289,6 +308,7 @@ export function addSounds(d, { picture }) {
         original: orig ? { file: orig.file, from: ORIGIN_WORDS[orig.origin] || '', name: originalName(origRow), bestFit: orig.origin === 'downloads-best-fit', shared: orig.via !== key ? orig.via : null } : null,
         lostName: !orig && row?.url ? base(row.url) : '',
         files, standins, recipe: status === 'snd_synth' ? state.recipe : null, via, dead: Boolean(row?.dead),
+        withheld: WITHHELD[key] || null,
         where, streetCount: street?.n || 0,
       },
     };
