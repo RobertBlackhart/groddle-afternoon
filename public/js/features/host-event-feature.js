@@ -2441,6 +2441,13 @@ export const hostEventFeature = {
     return here(engine) ? true : null;
   },
 
+  /** A Party Space street an active event stands on is the event's room (classic venues; party-spaces-feature onStreetEnter). */
+  hostEventHolds(tsid) {
+    if (!activeEv) return null;
+    const venue = EVENT_VENUES[activeEv.venue] || EVENT_VENUES.party_hall;
+    return venue.streetTsid === tsid ? true : null;
+  },
+
   realtimeStreet(engine) {
     return here(engine) && activeEv && !activeEv.solo && activeEv.street ? activeEv.street : null;
   },

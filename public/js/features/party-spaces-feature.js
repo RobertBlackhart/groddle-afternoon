@@ -1510,6 +1510,8 @@ export const partySpacesFeature = {
     const s = partySpaceForStreet(street.tsid);
     const p = party();
     if (s) {
+      // Host an Event in a classic venue (Toxic Moon, Mazza'la Gala, ...) stands on this street: the event's room, not ours.
+      if (engine.query?.('hostEventHolds', street.tsid) === true) return;
       if (!p || !partyAlive(p) || p.template !== s.id) {
         // Nobody's party lives here: back to the saved street.
         const back = wayBack(p);
