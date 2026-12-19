@@ -22,13 +22,13 @@
  *   complete (taken, then every step counted, for the completion card).
  *   Canvas data: hallTour ("<id>:<offered|active|done>" and the steps counted), hallTourLast.
  */
-import { HALL_TOUR_DEF, HALL_TOUR_EVENTS, HALL_TOUR_QUEST, actSteps, hallTourToOffer, placeCounts, stepOpen, tourPlace } from '../hall-tour-quest.js?v=a6343716';
-import { acceptOffer } from '../quest-offers.js?v=858dfa75';
-import { parseQuestConversation } from '../quests.js?v=0a23ed96';
+import { HALL_TOUR_DEF, HALL_TOUR_EVENTS, HALL_TOUR_QUEST, actSteps, hallTourToOffer, placeCounts, stepOpen, tourPlace } from '../hall-tour-quest.js?v=735d1adc';
+import { acceptOffer } from '../quest-offers.js?v=913d1f12';
+import { parseQuestConversation } from '../quests.js?v=fd5d492c';
 import { addItem, countItem } from '../inventory.js?v=2f6c65d7';
 import { OPEN_HALL_STREETS, hallFeatures } from '../group-hall-lot.js?v=69600f67';
 import { HALL_STREET_JOBS, hallOwnerOf } from '../group-hall-street.js?v=22ed396c';
-import { hallDemo } from '../hall-demo.js?v=220bf8a2';
+import { hallDemo } from '../hall-demo.js?v=995ef9fa';
 
 export const HALL_TOUR_FEATURE_ID = 'hall-tour';
 
@@ -38,6 +38,11 @@ const COMPLETE_STEP_MS = 500;
 
 let offerAt = 0;
 let offerOpen = false;
+// The card may wait behind another (game.js holdScriptedDialog, an award): offerSeen once it is up, offerSince when asked.
+let offerSeen = false;
+let offerSince = 0;
+/** How long a card asked for may wait to show before the offer counts as closed. */
+const OFFER_HELD_MS = 60_000;
 let qa = ''; // offer | accept | complete (solo hall demo only)
 let qaSteps = null; // complete: the steps still to count
 let qaNextAt = 0;
@@ -103,8 +108,13 @@ function offerTour(engine, forced = false) {
   const id = hallTourToOffer(engine.questState, { online: may, groups: engine.query?.('myGroupList', engine) ?? null, openJobs: openJobs() });
   if (!id || !quiet(engine, forced)) return false;
   offerOpen = true;
+  offerSeen = false;
+  offerSince = performance.now();
+  // Answered once: its own flag, so a card shown late (after a held dialog or an award) still takes its yes.
+  let answered = false;
   const done = (accepted) => {
-    if (!offerOpen) return;
+    if (answered) return;
+    answered = true;
     offerOpen = false;
     if (accepted) acceptTour(engine);
     else offerAt = performance.now() + OFFER_AGAIN_MS;
@@ -127,9 +137,13 @@ function offerTour(engine, forced = false) {
 
 function offerStep(engine) {
   // An offer closed without an answer (its X, Escape) asks again later, as "Maybe later" does.
-  if (offerOpen && !engine.questDialogueOpen?.()) {
-    offerOpen = false;
-    offerAt = performance.now() + OFFER_AGAIN_MS;
+  // A card still waiting to show is not closed (OFFER_HELD_MS at most).
+  if (offerOpen) {
+    if (engine.questDialogueOpen?.()) offerSeen = true;
+    else if (offerSeen || performance.now() - offerSince > OFFER_HELD_MS) {
+      offerOpen = false;
+      offerAt = performance.now() + OFFER_AGAIN_MS;
+    }
   }
   if (running(engine)) return;
   if (qa === 'accept' || qa === 'complete') {

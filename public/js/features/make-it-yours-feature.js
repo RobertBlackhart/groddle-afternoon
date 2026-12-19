@@ -18,8 +18,8 @@
  *   add &questdate=2027-02-01 while the schedule holds it back.
  * Canvas data: makeItYours ("offer-open", "active:<done steps>/<steps>", "done", or "").
  */
-import { acceptOffer } from '../quest-offers.js?v=858dfa75';
-import { parseQuestConversation } from '../quests.js?v=0a23ed96';
+import { acceptOffer } from '../quest-offers.js?v=913d1f12';
+import { parseQuestConversation } from '../quests.js?v=fd5d492c';
 import { qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import {
   MAKE_IT_YOURS_DEF,
@@ -28,7 +28,7 @@ import {
   inPracticeCopy,
   makeItYoursStep,
   makeItYoursToOffer,
-} from '../make-it-yours-quest.js?v=56db5b91';
+} from '../make-it-yours-quest.js?v=4c51ab28';
 
 export const MAKE_IT_YOURS_FEATURE_ID = 'make-it-yours';
 
@@ -38,6 +38,11 @@ export const AGAIN_MS = 10 * 60_000;
 
 let offerAt = 0;
 let offerOpen = false;
+// The card may wait behind another (game.js holdScriptedDialog, an award): offerSeen once it is up, offerSince when asked.
+let offerSeen = false;
+let offerSince = 0;
+/** How long a card asked for may wait to show before the offer counts as closed. */
+const OFFER_HELD_MS = 60_000;
 let lastCheck = 0;
 let lastData = null;
 let qa = '';
@@ -77,8 +82,13 @@ function offer(engine, forced = false) {
   if (offerOpen || typeof engine.offerQuestDialogue !== 'function') return false;
   if (!offerId(engine) || !quiet(engine, forced)) return false;
   offerOpen = true;
+  offerSeen = false;
+  offerSince = performance.now();
+  // Answered once: its own flag, so a card shown late (after a held dialog or an award) still takes its yes.
+  let answered = false;
   const done = (accepted) => {
-    if (!offerOpen) return;
+    if (answered) return;
+    answered = true;
     offerOpen = false;
     if (accepted) accept(engine);
     else offerAt = performance.now() + AGAIN_MS;
@@ -99,9 +109,13 @@ function offer(engine, forced = false) {
 
 function step(engine) {
   // An offer closed without an answer (its X, Escape) asks again later, as "Maybe later" does.
-  if (offerOpen && !engine.questDialogueOpen?.()) {
-    offerOpen = false;
-    offerAt = performance.now() + AGAIN_MS;
+  // A card still waiting to show is not closed (OFFER_HELD_MS at most).
+  if (offerOpen) {
+    if (engine.questDialogueOpen?.()) offerSeen = true;
+    else if (offerSeen || performance.now() - offerSince > OFFER_HELD_MS) {
+      offerOpen = false;
+      offerAt = performance.now() + AGAIN_MS;
+    }
   }
   if (!engine.questState || offerOpen) return;
   if (!offerId(engine)) {
