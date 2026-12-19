@@ -42,6 +42,16 @@ describe('world routes data', () => {
     assert.equal(n, data.counts.roads);
     assert.equal(data.subway.stations.length, data.counts.stations);
     for (const st of data.subway.stations) { assert.ok(Number.isInteger(st.street)); assert.ok(Number.isInteger(st.surface)); }
+    // Close-up paintings: the game's own region map art (js/hub-map-backgrounds.js), both sizes on disk.
+    const withArt = data.regions.filter((r) => r.bg);
+    assert.ok(withArt.length >= 40, `only ${withArt.length} regions have a close-up painting`);
+    for (const r of withArt) {
+      assert.match(r.bg[0], /^assets\/maps\/art\/bg\/[a-z0-9]+\.webp$/, r.name);
+      assert.equal(r.bg[1], r.bg[0].replace('.webp', '@2x.webp'), r.name);
+      for (const f of r.bg) assert.ok(existsSync(join(pub, f)), f);
+    }
+    assert.equal(data.world.hubW, 760);
+    assert.equal(data.world.hubH, 460);
     const under = data.regions.filter((r) => r.where === 'under').map((r) => r.name).sort();
     assert.deepEqual(under, ['Ilmenskie Caverns', 'Ilmenskie Deeps']);
   });
@@ -113,6 +123,16 @@ describe('world routes page', () => {
     assert.doesNotMatch(html, /(src|href)="(https?:)?\/\//);
     assert.doesNotMatch(js, /https?:\/\//);
     assert.deepEqual([...js.matchAll(/^import .* from '([^']+)'/gm)].map((m) => m[1].replace(/\?v=.*/, '')), ['./world-core.js']);
+  });
+  it('loads a region\'s full painting only up close, and lets go of it again', () => {
+    // The far view and the first paint use the thumbnails; the paintings come from closeArt, with a cap.
+    assert.match(js, /function closeArt\(/);
+    assert.match(js, /function planArt\(/);
+    assert.match(js, /r\.w \* cam\.k \* dpr < 300/);
+    assert.match(js, /ART_CAP/);
+    assert.match(js, /function sweepArt\(/);
+    assert.match(js, /releaseArt/);
+    assert.doesNotMatch(js, /picture\(ROOT \+ r\.bg/);
   });
   it('has no em or en dashes in what players read', () => {
     for (const [name, text] of [['index.html', html], ['world.js', js], ['world-core.js', readFileSync(join(pub, 'world/world-core.js'), 'utf8')]]) {

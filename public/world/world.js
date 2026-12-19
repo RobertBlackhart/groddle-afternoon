@@ -181,7 +181,7 @@ async function load() {
   }
   // Pictures: the chart and each region's painting; a region with no colour of its own takes its painting's.
   chart = await picture(ROOT + json.world.chart);
-  picture(ROOT + json.world.chartHi).then((img) => { chartHi = img; need = true; });
+  // The chart's sharp copy waits until the view is close enough to want it (drawChart).
   await Promise.all(regions.map(async (r) => {
     if (!r.thumb) return;
     r.img = await picture(ROOT + r.thumb);
@@ -309,6 +309,118 @@ function home(ms = 900) {
   flyTo(goal, ms);
 }
 
+// ---------- Close-up paintings ----------
+/**
+ * A region's full map painting (data `bg`: 760 x 460, and 1520 x 920), the same frame its street
+ * lines are drawn in, loaded only once its card is big on screen: the small one when the thumbnail
+ * would be stretched past twice its size, the large one when the card fills a good part of the
+ * screen. Each file is fetched once and its bytes kept; the decoded pictures are what take memory,
+ * so a picture not wanted for a few seconds is let go (decoded again from the kept bytes if wanted
+ * again), and only so many are held at once, fewer on a phone.
+ */
+const art = new Map(); // url -> { state, blob, pic, seen, ready, tier }
+const SMALL_PHONE = () => W <= 760 || (navigator.deviceMemory || 8) <= 4;
+const ART_CAP = () => (SMALL_PHONE() ? { 1: 6, 2: 2 } : { 1: 12, 2: 4 });
+const ART_IDLE_MS = 3000;
+let lastSweep = 0;
+async function decodeArt(blob) {
+  if (typeof createImageBitmap === 'function') return createImageBitmap(blob);
+  const img = new Image();
+  img.src = URL.createObjectURL(blob);
+  await img.decode();
+  return img;
+}
+function releaseArt(a) {
+  if (!a.pic) return;
+  if (typeof a.pic.close === 'function') a.pic.close();
+  else if (a.pic.src?.startsWith('blob:')) URL.revokeObjectURL(a.pic.src);
+  a.pic = null;
+  a.state = 'idle';
+}
+async function loadArt(url, a) {
+  a.state = 'loading';
+  try {
+    if (!a.blob) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`${url} ${res.status}`);
+      a.blob = await res.blob();
+    }
+    const pic = await decodeArt(a.blob);
+    if (a.state !== 'loading') { if (pic.close) pic.close(); return; }
+    Object.assign(a, { pic, state: 'ready', ready: now() });
+    need = true;
+  } catch { a.state = 'failed'; }
+}
+/** Ask for a painting this frame: the entry when its picture is ready, else null (and its load starts). */
+function wantArt(url, tier, t) {
+  let a = art.get(url);
+  if (!a) { a = { state: 'idle', blob: null, pic: null, seen: t, ready: 0, tier }; art.set(url, a); }
+  a.seen = t;
+  if (a.state === 'idle') loadArt(url, a);
+  return a.state === 'ready' ? a : null;
+}
+/** Let go of pictures not wanted lately, then the least lately wanted past the cap. */
+function sweepArt(t) {
+  if (t - lastSweep < 1000) return;
+  lastSweep = t;
+  const cap = ART_CAP();
+  for (const tier of [1, 2]) {
+    const held = [...art.values()].filter((a) => a.tier === tier && a.pic);
+    for (const a of held) if (t - a.seen > ART_IDLE_MS) releaseArt(a);
+    // A safety net: planArt already asks for no more than the cap (a large card's small one, while
+    // the large one comes, is the only extra).
+    held.filter((a) => a.pic).sort((a, b) => b.seen - a.seen).slice(tier === 1 ? cap[1] + cap[2] : cap[2]).forEach(releaseArt);
+  }
+}
+/**
+ * Which cards get a painting this frame, region -> 1 (small) or 2 (large): the cards on screen whose
+ * thumbnail would be stretched past twice its size, biggest on screen first, at most ART_CAP of
+ * each, so what is asked for never outgrows what is kept. A large one only for a card that fills a
+ * good part of the screen. New loads start only once the view is still (not mid-flight or mid-drag).
+ */
+let artPlan = new Map();
+let artStill = true;
+function planArt(t) {
+  artPlan = new Map();
+  artStill = !tween && !dragging && !pinch;
+  const cap = ART_CAP();
+  const cards = [];
+  for (const r of regions) {
+    if (!r.bg || r.w * cam.k * dpr < 300) continue;
+    const z = zOf(r, t);
+    const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([dx, dy]) => project(r.x + dx * r.w / 2, r.y + dy * r.h / 2, z));
+    const xs = pts.map((p) => p[0]); const ys = pts.map((p) => p[1]);
+    const seen = Math.max(0, Math.min(W, Math.max(...xs)) - Math.max(0, Math.min(...xs))) * Math.max(0, Math.min(H, Math.max(...ys)) - Math.max(0, Math.min(...ys)));
+    if (seen > 0) cards.push([seen, r]);
+  }
+  cards.sort((a, b) => b[0] - a[0]);
+  let large = 0; let small = 0;
+  for (const [seen, r] of cards) {
+    const css = r.w * cam.k;
+    if (large < cap[2] && css * dpr > 800 && seen > W * H * 0.1) { artPlan.set(r.i, 2); large++; }
+    else if (small < cap[1]) { artPlan.set(r.i, 1); small++; }
+  }
+}
+/** Ask for a painting: the entry when ready; a new load only while the view is still. */
+function artFor(url, tier, t) {
+  const a = art.get(url);
+  if (!a && !artStill) return null;
+  if (a && a.state === 'idle' && !artStill) { a.seen = t; return null; }
+  return wantArt(url, tier, t);
+}
+/** The paintings to draw over a card this frame, [{ pic, fade }] small then large, or null for the thumbnail alone. */
+function closeArt(r, z, t) {
+  const tier = artPlan.get(r.i);
+  if (!tier) return null;
+  const hi = tier === 2 ? artFor(ROOT + r.bg[1], 2, t) : null;
+  // The small one stays wanted while the large one comes, so the card never drops back to the thumbnail.
+  const lo = !hi || hi.ready > t - 400 ? artFor(ROOT + r.bg[0], 1, t) : null;
+  const fade = (x) => (reduced.matches ? 1 : Math.min(1, (t - x.ready) / 350));
+  const layers = [lo, hi].filter(Boolean).map((x) => ({ pic: x.pic, fade: fade(x) }));
+  if (layers.some((l) => l.fade < 1)) need = true;
+  return layers.length ? layers : null;
+}
+
 // ---------- Drawing ----------
 function roundRect(x, y, w, h, r) {
   ctx.beginPath();
@@ -331,14 +443,17 @@ function draw(t) {
   // Islands, far ones first.
   const order = regions.map((r) => [project(r.x, r.y, zOf(r, t))[2], r]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
   shown = { streets: [], islands: [] };
+  planArt(t);
   for (const r of order) drawIsland(r, t, dim(r));
   drawArcs(t);
   if (route) drawRoute(route, t);
   drawLabels(t, order);
   if (walk) drawTraveller(t);
+  sweepArt(t);
 }
 function drawChart() {
   plane(0);
+  if (cam.k * dpr > 1.4 && chartHi === null) { chartHi = false; picture(ROOT + data.world.chartHi).then((img) => { chartHi = img; need = true; }); }
   const img = chartHi && cam.k * dpr > 1.4 ? chartHi : chart;
   ctx.save();
   ctx.shadowColor = colours.shadow;
@@ -449,6 +564,13 @@ function drawIsland(r, t, alpha) {
   ctx.clip();
   if (r.img) ctx.drawImage(r.img, x - w / 2, y - h / 2, w, h);
   else { ctx.fillStyle = r.ink?.tint || colours.moss; ctx.fillRect(x - w / 2, y - h / 2, w, h); }
+  // Up close, the region map's full painting over the little one, fading in as it arrives.
+  for (const big of closeArt(r, z, t) || []) {
+    ctx.globalAlpha = alpha * (under ? 0.92 : 1) * big.fade;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(big.pic, x - w / 2, y - h / 2, w, h);
+    ctx.globalAlpha = alpha * (under ? 0.92 : 1);
+  }
   ctx.fillStyle = under ? (colours.dark ? 'rgba(40,24,56,0.42)' : 'rgba(70,40,95,0.28)') : colours.wash;
   ctx.fillRect(x - w / 2, y - h / 2, w, h);
   // Close up the little painting would blur: it fades toward paper so the streets carry the map.

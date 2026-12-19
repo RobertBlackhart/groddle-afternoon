@@ -16,6 +16,10 @@
  *  - assets/maps/hubs/hub-<id>.json (GSJS inc_data_maps_prod.js): each street's line on its region's
  *    760 x 460 map, the region's colour; assets/maps/art/thumbs/sm_*.jpg (world_map.fla) the
  *    region's painting, assets/maps/art/place-crops/ for the regions Glitch drew none for;
+ *  - js/hub-map-backgrounds.js (assets/maps/art/bg/backgrounds.json): the region map's full painting
+ *    the game's Map draws behind the streets (x1 760 x 460, x2 1520 x 920), filling the same frame
+ *    the street lines are in (js/map-graph.js draws it at 0, 0, mapW x mapH); the viewer loads it
+ *    only up close. Most are the remake's own CC0 repaints of the thumbnails (G522, G569);
  *  - js/map-views-data.js WORLD_MAP (world_map.fla): each region's spot on the painted world chart;
  *  - assets/content/signpost-graph.json through the Encyclopedia's entries: each street's visible
  *    signposts and doors (a door's key, when it needs one);
@@ -77,6 +81,7 @@ export async function buildWorldData() {
   const { loadEncyclopedia } = await import(pathToFileURL(join(root, 'tools/encyclopedia/data.mjs')).href);
   const { WORLD_MAP } = await import(pathToFileURL(join(PUB, 'js/map-views-data.js')).href);
   const { SUBWAY_LINE } = await import(pathToFileURL(join(PUB, 'js/subway-line.js')).href);
+  const { HUB_MAP_BACKGROUNDS } = await import(pathToFileURL(join(PUB, 'js/hub-map-backgrounds.js')).href);
   const d = await loadEncyclopedia();
   const byName = (a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }) || a.id.localeCompare(b.id);
   const places = [...d.entries.values()].filter((e) => e.section === 'places').sort(byName);
@@ -139,8 +144,10 @@ export async function buildWorldData() {
     const spot = chartSpot(hubId);
     const hub = JSON.parse(readFileSync(join(PUB, 'assets/maps/hubs', `hub-${hubId}.json`), 'utf8'));
     const pic = p.icon?.src || null;
+    const bg = HUB_MAP_BACKGROUNDS[hubId];
+    if ((hub.mapW || HUB_W) !== HUB_W || (hub.mapH || HUB_H) !== HUB_H) throw new Error(`world-map: ${p.name}'s map is not ${HUB_W} x ${HUB_H}, so its painting would not line up`);
     return {
-      id: p.id, hub: hubId, name: p.name, color: hubColour(hub.color), thumb: pic,
+      id: p.id, hub: hubId, name: p.name, color: hubColour(hub.color), thumb: pic, bg: bg ? [bg.x1, bg.x2] : null,
       at: spot ? [spot.x, spot.y, 0] : null, w: spot ? spot.w : OFF_W, where: spot ? 'chart' : 'off',
     };
   });
