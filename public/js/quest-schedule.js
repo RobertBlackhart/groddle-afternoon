@@ -1,0 +1,47 @@
+/**
+ * New quests open a week or so apart (Austin 2026-12-19: "we should roll out new quest gradually not
+ * all at once. May pace them out 1 or 2 per week?"). Ours: Glitch added quests with its releases.
+ *
+ * A quest listed here is built and shipped ahead, but no one is offered it before its date: the
+ * quest offers (quest-offers.js eligibleTrigger) and each made quest's own offer
+ * (craftyQuestToOffer and the like) ask questScheduledOpen first. A quest already in a player's
+ * log is never taken away. Online the date is read on the server's clock (server-clock.js), so
+ * a changed computer clock opens nothing early; solo falls back to the device clock, which only
+ * opens a quest early for that one player.
+ *
+ * Dates open at 20:00 UTC (noon Pacific, as seasons.js parseSeasonDate). QA: ?questdate=YYYY-MM-DD.
+ * Austin 2026-12-19, Explainer dec-19-quests-for-finished-features.
+ */
+import { serverClockNow } from './server-clock.js?v=168162dd';
+
+/** Quest class id -> the date it is first offered (YYYY-MM-DD). Unlisted quests open as they ship. */
+export const QUEST_SCHEDULE = Object.freeze({
+  // Call 6 (A): two quests Tiny Speck started and never finished (quests/daily_mechanics.js, animal_friend.js).
+  daily_mechanics: '2027-01-11',
+  animal_friend: '2027-01-18',
+});
+
+/** The moment a quest opens, in ms, or 0 when it is not scheduled. PURE. */
+export function questOpensAt(id, schedule = QUEST_SCHEDULE) {
+  const m = String(schedule[id] || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 20, 0, 0) : 0;
+}
+
+/** True when quest `id` may be offered at `now`. PURE. */
+export function questScheduledOpen(id, now, schedule = QUEST_SCHEDULE) {
+  const at = questOpensAt(id, schedule);
+  return !at || Number(now) >= at;
+}
+
+/** The QA date (?questdate=YYYY-MM-DD at noon Pacific), or null. PURE. */
+export function parseQuestDate(text) {
+  const m = String(text || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 20, 0, 0) : null;
+}
+
+/** Now, for the schedule: the QA date when given, else the server-synced clock. */
+export function questScheduleNow() {
+  let qa = null;
+  try { qa = parseQuestDate(new URLSearchParams(globalThis.location?.search || '').get('questdate')); } catch { qa = null; }
+  return qa ?? serverClockNow();
+}

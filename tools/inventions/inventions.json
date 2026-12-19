@@ -8365,6 +8365,26 @@
    "rows": []
   },
   {
+   "id": "quest-schedule",
+   "title": "New quests open on dates a week or so apart, built and shipped ahead, read on the server's clock online",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/quest-schedule.js",
+     "symbol": "QUEST_SCHEDULE"
+    },
+    {
+     "file": "public/js/quest-offers.js",
+     "symbol": "eligibleTrigger"
+    }
+   ],
+   "why": "Glitch added quests with its releases. Austin wants new quests paced, one or two a week, not all at once, so each is built ahead and opens on its date; a quest already in a log is never taken away.",
+   "ruling": "Austin 2026-12-19: \"we should roll out new quest gradually not all at once. May pace them out 1 or 2 per week?\"",
+   "noCompare": "A timing rule, not a picture.",
+   "rows": []
+  },
+  {
    "id": "unexpand-refund-what-was-spent",
    "title": "Un-expanding a house gives back what that expansion took and that segment's share of the upper floors at the price each was built at (Glitch gave a fixed parts set, from below the starting width too); taking a machine apart stands in the ledger as far as its parts were paid for",
    "kind": "behaviour",

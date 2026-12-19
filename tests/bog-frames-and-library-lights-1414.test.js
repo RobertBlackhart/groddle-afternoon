@@ -47,7 +47,7 @@ const {
   setActiveBogStyle,
 } = await import('../public/js/bog-apartment.js?v=736d43da');
 const { setBogApartment } = await import('../public/js/apartment.js?v=35d79a6a');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=3eb21566');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=cf45ab59');
 const {
   enableHomeNight,
   homeNightAmbient,
@@ -56,7 +56,7 @@ const {
 } = await import('../public/js/home-night.js?v=351ac1d4');
 const { isLampFurniture, isSwitchable, ownLightOf } = await import('../public/js/home-lights.js?v=7ba370fa');
 const { LIBRARY_ROOM, libraryTsid } = await import('../public/js/group-hall-library.js?v=1826aa1e');
-const { LIBRARY_WINDOW_LIGHT, hallLibraryFeature } = await import('../public/js/features/hall-library-feature.js?v=00b2e65d');
+const { LIBRARY_WINDOW_LIGHT, hallLibraryFeature } = await import('../public/js/features/hall-library-feature.js?v=25e3ff95');
 const { setHallFeatures } = await import('../public/js/group-hall-lot.js?v=69600f67');
 
 const ROOT = join(import.meta.dirname, '..');

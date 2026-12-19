@@ -22,11 +22,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=594d467a';
-import { createQuestState } from '../public/js/quests.js?v=3226cec6';
-import { markOffered, waitingOffers } from '../public/js/quest-offers.js?v=6a3aea80';
-import { questOffersFeature, EMERGENCY_SNOOZE_MS } from '../public/js/features/quest-offers-feature.js?v=455bc964';
-import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=81b2e690';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=75a71ca2';
+import { createQuestState } from '../public/js/quests.js?v=63b18115';
+import { markOffered, waitingOffers } from '../public/js/quest-offers.js?v=422b6a41';
+import { questOffersFeature, EMERGENCY_SNOOZE_MS } from '../public/js/features/quest-offers-feature.js?v=f0f75ba3';
+import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=fd2be05f';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=084c3835';
 import { HELL_LOCATION, createHellState, croak } from '../public/js/hell.js?v=280262b6';
 

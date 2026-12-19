@@ -18,8 +18,8 @@ import {
   setMetabolicLossGate,
   shiftMetabolic,
 } from '../public/js/metabolics.js?v=48f784bf';
-import { applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=83f937e5';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=594d467a';
+import { applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=30a1c2eb';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=75a71ca2';
 import { HELL_TEXT, metabolicGate, normalizeHellState } from '../public/js/hell.js?v=280262b6';
 import { BUTTER_UP, butterUpChicken } from '../public/js/animal-flattery.js?v=00eec4db';
 import { SET_FREE, applySetFree } from '../public/js/animal-set-free.js?v=6fcd8355';

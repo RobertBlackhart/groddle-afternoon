@@ -73,11 +73,12 @@
  */
 
 import { VENDOR_NPCS, VENDOR_NPC_CLASSES } from './vendor-npcs.js?v=90b0c123';
-import { getBuffCatalog, getQuestCatalog } from './content-catalogs.js?v=594d467a';
+import { getBuffCatalog, getQuestCatalog } from './content-catalogs.js?v=75a71ca2';
 import { levelInfoForXp } from './progression.js?v=05ff0260';
 import { brokenToolCopies } from './tools.js?v=bf96d2f1';
 import { offerableMultiplayerQuest } from './quests-mp.js?v=e697cec3';
 import { armedKey } from './quest-armed.js?v=08dee976';
+import { questScheduledOpen, questScheduleNow } from './quest-schedule.js?v=d77fcd40';
 import {
   assignQuest,
   completeQuest,
@@ -85,7 +86,7 @@ import {
   parseQuestConversation,
   cleanQuestMarkup,
   eventToCounter,
-} from './quests.js?v=3226cec6';
+} from './quests.js?v=63b18115';
 
 /** Original: only one offer every 5 minutes (quests_offer delay = 60 * 5). */
 export const OFFER_INTERVAL_MS = 5 * 60 * 1000;
@@ -665,6 +666,8 @@ function eligibleTrigger(def, questState, pc, ctx, { npc = false } = {}) {
   if (!def?.solo && !mp) return null;
   if (def.custom && !ctx.includeCustom) return null;
   if (!offerableStatus(questState, def, { npc })) return null;
+  // Austin 2026-12-19 (js/quest-schedule.js): a new quest is offered from its date, a week or so apart.
+  if (!questScheduledOpen(def.classTsid, ctx.scheduleNow ?? questScheduleNow())) return null;
   // Austin 2026-11-03 (js/quest-reach.js): a quest that needs a street no open road reaches yet
   // waits until one does (street-jobs-feature questHold: closed project roads, solo or the shared
   // world), from the familiar and from every NPC (their callers' ctx, or the check the game set).

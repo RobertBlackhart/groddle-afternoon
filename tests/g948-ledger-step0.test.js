@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { gameFiles, gameText } from '../tools/build-economy.mjs';
-import { RARE_STORE } from '../public/js/quest-rooms/penalty.js?v=f5fd3ab5';
+import { RARE_STORE } from '../public/js/quest-rooms/penalty.js?v=3a681837';
 import { RARE_VENDOR_OFFERS } from '../public/js/rare-vendor.js?v=f71b3e34';
 import { CAMERA_OFFER } from '../public/js/snaps.js?v=a3731bb5';
 

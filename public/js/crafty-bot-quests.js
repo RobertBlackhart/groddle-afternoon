@@ -23,6 +23,7 @@
  * Glitch's first-tool quests (get_first_tool: 100 iMG, 20 mood). No currants or items: those the site's
  * ledger credits only for the quests in its economy table, and these need no change there.
  */
+import { questScheduledOpen, questScheduleNow } from './quest-schedule.js?v=d77fcd40';
 
 export const CRAFTY_QUEST_ONE = 'craftybot_beginnings';
 export const CRAFTY_QUEST_TWO = 'craftybot_pockets_and_pebbles';
@@ -109,12 +110,14 @@ export function withCraftyBotQuests(catalog) {
  * PURE: the Crafty Bot quest to offer now, or null. Only to an owner of the bot; one at a time (none while
  * either runs); the second only once the first is done; a done quest never again (not repeatable).
  */
-export function craftyQuestToOffer(questState, { owned = false } = {}) {
+export function craftyQuestToOffer(questState, { owned = false, now = questScheduleNow() } = {}) {
   if (!owned || !questState) return null;
+  // Austin 2026-12-19 (js/quest-schedule.js): new quests open a week or so apart.
+  const open = (id) => questScheduledOpen(id, now);
   const done = new Set(Array.isArray(questState.completed) ? questState.completed : []);
   const active = questState.active || {};
   if (CRAFTY_QUEST_IDS.some((id) => active[id])) return null;
-  if (!done.has(CRAFTY_QUEST_ONE)) return CRAFTY_QUEST_ONE;
-  if (!done.has(CRAFTY_QUEST_TWO)) return CRAFTY_QUEST_TWO;
+  if (!done.has(CRAFTY_QUEST_ONE)) return open(CRAFTY_QUEST_ONE) ? CRAFTY_QUEST_ONE : null;
+  if (!done.has(CRAFTY_QUEST_TWO)) return open(CRAFTY_QUEST_TWO) ? CRAFTY_QUEST_TWO : null;
   return null;
 }

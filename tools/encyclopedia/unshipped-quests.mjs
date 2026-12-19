@@ -39,7 +39,7 @@
 import { withOursQuests } from '../../public/js/vine-radio.js?v=73986513';
 import { withReplayQuest } from '../../public/js/newxp-replay.js?v=0f8d039f';
 import { withRefrigeratorQuest } from '../../public/js/refrigerator.js?v=ded2cfc6';
-import { withCraftyBotQuests } from '../../public/js/crafty-bot-quests.js?v=0e0cde08';
+import { withCraftyBotQuests } from '../../public/js/crafty-bot-quests.js?v=a328dfc5';
 
 export const CAMERA_LINE = Object.freeze(['say_cheese', 'questswhere_the_heart_isjs', 'snappy_explorer', 'animal_qrazy', 'omg_bacon', 'wierd_n_wild', 'dead_head']);
 

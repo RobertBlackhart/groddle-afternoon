@@ -20,7 +20,7 @@ import { withOursQuests } from './vine-radio.js?v=73986513';
 import { withReplayQuest } from './newxp-replay.js?v=0f8d039f';
 import { withRefrigeratorQuest } from './refrigerator.js?v=ded2cfc6';
 // Ours (Austin 2026-12-19, Explainer dec-19-crafty-bot-polish call 3): the Crafty Bot's two quests.
-import { withCraftyBotQuests } from './crafty-bot-quests.js?v=0e0cde08';
+import { withCraftyBotQuests } from './crafty-bot-quests.js?v=a328dfc5';
 
 const CACHE = {
   quests: null,
