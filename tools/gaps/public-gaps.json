@@ -12408,6 +12408,353 @@
    "commits": [
     "game:97d321a94e1"
    ]
+  },
+  {
+   "id": "F740",
+   "area": "Tutorial",
+   "show": "fixing",
+   "text": "In the tutorial, the Magic Rock could vanish after a new player visited the house and never come back, leaving no way on but a reload.",
+   "report": 1584,
+   "commits": [
+    "game:e74294e56fab"
+   ]
+  },
+  {
+   "id": "F741",
+   "area": "Quest rooms",
+   "show": "fixing",
+   "text": "In the Mental Block quests the tube's target and the Limit board's stop markers were hard to see, and the view did not keep the tube in sight as Glitch's camera did.",
+   "report": 1598,
+   "commits": [
+    "game:47c37b1f6fb9",
+    "game:24df6b6e050a"
+   ]
+  },
+  {
+   "id": "F742",
+   "area": "Quest rooms",
+   "show": "fixing",
+   "text": "An Autumn Day, the Annex of A Summer's Day and Mental Block had rows of drawn spikes for grass instead of Tiny Speck's soft grass.",
+   "report": 1576,
+   "commits": [
+    "game:ab2b35b3be79",
+    "game:5b8f80c25496",
+    "game:cac397c35b86"
+   ]
+  },
+  {
+   "id": "F743",
+   "area": "Quest rooms",
+   "show": "fixing",
+   "text": "In Being Watched, every TV turned its screen away from you.",
+   "commits": [
+    "game:3c17996c75cd"
+   ]
+  },
+  {
+   "id": "F744",
+   "area": "Food, buffs and making",
+   "show": "fixing",
+   "text": "Shift-click munched every herb except Gandlevery.",
+   "report": 1569,
+   "commits": [
+    "game:eab03b1991ef"
+   ]
+  },
+  {
+   "id": "F745",
+   "area": "Making",
+   "show": "fixing",
+   "text": "While a batch ran, Make showed the live energy price instead of the batch's own, and the Grinder tile did not show that the Grand Ol' Grinder would be used.",
+   "report": 1581,
+   "commits": [
+    "game:e76fe01b9319"
+   ]
+  },
+  {
+   "id": "F746",
+   "area": "Machines",
+   "show": "fixing",
+   "text": "What a Crafty Bot made that did not fit in a full pack went onto the magic rock instead of landing at your feet, as in Glitch.",
+   "report": 1566,
+   "commits": [
+    "game:7588d70f6237",
+    "game:c2d7a8377e12"
+   ]
+  },
+  {
+   "id": "F747",
+   "area": "Interface",
+   "show": "fixing",
+   "text": "The loading card's Led by line named whoever was looking instead of the upgrade's real leaders, and a restored apartment tower still showed its old broken look there.",
+   "report": 1568,
+   "commits": [
+    "game:deb3deb13974",
+    "game:bd5c1adb4b2c",
+    "game:66d75855eef0",
+    "server:ca8ed21"
+   ]
+  },
+  {
+   "id": "F748",
+   "area": "Interface",
+   "show": "fixing",
+   "text": "Things behind an open window, such as a cabinet's, still lit up under the mouse.",
+   "report": 1570,
+   "commits": [
+    "game:83fa1b7c6a11"
+   ]
+  },
+  {
+   "id": "F749",
+   "area": "Phones",
+   "show": "fixing",
+   "text": "On phones, a long note or Book page could push its Close button out of view.",
+   "report": 1589,
+   "commits": [
+    "game:087f06755c61"
+   ]
+  },
+  {
+   "id": "F750",
+   "area": "Map",
+   "show": "fixing",
+   "text": "The Map could not draw a route from a group's Hall Room or Library.",
+   "report": 1594,
+   "commits": [
+    "game:087f06755c61"
+   ]
+  },
+  {
+   "id": "F751",
+   "area": "Groups",
+   "show": "fixing",
+   "text": "Moving a piece in a group hall could add an extra copy of the starting kit, and the hall's Decorate window could cover your character.",
+   "report": 1559,
+   "commits": [
+    "game:69534f7eb39a",
+    "site:0805609"
+   ]
+  },
+  {
+   "id": "F752",
+   "area": "Groups",
+   "show": "fixing",
+   "text": "A group hall's cabinet and vault could only slide left and right, never toward the wall or toward you.",
+   "report": 1595,
+   "commits": [
+    "game:98268a933e4e",
+    "site:58ebdda"
+   ]
+  },
+  {
+   "id": "F753",
+   "area": "Homes",
+   "show": "fixing",
+   "text": "Icons and Gnomes set on furniture did not stack in order with flowers and other things on it, and home machines drew behind a garden's edge.",
+   "report": 1588,
+   "commits": [
+    "game:16aa91e9b468"
+   ]
+  },
+  {
+   "id": "F754",
+   "area": "Homes",
+   "show": "fixing",
+   "text": "Plants on a home street grew through the Mailbox.",
+   "commits": [
+    "game:5b1e290e935d"
+   ]
+  },
+  {
+   "id": "F755",
+   "area": "Homes",
+   "show": "fixing",
+   "text": "In a Bog apartment's Decorate the Layout tiles were blank, so the other layouts were hard to find.",
+   "report": 1572,
+   "commits": [
+    "game:0ecc8168a366"
+   ]
+  },
+  {
+   "id": "F756",
+   "area": "Homes",
+   "show": "fixing",
+   "text": "In Bog apartments the room's lights off, Only this one and a placed Light Switch did not work the built-in lanterns, and a Light Switch could not be flipped.",
+   "report": 1583,
+   "commits": [
+    "game:daaeb895da67"
+   ]
+  },
+  {
+   "id": "F757",
+   "area": "Items",
+   "show": "fixing",
+   "text": "Giving a bag with things in it sent an empty bag, and the things stayed in your pack.",
+   "report": 1586,
+   "commits": [
+    "game:006d89a7a135",
+    "server:a80297a",
+    "site:be27add"
+   ]
+  },
+  {
+   "id": "F758",
+   "area": "Vendors",
+   "show": "fixing",
+   "text": "Vendors offered to buy furniture.",
+   "report": 1580,
+   "commits": [
+    "game:c070563129e3",
+    "site:49232a7"
+   ]
+  },
+  {
+   "id": "F759",
+   "area": "Achievements",
+   "show": "fixing",
+   "text": "The Bathed in Sloth-Slobber counter did not say that only walking under a hiding sloth counts.",
+   "report": 1599,
+   "commits": [
+    "game:c070563129e3"
+   ]
+  },
+  {
+   "id": "F760",
+   "area": "Graphics",
+   "show": "fixing",
+   "text": "With the Social drawer open, trees and rocks could show twice at a street's right end.",
+   "report": 1601,
+   "commits": [
+    "game:774ce3698609"
+   ]
+  },
+  {
+   "id": "F761",
+   "area": "Avatars",
+   "show": "fixing",
+   "text": "The character builder kept its page arrows and colours below the fold, and the list jumped when you picked a style.",
+   "report": 1582,
+   "commits": [
+    "game:fdbd4aafeb52"
+   ]
+  },
+  {
+   "id": "F762",
+   "area": "Encyclopedia",
+   "show": "fixing",
+   "text": "Encyclopedia pages for items made for Groddle showed a small pack icon blown up instead of their large art.",
+   "commits": [
+    "game:343653eae6d6"
+   ]
+  },
+  {
+   "id": "F763",
+   "area": "Seasons",
+   "show": "fixing",
+   "text": "On phones, tapping a named Glitchmas ornament opened the tree's menu instead of showing its name.",
+   "commits": [
+    "game:e76fe01b9319"
+   ]
+  },
+  {
+   "id": "F764",
+   "area": "Groups",
+   "show": "fixing",
+   "text": "In a group hall's Decorate, the arrow keys do not move the cabinet or the vault yet."
+  },
+  {
+   "id": "F765",
+   "area": "Homes",
+   "show": "fixing",
+   "text": "Hiding the built-in lights one room at a time works only in Bog apartments so far."
+  },
+  {
+   "id": "F766",
+   "area": "Homes",
+   "show": "fixing",
+   "text": "The Light Switch still uses a plate drawn at an angle for apartment walls, so on a flat wall it looks turned. A front-facing one is on the way."
+  },
+  {
+   "id": "F767",
+   "area": "Graphics",
+   "show": "fixing",
+   "text": "With the Social drawer open, about ten streets show plain sky at their right end where Glitch had a tree or a hill."
+  },
+  {
+   "id": "F768",
+   "area": "Quest rooms",
+   "show": "lost",
+   "text": "Nothing of An Old Fashioned B&E's lab art survives, so it is drawn by hand to match players' snaps, and no snap shows what stood under the TVs in Being Watched."
+  },
+  {
+   "id": "F1383",
+   "area": "Homes",
+   "show": "fixing",
+   "text": "In a tower or a house with floors, an item picked up on one floor could still be drawn there when seen from another floor.",
+   "commits": [
+    "game:ab9b5df723af"
+   ]
+  },
+  {
+   "id": "F1384",
+   "area": "Quest rooms",
+   "show": "fixing",
+   "text": "Trying Breezy, EZ Cookin' or Talking 'bout Soil Appreciation again put its food, tools and earth out again each time.",
+   "commits": [
+    "game:8f83f9759303",
+    "game:5c45dcd9733c"
+   ]
+  },
+  {
+   "id": "F1385",
+   "area": "Quest rooms",
+   "show": "fixing",
+   "text": "Leaving a quest room loaded the street a second time.",
+   "commits": [
+    "game:dc09f5b8a2c5"
+   ]
+  },
+  {
+   "id": "F1386",
+   "area": "Quest rooms",
+   "show": "fixing",
+   "text": "In Mental Block, falling between the blocks at a station already cleared left no Climb out.",
+   "commits": [
+    "game:57bfb49d087d"
+   ]
+  },
+  {
+   "id": "F1387",
+   "area": "Interface",
+   "show": "fixing",
+   "text": "On phones, the Menu button's icon moved off centre while a dot or a red pip showed on it.",
+   "commits": [
+    "game:add23b04778f"
+   ]
+  },
+  {
+   "id": "F1388",
+   "area": "Trading",
+   "show": "fixing",
+   "text": "A worn tool given to another player arrived with all its points back.",
+   "commits": [
+    "game:002305ed4576",
+    "site:0577cd8",
+    "server:dd709d2"
+   ]
+  },
+  {
+   "id": "F1389",
+   "area": "Homes",
+   "show": "fixing",
+   "text": "The Firebog Fireplace is tall enough to poke through the floor above in Bog apartment cellars."
+  },
+  {
+   "id": "F1390",
+   "area": "Streets",
+   "show": "fixing",
+   "text": "The Enchanted Forest hollows have a narrow strip outside their side walls; a player set down there can't walk back in."
   }
  ]
 }

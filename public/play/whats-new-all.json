@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.116.0",
+      "date": "2026-12-19",
+      "lines": [
+        "The Map's Find is open to everyone: look up where to harvest, shop or donate, and set a route there.",
+        "Give can hand over a whole bag with everything inside it.",
+        "New Magic Rock quests open about once a week, starting December 28.",
+        "The character builder shows a full page of styles and every colour at once.",
+        "Fen apartments can hide their built-in lights room by room, and the Light Switch flips."
+      ]
+    },
+    {
       "version": "v0.115.0",
       "date": "2026-12-18",
       "lines": [
