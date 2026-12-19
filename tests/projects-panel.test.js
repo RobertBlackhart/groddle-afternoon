@@ -468,7 +468,8 @@ describe('Projects panel wiring', () => {
     assert.match(classic, /:is\(#quest-panel, #projects-panel, #make-panel\) \.ui-sheet-body/);
     assert.match(classic, /#projects-list \.pj-card \{/);
     assert.match(style, /\[data-ui="modern"\] #projects-list \.pj-card \{/);
-    assert.match(style, /\.more-menu:has\(\.pj-dot:not\(\[hidden\]\)\) \.more-btn::before/);
+    // #1606: on the Menu button's ::after (its ::before is the icon).
+    assert.match(style, /\.more-menu:has\(\.pj-dot:not\(\[hidden\]\)\) #more-btn::after/);
   });
 
   it('online it asks with project_sync mine and takes project_mine; the Map card opens it', () => {

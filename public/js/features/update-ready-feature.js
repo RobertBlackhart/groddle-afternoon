@@ -72,7 +72,7 @@ const STYLE = `
   :root.touch-phone[data-ui="modern"] .top-bar .update-ready-btn { display: none; }
   :root.touch-phone[data-ui="modern"] .more-list #menu-update-btn:not([hidden]) { display: flex; align-items: center; gap: var(--space-2); grid-column: 1 / -1; color: var(--accent); font-weight: var(--fw-heavy); }
   :root.touch-phone[data-ui="modern"] .top-bar .more-menu:has(#menu-update-btn:not([hidden])) #more-btn { position: relative; }
-  :root.touch-phone[data-ui="modern"] .top-bar .more-menu:has(#menu-update-btn:not([hidden])) #more-btn::before { content: ''; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: var(--radius-round); background: var(--accent); box-shadow: 0 0 0 2px var(--surface-raised); pointer-events: none; }
+  :root.touch-phone[data-ui="modern"] .top-bar .more-menu:has(#menu-update-btn:not([hidden])) #more-btn::after { content: ''; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: var(--radius-round); background: var(--accent); box-shadow: 0 0 0 2px var(--surface-raised); pointer-events: none; }
 }
 `;
 

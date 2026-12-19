@@ -12526,7 +12526,8 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
 [data-ui="modern"] .hud-tip .hud-tip-icon { flex: none; width: 40px; height: 40px; margin: -2px 0 -2px -4px; object-fit: contain; object-view-box: var(--skill-crop); }
 [data-ui="modern"] .top-bar .more-menu { position: static; display: contents; }
 [data-ui="modern"] .top-bar .more-btn::after { content: none; }
-[data-ui="modern"] .top-bar .more-menu:has(.mail-unread-badge:not([hidden])) .more-btn::after { content: none; }
+/* #1606: Classic's dot (above) is a flow item; in Modern's grid button it pushed the icon aside, so Modern draws its own pips. */
+[data-ui="modern"] .top-bar .more-menu:has(.mail-unread-badge:not([hidden]), .pj-dot:not([hidden])) .more-btn::after { content: none; }
 
 /* Popovers: the Menu, Sound, the player card and "Something to eat", under the bar. */
 [data-ui="modern"] .top-bar .more-list,
@@ -14622,7 +14623,10 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 /* The quiet mark for a project finished since you last looked: a dot on the Menu row and the Menu button. */
 .more-list #projects-btn .pj-dot { display: inline-block; width: 7px; height: 7px; margin-left: var(--space-2); border-radius: var(--radius-round); background: var(--accent); vertical-align: middle; }
 .more-list #projects-btn .pj-dot[hidden] { display: none; }
-[data-ui="modern"] .top-bar .more-menu:has(.pj-dot:not([hidden])) .more-btn::before { content: ''; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: var(--radius-round); background: var(--accent); box-shadow: 0 0 0 2px var(--surface-raised); pointer-events: none; }
+/* #1606: on ::after, as mail's pip: ::before is the Menu icon (ICONSK), and the dot there moved the icon up and right
+   in a white ring. Waiting mail's red pip (the same corner) wins over it. */
+[data-ui="modern"] .top-bar .more-menu:has(.pj-dot:not([hidden])) #more-btn { position: relative; }
+[data-ui="modern"] .top-bar:not([data-mail-waits]) .more-menu:has(.pj-dot:not([hidden])) #more-btn::after { content: ''; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: var(--radius-round); background: var(--accent); box-shadow: 0 0 0 2px var(--surface-raised); pointer-events: none; }
 
 /* Make: the tools screen (two buttons across the sheet), the way back on a tool's screen, search and
    "Can make now", and the recipes in a 3-column grid. */

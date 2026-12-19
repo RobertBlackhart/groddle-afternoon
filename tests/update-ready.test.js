@@ -432,7 +432,7 @@ describe('the offer on an upright phone (G926, #455)', () => {
     const portrait = src.slice(src.indexOf('@media (orientation: portrait) {'), src.indexOf('`;', src.indexOf('@media (orientation: portrait) {')));
     assert.match(portrait, /:root\.touch-phone\[data-ui="modern"\] \.top-bar \.update-ready-btn \{ display: none; \}/);
     assert.match(portrait, /\.more-list #menu-update-btn:not\(\[hidden\]\) \{ display: flex;/);
-    assert.match(portrait, /\.more-menu:has\(#menu-update-btn:not\(\[hidden\]\)\) #more-btn::before \{ content: '';/, 'a dot on the Menu');
+    assert.match(portrait, /\.more-menu:has\(#menu-update-btn:not\(\[hidden\]\)\) #more-btn::after \{ content: '';/, 'a dot on the Menu');
     assert.match(src, /^#menu-update-btn \{ display: none; \}$/m, 'off a phone held upright the row never shows');
     const { menuRowFor } = await import('../public/js/ui/topbar.js?v=6ce3a9db');
     assert.deepEqual(menuRowFor('menu-update-btn', { phone: true }), { group: 'now', rank: -1 });
