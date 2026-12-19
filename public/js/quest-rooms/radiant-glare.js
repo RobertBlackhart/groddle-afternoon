@@ -43,7 +43,7 @@
 
 import { BODY_H, JUMP_GAP, JUMP_RISE, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=05de882b';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { bulbSprite, dishSprite, knobSprite, ledgeStrip, mixHex, spotlightBeamX, spotlightSprite } from './light-rig-art.js?v=1703ad4b';
+import { EXIT_DOOR, bulbSprite, dishSprite, exitDoorSprite, knobSprite, ledgeStrip, spotlightBeamX, spotlightSprite } from './light-rig-art.js?v=1703ad4b';
 
 export const W = 1100;
 export const H = 3400;
@@ -313,17 +313,34 @@ function coneTexture(PIXI) {
   return PIXI.Texture.from(c);
 }
 
+/**
+ * The top floor's dark: players' Snaps of it (research/wayback/raw/snaps/radiant_glare/
+ * PHVSGKDV7SA2FK8_98916) show it near black (27,21,29) round the rainbow, darker than the floors
+ * below (44,40,52 in PHVSGKDV7SA2FK8_98906), with no glare of light from above. Austin 2026-12-19,
+ * Explainer dec-19-rooms-vs-glitch call 4: it replaces a cream glare gradient over this floor.
+ */
+export const TOP_DARK = 0x1f1a24;
+
+function drawTopDark(PIXI) {
+  const g = new PIXI.Graphics();
+  g.rect(0, 0, W, FLOORS.glare + 8).fill(TOP_DARK);
+  return g;
+}
+
 /** A wall spotlight (made art), facing into the shaft; its lens (the two bulbs) takes the light's colour. */
 function drawLamp(PIXI, side, x, y) {
   return spotlightSprite(PIXI, side, x, y);
 }
 
-/** A disc platform (made art: the dish of Walk Toward the Light), tinted by its light. */
+/**
+ * A disc platform: Tiny Speck's floating dish, recoloured by its light (light-rig-art.js dishSprite;
+ * Austin 2026-12-19, Explainer dec-19-rooms-vs-glitch call 3).
+ */
 function drawDisc(PIXI, w, color) {
   const c = new PIXI.Container();
   const g = new PIXI.Graphics();
   g.ellipse(0, 12, w / 2 + 12, 18).fill({ color, alpha: 0.16 });
-  c.addChild(g, dishSprite(PIXI, w, mixHex(color, 0xffffff, 0.12)));
+  c.addChild(g, dishSprite(PIXI, w, color));
   return c;
 }
 
@@ -366,23 +383,17 @@ function drawRainbow(PIXI, kit) {
  * EXIT lettered on it, tilted. The plank is drawn exactly as Walk Toward the Light draws its EXIT
  * plank (light-perspective.js: firebog_sign_blank_plank, firebog.swf, tinted 0x4a474e, scale 0.24,
  * the same EXIT lettering). Austin 2026-12-19, quick fixes after #1576: it replaces a lit modern
- * sign_exit_starter_01a box over a door drawn in code. The click box (doorHit) is unchanged.
+ * sign_exit_starter_01a box over a door drawn in code. The click box (doorHit) is unchanged. The
+ * door (EXIT_DOOR, exitDoorSprite) lives in light-rig-art.js: Walk Toward the Light draws it too.
  */
-export const EXIT_DOOR = Object.freeze({ name: 'door_asset_striped_01a_newxpblack', scale: 0.42, ax: 128 / 260, h: Math.round(327 * 0.42) });
+export { EXIT_DOOR };
 
 /** The EXIT plank's lift: desaturated, then brightened this much to the Snaps' mid grey (the wood itself is dark). */
 export const PLANK_BRIGHTNESS = 1.35;
 
 function drawDoor(PIXI, kit, x, y) {
   const c = new PIXI.Container();
-  const door = kit.deco(PIXI, EXIT_DOOR.name, x, y + 2, { ax: EXIT_DOOR.ax, scale: EXIT_DOOR.scale });
-  // The file's door is blue-grey; the Snaps show it grey, so it is drawn without colour.
-  if (PIXI.ColorMatrixFilter) {
-    const grey = new PIXI.ColorMatrixFilter();
-    grey.desaturate();
-    door.filters = [grey];
-  }
-  c.addChild(door);
+  c.addChild(exitDoorSprite(PIXI, x, y));
   const signY = y - EXIT_DOOR.h - 14;
   // Radiant Glare's Snaps (PHVSGKDV7SA2FK8_98906) show this plank mid grey, lighter than Walk Toward the Light's dark one.
   const plank = kit.deco(PIXI, 'firebog_sign_blank_plank', x, signY, { ay: 0.5, scale: 0.24, rotation: -0.08 });
@@ -539,10 +550,8 @@ export const room = {
     walls.rect(W - 8, 0, 8, H);
     walls.fill({ color: 0x2a2832, alpha: 0.9 });
     world.addChild(walls);
-    // A soft "radiant glare" from above the top floor.
-    const glare = kit.gradient(PIXI, [[0, '#fff6d8'], [0.5, '#6f6880'], [1, '#3f3b4d']], W, 360);
-    glare.alpha = 0.55;
-    world.addChild(glare);
+    // The top floor is dark, lit only by the rainbow (drawn over it), darker than the floors below.
+    world.addChild(drawTopDark(PIXI));
     // Light cones live under the platforms.
     const cones = new PIXI.Container();
     world.addChild(cones);

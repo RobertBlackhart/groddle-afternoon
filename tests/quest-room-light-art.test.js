@@ -19,7 +19,8 @@ const decoFile = (name, three = false) => join(root, 'public/assets/decos/groddl
 
 describe('the light rig\'s made art and its provenance', () => {
   it('every piece ships at 2 and 3 px a unit, at the size its provenance row and the kit name', () => {
-    assert.equal(Object.keys(RIG_ART).length, 11);
+    // The dish left the made set for Tiny Speck's own (tests/quest-room-light-picks-1219.test.js).
+    assert.equal(Object.keys(RIG_ART).length, 10);
     for (const [key, piece] of Object.entries(RIG_ART)) {
       const row = made[piece.name];
       assert.ok(row, `${key}: ${piece.name} has a provenance row`);
@@ -119,7 +120,7 @@ describe('Walk Toward the Light draws the made art', () => {
     assert.equal(built.label, 'Walk Toward the Light');
     room.enter(ctx);
     const names = madeAsked();
-    for (const k of ['dish', 'shade', 'pole', 'poleCap', 'ledgeLeft', 'ledgeMid', 'ledgeRight', 'bulbOff', 'bulbLit', 'knob']) assert.ok(names.has(RIG_ART[k].name), k);
+    for (const k of ['shade', 'pole', 'poleCap', 'ledgeLeft', 'ledgeMid', 'ledgeRight', 'bulbOff', 'bulbLit', 'knob']) assert.ok(names.has(RIG_ART[k].name), k);
     assert.ok(!names.has(RIG_ART.spotlight.name), 'no wall spotlight in this room');
     const src = readFileSync(join(root, 'public/js/quest-rooms/light-perspective.js'), 'utf8');
     assert.doesNotMatch(src, /function drawPole\(|bezierCurveTo|0x56545e/, 'the vector pole, dish and rock edge are gone');
@@ -152,7 +153,7 @@ describe('Radiant Glare draws the made art', () => {
     assert.equal(built.label, 'Radiant Glare');
     room.enter(ctx);
     const names = madeAsked();
-    for (const k of ['spotlight', 'dish', 'ledgeLeft', 'ledgeMid', 'ledgeRight', 'bulbOff', 'bulbLit', 'knob']) assert.ok(names.has(RIG_ART[k].name), k);
+    for (const k of ['spotlight', 'ledgeLeft', 'ledgeMid', 'ledgeRight', 'bulbOff', 'bulbLit', 'knob']) assert.ok(names.has(RIG_ART[k].name), k);
     // One spotlight per wall lamp, mirrored on the left wall.
     assert.equal(Object.keys(ctx.data.lampSprites).length, ctx.data.layout.lamps.length);
     const src = readFileSync(join(root, 'public/js/quest-rooms/radiant-glare.js'), 'utf8');

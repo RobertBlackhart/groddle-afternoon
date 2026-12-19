@@ -206,13 +206,17 @@ describe('new art from published zones (level builder P6) and made decos', async
         // A quest-room prop: the rooms exist and the code that draws them names the deco.
         const roomSrc = readdirSync(join(pub, 'js/quest-rooms')).map((f) => readFileSync(join(pub, 'js/quest-rooms', f), 'utf8')).join('\n');
         assert.ok(row.rooms.length > 0 && row.rooms.every((r) => roomSrc.includes(`id: '${r}'`) || roomSrc.includes(`ROOM_ID = '${r}'`)), `${name}: rooms`);
-        assert.ok(readFileSync(join(root, row.code), 'utf8').includes(`'${name}'`), `${name}: ${row.code} draws it`);
+        // A retired prop (2026-12-19: the light rooms' dish, replaced by Tiny Speck's own) is kept as a record and drawn nowhere.
+        if (row.retired) assert.ok(!readFileSync(join(root, row.code), 'utf8').includes(`'${name}'`), `${name}: retired, so ${row.code} no longer draws it`);
+        else assert.ok(readFileSync(join(root, row.code), 'utf8').includes(`'${name}'`), `${name}: ${row.code} draws it`);
         assert.ok(row.inputFiles.filter((f) => /^ref:/.test(row.inputs.find((i) => i.includes(f.file)) || '')).every((f) => /reference only/.test(f.source)), `${name}: snaps are reference only`);
         continue;
       }
       if (row.homeStyles) {
         // Home street styles (G223: Coral Caves, tools/home-styles/recipes.mjs): every named style is built and its look draws the deco.
-        assert.ok(readFileSync(join(root, row.code), 'utf8').includes(`'${name}'`), `${name}: ${row.code} draws it`);
+        // A retired prop (2026-12-19: the light rooms' dish, replaced by Tiny Speck's own) is kept as a record and drawn nowhere.
+        if (row.retired) assert.ok(!readFileSync(join(root, row.code), 'utf8').includes(`'${name}'`), `${name}: retired, so ${row.code} no longer draws it`);
+        else assert.ok(readFileSync(join(root, row.code), 'utf8').includes(`'${name}'`), `${name}: ${row.code} draws it`);
         const { EXTERIOR_STYLES, INTERIOR_STYLES } = homeStylesData;
         for (const key of row.homeStyles) {
           const style = [...EXTERIOR_STYLES, ...INTERIOR_STYLES].find((r) => r.key === key);
@@ -224,7 +228,9 @@ describe('new art from published zones (level builder P6) and made decos', async
       }
       if (row.scene) {
         // A scene built outside the quest-room catalog (G964: Le Voyage Violet, js/purple-journey-scene.js): its code names the deco.
-        assert.ok(readFileSync(join(root, row.code), 'utf8').includes(`'${name}'`), `${name}: ${row.code} draws it`);
+        // A retired prop (2026-12-19: the light rooms' dish, replaced by Tiny Speck's own) is kept as a record and drawn nowhere.
+        if (row.retired) assert.ok(!readFileSync(join(root, row.code), 'utf8').includes(`'${name}'`), `${name}: retired, so ${row.code} no longer draws it`);
+        else assert.ok(readFileSync(join(root, row.code), 'utf8').includes(`'${name}'`), `${name}: ${row.code} draws it`);
         assert.ok(row.inputFiles.filter((f) => /^ref:/.test(row.inputs.find((i) => i.includes(f.file)) || '')).every((f) => /reference only/.test(f.source)), `${name}: snaps are reference only`);
         continue;
       }

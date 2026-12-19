@@ -275,7 +275,7 @@ describe('Walk Toward the Light: the look of the Snaps (G78)', () => {
       assert.ok(src.includes(fn), fn);
     }
     assert.ok(!src.includes("'sign_exit_starter_01a'"), 'the lit EXIT box is gone');
-    for (const d of ['firebog_sign_blank_plank', 'hanging_lightbulb', 'door_asset_gray']) {
+    for (const d of ['firebog_sign_blank_plank', 'hanging_lightbulb', 'door_asset_striped_01a_newxpblack', 'floatingplatform_blue_small_01a_newxpblack']) {
       assert.ok(existsSync(join(spike, 'public/assets/decos/groddle', `${d}.webp`)), d);
     }
   });

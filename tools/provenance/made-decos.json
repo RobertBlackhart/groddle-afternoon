@@ -329,6 +329,7 @@
     "radiant_glare"
    ],
    "code": "public/js/quest-rooms/light-rig-art.js",
+   "retired": "2026-12-19: no longer drawn; Tiny Speck's floatingplatform_blue_small_01a_newxpblack (newxp_cloud.swf) is the dish in both rooms now (Austin, Explainer dec-19-rooms-vs-glitch call 3). Kept as a record and an input of lp-props.webp",
    "licence": "ai-generated",
    "author": "Austin Ginder (directed and chose it)",
    "madeBy": "Grok Bot, for Austin Ginder, who directed and chose it",

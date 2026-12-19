@@ -36,11 +36,13 @@
  * (slab pillars keep you from walking past a section underneath). Timings
  * are read off the footage (bulbs ~6-10 s); the floor's red light stays on.
  *
- * Art: the CC0 hanging_lightbulb (bulbs), door_asset_gray (tinted) and
- * firebog_sign_blank_plank (the EXIT plank). The lamp shades, dish platforms,
- * striped poles, stone ledges, switch bulbs and pipe knobs are made for
- * Groddle (light-rig-art.js, tools/provenance/made-decos.json): no CC0 piece
- * matches them. The light cones, wires and pipes are vectors.
+ * Art: the CC0 hanging_lightbulb (bulbs), floatingplatform_blue_small_01a_newxpblack
+ * (the dish platforms, recoloured per light), door_asset_striped_01a_newxpblack
+ * (the EXIT door, as Radiant Glare's) and firebog_sign_blank_plank (the EXIT
+ * plank), all in light-rig-art.js where shared. The lamp shades, striped
+ * poles, stone ledges, switch bulbs and pipe knobs are made for Groddle
+ * (light-rig-art.js, tools/provenance/made-decos.json): no CC0 piece matches
+ * them. The light cones, wires and pipes are vectors.
  *
  * Look (G78): five players' Snaps (research/wayback/raw/snaps/
  * puzzle_level_light_perspective and _rem, reference only) show ceiling lamp
@@ -52,7 +54,7 @@
 
 import { BODY_H, JUMP_GAP, JUMP_RISE, pushOutOfSolids, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=05de882b';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { bulbSprite as rigBulb, dishSprite, knobSprite, ledgeStrip, mixHex, poleSprite, shadeSprite } from './light-rig-art.js?v=1703ad4b';
+import { bulbSprite as rigBulb, dishSprite, exitDoorSprite, knobSprite, ledgeStrip, poleSprite, shadeSprite } from './light-rig-art.js?v=1703ad4b';
 
 const W = 7600;
 const H = 1100;
@@ -421,7 +423,11 @@ function drawFloor(PIXI) {
   return c;
 }
 
-/** A dish platform (made art), tinted by the light it appears in (the Snaps), over a soft glow. */
+/**
+ * A dish platform: Tiny Speck's floating dish (light-rig-art.js dishSprite; the blue one is the
+ * dish in PHVC70RF0C52KLS_261935), recoloured by the light it appears in, over a soft glow.
+ * Austin 2026-12-19, Explainer dec-19-rooms-vs-glitch call 3.
+ */
 function drawCloud(PIXI, c) {
   const col = LIGHT_COLORS[c.color];
   const w = c.x2 - c.x1;
@@ -429,7 +435,7 @@ function drawCloud(PIXI, c) {
   const g = new PIXI.Graphics();
   g.ellipse(0, 10, w / 2 + 18, 22).fill({ color: col.hex, alpha: 0.18 });
   box.addChild(g);
-  box.addChild(dishSprite(PIXI, w, mixHex(col.hex, 0xffffff, 0.12)));
+  box.addChild(dishSprite(PIXI, w, col.hex));
   box.x = (c.x1 + c.x2) / 2;
   box.y = c.y;
   return box;
@@ -647,7 +653,9 @@ export const room = {
       ctx.data.wallSprites[w.id] = spr;
     }
     for (const s of layout.signs) world.addChild(drawSign(PIXI, kit, s));
-    world.addChild(kit.deco(PIXI, 'door_asset_gray', layout.door.x, layout.door.y + 2, { scale: 0.52, tint: 0x9a96a6 }));
+    // The striped EXIT door, greyed, as Radiant Glare draws it (light-rig-art.js exitDoorSprite). Austin
+    // 2026-12-19, Explainer dec-19-rooms-vs-glitch call 5: it replaces door_asset_gray. The click box (doorHit) is unchanged.
+    world.addChild(exitDoorSprite(PIXI, layout.door.x, layout.door.y));
     // The Snaps' dark plank EXIT sign, tilted, on the floor beside the door.
     world.addChild(kit.deco(PIXI, 'firebog_sign_blank_plank', layout.door.x - 96, layout.door.y - 26, { ay: 0.5, scale: 0.24, rotation: -0.08, tint: 0x4a474e }));
     const exitText = kit.label(PIXI, 'EXIT', layout.door.x - 96, layout.door.y - 27, { size: 15, fill: 0xf4f1ea, stroke: { color: 0x1d1b22, width: 2 }, weight: '800' });
