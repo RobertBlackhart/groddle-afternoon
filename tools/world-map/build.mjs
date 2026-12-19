@@ -25,10 +25,12 @@
  *    signposts and doors (a door's key, when it needs one);
  *  - js/subway-line.js SUBWAY_LINE (GSJS transit data): the stations in the order the train runs;
  *  - js/street-jobs.js through the Encyclopedia: the streets a new world keeps closed until players
- *    build them (their street projects).
+ *    build them (their street projects);
+ *  - the secret ways (SECRET below): the walk-in teleporters the game runs, the doors that pick a
+ *    street at random, and the Stoot crawlspace, kept apart from the roads.
  * Where a region Glitch's chart never drew floats is ours (OFF_CHART below).
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -63,6 +65,24 @@ export const OFF_CHART = Object.freeze({
 });
 /** The size of a region with no spot on the chart (about the chart's smaller spots). */
 const OFF_W = 46;
+
+/**
+ * The secret ways (#1567 Dr Flavius; Austin 2026-12-19, Explainer dec-19-afternoon-check call 3,
+ * option A: a "Secret ways" switch, off by default, drawn in their own colour only when on). Glitch's
+ * own Map drew none of them, so they are spoilers and stay out of `roads` (routes and walks never take
+ * them). Each is [from, to, kind] (street indexes), with the door's key as a fourth number when it needs one:
+ *  - 'teleporter': a walk-in teleporter from one street to another, every one the game runs
+ *    (js/features/hidden-floors-feature.js walkInTeleportersOn: js/hidden-floors.js, hell.js,
+ *    wintry-portal.js, cave-pit.js, seam-teleporters.js, collision-teleporters.js; items/teleporter.js
+ *    onPlayerCollision). Those that land on the street they start on are left out;
+ *  - 'random': a door with `destinations` (main.js doStartDoorMove 1133-1185 picks one at random,
+ *    js/doors.js doorDestination): the five tower basements' locked doors down to the Underground
+ *    Puzzles, and the puzzles' exits back up. A hidden door (Amberlyza's) is drawn by no one, so it is left out;
+ *  - 'crawlspace': the Mezzanine's crawlspace teleporter to the Stoot Shrine (unnnn) and its way back
+ *    (js/tower-mid-rooms.js STOOT_TELEPORTER_ID, STOOT_RETURN).
+ * A way that a signpost or door already gives is not secret, and is left out.
+ */
+export const SECRET_KINDS = Object.freeze(['teleporter', 'random', 'crawlspace']);
 
 /** Street flags (bits of the street row's last number). */
 export const FLAG = Object.freeze({ closed: 1, starter: 2, station: 4, offMap: 8, page: 16 });
@@ -119,6 +139,8 @@ export async function buildWorldData() {
     }
     roads[i] = [...to].sort((a, b) => a - b);
   }
+
+  const secret = await secretWays(index, roads);
 
   // Regions joined by at least one road, and how many roads cross between each pair.
   const regionOf = (i) => placeIndex.get(streets[i].street.place);
@@ -201,6 +223,9 @@ export async function buildWorldData() {
       regionPairs: pairs.size,
       lockedDoors: keyed.length,
       stations: subway.stations.length,
+      secretTeleporters: secret.filter((w) => w[2] === 'teleporter').length,
+      secretRandomDoors: secret.filter((w) => w[2] === 'random').length,
+      secretCrawlspace: secret.filter((w) => w[2] === 'crawlspace').length,
     },
     world: { w: WORLD_MAP.w, h: WORLD_MAP.h, chart: WORLD_MAP.unlocked, chartHi: WORLD_MAP.unlockedHi, hubW: HUB_W, hubH: HUB_H },
     regions,
@@ -208,15 +233,50 @@ export async function buildWorldData() {
     roads,
     keyed,
     subway,
+    secret,
   };
+}
+
+/**
+ * SECRET's list for these streets (`index`: tsid -> street index; `roads`: the signposts and doors),
+ * in the order of the sources, each from-to-kind once.
+ */
+export async function secretWays(index, roads) {
+  const mod = (f) => import(pathToFileURL(join(PUB, 'js', f)).href);
+  const [hidden, hell, wintry, cave, seam, wired, mid] = await Promise.all(['hidden-floors.js', 'hell.js', 'wintry-portal.js', 'cave-pit.js', 'seam-teleporters.js', 'collision-teleporters.js', 'tower-mid-rooms.js'].map(mod));
+  const ways = [];
+  const add = (from, to, kind, key = 0) => ways.push({ from: G(from), to: G(to), kind, key: Number(key) || 0 });
+  for (const t of [...hidden.TELEPORTERS, ...hell.NARAKA_TELEPORTERS, ...wintry.WINTRY_PORTAL_TELEPORTERS, ...cave.CAVE_PIT_TELEPORTERS, ...seam.SEAM_TELEPORTERS, ...wired.WIRED_TELEPORTERS]) add(t.from, t.to, 'teleporter');
+  for (const file of readdirSync(join(PUB, 'assets/streets')).filter((f) => f.endsWith('.json')).sort()) {
+    const st = JSON.parse(readFileSync(join(PUB, 'assets/streets', file), 'utf8'));
+    for (const door of st.doors || []) {
+      if (!door || door.hidden || !door.destinations?.length) continue;
+      for (const d of door.destinations) if (d?.street) add(st.tsid, d.street, 'random', door.key_id);
+    }
+  }
+  const stoot = mid.MID_TOWER_ROOMS.find((r) => G(r.tsid || r.sourceTsid || '') === G(mid.MEZZANINE_TSID))?.teleports?.find((t) => t.id === mid.STOOT_TELEPORTER_ID);
+  if (!stoot) throw new Error('world-map: the Mezzanine\'s crawlspace teleporter (STOOT_TELEPORTER_ID) is gone');
+  add(mid.MEZZANINE_TSID, stoot.to.tsid, 'crawlspace');
+  add(mid.STOOT_RETURN.tsid, mid.STOOT_RETURN.to.tsid, 'crawlspace');
+  const seen = new Set();
+  const out = [];
+  for (const w of ways) {
+    if (!index.has(w.from) || !index.has(w.to)) continue;
+    const a = index.get(w.from);
+    const b = index.get(w.to);
+    if (a === b || roads[a].includes(b) || seen.has(`${a}>${b}`)) continue;
+    seen.add(`${a}>${b}`);
+    out.push(w.key ? [a, b, w.kind, w.key] : [a, b, w.kind]);
+  }
+  return out;
 }
 
 /** The file as written: one street, road list or region a line, so a diff reads. */
 export function serialize(data) {
   const lines = (list) => list.map((x) => JSON.stringify(x)).join(',\n');
-  const { regions, streets, roads, keyed, ...head } = data;
+  const { regions, streets, roads, keyed, secret, ...head } = data;
   const top = JSON.stringify(head, null, 1).slice(0, -2);
-  return `${top},\n"regions":[\n${lines(regions)}\n],\n"streets":[\n${lines(streets)}\n],\n"roads":[\n${lines(roads)}\n],\n"keyed":${JSON.stringify(keyed)}\n}\n`;
+  return `${top},\n"regions":[\n${lines(regions)}\n],\n"streets":[\n${lines(streets)}\n],\n"roads":[\n${lines(roads)}\n],\n"keyed":${JSON.stringify(keyed)},\n"secret":[\n${lines(secret)}\n]\n}\n`;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

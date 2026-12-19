@@ -22,6 +22,7 @@
   --moss: #4f8a3f;
   --sky: #3f86b0;
   --plum: #8a5aa6;
+  --secret: #c2368f;
   --go-bg: #477d38; --go-fg: #ffffff; --go-hover: #3d7031;
   --shadow: rgba(48, 70, 44, 0.28);
   --font: Nunito, ui-rounded, 'SF Pro Rounded', 'Trebuchet MS', system-ui, sans-serif;
@@ -30,14 +31,14 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #161e17; --bg2: #1c261d; --surface: #202a21; --fg: #e3ebd8; --muted: #a4ae9c; --border: #3a4939;
-    --accent: #eea05c; --moss: #79bd64; --sky: #68aed6; --plum: #b38ccb;
+    --accent: #eea05c; --moss: #79bd64; --sky: #68aed6; --plum: #b38ccb; --secret: #f78ad4;
     --go-bg: #79bd64; --go-fg: #13200e; --go-hover: #8fcf78; --shadow: rgba(0, 0, 0, 0.55);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #161e17; --bg2: #1c261d; --surface: #202a21; --fg: #e3ebd8; --muted: #a4ae9c; --border: #3a4939;
-  --accent: #eea05c; --moss: #79bd64; --sky: #68aed6; --plum: #b38ccb;
+  --accent: #eea05c; --moss: #79bd64; --sky: #68aed6; --plum: #b38ccb; --secret: #f78ad4;
   --go-bg: #79bd64; --go-fg: #13200e; --go-hover: #8fcf78; --shadow: rgba(0, 0, 0, 0.55);
   color-scheme: dark;
 }
@@ -127,6 +128,16 @@ a { color: var(--moss); }
 .wr-list li[aria-selected="true"], .wr-list li:hover { background: color-mix(in srgb, var(--moss) 16%, transparent); }
 .wr-check { display: flex; align-items: center; gap: 8px; font-size: 13.5px; margin: 2px 0 10px; cursor: pointer; }
 .wr-check input { accent-color: var(--moss); width: 16px; height: 16px; }
+/* The Secret ways switch (#1567): a checkbox drawn as a little sliding switch. */
+.wr-secret { padding-top: 10px; padding-bottom: 4px; }
+.wr-switch { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 900; margin: 0 0 6px; cursor: pointer; }
+.wr-switch input {
+  appearance: none; -webkit-appearance: none; flex: none; margin: 0; width: 36px; height: 21px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border); background: radial-gradient(circle at 10px 50%, var(--surface) 6.5px, transparent 7.5px), color-mix(in srgb, var(--muted) 45%, var(--bg2));
+  transition: background-position .15s;
+}
+.wr-switch input:checked { background: radial-gradient(circle at 25px 50%, #fff 6.5px, transparent 7.5px), var(--secret); border-color: var(--secret); }
+.wr-switch input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .wr-row { display: flex; gap: 6px; flex-wrap: wrap; }
 .wr-go, .wr-quiet { border-radius: 999px; padding: 7px 14px; font-weight: 800; cursor: pointer; border: 1px solid transparent; }
 .wr-go { background: var(--go-bg); color: var(--go-fg); }
@@ -159,6 +170,8 @@ a { color: var(--moss); }
 .wr-streets { columns: 2; column-gap: 14px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; max-height: 34vh; overflow-y: auto; }
 .wr-streets li { break-inside: avoid; padding: 1px 0; }
 .wr-streets li.is-closed a { font-style: italic; }
+.wr-secret-list { columns: 1; }
+.wr-secret-list .wr-in { color: var(--muted); font-size: 12.5px; }
 .wr-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 
 .wr-key summary { cursor: pointer; font-weight: 900; font-size: 14px; }
@@ -170,6 +183,7 @@ a { color: var(--moss); }
 .k-build { height: 0; margin-top: 9px; border-top: 3px dashed var(--moss); border-radius: 0; }
 .k-arc { height: 12px; border: 2.5px solid var(--accent); border-bottom: 0; border-radius: 14px 14px 0 0; }
 .k-sub { height: 0; margin-top: 9px; border-top: 3px dotted var(--sky); border-radius: 0; }
+.k-secret { height: 0; margin-top: 9px; border-top: 3px dashed var(--secret); border-radius: 0; }
 .k-under { background: linear-gradient(var(--plum), transparent); opacity: .7; }
 .wr-credit { margin: 10px 4px 0; color: var(--muted); font-size: 12px; }
 

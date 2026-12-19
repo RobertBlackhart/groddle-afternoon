@@ -83,6 +83,12 @@
         </div>
       </section>
 
+      <section class="wr-card wr-secret" aria-labelledby="wr-secret-h">
+        <!-- #1567 (Dr Flavius); Austin 2026-12-19, Explainer dec-19-afternoon-check call 3: off by default, Glitch's own map drew none of them. -->
+        <label class="wr-switch" id="wr-secret-h"><input type="checkbox" id="wr-secret" role="switch" aria-describedby="wr-secret-note" /> <span>Secret ways</span></label>
+        <p class="wr-small" id="wr-secret-note">Teleporters, doors that open on a street picked at random, and a crawlspace. Glitch's own map never showed them, so they stay hidden until you switch them on.</p>
+      </section>
+
       <details class="wr-card wr-key">
         <summary>What am I looking at?</summary>
         <ul>
@@ -91,6 +97,7 @@
           <li><span class="k k-build"></span>A dashed street is one a new world still has to build, with a street project.</li>
           <li><span class="k k-arc"></span>An arc is a road from one region into another.</li>
           <li><span class="k k-sub"></span>The dotted ring under the ground is the subway.</li>
+          <li><span class="k k-secret"></span>With Secret ways on, a pink dashed arc is a way no signpost or door shows: a teleporter, a door that picks where it goes, or a crawlspace.</li>
           <li><span class="k k-under"></span>The Ilmenskie Caverns and Deeps lie under Uralia; the Jethimadh Tower stands over Jethimadh; the Seams and Moshi Moshi float above everything, joined by doors from all over.</li>
         </ul>
       </details>

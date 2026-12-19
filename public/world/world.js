@@ -3,6 +3,8 @@
  * island over Tiny Speck's painted world map, painted with its own world-map picture and its
  * streets drawn where its region map draws them, the roads between regions as arcs, the subway as a
  * dotted ring under the ground. Find a street, find a route, or send a little Glitchen on a walk.
+ * The secret ways (teleporters, random doors, the Stoot crawlspace; data `secret`) are drawn only
+ * with the Secret ways switch on (#1567; Austin 2026-12-19, Explainer dec-19-afternoon-check call 3).
  *
  * Drawn with the 2D canvas, no library: a level plane seen from any turn and tilt is an affine
  * picture of itself, so each island's painting is one drawImage under setTransform and every line
@@ -25,6 +27,10 @@ const TOP_DOWN = Math.PI / 2;
 const homeYaw = () => (H > W * 1.25 ? -Math.PI / 2 + 0.12 : VIEW.yaw);
 /** Glitch's own route colour on the Map (MapHub.as hub_map_path_color 0xf0f258). */
 const PATH_YELLOW = '#f0f258';
+/** Where the Secret ways switch is kept ('1' on), like the site's theme under groddle-theme. */
+const SECRET_KEY = 'groddle-world-secret';
+/** How each kind of secret way reads in a street's list. */
+const SECRET_SAYS = Object.freeze({ teleporter: 'by a teleporter', random: 'by a random door', crawlspace: 'through the crawlspace' });
 
 const canvas = document.getElementById('wr-canvas');
 const ctx = canvas.getContext('2d');
@@ -40,6 +46,9 @@ let view = { left: 0, top: 0, right: 0, bottom: 0, cx: 0, cy: 0 };
 let fitK = 1;
 let data = null; let graph = null;
 let regions = []; let streets = []; let arcs = []; let loop = [];
+/** The secret ways as arcs: [i, j, kind, both] once a pair (both: it goes either way). */
+let secretArcs = [];
+let secretOn = false;
 let chart = null; let chartHi = null;
 let colours = {};
 let focus = -1; let picked = -1; let hover = { street: -1, region: -1 };
@@ -63,6 +72,7 @@ function readColours() {
     earth: dark ? ['#5a4632', '#4a3928', '#3b2e21', '#2e241a'] : ['#a8865c', '#957552', '#806446', '#6c543b'],
     shadow: dark ? 'rgba(0,0,0,0.42)' : 'rgba(40,60,36,0.24)',
     arc: dark ? 'rgba(238,160,92,0.55)' : 'rgba(205,110,40,0.5)',
+    secret: v('--secret'),
   };
   for (const r of regions) r.ink = streetInk(r.rgb, dark);
   need = true;
@@ -179,6 +189,15 @@ async function load() {
     seen.add(key);
     arcs.push([Math.min(i, j), Math.max(i, j)]);
   }
+  // The secret ways: one arc a pair, whichever way round.
+  const pairs = new Map();
+  for (const [i, j, kind] of json.secret || []) {
+    const key = i < j ? `${i}-${j}` : `${j}-${i}`;
+    const was = pairs.get(key);
+    if (was) was[3] = true;
+    else pairs.set(key, [i, j, kind, false]);
+  }
+  secretArcs = [...pairs.values()];
   // Pictures: the chart and each region's painting; a region with no colour of its own takes its painting's.
   chart = await picture(ROOT + json.world.chart);
   // The chart's sharp copy waits until the view is close enough to want it (drawChart).
@@ -446,6 +465,7 @@ function draw(t) {
   planArt(t);
   for (const r of order) drawIsland(r, t, dim(r));
   drawArcs(t);
+  if (secretOn) drawSecret(t);
   if (route) drawRoute(route, t);
   drawLabels(t, order);
   if (walk) drawTraveller(t);
@@ -662,6 +682,53 @@ function drawArcs(t) {
   }
   ctx.restore();
 }
+/**
+ * The secret ways (only with the switch on): dashed arcs in their own colour, lifted a little higher
+ * than the roads, with a ring where each way comes out (both ends when it goes either way).
+ */
+function drawSecret(t) {
+  ctx.save();
+  ctx.lineCap = 'round';
+  const ring = (p) => { ctx.beginPath(); ctx.arc(p[0], p[1], 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); };
+  for (const [i, j, kind, both] of secretArcs) {
+    const ri = streets[i].region; const rj = streets[j].region;
+    const lit = focus >= 0 && (ri === focus || rj === focus);
+    const quiet = (focus >= 0 && !lit) || route;
+    const a = mid(i, t); const b = mid(j, t);
+    const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.max(a[2], b[2]) + Math.min(110, 12 + d * 0.4)];
+    const [pa, pc, pb] = [project(...a), project(...c), project(...b)];
+    // The random doors are many (five basements to seven puzzles and back): finer, so they read as a sheaf.
+    const fine = kind === 'random';
+    ctx.globalAlpha = quiet ? 0.18 : lit ? 1 : fine ? 0.55 : 0.9;
+    ctx.setLineDash([]);
+    if (!fine) {
+      ctx.strokeStyle = colours.casing;
+      ctx.lineWidth = (lit ? 2.6 : 1.8) + 2;
+      ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.quadraticCurveTo(pc[0], pc[1], pb[0], pb[1]); ctx.stroke();
+    }
+    ctx.strokeStyle = colours.secret;
+    ctx.lineWidth = fine ? (lit ? 1.8 : 1.2) : lit ? 2.6 : 1.8;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.quadraticCurveTo(pc[0], pc[1], pb[0], pb[1]); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = colours.secret;
+    ctx.strokeStyle = colours.casing;
+    ctx.lineWidth = 1.5;
+    ring(pb);
+    if (both) ring(pa);
+  }
+  ctx.restore();
+}
+function setSecret(on, { keep = true } = {}) {
+  secretOn = Boolean(on);
+  secretBox.checked = secretOn;
+  if (keep) { try { localStorage.setItem(SECRET_KEY, secretOn ? '1' : '0'); } catch { /* private mode */ } }
+  if (picked >= 0 && !route) chooseStreet(picked, { fly: false });
+  need = true;
+}
+const secretBox = document.getElementById('wr-secret');
+secretBox.addEventListener('change', () => setSecret(secretBox.checked));
 /** The way a route takes from one street to the next, as screen curves. */
 function hopPath(i, j, ride, t) {
   if (ride) {
@@ -1114,6 +1181,20 @@ function chooseStreet(i, { fly = true } = {}) {
     }
     kids.push(list);
   }
+  const hidden = secretOn ? (data.secret || []).filter((w) => w[0] === i) : [];
+  if (hidden.length) {
+    kids.push(el('p', 'wr-small', 'Its secret ways lead to:'));
+    const list = el('ul', 'wr-streets wr-secret-list');
+    for (const [, j, kind, key] of hidden.sort((a, b) => streets[a[1]].name.localeCompare(streets[b[1]].name))) {
+      const li = el('li');
+      const b = el('a', null, streets[j].name);
+      b.href = `#${streets[j].slug}`;
+      b.addEventListener('click', (e) => { e.preventDefault(); chooseStreet(j); });
+      li.append(b, el('span', 'wr-in', ` ${SECRET_SAYS[kind] || ''}${key ? ` (key ${key})` : ''}`));
+      list.append(li);
+    }
+    kids.push(list);
+  }
   const btns = el('div', 'wr-btns');
   const href = pageOf(s);
   if (href) { const a = el('a', 'wr-go', 'Open its page'); a.href = href; a.style.textDecoration = 'none'; btns.append(a); }
@@ -1356,6 +1437,8 @@ async function start() {
   resize();
   readColours();
   labelTheme();
+  // The Secret ways switch, as it was left (off until switched on).
+  try { setSecret(localStorage.getItem(SECRET_KEY) === '1', { keep: false }); } catch { setSecret(false, { keep: false }); }
   try { await load(); } catch (err) {
     showOut('The map would not load', el('p', 'wr-small', 'Try the page again in a moment.'));
     console.error(err);
