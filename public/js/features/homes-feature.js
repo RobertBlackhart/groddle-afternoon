@@ -6987,8 +6987,8 @@ function furniturePop(engine) {
     ...screenAngleButtons(engine, item),
     ...snapOrientationButtons(engine, item),
     ...tiltButtons(engine, item),
-    { label: 'Forward', title: 'Bring it in front', attrs: { 'data-home-action': 'forward' }, onClick: () => runFurnitureAction(engine, 'forward') },
-    { label: 'Back', title: 'Send it behind', attrs: { 'data-home-action': 'back' }, onClick: () => runFurnitureAction(engine, 'back') },
+    { label: 'In front', title: 'Draw it in front of the pieces it overlaps', attrs: { 'data-home-action': 'forward' }, onClick: () => runFurnitureAction(engine, 'forward') },
+    { label: 'Behind', title: 'Draw it behind the pieces it overlaps', attrs: { 'data-home-action': 'back' }, onClick: () => runFurnitureAction(engine, 'back') },
     ...(canForegroundFurniture(item) ? [{
       label: item.fg ? 'Foreground: On' : 'Foreground: Off',
       pressed: Boolean(item.fg),

@@ -376,16 +376,22 @@ describe('hallfixtures: in the Hall Room (the hall demo)', () => {
     for (const t of [HALL_TEXT.decorateDragHint, hint.textContent]) assert.doesNotMatch(t, /—/);
   });
 
-  it('the Decorate window stands on the side away from the player, so the vault and the cabinet by the left end stay in sight', async () => {
+  it('the Decorate window stands on the side away from what is worked on (#1564: not the player), so the vault and the cabinet by the left end stay in sight', async () => {
     const e = await inRoom();
     const win = () => page.made.filter((n) => n.attrs['data-hall-deco'] === '').at(-1);
-    e.player.x = hallSocialState().room.fixtures.vault;
-    assert.equal(hallSocialApi(e).decorate(), true);
+    const api = hallSocialApi(e);
+    // The vault last pressed: the window goes right, wherever the player stands.
+    e.player.x = 1200;
+    api.arrange('select', 'fx:vault');
+    assert.equal(api.decorate(), true);
     assert.equal(win().dataset.side, 'right');
     // The canvas is 960 px wide; the window (360 px when not measured) ends 16 px short of its right edge.
     assert.equal(win().style.left, `${960 - 360 - 16}px`);
-    e.player.x = 880;
-    assert.equal(hallSocialApi(e).decorate(), true);
+    // A piece at the right end last pressed: the window goes left, wherever the player stands.
+    const far = hallSocialState().room.placed.reduce((a, b) => (b.x > a.x ? b : a));
+    e.player.x = hallSocialState().room.fixtures.vault;
+    api.arrange('select', far.id);
+    assert.equal(api.decorate(), true);
     assert.equal(win().dataset.side, 'left');
     assert.equal(win().style.left, '', 'back at its stylesheet spot, the left edge');
   });

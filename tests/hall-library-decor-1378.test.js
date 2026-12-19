@@ -174,11 +174,11 @@ describe('#1378 R74: Send Back / Bring Forward in Hall & Library Decorate with u
     return e;
   }
 
-  it('HALL_TEXT has Forward / Back labels without em-dashes', () => {
-    assert.equal(HALL_TEXT.bringForward, 'Forward');
-    assert.equal(HALL_TEXT.sendBack, 'Back');
-    assert.equal(HALL_TEXT.bringForwardTip, 'Bring forward');
-    assert.equal(HALL_TEXT.sendBackTip, 'Send back');
+  it('HALL_TEXT has In front / Behind labels (draw order, #1564) without em-dashes', () => {
+    assert.equal(HALL_TEXT.bringForward, 'In front');
+    assert.equal(HALL_TEXT.sendBack, 'Behind');
+    assert.match(HALL_TEXT.bringForwardTip, /in front/);
+    assert.match(HALL_TEXT.sendBackTip, /behind/);
     for (const v of [HALL_TEXT.bringForward, HALL_TEXT.sendBack, HALL_TEXT.bringForwardTip, HALL_TEXT.sendBackTip]) {
       assert.doesNotMatch(v, /—/);
     }

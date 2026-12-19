@@ -81,7 +81,9 @@ import {
   decorForSite,
   hallChoices,
   hallClearOfDoors,
+  hallClearPiece,
   hallDragSnap,
+  hallMoveFurniture,
   hallFrontSpot,
   hallRoomDoor,
   hallRoomSpawnX,
@@ -121,7 +123,7 @@ import { platformsScreen } from '../street-model.js?v=dd61bc83';
 import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=48734e33';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=9a19668b';
 import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=b53c7a84';
-import { ARRANGE_TEXT, arrangeStorage, loadArrangePrefs } from '../home-arrange.js?v=2202572e';
+import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=2202572e';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=721329e6';
 import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=b0f7e61a';
 import { isHomePlaceTsid } from '../homes.js?v=2b1db9f5';
@@ -372,6 +374,7 @@ body:has(.hst-win, .hall-deco, .sw-shade:not([hidden])) .hall-bar { visibility: 
   max-height: calc(100vh - max(64px, 9vh) - var(--safe-t, 0px) - var(--pack-live-height, 112px) - 8px); overflow: auto;
   background: var(--surface-card); color: var(--text); border-radius: var(--radius-2xl); box-shadow: var(--shadow-3); padding: var(--sp-5) var(--sp-6); font: 600 var(--fs-sm) var(--font-ui); transition: opacity 120ms ease; }
 .hall-deco.is-dragging { opacity: 0.2; pointer-events: none; }
+.hall-deco button:disabled { opacity: 0.5; cursor: not-allowed; }
 .hall-deco h2 { margin: 0 0 var(--sp-2); font-size: var(--fs-lg); }
 .hall-deco .hall-hint { margin: 0 0 var(--sp-3); color: var(--text-muted); }
 .hall-deco h3 { margin: var(--sp-4) 0 var(--sp-2); font-size: var(--fs-md); }
@@ -1799,7 +1802,8 @@ function bindHallDrag(engine) {
           rbox.y += dy;
         }
       }
-      arrangeFor(eng).tracked((s) => moveFurniture(s, item.id, { x: at.x, y: at.y }), [item.id]);
+      // #1559: the drop keeps off the doors by the ghost's own rule (hallRowClearX), so it lands where the ghost stood.
+      arrangeFor(eng).tracked((s) => hallMoveFurniture(s, item.id, { x: at.x, y: at.y }), [item.id]);
     };
     const onKey = (ev) => {
       if (ev.key !== 'Escape' || (!hallDrag && !hallPress)) return;
@@ -1969,23 +1973,49 @@ function openDecorate(engine) {
 }
 
 /**
- * Lane hallfixtures: the Decorate window stands on the side of the game away from the player, so what they are
- * moving stays in sight (at the room's left end the vault and the cabinet were under it). The window's left
- * edge goes to the game's right edge less its width; on a phone it fills the width either way.
+ * Lane hallfixtures / #1564: the Decorate window stands on the side of the game away from what is being worked
+ * on, so it stays in sight: the piece (or the vault or cabinet) last pressed, or with none, the room's middle
+ * (it had followed the player, and a player at one end put the window over the pieces at the other). It keeps
+ * clear of the Social drawer (--inset-l / --inset-r) and stays put while a piece is dragged. On a phone it
+ * fills the width either way.
  */
+function decorFocus(engine) {
+  const t = hallArrange?.target;
+  const fx = t != null ? fixtureOfTarget(t) : '';
+  if (fx && room && !room.lib) return { x: hallFixtureSpots(room.decor, room.width)[fx], y: room.groundY };
+  const row = t != null && !fx ? placedItem(hallRoomNorm(), Number(t)) : null;
+  if (row) {
+    const b = hallPieceBounds(row);
+    return { x: row.x, y: b ? b.y + b.h / 2 : row.y };
+  }
+  return { x: (Number(room?.width) || 1500) / 2, y: Number(room?.groundY) || Number(engine?.player?.y) || 0 };
+}
+
+function cssInset(name) {
+  if (typeof getComputedStyle !== 'function' || typeof document === 'undefined') return 0;
+  return Math.max(0, parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0);
+}
+
 function placeDecorWin(engine) {
   if (!decorWin || hallDrag) return;
   const canvas = hallCanvas();
   const rect = canvas?.getBoundingClientRect?.();
-  const at = engine?.player && engine.entityLayer?.toGlobal && engine.PIXI?.Point ? engine.entityLayer.toGlobal(new engine.PIXI.Point(Number(engine.player.x) || 0, Number(engine.player.y) || 0)) : null;
+  const focus = decorFocus(engine);
+  const at = engine?.entityLayer?.toGlobal && engine.PIXI?.Point && Number.isFinite(focus.x) ? engine.entityLayer.toGlobal(new engine.PIXI.Point(focus.x, Number(focus.y) || 0)) : null;
   if (!rect?.width || !at) return;
   const k = rect.width / (engine.camera?.w || 960);
-  // A little give around the middle, so a player standing there does not swing it from side to side.
-  const sx = at.x * k;
-  const right = decorWin.dataset.side === 'right' ? sx < rect.width * 0.6 : sx < rect.width * 0.4;
+  // What the player sees of the game: the canvas less the Social drawer either side.
+  const rectRight = (Number(rect.left) || 0) + rect.width;
+  const viewW = typeof window !== 'undefined' && window.innerWidth ? window.innerWidth : rectRight;
+  const lo = Math.max(Number(rect.left) || 0, cssInset('--inset-l'));
+  const hi = Math.min(rectRight, viewW - cssInset('--inset-r'));
+  const span = Math.max(1, hi - lo);
+  // A little give around the middle, so a piece standing there does not swing it from side to side.
+  const sx = (Number(rect.left) || 0) + at.x * k - lo;
+  const right = decorWin.dataset.side === 'right' ? sx < span * 0.6 : sx < span * 0.4;
   const side = right ? 'right' : 'left';
   const w = decorWin.offsetWidth || 360;
-  const left = right ? `${Math.max(12, Math.round(rect.left + rect.width - w - 16))}px` : '';
+  const left = right ? `${Math.max(12, Math.round(hi - w - 16))}px` : lo > (Number(rect.left) || 0) + 1 ? `${Math.round(lo + 16)}px` : '';
   if (decorWin.dataset.side === side && decorWin.style.left === left) return;
   decorWin.dataset.side = side;
   decorWin.style.left = left;
@@ -2070,8 +2100,10 @@ function renderDecorate(engine) {
       const pickBtn = only ? null : button(HALL_TEXT.pickUp, { 'data-hall-pickup': String(row.id) }, () => decorEdit(engine, (s) => hallPickUpFurniture(s, row.id), { lifted: row.classTsid }));
       if (pickBtn && strungLock) markOff(pickBtn, HALL_STRUNG_PICKUP_MSG);
       li.append(Object.assign(el('img', { alt: '' }), { src: iconOf(row.classTsid) }), el('span', {}, pieceLabel(row, labelOf(row.classTsid))),
-        button(HALL_TEXT.moveHere, { 'data-hall-move': String(row.id) }, () => arrangeFor(engine).tracked((s) => moveFurniture(s, row.id, { x: Number(engine.player?.x) || row.x, y: row.y, plat: row.plat }), [row.id])),
+        button(HALL_TEXT.moveHere, { 'data-hall-move': String(row.id) }, () => arrangeFor(engine).tracked((s) => hallMoveFurniture(s, row.id, { x: Number(engine.player?.x) || row.x, y: row.y, plat: row.plat }), [row.id])),
         button(HALL_TEXT.flip, { 'data-hall-flip': String(row.id) }, () => arrangeFor(engine).tracked((s) => flipFurniture(s, row.id), [row.id])),
+        // #1564: the depths a drag reaches (back, middle, front), as buttons; In front / Behind only change the drawing order.
+        ...depthButtons(engine, row),
         button(HALL_TEXT.bringForward, { 'data-hall-forward': String(row.id), title: HALL_TEXT.bringForwardTip }, () => arrangeFor(engine).tracked((s) => restackFurniture(s, row.id, false), [row.id])),
         button(HALL_TEXT.sendBack, { 'data-hall-back': String(row.id), title: HALL_TEXT.sendBackTip }, () => arrangeFor(engine).tracked((s) => restackFurniture(s, row.id, true), [row.id])),
         ...(styleVerb ? [button(UPGRADE_TEXT.verbChange, { 'data-hall-style': String(row.id), title: styleVerb.tooltip }, () => openHallPieceStyle(engine, row.id))] : []),
@@ -2102,6 +2134,28 @@ function renderDecorate(engine) {
   }
   nodes.push(ul);
   decorWin.replaceChildren(...nodes);
+}
+
+/** #1564: a piece's Toward the wall / Toward you, each off at the last depth that way (none for a piece with one depth). */
+function depthButtons(engine, row) {
+  const back = furnitureDepthTarget(row, -1);
+  const front = furnitureDepthTarget(row, 1);
+  if (!back && !front) return [];
+  const step = (dir) => () => hallDepthStep(engine, row.id, dir);
+  const wall = button(HALL_TEXT.towardWall, { 'data-hall-depth': `wall:${row.id}`, title: HALL_TEXT.towardWallTip }, step(-1));
+  const near = button(HALL_TEXT.towardYou, { 'data-hall-depth': `near:${row.id}`, title: HALL_TEXT.towardYouTip }, step(1));
+  if (!back) wall.disabled = true;
+  if (!front) near.disabled = true;
+  return [wall, near];
+}
+
+/** #1564: step piece `id` a depth toward the wall (-1) or toward you (1): a drag's move (undo, the doors, the site's save). */
+function hallDepthStep(engine, id, dir) {
+  return arrangeFor(engine).tracked((s) => {
+    const res = furnitureDepthStep(s, id, dir);
+    if (res.ok) hallClearPiece(s, id);
+    return res;
+  }, [id]);
 }
 
 /** Place furniture `cls` from your pack where you stand (or at `at`, with optional y/plat; it is the hall's from then on). */
@@ -3516,6 +3570,8 @@ export function hallSocialApi(engine) {
     restack: (id, back = false) => arrangeFor(engine).tracked((s) => restackFurniture(s, id, Boolean(back)), [id]),
     bringForward: (id) => arrangeFor(engine).tracked((s) => restackFurniture(s, id, false), [id]),
     sendBack: (id) => arrangeFor(engine).tracked((s) => restackFurniture(s, id, true), [id]),
+    // #1564: Toward the wall (-1) / Toward you (1).
+    depth: (id, dir) => hallDepthStep(engine, id, dir),
     // Lane hallfixtures: the drag's own save, for QA and tests ('vault' or 'cabinet', room x).
     moveFixture: (fx, x) => decorEdit(engine, (s) => moveHallFixture(s, fx, x)),
     // Lane nudgery2: 'undo', 'redo', 'select' (a piece id or 'fx:vault'), 'nudge' ([dx, dy], fast), 'state'.

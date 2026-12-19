@@ -63,7 +63,7 @@ describe('#1148 hall furniture depth', () => {
 
   it('the Decorate feature passes y or plat when moving/dragging furniture', () => {
     const src = readFileSync(new URL('../public/js/features/group-hall-social-feature.js', import.meta.url), 'utf8');
-    const calls = src.match(/(?:moveFurniture|placeFurniture)\([^;]*\{ x: [^}]*\}/g) || [];
+    const calls = src.match(/(?:moveFurniture|placeFurniture|hallMoveFurniture)\([^;]*\{ x: [^}]*\}/g) || [];
     assert.ok(calls.length >= 2);
     assert.ok(calls.some((c) => /\by:|plat:/.test(c)), `every call is x-only:\n${calls.join('\n')}`);
     assert.ok(HALL_TEXT.decorateDragHint.length > 10);

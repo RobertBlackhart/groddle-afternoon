@@ -33,7 +33,7 @@ import { GRAVE_VISIT } from '../../public/js/hell-tickets.js?v=119d8aa2';
 import { GRAPES_REQUIRED, HELL_QUESTS } from '../../public/js/hell.js?v=280262b6';
 import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=a84c8b37';
 import { CULTIVATION_CLASSES, FURNITURE_STARTER_KIT, FURNITURE_STORE } from '../../public/js/homes-catalog.js?v=4c14cf75';
-import { createHomeDecorState, interiorWidth, placeFurniture } from '../../public/js/home-decor.js?v=e0240fea';
+import { createHomeDecorState, interiorWidth, placeFurniture, restY, standSetAt } from '../../public/js/home-decor.js?v=e0240fea';
 import { learningTimeModifier } from '../../public/js/imagination-effects.js?v=0731ad34';
 import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=d7daccc7';
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
@@ -1110,7 +1110,7 @@ export const GUIDES = [
         'Go into your house, Tower, apartment or treehouse and press Shift+D, or click Decorate.',
         'It has five tabs: Pack, Furniture, Walls, Floors and Ceilings. It opens on Furniture, with your furniture storage first and then any furniture in your pack.',
         'Pick a piece, then click in the room to place it. Esc cancels.',
-        'Click a placed piece for Move, Flip, Forward (bring it in front) and Pick up. Pick up puts it back in storage, style and all.',
+        'Click a placed piece for Move, Flip, In front and Behind (which piece is drawn over the other) and Pick up. Pick up puts it back in storage, style and all. To stand a piece nearer the wall or nearer you, drag it up or down; some pieces have only one place to stand.',
         'On Walls, Floors and Ceilings, click a swatch. Wallpaper goes on the whole room, or on one wall segment if you drop it there. Swatches are free to apply.',
         'Press Esc or Leave Decoration Mode when you are done.',
         'Glitch sold many swatches for credits, its real-money coin; in Groddle every swatch is free.',
@@ -1153,7 +1153,8 @@ export const GUIDES = [
       { say: `from ${n0(CULTIVATION_CLASSES.proto_patch.baseCost)} for a Patch`, ok: () => CULT.every((c) => c.baseCost >= CULTIVATION_CLASSES.proto_patch.baseCost || c.minLevel > 0) && CULTIVATION_CLASSES.proto_patch.minLevel === 0 },
       { say: 'five tabs: Pack, Furniture, Walls, Floors and Ceilings. It opens on Furniture', ok: () => says('js/features/homes-feature.js', "const DECOR_TABS = Object.freeze([['pack', 'Pack'], ['furniture', 'Furniture'], ['wall', 'Walls'], ['floor', 'Floors'], ['ceiling', 'Ceilings']]);", "if (next === 'decorate' && (!tab || tab === 'house' || tab === 'pack')) tab = 'furniture';") },
       { say: 'click in the room to place it. Esc cancels.', ok: () => says('js/features/homes-feature.js', "'Click in the room to place it. Esc cancels.'") },
-      { say: 'Move, Flip, Forward (bring it in front) and Pick up', ok: () => says('js/features/homes-feature.js', "{ label: 'Move', attrs: { 'data-home-action': 'move' },", "{ label: 'Flip', disabled: !def.canFlip,", "{ label: 'Forward', title: 'Bring it in front',", "{ label: 'Pick up', attrs: { 'data-home-action': 'pickup' },") },
+      { say: 'Move, Flip, In front and Behind (which piece is drawn over the other) and Pick up', ok: () => says('js/features/homes-feature.js', "{ label: 'Move', attrs: { 'data-home-action': 'move' },", "{ label: 'Flip', disabled: !def.canFlip,", "{ label: 'In front', title: 'Draw it in front of the pieces it overlaps',", "{ label: 'Behind', title: 'Draw it behind the pieces it overlaps',", "{ label: 'Pick up', attrs: { 'data-home-action': 'pickup' },") },
+      { say: 'To stand a piece nearer the wall or nearer you, drag it up or down; some pieces have only one place to stand', ok: () => standSetAt('furniture_floorlamp', restY('furniture_floorlamp', 'bookshelf')) === 'bookshelf' && standSetAt('furniture_floorlamp', restY('furniture_floorlamp', 'front')) === 'front' && standSetAt('furniture_bed', restY('furniture_bed', 'front')) === 'bookshelf' },
       { say: 'Wallpaper goes on the whole room, or on one wall segment', ok: () => says('js/home-decor.js', 'homes_set_ceiling). Wallpaper goes on the whole room, or with `segment` on one') },
       { say: 'Swatches are free to apply.', ok: () => says('js/features/homes-feature.js', 'Swatches are free to apply.') },
       { say: 'Leave Decoration Mode', ok: () => says('js/features/homes-feature.js', "closeLabel: 'Leave Decoration Mode',") },
