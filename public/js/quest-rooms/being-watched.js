@@ -108,20 +108,25 @@ export function napPlatforms(kit) {
 }
 
 /**
- * Which way a set turns: its art faces left (screen to the lower left), so it
- * stays as drawn (1) for you on its left and turns round (-1) for you on its
- * right. A few px of dead zone stop it flapping under the set.
+ * Which way a set turns: its art faces right (side panel on the left, screen
+ * to the right; bldg_int_bhall.swf bureaucratic_hall_tv_1_animated), so it
+ * stays as drawn (1) for you on its right and turns round (-1) for you on its
+ * left, as the snap's set turns its screen left to the avatar below it
+ * (research/flickr-2026-10-27/raw/being-watched/flickr_8270858639.jpg).
+ * Austin 2026-12-19, quick fixes after #1576: the sign was backwards, so every
+ * screen turned away from you. A few px of dead zone stop it flapping under
+ * the set.
  */
 export function facing(monitor, px, current = 1) {
   const dx = px - monitor.x;
   if (Math.abs(dx) < 12) return current;
-  return dx < 0 ? 1 : -1;
+  return dx > 0 ? 1 : -1;
 }
 
-/** True while a set faces you from within range. */
+/** True while a set's screen points at you (dir has the sign of dx) from within range. */
 export function watching(monitor, px, dir = facing(monitor, px)) {
   const dx = px - monitor.x;
-  return Math.abs(dx) <= WATCH_RANGE && (dx < 0 ? dir > 0 : dir < 0);
+  return Math.abs(dx) <= WATCH_RANGE && (dx > 0 ? dir > 0 : dir < 0);
 }
 
 /** Peeking needs the avatar up by the veil. */
@@ -141,30 +146,52 @@ function drawDark(ctx) {
   sky.addChild(kit.gradient(PIXI, [[0, '#020203'], [0.7, '#060607'], [1, '#0b0b0d']], 960, 640));
   const world = root.layer(1, 3);
   const g = new PIXI.Graphics();
-  // A floor you barely see.
+  // A floor you barely see. No lit edge along it: the snap (research/flickr-2026-10-27/raw/being-watched/
+  // flickr_8270858639.jpg) shows black right down to the pool at the avatar's feet (Austin 2026-12-19, quick
+  // fixes after #1576). The walkable floor is bw_floor in napPlatforms, unchanged.
   g.rect(-600, FLOOR, W + 1200, 340).fill(0x0a0a0c);
-  g.rect(-600, FLOOR, W + 1200, 3).fill({ color: 0x2a2a30, alpha: 0.6 });
   // The dais, dark.
   g.roundRect(DAIS.x1, DAIS.y, DAIS.x2 - DAIS.x1, FLOOR - DAIS.y + 8, 10).fill(0x16161a);
   g.roundRect(DAIS.x1, DAIS.y - 4, DAIS.x2 - DAIS.x1, 8, 4).fill({ color: 0x3a3a42, alpha: 0.8 });
   world.addChild(g);
   // G352: the snap's caption (CAPTION; Austin 2026-10-28: one-off approval).
   world.addChild(kit.label(PIXI, CAPTION.text, CAPTION.x, CAPTION.y, { size: 17, fill: 0xffffff, weight: '800' }));
-  // Ceiling TVs, each hung from the dark on a rod above its own stalk.
+  // Ceiling TVs, each hung from the dark on its own short post.
   const sets = MONITORS.map((m, i) => {
     const c = new PIXI.Container();
     c.x = m.x;
     c.y = m.y;
-    const h = (TV.h - TV.top) * m.s;
-    const rod = new PIXI.Graphics();
-    rod.rect(-3, -h - 600, 6, 600 + 8).fill(0x1c1c20);
+    const post = drawPost(ctx, m.s);
     // The set plays its own lit, flickering screen and glow, each on its own clock.
     const tv = sceneAnim(PIXI, TV.sprite, 0, 0, { scale: m.s, clock: performance.now() - i * 190, resolution: ctx.engine?.resolution });
-    c.addChild(rod, tv);
+    c.addChild(post, tv);
     world.addChild(c);
-    return { ...m, c, tv, dir: 1, turn: 1, phase: kit.hash01(`tv${i}`) * 6 };
+    return { ...m, c, tv, post, dir: 1, turn: 1, phase: kit.hash01(`tv${i}`) * 6 };
   });
   return { root, sets };
+}
+
+/**
+ * The set's short thick post. The snap (research/flickr-2026-10-27/raw/being-watched/flickr_8270858639.jpg)
+ * hangs the set on a short dark stalk going up into the black, no long rod. The animated set
+ * (bureaucratic_hall_tv_1_animated) was cut without it, so the post is the static set's own
+ * (bureaucratic_hall_tv_1, the same bldg_int_bhall.swf art), masked down to the post and darkened to
+ * the snap's unlit grey. Austin 2026-12-19, quick fixes after #1576. In the set's unscaled frame
+ * (anchor at its bottom centre), the static set's art sits POST.dx, POST.dy from the anchor, and its
+ * post is the clip rect (static px); the animated body covers the post's foot.
+ */
+export const POST = Object.freeze({ dx: -166, dy: -298, clip: [84, 0, 40, 56], tint: 0x5a5a5a });
+
+function drawPost(ctx, s) {
+  const { PIXI, kit } = ctx;
+  const c = new PIXI.Container();
+  const art = kit.deco(PIXI, 'bureaucratic_hall_tv_1', POST.dx, POST.dy, { ax: 0, ay: 0, scale: 1, tint: POST.tint });
+  const [x, y, w, h] = POST.clip;
+  const clip = new PIXI.Graphics().rect(POST.dx + x, POST.dy + y, w, h).fill(0xffffff);
+  art.mask = clip;
+  c.addChild(art, clip);
+  c.scale.set(s);
+  return c;
 }
 
 /** The dim pool of light round the avatar (the snap: a soft patch on the floor at the feet). */
@@ -351,6 +378,7 @@ export const room = {
       set.dir = facing(set, p.x, set.dir);
       set.turn += (set.dir - set.turn) * 0.06;
       set.tv.scale.x = set.s * set.turn;
+      set.post.scale.x = set.s * set.turn;
       set.c.rotation = Math.sin(t * 0.8 + set.phase) * 0.012;
       if (watching(set, p.x, set.dir) && Math.abs(set.turn - set.dir) < 0.4) on += 1;
     }

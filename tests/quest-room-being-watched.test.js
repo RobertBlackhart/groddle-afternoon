@@ -20,6 +20,7 @@ import {
   FLOOR,
   MONITORS,
   EXIT_PROMPT_MS,
+  POST,
   QUEST,
   SPAWN,
   TV,
@@ -104,13 +105,49 @@ describe('Being Watched, dark as the snap shows it', () => {
 
   it('each set turns to face you and counts as watching only then', () => {
     const m = MONITORS[1];
-    assert.equal(facing(m, m.x - 200), 1);
-    assert.equal(facing(m, m.x + 200), -1);
+    // The art faces right as drawn (1): it stays for you on its right, turns round (-1) for you on its left.
+    assert.equal(facing(m, m.x + 200), 1);
+    assert.equal(facing(m, m.x - 200), -1);
     assert.equal(facing(m, m.x + 4, -1), -1, 'no flapping right under the set');
     assert.equal(watching(m, m.x - 200), true);
     assert.equal(watching(m, m.x + 200), true);
-    assert.equal(watching(m, m.x + 200, 1), false, 'facing away');
+    assert.equal(watching(m, m.x + 200, -1), false, 'facing away');
+    assert.equal(watching(m, m.x - 200, 1), false, 'facing away');
     assert.equal(watching(m, m.x - WATCH_RANGE - 50), false, 'too far');
+  });
+
+  it('points each screen toward the player (Austin 2026-12-19: the sets turned their screens away)', () => {
+    // bureaucratic_hall_tv_1_animated faces right unflipped (side panel left, screen right), so the screen
+    // points along +x times the set's scale.x sign. The snap: player left of the set, screen turned left.
+    const screenDir = (dir) => Math.sign(dir); // tick: tv.scale.x = s * turn, turn settles on dir
+    for (const m of MONITORS) {
+      for (const dx of [-600, -150, -20, 20, 150, 600]) {
+        const toPlayer = Math.sign(dx);
+        assert.equal(screenDir(facing(m, m.x + dx)), toPlayer, `set at ${m.x}, player at dx ${dx}`);
+        assert.equal(watching(m, m.x + dx), Math.abs(dx) <= WATCH_RANGE);
+        assert.equal(watching(m, m.x + dx, -toPlayer), false, 'a set turned away is not watching');
+      }
+    }
+    assert.match(src, /set\.tv\.scale\.x = set\.s \* set\.turn/);
+    assert.match(src, /set\.post\.scale\.x = set\.s \* set\.turn/, 'the post turns with its set');
+  });
+
+  it('hangs each set on a short thick post, not a long rod (the snap)', () => {
+    assert.doesNotMatch(src, /rod\.rect\(-3, -h - 600/, 'no thin rod to the top of the screen');
+    // The post is the static set's own (bureaucratic_hall_tv_1), clipped to the stalk above the body.
+    assert.match(src, /kit\.deco\(PIXI, 'bureaucratic_hall_tv_1', POST\.dx, POST\.dy/);
+    const [, , w, h] = POST.clip;
+    assert.ok(h <= 60 && w >= 24, `post clip ${w} x ${h}: short and thick`);
+    // Clipped from the top of the static art, ending where the animated body covers its foot.
+    assert.equal(POST.clip[1], 0);
+    assert.ok(POST.dy + h < -TV.h + 70, 'the post foot tucks under the set top');
+  });
+
+  it('draws no lit floor line across the room, the walkable floor unchanged', () => {
+    assert.doesNotMatch(src, /g\.rect\(-600, FLOOR, W \+ 1200, 3\)/);
+    assert.doesNotMatch(src, /0x2a2a30/);
+    const floor = napPlatforms(kit).find((p) => p.id === 'bw_floor');
+    assert.deepEqual([floor.x1, floor.y1, floor.x2, floor.y2], [0, FLOOR, W, FLOOR]);
   });
 });
 
