@@ -87,7 +87,7 @@ import {
   setHallGoals,
   stageTended,
   tendsLeft,
-} from '../hall-goals.js?v=e9108a8c';
+} from '../hall-goals.js?v=f2389040';
 
 export const HALL_GOALS_FEATURE_ID = 'hall-goals';
 const BOARD_CLASS = 'hall_request_board';

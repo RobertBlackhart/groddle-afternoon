@@ -6410,7 +6410,7 @@
      "symbol": "lotSign"
     }
    ],
-   "why": "Glitch's meadow houses showed only their number on a wall plaque and a For Sale board on a post; no house or door carried a name (research/coverage/apartments-refs-photos-2026-11-29.md 1.7, 1.8). Ours: Tiny Speck's street Mailbox (npc_mailbox_variant_mailboxLeft idle, CC0, the one street furniture and the home street stand) at 0.6 beside the house's left, outside its footprint for the lot's own house and every Glitch style (a meadow house's For Sale board stands at its own left, so a mailbox there never meets the next lot's), with the lot's name and the owner's over it in small number-plate words, two lines cut to 15 characters. First a wide wooden sign in front of the house; Austin 2026-11-29: it blocked too much of the house. The site checks a lot name as it checks a character name (WordFilter refuses it) and keeps it with the lot (lot_name, show_name).",
+   "why": "Glitch's meadow houses showed only their number on a wall plaque and a For Sale board on a post; no house or door carried a name (research/coverage/apartments-refs-photos-2026-11-29.md 1.7, 1.8). Ours: Tiny Speck's street Mailbox (npc_mailbox_variant_mailboxLeft idle, CC0, the one street furniture and the home street stand) at 0.6 with its left edge on the lot's own left edge, the same spot on every lot and block whatever house it draws (#1554, Austin 2026-12-18: one fixed spot per lot, standing on the ground; it never sits in a neighbour's gap), with the lot's name and the owner's over it in small number-plate words, two lines cut to 15 characters. First a wide wooden sign in front of the house; Austin 2026-11-29: it blocked too much of the house. The site checks a lot name as it checks a character name (WordFilter refuses it) and keeps it with the lot (lot_name, show_name).",
    "noCompare": "Tiny Speck's own Mailbox sprite unchanged, at 0.6, with words beside it; no drawing of ours to set beside an original.",
    "rows": [
     "G1186"
@@ -9166,7 +9166,7 @@
      "symbol": "walk"
     }
    ],
-   "why": "LocoDeco's \"stop editing\" (video VpdMsWAXvCc t064) walked the street in the client; our builder is a page of its own, so walking reuses the validator's physics world (reach-graph.js streetWorld) and the game's stepper (avatar-step.js) there, plain jump only. Items, animals, events and doors are not in it.",
+   "why": "LocoDeco's \"stop editing\" (video VpdMsWAXvCc t064) walked the street in the client; our builder is a page of its own, so walking reuses the validator's physics world (reach-graph.js streetWorld) and the game's stepper (avatar-step.js) there, plain jump only. Items, animals, events and doors are not in it. Since #1551 (Austin 2026-12-18) the walker wears the player's own look: the site's me/look when signed in, else the solo look, else the default.",
    "ruling": "Austin 2026-11-29 (community maps phase A, lane mapsa-tools: the LocoDeco video review items 1 to 5 and the pointer readout)",
    "rows": []
   },
@@ -13941,7 +13941,7 @@
      "symbol": "hallGoalsTable"
     }
    ],
-   "why": "Glitch's groups had no weekly goal at their hall; the model is its week-long world feats and street projects (GameServerJS groups/feat.js, quests/job_*.js): one counter the server keeps, everyone's part in it, a reward to everyone who put something in. Stage 2 of the group halls (Austin's plan, 2026-12-08) asked for something recurring a group does together. The pool is ours: 19 requests, one or two per Giant in that Giant's line of work, no money anywhere; the Giant is the group's chosen one when it has one (lane hallshrine).",
+   "why": "Glitch's groups had no weekly goal at their hall; the model is its week-long world feats and street projects (GameServerJS groups/feat.js, quests/job_*.js): one counter the server keeps, everyone's part in it, a reward to everyone who put something in. Stage 2 of the group halls (Austin's plan, 2026-12-08) asked for something recurring a group does together. The pool is ours: 19 requests, one or two per Giant in that Giant's line of work, no money anywhere; the Giant is the group's chosen one when it has one (lane hallshrine). Each member's share of a request is capped at 25% until 12 hours into the week, as street projects cap a phase, and the amounts were doubled (#1548, Austin 2026-12-18).",
    "rows": []
   },
   {
@@ -16014,7 +16014,7 @@
      "symbol": "besideColumn, placeNearColumn"
     }
    ],
-   "why": "Glitch opened its elevator's floor chooser (LocationSelectorDialog) in the middle of the screen. Ours opens it beside the elevator column, kept inside the view, so the click and the next choice are in one place. The one click itself is Glitch's (TSFrontController.as 3586-3592).",
+   "why": "Glitch opened its elevator's floor chooser (LocationSelectorDialog) in the middle of the screen. Ours opens it beside the elevator column, kept inside the view, so the click and the next choice are in one place. The one click itself is Glitch's (TSFrontController.as 3586-3592). Its floors window takes arrows and Enter as Glitch's LocationSelectorDialog did; the floor lit first is ours (#1544, Austin 2026-12-18): the last in the list unless you stand there, then the one above you, so two floors are Enter, Enter.",
    "noCompare": "A placement choice for a dialog; there is no picture to compare.",
    "rows": [],
    "ruling": "Austin 2026-12-18 (chat): start the bug fixes from the Dec 18 evening check, product calls to the Explainer; this one is a player's report (#1532 / #1544) fixed in place."
@@ -16094,6 +16094,21 @@
    "noCompare": "A quest rule, not a picture.",
    "rows": [],
    "ruling": "Austin 2026-12-18 (chat): fixes from the Dec 18 night check go on main; players in chat couldn't find how to finish OMG, Bacon!."
+  },
+  {
+   "id": "map-propose-for-ur",
+   "title": "A shared player map can be proposed for Ur, for Austin to accept or decline",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/builder/editor-player.js",
+     "symbol": "Propose for Ur button"
+    }
+   ],
+   "why": "Glitch had no player-made maps, so nothing to propose. Ours: a map's maker can propose a shared map for Ur and withdraw it; Austin sees proposed maps in the console and accepting only records his decision, linking into the world stays his manual step (#1551, Austin 2026-12-18 pick A).",
+   "ruling": "Austin 2026-12-18, Explainer dec-18-night-reports: Propose for Ur, pick A.",
+   "noCompare": "A map maker control, no art."
   }
  ]
 }

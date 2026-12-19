@@ -49,7 +49,7 @@
 import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=058d1dc0';
 import { streetWithEdits, editsOn } from './zone.js?v=1bf5987a';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=23b3ea42';
-import { createBuilderApi } from './api.js?v=c91d917f';
+import { createBuilderApi } from './api.js?v=e0ece735';
 import { installNewArt } from './new-art.js?v=e13c0169';
 import { loadDecoManifest } from '../street-render.js?v=b3a02e4d';
 import * as textureUrls from '../textures.js?v=df50f621';
@@ -57,7 +57,7 @@ import { setCommunityMap } from '../community-map.js?v=b19fffb9';
 import { isPlayerArtName, playerArtUrl } from './player-art.js?v=f7426e2d';
 import { setPlayJump } from './play-jump.js?v=a55134ee';
 import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=3f1b804f';
-import { voteButton, voteOffer } from '../map-vote.js?v=097c4987';
+import { voteButton, voteOffer } from '../map-vote.js?v=c6bc19a8';
 
 export const DRAFT_REFUSED = 'That draft is not available.';
 export const MAP_REFUSED = 'That map is not available.';

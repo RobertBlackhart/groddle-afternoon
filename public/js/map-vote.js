@@ -14,7 +14,7 @@
  *   (js/map-visit.js) still writes nothing to the character.
  * - The button then reads "You voted" (pressed); a second press takes the vote back.
  */
-import { createBuilderApi } from './builder/api.js?v=c91d917f';
+import { createBuilderApi } from './builder/api.js?v=e0ece735';
 
 /** The words (plain, no em dashes). */
 export const VOTE_COPY = Object.freeze({

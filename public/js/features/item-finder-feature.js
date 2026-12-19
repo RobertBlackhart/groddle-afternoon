@@ -25,9 +25,9 @@
  */
 
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { createFinderWindow } from '../ui/finder-window.js?v=34f8ad28';
+import { createFinderWindow } from '../ui/finder-window.js?v=014def99';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
-import { FINDER_LOOK_SKILL, FINDER_TEXT as T, finderCanLook, finderGoLabel, finderHitName, finderSlotNow, finderWhere } from '../item-finder.js?v=fce117ad';
+import { FINDER_LOOK_SKILL, FINDER_TEXT as T, finderCanLook, finderGoLabel, finderHitName, finderSlotNow, finderWhere } from '../item-finder.js?v=1f1e64d4';
 
 export const ITEM_FINDER_ID = 'item-finder';
 /** How long after setting off the piece you were after still opens as you reach it. */

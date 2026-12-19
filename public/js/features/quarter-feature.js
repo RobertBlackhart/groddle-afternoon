@@ -58,7 +58,7 @@ import { createMinnAccount } from '../minn-account.js?v=a3a00ab2';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=70d5d624';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=62a06dcb';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=5a66826b';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=7b579809';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=b3a02e4d';
 import { homeStreetLayout } from '../home-cultivation.js?v=2ac14844';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
@@ -69,7 +69,7 @@ import { APARTMENT, APARTMENT_ROOM_TEXT } from '../apartment.js?v=35d79a6a';
 import { aptPieceUrl } from '../apartment-style.js?v=28acb462';
 import { wantsHiresDecos } from '../deco-hires.js?v=1446033e';
 import { isBogApartmentStreet } from '../bog-apartments.js?v=6b7f2f96';
-import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=d2036b71';
+import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=56a41813';
 import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=ea97ee28';
 import { walkFloorAt } from '../group-hall-lot.js?v=69600f67';
 import { refreshHousePicker } from '../ui/house-picker.js?v=abdc7b26';
@@ -90,7 +90,7 @@ import {
   withLooks,
   HIDDEN_OWNER,
   ownerNameShown,
-} from '../quarter-lot-look.js?v=21eb55b1';
+} from '../quarter-lot-look.js?v=1336c92c';
 import {
   QUARTER_TEXT,
   blockLots,

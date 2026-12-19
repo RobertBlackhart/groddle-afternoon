@@ -41,7 +41,7 @@ import { loadStreetData } from '../street-loader.js?v=058d1dc0';
 import { createMinnAccount } from '../minn-account.js?v=a3a00ab2';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { plankBanner, plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=46db147a';
-import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=21eb55b1';
+import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=1336c92c';
 import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=70d5d624';
 import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=d87ef062';
 import {

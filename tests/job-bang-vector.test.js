@@ -2,7 +2,7 @@
 // the 5x19 quest_bubble_active.png at street zoom), same teal and outline, inside the icon's box.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { JOB_BANG, JOB_INDICATOR_LOOK, drawJobBang } from '../public/js/job-indicator.js?v=28fcfe45';
+import { JOB_BANG, JOB_INDICATOR_LOOK, drawJobBang } from '../public/js/job-indicator.js?v=7a67323d';
 
 function recorder() {
   const calls = [];

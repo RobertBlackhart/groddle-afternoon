@@ -339,6 +339,10 @@
     "remake-own: * and buffs_remove is the server's. It is the remake's own, for the": "ours-buffs",
     "stand-in: // stand-in icon at once (buff-triggers BUFF_ICONS), not a": "not-an-invention"
   },
+  "public/js/builder/editor-player.js": {
+    "glitch-had-none: for Ur (#1551, Austin 2026-12-18 pick A; ours: Glitch had no player maps):": "map-propose-for-ur",
+    "ours: Propose for Ur (#1551, Austin 2026-12-18 pick A; ours: Glitch had no player maps):": "map-propose-for-ur"
+  },
   "public/js/builder/editor-tips.js": {
     "ours: * ours is a small docked box with three steps for": "builder-first-steps"
   },
@@ -349,6 +353,9 @@
   "public/js/builder/validate.js": {
     "guess: a rule whose data is missing is skipped, never guessed):": "not-an-invention",
     "stand-in: PURE: stand-in arrivals for a street nothing leads to yet: the": "ours-validate"
+  },
+  "public/js/builder/walk-mode.js": {
+    "ours: in the player's own look (#1551, pick A; ours:": "builder-walk-mode"
   },
   "public/js/builder/zone.js": {
     "not-source: on the shipped street (spec 11) are that zone's, not Tiny Speck's: a fork leaves": "ours-zone"
@@ -865,7 +872,8 @@
     "ours: /** Ours (Austin 2026-12-05): the owner's Cancel on a": "tower-floor-cancel",
     "ours: // Ours (Austin 2026-12-05): the owner may give a": "tower-floor-cancel",
     "ours: // Ours (tower-floor-cancel): the owner's Cancel, on the": "tower-floor-cancel",
-    "ours: Cancelling a floor (ours, Austin 2026-12-05)": "tower-floor-cancel"
+    "ours: Cancelling a floor (ours, Austin 2026-12-05)": "tower-floor-cancel",
+    "remake-own: * #1544 (Austin 2026-12-18, the remake's choice): the floor lit first is the one you would": "tower-elevator-panel-beside"
   },
   "public/js/features/homes-feature.js": {
     "glitch-had-none: back of #473's floor-to-box drag (stackIntoBox). Glitch had no such verb": "decorate-box-set-down",
@@ -1528,6 +1536,7 @@
     "invented: * goal and no shared seed (inventions: hall-giants-request, hall-mystery-seed). The": "hall-giants-request",
     "ours: * The pool (ours): 19 requests, one or two per Giant, in that": "hall-giants-request",
     "ours: * the floor; the feature finds the walk line). Ours: the board beside the charter wall, the seed": "hall-giants-request",
+    "ours: * week's first 12 hours (ours, as street projects cap a phase: hall_goals.go": "hall-giants-request",
     "ours: things a group does together at its hall. Ours, all of it: Glitch's groups had no": "hall-giants-request"
   },
   "public/js/hall-shrine-demo.js": {
