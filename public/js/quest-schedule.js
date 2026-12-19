@@ -46,9 +46,20 @@ export function parseQuestDate(text) {
   return m ? Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 20, 0, 0) : null;
 }
 
-/** Now, for the schedule: the QA date when given, else the server-synced clock. */
-export function questScheduleNow() {
+/** True on the online play page (/play/online/), where a QA date must never open a quest early. PURE. */
+export function onlineQuestPage(path) {
+  return /\/play\/online(\/|$)/.test(String(path || ''));
+}
+
+/**
+ * Now, for the schedule: the QA date when given on a solo page, else the server-synced clock.
+ * Online the QA date is ignored (release red-team 2026-12-19: ?questdate= opened scheduled quests early
+ * in live saves).
+ */
+export function questScheduleNow(loc = globalThis.location) {
   let qa = null;
-  try { qa = parseQuestDate(new URLSearchParams(globalThis.location?.search || '').get('questdate')); } catch { qa = null; }
+  try {
+    if (!onlineQuestPage(loc?.pathname)) qa = parseQuestDate(new URLSearchParams(loc?.search || '').get('questdate'));
+  } catch { qa = null; }
   return qa ?? serverClockNow();
 }
