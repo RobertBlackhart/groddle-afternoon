@@ -156,7 +156,9 @@ describe('getting on a ladder (#382, movement.js ladderMount)', () => {
     assert.match(game, /if \(up && !ladderUp\.held\) ladderUp\.pressAt = now;\s*ladderUp\.held = up;/);
     // Not on `climb`, which a street load replaces ({ active: false, wall: null }).
     assert.match(game, /const ladderUp = \{ held: false, pressAt: -Infinity \};/);
-    assert.match(game, /const ladderNear = Boolean\(climbHit && Math\.abs\(player\.x - climbHit\.x\) < 28\);/);
+    // Stuck press #11: one reach for every grab, Glitch's hit box on the ladder (js/reach.js ladderReach).
+    assert.match(game, /const ladderGrab = ladderReachNow\(\);\s*const climbHit = findClimbWallNear\(streetWalls, player\.x, player\.y, ladderGrab\);/);
+    assert.match(game, /const ladderNear = Boolean\(climbHit && Math\.abs\(player\.x - climbHit\.x\) < ladderGrab\);/);
     assert.match(game, /if \(climbHit && ladderMount\(\{ \.\.\.mountArgs, near: ladderNear \}\)\) \{\s*startClimb\(climbHit\);/);
     assert.match(game, /onTopDeck = Boolean\(climbHit && up && player\.onGround && standsOnLadderTop\(climbHit\)\)/);
   });

@@ -44,6 +44,24 @@ export const OUT_OF_REACH_LINE = 'Could not get close enough :(';
  */
 export const AVATAR_HIT_BOX = Object.freeze({ w: 66, h: 123, below: 10 });
 
+/** A street ladder's width (LadderView's hit target; nearly every source <ladder> is 50 wide). */
+export const LADDER_W = 50;
+
+/**
+ * Stuck press #11: how far the feet may be from a ladder's middle and still get on it. Glitch's Up
+ * took a ladder whose LadderView was in _interaction_spV (AvatarController.as 434-438), the set of
+ * things the avatar's hit box touched (MiddleGroundRenderer.as 1158-1167): half the 66 px hit box
+ * plus half the ladder, 58 px at scale 1. Before, the stick's Up reached 28 px and the keys' 40.
+ * Every grab uses it: Up on the keys or the stick, a tapped ladder, the phone's ladder chip.
+ */
+export function ladderReach(scale = 1) {
+  const s = scale > 0 ? scale : 1;
+  return Math.round(AVATAR_HIT_BOX.w * s) / 2 + LADDER_W / 2;
+}
+
+/** ladderReach at scale 1 (58 px). */
+export const LADDER_REACH = ladderReach(1);
+
 /** The avatar's hit box at feet (x, feetY), screen space. */
 export function avatarHitBox(x, feetY, scale = 1) {
   const s = scale > 0 ? scale : 1;

@@ -453,6 +453,55 @@ export function donationLimitWarning(state, quote, opts = {}) {
   return null;
 }
 
+/** ShrineDonateDialog.as HIGH_OVERFLOW: favor past what is needed that turns the note red and asks first. */
+export const DONATION_HIGH_OVERFLOW = 30;
+
+/**
+ * #1552: the favor a donation spends for nothing, as Glitch's donate window showed it before you gave
+ * (ShrineDonateDialog.as onQuantityChange 320-353, onDonateClick 366-415). Favor stops at the emblem's
+ * target (GSJS inc_stats.js 975-976: favor_points capped at stats_get_max_favor), so a gift past the
+ * target, or any gift while the emblem waits for pack room (favor already at the target: the whole
+ * gift is over), is partly or wholly lost; so is favor past today's limit for this Giant.
+ * Returns null when none is lost, else:
+ * - `note`: the line under the gift ("This will spend N favor more than needed", or "This is N favor
+ *   over your daily limit" when only the day's limit is passed);
+ * - `high`: more than DONATION_HIGH_OVERFLOW lost (the client drew the note red);
+ * - `confirm`: when `high`, the question the Donate button asks first (title 'Are you sure?',
+ *   'Yes, please donate!' / 'Nevermind'), else null.
+ */
+export function donationOverflow(state, quote) {
+  if (!quote?.ok || !quote.giant) return null;
+  const total = Number(quote.rawFavor) || 0;
+  if (!(total > 0)) return null;
+  const max = Number(quote.emblemCost) || 0;
+  const current = whole(state?.favor?.[quote.giant.id]);
+  const given = Math.max(0, Math.min(total, max - whole(state?.dailyFavor?.[quote.giant.id])));
+  const overflow = total + current - max;
+  const overDaily = total - given;
+  if (!(overflow > 0) && !(overDaily > 0)) return null;
+  const n = (v) => Number(Number(v).toFixed(1)).toLocaleString('en-US');
+  const high = overflow > DONATION_HIGH_OVERFLOW || overDaily > DONATION_HIGH_OVERFLOW;
+  const note = overflow > 0
+    ? `This will spend ${n(overflow)} favor more than needed.`
+    : `This is ${n(overDaily)} favor over your daily limit.`;
+  // onDonateClick: the day's limit wins the question's first line when both apply (393-401).
+  const lead = overDaily > 0
+    ? `This is ${n(overDaily)} favor points over your daily limit.`
+    : `This will use ${n(overflow)} more favor points than what is needed for this emblem.`;
+  return {
+    overflow: Math.max(0, overflow),
+    overDaily: Math.max(0, overDaily),
+    high,
+    note,
+    confirm: high ? `${lead} Are you sure you want to make this donation? (You won't get those points back!)` : null,
+  };
+}
+
+/** onDonateClick's question (ShrineDonateDialog.as 377-386). */
+export const DONATION_OVERFLOW_TITLE = 'Are you sure?';
+export const DONATION_OVERFLOW_YES = 'Yes, please donate!';
+export const DONATION_OVERFLOW_NO = 'Nevermind';
+
 /** evalDonate's two answers (include/shrines.js 317-339). */
 export const DONATION_WARNING_YES = 'Yes, donate anyway.';
 export const DONATION_WARNING_NO = 'No thanks.';

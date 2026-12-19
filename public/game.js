@@ -16,7 +16,7 @@ import { FEATURES, questFlagsFeature } from './js/features/index.js?v=ef2d3be5';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=f5568675';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=9bf2e6cc';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
-import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=4a16bf56';
+import { avatarHitBox, behindFloor, bodyReachDistance, ladderReach, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=4a16bf56';
 import { createVogOverlay } from './js/vog-overlay.js?v=6c2f0811';
 import { createMovingOverlay } from './js/moving-overlay.js?v=dedb0cc5';
 import { createPromptStack } from './js/prompt-stack.js?v=b0da3b25';
@@ -1102,6 +1102,10 @@ import {
   donationLimitWarning,
   DONATION_WARNING_YES,
   DONATION_WARNING_NO,
+  donationOverflow,
+  DONATION_OVERFLOW_TITLE,
+  DONATION_OVERFLOW_YES,
+  DONATION_OVERFLOW_NO,
   isNoDonate,
   inEmblemHitbox,
   resetShrineDay,
@@ -4268,9 +4272,14 @@ function endUserWalk(reason) {
   }
 }
 
+/** Stuck press #11: how far from a ladder the avatar gets on it, as Glitch's hit box reached (js/reach.js ladderReach). */
+function ladderReachNow() {
+  return ladderReach(features.query('avatarBodyScale', engine) ?? 1);
+}
+
 /** TOUCH: on a ladder in reach, get on it and climb toward goalY (handleInput climbGoalStep). */
 function climbTappedLadder(goalY) {
-  const hit = player ? findClimbWallNear(streetWalls, player.x, player.y, 40) : null;
+  const hit = player ? findClimbWallNear(streetWalls, player.x, player.y, ladderReachNow()) : null;
   if (!hit) return false;
   if (!climb.active) startClimb(hit);
   climb.goalY = goalY;
@@ -4288,7 +4297,7 @@ function touchTapStreet(x, y) {
   const plan = touchTapPlan(x, y, ladder);
   setCanvasData('touchTap', `${plan.kind}:${Math.round(plan.x)}`);
   if (plan.kind === 'ladder') {
-    if (Math.abs(player.x - plan.x) < 28 && climbTappedLadder(plan.goalY)) return true;
+    if (Math.abs(player.x - plan.x) < ladderReachNow() && climbTappedLadder(plan.goalY)) return true;
     if (!startUserWalk({ kind: 'point', x: plan.x, y: plan.goalY })) return false;
     avatarWalk.ladderGoalY = plan.goalY;
     return true;
@@ -20070,6 +20079,9 @@ function drawOwnStacksInto(tsid, layer) {
  * `home-furniture-front` via a zero-offset `home-stack-band` slot so `spr.x`/`spr.y` stay world px.
  */
 function addDroppedStackSprite(layer, spr, stack) {
+  // #1546: a stack on a piece (`on`) draws in that piece's holder, just above it (placeOnPiece).
+  spr.onPieceId = stack?.on ?? null;
+  if (spr.onPieceId != null && placeOnPiece(layer, spr)) return;
   const baseY = Number.isFinite(spr?.baseY) ? spr.baseY : spr.y;
   const validBand = typeof stack?.band === 'string' && FLOOR_DEPTH_BANDS.includes(stack.band) && stack.band !== 'rug' ? stack.band : null;
   const band = stack?.on == null && isFloorBandStack({ ...stack, y: baseY })
@@ -20080,7 +20092,7 @@ function addDroppedStackSprite(layer, spr, stack) {
     const furnLabel = band === 'front' ? 'home-furniture-front' : 'home-furniture';
     const furn = Array.isArray(layer?.children) ? layer.children.find((c) => c?.label === furnLabel) : null;
     if (furn && !furn.destroyed && spr.x >= (Number(furn.x) || 0)) {
-      let slot = furn.children.find((c) => c?.label === 'home-stack-band' && c._floorBand === band);
+      let slot = furn.children.find((c) => c?.label === 'home-stack-band' && c._floorBand === band && c._onPiece == null);
       if (!slot) {
         slot = new PIXI.Container();
         slot.label = 'home-stack-band';
@@ -20096,6 +20108,90 @@ function addDroppedStackSprite(layer, spr, stack) {
     }
   }
   layer.addChild(spr);
+}
+
+/** #1546: the view of placed piece `id` in `layer`'s furniture holders (homes-feature furnitureView's furnitureId), or null. */
+function furnitureHostView(layer, id) {
+  const kids = Array.isArray(layer?.children) ? layer.children : [];
+  for (const label of ['home-furniture-front', 'home-furniture']) {
+    const furn = kids.find((c) => c?.label === label && !c.destroyed);
+    const view = furn?.children.find((c) => c && !c.destroyed && c.furnitureId != null && String(c.furnitureId) === String(id));
+    if (view) return view;
+  }
+  return null;
+}
+
+/**
+ * #1546: a stack set on a placed piece goes in the holder that piece draws in, just above it, as
+ * Glitch put it (LocationRenderer.as 1478-1497: an itemstack on furniture is added to that piece's
+ * own layer by MiddleGroundRenderer.addItemJustAboveOtherItem 303-305). Before, it stayed in the
+ * entity layer at its item z, so a table in the front holder (FG_FURN, over the avatars) hid what
+ * was set on it. One zero-offset `home-stack-band` slot per piece (so homes-feature renderFurniture
+ * keeps it across a redraw, re-hung by `_floorBand`: still over its host until syncOnPieceStacks
+ * puts it just above it again). False when the piece has no view here (the caller adds it as before).
+ */
+function placeOnPiece(layer, spr) {
+  const view = furnitureHostView(layer, spr.onPieceId);
+  if (!view) return false;
+  hangOnPieceSlot(onPieceSlot(view), spr);
+  return true;
+}
+
+/** #1546: piece `view`'s stack slot in its holder (made on first use), just above the piece. */
+function onPieceSlot(view) {
+  const furn = view.parent;
+  let slot = furn.children.find((c) => c?.label === 'home-stack-band' && !c.destroyed && c._onPiece === view.furnitureId);
+  if (!slot) {
+    slot = new PIXI.Container();
+    slot.label = 'home-stack-band';
+    slot._onPiece = view.furnitureId;
+    slot.sortableChildren = true;
+    slot.cullPieces = true;
+    furn.addChild(slot);
+  }
+  slot._floorBand = furn.label === 'home-furniture-front' ? 'front' : 'chair';
+  slot._hostView = view;
+  slot.x = -(Number(furn.x) || 0);
+  slot.y = -(Number(furn.y) || 0);
+  slot.zIndex = (Number(view.zIndex) || 0) + 0.5;
+  return slot;
+}
+
+function hangOnPieceSlot(slot, spr) {
+  const was = spr.parent;
+  if (was === slot) return;
+  slot.addChild(spr);
+  if (was?.label === 'home-stack-band' && !was.children.length) {
+    was.parent?.removeChild(was);
+    was.destroy?.();
+  }
+}
+
+/**
+ * #1546, every frame: a stack on a piece follows its piece's view. A furniture redraw makes new views
+ * (the slot is kept, over every piece in its holder) and a piece may change holder (Foreground, the
+ * dynamic depth of a seat); a stack drawn before its room's pieces were is hung once they are.
+ */
+let onPieceTryFrame = 0;
+function syncOnPieceStacks() {
+  onPieceTryFrame += 1;
+  for (const spr of droppedItemSprites) {
+    if (spr?.onPieceId == null || spr.destroyed) continue;
+    const slot = spr.parent;
+    const host = slot?._hostView;
+    if (slot?._onPiece != null && host && !host.destroyed && host.parent === slot.parent) {
+      const z = (Number(host.zIndex) || 0) + 0.5;
+      if (slot.zIndex !== z) slot.zIndex = z;
+      continue;
+    }
+    // Looked for at most every half second while its piece has no view here.
+    if (spr._onPieceTry && onPieceTryFrame - spr._onPieceTry < 30) continue;
+    spr._onPieceTry = onPieceTryFrame;
+    const view = furnitureHostView(entityLayer, spr.onPieceId);
+    if (!view) continue;
+    spr._onPieceTry = 0;
+    hangOnPieceSlot(onPieceSlot(view), spr);
+  }
 }
 
 /** G1284 / #846: stacks (game.js dropped-stack rows: a save's own, or the shared ground's) drawn into `layer` where they lie, nothing registered. */
@@ -21957,7 +22053,8 @@ function handleInput(dt = 1) {
     if (moveOwner.input({ left, right, up, down, jump: jumpRequested, dt, now }, engine) === 'jumped') clearJumpQueue(jumpState);
     return;
   }
-  const climbHit = findClimbWallNear(streetWalls, player.x, player.y, 40);
+  const ladderGrab = ladderReachNow();
+  const climbHit = findClimbWallNear(streetWalls, player.x, player.y, ladderGrab);
   const movementBuff = combinedPhysics();
 
   // —— Climbing (original walls and ladders) ——
@@ -22042,7 +22139,7 @@ function handleInput(dt = 1) {
     atBase: Boolean(atBase),
   };
   // #424: the stick held Up as a ladder comes within reach is a fresh press (js/movement.js ladderArrivalPress).
-  const ladderNear = Boolean(climbHit && Math.abs(player.x - climbHit.x) < 28);
+  const ladderNear = Boolean(climbHit && Math.abs(player.x - climbHit.x) < ladderGrab);
   const reach = ladderNear ? String(climbHit.wall?.id ?? climbHit.x) : '';
   if (up && ladderArrivalPress({ stickUp: stickHeld.has('ArrowUp') && keys.has('ArrowUp'), reach, wasReach: climb.reach, jumpedSinceFloor: jumpState.jumpedSinceFloor })) {
     ladderUp.pressAt = now;
@@ -38522,6 +38619,7 @@ function renderShrinePanel() {
         <span>+${quote.favor} ${escapeHtml(giant.name)} favor</span>
       </div>
       ${capNotes.map((note) => `<p class="shrine-cap-note">${escapeHtml(note)}</p>`).join('')}
+      <p class="shrine-cap-note" data-shrine-over hidden></p>
       ${quote.tool ? '<p class="shrine-cap-note" data-shrine-one>Tools go one at a time.</p>' : ''}
       <div class="qty-row count-pop">
         <div class="count-pop-step"${quote.maxQty <= 1 ? ' data-count-single hidden' : ''}>
@@ -38533,6 +38631,7 @@ function renderShrinePanel() {
         <button type="button" class="btn-glitch-primary count-pop-go" data-shrine-donate>Donate ${quote.qty}</button>
       </div>
     </div>`;
+  showShrineOverflow(detail, quote);
   const setQty = (value) => {
     shrineQty = clamp(Math.floor(Number(value) || 1), 1, quote.maxQty);
     renderShrinePanel();
@@ -38556,6 +38655,7 @@ function renderShrinePanel() {
     if (gives[2]) gives[2].textContent = `+${q.favor} ${giant.name} favor`;
     const go = detail.querySelector('[data-shrine-donate]');
     if (go) go.textContent = `Donate ${q.qty}`;
+    showShrineOverflow(detail, q);
     const tipEl = document.getElementById('shrine-tip');
     if (tipEl) tipEl.textContent = `Official shrine value: ${Math.round(q.baseCost * 100) / 100} · more valuable offerings earn more favor.`;
   });
@@ -38568,8 +38668,26 @@ function renderShrinePanel() {
 }
 
 /**
- * The Donate button: evalDonate (include/shrines.js 171-343) asks "Do you still want to donate?"
- * first when the donation goes past today's favor limit for this Giant or today's donation iMG.
+ * #1552: the line under the gift when part of its favor is lost (js/shrines.js donationOverflow), as
+ * Glitch's donate window showed it (ShrineDonateDialog.as 330-353): cream, or red past 30 favor.
+ */
+function showShrineOverflow(detail, quote) {
+  const el = detail?.querySelector('[data-shrine-over]');
+  if (!el) return;
+  const over = quote?.ok ? donationOverflow(shrineState, quote) : null;
+  el.hidden = !over;
+  el.textContent = over ? over.note : '';
+  el.style.cssText = over
+    ? `padding:4px 8px;border-radius:8px;font-weight:600;${over.high ? 'background:var(--c-red-38);color:var(--c-white)' : 'background:var(--c-cream-94);color:var(--c-brown-36)'}`
+    : '';
+  if (app?.canvas) app.canvas.dataset.shrineOverflowNote = over ? `${over.high ? 'high' : 'low'}:${over.note}` : '';
+}
+
+/**
+ * The Donate button. #1552: first Glitch's own question when the gift spends more than 30 favor
+ * for nothing (ShrineDonateDialog.as onDonateClick 366-415; Nevermind goes back to the window, as
+ * it did there); then evalDonate (include/shrines.js 171-343) asks "Do you still want to donate?"
+ * when the donation goes past today's favor limit for this Giant or today's donation iMG.
  */
 function performShrineDonation() {
   const target = activeShrineTarget;
@@ -38578,21 +38696,51 @@ function performShrineDonation() {
   if (!target || !giant || !shrineSelected) return;
   const classTsid = shrineSelected;
   const qty = shrineQty;
-  const quote = quoteShrineDonation(shrineState, giantId, inv, classTsid, qty, { xp: pc.xp, ...shrinePowderOpts(), ...shrineToolOpts() });
-  const warning = quote.ok ? donationLimitWarning(shrineState, quote, { level: pc.level }) : null;
-  if (!warning) {
+  // closeShrinePanel lets the dragged copy go; the donation still gives that one.
+  const drag = shrineDragCopy;
+  const donate = () => {
+    shrineDragCopy = drag;
     doShrineDonation(target, classTsid, qty);
+  };
+  const quote = quoteShrineDonation(shrineState, giantId, inv, classTsid, qty, { xp: pc.xp, ...shrinePowderOpts(), ...shrineToolOpts() });
+  const limits = () => {
+    const warning = quote.ok ? donationLimitWarning(shrineState, quote, { level: pc.level }) : null;
+    if (!warning) {
+      donate();
+      return;
+    }
+    closeShrinePanel();
+    app.canvas.dataset.shrineDonationWarning = warning;
+    openScriptedQuestDialogue({
+      title: `Shrine to ${giant.name}`,
+      cancelable: true,
+      primaryLabel: DONATION_WARNING_YES,
+      cancelLabel: DONATION_WARNING_NO,
+      beats: [{ text: warning, response: DONATION_WARNING_YES }],
+      onComplete: donate,
+    });
+  };
+  const over = quote.ok ? donationOverflow(shrineState, quote) : null;
+  if (!over?.confirm) {
+    limits();
     return;
   }
   closeShrinePanel();
-  app.canvas.dataset.shrineDonationWarning = warning;
+  app.canvas.dataset.shrineOverflowConfirm = over.confirm;
   openScriptedQuestDialogue({
-    title: `Shrine to ${giant.name}`,
+    title: DONATION_OVERFLOW_TITLE,
+    kicker: `Shrine to ${giant.name}`,
     cancelable: true,
-    primaryLabel: DONATION_WARNING_YES,
-    cancelLabel: DONATION_WARNING_NO,
-    beats: [{ text: warning, response: DONATION_WARNING_YES }],
-    onComplete: () => doShrineDonation(target, classTsid, qty),
+    primaryLabel: DONATION_OVERFLOW_YES,
+    cancelLabel: DONATION_OVERFLOW_NO,
+    beats: [{ text: over.confirm, response: DONATION_OVERFLOW_YES }],
+    onComplete: limits,
+    onCancel: () => {
+      if (activeShrineTarget !== target || (inv[classTsid] || 0) <= 0) return;
+      openShrinePanel(target, { item: classTsid, copy: drag?.classTsid === classTsid ? drag.copy : null });
+      shrineQty = qty;
+      renderShrinePanel();
+    },
   });
 }
 
@@ -44253,6 +44401,7 @@ async function main() {
     syncStreetFront();
     bgLayer?.updateParallax?.(-world.x, -world.y, VIEW_W, LOCATION_VIEW_H, VIEW_H, parallaxSnap(), parallaxLowestY(), parallaxReach());
     bgLayer?.cullDecos?.(-world.x, -world.y, VIEW_W, VIEW_H);
+    syncOnPieceStacks();
     cullEntities(-world.x, -world.y, VIEW_W, VIEW_H);
     // SKY FILL: the band over a short street follows its sky at the camera's top edge.
     syncStageSky();
@@ -44425,7 +44574,7 @@ async function main() {
         // number while you stand at the post), so the hint never covers an arm.
         const armHover = hoveredSignBoard?.board?.scene && hoveredSignBoard.view && !hoveredSignBoard.view.destroyed ? hoveredSignBoard : null;
         const nearClimb = !climb.active
-          ? findClimbWallNear(streetWalls, player.x, player.y, 42)
+          ? findClimbWallNear(streetWalls, player.x, player.y, ladderReachNow())
           : null;
         let want = null;
         let wantArms = null;
