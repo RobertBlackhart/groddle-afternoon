@@ -402,6 +402,18 @@ export function reqCapHint(info, now = Date.now()) {
   return `Your share this phase: ${info.capLeft.toLocaleString('en-US')} of ${info.cap.toLocaleString('en-US')} left.`;
 }
 
+/**
+ * #1568: a finished upgrade's top 3 as the world list sends them (projects.go upgradeLeaders: name and
+ * base cost, no id), kept on the row as `lead` for the loading card until the street's own row comes.
+ * Austin 2026-12-19, Explainer dec-19-afternoon-check call 4 (A); GSJS location.js 3201-3229.
+ */
+export function leadFromServer(top) {
+  return (Array.isArray(top) ? top : [])
+    .filter((c) => c && typeof c.name === 'string' && c.name && whole(c.cost) > 0)
+    .slice(0, 3)
+    .map((c) => ({ name: c.name.slice(0, 40), cost: whole(c.cost) }));
+}
+
 /** project_world / project_built: finished projects and resting streets into the board's state. */
 export function applyWorld(state, catalog, { built = {}, rest = {} } = {}, offset = 0) {
   let changed = false;
@@ -412,6 +424,9 @@ export function applyWorld(state, catalog, { built = {}, rest = {} } = {}, offse
     if (row.doneAt !== at || row.option !== (b?.option ? clean(b.option) : row.option)) changed = true;
     row.doneAt = at;
     if (b?.option) row.option = clean(b.option);
+    // #1568: an old server sends no top; the row then keeps whatever it had (the card falls back to the time).
+    const lead = leadFromServer(b?.top);
+    if (lead.length) row.lead = lead;
     state.jobs[jobId] = row;
   }
   for (const [tsid, at] of Object.entries(rest || {})) {
@@ -512,15 +527,19 @@ export function leaderboard(row, def, divisor, meId = 0) {
 /**
  * #1568: the loading card's "Led by" for a finished upgrade (GSJS location.js 3201-3229: the top 3 of
  * getJobLeaderboard; LoadingLocationView.as 772-789). Online, the server's row keeps the last phase's
- * contributors once the job is done (projects.go); solo, the player's own part of that phase. No
- * contributors (a world-built upgrade): none, never the viewer by default.
+ * contributors once the job is done (projects.go); before that row arrives, the world list's top 3
+ * (row.lead, applyWorld); solo, the player's own part of that phase. No contributors (a world-built
+ * upgrade): none, never the viewer by default.
  */
 export function upgradeLeadersOf(row, job, def, divisor, { shared = false, playerLabel = '' } = {}) {
   const phases = job?.phases || [];
   if (!row || !phases.length) return [];
   let board;
-  if (shared) board = leaderboard(row, def, divisor);
-  else {
+  if (shared) {
+    board = leaderboard(row, def, divisor);
+    // #1568 call 4: a first visit has no street row yet (project_street), only the world list's top 3.
+    if (!board.top.length && row.lead?.length) board = leaderboard({ top: row.lead }, def, divisor);
+  } else {
     const mine = whole(row.mine?.[phases[phases.length - 1]?.classTsid]);
     board = leaderboard(mine ? { top: [{ id: 1, name: playerLabel || 'You', cost: mine }] } : {}, def, divisor, 1);
   }

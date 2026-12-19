@@ -3274,7 +3274,8 @@ function createMp(engine, client) {
   client.on('msg:project_built', (msg) => {
     clock(msg);
     const jobId = String(msg.job || '');
-    applyWorld(state, catalog, { built: { [jobId]: { at: msg.at, option: msg.option } }, rest: msg.rest }, offset);
+    // #1568 call 4: an upgrade's project_built carries its top 3, as the world list does.
+    applyWorld(state, catalog, { built: { [jobId]: { at: msg.at, option: msg.option, top: msg.top } }, rest: msg.rest }, offset);
     if (mineRows.has(jobId)) mineRows.get(jobId).doneAt = localTime(msg.at, offset) || 1;
     if (pj.open) askMine();
     const job = jobDef(catalog, jobId);
