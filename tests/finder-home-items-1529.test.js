@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FINDER_TEXT, finderHomeItems } from '../public/js/item-finder.js?v=fce117ad';
-import { finderData, homeRoomKey } from '../public/js/features/item-finder-feature.js?v=331fd8d4';
+import { finderData, finderPointAt, homeRoomKey } from '../public/js/features/item-finder-feature.js?v=331fd8d4';
 import { FINDER_HOME_KEY, loadFinderHomeOpen, saveFinderHomeOpen } from '../public/js/ui/finder-window.js?v=34f8ad28';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '../public');
@@ -58,6 +58,57 @@ describe('#1529 the rules: what in your home answers a search', () => {
     assert.equal(FINDER_TEXT.home(1200), 'In your home (1,200)');
     assert.equal(FINDER_TEXT.nothingStored('chair'), 'Nothing called “chair” in storage.');
     for (const w of [FINDER_TEXT.home(3), FINDER_TEXT.nothingStored('x')]) assert.doesNotMatch(w, /[–—]/);
+  });
+});
+
+describe('#1529 call 17: a home row picked is a storage result\'s pick', () => {
+  it('each row carries the pieces or stacks it stands for, and where the first is', () => {
+    const things = [
+      { cls: 'furniture_chair', label: 'Chair', count: 1, kind: 'piece', zone: 'house', floor: 0, id: 911, x: 300, here: true },
+      { cls: 'furniture_chair', label: 'Chair', count: 1, kind: 'piece', zone: 'house', floor: 0, id: 912, x: 380, here: true },
+      { cls: 'cherry', label: 'Cherry', count: 4, kind: 'stack', zone: 'tower', floor: 1, id: 7, x: 220 },
+    ];
+    const [chairs] = finderHomeItems(things, 'chair');
+    assert.deepEqual(chairs.ids, [911, 912]);
+    assert.equal(chairs.place.x, 300);
+    assert.deepEqual(finderHomeItems(things, 'cher')[0].ids, [7]);
+    assert.deepEqual(finderHomeItems([{ ...things[0], id: undefined }], 'chair')[0].ids, []);
+  });
+  it('the line that points says which way, as a display box\'s does', () => {
+    assert.equal(FINDER_TEXT.pointAt('Chair', 20), 'Chair: right here.');
+    assert.equal(FINDER_TEXT.pointAt('Chair', -300), 'Chair: to your left.');
+    assert.equal(FINDER_TEXT.pointAt('Chair', 300), 'Chair: to your right.');
+    assert.equal(FINDER_TEXT.pointAt('Chair', NaN), 'Chair: in this room.');
+    assert.doesNotMatch(FINDER_TEXT.pointAt('x', 1), /[–—]/);
+  });
+  it('in the room you stand in: every one glows, the nearest is pointed at, nothing moves', () => {
+    const entityLayer = { x: 0, children: [] };
+    const holder = { label: 'home-furniture', x: 100, parent: entityLayer, children: [] };
+    const view = (id, x) => ({ furnitureId: id, x, parent: holder, art: { id } });
+    holder.children.push(view(911, 300), view(912, 900), view(5, 310));
+    entityLayer.children.push(holder, { label: 'other', children: [view(911, 0)] });
+    const band = { x: 50, parent: entityLayer };
+    const glowed = [];
+    const said = [];
+    const data = {};
+    const engine = {
+      entityLayer,
+      player: { x: 500 },
+      interactables: [{ worldItemId: 7, sprite: { x: 600, parent: band } }, { worldItemId: 8, sprite: { x: 0, parent: band } }],
+      glowSprite: (s) => glowed.push(s),
+      toast: (t) => said.push(t),
+      setData: (k, v) => { data[k] = v; },
+    };
+    finderPointAt(engine, { kind: 'piece', label: 'Chair', ids: [911, 912] });
+    assert.deepEqual(glowed.map((g) => g.id), [911, 912]);
+    assert.deepEqual(said, ['Chair: to your left.']);
+    assert.equal(data.finderPoint, 'piece:2:-100');
+    finderPointAt(engine, { kind: 'stack', label: 'Cherry', ids: [7] });
+    assert.equal(said.at(-1), 'Cherry: to your right.');
+    assert.equal(data.finderPoint, 'stack:1:150');
+    finderPointAt(engine, { kind: 'stack', label: 'Plank', ids: [99] });
+    assert.equal(said.at(-1), 'Plank: in this room.');
+    assert.equal(data.finderPoint, 'stack:0:');
   });
 });
 
@@ -139,11 +190,11 @@ describe('#1529 the folded group: closed unless opened, kept on this device', ()
     assert.doesNotThrow(() => saveFinderHomeOpen(true, bad));
     assert.equal(loadFinderHomeOpen(null), false);
   });
-  it('its words go in as text, and picking a thing in it does nothing', () => {
+  it('its words go in as text, and picking a thing in it is a storage result\'s pick (call 17)', () => {
     const win = src('js/ui/finder-window.js');
     const row = win.slice(win.indexOf('function homeRow('), win.indexOf('function setHomeOpen('));
     assert.doesNotMatch(row.replace('row.innerHTML = CHEVRON;', ''), /innerHTML/);
-    assert.match(win, /if \(!r \|\| r\.home\) return false;/);
+    assert.match(win, /onPick\(\{ thing: r\.home, place: r\.home\.place \}, \{ keys \}\)/);
   });
   it('the Finder still only looks: no pack, room or save changed, nothing sent', () => {
     for (const f of ['js/item-finder.js', 'js/ui/finder-window.js', 'js/features/item-finder-feature.js']) {
@@ -203,7 +254,7 @@ describe('#1529 In your home, in the game', { skip: !chromium && 'no Playwright'
   const held = (page) => page.evaluate(() => JSON.stringify([window.groddlePack.layout(), window.homesQA._state().houseDecor, window.homesQA._state().floors.upper]));
   const homeRows = (page) => page.$$eval('[data-finder-thing]', (n) => n.map((x) => x.innerText.replace(/\s+/g, ' ').trim()));
 
-  it('closed with its count under storage; a click opens it and it stays open; Enter and Left close it; it moves nothing', { timeout: 240_000 }, async () => {
+  it('closed with its count under storage; a click opens it and it stays open; Enter and Left close it; a row picked points or offers the trip; it moves nothing', { timeout: 240_000 }, async () => {
     const { ctx, page } = await load();
     try {
       const before = await held(page);
@@ -227,14 +278,29 @@ describe('#1529 In your home, in the game', { skip: !chromium && 'no Playwright'
       assert.equal(await page.locator('[data-finder-shade]').isHidden(), false, 'opening it keeps the window');
       if (SHOTS) await page.locator('[data-finder]').screenshot({ path: `${SHOTS}/finder-home-1529-open.png` });
 
-      // A thing in it only says where it is: picking it closes nothing and moves nothing.
+      // Call 17: a thing in the room you stand in is pointed at, as a display box is: every one glows, a line says which way.
       await page.locator('[data-finder-thing]').first().click();
-      await page.keyboard.press('Enter');
-      assert.equal(await page.locator('[data-finder-shade]').isHidden(), false);
+      assert.equal(await page.locator('[data-finder-shade]').isHidden(), true, 'the window closes');
+      assert.match(await data(page, 'finderPoint'), new RegExp(`^piece:${chairsHere}:-?\\d+$`), 'each chair here found and lit');
       assert.equal(await page.evaluate(() => document.querySelector('.hst-slot')), null, 'no cabinet opened');
 
+      // One in another room: the trip card a storage result there gets, by the keys too.
+      await page.keyboard.press('Shift+F');
+      await page.locator('[data-finder-input]').fill('chair');
+      const upstairs = Number(await page.locator('[data-finder-thing]').nth(1).getAttribute('data-finder-row'));
+      for (let i = 0; i < upstairs; i += 1) await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      const way = page.locator('[data-finder-way]');
+      await way.waitFor();
+      assert.match(await way.innerText(), /Chair x1[\s\S]*House, second floor/);
+      assert.equal(await page.locator('[data-finder-go]').innerText(), 'Go to the second floor');
+      assert.equal(await page.locator('[data-finder-look]').count(), 0, 'nothing to look inside');
+      assert.equal(await data(page, 'finderPicked'), 'furniture_chair@home:house:1');
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/finder-home-1529-trip.png` });
+      await page.locator('[data-finder-shut]').click();
+      assert.equal(await held(page), before, 'picking moved nothing');
+
       // Kept open the next time; the keys close and open it from its row.
-      await page.keyboard.press('Escape');
       await page.keyboard.press('Shift+F');
       await page.locator('[data-finder-input]').fill('chair');
       assert.equal(await page.locator('[data-finder-thing]').count(), 2, 'kept open');
@@ -265,6 +331,15 @@ describe('#1529 In your home, in the game', { skip: !chromium && 'no Playwright'
 
       await page.evaluate(() => { window.homesQA._state().houseDecor.storage.furniture_armchair = 1; });
       assert.equal(await held(page), before, 'the search moved nothing');
+
+      // Go: the trip upstairs, and there the chair is pointed at.
+      await page.keyboard.press('Shift+F');
+      await page.locator('[data-finder-input]').fill('chair');
+      await page.locator('[data-finder-thing]').nth(1).click();
+      await page.locator('[data-finder-go]').click();
+      await page.waitForFunction(() => document.querySelector('#game-root canvas').dataset.finderTrip === 'went:home:house:1|piece|furniture_chair|chair', null, { timeout: 30_000 });
+      await page.waitForFunction(() => /^piece:1:/.test(document.querySelector('#game-root canvas').dataset.finderPoint || '') , null, { timeout: 15_000 });
+      assert.equal(await held(page), before, 'the trip moved nothing');
     } finally { await ctx.close(); }
   });
 

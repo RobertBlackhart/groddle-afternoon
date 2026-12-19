@@ -14,7 +14,10 @@
  *
  * #1529: the furniture standing in your rooms and the things set down on their shelves, tables and floors come
  * too (`home`), for the window's folded "In your home" group: read from the save's rooms and its own stacks
- * (js/ground-stacks.js ownGroundRows), never the shared stacks online, which the server keeps.
+ * (js/ground-stacks.js ownGroundRows), never the shared stacks online, which the server keeps. Picking one
+ * (Austin 2026-12-18, call 17: "the same trip card as storage results") is a storage result's pick: the card
+ * with the trip to its room, and arriving, or already standing there, the thing glows and a line says which way
+ * it is (home-storage-feature finderShow's words for a display box). Nothing moves or opens.
  *
  * QA: &homedemo=interior&homefloordemo=built&finderdemo=1 (a stocked house; =look with Eyeballery; homes-feature).
  * QA (solo, or a local host): window.groddleItemFinder: state(), open(), type(text), data(),
@@ -33,7 +36,7 @@ const ARRIVE_MS = 120000;
 const SETTLE_MS = 700;
 
 let dialog = null;
-/** The piece you set off for: { zone, floor, uid, cls, slot, until, hereAt }, or null. */
+/** The piece you set off for: { zone, floor, uid, cls, slot, thing (#1529: a home thing, pointed at on arrival), until, hereAt }, or null. */
 let bound = null;
 
 const isClassic = () => globalThis.document?.documentElement?.dataset?.ui === 'classic';
@@ -89,12 +92,12 @@ function homeThings(engine, room, storage) {
   const at = { zone: room.zone, floor: room.floor, floorLabel: room.label, here: room.here };
   const out = [];
   for (const row of Array.isArray(room.decor?.placed) ? room.decor.placed : []) {
-    if (row?.classTsid && !storage.has(row.id)) out.push({ ...at, cls: String(row.classTsid), count: 1, kind: 'piece' });
+    if (row?.classTsid && !storage.has(row.id)) out.push({ ...at, cls: String(row.classTsid), count: 1, kind: 'piece', id: row.id, x: Number(row.x) || 0 });
   }
   const key = homeRoomKey(room);
   for (const row of key ? ownGroundRows(engine, key) : []) {
     const count = Math.floor(Number(row?.count) || 0);
-    if (row?.classTsid && count > 0) out.push({ ...at, cls: String(row.classTsid), count, kind: 'stack' });
+    if (row?.classTsid && count > 0) out.push({ ...at, cls: String(row.classTsid), count, kind: 'stack', id: row.id, x: Number(row.x) || 0 });
   }
   return out;
 }
@@ -120,7 +123,7 @@ function showHere(engine, place, cls, slot) {
   return engine.query?.('storageFinderShow', place.uid, { slot: finderSlotNow(now.row.contents, cls, slot) }, engine) === true;
 }
 
-async function setOff(engine, place, cls, slot) {
+async function setOff(engine, place, cls, slot, thing = null) {
   // Asked for every trip: a floor change inside the house, and the apartment's and treehouse's, do not ask it themselves.
   const refused = engine.query?.('homeTripRefusal', engine);
   if (refused) {
@@ -128,7 +131,7 @@ async function setOff(engine, place, cls, slot) {
     engine.setData?.('finderTrip', `refused:${place.key}`);
     return;
   }
-  bound = { zone: place.zone, floor: place.floor, uid: place.uid, cls, slot, until: Date.now() + ARRIVE_MS, hereAt: 0 };
+  bound = { zone: place.zone, floor: place.floor, uid: place.uid, cls, slot, thing, until: Date.now() + ARRIVE_MS, hereAt: 0 };
   let went = false;
   try {
     went = await engine.query?.('homeFinderGo', { zone: place.zone, floor: place.floor, x: place.x }, engine);
@@ -139,10 +142,68 @@ async function setOff(engine, place, cls, slot) {
   engine.setData?.('finderTrip', `${went === true ? 'went' : 'stayed'}:${place.key}`);
 }
 
-function pick(engine, { item = null, hit = null, place }, { keys }) {
+/** #1529: where a node is in the room (its x and its holders' up to the entity layer: a house floor's furniture holder, a stack's band). */
+function roomX(engine, node) {
+  let x = 0;
+  for (let n = node; n && n !== engine.entityLayer; n = n.parent) x += Number(n.x) || 0;
+  return x;
+}
+
+/**
+ * #1529: a home thing's sprites in the room you stand in: a piece's view in the room's furniture holders
+ * (homes-feature addFurnitureLayers, furnitureView's furnitureId), a stack's in the registered dropped stacks.
+ */
+function thingSprites(engine, thing) {
+  const ids = new Set((thing?.ids || []).map(String));
+  const out = [];
+  if (!ids.size) return out;
+  if (thing.kind === 'piece') {
+    for (const layer of engine.entityLayer?.children || []) {
+      if (!String(layer?.label || '').startsWith('home-furniture')) continue;
+      for (const view of layer.children || []) if (view?.furnitureId != null && ids.has(String(view.furnitureId))) out.push({ spr: view.art || view, x: roomX(engine, view) });
+    }
+  } else {
+    for (const t of engine.interactables || []) if (t?.worldItemId != null && t.sprite && ids.has(String(t.worldItemId))) out.push({ spr: t.sprite, x: roomX(engine, t.sprite) });
+  }
+  return out;
+}
+
+/** #1529: in the room you stand in, a home thing glows (every one the row stands for) and a line says which way the nearest is. */
+export function finderPointAt(engine, thing) {
+  const found = thingSprites(engine, thing);
+  const px = Number(engine.player?.x) || 0;
+  for (const f of found) engine.glowSprite?.(f.spr);
+  const near = found.reduce((a, b) => (!a || Math.abs(b.x - px) < Math.abs(a.x - px) ? b : a), null);
+  const dx = near ? near.x - px : NaN;
+  engine.toast?.(T.pointAt(thing.label, dx), 3200);
+  engine.setData?.('finderPoint', `${thing.kind}:${found.length}:${Number.isFinite(dx) ? Math.round(dx) : ''}`);
+  return true;
+}
+
+/** #1529: a home thing picked: pointed at in this room, else the trip card to its room, as a storage result's. */
+function pickThing(engine, thing, place) {
+  engine.setData?.('finderPicked', `${thing.cls}@home:${place.zone}:${place.floor}`);
+  if (place.here) {
+    finderPointAt(engine, thing);
+    return;
+  }
+  const inHouse = engine.homeContext?.()?.inHome === true && engine.homeContext?.()?.room === 'interior';
+  const reach = place.zone === 'apartment' ? engine.query?.('apartmentShortcut', engine) : place.zone === 'treehouse' ? engine.query?.('treehouseShortcut', engine) : true;
+  const to = { ...place, key: `home:${thing.key}` };
+  dialog.showWay({
+    icon: thing.icon,
+    title: `${thing.label} x${thing.count.toLocaleString('en-US')}`,
+    where: finderWhere(place),
+    note: reach ? '' : T.noWay,
+    go: reach ? { label: finderGoLabel(place, { inHouse }), run: () => setOff(engine, to, thing.cls, -1, thing) } : null,
+  });
+}
+
+function pick(engine, { item = null, hit = null, thing = null, place }, { keys }) {
+  bound = null;
+  if (thing) return pickThing(engine, thing, place);
   const cls = item?.cls || '';
   const slot = hit?.slot ?? -1;
-  bound = null;
   engine.setData?.('finderPicked', `${cls}@${place.key}`);
   if (place.zone === 'you') {
     if (place.kind === 'rock') engine.pickPackRock?.({ keys });
@@ -180,8 +241,10 @@ function arrive(engine) {
     bound = null;
     return;
   }
-  const at = pieceNow(engine, bound);
-  if (!at?.room?.here || engine.streetCardUp?.()) {
+  const here = bound.thing
+    ? (engine.query?.('homeFinderRooms', engine)?.rooms || []).some((r) => r.here && r.zone === bound.zone && r.floor === bound.floor)
+    : pieceNow(engine, bound)?.room?.here;
+  if (!here || engine.streetCardUp?.()) {
     bound.hereAt = 0;
     return;
   }
@@ -189,7 +252,8 @@ function arrive(engine) {
   if (now - bound.hereAt < SETTLE_MS) return;
   const to = bound;
   bound = null;
-  showHere(engine, to, to.cls, to.slot);
+  if (to.thing) finderPointAt(engine, to.thing);
+  else showHere(engine, to, to.cls, to.slot);
 }
 
 export const itemFinderFeature = {

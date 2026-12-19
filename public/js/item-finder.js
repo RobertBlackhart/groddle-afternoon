@@ -14,7 +14,8 @@
  * (`holds`: a display box's contents in words, where a cabinet has slots)
  * A stack: { cls, label, count, icon, place (a place's key), slot, inBag }
  * A home thing (#1529): { cls, label, alias, icon, count, kind ('piece' furniture standing in a room, 'stack'
- *   a thing set down on a shelf, a table or the floor), zone, floor, floorLabel, here }
+ *   a thing set down on a shelf, a table or the floor), zone, floor, floorLabel, here, id (the piece's uid or
+ *   the stack's id in the save), x (where in the room) }
  */
 
 /** The search's letters before it answers (the client's: SuperSearch.as 972-979, WorldModel.as 470). */
@@ -52,6 +53,8 @@ export const FINDER_TEXT = Object.freeze({
   places: (n) => `${n} places`,
   slots: (used, capacity) => `${used} of ${capacity} slots`,
   inRoom: 'in this room',
+  /** #1529: a thing in the room you stand in, pointed at as a display box is (home-storage-feature finderShow). */
+  pointAt: (label, dx) => `${label}: ${!Number.isFinite(dx) ? 'in this room' : Math.abs(dx) < 80 ? 'right here' : dx < 0 ? 'to your left' : 'to your right'}.`,
   yourPack: 'Your pack',
   rock: 'Magic Rock',
   furnitureStore: 'Furniture storage',
@@ -152,8 +155,9 @@ export function finderHitName(hit) {
  * furniture standing in your rooms and the things set down on shelves, tables and floors that answer a query,
  * for the window's folded "In your home" group under the storage results. One row a thing a room (a room's
  * three chairs are one row of 3), best match first, then by name, then nearest. A piece answers to its own
- * name or its base name (`alias`). Read only, as the rest: nothing here moves anything.
- * @returns {{ key: string, cls: string, label: string, icon: string, count: number, kind: string, place: object }[]}
+ * name or its base name (`alias`). Read only, as the rest: nothing here moves anything. `ids`: the pieces or
+ * stacks the row stands for; `place.x`: where the first of them is in its room (the trip's arrival).
+ * @returns {{ key: string, cls: string, label: string, icon: string, count: number, kind: string, ids: Array<number|string>, place: object }[]}
  */
 export function finderHomeItems(things, query, { zone = '' } = {}) {
   if (words(query).length < FINDER_MIN_CHARS) return [];
@@ -165,8 +169,11 @@ export function finderHomeItems(things, query, { zone = '' } = {}) {
     if (!ranks.length) continue;
     const key = `${t.zone}:${t.floor || 0}|${t.kind || ''}|${t.cls}|${words(t.label)}`;
     const row = rows.get(key);
-    if (row) row.count += count;
-    else rows.set(key, { key, cls: t.cls, label: t.label, icon: t.icon || '', count, kind: t.kind || '', rank: Math.min(...ranks), place: { zone: t.zone, floor: t.floor || 0, floorLabel: t.floorLabel || '', here: Boolean(t.here) } });
+    const id = t.id ?? null;
+    if (row) {
+      row.count += count;
+      if (id != null) row.ids.push(id);
+    } else rows.set(key, { key, cls: t.cls, label: t.label, icon: t.icon || '', count, kind: t.kind || '', ids: id != null ? [id] : [], rank: Math.min(...ranks), place: { zone: t.zone, floor: t.floor || 0, floorLabel: t.floorLabel || '', here: Boolean(t.here), x: Number(t.x) || 0 } });
   }
   return [...rows.values()]
     .sort((a, b) => a.rank - b.rank || a.label.localeCompare(b.label) || finderNear(a.place, b.place))

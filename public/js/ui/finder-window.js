@@ -10,7 +10,8 @@
  * #1529: under the storage results, the furniture and the things set down in your rooms that answer the search
  * fold into one row, "In your home (3)", closed until opened (a click, or Enter on it; Right opens, Left
  * closes) and kept open or closed on this device (localStorage FINDER_HOME_KEY, 'on' or 'off'). Open, each is
- * a row with its room. They only say where a thing is: picking one does nothing.
+ * a row with its room. Picking one (a click, Enter) is a storage result's pick (Austin 2026-12-18, call 17): the
+ * trip card to its room, or in the room you stand in, the thing pointed at. Nothing moves or opens.
  *
  * showWay() is the second card: a thing that is somewhere else, with the trip there and Look inside.
  *
@@ -108,7 +109,7 @@ const CROSS = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" strok
  * @param {{
  *   doc?: Document,
  *   read: () => { places: object[], stacks: object[] },   what you keep now (read as the window opens)
- *   onPick: (pick: { item?: object, hit?: object, place: object }, how: { keys: boolean }) => void,
+ *   onPick: (pick: { item?: object, hit?: object, thing?: object, place: object }, how: { keys: boolean }) => void,
  *   setData?: (key: string, value: string) => void,
  *   storage?: Storage|null,   where the "In your home" group's open or closed is kept (this device's localStorage)
  * }} opts
@@ -196,10 +197,6 @@ export function createFinderWindow({ doc = globalThis.document, read, onPick, se
       if (h) return pick(active, Number(h.getAttribute('data-finder-hit')), false);
       if (!row) return undefined;
       const i = Number(row.getAttribute('data-finder-row'));
-      if (rows[i]?.home) {
-        if (i !== active) { active = i; hit = 0; light(); }
-        return undefined;
-      }
       if (rows[i]?.item?.hits.length > 1) {
         if (i !== active) { active = i; hit = 0; draw(); }
         return undefined;
@@ -367,9 +364,14 @@ export function createFinderWindow({ doc = globalThis.document, read, onPick, se
 
   function pick(i, j, keys) {
     const r = rows[i];
-    if (!r || r.home) return false;
+    if (!r) return false;
     if (r.fold) {
       setHomeOpen(!homeOpen);
+      return true;
+    }
+    if (r.home) {
+      close({ focus: false });
+      onPick({ thing: r.home, place: r.home.place }, { keys });
       return true;
     }
     const h = r.item ? r.item.hits[j] || r.item.hits[0] : null;
