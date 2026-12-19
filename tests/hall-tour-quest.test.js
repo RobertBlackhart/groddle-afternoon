@@ -78,6 +78,7 @@ describe('the offer', () => {
     const ok = { online: true, groups: GROUPS, openJobs: OPEN, now: LATER };
     assert.equal(hallTourToOffer(qs, { ...ok, online: false }), null, 'solo: never');
     assert.equal(hallTourToOffer(qs, { ...ok, groups: null }), null, 'before the groups list');
+    assert.equal(hallTourToOffer(qs, { ...ok, groups: [] }), null, 'in no group (an invitation is not a membership: the site lists only groups joined)');
     assert.equal(hallTourToOffer(qs, { ...ok, groups: [{ id: 3, name: 'No hall' }] }), null, 'no hall');
     assert.equal(hallTourToOffer(qs, { ...ok, openJobs: ['697'] }), null, 'a hall whose rooms are not open');
     assert.equal(hallTourToOffer(qs, ok), HALL_TOUR_QUEST);
